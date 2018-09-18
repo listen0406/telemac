@@ -4122,7 +4122,7 @@ COMPORT =
 'DISPLAY %CHARRIAGE% = TRUE'
 NIVEAU = 1
 AIDE =
-'10 formules de transport solide sont implementees dans SISYPHE.
+'11 formules de transport solide sont implementees dans SISYPHE.
 Les formules Ne3, Ne30 et Ne9 ne doivent pas etre utilisees en cas de
 couplage avec la suspension.
 Les formules Ne4, Ne5, Ne8 and Ne9 calculent le taux de transport sous
@@ -4139,6 +4139,7 @@ l''action combinee de la houle et du courant :
                  7 : VAN RIJN (bed load)
                  8 : BAILARD (charriage + suspension)
                  9 : DIBAJNIA ET WATANABE (total)
+		10 : WILCOCK ET CROWE (granulometrie etendue)
 L''utilisateur a aussi la possibilite d''imposer une autre formule de
 transport solide (sous-programme QSFORM.F) en fixant la valeur
 du mot cle a 0 :
@@ -4146,7 +4147,7 @@ du mot cle a 0 :
 Attention : dans ce cas, il n''est pas possible de choisir l''option
 PAS DE TEMPS VARIABLE.'
 AIDE1 =
-'10 bed-load or total load transport formulas are implemented in
+'11 bed-load or total load transport formulas are implemented in
 SISYPHE.
 The formula Ne3, Ne30 and Ne9 should not be used in the case of coupling
 with the suspension.
@@ -4164,6 +4165,7 @@ combined action of currents and waves :
                  7 : VAN RIJN (bed load)
                  8  : BAILARD (bed load + suspension)
                  9 : DIBAJNIA ET WATANABE (total)
+		10 : WILCOCK AND CROWE (graded sediment) 
 Users can also program other formulas (subroutine QSFORM.f) setting
 this key word to zero :
                  0 : FORMULA PROGRAMMED BY USER

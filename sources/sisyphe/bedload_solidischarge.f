@@ -11,10 +11,10 @@
      & T11,T12,AC,HIDING,QSC,QSS,
      & SLOPEFF,COEFPN,PHISED,CALFA,SALFA,BETA,ZF_C,S,
      & DEVIA,BETA2,SECCURRENT,
-     & BIJK,HOULE,UNSV2D,U3D,V3D,CODE)
+     & BIJK,HOULE,UNSV2D,U3D,V3D,CODE,SANFRA)
 !
 !***********************************************************************
-! SISYPHE   V7P2                                   21/07/2011
+! SISYPHE   V8P0                                   12/09/2018
 !***********************************************************************
 !
 !brief
@@ -77,6 +77,10 @@
 !+        V7P2
 !+ CALFA,SALFA dependent of grain classes
 !
+!history  F.CORDIER & P.TASSI (EDF-LNHE)
+!+        12/09/2018
+!+        V8P0
+!+  PARSING of SANFRA for the formula of WILCOCK and CROWE (2003)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -195,6 +199,7 @@
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U3D,V3D
       CHARACTER(LEN=24), INTENT(IN)    :: CODE
 !
+      DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION U3DNORM
@@ -260,7 +265,7 @@
      &   DM, GRAV, VCE, HMIN, XWC, D90, KARMAN, ZERO,
      &   PI, SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9,
      &   T10, T11, T12, QSC, QSS, IELMT,SECCURRENT,
-     &   SLOPEFF, COEFPN, CALFA, SALFA, BIJK, HOULE)
+     &   SLOPEFF, COEFPN, CALFA, SALFA, BIJK, HOULE, SANFRA)
       IF (DEBUG > 0) WRITE(LU,*) 'END_BEDLOAD_FORMULA'
 !
 !     TIDAL FLATS

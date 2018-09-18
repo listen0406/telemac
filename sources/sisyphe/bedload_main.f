@@ -22,7 +22,7 @@
      & U3D,V3D,CODE,FLBCLA,MAXADV)
 !
 !***********************************************************************
-! SISYPHE   V7P2                                   21/07/2011
+! SISYPHE   V8P0                                   12/09/2018
 !***********************************************************************
 !
 !brief    MAIN SUBROUTINE FOR THE BEDLOAD TRANSPORT.
@@ -63,6 +63,11 @@
 !+        10/05/2016
 !+        V7P2
 !+ CALFA,SALFA dependent of grain classes
+!
+!history  F.CORDIER & P. TASSI(EDF-LNHE)
+!+        12/09/2018
+!+        V8P0
+!+  Calculation of SANFRA for the formula of WILCOCK and CROWE (2003)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
@@ -147,6 +152,7 @@
 !| QS_C           |<->| BEDLOAD TRANSPORT RATE
 !| S              |-->| VOID STRUCTURE
 !| SALFA          |<->| SINUS OF THE ANGLE BETWEEN TRANSPORT RATE AND CURRENT
+!| SANFRA         |-->| SAND FRACTION (WILCOCK AND CROWE, 2003)
 !| SECCURRENT     |-->| LOGICAL, PARAMETRISATION FOR SECONDARY CURRENTS
 !| SEDCO          |-->| LOGICAL, SEDIMENT COHESIVE OR NOT
 !| SLOPEFF        |-->| LOGICAL, SLOPING BED EFFECT OR NOT
@@ -246,6 +252,12 @@
 !
       INTEGER I
 !
+! FC 
+!    (WILCOCK  AND CROWE, 2003) SAND FRACTION CONTENT
+      DOUBLE PRECISION SANFRA(NPOIN)
+!      DOUBLE PRECISION SANFRA(NPOIN)
+      INTEGER K
+! ENDFC
 !
 !======================================================================!
 !======================================================================!
@@ -254,6 +266,20 @@
 !======================================================================!
 !
 !
+! FC
+!     Caclculation of sand fraction content at each node (Wilcock and Crowe, 2003)
+      IF (ICF == 10) THEN
+        DO K = 1, NPOIN
+         SANFRA(K) = 0.0D0
+         DO I = 1, NSICLA
+           IF (FDM(I).LT.2D-3) THEN
+               SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
+           ENDIF
+         ENDDO
+        ENDDO
+      ENDIF
+! ENDFC
+
 !     INITIALISES TECHNICAL BOUNDARY CONDITIONS
 !
       IF (DEBUG > 0) WRITE(LU,*) 'BEDLOAD_DIFFIN'
@@ -285,7 +311,7 @@
      &         CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
      &         BETA,ZF,S,
      &         DEVIA, BETA2 , SECCURRENT, BIJK,HOULE,UNSV2D,
-     &         U3D,V3D,CODE)
+     &         U3D,V3D,CODE,SANFRA)
           IF(DEBUG > 0) WRITE(LU,*) 'END_BEDLOAD_SOLIDISCHARGE'
         ELSE
 !         FOR COHESIVE SEDIMENT: ZERO BEDLOAD TRANSPORT RATE

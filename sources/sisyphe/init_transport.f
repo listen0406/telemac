@@ -67,7 +67,7 @@
 !+        V6P2
 !+  Include CSRATIO
 !
-!history  PAT (LNHE)
+!history  P TASSI (LNHE)
 !+        18/06/2012
 !+        V6P2
 !+   updated version with HRW's development for Soulsby-van Rijn's concentration
@@ -76,6 +76,13 @@
 !+        10/05/2016
 !+        V7P2
 !+ CALFA,SALFA dependent of grain classes
+!
+!history  F.CORDIER & P.TASSI (EDF-LNHE)
+!+        12/09/2018
+!+        V8P0
+!+  CALCULATION OF SAND FRACTION CONTENT AT EACH NODE
+!+  FOR WILCOCK AND CROWE FORMULA (2003)
+!                     
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -209,7 +216,11 @@
       INTEGER I,J
       DOUBLE PRECISION AT0,AAA,USTARP,U3DNORM
       LOGICAL NEED_CS
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      DOUBLE PRECISION SANFRA(NPOIN)
+      INTEGER K
+! 
 !======================================================================!
 !======================================================================!
 !                               PROGRAM                                !
@@ -222,6 +233,18 @@
 !
 !     RK in case of coupling with T3D, the direction should
 !     come from the bottom velocity
+!
+!     Calculation of sand fraction content at each node (Wilcock and Crowe, 2003)
+      IF (ICF == 10) THEN
+        DO K = 1, NPOIN
+         SANFRA(K) = 0.0D0
+         DO I = 1, NSICLA
+           IF (FDM(I).LT.2D-3) THEN
+               SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
+           ENDIF
+         ENDDO
+        ENDDO
+      ENDIF
 !
       IF(CODE(1:9).EQ.'TELEMAC3D') THEN
         DO I=1,NPOIN
@@ -277,7 +300,9 @@
      &        T11,T12,QSCL_C%ADR(I)%P,QSCL_S%ADR(I)%P,
      &        IELMT,SECCURRENT,SLOPEFF,
      &        COEFPN,CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
-     &        BIJK,HOULE)
+! FC
+     &        BIJK,HOULE,SANFRA)
+! ENDFC
 !
           ENDIF
 !         SUM ON ALL CLASSES

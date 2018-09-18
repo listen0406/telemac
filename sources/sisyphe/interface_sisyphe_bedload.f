@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! SISYPHE   V7P2                                   03/06/2014
+! SISYPHE   V8P0                                   12/09/2018
 !***********************************************************************
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -15,6 +15,11 @@
 !**********************************************************************C
 ! SISYPHE RELEASE 5.6  12/01/05  F. HUVELIN                            C
 !**********************************************************************C
+! 
+!history  F.CORDIER (EDF-LNHE)
+!+        15/12/2017
+!+        V7P2
+!+ NEW SUBROUTINE - BEDLOAD_WILCOCK_CROWE
 !
 ! ======================================= !
 !  INTERFACE FOR THE SISYPHE SUBROUTINE   !
@@ -304,7 +309,9 @@
      &   DM, GRAV, VCE,  HMIN, XWC, D90, KARMAN, ZERO,
      &   PI, SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
      &   T11,CFP, QSC, QSS,IELMT,SECCURRENT,SLOPEFF,
-     &   COEFPN, CALFA, SALFA,BIJK,HOULE)
+     &   COEFPN, CALFA, SALFA,BIJK,HOULE, SANFRA)
+! FC
+! ENDFC
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
@@ -325,8 +332,10 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
       TYPE(BIEF_OBJ),   INTENT(INOUT) ::  COEFPN,CALFA,SALFA
       INTEGER,          INTENT(IN)    :: SLOPEFF
-      DOUBLE PRECISION, INTENT (IN)   :: BIJK,AVA(NPOIN)
-!
+      DOUBLE PRECISION, INTENT(IN)    :: BIJK,AVA(NPOIN)
+! FC
+      DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
+! ENDFC
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_FORMULA
       !================================================================!
@@ -461,6 +470,9 @@
 !RK
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U3D,V3D
       CHARACTER(LEN=24), INTENT(IN)    :: CODE
+! FC
+!      DOUBLE PRECISION, INTENT(OUT)    :: SANFRA(NPOIN)
+! ENDFC
 !
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_MAIN
@@ -552,7 +564,9 @@
      &   T11,T12, AC,HIDING, QSC, QSS,
      &   SLOPEFF, COEFPN, PHISED, CALFA, SALFA, BETA, ZF_C, S,
      &   DEVIA, BETA2, SECCURRENT,BIJK,HOULE,UNSV2D,
-     &   U3D,V3D,CODE)
+     &   U3D,V3D,CODE,SANFRA)
+! FC
+! ENDFC
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -583,7 +597,10 @@
 !
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U3D,V3D
       CHARACTER(LEN=24), INTENT(IN)    :: CODE
-!
+! FC
+      DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
+!      DOUBLE PRECISION SANFRA(NPOIN)
+! ENDFC
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_SOLIDISCHARGE
       !================================================================!
@@ -672,6 +689,28 @@
       !================================================================!
 !
 !
+! FC
+      !================================================================!
+        SUBROUTINE BEDLOAD_WILCOCK_CROWE !
+      !----------------------------------------------------------------!
+     &(TOB, MU, ACLADM, DM, AVA, GRAV, XMVE, XMVS, SANFRA, QSC, AC, ACP,
+     & SLOPEFF, COEFPN)
+!
+      USE BIEF_DEF
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      INTEGER,          INTENT(IN)    :: SLOPEFF
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, COEFPN
+      DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS, GRAV, DM, AC,
+     &                                   AVA(QSC%DIM1)
+      DOUBLE PRECISION, INTENT(IN)    :: SANFRA(QSC%DIM1)
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU
+      !----------------------------------------------------------------!
+      END SUBROUTINE BEDLOAD_WILCOCK_CROWE
+      !================================================================!
+! ENDFC
 !======================================================================!
 !======================================================================!
 !
