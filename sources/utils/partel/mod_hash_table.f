@@ -229,6 +229,15 @@
         INTEGER(KIND=K8),PARAMETER::KMUL=Z'CC9E2D51'
         INTEGER(KIND=K8) :: B
         INTEGER :: H
+#ifdef NAGFOR
+        !THIS CONSTANT COMES FROM KNUTH,
+        !THE ART OF COMPUTER PROGRAMMING,
+        !VOL.3, SORTING AND SEARCHING, 1973
+        DOUBLE PRECISION, PARAMETER :: A=(2.2360679774D0-1D0)/2D0
+!
+        H=FLOOR(DBLE(S) * DMOD(DBLE(K)*A,1D0))
+        H=ABS(H)
+#else
 !
         B = K*KMUL
         B = IEOR(B, ISHFT(B,44))
@@ -251,6 +260,7 @@
         !BEEN REDUCED BY A MODULO OF THE HASHTABLE SIZE, WHICH IS
         !ALWAYS CONTAINED INTO AN INT
         H = INT(B)
+#endif
       END FUNCTION
 !***********************************************************************
       RECURSIVE SUBROUTINE HASH_TABLE_INSERT
