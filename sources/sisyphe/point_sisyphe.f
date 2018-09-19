@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! SISYPHE   V7P2                                   21/07/2011
+! SISYPHE   V8P0                                   18/09/2018
 !***********************************************************************
 !
 !brief    ALLOCATES STRUCTURES.
@@ -79,7 +79,13 @@
 !history  R KOPMANN (BAW)
 !+        10/05/2016
 !+        V7P2
-!+ CALFA,SALFA dependent of grain classes
+!     + CALFA,SALFA dependent of grain classes
+!
+!history  P TASSI, F CORDIER, S PAVAN
+!+        18/09/2018
+!+        V8P0
+!     + Allocates memory for SANFRA
+!                     
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -298,7 +304,8 @@
 !
       ALLOCATE(IVIDE(NPOIN,NOMBLAY+1)) ! FRACTION OF EACH CLASS FOR EACH LAYER
 !
-!
+      ALLOCATE(SANFRA(NPOIN)) ! SAND FRACTION CONTENT
+!     
 !
       CALL ALLBLO(MASKTR, 'MASKTR') ! MASK OF THE BOUNDARY CONDITIONS
       CALL ALLBLO(EBOR  , 'EBOR  ') ! BOUNDARY CONDITIONS

@@ -1265,6 +1265,10 @@
 !
       DOUBLE PRECISION :: HMIN_BEDLOAD
 !
+!     SAND FRACTION
+!      
+      DOUBLE PRECISION, ALLOCATABLE :: SANFRA(:)
+!     
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS

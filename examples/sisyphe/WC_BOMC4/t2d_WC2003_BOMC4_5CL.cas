@@ -25,7 +25,7 @@ COUPLING PERIOD FOR SISYPHE	 = 1
 /----------------------------------------------
 /
 TITLE                           = 'Hotstart'
-VARIABLES FOR GRAPHIC PRINTOUTS ='B,Q,H,U,V,F,US,D50,QSBL,QS1,QS2,QS3,E'
+VARIABLES FOR GRAPHIC PRINTOUTS ='B,Q,H,U,V,F,US'
 GRAPHIC PRINTOUT PERIOD         = 1000
 LISTING PRINTOUT PERIOD         = 100
 TIME STEP                       = 0.01

@@ -197,7 +197,7 @@
 !
       USE BIEF
       USE INTERFACE_SISYPHE, EX_BEDLOAD_MAIN => BEDLOAD_MAIN
-      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NOMBLAY
+      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NOMBLAY,SANFRA
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -250,14 +250,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I
-!
-! FC 
-!    (WILCOCK  AND CROWE, 2003) SAND FRACTION CONTENT
-      DOUBLE PRECISION SANFRA(NPOIN)
-!      DOUBLE PRECISION SANFRA(NPOIN)
-      INTEGER K
-! ENDFC
+      INTEGER I, K
 !
 !======================================================================!
 !======================================================================!
@@ -267,12 +260,12 @@
 !
 !
 ! FC
-!     Caclculation of sand fraction content at each node (Wilcock and Crowe, 2003)
+!     Calculation of sand fraction content at each node (Wilcock and Crowe, 2003)
       IF (ICF == 10) THEN
         DO K = 1, NPOIN
          SANFRA(K) = 0.0D0
          DO I = 1, NSICLA
-           IF (FDM(I).LT.2D-3) THEN
+           IF (FDM(I).LT.2.D-3) THEN
                SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
            ENDIF
          ENDDO

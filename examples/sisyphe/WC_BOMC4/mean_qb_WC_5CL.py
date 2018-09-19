@@ -346,7 +346,7 @@ class SrfObj:
 if __name__ == "__main__":
    nsicla = 5
    
-   mySrf = SrfObj('r2d_WC2003_SIS.slf')
+   mySrf = SrfObj('sis_WC2003.slf')
 #   print(mySrf.varName)
    cpt = 0
    var_QS = -1

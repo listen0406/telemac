@@ -11,6 +11,10 @@
 !
 !Author  R-S MOURADI (LNHE)
 !
+!history  P TASSI, F CORDIER, S PAVAN
+!+        18/09/2018
+!+        V8P0
+!     + Deallocates memory for SANFRA                     
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -164,6 +168,7 @@
       DEALLOCATE(ES_VASE)
       DEALLOCATE(CONC)
       DEALLOCATE(IVIDE)
+      DEALLOCATE(SANFRA)
 
       CALL BIEF_DEALLOBJ(MASKTR)
       CALL BIEF_DEALLOBJ(EBOR  )
