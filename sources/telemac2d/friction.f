@@ -52,10 +52,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS
-      DOUBLE PRECISION AKAP,AKAP1,STRIC2
+      DOUBLE PRECISION AKAP,AKAP1,STRIC2,QATIER
 !
 !-----------------------------------------------------------------------
 !
+      QATIER=4.D0/3.D0
       DO IS =1,NS
 !
         STRIC2=CF(IS)**2
@@ -69,7 +70,7 @@
           AKAP=0.D0
         ELSE
           AKAP= G*DT*SQRT(QU(IS)**2+QV(IS)**2)/
-     &         (STRIC2*H(IS)*UA(1,IS)**(4.D0/3.D0))
+     &         (STRIC2*H(IS)*UA(1,IS)**QATIER)
         ENDIF
 !
         AKAP1=1.D0/(1.D0+AKAP)

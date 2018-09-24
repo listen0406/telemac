@@ -25,14 +25,14 @@
 !***********************************************************************
 !
 !brief    1. SOLVES THE PROBLEM BY A METHOD OF TYPE ROE OR BY A
-!         KINETIC SCHEME (ORDER 1 OR 2) OR
-!        TCHAMEN/ZOKAGOA SCHEMES (ORDER 1)
-!        HLLC (ORDER1) OR WAF (ORDER2 IN TIME AND SPACE)
+!            KINETIC SCHEME (ORDER 1 OR 2) OR
+!            TCHAMEN/ZOKAGOA SCHEMES (ORDER 1)
+!            HLLC (ORDER1) OR WAF (ORDER2 IN TIME AND SPACE)
 !            FOR INTERIOR FLUXES
 !            AND OF TYPE STEGER AND WARMING FOR I/O;
 !+
 !+
-!+            2. SOLVES IN TIME USING A NEWMARK TYPE SCHEME OF SECOND ORDER.
+!+        2. SOLVES IN TIME USING A NEWMARK TYPE SCHEME OF SECOND ORDER.
 !
 !history  N.GOUTAL; INRIA
 !+        22/03/1998
@@ -65,7 +65,7 @@
 !history  R. ATA (EDF-LNHE)
 !+        07/15/2012
 !+        V6P2
-!+    ADD HLLC AND WAF FLUXES
+!+     ADD HLLC AND WAF FLUXES
 !
 !history  R. ATA (EDF-LNHE)
 !+
@@ -111,8 +111,8 @@
 !history  J,RIEHME (ADJOINTWARE)
 !+        November 2016
 !+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
+!+     Replaced EXTERNAL statements to parallel functions / subroutines
+!+     by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AIRE           |-->| ELEMENT AREA
