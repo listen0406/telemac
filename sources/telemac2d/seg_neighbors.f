@@ -87,7 +87,7 @@
 !
       EPS=1.D-5
 !
-!  NEX  : POINTER FOR THE FLOOWING NODE IN AN ELEMENT
+!  NEX  : POINTER FOR THE FOLLOWING NODE IN AN ELEMENT
 !
 ! 1. INITIALIZATION.
 !
@@ -122,7 +122,7 @@
         NU(2) = I2
         NU(3) = I3
 !
-!         LOOP OVER THE 3 NODES OF THE ELEMENT IEL
+!       LOOP OVER THE 3 NODES OF THE ELEMENT IEL
 ! ----  *******************************************
 !
         DO IS = 1 , 3

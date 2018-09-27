@@ -453,8 +453,6 @@ files: bief_def.f
   proxim.f
   read_partel_info.f
   leclim.f
-  front2.f
-  diffin.f
   longitu.f
   vecle3.f
   vecle6.f
@@ -496,6 +494,8 @@ files: bief_def.f
   survol.f
   geoelt.f
   inbief.f
+  front2.f
+  diffin.f
   build_ikle_ext.f
   config_code.f
   topogr.f
@@ -931,12 +931,7 @@ files: friction_def.f
   href.f
   fluxpr_telemac2d.f
   flusec_telemac2d.f
-  okada.f
-  conv_mercator_to_degdec.f
-  lambert93.f
-  conv_lambert_to_degdec.f
-  tpxo.f
-  condin.f
+  coefro.f
   maskob.f
   aksain.f
   source_telemac2d.f
@@ -962,6 +957,12 @@ files: friction_def.f
   propin_telemac2d.f
   cltrac.f
   corfon.f
+  okada.f
+  conv_mercator_to_degdec.f
+  lambert93.f
+  conv_lambert_to_degdec.f
+  tpxo.f
+  condin.f
   cornor.f
   bilant1.f
   mixlength.f

@@ -512,7 +512,8 @@
       CALL CORSTR
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE COEFRO'
-      CALL COEFRO(CF,H,UN2D,VN2D,KARMAN,KFROT,RUGOF,GRAV,MESH2D,T2_01)
+      CALL COEFRO(CF,H,UN2D,VN2D,KARMAN,KFROT,RUGOF,GRAV,MESH2D,T2_01,
+     &            .FALSE.)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE COEFRO'
 !
 !-----------------------------------------------------------------------

@@ -506,7 +506,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE COEFRO(CF,H,U,V,KARMAN,KFROT,CHESTR,GRAV,MESH,T1)
+        SUBROUTINE COEFRO(CF,H,U,V,KARMAN,KFROT,CHESTR,GRAV,MESH,T1,LGI)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER, INTENT(IN)            :: KFROT
@@ -514,6 +514,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: CF,T1
       TYPE(BIEF_OBJ), INTENT(IN)     :: CHESTR,H,U,V
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+      LOGICAL,         INTENT(IN)    :: LGI
         END SUBROUTINE
       END INTERFACE
 !
