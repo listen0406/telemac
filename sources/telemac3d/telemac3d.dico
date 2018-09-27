@@ -31,7 +31,7 @@
 /  - LOGICAL (LOGIQUE):
 /       1-2,5-22,31-34,51-51,61-61,70-72,75-87,90-93,118     OUT OF 47
 /  - CHARACTER (CARACTERE):
-/       1-3,6-13,16-23,25-25,27-35,41-41,50-53,55-95,99-101     OUT OF 78
+/       1-3,6-13,16-23,25-25,27-35,41-41,50-53,55-79,83-95,100-101     OUT OF 74
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -6221,14 +6221,16 @@ CHOIX =
 '1="VISCOSITE CONSTANTE"';
 '3="MODELE K-EPSILON"';
 '4="SMAGORINSKI"';
-'6="SPALART-ALLMARAS"';
-'7="MODELE K-OMEGA"'
+'5="SPALART-ALLMARAS"';
+'7="MODELE K-OMEGA"';
+'9="MODELE DES (DETACHED EDDY SIMULATION)"'
 CHOIX1 =
 '1="CONSTANT VISCOSITY"';
 '3="K-EPSILON MODEL"';
 '4="SMAGORINSKI"';
-'6="SPALART-ALLMARAS"';
-'7="K-OMEGA MODEL"'
+'5="SPALART-ALLMARAS"';
+'7="K-OMEGA MODEL"';
+'9="DES (DETACHED EDDY SIMULATION) MODEL"'
 RUBRIQUE =
 'TURBULENCE';'PARAMETRES PHYSIQUES';''
 RUBRIQUE1 =
@@ -6242,8 +6244,8 @@ Les choix possibles sont :
 \item 3 : modele $k$-$\epsilon$ ;
 \item 4 : Smagorinski ;
 \item 5 : Spalart-Allmaras ;
-\item 7 : $k$-$\omega$ model ;
-\item 9 : DES model.
+\item 7 : modele $k$-$\omega$ ;
+\item 9 : modele DES (Detached Eddy Simulation).
 \end{itemize}
 Attention : si on choisit l''option 1, il ne faut pas oublier d''ajuster
 la valeur du mot cle \telkey{COEFFICIENT DE DIFFUSION}\ldots
@@ -6262,7 +6264,7 @@ The available choices are:
 \item 4: Smagorinski,
 \item 5: Spalart-Allmaras,
 \item 7: $k$-$\omega$ model,
-\item 9: DES model.
+\item 9: DES model (Detached Eddy Simulation).
 \end{itemize}
 Caution: if option 1 is chosen, give the right
 \telkey{COEFFICIENT FOR\ldots\ DIFFUSION OF VELOCITIES}\ldots\
@@ -6308,8 +6310,8 @@ Les choix possibles sont :
 \item 3 : modele $k$-$\epsilon$ ;
 \item 4 : Smagorinski ;
 \item 5 : Spalart-Allmaras ;
-\item 7 : $k$-$\omega$ model;
-\item 9 : Modele DES (detached eddy simulation)
+\item 7 : modele $k$-$\omega$ ;
+\item 9 : modele DES (Detached Eddy Simulation).
 \end{itemize}
 Attention : si on choisit l''option 1, il ne faut pas oublier d''ajuster
 la valeur du mot cle \telkey{COEFFICIENT DE DIFFUSION}\ldots
@@ -6329,7 +6331,7 @@ The available choices are:
 \item 4: Smagorinski,
 \item 5: Spalart-Allmaras,
 \item 7: $k$-$\omega$ model,
-\item 9: DES (DETACHED EDDY SIMULATION) model.
+\item 9: DES model (Detached Eddy Simulation).
 \end{itemize}
 Caution: if option 1 is chosen, give the right
 \telkey{COEFFICIENT FOR\ldots\ DIFFUSION OF VELOCITIES}\ldots\
