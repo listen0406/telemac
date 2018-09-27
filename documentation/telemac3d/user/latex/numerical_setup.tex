@@ -282,7 +282,7 @@ computational costs are.
 
 \section{Specific parameters in the non-hydrostatic version}
 
-The application of the software \telkey{NON-HYDROSTATIC VERSION} (default = NO)
+The application of the software \telkey{NON-HYDROSTATIC VERSION} (default = YES)
 requires that complementary keywords be defined.
 
 An equation for vertical velocity is initially solved in a same way as the
@@ -446,7 +446,8 @@ Accuracy is specified by the following keywords:
 
 \item \telkey{ACCURACY FOR VERTICAL VELOCITY} (default value: 1.E-6),
 
-\item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} (default value: 1.E-6),
+\item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} (default value: 1.E-8
+since version 8.0),
 
 \item \telkey{ACCURACY FOR DIFFUSION OF K-EPSILON} (default value: 1.E-6).
 \end{itemize}

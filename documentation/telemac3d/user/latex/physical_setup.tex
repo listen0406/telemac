@@ -8,8 +8,11 @@ physical parameters may or should be specified upon a simulation.
 
 Firstly, it should be specified whether one wants to use the hydrostatic
 pressure hypothesis or not. That choice is made using the keyword
-\telkey{NON-HYDROSTATIC VERSION} which, by default, is set to NO. As a
-reminder, the hydrostatic pressure hypothesis consists in simplifying the
+\telkey{NON-HYDROSTATIC VERSION} which, by default, has been set to YES since
+version 8.0.
+As a reminder, the hydrostatic pressure hypothesis
+(\telkey{NON-HYDROSTATIC VERSION} = NO)
+consists in simplifying the
 $W$ vertical velocity, ignoring the diffusion, advection and other
 terms. Therefore, the pressure at a point is only related to the weight of the
 overlying water column and to the atmospheric pressure at the surface. Without
@@ -264,11 +267,11 @@ The friction law used for the bottom friction modelling is set by the keyword
 \telkey{LAW OF BOTTOM FRICTION} which can assume the following values:
 
 \begin{itemize}
-\item  0: No friction,
+\item  0: No friction (default value since version 8.0),
 
 \item  1: Haaland law,
 
-\item  2: Chézy law (default value),
+\item  2: Chézy law,
 
 \item  3: Strickler law,
 
@@ -433,7 +436,8 @@ which required recompiling the whole package.
 of a wind blowing on the water surface. The logical keyword \telkey{WIND} is
 used first of all for determining whether this influence is taken into account
 and if so, the coefficient is then provided with the keyword
-\telkey{COEFFICIENT OF WIND INFLUENCE}(see next subsection). Lastly, if the
+\telkey{COEFFICIENT OF WIND INFLUENCE} (default value =
+$1.55 \times 10^{-6}$ since version 8.0). Lastly, if the
 wind is constant in time and space, wind speed in directions X and Y is
 supplied with the keywords \telkey{WIND VELOCITY ALONG X} and \telkey{WIND
 VELOCITY ALONG Y}. Default values for these three coefficients are 0.
@@ -461,6 +465,8 @@ is: $a_{vent} (\rho_{air} / \rho)$ and not only $a_{vent}$.
 $\rho_{air}$ is approximately 1.2 kg/m$^3$ and $\rho$
 is approximately 1,000 kg/m$^3$. Thus it is necessary to divide the value of
 $a_{vent}$ by 1,000 to obtain the value of the \telemac{3D} keyword.
+The default value of \telkey{COEFFICIENT OF WIND INFLUENCE} has been set to
+$1.55 \times 10^{-6}$ since version 8.0.
 
 The whole formulation used to consider the wind effects, through the keyword
 \telkey{COEFFICIENT OF WIND INFLUENCE} (refer to the Theoretical Note for the
