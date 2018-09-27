@@ -426,7 +426,17 @@ which means that you are asking Telemac to apply Thompson boundary condition to 
 
  However it is important to note that, in the current version of the code, the latter 2 databases are not completely interfaced with \telemac{2D} and their use is recommended only for advanced users.
 
- The keyword \telkey{OPTION FOR TIDAL BOUNDARY CONDITIONS} activates the use of one of the available database when set to value 1 (default value is 0, meaning that this function is not activated). User should give the same number of options as the number of liquid boundaries in his model. When this keyword is activated, every boundary is treated using the prescribed algorithms except the boundaries with prescribed flowrate.
+The keyword \telkey{OPTION FOR TIDAL BOUNDARY CONDITIONS} activates the use of
+one of the available database when set to a value different from 0
+(the default value 0 means that this function is not activated). 
+Since version 7.1, this keyword is an array of integers separated by semicolons
+(one per liquid boundary) so that the user can describe whether tidal boundary
+conditions should be computed or not (e.g. a weir) on a liquid boundary. 
+When this keyword is activated, every tidal
+boundary is treated using the prescribed algorithms for the boundaries with
+prescribed water depths or velocities, with the same option for tidal boundary
+conditions (the values not equal to 0 have to be the same),
+except the boundaries with prescribed flowrate.
 
  The database used is specified using the keyword \telkey{TIDAL DATA BASE }which can take the values:
 
@@ -441,12 +451,15 @@ which means that you are asking Telemac to apply Thompson boundary condition to 
   Depending on the database used, some keywords have to be specified:
 
 \begin{itemize}
-\item  if using the JMJ database, the name of the database (typically bdd\_jmj) is given by the keyword \telkey{ASCII DATABASE FOR TIDE} et the corresponding mesh file is specified using the keyword \telkey{TIDAL MODEL FILETIDAL MODEL FILE},
+\item  if using the JMJ database, the name of the database (typically bdd\_jmj) is given by the keyword \telkey{ASCII DATABASE FOR TIDE} et the corresponding mesh file is specified using the keyword \telkey{TIDAL MODEL FILE},
 
 \item  if using TPXO database, the name of the water level database is given by the keyword \telkey{BINARY DATABASE 1 FOR TIDE} (for example h\_tpxo7.2) and the name of the velocity database is given by the keyword \telkey{BINARY DATABASE 2 FOR TIDE} (for example u\_tpxo7.2). Moreover, it is possible to activate an interpolation algorithm of minor constituents from data read in the database using the logical keyword \telkey{MINOR CONSTITUENTS INFERENCE}, activation not done by default.
 \end{itemize}
 
- The keyword \telkey{OPTION FOR TIDAL BOUNDARY CONDITIONS }allows specifying the type of tide to prescribe. Default value 0 means no prescribed tide or that the tide is not treated by standard algorithms. Value 1 corresponds to prescribing a real tide considering the time calibration given by the keywords \telkey{ORIGINAL DATE OF TIME} (YYYY~; MM~; DD format) and \telkey{ORIGINAL HOUR OF TIME} (HH~; MM~; SS format). Other options, only available in case of using the JMJ database, are the following:
+ The keyword \telkey{OPTION FOR TIDAL BOUNDARY CONDITIONS }allows specifying the type of tide to prescribe. Default value 0 means no prescribed tide or that the tide is not treated by standard algorithms. Value 1 corresponds to prescribing a real tide considering the time calibration given by the keywords \telkey{ORIGINAL DATE OF TIME} (YYYY~; MM~; DD format) and \telkey{ORIGINAL HOUR OF TIME} (HH~; MM~; SS format). Other
+options are the following, available for every tidal database (JMJ,
+TPXO-type from OSU, LEGOS-NEA, FES, PREVIMER \ldots).
+They are called “schematic tide” for values from 2 to 6:
 
 \begin{itemize}
 \item [\nonumber] 2: exceptional spring tide (French tidal coefficient approximately equal 110),
@@ -459,10 +472,25 @@ which means that you are asking Telemac to apply Thompson boundary condition to 
 
 \item [\nonumber] 6: exceptional neap tide (French tidal coefficient approximately equal to 30),
 
-\item [\nonumber] 7: real tide (before 2010 methodology).
+\item [\nonumber] 7: real tide (before 2010 methodology, only available with JMJ).
 \end{itemize}
 
- In the case of options 2 to 6, the boundary conditions are imposed so that the reference tide is approximately respected. However, it is usually necessary to wait for the second or third modelled tide in order to overcome the transitional phase of start-up of the model. It is also necessary to warn the user that the French tidal coefficients shown are approximate.
+In the case of options 2 to 6 (schematic tides), the boundary conditions are
+imposed so that the reference tide is approximately respected.
+In order to shift the phases of the waves of the tidal constituents so that
+the computation starts close to a High Water, two keywords are available.
+If using a TPXO-type tidal database from Oregon State University, the keyword
+\telkey{GLOBAL NUMBER OF THE POINT TO CALIBRATE HIGH WATER} has to be filled
+with the global number of the point (between 1 and the number of boundary
+nodes in the 2D mesh) with respect to which the phases are shifted
+to start with a high water (mandatory, otherwise the computation stops).
+This point has to be a maritime boundary node.
+If using one of the other tidal databases (JMJ, NEA/FES, PREVIMER) the keyword
+\telkey{LOCAL NUMBER OF THE POINT TO CALIBRATE HIGH WATER} should be filled in
+with the local number between 1 and the number of tidal boundary points of the
+\telkey{HARMONIC CONSTANTS FILE}; If not filled in (default value = 0), a value
+is then automatically calculated.
+However, it is usually necessary to wait for the second or third modelled tide in order to overcome the transitional phase of start-up of the model. It is also necessary to warn the user that the French tidal coefficients shown are approximate.
 
  During a simulation, data contained in the tidal database are interpolated on boundary points. When using the JMJ database, this spatial interpolation can be time consuming if the number of boundary points is important, and is not yet available in case of parallel computing. It is therefore possible to generate a file containing harmonic constituents specific to the model treated. The principle is at a first step, to perform a calculation on a single time step whose only goal is to extract the necessary information and to generate a file containing for each boundary point of the model, the harmonic decomposition of the tidal signal. Subsequent calculations directly use that specific file rather than directly addressing to the global database. The harmonic constants specific file is specified using the keyword \telkey{HARMONIC CONSTANTS FILE}, this file is an output file in the first calculation, and an input file in subsequent calculations.
 
