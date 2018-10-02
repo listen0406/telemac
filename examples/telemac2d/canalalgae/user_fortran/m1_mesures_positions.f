@@ -758,7 +758,7 @@
       END IF
 !
       RETURN
-      END
+      END SUBROUTINE
 !
 
       END MODULE
