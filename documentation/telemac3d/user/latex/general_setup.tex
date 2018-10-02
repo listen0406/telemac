@@ -1181,9 +1181,9 @@ BOUNDARY CONDITIONS} specifies the type of tide to prescribe. The default value
 algorithms. Value 1 corresponds to prescribing a real tide considering the time
 calibration given by the keywords \telkey{ORIGINAL DATE OF TIME} (YYYY~; MM~;
 DD format) and \telkey{ORIGINAL HOUR OF TIME} (HH~; MM~; SS format). Other
-options are the following, only available for every tidal database (JMJ,
+options are the following, available for every tidal database (JMJ,
 TPXO-type from OSU, LEGOS-NEA, FES, PREVIMER \ldots).
-We call them “schematic tide” for values from 2 to 6:
+They are called “schematic tide” for values from 2 to 6:
 
 \begin{itemize}
 \item 2: exceptional spring tide (French tidal coefficient approximately equal
@@ -1198,7 +1198,7 @@ We call them “schematic tide” for values from 2 to 6:
 \item 6: exceptional neap tide (French tidal coefficient approximately equal
 to 30),
 
-\item 7: real tide (before 2010 methodology).
+\item 7: real tide (before 2010 methodology, only available with JMJ).
 \end{itemize}
 
 In the case of options 2 to 6 (schematic tides), the boundary conditions are
@@ -1207,8 +1207,10 @@ In order to shift the phases of the waves of the tidal constituents so that
 the computation starts close to a High Water, two keywords are available.
 If using a TPXO-type tidal database from Oregon State University, the keyword
 \telkey{GLOBAL NUMBER OF THE POINT TO CALIBRATE HIGH WATER} has to be filled
-with the global number of the point with respect to which the phases are shifted
-(mandatory, otherwise the computation stops).
+with the global number of the point (between 1 and the number of boundary
+nodes in the 2D mesh) with respect to which the phases are shifted
+to start with a high water (mandatory, otherwise the computation stops).
+This point has to be a maritime boundary node.
 If using one of the other tidal databases (JMJ, NEA/FES, PREVIMER) the keyword
 \telkey{LOCAL NUMBER OF THE POINT TO CALIBRATE HIGH WATER} should be filled in
 with the local number between 1 and the number of tidal boundary points of the
@@ -1219,7 +1221,7 @@ transitional phase of start-up of the model. It is also necessary to warn the
 user that the French tidal coefficients shown are approximate.
 
 During a simulation, data contained in the tidal database are interpolated on
-boundary points. When using of the JMJ database, this spatial interpolation can
+boundary points. When using the JMJ database, this spatial interpolation can
 be time consuming if the number of boundary points is important, and is not yet
 available in case of parallel computing. It is therefore possible to generate a
 file containing harmonic constituents specific to the model treated. The
