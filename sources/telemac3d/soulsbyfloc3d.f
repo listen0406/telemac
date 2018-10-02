@@ -2,7 +2,7 @@
                      SUBROUTINE SOULSBYFLOC3D
 !                    ************************
 !
-     &(S3D_WCHU, FC, MESH3, NPOIN2, NPOIN3, NPLAN, HN, HMIN, UETCAR)
+     &(WCHU, FC, MESH3, NPOIN2, NPOIN3, NPLAN, HN, HMIN, UETCAR)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   29/11/2011
@@ -24,8 +24,8 @@
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPOIN3         |-->| NUMBER OF POINTS IN 3D MESH (=NPOIN2*NPLAN)
 !| NPLAN          |-->| NUMBER OF 3D HORIZONTAL PLANES
-!| S3D_WCHU       |<--| SPATIALLY VARYING FALL VELOCITY
 !| UETCAR         |-->| SHEAR VELOCITY (USTAR) SQUARED AT THE BED
+!| WCHU           |<--| SPATIALLY VARYING FALL VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -34,7 +34,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: S3D_WCHU
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: WCHU
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH3
       TYPE(BIEF_OBJ), INTENT(IN)    :: HN
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN
@@ -93,7 +93,7 @@
 !     LIMIT THE SETTLING VELOCITY IN VERY SHALLOW WATER
 !     THIS WILL USUALLY BE UNNECESSARY SINCE HMIN IS USUALLY LARGER
       IF(HN%R(IPOIN).LT.0.01D0) THEN
-        S3D_WCHU%R(IP) = 0.0002D0
+        WCHU%R(IP) = 0.0002D0
       ELSE
 !
 !     COMPUTE DIMENSIONLESS CONCENTRATION IN SAME WAY AS SOULSBY
@@ -171,7 +171,7 @@
 !
 !     GET WEIGHTED AVERAGE (BASED ON RR) TO PROVIDE THE EFFECTIVE
 !     SETTLING VELOCITY:
-      S3D_WCHU%R(IP) = MAX(WS_MAC*RR+(1.D0-RR)*WS_MIC,0.0002D0)
+      WCHU%R(IP) = MAX(WS_MAC*RR+(1.D0-RR)*WS_MIC,0.0002D0)
 !
       ENDIF
 !
