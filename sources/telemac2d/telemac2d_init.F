@@ -20,6 +20,7 @@
       USE INTERFACE_TELEMAC2D, EX_TELEMAC2D => TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_TOMAWAC, ONLY: WAC
+      USE INTERFACE_TELEMAC2D
 !     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
       USE M_COUPLING_ESTEL3D, ONLY : INFILTRATION_INIT, DEPTH_FILL
 !     ALGAE MODEL
@@ -538,23 +539,22 @@
         DTINI=DT
         CALL OS( 'X=YZ    ' , QU , U , H , C )
         CALL OS( 'X=YZ    ' , QV , V , H , C )
-!       PREPARES SIMULATION TIME WHEN DURATION =0
-        IF(DUREE.EQ.0.D0) THEN
-          IF(DT.GT.0.D0.AND.NIT.GE.1) THEN
-            DUREE = NIT*DT
-            WRITE(LU,*) 'DESIRED SIMULATION DURATION:',DUREE
-          ELSE
-            WRITE(LU,*) 'PLEASE GIVE AT LEAST A DURATION'
-            WRITE(LU,*) 'OR A NUMBER OF ITERATIONS'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-        ENDIF
-!
-        TMAX =DUREE+AT0
-        DTINI=DT
-!
       ENDIF
+!     PREPARES SIMULATION TIME WHEN DURATION =0
+      IF(DUREE.EQ.0.D0) THEN
+        IF(DT.GT.0.D0.AND.NIT.GE.1) THEN
+          DUREE = NIT*DT
+          WRITE(LU,*) 'DESIRED SIMULATION DURATION:',DUREE
+        ELSE
+          WRITE(LU,*) 'PLEASE GIVE AT LEAST A DURATION'
+          WRITE(LU,*) 'OR A NUMBER OF ITERATIONS'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+!
+      TMAX =DUREE+AT0
+      DTINI=DT
 !
 !-----------------------------------------------------------------------
 !
