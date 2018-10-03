@@ -361,7 +361,7 @@
 !     ==================================================================
 !     LISTING FOR 1ST TIME STEP
 !     ==================================================================
-      IF(LT.EQ.1) CALL ENTETE(1,AT,LT,ASCHEME=ICIN,AORDRE=NORDRE)
+      IF(LT.EQ.1) CALL ENTETE(1,AT,LT,SCHEME=ICIN,ORDRE=NORDRE)
 !
       IF(ICIN .EQ.0) THEN
 !-----------------------------------------------------------------------
