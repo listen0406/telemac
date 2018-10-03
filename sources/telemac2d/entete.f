@@ -2,7 +2,7 @@
                      SUBROUTINE ENTETE
 !                    *****************
 !
-     &(IETAPE,AT,LT,ASCHEME,AORDRE)
+     &(IETAPE,AT,LT,SCHEME,ORDRE)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -30,10 +30,8 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
-!| AORDRE         |-->| ORDRE OF FV SCHEME
-!| LT             |-->| TIME STEP
 !| IETAPE         |-->| FRACTIONAL STEP IN THE ALGORITHM
-!| ASCHEME         |-->| FV SCHEME
+!| LT             |-->| TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -44,13 +42,13 @@
 !
       DOUBLE PRECISION, INTENT(IN) :: AT
       INTEGER, INTENT(IN)          :: LT,IETAPE
-      INTEGER, INTENT(IN),OPTIONAL :: ASCHEME,AORDRE
+      INTEGER, INTENT(IN),OPTIONAL :: SCHEME,ORDRE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION S
 !
-      INTEGER J,H,M,ORDRE, SCHEME
+      INTEGER J,H,M
 !
       CHARACTER(LEN=32) :: FR(14),GB(14)
       CHARACTER(LEN=32) :: SCHEMEFR(9),SCHEMEGB(9)
@@ -123,19 +121,12 @@
      &     '*                              *' ,
      &     '*     FIRST ORDRE IN SPACE     *' ,
      &     '*     SECOND ORDRE IN SPACE    *' ,
-     &     '*     THIRD ORDRE IN SPACE     *' ,
+     &     '*     THIRD PRDRE IN SPACE     *' ,
      &     '********************************'  /) )
 !
 !-----------------------------------------------------------------------
 !
-      ORDRE=1
-      SCHEME=1
-      IF(PRESENT(AORDRE ))ORDRE = AORDRE
-      IF(PRESENT(ASCHEME))SCHEME= ASCHEME
-!
-!-----------------------------------------------------------------------
-!
-      IF(.NOT.PRESENT(ASCHEME))THEN
+      IF(.NOT.PRESENT(SCHEME))THEN
 !
 !       DECOMPOSITION OF TIME IN DAYS, HOURS, MINUTES AND SECONDS
 !
