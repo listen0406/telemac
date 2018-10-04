@@ -56,19 +56,10 @@ def validate(func, nvar, bounds, verbose):
             print('\tThe fisrt column is for lower bound values and the second\
                 one for the upper bounds')
         return -1
-    try:
-        res = func((bounds[:, 0] + bounds[:, 1]) / 2.)
-    except BaseException:
+    if 'function' not in str(type(func)):
         if verbose:
             print('--> genop Error!')
-            print('\tUnable to evaluate the function')
-        return -1
-    try:
-        res = res + 2.
-    except BaseException:
-        if verbose:
-            print('--> genop Error!')
-            print('\tThe return value of the cost function must be numeric')
+            print('\tNeed a Python function')
         return -1
     if 'False' in str(bounds[:, 1] - bounds[:, 0] > 0.):
         if verbose:
