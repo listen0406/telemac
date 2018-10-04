@@ -545,7 +545,7 @@
         COURAN=.FALSE.
       ENDIF
       IF(.NOT.VENT.AND.SVENT.NE.0) THEN
-         WRITE(LU,*)
+        WRITE(LU,*)
      &     'INCOMPATIBILITY OF KEY-WORDS CONCERNING WIND => NO
      &      WIND'
         SVENT=0

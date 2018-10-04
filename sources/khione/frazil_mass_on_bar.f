@@ -8,22 +8,22 @@
 ! KHIONE                                                          V8P0
 !***********************************************************************
 !
-!brief    
+!brief
 !+
 !history  S.E.BOURBAN (HRW)
 !+        14/06/2017
 !+        V7P3
-!+  
-!+  
+!+
+!+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ANG1           |<--| 
-!| BAR            |<--| 
-!| DB             |<--| 
-!| FM1            |-->| 
-!| FMT            |-->|  
-!| NBAR           |<--| 
-!| RFR0,RFR1      |<--| 
+!| ANG1           |<--|
+!| BAR            |<--|
+!| DB             |<--|
+!| FM1            |-->|
+!| FMT            |-->|
+!| NBAR           |<--|
+!| RFR0,RFR1      |<--|
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : RHOICE,EF0
@@ -49,7 +49,7 @@
       ASH = 2*ANG1*RB**2 - (ANG1*RFR0**2 - RB*RFR0*SIN(ANG1)) ! SHADE AREA
 !
       IF (RFR1.GT.2*RB) THEN
-         AICE = ANG1*RFR1**2 - AMNU
+        AICE = ANG1*RFR1**2 - AMNU
       ELSE
         ADONT = (RFR1**2 - RFR0**2)*ANG1
         RATIO = (RFR1 - RFR0) / DR

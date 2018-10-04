@@ -309,16 +309,16 @@
       ENDIF
 !LT1=MAX((LT/LAM)*LAM,2) : DO NOT SEE WHY STARTING AT 2 ...
       IF (MAREE.OR.COURAN) LT1=1+(LT/LAM)*LAM
-c$$$      IF(MAREE) THEN
-c$$$!       JMH 08/02/20013 : THIS WAS DONE TO ADD AFTER THE
-c$$$!       ELEVATION READ IN CORMAR. NOW WE READ DIRECTLY THE DEPTH
-c$$$!     SO THIS IS PROBABLY USELESS.
-c$$$        IF(LT.EQ.LT1) THEN
-c$$$          DO IP=1,NPOIN2
-c$$$            DEPTH(IP)=ZREPOS-ZF(IP)
-c$$$          ENDDO
-c$$$        ENDIF
-c$$$      ENDIF
+!         IF(MAREE) THEN
+!   !       JMH 08/02/20013 : THIS WAS DONE TO ADD AFTER THE
+!   !       ELEVATION READ IN CORMAR. NOW WE READ DIRECTLY THE DEPTH
+!   !     SO THIS IS PROBABLY USELESS.
+!           IF(LT.EQ.LT1) THEN
+!             DO IP=1,NPOIN2
+!               DEPTH(IP)=ZREPOS-ZF(IP)
+!             ENDDO
+!           ENDIF
+!         ENDIF
 !
 !......11.3 UPDATING DEPTH AND CURRENTS
 !

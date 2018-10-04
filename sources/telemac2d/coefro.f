@@ -36,8 +36,8 @@
 !history  RIADH ATA (LNHE)
 !+        21/09/2018
 !+        V8P0
-!+  Generalization for finite volumes 
-!+  
+!+  Generalization for finite volumes
+!+
 !+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
@@ -101,7 +101,7 @@
 !
 !-----------------------------------------------------------------------
 !
-       IF(YAFV)GOTO 300 ! FINITE VOLUMES
+      IF(YAFV)GOTO 300 ! FINITE VOLUMES
 !
 !     FOR FINITE ELEMENTS AND BOUSSINESQ
       TIERS  = 1.D0/3.D0
@@ -194,7 +194,7 @@
 300   CONTINUE
 !
 !     FOR FINITE VOLUMES: NOT THE SAME IDEA AS FINITE ELEMENTS
-!     SINCE WE CONVERT ALL THE LAWS TO STRICKLER 
+!     SINCE WE CONVERT ALL THE LAWS TO STRICKLER
 !
 !     FRICTION COEFFICIENT
 !
@@ -255,7 +255,7 @@
         CC=8.2D0*SQRT(GRAV)
         DO N=1,NPOIN
           HC = MAX(HH(N),1.D-4)
-!         THIS IS RAMETE LAW       
+!         THIS IS RAMETE LAW
           CHESTR%R(N)= CC/MAX(CHESTR0%R(N),1.D-10)**UNSURSIX
 !
           CF%R(N) = 2.D0 / (LOG( TRENTESURE*HC/CHESTR0%R(N))/KARMAN )**2
@@ -274,7 +274,7 @@
       ENDIF
 !     *****
 !     RETURN TO STRICKLER LAW
-      IF(KFROT.NE.0)KFROT=3      
+      IF(KFROT.NE.0)KFROT=3
 !
 !-----------------------------------------------------------------------
 !

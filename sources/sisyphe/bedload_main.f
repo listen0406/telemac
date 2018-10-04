@@ -252,7 +252,7 @@
 !
       INTEGER I
 !
-! FC 
+! FC
 !    (WILCOCK  AND CROWE, 2003) SAND FRACTION CONTENT
       DOUBLE PRECISION SANFRA(NPOIN)
 !      DOUBLE PRECISION SANFRA(NPOIN)
@@ -270,12 +270,12 @@
 !     Caclculation of sand fraction content at each node (Wilcock and Crowe, 2003)
       IF (ICF == 10) THEN
         DO K = 1, NPOIN
-         SANFRA(K) = 0.0D0
-         DO I = 1, NSICLA
-           IF (FDM(I).LT.2D-3) THEN
-               SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
-           ENDIF
-         ENDDO
+          SANFRA(K) = 0.0D0
+          DO I = 1, NSICLA
+            IF (FDM(I).LT.2.D-3) THEN
+              SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
+            ENDIF
+          ENDDO
         ENDDO
       ENDIF
 ! ENDFC
@@ -351,7 +351,7 @@
 !                   CSF_SABLE, SO THIS COULD BE SIMPLIFIED, BUT FOR THE
 !                   FINITE ELEMENT OPTION ONLY, THE FINITE VOLUME IMPLEMENTATION
 !                   SEEMS MORE COMPLICATED TO SORT OUT.
-!                  
+!
           CALL OS('X=CX    ',X= ZFCL_C%ADR(I)%P,C=1.D0/CSF_SABLE)
 !
         ELSE
@@ -381,9 +381,9 @@
         IF(.NOT.SEDCO(I)) THEN
           CALL OS('X=X+Y   ', X=QS_C, Y=QSCL_C%ADR(I)%P)
           CALL OS('X=X+Y   ', X=ZF_C, Y=ZFCL_C%ADR(I)%P)
-           CALL OS('X=X+YZ  ', X=QSXC, Y=QSCL_C%ADR(I)%P, 
+           CALL OS('X=X+YZ  ', X=QSXC, Y=QSCL_C%ADR(I)%P,
      &                               Z=CALFA_CL%ADR(I)%P)
-           CALL OS('X=X+YZ  ', X=QSYC, Y=QSCL_C%ADR(I)%P, 
+           CALL OS('X=X+YZ  ', X=QSYC, Y=QSCL_C%ADR(I)%P,
      &                               Z=SALFA_CL%ADR(I)%P)
 
         ENDIF

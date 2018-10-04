@@ -232,37 +232,37 @@
 !
           IF(IOPTAN.EQ.0) THEN
 !
-             UTAN=0.D0
+            UTAN=0.D0
 !
           ELSEIF(IOPTAN.EQ.1) THEN
 !
-!            ONE TAKES THE HEIGHT ON THE CREST (TO BE DISCUSSED)
-!            HH = H(N1)
-             HH = H(N1)+ZF(N1)-ZDIG%ADR(N)%P%R(I)
-!            LINE ADDED ON 23/11/2005 BY JMH (HH MAY BE NEGATIVE)
-             HH=MAX(HH,0.D0)
-             PENTE=(H0-H2+ZF0-ZF2)/DL
+!           ONE TAKES THE HEIGHT ON THE CREST (TO BE DISCUSSED)
+!           HH = H(N1)
+            HH = H(N1)+ZF(N1)-ZDIG%ADR(N)%P%R(I)
+!           LINE ADDED ON 23/11/2005 BY JMH (HH MAY BE NEGATIVE)
+            HH=MAX(HH,0.D0)
+            PENTE=(H0-H2+ZF0-ZF2)/DL
 !
-             IF (NKFROT(N1).EQ.2) THEN
-                UTAN = CHESTR(N1)*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
-             ELSEIF (NKFROT(N1).EQ.3) THEN
-                UTAN = CHESTR(N1)*HH**(2.D0/3.D0)*SQRT(ABS(PENTE))
-     &                                           *SIGN(1.D0,PENTE)
-             ELSEIF (NKFROT(N1).EQ.4) THEN
-                UTAN = HH**(2.D0/3.D0)*SQRT(ABS(PENTE))
-     &                                *SIGN(1.D0,PENTE)/CHESTR(N1)
-             ELSEIF (NKFROT(N1).EQ.5) THEN
-                HH   = MAX(HH,1.D-9)
+            IF (NKFROT(N1).EQ.2) THEN
+              UTAN = CHESTR(N1)*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
+            ELSEIF (NKFROT(N1).EQ.3) THEN
+              UTAN = CHESTR(N1)*HH**(2.D0/3.D0)*SQRT(ABS(PENTE))
+     &                                         *SIGN(1.D0,PENTE)
+            ELSEIF (NKFROT(N1).EQ.4) THEN
+              UTAN = HH**(2.D0/3.D0)*SQRT(ABS(PENTE))
+     &                              *SIGN(1.D0,PENTE)/CHESTR(N1)
+            ELSEIF (NKFROT(N1).EQ.5) THEN
+              HH   = MAX(HH,1.D-9)
               CZ = MAX(1.D-9,LOG(11.D0*HH/MAX(CHESTR(N1),1.D-9))/KARMAN)
-                UTAN = CZ*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
-             ELSE
-               WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',NKFROT(N1)
-               WRITE(LU,*)'         FOR THE FRICTION LAW'
-               CALL PLANTE(1)
-               STOP
-             ENDIF
-!            TO GET ZERO TANGENTIAL VELOCITIES IN THE CORNERS
-             UTAN = XX*UTAN
+              UTAN = CZ*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
+            ELSE
+              WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',NKFROT(N1)
+              WRITE(LU,*)'         FOR THE FRICTION LAW'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+!           TO GET ZERO TANGENTIAL VELOCITIES IN THE CORNERS
+            UTAN = XX*UTAN
           ELSE
             WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',IOPTAN
             WRITE(LU,*)'         FOR THE TANGENTIAL VELOCITY'
@@ -278,7 +278,7 @@
 !
           ENDIF
 !
-      ENDDO ! I
+        ENDDO ! I
       ENDDO ! K
 !
 !

@@ -283,7 +283,7 @@
      &                                 NAMEWX,NAMEWY,UNITVEB,PHASVEB,
      &                                 SOURCE_ON_BND,DEBUG,CG,POROUS,
      &                                 AMORP,LT
-      
+
       USE INTERFACE_TOMAWAC, EX_SEMIMP => SEMIMP
 !
       USE DECLARATIONS_TELEMAC
@@ -552,36 +552,36 @@
 !       3.2 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
 !       -----------------------------------------------
 !
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
-           CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
+          CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
 !
 !       3.3 COMPUTES THE MEAN WAVE NUMBER OF THE SPECTRUM
 !       -------------------------------------------------
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYEN'
-           CALL KMOYEN (XKMOY, XK , F, FREQ, DFREQ , TAILF, NF,
-     &          NPLAN, NPOIN2, TAUX1 , TAUX2 , TAUX3 )
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYEN'
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYEN'
+          CALL KMOYEN (XKMOY, XK , F, FREQ, DFREQ , TAILF, NF,
+     &         NPLAN, NPOIN2, TAUX1 , TAUX2 , TAUX3 )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYEN'
         ELSEIF (CBAJ.EQ.1) THEN
 !
 !       3.2 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
 !       -----------------------------------------------
 !
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM01'
-           CALL FREM01 (FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM01'
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM01'
+          CALL FREM01 (FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM01'
 !
 !       3.3 COMPUTES THE MEAN WAVE NUMBER OF THE SPECTRUM
 !       -------------------------------------------------
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYE2'
-           CALL KMOYE2(XKMOY, XK, F, FREQ, DFREQ, TAILF, NF, NPLAN ,
-     &          NPOIN2, TAUX1 , TAUX2 , TAUX3 )
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYE2'
-         ELSE
-           WRITE(LU,*) 'UNKNOWN VALUE OF BAJ:',CBAJ
-           CALL PLANTE(1)
-           STOP
-         ENDIF
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYE2'
+          CALL KMOYE2(XKMOY, XK, F, FREQ, DFREQ, TAILF, NF, NPLAN ,
+     &         NPOIN2, TAUX1 , TAUX2 , TAUX3 )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYE2'
+        ELSE
+          WRITE(LU,*) 'UNKNOWN VALUE OF BAJ:',CBAJ
+          CALL PLANTE(1)
+          STOP
+        ENDIF
 !
 !       4. COMPUTES THE CONTRIBUTIONS OF THE SOURCE TERMS FOR GENERATION,
 !          WHITECAPPING AND INTERACTIONS BETWEEN QUADRUPLETS
@@ -1119,7 +1119,7 @@
 !
           IF(POROUS) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QPOROS'
-            CALL QPOROS( TSTOT , TSDER , F , CG, LT, XK, 
+            CALL QPOROS( TSTOT , TSDER , F , CG, LT, XK,
      &                   NF    , NPLAN  , NPOIN2, AMORP)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QPOROS'
           ENDIF
