@@ -317,7 +317,7 @@ def dump_analytical_solution(file,x,y):
    return [], [], [], []
        </python>
 
-   <dump_analytical_solution vars="dump_analytical_solution(TH7, 1.5, 1.5)"/>
+   <dump_analytical_solution0 vars="dump_analytical_solution(TH7, 1.5, 1.5)"/>
    </cast>
    <deco xref="deco1">
        <look color="blue" label="CHAR" linewidth="1.5"/>
