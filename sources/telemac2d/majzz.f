@@ -170,8 +170,8 @@
         ENDDO
 !
       ELSE
-         WRITE(LU,*) 'MAJZZ: ERROR:NEWMARK COEFFICIENT MUST...'
-         WRITE(LU,*) '... BE BETWEEN 0 AND 1: ',GAMMA
+        WRITE(LU,*) 'MAJZZ: ERROR:NEWMARK COEFFICIENT MUST...'
+        WRITE(LU,*) '... BE BETWEEN 0 AND 1: ',GAMMA
         CALL PLANTE(1)
         STOP
       ENDIF

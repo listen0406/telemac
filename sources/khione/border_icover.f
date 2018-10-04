@@ -63,7 +63,7 @@
      &                             ICEREGION,LINKED,MAXLNK,MAXNOD,NODE1,
      &                              NODE2,NODE3, KNP,NPARELM
       USE METEO_KHIONE       ,ONLY:SYNC_METEO, WINDX,WINDY,TAIR
-       IMPLICIT NONE
+      IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -180,13 +180,13 @@
           DO K = 1,3
 ! RA: why we compute again node indices ? They are stored in IKLE (NELEM,3)
 !      1- introduce IKLE as an argument like IKLE(NELEM,3)
-!      2- nodes of element IELEM are : 
+!      2- nodes of element IELEM are :
 !              I1 = IKLE(IELEM,1)
 !              I2 = IKLE(IELEM,2)
-!              I3 = IKLE(IELEM,3)  
-!    
+!              I3 = IKLE(IELEM,3)
+!
             I = MESH%IKLE%I( J + (K-1)*NELMAX )
-!    
+!
             IT = ICETYPE%I(I)
 !           NODES ABOUT TO BE SWITCHED NEED TO BE BELOW THRESHOLDS AND
 !           --NOT-- ALREADY BODER ICE NODES. THEY ALSO NEED TO BE CLOSE
@@ -224,7 +224,7 @@
 !          ENDDO
 !        ENDIF
 ! RA: the upper block is replaced by:
-       IF(NCSIZE.GT.1)CALL PARCOM2I(IT1%I,IT2%I,IT2%I,NPOIN,1,3,2,MESH)
+        IF(NCSIZE.GT.1)CALL PARCOM2I(IT1%I,IT2%I,IT2%I,NPOIN,1,3,2,MESH)
 !
 !-----------------------------------------------------------------------
 !

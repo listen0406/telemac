@@ -29,13 +29,14 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY: TITICECAS,ICE_FILES,CLGRFO,LEOPRD,
-     &                               LINES,ICEPROCESS,IND_F,T1,T2, 
-     &                               NFRCLOG,NUMCLOG,CLOG_EF,CLOG_THETA,
-     &                               CLOG_VDIST,CLOG_VDIAM,CLOG_VLGTH,
-     &                               CLOG_TDIST,CLOG_TDIAM,CLOG_TLGTH,
-     &                               ICETYPE,CLOG_TWDTH,CLOG_VWDTH,
-     &                               RHO_ICE,CLOG_EF,CLOG_VOLUM
+      USE DECLARATIONS_KHIONE, ONLY:
+     &         TITICECAS,ICE_FILES,CLGRFO,LEOPRD,
+     &         LINES,ICEPROCESS,IND_F,T1,T2,
+     &         NFRCLOG,NUMCLOG,CLOG_EF,CLOG_THETA,
+     &         CLOG_VDIST,CLOG_VDIAM,CLOG_VLGTH,
+     &         CLOG_TDIST,CLOG_TDIAM,CLOG_TLGTH,
+     &         ICETYPE,CLOG_TWDTH,CLOG_VWDTH,
+     &         RHO_ICE,CLOG_EF,CLOG_VOLUM
       USE FREEZEUP_KHIONE, ONLY: CLOGGED_ON_BAR
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DSUM

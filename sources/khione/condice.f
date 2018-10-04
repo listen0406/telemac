@@ -195,11 +195,11 @@
 !          ELSE
 !            KN1 = KN1 + 1
 !          END IF
-!  10	   CONTINUE
-!  20	   CONTINUE
+!  10    CONTINUE
+!  20    CONTINUE
 !        KN1 = LEN(CASENAME1) - KN1
 !
-! 	      INQUIRE ( FILE = CASENAME1(1:KN1), EXIST = LG )
+!         INQUIRE ( FILE = CASENAME1(1:KN1), EXIST = LG )
 !
 !        IF ( .NOT. LG ) THEN
 !            WRITE(LU,*) '"IN" FOLDER DOES NOT EXIST UNDER CASE NAME'
@@ -405,16 +405,16 @@
 !      CASENAME2 = 'OUT'
 !      KN2 = 0
 !      DO 11 I = LEN(CASENAME2), 1, -1
-!	      IF ( CASENAME2(I:I) .NE. ' ' ) THEN
-!	         GOTO 21
-!	      ELSE
-!	         KN2 = KN2 + 1
-!	      END IF
-!  11	 CONTINUE
-!  21	 CONTINUE
+!       IF ( CASENAME2(I:I) .NE. ' ' ) THEN
+!          GOTO 21
+!       ELSE
+!          KN2 = KN2 + 1
+!       END IF
+!  11  CONTINUE
+!  21  CONTINUE
 !      KN2 = LEN(CASENAME2) - KN2
 !!         WRITE(*,*) 'FILE',KN2,CASENAME2(1:KN2)
-!! 	   INQUIRE ( FILE = CASENAME2(1:KN2), EXIST = LG )
+!!     INQUIRE ( FILE = CASENAME2(1:KN2), EXIST = LG )
 !!         WRITE(*,*) 'FILE 1'
 !!      IF ( .NOT. LG ) THEN
 !!        WRITE(*,*) '"OUT" FOLDER DOES NOT EXIST UNDER CASE NAME'
@@ -434,28 +434,28 @@
 !         PLTFILE(1)=CASENAME2(1:KN2)//'\'//FNAME(1:I)//'.PLT'
 !         HOTFILE(1)=CASENAME2(1:KN2)//'\'//FNAME(1:I)//'.HOT'
 !         STRFILE(1)=CASENAME2(1:KN2)//'\'//FNAME(1:I)//'.STR'
-!!	        PROFILE(1)='OUT\'//FNAME(1:I)//NSERIAL//'.DAT'
-!	       DO J=2,1000
+!!          PROFILE(1)='OUT\'//FNAME(1:I)//NSERIAL//'.DAT'
+!        DO J=2,1000
 !          K=J-1
 !          IF (K.LT.10) THEN
 !             J1=48
-!	            J2=48
+!             J2=48
 !             J3=K+48
 !          ELSEIF (K.LT.100) THEN
-!	            J1=48
-!	            J2=K/10+48
+!             J1=48
+!             J2=K/10+48
 !             J3=K-K/10*10+48
 !          ELSE
-!	            J1=K/100+48
-!	            J2=(K-K/100*100)/10+48
-!	            J3=MOD(K,10)+48
+!             J1=K/100+48
+!             J2=(K-K/100*100)/10+48
+!             J3=MOD(K,10)+48
 !          END IF
 !          NSERIAL = CHAR(J1)//CHAR(J2)//CHAR(J3)
 !         HDWFILE(J)=CASENAME2(1:KN2)//'\'//FNAME(1:I)//NSERIAL//'.HDW'
 !         PLTFILE(J)=CASENAME2(1:KN2)//'\'//FNAME(1:I)//NSERIAL//'.PLT'
 !         HOTFILE(J)=CASENAME2(1:KN2)//'\'//FNAME(1:I)//NSERIAL//'.HOT'
 !         STRFILE(J)=CASENAME2(1:KN2)//'\'//FNAME(1:I)//NSERIAL//'.STR'
-!!	        PROFILE(J)='OUT\'//FNAME(1:I)//NSERIAL//'.DAT'
+!!          PROFILE(J)='OUT\'//FNAME(1:I)//NSERIAL//'.DAT'
 !         ENDDO
 !
 !         IF(NBM.GT.0.AND.ICEDYNAMICS) THEN

@@ -328,7 +328,8 @@
            ENDDO
            DO IPLAN = 1,NPF(IPOIN)-1
              JPLAN = JPLAN + 1
-             ECOUCH=(S3D_IVIDE(IPLAN,IPOIN)+S3D_IVIDE(IPLAN+1,IPOIN))/2.D0
+             ECOUCH=(S3D_IVIDE(IPLAN,IPOIN)+
+     &               S3D_IVIDE(IPLAN+1,IPOIN))/2.D0
              ZPLAN = ZPLAN +
      &             ( 1.D0+ECOUCH ) * S3D_EPAI(IPOIN,IPLAN)
              WSEB(IPOIN+(JPLAN-1)*NPOIN2) = ZPLAN

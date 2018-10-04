@@ -13,10 +13,10 @@
 !+           AND TURBULENT THERMAL DIFFUSIVITY, K AND EPSILON.
 !            USING THE SPALART ALLMARAS MODLE
 !
-!history A. Bourgoin & R. ATA 
+!history A. Bourgoin & R. ATA
 !+        21/08/2018
 !+        V8P0
-!+   Creation 
+!+   Creation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AK             |-->| TURBULENT ENERGY
@@ -65,18 +65,18 @@
       TIERS=1.D0/3.D0
 
       DO I=1,NPOIN3
-          CHI=NU%R(I)/PROPNU2
-          CHI3=CHI**3
-          FV1=CHI3/(CHI3+CV13)
-          AK%R(I)=FV1**TIERS*NU%R(I)*STRAIN%R(I)/SQCMU
-          EP%R(I)=FV1**0.5D0*(SQCMU*AK%R(I))**2/(NU%R(I)+DNUVIH)
+        CHI=NU%R(I)/PROPNU2
+        CHI3=CHI**3
+        FV1=CHI3/(CHI3+CV13)
+        AK%R(I)=FV1**TIERS*NU%R(I)*STRAIN%R(I)/SQCMU
+        EP%R(I)=FV1**0.5D0*(SQCMU*AK%R(I))**2/(NU%R(I)+DNUVIH)
 !
-         VISCVI%ADR(1)%P%R(I)=FV1*NU%R(I)+DNUVIH
-         VISCVI%ADR(2)%P%R(I)=FV1*NU%R(I)+DNUVIH
-         VISCVI%ADR(3)%P%R(I)=FV1*NU%R(I)+DNUVIV
-         VISCNU%ADR(1)%P%R(I)=SSIG*(NU%R(I)+DNUVIH)
-         VISCNU%ADR(2)%P%R(I)=SSIG*(NU%R(I)+DNUVIH)
-         VISCNU%ADR(3)%P%R(I)=SSIG*(NU%R(I)+DNUVIV)
+        VISCVI%ADR(1)%P%R(I)=FV1*NU%R(I)+DNUVIH
+        VISCVI%ADR(2)%P%R(I)=FV1*NU%R(I)+DNUVIH
+        VISCVI%ADR(3)%P%R(I)=FV1*NU%R(I)+DNUVIV
+        VISCNU%ADR(1)%P%R(I)=SSIG*(NU%R(I)+DNUVIH)
+        VISCNU%ADR(2)%P%R(I)=SSIG*(NU%R(I)+DNUVIH)
+        VISCNU%ADR(3)%P%R(I)=SSIG*(NU%R(I)+DNUVIV)
       ENDDO
 
 !-----------------------------------------------------------------------

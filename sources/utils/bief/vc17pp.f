@@ -339,12 +339,12 @@
      &      +(2*Q6-Q1)*X2*(-Z5-3*Z4+3*Z3+Z2)
      &      +2*(Q6-Q3)*X3*(-2*Z5+2*Z4-Z2) )*XS144)**2
 !
-       W1(IELEM)=W1(IELEM)/(COEF*(SHT+H1))
-       W2(IELEM)=W2(IELEM)/(COEF*(SHT+H2))
-       W3(IELEM)=W3(IELEM)/(COEF*(SHT+H3))
-       W4(IELEM)=W4(IELEM)/(COEF*(SHT+H1))
-       W5(IELEM)=W5(IELEM)/(COEF*(SHT+H2))
-       W6(IELEM)=W6(IELEM)/(COEF*(SHT+H3))
+      W1(IELEM)=W1(IELEM)/(COEF*(SHT+H1))
+      W2(IELEM)=W2(IELEM)/(COEF*(SHT+H2))
+      W3(IELEM)=W3(IELEM)/(COEF*(SHT+H3))
+      W4(IELEM)=W4(IELEM)/(COEF*(SHT+H1))
+      W5(IELEM)=W5(IELEM)/(COEF*(SHT+H2))
+      W6(IELEM)=W6(IELEM)/(COEF*(SHT+H3))
 !
         ENDDO ! IELEM
 !

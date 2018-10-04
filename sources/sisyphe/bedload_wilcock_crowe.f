@@ -37,7 +37,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_SISYPHE,                                            
+      USE INTERFACE_SISYPHE,
      &      EX_BEDLOAD_WILCOCK_CROWE => BEDLOAD_WILCOCK_CROWE
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -71,27 +71,28 @@
         CALL OS('X=XY    ', X=ACP, Y=COEFPN)
       ENDIF
 !
-!    COEFFICIENT TO CALIBRATE THE FORMULA (by default = 1.0)
+!     COEFFICIENT TO CALIBRATE THE FORMULA (by default = 1.0)
       WCC = 1.0D0
 !
       DO I=1,QSC%DIM1
-       TORM = (0.021D0 + 0.015D0*EXP(-20.D0*SANFRA(I)))*(XMVS/XMVE-1.D0)
-     &      *XMVE*GRAV*ACLADM%R(I)
-       COEFB = 0.67D0/(1.0D0+EXP(1.5D0-DM/ACLADM%R(I)))
-       TORI = TORM*((DM/ACLADM%R(I))**COEFB)
-       TORATIO = TOB%R(I)*MU%R(I)/TORI
-       IF (TORATIO.LT.1.35D0) THEN
-         WI = 2.D-3*(TORATIO**7.5D0)
-       ELSE
+        TORM = (0.021D0 + 0.015D0*EXP(-20.D0*SANFRA(I)))*
+     &       (XMVS/XMVE-1.D0)*XMVE*GRAV*ACLADM%R(I)
+        COEFB = 0.67D0/(1.0D0+EXP(1.5D0-DM/ACLADM%R(I)))
+        TORI = TORM*((DM/ACLADM%R(I))**COEFB)
+        TORATIO = TOB%R(I)*MU%R(I)/TORI
+        IF (TORATIO.LT.1.35D0) THEN
+          WI = 2.D-3*(TORATIO**7.5D0)
+        ELSE
           WI = 14.D0*((1.D0-0.894D0/SQRT(TORATIO))**4.5D0)
-       ENDIF
-       QSC%R(I)=WCC*WI*AVA(I)*((TOB%R(I)*MU%R(I)
-     & /XMVE)**1.5D0)/((XMVS/XMVE-1.D0)*GRAV)
+        ENDIF
+        QSC%R(I)=WCC*WI*AVA(I)*((TOB%R(I)*MU%R(I)
+     &  /XMVE)**1.5D0)/((XMVS/XMVE-1.D0)*GRAV)
 
-! IF VERY LOW TRANSPORT WE IMPOSE QB = 0 (TO AVOID NUMERICAL ARTIFACTS)
-       IF (QSC%R(I).LT.1.D-13) THEN
-        QSC%R(I)=0.0D0
-       ENDIF
+!       IF VERY LOW TRANSPORT WE IMPOSE QB = 0 (TO AVOID NUMERICAL
+!       ARTIFACTS)
+        IF (QSC%R(I).LT.1.D-13) THEN
+          QSC%R(I)=0.0D0
+        ENDIF
       ENDDO
 !
 !=======================================================================

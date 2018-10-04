@@ -197,7 +197,7 @@
       ASH = 2*ANG1*RB**2 - (ANG1*RFR0**2 - RB*RFR0*SIN(ANG1)) ! SHADE AREA
 !
       IF (RFR1.GT.2*RB) THEN
-         AICE = ANG1*RFR1**2 - AMNU
+        AICE = ANG1*RFR1**2 - AMNU
       ELSE
         ADONT = ( RFR1**2 - RFR0**2 )*ANG1
         RATIO = ( RFR1 - RFR0 ) / DR

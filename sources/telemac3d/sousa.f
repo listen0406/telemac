@@ -157,44 +157,44 @@
 
       DO N=1,NPOIN3
 !
-          CHI=NU%R(N)/PROPNU2
-          CHI3=CHI**3.D0
-          FV1=CHI3/(CHI3+CV1**3.D0)
-          FV2=1.D0-CHI/(1.D0+CHI*FV1)
-          FT2=CT3*EXP(-CT4*CHI**2.D0)
-          FT2=0.D0
-!         COMPUTE THE REAL DISTANCE TO WALLS (AND BED)
-          IPOIN2=MOD(N-1,NPOIN2)+1
-          DIST=MAX(MIN(WDIST%R(IPOIN2),
-     &             MESH3D%Z%R(N)-MESH3D%Z%R(IPOIN2)),
-     &             1.D-4)
-!         DIST WILL BE USED DIRECTLY BY ITURB=5
-!         FOR ITURB=9, IT IS A BIT MORE COMPLICATED
-          IF(ITURB.EQ.9) THEN
-            NUM=1.D0-CB1/(CW1*KAP**2*FWSTAR)*(FT2+(1.D0-FT2)*FV2)
-            DEN=FV1*MAX(1.D-10,1.D0-FT2)
-            PSI2=MIN(100.D0,NUM/DEN)
-            DIST=MIN(CDES*(1.D0/UNSV3D%R(N))**(1.D0/3.D0),DIST)
-          ENDIF
+        CHI=NU%R(N)/PROPNU2
+        CHI3=CHI**3.D0
+        FV1=CHI3/(CHI3+CV1**3.D0)
+        FV2=1.D0-CHI/(1.D0+CHI*FV1)
+        FT2=CT3*EXP(-CT4*CHI**2.D0)
+        FT2=0.D0
+!       COMPUTE THE REAL DISTANCE TO WALLS (AND BED)
+        IPOIN2=MOD(N-1,NPOIN2)+1
+        DIST=MAX(MIN(WDIST%R(IPOIN2),
+     &           MESH3D%Z%R(N)-MESH3D%Z%R(IPOIN2)),
+     &           1.D-4)
+!       DIST WILL BE USED DIRECTLY BY ITURB=5
+!       FOR ITURB=9, IT IS A BIT MORE COMPLICATED
+        IF(ITURB.EQ.9) THEN
+          NUM=1.D0-CB1/(CW1*KAP**2*FWSTAR)*(FT2+(1.D0-FT2)*FV2)
+          DEN=FV1*MAX(1.D-10,1.D0-FT2)
+          PSI2=MIN(100.D0,NUM/DEN)
+          DIST=MIN(CDES*(1.D0/UNSV3D%R(N))**(1.D0/3.D0),DIST)
+        ENDIF
 !
-          S2M=FV2*NU%R(N)/(KAP*DIST)**2
-          S2(N)=MAX(SQRT(ROTAN%R(N))+S2M, 0.3D0*SQRT(ROTAN%R(N)))
-          S0NU(N) = CB1*S2(N)*NU%R(N)*(1.D0-FT2)
+        S2M=FV2*NU%R(N)/(KAP*DIST)**2
+        S2(N)=MAX(SQRT(ROTAN%R(N))+S2M, 0.3D0*SQRT(ROTAN%R(N)))
+        S0NU(N) = CB1*S2(N)*NU%R(N)*(1.D0-FT2)
 !
 !-----------------------------------------------------------------------
 !                      TURBULENCE DESTRUCTION     -- IMPLICIT
 !-----------------------------------------------------------------------
 !
-          R=MIN(NU%R(N)/MAX((S2(N)*(KAP*DIST)**2.D0),EPSS),10.D0)
-          G=R+CW2*(R**6.D0-R)
-          FW=G*((1+CW3**6)/(G**6+CW3**6))**UNSURSIX
-          S1NU(N)=MAX((CW1*FW-CB1*FT2/KAP**2)*NU%R(N)/DIST**2,0.D0)
+        R=MIN(NU%R(N)/MAX((S2(N)*(KAP*DIST)**2.D0),EPSS),10.D0)
+        G=R+CW2*(R**6.D0-R)
+        FW=G*((1+CW3**6)/(G**6+CW3**6))**UNSURSIX
+        S1NU(N)=MAX((CW1*FW-CB1*FT2/KAP**2)*NU%R(N)/DIST**2,0.D0)
 !
 !-----------------------------------------------------------------------
 !                     TURBULENCE DIFFUSION2 --- EXPLICIT
 !-----------------------------------------------------------------------
 !
-         S0NU(N)=S0NU(N)+CB2*TRNU%R(N)/SIGNU
+        S0NU(N)=S0NU(N)+CB2*TRNU%R(N)/SIGNU
       ENDDO
       MESH3D%Z%R=>SAVEZ
 

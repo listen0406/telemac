@@ -82,7 +82,7 @@
 !+        V8P0
 !+  CALCULATION OF SAND FRACTION CONTENT AT EACH NODE
 !+  FOR WILCOCK AND CROWE FORMULA (2003)
-!                     
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -220,7 +220,7 @@
 !
       DOUBLE PRECISION SANFRA(NPOIN)
       INTEGER K
-! 
+!
 !======================================================================!
 !======================================================================!
 !                               PROGRAM                                !
@@ -237,12 +237,12 @@
 !     Calculation of sand fraction content at each node (Wilcock and Crowe, 2003)
       IF (ICF == 10) THEN
         DO K = 1, NPOIN
-         SANFRA(K) = 0.0D0
-         DO I = 1, NSICLA
-           IF (FDM(I).LT.2D-3) THEN
-               SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
-           ENDIF
-         ENDDO
+          SANFRA(K) = 0.0D0
+          DO I = 1, NSICLA
+            IF (FDM(I).LT.2D-3) THEN
+              SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
+            ENDIF
+          ENDDO
         ENDDO
       ENDIF
 !

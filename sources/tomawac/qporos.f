@@ -2,7 +2,7 @@
                      SUBROUTINE QPOROS
 !                    *****************
 
-     &( TSTOT , TSDER , F , CG,  LT,XK, 
+     &( TSTOT , TSDER , F , CG,  LT,XK,
      &  NF    , NPLAN  , NPOIN2   , AMORP )
 
 !***********************************************************************
@@ -25,7 +25,7 @@
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| XK             |<--| WAVE NUMBER 
+!| XK             |<--| WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 
@@ -42,7 +42,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      
+
       INTEGER N
 ! THe complexe dispersive function and its derivative
       COMPLEX(KIND(1.D0)) FONC, DERFONC, SECONDFONC, DERTROIS
@@ -99,10 +99,10 @@
               DO N=1,50
                 INIT=GAMMA/TANH(INIT)
               ENDDO
-              CG(IP,JF)=0.5*(1+2*INIT/sinh(2*INIT))
+              CG(IP,JF)=0.5*(1+2*INIT/SINH(2*INIT))
      &             *DEUPI*FREQ(JF)*HW/INIT
               XK(IP,JF)=INIT/DEPTH(IP)
-              
+
               AMORP(IP,JF)=2.D0*CG(IP,JF)*AIMAG(X0+X1+X2+X3)
             ENDDO
           ELSE
@@ -122,7 +122,7 @@
       ENDDO
       END
 
-!-----------------------------------------------------------------------      
+!-----------------------------------------------------------------------
       FUNCTION FONC(X, GAMMA, PHI, ALPHA)
 !
       IMPLICIT NONE
@@ -138,7 +138,7 @@
      &          -PHI*TANHCPLX(ALPHA*X)*(X-GAMMA*TANHCPLX(BETA*X))
       RETURN
       END
-!-----------------------------------------------------------------------      
+!-----------------------------------------------------------------------
       FUNCTION DERFONC(X, GAMMA, PHI, ALPHA)
 !
       IMPLICIT NONE
@@ -156,7 +156,7 @@
      &     -BETA*X/COSHCPLX(BETA*X)**2-TANHCPLX(BETA*X)
       RETURN
       END
-!-----------------------------------------------------------------------      
+!-----------------------------------------------------------------------
       FUNCTION SECONDFONC(X, GAMMA, PHI,  ALPHA)
 !
       IMPLICIT NONE
@@ -177,10 +177,10 @@
      &   +2.D0*ALPHA**2*PHI*(X-GAMMA*TANHCPLX(BETA*X))*TANHCPLX(ALPHA*X)
      &     /COSHCPLX(ALPHA*X)**2
      &  +(2.D0*X*BETA**2*TANHCPLX(BETA*X)-2.D0*BETA)/COSHCPLX(BETA*X)**2
-      
+
       RETURN
       END
-!-----------------------------------------------------------------------      
+!-----------------------------------------------------------------------
       FUNCTION DERTROIS(X, GAMMA, PHI,  ALPHA)
 !
       IMPLICIT NONE
@@ -213,7 +213,7 @@
      &              )/(COSHCPLX(BETA*X)**2)
       RETURN
       END
-!-----------------------------------------------------------------------      
+!-----------------------------------------------------------------------
       FUNCTION TANHCPLX(Z)
 !
       IMPLICIT NONE
@@ -225,7 +225,7 @@
       TANHCPLX= (EXP(III*Z)+EXP(-III*Z))/(EXP(III*Z)-EXP(-III*Z))
       RETURN
       END
-!-----------------------------------------------------------------------      
+!-----------------------------------------------------------------------
       FUNCTION COSHCPLX(Z)
 !
       IMPLICIT NONE

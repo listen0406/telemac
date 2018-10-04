@@ -270,17 +270,17 @@
 
 !!     +2(dw/dz)^2
 
-       DIFFU = (U4+U5+U6)-(U1+U2+U3)
-       DIFFV = (V4+V5+V6)-(V1+V2+V3)
-       DIFFW = (Q4+Q5+Q6)-(Q1+Q2+Q3)
+      DIFFU = (U4+U5+U6)-(U1+U2+U3)
+      DIFFV = (V4+V5+V6)-(V1+V2+V3)
+      DIFFW = (Q4+Q5+Q6)-(Q1+Q2+Q3)
 
 
-       W1(IELEM)=W1(IELEM)+2*((Q4-Q1+DIFFW)*COEF)**2
-       W2(IELEM)=W2(IELEM)+2*((Q5-Q2+DIFFW)*COEF)**2
-       W3(IELEM)=W3(IELEM)+2*((Q6-Q3+DIFFW)*COEF)**2
-       W4(IELEM)=W4(IELEM)+2*((Q4-Q1+DIFFW)*COEF)**2
-       W5(IELEM)=W5(IELEM)+2*((Q5-Q2+DIFFW)*COEF)**2
-       W6(IELEM)=W6(IELEM)+2*((Q6-Q3+DIFFW)*COEF)**2
+      W1(IELEM)=W1(IELEM)+2*((Q4-Q1+DIFFW)*COEF)**2
+      W2(IELEM)=W2(IELEM)+2*((Q5-Q2+DIFFW)*COEF)**2
+      W3(IELEM)=W3(IELEM)+2*((Q6-Q3+DIFFW)*COEF)**2
+      W4(IELEM)=W4(IELEM)+2*((Q4-Q1+DIFFW)*COEF)**2
+      W5(IELEM)=W5(IELEM)+2*((Q5-Q2+DIFFW)*COEF)**2
+      W6(IELEM)=W6(IELEM)+2*((Q6-Q3+DIFFW)*COEF)**2
 
 
 !      +(DU/DY+DV/DX)^2
@@ -515,12 +515,12 @@
      &      +2*(Q6-Q3)*X3*(-2*Z5+2*Z4-Z2) )*XS144)**2
 
 
-       W1(IELEM)=W1(IELEM)/(COEF*(SHT+H1))
-       W2(IELEM)=W2(IELEM)/(COEF*(SHT+H2))
-       W3(IELEM)=W3(IELEM)/(COEF*(SHT+H3))
-       W4(IELEM)=W4(IELEM)/(COEF*(SHT+H1))
-       W5(IELEM)=W5(IELEM)/(COEF*(SHT+H2))
-       W6(IELEM)=W6(IELEM)/(COEF*(SHT+H3))
+      W1(IELEM)=W1(IELEM)/(COEF*(SHT+H1))
+      W2(IELEM)=W2(IELEM)/(COEF*(SHT+H2))
+      W3(IELEM)=W3(IELEM)/(COEF*(SHT+H3))
+      W4(IELEM)=W4(IELEM)/(COEF*(SHT+H1))
+      W5(IELEM)=W5(IELEM)/(COEF*(SHT+H2))
+      W6(IELEM)=W6(IELEM)/(COEF*(SHT+H3))
 
 
 !

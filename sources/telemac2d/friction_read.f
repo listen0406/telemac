@@ -336,7 +336,7 @@
         IF (LOOP==2) WRITE(LU,*) 'FOR THE 2ND LAW DEFINE '//
      &                           'ONLY THE NAME OF THE LAW : NOFR'
       ELSE
-         WRITE(LU,*) 'DEFINE ONLY THE NAME OF THE LAW : NOFR'
+        WRITE(LU,*) 'DEFINE ONLY THE NAME OF THE LAW : NOFR'
       ENDIF
       CALL PLANTE(1)
       STOP
