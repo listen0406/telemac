@@ -86,11 +86,10 @@ where $f_{0} $ is the \textit{MINIMUM FREQUENCY }  r is the \textit{FREQUENTIAL 
 
 \subsection{ Recovering a TELEMAC data item}
 \label{se:telemacdata}
- Recovering a 2D result data item from a TELEMAC-2D hydrodynamic computation might be of interest, e.g. the value of wind-driven surge at every point. To avoid an increase in the number of files the \textit{BINARY CURRENTS FILE} is used to specify this input file. The keyword \textit{CURRENTS FILE FORMAT} should then be set to 3. This option is further specified using the logical keyword \textit{RECOVERY OF TELEMAC DATA ITEM}. The data item is located within the file through the \textit{TIME INCREMENT NUMBER IN TELEMAC FILE} and the \textit{RANK OF THE TELEMAC DATA ITEM TO BE RECOVERED} that corresponds to desired variable's sequence number in the record. is the needed data are read from the file and interpolated over the computation mesh.
+ Recovering a 2D result data item from a TELEMAC-2D hydrodynamic computation might be of interest, e.g. the value of wind-driven surge at every point. To avoid an increase in the number of files the \textit{BINARY CURRENTS FILE} is used to specify this input file. The keyword \textit{CURRENTS FILE FORMAT} should then be set to 3. This option is further specified using the logical keyword \textit{RECOVERY OF TELEMAC DATA ITEM}. The data item is located within the file through the \textit{TIME INCREMENT NUMBER IN TELEMAC FILE}.
 
  NOTE: a TELEMAC data item and the components of a current can both be read simultaneously provided that they occur in the same file at the same record.
 
- The recovered variable, which is interpolated over the mesh, can be utilised in the subroutine VARTEL.
 
 
 \subsection{ Taking the tide into account}
