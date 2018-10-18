@@ -73,7 +73,9 @@ where $f_{0} $ is the \textit{MINIMUM FREQUENCY }  r is the \textit{FREQUENTIAL 
 
 \subsection{ Taking a wind into account}
 \label{se:wind}
- Consideration of a wind is specified by the logical keyword \textit{CONSIDERATION OF A WIND}. The wind may be either stationary or variable in time and is specified by means of the logical keyword \textit{STATIONARY WIND}.
+Consideration of a wind is specified by the logical keyword \textit{CONSIDERATION OF A WIND}. The wind may be either stationary or variable in time and is specified by means of the logical keyword \textit{STATIONARY WIND}.
+
+To Specify a constant wind in space, one can use keyword \textit{WIND VELOCITY ALONG X} and \textit{WIND VELOCITY ALONG Y}
 
  When the wind can be described analytically, the user subroutine ANAVEN.f can be used. The wind is fully specified when the keywords \textit{FORMATTED WINDS FILE} and \textit{BINARY WINDS FILE} do not have any value, whereas the keyword \textit{CONSIDERATION OF A WIND }is "TRUE".
 
