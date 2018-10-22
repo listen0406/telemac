@@ -56,12 +56,15 @@
       !PARAM LU       [IN]    OUTPUT STREAM ID
       !PARAM LNG      [IN]    OUTPUT KANGUAGE 2 ENGLISH 1 FRENCH
       !PARAM COMM     [IN]    THE MPI COMMUNICATOR (-1 IF NONE)
+      !PARAM STD_OUTPUT[IN]    IF false listing in file
       !PARAM IERR    [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                      ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_SET_CONFIG_T3D_D(INST, U_LU, U_LNG, U_COMM, IERR)
+      SUBROUTINE RUN_SET_CONFIG_T3D_D(INST, U_LU, U_LNG, U_COMM,
+     &                                U_STD_OUTPUT, IERR)
         TYPE(INSTANCE_T3D),  INTENT(INOUT) :: INST
         INTEGER,             INTENT(IN) :: U_LU, U_LNG, U_COMM
+        LOGICAL,             INTENT(IN) :: U_STD_OUTPUT
         INTEGER,             INTENT(OUT) :: IERR
 !
         IERR = 0
@@ -69,6 +72,7 @@
         LU = U_LU
         LNG = U_LNG
         COMM = U_COMM
+        STD_OUTPUT = U_STD_OUTPUT
 !
       END SUBROUTINE RUN_SET_CONFIG_T3D_D
 !
@@ -253,6 +257,12 @@
 !
         CALL DATE_AND_TIME(VALUES=TFIN)
         CALL ELAPSE(TDEB,TFIN)
+        ! Closing log files
+        IF(IPID.NE.0) THEN
+          CLOSE(LU)
+        ELSE
+          IF(.NOT.STD_OUTPUT) CLOSE(LU)
+        ENDIF
 !
       END SUBROUTINE RUN_FINALIZE_T3D_D
 !

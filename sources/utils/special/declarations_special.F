@@ -38,6 +38,9 @@
       INTEGER, PARAMETER :: LNG_FR=1
       INTEGER, PARAMETER :: LNG_EN=2
       INTEGER :: LNG=LNG_EN ! Language for listing outputs
+
+      ! If false listing for proc 1 will be written into a file
+      LOGICAL :: STD_OUTPUT = .TRUE.
       INTEGER :: LU=6 ! Output id
       INTEGER :: LI=5 ! Input id
       ! VERSION THAT IS DISPLAYED everywhere in the system

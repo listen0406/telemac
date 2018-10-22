@@ -1,6 +1,6 @@
-!                    ********************
+!                    ***********************
                      SUBROUTINE GRETEL_AUTOP
-!                    ********************
+!                    ***********************
      &(GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,NPLAN_RES)
 !
 !
@@ -16,7 +16,8 @@
 !+        02/09/2014
 !+
 !+   Creation of the file
-!+   This version of gretel now handles multiple format and has a better memory organisation
+!+   This version of gretel now handles multiple format and has a better
+!+   memory organisation
 !+   It also uses the hermes module for I/O
 !
 !
@@ -73,10 +74,6 @@
 !
 !-------------------------------------------------------------------------
 !
-      LI=5
-      LU=6
-      LNG=2
-
 !
 !|==================================================================|
 !|                                                                  |

@@ -29,6 +29,7 @@
       USE API_COUPLING
       USE DECLARATIONS_PARTEL
       USE BIEF_DEF,ONLY:EX_NCSIZE=>NCSIZE
+      USE DECLARATIONS_SPECIAL, ONLY: STD_OUTPUT, LU
 
       IMPLICIT NONE
       INTEGER, EXTERNAL :: GLOBAL_TO_LOCAL_POINT
@@ -67,13 +68,24 @@
         CHARACTER(LEN=250), INTENT(IN) :: NAMEZFI
         CHARACTER(LEN=250), INTENT(IN) :: NAMESEU
 !
-        INTEGER :: EXEC_POS
+        INTEGER :: EXEC_POS, TMP_LU
 !
         IERR = 0
-           ! The partitioning is done sequentially
-            ! PARITIONING THE GEOMETRY FILE
+        TMP_LU = LU
+        ! If ask for writing in a log file
+        CALL GET_FREE_ID(LU)
+        IF(.NOT. STD_OUTPUT) THEN
+          OPEN(UNIT=LU,FILE='PARTEL.LOG', FORM='FORMATTED',
+     &           STATUS='UNKNOWN')
+        ENDIF
+        ! The partitioning is done sequentially
+        ! PARITIONING THE GEOMETRY FILE
         CALL PARTEL(NAMEINP, NAMECLI, NPARTS, PMETHOD, FFORMAT,
      &  NAMESEC, NAMEZFI, NAMESEU)
+        IF(.NOT. STD_OUTPUT) THEN
+          CLOSE(LU)
+        ENDIF
+        LU=TMP_LU
 !
       END SUBROUTINE RUN_PARTEL
 !
@@ -103,11 +115,21 @@
         CHARACTER(LEN=8), INTENT(INOUT) :: GEOFORMAT
         CHARACTER(LEN=8), INTENT(INOUT) :: INPFORMAT
 !
-        INTEGER :: EXEC_POS
+        INTEGER :: EXEC_POS, TMP_LU
 !
-           ! The partitioning is done sequentially
-            ! PARITIONING THE GEOMETRY FILE
+        TMP_LU = LU
+        CALL GET_FREE_ID(LU)
+        IF(.NOT. STD_OUTPUT) THEN
+          OPEN(UNIT=LU,FILE='PARTEL.LOG', FORM='FORMATTED',
+     &           STATUS='UNKNOWN')
+        ENDIF
+        ! The partitioning is done sequentially
+        ! PARITIONING THE GEOMETRY FILE
         CALL PARRES(NAMEGEO, NAMEINP, NPARTS, GEOFORMAT,INPFORMAT)
+        IF(.NOT. STD_OUTPUT) THEN
+          CLOSE(LU)
+        ENDIF
+        LU = TMP_LU
 !
       END SUBROUTINE RUN_PARRES
 !
@@ -136,12 +158,22 @@
         INTEGER,            INTENT(IN) :: NPROC
         INTEGER,            INTENT(INOUT) :: NPLAN_RES
 !
-        INTEGER :: EXEC_POS
+        INTEGER :: EXEC_POS, TMP_LU
 !
-           ! The partitioning is done sequentially
-            ! PARITIONING THE GEOMETRY FILE
+        TMP_LU = LU
+        CALL GET_FREE_ID(LU)
+        IF(.NOT. STD_OUTPUT) THEN
+          OPEN(UNIT=LU,FILE='GRETEL.LOG', FORM='FORMATTED',
+     &           STATUS='UNKNOWN')
+        ENDIF
+        ! The partitioning is done sequentially
+        ! PARITIONING THE GEOMETRY FILE
         CALL GRETEL_AUTOP(GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,
      &                    NPLAN_RES)
+        IF(.NOT. STD_OUTPUT) THEN
+          CLOSE(LU)
+        ENDIF
+        LU = TMP_LU
 
       END SUBROUTINE RUN_GRETEL
 !
@@ -190,7 +222,7 @@
         INSTANCE_LIST_T2D(ID)%MYPOSITION = RUN_SET_CONFIG_POS
 !
         CALL RUN_SET_CONFIG_T2D_D(INSTANCE_LIST_T2D(ID),LU,LNG,
-     &                            COMM,IERR)
+     &                            COMM,LU.NE.0,IERR)
         IF(IERR.NE.0) RETURN
         CALL SET_VAR_LIST_T2D_D(IERR)
 !
@@ -1033,7 +1065,7 @@
         INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_SET_CONFIG_POS
 !
         CALL RUN_SET_CONFIG_T3D_D(INSTANCE_LIST_T3D(ID),LU,LNG,
-     &                            COMM,IERR)
+     &                            COMM,LU.NE.0,IERR)
         IF(IERR.NE.0) RETURN
         CALL SET_VAR_LIST_T3D_D(IERR)
 !
@@ -1839,7 +1871,7 @@
         INSTANCE_LIST_SIS(ID)%MYPOSITION = RUN_SET_CONFIG_POS
 !
         CALL RUN_SET_CONFIG_SIS_D(INSTANCE_LIST_SIS(ID),LU,LNG,COMM,
-     &                            IERR)
+     &                            LU.NE.0,IERR)
         CALL SET_VAR_LIST_SIS_D(IERR)
 !
       END SUBROUTINE RUN_SET_CONFIG_SIS
@@ -2724,7 +2756,7 @@
         INSTANCE_LIST_ART(ID)%MYPOSITION = RUN_SET_CONFIG_POS
 !
         CALL RUN_SET_CONFIG_ART_D(INSTANCE_LIST_ART(ID),LU,LNG,
-     &                            COMM,IERR)
+     &                            COMM,LU.NE.0,IERR)
         IF(IERR.NE.0) RETURN
         CALL SET_VAR_LIST_ART_D(IERR)
 !
@@ -3542,7 +3574,7 @@
         INSTANCE_LIST_WAC(ID)%MYPOSITION = RUN_SET_CONFIG_POS
 !
         CALL RUN_SET_CONFIG_WAC_D(INSTANCE_LIST_WAC(ID),LU,LNG,
-     &                            COMM,IERR)
+     &                            COMM,LU.NE.0,IERR)
         IF(IERR.NE.0) RETURN
         CALL SET_VAR_LIST_WAC_D(IERR)
 !

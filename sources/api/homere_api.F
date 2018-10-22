@@ -1,5 +1,5 @@
       PROGRAM HOMERE_API
-      USE API_INTERFACE
+      USE API_INTERFACE, EX_LU => LU
       USE API_INSTANCE_SIS
       USE API_INSTANCE_T2D
       USE API_INSTANCE_T3D
@@ -20,6 +20,7 @@
 #endif
         INTEGER ::  I,J, IERR, ID, IDUM
         INTEGER :: NTIME_STEPS
+        INTEGER :: LNG, LU
         CHARACTER(LEN=250) :: GEO_FILE
         CHARACTER(LEN=250) :: CLI_FILE
         CHARACTER(LEN=250) :: RES_FILE
@@ -28,7 +29,7 @@
         CHARACTER(LEN=8) :: FFORMAT = 'SERAFIN '
         CHARACTER(LEN=9) :: TEL_MODULE
         CHARACTER(LEN=T2D_VAR_LEN) :: VARNAME
-        INTEGER LU,LNG,NPLAN
+        INTEGER NPLAN
         INTEGER PARALLEL
         INTEGER RANK,NCSIZE,PMETHOD,VAR_SIZE,COMM
         COMM = 0
@@ -39,9 +40,8 @@
         NPLAN = 0
 
 !     OUTPUT FOR WRITING
-        LU=6
-        ! 1 FOR FRENCH 2 FOR ENGLISH
-        LNG=2
+        LU = 6
+        LNG = 1
         ID = 0
         !READING THE FILES NAMES
         OPEN(UNIT=12,FILE='param_api')

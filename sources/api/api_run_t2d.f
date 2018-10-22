@@ -15,8 +15,10 @@
       USE API_INSTANCE_T2D
       USE INTERFACE_TELEMAC2D, ONLY : TELEMAC2D, LECDON_TELEMAC2D,
      &                                DEALL_TELEMAC2D
-      USE BIEF, ONLY : BIEF_OPEN_FILES, BIEF_INIT, INCLUS, DEALL_BIEF
+      USE BIEF, ONLY : BIEF_OPEN_FILES, BIEF_INIT, INCLUS, DEALL_BIEF,
+     &                 IPID
       USE DECLARATIONS_PARALLEL, ONLY : COMM
+      USE BIEF_DEF, ONLY : IPID
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       PRIVATE
@@ -59,12 +61,15 @@
       !PARAM LU       [IN]    OUTPUT STREAM ID
       !PARAM LNG      [IN]    OUTPUT KANGUAGE 2 ENGLISH 1 FRENCH
       !PARAM COMM     [IN]    THE MPI COMMUNICATOR (-1 IF NONE)
+      !PARAM STD_OUTPUT[IN]    IF false listing in file
       !PARAM IERR    [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                      ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_SET_CONFIG_T2D_D(INST, U_LU, U_LNG, U_COMM, IERR)
+      SUBROUTINE RUN_SET_CONFIG_T2D_D(INST, U_LU, U_LNG, U_COMM,
+     &                                U_STD_OUTPUT, IERR)
         TYPE(INSTANCE_T2D),  INTENT(INOUT) :: INST
         INTEGER,             INTENT(IN) :: U_LU, U_LNG, U_COMM
+        LOGICAL,             INTENT(IN) :: U_STD_OUTPUT
         INTEGER,             INTENT(OUT) :: IERR
 !
         IERR = 0
@@ -72,6 +77,7 @@
         LU = U_LU
         LNG = U_LNG
         COMM = U_COMM
+        STD_OUTPUT = U_STD_OUTPUT
 !
       END SUBROUTINE RUN_SET_CONFIG_T2D_D
 !
@@ -222,7 +228,7 @@
 !
         INST%NIT = INST%LT
         CALL TELEMAC2D(PASS=1,ATDEP=0.D0,NITER=INST%LT,
-     &       CODE='       ',NITERORI=NIT_ORI)
+     &                 CODE='       ',NITERORI=NIT_ORI)
       END SUBROUTINE RUN_TIMESTEP_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -245,6 +251,8 @@
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
 !
+        logical test
+!
         IERR = 0
 !
         CALL BIEF_CLOSE_FILES(CODE1,INST%T2D_FILES,
@@ -257,10 +265,17 @@
         WRITE(LU,11)
 11      FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
 !
-!     TIME OF END OF COMPUTATION
+!       TIME OF END OF COMPUTATION
 !
         CALL DATE_AND_TIME(VALUES=TFIN)
         CALL ELAPSE(TDEB,TFIN)
+
+        ! Closing log files
+        IF(IPID.NE.0) THEN
+          CLOSE(LU)
+        ELSE
+          IF(.NOT.STD_OUTPUT) CLOSE(LU)
+        ENDIF
 !
       END SUBROUTINE RUN_FINALIZE_T2D_D
 !

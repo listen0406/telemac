@@ -103,7 +103,6 @@ class Config(object):
         self.cfg_file = cfg_file
         self.cfgname = name
         # ~~ Parse CFG File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        print("... parsing configuration file: " + cfg_file)
         self.read_cfg()
 
         # ~~ Replacing user keys throughout ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

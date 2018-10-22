@@ -100,9 +100,7 @@
 !
       INIT = .FALSE.
       CALL MPI_INITIALIZED(INIT,IER)
-      IF(INIT) THEN
-        WRITE(LU,*) 'P_INIT: MPI_INIT ALREADY RUN'
-      ELSE
+      IF(.NOT.INIT) THEN
 #  ifdef COMPAD
         CALL AMPI_INIT(IER)
 #  else
@@ -138,7 +136,7 @@
 !
 ! MANIPULATES MASTER'S AND SLAVES' STANDART OUTPUT TO FILES PE#LOG.TXT
 !
-      IF(NCSIZE.GT.1) THEN
+      IF(NCSIZE.GE.1) THEN
         PNUMBER = '00000-00000'
 !
         IF((NCSIZE-1).LT.10) THEN
@@ -169,10 +167,16 @@
       ENDIF
 !
       IF(IPID.EQ.0) THEN
+        IF(.NOT. STD_OUTPUT) THEN
+          CALL GET_FREE_ID(LU)
+          OPEN(UNIT=LU,FILE=MYNAM//'.LOG', FORM='FORMATTED',
+     &           STATUS='UNKNOWN')
+        ENDIF
         WRITE(LU,*) 'MASTER PROCESSOR NUMBER ',
      &              IPID,' OF THE GROUP OF ',NCSIZE
       ELSE
 !     THIS IS NOW HANDLED VIA mpirun OPTIONS
+        CALL GET_FREE_ID(LU)
         OPEN(UNIT=LU,FILE=MYNAM//'.LOG', FORM='FORMATTED',
      &         STATUS='UNKNOWN')
         WRITE(LU,*) 'SLAVE  PROCESSOR NUMBER ',
@@ -223,6 +227,12 @@
       CHAINE =' '
       IPID=0
       NCSIZE=0
+      IF(.NOT. STD_OUTPUT) THEN
+        CALL GET_FREE_ID(LU)
+        write(*,*) 'Opening pe.log'
+        OPEN(UNIT=LU,FILE='PE.LOG', FORM='FORMATTED',
+     &         STATUS='UNKNOWN')
+      ENDIF
 #endif
 !
 !-----------------------------------------------------------------------

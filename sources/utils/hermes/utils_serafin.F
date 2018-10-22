@@ -486,6 +486,9 @@
           SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0
           IF( FFORMAT.EQ.'SERAFIN?' ) FFORMAT = SELAFMT
         ENDIF
+        ! Initialising boundary unit to the same as mesh file
+        SRF_OBJ_TAB(SRF_ID)%NCLI = 0
+
         !
         RETURN
       END SUBROUTINE
