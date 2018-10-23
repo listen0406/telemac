@@ -206,11 +206,45 @@ def compile_doc(doc_dir, doc_name, version, cleanup, fullcleanup):
         # compiling the texfile
         compiletex(doc_name, version)
 
+def generate_notebook_pdf(doc_dir, notebook_dir):
+    """
+    Generate an html layout of the notebooks using ipython nbconvert
+    Than coying back the file into doc_dir
+
+    @param doc_dir (string) Path to the folder that will contain the html
+                            version of the docuemntation
+    @param notebook_dir (string) Path to the notebooks
+    """
+    # Creating doc folder if necessary
+    if not path.exists(doc_dir):
+        mkdir(doc_dir)
+
+    # Running convertion in notebook folder
+    # Gathering all html files
+    for root, dirs, files in walk(notebook_dir):
+        for ffile in files:
+            if ffile.endswith("ipynb"):
+                # Skipping notebook tmp folders
+                if ".ipynb_checkpoint" in root:
+                    continue
+                notebook = path.join(root, ffile)
+                cmd = "ipython3 nbconvert --to pdf --output-dir={} {}"\
+                       .format(doc_dir, notebook)
+                print("   ~> Converting "+ffile)
+                # Running convertion
+                mes = Messages(size=10)
+                try:
+                    tail, code = mes.run_cmd(cmd, bypass=False)
+                except OSError as exc:
+                    raise Exception(exc.strerror)
+
+                if code != 0:
+                    raise Exception('nbconvert failed\n {}'.format(tail))
 
 def main():
     """
-        Main program for the compilation of the documentation of
-        the telemac-mascaret system
+    Main program for the compilation of the documentation of
+    the telemac-mascaret system
     """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -256,6 +290,10 @@ use the options --validation/reference/user/release/theory to compile only one
         "--theory", action="store_true",
         dest="theory_guide", default=False,
         help="Will generate the theory guide")
+    parser.add_argument(
+        "--notebook", action="store_true",
+        dest="notebook", default=False,
+        help="Will generate the notebook into an html version")
     parser.add_argument(
         "--clean", action="store_true",
         dest="cleanup", default=False,
@@ -389,15 +427,21 @@ use the options --validation/reference/user/release/theory to compile only one
               + '\n'+'~'*72)
         doc_dir = path.join(root, 'documentation',
                             'Misc', doc)
-        chdir(doc_dir)
-        if path.exists(path.join(doc_dir, doc + ".tex")):
-            compile_doc(doc_dir, doc,
-                        version,
-                        options.cleanup, options.fullcleanup)
+
+        if doc == 'notebook':
+            notebook_dir = path.join(root, 'examples', 'notebook')
+            generate_notebook_pdf(doc_dir, notebook_dir)
         else:
-            raise Exception(\
-                    "   - Error in {}, {}.tex "
-                    "not found ".format(path.basename(doc_dir), doc))
+
+            chdir(doc_dir)
+            if path.exists(path.join(doc_dir, doc + ".tex")):
+                compile_doc(doc_dir, doc,
+                            version,
+                            options.cleanup, options.fullcleanup)
+            else:
+                raise Exception(\
+                        "   - Error in {}, {}.tex "
+                        "not found ".format(path.basename(doc_dir), doc))
         if not (options.cleanup or options.fullcleanup):
             output_mess += '   - Created %s_%s.pdf\n' % \
                           (doc, version)
