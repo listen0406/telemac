@@ -124,8 +124,9 @@
 !         """"""""""""""""""""""""""""""""
           DO IP = 1,NPOIN2
             TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)
-     &           + (DIMPLI*BETAO(IP)+CIMPLI*BETAN(IP)) * F(IP,JP,IFF)
-            TSDER(IP,JP,IFF) = TSDER(IP,JP,IFF) + BETAN(IP)
+     &           + MAX((DIMPLI*BETAO(IP)+CIMPLI*BETAN(IP))*F(IP,JP,IFF)
+     &                 ,0.D0)
+            TSDER(IP,JP,IFF) = TSDER(IP,JP,IFF) + MAX(BETAN(IP),0.D0)
           ENDDO
 !
         ENDDO
