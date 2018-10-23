@@ -118,8 +118,8 @@
         INTEGER :: EXEC_POS, TMP_LU
 !
         TMP_LU = LU
-        CALL GET_FREE_ID(LU)
         IF(.NOT. STD_OUTPUT) THEN
+          CALL GET_FREE_ID(LU)
           OPEN(UNIT=LU,FILE='PARTEL.LOG', FORM='FORMATTED',
      &           STATUS='UNKNOWN')
         ENDIF
@@ -161,8 +161,8 @@
         INTEGER :: EXEC_POS, TMP_LU
 !
         TMP_LU = LU
-        CALL GET_FREE_ID(LU)
         IF(.NOT. STD_OUTPUT) THEN
+          CALL GET_FREE_ID(LU)
           OPEN(UNIT=LU,FILE='GRETEL.LOG', FORM='FORMATTED',
      &           STATUS='UNKNOWN')
         ENDIF
