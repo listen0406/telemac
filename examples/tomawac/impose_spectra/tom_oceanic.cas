@@ -4,7 +4,6 @@
 /*------------------------------------------------------------------*/
 /* PROBLEM FILE                                                     */
 /*------------------------------------------------------------------*/
-/DEBUGGER=1
 GEOMETRY FILE = './geo_OceanicMesh.slf'
 BOUNDARY CONDITIONS FILE = './geo_OceanicMesh.cli'
 2D RESULTS FILE = './r2d_OceanicResults.slf'

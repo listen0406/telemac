@@ -8,7 +8,6 @@
 / Steering file for the hydrodynamics: TELEMAC-2D
 /
  TITLE = 'WATER FLOWING DOWN A LONG FLUME'
-/ DEBUGGER = 1
 /
 /----------------------------------------------------------------------
 /  FILES

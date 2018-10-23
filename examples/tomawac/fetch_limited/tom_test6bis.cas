@@ -42,7 +42,6 @@ STATIONARY WIND = YES
 CONSIDERATION OF PROPAGATION = YES
 CONSIDERATION OF SOURCE TERMS = YES
 WAVE GROWTH LIMITER = 2
-/DEBUGGER = 1
 /--------------------------------------------------------------------
 / SPECTRE INITIAL
 /--------------------------------------------------------------------

@@ -1,4 +1,3 @@
-/DEBUGGER : 1
 /--------------------------------------------------------------------
 /             FICHIER DES PARAMETRES DE TOMAWAC
 /--------------------------------------------------------------------
@@ -7,7 +6,6 @@
 /     FICHIERS
 /--------------------------------------------------------------------
 /FICHIER FORTRAN = 'tom_frot.f'
-/DEBUGGER=1
 GEOMETRY FILE = 'Mesh_1F.med'
 GEOMETRY FILE FORMAT            = MED
 BOUNDARY CONDITIONS FILE = condlim.bcd

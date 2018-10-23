@@ -1,9 +1,7 @@
-/DEBUGGER =1
-/
 /**********************************************************************/
 /
-/           FICHIER DE DECLARATION DES MOTS CLES DU CODE               
-/                            TELEMAC-3D                              
+/           FICHIER DE DECLARATION DES MOTS CLES DU CODE
+/                            TELEMAC-3D
 /
 /
 /----------------------------------------------------------------------/
@@ -45,7 +43,7 @@ NUMBER OF TIME STEPS : 100
 /-------------------------
 /  CONVECTION-DIFFUSION-PROPAGATION
 /-------------------------
-/ 
+/
 SCHEME FOR ADVECTION OF VELOCITIES = 1
  SCHEME FOR DIFFUSION OF VELOCITIES = 1
  SOLVER FOR DIFFUSION OF VELOCITIES = 1

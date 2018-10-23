@@ -6,9 +6,6 @@
 / [4] de Vriend H.J. (1987), 2DH mathematical modelling of morphological evolutions in shallow water. Coastal Engineering, 11: 1-27.
 / [3] Hudson, J. and Sweby, P. K. (2005), A high-resolution scheme for the equations governing 2D bed-load sediment transport. Int. J. Numer. Meth. Fluids, 47: 1085–1091.
 /
-/DEBUGGER : 0
-/
-/PARALLEL PROCESSORS = 20
 FORTRAN FILE : 'user_fortran'
 BOUNDARY CONDITIONS FILE : geo_bump2d-t2d.cli
 GEOMETRY FILE              : geo_bump2d-t2d.slf

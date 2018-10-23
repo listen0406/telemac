@@ -22,26 +22,24 @@
 /   2 procs : 1h41m27s
 /   4 procs : 1h30m56s
 /   8 procs : 1h29m37s
-/PARALLEL PROCESSORS : 4
-/DEBUGGER : 1
 /-----------------------------------------------------------------------/
 /                      COMPUTING ENVIRONMENT
-/-----------------------------------------------------------------------/  
+/-----------------------------------------------------------------------/
 /
-FORTRAN FILE                       : 
+FORTRAN FILE                       :
 './user_fortran'
-BOUNDARY CONDITIONS FILE           : 
+BOUNDARY CONDITIONS FILE           :
 './geo_canal_algae.cli'
-GEOMETRY FILE                      : 
+GEOMETRY FILE                      :
 './geo_canal_algae.slf'
-RESULTS FILE                       : 
+RESULTS FILE                       :
 './r2d_canal_algae.slf'
 COMPUTATION CONTINUED = YES
 PREVIOUS COMPUTATION FILE =
 './ini_canal_algae_en.slf'
 INITIAL TIME SET TO ZERO = YES
 
-/----------------------------------------------------------------------/ 
+/----------------------------------------------------------------------/
 /                     ALGAE OPTIONS
 /----------------------------------------------------------------------/
 NUMBER OF DROGUES = 1000
@@ -52,11 +50,11 @@ DIAMETER OF ALGAE = 0.006
 DENSITY OF ALGAE = 2200.0
 ALGAE TYPE = 1
 /
-/----------------------------------------------------------------------/ 
-/                     GENERAL OPTIONS                                  
 /----------------------------------------------------------------------/
-/ 
-/            
+/                     GENERAL OPTIONS
+/----------------------------------------------------------------------/
+/
+/
 EQUATIONS                                       : 'SAINT-VENANT EF'
 VARIABLES FOR GRAPHIC PRINTOUTS                 :
 'U,V,H,K,E'
@@ -77,7 +75,7 @@ INITIAL ELEVATION                               : 0.3
 /                     CONDITIONS ON THE LIMITS
 /----------------------------------------------------------------------/
 /
-LAW OF BOTTOM FRICTION                          : 3    
+LAW OF BOTTOM FRICTION                          : 3
 FRICTION COEFFICIENT                            : 66.471
 PRESCRIBED FLOWRATES                            : 0.0;0.3
 PRESCRIBED ELEVATIONS                           : 0.27;0.3
@@ -91,10 +89,10 @@ TURBULENCE MODEL                                : 3
 SOLVER ACCURACY                                 : 1.E-6
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER         : 500
 TREATMENT OF THE LINEAR SYSTEM                  : 2
-SOLVER                                          : 7   
+SOLVER                                          : 7
 /
 SUPG OPTION                                     : 1;2
 SOLVER OPTION                                   : 3
-DISCRETIZATIONS IN SPACE                        : 12 ; 11 
+DISCRETIZATIONS IN SPACE                        : 12 ; 11
 /
 &FIN

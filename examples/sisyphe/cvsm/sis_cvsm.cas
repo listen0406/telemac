@@ -1,4 +1,3 @@
-/DEBUGGER = 1
 /======================================================================
 / Sisyphe: Wesel-Xanten minimalistic nw97 Q(Wesel)
 / The Rhine River, Rhein-km 812.5 - 821.5
@@ -71,13 +70,13 @@ VERTICAL GRAIN SORTING MODEL = 1
 C-VSM MAXIMUM SECTIONS = 100
 /   Should be at least 4 + 4x Number of fractions,
 /   better > 100, tested up to 10000
-C-VSM FULL PRINTOUT PERIOD = 72000 
+C-VSM FULL PRINTOUT PERIOD = 72000
 /   0 => GRAPHIC PRINTOUT PERIOD
 /   Anything greater 0 => Sets an own printout period for the CVSP
 /   useful to save disk space!!!
 C-VSM RESULTS FILE = 'vsp_res.slf'
 C-VSM RESULTS FILE FORMAT = SERAFIN
-C-VSM PRINTOUT SELECTION = 0 
+C-VSM PRINTOUT SELECTION = 0
 /C-VSM PRINTOUT SELECTION = -1
 /   e.g. 0|251|3514|1118|1750|2104|3316|1212
 /   Add any 2D Mesh Point numbers for .CSV-Ascii output of the CVSP

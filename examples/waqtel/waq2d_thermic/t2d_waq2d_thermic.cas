@@ -21,7 +21,6 @@ GEOMETRY FILE               = 't2d_geo_thermic.slf'
 BOUNDARY CONDITIONS FILE    = 't2d_geo_thermic.cli'
 RESULTS FILE                = 'r2d_waq_thermic.slf'
 ASCII ATMOSPHERIC DATA FILE = 'meteo_thermic_case1.txt'
-/DEBUGGER   : 1
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

@@ -1,7 +1,6 @@
 /********************************************************************
 /              TOMAWAC  STEERING FILE
 /********************************************************************
-/DEBUGGER=1
 /--------------------------------------------------------------------
 /     FILES THIS FILE IS CREATING THE FILE FOR NEXT COMPUTATION
 /--------------------------------------------------------------------
@@ -26,7 +25,7 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS =17.074281692504883
 TIME STEP = 0.1
 /number of time step =12000 to make the reference of nextcalculation
 /number of time step =6000 to make the the Global result for Next Calculation
-NUMBER OF TIME STEP = 12000 
+NUMBER OF TIME STEP = 12000
 /NUMBER OF TIME STEP  = 6000
 NUMBER OF DIRECTIONS = 36
 NUMBER OF FREQUENCIES = 22

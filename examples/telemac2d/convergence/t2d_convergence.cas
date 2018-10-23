@@ -79,5 +79,3 @@ TIME STEP = 1
 /---------------------------------------------------------------------
 
 SOLVER FOR DIFFUSION OF TRACERS = 1
-DEBUGGER = 1
-

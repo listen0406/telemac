@@ -17,12 +17,6 @@ FORTRAN FILE                            = 'user_fortran'
 RESULTS FILE				= 'r2d_yen-exp_multi.slf'
 /
 /----------------------------------------------------------------------/
-/  PARALLEL PROCESSORS                                                 /
-/----------------------------------------------------------------------/
-/
-/PARALLEL PROCESSORS 			= 0 / sequential
-/
-/----------------------------------------------------------------------/
 /  GENERAL INFORMATIONS - OUTPUTS                                      /
 /----------------------------------------------------------------------/
 /
@@ -76,7 +70,7 @@ FRICTION COEFFICIENT                        : 0.0035
 /----------------------------------------------------------------------/
 /
 TURBULENCE MODEL                            = 2
-VELOCITY DIFFUSIVITY                        = 1.E-6 
+VELOCITY DIFFUSIVITY                        = 1.E-6
 OPTION FOR THE DIFFUSION OF VELOCITIES      = 1
 /
 /----------------------------------------------------------------------/
@@ -93,14 +87,14 @@ MASS-BALANCE                                = YES
 SOLVER					    = 1
 INFORMATION ABOUT SOLVER : YES
 TREATMENT OF THE LINEAR SYSTEM              = 2
-FREE SURFACE GRADIENT COMPATIBILITY         = 0.9 
+FREE SURFACE GRADIENT COMPATIBILITY         = 0.9
 MASS-LUMPING ON H                           = 1.
 SOLVER ACCURACY                             = 1.E-6
 PRECONDITIONING			            = 2
-TYPE OF ADVECTION                           = 4;5 
+TYPE OF ADVECTION                           = 4;5
 SUPG OPTION                                 = 1;1
 MATRIX STORAGE				    = 3
-IMPLICITATION FOR DEPTH                     = 1.0 
+IMPLICITATION FOR DEPTH                     = 1.0
 IMPLICITATION FOR VELOCITY                  = 0.6
 /
 /---------------------------------------------------------------------

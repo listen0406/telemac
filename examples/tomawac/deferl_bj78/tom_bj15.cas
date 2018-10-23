@@ -4,7 +4,6 @@
 /--------------------------------------------------------------------
 /     FICHIERS
 /--------------------------------------------------------------------
-/DEBUGGER=1
 GEOMETRY FILE = 'geo_bj15.slf'
 BOUNDARY CONDITIONS FILE = 'geo_bj15.cli'
 2D RESULTS FILE = 'r2d_deferl.slf'

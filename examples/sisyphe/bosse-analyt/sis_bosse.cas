@@ -1,7 +1,6 @@
 / no influence
 NON COHESIVE BED POROSITY= 0.4
 /CORRECTION FROTTEMENT DE PEAU = 1
-/DEBUGGER : 1
 /
 / Version 5.7
 / Dell 2.8 GHz Linux, compilateur pgi : 0.43 s JMH 24/04/2007
