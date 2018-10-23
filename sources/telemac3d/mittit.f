@@ -139,8 +139,6 @@
       IF(IETAPE.GE.4.AND.IETAPE.LE.12.OR.IETAPE.EQ.17) THEN
         WRITE(LU,200) GB(IETAPE)
       ENDIF
-      IF(IETAPE.GE.13.AND.IETAPE.LE.16) WRITE(LU,300) GB(IETAPE)
-      IF(IETAPE.GE.18.AND.IETAPE.LE.22) WRITE(LU,200) GBNH(IETAPE-17)
 !
 !-----------------------------------------------------------------------
 !
