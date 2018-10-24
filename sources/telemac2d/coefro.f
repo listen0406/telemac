@@ -206,6 +206,7 @@
 !     KFROT = 3:  STRICKLER
 !     KFROT = 4:  MANNING
 !     KFROT = 5:  NIKURADSE
+      UNSURSIX = 1.D0/6.D0
 !     *******************
       IF(KFROT.EQ.0) THEN
 !     *******************
