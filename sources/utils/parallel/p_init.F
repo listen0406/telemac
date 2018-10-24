@@ -229,7 +229,6 @@
       NCSIZE=0
       IF(.NOT. STD_OUTPUT) THEN
         CALL GET_FREE_ID(LU)
-        write(*,*) 'Opening pe.log'
         OPEN(UNIT=LU,FILE='PE.LOG', FORM='FORMATTED',
      &         STATUS='UNKNOWN')
       ENDIF
