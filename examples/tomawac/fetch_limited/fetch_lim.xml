@@ -122,7 +122,7 @@
       <v20 vars=":map" target="fom_fetch_lim_test4.slf" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v21,[0.05, 0.31, 0.7, 1e-10, 1e-10, 0.006, 0.007, 0.002, 1e-10, 0.053, 0.07])" />
+         fail="checkval(v21,[0.05, 0.31, 0.7, 1e-10, 1e-10, 0.006, 0.012, 0.002, 1e-10, 0.053, 0.07])" />
    </cast>
    <cast xref="cas-parall5" config="oneofall" time="[-1]" type="2d:">
       <v46 vars=":map" target="5:WACRES" />
