@@ -1252,10 +1252,10 @@ CONTROLE = 0;2
 DEFAUT = 0
 DEFAUT1 = 0
 CHOIX = '0="Pas de transfert"';
-'1="modele LTA (Eldeberky, 1996)"';
+'1="modele LTA (Eldeberky, 1995)"';
 '2="modele SPB (Becq, 1998)"'
 CHOIX1 = '0="no triad interactions"';
-'1="LTA model (Eldeberky, 1996)"';
+'1="LTA model (Eldeberky, 1995)"';
 '2="SPB model (Becq, 1998)"'
 RUBRIQUE =
 'TERMES SOURCES';'TRANSFERTS DE TRIPLET'
@@ -2326,8 +2326,8 @@ TYPE = REEL
 INDEX = 23
 MNEMO = 'ALPHIL'
 TAILLE= 1
-DEFAUT = 0.018
-DEFAUT1 = 0.018
+DEFAUT = 0.0081
+DEFAUT1 = 0.0081
 RUBRIQUE = 'CONDITIONS INITIALES'
 RUBRIQUE1 = 'INITIAL CONDITIONS'
 NIVEAU = 1
@@ -3216,8 +3216,8 @@ TYPE = REEL
 INDEX = 56
 MNEMO = 'Variable APHILL'
 TAILLE= 1
-DEFAUT = 0.018
-DEFAUT1 = 0.018
+DEFAUT = 0.0081
+DEFAUT1 = 0.0081
 RUBRIQUE = 'CONDITIONS LIMITES'
 RUBRIQUE1 = 'BOUNDARY CONDITIONS'
 NIVEAU = 1
@@ -4990,13 +4990,13 @@ DEFAUT = 'VITESSE U       M/S             ';
           'VITESSE V       M/S             ';
           'VENT X          M/S             ';
           'VENT Y          M/S             ';
-          'HAUTEUR D''EAU   M               '
+          'HAUTEUR D EAU   M               '
 / FRENCH IS HERE INTENTIONAL, NOT A MISTAKE
 DEFAUT1 = 'VITESSE U       M/S             ';
           'VITESSE V       M/S             ';
           'VENT X          M/S             ';
           'VENT Y          M/S             ';
-          'HAUTEUR D''EAU   M               '
+          'HAUTEUR D EAU   M               '
 NIVEAU = 2
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'ENTREE'
