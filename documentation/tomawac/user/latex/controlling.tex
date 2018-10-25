@@ -465,9 +465,9 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
 \paragraph{ Wave blocking }
 
- If the integer keyword \textit{DISSIPATION BY STRONG CURRENT TRIAD INTERACTIONS} is set to 0, this source term will be ignored. If a strictly positive (1 or 2) is specified, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{DISSIPATION BY STRONG CURRENT} is set to 0, this source term will be ignored. If a strictly positive (1 or 2) is specified, the corresponding formulation will be taken into account.
 
- \textbf{\underbar{1: Upper limit for spectrum}} : Phillips's constant is fixed to 0.0081
+ \textbf{\underbar{1: Upper limit for spectrum}} : We locally use a Phillips's constant of 0.0081 to build a limit spectrum. This does not change the value of Phillip's constant in the entire code.  
 
  \textbf{\underbar{2: Westhuysen formulation :}}
 
@@ -484,8 +484,15 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
  If logical keyword \textit{VEGETATION TAKEN INTO ACCOUNT} is set to true, then vegetation is taken into account. As the parameters are case-specific, the parameters should be modified through the fortran user subroutine \textit{QVEG. }In this subroutine the user will give the value $\tilde{C}_{D} $, the vegetation drag coefficient, \textit{b${}_{v}$} [m] the stem diameter of cylinder (plant), \textit{N${}_{v}$} [-] the number of plants per square meter and $\alpha $the ratio between vegetation height and water depth.
 
+\paragraph{ Vegetation dissipation}
 
-\section{ Prescribing the initial conditions}
+ If logical keyword \textit{VEGETATION TAKEN INTO ACCOUNT} is set to true, then vegetation is taken into account. As the parameters are case-specific, the parameters should be modified through the fortran user subroutine \textit{QVEG. }In this subroutine the user will give the value $\tilde{C}_{D} $, the vegetation drag coefficient, \textit{b${}_{v}$} [m] the stem diameter of cylinder (plant), \textit{N${}_{v}$} [-] the number of plants per square meter and $\alpha $the ratio between vegetation height and water depth.
+
+\paragraph{Porous Media}
+
+If logical keyword \textit{POROUS MEDIA} is set to true, then vegetation is taken into account. As the parameters are case-specific, the parameters should be modified through the fortran user subroutine \textit{QPOROS}. In this subroutine the user will give the value of porosity rate, (\textit{TAU}), the damping mass coefficient (\textit{CA}),  the linearised friction coefficient (\textit{coeff}) and the thickness rate of the porous medium (\textit{alpha}).
+
+ \section{ Prescribing the initial conditions}
 \label{se:initcond}
  Initial conditions can be prescribed using the integer keyword \textit{TYPE OF INITIAL DIRECTIONAL SPECTRUM}.
 
