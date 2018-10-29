@@ -83,7 +83,12 @@
            ENDDO
         ENDDO
 !
-        UWBM(IP) = SQRT(UWBM(IP))
+        IF (UWBM(IP).GE.0) THEN
+          UWBM(IP) = SQRT(UWBM(IP))
+        ELSE
+          WRITE(*,*) 'VITESSE NEGATIVE'
+          CALL PLANTE(0)
+        ENDIF   
       ENDDO
 !
 !-----------------------------------------------------------------------

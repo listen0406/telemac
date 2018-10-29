@@ -262,6 +262,7 @@
 !  11 C BOUCLE EN TEMPS PRINCIPALE.
 !=====C============================
 !
+      IF(DEBUG.GT.0) WRITE(LU,*) 'TIME LOOP BEGINNING'
       DO LT_WAC=1,NIT
 !
 !------------------------------------------------------------------

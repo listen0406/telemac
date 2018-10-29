@@ -122,8 +122,10 @@
 !
 !       JMH 16/11/2012 : formatted file suppressed
 !
-        IF(WAC_FILES(WACCOB)%NAME(1:1).EQ.' '.AND.
-     &     WAC_FILES(WACMAB)%NAME(1:1).EQ.' ') THEN
+         IF(WAC_FILES(WACCOB)%NAME(1:1).EQ.' '.AND.
+     &       WAC_FILES(WACMAB)%NAME(1:1).EQ.' '.AND.
+     &       WAC_FILES(WACCOF)%NAME(1:1).EQ.' '.AND.
+     &       WAC_FILES(WACMAF)%NAME(1:1).EQ.' ') THEN
           WRITE(LU,*) ' '
           WRITE(LU,*)'USE OF TIDAL CURRENT VELOCITIES'
           WRITE(LU,*)'BUT NO CURRENT FILE (NEITHER TELEMAC DATA FILE)'
@@ -141,6 +143,26 @@
      &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
      &                X, Y, NPOIN2, WAC_FILES(WACCOB)%LU,
      &                WAC_FILES(WACCOB)%FMT, NBOR, NPTFR,
+     &                AT,DDC,TC1,TC2,UC1,UC2,VC1,VC2,
+     &                ZM1,ZM2,INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
+     &                UNITCOB,PHASCOB)
+!         IF DEPTH READ
+          IF(TROUVE(3)) THEN
+            CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
+            CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
+          ELSE
+            CALL OV('X=C     ',X=DZHDT, C=0.D0, DIM1=NPOIN2)
+          ENDIF
+!
+        ELSEIF(WAC_FILES(WACCOF)%NAME(1:1).NE.' ') THEN
+!
+!         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
+!
+          CALL LECDOI(UC,NAMEU,    'VELOCITY U      M/S             ',2,
+     &                VC,NAMEV,    'VELOCITY V      M/S             ',2,
+     &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
+     &                X, Y, NPOIN2, WAC_FILES(WACCOF)%LU,
+     &                WAC_FILES(WACCOF)%FMT, NBOR, NPTFR,
      &                AT,DDC,TC1,TC2,UC1,UC2,VC1,VC2,
      &                ZM1,ZM2,INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
@@ -210,7 +232,7 @@
             UL=WAC_FILES(WACCOB)%LU
             FFORMAT=WAC_FILES(WACCOB)%FMT
           ENDIF
-!         HERE DEPTH POSSIBLY READ AS THIRD VARIABLE
+!     HERE DEPTH POSSIBLY READ AS THIRD VARIABLE
           CALL LECDON(UC,NAMEU, 'VELOCITY U      M/S             ',2,
      &                VC,NAMEV, 'VELOCITY V      M/S             ',2,
      &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
