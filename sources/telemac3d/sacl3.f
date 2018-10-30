@@ -193,9 +193,7 @@
               NUBORL(IPTFR,IPLAN)=NUMIN
 !
             ELSE
-
-              IF (LNG.EQ.1) WRITE(LU,111) IPTFR,LIUBOL(IPTFR,IPLAN)
-              IF (LNG.EQ.2) WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
+              WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
               CALL PLANTE(1)
               STOP
 !
@@ -211,14 +209,8 @@
 !
 !-----------------------------------------------------------------------
 !
-111   FORMAT(' SACL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR KBOR : LIUBOR =',I6)
 112   FORMAT(' SACL3 : BOUNDARY NODE',I6,
      &       ' - UNEXPECTED CONDITION FOR KBOR : LIUBOR =',I6)
-121   FORMAT(' SACL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR EBOR : LIUBOR =',I6)
-122   FORMAT(' SACL3 : BOUNDARY NODE',I6,
-     &       ' - UNEXPECTED CONDITION FOR EBOR : LIUBOR =',I6)
 !
 !-----------------------------------------------------------------------
 !
