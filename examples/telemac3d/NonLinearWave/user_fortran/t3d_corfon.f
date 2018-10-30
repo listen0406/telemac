@@ -122,22 +122,22 @@
         ENDIF
 !
         IF (X(I).GE.A1.AND.X(I).LE.A2) THEN
-          ZF(I)=-0.40D0
+          ZF(I)=-0.4D0
         ENDIF
         IF (X(I).GE.A2.AND.X(I).LE.A3) THEN
-          ZF(I)=-0.40D0+0.3D0*(X(I)-A2)/(A3-A2)
+          ZF(I)=-0.4D0+0.3D0*(X(I)-A2)/(A3-A2)
         ENDIF
         IF (X(I).GE.A3.AND.X(I).LE.A4) THEN
-          ZF(I)=-0.10D0
+          ZF(I)=-0.1D0
         ENDIF
         IF (X(I).GE.A4.AND.X(I).LE.A5) THEN
           ZF(I)=-0.1D0-0.3D0*(X(I)-A4)/(A5-A4)
         ENDIF
         IF (X(I).GE.A5.AND.X(I).LE.A6) THEN
-          ZF(I)=-0.40D0
+          ZF(I)=-0.4D0
         ENDIF
         IF(X(I).GE.A6.AND.X(I).LE.A7) THEN
-          ZF(I)= -0.40D0-0.03D0*(X(I)-A6)/(A7-A6)
+          ZF(I)=-0.4D0-0.03D0*(X(I)-A6)/(A7-A6)
         ENDIF
 !
       ENDDO

@@ -104,7 +104,7 @@
           ZF(I) = -10.D0
         ENDIF
         IF (X(I).GE.160.D0.AND.X(I).LE.260.D0) THEN
-          ZF(I) = -10.D0-5./100.D0*(160.-X(I))
+          ZF(I) = -10.D0-5.D-2*(160.D0-X(I))
         ENDIF
         IF (X(I).GE.260.D0) THEN
           ZF(I) = -5.D0
