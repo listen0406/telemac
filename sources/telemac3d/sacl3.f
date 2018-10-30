@@ -72,8 +72,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,AEBORF,BEBORF,
-     &                                   SIGMANU,RUGOF
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT
 !
       IMPLICIT NONE
 !
@@ -109,7 +108,7 @@
 !
       INTEGER IPTFR,IPLAN,IPOIN2,IP,IBOT
 !
-      DOUBLE PRECISION HAUT,Z0,PROPNU,DIST,DISTFOND
+      DOUBLE PRECISION HAUT,PROPNU,DIST,DISTFOND
 !
 
 !
@@ -124,11 +123,6 @@
 !     BOTTOM
 !=======================================================================
 !
-!     THIS IS DONE IN LIMI3D
-!     AEBORF%TYPR='0'
-!     BEBORF%TYPR='0'
-!     AKBORF%TYPR='0'
-!     BKBORF%TYPR='0'
 !
       DO IPOIN2=1,NPOIN2
 !

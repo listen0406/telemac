@@ -530,7 +530,7 @@
 !
         IF(OPDVIT.EQ.2) THEN
 !         SAVES DIFFUSION
-          CALL OS('X=Y     ',VISC_S,VISC,VISC,C)
+          CALL OS('X=Y     ',X=VISC_S,Y=VISC)
 !         MULTIPLIES DIFFUSION BY HPROP
           CALL OV_2('X=XY    ',VISC%R,1,HPROP%R,1,Z,1,C,
      &                         VISC%MAXDIM1,VISC%DIM1)
@@ -561,11 +561,10 @@
           CALL OM('M=X(M)  ', M=TM1, MESH=MESH)
           CALL OM('M=DM    ', M=TM1, D=T4, MESH=MESH)
 !         RESTORES DIFFUSION
-          CALL OS('X=Y     ',VISC,VISC_S,VISC_S,C)
+          CALL OS('X=Y     ',X=VISC,Y=VISC_S)
         ENDIF
 !
-!       'IF' ADDED ON 23/07/2002 BY JMH (MAY HAPPEN IN PARALLEL MODE)
-!
+        ! NELEB MAY BE NUL IN PARALLEL MODE
         IF(MESH%NELEB.GT.0) THEN
           CALL MATRIX(MBOR,'M=N     ','FMATMA          ',
      &                IELBOR(IELMU,1),IELBOR(IELMU,1),
@@ -581,7 +580,7 @@
 !
 !  COMPUTES THE FREE SURFACE ELEVATION (IN T8)
 !
-      CALL OS( 'X=Y+Z   ' , T8 , HN , ZF , C )
+      CALL OS('X=Y+Z   ', X=T8, Y=HN, Z=ZF)
 !
 !  OPTION 1 FOR THE TREATMENT OF TIDAL FLATS
 !  A MASK MAY BE USED FOR TIDAL FLATS ALTHOUGH THIS
@@ -643,7 +642,7 @@
 !
       IF(ROVAR) THEN
 !
-        CALL OS( 'X=X+C   ' , RO , S , S , -ROEAU )
+        CALL OS( 'X=X+C   ' , X=RO , C=-ROEAU )
 !
 !       PRESSURE BAROCLINE
 !
@@ -651,7 +650,7 @@
      &              -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MSKGRA,TE3)
         CALL VECTOR(CV3,'+','GGRADF         Y',IELMU,
      &              -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MSKGRA,TE3)
-        CALL OS( 'X=X+C   ' , RO , S , S , +ROEAU )
+        CALL OS( 'X=X+C   ' , X=RO , C=+ROEAU )
 !
       ENDIF
 !
@@ -1037,16 +1036,16 @@
         CALL VECTOR(T2,'=','MASBAS          ',IELMU,
      &              -1.D0,S,S,S,S,S,S,MESH,.TRUE.,TE3)
 !
-        CALL OS( 'X=XY    ' , X=T3 , Y=T2 )
-        CALL OS( 'X=XY    ' , X=T4 , Y=T2 )
+        CALL OS('X=XY    ', X=T3 , Y=T2 )
+        CALL OS('X=XY    ', X=T4 , Y=T2 )
 !
         IF(VERTIC) THEN
           CALL VECTOR(T2,'=','MASBAS          ',IELMU,
      &              -1.D0,S,S,S,S,S,S,MESH,.FALSE.,TE3)
-          CALL OS( 'X=XY    ' , T5 , T2 , S , C )
-          CALL OS( 'X=XY    ' , T6 , T2 , S , C )
-          CALL OS( 'X=X+Y   ' , T3 , T5 , S , C )
-          CALL OS( 'X=X+Y   ' , T4 , T6 , S , C )
+          CALL OS('X=XY    ', X=T5, Y=T2)
+          CALL OS('X=XY    ', X=T6, Y=T2)
+          CALL OS('X=X+Y   ', X=T3, Y=T5)
+          CALL OS('X=X+Y   ', X=T4, Y=T6)
         ENDIF
 !
       ELSE
@@ -1318,11 +1317,11 @@
           CALL OS( 'X=0     ' , X=DH )
           CALL OS( 'X=0     ' , X=DHN)
         ENDIF
-        IF (LT.GT.2) CALL OS( 'X=CX    ' , DH , S , S , 2.D0 )
-        CALL OS( 'X=X-Y   ' , DH , DHN , S , C )
+        IF (LT.GT.2) CALL OS('X=CX    ' , X=DH , C=2.D0 )
+        CALL OS( 'X=X-Y   ' , X=DH , Y=DHN)
 !       STORES DH(N) IN DH(N-1)
-        CALL OS( 'X=X+Y   ' , DHN , DH   , S , C     )
-        CALL OS( 'X=CX    ' , DHN , DHN  , S , 0.5D0 )
+        CALL OS( 'X=X+Y   ' , X=DHN , Y=DH)
+        CALL OS( 'X=CX    ' , X=DHN , C=0.5D0 )
 !
       ELSE
 !
@@ -1382,8 +1381,10 @@
           AM3%D%E=0.D0
         ENDIF
 !       INVERSION OF AM2%D AND AM3%D (WILL BE USED AGAIN AT A LATER STAGE)
-        CALL OS( 'X=1/Y   ' , AM2%D , AM2%D , AM2%D , C ,2,0.D0,1.D-6)
-        CALL OS( 'X=1/Y   ' , AM3%D , AM3%D , AM3%D , C ,2,0.D0,1.D-6)
+        CALL OS('X=1/Y   ', X=AM2%D, Y=AM2%D,
+     &                      IOPT=2,INFINI=0.D0,ZERO=1.D-6)
+        CALL OS('X=1/Y   ', X=AM3%D, Y=AM3%D,
+     &                      IOPT=2,INFINI=0.D0,ZERO=1.D-6)
 !
 !       ADDS THE "DIFFUSION" MATRIX TO AM1
 !

@@ -79,7 +79,7 @@
 !
       USE INTERFACE_TELEMAC2D, EX_MAJTRAC => MAJTRAC
       USE BIEF_DEF
-      USE DECLARATIONS_TELEMAC2D,ONLY: DEBUG, CET_MT,DST_MT,DSP_MT,
+      USE DECLARATIONS_TELEMAC2D,ONLY: CET_MT,DST_MT,DSP_MT,
      &                                 DSM_MT,CORRT_MT,GRADI_MT,
      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
      &                                 DEJA_MT

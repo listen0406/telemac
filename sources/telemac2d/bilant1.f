@@ -94,7 +94,7 @@
       DOUBLE PRECISION PERDUE
       DOUBLE PRECISION FLUXT,MASBOR
       DOUBLE PRECISION FLTDIR,FLTDDL,FLTOND
-      DOUBLE PRECISION C,RELATI,DENOM
+      DOUBLE PRECISION RELATI,DENOM
 !
 !
       INTRINSIC ABS,MAX
@@ -108,8 +108,8 @@
 !
 ! PROVISIONAL: H AND HPROP ARE REPLACED BY WORK4 AND WORK5 EVERYWHERE
 !
-      CALL OS ('X=Y     ' , WORK4 , H     , H , C )
-      CALL OS ('X=Y     ' , WORK5 , HPROP , H , C )
+      CALL OS ('X=Y     ' , X=WORK4 , Y=H    )
+      CALL OS ('X=Y     ' , X=WORK5 , Y=HPROP)
 !
       IF(IELMT.NE.IELMH) THEN
         CALL CHGDIS(WORK4,IELMH,IELMT,MESH)
@@ -128,7 +128,7 @@
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         CALL VECTOR(WORK2,'=','MASBAS          ',IELMT,
      &              1.D0,H,H,H,H,H,H,MESH,MSK,MASKEL)
-        CALL OS( 'X=XY    ' , WORK2 , T , H , C )
+        CALL OS( 'X=XY    ' , X=WORK2 , Y=T)
       ELSE
         CALL VECTOR(WORK2,'=','MASVEC          ',IELMT,
      &              1.D0,T,H,H,H,H,H,MESH,MSK,MASKEL)

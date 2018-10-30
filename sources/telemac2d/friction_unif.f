@@ -96,7 +96,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: IELMC,IELMH,I,J
-      DOUBLE PRECISION :: C,CP
+      DOUBLE PRECISION :: CP
       DOUBLE PRECISION, PARAMETER :: MINH=1.D-4
 !
 !=======================================================================
@@ -124,7 +124,7 @@
         CALL OS('X=Y     ', X=T1, Y=H)
         IF(IELMC.NE.IELMH) CALL CHGDIS( T1 , IELMH , IELMC , MESH )
 !       NIKURADSE LAW WILL DO ITS OWN CLIPPING
-        IF(KFROT.NE.5) CALL OS('X=+(Y,C)',T1,T1,S,MINH)
+        IF(KFROT.NE.5) CALL OS('X=+(Y,C)',X=T1,Y=T1,C=MINH)
       ENDIF
 !
 ! RESULTANT VELOCITY IN T2

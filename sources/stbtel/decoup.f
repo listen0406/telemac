@@ -27,18 +27,6 @@
 ! |   NELEM2       |<-->| NOUVEAU NOMBRE D'ELEMENTS APRES DECOUP
 ! |   NPOIN2       |<-->| NOUVEAU NOMBRE DE POINTS APRES DECOUP
 ! |    COLOR       |<-->| STOCKAGE COULEURS DES NOEUDS SUR FICHIER GEO
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |                |    |
 ! |________________|____|______________________________________________|
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !-----------------------------------------------------------------------
@@ -47,7 +35,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELMAX
       IMPLICIT NONE
 !
       DOUBLE PRECISION, INTENT(INOUT) :: X(*) , Y(*)

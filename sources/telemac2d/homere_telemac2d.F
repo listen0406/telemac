@@ -60,7 +60,7 @@
       CHARACTER(LEN=144) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
       CHARACTER(LEN=144) DUMMY
 !
-      INTEGER IERR,ITRAC
+      INTEGER ITRAC
       INTEGER, DIMENSION(:,:), TARGET, ALLOCATABLE :: CORRESP
 !
 !======================================================================

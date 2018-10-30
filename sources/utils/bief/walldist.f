@@ -121,8 +121,8 @@
      &            1.D0,S,S,S,S,S,S,
      &            MESH,.FALSE.,S)
 !     NORMALIZES GRADIENT
-      CALL OS( 'X=Y/Z   ' , T11    , T11    , T15 , 1.D0 )
-      CALL OS( 'X=Y/Z   ' , T12    , T12    , T15 , 1.D0 )
+      CALL OS('X=Y/Z   ', X=T11, Y=T11, Z=T15)
+      CALL OS('X=Y/Z   ', X=T12, Y=T12, Z=T15)
 !
 !     CALCULATES THE WALL DISTANCE
 !

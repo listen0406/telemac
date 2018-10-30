@@ -42,7 +42,6 @@
       INTEGER PTIR,I,K,IF1,IF2,IF3,IF4,IF5,IF6,IF7
       INTEGER NPTFR_BND
       INTEGER NPAR
-      LOGICAL IS_USED
 !
 !-----------------------------------------------------------------------
 !

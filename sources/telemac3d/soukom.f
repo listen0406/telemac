@@ -174,7 +174,7 @@
         CALL PARCOM(TR,2,MESH3D)
       ENDIF
 !
-      CALL OS('X=1/Y   ',TR,TR,TR,0.D0,2,1.D0,1.D-10)
+      CALL OS('X=1/Y   ',X=TR,Y=TR,IOPT=2,INFINI=1.D0,ZERO=1.D-10)
       CALL OS('X=XY    ',X=DKDX,Y=TR)
       CALL OS('X=XY    ',X=DKDY,Y=TR)
       CALL OS('X=XY    ',X=DKDZ,Y=TR)

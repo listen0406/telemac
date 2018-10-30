@@ -73,7 +73,6 @@
 !
       USE BIEF
       USE INTERFACE_HERMES
-!!!      USE DECLARATIONS_TELEMAC3D, ONLY: S3D_RHOS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -89,25 +88,18 @@
       DOUBLE PRECISION, INTENT(OUT)   :: ZR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_HDEP(NPOIN2)
-!!! TBE - THESE ARE FOR S3D_GIBSONMODEL (COMMENTED FOR NOW)
-!!!      DOUBLE PRECISION, INTENT(OUT)   :: S3D_IVIDE(NPOIN2,S3D_NCOUCH+1)
-!!!      DOUBLE PRECISION, INTENT(INOUT) :: S3D_TEMP(NPOIN2,S3D_NCOUCH)
-!!!      DOUBLE PRECISION, INTENT(OUT)   :: S3D_FLUER(NPOIN2), PDEPOT(NPOIN2)
-!!!      INTEGER, INTENT(OUT)            :: NPF(NPOIN2)
 !
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
 !
-!!!      LOGICAL, INTENT(IN)             :: S3D_TASSE
 
 !
 !----------------------------------------------------------------------
 !
-      INTEGER IPOIN,ISTAT
+      INTEGER IPOIN
 !
-      INTEGER           :: IB(10),IERR
+      INTEGER           :: IERR
       CHARACTER(LEN=80) :: TITLE
       INTEGER           :: RECORD
-      LOGICAL           :: FOUND
       CHARACTER(LEN=16) :: VARNAME
       INTEGER :: NPOIN_SUIS,TYP_ELEM,NELEM,NPTFR,NDP_SUIS,NPLAN
       DOUBLE PRECISION :: TIME
@@ -199,84 +191,10 @@
       ENDDO
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! STILL NEED TO CODE CONCENTRATION AND TIME OF CONSOLIDATION
+! TODO: STILL NEED TO CODE CONCENTRATION AND TIME OF CONSOLIDATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!!!! YA
-!!!! USE FIND_VARIABLE INSTEAD OF LIT
-!!!!
-!!!! CONCENTRATION
-!!!        RECORD = -1 ! To get the last time step
-!!!        VARNAME = 'xxxxxxxxxxxxxxxx'
-!!!        CALL FIND_VARIABLE(FFORMAT,NSUIS,VARNAME,VALUE,NPOIN_SUIS,IERR,
-!!!     &                 RECORD=RECORD,TIME_RECORD=TIME)
-!!!        DO I=1,NPOIN2
-!!!          DO IPLAN = 1,S3D_NCOUCH
-!!!            S3D_CONC(IPOIN,IPLAN) = VALUE(1+(IPLAN-1)*NPOIN2)* UNITCONV
-!!!          ENDDO
-!!!        ENDDO
-!!!! TIME OF CONSOLIDATION
-!!!        VARNAME = 'xxxxxxxxxxxxxxxx'
-!!!        CALL FIND_VARIABLE(FFORMAT,NSUIS,VARNAME,S3D_TEMP,NPOIN_SUIS,IERR,
-!!!     &                 RECORD=RECORD,TIME_RECORD=TIME)
-!!!
         ELSEIF (S3D_ITASS.EQ.2) THEN
-!!!!> ELEVATION Z (TEMPORARILY STORES TRUE LAYER THICKNESS)
-!!!        CALL LIT(XB,RB,IB,CB,S3D_NPFMAX*NPOIN2,'R4',NSUIS,'STD',ISTAT)
-!!!        DO IPOIN = 1,NPOIN2
-!!!          ZR(IPOIN) = DBLE( RB(IPOIN) )
-!!!          ZPLAN = ZR(IPOIN)
-!!!          DO IPLAN = 1,S3D_NPFMAX-1
-!!!            S3D_EPAI(IPOIN,IPLAN) =
-!!!     &         DBLE( RB(IPOIN+(IPLAN-1)*NPOIN2) ) - ZPLAN
-!!!            ZPLAN = ZPLAN + S3D_EPAI(IPOIN,IPLAN)
-!!!          ENDDO
-!!!          ZF(IPOIN) = DBLE( RB(IPOIN+(S3D_NPFMAX-1)*NPOIN2) )
-!!!!         HDEB(IPOIN) = ZF(IPOIN) - ZPLAN
-!!!        ENDDO
-!!!!> TRUE THICKNESS AND NUMBER OF LAYERS
-!!!        CALL LIT(XB,RB,IB,CB,S3D_NPFMAX*NPOIN2,'R4',NSUIS,'STD',ISTAT)
-!!!        DO IPOIN = 1,NPOIN2
-!!!          NPF(IPOIN) = INT( RB(IPOIN) )
-!!!          IF( NPF(IPOIN).GT.S3D_NPFMAX ) THEN
-!!!            WRITE(LU,*) 'SUISED: MAXIMUM NUMBER OF LAYERS NOT VALID'
-!!!            CALL PLANTE(1)
-!!!            STOP
-!!!          ENDIF
-!!!          S3D_HDEP(IPOIN)=DBLE(RB(IPOIN+(S3D_NPFMAX-1)*NPOIN2))*UNITCONV
-!!!        ENDDO
-!!!!> TRUE DENSITY AND RENUMBERING
-!!!        CALL LIT(XB,RB,IB,CB,S3D_NPFMAX*NPOIN2,'R4',NSUIS,'STD',ISTAT)
-!!!        DO IPOIN = 1, NPOIN2
-!!!          DO IPLAN = S3D_NPFMAX,NPF(IPOIN)+1,-1
-!!!            S3D_IVIDE(IPLAN,IPOIN) = 0.D0
-!!!          ENDDO
-!!!          JPLAN = S3D_NPFMAX
-!!!          DO IPLAN = NPF(IPOIN),1,-1
-!!!            S3D_IVIDE(IPLAN,IPOIN) =
-!!!     &         S3D_RHOS/DBLE( RB(IPOIN+(JPLAN-1)*NPOIN2) ) - 1.D0
-!!!            JPLAN = JPLAN - 1
-!!!          ENDDO
-!!!        ENDDO
-!!!!> VIRTUAL THICKNESS S3D_EPAIAND RENUMBERING
-!!!        DO IPOIN = 1,NPOIN2
-!!!          JPLAN = S3D_NPFMAX-NPF(IPOIN)+1
-!!!          DO IPLAN = 1,NPF(IPOIN)
-!!!            ECOUCH =
-!!!     &      ( S3D_IVIDE(IPLAN,IPOIN) + S3D_IVIDE(IPLAN+1,IPOIN) )/2.D0
-!!!            S3D_EPAI(IPOIN,IPLAN) = S3D_EPAI(IPOIN,IPLAN)/( 1.D0+ECOUCH )
-!!!            JPLAN = JPLAN + 1
-!!!          ENDDO
-!!!          DO IPLAN = NPF(IPOIN),S3D_NCOUCH
-!!!            S3D_EPAI(IPOIN,IPLAN) = 0.D0
-!!!          ENDDO
-!!!        ENDDO
-!!!!> LAYER IPF: ONLY USEFUL FOR PLOTTING PURPOSES
-!!!!         CALL LIT(XB,RB,IB,CB,S3D_NPFMAX*NPOIN2,'R4',NSUIS,'STD',ISTAT)
-!!!        DEALLOCATE(XB)
         ENDIF
-!
-!     DEALLOCATE TEMPORARY STORAGE
-!
       RETURN
       END
 !

@@ -64,7 +64,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC, ONLY : FIRST_SOLVE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -19,9 +19,6 @@
 !        - IF FR>1 ==> NO CONDITION IS REQUIRED
 !
 !
-!note     UBOR AND VBOR NOT USED (JMH)
-!note     PORTABILITY: CRAY
-!
 !history  N. GOUTAL
 !+        09/09/1994
 !+        V5P2

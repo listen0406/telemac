@@ -226,8 +226,10 @@
           ENDIF
         ENDDO
       ELSE
-        CALL OS('X=Y/Z   ',CALFA, U2D, UNORM, 0.D0, 2, 1.D0, 1.D-12)
-        CALL OS('X=Y/Z   ',SALFA, V2D, UNORM, 0.D0, 2, 0.D0, 1.D-12)
+        CALL OS('X=Y/Z   ',X=CALFA, Y=U2D, Z=UNORM, C=0.D0,
+     &                     IOPT=2, INFINI=1.D0, ZERO=1.D-12)
+        CALL OS('X=Y/Z   ',X=SALFA, Y=V2D, Z=UNORM, C=0.D0,
+     &                     IOPT=2, INFINI=0.D0, ZERO=1.D-12)
       ENDIF
 !
       IF(SLOPEFF.EQ.0) CALL OS('X=C     ',X=COEFPN,C=1.D0)

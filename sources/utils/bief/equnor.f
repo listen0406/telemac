@@ -126,7 +126,7 @@
 !
       CALL MATRBL( 'X=AY    ',R,A,X,  C,MESH)
 !
-      CALL OS( 'X=X-Y   ' , R , B , B , C )
+      CALL OS('X=X-Y   ', X=R, Y=B)
       RMRM   = P_DOTS(R,R,MESH)
 !
       IF (RMRM.LT.CFG%EPS**2*XL) GO TO 900
@@ -192,7 +192,7 @@
 !
 ! COMPUTES X1 = X0 - RO  * D
 !
-      CALL OS( 'X=X+CY  ' , X , D , D , -RO )
+      CALL OS('X=X+CY  ', X=X, Y=D, C=-RO)
 !
 !-----------------------------------------------------------------------
 !  ITERATIONS LOOP:
@@ -204,7 +204,7 @@
 ! COMPUTES THE RESIDUAL : R(M) = R(M-1) - RO(M-1) A D(M-1)
 !-----------------------------------------------------------------------
 !
-      CALL OS( 'X=X+CY  ' , R , AD , AD , -RO )
+      CALL OS('X=X+CY  ', X=R, Y=AD, C=-RO)
 !
 !  SOME VALUES WILL CHANGE IN CASE OF PRECONDITIONING
 !
@@ -221,7 +221,7 @@
       IF(PREC) THEN
 !
 !         UPDATES G BY RECURRENCE (IN AG: DPRIM)
-          CALL OS( 'X=X+CY  ' , G , AG , AG , -RO )
+          CALL OS('X=X+CY  ', X=G, Y=AG, C=-RO)
 !
           CALL DOWNUP(B , AUX , G , 'T' , MESH)
 !
@@ -244,10 +244,10 @@
       TGMTGM = P_DOTS(AD,AD,MESH)
       BETA = TGMTGM / TG1TG1
 !
-      CALL OS( 'X=CX    ' , D , D , D , BETA )
+      CALL OS('X=CX    ', X=D, C=BETA)
 !
 !                               AD IS HERE TAG
-      CALL OS( 'X=X+Y   ' , D , AD , AD , C   )
+      CALL OS('X=X+Y   ', X=D, Y=AD)
 !
 !-----------------------------------------------------------------------
 ! COMPUTES A D :
@@ -275,7 +275,7 @@
 !
 ! COMPUTES X(M) = X(M-1) - RO * D
 !
-      CALL OS( 'X=X+CY  ' , X , D , D , -RO )
+      CALL OS('X=X+CY  ', X=X, Y=D, C=-RO)
 !
       IF(M.LT.CFG%NITMAX) GO TO 2
 !

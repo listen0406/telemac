@@ -141,15 +141,11 @@
             IF(TOB(IPOIN).GT.S3D_TOCE(IPOIN,IC)) THEN
               FLUER_LOC=S3D_MPART*(TOB(IPOIN)-S3D_TOCE(IPOIN,IC))/
      &                                MAX(S3D_TOCE(IPOIN,IC),1.D-20)
-!CV ..        LAYER THICKNESS AFTER EROSION ----
-!             S3D_EPAI(IC,IPOIN)=MAX(0.D0,S3D_EPAI(IC,IPOIN)-
-!     &                             (S3D_FLUER(IPOIN)*TEMPS/S3D_CONC(IC)))
-!CV :         done in fonvas
+!             LAYER THICKNESS AFTER EROSION ----
               QS=MIN(FLUER_LOC*TEMPS,S3D_CONC(IPOIN,IC)*
      &               S3D_EPAI(IPOIN,IC))
               QERODE=QERODE+QS
-!             TEMPS= TEMPS-(QS/MAX(FLUER_LOC,1.D-10))
-!             PROPOSITION JMH
+!
               IF(QS.GT.1.D-20) THEN
                 TEMPS=TEMPS*(1.D0-QS/(FLUER_LOC*TEMPS))
               ELSE

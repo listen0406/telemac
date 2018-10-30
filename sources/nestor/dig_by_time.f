@@ -11,7 +11,6 @@
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY :   ParallelComputing, nGrainClass, ipid
-     &                      , npoinGlobal
       USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_DMAX
 !
 #ifndef  NESTOR_INTERFACES

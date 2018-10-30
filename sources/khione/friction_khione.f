@@ -48,7 +48,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                       :: I, ITER
+      INTEGER                       :: I
       DOUBLE PRECISION, PARAMETER   :: TIERS = 1.D0/3.D0
       DOUBLE PRECISION, PARAMETER   :: SUR30 = 1.D0/30.D0
       DOUBLE PRECISION              :: UNORM, INLOG, AUX

@@ -42,7 +42,6 @@
       INTEGER, INTENT(IN)  :: IKLES(NELEM*NDP)
       INTEGER, INTENT(IN)  :: NPARTS
       INTEGER, INTENT(OUT) :: EPART(NELEM)
-!TODO: Remove ??
       INTEGER, INTENT(OUT) :: NPART(NPOIN)
 !
 !-----------------------------------------------------------------------
@@ -51,9 +50,6 @@
 !
       INTEGER I,J,K,ERR,NUMFLAG,EDGECUT,NCOMMONNODES
       INTEGER, ALLOCATABLE :: EPTR(:), EIND(:)
-#if defined HAVE_MPI
-      TYPE(C_PTR) :: NULLTABLE
-#endif
 !
 ! SCOTCH
 !
@@ -78,8 +74,6 @@
         ALLOCATE(EIND(NELEM*NDP),STAT=ERR)
         CALL CHECK_ALLOCATE(ERR,'EIND')
 !
-!       CORRECTION JMH 04/07/2012 : BELOW NDP MUST BE 3
-!       IT WOULD NOT WORK IN 3D WITH NDP=6
 !
         DO I=1,NELEM+1
           EPTR(I) = (I-1)*NDP + 1

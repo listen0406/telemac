@@ -41,7 +41,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: ERR
       DOUBLE PRECISION :: BID
       CHARACTER(LEN=16) :: VARNAME
       INTEGER :: I, IERR

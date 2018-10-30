@@ -119,14 +119,12 @@
                 CHBORD%R(I) = CHESTR%R(MESH%NBOR%I(I))
               ENDDO
             ELSEIF(KFROTL.NE.0) THEN
-!             JMH 21/12/2010
 !             BOUNDARY CONDITIONS FILE DATA IF ANY SUPERSEDE
 !             THE KEY-WORD ROUGHNESS COEFFICIENT OF BOUNDARIES
               IF(P_DOTS(CHBORD,CHBORD,MESH).EQ.0.D0) THEN
                 CALL OS('X=C     ', X=CHBORD, C=SB)
               ENDIF
             ELSE
-!             JMH 28/10/2016
 !             IF KFROTL=0 CHBORD INITIALISED AT SB (BUT NOT USED ?)
               CALL OS('X=C     ', X=CHBORD, C=SB)
             ENDIF
@@ -143,7 +141,7 @@
 !     -----------
 !
       ELSE
-       
+
 !
         ! FRICTION BY ZONES
         ! -----------------

@@ -90,7 +90,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ERR,IERR,RECORD,I
+      INTEGER IERR,RECORD,I
 !
       DOUBLE PRECISION BID
 !
@@ -292,7 +292,7 @@
 ! COMPUTES THE BOTTOM FRICTION COEFFICIENT
 !
       IF(CALFRO) THEN
-        CALL OS( 'X=C     ' , CHESTR , CHESTR , CHESTR , FFON )
+        CALL OS('X=C     ', X=CHESTR, C=FFON)
       ENDIF
       CALL STRCHE
 !

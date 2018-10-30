@@ -99,7 +99,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
       LOGICAL           :: FINISH
 !
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
@@ -110,7 +109,6 @@
 #if defined COMPAD_DCO_T1V
       INTEGER           :: T1V_NOD,I
 #endif
-!< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -120,7 +118,6 @@
 !
 !   INITIALISES
 !
-!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
       GRACJG_CNT = GRACJG_CNT + 1
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
 !      WRITE(LU,*) 'AD LINEAR SOLVER RESET DERIVATIVES :: ',
@@ -164,7 +161,6 @@
 !
 #endif
 !
-!< JR @ ADJOINTWARE
 !
       STO1 = 0.D0
       CROUT =.FALSE.
@@ -211,7 +207,7 @@
 !
       CALL MATRBL( 'X=AY    ',R,A,X,  C,MESH)
 !
-      CALL OS( 'X=X-Y   ' , R , B , B , C )
+      CALL OS('X=X-Y   ', X=R, Y=B)
       RMRM   = P_DOTS(R,R,MESH)
       RMGM   = RMRM
 !
@@ -244,7 +240,7 @@
 ! COMPUTES THE DIRECTION OF INITIAL DESCENT:
 !-----------------------------------------------------------------------
 !
-      CALL OS( 'X=Y     ' , D , G , G , C )
+      CALL OS('X=Y     ', X=D, Y=G)
 !
 !-----------------------------------------------------------------------
 ! COMPUTES THE INITIAL PRODUCT A D :
@@ -258,7 +254,7 @@
 !
       DAD = P_DOTS(D,AD,MESH)
       RO = RMGM / DAD
-!     RO = RMDM / DAD  (USES RMGM BECAUSE HERE D0=G0)
+!     USES RMGM BECAUSE HERE D0=G0
 !
 !-----------------------------------------------------------------------
 !
@@ -266,7 +262,7 @@
 !
       CALL OS('X=X+CY  ',X=X,Y=D,C=-RO)
 !
-!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
+!     ALGORITHMIC DIFFERENTIATION
 !     TAKE TANGENT OF X1 IF WE ARE IN DCO_T1S MODE AND STORE IT
 #if defined COMPAD_DCO_T1S
       CALL DCO_T1S_GET( X%ADR(1)%P%R, DRV1, 1 )
@@ -274,7 +270,6 @@
 #if defined COMPAD_DCO_T1V
       CALL DCO_T1V_GET( X%ADR(1)%P%R, DRV1, 1, 1 )
 #endif
-!< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !  ITERATIONS LOOP:
@@ -297,7 +292,6 @@
 !
 ! CHECKS END:
 !
-!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 !      IF(RMRM.LE.XL*CFG%EPS**2) GO TO 900
       FINISH = RMRM.LE.XL*CFG%EPS**2
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
@@ -322,10 +316,8 @@
 !     &     SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2)),
 !     &     SQRT(SUM(DRV0**2))
 !#endif
-!< JR @ ADJOINTWARE
 #endif
       IF ( FINISH ) GO TO 900
-!< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 ! PRECONDITIONING : SOLVES C G = R
@@ -358,8 +350,6 @@
 !-----------------------------------------------------------------------
 !
       BETA = RMGM / RM1GM1
-!     CALL OS( 'X=CX    ' , D , D , D , BETA )
-!     CALL OS( 'X=X+Y   ' , D , G , G , C    )
 !     OPTIMISED EQUIVALENT OF THE 2 OS CALLS:
       CALL OS( 'X=Y+CZ  ' , X=D , Y=G , Z=D , C=BETA )
 !
@@ -390,7 +380,6 @@
       CALL OS('X=X+CY  ',X=X,Y=D,C=-RO)
 !
 !-----------------------------------------------------------------------
-!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
 !     TAKE TANGENT OF X1 IF WE ARE IN DCO_T1S MODE
 !     AND STORE TANGENT OF FORMER X
@@ -403,7 +392,6 @@
       CALL DCO_T1V_GET( X%ADR(1)%P%R, DRV1, 1, 1 )
 #  endif
 #endif
-!< JR @ ADJOINTWARE
 !-----------------------------------------------------------------------
 !
       IF(M.LT.CFG%NITMAX) GO TO 2
@@ -451,24 +439,14 @@
 !
 !   FORMATS
 !
-101   FORMAT(1X,'GRACJG (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION RELATIVE:',G16.7)
 102   FORMAT(1X,'GRACJG (BIEF) : ',
      &                     1I8,' ITERATIONS, RELATIVE PRECISION:',G16.7)
-201   FORMAT(1X,'GRACJG (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION ABSOLUE :',G16.7)
 202   FORMAT(1X,'GRACJG (BIEF) : ',
      &                     1I8,' ITERATIONS, ABSOLUTE PRECISION:',G16.7)
-103   FORMAT(1X,'GRACJG (BIEF) : MAX D''ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION RELATIVE:',G16.7)
 104   FORMAT(1X,'GRACJG (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' RELATIVE PRECISION:',G16.7)
-105   FORMAT(1X,'GRACJG (BIEF) : ',
-     &         ' SOLUTION X=0 CAR NORME L2 DE B QUASI-NULLE:',G16.7)
 106   FORMAT(1X,'GRACJG (BIEF) : ',
      &        ' SOLUTION X=0 BECAUSE L2-NORM OF B VERY SMALL:',G16.7)
-203   FORMAT(1X,'GRACJG (BIEF) : MAX D''ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION ABSOLUE :',G16.7)
 204   FORMAT(1X,'GRACJG (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' ABSOLUTE PRECISION:',G16.7)
 !

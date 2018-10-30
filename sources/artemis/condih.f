@@ -55,7 +55,7 @@
       INTEGER I
 !
       DOUBLE PRECISION COTE
-      DOUBLE PRECISION PI,BID,DHTEST,T1REF,T2REF
+      DOUBLE PRECISION PI,DHTEST,T1REF,T2REF
 !
       INTRINSIC SINH, SQRT, ATAN
 !
@@ -76,19 +76,19 @@
       IF(INCLUS(CDTINI,'COTE NULLE').OR.
      &   INCLUS(CDTINI,'ZERO ELEVATION') ) THEN
         COTE = 0.D0
-        CALL OS( 'X=C     ' , H , SBID , SBID , COTE )
-        CALL OS( 'X=X-Y   ' , H , ZF  , SBID , BID  )
+        CALL OS( 'X=C     ' , X=H , C=COTE )
+        CALL OS( 'X=X-Y   ' , X=H , Y=ZF )
       ELSEIF(INCLUS(CDTINI,'COTE CONSTANTE').OR.
      &       INCLUS(CDTINI,'CONSTANT ELEVATION') ) THEN
         COTE = COTINI
-        CALL OS( 'X=C     ' , H , SBID , SBID , COTE )
-        CALL OS( 'X=X-Y   ' , H , ZF  , SBID , BID  )
+        CALL OS( 'X=C     ' , X=H , C=COTE )
+        CALL OS( 'X=X-Y   ' , X=H , Y=ZF)
       ELSEIF(INCLUS(CDTINI,'HAUTEUR NULLE').OR.
      &       INCLUS(CDTINI,'ZERO DEPTH') ) THEN
-        CALL OS( 'X=C     ' , H , SBID , SBID , 0.D0 )
+        CALL OS( 'X=C     ' , X=H , C=0.D0 )
       ELSEIF(INCLUS(CDTINI,'HAUTEUR CONSTANTE').OR.
      &       INCLUS(CDTINI,'CONSTANT DEPTH') ) THEN
-        CALL OS( 'X=C     ' , H , SBID , SBID , HAUTIN )
+        CALL OS( 'X=C     ' , X=H , C=HAUTIN )
       ELSEIF(INCLUS(CDTINI,'PARTICULIERES').OR.
      &       INCLUS(CDTINI,'SPECIAL')        ) THEN
         ! USER FUNCTION
@@ -120,7 +120,7 @@
 !
 !
       OMEGA = 2.D0*PI/PER
-      CALL OS('X=CY    ', T1 , H , SBID , OMEGA**2/GRAV )
+      CALL OS('X=CY    ', X=T1, Y=H, C=OMEGA**2/GRAV)
 !
 !     INITIALISES DHTEST
 !
@@ -172,8 +172,8 @@
 !
 !   COMPUTES PHASE VELOCITY
 !
-      CALL OS('X=CY    ', T1    , K     , SBID , 1.D0/OMEGA )
-      CALL OS('X=1/Y   ', C     , T1    , SBID , BID        )
+      CALL OS('X=CY    ', X=T1, Y=K, C=1.D0/OMEGA)
+      CALL OS('X=1/Y   ', X=C, Y=T1)
 !
 !-----------------------------------------------------------------------
 !

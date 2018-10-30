@@ -118,7 +118,6 @@
       INTEGER IKEY,ITYP,I,IERR,J
       INTEGER NTYP(4),OLD_NTYP(4)
       INTEGER MAX_IDX(4)
-      INTEGER ITYP2(4)
       INTEGER,ALLOCATABLE :: ITYP2KEY(:,:)
       LOGICAL,ALLOCATABLE :: IDX_USED(:,:)
       CHARACTER(LEN=144) :: USED_IDX(4)
@@ -416,7 +415,7 @@
       INTEGER, INTENT(IN) :: CMD_LEN
       CHARACTER(LEN=CMD_LEN),INTENT(IN) :: CMD
       !
-      INTEGER I, LENGTH, IDB, IDE, IDX
+      INTEGER LENGTH, IDB, IDE, IDX
 !
       LENGTH = LEN(TRIM(STR))
       ! If the default values are strings we add quote
@@ -477,7 +476,7 @@
       INTEGER,INTENT(IN) :: NFIC
       INTEGER, INTENT(IN) :: LNG
       !
-      INTEGER I, LENGTH, IDB, IDE, IDX
+      INTEGER LENGTH, IDB, IDE, IDX
       CHARACTER(LEN=DEFAUT_LEN) :: STRING
 !
       ! If the default values are strings we add quote
@@ -528,8 +527,6 @@
       INTEGER,INTENT(IN) :: IRUB
       INTEGER,INTENT(IN) :: LEVEL
       INTEGER, INTENT(IN) :: LNG
-      !
-      INTEGER I
       !
       HAS_RUBRIQUE = .FALSE.
       ! Looping on each sub rubrique
@@ -1238,7 +1235,7 @@
       INTEGER, INTENT(IN) :: NFIC
       INTEGER, INTENT(IN) :: IKEY
       !
-      INTEGER :: I,J
+      INTEGER :: J
       CHARACTER(LEN=10), EXTERNAL :: I2STR
       !
       WRITE(NFIC,'(3A)') "NOM = '",
@@ -1367,7 +1364,7 @@
       IMPLICIT NONE
       !
       CHARACTER(LEN=144), INTENT(IN) :: FILENAME
-      INTEGER :: NFIC,I,J,IERR
+      INTEGER :: NFIC,IERR
       INTEGER :: IRUB1, IRUB2, IRUB3
       INTEGER :: IDX_RUB2, IDX_RUB3
       INTEGER :: LNG,IKEY

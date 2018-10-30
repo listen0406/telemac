@@ -8,7 +8,7 @@
      &( A, F, z_sis, KNOLG )
 !
       USE m_TypeDefs_Nestor
-      USE m_Nestor,ONLY : ParallelComputing, npoinGlobal, ipid, npoin
+      USE m_Nestor,ONLY : ParallelComputing, npoinGlobal, npoin
       USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_ISUM
 !
       IMPLICIT NONE

@@ -78,8 +78,7 @@
 !           CHANGE ES AND AVAIL
 !
       IF(DEBU) THEN
-!       TENTATIVE VALUE, THIS IS TO CHECK
-!       ADDED BY JMH 30/06/2010
+!       TODO: TENTATIVE VALUE, THIS IS TO CHECK
         DO J=1,NPOIN
           I=1
           IF(NOMBLAY.GE.2) THEN

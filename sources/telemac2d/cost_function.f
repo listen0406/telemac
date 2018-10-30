@@ -58,7 +58,6 @@
 !
 !
       INTEGER I,J
-      DOUBLE PRECISION C
 !
 !=======================================================================
 !
@@ -114,14 +113,14 @@
       CALL FRICTI(T3,T4,T2,T2,UN,VN,HN,CF,MESH,T2,T5,VERTIC,UNSV2D,MSK,
      &            MASKEL,HFROT)
 !
-      CALL OS( 'X=XY    ' , T3 , T1 , T1 , C )
-      CALL OS( 'X=XY    ' , T4 , T1 , T1 , C )
+      CALL OS('X=XY    ', X=T3, Y=T1)
+      CALL OS('X=XY    ', X=T4, Y=T1)
 !
-      CALL OS( 'X=CXYZ  ' , T3 , QQ , UU , -2.D0 )
-      CALL OS( 'X=CXYZ  ' , T4 , RR , VV , -2.D0 )
+      CALL OS('X=CXYZ  ', X=T3, Y=QQ, Z=UU, C=-2.D0)
+      CALL OS('X=CXYZ  ', X=T4, Y=RR, Z=VV, C=-2.D0)
 !
-      CALL OS( 'X=X+Y   ' , T3 , T4 , T4 , C )
-      CALL OS( 'X=Y/Z   ' , T3 , T3 , CHESTR , C )
+      CALL OS('X=X+Y   ', X=T3, Y=T4)
+      CALL OS('X=Y/Z   ', X=T3, Y=T3, Z=CHESTR)
 !
       ELSE
 !
@@ -154,8 +153,8 @@
           ENDDO
         ENDDO
       ELSE
-!       NOTE JMH: HERE IT IS SUPPOSED THAT NPARAM = NPOIN
-        CALL OS('X=X+Y   ',GRADJ,T3,T3,0.D0)
+!       HERE IT IS SUPPOSED THAT NPARAM = NPOIN
+        CALL OS('X=X+Y   ',X=GRADJ,Y=T3)
       ENDIF
 !
 !=======================================================================
@@ -168,27 +167,27 @@
 !
       IF(OPTION.EQ.1) THEN
 !
-        CALL OS( 'X=Y-Z   ', CV1 , HH , HD , C )
-        CALL OS( 'X=Y-Z   ', CV2 , UU , UD , C )
-        CALL OS( 'X=Y-Z   ', CV3 , VV , VD , C )
+        CALL OS('X=Y-Z   ', X=CV1, Y=HH , Z=HD)
+        CALL OS('X=Y-Z   ', X=CV2, Y=UU , Z=UD)
+        CALL OS('X=Y-Z   ', X=CV3, Y=VV , Z=VD)
 !
-        CALL OS( 'X=CXY   ', CV1 , ALPHA1 , ALPHA1 , 2.D0 )
-        CALL OS( 'X=CXY   ', CV2 , ALPHA2 , ALPHA2 , 2.D0 )
-        CALL OS( 'X=CXY   ', CV3 , ALPHA3 , ALPHA3 , 2.D0 )
+        CALL OS('X=CXY   ', X=CV1, Y=ALPHA1 , Z=ALPHA1 , C=2.D0 )
+        CALL OS('X=CXY   ', X=CV2, Y=ALPHA2 , Z=ALPHA2 , C=2.D0 )
+        CALL OS('X=CXY   ', X=CV3, Y=ALPHA3 , Z=ALPHA3 , C=2.D0 )
 !
       ELSEIF(OPTION.EQ.2) THEN
 !
 !       HERE COST FUNCTION COMPUTED WITH CELERITY INSTEAD OF DEPTH
-        CALL OS( 'X=SQR(Y)', T1  , HH , T1 , C   )
-        CALL OS( 'X=SQR(Y)', T2  , HD , T2 , C   )
-        CALL OS( 'X=Y-Z   ', T3  , T1 , T2 , C )
-        CALL OS( 'X=Y/Z   ', CV1 , T3 , T1 , C )
-        CALL OS( 'X=Y-Z   ', CV2 , UU , UD , C )
-        CALL OS( 'X=Y-Z   ', CV3 , VV , VD , C )
+        CALL OS( 'X=SQR(Y)', X=T1  , Y=HH)
+        CALL OS( 'X=SQR(Y)', X=T2  , Y=HD)
+        CALL OS( 'X=Y-Z   ', X=T3  , Y=T1 , Z=T2)
+        CALL OS( 'X=Y/Z   ', X=CV1 , Y=T3 , Z=T1)
+        CALL OS( 'X=Y-Z   ', X=CV2 , Y=UU , Z=UD)
+        CALL OS( 'X=Y-Z   ', X=CV3 , Y=VV , Z=VD)
 !
-        CALL OS( 'X=CXY   ', CV1 , ALPHA1 , ALPHA1 , GRAV )
-        CALL OS( 'X=CXY   ', CV2 , ALPHA2 , ALPHA2 , 2.D0 )
-        CALL OS( 'X=CXY   ', CV3 , ALPHA3 , ALPHA3 , 2.D0 )
+        CALL OS( 'X=CXY   ', X=CV1 , Y=ALPHA1 , C=GRAV )
+        CALL OS( 'X=CXY   ', X=CV2 , Y=ALPHA2 , C=2.D0 )
+        CALL OS( 'X=CXY   ', X=CV3 , Y=ALPHA3 , C=2.D0 )
 !
       ENDIF
 !

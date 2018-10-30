@@ -99,7 +99,7 @@
       IF(I.EQ.1) THEN
         CALL LUMP(T2,A,MESH,XMUL)
         IF(NCSIZE.GT.1) CALL PARCOM(T2,2,MESH)
-        CALL OS('X=1/Y   ',T2,T2,T2,C,IOPT=2,INFINI=0.D0,ZERO=1.D-20)
+        CALL OS('X=1/Y   ',X=T2,Y=T2,IOPT=2,INFINI=0.D0,ZERO=1.D-20)
       ENDIF
 !
 !-----------------------------------------------------------------------

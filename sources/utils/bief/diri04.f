@@ -75,7 +75,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C,Z(1)
+      DOUBLE PRECISION C
 !
       CHARACTER(LEN=1) STODIA
 !
@@ -92,7 +92,7 @@
 !   BOUNDARY CONDITION FOR X1 : "XBOR1" IMPOSED
 !
       CALL CPSTVC(X1,T1)
-      CALL OS ( 'X=C     ' , T1 , T1 , T1 , 0.D0 )
+      CALL OS('X=C     ', X=T1, C=0.D0)
       CALL OSDBIF ( 'X=Y     ',T1,XBOR1,LIDIR1,KDIR,MESH)
 !
 !-----------------------------------------------------------------------
@@ -100,7 +100,7 @@
 !   BOUNDARY CONDITIONS FOR X2 : "XBOR2" IMPOSED
 !
       CALL CPSTVC(X2,T2)
-      CALL OS  ( 'X=C     ' , T2 , T2 , T2 , 0.D0 )
+      CALL OS  ('X=C     ', X=T2, C=0.D0)
       CALL OSDBIF ( 'X=Y     ',T2,XBOR2,LIDIR2,KDIR,MESH)
 !
 !=======================================================================
@@ -116,8 +116,8 @@
 !
       CALL CPSTVC(X1,SM1)
       CALL CPSTVC(X2,SM2)
-      CALL OS( 'X=X-Y   ' , SM1 , T3 , T3 , C )
-      CALL OS( 'X=X-Y   ' , SM2 , T4 , T4 , C )
+      CALL OS('X=X-Y   ', X=SM1, Y=T3)
+      CALL OS('X=X-Y   ', X=SM2, Y=T4)
 !
 !=======================================================================
 !

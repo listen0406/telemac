@@ -40,9 +40,9 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL, ONLY : RO0,CP_EAU
       USE DECLARATIONS_KHIONE, ONLY : ICEPROCESS,IND_F,IND_T,ICETYPE,
-     &                SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,PHIW,
+     &                SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEMS,THIFEMF,HUN,
-     &                TMELT,SURF_EF,TCR
+     &                SURF_EF,TCR
       USE METEO_KHIONE,        ONLY : SYNC_METEO,
      &                            WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE,      ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -68,11 +68,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                     :: I,CICE,IT
+      INTEGER                     :: I,IT
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
-      DOUBLE PRECISION            :: CONSTSS,PI
-      DOUBLE PRECISION            :: DH,VMAG,WMAG, SRCT,SRCF,
-     &  B1,B2,B3, FHC,HIN
+      DOUBLE PRECISION            :: CONSTSS
+      DOUBLE PRECISION            :: VMAG,WMAG, SRCT,SRCF
+      DOUBLE PRECISION            :: B1,B2,B3, FHC,HIN
 !
       INTRINSIC MAX
 !
@@ -171,19 +171,7 @@
 !
             ENDIF
 !
-! ~~>       HEAT FLUXES BETWEEN WATER AND ICE
-!            IF( ANFEM%R(I).GT.0.5D0 ) THEN
-!             CONSIDER ICE EFFECTS
-!              DH = 2.D0*HPROP%R(I)
-!            ELSE
-!             DOES NOT CONSIDER ICE EFFECTS
-!              DH = 4.D0*HPROP%R(I)
-!            ENDIF
-!            PHIW%R(I) = - ( TN%ADR(IND_T)%P%R(I)-TMELT ) *
-!     &        FRAZIL_HEAT_COEF( DH,VMAG,TN%ADR(IND_T)%P%R(I) )
-!
-!            TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) +
-!     &        CONSTSS*PHIW%R(I)*ANFEM%R(I) / HPROP%R(I)
+! ~~>       TODO: HEAT FLUXES BETWEEN WATER AND ICE
 !
           ELSE
 !
@@ -235,15 +223,15 @@
 !-----------------------------------------------------------------------
 !       PREPARATION TO STATIC BORDER ICE GROWTH
 !
-! RA : CAN BE REPLACED BY VOLU2DPAR
-! 
+!       TODO: CAN BE REPLACED BY VOLU2DPAR
+!
 !       AREA AROUND NODES
         CALL VECTOR( T1,'=','MASBAS          ',U%ELM,1.D0,
      &                S,S,S,S,S,S,MESH,.FALSE.,S )
 !       /!\ TODO: PARALELISATION
 !
         B1 = 15.D0              ! /!\ TODO: USER CALIBRATION PARAMETER
-        B2 = B1 - 5.87D0 * LOG(B1) 
+        B2 = B1 - 5.87D0 * LOG(B1)
         DO I = 1,NPOIN
 !
 ! ~~>     WIND SPEED EFFECTS ON ICE
@@ -252,8 +240,6 @@
           VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
 !
 ! ~~> CRITICAL AIR TEMPERATURE FOR BORDER ICE GROWTH
-!          B1 = 15.D0              ! /!\ TODO: USER CALIBRATION PARAMETER
-!          B2 = B1 - 5.87D0 * LOG( B1 )
           B3 = B2 + 5.87D0 * LOG( MAX( B1, 2.D0*SQRT(T1%R(I)) ) )
           TCR%R(I) = TN%ADR(IND_T)%P%R(I) +
      &       SUMPH%R(I) / ( 1130.D0 * VMAG + B3 * WMAG )
@@ -262,8 +248,7 @@
             TCR%R(I) = 0.3D0 * TAIR%R(I)
           ENDIF
           IF( SUMPH%R(I).GT.0.D0 ) TCR%R(I) = TAIR%R(I)
-!         BUOYANT VELOCITY
-!         VB = MAX( 0.D0, -0.025D0*TCR + 0.005D0 )
+!         TODO: BUOYANT VELOCITY
 !
         ENDDO
 !

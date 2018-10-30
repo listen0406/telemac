@@ -64,7 +64,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IELMD,REF
+      INTEGER IELMD
 !
       CHARACTER(LEN=6) :: NAME
 !

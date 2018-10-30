@@ -214,8 +214,6 @@
       ! IX - ERROR ON VOLUME !
       ! ******************** !
 !
-!     CORRECTION JMH 17/03/05 : MISSING TERM
-!                                         - MASDEPT
       ERREUR = MASINI + MASSOU - DT*FLUXT - MASDEPT - MASFIN
 !
       ! *********** !

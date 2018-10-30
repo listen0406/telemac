@@ -258,7 +258,6 @@
 !     SAVES LOCAL VARIABLES
 !     NUMEN0 : 1ST RECORD TO READ
       INTEGER :: NUMEN0
-      INTEGER :: RECORD
       INTEGER :: DEBUT,FIN
 !
 !     VARIABLES TO READ IF COMPUTATION IS CONTINUED
@@ -777,13 +776,13 @@
 !
           IF(INCLUS(COUPLING,'TOMAWAC')) THEN
 !           incident wave direction
-            CALL OS( 'X=Y     ',THETAW,THETAW_TEL)
+            CALL OS('X=Y     ',X=THETAW,Y=THETAW_TEL)
 !           Wave period
-            CALL OS( 'X=Y     ', TW, TW_TEL)
+            CALL OS( 'X=Y     ', X=TW, Y=TW_TEL)
 !           significant wave height
-            CALL OS( 'X=Y     ', HW , HW_TEL)
+            CALL OS( 'X=Y     ', X=HW , Y=HW_TEL)
 !           Bottom orbital velocity
-            CALL OS( 'X=Y     ', UW , UW_TEL)
+            CALL OS( 'X=Y     ', X=UW , Y=UW_TEL)
             HW%TYPR='Q'
             TW%TYPR='Q'
             THETAW%TYPR='Q'
@@ -1029,10 +1028,8 @@
 !
         IF(CODE(1:7) == 'TELEMAC') THEN
 !         VALNIT WILL BE USED FOR CALLING VALIDA
-!         JMH ON 21/06/2016: IT SEEMS THAT THE FORMULA ON NEXT LINE IS OUTDATED...
-!         VALNIT = (TELNIT/PERICOU)*PERICOU-PERICOU+1
           VALNIT = (TELNIT/PERICOU)*PERICOU
-!         MODIFICATION JMH + CV: TO AVOID 2 SUCCESSIVE CALLS TO VALIDA
+!         TO AVOID 2 SUCCESSIVE CALLS TO VALIDA
 !         WHEN BEDLOAD AND SUSPENSION
           IF(GRAFCOUNT.GT.TELNIT) VALNIT=NIT+1
 !         CHARR, SUSP AND TIME STEP MONITORED BY CALLING PROGRAM
@@ -1238,9 +1235,9 @@
           CALL OV('X=Y     ', X=U2D%R, Y=U_TEL%R, DIM1=NPOIN)
           CALL OV('X=Y     ', X=V2D%R, Y=V_TEL%R, DIM1=NPOIN)
           CALL OV('X=Y     ', X=HN%R, Y=H_TEL%R, DIM1=NPOIN)
-!         ADDED BY JMH 01/07/2004 (ZF MAY BE MODIFIED BY CALLING PROGRAM)
+!         ZF MAY BE MODIFIED BY CALLING PROGRAM
           CALL OS('X=Y     ', X=ZF, Y=ZF_TEL)
-!         ELAY MUST BE UPDATED CONSEQUENTLY (ADDED BY JMH 02/05/2014)
+!         ELAY MUST BE UPDATED CONSEQUENTLY
 !         IF COUPLED WITH TELEMAC3D, NO BOTTOM CHANGE FROM TELEMAC2D
           IF(CODE(1:9).EQ.'TELEMAC3D') THEN
             CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
@@ -1258,17 +1255,17 @@
 !         FREE SURFACE
           CALL OS('X=Y+Z   ', X=Z, Y=ZF, Z=HN)
 !
-!         CV: COPY OF TOMAWAC VARIABLES
+!         COPY OF TOMAWAC VARIABLES
 !
           IF(INCLUS(COUPLING,'TOMAWAC')) THEN
 !           INCIDENT WAVE DIRECTION
-            CALL OS( 'X=Y     ',THETAW,THETAW_TEL)
+            CALL OS( 'X=Y     ', X=THETAW, Y=THETAW_TEL)
 !           Wave period
-            CALL OS( 'X=Y     ', TW, TW_TEL)
+            CALL OS( 'X=Y     ', X=TW, Y=TW_TEL)
 !           SIGNIFICANT HEIGHT
-            CALL OS( 'X=Y     ', HW , HW_TEL)
+            CALL OS( 'X=Y     ', X=HW, Y=HW_TEL)
 !           SIGNIFICANT HEIGHT
-            CALL OS( 'X=Y     ', UW , UW_TEL)
+            CALL OS( 'X=Y     ', X=UW, Y=UW_TEL)
             HW%TYPR='Q'
             TW%TYPR='Q'
             THETAW%TYPR='Q'
@@ -1297,13 +1294,6 @@
             CALL MASKTF(MASKEL%R,HN%R,HMIN,MESH%IKLE%I,
      &                  NELEM,NPOIN)
           ENDIF
-!
-!        JMH 17/12/2009
-!
-!        ELSEIF(OPTBAN.EQ.1) THEN
-!
-!          CANCELS Q QU AND QV IF HN.LE.0.D0
-!          CALL MASKAB(HN%R,Q%R,QU%R,QV%R,NPOIN)
 !
         ENDIF
 !

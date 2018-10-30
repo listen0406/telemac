@@ -110,7 +110,7 @@
       INTEGER ILAG,JLAG,LTT,IPOIN,ETA(1),SENS,NPLAN,FRE(1),FREBUF(1),NRK
       TYPE(BIEF_OBJ) :: SVOID
 !
-      DOUBLE PRECISION ZSTAR(1),ZCONV(1),SHZ(1),Z(1),C,SHF(1)
+      DOUBLE PRECISION ZSTAR(1),ZCONV(1),SHZ(1),Z(1),SHF(1)
       DOUBLE PRECISION SHPBUF(3,1),SHZBUF(1)
 !
 !-----------------------------------------------------------------------

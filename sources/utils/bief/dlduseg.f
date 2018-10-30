@@ -75,11 +75,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NSEG,NPOIN
-!>JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
-!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN),XB(NSEG,*)
-!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NSEG,*)
-!<JR @ ADJOINTWARE
       DOUBLE PRECISION, INTENT(IN)  :: XA(NSEG,*)
       CHARACTER(LEN=1), INTENT(IN)  :: TYPDIA,TYPEXA
       INTEGER, INTENT(IN)           :: GLOSEG(NSEG,2)
@@ -88,8 +84,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ISEG
-!
-      DOUBLE PRECISION Z(1),C
 !
 !-----------------------------------------------------------------------
 !

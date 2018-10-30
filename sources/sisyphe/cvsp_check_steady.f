@@ -30,7 +30,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SISYPHE
-      USE CVSP_OUTPUTFILES, ONLY: CP
 
       IMPLICIT NONE
 !

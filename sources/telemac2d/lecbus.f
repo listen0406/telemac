@@ -96,7 +96,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER N,NUMBUSE,DA
+      INTEGER N,NUMBUSE
 !
       DOUBLE PRECISION XSOR,YSOR,XENT,YENT
       DOUBLE PRECISION ANG1,ANG2

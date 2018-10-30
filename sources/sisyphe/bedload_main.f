@@ -308,7 +308,7 @@
           IF(DEBUG > 0) WRITE(LU,*) 'END_BEDLOAD_SOLIDISCHARGE'
         ELSE
 !         FOR COHESIVE SEDIMENT: ZERO BEDLOAD TRANSPORT RATE
-!         JMH: IS THIS USEFUL ???
+!         TODO: IS THIS USEFUL ???
           CALL OS('X=0     ',X=QSCL_C%ADR(I)%P)
           CALL OS('X=0     ',X=QSCLXC%ADR(I)%P)
           CALL OS('X=0     ',X=QSCLYC%ADR(I)%P)
@@ -340,7 +340,7 @@
 !
 !         NOW DIVIDING BY CSF_SABLE TO GET THE EVOLUTION OF BED
 !         INCLUDING VOIDS
-!         NOTE JMH: IN BEDLOAD_EVOL THERE IS A PRELIMINARY MULTIPLICATION BY
+!         TODO: NOTE JMH: IN BEDLOAD_EVOL THERE IS A PRELIMINARY MULTIPLICATION BY
 !                   CSF_SABLE, SO THIS COULD BE SIMPLIFIED, BUT FOR THE
 !                   FINITE ELEMENT OPTION ONLY, THE FINITE VOLUME IMPLEMENTATION
 !                   SEEMS MORE COMPLICATED TO SORT OUT.
@@ -382,15 +382,9 @@
         ENDIF
       ENDDO
 !
-!     TIDAL FLATS WITH MASKING     JMH ON 27/07/2006
+!     TIDAL FLATS WITH MASKING
 !
       IF(OPTBAN.EQ.2) CALL OS('X=XY    ',X=ZF_C,Y=MASKPT)
-!
-      ! II.3 - SLOPE EFFECT FOR THE SUM OF THE QS
-      ! -----------------------------------------
-      ! QS : COEFPN AND CALFA, SALFA ALREADY ADDED IN QSCL_C
-!      CALL OS('X=YZ    ', X=QSXC, Y=QS_C, Z=CALFA)
-!      CALL OS('X=YZ    ', X=QSYC, Y=QS_C, Z=SALFA)
 !
 !======================================================================!
 !======================================================================!

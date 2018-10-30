@@ -110,8 +110,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!>>>>
-!  LOOPS 5 AND 6 ADDED BY JMH 22/5/95
 !  INITIALISES ITRA01 TO DETECT HOLES IN THE MESH
 !  (POINTS NOT LINKED TO AN ELEMENT, CASE OF CURVILINEAR MESH)
 !
@@ -121,7 +119,6 @@
         ENDDO ! IPOIN
       ENDDO ! I1
 !
-!<<<<
 !
       DO IELEM = 1,NELEM
 !

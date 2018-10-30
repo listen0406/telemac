@@ -98,7 +98,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER K,IETAGE,IPTFR,I3D,IELEB
+      INTEGER IETAGE,IPTFR,I3D,IELEB
       DOUBLE PRECISION Q1
 !
       INTRINSIC ABS

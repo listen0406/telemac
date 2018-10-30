@@ -34,7 +34,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: NGEO, NFO1

@@ -144,7 +144,6 @@
         INTEGER,            INTENT(OUT) :: IERR
 !
         INTEGER :: IFLOT
-        LOGICAL :: IS_COUPLED
 !
         IERR = 0
 !

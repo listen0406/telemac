@@ -451,8 +451,8 @@ INTEGER FUNCTION aed_csv_read_header(fname, names, ncols)
    NULLIFY(aedr)
 
    IF ( .NOT. init_parser(fname, aedr) ) THEN
-      print*, "Failed to open file '",fname,"'"
-      RETURN
+      write(lu, *) "Failed to open file '",fname,"'"
+      call plante(1)
    ENDIF
    DO i=1,10
       IF ( .NOT. ASSOCIATED(units(i)%p) ) THEN
@@ -482,7 +482,7 @@ LOGICAL FUNCTION aed_csv_read_row(unit, values)
 !
 !LOCALS
    TYPE(AED_READER),POINTER :: aedr
-   INTEGER :: i, j, ncols
+   INTEGER :: i, ncols
    TYPE(AED_SYMBOL) :: sym
 !
 !-------------------------------------------------------------------------------
@@ -498,7 +498,7 @@ LOGICAL FUNCTION aed_csv_read_row(unit, values)
       IF ( i <= ncols ) values(i) = extract_number(sym)
    ENDDO
    IF ( i > 0 .AND. i /= ncols ) &
-      print *, "data row had ", i, " columns : expecting ", ncols
+      write(lu,*) "data row had ", i, " columns : expecting ", ncols
 
    aed_csv_read_row = (i > 0)
 END FUNCTION aed_csv_read_row

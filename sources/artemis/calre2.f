@@ -49,8 +49,6 @@
 !
       DOUBLE PRECISION PI,DEUXPI, DHTEST
 !
-      DOUBLE PRECISION BID
-!
       INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
 !
 !-----------------------------------------------------------------------
@@ -73,10 +71,9 @@
 !
 ! MEAN OMEGA STORED IN T1
 !
-      CALL OS( 'X=1/Y   ', T1   , T01  , SBID  , BID    )
-      CALL OS( 'X=CX    ', T1   , SBID , SBID  , DEUXPI )
-!      CALL OS( 'X=C     ', T1 , SBID , SBID , DEUXPI/PERPIC )
-      CALL OS( 'X=Y     ',OMEGAM, T1   , SBID  , BID    )
+      CALL OS('X=1/Y   ',X=T1, Y=T01)
+      CALL OS('X=CX    ',X=T1, C=DEUXPI)
+      CALL OS('X=Y     ',X=OMEGAM, Y=T1)
 !
 !=======================================================================
 ! COMPUTES MEAN K
@@ -84,8 +81,8 @@
 !
 ! OMEGA**2 * H / GRAV
 !
-      CALL OS( 'X=YZ    ', X=T2 , Y=T1 , Z=T1 )
-      CALL OS( 'X=CXY   ', T2 , H  , SBID , 1.D0/GRAV )
+      CALL OS('X=YZ    ', X=T2 , Y=T1 , Z=T1 )
+      CALL OS('X=CXY   ', X=T2 , Y=H  , C=1.D0/GRAV )
 !
 !     INITIALISES DHTEST
 !
@@ -107,9 +104,9 @@
 ! COMPUTES MEAN C
 !=======================================================================
 !
-      CALL OS( 'X=1/Y   ', T1 , T01  , SBID  , BID )
-      CALL OS( 'X=CX    ', T1 , SBID  , SBID  , DEUXPI )
-      CALL OS( 'X=Y/Z   ', C  , T1   , K    , BID )
+      CALL OS('X=1/Y   ', X=T1, Y=T01)
+      CALL OS('X=CX    ', X=T1, C=DEUXPI)
+      CALL OS('X=Y/Z   ', X=C, Y=T1, Z=K)
 !
 !
 !=======================================================================

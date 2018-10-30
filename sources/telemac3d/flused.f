@@ -272,12 +272,7 @@
 !
         DO I=1,NPOIN2
           IF(LITABF(I).EQ.KLOG) THEN
-!           NZ = 1.D0+GRADZFX(I)**2+GRADZFY(I)**2
-!           NZ = -1.D0/SQRT(NZ)
-!           WC
-!           ATABOF(I) = - WC(I) * PDEPOT(I) * NZ
-!           BTABOF(I) = - S3D_FLUER(I) * NZ
-!           JMH: BEWARE, IN DIFF3D NZ IS CONSIDERED AS -1.
+!           BEWARE, IN DIFF3D NZ IS CONSIDERED AS -1.
 !                HENCE WRONG FORMULA BELOW IS ACTUALLY CORRECT
             ATABOF(I) = -S3D_FLUDPT(I)
             BTABOF(I) =  S3D_FLUER(I)
@@ -285,19 +280,6 @@
         ENDDO
 !
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!     BOUNDARY CONDITION AT THE FREE SURFACE
-!
-!     FLUX  = 0 (SETTLING VELOCITY FLUX + DIFFUSIVE FLUX)
-!
-!     ALREADY DONE IN LIMI3D !!
-!
-!     DO I=1,NPOIN2
-!       ATABOS(I)=0.D0
-!       BTABOS(I)=0.D0
-!     ENDDO
 !
 !-----------------------------------------------------------------------
 !

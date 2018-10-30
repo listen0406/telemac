@@ -93,8 +93,7 @@
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,AEBORF,BEBORF,SIGMAE,
-     &                                  RUGOF,OPTBCKE
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,RUGOF,OPTBCKE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -157,11 +156,6 @@
 !     BOTTOM
 !=======================================================================
 !
-!     THIS IS DONE IN LIMI3D
-!     AEBORF%TYPR='0'
-!     BEBORF%TYPR='0'
-!     AKBORF%TYPR='0'
-!     BKBORF%TYPR='0'
 !
       DO IPOIN2=1,NPOIN2
 !

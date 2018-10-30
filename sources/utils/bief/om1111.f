@@ -123,7 +123,7 @@
 !
       INTEGER IELEM,I,J
 !
-      DOUBLE PRECISION Y(1),Z(1)
+      DOUBLE PRECISION Z(1)
 !
 !-----------------------------------------------------------------------
 !
@@ -687,7 +687,6 @@
       ELSE
 !
         WRITE(LU,41) OP
-40      FORMAT(1X,'OM1111 (BIEF) : OPERATION INCONNUE : ',A8)
 41      FORMAT(1X,'OM1111 (BIEF) : UNKNOWN OPERATION : ',A8)
         CALL PLANTE(1)
         STOP

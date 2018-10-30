@@ -30,7 +30,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IK,IL,II,I,J,K,IP
+      INTEGER IK,IL,II,I,K,IP
 !
       INTRINSIC ABS
 !

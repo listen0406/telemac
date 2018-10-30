@@ -34,7 +34,7 @@
       IMPLICIT NONE
 
       INTEGER I , ITERMU
-      DOUBLE PRECISION CBID,HEFF,Q1,Q2,Q3,HM,FFW,HMUE
+      DOUBLE PRECISION HEFF,Q1,Q2,Q3,HM,FFW,HMUE
       DOUBLE PRECISION PI
 !-----------------------------------------------------------------------
 !
@@ -67,9 +67,9 @@
 !     T3: QB FOR THE CURRENT PERIOD
 !     --------------------------------------------
 !
-      CALL OS( 'X=C     ' , MU2 , SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , T3  , SBID , SBID , 0.D0 )
-      CALL OS( 'X=N(Y,Z)' , T1  , PHIR , PHII , CBID )
+      CALL OS('X=C     ', X=MU2, C=0.D0)
+      CALL OS('X=C     ', X=T3 , C=0.D0)
+      CALL OS('X=N(Y,Z)', X=T1 , Y=PHIR , Z=PHII)
 !
 !        ----------------------------------------------------
 !        COMPUTES THE WAVE HEIGHT HMU CORRESPONDING TO
@@ -83,11 +83,11 @@
           CALL OS( 'X=YZ    ', X=HHO  ,Y=T1, Z=T2 )
         ELSE
 !         WE USE OMEGA TO COMPUTE THE FREE SURFACE
-          CALL OS( 'X=CY    ', HMU , T1   , SBID , 2.D0*OMEGA/GRAV)
+          CALL OS( 'X=CY    ', X=HMU , Y=T1   , C=2.D0*OMEGA/GRAV)
         ENDIF
       ELSE
 !       IRREGULAR WAVE HEIGHT : HALE=SIGNIFICANT WAVE HEIGHT
-        CALL OS( 'X=CY    ', HMU , HALE   , SBID , 1.D0)
+        CALL OS( 'X=CY    ', X=HMU , Y=HALE   , C=1.D0)
       ENDIF
 !
 !     --------------
@@ -113,7 +113,7 @@
             HEFF=MAX(HEFF,1.D-5)
             Q1 = 1.D-10
             Q2 = (HEFF/HM)**2
-!           ADDED BY JMH BECAUSE OF THE LOG FUNCTION, LATER ON
+!           ADDED BECAUSE OF THE LOG FUNCTION, LATER ON
             Q2 = MAX(Q2,1.D-9)
 !
 !           ------------
@@ -193,7 +193,7 @@
             HEFF=MAX(HEFF,1.D-5)
             Q1 = 1.D-10
             Q2 = (HEFF/HM)**2
-!           ADDED BY JMH BECAUSE OF THE LOG FUNCTION, LATER ON
+!           ADDED BECAUSE OF THE LOG FUNCTION, LATER ON
             Q2 = MAX(Q2,1.D-9)
 !
 !           ------------
@@ -216,7 +216,7 @@
 !         --------------------------------
 !          STOCK QB FOR IRREGULAR WAVES
 !         --------------------------------
-          CALL OS( 'X=Y     ', QB,T3,SBID,CBID)
+          CALL OS( 'X=Y     ', X=QB,Y=T3)
 !
         ENDIF
 !
@@ -231,7 +231,7 @@
 !     T1 REPRESENTS MU_FROTTEMENT IN THE FOLLOWING
 !     --------------------------------
 !
-      CALL OS( 'X=C     ' , T1 , C , CG , 0.D0 )
+      CALL OS( 'X=C     ' , X=T1, C=0.D0 )
 !
 !     ---------------------
 !     IF BOTTOM FRICTION
@@ -290,7 +290,7 @@
 !                   WORK TABLE MODIFIED : T1,T2
 !                   RESULTS WORK TABLE  : T4
           ELSE
-            CALL OS( 'X=Y     ', T4 , UEB , SBID  , CBID )
+            CALL OS( 'X=Y     ', X=T4 , Y=UEB )
           ENDIF
 !
 !         ----------------------------------------
@@ -298,7 +298,7 @@
 !         FRICTION IS STORED IN T1
 !         ----------------------------------------
 !
-          CALL OS( 'X=C     ' , T1 , SBID , SBID , 0.D0 )
+          CALL OS( 'X=C     ' , X=T1 , C=0.D0 )
 !
           DO I = 1,NPOIN
             T1%R(I) = (0.5D0*FW%R(I)*T4%R(I))/
@@ -311,7 +311,7 @@
 !         ---------------------------------------------------
 !         COMPUTES BOTTOM SPEED FROM STOKES THEORY
 !         ---------------------------------------------------
-          CALL OS( 'X=C     ' , T1 , SBID , SBID , 0.D0 )
+          CALL OS( 'X=C     ' , X=T1 , C=0.D0 )
 !
           IF ((.NOT. ALEMON).AND.(.NOT. ALEMUL)) THEN
             DO I = 1,NPOIN
@@ -321,14 +321,10 @@
               T1%R(I) = T1%R(I)/CG%R(I)
             ENDDO
           ELSE
-            CALL OS( 'X=Y     ', T4 , UEB , SBID  , CBID )
+            CALL OS('X=Y     ', X=T4 , Y=UEB)
             DO I = 1,NPOIN
 !  FOR MEMORY : DIRECT CALCULATION OF MU BASED ON MEAN OMEGA
 !  CP suspects that th(kD)=kD approximation was used here
-!              T1%R(I) = (2*FW%R(I)*HMU%R(I)*
-!     &               ((OMEGAM%R(I)/SINH(K%R(I)*H%R(I)))**3))
-!              T1%R(I) = T1%R(I)/(3.D0*3.14159D0*GRAV)
-!              T1%R(I) = T1%R(I)/CG%R(I)
               T1%R(I) = (0.5D0*FW%R(I)*T4%R(I))/
      &                (H%R(I)*((COSH(K%R(I)*H%R(I)))**2))
               T1%R(I) = T1%R(I)/CG%R(I)

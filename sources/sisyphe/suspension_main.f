@@ -365,15 +365,11 @@
 !
         IF(BILMA) THEN
           DO I = 1,NSICLA
-!           JMH 18/04/2011: MUST BE DONE LIKE IN SUSPENSION_BILAN
-!                           I.E. WITH MASS-LUMPING AGGLOT=1. WHICH IS
-!                           SET LATER IN SUSPENSION_COMPUTATION...
+!           MUST BE DONE LIKE IN SUSPENSION_BILAN
+!           I.E. WITH MASS-LUMPING AGGLOT=1. WHICH IS
+!           SET LATER IN SUSPENSION_COMPUTATION...
             CALL OS('X=YZ    ',X=T1,Y=VOLU2D,Z=CS%ADR(I)%P)
-!           CALL VECTOR(T1, '=', 'MASVEC          ', IELMT, 1.D0,
-!    &                  CS%ADR(I)%P, T1, T1, T1, T1, T1, MESH, MSK,
-!    &                  MASKEL)
 !
-!           JMH 19/04/2011
             IF(CODE(1:7).EQ.'TELEMAC') THEN
 !             WITH COUPLING, HN-TEL IS THE OLD DEPTH
 !                            HN     IS THE NEW DEPTH
@@ -392,9 +388,6 @@
           ENDDO
         ENDIF
 !
-        !----------------------------------------------------------------!
-001     FORMAT(1X,'QUANTITE INITIALE EN SUSPENSION POUR LA CLASSE ',
-     &         I2,' : ', G16.7, ' M3')
         !----------------------------------------------------------------!
 002     FORMAT(1X,'INITIAL QUANTITY IN SUSPENSION FOR CLASS ',
      &         I2,' : ', G16.7, ' M3')

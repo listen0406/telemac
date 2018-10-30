@@ -1417,7 +1417,6 @@
 200       FORMAT(A,F12.4,A,A,I4,A,F12.4)
 300       FORMAT(I6,',',F16.8,',',F16.8,',',I2)
 301       FORMAT(I6,',',F16.8,',',F16.8,',',F16.8,',',I2)
-302       FORMAT(I6,',',F16.8,',',F16.8,',',F16.8,',',F16.8)
         ENDIF
 !
       ENDIF
@@ -1845,7 +1844,7 @@
 !
       DO K= 1,NB_HAP
         CALL CPSTVC(TN%ADR(NTRAC-NB_HAP+K)%P,TB%ADR(K)%P)
-        CALL OS('X=0     ',TB%ADR(K)%P)
+        CALL OS('X=0     ',X=TB%ADR(K)%P)
       END DO
 !
       IF(NFLOT.GT.0) THEN
@@ -2107,7 +2106,7 @@
 !-----------------------------------------------------------------------
 !
       CALL CPSTVC(TIMP%ADR(1)%P,T3)
-      CALL OS('X=0     ',T3)
+      CALL OS('X=0     ',X=T3)
 !
       IF(NFLOT.GT.0) THEN
         DO IFLOT = 1,NFLOT

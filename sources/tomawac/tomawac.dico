@@ -4978,8 +4978,6 @@ Possible values are:
 \item MED     : MED format based on HDF5
 \end{itemize}'
 /
-/ ADDED BY JMH ON 31/01/2013
-/
 NOM = 'NOMS DES VARIABLES'
 NOM1 = 'NAMES OF VARIABLES'
 TYPE = CARACTERE

@@ -104,7 +104,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D, ONLY : AM2,H,MAXADV,
-     & HPROP,ZCONV,SOLSYS,MASKTR,NCO_DIST,NSP_DIST,OPTADV_KE,FLODEL,
+     & HPROP,ZCONV,SOLSYS,MASKTR,NCO_DIST,NSP_DIST,OPTADV_KE,
      & SMH,UNSV2D,V2DPAR,VOLU2D,TB2,VISC_S,DM1,OPTSOU,FLBOR,FLBORTRA
 !
       USE DECLARATIONS_SPECIAL
@@ -453,10 +453,10 @@
      &          +0.5D0*EP%R(N)/DT )
       ENDDO
 !
-      CALL OS( 'X=XY    ' , T1  , T3 , T3 , C )
-      CALL OS( 'X=X+Y   ' , SMK , T1 , T1 , C )
-      CALL OS( 'X=XY    ' , T2  , T3 , T3 , C )
-      CALL OS( 'X=X+Y   ' , SME , T2 , T2 , C )
+      CALL OS('X=XY    ', X=T1 , Y=T3)
+      CALL OS('X=X+Y   ', X=SMK, Y=T1)
+      CALL OS('X=XY    ', X=T2 , Y=T3)
+      CALL OS('X=X+Y   ', X=SME, Y=T2)
 !
 !     -----------------------------------
 !     CREATION TERM - SHEAR
@@ -464,30 +464,26 @@
 !
       CALL VECTOR(T1,'=','PRODF           ',IELMK,
      &            1.D0,S,S,S,U,V,S,MESH,MSK,MASKEL)
-      CALL OS( 'X=XY    ' , T1  , VISC , VISC , C )
+      CALL OS('X=XY    ' , X=T1  , Y=VISC)
 !
-! TEST JMH : LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 2CM )
+!     LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 2CM )
 !
       DO N=1,SMK%DIM1
         IF(HN%R(N).LT.0.02D0) T1%R(N)=0.D0
       ENDDO
 !
-! END OF TEST
-!
-      CALL OS( 'X=X+Y   ' , SMK , T1   , T1   , C )
+      CALL OS( 'X=X+Y   ' , X=SMK , Y=T1 )
 !
       CALL VECTOR(T2,'=','PRODF           ',IELMK,
      &            CMU*C1,S,S,S,U,V,S,MESH,MSK,MASKEL)
-      CALL OS( 'X=XY    ' , T2  , AK , AK , C )
-      CALL OS( 'X=X+Y   ' , SME , T2 , T2 , C )
+      CALL OS('X=XY    ' , X=T2  , Y=AK)
+      CALL OS('X=X+Y   ' , X=SME , Y=T2)
 !
-! TEST JMH : LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 2CM )
+!     LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 2CM )
 !
       DO N=1,SMK%DIM1
         SMK%R(N) = SMK%R(N) * (MIN(HN%R(N),0.02D0)/0.02D0)**2
       ENDDO
-!
-! END OF TEST
 !
 !***********************************************************************
 !     IMPLICIT SOURCE TERMS : T1 FOR K , T2 FOR EPSILON                *
@@ -496,15 +492,15 @@
 !     IMPLICIT TERM FOR EPSILON:      + C2 * EP(N)/K(N) * EP(N+1)      *
 !***********************************************************************
 !
-      CALL OS( 'X=Y/Z   ',T1,EP,AK,C  ,IOPT=2,INFINI=0.D0,ZERO=KMIN)
-      CALL OS( 'X=CY    ',T2,T1,T1,C2 )
+      CALL OS('X=Y/Z   ',X=T1,Y=EP,Z=AK,IOPT=2,INFINI=0.D0,ZERO=KMIN)
+      CALL OS('X=CY    ',X=T2,Y=T1,C=C2 )
 !
 !     ---------------------------------------------------
 !     INTEGRATES THESE SOURCE TERMS IN THE MATRICES
 !     ---------------------------------------------------
 !
-      CALL OS( 'X=XY    ' , T1 , T3 , T3 , C )
-      CALL OS( 'X=XY    ' , T2 , T3 , T3 , C )
+      CALL OS('X=XY    ' , X=T1 , Y=T3)
+      CALL OS('X=XY    ' , X=T2 , Y=T3)
 !
 !     -------------------------------------------
 !     ADDS TO THE DIAGONAL OF THE MASS MATRIX

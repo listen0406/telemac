@@ -70,7 +70,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C,Z(1)
+      DOUBLE PRECISION C
 !
       INTEGER IELMSM,IELMFB
 !

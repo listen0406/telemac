@@ -75,7 +75,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D , ONLY : DEBUG,DSH_FC,DSU_FC,DSV_FC,
+      USE DECLARATIONS_TELEMAC2D , ONLY : DSH_FC,DSU_FC,DSV_FC,
      &                                    DSP_FC,DSM_FC,DSZ_FC,CORR_FC,
      &                                    DTLL_FC,GRADI_FC,GRADJ_FC,
      &                                    GRADIJ_FC,GRADJI_FC,DEJA_FC

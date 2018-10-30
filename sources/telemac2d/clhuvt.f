@@ -239,7 +239,7 @@
 !           ONE TAKES THE HEIGHT ON THE CREST (TO BE DISCUSSED)
 !           HH = H(N1)
             HH = H(N1)+ZF(N1)-ZDIG%ADR(N)%P%R(I)
-!           LINE ADDED ON 23/11/2005 BY JMH (HH MAY BE NEGATIVE)
+!           HH MAY BE NEGATIVE
             HH=MAX(HH,0.D0)
             PENTE=(H0-H2+ZF0-ZF2)/DL
 !

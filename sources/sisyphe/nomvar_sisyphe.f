@@ -391,35 +391,26 @@
 !     D50
       MNEMO(21)   = 'D50     '
 !
-! JWI 31/05/2012 - added line to include wave orbital velocities
+!     wave orbital velocities
       MNEMO(22)   = 'UWB     '
-! JWI END
-! JWI 31/05/2012 - added 1 to include wave orbital velocities
+!
       MNEMO(23+NSICLA*(NOMBLAY+2)) = 'QSBL    '
       MNEMO(24+NSICLA*(NOMBLAY+2)) = 'QSBLX   '
       MNEMO(25+NSICLA*(NOMBLAY+2)) = 'QSBLY   '
       MNEMO(26+NSICLA*(NOMBLAY+2)) = 'QSSUSP  '
       MNEMO(27+NSICLA*(NOMBLAY+2)) = 'QSSUSPX '
       MNEMO(28+NSICLA*(NOMBLAY+2)) = 'QSSUSPY '
-! JWI END
-!CV
-!V6P2      ADD=NSICLA*(NOMBLAY+4)+NOMBLAY
+
       ADD=NSICLA*(NOMBLAY+4)+2*NOMBLAY
-! JWI 31/05/2012 - added 1 to include wave orbital velocities
       MNEMO(29+ADD) = 'A       '
       MNEMO(30+ADD) = 'G       '
       MNEMO(31+ADD) = 'L       '
       MNEMO(32+ADD) = 'O       '
-! JWI END
 !     THE NUMBER OF PRIVATE ARRAYS IS A KEYWORD
 !     MNEMO(31+ADD) = '????????'
 !
 !----------------------------
-!CV V6P2
-!      ADD=NSICLA*(NOMBLAY+4)+NOMBLAY+27+MAX(NPRIV,4)
-! JWI 31/05/2012 - added 1 to include wave orbital velocities
       ADD=NSICLA*(NOMBLAY+4)+2*NOMBLAY+28+MAX(NPRIV,4)
-! JWI END
       IF(ADD.LT.MAXVAR) THEN
         DO I=ADD+1,MAXVAR
           MNEMO(I) =' '

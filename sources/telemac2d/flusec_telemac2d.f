@@ -297,8 +297,6 @@
      &                           MSKSEC%ADR(ISEC)%P%R(IELEM)
                   ENDIF
                 ENDIF
-!               CORRECTION JMH 11/01/2008
-!               IF(MSKSEC%ADR(ISEC)%P%R(IEL).LT.0.5D0) OK=.FALSE.
                 IF(ABS(MSKSEC%ADR(ISEC)%P%R(IEL)).LT.0.5D0) OK=.FALSE.
               ENDIF
             ENDDO

@@ -129,7 +129,7 @@
 !
 !***********************************************************************
 !
-!     NOTE JMH: THERE ARE ENOUGH ARRAYS ELSEWHERE, THIS IS USELESS...
+!     TODO: THERE ARE ENOUGH ARRAYS ELSEWHERE, THIS IS USELESS...
 !
       IF(.NOT.DEJA_DIFFRAC)THEN
         ALLOCATE(SQRDELTA(NPOIN2))
@@ -259,7 +259,7 @@
 !
           DO IPOIN = 1,NPOIN2
 !           calculate first and second derivative of A ( FFD=A)
-!           note JMH: pour first il y a .FALSE.  !!!
+!           TODO: note JMH: pour first il y a .FALSE.  !!!
 !                     et seul SCDA(IPOIN,3) est utilise
             CALL RPI_INTR(NEIGB,NB_CLOSE,
      &                    RX(1,IPOIN),RY(1,IPOIN),
@@ -337,7 +337,7 @@
               ENDIF
 !
               IF(DELTA(IPOIN).LE.-1.D0) THEN
-!               JMH: discutable !!!!!!
+!               TODO: JMH: discutable !!!!!!
                 SQRDELTA(IPOIN) =1.D0
                 L_DELTA(IPOIN)=.FALSE.
                 DELTA(IPOIN)= 0.D0
@@ -345,7 +345,7 @@
                 SQRDELTA(IPOIN) = SQRT(1.D0+DELTA(IPOIN))
                 L_DELTA(IPOIN)=.TRUE.
               ENDIF
-!             JMH: discutable !!!!!
+!             TODO: JMH: discutable !!!!!
               IF(SQRDELTA(IPOIN).LE.EPS) THEN
                 SQRDELTA(IPOIN) =1.D0
                 L_DELTA(IPOIN)=.FALSE.
@@ -357,7 +357,7 @@
         DO I = 1,NPTFR
           IPOIN = NBOR(I)
           L_DELTA(IPOIN)=.FALSE.
-!         JMH: discutable !!!
+!         TODO: JMH: discutable !!!
           DELTA(IPOIN)= 0.D0
         ENDDO
 !

@@ -81,7 +81,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,NPOIN1,NPOIN2,NPOIN3
-      DOUBLE PRECISION C
 !
 !-----------------------------------------------------------------------
 !
@@ -103,29 +102,15 @@
 !
       IF(.NOT.DIADON) THEN
 !
-        CALL OS( 'X=Y     ' , D11 , A11%D ,D11,C)
-        CALL OS( 'X=Y     ' , D12 , A12%D ,D12,C)
-        CALL OS( 'X=Y     ' , D13 , A13%D ,D13,C)
-        CALL OS( 'X=Y     ' , D21 , A21%D ,D21,C)
-        CALL OS( 'X=Y     ' , D22 , A22%D ,D22,C)
-        CALL OS( 'X=Y     ' , D23 , A23%D ,D23,C)
-        CALL OS( 'X=Y     ' , D31 , A31%D ,D31,C)
-        CALL OS( 'X=Y     ' , D32 , A32%D ,D32,C)
-        CALL OS( 'X=Y     ' , D33 , A33%D ,D33,C)
-!
-!  TEST TO REDUCE TO DIAGONAL PRECONDITIONING
-!
-!       CALL OS( 'X=Y     ' , D11 , A11%D ,Z,C   )
-!       CALL OS( 'X=C     ' , D12 , A12%D ,Z,0.D0)
-!       CALL OS( 'X=C     ' , D13 , A13%D ,Z,0.D0)
-!       CALL OS( 'X=C     ' , D21 , A21%D ,Z,0.D0)
-!       CALL OS( 'X=Y     ' , D22 , A22%D ,Z,C   )
-!       CALL OS( 'X=C     ' , D23 , A23%D ,Z,0.D0)
-!       CALL OS( 'X=C     ' , D31 , A31%D ,Z,0.D0)
-!       CALL OS( 'X=C     ' , D32 , A32%D ,Z,0.D0)
-!       CALL OS( 'X=Y     ' , D33 , A33%D ,Z,C   )
-!
-!  END OF TEST TO REDUCE TO DIAGONAL PRECONDITIONING
+        CALL OS('X=Y     ', X=D11, Y=A11%D)
+        CALL OS('X=Y     ', X=D12, Y=A12%D)
+        CALL OS('X=Y     ', X=D13, Y=A13%D)
+        CALL OS('X=Y     ', X=D21, Y=A21%D)
+        CALL OS('X=Y     ', X=D22, Y=A22%D)
+        CALL OS('X=Y     ', X=D23, Y=A23%D)
+        CALL OS('X=Y     ', X=D31, Y=A31%D)
+        CALL OS('X=Y     ', X=D32, Y=A32%D)
+        CALL OS('X=Y     ', X=D33, Y=A33%D)
 !
       ENDIF
 !
@@ -134,7 +119,7 @@
 !  L D U FACTORISATION OF THE DIAGONAL BLOCK:
 !
 !     ONLY D11 INVERTED IS NOW USED
-      CALL OS( 'X=1/Y   ' , D11 , D11 , D11 , C )
+      CALL OS('X=1/Y   ', X=D11, Y=D11)
 !
       DO I = 1,NPOIN1
 !
@@ -145,7 +130,7 @@
       ENDDO
 !
 !     ONLY D22 INVERTED IS NOW USED
-      CALL OS( 'X=1/Y   ' , D22 , D22 , D22 , C )
+      CALL OS('X=1/Y   ', X=D22, Y=D22)
 !
       DO I = 1,NPOIN1
 !
@@ -165,9 +150,9 @@
 !
       IF(PREXSM) THEN
 !
-        CALL OS( 'X=X+YZ  ' , X1 , X2 , D12 , C )
-        CALL OS( 'X=X+YZ  ' , X1 , X3 , D13 , C )
-        CALL OS( 'X=X+YZ  ' , X2 , X3 , D23 , C )
+        CALL OS('X=X+YZ  ', X=X1, Y=X2, Z=D12)
+        CALL OS('X=X+YZ  ', X=X1, Y=X3, Z=D13)
+        CALL OS('X=X+YZ  ', X=X2, Y=X3, Z=D23)
 !
       ENDIF
 !
@@ -177,10 +162,10 @@
 !
 !     INVERSION OF D11 ALREADY PERFORMED
 !     INVERSION OF D22 ALREADY PERFORMED
-      CALL OS( 'X=1/Y   ' , D33 , D33 , D33 , C )
-      CALL OS( 'X=SQR(Y)' , D11 , D11 , D11 , C )
-      CALL OS( 'X=SQR(Y)' , D22 , D22 , D22 , C )
-      CALL OS( 'X=SQR(Y)' , D33 , D33 , D33 , C )
+      CALL OS('X=1/Y   ', X=D33, Y=D33)
+      CALL OS('X=SQR(Y)', X=D11, Y=D11)
+      CALL OS('X=SQR(Y)', X=D22, Y=D22)
+      CALL OS('X=SQR(Y)', X=D33, Y=D33)
 !
 !=======================================================================
 ! MULTIPLIES A ON THE LEFT BY L INVERTED

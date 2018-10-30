@@ -18,18 +18,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLE      |<--| GLOBAL NUMBERING OF ALL NODES BY ELEMENT
 !| NDEPAR    |<--| NUMBER OF BACKWARD DEPENDENCIES
-!| MESH      |-->| TYPE OF ELEMENTS IN THE MESH
-!| NDP       |-->| NUMBER OF NODE PER ELEMENT
-!| NPOIN     |-->| TOTAL NUMBER OF NODES IN THE MESH
-!| NELEM     |-->| TOTAL NUMBER OF ELEMENTS IN THE MESH
-!| NPMAX     |-->| EFFECTIVE DIMENSION OF ARRAYS X AND Y
-!|           |   | (NPMAX = NPOIN + 0.1*NELEM)
-!| NELMAX    |-->| EFFECTIVE DIMENSION OF THE ARRAYS DEALING WITH
-!|           |   | THE ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM, NELMAX
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: LGVEC

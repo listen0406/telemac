@@ -295,7 +295,7 @@
       IF (REST1.LE.ZERO) PRO_F(J,LOWPNT,I) =
      &     1.D0 / NSICLA                       ! IN CASE OF ALMOST TOTAL LOSS
 !
-!RK ADDITIONAL CHECK FOR PRO_F
+!     ADDITIONAL CHECK FOR PRO_F
       DO K = 1, PRO_MAX(J)
         RET = CVSP_CHECK_F(J,K,'rm_fraction: ')
       ENDDO

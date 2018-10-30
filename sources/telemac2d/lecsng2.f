@@ -41,7 +41,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER N, NB, I, IPTFR, K, L, ERROR, NB16
+      INTEGER N, NB, I, L, ERROR, NB16
       DOUBLE PRECISION XDIG1, XDIG2, YDIG1, YDIG2
 !
       INTEGER, DIMENSION(:), ALLOCATABLE :: TMP_NODES
@@ -689,28 +689,6 @@
       WRITE(LU,*) '          PARALLEL DATA',N
       WRITE(LU,*) '          OF THE WEIR FILE'
       WRITE(LU,*) '          DATA CANNOT BE READ'
-      GO TO 2000
-!
-994   CONTINUE
-      WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-      WRITE(LU,*) '          WEIRS DATA FILE'
-      WRITE(LU,*) '          FOR SINGULARITY NUMBER ',N
-      WRITE(LU,*) '          THE NUMBER OF THE POINTS CANNOT BE READ'
-      WRITE(LU,*) '          FOR SIDE NUMBER 2'
-      GO TO 2000
-!
-992   CONTINUE
-      WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-      WRITE(LU,*) '          WEIRS DATA FILE'
-      WRITE(LU,*) '          FOR SINGULARITY NUMBER ',N
-      WRITE(LU,*) '          ELEVATIONS ON THE WEIR CANNOT BE READ'
-      GO TO 1000
-!
-991   CONTINUE
-      WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-      WRITE(LU,*) '          WEIRS DATA FILE'
-      WRITE(LU,*) '          FOR SINGULARITY NUMBER ',N
-      WRITE(LU,*) '          DISCHARGE COEFFICIENTS CANNOT BE READ'
       GO TO 2000
 !
 990   CONTINUE

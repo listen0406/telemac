@@ -151,10 +151,9 @@
 !
       INTEGER I,ITERMU,IG
 
-      DOUBLE PRECISION HM,HMUE,HEFF,ECRHMU,MODHMU
-      DOUBLE PRECISION Q1,Q2,Q3
+      DOUBLE PRECISION ECRHMU,MODHMU
 !
-      DOUBLE PRECISION CBID,FFW
+      DOUBLE PRECISION CBID
       DOUBLE PRECISION PI,DEGRAD,RADDEG
 !
 !--> VARIABLES FOR CURRENT AND TETAP LOOP
@@ -184,8 +183,8 @@
 !
       ITERMU=0
       IF (LF.EQ.0) THEN
-        CALL OS( 'X=C     ' , MU , SBID , SBID , 0.D0 )
-        CALL OS( 'X=C     ' , FW , SBID , SBID , 0.D0 )
+        CALL OS('X=C     ', X=MU, C=0.D0)
+        CALL OS('X=C     ', X=FW, C=0.D0)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -265,7 +264,7 @@
 !     DIFFUSION MATRIX FOR AM1
 !     ---------------------------
 !
-      CALL OS( 'X=YZ    ' , T1 , C , CG , CBID )
+      CALL OS('X=YZ    ', X=T1, Y=C, Z=CG)
       CALL MATRIX(AM1,'M=N     ','MATDIF          ',IELM,IELM,
      &            1.D0,S,S,S,T1,T1,S,MESH,MSK,MASKEL)
 !
@@ -321,7 +320,7 @@
           CALL PENTCO(IPENTCO)
 !         WT USED AND TO BE CONSERVED : T3 = 1+F
 !         WT USED : T2 T4 T5 T6 T7 T9 T8 T11 T12
-          CALL OS( 'X=YZ    ' , T1 , T1 , T3 , CBID )
+          CALL OS('X=YZ    ', X=T1, Y=T1, Z=T3)
         ENDIF
       ENDIF
 
@@ -434,15 +433,15 @@
 !     SECOND MEMBERS : CV1
 !     ---------------------
 !
-      CALL OS( 'X=C     ' , CV1, SBID , SBID , 0.D0 )
+      CALL OS('X=C     ', X=CV1, C=0.D0)
 !     ------------------------------
 !     BOUNDARY TERM: INCIDENT WAVE
 !     ------------------------------
 !       --- CALCUL DE i COS(TETAP) GAMMA
-      CALL OS( 'X=CY    ' , T1,TETAP,SBID,DEGRAD)
-      CALL OS( 'X=COS(Y)' , T2,T1,SBID,0.D0)
-      CALL OS( 'X=YZ    ' , T3,CPHI1B,T2,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
+      CALL OS('X=CY    ', X=T1,Y=TETAP,C=DEGRAD)
+      CALL OS('X=COS(Y)', X=T2,Y=T1)
+      CALL OS('X=YZ    ', X=T3,Y=CPHI1B,Z=T2)
+      CALL OS('X=C     ', X=T1, C=0.D0)
 
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
@@ -451,10 +450,10 @@
       CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
 
 !     --- CALCUL DE GRAD(Gamma).n : REEL
-      CALL OS( 'X=Y     ' , T2,CGRX1B,SBID,0.D0)
-      CALL OS( 'X=Y     ' , T3,CGRY1B,SBID,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , T4, SBID , SBID , 1.D0 )
+      CALL OS('X=Y     ', X=T2,Y=CGRX1B)
+      CALL OS('X=Y     ', X=T3,Y=CGRY1B)
+      CALL OS('X=C     ', X=T1, C=0.D0 )
+      CALL OS('X=C     ', X=T4, C=1.D0 )
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
      &           1.D0,T4,S,S,T2,T3,S,MESH,.TRUE.,MASK1)
@@ -464,10 +463,10 @@
 !     BOUNDARY TERM: INCIDENT POTENTIAL
 !     ---------------------------------
 !     --- CALCUL DE i COS(TETAP) GAMMA
-      CALL OS( 'X=CY    ' , T1,TETAP,SBID,DEGRAD)
-      CALL OS( 'X=COS(Y)' , T2,T1,SBID,0.D0)
-      CALL OS( 'X=YZ    ' , T3,CPHI1B,T2,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
+      CALL OS('X=CY    ', X=T1,Y=TETAP,C=DEGRAD)
+      CALL OS('X=COS(Y)', X=T2,Y=T1)
+      CALL OS('X=YZ    ', X=T3,Y=CPHI1B,Z=T2)
+      CALL OS('X=C     ', X=T1,C=0.D0)
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
      &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK5)
@@ -475,10 +474,10 @@
       CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
 
 !     --- CALCUL DE GRAD(Gamma).n : REEL
-      CALL OS( 'X=Y     ' , T2,CGRX1B,SBID,0.D0)
-      CALL OS( 'X=Y     ' , T3,CGRY1B,SBID,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , T4, SBID , SBID , 1.D0 )
+      CALL OS('X=Y     ', X=T2,Y=CGRX1B)
+      CALL OS('X=Y     ', X=T3,Y=CGRY1B)
+      CALL OS('X=C     ', X=T1, C=0.D0 )
+      CALL OS('X=C     ', X=T4, C=1.D0 )
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
      &           1.D0,T4,S,S,T2,T3,S,MESH,.TRUE.,MASK5)
@@ -509,24 +508,19 @@
         CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
       END IF
 !
-!CP
-!         IF (NCSIZE.GT.1) THEN
-!           CALL PARCOM(CV1,2,MESH)
-!         ENDIF
-!CP
 !     ---------------------
 !     SECOND MEMBERS : CV2
 !     ---------------------
 !
-      CALL OS( 'X=C     ' , CV2, SBID , SBID , 0.D0 )
+      CALL OS('X=C     ', X=CV2, C=0.D0)
 !     ------------------------------
 !     BOUNDARY TERM: INCIDENT WAVE
 !     ------------------------------
 !     --- CALCUL DE i COS(TETAP) GAMMA : IMAGINAIRE
-      CALL OS( 'X=CY    ' , T1,TETAP,SBID,DEGRAD)
-      CALL OS( 'X=COS(Y)' , T2,T1,SBID,0.D0)
-      CALL OS( 'X=YZ    ' , T3,DPHI1B,T2,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
+      CALL OS('X=CY    ' , X=T1,Y=TETAP,C=DEGRAD)
+      CALL OS('X=COS(Y)' , X=T2,Y=T1)
+      CALL OS('X=YZ    ' , X=T3,Y=DPHI1B,Z=T2)
+      CALL OS('X=C     ' , X=T1,C=0.D0)
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
      &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK1)
@@ -534,10 +528,10 @@
       CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
 
 !     --- CALCUL DE GRAD(Gamma).n : IMAGINAIRE
-      CALL OS( 'X=Y     ' , T2,DGRX1B,SBID,0.D0)
-      CALL OS( 'X=Y     ' , T3,DGRY1B,SBID,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , T4, SBID , SBID , 1.D0 )
+      CALL OS('X=Y     ', X=T2,Y=DGRX1B)
+      CALL OS('X=Y     ', X=T3,Y=DGRY1B)
+      CALL OS('X=C     ', X=T1,C=0.D0 )
+      CALL OS('X=C     ', X=T4,C=1.D0 )
 
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
@@ -548,10 +542,10 @@
 !     BOUNDARY TERM: INCIDENT POTENTIAL
 !     ---------------------------------
 !     --- CALCUL DE i COS(TETAP) GAMMA : IMAGINAIRE
-      CALL OS( 'X=CY    ' , T1,TETAP,SBID,DEGRAD)
-      CALL OS( 'X=COS(Y)' , T2,T1,SBID,0.D0)
-      CALL OS( 'X=YZ    ' , T3,DPHI1B,T2,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
+      CALL OS('X=CY    ', X=T1,Y=TETAP,C=DEGRAD)
+      CALL OS('X=COS(Y)', X=T2,Y=T1)
+      CALL OS('X=YZ    ', X=T3,Y=DPHI1B,Z=T2)
+      CALL OS('X=C     ', X=T1,C=0.D0)
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
      &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK5)
@@ -559,10 +553,10 @@
       CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
 
 !     --- CALCUL DE GRAD(Gamma).n : IMAGINAIRE
-      CALL OS( 'X=Y     ' , T2,DGRX1B,SBID,0.D0)
-      CALL OS( 'X=Y     ' , T3,DGRY1B,SBID,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , T4, SBID , SBID , 1.D0 )
+      CALL OS('X=Y     ', X=T2,Y=DGRX1B)
+      CALL OS('X=Y     ', X=T3,Y=DGRY1B)
+      CALL OS('X=C     ', X=T1,C=0.D0)
+      CALL OS('X=C     ', X=T4,C=1.D0)
 
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
@@ -612,9 +606,9 @@
 !     FOR THE ITERATION 'ITERMU'
 !     ----------------------------------------------------------
 !
-      CALL OS( 'X=YZ    ' , T1 , C  , CG , CBID )
-      CALL OS( 'X=YZ    ' , T2 , K  , MU , CBID )
-      CALL OS( 'X=YZ    ' , T1 , T1 , T2 , CBID )
+      CALL OS('X=YZ    ', X=T1, Y=C , Z=CG)
+      CALL OS('X=YZ    ', X=T2, Y=K , Z=MU)
+      CALL OS('X=YZ    ', X=T1, Y=T1, Z=T2)
       CALL MATRIX(BM1,'M=N     ','FMATMA          ', IELM , IELM ,
      &            1.D0 , T1,S,S,S,S,S,MESH,MSK,MASKEL)
 !
@@ -647,8 +641,8 @@
      &            1.D0 , VC , S , S , S , S , S ,
      &            MESH , MSK , MASKEL)
 !
-        CALL OS( 'X=Y+Z   ' , X=T15 , Y=T14 , Z=T13 )
-        CALL OS( 'X=Y/Z   ' , X=T16 , Y=T15 , Z=T2 )
+        CALL OS('X=Y+Z   ', X=T15 , Y=T14 , Z=T13)
+        CALL OS('X=Y/Z   ', X=T16 , Y=T15 , Z=T2)
 !
         CALL MATRIX(BM2,'M=N     ','FMATMA          ',IELM ,IELM ,
      &            OMEGA , T16,S,S,S,S,S,
@@ -794,9 +788,9 @@
 !
       IF(ITERMU.EQ.0.AND.LF.EQ.0) THEN
         CALL LUMP(T1,AM1,MESH,1.D0)
-        CALL OS( 'X=Y/Z   ' , PHIR , CV1 , T1 , CBID )
+        CALL OS('X=Y/Z   ', X=PHIR, Y=CV1, Z=T1)
         CALL LUMP(T1,AM2,MESH,1.D0)
-        CALL OS( 'X=Y/Z   ' , PHII , CV2 , T1 , CBID )
+        CALL OS('X=Y/Z   ', X=PHII, Y=CV2, Z=T1)
       ENDIF
 !
       WRITE(LU,241)
@@ -824,12 +818,12 @@
 !          --  T1,T2,T3,T4
 !         <--  INCI
 !        -- DIRECTION OF VECTOR K : INCI
-        CALL OS( 'X=COS(Y)' , T5,INCI,SBID,0.D0)
-        CALL OS( 'X=SIN(Y)' , T6,INCI,SBID,0.D0)
+        CALL OS('X=COS(Y)', X=T5,Y=INCI)
+        CALL OS('X=SIN(Y)', X=T6,Y=INCI)
 !       T5 = K  COS(INCIDENCE)
-        CALL OS( 'X=XY    ' , X=T5 , Y=K)
+        CALL OS('X=XY    ' , X=T5 , Y=K)
 !       T6 = K  SIN(INCIDENCE)
-        CALL OS( 'X=XY    ' , X=T6 , Y=K)
+        CALL OS('X=XY    ' , X=T6 , Y=K)
 !       ------------------------------------------------------
 !
 !       Error Initialisation
@@ -969,7 +963,7 @@
 !
 !         QB STORAGE
 !         ----------
-          CALL OS( 'X=Y     ', QB,T3,SBID,CBID)
+          CALL OS('X=Y     ', X=QB,Y=T3)
 !
           WRITE(LU,201) ITERMU
  201      FORMAT(/,1X,'NUMBER OF SUB-ITERATIONS FOR DISSIPATION:',

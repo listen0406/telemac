@@ -50,7 +50,6 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY : COUPLING
       USE DECLARATIONS_TELEMAC3D
-      USE DECLARATIONS_WAQTEL,ONLY : RAYEFF
       USE INTERFACE_WAQTEL
       USE INTERFACE_TELEMAC3D,EX_SOURCE_TRAC =>SOURCE_TRAC
 !
@@ -86,7 +85,7 @@
 !       EXAMPLE OF RADIOACTIVE DECAY E**(-KT) ON FIRST TRACER, HERE C=K
 !
 !       S1TA%ADR(1)%P%TYPR='Q'
-!       CALL OS('X=C     ',S1TA%ADR(1)%P,C=1.D0)
+!       CALL OS('X=C     ',X=S1TA%ADR(1)%P,C=1.D0)
 !
       ENDIF
 !***********************************************************************

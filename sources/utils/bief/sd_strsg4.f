@@ -54,8 +54,7 @@
 !
 !----------------------------------------------
 !     INFO :     NPBLK = NPOIN*NBLOC
-!                NSEGBLK=NSEG*4 + 2*NPOIN
-! NOTE JMH : NO  NSEGBLK=NSEG*4 +   NPOIN !!!!
+!          :     NSEGBLK=NSEG*4 +   NPOIN !!!!
 !----------------------------------------------
 !
 !     MATRIX ASSEMBLES TOTAL BLOCKS:

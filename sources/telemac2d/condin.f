@@ -88,18 +88,18 @@
 !
       IF(CDTINI(1:10).EQ.'COTE NULLE'.OR.
      &   CDTINI(1:14).EQ.'ZERO ELEVATION') THEN
-        CALL OS( 'X=0     ' , X=H )
-        CALL OS( 'X=X-Y   ' , X=H , Y=ZF )
+        CALL OS('X=0     ' , X=H )
+        CALL OS('X=X-Y   ' , X=H , Y=ZF )
       ELSEIF(CDTINI(1:14).EQ.'COTE CONSTANTE'.OR.
      &       CDTINI(1:18).EQ.'CONSTANT ELEVATION') THEN
-        CALL OS( 'X=C     ' , H , H  , H , COTINI )
-        CALL OS( 'X=X-Y   ' , H , ZF , H , 0.D0   )
+        CALL OS('X=C     ' , X=H, C=COTINI )
+        CALL OS('X=X-Y   ' , X=H, Y=ZF)
       ELSEIF(CDTINI(1:13).EQ.'HAUTEUR NULLE'.OR.
      &       CDTINI(1:10).EQ.'ZERO DEPTH') THEN
-        CALL OS( 'X=C     ' , H , H  , H , 0.D0  )
+        CALL OS( 'X=C     ' , X=H, C=0.D0  )
       ELSEIF(CDTINI(1:17).EQ.'HAUTEUR CONSTANTE'.OR.
      &       CDTINI(1:14).EQ.'CONSTANT DEPTH') THEN
-        CALL OS( 'X=C     ' , H , H  , H , HAUTIN )
+        CALL OS( 'X=C     ' , X=H , C=HAUTIN )
       ELSEIF(CDTINI(1:25).EQ.'ALTIMETRIE SATELLITE TPXO'.OR.
      &       CDTINI(1:24).EQ.'TPXO SATELLITE ALTIMETRY') THEN
         CALL OS('X=-Y    ',X=H,Y=ZF)

@@ -239,28 +239,9 @@
         ALFA  = MIN(LI0I3,ALFAJ+ALFAK)
         IF (ALFA.GT.EPS) THEN
 !
-!          JMH CODE
-!
-!          IF(ALFA.LT.ALFAJ+ALFAK) THEN
-!            LIMITATION OF ALFAJ AND ALFAK WITH THE IDEA THAT THE
-!            TWO CORRECTED FLUXES WILL BE AS EQUAL AS POSSIBLE
-!            MOREOVER WE MUST HAVE ALFAJ+ALFAK=ALFA
-!            IF(ALFAK.GT.ALFAJ) THEN
-!              DELTA=MIN(ALFA,ALFAK-ALFAJ)
-!              ALFAK=0.5D0*(ALFA+DELTA)
-!              ALFAJ=0.5D0*(ALFA-DELTA)
-!            ELSE
-!              DELTA=MIN(ALFA,ALFAJ-ALFAK)
-!              ALFAK=0.5D0*(ALFA-DELTA)
-!              ALFAJ=0.5D0*(ALFA+DELTA)
-!            ENDIF
-!          ENDIF
-!
-!          JMJ CODE
            BETA = ALFA / (ALFAJ+ALFAK)
            ALFAJ = ALFAJ * BETA
            ALFAK = ALFAK * BETA
-!          END OF JMJ CODE
 !
            LI0I3 = LI0I3-ALFA
            LJ3J0 = LJ3J0-ALFAJ

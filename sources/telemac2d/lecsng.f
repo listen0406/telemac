@@ -85,7 +85,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER N,I,IPTFR,NNWEIRS
-      DOUBLE PRECISION XDIG1,XDIG2,YDIG1,YDIG2
 !
       CHARACTER(LEN=6) :: NOM
       CHARACTER(LEN=1), PARAMETER :: CHIFFRE(0:9) =
@@ -293,13 +292,6 @@
       WRITE(LU,*) '         WEIRS DATA FILE'
       WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
       WRITE(LU,*) '         DISCHARGE COEFFICIENTS CANNOT BE READ'
-      GO TO 2000
-!
-990   CONTINUE
-      WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
-      WRITE(LU,*) '         WEIRS DATA FILE'
-      WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
-      WRITE(LU,*) '         WEIR DESCRIPTION CANNOT BE READ'
       GO TO 2000
 !
 900   CONTINUE

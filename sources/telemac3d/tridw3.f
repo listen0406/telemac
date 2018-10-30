@@ -351,7 +351,6 @@
       IF(NETAGE.GT.1) THEN
         IAD1=0
         IAD2=NPOIN2
-!       DO IETAGE = 2,NETAGE
         DO IETAGE = 2,NETAGE+1
           DO I=1,NPOIN2
             IAD1=IAD1+1
@@ -374,43 +373,5 @@
         WRITE(LU,*) 'WSCONV FREE SURFACE=', TMP1
       ENDIF
 !
-!  LAST LEVEL : WSCONV = 0 (JMH : NOT USEFUL, BECAUSE INITIALISED AT 0,
-!                           AT THE BEGINNING OF TELEMAC3D.F
-!                           HOWEVER WSCONV IS MODIFIED AFTER BECAUSE WSTAR
-!                           IS COPIED INTO IT, BUT IN FACT SET TO 0. ALSO)
-!
-!     CALL OV('X=C     ',X=WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                   C=0.D0, DIM1=NPOIN2)
-!
-!=======================================================================
-!
-! CONDITIONS DE DIRICHLET SUR LES PAROIS LATERALES
-!     WSCONV = WSBORL
-!
-!=======================================================================
-! FORTRAN77:
-!
-! LA FACON DONT ON TRAITE LES EQUATIONS N'AUTORISE PAS A PRENDRE EN
-! COMPTE DE TELLES CONDITIONS SOUS PEINE D'ERREUR DE MASSE
-!
-!     DO IPTFR = 1,NPTFR
-!        IPOIN2 = NBOR(IPTFR)
-!        DO IETAGE = 1,NETAGE
-!           C = 0.D0
-!           IF (LIWBOL(IPTFR,IETAGE).EQ.KENT.OR.
-!    *          LIWBOL(IPTFR,IETAGE).EQ.KADH)
-!    *          C = 0.5D0*(WSBORL(IPTFR,IETAGE  )-WS(IPOIN2,IETAGE))
-!           IF (LIWBOL(IPTFR,IETAGE).EQ.KENT.OR.
-!    *          LIWBOL(IPTFR,IETAGE).EQ.KADH)
-!    *          C = 0.5D0*(WSBORL(IPTFR,IETAGE+1)-WS(IPOIN2,IETAGE)) + C
-!           WS(IPOIN2,IETAGE) = WS(IPOIN2,IETAGE) + C
-!        ENDDO ! IETAGE
-!     ENDDO ! IPTFR
-!
-!     WRITE(LU,*)'WSCONV=',DOTS(WSS,WSS)
-!
-!-----------------------------------------------------------------------
-!
       RETURN
       END
-

@@ -8,8 +8,9 @@
 ! SISYPHE   V7P2                                   12/02/2015
 !***********************************************************************
 !
-!brief  CHECKS fractions for all points, all layers HIRANO and CVSP
-! this is expensive and it partially checks things that are already beeing checked before.
+!brief  CHECKS fractions for all points, all layers HIRANO and CVSP this
+!is expensive and it partially checks things that are already beeing
+!checked before.
 !
 !history U.MERKEL
 !+        2015
@@ -28,13 +29,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL RET
-      INTEGER  I,J,K
+      INTEGER  J,K
 
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=30) DEBUGFILE
-!
-
 !-----------------------------------------------------------------------
 ! Over all Points
 !-----------------------------------------------------------------------

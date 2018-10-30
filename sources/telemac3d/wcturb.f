@@ -86,7 +86,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C
 !
 !----------------------------------------------------------------------
 !
@@ -107,8 +106,10 @@
 !
 !  DU/DZ IS TRAV1; DV/DZ IS TRAV2
 !
-      CALL OS('X=Y/Z   ',TRAV1,TRAV1,TRAV3,C,2,0.D0,1.D-10)
-      CALL OS('X=Y/Z   ',TRAV2,TRAV2,TRAV3,C,2,0.D0,1.D-10)
+      CALL OS('X=Y/Z   ',X=TRAV1,Y=TRAV1,Z=TRAV3,
+     &                   IOPT=2,INFINI=0.D0,ZERO=1.D-10)
+      CALL OS('X=Y/Z   ',X=TRAV2,Y=TRAV2,Z=TRAV3,
+     &                   IOPT=2,INFINI=0.D0,ZERO=1.D-10)
 !
       CALL OS('X=XY    ',X=TRAV1,Y=TRAV1)
       CALL OS('X=XY    ',X=TRAV2,Y=TRAV2)
@@ -139,7 +140,8 @@
 !
 !     COMPUTES WC (...WITH WCHU0-BASE...)
 !
-      CALL OS('X=Y/Z   ',TRAV1,TRAV1,TRAV2,C,2,0.D0,1.D-10)
+      CALL OS('X=Y/Z   ',X=TRAV1,Y=TRAV1,Z=TRAV2,
+     &                   IOPT=2,INFINI=0.D0,ZERO=1.D-10)
       CALL OS('X=CY    ',X=WC,Y=TRAV1,C=WCHU0)
 !
 !=======================================================================

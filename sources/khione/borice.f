@@ -79,10 +79,10 @@
 !
 !-----------------------------------------------------------------------
 !         COMPUTES THE LENGTH OF THE OPEN BOUNDARY (CLOG_TLGTH) ONCE
-          CALL OS( 'X=C     ', X = T1, C = 1.D0 )
+          CALL OS('X=C     ', X=T1, C=1.D0)
           DO IFRLIQ = 1,NFRCLOG
             N = NUMCLOG(IFRLIQ)
-            CALL OS( 'X=0     ', X = TRA05 )
+            CALL OS( 'X=0     ', X=TRA05 )
             DO IELEB = 1,MESH%NELEB
               K = MESH%IKLBOR%I(IELEB)
               IF( NUMLIQ(K).EQ.N )
@@ -153,8 +153,8 @@
 !-----------------------------------------------------------------------
 !       PREPARE COMPUTATION OF THE FLUXES AND THE AVERAGE BAR HEIGHTS
 !
-        CALL OS( 'X=Y     ', X = T2, Y = H )
-        CALL OS( 'X=YZ    ', X = T1, Y = H, Z = F%ADR(IND_F)%P )
+        CALL OS('X=Y     ', X=T2, Y=H )
+        CALL OS('X=YZ    ', X=T1, Y=H, Z=F%ADR(IND_F)%P )
 !
         PI  = 4.D0*ATAN(1.D0)
         OUTPUT = .FALSE.
@@ -174,7 +174,7 @@
           N = NUMCLOG(IFRLIQ)
 !
 !         MASKING ONE LIQUID BOUNDARY AT A TIME
-          CALL OS( 'X=0     ', X = TRA05 )
+          CALL OS( 'X=0     ', X=TRA05 )
           DO IELEB = 1,MESH%NELEB
             K = MESH%IKLBOR%I(IELEB)
             IF( NUMLIQ(K).EQ.N )
@@ -283,11 +283,6 @@
           WRITE(LINES%CELLS(IFRLIQ)%VAL(7),303) CLOG_VOLUM(IFRLIQ)
           WRITE(LINES%CELLS(IFRLIQ)%VAL(8),303) MASS0
 !
-!###> FHB @ CLARKSON: PRINTOUT FOR DEBUGGING
-!          WRITE(LU,*) AT,TAW,RV1,RT1,
-!      &     CLOG_VLGTH(IFRLIQ),CLOG_TLGTH(IFRLIQ),
-!      &     QCV,CLOG_VOLUM(IFRLIQ),MFBAR,MFGRD,MASS0
-!###< FHB @ CLARKSON
         ENDDO
 !
 !-----------------------------------------------------------------------

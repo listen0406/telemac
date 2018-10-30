@@ -202,15 +202,6 @@
         ENDDO
       ENDIF
 
-!###> SEB @ HRW /!\ THE FOLLOWING CODE SHOULD BE REMOVED
-!     IT IS INCLUDED ONLY TO CHECK THAT THERE IS NO DUPLICATION
-!     BETWEEN THE WHAT IS LEFT IN ICE2D AND WHAT HAS COME INTO KHIONE
-!***********************************************************************
-!
-!     MOVED FROM LECDON_ICE2D
-!
-!***********************************************************************
-!###> SEB @ HRW: SHOULD NOT ALLOCATE IN LECDON - MAXFRO UNKNOWN
 !     ALLOCATING
       ALLOCATE(KPBD(MAXFRO))
       ALLOCATE(KPBD1(MAXFRO))
@@ -285,9 +276,7 @@
           WSERD(I,J) = 0
         ENDDO
       ENDDO
-!###< SEB @ HRW
 
-!###> SEB @ HRW: SHOULD NOT ALLOCATE IN LECDON - MAXFRO UNKNOWN
       ALLOCATE(ASIGNP(MAXBM))
       ALLOCATE(FRNUM1(MAXBM))
       ALLOCATE(THISP(MAXBM))
@@ -328,9 +317,7 @@
           NAPHABM(J,I) = 0
         ENDDO
       ENDDO
-!###< SEB @ HRW
 
-!###> SEB @ HRW: SHOULD NOT ALLOCATE IN LECDON - MAXFRO UNKNOWN
       ALLOCATE(MEGRID(MINGDX:MAXGDX,MINGDY:MAXGDY))
       ALLOCATE(NDGRID(MINGDX:MAXGDX,MINGDY:MAXGDY))
       ALLOCATE(LINKED(MAXLNK,MAXNOD))
@@ -392,9 +379,7 @@
           IMGELM(I,J) = 0
         ENDDO
       ENDDO
-!###< SEB @ HRW
 
-!###> SEB @ HRW: SHOULD NOT ALLOCATE IN LECDON - MAXFRO UNKNOWN
       ALLOCATE(NCODE(MAXNOD))
       ALLOCATE(CLMP(MAXNOD))
 !
@@ -402,9 +387,7 @@
         NCODE(I) = 0
         CLMP(I) = 0.0
       ENDDO
-!###< SEB @ HRW
 
-!###> SEB @ HRW: SHOULD NOT ALLOCATE IN LECDON - MAXFRO UNKNOWN
       ALLOCATE(NITKCS(MAXFRO))
       ALLOCATE(NIFZCS(MAXFRO))
       ALLOCATE(NCGNO(MAXNOD))
@@ -419,9 +402,7 @@
         NCGNO(I) = 0
         NFZNO(I) = 0
       ENDDO
-!###< SEB @ HRW
 
-!###> SEB @ HRW: SHOULD NOT ALLOCATE IN LECDON - MAXFRO UNKNOWN
       ALLOCATE(NODELB(MAXSDB))
       ALLOCATE(KLB(MAXSDB))
       ALLOCATE(KLE(MAXSDB))
@@ -430,9 +411,7 @@
         KLB(I) = 0
         KLE(I) = 0
       ENDDO
-!###< SEB @ HRW
 
-!###> SEB @ HRW: SHOULD NOT ALLOCATE IN LECDON - MAXFRO UNKNOWN
       ALLOCATE(NODEOB(MAXOPB))
       ALLOCATE(KOB(MAXOPB))
       ALLOCATE(KOE(MAXOPB))
@@ -441,9 +420,7 @@
         KOB(I) = 0
         KOE(I) = 0
       ENDDO
-!###< SEB @ HRW
 
-!###> SEB @ HRW: SHOULD NOT ALLOCATE IN LECDON - MAXFRO UNKNOWN
       ALLOCATE(UNDTM(MAXFRO))
       ALLOCATE(UNQBC(MAXFRO,MAXFRO))
       ALLOCATE(KUNPD(MAXFRO))
@@ -456,9 +433,7 @@
         KUNPD(I) = 0
         NUNQP(I) = 0
       ENDDO
-!###< SEB @ HRW
 
-!###> SEB @ HRW: SHOULD NOT ALLOCATE IN LECDON - MAXFRO UNKNOWN
       ALLOCATE(PAPHA1(MAXNBP))
       ALLOCATE(PAPHA2(MAXNBP))
       ALLOCATE(PARDIS(MAXNBP))
@@ -480,7 +455,6 @@
 !        ALPHA12(I) = 0.0
 !        PARDS1(I) = 0.0
       ENDDO
-!###< SEB @ HRW
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -640,7 +614,6 @@
       CALL BIEF_ALLVEC(1,AVISC,   'AVISC ',MAXKRN,1,0,MESH)
 !
 !***********************************************************************
-!###< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

@@ -138,8 +138,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,IOPT2,NPOIN,IPTFR,I1,I2,I3,NITER,NEWREMAIN,NELMAX
-      INTEGER IR,N,NELEM,IELEM,REMAIN,NSEG,ISEG
-      INTEGER OPTPRE,OPTCOR,ISEG1,ISEG2,ISEG3
+      INTEGER IR,N,NELEM,IELEM,REMAIN,NSEG
+      INTEGER OPTPRE
 !
 !-----------------------------------------------------------------------
 !
@@ -928,7 +928,6 @@
               FIP3=+MAX(FP2,0.D0)*(F%R(I2)-F%R(I3))
      &             -MIN(FP3,0.D0)*(F%R(I1)-F%R(I3))
 !
-!             GO TO 1000
 !             THIS EXTRA PSI REDUCTION IS NOT NECESSARY
 !             BUT GIVES SLIGHTLY BETTER RESULTS
               FITOT=FIP1+FIP2+FIP3
@@ -953,7 +952,6 @@
               ELSE
 !               NO REDUCTION
               ENDIF
-1000          CONTINUE
 !
 !             ADDING TO FINAL CONTRIBUTIONS THAT WILL BE REDUCED AGAIN
 !

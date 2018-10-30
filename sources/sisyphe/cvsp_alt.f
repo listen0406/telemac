@@ -39,10 +39,8 @@
 !| XMVS           |-->| SEDIMENT DENSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF_DEF, ONLY: IPID, NCSIZE
       USE BIEF
       USE DECLARATIONS_SISYPHE
-      USE CVSP_OUTPUTFILES, ONLY: CP
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -203,7 +201,6 @@
         IF (TAUC.GT.0) THEN
            CVSP_ALT = D90 / (1.D0-PON) * TAUB/TAUC
         ENDIF
-!       print*,'malch',j,cvsp_alt,d90,pon,taub,tauc
 !-----------------------------------------------------------------------
 ! SISYPHE
 !-----------------------------------------------------------------------

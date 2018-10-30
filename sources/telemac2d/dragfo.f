@@ -75,8 +75,8 @@
 !
       CALL CPSTVC(UN,FUDRAG)
       CALL CPSTVC(VN,FVDRAG)
-      CALL OS('X=C     ',FUDRAG,FUDRAG,FUDRAG,0.D0)
-      CALL OS('X=C     ',FVDRAG,FVDRAG,FVDRAG,0.D0)
+      CALL OS('X=C     ',X=FUDRAG,C=0.D0)
+      CALL OS('X=C     ',X=FVDRAG,C=0.D0)
 !
 !-----------------------------------------------------------------------
 !

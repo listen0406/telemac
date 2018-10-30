@@ -42,7 +42,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=8) ::      MNEMO(MAXWQVAR)
       INTEGER          K,I
 !
       CHARACTER(LEN=250) :: NOM_CAS

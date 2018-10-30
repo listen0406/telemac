@@ -7,7 +7,6 @@
 !  STBTEL VERSION 6.2
 !***********************************************************************
 !
-!  AJOUTE PAR JMH POUR ADAPTATION A BIEF 6.0
 !
       USE DECLARATIONS_SPECIAL
       USE UTILS_MED

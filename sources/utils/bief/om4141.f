@@ -143,8 +143,6 @@
 !
       INTEGER I,J,IELEM,I1,I2,I3,I4,I5,I6
 !
-      DOUBLE PRECISION Z(1),Y(1)
-!
 !-----------------------------------------------------------------------
 !
 !     CHECKING THE OFF-DIAGONAL STORAGE...

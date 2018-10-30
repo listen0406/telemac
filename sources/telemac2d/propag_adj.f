@@ -311,18 +311,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ITER,I,IELMU,IELMH,NPOIN,IERR
+      INTEGER ITER,IELMU,IELMH,NPOIN,IERR
       INTEGER UDIR,UDDL,VDIR,VDDL
 !
-      DOUBLE PRECISION C,AT1,HIST(1)
+      DOUBLE PRECISION C,AT1
 !
       CHARACTER(LEN=16) FORMULE
 !
 !-----------------------------------------------------------------------
 !
-! FH-FRDATA
       DOUBLE PRECISION, PARAMETER :: VK = 1.D-6
-! FH-FRDATA
 !-----------------------------------------------------------------------
 !
       IELMH=HH%ELM
@@ -405,11 +403,11 @@
 !     CALL FRICTI(T11,T3,T4,T5,UU,VV,HH,CF,MESH,T6,VERTIC)
 !
 !     FINAL FU OF PHD IN T11
-      CALL OS('X=XY    ', T11 , T10 , T10 , C )
+      CALL OS('X=XY    ', X=T11, Y=T10)
 !
 !     T1 : 0 VECTOR
       CALL CPSTVC(HH,T1)
-      CALL OS('X=C     ' , T1 , T1 , T1 , 0.D0)
+      CALL OS('X=C     ', X=T1, C=0.D0)
 !
 !-----------------------------------------------------------------------
 !
@@ -515,35 +513,29 @@
 !          IT+1   IT+1    IT+1    IT+1
 !     T3= U    * Q     + V     * R
 !
-      CALL OS('X=YZ    ', T3 , UIT1 , QQ , C )
-      CALL OS('X=X+YZ  ', T3 , VIT1 , RR , C )
+      CALL OS('X=YZ    ', X=T3, Y=UIT1, Z=QQ)
+      CALL OS('X=X+YZ  ', X=T3, Y=VIT1, Z=RR)
 !
 !     T4=-(4/3)/H OR -1/H
-      CALL OS('X=1/Y   ', T4 , HH , HH , C ,2,0.D0,1.D-6)
+      CALL OS('X=1/Y   ', X=T4, Y=HH, IOPT=2, INFINI=0.D0, ZERO=1.D-6)
       IF(KFROT.EQ.3) THEN
-        CALL OS('X=CX    ', T4 , T4 , T4 , -4.D0/3.D0)
+        CALL OS('X=CX    ', X=T4, C=-4.D0/3.D0)
       ELSEIF(KFROT.EQ.2) THEN
-        CALL OS('X=CX    ', T4 , T4 , T4 , -1.D0     )
+        CALL OS('X=CX    ', X=T4 , C=-1.D0)
       ELSE
         WRITE(LU,*) 'WRONG FRICTION LAW FOR ESTIMATION'
         CALL PLANTE(1)
         STOP
       ENDIF
-      CALL OS('X=XY    ', T4 , T11 , T11 , C )
+      CALL OS('X=XY    ', X=T4 , Y=T11)
 !     AND IF T3 IS QUASI-BUBBLE?
-      CALL OS('X=X+YZ  ', CV1 , T4 , T3  , C )
+      CALL OS('X=X+YZ  ', X=CV1 , Y=T4 , Z=T3)
 !
 !-----------------------------------------------------------------------
 !  TERM T16
 !-----------------------------------------------------------------------
 !
-!     TERM 2C OF AL
-!     VERSION EB+AL, NOTE JMH : DON'T AGREE
-!     CALL MATRIX(BM2,'M=N     ','MATGRF         Y',IELMH,IELMH,
-!    *            -TETAU,VN,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
-!     CALL MATVEC('X=X+AY  ', CV1 , BM2 , PN , C , MESH)
-!     VERSION JMH+CC
-!                        START OF FORMULATION MADE FOR T11_3
+!     START OF FORMULATION MADE FOR T11_3
       FORMULE(16:16)='Y'
       CALL MATRIX(BM2,'M=N     ',FORMULE,IELMH,IELMU,
      &            -TETAU,PP,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
@@ -565,8 +557,6 @@
       CALL MATRIX(BM1,'M=N     ',FORMULE,IELMH,IELMU,
      &            1.D0,HH,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+CTAY',CV2,BM1,PP,TETAU-1.D0,MESH)
-! OLD PROGRAMMING (TBM1 FROM HN AT AN INCORRECT TIMESTEP)
-!     CALL MATVEC('X=X+CAY ',CV2,TBM1,PP,(TETAU-1.D0)/TETAU,MESH)
 !
 !                           U
 !  T21_3 : BOUNDARY TERM TB1
@@ -657,19 +647,19 @@
 !-----------------------------------------------------------------------
 !
 !     T5=U/(U^2+V^2)  C     T6=V/(U^2+V^2)
-      CALL OS('X=YZ    ', T7 , UU , UU , C    )
-      CALL OS('X=X+YZ  ', T7 , VV , VV , C    )
-      CALL OS('X=+(Y,C)', T7 , T7 , T7 , 1.D-6)
-      CALL OS('X=Y/Z   ', T5 , UU , T7 , C    )
-      CALL OS('X=Y/Z   ', T6 , VV , T7 , C    )
+      CALL OS('X=YZ    ', X=T7 , Y=UU , Z=UU)
+      CALL OS('X=X+YZ  ', X=T7 , Y=VV , Z=VV)
+      CALL OS('X=+(Y,C)', X=T7 , Y=T7 , C=1.D-6)
+      CALL OS('X=Y/Z   ', X=T5 , Y=UU , Z=T7)
+      CALL OS('X=Y/Z   ', X=T6 , Y=VV , Z=T7)
 !
 !     ADD TERMS TO CV2, CV3
 !
 !     T3=U*Q+V*R (ALREADY DONE)
-      CALL OS('X=XY    ', T5 , T11 , T11 , C )
-      CALL OS('X=XY    ', T6 , T11 , T11 , C )
-      CALL OS('X=X+YZ  ', CV2 , T5 , T3  , C )
-      CALL OS('X=X+YZ  ', CV3 , T6 , T3  , C )
+      CALL OS('X=XY    ', X=T5 , Y=T11)
+      CALL OS('X=XY    ', X=T6 , Y=T11)
+      CALL OS('X=X+YZ  ', X=CV2 ,Y=T5 , Z=T3)
+      CALL OS('X=X+YZ  ', X=CV3 ,Y=T6 , Z=T3)
 !
 !=======================================================================
 !
@@ -679,7 +669,7 @@
 !
 !
 !     DIRICHLET CONDITIONS FOR ADJOINT VARIABLES
-      CALL OS ('X=C     ',ADJDIR,ADJDIR,ADJDIR,0.D0)
+      CALL OS('X=C     ',X=ADJDIR,C=0.D0)
       CALL DIRICH(UNKADJ,MATADJ,RHS,ADJDIR,LIMPRO%I,
      &            TB,MESH,KDIR,MSK,MASKPT)
 !
@@ -695,9 +685,9 @@
 !
 !     PREPARES NEXT TIMESTEP
 !
-      CALL OS( 'X=Y     ' , HIT1 , HH  , HH  , C )
-      CALL OS( 'X=Y     ' , UIT1 , UU  , UU  , C )
-      CALL OS( 'X=Y     ' , VIT1 , VV  , VV  , C )
+      CALL OS('X=Y     ', X=HIT1, Y=HH)
+      CALL OS('X=Y     ', X=UIT1, Y=UU)
+      CALL OS('X=Y     ', X=VIT1, Y=VV)
 !
       IF(     INCLU2(ESTIME,'PERMANENT')
      &    .OR.INCLU2(ESTIME,'STEADY'   )  ) THEN
@@ -705,13 +695,10 @@
 !       STEADY STATE : DOES NOT UPDATE DATA AND RESULTS,
 !                      ONLY LAST TIMESTEP CONSIDERED
 !
-!       CALL OS( 'X=C     ' , ALPHA1 , ALPHA1 , ALPHA1 , 0.D0 )
-!       CALL OS( 'X=C     ' , ALPHA2 , ALPHA2 , ALPHA2 , 0.D0 )
-!       CALL OS( 'X=C     ' , ALPHA3 , ALPHA3 , ALPHA3 , 0.D0 )
 !       U AND V MODIFIED BY BORD, RESET HERE (H USEFUL ??)
-        CALL OS( 'X=Y     ' , H , HN  , HN  , C )
-        CALL OS( 'X=Y     ' , U , UN  , UN  , C )
-        CALL OS( 'X=Y     ' , V , VN  , VN  , C )
+        CALL OS('X=Y     ', X=H, Y=HN)
+        CALL OS('X=Y     ', X=U, Y=UN)
+        CALL OS('X=Y     ', X=V, Y=VN)
 !
       ELSE
 !
@@ -720,9 +707,9 @@
         IF(LT.LT.NIT) THEN
 !
 !         HIT,.., HH,.. IN INITIAL CONDITIONS, SEE PROPIN_ADJ
-          CALL OS( 'X=Y     ' , HH , HN  , HN  , C )
-          CALL OS( 'X=Y     ' , UU , UN  , UN  , C )
-          CALL OS( 'X=Y     ' , VV , VN  , VN  , C )
+          CALL OS('X=Y     ', X=HH, Y=HN)
+          CALL OS('X=Y     ', X=UU, Y=UN)
+          CALL OS('X=Y     ', X=VV, Y=VN)
 !
 !         READS TELEMAC2D RESULTS (RESULTS FILE - UNIT NRES)
 !         SEE ALSO CONDIN_ADJ

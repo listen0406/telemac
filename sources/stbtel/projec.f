@@ -57,7 +57,7 @@
 !**********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NPOIN
       USE INTERFACE_STBTEL, EX_PROJEC => PROJEC
       IMPLICIT NONE
 !

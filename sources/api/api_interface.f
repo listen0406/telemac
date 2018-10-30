@@ -68,7 +68,7 @@
         CHARACTER(LEN=250), INTENT(IN) :: NAMEZFI
         CHARACTER(LEN=250), INTENT(IN) :: NAMESEU
 !
-        INTEGER :: EXEC_POS, TMP_LU
+        INTEGER :: TMP_LU
 !
         IERR = 0
         TMP_LU = LU
@@ -115,8 +115,9 @@
         CHARACTER(LEN=8), INTENT(INOUT) :: GEOFORMAT
         CHARACTER(LEN=8), INTENT(INOUT) :: INPFORMAT
 !
-        INTEGER :: EXEC_POS, TMP_LU
+        INTEGER :: TMP_LU
 !
+        IERR = 0
         TMP_LU = LU
         IF(.NOT. STD_OUTPUT) THEN
           CALL GET_FREE_ID(LU)
@@ -158,7 +159,7 @@
         INTEGER,            INTENT(IN) :: NPROC
         INTEGER,            INTENT(INOUT) :: NPLAN_RES
 !
-        INTEGER :: EXEC_POS, TMP_LU
+        INTEGER :: TMP_LU
 !
         TMP_LU = LU
         IF(.NOT. STD_OUTPUT) THEN

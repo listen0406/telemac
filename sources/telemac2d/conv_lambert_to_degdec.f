@@ -65,9 +65,7 @@
       DOUBLE PRECISION LAMBDAC,EEE,ES2,NNN,CCC,XS,YS,RRR,GAMMA,LATISO
       DOUBLE PRECISION AAA,GNORM,Z,PHIM,XCELL,YCELL
 !
-      INTEGER I,J,IRSW,IRSE,IRNW,IRNE
-!
-      CHARACTER(LEN=250) NOM_93
+      INTEGER J,IRSW,IRSE,IRNW,IRNE
 !
 !-----------------------------------------------------------------------
 !

@@ -78,7 +78,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPTFR,NSE,IELEB
+      INTEGER NSE,IELEB
 !
       INTEGER NEL,IFA,I1,I2,J1,J2,IFACE,JFACE,IG1,IG2
       INTEGER IELEM,IELEM1,IELEM2

@@ -10,7 +10,6 @@
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY :  F, ParallelComputing, nGrainClass, ipid
-     &                     , npoinGlobal
       USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_DMAX
 !
 #ifndef  NESTOR_INTERFACES
@@ -58,7 +57,7 @@
 !
         A%Solo = .FALSE.
         IF( A%ActionTypeStr(1:12) == 'Dump_by_time') THEN !> If Dump_by_Time_Planar is not part
-                                                          !  of other actions we have to do 
+                                                          !  of other actions we have to do
                                                           !  some aditional initialisation
           A%Solo    = .TRUE.
           A%State   = 1                                   !> 1 = Action currently active
@@ -69,7 +68,7 @@
                                                       !  steps (nts) to fulfil the Action
           IF( A%nts < 1 ) Call ErrMsgAndStop( " ",            1
      &    ,"reason:  period for this action is too short ", 45
-     &    ," ",1,"occured in action number:",25, m, SRname, ipid ) 
+     &    ," ",1,"occured in action number:",25, m, SRname, ipid )
         ENDIF !( A%ActionTypeStr(1:12) == 'Dump_by_time')
 !
 !
@@ -97,7 +96,7 @@
 !
         IF( A%Solo ) THEN
           CALL Calculate_PlanarLevel( F(n), A%DumpVolume, 1 )!> 1 => dump;  the result is total F(n)%dz(:)
-        ELSE                                                     
+        ELSE
           CALL Calculate_PlanarLevel( F(n), A%DigVolume,  1 )!> 1 => dump;  the result is total F(n)%dz(:)
                                                              !  A%DigVolume because we want to
                                                              !  dump the dig volume
@@ -170,7 +169,7 @@
         ENDDO
         IF(ParallelComputing) dumpSum = P_DSUM(dumpSum)
         A%DumpVolume  = A%DumpVolume  - dumpSum
-!       
+!
         IF( A%Solo ) THEN
           A%tsCount     = A%tsCount + 1
           A%MovedVolume = A%MovedVolume + dumpSum

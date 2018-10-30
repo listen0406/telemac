@@ -148,7 +148,7 @@
 !
         NLAYNEW(J) = NLAYER%I(J)
 !
-! QUESTION JMH, EVOLUTION HAS BEEN COMPUTED BEFORE IN ARRAY E, WHY NOT
+!       TODO: QUESTION JMH, EVOLUTION HAS BEEN COMPUTED BEFORE IN ARRAY E, WHY NOT
 !               EVOL=E(J) ?????
 !               ELAY(J) = ES(J,1) WHY IS IT AN EXTRA ARRAY ??
 !
@@ -179,7 +179,7 @@
             ESTRATNEW(J) = ESTRAT%R(J) + EVOL
 !
             DO I=1,NSICLA
-!             JMH 28/04/2010. THE OLD IMPLEMENTATION CONSISTED OF FIRST
+!             THE OLD IMPLEMENTATION CONSISTED OF FIRST
 !             GIVING EVOL TO LAYER 2, WITH OLD AVAIL, THEN OF RECEIVING
 !             THE DEPOSITION, BUT IF A CLASS DISAPPEARS IN LAYER 1,
 !             IT IS NOT POSSIBLE TO GIVE IT FIRST TO LAYER 2, SO NEW
@@ -247,22 +247,17 @@
                     STOP
                   ENDIF
                   AVAIL(J,2,I) = AVAIL(J,3,I)
-! CV : change 9 in NOMBLAY-1 ??
-! Pourquoi pas NOMBLAY?                          ?=
-!                  DO K=3,MIN(9,NLAYER%I(J))
-                 DO K=3,MIN(NOMBLAY-1,NLAYER%I(J))
+                  DO K=3,MIN(NOMBLAY-1,NLAYER%I(J))
                     AVAIL(J,K,I) = AVAIL(J,K+1,I)
                   ENDDO
                 ENDDO
                 ELAY%R(J) = ELAY0
                 NLAYNEW(J) = NLAYER%I(J) - 1
                 ESTRATNEW(J) = ESTRAT%R(J) + EVOL + ES(J,3)
-!CV              DO K=3,MIN(9,NLAYER%I(J))
-! Pourquoi pas NOMBLAY?
                 DO K=3,MIN(NOMBLAY-1,NLAYER%I(J))
                   ES(J,K) = ES(J,K+1)
                 ENDDO
-!RK last layer must be zeroed, AVAIL: first class = 1, others = 0
+!               last layer must be zeroed, AVAIL: first class = 1, others = 0
                 ES(J,NLAYER%I(J)) = 0.D0
                 AVAIL(J,NLAYER%I(J),1) = 1.D0
                 DO I=2,NSICLA
@@ -310,8 +305,8 @@
                 NLAYNEW(J) = NLAYER%I(J) - 1
                 ELAY%R(J) = HEIGH
                 ESTRATNEW(J) = 0.D0
-!RK a layer was just canceled, the layer thickness of the canceled layer should be set to zero
-!   for graphic printout and restart
+!           a layer was just canceled, the layer thickness of the canceled layer
+!           should be set to zero for graphic printout and restart
                 ES(J,NLAYNEW(J)+1) = 0.D0
               ENDIF
 !
@@ -413,7 +408,6 @@
                 ENDIF
               ENDIF
             ELSE
-!             JMH 11/04/2011
 !             ACLADM BEING RECOMPUTED WITH AVAIL
               AVAIL(J,1,1)=1.D0
               AVAIL(J,2,1)=1.D0
@@ -436,10 +430,9 @@
       NLAYER%I(J) = NLAYNEW(J)
       ESTRAT%R(J) = ESTRATNEW(J)
       ES(J,1) = ELAY%R(J)
-!     CORRECTION JMH 12/04/2011: IN CASE OF RESTART, ES(J,2)
+!     IN CASE OF RESTART, ES(J,2)
 !     WILL BE STORED IN A FILE AND LOOKED AT TO COUNT THE
 !     NUMBER OF LAYERS
-!     IF(NLAYER%I(J).GT.1) ES(J,2) = ESTRAT%R(J)
       ES(J,2) = ESTRAT%R(J)
 !
       TEST1 = 0.D0

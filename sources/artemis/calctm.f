@@ -53,8 +53,6 @@
       IMPLICIT NONE
 !
       DOUBLE PRECISION PONDER,RADDEG
-!
-      DOUBLE PRECISION BID
       DOUBLE PRECISION PI
 !
       INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
@@ -74,38 +72,38 @@
 ! COMPUTES M0 MOMENTUM AND STORES IT IN T2
 !=======================================================================
 !
-      CALL OS( 'X=YZ    ', X=T1 , Y=HHO  , Z=HHO )
-      CALL OS( 'X=CX    ', T1 , SBID  , SBID  , PONDER )
-      CALL OS( 'X=Y+Z   ', T2 , HALE , T1   , BID )
+      CALL OS('X=YZ    ', X=T1 , Y=HHO  , Z=HHO )
+      CALL OS('X=CX    ', X=T1 , C=PONDER )
+      CALL OS('X=Y+Z   ', X=T2 , Y=HALE , Z=T1 )
 !
 !=======================================================================
 ! T01 = M0 / M1 (adverage period from adverae frequency)
 !=======================================================================
 !
-      CALL OS( 'X=Y     ', T3 , T01 , SBID  , BID )
-      CALL OS( 'X=Y/Z   ', T01, T2  , T3   , BID )
+      CALL OS('X=Y     ', X=T3 , Y=T01)
+      CALL OS('X=Y/Z   ', X=T01, Y=T2, Z=T3)
 !
 !=======================================================================
 ! T02 = SQRT( M0 / M2 ) (~ 0 - crossing period Tz)
 !=======================================================================
 !
-      CALL OS( 'X=Y     ', T3 , T02 , SBID , BID )
-      CALL OS( 'X=Y/Z   ', T1 , T2  , T3  , BID )
-      CALL OS( 'X=SQR(Y)', T02, T1  , SBID , BID )
+      CALL OS('X=Y     ', X=T3 , Y=T02)
+      CALL OS('X=Y/Z   ', X=T1 , Y=T2, Z=T3)
+      CALL OS('X=SQR(Y)', X=T02, Y=T1)
 !
 !=======================================================================
 ! TM =  MT1 / M0 (adverage period)
 !=======================================================================
 !
-      CALL OS( 'X=Y     ', T3 , TM , SBID , BID )
-      CALL OS( 'X=Y/Z   ', TM , T3 , T2  , BID )
+      CALL OS( 'X=Y     ', X=T3 , Y=TM)
+      CALL OS( 'X=Y/Z   ', X=TM , Y=T3 , Z=T2)
 !
 !
 !=======================================================================
 ! MEAN DIRECTION: INCI
 !=======================================================================
 !
-      CALL OS( 'X=A(Y,Z)',INCI , MSIN, MCOS , BID )
+      CALL OS('X=A(Y,Z)', X=INCI, Y=MSIN, Z=MCOS)
 !
       RETURN
       END

@@ -111,16 +111,6 @@
       INTEGER(I4P)::            F_OUT        = F_OUT_ASCII ! CURRENT OUTPUT-FORMAT (INITIALIZED TO ASCII FORMAT)
       CHARACTER(LEN=MAXLEN)::   TOPOLOGY                   ! MESH TOPOLOGY
       INTEGER(I4P)::            UNIT_VTK                   ! INTERNAL LOGICAL UNIT
-      INTEGER(I4P)::            UNIT_VTK_APPEND            ! INTERNAL LOGICAL UNIT FOR RAW BINARY XML APPEND FILE
-      INTEGER(I4P)::            N_BYTE                     ! NUMBER OF BYTE TO BE WRITTEN/READ
-      REAL(R8P)::               TIPO_R8                    ! PROTOTYPE OF R8P REAL
-      REAL(R4P)::               TIPO_R4                    ! PROTOTYPE OF R4P REAL
-      INTEGER(I8P)::            TIPO_I8                    ! PROTOTYPE OF I8P INTEGER
-      INTEGER(I4P)::            TIPO_I4                    ! PROTOTYPE OF I4P INTEGER
-      INTEGER(I2P)::            TIPO_I2                    ! PROTOTYPE OF I2P INTEGER
-      INTEGER(I1P)::            TIPO_I1                    ! PROTOTYPE OF I1P INTEGER
-      INTEGER(I4P)::            IOFFSET                    ! OFFSET POINTER
-      INTEGER(I4P)::            INDENT                     ! INDENT POINTER
       !----------------------------------------------------------------------------------------------------------------------------------
 
       !!IN THE FOLLOWING CHAPTERS THERE IS THE API REFERENCE OF ALL FUNCTIONS OF \LIBVTKIO.

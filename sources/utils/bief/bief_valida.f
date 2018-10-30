@@ -88,9 +88,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVAR,I,IREF,IRES,IERMAX,IERR
+      INTEGER IVAR,I,IREF,IRES,IERMAX
 !
-      DOUBLE PRECISION TIMEREF,TIMERES,ERMAX,HIST(1),ERR
+      DOUBLE PRECISION TIMEREF,TIMERES,ERMAX,ERR
 !
 !-----------------------------------------------------------------------
 !

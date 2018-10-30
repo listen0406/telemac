@@ -77,12 +77,6 @@
 !
 !.....FUNCTION / FORMULATION
 !     """"""""""""""""
-!>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
-!      DOUBLE PRECISION  RPP   , DD    , O2P   , CP    , KP    , K2P
-!      RPP(KP,CP,K2P,O2P,DD) = KP**2*(GRAVIT*DD+2.D0*CP**2)/(K2P*DD)/
-!     &   (GRAVIT*DD+(2.D0/15.D0)*GRAVIT*DD**3*K2P**2-0.4D0*(O2P*DD)**2)
-!<JR @ ADJOINTWARE
-!
 !
       COEF = GRAVIT*SQRT(2.D0)
 !

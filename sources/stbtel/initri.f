@@ -24,10 +24,6 @@
 ! !    NDP         !<-- ! NOMBRE DE NOEUDS PAR ELEMENTS ( ICI FORCEMENT
 ! !    NPOIN       !<-- ! NOMBRE TOTAL DE NOEUDS DU MAILLAGE
 ! !    NELEM       !<-- ! NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! !    NPMAX       ! -->! DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! !                !    ! (NPMAX = NPOIN + 100)
-! !    NELMAX      ! -->! DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! !                !    ! LES ELEMENTS (NELMAX = NELEM + 200)
 ! !  FICH:         !    !
 ! !    NRES        ! -->! NUMERO DU CANAL DU FICHIER DE SERAFIN
 ! !    NGEO       ! -->! NUMERO DU CANAL DU FICHIER MAILLEUR
@@ -40,7 +36,7 @@
 ! APPEL DE :
 !***********************************************************************
 !
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: NGEO, NFO1

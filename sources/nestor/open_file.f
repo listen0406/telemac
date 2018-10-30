@@ -8,7 +8,7 @@
      & ( fileName, FU, whatToDo )
 !
       USE m_TypeDefs_Nestor
-      USE m_Nestor , ONLY : ParallelComputing, ipid, Path
+      USE m_Nestor , ONLY : ParallelComputing, ipid
 !
 #ifndef  NESTOR_INTERFACES
       USE m_Interfaces_Nestor, ONLY :  ErrMsgAndStop

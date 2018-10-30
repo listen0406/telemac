@@ -136,11 +136,11 @@
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL, ONLY: WAQTR,RANKTR
-      USE DECLARATIONS_TELEMAC2D, ONLY: QWA, QWB,
-     &  MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
+      USE DECLARATIONS_TELEMAC2D, ONLY:
+     &  U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
      &  T11,T12,MESH,MSK,
-     &  IELMU,S,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,IND_T,LT,
-     &  ICONVFT,OPTADV_TR,PATMOS,LISTIN,GRAV,ZF,DEBUG,IND_S,MASKEL,
+     &  IELMU,S,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,
+     &  ICONVFT,PATMOS,LISTIN,GRAV,ZF,DEBUG,MASKEL,
      &  MARDAT,MARTIM,LAMBD0,PHI0,
      &  WNODES_PROC,WNODES
       USE INTERFACE_WAQTEL
@@ -170,14 +170,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,J,K,IR,ITRAC,N,INDIC,NTRA
+      INTEGER I,J,K,IR,ITRAC,N,NTRA
       INTEGER TTL,IREG,II
       LOGICAL DISTRI
 !
       DOUBLE PRECISION DEBIT,TRASCE
       DOUBLE PRECISION DENOM,NUMER,NORM2,SEC_RMAX,RMAX
 !
-      DOUBLE PRECISION H1,H2,TRUP,TRDO,AB,DZ
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-6
 !
       INTRINSIC SQRT
@@ -199,45 +198,6 @@
         CALL OS('X=0     ',X=TIMP%ADR(ITRAC)%P)
         MASSOU(ITRAC) = 0.D0
       ENDDO
-!
-!-----------------------------------------------------------------------
-!
-!     INITIALIALIZATION OF YASMI IS NOW DONE IN POINT_TELEMAC2D
-!     TO MAKE SURE YESIMP IS TRUE IF NECESARY BEFORE ALLOCATING
-!     IMPLICIT ALGEBRA
-!
-!      IF(LT.EQ.1)THEN
-!
-!       WHEN COUPLING WITH WAQTEL, PREPARE IMPLICIT SOURCE TERMS
-!
-!        DO ITRAC=1,NTRA
-!          YASMI(ITRAC)  = .FALSE.
-!        ENDDO
-!        IF(INCLUS(COUPLING,'WAQTEL')) THEN
-!          CALL YASMI_WAQ(YASMI)
-!        ENDIF
-!
-!      ENDIF
-!
-!                                   N+1
-!     EXAMPLE WHERE WE ADD -0.0001 F      IN THE RIGHT HAND-SIDE
-!     OF THE TRACER EQUATION THAT BEGINS WITH DF/DT=...
-!     (T12=SMI WILL BE DIVIDED BY HPROP IN CVDFTR, THE EQUATION IS:
-!     DT/DT=...+SMI*T(N+1)/H
-!
-!     HERE THIS IS DONE FOR TRACER 3 ONLY IN A RECTANGULAR ZONE
-!
-!     CALL OS('X=0     ',X=TIMP%ADR(3)%P)
-!     DO I=1,HPROP%DIM1
-!       IF(X(I).GE.263277.D0.AND.X(I).LE.265037.D0) THEN
-!       IF(Y(I).GE.379007.D0.AND.Y(I).LE.380326.D0) THEN
-!         TIMP%ADR(3)%P%R(I)=-0.00001D0*HPROP%R(I)
-!       ENDIF
-!       ENDIF
-!     ENDDO
-!     /!\ THIS CANNOT BE DONE HERE ANYMORE, UNLESS YOU USE AN
-!     IMPLICIT SCHEME FOR TRACER
-!     YASMI(3)=.TRUE.
 !
 !-----------------------------------------------------------------------
 !
@@ -405,44 +365,6 @@
      &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
             ENDIF
 !
-!              H1 = 0.D0
-!              TRUP = 0.D0
-!              IF(IR.GT.0) THEN
-!!               RECUPERATE H FOR WAQ (O2 OR EUTRO)
-!                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
-!     &                                            WAQPROCESS.EQ.3))THEN
-!                  H1   = HPROP%R(IR)
-!                  TRUP = TN%ADR(NTRAC-WAQTR+1)%P%R(IR)
-!                  IF(NCSIZE.GT.1)THEN
-!                    H1   = P_DMIN(H1  )+P_DMAX(H1  )
-!                    TRUP = P_DMIN(TRUP)+P_DMAX(TRUP)
-!                  ENDIF
-!                ENDIF
-!              ENDIF
-!              H2   = 0.D0
-!              TRDO = 0.D0
-!              IF(IR.GT.0) THEN
-!!               RECUPERATE H FOR WAQ (O2 OR EUTRO)
-!                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
-!     &                                            WAQPROCESS.EQ.3))THEN
-!                  H2  = HPROP%R(IR)
-!                  IF(NCSIZE.GT.1)THEN
-!                    H2   = P_DMIN(H2  )+P_DMAX(H2  )
-!                  ENDIF
-!                ENDIF
-!!               CONTRIBUTION TO WAQ
-!                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
-!    &                                             WAQPROCESS.EQ.3))THEN                  DZ= ABS(H2-H1)
-!       warning: this process is a bit strange and then difficult to
-!                implement: impose that tracer TN increases spontaneously
-!                under the effect of "nothing" (sources,boundary conditions... )
-!                needs to think more about it.
-!                  CALL REAER_WEIR (FORMRS,H1,H2,ABRS,WATTEMP,EPS,
-!     &                             O2SATU,TRUP,TN,WAQTR,WAQPROCESS,
-!     &                             IR,NTRAC)
-
-!                ENDIF
-!              ENDIF
           ENDDO
         ENDIF
 !

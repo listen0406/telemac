@@ -185,7 +185,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C,TOTMASS,QERODE,QS,DELTAF,FLUX,SEDBED,MASTMP
+      DOUBLE PRECISION TOTMASS,QERODE,QS,DELTAF,FLUX,SEDBED,MASTMP
       DOUBLE PRECISION QERODEC,QSC,QERODENC,QSNC
       INTEGER IPOIN,IC
 !
@@ -199,7 +199,8 @@
 ! Multi layer model
 ! +++++++++++++++++++
 ! deposition in the first top layer
-! calculate the layers thicknesses and deposited thicknes:  S3D_HDEP= sum ( S3D_EPAI)
+! calculate the layers thicknesses and deposited thicknes:
+!  S3D_HDEP = sum(S3D_EPAI)
 !
       FLUX=0.D0
 !
@@ -412,11 +413,10 @@
         CALL OV('X=Y+Z   ', X=S3D_ESOMT, Y=S3D_ESOMT, Z=S3D_ZF_S,
      &          DIM1=NPOIN2)
 !
-!       NOTE JMH: THIS WAY OF WRITING THE NEW ZF ENSURES
-!                 THAT ZF ABOVE ZR EVEN WITH TRUNCATION
-!                 ERRORS, IF S3D_HDEP>0, THIS IS IMPORTANT
+!       THIS WAY OF WRITING THE NEW ZF ENSURES
+!       THAT ZF ABOVE ZR EVEN WITH TRUNCATION
+!       ERRORS, IF S3D_HDEP>0, THIS IS IMPORTANT
 !
-!       CALL OV('X=Y+Z   ', X=ZF, Y=ZF, Z=S3D_ZF_S, DIM1=NPOIN2)
         CALL OV('X=Y+Z   ', X=ZF, Y=ZR, Z=S3D_HDEP, DIM1=NPOIN2)
 !
       ENDIF

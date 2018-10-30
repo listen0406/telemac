@@ -9,8 +9,7 @@
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
-      USE m_Nestor , ONLY :  F, ParallelComputing, nGrainClass, ipid
-     &                     , npoinGlobal
+      USE m_Nestor , ONLY :  F, ParallelComputing, nGrainClass
       USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_ISUM, P_DMAX
 !
 #ifndef  NESTOR_INTERFACES
@@ -58,7 +57,7 @@
 !
         ALLOCATE( F(n)%dZ( F(n)%nNodes ), stat=status)
         F(n)%dZ(:) = 9999.9D0
-        
+
         ALLOCATE( F(n)%NodeToDump( F(n)%nNodes ), stat=status)
         F(n)%NodeToDump(:) = .FALSE.
 !
@@ -83,7 +82,7 @@
         A%MaxDump_dz_ts = A%DumpRate * dt_ts
 !
         A%fillArea = SUM( F(n)%NodeArea(:), MASK=F(n)%NodeToDump(:) )
-        
+
         IF(ParallelComputing) THEN
           A%fillArea       = P_DSUM( A%fillArea )
           F(n)%nNodeToDump = P_ISUM( F(n)%nNodeToDump )
@@ -114,7 +113,7 @@
         nLessNodesToDump = 0
 !
         DO i=1, F(n)%nNodes  !----- dump one time step -----
-        
+
           IF( .NOT. F(n)%NodeToDump(i) ) CYCLE
 !
           iMesh = F(n)%Node(i)     !> mesh index of field node
@@ -161,7 +160,7 @@
 
 !
 !
-      ENDIF !( .NOT. A%FirstTimeActive )    
+      ENDIF !( .NOT. A%FirstTimeActive )
 !
 !
 !      dbug WRITE(6,*)'?>-------  SR Dump_by_Rate_Planar END-------'

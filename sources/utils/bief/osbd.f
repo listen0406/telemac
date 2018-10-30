@@ -107,18 +107,6 @@
 !       ARRAY NBOR
         CALL OVBD( OP , X%R , Y%R , Z%R , C , MESH%NBOR%I , NPTFR )
 !
-!  JMH 23/06/2008: TEMPORARY: TO SEE WHO NEEDS IT
-!                  CREATES AN ERROR IN PARALLEL MODE BECAUSE
-!                  NELBOR CAN BE 0
-!
-!     ELSEIF(IELMY.EQ.10.OR.
-!    *       IELMY.EQ.20.OR.
-!    *       IELMY.EQ.30.OR.
-!    *       IELMY.EQ.70.OR.
-!    *       IELMY.EQ.40.OR.
-!    *       IELMY.EQ.50     ) THEN
-!       ARRAY NELBOR
-!       CALL OVBD( OP , X%R , Y%R , Z%R , C , MESH%NELBOR%I , NPTFR )
       ELSE
         WRITE(LU,105)
 105     FORMAT(1X,'OSBD (BIEF) : DISCRETIZATIONS NOT IMPLEMENTED')

@@ -114,30 +114,30 @@
 !      DATA NOCHMP /1,2,3,4,5,6,7,8,9,10,11,12/
 ! ERROR MESSAGES ASSOCIATED WITH THE FIELD NUMBERS
       PARAMETER ( MESERR = (/
-     &  'PAS D''ALLOCATION DE FICHIER D''ENTREE !!               ',
-     &  'NO ALLOCATION FOR INPUT FILE !!                       ',
-     &  'PAS D''ALLOCATION DE FICHIER DE SORTIE !!              ',
-     &  'NO ALLOCATION FOR OUTPUT FILE !!                      ',
-     &  'PAS D''ALLOCATION POUR LE FICHIER CAS !!               ',
-     &  'NO ALLOCATION FOR THE STEERING FILE !!                ',
-     &  'PAS D''ALLOCATION POUR LE DICTIONNAIRE !!              ',
-     &  'NO ALLOCATION FOR THE DICTIONARY !!                   ',
-     &  'PAS DE COMMANDE CRAY !!                               ',
-     &  'NO INSTRUCTION FOR CRAY !!                            ',
-     &  'PAS DE LIBRAIRIE !!                                   ',
-     &  'NO LIBRARY !!                                         ',
-     &  'PAS DE VALEUR POUR LE REPERTOIRE FORTRAN !!           ',
-     &  'NO VALUE FOR THE FORTRAN DIRECTORY !!                 ',
-     &  'PAS DE VALEUR POUR LE REPERTOIRE DE SORTIE !!         ',
-     &  'NO VALUE FOR THE OUTPUT DIRECTORY !!                  ',
-     &  'PAS DE COMMANDE CRAY !!                               ',
-     &  'NO INSTRUCTION FOR CRAY !!                            ',
-     &  'PAS DE COMMANDE CRAY !!                               ',
-     &  'NO INSTRUCTION FOR CRAY !!                            ',
-     &  'PAS DE COMMANDE PRE !!                                ',
-     &  'NO INSTRUCTION FOR PRE !!                             ',
-     &  'PAS DE COMMANDE POST !!                               ',
-     &  'NO INSTRUCTION FOR POST !!                            ' /) )
+     &  'PAS D''ALLOCATION DE FICHIER D''ENTREE !!              ',
+     &  'NO ALLOCATION FOR INPUT FILE !!                      ',
+     &  'PAS D''ALLOCATION DE FICHIER DE SORTIE !!             ',
+     &  'NO ALLOCATION FOR OUTPUT FILE !!                     ',
+     &  'PAS D''ALLOCATION POUR LE FICHIER CAS !!              ',
+     &  'NO ALLOCATION FOR THE STEERING FILE !!               ',
+     &  'PAS D''ALLOCATION POUR LE DICTIONNAIRE !!             ',
+     &  'NO ALLOCATION FOR THE DICTIONARY !!                  ',
+     &  'PAS DE COMMANDE CRAY !!                              ',
+     &  'NO INSTRUCTION FOR CRAY !!                           ',
+     &  'PAS DE LIBRAIRIE !!                                  ',
+     &  'NO LIBRARY !!                                        ',
+     &  'PAS DE VALEUR POUR LE REPERTOIRE FORTRAN !!          ',
+     &  'NO VALUE FOR THE FORTRAN DIRECTORY !!                ',
+     &  'PAS DE VALEUR POUR LE REPERTOIRE DE SORTIE !!        ',
+     &  'NO VALUE FOR THE OUTPUT DIRECTORY !!                 ',
+     &  'PAS DE COMMANDE CRAY !!                              ',
+     &  'NO INSTRUCTION FOR CRAY !!                           ',
+     &  'PAS DE COMMANDE CRAY !!                              ',
+     &  'NO INSTRUCTION FOR CRAY !!                           ',
+     &  'PAS DE COMMANDE PRE !!                               ',
+     &  'NO INSTRUCTION FOR PRE !!                            ',
+     &  'PAS DE COMMANDE POST !!                              ',
+     &  'NO INSTRUCTION FOR POST !!                           ' /) )
 !
 !***********************************************************************
 !                                    RCS AND SCCS MARKING
@@ -249,7 +249,7 @@
         FIELD = FIELD0
         CALL MAJUS(FIELD)
 !
-!  NOTE JMH 13/11/2001 : SUPPRESSION OF AN OBSOLETE CONTROL
+!  SUPPRESSION OF AN OBSOLETE CONTROL
 !  THE 2ND SUBMIT FIELD CAN BE DIFFERENT FROM FOR...
 !  (CASE OF SUBIEF)
 !

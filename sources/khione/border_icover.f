@@ -55,14 +55,10 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY:ICEPROCESS,ANFEM,THIFEMF,THIFEMS,
-     &                              DWB,ANFEM0,THIFEM0,IT1,IT2,T1,
+     &                              DWB,ANFEM0,IT1,IT2,T1,
      &                              ICETYPE,VCRBOR,VCRBOM,TCR,VZ,
-     &                              LH_ICE,LIN_WATAIR,
-     &                              RHOAIR,RHOW,HWA,TC, XP0,XP,UPX,UPY,
-     &                              XFEM,YFEM,ISBANK,ISBORDER,JAMFEM,
-     &                             ICEREGION,LINKED,MAXLNK,MAXNOD,NODE1,
-     &                              NODE2,NODE3, KNP,NPARELM
-      USE METEO_KHIONE       ,ONLY:SYNC_METEO, WINDX,WINDY,TAIR
+     &                              LH_ICE,LIN_WATAIR,TC
+      USE METEO_KHIONE       ,ONLY: TAIR
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -73,11 +69,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL          FOUND,ITEFLAG,FLAGS,FLAGD
-      INTEGER          I,J,K,N1,N2,IT,NT, NPOIN,NELEM,NELMAX
-      INTEGER          K1,K2,ITE,IE,IEB,K3,J1,J2,NELM
+      INTEGER          I,J,K,N1,N2,IT,NPOIN,NELEM,NELMAX
       DOUBLE PRECISION THICK, USTAR,R,DPHI,DW,VMAG,VB
-      DOUBLE PRECISION X1,X2,X3,Y1,Y2,Y3,HTEMP,UW,UC,TA
 !
 !-----------------------------------------------------------------------
 !
@@ -97,7 +90,7 @@
 !-----------------------------------------------------------------------
 !
 !     MAYBE THIS SHOULD BE DONE ONCE /!\
-!     RA: T1 CAN BE REPLACED BY VOLUPAR (ALREADY COMPUTED)
+!     TODO: T1 CAN BE REPLACED BY VOLUPAR (ALREADY COMPUTED)
 !
         CALL VECTOR(T1,'=','MASBAS          ',U%ELM,1.D0,
      &               T1,T1,T1,T1,T1,T1,MESH,.FALSE.,T1)
@@ -163,7 +156,6 @@
               R = 14.1 * USTAR ** (-0.93) * ANFEM%R(I) ** 1.08
               DPHI = LIN_WATAIR*( TWAT%R(I) - TAIR%R(I) )
               DW = DPHI * R / ( ROEAU * LH_ICE ) * DT
-!              DWB%R(I) = MIN( 1.D0, DWB%R(I) + DT / 5.D0 )
               DWB%R(I) = MIN( 1.D0, DWB%R(I) + DW / SQRT( T1%R(I) ) )
 !
             ENDIF
@@ -211,19 +203,6 @@
 !
 !     ASSEMBLING THE MAX OF ALL VALUES - THE TWOS WILL BE SWITCHED
 !     CONVERSION BETWEEN INTEGER AND DOUBLE IS NECESSARY FOR PARCOM
-!        IF( NCSIZE.GT.1 ) THEN
-!          DO I = 1,NPOIN
-!            IT1%R(I) = 1.D0 * IT1%I(I)
-!            IT2%R(I) = 1.D0 * IT2%I(I)
-!          ENDDO
-!          CALL PARCOM( IT1,3,MESH )
-!          CALL PARCOM( IT2,3,MESH )
-!          DO I = 1,NPOIN
-!            IT1%I(I) = INT( IT1%R(I)+1.D-3 )
-!            IT2%I(I) = INT( IT2%R(I)+1.D-3 )
-!          ENDDO
-!        ENDIF
-! RA: the upper block is replaced by:
         IF(NCSIZE.GT.1)CALL PARCOM2I(IT1%I,IT2%I,IT2%I,NPOIN,1,3,2,MESH)
 !
 !-----------------------------------------------------------------------
@@ -239,19 +218,12 @@
 !
 !         SWITCH FROM SOLID DYNAMIC TO STATIC BORDER ICE
             IF( INT(IT/7)*7 .EQ. IT ) THEN
-!           /!\ USE DWB TO COMPUTE THIFEMS, THIFEMF AND ANFEM ?
-!            THIFEMS%R(I) = 0.D0
-!            THIFEMF%R(I) = 0.D0
-!            ANFEM%R(I) = ANFEM0
 !
 !         SWITCH FROM GROWING DYNAMIC TO STATIC BORDER ICE
             ELSEIF( INT(IT/5)*5 .EQ. IT ) THEN
 !           USE DWB TO COMPUTE THIFEMS, THIFEMF AND ANFEM ?
               ICETYPE%I(I) = ICETYPE%I(I) * 7         !=> INSTANT SWITCH
               ICETYPE%I(I) = ICETYPE%I(I) / 5         !=> INSTANT SWITCH
-!            THIFEMS%R(I) = 0.D0                 !=> no need for THIFEM0
-!            THIFEMF%R(I) = 0.D0
-!            ANFEM%R(I) = ANFEM0
 !
 !         NEW STATIC BORDER ICE
             ELSE

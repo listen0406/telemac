@@ -198,7 +198,7 @@
 !
 !     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-!     NEW SECTION JMH 10/06/2016: FLODEL COMPUTED HERE, NOT IN POSITIVE_DEPTHS
+!     FLODEL COMPUTED HERE, NOT IN POSITIVE_DEPTHS
 !
       CALL FLUX_EF_VF(FLODEL%R,MESH%W%R,MESH%NSEG,MESH%NELEM,
      &                MESH%NELMAX,MESH%ELTSEG%I,MESH%ORISEG%I,

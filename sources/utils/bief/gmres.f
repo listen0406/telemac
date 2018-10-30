@@ -215,7 +215,7 @@
         CALL PUOG(X,AUX,X, 'D',MESH,.FALSE.)
       ENDIF
 !
-      CALL OS( 'X=X-Y   ' , R0 , B , B , BID )
+      CALL OS('X=X-Y   ', X=R0, Y=B)
 !
 ! CHECKS THAT THE ACCURACY IS NOT ALREADY REACHED
 !
@@ -240,7 +240,7 @@
 ! COMPUTES THE VECTOR V1 = - R0 / NORM(R0)
 ! (- SIGN BECAUSE R = AX - B INSTEAD OF B - AX)
 !
-      CALL OS('X=CY    ', V%ADR(1)%P , R0 , R0 , -1.D0/NR0 )
+      CALL OS('X=CY    ', X=V%ADR(1)%P, Y=R0, C=-1.D0/NR0)
 !
 !-----------------------------------------------------------------------
 !         COMPUTES THE ORTHONORMAL BASE AND MATRIX H
@@ -281,7 +281,7 @@
           K=J
           GO TO 2000
         ENDIF
-        CALL OS('X=CX    ',V%ADR(J+1)%P, B, B, 1.D0/H(J+1,J))
+        CALL OS('X=CX    ', X=V%ADR(J+1)%P, C=1.D0/H(J+1,J))
 !
       ENDDO ! J
 !
@@ -368,11 +368,11 @@
 !
 !  COMPUTES THE NEW SOLUTION X
 !
-        CALL OS('X=X+CY  ', X , V%ADR(L)%P , X , E(L) )
+        CALL OS('X=X+CY  ', X=X , Y=V%ADR(L)%P , C=E(L))
 !
 !  COMPUTES THE RESIDUAL : RM+1 = RM + A * VK * ZK
 !
-        CALL OS('X=X+CY  ', R0 , AV%ADR(L)%P , R0 , E(L) )
+        CALL OS('X=X+CY  ', X=R0, Y=AV%ADR(L)%P, C= E(L))
 !
       ENDDO
 !

@@ -21,7 +21,7 @@
 !| SOMETEXT       |<--| DEBUGING TEXT FOR LOG-OUTPUT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF_DEF, ONLY: IPID, NCSIZE
+      USE BIEF_DEF, ONLY: NCSIZE
       USE BIEF
       USE DECLARATIONS_SISYPHE
       USE CVSP_OUTPUTFILES, ONLY: CP

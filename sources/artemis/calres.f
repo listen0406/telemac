@@ -45,7 +45,6 @@
       INTEGER I
 !
       DOUBLE PRECISION PI
-      DOUBLE PRECISION BID
 !
       INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
 !
@@ -58,14 +57,14 @@
 ! WAVE HEIGHT HHO <=> Hm0
 !=======================================================================
 !
-      CALL OS( 'X=N(Y,Z)', T1, PHIR, PHII , BID             )
+      CALL OS('X=N(Y,Z)', X=T1, Y=PHIR, Z=PHII)
       IF (COURANT) THEN
 !     WE USE WR (RELATIVE PULSATION)
-        CALL OS( 'X=CY    ', X=T2   ,Y=WR, C=2.D0/GRAV)
-        CALL OS( 'X=YZ    ', X=HHO  ,Y=T1, Z=T2 )
+        CALL OS('X=CY    ', X=T2   ,Y=WR, C=2.D0/GRAV)
+        CALL OS('X=YZ    ', X=HHO  ,Y=T1, Z=T2 )
       ELSE
 !     WE USE OMEGA
-        CALL OS( 'X=CY    ', X=HHO  ,Y=T1, C=2.D0*OMEGA/GRAV)
+        CALL OS('X=CY    ', X=HHO  ,Y=T1, C=2.D0*OMEGA/GRAV)
       ENDIF
 !
 !=======================================================================

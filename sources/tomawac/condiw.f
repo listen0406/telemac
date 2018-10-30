@@ -120,12 +120,10 @@
 !
 !       READS IN THE TIDAL CURRRENT AND (OPTIONAL) DEPTH
 !
-!       JMH 16/11/2012 : formatted file suppressed
-!
          IF(WAC_FILES(WACCOB)%NAME(1:1).EQ.' '.AND.
-     &       WAC_FILES(WACMAB)%NAME(1:1).EQ.' '.AND.
-     &       WAC_FILES(WACCOF)%NAME(1:1).EQ.' '.AND.
-     &       WAC_FILES(WACMAF)%NAME(1:1).EQ.' ') THEN
+     &      WAC_FILES(WACMAB)%NAME(1:1).EQ.' '.AND.
+     &      WAC_FILES(WACCOF)%NAME(1:1).EQ.' '.AND.
+     &      WAC_FILES(WACMAF)%NAME(1:1).EQ.' ') THEN
           WRITE(LU,*) ' '
           WRITE(LU,*)'USE OF TIDAL CURRENT VELOCITIES'
           WRITE(LU,*)'BUT NO CURRENT FILE (NEITHER TELEMAC DATA FILE)'

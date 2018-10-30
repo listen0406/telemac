@@ -131,19 +131,17 @@
 !
       IF(HI.LE.0.D0) THEN
         HI = 0.D0
-! FOLLOWING LINE INSERTED BY JMH
         RI = 0.D0
       ELSE
         RI = SQRT ( HI )
       ENDIF
       IF(HJ.LE.0.D0) THEN
         HJ = 0.D0
-! FOLLOWING LINE INSERTED BY JMH
         RJ = 0.D0
       ELSE
         RJ = SQRT ( HJ )
       ENDIF
-!     MAX OF THE TWO FOLLOWING LINES INSERTED BY JMH
+!     MAX OF THE TWO FOLLOWING LINES
       UT = ( RI * UI + RJ * UJ ) / MAX(RI+RJ,1.D-8)
       VT = ( RI * VI + RJ * VJ ) / MAX(RI+RJ,1.D-8)
       CT2 = G*(HI+HJ)/2.D0

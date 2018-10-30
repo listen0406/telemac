@@ -36,9 +36,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_WAQTEL,ONLY: PVAP,RAY3,NWIND,NEBU,TAIR,
-     &                              HREL,RAINFALL,
-     &                              EVAPORATION,ATMOSEXCH
+      USE DECLARATIONS_WAQTEL,ONLY: TAIR, ATMOSEXCH
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

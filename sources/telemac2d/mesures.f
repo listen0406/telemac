@@ -61,7 +61,7 @@
 !
       CHARACTER(LEN=8) :: FFORMAT
       INTEGER :: FILE_ID
-      DOUBLE PRECISION TPS,C
+      DOUBLE PRECISION TPS
       LOGICAL OKH,OKU,OKV
       INTEGER I,DISCLIN
       INTEGER IERR
@@ -127,7 +127,7 @@
       CALL VECTOR(T1,'=','MASBAS          ',
      &            HD%ELM,1.D0,T3,T3,T3,T3,T3,
      &            T3,MESH,MSK,MASKEL)
-      CALL OS( 'X=Y     ' , ALPHA1 , T1 , T1 , C )
+      CALL OS( 'X=Y     ' , X=ALPHA1 , Y=T1)
 !
 !     CASE OF QUASI-BUBBLE ELEMENT FOR UD
       IF(HD%ELM.NE.UD%ELM) THEN
@@ -136,8 +136,8 @@
      &              T3,MESH,MSK,MASKEL)
       ENDIF
 !
-      CALL OS( 'X=Y     ' , ALPHA2 , T1 , T1 , C )
-      CALL OS( 'X=Y     ' , ALPHA3 , T1 , T1 , C )
+      CALL OS( 'X=Y     ' , X=ALPHA2 , Y=T1)
+      CALL OS( 'X=Y     ' , X=ALPHA3 , Y=T1)
 !
 !     CANCELS WEIGHTS FOR QUASI-BUBBLE POINTS
 !

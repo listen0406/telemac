@@ -408,16 +408,17 @@
           X3=XORIG(ND3)-XORIG(ND1)
           Y2=YORIG(ND2)-YORIG(ND1)
           Y3=YORIG(ND3)-YORIG(ND1)
-          SURFACC=0.5D0*(X2*Y3-X3*Y2)
-          AREA(ND1)=AREA(ND1)+SURFACC/3.D0
-          AREA(ND2)=AREA(ND2)+SURFACC/3.D0
-          AREA(ND3)=AREA(ND3)+SURFACC/3.D0
+          ! The operation below are on real
+          SURFACC=0.5*(X2*Y3-X3*Y2)
+          AREA(ND1)=AREA(ND1)+SURFACC/3.0
+          AREA(ND2)=AREA(ND2)+SURFACC/3.0
+          AREA(ND3)=AREA(ND3)+SURFACC/3.0
         ENDDO
       ELSEIF(FILETYPE(1:6).EQ.'LENGTH') THEN
         DO ISEG=1,NSEG2
           DX = XORIG(GLOSEG(ISEG,1)) - XORIG(GLOSEG(ISEG,2))
           DY = YORIG(GLOSEG(ISEG,1)) - YORIG(GLOSEG(ISEG,2))
-          LENGTH(1,ISEG) = SQRT(DX**2+DY**2)*0.5D0
+          LENGTH(1,ISEG) = SQRT(DX**2+DY**2)*0.5
           LENGTH(2,ISEG) = LENGTH(1,ISEG)
         ENDDO
         DO I = 1, NPTFR2                    ! LP 05/04/2009

@@ -109,8 +109,6 @@
 !
       INTEGER ISEG,DIMX
 !
-      DOUBLE PRECISION Y(1),Z(1)
-!
 !-----------------------------------------------------------------------
 !
 !     ARRAYS XM AND XN ARE BASICALLY OF SIZE XM(DIMX,1 OR 2)
@@ -200,8 +198,6 @@
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
           IF(TYPEXM(1:1).NE.'Q') THEN
             WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-99         FORMAT(1X,'OMSEG (BIEF) : TYPEXM = ',A1,' NE CONVIENT PAS',
-     &      /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPEXN = ',A1)
 98         FORMAT(1X,'OMSEG (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
      &      /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
             CALL PLANTE(1)
@@ -360,7 +356,6 @@
           CALL PLANTE(1)
           STOP
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
-172       FORMAT(1X,'OMSEG (BIEF) : TYPEXM NON PREVU : ',A1)
 173       FORMAT(1X,'OMSEG (BIEF) : TYPEXM NOT AVAILABLE : ',A1)
           CALL PLANTE(1)
           STOP

@@ -426,18 +426,18 @@
       IF(DIFT.OR..NOT.FV_SCHEME.OR..NOT.CONV.OR.BILAN) THEN
 !
       IF(OPTBAN.EQ.1.OR.OPTBAN.EQ.3) THEN
-        CALL OS('X=Y+Z   ',T2,ZF,HN,C)
+        CALL OS('X=Y+Z   ',X=T2,Y=ZF,Z=HN)
         CALL DECVRT(TE3,T2,ZF,MESH)
 !       MASS MATRIX LOCALLY LUMPED ON THE TIDAL FLATS
         FORMUL='MSLUMP          '
 !       WILL USE MSQ TO MASK THE DIFFUSION
         MSQ=.TRUE.
-        IF(MSK) CALL OS('X=XY    ',TE3,MASKEL,MASKEL,C)
+        IF(MSK) CALL OS('X=XY    ',X=TE3,Y=MASKEL)
       ELSE
 !       NORMAL MASS MATRIX
         FORMUL='MATMAS          '
 !       MASK FOR THE DIFFUSION = MASKEL
-        IF(MSK) CALL OS('X=Y     ',TE3,MASKEL,MASKEL,C)
+        IF(MSK) CALL OS('X=Y     ',X=TE3,Y=MASKEL)
         MSQ=MSK
       ENDIF
       CALL MATRIX(AM1,'M=N     ',FORMUL,IELMF,IELMF,
@@ -455,27 +455,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!     NOTE JMH ON 23/02/2012
-!
-!     THIS IMPLEMENTATION IS WRONG (AND IS MINE...)
-!     THE ADDED QUANTITY IS RATHER FUNCTION OF
-!     H(n+1)*T(n+1)-H(n)*T(n), AND THIS MAY BE 0 EVEN IF SM IS NOT 0
-!     FOR EXAMPLE RAIN CREATES A SOURCE TERM, BUT NO MASS OF TRACER
-!     SO FAR POINT SOURCES ADD THEIR QUANTITIES TO MASSOU IN DIFSOU
-!     AND ANY OTHER SOURCE TERM LIKE RAIN SHOULD MODIFY MASSOU ON ITS
-!     OWN, IN A MORE SIMPLE WAY
-!
-!     IF(BILAN) THEN
-!
-!       CALL MATVEC( 'X=AY    ',T2,AM1,SM,C,MESH)
-!       IF(NCSIZE.GT.1) THEN
-!         CALL PARCOM(T2,2,MESH)
-!         MASSOU = MASSOU + P_DOTS(T2,HPR,MESH)
-!       ELSE
-!         MASSOU = MASSOU + DOTS(T2,HPR)
-!       ENDIF
-!
-!     ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -528,7 +507,7 @@
 !
 !       END OF THE SUPG CONTRIBUTION TO THE MASS MATRIX
 !
-        CALL OS( 'X=X+Y   ' , T2 , FN , FN , C )
+        CALL OS( 'X=X+Y   ' , X=T2 , Y=FN )
         CALL MATVEC( 'X=AY    ',SM,AM1,T2,C,MESH)
 !
 ! EXPLICIT ADVECTION TERM:
@@ -662,7 +641,7 @@
 !
         IF(OPDTRA.EQ.2) THEN
 !             SAVES THE DIFFUSION
-              CALL OS('X=Y     ',VISC_S,VISC,VISC,C)
+              CALL OS('X=Y     ',X=VISC_S,Y=VISC)
 !             MULTIPLIES THE DIFFUSION BY HPROP
            CALL OV_2('X=XY    ',VISC%R,1,HPR%R,1,HPR%R,1,C,
      &                          VISC%MAXDIM1,VISC%DIM1)
@@ -681,12 +660,12 @@
 !
         IF(OPDTRA.EQ.2) THEN
 !         MULTIPLIES THE MATRIX BY 1/HPROP
-          CALL OS( 'X=1/Y   ',T4,HPR,HPR,C,
+          CALL OS( 'X=1/Y   ',X=T4,Y=HPR,
      &             IOPT=2,INFINI=0.D0,ZERO=1.D-2)
           CALL OM('M=X(M)  ', M=AM2, MESH=MESH )
           CALL OM('M=DM    ', M=AM2, D=T4, MESH=MESH)
 !         RETURNS THE DIFFUSION
-          CALL OS('X=Y     ',VISC,VISC_S,VISC_S,C)
+          CALL OS('X=Y     ',X=VISC,Y=VISC_S)
         ENDIF
 !
 !   TAKES THE BOUNDARY TERMS INTO ACCOUNT IN THE DIFFUSION MATRIX
@@ -710,7 +689,7 @@
         IF(TETATD.NE.1.D0) THEN
 !         EXPLICIT DIFFUSION TERM
           CALL MATVEC( 'X=AY    ',T1,AM2,FN,C,MESH)
-          CALL OS( 'X=X+CY  ' , SM , T1 , T1 , TETATD-1.D0 )
+          CALL OS( 'X=X+CY  ' , X=SM , Y=T1 , C=TETATD-1.D0 )
 !         IMPLICIT DIFFUSION TERM ( AM1 + TETAT * AM2 )
           CALL OM('M=M+CN  ', M=AM1, N=AM2, C=TETATD, MESH=MESH)
         ELSE
@@ -734,28 +713,27 @@
       IF(YASMH.AND..NOT.(FV_SCHEME.AND.CONV)) THEN
 !
         IF(OPTSOU.EQ.1) THEN
-!         JMH MODIFICATION 23/09/98
           CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &                1.D0,SMH,S,S,S,S,S,MESH,MSK,MASKEL)
-          CALL OS('X=Y/Z   ',T1,T2,HPR,C,
+          CALL OS('X=Y/Z   ',X=T1,Y=T2,Z=HPR,
      &              IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !         IMPLICIT PART OF THE POINT SOURCE TERM
 !         - TETAT T 1/HPROP SUM ( SCE PSI D(OMEGA)
-          CALL OS('X=CX    ', T1 , T1 , T1 , TETAT )
+          CALL OS('X=CX    ', X=T1 , C=TETAT )
           CALL OM('M=M+D   ', M=AM1, D=T1, MESH=MESH)
 !         PREPARES THE EXPLICIT PART
-          CALL OS('X=YZ    ', T1 , SMH , FSCEXP , C )
+          CALL OS('X=YZ    ', X=T1 , Y=SMH , Z=FSCEXP)
           CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &                1.D0,T1,S,S,S,S,S,MESH,MSK,MASKEL)
-          CALL OS('X=Y/Z   ',T1,T2,HPR,C,
+          CALL OS('X=Y/Z   ',X=T1,Y=T2,Z=HPR,
      &             IOPT=2,INFINI=0.D0,ZERO=1.D-3)
-          CALL OS('X=X+Y   ', SM , T1 , T1 , C )
+          CALL OS('X=X+Y   ', X=SM , Y=T1)
         ELSEIF(OPTSOU.EQ.2) THEN
-          CALL OS('X=Y/Z   ',T1,SMH,HPR,C,
+          CALL OS('X=Y/Z   ',X=T1,Y=SMH,Z=HPR,
      &              IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !         EXPLICIT PART OF THE POINT SOURCE TERM
 !         1/HPROP (FSCE-(1-TETAT)FN) SMH
-          CALL OS('X=X+YZ  ', SM , T1 , FSCEXP , C )
+          CALL OS('X=X+YZ  ', X=SM , Y=T1 , Z=FSCEXP)
 !         IMPLICIT PART OF THE POINT SOURCE TERM
 !         - TETAT T 1/HPROP SUM ( SCE PSI D(OMEGA)
           CALL OS('X=CX    ', X=T1, C=TETAT)
@@ -770,14 +748,14 @@
 !
         CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &              1.D0,PLUIE,S,S,S,S,S,MESH,MSK,MASKEL)
-        CALL OS('X=Y/Z   ' ,T1,T2,HPR,C,
+        CALL OS('X=Y/Z   ' ,X=T1,Y=T2,Z=HPR,
      &          IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !       IMPLICIT PART OF THE POINT SOURCE TERM
 !       - TETAT T 1/HPROP SUM ( SCE PSI D(OMEGA)
         CALL OS('X=CX    ',X=T1,C=TETAT)
         CALL OM('M=M+D   ', M=AM1, D=T1, MESH=MESH)
 !       PREPARES THE EXPLICIT PART
-        CALL OS('X=CYZ   ',T1,PLUIE,FN,TETAT-1.D0)
+        CALL OS('X=CYZ   ',X=T1,Y=PLUIE,Z=FN,C=TETAT-1.D0)
 !       VALUE OF TRACER IN RAIN CONSIDERED (ONLY EXPLICIT HENCE LIKE TETAT=0)
         IF(ABS(TRAIN).GT.1.D-15) THEN
           DO I=1,FN%DIM1
@@ -787,7 +765,7 @@
         ENDIF
         CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &              1.D0,T1,S,S,S,S,S,MESH,MSK,MASKEL)
-        CALL OS('X=Y/Z   ',T1,T2,HPR,C,
+        CALL OS('X=Y/Z   ',X=T1,Y=T2,Z=HPR,
      &          IOPT=2,INFINI=0.D0,ZERO=1.D-3)
         CALL OS('X=X+Y   ',X=SM,Y=T1)
 !
@@ -833,7 +811,7 @@
 !-----------------------------------------------------------------------
 !
       IF(ICONVF.EQ.ADV_CAR.AND..NOT.DIFT) THEN
-        CALL OS( 'X=Y     ' , F , FTILD , FTILD , C )
+        CALL OS('X=Y     ', X=F, Y=FTILD)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -866,9 +844,9 @@
 !
       IF(YASMI.AND.BILAN) THEN
         IF(YASMI.AND..NOT.(FV_SCHEME.AND.CONV)) THEN
-!         NOTE JMH: WE ASSUME HERE THAT AM2 HAS NOT BEEN DESTROYED IN
-!                   SOLVE (THIS WOULD BE THE CASE WITH SOME PRECONDITIONING
-!                   BUT IN THIS CASE AM2 COULD NOT BE USED BEFORE)
+!         WE ASSUME HERE THAT AM2 HAS NOT BEEN DESTROYED IN
+!         SOLVE (THIS WOULD BE THE CASE WITH SOME PRECONDITIONING
+!         BUT IN THIS CASE AM2 COULD NOT BE USED BEFORE)
           CALL MATVEC( 'X=AY    ',T2,AM2,F,C,MESH)
           IF(NCSIZE.GT.1) THEN
             CALL PARCOM(T2,2,MESH)

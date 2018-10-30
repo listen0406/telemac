@@ -103,8 +103,6 @@
 !
       INTEGER IELM,NPOIN,NELEM,NELMAX
 !
-      DOUBLE PRECISION C
-!
       CHARACTER(LEN=1) TYPD,TYPX
 !
 !-----------------------------------------------------------------------

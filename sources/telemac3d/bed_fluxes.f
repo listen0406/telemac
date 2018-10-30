@@ -35,10 +35,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,I,IP
-      INTEGER J,N1,N2,N3
-      TYPE(BIEF_OBJ) :: MASK_BC
-      DOUBLE PRECISION :: W_SUM,VTEMP
+      INTEGER I
       DOUBLE PRECISION :: XNB,YNB,ZNB
 !
 !-----------------------------------------------------------------------

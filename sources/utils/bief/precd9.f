@@ -140,9 +140,12 @@
 !  COMPUTES THE INVERSE OF THE SQUARE ROOTS OF THE DIAGONALS
 !  THIS GIVES BACK TRUE D1,D2,D3 AND NOT D1,D2,D3 INVERTED
 !
-        CALL OS( 'X=1/Y   ' , D1 , D1 , D1 , C , 2 , 1.D0 , 1.D-10)
-        CALL OS( 'X=1/Y   ' , D2 , D2 , D2 , C , 2 , 1.D0 , 1.D-10)
-        CALL OS( 'X=1/Y   ' , D3 , D3 , D3 , C , 2 , 1.D0 , 1.D-10)
+        CALL OS( 'X=1/Y   ', X=D1, Y=D1, IOPT=2,
+     &                       INFINI=1.D0, ZERO=1.D-10)
+        CALL OS( 'X=1/Y   ', X=D2, Y=D2, IOPT=2,
+     &                       INFINI=1.D0, ZERO=1.D-10)
+        CALL OS( 'X=1/Y   ', X=D3, Y=D3, IOPT=2,
+     &                       INFINI=1.D0, ZERO=1.D-10)
 !
       ELSE
 !

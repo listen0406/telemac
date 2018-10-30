@@ -208,6 +208,7 @@
 #else
 !
 !     CGNS LIBRARY NOT LOADED
+      FILE_ID = 0
       IERR = HERMES_CGNS_NOT_LOADED_ERR
 !
 #endif
@@ -375,13 +376,13 @@
         INTEGER, INTENT(IN) :: FILE_ID
         INTEGER, INTENT(OUT) :: IERR
         !
+#if defined HAVE_CGNS
         INTEGER CGNS_ID,I
         INTEGER :: IDATA(2)
         CHARACTER(LEN=32), ALLOCATABLE :: SOLNAME(:)
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
         CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_CGNS_OBJ')
-#if defined HAVE_CGNS
         ! If we are writing a file we need to output this at the end
         IF (CGNS_OBJ_TAB(CGNS_ID)%WRITE_AT_END) THEN
           ! CREATE BASEITERATIVEDATA

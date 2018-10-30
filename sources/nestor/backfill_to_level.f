@@ -13,9 +13,6 @@
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY :  ParallelComputing, nGrainClass, ipid
-     &                     , npoinGlobal
-     &                     , waterLevel_saved_1, waterLevel_saved_2
-     &                     , waterLevel_saved_3
 !
       USE INTERFACE_PARALLEL, ONLY : P_ISUM
 !

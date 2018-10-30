@@ -18,7 +18,7 @@
         INCLUDE 'mpif.h'
 #  endif
 #endif
-        INTEGER ::  I,J, IERR, ID, IDUM
+        INTEGER ::  I, IERR, ID
         INTEGER :: NTIME_STEPS
         INTEGER :: LNG, LU
         CHARACTER(LEN=250) :: GEO_FILE
@@ -31,7 +31,7 @@
         CHARACTER(LEN=T2D_VAR_LEN) :: VARNAME
         INTEGER NPLAN
         INTEGER PARALLEL
-        INTEGER RANK,NCSIZE,PMETHOD,VAR_SIZE,COMM
+        INTEGER RANK,NCSIZE,PMETHOD,COMM
         COMM = 0
         DUMMY = REPEAT(' ',250)
         GEO_FILE = REPEAT(' ',250)

@@ -73,8 +73,6 @@
 !
       INTEGER K,ITRAC,IFRLIQ
 !
-      DOUBLE PRECISION C
-!
 !-----------------------------------------------------------------------
 !
 !  LOOP ON THE LIQUID BOUNDARIES

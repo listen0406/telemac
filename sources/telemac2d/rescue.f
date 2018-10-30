@@ -111,7 +111,7 @@
 401       FORMAT(1X,'RESCUE : WATER DEPTH COMPUTED WITH BATHYMETRY',
      &         /,1X,'         AND SURFACE ELEVATION')
           CALL OV('X=Y-Z   ', X=H, Y=S, Z=ZF, DIM1=NPOIN)
-!  
+!
 !         CLIP WATER DEPTH IN CASE OF NEGATIVE VALUES
 !
            CALL OV('X=+(Y,C)', X=H, Y=H, C=0.D0,DIM1=NPOIN)
@@ -131,6 +131,7 @@
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
           IF(TROUVE(34+ITRAC).EQ.0) THEN
+            WRITE(LU,901)
 901         FORMAT(1X,'RESCUE : PREVIOUS CALCULATION WITHOUT TRACER',
      &           /,1X,'         WE FIX IT TO TRAC0')
             CALL OS( 'X=C     ' , X=T%ADR(ITRAC)%P,C=TRAC0(ITRAC))

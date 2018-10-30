@@ -51,7 +51,6 @@
 !
       INTEGER I,J,K, LEOPR_LOCAL
       DOUBLE PRECISION BSUM, SUMERR, AT
-      DOUBLE PRECISION, POINTER :: VAR_VALUE(:)
 !
 !-----------------------------------------------------------------------
 !

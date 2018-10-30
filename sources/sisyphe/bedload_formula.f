@@ -51,7 +51,7 @@
 !+        27/02/2012
 !+        V6P2
 !+  ALPHA suppressed, was no longer used
-!                     
+!
 !history  R KOPMANN (BAW)
 !+        10/05/2016
 !+        V7P2
@@ -145,7 +145,7 @@
       INTEGER,          INTENT(IN)    :: SLOPEFF
 !
       DOUBLE PRECISION, INTENT (IN) :: BIJK,AVA(NPOIN)
-      DOUBLE PRECISION, INTENT (IN) :: SANFRA(NPOIN)     
+      DOUBLE PRECISION, INTENT (IN) :: SANFRA(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -353,7 +353,7 @@
             QSC%R(I) = QSC%R(I) + QSS%R(I)
           ENDDO
         ELSE
-!         NOTE JMH: IS THIS REALLY USEFUL ???
+!         TODO: NOTE JMH: IS THIS REALLY USEFUL ???
           DO I = 1,NPOIN
             QSS%R(I) = 0.D0
           ENDDO

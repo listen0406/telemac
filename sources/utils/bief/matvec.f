@@ -285,17 +285,15 @@
      &                 BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
 !
           IF(OP(3:8).EQ.'TAY   ') THEN
-            CALL OS( 'X=Y     ' , X , MESH%T , X , C )
+            CALL OS('X=Y     ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'-TAY  ') THEN
-            CALL OS( 'X=-Y    ' , X , MESH%T , X , C )
+            CALL OS('X=-Y    ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X+TAY ') THEN
-            CALL OS( 'X=X+Y   ' , X , MESH%T , X , C )
+            CALL OS('X=X+Y   ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X-TAY ') THEN
-            CALL OS( 'X=X-Y   ' , X , MESH%T , X , C )
+            CALL OS('X=X-Y   ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X+CTAY') THEN
-            CALL OS( 'X=X+CY  ' , X , MESH%T , X , C )
-!         ELSEIF(OP(3:8).EQ.'CTAY  ') THEN
-!           CALL OS( 'X=CY    ' , X , MESH%T , X , C )
+            CALL OS('X=X+CY  ', X=X, Y=MESH%T, C=C)
           ELSE
            WRITE(LU,3001) OP
 3001       FORMAT(1X,'MATVEC (BIEF) : UNKNOWN OPERATION : ',A8)
@@ -326,17 +324,17 @@
           ENDIF
 !
           IF(OP(3:8).EQ.'AY    ') THEN
-            CALL OS( 'X=Y     ' , X , MESH%T , X , C )
+            CALL OS('X=Y     ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X+AY  ') THEN
-            CALL OS( 'X=X+Y   ' , X , MESH%T , X , C )
+            CALL OS('X=X+Y   ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'-AY   ') THEN
-            CALL OS( 'X=-Y    ' , X , MESH%T , X , C )
+            CALL OS('X=-Y    ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X-AY  ') THEN
-            CALL OS( 'X=X-Y   ' , X , MESH%T , X , C )
+            CALL OS('X=X-Y   ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X+CAY ') THEN
-            CALL OS( 'X=X+CY  ' , X , MESH%T , X , C )
+            CALL OS('X=X+CY  ', X=X, Y=MESH%T, C=C)
           ELSEIF(OP(3:8).EQ.'CAY   ') THEN
-            CALL OS( 'X=CY    ' , X , MESH%T , X , C )
+            CALL OS('X=CY    ', X=X, Y=MESH%T, C=C)
           ELSE
             WRITE(LU,3001) OP
             CALL PLANTE(1)

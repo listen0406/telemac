@@ -143,7 +143,7 @@
 !
       CALL MATRBL( 'X=AY    ',R,A,X,  C,MESH)
 !
-      CALL OS( 'X=X-Y   ' , R , B , B , C )
+      CALL OS('X=X-Y   ', X=R, Y=B)
       RMRM   = P_DOTS(R,R,MESH)
 !
       IF (RMRM.LT.CFG%EPS**2*XL) GO TO 900
@@ -175,7 +175,7 @@
 ! COMPUTES THE DIRECTION OF INITIAL DESCENT:
 !-----------------------------------------------------------------------
 !
-      CALL OS( 'X=Y     ' , D , G , G , C )
+      CALL OS('X=Y     ', X=D, Y=G)
 !
 !-----------------------------------------------------------------------
 ! COMPUTES THE INITIAL PRODUCT A D :
@@ -220,7 +220,7 @@
 !
 ! COMPUTES X1 = X0 - RO  * D
 !
-      CALL OS( 'X=X+CY  ' , X , D , D , -RO )
+      CALL OS('X=X+CY  ', X=X, Y=D, C=-RO)
 !
 !-----------------------------------------------------------------------
 !  ITERATIONS LOOP:
@@ -232,7 +232,7 @@
 ! COMPUTES THE RESIDUAL : R(M) = R(M-1) - RO(M-1) A D(M-1)
 !-----------------------------------------------------------------------
 !
-      CALL OS( 'X=X+CY  ' , R , AD , AD , -RO )
+      CALL OS('X=X+CY  ', X=R, Y=AD, C=-RO)
 !
 !  SOME VALUES WILL CHANGE IN CASE OF PRECONDITIONING
 !
@@ -248,7 +248,7 @@
 !
       IF(PREC) THEN
 !       UPDATES G BY RECURRENCE (IN B: DPRIM)
-        CALL OS( 'X=X+CY  ' , G , B , B , -RO )
+        CALL OS('X=X+CY  ', X=G, Y=B, C=-RO)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -268,15 +268,15 @@
       ENDIF
       BETA = - AGAD / ADAD
 !
-      CALL OS( 'X=CX    ' , D , D , D , BETA )
-      CALL OS( 'X=X+Y   ' , D , G , G , C    )
+      CALL OS('X=CX    ', X=D, C=BETA)
+      CALL OS('X=X+Y   ', X=D, Y=G)
 !
 !-----------------------------------------------------------------------
 ! COMPUTES A D :
 !-----------------------------------------------------------------------
 !
-      CALL OS( 'X=CX    ' , AD , AD , AD , BETA )
-      CALL OS( 'X=X+Y   ' , AD , AG , AG  , C   )
+      CALL OS('X=CX    ', X=AD, C=BETA)
+      CALL OS('X=X+Y   ', X=AD, Y=AG)
 !
       IF(PREC) THEN
 !
@@ -310,7 +310,7 @@
 !
 ! COMPUTES X(M) = X(M-1) - RO * D
 !
-      CALL OS( 'X=X+CY  ' , X , D , D , -RO )
+      CALL OS('X=X+CY  ', X=X, Y=D, C=-RO)
 !
       IF(M.LT.CFG%NITMAX) GO TO 2
 !

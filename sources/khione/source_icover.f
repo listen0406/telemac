@@ -35,19 +35,15 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL, ONLY: RO0,CP_EAU
+      USE DECLARATIONS_WAQTEL, ONLY: RO0
       USE DECLARATIONS_KHIONE, ONLY: ICEPROCESS,RHO_ICE,RHO_AIR,
      &                               CA0,CNI_MIN,CNI_MAX, U_ICE,V_ICE,
-     &                               H_ICE, VZ, IFROT,FICE,ICESTR,
-     &                               TIWX,TIWY,ANFEM, THI0,THETA0,
-     &                               THETA1,BETA1,VBB,THIFEMS,THIFEMF,
-     &                               HUN,TMELT,DCOVX,DCOVY,DARCYILD, 
-     &                               TCR, SUMPH
+     &                               H_ICE, VZ, IFROT,ICESTR,
+     &                               TIWX,TIWY,ANFEM, THI0,
+     &                               THIFEMS,THIFEMF,
+     &                               HUN,DCOVX,DCOVY
 !
-      USE METEO_KHIONE,        ONLY: SYNC_METEO,WINDX,WINDY,PLUIE,
-     &                               PATM, TAIR
-!      USE THERMAL_KHIONE,      ONLY : THERMAL_FLUXES
-!      USE FREEZEUP_KHIONE,     ONLY : SUPER_COOLING
+      USE METEO_KHIONE,        ONLY: SYNC_METEO,WINDX,WINDY
 !
       IMPLICIT NONE
 !
@@ -65,10 +61,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                     :: I
-      DOUBLE PRECISION            :: SP_ICE,SP_EAU,SP_DWI,DWIX,DWIY 
-      DOUBLE PRECISION            :: CNIP,COEF,APPI,CWP,DARCY,DEDX1
-      DOUBLE PRECISION            :: DEDY1, QWX,QWY,QIX,QIY,QT,QL,DH
-      DOUBLE PRECISION            :: VMAG,WMAG,B,CD,CSTAR,CWSTAR,VZ31
+      DOUBLE PRECISION            :: SP_ICE,SP_EAU,SP_DWI,DWIX,DWIY
+      DOUBLE PRECISION            :: COEF,APPI,CWP
+      DOUBLE PRECISION            :: VMAG,WMAG,CD,CSTAR,CWSTAR,VZ31
       DOUBLE PRECISION            :: VZ32,UNTIER,UNSIX
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
 !
@@ -136,8 +131,7 @@
 !
 !     FOLLOW-UP IMPACT ON THE HYDRODYNAMICS
 !
-!     IF( INT(ICEPROCESS/2)*2 .EQ. ICEPROCESS ) THEN
-!     ENDIF
+!     TODO: Implement ICEPROCESS = 2
 !
 !=======================================================================
 !
@@ -211,18 +205,7 @@
         DO I = 1,NPOIN
 !
           IF( H%R(I).GT.EPS ) THEN
-!###> SEB@HRW: CODE GENERALISATION: REMOVING JAMFEM, CNISLD AND IFUND
-!            IF( JAMFEM(I).EQ.-3 ) THEN
-!              ICESTR%R(I) = CNISLD
-!              IF( IFUND(I).EQ.1 ) ICESTR%R(I) = CNI_MIN*
-!     &                   ( THIFEMS%R(I)+THIFEMF%R(I)+HUN%R(I) ) / THI0
-!            ELSE
-!              ICESTR%R(I) = CNI_MIN*(THIFEMS%R(I)+THIFEMF%R(I)) / THI0
-!            ENDIF
-!            ICESTR%R(I) = CNI_MIN * T2%R(I) / THI0
-!###< SEB@HRW
-!            ICESTR%R(I) = MIN( ICESTR%R(I), CNI_MAX )
-!            ICESTR%R(I) = MAX( ICESTR%R(I), CNI_MIN )
+!            CODE GENERALISATION: REMOVING JAMFEM, CNISLD AND IFUND
 !
             SP_ICE = SQRT( U_ICE%R(I)**2 + V_ICE%R(I)**2 )
             SP_EAU = SQRT( U%R(I)**2 + V%R(I)**2 )
@@ -238,9 +221,7 @@
             IF( SP_EAU .LT. 1.D-12 ) THEN
               COEF = 1.D0
             ELSE
-! >>> RA
-!   why these two lines ? 
-! >>>> RA
+!             TODO: why these two lines ?
               COEF = ( ICESTR%R(I) / MAX(CHESTR%R(I),1.D-6) )**2
               COEF = SIGN( (APPI*COEF*SP_DWI**2/SP_EAU**2)**0.75,
      &                      SP_EAU-SP_ICE )
@@ -251,8 +232,6 @@
             IF( APPI.GT.CA0 .AND. COEF.LT.1.D0 .AND.
      &          SP_DWI.GT.EPS ) THEN
 !             FRACTION OF TOTAL WATER DEPTH BY BED
-!              CF%R(I) = 2.D0 *
-!     &          GRAV*CHESTR%R(I)**2 /( ( COEF*H%R(I) )**0.33333 )
               H_ICE%R(I) = H%R(I)*( 1.D0 - COEF )
 !             FRACTION BY ICE
               CWP = GRAV * ICESTR%R(I)**2 /( H_ICE%R(I)**0.33333 )
@@ -264,39 +243,8 @@
             TIWX%R(I) = CWP*DWIX*SP_DWI*APPI
             TIWY%R(I) = CWP*DWIY*SP_DWI*APPI
 !
-!            FU%R(I) = FU%R(I) - TIWX%R(I) / H%R(I)
-!            FV%R(I) = FV%R(I) - TIWY%R(I) / H%R(I)
-!
 ! ~~>     SEEPAGE
 !
-!            DEDX1 = SQRT(ABS(DCOVX%R(I)))
-!            DEDY1 = SQRT(ABS(DCOVY%R(I)))
-!            DEDX1 = SIGN(DEDX1,DCOVX%R(I))
-!            DEDY1 = SIGN(DEDY1,DCOVY%R(I))
-!!           IF(JAMFEM%I(K1).EQ.-3)THEN
-!            DARCY = DARCYILD
-!!           ELSE
-!!             DARCY=DARCYRUB
-!           ENDIF
-!           WATER
-!            QWX = U%R(I)*H%R(I)
-!            QWY = V%R(I)*H%R(I)
-!           ICE COVER
-!            QIX = RHO_ICE/RO0 * T2%R(I) *
-!     &        ( U_ICE%R(I)*(1-ANFEM%R(I) ) - DARCY*DEDX1 )
-!            QIY = RHO_ICE/RO0 * T2%R(I) *
-!     &        ( V_ICE%R(I)*(1-ANFEM%R(I) ) - DARCY*DEDY1 )
-!           SEEPAGE
-!            QT = SQRT( QWX**2 + QWY**2 )
-!            QL = SQRT( (QWX-QIX)**2 + (QWY-QIY)**2 )
-!            DH = 0.D0
-!            IF( QT.GT.QL .AND. ANFEM%R(I).GT.0.D0 .AND.
-!     &          QL.GT.EPS ) THEN
-!              DH = H%R(I)*( 1.D0 - (QT/QL)**(3./5.) )
-!              ICEREGION%I(I) = 4
-!            ENDIF
-!
-!            PATMOS%R(I) = PATMOS%R(I) + GRAV * DH
 !
             ELSE
               TIWX%R(I) = 0.D0
@@ -314,8 +262,7 @@
 !
 !     NO IMPACT ON THE HYDRODYNAMICS
 !
-!     IF( INT(ICEPROCESS/5)*5 .EQ. ICEPROCESS ) THEN
-!     ENDIF
+!     TODO: Implement ICEPROCESS = 5
 !
 !-----------------------------------------------------------------------
 !

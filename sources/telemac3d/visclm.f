@@ -441,7 +441,7 @@
 !         DIVIDING BY THE PRANDTL NUMBER
 !
           IF(ABS(PRANDTL-1.D0).GT.1.D-4) THEN
-            CALL OS('X=CX    ',VISCTA%ADR(ITRAC)%P%ADR(3)%P,
+            CALL OS('X=CX    ',X=VISCTA%ADR(ITRAC)%P%ADR(3)%P,
      &                         C=1.D0/PRANDTL)
           ENDIF
 !

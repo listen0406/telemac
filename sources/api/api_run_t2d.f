@@ -251,8 +251,6 @@
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
 !
-        logical test
-!
         IERR = 0
 !
         CALL BIEF_CLOSE_FILES(CODE1,INST%T2D_FILES,

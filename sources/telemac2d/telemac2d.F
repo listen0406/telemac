@@ -339,7 +339,7 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
-      USE DECLARATIONS_KHIONE, ONLY :IND_F,IFCLOGSWITCH
+      USE DECLARATIONS_KHIONE, ONLY :IND_F
       USE INTERFACE_TELEMAC2D, EX_TELEMAC2D => TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_TOMAWAC, ONLY: WAC
@@ -384,7 +384,7 @@
       DOUBLE PRECISION KMAX
       DOUBLE PRECISION CFLMAX,RELAX
       DOUBLE PRECISION EMAX,SIGMAE,SIGMAK,C1
-      DOUBLE PRECISION C,MODVIT
+      DOUBLE PRECISION MODVIT
 !
 ! LOGICALS
 !
@@ -642,7 +642,6 @@
       ELSE
         CALL OS('X=Y     ',X=FN,Y=F)
       ENDIF
-!     CALL OS( 'X=Y     ' , FN , F , F , C )
 !
 !=======================================================================
 !
@@ -656,7 +655,7 @@
 !
 !  MASKING OF THE WETTING/DRYING ELEMENTS
 !
-      IF(MSK) CALL OS( 'X=C     ' , MASKEL , S , S , 1.D0 )
+      IF(MSK) CALL OS('X=C     ', X=MASKEL, C=1.D0)
       IF (OPTBAN.EQ.2) THEN
         CALL MASKBD(MASKEL%R,ZFE%R,ZF%R,H%R,
      &              HMIN,MESH%IKLE%I,MESH%IFABOR%I,IT1%I,NELEM,NPOIN)
@@ -696,7 +695,7 @@
 !
       IF(OPTBAN.EQ.3) THEN
 !
-        CALL OS('X=Y     ',TE4,TE5,TE5,0.D0)
+        CALL OS('X=Y     ',X=TE4,Y=TE5)
         CALL POROS(TE5,ZF,HN,MESH)
         IF(MSK) CALL OS('X=XY    ',X=TE5,Y=MASKEL)
 !       TEST OF UNDER-RELAXATION
@@ -829,7 +828,7 @@
 !
       IF(ITURB.EQ.1) THEN
 !
-        CALL OS( 'X=C     ' , VISC , VISC , VISC , PROPNU )
+        CALL OS('X=C     ', X=VISC, C=PROPNU)
 !
       ELSEIF(ITURB.EQ.2) THEN
 !
@@ -939,17 +938,6 @@
      &    LIHBOR%I,LIUBOR%I, NPOIN,NPTFR,NFRLIQ,NUMLIQ%I,KENT,KLOG,
      &    MASK,MESH )
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORICE'
-!###> SEB @ HRW /!\ THE FOLLOWING CODE SHOULD BE REMOVED
-!     IT IS INCLUDED ONLY TO CHECK THAT THERE IS NO DUPLICATION
-!     BETWEEN THE WHAT IS LEFT IN ICE2D AND WHAT HAS COME INTO KHIONE
-!***********************************************************************
-!
-!        CALL BORD_ICE2D(HBOR%R,HN%R,ZF%R,MESH%NBOR%I,LIHBOR%I,
-!     &                  KENT,NPTFR,NPOIN)
-!        CALL DELTATI_ICE2D(AT,NPOIN)
-!
-!***********************************************************************
-!###< SEB @ HRW
       ENDIF
 !
 ! COMPUTES LIMPRO, CLU,CLV, CLH AND MASK
@@ -1047,8 +1035,8 @@
         IF(ENTET) CALL ENTETE(3,AT,LT)
 !
         IF(SPHERI) THEN
-          CALL OS('X=Y/Z   ',UCONV,UCONV,MESH%COSLAT,C)
-          CALL OS('X=Y/Z   ',VCONV,VCONV,MESH%COSLAT,C)
+          CALL OS('X=Y/Z   ',X=UCONV,Y=UCONV,Z=MESH%COSLAT)
+          CALL OS('X=Y/Z   ',X=VCONV,Y=VCONV,Z=MESH%COSLAT)
         ENDIF
 !
 !       COMPUTATION OF STRONG CHARACTERISTICS AND INTERPOLATION
@@ -1082,8 +1070,8 @@
         ENDIF
 !
         IF(SPHERI) THEN
-          CALL OS('X=XY    ',UCONV,MESH%COSLAT,S,C)
-          CALL OS('X=XY    ',VCONV,MESH%COSLAT,S,C)
+          CALL OS('X=XY    ',X=UCONV,Y=MESH%COSLAT)
+          CALL OS('X=XY    ',X=VCONV,Y=MESH%COSLAT)
         ENDIF
 !
       ENDIF
@@ -1563,8 +1551,8 @@
         IF(ENTET) CALL ENTETE(12,AT,LT)
 !
         IF(SPHERI) THEN
-          CALL OS('X=Y/Z   ',UCONV,UCONV,MESH%COSLAT,C)
-          CALL OS('X=Y/Z   ',VCONV,VCONV,MESH%COSLAT,C)
+          CALL OS('X=Y/Z   ',X=UCONV,Y=UCONV,Z=MESH%COSLAT)
+          CALL OS('X=Y/Z   ',X=VCONV,Y=VCONV,Z=MESH%COSLAT)
         ENDIF
 !
 !       ADDING AND REMOVING DROGUES
@@ -1592,8 +1580,8 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
 !
         IF(SPHERI) THEN
-          CALL OS('X=XY    ',UCONV,MESH%COSLAT,S,C)
-          CALL OS('X=XY    ',VCONV,MESH%COSLAT,S,C)
+          CALL OS('X=XY    ',X=UCONV,Y=MESH%COSLAT)
+          CALL OS('X=XY    ',X=VCONV,Y=MESH%COSLAT)
         ENDIF
 !
       ENDIF

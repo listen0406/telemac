@@ -152,7 +152,7 @@
 !=======================================================================
 !
       FORMUL='MATDIF          '
-!     NOTE JMH, NEXT LINE TO TEST, IT WOULD BE CONSISTENT WITH W IN CVDF3D
+!     TODO: NEXT LINE TO TEST, IT WOULD BE CONSISTENT WITH W IN CVDF3D
 !     FORMUL='MATDIF       MON'
       IF(INCHYD) FORMUL(7:7)='2'
 !     NOTE: COULD BE OPTIMISED IF SCHDVI=0

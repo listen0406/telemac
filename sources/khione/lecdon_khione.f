@@ -40,7 +40,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=8) ::   MNEMO(MAXVAR)
-      INTEGER          ::   K,I, ERR
+      INTEGER          ::   K,I
       DOUBLE PRECISION ::   DTRS4,ANG
       CHARACTER(LEN=2) CHAR2
 !
@@ -405,7 +405,7 @@
       ENDIF
 !
 
-!###> SEB @ HRW /!\ THE FOLLOWING CODE SHOULD BE REMOVED
+!     TODO: THE FOLLOWING CODE SHOULD BE REMOVED
 !     IT IS INCLUDED ONLY TO CHECK THAT THERE IS NO DUPLICATION
 !     BETWEEN THE WHAT IS LEFT IN ICE2D AND WHAT HAS COME INTO KHIONE
 !***********************************************************************
@@ -534,7 +534,6 @@
 !      ICIPUT = MOTLOG(ADRESS(3,72))      ! /!\ REMOVED
 !
 !***********************************************************************
-!###< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

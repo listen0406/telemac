@@ -150,7 +150,7 @@
 !
 !     INITIALISES THE MASKS TO 0
 !
-      CALL OS('X=0     ',MASKTR)
+      CALL OS('X=0     ',X=MASKTR)
       DO IELEB = 1 , NELEB
         K1=IKLBOR(IELEB,1)
         K2=IKLBOR(IELEB,2)

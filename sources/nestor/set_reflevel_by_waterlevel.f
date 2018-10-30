@@ -8,7 +8,7 @@
      & ( F, A, m )
 !
       USE m_TypeDefs_Nestor
-      USE m_Nestor , ONLY :  ipid, LuRefF
+      USE m_Nestor , ONLY :  ipid
      &                     , waterLevel_saved_1
      &                     , waterLevel_saved_2
      &                     , waterLevel_saved_3

@@ -86,7 +86,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      DOUBLE PRECISION C
 !
 !-----------------------------------------------------------------------
 !
@@ -132,8 +131,10 @@
 !  COMPUTES THE INVERSE OF THE SQUARE ROOTS OF THE DIAGONALS
 !  THIS GIVES BACK TRUE D1 AND D2 AND NOT D1 AND D2 INVERTED
 !
-        CALL OS( 'X=1/Y   ' , D1 , D1 , D1 , C , 2 , 1.D0 , 1.D-10)
-        CALL OS( 'X=1/Y   ' , D2 , D2 , D2 , C , 2 , 1.D0 , 1.D-10)
+        CALL OS('X=1/Y   ', X=D1, Y=D1, IOPT=2,
+     &                      INFINI=1.D0, ZERO=1.D-10)
+        CALL OS('X=1/Y   ', X=D2, Y=D2, IOPT=2,
+     &                      INFINI=1.D0, ZERO=1.D-10)
 !
       ELSE
 !
@@ -141,8 +142,8 @@
 !  CHANGE OF VARIABLE (D1,D2 REALLY HOLD D1,D2)
 !
         IF(PREXSM) THEN
-          CALL OS( 'X=Y/Z   ' , X=X1 , Y=X1 , Z=D1 )
-          CALL OS( 'X=Y/Z   ' , X=X2 , Y=X2 , Z=D2 )
+          CALL OS('X=Y/Z   ' , X=X1 , Y=X1 , Z=D1)
+          CALL OS('X=Y/Z   ' , X=X2 , Y=X2 , Z=D2)
         ENDIF
 !
       ENDIF

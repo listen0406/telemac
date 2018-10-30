@@ -105,7 +105,7 @@
         CALL VECTOR(MESH%T,'=','MASBAS          ',IELM,
      &              1.D0,F,F,F,F,F,F,MESH,MSK,MASKEL)
         IF(NCSIZE.GT.1) CALL PARCOM(MESH%T,2,MESH)
-        CALL OS('X=1/Y   ',MESH%T,MESH%T,MESH%T,-DDT/XMUL,
+        CALL OS('X=1/Y   ',X=MESH%T,Y=MESH%T,
      &          IOPT=2,INFINI=0.D0,ZERO=1.D-8)
       ENDIF
 !
@@ -121,7 +121,7 @@
      &                XMUL,T1,T1,T1,U,V,V,MESH,MSK,MASKEL)
           CALL OS('X=X+CY  ',X=RES,Y=T2,C=1.D0/NIT)
           IF(NCSIZE.GT.1) CALL PARCOM(T2,2,MESH)
-          CALL OS('X=X+CYZ ',T1,T2,MESH%T,-DDT/XMUL)
+          CALL OS('X=X+CYZ ',X=T1,Y=T2,Z=MESH%T,C=-DDT/XMUL)
         ELSE
           CALL VECTOR(RES,'=','VGRADF       PSI',IELM,
      &                XMUL,T1,T1,T1,U,V,V,MESH,MSK,MASKEL)

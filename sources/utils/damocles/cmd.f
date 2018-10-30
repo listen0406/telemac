@@ -97,10 +97,10 @@
 !
       INTEGER          I1,IAD,L1,L2,TRANS,ISIZE,K,I,N
       CHARACTER(LEN=72)  :: FMT0, FMT1, FMT2, FMT3, FMT4, FMT5, FMT6,
-     &     FMT7, FMT8, FMT9, FMT10, FMT11, FMT12, FMT13, FMT14, FMT15,
-     &     FMT16, FMT17, FMT18, FMT19, FMT20, FMT21, FMT22, FMT23,
-     &     FMT24, FMT25, FMT26, FMT27, FMT28, FMT29, FMT30, FMT31,
-     &     FMT32, FMT33, FMT34, FMT35
+     &     FMT7, FMT8, FMT10, FMT12, FMT14,
+     &     FMT16, FMT18, FMT20, FMT22,
+     &     FMT24, FMT26, FMT28, FMT30,
+     &     FMT32, FMT34, FMT35
       CHARACTER(LEN=6)  ::  TYP(4)
       CHARACTER(LEN=1)      TABUL
 !
@@ -119,7 +119,7 @@
 !
       TABUL = CHAR(9)
       I1 = ICOL + 1
-!     ADDED BY JMH 15/01/2008: CASE WHERE LIGNE='NUL'
+!     CASE WHERE LIGNE='NUL'
       IF(I1+2.GT.LONGLI) I1=1
 !
 ! *********************** COMMAND &FIN **************************

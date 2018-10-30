@@ -21,7 +21,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY :  NESTOR, NPOIN, IELMH
+      USE DECLARATIONS_TELEMAC2D, ONLY :  NPOIN, IELMH
      &                                  , T2D_FILES,T2NACT,T2NPOL
      &                                  , T2NREF,T2NRST
      &                                  , ZF, HN, T13, T14

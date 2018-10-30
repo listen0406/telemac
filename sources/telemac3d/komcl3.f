@@ -363,12 +363,8 @@
 !
 !-----------------------------------------------------------------------
 !
-111   FORMAT(' KOMCL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR KBOR : LIUBOR =',I6)
 112   FORMAT(' KOMCL3 : BOUNDARY NODE',I6,
      &       ' - UNEXPECTED CONDITION FOR KBOR : LIUBOR =',I6)
-121   FORMAT(' KOMCL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR EBOR : LIUBOR =',I6)
 122   FORMAT(' KOMCL3 : BOUNDARY NODE',I6,
      &       ' - UNEXPECTED CONDITION FOR EBOR : LIUBOR =',I6)
 !

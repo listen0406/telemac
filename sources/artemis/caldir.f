@@ -28,7 +28,6 @@
       INTEGER I
 !
       DOUBLE PRECISION PI
-      DOUBLE PRECISION BID
       DOUBLE PRECISION A1, A2 ,ALPHA0, D1, D2, PHI, PHI1, PHI2 ,MODPHI
       DOUBLE PRECISION TETA01, XU1 ,XU2, XV1, XV2, WT0
 !
@@ -72,10 +71,10 @@
      &            1.D0 , SBID , SBID , SBID , SBID , SBID , SBID ,
      &            MESH , MSK , MASKEL )
 !
-      CALL OS( 'X=Y/Z   ' , U0    , U0    , T1 , BID )
-      CALL OS( 'X=Y/Z   ' , V0    , V0    , T1 , BID )
-      CALL OS( 'X=Y/Z   ' , T3    , T3    , T1 , BID )
-      CALL OS( 'X=Y/Z   ' , T4    , T4    , T1 , BID )
+      CALL OS('X=Y/Z   ', X=U0, Y=U0, Z=T1)
+      CALL OS('X=Y/Z   ', X=V0, Y=V0, Z=T1)
+      CALL OS('X=Y/Z   ', X=T3, Y=T3, Z=T1)
+      CALL OS('X=Y/Z   ', X=T4, Y=T4, Z=T1)
 !
 !=======================================================================
 ! COMPUTES WAVE INCIDENCE

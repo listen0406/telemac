@@ -78,7 +78,7 @@
 !
 ! REAL SCALARS
 !
-      DOUBLE PRECISION :: RADDEG,HIST(1)
+      DOUBLE PRECISION :: RADDEG
 !
 ! VARIABLES FOR CALLS TO TELEMAC-2D SUBROUTINES
 !
@@ -87,9 +87,7 @@
 !
 ! USED FOR DUMMY ARGUMENTS
 !
-      DOUBLE PRECISION BID,ECRHMU,MODHMU,PONDER
-!
-      PARAMETER ( HIST = (/ 9999.D0 /) )
+      DOUBLE PRECISION ECRHMU,MODHMU,PONDER
 !
 !-----------------------------------------------------------------------
 !
@@ -246,7 +244,7 @@
 !
 !     INITIALISES PRIVE
 !
-      IF(NPRIV.GT.0) CALL OS('X=C     ',PRIVE,PRIVE,PRIVE,0.D0)
+      IF(NPRIV.GT.0) CALL OS('X=C     ',X=PRIVE, C=0.D0)
 !
 !=======================================================================
 !
@@ -311,7 +309,7 @@
 ! INITIALISES THE WAVE HEIGHT FOR RANDOM SEAS AT 0.
 !
       IF (ALEMON .OR. ALEMUL) THEN
-        CALL OS('X=C     ', HALE , SBID , SBID , 0.D0 )
+        CALL OS('X=C     ', X=HALE, C=0.D0)
       ENDIF
 !
 !
@@ -368,8 +366,8 @@
 ! INITIALISES THE WAVE HEIGHT FOR RANDOM SEAS AT 0.
 !
       IF (ALEMON .OR. ALEMUL) THEN
-        CALL OS('X=C     ', HALE , SBID , SBID , 0.D0 )
-        CALL OS('X=C     ', UEB  , SBID , SBID , 0.D0 )
+        CALL OS('X=C     ', X=HALE, C=0.D0)
+        CALL OS('X=C     ', X=UEB , C=0.D0)
         IF (LF.EQ.0) THEN
           ITERMUR=0
         ENDIF
@@ -377,22 +375,22 @@
 !
 ! INITIALISES QB, T01, T02 AND TM : SET TO 0 AT THE START OF COMPUTATION
 !
-      CALL OS('X=C     ', QB , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', T01 , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', T02 , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', TM , SBID , SBID , 0.D0 )
+      CALL OS('X=C     ', X=QB , C=0.D0 )
+      CALL OS('X=C     ', X=T01 , C=0.D0 )
+      CALL OS('X=C     ', X=T02 , C=0.D0 )
+      CALL OS('X=C     ', X=TM , C=0.D0 )
 !
 !
 ! INITIALISES RADIATION STRESSES AND
 ! FORCINGS
 !
-      CALL OS('X=C     ', FX , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', FY , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', SXX , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', SXY , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', SYY , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', MCOS , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', MSIN , SBID , SBID , 0.D0 )
+      CALL OS('X=C     ', X=FX , C=0.D0 )
+      CALL OS('X=C     ', X=FY , C=0.D0 )
+      CALL OS('X=C     ', X=SXX , C=0.D0 )
+      CALL OS('X=C     ', X=SXY , C=0.D0 )
+      CALL OS('X=C     ', X=SYY , C=0.D0 )
+      CALL OS('X=C     ', X=MCOS , C=0.D0 )
+      CALL OS('X=C     ', X=MSIN , C=0.D0 )
 !
 !-----------------------------------------------------------------------
 !
@@ -404,7 +402,7 @@
 !     (AT THE BOUNDARY) HAVE BEEN CALCULATED IN DALE.
 !
 200   IF (ALEMUL) THEN
-        CALL OS('X=C     ', TETAB ,SBID,SBID, DALE%R(LDIR) )
+        CALL OS('X=C     ', X=TETAB ,C=DALE%R(LDIR) )
         IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING ENTART'
         CALL ENTART(2,DALE%R(LDIR),LT,LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
         IF(DEBUG.GT.0) WRITE(LU,*) '< ENTART CALLED'
@@ -413,7 +411,7 @@
 ! TETAB = TETAH IN THE CASE OF UNIDIRECTIONAL WAVES,
 ! SUCH THAT TETAB CAN BE USED CONSISTENTLY
 !
-        CALL OS('X=C     ', TETAB ,SBID,SBID, TETAH )
+        CALL OS('X=C     ', X=TETAB ,C=TETAH )
       ENDIF
 !
 !
@@ -590,7 +588,7 @@
 !
 ! CONVERTS INCI INTO DEGREES
 !
-        CALL OS('X=CX    ', INCI , SBID , SBID , RADDEG )
+        CALL OS('X=CX    ', X=INCI , C=RADDEG )
 !
 ! RUBENS FILE
 !
@@ -678,7 +676,7 @@
           WRITE(LU,221) ITERMUR+1
 !
 !         REACTUALISES THE ENERGY OF THE RANDOM SEA
-          CALL OS('X=X+CYZ ',HALE,HHO,HHO,1.D0)
+          CALL OS('X=X+CYZ ',X=HALE,Y=HHO,Z=HHO,C=1.D0)
 !
 !         VELOCITY FOR BOTTOM FRICTION
           IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING CALUEB2'
@@ -725,14 +723,14 @@
 !
 !         TAKES INTO ACCOUNT THE LAST WAVE HEIGHT
 !         FOR RANDOM SEAS
-          CALL OS('X=X+CYZ ',HALE,HHO,HHO,1.D0)
-          CALL OS('X=SQR(Y)', HALE , HALE , SBID , BID )
+          CALL OS('X=X+CYZ ',X=HALE,Y=HHO,Z=HHO,C=1.D0)
+          CALL OS('X=SQR(Y)', X=HALE, Y=HALE)
 !
 !         VELOCITY FOR BOTTOM FRICTION
           IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING CALUEB2'
           CALL CALUEB2
           IF(DEBUG.GT.0) WRITE(LU,*) '< CALUEB2 CALLED'
-          CALL OS('X=SQR(Y)', UEB , UEB , SBID , BID )
+          CALL OS('X=SQR(Y)', X=UEB, Y=UEB)
 !
 !
 !=======================================================================
@@ -789,7 +787,7 @@
 !
 !=======================================================================
 !
-          CALL OS('X=CX    ', INCI , SBID , SBID , RADDEG )
+          CALL OS('X=CX    ', X=INCI, C=RADDEG)
 !
 !=======================================================================
 !

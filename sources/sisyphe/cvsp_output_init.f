@@ -28,7 +28,7 @@
 !history  R.KOPMANN (BAW)
 !+        05/12/2017
 !+        V7P2
-!+        File opening via cas-file for VSPRES, no VSPHYD by default  
+!+        File opening via cas-file for VSPRES, no VSPHYD by default
 !+        anymore, but could be reactiveted
 !+
 !
@@ -45,8 +45,9 @@
       IMPLICIT NONE
 
       CHARACTER(LEN=32) VLABEL
-      CHARACTER(LEN=11) :: EXTENS
-      INTEGER I, K, IERR
+!     CHARACTER(LEN=11) :: EXTENS
+      INTEGER I, K
+!     INTEGER IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -57,7 +58,7 @@
 
 
 !-----------------------------------------------------------------------
-! CHECKING DIMENSIONS 
+! CHECKING DIMENSIONS
 !-----------------------------------------------------------------------
       IF(NUMVARUR3D2RES.LT.NSICLA+3) THEN
         WRITE(LU,*)'NUMVARUR3D2RES IS TOO SMALL'
@@ -108,7 +109,7 @@
         UR3D_FILES_LABELS(I) = VLABEL
       ENDDO
 ! EXAMPLE FOR MANUALLY OVERWRITTING LEN=32
-      UR3D_FILES_LABELS(1)= 'Z [M]                           ' !'PROFILE_ELEVATION               '
+      UR3D_FILES_LABELS(1)= 'Z [M] ' !'PROFILE_ELEVATION               '
       UR3D_FILES_LABELS(2)= 'PROFILE_D50 [M]                 '
       UR3D_FILES_LABELS(3)= 'PROFILE_ERROR [-]               '
 !
@@ -119,8 +120,8 @@
 !      DO I = 1,NUMVAR2DHYD
 !        UR2DHYD_FILES_OUTVAR(I) = .TRUE.
 !      ENDDO
-!
-!      UR2DHYD_FILES_LABELS(1)= 'Z [M]                           ' !'Z [M] AND ZF [M]                '
+!      !'Z [M] AND ZF [M]                '
+!      UR2DHYD_FILES_LABELS(1)= 'Z [M]                           '
 !      UR2DHYD_FILES_LABELS(2)= 'U [M/S]                         '
 !      UR2DHYD_FILES_LABELS(3)= 'V [M/S]                         '
 !      UR2DHYD_FILES_LABELS(4)= 'W [M/S]                         '
@@ -164,8 +165,8 @@
 !           WRITE(LU,*) 'ERROR ',IERR
 !           CALL PLANTE(1)
 !           STOP
-!        ENDIF                                                                                 
-!                       
+!        ENDIF
+!
 !
 !-----------------------------------------------------------------------
 ! WRITES THE HEADER OF THE RESFILES

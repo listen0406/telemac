@@ -180,7 +180,7 @@
 !     DIFFUSION MATRIX
 !     ---------------------
 !
-      CALL OS('X=Y+C   ', T1, VISCSA, VISC,PROPNU)
+      CALL OS('X=Y+C   ', X=T1, Y=VISCSA, C=PROPNU)
       CALL MATRIX(DIF,'M=N     ','MATDIF          ', IELMNU, IELMNU,
      &            1.D0, S, S, S, T1, T1, T1, MESH, MSK, MASKEL)
       IF(DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-2'
@@ -363,8 +363,8 @@
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM (T4, 1, MESH)
       ENDIF
-      CALL OS( 'X=Y/Z   ' , T4 , T4 , T3 , C    )
-      CALL OS( 'X=SQR(Y)' , T4 , T4 , T4 , 1.D0 )
+      CALL OS('X=Y/Z   ' , X=T4 , Y=T4 , Z=T3)
+      CALL OS('X=SQR(Y)' , X=T4 , Y=T4)
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-6'
 !
 !     2- COMPUTE FIRST PRODUCTION TERM PROD1 (STOCKED IN T1)
@@ -378,9 +378,9 @@
 !
 !     ADD IT TO SM
 !
-!      CALL OS('X=X+Y   ', SM, T1     , T1, C)
+!      CALL OS('X=X+Y   ', X=SM, Y=T1)
 !
-!      CALL OS('X=YZ    ' ,T5, VISCSA ,T3 , C)
+!      CALL OS('X=YZ    ', X=T5, Y=VISCSA, Z=T3)
 !
 !     3- COMPUTE 2ND PRODUCTION TERM PROD2 (STOCKED IN T2)
 !
@@ -417,11 +417,11 @@
 !
 !     WHILE EVERYTHING IN P2 IS ASSUMED CONSTANT, P2 WILL GIVE
 !
-!      CALL OS('X=XY    ',T1 ,T3 ,T3 ,C )
+!      CALL OS('X=XY    ',X=T1 ,Y=T3)
 !     ADD P2 TO SM
-      CALL OS('X=X+Y   ',SM ,T1 ,T1 ,C )
+      CALL OS('X=X+Y   ',X=SM ,Y=T1)
 !     SAME FOR DESTRUCTION
-      CALL OS( 'X=XY    ' , T2 , T3 , T3 , C )
+      CALL OS( 'X=XY    ' , X=T2 , Y=T3)
 !     BUT IMPLICITLY ==> ADD TO THE DIAG OF MASS MATRIX
       CALL OM('M=M+D   ', M=MAS, D=T2, MESH=MESH)
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-9'
@@ -440,7 +440,7 @@
       CALL VECTOR(T4,'=','TRSAF           ',IELMNU,
      &    CB22,S,S,S,VISCSA,VISCSA,S,MESH,MSK,MASKEL)
 !
-      CALL OS('X=X+CY   ', SM, T4, T4, 1.D0) ! DT ?
+      CALL OS('X=X+CY   ', X=SM, Y=T4, C=1.D0)
 !
 !    LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 1 CM )
 !

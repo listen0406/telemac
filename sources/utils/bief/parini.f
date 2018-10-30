@@ -292,7 +292,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!  JMH: FOR SEGMENTS
+!     FOR SEGMENTS
 !
 !     WE ASSUME HERE THAT NB_NEIGHB.GE.NB_NEIGHB_SEG
 !

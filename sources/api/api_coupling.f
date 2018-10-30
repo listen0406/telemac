@@ -134,7 +134,6 @@
         INTEGER,             INTENT(IN) :: CALL_TYPE
         TYPE(INSTANCE_SIS),  INTENT(INOUT) :: INST_SIS
         INTEGER,             INTENT(OUT) :: IERR
-        INTEGER :: I
 !
         IERR = 0
 

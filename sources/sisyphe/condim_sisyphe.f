@@ -51,7 +51,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_SISYPHE, ONLY: HW,TW,THETAW
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

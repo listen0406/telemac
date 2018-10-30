@@ -104,7 +104,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY:DEBUG
       USE INTERFACE_TELEMAC2D, EX_FLUHYD => FLUHYD
 !
       USE DECLARATIONS_SPECIAL
@@ -133,7 +132,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,ITRAC
+      INTEGER IS
 !
 !-----------------------------------------------------------------------
 !

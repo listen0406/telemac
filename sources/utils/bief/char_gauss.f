@@ -533,8 +533,6 @@
       ELSE
 !
         WRITE(LU,11) NGAUSS,IELM
-10      FORMAT(1X,'CHAR_GAUSS : OPTION NON PREVUE :'    ,I6,
-     &            ' AVEC IELM=',I6)
 11      FORMAT(1X,'CHAR_GAUSS: OPTION NOT IMPLEMENTED:',I6,
      &            ' WITH IELM=',I6)
         CALL PLANTE(1)

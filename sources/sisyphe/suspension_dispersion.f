@@ -89,7 +89,6 @@
       ! ****************************************************** !
       IF (OPTDIF == 2.OR.OPTDIF == 1) THEN
 !
-!       ADDED ON 19/10/2007 (JMH)
         CALL CPSTVC(U2D,T1)
         CALL CPSTVC(U2D,T2)
 !
@@ -173,8 +172,6 @@
      &          DISP%MAXDIM1, DISP%DIM1)
       CALL OV_2('X=Y     ', DISP%R, 3, KZ%R, 1, KZ%R, 1, 0.D0,
      &          DISP%MAXDIM1, DISP%DIM1)
-      !----------------------------------------------------------------!
-30    FORMAT('DISPERSION : OPTION POUR LA DISPERSION NON PREVUE: ',1I6)
       !----------------------------------------------------------------!
 31    FORMAT('DISPERSION: OPTION FOR THE DISPERSION NOT AVAILABLE:',1I6)
       !----------------------------------------------------------------!

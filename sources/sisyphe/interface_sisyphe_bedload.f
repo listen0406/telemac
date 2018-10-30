@@ -15,7 +15,7 @@
 !**********************************************************************C
 ! SISYPHE RELEASE 5.6  12/01/05  F. HUVELIN                            C
 !**********************************************************************C
-! 
+!
 !history  F.CORDIER (EDF-LNHE)
 !+        15/12/2017
 !+        V7P2
@@ -310,8 +310,6 @@
      &   PI, SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
      &   T11,CFP, QSC, QSS,IELMT,SECCURRENT,SLOPEFF,
      &   COEFPN, CALFA, SALFA,BIJK,HOULE, SANFRA)
-! FC
-! ENDFC
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
@@ -323,7 +321,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: XMVS, XMVE, DM, GRAV, VCE
       DOUBLE PRECISION, INTENT(IN)    :: HMIN, XWC, D90
       DOUBLE PRECISION, INTENT(IN)    :: KARMAN, ZERO, PI
-      LOGICAL,          INTENT(IN)    :: SUSP,SECCURRENT,HOULE    
+      LOGICAL,          INTENT(IN)    :: SUSP,SECCURRENT,HOULE
       DOUBLE PRECISION, INTENT(INOUT) :: AC
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1, T2, T3, T4, T5, T6, T7
@@ -333,9 +331,7 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) ::  COEFPN,CALFA,SALFA
       INTEGER,          INTENT(IN)    :: SLOPEFF
       DOUBLE PRECISION, INTENT(IN)    :: BIJK,AVA(NPOIN)
-! FC
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
-! ENDFC
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_FORMULA
       !================================================================!
@@ -445,7 +441,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: KARIM_HOLLY_YANG
       LOGICAL,          INTENT(IN)    :: MSK, SUSP, VF
       LOGICAL,          INTENT(IN)    :: ENTET, CONST_ALAYER
-      LOGICAL,          INTENT(IN)    :: LCONDIS, LGRAFED,SECCURRENT   
+      LOGICAL,          INTENT(IN)    :: LCONDIS, LGRAFED,SECCURRENT
       LOGICAL,          INTENT(IN)    :: SEDCO(NSICLA),HOULE
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ELAY,FLBCLA
@@ -466,13 +462,8 @@
       DOUBLE PRECISION,   INTENT(IN)  :: BETA2, PHISED
       INTEGER, INTENT (IN)            :: SLOPEFF, DEVIA
       DOUBLE PRECISION, INTENT(IN)    :: BIJK
-!
-!RK
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U3D,V3D
       CHARACTER(LEN=24), INTENT(IN)    :: CODE
-! FC
-!      DOUBLE PRECISION, INTENT(OUT)    :: SANFRA(NPOIN)
-! ENDFC
 !
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_MAIN
@@ -565,8 +556,6 @@
      &   SLOPEFF, COEFPN, PHISED, CALFA, SALFA, BETA, ZF_C, S,
      &   DEVIA, BETA2, SECCURRENT,BIJK,HOULE,UNSV2D,
      &   U3D,V3D,CODE,SANFRA)
-! FC
-! ENDFC
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -584,7 +573,7 @@
       DOUBLE PRECISION, INTENT(IN)    ::  VCE, HMIN,HIDI
       DOUBLE PRECISION, INTENT(IN)    :: KARMAN, ZERO, PI
       DOUBLE PRECISION, INTENT(IN)    :: KARIM_HOLLY_YANG
-      LOGICAL,          INTENT(IN)    :: SUSP, MSK,SECCURRENT,HOULE    
+      LOGICAL,          INTENT(IN)    :: SUSP, MSK,SECCURRENT,HOULE
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1,T2,T3,T4,T5,T6
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T7,T8,T9,T10,T11,T12
       DOUBLE PRECISION, INTENT(INOUT) :: AC
@@ -597,10 +586,7 @@
 !
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U3D,V3D
       CHARACTER(LEN=24), INTENT(IN)    :: CODE
-! FC
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
-!      DOUBLE PRECISION SANFRA(NPOIN)
-! ENDFC
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_SOLIDISCHARGE
       !================================================================!
@@ -689,7 +675,6 @@
       !================================================================!
 !
 !
-! FC
       !================================================================!
         SUBROUTINE BEDLOAD_WILCOCK_CROWE !
       !----------------------------------------------------------------!

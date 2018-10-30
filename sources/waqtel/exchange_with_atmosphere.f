@@ -382,8 +382,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!  EMI_AIR: AIR EMISSIVITY
-      DOUBLE PRECISION EMI_AIR
 !  NUA: COEFFICIENT DEPENDING ON THE TYPE OF CLOUDS
       DOUBLE PRECISION NUA
 !  TYPE OF CLOUD
@@ -415,13 +413,6 @@
       ENDIF
 !
 !  ATMOSPHERIC RADIATION
-!  BEFORE V7P1
-!      EMI_AIR = 0.937D-5*((TAIR+273.15D0)**2)
-!  THE NEBULOSITY IS GIVEN IN OCTAS
-!      RAY_ATM = 0.97D0*EMI_AIR*BOLTZ*(TAIR+273.15D0)**4
-!     &                *(1.D0+NUA*(NEBU/8.D0)**2)
-!      RAY_ATM = EMA*EMI_AIR*BOLTZ*(TAIR+273.15D0)**4
-!     &                *(1.D0+NUA*(NEBU/8.D0)**2)
       IF(IRAY_ATM.EQ.1) THEN
 !       CASE 1: IDSO AND JACKSON (1969)
         EPS_STAR = (1.D0+0.275D0*(NEBU/8.D0))

@@ -109,9 +109,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!###> SEB @ HRW /!\ THE FOLLOWING CODE SHOULD BE REMOVED
-!     IT IS INCLUDED ONLY TO CHECK THAT THERE IS NO DUPLICATION
-!     BETWEEN THE WHAT IS LEFT IN ICE2D AND WHAT HAS COME INTO KHIONE
 !***********************************************************************
 !
         CALL OS('X=C     ', X=XFEM, C=0.D0 )
@@ -246,9 +243,7 @@
 !        ENDDO
 !  30    CONTINUE
 !
-!###> SEB @ HRW: REMOVE EMPTY SUBROUTINE
 !        CALL GEONORM_ICE2D(NELEM,NPOIN,ALAFAE,ELMHT,ALAFAN%R)
-!###< SEB @ HRW
 !
 !        CALL GEOLINK_ICE2D
 !     &(MINGDX,MINGDY,MAXGDX,MAXGDY,MESH%X%R,MESH%Y%R,XFEM%R,
@@ -484,7 +479,6 @@
 
 !
 !***********************************************************************
-!###< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -506,7 +500,7 @@
       ELSE
         ICETYPE%I = 1
       ENDIF
-!###> SEB @ HRW /!\ THE FOLLOWING CODE SHOULD BE REMOVED
+!     TODO: THE FOLLOWING CODE SHOULD BE REMOVED
 !     IT IS INCLUDED ONLY TO CHECK THAT THERE IS NO DUPLICATION
 !     BETWEEN THE WHAT IS LEFT IN ICE2D AND WHAT HAS COME INTO KHIONE
 !***********************************************************************
@@ -514,7 +508,6 @@
 !      CALL PREBORDERICE_ICE2D(NPOIN,NCBDY,ISBANK%I,JAMFEM%I,ISBORDER%I)
 !
 !***********************************************************************
-!###< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

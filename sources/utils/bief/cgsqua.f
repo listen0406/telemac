@@ -163,7 +163,7 @@
 !
       CALL MATRBL( 'X=AY    ',G,A,X,C,  MESH)
 !
-      CALL OS( 'X=X-Y   ' , G , B , B , C )
+      CALL OS('X=X-Y   ', X=G, Y=B)
 !
 ! CHECKS THAT THE ACCURACY HAS NOT ALREADY BEEN REACHED
 !
@@ -183,9 +183,9 @@
 !
 ! INITIALISES G0 , P , AND K
 !
-      CALL OS('X=Y     ' , G0 , G , G , C )
-      CALL OS('X=Y     ' , P  , G , G , C )
-      CALL OS('X=Y     ' , K  , G , G , C )
+      CALL OS('X=Y     ', X=G0, Y=G)
+      CALL OS('X=Y     ', X=P , Y=G)
+      CALL OS('X=Y     ', X=K , Y=G)
 !
       M = 1
 20    CONTINUE
@@ -200,13 +200,13 @@
 !
 ! COMPUTES H+K (IN H, AP ALREADY BEING IN H)
 !
-      CALL OS( 'X=CX    ' , H , H , H , -RO   )
-      CALL OS( 'X=X+CY  ' , H , K , K , 2.D0  )
+      CALL OS('X=CX    ', X=H, C=-RO)
+      CALL OS('X=X+CY  ', X=H, Y=K, C=2.D0)
 !
 !            M+1   M       M       M
 ! COMPUTES  X   = X  -   RO * (H+K)     (H+K IN H)
 !
-      CALL OS( 'X=X+CY  ' , X , H , H , -RO )
+      CALL OS('X=X+CY  ', X=X, Y=H, C=-RO)
 !
 ! COMPUTES A(H+K)  (HERE H+K IN H, A(H+K) IN AHPK)
 !
@@ -219,7 +219,7 @@
 !
 ! COMPUTES GM
 !
-      CALL OS( 'X=X+CY  ' , G , AHPK , AHPK , -RO )
+      CALL OS('X=X+CY  ', X=G, Y=AHPK, C=-RO)
 !
       RL   = P_DOTS(G,G,MESH)
       IF (RL.GT.CFG%EPS**2*XL) THEN
@@ -258,20 +258,20 @@
 !           M
 ! COMPUTES H   (H+K IN H)
 !
-      CALL OS('X=X-Y   ' , H , K , K , C )
+      CALL OS('X=X-Y   ', X=H, Y=K)
 !
 !           M+1
 ! COMPUTES P
 !
-      CALL OS('X=CX    ' , P , P , P , BETA**2 )
-      CALL OS('X=X+Y   ' , P , G , G , C       )
-      CALL OS('X=X+CY  ' , P , H , H , 2*BETA  )
+      CALL OS('X=CX    ', X=P, C=BETA**2 )
+      CALL OS('X=X+Y   ', X=P, Y=G)
+      CALL OS('X=X+CY  ', X=P, Y=H, C=2*BETA)
 !
 !           M+1
 ! COMPUTES K
 !
-      CALL OS('X=Y     ' , K , G , G , C    )
-      CALL OS('X=X+CY  ' , K , H , H , BETA )
+      CALL OS('X=Y     ', X=K, Y=G)
+      CALL OS('X=X+CY  ', X=K, Y=H, C=BETA)
 !
       GOTO 20
 !

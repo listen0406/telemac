@@ -275,7 +275,9 @@
         INTEGER(KIND=K4) :: B1, B2, IB(10), IDUM
         INTEGER :: NTIMESTEP
         INTEGER(KIND=K4) :: TAG
+#if defined NO_INQUIRE_SIZE
         REAL :: TIME
+#endif
         INTEGER(KIND=K8) :: I, POS, FSIZE
         !
         CALL GET_FREE_ID(FILE_ID)
@@ -451,8 +453,8 @@
           ! Get the size of the file
           INQUIRE(UNIT=FILE_ID,SIZE=FSIZE)
           ! Ntimestep = (size_of_fil - size_of_geom)/size_of_a_timestep
-          NTIMESTEP = (FSIZE - (SRF_OBJ_TAB(SRF_ID)%POS_DATA - 1) )
-     &             /SRF_OBJ_TAB(SRF_ID)%SIZE_DATA_SET
+          NTIMESTEP = INT((FSIZE - (SRF_OBJ_TAB(SRF_ID)%POS_DATA - 1) )
+     &             /SRF_OBJ_TAB(SRF_ID)%SIZE_DATA_SET, KIND=K4)
 #endif
           SRF_OBJ_TAB(SRF_ID)%NTIMESTEP = NTIMESTEP
         ELSE
@@ -523,9 +525,9 @@
         CHARACTER(LEN=9), INTENT(IN) :: OPENMODE
         INTEGER, INTENT(OUT)         :: IERR
         !
-        INTEGER SRF_ID,I
+        INTEGER SRF_ID
         INTEGER :: NPTFR
-        LOGICAL :: ISOPENED, IS_USED
+        LOGICAL :: ISOPENED
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         CALL CHECK_CALL(IERR,'OPEN_BND_SRF:GET_OBJ')
@@ -638,7 +640,7 @@
         INTEGER, INTENT(IN) :: FILE_ID
         INTEGER, INTENT(OUT) :: IERR
         !
-        INTEGER SRF_ID,I
+        INTEGER SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_OBJ')

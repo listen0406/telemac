@@ -1070,41 +1070,25 @@
 !   NBOR_P CANNOT BE USED, IT IS NOT FULLY FILLED WITH DATA
 !
           ISO = 0
-!   MODIF JMH ON 10/03/2003 : CHECKING IF THE ADJACENT ELEMENT IS NOT IN THE
+!         CHECKING IF THE ADJACENT ELEMENT IS NOT IN THE
 !                           SUB-DOMAIN
           IF (EPART(NELBOR(K)).NE.I) THEN
-!   THIS WAS A TEST : IF NEXT BOUNDARY POINT NOT IN THE SUBDOMAIN
-!   BUT IT CAN BE IN WHEREAS THE SEGMENT IS NOT.
-!      IF ( KNOGL(NBOR(M)) == 0 ) THEN
-!                  WRITE(LU,*)
-!     &                 'GLOBAL BOUNDARY LEAVES @NODE (#G,#L): ',
-!     &                 NBOR(K), KNOGL(NBOR(K)),
-!     &                 ' --> (#G) ', NBOR(M)
 !
-          ISEG = NBOR(M)
-          XSEG = F(ISEG,1)
-          YSEG = F(ISEG,2)
-!            NPTIR = NPTIR + 1
-!            CUT(NPTIR) = IRAND_P(KNOGL(NBOR(K)))
-           ISO = ISO + 1
+            ISEG = NBOR(M)
+            XSEG = F(ISEG,1)
+            YSEG = F(ISEG,2)
+            ISO = ISO + 1
           ENDIF
 !
           M = KP1BOR(K,2)
 !
-!     MODIF JMH ON 10/03/2003 : SAME AS ABOVE, BUT PREVIOUS SEGMENT ,THUS M, NOT K
+!         SAME AS ABOVE, BUT PREVIOUS SEGMENT ,THUS M, NOT K
           IF (EPART(NELBOR(M)).NE.I) THEN
-!     IF ( KNOGL(NBOR(M) ) == 0 ) THEN
-!               WRITE(LU,*)
-!     &              'GLOBAL BOUNDARY ENTERS @NODE (#G,#L): ',
-!!     &              NBOR(K), KNOGL(NBOR(K)),
-!     &              ' <-- (#G) ', NBOR(M)
 !
             ISEG = -NBOR(M)
             XSEG = F(-ISEG,1)
             YSEG = F(-ISEG,2)
             ISO = ISO + 1
-!               NPTIR = NPTIR + 1
-!               CUT(NPTIR) = IRAND_P(KNOGL(NBOR(K)))
           ENDIF
 !
 !     WHEN BOTH NEIGHBOURS BOUNDARY NODES BELONG TO ANOTHER PARTITION
@@ -1112,20 +1096,14 @@
           IF (ISO == 2) THEN
             ISEG = -9999
             ISO = 0
-!               WRITE(LU,*) 'ISOLATED BOUNDARY POINT',
-!     &              NBOR(K), KNOGL(NBOR(K))
           ENDIF
 !
           WRITE (NCLM,4000)
      &         LIHBOR(K), LIUBOR(K), LIVBOR(K),
      &         HBOR(K), UBOR(K), VBOR(K),
      &          AUBOR(K), LITBOR(K), TBOR(K), ATBOR(K), BTBOR(K),
-!     JMH 16/06/2008: INITIAL LINE NUMBER OR COLOUR
      &          NBOR(K),CHECK(K), ISEG, XSEG, YSEG, NUMLIQ(K)
-!     &          NBOR(K),    J   , ISEG, XSEG, YSEG, NUMLIQ(K)
 
-!     19/10/2007 ER+JMH SUR RECOMMANDATION CHARLES MOULINEC
-!     MAIS XSEG ET YSEG NE SONT PLUS UTILISES
  4000       FORMAT (1X,I2,1X,2(I1,1X),3(F24.12,1X),1X,
      &           F24.12,3X,I1,1X,3(F24.12,1X),1I15,1X,1I15,
      &           1X,I15,1X,2(F27.15,1X),I15)

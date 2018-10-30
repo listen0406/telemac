@@ -259,7 +259,7 @@
       CHARACTER(LEN=32) NOMX,NOMY
       CHARACTER(LEN=8) :: FFORMAT
       INTEGER :: FILE_ID, IREC
-      LOGICAL OKX,OKY,OKC
+      LOGICAL OKX,OKY
       LOGICAL :: DEJALU = .FALSE.
 !
       INTRINSIC SQRT,MAX,ACOS
@@ -365,10 +365,7 @@
 !
       IF(CORIOL) THEN
 !
-!>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
         PI = 4.D0 * ATAN( 1.D0 )
-!        PI = ACOS(-1.D0) ! ACOS NOT DIFFERENTIABLE
-!<JR @ ADJOINTWARE
 !
         IF(SPHERI) THEN
 !
@@ -396,8 +393,8 @@
 !
         ELSE
 !
-          CALL OS( 'X=X+CY  ' , FU , VN , VN ,  FCOR )
-          CALL OS( 'X=X+CY  ' , FV , UN , UN , -FCOR )
+          CALL OS( 'X=X+CY  ' , X=FU , Y=VN , C=FCOR )
+          CALL OS( 'X=X+CY  ' , X=FV , Y=UN , C=-FCOR )
 !
           IF(LT.EQ.1) THEN
             WRITE(LU,22)

@@ -96,7 +96,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,I,IP,IAD
+      INTEGER IS,I,IP
 !     HEAT EXCHANGE WITH ATMOSPHERE
       DOUBLE PRECISION WW,TREEL,SAL,RO,WW2,FLUX_EVAP,FLUX_SENS,DEBEVAP
 !

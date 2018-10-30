@@ -84,12 +84,6 @@
 !             ERROR WHEN READING
 !---------------------------------------------------------------------
 !
-999   CONTINUE
-      WRITE(LU,*) 'FORMATTED DATA FILE : ',NOMFILE
-      WRITE(LU,*) 'ABNORMAL END OF FILE'
-      CALL PLANTE(1)
-      STOP
-
 998   CONTINUE
       WRITE(LU,*) 'FORMATTED DATA FILE : ',NOMFILE
       WRITE(LU,*) 'READ ERROR'

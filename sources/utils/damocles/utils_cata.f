@@ -43,7 +43,6 @@
         INTEGER, INTENT(IN) :: IKEY
         INTEGER, INTENT(IN) :: LNG
 !
-        INTEGER I
         CHARACTER(LEN=1) :: TYP
 !
 !-----------------------------------------------------------------------
@@ -147,8 +146,7 @@
         INTEGER, INTENT(IN) :: IKEY
         INTEGER, INTENT(IN) :: LNG
 !
-        INTEGER I
-        INTEGER :: MYLEN,POS_WORD,POS_EGAL,IDX
+        INTEGER :: MYLEN,POS_WORD,IDX
         CHARACTER(LEN=KEYWORD_LEN) :: TMP
 !
 !-----------------------------------------------------------------------
@@ -395,7 +393,7 @@
         CHARACTER(LEN=144),INTENT(IN) :: FILENAME
 !
         INTEGER :: NFIC
-        INTEGER :: LNG,IERR
+        INTEGER :: IERR
         INTEGER :: IKEY,I
         LOGICAL ISSTR
         INTEGER :: MYLEN(2),POS_WORD(2),IDX(2)
@@ -963,9 +961,7 @@
         CHARACTER(LEN=KEYWORD_LEN) :: CAT_NAME
         CHARACTER(LEN=3) CATA_STAT
         CHARACTER(LEN=7) INTO
-        CHARACTER(LEN=72) CATA_FILE
         CHARACTER(LEN=CHOIX_LEN) :: MYCATA_INTO
-        INTEGER :: MYLEN,IERR,I
         INTEGER :: ICOND,IDEP
 !
 !-----------------------------------------------------------------------

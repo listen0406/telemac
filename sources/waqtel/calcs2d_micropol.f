@@ -99,28 +99,21 @@
 !
 !     FIRST TRACER: SUSPENDED LOAD [SS] (IND_SS)
 !
-!      CALL OS ('X=Y-Z   ',TEXP%ADR(IND_SS)%P,T3,T2)
       CALL OS ('X=Y-Z   ', X=T1,              Y=T3,Z=T2              )
-!      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
-!     &         HPROP%R,0.D0,NPOIN,2,0.D0,EPS)
       CALL OVD('X=X+CY/Z', TEXP%ADR(IND_SS)%P%R,T1%R,HPROP%R,
      &                     1.D0, NPOIN,2,0.D0,EPS  )
 !
 !     SECOND TRACER: BED SEDIMENT [SF] (IND_SF)
 !      warning: no advection neither diffusion for this tracer
 !
-!      CALL OS ('X=Y-Z   ',TEXP%ADR(IND_SF)%P,T2,T3)
       CALL OS ('X=Y-Z   ', X=T1,Y=T2,Z=T3              )
       CALL OS ('X=X+Y   ', X=TEXP%ADR(IND_SF)%P, Y=T1  )
 !
 !     THIRD TRACER: POLLUTANT DENSITY [C] (IND_C)
 !
 !     implicit part
-!      CALL OS( 'X=C     ' ,X=TIMP%ADR(IND_C)%P,C=CCSEDIM             )
       CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_C)%P,C=CCSEDIM             )
 !     explicit part
-!      CALL OS( 'X=CY    ' ,X=TEXP%ADR(IND_C)%P,Y=TN%ADR(IND_CSS)%P,
-!     &                     C=KDESORP                                   )
       CALL OS( 'X=CY    ' ,X=T1,Y=TN%ADR(IND_CSS)%P,C=KDESORP        )
       CC =-KDESORP*CDISTRIB
       CALL OS( 'X=X+CYZ ' ,X=T1,Y=TN%ADR(IND_C)%P,
@@ -130,10 +123,8 @@
 !     FORTH TRACER: ABSORBED POLLUTANT BY SUSPENDED LOAD [CSS] (IND_CSS)
 !
 !     implicit part
-!      CALL OS( 'X=C     ' ,X=TIMP%ADR(IND_CSS)%P,C=CCSEDIM             )
       CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_CSS)%P,C=CCSEDIM             )
 !     explicit part
-!      CALL OS( 'X=-Y    ' ,X=TEXP%ADR(IND_CSS)%P,Y=TEXP%ADR(IND_C)%P )
       CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T1                  )
       CALL OS( 'X=YZ    ' ,X=T4,Y=T3,Z=TN%ADR(IND_CSF)%P               )
       CALL OS( 'X=X+CYZ ' ,X=T4,Y=TN%ADR(IND_CSS)%P,Z=T2,C=-1.D0       )
@@ -143,8 +134,6 @@
 !
 !     FIFTH TRACER: ABSORBED POLLUTANT BY BED SEDIMENT [CFF] (IND_CSF)
 !
-!      CALL OS( 'X=YZ    ' ,X=TEXP%ADR(IND_CSF)%P,Y=TN%ADR(IND_CSS)%P,
-!     &                     Z=T2                                        )
       CALL OS( 'X=X+YZ  ' ,X=TEXP%ADR(IND_CSF)%P,Y=TN%ADR(IND_CSS)%P,
      &                     Z=T2                                        )
       CALL OS( 'X=X+CYZ ' ,X=TEXP%ADR(IND_CSF)%P,Y=TN%ADR(IND_CSF)%P,

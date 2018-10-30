@@ -9,7 +9,7 @@
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
-      USE m_Nestor , ONLY : F, ParallelComputing, nGrainClass, ipid
+      USE m_Nestor , ONLY : F, nGrainClass
 !
       IMPLICIT NONE
       TYPE(t_Action),INTENT(INOUT) :: A

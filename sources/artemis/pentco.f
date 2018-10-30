@@ -127,26 +127,26 @@
       CALL VECTOR(T7 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
      &            MESH , MSK , MASKEL)
-      CALL OS( 'X=YZ    ' , T4,T7,T7,0.D0)
+      CALL OS('X=YZ    ', X=T4, Y=T7, Z=T7)
 !
 !  DY
 !
       CALL VECTOR(T7 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
      &            MESH , MSK , MASKEL)
-      CALL OS( 'X=YZ    ' , T5,T7,T7,0.D0)
+      CALL OS('X=YZ    ' , X=T5,Y=T7,Z=T7)
 !
 ! GRAD(H)**2
 !
-      CALL OS( 'X=X+Y   ', T4,T5,SBID,0.D0)
+      CALL OS( 'X=X+Y   ', X=T4,Y=T5)
 !
 ! SQUARE MASS
 !
-      CALL OS( 'X=YZ    ' , T8,T2,T2,0.D0)
+      CALL OS( 'X=YZ    ' , X=T8,Y=T2,Z=T2)
 !
 ! COEFF GRAD(H)**2
 !
-      CALL OS( 'X=Y/Z   ' , T4,T4,T8,0.D0)
+      CALL OS( 'X=Y/Z   ' , X=T4,Y=T4,Z=T8)
 !
 !---> FUNCTION E1
 !
@@ -156,7 +156,7 @@
 !
 !--->  E1*GRAD(H)**2 ---> IN T4
 !
-      CALL OS( 'X=YZ    ' , T4,T4,T11,0.D0)
+      CALL OS( 'X=YZ    ' , X=T4,Y=T4,Z=T11)
 ! END OF GRADIENT EFFECTS
       ENDIF
 !
@@ -169,7 +169,7 @@
       CALL VECTOR(T7 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
      &            MESH , MSK , MASKEL)
-      CALL OS( 'X=Y/Z    ' , T7,T7,T2,0.D0)
+      CALL OS( 'X=Y/Z    ' , X=T7,Y=T7,Z=T2)
 
       CALL VECTOR(T5 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , T7 , T1 , T1 , T1 , T1 , T1 ,
@@ -177,14 +177,14 @@
 !
 ! COEFF DX
 !
-      CALL OS( 'X=Y/Z    ' , T5,T5,T2,0.D0)
+      CALL OS('X=Y/Z    ' , X=T5,Y=T5,Z=T2)
 !
 !  DY
 !
       CALL VECTOR(T7 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
      &            MESH , MSK , MASKEL)
-      CALL OS( 'X=Y/Z    ' , T7,T7,T2,0.D0)
+      CALL OS('X=Y/Z    ' , X=T7,Y=T7,Z=T2)
 !
       CALL VECTOR(T6 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , T7 , T1 , T1 , T1 , T1 , T1 ,
@@ -192,9 +192,9 @@
 !
 ! COEFF DY
 !
-      CALL OS( 'X=Y/Z    ' , T6,T6,T2,0.D0)
+      CALL OS('X=Y/Z   ', X=T6,Y=T6,Z=T2)
 !
-      CALL OS( 'X=Y+Z   ', T9,T5,T6,0.D0)
+      CALL OS('X=Y+Z   ', X=T9,Y=T5,Z=T6)
 !
 !---> FUNCTION E2 * 2 H
 !
@@ -204,7 +204,7 @@
 !
 !---> E2/K0*LAPLACIAN(H)
 !
-      CALL OS( 'X=YZ    ' , T9,T9,T12,0.D0)
+      CALL OS( 'X=YZ    ' , X=T9,Y=T9,Z=T12)
 !
 ! END OF CURVATURE EFFECTS
       ENDIF
@@ -213,22 +213,22 @@
 !
       IF(II.EQ.1)  THEN
 !       F= E1*GRAD(H)**2
-        CALL OS( 'X=Y      ' , T3,T4,SBID,0.D0)
+        CALL OS( 'X=Y      ' , X=T3,Y=T4)
       ENDIF
 !
       IF(II.EQ.2)  THEN
 !       F= E2/K0*LAPLACIAN(H)
-        CALL OS( 'X=Y      ' , T3,T9,SBID,0.D0)
+        CALL OS( 'X=Y      ' , X=T3,Y=T9)
       ENDIF
 !
       IF(II.EQ.3)  THEN
 !       F =  E1*grad(H)**2 + E2/K0*LAPLACIEN(H)
-        CALL OS( 'X=Y+Z    ' , T3,T4,T9,0.D0)
+        CALL OS( 'X=Y+Z    ' , X=T3,Y=T4,Z=T9)
       ENDIF
 !
 ! ADD 1.,  T3 = 1 + F
 !
-      CALL OS( 'X=X+C   ', T3,SBID,SBID,1.D0)
+      CALL OS( 'X=X+C   ', X=T3,C=1.D0)
 !
 !-----------------------------------------------------------------------
 !

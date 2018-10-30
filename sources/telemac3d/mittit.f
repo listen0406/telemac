@@ -47,40 +47,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=50) :: FR(18), GB(18)
-      CHARACTER(LEN=50) :: FRNH(5), GBNH(5)
+      CHARACTER(LEN=50) :: GB(18)
+      CHARACTER(LEN=50) :: GBNH(5)
 !
       DOUBLE PRECISION S
       INTEGER J,H,M
-!
-!-----------------------------------------------------------------------
-!
-      PARAMETER ( FR = (/
-     &     'TEMPS :                                           ',
-     &     ' SECONDES                                         ',
-     &     'IEME  ITERATION                                   ',
-     &     'ETAPE DE CONVECTION-DIFFUSION DES VITESSES        ',
-     &     'ETAPE DE CONVECTION-DIFFUSION DES TRACEURS        ',
-     &     'PROPAGATION ET DIFFUSION AVEC EQUATION D''ONDE     ',
-     &     'ETAPE DE CONVECTION-DIFFUSION DU K-EPSILON        ',
-     &     'ETAPE DE SAINT-VENANT                             ',
-     &     'ETAPE DE CALCUL DE LA VITESSE VERTICALE           ',
-     &     '         BILAN DE MASSE                           ',
-     &     '         BILAN DE MASSE FINAL                     ',
-     &     '         DERIVE DE FLOTTEUR(S)                    ',
-     &     'CONVECTION PAR METHODE DES CARACTERISTIQUES       ',
-     &     'CONVECTION PAR SCHEMA SUPG                        ',
-     &     'CONVECTION PAR SCHEMA N, PSI OU VOLUMES FINIS     ',
-     &     '                DIFFUSION                         ',
-     &     '            ETAPE DE CONVECTION                   ',
-     &     '     RESOLUTION DU MODELE DE SPALART-ALLMARAS     '/) )
-!
-      PARAMETER ( FRNH = (/
-     &     '        ETAPE DE CONVECTION - DIFFUSION           ',
-     &     '         ETAPE DE PRESSION DYNAMIQUE              ',
-     &     '         ETAPE DE PROJECTION DES VITESSES         ',
-     &     '     ETAPE DE PRESSION DYNAMIQUE, PREDICTION      ',
-     &     'ETAPE DE CONTINUITE 3D DANS LE DOMAINE TRANSFORME ' /) )
 !
 !-----------------------------------------------------------------------
 !
@@ -135,10 +106,7 @@
       ENDIF
       IF(IETAPE.GE.13.AND.IETAPE.LE.16) WRITE(LU,300) GB(IETAPE)
       IF(IETAPE.GE.18.AND.IETAPE.LE.22) WRITE(LU,200) GBNH(IETAPE-17)
-      IF(IETAPE.EQ.33)WRITE(LU,200)GB(18)
-      IF(IETAPE.GE.4.AND.IETAPE.LE.12.OR.IETAPE.EQ.17) THEN
-        WRITE(LU,200) GB(IETAPE)
-      ENDIF
+      IF(IETAPE.EQ.33) WRITE(LU,200)GB(18)
 !
 !-----------------------------------------------------------------------
 !

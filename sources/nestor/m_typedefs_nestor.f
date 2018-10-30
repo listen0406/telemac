@@ -7,7 +7,6 @@
 !**                                               *********************************************
 !      ________________________________________________________________
 !     |                                                                |
-!     |     SEB @ HRW, JR @ RWTH                                       |
 !     |     COMPATIBILITY WITH STANDARD FORTRAN                        |
 !     |                                                                |
       INTEGER, PARAMETER :: K4  = SELECTED_INT_KIND(8)

@@ -10,7 +10,7 @@
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
-      USE m_Nestor , ONLY :  F, ParallelComputing, nGrainClass, ipid
+      USE m_Nestor , ONLY :  F,  nGrainClass, ipid
       USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_DMAX
 !
 #ifndef  NESTOR_INTERFACES
@@ -50,7 +50,7 @@
 !
         A%Solo = .FALSE.
         IF( A%ActionTypeStr(1:12) == 'Dump_by_time') THEN !> If Dump_by_Time is not part
-                                                          !  of other actions we have to do 
+                                                          !  of other actions we have to do
                                                           !  some aditional initialisation
           A%Solo    = .TRUE.
           A%State   = 1                                   !> 1 = Action currently active
@@ -71,7 +71,7 @@
 !
         ELSE  ! dumping is part of digging action
                                               !> We dig and dump each time step the same volume.
-          areaRatio =   F(A%FieldDigID)%Area  !  Thus applying to the evolution per time step (dz_ts): 
+          areaRatio =   F(A%FieldDigID)%Area  !  Thus applying to the evolution per time step (dz_ts):
      &                / F(A%FieldDumpID)%Area !      dump_dz_ts = areaRatio * dig_dz_ts
 !
           A%MaxDump_dz_ts = A%dz_ts * areaRatio !> Here dumping is part of digging
@@ -88,7 +88,7 @@
       IF( .NOT. A%FirstTimeActive ) THEN
 !
         IF( .NOT. A%Solo ) THEN               !> We dig and dump each time step the same volume.
-          areaRatio =   F(A%FieldDigID)%Area  !  Thus applying to the evolution per time step (dz_ts): 
+          areaRatio =   F(A%FieldDigID)%Area  !  Thus applying to the evolution per time step (dz_ts):
      &                / F(A%FieldDumpID)%Area !  dump_dz_ts = areaRatio * dig_dz_ts
 !
           A%dzCL_ts(:) = A%dz_ts * A%GrainClass(:) * areaRatio !> Change of z per time step per Grain CLass.
@@ -120,7 +120,7 @@
             DO i=1, F(n)%nNodes
               iMesh = F(n)%Node(i)     ! mesh index of field node
               dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh)
-     &                                 + A%dzCL_ts(iCL) 
+     &                                 + A%dzCL_ts(iCL)
             ENDDO
           ENDDO !----------------------------------------
           !mySum = mySum + A%dz_ts                           ! debug

@@ -208,7 +208,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      DOUBLE PRECISION RINIT,C,NEWVOL,RFLUX,RFLUX_OLD
+      DOUBLE PRECISION RINIT,RFLUX,RFLUX_OLD
       DOUBLE PRECISION VOLSEG1,VOLSEG2
 !
       DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6

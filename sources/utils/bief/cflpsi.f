@@ -108,7 +108,8 @@
 !
 ! FINAL RESULT, DIVIDES BY THE MASS OF THE BASES
 !
-      CALL OS( 'X=CY/Z  ' , SYGMA , SYGMA , MESH%T , DT ,2,0.D0,1.D-6)
+      CALL OS('X=CY/Z  ', X=SYGMA, Y=SYGMA, Z=MESH%T, C=DT,
+     &                    IOPT=2, INFINI=0.D0, ZERO=1.D-6)
 !
 !-----------------------------------------------------------------------
 !

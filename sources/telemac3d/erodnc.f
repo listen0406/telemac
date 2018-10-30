@@ -144,14 +144,13 @@
 !
       CALL OS('X=CX    ',X=S3D_CREF,C=S3D_RHOS)
 !
-!     JMH ON 05/05/2014
 !     Following lines put under condition of S3D_SETDEP=1, they change a
 !     lot the test case depot (76 cm of deposition at the
 !     entrance, while the bed should not evolve too much, as
 !     we simulate a Rouse profile. Lines below are probably compatible
 !     with S3D_FLUDPTdone when S3D_SETDEP=1.
 !
-!     CV: Extrapolation of Rouse profile from ZREF to 1/2 or 1/4 of first grid mesh
+!     Extrapolation of Rouse profile from ZREF to 1/2 or 1/4 of first grid mesh
 !
       IF(S3D_SETDEP.EQ.1) THEN
 !
@@ -193,10 +192,6 @@
 !
 !       S3D_CFDEPIN KG/M3 ( ~ 0.65 S3D_RHOS)
         QS=S3D_CFDEP*S3D_HDEP(I)
-!
-!       LAYER THICKNESS AFTER EROSION
-!
-!CV     S3D_HDEP(I)=MAX(0.D0,S3D_HDEP(I)-(S3D_FLUER(I)*DT/S3D_CFDEP))
 !
 !       LIMITS THE EROSION FLUX
 !

@@ -79,11 +79,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NELEM,NELMAX,LV,NPOIN
-!>JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
-!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN),XB(NELMAX,*)
-!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NELMAX,*)
-!<JR @ ADJOINTWARE
       DOUBLE PRECISION, INTENT(IN)  :: XA(NELMAX,*)
       CHARACTER(LEN=1), INTENT(IN)  :: TYPDIA,TYPEXA
       INTEGER, INTENT(IN)           :: IKLE(NELMAX,*)
@@ -93,8 +89,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELEM
-!
-      DOUBLE PRECISION Z(1),C
 !
       DOUBLE PRECISION     A12,A13,A14
       DOUBLE PRECISION A21,A22,A23,A24

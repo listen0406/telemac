@@ -163,10 +163,10 @@
 !
         IF(NTRACM1.GT.0) THEN
           DO ITRAC = 1,NTRACM1
-            CALL OS('X=X+CY  ',DELTAR,TA%ADR(ITRAC)%P,
-     &                              TA%ADR(ITRAC)%P, -BETAC(ITRAC) )
-            CALL OS('X=X+C   ',DELTAR,DELTAR,DELTAR,
-     &                              T0AC(ITRAC)*BETAC(ITRAC))
+            CALL OS('X=X+CY  ',X=DELTAR,Y=TA%ADR(ITRAC)%P,
+     &                         Z=TA%ADR(ITRAC)%P, C=-BETAC(ITRAC) )
+            CALL OS('X=X+C   ',X=DELTAR,
+     &                         C=T0AC(ITRAC)*BETAC(ITRAC))
           ENDDO
         ENDIF
 !

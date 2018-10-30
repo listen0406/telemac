@@ -35,8 +35,8 @@
 !+     *            MESH , MESH , MSK , MASKEL )
 !+     *            MESH , XMESH ,
 !+
-!+      CALL OS( 'X=Y/Z   ' , TRA02 , TRA02 , TRA01 , BID )
-!+      CALL OS( 'X=Y/Z   ' , TRA03 , TRA03 , TRA01 , BID )
+!+      CALL OS('X=Y/Z   ', X=TRA02, Y=TRA02, Z=TRA01)
+!+      CALL OS('X=Y/Z   ', X=TRA03, Y=TRA03, Z=TRA01)
 !+
 !+      DO I = 1,NPOIN
 !+         PRIVE%ADR(1)%P%R(1) = TRA02(I)
@@ -123,21 +123,21 @@
 !------------------------------------------------------------------
 !
 !      CALL VECTOR(TRA02, '=' , 'GRADF          X' , IELM ,
-!     *            1.D0 , PHII , BID , BID , BID , BID , BID ,
-!     *            MESH , MESH , MSK , MASKEL )
+!     &            1.D0 , PHII , BID , BID , BID , BID , BID ,
+!     &            MESH , MESH , MSK , MASKEL )
 !
 !      CALL VECTOR(TRA03 , '=' , 'GRADF          Y' , IELM ,
-!     *            1.D0 , PHII , BID , BID , BID , BID , BID ,
-!     *            MESH , MESH , MSK , MASKEL )
-!     *            MESH , XMESH ,
+!     &            1.D0 , PHII , BID , BID , BID , BID , BID ,
+!     &            MESH , MESH , MSK , MASKEL )
+!     &            MESH , XMESH ,
 !
 !      CALL VECTOR(TRA01 , '=' , 'MASBAS          ' , IELM ,
-!     *            1.D0 , BID , BID , BID , BID , BID , BID ,
-!     *            MESH , MESH , MSK , MASKEL )
-!     *            MESH , XMESH ,
+!     &            1.D0 , BID , BID , BID , BID , BID , BID ,
+!     &            MESH , MESH , MSK , MASKEL )
+!     &            MESH , XMESH ,
 !
-!      CALL OS( 'X=Y/Z   ' , TRA02 , TRA02 , TRA01 , BID )
-!      CALL OS( 'X=Y/Z   ' , TRA03 , TRA03 , TRA01 , BID )
+!      CALL OS('X=Y/Z   ', X=TRA02, Y=TRA02, Z=TRA01)
+!      CALL OS('X=Y/Z   ', X=TRA03, Y=TRA03, Z=TRA01)
 !
 !      DO I = 1,NPOIN
 !        PRIVE%ADR(1)%P%R(1) = OMEGAM(I)

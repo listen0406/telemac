@@ -258,10 +258,10 @@
           ENDIF
         ENDDO
       ELSE
-        CALL OS('X=Y/Z   ',CALFA_CL%ADR(1)%P, U2D, UNORM,
-     &           0.D0, 2, 1.D0, 1.D-12)
-        CALL OS('X=Y/Z   ',SALFA_CL%ADR(1)%P, V2D, UNORM,
-     &           0.D0, 2, 0.D0, 1.D-12)
+        CALL OS('X=Y/Z   ',X=CALFA_CL%ADR(1)%P, Y=U2D, Z=UNORM,
+     &           C=0.D0, IOPT=2, INFINI=1.D0, ZERO=1.D-12)
+        CALL OS('X=Y/Z   ',X=SALFA_CL%ADR(1)%P, Y=V2D, Z=UNORM,
+     &           C=0.D0, IOPT=2, INFINI=0.D0, ZERO=1.D-12)
       ENDIF
       IF(NSICLA.GT.1) THEN
         DO I=2,NSICLA
@@ -288,7 +288,7 @@
 !
           IF(SEDCO(I)) THEN
 !           IF COHESIVE: NO BEDLOAD TRANSPORT
-            CALL OS('X=0     ', QSCL_C%ADR(I)%P)
+            CALL OS('X=0     ', X=QSCL_C%ADR(I)%P)
           ELSE
 !           IF NON COHESIVE
             CALL BEDLOAD_FORMULA
@@ -334,8 +334,6 @@
         ELSEIF(ICQ.EQ.3) THEN
           CALL OS('X=CY    ', X=ZREF, Y=KS,C=0.5D0)
         ENDIF
-!
-!       CORRECTION JMH 15/01/2013: 21 CHANGED INTO 22
 !
 !       FOR RANK OF CS IN TROUVE SEE POINT_SISYPHE, NOMVAR_SISYPHE
 !       22+I+(NOMBLAY+1)*NSICLA IS THE ADDRESS OF CONCENTRATIONS

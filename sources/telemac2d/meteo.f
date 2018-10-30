@@ -217,7 +217,7 @@
               CALL OV('X=C     ', X=PATMOS, C=PATM, DIM1=NPOIN)
               CALL OV('X=C     ', X=TAIR%R, C=TA, DIM1=NPOIN)
               IF(PRESENT(PLUIE))THEN
-                CALL OS('X=C     ',X = PLUIE, C=RAINFALL) ! MM/S
+                CALL OS('X=C     ',X=PLUIE, C=RAINFALL) ! MM/S
               ENDIF
 !
 !         TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
