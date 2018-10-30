@@ -5,14 +5,11 @@
      & (GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D
 !***********************************************************************
 !
-!brief    PRINTS OUT SPECIFIC RESULTS
-!+               (SEE THE LIST OF VARIABLES IN DECLARATIONS_TELEMAC3D).
-!+
-!+            FOR BIEF_OBJ STRUCTURES, THE DOUBLE PRECISION ARRAY
-!+                IS IN COMPONENT R, E.G. U%R FOR THE VELOCITY.
+!brief    DEPRECATED. Use USER_UTIMP instead. Kept for retro
+!         compatibility
 !
 !history  C LE NORMANT(LNH)    ; F LEPEINTRE (LNH)
 !+        25/11/97
@@ -36,6 +33,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  Y. AUDOUIN (LNHE)
+!+        22/10/18
+!+        V8P1
+!+   Call of USER_UTIMP User Fortran where the modifications are done
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| GRADEBL        |-->| NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS
 !| GRAPRDL        |-->| GRAPHIC PRINTOUT PERIOD
@@ -56,14 +58,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTRINSIC MOD
-!
-!***********************************************************************
-! USER OUTPUT ACCORDING TO THE VALUES: TO BE IMPLEMENTED
-!
-!
+      CALL USER_UTIMP
+     & (GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
 !-----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE UTIMP
+      END

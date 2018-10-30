@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P0
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    INITIALISES TYPES OF 3D BOUNDARY CONDITIONS.
@@ -37,6 +37,11 @@
 !+        01/03/2017
 !+        V7P2
 !+   Allowing k-epsilon model on a direction and not on the other.
+!
+!history  Y. AUDOUIN (LNHE)
+!+        22/10/18
+!+        V8P1
+!+   Call of USER_LIMI3D User Fortran where the modifications are done
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -369,6 +374,8 @@
 !       ENDDO
 !
       ENDIF
+
+      CALL USER_LIMI3D
 !
 !======================================================================
 !

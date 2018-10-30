@@ -5,7 +5,7 @@
      &(NBOR,AT)
 !
 !***********************************************************************
-! SISYPHE   V8P0                                   17/09/2018
+! SISYPHE   V7P3                                   17/03/2017
 !***********************************************************************
 !
 !brief    ALLOWS TO IMPOSE TIME VARYING BOUNDARY CONDITIONS
@@ -104,10 +104,10 @@
 ! *** CHANNEL RECIRCULATION ***
 ! INITIALISATION OF QOUT AND RECIRCULATE (1 = YES, 0 = NO)
       RECIRCULATE = 1
-! GIVES HERE THE NUMBER OF NODES AT THE CHANNEL INFLOW      
+! GIVES HERE THE NUMBER OF NODES AT THE CHANNEL INFLOW
       NODES_INFLOW = 19
 ! *****************************
-!      
+!
 !     INITIALISATION OF YADEB
 !
       IF(NFRLIQ.GE.1) THEN
@@ -118,7 +118,7 @@
 !
 !     WE COMPUTE QSOUT FOR EACH CLASS OF SEDIMENT
       IF(NSICLA.GT.1) THEN
-!     TO BE MODIFIED IF MORE OR LESS THAN 5 CLASSES         
+!     TO BE MODIFIED IF MORE OR LESS THAN 5 CLASSES
           CALL OS('X=Y     ',X=T2,Y=FLBCLA%ADR(1)%P)
           CALL OS('X=Y     ',X=T3,Y=FLBCLA%ADR(2)%P)
           CALL OS('X=Y     ',X=T4,Y=FLBCLA%ADR(3)%P)
@@ -129,7 +129,7 @@
       DO I=1, NSICLA
         QOUT(I)=0.D0
       ENDDO
-!      
+!
 !-----------------------------------------------------------------------
 !
 !     DISTRIBUTING THE (TOTAL) PRESCRIBED EVOLUTION TAKEN IN THE
@@ -146,7 +146,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      DO K=1,NPTFR
+      DO  K=1,NPTFR
+!
         I = NBOR(K)
 !
 !       HERE KADH (WALL WITH NO SLIP CONDITION) IS CHANGED INTO KLOG (WALL)
@@ -159,21 +160,45 @@
            IF(AT.LE.2.0E-2) THEN ! ONLY FOR INITIALIZATION PURPOSES
              DO I=1, NSICLA
                QOUT(I)=0.D0
-             ENDDO 
+             ENDDO
           ELSE
-! TO BE MODIFIED IF MORE OR LESS THAN 5 CLASSES              
+! TO BE MODIFIED IF MORE OR LESS THAN 5 CLASSES
               QOUT(1)=QOUT(1)+T2%R(K)
               QOUT(2)=QOUT(2)+T3%R(K)
               QOUT(3)=QOUT(3)+T4%R(K)
               QOUT(4)=QOUT(4)+T5%R(K)
               QOUT(5)=QOUT(5)+T6%R(K)
-           ENDIF   
+           ENDIF
         ENDIF
 !       CASES WHERE WE HAVE A PRESCRIBED DISCHARGE
 !
-        IF(LIQBOR%I(K).EQ.KENT) YADEB(NUMLIQ%I(K))=1   
+        IF(LIQBOR%I(K).EQ.KENT) YADEB(NUMLIQ%I(K))=1
+!
+!       DIRICHLET CONDITIONS
+!       EITHER ON EVOLUTION OR ON SOLID DISCHARGE
+!
+!       EXAMPLE 1: IMPOSED SOLID DISCHARGE - FREE BED EVOLUTION
+!
+!       QBOR%ADR(J)%P%R(K) IS THE SOLID DISCHARGE IMPOSED AT THE BOUNDARY
+!       NODE K , CLASS OF SEDIMENT J, EXCLUDING VOIDS
+!
+!       LIEBOR%I(K)=KSORT
+!       LIQBOR%I(K)=KENT
+!
+!       QBOR%ADR(1)%P%R(K)=1.D-4
+!       QBOR%ADR(2)%P%R(K)=1.D-4 .....
+!
+!       EXAMPLE 2: IMPOSED BED EVOLUTON
+!
+!       LIEBOR%I(K)=KENT
+!       (LIQBOR%I(K)=KSORT IS DONE IN SISYPHE.F)
+!       IF(LIEBOR%I(K).EQ.KENT) THEN
+!         EBOR%ADR(1)%P%R(K)=1.D-4
+!         EBOR%ADR(2)%P%R(K)=1.D-4.....
+!       ENDIF
+!
       ENDDO
-
+!
 !     DEALING WITH PRESCRIBED SOLID DISCHARGES
 !     COMMUNICATE J AND QOUT FROM ALL PROCESSORS
 !
@@ -196,7 +221,7 @@
      &               LIQBOR%I(K).EQ.KENT) THEN
 !
                     IF (RECIRCULATE.EQ.1.AND.LT.NE.1) THEN
-                        QBOR%ADR(I)%P%R(K)=QOUT(I)/DBLE(NODES_INFLOW) 
+                        QBOR%ADR(I)%P%R(K)=QOUT(I)/DBLE(NODES_INFLOW)
                     ELSE
                         QBOR%ADR(I)%P%R(K)=0.0D0
                     ENDIF

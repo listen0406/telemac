@@ -22,6 +22,7 @@ files: declarations_artemis.f
   radia2.f
   radia1.f
   dismoy.f
+  user_borh.f
   borh.f
   calcmn.f
   caltetap.f
@@ -34,6 +35,7 @@ files: declarations_artemis.f
   relaxmu.f
   caldir.f
   berkho.f
+  user_art_corfon.f
   art_corfon.f
   spd.f
   dirale.f
@@ -43,6 +45,8 @@ files: declarations_artemis.f
   calre2.f
   calueb2.f
   lecwac1.f
+  user_condih.f
+  user_condih_particular.f
   condih.f
   utimp_art.f
   spe.f
@@ -79,6 +83,7 @@ files: bief_def.f
   ov.f
   ov_2.f
   os.f
+  user_strche.f
   strche.f
   fonstr.f
   dimens.f
@@ -340,10 +345,10 @@ files: bief_def.f
   remseg.f
   dwnup1.f
   downup.f
-  dot_comp.f
   p_dot.f
-  dot.f
   p_dotpair.f
+  dot.f
+  dot_comp.f
   p_dots.f
   trid3d.f
   gracjg.F
@@ -388,6 +393,7 @@ files: bief_def.f
   read_partel_info.f
   leclim.f
   write_header.f
+  user_corrxy.f
   corrxy.f
   write_mesh.f
   read_dataset.f
@@ -537,8 +543,8 @@ files: declarations_parallel.F
   p_iwriti8.F
   p_iwrit.F
   p_iread.F
-  p_dmax.F
   p_dmin.F
+  p_dmax.F
   p_imax.F
   p_imin.F
   p_dsumerr.F

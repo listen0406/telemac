@@ -5,7 +5,7 @@
      &( I , TIME , N , ENTET )
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL
@@ -37,6 +37,11 @@
 !+        28/09/2015
 !+        V7P1
 !+   Removing hardcoded array OK.
+!
+!history  Y. AUDOUIN (LNHE)
+!+        22/10/18
+!+        V8P1
+!+   Call of USER_SL3 User Fortran where the modifications are done
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
@@ -96,6 +101,7 @@
 !     SL IS TAKEN FROM THE STEERING FILE, BUT MAY BE CHANGED
 !
         SL3 = COTIMP(I)
+        CALL USER_SL3(I, TIME, N, ENTET, SL3)
 !
       ENDIF
 !

@@ -102,6 +102,7 @@
 !
         IF(NDEBIT.GE.I) THEN
           Q = DEBIT(I)
+          CALL USER_Q(I, Q)
         ELSE
           WRITE(LU,401) I
 401       FORMAT(1X,/,1X,'Q : MORE PRESCRIBED FLOWRATES',/,

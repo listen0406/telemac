@@ -42,9 +42,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL OS( 'X=Y     ' , H0 , H , H , 0.D0 )
-!     NEXT LINE WILL DEGENERATE BOUSSINESQ INTO SAINT-VENANT
-!     CALL OS( 'X=C     ' , H0 , H , H , 0.D0 )
+      CALL OS('X=Y     ' , X=H0, Y=H)
+      CALL USER_HREF
 !
 !-----------------------------------------------------------------------
 !

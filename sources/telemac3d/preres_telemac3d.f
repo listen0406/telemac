@@ -3,7 +3,7 @@
 !                    ***************************
 !
 !***********************************************************************
-! TELEMAC3D   V7P1                                   21/08/2010
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
@@ -52,6 +52,12 @@
 !+        V7P1
 !+   Variables for clean restart mode must be built for initial
 !+   conditions.
+!
+!history  Y. AUDOUIN (LNHE)
+!+        22/10/18
+!+        V8P1
+!+   Call of USER_PRERES_TELEMAC3D User Fortran where the modifications
+!+   are done
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LT             |-->| ITERATION NUMBER
@@ -320,6 +326,8 @@
 !
 !=======================================================================
 !
+      ! USER FUNCTION
+      CALL USER_PRERES_TELEMAC3D(LEO)
 1000  CONTINUE
 !
 !-----------------------------------------------------------------------

@@ -9,6 +9,7 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   find_variable.f
+  user_corrxy.f
   corrxy.f
   read_mesh_coord.f
   read_mesh_info.f

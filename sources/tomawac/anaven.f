@@ -84,14 +84,8 @@
         UV(IP)=VX_CTE
         VV(IP)=VY_CTE
       ENDDO
-!
-!     EXAMPLE IF COUPLING WITH TELEMAC-2D
-!     READING TOMAWAC WIND IN TELEMAC-2D SHOULD BE POSSIBLE ALSO
-!
-!     DO IP=1,NPOIN2
-!       UV(IP)=WINDX%R(IP)
-!       VV(IP)=WINDY%R(IP)
-!     ENDDO
+      ! USER FORTRAN
+      CALL USER_ANAVEN(UV,VV,X,Y,NPOIN2,AT,DDC,VX_CTE,VY_CTE)
 !
 !-----------------------------------------------------------------------
 !

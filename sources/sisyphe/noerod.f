@@ -5,7 +5,7 @@
      & (H , ZF , ZR , Z , X , Y , NPOIN , CHOIX , NLISS )
 !
 !***********************************************************************
-! SISYPHE   V6P3                                  21/07/2011
+! SISYPHE
 !***********************************************************************
 !
 !brief    FIXES THE NON-ERODABLE BED ELEVATION ZR.
@@ -35,6 +35,11 @@
 !+        V6P3
 !+   Now ZR=ZF-100.D0 by default
 !+   previous versions was erronneously ZR=-100.D0
+!
+!history  Y. AUDOUIN (LNHE)
+!+        22/10/18
+!+        V8P1
+!+   Call of USER_NOEROD User Fortran where the modifications are done
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CHOIX          |-->| SELECTED METHOD FOR THE TREATMENT OF RIGID BEDS
@@ -93,6 +98,12 @@
 !         STOP
 !       ENDIF
 !     ENDDO
+!
+!-----------------------------------------------------------------------
+!
+      ! USER FUNCTION
+      CALL USER_NOEROD
+     & (H , ZF , ZR , Z , X , Y , NPOIN , CHOIX , NLISS )
 !
 !-----------------------------------------------------------------------
 !

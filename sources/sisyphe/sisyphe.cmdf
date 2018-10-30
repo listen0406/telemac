@@ -41,10 +41,10 @@ files: bief_def.f
   bief_nbmpts.f
   bief_allvec.f
   bief_nbfel.f
-  bief_nbpel.f
-  bief_dim2_ext.f
   bief_nbseg.f
+  bief_nbpel.f
   bief_dim1_ext.f
+  bief_dim2_ext.f
   first_all_biefobj.f
   bief_allmat.f
   addblo.f
@@ -63,6 +63,7 @@ files: bief_def.f
   cpikle2.f
   read_mesh_info.f
   bief_nbsegel.f
+  user_corrxy.f
   corrxy.f
   read_mesh_coord.f
   cpikle3.f
@@ -83,6 +84,7 @@ files: bief_def.f
   crosfr.f
   fasp.f
   fond.f
+  user_strche.f
   strche.f
   fonstr.f
   read_dataset.f
@@ -242,9 +244,9 @@ files: bief_def.f
   remseg.f
   dwnup1.f
   downup.f
-  dot_comp.f
   p_dot.f
   p_dotpair.f
+  dot_comp.f
   p_dots.f
   trid3d.f
   gracjg.F
@@ -637,6 +639,7 @@ files: declarations_sisyphe.f
   point_sisyphe.f
   maxslope.f
   condis_sisyphe.f
+  user_conlit.f
   disimp.f
   read_fic_conc.f
   qgl.f
@@ -657,6 +660,7 @@ files: declarations_sisyphe.f
   bedload_bijker.f
   bedload_calcdw.f
   bedload_dibwat.f
+  user_qsform.f
   qsform.f
   bedload_einst.f
   bedload_formula.f
@@ -683,11 +687,14 @@ files: declarations_sisyphe.f
   suspension_main.f
   nestor_interface.f
   ad_set_sisyphe.F
+  user_noerod.f
   noerod.f
   bilan_sisyphe.f
   init_constant.F
+  user_predes.f
   predes.f
   sis_arret.f
+  user_condim_sisyphe.f
   condim_sisyphe.f
   tassement_2.f
   rescue_sisyphe.f
@@ -728,8 +735,10 @@ files: declarations_sisyphe.f
   cvsp_make_actlay.f
   cvsp_add_fraction.f
   cvsp_main.f
+  user_init_compo.f
   init_compo.f
   init_avai.f
+  user_init_compo_coh.f
   init_compo_coh.f
   init_mixte.f
   cvsp_output_init.f

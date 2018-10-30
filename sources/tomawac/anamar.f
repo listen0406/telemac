@@ -87,27 +87,13 @@
       INTEGER          IP
       DOUBLE PRECISION UCONST, VCONST
 !
-!     COMMENT THE 5 LINES  
+!-----------------------------------------------------------------------
+!
+      ! USER FUNCTION
+      CALL USER_ANAMAR
+     &( UC  , VC  , ZM  , ZM1 , ZM2 , DZHDT , X  , Y  , NPOIN2 ,
+     &  AT  , DDC , LT  )
 
-      WRITE(LU,*) 'CALL TO ANAMAR'
-      WRITE(LU,*) 'IF YOU WANT AN ANALYTICAL TIDAL MODIFY ANAMAR'
-      WRITE(LU,*) 'OR MAY BE IT MEANS YOU DID NOT SPECIFY YOUR FILE'
-      WRITE(LU,*)'BINARY TIDAL WATER LEVEL FILE OR BINARY CURRENTS FILE'
-      CALL PLANTE(1)
-!-----------------------------------------------------------------------
-!     EXAMPLE 1
-!-----------------------------------------------------------------------
-!
-!      UCONST=0.D0
-!      VCONST=0.D0
-!
-!      DO IP=1,NPOIN2
-!        UC(IP)   = UCONST
-!        VC(IP)   = VCONST
-!        ZM(IP)   = 3.D0
-!        DZHDT(IP)= 0.D0
-!     ENDDO ! IP
-      
 !
 !-----------------------------------------------------------------------
 !

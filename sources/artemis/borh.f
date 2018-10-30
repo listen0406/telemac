@@ -7,8 +7,8 @@
 ! ARTEMIS   V7P2                                     Nov 2016
 !***********************************************************************
 !
-!brief    TAKES INTO ACCOUNT USER-SPECIFIED BOUNDARY CONDITIONS.
-!+              THEY ARE GIVEN BY SEGMENT.
+!brief    DEPRECATED TO BE REPLACED BY USER_BORH KEPT FOR RETRO
+!+        COMPATIBILITY
 !
 !history  J-M HERVOUET (LNH)
 !+
@@ -57,31 +57,16 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      DOUBLE PRECISION PI
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTRINSIC COS,SIN,ATAN
 !
-!-----------------------------------------------------------------------
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      PI = 4.D0 * ATAN( 1.D0 )
 !
 !-----------------------------------------------------------------------
 !
-! ALL ANGLES ARE IN  DEGREES
-!                    -------
-! ---------------------------------------
-! EXAMPLE
-! ---------------------------------------
-!
-!      DO I=1,NPTFR
-!        JB=BOUNDARY_COLOUR%I(I)
-!!       SOLID BOUNDARY
-!        IF(JB.GE.2.AND.JB.LE.139)THEN
-!          RP%R(I) = 1.D0
-!          TETAP%R(I) = 90.D0
-!          ALFAP%R(I) = 0.D0
-!        ENDIF
-!      ENDDO
+      ! USER FUNTION
+      CALL USER_BORH
 !
 !-----------------------------------------------------------------------
 !

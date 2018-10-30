@@ -75,5 +75,7 @@
         VC(IP)=VCONST
       ENDDO ! IP
 !
+      ! USER FUNCTION
+      CALL USER_ANACOS(UC, VC, X, Y, NPOIN2)
       RETURN
       END

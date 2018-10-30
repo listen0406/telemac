@@ -700,7 +700,10 @@ def processExecutable(cas,pbin,plib,pobj,system,dico,frgb,trace,bypass):
          if path.isfile(oriFile): oriFort.append( oriFile )
          else:
             for f in listdir(oriFile):
-               if path.isfile(path.join(oriFile,f)): oriFort.append( path.join(oriFile,f) )
+               if path.isfile(path.join(oriFile,f)):
+                  if f[0] == '.' or f[-1] == '~':
+                      continue
+                  oriFort.append( path.join(oriFile,f) )
       else: raise Exception([{'name':'processExecutable','msg': \
             '\nYou named a user fortran source in your CAS file but I cannot find it: ' + oriFile + '\n' + \
             '\n ... you may wish to remove it.'}])
@@ -712,7 +715,10 @@ def processExecutable(cas,pbin,plib,pobj,system,dico,frgb,trace,bypass):
             if path.isfile(oriFile): oriFort.append( oriFile )
             else:
                for f in listdir(oriFile):
-                  if path.isfile(path.join(oriFile,f)): oriFort.append( path.join(oriFile,f) )
+                  if path.isfile(path.join(oriFile,f)):
+                     if f[0] == '.' or f[-1] == '~':
+                         continue
+                     oriFort.append( path.join(oriFile,f) )
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> check relevance of the executable (assumed True to start with)

@@ -291,6 +291,38 @@
         END SUBROUTINE
       END INTERFACE
 !
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_ART_CORFON
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_BORH
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CONDIH
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CONDIH_PARTICULAR
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
 !=======================================================================
 !
       END MODULE INTERFACE_ARTEMIS

@@ -50,7 +50,7 @@
 !
       INTEGER I,K,IERR,IPOIN,JPOIN1,JPOIN2,JPOIN3,IELEM,JELEM,I1,I2,I3
 !
-      DOUBLE PRECISION PI,L,DETM,ERRL1,ERRL2,ERRLINF,SURDETM
+      DOUBLE PRECISION L,DETM,ERRL1,ERRL2,ERRLINF,SURDETM
       DOUBLE PRECISION X1,Y1,F1,X2,Y2,F2,X3,Y3,F3,A,B,C
       DOUBLE PRECISION XM1,XM2,XM3,YM1,YM2,YM3
 !
@@ -62,7 +62,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      PI = ACOS(-1.D0)
 !
 !-----------------------------------------------------------------------
 !
@@ -151,12 +150,9 @@
 !
 !     L IS USER DEFINED FOR THE ERROR COMPUTATION
 !
-      L = 200.D0
-!
-      DO I=1,FINEMESH%NPOIN
-        ANALYTICAL(I) = SIN(2.D0*PI/L*(FINEMESH%X%R(I)-10.D0))
-     &                * SIN(2.D0*PI/L*(FINEMESH%Y%R(I)-10.D0))
-      ENDDO
+      CALL USER_ANALYTICAL_SOLUTION
+     &(F,MESH,FINEMESH,NELMAX,NPOIN,CORRESP,RLEVELS,NLEVEL,
+     & IKLE,FINEIKLE,ANALYTICAL)
 !
 !=======================================================================
 ! COMPUTES THE ERROR COMPARED TO AN ANALYTICAL SOLUTION

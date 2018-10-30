@@ -182,7 +182,6 @@
            code="telemac2d" target="t2d_gouttedo_cin.cas"
            title="gouttedo scalar mode (cin)"
    />
-
    <action xref="3"
            do="translate;run;cas;princi"
            code="telemac2d" target="t2d_gouttedo_qua.cas"

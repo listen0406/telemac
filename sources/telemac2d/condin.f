@@ -79,6 +79,8 @@
 !
       CALL OS('X=0     ',X=U)
       CALL OS('X=0     ',X=V)
+      ! USER MODIFICATION
+      CALL USER_CONDIN_UV
 !
 !-----------------------------------------------------------------------
 !
@@ -111,17 +113,8 @@
       ELSEIF(CDTINI(1:13).EQ.'PARTICULIERES'.OR.
      &       CDTINI(1:10).EQ.'PARTICULAR'.OR.
      &       CDTINI(1:07).EQ.'SPECIAL') THEN
-!
-!  TO BE MODIFIED BY USER IF SPECIAL INITIAL CONDITIONS
-!
-        WRITE(LU,11)
-11      FORMAT(1X,'CONDIN : WITH SPECIAL INITIAL CONDITIONS'
-     &         ,/,'         YOU HAVE TO MODIFY CONDIN')
-        CALL PLANTE(1)
-        STOP
-!
-!  END OF CODE TO BE MODIFIED BY USER
-!
+        ! USER MODIFICATION
+        CALL USER_CONDIN_H
       ELSE
         WRITE(LU,*) 'CONDIN: INITIAL CONDITION UNKNOWN: ',CDTINI
         CALL PLANTE(1)
@@ -145,6 +138,9 @@
           CALL OS('X=C     ',X=T%ADR(ITRAC)%P,C=TRAC0(ITRAC))
         ENDDO
       ENDIF
+      ! USER MODIFICATION
+      CALL USER_CONDIN_TRAC
+
 !
 !-----------------------------------------------------------------------
 !
@@ -159,5 +155,7 @@
 !      CALL OS('X=0     ',X=ZRL)
 !-----------------------------------------------------------------------
 !
+      ! USER MODIFICATION
+      CALL USER_CONDIN
       RETURN
       END

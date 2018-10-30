@@ -336,7 +336,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE MESH_TRANSF
+        SUBROUTINE USER_MESH_TRANSF
           USE DECLARATIONS_TELEMAC3D
           IMPLICIT NONE
         END SUBROUTINE
@@ -345,11 +345,10 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CONDI3DH
+        SUBROUTINE USER_CONDI3D_H
           USE BIEF
           USE DECLARATIONS_TELEMAC
           USE DECLARATIONS_TELEMAC3D
-          USE TPXO
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
         END SUBROUTINE
@@ -358,7 +357,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CONDI3DUVW
+        SUBROUTINE USER_CONDI3D_UVW
           USE BIEF
           USE DECLARATIONS_TELEMAC3D
           IMPLICIT NONE
@@ -368,7 +367,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CONDI3DTRAC
+        SUBROUTINE USER_CONDI3D_TRAC
           USE BIEF
           USE DECLARATIONS_TELEMAC3D
           IMPLICIT NONE
@@ -378,7 +377,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CONDI3DKEP
+        SUBROUTINE USER_CONDI3D_KEP
           USE DECLARATIONS_TELEMAC3D
           IMPLICIT NONE
         END SUBROUTINE
@@ -387,10 +386,8 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CONDI3DP
-          USE BIEF
+        SUBROUTINE USER_CONDI3D_P
           USE DECLARATIONS_TELEMAC3D
-          USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
         END SUBROUTINE
       END INTERFACE
@@ -830,6 +827,31 @@
      & NPLAN,TAGFLO,SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH3D,LT,NIT,AT)
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NPOIN,NIT,NFLOT_MAX,LT,NPLAN
+      INTEGER, INTENT(IN)             :: NELEM,NELMAX
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,*)
+      INTEGER, INTENT(INOUT)          :: NFLOT
+      INTEGER, INTENT(INOUT)          :: TAGFLO(NFLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ELTFLO(NFLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ETAFLO(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),Z(NPOIN),AT
+      DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: YFLOT(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: ZFLOT(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHPFLO(3,NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHZFLO(NFLOT_MAX)
+      TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH3D
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_FLOT3D
+     &(XFLOT,YFLOT,ZFLOT,NFLOT,NFLOT_MAX,X,Y,Z,IKLE,NELEM,NELMAX,NPOIN,
+     & NPLAN,TAGFLO,SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH3D,LT,NIT,AT)
+      USE BIEF_DEF
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NPOIN,NIT,NFLOT_MAX,LT,NPLAN
       INTEGER, INTENT(IN)             :: NELEM,NELMAX
@@ -1776,6 +1798,15 @@
         SUBROUTINE PRERES_TELEMAC3D()
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_PRERES_TELEMAC3D(LEO)
+          IMPLICIT NONE
+          LOGICAL, INTENT(IN) :: LEO
         END SUBROUTINE
       END INTERFACE
 !

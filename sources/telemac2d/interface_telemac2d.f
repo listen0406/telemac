@@ -3131,9 +3131,233 @@
         END SUBROUTINE
       END INTERFACE
 !
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_ANALYTICAL_SOLUTION
+     &(F,MESH,FINEMESH,NELMAX,NPOIN,CORRESP,RLEVELS,NLEVEL,
+     & IKLE,FINEIKLE,ANALYTICAL)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER         , INTENT(IN)       :: NPOIN
+      DOUBLE PRECISION, INTENT(IN)       :: F(NPOIN)
+      TYPE(BIEF_MESH) , INTENT(IN)       :: MESH
+      TYPE(BIEF_MESH) , INTENT(INOUT)    :: FINEMESH
+      INTEGER         , INTENT(IN)       :: NELMAX
+      INTEGER         , INTENT(IN)       :: RLEVELS
+      INTEGER         , INTENT(IN)       :: NLEVEL
+      INTEGER         , INTENT(IN)       :: CORRESP(NELMAX,RLEVELS)
+      INTEGER         , INTENT(IN)       :: IKLE(NELMAX*3)
+      INTEGER         , INTENT(IN)       :: FINEIKLE(NELMAX*3)
+      DOUBLE PRECISION, INTENT(INOUT)    :: ANALYTICAL(*)
+        END SUBROUTINE
+      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
+      INTERFACE
+        SUBROUTINE USER_BORD
+     &(HBOR,UBOR,VBOR,TBOR,U,V,H,
+     & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
+     & XNEBOR,YNEBOR,NPOIN,NPTFR,NPTFR2,TEMPS,NDEBIT,NCOTE,NVITES,
+     & NTRAC,NTRACE,NFRLIQ,NUMLIQ,KENT,KENTU,PROVEL,MASK,MESH,EQUA,
+     & NOMIMP)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: NPOIN,NPTFR,NDEBIT,NCOTE,NVITES,NTRACE
+      INTEGER, INTENT(IN) :: KENT,KENTU,NFRLIQ,NTRAC,NPTFR2
+      INTEGER, INTENT(IN) :: PROVEL(*)
+      INTEGER, INTENT(INOUT) :: LIHBOR(NPTFR),LIUBOR(NPTFR2)
+      INTEGER, INTENT(IN) :: NUMLIQ(NPTFR),NBOR(NPTFR2)
+      DOUBLE PRECISION, INTENT(IN) :: TEMPS
+      DOUBLE PRECISION, INTENT(IN) :: ZF(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: XNEBOR(NPTFR),YNEBOR(NPTFR)
+      CHARACTER(LEN=20), INTENT(IN)   :: EQUA
+      CHARACTER(LEN=144), INTENT(IN)  :: NOMIMP
+      DOUBLE PRECISION, INTENT(INOUT) :: UBOR(NPTFR2,2),VBOR(NPTFR2,2)
+      DOUBLE PRECISION, INTENT(INOUT) :: HBOR(NPTFR)
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: H,U,V,TRA05,TRA06,TBOR
+      TYPE(BIEF_OBJ), INTENT(IN)      :: MASK,LITBOR
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CONDIN
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CONDIN_H
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CONDIN_TRAC
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CONDIN_UV
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CORFON
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CORPOR
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CORSTR
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_DEBSCE
+     &(TIME, I, DISCE, DEBSCE)
+      IMPLICIT NONE
+      DOUBLE PRECISION, INTENT(IN) :: TIME,DISCE(*)
+      INTEGER         , INTENT(IN) :: I
+      DOUBLE PRECISION, INTENT(INOUT) :: DEBSCE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_DEF_ZONES
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_FLOT
+     &(XFLOT,YFLOT,NFLOT,NFLOT_MAX,X,Y,IKLE,NELEM,NELMAX,NPOIN,
+     & TAGFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NPOIN,NIT,NFLOT_MAX,LT
+      INTEGER, INTENT(IN)             :: NELEM,NELMAX
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
+      INTEGER, INTENT(INOUT)          :: NFLOT
+      INTEGER, INTENT(INOUT)          :: TAGFLO(NFLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ELTFLO(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),AT
+      DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: YFLOT(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHPFLO(3,NFLOT_MAX)
+      TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_HREF
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_NOMVAR_TELEMAC2D
+     &(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC,N_NAMES_PRIV,
+     & NAMES_PRIVE,SECCURRENTS,NADVAR,NAMES_ADVAR)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)              :: NPERIAF,NTRAC,N_NAMES_PRIV
+      INTEGER, INTENT(IN)              :: NADVAR
+      CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(*),TEXTPR(*)
+      CHARACTER(LEN=8),  INTENT(INOUT) :: MNEMO(*)
+      CHARACTER(LEN=32), INTENT(IN)    :: NAMETRAC(*),NAMES_PRIVE(4)
+      CHARACTER(LEN=32), INTENT(IN)    :: NAMES_ADVAR(*)
+      LOGICAL, INTENT(IN)              :: SECCURRENTS
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_PRERES_TELEMAC2D
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_Q
+     &(I, Q)
+      IMPLICIT NONE
+      INTEGER         , INTENT(IN) :: I
+      DOUBLE PRECISION, INTENT(INOUT) :: Q
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_SL
+     &(I , N, SL)
+      INTEGER, INTENT(IN) :: I,N
+      DOUBLE PRECISION, INTENT(INOUT) :: SL
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_TRSCE
+     &(TIME, I, ITRAC, TRSCE)
+      IMPLICIT NONE
+      DOUBLE PRECISION, INTENT(IN) :: TIME
+      INTEGER         , INTENT(IN) :: I,ITRAC
+      DOUBLE PRECISION, INTENT(INOUT) :: TRSCE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_UTIMP_TELEMAC2D
+     &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
+      IMPLICIT NONE
+      DOUBLE PRECISION, INTENT(IN) :: ATL
+      INTEGER, INTENT(IN) :: LTL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
 !
       END MODULE INTERFACE_TELEMAC2D
 

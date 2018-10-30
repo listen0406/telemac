@@ -7,14 +7,8 @@
 ! TELEMAC2D   V6P1                                   21/08/2010
 !***********************************************************************
 !
-!brief    DEFINES ZONES IN THE MESH. THE RESULT MUST BE :
-!+
-!+            NZONE : THE NUMBER OF ZONES,
-!+
-!+            ZONE : STRUCTURE OF SIZE NPOIN STATING THE ZONE NUMBER
-!+                       OF EVERY POINT.
-!
-!warning  USER SUBROUTINE; DOES NOTHING BY DEFAULT
+!brief    DEPRECATED USE USER_DEF_ZONES INSTEAD KEPT FOR RETOR
+!+        COMPATIBILITY
 !
 !history  J-M HERVOUET
 !+        17/08/2001
@@ -44,18 +38,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     TO BE REMOVED IF IMPLEMENTED FOR A SPECIFIC CASE
-!     THIS JUST TO WARN IN CASE A USER FORGETS TO DO IT
-!
-      WRITE(LU,*) 'SUBROUTINE DEF_ZONES MUST BE INCLUDED'
-      WRITE(LU,*) 'IN THE FORTRAN FILE TO DEFINE ZONES'
-      CALL PLANTE(1)
-      STOP
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!     NZONE = ???
-!     ZONE%I(I) = ???
+      ! USER FUNTION
+      CALL USER_DEF_ZONES
 !
 !-----------------------------------------------------------------------
 !

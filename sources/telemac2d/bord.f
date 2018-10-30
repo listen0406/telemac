@@ -392,6 +392,13 @@
           VBOR(K+NPTFR,1) =(VBOR(K,1)+VBOR(KP1,1))*0.5D0
         ENDDO
       ENDIF
+
+      CALL USER_BORD
+     &(HBOR,UBOR,VBOR,TBOR,U,V,H,
+     & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
+     & XNEBOR,YNEBOR,NPOIN,NPTFR,NPTFR2,TEMPS,NDEBIT,NCOTE,NVITES,
+     & NTRAC,NTRACE,NFRLIQ,NUMLIQ,KENT,KENTU,PROVEL,MASK,MESH,EQUA,
+     & NOMIMP)
 !
 !-----------------------------------------------------------------------
 !

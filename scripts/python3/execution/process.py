@@ -671,6 +671,8 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
             else:
                 for f in listdir(ori_file):
                     if path.isfile(path.join(ori_file, f)):
+                        if f[0] == '.' or f[-1] == '~':
+                            continue
                         ori_fort.append(path.join(ori_file, f))
         else: raise Exception([\
                   {'name':'process_executable',
@@ -688,6 +690,8 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
                 else:
                     for f in listdir(ori_file):
                         if path.isfile(path.join(ori_file, f)):
+                            if f[0] == '.' or f[-1] == '~':
+                                continue
                             ori_fort.append(path.join(ori_file, f))
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

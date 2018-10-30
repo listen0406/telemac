@@ -88,6 +88,8 @@
 !
         IF(NCOTE.GE.I) THEN
           SL = COTE(I)
+          ! USER FUNCTION
+          CALL USER_SL(I, N, SL)
         ELSE
           WRITE(LU,101) I
 101       FORMAT(1X,/,1X,'SL: MORE PRESCRIBED ELEVATIONS ARE REQUIRED'

@@ -55,7 +55,8 @@
 !history  R.KOPMANN (BAW)
 !+        30/01/2018
 !+        V7P2
-!+   Correct initialisation of all layers and consistency with cas-file by default
+!+   Correct initialisation of all layers and consistency with cas-file
+!+   by default
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NCOUCHES       |-->| NUMBER OF LAYER FOR EACH POINT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -98,25 +99,12 @@
             ES(J,K) = 0.D0
           ENDIF
         ENDDO
-!
-!  TO BE FILLED BY THE USER
-!      NCOUCHES(J) = 10
-!      ES(J,1) = 1.D0
-!      ES(J,2) = 1.D0
-!      ES(J,3) = 1.D0
-!      ES(J,4) = 1.D0
-!      ES(J,5) = 1.D0
-!      ES(J,6) = 1.D0
-!      ES(J,7) = 1.D0
-!      ES(J,8) = 1.D0
-!      ES(J,9) = 1.D0
-!        DO I = 1, NSICLA
-!          DO K = 1, NCOUCHES(J)
-!          AVAIL(J,K,I) = AVA0(I)
-!          ENDDO
-!        ENDDO
-!
       ENDDO
+!
+!-----------------------------------------------------------------------
+!
+      ! USER FUNCTION
+      CALL USER_INIT_COMPO(NCOUCHES)
 !
 !-----------------------------------------------------------------------
 !
@@ -144,4 +132,3 @@
 !
       RETURN
       END
-

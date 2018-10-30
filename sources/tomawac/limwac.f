@@ -223,46 +223,15 @@
 !     ===========================================================
 !
         IF(SPEULI) THEN
-!
-!        EXEMPLE DE MODIFICATION DE FRA - A MODIFIER SUIVANT VOTRE CAS
-!        EXAMPLE OF MODIFICATION OF FRA - TO BE MODIFIED DEPENDING
-!        ON YOUR CASE
-!
-!        ALLOCATE(TRAV(1:NF))
-!
-!        DO IFREQ=1,NF
-!          IF(FREQ(IFF).LT.FPIC) THEN
-!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(-2.03D0)
-!          ELSE
-!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(1.04D0)
-!          ENDIF
-!        ENDDO
-!
-!        DO IPLAN=1,NPLAN
-!           DTETA=TETA(IPLAN)-TETA1
-!           IF((TETA(IPLAN)-TETA1).GT.DEUPI/2.D0) THEN
-!              DTETA=DEUPI-DTETA
-!           ENDIF
-!           DO IFF=1,NF
-!              FRA(IPLAN)=1.D0/SQRT(DEUPI)*TRAV(IFF)*
-!     *                       EXP(-DTETA**2/(2.D0*TRAV(IFF)**2))
-!              DO IPTFR=1,NPTFR
-!                FBOR(IPTFR,IPLAN,IFF)= SPEC(IFF)*FRA(IPLAN)
-!              ENDDO
-!           ENDDO
-!        ENDDO
-!        DEALLOCATE(TRAV)
-!
-!        PARTIE A SUPPRIMER SI ON FAIT DES MODIFICATIONS
-!        DELETE THESE LINES IF MODIFICATIONS HAVE BEEN IMPLEMENTED
-!
-        WRITE(LU,*) '*****  ERROR LIMWAC  ******'
-        WRITE(LU,*)
-     &    ' YOU DID NOT MODIFY THE BOUNDARY SPECTRUM WHEREAS '
-        WRITE(LU,*) ' YOU ASK FOR THAT '
-        CALL PLANTE(1)
-        STOP
-      ENDIF
+          CALL USER_LIMIT_SPECTRUM
+     &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
+     & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
+     & SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
+     & TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
+     & FMTBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
+     & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR,
+     & IMP_FILE)
+        ENDIF
 !
 !     ===========================================================
 !     END OF USER MODIFICATIONS
@@ -297,6 +266,15 @@
           ENDIF
         ENDDO
       ENDIF
+      ! USER FUNCTION
+      CALL USER_LIMWAC
+     &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
+     & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
+     & SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
+     & TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
+     & FMTBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
+     & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR,
+     & IMP_FILE)
 !
 !-----------------------------------------------------------------------
 !
