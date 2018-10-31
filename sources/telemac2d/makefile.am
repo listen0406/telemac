@@ -46,7 +46,11 @@ valro.f  vistur.f vit.f     \
 source_moment.f \
 aksain.f cosasa.f spalallcl.f spalallin.f spalart_allmaras.f vistursa.f \
 volfin.f vusce.f vvsce.f wall_friction.f wetdry.f wrihyd.f zeropsi.f zerophi.f  zslope.f \
-deall_telemac2d.f nestor_t2d_interface.f t2d_wac_cpl_update.f read_source_data.f
+deall_telemac2d.f nestor_t2d_interface.f t2d_wac_cpl_update.f read_source_data.f \
+user_analytical_solution.f user_bord.f user_condin.f user_condin_h.f user_condin_trac.f \
+user_condin_uv.f user_corfon.f user_corpor.f user_corstr.f user_debsce.f user_def_zones.f \
+user_flot.f user_href.f user_nomvar_telemac2d.f user_preres_telemac2d.f user_q.f user_sl.f \
+user_trsce.f user_utimp_telemac2d.f
 
 LIBS=\
 		 $(DEST)/lib/libsisyphe.a \

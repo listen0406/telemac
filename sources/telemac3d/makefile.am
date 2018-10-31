@@ -29,7 +29,10 @@ viscos.f           vissma.f   vitchu.f   vit3.f \
 wave_equation.f    wchind.f   wcturb.f   wstarw.f   wstar.f \
 user_bord3d.f condi3dh.f condi3duvw.f  condi3dtrac.f  condi3dkep.f  condi3dp.f \
 telemac3d_init.f deall_telemac3d.f t3d_wac_cpl_update.f \
-sapicl.f sacl3.f sousa.f viscsa.f cstsa.f saini.f
+sapicl.f sacl3.f sousa.f viscsa.f cstsa.f saini.f \
+user_bord3d.f user_condi3d_h.f user_condi3d_kep.f user_condi3d_p.f user_condi3d_trac.f \
+user_condi3d_uvw.f user_flot3d.f user_limi3d.f user_mesh_transf.f user_preres_telemac3d.f \
+user_sl3.f user_t3d_corfon.f user_utimp.f
 
 
 LIBS=\

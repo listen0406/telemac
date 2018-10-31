@@ -53,7 +53,14 @@ cvsp_make_actlay.f cvsp_p.f \
 cvsp_rm_fraction.f cvsp_write_profile.f layers_p.f \
 cvsp_output_init.f lecdon_split_outputpoints.f \
 bedload_wilcock_crowe.f \
-deall_sisyphe.f
+deall_sisyphe.f \
+user_condim_sisyphe.f \
+user_conlit.f \
+user_init_compo.f \
+user_init_compo_coh.f \
+user_noerod.f \
+user_predes.f \
+user_qsform.f
 
 LIBS= \
 			$(DEST)/lib/libnestor.a \
