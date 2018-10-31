@@ -64,8 +64,8 @@
       IF(MOD(LT,GRAPRD).EQ.0) THEN
         NRFO = T3D_FILES(T3DRFO)%LU
         IF(LT.NE.0) THEN
-           WRITE(NRFO,1003) 'TIME',INT(AT),'  CREATED ',
-     &           DT*FLUXTOTCUM,' S = ',MASSE_WATER,' M3'
+          WRITE(NRFO,1003) 'TIME',INT(AT),'  CREATED ',
+     &          DT*FLUXTOTCUM,' S = ',MASSE_WATER,' M3'
         ENDIF
       ENDIF
       IF(LT.EQ.NIT) THEN
@@ -83,13 +83,13 @@
             WRITE(1846986,*) 'MASS'
             MASS_T_0 = MASSE%R(6) ! NOT MASINI%R(6)=0...
             WRITE(1846986,1003) 'TIME',INT(0),'  CREATED ',
-     &           DT*FLUCUM%R(6),' S = ',MASS_T_0,' M3'
+     &            DT*FLUCUM%R(6),' S = ',MASS_T_0,' M3'
             CLOSE(1846986)
           ELSEIF(MOD(LT,GRAPRD).EQ.0) THEN
             OPEN(UNIT=1846986,FILE='../tracer.txt',
      &           POSITION='append')
             WRITE(1846986,1003) 'TIME',INT(AT),'  CREATED ',
-     &           DT*FLUCUM%R(6),' S = ',MASSE%R(6),' M3'
+     &            DT*FLUCUM%R(6),' S = ',MASSE%R(6),' M3'
             CLOSE(1846986)
           ENDIF
           IF(LT.EQ.NIT) THEN
