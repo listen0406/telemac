@@ -48,9 +48,9 @@
      &       .LE.50.D0) THEN
             !KENT = 5; I.E. IMPOSED FLOW RATE
             !KENTU = 6; I.E. IMPOSED VELOCITY
-            LIUBOF%I(IPOIN2) = 5 ! AT THE MOMENT KENT DOES NOT WORK
-            LIVBOF%I(IPOIN2) = 5 ! AT THE MOMENT KENT DOES NOT WORK
-            LIWBOF%I(IPOIN2) = 5 ! AT THE MOMENT KENT DOES NOT WORK
+            LIUBOF%I(IPOIN2) = KENT
+            LIVBOF%I(IPOIN2) = KENT
+            LIWBOF%I(IPOIN2) = KENT
             NLIQBED%I(IPOIN2) = 1
           ENDIF
         ENDDO
