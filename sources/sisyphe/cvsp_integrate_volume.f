@@ -27,12 +27,16 @@
 !+        V6P3, V7P2
 !+        improved stability
 !
+!history  R. KOPMANN
+!+        2018
+!+        V7P2
+!+        max. number of fractions
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !| I              |<--| INDEX OF A FRACTION IN VERTICAL SORTING PROFILE
 !| Z_HIGH         |<--| HIGHER DEPTH COORDINATE
 !| Z_LOW          |<--| LOWER  DEPTH COORDINATE
-!| A1...A10       |<--| INTEGRATED VOLUMES PER FRACTION
+!| A1...A_NSICLA  |<--| INTEGRATED VOLUMES PER FRACTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE,
@@ -49,7 +53,7 @@
       INTEGER,          INTENT(IN)  :: I
       DOUBLE PRECISION, INTENT(IN)  :: Z_HIGH
       DOUBLE PRECISION, INTENT(IN)  :: Z_LOW
-      DOUBLE PRECISION, INTENT(OUT) :: A(10)
+      DOUBLE PRECISION, INTENT(OUT) :: A(NSICLA)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
