@@ -237,7 +237,7 @@ Four keywords can be used to parameterize the representation of diffraction in \
 
  In \tomawac three wind generation models and a linear wave growth model are available (see section 4.2.3.2 for details).
 
- If the keyword \textit{WIND GENERATION} is set to 0, no wind input will be taken into account. If, on the other hand, a strictly positive value (1, 2, \dots ) is chosen, the corresponding wind input formulation will be taken into account.
+ If the keyword \textit{WIND GENERATION} is set to 0, no wind input will be taken into account. If, on the other hand, a strictly positive value is chosen, the corresponding wind input formulation will be taken into account.
 
  \underline{ The Janssen formulation} is activated using the value 1 for the WIND GENERATION keyword. Janssen's formulation requires several additional data, specified by the following keywords:
  
@@ -290,7 +290,7 @@ As a general rule, the default values for these keywords shall not be modified.
 
  In \tomawac two whitecapping dissipation models are available (see section 4.2.3.2 for details).
 
- If the integer keyword \textit{WHITE CAPPING DISSIPATIO} is set to 0, this source term will be ignored. If a strictly positive value (1, 2, \dots ) is selected, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{WHITE CAPPING DISSIPATIO} is set to 0, this source term will be ignored. If a strictly positive value is selected, the corresponding formulation will be taken into account.
 
  \underline{  The Komen's formulation} corresponds to the value 1 of the \textit{WHITE CAPPING DISSIPATION} keyword. This formulation requires two complementary data, specified by the following keywords:   
 
@@ -318,7 +318,7 @@ As a general rule, the default values for these keywords shall not be modified.
 
 \paragraph{ Bottom friction dissipation}
 
- If the integer keyword \textit{BOTTOM FRICTION DISSIPATION} is set to 0, this source term will be ignored. If a strictly positive value (1, 2, \dots ) is chosen, the corresponding formulation will be taken into account. This source term is only taken account if the keyword \textit{INFINITE DEPTH} is set to "FALSE".
+ If the integer keyword \textit{BOTTOM FRICTION DISSIPATION} is set to 0, this source term will be ignored. If a strictly positive value is chosen, the corresponding formulation will be taken into account. This source term is only taken account if the keyword \textit{INFINITE DEPTH} is set to "FALSE".
 
  The only formulation implemented is from Hasselmann (see section 4.2.3.4 for details) This formulation is specified by setting the \textit{BOTTOM FRICTION DISSIPATION} keyword to 1. This formulation requires the specification of the keyword:
 
@@ -331,7 +331,7 @@ As a general rule, the default values for these keywords shall not be modified.
 
  Three non-linear quadruplet interactions models are available in \tomawac (see in section 4.2.3.6). The non-linear quadruplet interactions are activated through the keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} in the steering file; the keyword can take four values.
 
- If the integer keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} is set to 0, this source term will not be taken into account. If a strictly positive value (1, 2, ...) is chosen, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} is set to 0, this source term will not be taken into account. If a strictly positive value is chosen, the corresponding formulation will be taken into account.
 
  \underline{  The DIA method} (formulation from \cite{Hasselmann1985_1}) corresponds to the value 1 for the \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} keyword. This formulation does not require any additional data to be specified by the user.
 
@@ -372,7 +372,7 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
 \paragraph{ Wave breaking dissipation}
 
- If the integer keyword \textit{DEPTH-INDUCED BREAKING DISSIPATION} is taken as 0, this source term will be ignored. If a strictly positive value (1, 2, \dots ) is chosen, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{DEPTH-INDUCED BREAKING DISSIPATION} is taken as 0, this source term will be ignored. If a strictly positive value is chosen, the corresponding formulation will be taken into account.
 
  Four formulations have been implemented (see section 4.2.3.5 for details):
 
@@ -436,7 +436,7 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
 \paragraph{ Triad interactions}
 
- If the integer keyword \textit{TRIAD INTERACTIONS} is set to 0, this source term will be ignored. If a strictly positive value (1, 2, ...) is specified, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{TRIAD INTERACTIONS} is set to 0, this source term will be ignored. If a strictly positive value is specified, the corresponding formulation will be taken into account.
 
  Two formulations (see section 4.2.3.7) have been implemented.
 

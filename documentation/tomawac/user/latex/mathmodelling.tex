@@ -1142,7 +1142,7 @@ m_{0} =\int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \;  F(f_{r} ,\thet
 \bequ \label{eq:defsigmabis }
 \bar{\sigma }=\left(\frac{1}{m_{0} } \int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \; \frac{1}{\sigma } \;  F(f_{r} ,\theta )\; df_{r} \; d\theta \right)^{-1}
 \eequ
-\bequ \label{eq:defkbis }
+\bequ \label{eq:defkbis}
 \bar{k}=\left(\frac{1}{m_{0} } \int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \; \frac{1}{\sqrt{k} } \;  F(f_{r} ,\theta )\; df_{r} \; d\theta \right)^{-2} 
 \eequ
  Where $\tilde{C}_{D} $is the vegetation drag coefficient, $b_{v}[m]$  is the stem diameter of cylinder (plant), $N_{v} [-]$ is the number of plants per square meter and $\alpha $is the ratio between vegetation height and water depth.
@@ -1155,7 +1155,7 @@ The propagation of wave over a porous medium implies some dissipation. The dispe
 \label{eq:disipdipersion}
 \Gamma - x \tanh( \beta x ) - \Phi\tanh( \alpha x ) [ x - \Gamma \tanh( \beta x ) ] = 0
 \eequ
-where $x=Kh$ a dimensionless complex wave number, $\Gamma=\sigma^2h/g$ the relative wave frequency, $\Phi=\epsilon/(s-if)$ the dissipation factor, $\alpha h $ the thickness of the porous layer, $h$ the water depth, $g$ the acceleration due to gravity, $\epsilon$ the porosity of the permeable material, $s$ the inertial coefficient, $f$ the linear friction coefficient and $\beta=1-\alpha$.  If $\Gamma$, $\Phi$ and $\alpha$ are known, it can be shown that the solution of equation \ref{eq:disipdipersion} gives the sink term of the equations used by \tomawac under the form.  
+where $x=Kh$ a dimensionless complex wave number, $\Gamma=\sigma^2h/g$ the relative wave frequency, $\alpha h $ the thickness of the porous layer, $h$ the water depth, $g$ the acceleration due to gravity, $\Phi=\tau/(s-if)$ the dissipation factor, $s$ the inertial coefficient $s=1+C_a(1-\tau)/\tau$, with $\tau$ the porosity rate and $C_a$ the damping mass coefficient, $f$ the linear friction coefficient and $\beta=1-\alpha$.  If $\Gamma$, $\Phi$ and $\alpha$ are known, it can be shown that the solution of equation \ref{eq:disipdipersion} gives the sink term of the equations used by \tomawac under the form.  
 \bequ
 \label{eq:sinkporous}
 Q_{porous} = -2 K_{i}\tilde{C}_g F(f,\theta )
@@ -1164,3 +1164,5 @@ where $K_{i}$ is the imaginary part of the complex solution of the equation \ref
 velocity. 
 
 Solving \ref{eq:disipdipersion} is not so easy but in \cite{Chang2006}, the authors proposed a method based on taylor developpements that solves it. That is what is implemented in \tomawac
+
+An approximation is done with the calculation of the group velocity in that case, we calculate it considering that the depth is $\beta h$. which is in between the velocity for a depth of $h$ and the real velocity of a porous media which would be difficult to calculate.  
