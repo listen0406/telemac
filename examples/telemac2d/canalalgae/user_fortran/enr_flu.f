@@ -1,7 +1,7 @@
       MODULE PNTS_MESURE
-C**********************************************************************
-C DECLARATION OF VARIABLES USED TO RECORD THE FLOW
-C**********************************************************************
+!**********************************************************************
+! DECLARATION OF VARIABLES USED TO RECORD THE FLOW
+!**********************************************************************
       INTEGER         ,PARAMETER      :: NY_PR=101
       INTEGER         ,PARAMETER      :: NX_PR=7
       DOUBLE PRECISION                :: X_PROF(NX_PR,NY_PR)
@@ -9,7 +9,7 @@ C**********************************************************************
       INTEGER                         :: ELEM_PROF(NX_PR,NY_PR)
       DOUBLE PRECISION                :: DET_PROF(3,NX_PR,NY_PR)
       INTEGER                         :: PROC_PROF(NX_PR,NY_PR)
-C
+!
       DOUBLE PRECISION                :: U_MES(NX_PR,NY_PR)
       DOUBLE PRECISION                :: V_MES(NX_PR,NY_PR)
       DOUBLE PRECISION                :: K_MES(NX_PR,NY_PR)
@@ -19,72 +19,73 @@ C
 
 
 
-C                       ************************
+!                       ************************
                         SUBROUTINE ENR_FLU
-C                       *************************
-C
+!                       *************************
+!
      *(IKLE,N_NODE)
-C
-C***********************************************************************
-C  ANTOINE JOLY
-C
-C***********************************************************************
-C
-C SUBROUTINE USED TO RECORD FLUID VELOCITY PROFILES
-C
-C-----------------------------------------------------------------------
-C                             ARGUMENTS
-C .________________.____.______________________________________________.
-C |      NOM       |MODE|                   ROLE                       |
-C |________________|____|______________________________________________|
-C |________________|____|______________________________________________|
-C MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-C
-C-----------------------------------------------------------------------
-C
-C APPELE PAR : TELMAC
-C
-C SOUS-PROGRAMME APPELE : NEANT
-C
-C***********************************************************************
-C
+!
+!***********************************************************************
+!  ANTOINE JOLY
+!
+!***********************************************************************
+!
+! SUBROUTINE USED TO RECORD FLUID VELOCITY PROFILES
+!
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________.____.______________________________________________.
+! |      NOM       |MODE|                   ROLE                       |
+! |________________|____|______________________________________________|
+! |________________|____|______________________________________________|
+! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!
+!-----------------------------------------------------------------------
+!
+! APPELE PAR : TELMAC
+!
+! SOUS-PROGRAMME APPELE : NEANT
+!
+!***********************************************************************
+!
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D,ONLY:X,Y,LT,NELEM,MESH,UCONV,VCONV,AK,
      *                                EP,H
       USE PNTS_MESURE
-C
+!
       IMPLICIT NONE
-C IMPORT MESH VARIABLES
+! IMPORT MESH VARIABLES
       INTEGER         ,INTENT(IN)     :: N_NODE
       INTEGER         ,INTENT(IN)     :: IKLE(NELEM,N_NODE)
-C VARIABLES USED TO FIND ELEMENT VALUES OF THE MESUREMENT POINT
+! VARIABLES USED TO FIND ELEMENT VALUES OF THE MESUREMENT POINT
       INTEGER                         :: IELEM,N1,N2,N3
       DOUBLE PRECISION                :: DET1,DET2,DET3
       DOUBLE PRECISION                :: A,B
-C VARIABLES USED TO INTERPOLATE FLUID VARIABLES
+! VARIABLES USED TO INTERPOLATE FLUID VARIABLES
       DOUBLE PRECISION                :: LAMBDA1,LAMBDA2,LAMBDA3
       DOUBLE PRECISION,DIMENSION(:),POINTER:: U
       DOUBLE PRECISION,DIMENSION(:),POINTER:: V
       DOUBLE PRECISION,DIMENSION(:),POINTER:: K
       DOUBLE PRECISION,DIMENSION(:),POINTER:: EPS
       DOUBLE PRECISION,DIMENSION(:),POINTER:: H2
-C VARIABLES USED IN LOOPS
+! VARIABLES USED IN LOOPS
       INTEGER                         :: IX,IY,IPROC
-C TEMPORARY VARIABLES
+! TEMPORARY VARIABLES
       CHARACTER(LEN=30)               :: TEMP
       INTEGER                         :: IOS
       INTEGER                         :: I_TEMP
+      INTEGER ID_1,ID_2,ID_3
       U=>UCONV%R
       V=>VCONV%R
       K=>AK%R
       EPS=>EP%R
       H2=>H%R
-C***********************************************************************
-C
-C-----------------------------------------------------------------------
-C DEFINE THE MESUREMENT POINTS
-C-----------------------------------------------------------------------
+!***********************************************************************
+!
+!-----------------------------------------------------------------------
+! DEFINE THE MESUREMENT POINTS
+!-----------------------------------------------------------------------
       IF(LT.EQ.0)THEN
         DO IX=1,NX_PR
           DO IY=1,NY_PR
@@ -95,14 +96,14 @@ C-----------------------------------------------------------------------
            IF(IX.EQ.5)X_PROF(IX,IY)=3.D0
            IF(IX.EQ.6)X_PROF(IX,IY)=4.D0
            IF(IX.EQ.7)X_PROF(IX,IY)=5.D0
-C
+!
            Y_PROF(IX,IY)=REAL(IY-1)*2.D0/REAL(NY_PR-1)
            IF(IY.EQ.1)Y_PROF(IX,IY)=0.01D0
            IF(IY.EQ.NY_PR)Y_PROF(IX,IY)=1.99D0
 
            PROC_PROF(IX,IY)=-1
            ELEM_PROF(IX,IY)=-1
-C
+!
             DO IELEM=1,NELEM
               N1=IKLE(IELEM,1)
               N2=IKLE(IELEM,2)
@@ -127,9 +128,9 @@ C
           END DO
         END DO
       END IF
-C-----------------------------------------------------------------------
-C INTERPOLATE FLUID VARIABLES AT MEASUREMENT POINTS
-C-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
+! INTERPOLATE FLUID VARIABLES AT MEASUREMENT POINTS
+!-----------------------------------------------------------------------
       IF(LT.GT.0)THEN
         DO IX=1,NX_PR
           DO IY=1,NY_PR
@@ -156,25 +157,26 @@ C-----------------------------------------------------------------------
             END IF
           END DO
         END DO
-C-----------------------------------------------------------------------
-C COMMUNICATE WITH OTHER PROCESSORS IN PARRALLEL
-C-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
+! COMMUNICATE WITH OTHER PROCESSORS IN PARRALLEL
+!-----------------------------------------------------------------------
 ! WRITE THE VALUES IN TEMPORARY FILES
         IF(NCSIZE.GT.1) THEN
           IF(IPID.NE.0)THEN
             WRITE(TEMP,'(A,I3.3,A)')'./prof_cour_temp_p',IPID,'.txt'
-            OPEN(1,FILE=TEMP,FORM='UNFORMATTED')
-            WRITE(1)0
+            CALL GET_FREE_ID(ID_1)
+            OPEN(ID_1,FILE=TEMP,FORM='UNFORMATTED')
+            WRITE(ID_1)0
             DO IX=1,NX_PR
               DO IY=1,NY_PR
                 IF(PROC_PROF(IX,IY).EQ.IPID)THEN
-                  WRITE(1)IX,IY
-                  WRITE(1)U_MES(IX,IY),V_MES(IX,IY),K_MES(IX,IY),
-     *                  EPS_MES(IX,IY),H_MES(IX,IY)
+                  WRITE(ID_1)IX,IY
+                  WRITE(ID_1)U_MES(IX,IY),V_MES(IX,IY),K_MES(IX,IY),
+     &                       EPS_MES(IX,IY),H_MES(IX,IY)
                 END IF
               END DO
             END DO
-            CLOSE(1)
+            CLOSE(ID_1)
           END IF
 ! SYNCHRONISE THE PROCESSORS
           CALL P_SYNC()
@@ -182,50 +184,53 @@ C-----------------------------------------------------------------------
           IF(IPID.EQ.0)THEN
             DO IPROC=1,NCSIZE-1
               WRITE(TEMP,'(A,I3.3,A)')'./prof_cour_temp_p',IPROC,'.txt'
-              OPEN(2,FILE=TEMP,FORM='UNFORMATTED')
-              READ(2)I_TEMP
+              CALL GET_FREE_ID(ID_2)
+              OPEN(ID_2,FILE=TEMP,FORM='UNFORMATTED')
+              READ(ID_2)I_TEMP
               IOS=0
               DO WHILE(IOS.EQ.0)
-                READ(2,IOSTAT=IOS)IX,IY
+                READ(ID_2,IOSTAT=IOS)IX,IY
                 IF(IOS.NE.0)EXIT
-                READ(2)U_MES(IX,IY),V_MES(IX,IY),K_MES(IX,IY),
-     *                  EPS_MES(IX,IY),H_MES(IX,IY)
+                READ(ID_2)U_MES(IX,IY),V_MES(IX,IY),K_MES(IX,IY),
+     &                    EPS_MES(IX,IY),H_MES(IX,IY)
               END DO
-              CLOSE(2)
+              CLOSE(ID_2)
             END DO
           END IF
         END IF
       END IF
-C-----------------------------------------------------------------------
-C WRITE THE RESULT FILE
-C-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
+! WRITE THE RESULT FILE
+!-----------------------------------------------------------------------
       IF(LT.GT.0.AND.IPID.EQ.0)THEN
-        OPEN(3,FILE='../profils_cour_tel.txt')
-C WRITE THE HEADER
-        WRITE(3,*) '# canal_chatou.f'
-        WRITE(3,*) '# k=10*k'
-        WRITE(3,*) '# eps=25*eps'
+        CALL GET_FREE_ID(ID_3)
+        OPEN(ID_3,FILE='../profils_cour_tel.txt')
+! WRITE THE HEADER
+        WRITE(ID_3,*) '# canal_chatou.f'
+        WRITE(ID_3,*) '# k=10*k'
+        WRITE(ID_3,*) '# eps=25*eps'
  21     FORMAT(A,I1,A,1X)
         DO IX=1,NX_PR
-          WRITE(3,21,ADVANCE='NO') 'u_plus_x_',IX,'_tel'
-          WRITE(3,21,ADVANCE='NO') 'k_plus_x_',IX,'_tel'
-          WRITE(3,21,ADVANCE='NO') 'eps_plus_x_',IX,'_tel'
-          WRITE(3,21,ADVANCE='NO') 'y_',IX,'_tel'
+          WRITE(ID_3,21,ADVANCE='NO') 'u_plus_x_',IX,'_tel'
+          WRITE(ID_3,21,ADVANCE='NO') 'k_plus_x_',IX,'_tel'
+          WRITE(ID_3,21,ADVANCE='NO') 'eps_plus_x_',IX,'_tel'
+          WRITE(ID_3,21,ADVANCE='NO') 'y_',IX,'_tel'
         END DO
-        WRITE(3,'(1X)')
-C WRITE THE RESULTS
+        WRITE(ID_3,'(1X)')
+! WRITE THE RESULTS
  22     FORMAT(F12.6)
         DO IY=1,NY_PR
           DO IX=1,NX_PR
-            WRITE(3,22,ADVANCE='NO')X_PROF(IX,IY)+U_MES(IX,IY)
-            WRITE(3,22,ADVANCE='NO')X_PROF(IX,IY)+K_MES(IX,IY)*10.D0
-            WRITE(3,22,ADVANCE='NO')X_PROF(IX,IY)+EPS_MES(IX,IY)*25.D0
-            WRITE(3,22,ADVANCE='NO')Y_PROF(IX,IY)
+            WRITE(ID_3,22,ADVANCE='NO')X_PROF(IX,IY)+U_MES(IX,IY)
+            WRITE(ID_3,22,ADVANCE='NO')X_PROF(IX,IY)+K_MES(IX,IY)*10.D0
+            WRITE(ID_3,22,ADVANCE='NO')X_PROF(IX,IY)
+     &                                +EPS_MES(IX,IY)*25.D0
+            WRITE(ID_3,22,ADVANCE='NO')Y_PROF(IX,IY)
           END DO
-          WRITE(3,'(1X)')
+          WRITE(ID_3,'(1X)')
         END DO
+        CLOSE(ID_3)
       END IF
-      CLOSE(3)
-C
+!
       RETURN
       END SUBROUTINE ENR_FLU
