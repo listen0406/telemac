@@ -51,59 +51,59 @@
    <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_thacker-charac.cas"
        title="thacker scalar mode"
        outrefs="mass.txt"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_thacker-charac.cas"
        title="thacker parallel mode"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_thacker-nerd.cas"
        title="thacker scalar mode"
    />
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_thacker-nerd.cas"
        title="thacker parallel mode"
    />
-   <action xref="5"
+   <action xref="vnv_5"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_thacker-eria.cas"
        title="thacker scalar mode"
    />
-   <action xref="6"
+   <action xref="vnv_6"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_thacker-eria.cas"
        title="thacker parallel mode"
    />
-   <action xref="7"
+   <action xref="vnv_7"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_thacker-cin1.cas"
        title="thacker scalar mode"
    />
-   <action xref="8"
+   <action xref="vnv_8"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_thacker-cin1.cas"
        title="thacker parallel mode"
    />
 
-   <action xref="9"
+   <action xref="vnv_9"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_thacker-hllc.cas"
        title="thacker scalar mode"
    />
-   <action xref="10"
+   <action xref="vnv_10"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_thacker-hllc.cas"
        title="thacker parallel mode"
    />
-   <action xref="11"
+   <action xref="vnv_11"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_thacker-waf.cas"
        title="thacker scalar mode"
@@ -111,7 +111,7 @@
 
 <!-- Check on Reference File (only the NERD case)~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="3:T2DRES" />
+      <v1 vars=":map" target="vnv_3:T2DRES" />
       <v2 vars=":map" target="f2d_thacker.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -119,8 +119,8 @@
 
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="3:T2DRES" />
-      <v5 vars=":map" target="4:T2DRES" />
+      <v4 vars=":map" target="vnv_3:T2DRES" />
+      <v5 vars=":map" target="vnv_4:T2DRES" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v6,[0.07,0.02,2e-4,2e-4,1e-8])" />
@@ -148,25 +148,25 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <!-- Extract for point plot -->
     <cast xref="save:tVar" config="oneofall" time="[0:-1]" >
-      <TH1 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="1:T2DRES" />
-      <TH2 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="3:T2DRES" />
-      <TH3 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="5:T2DRES" />
-      <TH4 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="7:T2DRES" />
-      <TH5 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="9:T2DRES" />
-      <TH6 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="11:T2DRES" />
-      <TH7 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="1:T2DRES" />
-      <TU1 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="1:T2DRES" />
-      <TU2 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="3:T2DRES" />
-      <TU3 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="5:T2DRES" />
-      <TU4 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="7:T2DRES" />
-      <TU5 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="9:T2DRES" />
-      <TU6 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="11:T2DRES" />
-      <TV1 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="1:T2DRES" />
-      <TV2 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="3:T2DRES" />
-      <TV3 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="5:T2DRES" />
-      <TV4 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="7:T2DRES" />
-      <TV5 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="9:T2DRES" />
-      <TV6 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="11:T2DRES" />
+      <TH1 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_1:T2DRES" />
+      <TH2 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_3:T2DRES" />
+      <TH3 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_5:T2DRES" />
+      <TH4 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_7:T2DRES" />
+      <TH5 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_9:T2DRES" />
+      <TH6 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_11:T2DRES" />
+      <TH7 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_1:T2DRES" />
+      <TU1 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_1:T2DRES" />
+      <TU2 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_3:T2DRES" />
+      <TU3 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_5:T2DRES" />
+      <TU4 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_7:T2DRES" />
+      <TU5 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_9:T2DRES" />
+      <TU6 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_11:T2DRES" />
+      <TV1 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_1:T2DRES" />
+      <TV2 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_3:T2DRES" />
+      <TV3 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_5:T2DRES" />
+      <TV4 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_7:T2DRES" />
+      <TV5 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_9:T2DRES" />
+      <TV6 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_11:T2DRES" />
     </cast>
 
 
@@ -341,12 +341,12 @@ def dump_analytical_solution(file,x,y):
        <look color="black" linestyle="--" label="Analytical" linewidth="1.5"/>
    </deco>
    <plot xref="test_figure1d" type="1d:history" time="[0:-1]" config="oneofall" deco="figure1d">
-      <layer vars="water depth:line" target="1:T2DRES" extract="(1.5;1.5)" deco="deco1"/>
-      <layer vars="water depth:line" target="3:T2DRES" extract="(1.5;1.5)" deco="deco2"/>
-      <layer vars="water depth:line" target="5:T2DRES" extract="(1.5;1.5)" deco="deco3"/>
-      <layer vars="water depth:line" target="7:T2DRES" extract="(1.5;1.5)" deco="deco4"/>
-      <layer vars="water depth:line" target="9:T2DRES" extract="(1.5;1.5)" deco="deco5"/>
-      <layer vars="water depth:line" target="11:T2DRES" extract="(1.5;1.5)" deco="deco6"/>
+      <layer vars="water depth:line" target="vnv_1:T2DRES" extract="(1.5;1.5)" deco="deco1"/>
+      <layer vars="water depth:line" target="vnv_3:T2DRES" extract="(1.5;1.5)" deco="deco2"/>
+      <layer vars="water depth:line" target="vnv_5:T2DRES" extract="(1.5;1.5)" deco="deco3"/>
+      <layer vars="water depth:line" target="vnv_7:T2DRES" extract="(1.5;1.5)" deco="deco4"/>
+      <layer vars="water depth:line" target="vnv_9:T2DRES" extract="(1.5;1.5)" deco="deco5"/>
+      <layer vars="water depth:line" target="vnv_11:T2DRES" extract="(1.5;1.5)" deco="deco6"/>
       <layer vars=":line" target="analytical_solution.csv" deco="deco7"/>
    </plot>
 

@@ -109,59 +109,59 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_balzano-charac.cas"
        title="balzano scalar mode"
        outrefs="mass.txt"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_balzano-charac.cas"
        title="balzano parallel mode"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_balzano-nerd.cas"
        title="balzano scalar mode"
    />
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_balzano-nerd.cas"
        title="balzano parallel mode"
    />
-   <action xref="5"
+   <action xref="vnv_5"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_balzano-eria.cas"
        title="balzano scalar mode"
    />
-   <action xref="6"
+   <action xref="vnv_6"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_balzano-eria.cas"
        title="balzano parallel mode"
    />
-   <action xref="7"
+   <action xref="vnv_7"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_balzano-cin1.cas"
        title="balzano scalar mode"
    />
-   <action xref="8"
+   <action xref="vnv_8"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_balzano-cin1.cas"
        title="balzano parallel mode"
    />
 
-   <action xref="9"
+   <action xref="vnv_9"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_balzano-hllc.cas"
        title="balzano scalar mode"
    />
-   <action xref="10"
+   <action xref="vnv_10"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_balzano-hllc.cas"
        title="balzano parallel mode"
    />
- <!--   <action xref="11"
+ <!--   <action xref="vnv_11"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_balzano-waf.cas"
        title="balzano scalar mode"
@@ -189,220 +189,220 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
    </plot1d>
 
    <plot1d xref="../img/SL_reservoir" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(3600.;600.)" deco="figure1d_2"  >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/SL_reservoir.csv" deco="deco7"/>
    </plot1d>
 
    <plot1d xref="../img/U_reservoir" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(3600.;600.)" deco="figure1d_4"  >
-     <layer vars="velocity u:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="velocity u:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="velocity u:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="velocity u:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="velocity u:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="velocity u:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="velocity u:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="velocity u:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="velocity u:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="velocity u:line" target="vnv_9:T2DRES" deco="deco5"/>
    </plot1d>
 
    <plot1d xref="../img/SL_downstream" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(8000.;600.)"   deco="figure1d_2" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/SL_downstream.csv" deco="deco7"/>
    </plot1d>
 
    <plot1d xref="../img/U_downstream" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(8000.;600.)"   deco="figure1d_4" >
-     <layer vars="velocity u:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="velocity u:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="velocity u:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="velocity u:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="velocity u:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="velocity u:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="velocity u:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="velocity u:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="velocity u:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="velocity u:line" target="vnv_9:T2DRES" deco="deco5"/>
    </plot1d>
 
    <plot1d xref="../img/SL_downstream_CHAR" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(8000.;600.)"   deco="figure1d_2" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
      <layer vars="free surface:line" target="DATA/SL_downstream.csv" deco="deco7"/>
    </plot1d>
    <plot1d xref="../img/SL_downstream_NERD" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(8000.;600.)"   deco="figure1d_2" >
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
      <layer vars="free surface:line" target="DATA/SL_downstream.csv" deco="deco7"/>
    </plot1d>
    <plot1d xref="../img/SL_downstream_ERIA" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(8000.;600.)"   deco="figure1d_2" >
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
      <layer vars="free surface:line" target="DATA/SL_downstream.csv" deco="deco7"/>
    </plot1d>
    <plot1d xref="../img/SL_downstream_KIN1" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(8000.;600.)"   deco="figure1d_2" >
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
      <layer vars="free surface:line" target="DATA/SL_downstream.csv" deco="deco7"/>
    </plot1d>
    <plot1d xref="../img/SL_downstream_HLLC" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(8000.;600.)"   deco="figure1d_2" >
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/SL_downstream.csv" deco="deco7"/>
    </plot1d>
 
    <plot1d xref="../img/SL_downstream_2" type="history" config="together" time="[0:-1]" size="(10;10)" extract="(10000.;600.)"   deco="figure1d_2" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/SL_downstream.csv" deco="deco7"/>
    </plot1d>
 
    <plot1d xref="../img/SL_0" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[0]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
    <plot1d xref="../img/SL_2500" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[1]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
    <plot1d xref="../img/SL_5000" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[2]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
    <plot1d xref="../img/SL_7500" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[3]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
    <plot1d xref="../img/SL_57500" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[23]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
    <plot1d xref="../img/SL_60000" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[24]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
    <plot1d xref="../img/SL_62500" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[25]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
 
    <plot1d xref="../img/SL_65000" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[26]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
    <plot1d xref="../img/SL_67500" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[27]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
    <plot1d xref="../img/SL_70000" type="v-section" size="(10;10)" config="together" extract="(0.;600.)(13800.;600.)" time="[28]"  deco="figure1d" >
-     <layer vars="free surface:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="free surface:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="free surface:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="free surface:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="free surface:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="free surface:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="free surface:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="free surface:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="free surface:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="free surface:line" target="vnv_9:T2DRES" deco="deco5"/>
      <layer vars="free surface:line" target="DATA/analytical.csv" deco="deco7"/>
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
    <plot1d xref="../img/U_65000" type="v-section" size="(15;9)" config="together" extract="(0.;600.)(13800.;600.)" time="[26]"  deco="figure1d_3" >
-     <layer vars="velocity u:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="velocity u:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="velocity u:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="velocity u:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="velocity u:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="velocity u:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="velocity u:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="velocity u:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="velocity u:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="velocity u:line" target="vnv_9:T2DRES" deco="deco5"/>
    </plot1d>
    <plot1d xref="../img/U_67500" type="v-section" size="(15;9)" config="together" extract="(0.;600.)(13800.;600.)" time="[27]"  deco="figure1d_3" >
-     <layer vars="velocity u:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="velocity u:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="velocity u:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="velocity u:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="velocity u:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="velocity u:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="velocity u:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="velocity u:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="velocity u:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="velocity u:line" target="vnv_9:T2DRES" deco="deco5"/>
    </plot1d>
    <plot1d xref="../img/U_70000" type="v-section" size="(15;9)" config="together" extract="(0.;600.)(13800.;600.)" time="[28]"  deco="figure1d_3" >
-     <layer vars="velocity u:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="velocity u:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="velocity u:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="velocity u:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="velocity u:line" target="9:T2DRES" deco="deco5"/>
+     <layer vars="velocity u:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="velocity u:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="velocity u:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="velocity u:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="velocity u:line" target="vnv_9:T2DRES" deco="deco5"/>
    </plot1d>
 
 
 <!-- **************** TREATMENTS************** -->
     <cast xref="save:v" config="oneofall" time="[26]" >
-      <SL1 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="1:T2DRES" />
-      <SL2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="3:T2DRES" />
-      <SL3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="5:T2DRES" />
-      <SL4 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="7:T2DRES" />
-      <SL5 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="9:T2DRES" />
-    <!--  <SL6 vars="free surface:line" target="11:T2DRES" />-->
-      <bottom vars="bottom:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="1:T2DRES" />
+      <SL1 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_1:T2DRES" />
+      <SL2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_3:T2DRES" />
+      <SL3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_5:T2DRES" />
+      <SL4 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_7:T2DRES" />
+      <SL5 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_9:T2DRES" />
+    <!--  <SL6 vars="free surface:line" target="vnv_11:T2DRES" />-->
+      <bottom vars="bottom:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_1:T2DRES" />
     </cast>
 
     <cast xref="save:v_2" config="oneofall" time="[27]" >
-      <SL1_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="1:T2DRES" />
-      <SL2_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="3:T2DRES" />
-      <SL3_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="5:T2DRES" />
-      <SL4_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="7:T2DRES" />
-      <SL5_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="9:T2DRES" />
-    <!--  <SL6 vars="free surface:line" target="11:T2DRES" />-->
+      <SL1_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_1:T2DRES" />
+      <SL2_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_3:T2DRES" />
+      <SL3_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_5:T2DRES" />
+      <SL4_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_7:T2DRES" />
+      <SL5_2 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_9:T2DRES" />
+    <!--  <SL6 vars="free surface:line" target="vnv_11:T2DRES" />-->
    </cast>
 
     <cast xref="save:v_3" config="oneofall" time="[28]" >
-      <SL1_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="1:T2DRES" />
-      <SL2_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="3:T2DRES" />
-      <SL3_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="5:T2DRES" />
-      <SL4_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="7:T2DRES" />
-      <SL5_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="9:T2DRES" />
-    <!--  <SL6 vars="free surface:line" target="11:T2DRES" />-->
+      <SL1_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_1:T2DRES" />
+      <SL2_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_3:T2DRES" />
+      <SL3_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_5:T2DRES" />
+      <SL4_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_7:T2DRES" />
+      <SL5_3 vars="free surface:line" extract="(0.;600.)(13800.;600.)" type="1d:v-section" target="vnv_9:T2DRES" />
+    <!--  <SL6 vars="free surface:line" target="vnv_11:T2DRES" />-->
    </cast>
 
    <cast xref="errAnaly" config="oneofall" type="2d:" time="[-1]" >
@@ -421,8 +421,8 @@ def errAnaly(SLs,analyFile, ErrFileName, status) :
         for i in range(npoin1d):
             SL[s].append(SLs[s].values[0][0][0][i])
 
-    xAnalytical = np.genfromtxt(analyFile, delimiter=',')[1:,0]
-    sAnalytical = np.genfromtxt(analyFile, delimiter=',')[1:,1]
+    xAnalytical = np.genfromtxt(analyFile, delimiter=',')[vnv_1:,0]
+    sAnalytical = np.genfromtxt(analyFile, delimiter=',')[vnv_1:,1]
 
     errL1 = np.zeros((nschemes))
     errL2 = np.zeros((nschemes))
@@ -500,8 +500,8 @@ def errAnalyP(SLs,analyFile, disc, ErrFileName) :
         for i in range(1,npoin1d,disc):
             SL[s].append(SLs[s].values[0][0][0][i])
 
-    tempX = np.genfromtxt(analyFile, delimiter=',')[1:,0]
-    tempSL = np.genfromtxt(analyFile, delimiter=',')[1:,1]
+    tempX = np.genfromtxt(analyFile, delimiter=',')[vnv_1:,0]
+    tempSL = np.genfromtxt(analyFile, delimiter=',')[vnv_1:,1]
 
     xAnalytical = []
     sAnalytical = []
@@ -617,17 +617,17 @@ def simuTime(RFOs,P_RFOs,outFile) :
 
        </python>
 
-       <RFO1 target="1:T2DRFO" />
-       <RFO2 target="3:T2DRFO" />
-       <RFO3 target="5:T2DRFO" />
-       <RFO4 target="7:T2DRFO" />
-       <RFO5 target="9:T2DRFO" />
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
 
-       <P_RFO1 target="2:T2DRFO" />
-       <P_RFO2 target="4:T2DRFO" />
-       <P_RFO3 target="6:T2DRFO" />
-       <P_RFO4 target="8:T2DRFO" />
-       <P_RFO5 target="10:T2DRFO" />
+       <P_RFO1 target="vnv_2:T2DRFO" />
+       <P_RFO2 target="vnv_4:T2DRFO" />
+       <P_RFO3 target="vnv_6:T2DRFO" />
+       <P_RFO4 target="vnv_8:T2DRFO" />
+       <P_RFO5 target="vnv_10:T2DRFO" />
 
        <simuTime1 vars="simuTime([RFO1,RFO2,RFO3,RFO4,RFO5], [P_RFO1,P_RFO2,P_RFO3,P_RFO4,P_RFO5] ,'TimesSeqPar_schemes.txt')" />
 
@@ -706,18 +706,18 @@ def volumeCons(RFOs,outFile) :
 
        </python>
 
-       <RFO1 target="1:T2DRFO" />
-       <RFO2 target="3:T2DRFO" />
-       <RFO3 target="5:T2DRFO" />
-       <RFO4 target="7:T2DRFO" />
-       <RFO5 target="9:T2DRFO" />
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
        <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3,RFO4,RFO5],'volErrors_schemes.txt')" />
 
-       <P_RFO1 target="2:T2DRFO" />
-       <P_RFO2 target="4:T2DRFO" />
-       <P_RFO3 target="6:T2DRFO" />
-       <P_RFO4 target="8:T2DRFO" />
-       <P_RFO5 target="10:T2DRFO" />
+       <P_RFO1 target="vnv_2:T2DRFO" />
+       <P_RFO2 target="vnv_4:T2DRFO" />
+       <P_RFO3 target="vnv_6:T2DRFO" />
+       <P_RFO4 target="vnv_8:T2DRFO" />
+       <P_RFO5 target="vnv_10:T2DRFO" />
        <volumeCons2 vars="volumeCons([P_RFO1,P_RFO2,P_RFO3,P_RFO4,P_RFO5],'volErrors_schemes_Parallel.txt')" />
 
    </cast>
@@ -791,9 +791,9 @@ def EnergyTime(filesNames, legend, figName, EnergyType) :
 
        </python>
 
-       <EnergyTime1 vars="EnergyTime(['1:energie.txt','3:energie.txt','5:energie.txt','7:energie.txt','9:energie.txt'], ['CHAR','NERD','ERIA','KIN1','HLLC'],'../img/KineticETime.png', 'Kinetic')" />
-       <EnergyTime2 vars="EnergyTime(['1:energie.txt','3:energie.txt','5:energie.txt','7:energie.txt','9:energie.txt'], ['CHAR','NERD','ERIA','KIN1','HLLC'],'../img/PotentialETime.png', 'Potential')" />
-       <EnergyTime3 vars="EnergyTime(['1:energie.txt','3:energie.txt','5:energie.txt','7:energie.txt','9:energie.txt'], ['CHAR','NERD','ERIA','KIN1','HLLC'],'../img/MechanicalETime.png', 'Mechanical')" />
+       <EnergyTime1 vars="EnergyTime(['vnv_1:energie.txt','vnv_3:energie.txt','vnv_5:energie.txt','vnv_7:energie.txt','vnv_9:energie.txt'], ['CHAR','NERD','ERIA','KIN1','HLLC'],'../img/KineticETime.png', 'Kinetic')" />
+       <EnergyTime2 vars="EnergyTime(['vnv_1:energie.txt','vnv_3:energie.txt','vnv_5:energie.txt','vnv_7:energie.txt','vnv_9:energie.txt'], ['CHAR','NERD','ERIA','KIN1','HLLC'],'../img/PotentialETime.png', 'Potential')" />
+       <EnergyTime3 vars="EnergyTime(['vnv_1:energie.txt','vnv_3:energie.txt','vnv_5:energie.txt','vnv_7:energie.txt','vnv_9:energie.txt'], ['CHAR','NERD','ERIA','KIN1','HLLC'],'../img/MechanicalETime.png', 'Mechanical')" />
 
    </cast>
       <!--Non regression ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -801,16 +801,16 @@ def EnergyTime(filesNames, legend, figName, EnergyType) :
 <!-- Store variables for error computation-->
 
     <cast xref="save:v2" config="oneofall" time="[-1]" type="3d:">
-      <new1 vars="water depth:map" target="1:T2DRES" />
-      <new2 vars="water depth:map" target="3:T2DRES" />
-      <new3 vars="water depth:map" target="5:T2DRES" />
-      <new4 vars="water depth:map" target="7:T2DRES" />
-      <new5 vars="water depth:map" target="9:T2DRES" />
-      <Pnew1 vars="water depth:map" target="2:T2DRES" />
-      <Pnew2 vars="water depth:map" target="4:T2DRES" />
-      <Pnew3 vars="water depth:map" target="6:T2DRES" />
-      <Pnew4 vars="water depth:map" target="8:T2DRES" />
-      <Pnew5 vars="water depth:map" target="10:T2DRES" />
+      <new1 vars="water depth:map" target="vnv_1:T2DRES" />
+      <new2 vars="water depth:map" target="vnv_3:T2DRES" />
+      <new3 vars="water depth:map" target="vnv_5:T2DRES" />
+      <new4 vars="water depth:map" target="vnv_7:T2DRES" />
+      <new5 vars="water depth:map" target="vnv_9:T2DRES" />
+      <Pnew1 vars="water depth:map" target="vnv_2:T2DRES" />
+      <Pnew2 vars="water depth:map" target="vnv_4:T2DRES" />
+      <Pnew3 vars="water depth:map" target="vnv_6:T2DRES" />
+      <Pnew4 vars="water depth:map" target="vnv_8:T2DRES" />
+      <Pnew5 vars="water depth:map" target="vnv_10:T2DRES" />
    </cast>
    <cast xref="myPlot" config="oneofall" type="2d:" time="[1]" >
        <python>
@@ -879,16 +879,16 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
 
 
     <cast xref="save:h" config="oneofall" type="2d:" time="[0:-1]">
-      <H1 vars="water depth:map" target="1:T2DRES" />
-      <H2 vars="water depth:map" target="3:T2DRES" />
-      <H3 vars="water depth:map" target="5:T2DRES" />
-      <H4 vars="water depth:map" target="7:T2DRES" />
-      <H5 vars="water depth:map" target="9:T2DRES" />
-      <SL1 vars="free surface:map" target="1:T2DRES" />
-      <SL2 vars="free surface:map" target="3:T2DRES" />
-      <SL3 vars="free surface:map" target="5:T2DRES" />
-      <SL4 vars="free surface:map" target="7:T2DRES" />
-      <SL5 vars="free surface:map" target="9:T2DRES" />
+      <H1 vars="water depth:map" target="vnv_1:T2DRES" />
+      <H2 vars="water depth:map" target="vnv_3:T2DRES" />
+      <H3 vars="water depth:map" target="vnv_5:T2DRES" />
+      <H4 vars="water depth:map" target="vnv_7:T2DRES" />
+      <H5 vars="water depth:map" target="vnv_9:T2DRES" />
+      <SL1 vars="free surface:map" target="vnv_1:T2DRES" />
+      <SL2 vars="free surface:map" target="vnv_3:T2DRES" />
+      <SL3 vars="free surface:map" target="vnv_5:T2DRES" />
+      <SL4 vars="free surface:map" target="vnv_7:T2DRES" />
+      <SL5 vars="free surface:map" target="vnv_9:T2DRES" />
    </cast>
 
 

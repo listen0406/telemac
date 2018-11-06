@@ -19,32 +19,32 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="extract_profil2d_from_3d"
+   <action xref="vnv_extract_profil2d_from_3d"
      do="python3 extract_profil2d_from_3d.py" code="exec"
      target="extract_profil2d_from_3d.py" deprefs="r3d_gouttedo.slf"
      title="Extracting a 2d profile from a 3d result file"
    />
-   <action xref="figure1d_history"
+   <action xref="vnv_figure1d_history"
      do="python3 figure1d_history.py" code="exec"
      target="figure1d_history.py" deprefs="r2d_gouttedo_v1p0.slf"
      title="Simple 1d history figure"
    />
-   <action xref="figure1d_polyline"
+   <action xref="vnv_figure1d_polyline"
      do="python3 figure1d_polyline.py" code="exec"
      target="figure1d_polyline.py" deprefs="r2d_gouttedo_v1p0.slf"
      title="Simple 1d polyline figure"
    />
-   <action xref="figure2d_plan_3d"
+   <action xref="vnv_figure2d_plan_3d"
      do="python3 figure2d_plan_3d.py" code="exec"
      target="figure2d_plan_3d.py" deprefs="r2d_gouttedo_v1p0.slf"
      title="2d figure in a 3d layout"
    />
-   <action xref="figure2d"
+   <action xref="vnv_figure2d"
      do="python3 figure2d.py" code="exec"
      target="figure2d.py" deprefs="r2d_gouttedo_v1p0.slf"
      title="Simple 2d figure"
    />
-   <action xref="figure3d"
+   <action xref="vnv_figure3d"
      do="python3 figure3d.py" code="exec"
      target="figure3d.py" deprefs="r3d_gouttedo.slf"
      title="Simple 3d figure"

@@ -12,12 +12,12 @@
 
 <!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <action xref="read_write"
+   <action xref="vnv_read_write"
       do="python3 read_write.py" code="exec"
 	    target="read_write.py" deprefs="r3d_gouttedo.slf;r2d_gouttedo.slf;geo_gouttedo.med;geo_gouttedo.cli;geo_gouttedo.clm"
       title="Telemac2d api run of gouttedo"
    />
-   <action xref="read_write_format"
+   <action xref="vnv_read_write_format"
       do="python3 read_write_format.py" code="exec"
 	    target="read_write_format.py" deprefs="r3d_gouttedo.slf;r2d_gouttedo.slf;r3d_gouttedo.med;geo_gouttedo.med"
       title="Telemac2d api run of gouttedo"

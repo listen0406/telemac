@@ -10,7 +10,7 @@
       <data title="source" author="C-T.Pham" contact="www.opentelemac.org" />
    </deco>
    <deco xref="Mesh_H">
-      <look 
+      <look
          label_x='X [m]'
          fontsize_x='12'
          label_y='Y [m]'
@@ -23,9 +23,9 @@
       />
    </deco>
    <deco xref="Mesh_V">
-      <look 
-         author="A.REBAI" 
-         aspect="equal" 
+      <look
+         author="A.REBAI"
+         aspect="equal"
          size="(12,12)"
          graph_title="Mesh and Bottom level"
          label_x='X [m]'
@@ -36,10 +36,10 @@
       />
    </deco>
    <deco xref="Velocity_contour">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          size="(12,12)"
-         graph_title="Velocity at mid depth" 
+         graph_title="Velocity at mid depth"
          label_x='X [m]'
          fontsize_x='12'
          label_y='Y [m]'
@@ -51,7 +51,7 @@
       />
    </deco>
    <deco xref="M_Velocity_contour">
-      <look 
+      <look
          cmap="jet"
          size="(12,12)"
          colorbar="True"
@@ -63,14 +63,14 @@
       />
    </deco>
    <deco xref="Velocity_arrow_H">
-      <look 
-         color='gray' 
+      <look
+         color='gray'
          scale='5'
          linewidths='10'
-         key="True" 
-         key_x='0.1' 
-         key_y='-0.1' 
-         key_length='0.1' 
+         key="True"
+         key_x='0.1'
+         key_y='-0.1'
+         key_length='0.1'
          key_label="0.1 m.s$^{-1}$"
          key_color="black"
          labelpos="S"
@@ -78,13 +78,13 @@
       />
    </deco>
    <deco xref="Tra_contour">
-      <look 
+      <look
          size="(12,12)"
          nrows = '3'
          label_x='X [m]'
          fontsize_x='12'
          label_y='Y [m]'
-         fontsize_y='12'  
+         fontsize_y='12'
          axe.nmarge='0.0'
          axe.smarge='0.0'
          axe.emarge='0.0'
@@ -92,7 +92,7 @@
          />
    </deco>
    <deco xref="M_Tra_contour_1">
-      <look 
+      <look
          cmap="jet"
          index = "1"
          graph_title="Tracer 1"
@@ -102,7 +102,7 @@
       />
    </deco>
    <deco xref="M_Tra_contour_2">
-      <look 
+      <look
          cmap="jet"
          index = "2"
          graph_title="Tracer 2"
@@ -112,7 +112,7 @@
       />
    </deco>
    <deco xref="M_Tra_contour_3">
-      <look 
+      <look
          cmap="jet"
          index = "3"
          graph_title="Tracer 3"
@@ -129,13 +129,13 @@
       />
    </deco>
    <deco xref="Tra_contour_V">
-      <look 
+      <look
          size="(12,12)"
          nrows = '3'
          label_x='X [m]'
          fontsize_x='12'
          label_y='Z [m]'
-         fontsize_y='12'  
+         fontsize_y='12'
          y_ratio = '10'
          axe.nmarge='0.0'
          axe.smarge='0.0'
@@ -144,7 +144,7 @@
          />
    </deco>
    <deco xref="M_Tra_contourV_1">
-      <look 
+      <look
          cmap="jet"
          index = "1"
          graph_title="Tracer 1"
@@ -154,7 +154,7 @@
       />
    </deco>
    <deco xref="M_Tra_contourV_2">
-      <look 
+      <look
          cmap="jet"
          index = "2"
          graph_title="Tracer 2"
@@ -164,7 +164,7 @@
       />
    </deco>
    <deco xref="M_Tra_contourV_3">
-      <look 
+      <look
          cmap="jet"
          index = "3"
          graph_title="Tracer 3"
@@ -184,65 +184,65 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_source.cas"
        title="source scalar mode"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_source.cas"
        title="source parallel mode"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_source_nn.cas"
        title="source (given by node numbers) scalar mode"
    />
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_source_nn.cas"
        title="source parallel mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T3DRES" />
+      <v1 vars=":map" target="vnv_1:T3DRES" />
       <v2 vars=":map" target="f3d_source.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1.E-7,1.E-6,1.E-6,1.E-7,1.E-5,1.E-5,1.E-5])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T3DRES" />
+      <v4 vars=":map" target="vnv_2:T3DRES" />
       <v5 vars=":map" target="f3d_source.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[1.E-7,1.E-6,1.E-6,1.E-7,1.E-5,1.E-5,1.E-5])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T3DRES" />
-      <v8 vars=":map" target="2:T3DRES" />
+      <v7 vars=":map" target="vnv_1:T3DRES" />
+      <v8 vars=":map" target="vnv_2:T3DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1.E-7,1.E-6,1.E-6,1.E-7,1.E-5,1.E-5,1.E-5])" />
    </cast>
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
-      <v10 vars=":map" target="3:T3DRES" />
-      <v11 vars=":map" target="1:T3DRES" />
+      <v10 vars=":map" target="vnv_3:T3DRES" />
+      <v11 vars=":map" target="vnv_1:T3DRES" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the result file of ref 1."
          fail="checkval(v12,[1.E-15])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
-      <v13 vars=":map" target="4:T3DRES" />
-      <v14 vars=":map" target="2:T3DRES" />
+      <v13 vars=":map" target="vnv_4:T3DRES" />
+      <v14 vars=":map" target="vnv_2:T3DRES" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the result file of ref 2."
          fail="checkval(v12,[1.E-15])" />
    </cast>
    <cast xref="cas-parall-nn" config="oneofall" time="[-1]" type="2d:">
-      <v16 vars=":map" target="3:T3DRES" />
-      <v17 vars=":map" target="4:T3DRES" />
+      <v16 vars=":map" target="vnv_3:T3DRES" />
+      <v17 vars=":map" target="vnv_4:T3DRES" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run of cases 3-4."
          fail="checkval(v18,[1.E-7,1.E-6,1.E-6,1.E-7,1.E-5,1.E-5,1.E-5])" />
@@ -260,27 +260,27 @@
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
    <plot2d xref="img/Mesh" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="Mesh_H">
-      <layer vars="BOTTOM:mesh" target="1:T3DHYD"/>
+      <layer vars="BOTTOM:mesh" target="vnv_1:T3DHYD"/>
    </plot2d>
    <plot2d xref="img/MeshV" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Mesh_V">
-      <layer vars="ELEVATION:mesh" target="1:T3DRES" extract="(-50;0)(50;0)"/>
+      <layer vars="ELEVATION:mesh" target="vnv_1:T3DRES" extract="(-50;0)(50;0)"/>
    </plot2d>
 
    <plot2d xref="img/velo_vec" config="oneofall" size="(10;15)" type="p-section" time="[5]" deco="Velocity_contour">
-      <layer vars="VELOCITY:map" target="1:T3DRES" extract="[]#[2]" deco="M_Velocity_contour"/>
-      <layer vars="VELOCITY:vector" target="1:T3DRES" extract="[]#[2]" deco="Velocity_arrow_H"/>
+      <layer vars="VELOCITY:map" target="vnv_1:T3DRES" extract="[]#[2]" deco="M_Velocity_contour"/>
+      <layer vars="VELOCITY:vector" target="vnv_1:T3DRES" extract="[]#[2]" deco="Velocity_arrow_H"/>
    </plot2d>
 
    <plot2d xref="img/plumTr_H" config="oneofall" size="(10;15)" type="p-section" deco="Tra_contour"  roi="">
-      <layer vars="TRACER 1:map" target="1:T3DRES" time="[-1]" deco="M_Tra_contour_1"/>
-      <layer vars="TRACER 2:map" target="1:T3DRES" time="[-1]" deco="M_Tra_contour_2"/>
-      <layer vars="TRACER 3:map" target="1:T3DRES" time="[-1]" deco="M_Tra_contour_3"/>
+      <layer vars="TRACER 1:map" target="vnv_1:T3DRES" time="[-1]" deco="M_Tra_contour_1"/>
+      <layer vars="TRACER 2:map" target="vnv_1:T3DRES" time="[-1]" deco="M_Tra_contour_2"/>
+      <layer vars="TRACER 3:map" target="vnv_1:T3DRES" time="[-1]" deco="M_Tra_contour_3"/>
    </plot2d>
-   
+
    <plot2d xref="img/plumTr_V" config="oneofall" size="(10;15)" type="v-section" deco="Tra_contour_V"  roi="">
-      <layer vars="TRACER 1:map" target="1:T3DRES" time="[-1]" extract="(-50;0)(50;0)" deco="M_Tra_contourV_1"/>
-      <layer vars="TRACER 2:map" target="1:T3DRES" time="[-1]" extract="(-50;0)(50;0)" deco="M_Tra_contourV_2"/>
-      <layer vars="TRACER 3:map" target="1:T3DRES" time="[-1]" extract="(-50;0)(50;0)" deco="M_Tra_contourV_3"/>
+      <layer vars="TRACER 1:map" target="vnv_1:T3DRES" time="[-1]" extract="(-50;0)(50;0)" deco="M_Tra_contourV_1"/>
+      <layer vars="TRACER 2:map" target="vnv_1:T3DRES" time="[-1]" extract="(-50;0)(50;0)" deco="M_Tra_contourV_2"/>
+      <layer vars="TRACER 3:map" target="vnv_1:T3DRES" time="[-1]" extract="(-50;0)(50;0)" deco="M_Tra_contourV_3"/>
    </plot2d>
 
 </validation>

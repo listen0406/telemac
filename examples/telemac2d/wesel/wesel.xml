@@ -19,26 +19,26 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_wesel.cas"
        title="wesel scalar mode"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_wesel_pos.cas"
        title="wesel scalar mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T2DRES" />
+      <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_wesel.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T2DRES" />
+      <v4 vars=":map" target="vnv_2:T2DRES" />
       <v5 vars=":map" target="f2d_wesel_pos.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -54,21 +54,21 @@
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="Mesh" size="(10;8)" >
-      <layer vars="bottom:mesh" target="1:T2DGEO" config="oneofall" />
+      <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
    <plot2d xref="Bathy" size="(10;8)" >
-      <layer vars="bottom:map" target="1:T2DRES" config="oneofall" />
+      <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" />
    </plot2d>
    <plot2d xref="FreeSurface_tf" size="(10;8)" >
-      <layer vars="free surface:map" target="1:T2DRES" config="oneofall" time="[-1]" />
+      <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
    <plot2d xref="Velocity_tf" size="(10;8)" >
-      <layer vars="velocity:map" target="1:T2DRES" config="oneofall" time="[-1]" />
+      <layer vars="velocity:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
    <plot2d xref="FreeSurface_tf_pos" size="(10;8)" >
-      <layer vars="free surface:map" target="2:T2DRES" config="oneofall" time="[-1]" />
+      <layer vars="free surface:map" target="vnv_2:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
    <plot2d xref="Velocity_tf_pos" size="(10;8)" >
-      <layer vars="velocity:map" target="2:T2DRES" config="oneofall" time="[-1]" />
+      <layer vars="velocity:map" target="vnv_2:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
 </validation>

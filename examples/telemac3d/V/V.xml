@@ -123,22 +123,22 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_V_tetra.cas"
        title="V scalar mode"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_V_tetra.cas"
        title="V parallel mode"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_V_prism.cas"
        title="V scalar mode"
    />
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_V_prism.cas"
        title="V parallel mode"
@@ -146,43 +146,43 @@
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T3DRES" />
+      <v1 vars=":map" target="vnv_1:T3DRES" />
       <v2 vars=":map" target="f3d_V.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1.E-15])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T3DRES" />
+      <v4 vars=":map" target="vnv_2:T3DRES" />
       <v5 vars=":map" target="f3d_V.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[1.E-15])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T3DRES" />
-      <v8 vars=":map" target="2:T3DRES" />
+      <v7 vars=":map" target="vnv_1:T3DRES" />
+      <v8 vars=":map" target="vnv_2:T3DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1.E-15])" />
    </cast>
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
-      <v10 vars=":map" target="3:T3DRES" />
+      <v10 vars=":map" target="vnv_3:T3DRES" />
       <v11 vars=":map" target="f3d_V_prism.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v12,[1.E-15])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
-      <v13 vars=":map" target="4:T3DRES" />
+      <v13 vars=":map" target="vnv_4:T3DRES" />
       <v14 vars=":map" target="f3d_V_prism.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v15,[1.E-15])" />
    </cast>
    <cast xref="cas-parall34" config="oneofall" time="[-1]" type="2d:">
-      <v16 vars=":map" target="3:T3DRES" />
-      <v17 vars=":map" target="4:T3DRES" />
+      <v16 vars=":map" target="vnv_3:T3DRES" />
+      <v17 vars=":map" target="vnv_4:T3DRES" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[1.E-15])" />
@@ -198,41 +198,41 @@
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
    <plot2d xref="img/Mesh" config="oneofall" size="(12;5)" time="[0]" deco="Bottom_contour" >
-      <layer vars="BOTTOM:map" target="1:T3DHYD" deco="M_Bottom_contour"/>
-      <layer vars="BOTTOM:mesh" target="1:T3DHYD"/>
+      <layer vars="BOTTOM:map" target="vnv_1:T3DHYD" deco="M_Bottom_contour"/>
+      <layer vars="BOTTOM:mesh" target="vnv_1:T3DHYD"/>
    </plot2d>
 
    <plot2d xref="img/MeshV" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="ratio" >
-      <layer vars="elevation Z:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Bottom_contour2"/>
-      <layer vars="elevation Z:mesh" target="1:T3DRES" extract="(250;0)(250;100)"/>
+      <layer vars="elevation Z:map" target="vnv_1:T3DRES" extract="(250;0)(250;100)" deco="M_Bottom_contour2"/>
+      <layer vars="elevation Z:mesh" target="vnv_1:T3DRES" extract="(250;0)(250;100)"/>
    </plot2d>
 
    <plot2d xref="img/init_T_tetra" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
-      <layer vars="temperature:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
+      <layer vars="temperature:map" target="vnv_1:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
    </plot2d>
    <plot2d xref="img/end_T_tetra" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
-      <layer vars="temperature:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
+      <layer vars="temperature:map" target="vnv_1:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
    </plot2d>
 
    <plot2d xref="img/init_T_prism" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
-      <layer vars="temperature:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
+      <layer vars="temperature:map" target="vnv_3:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
    </plot2d>
    <plot2d xref="img/end_T_prism" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
-      <layer vars="temperature:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
+      <layer vars="temperature:map" target="vnv_3:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
    </plot2d>
 
    <plot2d xref="img/init_V_tetra" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
-      <layer vars="VELOCITY W:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
+      <layer vars="VELOCITY W:map" target="vnv_1:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
    </plot2d>
    <plot2d xref="img/end_V_tetra" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
-      <layer vars="VELOCITY W:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
+      <layer vars="VELOCITY W:map" target="vnv_1:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
    </plot2d>
 
    <plot2d xref="img/init_V_prism" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
-      <layer vars="VELOCITY W:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
+      <layer vars="VELOCITY W:map" target="vnv_3:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
    </plot2d>
    <plot2d xref="img/end_V_prism" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
-      <layer vars="VELOCITY W:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
+      <layer vars="VELOCITY W:map" target="vnv_3:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
    </plot2d>
 
 </validation>

@@ -19,23 +19,23 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_estimation_basic.cas"
        title="estimation scalar mode"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_estimation_basic.cas"
        title="estimation scalar mode"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_estimation.cas"
        title="estimation scalar mode"
    />
 <!-- Sequential only case
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_estimation.cas"
        title="estimation parallel mode"
@@ -43,7 +43,7 @@
 -->
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="3:T2DRES" />
+      <v1 vars=":map" target="vnv_3:T2DRES" />
       <v2 vars=":map" target="f2d_estimation.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -55,19 +55,19 @@
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
    <plot1d xref="FreeSurfaceProfiles" type="v-section" config="together" size="(12;5)" >
-      <layer vars="free surface:line" extract="(0;50)(500;50)" target="3:T2DRES" time="[0:-1]" />
+      <layer vars="free surface:line" extract="(0;50)(500;50)" target="vnv_3:T2DRES" time="[0:-1]" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="Mesh" size="(20;5)" >
-      <layer vars="maillage:mesh" target="3:T2DGEO" config="oneofall" />
+      <layer vars="maillage:mesh" target="vnv_3:T2DGEO" config="oneofall" />
    </plot2d>
     <plot2d xref="FreeSurfacetf" size="(20;5)" >
-      <layer vars="free surface:map" target="3:T2DRES" config="oneofall" time="[-1]" />
+      <layer vars="free surface:map" target="vnv_3:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
    <plot2d xref="FreeSurfacet5" size="(20;5)" >
-      <layer vars="free surface:map" target="3:T2DRES" config="oneofall" time="[5]" />
+      <layer vars="free surface:map" target="vnv_3:T2DRES" config="oneofall" time="[5]" />
    </plot2d>
 
 </validation>
