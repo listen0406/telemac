@@ -39,7 +39,7 @@
         ENDDO
 ! BEGINNING OF SPECIFIC TO THIS CASE
         DO I=1,NPOIN3
-           TA%ADR(1)%P%R(I) = 10.D0+Z(I)/1.3D0
+          TA%ADR(1)%P%R(I) = 10.D0+Z(I)/1.3D0
         ENDDO
 ! END OF PART SPECIFIC TO THIS CASE
       ENDIF

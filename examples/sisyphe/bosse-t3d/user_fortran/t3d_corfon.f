@@ -83,12 +83,10 @@
       TYPE (BIEF_OBJ),  INTENT(IN)    :: S
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-! cas test de la bosse
+!
+      INTEGER I
       DOUBLE PRECISION  PI
-!------------------------------------------------------------------
-      INTEGER K,I
       LOGICAL MAS
-      DOUBLE PRECISION J !PENTE HYDRAULIQUE
 !
 !-----------------------------------------------------------------------
 !
@@ -104,16 +102,17 @@
 !
 !-----------------------------------------------------------------------
 !
-!  Bosse à t=0
+!     BOSSE A T=0
 !
       PI=3.141592653589793D0
       DO I=1,NPOIN2
         ZF(I) = 0.D0
         IF (MESH2D%X%R(I).GE.2.D0.AND.MESH2D%X%R(I).LE.10.D0) THEN
-           ZF(I)=.1D0*DSIN(PI*(MESH2D%X%R(I)-2.D0)/8.D0)**2
-        END IF
+          ZF(I)=0.1D0*SIN(PI*(MESH2D%X%R(I)-2.D0)/8.D0)**2
+        ENDIF
       ENDDO
 !
+!-----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE T3D_CORFON
+      END

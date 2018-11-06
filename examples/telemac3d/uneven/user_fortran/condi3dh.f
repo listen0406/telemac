@@ -89,7 +89,7 @@
         X0=80.D0
 !
         DO IPOIN2=1,NPOIN2
-          HV1=SQRT(3.D0/4.D0*WH/WX**3.0D0)*(X(IPOIN2)-X0)
+          HV1=SQRT(3.D0/4.D0*WH/WX**3)*(X(IPOIN2)-X0)
           HV2=2.D0/(EXP(HV1)+EXP(-HV1))
           H%R(IPOIN2)=H%R(IPOIN2) + WH*HV2**2
         ENDDO
