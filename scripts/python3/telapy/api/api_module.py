@@ -344,6 +344,14 @@ class ApiModule(object):
                     file_fmt = get_file_format(key, cas)
                     self.logger.debug('%d: starting gretel for %s',
                                       self.rank, ffile)
+                    part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, 0)
+                    if not path.exists(part_file):
+                        self.logger.info(\
+                            "File {} does not seems to exist not"\
+                            "running gretel\n If you changed the name of the"\
+                            "file from the one in the steering file you need"\
+                            "to run gretel manually")
+                        continue
                     self._error = self.api_inter.run_gretel(\
                             self.my_id, geo_file, geo_fmt,
                             cli_file, ffile, file_fmt,
