@@ -1678,6 +1678,7 @@ def main(module=None):
          description=('''\n
 runcode is the execution launcher for all TELEMAC modules.\n
 where module can be:\n
+   mascaret    the 1D hydrodyanmic / tracer / water quality solver
    telemac2d   the 2D hydrodyanmic / tracer / water quality solver
    telemac3d   the 3D hydrodynamic / tracer / water quality solver
    artemis     the phase resolving wave solver
@@ -1691,7 +1692,7 @@ where module can be:\n
 1:    => runcode.py telemac2d -s t2d.cas
 ---------'''))
       parser.add_argument( "module", default=None, \
-         choices=['telemac2d','telemac3d','artemis','tomawac','stbtel','postel3d','sisyphe','partel','estel3d'] )
+         choices=['telemac2d','telemac3d','mascaret','artemis','tomawac','stbtel','postel3d','sisyphe','partel','estel3d'] )
    else:
       parser = ArgumentParser(\
          formatter_class=RawDescriptionHelpFormatter,
