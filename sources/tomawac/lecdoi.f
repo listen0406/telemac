@@ -275,7 +275,7 @@
         ! Check if all the variables are found for record2
         DO J=1,3
           IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-            WRITE(LU,*) 'LECDON: VARIABLE ',NAME1GB,' NOT FOUND'
+            WRITE(LU,*) 'LECDOI: VARIABLE ',NAME1GB,' NOT FOUND'
             WRITE(LU,*) NAMEFR(J),' OR ',NAMEGB(J)
             CALL PLANTE(1)
             STOP
@@ -305,17 +305,20 @@
 !         READS A CURRENT FIELD
           TROUVE(1)=.TRUE.
           TROUVE(2)=.TRUE.
+          NVAR=2
           CALL COUUTI(X,Y,NPOIN2,NDON,FFORMAT,NBOR,NPTFR,AT,DDC,TV1,TV2,
      &                F11,F21,F12,F22)
         ELSEIF(CHDON(1:1).EQ.'V') THEN
 !         READS A WIND FIELD
           TROUVE(1)=.TRUE.
           TROUVE(2)=.TRUE.
+          NVAR=2
           CALL VENUTI(X,Y,NPOIN2,NDON,FFORMAT,NBOR,NPTFR,AT,DDC,TV1,TV2,
      &                F11,F21,F12,F22)
         ELSEIF(CHDON(1:1).EQ.'H') THEN
 !         READS A DEPTH FIELD
           TROUVE(3)=.TRUE.
+          NVAR=1
           CALL MARUTI(X,Y,NPOIN2,NDON,FFORMAT,NBOR,NPTFR,AT,DDC,TV1,TV2,
      &                F31,F32)
         ELSE

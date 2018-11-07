@@ -133,12 +133,10 @@
 !COUPLAGE : verification des conditions pour le couplage
 !           TELEMAC-TOMAWAC
 !
-      IF(DEBUG.GT.0) THEN
-        WRITE(LU,*) 'ENTERING TOMAWAC, WITH T_TEL=',
-     &    CPL_WAC_DATA%AT_TEL,
-     &    'NIT_TEL',CPL_WAC_DATA%NIT_TEL,'DONTEL',DONTEL
-      ENDIF
       IF(PART.EQ.WAC_CPL_INIT.OR.PART.EQ.WAC_CPL_RUN) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'ENTERING TOMAWAC, WITH T_TEL=',
+     &    CPL_WAC_DATA%AT_TEL,
+     &    'NIT_TEL',CPL_WAC_DATA%NIT_TEL
         IF(MAREE.OR.COUSTA.OR.DONTEL) THEN
            WRITE(LU,*) ''
            WRITE(LU,*) '***************************************'
@@ -185,7 +183,7 @@
 !
       IF((WAC_FILES(LEOWXY)%NAME(1:1).NE.' ').AND.
      &   (PART.EQ.WAC_FULL_RUN.OR.PART.EQ.WAC_CPL_INIT.OR.
-     &     PART.EQ.WAC_API_INIT.OR.PART.EQ.WAC_API_RUN))THEN
+     &     PART.EQ.WAC_API_INIT))THEN
         IF(DEBUG.GT.0)
      &  WRITE(LU,*)'CALLING READ_SPECTRA_COORDS FOR PRINTOUT'
         CALL READ_SPECTRA_COORDS(WAC_FILES(LEOWXY)%LU,
@@ -201,7 +199,7 @@
 !
       IF((WAC_FILES(LEOIXY)%NAME(1:1).NE.' ').AND.
      &   (PART.EQ.WAC_FULL_RUN.OR.PART.EQ.WAC_CPL_INIT.OR.
-     &     PART.EQ.WAC_API_INIT.OR.PART.EQ.WAC_API_RUN))THEN
+     &     PART.EQ.WAC_API_INIT))THEN
         IF(DEBUG.GT.0)
      &  WRITE(LU,*)'CALLING READ_SPECTRA_COORDS FOR IMPOSED SPECTRA'
         CALL READ_SPECTRA_COORDS(WAC_FILES(LEOIXY)%LU,
@@ -225,7 +223,7 @@
       ENDIF ! PART.LE.2
 !
 !COUPLAGE TELEMAC-TOMAWAC
-      IF(PART.NE.WAC_CPL_INIT) THEN
+      IF(PART.NE.WAC_CPL_INIT.AND.PART.NE.WAC_API_INIT) THEN
 !
 !Preparation au couplage : on calcule le nombre de cycle
 ! de la boucle en temps, selon la duree du pas de temps dans
@@ -264,6 +262,7 @@
 !  11 C BOUCLE EN TEMPS PRINCIPALE.
 !=====C============================
 !
+      IF(DEBUG.GT.0) WRITE(LU,*) 'TIME LOOP BEGINNING'
       DO LT_WAC=1,NIT
 !
 !------------------------------------------------------------------
@@ -308,7 +307,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRETE'
       ENDIF
 !LT1=MAX((LT/LAM)*LAM,2) : DO NOT SEE WHY STARTING AT 2 ...
-      IF (MAREE.OR.COURAN) LT1=1+(LT/LAM)*LAM
+      IF (MAREE.OR.COURAN) LT1=(LT/LAM)*LAM
 !         IF(MAREE) THEN
 !   !       JMH 08/02/20013 : THIS WAS DONE TO ADD AFTER THE
 !   !       ELEVATION READ IN CORMAR. NOW WE READ DIRECTLY THE DEPTH
@@ -465,7 +464,7 @@
      &  K_1P2M, K_1P3P, K_1P3M, K_1M2P,K_1M2M,K_1M3P, K_1M3M, IDCONF,
      &  TB_V14, TB_V24, TB_V34, TB_TPM,TB_TMP,TB_FAC, MDIA,   IANMDI,
      &  COEMDI, NVWIN,  DIAGHF, VEGETATION,   SDSCU,  CDSCUR, CBAJ,
-     &  SLIFBR%I,SFBOR%R)
+     &  LIFBOR,FBOR)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
       ENDIF
 !

@@ -80,14 +80,14 @@
       <v2 vars=":map" target="fom_fetch_lim_id.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[3e-7, 2e-5, 8e-6, 1e-10, 1e-10, 5e-8, 1e-10, 5e-8, 1e-10, 1e-6, 1e-6])" />
+         fail="checkval(v3,[5e-7, 2e-5, 8e-6, 1e-10, 1e-10, 5e-8, 1e-10, 5e-8, 1e-10, 1e-6, 1e-6])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="2:WACRES" />
       <v5 vars=":map" target="fom_fetch_lim_id.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[3e-7, 2e-5, 8e-6, 1e-10, 1e-10, 5e-8, 1e-10, 5e-8, 1e-10, 5e-7, 1e-6])" />
+         fail="checkval(v6,[5e-7, 2e-5, 8e-6, 1e-10, 1e-10, 5e-8, 1e-10, 5e-8, 1e-10, 5e-7, 1e-6])" />
    </cast>
    <cast xref="cas-parall12" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="1:WACRES" />
@@ -122,14 +122,14 @@
       <v20 vars=":map" target="fom_fetch_lim_test4.slf" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v21,[0.05, 0.3, 0.6, 1e-10, 1e-10, 0.006, 0.007, 0.002, 1e-10, 0.05, 0.07])" />
+         fail="checkval(v21,[0.05, 0.31, 0.7, 1e-10, 1e-10, 0.006, 0.007, 0.002, 1e-10, 0.053, 0.07])" />
    </cast>
    <cast xref="cas-parall5" config="oneofall" time="[-1]" type="2d:">
       <v46 vars=":map" target="5:WACRES" />
       <v47 vars=":map" target="5p:WACRES" />
       <v48 vars="mapdiff(v46,v47)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v48,[0.04,0.3,0.2,1e-10,1e-10,0.003,0.02,0.002,1e-10,0.03,0.06])" />
+         fail="checkval(v48,[0.04,0.3,0.3,1e-10,1e-10,0.004,0.02,0.002,1e-10,0.03,0.06])" />
    </cast>
 
    <cast xref="ref-6" config="oneofall" time="[-1]" type="2d:">
