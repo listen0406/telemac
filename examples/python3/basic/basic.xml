@@ -35,7 +35,7 @@
 <!-- ************************** SAVE VARIABLES  ************************** -->
 <!-- Specific variable at specific time-->
  <cast xref="save:H" config="oneofall" type="2d:" time="[2]" >
-   <U_3D_2 vars="velocity u:map" target="result3D.slf" />
+   <U_3D_2 vars="velocity u:map" type="3d:" target="result3D.slf" />
    <Z_3D vars="elevation Z:map" type="3d:" target="result3D.slf" />
    <U_2D_2 vars="water depth:map" target="result2D.slf" />
  </cast>
@@ -44,13 +44,13 @@
 <!-- plot vertical profile of variable in specific (X;Y) point -->
    <cast xref="plotProfile" config="oneofall" type="2d:" time="[-1]" >
        <python>
-def plotProfile(VAR3D, Z3D, X, Y, nplan, figName) :
+def plotProfile(var3d, z3d, X, Y, nplan, figName) :
     import numpy as np
     import matplotlib.pyplot as plt
     from os import mkdir
 
-    xMesh=VAR3D.support[0]
-    yMesh=VAR3D.support[1]
+    xMesh=var3d.support[0]
+    yMesh=var3d.support[1]
     npoin = len(xMesh)
 
     #FIND NEAREST POINT IN MESH TO X;Y
@@ -74,9 +74,9 @@ def plotProfile(VAR3D, Z3D, X, Y, nplan, figName) :
     Z = np.zeros((nplan))
 
     for iplan in range(nplan):
-        k=iplan*npoin+iNear
-        V[iplan] = VAR3D.values[0][0][k]
-        Z[iplan] = Z3D.values[0][0][k]
+        k=iplan*(npoin//nplan)+iNear
+        V[iplan] = var3d.values[0][0][k]
+        Z[iplan] = z3d.values[0][0][k]
     #########################################################
 
     ########################Plot Data########################

@@ -56,7 +56,7 @@ import os
 def estimation(CHESTR):
     YObs = [5.000000000000000000e-01, 7.517873224063527093e-01,             7.517873219825667030e-01, 7.517873219442824384e-01,             7.517873221409325790e-01, 7.517873218929342904e-01]
     YObs = np.asmatrix(np.ravel(YObs)).T # six observations
-    Fx = study.HX(CHESTR[0]) # Telemac computation with new friction coefficient
+    Fx = study.h_x(CHESTR[0]) # Telemac computation with new friction coefficient
     Res = np.linalg.norm(YObs -Fx) # The norm evaluation
     return np.array(Res)
 
@@ -73,7 +73,10 @@ os.chdir(HOMETEL + '/examples/telemac2d/estimation')
 # In[ ]:
 
 #  Telemac 2d files
-studyFiles={'t2d.f'   :'user_fortran',            't2d.cas' :'t2d_estimation_basic.cas',            'f2d.slf' :'f2d_estimation.slf',            't2d.geo' :'geo_estimation.slf' }
+studyFiles={'t2d.f'   :'user_fortran',
+            't2d.cas' :'t2d_estimation_basic.cas',
+            'f2d.slf' :'f2d_estimation.slf',
+            't2d.geo' :'geo_estimation.slf' }
 
 
 # In[ ]:
@@ -110,7 +113,7 @@ mypb = newop.Newop()
 # initialize the optimizer with : goal function, number of variables and associated bounds
 error = mypb.initialize(estimation, nvar, vbounds)
 # launch optimization with initial guess and a maximum number of processors for parallelism
-val = mypb.optimize(x0, nproc=3)
+val = mypb.optimize(x0, nproc=1)
 
 
 # In[ ]:

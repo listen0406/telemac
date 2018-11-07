@@ -9,7 +9,7 @@ try:
 except ImportError:
     print("Hermes api not available doing nothing")
     sys.exit(0)
-from telapy.api.hermes import TelemacFile
+from telapy.api.hermes import HermesFile
 from os import path
 
 def read_write(mesh_file, fformat, outformat, compare=True):
@@ -22,12 +22,12 @@ def read_write(mesh_file, fformat, outformat, compare=True):
     @param outformat Output format
     """
     print("Opening MED file {}".format(mesh_file))
-    myfile = TelemacFile(mesh_file, fformat, 'r')
+    myfile = HermesFile(mesh_file, fformat, 'r')
 
     root, ext = path.splitext(mesh_file)
     mesh_file2 = 'hermes-'+root+'-from-'+fformat.lower()+ext
     print("Opening Serafin file {}".format(mesh_file2))
-    myfile2 = TelemacFile(mesh_file2, outformat, 'w')
+    myfile2 = HermesFile(mesh_file2, outformat, 'w')
 
     print("Importing data")
     myfile2.import_from(myfile)
@@ -37,7 +37,7 @@ def read_write(mesh_file, fformat, outformat, compare=True):
     del myfile
     del myfile2
 
-    myfile2 = TelemacFile(mesh_file2, outformat, 'r')
+    myfile2 = HermesFile(mesh_file2, outformat, 'r')
     str_file2 = str(myfile2)
 
     # Both file should contain the same data

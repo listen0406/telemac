@@ -104,7 +104,10 @@ class TelemacFile(HermesFile):
         Returns varnames value
         """
         if self._varnames is None:
-            self._varnames, self._varunits = self.get_data_var_list()
+            tmp_varnames, tmp_varunits = self.get_data_var_list()
+            # Removing spaces at the end of the names/units
+            self._varnames = [var.strip() for var in tmp_varnames]
+            self._varunits = [var.strip() for var in tmp_varunits]
 
         return self._varnames
 
@@ -205,7 +208,7 @@ class TelemacFile(HermesFile):
         """
         if self._nelem2 is None:
             if self.nplan > 1:
-                self._nelem2 = self.nelem3/(self.nplan-1)
+                self._nelem2 = self.nelem3//(self._nplan-1)
             else:
                 self._nelem2 = self.nelem3
 
@@ -250,12 +253,12 @@ class TelemacFile(HermesFile):
     @property
     def ikle2(self):
         """
-        Returns datetime value
+        Returns ikle2 value
         """
         if self._ikle2 is None:
             if self.nplan > 1:
                 self._ikle2 = np.compress(np.repeat([True, False], self.ndp2),
-                                          self.ikle3[0:self._nelem2], axis=1)
+                                          self.ikle3[0:self.nelem2], axis=1)
             else:
                 self._ikle2 = self.ikle3
 
@@ -379,7 +382,7 @@ class TelemacFile(HermesFile):
             var_name = self.varnames[ivar]
             res.append(self.get_data_value(var_name, frame))
 
-        return np.array(res)
+        return np.asarray(res)
 
     def get_values(self, time):
         """

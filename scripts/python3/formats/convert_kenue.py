@@ -29,20 +29,20 @@ class Ins2shp(InS):
         InS.__init__(self, file_name)
 
     def put_content(self, file_name):
-        f = shapefile.Writer()
+        f = shapefile.Writer(target=file_name)
         f.field('id', 'C', '40')
         i = 0                     # attributes starts at one
         for poly in self.poly:
             if self.type[i] == 1:
-                f.poly(shapeType=5, parts=[poly])
+                f.poly([poly])
             else:
-                f.poly(shapeType=3, parts=[poly])
+                f.line([poly])
             atrs = []
             for k in self.atrbut:
                 atrs.append(self.atrbut[k][i])
             f.record(*atrs)
             i += 1
-        f.save(path.basename(path.splitext(file_name)[0]))
+        f.close()
         return
 
 # _____             ________________________________________________

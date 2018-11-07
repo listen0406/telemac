@@ -23,12 +23,11 @@
        title="breach scalar mode"
    />
    <action xref="vnv_2"
-       do="translate;run;cas;princi"
-       set='SOLVEUR=9|PARALLEL PROCESSORS=4'
+       do="translate;run;cas;princi" ncsize="4"
+       set='SOLVEUR=9'
        code="artemis" target="art_breach.cas"
        title="breach scalar mode"
    />
-
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 

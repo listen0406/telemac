@@ -73,7 +73,7 @@ def get_ncsize(cas, dico, frgb):
     """
 
     # ~~ check keyword ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    value, defaut = get_key_word('PROCESSEURS PARALLELES', cas, dico, frgb)
+    value, defaut = get_key_word('PARALLEL PROCESSORS', cas, dico, frgb)
     ncsize = 0
     if value != []:
         ncsize = value[0]
@@ -208,4 +208,21 @@ def get_file_format(cas, keyword):
     # By default if there is no format keyword the file is SERAFIN
     return 'SERAFIN'
 
+def get_partitionner(cas, dico, frgb):
+    """
+    Return the partionner to use in partel
 
+    @param cas (list) Parsed steering file
+    @param dico (list) Dictionary informations
+    @param frgb (list) Correspondance between french and english keywords
+
+    @return (int) Integer value associated to the partitionner
+    """
+    part2int = {"'METIS'":1, "'SCOTCH'":2, "'PARMETIS'":3,
+                "'PTSCOTCH'":4}
+    partitionner, _ = get_key_word('PARTITIONING TOOL', cas,
+                                   dico, frgb)
+    # If the key in not in the steering file we use metis
+    i_part = 1 if partitionner == [] else part2int[partitionner]
+
+    return i_part

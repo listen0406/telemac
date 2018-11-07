@@ -33,6 +33,5 @@ INITIAL WATER LEVEL                      : 0.5
 /for parallel calculations using n processors
 /add PARALLEL PROCESSORS : n
 /replace SOLVER : 8 by SOLVER : 9
-PARALLEL PROCESSORS : 4
 SOLVER : 9
 MATRIX STORAGE : 3

@@ -41,8 +41,8 @@ def mapdiff(a_1, a_2, notime=False):
         if corresp[ivar] == -1:
             raise Exception([{\
                 'name': 'mapdiff',
-                'msg': 'Could not found {} form a_1 in a_2:\n{}'.format( \
-                        a_1.names[ivar][0:15], a_2.names)}])
+                'msg': "Could not found '{}' form a_1 in a_2:\n{}".format( \
+                        a_1.names[ivar][0:16], a_2.names)}])
     # Checking if we have the same time step
     if not notime:
         if abs(a_1.time[0] - a_2.time[0]) > 1e-6:

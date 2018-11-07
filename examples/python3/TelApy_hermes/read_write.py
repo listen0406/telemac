@@ -8,7 +8,7 @@ try:
 except ImportError:
     print("Hermes api not available doing nothing")
     sys.exit(0)
-from telapy.api.hermes import TelemacFile
+from telapy.api.hermes import HermesFile
 import filecmp
 
 def read_write(fformat, mesh_file, bnd_file=None, compare=True):
@@ -23,7 +23,7 @@ def read_write(fformat, mesh_file, bnd_file=None, compare=True):
     """
 
     print("Opening Serafin file {}".format(mesh_file))
-    myfile = TelemacFile(mesh_file, fformat, 'r', bnd_file)
+    myfile = HermesFile(mesh_file, fformat, 'r', bnd_file)
 
     mesh_file2 = 'hermes-'+mesh_file
     if bnd_file is not None:
@@ -31,7 +31,7 @@ def read_write(fformat, mesh_file, bnd_file=None, compare=True):
     else:
         bnd_file2 = None
 
-    myfile2 = TelemacFile(mesh_file2, fformat, 'w', bnd_file2)
+    myfile2 = HermesFile(mesh_file2, fformat, 'w', bnd_file2)
 
     myfile2.import_from(myfile)
     print('import passed')

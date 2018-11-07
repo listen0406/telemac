@@ -20,8 +20,8 @@
        title="btwi_2 test case with automatic phase calculation"
    />
    <action xref="vnv_2"
-       do="translate;run;cas;princi"
-       set='SOLVEUR=9|PARALLEL PROCESSORS=4'
+       do="translate;run;cas;princi" ncsize="4"
+       set='SOLVEUR=9'
        code="artemis" target="art_btwi_2.cas"
        title="btwi_2 test case with automatic phase calculation"
    />

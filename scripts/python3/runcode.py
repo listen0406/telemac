@@ -12,10 +12,10 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path
 # ~~> dependencies towards other pytel/modules
 from utils.files import check_sym_link
-from utils.messages import Messages, filter_message, svn_banner
+from utils.messages import Messages, svn_banner
 from execution.run_mascaret import run_mascaret
-from execution.run import run_cas
 from config import add_config_argument, update_config, CFGS
+from execution.run_cas import run_study
 
 def add_mpi_argument(parser):
     """
@@ -32,16 +32,16 @@ def add_mpi_argument(parser):
              "';' delimited")
     parser.add_argument(
         "--ncsize",
-        dest="ncsize", default='',
+        dest="ncsize", default=0, type=int,
         help="the number of processors forced in parallel mode")
     parser.add_argument(
         "--nctile",
-        dest="nctile", default='0',
+        dest="nctile", default=0, type=int,
         help="the number of core per node. ncsize/nctile is the "
              "number of compute nodes")
     parser.add_argument(
         "--ncnode",
-        dest="ncnode", default='',
+        dest="ncnode", default=0, type=int,
         help="the number of of nodes. ncsize = ncnode*nctile is "
              "the total number of compute nodes")
 
@@ -245,10 +245,9 @@ where module can be:\n
                             '--split, --run or --merge\n')
     # parsing for proper naming
     CFGS.compute_execution_info()
-    cfgname = CFGS.cfgname
     cfg = CFGS.configs[CFGS.cfgname]
 
-    print('\n\nRunning your CAS file for:\n'+'~'*72+'\n')
+    print('\n\nRunning your CAS file(s) for:\n'+'~'*72+'\n')
     CFGS.light_dump()
     if options.w_dir != '':
         print('     +> directory        ' + options.w_dir)
@@ -268,12 +267,8 @@ where module can be:\n
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Run the Code from the CAS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    try:
-        run_cas(cfgname, cfg, code_name, cas_files, options)
-    except Exception as excpt:
-        xcpts.add_messages(filter_message(\
-                  {'name': '_____________\nruncode::main:\n'},
-                  excpt, options.bypass))
+    for cas_file in cas_files:
+        run_study(cas_file, code_name, options)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
