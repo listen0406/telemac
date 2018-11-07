@@ -8,7 +8,7 @@
 %	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
 %----------------------------------------------------------------------------------------
 \documentclass[Tomawac]{../../data/TelemacDoc} % Default font size and left-justified equations
-%\documentclass[Telemac2D,french]{TelemacDoc} % Default font size and left-justified equations in french
+
 \include{header}
 
 \begin{document}
@@ -21,7 +21,7 @@
 \title{Tomawac}
 \subtitle{User Manual}
 \version{\telmaversion}
-\author{Thomas Awk}
+\author{Thomas Hawk}
 \date{\today}
 \maketitle
 \clearpage
@@ -63,12 +63,6 @@
 \input{latex/numerical}
 \input{latex/io}
 \input{latex/controlling}
-%---------------------------------------------------------------------------
-% Bibliography
-%---------------------------------------------------------------------------
-\bibliographystyle{plainnat}
-
-\bibliography{biblio}
 \newpage
 \appendix
 \chapter{appendix}
@@ -78,5 +72,11 @@
 \input{latex/filestrust}
 \input{latex/parall}
 
+%---------------------------------------------------------------------------
+% Bibliography
+%---------------------------------------------------------------------------
+\bibliographystyle{plainnat}
+
+\bibliography{../../data/biblio}
 
 \end{document}

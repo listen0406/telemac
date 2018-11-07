@@ -71,7 +71,7 @@
         PHI1=CMPLX(1.D0,0.D0)
         DO IP=1,NPOIN2
           IF(     X(IP).GE.40.D0.AND.X(IP).LE.50.D0
-     &       .AND.Y(IP).GE.4.D0 .AND.Y(IP).LE.5.D0)
+     &       .AND.Y(IP).GE.39.D0 .AND.Y(IP).LE.61.D0)
      &          THEN
             ALPHA=0.8D0
             HW=(1-ALPHA)*DEPTH(IP)

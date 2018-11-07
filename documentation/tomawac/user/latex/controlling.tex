@@ -236,7 +236,7 @@ Four keywords can be used to parameterize the representation of diffraction in \
 
  In \tomawac three wind generation models and a linear wave growth model are available (see section 4.2.3.2 for details).
 
- If the keyword \textit{WIND GENERATION} is set to 0, no wind input will be taken into account. If, on the other hand, a strictly positive value (1, 2, \dots ) is chosen, the corresponding wind input formulation will be taken into account.
+ If the keyword \textit{WIND GENERATION} is set to 0, no wind input will be taken into account. If, on the other hand, a strictly positive value is chosen, the corresponding wind input formulation will be taken into account.
 
  \underline{ The Janssen formulation} is activated using the value 1 for the WIND GENERATION keyword. Janssen's formulation requires several additional data, specified by the following keywords:
  
@@ -289,7 +289,7 @@ As a general rule, the default values for these keywords shall not be modified.
 
  In \tomawac two whitecapping dissipation models are available (see section 4.2.3.2 for details).
 
- If the integer keyword \textit{WHITE CAPPING DISSIPATIO} is set to 0, this source term will be ignored. If a strictly positive value (1, 2, \dots ) is selected, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{WHITE CAPPING DISSIPATIO} is set to 0, this source term will be ignored. If a strictly positive value is selected, the corresponding formulation will be taken into account.
 
  \underline{  The Komen's formulation} corresponds to the value 1 of the \textit{WHITE CAPPING DISSIPATION} keyword. This formulation requires two complementary data, specified by the following keywords:   
 
@@ -317,7 +317,7 @@ As a general rule, the default values for these keywords shall not be modified.
 
 \paragraph{ Bottom friction dissipation}
 
- If the integer keyword \textit{BOTTOM FRICTION DISSIPATION} is set to 0, this source term will be ignored. If a strictly positive value (1, 2, \dots ) is chosen, the corresponding formulation will be taken into account. This source term is only taken account if the keyword \textit{INFINITE DEPTH} is set to "FALSE".
+ If the integer keyword \textit{BOTTOM FRICTION DISSIPATION} is set to 0, this source term will be ignored. If a strictly positive value is chosen, the corresponding formulation will be taken into account. This source term is only taken account if the keyword \textit{INFINITE DEPTH} is set to "FALSE".
 
  The only formulation implemented is from Hasselmann (see section 4.2.3.4 for details) This formulation is specified by setting the \textit{BOTTOM FRICTION DISSIPATION} keyword to 1. This formulation requires the specification of the keyword:
 
@@ -330,7 +330,7 @@ As a general rule, the default values for these keywords shall not be modified.
 
  Three non-linear quadruplet interactions models are available in \tomawac (see in section 4.2.3.6). The non-linear quadruplet interactions are activated through the keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} in the steering file; the keyword can take four values.
 
- If the integer keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} is set to 0, this source term will not be taken into account. If a strictly positive value (1, 2, ...) is chosen, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} is set to 0, this source term will not be taken into account. If a strictly positive value is chosen, the corresponding formulation will be taken into account.
 
  \underline{  The DIA method} (formulation from \cite{Hasselmann1985_1}) corresponds to the value 1 for the \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} keyword. This formulation does not require any additional data to be specified by the user.
 
@@ -371,7 +371,7 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
 \paragraph{ Wave breaking dissipation}
 
- If the integer keyword \textit{DEPTH-INDUCED BREAKING DISSIPATION} is taken as 0, this source term will be ignored. If a strictly positive value (1, 2, \dots ) is chosen, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{DEPTH-INDUCED BREAKING DISSIPATION} is taken as 0, this source term will be ignored. If a strictly positive value is chosen, the corresponding formulation will be taken into account.
 
  Four formulations have been implemented (see section 4.2.3.5 for details):
 
@@ -435,7 +435,7 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
 \paragraph{ Triad interactions}
 
- If the integer keyword \textit{TRIAD INTERACTIONS} is set to 0, this source term will be ignored. If a strictly positive value (1, 2, ...) is specified, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{TRIAD INTERACTIONS} is set to 0, this source term will be ignored. If a strictly positive value is specified, the corresponding formulation will be taken into account.
 
  Two formulations (see section 4.2.3.7) have been implemented.
 
@@ -464,9 +464,9 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
 \paragraph{ Wave blocking }
 
- If the integer keyword \textit{DISSIPATION BY STRONG CURRENT TRIAD INTERACTIONS} is set to 0, this source term will be ignored. If a strictly positive (1 or 2) is specified, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{DISSIPATION BY STRONG CURRENT} is set to 0, this source term will be ignored. If a strictly positive (1 or 2) is specified, the corresponding formulation will be taken into account.
 
- \textbf{\underbar{1: Upper limit for spectrum}} : Phillips's constant is fixed to 0.0081
+ \textbf{\underbar{1: Upper limit for spectrum}} : We locally use a Phillips's constant of 0.0081 to build a limit spectrum. This does not change the value of Phillip's constant in the entire code.  
 
  \textbf{\underbar{2: Westhuysen formulation :}}
 
@@ -483,8 +483,15 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
  If logical keyword \textit{VEGETATION TAKEN INTO ACCOUNT} is set to true, then vegetation is taken into account. As the parameters are case-specific, the parameters should be modified through the fortran user subroutine \textit{QVEG. }In this subroutine the user will give the value $\tilde{C}_{D} $, the vegetation drag coefficient, \textit{b${}_{v}$} [m] the stem diameter of cylinder (plant), \textit{N${}_{v}$} [-] the number of plants per square meter and $\alpha $the ratio between vegetation height and water depth.
 
+\paragraph{ Vegetation dissipation}
 
-\section{ Prescribing the initial conditions}
+ If logical keyword \textit{VEGETATION TAKEN INTO ACCOUNT} is set to true, then vegetation is taken into account. As the parameters are case-specific, the parameters should be modified through the fortran user subroutine \textit{QVEG. }In this subroutine the user will give the value $\tilde{C}_{D} $, the vegetation drag coefficient, \textit{b${}_{v}$} [m] the stem diameter of cylinder (plant), \textit{N${}_{v}$} [-] the number of plants per square meter and $\alpha $the ratio between vegetation height and water depth.
+
+\paragraph{Porous Media}
+
+If logical keyword \textit{POROUS MEDIA} is set to true, then vegetation is taken into account. As the parameters are case-specific, the parameters should be modified through the fortran user subroutine \textit{QPOROS}. In this subroutine the user will give the value of porosity rate, (\textit{TAU}), the damping mass coefficient (\textit{CA}),  the linearised friction coefficient (\textit{coeff}) and the thickness rate of the porous medium (\textit{alpha}).
+
+ \section{ Prescribing the initial conditions}
 \label{se:initcond}
  Initial conditions can be prescribed using the integer keyword \textit{TYPE OF INITIAL DIRECTIONAL SPECTRUM}.
 
