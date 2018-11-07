@@ -26,7 +26,7 @@ class Genop(object):
     The base class for the Genetic Opimization
     """
 
-    def __init__(self, popsize=50, pbcross=0.7, pbmut=0.1):
+    def __init__(self, popsize=25, pbcross=0.7, pbmut=0.1):
         """
         Initialize some algorithmic parameters to default values
         :return: a new object from Genop
