@@ -20,8 +20,8 @@
        title="Incident potential from kochin function"
    />
    <action xref="2"
-       do="translate;run;cas"
-       set='SOLVEUR=9|PARALLEL PROCESSORS=4'
+       do="translate;run;cas" ncsize="4"
+       set='SOLVEUR=9'
        code="artemis" target="art_kochin.cas"
        title="Incident potential from kochin function, parallel mode"
    />

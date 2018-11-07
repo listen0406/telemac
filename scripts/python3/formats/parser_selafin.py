@@ -43,15 +43,20 @@ def subset_variables_slf(vrs, all_vars):
     variable = vrs.replace(',', ';').split(';')
     for var in variable:
         var_name = var.split(':')[0]
+        # Loop on variables in file
         for jvar in range(len(all_vars)):
-            if var_name.lower() in str(all_vars[jvar].lower()):  #.strip()
+            # Filling varname with spaces
+            full_var_name = all_vars[jvar].lower() + \
+                            " "*(16-len(all_vars[jvar]))
+            # if varnme is in the variable name adding it
+            if var_name.lower() in full_var_name:
                 ids.append(jvar)
                 names.append(all_vars[jvar].strip())
     if len(ids) < len(variable):
         raise Exception("... Could not find {} in {}"
                         "   +> may be you forgot to switch name spaces into "
                         "underscores in your command ?"
-                        "".format(str(variable), str(all_vars)))
+                        "".format(variable, str(all_vars)))
     return ids, names
 
 
@@ -167,6 +172,16 @@ def get_value_history_slf(hook, tags, time, support, nvar, npoin3, nplan,
     return z
 
 def get_edges_slf(ikle, meshx, meshy, showbar=True):
+    """
+    Returns the list of edges of the mesh
+
+    @param ikle (np.array) Connectivity table
+    @param meshx (np.array) X coordinates of the mesh points
+    @param meshy (np.array) Y coordinates of the mesh points
+    @param showbar (boolean) If True display a progress bar
+
+    @returns (list) The list of edges
+    """
 
     try:
         from matplotlib.tri import Triangulation
@@ -193,6 +208,18 @@ def get_edges_slf(ikle, meshx, meshy, showbar=True):
     return edges
 
 def get_neighbours_slf(ikle, meshx, meshy, showbar=True):
+    """
+    Return a list containing for each element the list of elements that are
+    neighbours to that element
+
+    @param ikle (np.array) Connectivity table
+    @param meshx (np.array) X coordinates of the mesh points
+    @param meshy (np.array) Y coordinates of the mesh points
+    @param showbar (boolean) If True display a progress bar
+
+    @returns (list) The list of neighbours
+    @param
+    """
 
     try:
         from matplotlib.tri import Triangulation
@@ -413,6 +440,15 @@ def get_value_polyplan_slf(hook, tags, time, support, nvar, npoin3, nplan,
     return z
 
 def get_endian_from_char(f, nchar):
+    """
+    Returns endianess of the file by trying to read a value in the file and
+    comparing it to nchar
+
+    @param f (file descriptor) File descriptor
+    @param nchar (string) String to compare to
+
+    @returns (string) String for endianess ("<" for little ">" for big)
+    """
     pointer = f.tell()
     endian = ">" # "<" means little-endian, ">" means big-endian
     l, _, chk = unpack(endian+'i'+str(nchar)+'si', f.read(4+nchar+4))
@@ -428,6 +464,18 @@ def get_endian_from_char(f, nchar):
     return endian
 
 def get_float_type_from_float(f, endian, nfloat):
+    """
+    Identifies float precision from the file (single or double)
+
+    @param f (file descriptor) File descriptor
+    @param endian (string) Endianess type ("<" for little ">" for big)
+    @param nfloat (float) Float to compare to
+
+    @return (string, integer) Returns the string to be used for readinf ans the
+    number of byte on which the float is encoded ('f', 4) for single ('d',8)
+    for double precision
+
+    """
     pointer = f.tell()
     ifloat = 4
     cfloat = 'f'

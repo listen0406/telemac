@@ -235,7 +235,8 @@ class CastTelemacFile(TelemacFile):
                 if plan not in zpo:
                     zpo.append(plan)
 
-        return self.ikle2, self.meshx, self.meshy, zpo
+        return self.ikle2, self.meshx[:self.npoin2],\
+               self.meshy[:self.npoin2], zpo
 
     def cast_vmesh_at_levels(self, what_time, what_points):
 

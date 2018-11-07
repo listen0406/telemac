@@ -14,7 +14,8 @@ from utils.files import symlink_file, get_file_content,\
 from utils.messages import Messages, filter_message
 from execution.get import get_ncsize
 
-def check_para_tilling(onctile, oncnode, oncsize, ncruns, ncsize):
+
+def check_para_tilling(in_tile, in_node, in_size, ncruns, ncsize):
     """
     @brief Check the consistency between number of core
            / processors and domains.
@@ -36,10 +37,11 @@ def check_para_tilling(onctile, oncnode, oncsize, ncruns, ncsize):
               + if nctile is given by the user, there will be a
                     re-adjustment of ncsize to accomodate
 
-    @param onctile (int): number of cores per node
-    @param oncnode (int): number of nodes
-    @param oncsize (int): total number of cores asked for in the CAS
-         file
+    @param in_tile (int): number of cores per node given by user
+    @param in_node (int): number of nodes given by user
+    @param in_size (int): total number of cores asked for in the CAS
+         file given by user
+
     @param ncruns (int): allows a number of CAS files to be placed in the same
          queue and run in parallel as a single batch
 
@@ -51,25 +53,24 @@ def check_para_tilling(onctile, oncnode, oncsize, ncruns, ncsize):
     """
     # ~~ Default values ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ncnode = 1
-    if oncnode != '':
-        ncnode = max(1, int(oncnode))
-    if oncsize != '':
-        ncsize = int(oncsize)
+    if in_node != 0:
+        ncnode = max(1, in_node)
+    ncsize = in_size
 
     # ~~ Special case of nctile ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     nctile = 1
-    if onctile != '':
-        nctile = max(1, int(onctile))
+    if in_tile != 0:
+        nctile = max(1, in_tile)
     elif ncnode > 1:
         if ncsize > 1:
-            nctile = int(ncsize / ncnode)
+            nctile = ncsize // ncnode
         elif ncruns > 1:
-            nctile = int(ncruns / ncnode)
+            nctile = ncruns // ncnode
 
     # ~~ Special case of batching ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if oncnode == '':
+    if in_node == 0:
         # ~~> temporary measure before doing each run in parallel of one another
-        ncnode = int(max(1, ncsize) / nctile)
+        ncnode = max(1, ncsize) // nctile
         if ncnode * nctile < max(1, ncsize):
             ncnode = ncnode + 1
         # ~~> valid for runs in parallel of one another
@@ -79,115 +80,58 @@ def check_para_tilling(onctile, oncnode, oncsize, ncruns, ncsize):
     if ncruns == 1:
     # ~~ Standard cases ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # If the command line options.nctile and options.ncnode are fixed
-        if onctile != '' and oncnode != '':
+        if in_tile != 0 and in_node != 0:
             ncsize = ncnode * nctile
     # If options.ncsize is set, it will have priority over the others
-        elif oncsize != '':
+        elif in_size != 0:
             # ncnode is an integer of nctile and ncsize is re-ajusted
-            if onctile != '':
-                ncnode = int(max(1, ncsize) / nctile)
+            if in_tile != 0:
+                ncnode = max(1, ncsize) // nctile
                 while ncnode * nctile < max(1, ncsize):
                     ncnode = ncnode + 1
             # nctile is an integer of ncnode and ncsize is re-ajusted
-            if oncnode != '':
-                nctile = int(max(1, ncsize) / ncnode)
+            if in_node != 0:
+                nctile = max(1, ncsize) // ncnode
                 while ncnode * nctile < max(1, ncsize):
                     nctile = nctile + 1
             # local processor with 1 node and many cores
-            if onctile == '' and oncnode == '':
+            if in_tile == 0 and in_node == 0:
                 ncnode = 1
                 nctile = max(1, ncsize)
 
     return nctile, ncnode, ncsize
 
-def process_cas(cas_files, dico, frgb):
+def process_cas(my_cas_file, dico, frgb):
     """
-    @brief
-         Copying the cas_files list to cases list, after
-         checking the languages and number of processors
-         are consistent
-    @param cas_files (list): list of CAS files
+    @brief Create cas dictionary (keyword/value)
+    @param cas_file (string): Name of the steering file
     @param dico (string): dictionnary file
     @param frgb (int): language of CAS file, 1: French; 2: English
 
-    @return cases (list): list of CAS files
+    @return cas (dict): dictionary key/value
     @return lang (int): language of the CAS file, 1: French; 2: English
     @return ncsize (int): number of processors
     """
 
-    # ~~ Aquire CAS Files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    cases = []
-    langs = []
-    for cas_file in cas_files:
+    cas_file = path.realpath(my_cas_file)
 
-        #/!\ TODO: possible use of os.path.relpath()
-        #     and comparison with os.getcwd()
-        cas_file = path.realpath(cas_file)
-        if not path.exists(cas_file):
-            raise Exception([\
-                      {'name':'process_cas',\
-                        'msg':'inexistent CAS file: '+cas_file+ \
-                        '\n     +> or you may have forgotten an option key in '\
-                        'your command line'}])
+    # ~~> extract keywords
+    cas = read_cas(scan_cas(get_file_content(cas_file)), dico, frgb)
 
-        # ~~> extract keywords
-        cas = read_cas(scan_cas(get_file_content(cas_file)), dico, frgb)
+    # ~~> extract language and set extra keywords
+    lang = get_cas_lang(cas, frgb)
+    steering_key = \
+            'FICHIER DES PARAMETRES' if lang == 1 else 'STEERING FILE'
+    dico_key = 'DICTIONNAIRE' if lang == 1 else 'DICTIONARY'
 
-        # ~~> extract language and set extra keywords
-        lang = get_cas_lang(cas, frgb)
-        if lang == 1:
-            cas = set_key_value('FICHIER DES PARAMETRES', cas, frgb,
-                                path.basename(cas_file))
-            cas = set_key_value('DICTIONNAIRE', cas, frgb,
-                                path.normpath(frgb['DICO']))
-        if lang == 2:
-            cas = set_key_value('STEERING FILE', cas, frgb,
-                                path.basename(cas_file))
-            cas = set_key_value('DICTIONARY', cas, frgb,
-                                path.normpath(frgb['DICO']))
+    cas = set_key_value(steering_key, cas, frgb,
+                        path.basename(cas_file))
+    cas = set_key_value(dico_key, cas, frgb,
+                        path.normpath(frgb['DICO']))
 
-        # ~~> Store the CAS File
-        cases.append(cas)
-        langs.append(lang)
+    ncsize = get_ncsize(cas, dico, frgb)
 
-    # ~~ Batching commonalities ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    lang = langs[0]
-    ncsize = get_ncsize(cases[0], dico, frgb)
-    for cas_file, case, lng in zip(cas_files, cases, langs):
-        if ncsize != get_ncsize(case, dico, frgb):
-            raise Exception([\
-                  {'name':'process_cas',\
-                   'msg':'batched CAS files should have same NCSIZE '+\
-                         str(ncsize)+' != '+path.basename(cas_file)}])
-        if lang != lng:
-            raise Exception([\
-                  {'name':'process_cas',
-                   'msg':'batched CAS files should have same LANGUAGE '+\
-                         str(lang)+' != '+path.basename(cas_file)}])
-
-    # ~~ For Information ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if lang == 1:
-        print('     +> simulation en Francais')
-    if lang == 2:
-        print('     +> running in English')
-
-    return cases, lang, ncsize
-
-
-def process_tmp(cas_file):
-    """
-    @brief Format the current date and time into a string to make up the end
-        part of the name of the temporary directory (when running a simulation)
-
-    @param cas_file (string): name of the CAS file, making up the front part of
-        the name of the temporary directory
-    @return tmp_dir (string): complete name of the temporary directory where the
-        simulation results will be written
-    """
-    # ~~ TMP Directory ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    tmp_dir = cas_file + '_' + strftime("%Y-%m-%d-%Hh%Mmin%Ss", localtime())
-    return tmp_dir
-
+    return cas, lang, ncsize
 
 def process_lit(cas, in_files, tmp_dir, ncsize, update, dico, frgb, use_link):
     """
@@ -305,7 +249,7 @@ def process_lit(cas, in_files, tmp_dir, ncsize, update, dico, frgb, use_link):
                     zone_name = path.basename(crun)
                 if in_files[key].split(';')[5][0:5] == 'WEIRS':
                     value, defaut = \
-                            get_key_word('TYPE DES SEUILS', cas, dico,
+                            get_key_word('TYPE OF WEIRS', cas, dico,
                                          frgb)
                     if value != []:
                         type_s = value[0]
@@ -533,7 +477,7 @@ def process_artnim(cas, cas_dir, dico, frgb):
     # try all files for full report
     xcpt = []
     # ~~> Output to the prost process
-    value, _ = get_key_word('FICHIER DE SURFACE LIBRE', cas, dico, frgb)
+    value, _ = get_key_word('FREE SURFACE FILE', cas, dico, frgb)
     if value == []:
         return ''
     print('     +> '+value[0].replace("'", ""))
@@ -551,7 +495,7 @@ def process_artnim(cas, cas_dir, dico, frgb):
         shutil.move(file_name_wfs, base+'_old'+str(i)+ext)
 
     # ~~> Input to the prost process
-    value, _ = get_key_word('FICHIER DES PHASES ET AMPLITUDES',
+    value, _ = get_key_word('AMPLITUDE AND PHASE FILE',
                             cas, dico, frgb)
     if value != []:
         file_name_amp = path.join(cas_dir, value[0].replace("'", ""))
@@ -563,16 +507,16 @@ def process_artnim(cas, cas_dir, dico, frgb):
 
     # ~~> Parameters
     tfrom = 2006.07
-    key_time = 'PREMIER TEMPS DANS LE FICHIER DE SURFACE LIBRE'
+    key_time = 'FIRST TIME IN THE FREE SURFACE FILE'
     value, _ = get_key_word(key_time, cas, dico, frgb)
     if value != []:
         tfrom = float(value[0])
     tstep = 0.34
-    value, _ = get_key_word('PAS DE TEMPS', cas, dico, frgb)
+    value, _ = get_key_word('TIME STEP', cas, dico, frgb)
     if value != []:
         tstep = float(value[0])
     tstop = 2108.75
-    value, _ = get_key_word('NOMBRE DE PAS DE TEMPS', cas, dico, frgb)
+    value, _ = get_key_word('NUMBER OF TIME STEPS', cas, dico, frgb)
     if value != []:
         tstop = tfrom + int(value[0])*tstep
 
@@ -588,7 +532,7 @@ def process_config(lang):
     """
     @brief Process the CONFIG file
 
-    @param
+    @param lan (int) Language to write in file (1:French, 2:English)
 
     @return True when file is correctly filled
 
@@ -662,7 +606,7 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
     # ~~> list possible user fortran files, including coupling
     #
     ori_fort = []
-    value, _ = get_key_word('FICHIER FORTRAN', cas['cas'], dico, frgb)
+    value, _ = get_key_word('FORTRAN FILE', cas['cas'], dico, frgb)
     if value != []:
         ori_file = path.join(curdir, value[0].strip("'\""))
         if path.exists(ori_file):
@@ -678,7 +622,7 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
                           'but I cannot find it: ' + ori_file + '\n' + \
                           '\n ... you may wish to remove it.'}])
     for cplage in cas['with']:
-        vplage, _ = get_key_word('FICHIER FORTRAN',
+        vplage, _ = get_key_word('FORTRAN FILE',
                                  cas['with'][cplage]['cas'], dico, frgb)
         if vplage != []:
             ori_file = path.join(curdir, vplage[0].strip("'\""))

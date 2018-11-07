@@ -31,7 +31,7 @@ class TestGenop(unittest.TestCase):
         vbounds[0, 1] = 5.
         vbounds[1, 0] = -5.
         vbounds[1, 1] = 5.
-        mypb = genop.Genop()
+        mypb = genop.Genop(50)
         mypb.verbose = True
         self.assertEqual(mypb.popsize, 50)
         self.assertEqual(mypb.pbcross, 0.7)
@@ -39,6 +39,7 @@ class TestGenop(unittest.TestCase):
         error = mypb.initialize(myfunc, nvar, vbounds)
         self.assertEqual(error, 0)
         fcost, _ = mypb.optimize(30, nproc=2)
+        print(fcost)
         self.assertTrue(fcost[-1] < 1.e-2)
 
     def test_maccormick(self):
@@ -75,7 +76,7 @@ class TestGenop(unittest.TestCase):
         vbounds[1, 1] = 100.
         mypb = genop.Genop()
         mypb.verbose = False
-        self.assertEqual(mypb.popsize, 50)
+        self.assertEqual(mypb.popsize, 25)
         self.assertEqual(mypb.pbcross, 0.7)
         self.assertEqual(mypb.pbmut, 0.1)
         error = mypb.initialize(myfunc, nvar, vbounds)
@@ -119,7 +120,7 @@ class TestGenop(unittest.TestCase):
         vbounds[2, 1] = 20.
         mypb = genop.Genop()
         mypb.verbose = False
-        self.assertEqual(mypb.popsize, 50)
+        self.assertEqual(mypb.popsize, 25)
         self.assertEqual(mypb.pbcross, 0.7)
         self.assertEqual(mypb.pbmut, 0.1)
         error = mypb.initialize(myfunc, nvar, vbounds)
@@ -138,7 +139,7 @@ class TestGenop(unittest.TestCase):
         vbounds[0, 1] = 100.
         mypb = genop.Genop()
         mypb.verbose = False
-        self.assertEqual(mypb.popsize, 50)
+        self.assertEqual(mypb.popsize, 25)
         self.assertEqual(mypb.pbcross, 0.7)
         self.assertEqual(mypb.pbmut, 0.1)
         error = mypb.initialize(myfunc, nvar, vbounds)

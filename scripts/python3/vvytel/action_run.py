@@ -11,7 +11,7 @@ from copy import deepcopy
 from argparse import Namespace
 from socket import gethostname
 from vvytel.telemac_xml_tools import find_targets
-from execution.run import run_cas
+from execution.run_cas import run_study
 from execution.process import process_executable
 from vvytel.action import Action
 from utils.files import match_safe, move_file, copy_file, get_file_content, \
@@ -41,7 +41,7 @@ class ActionRun(Action):
         . It will organise the tranfer of files (inputs and outputs)
     """
     availkeys = deepcopy(Action.availkeys)
-    availkeys.update({'dico': '', "ncsize": '', "code": ''})
+    availkeys.update({'dico': '', "ncsize": 0, "code": ''})
 ###############################################################################
     def __init__(self, xml_file, title='', bypass=True):
         """
@@ -354,11 +354,11 @@ class ActionRun(Action):
         specs.walltime = options.walltime
         specs.email = options.email
         specs.mpi = options.mpi
-        if options.ncsize != '' and self.active["ncsize"] != '':
-            self.active["ncsize"] = options.ncsize
-        specs.ncsize = self.active["ncsize"]
-        specs.nctile = ''  # default but should not be used for validation
-        specs.ncnode = ''  # default but should not be used for validation
+        if options.ncsize != 0 and self.active["ncsize"] != '':
+            self.active["ncsize"] = str(options.ncsize)
+        specs.ncsize = int(self.active["ncsize"])
+        specs.nctile = 0  # default but should not be used for validation
+        specs.ncnode = 0  # default but should not be used for validation
         specs.bypass = self.bypass
         specs.use_link = options.use_link
         # ~~> check on sorties and run
@@ -375,8 +375,7 @@ class ActionRun(Action):
                     continue
                 match_safe('', path.basename(k[1][0]), self.active['safe'], 2)
             try:
-                sortie_files = run_cas(self.active['cfg'], cfg,
-                                       self.active["code"], [sac_file], specs)
+                sortie_files = run_study(sac_file, self.active["code"], specs)
                 updated = True
             except Exception as excpt:
                 # only one item here
@@ -429,7 +428,7 @@ class ActionRun(Action):
         active = self.dids[xref][cfgname]
         oneup = path.dirname(active['safe'])  # copied one level up
         # ~~> principal PRINCI file
-        value, _ = get_key_word('FICHIER FORTRAN', active['cas'],
+        value, _ = get_key_word('FORTRAN FILE', active['cas'],
                                 dicos[active['dico']]['dico'],
                                 dicos[active['dico']]['frgb'])
         princin_file = ''

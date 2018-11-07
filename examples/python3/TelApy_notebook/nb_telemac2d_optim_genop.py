@@ -138,7 +138,7 @@ if error:
 
 # run optimization in parallel mode
 # ...comments: change parameter nproc depending on your machine
-fcost, xopt = mypb.optimize(nproc=8)
+fcost, xopt = mypb.optimize(nproc=1)
 
 
 # In[ ]:

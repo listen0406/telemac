@@ -10,7 +10,7 @@ from postel.mycast import get_kdtree, get_mpl_tri, split_quad_to_triangle
 from postel.mycast import what_vars_slf, what_time_slf, what_sample
 from postel.cast_telemac_file import CastTelemacFile
 from optparse import Values
-from formats.parser_selafin import get_value_polyline_slf
+from formats.parser_selafin import get_value_polyline
 
 class Caster():
 
@@ -161,9 +161,7 @@ class Caster():
                 time = what_time_slf(what['time'], obj.tags['times'])
                 tree = get_kdtree(mesh_x, mesh_z, ikle3)
                 tria = get_mpl_tri(mesh_x, mesh_z, ikle3)[0]
-                data = get_value_polyline_slf(obj.file, obj.tags, time,
-                                              support3d, obj.nvar, obj.npoin3,
-                                              obj.nplan, myvars)
+                data = get_value_polyline(obj, time, support3d,myvars)
 
                 # ~~> Possible sampling of the data
                 if what["sample"] != '':

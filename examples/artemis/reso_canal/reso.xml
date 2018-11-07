@@ -19,8 +19,8 @@
        title="Resonance in a flume"
    />
    <action xref="2"
-       do="translate;run;cas;princi"
-       set='SOLVEUR=9|PARALLEL PROCESSORS=4'
+       do="translate;run;cas;princi" ncsize="4"
+       set='SOLVEUR=9'
        code="artemis" target="art_reso.cas"
        title="Resonance in a flume, parallel mode"
    />
