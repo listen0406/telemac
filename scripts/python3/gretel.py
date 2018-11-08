@@ -103,7 +103,7 @@ def main():
         nplan = args.nplan
 
     # Getting partel command from configuration
-    pbin = path.join(args.root_dir, 'builds', args.config_name, 'bin')
+    pbin = path.join(CFGS.get_root(), 'builds', CFGS.cfgname, 'bin')
     grecmd = get_gretel_cmd(pbin, CFGS.configs[CFGS.cfgname])
     # Running paritionning
 

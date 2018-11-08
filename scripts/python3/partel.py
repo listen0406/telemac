@@ -108,7 +108,7 @@ def main():
         part_method = args.part_method
 
     # Getting partel command from configuration
-    pbin = path.join(args.root_dir, 'builds', args.config_name, 'bin')
+    pbin = path.join(CFGS.get_root(), 'builds', CFGS.cfgname, 'bin')
     parcmd = get_partel_cmd(pbin, CFGS.configs[CFGS.cfgname], {'mpi': ''})
     # Running paritionning
 
