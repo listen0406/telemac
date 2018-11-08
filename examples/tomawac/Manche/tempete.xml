@@ -22,10 +22,20 @@
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="tomawac" target="tom_manche.cas"
-       title="Storm : calculted geometry (double in Fortran user)"
+       title="Storm : calculted geometry"
+   />
+   <action xref="vnv_1p"
+       do="translate;run;cas;princi" ncsize="4" 
+       code="tomawac" target="tom_manche.cas"
+       title="Storm : calculted geometry"
    />
    <action xref="vnv_2"
        do="translate;run;cas;princi"
+       code="tomawac" target="tom_manchelim.cas"
+       title="Storm : read geometry (simple in a file)"
+   />
+   <action xref="vnv_2p"
+       do="translate;run;cas;princi" ncsize="4" 
        code="tomawac" target="tom_manchelim.cas"
        title="Storm : read geometry (simple in a file)"
    />
@@ -34,21 +44,28 @@
       <v2 vars=":map" target="ref_tom_calc.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison between results from calculated geometry and reference value."
-         fail="checkval(v3,[1e4])" />
+         fail="checkval(v3,[0.001,0.02,1e-8,1e-8,1e-8,1e-5,1e-5,1e-8])" />
+   </cast>
+   <cast xref="11p" config="oneofall" time="[-1]" type="2d:">
+      <v7 vars=":map" target="vnv_1:WACRES" />
+      <v8 vars=":map" target="vnv_1p:WACRES" />
+      <v9 vars="mapdiff(v7,v8)" />
+      <return title="Comparison between scalar and parallel."
+         fail="checkval(v9,[1e-7])" />
    </cast>
    <cast xref="ref2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:WACRES" />
       <v5 vars=":map" target="ref_tom_spher.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison between results from read geometry and reference run."
-         fail="checkval(v6,[1e4])" />
+         fail="checkval(v6,[1e-7])" />
    </cast>
-   <cast xref="cas" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="vnv_1:WACRES" />
-      <v8 vars=":map" target="vnv_2:WACRES" />
-      <v9 vars="mapdiff(v7,v8)" />
-      <return title="Comparison between 2 geometries run."
-         fail="checkval(v9,[0.2,360,1e-8,1e-8,1e-8,0.015,0.015,0.015 ])" />
+   <cast xref="22p" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars=":map" target="vnv_2:WACRES" />
+      <v11 vars=":map" target="vnv_2p:WACRES" />
+      <v12 vars="mapdiff(v10,v11)" />
+      <return title="Comparison between  scalar and parallel."
+         fail="checkval(v12,[1e-7])" />
    </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -75,8 +92,6 @@
       <layer vars="WAVE HEIGHT HM0 :map" target="vnv_1:WACRES" deco="hiver"/>
    </plot2d>
    <plot2d xref="img/results2" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Height')">
-<!--     <plot2d xref="img/results2" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Height')">-->
-
       <layer vars="WAVE HEIGHT HM0 :map" target="vnv_2:WACRES" deco="hiver"/>
    </plot2d>
    <plot2d xref="img/resultsV1P3" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Height')">
