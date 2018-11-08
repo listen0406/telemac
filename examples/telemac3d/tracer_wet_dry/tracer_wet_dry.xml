@@ -234,8 +234,8 @@
       <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'1','mass.txt') ):
-    copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass.txt'))
+if path.exists( path.join(getcwd(),'vnv_1','mass.txt') ):
+    copyfile(path.join(getcwd(),'vnv_1','mass.txt'), path.join(getcwd(),'mass.txt'))
       </python>
    </cast>
 
@@ -248,8 +248,8 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
 from os import path, getcwd
 from shutil import copyfile
 
-if path.exists( path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt') ):
-    oldFile = path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt')
+if path.exists( path.join(getcwd(),'vnv_2','rfo_tracerwetdry00003-00000.txt') ):
+    oldFile = path.join(getcwd(),'vnv_2','rfo_tracerwetdry00003-00000.txt')
     oldPath = path.dirname(oldFile)
     newFile = path.join(oldPath, 'rfo_tracerwetdry.txt')
     copyfile(oldFile, newFile)
@@ -259,8 +259,8 @@ if path.exists( path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt') ):
        <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt') ):
-    oldFile = path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt')
+if path.exists( path.join(getcwd(),'vnv_4','rfo_tracerwetdry-char00003-00000.txt') ):
+    oldFile = path.join(getcwd(),'vnv_4','rfo_tracerwetdry-char00003-00000.txt')
     oldPath = path.dirname(oldFile)
     newFile = path.join(oldPath, 'rfo_tracerwetdry-char.txt')
     copyfile(oldFile, newFile)
@@ -270,9 +270,9 @@ if path.exists( path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt') )
        <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'6','rfo_tracerwetdry-murd00003-00000.txt') ):
-    copyfile(path.join(getcwd(),'6','rfo_tracerwetdry-murd00003-00000.txt'),
-             path.join(getcwd(),'6','rfo_tracerwetdry-murd.txt'))
+if path.exists( path.join(getcwd(),'vnv_6','rfo_tracerwetdry-murd00003-00000.txt') ):
+    copyfile(path.join(getcwd(),'vnv_6','rfo_tracerwetdry-murd00003-00000.txt'),
+             path.join(getcwd(),'vnv_6','rfo_tracerwetdry-murd.txt'))
        </python>
    </cast>
 
@@ -327,9 +327,9 @@ def simuTime(RFOs,P_RFOs,outFile) :
        <RFO2 target="vnv_3:T3DRFO" />
        <RFO3 target="vnv_5:T3DRFO" />
 
-       <P_RFO1 vars="[], [], [], ['2/rfo_tracerwetdry.txt']" />
-       <P_RFO2 vars="[], [], [], ['4/rfo_tracerwetdry-char.txt']" />
-       <P_RFO3 vars="[], [], [], ['6/rfo_tracerwetdry-murd.txt']" />
+       <P_RFO1 vars="[], [], [], ['vnv_2/rfo_tracerwetdry.txt']" />
+       <P_RFO2 vars="[], [], [], ['vnv_4/rfo_tracerwetdry-char.txt']" />
+       <P_RFO3 vars="[], [], [], ['vnv_6/rfo_tracerwetdry-murd.txt']" />
 
        <simuTime1 vars="simuTime([RFO1,RFO2,RFO3], [P_RFO1,P_RFO2,P_RFO3] ,'TimesSeqPar_schemes.txt')" />
 
