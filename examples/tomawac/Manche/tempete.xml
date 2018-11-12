@@ -44,7 +44,7 @@
       <v2 vars=":map" target="ref_tom_calc.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison between results from calculated geometry and reference value."
-         fail="checkval(v3,[0.01,0.3,1e-8,1e-8,1e-8,1e-2,1e-2,1e-8])" />
+         fail="checkval(v3,[0.008,0.3,1e-8,1e-8,1e-8,0.008,0.006,0.03])" />
    </cast>
    <cast xref="11p" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:WACRES" />
@@ -58,7 +58,7 @@
       <v5 vars=":map" target="ref_tom_spher.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison between results from read geometry and reference run."
-         fail="checkval(v6,[1e-7])" />
+         fail="checkval(v6,[0.05,0.2,1.E-7,1.E-7,1.E-7,0.009,0.009,1.E-7])" />
    </cast>
    <cast xref="22p" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="vnv_2:WACRES" />
