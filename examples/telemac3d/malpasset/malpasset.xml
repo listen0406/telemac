@@ -126,8 +126,8 @@
       <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'1','mass.txt') ):
-   copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass-small.txt'))
+if path.exists( path.join(getcwd(),'vnv_1','mass.txt') ):
+   copyfile(path.join(getcwd(),'vnv_1','mass.txt'), path.join(getcwd(),'mass-small.txt'))
       </python>
    </cast>
 
@@ -135,8 +135,8 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
       <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'7','mass.txt') ):
-   copyfile(path.join(getcwd(),'7','mass.txt'), path.join(getcwd(),'mass-large.txt'))
+if path.exists( path.join(getcwd(),'vnv_7','mass.txt') ):
+   copyfile(path.join(getcwd(),'vnv_7','mass.txt'), path.join(getcwd(),'mass-large.txt'))
       </python>
    </cast>
 
