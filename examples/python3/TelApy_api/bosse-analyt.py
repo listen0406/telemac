@@ -3,7 +3,7 @@
 Example of a telapy sisyphe run (test case bosse-analyt)
 """
 import sys
-from os import path, environ
+from os import path, chdir, environ, getcwd
 if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
@@ -12,7 +12,8 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
     sys.exit(0)
 from telapy.api.sis import Sisyphe
 from mpi4py import MPI
-from os import path, chdir, environ, getcwd
+import numpy as np
+
 def main():
     """
     Main function of script
@@ -26,22 +27,30 @@ def main():
 
     chdir(path.join(root, 'examples', 'sisyphe', 'bosse-analyt'))
 
-    sis = Sisyphe("sis_bosse.cas", user_fortran='user_fortran', comm=comm)
+    study = Sisyphe("sis_bosse.cas", user_fortran='user_fortran',
+                    comm=comm, stdout=0)
 
-    sis.set_case()
+    study.set_case()
 
-    varnames, varinfo = sis.list_variables()
-    for name, info in zip(varnames, varinfo):
-        print(name)
-        print(info)
+    study.init_state_default()
 
-    sis.init_state_default()
+    ntimesteps = study.get("MODEL.NTIMESTEPS")
+    for _ in range(ntimesteps):
+        study.run_one_time_step()
+        tmp = study.get_array("MODEL.IKLE")
+        study.set_array("MODEL.IKLE", tmp)
+        tmp2 = study.get_array("MODEL.IKLE")
+        diff = abs(tmp2 - tmp)
+        assert np.amax(diff) == 0
+        tmp = study.get_array("MODEL.BOTTOMELEVATION")
+        study.set_array("MODEL.BOTTOMELEVATION", tmp)
+        tmp2 = study.get_array("MODEL.BOTTOMELEVATION")
+        diff = abs(tmp2 - tmp)
+        assert np.amax(diff) < 1e-8
 
-    sis.run_all_time_steps()
+    study.finalize()
 
-    sis.finalize()
-
-    del sis
+    del study
 
     chdir(pwd)
 

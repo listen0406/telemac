@@ -341,26 +341,15 @@ def compile_api(cfgs, cfgname, silent, fcompiler="gnu95", compiler="gnu95", stat
     source_api, source_hermes = generate_api(cfgs, cfgname)
     print( "    ~> Wrap_api built" )
 
-    skip_source = 'get_boolean_t2d_d get_double_t2d_d '
-    skip_source += 'get_integer_t2d_d get_string_t2d_d '
-    skip_source += 'get_var_size_t2d_d set_boolean_t2d_d set_double_t2d_d '
-    skip_source += 'set_integer_t2d_d set_string_t2d_d '
-    skip_source += 'get_boolean_sis_d get_double_sis_d '
-    skip_source += 'get_integer_sis_d get_string_sis_d '
-    skip_source += 'get_var_size_sis_d set_boolean_sis_d set_double_sis_d '
-    skip_source += 'set_integer_sis_d set_string_sis_d '
-    skip_source += 'get_boolean_t3d_d get_double_t3d_d '
-    skip_source += 'get_integer_t3d_d get_string_t3d_d '
-    skip_source += 'get_var_size_t3d_d set_boolean_t3d_d set_double_t3d_d '
-    skip_source += 'set_integer_t3d_d set_string_t3d_d '
-    skip_source += 'get_boolean_art_d get_double_art_d '
-    skip_source += 'get_integer_art_d get_string_art_d '
-    skip_source += 'get_var_size_art_d set_boolean_art_d set_double_art_d '
-    skip_source += 'set_integer_art_d set_string_art_d '
-    skip_source += 'get_boolean_wac_d get_double_wac_d '
-    skip_source += 'get_integer_wac_d get_string_wac_d '
-    skip_source += 'get_var_size_wac_d set_boolean_wac_d set_double_wac_d '
-    skip_source += 'set_integer_wac_d set_string_wac_d '
+    # Excluding subroutine from api_handle_var_xxx for each module
+    skip_source = ''
+    for short in ['t2d', 'sis', 't3d', 'art', 'wac']:
+        skip_source += 'get_boolean_'+short+'_d get_double_'+short+'_d '
+        skip_source += 'get_integer_'+short+'_d get_string_'+short+'_d '
+        skip_source += 'get_var_size_'+short+'_d set_boolean_'+short+'_d set_double_'+short+'_d '
+        skip_source += 'set_integer_'+short+'_d set_string_'+short+'_d '
+        skip_source += 'get_double_array_'+short+'_d get_integer_array_'+short+'_d '
+        skip_source += 'set_double_array_'+short+'_d set_integer_array_'+short+'_d '
     ld_flags = get_api_ld_flags(cfgs, cfgname, static)
     api_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'wrap_api')
     print( "    ~> Compiling Modules api" )

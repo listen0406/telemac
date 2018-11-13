@@ -3,7 +3,7 @@
 Example of a telapy telemac2d run (test case gouttedo)
 """
 import sys
-from os import path, environ
+from os import path, chdir, environ, getcwd
 if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
@@ -13,7 +13,7 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
 
 from telapy.api.t2d import Telemac2d
 from mpi4py import MPI
-from os import path, chdir, environ, getcwd
+import numpy as np
 
 def main():
     """
@@ -28,21 +28,29 @@ def main():
     chdir(path.join(root, 'examples', 'telemac2d', 'gouttedo'))
 
     # Creation of the instance Telemac3d
-    t2d = Telemac2d('t2d_gouttedo.cas', user_fortran='user_fortran', comm=comm)
-    t2d.set_case()
+    study = Telemac2d('t2d_gouttedo.cas', user_fortran='user_fortran',
+                      comm=comm, stdout=0)
+    study.set_case()
     # Initalization
-    varnames, varinfo = t2d.list_variables()
-    for name, info in zip(varnames, varinfo):
-        print(name)
-        print(info)
-
-    t2d.init_state_default()
+    study.init_state_default()
     # Run all time steps
-    t2d.run_all_time_steps()
+    ntimesteps = study.get("MODEL.NTIMESTEPS")
+    for _ in range(ntimesteps):
+        study.run_one_time_step()
+        tmp = study.get_array("MODEL.IKLE")
+        study.set_array("MODEL.IKLE", tmp)
+        tmp2 = study.get_array("MODEL.IKLE")
+        diff = abs(tmp2 - tmp)
+        assert np.amax(diff) == 0
+        tmp = study.get_array("MODEL.WATERDEPTH")
+        study.set_array("MODEL.WATERDEPTH", tmp)
+        tmp2 = study.get_array("MODEL.WATERDEPTH")
+        diff = abs(tmp2 - tmp)
+        assert np.amax(diff) < 1e-8
     # Ending the run
-    t2d.finalize()
+    study.finalize()
     # Instance delete
-    del t2d
+    del study
     chdir(pwd)
 
 if __name__ == "__main__":

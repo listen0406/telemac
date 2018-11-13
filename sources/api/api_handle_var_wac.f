@@ -27,6 +27,105 @@
       CONTAINS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DOUBLE ARRAY
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_DOUBLE_ARRAY_WAC_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_WAC),         INTENT(IN) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN) :: VARNAME
+        INTEGER,                    INTENT(IN) :: DIM1
+        DOUBLE PRECISION,           INTENT(OUT):: VALEUR(DIM1)
+        INTEGER,                    INTENT(OUT):: IERR
+!
+        IERR = 0
+!
+        IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          VALEUR(1:INST%MESH%X%DIM1) = INST%MESH%X%R(1:INST%MESH%X%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          VALEUR(1:INST%MESH%Y%DIM1) = INST%MESH%Y%R(1:INST%MESH%Y%DIM1)
+        ! <get_double_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_DOUBLE_ARRAY_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ARRAY_WAC_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(INOUT) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: DIM1
+        DOUBLE PRECISION,      INTENT(IN) :: VALEUR(DIM1)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          INST%MESH%X%R(1:INST%MESH%X%DIM1) = VALEUR(1:INST%MESH%X%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          INST%MESH%Y%R(1:INST%MESH%Y%DIM1) = VALEUR(1:INST%MESH%Y%DIM1)
+        ! <set_double_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_DOUBLE_ARRAY_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET AN INTEGER VARIABLE FROM tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ARRAY_WAC_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(IN) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: DIM1
+        INTEGER,               INTENT(OUT) :: VALEUR(DIM1)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
+          VALEUR(1:SIZE(INST%MESH%IKLE%I)) =
+     &    INST%MESH%IKLE%I(1:SIZE(INST%MESH%IKLE%I))
+        ! <get_integer_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_INTEGER_ARRAY_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ARRAY_WAC_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(INOUT) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: DIM1
+        INTEGER,               INTENT(IN) :: VALEUR(DIM1)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
+          INST%MESH%IKLE%I(1:SIZE(INST%MESH%IKLE%I))
+     &    = VALEUR(1:SIZE(INST%MESH%IKLE%I))
+        ! <set_integer_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_INTEGER_ARRAY_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A DOUBLE VARIABLE FROM tomawac
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !

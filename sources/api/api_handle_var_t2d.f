@@ -112,7 +112,6 @@
         ENDIF
 !
       END SUBROUTINE GET_DOUBLE_T2D_D
-!
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF TELEMAC2D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -127,8 +126,6 @@
       !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
       !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
       !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -187,6 +184,272 @@
         ENDIF
 !
       END SUBROUTINE SET_DOUBLE_T2D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DOUBLE ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    Array that will contain the value
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_DOUBLE_ARRAY_T2D_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_T2D),         INTENT(IN) :: INST
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN) :: VARNAME
+        INTEGER,                    INTENT(IN) :: DIM1
+        DOUBLE PRECISION,           INTENT(INOUT):: VALEUR(*)
+        INTEGER,                    INTENT(OUT):: IERR
+!
+        IERR = 0
+!
+        IF(TRIM(VARNAME).EQ.'MODEL.HBOR') THEN
+          VALEUR(1:INST%HBOR%DIM1) = INST%HBOR%R(1:INST%HBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.UBOR') THEN
+          VALEUR(1:INST%UBOR%DIM1) = INST%UBOR%R(1:INST%UBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VBOR') THEN
+          VALEUR(1:INST%VBOR%DIM1) = INST%VBOR%R(1:INST%VBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XNEBOR') THEN
+          VALEUR(1:INST%MESH%XNEBOR%DIM1) =
+     &        INST%MESH%XNEBOR%R(1:INST%MESH%XNEBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.YNEBOR') THEN
+          VALEUR(1:INST%MESH%YNEBOR%DIM1) =
+     &        INST%MESH%YNEBOR%R(1:INST%MESH%YNEBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.WATERDEPTH') THEN
+          VALEUR(1:INST%H%DIM1) = INST%H%R(1:INST%H%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTH') THEN
+          VALEUR(1:INST%DH%DIM1) = INST%DH%R(1:INST%DH%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOMELEVATION') THEN
+          VALEUR(1:INST%ZF%DIM1) = INST%ZF%R(1:INST%ZF%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYU') THEN
+          VALEUR(1:INST%U%DIM1) = INST%U%R(1:INST%U%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYV') THEN
+          VALEUR(1:INST%V%DIM1) = INST%V%R(1:INST%V%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          VALEUR(1:INST%MESH%X%DIM1) = INST%MESH%X%R(1:INST%MESH%X%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          VALEUR(1:INST%MESH%Y%DIM1) = INST%MESH%Y%R(1:INST%MESH%Y%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLUX_BOUNDARIES') THEN
+          VALEUR(1:SIZE(INST%FLUX_BOUNDARIES)) =
+     &        INST%FLUX_BOUNDARIES(1:SIZE(INST%FLUX_BOUNDARIES))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
+          VALEUR(1:INST%TE5%DIM1) = INST%TE5%R(1:INST%TE5%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
+          VALEUR(1:SIZE(INST%COTE)) = INST%COTE(1:SIZE(INST%COTE))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
+          VALEUR(1:INST%CHESTR%DIM1) = INST%CHESTR%R(1:INST%CHESTR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
+          VALEUR(1:SIZE(INST%DEBIT)) = INST%DEBIT(1:SIZE(INST%DEBIT))
+        ! <get_double_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_DOUBLE_ARRAY_T2D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A DOUBLE ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    Array that will contain the value
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ARRAY_T2D_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_T2D),         INTENT(IN) :: INST
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN) :: VARNAME
+        INTEGER,                    INTENT(IN) :: DIM1
+        DOUBLE PRECISION,           INTENT(IN):: VALEUR(DIM1)
+        INTEGER,                    INTENT(OUT):: IERR
+!
+        IERR = 0
+!
+        IF(TRIM(VARNAME).EQ.'MODEL.HBOR') THEN
+          INST%HBOR%R(1:INST%HBOR%DIM1) = VALEUR(1:INST%HBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.UBOR') THEN
+          INST%UBOR%R(1:INST%UBOR%DIM1) = VALEUR(1:INST%UBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VBOR') THEN
+          INST%VBOR%R(1:INST%VBOR%DIM1) = VALEUR(1:INST%VBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XNEBOR') THEN
+          INST%MESH%XNEBOR%R(1:INST%MESH%XNEBOR%DIM1) =
+     &    VALEUR(1:INST%MESH%XNEBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.YNEBOR') THEN
+          INST%MESH%YNEBOR%R(1:INST%MESH%YNEBOR%DIM1) =
+     &    VALEUR(1:INST%MESH%YNEBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.WATERDEPTH') THEN
+          INST%H%R(1:INST%H%DIM1) = VALEUR(1:INST%H%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTH') THEN
+          INST%DH%R(1:INST%DH%DIM1) = VALEUR(1:INST%DH%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOMELEVATION') THEN
+          INST%ZF%R(1:INST%ZF%DIM1) = VALEUR(1:INST%ZF%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYU') THEN
+          INST%U%R(1:INST%U%DIM1) = VALEUR(1:INST%U%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYV') THEN
+          INST%V%R(1:INST%V%DIM1) = VALEUR(1:INST%V%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          INST%MESH%X%R(1:INST%MESH%X%DIM1) = VALEUR(1:INST%MESH%X%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          INST%MESH%Y%R(1:INST%MESH%Y%DIM1) = VALEUR(1:INST%MESH%Y%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLUX_BOUNDARIES') THEN
+          INST%FLUX_BOUNDARIES(1:SIZE(INST%FLUX_BOUNDARIES)) =
+     &    VALEUR(1:SIZE(INST%FLUX_BOUNDARIES))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
+          INST%TE5%R(1:INST%TE5%DIM1) = VALEUR(1:INST%TE5%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
+          INST%COTE(1:SIZE(INST%COTE)) = VALEUR(1:SIZE(INST%COTE))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
+          INST%CHESTR%R(1:INST%CHESTR%DIM1) = VALEUR(1:INST%CHESTR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
+          INST%DEBIT(1:SIZE(INST%DEBIT)) = VALEUR(1:SIZE(INST%DEBIT))
+        ! <set_double_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_DOUBLE_ARRAY_T2D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET AN INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Size of VALEUR
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ARRAY_T2D_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_T2D),    INTENT(IN) :: INST
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: DIM1
+        INTEGER,               INTENT(OUT) :: VALEUR(DIM1)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.LIHBOR') THEN
+          VALEUR(1:INST%LIHBOR%DIM1) = INST%LIHBOR%I(1:INST%LIHBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIUBOR') THEN
+          VALEUR(1:INST%LIUBOR%DIM1) = INST%LIUBOR%I(1:INST%LIUBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIVBOR') THEN
+          VALEUR(1:INST%LIVBOR%DIM1) = INST%LIVBOR%I(1:INST%LIVBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.KP1BOR') THEN
+          VALEUR(1:INST%MESH%KP1BOR%DIM1) =
+     &         INST%MESH%KP1BOR%I(1:INST%MESH%KP1BOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NUMLIQ') THEN
+          VALEUR(1:INST%NUMLIQ%DIM1) = INST%NUMLIQ%I(1:INST%NUMLIQ%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NBOR') THEN
+          VALEUR(1:INST%MESH%NBOR%DIM1) =
+     &         INST%MESH%NBOR%I(1:INST%MESH%NBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
+          VALEUR(1:INST%MESH%IKLE%DIM1) =
+     &         INST%MESH%IKLE%I(1:INST%MESH%IKLE%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NACHB') THEN
+          VALEUR(1:INST%MESH%NACHB%DIM1) =
+     &         INST%MESH%NACHB%I(1:INST%MESH%NACHB%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.KNOLG') THEN
+          VALEUR(1:INST%MESH%KNOLG%DIM1) =
+     &         INST%MESH%KNOLG%I(1:INST%MESH%KNOLG%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
+          VALEUR(1:SIZE(INST%BND_TIDE)) =
+     &         INST%BND_TIDE(1:SIZE(INST%BND_TIDE))
+        ! <get_integer_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_INTEGER_ARRAY_T2D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET AN INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Size of VALEUR
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ARRAY_T2D_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_T2D),    INTENT(IN) :: INST
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: DIM1
+        INTEGER,               INTENT(IN) :: VALEUR(DIM1)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.LIHBOR') THEN
+          INST%LIHBOR%I(1:INST%LIHBOR%DIM1) = VALEUR(1:INST%LIHBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIUBOR') THEN
+          INST%LIUBOR%I(1:INST%LIUBOR%DIM1) = VALEUR(1:INST%LIUBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIVBOR') THEN
+          INST%LIVBOR%I(1:INST%LIVBOR%DIM1) = VALEUR(1:INST%LIVBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.KP1BOR') THEN
+          INST%MESH%KP1BOR%I(1:INST%MESH%KP1BOR%DIM1) =
+     &    VALEUR(1:INST%MESH%KP1BOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NUMLIQ') THEN
+          INST%NUMLIQ%I(1:INST%NUMLIQ%DIM1) = VALEUR(1:INST%NUMLIQ%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NBOR') THEN
+          INST%MESH%NBOR%I(1:INST%MESH%NBOR%DIM1) =
+     &    VALEUR(1:INST%MESH%NBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
+          INST%MESH%IKLE%I(1:INST%MESH%IKLE%DIM1) =
+     &    VALEUR(1:INST%MESH%IKLE%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NACHB') THEN
+          INST%MESH%NACHB%I(1:INST%MESH%NACHB%DIM1) =
+     &    VALEUR(1:INST%MESH%NACHB%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.KNOLG') THEN
+          INST%MESH%KNOLG%I(1:INST%MESH%KNOLG%DIM1) =
+     &    VALEUR(1:INST%MESH%KNOLG%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
+          INST%BND_TIDE(1:SIZE(INST%BND_TIDE)) =
+     &    VALEUR(1:SIZE(INST%BND_TIDE))
+        ! <set_integer_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_INTEGER_ARRAY_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET AN INTEGER VARIABLE FROM TELEMAC2D

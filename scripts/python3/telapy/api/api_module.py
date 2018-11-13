@@ -167,8 +167,16 @@ class ApiModule(object):
                                        + self.name)
         self.api_set_integer = getattr(self.api_inter, "set_integer_"
                                        + self.name)
+        self.api_get_integer_array = \
+            getattr(self.api_inter, "get_integer_array_" + self.name)
+        self.api_set_integer_array = \
+            getattr(self.api_inter, "set_integer_array_" + self.name)
         self.api_get_double = getattr(self.api_inter, "get_double_"+self.name)
         self.api_set_double = getattr(self.api_inter, "set_double_"+self.name)
+        self.api_get_double_array = \
+                getattr(self.api_inter, "get_double_array_"+self.name)
+        self.api_set_double_array = \
+                getattr(self.api_inter, "set_double_array_"+self.name)
         self.api_get_string = getattr(self.api_inter, "get_string_"+self.name)
         self.api_set_string = getattr(self.api_inter, "set_string_"+self.name)
         self.api_get_boolean = getattr(self.api_inter, "get_boolean_"
@@ -696,30 +704,39 @@ class ApiModule(object):
 
         @returns A numpy array containing the values
         """
-        _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
+        var_type, _, ndim, _, _, _, _, _, self._error = \
+                self.get_var_type(varname)
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        if not(b"DOUBLE" in var_type or b"INTEGER" in var_type):
+            raise Exception("get_array only works for integer and double"+\
+                            "arrays not for {}".format(var_type))
 
         if ndim == 1:
             # Initialising array
-            res = np.full((dim1), self.get(varname, i=1))
-            # Looping on all indexes
-            for i in range(dim1):
-                res[i] = self.get(varname, i=i)
+            if b"DOUBLE" in var_type:
+                res = np.zeros((dim1), dtype=np.float64)
+                self.api_get_double_array(self.my_id, varname, res, dim1)
+            else:
+                res = np.zeros((dim1), dtype=np.int32)
+                self.api_get_integer_array(self.my_id, varname, res, dim1)
         elif ndim == 2:
-            # Initialising array
-            res = np.full((dim1, dim2), self.get(varname, i=0, j=0))
-            # Looping on all indexes
-            for i in range(dim1):
-                for j in range(dim2):
-                    res[i, j] = self.get(varname, i=i, j=j)
+            if b"DOUBLE" in var_type:
+                res = np.zeros((dim1*dim2), dtype=np.float64)
+                self.api_get_double_array(self.my_id, varname, res, dim1*dim2)
+            else:
+                res = np.zeros((dim1*dim2), dtype=np.int32)
+                self.api_get_integer_array(self.my_id, varname, res, dim1*dim2)
+            res = res.reshape((dim1, dim2))
         elif ndim == 3:
-            # Initialising array
-            res = np.full((dim1, dim2, dim3), self.get(varname, i=0, j=0, k=0))
-            # Looping on all indexes
-            for i in range(dim1):
-                for j in range(dim2):
-                    for k in range(dim3):
-                        res[i, j, k] = self.get(varname, i=i, j=j, k=k)
+            if b"DOUBLE" in var_type:
+                res = np.zeros((dim1*dim2*dim3), dtype=np.float64)
+                self.api_get_double_array(self.my_id, varname, res,
+                                          dim1*dim2*dim3)
+            else:
+                res = np.zeros((dim1*dim2*dim3), dtype=np.int32)
+                self.api_get_integer_array(self.my_id, varname, res,
+                                           dim1*dim2*dim3)
+            res = res.reshape((dim1, dim2, dim3))
         else:
             raise Exception("Getting array of a 0d variable!!\n\
                              Use basic get instead")
@@ -733,36 +750,44 @@ class ApiModule(object):
         @param varname Name of the variable
         @param values Value for each index of the array
         """
-        _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
+        var_type, _, ndim, _, _, _, _, _, self._error = \
+                self.get_var_type(varname)
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        if not(b"DOUBLE" in var_type or b"INTEGER" in var_type):
+            raise Exception("get_array only works for integer and double"+\
+                            "arrays not for {}".format(var_type))
 
         if ndim == 1:
-            # Initialising array
+            # Checking shape
             if values.shape != (dim1,):
                 raise Exception("Error in shape of values is %s should be %s"
                                 % (str(values.shape), str((dim1,))))
-            # Looping on all indexes
-            for i in range(dim1):
-                self.set(varname, values[i], i=i)
+            if b'DOUBLE' in var_type:
+                self.api_set_double_array(self.my_id, varname, values, dim1)
+            else:
+                self.api_set_integer_array(self.my_id, varname, values, dim1)
         elif ndim == 2:
-            # Initialising array
+            # Checking shape
             if values.shape != (dim1, dim2):
                 raise Exception("Error in shape of values is %s should be %s"
                                 % (str(values.shape), str((dim1, dim2))))
-            # Looping on all indexes
-            for i in range(dim1):
-                for j in range(dim2):
-                    self.set(varname, values[i, j], i=i, j=j)
+            tmp = values.reshape(dim1*dim2)
+            if b'DOUBLE' in var_type:
+                self.api_set_double_array(self.my_id, varname, tmp, dim1*dim2)
+            else:
+                self.api_set_integer_array(self.my_id, varname, tmp, dim1*dim2)
         elif ndim == 3:
-            # Initialising array
+            # Checking shape
             if values.shape != (dim1, dim2, dim3):
                 raise Exception("Error in shape of values is %s should be %s"
                                 % (str(values.shape), str((dim1, dim2, dim3))))
-            # Looping on all indexes
-            for i in range(dim1):
-                for j in range(dim2):
-                    for k in range(dim3):
-                        self.set(varname, values[i, j, k], i=i, j=j, k=k)
+            tmp = values.reshape(dim1*dim2*dim3)
+            if b'DOUBLE' in var_type:
+                self.api_set_double_array(self.my_id, varname, tmp,
+                                          dim1*dim2*dim3)
+            else:
+                self.api_set_integer_array(self.my_id, varname, tmp,
+                                           dim1*dim2*dim3)
         else:
             raise Exception("Setting array of a 0d variable!!\n\
                              Use basic set instead")

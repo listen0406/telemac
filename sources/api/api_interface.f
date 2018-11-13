@@ -446,6 +446,142 @@
       !+       V6P3
       !+       CREATION OF THE FILE
       !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_DOUBLE_ARRAY_T2D
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_DOUBLE_ARRAY_T2D_D(
+     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_DOUBLE_ARRAY_T2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ARRAY_T2D
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_DOUBLE_ARRAY_T2D_D(
+     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_DOUBLE_ARRAY_T2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ARRAY_T2D
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_INTEGER_ARRAY_T2D_D(
+     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_INTEGER_ARRAY_T2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ARRAY_T2D
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_INTEGER_ARRAY_T2D_D(
+     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_INTEGER_ARRAY_T2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DOUBLE VARIABLE FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
       !HISTORY C GOEURY (EDF R&D, LNHE)
       !+       01/09/2016
       !+       V7P1
@@ -1255,6 +1391,125 @@
 !
 !  VARIABLE ACCESS FUNCTIONS
 !
+      SUBROUTINE GET_DOUBLE_ARRAY_T3D
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_DOUBLE_ARRAY_T3D_D(
+     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_DOUBLE_ARRAY_T3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ARRAY_T3D
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_DOUBLE_ARRAY_T3D_D(
+     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_DOUBLE_ARRAY_T3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ARRAY_T3D
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_INTEGER_ARRAY_T3D_D(
+     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_INTEGER_ARRAY_T3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ARRAY_T3D
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_INTEGER_ARRAY_T3D_D(
+     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_INTEGER_ARRAY_T3D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A DOUBLE VARIABLE FROM TELEMAC3D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2060,6 +2315,125 @@
 !
 !  VARIABLE ACCESS FUNCTIONS
 !
+      SUBROUTINE GET_DOUBLE_ARRAY_SIS
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_SIS(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_DOUBLE_ARRAY_SIS_D(
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_DOUBLE_ARRAY_SIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ARRAY_SIS
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_SIS(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_DOUBLE_ARRAY_SIS_D(
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_DOUBLE_ARRAY_SIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ARRAY_SIS
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_SIS(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_INTEGER_ARRAY_SIS_D(
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_INTEGER_ARRAY_SIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ARRAY_SIS
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_SIS(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_INTEGER_ARRAY_SIS_D(
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_INTEGER_ARRAY_SIS
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A DOUBLE VARIABLE FROM SISYPHE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2946,6 +3320,125 @@
 !
 !  VARIABLE ACCESS FUNCTIONS
 !
+      SUBROUTINE GET_DOUBLE_ARRAY_ART
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_DOUBLE_ARRAY_ART_D(
+     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_DOUBLE_ARRAY_ART
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ARRAY_ART
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_DOUBLE_ARRAY_ART_D(
+     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_DOUBLE_ARRAY_ART
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ARRAY_ART
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_INTEGER_ARRAY_ART_D(
+     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_INTEGER_ARRAY_ART
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ARRAY_ART
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_INTEGER_ARRAY_ART_D(
+     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_INTEGER_ARRAY_ART
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A DOUBLE VARIABLE FROM ARTEMIS
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -3764,6 +4257,125 @@
 !
 !  VARIABLE ACCESS FUNCTIONS
 !
+      SUBROUTINE GET_DOUBLE_ARRAY_WAC
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_WAC(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_DOUBLE_ARRAY_WAC_D(
+     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_DOUBLE_ARRAY_WAC
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ARRAY_WAC
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_WAC(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_DOUBLE_ARRAY_WAC_D(
+     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_DOUBLE_ARRAY_WAC
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ARRAY_WAC
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_WAC(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_INTEGER_ARRAY_WAC_D(
+     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE GET_INTEGER_ARRAY_WAC
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
+      !PARAM DIM1       [IN]    Dimension of the array
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ARRAY_WAC
+     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE_WAC(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_INTEGER_ARRAY_WAC_D(
+     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &          IERR)
+!
+      END SUBROUTINE SET_INTEGER_ARRAY_WAC
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A DOUBLE VARIABLE FROM tomawac
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

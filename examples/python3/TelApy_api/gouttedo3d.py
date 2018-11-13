@@ -3,7 +3,7 @@
 Example of a telapy telemac3d run (test case gouttedo)
 """
 import sys
-from os import path, environ
+from os import path, chdir, environ, getcwd
 if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
@@ -12,7 +12,8 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
     sys.exit(0)
 from telapy.api.t3d import Telemac3d
 from mpi4py import MPI
-from os import path, chdir, environ, getcwd
+import numpy as np
+
 # Creation of the instance Telemac3d
 def main():
     """
@@ -26,22 +27,31 @@ def main():
 
     chdir(path.join(root, 'examples', 'telemac3d', 'gouttedo'))
 
-    t3d = Telemac3d('t3d_gouttedo.cas', user_fortran='user_fortran', comm=comm)
+    study = Telemac3d('t3d_gouttedo.cas', user_fortran='user_fortran',
+                      comm=comm, stdout=0)
 
-    t3d.set_case()
+    study.set_case()
     # Initalization
-    varnames, varinfo = t3d.list_variables()
-    for name, info in zip(varnames, varinfo):
-        print(name)
-        print(info)
 
-    t3d.init_state_default()
+    study.init_state_default()
     # Run all time steps
-    t3d.run_all_time_steps()
+    ntimesteps = study.get("MODEL.NTIMESTEPS")
+    for _ in range(ntimesteps):
+        study.run_one_time_step()
+        tmp = study.get_array("MODEL.IKLE")
+        study.set_array("MODEL.IKLE", tmp)
+        tmp2 = study.get_array("MODEL.IKLE")
+        diff = abs(tmp2 - tmp)
+        assert np.amax(diff) == 0
+        tmp = study.get_array("MODEL.WATERDEPTH")
+        study.set_array("MODEL.WATERDEPTH", tmp)
+        tmp2 = study.get_array("MODEL.WATERDEPTH")
+        diff = abs(tmp2 - tmp)
+        assert np.amax(diff) < 1e-8
     # Ending the run
-    t3d.finalize()
+    study.finalize()
     # Instance delete
-    del t3d
+    del study
     chdir(pwd)
 
 if __name__ == "__main__":

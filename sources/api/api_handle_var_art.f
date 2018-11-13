@@ -27,6 +27,122 @@
       CONTAINS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DOUBLE ARRAY FROM ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_DOUBLE_ARRAY_ART_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_ART),         INTENT(IN) :: INST
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN) :: VARNAME
+        INTEGER,                    INTENT(IN) :: DIM1
+        DOUBLE PRECISION,           INTENT(OUT):: VALEUR(DIM1)
+        INTEGER,                    INTENT(OUT):: IERR
+!
+        IERR = 0
+        VALEUR = 0.0
+!
+        IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          VALEUR(1:INST%MESH%X%DIM1) = INST%MESH%X%R(1:INST%MESH%X%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          VALEUR(1:INST%MESH%Y%DIM1) = INST%MESH%Y%R(1:INST%MESH%Y%DIM1)
+        ! <get_double_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_DOUBLE_ARRAY_ART_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A DOUBLE ARRAY OF ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ARRAY_ART_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_ART),    INTENT(INOUT) :: INST
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: DIM1
+        DOUBLE PRECISION,      INTENT(IN) :: VALEUR(DIM1)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          INST%MESH%X%R(1:INST%MESH%X%DIM1) = VALEUR(1:INST%MESH%X%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          INST%MESH%X%R(1:INST%MESH%Y%DIM1) = VALEUR(1:INST%MESH%Y%DIM1)
+        ! <set_double_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_DOUBLE_ARRAY_ART_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET AN INTEGER ARRAY
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ARRAY_ART_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_ART),    INTENT(IN) :: INST
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: DIM1
+        INTEGER,               INTENT(OUT) :: VALEUR(DIM1)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        VALEUR = -1
+        IF(TRIM(VARNAME).EQ.'MODEL.LIHBOR') THEN
+          VALEUR(1:INST%LIHBOR%DIM1) = INST%LIHBOR%I(1:INST%LIHBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIUBOR') THEN
+          VALEUR(1:INST%LIUBOR%DIM1) = INST%LIUBOR%I(1:INST%LIUBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIVBOR') THEN
+          VALEUR(1:INST%LIVBOR%DIM1) = INST%LIVBOR%I(1:INST%LIVBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.KP1BOR') THEN
+          VALEUR(1:INST%MESH%KP1BOR%DIM1) =
+     &    INST%MESH%KP1BOR%I(1:INST%MESH%KP1BOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
+          VALEUR(1:SIZE(INST%MESH%IKLE%I)) =
+     &    INST%MESH%IKLE%I(1:SIZE(INST%MESH%IKLE%I))
+        ! <get_integer_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_INTEGER_ARRAY_ART_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ARRAY_ART_D
+     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+!
+        TYPE(INSTANCE_ART),    INTENT(INOUT) :: INST
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: DIM1
+        INTEGER,               INTENT(IN) :: VALEUR(DIM1)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.LIHBOR') THEN
+          INST%LIHBOR%I(1:INST%LIHBOR%DIM1) = VALEUR(1:INST%LIUBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIUBOR') THEN
+          INST%LIUBOR%I(1:INST%LIUBOR%DIM1) = VALEUR(1:INST%LIUBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIVBOR') THEN
+          INST%LIVBOR%I(1:INST%LIVBOR%DIM1) = VALEUR(1:INST%LIVBOR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
+          INST%MESH%IKLE%I(1:SIZE(INST%MESH%IKLE%I)) =
+     &    VALEUR(1:SIZE(INST%MESH%IKLE%I))
+        ! <set_integer_array>
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_INTEGER_ARRAY_ART_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A DOUBLE VARIABLE FROM TELEMAC2D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !
