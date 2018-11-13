@@ -9,10 +9,10 @@ ACTION
    ReferenceLevel         =    SECTIONS            /  key word: NO; GRID; SECTIONS; WATERLVL1; ..; WATERLVL3
 
 
-   TimeStart              =   2000.01.01-00:01:00  /  [yyyy.mm.dd-hh:mm:ss]
+   TimeStart              =   2000.01.01-23:00:00  /  [yyyy.mm.dd-hh:mm:ss]
    TimeEnd                =   2000.01.12-23:59:59  /  [yyyy.mm.dd-hh:mm:ss]
    
-   TimeRepeat             =   691200.0             /  [ s ] 8,0Tage
+   TimeRepeat             =   860000.0             /  [ s ] 10 days
 
    DigRate                =     0.001              /  [ m/s ]
    DigDepth               =    10.00               /  [ m   ]
@@ -22,8 +22,7 @@ ACTION
    MinVolumeRadius        =     3.5                /  [ m   ]
 
    FieldDump              =   200_DumpArea
-  /DumpRate               =    0.0005                /  [ m/s ]
-   DumpRate               =    0.001                /  [ m/s ]
+   DumpRate               =    0.001               /  [ m/s ]
    DumpPlanar             =    FALSE
 
 ENDACTION
