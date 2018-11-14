@@ -49,28 +49,28 @@
    </cast>
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="Section1" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/Section1" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(300;0)(900;0)" target="vnv_1:ARTRES" />
    </plot1d>
-   <plot1d xref="Section2" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/Section2" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(300;100)(900;100)" target="vnv_1:ARTRES" time="[0]" />
    </plot1d>
-   <plot1d xref="Section3" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/Section3" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(300;200)(900;200)" target="vnv_1:ARTRES" time="[0]" />
    </plot1d>
-   <plot1d xref="Section4" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/Section4" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(300;300)(900;300)" target="vnv_1:ARTRES" time="[0]" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(12;8)" >
+   <plot2d xref="img/Mesh" size="(12;8)" >
       <layer vars="bottom:mesh" target="vnv_1:ARTGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Wave Height" size="(12;8)" >
+   <plot2d xref="img/Wave Height" size="(12;8)" >
       <layer vars="wave height:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="Phase Velocity" size="(12;8)" >
+   <plot2d xref="img/Phase Velocity" size="(12;8)" >
       <layer vars="phase velocity:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
 

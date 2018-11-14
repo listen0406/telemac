@@ -18,7 +18,7 @@ generating a large recirculation pattern downstream of the obstructing groyne. I
 a density of $1000$ kg/m$^{3}$ and a flow rate of $0.5$ m/s was imposed in a $2$ m wide channel which was
 obstructed by a groyne $0.5$ m long and $0.1$ m thick. The water depth was imposed to be $0.3$ m before the flow
 arrived at the groyne. The groyne was constructed high enough to stop overtopping. The experimental setup is
-described in figure \ref{fig:exp_setup}, and the Reynolds number was thus $10^{6}$.
+described in figure~\ref{fig:exp_setup}, and the Reynolds number was thus $10^{6}$.
 
 \begin{figure}[hb]%
 \begin{center}
@@ -34,7 +34,7 @@ spherical particles were released to validate the algae transport of Telemac-2D.
 The flow velocities are well modelled using Telemac-2D. In this case the flow is modelled using a $k$-$\varepsilon$
 closure and it is validated against experimental measurements and another simulation performed with OpenFoam, which
 solves the two-dimensional Navier-Stokes equations with a $k$-$\varepsilon$ closure using a finite volumes method
-\citep{OpenFoam}. The horizontal fluid velocities are presented in figure \ref{fig:profil_vitesses_canal}.
+\citep{OpenFoam}. The horizontal fluid velocities are presented in figure~\ref{fig:profil_vitesses_canal}.
 
 \begin{figure}[H]%
 \begin{center}
@@ -107,7 +107,7 @@ The following keywords activate the algae transport module and set these physica
         basicstyle=\scriptsize\ttfamily}
 
 \begin{lstlisting}[frame=trBL]
-/----------------------------------------------------------------------/ 
+/----------------------------------------------------------------------/
 /                     ALGAE OPTIONS
 /----------------------------------------------------------------------/
 NUMBER OF DROGUES = 1000
@@ -168,7 +168,7 @@ is the cumulative time spend by all the particles present in this quadrant.
 This method of writing the results allows a comparison between numerical and experimental results, as during the
 experiment is was impossible to know if a particle that exited the window of measurement would re-enter it at a later time.
 
-These results are plotted in figures~\ref{fig:quadrant_npart} and \ref{fig:quadrant_tresid}, where for each quadrant the value
+These results are plotted in figures~\ref{fig:quadrant_npart} and~\ref{fig:quadrant_tresid}, where for each quadrant the value
 of interest is plotted along a line going from the inner most corner to the outter most corner. The length scales for these
 values are chosen in such a way that the maximum value is placed on the outer most corner. The points plotted for each quadrant
 are then linked together to form an area. An annotated description of the results is given in \figurename~\ref{fig:expe_canal_annotated_example}.
@@ -185,13 +185,13 @@ are then linked together to form an area. An annotated description of the result
 \end{figure}
 
 The velocity of the particles were also analysed. To do so, profile plots were done of the properties of the particles crossing the
-line at $x=0.55$ m. These figures can be found in figures~\ref{fig:profile_x0p55_N} to \ref{fig:profile_x0p55_V_Y}.
+line at $x=0.55$ m. These figures can be found in figures~\ref{fig:profile_x0p55_N} to~\ref{fig:profile_x0p55_V_Y}.
 
 \subsection{Simulation results}
 
 The first result presented will be the proportion of particles entering a quadrant and their mean time of residence. These results
 will be compared to experimental results and results where the fluid velocities were simulated using OpenFoam. They are presented in
-\figurename{}s~\ref{fig:quadrant_npart} and \ref{fig:quadrant_tresid}.
+\figurename{}s~\ref{fig:quadrant_npart} and~\ref{fig:quadrant_tresid}.
 
 \begin{figure}[H]%
 \begin{center}
@@ -213,13 +213,13 @@ will be compared to experimental results and results where the fluid velocities 
 \label{fig:quadrant_tresid}
 \end{figure}
 
-As can be seen from \figurename{}s~\ref{fig:quadrant_npart} and \ref{fig:quadrant_tresid} the \texttt{ALGAE\_TRANSP} module of
+As can be seen from \figurename{}s~\ref{fig:quadrant_npart} and~\ref{fig:quadrant_tresid} the \texttt{ALGAE\_TRANSP} module of
 Telemac-2D models accurately the position of spherical particles. There is only the mean time of residence of the bottom right
 corner which has noticeable differences, but this is also the case with the fluid velocities model using OpenFoam. This would
 suggest that the center of the recirculation pattern might be a bit off when modelled in Telemac-2D.
 
 The next results will assess the ability of the model to predict the velocities of the particles released in the flow. In
-\figurename{}s~\ref{fig:profile_x0p55_N} to \ref{fig:profile_x0p55_V_Y} profiles will be shown of the fraction of particles
+\figurename{}s~\ref{fig:profile_x0p55_N} to~\ref{fig:profile_x0p55_V_Y} profiles will be shown of the fraction of particles
 crossing the section defined by $x=0.55$ m, as well as the horizontal and vertical velocities ($V_x$ and $V_y$).
 
 \begin{figure}[h!]%
@@ -253,7 +253,7 @@ crossing the section defined by $x=0.55$ m, as well as the horizontal and vertic
 \label{fig:profile_x0p55_V_Y}
 \end{figure}
 
-The results presented in figures~\ref{fig:profile_x0p55_N} to \ref{fig:profile_x0p55_V_Y} shows again that the module
+The results presented in figures~\ref{fig:profile_x0p55_N} to~\ref{fig:profile_x0p55_V_Y} shows again that the module
 \texttt{ALGAE\_TRANSP} models accurately the velocity. The only region of error would for the vertical velocity near
 the solid boundaries, but this probably linked to the previous mis-estimation of the center of the recirculation
 pattern in Telemac-2D. Furthermore the result are still independent of the number of processors used.

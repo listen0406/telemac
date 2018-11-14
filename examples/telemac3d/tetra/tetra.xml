@@ -62,7 +62,7 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="mesh" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="elevation z:mesh" target="vnv_1:T3DRES" />
    </plot2d>
 

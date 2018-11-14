@@ -54,19 +54,19 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="FreeSurfaceProfiles" type="v-section" config="together" size="(12;5)" >
+   <plot1d xref="img/FreeSurfaceProfiles" type="v-section" config="together" size="(12;5)" >
       <layer vars="free surface:line" extract="(0;50)(500;50)" target="vnv_3:T2DRES" time="[0:-1]" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(20;5)" >
+   <plot2d xref="img/Mesh" size="(20;5)" >
       <layer vars="maillage:mesh" target="vnv_3:T2DGEO" config="oneofall" />
    </plot2d>
-    <plot2d xref="FreeSurfacetf" size="(20;5)" >
+   <plot2d xref="img/FreeSurfacetf" size="(20;5)" >
       <layer vars="free surface:map" target="vnv_3:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="FreeSurfacet5" size="(20;5)" >
+   <plot2d xref="img/FreeSurfacet5" size="(20;5)" >
       <layer vars="free surface:map" target="vnv_3:T2DRES" config="oneofall" time="[5]" />
    </plot2d>
 

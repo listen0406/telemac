@@ -63,10 +63,10 @@ No bottom friction, no diffusion, no porosity and no slope effect is included in
 %
 The problem is solved in the
 square computational domain [0; 1000] $\times$ [-500; 500] m using an unstructured triangle grid with 2601 nodes and
-5000 elements (see figure \ref{ini}.
+5000 elements (see figure~\ref{ini}.
 \begin{figure} [!h] %[!ht]
 \centering
-\includegraphics[width=\textwidth]{../img/sis_bump2d-ini.png}
+\includegraphics[width=\textwidth]{sis_bump2d-ini.png}
  \caption{Simulation grid and initial bottom}\label{ini}
 \end{figure}
 
@@ -113,7 +113,7 @@ and fluid, which is ensured setting $A_G=0.00167 < 0.01$ in the Grass formula.
 With this parameters the spread angle of the analytical solution is $\alpha^s=21.787$.
 
 The spread anlge from the simulation is calculated by using the
-0.1 m  bottom isolines after 80 h and 100h simulation time (see figure \ref{sis_bump-t2d}).
+0.1 m  bottom isolines after 80 h and 100h simulation time (see figure~\ref{sis_bump-t2d}).
 The computed spread angle $\alpha_s=25.76^{\circ}$ is a little too high. With a better resolution
 spread angle will fit better to the analytical solution
 (e.g. grid with 21738 nodes and about half of the node distances $\alpha_s=23.15^{circ}$).
@@ -121,8 +121,7 @@ spread angle will fit better to the analytical solution
 
 \begin{figure} [!ht]
 \centering
-%\includegraphics[scale=0.6, bb=0 0 30 30]{../img/sis_bump2d-t2d.png}
-\includegraphics[scale=0.6]{../img/sis_bump2d-t2d.png}
+\includegraphics[scale=0.6]{sis_bump2d-t2d.png}
  \caption{Simulation results after 100h}\label{sis_bump-t2d}
 \end{figure}
 

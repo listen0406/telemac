@@ -86,7 +86,7 @@ def scalxy(d0):
    <deco xref="dots"><look color="b" marker='*' linestyle='None' label='Measured' /></deco>
    <deco xref="red"><look color="r" label='Modelled' /></deco>
 
-   <plot1d xref="Sandpit_2_profiles" type="1d:v-section" config="oneofall" size="(10;7)" deco="figure">
+   <plot1d xref="img/Sandpit_2_profiles" type="1d:v-section" config="oneofall" size="(10;7)" deco="figure">
       <layer vars="v19:line" target="Data:v19" deco="black" />
       <layer vars="v20:line" target="Data:v20" deco="dots" />
    	  <layer vars="bottom:line" extract="(50.0;0.5)(130.0;0.5)" target="vnv_scal:SISRES" time="[20]" deco="red" />

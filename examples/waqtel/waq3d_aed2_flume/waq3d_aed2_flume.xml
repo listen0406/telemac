@@ -24,7 +24,7 @@
        code="telemac3d" target="t3d_waq3d_aed2_flume.cas"
        title="water quality in 3D - based on AED2"
    />
-   <!--
+   <!-- todo: reactivate parallel case
    <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_waq3d_aed2_flume.cas"

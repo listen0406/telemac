@@ -55,11 +55,11 @@
    -->
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="figure1" type="v-section" size="(12;3)" >
+   <plot1d xref="img/figure1" type="v-section" size="(12;3)" >
       <layer vars="water depth:line" extract="(0.0;225.0):(41000.0;225.0)" time="[-1]" target="vnv_1:T2DRES" />
       <layer vars="exact depth:line" extract="(0.0;225.0):(41000.0;225.0)" time="[-1]" target="vnv_1:T2DRES" />
    </plot1d>
-   <plot1d xref="figure2" type="v-section" size="(12;3)" >
+   <plot1d xref="img/figure2" type="v-section" size="(12;3)" >
       <layer vars="free surface:line" extract="(0.0;225.0):(41000.0;225.0)" time="[-1]" target="vnv_1:T2DRES" />
       <layer vars="exact elevation:line" extract="(0.0;225.0):(41000.0;225.0)" time="[-1]" target="vnv_1:T2DRES" />
    </plot1d>

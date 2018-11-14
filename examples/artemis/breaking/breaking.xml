@@ -54,22 +54,22 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="SectionY0.5" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/SectionY0.5" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(34;0.5)(42.5;0.5)" target="vnv_1:ARTRES" time="[0]" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(12;2)" >
+   <plot2d xref="img/Mesh" size="(12;2)" >
       <layer vars="maillage:mesh" target="vnv_1:ARTGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Bathy" size="(12;2)" >
+   <plot2d xref="img/Bathy" size="(12;2)" >
       <layer vars="bottom:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="WaveHeight" size="(12;2)" >
+   <plot2d xref="img/WaveHeight" size="(12;2)" >
       <layer vars="wave height:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="Breaking" roi="[(33;0)(43;1)]" size="(12;2)" >
+   <plot2d xref="img/Breaking" roi="[(33;0)(43;1)]" size="(12;2)" >
       <layer vars="qb:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
 

@@ -37,16 +37,16 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="FreeSurface1d" type="v-section" config="together" size="(12;5)" >
+   <plot1d xref="img/FreeSurface1d" type="v-section" config="together" size="(12;5)" >
       <layer vars="water depth:line" extract="(2;10)(18;10)" target="vnv_1:T2DRES" time="[0:-1:2]"/>
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(7;7)" >
+   <plot2d xref="img/Mesh" size="(7;7)" >
       <layer vars="exact height:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
-    <plot2d xref="FreeSurface" size="(7;7)" >
+   <plot2d xref="img/FreeSurface" size="(7;7)" >
       <layer vars="water depth:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
 

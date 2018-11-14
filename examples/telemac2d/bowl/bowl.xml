@@ -68,34 +68,34 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="FreeSurface_Section" type="v-section" size="(12;5)" config="together" >
+   <plot1d xref="img/FreeSurface_Section" type="v-section" size="(12;5)" config="together" >
       <layer vars="free surface:line" extract="(-4000;0)(4000;0)" target="vnv_1:T2DRES" time="[0:-1]"/>
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(10;10)" >
+   <plot2d xref="img/Mesh" size="(10;10)" >
       <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Bathy" size="(10;10)" >
+   <plot2d xref="img/Bathy" size="(10;10)" >
       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" />
    </plot2d>
-    <plot2d xref="FreeSurface_fe" size="(10;10)" >
+   <plot2d xref="img/FreeSurface_fe" size="(10;10)" >
       <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="VelocityU_fe" size="(10;10)" >
+   <plot2d xref="img/VelocityU_fe" size="(10;10)" >
       <layer vars="velocity U:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="VelocityV_fe" size="(10;10)" >
+   <plot2d xref="img/VelocityV_fe" size="(10;10)" >
       <layer vars="velocity V:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-    <plot2d xref="FreeSurface_vf_fr" size="(10;10)" >
+   <plot2d xref="img/FreeSurface_vf_fr" size="(10;10)" >
       <layer vars="free surface:map" target="vnv_2:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="VelocityU_vf_fr" size="(10;10)" >
+   <plot2d xref="img/VelocityU_vf_fr" size="(10;10)" >
       <layer vars="velocity U:map" target="vnv_2:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="VelocityV_vf_fr" size="(10;10)" >
+   <plot2d xref="img/VelocityV_vf_fr" size="(10;10)" >
       <layer vars="velocity V:map" target="vnv_2:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
 

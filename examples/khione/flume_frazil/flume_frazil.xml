@@ -17,7 +17,7 @@
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_frazil_ini.cas"
        title="flow down a flat flume (initial steady state)"
-   /> 
+   />
    <action xref="vnv_2"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_frazil.cas"
@@ -135,7 +135,7 @@ def diff(x1,y1,y2):
       <layer vars="SURFACE:line" extract="(0.;75.)(10000.;75.)" target="vnv_1:T2DRES" time="[-1]" deco="line-red" />
    </plot1d>
 -->
-   <!-- Figure .5 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  
+   <!-- Figure .5 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 -->
 <!--
    <deco xref="line-black"><look color="black" /></deco>

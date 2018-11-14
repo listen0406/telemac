@@ -54,10 +54,10 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(12;5)" >
+   <plot2d xref="img/Mesh" size="(12;5)" >
       <layer vars="bottom:mesh" target="vnv_1:ARTGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="WaveHeight" size="(12;5)" >
+   <plot2d xref="img/WaveHeight" size="(12;5)" >
       <layer vars="wave height:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
 

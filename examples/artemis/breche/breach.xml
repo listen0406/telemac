@@ -74,7 +74,7 @@ def interp(x1,y1,x2):
    <deco xref="dots">
       <look color="red" marker='o' linestyle='None' />
    </deco>
-   <plot1d xref="Section" type="1d:v-section" config="oneofall" size="(10;7)" >
+   <plot1d xref="img/Section" type="1d:v-section" config="oneofall" size="(10;7)" >
 	     <layer vars="j1:line" target="Experiment:j1" deco="dots"/>
 	     <layer vars="j3:line" target="Interpolation:j3" deco="line"/>
       <layer vars="wave height:line" extract="(0;915)(1800;915)" target="vnv_1:ARTRES"  time="[0]" />
@@ -82,13 +82,13 @@ def interp(x1,y1,x2):
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(10;10)">
+   <plot2d xref="img/Mesh" size="(10;10)">
       <layer vars="bottom:mesh" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="WaveHeight" size="(10;10)">
+   <plot2d xref="img/WaveHeight" size="(10;10)">
       <layer vars="wave height:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="Free Surface" size="(10;10)">
+   <plot2d xref="img/Free Surface" size="(10;10)">
       <layer vars="free surface:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
 

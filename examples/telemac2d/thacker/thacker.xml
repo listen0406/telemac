@@ -340,7 +340,7 @@ def dump_analytical_solution(file,x,y):
    <deco xref="deco7">
        <look color="black" linestyle="--" label="Analytical" linewidth="1.5"/>
    </deco>
-   <plot xref="test_figure1d" type="1d:history" time="[0:-1]" config="oneofall" deco="figure1d">
+   <plot xref="img/test_figure1d" type="1d:history" time="[0:-1]" config="oneofall" deco="figure1d">
       <layer vars="water depth:line" target="vnv_1:T2DRES" extract="(1.5;1.5)" deco="deco1"/>
       <layer vars="water depth:line" target="vnv_3:T2DRES" extract="(1.5;1.5)" deco="deco2"/>
       <layer vars="water depth:line" target="vnv_5:T2DRES" extract="(1.5;1.5)" deco="deco3"/>

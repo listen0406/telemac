@@ -92,19 +92,19 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(10;5)" >
+   <plot2d xref="img/Mesh" size="(10;5)" >
       <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Bathy" size="(10;5)" >
+   <plot2d xref="img/Bathy" size="(10;5)" >
       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="FreeSurface_t1" size="(10;5)" >
+   <plot2d xref="img/FreeSurface_t1" size="(10;5)" >
       <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[1]" />
    </plot2d>
-   <plot2d xref="FreeSurface_tf" size="(10;5)" >
+   <plot2d xref="img/FreeSurface_tf" size="(10;5)" >
       <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="Turb_Visco_tf" size="(10;5)" >
+   <plot2d xref="img/Turb_Visco_tf" size="(10;5)" >
       <layer vars="viscosity:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
 

@@ -56,22 +56,22 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="FreeSurfaceTimeSeries" type="history" config="together" time="[0:-1]" size="(12;5)" >
+   <plot1d xref="img/FreeSurfaceTimeSeries" type="history" config="together" time="[0:-1]" size="(12;5)" >
       <layer vars="free surface:line" extract="(-280000;200000)" target="vnv_1:T2DRES" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(10;10)" >
+   <plot2d xref="img/Mesh" size="(10;10)" >
       <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Bathy" size="(10;10)" >
+   <plot2d xref="img/Bathy" size="(10;10)" >
       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="Amplitude" size="(10;10)" >
+   <plot2d xref="img/Amplitude" size="(10;10)" >
       <layer vars="AMPLI PERIOD  1:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="Phase" size="(10;10)" >
+   <plot2d xref="img/Phase" size="(10;10)" >
       <layer vars="PHASE PERIOD  1:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
 

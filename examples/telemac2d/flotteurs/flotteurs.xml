@@ -87,22 +87,22 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="FreeSurfaceTimeSeries" type="history" config="together" time="[0:-1]" size="(12;5)" >
+   <plot1d xref="img/FreeSurfaceTimeSeries" type="history" config="together" time="[0:-1]" size="(12;5)" >
       <layer vars="free surface:line" extract="(270;500)(1030;460)" target="vnv_1:T2DRES" />
    </plot1d>
-   <plot1d xref="FreeSurfaceProfiles" type="v-section" config="together" size="(12;5)" >
+   <plot1d xref="img/FreeSurfaceProfiles" type="v-section" config="together" size="(12;5)" >
       <layer vars="free surface:line" extract="(0;500)(1000;500)" target="vnv_1:T2DRES" time="[0:-1:10]" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(15;7)" >
+   <plot2d xref="img/Mesh" size="(15;7)" >
       <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
-    <plot2d xref="FreeSurfacetf" size="(15;7)" >
+   <plot2d xref="img/FreeSurfacetf" size="(15;7)" >
       <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="FreeSurfacet1" size="(15;7)" >
+   <plot2d xref="img/FreeSurfacet1" size="(15;7)" >
       <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[1]" />
    </plot2d>
 

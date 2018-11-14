@@ -111,52 +111,52 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="../doc/img/lock-exchange_CARAC" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_CARAC" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_1:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_SUPG" type="v-section" config="oneofall" time="[-1]" size="(20,10)">
+   <plot2d xref="../img/lock-exchange_SUPG" type="v-section" config="oneofall" time="[-1]" size="(20,10)">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_2:T3DRES" deco="PlotVert2" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_LEOP" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_LEOP" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_3:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_PSI1" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_PSI1" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_4:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_PSI2_2corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_PSI2_2corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_5:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_PSI2_3corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_PSI2_3corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_6:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_PSI2_4corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_PSI2_4corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_7:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_PSI2_5corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_PSI2_5corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_8:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_PSI3_2corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_PSI3_2corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_9:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_PSI3_3corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_PSI3_3corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_10:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_PSI3_4corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_PSI3_4corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_11:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_PSI3_5corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_PSI3_5corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_12:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_dpwaveq_PSI2_2corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_dpwaveq_PSI2_2corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_13:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_dpwaveq_PSI2_3corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_dpwaveq_PSI2_3corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_14:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_dpwaveq_PSI2_4corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_dpwaveq_PSI2_4corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_15:T3DRES" />
    </plot2d>
-   <plot2d xref="../doc/img/lock-exchange_hydro" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
+   <plot2d xref="../img/lock-exchange_hydro" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_16:T3DRES" />
    </plot2d>
 
