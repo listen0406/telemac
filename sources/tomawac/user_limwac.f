@@ -103,5 +103,11 @@
 !
 !-----------------------------------------------------------------------
 !
+      WRITE(LU,*) '*****  ERROR LIMWAC  ******'
+      WRITE(LU,*)
+     &     ' YOU DID NOT MODIFY THE BOUNDARY SPECTRUM WHEREAS '
+      WRITE(LU,*) ' YOU ASK FOR THAT '
+      CALL PLANTE(1)
+      STOP
       RETURN
       END

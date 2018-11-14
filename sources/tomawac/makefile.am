@@ -25,7 +25,7 @@ semimp.f sor3d.f  speini.f spejon.f spetma.f dir_spread.f stress.f \
 tautot.f tetmoy.f totnrj.f tomawac_constants.f transf.f \
 ustar1.f ustar2.f venuti.f vitfon.f wac.F wnscou.f wpower.f \
 wac_init.f deall_tomawac.f \
-user_anacos.f user_anamar.f user_anaven.f user_dump2d.f user_limit_spectrum.f \
+user_anacos.f user_anamar.f user_anaven.f user_dump2d.f \
 user_limwac.f user_tom_corfon.f
 
 LIBS= \

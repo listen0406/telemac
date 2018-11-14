@@ -217,13 +217,14 @@
         IF(IMP_FILE%NAME(1:1).NE.' ')THEN
           CALL IMPOSE_BND_SPECTRA(IMP_FILE,LT,AT,FBOR,NPTFR,NPLAN,NF)
         ENDIF
+      ENDIF
 !
 !     ===========================================================
 !     TO BE MODIFIED BY USER - RESU CAN BE CHANGED
 !     ===========================================================
 !
-        IF(SPEULI) THEN
-          CALL USER_LIMIT_SPECTRUM
+      IF(SPEULI) THEN
+        CALL USER_LIMWAC
      &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
      & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
      & SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
@@ -231,51 +232,42 @@
      & FMTBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
      & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR,
      & IMP_FILE)
-        ENDIF
 !
 !     ===========================================================
 !     END OF USER MODIFICATIONS
 !     ===========================================================
 !
-      ENDIF
+      ELSE
 !
 !     -----------------------------------------------------------------
 !     DUPLICATES THE BOUNDARY CONDITION FROM DYNAM ON ALL THE
 !     DIRECTIONS AND FREQUENCIES, IF LIQUID BOUNDARY
 !     -----------------------------------------------------------------
 !
-      IF(FLAG.OR.LIMSPE.EQ.7.OR.SPEULI.OR.
+        IF(FLAG.OR.LIMSPE.EQ.7.OR.
      &   (IMP_FILE%NAME(1:1).NE.' ')) THEN
-        DO IPTFR=1,NPTFR
-          IF(LIFBOR(IPTFR).EQ.KENT) THEN
-            DO IFF=1,NF
-              DO IPLAN=1,NPLAN
-                F(NBOR(IPTFR),IPLAN,IFF)=FBOR(IPTFR,IPLAN,IFF)
+          DO IPTFR=1,NPTFR
+            IF(LIFBOR(IPTFR).EQ.KENT) THEN
+              DO IFF=1,NF
+                DO IPLAN=1,NPLAN
+                  F(NBOR(IPTFR),IPLAN,IFF)=FBOR(IPTFR,IPLAN,IFF)
+                ENDDO
               ENDDO
-            ENDDO
-          ENDIF
-        ENDDO
-      ELSE
-        DO IPTFR=1,NPTFR
-          IF(LIFBOR(IPTFR).EQ.KENT) THEN
-            DO IFF=1,NF
-              DO IPLAN=1,NPLAN
-                F(NBOR(IPTFR),IPLAN,IFF)=FB_CTE(IPLAN,IFF)
+            ENDIF
+          ENDDO
+        ELSE
+          DO IPTFR=1,NPTFR
+            IF(LIFBOR(IPTFR).EQ.KENT) THEN
+              DO IFF=1,NF
+                DO IPLAN=1,NPLAN
+                  F(NBOR(IPTFR),IPLAN,IFF)=FB_CTE(IPLAN,IFF)
+                ENDDO
               ENDDO
-            ENDDO
-          ENDIF
-        ENDDO
+            ENDIF
+          ENDDO
+        ENDIF
       ENDIF
-      ! USER FUNCTION
-      CALL USER_LIMWAC
-     &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
-     & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
-     & SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
-     & TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
-     & FMTBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
-     & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR,
-     & IMP_FILE)
-!
+!        
 !-----------------------------------------------------------------------
 !
       RETURN
