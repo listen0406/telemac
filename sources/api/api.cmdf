@@ -1357,7 +1357,6 @@ files: declarations_tomawac.f
   fsprd2.f
   speini.f
   user_limwac.f
-  user_limit_spectrum.f
   limwac.f
   invert.f
   rpi_invr.f
