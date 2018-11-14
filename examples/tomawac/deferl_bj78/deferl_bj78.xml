@@ -29,7 +29,15 @@
        code="tomawac" target="tom_bj15.cas"
        title="deferl_bj78 parallel mode"
    />
-   <!-- 2 cas artificiels pour etendre la couverture
+   <!-- cas artificiels pour etendre la couverture
+	DEPTH-INDUCED BREAKING DISSIPATION = 1 with other parameter
+   -->
+      <action xref="vnv_1bis"
+       do="translate;run;cas;princi"
+       code="tomawac" target="tom_deferl2.cas"
+       title="deferl3 scalar mode"
+   />
+   <!-- cas artificiels pour etendre la couverture
 	DEPTH-INDUCED BREAKING DISSIPATION = 3 et 4
    -->
       <action xref="vnv_3"
@@ -49,6 +57,13 @@
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[0.01, 1, 1e-8, 0.01,0.01, 1e-2])" />
+   </cast>
+   <cast xref="ref-1b" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars=":map" target="vnv_1bis:WACRES" />
+      <v11 vars=":map" target="fom_deferl2.slf" />
+      <v12 vars="mapdiff(v10,v11)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v12,[0.01, 1, 1e-8, 0.01,0.01, 1e-2])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:WACRES" />
