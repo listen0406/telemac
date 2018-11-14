@@ -1,6 +1,6 @@
-!                    ******************************
-                     SUBROUTINE USER_LIMIT_SPECTRUM
-!                    ******************************
+!                    ****************************
+                     SUBROUTINE  USER_LIMWAC
+!                    ****************************
 !
      &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
      & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
@@ -103,8 +103,7 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE INTERFACE_TOMAWAC, EX_USER_LIMIT_SPECTRUM
-     &                       => USER_LIMIT_SPECTRUM
+      USE INTERFACE_TOMAWAC, EX_USER_LIMWAC => USER_LIMWAC
       USE DECLARATIONS_TOMAWAC, ONLY : UV2D,VV2D,PROF,FB_CTE,NPB
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
@@ -290,6 +289,7 @@
                 ATT=AT2
                 CALL TEMP(AT2,ATT,DDC)
                 IF (AT2.LT.AT) THEN
+                  PRINT*,'LIMWAC : ON SAUTE 2 ENREGISTREMENT',AT,AT2
                   CALL PLANTE(0)
                 ENDIF
                 DO IP=1,NPCLI
@@ -321,7 +321,7 @@
                  WRITE(LU,*)'THAT SITUATION IS THEORICALLY NOT POSSIBLE'
                   STOP
                 ENDIF  
-                FIN=IMAXI+1
+                FIN=IMAXI+1 
               ENDIF
               IF(FIN.NE.DEB0) THEN
                 COEF2=REAL(BOUNDARY_COLOUR(IPTFR)-DEB0)/REAL(FIN-DEB0)

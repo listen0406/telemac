@@ -1,5 +1,5 @@
 !                    ******************************
-                     SUBROUTINE USER_LIMIT_SPECTRUM
+                     SUBROUTINE USER_LIMWAC
 !                    ******************************
 !
      &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
@@ -68,9 +68,8 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE INTERFACE_TOMAWAC, EX_USER_LIMIT_SPECTRUM =>
-     &                       USER_LIMIT_SPECTRUM
-      USE DECLARATIONS_TOMAWAC, ONLY : UV2D,VV2D,PROF,FB_CTE,NPB, DEUPI
+      USE INTERFACE_TOMAWAC, EX_USER_LIMWAC => USER_LIMWAC
+      USE DECLARATIONS_TOMAWAC, ONLY : UV2D,VV2D,PROF,FB_CTE,NPB,DEUPI
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
       USE BIEF_DEF, ONLY : BIEF_FILE
@@ -101,44 +100,42 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
-      INTEGER IPLAN,IPTFR
-!
-      DOUBLE PRECISION, ALLOCATABLE :: TRAV(:)
-!
-      INTEGER IFREQ
-!
-      DOUBLE PRECISION S00, DTETA
+      DOUBLE PRECISION DTETAR, DF3, AUX
+      INTEGER IFF, IPLAN, IPTFR
 !
 !-----------------------------------------------------------------------
 !
-      ALLOCATE(TRAV(1:NF))
-      S00=0.4538D0
-      DO IFREQ=1,NF
-        IF (FREQ(IFREQ).LT.FPICL) THEN
-          TRAV(IFREQ)=S00*(FREQ(IFREQ)/FPICL)**(-2.03D0)
-        ELSE
-          TRAV(IFREQ)=S00*(FREQ(IFREQ)/FPICL)**(1.04D0)
-        ENDIF
-      ENDDO
+!======================================================================
+!MJTS MODIF POUR CAS MONOCHROMATIQUE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!======================================================================
+!     Permet d'avoir Hm0 = 3.54 m qui est le Hm0 cible; freq=1 Hz
+      DTETAR=DEUPI/DBLE(NPLAN)
+      DF3=0.5D0*(FREQ(4)/FREQ(3)-1.0D0)*(FREQ(4)+FREQ(3))
+      AUX=(3.54D0)**2/(16.0D0*DTETAR*DF3)
 !
+      DO IFF=1,NF
+        DO IPLAN=1,NPLAN
+          FB_CTE(IPLAN,IFF)=0.0D0
+          DO IPTFR=1,NPTFR
+            FBOR(IPTFR,IPLAN,IFF)=0.0D0
+          ENDDO
+        ENDDO
+      ENDDO
+!     Put energy on a single bin : 10th direction (=90 deg for NPLAN=36
+!     and 4rd frequency
+      FB_CTE(10,4)=AUX
       DO IPTFR=1,NPTFR
-        IF (LIFBOR(IPTFR).EQ.KENT) THEN
-          DO IPLAN=1,NPLAN
-            DTETA=TETA(IPLAN)-TETA1L
-            IF ((TETA(IPLAN)-TETA1L).GT.DEUPI/2) THEN
-              DTETA=DEUPI-DTETA
-            ENDIF
-            DO IFREQ=1,NF
-              FRA(IPLAN)=1.D0/SQRT(DEUPI)*TRAV(IFREQ)*
-     &        EXP(-DTETA**2/(2.D0*TRAV(IFREQ)**2))
-!              F(NBOR(IPTFR),IPLAN,IFREQ)=SPEC(IFREQ)*FRA(IPLAN)
-              FBOR(IPTFR,IPLAN,IFREQ)=SPEC(IFREQ)*FRA(IPLAN)
+        FBOR(IPTFR,10,4)=AUX
+      ENDDO
+      DO IPTFR=1,NPTFR
+        IF(LIFBOR(IPTFR).EQ.KENT) THEN
+          DO IFF=1,NF
+            DO IPLAN=1,NPLAN
+              F(NBOR(IPTFR),IPLAN,IFF)=FBOR(IPTFR,IPLAN,IFF)
             ENDDO
           ENDDO
         ENDIF
       ENDDO
-!
-      DEALLOCATE(TRAV)
 !
 !-----------------------------------------------------------------------
 !
