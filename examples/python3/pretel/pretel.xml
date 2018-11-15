@@ -12,32 +12,32 @@
 
 <!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <action xref="1_scan_big_double"
+   <action xref="vnv_1_scan_big_double"
       do="run_selafin.py scan r2d_bowl_vf_gb_DoublePrecision_BigEndian.slf --core" code="exec"
 	    target="run_selafin.py" deprefs="r2d_bowl_vf_gb_DoublePrecision_BigEndian.slf"
       title="Scanning double precision big-endian file"
    />
-   <action xref="2_scan_little_double"
+   <action xref="vnv_2_scan_little_double"
       do="run_selafin.py scan r2d_bowl_vf_gb_DoublePrecision_LittleEndian.slf --core" code="exec"
 	    target="run_selafin.py" deprefs="r2d_bowl_vf_gb_DoublePrecision_LittleEndian.slf"
       title="Scanning double precision little endian file"
    />
-   <action xref="3_scan_big_single"
+   <action xref="vnv_3_scan_big_single"
       do="run_selafin.py scan r2d_bowl_vf_gb_SinglePrecision_BigEndian.slf --core" code="exec"
 	    target="run_selafin.py" deprefs="r2d_bowl_vf_gb_SinglePrecision_BigEndian.slf"
       title="Scanning single precision big endian file"
    />
-   <action xref="4_scan_little_single"
+   <action xref="vnv_4_scan_little_single"
       do="run_selafin.py scan r2d_bowl_vf_gb_SinglePrecision_LittleEndian.slf --core" code="exec"
 	    target="run_selafin.py" deprefs="r2d_bowl_vf_gb_SinglePrecision_LittleEndian.slf"
       title="Scanning single precision little endian file"
    />
-   <action xref="5_spec"
+   <action xref="vnv_5_spec"
       do="run_selafin.py spec opposing_cur.spe" code="exec"
 	    target="run_selafin.py" deprefs="opposing_cur.spe"
       title="Scanning of a spectral file (Tomawac output)"
    />
-   <action xref="6_chop"
+   <action xref="vnv_6_chop"
       do="run_selafin.py chop r2d_gouttedo.slf r2d_gouttedo_chop.slf -f 1 -s -1 -d 2" code="exec"
 	    target="run_selafin.py" deprefs="r2d_gouttedo.slf"
       outrefs="r2d_gouttedo_chop.slf"
@@ -61,13 +61,13 @@
       outrefs="r2d_gouttedo_10m.slf"
       title="Increase water depth by 10m"
    />
-   <action xref="8_merge"
+   <action xref="vnv_8_merge"
       do="run_selafin.py merge r2d_gouttedo_part1.slf r2d_gouttedo_part2.slf r2d_gouttedo_full.slf" code="exec"
 	    target="run_selafin.py" deprefs="r2d_gouttedo_part1.slf;r2d_gouttedo_part2.slf"
       outrefs="r2d_gouttedo_full.slf"
       title="Merge of an output from 0.0s to 1.8s with one from 2.0s to 4.0s"
    />
-   <action xref="9_subdivide"
+   <action xref="vnv_9_subdivide"
       do="run_selafin.py subdivide r2d_gouttedo.slf r2d_gouttedo_x4.slf " code="exec"
 	    target="run_selafin.py" deprefs="r2d_gouttedo.slf"
       outrefs="r2d_gouttedo_x4.slf"

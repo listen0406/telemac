@@ -172,23 +172,22 @@
    <!-- ******************************************************************** -->
    <!-- scalar mode -->
 
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_gouttedo.cas"
        title="gouttedo scalar mode ()"
    />
-   <action xref="2"
+   <action xref="vnv_2"
            do="translate;run;cas;princi"
            code="telemac2d" target="t2d_gouttedo_cin.cas"
            title="gouttedo scalar mode (cin)"
    />
-
-   <action xref="3"
+   <action xref="vnv_3"
            do="translate;run;cas;princi"
            code="telemac2d" target="t2d_gouttedo_qua.cas"
            title="gouttedo scalar mode (qua)"
    />
-   <action xref="6"
+   <action xref="vnv_6"
            do="translate;run;cas;princi"
            code="telemac2d" target="t2d_gouttedo_reprod.cas"
            title="gouttedo scalar mode (reprod)"
@@ -196,17 +195,17 @@
    <!-- end scalar mode -->
    <!-- ******************************************************************** -->
    <!-- parallel mode -->
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_gouttedo.cas"
        title="gouttedo parallel mode ()"
    />
-   <action xref="5"
+   <action xref="vnv_5"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_gouttedo_qua.cas"
        title="gouttedo parallel mode (qua)"
    />
-   <action xref="7"
+   <action xref="vnv_7"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_gouttedo_reprod.cas"
        title="gouttedo parallel mode (reprod)"
@@ -215,57 +214,57 @@
    <!-- ******************************************************************** -->
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T2DRES" />
+      <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_gouttedo.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="4:T2DRES" />
+      <v4 vars=":map" target="vnv_4:T2DRES" />
       <v5 vars=":map" target="f2d_gouttedo.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[])" />
    </cast>
    <cast xref="cas-parall14" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T2DRES" />
-      <v8 vars=":map" target="4:T2DRES" />
+      <v7 vars=":map" target="vnv_1:T2DRES" />
+      <v8 vars=":map" target="vnv_4:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[])" />
    </cast>
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
-      <v10 vars=":map" target="3:T2DRES" />
+      <v10 vars=":map" target="vnv_3:T2DRES" />
       <v11 vars=":map" target="f2d_gouttedo_qua.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v12,[])" />
    </cast>
    <cast xref="ref-5" config="oneofall" time="[-1]" type="2d:">
-      <v13 vars=":map" target="5:T2DRES" />
+      <v13 vars=":map" target="vnv_5:T2DRES" />
       <v14 vars=":map" target="f2d_gouttedo_qua.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v15,[])" />
    </cast>
    <cast xref="cas-parall35" config="oneofall" time="[-1]" type="2d:">
-      <v16 vars=":map" target="3:T2DRES" />
-      <v17 vars=":map" target="5:T2DRES" />
+      <v16 vars=":map" target="vnv_3:T2DRES" />
+      <v17 vars=":map" target="vnv_5:T2DRES" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v19 vars=":map" target="2:T2DRES" />
+      <v19 vars=":map" target="vnv_2:T2DRES" />
       <v20 vars=":map" target="f2d_gouttedo_cin.slf" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v21,[])" />
    </cast>
    <cast xref="cas-parall_reprod" config="oneofall" time="[-1]" type="2d:">
-      <v22 vars=":map" target="6:T2DRES" />
-      <v23 vars=":map" target="7:T2DRES" />
+      <v22 vars=":map" target="vnv_6:T2DRES" />
+      <v23 vars=":map" target="vnv_7:T2DRES" />
       <v24 vars="mapdiff(v22,v23)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v24,[])" />
@@ -277,80 +276,80 @@
    -->
 
 <!--   <plot1d xref="img/WaterDepthProfile" type="v-section" size="(12;5)" config="together">
-      <layer vars="water depth:line" extract="(0;10)(20;10)" target="3:T2DRES" time="[0:-1]" />
+      <layer vars="water depth:line" extract="(0;10)(20;10)" target="vnv_3:T2DRES" time="[0:-1]" />
    </plot1d>-->
    <plot1d xref="img/InitialElevation" type="v-section" size="(12;5)" config="together">
-       <layer vars="water depth:line" extract="(0;10)(20;10)" target="3:T2DRES" time="[0:0]" />
+       <layer vars="water depth:line" extract="(0;10)(20;10)" target="vnv_3:T2DRES" time="[0:0]" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="img/Mesh" size="(7;7)" >
-      <layer vars="maillage:mesh" target="3:T2DGEO" config="oneofall" />
+      <layer vars="maillage:mesh" target="vnv_3:T2DGEO" config="oneofall" />
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time0" size="(7;7)" >
-       <layer vars="water depth:map" target="3:T2DRES" config="oneofall" time="[0]" />
+       <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[0]" />
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time3" size="(7;7)" >
-       <layer vars="water depth:map" target="3:T2DRES" config="oneofall" time="[3]" />
+       <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[3]" />
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time6" size="(7;7)" >
-       <layer vars="water depth:map" target="3:T2DRES" config="oneofall" time="[6]" />
+       <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[6]" />
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time9" size="(7;7)" >
-       <layer vars="water depth:map" target="3:T2DRES" config="oneofall" time="[9]" />
+       <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[9]" />
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time12" size="(7;7)" >
-       <layer vars="water depth:map" target="3:T2DRES" config="oneofall" time="[12]" />
+       <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[12]" />
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time15" size="(7;7)" >
-       <layer vars="water depth:map" target="3:T2DRES" config="oneofall" time="[15]" />
+       <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[15]" />
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time18" size="(7;7)" >
-       <layer vars="water depth:map" target="3:T2DRES" config="oneofall" time="[18]" />
+       <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[18]" />
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time20" size="(7;7)" >
-       <layer vars="water depth:map" target="3:T2DRES" config="oneofall" time="[20]" />
+       <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[20]" />
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time0_3d" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="H_contour_3d_0">
-       <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
+       <layer vars="water depth:map3d" target="vnv_3:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time3_3d" config="oneofall" size="(10;15)" type="p-section" time="[3]" deco="H_contour_3d_3">
-       <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
+       <layer vars="water depth:map3d" target="vnv_3:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time6_3d" config="oneofall" size="(10;15)" type="p-section" time="[6]" deco="H_contour_3d_6">
-       <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
+       <layer vars="water depth:map3d" target="vnv_3:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time9_3d" config="oneofall" size="(10;15)" type="p-section" time="[9]" deco="H_contour_3d_9">
-       <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
+       <layer vars="water depth:map3d" target="vnv_3:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time12_3d" config="oneofall" size="(10;15)" type="p-section" time="[12]" deco="H_contour_3d_12">
-       <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
+       <layer vars="water depth:map3d" target="vnv_3:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time15_3d" config="oneofall" size="(10;15)" type="p-section" time="[15]" deco="H_contour_3d_15">
-       <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
+       <layer vars="water depth:map3d" target="vnv_3:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time18_3d" config="oneofall" size="(10;15)" type="p-section" time="[18]" deco="H_contour_3d_18">
-       <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
+       <layer vars="water depth:map3d" target="vnv_3:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>
 
    <plot2d xref="img/t2d_gouttedo_qua_time20_3d" config="oneofall" size="(10;15)" type="p-section" time="[20]" deco="H_contour_3d_20">
-       <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
+       <layer vars="water depth:map3d" target="vnv_3:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>
 
 </validation>

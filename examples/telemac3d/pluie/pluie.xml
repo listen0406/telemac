@@ -102,7 +102,7 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_pluie.cas"
        title="pluie parallel mode"
@@ -112,7 +112,7 @@
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T3DRES" />
+      <v1 vars=":map" target="vnv_1:T3DRES" />
       <v2 vars=":map" target="f3d_pluie.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -122,7 +122,7 @@
 <!-- Check solution ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <cast xref="volume" config="oneofall" >
-      <v1 vars="Z:line" extract="(0;0)#[-1]" type="1d:history" time="[0:-1]" target="1:T3DRES" />
+      <v1 vars="Z:line" extract="(0;0)#[-1]" type="1d:history" time="[0:-1]" target="vnv_1:T3DRES" />
       <python>
 def volume(a1):
    # <!-- initial water depth: 10m | rain of 864000mm per day -->
@@ -136,7 +136,7 @@ def volume(a1):
    </cast>
 
    <cast xref="momentum" config="oneofall" >
-      <v2 vars="velocity U:map" extract="[]#[-1]" target="1:T3DRES" type="3d:" time="[-1]"  />
+      <v2 vars="velocity U:map" extract="[]#[-1]" target="vnv_1:T3DRES" type="3d:" time="[-1]"  />
       <return title="Correct absence of current velocities"
          fail="max(np.ravel(v2.values)) > 1.e-6"
          warn="max(np.ravel(v2.values)) > 1.e-12"
@@ -165,23 +165,23 @@ def volume(a1):
    </deco>
 
    <plot1d xref="img/profil_time3" type="history" config="together" time="[-1]" size="(12;7)" deco='z_profil'>
-      <layer vars="SALINITY:line" extract="(0;0)#[0:-1]" target="1:T3DRES"/>
+      <layer vars="SALINITY:line" extract="(0;0)#[0:-1]" target="vnv_1:T3DRES"/>
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="img/Mesh" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="Mesh" >
-      <layer vars="elevation Z:mesh" target="1:T3DRES"/>
+      <layer vars="elevation Z:mesh" target="vnv_1:T3DRES"/>
    </plot2d>
    <plot2d xref="img/MeshV" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="MeshV" >
-      <layer vars="elevation Z:mesh" target="1:T3DRES" extract="(-5;0):(5;0)"/>
+      <layer vars="elevation Z:mesh" target="vnv_1:T3DRES" extract="(-5;0):(5;0)"/>
    </plot2d>
 
    <plot2d xref="img/res_Sal" config="oneofall" size="(10;15)" type="v-section" deco="Sal_contour" roi="(0;9)(10;10.25)">
-      <layer vars="SALINITY:map" target="1:T3DRES" extract="(-5;0):(5;0)" time="[0]" deco="M_Sal_contour_1"/>
-      <layer vars="SALINITY:map" target="1:T3DRES" extract="(-5;0):(5;0)" time="[1]" deco="M_Sal_contour_2"/>
-      <layer vars="SALINITY:map" target="1:T3DRES" extract="(-5;0):(5;0)" time="[2]" deco="M_Sal_contour_3"/>
-      <layer vars="SALINITY:map" target="1:T3DRES" extract="(-5;0):(5;0)" time="[3]" deco="M_Sal_contour_4"/>
+      <layer vars="SALINITY:map" target="vnv_1:T3DRES" extract="(-5;0):(5;0)" time="[0]" deco="M_Sal_contour_1"/>
+      <layer vars="SALINITY:map" target="vnv_1:T3DRES" extract="(-5;0):(5;0)" time="[1]" deco="M_Sal_contour_2"/>
+      <layer vars="SALINITY:map" target="vnv_1:T3DRES" extract="(-5;0):(5;0)" time="[2]" deco="M_Sal_contour_3"/>
+      <layer vars="SALINITY:map" target="vnv_1:T3DRES" extract="(-5;0):(5;0)" time="[3]" deco="M_Sal_contour_4"/>
    </plot2d>
 
 </validation>

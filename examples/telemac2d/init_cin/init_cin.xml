@@ -19,65 +19,65 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_init_cin.cas"
        title="init_cin scalar mode"
    />
-<action xref="2"
+<action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="8"
        code="telemac2d" target="t2d_init_cin.cas"
        title="init_cin parallel mode"
  />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_init_cin_source_by_reg.cas"
        title="init_cin scalar mode"
    />
-<action xref="4"
+<action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="8"
        code="telemac2d" target="t2d_init_cin_source_by_reg.cas"
        title="init_cin parallel mode"
  />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T2DRES" />
+      <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_init_cin.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T2DRES" />
+      <v4 vars=":map" target="vnv_2:T2DRES" />
       <v5 vars=":map" target="f2d_init_cin.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T2DRES" />
-      <v8 vars=":map" target="2:T2DRES" />
+      <v7 vars=":map" target="vnv_1:T2DRES" />
+      <v8 vars=":map" target="vnv_2:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[])" />
    </cast>
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
-      <v10 vars=":map" target="3:T2DRES" />
-      <v11 vars=":map" target="1:T2DRES" />
+      <v10 vars=":map" target="vnv_3:T2DRES" />
+      <v11 vars=":map" target="vnv_1:T2DRES" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v12,[])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
-      <v13 vars=":map" target="4:T2DRES" />
-      <v14 vars=":map" target="2:T2DRES" />
+      <v13 vars=":map" target="vnv_4:T2DRES" />
+      <v14 vars=":map" target="vnv_2:T2DRES" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v15,[])" />
    </cast>
    <cast xref="cas-parall-reg" config="oneofall" time="[-1]" type="2d:">
-      <v16 vars=":map" target="3:T2DRES" />
-      <v17 vars=":map" target="4:T2DRES" />
+      <v16 vars=":map" target="vnv_3:T2DRES" />
+      <v17 vars=":map" target="vnv_4:T2DRES" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[])" />
@@ -93,19 +93,19 @@
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="Mesh" size="(10;5)" >
-      <layer vars="bottom:mesh" target="1:T2DGEO" config="oneofall" />
+      <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
    <plot2d xref="Bathy" size="(10;5)" >
-      <layer vars="bottom:map" target="1:T2DRES" config="oneofall" />
+      <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" />
    </plot2d>
    <plot2d xref="FreeSurface_t1" size="(10;5)" >
-      <layer vars="free surface:map" target="1:T2DRES" config="oneofall" time="[1]" />
+      <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[1]" />
    </plot2d>
    <plot2d xref="FreeSurface_tf" size="(10;5)" >
-      <layer vars="free surface:map" target="1:T2DRES" config="oneofall" time="[-1]" />
+      <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
    <plot2d xref="Turb_Visco_tf" size="(10;5)" >
-      <layer vars="viscosity:map" target="1:T2DRES" config="oneofall" time="[-1]" />
+      <layer vars="viscosity:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
 
 </validation>

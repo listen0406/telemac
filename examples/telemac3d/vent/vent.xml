@@ -110,34 +110,34 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_vent.cas"
        title="vent scalar mode"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_vent.cas"
        title="vent parallel mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T3DRES" />
+      <v1 vars=":map" target="vnv_1:T3DRES" />
       <v2 vars=":map" target="f3d_vent.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1.E-6,1.E-7,1.E-8,1.E-8,1.E-8])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T3DRES" />
+      <v4 vars=":map" target="vnv_2:T3DRES" />
       <v5 vars=":map" target="f3d_vent.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[1.E-6,1.E-7,1.E-8,1.E-8,1.E-8])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T3DRES" />
-      <v8 vars=":map" target="2:T3DRES" />
+      <v7 vars=":map" target="vnv_1:T3DRES" />
+      <v8 vars=":map" target="vnv_2:T3DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1.E-6,1.E-7,1.E-8,1.E-8,1.E-8])" />
@@ -149,26 +149,26 @@
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
    <plot1d xref="img/freeSurface" type="v-section" config="oneofall" time="[0:-1]" size="(12;7)" deco='Surface'>
-      <layer vars="water depth:line" extract="(0;50)(500;50)" time="[-1]" target="1:T3DHYD"  deco='C_Surface'/>
+      <layer vars="water depth:line" extract="(0;50)(500;50)" time="[-1]" target="vnv_1:T3DHYD"  deco='C_Surface'/>
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="img/Mesh" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="Mesh_H">
-      <layer vars="BOTTOM:mesh" target="1:T3DHYD"/>
+      <layer vars="BOTTOM:mesh" target="vnv_1:T3DHYD"/>
    </plot2d>
    <plot2d xref="img/MeshV" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Mesh_V">
-      <layer vars="ELEVATION:mesh" target="1:T3DRES" extract="(0;50)(500;50)"/>
+      <layer vars="ELEVATION:mesh" target="vnv_1:T3DRES" extract="(0;50)(500;50)"/>
    </plot2d>
    <plot2d xref="img/MeshV_zoom" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Mesh_V_zoom" roi="(200;-30)(300;0)">
-      <layer vars="ELEVATION:mesh" target="1:T3DRES" extract="(0;50)(500;50)"/>
+      <layer vars="ELEVATION:mesh" target="vnv_1:T3DRES" extract="(0;50)(500;50)"/>
    </plot2d>
 
    <plot2d xref="img/vecVelo" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Velocity_V">
-      <layer vars="VELOCITY:vector" target="1:T3DRES" extract="(0;50)(500;50)" deco="Velocity_arrow_V"/>
+      <layer vars="VELOCITY:vector" target="vnv_1:T3DRES" extract="(0;50)(500;50)" deco="Velocity_arrow_V"/>
    </plot2d>
    <plot2d xref="img/fieldVelo" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Velocity_V" roi="(200;-30)(300;0)">
-      <layer vars="VELOCITY:map" target="1:T3DRES" extract="(0;50)(500;50)" deco="M_Velocity_contour"/>
+      <layer vars="VELOCITY:map" target="vnv_1:T3DRES" extract="(0;50)(500;50)" deco="M_Velocity_contour"/>
    </plot2d>
 
 </validation>

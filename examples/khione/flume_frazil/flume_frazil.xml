@@ -13,21 +13,21 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_frazil_ini.cas"
        title="flow down a flat flume (initial steady state)"
    /> 
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_frazil.cas"
-       deprefs="1:T2DRES"
+       deprefs="vnv_1:T2DRES"
        title="thermal model with fazil ice growth (serial)"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_frazil.cas"
-       deprefs="1:T2DRES"
+       deprefs="vnv_1:T2DRES"
        title="thermal model with fazil ice growth (parallel)"
    />
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,10 +49,10 @@
       />
    </deco>
    <plot2d xref="img/mesh" size="(18;2)" deco="figure1" >
-      <layer vars="BOTTOM:mesh" target="1:T2DGEO" config="oneofall" />
+      <layer vars="BOTTOM:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
    <plot2d xref="img/bottom" size="(18;2)" deco="figure1" >
-      <layer vars="BOTTOM:map" target="1:T2DGEO" config="oneofall" deco="bottom" />
+      <layer vars="BOTTOM:map" target="vnv_1:T2DGEO" config="oneofall" deco="bottom" />
    </plot2d>
 
    <deco xref="figure2">
@@ -67,27 +67,27 @@
       />
    </deco>
    <plot2d xref="img/frazil-map" size="(18;2)" deco="figure2" >
-      <layer vars="FRAZIL:map" target="2:T2DRES" config="oneofall" time="[-1]"  deco="frazil" />
+      <layer vars="FRAZIL:map" target="vnv_2:T2DRES" config="oneofall" time="[-1]"  deco="frazil" />
    </plot2d>
 -->
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="reference-serial" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="2:T2DRES" />
+      <v1 vars=":map" target="vnv_2:T2DRES" />
       <v2 vars=":map" target="f2d_longflume.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1.E-1])" />
    </cast>
    <cast xref="reference-parallel" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="3:T2DRES" />
+      <v4 vars=":map" target="vnv_3:T2DRES" />
       <v5 vars=":map" target="f2d_longflume.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[1.E-1])" />
    </cast>
    <cast xref="serial-parallel" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="2:T2DRES" />
-      <v8 vars=":map" target="3:T2DRES" />
+      <v7 vars=":map" target="vnv_2:T2DRES" />
+      <v8 vars=":map" target="vnv_3:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between serial and parallel run."
          fail="checkval(v9,[1.E-6])" />
@@ -108,8 +108,8 @@ def diff(x1,y1,y2):
     print(y1)
     return [],[],x1, y2-y1
       </python>
-      <a1 vars="FRAZIL:map" target="2:T2DRES" time="[-1]" />
-      <a2 vars="FRAZIL:map" target="3:T2DRES" time="[-1]" />
+      <a1 vars="FRAZIL:map" target="vnv_2:T2DRES" time="[-1]" />
+      <a2 vars="FRAZIL:map" target="vnv_3:T2DRES" time="[-1]" />
    	  <a3 vars="diff(a1.support,a1.values,a2.values)"/>
    </cast>
 
@@ -131,8 +131,8 @@ def diff(x1,y1,y2):
    </deco>
    <deco xref="line-red"><look color="red" /></deco>
    <plot1d xref="img/l-section" type="v-section" config="oneofall" size="(12;2)" deco="profile" >
-      <layer vars="BOTTOM:line" extract="(0.;75.)(10000.;75.)" target="1:T2DGEO" time="[0]" deco="line-blue" />
-      <layer vars="SURFACE:line" extract="(0.;75.)(10000.;75.)" target="1:T2DRES" time="[-1]" deco="line-red" />
+      <layer vars="BOTTOM:line" extract="(0.;75.)(10000.;75.)" target="vnv_1:T2DGEO" time="[0]" deco="line-blue" />
+      <layer vars="SURFACE:line" extract="(0.;75.)(10000.;75.)" target="vnv_1:T2DRES" time="[-1]" deco="line-red" />
    </plot1d>
 -->
    <!-- Figure .5 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  
@@ -140,9 +140,9 @@ def diff(x1,y1,y2):
 <!--
    <deco xref="line-black"><look color="black" /></deco>
    <plot1d xref="img/frazil-profile" type="v-section" config="oneofall" size="(12;5)" deco="profile" >
-      <layer vars="TEMPERATURE:line" extract="(0.;75.)(10000.;75.)" target="2:T2DRES" time="[-1]" deco="line-blue" />
-      <layer vars="FRAZIL:line" extract="(0.;75.)(10000.;75.)" target="2:T2DRES" time="[0]" deco="line-black" />
-      <layer vars="FRAZIL:line" extract="(0.;75.)(10000.;75.)" target="2:T2DRES" time="[-1]" deco="line-red" />
+      <layer vars="TEMPERATURE:line" extract="(0.;75.)(10000.;75.)" target="vnv_2:T2DRES" time="[-1]" deco="line-blue" />
+      <layer vars="FRAZIL:line" extract="(0.;75.)(10000.;75.)" target="vnv_2:T2DRES" time="[0]" deco="line-black" />
+      <layer vars="FRAZIL:line" extract="(0.;75.)(10000.;75.)" target="vnv_2:T2DRES" time="[-1]" deco="line-red" />
    </plot1d>
 -->
 </validation>

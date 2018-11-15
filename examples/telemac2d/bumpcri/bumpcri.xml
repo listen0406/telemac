@@ -136,34 +136,34 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_bumpcri.cas"
        title="bumpcri scalar mode"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_bumpcri.cas"
        title="bumpcri parallel mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T2DRES" />
+      <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_bumpcri.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1e-3,1e-3,1e-4,1e-4,1e-9,1e-3,1e-4,1e-9,1e-9,1e-9,1e-9])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T2DRES" />
+      <v4 vars=":map" target="vnv_2:T2DRES" />
       <v5 vars=":map" target="f2d_bumpcri.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[1e-3,1e-3,1e-4,1e-4,1e-9,1e-3,1e-4,1e-9,1e-9,1e-9,1e-9])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T2DRES" />
-      <v8 vars=":map" target="2:T2DRES" />
+      <v7 vars=":map" target="vnv_1:T2DRES" />
+      <v8 vars=":map" target="vnv_2:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1e-3,1e-3,1e-4,1e-4,1e-9,1e-3,1e-4,1e-9,1e-9,1e-9,1e-9])" />
@@ -172,13 +172,13 @@
    /!\ This section is being ignored at the moment
 
    <save1d xref="VolumeTotal" type="history" time="[0;-1]" >
-      <layer vars="voltotal" target="1:sortie" config="together" />
+      <layer vars="voltotal" target="vnv_1:sortie" config="together" />
    </save1d>
    <save1d xref="free-surface-time-series" type="history" config="together" time="[0;-1]" >
-      <layer vars="surface libre:line" extract="[10;1][0;1]" target="1:T2DRES" />
+      <layer vars="surface libre:line" extract="[10;1][0;1]" target="vnv_1:T2DRES" />
    </save1d>
    <save1d xref="profiles" type="v-section" config="together" time="[-1]" >
-      <layer vars="surface libre:line;fond:line" extract="[0;1][21;1]" target="1:T2DRES" />
+      <layer vars="surface libre:line;fond:line" extract="[0;1][21;1]" target="vnv_1:T2DRES" />
    </save1d>  -->
 
 <!-- Plot from SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -187,37 +187,37 @@
  -->
   
    <plot1d xref="img/free_surface" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="free_surface" size="(12;9)">
-      <layer vars="EXACT ELEVATION:line" target="1:T2DRES"  deco="C_Analytical"/>
-      <layer vars="free surface:line" target="1:T2DRES"  deco="C_Telemac"/>
-      <layer vars="BOTTOM:line" target="1:T2DRES"  deco="C_Bottom"/>
+      <layer vars="EXACT ELEVATION:line" target="vnv_1:T2DRES"  deco="C_Analytical"/>
+      <layer vars="free surface:line" target="vnv_1:T2DRES"  deco="C_Telemac"/>
+      <layer vars="BOTTOM:line" target="vnv_1:T2DRES"  deco="C_Bottom"/>
    </plot1d>
    <!-- Plot a profile along a line into the PNG file "froude_number.png".
 -->
 
    <plot1d xref="img/froude_number" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Froude_number" size="(12;9)">
-      <layer vars="EXACT FROUDE:line" target="1:T2DRES" deco="C_Analytical"/>
-      <layer vars="FROUDE NUMBER:line" target="1:T2DRES"  deco="C_Telemac"/>
+      <layer vars="EXACT FROUDE:line" target="vnv_1:T2DRES" deco="C_Analytical"/>
+      <layer vars="FROUDE NUMBER:line" target="vnv_1:T2DRES"  deco="C_Telemac"/>
    </plot1d>
    <!-- Plot a profile along a line into the PNG file "bottom_level.png".
    -->
    <plot1d xref="img/bottom_level" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Bottom" size="(12;9)">
-      <layer vars="BOTTOM:line" target="1:T2DRES" deco="C_Bottom"/>
+      <layer vars="BOTTOM:line" target="vnv_1:T2DRES" deco="C_Bottom"/>
    </plot1d>
 
    <!-- Plot a coloured surface and quiver into the PNG file "velocity_vector.png".
 -->
 
    <plot2d xref="img/velocity_vector" config="oneofall" time="[-1]" size="(12;5)" deco="Velocity_contour">
-      <layer vars="VELOCITY:map" target="1:T2DRES" deco="M_Velocity_contour"/>
-      <layer vars="VELOCITY:vector" target="1:T2DRES" deco="Velocity_arrow"/>
+      <layer vars="VELOCITY:map" target="vnv_1:T2DRES" deco="M_Velocity_contour"/>
+      <layer vars="VELOCITY:vector" target="vnv_1:T2DRES" deco="Velocity_arrow"/>
    </plot2d>
    <!-- Plot a mesh into the PNG file "figure7.png".
       - Locations: extraction for the entire mesh
-      - File:      extraction from file 1:T2DGEO above
+      - File:      extraction from file vnv_1:T2DGEO above
   --> 
    <plot2d xref="img/Mesh_topography" config="oneofall" size="(12;5)" time="[0]" deco="Bottom_contour" >
-      <layer vars="BOTTOM:map" target="1:T2DRES" deco="M_Bottom_contour"/>
-      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+      <layer vars="BOTTOM:map" target="vnv_1:T2DRES" deco="M_Bottom_contour"/>
+      <layer vars="BOTTOM:mesh" target="vnv_1:T2DRES"/>
    </plot2d>
 
 </validation>

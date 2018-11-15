@@ -13,12 +13,12 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_cone.cas"
        title="rotating cone in 2D"
    />
-    <action xref="2"
+    <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_cone.cas"
        title="rotating cone parallel mode"
@@ -26,22 +26,22 @@
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T2DRES" />
+      <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_cone.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T2DRES" />
+      <v4 vars=":map" target="vnv_2:T2DRES" />
       <v5 vars=":map" target="f2d_cone.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T2DRES" />
-      <v8 vars=":map" target="2:T2DRES" />
+      <v7 vars=":map" target="vnv_1:T2DRES" />
+      <v8 vars=":map" target="vnv_2:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10])" />
@@ -49,17 +49,17 @@
 <!-- Store variables for error computation
 -->
    <cast xref="save:v" config="oneofall" time="[-1]" type="2d:">
-      <a1 vars="CHARACT_STRONG:map" target="1:T2DRES" />
-      <a2 vars="CHARACT_WEAK:map" target="1:T2DRES" />
-      <a3 vars="ERIA SCHEME     :map" target="1:T2DRES" />
-      <a4 vars="N_SCHEME        :map" target="1:T2DRES" />
-      <a5 vars="LIMP N_SCHEME   :map" target="1:T2DRES" />
-      <a6 vars="PSI_SCHEME      :map" target="1:T2DRES" />
-      <a7 vars="PSI_SCHEME COR1 :map" target="1:T2DRES" />
-      <a8 vars="PSI_SCHEME COR2 :map" target="1:T2DRES" />
-      <a9 vars="N_SCHEME   COR1 :map" target="1:T2DRES" />
-      <a10 vars="N_SCHEME   COR2 :map" target="1:T2DRES" />
-      <a11 vars="LIPS_SCHEME     :map" target="1:T2DRES" />
+      <a1 vars="CHARACT_STRONG:map" target="vnv_1:T2DRES" />
+      <a2 vars="CHARACT_WEAK:map" target="vnv_1:T2DRES" />
+      <a3 vars="ERIA SCHEME     :map" target="vnv_1:T2DRES" />
+      <a4 vars="N_SCHEME        :map" target="vnv_1:T2DRES" />
+      <a5 vars="LIMP N_SCHEME   :map" target="vnv_1:T2DRES" />
+      <a6 vars="PSI_SCHEME      :map" target="vnv_1:T2DRES" />
+      <a7 vars="PSI_SCHEME COR1 :map" target="vnv_1:T2DRES" />
+      <a8 vars="PSI_SCHEME COR2 :map" target="vnv_1:T2DRES" />
+      <a9 vars="N_SCHEME   COR1 :map" target="vnv_1:T2DRES" />
+      <a10 vars="N_SCHEME   COR2 :map" target="vnv_1:T2DRES" />
+      <a11 vars="LIPS_SCHEME     :map" target="vnv_1:T2DRES" />
    </cast>
 <!-- Casting from SELAFIN files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 -->
@@ -163,18 +163,18 @@ def gauss_cone(a0):
    </deco>
 
    <plot1d xref="img/figure_1d" type="1d:v-section" extract="(5;10.2):(21;10.2)" config="oneofall" time="[-1]" size="(10;10)"  deco="figure1d" saveas="pdf">
-      <layer vars="CHARACT_STRONG  :line" target="1:T2DRES" time="[0]" deco="ex1d"/>
-      <layer vars="CHARACT_WEAK    :line" target="1:T2DRES" deco="weak"/>
-      <layer vars="LIMP N_SCHEME   :line" target="1:T2DRES" deco="nlips"/>
-      <layer vars="LIPS_SCHEME     :line" target="1:T2DRES" deco="psilips"/>
-      <layer vars="ERIA SCHEME     :line" target="1:T2DRES" deco="eria"/>
-      <layer vars="N_SCHEME   COR1 :line" target="1:T2DRES" deco="ncor1"/>
-      <layer vars="PSI_SCHEME COR1 :line" target="1:T2DRES" deco="psicor1"/>
-      <layer vars="CHARACT_STRONG  :line" target="1:T2DRES" deco="strong"/>
-      <layer vars="N_SCHEME   COR2 :line" target="1:T2DRES" deco="ncor2"/>
-      <layer vars="PSI_SCHEME COR2 :line" target="1:T2DRES" deco="psicor2"/>
-      <layer vars="PSI_SCHEME      :line" target="1:T2DRES" deco="psi" />
-      <layer vars="N_SCHEME        :line" target="1:T2DRES" deco="n"/>
+      <layer vars="CHARACT_STRONG  :line" target="vnv_1:T2DRES" time="[0]" deco="ex1d"/>
+      <layer vars="CHARACT_WEAK    :line" target="vnv_1:T2DRES" deco="weak"/>
+      <layer vars="LIMP N_SCHEME   :line" target="vnv_1:T2DRES" deco="nlips"/>
+      <layer vars="LIPS_SCHEME     :line" target="vnv_1:T2DRES" deco="psilips"/>
+      <layer vars="ERIA SCHEME     :line" target="vnv_1:T2DRES" deco="eria"/>
+      <layer vars="N_SCHEME   COR1 :line" target="vnv_1:T2DRES" deco="ncor1"/>
+      <layer vars="PSI_SCHEME COR1 :line" target="vnv_1:T2DRES" deco="psicor1"/>
+      <layer vars="CHARACT_STRONG  :line" target="vnv_1:T2DRES" deco="strong"/>
+      <layer vars="N_SCHEME   COR2 :line" target="vnv_1:T2DRES" deco="ncor2"/>
+      <layer vars="PSI_SCHEME COR2 :line" target="vnv_1:T2DRES" deco="psicor2"/>
+      <layer vars="PSI_SCHEME      :line" target="vnv_1:T2DRES" deco="psi" />
+      <layer vars="N_SCHEME        :line" target="vnv_1:T2DRES" deco="n"/>
    </plot1d>
 -->
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -217,46 +217,46 @@ def gauss_cone(a0):
    </deco>
 <!--Initial condition for velocity
    <plot2d xref="figure2" config="oneofall" size="(8;8)" >
-      <layer vars="velocity:map" target="1:T2DRES" time="[-1]" />
-      <layer vars="velocity:angle" sample="(10.05;7.05)(20.1;13.05){10;4}" target="1:T2DRES" time="[-1]" />
+      <layer vars="velocity:map" target="vnv_1:T2DRES" time="[-1]" />
+      <layer vars="velocity:angle" sample="(10.05;7.05)(20.1;13.05){10;4}" target="vnv_1:T2DRES" time="[-1]" />
    </plot2d>
 -->
 <!--plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 -->
    <plot2d xref="img/figure_EX" config="oneofall" size="(10;10)"  set="title('EXACT SOLUTION')" >
-      <layer vars="CHARACT_STRONG:map" target="1:T2DRES" time="[0]" deco="EXACT" />
+      <layer vars="CHARACT_STRONG:map" target="vnv_1:T2DRES" time="[0]" deco="EXACT" />
    </plot2d>
    <plot2d xref="img/figure_SC" config="oneofall" size="(10;10)" set="title('STRONG CHARACTERISTICS')">
-      <layer vars="CHARACT_STRONG:map" target="1:T2DRES" time="[-1]" deco="STRCHAR"/>
+      <layer vars="CHARACT_STRONG:map" target="vnv_1:T2DRES" time="[-1]" deco="STRCHAR"/>
    </plot2d>
    <plot2d xref="img/figure_WC" config="oneofall" size="(10;10)" set="title('WEAK CHARACTERISTICS')">
-      <layer vars="CHARACT_WEAK:map" target="1:T2DRES" time="[-1]" deco="WEAKCHAR"/>
+      <layer vars="CHARACT_WEAK:map" target="vnv_1:T2DRES" time="[-1]" deco="WEAKCHAR"/>
    </plot2d>
    <plot2d xref="img/figure_ERIA" config="oneofall" size="(10;10)" set="title('ERIA')">
-      <layer vars="ERIA SCHEME     :map" target="1:T2DRES" time="[-1]" deco="ERIA"/>
+      <layer vars="ERIA SCHEME     :map" target="vnv_1:T2DRES" time="[-1]" deco="ERIA"/>
    </plot2d>
    <plot2d xref="img/figure_N" config="oneofall" size="(10;10)" set="title('N')">
-      <layer vars="N_SCHEME        :map" target="1:T2DRES" time="[-1]" deco="N"/>
+      <layer vars="N_SCHEME        :map" target="vnv_1:T2DRES" time="[-1]" deco="N"/>
    </plot2d>
    <plot2d xref="img/figure_LIN" config="oneofall" size="(10;10)" set="title('N LIPS')">
-      <layer vars="LIMP N_SCHEME   :map" target="1:T2DRES" time="[-1]" deco="LIN"/>
+      <layer vars="LIMP N_SCHEME   :map" target="vnv_1:T2DRES" time="[-1]" deco="LIN"/>
    </plot2d>
    <plot2d xref="img/figure_PSI" config="oneofall" size="(10;10)" set="title('PSI')">
-      <layer vars="PSI_SCHEME      :map" target="1:T2DRES" time="[-1]" deco="PSI" />
+      <layer vars="PSI_SCHEME      :map" target="vnv_1:T2DRES" time="[-1]" deco="PSI" />
    </plot2d>
    <plot2d xref="img/figure_PC_PSI1" config="oneofall" size="(10;10)" set="title('PSI PC1')">
-      <layer vars="PSI_SCHEME COR1 :map" target="1:T2DRES" time="[-1]" deco="PC_PSI1"/>
+      <layer vars="PSI_SCHEME COR1 :map" target="vnv_1:T2DRES" time="[-1]" deco="PC_PSI1"/>
    </plot2d>
    <plot2d xref="img/figure_PC_PSI2" config="oneofall" size="(10;10)" set="title('PSI PC2')">
-      <layer vars="PSI_SCHEME COR2 :map" target="1:T2DRES" time="[-1]" deco="PC_PSI2"/>
+      <layer vars="PSI_SCHEME COR2 :map" target="vnv_1:T2DRES" time="[-1]" deco="PC_PSI2"/>
    </plot2d>
    <plot2d xref="img/figure_PC_N1" config="oneofall" size="(10;10)" set="title('N PC1')">
-      <layer vars="N_SCHEME   COR1 :map" target="1:T2DRES" time="[-1]" deco="PC_N1" />
+      <layer vars="N_SCHEME   COR1 :map" target="vnv_1:T2DRES" time="[-1]" deco="PC_N1" />
    </plot2d>
    <plot2d xref="img/figure_PC_N2" config="oneofall" size="(10;10)" set="title('N PC2')">
-      <layer vars="N_SCHEME   COR2 :map" target="1:T2DRES" time="[-1]" deco="PC_N2" />
+      <layer vars="N_SCHEME   COR2 :map" target="vnv_1:T2DRES" time="[-1]" deco="PC_N2" />
    </plot2d>
    <plot2d xref="img/figure_LIPS" config="oneofall" size="(10;10)" set="title('PSI LIPS')">
-      <layer vars="LIPS_SCHEME     :map" target="1:T2DRES" time="[-1]" deco="LIPS"/>
+      <layer vars="LIPS_SCHEME     :map" target="vnv_1:T2DRES" time="[-1]" deco="LIPS"/>
    </plot2d>
 </validation>

@@ -19,12 +19,12 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="tomawac" target="tom_calais.cas"
        title="Calais scalar mode"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="tomawac" target="tom_calais.cas"
        title="Calais parallel mode"
@@ -32,22 +32,22 @@
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:WACRES" />
+      <v1 vars=":map" target="vnv_1:WACRES" />
       <v2 vars=":map" target="ref_tom_calais.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1e-5])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:WACRES" />
+      <v4 vars=":map" target="vnv_2:WACRES" />
       <v5 vars=":map" target="ref_tom_calais.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[1e-5])" />
    </cast>
    <cast xref="cas-parall12" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:WACRES" />
-      <v8 vars=":map" target="2:WACRES" />
+      <v7 vars=":map" target="vnv_1:WACRES" />
+      <v8 vars=":map" target="vnv_2:WACRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1e-5])" />
@@ -57,10 +57,10 @@
       <look cmap="Blues.xml" extend="'max'"/>
    </deco>
       <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
-      <layer vars="FOND            :mesh" target="1:WACGEO" deco="rose"/>
+      <layer vars="FOND            :mesh" target="vnv_1:WACGEO" deco="rose"/>
    </plot2d>
    <plot2d xref="img/hm0" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave height')" >
-      <layer vars="WAVE HEIGHT HM0 :map" target="1:WACRES" deco="rose" />
+      <layer vars="WAVE HEIGHT HM0 :map" target="vnv_1:WACRES" deco="rose" />
    </plot2d>
    <plot2d xref="img/hm0v5p8" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave height for V5P8')"> >
       <layer vars="HAUTEUR HM0 :map" target="ref_tom_calais_v5p8.slf" deco="rose" />
@@ -69,13 +69,13 @@
       <layer vars="HAUTEUR HM0 :map" target="ref_tom_calais_v6p0.slf" deco="rose" />
    </plot2d>
    <plot2d xref="img/direction" config="oneofall" time="[-1]" size="(12;7)" set="title('Direction for new version')" >
-      <layer vars="MEAN DIRECTION  :map" target="1:WACRES" deco="rose" />
+      <layer vars="MEAN DIRECTION  :map" target="vnv_1:WACRES" deco="rose" />
    </plot2d>
    <plot2d xref="img/directionv6p0" config="oneofall" time="[-1]" size="(12;7)" set="title('Direction for V6P0')"> >
       <layer vars="DIRECTION MOY   :map" target="ref_tom_calais_v6p0.slf" deco="rose" />
    </plot2d>
    <plot2d xref="img/power" config="oneofall" time="[-1]" size="(12;7)" set="title('POWER for new version')" >
-      <layer vars="WAVE POWER :map" target="1:WACRES" deco="rose" />
+      <layer vars="WAVE POWER :map" target="vnv_1:WACRES" deco="rose" />
    </plot2d>
    <plot2d xref="img/powerv5p8" config="oneofall" time="[-1]" size="(12;7)" set="title('POWER for V5P8')"> >
       <layer vars="PUISSANCE HOULE :map" target="ref_tom_calais_v5p8.slf" deco="rose" />

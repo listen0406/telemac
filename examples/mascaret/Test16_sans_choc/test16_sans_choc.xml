@@ -19,39 +19,39 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="run;cas"
        code="mascaret" target="sarap.xcas"
        title="Test16_sans_choc steady kernel"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="run;cas"
        code="mascaret" target="rezo.xcas"
        title="Test16_sans_choc unsteady subcritical kernel"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="run;cas"
        code="mascaret" target="mascaret.xcas"
        title="Test16_sans_choc transcritical kernel"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T2DRES" />
+      <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_siphon.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T2DRES" />
+      <v4 vars=":map" target="vnv_2:T2DRES" />
       <v5 vars=":map" target="f2d_siphon.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T2DRES" />
-      <v8 vars=":map" target="2:T2DRES" />
+      <v7 vars=":map" target="vnv_1:T2DRES" />
+      <v8 vars=":map" target="vnv_2:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[])" />
@@ -66,31 +66,31 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    <plot2d xref="Mesh" size="(10;8)" >
-      <layer vars="bottom:mesh" target="1:T2DGEO" config="oneofall" />
+      <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
    <plot2d xref="tracor1_tf" size="(10;8)" >
-      <layer vars="tracer 1:map" target="1:T2DRES" config="oneofall" time="[-1]" />
+      <layer vars="tracer vnv_1:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
    <plot2d xref="tracor1_t1" size="(10;8)" >
-      <layer vars="tracer 1:map" target="1:T2DRES" config="oneofall" time="[1]" />
+      <layer vars="tracer vnv_1:map" target="vnv_1:T2DRES" config="oneofall" time="[1]" />
    </plot2d>
    <plot2d xref="tracor1_t10" size="(10;8)" >
-      <layer vars="tracer 1:map" target="1:T2DRES" config="oneofall" time="[10]" />
+      <layer vars="tracer vnv_1:map" target="vnv_1:T2DRES" config="oneofall" time="[10]" />
    </plot2d>
    <plot2d xref="tracor1_t20" size="(10;8)" >
-      <layer vars="tracer 1:map" target="1:T2DRES" config="oneofall" time="[20]" />
+      <layer vars="tracer vnv_1:map" target="vnv_1:T2DRES" config="oneofall" time="[20]" />
    </plot2d>
    <plot2d xref="tracor2_tf" size="(10;8)" >
-      <layer vars="tracer 2:map" target="1:T2DRES" config="oneofall" time="[-1]" />
+      <layer vars="tracer vnv_2:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
    <plot2d xref="tracor2_t1" size="(10;8)" >
-      <layer vars="tracer 2:map" target="1:T2DRES" config="oneofall" time="[1]" />
+      <layer vars="tracer vnv_2:map" target="vnv_1:T2DRES" config="oneofall" time="[1]" />
    </plot2d>
    <plot2d xref="tracor2_t10" size="(10;8)" >
-      <layer vars="tracer 2:map" target="1:T2DRES" config="oneofall" time="[10]" />
+      <layer vars="tracer vnv_2:map" target="vnv_1:T2DRES" config="oneofall" time="[10]" />
    </plot2d>
    <plot2d xref="tracor2_t20" size="(10;8)" >
-      <layer vars="tracer 2:map" target="1:T2DRES" config="oneofall" time="[20]" />
+      <layer vars="tracer vnv_2:map" target="vnv_1:T2DRES" config="oneofall" time="[20]" />
    </plot2d>
   -->
 </validation>

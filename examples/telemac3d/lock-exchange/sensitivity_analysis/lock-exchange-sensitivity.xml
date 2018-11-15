@@ -28,82 +28,82 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_CARAC.cas"
        title="lock-exchange CARAC"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_SUPG.cas"
        title="lock-exchange SUPG"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_LEOP.cas"
        title="lock-exchange LEOP"
    />
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_PSI1.cas"
        title="lock-exchange PSI1"
    />
-   <action xref="5"
+   <action xref="vnv_5"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_PSI2_2corr.cas"
        title="lock-exchange PSI2 2 corrections"
    />
-   <action xref="6"
+   <action xref="vnv_6"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_PSI2_3corr.cas"
        title="lock-exchange PSI2 3 corrections"
    />
-   <action xref="7"
+   <action xref="vnv_7"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_PSI2_4corr.cas"
        title="lock-exchange PSI2 4 corrections"
    />
-   <action xref="8"
+   <action xref="vnv_8"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_PSI2_5corr.cas"
        title="lock-exchange PSI2 5 corrections"
    />
-   <action xref="9"
+   <action xref="vnv_9"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_PSI3_2corr.cas"
        title="lock-exchange PSI3 2 corrections"
    />
-   <action xref="10"
+   <action xref="vnv_10"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_PSI3_3corr.cas"
        title="lock-exchange PSI3 3 corrections"
    />
-   <action xref="11"
+   <action xref="vnv_11"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_PSI3_4corr.cas"
        title="lock-exchange PSI3 4 corrections"
    />
-   <action xref="12"
+   <action xref="vnv_12"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_PSI3_5corr.cas"
        title="lock-exchange PSI3 5 corrections"
    />
-   <action xref="13"
+   <action xref="vnv_13"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_dpwaveq_PSI2_2corr.cas"
        title="lock-exchange DPWAVEQ=YES PSI2 2 corrections"
    />
-   <action xref="14"
+   <action xref="vnv_14"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_dpwaveq_PSI2_3corr.cas"
        title="lock-exchange DPWAVEQ=YES PSI2 3 corrections"
    />
-   <action xref="15"
+   <action xref="vnv_15"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_dpwaveq_PSI2_4corr.cas"
        title="lock-exchange DPWAVEQ=YES PSI2 4 corrections"
    />
-   <action xref="16"
+   <action xref="vnv_16"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock-hydro.cas"
        title="lock-exchange hydrostatic"
@@ -112,52 +112,52 @@
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="../doc/img/lock-exchange_CARAC" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="1:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_1:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_SUPG" type="v-section" config="oneofall" time="[-1]" size="(20,10)">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="2:T3DRES" deco="PlotVert2" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_2:T3DRES" deco="PlotVert2" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_LEOP" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="3:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_3:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_PSI1" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="4:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_4:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_PSI2_2corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="5:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_5:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_PSI2_3corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="6:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_6:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_PSI2_4corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="7:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_7:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_PSI2_5corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="8:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_8:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_PSI3_2corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="9:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_9:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_PSI3_3corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="10:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_10:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_PSI3_4corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="11:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_11:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_PSI3_5corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="12:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_12:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_dpwaveq_PSI2_2corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="13:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_13:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_dpwaveq_PSI2_3corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="14:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_14:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_dpwaveq_PSI2_4corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="15:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_15:T3DRES" />
    </plot2d>
    <plot2d xref="../doc/img/lock-exchange_hydro" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
-      <layer vars="salinity:map" extract="(0;1)(30;1)" target="16:T3DRES" />
+      <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_16:T3DRES" />
    </plot2d>
 
  </validation>

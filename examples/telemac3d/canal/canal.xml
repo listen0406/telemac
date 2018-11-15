@@ -119,70 +119,70 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_canal.cas"
        graph_title="canal scalar mode"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_canal.cas"
        graph_title="canal parallel mode"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_canal-nonhydro.cas"
        graph_title="canal scalar mode"
    />
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_canal-nonhydro.cas"
        graph_title="canal parallel mode"
    />
-   <action xref="5"
+   <action xref="vnv_5"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_canal.cas"
        graph_title="canal scalar mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T3DRES" />
+      <v1 vars=":map" target="vnv_1:T3DRES" />
       <v2 vars=":map" target="f3d_canal.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return graph_title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1.E-11])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T3DRES" />
+      <v4 vars=":map" target="vnv_2:T3DRES" />
       <v5 vars=":map" target="f3d_canal.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return graph_title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[1.E-11])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T3DRES" />
-      <v8 vars=":map" target="2:T3DRES" />
+      <v7 vars=":map" target="vnv_1:T3DRES" />
+      <v8 vars=":map" target="vnv_2:T3DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return graph_title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1.E-11])" />
    </cast>
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
-      <v10 vars=":map" target="3:T3DRES" />
+      <v10 vars=":map" target="vnv_3:T3DRES" />
       <v11 vars=":map" target="f3d_canal_nonhydro.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return graph_title="Comparison with the last time frame of the reference file."
          fail="checkval(v12,[1.E-6,1.E-6,1.E-6,1.E-5])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
-      <v13 vars=":map" target="4:T3DRES" />
+      <v13 vars=":map" target="vnv_4:T3DRES" />
       <v14 vars=":map" target="f3d_canal_nonhydro.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return graph_title="Comparison with the last time frame of the reference file."
          fail="checkval(v15,[1.E-6,1.E-6,1.E-6,1.E-5])" />
    </cast>
    <cast xref="cas-parall34" config="oneofall" time="[-1]" type="2d:">
-      <v16 vars=":map" target="3:T3DRES" />
-      <v17 vars=":map" target="4:T3DRES" />
+      <v16 vars=":map" target="vnv_3:T3DRES" />
+      <v17 vars=":map" target="vnv_4:T3DRES" />
       <v18 vars="mapdiff(v16,v17)" />
       <return graph_title="Comparison between sequential and parallel run."
          fail="checkval(v18,[1.E-8])" />
@@ -196,25 +196,25 @@
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
    <plot1d xref="img/free_surface" type="v-section" config="oneofall"   deco="free_surface" size="(12;9)">
-      <layer vars="surface:line" target="5:T2DRES" extract="(0;50)(500;50)" time="[-1]" deco="C_Telemac2d"/>
-      <layer vars="ELEVATION:line" target="3:T3DRES" extract="(0;50)#9(500;50)#9" time="[-1]" deco="C_Telemac3d_NH"/>
-      <layer vars="ELEVATION:line" target="1:T3DRES" extract="(0;50)#9(500;50)#9" time="[-1]" deco="C_Telemac3d_H"/>
+      <layer vars="surface:line" target="vnv_5:T2DRES" extract="(0;50)(500;50)" time="[-1]" deco="C_Telemac2d"/>
+      <layer vars="ELEVATION:line" target="vnv_3:T3DRES" extract="(0;50)#9(500;50)#9" time="[-1]" deco="C_Telemac3d_NH"/>
+      <layer vars="ELEVATION:line" target="vnv_1:T3DRES" extract="(0;50)#9(500;50)#9" time="[-1]" deco="C_Telemac3d_H"/>
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="img/veloH" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="Velocity_contour">
-      <layer vars="VELOCITY:map" target="1:T3DRES" deco="M_Velocity_contour"/>
+      <layer vars="VELOCITY:map" target="vnv_1:T3DRES" deco="M_Velocity_contour"/>
   </plot2d>
    <plot2d xref="img/freeSurfac" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="SL_contour">
-      <layer vars="ELEVATION:map" target="1:T3DRES" extract="[]#[-1]" deco="M_SL_contour"/>
+      <layer vars="ELEVATION:map" target="vnv_1:T3DRES" extract="[]#[-1]" deco="M_SL_contour"/>
   </plot2d>
 
    <plot2d xref="img/Mesh" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="Mesh_H">
-      <layer vars="BOTTOM:mesh" target="1:T3DHYD"/>
+      <layer vars="BOTTOM:mesh" target="vnv_1:T3DHYD"/>
   </plot2d>
    <plot2d xref="img/MeshV" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Mesh_V">
-      <layer vars="ELEVATION:mesh" target="1:T3DRES" extract="(0;50)(500;50)"/>
+      <layer vars="ELEVATION:mesh" target="vnv_1:T3DRES" extract="(0;50)(500;50)"/>
   </plot2d>
 
 </validation>

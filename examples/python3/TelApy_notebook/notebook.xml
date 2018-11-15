@@ -12,27 +12,27 @@
 
 <!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <action xref="nb_genop"
+   <action xref="vnv_nb_genop"
       do="python3 nb_genop.py" code="exec"
 	    target="nb_genop.py"
       title="Test of genop notebook"
    />
-   <action xref="nb_telemac2d"
+   <action xref="vnv_nb_telemac2d"
       do="python3 nb_telemac2d.py" code="exec"
 	    target="nb_telemac2d.py"
       title="Test of telemac2d notebook"
    />
-   <action xref="nb_telemac2d_example"
+   <action xref="vnv_nb_telemac2d_example"
       do="python3 nb_telemac2d_example.py" code="exec"
 	    target="nb_telemac2d_example.py"
       title="Test of telemac2d example notebook"
    />
-   <action xref="nb_telemac2d_optim_genop"
+   <action xref="vnv_nb_telemac2d_optim_genop"
       do="python3 nb_telemac2d_optim_genop.py" code="exec"
 	    target="nb_telemac2d_optim_genop.py"
       title="Test of telemac2d optim_genop notebook"
    />
-   <action xref="nb_telemac2d_optim_newop"
+   <action xref="vnv_nb_telemac2d_optim_newop"
       do="python3 nb_telemac2d_optim_newop.py" code="exec"
 	    target="nb_telemac2d_optim_newop.py"
       title="Test of telemac2d optim_newop notebook"

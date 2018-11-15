@@ -91,64 +91,64 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_malpasset-nerd.cas"
        title="malpasset scalar mode"
        outrefs="mass.txt"
    />
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_malpasset-nerd.cas"
        title="malpasset parallel mode"
    />
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_malpasset-eria.cas"
        title="malpasset scalar mode"
    />
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_malpasset-eria.cas"
        title="malpasset parallel mode"
    />
-   <action xref="5"
+   <action xref="vnv_5"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_malpasset-char.cas"
        title="malpasset scalar mode"
    />
-   <action xref="6"
+   <action xref="vnv_6"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_malpasset-char.cas"
        title="malpasset parallel mode"
    />
-   <action xref="7"
+   <action xref="vnv_7"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_malpasset-fine.cas"
        title="malpasset scalar mode"
        outrefs="mass.txt"
    />
-   <action xref="8"
+   <action xref="vnv_8"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_malpasset-fine.cas"
        title="malpasset parallel mode"
    />
-   <action xref="9"
+   <action xref="vnv_9"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_malpasset-prim.cas"
        title="malpasset scalar mode"
    />
-   <action xref="10"
+   <action xref="vnv_10"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_malpasset-prim.cas"
        title="malpasset parallel mode"
    />
-   <action xref="11"
+   <action xref="vnv_11"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_malpasset-cin1.cas"
        title="malpasset scalar mode"
    />
-   <action xref="12"
+   <action xref="vnv_12"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_malpasset-cin1.cas"
        title="malpasset parallel mode"
@@ -161,8 +161,8 @@
       <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'1','mass.txt') ):
-   copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass-small.txt'))
+if path.exists( path.join(getcwd(),'vnv_1','mass.txt') ):
+   copyfile(path.join(getcwd(),'vnv_1','mass.txt'), path.join(getcwd(),'mass-small.txt'))
       </python>
    </cast>
 
@@ -170,134 +170,134 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
       <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'7','mass.txt') ):
-   copyfile(path.join(getcwd(),'7','mass.txt'), path.join(getcwd(),'mass-large.txt'))
+if path.exists( path.join(getcwd(),'vnv_7','mass.txt') ):
+   copyfile(path.join(getcwd(),'vnv_7','mass.txt'), path.join(getcwd(),'mass-large.txt'))
       </python>
    </cast>
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T2DRES" />
+      <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_malpasset-nerd.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1.E-1,1.E-1,1.E-1,1.E-1,1.E-15])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T2DRES" />
+      <v4 vars=":map" target="vnv_2:T2DRES" />
       <v5 vars=":map" target="f2d_malpasset-nerd.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[20,20,20,20,1.E-15])" />
    </cast>
    <cast xref="cas-parall12" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T2DRES" />
-      <v8 vars=":map" target="2:T2DRES" />
+      <v7 vars=":map" target="vnv_1:T2DRES" />
+      <v8 vars=":map" target="vnv_2:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[20,20,20,20,1.E-15])" />
    </cast>
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
-      <v10 vars=":map" target="3:T2DRES" />
+      <v10 vars=":map" target="vnv_3:T2DRES" />
       <v11 vars=":map" target="f2d_malpasset-eria.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v12,[1.E-1,1.E-1,1.E-1,1.E-1,1.E-15])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
-      <v13 vars=":map" target="4:T2DRES" />
+      <v13 vars=":map" target="vnv_4:T2DRES" />
       <v14 vars=":map" target="f2d_malpasset-eria.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v15,[20,20,20,20,1.E-15])" />
    </cast>
    <cast xref="cas-parall34" config="oneofall" time="[-1]" type="2d:">
-      <v16 vars=":map" target="3:T2DRES" />
-      <v17 vars=":map" target="4:T2DRES" />
+      <v16 vars=":map" target="vnv_3:T2DRES" />
+      <v17 vars=":map" target="vnv_4:T2DRES" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[20,20,20,20,1.E-15])" />
    </cast>
    <cast xref="ref-5" config="oneofall" time="[-1]" type="2d:">
-      <v19 vars=":map" target="5:T2DRES" />
+      <v19 vars=":map" target="vnv_5:T2DRES" />
       <v20 vars=":map" target="f2d_malpasset-char.slf" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v21,[1.E-1,1.E-1,1.E-1,1.E-1,1.E-15])" />
    </cast>
    <cast xref="ref-6" config="oneofall" time="[-1]" type="2d:">
-      <v22 vars=":map" target="6:T2DRES" />
+      <v22 vars=":map" target="vnv_6:T2DRES" />
       <v23 vars=":map" target="f2d_malpasset-char.slf" />
       <v24 vars="mapdiff(v22,v23)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v24,[20,20,20,20,1.E-15])" />
    </cast>
    <cast xref="cas-parall56" config="oneofall" time="[-1]" type="2d:">
-      <v25 vars=":map" target="5:T2DRES" />
-      <v26 vars=":map" target="6:T2DRES" />
+      <v25 vars=":map" target="vnv_5:T2DRES" />
+      <v26 vars=":map" target="vnv_6:T2DRES" />
       <v27 vars="mapdiff(v25,v26)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v27,[20,20,20,20,1.E-15])" />
    </cast>
    <cast xref="ref-7" config="oneofall" time="[-1]" type="2d:">
-      <v28 vars=":map" target="7:T2DRES" />
+      <v28 vars=":map" target="vnv_7:T2DRES" />
       <v29 vars=":map" target="f2d_malpasset-fine.slf" />
       <v30 vars="mapdiff(v28,v29)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v30,[1.E-1,1.E-1,1.E-1,1.E-1,1.E-15])" />
    </cast>
    <cast xref="ref-8" config="oneofall" time="[-1]" type="2d:">
-      <v31 vars=":map" target="8:T2DRES" />
+      <v31 vars=":map" target="vnv_8:T2DRES" />
       <v32 vars=":map" target="f2d_malpasset-fine.slf" />
       <v33 vars="mapdiff(v31,v32)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v33,[20,20,20,20,1.E-15])" />
    </cast>
    <cast xref="cas-parall78" config="oneofall" time="[-1]" type="2d:">
-      <v34 vars=":map" target="7:T2DRES" />
-      <v35 vars=":map" target="8:T2DRES" />
+      <v34 vars=":map" target="vnv_7:T2DRES" />
+      <v35 vars=":map" target="vnv_8:T2DRES" />
       <v36 vars="mapdiff(v34,v35)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v36,[20,20,20,20,1.E-15])" />
    </cast>
    <cast xref="ref-9" config="oneofall" time="[-1]" type="2d:">
-      <v37 vars=":map" target="9:T2DRES" />
+      <v37 vars=":map" target="vnv_9:T2DRES" />
       <v38 vars=":map" target="f2d_malpasset-prim.slf" />
       <v39 vars="mapdiff(v37,v38)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v39,[1E-1,1E-1,1E-1,1E-1,1.E-15])" />
    </cast>
    <cast xref="ref-10" config="oneofall" time="[-1]" type="2d:">
-      <v40 vars=":map" target="10:T2DRES" />
+      <v40 vars=":map" target="vnv_10:T2DRES" />
       <v41 vars=":map" target="f2d_malpasset-prim.slf" />
       <v42 vars="mapdiff(v40,v41)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v42,[1.E-1,1.E-1,1.E-1,1.E-1,1.E-15])" />
    </cast>
    <cast xref="cas-parall910" config="oneofall" time="[-1]" type="2d:">
-      <v43 vars=":map" target="9:T2DRES" />
-      <v44 vars=":map" target="10:T2DRES" />
+      <v43 vars=":map" target="vnv_9:T2DRES" />
+      <v44 vars=":map" target="vnv_10:T2DRES" />
       <v45 vars="mapdiff(v43,v44)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v45,[1.E-1,1.E-1,1.E-1,1.E-1,1.E-15])" />
    </cast>
    <cast xref="ref-11" config="oneofall" time="[-1]" type="2d:">
-      <v46 vars=":map" target="11:T2DRES" />
+      <v46 vars=":map" target="vnv_11:T2DRES" />
       <v47 vars=":map" target="f2d_malpasset-cin1.slf" />
       <v48 vars="mapdiff(v46,v47)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v48,[1.E-1,1.E-1,1.E-1,1.E-1,1.E-15])" />
    </cast>
    <cast xref="ref-12" config="oneofall" time="[-1]" type="2d:">
-      <v49 vars=":map" target="12:T2DRES" />
+      <v49 vars=":map" target="vnv_12:T2DRES" />
       <v50 vars=":map" target="f2d_malpasset-cin1.slf" />
       <v51 vars="mapdiff(v49,v50)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v51,[200,200,20,20,1.E-15])" />
    </cast>
    <cast xref="cas-parall1112" config="oneofall" time="[-1]" type="2d:">
-      <v52 vars=":map" target="11:T2DRES" />
-      <v53 vars=":map" target="12:T2DRES" />
+      <v52 vars=":map" target="vnv_11:T2DRES" />
+      <v53 vars=":map" target="vnv_12:T2DRES" />
       <v54 vars="mapdiff(v52,v53)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v54,[200,200,20,20,1.E-15])" />
@@ -309,7 +309,7 @@ if path.exists( path.join(getcwd(),'7','mass.txt') ):
 <!-- save outfile ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
    <save1d xref="waterDepth_6_4000s" type="v-section" config="oneofall" time="[0:-1]" >
-      <layer vars="water depth:line" extract="(4974;4289)(4980;4295)" target="1:T2DRES" />
+      <layer vars="water depth:line" extract="(4974;4289)(4980;4295)" target="vnv_1:T2DRES" />
    </save1d>
 
    <cast xref="MaxObs" config="oneofall" type="2d:" time="[1]" >
@@ -379,12 +379,12 @@ def TreatObs(RFOs,outFile) :
 
        </python>
 
-       <RFO1 target="1:T2DRFO" />
-       <RFO2 target="3:T2DRFO" />
-       <RFO3 target="5:T2DRFO" />
-       <RFO4 target="7:T2DRFO" />
-       <RFO5 target="9:T2DRFO" />
-       <RFO6 target="11:T2DRFO" />
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
+       <RFO6 target="vnv_11:T2DRFO" />
        <TreatObs1 vars="TreatObs([RFO1,RFO2,RFO3,RFO4,RFO5,RFO6],'MaxLevels_schemes.txt')" />
    </cast>
 
@@ -450,12 +450,12 @@ def TreatTimeObs(RFOs,outFile) :
     return [], [], [], []
        </python>
 
-       <RFO1 target="1:T2DRFO" />
-       <RFO2 target="3:T2DRFO" />
-       <RFO3 target="5:T2DRFO" />
-       <RFO4 target="7:T2DRFO" />
-       <RFO5 target="9:T2DRFO" />
-       <RFO6 target="11:T2DRFO" />
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
+       <RFO6 target="vnv_11:T2DRFO" />
        <TreatTimeObs1 vars="TreatTimeObs([RFO1,RFO2,RFO3,RFO4,RFO5,RFO6],'waveTimes_schemes.txt')" />
    </cast>
 
@@ -532,20 +532,20 @@ def volumeCons(RFOs,outFile) :
    return [], [], [], []
        </python>
 
-       <RFO1 target="1:T2DRFO" />
-       <RFO2 target="3:T2DRFO" />
-       <RFO3 target="5:T2DRFO" />
-       <RFO4 target="7:T2DRFO" />
-       <RFO5 target="9:T2DRFO" />
-       <RFO6 target="11:T2DRFO" />
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
+       <RFO6 target="vnv_11:T2DRFO" />
        <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3,RFO4,RFO5,RFO6],'volErrors_schemes.txt')" />
 
-       <P_RFO1 target="2:T2DRFO" />
-       <P_RFO2 target="4:T2DRFO" />
-       <P_RFO3 target="6:T2DRFO" />
-       <P_RFO4 target="8:T2DRFO" />
-       <P_RFO5 target="10:T2DRFO" />
-       <P_RFO6 target="12:T2DRFO" />
+       <P_RFO1 target="vnv_2:T2DRFO" />
+       <P_RFO2 target="vnv_4:T2DRFO" />
+       <P_RFO3 target="vnv_6:T2DRFO" />
+       <P_RFO4 target="vnv_8:T2DRFO" />
+       <P_RFO5 target="vnv_10:T2DRFO" />
+       <P_RFO6 target="vnv_12:T2DRFO" />
        <volumeCons2 vars="volumeCons([P_RFO1,P_RFO2,P_RFO3,P_RFO4,P_RFO5,P_RFO6],'volErrors_schemes_Parallel.txt')" />
    </cast>
 
@@ -621,12 +621,12 @@ def VolTime(RFOs,legend,figName) :
     return [], [], [], []
        </python>
 
-       <RFO1 target="1:T2DRFO" />
-       <RFO2 target="3:T2DRFO" />
-       <RFO3 target="5:T2DRFO" />
-       <RFO4 target="7:T2DRFO" />
-       <RFO5 target="9:T2DRFO" />
-       <RFO6 target="11:T2DRFO" />
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
+       <RFO6 target="vnv_11:T2DRFO" />
        <VolTime1 vars="VolTime([RFO1,RFO2,RFO3,RFO4,RFO5,RFO6],['NERD','ERIA','CHAR','FINE','PRIM','KIN1'],'img/VolTime.png')" />
 
    </cast>
@@ -691,19 +691,19 @@ def simuTime(RFOs,P_RFOs,outFile) :
    return [], [], [], []
        </python>
 
-       <RFO1 target="1:T2DRFO" />
-       <RFO2 target="3:T2DRFO" />
-       <RFO3 target="5:T2DRFO" />
-       <RFO4 target="7:T2DRFO" />
-       <RFO5 target="9:T2DRFO" />
-       <RFO6 target="11:T2DRFO" />
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
+       <RFO6 target="vnv_11:T2DRFO" />
 
-       <P_RFO1 target="2:T2DRFO" />
-       <P_RFO2 target="4:T2DRFO" />
-       <P_RFO3 target="6:T2DRFO" />
-       <P_RFO4 target="8:T2DRFO" />
-       <P_RFO5 target="10:T2DRFO" />
-       <P_RFO6 target="12:T2DRFO" />
+       <P_RFO1 target="vnv_2:T2DRFO" />
+       <P_RFO2 target="vnv_4:T2DRFO" />
+       <P_RFO3 target="vnv_6:T2DRFO" />
+       <P_RFO4 target="vnv_8:T2DRFO" />
+       <P_RFO5 target="vnv_10:T2DRFO" />
+       <P_RFO6 target="vnv_12:T2DRFO" />
        <simuTime1 vars="simuTime([RFO1,RFO2,RFO3,RFO4,RFO5,RFO6],[P_RFO1,P_RFO2,P_RFO3,P_RFO4,P_RFO5,P_RFO6],'TimesSeqPar_schemes.txt')" />
 
    </cast>
@@ -714,24 +714,24 @@ def simuTime(RFOs,P_RFOs,outFile) :
 <!-- Store variables for error computation-->
 
     <cast xref="save:v" config="oneofall" time="[-1]" type="2d:">
-      <H1 vars="water depth:map" target="1:T2DRES" />
-      <H2 vars="water depth:map" target="3:T2DRES" />
-      <H3 vars="water depth:map" target="5:T2DRES" />
-      <H4 vars="water depth:map" target="7:T2DRES" />
-      <H5 vars="water depth:map" target="9:T2DRES" />
-      <H6 vars="water depth:map" target="11:T2DRES" />
+      <H1 vars="water depth:map" target="vnv_1:T2DRES" />
+      <H2 vars="water depth:map" target="vnv_3:T2DRES" />
+      <H3 vars="water depth:map" target="vnv_5:T2DRES" />
+      <H4 vars="water depth:map" target="vnv_7:T2DRES" />
+      <H5 vars="water depth:map" target="vnv_9:T2DRES" />
+      <H6 vars="water depth:map" target="vnv_11:T2DRES" />
       <oldH1 vars="water depth:map" target="f2d_malpasset-nerd.slf" />
       <oldH2 vars="water depth:map" target="f2d_malpasset-eria.slf" />
       <oldH3 vars="water depth:map" target="f2d_malpasset-char.slf" />
       <oldH4 vars="water depth:map" target="f2d_malpasset-fine.slf" />
       <oldH5 vars="water depth:map" target="f2d_malpasset-prim.slf" />
       <oldH6 vars="water depth:map" target="f2d_malpasset-cin1.slf" />
-      <P_H1 vars="water depth:map" target="2:T2DRES" />
-      <P_H2 vars="water depth:map" target="4:T2DRES" />
-      <P_H3 vars="water depth:map" target="6:T2DRES" />
-      <P_H4 vars="water depth:map" target="8:T2DRES" />
-      <P_H5 vars="water depth:map" target="10:T2DRES" />
-      <P_H6 vars="water depth:map" target="12:T2DRES" />
+      <P_H1 vars="water depth:map" target="vnv_2:T2DRES" />
+      <P_H2 vars="water depth:map" target="vnv_4:T2DRES" />
+      <P_H3 vars="water depth:map" target="vnv_6:T2DRES" />
+      <P_H4 vars="water depth:map" target="vnv_8:T2DRES" />
+      <P_H5 vars="water depth:map" target="vnv_10:T2DRES" />
+      <P_H6 vars="water depth:map" target="vnv_12:T2DRES" />
    </cast>
 
    <cast xref="nonRegression" config="oneofall" type="2d:" time="[1]" >
@@ -843,154 +843,154 @@ def negCheck(Hs,outFile) :
    <!-- Plot schemes comparison at Last iteration -->
    <!-- DAM -->
    <plot1d xref="img/WaterDepth_Dam" type="v-section" size="(10;10)" config="together" extract="(4701.18;4143.10)(4655.5;4392.10)" time="[-1]"  deco="figure1d" >
-     <layer vars="water depth:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="water depth:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="water depth:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="water depth:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="water depth:line" target="9:T2DRES" deco="deco5"/>
-     <layer vars="water depth:line" target="11:T2DRES" deco="deco6"/>
+     <layer vars="water depth:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="water depth:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="water depth:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="water depth:line" target="vnv_9:T2DRES" deco="deco5"/>
+     <layer vars="water depth:line" target="vnv_11:T2DRES" deco="deco6"/>
    </plot1d>
    <!-- UPSTREAM -->
    <plot1d xref="img/WaterDepth_Dam_amont" type="v-section" size="(10;10)" config="together" extract="(4634.0;4132.84)(4589.81;4393.22)" time="[-1]" deco="figure1d" >
-     <layer vars="water depth:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="water depth:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="water depth:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="water depth:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="water depth:line" target="9:T2DRES" deco="deco5"/>
-     <layer vars="water depth:line" target="11:T2DRES" deco="deco6"/>
+     <layer vars="water depth:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="water depth:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="water depth:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="water depth:line" target="vnv_9:T2DRES" deco="deco5"/>
+     <layer vars="water depth:line" target="vnv_11:T2DRES" deco="deco6"/>
    </plot1d>
    <!-- DOWNSTREAM -->
    <plot1d xref="img/WaterDepth_Dam_aval" type="v-section" size="(10;10)" config="together" extract="(4884.95;4161.82)(4846.39;4362.44)" time="[-1]" deco="figure1d" >
-     <layer vars="water depth:line" target="1:T2DRES" deco="deco1"/>
-     <layer vars="water depth:line" target="3:T2DRES" deco="deco2"/>
-     <layer vars="water depth:line" target="7:T2DRES" deco="deco4"/>
-     <layer vars="water depth:line" target="5:T2DRES" deco="deco3"/>
-     <layer vars="water depth:line" target="9:T2DRES" deco="deco5"/>
-     <layer vars="water depth:line" target="11:T2DRES" deco="deco6"/>
+     <layer vars="water depth:line" target="vnv_1:T2DRES" deco="deco1"/>
+     <layer vars="water depth:line" target="vnv_3:T2DRES" deco="deco2"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" deco="deco4"/>
+     <layer vars="water depth:line" target="vnv_5:T2DRES" deco="deco3"/>
+     <layer vars="water depth:line" target="vnv_9:T2DRES" deco="deco5"/>
+     <layer vars="water depth:line" target="vnv_11:T2DRES" deco="deco6"/>
    </plot1d>
 
    <!-- Plot times comparison for one scheme -->
    <!-- LARGE NERD DAM -->
    <plot1d xref="img/WaterDepth_Dam_time" type="v-section" size="(10;10)" config="together" extract="(4700.7;4142.62)(4655.08;4394.91)" deco="figure1d" >
-     <layer vars="water depth:line" target="7:T2DRES" time="[0]" deco="deco7"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[1]" deco="deco8"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[2]" deco="deco9"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[3]" deco="deco10"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[-1]" deco="deco11"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[0]" deco="deco7"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[1]" deco="deco8"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[2]" deco="deco9"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[3]" deco="deco10"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[-1]" deco="deco11"/>
    </plot1d>
    <!-- LARGE NERD UPSTREAM -->
    <plot1d xref="img/WaterDepth_Dam_amont_time" type="v-section" size="(10;10)" config="together" extract="(4634.0;4132.84)(4589.81;4393.22)" deco="figure1d" >
-     <layer vars="water depth:line" target="7:T2DRES" time="[0]" deco="deco7"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[1]" deco="deco8"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[2]" deco="deco9"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[3]" deco="deco10"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[-1]" deco="deco11"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[0]" deco="deco7"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[1]" deco="deco8"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[2]" deco="deco9"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[3]" deco="deco10"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[-1]" deco="deco11"/>
    </plot1d>
    <!-- LARGE NERD DOWNSTREAM -->
    <plot1d xref="img/WaterDepth_Dam_aval_time" type="v-section" size="(10;10)" config="together" extract="(4884.95;4161.82)(4846.39;4362.44)" deco="figure1d" >
-     <layer vars="water depth:line" target="7:T2DRES" time="[0]" deco="deco7"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[1]" deco="deco8"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[2]" deco="deco9"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[3]" deco="deco10"/>
-     <layer vars="water depth:line" target="7:T2DRES" time="[-1]" deco="deco11"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[0]" deco="deco7"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[1]" deco="deco8"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[2]" deco="deco9"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[3]" deco="deco10"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES" time="[-1]" deco="deco11"/>
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- permanent information, to do just once~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!--  <plot2d xref="doc/img/Mesh_small" size="(10;10)" saveas="png" deco="Mesh">
-      <layer vars="bottom:mesh" target="1:T2DGEO" config="oneofall" />
+      <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
 
    <plot2d xref="doc/img/Mesh_large" size="(10;10)" saveas="png" deco="Mesh">
-      <layer vars="bottom:mesh" target="7:T2DGEO" config="oneofall" />
+      <layer vars="bottom:mesh" target="vnv_7:T2DGEO" config="oneofall" />
    </plot2d>
 
    <plot2d xref="doc/img/Mesh_small_dam" size="(10;10)" roi="(4000;3800)(5500;4500)" saveas="png" deco="Mesh">
-     <layer vars="bottom:mesh" target="1:T2DGEO"    config="oneofall" />
+     <layer vars="bottom:mesh" target="vnv_1:T2DGEO"    config="oneofall" />
    </plot2d>
 
    <plot2d xref="doc/img/bathymetry" size="(20;5)" set="title('Bathymetry [m]', fontsize=24)" deco="Mesh">
-      <layer vars="bottom:map" target="1:T2DRES" config="oneofall" time="[0]" deco="BAR_B" />
+      <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" time="[0]" deco="BAR_B" />
     </plot2d>-->
 
    <!--WD POS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <plot2d xref="img/WD0_nerd" size="(20;5)" roi="(3000;2000)(12500;5500)" >
-       <layer vars="bottom:map" target="1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[0]" deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_1:T2DRES" config="oneofall" time="[0]" deco="BAR_WD"  />
    </plot2d> <!-- 0.0 s -->
 
    <plot2d xref="img/WD200_nerd" size="(20;5)" roi="(3000;2000)(12500;5500)"  >
-       <layer vars="bottom:map" target="1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[1]"  deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_1:T2DRES" config="oneofall" time="[1]"  deco="BAR_WD"  />
    </plot2d> <!-- 200.0 s -->
 
    <plot2d xref="img/WD400_nerd" size="(20;5)" roi="(3000;2000)(12500;5500)"  >
-       <layer vars="bottom:map" target="1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="1:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_1:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
    </plot2d> <!-- 400.0 s -->
 
    <plot2d xref="img/WD600_nerd" size="(20;5)" roi="(3000;2000)(12500;5500)"  >
-       <layer vars="bottom:map" target="1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="1:T2DRES"    config="oneofall" time="[3]" deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_1:T2DRES"    config="oneofall" time="[3]" deco="BAR_WD"  />
    </plot2d> <!-- 600.0 s -->
 
 
    <!--WD ERIA ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <plot2d xref="img/WD400_eria" size="(20;5)" roi="(3000;2000)(12500;5500)"  >
-       <layer vars="bottom:map" target="3:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="3:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_3:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_3:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
    </plot2d> <!-- 400.0 s -->
    <!--WD CHAR ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <plot2d xref="img/WD400_char" size="(20;5)" roi="(3000;2000)(12500;5500)"  >
-       <layer vars="bottom:map" target="5:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="5:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_5:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_5:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
    </plot2d> <!-- 400.0 s -->
 
    <!--WD FINE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <plot2d xref="img/WD400_fine" size="(20;5)" roi="(3000;2000)(12500;5500)"  >
-       <layer vars="bottom:map" target="7:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="7:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_7:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_7:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
    </plot2d> <!-- 400.0 s -->
 
    <!--WD PRIM  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <plot2d xref="img/WD400_prim" size="(20;5)" roi="(3000;2000)(12500;5500)"  >
-       <layer vars="bottom:map" target="9:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="9:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_9:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_9:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
      </plot2d> <!-- 400.0 s -->
 
    <!--WD KIN1 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <plot2d xref="img/WD400_KIN1" size="(20;5)" roi="(3000;2000)(12500;5500)"  >
-       <layer vars="bottom:map" target="11:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="11:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_11:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_11:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
    </plot2d> <!-- 400.0 s -->
 
    <!--Velocity Arrows ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <plot2d xref="img/Velocity100_nerd" size="(20;5)" roi="(4500;3900)(5400;4550)"  >
-       <layer vars="bottom:map" target="1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="velocity:arrow" target="1:T2DRES" config="oneofall" time="[1]" deco="BAR_V" />
+       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="velocity:arrow" target="vnv_1:T2DRES" config="oneofall" time="[1]" deco="BAR_V" />
    </plot2d> <!-- NERD -->
 
    <plot2d xref="img/Velocity100_fine" size="(20;5)" roi="(4500;3900)(5400;4550)"  >
-       <layer vars="bottom:map" target="7:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="velocity:arrow" target="7:T2DRES" config="oneofall" time="[1]" deco="BAR_V"  />
+       <layer vars="bottom:map" target="vnv_7:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="velocity:arrow" target="vnv_7:T2DRES" config="oneofall" time="[1]" deco="BAR_V"  />
    </plot2d> <!-- FINE -->
 
 
    <plot2d xref="img/Velocity100_char" size="(20;5)" roi="(4500;3900)(5400;4550)"  >
-       <layer vars="bottom:map" target="9:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="velocity:arrow" target="9:T2DRES" config="oneofall" time="[1]" deco="BAR_V"  />
+       <layer vars="bottom:map" target="vnv_9:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="velocity:arrow" target="vnv_9:T2DRES" config="oneofall" time="[1]" deco="BAR_V"  />
    </plot2d> <!-- CHAR -->
 
    <plot2d xref="img/Velocity100_KIN1" size="(20;5)" roi="(4500;3900)(5400;4550)"  >
-       <layer vars="bottom:map" target="11:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="velocity:arrow" target="11:T2DRES" config="oneofall" time="[1]" deco="BAR_V"  />
+       <layer vars="bottom:map" target="vnv_11:T2DRES" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="velocity:arrow" target="vnv_11:T2DRES" config="oneofall" time="[1]" deco="BAR_V"  />
    </plot2d> <!-- KIN1 -->
 
 </validation>

@@ -117,38 +117,38 @@
    /!\ do="cas;princi" are being ignored at the moment
 -->
 
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_tracerwetdry.cas"
        title="tracer wetting and drying scalar mode"
        outrefs="mass.txt"
     />
 
-   <action xref="2"
+   <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_tracerwetdry.cas"
        title="tracer wetting and drying parallel mode"
        outrefs="rfo_tracerwetdry00003-00000.txt"
    />
 
-   <action xref="3"
+   <action xref="vnv_3"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_tracerwetdry-char.cas"
        title="tracer wetting and drying scalar mode" />
 
-   <action xref="4"
+   <action xref="vnv_4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_tracerwetdry-char.cas"
        title="tracer wetting and drying parallel mode"
        outrefs="rfo_tracerwetdry-char00003-00000.txt"
    />
 
-   <action xref="5"
+   <action xref="vnv_5"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_tracerwetdry-murd.cas"
        title="tracer wetting and drying scalar mode" />
 
-   <action xref="6"
+   <action xref="vnv_6"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_tracerwetdry-murd.cas"
        title="tracer wetting and drying parallel mode"
@@ -157,7 +157,7 @@
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:T3DRES" />
+      <v1 vars=":map" target="vnv_1:T3DRES" />
       <v2 vars=":map" target="f3d_tracerwetdry.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -165,7 +165,7 @@
    </cast>
 
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:T3DRES" />
+      <v4 vars=":map" target="vnv_2:T3DRES" />
       <v5 vars=":map" target="f3d_tracerwetdry.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -173,15 +173,15 @@
    </cast>
 
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T3DRES" />
-      <v8 vars=":map" target="2:T3DRES" />
+      <v7 vars=":map" target="vnv_1:T3DRES" />
+      <v8 vars=":map" target="vnv_2:T3DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1.E-8,1.E-8,1.E-9,1.E-11,1.E-7])" />
    </cast>
 
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
-      <v10 vars=":map" target="3:T3DRES" />
+      <v10 vars=":map" target="vnv_3:T3DRES" />
       <v11 vars=":map" target="f3d_tracerwetdry.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -189,7 +189,7 @@
    </cast>
 
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
-      <v13 vars=":map" target="4:T3DRES" />
+      <v13 vars=":map" target="vnv_4:T3DRES" />
       <v14 vars=":map" target="f3d_tracerwetdry.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -197,15 +197,15 @@
    </cast>
 
    <cast xref="cas-parall34" config="oneofall" time="[-1]" type="2d:">
-      <v16 vars=":map" target="3:T3DRES" />
-      <v17 vars=":map" target="4:T3DRES" />
+      <v16 vars=":map" target="vnv_3:T3DRES" />
+      <v17 vars=":map" target="vnv_4:T3DRES" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[1.E-5,1.E-3,1.E-3,1.E-5,1.E-1])" />
    </cast>
 
    <cast xref="ref-5" config="oneofall" time="[-1]" type="2d:">
-      <v19 vars=":map" target="5:T3DRES" />
+      <v19 vars=":map" target="vnv_5:T3DRES" />
       <v20 vars=":map" target="f3d_tracerwetdry.slf" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -213,7 +213,7 @@
    </cast>
 
    <cast xref="ref-6" config="oneofall" time="[-1]" type="2d:">
-      <v22 vars=":map" target="6:T3DRES" />
+      <v22 vars=":map" target="vnv_6:T3DRES" />
       <v23 vars=":map" target="f3d_tracerwetdry.slf" />
       <v24 vars="mapdiff(v22,v23)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -221,8 +221,8 @@
    </cast>
 
    <cast xref="cas-parall56" config="oneofall" time="[-1]" type="2d:">
-      <v25 vars=":map" target="5:T3DRES" />
-      <v26 vars=":map" target="6:T3DRES" />
+      <v25 vars=":map" target="vnv_5:T3DRES" />
+      <v26 vars=":map" target="vnv_6:T3DRES" />
       <v27 vars="mapdiff(v25,v26)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v27,[1.E-8,1.E-8,1.E-9,1.E-11,1.E-7])" />
@@ -234,8 +234,8 @@
       <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'1','mass.txt') ):
-    copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass.txt'))
+if path.exists( path.join(getcwd(),'vnv_1','mass.txt') ):
+    copyfile(path.join(getcwd(),'vnv_1','mass.txt'), path.join(getcwd(),'mass.txt'))
       </python>
    </cast>
 
@@ -248,8 +248,8 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
 from os import path, getcwd
 from shutil import copyfile
 
-if path.exists( path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt') ):
-    oldFile = path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt')
+if path.exists( path.join(getcwd(),'vnv_2','rfo_tracerwetdry00003-00000.txt') ):
+    oldFile = path.join(getcwd(),'vnv_2','rfo_tracerwetdry00003-00000.txt')
     oldPath = path.dirname(oldFile)
     newFile = path.join(oldPath, 'rfo_tracerwetdry.txt')
     copyfile(oldFile, newFile)
@@ -259,8 +259,8 @@ if path.exists( path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt') ):
        <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt') ):
-    oldFile = path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt')
+if path.exists( path.join(getcwd(),'vnv_4','rfo_tracerwetdry-char00003-00000.txt') ):
+    oldFile = path.join(getcwd(),'vnv_4','rfo_tracerwetdry-char00003-00000.txt')
     oldPath = path.dirname(oldFile)
     newFile = path.join(oldPath, 'rfo_tracerwetdry-char.txt')
     copyfile(oldFile, newFile)
@@ -270,9 +270,9 @@ if path.exists( path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt') )
        <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'6','rfo_tracerwetdry-murd00003-00000.txt') ):
-    copyfile(path.join(getcwd(),'6','rfo_tracerwetdry-murd00003-00000.txt'),
-             path.join(getcwd(),'6','rfo_tracerwetdry-murd.txt'))
+if path.exists( path.join(getcwd(),'vnv_6','rfo_tracerwetdry-murd00003-00000.txt') ):
+    copyfile(path.join(getcwd(),'vnv_6','rfo_tracerwetdry-murd00003-00000.txt'),
+             path.join(getcwd(),'vnv_6','rfo_tracerwetdry-murd.txt'))
        </python>
    </cast>
 
@@ -323,13 +323,13 @@ def simuTime(RFOs,P_RFOs,outFile) :
    return [], [], [], []
        </python>
 
-       <RFO1 target="1:T3DRFO" />
-       <RFO2 target="3:T3DRFO" />
-       <RFO3 target="5:T3DRFO" />
+       <RFO1 target="vnv_1:T3DRFO" />
+       <RFO2 target="vnv_3:T3DRFO" />
+       <RFO3 target="vnv_5:T3DRFO" />
 
-       <P_RFO1 vars="[], [], [], ['2/rfo_tracerwetdry.txt']" />
-       <P_RFO2 vars="[], [], [], ['4/rfo_tracerwetdry-char.txt']" />
-       <P_RFO3 vars="[], [], [], ['6/rfo_tracerwetdry-murd.txt']" />
+       <P_RFO1 vars="[], [], [], ['vnv_2/rfo_tracerwetdry.txt']" />
+       <P_RFO2 vars="[], [], [], ['vnv_4/rfo_tracerwetdry-char.txt']" />
+       <P_RFO3 vars="[], [], [], ['vnv_6/rfo_tracerwetdry-murd.txt']" />
 
        <simuTime1 vars="simuTime([RFO1,RFO2,RFO3], [P_RFO1,P_RFO2,P_RFO3] ,'TimesSeqPar_schemes.txt')" />
 
@@ -419,9 +419,9 @@ def TracerMass(filesNames, legend, figName, Type) :
 
        </python>
 
-       <TracerMass1 vars="TracerMass(['1:tracer.txt','3:tracer.txt','5:tracer.txt'], ['LEO POSTMA','CHAR', 'MURD'],'img/TracerMassTime.png', 'Sum')" />
+       <TracerMass1 vars="TracerMass(['vnv_1:tracer.txt','vnv_3:tracer.txt','vnv_5:tracer.txt'], ['LEO POSTMA','CHAR', 'MURD'],'img/TracerMassTime.png', 'Sum')" />
 
-       <TracerMass2 vars="TracerMass(['1:tracer.txt','3:tracer.txt','5:tracer.txt'], ['LEO POSTMA','CHAR', 'MURD'],'img/ConservedTracerMassTime.png', 'Conserved')" />
+       <TracerMass2 vars="TracerMass(['vnv_1:tracer.txt','vnv_3:tracer.txt','vnv_5:tracer.txt'], ['LEO POSTMA','CHAR', 'MURD'],'img/ConservedTracerMassTime.png', 'Conserved')" />
 
    </cast>
 
@@ -500,9 +500,9 @@ def volumeCons(RFOs,outFile) :
     return [], [], [], []
        </python>
 
-       <RFO1 target="1:T3DRFO" />
-       <RFO2 target="3:T3DRFO" />
-       <RFO3 target="5:T3DRFO" />
+       <RFO1 target="vnv_1:T3DRFO" />
+       <RFO2 target="vnv_3:T3DRFO" />
+       <RFO3 target="vnv_5:T3DRFO" />
        <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3],'volErrors_schemes.txt')" />
 
        <volumeCons2 vars="volumeCons([P_RFO1.values[0],P_RFO2.values[0],P_RFO3.values[0]],'volErrors_schemes_Parallel.txt')" />
@@ -585,9 +585,9 @@ def VolTime(RFOs,legend,figName, Type) :
 
        </python>
 
-       <RFO1 target="1:T3DRFO" />
-       <RFO2 target="3:T3DRFO" />
-       <RFO3 target="5:T3DRFO" />
+       <RFO1 target="vnv_1:T3DRFO" />
+       <RFO2 target="vnv_3:T3DRFO" />
+       <RFO3 target="vnv_5:T3DRFO" />
        <VolTime1 vars="VolTime([RFO1,RFO2,RFO3],['LEO POSTMA','CHAR', 'MURD'], 'img/VolTime.png', 'Sum')" />
        <VolTime2 vars="VolTime([RFO1,RFO2,RFO3],['LEO POSTMA','CHAR', 'MURD'], 'img/ConservedVolTime.png', 'Conserved')" />
 
@@ -599,12 +599,12 @@ def VolTime(RFOs,legend,figName, Type) :
 <!-- Store variables for error computation-->
 
     <cast xref="save:v2" config="oneofall" time="[-1]" type="3d:">
-      <new1 vars="water depth:map" target="1:T3DHYD" />
-      <new2 vars="water depth:map" target="3:T3DHYD" />
-      <new3 vars="water depth:map" target="5:T3DHYD" />
-      <Pnew1 vars="water depth:map" target="2:T3DHYD" />
-      <Pnew2 vars="water depth:map" target="4:T3DHYD" />
-      <Pnew3 vars="water depth:map" target="6:T3DHYD" />
+      <new1 vars="water depth:map" target="vnv_1:T3DHYD" />
+      <new2 vars="water depth:map" target="vnv_3:T3DHYD" />
+      <new3 vars="water depth:map" target="vnv_5:T3DHYD" />
+      <Pnew1 vars="water depth:map" target="vnv_2:T3DHYD" />
+      <Pnew2 vars="water depth:map" target="vnv_4:T3DHYD" />
+      <Pnew3 vars="water depth:map" target="vnv_6:T3DHYD" />
     </cast>
 
    <cast xref="myPlot" config="oneofall" type="2d:" time="[1]" >
@@ -677,15 +677,15 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
    </cast>
 
    <cast xref="save:var2D" config="oneofall" time="[0:-1]" >
-      <H1 vars="water depth:map" type="2d:" target="1:T3DHYD" />
-      <H2 vars="water depth:map" type="2d:" target="3:T3DHYD" />
-      <H3 vars="water depth:map" type="2d:" target="5:T3DHYD" />
+      <H1 vars="water depth:map" type="2d:" target="vnv_1:T3DHYD" />
+      <H2 vars="water depth:map" type="2d:" target="vnv_3:T3DHYD" />
+      <H3 vars="water depth:map" type="2d:" target="vnv_5:T3DHYD" />
    </cast>
 
    <cast xref="save:var3D" config="oneofall" time="[0:-1]" >
-      <T1 vars="TRACER 1:map" target="1:T3DRES" type="3d:"/>
-      <T2 vars="TRACER 1:map" target="3:T3DRES" type="3d:"/>
-      <T3 vars="TRACER 1:map" target="5:T3DRES" type="3d:"/>
+      <T1 vars="TRACER 1:map" target="vnv_1:T3DRES" type="3d:"/>
+      <T2 vars="TRACER 1:map" target="vnv_3:T3DRES" type="3d:"/>
+      <T3 vars="TRACER 1:map" target="vnv_5:T3DRES" type="3d:"/>
    </cast>
 
    <cast xref="negCheck" config="oneofall" type="2d:" >
@@ -763,69 +763,69 @@ def maxCheck(Hs,outFile) :
 
 
    <plot2d xref="doc/img/mesh" size="(20;3)" deco="Mesh">
-     <layer vars="bottom:mesh" target="1:T3DGEO" config="oneofall"  deco="BAR_GREY"/>
+     <layer vars="bottom:mesh" target="vnv_1:T3DGEO" config="oneofall"  deco="BAR_GREY"/>
      </plot2d>
 
 
    <plot1d xref="doc/img/bathymetry1D" type="v-section" size="(10;10)" config="together" extract="(0.;50.)(2000.;50.)" time="[-1]"  deco="figure1d" >
-     <layer vars="bottom:line" target="1:T3DGEO" deco="deco0"/>
+     <layer vars="bottom:line" target="vnv_1:T3DGEO" deco="deco0"/>
    </plot1d>
 
 
    <plot1d xref="img/offshoreH" type="history" config="together" time="[0:-1]" size="(15;10)" extract="(0;50.)" deco="figure1d_2"  >
-     <layer vars="water depth:line" target="1:T3DHYD" deco="deco1"/>
-     <layer vars="water depth:line" target="3:T3DHYD" deco="deco2"/>
-     <layer vars="water depth:line" target="5:T3DHYD" deco="deco3"/>
+     <layer vars="water depth:line" target="vnv_1:T3DHYD" deco="deco1"/>
+     <layer vars="water depth:line" target="vnv_3:T3DHYD" deco="deco2"/>
+     <layer vars="water depth:line" target="vnv_5:T3DHYD" deco="deco3"/>
    </plot1d>
 
    <plot1d xref="img/offshoreU" type="history" config="together" time="[0:-1]" size="(15;10)" extract="(0;50.)" deco="figure1d_3"  >
-     <layer vars="velocity u:line" target="1:T3DHYD" deco="deco1"/>
-     <layer vars="velocity u:line" target="3:T3DHYD" deco="deco2"/>
-     <layer vars="velocity u:line" target="5:T3DHYD" deco="deco3"/>
+     <layer vars="velocity u:line" target="vnv_1:T3DHYD" deco="deco1"/>
+     <layer vars="velocity u:line" target="vnv_3:T3DHYD" deco="deco2"/>
+     <layer vars="velocity u:line" target="vnv_5:T3DHYD" deco="deco3"/>
    </plot1d>
      <!--TRACER LEO POSTMA ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
 
    <plot2d xref="img/Tracer300_LEO_plane6" type="p-section" extract="[]#[5]" config="oneofall" size="(20;3)" set="title('Tracer', fontsize=22)" deco="Mesh">
-     <layer vars="elevation z:map" target="1:T3DRES" time="[1]" deco="BAR_GREY" />
-       <layer vars="TRACER 1:map" target="1:T3DRES" config="oneofall" time="[1]" deco="BAR_T"  />
+     <layer vars="elevation z:map" target="vnv_1:T3DRES" time="[1]" deco="BAR_GREY" />
+       <layer vars="TRACER 1:map" target="vnv_1:T3DRES" config="oneofall" time="[1]" deco="BAR_T"  />
    </plot2d>
 
    <plot2d xref="img/Tracer1800_LEO_plane6" type="p-section" extract="[]#[5]" config="oneofall" size="(20;3)" set="title('Tracer', fontsize=22)" deco="Mesh">
-     <layer vars="elevation z:map" target="1:T3DRES" time="[1]" deco="BAR_GREY" />
-       <layer vars="TRACER 1:map" target="1:T3DRES" config="oneofall" time="[6]" deco="BAR_T"  />
+     <layer vars="elevation z:map" target="vnv_1:T3DRES" time="[1]" deco="BAR_GREY" />
+       <layer vars="TRACER 1:map" target="vnv_1:T3DRES" config="oneofall" time="[6]" deco="BAR_T"  />
    </plot2d>
 
    <plot2d xref="img/Tracer5400_LEO_plane6" type="p-section" extract="[]#[5]" config="oneofall" size="(20;3)" set="title('Tracer', fontsize=22)" deco="Mesh">
-     <layer vars="elevation z:map" target="1:T3DRES" time="[1]" deco="BAR_GREY" />
-       <layer vars="TRACER 1:map" target="1:T3DRES" config="oneofall" time="[18]" deco="BAR_T"  />
+     <layer vars="elevation z:map" target="vnv_1:T3DRES" time="[1]" deco="BAR_GREY" />
+       <layer vars="TRACER 1:map" target="vnv_1:T3DRES" config="oneofall" time="[18]" deco="BAR_T"  />
    </plot2d>
 
    <plot2d xref="img/Tracer14400_LEO_plane6" type="p-section" extract="[]#[5]" config="oneofall" size="(20;3)" set="title('Tracer', fontsize=22)" deco="Mesh">
-     <layer vars="elevation z:map" target="1:T3DRES" time="[1]" deco="BAR_GREY" />
-       <layer vars="TRACER 1:map" target="1:T3DRES" config="oneofall" time="[48]" deco="BAR_T"  />
+     <layer vars="elevation z:map" target="vnv_1:T3DRES" time="[1]" deco="BAR_GREY" />
+       <layer vars="TRACER 1:map" target="vnv_1:T3DRES" config="oneofall" time="[48]" deco="BAR_T"  />
    </plot2d>
 
    <plot2d xref="img/Tracer33300_LEO_plane6" type="p-section" extract="[]#[5]" config="oneofall" size="(20;3)" set="title('Tracer', fontsize=22)" deco="Mesh">
-     <layer vars="elevation z:map" target="1:T3DRES" time="[1]" deco="BAR_GREY" />
-       <layer vars="TRACER 1:map" target="1:T3DRES" config="oneofall" time="[111]" deco="BAR_T"  />
+     <layer vars="elevation z:map" target="vnv_1:T3DRES" time="[1]" deco="BAR_GREY" />
+       <layer vars="TRACER 1:map" target="vnv_1:T3DRES" config="oneofall" time="[111]" deco="BAR_T"  />
    </plot2d>
 
 
    <plot2d xref="img/Tracer33300_LEO_plane1" type="p-section" extract="[]#[0]" config="oneofall" size="(20;3)" set="title('Tracer', fontsize=22)" deco="Mesh">
-     <layer vars="elevation z:map" target="1:T3DRES" time="[1]" deco="BAR_GREY" />
-       <layer vars="TRACER 1:map" target="1:T3DRES" config="oneofall" time="[111]" deco="BAR_T"  />
+     <layer vars="elevation z:map" target="vnv_1:T3DRES" time="[1]" deco="BAR_GREY" />
+       <layer vars="TRACER 1:map" target="vnv_1:T3DRES" config="oneofall" time="[111]" deco="BAR_T"  />
    </plot2d>
 
      <!--TRACER LAST ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <plot2d xref="img/Tracer33300_CHAR_plane6" type="p-section" extract="[]#[5]" config="oneofall" size="(20;3)" set="title('Tracer', fontsize=22)" deco="Mesh">
-     <layer vars="elevation z:map" target="3:T3DRES" time="[1]" deco="BAR_GREY" />
-       <layer vars="TRACER 1:map" target="3:T3DRES" config="oneofall" time="[111]" deco="BAR_T"  />
+     <layer vars="elevation z:map" target="vnv_3:T3DRES" time="[1]" deco="BAR_GREY" />
+       <layer vars="TRACER 1:map" target="vnv_3:T3DRES" config="oneofall" time="[111]" deco="BAR_T"  />
    </plot2d>
 
    <plot2d xref="img/Tracer33300_MURD_plane6" type="p-section" extract="[]#[5]" config="oneofall" size="(20;3)" set="title('Tracer', fontsize=22)" deco="Mesh">
-     <layer vars="elevation z:map" target="5:T3DRES" time="[1]" deco="BAR_GREY" />
-       <layer vars="TRACER 1:map" target="5:T3DRES" config="oneofall" time="[111]" deco="BAR_T"  />
+     <layer vars="elevation z:map" target="vnv_5:T3DRES" time="[1]" deco="BAR_GREY" />
+       <layer vars="TRACER 1:map" target="vnv_5:T3DRES" config="oneofall" time="[111]" deco="BAR_T"  />
    </plot2d>
 </validation>

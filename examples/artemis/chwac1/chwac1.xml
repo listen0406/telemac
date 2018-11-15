@@ -13,7 +13,7 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="1"
+   <action xref="vnv_1"
        do="translate;run;cas;princi"
        set='SOLVEUR=8'
        code="artemis" target="art_chwac.cas"
@@ -23,7 +23,7 @@
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:ARTRES" />
+      <v1 vars=":map" target="vnv_1:ARTRES" />
       <v2 vars=":map" target="f2d_chwac.9050.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
@@ -33,19 +33,19 @@
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
    <plot1d xref="Section" type="v-section" config="together" size="(10;7)" >
-      <layer vars="wave height:line" extract="(-6;0.4)(14;0.4)" target="1:ARTRES" time="[0]" />
+      <layer vars="wave height:line" extract="(-6;0.4)(14;0.4)" target="vnv_1:ARTRES" time="[0]" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="Mesh" size="(10;3)" >
-      <layer vars="maillage:mesh" target="1:ARTGEO" config="oneofall" />
+      <layer vars="maillage:mesh" target="vnv_1:ARTGEO" config="oneofall" />
    </plot2d>
    <plot2d xref="Bathy" size="(10;3)" >
-      <layer vars="bottom:map" target="1:ARTRES" config="oneofall" />
+      <layer vars="bottom:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
    <plot2d xref="WaveHeight" size="(10;3)" >
-      <layer vars="wave height:map" target="1:ARTRES" config="oneofall" />
+      <layer vars="wave height:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
 
 </validation>
