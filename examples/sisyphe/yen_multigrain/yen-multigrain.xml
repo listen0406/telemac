@@ -18,7 +18,7 @@
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
---> 
+-->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_yen-exp_multi.cas"
@@ -73,7 +73,7 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[1.e-4])" />
    </cast>
-      
+
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
 
@@ -95,7 +95,7 @@
    />
    <action xref="vnv_CompareResults_Evolution"
       do="python yen_contour.py sis_yen-exp_multi.slf " code="exec"
-	  target="yen_contour.py" deprefs="PaperDataRun5.png;vnv_1:SISRES"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_1:SISRES"
       title="Yen post processing"
    />
 

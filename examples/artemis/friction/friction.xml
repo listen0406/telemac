@@ -51,19 +51,19 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-  <plot1d xref="Section" type="v-section" config="together" size="(10;7)" >
+  <plot1d xref="img/Section" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(0;0.6)(19.9;0.6)" time="[0]" target="vnv_1:ARTRES" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(12;4)" >
+   <plot2d xref="img/Mesh" size="(12;4)" >
       <layer vars="maillage:mesh" target="vnv_1:ARTGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Wave height" size="(12;4)" >
+   <plot2d xref="img/Wave height" size="(12;4)" >
       <layer vars="wave height:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="Free Surface" size="(12;4)" >
+   <plot2d xref="img/Free Surface" size="(12;4)" >
       <layer vars="free surface:map" time="[-1]" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
 

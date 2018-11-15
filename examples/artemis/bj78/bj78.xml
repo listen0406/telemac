@@ -51,19 +51,19 @@
    </cast>
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="Section" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/Section" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(-6;0.4)(14;0.4)" target="vnv_1:ARTRES" time="[0]" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(10;3)" >
+   <plot2d xref="img/Mesh" size="(10;3)" >
       <layer vars="maillage:mesh" target="vnv_1:ARTGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Bathy" size="(10;3)" >
+   <plot2d xref="img/Bathy" size="(10;3)" >
       <layer vars="bottom:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="WaveHeight" size="(10;3)" >
+   <plot2d xref="img/WaveHeight" size="(10;3)" >
       <layer vars="wave height:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
 

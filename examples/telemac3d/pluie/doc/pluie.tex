@@ -4,13 +4,13 @@
 \section{Description}
 \bigskip
 This test illustrates that \telemac{3d} is able simulating a rain fall
-(addition of fresh water on the sea water surface). 
-It allows to show that transport by advection and diffusion of active 
+(addition of fresh water on the sea water surface).
+It allows to show that transport by advection and diffusion of active
 and passive tracers are correctly represented by \telemac{3d}.
 
 \bigskip
 We consider a square basin of side 10~m. The bottom is flat with a water
-depth equal to 10~m. 
+depth equal to 10~m.
 An initial salinity is imposed in the basin, as well as a fictive rain of 864,000~mm per day.\\
 Note that the turbulent viscosity is constant in horizontal direction
 and equal to $0.1~\text{m}^2.\text{s}^{-1}$ and a mixing length model is
@@ -35,7 +35,7 @@ is taken into account.
 \section{Mesh and numerical parameters}
 \bigskip
 The mesh (Figures \ref{t3d:pluie:fig:meshH} and \ref{t3d:pluie:fig:meshV})
-is composed of 272 triangular elements (159 nodes) with 21 planes  
+is composed of 272 triangular elements (159 nodes) with 21 planes
 regularly spaced on the vertical, to form prism elements.
 
 \begin{figure}[!htbp]
@@ -52,19 +52,19 @@ regularly spaced on the vertical, to form prism elements.
 \end{figure}
 
 \bigskip
-The time step is 1~s for a simulated period of 3~s. 
+The time step is 1~s for a simulated period of 3~s.
 
 \bigskip
 This case is computed with the hydrostatic pressure assumption.
-The method of characteristics scheme 
-is used for the velocities (scheme 1) to solve the advection and 
+The method of characteristics scheme
+is used for the velocities (scheme 1) to solve the advection and
 a direct solver (scheme 8) is used for propagation.
-The GMRES (Generalized Minimal Residual Method, scheme 7) is 
-used to solve the vertical velocity with an accuracy fixed at $10^{-6}$ (default value). 
-The implicitation coefficients for depth 
+The GMRES (Generalized Minimal Residual Method, scheme 7) is
+used to solve the vertical velocity with an accuracy fixed at $10^{-6}$ (default value).
+The implicitation coefficients for depth
 and velocities are equal to 0.6.\\
-For the tracer (or salinity), the PSI-type MURD scheme 
-is used to solve the advection (scheme 5) and 
+For the tracer (or salinity), the PSI-type MURD scheme
+is used to solve the advection (scheme 5) and
 a direct solver (scheme 8) is used for the diffusion.
 
 %
@@ -87,7 +87,7 @@ computed and equal to 1,003~m$^3$.
 In addition, the total tracer (salinity) remains well constant (with a mass loss of the order
 of 10$^{-8}$).\\
 As expected, the salinity at the surface decreases during the
-simulation (see Figure \ref{t3d:pluie:fig:sal_evol}), due to the rain. 
+simulation (see Figure \ref{t3d:pluie:fig:sal_evol}), due to the rain.
 The salinity profile on the vertical at the end of the simulation is so
 presented on Figure \ref{t3d:pluie:fig:sal_final}.
 

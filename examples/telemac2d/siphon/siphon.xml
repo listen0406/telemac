@@ -61,31 +61,31 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(10;8)" >
+   <plot2d xref="img/Mesh" size="(10;8)" >
       <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="tracor1_tf" size="(10;8)" >
+   <plot2d xref="img/tracor1_tf" size="(10;8)" >
       <layer vars="tracer 1:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="tracor1_t1" size="(10;8)" >
+   <plot2d xref="img/tracor1_t1" size="(10;8)" >
       <layer vars="tracer 1:map" target="vnv_1:T2DRES" config="oneofall" time="[1]" />
    </plot2d>
-   <plot2d xref="tracor1_t10" size="(10;8)" >
+   <plot2d xref="img/tracor1_t10" size="(10;8)" >
       <layer vars="tracer 1:map" target="vnv_1:T2DRES" config="oneofall" time="[10]" />
    </plot2d>
-   <plot2d xref="tracor1_t20" size="(10;8)" >
+   <plot2d xref="img/tracor1_t20" size="(10;8)" >
       <layer vars="tracer 1:map" target="vnv_1:T2DRES" config="oneofall" time="[20]" />
    </plot2d>
-   <plot2d xref="tracor2_tf" size="(10;8)" >
+   <plot2d xref="img/tracor2_tf" size="(10;8)" >
       <layer vars="tracer 2:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-   <plot2d xref="tracor2_t1" size="(10;8)" >
+   <plot2d xref="img/tracor2_t1" size="(10;8)" >
       <layer vars="tracer 2:map" target="vnv_1:T2DRES" config="oneofall" time="[1]" />
    </plot2d>
-   <plot2d xref="tracor2_t10" size="(10;8)" >
+   <plot2d xref="img/tracor2_t10" size="(10;8)" >
       <layer vars="tracer 2:map" target="vnv_1:T2DRES" config="oneofall" time="[10]" />
    </plot2d>
-   <plot2d xref="tracor2_t20" size="(10;8)" >
+   <plot2d xref="img/tracor2_t20" size="(10;8)" >
       <layer vars="tracer 2:map" target="vnv_1:T2DRES" config="oneofall" time="[20]" />
    </plot2d>
 </validation>

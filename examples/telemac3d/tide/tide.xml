@@ -69,25 +69,25 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="timeseries" type="history" config="together" time="[0:-1]" size="(12;7)" >
+   <plot1d xref="img/timeseries" type="history" config="together" time="[0:-1]" size="(12;7)" >
       <layer vars="Z:line" extract="(195000;150000)#[-1]" target="vnv_1:T3DRES" />
    </plot1d>
-   <plot1d xref="timeseries_all_layers" type="history" config="together" time="[0:-1]" size="(12;7)" >
+   <plot1d xref="img/timeseries_all_layers" type="history" config="together" time="[0:-1]" size="(12;7)" >
       <layer vars="Z:line" extract="(195000;150000)" target="vnv_1:T3DRES" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="mesh" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="elevation z:mesh" target="vnv_1:T3DRES" />
    </plot2d>
-   <plot2d xref="mesh_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/mesh_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="Z:mesh" extract="(185500;150000)(200500;150000)" target="vnv_1:T3DRES"  />
    </plot2d>
-   <plot2d xref="z_map" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/z_map" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="Z:map" extract="[]#[-1]" target="vnv_1:T3DRES"  />
    </plot2d>
-   <plot2d xref="velocity" config="oneofall" time="[-5]" size="(12;7)" >
+   <plot2d xref="img/velocity" config="oneofall" time="[-5]" size="(12;7)" >
       <layer vars="velocity U:map" extract="[]#[-1]" target="vnv_1:T3DRES"  />
    </plot2d>
 

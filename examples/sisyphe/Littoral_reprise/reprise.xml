@@ -114,7 +114,7 @@
       <look cmap="RedHot.xml" extend="'max'"/>
    </deco>
 
-      <plot2d xref="img/fond" config="oneofall" time="[-1]" size="(9;4)" >
+   <plot2d xref="img/fond" config="oneofall" time="[-1]" size="(9;4)" >
       <layer vars="BOTTOM  :mesh" target="vnv_1:T2DGEO" />
    </plot2d>
    <plot2d xref="img/resultsT2D" config="oneofall" time="[-1]" size="(12;7)"  set="title('Velocity')" >

@@ -36,16 +36,16 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(12;8)" >
+   <plot2d xref="img/Mesh" size="(12;8)" >
       <layer vars="fond:mesh" target="vnv_1:ARTGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Bathy" size="(12;8)" >
+   <plot2d xref="img/Bathy" size="(12;8)" >
       <layer vars="bottom:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="WaveHeight" size="(12;8)" >
+   <plot2d xref="img/WaveHeight" size="(12;8)" >
       <layer vars="wave height:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="Breaking" size="(12;8)" >
+   <plot2d xref="img/Breaking" size="(12;8)" >
       <layer vars="qb:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
 

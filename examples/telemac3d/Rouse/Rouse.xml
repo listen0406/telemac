@@ -57,34 +57,34 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="timeseries" type="history" config="together" time="[0:-1]" size="(12;7)" >
+   <plot1d xref="img/timeseries" type="history" config="together" time="[0:-1]" size="(12;7)" >
       <layer vars="Z:line" extract="(250;50)" target="vnv_1:T3DRES" />
    </plot1d>
-   <plot1d xref="timeseries_p1" type="history" config="together" time="[0:-1]" size="(12;7)" >
+   <plot1d xref="img/timeseries_p1" type="history" config="together" time="[0:-1]" size="(12;7)" >
       <layer vars="Z:line" extract="(250;50)#[-1]" target="vnv_1:T3DRES" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="mesh" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="elevation z:mesh" target="vnv_1:T3DRES" />
    </plot2d>
-   <plot2d xref="mesh_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/mesh_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="Z:mesh" extract="(0;50)(500;50)" target="vnv_1:T3DRES"  />
    </plot2d>
-   <plot2d xref="tracer" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/tracer" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="tracer 1:map" extract="(450;0)(450;100)" target="vnv_1:T3DRES"  />
    </plot2d>
-   <plot2d xref="velocityU_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/velocityU_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="velocity U:map" extract="(450;0)(450;100)" target="vnv_1:T3DRES"  />
    </plot2d>
-   <plot2d xref="velocityV_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/velocityV_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="velocity V:map" extract="(450;0)(450;100)" target="vnv_1:T3DRES"  />
    </plot2d>
-   <plot2d xref="velocity" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/velocity" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="velocity:angle" extract="(450;0)(450;100)" target="vnv_1:T3DRES"  />
    </plot2d>
-   <plot2d xref="tracer_tf" config="oneofall" time="[-1]" size="(12;7)" >
+   <plot2d xref="img/tracer_tf" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="tracer 1:map" target="vnv_1:T3DRES"  />
    </plot2d>
 </validation>

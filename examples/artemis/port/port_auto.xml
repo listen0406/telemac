@@ -52,28 +52,28 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="Section1" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/Section1" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(1;3)(9;3)" target="vnv_1:ARTRES" />
    </plot1d>
-   <plot1d xref="Section2" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/Section2" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(1;4)(9;4)" target="vnv_1:ARTRES" time="[0]" />
    </plot1d>
-   <plot1d xref="Section3" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/Section3" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(1;5)(8;5)" target="vnv_1:ARTRES" time="[0]" />
    </plot1d>
-   <plot1d xref="Section4" type="v-section" config="together" size="(10;7)" >
+   <plot1d xref="img/Section4" type="v-section" config="together" size="(10;7)" >
       <layer vars="wave height:line" extract="(1;6)(8;6)" target="vnv_1:ARTRES" time="[0]" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(12;8)" >
+   <plot2d xref="img/Mesh" size="(12;8)" >
       <layer vars="maillage:mesh" target="vnv_1:ARTGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="WaveHeight" size="(12;8)" >
+   <plot2d xref="img/WaveHeight" size="(12;8)" >
       <layer vars="wave height:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="Free Surface" size="(12;8)" >
+   <plot2d xref="img/Free Surface" size="(12;8)" >
       <layer vars="free surface:map" target="vnv_1:ARTRES" config="oneofall" />
    </plot2d>
 

@@ -76,6 +76,7 @@
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
 
+   <!-- Replace by use of postel -->
    <action xref="vnv_CalculatingSpreadAngle"
       do="python bump2d.py sis_bump2d-t2d.slf sis_bump2d-t2d" code="exec"
           target="bump2d.py" deprefs="vnv_1:SISRES"

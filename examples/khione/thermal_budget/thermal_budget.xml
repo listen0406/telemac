@@ -72,7 +72,7 @@
       <look color="green" lw="2" label="KHIONE" />
    </deco>
    <plot xref="img/temperature" type="1d:history" config="oneofall" time="[0:-1]"  size="(12;3)" deco="figure2" >
-      <layer vars="TEMP:line" target="vnv/ref_crissp2d.prn" deco="dots"/>
+      <layer vars="TEMP:line" target="data/ref_crissp2d.prn" deco="dots"/>
       <layer vars="temperature:line" extract="95" target="vnv_1:T2DRES" deco="line"/>
    </plot>
 -->

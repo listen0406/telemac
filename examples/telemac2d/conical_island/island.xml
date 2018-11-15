@@ -37,20 +37,20 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="Gages6" type="history" config="together" time="[0:-1]" size="(12;5)" >
+   <plot1d xref="img/Gages6" type="history" config="together" time="[0:-1]" size="(12;5)" >
       <layer vars="free surface:line" extract="(9.3;15)(10.5;15)(13;12.5)" target="vnv_1:T2DRES" />
    </plot1d>
 
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="Mesh" size="(10;10)" >
+   <plot2d xref="img/Mesh" size="(10;10)" >
       <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Bathy" size="(10;10)" >
+   <plot2d xref="img/Bathy" size="(10;10)" >
 	  <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="FreeSurface" roi="(10;12)(15.5;17)" size="(10;10)" >
+   <plot2d xref="img/FreeSurface" roi="(10;12)(15.5;17)" size="(10;10)" >
       <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[32]" />
    </plot2d>
 

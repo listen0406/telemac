@@ -56,23 +56,23 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="FreeSurfaceTimeSeries" type="history" config="together" time="[0:-1]" size="(12;5)" >
+   <plot1d xref="img/FreeSurfaceTimeSeries" type="history" config="together" time="[0:-1]" size="(12;5)" >
       <layer vars="free surface:line" extract="(-280000;200000)" target="vnv_1:T2DRES" />
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
 
-   <plot2d xref="Mesh" size="(8;8)" >
+   <plot2d xref="img/Mesh" size="(8;8)" >
       <layer vars="fond:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Bathy" size="(8;8)" >
+   <plot2d xref="img/Bathy" size="(8;8)" >
       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="FreeSurfacetf" size="(8;8)" >
+   <plot2d xref="img/FreeSurfacetf" size="(8;8)" >
       <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" />
    </plot2d>
-       <plot2d xref="FreeSurfacet3" size="(8;8)" >
+   <plot2d xref="img/FreeSurfacet3" size="(8;8)" >
       <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[2]" />
    </plot2d>
 

@@ -39,7 +39,7 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="Velocity1d" type="history" time="[0:-1]" size="(12;5)" config="oneofall" >
+   <plot1d xref="img/Velocity1d" type="history" time="[0:-1]" size="(12;5)" config="oneofall" >
       <layer vars="velocity u:line" target="vnv_1:T2DRES" extract="(5.2;4.6)" />
       <layer vars="velocity v:line" target="vnv_1:T2DRES" extract="(5.2;4.6)" />
    </plot1d>
@@ -47,19 +47,19 @@
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
 
-   <plot2d xref="Mesh" size="(10;8)" >
+   <plot2d xref="img/Mesh" size="(10;8)" >
       <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
-   <plot2d xref="Bathy" size="(10;8)" >
+   <plot2d xref="img/Bathy" size="(10;8)" >
       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" />
    </plot2d>
-   <plot2d xref="Velocity map t1" size="(10;8)" >
+   <plot2d xref="img/Velocity map t1" size="(10;8)" >
       <layer vars="velocity:map" target="vnv_1:T2DRES" config="oneofall" time="[1]" />
    </plot2d>
-   <plot2d xref="Velocity map t15" size="(10;8)" >
+   <plot2d xref="img/Velocity map t15" size="(10;8)" >
       <layer vars="velocity:map" target="vnv_1:T2DRES" config="oneofall" time="[15]" />
    </plot2d>
-   <plot2d xref="Velocity arrows" size="(10;10)" >
+   <plot2d xref="img/Velocity arrows" size="(10;10)" >
       <layer vars="velocity:angle" target="vnv_1:T2DRES" config="oneofall" time="[15]" extract="[20;20]" />
    </plot2d>
 
