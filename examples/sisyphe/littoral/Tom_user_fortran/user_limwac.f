@@ -100,7 +100,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
-      INTEGER IFF, IPLAN
+      INTEGER IFF, IPLAN,IPTFR
       INTEGER IP,IMIL(40),IDRO(40),IGAU(40)
 !
 !-----------------------------------------------------------------------
@@ -109,7 +109,16 @@
 !     (ATTENTION : CECI N'EST VALABLE QUE POUR LE MAILLAGE "COURANT
 !      LITTORAL" ; LES NUMEROS DE POINTS SONT CODES EN DUR)
 !-----------------------------------------------------------------------
-!
+!     
+      DO IPTFR=1,NPTFR
+        IF(LIFBOR(IPTFR).EQ.KENT) THEN
+          DO IFF=1,NF
+            DO IPLAN=1,NPLAN
+              F(NBOR(IPTFR),IPLAN,IFF)=FBOR(IPTFR,IPLAN,IFF)
+            ENDDO
+          ENDDO
+        ENDIF
+      ENDDO
       DO IP=1,40
         IMIL(IP)=1117+IP-1
         IF (IMIL(IP).EQ.1156) IMIL(IP)=116
