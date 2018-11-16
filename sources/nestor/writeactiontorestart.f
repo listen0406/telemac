@@ -8,7 +8,7 @@
      & ( time, fileName )
 !
       USE m_TypeDefs_Nestor
-      USE m_Nestor, ONLY :  A, nActions, nGrainClass, ipid
+      USE m_Nestor, ONLY :   A, nActions, nGrainClass, ipid
      &                     , ParallelComputing, ncsize
 !
 !
@@ -74,7 +74,7 @@
          WRITE(fu,*)'DumpRate                   ', A(n)%DumpRate
          WRITE(fu,*)'DumpPlanar                 ', A(n)%DumpPlanar
         DO i=1, nGrainClass
-         WRITE(fu,*)'GrainClass                 ',A(n)%GrainClass(i)
+          WRITE(fu,*)'GrainClass                 ',A(n)%GrainClass(i)
         ENDDO
          WRITE(fu,*)'FirstTimeActive            ', A(n)%FirstTimeActive
          WRITE(fu,*)'State                      ', A(n)%State
@@ -89,15 +89,27 @@
           WRITE(fu,*)'dzCL_ts                    ',A(n)%dzCL_ts(i)
         ENDDO
 !
+         WRITE(fu,*)'FillArea                   ', A(n)%FillArea       ! new Jan 2018     
+         WRITE(fu,*)'DumpMode                   ', A(n)%DumpMode       ! new Jan 2018
+         WRITE(fu,*)'MaxDig_dz_ts               ', A(n)%MaxDig_dz_ts   ! new Jan 2018
+         WRITE(fu,*)'MaxDump_dz_ts              ', A(n)%MaxDump_dz_ts  ! new Jan 2018
+         WRITE(fu,*)'SaveTime                   ', A(n)%SaveTime       ! new Jan 2018
+         WRITE(fu,*)'Solo                       ', A(n)%Solo           ! new Jan 2018
+         WRITE(fu,*)'InputDigField              ', A(n)%InputDigField
+         WRITE(fu,*)'InputDumpField             ', A(n)%InputDumpField
+         WRITE(fu,*)'SumDiged                   ', A(n)%SumDiged
+         WRITE(fu,*)'SumDumped                  ', A(n)%SumDumped
+         WRITE(fu,*)'MovedVolume                ', A(n)%MovedVolume
+!
+         WRITE(fu,*)'nNodeToDig                 ', A(n)%nNodeToDig
+         WRITE(fu,*)'nNodeToDump                ', A(n)%nNodeToDump
+!
+!
        ENDDO  ! n=1, nActions
        WRITE(fu,*)'A-END  ============================================'
 !
        CLOSE(fu)
 !
-      ELSEIF( ipid /= 0 ) THEN
-!
-       WRITE(6,*)'?>  partition: ', ipid,' does not write'
-       WRITE(6,*)'?>   It is written only by partition 0 !'
 !
       ENDIF !( ipid == 0 )
 !

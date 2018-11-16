@@ -28,9 +28,8 @@
 !
       TYPE(t_String_Length) :: SRname     ! subroutine where the error occured
 !
-      !WRITE(6,*)'?>-------  SR ParseSteerLine ---------------'
+!      dbug WRITE(6,*)'?>-------  SR ParseSteerLine ---------------'
       SRname%s = "ParseSteerLine"     ! subroutine name
-      SRname%i =  LEN_TRIM(SRname%s)  ! length of name string
 !
       !WRITE(6,*) 'line = >',line, '<'
       str    = line
@@ -55,7 +54,7 @@
       CALL my_FLUSH(6)
 !
 !
-      !WRITE(6,*)'?>-------  SR ParseSteerLine End -----------'
+!      dbug WRITE(6,*)'?>-------  SR ParseSteerLine End -----------'
       RETURN
 !***                                              ********************************************
 !***                                              ********************************************

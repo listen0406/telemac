@@ -39,28 +39,27 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR Set_RefLevel_by_Waterlevel ---'
       SRname%s = "Set_RefLevel_by_Waterlevel"                 ! subroutine name
-      SRname%i =  26                                          ! length of name string
 !
        IF( A%ReferenceLevel(1:9) == 'WATERLVL1'  .AND.
      &      .NOT.ALLOCATED(waterLevel_saved_1)) Call ErrMsgAndStop(
-     &    "while Action  Dig_by_Criterion                       ",53
-     &   ,"reason:    ReferezLevel Water_level-1 has no values. ",53
-     &   ,"           ==> Save water level before using it.     ",53
-     &   ,"occured in Action: ", 19, m, SRname, ipid      )
+     &    "while Action  Dig_by_Criterion                       "
+     &   ,"reason:    ReferezLevel Water_level-1 has no values. "
+     &   ,"           ==> Save water level before using it.     "
+     &   ,"occured in Action: ", m, SRname, ipid      )
 !
        IF( A%ReferenceLevel(1:9) == 'WATERLVL2'  .AND.
      &    .NOT.ALLOCATED(waterLevel_saved_2)) Call ErrMsgAndStop(
-     &    "while Action  Dig_by_Criterion                       ",53
-     &   ,"reason:    ReferezLevel Water_level-2 has no values. ",53
-     &   ,"           ==> Save water level before using it.     ",53
-     &   ,"occured in Action: ", 19, m, SRname, ipid      )
+     &    "while Action  Dig_by_Criterion                       "
+     &   ,"reason:    ReferezLevel Water_level-2 has no values. "
+     &   ,"           ==> Save water level before using it.     "
+     &   ,"occured in Action: ", m, SRname, ipid      )
 !
        IF( A%ReferenceLevel(1:9) == 'WATERLVL3'  .AND.
      &    .NOT.ALLOCATED(waterLevel_saved_3)) Call ErrMsgAndStop(
-     &    "while Action  Dig_by_Criterion                       ",53
-     &   ,"reason:    ReferezLevel Water_level-3 has no values. ",53
-     &   ,"           ==> Save water level before using it.     ",53
-     &   ,"occured in Action: ", 19, m, SRname, ipid      )
+     &    "while Action  Dig_by_Criterion                       "
+     &   ,"reason:    ReferezLevel Water_level-3 has no values. "
+     &   ,"           ==> Save water level before using it.     "
+     &   ,"occured in Action: ", m, SRname, ipid      )
 !
        IF(      A%ReferenceLevel(1:9) == 'WATERLVL1') THEN
          DO i=1, F%nNodes

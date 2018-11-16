@@ -31,15 +31,17 @@
 !***********************************************************************
 !
       USE BIEF
-      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NPOIN,NSICLA
-     &                                ,ZFCL_C,AVAIL,MESH,SIS_FILES
-     &                                ,ZF, MSK, MASKEL
-     &                                ,MESH,T13,T14,IELMH_SIS
-     &                                ,ZR,HN,LEOPR
-     &                                ,LT,DT,MARDAT,MARTIM
-     &                                ,MOFAC,DT,NSOUS,AT0,ELAY0
+      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NPOIN,IELMH_SIS
      &                                ,SIS_FILES,SINACT,SINPOL
-     &                                ,          SINREF,SINRST
+     &                                ,SINREF,SINRST
+     &                                ,ZF, HN, T13, T14
+     &                                ,MESH, MSK, MASKEL
+     &                                ,LT, DT, AT0, LEOPR
+     &                                ,MARDAT, MARTIM
+     &                                ,ZFCL_C,AVAIL
+     &                                ,ZRL
+     &                                ,ZR, NSICLA
+     &                                ,MOFAC, DT, NSOUS, ELAY0
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -62,15 +64,13 @@
 !     INITIALISATION
 !
       CALLEDBY_T2D = .FALSE.
-
+!
 !      _____________________________________________________________________
 !     /________ calculation of Node-areas for all nodes of grid ___________/
       ! calculation of Node-areas in T13      !  for parallel: here the interface-nodes
       !                                          node-area is allready reduced
       CALL VECTOR(T13,'=','MASBAS          '
      &      ,IELMH_SIS,1.D0,T14,T14,T14,T14,T14,T14,MESH,MSK,MASKEL)
-!     TODO: RK warum ist das hier auskommentiert?!?
-!         IF(NCSIZE.GT.1) CALL PARCOM(T13,2,MESH)
 !
 !
       CALL INTERFACEINITNESTOR(  NCSIZE, IPID, NPOIN
@@ -83,20 +83,19 @@
      &                         , T13%R
      &                         , MAXVAL( MESH%KNOLG%I(:) )
      &                         , ZF%R       !  bottom at time 0 [m+NN]    Itera
+     &                         , LU                       ! logical unit for standard output
      &                         , SIS_FILES(SINACT)%LU     ! logical unit to NESTOR ACTION FILE
      &                         , SIS_FILES(SINPOL)%LU     ! logical unit to NESTOR POLYGON FILE
      &                         , SIS_FILES(SINREF)%LU     ! logical unit to NESTOR SURFACE REFERENCE FILE
      &                         , SIS_FILES(SINRST)%LU     ! logical unit to NESTOR RESTART FILE
      &                         , CALLEDBY_T2D
-     &                         , ZR%R
+     &                         , ZRL%R                    ! reference level [m+NN]
      &                        )
 
 
 ! LEOPRD aus T2D, GRAFCOUNT in sisyphe.f
 ! LEOPR = GRAFCOUNT in sisyphe.F
 !
-      WRITE(6,*)' --------  end nestor ----------'
-
 
 ! NO QUASI BUBBLE SUPPORTED
         IF(IELMH_SIS.NE.11) THEN

@@ -5,10 +5,10 @@
       SUBROUTINE  ErrMsgAndStop                  !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-     & (  MsgA,LenA, MsgB,LenB, MsgC,LenC, MsgD,LenD
-     &  , mark, SR, ipid      )
+     & (  MsgA, MsgB, MsgC, MsgD, mark, SR, ipid  )
 !
       USE m_TypeDefs_Nestor
+      USE m_Nestor , ONLY :  Lu
 !
 !
 !
@@ -20,13 +20,13 @@
       IMPLICIT NONE
       INTEGER  , INTENT(IN)      :: mark                    ! position of error e.g.: number of line
       INTEGER  , INTENT(IN)      :: ipid                    ! number of parallel thread where the error occured
-      INTEGER  , INTENT(IN)      :: LenA, LenB, LenC, LenD  ! length of string A, of string B, of ...
       CHARACTER          (len=*) :: MsgA, MsgB, MsgC, MsgD  ! message strings
       TYPE(t_String_Length)      :: SR                      ! subroutine where the error occured
 !
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
-      INTEGER         :: LenT
+      INTEGER         :: U, LenT
+      INTEGER         :: LenA, LenB, LenC, LenD  ! length of string A, of string B, of ...
       CHARACTER (256) :: StrT
       CHARACTER   (8) :: char_ipid   ! to store the value of ipid as string
 !
@@ -41,55 +41,64 @@
 673   FORMAT( 1(' ?> error:'),11(' '),29A,27(' '),'|' )
 !
 !
-      CALL my_FLUSH(6)   ! ACHTUNG     As FLUSH() is non-standard, you may need to add
+      U = Lu   ! just to have a short variable name for the standard output
+!
+      CALL my_FLUSH(U)
+!     CALL my_FLUSH(6)   ! ACHTUNG     As FLUSH() is non-standard, you may need to add
                          !             a USE statement, or link with a special library
 !
 !
       WRITE( char_ipid, '(I8)') ipid
 !
-!      dbug WRITE(6,*)'?>-------  SR ErrMsgAndStop ----------------'
+!      dbug WRITE(U,*)'?>-------  SR ErrMsgAndStop ----------------'
       StrT = "error in dredge module Nestor"
       StrT = StrT(1:29)//"                    |"
       LenT = 29 + 24
-      WRITE(6,669)
-      WRITE(6,670)
-      WRITE(6,672)
-      WRITE(6,673)   StrT(1:LenT)
-      WRITE(6,672)
-      WRITE(6,672)
+      WRITE(U,669)
+      WRITE(U,670)
+      WRITE(U,672)
+      WRITE(U,673)   StrT(1:LenT)
+      WRITE(U,672)
+      WRITE(U,672)
+!
+      LenA = len_trim( MsgA )
+      LenB = len_trim( MsgB )
+      LenC = len_trim( MsgC )
+      LenD = len_trim( MsgD )
+      SR%i = len_trim( SR%s )
 !
       StrT = " ?> error:  occured in Subroutine       "//SR%s(1:SR%i)
       LenT = 40 + SR%i
-      WRITE(6,'(A,1X)' ) StrT(1:LenT)
+      WRITE(U,'(A,1X)' ) StrT(1:LenT)
 !
       StrT = " ?> error:  occured in parallel thread  "
-      WRITE(6,'(A,A8)' ) StrT(1:40), adjustl(char_ipid)
-      WRITE(6,661)
+      WRITE(U,'(A,A8)' ) StrT(1:40), adjustl(char_ipid)
+      WRITE(U,661)
 !
       StrT = " ?> error:  "//MsgA(1:LenA)
       LenT = 13 + LenA
-      WRITE(6,'(A,1X)' ) StrT(1:LenT)
+      WRITE(U,'(A,1X)' ) StrT(1:LenT)
       StrT = " ?> error:  "//MsgB(1:LenB)
       LenT = 13 + LenB
-      WRITE(6,'(A,1X)' ) StrT(1:LenT)
+      WRITE(U,'(A,1X)' ) StrT(1:LenT)
       StrT = " ?> error:  "//MsgC(1:LenC)
       LenT = 13 + LenC
-      WRITE(6,'(A,1X)' ) StrT(1:LenT)
+      WRITE(U,'(A,1X)' ) StrT(1:LenT)
       StrT = " ?> error:  "//MsgD(1:LenD)
       LenT = 13 + LenD
 !
       IF( mark == -1 ) THEN
-        WRITE(6,'(A,1X)' ) StrT(1:LenT)
+        WRITE(U,'(A,1X)' ) StrT(1:LenT)
       ELSE
-        WRITE(6,'(A,1X,I5)' ) StrT(1:LenT), mark
+        WRITE(U,'(A,1X,I5)' ) StrT(1:LenT), mark
       ENDIF
-      WRITE(6,661)
-      WRITE(6,661)
-      WRITE(6,661)
-      WRITE(6,672)
-      WRITE(6,672)
-      WRITE(6,670)
-      WRITE(6,668)
+      WRITE(U,661)
+      WRITE(U,661)
+      WRITE(U,661)
+      WRITE(U,672)
+      WRITE(U,672)
+      WRITE(U,670)
+      WRITE(U,668)
 !
       CALL my_FLUSH(6)   ! ACHTUNG     As FLUSH() is non-standard, you may need to add
                          !             a USE statement, or link with a special library
@@ -98,7 +107,7 @@
 !
       STOP
 !
-!      dbug WRITE(6,*)'?>-------  SR ErrMsgAndStop End ------------'
+!      dbug WRITE(U,*)'?>-------  SR ErrMsgAndStop End ------------'
       RETURN
 !***                                              ********************************************
 !***                                              ********************************************

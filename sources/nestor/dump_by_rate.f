@@ -9,7 +9,9 @@
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
-      USE m_Nestor , ONLY : F, nGrainClass
+      USE m_Nestor , ONLY : F, ParallelComputing, nGrainClass
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
+!
 !
       IMPLICIT NONE
       TYPE(t_Action),INTENT(INOUT) :: A
@@ -21,50 +23,83 @@
 !
       !------- local variables ---------------
       INTEGER            :: i, iCL, iMesh, n
-      REAL (KIND=R8)     :: dz_ts
+      REAL (KIND=R8)     :: dz_ts, sumInput_ts
 !
 !      dbug WRITE(6,*)'?>-------  SR Dump_by_Rate -----------------'
 !
 !
-             !1234  FORMAT(A, I2, A, g15.6)                                         ! debug test
-             !      WRITE(6,1234)' ?>1DubyRa',ipid,' A%DumpVolume = ', A%DumpVolume ! debug test
-!
       n = A%FieldDumpID
+      !__________________________________________________________
+      !                                                         /
+      !                                Dump_by_Rate            /
+      IF( A%FirstTimeActive )  THEN  !________________________/
 !
-      dz_ts = dt_ts * A%DumpRate                   ! Hight to dump during one time step
-        !WRITE(*,*)'?>  0            dz_ts =',dz_ts        ! debug test
+        A%MaxDump_dz_ts  = A%DumpRate * dt_ts    !> because every node elevates with the same rate
+        A%SumDumped      = 0.0D0
+        A%InputDumpField = 0.0D0
+!             ________________________________________________
+      ENDIF  !(FirstTimeActive )                              \
+      !                                Dump_by_Rate            \
+      !_________________________________________________________\
 !
-      IF( dz_ts * F(n)%Area  >=  A%DumpVolume ) THEN  !> Dump hight calc. by DumpRate is bigger than DumpVolume
-        dz_ts        = A%DumpVolume / F(n)%Area       !> Reduce dz_ts
-        A%dzCL_ts(:) = dz_ts * A%GrainClass(:)        !> Change of z per time step per class
-!       WRITE(*,*)'?>  1 sum_A%dzCL_ts(:) = ', SUM(A%dzCL_ts(:))    ! debug test
-        DO iCL=1, nGrainClass                      !> Dump it
-          DO i=1, F(n)%nNodes
-            iMesh = F(n)%Node(i)     ! Mesh index of field node
-            dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh)
-     &                               + A%dzCL_ts(iCL)         !> It happens here !
+      IF( .NOT. A%FirstTimeActive ) THEN
+!
+        !> Before dumping we calc. the amount of sediment that was
+        !  transported by morphodynamic during the last time step
+        !  into or out of the dump nodes WHILE THEY WERE ACTIVE.
+        !  I case there is a further action operating at the same time
+        !  on this field and it is carried out already (depends on the
+        !  internal order of execution), then it will
+        !  appear here as sumInput_ts too.
+        sumInput_ts = 0.0D0
+        DO iCL=1, nGrainClass       !  Only nodes below the planar
+          DO i=1, F(n)%nNodes       !  level (NodeToDump is TRUE) are included for it.
+            iMesh = F(n)%Node(i)    !> mesh index of field node
+            sumInput_ts =   sumInput_ts
+     &                    + dzCL_sis(iCL)%R(iMesh) * F(n)%NodeArea(i)
           ENDDO
-          A%DumpVolume =  0.0D0
         ENDDO
-      ELSE
-        A%dzCL_ts(:) = dz_ts * A%GrainClass(:)     !> Change of z per time step per class
-        DO iCL=1, nGrainClass                      !> Dump it
-          DO i=1, F(n)%nNodes
-            iMesh = F(n)%Node(i)     ! Mesh index of field node
-            dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh)
-     &                               + A%dzCL_ts(iCL)
+!
+!
+        dz_ts = dt_ts * A%DumpRate                   ! Hight to dump during one time step
+!
+        IF( dz_ts * F(n)%Area  >=  A%DumpVolume ) THEN  !> Dump hight calc. by DumpRate is bigger than DumpVolume
+          dz_ts        = A%DumpVolume / F(n)%Area       !> Reduce dz_ts
+          A%dzCL_ts(:) = dz_ts * A%GrainClass(:)        !> Change of z per time step per class
+          DO iCL=1, nGrainClass
+            DO i=1, F(n)%nNodes
+              iMesh = F(n)%Node(i)     ! Mesh index of field node
+              dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh) !> dumping 
+     &                                 + A%dzCL_ts(iCL)         !  happens here !
+            ENDDO
+          ENDDO
+          A%DumpVolume = 0.0D0
+        ELSE
+          A%dzCL_ts(:) = dz_ts * A%GrainClass(:)     !> change of z per time step per class
+          DO iCL=1, nGrainClass                      !> dump it
+            DO i=1, F(n)%nNodes
+              iMesh = F(n)%Node(i)     ! Mesh index of field node
+              dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh) !> dumping 
+     &                                 + A%dzCL_ts(iCL)         !  happens here !
+            ENDDO
           ENDDO
 !
-        ENDDO
-        A%DumpVolume = A%DumpVolume - dz_ts * F(n)%Area  !> Because the value of dz_ts is the same for all nodes
-      ENDIF                                              !  and because F(n)%Area is the whole area over all
-                                                         !  partitions there is no need of "P_DSUM" at this point.
+          A%DumpVolume = A%DumpVolume - dz_ts * F(n)%Area  !> Because the value of dz_ts is the same for all nodes
+                                                           !  and because F(n)%Area is the whole area over all
+        ENDIF                                              !  partitions there is no need of "P_DSUM" at this point.
 !
-      !WRITE(*,*)'?>  dump-dz_ts = ',dz_ts
-      !WRITE(6,1234)' ?>2DubyRa',ipid,' A%DumpVolume  = ', A%DumpVolume ! debug test
-      !WRITE(6,*)' ?> DumpVolume left = ', A%DumpVolume ! debug test
+        A%SumDumped  = A%SumDumped  + dz_ts * F(n)%Area    !> No need of "P_DSUM" at this point too (see above).
+!       
+        IF(ParallelComputing) THEN
+          sumInput_ts = P_DSUM( sumInput_ts )
+        ENDIF
 !
-!      dbug WRITE(6,*)'?>-------  SR Dump_by_Rate END -------------'
+        A%InputDumpField = A%InputDumpField + sumInput_ts
+!
+!
+!        dbug WRITE(6,*)'?>-------  SR Dump_by_Rate END -------------'
+!
+      ENDIF !( .NOT. A%FirstTimeActive )    
 !
       RETURN
 !***                                              ********************************************

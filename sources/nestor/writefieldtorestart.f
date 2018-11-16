@@ -8,7 +8,8 @@
      & ( time, fileName )
 !
       USE m_TypeDefs_Nestor
-      USE m_Nestor, ONLY :  F, nFields, ipid
+      USE m_Nestor, ONLY :  F, nFields, ipid  , waterLevel_saved_1
+     &                    , waterLevel_saved_2, waterLevel_saved_3
 !
 #ifndef NESTOR_INTERFACES
       USE m_Interfaces_Nestor, ONLY :  open_File
@@ -27,14 +28,10 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR WriteFieldToRestart ----------'
 !
-      !WRITE(6,*)'ipid = ', ipid
 !
-      !fileName = "_restart_FieldData.dat"
-      fu       = 479
       CALL open_File( fileName, fu, 'w' )        ! open File
-      !
-      ! === Write global variables ====
-      !           123456789012345678901234567890
+!
+!      === Write global variables ====
       WRITE(fu,*)'info text: time      =    ', time              ! 1
       WRITE(fu,*)'nFields              =    ', nFields           ! 2
       WRITE(fu,*)'xx                   =    ', -11               ! 3
@@ -49,10 +46,15 @@
 !
         WRITE(fu,*)'Field index          =    ', n
         WRITE(fu,*)'Field nNodeToDig     =    ', F(n)%nNodeToDig
+        WRITE(fu,*)'Field nNodeToDump    =    ', F(n)%nNodeToDump  ! new Jan 2018  
         IF( ALLOCATED(F(n)%Z) )THEN
           WRITE(fu,*)"____Z"
           WRITE(fu,*)  F(n)%Z(:)
         ENDIF
+        IF( ALLOCATED(F(n)%Z0) )THEN             ! new Jan 2018
+          WRITE(fu,*)"___Z0"                     ! new Jan 2018
+          WRITE(fu,*)  F(n)%Z0(:)                ! new Jan 2018
+        ENDIF                                    ! new Jan 2018
         IF( ALLOCATED(F(n)%dZ) )THEN
           WRITE(fu,*)"___dZ"
           WRITE(fu,*) F(n)%dZ(:)
@@ -69,13 +71,31 @@
           WRITE(fu,*)"ToDig"
           WRITE(fu,*) F(n)%NodeToDig(:)
         ENDIF
+        IF( ALLOCATED(F(n)%NodeToDump) )THEN    ! new Jan 2018
+          WRITE(fu,*)"ToDum"                    ! new Jan 2018
+          WRITE(fu,*) F(n)%NodeToDump(:)        ! new Jan 2018
+        ENDIF                                   ! new Jan 2018
+!
 !
         WRITE(fu,*)"F-END"
-!
 !
       ENDDO  ! n=1, nFields
 !
 !
+      IF( ALLOCATED(waterLevel_saved_1) )THEN  ! new Jan 2018
+        WRITE(fu,*)"WLev1"                     ! new Jan 2018
+        WRITE(fu,*) waterLevel_saved_1(:)      ! new Jan 2018
+      ENDIF                                    ! new Jan 2018
+      IF( ALLOCATED(waterLevel_saved_2) )THEN  ! new Jan 2018
+        WRITE(fu,*)"WLev2"                     ! new Jan 2018
+        WRITE(fu,*) waterLevel_saved_2(:)      ! new Jan 2018
+      ENDIF                                    ! new Jan 2018
+      IF( ALLOCATED(waterLevel_saved_3) )THEN  ! new Jan 2018
+        WRITE(fu,*)"WLev3"                     ! new Jan 2018
+        WRITE(fu,*) waterLevel_saved_3(:)      ! new Jan 2018
+      ENDIF                                    ! new Jan 2018
+!
+      WRITE(fu,*)"W-END"
 !
       CLOSE(fu)
 !      dbug WRITE(6,*)'?>-------  SR WriteFieldToRestart End ------'

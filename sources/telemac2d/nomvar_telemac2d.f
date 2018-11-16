@@ -347,7 +347,7 @@
 !     WALL DISTANCE
       MNEMO(34)   = 'WDIST   '
 !
-!     REFERENVE LEVEL FOR NESTOR
+!     REFERENCE LEVEL FOR NESTOR
       MNEMO(35)   = 'ZRL     '
 !
 !     THE LAST RANK 35

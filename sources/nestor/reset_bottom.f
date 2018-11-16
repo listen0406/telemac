@@ -44,7 +44,6 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR Reset_bottom -----------------'
       SRname%s = "Reset_bottom"        !> subroutine name
-      SRname%i =  12                   !> length of name string
 !
 !--------------------------------------------------------
       IF( A%FirstTimeActive ) THEN
@@ -72,10 +71,10 @@
         max_dz_dt =  MAXVAL( F%dz ) / DBLE( A%nts )
 !
 !
-        IF( max_dz_dt  >  ELAY0 )Call ErrMsgAndStop(  "    ", 4
-     &  ,"reason:  dz_dt > ELAY0                           ",49
-     &  ,"         Change per time step of bottom level    ",49
-     &  ,"         is too big                              ",49
+        IF( max_dz_dt  >  ELAY0 )Call ErrMsgAndStop(  "    "
+     &  ,"reason:  dz_dt > ELAY0                           "
+     &  ,"         Change per time step of bottom level    "
+     &  ,"         is too big                              "
      &  , -1, SRname, ipid                                     )
 !
 !
@@ -108,10 +107,10 @@
         A%State = 9                        !> 9 = Action for ever inactive
         CALL InfoMessage( A, m, time )
 !
-        A%TimeStart = A%TimeStart + (24.0D0 * 3600.0D0)    ! ACHTUNG  mor Faktor berucksichtigen
-        A%TimeEnd   = A%TimeEnd   + (24.0D0 * 3600.0D0)    ! ACHTUNG
-        A%State     = 0     !> Status of Action:  0 = not yet active ! ACHTUNG
-        A%FirstTimeActive = .TRUE.                         ! ACHTUNG
+!        A%TimeStart = A%TimeStart + (24.0D0 * 3600.0D0)    ! ACHTUNG  mor Faktor berucksichtigen
+!        A%TimeEnd   = A%TimeEnd   + (24.0D0 * 3600.0D0)    ! ACHTUNG
+!        A%State     = 0     !> Status of Action:  0 = not yet active ! ACHTUNG
+!        A%FirstTimeActive = .TRUE.                         ! ACHTUNG
 !
       ENDIF
 !

@@ -35,8 +35,8 @@
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
 !      dbug WRITE(6,*)'?>-------  SR Calculate_PlanarLevel --------'
+      
       SRname%s = "Calculate_PlanarLevel"  ! subroutine name
-      SRname%i =  21                      ! length of name string
 !
 670   FORMAT( 1(' ?> info:'),61('='), '+' )
 672   FORMAT( 1(' ?> info:'),61(' '), '|' )
@@ -88,14 +88,14 @@
           ENDIF  !-------------------------------------------------------
 !
           IF( Vol > TargetVolume )THEN
-            IF( iBigger .NE. iOld )  step = step * 0.5D0  !  because the direction of
+            IF( iBigger  /=  iOld )  step = step * 0.5D0  !  because the direction of
             iBigger  = 1                                  !> approximation changed we
             iOld     = iBigger                            !> reduce the iteration step
             offset   = offset  +  step
           ENDIF
 !
           IF( Vol < TargetVolume )THEN
-            IF( iSmaller .NE. iOld ) step = step * 0.5D0  !  because the direction of
+            IF( iSmaller  /=  iOld ) step = step * 0.5D0  !  because the direction of
             iSmaller  = -1                                !> approximation changed we
             iOld      = iSmaller                          !> reduce the iteration step
             offset    = offset  -  step
@@ -109,12 +109,13 @@
             WRITE(6,672)
             WRITE(6,*)'?> info    max RefLevel = ',MAXVAL( F%refZ(:))
             WRITE(6,*)'?> info    min RefLevel = ',MINVAL( F%refZ(:))
+            WRITE(6,*)'?> info   target volume = ', TargetVolume     
             WRITE(6,672)
             Call ErrMsgAndStop(
-     &        "while calculate planar dump level           ", 44
-     &       ,"reason:  max number of iterations reached to", 44
-     &       ,"         calculate planar dump level        ", 44
-     &       ,"         iteration =",20, iteration, SRname, ipid  )
+     &        "while calculate planar dump level           "
+     &       ,"reason:  max number of iterations reached to"
+     &       ,"         calculate planar dump level        "
+     &       ,"         iteration =", iteration, SRname, ipid  )
           ENDIF
 !
           !---------------------------------------------------------------
@@ -158,14 +159,14 @@
           ENDIF  !-------------------------------------------------------
 !
           IF( Vol > TargetVolume )THEN
-            IF( iBigger .NE. iOld )  step = step * 0.5D0  !  because the direction of
+            IF( iBigger  /=  iOld )  step = step * 0.5D0  !  because the direction of
             iBigger  = 1                                  !> approximation changed we
             iOld     = iBigger                            !> reduce the iteration step
             offset   = offset  +  step
           ENDIF
 !
           IF( Vol < TargetVolume )THEN
-            IF( iSmaller .NE. iOld ) step = step * 0.5D0  !  because the direction of
+            IF( iSmaller  /=  iOld ) step = step * 0.5D0  !  because the direction of
             iSmaller  = -1                                !> approximation changed we
             iOld      = iSmaller                          !> reduce the iteration step
             offset    = offset  -  step
@@ -181,10 +182,10 @@
             WRITE(6,*)'?> info    min RefLevel = ',MINVAL( F%refZ(:))
             WRITE(6,672)
             Call ErrMsgAndStop(
-     &        "while calculate planar dump level           ", 44
-     &       ,"reason:  max number of iterations reached to", 44
-     &       ,"         calculate planar dump level        ", 44
-     &       ,"         iteration =",20, iteration, SRname, ipid  )
+     &        "while calculate planar dump level           "
+     &       ,"reason:  max number of iterations reached to"
+     &       ,"         calculate planar dump level        "
+     &       ,"         iteration =", iteration, SRname, ipid  )
           ENDIF
           !---------------------------------------------------------------
         ENDDO  ! iteration loop to find dz

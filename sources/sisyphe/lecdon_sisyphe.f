@@ -59,6 +59,11 @@
 !+        V7P2
 !+   VSPRES results file for CVSM handled by CAS-file.
 !
+!history  B.GLANDER (BAW)
+!+        06/12/2018
+!+        V7P2
+!+  NEW VARIABLE: ZRL  REFERENCE LEVEL FOR NESTOR, CHANGE OF SORLEO, SORIMP
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
@@ -764,8 +769,8 @@
       DO I = 1, 4
         IF ((NPRIV.LT.I).AND.
             ! JWI 31/05/2012 - added 1 to include wave orbital velocities
-     &      (SORLEO(I+28+(NOMBLAY+4)*NSICLA+NOMBLAY).OR.
-     &       SORIMP(I+28+(NOMBLAY+4)*NSICLA+NOMBLAY))) THEN
+     &      (SORLEO(I+29+(NOMBLAY+4)*NSICLA+NOMBLAY).OR.
+     &       SORIMP(I+29+(NOMBLAY+4)*NSICLA+NOMBLAY))) THEN
           NPRIV=MAX(NPRIV,I)
         ENDIF
       ENDDO
@@ -783,12 +788,12 @@
 !
 ! JWI 31/05/2012 - added 1 to include wave orbital velocities
       IF(.NOT.CHARR) THEN
-        SORLEO(23+(NOMBLAY+2)*NSICLA)=.FALSE.
         SORLEO(24+(NOMBLAY+2)*NSICLA)=.FALSE.
         SORLEO(25+(NOMBLAY+2)*NSICLA)=.FALSE.
-        SORIMP(23+(NOMBLAY+2)*NSICLA)=.FALSE.
+        SORLEO(26+(NOMBLAY+2)*NSICLA)=.FALSE.
         SORIMP(24+(NOMBLAY+2)*NSICLA)=.FALSE.
         SORIMP(25+(NOMBLAY+2)*NSICLA)=.FALSE.
+        SORIMP(26+(NOMBLAY+2)*NSICLA)=.FALSE.
       ENDIF
 ! JWI END
 !

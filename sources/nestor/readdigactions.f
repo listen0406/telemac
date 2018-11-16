@@ -22,11 +22,11 @@
      &                               , Write_Action_Visualisation
 #endif
 !
+      IMPLICIT NONE
 !
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
 !
-      IMPLICIT NONE
       INTEGER         :: i,j, m, lineCount, countClasses
       INTEGER         :: stat = 0
       INTEGER         :: status
@@ -47,6 +47,7 @@
       LOGICAL          :: PassedKeywordENDACTION
       LOGICAL          :: PassedKeywordACTION
       LOGICAL          :: PassedKeywordRESTART
+      LOGICAL          :: wlevel_set
 !
       CHARACTER (128) :: KeyWord
       CHARACTER (128) :: valueStr
@@ -54,7 +55,6 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR ReadDigActions ---------------'
       SRname%s = "ReadDigActions"
-      SRname%i = 14
 !
       REWIND LuActF    ! LuActF  = Logical Unit ACTion File
 !
@@ -83,9 +83,9 @@
 !
         IF(line(1:9) == 'ENDACTION') THEN
           IF( PassedKeywordACTION .EQV. .FALSE.)Call ErrMsgAndStop(
-     &     "while read the Action file             ",39
-     &    ,"reason:  missing key word   ACTION     ",39 ," ",1
-     &    ,"occured in line: ",17 , lineCount, SRname, ipid         )
+     &     "while read the Action file             "
+     &    ,"reason:  missing key word   ACTION     " ," "
+     &    ,"occured in line: " , lineCount, SRname, ipid         )
 !
           PassedKeywordACTION    = .FALSE.
           PassedKeywordENDACTION = .TRUE.
@@ -94,9 +94,9 @@
       ENDDO !  loop to read the dig action file to detect the number of Actions
 !
       IF( PassedKeywordENDACTION .EQV. .FALSE.)THEN
-        Call ErrMsgAndStop( "while read the Action file ",27
-     &  ,"reason:  missing key word   ENDACTION  ",39 ," ",1
-     &  ,"occured in line: ",17 , lineCount, SRname, ipid     )
+        Call ErrMsgAndStop( "while read the Action file "
+     &  ,"reason:  missing key word   ENDACTION  " ," "
+     &  ,"occured in line: " , lineCount, SRname, ipid     )
       ENDIF
 !
 !
@@ -159,19 +159,19 @@
           IF( GrCLNumErr) THEN  !> check user input relating number of  grain classes
             WRITE(rCh,'(I4)') m                !> convert integer value to string and then
             WRITE(rCh,'(16A)') adjustl(rCh)    !  convert string to left-aligned string
-            Call ErrMsgAndStop( "while read the Action file     ",31
-     &      ,"         reason: Wrong number of grain classes was",50
-     &      ,"                 defined in Action    "//rCh(1:4)  ,42
-     &      ,"                 It must be  ",29,nGrainClass,SRname,ipid)
+            Call ErrMsgAndStop( "while read the Action file     "
+     &      ,"         reason: Wrong number of grain classes was"
+     &      ,"                 defined in Action    "//rCh(1:4)  
+     &      ,"                 It must be  ",nGrainClass,SRname,ipid)
           ENDIF
 !
           IF( GrCLSumErr ) THEN
             WRITE(rCh,'(F16.8)') sumGrainCL    !> convert real value to string and then
             WRITE(rCh,'(16A)') adjustl(rCh)    !  convert string to left-aligned string
-            Call ErrMsgAndStop( "while read the Action file        ",34
-     &,"reason: sum(grain classes) = "//rCh//" but it must be 1.0 !",66
-     &,"        In case dummy values are used it must be negative !",59
-     &,"occured in Action: ", 19, m, SRname, ipid      )
+            Call ErrMsgAndStop( "while read the Action file        "
+     &,"reason: sum(grain classes) = "//rCh//" but it must be 1.0 !"
+     &,"        In case dummy values are used it must be negative !"
+     &,"occured in Action: ", m, SRname, ipid      )
           ENDIF
 !
           CYCLE
@@ -215,10 +215,10 @@
             READ(valueStr,*) A(m)%FieldDig
             ! check if Field name conforms to the demand format
             IF( .NOT. ThreeDigitsNumeral(A(m)%FieldDig(1:3))) THEN     !> check if Field name conforms
-              Call ErrMsgAndStop( "while read the Action file     ",31 !  to the demand format
-     &        ,"         reason: FieldDig-name must have at posi- ",50
-     &        ,"                 tion 1-3 numerals like: 123_aName",50
-     &        ,"occured in line: ", 17, lineCount, SRname, ipid       )
+              Call ErrMsgAndStop( "while read the Action file     "    !  to the demand format
+     &        ,"         reason: FieldDig-name must have at posi- "
+     &        ,"                 tion 1-3 numerals like: 123_aName"
+     &        ,"occured in line: ", lineCount, SRname, ipid       )
             ENDIF
             READ( valueStr,'(I3)',IOSTAT=stat) A(m)%FieldDigID   ! read the first string elements as integer
 !
@@ -239,10 +239,10 @@
      &               .OR. valueStr(1:9) == 'WATERLVL1'
      &               .OR. valueStr(1:9) == 'WATERLVL2'
      &               .OR. valueStr(1:9) == 'WATERLVL3')) THEN
-              Call ErrMsgAndStop( "while read the Action file     ",31
-     &        ,"reason: here is a key word expected, it must be:  ",50
-     &        ,"NO or GRID or SECTIONS or WATERLVL1;...;WATERLVL3 ",50
-     &        ,"occured in line: ", 17, lineCount, SRname, ipid       )
+              Call ErrMsgAndStop( "while read the Action file     "
+     &        ,"reason: here is a key word expected, it must be:  "
+     &        ,"NO or GRID or SECTIONS or WATERLVL1;...;WATERLVL3 "
+     &        ,"occured in line: ", lineCount, SRname, ipid       )
             ENDIF
 !
 !
@@ -254,10 +254,10 @@
            IF(A(m)%ActionType /= 5) THEN  ! at Save_water_level TimeEnd is not set
             A(m)%TimeEnd   = DateStringToSeconds(valueStr, lineCount)
             IF( A(m)%TimeEnd <= A(m)%TimeStart ) THEN
-              Call ErrMsgAndStop( "while read the Action file     ",31
-     &        ,"         reason:  TimeEnd is before TimeStart     ",50
-     &        ,"                                                  ",50
-     &        ,"occured in line: ", 17, lineCount, SRname, ipid      )
+              Call ErrMsgAndStop( "while read the Action file     "
+     &        ,"         reason:  TimeEnd is before TimeStart     "
+     &        ,"                                                  "
+     &        ,"occured in line: ", lineCount, SRname, ipid      )
             ENDIF
            ENDIF
           CASE( "TimeRepeat" )
@@ -271,10 +271,10 @@
           CASE( "DigPlanar" )
             READ(valueStr,*,IOSTAT=stat)  A(m)%DigPlanar
             IF( A(m)%DigPlanar ) THEN
-              Call ErrMsgAndStop( "while read the Action file     ",31 !  to the demand format
-     &        ,"         reason: the method DigPlanar is not      ",50
-     &        ,"                 yet supported in this version    ",50
-     &        ,"occured in line: ", 17, lineCount, SRname, ipid      )
+              Call ErrMsgAndStop( "while read the Action file     "
+     &        ,"         reason: the method DigPlanar is not      "
+     &        ,"                 yet supported in this version    "
+     &        ,"occured in line: ", lineCount, SRname, ipid      )
             ENDIF
           CASE( "CritDepth" )
             READ(valueStr,*,IOSTAT=stat)  A(m)%CritDepth
@@ -285,10 +285,10 @@
           CASE( "FieldDump" )
             READ(valueStr,*)  A(m)%FieldDump
             IF( .NOT. ThreeDigitsNumeral(A(m)%FieldDump(1:3))) THEN    !> check if Field name conforms
-              Call ErrMsgAndStop( "while read the Action file     ",31 !  to the demand format
-     &        ,"         reason: FieldDump-name must have at posi-",50
-     &        ,"                 tion 1-3 numerals like: 123_aName",50
-     &        ,"occured in line: ", 17, lineCount, SRname, ipid      )
+              Call ErrMsgAndStop( "while read the Action file     "    !  to the demand format
+     &        ,"         reason: FieldDump-name must have at posi-"
+     &        ,"                 tion 1-3 numerals like: 123_aName"
+     &        ,"occured in line: ", lineCount, SRname, ipid      )
             ENDIF
             READ( valueStr,'(I3)',IOSTAT=stat) A(m)%FieldDumpID   ! read the first string elements as integer
           CASE( "DumpRate" )
@@ -308,18 +308,17 @@
             PassedKeywordRESTART   = .TRUE.
 !
           CASE DEFAULT
-            Call ErrMsgAndStop( "while read the Action file ",27
-     &      ,"reason:  unknown key word:     "//KeyWord(1:Le),31+Le
-     &      ,"         check spelling !                     ",46
-     &      ,"occured in line: ",17 , lineCount, SRname, ipid      )
+            Call ErrMsgAndStop( "while read the Action file "
+     &      ,"reason:  unknown key word:     "//KeyWord(1:Le)
+     &      ,"         check spelling !                     "
+     &      ,"occured in line: ", lineCount, SRname, ipid      )
         END SELECT
 !
         IF( stat /= 0 ) Call ErrMsgAndStop(
-     &   "while read the Action file                    ",46
-     &  ,"reason:  bad value for:        "//KeyWord(1:Le),31+Le
-     &  ,"              value is:        "//valueStr     ,31
-     &  + LEN_TRIM(valueStr)
-     &  ,"occured in line: ",17 , lineCount, SRname, ipid      )
+     &   "while read the Action file                    "
+     &  ,"reason:  bad value for:        "//KeyWord(1:Le)
+     &  ,"              value is:        "//valueStr
+     &  ,"occured in line: " , lineCount, SRname, ipid      )
 !
       ENDDO   ! loop to read the file
 !
@@ -333,10 +332,10 @@
      &     .AND. ABS(sumGrainCL - 1.0D0) > eps   ) THEN      !  bigger than 0.0 and not 1
           WRITE(rCh,'(F16.8)') sumGrainCL    !> convert real value to string and then
           WRITE(rCh,'(16A)') adjustl(rCh)    !  convert string to left-aligned string
-          Call ErrMsgAndStop( "while read the Action file          ",36
-     &,"reason: sum(grain classes) = "//rCh//" but it must be 1.0 !",66
-     &,"        In case dummy values are used it must be negative !",59
-     &,"occured in Action: ", 19, m, SRname, ipid      )
+          Call ErrMsgAndStop( "while read the Action file              "
+     &    ,"reason: sum(grain classes) = "//rCh//" but it must be 1.0 !"
+     &    ,"        In case dummy values are used it must be negative !"
+     &    ,"occured in Action: ", m, SRname, ipid      )
         ENDIF
 !
         IF( sumGrainCL < 0.0D0 ) CYCLE !> ok a negative value indicates
@@ -376,10 +375,10 @@
 !
       IF( FieldIDisDouble ) THEN        ! throw error message
         WRITE(str,'(I3.3)') FieldID(j)  ! example: FieldID = 1  ==> str = "001"
-        Call ErrMsgAndStop( "while read the Action file             ",39
-     &  ,"reason: Field "//str(:3)//"... is refenced repeatedly     ",48
-     &  ,"        To identify a Field only the three numerals at the",58
-     &  ,"        begin of the Field name are decisive.             ",58
+        Call ErrMsgAndStop( "while read the Action file             "
+     &  ,"reason: Field "//str(:3)//"... is refenced repeatedly     "
+     &  ,"        To identify a Field only the three numerals at the"
+     &  ,"        begin of the Field name are decisive.             "
      &  ,-1, SRname, ipid )
       ENDIF
       DEALLOCATE( FieldID )
@@ -388,16 +387,68 @@
 !
 !
        IF( .NOT. PassedKeywordRESTART ) THEN
-         Call ErrMsgAndStop( "while read the Action file",26," ",1
-     &   ,"reason: missing the KeyWord     RESTART      ",45," ",1
+         Call ErrMsgAndStop( "while read the Action file"," "
+     &   ,"reason: missing the KeyWord     RESTART      "," "
      &   , -1, SRname, ipid )
        ENDIF
 !
        CALL Write_Action_Visualisation
 !
-      !DO m=1, nActions
-      !  CALL WriteDigAction( A(m) )
-      !ENDDO   !STOP
+!
+      !----------------------------------------------------------------+
+      !>    Check if a reference level is defined as a water level     |
+      !     which is not defined before it is used                     |
+      !                                                                |
+      DO m=1, nActions
+        wlevel_set = .FALSE.
+        IF( A(m)%ActionType /= 5 ) THEN                             !not Save_water_level
+!
+          IF( A(m)%Referencelevel(1:9) == 'WATERLVL1') THEN
+            DO i=1, nActions
+              IF(      A(i)%ActionType == 5                         !type 5: Save_water_level
+     &           .AND. A(i)%Referencelevel(1:9) == 'WATERLVL1') THEN
+                IF(A(i)%TimeStart < A(m)%TimeStart) wlevel_set = .TRUE.
+              ENDIF
+            ENDDO
+            IF( .NOT. wlevel_set ) GOTO 123
+          ENDIF ! if WATERLVL1
+!
+          IF( A(m)%Referencelevel(1:9) == 'WATERLVL2') THEN
+            DO i=1, nActions
+              IF(      A(i)%ActionType == 5                         !type 5: Save_water_level
+     &           .AND. A(i)%Referencelevel(1:9) == 'WATERLVL2') THEN
+                IF(A(i)%TimeStart < A(m)%TimeStart) wlevel_set = .TRUE.
+              ENDIF
+            ENDDO
+            IF( .NOT. wlevel_set ) GOTO 123
+          ENDIF ! if WATERLVL2
+!
+          IF( A(m)%Referencelevel(1:9) == 'WATERLVL3') THEN
+            DO i=1, nActions
+              IF(      A(i)%ActionType == 5                         !type 5: Save_water_level
+     &           .AND. A(i)%Referencelevel(1:9) == 'WATERLVL3') THEN
+                IF(A(i)%TimeStart < A(m)%TimeStart) wlevel_set = .TRUE.
+              ENDIF
+            ENDDO
+            IF( .NOT. wlevel_set ) GOTO 123
+          ENDIF ! if WATERLVL3
+!
+        ENDIF ! ( A(m)%ActionType /= 5 )
+      ENDDO
+!
+      wlevel_set = .TRUE.     !> 07.05.2018 Korrektur: sonst geht er in allen 
+                              !  Faellen die oben nicht geprueft wurden in 
+                              !  ErrMsgAndStop
+  123 CONTINUE   !
+      IF( .NOT. wlevel_set )   Call ErrMsgAndStop(
+     & "reason: An action asks for a water level as reference level. "
+     &,"        You must run the action Save_water_level before      "
+     &,"        to set the values of the reference level.            "
+     &,"        See action No."
+     &, m, SRname, ipid )
+      !                                                                |
+      !----------------------------------------------------------------+
+!
 !      dbug WRITE(6,*)'?>-------  SR ReadDigActions End -----------'
       RETURN
 !***                                              ********************************************

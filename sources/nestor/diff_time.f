@@ -66,7 +66,7 @@
       YEAR=TDEB(1)
       MONTH=TDEB(2)
       DAY=TDEB(3)
-      IF(MONTH.GT.2) THEN
+      IF(MONTH >  2) THEN
        Y=YEAR
        M=MONTH+1
       ELSE
@@ -75,14 +75,14 @@
       ENDIF
 !
       J1=INT(365.25D0*Y)+INT(30.6001D0*M)+DAY+1720995
-      IF(DAY+31*(MONTH+12*YEAR).GE.GREG) THEN
+      IF(DAY+31*(MONTH+12*YEAR) >= GREG) THEN
         J1=J1+2-INT(0.01D0*Y)+INT(0.25D0*INT(0.01D0*Y))
       ENDIF
 !
       YEAR=TFIN(1)
       MONTH=TFIN(2)
       DAY=TFIN(3)
-      IF(MONTH.GT.2) THEN
+      IF(MONTH >  2) THEN
        Y=YEAR
        M=MONTH+1
       ELSE
@@ -91,7 +91,7 @@
       ENDIF
 !
       J2=INT(365.25D0*Y)+INT(30.6001D0*M)+DAY+1720995
-      IF(DAY+31*(MONTH+12*YEAR).GE.GREG) THEN
+      IF(DAY+31*(MONTH+12*YEAR) >= GREG) THEN
         J2=J2+2-INT(0.01D0*Y)+INT(0.25D0*INT(0.01D0*Y))
       ENDIF
 !
@@ -99,7 +99,7 @@
 !
       TD = 3600.D0*TDEB(5) + 60.D0*TDEB(6) + TDEB(7)
       TF = 3600.D0*TFIN(5) + 60.D0*TFIN(6) + TFIN(7)
-      IF(TF.LT.TD) THEN
+      IF(TF <  TD) THEN
         NDAY=NDAY-1
         TF=TF+86400.D0
       ENDIF
@@ -114,13 +114,13 @@
 !---------------------------------------------------------------------
 !                                                                      ! debug
 !      WRITE(6,*)   'ELAPSE TIME : '                                   ! debug
-!      IF(NDAY.GT.0) THEN                                              ! debug
+!      IF(NDAY >  0) THEN                                              ! debug
 !        WRITE(6,*) '                  ',NDAY,' DAYS'                  ! debug
 !      ENDIF                                                           ! debug
-!      IF(HOURS.GT.0) THEN                                             ! debug
+!      IF(HOURS >  0) THEN                                             ! debug
 !        WRITE(6,*) '                  ',HOURS,' HOURS'                ! debug
 !      ENDIF                                                           ! debug
-!      IF(MINUTES.GT.0) THEN                                           ! debug
+!      IF(MINUTES >  0) THEN                                           ! debug
 !        WRITE(6,*) '                  ',MINUTES,' MINUTES'            ! debug
 !      ENDIF                                                           ! debug
 !      WRITE(6,*)   '                  ',INT(TT),' SECONDS'            ! debug

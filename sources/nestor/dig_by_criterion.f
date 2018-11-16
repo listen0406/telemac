@@ -10,8 +10,7 @@
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
-      USE m_Nestor , ONLY :  ParallelComputing, nGrainClass
-     &                     , ipid
+      USE m_Nestor , ONLY : ParallelComputing, nGrainClass, ipid, Lu
 !
       USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_ISUM
 !
@@ -19,6 +18,8 @@
       USE m_Interfaces_Nestor, ONLY :  InfoMessage
      &                               , Dump_by_Rate
      &                               , ErrMsgAndStop
+     &                               , Dealloc_Dump_Field
+     &                               , Dump_by_Rate_Planar
      &                               , CalcDigVolumeInRadius
      &                               , Set_RefLevel_by_Profiles
      &                               , Set_RefLevel_by_Waterlevel
@@ -43,15 +44,10 @@
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
 !
-!
-!
-!
-!
-      INTEGER            :: i, iCL, iMesh, status, nodeIndex
+      INTEGER            :: i, iCL, iMesh, status, nodeIndex, U
       INTEGER            :: nLessNodesToDig = 0
       REAL (KIND=R8)     :: dzDig_ts, dzDig
-      REAL (KIND=R8)     :: dzEvo_sis
-      !REAL (KIND=R8)     :: x, y
+      REAL (KIND=R8)     :: dzEvo_sis, sumInput_ts
       REAL (KIND=R8)     :: remainingDepthToDig
 !
 !
@@ -63,45 +59,43 @@
 !
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
+      U = Lu   ! just to have a short variable name for the standard output
 !
 !      dbug WRITE(6,*)'?>-------  SR Dig_by_Criterion -------------'
       SRname%s = "Dig_by_Criterion"    ! subroutine name
-      SRname%i =  16                   ! length of name string
 !
 !
       IF( .NOT. ALLOCATED(layCL) ) ALLOCATE(  layCL( nGrainClass ))
       IF( .NOT. ALLOCATED(heapCL)) ALLOCATE( heapCL( nGrainClass ))
-!      ________________________________________________________________
-!     |                                                                |
-      IF( A%FirstTimeActive ) THEN !___________________________________|
+      !__________________________________________________________
+      !                                                         /
+      !                                   Dig_by_Criterion     /
+      IF( A%FirstTimeActive )  THEN  !________________________/
         A%State = 1     ! 1 = Action currently active
-        CALL InfoMessage( A, m, time )
-        A%DumpVolume = 0.0D0
-        ALLOCATE( F%refZ(      F%nNodes ), stat=status)
-        ALLOCATE( F%km(        F%nNodes ), stat=status)
+!
+!
+        ALLOCATE( F%km( F%nNodes )  , stat=status)
+        F%km(:) = 1234.5D0
         ALLOCATE( F%NodeToDig( F%nNodes ), stat=status)
-        !ALLOCATE( layCL(    nGrainClass ), stat=status)
-        !ALLOCATE( heapCL(   nGrainClass ), stat=status)
-!
-        !A%sumInput = 0.0D0  ! initialisation
-        !WRITE(6,*)'?> A%ReferenceLevel = ',A%ReferenceLevel  ! debug test
-!
-!
-!
-        IF(   A%ReferenceLevel(1:8) == 'WATERLVL') THEN
-!
-          CALL Set_RefLevel_by_Waterlevel( F, A, m)   ! the result is F%refZ(:)
-!
-        ELSE IF( A%ReferenceLevel(1:8) == 'SECTIONS')  THEN
-!
-          CALL Set_RefLevel_by_Profiles( F )   ! the result is F%refZ(:)
-!
+        F%NodeToDig(:) = .FALSE. ! initialisation
+        
+        IF( .NOT. ASSOCIATED( F%refZ ) ) THEN
+          ALLOCATE( F%refZ( F%nNodes ), stat=status)
+          F%refZ(:) = 1234.5D0
         ENDIF
+!
+!
+!
+        IF(      A%ReferenceLevel(1:8) == 'WATERLVL')  THEN
+          CALL Set_RefLevel_by_Waterlevel( F, A, m)            ! the result is F%refZ(:)
+        ELSE IF( A%ReferenceLevel(1:8) == 'SECTIONS')  THEN
+          CALL Set_RefLevel_by_Profiles( F )                   ! the result is F%refZ(:)
+        ENDIF
+        !> In case ReferenceLeve = GRID, F%refZ was set already in the SR InitialiseNestor
 !
 !
         A%tsCount = 0            ! counter of time steps while digger is working
 !
-        F%NodeToDig(:) = .FALSE. ! initialisation
 !
         F%nNodeToDig   = 0       ! initialisation
         DO i=1, F%nNodes         ! mark nodes to dig
@@ -122,49 +116,86 @@
         F%targZ   => F%refZ(:)              !> Because of what we did the line above
                                             !  we use a more meaningful name !
 !
-        !DO i=1, F%nNodes                                          ! debug test
-        !  !IF( F%NodeToDig(i) ) THEN                              ! debug test
-        !    WRITE(*,*)' ?> F%targZ = ',F%X(i),F%Y(i),F%refZ(i)    ! debug test
-        !  !ENDIF                                                  ! debug test
-        !ENDDO                                                     ! debug test
-!
-!
 !
         IF( A%MinVolume > 0.0D0 ) THEN
           CALL CalcDigVolumeInRadius( A, F, z_sis, KNOLG )  !> The result is F%NodeToDig(:)
         ENDIF                                               !  and F%nNodeToDig
 !
+        A%DigVolume = SUM((  ( F%targZ(:) - z_sis(F%Node(:)) )
+     &                      *  F%NodeArea(:)),  MASK = F%NodeToDig(:) )
+!
         IF( ParallelComputing ) THEN
           F%nNodeToDig = P_ISUM( F%nNodeToDig )
-          !WRITE(6,1234)' ?> DibyCr',ipid,'F%nNodeToDig  =',F%nNodeToDig! debug test
+          A%DigVolume  = P_DSUM( A%DigVolume )
         ENDIF
+!
+!
+        SELECT CASE( A%DumpMode )
+          CASE( 20 ) 
+            CALL Dump_by_Rate ( A, dt_ts, dzCL_sis )
+          CASE( 21 ) 
+            CALL Dump_by_Rate_Planar( A, dt_ts, z_sis, dzCL_sis, m )
+          CASE DEFAULT
+        END SELECT
+!
+        A%MaxDig_dz_ts = dt_ts * A%DigRate
+!
+        CALL InfoMessage( A, m, time )
+!
+!       WRITE(6,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
+        WRITE(U,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
+     &   ,"Xdig_T  ","TimeStart       ","time           "
+     &   ,"dig volume         ","node    ","km      "
+     &   ,"x-coordinate    ","y-coordinate  ","area name"
+
 !
         A%GrainClass(:) = 0.0D0
         A%DumpVolume    = 0.0D0
-        A%MovedVolume   = 0.0D0
+        A%SumDiged      = 0.0D0
+        A%InputDigField = 0.0D0
 !
-        A%FirstTimeActive = .FALSE.    !_______________________________
-      ENDIF  ! FirstTimeActive                                         |
-!     |________________________________________________________________|
+        A%FirstTimeActive = .FALSE.
+!             _______________________________________________
+      ENDIF  ! FirstTimeActive                                \
+      !                                   Dig_by_Criterion     \
+      !_________________________________________________________\
 !
 !
+!       !> Before digging we calc. the amount of sediment that was
+        !  transported by morphodynamic during the last time step (ts)
+        !  into (or out of) the dig nodes WHILE THEY WERE ACTIVE.
+        !  I case there is a further action operating at the same time
+        !  on this field and it is carried out already (what depends on the
+        !  internal order of execution), then it will
+        !  appear here as sumInput_ts too.
+        sumInput_ts = 0.0D0
+        DO iCL=1, nGrainClass    !  Only nodes with 
+          DO i=1, F%nNodes       !  NodeToDig is TRUE are included for it.
+            iMesh = F%Node(i)    !> mesh index of field node
+            IF( F%NodeToDig(i) ) THEN
+              sumInput_ts =   sumInput_ts
+     &                      + dzCL_sis(iCL)%R(iMesh) * F%NodeArea(i)
+            ENDIF
+          ENDDO
+        ENDDO
 !
-      ! The point where Nestor is linked in the Sisyphe time loop we have
-      ! the following situation:
-      ! 1.) The active layer respectively the AVAIL array
-      !     has the state of the previous time step.
-      ! 2.) The bottom level (z_sis) has the state of the previous time step.
-      ! 3.) The evolution per class (dzCL_sis) is already calculated
-      !     for the current time step. But it's not mixed into the
-      !     active layer yet.
-      ! To know what sediment mixture the digger will grab, we combine
-      ! the active layer and the evolution.
+!
+      !> The point where Nestor is linked in the Sisyphe time loop we have
+      !  the following situation:
+      !  1.) The active layer respectively the AVAIL array
+      !      has the state of the previous time step.
+      !  2.) The bottom level (z_sis) has the state of the previous time step.
+      !  3.) The evolution per class (dzCL_sis) is already calculated
+      !      for the current time step. But it's not mixed into the
+      !      active layer yet.
+      !  To know what sediment mixture the digger will grab, we combine
+      !  the active layer and the evolution.
 !
       heapCL(:)       = 0.0D0              !> Initialisation must happen here AND again below
       nLessNodesToDig = 0
       IF( F%nNodeToDig > 0 ) THEN
         A%tsCount = A%tsCount + 1          !> Count time steps while digger is working
-        dzDig_ts  = dt_ts * A%DigRate      !> Depth to dig during one time step
+        dzDig_ts  = dt_ts * A%DigRate      !> Depth to dig during one time step (ts)
         heapCL(:) = 0.0D0
         DO i=1, F%nNodes
 !
@@ -196,33 +227,28 @@
             ENDIF
            !FORMAT (A4,X,2(G15.8,X),F8.3,X,I6,X,3(G15.8,X),A16)
 9119        FORMAT (A5,1X,3(G15.8,1X),I8,1X,F8.3,1X,2(G15.8,1X),A16)
-            WRITE(6,9119) 'XdigX ', A%TimeStart, time   !> Write the action concerning data of this node to the log-file
-     &        , F%NodeArea(i) * ( dzDig_ts * (A%tsCount-1) + dzDig ) !> For this period calc. dug volume of this node
-     &        , nodeIndex, F%km(i), F%X(i), F%Y(i), F%Name           !> Write location of this node.
+           !WRITE(U,9119)    !> Write the action concerning data of this node to the log-file
+            WRITE(6,9119)    !> Write the action concerning data of this node to the log-file
+     &           'XdigX '    !  (6 => if parallel: all to log-file of parallel prozess zero)
+     &          , A%TimeStart
+     &          , time
+     &          , F%NodeArea(i) * ( dzDig_ts * (A%tsCount-1) + dzDig ) !> For this period calc. dug volume of this node
+     &          , nodeIndex
+     &          , F%km(i)
+     &          , F%X(i)
+     &          , F%Y(i)
+     &          , F%Name
 !
+          ENDIF ! ( remainingDepthToDig < dzDig )
 !
-!     9120   FORMAT (A4,X,2(G15.8,X),F8.3,X,I6,X,3(G15.8,X),A16)  ! output DredgeSim style
-!                 WRITE(6 , FMT = 9120)  '$%%$'                   ! output DredgeSim style
-!          &         , A%TimeStart                                           !DS: time_to_real_seconds(old_time_to_observe(n)-initial_time)
-!          &         , time                                                  !DS: time_to_real_seconds(act_time-initial_time)
-!          &         , F%km(i)                                               !DS:
-!          &         , nodeIndex                                             !DS: knolg(i)
-!          &         , F%X(i)                                                !DS:
-!          &         , F%Y(i)                                                !DS:
-!          &         , F%NodeArea(i) * ( dzDig_ts * (A%tsCount-1) + dzDig )  !DS: node_total_volume
-!          &         , F%Name
-!
-!
-          ENDIF
 !
           IF( -dzDig + dzEvo_sis <= -ELAY0 ) Call ErrMsgAndStop(
-     &     "while Action  Dig_by_Criterion                          ",56
-     &    ,"reason: Digger exceeds active layer thickness           ",56
-     &    ,"        ==> reduce DigRate or reduce time step or ...   ",56
-     &    ,"occured in Action: ", 19, m, SRname, ipid      )
+     &     "while Action  Dig_by_Criterion                          "
+     &    ,"reason: Digger exceeds active layer thickness           "
+     &    ,"        ==> reduce DigRate or reduce time step or ...   "
+     &    ,"occured in Action: ", m, SRname, ipid      )
 !
           layCL(:) = layCL(:) / (dzEvo_sis + ELAY0) !> Convert thickness to fraction
-!
 !
           DO iCL=1, nGrainClass   !>  Digging happens here
             dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh)      !> We calculate the mixture which
@@ -232,8 +258,7 @@
           heapCL(:) = heapCL(:) + layCL(:) * dzDig * F%NodeArea(i) !> During the current time step of all nodes
                                                                    !  we collect for each class the dug material
                                                                    !  and put it in heaps per class
-         ENDDO  ! nNodes
-!
+        ENDDO  ! nNodes
       ENDIF  ! F%nNodeToDig > 0
 !
 !
@@ -242,10 +267,12 @@
           heapCL(iCL) = P_DSUM( heapCL(iCL) )
         ENDDO
         nLessNodesToDig = P_ISUM( nLessNodesToDig )
+        sumInput_ts     = P_DSUM( sumInput_ts )
       ENDIF
 !
       F%nNodeToDig = F%nNodeToDig - nLessNodesToDig
-      !WRITE(6,1234)' ?> DibyCr',ipid,' F%nNodeToDig  = ', F%nNodeToDig ! debug test
+!
+      A%InputDigField = A%InputDigField + sumInput_ts
 !
 !
       !=================================================================
@@ -253,13 +280,8 @@
       !  each time step we add the dug material per class to A%DumpVolume
 !
       heap = SUM( heapCL(:) )  ! Total volume of dug material at current time step
-      !WRITE(6,1234)' ?> DibyCr',ipid,'         heap  = ', heap         ! debug test
 !
-!
-      !IF( A%DumpVolume < 0.0D0 ) A%DumpVolume = 0.0D0  !  In case in subroutine Dump_by_Rate
-      !                                                 !> A%DumpVolume was set to -1.0
-!
-      ! Add per class   volume of dug material and old DumpVolume
+      ! Add per class   volume of dug material and old DumpVolume 
       heapCL(:) = heapCL(:) + A%GrainClass(:) * A%DumpVolume
                               !............................!--- convert fraction to volume
 !
@@ -272,35 +294,35 @@
                           !......................!----- convert volume to fraction
       ENDIF
 !
-      A%MovedVolume = A%MovedVolume + heap
-!
-!
-      !WRITE(6,1234)' ?> DibyCr',ipid,' A%DumpVolume  = ',A%DumpVolume  ! debug test
-      !WRITE(6,1234)' ?> DibyCr',ipid,' A%FieldDumpID = ',A%FieldDumpID ! debug test
-!
-!      IF(       F%nNodeToDig  >  0                 !  Digging not accomplished
-!     &     .OR. A%DumpVolume  >  0.0D0  ) THEN     !  Dumping not accomplished
+      A%SumDiged = A%SumDiged + heap
 !
 !
 !
-      IF(     F%nNodeToDig  >  0                !> Digging not accomplished
-     &   .OR. (       A%FieldDumpID > 0         !> Dumping is assigned (a dump field is linked to the action)
-     &          .AND. A%DumpVolume  > 0.0D0 )   !  and Dumping is not accomplished
-     &   ) THEN
+!             IF(     F%nNodeToDig  >  0                !> Digging not accomplished
+!            &   .OR. (       A%FieldDumpID > 0         !> Dumping is assigned (a dump field is linked to the action)
+!            &          .AND. A%DumpVolume  > 0.0D0 )   !  and Dumping is not accomplished
+!            &   ) THEN
+!       !
+!               IF(      A%FieldDumpID > 0            !> Only if a dump field is linked to the action
+!            &     .AND. A%DumpVolume  > 0.0D0 ) THEN
+!                 IF( A%DumpPlanar ) THEN
+!                   CALL Dump_by_Rate_Planar(   A, dt_ts, z_sis
+!            &                                , dzCL_sis, ELAY0, time, m )
+!                 ELSE
+!                   CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
+!                 ENDIF
+!               ENDIF
+!       !
+!             ELSE     !> finalise action temporarily
+!       !
+      IF(     F%nNodeToDig  >  0                     !> Digging not accomplished
+     &   .OR. (       A%FieldDumpID > 0              !> Dumping is assigned (a dump field is linked to the action)
+     &          .AND. A%DumpVolume  > 0.0D0 ) ) THEN !  and Dumping is not accomplished
 !
+        IF( A%DumpMode == 21 ) CALL Dump_by_Rate_Planar(  A, dt_ts
+     &                                         ,z_sis, dzCL_sis, m )
 !
-        !IF(abs(A%DumpVolume - SUM(heapCL(:))) .GE. 0.00000001D0 ) THEN ! debug
-        !  WRITE(*,*)'?>  SumheapCL(:)    =', SUM( heapCL(:) )          ! debug
-        !  WRITE(*,*)'?>  A%DumpVolume    =', A%DumpVolume              ! debug
-        !  WRITE(*,*)'?>  A%GrainClass(:) =', A%GrainClass(:)           ! debug
-        !  STOP                                                         ! debug
-        !ENDIF                                                          ! debug
-!
-        IF( A%FieldDumpID > 0 ) THEN    !> Only if a dump field is linked to the action
-          IF( A%DumpVolume > 0.0D0 ) THEN
-            CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
-          ENDIF
-        ENDIF
+        IF( A%DumpMode == 20 ) CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
 !
       ELSE     !> finalise action temporarily
 !
@@ -320,11 +342,13 @@
         ELSE
           A%State           = 9     ! 9 = for ever inactive
           CALL InfoMessage( A, m, time )
+          
         ENDIF
 !
         DEALLOCATE( F%refZ )
         DEALLOCATE( F%km )
         DEALLOCATE( F%NodeToDig )
+        CALL Dealloc_Dump_Field( A )
         !DEALLOCATE( layCL )
         !DEALLOCATE( heapCL )
         !DEALLOCATE( A%GrainClass )

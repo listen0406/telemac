@@ -14,6 +14,8 @@
       USE m_Interfaces_Nestor, ONLY :  ErrMsgAndStop
 #endif
 !
+      IMPLICIT NONE
+!
       TYPE(t_Action), INTENT(IN) :: A   ! one element of array A
       INTEGER, INTENT(IN)        :: m   ! index to define element of array A
 !
@@ -27,7 +29,6 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR IsActionCompletelyDefined ----'
       SRname%s = "IsActionCompletelyDefined"     ! subroutine name
-      SRname%i =  25                             ! length of name string
 !
       str = "#####"
       SELECT CASE( A%ActionType ) !=====================================
@@ -69,13 +70,6 @@
             ENDIF
           ENDIF   ! dumping is ordered  in this context
 !
-          IF( A%DumpPlanar ) THEN
-!            Call ErrMsgAndStop( "while read the Action file       ",33
-!     &      ,"         reason: Sorry in this context NESTOR is    ",52
-!     &      ,"                 not able to do DumpPlanar = TRUE   ",52
-!     &      ,"occured in Action: ", 19, m, SRname, ipid      )
-          ENDIF
-!
 !
 !
 !
@@ -95,6 +89,13 @@
           IF( A%DumpVolume   < 0.0D0   )THEN
             str = "DumpVolume"
             GOTO 123
+          ENDIF
+          
+          IF( A%DumpRate     > 0.0D0  ) THEN  
+            Call ErrMsgAndStop( "while read the Action file   "
+     &      ,"         reason: DumpRate is not allowed here ! "
+     &      ,"                 Remove the Keyword !           "
+     &      ,"occured in Action: ", m, SRname, ipid      )
           ENDIF
          !IF( A%DumpRate     < 0.0D0   )THEN
          !  str = "DumpRate"
@@ -179,7 +180,7 @@
             str = "TimeStart"
             GOTO 123
           ENDIF
-          IF(      A%ReferenceLevel(1:1) == "-"         !  we need a ReferenceLevel file
+          IF(      A%ReferenceLevel(1:1) == "-"         !  we need a type of reference level
      &       .AND. A%ReferenceLevel(2:2) == "1" )THEN   !  the default name string = "-1aaaa"
             str = "ReferenceLevel"
             GOTO 123
@@ -224,10 +225,10 @@
   123 CONTINUE   !
       IF( str(1:1) /= "#" ) THEN  ! value of str is no more "#####"  ==> error occured
         sL  = LEN_TRIM(str)
-        Call ErrMsgAndStop( "while read the Action file        ",34
-     &  ,"         reason: An Action is not completely defined ",53
-     &  ,"                 missing proper values at: "//str(:sL),43+sL
-     &  ,"occured in Action: ", 19, m, SRname, ipid      )
+        Call ErrMsgAndStop( "while read the Action file        "
+     &  ,"         reason: An Action is not completely defined "
+     &  ,"                 missing proper values at: "//str(:sL)
+     &  ,"occured in Action: ", m, SRname, ipid      )
       ENDIF
 !
 !      dbug WRITE(6,*)'?>-------  SR IsActionCompletelyDefined End '

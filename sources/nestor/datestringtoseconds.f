@@ -42,7 +42,6 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR DateStringToSeconds ----------'
       SRname%s = "DateStringToSeconds"
-      SRname%i = 19
 !
       charTmp = ADJUSTL( timeString )  ! delete leading white spaces in string
       !WRITE(6,*)'?> charTmp2 =',charTmp     ! debug
@@ -51,10 +50,10 @@
      &   T%year, T%month ,T%day ,T%hour, T%minutes, T%seconds
 !
       IF(stat /= 0 .OR. LEN_TRIM(charTmp) /= 19 ) THEN
-        Call ErrMsgAndStop( "while read the Action file     ",31
-     &  ,"         reason: format conflict, date-time format",50
-     &  ,"                 must be:   yyyy.mm.dd-hh:mm:ss   ",50
-     &  ,"occured in line: ", 17, lineCount, SRname, ipid)
+        Call ErrMsgAndStop( "while read the Action file     "
+     &  ,"         reason: format conflict, date-time format"
+     &  ,"                 must be:   yyyy.mm.dd-hh:mm:ss   "
+     &  ,"occured in line: ", lineCount, SRname, ipid)
       ENDIF
 !
 !

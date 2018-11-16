@@ -58,7 +58,6 @@
       !
 !      dbug WRITE(6,*)'?>-------  SR Intpol_Z_parallel_Profils ----'
       SRname%s = "Intpol_Z_parallel_Profils"                     ! subroutine name
-      SRname%i =  25                                             ! length of name string
 !
       xAB = xB - xA             !> vector AB: x component (Profile1)
       yAB = yB - yA             !>     "      y component      "
@@ -75,8 +74,8 @@
       distPP = abs( xAC*yAB - yAC*xAB ) / absAB   !> Distance profile1 - profile2
                                                   !  keywords: point,line distance, 2D
       IF(distPP < 1.D-8   ) Call ErrMsgAndStop(
-     &  " ",1,"reason: Profiles are super narrow !",35
-     & ," ",1,"        Fit profile  ",21, ip,  SRname, ipid )
+     &  " ","reason: Profiles are super narrow !"
+     & ," ","        Fit profile  ", ip,  SRname, ipid )
 !
 !
       DO i = 1 , F%nNodes
@@ -90,7 +89,7 @@
         DetABAN = xAB*yAN - yAB*xAN  !> determinate of vectors AB and AN
         DetCDCN = xCD*yCN - yCD*xCN  !> determinate of vectors CD and CN
 !
-        !______________________________________________________________
+!        ______________________________________________________________
         !> Before we do further calculations we                        |
         !  test if node N is inside the quadrangle which is given      |
         !  by the two parallel Profiles                                |

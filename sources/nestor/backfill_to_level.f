@@ -21,6 +21,7 @@
 #ifndef NESTOR_INTERFACES
       USE m_Interfaces_Nestor, ONLY :  InfoMessage
      &                               , ErrMsgAndStop
+     &                               , Dealloc_Dump_Field
      &                               , Set_RefLevel_by_Profiles
 #endif
 !
@@ -50,59 +51,63 @@
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
       INTEGER            :: i, iCL, iMesh, status
-      INTEGER            :: nLessNodesToFill, TotalNumNodeToDig
+!      INTEGER            :: nLessNodesToFill
+!      INTEGER            :: TotalNumNodeToDig
       REAL (KIND=R8)     :: dz_ts, dzFill, remainingHightToFill
 !
 !      dbug WRITE(6,*)'?>-------  SR Backfill_to_level ------------'
       SRname%s = "Backfill_to_level"   !> subroutine name
-      SRname%i =  17                   !> length of name string
 !
 !
-      IF( A%FirstTimeActive )  THEN
+      !__________________________________________________________
+      !                                                         /
+      !                                                        /
+      IF( A%FirstTimeActive )  THEN  !________________________/
+!
         A%State = 1     !> 1 = Action currently active
         CALL InfoMessage( A, m, time )
 !
-       !ALLOCATE( F%km(        F%nNodes ), stat=status)
-        ALLOCATE( F%NodeToDig( F%nNodes ), stat=status)
-        IF( A%ReferenceLevel(1:4) /= 'GRID') THEN
+!
+        IF(  A%ReferenceLevel(1:8) == 'WATERLVL') THEN
           ALLOCATE( F%refZ( F%nNodes ), stat=status)
-          ALLOCATE( F%km( F%nNodes ), stat=status)
+          F%refZ = 9999.9D0
+          CALL Set_RefLevel_by_Waterlevel( F, A, m )   ! the result is F%refZ(:)
+        ELSE IF(  A%ReferenceLevel(1:8) == 'SECTIONS') THEN
+          ALLOCATE( F%refZ( F%nNodes ), stat=status)
+          ALLOCATE( F%km(   F%nNodes ), stat=status)
           F%refZ = 9999.9D0
           F%km   = 9999.9D0
-        ENDIF
-!
-!
-        IF(   A%ReferenceLevel(1:8) == 'WATERLVL') THEN
-          CALL Set_RefLevel_by_Waterlevel( F, A, m )   ! the result is F%refZ(:)
-        ELSE IF( A%ReferenceLevel(1:8) == 'SECTIONS')  THEN
           CALL Set_RefLevel_by_Profiles( F )   ! the result is F%refZ(:)
         ENDIF
 !
+        ALLOCATE( F%NodeToDump( F%nNodes ), stat=status)
+        F%NodeToDump(:) = .FALSE. ! initialisation
 !
-        F%NodeToDig(:) = .FALSE. ! initialisation
-        F%nNodeToDig   = 0       ! initialisation
+        F%nNodeToDump   = 0
         DO i=1, F%nNodes         ! mark nodes to dig
           iMesh = F%Node(i)      ! mesh index of field node
           IF( z_sis(iMesh) < (F%refZ(i) - A%CritDepth) ) THEN
-            F%NodeToDig(i) = .TRUE.
-            F%nNodeToDig   = F%nNodeToDig + 1
+            F%NodeToDump(i) = .TRUE.
+            F%nNodeToDump   = F%nNodeToDump + 1
           ENDIF
         ENDDO
 !
-        !WRITE(6,*) '?> dz_ts pro time step = ',A%dz_ts  ! debug
 !
-        A%FirstTimeActive = .FALSE.
-      ENDIF  !( FirstTimeActive )
+        A%FirstTimeActive = .FALSE. 
+!                               ______________________________
+      ENDIF  !(FirstTimeActive )                              \
+      !                                                        \
+      !_________________________________________________________\
 !
 !
 !
-      nLessNodesToFill = 0
+!      nLessNodesToFill = 0
 !
-      IF( F%nNodeToDig > 0 ) THEN
+      IF( F%nNodeToDump > 0 ) THEN
         dz_ts  = dt_ts * A%DumpRate         !> Hight to fill during one time step
         DO i=1, F%nNodes
 !
-          IF( .NOT. F%NodeToDig(i) ) CYCLE
+          IF( .NOT. F%NodeToDump(i) ) CYCLE
 !
           iMesh = F%Node(i)
 !
@@ -113,8 +118,9 @@
 !
             dzFill = remainingHightToFill
 !
-            F%NodeToDig(i)  = .FALSE.               !> No more digging for this node.
-            nLessNodesToFill = nLessNodesToFill + 1 !> count nodes that are no longer supposed to be dug.
+            F%NodeToDump(i) = .FALSE.               !> No more digging for this node.
+!            nLessNodesToFill = nLessNodesToFill + 1 !> count nodes that are no longer supposed to be dug.
+            F%nNodeToDump   = F%nNodeToDump - 1
           ENDIF
 !
           A%dzCL_ts(:) = dzFill * A%GrainClass(:)    !> Change of z per time step per class
@@ -126,40 +132,40 @@
 !
         ENDDO  ! i=1, nNodes
 !
-      ENDIF  ! IF F%nNodeToDig > 0
+      ENDIF  ! IF F%nNodeToDump > 0
 !
-      F%nNodeToDig = F%nNodeToDig - nLessNodesToFill
+!
+!
+!      F%nNodeToDump = F%nNodeToDump - nLessNodesToFill
 !
       !> finalise action
 !
-      IF( ParallelComputing ) THEN
-        TotalNumNodeToDig = P_ISUM( F%nNodeToDig )
-      ELSE
-        TotalNumNodeToDig = F%nNodeToDig
-      ENDIF
+      A%nNodeToDump = F%nNodeToDump
+!
+      IF( ParallelComputing ) A%nNodeToDump = P_ISUM( A%nNodeToDump )
+!
+!
+!      IF( ParallelComputing ) THEN
+!        TotalNumNodeToDig = P_ISUM( F%nNodeToDump )
+!      ELSE
+!        TotalNumNodeToDig = F%nNodeToDump
+!      ENDIF
 !
       IF(      time >= A%TimeEnd
-     &   .AND. TotalNumNodeToDig > 0  ) Call ErrMsgAndStop(
-     &   "reason:  The period specified is too short.",43
-     &  ,"repair:  Increase the priod or the DumpRate!",44 ," ",1
-     &  ,"occured in Action number : ", 27, m, SRname, ipid       )
+!     &   .AND. TotalNumNodeToDig > 0  ) Call ErrMsgAndStop(
+     &   .AND. A%nNodeToDump > 0  ) Call ErrMsgAndStop(
+     &   "reason:  The period specified is too short."
+     &  ,"repair:  Increase the priod or the DumpRate!" ," "
+     &  ,"occured in Action number : ", m, SRname, ipid       )
 !
 !
 !
 !
-      IF( TotalNumNodeToDig  <=  0  ) THEN !> backfilling is accomplished
-        A%State = 9                   !  9 = for ever inactive
-        DEALLOCATE( F%refZ       , stat=status )
-        DEALLOCATE( F%km         , stat=status )
-        DEALLOCATE( F%NodeToDig  , stat=status )
-!
+!      IF( TotalNumNodeToDig  <=  0  ) THEN !> backfilling is accomplished
+      IF( A%nNodeToDump  <=  0  ) THEN !> backfilling is accomplished
+        A%State = 9                    !  9 = for ever inactive
+        CALL Dealloc_Dump_Field( A )
         CALL InfoMessage( A, m, time )
-!
-        A%TimeStart = A%TimeStart + (24.0D0 * 3600.0D0)                ! Achtung  consider mor_Faktor
-        A%TimeEnd   = A%TimeEnd   + (24.0D0 * 3600.0D0)                ! Achtung
-        A%State     = 0  !> Status of Action:  0 = not yet active      ! Achtung
-        A%FirstTimeActive = .TRUE.                                     ! Achtung
-!
       ENDIF
 !
 !

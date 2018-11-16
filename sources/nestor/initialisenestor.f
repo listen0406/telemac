@@ -11,7 +11,7 @@
      &  , SisStartDate, SisStartTime, SisMorpholFactor
      &  , npoin_SisGlobal, SisGraphicOutputPeriod
      &  , ZF
-     &  , LuAct_F, LuPol_F, LuRef_F, LuRst_F
+     &  , Lu_outp, LuAct_F, LuPol_F, LuRef_F, LuRst_F
      &  , calledby_t2d
      &  , ZRL    ! reference level [m+NN]
      & )
@@ -22,9 +22,9 @@
 !
 #ifndef  NESTOR_INTERFACES
       USE m_Interfaces_Nestor, ONLY :  ReadPolygons
-     &                               , inside_point_2d_d
-     &                               , ReadDigActions
      &                               , ErrMsgAndStop
+     &                               , ReadDigActions
+     &                               , inside_point_2d_d
 #endif
 !
 !
@@ -48,6 +48,7 @@
       REAL (KIND=R8), INTENT(IN)
      &              , DIMENSION (npoin_Sis) ::   ZF! Itera
 !
+      INTEGER, INTENT(IN)        ::  Lu_outp            ! Logical Unit for standard output
       INTEGER, INTENT(IN)        ::  LuAct_F, LuPol_F   ! Logical Unit of nestor input files:  ACTion, POLygon
      &                             , LuRef_F, LuRst_F   ! REFerence level, ReSTart  File
 !
@@ -76,32 +77,39 @@
 !663   FORMAT(' ?> error:',4(/,' ?> error:'))            ! 3 lines like "?>         "
 !      dbug WRITE(6,*)'?>-------  SR InitialiseNestor ------------'
       SRname%s = "InitialiseNestor"   ! subroutine name
-      SRname%i =  16                  ! length of name string
 !
 !
-      WRITE(6,*)'?> NCSIZE  = ', NCSIZE
-      WRITE(6,*)'?> IPID    = ', IPID
-      WRITE(6,*)'?> NPOIN   = ', NPOIN_Sis
-      WRITE(6,*)'?> nSiCla  = ', nSiCla_Sis
-      WRITE(6,*)'?> MorFac  = ', SisMorpholFactor
-      WRITE(6,*)'?> GraphOut= ', SisGraphicOutputPeriod
-!
+!      WRITE(6,*)'?> NCSIZE  = ', NCSIZE
+!      WRITE(6,*)'?> IPID    = ', IPID
+!      WRITE(6,*)'?> NPOIN   = ', NPOIN_Sis
+!      WRITE(6,*)'?> nSiCla  = ', nSiCla_Sis
+!      WRITE(6,*)'?> MorFac  = ', SisMorpholFactor
+!      WRITE(6,*)'?> GraphOut= ', SisGraphicOutputPeriod
+
 !
 !     ====== copy value to the global Nestor-modul variable ============
       ipid          = ipid_Sis
       npoin         = npoin_Sis
+      ncsize        = ncsize_Sis
       npoinGlobal   = npoin_SisGlobal
 !
       nGrainClass   = nSiCla_Sis
       MorpholFactor = SisMorpholFactor
 !
+      Lu     = Lu_outp       ! file unit standard output
       LuActF = LuAct_F
       LuPolF = LuPol_F
       LuRefF = LuRef_F
       LuRstF = LuRst_F
 !
+      WRITE(Lu,*)'?>  -------- initialisation of Nestor ----------'
+      WRITE(Lu,*)'?> '
+      WRITE(Lu,*)'?>  info:  max value of ZRL = ',MAXVAL(ZRL)
+      WRITE(Lu,*)'?>  info:  min value of ZRL = ',MINVAL(ZRL)
+      WRITE(Lu,*)'?>'
+
       called_by_t2d = calledby_t2d
-      IF(.NOT. called_by_t2d) morphodynamic = .TRUE. 
+      IF(.NOT. called_by_t2d) morphodynamic = .TRUE.
 !
       SisStart%year    = SisStartDate(1)   !  copy date values to
       SisStart%month   = SisStartDate(2)   !> the Nestor-modul
@@ -110,6 +118,10 @@
       SisStart%hour    = SisStartTime(1)   !  copy time values to
       SisStart%minutes = SisStartTime(2)   !> the Nestor-modul
       SisStart%seconds = SisStartTime(3)   !> DateTime structure
+!
+      ALLOCATE( NodeArea( npoin ), stat=status)    !  used only for testing
+      NodeArea(:) = NodeArea_sis(:)                !  used only for testing
+!
 !     ==================================================================
 !
 !
@@ -117,7 +129,7 @@
       !WRITE(6,*)'?> Restart = ', Restart
       GraphicOutputPeriod = SisGraphicOutputPeriod
 !
-      IF( ncsize_Sis .GT. 1 ) ParallelComputing = .TRUE.
+      IF( ncsize_Sis  >   1 ) ParallelComputing = .TRUE.
 !
 !
 !
@@ -195,7 +207,7 @@
       IF ( ParallelComputing ) THEN
 !
         F(n)%Area = P_DSUM(F(n)%Area) !> this is the Field-area over all
-                                      !  paritions which are "touched" by
+                                      !  partitions which are "touched" by
                                       !  the Field
       ENDIF ! (ParallelComputing)
 !
@@ -215,6 +227,14 @@
         A(m)%DumpRate   = A(m)%DumpRate  * MorpholFactor
       ENDDO
 !
+      DO m=1, nActions
+        IF( A(m)%DigVolume > 0.0D0 ) THEN           !> If DigVolume is not the default value (-0.1)
+          A(m)%DigVolume  = -ABS( A(m)%DigVolume )  !  we change DigVolume to a negativ value
+        ENDIF                                       !  because we remove the volume
+      ENDDO
+!
+!
+
       !--- link the Fields to the Action ---
       DO m=1, nActions  ! loop over Actions
         NoDigFieldLinked  = .TRUE.
@@ -236,24 +256,49 @@
      &     .AND. (A(m)%ActionType == 3 .OR. A(m)%ActionType == 1) )THEN! write error message and stop
           str = TRIM(A(m)%FieldDig)
           sL  = LEN_TRIM(str)
-          Call ErrMsgAndStop( "while linking Action with Polygon  ", 35
-     &    ,"reason: The Action defines the FieldDig: "//str(1:sL),41+sL
-     &    ,"        But the Polygon file contains no such Polygon ", 54
-     &    ,"occured in Action: ", 19, m, SRname, ipid      )
+          Call ErrMsgAndStop( "while linking Action with Polygon  "
+     &    ,"reason: The Action defines the FieldDig: "//str(1:sL)
+     &    ,"        But the Polygon file contains no such Polygon "
+     &    ,"occured in Action: ", m, SRname, ipid      )
         ENDIF
 !
-        IF(    (        NoDumpFieldLinked
-     &            .AND. A(m)%ActionType  ==  2 )          ! 2=Dump_by_time
-     &     .OR.(        NoDumpFieldLinked
-     &            .AND. A(m)%ActionType  ==  1            ! 1=Dig_by_time
-     &            .AND. A(m)%FieldDumpID /= -1 )  ) THEN  ! write error message and stop
+!        IF(    (        NoDumpFieldLinked
+!     &            .AND. A(m)%ActionType  ==  2 )          ! 2=Dump_by_time
+!     &     .OR.(        NoDumpFieldLinked
+!     &            .AND. A(m)%ActionType  ==  4 )          ! 4=Reset_bottom
+!     &     .OR.(        NoDumpFieldLinked
+!     &            .AND. A(m)%ActionType  ==  6 )          ! 6=Backfill_to_level
+!     &     .OR.(        NoDumpFieldLinked
+!     &            .AND. A(m)%ActionType  ==  1            ! 1=Dig_by_time
+!     &            .AND. A(m)%FieldDumpID /= -1 )
+!     &     .OR.(        NoDumpFieldLinked
+!     &            .AND. A(m)%ActionType  ==  3            ! 3=Dig_by_criterion
+!     &            .AND. A(m)%FieldDumpID /= -1 )  ) THEN  ! write error message and stop
+!          str = TRIM(A(m)%FieldDump)
+!          sL  = LEN_TRIM(str)
+!          Call ErrMsgAndStop( "while linking Action with Polygon  ",  35
+!     &    ,"reason: The Action defines the FieldDump: "//str(1:sL),42+sL
+!     &    ,"        But the Polygon file contains no such Polygon ",  54
+!     &    ,"occured in Action: ", 19, m, SRname, ipid      )
+!        ENDIF
+!
+        IF( NoDumpFieldLinked ) THEN
+         IF(   (        A(m)%ActionType  ==  1            ! 1=Dig_by_time
+     &            .AND. A(m)%FieldDumpID >   0 )                                   ! Korrektur 07.05.2018
+     &     .OR.(        A(m)%ActionType  ==  2 )          ! 2=Dump_by_time
+     &     .OR.(        A(m)%ActionType  ==  3            ! 3=Dig_by_criterion
+     &            .AND. A(m)%FieldDumpID >   0 )                                   ! Korrektur 07.05.2018
+     &     .OR.(        A(m)%ActionType  ==  4 )          ! 4=Reset_bottom
+     &     .OR.(        A(m)%ActionType  ==  6 ) ) THEN   ! 6=Backfill_to_level
           str = TRIM(A(m)%FieldDump)
           sL  = LEN_TRIM(str)
-          Call ErrMsgAndStop( "while linking Action with Polygon  ",  35
-     &    ,"reason: The Action defines the FieldDump: "//str(1:sL),42+sL
-     &    ,"        But the Polygon file contains no such Polygon ",  54
-     &    ,"occured in Action: ", 19, m, SRname, ipid      )
+          Call ErrMsgAndStop( "while linking Action with Polygon  "
+     &    ,"reason: The Action defines the FieldDump: "//str(1:sL)
+     &    ,"        But the Polygon file contains no such Polygon "
+     &    ,"occured in Action: ", m, SRname, ipid      )
+         ENDIF
         ENDIF
+!
 !
       ENDDO  ! end loop over Actions
 !
@@ -323,9 +368,32 @@
 !
       ENDDO  ! loop over Actions
 !
-      DO m=1, nActions                     !> loop over Actions to allocate the
-        n = A(m)%FieldDigID     !  refernece level for the dig fields
-        IF( n <= 0 )  CYCLE    !  no dig field linked to the action
+!
+      IF(      123456789.1D0 > MAXVAL(ZRL)           !> test if array ZRL is filled
+     &   .AND.   MINVAL(ZRL) > 123456788.9D0 ) THEN  !  with default values
+        DO m=1, nActions
+         IF( calledby_t2d ) THEN
+          IF( A(m)%ReferenceLevel(1:4) == 'GRID') Call ErrMsgAndStop
+     &     ( "reason: You set 'ReferenceLevel = GRID' therefore Nestor"
+     &      ,"        needs in the telemac2D geometry or restart file"
+     &      ,"        values for the variable ZRL ('RFERENCE LEVEL')."
+     &      ,"occured in Action: ", m, SRname, ipid      )
+         ELSE    ! called by sisyphe
+          IF( A(m)%ReferenceLevel(1:4) == 'GRID') Call ErrMsgAndStop
+     &     ( "reason: You set 'ReferenceLevel = GRID' therefore Nestor"
+     &      ,"        needs in the sisyphe geometry or restart file"
+     &      ,"        values for the variable ZRL ('RFERENCE LEVEL')."
+     &      ,"occured in Action: ", m, SRname, ipid      )
+         ENDIF
+        ENDDO
+      ENDIF
+!
+!
+      DO m=1, nActions         !> loop over Actions to allocate the
+                               !  refernece level for the dig fields
+        n = A(m)%FieldDigID
+!
+        IF( n <= 0 )  CYCLE    !  no dig field is linked to the action
 !
         nNodesInside = F(n)%nNodes
         IF(      A(m)%ActionTypeStr(1:16) == 'Dig_by_criterion'

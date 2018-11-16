@@ -38,7 +38,6 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR ReadPolygon ------------------'
       SRname%s = "ReadPolygon"
-      SRname%i = 11
 !
       REWIND LuPolF   ! LuPolF = Logical Unit POLygon File
 !
@@ -74,10 +73,10 @@
           Poly(n)%name = ADJUSTL(chtmp)
 !
           IF( .NOT. ThreeDigitsNumeral(Poly(n)%name(1:3))) THEN       !> check if polygon name conforms
-            Call ErrMsgAndStop( "while read the Polygon file    ",31  !  to the demand format
-     &      ,"         reason: polygon-name must have at posi-  ",50
-     &      ,"                 tion 1-3 numerals like: 123_aName",50
-     &      ,"occured in line: ", 17, lineCount, SRname, ipid      )
+            Call ErrMsgAndStop( "while read the Polygon file    "     !  to the demand format
+     &      ,"         reason: polygon-name must have at posi-  "
+     &      ,"                 tion 1-3 numerals like: 123_aName"
+     &      ,"occured in line: ", lineCount, SRname, ipid      )
           ENDIF
 !
           IF( n > 1) Poly(n-1)%nPoints = countPt    ! name occured not the first time
@@ -108,9 +107,9 @@
           j = j + 1
           READ(zeile,*,IOSTAT = stat) Poly(n)%Pt(j)%x, Poly(n)%Pt(j)%y
           IF(stat /= 0) THEN
-            CALL ErrMsgAndStop( "while read the Polygon file ",28
-     &      ,"reason: 2 real values are expected      ",40," ", 1
-     &      ,"        occured in line: ", 25, linecount, SRname, ipid  )
+            CALL ErrMsgAndStop( "while read the Polygon file "
+     &      ,"reason: 2 real values are expected      "," "
+     &      ,"        occured in line: ", linecount, SRname, ipid  )
           ENDIF
         ENDIF
       ENDDO
@@ -126,10 +125,10 @@
       RETURN
 !
 600   CONTINUE
-      CALL ErrMsgAndStop( "while read the Polygon file ",28
-     &      ,"reason: unexpected end of file           ",41
-     &      ,"        missing ENDFILE  (no blankes !)  ",41
-     &      ,"        occured in line: ", 25, linecount, SRname, ipid  )
+      CALL ErrMsgAndStop( "while read the Polygon file "
+     &      ,"reason: unexpected end of file           "
+     &      ,"        missing ENDFILE  (no blankes !)  "
+     &      ,"        occured in line: ", linecount, SRname, ipid  )
       RETURN
 !
 !***                                              ********************************************

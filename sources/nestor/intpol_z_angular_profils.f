@@ -77,7 +77,6 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR Intpol_Z_angular_Profils -----'
       SRname%s = "Intpol_Z_angular_Profils"                     ! subroutine name
-      SRname%i =  LEN_TRIM(SRname%s)                            ! length of name string
 !
       zL1 = zB            ! only a change of name to keep code easier readable
       zR1 = zA            !            "
@@ -85,13 +84,13 @@
       zR2 = zC            !            "
 !
       CALL Intersection( xA,yA, xB,yB, xC,yC, xD,yD,  xS,yS )
-      !_______________________________________________________________
+!      _______________________________________________________________
       !  check for intersection of profiles __________________________|
       IF(       ( xS <= MAX(xA,xB) .AND. xS > MIN(xA,xB))
      &     .OR. ( yS <= MAX(yA,yB) .AND. yS > MIN(yA,yB))
      &  )  Call ErrMsgAndStop(
-     &  " ",1,"reason: Profiles must not intersect or touch !",46
-     & ," ",1,"        Fit profile  ",21, ip,  SRname, ipid       )
+     &  " ","reason: Profiles must not intersect or touch !"
+     & ," ","        Fit profile  ", ip,  SRname, ipid       )
 !
 !
 !
@@ -119,7 +118,7 @@
       maxDistanceToS = MAXVAL( DistanceToS )
       minDistanceToS = MINVAL( DistanceToS )
 !
-      !________________________________________________________________
+!      ________________________________________________________________
       ! 1) do some tests if work on node(i) is required                |
       ! 2) calc. angle phi between SA,SN                               |
       ! 3) calc. left and right radius as a function of phi            |
@@ -129,7 +128,7 @@
       ! 7) interpolate measure of river length  -> F%km(i)             |                                                           |
       DO i = 1 , F%nNodes !____________________________________________|
 !
-        !______________________________________________________________
+!        ______________________________________________________________
         !  Test if node was already successful processed ______________|
         IF( F%refZ(i) > -1000.0D0 ) CYCLE
 !
@@ -141,7 +140,7 @@
         DetSASN = xSA*ySN - ySA*xSN               ! determinate of vectors SA and SN
         DetSCSN = xSC*ySN - ySC*xSN               ! determinate of vectors SC and SN
 !
-        !______________________________________________________________
+!        ______________________________________________________________
         !  Before we do further calculations                           |
         !  we test if node is between the two profiles                 |
         !          if the sign of DetSASN and DetSCSN is the same      |
@@ -150,8 +149,8 @@
      &      .OR.(DetSASN > 0.0D0 .AND. DetSCSN > 0.0D0)  )  CYCLE    ! node is not between !WRITE(6,'("Node not between lines ",2I3,g15.6)') ip, ip+1         ! debug
 !
 !
-        rN    = SQRT( xSN*xSN + ySN*ySN )         ! distance SN
-        !______________________________________________________________
+        rN = SQRT( xSN*xSN + ySN*ySN )            ! distance SN
+!        ______________________________________________________________
         !  Before we do further calculations                           |
         !  test if node is between max or min radii ___________________|
         IF(     (  rN  > maxDistanceToS )
@@ -165,13 +164,13 @@
         rLphi = rL1 + intpolFaktAngle * ( rL2 - rL1 ) ! left  radius as a function of phi     !WRITE(6,*)'rLPhi = ',rLPhi  ! debug
         rRphi = rR1 + intpolFaktAngle * ( rR2 - rR1 ) ! right radius as a function of phi     !WRITE(6,*)'rRPhi = ',rRPhi  ! debug
 !
-        !______________________________________________________________
+!        ______________________________________________________________
         !  Before we do further calculations                           |
         !  test if node is between valid radii(phi) ___________________|
         IF(     (  rN  > MAX(rLphi, rRphi) )
      &      .OR.(  rN  < MIN(rLphi, rRphi) )     )  CYCLE ! node is not between radii   !WRITE(6,'("Node not inside max or min radii ",2I3,g15.6)')      ! debug
 !
-        !______________________________________________________________
+!        ______________________________________________________________
         !  Check if phi is between the two profils  ___________________|
         IF( .NOT. (phi >= 0.0D0 .AND. phi <= angleABCD) )  CYCLE  ! node is not between angle !WRITE(6,'("Node not between the angle ",2I3,g15.6)')      ! debug
 !
@@ -182,7 +181,7 @@
         !zN       = z1  + intpolFaktAngle  * ( z2  - z1  )  ! circumferential z-interpolation between z1 and z2
         F%refZ(i) = z1  + intpolFaktAngle  * ( z2  - z1  )  ! circumferential z-interpolation between z1 and z2
 !
-        !______________________________________________________________
+!        ______________________________________________________________
         ! Interpolate measure of river length _________________________|
         F%km(i) = P1km + intpolFaktAngle*( P2km - P1km )
 !

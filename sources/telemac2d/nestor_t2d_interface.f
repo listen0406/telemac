@@ -99,6 +99,7 @@
      &                             , T13%R                    ! node area [m**2]
      &                             , MAXVAL(MESH%KNOLG%I(:))  ! max index
      &                             , ZF%R                     ! bottom at time 0 [m+NN]
+     &                             , LU                       ! logical unit for standard output
      &                             , T2D_FILES(T2NACT)%LU     ! logical unit to NESTOR ACTION FILE
      &                             , T2D_FILES(T2NPOL)%LU     ! logical unit to NESTOR POLYGON FILE
      &                             , T2D_FILES(T2NREF)%LU     ! logical unit to NESTOR SURFACE REFERENCE FILE

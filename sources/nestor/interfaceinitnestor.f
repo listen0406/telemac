@@ -14,6 +14,7 @@
      &    , NodeArea_sis
      &    , maxIndex
      &    , ZF                !  bottom at time 0 [m+NN]
+     &    , Lu_outp
      &    , LuAct_F
      &    , LuPol_F
      &    , LuRef_F
@@ -50,6 +51,7 @@
       REAL (KIND=R8),INTENT(IN)
      &        ,DIMENSION (NPOIN) ::   ZF        ! bottom (at first call of Sisyphe)    Itera
 !
+      INTEGER, INTENT(IN)        ::  Lu_outp            ! Logical Unit for standard output
       INTEGER, INTENT(IN)        ::  LuAct_F, LuPol_F   ! Logical Unit of nestor input files:  ACTion, POLygon
      &                             , LuRef_F, LuRst_F   ! REFerence level, ReSTart  File
 !
@@ -77,7 +79,7 @@
       !WRITE(6,'(" ?> SisStartDate", I6)')(SisStartDate(i), i = 1, 3 )
       !WRITE(6,'(" ?> SisStartTime", I6)')(SisStartTime(i), i = 1, 3 )
 !
-      IF( NCSIZE .GT. 1 ) THEN
+      IF( NCSIZE  >   1 ) THEN
         !maxIndex = MAXVAL( MESH%KNOLG%I(:) )
         npoin_SisGlobal = P_IMAX( maxIndex )
       ELSE
@@ -91,6 +93,7 @@
      &                       , SisMorpholFactor, npoin_SisGlobal
      &                       , SisGraphicOutputPeriod
      &                       , ZF      !  bottom at time 0 [m+NN]
+     &                       , Lu_outp
      &                       , LuAct_F, LuPol_F, LuRef_F, LuRst_F
      &                       , calledby_t2d
      &                       , ZRL    ! reference level [m+NN]

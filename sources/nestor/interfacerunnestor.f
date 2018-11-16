@@ -59,8 +59,10 @@
         DO i=1, NSICLA                             !> Set pointers to a sub-ranges of an BIEF-object.
           dzCL_sis(i)%R => ZFCL_C%ADR(i)%P%R       !  Now we have access to parts of the BIEF-object
         ENDDO                                      !  without using BIEF stuff for further calls
-        firstTime_InterFaceRunNestor = .FALSE.     !  without copying data
+        firstTime_InterFaceRunNestor = .FALSE.     !  and without copying data
       ENDIF
+!
+!
 !
       CALL MainNestor(   LT, DTS, AT0, ELAY0, ZF
      &                  , AVAIL, KNOLG, dzCL_sis, HN  )
@@ -71,7 +73,7 @@
       RETURN
 !**                                               ********************************************
 !**                                               ********************************************
-#endif
+#endif                                                     
       END SUBROUTINE InterFaceRunNestor          !********************************************
 !**                                               ********************************************
 !**                                               ********************************************

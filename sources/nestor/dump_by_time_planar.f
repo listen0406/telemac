@@ -34,20 +34,16 @@
       !------- local variables ---------------
       INTEGER            :: i, n, status
       INTEGER            :: iCL, iMesh
-!
-!
 !     REAL (KIND=R8)     :: dz_ts
       REAL (KIND=R8)     :: maxDump_dz_ts
-      REAL (KIND=R8)     :: dumpSum
+      REAL (KIND=R8)     :: dumpSum, sumInput_ts
 !
       CHARACTER  (16)    :: rCh              ! to store a real value as string
 !
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
 !      dbug WRITE(6,*)'?>-------  SR Dump_by_Time_Planar ----------'
-       WRITE(6,*)'?>-------  SR Dump_by_Time_Planar ----------'
       SRname%s = "Dump_by_Time_Planar" ! subroutine name
-      SRname%i =  19                   ! length of name string
 !
       n = A%FieldDumpID
       !__________________________________________________________
@@ -57,18 +53,17 @@
 !
         A%Solo = .FALSE.
         IF( A%ActionTypeStr(1:12) == 'Dump_by_time') THEN !> If Dump_by_Time_Planar is not part
-                                                          !  of other actions we have to do
+                                                          !  of other actions we have to do 
                                                           !  some aditional initialisation
           A%Solo    = .TRUE.
           A%State   = 1                                   !> 1 = Action currently active
           A%tsCount = 0
-          CALL InfoMessage( A, m, time )
 !
           A%nts = INT(   (A%TimeEnd - time) / dt_ts ) !> calculate number of time
                                                       !  steps (nts) to fulfil the Action
-          IF( A%nts < 1 ) Call ErrMsgAndStop( " ",            1
-     &    ,"reason:  period for this action is too short ", 45
-     &    ," ",1,"occured in action number:",25, m, SRname, ipid )
+          IF( A%nts < 1 ) Call ErrMsgAndStop( " "
+     &    ,"reason:  period for this action is too short "
+     &    ," ","occured in action number:", m, SRname, ipid ) 
         ENDIF !( A%ActionTypeStr(1:12) == 'Dump_by_time')
 !
 !
@@ -85,6 +80,8 @@
         F(n)%NodeToDump(:) = .FALSE.
 !
         IF(      A%ReferenceLevel(1:8) == 'WATERLVL') THEN
+          ALLOCATE( F(n)%refZ( F(n)%nNodes ), stat=status)
+          F(n)%refZ = 9999.9D0
           CALL Set_RefLevel_by_Waterlevel( F(n), A, m )   ! the result is F(n)%refZ(:)
         ELSE IF( A%ReferenceLevel(1:8) == 'SECTIONS') THEN
           ALLOCATE( F(n)%refZ( F(n)%nNodes ), stat=status)
@@ -95,11 +92,11 @@
         ENDIF
 !
         IF( A%Solo ) THEN
-          CALL Calculate_PlanarLevel( F(n), A%DumpVolume, 1 )!> 1 => dump;  the result is total F(n)%dz(:)
-        ELSE
-          CALL Calculate_PlanarLevel( F(n), A%DigVolume,  1 )!> 1 => dump;  the result is total F(n)%dz(:)
-                                                             !  A%DigVolume because we want to
-                                                             !  dump the dig volume
+          CALL Calculate_PlanarLevel( F(n),  A%DumpVolume, 1 )!> 1 => dump;  the result is total F(n)%dz(:)
+        ELSE                                                     
+          CALL Calculate_PlanarLevel( F(n), -A%DigVolume,  1 )!> 1 => dump;  the result is total F(n)%dz(:)
+                                                              !  A%DigVolume because we want to
+                                                              !  dump the volume which is to dig
         ENDIF
 !
         !DO i=1, F(n)%nNodes                                           ! debug
@@ -122,7 +119,7 @@
 !
         F(n)%dz(:) = F(n)%dz(:) / DBLE( A%nts )  ! convert total F(n)%dz to F(n)%dz per time step
 !
-        maxDump_dz_ts =  MAXVAL( F(n)%dz ) !/ DBLE( A%nts )
+        maxDump_dz_ts =  MAXVAL( F(n)%dz )
         IF( ParallelComputing )
      &  maxDump_dz_ts = P_DMAX( maxDump_dz_ts )
 !
@@ -130,25 +127,47 @@
           WRITE(rCh,'(F16.8)') maxDump_dz_ts  !> convert real value to string and then
           WRITE(rCh,'(16A)') adjustl(rCh)     !  convert string to left-aligned string
           Call ErrMsgAndStop(
-     &     "reason:  dz_dt > ELAY0                        ",46
-     &    ,"         Change per time step of bottom level ",46
-     &    ,"         = "//rCh//"[m]  is too big           ",46+16-9
-     &    ,"occured in Action: ", 19, m, SRname, ipid      )
+     &     "reason:  dz_dt > ELAY0                        "
+     &    ,"         Change per time step of bottom level "
+     &    ,"         = "//rCh//"[m]  is too big           "
+     &    ,"occured in Action: ", m, SRname, ipid      )
         ENDIF
 !
         A%MaxDump_dz_ts = maxDump_dz_ts
 !
-        A%sumInput    = 0.0D0
-        A%MovedVolume = 0.0D0
+        A%InputDumpField  = 0.0D0
+        A%MovedVolume     = 0.0D0
 !
-        IF( A%Solo ) A%FirstTimeActive = .FALSE.
+        IF( A%Solo ) THEN
+          A%FirstTimeActive = .FALSE.
+          CALL InfoMessage( A, m, time )
+        ENDIF
 !
+!                                    _________________________
       ENDIF  !(IF A%FirstTimeActive )                         \
       !                                                        \
       !_________________________________________________________\
 !
 !
       IF( .NOT. A%FirstTimeActive ) THEN
+!
+        !> Before dumping we calc. the amount of sediment that was
+        !  transported by morphodynamic during the last time step
+        !  into or out of the dump nodes WHILE THEY WERE ACTIVE.
+        !  I case there is a further action operating at the same time
+        !  on this field and it is carried out already (depends on the
+        !  internal order of execution), then it will
+        !  appear here as sumInput_ts too.
+        sumInput_ts = 0.0D0
+        DO iCL=1, nGrainClass       !  Only nodes below the planar
+          DO i=1, F(n)%nNodes       !  level (NodeToDump is TRUE) are included for it.
+            iMesh = F(n)%Node(i)    !> mesh index of field node
+            IF( F(n)%NodeToDump(i) ) THEN
+              sumInput_ts =   sumInput_ts
+     &                      + dzCL_sis(iCL)%R(iMesh) * F(n)%NodeArea(i)
+            ENDIF
+          ENDDO
+        ENDDO
 !
         DO iCL=1, nGrainClass  !----- dump one time step -----
           DO i=1, F(n)%nNodes
@@ -167,8 +186,13 @@
      &                         *  F(n)%NodeArea(i)
           ENDDO
         ENDDO
-        IF(ParallelComputing) dumpSum = P_DSUM(dumpSum)
-        A%DumpVolume  = A%DumpVolume  - dumpSum
+!
+        IF(ParallelComputing) THEN
+          dumpSum     = P_DSUM(dumpSum)
+          sumInput_ts = P_DSUM(sumInput_ts)
+        ENDIF 
+        A%InputDumpField = A%InputDumpField + sumInput_ts
+        A%DumpVolume     = A%DumpVolume - dumpSum
 !
         IF( A%Solo ) THEN
           A%tsCount     = A%tsCount + 1
@@ -177,7 +201,6 @@
             A%State = 9                   !> 9 = Action for ever inactive
             CALL Dealloc_Dump_Field( A )
             CALL InfoMessage( A, m, time )
-           !IF(ParallelComputing) A%sumInput = P_DSUM(A%sumInput)
           ENDIF
         ENDIF !( A%Solo )
 !
@@ -185,7 +208,6 @@
       ENDIF !( .NOT. A%FirstTimeActive )
 !
 !      dbug WRITE(6,*)'?>-------  SR Dump_by_Time_Planar END-------'
-      WRITE(6,*)'?>-------  SR Dump_by_Time_Planar END-------'
 !
       RETURN
 #endif

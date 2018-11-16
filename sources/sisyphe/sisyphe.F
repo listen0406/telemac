@@ -157,6 +157,10 @@
 !+   Correction of input argument for the subroutine TASSEMENT_2
 !+   ES replaced by ES_VASE
 !
+!history  B.GLANDER (BAW)
+!+        06/12/2018
+!+        V7P2
+!+  NEW VARIABLE: ZRL  REFERENCE LEVEL FOR NESTOR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF_TEL         |<->| QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
 !| CHARR_TEL      |<->| LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
@@ -323,23 +327,23 @@
           ALIRE(21)=1
 !         READS AVAI FROM THE PREVIOUS COMPUTATION FILE
           DO I=1,NSICLA*NOMBLAY
-            ALIRE(22+I)=1
+            ALIRE(23+I)=1
           ENDDO
 !         READS CS (CONCENTRATION) FROM THE PREVIOUS COMPUTATION FILE
           IF(SUSP) THEN
             DO I=1,NSICLA
-             ALIRE(22+(NOMBLAY+1)*NSICLA+I)=1
+             ALIRE(23+(NOMBLAY+1)*NSICLA+I)=1
             ENDDO
           ENDIF
 !         READS THE LAYER THICKNESSES
           DO I=1,NOMBLAY
-            ALIRE(28+(NOMBLAY+4)*NSICLA+I)=1
+            ALIRE(29+(NOMBLAY+4)*NSICLA+I)=1
           ENDDO
         ENDIF
 !       V6P2 CV lecture concentration des couches
         IF(TASS) THEN
           DO I=1,NOMBLAY
-            ALIRE(28+(NOMBLAY+4)*NSICLA+I+NOMBLAY)=1
+            ALIRE(29+(NOMBLAY+4)*NSICLA+I+NOMBLAY)=1
           ENDDO
         ENDIF
 !
@@ -354,7 +358,7 @@
 !       DIFFERENTIATED VARIABLES
 !       FOR READING GRADIENTS IN SELAFIN FILES
 !
-        K = 28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
+        K = 29+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
         IF(NADVAR.GT.0) THEN
           DO IVAR=1,NADVAR
 !           SEE NOMVAR_SISYPHE
@@ -365,6 +369,10 @@
 ! --------  INITIALISES (SETS TO 0) THE ARRAYS
 !
         CALL INIT_ZERO
+!
+!       -- INITIALISES THE REFERENCE LEVEL ZRL FOR NESTOR
+!          IT MUST BE EXACLY 123456789.0D0
+        ZRL%R(:) = 123456789.0D0
 !
 ! --------  END OF INITIALISATION
 !
@@ -474,6 +482,22 @@
         RADSEC%R=0.D0
         CALL FIND_VARIABLE(SIS_FILES(SISGEO)%FMT,SIS_FILES(SISGEO)%LU,
      &   'RADSEC          ', RADSEC%R,NPOIN,IERR)
+!
+!-----------------------------------------------------------------------
+!       LOOKS FOR RFERENCE LEVEL FOR NESTOR IN THE GEOMETRY FILE :
+!-----------------------------------------------------------------------
+!       REFERENCE LEVEL IS LANGUAGE INDEPENDENT
+!     Initialising
+        CALL FIND_VARIABLE(SIS_FILES(SISGEO)%FMT,SIS_FILES(SISGEO)%LU,
+     &   'REFERENCE LEVEL ', ZRL%R,NPOIN,IERR)
+        IF( IERR == 0 ) THEN
+          WRITE(6,*)'-------------------------------------------'
+          WRITE(6,*)
+     &    'Found REFERENCE LEVEL (ZRL) for Nestor in Sis Geometry file'
+          WRITE(6,*)'          max value of ZRL = ',MAXVAL(ZRL%R)
+          WRITE(6,*)'          min value of ZRL = ',MINVAL(ZRL%R)
+          WRITE(6,*)'-------------------------------------------'
+        ENDIF
 !
 !-----------------------------------------------------------------------
 
@@ -700,6 +724,18 @@
           CALL READ_DATASET(SIS_FILES(SISPRE)%FMT,SIS_FILES(SISPRE)%LU,
      &                      VARSOR,NPOIN,NUMENX,AT0,TEXTPR,TROUVE,ALIRE,
      &                      .TRUE.,.TRUE.,MAXVAR)
+!
+          IF( TROUVE(23) == 1 ) THEN  ! found REFERENCE LEVEL for Nestor in sis previous comp. file
+            WRITE(6,*)'-------------------------------------------'
+            WRITE(6,*)
+     &      'Found REFERENCE LEVEL (ZRL) for Nestor in the '
+            WRITE(6,*)
+     &      'Sisyphe restart file.'
+            WRITE(6,*)'          max value of ZRL = ',MAXVAL(ZRL%R)
+            WRITE(6,*)'          min value of ZRL = ',MINVAL(ZRL%R)
+            WRITE(6,*)'-------------------------------------------'
+          ENDIF
+!
           IF(DEBUG.GT.0) WRITE(LU,*) 'END_READ_DATASET'
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'RESCUE_SISYPHE'
@@ -714,7 +750,7 @@
 !
           IF(SUSP.AND.UNIT) THEN
             DO I=1,NSICLA
-              IF(TROUVE(22+(NOMBLAY+1)*NSICLA+I).EQ.1) THEN
+              IF(TROUVE(23+(NOMBLAY+1)*NSICLA+I).EQ.1) THEN
                 CALL OS('X=CX    ',X=CS%ADR(I)%P,C=1.D0/XMVS)
               ENDIF
             ENDDO

@@ -31,9 +31,11 @@
       IF( whatToDo(1:4) == 'read' ) THEN  ! read one restart file
 !
         !fileName = "_restart_Nestor.dat"
-         fileName = "DSCFG1"
-        CALL ReadActionToRestart( fileName )
-        CALL ReadFieldToRestart(  fileName )
+!        fileName = "DSCFG1"
+!        CALL ReadActionToRestart( fileName )
+!        CALL ReadFieldToRestart(  fileName )
+        CALL ReadActionToRestart()
+        CALL ReadFieldToRestart()
       ENDIF
 !
       IF( whatToDo(1:5) == 'write' ) THEN ! write two restart files

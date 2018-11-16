@@ -87,6 +87,11 @@
 !+        V7P2
 !+   VSPRES results file for CVSM handled by CAS-file.
 !
+!history  B.GLANDER (BAW)
+!+        05/11/2018
+!+        V7P2
+!+  NEW VARIABLE: ZRL  REFERENCE LEVEL FOR NESTOR 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -506,6 +511,10 @@
 !     FOR MIXED SEDIMENTS
 !
       TYPE(BIEF_OBJ), TARGET :: FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE
+!
+!     REFERENCE LEVEL FOR NESTOR
+      TYPE(BIEF_OBJ),TARGET :: ZRL
+!
 !
 !-----------------------------------------------------------------------
 !

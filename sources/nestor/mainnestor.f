@@ -57,7 +57,6 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR MainNestor ------------------'
       SRname%s = "MainNestor"         ! subroutine name
-      SRname%i =  11                   ! length of name string
 !
 !
       !WRITE(6,*)'?> time_sis      = ', time          ! debug test
@@ -70,9 +69,15 @@
 !
       IF( Restart ) THEN
         CALL ReadWriteRestart( time, 'read    ' )
+        DO m=1, nActions
+          IF( A(m)%State == 1 ) THEN
+            CALL InfoMessage( A(m), m, time )
+          ENDIF 
+        ENDDO 
         Restart = .FALSE.
       ENDIF
 !
+      A(:)%Time = time            ! debug
 !
 !
       DO m=1, nActions
@@ -116,9 +121,7 @@
      &                                    , dt_ts, z_sis
      &                                    , dzCL_sis, ELAY0, time, m )
               ELSE
-                CALL Dump_by_Time(   A(m)
-     &                             , dt_ts, z_sis
-     &                             , dzCL_sis, ELAY0, time, m )
+                CALL Dump_by_Time( A(m), dt_ts, dzCL_sis, time, m )
               ENDIF
 !
 !            __________________________________________________________
@@ -216,3 +219,4 @@
 !***                                              ********************************************
 !*********************************************************************************************
 !*********************************************************************************************
+

@@ -6,18 +6,20 @@
 !***                                              ********************************************
 !***                                              ********************************************
      &(   A, F, dt_ts, z_sis, dzCL_sis
-     &  , AVAIL, ELAY0, time, m   )
+     &  , AVAIL, ELAY0, time, m        )
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY :   ParallelComputing, nGrainClass, ipid
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_DMAX
+!     &                      , npoinGlobal
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_ISUM, P_DMAX
 !
 #ifndef  NESTOR_INTERFACES
       USE m_Interfaces_Nestor, ONLY :  InfoMessage
      &                               , Dump_by_Rate
      &                               , Dump_by_Time
      &                               , ErrMsgAndStop
+     &                               , Dealloc_Dump_Field
      &                               , Dump_by_Time_Planar
      &                               , Dump_by_Rate_Planar
 #endif
@@ -46,15 +48,16 @@
 !     REAL (KIND=R8)     :: dzDig_ts
       REAL (KIND=R8)     :: dzDig
       REAL (KIND=R8)     :: dzEvo_sis
+      REAL (KIND=R8)     :: sumInput_ts
       !REAL (KIND=R8)     :: x, y
 !     REAL (KIND=R8)     :: remainingDepthToDig
 !     REAL (KIND=R8)     :: maxDump_dz_ts
 !     INTEGER, SAVE      :: countDig = 0
 
 !
-      REAL (KIND=R8)                      :: heap   !> total dug volume of all FieldNodes
+      REAL (KIND=R8)                      :: heap    !> total dug volume of all FieldNodes
       REAL (KIND=R8),ALLOCATABLE                     !  during the current timestep
-     &             ,SAVE ,DIMENSION   (:) :: heapCL !> total dug volume per grain class of all
+     &             ,SAVE ,DIMENSION   (:) :: heapCL  !> total dug volume per grain class of all
       REAL (KIND=R8),ALLOCATABLE                     !  FieldNodes during the current timestep
      &             ,SAVE ,DIMENSION   (:) :: layCL
 !
@@ -65,7 +68,6 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR Dig_by_Time ------------------'
       SRname%s = "Dig_by_Time"         ! subroutine name
-      SRname%i =  11                   ! length of name string
 !
       IF( .NOT. ALLOCATED(layCL) ) ALLOCATE(  layCL( nGrainClass ))
       IF( .NOT. ALLOCATED(heapCL)) ALLOCATE( heapCL( nGrainClass ))
@@ -86,9 +88,9 @@
         A%nts = INT( (A%TimeEnd - time) / dt_ts ) !> calculate number
                                  !  of time steps (nts) to fulfill the Action
 !
-        IF( A%nts < 1 ) Call ErrMsgAndStop( " ",            1
-     &    ,"reason:  period for this action is too short ", 45
-     &    ," ",1,"occured in action number:",25, m, SRname, ipid )
+        IF( A%nts < 1 ) Call ErrMsgAndStop( " "
+     &    ,"reason:  period for this action is too short "
+     &    ," ","occured in action number:", m, SRname, ipid )
 !
         A%dzTot = A%DigVolume / F%Area         ! change of z to fulfil the Action
         A%dz_ts = A%dzTot / DBLE( A%nts )      ! change of z per time step
@@ -97,19 +99,21 @@
         A%DumpVolume  =   0.0D0
         A%MovedVolume =   0.0D0
         A%SaveTime    = -11.1D0
+        F%nNodeToDig  = F%nNodes
+        A%nNodeToDig  = F%nNodeToDig
+        IF( ParallelComputing ) A%nNodeToDig = P_ISUM( A%nNodeToDig )
 !
         SELECT CASE( A%DumpMode )
           CASE( 10 ) !> Dump_by_Time
-            CALL Dump_by_Time(   A, dt_ts, z_sis
-     &                         , dzCL_sis, ELAY0, time, m )
+            CALL Dump_by_Time(   A, dt_ts, dzCL_sis, time, m )
+!
           CASE( 11 ) !> Dump_by_Time_Planar
             CALL Dump_by_Time_Planar(   A, dt_ts, z_sis
      &                                , dzCL_sis, ELAY0, time, m )
           CASE( 20 ) !> Dump_by_Rate
-            A%MaxDump_dz_ts = A%DumpRate * dt_ts    !> every node elevates with the same rate
+            CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
           CASE( 21 ) !> Dump_by_Rate_Planar
-            CALL Dump_by_Rate_Planar(   A, dt_ts, z_sis
-     &                                , dzCL_sis, ELAY0, time, m )
+            CALL Dump_by_Rate_Planar( A, dt_ts, z_sis, dzCL_sis, m )
           CASE DEFAULT
         END SELECT
 !
@@ -117,6 +121,8 @@
 !
         A%tsCount         = 0
         A%FirstTimeActive = .FALSE.
+        A%InputDigField   = 0.0D0
+
 !
       ENDIF  !(IF A%FirstTimeActive )                         \
       !                                                        \
@@ -134,12 +140,30 @@
       ! To know what sediment mixture the digger will grab, we combine
       ! the active layer and the evolution.
 !
+      sumInput_ts = 0.0D0
 !
       dzDig = A%dz_ts
 !
 !
       heapCL(:) = 0.0D0 ! new time step => reset heap
       IF( A%tsCount < A%nts  ) THEN
+!
+!       !> Before digging we calc. the amount of sediment that was
+        !  transported by morphodynamic during the last time step (ts)
+        !  into (or out of) the dig nodes WHILE THEY WERE ACTIVE.
+        !  I case there is a further action operating at the same time
+        !  on this field and it is carried out already (what depends on the
+        !  internal order of execution), then it will
+        !  appear here as sumInput_ts too.
+        DO iCL=1, nGrainClass    
+          DO i=1, F%nNodes       
+            iMesh = F%Node(i)    !> mesh index of field node
+            sumInput_ts =    sumInput_ts
+     &                     + dzCL_sis(iCL)%R(iMesh) * F%NodeArea(i)
+          ENDDO
+        ENDDO
+!
+!
 !
         DO i=1, F%nNodes  ! loop over FieldNodes
           iMesh = F%Node(i)
@@ -154,11 +178,12 @@
                            !........................!----- convert fraction to thickness
           ENDDO
 !
-          IF( -dzDig + dzEvo_sis <= -ELAY0 ) Call ErrMsgAndStop(
-     &     "while Action  Dig_by_Time                            ",53
-     &    ,"reason: Digger exceeds active layer thickness        ",53
-     &    ,"        ==> increase time slot or reduce time step or",53
-     &    ,"occured in Action: ", 19, m, SRname, ipid      )
+         !IF( -dzDig + dzEvo_sis <= -ELAY0 ) Call ErrMsgAndStop(
+          IF(  dzDig + dzEvo_sis <= -ELAY0 ) Call ErrMsgAndStop(
+     &     "while Action  Dig_by_Time                            "
+     &    ,"reason: Digger exceeds active layer thickness        "
+     &    ,"        ==> increase time slot or reduce time step or"
+     &    ,"occured in Action: ", m, SRname, ipid      )
 !
 !
           layCL(:) = layCL(:) / (dzEvo_sis + ELAY0) !> Convert thickness to fraction
@@ -166,11 +191,11 @@
 !
           DO iCL=1, nGrainClass                                    !> Digging happens here
             dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh)      !> We calculate the mixture which
-     &                               - layCL(iCL) * dzDig          !  is left in the ground
+     &                               + layCL(iCL) * dzDig          !  is left in the ground
           ENDDO
 !
 !
-          heapCL(:) = heapCL(:) + layCL(:) * dzDig * F%NodeArea(i) !> During the current time step of all nodes
+          heapCL(:) = heapCL(:) + layCL(:) *(-dzDig) * F%NodeArea(i) !> During the current time step of all nodes
                                                                    !  we collect for each class the dug material
                                                                    !  and put it in heaps per class
         ENDDO  !  loop over FieldNodes
@@ -187,7 +212,10 @@
         DO iCL=1, nGrainClass
           heapCL(iCL) = P_DSUM( heapCL(iCL) )
         ENDDO
+        sumInput_ts = P_DSUM( sumInput_ts )
       ENDIF
+!
+      A%InputDigField = A%InputDigField + sumInput_ts 
 !
       heap = SUM( heapCL(:) )  !> Total volume of dug material at current time step
 !
@@ -196,7 +224,10 @@
                               !............................!--- convert fraction to volume
 !
       A%DumpVolume  = A%DumpVolume  + heap
+!
+!
       A%MovedVolume = A%MovedVolume + heap
+!
 !
 !
       IF( A%DumpVolume  <=  0.0D0  ) THEN
@@ -205,7 +236,7 @@
         A%GrainClass(:) = heapCL(:) / A%DumpVolume
       ENDIF               !......................!----- convert thickness to fraction
 !
-       !IF(abs(A%DumpVolume - SUM(heapCL(:))) .GE. 0.00000001D0 ) THEN ! debug
+       !IF(abs(A%DumpVolume - SUM(heapCL(:)))  >=  0.00000001D0 ) THEN ! debug
        !  WRITE(*,*)'?>  A%DumpVolume    =', A%DumpVolume              ! debug
        !  WRITE(*,*)'?>  heap            =', heap                      ! debug
        !  WRITE(*,*)'?>  A%GrainClass(:) =', A%GrainClass(:)           ! debug
@@ -215,8 +246,7 @@
 !
       SELECT CASE( A%DumpMode )
         CASE( 10 ) !> Dump_by_Time
-          CALL Dump_by_Time(   A, dt_ts, z_sis
-     &                         , dzCL_sis, ELAY0, time, m )
+          CALL Dump_by_Time(   A, dt_ts, dzCL_sis, time, m )
         CASE( 11 ) !> Dump_by_Time_Planar
           IF( A%tsCount <= A%nts )
      &      CALL Dump_by_Time_Planar(   A, dt_ts, z_sis
@@ -225,13 +255,17 @@
           IF( A%DumpVolume  >  0.0D0  )
      &      CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
         CASE( 21 ) !> Dump_by_Rate_Planar
-          CALL Dump_by_Rate_Planar(   A, dt_ts, z_sis
-     &                              , dzCL_sis, ELAY0, time, m )
+          CALL Dump_by_Rate_Planar( A, dt_ts, z_sis, dzCL_sis, m )
         CASE DEFAULT
       END SELECT
 !
       IF( A%tsCount  >=  A%nts ) THEN      !>  when all is dug
+!
+        F%nNodeToDig  = 0
+        A%nNodeToDig  = 0
+!
         IF( A%SaveTime < 0.D0 ) A%SaveTime = time
+!
         SELECT CASE( A%DumpMode )
           CASE ( 10 )         !> Dump_by_Time
             A%State = 9                          !> 9 = for ever inactive
@@ -263,7 +297,6 @@
       ENDIF
 
 !      dbug WRITE(6,*)'?>-------  SR Dig_by_Time END --------------'
-!      WRITE(6,*)'?>-------  SR Dig_by_Time END --------------'
       RETURN
 #endif
       END SUBROUTINE Dig_by_Time                 !********************************************

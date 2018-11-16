@@ -138,8 +138,12 @@
 !
        SELECT CASE( A(m)%ActionType ) !=====================================
         CASE( 1 )    !------------- Dig_by_time --------------------------
+           str1    = A(m)%FieldDig
+           str2    = ''
+           IF( A(m)%DumpPlanar ) str2 = A(m)%ReferenceLevel
+           myText1 = TRIM(str1)//'   '//TRIM(str2)
            WRITE(fu,983)'  text', tEnd+offset, y, 'black'
-     &                          , txS,  TRIM(A(m)%FieldDig)
+     &                          , txS,  myText1
            WRITE(fu,861)'  line', tStart, y, 'blue', liT, tEnd
 !
 !
@@ -151,7 +155,8 @@
 !
         CASE( 3 )    !------------- Dig_by_criterion --------------------
            str1    = A(m)%FieldDig
-           str2    = A(m)%ReferenceLevel
+           str2    = ''
+           IF( A(m)%DumpPlanar ) str2 = A(m)%ReferenceLevel
            myText1 = TRIM(str1)//'   '//TRIM(str2)
            WRITE(fu,983)'  text', tEnd+offset, y, 'black'
      &                          , txS,  myText1

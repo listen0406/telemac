@@ -47,7 +47,6 @@
 !
 !      dbug WRITE(6,*)'?>-------  SR Set_RefLevel_by_Profiles -------'
       SRname%s = "Set_RefLevel_by_Profiles"                     ! subroutine name
-      SRname%i =  22                                          ! length of name string
 !
       F%refZ(:) = -9999.99D0
 !
@@ -71,14 +70,14 @@
       ENDDO
 !
       IF(no_END) CALL ErrMsgAndStop(
-     &    "while read ReferezLevel file                    ",48
-     &   ,"reason: The reference level must be terminated  ",48
-     &   ,"        with a line which starts with   END     ",48
-     &   ,"        occured in line: ", 25, linecount, SRname, ipid  )
+     &    "while read ReferezLevel file                    "
+     &   ,"reason: The reference level must be terminated  "
+     &   ,"        with a line which starts with   END     "
+     &   ,"        occured in line: ", linecount, SRname, ipid  )
 !
       IF(dataLine <= 0) Call ErrMsgAndStop(
-     &    "while read ReferezLevel file  ",30
-     &   ,"check content of file !",23," ",1," ",1, -1, SRname, ipid  )
+     &    "while read ReferezLevel file  "
+     &   ,"check content of file !"," "," ", -1, SRname, ipid  )
 !
       nProfiles = dataLine
 !      WRITE(6,*) '?> number of Profiles = ',nProfiles                  ! debug
@@ -100,17 +99,17 @@
      &  P(ip)%x1,P(ip)%y1,P(ip)%z1,P(ip)%x2,P(ip)%y2,P(ip)%z2,P(ip)%km
 !
         IF(stat /= 0) CALL ErrMsgAndStop(
-     &    "while read ReferezLevel file      ",34
-     &   ,"reason: 7 real values are expected",34
-     &   ,"        or   END       is expected",34
-     &   ,"        occured in line: ", 25, linecount, SRname, ipid  )
+     &    "while read ReferezLevel file      "
+     &   ,"reason: 7 real values are expected"
+     &   ,"        or   END       is expected"
+     &   ,"        occured in line: ", linecount, SRname, ipid  )
 !
 !        WRITE(6,'(" ?>     ",7(1x,g15.6))')                            ! debug
 !     &  P(ip)%x1,P(ip)%y1,P(ip)%z1,P(ip)%x2,P(ip)%y2,P(ip)%z2,P(ip)%km ! debug
 !
       ENDDO
 !
-      !_________________________________________________________________
+!      _________________________________________________________________
       ! 1)  calculate angle between two lines each given by two points  |
       !                                                                 |
       ! 2)  distinguish cases profiles are angular or parallel          |
@@ -168,17 +167,17 @@
 !
         r =  skaABCD / skaCDCD   ! skalProd(CD,AB) / skalProd(CD,CD)
 !
-        !______________________________________________________________
+!        ______________________________________________________________
         !  check for angle bigger or equal  90deg                      |
         !  calculate the angle ________________________________________|
-        IF( r <= 1.D-5    )Call ErrMsgAndStop( "      ", 6
-     &    ,"reason: Angle between profiles is to big !",42
-     &    ,"        max < 90deg                       ",42
-     &    ,"occured at profile: ",20, ip, SRname, ipid      )
+        IF( r <= 1.D-5    )Call ErrMsgAndStop( "      "
+     &    ,"reason: Angle between profiles is to big !"
+     &    ,"        max < 90deg                       "
+     &    ,"occured at profile: ", ip, SRname, ipid      )
 !
         angleABCD = ACOS( skaABCD / (absAB * absCD) )
 !
-        !______________________________________________________________
+!        ______________________________________________________________
         !  check for parallelism                                       |
         !  calculate intersection of lines ____________________________|
         IF( angleABCD < 1.D-5    ) THEN         ! profiles are almost parallel
@@ -193,10 +192,10 @@
 !
       ENDDO    !  ip=1, nProfiles - 1
 !
-      IF( MINVAL(F%refZ) < -1000.0D0 ) Call ErrMsgAndStop( "  ", 2
-     &,"reason: Some field nodes are not overlaped by profiles",54
-     &,"        Fit profils or field polygon !                ",54
-     &," ",1, -1, SRname, ipid      )
+      IF( MINVAL(F%refZ) < -1000.0D0 ) Call ErrMsgAndStop( "  "
+     &,"reason: Some field nodes are not overlaped by profiles"
+     &,"        Fit profils or field polygon !                "
+     &," ", -1, SRname, ipid      )
 !
 !
       IF( ParallelComputing ) CALL P_SYNC()

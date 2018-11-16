@@ -27,6 +27,7 @@
       INTEGER       :: LuPolF            = -1
       INTEGER       :: LuRefF            = -1
       INTEGER       :: LuRstF            = -1
+      INTEGER       :: Lu                = -1
 !
 !
       REAL (KIND=R8):: MorpholFactor  = 0.0D0   ! morphological factor
@@ -46,9 +47,11 @@
 !
 !
 !
-      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: waterLevel_saved_1
-      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: waterLevel_saved_2
-      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: waterLevel_saved_3
+      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: waterLevel_saved_1  ! total grid
+      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: waterLevel_saved_2  ! total grid
+      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: waterLevel_saved_3  ! total grid
+!
+      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: NodeArea            ! total grid  used only for testing
 !
 !***                                              ********************************************
 !***                                              ********************************************
