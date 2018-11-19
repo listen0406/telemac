@@ -1,0 +1,63 @@
+/********************************************************************/
+/             FICHIER DES PARAMETRES DE TOMAWAC                      /
+/********************************************************************/
+/DEBUGGER = 1
+/--------------------------------------------------------------------/
+/     FICHIERS
+/--------------------------------------------------------------------/
+FICHIER DE GEOMETRIE = 'geo.slf'
+FICHIER DES CONDITIONS AUX LIMITES = 'geo.cli'
+FICHIER DES VENTS BINAIRE ='vent.slf'
+DEPHASAGE DU FICHIER DES VENTS = 482952
+UNITE DE TEMPS DU FICHIER DES VENTS = 3600
+FICHIER DES RESULTATS 2D = 'results.slf'
+/********************************************************************/
+FICHIER DES COURANTS BINAIRE = 'courant.slf'
+NOMS DES VARIABLES  = 'VITESSE U       M/S             ';
+          'VITESSE V       M/S             ';
+          'VENT_X                          ';
+          'VENT_Y                          ';
+          'SURFACE LIBRE   M               '
+FORMAT DU FICHIER DES COURANTS = 3
+/********************************************************************/
+/
+/--------------------------------------------------------------------/
+/ DIVERS ENTREES-SORTIES
+/--------------------------------------------------------------------/
+TITRE = 'MODELE MANCHE INFINIE'
+NUMERO DE LA PREMIERE ITERATION POUR LES SORTIES GRAPHIQUES = 0
+PERIODE POUR LES SORTIES GRAPHIQUES = 20
+VARIABLES POUR LES SORTIES GRAPHIQUES 2D =
+HM0,DMOY,TMOY,TM02,TPR5,SPD,VX,VY,WD
+PERIODE POUR LES SORTIES LISTING = 60
+/--------------------------------------------------------------------/
+/ DISCRETISATION
+/--------------------------------------------------------------------/
+PAS DE TEMPS = 180.
+NOMBRE DE PAS DE TEMPS = 1000
+DATE DE DEBUT DU CALCUL = 0302040000
+NOMBRE DE DIRECTIONS = 36
+FREQUENCE MINIMALE = 0.04
+RAISON FREQUENTIELLE = 1.1
+NOMBRE DE FREQUENCES = 31
+/--------------------------------------------------------------------/
+/ CONDITIONS AUX LIMITES ET INITIALES
+/--------------------------------------------------------------------/
+TYPE DE SPECTRE DIRECTIONNEL INITIAL = 1
+/--------------------------------------------------------------------/
+/ OPTIONS DU CALCUL
+/--------------------------------------------------------------------/
+PROFONDEUR INFINIE = OUI
+PROFONDEUR D'EAU MINIMALE = 0.5
+COORDONNEES SPHERIQUES = OUI
+PRISE EN COMPTE D'UN COURANT STATIONNAIRE = NON
+PRISE EN COMPTE DU VENT = OUI
+VENT STATIONNAIRE = NON
+/--------------------------------------------------------------------/
+/ TERMES SOURCES
+/--------------------------------------------------------------------/
+PRISE EN COMPTE DES TERMES SOURCES = OUI
+NOMBRE DE SOUS-ITERATIONS POUR LES TERMES SOURCES = 1
+MODELISATION BAJ=1
+TRANSFERTS NON LINEAIRES INTER-FREQUENCES = 1
+NOMBRE DE SOUS-PAS DE TEMPS POUR LE DEFERLEMENT = 1
