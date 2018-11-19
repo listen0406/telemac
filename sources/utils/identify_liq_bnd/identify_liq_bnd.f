@@ -280,6 +280,7 @@
       CALL GET_FREE_ID(NOUT)
       OPEN(FILE="liq_bnd.txt", ACTION='WRITE', UNIT=nout,
      &     FORM='FORMATTED', IOSTAT=IERR)
+      CALL CHECK_CALL(IERR, 'opening liq_bnd.txt')
       ! Finding the first liquid boundary
       NFRLIQ = MAXVAL(NUMLIQ)
       WRITE(NOUT,*) NFRLIQ
