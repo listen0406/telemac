@@ -68,28 +68,34 @@
         RETURN
       ENDIF
 !
-      IF(IQBBJ.EQ.0) THEN
-!       =========================
-!       SOLVES BY DICHOTOMY
-!       =========================
-        QMIN  = 0.D0
-        QMAX  = B
-   10   CONTINUE
-        QBBJ78 = (QMIN+QMAX)/2.D0
-        F      = 1.D0 - QBBJ78 + B*B*LOG(QBBJ78)
-        IF (ABS(F).LT.EPS) RETURN
-        IF (F.GT.0.D0) THEN
-           QMAX = QBBJ78
-        ELSE
-           QMIN = QBBJ78
-        ENDIF
-        GOTO 10
-!
-      ELSEIF(IQBBJ.EQ.1) THEN
+!$$$  IF(IQBBJ.EQ.0) THEN
+!       THIS OPTION IS NEVER USED AND DOES NOT ALWAYS CONVERGE   
+!$$$!       =========================
+!$$$!       SOLVES BY DICHOTOMY
+!$$$!       =========================
+!$$$        QMIN  = 0.D0
+!$$$        QMAX  = B
+!$$$   10   CONTINUE
+!$$$        QBBJ78 = (QMIN+QMAX)/2.D0
+!$$$        IF (QBBJ78.EQ.0) THEN
+!$$$          F=0.D0
+!$$$        ELSE
+!$$$          F = 1.D0 - QBBJ78 + B*B*LOG(QBBJ78)
+!$$$        ENDIF
+!$$$        IF (ABS(F).LT.EPS) RETURN
+!$$$        IF (F.GT.0.D0) THEN
+!$$$           QMAX = QBBJ78
+!$$$        ELSE
+!$$$           QMIN = QBBJ78
+!$$$        ENDIF
+!$$$        GOTO 10
+!$$$!
+!$$$      ELSE
+      IF(IQBBJ.EQ.1) THEN
 !       ======================================================
 !       EXPLICIT FORMULATION 1 (INSPIRED FROM CREDIZ VERSION-1)
 !       ======================================================
-      CB = 0.5D0
+        CB = 0.5D0
         IF (B.GE.CB) THEN
           QBBJ78 = ((B-CB)/(1.D0-CB))**2
         ELSE

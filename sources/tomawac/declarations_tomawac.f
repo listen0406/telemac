@@ -789,9 +789,6 @@
 !> @brief
       INTEGER NDP
 !> @brief
-! standard du fichier de geometrie
-      INTEGER STDGEO
-!> @brief
       INTEGER, PARAMETER :: MAXVAR = 35
 !
 !     EQUATION SOLVED
@@ -1343,6 +1340,22 @@
         DOUBLE PRECISION :: DT_TEL
         ! Computation time of telemac model
         DOUBLE PRECISION :: AT_TEL
+        LOGICAL :: COUPL3D
+        TYPE(BIEF_OBJ),POINTER :: WIPDXW
+        TYPE(BIEF_OBJ),POINTER :: WIPDYW
+        TYPE(BIEF_OBJ),POINTER :: USTW
+        TYPE(BIEF_OBJ),POINTER :: VSTW
+        TYPE(BIEF_OBJ),POINTER :: ZTELW
+        INTEGER :: NZW
+        TYPE(BIEF_OBJ),POINTER :: WSTW
+        TYPE(BIEF_OBJ),POINTER :: WIPW
+        TYPE(BIEF_OBJ),POINTER :: FDXW
+        TYPE(BIEF_OBJ),POINTER :: FDYW
+        TYPE(BIEF_OBJ),POINTER :: FBXW
+        TYPE(BIEF_OBJ),POINTER :: FBYW
+        TYPE(BIEF_OBJ),POINTER :: CFMJW
+        TYPE(BIEF_OBJ),POINTER :: FDKW
+
       END TYPE
 
       TYPE(CPL_WAC_DATA_OBJ) :: CPL_WAC_DATA

@@ -281,17 +281,15 @@
       J_ORIG = MOTINT( ADRESS(1, 40)+1 )
 !     DEBUG KEYWORD
       DEBUG  = MOTINT( ADRESS(1, 41) )
-!GM V6P1 - NEW SOURCE TERMS
+! GQM PARAMETERS
       IQ_OM1 = MOTINT( ADRESS(1, 42) )
       NQ_TE1 = MOTINT( ADRESS(1, 43) )
       NQ_OM2 = MOTINT( ADRESS(1, 44) )
-!GM Fin
-!V6P2 Diffraction
+!
+! Diffraction
       DIFFRA = MOTINT( ADRESS(1, 45) )
       NPTDIF = MOTINT( ADRESS(1, 46) )
-!V6P2 End diffraction
-!     GEOMETRY FILE STANDARD
-      STDGEO = 3
+! END diffraction
 !
       DIAGHF = MOTINT( ADRESS(1, 47) )
 !
@@ -429,7 +427,6 @@
 !
       TSOU   = MOTLOG( ADRESS(3,  1) )
       SPHE   = MOTLOG( ADRESS(3,  2) )
-!      GLOB   = MOTLOG( ADRESS(3,  3) )
       SUIT   = MOTLOG( ADRESS(3,  4) )
       PROINF = MOTLOG( ADRESS(3,  5) )
       COUSTA = MOTLOG( ADRESS(3,  6) )
