@@ -14,7 +14,7 @@ from execution.process import print_twice
 from execution.get import get_file_format
 
 def run_partition(partel, cas, geom, fmtgeom, conlim, i_files, ncsize, bypass,
-                  section_name, zone_name, weir_name, use_link, i_part):
+                  section_name, zone_name, weir_name, use_link, i_part, concat):
 
     """
     @brief copies the partitions
@@ -39,6 +39,7 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, i_files, ncsize, bypass,
     @param use_link (boolean): if True, do not copy the input files but create
         links to them in the temporary directory
     @param i_part (int): type of partitionner, 1:metis; 2: scotch
+    @param concat (boolean): If output is concatenate
 
     @return True (earlier if there is only one processor)
     """
@@ -49,7 +50,8 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, i_files, ncsize, bypass,
     print('\n... partitioning base files '\
             '(geo, conlim, sections, zones and weirs)')
     run_partel(partel, geom, fmtgeom, conlim, ncsize, bypass,
-               section_name, zone_name, weir_name, geom, fmtgeom, i_part)
+               section_name, zone_name, weir_name, geom, fmtgeom, i_part,
+               concat)
 
     # ~~ split input files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n... splitting / copying other input files')
@@ -63,8 +65,10 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, i_files, ncsize, bypass,
                 file_format = get_file_format(cas, k)
                 run_partel(partel, crun, file_format, conlim, ncsize,
                            bypass, section_name, zone_name, weir_name, geom,
-                           fmtgeom, i_part)
-            elif i_files[k].split(';')[5][0:5] == 'PARAL':
+                           fmtgeom, i_part, concat)
+            elif (i_files[k].split(';')[5][0:5] == 'PARAL' and \
+                  not i_files[k].split(';')[4][0:3] == 'LIT') or \
+                 i_files[k].split(';')[5][0:5] == 'WEIRS' and weir_name == ' ':
                 if use_link:
                     print('  duplilinking: '+ path.basename(crun))
                     for n in range(ncsize):
@@ -81,7 +85,8 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, i_files, ncsize, bypass,
     return True
 
 def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
-               section_name, zone_name, weir_name, geom, fmtgeom, i_part):
+               section_name, zone_name, weir_name, geom, fmtgeom, i_part,
+               concat):
 
     """
     @brief Runs PARTEL
@@ -104,13 +109,15 @@ def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
     @param fmtgeom (string): format of the geometry file (serafin, serafind,
         med)
     @param i_part (int): type of partitionner, 1:metis; 2: scotch
+    @param concat (boolean): If output is concatenate
 
     @return void
     """
 
     put_file_content('PARTEL.PAR',
                      [par_file, file_format, conlim, str(ncsize), str(i_part),
-                      section_name, zone_name, weir_name, geom, fmtgeom, ''])
+                      section_name, zone_name, weir_name, geom, fmtgeom, concat,
+                      ''])
     par_cmd = partel.replace('<partel.log>',
                              'partel_'+par_file+'.log').split(';')
     mes = Messages(size=10)

@@ -210,6 +210,11 @@
        code="telemac2d" target="t2d_gouttedo_reprod.cas"
        title="gouttedo parallel mode (reprod)"
    />
+   <action xref="vnv_concat"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_gouttedo_concat.cas"
+       title="gouttedo parallel mode (reprod)"
+   />
    <!-- end parallel mode -->
    <!-- ******************************************************************** -->
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -268,6 +273,13 @@
       <v24 vars="mapdiff(v22,v23)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v24,[])" />
+   </cast>
+   <cast xref="concat" config="oneofall" time="[-1]" type="2d:">
+      <v25 vars=":map" target="vnv_4:T2DRES" />
+      <v26 vars=":map" target="vnv_concat:T2DRES" />
+      <v27 vars="mapdiff(v25,v26)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v27,[1e-12])" />
    </cast>
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->

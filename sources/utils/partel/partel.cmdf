@@ -15,7 +15,8 @@ files: bief_def.f
 
 [hermes]
 path: <root>|sources|utils|hermes
-files: hash_table.f
+files: hermes_index_file.f
+  hash_table.f
   utils_med.F
   utils_cgns.F
   utils_serafin.F

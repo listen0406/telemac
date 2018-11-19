@@ -34,6 +34,9 @@
 !+       V7P2
 !+       Modification to add the weir file management
 !
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -51,6 +54,7 @@
       CHARACTER(LEN=MAXLENHARD) :: NAMEZFI
       CHARACTER(LEN=MAXLENHARD) :: NAMESEU
       CHARACTER(LEN=8) :: GEOFORMAT,INPFORMAT
+      CHARACTER(LEN=3) :: CONCATSTR
 !
       LOGICAL :: RES_ONLY
       LOGICAL :: IS
@@ -257,9 +261,31 @@
         WRITE(LU,*) ' INPUT: ', GEOFORMAT
       ENDIF
 !
+!     Concatenate files
+!
+      WRITE(LU,*) '--CONCATENATE FILES <YES-NO>: '
+      READ(LI,*) CONCATSTR
+!
+      IF (CONCATSTR.NE.'YES'.AND.CONCATSTR.NE.'NO') THEN
+        WRITE (LU,*) 'DONT KNOW IF I SHOUD CONCATENATE:'
+     &               //TRIM(CONCATSTR)
+        CALL PLANTE(1)
+        STOP
+      ELSE
+        WRITE(LU,*) 'CONCATENATE: ',TRIM(CONCATSTR)
+        IF(CONCATSTR=='YES')THEN
+          PARTEL_CONCAT=.TRUE.
+        ELSE
+          PARTEL_CONCAT=.FALSE.
+        ENDIF
+      ENDIF
+!
       ! Check if the geometry has already been partitionned
-      INQUIRE(FILE=TRIM(NAMEGEO)//EXTENS(NPARTS-1,0),
-     &        EXIST=RES_ONLY)
+      IF(PARTEL_CONCAT)THEN
+        INQUIRE(FILE=TRIM(NAMEGEO)//'-CONCAT', EXIST=RES_ONLY)
+      ELSE
+        INQUIRE(FILE=TRIM(NAMEGEO)//EXTENS(NPARTS-1,0), EXIST=RES_ONLY)
+      ENDIF
       IF(NAMEGEO.EQ.NAMEINP) RES_ONLY = .FALSE.
 
 !

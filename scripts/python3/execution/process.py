@@ -257,9 +257,6 @@ def process_lit(cas, in_files, tmp_dir, ncsize, update, dico, frgb, use_link):
                         type_s = defaut[0]
                     if type_s == 2:
                         weir_name = path.basename(crun)
-                    # /!\ will be copied regardeless ?
-                    else:
-                        in_files[key] = in_files[key].replace('WEIRS', 'PARAL')
 
     if xcpt != []:
         raise Exception(xcpt) # raise full report

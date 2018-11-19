@@ -29,6 +29,11 @@
        code="telemac2d" target="t2d_epi-en-riviere.cas"
        title="epi-en-riviere T2D+SIS parallel mode"
    />
+   <action xref="vnv_concat"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_epi-en-riviere_concat.cas"
+       title="epi-en-riviere T2D+SIS parallel mode"
+   />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:SISRES" />
@@ -71,6 +76,20 @@
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[])" />
+   </cast>
+   <cast xref="concat-t2d" config="oneofall" time="[-1]" type="2d:">
+      <reft2d vars=":map" target="vnv_2:T2DRES" />
+      <rest2d vars=":map" target="vnv_concat:T2DRES" />
+      <diff vars="mapdiff(reft2d,rest2d)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(diff,[1e-12])" />
+   </cast>
+   <cast xref="concat-sis" config="oneofall" time="[-1]" type="2d:">
+      <reft2d vars=":map" target="vnv_2:SISRES" />
+      <rest2d vars=":map" target="vnv_concat:SISRES" />
+      <diff2 vars="mapdiff(reft2d,rest2d)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(diff2,[1e-12])" />
    </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

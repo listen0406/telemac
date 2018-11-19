@@ -1,7 +1,7 @@
 &DYN
 / INTEGER INDEX USED: 1-51 OUT OF 51
 / REAL INDEX USED: 1-89 OUT OF 89
-/ LOGICAL INDEX USED: 1-2,4-19 OUT OF 18
+/ LOGICAL INDEX USED: 1-2,4-23 OUT OF 22
 / STRING INDEX USED: 1-15,17-17,22-26,31-32,34-36,39-47,50-51,99-101 OUT OF 40
 /
 /---SYSTEME-TELEMAC------------------------------TOMAWAC-------------
@@ -5827,3 +5827,26 @@ AIDE = 'Indique si on ecrete la hauteur de vague pour les
 hauteurs d eau quasi nulle'
 AIDE1 = 'Indicates whether wave height is null for very
 small heigth of water'
+ 
+NOM = 'CONCATENATION SORTIE PARTEL'
+NOM1 = 'CONCATENATE PARTEL OUTPUT'
+TYPE = LOGIQUE
+INDEX = 23
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'CONCAT\_PARTEL'
+RUBRIQUE = ''
+RUBRIQUE1 = ''
+NIVEAU = 0
+AIDE =
+'Avec cette option partel ne genereras non plus un fichier (GEO/CLI/PAR)
+par processeur mais une concaténation de ceux-ci, ainsi qu''un fichier
+d''index associé. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
+plus que 6.'
+AIDE1 =
+'With this option partel no more generates a file (GEO/CLI/PAR) per
+process but a single concatenate file of them, associated to an index
+file. Then instead of having partel generating 3P files, it only
+generates 6 files.'
+

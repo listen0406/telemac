@@ -643,6 +643,7 @@ files: gretel_autop.f
 [hermes]
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
+  hermes_index_file.f
   hash_table.f
   utils_med.F
   utils_cgns.F
@@ -753,8 +754,6 @@ files: m_typedefs_interface.f
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
   interface_parallel.f
-  p_dmin.F
-  p_dmax.F
   p_mpi_alltoallv.F
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
@@ -773,6 +772,8 @@ files: declarations_parallel.F
   p_iwrit.F
   p_iread.F
   p_dsum.F
+  p_dmin.F
+  p_dmax.F
   p_init.F
   p_exit.F
   p_ireadi8.F
@@ -932,14 +933,14 @@ files: declarations_sisyphe.f
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.F
+  print_header.f
   plante.F
   check_allocate.f
-  print_header.f
   extens.f
   get_free_id.f
-  get_nodes_per_element.f
   write_error.f
   check_call.f
+  get_nodes_per_element.f
   blanc2uscore.f
   sumtwo.f
   gracestop.f
@@ -950,15 +951,15 @@ path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
   interface_telemac2d.f
-  conv_mercator_to_degdec.f
-  lambert93.f
-  conv_lambert_to_degdec.f
-  tpxo.f
   fdnrst.f
   wrihyd.f
   tel4del.f
   oil_flot.f
   oilspill.f
+  conv_mercator_to_degdec.f
+  lambert93.f
+  conv_lambert_to_degdec.f
+  tpxo.f
   meteo_set_var_names.f
   meteo_from_binary_file.f
   interpmeteo.f

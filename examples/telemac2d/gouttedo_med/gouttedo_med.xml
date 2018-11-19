@@ -187,6 +187,11 @@
        code="telemac2d" target="t2d_gouttedo.cas"
        title="gouttedo med parallel mode"
    />
+   <action xref="vnv_concat"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_gouttedo_med.cas"
+       title="gouttedo med parallel mode"
+   />
  <!-- Only works with Python 3 -->
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
@@ -230,6 +235,13 @@
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[])" />
+   </cast>
+   <cast xref="cas-concat" config="oneofall" time="[-1]" type="2d:">
+      <v19 vars=":map" target="vnv_2:T2DRES" />
+      <v20 vars=":map" target="vnv_concat:T2DRES" />
+      <v21 vars="mapdiff(v19,v20)" />
+      <return title="Comparison between concat and not concat."
+         fail="checkval(v21,[])" />
    </cast>
 -->
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

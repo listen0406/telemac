@@ -85,6 +85,11 @@ if __name__ == "__main__":
              dest="partitionningMethod",
              default=1,
              help="Method used for the partitionning (1:metis, 2:scotch)" )
+   parser.add_argument("--concat",
+             dest="concat",
+             action="store_true",
+             default=False,
+             help="If true concatenate partel output" )
    args = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -140,7 +145,11 @@ if __name__ == "__main__":
          sectionFile = f.readline().strip('\n')
          zoneFile = f.readline().strip('\n')
          weirFile = f.readline().strip('\n')
+         _ = f.readline().strip('\n')
+         _ = f.readline().strip('\n')
+         concat = f.readline().strip('\n')
    else:
+      concat = args.concat
       geoFile = args.geoFile
       geoFileFmt = args.geoFileFmt
       bndFile = args.bndFile
@@ -157,7 +166,7 @@ if __name__ == "__main__":
 
    runPARTEL(parcmd,geoFile,geoFileFmt,bndFile,ncsize,False,
              sectionFile,zoneFile,weirFile,
-             geoFile,geoFileFmt,partitionningMethod)
+             geoFile,geoFileFmt,partitionningMethod,concat)
 
    print( '\n\nMy work is done\n\n' )
    sys.exit(0)

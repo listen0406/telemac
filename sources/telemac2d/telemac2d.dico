@@ -29,7 +29,7 @@
 /  - REAL (REEL):
 /       1-66,68-77
 /  - LOGICAL (LOGIQUE):
-/       1-56
+/       1-58
 /  - CHARACTER (CARACTERE):
 /       1-3,6-13,15-20,23-29,33-41,54,57-88,90-102
 /
@@ -8104,4 +8104,26 @@ AIDE1 =
 ON A WORKSTATION
 5 numbers are given, corresponding to the libraries called:
 TELEMAC,DAMO,UTILE,BIEF,HP'
+/
+NOM = 'CONCATENATION SORTIE PARTEL'
+NOM1 = 'CONCATENATE PARTEL OUTPUT'
+TYPE = LOGICAL
+INDEX = 58
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'CONCAT\_PARTEL'
+RUBRIQUE = ''
+RUBRIQUE1 = ''
+NIVEAU = 0
+AIDE =
+'Avec cette option partel ne genereras non plus un fichier (GEO/CLI/PAR)
+par processeur mais une concaténation de ceux-ci, ainsi qu''un fichier
+d''index associé. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
+plus que 6.'
+AIDE1 =
+'With this option partel no more generates a file (GEO/CLI/PAR) per
+process but a single concatenate file of them, associated to an index
+file. Then instead of having partel generating 3P files, it only
+generates 6 files.'
 /

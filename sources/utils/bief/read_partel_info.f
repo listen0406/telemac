@@ -2,7 +2,7 @@
                      SUBROUTINE READ_PARTEL_INFO
 !                    ***************************
 !
-     &(NAMEPAR,NPTFR,NUMLIQ,BOUNDARY_COLOUR,MESH)
+     &(CODE,NPTFR,NUMLIQ,BOUNDARY_COLOUR,MESH)
 !
 !***********************************************************************
 ! BIEF   V7P1
@@ -15,8 +15,12 @@
 !+        V7P0
 !+   First version.
 !
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated PAR file
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMEPAR        |-->| NAME OF THE PARTEL INFO FILE
+!| CODE           |-->| 3 LETTER NAME OF THE CODE
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |<->| NUMBER OF LIQUID BOUNDARY
 !| BOUNDARY_COLOUR|<->| COLOUR OF BOUNDARY POINTS
@@ -31,8 +35,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=144), INTENT(IN)    :: NAMEPAR
-      INTEGER,            INTENT(IN) :: NPTFR
+      CHARACTER(LEN=3),   INTENT(IN)    :: CODE
+      INTEGER,            INTENT(IN)    :: NPTFR
       INTEGER,            INTENT(INOUT) :: NUMLIQ(NPTFR)
       INTEGER,            INTENT(INOUT) :: BOUNDARY_COLOUR(NPTFR)
       TYPE(BIEF_MESH),    INTENT(INOUT) :: MESH
@@ -41,7 +45,12 @@
 !
       INTEGER PTIR,I,K,IF1,IF2,IF3,IF4,IF5,IF6,IF7
       INTEGER NPTFR_BND
-      INTEGER NPAR
+      INTEGER NPAR, NPAR_IDX
+      INTEGER OFFSET_BEGIN
+      CHARACTER(LEN=144) NAMEPAR
+      CHARACTER(LEN=144) NAMEPAR_IDX
+      CHARACTER(LEN=11) EXTENS
+      EXTERNAL EXTENS
 !
 !-----------------------------------------------------------------------
 !
@@ -49,10 +58,27 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(PARTEL_CONCAT)THEN
+        NAMEPAR = CODE//'PAR'//'-CONCAT'
+        NAMEPAR_IDX = CODE//'PAR'//'-INDEX'
+      ELSE
+        NAMEPAR = CODE//'PAR'//EXTENS(NCSIZE-1,IPID)
+      ENDIF
 !     Look for an available unit
       CALL GET_FREE_ID(NPAR)
       OPEN(NPAR,FILE=NAMEPAR,STATUS='OLD',FORM='FORMATTED')
       REWIND(NPAR)
+      IF(PARTEL_CONCAT)THEN
+        CALL GET_FREE_ID(NPAR_IDX)
+        OPEN(NPAR_IDX,FILE=NAMEPAR_IDX,ACTION='READ')
+        !GET OUT OFFSET FROM THE INDEX FILE
+        READ(NPAR_IDX,*)(OFFSET_BEGIN,K=0,IPID)
+        CLOSE(NPAR_IDX)
+        !MOVE TO THE BEGINING OF OUR PART
+        DO K=1,OFFSET_BEGIN-1
+          READ(NPAR,*)
+        ENDDO
+      ENDIF
 !
       READ(NPAR,*) NPTFR_BND
       IF(NPTFR.NE.NPTFR_BND) THEN

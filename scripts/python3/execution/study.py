@@ -385,12 +385,25 @@ class Study(object):
         frgb = self.mod_files[self.cas['code']]['frgb']
         i_part = get_partitionner(self.cas['cas'],
                                   dico, frgb)
+        #Are we gonna concatenate the output of partel or not ?
+        concat, concat_default = get_key_word('CONCATENATE PARTEL OUTPUT',
+                                              self.cas['cas'], dico, frgb)
+        if concat == []:
+            if concat_default != []:
+                concat = concat_default[0]
+            else:
+                concat = 'NO'
+        else:
+            if concat[0] == 'TRUE':
+                concat = 'YES'
+            else:
+                concat = 'NO'
 
         # ~~> Run partitioning/duplication for all input files
         run_partition(parcmd, self.cas['cas'], g_geo, g_fmt_geo, g_conlim,
                       in_files,
                       self.ncsize, False, section_name, zone_name, weir_name,
-                      use_link, i_part)
+                      use_link, i_part, concat)
 
         # Same actions for coupled steering files
         for cplage in self.cas['with']:
@@ -409,7 +422,7 @@ class Study(object):
                           g_conlim,
                           in_files,
                           self.ncsize, False, section_name, zone_name,
-                          weir_name, use_link, i_part)
+                          weir_name, use_link, i_part, concat)
 
     def set_sortie(self, sortie_file, merge):
         """

@@ -28,6 +28,12 @@
        code="artemis" target="art_breach.cas"
        title="breach scalar mode"
    />
+   <action xref="vnv_concat" ncsize="4"
+       do="translate;run;cas;princi"
+       set='SOLVEUR=9'
+       code="artemis" target="art_breach_concat.cas"
+       title="breach scalar mode"
+   />
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
@@ -52,6 +58,13 @@
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1.e-12])" />
+   </cast>
+   <cast xref="concat" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars=":map" target="vnv_2:ARTRES" />
+      <v11 vars=":map" target="vnv_concat:ARTRES" />
+      <v12 vars="mapdiff(v10,v11)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v12,[1.e-12])" />
    </cast>
    <cast xref="Experiment" type="1d" config="oneofall" size="(10;7)"  >
       <j1 vars="H" target="experiment.csv" />

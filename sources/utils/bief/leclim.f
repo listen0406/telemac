@@ -36,6 +36,10 @@
 !+       V7P0
 !+       Modification to comply with the hermes module
 !
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
 !| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
@@ -92,7 +96,6 @@
 !
       INTEGER NPTFR_BND, I, IERR, K
       INTEGER, ALLOCATABLE :: BOUNDARY_COLOUR2(:)
-      CHARACTER(LEN=144) :: NAMEPAR
       INTEGER :: DIMUBOR, TYPE_BND_ELEM, NDP_BND, NELEBD
 !
       CHARACTER(LEN=11) :: EXTENS
@@ -130,11 +133,10 @@
           CALL CHECK_CALL(IERR,'LECLIM:GET_BND_COLOR')
         ENDIF
       ELSE
-        NAMEPAR = CODE//'PAR'//EXTENS(NCSIZE-1,IPID)
         ALLOCATE(BOUNDARY_COLOUR2(NPTFR),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'LECLIM:BOUNDARY_COLOUR2')
 !
-        CALL READ_PARTEL_INFO(NAMEPAR,NPTFR,NUMLIQ,BOUNDARY_COLOUR2,
+        CALL READ_PARTEL_INFO(CODE,NPTFR,NUMLIQ,BOUNDARY_COLOUR2,
      &                        MESH)
 !
         IF(PRESENT(BOUNDARY_COLOUR)) THEN

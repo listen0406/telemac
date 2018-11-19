@@ -507,6 +507,7 @@ files: majus.f
 [hermes]
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
+  hermes_index_file.f
   hash_table.f
   utils_med.F
   utils_cgns.F

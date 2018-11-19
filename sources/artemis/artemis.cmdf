@@ -495,6 +495,7 @@ files: majus.f
 [hermes]
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
+  hermes_index_file.f
   hash_table.f
   utils_med.F
   utils_cgns.F
@@ -573,10 +574,10 @@ files: declarations_special.F
   plante.F
   get_free_id.f
   gracestop.f
-  get_nodes_per_element.f
-  check_allocate.f
   write_error.f
   check_call.f
+  get_nodes_per_element.f
+  check_allocate.f
   sumtwo.f
   extens.f
   blanc2uscore.f

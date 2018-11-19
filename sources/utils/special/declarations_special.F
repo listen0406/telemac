@@ -51,6 +51,12 @@
       INTEGER, PARAMETER :: MAXLENTMPDIR = 250
       ! Max lenght for the name of a file
       INTEGER, PARAMETER :: MAXLENFILE = 250
+      !
+      !True if partel should have only generated concatenated files and
+      !their index. False if partel should have generated one set of
+      !input files per process. Value is set in lecdon.
+      LOGICAL :: PARTEL_CONCAT = .FALSE.
+      !
 !     Integer values to allow the allocation of I4 and I8 integers.
 !
 !     The syntax will be :

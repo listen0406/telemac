@@ -21,6 +21,10 @@
 !+       V6P3
 !+       ADDING GENERAL MED SUBROUTINES
 !
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -56,6 +60,13 @@
         ! Contains for boundary group its name
         CHARACTER(LEN=MED_LNAME_SIZE), ALLOCATABLE :: BND_GRP_NAME(:)
 #endif
+        !NUMBER OF OUR PART OF THE MESH, USED IN THE MED FUNCTION TO
+        !ACCESS THE RIGHT MESH IN THE FILE
+        INTEGER :: MESH_NUMBER
+        CHARACTER(LEN=50) :: MESH_NUMBER_STR
+        !CLI INDEX FILE
+        INTEGER :: CLI_IDX_ID
+        INTEGER :: CLI_LINE_BEGIN
       END TYPE MED_INFO
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -76,7 +87,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE OPEN_MESH_MED(FILE_NAME,FILE_ID,OPEN_MODE,IERR)
+      SUBROUTINE OPEN_MESH_MED(FILE_NAME,FILE_ID,OPEN_MODE,IERR,
+     &                         MESH_NUMBER)
 !
 !BRIEF    OPENS A MESH FILE
 !
@@ -85,14 +97,17 @@
 !| FILE_ID        |<--| MED FILE DESCRIPTOR
 !| OPEN_MODE      |<--| OPENING MODE (READ/READWRITE/WRITE)
 !| IERR           |-->| ERROR TAG
+!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!                       THE CONCATENATED FILE  WE WANT TO ACCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
-      CHARACTER(LEN=*), INTENT(IN)  :: FILE_NAME
-      INTEGER,          INTENT(OUT)  :: FILE_ID
-      CHARACTER(LEN=9), INTENT(IN)  :: OPEN_MODE
-      INTEGER,          INTENT(OUT) :: IERR
+      CHARACTER(LEN=*),  INTENT(IN)  :: FILE_NAME
+      INTEGER,           INTENT(OUT) :: FILE_ID
+      CHARACTER(LEN=9),  INTENT(IN)  :: OPEN_MODE
+      INTEGER,           INTENT(OUT) :: IERR
+      INTEGER, OPTIONAL, INTENT(IN)  :: MESH_NUMBER
 !
 #if defined (HAVE_MED)
       LOGICAL :: HDFOK, MEDOK ! CHECK COMPATIBILITY
@@ -125,7 +140,11 @@
         CASE('READWRITE')
           MED_MODE = MED_ACC_RDWR
         CASE('WRITE    ')
-          MED_MODE = MED_ACC_CREAT
+          IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+            MED_MODE = MED_ACC_RDWR
+          ELSE
+            MED_MODE = MED_ACC_CREAT
+          ENDIF
         CASE DEFAULT
 !         OPEN MODE IS INVALID
           IERR = HERMES_INVALID_OPEN_MODE_ERR
@@ -162,11 +181,20 @@
 !     CREATE A NEW OBJECT FOR THE NEW MED FILE
       CALL ADD_OBJ(HASH,FILE_ID,MED_ID,IERR)
       CALL CHECK_CALL(IERR,'OPEN_MESH_MED:ADD_OBJ')
+      !
+      IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+        MED_OBJ_TAB(MED_ID)%MESH_NUMBER=MESH_NUMBER
+        !CONVERT INT TO STRING
+        WRITE(MED_OBJ_TAB(MED_ID)%MESH_NUMBER_STR,'(I0)')MESH_NUMBER
+      ELSE
+        MED_OBJ_TAB(MED_ID)%MESH_NUMBER=1
+        MED_OBJ_TAB(MED_ID)%MESH_NUMBER_STR=''
+      ENDIF
 !
 !     Identify the name of the mesh if in read only
       IF(MED_MODE.EQ.MED_ACC_RDONLY) THEN
 !       ONLY ONE MESH PER FILE FOR NOW
-        IMESH = 1
+        IMESH = MED_OBJ_TAB(MED_ID)%MESH_NUMBER
 !
         CALL MMHNAX(FILE_ID,IMESH,NAXIS,IERR)
         CALL CHECK_CALL(IERR,'OPEN_MESH_MED:MMHMII')
@@ -183,7 +211,7 @@
         DEALLOCATE(COOR_NAME)
         DEALLOCATE(COOR_UNIT)
 !
-        MED_OBJ_TAB(MED_ID)%MESH_NAME = TITLE_MED
+        MED_OBJ_TAB(MED_ID)%MESH_NAME = TRIM(TITLE_MED)
       ENDIF
 !
 #else
@@ -241,6 +269,10 @@
       IF(ALLOCATED(MED_OBJ_TAB(MED_ID)%BND_GRP_NAME)) THEN
         DEALLOCATE(MED_OBJ_TAB(MED_ID)%BND_GRP_NAME)
       ENDIF
+      MED_OBJ_TAB(MED_ID)%MESH_NUMBER=-1
+      MED_OBJ_TAB(MED_ID)%MESH_NUMBER_STR=''
+      MED_OBJ_TAB(MED_ID)%CLI_LINE_BEGIN=-1
+      MED_OBJ_TAB(MED_ID)%CLI_IDX_ID=-1
 !
 #else
 !
@@ -255,7 +287,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE OPEN_BND_MED(FILE_NAME,FILE_ID,OPEN_MODE,IERR)
+      SUBROUTINE OPEN_BND_MED(FILE_NAME,FILE_ID,OPEN_MODE,IERR,
+     &                        MESH_NUMBER)
 !
 !BRIEF    OPEN BOUNDARY FILE
 !
@@ -264,23 +297,43 @@
 !| FILE_ID        |<--| ID OF THE FILE
 !| OPEN_MODE      |<--| OPENING MODE (READ/READWRITE/WRITE)
 !| IERR           |-->| ERROR TAG
+!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!                       THE CONCATENATED FILE  WE WANT TO ACCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+        USE HERMES_INDEX_FILE
         IMPLICIT NONE
 !
-        CHARACTER(LEN=*), INTENT(IN)  :: FILE_NAME
-        INTEGER,          INTENT(IN)  :: FILE_ID
-        CHARACTER(LEN=9), INTENT(IN)  :: OPEN_MODE
-        INTEGER,          INTENT(OUT) :: IERR
+        CHARACTER(LEN=*),  INTENT(IN)  :: FILE_NAME
+        INTEGER,           INTENT(IN)  :: FILE_ID
+        CHARACTER(LEN=9),  INTENT(IN)  :: OPEN_MODE
+        INTEGER,           INTENT(OUT) :: IERR
+        INTEGER, OPTIONAL, INTENT(IN)  :: MESH_NUMBER
 !
 #if defined (HAVE_MED)
-        INTEGER :: MED_ID,NCLI,NBND_GRP,I
+        INTEGER :: MED_ID,NCLI,NBND_GRP,I,DUMMY
         LOGICAL :: ISOPENED
+        CHARACTER(LEN=9) :: REAL_OPENMODE
 !
 !-----------------------------------------------------------------------
 !
         CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
         CALL CHECK_CALL(IERR,'OPEN_BND_MED:GET_OBJ')
+        !
+        REAL_OPENMODE=OPEN_MODE
+        !
+        MED_OBJ_TAB(MED_ID)%CLI_LINE_BEGIN=1
+        IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+          !If we concatenate we need to be able to move into the file,
+          !which can only be done by reading, so we need readwrite access
+          IF(OPEN_MODE(1:5)=='WRITE')THEN
+            REAL_OPENMODE='READWRITE'
+          ENDIF
+          CALL OPEN_INDEX(FILE_NAME,MED_OBJ_TAB(MED_ID)%CLI_IDX_ID)
+          CALL READ_INDEX(MED_OBJ_TAB(MED_ID)%CLI_IDX_ID,
+     &                    OPEN_MODE,MESH_NUMBER,
+     &                    MED_OBJ_TAB(MED_ID)%CLI_LINE_BEGIN,DUMMY)
+        ENDIF
 !
         ! First we check if the file is already opened
         ! Telemac is using one boundary file for all the mesh file
@@ -293,12 +346,19 @@
           ! Otherwise open the file
           CALL GET_FREE_ID(MED_OBJ_TAB(MED_ID)%NCLI)
           OPEN(UNIT=MED_OBJ_TAB(MED_ID)%NCLI,FILE=FILE_NAME,
-     &         FORM='FORMATTED',ACTION=OPEN_MODE,IOSTAT=IERR)
+     &         FORM='FORMATTED',ACTION=REAL_OPENMODE,IOSTAT=IERR)
         ENDIF
         IF(OPEN_MODE(1:4).EQ.'READ') THEN
           ! Getting the name of the boundary groups
           NCLI = MED_OBJ_TAB(MED_ID)%NCLI
           REWIND(NCLI)
+          !If the file is a concatenation, we need to move to the
+          !begining of our part
+          IF(PARTEL_CONCAT)THEN
+            DO I=1,MED_OBJ_TAB(MED_ID)%CLI_LINE_BEGIN-1
+              READ(MED_OBJ_TAB(MED_ID)%NCLI,*)
+            ENDDO
+          ENDIF
 !         LOOP ON THE INFO IN THE FILE
           READ(UNIT=NCLI,FMT=*,IOSTAT=IERR) NBND_GRP
           CALL CHECK_CALL(IERR,'OPEN_BND_MED:READ')
@@ -334,21 +394,25 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE CLOSE_BND_MED (FILE_ID, IERR)
+      SUBROUTINE CLOSE_BND_MED (FILE_ID, IERR, MESH_NUMBER)
 !
 !BRIEF    CLOSES A MESH BOUNDARY FILE
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_ID        |<--| MED FILE DESCRIPTOR
 !| IERR           |-->| ERROR TAG
+!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!                       THE CONCATENATED FILE  WE WANT TO ACCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+        USE HERMES_INDEX_FILE
         IMPLICIT NONE
 !
-        INTEGER, INTENT(IN)  :: FILE_ID
-        INTEGER, INTENT(OUT) :: IERR
+        INTEGER,           INTENT(IN)  :: FILE_ID
+        INTEGER,           INTENT(OUT) :: IERR
+        INTEGER, OPTIONAL, INTENT(IN)  :: MESH_NUMBER
 !
-        INTEGER MED_ID
+        INTEGER MED_ID, LINE_BEGIN, LINE_END
         LOGICAL ISOPENED
 !
 !-----------------------------------------------------------------------
@@ -362,6 +426,16 @@
         INQUIRE(UNIT=MED_OBJ_TAB(MED_ID)%NCLI,OPENED=ISOPENED)
         IERR = 0
         IF(ISOPENED) THEN
+          !If we manage a concatenated cli file, then we need to write
+          !the current offsets
+          IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+            LINE_BEGIN = MED_OBJ_TAB(MED_ID)%CLI_LINE_BEGIN
+            LINE_END = MED_OBJ_TAB(MED_ID)%NBND_GRP+1+ LINE_BEGIN
+            !
+            CALL WRITE_INDEX(MED_OBJ_TAB(MED_ID)%CLI_IDX_ID,
+     &                       MESH_NUMBER, LINE_BEGIN, LINE_END)
+            CLOSE(MED_OBJ_TAB(MED_ID)%CLI_IDX_ID)
+          ENDIF
           CLOSE(MED_OBJ_TAB(MED_ID)%NCLI,IOSTAT=IERR)
         ENDIF
         CALL CHECK_CALL(IERR,'CLOSE_BND_MED:CLOSE')
@@ -675,11 +749,13 @@
       INTEGER :: NCOMP             ! NUMBER OF COMPUTATION STEPS
       INTEGER :: COOR_TYPE         ! TYPE OF COORDINATES
       INTEGER :: NAXIS             ! NUMBER OF AXES
+      INTEGER :: MED_ID
 !
 !----------------------------------------------------------------------
 !
-!     ONLY ONE MESH PER FILE FOR NOW
-      IMESH = 1
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_MESH_DIMENSION:GET_MESH_OBJ_FILE')
+      IMESH = MED_OBJ_TAB(MED_ID)%MESH_NUMBER
 !
       CALL MMHNAX(FILE_ID,IMESH,NAXIS,IERR)
       CALL CHECK_CALL(IERR,'GET_MESH_DIMENSION_MED:MMHMII')
@@ -843,6 +919,7 @@
       CHARACTER(LEN=MED_NAME_SIZE) :: DTUNIT
       CHARACTER(LEN=MED_COMMENT_SIZE) :: DESC
       LOGICAL :: FOUND
+      CHARACTER(LEN=MED_NAME_SIZE) :: NPTIR_NAME
 !
 !-----------------------------------------------------------------------
 !
@@ -853,6 +930,7 @@
 
 !     INITIALISATION
       NPTIR = 0
+      NPTIR_NAME='NPTIR'//TRIM(MED_OBJ_TAB(MED_ID)%MESH_NUMBER_STR)
       ! Looping on all parameter to check if nplan is in
       CALL MPRNPR(FILE_ID,NPARAM,IERR)
       CALL CHECK_CALL(IERR,'GET_MESH_NPTIR_MED:MPRNPR')
@@ -860,12 +938,12 @@
       DO I=1,NPARAM
         CALL MPRPRI(FILE_ID,I,PNAME,ITYP,DESC,DTUNIT,NSTEP,IERR)
         CALL CHECK_CALL(IERR,'GET_MESH_NPTIR_MED:MPRNPR')
-        IF(PNAME(1:5).EQ.'NPTIR') THEN
+        IF(TRIM(PNAME).EQ.TRIM(NPTIR_NAME)) THEN
           FOUND = .TRUE.
         ENDIF
       ENDDO
       IF(FOUND) THEN
-        PNAME = 'NPTIR'//CHAR(0)
+        PNAME = NPTIR_NAME
         CALL MPRIVR(FILE_ID,PNAME,MED_NO_DT,MED_NO_IT,NPTIR,IERR)
         CALL CHECK_CALL(IERR,'GET_MESH_NPTIR_MED:MPRIVR')
       ELSE
@@ -1085,7 +1163,7 @@
 !
 !     Get the number of element of the boundary type
       CALL GET_MESH_NELEM_MED(FILE_ID,TYPE_ELEM_BND,NELEM,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_IPOBO_MED:GET_BND_NELEM_MED')
+      CALL CHECK_CALL(IERR,'GET_BND_IPOBO_MED:GET_MESH_NELEM_MED')
 !
 !
       IF(TYPE_ELEM_BND.EQ.POINT_BND_ELT_TYPE) THEN
@@ -1210,7 +1288,7 @@
 !
 !       Get the number of element of the boundary type
         CALL GET_MESH_NELEM_MED(FILE_ID,TYPE_ELEM_BND,NELEM,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_NUMBERING_MED:GET_BND_NELEM_MED')
+        CALL CHECK_CALL(IERR,'GET_BND_NUMBERING_MED:GET_MESH_NELEM_MED')
 !
 !       READ THE CONNECTIVITY TABLE OF THE ELEMENTS
         ALLOCATE(IKLE(NDP*NELEM),STAT=IERR)
@@ -2305,7 +2383,8 @@
 !     GET INFO FROM THE MED FILE OBJECT
       CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
       CALL CHECK_CALL(IERR,'SET_HEADER_MED:GET_OBJ')
-      MED_OBJ_TAB(MED_ID)%MESH_NAME = 'MESH'
+      MED_OBJ_TAB(MED_ID)%MESH_NAME = 'MESH'//
+     &   TRIM(MED_OBJ_TAB(MED_ID)%MESH_NUMBER_STR)
 !
 #else
 !
@@ -2471,7 +2550,8 @@
         CALL CHECK_CALL(IERR,'SET_MESH_MED:MMHGNW')
 !
 !       WRITES THE NUMBER OF INTERFACE POINT AS A SCALAR PARAMETER
-        PNAME = 'NPTIR'//char(0)
+        PNAME = 'NPTIR'//TRIM(MED_OBJ_TAB(MED_ID)%MESH_NUMBER_STR)
+     &           //CHAR(0)
         COMMENT = 'Number of interface points'//char(0)
 !
 !       CREATES THE PARAMETER
@@ -2601,15 +2681,15 @@
 
 !     GET INFO FROM THE MED FILE OBJECT
       CALL GET_OBJ(HASH,SOURCE_ID,MED_ID_SRC,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_OBJ')
+      CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO_COMMON_MED:GET_OBJ')
 !     GET INFO FROM THE MED FILE OBJECT
       CALL GET_OBJ(HASH,DEST_ID,MED_ID_DST,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_OBJ')
+      CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO_COMMON_MED:GET_OBJ')
       MNAME_SRC = MED_OBJ_TAB(MED_ID_SRC)%MESH_NAME
       MNAME_DST = MED_OBJ_TAB(MED_ID_DST)%MESH_NAME
-
+!
       CALL MFANFA(SOURCE_ID,MNAME_SRC,NB_FAMILY,IERR)
-      CALL CHECK_CALL(IERR,'TRANSFER_GROUP_COMMON:MFANFA')
+      CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO_COMMON_MED:MFANFA')
 !
       HAS_FAM_ON_POINT = .FALSE.
       ! Creating all the families that are in src into dest
@@ -2617,16 +2697,17 @@
 !
 !       READ THE NUMBER OF GROUP PER FAMILY
         CALL MFANFG(SOURCE_ID,MNAME_SRC,IFAM,NB_GRP,IERR)
-        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_COMMON:MFANFG')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO_COMMON_MED:MFANFG')
 !
         ALLOCATE(GRP_NAME(MAX(NB_GRP,1)),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_COMMON:GRP_NAME')
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_INFO_COMMON_MED'//
+     &                      ':GRP_NAME')
         GRP_NAME(:) = REPEAT(' ',MED_LNAME_SIZE)
 
 !       READ THE TYPE OF FAMILY
         CALL MFAFAI(SOURCE_ID,MNAME_SRC,IFAM,FAM_NAME,INUM,
      &              GRP_NAME,IERR)
-        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_COMMON:MFAFAI')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO_COMMON_MED:MFAFAI')
         ! Skipping famille_zero
         IF(INUM.EQ.0) THEN
           DEALLOCATE(GRP_NAME)
@@ -2638,13 +2719,14 @@
         ! WRITE THE FAMILY
         CALL MFACRE(DEST_ID,MNAME_DST,FAM_NAME,INUM,MAX(NB_GRP,1),
      &              GRP_NAME,IERR)
-        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_COMMON:MFACRE')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO_COMMON_MED:MFACRE')
 !
         DEALLOCATE(GRP_NAME)
       ENDDO
 
       CALL GET_MESH_NPTIR_MED(DEST_ID, NPTIR, IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_VALUE_MED:GET_MESH_NPTIR_MED')
+      CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO_COMMON_MED:'//
+     &                'GET_MESH_NPTIR_MED')
 
       ! Only writing grp info if not in a partitionned file
       IF(NPTIR.EQ.0) THEN
@@ -2654,10 +2736,12 @@
         NBND_GRP = MED_OBJ_TAB(MED_ID_DST)%NBND_GRP
         ALLOCATE(MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(NBND_GRP,4),
      &           STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'BND_GRP_VAL')
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_INFO_COMMON_MED'//
+     &                      ':BND_GRP_VAL')
         ALLOCATE(MED_OBJ_TAB(MED_ID_DST)%BND_GRP_NAME(NBND_GRP),
      &           STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'BND_GRP_NAME')
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_INFO_COMMON_MED'//
+     &                      'BND_GRP_NAME')
         DO I=1,NBND_GRP
           MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,1) =
      &           MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_VAL(I,1)
@@ -2738,32 +2822,35 @@
      &                 MNAME2, HAS_FAM_ON_POINT, IERR)
 !     GET INFO FROM THE MED FILE OBJECT
       CALL GET_OBJ(HASH,SOURCE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_OBJ')
+      CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART_INFO_MED:GET_OBJ')
 
       ! For boundary elements
       IF(TYP_BND_ELEM.NE.0.AND.NELEBD_DEST.NE.0) THEN
 !       READ THE FAMILY NUMBER FOR EACH ELEMENT
         CALL CONVERT_ELEM_TYPE(TYP_BND_ELEM, TYPE_ELEM_MED, IERR)
-        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:CONVERT_ELEM_TYPE')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART_INFO_MED'//
+     &                  ':CONVERT_ELEM_TYPE')
 
 !       WRITES CONNECTIVITY TABLE
         CALL MMHCYW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,0.0,MED_CELL,
      &    TYPE_ELEM_MED,MED_NODAL,MED_NO_INTERLACE,NELEBD_DEST,
      &    IKLE_BND_DEST,IERR)
-        CALL CHECK_CALL(IERR,'SET_MESH_MED:MMHCYW:BND')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART_INFO_MED:MMHCYW:BND')
 
         ! Number of element of type typ_bnd_elem
         CALL GET_MESH_NELEM_MED(SOURCE_ID, TYP_BND_ELEM,
      &                          NELEM_SRC, IERR)
-        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:CONVERT_ELEM_TYPE')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART_INFO_MED'//
+     &                  ':CONVERT_ELEM_TYPE')
 
         ! Getting family number of every boundary element in input file
         ALLOCATE(FAM_NUM(NELEM_SRC),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_PART:FAM_NUM:BND')
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_PART_INFO_MED'//
+     &                      ':FAM_NUM:BND')
 
         CALL MMHFNR(SOURCE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
      &              TYPE_ELEM_MED,FAM_NUM,IERR)
-        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:MMHFNR:BND')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART_INFO_MED:MMHFNR:BND')
 
         ! Building family number for ouput file using knolg_bnd
         ALLOCATE(FAM_NUM_DEST(NELEBD_DEST),STAT=IERR)
@@ -2781,7 +2868,7 @@
         ! Writting family number for boundary element
         CALL MMHFNW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,MED_CELL,
      &              TYPE_ELEM_MED,NELEBD_DEST,FAM_NUM_DEST,IERR)
-        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:MMHFNW:BND')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART_INFO_MED:MMHFNW:BND')
 
         DEALLOCATE(FAM_NUM)
         DEALLOCATE(FAM_NUM_DEST)
@@ -2792,11 +2879,11 @@
 !       READ THE FAMILY NUMBER FOR EACH ELEMENT
 
         ALLOCATE(FAM_NUM(NPOIN_SRC),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_PART:FAM_NUM')
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_PART_INFO_MED:FAM_NUM')
 
         CALL MMHFNR(SOURCE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_NODE,
      &              MED_NONE,FAM_NUM,IERR)
-        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:MMHFNR')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART_INFO_MED:MMHFNR')
 
         ! Building family number for ouput file using knolg
         ALLOCATE(FAM_NUM_DEST(NPOIN_DEST),STAT=IERR)
@@ -2807,7 +2894,7 @@
         ! Writting family number for point
         CALL MMHFNW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,MED_NODE,
      &              MED_NONE,NPOIN_DEST,FAM_NUM_DEST,IERR)
-        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:MMHFNW')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART_INFO_MED:MMHFNW')
 
         DEALLOCATE(FAM_NUM)
         DEALLOCATE(FAM_NUM_DEST)
@@ -2868,7 +2955,7 @@
       INTEGER :: MED_ID
 !
       CALL GET_OBJ(HASH,SOURCE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'OPEN_BND_MED:GET_OBJ')
+      CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:GET_OBJ')
       ! Transferring families and group info
       CALL TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID, DEST_ID, MNAME_SRC,
      &                 MNAME_DST, HAS_FAM_ON_POINT, IERR)
@@ -2882,7 +2969,7 @@
         CALL MMHCYW(DEST_ID,MNAME_DST,MED_NO_DT,MED_NO_IT,0.0,MED_CELL,
      &    TYPE_ELEM_MED,MED_NODAL,MED_NO_INTERLACE,NELEBD,
      &    IKLE_BND,IERR)
-        CALL CHECK_CALL(IERR,'SET_MESH_MED:MMHCYW')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:MMHCYW')
 
         CALL GET_MESH_NELEM_MED(SOURCE_ID, TYP_BND_ELEM,
      &                          NELEBD_SRC, IERR)
@@ -3112,6 +3199,13 @@
 !
       ENDIF
 
+      !If the file is a concatenation, we need to move to the
+      !begining of our part
+      IF(PARTEL_CONCAT)THEN
+        DO I=1,MED_OBJ_TAB(MED_ID)%CLI_LINE_BEGIN-1
+          READ(MED_OBJ_TAB(MED_ID)%NCLI,*)
+        ENDDO
+      ENDIF
 !     WRITING THE BOUNDARY FILE
       WRITE(NCLI,*) MED_OBJ_TAB(MED_ID)%NBND_GRP
       DO I=1,MED_OBJ_TAB(MED_ID)%NBND_GRP
@@ -3120,7 +3214,7 @@
      &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,2),
      &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,3),
      &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,4),
-     &               MED_OBJ_TAB(MED_ID)%BND_GRP_NAME(I)
+     &               TRIM(MED_OBJ_TAB(MED_ID)%BND_GRP_NAME(I))
       ENDDO
 
 #else
@@ -3409,14 +3503,14 @@
         CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:GET_BND_NELEM_MED')
         ! In case we do not have boundary element in the mesh
         ALLOCATE(MED_OBJ_TAB(MED_ID)%IS_BND(MAX(NELEM,1)),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:is_bnd')
+        CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:IS_BND')
 
         IF(NELEM.NE.0) THEN
 !
 !         READ THE FAMILY NUMBER FOR EACH ELEMENT
           MED_OBJ_TAB(MED_ID)%NO_BND = .FALSE.
           ALLOCATE(NUM_FAMILY(NELEM),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:num_family')
+          CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:NUM_FAMILY')
 !
           CALL MMHFNR(FILE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
      &                TYPE_ELEM_MED,NUM_FAMILY,IERR)

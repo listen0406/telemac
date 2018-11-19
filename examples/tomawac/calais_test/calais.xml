@@ -29,6 +29,11 @@
        code="tomawac" target="tom_calais.cas"
        title="Calais parallel mode"
    />
+   <action xref="vnv_concat"
+       do="translate;run;cas;princi" ncsize="4"
+       code="tomawac" target="tom_calais_concat.cas"
+       title="Calais parallel mode"
+   />
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
@@ -51,6 +56,13 @@
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1e-5])" />
+   </cast>
+   <cast xref="concat" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars=":map" target="vnv_2:WACRES" />
+      <v11 vars=":map" target="vnv_concat:WACRES" />
+      <v12 vars="mapdiff(v10,v11)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v12,[1e-12])" />
    </cast>
 
    <deco xref="rose">

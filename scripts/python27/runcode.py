@@ -124,6 +124,9 @@ from __future__ import print_function
    Type = 1 (Original version) - duplicate
    Type = 2 (RIG version) - argument passed to partel
 """
+"""@history 03/05/2018 -- Judicael Grasset (Daresbury Lab & EDF)
+    Add code for concatenation of partel output
+"""
 """@brief
          runcode is the execution launcher for all TELEMAC modules
 """
@@ -423,7 +426,7 @@ def processLIT(cas,iFiles,TMPDir,ncsize,update,dico,frgb,use_link):
                else: type_s = defaut[0]
                if type_s == 2: weir_name = path.basename(crun)
                # /!\ will be copied regardeless ?
-               else: iFiles[k] = iFiles[k].replace('WEIRS','PARAL')
+               # else: iFiles[k] = iFiles[k].replace('WEIRS','PARAL')
 
    if xcpt != []: raise Exception(xcpt) # raise full report
    return section_name,zone_name,weir_name
@@ -906,20 +909,20 @@ def getFileFormat(cas,keyword):
    # By default if there is no format keyword the file is SERAFIN
    return 'SERAFIN'
 
-def runPartition(partel,geom,fmtgeom,conlim,ncsize,bypass,section_name,zone_name,weir_name,iPart):
+def runPartition(partel,geom,fmtgeom,conlim,ncsize,bypass,section_name,zone_name,weir_name,iPart,concat):
 
    if ncsize < 2: return True
    # ~~ split GEO, CONLIM, SECTIONS, ZONES and WEIR file ~~~~~~~~~~~~~~~~~
    print( '\n... partitioning base files (geo, conlim, sections, zones and weirs)' )
    try:
       runPARTEL(partel,geom,fmtgeom,conlim,ncsize,bypass,
-                section_name,zone_name,weir_name,geom,fmtgeom,iPart)
+                section_name,zone_name,weir_name,geom,fmtgeom,iPart,concat)
    except Exception as e:
       raise Exception([filterMessage({'name':'runPartition'},e,bypass)])
 
    return True
 
-def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_name,zone_name,weir_name,use_link,iPart):
+def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_name,zone_name,weir_name,use_link,iPart,concat):
 
    if ncsize < 2: return True
    # ~~ split input files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -935,10 +938,10 @@ def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_na
                # A better solution would be to find the definition of the format in the cas file
                fileFormat = getFileFormat(cas,k)
                runPARTEL(partel,crun,fileFormat,conlim,ncsize,bypass,
-                         section_name,zone_name,weir_name,geom,fmtgeom,iPart)
+                         section_name,zone_name,weir_name,geom,fmtgeom,iPart,concat)
             except Exception as e:
                raise Exception([filterMessage({'name':'copyPartition'},e,bypass)])
-         elif iFiles[k].split(';')[5][0:5] == 'PARAL':
+         elif (iFiles[k].split(';')[5][0:5] == 'PARAL' and not iFiles[k].split(';')[4][0:3] == 'LIT') or iFiles[k].split(';')[5][0:5] == 'WEIRS' and weir_name == ' ':
             if use_link:
                print( '  duplilinking: '+ path.basename(crun) )
                for n in range(ncsize):
@@ -952,11 +955,11 @@ def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_na
 
    return True
 
-def runPARTEL(partel,file,fileFormat,conlim,ncsize,bypass,section_name,zone_name,weir_name,geom,fmtgeom,iPart):
+def runPARTEL(partel,file,fileFormat,conlim,ncsize,bypass,section_name,zone_name,weir_name,geom,fmtgeom,iPart,concat):
    # TODO: You should check if the file exist and should be updated (or not)
    putFileContent('PARTEL.PAR',
                   [file,fileFormat,conlim,str(ncsize),str(iPart),
-                   section_name,zone_name,weir_name,geom,fmtgeom,''])
+                   section_name,zone_name,weir_name,geom,fmtgeom,concat,''])
    parCmd = partel.replace('<partel.log>','partel_'+file+'.log').split(';')
    mes = MESSAGES(size=10)
    for p in parCmd:
@@ -1428,15 +1431,28 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
             idx = CASFiles[name]['cas'][1][0].index("PARTITIONNEUR")
          # If the key in not in the steering file we use metis
          iPart = 1 if idx == -1 else part2int[CASFiles[name]['cas'][1][1][idx][0]]
+         #Are we gonna concatenate the output of partel or not ?
+         concat, concat_default = getKeyWord('CONCATENATE PARTEL OUTPUT',cas,dico,frgb)
+         if(concat==[]):
+             if(concat_default!=[]):
+                 concat=concat_default[0]
+             else:
+                 concat='NO'
+         else:
+             if(concat[0]=='TRUE'):
+                 concat='YES'
+             else:
+                 concat='NO'
+
          try:
             runPartition(parcmd,GLOGEO,FMTGEO,CONLIM,ncsize,
-                         options.bypass,section_name,zone_name,weir_name,iPart)
+                         options.bypass,section_name,zone_name,weir_name,iPart,concat)
          except Exception as e:
             raise Exception([filterMessage({'name':'runCAS','msg':'Could not partition the base files for the following CAS file: '+name},e,options.bypass)])
          # ~~> Copy partition for the other input files
          copyPartition(parcmd,CASFiles[name]['cas'],GLOGEO,FMTGEO,CONLIM,\
                        MODFiles[CASFiles[name]['code']]['iFS'],\
-                       ncsize,False,section_name,zone_name,weir_name,options.use_link,iPart)
+                       ncsize,False,section_name,zone_name,weir_name,options.use_link,iPart,concat)
 
          for cplage in CASFiles[name]['with']:
             CONLIM = getCONLIM(CASFiles[name]['with'][cplage]['cas'],MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'])
@@ -1445,13 +1461,13 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
             zone_name = CASFiles[name]['with'][cplage]['zone']
             weir_name = CASFiles[name]['with'][cplage]['weir']
             try:
-               runPartition(parcmd,GLOGEO,FMTGEO,CONLIM,ncsize,options.bypass,section_name,zone_name,weir_name,iPart)
+               runPartition(parcmd,GLOGEO,FMTGEO,CONLIM,ncsize,options.bypass,section_name,zone_name,weir_name,iPart,concat)
             except Exception as e:
                raise Exception([filterMessage({'name':'runCAS','msg':'Could not partition the base files for the CAS file couled with: '+name},e,options.bypass)])
             # ~~> Copy partition for the other input files
             copyPartition(parcmd,CASFiles[name]['with'][cplage]['cas'],GLOGEO,FMTGEO,CONLIM,\
                           MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'],\
-                          ncsize,False,section_name,zone_name,weir_name,options.use_link,iPart)
+                          ncsize,False,section_name,zone_name,weir_name,options.use_link,iPart,concat)
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Getting out if split only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

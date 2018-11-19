@@ -553,7 +553,8 @@ files: majus.f
 
 [hermes]
 path: <root>|sources|utils|hermes
-files: hash_table.f
+files: hermes_index_file.f
+  hash_table.f
   utils_med.F
   interface_hermes.f
   utils_cgns.F
@@ -828,12 +829,12 @@ files: declarations_sisyphe.f
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.F
-  plante.F
-  get_nodes_per_element.f
-  check_allocate.f
   write_error.f
+  plante.F
   check_call.f
   get_free_id.f
+  get_nodes_per_element.f
+  check_allocate.f
   print_header.f
   blanc2uscore.f
   extens.f

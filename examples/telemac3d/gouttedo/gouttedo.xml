@@ -16,7 +16,7 @@
       <look colour="k" />
    </deco>
    <deco xref="Mesh_H">
-      <look 
+      <look
          size="(12,12)"
          label_x='X [m]'
          fontsize_x='12'
@@ -24,13 +24,13 @@
          fontsize_y='12'
          fontsize_xticks='12'
          fontsize_yticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="Mesh_V">
-      <look 
-         author="A.REBAI" 
-         aspect="equal" 
+      <look
+         author="A.REBAI"
+         aspect="equal"
          label_x='X [m]'
          fontsize_x='12'
          label_y='Z [m]'
@@ -40,9 +40,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_0">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at initial time" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at initial time"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -57,9 +57,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_0.8">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 0.8$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 0.8$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -74,9 +74,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_1.6">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 1.6$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 1.6$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -91,9 +91,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_2.4">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 2.4$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 2.4$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -108,9 +108,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_3.2">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 3.2$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 3.2$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -125,9 +125,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_4.0">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 4.0$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 4.0$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -142,7 +142,7 @@
       />
    </deco>
    <deco xref="M_H_contour_3d">
-      <look 
+      <look
          cmap="jet"
          colorbar="True"
          colorbar_title="Water depth [m]"
@@ -167,6 +167,11 @@
        code="telemac3d" target="t3d_gouttedo.cas"
        graph_title="gouttedo parallel mode"
    />
+   <action xref="vnv_concat"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac3d" target="t3d_gouttedo_concat.cas"
+       graph_title="gouttedo parallel mode"
+   />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:T3DRES" />
@@ -188,6 +193,20 @@
       <v9 vars="mapdiff(v7,v8)" />
       <return graph_title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1.E-7])" />
+   </cast>
+   <cast xref="concat_2d" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars=":map" target="vnv_2:T3DHYD" />
+      <v11 vars=":map" target="vnv_concat:T3DHYD" />
+      <v12 vars="mapdiff(v10,v11)" />
+      <return graph_title="Comparison between sequential and parallel run."
+         fail="checkval(v12,[1.E-12])" />
+   </cast>
+   <cast xref="concat_3d" config="oneofall" time="[-1]" type="2d:">
+      <v13 vars=":map" target="vnv_2:T3DRES" />
+      <v14 vars=":map" target="vnv_concat:T3DRES" />
+      <v15 vars="mapdiff(v13,v14)" />
+      <return graph_title="Comparison between sequential and parallel run."
+         fail="checkval(v15,[1.E-12])" />
    </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

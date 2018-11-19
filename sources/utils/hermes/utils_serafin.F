@@ -67,6 +67,12 @@
         INTEGER :: TYP_BND_ELT
         INTEGER :: NPTFR
         INTEGER :: NCLI
+        !FILE ID OF THE INDEX FILE
+        INTEGER :: MESH_IDX_ID
+        INTEGER :: CLI_IDX_ID
+        !LINE NUMBER TO OUR PART IN THE CONCATENATED CLI FILE
+        INTEGER :: CLI_LINE_BEGIN
+        INTEGER :: CLI_LINE_END
       END TYPE SRF_INFO
 
       ! HASH TABLE FOR SERAFIN FILES
@@ -122,7 +128,7 @@
       SUBROUTINE IDENTIFY_ENDIAN_TYPE
 !***********************************************************************
 !
-     &(FILE_NAME,OPENMODE,ENDIAN,FILE_ID)
+     &(FILE_NAME,ENDIAN,FILE_ID)
 !
 !***********************************************************************
 ! HERMES   V7P2
@@ -155,7 +161,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_NAME      |<--| Name of the file
-!| OPENMODE       |-->| READ, READWRITE OR WRITE
 !| ENDIAN         |<->| Encoding of integer and real in the file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -163,7 +168,6 @@
 !
         INTEGER, INTENT(IN)           :: FILE_ID
         CHARACTER(LEN=*), INTENT(IN)  :: FILE_NAME
-        CHARACTER(LEN=9), INTENT(IN)  :: OPENMODE
         CHARACTER(LEN=13),INTENT(INOUT) :: ENDIAN
 !
         INTEGER(KIND=K4) :: I
@@ -233,7 +237,7 @@
       SUBROUTINE OPEN_MESH_SRF
 !***********************************************************************
 !
-     &(FILE_NAME,FILE_ID,OPENMODE,FFORMAT,IERR)
+     &(FILE_NAME,FILE_ID,OPENMODE,FFORMAT,IERR,MESH_NUMBER)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -252,33 +256,39 @@
 !+        Compiler specific directive added because not all compilers
 !+        support OPEN( CONVERT= )
 !
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_NAME      |-->| NAME OF THE FILE
 !| FILE_ID        |-->| FILE DESCRIPTOR
 !| OPENMODE       |-->| ONE OF THE FOLLOWING VALUE 'READ','READWRITE'
-!| FFORMAT        |<->| FORMAT OF THE FILE Can be modified if the user
-!|                |   |  made a mistake
+!| FFORMAT        |<->| FORMAT OF THE FILE, CAN BE MODIFIED IF THE USER
+!|                |   |  MADE A MISTAKE
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!                       THE CONCATENATED FILE  WE WANT TO ACCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+        USE HERMES_INDEX_FILE
         IMPLICIT NONE
         !
-        INTEGER, INTENT(OUT) :: FILE_ID
-        CHARACTER(LEN=9), INTENT(IN)     :: OPENMODE
-        CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
-        CHARACTER(LEN=8), INTENT(INOUT) :: FFORMAT
-        INTEGER, INTENT(OUT) :: IERR
+        INTEGER,           INTENT(OUT)   :: FILE_ID
+        CHARACTER(LEN=9),  INTENT(IN)    :: OPENMODE
+        CHARACTER(LEN=*),  INTENT(IN)    :: FILE_NAME
+        CHARACTER(LEN=8),  INTENT(INOUT) :: FFORMAT
+        INTEGER,           INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL, INTENT(IN)    :: MESH_NUMBER
         !
-        INTEGER(KIND=K8) :: MY_POS
-        INTEGER :: SRF_ID
+        INTEGER(KIND=K8) :: MY_POS, I, POS, FSIZE
+        INTEGER(KIND=K8) :: OFFSET_BEGIN, OFFSET_END
+        INTEGER(KIND=K4) :: B1, B2, IB(10), IDUM, TAG
+        INTEGER :: SRF_ID, NTIMESTEP
         CHARACTER(LEN=9) :: SRF_OPENMODE
-        INTEGER(KIND=K4) :: B1, B2, IB(10), IDUM
-        INTEGER :: NTIMESTEP
-        INTEGER(KIND=K4) :: TAG
 #if defined NO_INQUIRE_SIZE
         REAL :: TIME
 #endif
-        INTEGER(KIND=K8) :: I, POS, FSIZE
         !
         CALL GET_FREE_ID(FILE_ID)
         ! ADD A NEW FILE TO THE HASH TABLE
@@ -294,7 +304,7 @@
           SRF_OPENMODE = OPENMODE
         ENDIF
         ! Get the Endian for the file
-        CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,OPENMODE,ENDIAN,FILE_ID)
+        CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,ENDIAN,FILE_ID)
         ! OPEN THE FILE IN STREAM MODE
 #if defined NO_CONVERT_ENDIAN
         OPEN(FILE=FILE_NAME, ACTION=SRF_OPENMODE, UNIT=FILE_ID,
@@ -305,6 +315,14 @@
      &       IOSTAT=IERR)
 #endif
         CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:OPEN')
+        !
+        IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+          CALL OPEN_INDEX(FILE_NAME, SRF_OBJ_TAB(SRF_ID)%MESH_IDX_ID)
+          CALL READ_INDEX(SRF_OBJ_TAB(SRF_ID)%MESH_IDX_ID, OPENMODE,
+     &                    MESH_NUMBER, OFFSET_BEGIN, OFFSET_END)
+        ELSE
+          OFFSET_BEGIN=1
+        ENDIF
         ! IT DOES NOT MATTER IF SERAFIN IS DOUBLE PRECISION OR NOT
         SRF_OBJ_TAB(SRF_ID)%KS = 4
         ! ONLY DO THE SCAN OF THE FILE IF THE FILE IS READ ONLY
@@ -314,7 +332,7 @@
           ! EACH "SET" IS DELIMITED BETWEEN TWO 4 BYTE INTEGER
           ! INDICATING THE SIZE OF THE SET
           ! SEE COMMENT FOR TYPE SRF_INFO FOR A DESCRIPTION OF EVERY VARIABLE
-          SRF_OBJ_TAB(SRF_ID)%POS_TITLE = 1
+          SRF_OBJ_TAB(SRF_ID)%POS_TITLE = OFFSET_BEGIN
           SRF_OBJ_TAB(SRF_ID)%POS_NVAR = SRF_OBJ_TAB(SRF_ID)%POS_TITLE
      &                            + 4 + TITLE_SIZE + 4
           SRF_OBJ_TAB(SRF_ID)%POS_VARINFO = SRF_OBJ_TAB(SRF_ID)%POS_NVAR
@@ -436,6 +454,10 @@
           ! COUTING THE NUMBER OF TIME STEPS
           NTIMESTEP = 0
           IERR = 0
+          IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+            NTIMESTEP = (OFFSET_END-(SRF_OBJ_TAB(SRF_ID)%POS_DATA-1) )
+     &             /SRF_OBJ_TAB(SRF_ID)%SIZE_DATA_SET
+          ELSE
 #if defined NO_INQUIRE_SIZE
           ! Need this solution for some compilers in which inquire size
           ! is not implemented
@@ -456,12 +478,13 @@
           NTIMESTEP = INT((FSIZE - (SRF_OBJ_TAB(SRF_ID)%POS_DATA - 1) )
      &             /SRF_OBJ_TAB(SRF_ID)%SIZE_DATA_SET, KIND=K4)
 #endif
+          ENDIF
           SRF_OBJ_TAB(SRF_ID)%NTIMESTEP = NTIMESTEP
         ELSE
           ! NOT READ ONLY
           ! INTIALIZE SRF_OBJ_TAB(SRF_ID) TO ZEROS
           ! POSITION IN FILE
-          SRF_OBJ_TAB(SRF_ID)%POS_TITLE = 1
+          SRF_OBJ_TAB(SRF_ID)%POS_TITLE = OFFSET_BEGIN
           SRF_OBJ_TAB(SRF_ID)%POS_NVAR = 0
           SRF_OBJ_TAB(SRF_ID)%POS_VARINFO = 0
           SRF_OBJ_TAB(SRF_ID)%POS_IB = 0
@@ -486,6 +509,8 @@
           SRF_OBJ_TAB(SRF_ID)%NDIM = 0
           SRF_OBJ_TAB(SRF_ID)%TYP_ELT = 0
           SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0
+          SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN = 0
+          SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END = 0
           IF( FFORMAT.EQ.'SERAFIN?' ) FFORMAT = SELAFMT
         ENDIF
         ! Initialising boundary unit to the same as mesh file
@@ -498,7 +523,7 @@
       SUBROUTINE OPEN_BND_SRF
 !***********************************************************************
 !
-     &(FILE_NAME,FILE_ID,OPENMODE,IERR)
+     &(FILE_NAME,FILE_ID,OPENMODE,IERR,MESH_NUMBER)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -511,26 +536,49 @@
 !+        V7P0
 !+
 !
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_NAME      |-->| NAME OF THE BOUNDARY FILE
 !| FILE_ID        |-->| FILE DESCRIPTOR OF THE "MESH" FILE
 !| OPENMODE       |-->| ONE OF THE FOLLOWING VALUE 'READ','WRITE','READWRITE'
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!                       THE CONCATENATED FILE  WE WANT TO ACCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+        USE HERMES_INDEX_FILE
         IMPLICIT NONE
         !
-        CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
-        INTEGER,          INTENT(IN) :: FILE_ID
-        CHARACTER(LEN=9), INTENT(IN) :: OPENMODE
-        INTEGER, INTENT(OUT)         :: IERR
+        CHARACTER(LEN=*),  INTENT(IN)  :: FILE_NAME
+        INTEGER,           INTENT(IN)  :: FILE_ID
+        CHARACTER(LEN=9),  INTENT(IN)  :: OPENMODE
+        INTEGER,           INTENT(OUT) :: IERR
+        INTEGER, OPTIONAL, INTENT(IN)  :: MESH_NUMBER
         !
-        INTEGER SRF_ID
-        INTEGER :: NPTFR
+        INTEGER SRF_ID,I,NPTFR
         LOGICAL :: ISOPENED
+        CHARACTER(LEN=9) :: REAL_OPENMODE
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         CALL CHECK_CALL(IERR,'OPEN_BND_SRF:GET_OBJ')
+        !
+        REAL_OPENMODE=OPENMODE
+        SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN=1
+        IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+          !If we concatenate we need to be able to move into the file,
+          !which can only be done by reading, so we need readwrite access
+          IF(OPENMODE(1:5)=='WRITE')THEN
+            REAL_OPENMODE='READWRITE'
+          ENDIF
+          CALL OPEN_INDEX(FILE_NAME, SRF_OBJ_TAB(SRF_ID)%CLI_IDX_ID)
+          CALL READ_INDEX(SRF_OBJ_TAB(SRF_ID)%CLI_IDX_ID,OPENMODE,
+     &                    MESH_NUMBER,
+     &                    SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN,
+     &                    SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END)
+        ENDIF
         !
         ! Open the boundary file with a set id available
         ! First we check if the file is already opened
@@ -538,32 +586,47 @@
         ! so it could have been opened by another mesh before hand
         INQUIRE(FILE=FILE_NAME,OPENED=ISOPENED)
         IF(ISOPENED) THEN
-          ! Id the file is already opened get its id
-          INQUIRE(FILE=FILE_NAME,NUMBER=SRF_OBJ_TAB(SRF_ID)%NCLI)
+            INQUIRE(FILE=FILE_NAME,NUMBER=SRF_OBJ_TAB(SRF_ID)%NCLI)
         ELSE
           ! Otherwise open the file
           CALL GET_FREE_ID(SRF_OBJ_TAB(SRF_ID)%NCLI)
           OPEN(UNIT=SRF_OBJ_TAB(SRF_ID)%NCLI,FILE=FILE_NAME,
-     &         FORM='FORMATTED',ACTION=OPENMODE,IOSTAT=IERR)
+     &         FORM='FORMATTED',ACTION=REAL_OPENMODE,IOSTAT=IERR)
+          CALL CHECK_CALL(IERR,'OPEN_BND_SRF:OPEN')
         ENDIF
+        !
         ! If we are not in write only
         ! We compute the number of boundary point i.e. number of line in the file
-        IF(OPENMODE(1:5).NE.'WRITE') THEN
-          REWIND(SRF_OBJ_TAB(SRF_ID)%NCLI)
-          CALL CHECK_CALL(IERR,'OPEN_BND_SRF:OPEN')
-          NPTFR = 0
-          DO
-            READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*,IOSTAT=IERR)
-            IF (IERR.LT.0) THEN
-              ! END OF FILE REACHED
-              EXIT
-            ELSE IF (IERR.GT.0) THEN
-              ! Error during read
-              CALL CHECK_CALL(IERR,'OPEN_BND_SRF:READ')
+        IF(REAL_OPENMODE(1:5).NE.'WRITE') THEN
+          !OFFSET_END SHOULD BE SET TO -1 BY THE SET_BND SUBROUTINE WHEN
+          !WE DON'T HAVE ANY BOUNDARY OR THE FILE IS NOT CONCATENATE
+          IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+            IF(SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END >
+     &         SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN)THEN
+               NPTFR=SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END
+     &              - SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN
+            ELSE
+              NPTFR=0
             ENDIF
-            NPTFR = NPTFR + 1
-          ENDDO
-          IERR = 0
+          ELSE
+            REWIND(SRF_OBJ_TAB(SRF_ID)%NCLI)
+            DO I=1,SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN-1
+              READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*)
+            ENDDO
+            NPTFR = 0
+            DO
+              READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*,IOSTAT=IERR)
+              IF (IERR.LT.0) THEN
+                ! END OF FILE REACHED
+                EXIT
+              ELSE IF (IERR.GT.0) THEN
+                ! ERROR DURING READ
+                CALL CHECK_CALL(IERR,'OPEN_BND_SRF:READ')
+              ENDIF
+              NPTFR = NPTFR + 1
+            ENDDO
+            IERR = 0
+          ENDIF
           SRF_OBJ_TAB(SRF_ID)%NPTFR = NPTFR
         ENDIF
         RETURN
@@ -573,30 +636,40 @@
       SUBROUTINE CLOSE_BND_SRF
 !***********************************************************************
 !
-     &(FILE_ID,IERR)
+     &(FILE_ID,IERR,MESH_NUMBER)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
 !***********************************************************************
 !
 !BRIEF    CLOSES A BOUNDARY FILE
+!         IF MESH_NUMBER IS PROVIDED, THE FUNCTION WILL WRITE THE
+!         CURRENT SIZE OF THE OFFSET INTO THE INDEX FILE ASSOCIATED TO THE
+!         CONCATENATED CLI
 !
 !HISTORY  Y AUDOUIN (LNHE)
 !+        24/03/2014
 !+        V7P0
 !+
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_ID        |-->| FILE DESCRIPTOR
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!                       THE CONCATENATED FILE WE WANT TO ACCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+        USE HERMES_INDEX_FILE
         IMPLICIT NONE
         !
-        INTEGER,          INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(OUT)         :: IERR
+        INTEGER,           INTENT(IN)  :: FILE_ID
+        INTEGER,           INTENT(OUT) :: IERR
+        INTEGER, OPTIONAL, INTENT(IN)  :: MESH_NUMBER
         !
-        INTEGER SRF_ID
+        INTEGER SRF_ID, LINE_BEGIN, LINE_END
         LOGICAL ISOPENED
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
@@ -608,6 +681,14 @@
         INQUIRE(UNIT=SRF_OBJ_TAB(SRF_ID)%NCLI,OPENED=ISOPENED)
         IERR = 0
         IF(ISOPENED) THEN
+          IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+            LINE_BEGIN = SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN
+            LINE_END = SRF_OBJ_TAB(SRF_ID)%NPTFR + LINE_BEGIN
+            !
+            CALL WRITE_INDEX(SRF_OBJ_TAB(SRF_ID)%CLI_IDX_ID,
+     &                       MESH_NUMBER, LINE_BEGIN, LINE_END)
+            CLOSE(SRF_OBJ_TAB(SRF_ID)%CLI_IDX_ID)
+          ENDIF
           CLOSE(SRF_OBJ_TAB(SRF_ID)%NCLI,IOSTAT=IERR)
         ENDIF
         CALL CHECK_CALL(IERR,'CLOSE_BND_SRF:CLOSE')
@@ -617,34 +698,60 @@
       SUBROUTINE CLOSE_MESH_SRF
 !***********************************************************************
 !
-     &(FILE_ID,IERR)
+     &(FILE_ID,IERR,MESH_NUMBER)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
 !***********************************************************************
 !
 !BRIEF    CLOSES A MESH FILE
+!         IF MESH_NUMBER IS PROVIDED, THE FUNCTION WILL WRITE THE
+!         CURRENT SIZE OF THE MESH INTO THE INDEX FILE ASSOCIATED TO THE
+!         CONCATENATED MESH
 !
 !HISTORY  Y AUDOUIN (LNHE)
 !+        24/03/2014
 !+        V7P0
 !+
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
+!+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_ID        |-->| FILE DESCRIPTOR
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!                       THE CONCATENATED FILE WE WANT TO ACCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+        USE HERMES_INDEX_FILE
         IMPLICIT NONE
         !
-        INTEGER, INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(OUT) :: IERR
+        INTEGER,           INTENT(IN)  :: FILE_ID
+        INTEGER,           INTENT(OUT) :: IERR
+        INTEGER, OPTIONAL, INTENT(IN)  :: MESH_NUMBER
         !
         INTEGER SRF_ID
+        INTEGER(KIND=K8) :: OFFSET
+        LOGICAL :: ISOPEN
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_OBJ')
         !
+        !If mesh_number is present that means we should write the index
+        !at the right place in the index file
+        IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
+          INQUIRE(FILE_ID,POS=OFFSET)
+          CALL WRITE_INDEX(SRF_OBJ_TAB(SRF_ID)%MESH_IDX_ID,MESH_NUMBER,
+     &                     SRF_OBJ_TAB(SRF_ID)%POS_TITLE,OFFSET)
+        ENDIF
+        !If an index file was open with the mesh we must close it too
+        INQUIRE(UNIT=SRF_OBJ_TAB(SRF_ID)%MESH_IDX_ID, OPENED=ISOPEN)
+        IF(ISOPEN)THEN
+          CLOSE(SRF_OBJ_TAB(SRF_ID)%MESH_IDX_ID)
+        ENDIF
+
         ! Clearing id in the hash table
         HASH(SRF_ID) = 0
         ! Closing the file
@@ -676,6 +783,8 @@
         SRF_OBJ_TAB(SRF_ID)%NDIM = 0
         SRF_OBJ_TAB(SRF_ID)%TYP_ELT = 0
         SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0
+        SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN = 0
+        SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END = 0
         IF(ALLOCATED(SRF_OBJ_TAB(SRF_ID)%VAR_LIST))
      &    DEALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST)
         !
@@ -923,7 +1032,7 @@
       SUBROUTINE GET_MESH_NPOIN_SRF
 !***********************************************************************
 !
-     &(FILE_ID,TYP_ELT,NPOIN,IERR)
+     &(FILE_ID,NPOIN,IERR)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -938,7 +1047,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_ELEM       |-->| TYPE OF THE ELEMENT
 !| NPOIN          |<->| THE NUMBER OF POINTS
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -946,7 +1054,6 @@
         IMPLICIT NONE
         !
         INTEGER, INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(IN) :: TYP_ELT
         INTEGER, INTENT(OUT) :: NPOIN
         INTEGER, INTENT(OUT) :: IERR
         !
@@ -1203,7 +1310,7 @@
       SUBROUTINE GET_BND_IPOBO_SRF
 !***********************************************************************
 !
-     &(FILE_ID,TYPE_BND_ELEM,NPOIN,IPOBO,IERR)
+     &(FILE_ID,NPOIN,IPOBO,IERR)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -1219,7 +1326,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENT
 !| NPOIN          |-->| TOTAL NUMBER OF NODES
 !| IPOBO          |<->| AN ARRAY CONTAINING
 !|                |   | 1 IF A POINT IS A BOUNDARY POINT 0 OTHERWISE
@@ -1230,7 +1336,6 @@
         !
         INTEGER, INTENT(IN) :: FILE_ID
         INTEGER, INTENT(IN) :: NPOIN
-        INTEGER, INTENT(IN) :: TYPE_BND_ELEM
         INTEGER, INTENT(INOUT) :: IPOBO(NPOIN)
         INTEGER, INTENT(OUT) :: IERR
         !
@@ -1382,6 +1487,11 @@
         ENDIF
         ! Read the boundary file we only care about the connectivity
         REWIND(SRF_OBJ_TAB(SRF_ID)%NCLI)
+        !If the file is a concatenation, we need to move to the
+        !begining of our part
+        DO I=1,SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN-1
+          READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*)
+        ENDDO
         DO I=1,SRF_OBJ_TAB(SRF_ID)%NPTFR
           READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*,IOSTAT=IERR) IDUM,IDUM,IDUM,
      &                         DDUM  ,DDUM  ,DDUM,
@@ -1446,6 +1556,11 @@
         ENDIF
         ! Read the boundary file we only care about the connectivity
         REWIND(SRF_OBJ_TAB(SRF_ID)%NCLI)
+        !If the file is a concatenation, we need to move to the
+        !begining of our part
+        DO I=1,SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN-1
+          READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*)
+        ENDDO
         DO I=1,SRF_OBJ_TAB(SRF_ID)%NPTFR
           READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*,IOSTAT=IERR) IDUM,IDUM,IDUM,
      &                         DDUM  ,DDUM  ,DDUM,
@@ -1531,6 +1646,11 @@
         ! Reading the boundary file informations we only care
         ! about the boundary type li[huvt]bor
         REWIND(SRF_OBJ_TAB(SRF_ID)%NCLI)
+        !If the file is a concatenation, we need to move to the
+        !begining of our part
+        DO I=1,SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN-1
+          READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*)
+        ENDDO
         DO I=1,SRF_OBJ_TAB(SRF_ID)%NPTFR
           IF(TRAC) THEN
             READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*,IOSTAT=IERR)
@@ -1689,8 +1809,8 @@
           RETURN
         ENDIF
         DO I=1,SRF_OBJ_TAB(SRF_ID)%NVAR
-          VAR_LIST(I) = SRF_OBJ_TAB(SRF_ID)%VAR_LIST(I)(1:16)
-          UNIT_LIST(I) = SRF_OBJ_TAB(SRF_ID)%VAR_LIST(I)(17:32)
+          VAR_LIST(I) = TRIM(SRF_OBJ_TAB(SRF_ID)%VAR_LIST(I)(1:16))
+          UNIT_LIST(I) = TRIM(SRF_OBJ_TAB(SRF_ID)%VAR_LIST(I)(17:32))
         ENDDO
         !
         RETURN
@@ -1950,7 +2070,6 @@
         ! WRITING THE TITLE RECORD
         TAG = TITLE_SIZE ! 80 CHARCATERS
 
-        SRF_OBJ_TAB(SRF_ID)%POS_TITLE = 1
         MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_TITLE
         WRITE(FILE_ID,POS=MY_POS,IOSTAT=IERR) TAG,TITLE,TAG
           CALL CHECK_CALL(IERR,'SET_HEADER_SRF:WRITE')
@@ -2520,6 +2639,13 @@
         NCLI = SRF_OBJ_TAB(SRF_ID)%NCLI
         SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = TYPE_BND_ELT
         REWIND(NCLI)
+        !If the file is a concatenation, we need to move to the
+        !begining of our part
+        IF(PARTEL_CONCAT)THEN
+          DO I=1,SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN-1
+            READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*)
+          ENDDO
+        ENDIF
         DO I=1,NELEBD
           ! Write connectivity and bnoundary value the rest is set to 0.D0
           WRITE(NCLI,4000,IOSTAT=IERR) LIHBOR(I),LIUBOR(I),LIVBOR(I),

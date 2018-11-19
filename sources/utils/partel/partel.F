@@ -154,12 +154,12 @@
 !
       CHARACTER(LEN=80)  :: TITLE
       CHARACTER(LEN=32), ALLOCATABLE  :: VARIABLE(:)
-      CHARACTER(LEN=MAXLENHARD)  :: NAMECLM
+      CHARACTER(LEN=MAXLENHARD) :: NAMECLM
       CHARACTER(LEN=12)  :: FMT4
 !
       INTEGER MAX_NELEM_P
       INTEGER  MAX_NPOIN_P,MAX_N_NEIGH
-      INTEGER I, J, K, L , M, ISO, IDUM
+      INTEGER I, J, K, L, M, ISO, IDUM
       INTEGER ISEG, NTIMESTEP
 !
       REAL XSEG, YSEG
@@ -233,6 +233,10 @@
 ! #### FOR WEIRS
 !
       LOGICAL :: WITH_WEIRS
+!
+!     FOR PARTEL CONCAT
+      INTEGER :: NCLM_IDX, OFFSET_BEGIN, OFFSET_END, WRITTEN_LINES
+      CHARACTER(LEN=MAXLENHARD) :: NAMECLM_IDX
 !
 !----------------------------------------------------------------------
 !
@@ -658,7 +662,24 @@
       ENDIF
       IF (MAX_N_NEIGH.LT.NBMAXNSHARE-1) MAX_N_NEIGH = NBMAXNSHARE-1
 !
+      IF(PARTEL_CONCAT)THEN
+        IF (CODE.NE.'  ') THEN
+          NAMECLM = CODE//'PAR'//'-CONCAT'
+          NAMECLM_IDX = CODE//'PAR'//'-INDEX'
+        ELSE
+          NAMECLM = NAMECLI(1:3)//'PAR'//'-CONCAT'
+          NAMECLM_IDX = NAMECLI(1:3)//'PAR'//'-INDEX'
+        ENDIF
+        CALL GET_FREE_ID(NCLM)
+        OPEN(NCLM,FILE=NAMECLM,STATUS='UNKNOWN',FORM='FORMATTED')
+        REWIND(NCLM)
+        CALL GET_FREE_ID(NCLM_IDX)
+        OPEN(NCLM_IDX,FILE=NAMECLM_IDX,ACTION='WRITE')
+        OFFSET_BEGIN=1
+        OFFSET_END=1
+      ENDIF
       DO I=1,NPARTS
+        WRITTEN_LINES=1
 !
 !       FIRST LOOP TO COMPUTE THE NUMBER OF HALO TO ALLOCATE IFAPAR
 !
@@ -698,9 +719,11 @@
         ELSE
           NAMECLM = NAMECLI(1:3)//'PAR'//EXTENS(NPARTS-1,I-1)
         ENDIF
-        CALL GET_FREE_ID(NCLM)
-        OPEN(NCLM,FILE=NAMECLM,STATUS='UNKNOWN',FORM='FORMATTED')
-        REWIND(NCLM)
+        IF(.NOT. PARTEL_CONCAT)THEN
+          CALL GET_FREE_ID(NCLM)
+          OPEN(NCLM,FILE=NAMECLM,STATUS='UNKNOWN',FORM='FORMATTED')
+          REWIND(NCLM)
+        ENDIF
         WRITE(NCLM,*) NPTFR_P(I)
 !
 ! FILE OPENED, NOW WORK ON BOUNDARIES
@@ -771,6 +794,7 @@
 !
             WRITE (NCLM,*) COLOR(K), HASH_TABLE_GET(KNOGL,NBOR(K),I),
      &                     ISEG, XSEG, YSEG, NUMLIQ(K)
+            WRITTEN_LINES=WRITTEN_LINES+1
           ENDIF
 !
         END DO
@@ -788,6 +812,7 @@
 !
         FMT4='(I7)'
         WRITE (NCLM,*) NPTIR_P(I)
+        WRITTEN_LINES=WRITTEN_LINES+1
         IF (MAX_N_NEIGH < NBMAXNSHARE-1) MAX_N_NEIGH = NBMAXNSHARE-1
         FMT4='(   (I7,1X))'
         WRITE (FMT4(2:4),'(I3)') MAX_N_NEIGH+1
@@ -831,6 +856,7 @@
           WRITE(NCLM,FMT=FMT4)
      &      HASH_TABLE_GET(KNOGL,TEMP,I),(TAB_TMP(K)-1, K=1,MAX_N_NEIGH)
         ENDDO
+        WRITTEN_LINES=WRITTEN_LINES+NPTIR_P(I)
 !                                !
         DO J=1,NHALO(I)
           DO M=0,2
@@ -852,10 +878,22 @@
         DO K=1,NHALO(I)
           WRITE (NCLM,'(7(I9,1X))') IFAPAR(:,K)
         END DO
+        WRITTEN_LINES=WRITTEN_LINES+NHALO(I)+1
 !
-        CLOSE(NCLM)
+        IF(PARTEL_CONCAT)THEN
+          OFFSET_END=OFFSET_END+WRITTEN_LINES
+          WRITE(NCLM_IDX,*)OFFSET_BEGIN
+          OFFSET_BEGIN=OFFSET_END
+        ELSE
+          CLOSE(NCLM)
+        ENDIF
+        !
         ENDIF
       END DO
+      IF(PARTEL_CONCAT)THEN
+        CLOSE(NCLM)
+        CLOSE(NCLM_IDX)
+      ENDIF
 !
       DEALLOCATE(IFAPAR)
       DEALLOCATE(PART_P)
@@ -984,4 +1022,3 @@
 !----------------------------------------------------------------------
 !
       END SUBROUTINE PARTEL
-

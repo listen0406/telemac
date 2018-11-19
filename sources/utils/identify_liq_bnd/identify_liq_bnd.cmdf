@@ -16,18 +16,19 @@ files: bief_def.f
 [hermes]
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
+  hermes_index_file.f
   hash_table.f
   utils_med.F
   utils_cgns.F
   utils_serafin.F
   get_bnd_numbering.f
   get_mesh_date.f
-  get_data_var_list.f
   get_mesh_coord.f
   lib_vtk_io.F
   utils_vtk.F
   open_mesh.f
   get_bnd_connectivity.f
+  close_mesh.f
   get_bnd_color.f
   get_bnd_nelem.f
   get_mesh_nelem.f
@@ -39,11 +40,10 @@ files: interface_hermes.f
   get_data_nvar.f
   get_mesh_dimension.f
   get_mesh_npoin.f
+  close_bnd.f
   get_bnd_value.f
   get_mesh_connectivity.f
   open_bnd.f
-  close_mesh.f
-  close_bnd.f
 
 [identify_liq_bnd]
 path: <root>|sources|utils|identify_liq_bnd
@@ -60,7 +60,7 @@ files: declarations_special.F
   plante.F
   check_allocate.f
   get_free_id.f
-  get_nodes_per_element.f
   write_error.f
   check_call.f
+  get_nodes_per_element.f
   blanc2uscore.f
