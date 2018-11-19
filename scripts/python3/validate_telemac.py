@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
-    @brief
+"""@author TELEMAC-MASCARET Consortium
+   @brief
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/

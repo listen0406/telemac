@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
-    @brief Run the recollection step
+"""@author TELEMAC-MASCARET Consortium
+   @brief Run the recollection step
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/

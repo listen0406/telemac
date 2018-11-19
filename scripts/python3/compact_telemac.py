@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
+"""@author TELEMAC-MASCARET Consortium
 
-    @brief Genration of compacted file from sources, configuration, examples
+   @brief Genration of compacted file from sources, configuration, examples
 
 """
 # _____          ___________________________________________________

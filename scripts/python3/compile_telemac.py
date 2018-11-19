@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET CONSORTIUM
+"""@author TELEMAC-MASCARET CONSORTIUM
 
-    @brief handles the compilation of the system
+   @brief handles the compilation of the system
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/

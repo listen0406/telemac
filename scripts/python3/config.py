@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
+
+   @brief display configuration information
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/

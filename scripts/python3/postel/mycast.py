@@ -22,7 +22,7 @@ def get_kdtree(meshx, meshy, ikle):
 
 def get_mpl_tri(meshx, meshy, ikle):
     """
-    @brief
+    @brief Return neighbours and boundary segment of the mesh
     @param meshx: X coordinates
     @param meshy: Y coordinates
     @param ikle: Mesh connectivity table

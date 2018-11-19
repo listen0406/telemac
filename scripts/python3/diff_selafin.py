@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""
+"""
     @author TELEMAC-MASCARET Consortium
     @brief Reporting on differences between two SELAFIN files
 

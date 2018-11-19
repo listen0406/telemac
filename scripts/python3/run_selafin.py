@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
+"""@author TELEMAC-MASCARET Consortium
 
+   Manipulation of selafin files
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/

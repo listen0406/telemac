@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
+"""@author TELEMAC-MASCARET Consortium
 
-    @brief Run a converions of mesh files using stbtel
+   @brief Run a converions of mesh files using stbtel
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/

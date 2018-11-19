@@ -1,6 +1,6 @@
-r"""@author Sebastien E. Bourban and Noemie Durand
+"""@author Sebastien E. Bourban and Noemie Durand
 
-    @brief All the functions around the compilation
+   @brief All the functions around the compilation
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/

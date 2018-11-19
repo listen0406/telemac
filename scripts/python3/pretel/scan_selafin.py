@@ -100,11 +100,11 @@ class ScanSelafin(ChopSelafin):
         print("Number of times : {}".format(len(self.slf.tags['times'])))
         print("First time step : {}".format(self.slf.tags['times'][0]))
         print("Last time step  : {}".format(\
-                self.slf.tags['times'][len(self.slf.tags['times'])-1]))
+                self.slf.tags['times'][-1]))
         if len(self.slf.tags['times']) > 1:
             times = self.slf.tags['times']
             print("Time step       : "+ \
-            str((times[len(times)-1] - times[0]) / (len(times)-1)))
+            str((times[-1] - times[0]) / (len(times)-1)))
         else:
             print("Only one time frame")
 

@@ -173,23 +173,15 @@ def put_file_content(fle, lines):
     if len(lines) > 0:
         ibar = 0
         pbar = ProgressBar(maxval=len(lines)).start()
-        if sys.version_info[0] == 3:
-            src_file.write(bytes((lines[0].rstrip()).replace('\r', '')\
-                                                    .replace('\n\n', '\n'),
-                                 'utf-8'))
-        else:
-            src_file.write((lines[0].rstrip()).replace('\r', '')\
-                                              .replace('\n\n', '\n'))
+        src_file.write(bytes((lines[0].rstrip()).replace('\r', '')\
+                                                .replace('\n\n', '\n'),
+                             'utf-8'))
         for line in lines[1:]:
             pbar.update(ibar)
             ibar += 1
-            if sys.version_info[0] == 3:
-                src_file.write(bytes('\n'+(line.rstrip()).replace('\r', '')\
-                                                         .replace('\n\n', '\n'),
-                                     'utf-8'))
-            else:
-                src_file.write('\n'+(line.rstrip()).replace('\r', '')\
-                                                   .replace('\n\n', '\n'))
+            src_file.write(bytes('\n'+(line.rstrip()).replace('\r', '')\
+                                                     .replace('\n\n', '\n'),
+                                 'utf-8'))
         pbar.finish()
     src_file.close()
     return
@@ -210,13 +202,9 @@ def add_file_content(fle, lines):
     for line in lines[0:]:
         ibar += 1
         pbar.update(ibar)
-        if sys.version_info[0] == 3:
-            src_file.write(bytes('\n'+(line.rstrip()).replace('\r', '')\
-                                                     .replace('\n\n', '\n'),
-                                 'utf-8'))
-        else:
-            src_file.write('\n'+(line.rstrip()).replace('\r', '')\
-                                               .replace('\n\n', '\n'), 'utf-8')
+        src_file.write(bytes('\n'+(line.rstrip()).replace('\r', '')\
+                                                 .replace('\n\n', '\n'),
+                             'utf-8'))
     pbar.finish()
     src_file.close()
     return
