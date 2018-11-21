@@ -1,6 +1,6 @@
 !                    *****************
-      SUBROUTINE NOUDON
-!     *****************
+                     SUBROUTINE NOUDON
+!                    *****************
 !     
      &     (F1,NAME1FR,NAME1GB,MODE1,
      &     F2,NAME2FR,NAME2GB,MODE2,
@@ -122,8 +122,6 @@
       INTEGER :: RECORD1,RECORD2
       DOUBLE PRECISION :: TIME1,TIME2
       INTEGER :: IERR
-!     
-      INTRINSIC TRIM
 !     
 !-----------------------------------------------------------------------
 !     

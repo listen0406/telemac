@@ -100,8 +100,6 @@
       INTEGER IFF,I,I3,IPLAN
       INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
 !
-      INTRINSIC MAX
-!
 !----------------------------------------------------------------------
 !
 !     WITH CURRENT ALL FUNCTION MUST BE BUILT BEFORE INTERPOLATION

@@ -63,8 +63,6 @@
       INTEGER  IP    , JP    , JF
       DOUBLE PRECISION DTETAR, DEUKD , COEF , BETAA
 !
-      INTRINSIC SQRT,SINH,MIN
-!
 !-----------------------------------------------------------------------
 !
       DTETAR=DEUPI/FLOAT(NPLAN)

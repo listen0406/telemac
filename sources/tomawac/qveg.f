@@ -52,8 +52,6 @@
       DOUBLE PRECISION C1,CVEG,CD,NV,BV,ALFA,KH,AKH,RO,DV
       DOUBLE PRECISION AUX,NUM,DENUM,SHAKH
 !
-      INTRINSIC SQRT
-!
 !-----------------------------------------------------------------------
 !
 !     DISSIPATION COEFFICIENTS OF VEGETATION

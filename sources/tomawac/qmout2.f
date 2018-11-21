@@ -103,8 +103,6 @@
       DOUBLE PRECISION BETAO,BETAN,CPHAS,CG1,SQBSCMOUT4,BETA,DEUKD,KD
       DOUBLE PRECISION SURCMOUT4
 !
-      INTRINSIC SQRT,TANH,DBLE,SINH
-!
 !-----------------------------------------------------------------------
 !
 !     DTETAR = DEUPI/DBLE(NPLAN)

@@ -111,9 +111,6 @@
       CHARACTER(LEN=80) TITCAS
       INTEGER :: RECORD, IERR
 !
-      INTRINSIC TRIM
-!
-!
 !-----------------------------------------------------------------------
 !
       MODE(1)=MODE1

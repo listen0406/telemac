@@ -87,8 +87,6 @@
       INTEGER JP,JF,IP
       DOUBLE PRECISION C1,C2,DIREC,ALPHAN,ALPHAO,SURFREQ4
 !
-      INTRINSIC MAX,COS,EXP
-!
 !-----------------------------------------------------------------------
 !
       C1 = 1.5D-3/GRAVIT**2

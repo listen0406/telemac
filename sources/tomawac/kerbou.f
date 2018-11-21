@@ -56,8 +56,6 @@
 !
       DOUBLE PRECISION VAR1,VAR2,VAR3,VAR4,DANG
 !
-      INTRINSIC COS
-!
 !-----------------------------------------------------------------------
 !
       VAR1  = XK1**2

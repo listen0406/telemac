@@ -142,8 +142,6 @@
       INTEGER :: RECORD1,RECORD2
       INTEGER :: IERR
 !
-      INTRINSIC TRIM
-!
 !-----------------------------------------------------------------------
 !
       MODE(1)=MODE1

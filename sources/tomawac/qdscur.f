@@ -83,8 +83,6 @@
       DOUBLE PRECISION CPHAS,CG1,SQBSCMOUT4,DEUKD,KD,SURCMOUT4
       DOUBLE PRECISION AA,BB,CC
 !
-      INTRINSIC SQRT,TANH,DBLE,SINH
-!
 !-----------------------------------------------------------------------
 !
       DTETAR=1.D0/DBLE(NPLAN)

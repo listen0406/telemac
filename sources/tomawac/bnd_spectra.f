@@ -124,7 +124,7 @@
       INTEGER BC_NF,BC_NPLAN,ITRAV
       DOUBLE PRECISION BC_F1,BC_F2,BC_RAISF
       DOUBLE PRECISION F_TEMP
-      DOUBLE PRECISION, PARAMETER :: EPSILON = 1.D-6
+      DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6
 !
 !-----------------------------------------------------------------------
 ! DURING THE FIRST TIME STEP
@@ -233,7 +233,7 @@
         BC_F2=10.D10
         BC_RAISF=0.D0
         DO IPOIN=1,BC_NPOIN
-          IF((ABS(BC_X(IPOIN)).LE.EPSILON).AND.(BC_Y(IPOIN).GE.0.0))THEN
+          IF((ABS(BC_X(IPOIN)).LE.EPS).AND.(BC_Y(IPOIN).GE.0.0))THEN
             BC_NF=BC_NF+1
             F_TEMP=BC_Y(IPOIN)
             IF(F_TEMP.LT.BC_F1)THEN

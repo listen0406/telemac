@@ -79,8 +79,6 @@
       DOUBLE PRECISION DELTA1, DELTA2, DTMOIN, DTPLUS, DTETAD
       DOUBLE PRECISION APLUS , AMOIN , BPLUS , BMOIN , FPLUS , FMOIN
 !
-      INTRINSIC LOG,DBLE,INT
-!
 !=====C---------------------------------------------------C
 !  1  C COMPUTATIONS RELATED TO ANGULAR INTERPOLATION     C
 !=====C---------------------------------------------------C
