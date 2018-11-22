@@ -52,6 +52,9 @@
 \definecolor{Salmon}{RGB}{250, 128, 114}
 \definecolor{T3D}{RGB}{165, 57, 76}
 \definecolor{White}{RGB}{180, 180, 255}
+\definecolor{LightPastelPurple}{RGB}{69,61,85}
+%\definecolor{Orchid}{RGB}{85,44,84}
+%\definecolor{Wine}{RGB}{45,18,22}
 
 %----------------------------------------------------------------------------------------
 %	DEFINE CLASS OPTIONS
@@ -68,6 +71,7 @@
 \DeclareOption{Waqtel}{\colorlet{ColorBase1}{ZinnwalditeBrown}}
 \DeclareOption{Misc}{\colorlet{ColorBase1}{Salmon}}
 \DeclareOption{TelApy}{\colorlet{ColorBase1}{Corail}}
+\DeclareOption{Mascaret}{\colorlet{ColorBase1}{LightPastelPurple}}
 \newcommand{\degree}{$^\circ$}
 \DeclareOption{french}{
 	% changer titre de la table des matière
@@ -117,6 +121,10 @@
 \newcommand{\postel}{{\scshape Postel-3D}\xspace}
 \newcommand{\Special}{{\scshape Special}\xspace}
 \newcommand{\mascaret}{{\scshape Mascaret}\xspace}
+\newcommand{\casier}{{\scshape Casier}\xspace}
+\newcommand{\SARAP}{{\scshape SARAP}\xspace}
+\newcommand{\REZO}{{\scshape REZO}\xspace}
+\newcommand{\courlis}{{\scshape Courlis}\xspace}
 \newcommand{\waqtel}{{\scshape Waqtel}\xspace}
 \newcommand{\khione}{{\scshape Khione}\xspace}
 \newcommand{\tel}{{\scshape Telemac}\xspace}
