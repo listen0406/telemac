@@ -388,7 +388,7 @@
 !
 ! LOGICALS
 !
-      LOGICAL INFOGS,INFOGT,ARRET1,ARRET2,YASMH,ARRET3
+      LOGICAL INFOGS,INFOGT,YASMH
       LOGICAL CHARR_TEL,SUSP1,YAFLODEL,YAFLULIM,YAFLULIMEBE
       LOGICAL YASMO,YASIS
 !
@@ -528,6 +528,7 @@
           RETURN
         ENDIF
       ENDIF
+
 !
 !-----------------------------------------------------------------------
 !
@@ -555,6 +556,8 @@
           ENDIF
         ENDIF
       ENDIF
+      ! If pass == 2 (writing results only)
+      IF(PASS.EQ.2) GOTO 800
 !
       LT = LT + 1
 !
@@ -1692,7 +1695,7 @@
 !       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
         CALL PRERES_TELEMAC2D()
 !       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
-        IF(LEO.AND.EQUA(1:15).NE.'SAINT-VENANT VF')COMPLEO=COMPLEO-1
+        IF(LEO.AND.EQUA(1:15).NE.'SAINT-VENANT VF') COMPLEO=COMPLEO-1
 !
 !       MANAGE COUPLING PERIOD CALLS
 !
@@ -1728,6 +1731,9 @@
         CALL CONFIG_CODE(1)
 !
       ENDIF
+
+
+800   IF(PASS.EQ.1) RETURN
 !
 !=======================================================================
 !                      WRITES OUT THE RESULTS
@@ -1758,7 +1764,7 @@
           OLD_LEOPRD = LEOPRD
 !
           CALL PRERES_TELEMAC2D()
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
           CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
      &            NPOIN,T2D_FILES(T2DRES)%LU,'STD',AT,LT,
      &            LISPRD,OLD_LEOPRD,
@@ -1850,7 +1856,6 @@
 !                            TIME STEP
 !=======================================================================
 !
-! DAJ
 ! UPDATE THE ALGAE VARIABLES AT T_0 FOR THE CALCULATIONS OF THE NEXT TIME STEP
       IF(ALGAE) THEN
         CALL OS('X=Y     ',X=U_X_AV_0,Y=U_X_AV)
@@ -1865,7 +1870,6 @@
         CALL OS('X=Y     ',X=V_Y_0,Y=V_Y)
         CALL OS('X=Y     ',X=V_Z_0,Y=V_Z)
       ENDIF
-! FAJ
 !
 !=======================================================================
 !
@@ -1914,7 +1918,7 @@
 !
 !=======================================================================
 !
-      IF(PASS.NE.1) THEN
+      IF(PASS.NE.2) THEN
         IF(LISTIN) WRITE(LU,19)
 19      FORMAT(/,1X,'END OF TIME LOOP',////)
       ENDIF

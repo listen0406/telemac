@@ -20,7 +20,7 @@
    <action xref="vnv_t2d-par"
       do="mpirun -n 4 python3 gouttedo.py" code="exec"
 	    target="gouttedo.py"
-      title="Telemac2d api run of gouttedo"
+      title="Telemac2d api run of gouttedo in parallel"
    />
    <action xref="vnv_sis"
       do="python3 bosse-analyt.py" code="exec"
@@ -30,7 +30,7 @@
    <action xref="vnv_sis-par"
       do="mpirun -n 4 python3 bosse-analyt.py" code="exec"
 	    target="bosse-analyt.py"
-      title="Sisyphe api run of bosse-analyt"
+      title="Sisyphe api run of bosse-analyt in parallel"
    />
    <action xref="vnv_wac"
       do="python3 dean.py" code="exec"
@@ -40,22 +40,27 @@
    <action xref="vnv_wac-par"
       do="mpirun -n 4 python3 dean.py" code="exec"
 	    target="dean.py"
-      title="Tomawac api run of dean"
+      title="Tomawac api run of dean in parallel"
    />
    <action xref="vnv_t3d"
       do="python3 gouttedo3d.py" code="exec"
 	    target="gouttedo3d.py"
-      title="Telemac2d api run of gouttedo"
+      title="Telemac3d api run of gouttedo3d"
    />
    <action xref="vnv_t3d-par"
       do="mpirun -n 4 python3 gouttedo3d.py" code="exec"
 	    target="gouttedo3d.py"
-      title="Telemac2d api run of gouttedo"
+      title="Telemac3d api run of gouttedo3d in parallel"
    />
    <action xref="vnv_art"
       do="python3 bj78.py" code="exec"
 	    target="bj78.py"
-      title="Telemac2d api run of gouttedo"
+      title="Artemis api run of bj78"
+   />
+   <action xref="vnv_t2d-sis"
+      do="python3 conservation.py" code="exec"
+	    target="conservation.py"
+      title="Telemac2d-sisyphe api run of conservation"
    />
 
 <!-- End of Validation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

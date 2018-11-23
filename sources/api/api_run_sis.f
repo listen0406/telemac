@@ -94,21 +94,24 @@
       !PARAM INST   [IN,OUT]    THE INSTANCE
       !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
       !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
+      !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_SIS_D(INST,CODE1,CAS_FILE,DICO_FILE,IERR)
+      SUBROUTINE RUN_READ_CASE_SIS_D(INST,CODE1,CAS_FILE,DICO_FILE,
+     &                               INIT,IERR)
 !
         TYPE(INSTANCE_SIS), INTENT(INOUT) :: INST
         CHARACTER(LEN=24),  INTENT(IN) :: CODE1
         CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
         CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+        LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
 !
 !
         IERR = 0
 !
-        CALL BIEF_INIT(CODE,PATH,NCAR,.TRUE.)
+        CALL BIEF_INIT(CODE,PATH,NCAR,INIT)
 !
         TDEB = TIME_IN_SECONDS()
 !
@@ -268,6 +271,7 @@
 !
         CALL BIEF_CLOSE_FILES(CODE,INST%SIS_FILES,
      &                        INST%MAXLU_SIS,.FALSE.)
+        CALL DEALL_SISYPHE()
 !
 !
 !-----------------------------------------------------------------------

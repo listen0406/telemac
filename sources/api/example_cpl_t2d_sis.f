@@ -2,7 +2,6 @@
       USE API_INTERFACE, EX_LU => LU
       USE API_INSTANCE_SIS
       USE API_INSTANCE_T2D
-      USE API_RUN_CPL
       USE DECLARATIONS_PARTEL, ONLY : CODE
 !
 #if defined HAVE_MPI
@@ -132,7 +131,8 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!TELEMAC 2D!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         CALL RUN_SET_CONFIG_T2D(ID_T2D,LU,LNG,COMM,IERR)
 
-        CALL RUN_READ_CASE_T2D(ID_T2D,CAS_FILE_T2D,DICO_FILE_T2D,IERR)
+        CALL RUN_READ_CASE_T2D(ID_T2D,CAS_FILE_T2D,DICO_FILE_T2D,
+     &                         .TRUE.,IERR)
 
         ! Changing the name of the result file
         VARNAME = 'MODEL.RESULTFILE'
@@ -149,7 +149,8 @@
         CALL RUN_SET_CONFIG_SIS(ID_SIS,LU,LNG,COMM,IERR)
 
         CALL RUN_READ_CASE_SIS(ID_SIS,'TELEMAC2D               ',
-     &                             CAS_FILE_SIS,DICO_FILE_SIS,IERR)
+     &                         CAS_FILE_SIS,DICO_FILE_SIS,
+     &                         .FALSE.,IERR)
 
         ! Changing the name of the result file
         VARNAME = 'MODEL.RESULTFILE'

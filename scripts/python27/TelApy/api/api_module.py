@@ -344,18 +344,21 @@ class ApiModule(object):
                     print("Delwaq is not handled yet merging"\
                           "will have to be done by hand.")
 
-    def set_case(self):
+    def set_case(self, init=True):
         """
            Read the steering file and run allocation
+
+           @param init (boolean) If true calling p_init
         """
         # run_read_case
         self.logger.debug('%d: beginning run_read_case', self.rank)
         if self.name == "sis":
             self._error = self.run_read_case(self.my_id, self.code,
-                                             self.casfile, self.dicofile)
+                                             self.casfile, self.dicofile,
+                                             init)
         else:
-            self._error = self.run_read_case(self.my_id, self.casfile, \
-                                                    self.dicofile)
+            self._error = self.run_read_case(self.my_id, self.casfile,
+                                             self.dicofile, init)
         self.logger.debug('%d: ending run_read_case', self.rank)
         self._initstate = 1
 

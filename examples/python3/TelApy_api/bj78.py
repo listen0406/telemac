@@ -53,4 +53,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    print("First run passed")
     main()
+    print("Second run passed")
+    print("My work is done")

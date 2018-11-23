@@ -14,7 +14,7 @@
 !history  P TASSI, F CORDIER, S PAVAN
 !+        18/09/2018
 !+        V8P0
-!     + Deallocates memory for SANFRA                     
+!     + Deallocates memory for SANFRA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -264,6 +264,13 @@
         DEALLOCATE(FLUX_FLUSEC2)
         DEALLOCATE(VOLFLUX_FLUSEC2)
       ENDIF
+
+      ! Lecdon
+      DEALLOCATE(SOLDIS)
+      DEALLOCATE(OKCGL)
+      DEALLOCATE(OKQGL)
+      DEALLOCATE(CBOR_CLASSE)
+      DEALLOCATE(CTRLSC)
 !
 !-----------------------------------------------------------------------
 !

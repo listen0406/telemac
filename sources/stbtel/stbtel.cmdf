@@ -1,96 +1,96 @@
 [general]
 path: <root>|sources|stbtel
 module: stbtel
-liborder: special parallel damocles bief hermes stbtel
+liborder: special parallel damocles hermes bief stbtel
 name: stbtel
 
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
-  bief.f
   declarations_telemac.f
+  bief.f
   time_in_seconds.f
-  voisin.f
-  bief_eof.f
-  allblo.f
+  read_config.f
   crosfr.f
   fasp.f
+  bief_eof.f
+  voisin.f
   mxptel31.f
   mxptel.f
-  read_config.f
+  allblo.f
 
 [damocles]
 path: <root>|sources|utils|damocles
 files: declarations_damocles.f
   preval.f
-  longlu.f
-  cmd.f
-  majus.f
-  precar.f
   next.f
+  longlu.f
+  precar.f
   carlu.f
+  majus.f
   influ.f
   loglu.f
-  classe.f
-  dico.f
-  aidelu.f
-  intlu.f
+  cmd.f
   realu.f
   prev.f
+  classe.f
+  aidelu.f
+  dico.f
+  intlu.f
   damoc.f
   damocles.f
 
 [hermes]
 path: <root>|sources|utils|hermes
-files: hermes_index_file.f
-  hash_table.f
+files: hash_table.f
+  hermes_index_file.f
   utils_med.F
-  interface_hermes.f
-  utils_cgns.F
-  utils_serafin.F
-  get_bnd_numbering.f
-  lib_vtk_io.F
-  utils_vtk.F
-  set_mesh.f
-  get_data_var_list.f
-  get_data_nvar.f
-  get_mesh_nplan.f
-  open_mesh.f
-  close_mesh.f
-  get_mesh_title.f
-  get_data_ntimestep.f
-  get_mesh_l2g_numbering.f
-  set_bnd.f
-  set_header.f
-  get_mesh_nelem.f
-  get_data_value.f
-  get_mesh_coord.f
-  get_bnd_ipobo.f
-  open_bnd.f
-  get_mesh_nptir.f
-  get_mesh_date.f
-  get_mesh_npoin_per_element.f
-  get_data_time.f
-  add_data.f
-  get_bnd_connectivity.f
-  get_bnd_nelem.f
-  close_bnd.f
-  get_bnd_npoin.f
-  get_bnd_value.f
-  get_mesh_dimension.f
-  get_bnd_color.f
-  get_mesh_npoin.f
-  get_mesh_connectivity.f
   lit.F
   ecri2.f
+  interface_hermes.f
+  utils_serafin.F
+  utils_cgns.F
+  get_mesh_title.f
+  get_bnd_nelem.f
+  get_data_value.f
+  get_bnd_color.f
+  get_mesh_nptir.f
+  set_bnd.f
+  get_bnd_npoin.f
+  open_bnd.f
+  get_data_ntimestep.f
+  get_mesh_npoin.f
+  get_data_time.f
+  lib_vtk_io.F
+  utils_vtk.F
+  set_header.f
+  get_bnd_connectivity.f
+  get_mesh_connectivity.f
+  get_data_nvar.f
+  add_data.f
+  get_mesh_dimension.f
+  get_mesh_nelem.f
+  get_bnd_value.f
+  close_mesh.f
+  get_bnd_numbering.f
+  get_mesh_nplan.f
+  get_bnd_ipobo.f
+  get_mesh_l2g_numbering.f
+  close_bnd.f
+  get_mesh_npoin_per_element.f
+  set_mesh.f
+  get_data_var_list.f
+  open_mesh.f
+  get_mesh_coord.f
+  get_mesh_date.f
 
 [parallel]
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
+  p_init.F
   p_exit.F
   interface_parallel.f
   p_imax.F
-  p_init.F
 
 [special]
 path: <root>|sources|utils|special
@@ -108,48 +108,48 @@ files: declarations_special.F
 path: <root>|sources|stbtel
 files: declarations_stbtel.F
   interface_stbtel.f
-  initri.f
-  iniadc.f
-  converter.f
-  inisel.f
-  inistb.f
-  inifas.f
   point_stbtel.f
-  ranbo.f
-  lecsellim.f
+  initri.f
+  inisim.f
+  inisel.f
+  inifas.f
+  lecdon_stbtel.f
+  iniadc.f
+  dynami.f
   interp.f
-  echele.f
-  cordep.f
-  elmpb.f
-  verifs.f
-  ecrres.f
-  fill_lim.f
-  renum.f
-  remail.f
-  circul.f
-  verifi.f
-  lecsim.f
-  divise.f
-  deparr.f
-  presel.f
-  lecfon.f
-  projec.f
-  ecrsel.f
-  lecfas.f
-  elmsec.f
-  lecstb.f
-  lecsel.f
-  fm3sel.f
-  extrac.f
-  imprim.f
   lectri.f
+  deparr.f
   decoup.f
   surcon.f
-  lecadc.f
+  lecsim.f
+  circul.f
+  remail.f
+  verifi.f
+  lecfon.f
+  projec.f
+  renum.f
+  fill_lim.f
+  lecsel.f
+  imprim.f
+  presel.f
+  elmsec.f
+  ecrres.f
+  echele.f
   shufle.f
+  ranbo.f
+  verifs.f
+  lecfas.f
+  fm3sel.f
+  extrac.f
+  ecrsel.f
   writesellim.f
-  dynami.f
+  cordep.f
+  divise.f
+  elmpb.f
+  lecadc.f
+  lecstb.f
+  lecsellim.f
   stbtel.f
-  lecdon_stbtel.f
-  inisim.f
+  converter.f
+  inistb.f
   homere_stbtel.f

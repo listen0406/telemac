@@ -5,7 +5,6 @@
       USE API_INSTANCE_T3D
       USE API_INSTANCE_ART
       USE API_INSTANCE_WAC
-      USE API_RUN_CPL
       USE DECLARATIONS_PARTEL, ONLY : CODE
 !
 #if defined HAVE_MPI
@@ -161,7 +160,7 @@
             CALL RUN_SET_CONFIG_T2D(ID,LU,LNG,COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_T2D')
 
-            CALL RUN_READ_CASE_T2D(ID,CAS_FILE,DICO_FILE,IERR)
+            CALL RUN_READ_CASE_T2D(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR)
             CALL CHECK_CALL(IERR,'RUN_READ_CASE_T2D')
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
@@ -194,7 +193,7 @@
             CALL RUN_SET_CONFIG_T3D(ID,LU,LNG,COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_T3D')
 
-            CALL RUN_READ_CASE_T3D(ID,CAS_FILE,DICO_FILE,IERR)
+            CALL RUN_READ_CASE_T3D(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR)
             CALL CHECK_CALL(IERR,'RUN_READ_CASE_T3D')
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
@@ -228,7 +227,7 @@
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_SIS')
 
             CALL RUN_READ_CASE_SIS(ID,'SISYPHE                 ',
-     &                 CAS_FILE,DICO_FILE,IERR)
+     &                 CAS_FILE,DICO_FILE,.TRUE.,IERR)
             CALL CHECK_CALL(IERR,'RUN_READ_CASE_SIS')
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
@@ -261,7 +260,7 @@
             CALL RUN_SET_CONFIG_ART(ID,LU,LNG,COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_ART')
 
-            CALL RUN_READ_CASE_ART(ID,CAS_FILE,DICO_FILE,IERR)
+            CALL RUN_READ_CASE_ART(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR)
             CALL CHECK_CALL(IERR,'RUN_READ_CASE_ART')
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
@@ -294,7 +293,7 @@
             CALL RUN_SET_CONFIG_WAC(ID,LU,LNG,COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_WAC')
 
-            CALL RUN_READ_CASE_WAC(ID,CAS_FILE,DICO_FILE,IERR)
+            CALL RUN_READ_CASE_WAC(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR)
             CALL CHECK_CALL(IERR,'RUN_READ_CASE_WAC')
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'

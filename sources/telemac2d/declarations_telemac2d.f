@@ -2513,6 +2513,9 @@
 !
       DOUBLE PRECISION, ALLOCATABLE :: AVAIL(:,:,:)
 !
+      ! Criteria to stop the computation
+      LOGICAL :: ARRET1, ARRET2, ARRET3
+!
       SAVE
 !
 !     ============================================

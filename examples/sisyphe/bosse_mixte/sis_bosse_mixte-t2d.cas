@@ -1,3 +1,4 @@
+DEBUGGER = 1
 /----------------------------------------------------------------------/
 / TELEMAC-2D + SISYPHE: propagation of a bump with mixed sediments     /
 /----------------------------------------------------------------------/
@@ -6,8 +7,8 @@
 /  FILES                                                               /
 /----------------------------------------------------------------------/
 / --- GEOMETRY ---
-GEOMETRY FILE				= 'geo_bosse_mixte-t2d.slf'
-BOUNDARY CONDITIONS FILE		= 'geo_bosse_mixte-t2d.cli'
+GEOMETRY FILE				= 'geo_bosse_mixte-sis.slf'
+BOUNDARY CONDITIONS FILE		= 'geo_bosse_mixte-sis.cli'
 /
 / --- RESULTS ---
 RESULTS FILE				= 'sis_bosse_mixte-t2d.slf'
@@ -26,7 +27,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS =
 /
 MIXED SEDIMENT                         = YES
 COHESIVE SEDIMENTS                     = NON; YES
-BED LOAD                               = NO
+BED LOAD                               = YES
 SUSPENSION                             = YES
 MUD CONSOLIDATION                      = NO
 NUMBER OF SIZE-CLASSES OF BED MATERIAL = 2
@@ -74,5 +75,3 @@ SOLVER ACCURACY FOR SUSPENSION        = 1.E-10
 / END OF FILE
 /---------------------------------------------------------------------
 /
-&ETA
-

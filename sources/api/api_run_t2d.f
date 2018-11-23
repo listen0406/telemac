@@ -40,7 +40,8 @@
       PUBLIC :: RUN_READ_CASE_T2D_D
       PUBLIC :: RUN_ALLOCATION_T2D_D
       PUBLIC :: RUN_INIT_T2D_D
-      PUBLIC :: RUN_TIMESTEP_T2D_D
+      PUBLIC :: RUN_TIMESTEP_COMPUTE_T2D_D
+      PUBLIC :: RUN_TIMESTEP_RES_T2D_D
       PUBLIC :: RUN_FINALIZE_T2D_D
       SAVE
 
@@ -99,11 +100,12 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_T2D_D(INST,CAS_FILE, DICO_FILE,IERR)
+      SUBROUTINE RUN_READ_CASE_T2D_D(INST,CAS_FILE, DICO_FILE,INIT,IERR)
 !
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
         CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+        LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
 !
         CHARACTER(LEN=144) MOTCAR(INST%MAXKEYWORD)
@@ -111,7 +113,7 @@
 !
         IERR = 0
 !
-        CALL BIEF_INIT(CODE1,PATH,NCAR,.TRUE.)
+        CALL BIEF_INIT(CODE1,PATH,NCAR,INIT)
 !
 !     INITIAL TIME FOR COMPUTATION DURATION
 !
@@ -206,7 +208,7 @@
       END SUBROUTINE RUN_INIT_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN TELEMAC2D
+      !BRIEF RUN A TIMESTEP IN TELEMAC2D no writting results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
@@ -219,7 +221,7 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_TIMESTEP_T2D_D(INST,IERR)
+      SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D_D(INST,IERR)
 !
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
@@ -229,7 +231,31 @@
         INST%NIT = INST%LT
         CALL TELEMAC2D(PASS=1,ATDEP=0.D0,NITER=INST%LT,
      &                 CODE='       ',NITERORI=NIT_ORI)
-      END SUBROUTINE RUN_TIMESTEP_T2D_D
+      END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D_D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF RUN A TIMESTEP IN TELEMAC2D only writting results
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_RES_T2D_D(INST,IERR)
+!
+        TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        IERR = 0
+!
+        CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
+     &                 CODE='       ',NITERORI=NIT_ORI)
+      END SUBROUTINE RUN_TIMESTEP_RES_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF FINALIZE A TELEMAC2D RUN

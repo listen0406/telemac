@@ -10,8 +10,8 @@
 !
       MODULE API_INTERFACE
 !
-      USE API_HANDLE_ERROR
       USE API_HANDLE_VAR_T2D
+      USE API_INSTANCE_T2D
       USE API_INSTANCE_T2D
       USE API_RUN_T2D
       USE API_HANDLE_VAR_T3D
@@ -267,14 +267,16 @@
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
       !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
+      !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_T2D(ID,CAS_FILE, DICO_FILE, IERR)
+      SUBROUTINE RUN_READ_CASE_T2D(ID,CAS_FILE, DICO_FILE, INIT,IERR)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+          LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
 !
         INTEGER :: EXEC_POS
@@ -291,7 +293,7 @@
         INSTANCE_LIST_T2D(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
         CALL RUN_READ_CASE_T2D_D(INSTANCE_LIST_T2D(ID),CAS_FILE,
-     &                           DICO_FILE, IERR)
+     &                           DICO_FILE, INIT, IERR)
 !
       END SUBROUTINE RUN_READ_CASE_T2D
 !
@@ -382,6 +384,63 @@
         INTEGER,            INTENT(IN) :: ID
         INTEGER,            INTENT(OUT) :: IERR
 !
+        CALL RUN_TIMESTEP_COMPUTE_T2D(ID, IERR)
+        CALL RUN_TIMESTEP_RES_T2D(ID, IERR)
+!
+      END SUBROUTINE RUN_TIMESTEP_T2D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF RUN A TIMESTEP IN TELEMAC2D without writing results
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T2D(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_TIMESTEP_T2D',
+     &          RUN_INIT_POS,RUN_FINALIZE_POS,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL RUN_TIMESTEP_COMPUTE_T2D_D(INSTANCE_LIST_T2D(ID),IERR)
+!
+      END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF RUN A TIMESTEP IN TELEMAC2D only writing results
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_RES_T2D(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
         INTEGER :: EXEC_POS
 !
         CALL CHECK_INSTANCE_T2D(ID,IERR)
@@ -393,10 +452,9 @@
         IF(IERR.NE.0) RETURN
         INSTANCE_LIST_T2D(ID)%MYPOSITION = RUN_TIMESTEP_POS
 !
-        CALL RUN_TIMESTEP_T2D_D(INSTANCE_LIST_T2D(ID),IERR)
+        CALL RUN_TIMESTEP_RES_T2D_D(INSTANCE_LIST_T2D(ID),IERR)
 !
-      END SUBROUTINE RUN_TIMESTEP_T2D
-!
+      END SUBROUTINE RUN_TIMESTEP_RES_T2D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF FINALIZE A TELEMAC2D RUN
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1221,14 +1279,16 @@
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
       !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
+      !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_T3D(ID,CAS_FILE, DICO_FILE, IERR)
+      SUBROUTINE RUN_READ_CASE_T3D(ID,CAS_FILE, DICO_FILE, INIT, IERR)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+          LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
 !
         INTEGER :: EXEC_POS
@@ -1245,7 +1305,7 @@
         INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
         CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
-     &                           DICO_FILE, IERR)
+     &                           DICO_FILE, INIT, IERR)
 !
       END SUBROUTINE RUN_READ_CASE_T3D
 !
@@ -2149,12 +2209,14 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_SIS(ID,CODE,CAS_FILE, DICO_FILE, IERR)
+      SUBROUTINE RUN_READ_CASE_SIS(ID,CODE,CAS_FILE, DICO_FILE, INIT,
+     &                             IERR)
 !
         INTEGER,            INTENT(IN) :: ID
         CHARACTER(LEN=24),  INTENT(IN) :: CODE
         CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
         CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+        LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
 !
         INTEGER :: EXEC_POS
@@ -2171,7 +2233,7 @@
         INSTANCE_LIST_SIS(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
         CALL RUN_READ_CASE_SIS_D(INSTANCE_LIST_SIS(ID),CODE,CAS_FILE,
-     &                           DICO_FILE, IERR)
+     &                           DICO_FILE, INIT, IERR)
 !
       END SUBROUTINE RUN_READ_CASE_SIS
 !
@@ -3150,14 +3212,16 @@
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
       !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
+      !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_ART(ID,CAS_FILE, DICO_FILE, IERR)
+      SUBROUTINE RUN_READ_CASE_ART(ID,CAS_FILE, DICO_FILE, INIT,IERR)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+          LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
 !
         INTEGER :: EXEC_POS
@@ -3174,7 +3238,7 @@
         INSTANCE_LIST_ART(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
         CALL RUN_READ_CASE_ART_D(INSTANCE_LIST_ART(ID),CAS_FILE,
-     &                           DICO_FILE, IERR)
+     &                           DICO_FILE, INIT, IERR)
 !
       END SUBROUTINE RUN_READ_CASE_ART
 !
@@ -4087,14 +4151,16 @@
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
       !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
+      !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_WAC(ID,CAS_FILE, DICO_FILE, IERR)
+      SUBROUTINE RUN_READ_CASE_WAC(ID,CAS_FILE, DICO_FILE, INIT,IERR)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+          LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
 !
         INTEGER :: EXEC_POS
@@ -4111,7 +4177,7 @@
         INSTANCE_LIST_WAC(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
         CALL RUN_READ_CASE_WAC_D(INSTANCE_LIST_WAC(ID),CAS_FILE,
-     &                           DICO_FILE, IERR)
+     &                           DICO_FILE, INIT,IERR)
 !
       END SUBROUTINE RUN_READ_CASE_WAC
 !
@@ -4948,5 +5014,58 @@
         ENDIF
 !
       END SUBROUTINE GET_ERROR_MESSAGE_WAC
+!
+!***********************************************************************
+!     T2D/SIS
+!***********************************************************************
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF RUN SISYPHE IN CASE OF COUPLING : BEDLOAD VS SUSPENSION
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY R-S MOURADI (EDF R&D, LNHE)
+      !+       12/05/2016
+      !+       V7P1
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID_T2D   [IN]    THE INSTANCE
+      !PARAM ID_SIS   [IN]    THE INSTANCE
+      !PARAM IERR    [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                      ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_SIS_CPL(ID_T2D, ID_SIS, IERR)
+        INTEGER,             INTENT(IN) :: ID_T2D, ID_SIS
+        INTEGER,             INTENT(OUT) :: IERR
+
+        INTEGER CHARR_SUSP
+        TYPE(INSTANCE_T2D) :: T2D
+
+
+        IERR = 0
+        CALL CHECK_INSTANCE_T2D(ID_T2D,IERR)
+        IF(IERR.NE.0) RETURN
+        CALL CHECK_INSTANCE_SIS(ID_SIS,IERR)
+        IF(IERR.NE.0) RETURN
+
+        T2D = INSTANCE_LIST_T2D(ID_T2D)
+
+        CALL PRERES_TELEMAC2D()
+        IF(T2D%LEO.AND.T2D%EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+          T2D%COMPLEO = T2D%COMPLEO-1
+        ENDIF
+
+        CALL CHARR_OR_SUSP(ID_T2D, ID_SIS, CHARR_SUSP, IERR)
+        IF(CHARR_SUSP.EQ.1.OR.CHARR_SUSP.EQ.3) THEN
+           CALL SET_VAR_SIS(ID_T2D, ID_SIS, 1, IERR)
+           CALL RUN_TIMESTEP_SIS(ID_SIS,IERR)
+        END IF
+        IF(CHARR_SUSP.EQ.2.OR.CHARR_SUSP.EQ.3) THEN
+           CALL SET_VAR_SIS(ID_T2D, ID_SIS, 2, IERR)
+           CALL RUN_TIMESTEP_SIS(ID_SIS,IERR)
+        END IF
+        CALL SET_VAR_T2D(ID_T2D, ID_SIS, IERR)
+
+      END SUBROUTINE RUN_TIMESTEP_SIS_CPL
 
       END MODULE API_INTERFACE

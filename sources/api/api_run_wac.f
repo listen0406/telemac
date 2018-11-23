@@ -94,16 +94,17 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_WAC_D(INST,CAS_FILE, DICO_FILE,IERR)
+      SUBROUTINE RUN_READ_CASE_WAC_D(INST,CAS_FILE, DICO_FILE,INIT,IERR)
 !
         TYPE(INSTANCE_WAC), INTENT(INOUT) :: INST
         CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
         CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+        LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
 !
         IERR = 0
 !
-        CALL BIEF_INIT(CODE,PATH,NCAR,.TRUE.)
+        CALL BIEF_INIT(CODE,PATH,NCAR,INIT)
 !
 !     INITIAL TIME FOR COMPUTATION DURATION
 !
