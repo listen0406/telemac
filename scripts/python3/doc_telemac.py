@@ -327,7 +327,7 @@ use the options --validation/reference/user/release/theory to compile only one
         # all modules
         module_list = ['artemis', 'stbtel', 'sisyphe',
                        'telemac2d', 'telemac3d', 'tomawac', 'waqtel',
-                       'telapy']
+                       'telapy', 'mascaret']
     if options.misc != '':
         misc_list = options.misc.split(',')
         module_list = []
@@ -354,7 +354,7 @@ use the options --validation/reference/user/release/theory to compile only one
         # list of what to do for the module
         todo = []
         if options.validation or doall:
-            if code_name != 'telapy':
+            if code_name not in ['telapy', 'mascaret']:
                 # Building Validation LaTeX file
                 doc_dir = path.join(root, 'documentation',
                                     code_name, 'validation')
@@ -375,7 +375,7 @@ use the options --validation/reference/user/release/theory to compile only one
                                    case+'\n'
                 todo.append('validation')
         if options.reference or doall:
-            if code_name != 'telapy':
+            if code_name not in ['telapy', 'mascaret']:
                 # Path to the dictionary
                 dictionary = path.join(root, 'sources', code_name,
                                        code_name+'.dico')
@@ -394,14 +394,12 @@ use the options --validation/reference/user/release/theory to compile only one
                         options.cleanup or options.fullcleanup)
                 todo.append('reference')
         if options.user or doall:
-            # Normal Compilation of a LaTeX file
-            todo.append('user')
-        if options.release_note or doall:
-            if code_name != 'telapy':
-                todo.append('release_note')
+            if code_name not in ['mascaret']:
+                # Normal Compilation of a LaTeX file
+                todo.append('user')
         if options.theory_guide or doall:
             # theory guide only available for telemac3d
-            if code_name == 'telemac3d':
+            if code_name in ['telemac3d', 'mascaret']:
                 todo.append('theory_guide')
         for doc_type in todo:
             doc_dir = path.join(root, 'documentation',
