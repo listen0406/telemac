@@ -421,8 +421,8 @@ def errAnaly(SLs,analyFile, ErrFileName, status) :
         for i in range(npoin1d):
             SL[s].append(SLs[s].values[0][0][0][i])
 
-    xAnalytical = np.genfromtxt(analyFile, delimiter=',')[vnv_1:,0]
-    sAnalytical = np.genfromtxt(analyFile, delimiter=',')[vnv_1:,1]
+    xAnalytical = np.genfromtxt(analyFile, delimiter=',')[1:,0]
+    sAnalytical = np.genfromtxt(analyFile, delimiter=',')[1:,1]
 
     errL1 = np.zeros((nschemes))
     errL2 = np.zeros((nschemes))
@@ -500,8 +500,8 @@ def errAnalyP(SLs,analyFile, disc, ErrFileName) :
         for i in range(1,npoin1d,disc):
             SL[s].append(SLs[s].values[0][0][0][i])
 
-    tempX = np.genfromtxt(analyFile, delimiter=',')[vnv_1:,0]
-    tempSL = np.genfromtxt(analyFile, delimiter=',')[vnv_1:,1]
+    tempX = np.genfromtxt(analyFile, delimiter=',')[1:,0]
+    tempSL = np.genfromtxt(analyFile, delimiter=',')[1:,1]
 
     xAnalytical = []
     sAnalytical = []
@@ -757,10 +757,10 @@ def EnergyTime(filesNames, legend, figName, EnergyType) :
         for i in range(ntimes):
             if(EnergyType == "Kinetic"):
                 Energy[ff][i] = temp[i,1]*RHO
-        elif(EnergyType == "Potential"):
-            Energy[ff][i] = temp[i,2]*RHO
-        elif(EnergyType == "Mechanical"):
-            Energy[ff][i] = temp[i,3]*RHO
+            elif(EnergyType == "Potential"):
+                Energy[ff][i] = temp[i,2]*RHO
+            elif(EnergyType == "Mechanical"):
+                Energy[ff][i] = temp[i,3]*RHO
 
     ###########################PLOT###########################
     if(EnergyType == "Kinetic"):
@@ -870,11 +870,11 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
        <!--<myInfo3 vars="nonRegression('NonReg.txt', 'mass-small.txt', 'a', old3, new3 )" /> -->
        <!--<myInfo4 vars="nonRegression('NonReg.txt', 'mass-large.txt', 'a', old4, new4 )" /> -->
        <!-- Sequential VS Parallel -->
-       <myInfo5 vars="nonRegression('SeqPar.txt', 'mass.txt', 'w', new1, Pnew1 )" />
-       <myInfo6 vars="nonRegression('SeqPar.txt', 'mass.txt', 'a', new2, Pnew2 )" />
-       <myInfo7 vars="nonRegression('SeqPar.txt', 'mass.txt', 'a', new3, Pnew3 )" />
-       <myInfo8 vars="nonRegression('SeqPar.txt', 'mass.txt', 'a', new4, Pnew4 )" />
-       <myInfo9 vars="nonRegression('SeqPar.txt', 'mass.txt', 'a', new5, Pnew5 )" />
+       <myInfo5 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'w', new1, Pnew1 )" />
+       <myInfo6 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'a', new2, Pnew2 )" />
+       <myInfo7 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'a', new3, Pnew3 )" />
+       <myInfo8 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'a', new4, Pnew4 )" />
+       <myInfo9 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'a', new5, Pnew5 )" />
    </cast>
 
 
