@@ -491,7 +491,7 @@ A storage cell with a link in between the river cross-sections $4$ and $5$ gives
 \section{Data pre-processing}
 %-------------------------------------------------------------------------------
 
-The engine for the storage cell system requires that the area at the free surface $S(Z)$ and the associated volume $V(Z)$ are known for each free surface elevation $Z$ in a storage cell. It is therefore necessary to define the laws $S(Z)$ and $V(Z)$, which link an area and a volume to a given elevation. These laws need to be discretised, they are not continuous functions. They have a well-defined number of pairs $(S,Z)$ and $(V,Z)$ and the increment between elevations is constant (vertical discretisation). 
+The engine for the storage cell system requires that the area at the free surface $S(Z)$ and the associated volume $V(Z)$ are known for each free surface elevation $Z$ in a storage cell. It is therefore necessary to define the laws $S(Z)$ and $V(Z)$, which link an area and a volume to a given elevation. These laws need to be discretised, they are not continuous functions. They have a well-defined number of pairs $(S,Z)$ and $(V,Z)$ and the increment between elevations is constant (vertical discretisation).
 %The increment between the elevations is called vertical discretisation step.
 
 The user can enter these discretised laws $S(Z)$ and $V(Z)$ \textit{manually}, i.e. by editing directly the file holding the storage cell geometry. However, these laws are often difficult to determine. Here the user can ask that they are computed automatically by the solver, after having defined the border points and the interior points characteristic of the storage cell.
@@ -570,7 +570,7 @@ The other volumes are defined by the relationship :
 $V(i) = V(i-1) + [(S(i-1) + S(i)) / 2] \times$ vertical discretisation step
 
 \begin{table}
-\centering  
+\centering
 \caption{Summary table of the laws S(Z) and V(Z)}
 \begin{tabular}{c|c|c}
   \textbf{Elevation, Z} &\textbf{Area, S} & \textbf{Volume, V} \\
@@ -615,7 +615,7 @@ The vertical discretisation step is 1 m, the number of vertical discretisation s
 In this example, the solver determines the laws $S(Z)$ and $V(Z)$ indicated in table \ref{ExPlan}.
 
 \begin{table}
-  \centering  
+  \centering
   \caption{Example of vertical discretisation result}
   \label{ExPlan}
   \begin{tabular}{c|c|c}

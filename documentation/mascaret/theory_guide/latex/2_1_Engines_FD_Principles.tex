@@ -71,9 +71,9 @@ The dimensionless coefficient $\beta$ results from the variations of the actual 
      \beta = \frac{S}{Q^2} \int V^2 \,dS
    \end{equation}
 
-Taking into account the hypotheses described previously (see section \ref{secDef}), in a single channel we consider: $\beta = 1$, i.e. we ignore the variations of velocity within a section. However, that is not the case for a compound channel. 
+Taking into account the hypotheses described previously (see section \ref{secDef}), in a single channel we consider: $\beta = 1$, i.e. we ignore the variations of velocity within a section. However, that is not the case for a compound channel.
 
-The boundary conditions in subcritical regime usually are: 
+The boundary conditions in subcritical regime usually are:
 \begin{itemize}
  \item a discharge imposed at the upstream boundary;
  \item an elevation or, for unsteady flow a stage-discharge relationship, imposed at the downstream boundary.
@@ -267,7 +267,7 @@ In this context, the \textit{simple} solution: $J_m = J_M = J$ (see above), is e
   D_{mg} = D_m
 \end{equation}
 
-and : 
+and :
 
 \begin{equation}
   D_{Mg} = D_M
@@ -281,7 +281,7 @@ This approach allows to differentiate the roughness in the low flow channel and 
 It has been established experimentally, by studying the uniform regime
 and by identifying a law of discharge distribution of the type: $\frac{Q_m}{Q_M}$ (see \cite{UAN75},\cite{NICOLLET79}).
 
-The extrapolation to the gradually varied regime is appropriate, since this regime is defined as a succession of steady states.  
+The extrapolation to the gradually varied regime is appropriate, since this regime is defined as a succession of steady states.
 
 The approach is based on the following consideration: in a compound channel, under the conditions described above, the discharge in the low flow channel is equal to the discharge in an identical single channel multiplied by a characteristic value $A$ with : $A \in ]0,1[$.
 
@@ -307,7 +307,7 @@ And we finally obtain:
   D_{Mg}^2 = \frac{Q_{M}^2}{J} = D_{M}^2 \left ( \frac{S - A^2 S_m}{S_M}  \right ) = D_{M}^2 \left ( 1 + \frac{S_m}{S_M} ( 1 - A^2 )  \right )
 \end{equation}
 
-The generalised high flow channel conveyance is therefore equal to the high flow channel conveyance multiplied by the value : 
+The generalised high flow channel conveyance is therefore equal to the high flow channel conveyance multiplied by the value :
 
 $$
  \sqrt{1 + \frac{S_m}{S_M}(1-A^2)}
@@ -322,7 +322,7 @@ When $A = 1$, we obtain the \textit{simple} model previously introduced. The rat
 $A$ is the constant parameter of the \emph{Debord} model. It is evaluated with the relation:
 
 \begin{equation}
-  A = \frac{1-A_0}{2}\cos \left ( \frac{\pi r}{0.3} \right ) + \frac{1+A_0}{2} \quad \mbox{for} \quad r = \frac{R_M}{R_m} \in [0,0.3] 
+  A = \frac{1-A_0}{2}\cos \left ( \frac{\pi r}{0.3} \right ) + \frac{1+A_0}{2} \quad \mbox{for} \quad r = \frac{R_M}{R_m} \in [0,0.3]
 \end{equation}
 
 and :
@@ -407,8 +407,8 @@ Eventually, this approach is equivalent to considering a single bed whose roughn
 \subsection{Treatment of the storage zones}
 %...............................................................................
 
-The storage zones\footnote{Note that these are part of the cross-sections. Storage areas can also be described with storage cells. This modelling approach is described in section \ref{SectionCASIER}} 
-act on the flow by abstracting or returning some water, but this water is not included in the energy balance. Consequently, in the continuity equation the wetted section is the total section (including the storage area), while in the dynamic equation the wetted section is only the area of the active bed (low flow and high flow only). In the flow equations, the wetted section often intervenes through its derivative with respect to the elevation i.e. the surface width $L$. Similarly, it is therefore the total surface width or the active bed width that must be used, depending on the equation considered. 
+The storage zones\footnote{Note that these are part of the cross-sections. Storage areas can also be described with storage cells. This modelling approach is described in section \ref{SectionCASIER}}
+act on the flow by abstracting or returning some water, but this water is not included in the energy balance. Consequently, in the continuity equation the wetted section is the total section (including the storage area), while in the dynamic equation the wetted section is only the area of the active bed (low flow and high flow only). In the flow equations, the wetted section often intervenes through its derivative with respect to the elevation i.e. the surface width $L$. Similarly, it is therefore the total surface width or the active bed width that must be used, depending on the equation considered.
 Storage areas are ignored in steady flow simulations.
 
 The continuity equation can therefore be written as:
@@ -453,7 +453,7 @@ We consider a lateral inflow $q_l$, expressed in $m^2.s^{-1}$ (discharge per uni
 
 The flow equations are obtained from the system (\ref{masse})(\ref{qmv}) by adding $q_l$ to the second member of the continuity equation, and $k q_l V_l$ to the second member of the dynamic equation (indicating respectively the contribution of mass and momentum).
 
-The coefficient $k$ results from the fact that the contribution of momentum depends on the respective axes of the main flow and the inflow; only the velocity in the direction of the main flow needs to be taken into account. Therefore, $k$ is nil for an inflow perpendicular to the axis of the main flow, 
+The coefficient $k$ results from the fact that the contribution of momentum depends on the respective axes of the main flow and the inflow; only the velocity in the direction of the main flow needs to be taken into account. Therefore, $k$ is nil for an inflow perpendicular to the axis of the main flow,
 and $k$ is theoretically equal to 1 for an inflow with the same direction as the main flow.
 
 The standard version of \mascaret{} imposes $k = 0$, this deals with the most useful case and avoids the user to enter an additional parameter.
@@ -465,8 +465,8 @@ This modelling of inflows is therefore indicated for cases of \textit{diffuse} i
 \label{TrNd}
 %...............................................................................
 
-The equations of Saint-Venant apply only between two sections of the same reach (see also the treatment of the singularities \ref{TS}). At each junction or node in a network, it is necessary to use alternative equations. 
-These are derived from the equality of the elevations and the conservation of the discharges at the junction. 
+The equations of Saint-Venant apply only between two sections of the same reach (see also the treatment of the singularities \ref{TS}). At each junction or node in a network, it is necessary to use alternative equations.
+These are derived from the equality of the elevations and the conservation of the discharges at the junction.
 The method is described below (see figure \ref{fig:SchemConf}) on a simple example (no head losses considered), but can be generalised to a more complex situation.
 
 \begin{figure}[H]
@@ -486,7 +486,7 @@ We can establish the equations used at the junction by considering the following
  \item velocities along the axis of each branch are identical in the 3 considered sections
 % wetted sections such that the velocities along the average axis of the confluence are identical in each branch;
  \item no friction in the junction
- %no friction along the confluent. 
+ %no friction along the confluent.
 \end{itemize}
 
 We can write the Saint-Venant equations along the reach defined by section no. 1 and section no. 3 (the reach corresponding to section no. 2 being treated as lateral contribution - see the previous section \ref{TraitAp})
@@ -560,7 +560,7 @@ In practice, the conservation of discharges is always respected, however, the eq
 \subsection{Singular head losses}
 %...............................................................................
 
-In the dynamic equation, the term $J$ represents the head losses known as linear, which result from the friction on the bottom and the banks. Localised head losses, known as singular head losses, can be produced in the presence of obstacles, rapid variations of sections or junctions. 
+In the dynamic equation, the term $J$ represents the head losses known as linear, which result from the friction on the bottom and the banks. Localised head losses, known as singular head losses, can be produced in the presence of obstacles, rapid variations of sections or junctions.
 They are modeled by the mean of a term $J_s$, in addition to $J$ :
 \begin{itemize}
  \item for a widening : $J_s = \xi_1 \frac{1}{2 g}(\beta_j V_j - \beta_i V_i)^2$ with :
@@ -575,9 +575,9 @@ where $\xi_1$ and $\xi_2$ are the head losses coefficients.
 
 In the current version of \mascaret{}, the value of $\xi_1$ is a fixed constant equal to 0.3 (based on the litterature), this is valid for gradual widenings (these are automatically taken into account).
 
-The value of $\xi_2$ is set by the user and would often be chosen via a calibration. 
-A singular head loss modelled with $\xi_2$ needs to be introduced whenever the head loss does not result from a progressive widening 
-\footnote{This head loss is to be placed at the section $i = j + 1$ : in subcritical flow, with the downstream influencing the upstream, a head loss placed at the section $i$ will increase the head calculated at the section $j = i - 1$, and not reduce the head calculated at the section $i$.} 
+The value of $\xi_2$ is set by the user and would often be chosen via a calibration.
+A singular head loss modelled with $\xi_2$ needs to be introduced whenever the head loss does not result from a progressive widening
+\footnote{This head loss is to be placed at the section $i = j + 1$ : in subcritical flow, with the downstream influencing the upstream, a head loss placed at the section $i$ will increase the head calculated at the section $j = i - 1$, and not reduce the head calculated at the section $i$.}
 (sudden narrowing or widening like bridges, etc.).
 
 %...............................................................................
@@ -596,7 +596,7 @@ We assume that the singularity is located between two computational sections of 
 
 \begin{figure}[H]
  \begin{center}
-  \includegraphics[width=0.5\textwidth]{Figures/Schema_singularite.png}
+  \includegraphics[width=0.5\textwidth]{Figures/Schema_Singularite.png}
   \caption{Diagram of a singularity}
   \label{fig:SchemSing}
  \end{center}
@@ -604,7 +604,7 @@ We assume that the singularity is located between two computational sections of 
 
 The continuity equation is reduced to $Q_i = Q_j$, expressing the equality of discharge on each side of the singularity. In unsteady flow, this introduces a slight discrepancy, the volume of water being no longer rigorously conserved. However, this bias is negligible if the distance separating the two calculation sections is \textit{reasonably small}.
 
-The dynamic equation is specific to each type of singularity. Its general expression is : $f(Q, Z_{us},Z_{ds}) = 0$. 
+The dynamic equation is specific to each type of singularity. Its general expression is : $f(Q, Z_{us},Z_{ds}) = 0$.
 The function $f$ is only used in its discretised form in the solution algorithm (see section \ref{MR}).
 The equations used for each type of singularity are indicated in the following sections. A summary of the different singularities available in \mascaret{} is shown in section \ref{BilanSing}.
 
@@ -612,7 +612,7 @@ The equations used for each type of singularity are indicated in the following s
 \subsubsection{Weirs}
 %...............................................................................
 
-In the most general form, the equation for weirs (see the figures hereafter) is of the form : $Q = f(Z_{us},Z_{ds})$, the type of flow (drowned or free flow) is directly integrated in the expression of the function $f$. 
+In the most general form, the equation for weirs (see the figures hereafter) is of the form : $Q = f(Z_{us},Z_{ds})$, the type of flow (drowned or free flow) is directly integrated in the expression of the function $f$.
 $f$ is given in a discretised form with a sufficient series of triplets $(Q,Z_{us},Z_{ds})$.
 
 \begin{itemize}
@@ -628,7 +628,7 @@ $f$ is given in a discretised form with a sufficient series of triplets $(Q,Z_{u
    with $Q = Q_d = m L \sqrt{2g} (Z_{us}-Z_0)^{3/2}$ and :
    \begin{itemize}
      \item $m$ : the discharge coefficient;
-     \item $L$ : the width of the weir. 
+     \item $L$ : the width of the weir.
    \end{itemize}
 
  \item \textsf{Drowned weir}  : the discharge $Q_n$ is influenced by the downstream water level (see figure \ref{fig:Sn});
@@ -691,13 +691,13 @@ The equation for the singularity is simply the imposed upstream water level (var
 
 The equation for the singularity is a generic relation of the type : $Q = f(Z_{us})$.
 
-A relation : $Q = f(Z_{ds})$ can also be specified but it exists only to enable some specific tests because it does not make physical sense in a subcritical flow regime. 
+A relation : $Q = f(Z_{ds})$ can also be specified but it exists only to enable some specific tests because it does not make physical sense in a subcritical flow regime.
 
 %...............................................................................
 \subsection{Surcharged flow}
 %...............................................................................
 
-Sections where the flow is surcharged (e.g. under a bridge) do not require a specific treatment in the code. 
+Sections where the flow is surcharged (e.g. under a bridge) do not require a specific treatment in the code.
 This is because the cross-sections incorporate a vertical slot with negligible width (the Preissmann slot) at the top of the section. When the cross-section is surcharged, the calculated water level $Z$ is higher than the soffit (top) level of the section, and the pressure $P$ is calculated by means of the relationship : $P = \rho g Z$ .
 
 %These sections are taken into account in the geometry of the profiles. The sections under load must be topped by a vertical slot with negligible width (the Preissmann slot). If the section is indeed under load, the calculated elevation $Z$ will be greater than the obvert level of the section, and will give a value of pressure $P$ by means of the relationship : $P = \rho g Z$ .

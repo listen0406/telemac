@@ -53,8 +53,8 @@ First of all, the continuity equation is solved from the upstream (where the dis
 The equation of the water line is discretised between sections 1 and 2 in the following form :
 
 \begin{eqnarray}
-  \frac{q_l}{2 g} \left ( \beta_1 \frac{V_1}{S_1} + \beta_2 \frac{V_2}{S_2} \right ) + \frac{V_{1}^2+V_{2}^2}{4 g} \frac{\beta_2 - \beta_1}{\Delta x} + \frac{Z_2-Z_1}{\Delta x} + \nonumber \\ 
-  \frac{1}{\Delta x} \left ( \beta_2 \frac{V_{2}^2}{2 g} - \beta_1 \frac{V_{1}^2}{2 g}  \right ) + \frac{2}{\displaystyle \frac{1}{J_1}+\frac{1}{J_2}} + \nonumber \\ 
+  \frac{q_l}{2 g} \left ( \beta_1 \frac{V_1}{S_1} + \beta_2 \frac{V_2}{S_2} \right ) + \frac{V_{1}^2+V_{2}^2}{4 g} \frac{\beta_2 - \beta_1}{\Delta x} + \frac{Z_2-Z_1}{\Delta x} + \nonumber \\
+  \frac{1}{\Delta x} \left ( \beta_2 \frac{V_{2}^2}{2 g} - \beta_1 \frac{V_{1}^2}{2 g}  \right ) + \frac{2}{\displaystyle \frac{1}{J_1}+\frac{1}{J_2}} + \nonumber \\
   \frac{\zeta_1}{\Delta x} \frac{\left ( \beta_1 V_1 - \beta_2 V_2 \right ) ^2 }{2 g} + \frac{\zeta_2}{\Delta x} \beta_1 \frac{V_{1}^2}{2 g} = 0
   \label{Dyn5}
 \end{eqnarray}
@@ -147,7 +147,7 @@ Comment on the solution obtained :
 
 When scanning up and down to calculate the subcritical zones, the supercritical zones are also detected (Figure \ref{fig:PLT}). In this case the domain will be swept from upstream to downstream and, for each supercritical zone, a finite-differences discretisation scheme will be applied.
 
-The continuity equation has already been solved at the time of sweeping downstream to upstream. The discharge is known in all points of the discretisation. The equation of the water line, discretised between the section 1 and 2, is similar to equation (\ref{Dyn5}). As opposed to the treatment of subcritical zones, $Z_1$ is known and we look for $Z_2$. 
+The continuity equation has already been solved at the time of sweeping downstream to upstream. The discharge is known in all points of the discretisation. The equation of the water line, discretised between the section 1 and 2, is similar to equation (\ref{Dyn5}). As opposed to the treatment of subcritical zones, $Z_1$ is known and we look for $Z_2$.
 
 It can also be written :
 
@@ -386,7 +386,7 @@ knowing that the various terms of the dynamic equation have been linearised in t
     \alpha_{M_j} = \frac{K_M R_{M}^{2/3}}{3} \left ( 5 L_M -2 R_M \frac{\partial P_M}{\partial z} \right )_j
   \end{equation}
   \begin{equation}
-    K_{m}' = A K_m 
+    K_{m}' = A K_m
   \end{equation}
   \begin{equation}
     K_{M}' = \sqrt{1 + \frac{S_m}{S_M} (1-A^2)} K_M
@@ -416,7 +416,7 @@ knowing that the various terms of the dynamic equation have been linearised in t
    \end{equation}
  \item[*]
    \begin{equation}
-    \frac{\partial}{\partial x} \left ( \beta \frac{Q^2}{S} \right ) = F_1 + F_2 \Delta Q_i + F_3 \Delta Q_j + F_4 \Delta Z_i + F_5 \Delta Z_j 
+    \frac{\partial}{\partial x} \left ( \beta \frac{Q^2}{S} \right ) = F_1 + F_2 \Delta Q_i + F_3 \Delta Q_j + F_4 \Delta Z_i + F_5 \Delta Z_j
    \end{equation}
    \begin{equation}
      F_1 = \frac{1}{\Delta x} ( \beta_i V_i Q_i - \beta_j V_j Q_j )
@@ -462,7 +462,7 @@ The equations (\ref{CONT}) and (\ref{DYN}) lead directly to the establishment of
        L & M
     \end{array}
  \right)
- \left( 
+ \left(
     \begin{array}{c}
        \Delta Q_i \\
        \Delta Z_i
@@ -490,10 +490,10 @@ The equations (\ref{CONT}) and (\ref{DYN}) lead directly to the establishment of
  \right)
 \end{equation}
 
-where $G$,$H$,$I$,$J$,$K$,$L$,$M$,$N$,$O$ et $P$ are macro-coefficients, their expression 
+where $G$,$H$,$I$,$J$,$K$,$L$,$M$,$N$,$O$ et $P$ are macro-coefficients, their expression
 depend on the control variables, the state variables and the parameters of the model (\ref{CONT1}-\ref{CONT5}) (\ref{DYN1}-\ref{DYN5}).
 
-In the case of a single reach, the boundary conditions at the upstream and downstream ends mean that $\Delta Q_1$ and $\Delta Z_n$ are no longer unknowns, $n$ being the number of calculation sections. This corresponds to an imposed discharge at the upstream end and an imposed water level at the downstream end. The system (\ref{systm}) therefore comprises $2n-2$ equations and as many unknowns. It is expressed in the general form : 
+In the case of a single reach, the boundary conditions at the upstream and downstream ends mean that $\Delta Q_1$ and $\Delta Z_n$ are no longer unknowns, $n$ being the number of calculation sections. This corresponds to an imposed discharge at the upstream end and an imposed water level at the downstream end. The system (\ref{systm}) therefore comprises $2n-2$ equations and as many unknowns. It is expressed in the general form :
 
 \begin{equation}
  \label{eq1}
@@ -561,12 +561,12 @@ Two linear solvers are implemented in the code \REZO{}.
 
 \begin{itemize}
   \item the first one is the band solver \texttt{DGBSV} of the \texttt{LAPACK}\footnote{http://www.netlib.org/lapack/} numerical library. This solver is the default one when the problem deals with only one reach with no storage cell;
-  \item the second is a sparse solver written in %\textit{Fortran77} \texttt{Y12M}\footnote{http://www.netlib.org/y12m/}. This program was developed at %the beginning of the 1980s \cite{ZLATEV81}. It benefits from a robustness and performance proven for %the size of problems that the code \REZO{} is used for.\texttt{Y12M} is a direct solver with numerical pivoting to preserve the stability of the calculation, and the sparseness of the matrix factorised as an $L.U$ product. Using this solver is particularly simple and light because of : 
+  \item the second is a sparse solver written in %\textit{Fortran77} \texttt{Y12M}\footnote{http://www.netlib.org/y12m/}. This program was developed at %the beginning of the 1980s \cite{ZLATEV81}. It benefits from a robustness and performance proven for %the size of problems that the code \REZO{} is used for.\texttt{Y12M} is a direct solver with numerical pivoting to preserve the stability of the calculation, and the sparseness of the matrix factorised as an $L.U$ product. Using this solver is particularly simple and light because of :
 \begin{itemize}
  \item the call of a single routine and a reduced number of sources;
  \item the internal management of the renumbering to preserve the sparseness (a choice of the pivot, with a criterion of fill minimization);
  \item the matrix chaining is filled using the coordinates format $(i,j)$ for each non-zero element that is present in the line $i$ and column $j$.
-\end{itemize} 
+\end{itemize}
 
 \end{itemize}
 
@@ -663,7 +663,7 @@ $= 2 im$ equations for $2 im$ unknowns.
 The algorithm presented here is valid regardless of the network (branched or meshed) provided the following conditions are met :
 \begin{itemize}
  \item the direction of flow is known \textit{a priori} in each reach;
- \item for all extremities, the boundary condition is: 
+ \item for all extremities, the boundary condition is:
    \begin{itemize}
      \item the discharge, if it is an upstream end;
      \item the elevation, if it is a downstream end.
@@ -802,7 +802,7 @@ By differentiating between the iterations $n$ and $n+1$, we get :
 
 \begin{equation}
  \label{i1}
- \delta Q_i = ( J_{i}^{1/2} )_n \left ( \frac{\partial D_i}{\partial Z_i} \right )_n \delta Z_i 
+ \delta Q_i = ( J_{i}^{1/2} )_n \left ( \frac{\partial D_i}{\partial Z_i} \right )_n \delta Z_i
 \end{equation}
 where $n$ denotes the number of the current iteration,
 
@@ -898,7 +898,7 @@ The matrix $A$ (\ref{eq3}) describes a solution to the 1D Saint-Venant equations
     \right.
   \end{equation}
   It is therefore necessary to add to the matrix $A$ (\ref{eq3}) two rows of coefficients $+1$ and $-1$ on the level variations. The second member vector $b$ (\ref{eq2}) is supplemented with two differences of elevation.
-  
+
   \item \underline{conservation of the discharges}, the total volume of water arriving in a node is equal to the volume of all the water leaving the node :
    \begin{equation}
      Q_1 + \Delta Q_1 + Q_2 + \Delta Q_2 = Q_3 + \Delta Q_3
@@ -959,7 +959,7 @@ We note that $A_{sing}$ can be zero, but that $B_{sing}$ and $C_{sing}$ cannot b
 %...............................................................................
 
 We must determine the water elevation upstream of the singularity, knowing the discharge and the elevation downstream. The solution is therefore always very simple. In several cases (e.g. weirs of general law, a regulation, a control section), the discretisation of the law of the singularity gives the result directly. If not, the only difficulty lies with the drowned/free flow coefficient, the value of which supposes that the level upstream of the calculated object is already known.
-In that case, the upstream elevation is initially calculated by assuming a free flow regime, then, if this is not the case with the solution obtained, the upstream elevation is progressively increased until the free flow regime is verified. Note that for a weir, the head is the height above the weir for the upstream section.  
+In that case, the upstream elevation is initially calculated by assuming a free flow regime, then, if this is not the case with the solution obtained, the upstream elevation is progressively increased until the free flow regime is verified. Note that for a weir, the head is the height above the weir for the upstream section.
 
 %...............................................................................
 \subsubsection{Solution for unsteady flow}
@@ -1018,7 +1018,7 @@ This modification is a trick that remains a numerical option since the version $
 
 Initially, the Preissmann scheme cannot deal with the shallow water equations when a critical condition occurs because of a ill-posed problem \cite{MESELHE97}.
 
-At the subcritical-supercritical transition, the system is locally underdeterminated because of only one forward characteristic on the correponding cross-section. On the contrary at the supercritical-subcritical transition, 
+At the subcritical-supercritical transition, the system is locally underdeterminated because of only one forward characteristic on the correponding cross-section. On the contrary at the supercritical-subcritical transition,
 the system is overdeterminated because of three forward characteristics instead of two.
 
 Some authors have proposed modifications of the Preissmann scheme in order to deal with supercritical flows with a small Froude number \cite{KUTIJA02}\cite{JOHNSON02}.
@@ -1031,7 +1031,7 @@ These modifications are not straightforward and cannot be competitive in compari
 
 The goal of the modification (and that only concerns the code \REZO{}) is to avoid to deal with a critical condition when the water flow is speeding up.
 
-Thereby this not exactly the equation (\ref{qmv}) that is solved with a consistent discresitation scheme but an altered form where the convection term is multiplied by a weighting coefficient $\alpha$. 
+Thereby this not exactly the equation (\ref{qmv}) that is solved with a consistent discresitation scheme but an altered form where the convection term is multiplied by a weighting coefficient $\alpha$.
 
 \begin{equation}
  \frac{\partial}{\partial x}\left( {\beta \frac{Q^2}{S}} \right) \rightarrow \alpha \times \frac{\partial}{\partial x}\left( {\beta \frac{Q^2}{S}} \right)
@@ -1048,7 +1048,7 @@ The chosen formula est a regular function \cite{GUINOT10} :
 \begin{equation}
    \alpha = max(0,1-F_{r}^{2})
 \end{equation}
- 
+
 The attenuation of the convection term begins early with this formula.
 
 \begin{figure}[H]
@@ -1056,7 +1056,7 @@ The attenuation of the convection term begins early with this formula.
   \includegraphics[width=0.8\textwidth]{Figures/Atten_Alpha.png}
   \caption{Coefficient $\alpha$ as a function of the Froude number}
  \end{center}
-\end{figure} 
+\end{figure}
 
 With this simplification, the code \REZO{} is limited in its field of application: the subcritical flows.
 This improves the robustness in various situations. In return, the fast phenomena are not represented. They are replaced by the calculation of a dummy water level that has no physical reality.

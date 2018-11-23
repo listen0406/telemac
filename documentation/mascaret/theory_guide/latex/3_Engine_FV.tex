@@ -39,7 +39,7 @@ In the third part \ref{ModelCplx}, the more complex physical developments are pr
 
 The flow in a river can generally be considered as one-dimensional, i.e. the function of only one variable of space, the curvilinear abscissa $x$ of the river channel.
 
-The variables of the flow are therefore the discharge $Q$ and the wetted section $S$, functions of $x$ and of time $t$, and defined in each of the vertical sections of the river. 
+The variables of the flow are therefore the discharge $Q$ and the wetted section $S$, functions of $x$ and of time $t$, and defined in each of the vertical sections of the river.
 
 To obtain the equations of Saint-Venant starting from the equations of Navier-Stokes, it is supposed that the angle between the bottom and the horizontal is always small. Nevertheless, in practical application, we also need to compute zones with very strong slopes, but of limited extent.
 
@@ -180,7 +180,7 @@ with :
 \end{equation}
 
 \begin{equation}
- F = \left ( 
+ F = \left (
     \begin{array}{c}
     Q \\
     \\
@@ -190,7 +190,7 @@ with :
 \end{equation}
 and :
 \begin{equation}
- B = \left ( 
+ B = \left (
     \begin{array}{c}
     0 \\
     \\
@@ -213,7 +213,7 @@ and :
 The system (\ref{SVT3}) is hyperbolic. The jacobian matrix of $F$ : $\left ( \frac{\partial F}{\partial W} \right )_x$  admits two real and distinct eigenvalues : $\lambda^+$ et $\lambda^-$ :
 
 \begin{equation}
- \left ( \frac{\partial F}{\partial W} \right )_x = \left ( 
+ \left ( \frac{\partial F}{\partial W} \right )_x = \left (
     \begin{array}{c c}
     0 & 1\\
     \\
@@ -298,7 +298,7 @@ At the point where the characteristics meet, two values of $f^-$ (for a $C^-$ sh
 
 \begin{figure}[H]
  \begin{center}
-  \includegraphics[width=\textwidth]{Figures/3Carac.png} 
+  \includegraphics[width=\textwidth]{Figures/3Carac.png}
   \caption{Example of a $C^+$ shock}
  \end{center}
 \end{figure}
@@ -363,7 +363,7 @@ The relations thereby obtained are the jump conditions (these are also sometimes
 
 \begin{figure}[H]
  \begin{center}
-  \includegraphics[width=\textwidth]{Figures/Vitesse.png}
+  \includegraphics[width=\textwidth]{Figures/vitesse.png}
   \caption{Celerity of the hydraulic jump}
  \end{center}
 \end{figure}
@@ -401,12 +401,12 @@ The system to solve is as follows :
   \begin{array}{l}
    W = (S,Q) \\
    \\
-   \frac{\partial W}{\partial t} + \frac{\partial F(W,x)}{\partial x} = B(x,W) \qquad (x,t) \in [a,b] \times [0,T] 
+   \frac{\partial W}{\partial t} + \frac{\partial F(W,x)}{\partial x} = B(x,W) \qquad (x,t) \in [a,b] \times [0,T]
   \end{array}
  \right.
 \end{equation}
 
-with : 
+with :
 
 \begin{equation}
  F(x,W) = \left ( \begin{array}{c}
@@ -486,7 +486,7 @@ find $W_h(S_h,Q_h) \in \underline{W}_h$ such as :
  \int_{t_n}^{t_{n+1}} \int_{a}^{b} \left ( \frac{\partial W_h}{\partial t} + \frac{\partial F(x,W_h)}{\partial x} \right ) \Psi_h \, dx \, dt = 0 \qquad \forall \Psi_h \in \underline{W}_h
 \end{equation}
 
-Each function $\Psi_h$ of $\underline{W}_h$ is determined in a unique way by : 
+Each function $\Psi_h$ of $\underline{W}_h$ is determined in a unique way by :
 
 \begin{equation}
  \Psi_h = \sum_{i=1}^n \Psi (a_i)\phi_i
@@ -596,7 +596,7 @@ The Riemann problem is therefore equivalent to the following linearised problem 
 
 with : $\tilde A(x_{i+1/2},W_g,W_d) = A(x_{i+1/2},\tilde W)$
 
-The solution of the linear problem (\ref{sysW2}) will allow the Roe scheme to be fully explicited. 
+The solution of the linear problem (\ref{sysW2}) will allow the Roe scheme to be fully explicited.
 
 \begin{CommentBlock}{Comment :}
 The Roe matrix is evaluated at the interface $x_{i+1/2}$.
@@ -669,7 +669,7 @@ In the same way $A^+$, $A^-$ et $|A|$ are defined by :
   \begin{array}{l}
    A^{+}  = X \Lambda^{+} X^{-1} \\
    A^{-}  = X \lambda^{-} X^{-1} \\
-   |A| = X |\lambda| X^{-1} 
+   |A| = X |\lambda| X^{-1}
 \end{array}
  \right.
 \end{equation}
@@ -681,7 +681,7 @@ The Roe flux therefore takes the following form :
                       &   & + \frac{1}{2} \left | \tilde{A}(x_{i+1/2},W_g,W_d) \right | (W_d -W_g) \nonumber \\
  & = & F(x_{i+1/2},W_d) - \tilde{A}^+ (x_{i+1/2},W_d,W_g) (W_d - W_g) \nonumber \\
  & = & F(x_{i+1/2},W_g) + \tilde{A}^- (x_{i+1/2},W_d,W_g) (W_d - W_g) \nonumber \\
- & & 
+ & &
 \end{eqnarray}
 
 From the definition of the flux, the scheme is completely defined. This scheme is first-order in space and time.  Moreover, this scheme is stable if the Courant number is less than 1.
@@ -724,7 +724,7 @@ We recall that the problem to solve, detailed in section \ref{ESVTcons} (the St-
   \begin{array}{l}
    W = (S,Q) \\
   \\
-   \frac{\partial W}{\partial t} + \frac{\partial F(W,x)}{\partial x} = B(x,W) \quad (x,t) \in [a,b] \times [0,T] 
+   \frac{\partial W}{\partial t} + \frac{\partial F(W,x)}{\partial x} = B(x,W) \quad (x,t) \in [a,b] \times [0,T]
 \end{array}
  \right.
 \end{equation}
@@ -779,7 +779,7 @@ Therefore, the Roe flux takes the following form :
                       &   & + \frac{1}{2} \left | \tilde{A}(x_{i+1/2},W_g,W_d) \right | (W_d -W_g) \nonumber \\
  & = & F(x_{i+1/2},W_d) - \tilde{A}^+ (x_{i+1/2},W_d,W_g) (W_d - W_g) \nonumber \\
  & = & F(x_{i+1/2},W_g) + \tilde{A}^- (x_{i+1/2},W_d,W_g) (W_d - W_g) \nonumber \\
- & & 
+ & &
 \end{eqnarray}
 
 This is a first-order scheme in space and in time. It is stable under the following CFL condition :
@@ -993,7 +993,7 @@ Using a classical finite volume discretisation, the problem can then be written 
  W_{j}^{n+1} = W_{j}^n - \frac{\Delta t}{\Delta x}(F_{j+1/2}^n - F_{j-1/2}^n) + \int_{\Delta t} \int_{\Delta x} B(x,W^n) \,dxdt
 \end{equation}
 
-The problem becomes: how to discretise the term 
+The problem becomes: how to discretise the term
 \begin{equation}
  \int_{\Delta t} \int_{\Delta x} B(x,W^n) \,dxdt \nonumber
 \end{equation}
@@ -1209,7 +1209,7 @@ As introduced in previous sections, this term can be expressed in the form  $-g 
  J = \frac{Q|Q|}{K^2 S^2 R_{h}^{4/3}}
 \end{equation}
 
-$\Longrightarrow$ Explicit computation of the friction 
+$\Longrightarrow$ Explicit computation of the friction
 
 Initially the representation of friction is upwinded following the method described earlier. This term is therefore by design discretised at the interface; each variable is then computed as the average of the two cells to which the interface belong.
 
@@ -1319,7 +1319,7 @@ Both characteristics come from inside the domain. No extra information is requir
 The following table summarises the scenarios described above.
 
 \begin{table}[h]
-\centering  
+\centering
 \caption{Type of flow and upstream/downstream boundary conditions}
 \begin{tabular}{c|c|c}
   &\textbf{Subcritical} & \textbf{Supercritical} \\
@@ -1614,7 +1614,7 @@ A new method has been developed to model confluences. A detailed description can
 
 It can be assumed that the 2D Saint-Venant equations replace the 1D equations to represent the flow locally, at and around the junction. It can then be considered that the total domain (main valley + tributary) is the overlap of two sub-domains, where the first sub-domain consists in three 1D reaches (the one-dimensional Saint-Venant equations are supposed to be valid in this case) and where the second sub-domain is the zone around the junction (the two-dimensional equations are supposed to be valid in that case). Modelling the confluence therefore amounts to performing a 1D-2D coupling between the two sub-domains. The 2D Saint-Venant equations are solved using a finite volume module equivalent to that used in 1D (Roe scheme). This module has numerical schemes similar to those used in \mascaret{}. This last point together with the fact that such schemes are explicit has the advantage of facilitating the coupling procedure.
 
-A two-dimensional model usually requires a fine discretisation of the geometry. For flood wave studies, it would not be practical to create a local 2D model for every tributary in a valley, with detailed representation of the geometry and a fine mesh. A simple tool that automate this process is considered as the best approach. 
+A two-dimensional model usually requires a fine discretisation of the geometry. For flood wave studies, it would not be practical to create a local 2D model for every tributary in a valley, with detailed representation of the geometry and a fine mesh. A simple tool that automate this process is considered as the best approach.
 This is why it was decided that the one-dimensional software generates automatically the 2D domain representative of the confluence and the associated mesh. A 12 cells mesh is created by default.
 
 \begin{figure}[H]
@@ -1985,7 +1985,7 @@ The Saint-Venant equations are obtained from the Navier-Stokes equations by maki
   \item uniform distribution of speeds in the vertical.
 \end{itemize}
 
-Let us start from the equations of Euler with 2 dimensions $(x,z)$ to eliminate the constraint of hydrostatic pressure, where $z$ represents the vertical axis and $x$ the horizontal axis. For the purpose of simplicity, friction is neglected. 
+Let us start from the equations of Euler with 2 dimensions $(x,z)$ to eliminate the constraint of hydrostatic pressure, where $z$ represents the vertical axis and $x$ the horizontal axis. For the purpose of simplicity, friction is neglected.
 
 \begin{eqnarray}
 \frac{\partial u}{\partial x} + \frac{\partial w}{\partial z} & = & 0 \label{eq:NS_2d1}\\
@@ -1997,7 +1997,7 @@ with : $t> t_0, \quad x \in \mathbb{R}$  and $\quad Z_b(x) \leq z \leq Z(x,t)$
 
 $Z(x,t)$ represents the free surface elevation, $\mathbf{u}=(u,w)^T$ is the velocity vector and $p$ the pressure.
 
-The water depth is : $h = Z - Z_b$. 
+The water depth is : $h = Z - Z_b$.
 
 The bed elevation $Z_b$ varies with the curvilinear coordinate $x$ of the river.
 
@@ -2009,7 +2009,7 @@ The bed elevation $Z_b$ varies with the curvilinear coordinate $x$ of the river.
 %  \end{center}
 % \end{figure}
 
-The system of equations (\ref{eq:NS_2d1}) to (\ref{eq:NS_2d3}) is supplemented by the following boundary conditions. If $n_s$ is the normal to the free surface and $n_b$ the normal to the bed surface : 
+The system of equations (\ref{eq:NS_2d1}) to (\ref{eq:NS_2d3}) is supplemented by the following boundary conditions. If $n_s$ is the normal to the free surface and $n_b$ the normal to the bed surface :
 
 \begin{equation}
  n_s = \frac{1}{\displaystyle  \sqrt{1 + \left( \frac{\partial z}{\partial x}\right)^2} }  \left( \begin{array}{c} -\frac{\partial z}{\partial x}\\ \\ 1 \end{array} \right)
@@ -2031,7 +2031,7 @@ The boundary condition at the free surface is a traditional kinematic condition 
 -w_s = 0
 \label{eq:free_surf}
 \end{equation}
-where subscript $s$ indicates the value of the variable at the free surface.  
+where subscript $s$ indicates the value of the variable at the free surface.
 
 %...............................................................................
 \subsubsection{At the bottom}
@@ -2052,7 +2052,7 @@ The notations here are the same as those introduced in the previous section abou
  Q(x,t) & = & S(x,t)\bar{u}(x,t)
 \end{eqnarray}
 
-Integration along the vertical of the continuity equation (\ref{eq:NS_2d1}), with the boundary conditions defined by (\ref{eq:free_surf}) and (\ref{eq:bottom}), gives : 
+Integration along the vertical of the continuity equation (\ref{eq:NS_2d1}), with the boundary conditions defined by (\ref{eq:free_surf}) and (\ref{eq:bottom}), gives :
 
 \begin{equation}
   \frac{\partial{S}}{\partial{t}}+\frac{\partial{Q}}{\partial{x}}=0 \label{eq:STV_1d1}\\
@@ -2096,10 +2096,10 @@ If the expression for the vertical velocity component is incorporated in the ter
 \begin{equation}
   D =\int_{l_{1}}^{l_{2}}\int_{Z_{b}}^{Z(t)}\left(\int_{z}^{Z(t)}\frac{\partial^2{w}}{\partial{x}\partial{t}}dz+\left.\frac{\partial{Z(t)}}{\partial{x}}\frac{\partial{w}}{\partial{t}}\right|_s\right)dzdy
 \end{equation}
- 
+
 This relation is further developed when replacing the vertical velocity component by its expression (\ref{expw}).
 
-\begin{eqnarray} 
+\begin{eqnarray}
   D & = & -\frac{1}{2}\int_{l_{1}}^{l_{2}}\int_{Z_{b}}^{Z(t)}\left[{h}^2-{(z-Z_f)}^2\right]dzdy\frac{\partial^3{\bar{u}}}{\partial{{x}^2}\partial{t}} \\
     & + & 2\int_{l_{1}}^{l_{2}}\int_{Z_{b}}^{Z(t)}(Z-z)\frac{\partial{Z_f}}{\partial{x}}dzdy\frac{\partial^2{\bar{u}}}{\partial{x}\partial{t}} \nonumber \\
     & + & \int_{l_{1}}^{l_{2}}\int_{Z_{b}}^{Z(t)}(Z-z)\frac{\partial^2{Z_f}}{\partial^2{x}}dzdy\frac{\partial{\bar{u}}}{\partial{t}}\nonumber \\ & + & \int_{l_{1}}^{l_{2}}\int_{Z_{b}}^{Z(t)}h\frac{\partial{Z}}{\partial{x}}dzdy\frac{\partial^2{\bar{u}}}{\partial{x}\partial{t}}\nonumber \\
@@ -2112,7 +2112,7 @@ Not all the above terms are taken into account in the transcritical engine of \m
 -\frac{1}{2}\int_{l_{1}}^{l_{2}}\int_{Z_{b}}^{Z(t)}\left[{h}^2-{(z-z_f)}^2\right]dzdy\frac{\partial^3{\bar{u}}}{\partial{{x}^2}\partial{t}}
 \end{equation}
 
-The double integral is expressed as follows : 
+The double integral is expressed as follows :
 \begin{eqnarray}
 &&=\int_{Z_{b}}^{Z(t)}\left(\int_{l_{1}(z)}^{l_{2}(z)}\left[h^2-(z-Z_f)^2dy\right]dy\right)dz\\
 &&=h^2\int_{Z_{b}}^{Z(t)}L(z)dz-\int_{Z_{b}}^{Z(t)}\left((z-Z_f)^2\right)L(z)dz\\
@@ -2125,7 +2125,7 @@ The following term is added to the momentum equation of the Saint-Venant system 
 
 \begin{equation}
   \left(h^2S(x,t)-\int_{Z_{b}}^{Z(t)}\left((z-Z_f)^2\right)L(z)dz\right)\frac{\partial^3{\bar{u}}}{\partial{{x}^2}\partial{t}}
-\end{equation} 
+\end{equation}
 
 The system of the Saint-Venant equations in 1D, for a real geometry, and accounting for the principal hydrostatic terms, can be written as below, when the advective terms are neglected in the expression of the pressure derivative with respect to $z$ (this assumption is justified with an asymptotic development, see \cite{BRISTEAU11}).
 
@@ -2151,11 +2151,11 @@ The prediction step corresponds to the traditional Saint-Venant equations and pr
 
 It is assumed that the computational domain is discretised with $I$ nodes $x_i$.
 
-$C_i$ is the cell of length $\Delta x_i=x_{i+1/2}-x_{i-1/2}$ with $x_{i+1/2}=(x_i+x_{i+1})/2$. 
+$C_i$ is the cell of length $\Delta x_i=x_{i+1/2}-x_{i-1/2}$ with $x_{i+1/2}=(x_i+x_{i+1})/2$.
 $X_i$ represents the average value of $X$ in cell $i$.
 
 For the temporal discretisation, $t^n = \sum_{k < n} \Delta t^k$ where the time step $\Delta t^k$ is specified later on with a CFL condition.
-The conservative part of the equations is computed with the finite volume numerical scheme used for transcritical flows. This conservative part also includes the source terms (bottom gradient and friction). 
+The conservative part of the equations is computed with the finite volume numerical scheme used for transcritical flows. This conservative part also includes the source terms (bottom gradient and friction).
 
 For clarity, the general structure of an explicit finite volume scheme is reminded below :
 
@@ -2180,14 +2180,14 @@ where $u_i=\frac{Q_i}{S_i}$. $\left(\frac{\partial{u}}{\partial{x}}\right)_{i\mp
 \end{equation}
 
 All the terms in $n+1$ and those in $n$ are grouped, this gives a tridiagonal matrix to be solved.
-The unknown of the system is the vector $(Q,S)^T$, given by the prediction step. 
+The unknown of the system is the vector $(Q,S)^T$, given by the prediction step.
 
 
 %...............................................................................
 \subsubsection{Boundary conditions}
 %...............................................................................
 
-In a non-hydrostatic situation, boundary conditions are required for terms such as : 
+In a non-hydrostatic situation, boundary conditions are required for terms such as :
 $$\frac{\partial^2 \overline{u}}{\partial x^2}\quad\mbox{and}\quad\frac{\partial \overline{u}}{\partial x}$$
 
 Since there are no natural conditions, it is assumed that :
