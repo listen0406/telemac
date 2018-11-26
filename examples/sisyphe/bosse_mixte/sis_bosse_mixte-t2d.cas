@@ -7,8 +7,8 @@ DEBUGGER = 1
 /  FILES                                                               /
 /----------------------------------------------------------------------/
 / --- GEOMETRY ---
-GEOMETRY FILE				= 'geo_bosse_mixte-sis.slf'
-BOUNDARY CONDITIONS FILE		= 'geo_bosse_mixte-sis.cli'
+GEOMETRY FILE				= 'geo_bosse_mixte-t2d.slf'
+BOUNDARY CONDITIONS FILE		= 'geo_bosse_mixte-t2d.cli'
 /
 / --- RESULTS ---
 RESULTS FILE				= 'sis_bosse_mixte-t2d.slf'
