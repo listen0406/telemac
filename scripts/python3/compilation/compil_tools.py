@@ -629,7 +629,7 @@ def mycopy(src, dst):
     """
     if path.exists(dst):
         remove(dst)
-    shutil.copy2(src, dst)
+    shutil.copy(src, dst)
 
 def get_api_incs_flags():
     """
