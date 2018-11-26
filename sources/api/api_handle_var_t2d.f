@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_T2D=51
+        INTEGER, PARAMETER :: NB_VAR_T2D=54
         CHARACTER(LEN=T2D_VAR_LEN),ALLOCATABLE :: VNAME_T2D(:)
         CHARACTER(LEN=T2D_INFO_LEN),ALLOCATABLE :: VINFO_T2D(:)
 !
@@ -105,6 +105,10 @@
           VALEUR = INST%MSL
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FAIR') THEN
           VALEUR = INST%FAIR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
+          VALEUR = INST%H0%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
+          VALEUR = INST%T%ADR(INDEX1)%P%R(INDEX2)
         ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -177,6 +181,10 @@
           INST%MSL = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FAIR') THEN
           INST%FAIR = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
+          INST%H0%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
+          INST%T%ADR(INDEX1)%P%R(INDEX2) = VALEUR
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -249,6 +257,9 @@
           VALEUR(1:INST%CHESTR%DIM1) = INST%CHESTR%R(1:INST%CHESTR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
           VALEUR(1:SIZE(INST%DEBIT)) = INST%DEBIT(1:SIZE(INST%DEBIT))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
+          VALEUR(1:SIZE(INST%H0%R)) =
+     &     INST%H0%R(1:SIZE(INST%H0%R))
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -321,6 +332,9 @@
           INST%CHESTR%R(1:INST%CHESTR%DIM1) = VALEUR(1:INST%CHESTR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
           INST%DEBIT(1:SIZE(INST%DEBIT)) = VALEUR(1:SIZE(INST%DEBIT))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
+          INST%H0%R(1:SIZE(INST%H0%R)) =
+     &     VALEUR(1:SIZE(INST%H0%R))
         ! <set_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -524,6 +538,8 @@
           VALEUR = INST%SIS%PERCOU
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           VALEUR = INST%BND_TIDE(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTRAC') THEN
+          VALEUR = INST%NTRAC
         ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -587,6 +603,8 @@
           INST%NPTIR = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           INST%BND_TIDE(INDEX1)=VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTRAC') THEN
+          INST%NTRAC = VALEUR
         ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -927,6 +945,11 @@
           DIM1 = INST%MESH%NACHB%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.KNOLG') THEN
           DIM1 = INST%MESH%KNOLG%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
+          DIM1 = INST%H0%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
+          DIM1 = INST%T%N
+          DIM2 = INST%T%ADR(1)%P%DIM1
         ! <get_var_size>
         ENDIF
 !
@@ -1318,6 +1341,24 @@
           NDIM = 1
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 2
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTRAC') THEN 
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1508,6 +1549,15 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.EQUATION'
           VINFO_T2D(I) = 'NAME OF THE EQUATION USED'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.INIT_DEPTH'
+          VINFO_T2D(I) = 'INITIAL DEPTH'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.TRACER'
+          VINFO_T2D(I) = 'TRACERS VALUE'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.NTRAC'
+          VINFO_T2D(I) = 'NUMBER OF TRACERS'
           ! <set_var_list>
           IF(I.NE.NB_VAR_T2D) THEN
             IERR = INCREASE_NB_VAR_T2D_ERROR

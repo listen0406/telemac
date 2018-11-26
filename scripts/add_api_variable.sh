@@ -95,6 +95,74 @@ function write_set {
 
   sed -i "/$tag/i $text" $api_handle${module}.f
 }
+###
+# Write information into the get_array function
+###
+function write_get_array {
+
+  # specific treatment for bief_obj
+  if [[ $var_type == 'bief_double' ]]; then
+    real_type="double"
+    real_inst_name="$var_inst_name%R"
+  elif [[ $var_type == 'bief_integer' ]]; then
+    real_type="integer"
+    real_inst_name="$var_inst_name%I"
+  else
+    real_type="$var_type"
+    real_inst_name="$var_inst_name"
+  fi
+
+  if [[ $real_type == 'string' || $real_type == 'boolean' ]]; then
+    return 0
+  fi
+
+  if [[ $var_ndim == '1' ]]; then
+    range="1:SIZE(INST%$real_inst_name)"
+  else
+    return 0
+  fi
+
+  text="\        ELSE IF(TRIM(VARNAME).EQ.'$var_name') THEN\n          VALEUR($range) =\n     &     INST%$real_inst_name($range)"
+
+  tag="! <get_${real_type}_array>"
+
+  sed -i "/$tag/i $text" $api_handle${module}.f
+}
+
+###
+# Write information into the set function
+###
+function write_set_array {
+
+  # specific treatment for bief_obj
+  if [[ $var_type == 'bief_double' ]]; then
+    real_type="double"
+    real_inst_name="$var_inst_name%R"
+  elif [[ $var_type == 'bief_integer' ]]; then
+    real_type="integer"
+    real_inst_name="$var_inst_name%I"
+  else
+    real_type="$var_type"
+    real_inst_name="$var_inst_name"
+  fi
+
+  if [[ $real_type == 'string' || $real_type == 'boolean' ]]; then
+    return 0
+  fi
+
+  if [[ $var_ndim == '1' ]]; then
+    range="1:SIZE(INST%$real_inst_name)"
+  else
+    return 0
+  fi
+
+
+  text="\        ELSE IF(TRIM(VARNAME).EQ.'$var_name') THEN\n          INST%$inst_name($range) = \n     &    VALEUR($range)"
+
+  tag="<set_${real_type_array}_array>"
+
+  sed -i "/$tag/i $text" $api_handle${module}.f
+}
 
 ###
 # Write information into the get_var_size function
@@ -237,13 +305,25 @@ function add_instance {
 
 function add_variable {
 
+  echo "Adding $var_name in $module"
   write_get
+  echo " -> $? write_get"
   write_set
+  echo " -> $? write_set"
   write_size
+  echo " -> $? write_size"
   write_type
+  echo " -> $? write_type"
   write_help
+  echo " -> $? write_help"
   increase_nvar
+  echo " -> $? increas_nvar"
   add_instance
+  echo " -> $? add_instance"
+  write_get_array
+  echo " -> $? write_get_array"
+  write_set_array
+  echo " -> $? write_set_array"
 
 }
 #Returns incorrect lines
