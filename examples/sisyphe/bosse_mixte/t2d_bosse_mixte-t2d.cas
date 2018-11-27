@@ -1,4 +1,3 @@
-DEBUGGER = 1
 /----------------------------------------------------------------------/
 / TELEMAC-2D + SISYPHE: propagation of a bump with mixed sediments     /
 /----------------------------------------------------------------------/
@@ -22,8 +21,8 @@ RESULTS FILE				= 'r2d_bosse_mixte-t2d.slf'
 /----------------------------------------------------------------------/
 /
 TITLE                   = 'Propagation of a bump with mixed sediments'
-LISTING PRINTOUT PERIOD                 = 1
-GRAPHIC PRINTOUT PERIOD                 = 1
+LISTING PRINTOUT PERIOD                 = 500
+GRAPHIC PRINTOUT PERIOD                 = 500
 VARIABLES FOR GRAPHIC PRINTOUTS         = 'U,V,H,S,B,US,Q,L'
 /
 /----------------------------------------------------------------------/
@@ -32,7 +31,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS         = 'U,V,H,S,B,US,Q,L'
 /
 INITIAL TIME SET TO ZERO                = YES
 TIME STEP			        = 0.10
-NUMBER OF TIME STEPS                    = 50
+NUMBER OF TIME STEPS                    = 5000
 /
 /----------------------------------------------------------------------/
 /  COUPLING WITH SISYPHE                                               /

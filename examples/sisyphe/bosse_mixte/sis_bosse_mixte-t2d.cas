@@ -1,4 +1,3 @@
-DEBUGGER = 1
 /----------------------------------------------------------------------/
 / TELEMAC-2D + SISYPHE: propagation of a bump with mixed sediments     /
 /----------------------------------------------------------------------/
@@ -27,7 +26,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS =
 /
 MIXED SEDIMENT                         = YES
 COHESIVE SEDIMENTS                     = NON; YES
-BED LOAD                               = YES
+BED LOAD                               = NO
 SUSPENSION                             = YES
 MUD CONSOLIDATION                      = NO
 NUMBER OF SIZE-CLASSES OF BED MATERIAL = 2
