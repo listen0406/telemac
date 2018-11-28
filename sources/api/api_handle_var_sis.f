@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: SIS_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_SIS=34
+        INTEGER, PARAMETER :: NB_VAR_SIS=35
         CHARACTER(LEN=SIS_VAR_LEN),ALLOCATABLE :: VNAME_SIS(:)
         CHARACTER(LEN=SIS_INFO_LEN),ALLOCATABLE :: VINFO_SIS(:)
 !
@@ -284,7 +284,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.MPM') THEN
           VALEUR = INST%MPM
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
-          VALEUR = INST%AC(INDEX1)
+           VALEUR = INST%AC(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+          VALEUR = INST%XWC(INDEX1)   
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           VALEUR = INST%XKV
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.KSPRATIO') THEN
@@ -375,7 +377,9 @@
           INST%MPM = VALEUR
           INST%MPM_ARAY%R(:) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
-          INST%AC(INDEX1) = VALEUR
+           INST%AC(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+          INST%XWC(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           INST%XKV = VALEUR
           INST%CSF_SABLE = 1 - VALEUR
@@ -743,7 +747,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.D50') THEN
            DIM1 = SIZE(INST%D50)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
-          DIM1 = SIZE(INST%AC)   
+           DIM1 = SIZE(INST%AC)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+           DIM1 = SIZE(INST%XWC)   
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
           DIM1 = INST%E%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Z') THEN
@@ -855,7 +861,11 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
-          NDIM = 1  
+          NDIM = 1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
@@ -997,6 +1007,9 @@
           I = I + 1
           VNAME_SIS(I) = 'MODEL.SHIELDS'
           VINFO_SIS(I) = 'SHIELDS PARAMETER'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.XWC'
+          VINFO_SIS(I) = 'SETTLING VELOCITY'
           I = I + 1
           VNAME_SIS(I) = 'MODEL.EVOLUTION'
           VINFO_SIS(I) = 'EVOLUTION OF BED'
