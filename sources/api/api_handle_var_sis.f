@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: SIS_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_SIS=36
+        INTEGER, PARAMETER :: NB_VAR_SIS=38
         CHARACTER(LEN=SIS_VAR_LEN),ALLOCATABLE :: VNAME_SIS(:)
         CHARACTER(LEN=SIS_INFO_LEN),ALLOCATABLE :: VINFO_SIS(:)
 !
@@ -298,7 +298,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETA') THEN
           VALEUR = INST%BETA2
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
-          VALEUR = INST%ALPHA
+           VALEUR = INST%ALPHA
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          VALEUR = INST%CS%ADR(INDEX1)%P%R(INDEX2)
         ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -394,7 +396,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETA') THEN
           INST%BETA2 = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
-          INST%ALPHA = VALEUR
+           INST%ALPHA = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          INST%CS%ADR(INDEX1)%P%R(INDEX2) = VALEUR   
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -462,7 +466,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CURRENTSTEP') THEN
           VALEUR = INST%LT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CPL_PERIOD') THEN
-          VALEUR = INST%TEL%PERICOU
+           VALEUR = INST%TEL%PERICOU
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NSICLA') THEN
+          VALEUR = INST%NSICLA
         ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -514,7 +520,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           INST%LIEBOR%I(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
-          INST%NIT = VALEUR
+           INST%NIT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NSICLA') THEN
+          INST%NSICLA = VALEUR
         ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -801,6 +809,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           DIM1 = INST%MESH%IKLE%DIM1
           DIM2 = INST%MESH%IKLE%DIM2
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          DIM1 = INST%CS%N
+          DIM2 = INST%CS%ADR(1)%P%DIM1
         ! <get_var_size>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -973,6 +984,18 @@
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           NDIM = 2
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 2
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NSICLA') THEN 
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1116,6 +1139,12 @@
           I = I + 1
           VNAME_SIS(I) = 'MODEL.GEOMETRYFILE'
           VINFO_SIS(I) = 'GEOMETRY FILE OF THE CASE'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.CONCENTRATION'
+          VINFO_SIS(I) = 'CONCENTRATION AT TIME N'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.NSICLA'
+          VINFO_SIS(I) = 'NUMBER OF SIZE-CLASSES OF BED MATERIAL'
           ! <set_var_list>
           IF(I.NE.NB_VAR_SIS) THEN
             IERR = INCREASE_NB_VAR_SIS_ERROR
