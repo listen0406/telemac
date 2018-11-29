@@ -71,8 +71,8 @@ TYPE = CARACTERE
 INDEX = 7
 MNEMO = 'NOMFOR'
 SUBMIT = 'INUTILE;INUTILE;FACUL;ASC;LIT;FORTRAN'
-DEFAUT = 'DEFAUT'
-DEFAUT1 = 'DEFAUT'
+DEFAUT = ''
+DEFAUT1 = ''
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
 NIVEAU = 1
@@ -1499,3 +1499,30 @@ AIDE = 'Nom du fichier contenant les parametres bivalves AED2 du calcul
 QE a realiser.'
 AIDE1 = 'Name of the file containing AED2 bivalve parameters of the WAQ
 computation.'
+
+NOM = 'PROCESSEURS PARALLELES'
+NOM1 = 'PARALLEL PROCESSORS'
+TYPE = INTEGER
+INDEX = 49
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'NCSIZE'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'INITIALISATION';'GLOBAL'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INITIALIZATION';'GLOBAL'
+NIVEAU = 1
+AIDE =
+'NOMBRE DE PROCESSEURS EN CALCUL PARALLELE
+0 : 1 machine, compilation sans bibliotheque de parallelisme
+1 : 1 machine, compilation avec bibliotheque de parallelisme
+2 : 2 processeurs ou machines en parallele
+etc...'
+AIDE1 =
+'NUMBER OF PROCESSORS FOR PARALLEL PROCESSING
+0 : 1 machine, compiling without parallel library
+1 : 1 machine, compiling with a parallel library
+2 : 2 processors or machines in parallel
+etc....'
+/

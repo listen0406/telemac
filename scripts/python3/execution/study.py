@@ -5,12 +5,11 @@ from config import CFGS
 from os import path, mkdir, sep, chdir
 from time import localtime, strftime
 
-from execution.parser_keywords import scan_dico, get_io_files_submit, \
-                                      get_key_word, set_key_value
-from execution.process import process_cas, process_lit, process_config, \
+from execution.telemac_cas import TelemacCas
+from execution.process import process_lit, process_config, \
                               process_executable, check_para_tilling, \
                               process_ecr, process_artnim
-from execution.get import get_mpi_cmd, get_glogeo, get_conlim, get_partel_cmd, \
+from execution.get import get_mpi_cmd, get_glogeo, get_partel_cmd, \
                           get_hpc_cmd, get_hpc_depend, get_gretel_cmd, \
                           get_partitionner
 from execution.run import run_partition, run_code, run_recollection
@@ -37,48 +36,39 @@ class Study(object):
             raise Exception(\
                  "Could not find your steering file {}".format(steering_file))
         self.steering_file = steering_file
+        self.case_dir = path.dirname(path.realpath(self.steering_file))
+        self.working_dir = ''
         self.code_name = code_name
+        self.sortie_file = ''
+        self.exe_name = ''
+        self.run_cmd = ''
+        self.mpi_cmd = ''
+        self.par_cmd = ''
+
 
         # Getting configuration information
         self.cfgname = CFGS.cfgname
         self.cfg = CFGS.configs[CFGS.cfgname]
 
         # Searching for the dictionary associated with the steering case
-        dico_file = path.join(self.cfg['MODULES'][self.code_name]['path'],
-                              self.code_name+'.dico')
-        if not path.exists(dico_file):
+        self.dico_file = path.join(self.cfg['MODULES'][self.code_name]['path'],
+                                   self.code_name+'.dico')
+        if not path.exists(self.dico_file):
             raise Exception(\
-                'could not find the dictionary file: {}'.format(dico_file))
-
-        frgb, dico = scan_dico(dico_file)
-        input_files, out_files = get_io_files_submit(frgb, dico)
-
-        # ~~> mod_files avoids duplication of dico parsing
-        self.mod_files = {code_name:{'frgb':frgb,
-                                     'in_files':input_files,
-                                     'out_files':out_files,
-                                     'dico':dico}}
+                'could not find the dictionary file: {}'.format(self.dico_file))
 
         # ~~> processing steegin file
-        cas, self.lang, self.ncsize = process_cas(\
-                self.steering_file,
-                self.mod_files[code_name]['dico'],
-                self.mod_files[code_name]['frgb'])
-
-        casdir = path.dirname(path.realpath(self.steering_file))
-        self.cas = {'code':code_name, 'cas':cas, 'dir':casdir}
+        self.cas = TelemacCas(self.steering_file, self.dico_file)
 
         # parsing informations for coupled modules steering files
-        cplages, defaut = get_key_word(\
-                'COUPLING WITH',
-                self.cas['cas'],\
-                self.mod_files[self.cas['code']]['dico'],\
-                self.mod_files[self.cas['code']]['frgb'])
+        cplages = self.cas.get('COUPLING WITH', '').split(',')
 
         self.ncnode = 1
         self.nctile = 1
+        self.ncsize = self.cas.get('PARALLEL PROCESSORS', default=1)
+        self.lang = self.cas.lang
 
-        self.cas['with'] = {}
+        self.cpl_cases = {}
 
         #/!\ having done the loop this way it will not check for DELWAQ
         cpl_codes = []
@@ -89,17 +79,9 @@ class Study(object):
 
         for code in cpl_codes:
             # ~~~~ Extract the CAS File name ~~~~~~~~~~~~~~~~~~~~~~~
-            cas_name_cpl, defaut = get_key_word(\
-                      code.upper()+' STEERING FILE',
-                      self.cas['cas'],
-                      self.mod_files[self.cas['code']]['dico'],
-                      self.mod_files[self.cas['code']]['frgb'])
-            # TODO: is that really possible ? not setting cas_name_cpl
-            if cas_name_cpl == []:
-                cas_name_cpl = defaut[0]
-            else:
-                cas_name_cpl = cas_name_cpl[0].strip("'\"")
-            cas_name_cpl = path.join(self.cas['dir'],
+            cas_name_cpl = self.cas.get(\
+                      code.upper()+' STEERING FILE')
+            cas_name_cpl = path.join(self.case_dir,
                                      cas_name_cpl)
 
             if not path.isfile(cas_name_cpl):
@@ -108,41 +90,21 @@ class Study(object):
                      'msg':'missing coupling CAS file for '+code+': '+\
                            cas_name_cpl}])
 
-            # ~~~~ Read the DICO File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            if code not in self.mod_files:
-                dico_file_plage = path.join(self.cfg['MODULES'][code]['path'],
-                                            code+'.dico')
-                if not path.exists(dico_file_plage):
-                    raise Exception([\
-                         {'name':'get_dico',
-                          'msg':'could not find the DICO file: '+\
-                                dico_file_plage}])
-                frgb_plage, dico_plage = scan_dico(dico_file_plage)
-                in_files_plage, out_files_plage = \
-                        get_io_files_submit(frgb_plage, dico_plage)
-
-                self.mod_files.update(\
-                        {code:{'frgb':frgb_plage,
-                               'in_files':in_files_plage,
-                               'out_files':out_files_plage,
-                               'dico':dico_plage}})
-
             # ~~ Read the coupled CAS File ~~~~~~~~~~~~~~~~~~~~~~~~~
-            cas_plage, _, _ = process_cas(\
-                    cas_name_cpl,
-                    self.mod_files[code]['dico'],
-                    self.mod_files[code]['frgb'])
+            dico_file_plage = path.join(self.cfg['MODULES'][code]['path'],
+                                        code+'.dico')
+            cas_plage = TelemacCas(cas_name_cpl, dico_file_plage)
 
-            self.cas['with'].update({
-                cas_name_cpl:{'code':code,
-                              'cas':cas_plage}})
+            self.cpl_cases[code] = cas_plage
 
         # ~~> structural assumptions
-        self.pbin = path.join(self.cfg['root'], 'builds', self.cfgname, 'bin')
-        self.pobj = self.cfg['MODULES'][self.code_name]['path'].replace(\
+        self.bin_path = path.join(self.cfg['root'], 'builds',
+                                  self.cfgname, 'bin')
+        self.obj_path = self.cfg['MODULES'][self.code_name]['path'].replace(\
                path.join(self.cfg['root'], 'sources'),
                path.join(self.cfg['root'], 'builds', self.cfgname, 'obj'))
-        self.plib = path.join(self.cfg['root'], 'builds', self.cfgname, 'lib')
+        self.lib_path = path.join(self.cfg['root'], 'builds',
+                                  self.cfgname, 'lib')
 
         self.set_working_dir(working_dir)
         self.set_exe()
@@ -158,27 +120,24 @@ class Study(object):
         """
         # ~~> default temporary directory name
         # /!\ includes date/time in the name
-        tmp_dir = self.cas['dir']+sep+\
+        tmp_dir = self.case_dir+sep+\
                   path.basename(self.steering_file) + '_' + \
                   strftime("%Y-%m-%d-%Hh%Mmin%Ss", localtime())
         wdir = tmp_dir
-        self.cas['wir'] = wdir
-        self.cas['wrt'] = False
-        self.cas['sortie'] = tmp_dir
+        self.working_dir = wdir
+        self.sortie_file = wdir
         # ~~> user defined directory name
         if working_dir_name != '':
-            wdir = path.join(self.cas['dir'], working_dir_name)
-            self.cas['wir'] = wdir
+            wdir = path.join(self.case_dir, working_dir_name)
+            self.working_dir = wdir
 
     def create_working_dir(self):
         """
         Creates the working_dir for the study
         """
-        wdir = self.cas['wir']
         # ~~> dealing with the temporary directory
-        if not path.exists(wdir):
-            mkdir(wdir)
-            self.cas['wrt'] = True
+        if not path.exists(self.working_dir):
+            mkdir(self.working_dir)
 
     def set_ncsize(self, ncsize, ncnode, nctile):
         """
@@ -205,18 +164,10 @@ class Study(object):
             ncsize = 0
         # ~~ Forces keyword if parallel ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         # /!\ in case of multiple CAS files, you have to have the same ncsize
-        parall_key = \
-          'PROCESSEURS PARALLELES' if self.lang == 1 else 'PARALLEL PROCESSORS'
-        self.cas['cas'] = \
-            set_key_value(parall_key, self.cas['cas'],
-                          self.mod_files[self.cas['code']]['frgb'],
-                          ncsize)
+        self.cas.set('PARALLEL PROCESSORS', ncsize)
         # Adding in coupled cas file as well
-        for code in self.cas['with']:
-            tmp = self.mod_files[self.cas['with'][code]['code']]['frgb']
-            set_key_value(parall_key,
-                          self.cas['with'][code]['cas'],
-                          tmp, ncsize)
+        for code in self.cpl_cases:
+            self.cpl_cases[code].set('PARALLEL PROCESSORS', ncsize)
         self.ncsize = ncsize
 
     def fill_working_dir(self, use_link=False):
@@ -226,41 +177,26 @@ class Study(object):
         @param use_link (boolean) If True making link instead of copy
         """
         # >>> Placing yourself where the CAS File is
-        chdir(self.cas['dir'])
+        chdir(self.case_dir)
         # >>> Copy INPUT files into wdir
-        # TODO: Handle section, weirs, zones differently via get ?
-        # Would allow to remove dico and frgb arguments of process_lit
-        section_name, zone_name, weir_name = process_lit(\
-            self.cas['cas'],
-            self.mod_files[self.cas['code']]['in_files'],
-            self.cas['wir'],
+        process_lit(\
+            self.cas,
+            self.case_dir,
             self.ncsize,
-            self.cas['wrt'],
-            self.mod_files[self.cas['code']]['dico'],
-            self.mod_files[self.cas['code']]['frgb'],
+            self.working_dir,
             use_link)
         # Adding section name to CAS file information as the coupled
         # module might have sections and zones as well
-        self.cas['section'] = section_name
-        self.cas['zone'] = zone_name
-        self.cas['weir'] = weir_name
 
-        for cplage in self.cas['with']:
-            cas_cpl = self.cas['with'][cplage]
-            section_name, zone_name, weir_name = process_lit(\
-                cas_cpl['cas'],
-                self.mod_files[cas_cpl['code']]['in_files'],
-                self.cas['wir'],
+        for cas_cpl in self.cpl_cases.values():
+            process_lit(\
+                cas_cpl,
+                self.case_dir,
                 self.ncsize,
-                self.cas['wrt'],
-                self.mod_files[cas_cpl['code']]['dico'],
-                self.mod_files[cas_cpl['code']]['frgb'],
+                self.working_dir,
                 use_link)
-            self.cas['with'][cplage]['section'] = section_name
-            self.cas['with'][cplage]['zone'] = zone_name
-            self.cas['with'][cplage]['weir'] = weir_name
         # >>> Placing yourself into the wdir
-        chdir(self.cas['wir'])
+        chdir(self.working_dir)
         # >>> Creating LNG file
         process_config(self.lang)
 
@@ -286,33 +222,28 @@ class Study(object):
         # >>> Parallel execution configuration
         mpi = mpicmd
         # ~~> filling in the blanks
-        mpi = mpi.replace('<wdir>', self.cas['wir'])
-        self.cas['mpi'] = mpi
+        mpi = mpi.replace('<wdir>', self.working_dir)
+        self.mpi_cmd = mpi
 
     def set_exe(self):
         """
         Set the name of the executable of the study
         """
-        dico = self.mod_files[self.cas['code']]['dico']
-        frgb = self.mod_files[self.cas['code']]['frgb']
-        value, _ = get_key_word('FORTRAN FILE', self.cas['cas'], dico, frgb)
-
         ext = self.cfg['SYSTEM']['sfx_exe']
+        user_fortran = self.cas.get("FORTRAN FILE")
         # If we have a user_fortran
-        if value != []:
-            user_fortran = value[0].strip("'\"")
-            use_file = 'out_'+path.basename(path.splitext(user_fortran)[0])+ext
-
-            exe_name = path.join(self.cas['wir'], use_file)
+        if user_fortran != '':
+            use_file = 'out_user_fortran'+ext
+            exe_name = path.join(self.working_dir, use_file)
         else:
-            exe_file = path.join(self.pbin, self.code_name+ext)
+            exe_file = path.join(self.bin_path, self.code_name+ext)
             use_file = 'out_' + path.basename(exe_file)
-            exe_name = path.join(self.cas['wir'], use_file)
+            exe_name = path.join(self.working_dir, use_file)
 
-        self.cas['exe'] = exe_name
-        self.cas['run'] = self.cas['exe']
+        self.exe_name = exe_name
+        self.run_cmd = self.exe_name
 
-    def compile_exe(self, bypass):
+    def compile_exe(self):
         """
         Compile the executable
 
@@ -321,14 +252,14 @@ class Study(object):
         @param split (boolean) If True only doing split part
         @param bypass (boolean) If True bypassing errors
         """
-        # >>> Placing yourself where the CAS is
-        chdir(self.cas['dir'])
+        # >>> Placing yourself in the temporary folder
+        chdir(self.working_dir)
 
-        self.cas['exe'], _ = process_executable(\
-            self.cas, self.pbin, self.plib, self.pobj, self.cfg['SYSTEM'],
-            self.mod_files[self.cas['code']]['dico'],
-            self.mod_files[self.cas['code']]['frgb'],
-            self.cfg['TRACE'], bypass)
+        self.exe_name = process_executable(\
+            self.working_dir,
+            self.bin_path, self.lib_path,
+            self.obj_path, self.cfg['SYSTEM'],
+            self.cfg['TRACE'], self.code_name)
 
     def generate_mpi_files(self):
         """
@@ -346,110 +277,102 @@ class Study(object):
                     n += 1
                     if n == self.ncsize:
                         break
-            chdir(self.cas['wir'])
+            chdir(self.working_dir)
             # ~~> Creating the HOST file
             put_file_content(hostfile, hosts)
             # ~~> Creating the PARA file
             put_file_content('PARAL',
                              [str(self.ncsize),
-                              str(len(self.cas['wir']+sep)),
-                              self.cas['wir']+sep, ''])
+                              str(len(self.working_dir+sep)),
+                              self.working_dir+sep, ''])
 
     def partionning(self, use_link):
         """
         Running partionning of the input files
         """
-        chdir(self.cas['wir'])
+        # No partitionning to do
+        if self.ncsize <= 1:
+            return
+        chdir(self.working_dir)
         # ~~> Path
-        pbin = path.join(self.cfg['root'], 'builds', self.cfgname, 'bin')
-        parcmd = get_partel_cmd(pbin, self.cfg,
-                                self.cas).replace('<root>', self.cfg['root'])
+        bin_path = path.join(self.cfg['root'], 'builds', self.cfgname, 'bin')
+        parcmd = get_partel_cmd(bin_path, self.cfg, self.mpi_cmd)
         # >>> Add running command
-        self.cas.update({'par':parcmd})
+        self.par_cmd = parcmd
 
         # ~~> Run PARTEL for the base files
-        # (GEO,g_conlim,SECTIONS,ZONES,WEIRS)
-        in_files = self.mod_files[self.cas['code']]['in_files']
-        # Global g_conlim file
-        g_conlim = get_conlim(self.cas['cas'],
-                              in_files)
         # Global GEO file
-        g_geo, g_fmt_geo, _ = get_glogeo(\
-                  self.cas['cas'],
-                  in_files)
-        section_name = self.cas['section']
-        zone_name = self.cas['zone']
-        weir_name = self.cas['weir']
-        # Identify the partitioner to use for Partel
-        dico = self.mod_files[self.cas['code']]['dico']
-        frgb = self.mod_files[self.cas['code']]['frgb']
-        i_part = get_partitionner(self.cas['cas'],
-                                  dico, frgb)
-        #Are we gonna concatenate the output of partel or not ?
-        concat, concat_default = get_key_word('CONCATENATE PARTEL OUTPUT',
-                                              self.cas['cas'], dico, frgb)
-        if concat == []:
-            if concat_default != []:
-                concat = concat_default[0]
+        g_geo, g_fmt_geo, g_conlim = get_glogeo(self.cas)
+        # Setting section, zone, weirs file (needed by partel) but only
+        # available in telemac2d
+        if self.code_name == 'telemac2d':
+            # section file
+            if 'SECTIONS INPUT FILE' in self.cas.in_files:
+                submit = self.cas.in_files['SECTIONS INPUT FILE']
+                section_name = submit.split(';')[1]
             else:
-                concat = 'NO'
+                section_name = ''
+            # Zone file
+            if 'ZONES FILE' in self.cas.in_files:
+                submit = self.cas.in_files['ZONES FILE']
+                zone_name = submit.split(';')[1]
+            else:
+                zone_name = ''
+            # Weirs are only passed to partel if type of weirs == 2
+            if 'WEIRS FILE' in self.cas.values and \
+               self.cas.values.get('TYPE OF WEIRS', 0) == 2:
+                submit = self.cas.in_files['WEIRS FILE']
+                weir_name = submit.split(';')[1]
+            else:
+                weir_name = ''
         else:
-            if concat[0] == 'TRUE':
-                concat = 'YES'
-            else:
-                concat = 'NO'
+            section_name = ''
+            zone_name = ''
+            weir_name = ''
+        # Identify the partitioner to use for Partel
+        i_part = get_partitionner(self.cas.get('PARTITIONING TOOL'))
+        #Are we gonna concatenate the output of partel or not ?
+        concat = self.cas.get('CONCATENATE PARTEL OUTPUT')
+        s_concat = 'YES' if concat else 'NO'
 
         # ~~> Run partitioning/duplication for all input files
-        run_partition(parcmd, self.cas['cas'], g_geo, g_fmt_geo, g_conlim,
-                      in_files,
-                      self.ncsize, False, section_name, zone_name, weir_name,
-                      use_link, i_part, concat)
+        run_partition(parcmd, self.cas, g_geo, g_fmt_geo, g_conlim,
+                      self.ncsize, section_name, zone_name, weir_name,
+                      use_link, i_part, s_concat)
 
         # Same actions for coupled steering files
-        for cplage in self.cas['with']:
-            cas_cpl = self.cas['with'][cplage]
-            in_files = self.mod_files[cas_cpl['code']]['in_files']
-            g_conlim = get_conlim(\
-                    cas_cpl['cas'],
-                    in_files)
-            g_geo, g_fmt_geo, _ = get_glogeo(\
-                    cas_cpl['cas'],
-                    in_files)
-            section_name = cas_cpl['section']
-            zone_name = cas_cpl['zone']
-            weir_name = cas_cpl['weir']
-            run_partition(parcmd, cas_cpl['cas'], g_geo, g_fmt_geo,
+        for cas_cpl in self.cpl_cases.values():
+            g_geo, g_fmt_geo, g_conlim = get_glogeo(cas_cpl)
+            run_partition(parcmd, cas_cpl, g_geo, g_fmt_geo,
                           g_conlim,
-                          in_files,
-                          self.ncsize, False, section_name, zone_name,
-                          weir_name, use_link, i_part, concat)
+                          self.ncsize, '', '',
+                          '', use_link, i_part, s_concat)
 
     def set_sortie(self, sortie_file, merge):
         """
         Defining name of 'sortie' files
         """
         if not sortie_file:
-            self.cas['sortie'] = None
+            self.sortie_file = None
         else:
             if merge:
                 # try re-using existing/latest sortie file with same root name
-                output_dir = path.join(self.cas['wir'],
+                output_dir = path.join(self.working_dir,
                                        path.basename(self.steering_file))
                 sortie_file = get_latest_output_files(output_dir)[0]
-                self.cas['sortie'] = path.basename(sortie_file)
+                self.sortie_file = path.basename(sortie_file)
             else:
                 # define the filename (basename) of the sortie file
-                self.cas['sortie'] = path.basename(self.cas['sortie'])+'.sortie'
+                self.sortie_file = path.basename(self.sortie_file)+'.sortie'
 
     def run_local(self):
         """
         Local run of the study (sequential or parallel)
         """
-        chdir(self.cas['wir'])
-        print('\n\n'+self.cas['run']+'\n\n')
+        chdir(self.working_dir)
+        print('\n\n'+self.run_cmd+'\n\n')
         # ~~> here you go run
-        if not run_code(self.cas['run'],
-                        self.cas['sortie']):
+        if not run_code(self.run_cmd, self.sortie_file):
             raise Exception([\
                  {'name':'run_cas',
                   'msg':'Did not seem to catch that error...'}])
@@ -462,11 +385,11 @@ class Study(object):
         """
         # /!\ This is being done in parallel when multiple cas_files
         #if not hpcpass:
-        chdir(self.cas['wir'])
+        chdir(self.working_dir)
         # ~~> HPC Command line launching runcode
         hpccmd = get_hpc_cmd(self.cfg['HPC']).replace('<root>',
                                                       self.cfg['root'])
-        hpccmd = hpccmd.replace('<wdir>', self.cas['wir'])
+        hpccmd = hpccmd.replace('<wdir>', self.working_dir)
         # ~~> HPC dependency between jobs
         hpcjob = get_hpc_depend(self.cfg['HPC'])
         if hpcjob != '' and job_id != '':
@@ -476,14 +399,14 @@ class Study(object):
         stdin = self.cfg['HPC']['STDIN'][1]
         stdin, sortie = self.fill_hpc_stdin(stdin, options)
         # working from working dir
-        stdin = stdin.replace('<wdir>', self.cas['wir'])
+        stdin = stdin.replace('<wdir>', self.working_dir)
         # ~~> Recreate the <mpi_exec> (option --hpc)
-        stdin = stdin.replace('<exename>', self.cas['run'])
+        stdin = stdin.replace('<exename>', self.run_cmd)
         # /!\ serial mode
-        stdin = stdin.replace('<mpi_cmdexec>', self.cas['run'])
+        stdin = stdin.replace('<mpi_cmdexec>', self.run_cmd)
 
         # ~~> Write to HPC_STDIN
-        chdir(self.cas['wir'])
+        chdir(self.working_dir)
         put_file_content(stdin_file, stdin.split('\n'))
 
         # ~~> here you go run
@@ -523,11 +446,11 @@ class Study(object):
         stdin = stdin.replace('<walltime>', options.walltime)
         stdin = stdin.replace('<codename>', self.code_name)
         stdin = stdin.replace('\n ', '\n')
-        stdin = stdin.replace('<wdir>', self.cas['dir'])
+        stdin = stdin.replace('<wdir>', self.case_dir)
 
         sortie = 'hpc-job.sortie'
         if options.sortie_file:
-            sortie = self.cas['sortie']
+            sortie = self.sortie_file
         stdin = stdin.replace('<sortiefile>', sortie)
 
         return stdin, sortie
@@ -539,11 +462,11 @@ class Study(object):
 
         @return job_id (integer) Id of the job that was launched
         """
-        chdir(self.cas['wir'])
+        chdir(self.working_dir)
         # ~~> HPC Command line launching runcode
         hpccmd = get_hpc_cmd(self.cfg['HPC']).replace('<root>',
                                                       self.cfg['root'])
-        hpccmd = hpccmd.replace('<wdir>', self.cas['wir'])
+        hpccmd = hpccmd.replace('<wdir>', self.working_dir)
 
         # ~~> HPC dependency between jobs
         hpcjob = get_hpc_depend(self.cfg['HPC'])
@@ -569,7 +492,7 @@ class Study(object):
         runcmd = runcmd + ' -s '
         if options.tmpdirectory:
             runcmd = runcmd + ' -t '
-        runcmd = runcmd + ' -w ' + self.cas['wir']
+        runcmd = runcmd + ' -w ' + self.working_dir
         runcmd = runcmd + ' --nctile ' + str(self.nctile)
         runcmd = runcmd + ' --ncnode ' + str(self.ncnode)
         runcmd = runcmd + ' --ncsize ' + str(self.ncsize)
@@ -585,7 +508,7 @@ class Study(object):
         stdin = stdin.replace('<py_runcode>', runcmd)
 
         # ~~> Write to HPC_STDIN
-        chdir(self.cas['wir'])
+        chdir(self.working_dir)
         put_file_content(stdin_file, stdin.split('\n'))
 
         # ~~> here you go run
@@ -621,8 +544,7 @@ class Study(object):
         #     - cas_files[name]['run'] and cas_files[name]['sortie'] otherwise
         # update mpi command if necessary
         if self.cfg['MPI'] != {}:
-            self.cas['run'] = self.cas['mpi'].replace('<exename>',
-                                                      self.cas['exe'])
+            self.run_cmd = self.mpi_cmd.replace('<exename>', self.exe_name)
         if self.cfg['HPC'] == {}:
             self.run_local()
 
@@ -649,36 +571,32 @@ class Study(object):
             self.run_hpc_full(options)
 
 
-    def merge(self, bypass):
+    def merge(self):
         """
         Run gretel on file that need it
         """
+        # No merging to do
+        if self.ncsize <= 1:
+            return
         # ~~> Path
-        pbin = path.join(self.cfg['root'], 'builds', self.cfgname, 'bin')
-        execmd = get_gretel_cmd(pbin, self.cfg)\
+        bin_path = path.join(self.cfg['root'], 'builds', self.cfgname, 'bin')
+        execmd = get_gretel_cmd(bin_path, self.cfg)\
                   .replace('<root>', self.cfg['root'])
         # ~~> Run GRETEL
-        chdir(self.cas['wir'])
+        chdir(self.working_dir)
         # Global GEO file
         cas = self.cas
-        g_geo, g_fmt_geo, g_bnd = get_glogeo(\
-                cas['cas'],\
-                self.mod_files[cas['code']]['in_files'])
+        g_geo, g_fmt_geo, g_bnd = get_glogeo(cas)
         run_recollection(\
-                execmd, cas['cas'], g_geo, g_fmt_geo, g_bnd,
-                self.mod_files[cas['code']]['out_files'],
-                self.ncsize, bypass)
+                execmd, cas, g_geo, g_fmt_geo, g_bnd,
+                self.ncsize)
 
         # Running it for coupled steering files
-        for cplage in self.cas['with']:
-            cas_cpl = self.cas['with'][cplage]
-            g_geo, g_fmt_geo, g_bnd = get_glogeo(\
-                    cas_cpl['cas'],\
-                    self.mod_files[cas_cpl['code']]['in_files'])
+        for cas_cpl in self.cpl_cases.values():
+            g_geo, g_fmt_geo, g_bnd = get_glogeo(cas_cpl)
             run_recollection(\
-                    execmd, cas_cpl['cas'], g_geo, g_fmt_geo,
-                    g_bnd, self.mod_files[cas_cpl['code']]['out_files'],
-                    self.ncsize, bypass)
+                    execmd, cas_cpl, g_geo, g_fmt_geo, g_bnd,
+                    self.ncsize)
 
     def gather(self, sortie_file, nozip):
         """
@@ -688,22 +606,19 @@ class Study(object):
         @param nozip (boolean) If False log files are zipped together
         """
         sortiefiles = []
-        chdir(self.cas['wir'])
+        chdir(self.working_dir)
         # ~~> copying all primary result files
         cas = self.cas
-        files = process_ecr(cas['cas'],
-                            self.mod_files[cas['code']]['out_files'],
-                            cas['dir'],
-                            cas['sortie'],
+        files = process_ecr(cas,
+                            self.case_dir,
+                            self.sortie_file,
                             self.ncsize)
         if sortie_file:
             sortiefiles.extend(files)
         # ~~> copying all coupled result files
-        for cplage in cas['with']:
-            cas_cpl = self.cas['with'][cplage]
-            files = process_ecr(cas_cpl['cas'],
-                                self.mod_files[cas_cpl['code']]['out_files'],
-                                cas['dir'], None,
+        for cas_cpl in self.cpl_cases.values():
+            files = process_ecr(cas_cpl,
+                                self.case_dir, None,
                                 self.ncsize)
             if sortie_file:
                 sortiefiles.extend(files)
@@ -712,18 +627,15 @@ class Study(object):
             zipsortie(sortiefiles[0])
 
         # ~~> post-processing the ARTEMIS animation file if necessary
-        dico = self.mod_files[cas['code']]['dico']
-        frgb = self.mod_files[cas['code']]['frgb']
-        value, _ = get_key_word('FICHIER DE SURFACE LIBRE', cas['cas'],
-                                dico, frgb)
-        if self.code_name == 'artemis' and value != []:
-            files = process_artnim(cas['cas'], cas['dir'],
-                                   dico, frgb)
+        if self.code_name == 'artemis':
+            value = self.cas.get('FREE SURFACE FILE')
+            if value.strip() != '':
+                files = process_artnim(cas, self.case_dir)
 
     def delete_working_dir(self):
         """
         Delete the working dir
         """
-        chdir(self.cas['dir'])
-        remove_directories(self.cas['wir'])
+        chdir(self.case_dir)
+        remove_directories(self.working_dir)
 

@@ -22,8 +22,7 @@ from telapy.tools.polygon import is_in_polygon
 from ctypes import cdll
 import os
 from os import path
-from execution.parser_keywords import scan_cas, read_cas, get_key_word,\
-                                     scan_dico, get_io_files_submit
+from execution.telemac_cas import TelemacCas
 from utils.files import get_file_content
 from telapy.tools.decode_range import decode_range
 from importlib import reload
@@ -43,11 +42,11 @@ def get_file_format(key, cas):
 
     i = 0
     # Loop on all the keywords in the cas file
-    for k in cas[1][0]:
+    for k in cas.values:
         # The keyword we are searching for contains both the keyword 'keyword'
         # and the word FORMAT (same word in french and english)
         if key in k and ('FORMAT ' in k or ' FORMAT' in k):
-            return cas[1][1][i][0].strip("'\"")
+            return cas.values[k]
         else:
             i = i + 1
     # By default if there is no format keyword the file is SERAFIN
@@ -206,6 +205,9 @@ class ApiModule(object):
         self.code = code
         self._initstate = 0
 
+        # Parsing steering file
+        self.cas = TelemacCas(self.casfile, self.dicofile)
+
         # run_set_config
         self.logger.debug('%d: starting run_set_config', self.rank)
         self.my_id, self._error = self.run_set_config(self.stdout,
@@ -216,6 +218,7 @@ class ApiModule(object):
             if self.rank == 0:
                 self.partitionning_step()
             self.comm.Barrier()
+
 
     @property
     def error(self):
@@ -245,47 +248,28 @@ class ApiModule(object):
            and copy the others
 
         """
-        frgb, dico = scan_dico(self.dicofile)
-        ifs, _ = get_io_files_submit(frgb, dico)
-        cas = read_cas(scan_cas(get_file_content(self.casfile)), dico, frgb)
 
         # Get the name of the boundary conditions file
-        value, defaut = get_key_word('BOUNDARY CONDITIONS FILE', cas,
-                                     dico, frgb)
-        cli_file = value[0].strip("'")
+        cli_file = self.cas.get('BOUNDARY CONDITIONS FILE')
 
         # Check if we have some of the optionnals file for
-        sec_file = ' '
-        weirs_file = ' '
-        zone_file = ' '
-        type_s = 0
 
         # Getting sections file if there is one
-        value, defaut = get_key_word('SECTIONS INPUT FILE', cas, dico, frgb)
-        if value != []:
-            sec_file = value[0].strip("'")
+        sec_file = self.cas.get('SECTIONS INPUT FILE', '')
 
         # Getting zones file if there is one
-        value, defaut = get_key_word('ZONES FILE', cas, dico, frgb)
-        if value != []:
-            zone_file = value[0].strip("'")
+        zone_file = self.cas.get('ZONES FILE', '')
 
         # Getting weirs data file if there is one and we have weirs type == 2
-        value, defaut = get_key_word('WEIRS DATA FILE', cas, dico, frgb)
-        if value != []:
-            weirs_file = value[0].strip("'")
-            value, defaut = get_key_word('TYPE OF WEIRS', cas, dico, frgb)
-            if value != []:
-                type_s = value[0]
-            else:
-                type_s = defaut[0]
+        weirs_file = self.cas.get('WEIRS DATA FILE', '')
+        if weirs_file != '':
+            type_s = self.cas.get('TYPE OF WEIRS')
             if type_s != 2:
                 weirs_file = ' '
 
         # Partionning the geometry file first
-        value, defaut = get_key_word('GEOMETRY FILE', cas, dico, frgb)
-        geo_file = value[0].strip("'")
-        geo_fmt = get_file_format('GEOMETRY FILE', cas)
+        geo_file = self.cas.get('GEOMETRY FILE')
+        geo_fmt = get_file_format('GEOMETRY FILE', self.cas)
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         self._error = self.api_inter.run_partel(\
                          self.my_id, geo_file, cli_file,
@@ -293,17 +277,14 @@ class ApiModule(object):
                          sec_file, zone_file, weirs_file)
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         # Loop on all input files
-        for key in ifs:
-            # Skipping french keyword
-            if key in frgb['FR']:
-                continue
-            value, defaut = get_key_word(key, cas, dico, frgb)
-            if value != []:
-                ffile = value[0].strip("'")
+        for key in self.cas.in_files:
+            ffile = self.cas.values[key]
+            if ffile != '':
+                submit = self.cas.in_files[key].split(';')
                 if key == 'GEOMETRY FILE':
                     continue
-                elif ifs[key].split(';')[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, cas)
+                elif submit[5][0:7] == 'SELAFIN':
+                    file_fmt = get_file_format(key, self.cas)
                     self.logger.debug('%d: starting parres for %s',
                                       self.rank, ffile)
                     self._error = self.api_inter.run_parres(\
@@ -311,7 +292,7 @@ class ApiModule(object):
                             self.ncsize, geo_fmt, file_fmt)
                     self.logger.debug('%d: endding parres for %s',
                                       self.rank, ffile)
-                elif ifs[key].split(';')[5][0:7] == 'PARAL' or \
+                elif submit[5][0:7] == 'PARAL' or \
                         (key == 'WEIRS DATA FILE' and type_s != 2):
                     for i in range(self.ncsize):
                         shutil.copyfile(ffile,
@@ -323,33 +304,24 @@ class ApiModule(object):
            Concatenate function
            will run gretel for the file where it is necessary
         """
-        frgb, dico = scan_dico(self.dicofile)
-        _, ofs = get_io_files_submit(frgb, dico)
-        cas = read_cas(scan_cas(get_file_content(self.casfile)), dico, frgb)
 
         # Get name of the geometry file
-        value, _ = get_key_word('GEOMETRY FILE', cas, dico, frgb)
-        geo_file = value[0].strip("'")
-        geo_fmt = get_file_format('GEOMETRY FILE', cas)
+        geo_file = self.cas.get('GEOMETRY FILE')
+        geo_fmt = get_file_format('GEOMETRY FILE', self.cas)
 
         # Get the name of the boundary conditions file
-        value, _ = get_key_word('BOUNDARY CONDITIONS FILE', cas, dico, frgb)
-        cli_file = value[0].strip("'")
+        cli_file = self.cas.get('BOUNDARY CONDITIONS FILE')
 
         # Get name of the geometry file
-        value, _ = get_key_word('NUMBER OF HORIZONTAL LEVELS', cas, dico, frgb)
-        nplan = value[0] if value != [] else 0
+        nplan = self.cas.get('NUMBER OF HORIZONTAL LEVELS', default=0)
 
         # Loop on all output files
-        for key in ofs:
-            # Skipping french keyword
-            if key in frgb['FR']:
-                continue
-            value, _ = get_key_word(key, cas, dico, frgb)
-            if value != []:
-                ffile = value[0].strip("'")
-                if ofs[key].split(';')[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, cas)
+        for key in self.cas.out_files:
+            ffile = self.cas.values[key]
+            if ffile != '':
+                submit = self.cas.out_files[key].split(';')
+                if submit[5][0:7] == 'SELAFIN':
+                    file_fmt = get_file_format(key, self.cas)
                     self.logger.debug('%d: starting gretel for %s',
                                       self.rank, ffile)
                     part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, 0)
@@ -366,7 +338,7 @@ class ApiModule(object):
                             self.ncsize, nplan)
                     self.logger.debug('%d: endding gretel for %s',
                                       self.rank, ffile)
-                if ofs[key].split(';')[5][0:6] == 'DELWAQ':
+                if submit[5][0:6] == 'DELWAQ':
                     print("Delwaq is not handled yet merging"
                           "will have to be done by hand.")
 

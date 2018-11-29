@@ -29,8 +29,8 @@
 /  GENERAL AND OUTPUT
 /----------------------------------------------------------------------|
 TITLE : 'DS_Test'
-VARIABLES FOR GRAPHIC PRINTOUTS  = 
-'U,V,H,S,B,E,R,TOB,M,N,P'  
+VARIABLES FOR GRAPHIC PRINTOUTS  =
+'U,V,H,S,B,E,R,TOB,M,N,P'
 /'U,V,H,S,B,E,R,KS,TOB,M,N,P,QSBL,QS*,QS1*,QS20,*A**,*ES,D50'        / for restart file
 /'E,H,B,U,V,S'
 /'E,H,*A**,D50,QSBL,QS*,QS10,TOB,R,B,KS,*ES,U,V,S,Z,M,N,P'
@@ -70,23 +70,23 @@ TREATMENT OF FLUXES AT THE BOUNDARIES = 1
 /----------------------------------------------------------------------|
 / PHYSICAL PARAMETERS - HYDRODYNAMICS
 /----------------------------------------------------------------------|
-/   0: glatter Boden 3*d50        3: Stickler 
+/   0: glatter Boden 3*d50        3: Stickler
 /   1: wellenbeeinflusster Boden  4: Manning
 /   2: Chezy                      5: Nikuradse
- LAW OF BOTTOM FRICTION    = 5   
+ LAW OF BOTTOM FRICTION    = 5
  FRICTION COEFFICIENT      = 0.03087
 /
 /----------------------------------------------------------------------|
 / PHYSICAL PARAMETERS - BED LOAD
 /----------------------------------------------------------------------|
 /
-/  1:Meyer-Peter Mueller                               5:SOULSBY - VAN RIJN (bed load + suspension)  
-/  2:EINSTEIN-BROWN (bed load)                         6:HUNZIKER (uniquement granulometrie etendue) 
-/  3:ENGELUND-HANSEN + CHOLLET ET CUNGE (VERSION 5.3)  7:VAN RIJN (bed load)                         
-/  3:ENGELUND-HANSEN (total)                           8:BAILARD (bed load + suspension)             
-/  4:BIJKER (bed load + suspension)                    9:DIBAJNIA ET WATANABE (total)                
+/  1:Meyer-Peter Mueller                               5:SOULSBY - VAN RIJN (bed load + suspension)
+/  2:EINSTEIN-BROWN (bed load)                         6:HUNZIKER (uniquement granulometrie etendue)
+/  3:ENGELUND-HANSEN + CHOLLET ET CUNGE (VERSION 5.3)  7:VAN RIJN (bed load)
+/  3:ENGELUND-HANSEN (total)                           8:BAILARD (bed load + suspension)
+/  4:BIJKER (bed load + suspension)                    9:DIBAJNIA ET WATANABE (total)
  BED-LOAD TRANSPORT FORMULA    = 1
- MPM COEFFICIENT               =  8.0D0   
+ MPM COEFFICIENT               =  8.0D0
 /
 /----------------------------------------------------------------------|
 / wenn shields parameter auskommentiert, dann wird er berechnet  ;Default 0.047
@@ -100,8 +100,8 @@ TREATMENT OF FLUXES AT THE BOUNDARIES = 1
 / 1 : Formel von Koch et Flokstra
 / 2 : Formel nach Soulsby
  FORMULA FOR SLOPE EFFECT                       = 2
-/ deviation: Änderung der Richtung des Geschiebetransports 
-/ 1: Koch and Flokstra   
+/ deviation: Anderung der Richtung des Geschiebetransports
+/ 1: Koch and Flokstra
 / 2: Talmon et al. 1995
  FORMULA FOR DEVIATION         = 2
  PARAMETER FOR DEVIATION       = 1.7
@@ -114,14 +114,14 @@ TREATMENT OF FLUXES AT THE BOUNDARIES = 1
 /----------- Fluesschen -----------------------------------------------|
  NUMBER OF BED LOAD MODEL LAYERS             =  1
  NUMBER OF SIZE-CLASSES OF BED MATERIAL      =  1
- MEAN DIAMETER OF THE SEDIMENT               =  1.60D-3         
- INITIAL FRACTION FOR PARTICULAR SIZE CLASS  =  1.0D0        
+ MEAN DIAMETER OF THE SEDIMENT               =  1.60D-3
+ INITIAL FRACTION FOR PARTICULAR SIZE CLASS  =  1.0D0
 /
 /
 /----------------------------------------------------------------------|
  CONSTANT ACTIVE LAYER THICKNESS                   = YES
  ACTIVE LAYER THICKNESS                            = 0.10
- SECONDARY CURRENTS                                = YES 
+ SECONDARY CURRENTS                                = YES
  SECONDARY CURRENTS ALPHA COEFFICIENT              = 0.8
 /
 /----------------------------------------------------------------------|

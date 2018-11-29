@@ -13,7 +13,7 @@ from utils.messages import Messages, filter_message
 from execution.process import print_twice
 from execution.get import get_file_format
 
-def run_partition(partel, cas, geom, fmtgeom, conlim, i_files, ncsize, bypass,
+def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
                   section_name, zone_name, weir_name, use_link, i_part, concat):
 
     """
@@ -49,40 +49,39 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, i_files, ncsize, bypass,
     # ~~ split GEO, g_conlim, SECTIONS, ZONES and WEIR file ~~~~~~~~~~~~~~~~~
     print('\n... partitioning base files '\
             '(geo, conlim, sections, zones and weirs)')
-    run_partel(partel, geom, fmtgeom, conlim, ncsize, bypass,
+    run_partel(partel, geom, fmtgeom, conlim, ncsize, False,
                section_name, zone_name, weir_name, geom, fmtgeom, i_part,
                concat)
 
     # ~~ split input files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n... splitting / copying other input files')
-    for k in cas[1][0]:
-        if k in i_files:
-            crun = i_files[k].split(';')[1]
-            if i_files[k].split(';')[5][-4:] == 'GEOM':
-                continue
-            elif i_files[k].split(';')[5][0:7] == 'SELAFIN':
-                print('  partitioning: '+ path.basename(crun))
-                file_format = get_file_format(cas, k)
-                run_partel(partel, crun, file_format, conlim, ncsize,
-                           bypass, section_name, zone_name, weir_name, geom,
-                           fmtgeom, i_part, concat)
-            elif (i_files[k].split(';')[5][0:5] == 'PARAL' and \
-                  not i_files[k].split(';')[4][0:3] == 'LIT') or \
-                 i_files[k].split(';')[5][0:5] == 'WEIRS' and weir_name == ' ':
-                if use_link:
-                    print('  duplilinking: '+ path.basename(crun))
-                    for n in range(ncsize):
-                        symlink_file(crun,
-                                     crun+('00000'+str(ncsize-1))[-5:]+\
-                                     '-'+('00000'+str(n))[-5:])
-                else:
-                    print('    duplicating: '+ path.basename(crun))
-                    for n in range(ncsize):
-                        shutil.copy2(crun,
-                                     crun+('00000'+str(ncsize-1))[-5:]+\
-                                     '-'+('00000'+str(n))[-5:])
+    for k in cas.in_files:
+        submit = cas.in_files[k].split(';')
+        file_name = submit[1]
+        if submit[5][-4:] == 'GEOM':
+            continue
+        elif submit[5][0:7] == 'SELAFIN':
+            print('  partitioning: '+ path.basename(file_name))
+            file_format = get_file_format(cas, k)
+            run_partel(partel, file_name, file_format, conlim, ncsize,
+                       False, section_name, zone_name, weir_name, geom,
+                       fmtgeom, i_part, concat)
+        elif (submit[5][0:5] == 'PARAL' and \
+              not submit[4][0:3] == 'LIT') or \
+             submit[5][0:5] == 'WEIRS' and weir_name == '':
+            if use_link:
+                print('  duplilinking: '+ path.basename(file_name))
+                for n in range(ncsize):
+                    symlink_file(file_name,
+                                 file_name+('00000'+str(ncsize-1))[-5:]+\
+                                 '-'+('00000'+str(n))[-5:])
+            else:
+                print('    duplicating: '+ path.basename(file_name))
+                for n in range(ncsize):
+                    shutil.copy2(file_name,
+                                 file_name+('00000'+str(ncsize-1))[-5:]+\
+                                 '-'+('00000'+str(n))[-5:])
 
-    return True
 
 def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
                section_name, zone_name, weir_name, geom, fmtgeom, i_part,
@@ -113,7 +112,6 @@ def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
 
     @return void
     """
-
     put_file_content('PARTEL.PAR',
                      [par_file, file_format, conlim, str(ncsize), str(i_part),
                       section_name, zone_name, weir_name, geom, fmtgeom, concat,
@@ -191,8 +189,8 @@ def run_code(exe, sortiefile):
                  +'\n'+'~'*18+'\n'+str(lasterr[0])+'\n'+'~'*18})
     return True
 
-def run_recollection(gretel, cas, glogeo, fmtgeo, globnd, o_files,
-                     ncsize, bypass):
+def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
+                     ncsize):
 
     """
     @brief Recollects the results
@@ -213,28 +211,25 @@ def run_recollection(gretel, cas, glogeo, fmtgeo, globnd, o_files,
     """
 
     if ncsize < 2:
-        return True
+        return
     # ~~ aggregate output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    for k in cas[1][0]:
-        if  k in o_files:
-            crun = o_files[k].split(';')[1]
-            tpe = o_files[k].split(';')[5]
-            if tpe[0:7] == 'SELAFIN':
-                print('     collecting: '+ path.basename(crun))
-                file_format = get_file_format(cas, k)
-                # We need nplan for gretel in med format
-                idx = -1
-                if "NUMBER OF HORIZONTAL LEVELS" in cas[1][0]:
-                    idx = cas[1][0].index("NUMBER OF HORIZONTAL LEVELS")
-                if "NOMBRE DE PLANS HORIZONTAUX" in cas[1][0]:
-                    idx = cas[1][0].index("NOMBRE DE PLANS HORIZONTAUX")
-                nplan = 0 if idx == -1 else cas[1][1][idx][0]
-                run_gretel(gretel, crun, file_format, glogeo, fmtgeo,
-                           globnd, ncsize, nplan, bypass)
-            if tpe[0:6] == 'DELWAQ':
-                print('     collecting: '+ path.basename(crun))
-                run_gredel(gretel, crun, glogeo, tpe[6:], ncsize, bypass)
-    return True
+    for k in cas.out_files:
+        submit = cas.out_files[k].split(';')
+        file_name = submit[1]
+        tpe = submit[5]
+        if tpe[0:7] == 'SELAFIN':
+            print('     collecting: '+ path.basename(file_name))
+            file_format = get_file_format(cas, k)
+            # We need nplan for gretel in med format
+            try:
+                nplan = cas.get("NUMBER OF HORIZONTAL LEVELS")
+            except:
+                nplan = 0
+            run_gretel(gretel, file_name, file_format, glogeo, fmtgeo,
+                       globnd, ncsize, nplan, False)
+        if tpe[0:6] == 'DELWAQ':
+            print('     collecting: '+ path.basename(file_name))
+            run_gredel(gretel, file_name, glogeo, tpe[6:], ncsize, False)
 
 def run_gretel(gretel, gre_file, file_format, geom, geo_format, bnd,
                ncsize, nplan, bypass):

@@ -1565,8 +1565,8 @@ TYPE = STRING
 INDEX = 7
 TAILLE = 1
 SUBMIT = 'INUTILE;INUTILE;FACUL;ASC;LIT;FORTRAN'
-DEFAUT = 'DEFAUT'
-DEFAUT1 = 'DEFAUT'
+DEFAUT = ''
+DEFAUT1 = ''
 MNEMO = ''
 APPARENCE =
 'LISTE IS FICHIER'
@@ -4167,7 +4167,7 @@ combined action of currents and waves :
                  7 : VAN RIJN (bed load)
                  8  : BAILARD (bed load + suspension)
                  9 : DIBAJNIA ET WATANABE (total)
-		10 : WILCOCK AND CROWE (graded sediment) 
+		10 : WILCOCK AND CROWE (graded sediment)
 Users can also program other formulas (subroutine QSFORM.f) setting
 this key word to zero :
                  0 : FORMULA PROGRAMMED BY USER

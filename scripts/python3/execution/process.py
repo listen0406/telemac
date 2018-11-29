@@ -3,17 +3,12 @@ r""" @brief collection of processing methods for runcode.py
 
 from __future__ import print_function
 import shutil
-from time import localtime, strftime
-from os import path, chdir, remove, listdir, getcwd
-from execution.parser_keywords import scan_cas, read_cas, get_cas_lang,\
-                                     get_key_word, set_key_value
+from os import path, chdir, listdir, getcwd, mkdir, remove
 from utils.files import symlink_file, get_file_content,\
-                        put_file_content, remove_directories,\
-                        create_directories, is_newer,\
-                        copy_files, copy_file
+                        put_file_content,\
+                        is_newer
 from utils.messages import Messages, filter_message
-from execution.get import get_ncsize
-
+from config import CFGS
 
 def check_para_tilling(in_tile, in_node, in_size, ncruns, ncsize):
     """
@@ -101,65 +96,33 @@ def check_para_tilling(in_tile, in_node, in_size, ncruns, ncsize):
 
     return nctile, ncnode, ncsize
 
-def process_cas(my_cas_file, dico, frgb):
+def hide_root(string):
     """
-    @brief Create cas dictionary (keyword/value)
-    @param cas_file (string): Name of the steering file
-    @param dico (string): dictionnary file
-    @param frgb (int): language of CAS file, 1: French; 2: English
+    Replace the path to sources of telemac by <root>
 
-    @return cas (dict): dictionary key/value
-    @return lang (int): language of the CAS file, 1: French; 2: English
-    @return ncsize (int): number of processors
+    @param string (string) The string in which to hide root
+
+    @return (string) The updated string
     """
 
-    cas_file = path.realpath(my_cas_file)
+    return string.replace(CFGS.get_root(), "<root>")
 
-    # ~~> extract keywords
-    cas = read_cas(scan_cas(get_file_content(cas_file)), dico, frgb)
-
-    # ~~> extract language and set extra keywords
-    lang = get_cas_lang(cas, frgb)
-    steering_key = \
-            'FICHIER DES PARAMETRES' if lang == 1 else 'STEERING FILE'
-    dico_key = 'DICTIONNAIRE' if lang == 1 else 'DICTIONARY'
-
-    cas = set_key_value(steering_key, cas, frgb,
-                        path.basename(cas_file))
-    cas = set_key_value(dico_key, cas, frgb,
-                        path.normpath(frgb['DICO']))
-
-    ncsize = get_ncsize(cas, dico, frgb)
-
-    return cas, lang, ncsize
-
-def process_lit(cas, in_files, tmp_dir, ncsize, update, dico, frgb, use_link):
+def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
     """
     @brief Process all the input files except FORTRAN files.
 
     Copy the input files in the temporary folder if necessary,
     store the ascii file names that have to be split by partel.
 
-    @param cas (string): name of the CAS file
-    @param in_files (list): list of input files for the CAS
+    @param cas (TelemacCas): Structure of the CAS file
     @param tmp_dir (string): complete name of the temporary directory where
         the simulation results will be written
     @param ncsize (int): total number of processors
     @param update (boolean): whether to force the source
                              copying / re-compilation
-    @param dico (string): dictionnary file
-    @param frgb (int): language of CAS file, 1: French; 2: English
     @param use_link (boolean): only create a link in the temporary folder
         or copy the input files
 
-    @return section_name (string): path to the section ascii input file. This
-        file has to be split by partel at the same time as the geometry file.
-        To do so, partel needs to know its name, which is why it is returned
-        by process_lit.
-    @return zone_name (string): path to the zone ascii input file. This file
-        has the same treatment as the one above.
-    @return weir_name (string): path to the weir ascii input file. This file
-        has the same treatment as the one above.
     """
 
     # ~~> exception report
@@ -167,230 +130,135 @@ def process_lit(cas, in_files, tmp_dir, ncsize, update, dico, frgb, use_link):
     #     comprehensive list of possible errors
     xcpt = []
     #
-    section_name = ' '
-    zone_name = ' '
-    weir_name = ' '
     #
     # ~~> loop over all (key,value) pairs of the CAS file
     #    and process those that are related to input file names
     #
     #    /!\ the FORTRAN file and its associated exe file are not included here
     #
-    for key, val in zip(*cas[1]):
-        if key in in_files:
-            if in_files[key].split(';')[5][0:7] == 'FORTRAN':
-                continue
-            # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            # ~~> checking presence of input files
-            cref = val[0].strip("'\"")
-            #  cref: is a file name, read as the value of a CAS keyword key
-            #  if the requested input does not exist, append to the exceptions
-            #  and carry on checking the other inputs.
-            if not path.isfile(cref):
-                xcpt.append({'name':'process_lit',\
-                             'msg':'input file does not exist ( '+\
-                                    path.basename(cref)+' ) for key '+key})
-                continue
-            # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            # ~~> checking validity of default files
-            crun = path.join(tmp_dir, in_files[key].split(';')[1])
-            #  crun: is the default input name as set in the temporary directory
-            #  if crun does not exists then cref is copied as crun again
-            #  if cref is newer than crun then cref is copied as crun again
-            if path.exists(crun) and not update:
-                if not is_newer(crun, cref) == 1:
-                    # ~~> further check are necessary depending on file type
-                    if in_files[key].split(';')[5][0:7] == 'SELAFIN' or \
-                        in_files[key].split(';')[5][0:5] == 'PARAL':
-                        # ~~> check if all files are there
-                        #    > while cref is one file, crun could have been
-                        #      split already into multiple parallel files
-                        found = True
-                        for npsize in range(ncsize):
-                            pll = crun+'{0:05d}-{1:05d}'.format(ncsize-1,
-                                                                npsize)
-                            if not path.isfile(pll):
-                                found = False
-                            elif not is_newer(pll, cref) == 1:
-                                found = False
-                        if found:
-                            #    > no partioning is required and no re-copying
-                            #      either
-                            in_files[key] = \
-                                    in_files[key].replace('SELAFIN', 'DONE')\
-                                                 .replace('PARAL', 'DONE')
-                            continue
-                    elif in_files[key].split(';')[5][0:3] == 'CAS':
-                        #    > force the copying of the CAS file for some reason
-                        print('     re-copying: '+ crun)
-                        put_file_content(crun, cas[0])
-                        continue
-                    else:
-                        #    > you have passed all checks
-                        #      you can ignore that file
-                        print('        ignoring: '+ path.basename(cref)+' '\
-                              + crun)
-                        continue
-            # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            # ~~> files are otherwise copied (or linked)
-            if use_link:
-                print('         linking: '+ path.basename(cref)+' '+crun)
-                symlink_file(path.join(getcwd(), cref), crun)
+    # Copying steering file and dictionary
+    tmp_cas_name = cas.dico.data['STEERING FILE']['SUBMIT'].split(';')[1]
+    print('         copying: '+ path.basename(cas.file_name)+
+          ' -> '+path.join(hide_root(tmp_dir), tmp_cas_name))
+    shutil.copyfile(path.join(cas_dir, cas.file_name),
+                    path.join(tmp_dir, tmp_cas_name))
+    tmp_dico_name = cas.dico.data['DICTIONARY']['SUBMIT'].split(';')[1]
+    print('         copying: '+ path.basename(cas.dico.file_name)+
+          ' -> '+path.join(hide_root(tmp_dir), tmp_dico_name))
+    shutil.copyfile(cas.dico.file_name,
+                    path.join(tmp_dir, tmp_dico_name))
+
+    for key in cas.in_files:
+        submit = cas.in_files[key].split(';')
+        file_type = submit[5]
+        if file_type[0:7] == 'FORTRAN':
+            tmp_fortran_dir = path.join(tmp_dir, "user_fortran")
+            if not path.exists(tmp_fortran_dir):
+                mkdir(tmp_fortran_dir)
+            ori_file = cas.values[key]
+            # If it is a file copying it
+            if path.isfile(ori_file):
+                shutil.copyfile(ori_file, tmp_fortran_dir)
+            # Otherwise it is a folder
             else:
-                print('         copying: '+ path.basename(cref)+' '+crun)
-                shutil.copyfile(path.join(getcwd(), cref), crun)
-            # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            # ~~> last special treatment for some of the ASCII files
-            if in_files[key].split(';')[3] == 'ASC':
-                #    > extra requirement for PARTEL
-                if in_files[key].split(';')[5][0:7] == 'SECTION':
-                    section_name = path.basename(crun)
-                if in_files[key].split(';')[5][0:5] == 'ZONES':
-                    zone_name = path.basename(crun)
-                if in_files[key].split(';')[5][0:5] == 'WEIRS':
-                    value, defaut = \
-                            get_key_word('TYPE OF WEIRS', cas, dico,
-                                         frgb)
-                    if value != []:
-                        type_s = value[0]
-                    else:
-                        type_s = defaut[0]
-                    if type_s == 2:
-                        weir_name = path.basename(crun)
+                for f in listdir(ori_file):
+                    # only copying file that en
+                    if path.isfile(path.join(ori_file, f)):
+                        if f[0] == '.' or f[-1] == '~':
+                            continue
+                        shutil.copyfile(path.join(ori_file, f),
+                                        path.join(tmp_fortran_dir, f))
+            continue
+        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        # ~~> checking presence of input files was done by TelemacCas
+        file_name = cas.values[key]
+        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        # ~~> checking validity of default files
+        tmp_file_name = path.join(tmp_dir, submit[1])
+        #  tmp_file_name: is the default input name as set in the temporary
+        #  directory
+        #  if tmp_file_name does not exists then file_name is copied as
+        #  tmp_file_name again
+        #  if file_name is newer than tmp_file_name then file_name is copied as
+        #  tmp_file_name again
+        if path.exists(tmp_file_name):
+            if not is_newer(tmp_file_name, file_name) == 1:
+                # ~~> further check are necessary depending on file type
+                #TODO: Remove that ?
+                if file_type[0:7] == 'SELAFIN' or \
+                    file_type[0:5] == 'PARAL':
+                    # ~~> check if all files are there
+                    #    > while file_name is one file, tmp_file_name could
+                    #    have been split already into multiple parallel files
+                    found = True
+                    for npsize in range(ncsize):
+                        pll = tmp_file_name+'{0:05d}-{1:05d}'.format(ncsize-1,
+                                                                     npsize)
+                        if not path.isfile(pll):
+                            found = False
+                        elif not is_newer(pll, file_name) == 1:
+                            found = False
+                    if found:
+                        #    > no partioning is required and no re-copying
+                        #      either
+                        cas.in_files[key] = \
+                                cas.in_files[key].replace('SELAFIN', 'DONE')\
+                                                 .replace('PARAL', 'DONE')
+                        continue
+                elif submit[0:3] == 'CAS':
+                    # TODO: Adapt that
+                    #    > force the copying of the CAS file for some reason
+                    print('     re-copying: '+ tmp_file_name)
+                    put_file_content(tmp_file_name, cas.steering_file)
+                    continue
+                else:
+                    #    > you have passed all checks
+                    #      you can ignore that file
+                    print('        ignoring: '+ path.basename(file_name)+' '\
+                          + tmp_file_name)
+                    continue
+        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        # ~~> files are otherwise copied (or linked)
+        if use_link:
+            print('         linking: '+ path.basename(file_name)+
+                  ' -> '+hide_root(tmp_file_name))
+            symlink_file(path.join(getcwd(), file_name), tmp_file_name)
+        else:
+            print('         copying: '+ path.basename(file_name)+
+                  ' -> '+hide_root(tmp_file_name))
+            shutil.copyfile(path.join(getcwd(), file_name), tmp_file_name)
 
     if xcpt != []:
         raise Exception(xcpt) # raise full report
-    return section_name, zone_name, weir_name
+    return
 
-def process_ecr(cas, out_files, cas_dir, sortiefile, ncsize):
+def process_ecr(cas, cas_dir, sortiefile, ncsize):
     """
     @brief copies output files from the temporary folder to the CAS folder
         at the end of the simulation
 
-    @param cas (string): name of the CAS file
-    @param out_files (list): list of output files to be copied to the
-        CAS directory
+    @param cas (TelemacCas): Steering file structure
     @param cas_dir (string): name of the CAS directory
-    @param tmp_dir (string): name of the temporary directory where
-        the simulation results have been written
     @param sortiefile (string): ascii listing of the simulation
     @param ncsize (int): total number of processors
-    @param bypass (boolean): continue execution after exception was
-        raised if True, kill the execution otherwise
 
     @return sortiefiles (list): list of output files for the CAS
     """
 
     xcpt = []                         # try all files for full report
     # ~~ copy output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    for key, val in zip(*cas[1]):
-        if  key in out_files:
-            if out_files[key].split(';')[5] == 'MULTI':    # POSTEL3D
-                npsize = 1
-                while 1:                              # HORIZONTAL SECTION FILES
-                    cref = path.join(cas_dir,
-                                     val[0].strip("'\"")\
-                                     + '_{0:03d}'.format(npsize))
-                    if path.isfile(cref):
-                        base, ext = path.splitext(cref)
-                        i = 0
-                        # this would be an infinite loop only if you have an
-                        # inifite number of files
-                        while 1:
-                            i = i + 1
-                            if not path.isfile(base+'_old'+str(i)+ext):
-                                break
-                        shutil.move(cref, base+'_old'+str(i)+ext)
-                    crun = out_files[key].split(';')[1]+\
-                           '_{0:03d}'.format(npsize)
-                    if not path.isfile(crun):
-                        break
-                    shutil.move(crun, cref)
-                    print('        moving: '+ path.basename(cref))
-                    npsize = npsize + 1
-                npsize = 1
-                while 1:                              # VERTICAL SECTION FILES
-                    nptime = 1
-                    v_file = out_files[key].split(';')[1]+\
-                             '_{0:03d}'.format(npsize)+'-{0:03d}'.format(nptime)
-                    if not path.isfile(v_file):
-                        break
-                    while 1:
-                        cref = path.join(cas_dir,
-                                         val[0].strip("'\"")+\
-                                         '_{0:03d}'.format(npsize)+\
-                                         '-{0:03d}'.format(nptime))
-                        if path.isfile(cref):
-                            base, ext = path.splitext(cref)
-                            i = 0
-                            # this would be an infinite loop only if you have an
-                            # inifite number of files
-                            while 1:
-                                i = i + 1
-                                if not path.isfile(base+'_old'+str(i)+ext):
-                                    break
-                            shutil.move(cref, base+'_old'+str(i)+ext)
-                        crun = out_files[key].split(';')[1]\
-                               + '_{0:03d}'.format(npsize)\
-                               + '-{0:03d}'.format(nptime)
-                        if not path.isfile(crun):
-                            break
-                        shutil.move(crun, cref) #shutil.copy2(crun,cref)
-                        print('        moving: '+ path.basename(cref))
-                        nptime = nptime + 1
-                    npsize = npsize + 1
-            # MAIN MODULE
-            elif out_files[key].split(';')[5] == 'PARAL' and ncsize > 1:
-                npsize = 0
-                c_base, c_ext = path.splitext(val[0].strip("'\""))
-                while 1:
-                    cref = path.join(cas_dir,
-                                     c_base\
-                                     + '{0:05d}-{1:05d}'\
-                                     .format(ncsize-1, npsize)\
-                                     + c_ext)
-                    if path.isfile(cref):
-                        base, ext = path.splitext(cref)
-                        i = 0
-                        # this would be an infinite loop only if you have an
-                        # inifite number of files
-                        while 1:
-                            i = i + 1
-                            if not path.isfile(base+'_old'+str(i)+ext):
-                                break
-                        shutil.move(cref, base+'_old'+str(i)+ext)
-                    crun = out_files[key].split(';')[1]+\
-                             '{0:05d}-{1:05d}'.format(ncsize-1, npsize)
-                    if not path.isfile(crun):
-                        break
-                    shutil.move(crun, cref) #shutil.copy2(crun,cref)
-                    print('        moving: '+ path.basename(cref))
-                    npsize = npsize + 1
-            elif out_files[key].split(';')[5] == 'MULTI2':
-                for crun in listdir('.'):
-                    if crun.count(out_files[key].split(';')[1]) == 1:
-                        new_crun = \
-                           crun.lower()\
-                               .replace(out_files[key].split(';')[1].lower(),
-                                        val[0].strip("'\"").split('.')[0])
-                        cref = path.join(cas_dir, new_crun) + \
-                                         '.' + val[0].strip("'\"").split('.')[1]
-                        if path.isfile(cref):
-                            base, ext = path.splitext(cref)
-                            i = 0
-                            # this would be an infinite loop only if you have an
-                            # inifite number of files
-                            while 1:
-                                i = i + 1
-                                if not path.isfile(base+'_old'+str(i)+ext):
-                                    break
-                            shutil.move(cref, base+'_old'+str(i)+ext)
-                        shutil.move(crun, cref)
-                        print('        moving: '+ path.basename(cref))
-            else:
-                cref = path.join(cas_dir, val[0].strip("'\""))
-                if path.isfile(cref):
-                    base, ext = path.splitext(cref)
+    for key in cas.out_files:
+        submit = cas.out_files[key].split(';')
+        tmp_file_name = submit[1]
+        file_name = cas.values[key]
+        if submit[5] == 'MULTI':    # POSTEL3D
+            npsize = 1
+            while 1:                              # HORIZONTAL SECTION FILES
+                file_name = path.join(cas_dir,
+                                      file_name\
+                                      + '_{0:03d}'.format(npsize))
+                if path.isfile(file_name):
+                    base, ext = path.splitext(file_name)
                     i = 0
                     # this would be an infinite loop only if you have an
                     # inifite number of files
@@ -398,19 +266,116 @@ def process_ecr(cas, out_files, cas_dir, sortiefile, ncsize):
                         i = i + 1
                         if not path.isfile(base+'_old'+str(i)+ext):
                             break
-                    shutil.move(cref, base+'_old'+str(i)+ext)
-                crun = out_files[key].split(';')[1]
-                if not path.isfile(crun):
-                    xcpt.append({'name':'process_ecr',
-                                 'msg':'did not create outfile: '+\
-                                       path.basename(cref)+' ('+crun+')'})
-                    continue
-                shutil.move(crun, cref)
-                print('        moving: '+ path.basename(cref))
+                    shutil.move(file_name, base+'_old'+str(i)+ext)
+                tmp_file_name = tmp_file_name+\
+                       '_{0:03d}'.format(npsize)
+                if not path.isfile(tmp_file_name):
+                    break
+                shutil.move(tmp_file_name, file_name)
+                print('        moving: '+ path.basename(file_name))
+                npsize = npsize + 1
+            npsize = 1
+            while 1:                              # VERTICAL SECTION FILES
+                nptime = 1
+                v_file = tmp_file_name+\
+                         '_{0:03d}'.format(npsize)+'-{0:03d}'.format(nptime)
+                if not path.isfile(v_file):
+                    break
+                while 1:
+                    file_name = path.join(cas_dir,
+                                          file_name+\
+                                          '_{0:03d}'.format(npsize)+\
+                                          '-{0:03d}'.format(nptime))
+                    if path.isfile(file_name):
+                        base, ext = path.splitext(file_name)
+                        i = 0
+                        # this would be an infinite loop only if you have an
+                        # inifite number of files
+                        while 1:
+                            i = i + 1
+                            if not path.isfile(base+'_old'+str(i)+ext):
+                                break
+                        shutil.move(file_name, base+'_old'+str(i)+ext)
+                    tmp_file_name = tmp_file_name\
+                           + '_{0:03d}'.format(npsize)\
+                           + '-{0:03d}'.format(nptime)
+                    if not path.isfile(tmp_file_name):
+                        break
+                    shutil.move(tmp_file_name, file_name)
+                    print('        moving: '+ path.basename(file_name))
+                    nptime = nptime + 1
+                npsize = npsize + 1
+        # MAIN MODULE
+        elif submit[5] == 'PARAL' and ncsize > 1:
+            npsize = 0
+            c_base, c_ext = path.splitext(file_name)
+            while 1:
+                file_name = path.join(cas_dir,
+                                      c_base\
+                                      + '{0:05d}-{1:05d}'\
+                                      .format(ncsize-1, npsize)\
+                                      + c_ext)
+                if path.isfile(file_name):
+                    base, ext = path.splitext(file_name)
+                    i = 0
+                    # this would be an infinite loop only if you have an
+                    # inifite number of files
+                    while 1:
+                        i = i + 1
+                        if not path.isfile(base+'_old'+str(i)+ext):
+                            break
+                    shutil.move(file_name, base+'_old'+str(i)+ext)
+                tmp_file_name = tmp_file_name+\
+                         '{0:05d}-{1:05d}'.format(ncsize-1, npsize)
+                if not path.isfile(tmp_file_name):
+                    break
+                shutil.move(tmp_file_name, file_name) #shutil.copy2(tmp_file_name,file_name)
+                print('        moving: '+ path.basename(file_name))
+                npsize = npsize + 1
+        elif submit[5] == 'MULTI2':
+            for itmp_file_name in listdir('.'):
+                if itmp_file_name.count(tmp_file_name) == 1:
+                    base, ext = path.splitext(file_name)
+                    new_tmp_file_name = \
+                       itmp_file_name.lower()\
+                           .replace(tmp_file_name.lower(),
+                                    base)
+                    new_file_name = path.join(cas_dir, new_tmp_file_name) + ext
+                    if path.isfile(new_file_name):
+                        base, ext = path.splitext(new_file_name)
+                        i = 0
+                        # this would be an infinite loop only if you have an
+                        # inifite number of files
+                        while 1:
+                            i = i + 1
+                            if not path.isfile(base+'_old'+str(i)+ext):
+                                break
+                        shutil.move(new_file_name, base+'_old'+str(i)+ext)
+                    shutil.move(itmp_file_name, new_file_name)
+                    print('        moving: '+ path.basename(new_file_name))
+        else:
+            file_name = path.join(cas_dir, file_name)
+            if path.isfile(file_name):
+                base, ext = path.splitext(file_name)
+                i = 0
+                # this would be an infinite loop only if you have an
+                # inifite number of files
+                while 1:
+                    i = i + 1
+                    if not path.isfile(base+'_old'+str(i)+ext):
+                        break
+                shutil.move(file_name, base+'_old'+str(i)+ext)
+            if not path.isfile(tmp_file_name):
+                xcpt.append({'name':'process_ecr',
+                             'msg':'did not create outfile: '+\
+                                   path.basename(file_name)+' ('+tmp_file_name+')'})
+                continue
+            shutil.move(tmp_file_name, file_name)
+            print('        moving: '+ path.basename(file_name))
 
     # ~~~ copy the sortie file(s) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     sortiefiles = []
-    if sortiefile != None:     # sortiefile.rstrip() != '':
+    if sortiefile != None:
         crun = path.basename(sortiefile)
         cref = path.join(cas_dir, sortiefile)
         if not path.isfile(crun):
@@ -445,7 +410,7 @@ def process_ecr(cas, out_files, cas_dir, sortiefile, ncsize):
         raise Exception(xcpt) # raise full report
     return sortiefiles
 
-def process_artnim(cas, cas_dir, dico, frgb):
+def process_artnim(cas, cas_dir):
     """
     @brief Processes the instantaneous free-surface from Artemis
         results and outputs it in a file
@@ -474,9 +439,7 @@ def process_artnim(cas, cas_dir, dico, frgb):
     # try all files for full report
     xcpt = []
     # ~~> Output to the prost process
-    value, _ = get_key_word('FREE SURFACE FILE', cas, dico, frgb)
-    if value == []:
-        return ''
+    value = cas.get('FREE SURFACE FILE')
     print('     +> '+value[0].replace("'", ""))
 
     file_name_wfs = path.join(cas_dir, value[0].replace("'", ""))
@@ -492,10 +455,9 @@ def process_artnim(cas, cas_dir, dico, frgb):
         shutil.move(file_name_wfs, base+'_old'+str(i)+ext)
 
     # ~~> Input to the prost process
-    value, _ = get_key_word('AMPLITUDE AND PHASE FILE',
-                            cas, dico, frgb)
-    if value != []:
-        file_name_amp = path.join(cas_dir, value[0].replace("'", ""))
+    value = cas.get('AMPLITUDE AND PHASE FILE')
+    if value != '':
+        file_name_amp = path.join(cas_dir, value)
     if not path.isfile(file_name_amp):
         xcpt.append({'name':'process_artnim',
                      'msg':'could not find the file of amplitudes'\
@@ -504,18 +466,12 @@ def process_artnim(cas, cas_dir, dico, frgb):
 
     # ~~> Parameters
     tfrom = 2006.07
-    key_time = 'FIRST TIME IN THE FREE SURFACE FILE'
-    value, _ = get_key_word(key_time, cas, dico, frgb)
-    if value != []:
-        tfrom = float(value[0])
+    tfrom = cas.get('FIRST TIME IN THE FREE SURFACE FILE')
     tstep = 0.34
-    value, _ = get_key_word('TIME STEP', cas, dico, frgb)
-    if value != []:
-        tstep = float(value[0])
+    tstep = cas.get('TIME STEP')
     tstop = 2108.75
-    value, _ = get_key_word('NUMBER OF TIME STEPS', cas, dico, frgb)
-    if value != []:
-        tstop = tfrom + int(value[0])*tstep
+    ntimestep = cas.get('NUMBER OF TIME STEPS')
+    tstop = tfrom + ntimestep*tstep
 
     # ~~> Processing the new file
     slf = TransfSelafin(file_name_amp, times=(tfrom, tstep, tstop))
@@ -536,11 +492,11 @@ def process_config(lang):
     """
 
     # ~~ create CONFIG ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    put_file_content('CONFIG', [repr(lang), '6', ''])
+    put_file_content('CONFIG', ['2' if lang == 'en' else '1', '6', ''])
     return True
 
-def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
-                       bypass):
+def process_executable(working_dir, pbin, plib, pobj, system,
+                       trace, code_name):
     """
     @brief Process the excecutable including:
         - checking the presence and the validity of the current executable
@@ -552,16 +508,10 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
     @param pbin (string): Location of the default executables
     @param plib (string): location of the associated libs (and cmdx files)
     @param pobj (string): location of the associated objs (and cmdo files)
-    @param update (boolean): whether to force the source
-           copying / re-compilation
-    @param dico (string): name of the dictionnary file
-    @param frgb (int): language of CAS file, 1: French; 2: English
     @param trace:
-    @param bypass (boolean): continue execution after exception was
-        raised if True, kill the execution otherwise
+    @param code_name (string): Name of the module
 
     @return exe_fort: name of the executable whether copied or compiled and a
-    @return (boolean): logical whether updated (True) or not (i.e. ignored)
 
     @note even in case of coupling, the principal executable remains
     @note possible fortran files may or may not be associated with the
@@ -573,10 +523,6 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
         by the user, i.e. the name of the PRINCI whether it is a file or a
         directory.
     @note
-        > cas['wir'] is where the local executable will be (the temp directory)
-        > cas['wrt'] is whether to force the update or not
-        > cas['dir'] is where the CAS file is from
-    @note
         - exe_file: The name of the default executable as well as the system
           preference for that file extension
         - ori_file: The user define name of the executable, based on the name of
@@ -587,8 +533,6 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
     mes = Messages(size=10)
     # ~~ saving current location
     curdir = getcwd()
-    # ~~ principal code name
-    code_name = cas['code']
     # ~~ default executable (no user defined fortran file(s)
     exe_file = path.join(pbin, code_name+system['sfx_exe'])
     if not path.exists(exe_file):
@@ -600,149 +544,43 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
                      code_name}])
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~> list possible user fortran files, including coupling
+    # ~~> All user fortran have been copied in user_fortran
     #
     ori_fort = []
-    value, _ = get_key_word('FORTRAN FILE', cas['cas'], dico, frgb)
-    if value != []:
-        ori_file = path.join(curdir, value[0].strip("'\""))
-        if path.exists(ori_file):
-            if path.isfile(ori_file):
-                ori_fort.append(ori_file)
+    tmp_fortran_dir = path.join(working_dir, "user_fortran")
+    if path.exists(tmp_fortran_dir):
+        # Sort them to force order of compilation
+        for f in sorted(listdir(tmp_fortran_dir)):
+            # If we found a compiled file removing it
+            if f.endswith(system['sfx_obj']):
+                remove(path.join(tmp_fortran_dir, f))
             else:
-                for f in listdir(ori_file):
-                    if path.isfile(path.join(ori_file, f)):
-                        if f[0] == '.' or f[-1] == '~':
-                            continue
-                        ori_fort.append(path.join(ori_file, f))
-        else: raise Exception([\
-                  {'name':'process_executable',
-                   'msg': '\nYou named a user fortran source in your CAS file '\
-                          'but I cannot find it: ' + ori_file + '\n' + \
-                          '\n ... you may wish to remove it.'}])
-    for cplage in cas['with']:
-        vplage, _ = get_key_word('FORTRAN FILE',
-                                 cas['with'][cplage]['cas'], dico, frgb)
-        if vplage != []:
-            ori_file = path.join(curdir, vplage[0].strip("'\""))
-            if path.exists(ori_file):
-                if path.isfile(ori_file):
-                    ori_fort.append(ori_file)
-                else:
-                    for f in listdir(ori_file):
-                        if path.isfile(path.join(ori_file, f)):
-                            if f[0] == '.' or f[-1] == '~':
-                                continue
-                            ori_fort.append(path.join(ori_file, f))
+                ori_fort.append(path.join(tmp_fortran_dir, f))
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~> check relevance of the executable (assumed True to start with)
-    #
-    relevant = True
+    # ~~> Getting name of executable in working dir
     #
     # ~~ case of user fortran
     if ori_fort != []:
         # wir_fort working sub-directory, locally contain all user fortran files
-        wir_fort = path.join(cas['wir'], 'user_fortran')
-        # use_file is the name of the local executable regardeless
-        use_file = 'out_'+path.basename(path.splitext(ori_file)[0])+\
-                  system['sfx_exe']
-        exe_fort = path.join(cas['wir'], use_file)
-        # ~~ check if compiltion is required
-        if path.exists(exe_fort):
-            # ~~ is the default executable exe_file newer than the
-            #    local executable?
-            if is_newer(exe_fort, exe_file) == 1:
-                relevant = False
-            # ~~ is(are) the source file(s) newer than the local executable?
-            for ori_file in ori_fort:
-                if is_newer(exe_fort, ori_file) == 1:
-                    relevant = False
-            # ~~ is(are) the local source file(s) newer than the source
-            #    file(s)?
-            for ori_file in ori_fort:
-                if is_newer(path.join(wir_fort, path.basename(ori_file)),
-                            ori_file) == 1:
-                    relevant = False
-            # ~~ is(are) the original source file(s) accounted for
-            #    amongst the local source file(s) ?
-            for ori_file in ori_fort:
-                found = False
-                for wir_file in listdir(wir_fort):
-                    if path.basename(ori_file) == path.basename(wir_file):
-                        found = True
-                if not found:
-                    relevant = False
-            # ~~ is(are) the local source file(s) still relevant compared
-            #     to the original source file(s) ?
-            for wir_file in listdir(wir_fort):
-                if path.splitext(wir_file)[1] != system['sfx_obj'] and \
-                    path.splitext(wir_file)[1] != system['sfx_mod']:
-                    found = False
-                    for ori_file in ori_fort:
-                        if path.basename(ori_file) == path.basename(wir_file):
-                            found = True
-                if not found:
-                    relevant = False
-        else:
-            relevant = False
+        use_file = 'out_user_fortran'+system['sfx_exe']
     #
     # ~~ without user fortran
     else:
     # ~~ default executable
-        use_file = 'out_' + path.basename(exe_file)
-        exe_fort = path.join(cas['wir'], use_file)
-        # ~~ check if compiltion is required
-        if path.exists(exe_fort):
-            # ~~ is the default executable exe_file newer than the local
-            #    executable?
-            if is_newer(exe_fort, exe_file) == 1:
-                relevant = False
-        else:
-            relevant = False
+        use_file = 'out_' + code_name + system['sfx_exe']
+    exe_fort = path.join(working_dir, use_file)
+
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~> if relevant, no need to re-compile
-    if relevant:
-        print('        ignoring: '+exe_fort)
-        return exe_fort, False
-
-    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~> otherwise, copy the default executable
+    # copy the default executable
     if ori_fort == []:
-        if path.exists(exe_fort):
-            remove(exe_fort)
-            print('     re-copying: '+path.basename(exe_file)+' '+exe_fort)
-        else:
-            print('         copying: '+path.basename(exe_file)+' '+exe_fort)
         shutil.copy2(exe_file, exe_fort)
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~> otherwise, remove user files
     else:
-        print('  > requires re-compilation')
-        # removing source files
-        if path.exists(wir_fort):
-            remove_directories(wir_fort)
-        # removing the executable file
-        if path.exists(exe_fort):
-            remove(exe_fort)
-        if path.exists(path.basename(exe_file)):
-            remove(path.basename(exe_file))
-
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~> ... and copying fortran file(s)
-        print('        creating: '+ wir_fort)
-        create_directories(wir_fort)
-        for ori_file in ori_fort:
-            print('         copying: '+ path.basename(ori_file)+' '+wir_fort)
-            if path.isfile(ori_file):
-                copy_file(ori_file, wir_fort)
-            else:
-                copy_files(ori_file, wir_fort)
-
-    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~> ... and compiling fortran file(s)
+    # ~~> Compiling fortran file(s)
         # ~~ default command line for compilation of obects
         cmdo_file = path.join(pobj, code_name+'.cmdo')
         if not path.exists(cmdo_file):
@@ -757,7 +595,7 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
         for k in trace:
             obj_cmd = obj_cmd.replace('['+k+']', path.normpath(trace[k]))
         # ~~ into local compilation
-        chdir(wir_fort)
+        chdir(tmp_fortran_dir)
         print('  > compiling objs')
         # ~~ compilation one file at a time
         objs = []
@@ -765,22 +603,21 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
         # Are considered modules files beginning the letter m
         user_files = []
         tmp = []
-        for f90 in sorted(listdir(wir_fort)):
-            if path.isfile(f90):
-                # /!\ TODO avoid using hard-coded explicit assumptions
-                #             use get_principal_wrap_names(f90)[0], or better,
-                # scan the local user tree
-                if f90.lower()[0] == "m":
-                    user_files.append(f90)
-                else:
-                    tmp.append(f90)
+        for f90 in ori_fort:
+            # /!\ TODO avoid using hard-coded explicit assumptions
+            #             use get_principal_wrap_names(f90)[0], or better,
+            # scan the local user tree
+            if f90.lower()[0] == "m":
+                user_files.append(f90)
+            else:
+                tmp.append(f90)
         user_files.extend(tmp)
         # Looping on ordered fortran files
         for f90 in user_files:
-            print('         compiling: '+f90, end='')
+            print('         compiling: '+path.basename(f90), end='')
             try:
                 tail, code = mes.run_cmd(obj_cmd.replace('<f95name>', f90),
-                                         bypass)
+                                         False)
             except Exception as excpt:
                 raise Exception([filter_message\
                      ({'name':'process_executable',
@@ -788,7 +625,7 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
                              'executing:\n\n'+\
                              obj_cmd.replace('<f95name>', f90)+\
                              '\n\nPlease verify your compiler installation.'},
-                      excpt, bypass)])
+                      excpt, False)])
             if code != 0:
                 raise Exception([\
                         {'name':'process_executable',
@@ -812,25 +649,24 @@ def process_executable(cas, pbin, plib, pobj, system, dico, frgb, trace,
         exe_cmd = exe_cmd.replace('<objs>', ' '.join(objs))\
                             .replace('<exename>', '"'+exe_fort+'"')
         try:
-            tail, code = mes.run_cmd(exe_cmd, bypass)
+            tail, code = mes.run_cmd(exe_cmd, False)
         except Exception as excpt:
             raise Exception([filter_message(\
                   {'name':'process_executable',
                    'msg':'something went wrong for no reason. '\
                          'Please verify your external library installation.'},
-                  excpt, bypass)])
+                  excpt, False)])
         if code != 0:
             raise Exception([\
                   {'name':'process_executable',
                    'msg':'could not link your executable (runcode='+\
                          str(code)+').\n        '+tail}])
         print('         created: '+path.basename(exe_fort))
-        shutil.copy2(exe_fort, curdir)
 
         # ~~ out of local compilation
         chdir(curdir)
 
-    return exe_fort, True
+    return exe_fort
 
 def print_twice(pipe, ofile, last_line):
 
