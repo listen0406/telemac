@@ -10,7 +10,6 @@
 from __future__ import print_function
 import os
 import numpy as np
-import matplotlib.pyplot as plt
 from telapy.tools.polygon import is_in_polygon
 from telapy.api.api_module import ApiModule
 
@@ -128,6 +127,7 @@ class Telemac2d(ApiModule):
 
         @retuns the figure object
         """
+        import matplotlib.pyplot as plt
         if self.coordx is not None:
             _, _, _ = self.get_mesh()
         values = self.get_state()

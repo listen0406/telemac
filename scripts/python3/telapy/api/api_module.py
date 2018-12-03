@@ -10,10 +10,6 @@ from __future__ import print_function
 import sys
 import logging
 import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.cm as cm
-from mpl_toolkits.mplot3d import Axes3D
-from scipy.spatial.distance import cdist
 import shutil
 #
 from compilation.compil_tools import get_api_ld_flags, get_api_incs_flags,\
@@ -448,6 +444,7 @@ class ApiModule(object):
 
         @returns An integer value from 0 to (nbnode-1).
         """
+        from scipy.spatial.distance import cdist
         pt_val = np.array([[xval, yval]])
         if self.coordx is None:
             _, _, _ = self.get_mesh()
@@ -499,6 +496,9 @@ class ApiModule(object):
 
         @retuns the figure object
         """
+        import matplotlib.pyplot as plt
+        import matplotlib.cm as cm
+        from mpl_toolkits.mplot3d import Axes3D
         if self.coordx is None:
             _, _, _ = self.get_mesh()
         if self.bottom is None:
