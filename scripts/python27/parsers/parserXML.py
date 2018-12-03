@@ -107,7 +107,7 @@ from samplers.mycast import Caster
 #
 # Function used in the xml files to do the comparaison between two files
 #
-def mapdiff(a1, a2, notime=False):
+def mapdiff(a1, a2, notime=False, relative=False):
    """
      @brief Create a new values containing the diff of the values
      of the two arguments
@@ -148,10 +148,19 @@ def mapdiff(a1, a2, notime=False):
                   str(a2.time[0]) + ' for a2'}])
 
    # Making a1-a2 for each variable and each point
-   for ivar in range(nvar):
-      for i in range(npoin):
-         diff[0][ivar][i] = abs(a2.values[0][ivar][i] \
-                           - a1.values[0][ivar][i])
+   if relative:
+       for ivar in range(nvar):
+          for i in range(npoin):
+              if abs(a2.values[0][ivar][i]) != 0.0:
+                 diff[0][ivar][i] = \
+                    abs(a2.values[0][ivar][i] \
+                        - a1.values[0][ivar][i])\
+                    /abs(a2.values[0][ivar][i])
+   else:
+       for ivar in range(nvar):
+          for i in range(npoin):
+             diff[0][ivar][i] = abs(a2.values[0][ivar][i] \
+                               - a1.values[0][ivar][i])
    return a2.time, a2.names, a2.support, diff
 
 def norm_l1(diff):

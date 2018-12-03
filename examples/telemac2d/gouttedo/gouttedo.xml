@@ -235,9 +235,9 @@
    <cast xref="cas-parall14" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:T2DRES" />
       <v8 vars=":map" target="vnv_4:T2DRES" />
-      <v9 vars="mapdiff(v7,v8)" />
+      <v9 vars="mapdiff(v7,v8,relative=True)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[])" />
+         fail="checkval(v9,[1e-4])" />
    </cast>
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="vnv_3:T2DRES" />

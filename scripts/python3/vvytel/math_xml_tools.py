@@ -8,7 +8,7 @@ Functions for validation that compare resultat and compute norms
 from __future__ import print_function
 from numpy import sqrt, zeros
 ###############################################################################
-def mapdiff(a_1, a_2, notime=False):
+def mapdiff(a_1, a_2, notime=False, relative=False):
     """
     Function used in the xml files to do the comparaison between two files.
     @brief Create a new values containing the diff of the values
@@ -16,7 +16,11 @@ def mapdiff(a_1, a_2, notime=False):
 
     @param a_1 A Values object containing the keys {support,names,values,time}
     @param a_2 A Values object containing the keys {support,names,values,time}
-    @notime (optional) allow comparison of result with different time
+    @param notime (optional) allow comparison of result with different time
+    @param relative (boolean) If true relative error is computed otherwise
+                              absolute one
+
+
     @return A 4-uple (time,name_of_the_variables,support,values)
     """
     # Cheking they have the same shape should be (ntime,nvar,npoin)
@@ -52,11 +56,21 @@ def mapdiff(a_1, a_2, notime=False):
                         str(a_1.time[0]) + ' for a_1\n' + \
                         str(a_2.time[0]) + ' for a_2'}])
     # Making a_1-a_2 for each variable and each point
-    for ivar in range(nvar):
-        for i in range(npoin):
-            jvar = corresp[ivar]
-            diff[0][ivar][i] = abs(a_2.values[0][jvar][i] \
-                                   - a_1.values[0][ivar][i])
+    # TODO: Optimize using numpy computation (remove loops)
+    if relative:
+        for ivar in range(nvar):
+            for i in range(npoin):
+                if abs(a_2.values[0][ivar][i]) != 0.0:
+                    diff[0][ivar][i] = \
+                       abs(a_2.values[0][ivar][i] \
+                           - a_1.values[0][ivar][i])\
+                       /abs(a_2.values[0][ivar][i])
+    else:
+        for ivar in range(nvar):
+            for i in range(npoin):
+                diff[0][ivar][i] = abs(a_2.values[0][ivar][i] \
+                                  - a_1.values[0][ivar][i])
+
     return a_2.time, a_2.names, a_2.support, diff
 ###############################################################################
 def norm_l1(diff):
