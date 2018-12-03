@@ -2378,11 +2378,12 @@
 !  VARIABLE ACCESS FUNCTIONS
 !
       SUBROUTINE GET_DOUBLE_ARRAY_SIS
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, INDEX1, IERR)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER,                    INTENT(IN)    :: INDEX1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
 !
@@ -2390,7 +2391,7 @@
         IF(IERR.NE.0) RETURN
 !
         CALL GET_DOUBLE_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1, INDEX1,
      &          IERR)
 !
       END SUBROUTINE GET_DOUBLE_ARRAY_SIS
@@ -2412,11 +2413,12 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_SIS
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, INDEX1, IERR)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER,                    INTENT(IN)    :: INDEX1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
 !
@@ -2424,7 +2426,7 @@
         IF(IERR.NE.0) RETURN
 !
         CALL SET_DOUBLE_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1, INDEX1,
      &          IERR)
 !
       END SUBROUTINE SET_DOUBLE_ARRAY_SIS

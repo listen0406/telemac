@@ -30,11 +30,12 @@
       !BRIEF GET A DOUBLE ARRAY
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE_ARRAY_SIS_D
-     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+     &     (INST, VARNAME, VALEUR, DIM1, INDEX1, IERR)
 !
         TYPE(INSTANCE_SIS),         INTENT(IN) :: INST
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN) :: VARNAME
         INTEGER,                    INTENT(IN) :: DIM1
+        INTEGER,                    INTENT(IN) :: INDEX1
         DOUBLE PRECISION,           INTENT(OUT):: VALEUR(DIM1)
         INTEGER,                    INTENT(OUT):: IERR
 !
@@ -72,8 +73,11 @@
      &    INST%MESH%YNEBOR%R(1:INST%MESH%YNEBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
           VALEUR(1:INST%TOB%DIM1) = INST%TOB%R(1:INST%TOB%DIM1)
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
+       ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           VALEUR(1:INST%CHESTR%DIM1) = INST%CHESTR%R(1:INST%CHESTR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+           VALEUR(1:INST%CS%ADR(INDEX1)%P%DIM1) =
+     &          INST%CS%ADR(INDEX1)%P%R(1:INST%CS%ADR(INDEX1)%P%DIM1)
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -87,11 +91,12 @@
       !BRIEF DEFINES THE VALUE OF A DOUBLE ARRAY
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_SIS_D
-     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+     &     (INST, VARNAME, VALEUR, DIM1, INDEX1, IERR)
 !
         TYPE(INSTANCE_SIS),    INTENT(INOUT) :: INST
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: DIM1
+        INTEGER,               INTENT(IN) :: INDEX1
         DOUBLE PRECISION,      INTENT(IN) :: VALEUR(DIM1)
         INTEGER,               INTENT(OUT) :: IERR
 !
@@ -131,6 +136,9 @@
           INST%TOB%R(1:INST%TOB%DIM1) = VALEUR(1:INST%TOB%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           INST%CHESTR%R(1:INST%CHESTR%DIM1) = VALEUR(1:INST%CHESTR%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+           INST%CS%ADR(INDEX1)%P%R(1:INST%CS%ADR(INDEX1)%P%DIM1) =
+     &          VALEUR(1:INST%CS%ADR(INDEX1)%P%DIM1)
         ! <set_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -170,7 +178,8 @@
      &    INST%NUMLIQ%I(1:INST%NUMLIQ%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VALEUR(1:SIZE(INST%MESH%IKLE%I)) =
-     &    INST%MESH%IKLE%I(1:SIZE(INST%MESH%IKLE%I))
+     &          INST%MESH%IKLE%I(1:SIZE(INST%MESH%IKLE%I))
+        
         ! <get_integer_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
