@@ -30,12 +30,12 @@
       !BRIEF GET A DOUBLE ARRAY
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE_ARRAY_SIS_D
-     &     (INST, VARNAME, VALEUR, DIM1, INDEX1, IERR)
+     &     (INST, VARNAME, VALEUR, DIM1, IERR , BLOCK_INDEX)
 !
         TYPE(INSTANCE_SIS),         INTENT(IN) :: INST
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN) :: VARNAME
         INTEGER,                    INTENT(IN) :: DIM1
-        INTEGER,                    INTENT(IN) :: INDEX1
+        INTEGER, OPTIONAL,          INTENT(IN) :: BLOCK_INDEX
         DOUBLE PRECISION,           INTENT(OUT):: VALEUR(DIM1)
         INTEGER,                    INTENT(OUT):: IERR
 !
@@ -73,11 +73,16 @@
      &    INST%MESH%YNEBOR%R(1:INST%MESH%YNEBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
           VALEUR(1:INST%TOB%DIM1) = INST%TOB%R(1:INST%TOB%DIM1)
-       ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           VALEUR(1:INST%CHESTR%DIM1) = INST%CHESTR%R(1:INST%CHESTR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
-           VALEUR(1:INST%CS%ADR(INDEX1)%P%DIM1) =
-     &          INST%CS%ADR(INDEX1)%P%R(1:INST%CS%ADR(INDEX1)%P%DIM1)
+          IF(PRESENT(BLOCK_INDEX))THEN
+             VALEUR(1:INST%CS%ADR(BLOCK_INDEX)%P%DIM1) =
+     &   INST%CS%ADR(BLOCK_INDEX)%P%R(1:INST%CS%ADR(BLOCK_INDEX)%P%DIM1)
+          ELSE
+             IERR = INDEX_BLOCK_MISSING
+             ERR_MESS = 'THE BOCK NUMBER IS MISSING FOR'//TRIM(VARNAME)
+          END IF
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -91,14 +96,14 @@
       !BRIEF DEFINES THE VALUE OF A DOUBLE ARRAY
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_SIS_D
-     &     (INST, VARNAME, VALEUR, DIM1, INDEX1, IERR)
+     &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
-        TYPE(INSTANCE_SIS),    INTENT(INOUT) :: INST
+        TYPE(INSTANCE_SIS),       INTENT(INOUT) :: INST
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: DIM1
-        INTEGER,               INTENT(IN) :: INDEX1
-        DOUBLE PRECISION,      INTENT(IN) :: VALEUR(DIM1)
-        INTEGER,               INTENT(OUT) :: IERR
+        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
+        INTEGER,                     INTENT(IN) :: DIM1
+        DOUBLE PRECISION,            INTENT(IN) :: VALEUR(DIM1)
+        INTEGER,                     INTENT(OUT) :: IERR
 !
         IERR = 0
 
@@ -137,8 +142,13 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           INST%CHESTR%R(1:INST%CHESTR%DIM1) = VALEUR(1:INST%CHESTR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
-           INST%CS%ADR(INDEX1)%P%R(1:INST%CS%ADR(INDEX1)%P%DIM1) =
-     &          VALEUR(1:INST%CS%ADR(INDEX1)%P%DIM1)
+          IF(PRESENT(BLOCK_INDEX))THEN
+       INST%CS%ADR(BLOCK_INDEX)%P%R(1:INST%CS%ADR(BLOCK_INDEX)%P%DIM1) =
+     &            VALEUR(1:INST%CS%ADR(BLOCK_INDEX)%P%DIM1)
+          ELSE
+             IERR = INDEX_BLOCK_MISSING
+             ERR_MESS = 'THE BOCK NUMBER IS MISSING FOR'//TRIM(VARNAME)
+          END IF
         ! <set_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -994,7 +1004,7 @@
           READONLY = .FALSE.
           NDIM = 2
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
-          VARTYPE = 'DOUBLE'
+          VARTYPE = 'DOUBLE_BLOCK'
           READONLY = .FALSE.
           NDIM = 2
           GETPOS = NO_POSITION

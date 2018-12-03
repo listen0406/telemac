@@ -671,7 +671,7 @@ class ApiModule(object):
         else:
             raise Exception("Unknown data type %s for %s" % (vartype, varname))
 
-    def get_array(self, varname):
+    def get_array(self, varname, block_index=0):
         """
         Retrieves all the values from a variable into a numpy array
 
@@ -695,7 +695,10 @@ class ApiModule(object):
                 res = np.zeros((dim1), dtype=np.int32)
                 self.api_get_integer_array(self.my_id, varname, res, dim1)
         elif ndim == 2:
-            if b"DOUBLE" in var_type:
+            if b"DOUBLE_BLOCK" in var_type:
+                res = np.zeros(dim2, dtype=np.float64)
+                self.api_get_double_array(self.my_id, varname, res, dim2, block_index=block_index+1)
+            elif b"DOUBLE" in var_type:
                 res = np.zeros((dim1*dim2), dtype=np.float64)
                 self.api_get_double_array(self.my_id, varname, res, dim1*dim2)
             else:

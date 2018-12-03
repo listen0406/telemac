@@ -210,13 +210,14 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE_ARRAY_T2D_D
-     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+     &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         TYPE(INSTANCE_T2D),         INTENT(IN) :: INST
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN) :: VARNAME
         INTEGER,                    INTENT(IN) :: DIM1
         DOUBLE PRECISION,           INTENT(INOUT):: VALEUR(*)
         INTEGER,                    INTENT(OUT):: IERR
+        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
 !
         IERR = 0
 !
@@ -259,7 +260,15 @@
           VALEUR(1:SIZE(INST%DEBIT)) = INST%DEBIT(1:SIZE(INST%DEBIT))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
           VALEUR(1:SIZE(INST%H0%R)) =
-     &     INST%H0%R(1:SIZE(INST%H0%R))
+     &          INST%H0%R(1:SIZE(INST%H0%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+       INST%T%ADR(BLOCK_INDEX)%P%R(1:INST%T%ADR(BLOCK_INDEX)%P%DIM1) =
+     &            VALEUR(1:INST%T%ADR(BLOCK_INDEX)%P%DIM1)
+          ELSE
+             IERR = INDEX_BLOCK_MISSING
+             ERR_MESS = 'THE BOCK NUMBER IS MISSING FOR'//TRIM(VARNAME)
+          END IF
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -285,13 +294,14 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_T2D_D
-     &     (INST, VARNAME, VALEUR, DIM1, IERR)
+     &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         TYPE(INSTANCE_T2D),         INTENT(INOUT) :: INST
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN) :: VARNAME
         INTEGER,                    INTENT(IN) :: DIM1
         DOUBLE PRECISION,           INTENT(IN):: VALEUR(DIM1)
         INTEGER,                    INTENT(OUT):: IERR
+        INTEGER, OPTIONAL,          INTENT(IN) :: BLOCK_INDEX
 !
         IERR = 0
 !
@@ -334,7 +344,15 @@
           INST%DEBIT(1:SIZE(INST%DEBIT)) = VALEUR(1:SIZE(INST%DEBIT))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
           INST%H0%R(1:SIZE(INST%H0%R)) =
-     &     VALEUR(1:SIZE(INST%H0%R))
+     &          VALEUR(1:SIZE(INST%H0%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+       INST%T%ADR(BLOCK_INDEX)%P%R(1:INST%T%ADR(BLOCK_INDEX)%P%DIM1) =
+     &            VALEUR(1:INST%T%ADR(BLOCK_INDEX)%P%DIM1)
+          ELSE
+             IERR = INDEX_BLOCK_MISSING
+             ERR_MESS = 'THE BOCK NUMBER IS MISSING FOR'//TRIM(VARNAME)
+          END IF
         ! <set_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1348,7 +1366,7 @@
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
-          VARTYPE = 'DOUBLE'
+          VARTYPE = 'DOUBLE_BLOCK'
           READONLY = .FALSE.
           NDIM = 2
           GETPOS = NO_POSITION

@@ -513,20 +513,27 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE_ARRAY_T2D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_T2D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL GET_DOUBLE_ARRAY_T2D_D(
+        IF(PRESENT(BLOCK_INDEX))THEN
+           CALL GET_DOUBLE_ARRAY_T2D_D(
+     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR, BLOCK_INDEX)
+        ELSE
+           CALL GET_DOUBLE_ARRAY_T2D_D(
      &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
      &          IERR)
+        ENDIF
 !
       END SUBROUTINE GET_DOUBLE_ARRAY_T2D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -547,20 +554,27 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_T2D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_T2D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL SET_DOUBLE_ARRAY_T2D_D(
+        IF(PRESENT(BLOCK_INDEX))THEN
+           CALL SET_DOUBLE_ARRAY_T2D_D(
+     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR, BLOCK_INDEX)
+        ELSE
+           CALL SET_DOUBLE_ARRAY_T2D_D(
      &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
      &          IERR)
+        END IF
 !
       END SUBROUTINE SET_DOUBLE_ARRAY_T2D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2378,21 +2392,27 @@
 !  VARIABLE ACCESS FUNCTIONS
 !
       SUBROUTINE GET_DOUBLE_ARRAY_SIS
-     &   (ID, VARNAME, VALEUR, DIM1, INDEX1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER,                    INTENT(IN)    :: INDEX1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_SIS(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL GET_DOUBLE_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1, INDEX1,
+        IF(PRESENT(BLOCK_INDEX))THEN
+           CALL GET_DOUBLE_ARRAY_SIS_D(
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &          IERR, BLOCK_INDEX)
+        ELSE
+           CALL GET_DOUBLE_ARRAY_SIS_D(
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
      &          IERR)
+        END IF
 !
       END SUBROUTINE GET_DOUBLE_ARRAY_SIS
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2413,21 +2433,27 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_SIS
-     &   (ID, VARNAME, VALEUR, DIM1, INDEX1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER,                    INTENT(IN)    :: INDEX1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,           INTENT(IN)   :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_SIS(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL SET_DOUBLE_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1, INDEX1,
+        IF(PRESENT(BLOCK_INDEX))THEN
+           CALL SET_DOUBLE_ARRAY_SIS_D(
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &          IERR, BLOCK_INDEX)
+        ELSE
+           CALL SET_DOUBLE_ARRAY_SIS_D(
+     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
      &          IERR)
+        END IF
 !
       END SUBROUTINE SET_DOUBLE_ARRAY_SIS
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2460,8 +2486,8 @@
         IF(IERR.NE.0) RETURN
 !
         CALL GET_INTEGER_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
+     &       INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &       IERR)
 !
       END SUBROUTINE GET_INTEGER_ARRAY_SIS
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2494,8 +2520,8 @@
         IF(IERR.NE.0) RETURN
 !
         CALL SET_INTEGER_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
+     &       INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &       IERR)
 !
       END SUBROUTINE SET_INTEGER_ARRAY_SIS
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
