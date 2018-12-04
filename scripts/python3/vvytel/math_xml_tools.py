@@ -59,12 +59,18 @@ def mapdiff(a_1, a_2, notime=False, relative=False):
     # TODO: Optimize using numpy computation (remove loops)
     if relative:
         for ivar in range(nvar):
+            a_max = max(abs(a_2.values[0][ivar]))
             for i in range(npoin):
-                if abs(a_2.values[0][ivar][i]) != 0.0:
+                if a_max > 1e-12:
                     diff[0][ivar][i] = \
                        abs(a_2.values[0][ivar][i] \
                            - a_1.values[0][ivar][i])\
-                       /abs(a_2.values[0][ivar][i])
+                       /a_max
+                else:
+                    diff[0][ivar][i] = \
+                       abs(a_2.values[0][ivar][i] \
+                           - a_1.values[0][ivar][i])
+
     else:
         for ivar in range(nvar):
             for i in range(npoin):

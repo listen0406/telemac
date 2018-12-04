@@ -150,12 +150,17 @@ def mapdiff(a1, a2, notime=False, relative=False):
    # Making a1-a2 for each variable and each point
    if relative:
        for ivar in range(nvar):
+          a_max = max(abs(a2.values[0][ivar]))
           for i in range(npoin):
               if abs(a2.values[0][ivar][i]) != 0.0:
                  diff[0][ivar][i] = \
                     abs(a2.values[0][ivar][i] \
                         - a1.values[0][ivar][i])\
-                    /abs(a2.values[0][ivar][i])
+                    /a_max
+              else:
+                 diff[0][ivar][i] = \
+                    abs(a2.values[0][ivar][i] \
+                        - a1.values[0][ivar][i])
    else:
        for ivar in range(nvar):
           for i in range(npoin):
