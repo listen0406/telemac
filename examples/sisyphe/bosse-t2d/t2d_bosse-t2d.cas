@@ -37,13 +37,13 @@ NUMBER OF TIME STEPS = 100000
 MASS-BALANCE : YES
 INFORMATION ABOUT SOLVER : YES
 GRAPHIC PRINTOUT PERIOD = 10000
-LISTING PRINTOUT PERIOD = 100
+LISTING PRINTOUT PERIOD = 1000
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,B,F,H,L'
 /----------------------------------------------------------------------
 /                      SCHEMA NUMERIQUE ET SOLVEUR
 /----------------------------------------------------------------------/
 SOLVER : 7 / gmres
-SOLVER OPTION :3 / dimension de l'espace de Krilov
+SOLVER OPTION :3 / dimension de l espace de Krilov
 SOLVER ACCURACY = 1.E-6
 IMPLICITATION FOR DEPTH = 0.6
 IMPLICITATION FOR VELOCITY = 0.6
@@ -51,14 +51,14 @@ DISCRETIZATIONS IN SPACE : 11 ; 11 /triangle lineaire
 MASS-LUMPING ON H : 1. / stabilité + efficacité
 TYPE OF ADVECTION = 1;5 / 1 characteristiques (u et v); 5 schema Psi conservatif (h)
 SUPG OPTION         = 1;0 / 1 supg classique (u et v);
-FREE SURFACE GRADIENT COMPATIBILITY : 0.9 / supression d'oscillations
+FREE SURFACE GRADIENT COMPATIBILITY : 0.9 / supression d oscillations
 /
 /----------------------------------------------------------------------
 /                    EQUATIONS ET PARAMETRES
 /----------------------------------------------------------------------/
 WATER DENSITY = 1000
-LAW OF BOTTOM FRICTION = 2 /Chézy
-FRICTION COEFFICIENT = 45.57
+LAW OF BOTTOM FRICTION = 3 /Strickler
+FRICTION COEFFICIENT = 50
 TURBULENCE MODEL = 1 /viscosite constante
 VELOCITY DIFFUSIVITY = 1.E-5
 EQUATIONS : 'SAINT-VENANT EF'
