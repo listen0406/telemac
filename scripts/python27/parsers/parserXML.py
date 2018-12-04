@@ -107,7 +107,7 @@ from samplers.mycast import Caster
 #
 # Function used in the xml files to do the comparaison between two files
 #
-def mapdiff(a1, a2, notime=False, relative=False):
+def mapdiff(a1, a2, notime=False, noname=False, relative=False):
    """
      @brief Create a new values containing the diff of the values
      of the two arguments
@@ -130,13 +130,14 @@ def mapdiff(a1, a2, notime=False, relative=False):
    _, nvar, npoin = a2.values.shape
 
    # Checking that it is the same variables in each files
-   for ivar in range(nvar):
-      if a1.names[ivar][0:15] != a2.names[ivar][0:15]:
-         raise Exception([{
-            'name': 'mapdiff',
-            'msg': 'The name of the two variable are different \n' + \
-                  a1.names[ivar][0:15] + ' for a1\n' + \
-                  a2.names[ivar][0:15] + ' for a2'}])
+   if not noname:
+       for ivar in range(nvar):
+          if a1.names[ivar][0:15] != a2.names[ivar][0:15]:
+             raise Exception([{
+                'name': 'mapdiff',
+                'msg': 'The name of the two variable are different \n' + \
+                      a1.names[ivar][0:15] + ' for a1\n' + \
+                      a2.names[ivar][0:15] + ' for a2'}])
 
    # Checking if we have the same time step
    if notime == False:

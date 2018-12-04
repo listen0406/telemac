@@ -8,7 +8,7 @@ Functions for validation that compare resultat and compute norms
 from __future__ import print_function
 from numpy import sqrt, zeros
 ###############################################################################
-def mapdiff(a_1, a_2, notime=False, relative=False):
+def mapdiff(a_1, a_2, notime=False, noname=False, relative=False):
     """
     Function used in the xml files to do the comparaison between two files.
     @brief Create a new values containing the diff of the values
@@ -17,6 +17,7 @@ def mapdiff(a_1, a_2, notime=False, relative=False):
     @param a_1 A Values object containing the keys {support,names,values,time}
     @param a_2 A Values object containing the keys {support,names,values,time}
     @param notime (optional) allow comparison of result with different time
+    @param noname (optional) Not checking that names are the same
     @param relative (boolean) If true relative error is computed otherwise
                               absolute one
 
@@ -33,20 +34,14 @@ def mapdiff(a_1, a_2, notime=False, relative=False):
         return None
     # Shape of the values should be (ntime,nvar,npoin)
     _, nvar, npoin = a_2.values.shape
-    # Checking that it is the same variables in each files
-    corresp = [-1]*nvar
-    for ivar in range(nvar):
-        # Identifying variable in other file
-        for jjvar in range(nvar):
-            if a_1.names[ivar] == a_2.names[jjvar]:
-                corresp[ivar] = jjvar
-                break
-
-        if corresp[ivar] == -1:
-            raise Exception([{\
-                'name': 'mapdiff',
-                'msg': "Could not found '{}' form a_1 in a_2:\n{}".format( \
-                        a_1.names[ivar][0:16], a_2.names)}])
+    # Checking that it is the same variables in each files unless nonam is true
+    if not noname:
+        for ivar in range(nvar):
+            if a_1.names[ivar][0:15] != a_2.names[ivar][0:15]:
+                raise Exception([{\
+                    'name': 'mapdiff',
+                    'msg': "Could not found '{}' from a_1 in a_2:\n{}".format( \
+                            a_1.names[ivar][0:16], a_2.names)}])
     # Checking if we have the same time step
     if not notime:
         if abs(a_1.time[0] - a_2.time[0]) > 1e-6:
