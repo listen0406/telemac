@@ -79,12 +79,13 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
-
+  <plot1d xref="img/Elevation" type="v-section" size="(12;5)" config="together">
+    <layer vars="prive 1:line" extract="(0;0)(16;0)" target="vnv_1:SISRES" time="[-1]" />
+    <layer vars="bottom:line" extract="(0;0)(16;0)" target="vnv_1:SISRES" time="[-1]" />
+   </plot1d>
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
-
+   <plot2d xref="img/bed" config="oneofall" time="[-1]" size="(12;5)" set="title('BED')"> >
+   <layer vars="prive 1:map" target="vnv_1:SISRES" />
+   </plot2d>
 </validation>
