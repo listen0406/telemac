@@ -6,7 +6,7 @@ Functions for validation that compare resultat and compute norms
 #
 #
 from __future__ import print_function
-from numpy import sqrt, zeros
+from numpy import sqrt, zeros,shape
 ###############################################################################
 def mapdiff(a_1, a_2, notime=False, noname=False, relative=False):
     """
@@ -80,7 +80,8 @@ def norm_l1(diff):
 
     @param diff Vector containing |x1 - x2|
     """
-    err = sum(diff)
+    npoin = shape(diff)[-1]
+    err = sum(diff)/npoin
     return err
 ###############################################################################
 def norm_l2(diff):
@@ -89,7 +90,8 @@ def norm_l2(diff):
 
     @param diff Vector containing |x1 - x2|
     """
-    err = sqrt(sum(diff*diff))
+    npoin = shape(diff)[-1]
+    err = sqrt(sum(diff*diff))/npoin
     return err
 ###############################################################################
 def norm_linf(diff):
