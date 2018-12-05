@@ -10,7 +10,17 @@
       <data title="Evolution of a conical bump in 2D T2D+SIS comparing with analytical calculated spread angle" author="L.Stadler, R.Kopmann" contact="www.opentelemac.org" />
    </deco>
    <deco xref="vect">
-      <look colour="jet.xml" />
+     <look colour="jet.xml"
+	   aspect="auto"
+           graph_title="Bottom [m]"
+           fontsize_title='16'
+           label_x='X [m]'
+           fontsize_x='12'
+           label_y='Y [m]'
+           fontsize_y='12'
+           fontsize_xticks='12'
+           fontsize_yticks='12'
+	   />
    </deco>
    <deco xref="line">
       <look colour="k" />
@@ -75,11 +85,15 @@
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
+   <plot2d xref="img/bottom" config="oneofall" time="[0]" size="(11;11)" set="title('Bottom')"> >
+   <layer vars="bottom:map" target="vnv_1:T2DRES" deco="vect"/>
+   <layer vars="bottom:mesh" target="vnv_1:T2DRES" deco="vect"/>
+   </plot2d>
 
    <!-- Replace by use of postel -->
-   <action xref="vnv_CalculatingSpreadAngle"
+   <action xref="img"
       do="python bump2d.py sis_bump2d-t2d.slf sis_bump2d-t2d" code="exec"
-          target="bump2d.py" deprefs="vnv_1:SISRES"
+          target="bump2d.py" deprefs="vnv_1:SISRES" outrefs="sis_bump2d-t2d.png"
       title="bump2d post processing"
    />
 

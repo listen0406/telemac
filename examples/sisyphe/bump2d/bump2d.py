@@ -191,9 +191,9 @@ if __name__ == "__main__":
     xLine = [400,500,900]
     yLine = [value *m + b for value in xLine]
     plt.plot(xLine,yLine,"k-")
-    plt.legend()
+    plt.legend(loc='upper right')
     plt.axes().set_aspect('equal')
-    title = sys.argv[2]
+    title = path.join('..',sys.argv[2])
     #myaximage = ax.imshow(im, aspect='auto', extent=[xmin,xmax,ymin,ymax],zorder=-1)
     #plt.tight_layout()
     plt.xlabel("x (m)")
