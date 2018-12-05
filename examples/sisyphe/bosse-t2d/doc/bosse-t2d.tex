@@ -14,16 +14,16 @@ The setup consists of a channel with a small, but finite amplitude perturbation 
 \begin {equation}
 z_b=\left\{
 \begin{array}{ll}
-\displaystyle 
+\displaystyle
 0.1\sin^2\left(\frac{\pi (x-2)}{8}\right), & \text{si 2m $\leq x \leq$ 10m}  \\
-\displaystyle 
+\displaystyle
  0, & \text{otherwise} \label{eq:topographie_initiale} \\
 \end{array}
 \right.
 \end{equation}
-If we express the sediment transport capacity $q_s = AV^m$ (with $A$, $m$ constants and $V$ the average velocity (m\,s$^{-1}$)) and assuming the unit discharge as constant $q$ (m$^2$s$^{-1}$), the Exner equation can be written as: 
+If we express the sediment transport capacity $q_s = AV^m$ (with $A$, $m$ constants and $V$ the average velocity (m\,s$^{-1}$)) and assuming the unit discharge as constant $q$ (m$^2$s$^{-1}$), the Exner equation can be written as:
 \begin{equation}
-\frac{\partial z_b}{\partial t}+\frac{1}{1-p}\frac{\partial}{\partial x} \left(\frac{Aq^m}{ (Z_s-z_b)^m}\right)=0. 
+\frac{\partial z_b}{\partial t}+\frac{1}{1-p}\frac{\partial}{\partial x} \left(\frac{Aq^m}{ (Z_s-z_b)^m}\right)=0.
 \end{equation}
 The above equation can be written as:
 \begin{equation}
@@ -43,11 +43,11 @@ till the time of wave breaking~\cite{Kubatko2008}:
 \begin{equation}
 t=-\frac{1}{\min (F' (x))}
 \end{equation}
-with $F(x)=c (z_b (x,t=0))$. 
+with $F(x)=c (z_b (x,t=0))$.
 
 \section{Physical parameters}
 %
-Constant horizontal viscosity = XXXX m$^2$/s\\
+Constant horizontal viscosity = 1e-5 m$^2$/s\\
 
 The bed is composed of sediments with a constant median diameter $d_m=1.5$mm and a porosity equal to $0.375$.
 
@@ -73,7 +73,7 @@ The computational domain is discretized with triangular elements with typical si
 \subsection{Initial conditions}
 %
 Velocity field equal to zero\\
-Constant water surface elevation equal to $XXX$~m
+Constant water surface elevation equal to $0.6$~m
 %
 \subsection{Boundary conditions}
 %
