@@ -7,7 +7,7 @@
    /!\ This section is being ignored at the moment -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
-      <data title="balzano" author="R-S.Mouradi" contact="www.opentelemac.org" />
+      <data title="balzano" author="Telemac-Mascaret consortium" contact="www.opentelemac.org" />
    </deco>
 
 <!-- Actions on CAS file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -28,17 +28,17 @@
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_balzano.slf" />
-      <v3 vars="mapdiff(v1,v2)" />
+      <v3 vars="mapdiff(v1,v2,relative=True)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[1.0,1.0,0.1,0.1,1e-8,160,4,2,1e-8])" />
+         fail="checkval(v3,[1.0,1.0,0.1,0.1,1e-8,3,4,2,1e-8])" />
 
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_1:T2DRES" />
       <v5 vars=":map" target="vnv_2:T2DRES" />
-      <v6 vars="mapdiff(v4,v5)" />
+      <v6 vars="mapdiff(v4,v5,relative=True)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v6,[1.5,1.5,0.05,0.05,1e-8,160,4,2,1e-8])" />
+         fail="checkval(v6,[1.5,1.5,0.05,0.05,1e-8,3,4,2,1e-8])" />
    </cast>
 
 </validation>
