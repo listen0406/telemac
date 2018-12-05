@@ -19,8 +19,8 @@ RESULTS FILE                    = r2d_ritter.slf
 /----------------------------------------------
 /
 TITLE                           = 'RITTER DAM-BREAK SOLUTION'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N'
-GRAPHIC PRINTOUT PERIOD         = 20
+VARIABLES FOR GRAPHIC PRINTOUTS = 'H,N,MAXZ,TMXZ,MAXV,TMXV'
+GRAPHIC PRINTOUT PERIOD         = 2
 LISTING PRINTOUT PERIOD         = 500
 TIME STEP                       = 0.05
 VARIABLE TIME-STEP              = YES

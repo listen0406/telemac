@@ -86,7 +86,7 @@
 !
       DOUBLE PRECISION HHH,HIH,HAH,XMAX
       DOUBLE PRECISION, PARAMETER :: EPSS=1.E-10
-      DOUBLE PRECISION LPRDTIME,RESTE
+      DOUBLE PRECISION LPRDTIME,RESTE,SEUIL
 !
       INTRINSIC MAX,SQRT,CEILING
 !
@@ -160,8 +160,11 @@
             XMAX=H%R(N)+ZF%R(N)
 !           DRY LAND EXCLUDED (TO AVOID RANDOM TIMES)
             IF(XMAX.GT.MAXZ%R(N).AND.H%R(N).GT.0.01D0) THEN
-              MAXZ%R(N)=XMAX
-              IF(SORLEO(28).OR.SORIMP(28)) TMAXZ%R(N)=AT
+               IF(SORLEO(28).OR.SORIMP(28))THEN
+                 SEUIL=ABS(MAXZ%R(N)-XMAX)/(ABS(MAXZ%R(N))+ABS(XMAX))
+                 IF(SEUIL.GT.EPSS) TMAXZ%R(N)=AT
+               ENDIF
+               MAXZ%R(N)=XMAX
             ENDIF
           ENDDO
         ENDIF
