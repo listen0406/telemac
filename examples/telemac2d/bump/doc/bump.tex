@@ -1,0 +1,392 @@
+\chapter{Subcritical flow over a bump}\label{chapter:bumpsub}
+
+\section{Description of the problem}
+\bigskip
+This test case presents a flow over a bump on the bed with subcritical condition.
+It allows to show that \telemac{2d} is able to correctly reproduce
+the hydrodynamic impact of a changing bed slopes, vertical flow
+contractions and expansions. Furthermore, It allows to have a good
+representation of flows computed in steady and transient flow regimes. \\
+The solution produced by \telemac{2d} in a frictionless channel
+presenting an idealised bump on the bottom  is compared with
+the analytical solution to this problem. For this test case,
+the studied flow regime is sub-critical.
+
+\bigskip
+The geometry dimensions of the channel are 2~m wide and 20.5~m long.
+It is horizontal with a 4~m long bump in its middle
+(see Figure \ref{t2d:bumpsub:fig:baty}). The maximum elevation of
+the bump is 0.2~m (see Figure \ref{t2d:bumpsub:fig:profil}) with
+the bottom $z_f$ describes by the following equation :
+\begin{equation*}
+z_f = \left\{
+\begin{array}{rl}
+  -0.05(x-10)^2~\text{m}& \text{ if 8 m < x < 12 m} \\
+-0.20~\text{m}& \text{ elsewhere}
+\end{array}
+\right.
+\end{equation*}
+where $x$ is the longitudinal position.
+Note that the horizontal viscosity turbulent is constant and equal to zero.
+However instead of prescribing a zero viscosity, no diffusion step could
+have been used (keyword DIFFUSION OF VELOCITY prescribed to NO).
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bump_mesh_topography.png}
+ \caption{Mesh and topography of the channel.}
+ \label{t2d:bumpsub:fig:baty}
+\end{figure}
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bump_bottom_level.png}
+ \caption{Profile of the bump.}
+ \label{t2d:bumpsub:fig:profil}
+\end{figure}
+
+\section{Initial and boundary conditions}
+\bigskip
+The initial conditions are a null velocity and an analytical solution
+(Equation \eqref{t2d:bumpsub:eq:ha}) for the water depth.
+
+\bigskip
+The boundary conditions are:
+\begin{itemize}
+\item At the channel entrance, the flow rate is $Q =  8.858893836~\text{m}^3\text{s}^{-1}$
+(note that the discharge per unit length $\displaystyle{q=\frac{Q}{B}}$,
+$B$ being the channel width).
+The flow rate $Q$ is taken so that the $q$ value is equal to the value
+$\sqrt{gh}$ in entrance.  This choice allows to facilitate the analytic solution resolve.
+Note that $g$ is the gravitational acceleration.
+\item At the channel outlet, the free surface elevation is $ z_{s} = 1.8~\text{m}$.
+Therefore, the depth
+$\displaystyle{h = z_{s}-z_{f} = 2~\text{m}}$ with the free surface elevation $z_{s}$.
+\item No friction is taken into account on the bottom and on the lateral walls.
+\end{itemize}
+
+\section{Mesh and numerical parameters}
+\bigskip
+The mesh is regular along channel. It is made up with
+quadrangles split into two triangles.
+It is composed of 2,620 triangular elements (1,452 nodes)
+and the size of triangles ranges between 0.25~m and 0.5~m.
+The triangular elements types are linear triangles (P1) for velocities and for water depth.
+
+\bigskip
+The time step is 0.01~s for a period of 10~s. In fact, \telemac{2d} is run forward
+in time until a steady state flow is obtained. The resolution accuracy
+for the velocity is taken at $10^{-5}$.
+
+\bigskip
+Note that for numerical resolution, the conjugate gradient on a normal equation
+is used for solving the propagation step (option 1). Furthermore the treatment
+of linear system is done with a wave equation. To solve advection,
+the conservative PSI scheme is used for the depth (scheme 5) and
+the conservative N scheme is used for the velocities (scheme 4).
+In addition, the treatment of linear system is done with a wave equation.
+To finish, the implicitation coefficients for depth and velocities are equal to 0.6.
+
+\section{Results}
+\bigskip
+From an analytical point of view, no friction on the bottom allows
+to write the Bernoulli equation between the entrance of the channel E
+(where the discharge per unit length $q_E = 4.43~\text{m}^2\text{s}^{-1}$
+and the depth  $h_E = 2~\text{m}$ and the bottom elevation $z_{fE}=-0.20~\text{m}$)
+and point A of abscissa $x_A$:
+\begin{equation*}
+  z_{fA}+h_{A}+ \frac{q_{A}^{2}}{2gh_{A}^{2}}=z_{fE}+h_{E}+
+  \frac{q_{E}^{2}}{2gh_{E}^{2}}
+\end{equation*}
+where $z_{fA}$, $h_{A}$, and $q_{A}$ are receptively the bottom elevation,
+the depth and the discharge per unit length at the point A.\\
+Replacing by the values, the equation can be written as following:
+\begin{equation*}
+  z_{fA}+h_{A}+ \frac{q_{A}^{2}}{2gh_{A}^{2}}=2.25
+\end{equation*}
+Therefore, water depth $h_A$ is given analytically by:
+\begin{equation}
+h_{A}^{3}+(z_{fA}-2.05)h_{A}^{2}+\frac{q_{A}^{2}}{2g}=0
+\label{t2d:bumpsub:eq:ha}
+\end{equation}
+In this test case, the numerical results are compared with the
+analytical solution, when the state flow is steady
+(Figure \ref{t2d:bumpsub:fig:velo}). Furthermore, the computed
+Froude number ($Fr$) is also
+compared with the analytical solution $\displaystyle F_{r}=\frac{q}{h\sqrt{gh}}$.
+The solution produced by \telemac{2d} is in close agreement with
+the analytical solution as shown on the Figures \ref{t2d:bumpsub:fig:h}
+and \ref{t2d:bumpsub:fig:fr}.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bumpsub_velocity_vector.png}
+ \caption{Velocity field for the steady state flow.}
+ \label{t2d:bumpsub:fig:velo}
+\end{figure}
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bumpsub_free_surface.png}
+ \caption{Comparison between analytical solution and \telemac{2d}
+ solution for the free surface elevation.}
+ \label{t2d:bumpsub:fig:h}
+\end{figure}
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bumpsub_froude_number.png}
+ \caption{Comparison between analytical solution and \telemac{2d}
+ solution for the Froude number.}
+ \label{t2d:bumpsub:fig:fr}
+\end{figure}
+
+\bigskip
+To conclude, this type of channel flow is driven by advection
+and pressure gradient terms. It is adequately reproduced by
+\telemac{2d} in sub-critical flow regime.
+
+\chapter{Critical flow over a bump}
+%
+\label{t2d:bumpcri:sect}
+%
+\section{Description of the problem}
+\bigskip
+This test case presents a flow over a bump on the bed
+with super-critical condition.
+The solution produced by \telemac{2d} in a frictionless channel
+presenting an idealised bump on the bottom  is compared with the analytical
+solution to this problem.  Flow conditions are such that the bump
+generates a transition from sub-critical (fluvial) to super-critical
+(torrential) flow for this problem.
+
+\bigskip
+The geometry dimensions are the same that those of \ref{chapter:bumpsub}.
+
+\section{Initial and boundary conditions}
+\bigskip
+The initial conditions are a null velocity and an analytical solution
+(Equation \eqref{t2d:bumpcri:eq:ha}) for the water depth.
+
+\bigskip
+The boundary conditions are:
+\begin{itemize}
+\item At the channel entrance, the flow rate is $Q = 0.6~\text{m}^3\text{s}^{-1}$
+(note that the discharge per unit length $\displaystyle{q=\frac{Q}{B}}$, $B$ being the channel
+width and the depth is  $\displaystyle{h = z_{s}-z_{f} = 0.5~\text{m}}$,
+with the free surface elevation $z_{s}$).
+\item At the channel outlet, the free velocity and free water level are
+imposed on the liquid boundary.
+\item No friction is taken into account on the bottom and on the lateral walls.
+\end{itemize}
+
+\section{Mesh and numerical parameters}
+\bigskip
+The mesh is regular along channel. It is made up with
+quadrangles split into two triangles.
+It is composed of 2,620 triangular elements (1,452 nodes)
+and the size of triangles ranges between 0.25~m and 0.5~m.
+The triangular elements types are linear triangles (P1) for velocities and for water depth.
+
+\bigskip
+The time step is 0.03~s for a period of 30~s. In fact, \telemac{2d} is
+run forward in time until a steady state flow is obtained. The resolution
+accuracy for the velocity is taken at $10^{-5}$.
+
+\bigskip
+Note that for numerical resolution, the conjugate gradient on a normal
+equation is used for solving the propagation step (option 1).
+Furthermore the treatment of linear system is done with a wave equation.
+To solve advection, the characteristics scheme is used for the velocities
+(scheme 1) and the conservative PSI scheme is used for the depth (scheme 5, mandatory).
+To finish, the implicitation coefficients for depth and velocities are equal to 1.
+
+\section{Results}
+
+\bigskip
+From an analytical point of view, the critical depth ($h_c$) is :
+\begin{equation*}
+h_c=\left(\frac{q_{c}^2}{g}\right)^{1/3}
+\end{equation*}
+with $q_{c}$ the discharge per unit length at critical position
+and $g$ is the gravitational acceleration.
+This value is obtained above the bump.
+No friction on the bottom thus allows to write the Bernoulli
+equation between the bump and any point A of abscissa $x_A$:
+\begin{equation*}
+  z_{fA}+h_{A}+ \frac{q_{A}^{2}}{2gh_{A}^{2}}=z_{fc}+E_{c}
+\end{equation*}
+where $z_{fA}$, $h_{A}$, and $q_{A}$ are receptively the bottom elevation,
+the depth and the discharge per unit length at the point A.
+The corresponding specific water depth energy $E_c$ is:
+\begin{equation*}
+E_c=h_c+\frac{q_{c}^2}{2gh_c^2}=\frac{3}{2}h_c
+\end{equation*}
+Therefore, water depth $h_A$ is given analytically by:
+\begin{equation}
+h_A^3+(z_{fA}-z_{fc}-E_c)h_A^2+\frac{q_{A}^2}{2g}=0
+\label{t2d:bumpcri:eq:ha}
+\end{equation}
+
+\bigskip
+At the foot of the bump, positive solutions are $h_{upstream}=0.49535~\text{m}$
+and $h_{downstream}=0.49535~\text{m}$. These solutions are respectively
+the upstream sub-critical and downstream super-critical water depths.
+Corresponding free surface elevations are $ z_{s~upstream} = 0.29535~\text{m}$
+and $z_{s~downstream} = - 0.094~\text{m}$.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bumpcri_velocity_vector.png}
+ \caption{Velocity field for the steady state flow.}
+ \label{t2d:bumpcri:fig:velo}
+\end{figure}
+
+\bigskip
+Numerical results are compared with the analytical solution, when the
+state flow is steady (Figure \ref{t2d:bumpsub:fig:velo}).
+Furthermore, the computed Froude number ($Fr$) is also compared with the
+analytical solution $\displaystyle F_{r}=\frac{q}{h\sqrt{gh}}$.
+The solution produced by \telemac{2d} is in close agreement with
+the analytical solution as shown on the Figures \ref{t2d:bumpcri:fig:h}
+and \ref{t2d:bumpcri:fig:fr}.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bumpcri_free_surface.png}
+ \caption{Comparison between analytical solution and \telemac{2d}
+ solution for the free surface elevation.}
+ \label{t2d:bumpcri:fig:h}
+\end{figure}
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bumpcri_froude_number.png}
+ \caption{Comparison between analytical solution and \telemac{2d}
+ solution for the Froude number.}
+ \label{t2d:bumpcri:fig:fr}
+\end{figure}
+
+\bigskip
+To conclude, this transition from a sub-critical to a super-critical flow
+regime over a bump in a channel without friction is adequately reproduced by
+\telemac{2d}, provided the mesh resolution is fine enough. This transition
+occurs at critical depth as announced by channel flow hydraulics.
+
+\chapter{Transcritical flow over a bump}
+
+\section{Description of the problem}
+\bigskip
+This test case presents a flow over a bump on the bed with
+super-critical condition and a hydraulic jump.
+Finally, with appropriate choice of the mesh resolution, this test case
+allows also to see that \telemac{2d} produces solutions without wiggles
+(i.e. oscillations in space at a given time or oscillations in time
+at a given position).
+
+\bigskip
+The solution produced by \telemac{2d} in a channel with friction
+presenting an idealised bump on the bottom  is compared with
+the analytical solution to this problem. The studied flow regime is
+sub-critical upstream; a transition to super-critical flow conditions
+is located on the bump, and the downstream water level imposes the presence
+of an hydraulic jump in the downstream reach of the channel.
+
+\bigskip
+The geometry dimensions are the same that those of \ref{chapter:bumpsub}.
+The initial conditions are a null velocity and water level
+equal to 0.4~m along channel.
+
+\bigskip
+The boundary conditions are:
+\begin{itemize}
+\item  At the channel entrance, the flow rate is $Q = 2~\text{m}^3\text{s}^{-1}$.
+\item  At the channel outlet, the free surface elevation is
+$z_{s} = 0.4~\text{m}$. Therefore, the depth
+$\displaystyle{h = z_{s}-z_{f} = 0.6~\text{m}}$, with the free surface elevation $z_{s}$.
+\item On the bottom Strickler formula with friction coefficient
+equal to 40~$\text{m}^{1/3}.\text{s}^{-1}$ is imposed.
+\item No friction on lateral walls.
+\end{itemize}
+
+\section{Mesh and numerical parameters}
+\bigskip
+The mesh is regular along channel. It is made up with
+quadrangles split into two triangles.
+It is composed of 2,620 triangular elements (1,452 nodes)
+and the size of triangles ranges between 0.25~m and 0.5~m.
+The triangular elements types are linear triangles
+(P1, 3 values per element, the corners) for water depth and
+quadratic triangle (6 values per element, the corners and the center of the edges)
+for velocities ("t2d\_bumptrans\_p2.case" steering file).
+
+\bigskip
+The time step is 0.02~s for a period of 50~s. In fact, \telemac{2d} is run
+forward in time until a steady state flow is obtained. The resolution accuracy for the velocity is taken at $10^{-5}$.
+
+\bigskip
+Note that for numerical resolution, GMRES (Generalized Minimal Residual Method)
+is used for solving the propagation step (option 7). To solve advection,
+the characteristics scheme is used on velocities (scheme 1) and
+the conservative PSI scheme is used for the depth (scheme 5).
+In addition, the treatment of linear system is done with a wave equation.
+To finish, the implicitation coefficients for depth and velocities are equal to 0.6.
+
+\section{Results}
+\bigskip
+As seen in the test case of the section \ref{t2d:bumpcri:sect},
+the sub-critical flow upstream of the bump and the transition are
+correctly reproduced by \telemac{2d}.\\
+The prescribed downstream elevation defines a backwater line which
+takes into account roughness effects on the downstream reach.
+The super-critical flow issuing from the downstream foot of
+the bump also generates a water line. The hydraulic jump should be
+located in a position where the water depths of these two water lines
+are conjugate, i.e. they are related by the hydraulic jump equation:
+ \begin{equation*}
+ \frac{h_1}{h_2}=\frac{1}{2}\left(\sqrt{1+8 F_{r1}^2}-1\right)
+ \end{equation*}
+where $h_i$ and $Fr_i$ are respectively  the depth and the Froude number with $i$ index.
+The index $i=1$ relates to the position upstream the jump and the index $i=2$
+relates to the position downstream the jump. Let us notice that
+it is necessary to have bottom friction to have a well-posed problem in
+this test case. In the contrary, the water lines issuing from the foot of
+the bump and from the downstream end respectively would be parallel to the bed,
+ and the jump could not occur in the downstream reach.
+
+\bigskip
+The hydraulic jump computed by \telemac{2d} occurs in a position where
+$h_1=0.18~\text{m}$ , $h_2=0.41~\text{m}$ and $F_{r1} = 1.64$
+(see Figures \ref{t2d:bumptrans:fig:h} and \ref{t2d:bumptrans:fig:fr}).
+These values satisfy with more or less accuracy the hydraulic jump formula.
+In addition, the followings other results are well obtained :
+\begin{itemize}
+\item The output flow rate is equal to the input flow rate thank to flow
+acceleration after the bump (Figure \ref{t2d:bumptrans:fig:velo}).
+\item The Froude number is equal to 1 at the position of the bump
+(Figure \ref{t2d:bumptrans:fig:fr}).
+\end{itemize}
+%
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/free_surface.png}
+ \caption{Comparison between analytical solution and \telemac{2d} solution for the free surface elevation.}
+ \label{t2d:bumptrans:fig:h}
+\end{figure}
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/velocity_vector.png}
+ \caption{Velocity field for the steady state flow.}
+ \label{t2d:bumptrans:fig:velo}
+\end{figure}
+%
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/froude_number.png}
+ \caption{Froude number of \telemac{2d}.}
+ \label{t2d:bumptrans:fig:fr}
+\end{figure}
+
+\bigskip
+To conclude, the transition from a super-critical to a sub-critical
+flow regime through a hydraulic jump is properly reproduced by \telemac{2d},
+provided the mesh resolution is fine enough. The hydraulic jump formula is satisfied
+and the jump is located in the right position.
+
+
+

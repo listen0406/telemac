@@ -1,0 +1,236 @@
+<?xml version="1.0"?>
+<!-- Validation and verification of test cases, given a list of CAS files
+-->
+<validation xref="bumpcri" rank="5" >
+
+<!-- Extras and Meta Data -->
+   <deco xref="default">
+      <data title="bumpcri" author="Telemac-Mascaret consortium" contact="www.opentelemac.org" />
+   </deco>
+   <deco xref="free_surface">
+      <look
+         aspect='auto'
+         format="png"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
+         axes.grid="True"
+         label_x='X [m]'
+         label_y='Free surface level [m]'
+         lim_y='(-0.3, 0.3)'
+      />
+   </deco>
+   <deco xref="C_Analytical">
+      <look
+         label='Analytical solution'
+      />
+   </deco>
+   <deco xref="C_Telemac">
+      <look
+         label='TELEMAC-2D'
+      />
+   </deco>
+   <deco xref="Froude_number">
+      <look
+         aspect='auto'
+         format="png"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
+         axes.grid="True"
+         label_x='X [m]'
+         label_y='Froude number [m]'
+         lim_y='(0, 3)'
+      />
+   </deco>
+   <deco xref="Bottom">
+      <look
+         aspect='auto'
+         format="png"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
+         axes.grid="True"
+         size="(10,2.5)"
+         roi="(0;-0.2)(20;0)"
+         label_x='X [m]'
+         label_y='Bottom [m]'
+      />
+   </deco>
+   <deco xref="C_Bottom">
+      <look
+         fill_between='True'
+         facecolor='grey'
+         color='grey'
+      />
+   </deco>
+   <deco xref="M_Bottom">
+      <look
+         cmap="jet"
+         levels="np.linspace(-0.2,0.0,8)"
+         colorbar="True"
+         colorbar_title="Bottom level [m]"
+         shrink="0.7"
+         orientation="horizontal"
+         pad="0.2"
+      />
+   </deco>
+   <deco xref="Velocity_contour">
+      <look
+         aspect='auto'
+         format="png"
+         colourbar="jet.xml"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
+         axes.grid="True"
+         label_x='X [m]'
+         label_y='Y [m]'
+      />
+   </deco>
+   <deco xref="M_Velocity_contour">
+      <look
+         cmap="jet"
+         levels="np.linspace(0,3,11)"
+         colorbar="True"
+         colorbar_title="Velocity [m/s]"
+         shrink="0.7"
+         orientation="horizontal"
+         pad="0.2"
+      />
+   </deco>
+   <deco xref="Velocity_arrow">
+      <look
+         color='gray'
+         grid_delta="(2;0.5)"
+         units='width'
+         width='0.003'
+         linewidths='0.01'
+         key="yes"
+         key_x='0.1'
+         key_y='-0.1'
+         key_length='1'
+         key_label="1 m.s$^{-1}$"
+         key_color="black"
+         labelpos="S"
+         coordinates="axes"
+      />
+   </deco>
+   <deco xref="Bottom_contour">
+      <look
+         aspect='auto'
+         format="png"
+         colourbar="jet.xml"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
+         axes.grid="True"
+         label_x='X [m]'
+         label_y='Y [m]'
+      />
+   </deco>
+   <deco xref="M_Bottom_contour">
+      <look
+         cmap="jet"
+         levels="np.linspace(-0.3,0.1,11)"
+         colorbar="True"
+         colorbar_title="Bottom [m]"
+         shrink="0.7"
+         orientation="horizontal"
+         pad="0.2"
+      />
+   </deco>
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ do="cas;princi" are being ignored at the moment
+-->
+   <action xref="vnv_bumpcri_scal"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_bumpcri.cas"
+       title="bumpcri scalar mode"
+   />
+   <action xref="vnv_bumpcri_paral"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_bumpcri.cas"
+       title="bumpcri parallel mode"
+   />
+<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
+      <v1 vars=":map" target="vnv_bumpcri_scal:T2DRES" />
+      <v2 vars=":map" target="f2d_bumpcri.slf" />
+      <v3 vars="mapdiff(v1,v2,relative=False)" />
+      <return title="Comparison with the last time frame of the reference file."
+          fail="checkval(v3,[1000])"/>
+      <!--fail="checkval(v3,[1e-3,1e-3,1e-4,1e-4,1e-9,1e-3,1e-4,1e-9,1e-9,1e-9,1e-9])" />-->
+   </cast>
+   <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
+      <v4 vars=":map" target="vnv_bumpcri_paral:T2DRES" />
+      <v5 vars=":map" target="f2d_bumpcri.slf" />
+      <v6 vars="mapdiff(v4,v5,relative=False)" />
+      <return title="Comparison with the last time frame of the reference file."
+          fail="checkval(v6,[1000])"/>
+      <!--         fail="checkval(v6,[1e-3,1e-3,1e-4,1e-4,1e-9,1e-3,1e-4,1e-9,1e-9,1e-9,1e-9])" />-->
+   </cast>
+   <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
+      <v7 vars=":map" target="vnv_bumpcri_scal:T2DRES" />
+      <v8 vars=":map" target="vnv_bumpcri_paral:T2DRES" />
+      <v9 vars="mapdiff(v7,v8,relative=False)" />
+      <return title="Comparison between sequential and parallel run."
+          fail="checkval(v9,[1000])"/>
+      <!--fail="checkval(v9,[1e-3,1e-3,1e-4,1e-4,1e-9,1e-3,1e-4,1e-9,1e-9,1e-9,1e-9])" />-->
+   </cast>
+<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ This section is being ignored at the moment
+
+   <save1d xref="VolumeTotal" type="history" time="[0;-1]" >
+      <layer vars="voltotal" target="vnv_bumpcri_scal:sortie" config="together" />
+   </save1d>
+   <save1d xref="free-surface-time-series" type="history" config="together" time="[0;-1]" >
+      <layer vars="surface libre:line" extract="[10;1][0;1]" target="vnv_bumpcri_scal:T2DRES" />
+   </save1d>
+   <save1d xref="profiles" type="v-section" config="together" time="[-1]" >
+      <layer vars="surface libre:line;fond:line" extract="[0;1][21;1]" target="vnv_bumpcri_scal:T2DRES" />
+   </save1d>  -->
+
+<!-- Plot from SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   -->
+   <!-- Plot a profile along a line into the PNG file "free_surface.png".
+ -->
+   <plot1d xref="img/bumpcri_free_surface" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="free_surface" size="(12;9)">
+      <layer vars="EXACT ELEVATION:line" target="vnv_bumpcri_scal:T2DRES"  deco="C_Analytical"/>
+      <layer vars="free surface:line" target="vnv_bumpcri_scal:T2DRES"  deco="C_Telemac"/>
+      <layer vars="BOTTOM:line" target="vnv_bumpcri_scal:T2DRES"  deco="C_Bottom"/>
+   </plot1d>
+   <!-- Plot a profile along a line into the PNG file "froude_number.png".
+-->
+   <plot1d xref="img/bumpcri_froude_number" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Froude_number" size="(12;9)">
+      <layer vars="EXACT FROUDE:line" target="vnv_bumpcri_scal:T2DRES" deco="C_Analytical"/>
+      <layer vars="FROUDE NUMBER:line" target="vnv_bumpcri_scal:T2DRES"  deco="C_Telemac"/>
+   </plot1d>
+
+   <!-- Plot a coloured surface and quiver into the PNG file "velocity_vector.png".
+-->
+   <plot2d xref="img/bumpcri_velocity_vector" config="oneofall" time="[-1]" size="(12;5)" deco="Velocity_contour">
+      <layer vars="VELOCITY:map" target="vnv_bumpcri_scal:T2DRES" deco="M_Velocity_contour"/>
+      <layer vars="VELOCITY:vector" target="vnv_bumpcri_scal:T2DRES" deco="Velocity_arrow"/>
+   </plot2d>
+   <!-- Plot a mesh into the PNG file "figure7.png".
+      - Locations: extraction for the entire mesh
+      - File:      extraction from file vnv_bumpcri_scal:T2DGEO above
+  -->
+
+</validation>

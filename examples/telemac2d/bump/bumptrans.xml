@@ -1,17 +1,16 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="hydraulic_jump" rank="5" >
+<validation xref="bumptrans" rank="5" >
 
 <!-- Extras and Meta Data -->
    <deco xref="default">
-     <data title="hydraulic_jump" author="Telemac-Mascaret consortium" contact="www.opentelemac.org" />
+     <data title="bumptrans" author="Telemac-Mascaret consortium" contact="www.opentelemac.org" />
    </deco>
    <deco xref="free_surface">
       <look
          aspect='auto'
          format="png"
-         colourbar="jet.xml"
          fontsize_x="20"
          fontsize_y="20"
          fontsize_xticks="18"
@@ -43,7 +42,6 @@
       <look
          aspect='auto'
          format="png"
-         colourbar="jet.xml"
          fontsize_x="20"
          fontsize_y="20"
          fontsize_xticks="18"
@@ -60,7 +58,6 @@
       <look
          aspect='auto'
          format="png"
-         colourbar="jet.xml"
          fontsize_x="20"
          fontsize_y="20"
          fontsize_xticks="18"
@@ -168,29 +165,29 @@
    /!\ do="cas;princi" are being ignored at the moment
 -->
 <!-- TODO: Implement analytical in a generic way and compatible with parallel computing-->
-<!-- TODO: Merge bumflu, bumpcri and hydraulic_jump into one test-case folder -->
-   <action xref="vnv_1"
+<!-- TODO: Merge bumflu, bumpcri and bumptrans into one test-case folder -->
+   <action xref="vnv_bumptrans_p1_scal"
        do="translate;run;cas;princi"
-       code="telemac2d" target="t2d_hydraulic_jump_v1p0.cas"
-       title="hydraulic_jump scalar mode"
+       code="telemac2d" target="t2d_bumptrans_p1.cas"
+       title="bumptrans p1 scalar mode"
    />
-   <action xref="vnv_2"
+   <action xref="vnv_bumptrans_p2_scal"
        do="translate;run;cas;princi"
-       code="telemac2d" target="t2d_hydraulic_jump_v2p0.cas"
-       title="hydraulic_jump scalar mode"
+       code="telemac2d" target="t2d_bumptrans_p2.cas"
+       title="bumptrans p2 scalar mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="vnv_1:T2DRES" />
-      <v2 vars=":map" target="f2d_hydraulic_jump_v1p0.slf" />
-      <v3 vars="mapdiff(v1,v2,relative=True)" />
+      <v1 vars=":map" target="vnv_bumptrans_p1_scal:T2DRES" />
+      <v2 vars=":map" target="f2d_bumptrans_p1.slf" />
+      <v3 vars="mapdiff(v1,v2,relative=False)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1e-4])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v10 vars=":map" target="vnv_2:T2DRES" />
-      <v11 vars=":map" target="f2d_hydraulic_jump_v2p0.slf" />
-      <v12 vars="mapdiff(v10,v11,relative=True)" />
+      <v10 vars=":map" target="vnv_bumptrans_p2_scal:T2DRES" />
+      <v11 vars=":map" target="f2d_bumptrans_p2.slf" />
+      <v12 vars="mapdiff(v10,v11,relative=False)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v12,[1e-4])" />
    </cast>
@@ -202,40 +199,24 @@
    -->
    <!-- Plot a profile along a line into the PNG file "free_surface.png".
  -->
-
    <plot1d xref="img/free_surface" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="free_surface" size="(12;9)">
-      <layer vars="EXACT ELEVATION:line" target="vnv_2:T2DRES"  deco="C_Analytical"/>
-      <layer vars="free surface:line" target="vnv_1:T2DRES"  deco="C_Telemac_1"/>
-      <layer vars="free surface:line" target="vnv_2:T2DRES"  deco="C_Telemac_2"/>
-      <layer vars="BOTTOM:line" target="vnv_2:T2DRES"  deco="C_Bottom"/>
+      <layer vars="EXACT ELEVATION:line" target="vnv_bumptrans_p2_scal:T2DRES"  deco="C_Analytical"/>
+      <layer vars="free surface:line" target="vnv_bumptrans_p1_scal:T2DRES"  deco="C_Telemac_1"/>
+      <layer vars="free surface:line" target="vnv_bumptrans_p2_scal:T2DRES"  deco="C_Telemac_2"/>
+      <layer vars="BOTTOM:line" target="vnv_bumptrans_p2_scal:T2DRES"  deco="C_Bottom"/>
    </plot1d>
    <!-- Plot a profile along a line into the PNG file "froude_number.png".
 -->
-
    <plot1d xref="img/froude_number" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Froude_number" size="(12;9)">
-      <layer vars="FROUDE NUMBER:line" target="vnv_1:T2DRES"  deco="C_Telemac_1"/>
-      <layer vars="FROUDE NUMBER:line" target="vnv_2:T2DRES"  deco="C_Telemac_2"/>
-   </plot1d>
-   <!-- Plot a profile along a line into the PNG file "bottom_level.png".
-   -->
-   <plot1d xref="img/bottom_level" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Bottom">
-      <layer vars="BOTTOM:line" target="vnv_2:T2DRES" deco="C_Bottom"/>
+      <layer vars="FROUDE NUMBER:line" target="vnv_bumptrans_p1_scal:T2DRES"  deco="C_Telemac_1"/>
+      <layer vars="FROUDE NUMBER:line" target="vnv_bumptrans_p2_scal:T2DRES"  deco="C_Telemac_2"/>
    </plot1d>
 
    <!-- Plot a coloured surface and quiver into the PNG file "velocity_vector.png".
 -->
-
    <plot2d xref="img/velocity_vector" config="oneofall" time="[-1]" size="(12;5)" deco="Velocity_contour">
-      <layer vars="VELOCITY:map" target="vnv_2:T2DRES" deco="M_Velocity_contour"/>
-      <layer vars="VELOCITY:vector" target="vnv_2:T2DRES" deco="Velocity_arrow"/>
-   </plot2d>
-   <!-- Plot a mesh into the PNG file "figure7.png".
-      - Locations: extraction for the entire mesh
-      - File:      extraction from file vnv_1:T2DGEO above
-  -->
-   <plot2d xref="img/Mesh_topography" config="oneofall" size="(12;5)" time="[0]" deco="Bottom_contour" >
-      <layer vars="BOTTOM:map" target="vnv_2:T2DRES" deco="M_Bottom_contour"/>
-      <layer vars="BOTTOM:mesh" target="vnv_2:T2DRES"/>
+      <layer vars="VELOCITY:map" target="vnv_bumptrans_p2_scal:T2DRES" deco="M_Velocity_contour"/>
+      <layer vars="VELOCITY:vector" target="vnv_bumptrans_p2_scal:T2DRES" deco="Velocity_arrow"/>
    </plot2d>
 
 </validation>
