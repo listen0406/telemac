@@ -3,25 +3,25 @@
 -->
 <validation xref="hydraulic_jump" rank="5" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data -->
    <deco xref="default">
-      <look format="png" colourbar="jet.xml" />
-      <data title="hydraulic_jump" author="R.Ata" contact="www.opentelemac.org" />
+     <data title="hydraulic_jump" author="Telemac-Mascaret consortium" contact="www.opentelemac.org" />
    </deco>
    <deco xref="free_surface">
       <look
          aspect='auto'
-         graph_title="Free surface level profil along (0.0;1.0),(20.0;1.0) at $t=50.0 s$"
-         label_x='Profil abcissa (m)'
+         format="png"
+         colourbar="jet.xml"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
+         axes.grid="True"
+         label_x='X [m]'
          label_y='Free surface level (m)'
          lim_y='(-0.3, 0.7)'
-         axes.grid="True"
-         legend="True"
-         legend.ncol="2"
-         legend.position="lower center"
-         legend.borderaxespad="-5"
-         author="A.REBAI"
       />
    </deco>
    <deco xref="C_Analytical">
@@ -29,35 +29,49 @@
          label='Analytical solution'
       />
    </deco>
-   <deco xref="C_Telemac">
+   <deco xref="C_Telemac_1">
       <look
-         label='TELEMAC-2D'
+         label='TELEMAC-2D P1'
+      />
+   </deco>
+   <deco xref="C_Telemac_2">
+      <look
+         label='TELEMAC-2D P2'
       />
    </deco>
    <deco xref="Froude_number">
       <look
          aspect='auto'
-         graph_title="Froude number profil along (0.0;1.0),(20.0;1.0) at $t=50.0 s$"
-         label_x='Profil abcissa [m]'
+         format="png"
+         colourbar="jet.xml"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
+         axes.grid="True"
+         label_x='X [m]'
          label_y='Froude number [m]'
          lim_y='(0, 2)'
-         axes.grid="True"
-         legend="True"
-         legend.ncol="2"
-         legend.position="lower center"
-         legend.borderaxespad="-5"
-         author="A.REBAI"
       />
    </deco>
    <deco xref="Bottom">
       <look
          aspect='auto'
-         graph_title="Bottom level profil along (0.0;1.0),(20.0;1.0) at $t=50.0 s$"
-         label_x='Profil abcissa [m]'
-         label_y='Bottom [m]'
-         lim_y='(-0.2, 0.0)'
+         format="png"
+         colourbar="jet.xml"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
          axes.grid="True"
-         author="A.REBAI"
+         size="(10,2.5)"
+         roi="(0;-0.2)(20;0)"
+         label_x='X [m]'
+         label_y='Bottom [m]'
       />
    </deco>
    <deco xref="C_Bottom">
@@ -80,10 +94,18 @@
    </deco>
    <deco xref="Velocity_contour">
       <look
-         graph_title="Velocity vectors at $t=50.0s$"
+         aspect='auto'
+         format="png"
+         colourbar="jet.xml"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
+         axes.grid="True"
          label_x='X [m]'
          label_y='Y [m]'
-         author="A.REBAI"
       />
    </deco>
    <deco xref="M_Velocity_contour">
@@ -114,6 +136,22 @@
          coordinates="axes"
       />
    </deco>
+   <deco xref="Bottom_contour">
+      <look
+         aspect='auto'
+         format="png"
+         colourbar="jet.xml"
+         fontsize_x="20"
+         fontsize_y="20"
+         fontsize_xticks="18"
+         fontsize_yticks="18"
+         legend.position="upper center"
+         legend.borderaxespad="-5"
+         axes.grid="True"
+         label_x='X [m]'
+         label_y='Y [m]'
+      />
+   </deco>
    <deco xref="M_Bottom_contour">
       <look
          cmap="jet"
@@ -125,20 +163,12 @@
          pad="0.2"
       />
    </deco>
-   <deco xref="Bottom_contour">
-      <look
-         graph_title="Bottom level at $t=0.0s$"
-         label_x='X [m]'
-         label_y='Y [m]'
-         author="A.REBAI"
-      />
-   </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-<!-- TODO: Implement analytic solution in python and in parallel -->
-<!-- TODO: Add test of hydrualic jump v2p0 -->
+<!-- TODO: Implement analytical in a generic way and compatible with parallel computing-->
+<!-- TODO: Merge bumflu, bumpcri and hydraulic_jump into one test-case folder -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_hydraulic_jump_v1p0.cas"
@@ -153,16 +183,16 @@
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_hydraulic_jump_v1p0.slf" />
-      <v3 vars="mapdiff(v1,v2)" />
+      <v3 vars="mapdiff(v1,v2,relative=True)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[])" />
+         fail="checkval(v3,[1e-4])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="vnv_2:T2DRES" />
       <v11 vars=":map" target="f2d_hydraulic_jump_v2p0.slf" />
-      <v12 vars="mapdiff(v10,v11)" />
+      <v12 vars="mapdiff(v10,v11,relative=True)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[])" />
+         fail="checkval(v12,[1e-4])" />
    </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -175,18 +205,20 @@
 
    <plot1d xref="img/free_surface" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="free_surface" size="(12;9)">
       <layer vars="EXACT ELEVATION:line" target="vnv_2:T2DRES"  deco="C_Analytical"/>
-      <layer vars="free surface:line" target="vnv_2:T2DRES"  deco="C_Telemac"/>
+      <layer vars="free surface:line" target="vnv_1:T2DRES"  deco="C_Telemac_1"/>
+      <layer vars="free surface:line" target="vnv_2:T2DRES"  deco="C_Telemac_2"/>
       <layer vars="BOTTOM:line" target="vnv_2:T2DRES"  deco="C_Bottom"/>
    </plot1d>
    <!-- Plot a profile along a line into the PNG file "froude_number.png".
 -->
 
    <plot1d xref="img/froude_number" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Froude_number" size="(12;9)">
-      <layer vars="FROUDE NUMBER:line" target="vnv_2:T2DRES"  deco="C_Telemac"/>
+      <layer vars="FROUDE NUMBER:line" target="vnv_1:T2DRES"  deco="C_Telemac_1"/>
+      <layer vars="FROUDE NUMBER:line" target="vnv_2:T2DRES"  deco="C_Telemac_2"/>
    </plot1d>
    <!-- Plot a profile along a line into the PNG file "bottom_level.png".
    -->
-   <plot1d xref="img/bottom_level" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Bottom" size="(12;9)">
+   <plot1d xref="img/bottom_level" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Bottom">
       <layer vars="BOTTOM:line" target="vnv_2:T2DRES" deco="C_Bottom"/>
    </plot1d>
 
