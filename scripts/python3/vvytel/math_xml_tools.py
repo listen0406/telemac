@@ -8,7 +8,7 @@ Functions for validation that compare resultat and compute norms
 from __future__ import print_function
 from numpy import sqrt, zeros,shape
 ###############################################################################
-def mapdiff(a_1, a_2, notime=False, noname=False, relative=False):
+def mapdiff(a_1, a_2, notime=False, noname=False, relative=True):
     """
     Function used in the xml files to do the comparaison between two files.
     @brief Create a new values containing the diff of the values
@@ -54,23 +54,20 @@ def mapdiff(a_1, a_2, notime=False, noname=False, relative=False):
     # TODO: Optimize using numpy computation (remove loops)
     if relative:
         for ivar in range(nvar):
-            a_max = max(abs(a_2.values[0][ivar]))
             for i in range(npoin):
-                if a_max > 1e-12:
-                    diff[0][ivar][i] = \
-                       abs(a_2.values[0][ivar][i] \
-                           - a_1.values[0][ivar][i])\
-                       /a_max
+                ldiff = a_2.values[0][ivar][i] \
+                           - a_1.values[0][ivar][i]
+                if ldiff > 1e-42:
+                    a_max = max(abs(a_2.values[0][ivar][i]), \
+                                abs(a_1.values[0][ivar][i]))
+                    diff[0][ivar][i] = ldiff/a_max
                 else:
-                    diff[0][ivar][i] = \
-                       abs(a_2.values[0][ivar][i] \
-                           - a_1.values[0][ivar][i])
-
+                    diff[0][ivar][i] = 0.0
     else:
         for ivar in range(nvar):
             for i in range(npoin):
-                diff[0][ivar][i] = abs(a_2.values[0][ivar][i] \
-                                  - a_1.values[0][ivar][i])
+                diff[0][ivar][i] = a_2.values[0][ivar][i] \
+                                  - a_1.values[0][ivar][i]
 
     return a_2.time, a_2.names, a_2.support, diff
 ###############################################################################
@@ -78,29 +75,27 @@ def norm_l1(diff):
     """
     Compute the l1 norm for the difference between v1 and v2
 
-    @param diff Vector containing |x1 - x2|
+    @param diff Vector containing (x1 - x2)
     """
-    npoin = shape(diff)[-1]
-    err = sum(diff)/npoin
+    err = sum(abs(diff))/len(diff)
     return err
 ###############################################################################
 def norm_l2(diff):
     """
     Compute the l2 norm for the difference between v1 and v2
 
-    @param diff Vector containing |x1 - x2|
+    @param diff Vector containing (x1 - x2)
     """
-    npoin = shape(diff)[-1]
-    err = sqrt(sum(diff*diff))/npoin
+    err = sqrt(sum(abs(diff*diff)))/len(diff)
     return err
 ###############################################################################
 def norm_linf(diff):
     """
     Compute the linf norm for the difference between v1 and v2
 
-    @param diff Vector containing |x1 - x2|
+    @param diff Vector containing (x1 - x2)
     """
-    err = max(diff)
+    err = max(abs(diff))
     return err
 ###############################################################################
 def checkval(a_0, eps, norm='linf'):
