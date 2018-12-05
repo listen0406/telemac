@@ -57,7 +57,7 @@ def mapdiff(a_1, a_2, notime=False, noname=False, relative=True):
             for i in range(npoin):
                 ldiff = a_2.values[0][ivar][i] \
                            - a_1.values[0][ivar][i]
-                if ldiff > 1e-42:
+                if abs(ldiff) > 1e-42:
                     a_max = max(abs(a_2.values[0][ivar][i]), \
                                 abs(a_1.values[0][ivar][i]))
                     diff[0][ivar][i] = ldiff/a_max

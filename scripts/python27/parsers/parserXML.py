@@ -154,7 +154,7 @@ def mapdiff(a1, a2, notime=False, noname=False, relative=False):
            for i in range(npoin):
                ldiff = a2.values[0][ivar][i] \
                           - a1.values[0][ivar][i]
-               if ldiff > 1e-42:
+               if abs(ldiff) > 1e-42:
                    a_max = max(abs(a2.values[0][ivar][i]), \
                                abs(a1.values[0][ivar][i]))
                    diff[0][ivar][i] = ldiff/a_max
@@ -171,18 +171,18 @@ def norm_l1(diff):
     """
     Compute the l1 norm for the difference between v1 and v2
 
-    @param diff Vector containing |x1 - x2|
+    @param diff Vector containing (x1 - x2)
     """
-    err = sum(diff)
+    err = sum(abs(diff))/len(diff)
     return err
 
 def norm_l2(diff):
     """
     Compute the l2 norm for the difference between v1 and v2
 
-    @param diff Vector containing |x1 - x2|
+    @param diff Vector containing (x1 - x2)
     """
-    err = math.sqrt.sum(diff*diff)
+    err = math.sqrt.sum(abs(diff*diff))/len(diff)
     return err
 
 
@@ -190,9 +190,9 @@ def norm_linf(diff):
     """
     Compute the linf norm for the difference between v1 and v2
 
-    @param diff Vector containing |x1 - x2|
+    @param diff Vector containing (x1 - x2)
     """
-    err = max(diff)
+    err = max(abs(diff))
     return err
 
 
