@@ -13,11 +13,11 @@ FORMATTED RESULTS FILE          = rfo_thacker-waf.txt
 /----------------------------------------------
 /
 TITLE                           = 'TELEMAC 2D : THACKER'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B'   
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N,O,R'
 TIME STEP                       = 0.005
+DURATION                        = 10
 DESIRED COURANT NUMBER          = 0.8
 VARIABLE TIME-STEP              = YES
-DURATION                        = 10 
 /NUMBER OF TIME STEPS             = 2000
 GRAPHIC PRINTOUT PERIOD         = 100
 LISTING PRINTOUT PERIOD         = 100
@@ -65,4 +65,10 @@ MASS-LUMPING ON H                       = 1.
 /FREE SURFACE GRADIENT COMPATIBILITY     = 0.9
 CONTINUITY CORRECTION                   = YES
 /----------------------------------------------
-&ETA      
+NUMBER OF PRIVATE ARRAYS = 3
+NAMES OF PRIVATE VARIABLES =
+'ANALYTIC SOL H';
+'ANALYTIC SOL U';
+'ANALYTIC SOL V'
+/----------------------------------------------
+&ETA

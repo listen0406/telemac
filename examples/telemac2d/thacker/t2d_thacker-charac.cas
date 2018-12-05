@@ -5,17 +5,17 @@
 GEOMETRY FILE                   = geo-thacker.slf
 FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo-thacker.cli
-RESULTS FILE                    = r2d_thacker-charac.slf
-FORMATTED RESULTS FILE          = rfo_thacker-charac.txt
+RESULTS FILE                    = 'r2d_thacker-charac.slf'
+FORMATTED RESULTS FILE          = 'rfo_thacker-charac.txt'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
 TITLE                           = 'TELEMAC 2D : THACKER'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B'   
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N,O,R'
 TIME STEP                       = 0.005
-DURATION                        = 10 
+DURATION                        = 10
 /NUMBER OF TIME STEPS             = 2000
 GRAPHIC PRINTOUT PERIOD         = 100
 LISTING PRINTOUT PERIOD         = 100
@@ -42,7 +42,7 @@ VELOCITY DIFFUSIVITY            = 0
 /SCHEMES
 TREATMENT OF THE LINEAR SYSTEM  = 2 /WAVE EQUATION
 EQUATIONS                       = 'SAINT-VENANT FE'
-TYPE OF ADVECTION               = 1;5 
+TYPE OF ADVECTION               = 1;5
 SUPG OPTION                     = 0;0   /No upwinding
 /
 SOLVER                          = 1
@@ -63,4 +63,10 @@ MASS-LUMPING ON H                       = 1.
 /FREE SURFACE GRADIENT COMPATIBILITY     = 0.9
 CONTINUITY CORRECTION                   = YES
 /----------------------------------------------
-&ETA      
+NUMBER OF PRIVATE ARRAYS = 3
+NAMES OF PRIVATE VARIABLES =
+'ANALYTIC SOL H';
+'ANALYTIC SOL U';
+'ANALYTIC SOL V'
+/----------------------------------------------
+&ETA
