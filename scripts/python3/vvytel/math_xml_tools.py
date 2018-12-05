@@ -8,7 +8,7 @@ Functions for validation that compare resultat and compute norms
 from __future__ import print_function
 from numpy import sqrt, zeros,shape
 ###############################################################################
-def mapdiff(a_1, a_2, notime=False, noname=False, relative=True):
+def mapdiff(a_1, a_2, notime=False, noname=False, relative=False):
     """
     Function used in the xml files to do the comparaison between two files.
     @brief Create a new values containing the diff of the values
