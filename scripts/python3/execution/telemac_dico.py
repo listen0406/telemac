@@ -52,7 +52,7 @@ class TelemacDico(object):
             line = proc.group('before')
             l = proc.group('after').strip()
             # Merging the whole string into one line
-            # TODO: Do not merge AIDE*
+            # TODO: Do not merge AIDE* keep the linebreaks
             while l != '':
                 # Double quote string "....."
                 if l[0:1] == '"':
@@ -168,5 +168,3 @@ class TelemacDico(object):
                               .format(keyword, self.data[key][keyword])
 
         return string
-
-

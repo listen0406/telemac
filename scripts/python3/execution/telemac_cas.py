@@ -210,9 +210,12 @@ class TelemacCas(object):
                                                      format72(repr(val)))
                         f.write(string)
 
-    def write_fr_gb(self):
+    def write_fr_gb(self, output_dir=''):
         """
         Write an english and french version of the steering file
+
+        @param output_dir (string) If given translated steering files are
+        written into it otherwise they are written next to the steering file
         """
         #TODO: Merge with write(when added ordered write)
         with open(self.file_name, 'r') as f:
@@ -290,7 +293,12 @@ class TelemacCas(object):
             gb_lines.append(gbline + tail)
 
         # ~~ print FR and GB versions of the CAS file
-        base, ext = path.splitext(self.file_name)
+        if output_dir != '':
+            file_name = path.join(output_dir,
+                                  path.basename(self.file_name))
+        else:
+            file_name = self.file_name
+        base, ext = path.splitext(file_name)
         fr_name = base+"_fr"+ext
         gb_name = base+"_en"+ext
         with open(fr_name, 'w') as f:
@@ -373,42 +381,3 @@ class TelemacCas(object):
             string += "  " + self.values[key].strip("'") + "\n"
 
         return string
-
-if __name__ == "__main__":
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/telemac2d/telemac2d.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/telemac3d/telemac3d.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/tomawac/tomawac.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/sisyphe/sisyphe.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/artemis/artemis.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/waqtel/waqtel.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/khione/khione.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/postel3d/postel3d.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/stbtel/stbtel.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    CAS = TelemacCas("t2d_gouttedo.cas", DICO_NAME)
-    print(CAS)
-    print('PARALLEL PROCE: ', CAS.get('PARALLEL PROCESSORS'))
-    CAS.set('PARALLEL PROCESSORS', 4)
-    print('PARALLEL PROCE: ', CAS.get('PARALLEL PROCESSORS'))
-    print('DEBUGGER:', CAS.get('DEBUGGER'))
-    print('TITLE', CAS.get('TITLE'))
-    print('TITRE', CAS.get('TITRE'))
-    print('SOLVER ACCURACY', CAS.get('SOLVER ACCURACY'))
-    print('TYPE OF ADVECTION', CAS.get('TYPE OF ADVECTION'))

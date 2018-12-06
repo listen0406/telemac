@@ -104,9 +104,7 @@ class ActionRun(Action):
         if match_safe(cas_file, active["target"] + '.??', oneup, rebuild):
             print('        ~> translate cas file: ' + active["target"])
             # /!\ removes comments at end of lines
-            active['cas'].write_fr_gb()
-            move_file(cas_file+'.fr', oneup)
-            move_file(cas_file+'.gb', oneup)
+            active['cas'].write_fr_gb(output_dir=oneup)
         # ~~> associated CAS files
         for mod in active["links"]:
             link = active["links"][mod]
@@ -114,15 +112,16 @@ class ActionRun(Action):
             if match_safe(cas_file, link['target'] + '.??', oneup, rebuild):
                 print('        ~> translate cas file: ' + link['target'])
                 # /!\ removes comments at end of lines
-                link['cas'].write_fr_gb()
-                move_file(cas_file+'.fr', oneup)
-                move_file(cas_file+'.gb', oneup)
+                link['cas'].write_fr_gb(output_dir=oneup)
                 updated = True
         return updated
 ###############################################################################
     def run_cas(self, options, rebuild):
         """
         Runs the CAS file.
+
+        @param options (optparse.Values) runcode options (--ncsize, --walltime...)
+        @param rebuild (boolean) If true re-run the case
         """
         updated = False
         if not "run" in self.availacts.split(';'):
