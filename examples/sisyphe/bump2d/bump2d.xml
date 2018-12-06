@@ -93,7 +93,7 @@
    <!-- Replace by use of postel -->
    <action xref="img"
       do="python bump2d.py sis_bump2d-t2d.slf sis_bump2d-t2d" code="exec"
-          target="bump2d.py" deprefs="vnv_1:SISRES" outrefs="sis_bump2d-t2d.png"
+          target="bump2d.py" deprefs="vnv_1:SISRES"
       title="bump2d post processing"
    />
 
