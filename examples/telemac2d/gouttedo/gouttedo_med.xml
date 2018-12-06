@@ -24,7 +24,6 @@
    />
  <!-- Only works with Python 3 -->
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_med_1:T2DRES" />
       <v2 vars=":map" target="f2d_gouttedo.slf" />
@@ -53,6 +52,6 @@
       <return title="Comparison between concat and not concat."
          fail="checkval(v12,[1.E-15])" />
    </cast>
-
+-->
 
 </validation>
