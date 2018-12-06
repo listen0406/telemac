@@ -182,7 +182,7 @@ def norm_l2(diff):
 
     @param diff Vector containing (x1 - x2)
     """
-    err = math.sqrt.sum(abs(diff*diff))/len(diff)
+    err = math.sqrt(sum(abs(diff*diff)))/len(diff)
     return err
 
 
