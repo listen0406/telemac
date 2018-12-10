@@ -694,12 +694,14 @@
 !     ----------------------------------------
 !      COMPUTES WALL DISTANCES-2D COMPUTATION
 !     ---------------------------------------
-      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WALLDIST'
-      CALL WALLDIST
-     &    (WDIST,T2_11,T2_12,T2_13,T2_14,T2_15,FLBOR,TRAV2,
-     &    MAT2D%ADR(1)%P,MAT2D%ADR(2)%P,SVIDE,
-     &    LIUBOL,IELM2H,NPTFR2,MESH2D)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WALLDIST'!
+      IF(ITURBV.EQ.5.OR.ITURBH.EQ.5.OR.ITURBV.EQ.9.OR.ITURBH.EQ.9) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WALLDIST'
+        CALL WALLDIST
+     &      (WDIST,T2_11,T2_12,T2_13,T2_14,T2_15,FLBOR,TRAV2,
+     &      MAT2D%ADR(1)%P,MAT2D%ADR(2)%P,SVIDE,
+     &      LIUBOL,IELM2H,NPTFR2,MESH2D)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WALLDIST'
+      ENDIF
 
 !     ------------------------------------
 !     PREPARES THE 3D OUTPUT FILE :
