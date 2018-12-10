@@ -2680,8 +2680,8 @@
         ENDDO
 !
         IF(ICALHW.EQ.0) THEN
-          WRITE(LU,*) 'GIVE A NUMBER OF BOUNDARY' //
-     &       'NODE FOR A LIQUID BOUNDARY' //
+          WRITE(LU,*) 'GIVE A NUMBER OF BOUNDARY ' //
+     &       'NODE FOR A LIQUID BOUNDARY ' //
      &       'TO CALIBRATE HIGH WATER FOR SCHEMATIC TIDES'
           CALL PLANTE(1)
           STOP
