@@ -5,7 +5,7 @@
      &(BUFFER,N,BYTES,DEST,ITAG,IREQ)
 !
 !***********************************************************************
-! PARALLEL   V6P1                                   21/08/2010
+! PARALLEL   V8P0
 !***********************************************************************
 !
 !brief    EXCHANGES VALUES BETWEEN PROCESSORS.
@@ -32,7 +32,7 @@
 !|                |   | BUFFER / PUFFERFELD
 !| DEST           |-->| DESTINATION DES DONNEES
 !|                |   | TID OF THE DEST.  / KNOTEN-ID DES EMPFAENGERS
-!| IREQ           |-->| NUMERO DE REQUEST POUR MPI_ISEND
+!| IREQ           |<->| NUMERO DE REQUEST POUR MPI_ISEND
 !| ITAG           |-->| MESSAGE TAG
 !|  N             |-->| NOMBRE DE ELEMENTS A TRANSMETTRE
 !|                |   | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE
@@ -47,7 +47,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
-      INTEGER, INTENT(IN)          :: N, BYTES,DEST,ITAG,IREQ
+      INTEGER, INTENT(IN)          :: N, BYTES,DEST,ITAG
+      INTEGER, INTENT(INOUT)       :: IREQ
       DOUBLE PRECISION, INTENT(IN) :: BUFFER(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

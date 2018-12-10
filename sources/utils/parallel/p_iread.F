@@ -5,7 +5,7 @@
 !
 !
 !***********************************************************************
-! PARALLEL   V6P1                                   21/08/2010
+! PARALLEL   V8P0
 !***********************************************************************
 !
 !brief
@@ -30,12 +30,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BUFFER         |-->| ZONE TAMPON POUR LES DONNEES
 !|                |   | BUFFER / PUFFERFELD
-!| IREQ           |-->| NUMERO DE REQUEST POUR MPI_IRECV
+!| IREQ           |<->| NUMERO DE REQUEST POUR MPI_IRECV
 !| ITAG           |-->| MESSAGE TAG
-!|  N             | -->| NOMBRE DE ELEMENTS A TRANSMETTRE
-!|                |    | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE
-!|  BYTES         | -->| NOMBRE DE BYTES A ELEMTENT
-!|                |    | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE
+!| N              |-->| NOMBRE DE ELEMENTS A TRANSMETTRE
+!|                |   | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE
+!| BYTES          |-->| NOMBRE DE BYTES A ELEMTENT
+!|                |   | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE
 !| SOURCE         |-->| ORIGINE DES DONNEES
 !|                |   | TID OF THE SENDER / KNOTEN-ID DES SENDER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -47,7 +47,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
-      INTEGER, INTENT(IN) :: N,BYTES,SOURCE,ITAG,IREQ
+      INTEGER, INTENT(IN) :: N,BYTES,SOURCE,ITAG
+      INTEGER, INTENT(INOUT) :: IREQ
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: BUFFER(*)
 !
