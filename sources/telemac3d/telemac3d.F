@@ -4,11 +4,8 @@
 !
      &(PASS, NIT_ORI)
 !
-! pour couplage (sur T2D) :  ATDEP,NITER,CODE,DTDEP,NEWTIME,
-! variables potentiellement utiles : DOPRINT,NITERORI,CONVERGENCE_LEVEL
-!
 !***********************************************************************
-! TELEMAC3D   V7P3
+! TELEMAC3D   V8P0
 !***********************************************************************
 !
 !brief
