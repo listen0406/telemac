@@ -277,7 +277,7 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_AED2'
           CALL CALCS3D_AED2(NPOIN3,NPOIN2,NPLAN,ZPROP%R,
      &                      TN,TEXP,TIMP,LONGIT,LATIT,LISTIN,AT,
-     &                      MARDAT,MARTIM,EXTCAED2)
+     &                      MARDAT,MARTIM,EXTCAED2,RAYAED2)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_AED2'
         ENDIF
         FOUND = .TRUE.

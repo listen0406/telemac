@@ -526,6 +526,13 @@
         IF(IND_T.NE.0.AND.INCLUS(COUPLING,'WAQTEL')) THEN
           TRAIN(IND_T) = MAX(TAIR%R(1),1.D0)
         ENDIF
+        IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
+     &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
+          DO I=1,NPOIN2
+            WINDSPD%R(I) = SQRT(WIND%ADR(1)%P%R(I)**2
+     &                         +WIND%ADR(2)%P%R(I)**2)
+          ENDDO
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -591,6 +598,16 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DRSURR'
       CALL DRSURR(DELTAR,TA,BETAC,T0AC,T3_01,RHO0,S3D_RHOS,DENLAW,
      &            S3D_SEDI,NTRAC,IND_T,IND_S, S3D_MIXTE)
+      IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
+     &    (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
+!     ORDER: NUMBER OF THE PLANES FROM TOP TO BOTTOM
+!     THEN NUMBER OF THE 2D NODES
+        DO I=1,NPOIN2
+          DO K=1,NPLAN
+            RHO4AED2%R(K+(I-1)*NPLAN) = T3_01%R(I+(NPLAN-K)*NPOIN2)
+          ENDDO
+        ENDDO
+      ENDIF
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DRSURR'
 !
 !-----------------------------------------------------------------------
@@ -1198,8 +1215,30 @@
       IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
      &    (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
 #if defined HAVE_AED2
-        CALL T3D_CONSTRUCT_AED2(DT,TA,RHO0,VOLU2D,NPLAN,
-     &                          IND_S,IND_T,NPOIN2,NPOIN3,Z)
+        CALL OS('X=0     ',X=THICK4AED2)
+!       ORDER: NUMBER OF THE PLANES FROM TOP TO BOTTOM
+!       THEN NUMBER OF THE 2D NODES
+        DO I=1,NPOIN2
+          DO K=1,NPLAN-1
+            THICK4AED2%R(K+(I-1)*NPLAN) = Z(I+(NPLAN-K)*NPOIN2)
+     &                                  - Z(I+(NPLAN-K-1)*NPOIN2)
+          ENDDO
+        ENDDO
+!
+!       ORDER: NUMBER OF THE PLANES FROM TOP TO BOTTOM
+!       THEN NUMBER OF THE 2D NODES
+        DO I=1,NPOIN2
+          DO K=1,NPLAN
+            TEMP4AED2%R(K+(I-1)*NPLAN) =
+     &      TA%ADR(IND_T)%P%R(I+(NPLAN-K)*NPOIN2)
+            SALI4AED2%R(K+(I-1)*NPLAN) =
+     &      TA%ADR(IND_S)%P%R(I+(NPLAN-K)*NPOIN2)
+          ENDDO
+        ENDDO
+!
+        CALL T3D_CONSTRUCT_AED2(DT,TA,RHO4AED2,V2DPAR,NPLAN,
+     &                          SALI4AED2,TEMP4AED2,WINDSPD,NPOIN2,
+     &                          NPOIN3,THICK4AED2)
 #else
         WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
         CALL PLANTE(1)

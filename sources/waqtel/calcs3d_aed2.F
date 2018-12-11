@@ -2,7 +2,7 @@
                       SUBROUTINE CALCS3D_AED2
 !                     ***********************
      &(NPOIN3,NPOIN2,NPLAN,Z,TA,TEXP,TIMP,LONGIT,
-     & LATIT,LISTIN,AT,MARDAT,MARTIM,EXTCAED2)
+     & LATIT,LISTIN,AT,MARDAT,MARTIM,EXTCAED2,RAYAED2)
 !
 !
 !***********************************************************************
@@ -36,6 +36,11 @@
 !+        TEXP and TIMP are now additive to account for a variety of
 !+        of sources / sinks on a given TRACER
 !
+!history  C.-T. PHAM (LNHE)
+!+        15/11/2018
+!+        V8P0
+!+   Solar radiation is stored for the T3D-AED2 coupling
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT            |-->| TIME IN SECONDS
 !| EXTCAED2      |<--| EXTINCTION COEFFICIENT CALCULATED BY AED2
@@ -48,6 +53,7 @@
 !| NPLAN         |-->| NUMBER OF VERTICAL PLANES
 !| NPOIN2        |-->| NUMBER OF NODES IN THE 2D MESH
 !| NPOIN3        |-->| NUMBER OF NODES IN THE 3D MESH
+!| RAYAED2       |<->| SOLAR RADIATION FOR AED2 COUPLING
 !| TEXP          |<--| EXPLICIT SOURCE TERM.
 !| TIMP          |-->| IMPLICIT SOURCE TERM.
 !| Z             |-->| Z COORDINATES FOR NODES
@@ -69,7 +75,7 @@
       INTEGER       , INTENT(IN)    :: NPOIN3,NPOIN2,NPLAN
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
       DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP,RAYAED2
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
       LOGICAL,        INTENT(IN)    :: LISTIN
       DOUBLE PRECISION, INTENT(INOUT) :: EXTCAED2(NPOIN2,NPLAN)
@@ -91,7 +97,7 @@
 !
 ! COMPUTATION OF THE SOURCE TERMS BY AED2
 !
-      CALL DO_AED2_MODELS(NPOIN3,NPOIN2,FLUXAED2,EXTCAED2,TA)
+      CALL DO_AED2_MODELS(NPOIN3,NPOIN2,NPLAN,FLUXAED2,EXTCAED2,TA)
 !
       DO J=1,NWAQ_AED2
         ITRAC = RANK_AED2(J)
@@ -127,6 +133,8 @@
 !     INCIDENT SOLAR RADIATION
 !
       CALL SOLRAD(RAY_SOL,NEBU,MARDAT,MARTIM,AT,LATIT,LONGIT)
+!
+      CALL OS('X=C     ', X=RAYAED2, C=RAY_SOL)
 !
 !     EXTINCTION COEFFICIENT CALCULATED BY AED2
 !     TAKES INTO ACCOUNT BIOEXTINCTION & CO
