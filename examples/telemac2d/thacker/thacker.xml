@@ -134,13 +134,6 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v12,[])" />
    </cast>
-   <cast xref="ref-nerd" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars="water depth:map" target="vnv_nerd:T2DRES" />
-      <v8 vars="analytic sol h:map" target="vnv_nerd:T2DRES" />
-      <v9 vars="mapdiff(v7,v8,noname=True,relative=True)" />
-      <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[])" />
-   </cast>
 
 <!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- USEFUL FOR ERROR CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -157,153 +150,6 @@ if path.exists( path.join(getcwd(),'vnv_charac','mass.txt') ):
 
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-->
-
-
-   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ RSLT Treatments~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-    <!-- Extract for point plot -->
-    <cast xref="save:tVar" config="oneofall" time="[0:-1]" >
-      <TH1 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_charac:T2DRES" />
-      <TH2 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_nerd:T2DRES" />
-      <TH3 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_eria:T2DRES" />
-      <TH4 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_cin1:T2DRES" />
-      <TH5 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_hllc:T2DRES" />
-      <TH6 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_waf:T2DRES" />
-      <TH7 vars="water depth:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_charac:T2DRES" />
-      <TU1 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_charac:T2DRES" />
-      <TU2 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_nerd:T2DRES" />
-      <TU3 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_eria:T2DRES" />
-      <TU4 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_cin1:T2DRES" />
-      <TU5 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_hllc:T2DRES" />
-      <TU6 vars="velocity u:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_waf:T2DRES" />
-      <TV1 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_charac:T2DRES" />
-      <TV2 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_nerd:T2DRES" />
-      <TV3 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_eria:T2DRES" />
-      <TV4 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_cin1:T2DRES" />
-      <TV5 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_hllc:T2DRES" />
-      <TV6 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="vnv_waf:T2DRES" />
-    </cast>
-
-
-   <cast xref="plotHistory" config="oneofall" type="2d:" time="[0:-1]" >
-       <python>
-def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
-   import numpy as np
-   import matplotlib.pyplot as plt
-   import math
-   from os import mkdir
-
-   nschemes = len(SLs)
-   t = SLs[0].function[2]
-   ntimes = len(t)
-   x = SLs[0].support[:]
-   npoin = len(x)
-
-   #######################NearestPoint######################
-   xNear = 1000
-   iNear =  -1
-
-   for i in range(npoin):
-       if(np.abs(x[i]-Xs)&#60;np.abs(xNear-Xs)):
-           xNear = x[i]
-           iNear = i
-
-   #########################################################
-
-   ################## ANALYTICAL SOLUTION###################
-   def AnalyticalSUV(t,x,y):
-      import math
-      H0 = 0.1
-      a  = 1.0
-      L  = 4.0
-      GR = 9.81
-      OMEGA = math.sqrt(2*GR*H0)/a
-      ETA = 0.5
-      R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
-      Z = -H0*(1- (R**2)/(a**2))
-
-      SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
-      SL = max(SL,Z)
-      H = max(SL-Z, 0)
-      U = -ETA*OMEGA*math.sin(OMEGA*t)
-      V = ETA*OMEGA*math.cos(OMEGA*t)
-      return SL,H,U,V
-   #########################################################
-
-   analytical = np.zeros((ntimes))
-   for i in range(ntimes):
-       SL,H,U,V = AnalyticalSUV(t[i],Xs,Ys)
-       if(Var=="SL"):
-          analytical[i] = SL
-       if(Var=="H"):
-          analytical[i] = H
-       if(Var=="U"):
-          analytical[i] = U
-       if(Var=="V"):
-          analytical[i] = V
-
-   numerical = np.zeros((nschemes,ntimes))
-   for s in range(nschemes):
-       for nt in range(ntimes):
-           numerical[s,nt]=SLs[s].values[0][nt][0][iNear]
-
-
-   ##########################ADIM#################################
-   H0 = 0.1  #Water elevation
-   a = 1.  #Diameter of wet circle
-   L = 4.  #domain length
-   #Reference velocity
-   GR = 9.81
-   OMEGA = math.sqrt(2*GR*H0)/a
-   ETA = 0.5
-   U0 = ETA*OMEGA
-
-   T = 4.5 #Period
-   t[:] = t[:]/T
-
-   if(Var=="SL" or Var=="H"):
-       figTitle = Var+"/H0"
-       analytical[:] = analytical[:]/H0
-       for s in range(nschemes):
-           numerical[s,:] = numerical[s,:]/H0
-
-   elif(Var=="U" or Var=="V"):
-       figTitle = Var+"/U0"
-       analytical[:] = analytical[:]/U0
-       for s in range(nschemes):
-           numerical[s,:] = numerical[s,:]/U0
-
-         ###############################################################
-
-
-   clr = ['r','g','y','m','orange','b']
-   fig = plt.figure()
-
-   for s in range(nschemes):
-       plt.plot(t,numerical[s,:],clr[s])
-
-   plt.plot(t,analytical,'k--')
-   plt.legend(legend,fontsize = 18, ncol=3, loc=0, fancybox=True, framealpha=0.5)
-
-   plt.xlabel("t/T",fontsize = 26)
-   plt.ylabel(figTitle,fontsize = 26)
-   plt.xticks(fontsize = 26)
-   plt.yticks(fontsize = 26)
-   fig.tight_layout()
-   if not path.exists(path.split(figName)[0]):
-      mkdir(path.split(figName)[0])
-   plt.savefig(figName,format='png',dpi=400)
-   plt.clf()
-
-   return [], [], [], []
-
-       </python>
-
-       <plotHistory0 vars="plotHistory([TH1,TH2,TH3,TH4,TH5,TH6],'H',1.5,1.5,['CHAR','NERD','ERIA','KIN1','HLLC','WAF', 'Analytical'], 'img/H_P1.png')" />
-       <plotHistory1 vars="plotHistory([TU1,TU2,TU3,TU4,TU5,TU6],'U',1.5,1.5,['CHAR','NERD','ERIA','KIN1','HLLC','WAF', 'Analytical'], 'img/U_P1.png')" />
-       <plotHistory2 vars="plotHistory([TV1,TV2,TV3,TV4,TV5,TV6],'V',1.5,1.5,['CHAR','NERD','ERIA','KIN1','HLLC','WAF', 'Analytical'], 'img/V_P1.png')" />
-   </cast>
 
    <deco xref="deco1">
        <look color="blue" label="CHAR" />
@@ -326,7 +172,7 @@ def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
    <deco xref="deco7">
        <look color="black" linestyle="--" label="Analytical" />
    </deco>
-   <plot1d xref="img/cmp_water_depth" type="history" extract="(1.5;1.5)" time="[0:-1]" config="oneofall" deco="figure1d">
+   <plot1d xref="img/H_P1" type="history" extract="(1.5;1.5)" time="[0:-1]" config="oneofall" deco="figure1d">
       <layer vars="water depth:line" target="vnv_charac:T2DRES" deco="deco1"/>
       <layer vars="water depth:line" target="vnv_nerd:T2DRES" deco="deco2"/>
       <layer vars="water depth:line" target="vnv_eria:T2DRES" deco="deco3"/>
@@ -335,7 +181,7 @@ def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
       <layer vars="water depth:line" target="vnv_waf:T2DRES" deco="deco6"/>
       <layer vars="analytic sol h:line" target="vnv_charac:T2DRES" deco="deco7"/>
    </plot1d>
-   <plot1d xref="img/cmp_velocity_u" type="history" extract="(1.5;1.5)" time="[0:-1]" config="oneofall" deco="figure1d">
+   <plot1d xref="img/U_P1" type="history" extract="(1.5;1.5)" time="[0:-1]" config="oneofall" deco="figure1d">
       <layer vars="velocity u:line" target="vnv_charac:T2DRES" deco="deco1"/>
       <layer vars="velocity u:line" target="vnv_nerd:T2DRES" deco="deco2"/>
       <layer vars="velocity u:line" target="vnv_eria:T2DRES" deco="deco3"/>
@@ -344,7 +190,7 @@ def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
       <layer vars="velocity u:line" target="vnv_waf:T2DRES" deco="deco6"/>
       <layer vars="analytic sol u:line" target="vnv_charac:T2DRES" deco="deco7"/>
    </plot1d>
-   <plot1d xref="img/cmp_velocity_v" type="history" extract="(1.5;1.5)" time="[0:-1]" config="oneofall" deco="figure1d">
+   <plot1d xref="img/V_P1" type="history" extract="(1.5;1.5)" time="[0:-1]" config="oneofall" deco="figure1d">
       <layer vars="velocity v:line" target="vnv_charac:T2DRES" deco="deco1"/>
       <layer vars="velocity v:line" target="vnv_nerd:T2DRES" deco="deco2"/>
       <layer vars="velocity v:line" target="vnv_eria:T2DRES" deco="deco3"/>

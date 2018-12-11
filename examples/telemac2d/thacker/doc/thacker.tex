@@ -17,7 +17,7 @@ The bathymetry of the paraboloid reservoir is defined on a square domain of widt
   z(r) = -H_0\left(1-\dfrac{r^2}{a^2}\right)
 \end{equation}
 Where $r(x,y) = \sqrt{(x-L/2)^2 + (y-L/2)^2}$ for each (x,y) in $[0;L] \times [0;L]$.
-The bathymetry is illustrated in the subsection \ref{subection:thacker:bathy}.
+The bathymetry is illustrated in the subsection~\ref{subection:thacker:bathy}.
 For the defined bathymetry, the analytical solution of the studied case is given by:
 \begin{equation}
   \left\{
@@ -34,7 +34,7 @@ where $H_0$ is the water depth at the central point of the domain for a zero ele
 point to the zero elevation of the shoreline and $\eta$ is a parameter.
 In our specific case, we choose $L=4~m$, $H_0=0.1~m$, $a=1~m$ and $\eta=0.5~m$.
 The angular frequency $\omega$ can therefore be calculated as $\omega = \sqrt{2gH_0}/a = 1.4~rad.s^{-1}$,
-and the period of the free surface evolution is consequently $T= \dfrac{2 \pi}{\omega} = 4.49 ~s$.
+and the period of the free surface evolution is consequently $T= \dfrac{2 \pi}{\omega} = 4.49~s$.
 Furthermore, the amplitude of the flow velocity is $U_0 = \eta \omega = 0.70 m.s^{-1}$.  \\
 
 The characteristics of the case are therefore following:
@@ -47,9 +47,10 @@ The characteristics of the case are therefore following:
 \end{itemize}
 
 \section{Geometry and mesh}
+\label{sec:thacker:geom}
 \subsection{Mesh}
-The computational domain is a $4~m \times ~4m$ square.
-A triangular regular mesh is constructed on this domain and has the following characteristics (see Figure \ref{fig:thacker:Mesh}):
+The computational domain is a $4~m \times~4m$ square.
+A triangular regular mesh is constructed on this domain and has the following characteristics (see Figure~\ref{fig:thacker:Mesh}):
 \begin{itemize}
 \itemsep0em
 \item 19800 triangular elements;
@@ -62,9 +63,8 @@ A triangular regular mesh is constructed on this domain and has the following ch
   \caption{2D-mesh of the Thacker case.}\label{fig:thacker:Mesh}
 \end{figure}
 
-\subsection{Bathymetry}
-\label{subection:thacker:bathy}
-The bathymetry shape is shown in the Figure \ref{fig:thacker:Bathy}
+\subsection{Bathymetry}\label{subection:thacker:bathy}
+The bathymetry shape is shown in the Figure~\ref{fig:thacker:Bathy}
 \begin{figure}[H]
   \centering
   \includegraphics[width=1.0\textwidth]{img/bathymetry.png}
@@ -74,9 +74,9 @@ The bathymetry shape is shown in the Figure \ref{fig:thacker:Bathy}
 \section{Numerical parameters}
 
 \subsection{Initial conditions}
-The water depth and velocities are initialized with the analytical solution (Eq. \ref{eq:thacker:analytical}) at time $t=0.0~s$.
+The water depth and velocities are initialized with the analytical solution (Eq.~\ref{eq:thacker:analytical}) at time $t=0.0~s$.
 
-\subsection{Boundary conditions}
+\subsection{Boundary conditions}\label{sec:thacker:bnd}
 The boundaries are solid walls everywhere. There is no friction on the solid walls and on the bottom.
 
 \begin{itemize}
@@ -85,17 +85,17 @@ The boundaries are solid walls everywhere. There is no friction on the solid wal
 \item Bottom: No friction
 \end{itemize}
 
-\subsection{Cases}
+\subsection{Cases}\label{sec:thacker:cases}
 For this test case, six numerical schemes of advection for velocities are confronted.
 The following characteristics are common to all cases:\\
 \begin{itemize}
 \itemsep0em
 \item Linear system: Wave Equation (TREATMENT OF THE LINEAR SYSTEM: 2)
-\item Duration : 10.0 s
+\item Duration: 10.0 s
 \item Solver: conjugate gradient with accuracy $10^{-8}$
 \end{itemize}
 
-The simulation parameters specific to each case are summed up in the Table \ref{tab:thacker:cases}.
+The simulation parameters specific to each case are summed up in the Table~\ref{tab:thacker:cases}.
 \begin{table}[H]
   \resizebox{\textwidth}{!}{%
     \begin{tabular}{|c|c|c|c|c|}
@@ -120,66 +120,66 @@ Besides, the molecular viscosity is set as constant and equal to 0~m$^2$/s (VELO
 \section{Results}
 
 \subsection{First observations}
-The water planar surface moves anticlockwise as the streamwise velocity (equation \ref{eq:thacker:analytical})
+The water planar surface moves anticlockwise as the streamwise velocity (equation~\ref{eq:thacker:analytical})
 is negative and the spanwise velocity is positive for the first quarter of the rotational period.
-This is illustrated by the Figure \ref{fig:thacker:WDTime}.
+This is illustrated by the Figure~\ref{fig:thacker:WDTime}.
 
 \begin{figure}[H]
 \centering
 %ligne1
-  \mbox{
-    \subfloat[][$t = 0T$]{
+  \mbox{\
+    \subfloat[][$t = 0T$]{\
       \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WD0_nerd.png}
     }
-    \subfloat[][$t = T/9$]{
+    \subfloat[][$t = T/9$]{\
       \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WD1_nerd.png}
   }}
   %ligne2
-  \mbox{
-    \subfloat[][$t = 2T/9$]{
+  \mbox{\
+    \subfloat[][$t = 2T/9$]{\
       \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WD2_nerd.png}
     }
-    \subfloat[][$t = 3T/9$]{
+    \subfloat[][$t = 3T/9$]{\
       \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WD3_nerd.png}
   }}
   \caption{Rotation of the planar water surface on the Thacker case - NERD scheme.}
   \label{fig:thacker:WDTime}
 \end{figure}
 
-The velocity field is illustrated in the Figure \ref{fig:thacker:VelocityTime}.
+The velocity field is illustrated in the Figure~\ref{fig:thacker:VelocityTime}.
 
 \begin{figure}[H]
 \centering
 %ligne1
-  \mbox{
-    \subfloat[][$t = T/9$]{
+  \mbox{\
+    \subfloat[][$t = T/9$]{\
       \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/arrows1_nerd.png}
     }
-    \subfloat[][$t = 2T/9$]{
+    \subfloat[][$t = 2T/9$]{\
       \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/arrows2_nerd.png}
   }}
   %ligne2
-  \mbox{
-    \subfloat[][$t = 3T/9$]{
+  \mbox{\
+    \subfloat[][$t = 3T/9$]{\
       \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/arrows3_nerd.png}
     }
-    \subfloat[][$t = 4T/9$]{
+    \subfloat[][$t = 4T/9$]{\
       \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/arrows4_nerd.png}
   }}
   \caption{Velocity field of the planar water surface on the Thacker case - NERD scheme.}
   \label{fig:thacker:VelocityTime}
 \end{figure}
 
-Further more, periodicity of the planar water movement can be checked in the Figure \ref{fig:thacker:WDPeriod}.
+Further more, periodicity of the planar water movement can be checked in the Figure~\ref{fig:thacker:WDPeriod}.
 
 \begin{figure}[H]
 \centering
 %ligne2
-  \mbox{
-    \subfloat[][$t = 0~T$]{
+  \mbox{\
+    \subfloat[][$t = 0~T$]{\
       \includegraphicsmaybe{*[width=7.cm, keepaspectratio=true]}{../img/WD0_nerd.png}
     }
-    \subfloat[][$t = T$]{
+    \subfloat[][$t = T$]{\
       \includegraphicsmaybe{*[width=7.cm, keepaspectratio=true]}{../img/WD9_nerd.png}
   }}
   \caption{Water-depth values on the Thacker case at the initial time and after one rotation - NERD scheme.}
@@ -191,7 +191,7 @@ Further more, periodicity of the planar water movement can be checked in the Fig
 \subsubsection*{Performance}
 
 Performance tests are conducted on the cases. The studied variable here is the water depth.
-Simulation times for each of these cases with sequential and parallel runs (using 4 processors) are shown in the Table \ref{tab:thacker:SeqParTimes}\footnote{Keep in mind that these times
+Simulation times for each of these cases with sequential and parallel runs (using 4 processors) are shown in the Table~\ref{tab:thacker:SeqParTimes}\footnote{Keep in mind that these times
   are specific to the validation run and the type of processors that were used for this purpose.}.
 The WAF case is run only in scalar mode because the parallel version is not implemented yet.
 \begin{table}[H]
@@ -219,7 +219,7 @@ This performace comparison is thus biased and should be interpreted carefully. I
 which would have provided us with a different performance result. FV schemes would reach a better accuracy with smaller time steps, while the
 characteristics would probably provide better results with slightly larger time steps.
 The NERD scheme is faster than the ERIA scheme, which is expected since ERIA is a more elaborate version of NERD that provides better accuracy.
-Further more, the sequential and parallel simulations results are compared for cases in the Table \ref{tab:thacker:SeqPar}.
+Further more, the sequential and parallel simulations results are compared for cases in the Table~\ref{tab:thacker:SeqPar}.
 That makes it possible to quantify the impact of a different order of operations together with communications between processors.
 \begin{table}[H]
   \centering
@@ -243,26 +243,26 @@ That makes it possible to quantify the impact of a different order of operations
 \end{table}
 
 \subsubsection*{Accuracy}
-In order to evaluate the accuracy of the tested advection schemes, the results are compared to the analytical solution \ref{eq:thacker:analytical}.
-A first visual comparison in time can be found in the Figure \ref{fig:thacker:SLTime}.
+In order to evaluate the accuracy of the tested advection schemes, the results are compared to the analytical solution~\ref{eq:thacker:analytical}.
+A first visual comparison in time can be found in the Figure~\ref{fig:thacker:SLTime}.
 The analytical solution is represented by the light blue coloured area.
 
 \begin{figure}[H]
 %\centering
 %ligne1
-\mbox{
-\subfloat[][$t = 0~T$]{
+\mbox{\
+\subfloat[][$t = 0~T$]{\
 \includegraphicsmaybe{*[width=7.cm, keepaspectratio=true]}{../img/SL0.png}
 }
-\subfloat[][$t = 2T/9$]{
+\subfloat[][$t = 2T/9$]{\
 \includegraphicsmaybe{*[width=7.cm, keepaspectratio=true]}{../img/SL2.png}
 }}
 %ligne2
-\mbox{
-\subfloat[][$t = 5T/9$]{
+\mbox{\
+\subfloat[][$t = 5T/9$]{\
 \includegraphicsmaybe{*[width=7.cm, keepaspectratio=true]}{../img/SL5.png}
 }
-\subfloat[][$t = T + T/9$]{
+\subfloat[][$t = T + T/9$]{\
   \includegraphicsmaybe{*[width=7.cm, keepaspectratio=true]}{../img/SL10.png}
 }}
 \caption{Comparison of numerical estimations of free surface to analytical values on the Thacker case.}
@@ -271,9 +271,9 @@ The analytical solution is represented by the light blue coloured area.
 
 We can already say that some schemes tend to divert from the analytical solution with time.
 Small oscillations appear with the CHAR scheme. In order to check if these oscillations stay reasonably small
-during the whole simulation, the maximum values of water depth through the simulation for each of these schemes are summed up in the Table \ref{tab:thacker:MaxCheck}.
+during the whole simulation, the maximum values of water depth through the simulation for each of these schemes are summed up in the Table~\ref{tab:thacker:MaxCheck}.
 For a more quantitative comparison of schemes, the relative $L^2$ error norms of the water depth estimation are
-calculated for each scheme on the whole domain and summed up in the Table \ref{tab:thacker:ErrNumH}.
+calculated for each scheme on the whole domain and summed up in the Table~\ref{tab:thacker:ErrNumH}.
 
 \begin{table}[H]
   %\resizebox{\textwidth}{!}{%
@@ -322,7 +322,7 @@ calculated for each scheme on the whole domain and summed up in the Table \ref{t
 \end{table}
 
 The comparison of errors values at times $T/9$ and $T + T/9$ clearly shows that all the schemes have an amplified error with time.
-The evolution of this error for each scheme is shown in the Figure \ref{fig:thacker:ErrorHTime}.
+The evolution of this error for each scheme is shown in the Figure~\ref{fig:thacker:ErrorHTime}.
 
 \begin{figure}[H]
 \centering
@@ -331,10 +331,10 @@ The evolution of this error for each scheme is shown in the Figure \ref{fig:thac
 \label{fig:thacker:ErrorHTime}
 \end{figure}
 
-The only schemes that have a relatively stable error values (even though we can aleardy see a small increase) are ERIA and NERD.
+The only schemes that have a relatively stable error values (even though we can aleardy see a small increase) are ERIA and NERD\@.
 Errors with the characteristics scheme undergo a fast amplification, closely followed by the tested Finite Volumes schemes.
 In addition to the analysis on the whole domain, the evolution of water depth
-at the point of coordinates $(1.5, 1.5)$, located exaclty in the wet/dry transition, is shown in the Figure \ref{fig:thacker:HP1Time}.
+at the point of coordinates $(1.5, 1.5)$, located exaclty in the wet/dry transition, is shown in the Figure~\ref{fig:thacker:HP1Time}.
 
 \begin{figure}[H]
 \centering
@@ -350,18 +350,18 @@ This confirms the previous affirmations, namely that:
 \item numerical diffusion is also noticeable for WAF, HLLC and KIN1 schemes, and a phase difference appears between their results and the analytical solution;
 \item NERD and ERIA are in good agreement with the analytical solution, keeping in mind that to reach that accuracy they actually perform sub-iterations.
 \end{itemize}
-The same operation is done for the streamwise and the spanwise velocities. The evolution of the latter is shown in the Figure \ref{fig:thacker:UVP1Time}.
+The same operation is done for the streamwise and the spanwise velocities. The evolution of the latter is shown in the Figure~\ref{fig:thacker:UVP1Time}.
 All the schemes have a hard time simulating the analytical velocities. The ERIA and NERD schemes are the ones that approach it best, but the approximation is still not very satisfactory.
-The velocity errors evolution can be seen in the Figure \ref{fig:thacker:ErrorUVTime}.
+The velocity errors evolution can be seen in the Figure~\ref{fig:thacker:ErrorUVTime}.
 
 \begin{figure}[H]
 \centering
 %ligne1
-  \mbox{
-    \subfloat[][$U$]{
+  \mbox{\
+    \subfloat[][$U$]{\
       \includegraphicsmaybe{[width=0.5\textwidth]}{../img/U_P1.png}
     }
-    \subfloat[][$V$]{
+    \subfloat[][$V$]{\
       \includegraphicsmaybe{[width=0.5\textwidth]}{../img/V_P1.png}
   }}
   \caption{Evolution of velocity at the point (1.5, 1.5) for the Thacker case.}
@@ -370,38 +370,38 @@ The velocity errors evolution can be seen in the Figure \ref{fig:thacker:ErrorUV
 
 \begin{figure}[H]
 \centering
-  \mbox{
-    \subfloat[][streamwise velocity U]{
+  \mbox{\
+    \subfloat[][streamwise velocity U]{\
   \includegraphicsmaybe{[width=0.5\textwidth]}{../img/ErrUTime.png}
     }
-    \subfloat[][spanwise velocity V]{
+    \subfloat[][spanwise velocity V]{\
       \includegraphicsmaybe{[width=0.5\textwidth]}{../img/ErrVTime.png}
   }}
 \caption{Evolution of relative $L^2$ error of velocity for the tested schemes on the Thacker case.}
 \label{fig:thacker:ErrorUVTime}
 \end{figure}
 
-The velocity field prediction is quite inaccurate with all schemes. The errors curves display unexpected peaks for all schemes, except ERIA and NERD.
-The Figure \ref{fig:thacker:WD_T} shows the planar water surface after one period (one full rotation) for schemes CHAR, NERD (equivalent behaviour for ERIA) and HLLC (equivalent behaviour for WAF and KIN1).
+The velocity field prediction is quite inaccurate with all schemes. The errors curves display unexpected peaks for all schemes, except ERIA and NERD\@.
+The Figure~\ref{fig:thacker:WD_T} shows the planar water surface after one period (one full rotation) for schemes CHAR, NERD (equivalent behaviour for ERIA) and HLLC (equivalent behaviour for WAF and KIN1).
 The planar surface deformation is clear with the CHAR and HLLC schemes. With the NERD scheme, it is very slight, almost invisible to the eye.
-The same comparison is done for the velocity field in the Figure \ref{fig:thacker:arrows_T} and ends up with the same conclusions.
+The same comparison is done for the velocity field in the Figure~\ref{fig:thacker:arrows_T} and ends up with the same conclusions.
 
 \begin{figure}[H]
 \centering
 %ligne1
-  \mbox{
-    \subfloat[][Analytical]{
+  \mbox{\
+    \subfloat[][Analytical]{\
       \includegraphicsmaybe{*[width=6.cm, keepaspectratio=true]}{../img/WD9_analytical.png}
     }
-    \subfloat[][CHAR]{
+    \subfloat[][CHAR]{\
       \includegraphicsmaybe{*[width=6.cm, keepaspectratio=true]}{../img/WD9_char.png}
   }}
   %ligne2
-  \mbox{
-    \subfloat[][NERD]{
+  \mbox{\
+    \subfloat[][NERD]{\
       \includegraphicsmaybe{*[width=6.cm, keepaspectratio=true]}{../img/WD9_nerd.png}
     }
-    \subfloat[][HLLC]{
+    \subfloat[][HLLC]{\
       \includegraphicsmaybe{*[width=6.cm, keepaspectratio=true]}{../img/WD9_hllc.png}
   }}
   \caption{Planar water surface at time $t=T$ on the Thacker case.}
@@ -411,19 +411,19 @@ The same comparison is done for the velocity field in the Figure \ref{fig:thacke
 \begin{figure}[H]
 \centering
 %ligne1
-  \mbox{
-    \subfloat[][Analytical]{
+  \mbox{\
+    \subfloat[][Analytical]{\
       \includegraphicsmaybe{*[width=6.cm, keepaspectratio=true]}{../img/arrows9_analytical.png}
     }
-    \subfloat[][CHAR]{
+    \subfloat[][CHAR]{\
       \includegraphicsmaybe{*[width=6.cm, keepaspectratio=true]}{../img/arrows9_char.png}
   }}
   %ligne2
-  \mbox{
-    \subfloat[][NERD]{
+  \mbox{\
+    \subfloat[][NERD]{\
       \includegraphicsmaybe{*[width=6.cm, keepaspectratio=true]}{../img/arrows9_nerd.png}
     }
-    \subfloat[][HLLC]{
+    \subfloat[][HLLC]{\
       \includegraphicsmaybe{*[width=6.cm, keepaspectratio=true]}{../img/arrows9_hllc.png}
   }}
   \caption{Velocity fields of the planar water surface at time $t=T$ on the Thacker case.}
@@ -437,19 +437,19 @@ The NERD scheme (and ERIA by extension) is the one that is the most reliable.
 \begin{figure}[H]
 \centering
 %ligne1
-  \mbox{
-    \subfloat[][CHAR]{
+  \mbox{\
+    \subfloat[][CHAR]{\
       \includegraphicsmaybe{*[width=8.cm, keepaspectratio=true]}{../img/track_char.png}
     }
-    \subfloat[][NERD]{
+    \subfloat[][NERD]{\
       \includegraphicsmaybe{*[width=8.cm, keepaspectratio=true]}{../img/track_nerd.png}
   }}
   %ligne2
-  \mbox{
-    \subfloat[][HLLC]{
+  \mbox{\
+    \subfloat[][HLLC]{\
       \includegraphicsmaybe{*[width=8.cm, keepaspectratio=true]}{../img/track_hllc.png}
     }
-    \subfloat[][All schemes]{
+    \subfloat[][All schemes]{\
       \includegraphicsmaybe{*[width=8.cm, keepaspectratio=true]}{../img/track_all.png}
   }}
   \caption{Position of maximum water depth in time on the Thacker case.}
@@ -459,7 +459,7 @@ The NERD scheme (and ERIA by extension) is the one that is the most reliable.
 \subsubsection*{Mass conservation}
 Mass conservation can be checked by calculating the volume in the domain during time (as the density is constant in time and space).
 The lost volume is calculated as $V_{initial} - V_{final}$.
-The evolution of volume for each of the schemes is shown in the Figure \ref{fig:thacker:VoLTime}.
+The evolution of volume for each of the schemes is shown in the Figure~\ref{fig:thacker:VoLTime}.
 All the schemes provide a satisfying volume conservation.
 
 \begin{table}[H]
@@ -500,9 +500,9 @@ Where $u$ and $v$ are the horizontal components of the 3D velocity. \\
 The following quantities are studied:
 \begin{itemize}
 \itemsep0em
-\item Integrated potential energy \textbf{$E_p =\int\int_{\Omega_{xy}}\rho_{water} g \frac{h^2}{2} dxdy$} where $\Omega_{xy}$ is the $2D$ domain of simulation: Figure \ref{fig:balzano:Ep};
-\item Integrated kinetic energy \textbf{$E_c =\int\int_{\Omega_{xy}} \rho_{water} h \frac{||U||^2}{2} dxdy$}: Figure \ref{fig:balzano:Ec};
-\item Integrated mechanical energy \textbf{$E_m = E_p + E_c$}: Figure \ref{fig:balzano:Em}.
+\item Integrated potential energy \textbf{$E_p =\int\int_{\Omega_{xy}}\rho_{water} g \frac{h^2}{2} dxdy$} where $\Omega_{xy}$ is the $2D$ domain of simulation: Figure~\ref{fig:balzano:Ep};
+\item Integrated kinetic energy \textbf{$E_c =\int\int_{\Omega_{xy}} \rho_{water} h \frac{||U||^2}{2} dxdy$}: Figure~\ref{fig:balzano:Ec};
+\item Integrated mechanical energy \textbf{$E_m = E_p + E_c$}: Figure~\ref{fig:balzano:Em}.
 \end{itemize}
 
 \begin{figure}[H]
@@ -534,7 +534,7 @@ In fact, the mean energy in time stays lower than the initial one during the who
 
 The positivity of the schemes can be checked for all cases. In order to achieve this, the
 minimum value of the water depth during the whole simulation, and on all the points of the mesh,
-is transcribed in the Table \ref{tab:thacker:NegCheck}. No negative values are recorded, which shows that the positivity is fulfilled.
+is transcribed in the Table~\ref{tab:thacker:NegCheck}. No negative values are recorded, which shows that the positivity is fulfilled.
 
 \begin{table}[H]
   %\resizebox{\textwidth}{!}{%
@@ -555,6 +555,82 @@ is transcribed in the Table \ref{tab:thacker:NegCheck}. No negative values are r
 
 
 \section{Conclusion}
-\telemac{2d} is capable of simulating the wet/dry moving transitions with good accuracy and conservation of mass, energy and positivity using the ERIA or NERD schemes.
-The use of the characteristics scheme would probably yield better results with a larger time step value,
-while Finite Volumes schemes would provide better results with a smaller time-step value.
+\telemac{2d} is capable of simulating the wet/dry moving transitions with good
+accuracy and conservation of mass, energy and positivity using the ERIA or NERD
+schemes.
+The use of the characteristics scheme would probably yield better results with
+a larger time step value, while Finite Volumes schemes would provide better
+results with a smaller time-step value.
+
+\chapter{Thacker2}
+%
+\section{Purpose}
+This test is the same as Thacker but not with the same analytical solution to test.
+Using the solution from \cite{Delster2013}.
+
+\section{Description}
+The test consists of a radially symmetrical oscillating paraboloid without friction.\\
+
+For the defined bathymetry, the analytical solution of the studied case is given by:
+\begin{equation}
+  \left\{
+    \begin{array}{ll}
+      h(r,t) = H_0 \left( \dfrac{\sqrt{1- A^2}}{1-A\cos(\omega t)} - 1 - \dfrac{r^2}{a^2}\left(\dfrac{1-A^2}{(1-A\cos(\omega t))^2} -1 \right)\right) - z(r)\\
+      u(x,y,t) = \\
+      v(x,y,t) =
+    \end{array}
+    \right.
+    \label{eq:thacker2:analytical}
+\end{equation}
+
+where $H_0$ is the water depth at the central point of the domain for a zero
+elevation, $a$ is the distance from the central point to the zero elevation of
+the shoreline and $r_0$ is the distance from the central opoint to the point where shoreline is initially located and $A=(a^2-r_0^2)/(a^2+r_0^2)$.
+In our specific case, we choose $L=4~m$, $H_0=0.1~m$, $a=1~m$ and $r0=0.5~m$.
+The angular frequency $\omega$ can therefore be calculated as $\omega = \sqrt{8gH_0}/a = 2.80rad$,
+and the period of the free surface evolution is consequently $T= \dfrac{2 \pi}{\omega} = 2.24~s$.
+
+\section{Geometry and mesh}
+Same as Thacker~\ref{sec:thacker:geom}.
+
+\section{Numerical parameters}
+
+\subsection{Initial conditions}
+The water depth and velocities are initialized with the analytical solution (Eq.~\ref{eq:thacker2:analytical}) at time $t=0.0~s$.
+
+\subsection{Boundary conditions}
+Same as Thacker~\ref{sec:thacker:bnd}.
+
+\subsection{Cases}
+Same as Thacker~\ref{sec:thacker:cases}.
+
+\section{Physical parameters}
+In the simulations, the Coriolis force and the wind effect are not taken into account.
+Besides, the molecular viscosity is set as constant and equal to 0~m$^2$/s (VELOCITY DIFFUSION=0).
+
+\section{Results}
+The figures (Figure~\ref{fig:thacker2:HP1Time} and
+Figure~\ref{fig:thacker2:UVP1Time}) below shows the comparaison between the
+analytical solution and the result of the case with different schmes on the
+point $(1.5,1.5)$ for the water depth and velocity u and v.
+
+\begin{figure}[H]
+\centering
+  \includegraphicsmaybe{[width=0.7\textwidth]}{../img/H_P1.png}
+\caption{Evolution of water depth at the point (1.5, 1.5) for the Thacker2 case.}
+\label{fig:thacker2:HP1Time}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+%ligne1
+  \mbox{\
+    \subfloat[][$U$]{\
+      \includegraphicsmaybe{[width=0.5\textwidth]}{../img/U_P1.png}
+    }
+    \subfloat[][$V$]{\
+      \includegraphicsmaybe{[width=0.5\textwidth]}{../img/V_P1.png}
+  }}
+  \caption{Evolution of velocity at the point (1.5, 1.5) for the Thacker case.}
+  \label{fig:thacker2:UVP1Time}
+\end{figure}

@@ -5,8 +5,8 @@
 GEOMETRY FILE                   = geo-thacker.slf
 FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo-thacker.cli
-RESULTS FILE                    = 'r2d_thacker-charac.slf'
-FORMATTED RESULTS FILE          = 'rfo_thacker-charac.txt'
+RESULTS FILE                    = r2d_thacker-charac.slf
+FORMATTED RESULTS FILE          = rfo_thacker-charac.txt
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

@@ -1,0 +1,205 @@
+<?xml version="1.0"?>
+<!-- Validation and verification of test cases, given a list of CAS files
+-->
+<validation xref="thacker" rank="5" >
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ This section is being ignored at the moment -->
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="thacker" author="R-S.Mouradi" contact="www.opentelemac.org" />
+   </deco>
+
+   <deco xref="BAR_NEGATIVE" >
+      <look cmap="RdBu" levels="np.arange(-0.1,0.1,0.0999)" extend="'max'"/>
+   </deco>
+   <deco xref="BAR_WD" >
+      <look cmap="nipy_spectral" levels="np.arange(0.0,0.105,0.005)" extend="'max'"/>
+   </deco>
+   <deco xref="Mesh">
+      <look set="xlabel('X/a', fontsize=24); ylabel('Y/a', fontsize=24)"/>
+   </deco>
+   <!-- arrow Field  -->
+   <deco xref="BAR_V" >
+      <look cmap="jet" levels="np.arange(0.0,1.0,0.1)" extend="'max'"/>
+   </deco>
+   <deco xref="WD_GREY" >
+      <look cmap="RdBu" levels="np.arange(0.003,0.005,0.001)" extend="'max'"/>
+   </deco>
+   <!-- Domain background -->
+   <deco xref="BAR_GREY" >
+      <look cmap="Greys" levels="np.arange(0.0,1000.0,500.)" extend="'max'"/>
+   </deco>
+
+   <deco xref="figure1d">
+      <look
+       aspect='auto'
+       title=""
+       label_x='Time [s]'
+       label_y='Elevation [m]'
+      />
+   </deco>
+
+   <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ do="cas;princi" are being ignored at the moment
+-->
+   <action xref="vnv_charac2"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_thacker2-charac.cas"
+       title="thacker scalar mode"
+       outrefs="mass.txt"
+   />
+   <action xref="vnv_charac2_para"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_thacker2-charac.cas"
+       title="thacker parallel mode"
+   />
+   <action xref="vnv_nerd2"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_thacker2-nerd.cas"
+       title="thacker scalar mode"
+   />
+   <action xref="vnv_nerd2_para"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_thacker2-nerd.cas"
+       title="thacker parallel mode"
+   />
+
+   <action xref="vnv_eria2"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_thacker2-eria.cas"
+       title="thacker scalar mode"
+   />
+   <action xref="vnv_eria2_para"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_thacker2-eria.cas"
+       title="thacker parallel mode"
+   />
+
+   <action xref="vnv_cin2"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_thacker2-cin1.cas"
+       title="thacker scalar mode"
+   />
+   <action xref="vnv_cin2_para"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_thacker2-cin1.cas"
+       title="thacker parallel mode"
+   />
+
+   <action xref="vnv_hllc2"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_thacker2-hllc.cas"
+       title="thacker scalar mode"
+   />
+   <action xref="vnv_hllc2_para"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_thacker2-hllc.cas"
+       title="thacker parallel mode"
+   />
+
+   <action xref="vnv_waf2"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_thacker2-waf.cas"
+       title="thacker scalar mode"
+   />
+
+<!-- Check on Reference File (only the NERD case)~~~~~~~~~~~~~~~~~ -->
+    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
+      <v1 vars=":map" target="vnv_nerd2:T2DRES" />
+      <v2 vars=":map" target="f2d_thacker2.slf" />
+      <v3 vars="mapdiff(v1,v2,relative=True)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v3,[])" />
+   </cast>
+   <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
+      <v4 vars=":map" target="vnv_nerd2:T2DRES" />
+      <v5 vars=":map" target="vnv_nerd2_para:T2DRES" />
+      <v6 vars="mapdiff(v4,v5,relative=True)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v6,[])" />
+   </cast>
+   <cast xref="ref-charac" config="oneofall" time="[-1]" type="2d:">
+      <v7 vars="water depth:map" target="vnv_charac2:T2DRES" />
+      <v8 vars="analytic sol h:map" target="vnv_charac2:T2DRES" />
+      <v9 vars="mapdiff(v7,v8,noname=True,relative=True)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v9,[])" />
+   </cast>
+   <cast xref="ref-charac-para" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars="water depth:map" target="vnv_charac2_para:T2DRES" />
+      <v11 vars="analytic sol h:map" target="vnv_charac2_para:T2DRES" />
+      <v12 vars="mapdiff(v10,v11,noname=True,relative=True)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v12,[])" />
+   </cast>
+
+<!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- USEFUL FOR ERROR CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- non-destructive copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <cast xref="copy-1" >
+      <python>
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'vnv_charac2','mass.txt') ):
+   copyfile(path.join(getcwd(),'vnv_charac2','mass.txt'), path.join(getcwd(),'mass-small2.txt'))
+   copyfile(path.join(getcwd(),'vnv_charac2','mass.txt'), path.join(getcwd(),'mass2.txt'))
+      </python>
+   </cast>
+
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-->
+
+   <deco xref="deco1">
+       <look color="blue" label="CHAR" />
+   </deco>
+   <deco xref="deco2">
+       <look color="red" label="NERD" />
+   </deco>
+   <deco xref="deco3">
+       <look color="orange" label="ERIA" />
+   </deco>
+   <deco xref="deco4">
+       <look color="Aqua" label="KIN1" />
+   </deco>
+   <deco xref="deco5">
+       <look color="magenta" label="WAF" />
+   </deco>
+   <deco xref="deco6">
+       <look color="seaGreen" label="HLLC" />
+   </deco>
+   <deco xref="deco7">
+       <look color="black" linestyle="--" label="Analytical" />
+   </deco>
+   <plot1d xref="img/thacker2_H_P1" type="history" extract="(1.5;1.5)" time="[0:-1]" config="oneofall" deco="figure1d">
+      <layer vars="water depth:line" target="vnv_charac2:T2DRES" deco="deco1"/>
+      <layer vars="water depth:line" target="vnv_nerd2:T2DRES" deco="deco2"/>
+      <layer vars="water depth:line" target="vnv_eria2:T2DRES" deco="deco3"/>
+      <layer vars="water depth:line" target="vnv_cin2:T2DRES" deco="deco4"/>
+      <layer vars="water depth:line" target="vnv_hllc2:T2DRES" deco="deco5"/>
+      <layer vars="water depth:line" target="vnv_waf2:T2DRES" deco="deco6"/>
+      <layer vars="analytic sol h:line" target="vnv_charac2:T2DRES" deco="deco7"/>
+   </plot1d>
+   <plot1d xref="img/thacker2_U_P1" type="history" extract="(1.5;1.5)" time="[0:-1]" config="oneofall" deco="figure1d">
+      <layer vars="velocity u:line" target="vnv_charac2:T2DRES" deco="deco1"/>
+      <layer vars="velocity u:line" target="vnv_nerd2:T2DRES" deco="deco2"/>
+      <layer vars="velocity u:line" target="vnv_eria2:T2DRES" deco="deco3"/>
+      <layer vars="velocity u:line" target="vnv_cin2:T2DRES" deco="deco4"/>
+      <layer vars="velocity u:line" target="vnv_hllc2:T2DRES" deco="deco5"/>
+      <layer vars="velocity u:line" target="vnv_waf2:T2DRES" deco="deco6"/>
+      <layer vars="analytic sol u:line" target="vnv_charac2:T2DRES" deco="deco7"/>
+   </plot1d>
+   <plot1d xref="img/thacker2_V_P1" type="history" extract="(1.5;1.5)" time="[0:-1]" config="oneofall" deco="figure1d">
+      <layer vars="velocity v:line" target="vnv_charac2:T2DRES" deco="deco1"/>
+      <layer vars="velocity v:line" target="vnv_nerd2:T2DRES" deco="deco2"/>
+      <layer vars="velocity v:line" target="vnv_eria2:T2DRES" deco="deco3"/>
+      <layer vars="velocity v:line" target="vnv_cin2:T2DRES" deco="deco4"/>
+      <layer vars="velocity v:line" target="vnv_hllc2:T2DRES" deco="deco5"/>
+      <layer vars="velocity v:line" target="vnv_waf2:T2DRES" deco="deco6"/>
+      <layer vars="analytic sol v:line" target="vnv_charac2:T2DRES" deco="deco7"/>
+   </plot1d>
+
+   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ THE END  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+ </validation>
