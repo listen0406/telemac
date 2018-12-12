@@ -15,6 +15,23 @@
    <deco xref="line">
       <look colour="k" />
    </deco>
+   <deco xref="condi" >
+     <look
+	size="(12,5)"
+        aspect="auto"
+        title="Water depth"
+        label_x='Distance [m]'
+        label_y='Elevation [m]'
+        fontsize_x="16"
+        fontsize_y="16"
+        fontsize_xticks="14"
+        fontsize_yticks="14"
+        axes.grid="False"
+        legend.fontsize="14"
+	roi="(0;0)(16;1.1)"
+              />
+   </deco>
+
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
@@ -45,14 +62,14 @@
       <v2 vars=":map" target="f2d_ritter.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[1e4,1e4,1e-6,1e-6,1e-6,1e-6])" />
+         fail="checkval(v3,[1e4,1e4,1e-6,4e-3,1e-6,1e-6])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:T2DRES" />
       <v5 vars=":map" target="f2d_ritter.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[1e4,1e4,1e-6,1e-6,1e-6,1e-6])" />
+         fail="checkval(v6,[1e4,1e4,1e-6,4e-3,1e-6,1e-6])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:T2DRES" />
@@ -66,22 +83,22 @@
       <v11 vars=":map" target="f2d_ritter_FE.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[1e4,1e4,1e-6,1e-6,1e-6,1e-6])" />
+         fail="checkval(v12,[1e4,1e4,1e-5,1e-6,1e-6,1e-6])" />
    </cast>
    <cast xref="refFE-4" config="oneofall" time="[-1]" type="2d:">
       <v13 vars=":map" target="vnv_4:T2DRES" />
       <v14 vars=":map" target="f2d_ritter_FE.slf" />
       <v15 vars="mapdiff(v13,v14,relative=False)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v15,[1e4,1e4,0.1,0.5,0.02,0.02])" />
+         fail="checkval(v15,[1e4,1e4,0.1,0.5,0.02,0.03])" />
    </cast>
    <cast xref="cas-parall-FE" config="oneofall" time="[-1]" type="2d:">
       <v16 vars=":map" target="vnv_3:T2DRES" />
       <v17 vars=":map" target="vnv_4:T2DRES" />
       <v18 vars="mapdiff(v16,v17,relative=False)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v18,[1e4,1e4,0.1,0.5,0.02,0.02])" />  
-   </cast>
+         fail="checkval(v18,[1e4,1e4,0.1,0.5,0.02,0.03])" />  
+   </cast> -->   
 <!-- Comparison with analytical solution -->   
    <cast xref="cas-vnv-ex1" config="oneofall" time="[-1]" type="2d:">
       <v20 vars="water depth:map" target="vnv_1:T2DRES" />
@@ -110,24 +127,28 @@
       <v31 vars="mapdiff(v29,v30,noname=True)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v31,[1e-2],norm='l2')" />
-   </cast>
+   </cast> 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-  <plot1d xref="img/Section" type="v-section" config="together">
+  <plot1d xref="img/ritterFV" type="v-section" size="(12;5)" config="together">
     <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_1:T2DRES" time="[-1]" />
     <layer vars="variable 23:line" extract="(0;0)(15;0)" target="vnv_1:T2DRES" time="[-1]" />
    </plot1d>
-  <plot1d xref="img/Section_FE" type="v-section" config="together">
+  <plot1d xref="img/ritterFE" type="v-section" size="(12;5)" config="together">
     <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_3:T2DRES" time="[-1]" />
     <layer vars="variable 23:line" extract="(0;0)(15;0)" target="vnv_3:T2DRES" time="[-1]" />
    </plot1d>
-  <plot1d xref="img/Section_FEparal" type="v-section" config="together">
-    <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_4:T2DRES" time="[-1]" />
-    <layer vars="variable 23:line" extract="(0;0)(15;0)" target="vnv_4:T2DRES" time="[-1]" />
-   </plot1d>
+  <plot1d xref="img/ritter_ini" type="v-section" size="(12;5)" config="together" deco="condi">
+    <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_1:T2DRES" time="[0]" />
+  </plot1d>
+  
+  <plot2d xref="img/Meshritter" config="oneofall"  time="[0]"  size="(15;1)">
+    <layer vars="water depth:map" target="vnv_1:T2DRES" time="[-1]" />
+    <layer vars="water depth:mesh" target="vnv_1:T2DRES" time="[-1]" />
+   </plot2d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->

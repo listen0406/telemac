@@ -1,0 +1,41 @@
+/
+FORTRAN FILE                    : 'user_fortran2'
+BOUNDARY CONDITIONS FILE : geo_ritter.cli
+GEOMETRY FILE               : geo_ritter.slf
+RESULTS FILE              : r2d_stoker.slf
+/
+TITLE = 'TELEMAC 2D : RUPTURE DE BARRAGE SUR FOND MOUILLE$'
+VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,N,MAXZ,TMXZ,MAXV,TMXV'
+GRAPHIC PRINTOUT PERIOD : 2
+LISTING PRINTOUT PERIOD : 500
+TIME STEP = 0.0025
+NUMBER OF TIME STEPS = 280
+MASS-BALANCE                    = YES
+INFORMATION ABOUT SOLVER        = YES
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+COMPUTATION CONTINUED           = NO
+INITIAL CONDITIONS : 'PARTICULAR'
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+LAW OF BOTTOM FRICTION : 0
+TURBULENCE MODEL                = 1
+VELOCITY DIFFUSIVITY = 0.
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+/
+/EQUATIONS                       = 'SAINT-VENANT FE'
+NUMBER OF PRIVATE ARRAYS        = 2
+TYPE OF ADVECTION               = 1;5
+DISCRETIZATIONS IN SPACE        = 11;11
+IMPLICITATION FOR DEPTH = 1.
+IMPLICITATION FOR VELOCITY = 0.6
+
+OPTION FOR LIQUID BOUNDARIES : 2;2

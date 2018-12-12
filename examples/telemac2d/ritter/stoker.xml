@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<!-- Validation and verification of test cases, given a list of CAS files
+-->
+<validation xref="stoker" rank="2" >
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="stoker" author="T. Fouquet" contact="www.opentelemac.org" />
+   </deco>
+   <deco xref="line">
+      <look colour="k" />
+   </deco>
+   <deco xref="blue">
+      <look cmap="Blues.xml"  />
+   </deco>
+   <deco xref="mid">
+      <look cmap="Midnight.xml"  />
+   </deco>
+   <deco xref="condi">
+      <look
+        size="(12,5)"
+        aspect="auto"
+        title="Water depth"
+        label_x='Distance [m]'
+        label_y='Elevation [m]'
+        fontsize_x="16"
+        fontsize_y="16"
+        fontsize_xticks="14"
+        fontsize_yticks="14"
+        axes.grid="False"
+        legend.fontsize="14"
+	roi="(0;0)(16;1.1)"
+      />
+   </deco>
+   
+   <action xref="vnv_1"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_stoker.cas"
+       title="ruptmoui scalar mode"
+   />
+   <action xref="vnv_2"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_stoker.cas"
+       title="ruptmoui scalar mode"
+   />
+   <action xref="vnv_3"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_stokerCarac.cas"
+       title="ruptmoui scalar mode"
+   />
+   <action xref="vnv_4"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_stokerFE.cas"
+       title="ruptmoui scalar mode"
+   />
+
+   <cast xref="ref1" config="oneofall" time="[-1]" type="2d:">
+      <v1 vars=":map" target="vnv_1:T2DRES" />
+      <v2 vars=":map" target="f2d_stoker.slf" />
+      <v3 vars="mapdiff(v1,v2)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v3,[1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,2e-6,1e-6])" />
+   </cast>
+   
+   <cast xref="parall" config="oneofall" time="[-1]" type="2d:">
+      <v4 vars=":map" target="vnv_1:T2DRES" />
+      <v5 vars=":map" target="vnv_2:T2DRES" />
+      <v6 vars="mapdiff(v4,v5)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v6,[1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,2e-6,1e-6])" />
+   </cast>
+   <cast xref="cas-vnv-exact-VF" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars="water depth:map" target="vnv_1:T2DRES" />
+      <v11 vars="exact height:map" target="vnv_1:T2DRES" />
+      <v12 vars="mapdiff(v10,v11,noname=True)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v12,[1e-3],norm='l2')" />
+   </cast>
+   <cast xref="cas-vnv-exact-Carac" config="oneofall" time="[-1]" type="2d:">
+      <v20 vars="water depth:map" target="vnv_3:T2DRES" />
+      <v21 vars="exact height:map" target="vnv_3:T2DRES" />
+      <v22 vars="mapdiff(v20,v21,noname=True)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v22,[1e-2],norm='l2')" />
+   </cast>
+   <cast xref="cas-vnv-exact-FE" config="oneofall" time="[-1]" type="2d:">
+      <v30 vars="water depth:map" target="vnv_4:T2DRES" />
+      <v31 vars="exact height:map" target="vnv_4:T2DRES" />
+      <v32 vars="mapdiff(v30,v31,noname=True)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v32,[2e-3],norm='l2')" />
+   </cast>
+
+   <plot1d xref="img/Stoker VF" type="v-section" size="(12;5)" config="together">
+     <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_1:T2DRES" time="[-1]"/>
+     <layer vars="exact height:line" extract="(0;0)(15;0)" target="vnv_1:T2DRES" time="[-1]" />
+   </plot1d>
+   <plot1d xref="img/Stoker Carac" type="v-section" size="(12;5)" config="together">
+     <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_3:T2DRES" time="[-1]"/>
+     <layer vars="exact height:line" extract="(0;0)(15;0)" target="vnv_3:T2DRES" time="[-1]" />
+   </plot1d>
+   <plot1d xref="img/Stoker FE" type="v-section" size="(12;5)" config="together">
+     <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_4:T2DRES" time="[-1]"/>
+     <layer vars="exact height:line" extract="(0;0)(15;0)" target="vnv_4:T2DRES" time="[-1]" />
+   </plot1d>
+   <plot1d xref="img/Stoker_ini"  type="v-section" size="(12;5)" deco="condi">
+      <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_1:T2DRES" time="[0]" />
+   </plot1d>
+<!-- -->
+  
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  -->
+   <plot2d xref="img/WaterDepth_init"  >
+      <layer vars="water depth:map" target="vnv_1:T2DRES" config="oneofall" time="[0]"  deco="mid" />
+   </plot2d>
+   <plot2d xref="img/Mesh" size="(15;1)" >
+      <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall"  deco="blue" />
+   </plot2d>
+   <plot2d xref="img/WaterDepth_tf" size="(15;1)" >
+      <layer vars="water depth:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" deco="blue" />
+   </plot2d>
+   <plot2d xref="img/VelocityU_tf" size="(15;1)" >
+      <layer vars="velocity u:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]"  deco="blue" />
+   </plot2d>
+   <plot2d xref="img/VelocityV_tf" size="(15;1)" >
+      <layer vars="velocity V:map" target="vnv_1:T2DRES" config="oneofall" time="[-1]" deco="blue" />
+   </plot2d>
+   <plot2d xref="img/WaterDepth_t5" size="(15;1)" >
+      <layer vars="water depth:map" target="vnv_1:T2DRES" config="oneofall" time="[5]"  deco="blue"/>
+   </plot2d>
+
+
+</validation>

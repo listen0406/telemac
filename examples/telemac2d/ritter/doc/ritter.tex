@@ -1,0 +1,94 @@
+\chapter{Dam Break : Ritter and Stoker  }
+%
+% - Purpose & Problem description:
+%     These first two parts give reader short details about the test case,
+%     the physical phenomena involved and specify how the numerical solution will be validated
+%
+\section{Purpose}
+%
+The purpose of this case is to demonstrate that the Telemac-2D solution is able to simulate the propagation of a wave due to a dam break. In a first case we present an example of a 'Ritter' case i.e. a case where there is no water down to the dam, and in a second case the down part is said wet. 
+
+%
+\section{Description of the problem}
+%
+\subsection{Domain}
+The domain is a chenal of 16m by 0.55m. An irregular initial condition is taken and we let the simulation goes. For both case a analytical solution exists. 
+\subsection{Mesh}
+\begin{figure}
+   \centering
+   \includegraphicsmaybe{*[width=0.8\textwidth, keepaspectratio=true]}{../img/Mesh.png}
+ \caption{Mesh of the channel} \label{fig:rittermesh}
+ \end{figure}
+
+\subsection{Initial conditions}
+\begin{figure}[htbp]
+\centerline{  \begin{tabular}{cc}
+\begin{minipage}{.48\linewidth}
+\centerline{
+  \includegraphics[width=0.9\textwidth]{../img/ritter_ini.png}}
+  \caption{Initial condition for Ritter}
+    \label{fig:ritterini}
+\end{minipage} 
+&
+\begin{minipage}{.48\linewidth}
+\centerline{
+\includegraphics[width=0.9\textwidth]{../img/Stoker_ini.png}}
+\caption{Initial condition for Stoker}
+    \label{fig:stokerini}
+\end{minipage} 
+  \end{tabular}}
+\end{figure}
+
+\subsection{boundary conditions}
+We put Thompson condition on the boundary. 
+%
+\subsection{Physical parameters}
+%
+
+\subsection{Numerical parameters}
+We present several simulations with a finite element method and with a finite volume method.
+For Ritter case the finite element scheme is called the EDGE-BASED N-SCHEME, while for Stoker we use Psi-scheme.
+%
+\section{Results for Ritter}
+We present in Figure \ref{fig:SectionritterVF} and \ref{fig:SectionritterEF} the result obtained for Ritter. 
+\begin{figure}
+   \centering
+   \includegraphicsmaybe{*[width=0.8\textwidth, keepaspectratio=true]}{../img/ritterFV.png}
+ \caption{Water depth compared to analytical solution along the length of channel for a calculation with Finite Volume} \label{fig:SectionritterVF}
+ \end{figure}
+
+\begin{figure}
+   \centering
+   \includegraphicsmaybe{*[width=0.8\textwidth, keepaspectratio=true]}{../img/ritterFE.png}
+ \caption{Water depth compared to analytical solution along the length of channel for a calculation with Finite Element} \label{fig:SectionritterEF}
+\end{figure}
+
+\section{Results for Stoker}
+
+\begin{figure}
+   \centering
+   \includegraphicsmaybe{*[width=0.8\textwidth, keepaspectratio=true]}{../img/Stoker_VF.png}
+ \caption{Water depth compared to analytical solution along the length of channel for a calculation with Finite Volume} \label{fig:StokererVF}
+ \end{figure}
+
+\begin{figure}
+   \centering
+   \includegraphicsmaybe{*[width=0.8\textwidth, keepaspectratio=true]}{../img/Stoker_FE.png}
+ \caption{Water depth compared to analytical solution along the length of channel for a calculation with Finite Element} \label{fig:StokerEF}
+ \end{figure}
+
+\begin{figure}
+   \centering
+   \includegraphicsmaybe{*[width=0.8\textwidth, keepaspectratio=true]}{../img/Stoker_Carac.png}
+ \caption{Water depth compared to analytical solution along the length of channel for a calculation with Caracteristic method} \label{fig:StokerCarac}
+ \end{figure}
+
+\section{Reference}
+
+\begin{itemize}
+\item J. J. Stoker, Water Waves: The Mathematical Theory with Applications, Interscience, 1957.
+\item Ritter, A. (1892). "Die Fortpflanzung der Wasserwellen." Vereine Deutscher Ingenieure Zeitswchrift, Vol. 36, No. 2, 33, 
+13 Aug., pp. 947-954 (in German).
+\end{itemize}
+
+\section{ Conclusions}
