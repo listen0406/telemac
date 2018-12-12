@@ -23,14 +23,14 @@
       title="Telemac2d api run of gouttedo"
    />
    <action xref="vnv_sis"
-      do="python bosse-analyt.py" code="exec"
-	    target="bosse-analyt.py"
-      title="Sisyphe api run of bosse-analyt"
+      do="python glissement.py" code="exec"
+	    target="glissement.py"
+      title="Sisyphe api run of glissement"
    />
    <action xref="sis-par"
-      do="mpirun -n 4 python bosse-analyt.py" code="exec"
-	    target="bosse-analyt.py"
-      title="Sisyphe api run of bosse-analyt"
+      do="mpirun -n 4 python glissement.py" code="exec"
+	    target="glissement.py"
+      title="Sisyphe api run of glissement"
    />
    <action xref="vnv_wac"
       do="python dean.py" code="exec"

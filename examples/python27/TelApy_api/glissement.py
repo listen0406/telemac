@@ -25,9 +25,9 @@ def main():
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'sisyphe', 'bosse-analyt'))
+    chdir(path.join(root, 'examples', 'sisyphe', 'glissement'))
 
-    sis = Sisyphe("sis_bosse.cas", user_fortran='user_fortran', comm=comm)
+    sis = Sisyphe("sis_glissement.cas", user_fortran='user_fortran', comm=comm)
 
     sis.set_case()
 
@@ -47,4 +47,5 @@ def main():
     chdir(pwd)
 
 if __name__ == "__main__":
+    main()
     main()

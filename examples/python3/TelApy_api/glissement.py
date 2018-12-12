@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Example of a telapy sisyphe run (test case bosse-analyt)
+Example of a telapy sisyphe run (test case glissement)
 """
 import sys
 from os import path, chdir, environ, getcwd
@@ -25,9 +25,9 @@ def main():
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'sisyphe', 'bosse-analyt'))
+    chdir(path.join(root, 'examples', 'sisyphe', 'glissement'))
 
-    study = Sisyphe("sis_bosse.cas", user_fortran='user_fortran',
+    study = Sisyphe("sis_glissement.cas", user_fortran='user_fortran',
                     comm=comm, stdout=0)
 
     study.set_case()
