@@ -3,7 +3,7 @@
 !                 *****************************
 !
       (DT,TA,RHO4AED2,V2DPAR,NPLAN,SALI4AED2,TEMP4AED2,WINDSPD,NPOIN2,&
-       NPOIN3,THICK4AED2)
+       NPOIN3,THICK4AED2,RAIN)
 !
 !***********************************************************************
 ! WAQTEL      V8P0
@@ -28,6 +28,7 @@
 !| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
 !| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
 !| NPOIN3         |-->| NUMBER OF POINTS IN THE 3D MESH
+!| RAIN           |-->| RAIN
 !| RHO4AED2       |-->| WATER DENSITY
 !| SALI4AED2      |-->| SALINITY
 !| TA             |-->| TRACER
@@ -52,7 +53,8 @@
       INTEGER       , INTENT(IN)   :: NPLAN,NPOIN2,NPOIN3
       DOUBLE PRECISION, INTENT(IN) :: DT
       TYPE(BIEF_OBJ), INTENT(IN)   :: TA,V2DPAR
-      TYPE(BIEF_OBJ), INTENT(IN)   :: WINDSPD,RHO4AED2,THICK4AED2
+      TYPE(BIEF_OBJ), INTENT(IN)   :: RAIN,WINDSPD
+      TYPE(BIEF_OBJ), INTENT(IN)   :: RHO4AED2,THICK4AED2
       TYPE(BIEF_OBJ), INTENT(IN)   :: TEMP4AED2,SALI4AED2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -210,6 +212,7 @@
       WQ%TEMP => TEMP4AED2%R
       WQ%SAL  => SALI4AED2%R
       WQ%WIND => WINDSPD%R
+      WQ%PRECIP => RAIN%R
       WQ%DENSITY => RHO4AED2%R
 
       WQ%THICK => THICK4AED2%R

@@ -1023,7 +1023,7 @@
             CASE ( 'density' )
               COLUMN(AV)%CELL => RHO(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
             CASE ( 'layer_ht' )
-              COLUMN(AV)%CELL => H_AED2(TOP+(COL-1)*NPLAN:BOT+1+(COL-1)*NPLAN)
+              COLUMN(AV)%CELL => H_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
 !!$            CASE ( 'temperature' )
 !!$              COLUMN(AV)%CELL => TEMP_AED2(TOP:BOT)
 !!$            CASE ( 'salinity' )    ; COLUMN(AV)%CELL => SALT(TOP:BOT)
@@ -1319,8 +1319,8 @@
               IF ( .NOT. ISNAN(TV%MOBILITY) ) THEN
                 WS(TOP:BOT) = TV%MOBILITY
                 CALL SETTLING(BOT-TOP+1,DTAED2,                        &
-                              H_AED2(  TOP+(COL-1)*NPLAN:              &
-                                     BOT+1+(COL-1)*NPLAN),             &
+                              H_AED2(TOP+(COL-1)*NPLAN:                &
+                                     BOT+(COL-1)*NPLAN),               &
                               WS(TOP:BOT),FSED_SETL(COL),COLUMN(I)%CELL)
 !                             WS TO BE DEPENDENT ON COL!
               ENDIF
@@ -1333,8 +1333,7 @@
         IF (.NOT. LINK_EXT_PAR) &  !#MH CHECK LINK_EXT_PAR LOGIC
           CALL LIGHT(COLUMN,BOT-TOP+1,I_0(COL),EXTCOEFF(TOP:BOT),      &
                      PAR(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN),         &
-                     H_AED2(  TOP+(COL-1)*NPLAN:                       &
-                            BOT+1+(COL-1)*NPLAN))
+                     H_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN))
 
 !# NON-PAR LIGHT FUDGE
         DO I=TOP,BOT
@@ -1368,7 +1367,9 @@
 
         DO J=1,N_VARS
           DO LEV=TOP,BOT
-            CC(J,LEV) = TA%ADR(J+2)%P%R(COL+(BOT-LEV)*NCOLS)
+!# IF BOT .NE. NPLAN, IT IS NOT THE TOP FOR TA%ADR()%P%R
+!!$            CC(J,LEV) = TA%ADR(J+2)%P%R(COL+(BOT-LEV)*NCOLS)
+            CC(J,LEV) = TA%ADR(J+2)%P%R(COL+(NPLAN-LEV)*NCOLS)
           ENDDO
         ENDDO
 
@@ -1390,13 +1391,13 @@
 !# (THIS INCLUDES WATER COLUMN, SURFACE AND BENTHIC INTERFACES)
         CALL CALCULATE_FLUXES(COLUMN,BOT-TOP+1,FLUX(:,TOP:BOT),        &
                               FLUX_ATM,FLUX_BEN,                       &
-                              H_AED2(  TOP+(COL-1)*NPLAN:              &
-                                     BOT+1+(COL-1)*NPLAN))
+                              H_AED2(TOP+(COL-1)*NPLAN:                &
+                                     BOT+(COL-1)*NPLAN))
 
 !# FIND THE PARTICLES IN THIS COLUMN AND UPDATE PARTICLE BGC
         IF(DO_PARTICLE_BGC) THEN
            CALL PARTICLES(COLUMN,BOT-TOP+1,                            &
-                          H_AED2(TOP+(COL-1)*NPLAN:BOT+1+(COL-1)*NPLAN))
+                          H_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN))
         ENDIF
 
 !# DO RIPARIAN INTERFACES FOR THIS COLUMN AND UPDATE FLUXES
