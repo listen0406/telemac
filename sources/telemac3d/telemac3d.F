@@ -4,11 +4,8 @@
 !
      &(PASS, NIT_ORI)
 !
-! pour couplage (sur T2D) :  ATDEP,NITER,CODE,DTDEP,NEWTIME,
-! variables potentiellement utiles : DOPRINT,NITERORI,CONVERGENCE_LEVEL
-!
 !***********************************************************************
-! TELEMAC3D   V7P3
+! TELEMAC3D   V8P0
 !***********************************************************************
 !
 !brief
@@ -257,7 +254,7 @@
 !
       INTEGER ITRAC,ISOUSI
       INTEGER SCHDVI_HOR,SCHDVI_VER,SCHCVI_HOR,SCHCVI_VER
-      INTEGER IBID,I,I3D,IP
+      INTEGER IBID,I,K,I3D,IP
 !
 !
       DOUBLE PRECISION TETADIVER
@@ -561,6 +558,13 @@
 !       IS BETTER THAN 0.D0
         IF(IND_T.NE.0.AND.INCLUS(COUPLING,'WAQTEL')) THEN
           TRAIN(IND_T) = MAX(TAIR%R(1),1.D0)
+        ENDIF
+        IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
+     &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
+          DO I=1,NPOIN2
+            WINDSPD%R(I) = SQRT(WIND%ADR(1)%P%R(I)**2
+     &                         +WIND%ADR(2)%P%R(I)**2)
+          ENDDO
         ENDIF
       ENDIF
 !
@@ -1397,6 +1401,37 @@
 !
 !     PREPARING SOURCE TERMS FOR TRACERS
 !
+      IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
+     &    (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
+!       ORDER: NUMBER OF THE PLANES FROM TOP TO BOTTOM
+!       THEN NUMBER OF THE 2D NODES
+        DO I=1,NPOIN2
+!         K=1
+!          THICK4AED2%R(1+(I-1)*NPLAN) = (Z(I+(NPLAN-1)*NPOIN2)
+!     &                                -  Z(I+(NPLAN-2)*NPOIN2))*0.5D0
+          THICK4AED2%R(1+(I-1)*NPLAN) = (Z(I+NPOIN3-NPOIN2)
+     &                                -  Z(I+NPOIN3-2*NPOIN2))*0.5D0
+          DO K=2,NPLAN-1
+            THICK4AED2%R(K+(I-1)*NPLAN) = (Z(I+(NPLAN-K+1)*NPOIN2)
+     &                                  -  Z(I+(NPLAN-K-1)*NPOIN2))/2.D0
+          ENDDO
+!         K=NPLAN
+          THICK4AED2%R(I*NPLAN) = (Z(I+NPOIN2)-Z(I))*0.5D0
+        ENDDO
+!
+!       ORDER: NUMBER OF THE PLANES FROM TOP TO BOTTOM
+!       THEN NUMBER OF THE 2D NODES
+        DO I=1,NPOIN2
+          DO K=1,NPLAN
+            TEMP4AED2%R(K+(I-1)*NPLAN) =
+     &      TA%ADR(IND_T)%P%R(I+(NPLAN-K)*NPOIN2)
+            SALI4AED2%R(K+(I-1)*NPLAN) =
+     &      TA%ADR(IND_S)%P%R(I+(NPLAN-K)*NPOIN2)
+          ENDDO
+        ENDDO
+!
+      ENDIF
+!
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SOURCE_TRAC'
       IF(NTRAC.GT.0) CALL SOURCE_TRAC
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SOURCE_TRAC'
@@ -1693,6 +1728,17 @@
         CALL DRSURR(DELTAR,TA,BETAC,T0AC,T3_01,RHO0,S3D_RHOS,DENLAW,
      &              S3D_SEDI,NTRAC,IND_T,IND_S,S3D_MIXTE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DRSURR'
+!
+        IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
+     &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
+!       ORDER: NUMBER OF THE PLANES FROM TOP TO BOTTOM
+!       THEN NUMBER OF THE 2D NODES
+          DO I=1,NPOIN2
+            DO K=1,NPLAN
+              RHO4AED2%R(K+(I-1)*NPLAN) = T3_01%R(I+(NPLAN-K)*NPOIN2)
+            ENDDO
+          ENDDO
+        ENDIF
 !
       ENDIF
 !

@@ -2,10 +2,11 @@
                   SUBROUTINE T3D_CONSTRUCT_AED2 &
 !                 *****************************
 !
-      (DT,TA,RHO0,VOLU2D,NPLAN,IND_S,IND_T,NPOIN2,NPOIN3,Z)
+      (DT,TA,RHO4AED2,V2DPAR,NPLAN,SALI4AED2,TEMP4AED2,WINDSPD,NPOIN2,&
+       NPOIN3,THICK4AED2,RAIN)
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P0
 !***********************************************************************
 !
 !brief    Allows exchange of variables when coupling with AED2 for 3D case
@@ -16,22 +17,30 @@
 !+        V7P3
 !+       CREATION
 !
+!history  C.-T. PHAM (LNHE)
+!+        15/11/2018
+!+        V8P0
+!+   Variation of salinity, temperature, density with the order expected
+!+   by AED2 (from top to bottom, then 2D number) + real wind velocity
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| TIME STEP
-!| IND_S          |-->| RANK OF SALINITY IN TRACERS
-!| IND_T          |-->| RANK OF TEMPERATURE IN TRACERS
 !| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
 !| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
 !| NPOIN3         |-->| NUMBER OF POINTS IN THE 3D MESH
-!| RHO0           |-->| WATER DENSITY AT REFERENCE CONCENTRATION
+!| RAIN           |-->| RAIN
+!| RHO4AED2       |-->| WATER DENSITY
+!| SALI4AED2      |-->| SALINITY
 !| TA             |-->| TRACER
-!| VOLU2D         |-->| INTEGRAL OF 2D TEST FUNCTIONS
-!| Z              |-->| ELEVATION
+!| TEMP4AED2      |-->| TEMPERATURE
+!| THICK4AED2     |-->| THICKNESS OF LAYERS
+!| V2DPAR         |-->| INTEGRAL OF 2D TEST FUNCTIONS
+!| WINDSPD        |-->| MAGNITUDE OF WIND SPEED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL, ONLY : NWQVARS,NWQBEN,NWQDIAGS
+      USE DECLARATIONS_WAQTEL, ONLY : NWQVARS,NWQDIAGS,TAIR,RAYAED2
 #if defined HAVE_AED2
       USE T3D_AED2
 #endif
@@ -41,10 +50,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !  VARIABLES T3D
-      INTEGER       , INTENT(IN)   :: NPLAN,NPOIN2,NPOIN3,IND_T,IND_S
-      DOUBLE PRECISION, INTENT(IN) :: DT,RHO0
-      TYPE(BIEF_OBJ), INTENT(IN)   :: TA,VOLU2D
-      DOUBLE PRECISION, INTENT(IN) :: Z(NPOIN3)
+      INTEGER       , INTENT(IN)   :: NPLAN,NPOIN2,NPOIN3
+      DOUBLE PRECISION, INTENT(IN) :: DT
+      TYPE(BIEF_OBJ), INTENT(IN)   :: TA,V2DPAR
+      TYPE(BIEF_OBJ), INTENT(IN)   :: RAIN,WINDSPD
+      TYPE(BIEF_OBJ), INTENT(IN)   :: RHO4AED2,THICK4AED2
+      TYPE(BIEF_OBJ), INTENT(IN)   :: TEMP4AED2,SALI4AED2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -165,7 +176,8 @@
 !  AJOUT INITIALISATION
       WQ%ACTIVE = .TRUE.
       WQ%MAT_ID = 0
-      WQ%I_0 = 500.D0
+!      WQ%I_0 = 500.D0
+      WQ%I_0 => RAYAED2%R
 
       IF ( .NOT. ASSOCIATED(WQ%CC) .OR. .NOT. ASSOCIATED(WQ%DIAG) ) THEN
         WRITE(LU,*) 'WATER QUALITY VARIABLES NOT ASSOCIATED'
@@ -186,22 +198,33 @@
         ENDDO
       ENDDO
 
-      WQ%TEMP => TA%ADR(IND_T)%P%R
-      WQ%SAL  => TA%ADR(IND_S)%P%R
-      WQ%WIND = 0.D0
-      WQ%DENSITY = RHO0
+!      WQ%TEMP => TA%ADR(IND_T)%P%R
+!      WQ%SAL  => TA%ADR(IND_S)%P%R
+!      WQ%WIND = 0.D0
+!      WQ%DENSITY = RHO0
 
-      DO J=1,NPLAN-1
-        DO I=1,NPOIN2
-          WQ%THICK(I+(J-1)*NPOIN2) = Z(I+J*NPOIN2) - Z(I+(J-1)*NPOIN2)
-        ENDDO
-      ENDDO
+!      DO J=1,NPLAN-1
+!        DO I=1,NPOIN2
+!          WQ%THICK(I+(J-1)*NPOIN2) = Z(I+J*NPOIN2) - Z(I+(J-1)*NPOIN2)
+!        ENDDO
+!      ENDDO
+
+      WQ%TEMP => TEMP4AED2%R
+      WQ%SAL  => SALI4AED2%R
+      WQ%WIND => WINDSPD%R
+      WQ%PRECIP => RAIN%R
+      WQ%DENSITY => RHO4AED2%R
+
+      WQ%THICK => THICK4AED2%R
+
+      WQ%AIR_TEMP => TAIR%R
 
 !      WQ%DEPTH =
 !      WQ%BATHY =
       WQ%TSS = 0.D0
 !  2D
-      WQ%AREA => VOLU2D%R
+!     V2DPAR, NOT VOLU2D IN ORDER TO WORK IN PARALLEL
+      WQ%AREA => V2DPAR%R
       WQ%SURF_MAP = 1
       WQ%BENTH_MAP = NPLAN
 
