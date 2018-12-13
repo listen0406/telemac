@@ -90,8 +90,8 @@
       INTEGER ISTAT,I,IIF
 !
       INTEGER, PARAMETER :: NFMAX = 200
-      LOGICAL SORLEO(NFMAX+2)
-      CHARACTER(LEN=32) TEXTE(NFMAX+2)
+      LOGICAL, ALLOCATABLE :: SORLEO(:)
+      CHARACTER(LEN=32), ALLOCATABLE :: TEXTE(:)
 !
       INTEGER :: DATE(3),TIME(3)
       PARAMETER ( DATE = (/ 0,0,0 /) )
@@ -99,6 +99,8 @@
 !
 !***********************************************************************
 !
+      ALLOCATE(SORLEO(NF+2))
+      ALLOCATE(TEXTE(NF+2))
       DO I=1,NF
         SORLEO(I)=.TRUE.
         TEXTE(I)='FREQUENCY 000                   '

@@ -96,7 +96,7 @@
 !     """""""""""""""""""""""""""""""""""
       USTO  = SQRT(TAUO)
       X     = TAUW/TAUO
-      IF(ABS(1.D0-X).LT.1.D-300) THEN
+      IF(ABS(1.D0-X).LT.1.D-30) THEN
         WRITE(LU,*) 'IN ROUTINE TAUTOT I DIVIDE BY 1-X'
         WRITE(LU,*) 'AND X=',X,' WIND TOO STRONG AND MODELE =1 ?'
         WRITE(LU,*) 'MAY BE YOU CAN TRY WITH MODELE=2 ?'

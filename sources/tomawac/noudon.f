@@ -319,7 +319,7 @@
 !     INTERPOLATES
 !     --------------------------------------------------------------
 !
-      IF (ABS(TV1-TV2).GT.1.D-300)  THEN 
+      IF (ABS(TV1-TV2).GT.1.D-30)  THEN 
         COEF=(AT-TV1)/(TV2-TV1)
       ELSE
         COEF=0
