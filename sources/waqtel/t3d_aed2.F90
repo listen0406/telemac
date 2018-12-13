@@ -688,6 +688,7 @@
                                BATHY_,           &
                                MAT_ID_,          &
                                ACTIVE_,          &
+                               BENTH_MAP_,       &
 ! 2D FEEDBACK ARRAYS
                                BIODRAG_,         &
                                SOLARSHADE_,      &
@@ -695,7 +696,7 @@
                                )
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P0
 !***********************************************************************
 !
 !brief    Provide information about TELEMAC-3D data not declared by
@@ -706,6 +707,7 @@
 !| AIR_TEMP_      |-->| AIR TEMPERATURE
 !| AREA_          |-->| CELL AREA
 !| BATHY_         |-->| HEIGHT OF COLUMN BOTTOM
+!| BENTH_MAP_     |-->| NUMBER OF BENTHIC NODES
 !| BIODRAG_       |-->| BIODRAG
 !| DT_            |-->| TIME STEP
 !| EXTCOEFF_      |-->| EXTINCTION COEFFICIENT
@@ -742,6 +744,7 @@
       AED_REAL, INTENT(IN), DIMENSION(:),   POINTER :: RAINLOSS_ ! JC    BATHY,
       AED_REAL, INTENT(IN), DIMENSION(:),   POINTER :: AIR_TEMP_
       INTEGER,  INTENT(IN), DIMENSION(:,:), POINTER :: MAT_ID_
+      INTEGER,  INTENT(IN), DIMENSION(:),   POINTER :: BENTH_MAP_
       LOGICAL,  INTENT(IN), DIMENSION(:),   POINTER :: ACTIVE_
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -777,6 +780,8 @@
       RHO => RHO_
       TSS => TSS_
       ACTIVE => ACTIVE_
+
+      BENTH_MAP => BENTH_MAP_
 
 !IF ( .NOT. ASSOCIATED(AREA) ) WRITE(LU,*) " NO ASSOCIATION FOR AREA"
 !IF ( .NOT. ASSOCIATED(I_0) ) WRITE(LU,*) " NO ASSOCIATION FOR I_0"
@@ -1880,7 +1885,7 @@
       (COLUMN,COUNT,BIO_DENSITY)
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P0
 !***********************************************************************
 !
 !brief    Calculate the density addition to be returned to the host

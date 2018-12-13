@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V8P0
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -418,6 +418,10 @@
 !     THICKNESS OF CELLS FOR COUPLING WITH AED2
 !
       TYPE(BIEF_OBJ), TARGET :: THICK4AED2
+!
+!     NUMBER OF THE BENTHIC LAYER FOR COUPLING WITH AED2
+!
+      TYPE(BIEF_OBJ), TARGET :: BENTH4AED2
 !
 !     ATMOSPHERIC PRESSURE
 !
@@ -2087,6 +2091,10 @@
 !     VALUE OF THE ATMOSPHERIC PRESSURE
 !
       DOUBLE PRECISION PATMOS_VALUE
+!
+!     THRESHOLD FOR THICKNESS OF LAYERS FOR COUPLING WITH AED2
+!
+      DOUBLE PRECISION, PARAMETER :: EPS_AED2 = 1.D-9
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS

@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V8P0
 !***********************************************************************
 !
 !brief    ALLOCATES TELEMAC3D STRUCTURES.
@@ -898,12 +898,14 @@
         CALL BIEF_ALLVEC(1, TEMP4AED2, 'TEMPAE', IELM3,  1,1,MESH3D)
         CALL BIEF_ALLVEC(1, SALI4AED2, 'SALIAE', IELM3,  1,1,MESH3D)
         CALL BIEF_ALLVEC(1, THICK4AED2, 'THICKA', IELM3,  1,1,MESH3D)
+        CALL BIEF_ALLVEC(2, BENTH4AED2, 'BENTHA', IELM2H,  1,1,MESH2D)
       ELSE
         CALL BIEF_ALLVEC(1, WINDSPD, 'WNDSPD', 0,1,0,MESH2D)
         CALL BIEF_ALLVEC(1, RHO4AED2, 'RHOAED', 0,1,0,MESH3D)
         CALL BIEF_ALLVEC(1, TEMP4AED2, 'TEMPAE', 0,1,0,MESH3D)
         CALL BIEF_ALLVEC(1, SALI4AED2, 'SALIAE', 0,1,0,MESH3D)
         CALL BIEF_ALLVEC(1, THICK4AED2, 'THICKA', 0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(2, BENTH4AED2, 'BENTHA', 0,1,0,MESH2D)
       ENDIF
 !
       IF (ATMOS) THEN
