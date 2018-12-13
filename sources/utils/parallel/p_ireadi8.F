@@ -5,7 +5,7 @@
      &(BUFFER,NVAL,SOURCE,ITAG,IREQ)
 !
 !***********************************************************************
-! PARALLEL   V7P0                                   21/08/2010
+! PARALLEL   V8P0
 !***********************************************************************
 !
 !brief
@@ -18,7 +18,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BUFFER         |-->| BUFFER IN INTEGER 8 BYTES.
-!| IREQ           |-->| NUMERO DE REQUEST POUR MPI_IRECV
+!| IREQ           |<->| NUMERO DE REQUEST POUR MPI_IRECV
 !| ITAG           |-->| MESSAGE TAG
 !| NVAL           |-->| NUMBER OF VALUES TO BE TRANSMITTED
 !| SOURCE         |-->| ORIGINE DES DONNEES
@@ -32,7 +32,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)  :: NVAL,SOURCE,ITAG,IREQ
+      INTEGER, INTENT(IN)  :: NVAL,SOURCE,ITAG
+      INTEGER, INTENT(INOUT) :: IREQ
       INTEGER(KIND=K8), INTENT(OUT) :: BUFFER(NVAL)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

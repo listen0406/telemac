@@ -5,7 +5,7 @@
      &(BUFFER,NVAL,DEST,ITAG,IREQ)
 !
 !***********************************************************************
-! PARALLEL   V7P0                                   21/08/2010
+! PARALLEL   V8P0
 !***********************************************************************
 !
 !brief    EXCHANGES VALUES BETWEEN PROCESSORS.
@@ -20,7 +20,7 @@
 !| BUFFER         |-->| BUFFER / PUFFERFELD
 !| DEST           |-->| DESTINATION DES DONNEES
 !|                |   | TID OF THE DEST.  / KNOTEN-ID DES EMPFAENGERS
-!| IREQ           |-->| NUMERO DE REQUEST POUR MPI_ISEND
+!| IREQ           |<->| NUMERO DE REQUEST POUR MPI_ISEND
 !| ITAG           |-->| MESSAGE TAG
 !| NVAL           |-->| NUMBER OF VALUES TO BE TRANSMITTED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -31,7 +31,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NVAL,DEST,ITAG,IREQ
+      INTEGER, INTENT(IN) :: NVAL,DEST,ITAG
+      INTEGER, INTENT(INOUT) :: IREQ
       INTEGER(KIND=K8), INTENT(IN) :: BUFFER(NVAL)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
