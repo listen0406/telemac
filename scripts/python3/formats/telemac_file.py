@@ -2,7 +2,7 @@
 Contains the class TelemacFile
 """
 from telapy.api.hermes import HermesFile
-from os import path
+from os import path, getcwd
 import numpy as np
 from scipy.spatial import cKDTree
 from matplotlib.tri import Triangulation

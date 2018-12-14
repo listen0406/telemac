@@ -109,7 +109,7 @@ def main():
 
     # Getting partel command from configuration
     pbin = path.join(CFGS.get_root(), 'builds', CFGS.cfgname, 'bin')
-    parcmd = get_partel_cmd(pbin, CFGS.configs[CFGS.cfgname], {'mpi': ''})
+    parcmd = get_partel_cmd(pbin, CFGS.configs[CFGS.cfgname], '')
     # Running paritionning
 
     run_partel(parcmd, geo_file, geo_file_fmt, bnd_file, ncsize, False,

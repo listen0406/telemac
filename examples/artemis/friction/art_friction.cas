@@ -29,7 +29,7 @@ TITLE ='FRICTION'
 WAVE HEIGHTS SMOOTHING          = NO
 /
 VARIABLES FOR GRAPHIC PRINTOUTS =
-'HS,PHAS,ZS,ZF,INC,D, FX,FY,SXX,SXY,SYY'
+'HS,PHAS,ZS,ZF,INC,D,FX,FY,SXX,SXY,SYY'
 NUMBER OF PRIVATE VARIABLES     = 4
 /
 /---------------------------------------------------------------------

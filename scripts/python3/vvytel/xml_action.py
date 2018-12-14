@@ -7,14 +7,13 @@ r"""@author TELEMAC-MASCARET Consortium
 import sys
 from os import path, chdir, system
 from utils.messages import filter_message
-from utils.files import get_file_content, create_directories
+from utils.files import create_directories
 from shutil import copy
 from argparse import Namespace
 from execution.parser_mascaret import scan_xcas
 from execution.run_mascaret import create_mascaret_files
-from execution.parser_keywords import scan_cas, read_cas, \
-                                      get_key_word, set_key_value
-from vvytel.telemac_xml_tools import get_dico, set_safe
+from execution.telemac_cas import TelemacCas
+from vvytel.telemac_xml_tools import copy_file_to_valid_dir
 
 # _______________________________________________________//          \\
 # _______________________________________________________>> ACTION <<
@@ -121,76 +120,61 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
             do.availacts = "translate;run;compile;princi"
             # ~~> Manage target_file and other inputs
             cas_file = path.join(do.active['path'], target_file)
-            # ~~> Parse DICO File and its IO Files default (only once)
-            dico_file = get_dico(cfg, do.active["code"], dicos)
-            do.update_cfg({'dico': dico_file})
-            dico = dicos[dico_file]['dico']
-            frgb = dicos[dico_file]['frgb']
-            cas = read_cas(scan_cas(get_file_content(cas_file)), dico, frgb)
+            dico_file = path.join(cfg['MODULES'][do.active['code']]['path'],
+                                  do.active['code'] + '.dico')
+            cas = TelemacCas(cas_file, dico_file)
             # ~~> Parse user defined keywords
             if do.active['set'] != '':
                 for iset in do.active['set'].split('|'):
-                    key, val = scan_cas(iset)[1]
-                    cas = set_key_value(key[0], cas, frgb, ';'.join(val[0]))
+                    if ':' in iset:
+                        key, val = iset.split(':')
+                    elif '=' in  iset:
+                        key, val = iset.split('=')
+                    else:
+                        raise Exception(\
+                          "Error in set {} should be syntax key[=:]val"\
+                          .format(iset))
+                    cas.set(key.strip(), val.strip(), convert=True)
             # ~~> Parse other special keys
             if do.active["ncsize"] != '':
-                cas = set_key_value('PROCESSEURS PARALLELES', cas, frgb,
-                                    int(do.active["ncsize"]))
+                cas.set('PROCESSEURS PARALLELES', int(do.active["ncsize"]))
             do.update_cfg({'cas': cas})
-            idico = dicos[dico_file]['input']
-            odico = dicos[dico_file]['output']
             # ~~> Define config-split storage
-            sortie_files, in_files, out_files = \
-                    set_safe(cas_file, cas, idico, odico, do.active['safe'])
+            sortie_files = copy_file_to_valid_dir(cas, do.active['safe'])
             if sortie_files != []:
                 do.update_cfg({'sortie': sortie_files})
-            do.update_cfg({'input': in_files})
-            do.update_cfg({'output': out_files})
+            do.update_cfg({'input': cas.in_files})
+            do.update_cfg({'output': cas.out_files})
             # ~~> Case of coupling
-            cplages, defaut = get_key_word('COUPLING WITH', cas, dico, frgb)
+            cplages = cas.get('COUPLING WITH', default='').split(',')
             links = {}
             for cplage in cplages:
                 for mod in cfg['MODULES']:
                     if mod in cplage.lower():
                         # ~~> Extract the CAS File name
                         keyword = mod.upper() + ' STEERING FILE'
-                        cas_file_plage, defaut = get_key_word(keyword, cas,\
-                                                          dico, frgb)
-                        if cas_file_plage == []:
-                            cas_file_plage = defaut[0]
-                        else:
-                            cas_file_plage = cas_file_plage[0].strip("'\"")
-                        cas_file_plage = path.join(path.dirname(cas_file),\
-                                                 cas_file_plage)
+                        cas_file_plage = cas.get(keyword)
+                        cas_file_plage = path.join(path.dirname(cas_file),
+                                                   cas_file_plage)
                         if not path.isfile(cas_file_plage):
                             raise Exception([{\
                                  'name': 'run_cas',
                                  'msg': 'missing coupling CAS file for {}: {}'\
                                           .format(mod, cas_file_plage)}])
                         # ~~> Read the DICO File
-                        dico_file_plage = get_dico(cfg, mod, dicos)
-                        dico_plage = dicos[dico_file_plage]['dico']
-                        frgb_plage = dicos[dico_file_plage]['frgb']
-                        # ~~> Read the coupled CAS File
-                        cas_plage = read_cas(\
-                                scan_cas(get_file_content(cas_file_plage)),\
-                                dico_plage, frgb_plage)
+                        dico_file_plage = path.join(cfg['MODULES'][mod]['path'],
+                                                    mod + '.dico')
+                        cas_plage = TelemacCas(cas_file_plage, dico_file_plage)
                         # ~~> Fill-in the safe
-                        idico_plage = dicos[dico_file_plage]['input']
-                        odico_plage = dicos[dico_file_plage]['output']
-                        sortie_plage, in_files_plage, out_files_plage = \
-                                  set_safe(cas_file_plage, cas_plage,\
-                                          idico_plage, odico_plage,\
-                                          do.active['safe'])
+                        sortie_plage = copy_file_to_valid_dir(\
+                                cas_plage, do.active['safe'])
                         links.update({mod: {}})
                         links[mod].update({\
                                   'code': mod,
                                   'target': path.basename(cas_file_plage),
                                   'cas': cas_plage,
-                                  'frgb': frgb_plage,
-                                  'dico': dico_file_plage,
-                                  'in_files': in_files_plage,
-                                  'out_files': out_files_plage,
+                                  'input': cas_plage.in_files,
+                                  'output': cas_plage.out_files,
                                   'sortie': sortie_plage})
                         if sortie_plage != []:
                             links[mod].update({'sortie': sortie_plage})
@@ -207,8 +191,7 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
             if "translate" in doable.split(';'):
                 try:
                     # - exchange keywords between dictionaries
-                    do.translate_cas(cfg['REBUILD'], dicos)
-                    # updated = do.translate_cas(cfg['REBUILD'])
+                    do.translate_cas(cfg['REBUILD'])
                 except Exception as excpt:
                     xcpt.append(filter_message({\
                          'name': 'run_xml',
@@ -229,14 +212,13 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
                 specs.html = True
                 specs.ablines = True
                 specs.context = False
-                do.diff_princi(specs, cfg, cfg['REBUILD'], dicos)
-                # updated = do.diff_princi(specs,cfg,cfg['REBUILD'])
+                do.diff_princi(specs, cfg, cfg['REBUILD'])
             # TODO: - comparison of subroutines between action items
             # ~~> Action type E. Running CAS files
             if "run" in doable.split(';'):
                 try:
-                    updated = do.run_cas(xml_config[cfgname]['options'],\
-                                        cfg, cfg['REBUILD'])
+                    updated = do.run_cas(xml_config[cfgname]['options'],
+                                         cfg['REBUILD'])
                 except Exception as excpt:
                     xcpt.append(filter_message({\
                          'name': 'run_xml',
@@ -255,7 +237,7 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
             if "exec" in doable.split(';'):
                 try:
                     # - simply run the exec as stated
-                    updated = do.run_command(cfg['REBUILD'])
+                    updated = do.run_command()
                 except Exception as excpt:
                     xcpt.append(filter_message({\
                          'name': 'run_xml::run_command',

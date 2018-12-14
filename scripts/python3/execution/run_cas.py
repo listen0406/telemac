@@ -39,7 +39,7 @@ def run_local_cas(my_study, options):
     if options.compileonly or full_run:
         # compile part
         print('\n... checking the executable')
-        my_study.compile_exe(options.bypass)
+        my_study.compile_exe()
         if options.compileonly:
             print('\n\n'+'~'*72+'\n')
             print('... Your simulation is ready for launch and you can now :\n')
@@ -48,17 +48,14 @@ def run_local_cas(my_study, options):
             if my_study.cfg['MPI'] == {}:
                 print('     +> or run the following command within '\
                         'each local subdirectory:')
-                cas_file = my_study.cas
-                work_dir = cas_file['wir']\
-                           .replace(cas_file['dir'], '.')
-                exe_name = path.basename(cas_file['exe'])
+                work_dir = my_study.working_dir
+                exe_name = path.basename(my_study.exe_name)
                 print('         -> in <{}> run with EXE:'\
                       '\n                      {}'\
                       .format(work_dir+sep, exe_name))
             else:
                 print('     +> or run with MPI: ')
-                cas_file = my_study.cas
-                print('                      '+cas_file['run'])
+                print('                      '+my_study.run_cmd)
             return
 
     # run part
@@ -74,7 +71,7 @@ def run_local_cas(my_study, options):
     # merge part
     if options.merge or full_run:
         print('... merging separated result files\n')
-        my_study.merge(options.bypass)
+        my_study.merge()
         print('... handling result files\n')
         my_study.gather(options.sortie_file, options.nozip)
 
@@ -141,3 +138,5 @@ def run_study(steering_file, code_name, options):
         run_local_cas(my_study, options)
     else:
         run_hpc_cas(my_study, options)
+
+    return my_study.sortie_file

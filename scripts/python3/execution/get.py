@@ -3,7 +3,6 @@ r""" @brief collection of get methods for runcode.py
 
 from __future__ import print_function
 from os import path
-from execution.parser_keywords import get_key_word
 
 def get_gretel_cmd(pbin, cfg):
     """
@@ -26,13 +25,13 @@ def get_gretel_cmd(pbin, cfg):
     return execmd
 
 
-def get_partel_cmd(pbin, cfg, cas_file):
+def get_partel_cmd(pbin, cfg, mpi_cmd):
     """
     @brief Returns the command to execute PARTEL and its arguments
 
     @param pbin (string): path to to partel executable from root
     @param cfg (string): configuration file information
-    @param cas_file (string): steering file information
+    @param mpi_cmd (string): Command to execute in parallel
 
     @return execmd (string): the text string that will be executed
         on the system
@@ -53,7 +52,7 @@ def get_partel_cmd(pbin, cfg, cas_file):
     # ~~> Replacement of known keys
     # <mpi_cmdexec> and <exename> should be known by now
     if cfg['MPI'] != {}:
-        execmd = execmd.replace('<mpi_cmdexec>', cas_file['mpi'])\
+        execmd = execmd.replace('<mpi_cmdexec>', mpi_cmd)\
                             .replace('<exename>', '')
     # <root> and <config> are part of the arguments
     execmd = execmd.replace('<root>', cfg['root']).replace('<config>', par_dir)
@@ -61,7 +60,7 @@ def get_partel_cmd(pbin, cfg, cas_file):
     return execmd
 
 
-def get_ncsize(cas, dico, frgb):
+def get_ncsize(cas):
     """
     @brief Get the number of processors for the case
 
@@ -73,12 +72,7 @@ def get_ncsize(cas, dico, frgb):
     """
 
     # ~~ check keyword ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    value, defaut = get_key_word('PARALLEL PROCESSORS', cas, dico, frgb)
-    ncsize = 0
-    if value != []:
-        ncsize = value[0]
-    elif defaut != []:
-        ncsize = int(defaut[0])
+    ncsize = cas.get('PARALLEL PROCESSORS')
 
     return ncsize
 
@@ -143,26 +137,27 @@ def get_hpc_depend(cfg_hpc):
     else:
         return ''
 
-def get_conlim(cas, in_files):
+def get_conlim(cas):
     """
-    @brief Gets the conlim file for boundary conditions out of the
-        list of input files
+    @brief Gets the name of file for boundary conditions in the working
+    directory (defined in dictionary)
 
-    @param cas (string):  name of the CAS file
+
+    @param cas (TelemacCas): name of the CAS file
     @param in_files (list): list of the input files for the CAS
 
     @return conlim: name of the conlim file (.cli)
     """
+    #@TODO: Include in TelemacCas ?
 
     # ~~ look for conlim ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     conlim = ''
-    for k in cas[1][0]:
-        if k in in_files:
-            if in_files[k].split(';')[5] == 'CONLIM':
-                conlim = in_files[k].split(';')[1]
+    for k in cas.in_files:
+        if cas.in_files[k].split(';')[5] == 'CONLIM':
+            conlim = cas.in_files[k].split(';')[1]
     return conlim
 
-def get_glogeo(cas, in_files):
+def get_glogeo(cas):
     """
     @brief Gets the GEO file for the whole domain out of the
         list of input files
@@ -181,13 +176,13 @@ def get_glogeo(cas, in_files):
     glogeo = ''
     fmtgeo = ''
     globnd = ''
-    for k in cas[1][0]:
-        if k in in_files:
-            if in_files[k].split(';')[5][-4:] == 'GEOM':
-                glogeo = in_files[k].split(';')[1]
-                fmtgeo = get_file_format(cas, k)
-            if in_files[k].split(';')[5] == 'CONLIM':
-                globnd = in_files[k].split(';')[1]
+    for k in cas.in_files:
+        submit = cas.in_files[k].split(';')
+        if submit[5][-4:] == 'GEOM':
+            glogeo = submit[1]
+            fmtgeo = get_file_format(cas, k)
+        if submit[5] == 'CONLIM':
+            globnd = submit[1]
 
     return glogeo, fmtgeo, globnd
 
@@ -196,33 +191,26 @@ def get_file_format(cas, keyword):
     Search in a cas object for the format key word
     associated with the keyword in argument
     """
-    i = 0
     # Loop on all the keywords in the cas file
-    for k in cas[1][0]:
+    for k in cas.values:
         # The keyword we are searching for contains both the keyword 'keyword'
         # and the word FORMAT (same word in french and english)
         if keyword in k and ('FORMAT ' in k or ' FORMAT' in k):
-            return cas[1][1][i][0].strip("'\"")
-        else:
-            i = i + 1
+            return cas.values[k]
     # By default if there is no format keyword the file is SERAFIN
     return 'SERAFIN'
 
-def get_partitionner(cas, dico, frgb):
+def get_partitionner(partitionner):
     """
     Return the partionner to use in partel
 
-    @param cas (list) Parsed steering file
-    @param dico (list) Dictionary informations
-    @param frgb (list) Correspondance between french and english keywords
+    @param partitionner (string) string containing name of partitionner
 
     @return (int) Integer value associated to the partitionner
     """
-    part2int = {"'METIS'":1, "'SCOTCH'":2, "'PARMETIS'":3,
-                "'PTSCOTCH'":4}
-    partitionner, _ = get_key_word('PARTITIONING TOOL', cas,
-                                   dico, frgb)
+    part2int = {"METIS":1, "SCOTCH":2, "PARMETIS":3,
+                "PTSCOTCH":4}
     # If the key in not in the steering file we use metis
-    i_part = 1 if partitionner == [] else part2int[partitionner]
+    i_part = 1 if partitionner == '' else part2int[partitionner]
 
     return i_part
