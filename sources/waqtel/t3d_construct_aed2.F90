@@ -3,7 +3,7 @@
 !                 *****************************
 !
       (DT,TA,RHO4AED2,V2DPAR,NPLAN,SALI4AED2,TEMP4AED2,WINDSPD,NPOIN2,&
-       NPOIN3,THICK4AED2,RAIN)
+       NPOIN3,THICK4AED2,BENTH4AED2,RAIN)
 !
 !***********************************************************************
 ! WAQTEL      V8P0
@@ -24,6 +24,7 @@
 !+   by AED2 (from top to bottom, then 2D number) + real wind velocity
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| BENTH4AED2     |-->| NUMBER OF THE BENTHOS LAYER
 !| DT             |-->| TIME STEP
 !| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
 !| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
@@ -54,7 +55,7 @@
       DOUBLE PRECISION, INTENT(IN) :: DT
       TYPE(BIEF_OBJ), INTENT(IN)   :: TA,V2DPAR
       TYPE(BIEF_OBJ), INTENT(IN)   :: RAIN,WINDSPD
-      TYPE(BIEF_OBJ), INTENT(IN)   :: RHO4AED2,THICK4AED2
+      TYPE(BIEF_OBJ), INTENT(IN)   :: RHO4AED2,THICK4AED2,BENTH4AED2
       TYPE(BIEF_OBJ), INTENT(IN)   :: TEMP4AED2,SALI4AED2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -226,7 +227,8 @@
 !     V2DPAR, NOT VOLU2D IN ORDER TO WORK IN PARALLEL
       WQ%AREA => V2DPAR%R
       WQ%SURF_MAP = 1
-      WQ%BENTH_MAP = NPLAN
+!      WQ%BENTH_MAP = NPLAN
+      WQ%BENTH_MAP => BENTH4AED2%I
 
 !  3D FEEDBACK ARRAYS
 !      WQ%BIOSHADE =
@@ -261,6 +263,7 @@
                                WQ%BATHY,           &
                                WQ%MAT_ID,          &
                                WQ%ACTIVE,          &
+                               WQ%BENTH_MAP,       &
 !  2D FEEDBACK ARRAYS
                                WQ%BIODRAG,         &
                                WQ%SOLARSHADE,      &

@@ -4,13 +4,13 @@ Contains the class for configuration
 
 import re
 from os import environ, walk, path, remove
-import configparser
+from socket import gethostname
 from utils.messages import  filter_message
+from utils.files import remove_directories
 from configuration.config_tools import get_folders_modules_telemac, \
     get_tags, add_externals, get_externals, parse_user_modules, \
     get_files_validation_telemac
-from utils.files import remove_directories
-from socket import gethostname
+import configparser
 
 class Config(object):
     """
@@ -192,7 +192,18 @@ class Config(object):
                   + '\n    |  '.join(cfg['brief'].split('\n'))
                   + '\n')
         print('    +> root:    ' + cfg['root'])
-        print('    +> module:  ' + ' / '.join(cfg['MODULES'].keys()))
+
+        modules = sorted(cfg['MODULES'].keys())
+        n_mod = len(modules)
+        n_mod_per_line = 4
+        str_mod = ' / '.join(modules[0:n_mod_per_line]) + "\n"
+        intent = '               '
+        for i in range(1, n_mod//n_mod_per_line):
+            str_mod += intent+'  / '.join(modules[i*n_mod_per_line:(i+1)*n_mod_per_line]) + "\n"
+            last = i
+        str_mod += intent+' / '.join(modules[(last+1)*n_mod_per_line:])
+
+        print('    +> module: ' + str_mod)
 
     def compute_zip_info(self):
         """

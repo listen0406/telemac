@@ -16,12 +16,12 @@ from multiprocessing.sharedctypes import Value, Array
 # ~~> dependencies towards other pytel/modules
 from utils.files import create_directories, put_file_content, is_newer
 from utils.messages import Messages, filter_message
+from utils.progressbar import ProgressBar
 from compilation.parser_fortran import get_principal_wrap_names, \
                                        refactor_sources, \
                                        trim_tree, scan_sources
-from utils.progressbar import ProgressBar
-from config import CFGS
 from compilation.scan_tools import get_scan_content, put_scan_content
+from config import CFGS
 
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
@@ -848,7 +848,7 @@ def generate_api():
     return source_api, source_hermes
 
 def compile_api_f2py(name, api_dir, source_list, skip_source, \
-    ld_flags, f2py_name, fcompiler, compiler, silent):
+    ld_flags, f2py_name, fcompiler, compiler, silent, f2py_opt=''):
     """
     Running f2py to generate Python wrapper
 
@@ -861,6 +861,7 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     @param fcompiler Name of the fortran compiler
     @param compiler Name of the c compiler
     @param silent If True f2py is run in silent mode
+    @param f2py_opt Addtional options passed to f2py (option --opt)
     """
 
     # Generating Py wrapper using f2py
@@ -891,9 +892,15 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
         compile_cmd = ''
 
     # Second step of call to f2py
-    cmd = '{} --quiet -c {} --fcompiler={} {} -I{} {} ' \
-        .format(f2py_name, path.basename(pyf_file), fcompiler, compile_cmd, \
-                path.join(api_dir, 'include'), ld_flags)
+    cmd = '{f2py_name} --quiet -c {pyf_file} --fcompiler={fcompiler} '\
+          '{compile_cmd} --opt="{f2py_opt}" -I{include} {ld_flags} ' \
+        .format(f2py_name=f2py_name,
+                pyf_file=path.basename(pyf_file),
+                fcompiler=fcompiler,
+                compile_cmd=compile_cmd,
+                include=path.join(api_dir, 'include'),
+                ld_flags=ld_flags,
+                f2py_opt=f2py_opt)
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
@@ -946,10 +953,11 @@ def compile_api_files(silent, static=False):
         raise Exception("Missing keyword pyd_fcompiler in configuration file")
     fcompiler = cfg['pyd_fcompiler']
     f2py_name = cfg.get('f2py_name', 'f2py')
+    f2py_opt = cfg.get("f2py_opt", '')
 
     print("    ~> Compiling Modules api")
     compile_api_f2py('api', api_dir, source_api, skip_source, ld_flags,
-                     f2py_name, fcompiler, compiler, silent)
+                     f2py_name, fcompiler, compiler, silent, f2py_opt=f2py_opt)
     print("    ~> Compiling hermes api")
     compile_api_f2py('hermes', api_dir, source_hermes, '',
                      ld_flags, f2py_name, fcompiler, compiler, silent)

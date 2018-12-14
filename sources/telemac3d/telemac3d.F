@@ -1419,6 +1419,15 @@
           THICK4AED2%R(I*NPLAN) = (Z(I+NPOIN2)-Z(I))*0.5D0
         ENDDO
 !
+        DO I=1,NPOIN2
+          BENTH4AED2%I(I) = NPLAN
+          DO K=NPLAN-1,1,-1
+            IF(THICK4AED2%R(K+(I-1)*NPLAN).LT.EPS_AED2) THEN
+              BENTH4AED2%I(I) = K
+            ENDIF
+          ENDDO
+        ENDDO
+!
 !       ORDER: NUMBER OF THE PLANES FROM TOP TO BOTTOM
 !       THEN NUMBER OF THE 2D NODES
         DO I=1,NPOIN2
