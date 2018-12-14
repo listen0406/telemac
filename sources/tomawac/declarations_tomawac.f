@@ -1298,9 +1298,25 @@
       ! Time step informations
       DOUBLE PRECISION, TARGET :: AT
       INTEGER, TARGET :: LT
+!     NUMBER OF VARIABLES OF THE FORMATTED CURRENT FILE
+      INTEGER NVCOU
+!     TIME T1 AND T2 IN THE CURRENT FILE
+      DOUBLE PRECISION TC1,TC2
+!     N.OF VARIABLES OF THE FORMATTED WATER LEVEL FILE
+      INTEGER NVHMA
+!     TIME T1 AND T2 IN THE WATER LEVEL FILE
+      DOUBLE PRECISION TM1,TM2
+!     N.OF VARIABLES OF THE WIND FILE
+      INTEGER NVWIN
+!     TIME T1 AND T2 IN THE WIND FILE
+      DOUBLE PRECISION TV1,TV2
+!     NUMBER OF CONFIGURATIONS FOR TRIAD 2
+      INTEGER NBD
+
+! 
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-7
       LOGICAL AVANT 
-!     true limwac before at the beginning of the loop in time
+!     true limwac at the beginning of the loop in time
       LOGICAL, PARAMETER :: DECALTETA = .FALSE.
 !     false epsilo =0
       LOGICAL, PARAMETER :: THRESHOLD = .TRUE.
@@ -1310,7 +1326,6 @@
 !     DECALTETA = .FALSE.
 !     THRESHOLD = .TRUE.
       LOGICAL ECRET
-!
       ! Coupling informations
       TYPE CPL_WAC_DATA_OBJ
         ! Number of telemac time steps

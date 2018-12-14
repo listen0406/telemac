@@ -1,6 +1,5 @@
       SUBROUTINE WAC_INIT
-     & (PART,TV1,TV2,TC1,TC2,TM1,TM2,NVHMA,NVCOU,NVWIN,NBD,IMPRES,
-     &  DEBRES,DATE,TIME)
+     & (PART,IMPRES,DEBRES,DATE,TIME)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3
@@ -22,8 +21,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: TV1,TV2,TC1,TC2,TM1,TM2
-      INTEGER, INTENT(INOUT) :: NVHMA,NVCOU,NVWIN,NBD
       LOGICAL, INTENT(INOUT) :: IMPRES, DEBRES
       INTEGER, INTENT(IN) :: PART
       INTEGER, INTENT(INOUT) :: DATE(3),TIME(3)
