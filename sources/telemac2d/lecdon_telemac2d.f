@@ -1186,7 +1186,7 @@
         IF( DIMEN(1,82).GT.NALG_CLSS .OR.
      &      DIMEN(2,68).GT.NALG_CLSS .OR.
      &      DIMEN(2,69).GT.NALG_CLSS .OR.
-     &      DIMEN(2,70).GT.NALG_CLSS .OR.
+     &      DIMEN(2,70).GT.NALG_CLSS !.OR.
 !     &      DIMEN(2,78).GT.NALG_CLSS .OR.
 !     &      DIMEN(2,79).GT.NALG_CLSS
      &    ) THEN
