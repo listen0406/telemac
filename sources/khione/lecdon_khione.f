@@ -320,7 +320,6 @@
 !
 !     ICE COVER TRANSPORT
 !
-      NICE_CLSS = MOTINT( ADRESS(1, 48) ) ! NUMBER OF ICE CLASSES
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
