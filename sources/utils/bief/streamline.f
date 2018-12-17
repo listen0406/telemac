@@ -8390,8 +8390,8 @@
                         SUBROUTINE SEND_PARTICLES
 !                       *************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,NDP,NPLOT,NPLOT_MAX,MESH,NPLAN,
-     & DX,DY,DZ)
+     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,CLS,NDP,NPLOT,NPLOT_MAX,
+     & MESH,NPLAN,DX,DY,DZ)
 !
 !***********************************************************************
 ! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
@@ -8444,7 +8444,8 @@
       INTEGER, INTENT(IN)             :: NPLOT_MAX,NDP,NPLAN
       INTEGER, INTENT(INOUT)          :: NPLOT
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
-      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
@@ -8594,8 +8595,8 @@
             ENDIF
 !           ADDING A PARTICLE WITH ALREADY KNOWN POSITION
             CALL ADD_PARTICLE(XVOID,YVOID,ZVOID,
-     &                        RECVCHAR(I)%IOR,NPLOT,NPLOT_MAX,
-     &                        X,Y,Z,TAG,SHP,SHZ,ELT,ETA,MESH,NPLAN,
+     &                        RECVCHAR(I)%IOR,1,NPLOT,NPLOT_MAX,
+     &                        X,Y,Z,TAG,CLS,SHP,SHZ,ELT,ETA,MESH,NPLAN,
      &                        RECVCHAR(I)%XP,RECVCHAR(I)%YP,
      &                        RECVCHAR(I)%ZP,RECVCHAR(I)%FP,
      &                        RECVCHAR(I)%INE,RECVCHAR(I)%KNE)
@@ -8629,8 +8630,8 @@
                      SUBROUTINE ADD_PARTICLE
 !                    ***********************
 !
-     &(X,Y,Z,TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,SHPFLO,SHZFLO,
-     & ELTFLO,ETAFLO,MESH,NPLAN,SHP1,SHP2,SHP3,SHZ,ELT,ETA)
+     &(X,Y,Z,TAG,CLS,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
+     &SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH,NPLAN,SHP1,SHP2,SHP3,SHZ,ELT,ETA)
 !
 !***********************************************************************
 ! BIEF   V6P3                                              14/02/2013
@@ -8681,13 +8682,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: TAG,NFLOT_MAX,ELT,ETA,NPLAN
+      INTEGER         , INTENT(IN)    :: TAG,CLS
+      INTEGER         , INTENT(IN)    :: NFLOT_MAX,ELT,ETA,NPLAN
       DOUBLE PRECISION, INTENT(IN)    :: X,Y,Z,SHP1,SHP2,SHP3,SHZ
       DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: YFLOT(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: ZFLOT(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: NFLOT
       INTEGER         , INTENT(INOUT) :: TAGFLO(NFLOT_MAX)
+      INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ELTFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ETAFLO(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHPFLO(3,NFLOT_MAX)
@@ -8731,6 +8734,7 @@
 !
         IF(IELM.EQ.10) THEN
           TAGFLO(NFLOT)=TAG
+          CLSFLO(NFLOT)=CLS
           ELTFLO(NFLOT)=ELT
           SHPFLO(1,NFLOT)=SHP1
           SHPFLO(2,NFLOT)=SHP2
@@ -8746,6 +8750,7 @@
      &                +SHP3*MESH%Y%R(N3)
         ELSEIF(IELM.EQ.40) THEN
           TAGFLO(NFLOT)=TAG
+          CLSFLO(NFLOT)=CLS
           ELTFLO(NFLOT)=ELT
           ETAFLO(NFLOT)=ETA
           SHPFLO(1,NFLOT)=SHP1
@@ -8840,6 +8845,7 @@
         XFLOT(NFLOT)=X
         YFLOT(NFLOT)=Y
         TAGFLO(NFLOT)=TAG
+        CLSFLO(NFLOT)=CLS
         SURDET=1.D0/((X2-X1)*(Y3-Y1)-(X3-X1)*(Y2-Y1))
         SHPFLO(1,NFLOT) = DET1*SURDET
         SHPFLO(2,NFLOT) = DET2*SURDET
@@ -8915,8 +8921,8 @@
                      SUBROUTINE DEL_PARTICLE
 !                    ***********************
 !
-     &(TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,SHPFLO,SHZFLO,
-     & ELTFLO,ETAFLO,IELM,DX,DY,DZ,ISUB)
+     &(TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
+     & SHPFLO,SHZFLO,ELTFLO,ETAFLO,IELM,DX,DY,DZ,ISUB)
 !
 !***********************************************************************
 ! BIEF   V6P3                                              14/02/2013
@@ -8966,6 +8972,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: ZFLOT(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: NFLOT
       INTEGER         , INTENT(INOUT) :: TAGFLO(NFLOT_MAX)
+      INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ELTFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ETAFLO(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHPFLO(3,NFLOT_MAX)
@@ -8997,6 +9004,7 @@
                   XFLOT(I)=XFLOT(I+1)
                   YFLOT(I)=YFLOT(I+1)
                   TAGFLO(I)=TAGFLO(I+1)
+                  CLSFLO(I)=CLSFLO(I+1)
                   ELTFLO(I)=ELTFLO(I+1)
                   SHPFLO(1,I)=SHPFLO(1,I+1)
                   SHPFLO(2,I)=SHPFLO(2,I+1)
@@ -9008,6 +9016,7 @@
                   YFLOT(I)=YFLOT(I+1)
                   ZFLOT(I)=ZFLOT(I+1)
                   TAGFLO(I)=TAGFLO(I+1)
+                  CLSFLO(I)=CLSFLO(I+1)
                   ELTFLO(I)=ELTFLO(I+1)
                   ETAFLO(I)=ETAFLO(I+1)
                   SHPFLO(1,I)=SHPFLO(1,I+1)
@@ -9059,7 +9068,7 @@
                         SUBROUTINE SEND_INFO_ALG
 !                       ************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,FLAG,NDP,NPLOT,NPLOT_MAX,MESH,
+     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,CLS,FLAG,NDP,NPLOT,NPLOT_MAX,MESH,
      & NPLAN,U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,U_X,U_Y,U_Z,V_X,
      & V_Y,V_Z,NWIN,NDIR,PSI)
 !
@@ -9110,7 +9119,8 @@
       INTEGER, INTENT(IN)             :: NPLOT_MAX,NDP,NPLAN
       INTEGER, INTENT(INOUT)          :: NPLOT
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
-      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
       INTEGER, INTENT(INOUT)          :: FLAG(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
@@ -9311,8 +9321,8 @@
                      SUBROUTINE DEL_INFO_ALG
 !                    ***********************
 !
-     &(TAG,NFLOT,NFLOT_MAX,IELM,TAGFLO,FLAGFLO,V_X,V_Y,V_Z,U_X,U_Y,U_Z,
-     & U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,NWIN,NDIR,PSI)
+     &(TAG,NFLOT,NFLOT_MAX,IELM,TAGFLO,CLSFLO,FLAGFLO,V_X,V_Y,V_Z,
+     & U_X,U_Y,U_Z,U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,NWIN,NDIR,PSI)
 !
 !***********************************************************************
 ! BIEF   V6P3                                              14/02/2013
@@ -9353,6 +9363,7 @@
 !
       INTEGER         , INTENT(IN)    :: TAG,NFLOT,NFLOT_MAX,IELM
       INTEGER         , INTENT(INOUT) :: TAGFLO(NFLOT_MAX)
+      INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: FLAGFLO(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: U_X_AV(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: U_Y_AV(NFLOT_MAX)
@@ -9388,6 +9399,7 @@
               IF(IELM.EQ.10) THEN
                 DO I=IFLOT,N_INFO_ALG
                   TAGFLO(I)=TAGFLO(I+1)
+                  CLSFLO(I)=CLSFLO(I+1)
                   FLAGFLO(I)=FLAGFLO(I+1)
                   V_X(I)=V_X(I+1)
                   V_Y(I)=V_Y(I+1)
@@ -9407,6 +9419,7 @@
               ELSEIF(IELM.EQ.40) THEN
                 DO I=IFLOT,N_INFO_ALG
                   TAGFLO(I)=TAGFLO(I+1)
+                  CLSFLO(I)=CLSFLO(I+1)
                   FLAGFLO(I)=FLAGFLO(I+1)
 !
                   V_X(I)=V_X(I+1)
@@ -9448,8 +9461,8 @@
                         SUBROUTINE OIL_SEND_PARTICLES
 !                       *****************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,NDP,NPLOT,NPLOT_MAX,MESH,NPLAN,
-     &     PARTICULES)
+     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,CLS,NDP,NPLOT,NPLOT_MAX,
+     &     MESH,NPLAN,PARTICULES)
 !
 !***********************************************************************
 ! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
@@ -9497,7 +9510,8 @@
       INTEGER, INTENT(IN)             :: NPLOT_MAX,NDP,NPLAN
       INTEGER, INTENT(INOUT)          :: NPLOT
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
-      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
@@ -9634,8 +9648,8 @@
 !
             NFLOT_OIL = 0
             CALL ADD_PARTICLE(XVOID,YVOID,ZVOID,
-     &                        RECVCHAR(I)%IOR,NFLOT_OIL,1,
-     &                        X,Y,Z,TAG,SHP,SHZ,ELT,ETA,MESH,NPLAN,
+     &                        RECVCHAR(I)%IOR,1,NFLOT_OIL,1,
+     &                        X,Y,Z,TAG,CLS,SHP,SHZ,ELT,ETA,MESH,NPLAN,
      &                        RECVCHAR(I)%XP,RECVCHAR(I)%YP,
      &                        RECVCHAR(I)%ZP,RECVCHAR(I)%DX,
      &                        RECVCHAR(I)%INE,RECVCHAR(I)%KNE)
@@ -9646,6 +9660,7 @@
               PARTICULES(NPLOT)%YOIL = Y(1)
               PARTICULES(NPLOT)%ZOIL = Z(1)
               PARTICULES(NPLOT)%ID = TAG(1)
+              PARTICULES(NPLOT)%CLS = CLS(1)
               PARTICULES(NPLOT)%SHPOIL(1) = SHP(1,1)
               PARTICULES(NPLOT)%SHPOIL(2) = SHP(2,1)
               PARTICULES(NPLOT)%SHPOIL(3) = SHP(3,1)
@@ -9686,8 +9701,8 @@
                         SUBROUTINE OIL_SEND_INFO
 !                       ************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,NDP,NPLOT,NPLOT_MAX,MESH,NPLAN,
-     & PARTICULES,NB_COMPO,NB_HAP)
+     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,CLS,NDP,NPLOT,NPLOT_MAX,
+     & MESH,NPLAN,PARTICULES,NB_COMPO,NB_HAP)
 !
 !***********************************************************************
 ! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
@@ -9736,7 +9751,8 @@
       INTEGER, INTENT(IN)             :: NB_COMPO,NB_HAP
       INTEGER, INTENT(INOUT)          :: NPLOT
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
-      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
@@ -9985,6 +10001,7 @@
                   PARTICULES(I)%XOIL=PARTICULES(I+1)%XOIL
                   PARTICULES(I)%YOIL=PARTICULES(I+1)%YOIL
                   PARTICULES(I)%ID=PARTICULES(I+1)%ID
+                  PARTICULES(I)%CLS=PARTICULES(I+1)%CLS
                   PARTICULES(I)%ELTOIL=PARTICULES(I+1)%ELTOIL
                   PARTICULES(I)%SHPOIL(1)=PARTICULES(I+1)%SHPOIL(1)
                   PARTICULES(I)%SHPOIL(2)=PARTICULES(I+1)%SHPOIL(2)
@@ -10025,6 +10042,7 @@
                   PARTICULES(I)%YOIL=PARTICULES(I+1)%YOIL
                   PARTICULES(I)%ZOIL=PARTICULES(I+1)%ZOIL
                   PARTICULES(I)%ID=PARTICULES(I+1)%ID
+                  PARTICULES(I)%CLS=PARTICULES(I+1)%CLS
                   PARTICULES(I)%ELTOIL=PARTICULES(I+1)%ELTOIL
                   PARTICULES(I)%ETAOIL=PARTICULES(I+1)%ETAOIL
                   PARTICULES(I)%SHPOIL(1)=PARTICULES(I+1)%SHPOIL(1)

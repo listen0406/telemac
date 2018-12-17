@@ -6020,8 +6020,8 @@ this point to start the simulation with a high water
 ////////////////////////////////////////////////////////////////////////
 /////// 5.7.1-DROGUES
 ////////////////////////////////////////////////////////////////////////
-NOM = 'NOMBRE DE FLOTTEURS'
-NOM1 = 'NUMBER OF DROGUES'
+NOM = 'NOMBRE MAXIMAL DE FLOTTEURS'
+NOM1 = 'MAXIMUM NUMBER OF DROGUES'
 TYPE = INTEGER
 INDEX = 5
 TAILLE = 1
@@ -6047,8 +6047,8 @@ their departure and arrival times.
 The trajectory of drogues is recorded in the
 \telkey{DROGUES FILE} that must be given in the steering file.'
 /
-NOM = 'FICHIER DES FLOTTEURS'
-NOM1 = 'DROGUES FILE'
+NOM = 'FICHIER ASCII DES FLOTTEURS'
+NOM1 = 'ASCII DROGUES FILE'
 TYPE = STRING
 INDEX = 91
 TAILLE = 1
@@ -6062,9 +6062,9 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'PARTICLES TRANSPORT';'DROGUES'
 NIVEAU = 0
 AIDE =
-'Fichier de resultat avec les positions des flotteurs.'
+'Fichier de resultat ASCII avec les positions des flotteurs.'
 AIDE1 =
-'Results file with positions of drogues.'
+'ASCII Results file with positions of drogues.'
 /
 NOM = 'PERIODE POUR LES SORTIES DE FLOTTEURS'
 NOM1 = 'PRINTOUT PERIOD FOR DROGUES'

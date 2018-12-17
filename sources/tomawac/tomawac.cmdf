@@ -432,6 +432,7 @@ files: bief_def.f
   deallblo.f
   bief_deallobj.f
   dealmesh.f
+  drogues.f
   algae_transp.f
   deall_bief.f
 
