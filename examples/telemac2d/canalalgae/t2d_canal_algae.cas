@@ -49,6 +49,7 @@ ALGAE TRANSPORT MODEL = YES
 DIAMETER OF ALGAE = 0.006
 DENSITY OF ALGAE = 2200.0
 ALGAE TYPE = 1
+NUMBER OF ALGAE CLASSES = 1
 /
 /----------------------------------------------------------------------/
 /                     GENERAL OPTIONS
