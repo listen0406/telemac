@@ -59,7 +59,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LT.EQ.ALGAE_START) THEN
+      IF(LT.EQ.0) THEN
         DO I=1,NFLOT_MAX
           CALL ADD_PARTICLE(0.175D0,0.45D0,0.D0,I,1,NFLOT,
      &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,CLSFLO,
