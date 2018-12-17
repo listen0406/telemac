@@ -38,12 +38,4 @@
  COEFFICIENTS FOR CALIBRATING SURFACE WATER RADIATION = 0.97
 /
 /----------------------------------------------------------------------
-/  ICE COVER TRANSPORT
-/----------------------------------------------------
-/
- NUMBER OF ICE CLASSES = 1
-/ DIAMETER OF ICE PARCELS = 1
-/ DENSITY OF ICE PARCELS = 2200.0
-/
-/----------------------------------------------------------------------
 /
