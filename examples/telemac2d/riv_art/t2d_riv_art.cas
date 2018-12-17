@@ -88,9 +88,9 @@ FRICTION COEFFICIENT                        : 94.
 /----------------------------------------------------------------------
 OIL SPILL MODEL                             : YES
 OIL SPILL STEERING FILE                     : oilspill.txt
-NUMBER OF DROGUES                           : 1156
+MAXIMUM NUMBER OF DROGUES                   : 1156
 PRINTOUT PERIOD FOR DROGUES                 : 100
-DROGUES FILE                                : oil_displacement.dat
+ASCII DROGUES FILE                          : oil_displacement.dat
 /----------------------------------------------------------------------
 /                             TRACEUR
 /----------------------------------------------------------------------
