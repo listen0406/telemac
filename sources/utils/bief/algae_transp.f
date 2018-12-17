@@ -137,11 +137,11 @@
 !=======================================================================
 !
 !     DROGUES PROPERTIES
-      CALL BIEF_ALLVEC(3,NODCLSS, 'CLSFLO',IELMH,1,1,MESH)
-      CALL BIEF_ALLVEC(2,PARCLSS, 'TYPFLO',NP_TOT,1,0,MESH)
-      DO I = 1,NP_TOT
-        PARCLSS%I(I) = 1
-      ENDDO
+!      CALL BIEF_ALLVEC(3,NODCLSS, 'CLSFLO',IELMH,1,1,MESH)
+!      CALL BIEF_ALLVEC(2,PARCLSS, 'TYPFLO',NP_TOT,1,0,MESH)
+!      DO I = 1,NP_TOT
+!        PARCLSS%I(I) = 1
+!      ENDDO
 !
 !      IF( NDRG_CLSS.GT.0 ) THEN
 !       DEFINES THE SPATIAL SAMPLING OF PARCELS WITHIN AN AREA
