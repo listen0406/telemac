@@ -25,7 +25,7 @@ def main():
     parser.add_argument(
         "module",
         choices=['postel3d', 'telemac2d', 'telemac3d', 'tomawac', 'artemis',
-                 'sisyphe', 'waqtel', 'khione'],
+                 'sisyphe', 'waqtel', 'khione', 'stbtel'],
         help="Name of the module for which to translate")
     parser.add_argument(
         "cas_file",
