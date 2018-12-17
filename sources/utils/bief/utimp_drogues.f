@@ -15,7 +15,7 @@
 !history  S.E.BOURBAN (HRW)
 !+        13/07/2018
 !+        V8P0
-!+   Initial implementation to support TechPlot and BlueKenue parcel
+!+   Initial implementation to support TecPlot and BlueKenue parcel
 !+     files.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -85,7 +85,7 @@
         IF(IPID.EQ.0) THEN
 !
 !         HEADER OF TECPLOT FILE
-          IF( T2DFLO%FMT .EQ.'TECHPLOT' .AND. T2DFLO%NAME.NE.'' ) THEN
+          IF( T2DFLO%FMT .EQ.'TECPLOT ' .AND. T2DFLO%NAME.NE.'' ) THEN
             LUFLO = T2DFLO%LU
             TEXTE(1)='X                               '
             TEXTE(2)='Y                               '
@@ -167,8 +167,8 @@
         NFLOTG = P_ISUM(NFLOT)
         IF( NFLOTG.GT.0 ) THEN
 !
-!         ONE TIME STEP OF THE TECHPLOT FILE
-          IF( T2DFLO%FMT .EQ.'TECHPLOT' .AND. T2DFLO%NAME.NE.'' ) THEN
+!         ONE TIME STEP OF THE TECPLOT FILE
+          IF( T2DFLO%FMT .EQ.'TECPLOT ' .AND. T2DFLO%NAME.NE.'' ) THEN
             LUFLO = T2DFLO%LU
 !
 !       1) EVERY PROCESSOR WRITES ITS OWN DATA IN A FILE
@@ -308,8 +308,8 @@
 !
         IF( NFLOT.GT.0 ) THEN
 !
-!         ONE TIME STEP OF THE TECHPLOT FILE
-          IF( T2DFLO%FMT .EQ.'TECHPLOT' .AND. T2DFLO%NAME.NE.'' ) THEN
+!         ONE TIME STEP OF THE TECPLOT FILE
+          IF( T2DFLO%FMT .EQ.'TECPLOT ' .AND. T2DFLO%NAME.NE.'' ) THEN
             LUFLO = T2DFLO%LU
 !
             WRITE(LUFLO,200) 'ZONE DATAPACKING=POINT, T="G_',ATL,
