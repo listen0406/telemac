@@ -762,12 +762,12 @@ def maxCheck(Hs,outFile) :
    /!\ This section is being ignored at the moment -->
 
 
-   <plot2d xref="doc/img/mesh" size="(20;3)" deco="Mesh">
+   <plot2d xref="img/mesh" size="(20;3)" deco="Mesh">
      <layer vars="bottom:mesh" target="vnv_1:T3DGEO" config="oneofall"  deco="BAR_GREY"/>
      </plot2d>
 
 
-   <plot1d xref="doc/img/bathymetry1D" type="v-section" size="(10;10)" config="together" extract="(0.;50.)(2000.;50.)" time="[-1]"  deco="figure1d" >
+   <plot1d xref="img/bathymetry1D" type="v-section" size="(10;10)" config="together" extract="(0.;50.)(2000.;50.)" time="[-1]"  deco="figure1d" >
      <layer vars="bottom:line" target="vnv_1:T3DGEO" deco="deco0"/>
    </plot1d>
 
