@@ -64,16 +64,16 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="doc/img/lock_mesh_vertical" type="v-section" extract="(0;1)(30;1)" config="oneofall" time="[-1]" deco="PlotVert" >
+   <plot2d xref="img/lock_mesh_vertical" type="v-section" extract="(0;1)(30;1)" config="oneofall" time="[-1]" deco="PlotVert" >
       <layer vars="elevation z:mesh" target="vnv_1:T3DRES" />
    </plot2d>
-   <plot2d xref="doc/img/lock_mesh_horizontal" type="p-section" extract="[]#[-1]" config="oneofall" time="[-1]" deco="PlotHoriz" >
+   <plot2d xref="img/lock_mesh_horizontal" type="p-section" extract="[]#[-1]" config="oneofall" time="[-1]" deco="PlotHoriz" >
       <layer vars="elevation z:mesh" target="vnv_1:T3DRES" />
    </plot2d>
-   <plot2d xref="doc/img/lock_initial_salinity" type="v-section" config="oneofall" time="[0]" deco="PlotVert">
+   <plot2d xref="img/lock_initial_salinity" type="v-section" config="oneofall" time="[0]" deco="PlotVert">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_1:T3DRES" />
    </plot2d>
-   <plot2d xref="doc/img/lock-exchange_dpwaveq_PSI2_5corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert">
+   <plot2d xref="img/lock-exchange_dpwaveq_PSI2_5corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_1:T3DRES" />
    </plot2d>
 
