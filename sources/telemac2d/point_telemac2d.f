@@ -1126,13 +1126,14 @@
 !
 !_______________________________________________________________________
 !
-      IF( NDRG_CLSS.GT.0 ) THEN
+!      IF( NDRG_CLSS.GT.0 ) THEN
 !
         CALL BIEF_ALLVEC(1,XFLOT ,'XFLOT ',NFLOT_MAX,1,0,MESH)
         CALL BIEF_ALLVEC(1,YFLOT ,'YFLOT ',NFLOT_MAX,1,0,MESH)
         CALL BIEF_ALLVEC(1,SHPFLO,'SHPFLO',
      &                        BIEF_NBPEL(IELM1,MESH)*NFLOT_MAX,1,
      &                        0,MESH)
+      IF( NDRG_CLSS.GT.0 ) THEN
 !
         IF( ALGAE ) THEN
 !
