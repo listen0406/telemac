@@ -212,6 +212,7 @@
 !     - 3: ICE COVER IMPACT
 !     - 5: CLOGGING
 !     - 7: STATIC BORDER ICE
+!     - 11: ICE COVER TRANSPORT
 !
       INTEGER ICEPROCESS
 !
@@ -336,6 +337,16 @@
 !     ALBEDO OF ICE
       DOUBLE PRECISION ALBE
 !
+!
+!=======================================================================
+!
+!       3) ICE COVER TRANSPORT
+!
+!-----------------------------------------------------------------------
+!
+!
+!     NUMBER OF CLASSES OF ICE PARCELS
+      INTEGER :: NICE_CLSS
 !
 !=======================================================================
 !
