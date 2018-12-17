@@ -893,3 +893,8 @@ class Caster():
         # ~~> unknown
         else:
             print('... do not know how to extract from this format4: ' + typl)
+
+    def __del__(self):
+        """ Delete all objects """
+        for obj in list(self.object.keys()):
+            del self.object[obj]
