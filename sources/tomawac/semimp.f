@@ -17,11 +17,7 @@
      & USOLD ,TWOLD ,
      & Z0OLD ,TSTOT ,TSDER ,TOLD  ,TNEW  ,VARIAN,FMOY  ,XKMOY ,USNEW ,
      & Z0NEW ,TWNEW ,TAUX1 ,TAUX2 ,TAUX3 ,TAUX4 ,TAUX5 ,TAUX6 ,TAUX7 ,
-     & BETA  ,NQ_OM2,NF1   ,NF2   ,NT1   ,NCONF ,NCONFM,
-     & SEUIL ,LBUF  ,DIMBUF,F_POIN,T_POIN,F_COEF,F_PROJ,TB_SCA,K_IF1 ,
-     & K_1P  ,K_1M  ,K_IF2 ,K_IF3 ,K_1P2P,K_1P2M,K_1P3P,K_1P3M,K_1M2P,
-     & K_1M2M,K_1M3P,K_1M3M,IDCONF,TB_V14,TB_V24,TB_V34,TB_TPM,TB_TMP,
-     & TB_FAC,MDIA,IANMDI,COEMDI,NVWIN ,DIAGHF,VEGETATION,SDSCU,CDSCUR,
+     & BETA  ,MDIA,IANMDI,COEMDI,NVWIN ,DIAGHF,VEGETATION,SDSCU,CDSCUR,
      & CBAJ,LIFBOR,FBOR)
 !
 !***********************************************************************
@@ -350,29 +346,6 @@
 !....MDIA method declarations
       INTEGER, INTENT(IN) :: MDIA, IANMDI(*)
       DOUBLE PRECISION, INTENT(IN) ::  COEMDI(*)
-!....GQM method declarations
-      INTEGER, INTENT(IN) :: NQ_OM2, NF1, NF2 , NT1
-      INTEGER, INTENT(IN) :: NCONF , NCONFM
-      DOUBLE PRECISION, INTENT(IN) ::  SEUIL
-      INTEGER, INTENT(IN) :: LBUF  , DIMBUF
-      INTEGER, INTENT(IN) :: F_POIN(DIMBUF), T_POIN(DIMBUF)
-      DOUBLE PRECISION, INTENT(IN) ::  F_COEF(DIMBUF), F_PROJ(DIMBUF),
-     &                                TB_SCA(DIMBUF)
-      INTEGER, INTENT(IN) :: K_IF1 (NF1)
-      INTEGER, INTENT(IN) :: K_1P  (NT1,NF1), K_1M(NT1,NF1)
-      INTEGER, INTENT(IN) :: K_IF2 (NF2,NT1,NF1),
-     &                       K_IF3 (NF2,NT1,NF1),
-     &        K_1P2P(NF2,NT1,NF1), K_1P2M(NF2,NT1,NF1),
-     &        K_1P3P(NF2,NT1,NF1), K_1P3M(NF2,NT1,NF1),
-     &        K_1M2P(NF2,NT1,NF1), K_1M2M(NF2,NT1,NF1),
-     &        K_1M3P(NF2,NT1,NF1), K_1M3M(NF2,NT1,NF1)
-      INTEGER, INTENT(IN) :: IDCONF(NCONFM,3)
-      DOUBLE PRECISION, INTENT(IN) :: TB_V14(NF1)
-      DOUBLE PRECISION, INTENT(IN) :: TB_V24(NF2,NT1,NF1),
-     &                                TB_V34(NF2,NT1,NF1),
-     &                                TB_TPM(NF2,NT1,NF1),
-     &                                TB_TMP(NF2,NT1,NF1),
-     &                                TB_FAC(NF2,NT1,NF1)
       INTEGER, INTENT(IN)            :: LIFBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)   :: FBOR(NPTFR,NPLAN,NF)
 !
@@ -718,15 +691,8 @@
 !....calls GQM method
         ELSEIF (STRIF.EQ.3) THEN
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN3'
-          CALL QNLIN3
-     &( TSTOT , TSDER , F     , NPOIN2, NPLAN , NF    ,
-     &  RAISF , SEUIL , TAUX1 , LBUF  , DIMBUF, F_POIN, F_COEF,
-     &  F_PROJ, T_POIN, TB_SCA, NQ_OM2, NF1   , NT1   ,
-     &  K_IF1 , K_IF2 , K_IF3 , TB_V14, TB_V24, TB_V34, K_1P  , K_1M  ,
-     &  K_1P2P, K_1P3M, K_1P2M, K_1P3P, K_1M2P, K_1M3M, K_1M2M, K_1M3P,
-     &  TB_TPM, TB_TMP, TB_FAC, NCONF , NCONFM, IDCONF)
+          CALL QNLIN3(TSTOT , TSDER , F     ,NPOIN2, NPLAN , NF )
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN3'
-!GM Fin
         ENDIF
 !
 !       4.4 WHITE-CAPPING DISSIPATION
