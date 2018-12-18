@@ -66,9 +66,8 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
             run_partel(partel, file_name, file_format, conlim, ncsize,
                        False, section_name, zone_name, weir_name, geom,
                        fmtgeom, i_part, concat)
-        elif (submit[5][0:5] == 'PARAL' and \
-              not submit[4][0:3] == 'LIT') or \
-             submit[5][0:5] == 'WEIRS' and weir_name == '':
+        # TODO: Check compat with concat
+        elif submit[5][0:5] == 'PARAL':
             if use_link:
                 print('  duplilinking: '+ path.basename(file_name))
                 for n in range(ncsize):
