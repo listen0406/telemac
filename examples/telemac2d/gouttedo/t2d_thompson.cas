@@ -29,7 +29,7 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-GEOMETRY FILE                   = geo_thompson.slf
+GEOMETRY FILE                   = geo_gouttedo.slf
 FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo_thompson.cli
 RESULTS FILE                    = r2d_thompson.slf
@@ -38,7 +38,7 @@ RESULTS FILE                    = r2d_thompson.slf
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
-TITLE                           = 'GAUSSIAN-OPEN'
+TITLE                           = 'DROPLET IN A BASIN / GAUSSIAN-OPEN'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,T*'
 GRAPHIC PRINTOUT PERIOD         = 10
 LISTING PRINTOUT PERIOD         = 10

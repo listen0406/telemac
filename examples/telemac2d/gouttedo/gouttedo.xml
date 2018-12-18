@@ -7,7 +7,7 @@
    /!\ This section is being ignored at the moment -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" bbox_inches='tight'/>
-      <data title="gouttedo" author="R.Ata" contact="www.opentelemac.org" />
+      <data title="gouttedo" author="" contact="www.opentelemac.org" />
    </deco>
    <deco xref="vect">
       <look colour="jet.xml" />

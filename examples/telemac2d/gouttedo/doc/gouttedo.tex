@@ -205,3 +205,158 @@ Even though the mesh is polarised (along the x and y directions and the main
 diagonal), the solution is not.
 Solid boundaries are treated properly: no biais occurs in the reflected wave.
 Water mass is conserved.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Thompson}
+
+\section{Purpose}
+This example shows that the  \telemac{2d} solution is not polarised in the sense that it can simulate the circular spreading of a wave.
+Moreover, it shows that the available options in TELEMAC-2D make it possible to simulate the propagation of a circular wave
+out of the domain without spurious reflections on the open boundaries.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Case description}
+\subsection{Geometry}
+The domain is square with a size of 20.1 m x 20.1 m.
+\subsection{Mesh}
+The domain is meshed with 8978 triangular elements and 4624 nodes.
+The triangles are obtained by dividing rectagular elements along their diagonals.
+The mean size of the obtained triangles is about (see \ref{fig:thompson:mesh}).
+\begin{figure}[H] %Example
+  \centering
+  \includegraphicsmaybe{[width=0.5\textwidth]}{../img/Mesh.png}
+  \caption{Thompson example: sketch of the mesh and the associated boundary conditions, of type ``HUV-T''}\label{fig:thompson:mesh}
+\end{figure}
+\subsection{Initial conditions}
+
+The fluid is initially at rest with a Gaussian free-surface in the center of the square domain
+(see the figure \ref{fig:thompson:initial}). The water depth is given by the equation \eqref{eq:thompson:initialH}.
+\begin{equation}
+  \label{eq:thompson:initialH}
+  H = 2.4 \exp{\dfrac{-[(x-10) + (y-10)]}{4}}
+\end{equation}
+\begin{figure}[H]
+  \centering
+  \textbf{Water depth at the initial time step}\par\medskip
+  \includegraphicsmaybe{[width=0.4\textwidth]}{../img/WaterDepth_t0.png}\\
+  \textbf{Profile of water depth along (0.0;10.0),(20.0;10.0)}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WaterDepth1d_0.png}
+  \caption{Thompson example: initial conditions.}\label{fig:thompson:initial}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Boundary conditions}
+The free-surface and velocity components (44) are considered as those of the sea on the boundaries.
+The Thompson scheme is applied for open boundaries (4).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Physical parameters}
+The physical parameters used for this case are:
+\begin{enumerate}
+\item No friction (LAW OF BOTTOM FRICTION set to 0)
+\item Turbulence: Constant viscosity equal to zero (or disactivation of diffusion step usint the keyword DIFFUSION OF VELOCITY = NO)
+\end{enumerate}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Numerical parameters}
+\begin{enumerate}
+\item Type of advection: characteristics on velocities (scheme 1)
+\item Type of advection: conservative + modified SUPG on depth (mandatory scheme)
+\item Type of element: quasi-bubble triangle for velocities and linear triangle (P1) for h
+\item Solver: conjugate gradient (solver 1) with an accuracy of 10${}^{-6}$
+\item Time step: 0.04 sec.
+\item Simulation duration: 4 sec.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Results}
+The wave spreads circularly around the initial water surface peak elevation (see the figures \ref{fig:thompson:waterdepth:1}
+and \ref{fig:thompson:waterdepth:2}). The velocity field is radial. No reflection occurs on the open boundaries.
+The initial volume of water in the domain is $999.784 2000 m^3$ . The volume that left the domain is $27.83 m^3$.
+The total volume of water numerically lost is $0.11* 10^{-4} m^3$ , i.e. $0,000001\%$.
+\begin{figure}[H]
+\centering
+%ligne1
+\mbox{
+\subfloat[][t=0.0s]{
+\includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WaterDepth_t0.png}
+}
+\subfloat[][t=0.4s]{
+\includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WaterDepth_t1.png}
+}}
+%ligne2
+\mbox{
+\subfloat[][t=1.2s]{
+\includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WaterDepth_t3.png}
+}
+\subfloat[][t=1.6s]{
+  \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WaterDepth_t4.png}
+}}
+\caption{Evolution of the water depth from 0.0 sec. to 1.6 sec} \label{fig:thompson:waterdepth:1}
+\end{figure}
+%
+\begin{figure}[H]
+\centering
+%ligne3
+\mbox{
+\subfloat[][t=2.4s]{
+\includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WaterDepth_t6.png}
+}
+\subfloat[][t=2.8s]{
+  \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WaterDepth_t7.png}
+}}
+%ligne4
+\mbox{
+\subfloat[][t=3.6s]{
+\includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WaterDepth_t9.png}
+}
+\subfloat[][t=4.0s]{
+  \includegraphicsmaybe{*[width=5.cm, keepaspectratio=true]}{../img/WaterDepth_tf.png}
+}}
+\caption{Thompson example: evolution of the water depth from 2.4 s to 4.0 s.} \label{fig:thompson:waterdepth:2}
+\end{figure}
+
+Long wave celerity is $4.85 m.s^{-1}$ for $h = 2.40 m$ and $6.86 m.s^{-1}$ for $h = 4.80 m$,
+which means the peak of the wave should reach the boundary after $1.46$ to $2$ seconds in the long wave hypothesis.
+The computed value is $1.6$ seconds.
+
+\begin{figure}[H]
+  \centering
+  %ligne1
+  \textbf{Water depth at t=0.0s}\par\medskip
+  \includegraphicsmaybe{[width=0.6\textwidth]}{../img/WaterDepth_t0_3d.png}\\
+  \textbf{Water depth at t=0.4s}\par\medskip
+  \includegraphicsmaybe{[width=0.6\textwidth]}{../img/WaterDepth_t1_3d.png}
+  \caption{Thompson example: evolution of the free-surface shape from 0.0 s to 0.4 s.}\label{t2d:thompson:waterdepth3d:1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \textbf{Water depth at t=1.2s}\par\medskip
+  \includegraphicsmaybe{[width=0.6\textwidth]}{../img/WaterDepth_t3_3d.png}\\
+  \textbf{Water depth at t=1.6s}\par\medskip
+  \includegraphicsmaybe{[width=0.6\textwidth]}{../img/WaterDepth_t4_3d.png}
+  \caption{Thompson example: evolution of the free-surface shape from 1.2 s to 1.6 s.}\label{t2d:thompson:waterdepth3d:2}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \textbf{Water depth at t=2.4s}\par\medskip
+  \includegraphicsmaybe{[width=0.6\textwidth]}{../img/WaterDepth_t6_3d.png}\\
+  \textbf{Water depth at t=3.2s}\par\medskip
+  \includegraphicsmaybe{[width=0.6\textwidth]}{../img/WaterDepth_t8_3d.png}
+  \caption{Thompson example: evolution of the free-surface shape from 2.4 s to 3.2 s.}\label{t2d:thompson:waterdepth3d:3}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusions}
+On this example it can be observed that even though the mesh is polarised
+(along the x and y directions and the main diagonal), the numerical solution is not.
+Reflection onto the open boundaries are avoided through the use of the Thompson scheme for open boundaries
+(keyword OPTION FOR LIQUID BOUNDARIES).
+%\begin{figure}[H] %Example
+%  \centering
+%  \includegraphicsmaybe{[width=0.5\textwidth]}{../img/Mesh.png}\\
+%  \includegraphicsmaybe{[width=0.5\textwidth]}{../img/WaterDepth_tf.png}
+%  \caption{Example}\label{t2d:thompson:mesh}
+%\end{figure}
+\cite{Hervouet2007} %Temporary to avoid problems with bibtex when bibtex on one Case
+%
