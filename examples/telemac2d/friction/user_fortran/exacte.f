@@ -176,10 +176,6 @@
           ENDIF
         ENDDO
       ENDDO
-! DEBUG RIADH
-!      CALL PLANTE(1)
-!      STOP
-! END DEBUG
 !
 !-----------------------------------------------------------------------
 !
