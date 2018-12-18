@@ -1,5 +1,0 @@
-4
-4 5 5 5 Inlet
-5 4 4 4 Outlet
-2 2 2 2 Lateral_up
-2 2 2 2 Lateral_down
