@@ -10,10 +10,10 @@
       <data title="wind" author="R.Ata" contact="www.opentelemac.org" />
    </deco>
    <deco xref="free_surface">
-      <look 
+      <look
          aspect='auto'
-         graph_title="Free surface level profil along (0.0;50.0),(500.0;50.0) at $t=600.0$ s" 
-         label_x='Profil abcissa (m)' 
+         graph_title="Free surface level profil along (0.0;50.0),(500.0;50.0) at $t=600.0$ s"
+         label_x='Profil abcissa (m)'
          label_y='Altitude (m)'
          lim_y='(0., 2.6)'
          lim_x='(0., 500.)'
@@ -22,38 +22,46 @@
          legend.ncol="2"
          legend.position="lower center"
          legend.borderaxespad="-5"
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="C_SL">
-      <look 
+      <look
          fill_between='True'
          fill_min = '0.'
          facecolor='blue'
          color='black'
       />
-   </deco>  
-
-   <deco xref="Bottom_contour">
-      <look 
-         label_x='X [m]'
-         label_y='Y [m]'
-         author="A.REBAI" 
+   </deco>
+   <deco xref="C_SL2">
+      <look
+         fill_between='True'
+         fill_min = '0.'
+         facecolor='red'
+         color='brown'
       />
    </deco>
-   
+
+   <deco xref="Bottom_contour">
+      <look
+         label_x='X [m]'
+         label_y='Y [m]'
+         author="A.REBAI"
+      />
+   </deco>
+
    <deco xref="contourSL">
-      <look 
-         graph_title="$t=600.0s$" 
+      <look
+         graph_title="$t=600.0s$"
          fontsize_title='18'
          label_x='X [m]'
          label_y='Y [m]'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="M_SL_contour">
-      <look 
-         cmap="jet" 
+      <look
+         cmap="jet"
          levels="np.linspace(-0.6, 0.6, 9)"
          colorbar="True"
          colorbar_title="Free surface level [m]"
@@ -64,17 +72,17 @@
    </deco>
 
    <deco xref="Velocity_contour">
-      <look 
-         graph_title="$t=600.0s$" 
+      <look
+         graph_title="$t=600.0s$"
          fontsize_title='18'
          label_x='X [m]'
          label_y='Y [m]'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="M_Velocity_contour">
-      <look 
-         cmap="jet" 
+      <look
+         cmap="jet"
          levels="np.linspace(4.5, 5.5, 11)"
          colorbar="True"
          colorbar_title="Wind intensity [m/s]"
@@ -84,16 +92,16 @@
       />
    </deco>
    <deco xref="Velocity_arrow">
-      <look 
-         color='grey' 
+      <look
+         color='grey'
          units='width'
          width='0.003'
          grid_delta="(25;10)"
          linewidths='0.01'
-         key="yes" 
-         key_x='0.1' 
-         key_y='-0.1' 
-         key_length='5' 
+         key="yes"
+         key_x='0.1'
+         key_y='-0.1'
+         key_length='5'
          key_label="5 m.s$^{-1}$"
          key_color="black"
          labelpos="S"
@@ -117,25 +125,18 @@
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="vnv_1:T2DRES" />
-      <v2 vars=":map" target="f2d_wind.slf" />
-      <v3 vars="mapdiff(v1,v2)" />
+      <v1 vars="EXACT DEPTH:map" target="vnv_1:T2DRES" />
+      <v2 vars="WATER DEPTH:map" target="vnv_1:T2DRES" />
+      <v3 vars="mapdiff(v1,v2,noname=True,relative=True)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[])" />
-   </cast>
-   <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="vnv_2:T2DRES" />
-      <v5 vars=":map" target="f2d_wind.slf" />
-      <v6 vars="mapdiff(v4,v5)" />
-      <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[])" />
+         fail="checkval(v3,[1e-5])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:T2DRES" />
       <v8 vars=":map" target="vnv_2:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[])" />
+         fail="checkval(v9,[1e-8])" />
    </cast>
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -143,7 +144,8 @@
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
    <plot1d xref="img/free_surface1D" type="v-section" extract="(0;50.0):(500.;50.0)" config="oneofall" time="[-1]" deco="free_surface" size="(12;9)">
-      <layer vars="WATER DEPTH:line" target="vnv_2:T2DRES"  deco="C_SL"/>
+      <layer vars="WATER DEPTH:line" target="vnv_1:T2DRES"  deco="C_SL2"/>
+      <layer vars="EXACT DEPTH:line" target="vnv_1:T2DRES"  deco="C_SL2"/>
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
