@@ -70,5 +70,3 @@ NAMES OF PRIVATE VARIABLES =
 'ANALYTIC SOL H';
 'ANALYTIC SOL U';
 'ANALYTIC SOL V'
-/----------------------------------------------
-&ETA
