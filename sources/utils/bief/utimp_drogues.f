@@ -245,7 +245,7 @@
               IF( NPOIN2.NE.NPOIN3 ) THEN
                 WRITE(ID) ( ZFLOT(IFLOT), IFLOT = 1,NFLOT )
               ENDIF
-              CLOSE(ID,STATUS='DELETE')
+              CLOSE(ID)
             ENDIF
 !
 !       2) WAITING ALL PROCESSORS
