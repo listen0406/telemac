@@ -345,7 +345,6 @@
 !       XKI = MOTREA( ADRESS(2,25) )      ! => TC_BI
 !       XKW = MOTREA( ADRESS(2,26) )      ! => TC_WI
 !
-!       XKS = MOTREA( ADRESS(2,27) )      ! => TC_S
 !       RHOS = MOTREA( ADRESS(2,28) )
 !       SGMA = MOTREA( ADRESS(2,29) )
 !

@@ -75,7 +75,7 @@
      &    1,                      ! NUMBER OF PLANES /NA/
      &    DATE,                   ! START DATE
      &    MARTIM,                 ! START TIME
-     &    T1,T2)                  ! TEMPORARY ARRAYS
+     &    WT1,WT2)                  ! TEMPORARY ARRAYS
 !
       ENDIF
 !

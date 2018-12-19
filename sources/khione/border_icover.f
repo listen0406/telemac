@@ -55,7 +55,7 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY:ICEPROCESS,ANFEM,THIFEMF,THIFEMS,
-     &                              DWB,ANFEM0,IT1,IT2,T1,
+     &                              DWB,ANFEM0,IT1,IT2,WT1,
      &                              ICETYPE,VCRBOR,VCRBOM,TCR,VZ,
      &                              LH_ICE,LIN_WATAIR,TC
       USE METEO_KHIONE       ,ONLY: TAIR
@@ -92,10 +92,10 @@
 !     MAYBE THIS SHOULD BE DONE ONCE /!\
 !     TODO: T1 CAN BE REPLACED BY VOLUPAR (ALREADY COMPUTED)
 !
-        CALL VECTOR(T1,'=','MASBAS          ',U%ELM,1.D0,
-     &               T1,T1,T1,T1,T1,T1,MESH,.FALSE.,T1)
+        CALL VECTOR(WT1,'=','MASBAS          ',U%ELM,1.D0,
+     &               WT1,WT1,WT1,WT1,WT1,WT1,MESH,.FALSE.,WT1)
 !       ASSEMBLING THE SUM OF ALL VALUES
-        IF( NCSIZE.GT.1 ) CALL PARCOM( T1,2,MESH )
+        IF( NCSIZE.GT.1 ) CALL PARCOM( WT1,2,MESH )
 !
 !-----------------------------------------------------------------------
 !
@@ -156,7 +156,7 @@
               R = 14.1 * USTAR ** (-0.93) * ANFEM%R(I) ** 1.08
               DPHI = LIN_WATAIR*( TWAT%R(I) - TAIR%R(I) )
               DW = DPHI * R / ( ROEAU * LH_ICE ) * DT
-              DWB%R(I) = MIN( 1.D0, DWB%R(I) + DW / SQRT( T1%R(I) ) )
+              DWB%R(I) = MIN( 1.D0, DWB%R(I) + DW / SQRT(WT1%R(I) ) )
 !
             ENDIF
           ENDIF

@@ -1,70 +1,125 @@
-!                    ***************
+!                ************************************
                  SUBROUTINE UNDERCOVERTRANSPORT_ICE2D
-!                    ***************
+!                ************************************
 !
      &(NPOIN,UNFS,UNVP,UNQP,CV,THETA1,THETA0,VBB,BETA1,ANFEM,
      & XFEM,YFEM,U,V,H,UNFORML,TIOUT,TIWX,TIWY,UNUXP,UNUYP,CNIEND,CHESTR
      & ,UNPSIZE,VBUN,HICE,TW,AT,AIRE,IF_UNTRAN,UNQIC,CLMP,NELEM,
      & NODE1,NODE2,NODE3,A1,A2,A3,B1,B2,B3,HUN,UNQBC,IUQBC,NUQSEC,KUNPD,
-     & NUNQP,UNDTM,ADPL,UNTHETAC,MAXFRO)
-
+     & NUNQP,UNDTM,ADPL,UNTHETAC,MAXFRO,W1,W2,W3,W4,W5)
+!
+!***********************************************************************
+! TELEMAC2D   V8P0                                   19/12/2018
+!***********************************************************************
+!
+!brief    UNDERCOVER TRANSPORT OF ICE PARTICLE DYNAMICS
+!
+!history  FENGBIN.(UK) S. BOURBAN & R. ATA
+!+        24/12/2018
+!+        V8P0
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AT             |-->|
+!| WINDX,WINDY    |-->|
+!| PLUIE          |-->|
+!| MESH           |-->|
+!| MAXFRO         |-->|
+!| MARDAT,MARTIM  |-->|
+!| NPOIN          |-->|
+!| NELEM,NELMAX   |-->|
+!| CHESTR         |-->|
+!| U              |-->|
+!| V              |-->|
+!| H              |-->|
+!| X,Y            |-->|
+!| IND_T          |-->| INDEX OF TEMPERATURE IN TRACER TABLE
+!| T              |-->| TABLE OF ALL TRACERS (TEMPERATURE,FRAZIL,ETC.)
+!| T1,T2,T3       |<->| WORKING ARRAYS
+!| ZF             |-->| BATHYMTRY
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
-      USE DECLARATIONS_RICE2D, ONLY:EF,IUNDT,IUND,TINUN
+      USE DECLARATIONS_KHIONE, ONLY:EF,IUNDT,IUND,TINUN
+      USE INTERFACE_KHIONE, EX_UNDERCOVER => UNDERCOVERTRANSPORT_ICE2D
       IMPLICIT NONE
-
-      INTEGER, INTENT(IN) :: NPOIN,NELEM,NODE1(NELEM),NODE2(NELEM),
-     &                       NODE3(NELEM),NUNQP(MAXFRO),KUNPD(MAXFRO),
-     &                       NUQSEC,IUQBC,MAXFRO
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: NPOIN,NELEM,NODE1(NELEM),NODE2(NELEM)
+      INTEGER, INTENT(IN) :: NODE3(NELEM),NUNQP(MAXFRO),KUNPD(MAXFRO)
+      INTEGER, INTENT(IN) :: NUQSEC,IUQBC,MAXFRO
       INTEGER, INTENT(INOUT) :: IF_UNTRAN(NPOIN)
-      DOUBLE PRECISION, INTENT(IN) :: A1(NELEM),A2(NELEM),A3(NELEM),
-     & B1(NELEM),B2(NELEM),B3(NELEM),
-     & CLMP(NPOIN),VBUN,UNPSIZE,TW(NPOIN),TIWX(NPOIN),TIWY(NPOIN),
-     & HICE(NPOIN),XFEM(NPOIN),YFEM(NPOIN),U(NPOIN),V(NPOIN),H(NPOIN),
-     & ANFEM(NPOIN),AT,CV(NPOIN),CNIEND(NPOIN),CHESTR(NPOIN),AIRE(NELEM)
-     & ,ADPL,UNTHETAC
-      DOUBLE PRECISION, INTENT(OUT) :: TIOUT(NPOIN),THETA1(NPOIN),
-     & THETA0(NPOIN),UNQIC(NPOIN),UNQP(NPOIN),UNFS(NPOIN),
-     & UNUXP(NPOIN),UNUYP(NPOIN),UNFORML(NPOIN),
-     & VBB(NPOIN),BETA1(NPOIN),UNQBC(MAXFRO,MAXFRO),
-     & UNDTM(MAXFRO),UNVP(NPOIN),HUN(NPOIN)
-
+      DOUBLE PRECISION, INTENT(IN) :: A1(NELEM),A2(NELEM),A3(NELEM)
+      DOUBLE PRECISION, INTENT(IN) :: B1(NELEM),B2(NELEM),B3(NELEM)
+      DOUBLE PRECISION, INTENT(IN) :: CLMP(NPOIN),VBUN,UNPSIZE,TW(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: TIWY(NPOIN),U(NPOIN),V(NPOIN)
+      DOUBLE PRECISION, INTENT(IN):: HICE(NPOIN),XFEM(NPOIN),YFEM(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: ANFEM(NPOIN),AT,CV(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: H(NPOIN),AIRE(NELEM)
+      DOUBLE PRECISION, INTENT(IN) :: CNIEND(NPOIN),CHESTR(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: ADPL,UNTHETAC,TIWX(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: TIOUT(NPOIN),THETA1(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: THETA0(NPOIN),UNQIC(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: UNUXP(NPOIN),UNUYP(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: VBB(NPOIN),BETA1(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: UNDTM(MAXFRO),UNVP(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: UNFORML(NPOIN),UNFS(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: HUN(NPOIN),UNQP(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: UNQBC(MAXFRO,MAXFRO)
+      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: W1,W2,W3,W4,W5
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER I,NT,NTT
-      DOUBLE PRECISION HUNMIN,UNS,UNTM,DEP,ERO,CVMIN,UNDQ,AVG_UNQIC,
-     &                 AVG_UNQP,CV1,HUF0,DETHF,HUF1,UNQI(NPOIN)
-
+      DOUBLE PRECISION HUNMIN,UNS,UNTM,DEP,ERO,CVMIN,UNDQ,AVG_UNQIC
+      DOUBLE PRECISION AVG_UNQP,CV1,HUF0,DETHF,HUF1,UNQI(NPOIN)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       HUNMIN = 1.0E-4
-      UNS = 1 - EF
-      CVMIN = 1.0E-5
+      UNS = 1.D0 - EF
+!     EF : POROSITY OF SURFACE ICE
+      CVMIN = 1.0D-5
       UNTM = TINUN/FLOAT(IUND)
       NT = IUND
-
-!      WRITE(*,'(10G12.5)') AT,UNQP(20),UNQIC(20)
-      DO 20 NTT = 1,NT
-           CALL UNCAPACITY
-     &          (VBUN,UNPSIZE,THETA1,THETA0,VBB,BETA1,IF_UNTRAN,UNQIC,
-     &           UNQP,UNVP,UNFORML,TW,U,V,H,XFEM,YFEM,TIOUT,TIWX,TIWY,
-     &           UNUXP,UNUYP,HICE,NPOIN,UNTM,CNIEND,CHESTR,UNTHETAC)
-
-           CALL UNIFBC(NPOIN,IUQBC,NUQSEC,KUNPD,NUNQP,UNQBC,UNQP,
-     &                    UNQIC,UNVP,UNDTM,IUNDT,MAXFRO)
-
-           CALL UNDERCOVERTRANSPORT
-     &          (NPOIN,UNVP,UNFS,UNQP,UNTM,CLMP,NELEM,NODE1,NODE2,NODE3,
-     &           A1,A2,A3,B1,B2,B3,UNUXP,UNUYP,UNQIC,HUN,HUNMIN,UNFORML,
-     &           AIRE)
-
-           DO 30 I = 1,NPOIN
-                UNQI(I) = UNFS(I)*UNVP(I)     ! UNFS = Q/UF
-                UNQP(I) = UNQI(I)   ! TRANSPORT RATE CACULATION
-                IF(UNQP(I).LT.0) THEN
-                   UNQP(I) = 0.0
-                ENDIF
-30		       CONTINUE
-
-           CALL UNIFBC(NPOIN,IUQBC,NUQSEC,KUNPD,NUNQP,UNQBC,UNQP,
-     &                    UNQIC,UNVP,UNDTM,IUNDT,MAXFRO)
-
-           DO 40 I = 1,NPOIN
+!     
+!     LOOP OVER NUMBER OF ITERATION OF UNDERCOVER TRANSPORT
+! 
+      DO NTT = 1,NT
+!
+!       1- COMPUTE UNDERCOVER ICE TRANSPORT CAPACITY
+!
+        CALL UNCAPACITY
+     &      (VBUN,UNPSIZE,THETA1,THETA0,VBB,BETA1,IF_UNTRAN,UNQIC,
+     &       UNQP,UNVP,UNFORML,TW,U,V,H,XFEM,YFEM,TIOUT,TIWX,TIWY,
+     &       UNUXP,UNUYP,HICE,NPOIN,UNTM,CNIEND,CHESTR,UNTHETAC,ADPL)
+!
+!       2- BOUNDARY CONDITIONS FOR UNDERCOVER TRANSPORT       
+!
+        CALL UNIFBC(NPOIN,IUQBC,NUQSEC,KUNPD,NUNQP,UNQBC,UNQP,UNFS,
+     &              UNQIC,UNVP,UNDTM,IUNDT,MAXFRO,AT)
+!
+!       3-RESOLUTION OF UNDERCOVER TRANSPORT USING FE + RK4
+!
+        CALL UNDERCOVER_SOLVE
+     &      (NPOIN,UNVP,UNFS,UNQP,UNTM,CLMP,NELEM,NODE1,NODE2,NODE3,
+     &       A1,A2,A3,B1,B2,B3,UNUXP,UNUYP,UNQIC,HUN,HUNMIN,UNFORML,
+     &       AIRE,W1,W2,W3,W4,W5)
+!
+!       4- TRANPORT RATE CALCULATION
+!      
+        DO I = 1,NPOIN
+          UNQI(I) = UNFS(I)*UNVP(I)     ! UNFS = Q/UF
+          UNQP(I) = UNQI(I)   ! TRANSPORT RATE CACULATION
+          IF(UNQP(I).LT.0)UNQP(I) = 0.D0
+        ENDDO
+!       
+!       5- BOUNDARY CONDITIONS
+!
+        CALL UNIFBC(NPOIN,IUQBC,NUQSEC,KUNPD,NUNQP,UNQBC,UNQP,UNFS,
+     &                    UNQIC,UNVP,UNDTM,IUNDT,MAXFRO,AT)
+!
+           DO  I = 1,NPOIN
                 AVG_UNQP = UNQP(I)
                 AVG_UNQIC = UNQIC(I)
                 CV1 = CV(I)
@@ -107,9 +162,8 @@
                   HUN(I) = HUF1
                 ENDIF
 
-40		   CONTINUE
-20	   CONTINUE
-
+            ENDDO
+          ENDDO
       RETURN
 
 !
@@ -119,262 +173,8 @@
 !
 !-----------------------------------------------------------------------
 !
-        SUBROUTINE UNCAPACITY
-     &          (VBUN,UNPSIZE,THETA1,THETA0,VBB,BETA1,IF_UNTRAN,UNQIC,
-     &           UNQP,UNVP,UNFORML,TW,U,V,H,XFEM,YFEM,TIOUT,TIWX,TIWY,
-     &           UNUXP,UNUYP,HICE,NPOIN,UNTM,CNIEND,CHESTR,UNTHETAC)
-
-        USE DECLARATIONS_RICE2D,ONLY: ROI,GRAVT,RHOW
-        IMPLICIT NONE
-        INTEGER, INTENT(IN) :: NPOIN
-        INTEGER, INTENT(INOUT) :: IF_UNTRAN(NPOIN)
-        DOUBLE PRECISION,INTENT(IN) :: VBUN,UNPSIZE,TW(NPOIN),
-     &                                 TIWX(NPOIN),TIWY(NPOIN),
-     &                                 HICE(NPOIN),
-     &                                CNIEND(NPOIN),CHESTR(NPOIN),
-     &                                 XFEM(NPOIN),YFEM(NPOIN),U(NPOIN),
-     &                                 V(NPOIN),H(NPOIN),UNTM,UNTHETAC
-       DOUBLE PRECISION,INTENT(OUT) :: THETA1(NPOIN),THETA0(NPOIN),
-     &                                    VBB(NPOIN),BETA1(NPOIN),
-     &                                    UNQIC(NPOIN),UNQP(NPOIN),
-     &                                    UNUXP(NPOIN),UNUYP(NPOIN),
-     &                                    TIOUT(NPOIN),UNFORML(NPOIN),
-     &                                    UNVP(NPOIN)
-        DOUBLE PRECISION :: VIS,VWXP,VWYP,WS2,WS1,X1,Y1,HHP,US,US2,
-     &                      UNDSTAR,USC2,USP2,T,UNT,CNIC,S,R,
-     &                      UNTHETA,UNCTHETAC,UNTHETAP,HMIN
-
-        HMIN = 1.0E-4
-
-        DO 20 I = 1,NPOIN
-          IF(H(I).LT.HMIN) THEN
-             THETA1(I) = 0.0
-             THETA0(I) = 0.0
-             VBB(I) = 0.00
-             BETA1(I) = 0.0
-            IF(IF_UNTRAN(I).GE.1) THEN
-              IF_UNTRAN(I) = 2
-            ELSE
-              IF_UNTRAN(I) = 0
-            ENDIF
-          ENDIF
-
-          IF(IF_UNTRAN(I).EQ.2.AND.H(I).GE.HMIN) THEN
-             IF_UNTRAN(I) = 1
-             THETA1(I) = 0.0
-             THETA0(I) = 0.0
-             VBB(I) = 0.00
-             BETA1(I) = 0.0
-          ENDIF
-
-          IF(IF_UNTRAN(I).NE.1) THEN
-              UNQIC(I) = 0.
-              UNQP(I) = UNQIC(I)
-              UNVP(I) = 0.0
-              UNFORML(I) = 1.0
-              THETA1(I) = 0.0
-              THETA0(I) = 0.0
-              VBB(I) = 0.00
-              BETA1(I) = 0.0
-              GOTO 20
-          ENDIF
-
-          VIS = 0.00002414*10**(247.8/(TW(I)+133.15))/RHOW
-          VWXP = U(I)
-          VWYP = V(I)
-          WS2 = VWXP*VWXP + VWYP*VWYP   ! WATER VELOCITY^2
-          WS1 = SQRT(WS2)   ! WATER VELOCITY
-
-          X1 = XFEM(I)
-          Y1 = YFEM(I)
-          HHP = AMAX1(H(I),HMIN)
-          UNFORML(I) = ADPL
-          IF(UNFORML(I).EQ.999) THEN
-             UNFORML(I) = 7.3*HHP ! ADPL ! 7.3*AMAX1(DICE(I),0.01)
-          ENDIF
-
-          TIOUT(I) = SQRT(TIWX(I)**2.0 + TIWY(I)**2.0)
-          US = SQRT(TIOUT(I))
-          UNDSTAR = UNPSIZE*(((1-ROI)*GRAVT/(VIS*VIS))**0.33333)
-          UNTHETA = (US*US)/((1-ROI)*GRAVT*UNPSIZE)
-
-           IF(UNDSTAR.GT.150) THEN
-               UNCTHETAC = 0.055
-           ELSEIF(UNDSTAR.GT.20) THEN
-               UNCTHETAC = 0.013*UNDSTAR**0.29
-           ELSEIF(UNDSTAR.GT.10) THEN
-               UNCTHETAC = 0.040*UNDSTAR**(-0.10)
-           ELSEIF(UNDSTAR.GT.4) THEN
-               UNCTHETAC = 0.140*UNDSTAR**(-0.64)
-           ELSE
-               UNCTHETAC = 0.240*UNDSTAR**(-1.00)
-           ENDIF
-
-           USC2 = UNCTHETAC*(1-ROI)*GRAVT*UNPSIZE
-           USP2 = US*US
-
-          IF(USP2.GT.USC2) THEN
-             T = (USP2-USC2)/USC2
-             UNT = 1.64*(T**0.5)*((1-ROI)*GRAVT*UNPSIZE)**0.5  ! FRAZIL VELOCITY
-          ELSE
-             UNT = 0.0
-          ENDIF
-          UNVP(I) = UNT ! FRAZIL VELOCITY
-          IF(UNFORML(I).EQ.0) THEN
-             IF(UNT.GT.0.0) THEN
-               UNFORML(I) = UNT**UNTM
-             ELSE
-               UNFORML(I) = 1.0
-             ENDIF
-          ENDIF
-
-          IF(WS1.LT.1E-6) THEN
-              UNUXP(I) = 0.0
-              UNUYP(I) = 1.0
-          ELSE
-             UNUXP(I) = VWXP/WS1     ! Q_IFX DIRECTION X
-             UNUYP(I) = VWYP/WS1     ! Q_IFY DIRECTION Y
-          ENDIF
-
-          CNIC =(CNIEND(I)**1.5 / 2.0 + CHESTR(I)**1.5 / 2.0)**(2.0/3.0)
-          S = WS2 * CNIC * CNIC / (HHP / 2.0)**(4.0/3.0)
-          R = HICE(I) ! HHP / (1 + (CHESTR(I)/CNIEND(I)) ** 1.5 )
-          US2 = GRAVT * R * S ! ICE COVER SHEAR VELOCITY   US2 = TIOUT(I)
-          UNTHETAP = US2 / (GRAVT * UNPSIZE * (1 - ROI))
-
-          IF (UNTHETAP .GT. UNTHETAC) THEN
-              UNQIC(I) = 5.487*(UNTHETAP-UNTHETAC)**1.5*UNPSIZE*VBUN
-          ELSE
-              UNQIC(I) = 0.0
-          END IF
-  20    CONTINUE
-
-        RETURN
-        END SUBROUTINE UNCAPACITY
 !---------------------------------------------------------
 
-        SUBROUTINE UNIFBC
-     &                   (NPOIN,IUQBC,NUQSEC,KUNPD,NUNQP,UNQBC,UNQP,
-     &                    UNQIC,UNVP,UNDTM,IUNDT,MAXFRO)
-
-        IMPLICIT NONE
-        INTEGER, INTENT(INOUT) :: IUNDT
-        INTEGER, INTENT(IN) :: MAXFRO,IUQBC,NUQSEC,NPOIN,NUNQP(MAXFRO),
-     &                         KUNPD(MAXFRO)
-        DOUBLE PRECISION,INTENT(IN) :: UNQIC(NPOIN),UNQBC(MAXFRO,MAXFRO)
-     &                                ,UNDTM(MAXFRO),UNVP(NPOIN)
-        DOUBLE PRECISION,INTENT(OUT) :: UNQP(NPOIN)
-        INTEGER :: I,J,K,NBC
-
-         K = 0
-         DO I = 1,NUQSEC
-                DO J = 1,KUNPD(I)
-                  K = K + 1
-                  NBC = NUNQP(K)
-                  IF(IUQBC.EQ.0) THEN
-                    UNQP(NBC) = UNQIC(NBC)
-                  ELSE
-                    IF(AT.LE.UNDTM(IUNDT+1)) THEN
-                        UNQP(NBC) = UNQBC(IUNDT,J)
-                    ELSE
-  10                    IUNDT = IUNDT + 1
-                        IF(AT.GT.UNDTM(IUNDT+1)) THEN
-                           GOTO 10
-                        ELSE
-                          UNQP(NBC) = UNQBC(IUNDT,J)
-                        ENDIF
-                    ENDIF
-                  ENDIF
-                ENDDO
-
-             IF(UNVP(NBC).GT.0) THEN
-               UNFS(NBC) = UNQP(NBC)/UNVP(NBC)
-             ENDIF
-         ENDDO
-
-        RETURN
-        END SUBROUTINE UNIFBC
-!---------------------------------------------------------
-
-        SUBROUTINE UNDERCOVERTRANSPORT
-     &          (NPOIN,UNVP,UNFS,UNQP,UNTM,CLMP,NELEM,NODE1,NODE2,NODE3,
-     &           A1,A2,A3,B1,B2,B3,UNUXP,UNUYP,
-     &           UNQIC,HUN,HUNMIN,UNFORML,AIRE)
-
-        IMPLICIT NONE
-        INTEGER, INTENT(IN) :: NPOIN,NELEM,NODE1(NELEM),NODE2(NELEM),
-     &                       NODE3(NELEM)
-        DOUBLE PRECISION,INTENT(IN) :: UNVP(NPOIN),UNQP(NPOIN),
-     &                                 CLMP(NPOIN),UNTM,A1(NELEM),
-     &                                 A2(NELEM),A3(NELEM),
-     &                      B1(NELEM),B2(NELEM),B3(NELEM),AIRE(NELEM),
-     &      UNFORML(NPOIN),HUN(NPOIN),UNQIC(NPOIN),HUNMIN
-        DOUBLE PRECISION,INTENT(OUT) :: UNFS(NPOIN),
-     &                                  UNUXP(NPOIN),UNUYP(NPOIN)
-        DOUBLE PRECISION :: UNRK1(NPOIN),UNRK2(NPOIN),UNRK3(NPOIN),
-     &                      UNRK4(NPOIN),UNFSB(NPOIN),UNSUM_RK
-
-        DO I = 1,NPOIN
-          UNFSB(I) = 0.0
-          IF(UNVP(I).GT.0.0) THEN
-            ! BEDLOAD VELOCITY
-              UNFS(I) = UNQP(I)/UNVP(I)
-              ! TRANSPORT RATE/FRAZIL VELOCITY
-          ELSE
-              UNFS(I) = 0.0
-          ENDIF
-
-        ENDDO
-
-        CALL UNDERCOVERTRANSPORTRK4
-     &          (NELEM,NODE1,NODE2,NODE3,A1,A2,A3,B1,B2,B3,UNUXP,UNUYP,
-     &           UNQP,UNQIC,HUN,HUNMIN,UNFORML,UNFSB,AIRE)
-
-        DO 31 I = 1,NPOIN
-          UNRK1(I) = UNFSB(I)*CLMP(I)*UNTM
-!          WRITE(*,'(I6,10F12.6)') I,UNRK1(I),UNFSB(I),UNQP(I),UNFS(I),
-!     &                            UNVP(I)
-          UNFSB(I) = 0.0
-!          UNFS0(I) = UNFS(I) + 0.5*UNRK1_BED(I)
-  31    CONTINUE
-
-        CALL UNDERCOVERTRANSPORTRK4
-     &          (NELEM,NODE1,NODE2,NODE3,A1,A2,A3,B1,B2,B3,UNUXP,UNUYP,
-     &           UNQP,UNQIC,HUN,HUNMIN,UNFORML,UNFSB,AIRE)
-
-        DO 32 I = 1,NPOIN
-          UNRK2(I) = UNFSB(I)*CLMP(I)*UNTM
-          UNFSB(I) = 0.0
-!          UNFS0(I) = UNFS(I) + 0.5*UNRK2_BED(I)
-  32    CONTINUE
-
-        CALL UNDERCOVERTRANSPORTRK4
-     &          (NELEM,NODE1,NODE2,NODE3,A1,A2,A3,B1,B2,B3,UNUXP,UNUYP,
-     &           UNQP,UNQIC,HUN,HUNMIN,UNFORML,UNFSB,AIRE)
-
-        DO 33 I = 1,NPOIN
-          UNRK3(I) = UNFSB(I)*CLMP(I)*UNTM
-          UNFSB(I) = 0.0
-!          UNFS0(I) = UNFS(I) + UNRK3_BED(I)
-  33    CONTINUE
-
-        CALL UNDERCOVERTRANSPORTRK4
-     &          (NELEM,NODE1,NODE2,NODE3,A1,A2,A3,B1,B2,B3,UNUXP,UNUYP,
-     &           UNQP,UNQIC,HUN,HUNMIN,UNFORML,UNFSB,AIRE)
-
-        DO 34 I = 1,NPOIN
-            UNRK4(I) = UNFSB(I)*CLMP(I)*UNTM
-            UNFSB(I) = 0.0
-            UNSUM_RK = UNRK1(I)+2*UNRK2(I)+2*UNRK3(I)
-     &                 +UNRK4(I)
-            UNFS(I) = UNFS(I) + UNSUM_RK/6.0
-  34    CONTINUE
-
-        RETURN
-        END SUBROUTINE UNDERCOVERTRANSPORT
-!---------------------------------------------------------
-
-!---------------------------------------------------------
 
         SUBROUTINE UNDERCOVERTRANSPORTRK4
      &          (NELEM,NODE1,NODE2,NODE3,A1,A2,A3,B1,B2,B3,UNUXP,UNUYP,

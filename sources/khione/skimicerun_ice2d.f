@@ -9,8 +9,8 @@
      & DUDYDVDXT,SIGXX,SIGYY,SIGXY,HYDROPR,NTOTALPARCELS,
      & XFEM,YFEM,ISBORDER,NECODE,NPARSINEL)
 
-       USE DECLARATIONS_RICE2D, ONLY: RHOICE,ROI,ANMAXSKIM,PHI,
-     &                                HI0,VCRSKM,GRAVT,EF,PJ,ANMAX,
+       USE DECLARATIONS_KHIONE, ONLY: RHOICE,ROI,ANFEM0,PHI,
+     &                                THIFEM0,VCRSKM,GRAVT,EF,PJ,ANMAX,
      & XGMIN,YGMIN
        IMPLICIT NONE
        INTEGER,INTENT(IN) :: NPOIN,NELEM,MAXPAR,NODE1(NELEM),
@@ -78,7 +78,7 @@
         VZAVE = (VZ(K1) + VZ(K2) + VZ(K3)) / 3.0
         ANAVE = (ANFEM(K1) + ANFEM(K2) + ANFEM(K3)) / 3.0
 
-        TSKIM0 = HI0
+        TSKIM0 = THIFEM0
          IF(ICEREGION(K1).EQ.2) ICEREGION(K1) = 0
          IF(ICEREGION(K2).EQ.2) ICEREGION(K2) = 0
          IF(ICEREGION(K3).EQ.2) ICEREGION(K3) = 0
@@ -107,9 +107,9 @@
          UPY(KP) = UPY0(KP)
          XP0(KP) = (XFEM(K1)+XFEM(K2)+XFEM(K3))/3.0
          YP0(KP) = (YFEM(K1)+YFEM(K2)+YFEM(K3))/3.0
-         ANP(KP) = ANMAXSKIM  ! USUALLY ANMAXSKIM = 1.0
+         ANP(KP) = ANFEM0  ! USUALLY ANFEM0 = 1.0
          EP(KP) = 1.0 - ANP(KP)
-         UM(KP) = RHOICE * ANMAXSKIM * TSKIM0
+         UM(KP) = RHOICE * ANFEM0 * TSKIM0
          UM0(KP) = UM(KP)
          THIPS(KP) = TSKIM0
          THI0P(KP) = TSKIM0
@@ -130,7 +130,7 @@
          DUDYDVDXT(KP) = 0.
          THIP(KP) = THIPS(KP)
          VE_K0 = 1.0 - SIN(PHI)
-         VE_Q  = (ANP(KP)/ANMAXSKIM)**PJ
+         VE_Q  = (ANP(KP)/ANFEM0)**PJ
          HYDRO_PR = 0.5*(1.0-ROI)*RHOICE*GRAVT*THIP(KP)*VE_Q
          HYDROPR(KP) = HYDRO_PR
          VE_PR = VE_K0 * HYDRO_PR
@@ -141,12 +141,12 @@
          MJ = MJ + 1
        ENDIF
 
-        IF (NPS.GT.0.AND.ANAVE.LT.ANMAXSKIM) THEN
-           DAS(I) = AIRE(I) * (ANMAXSKIM - ANAVE)
+        IF (NPS.GT.0.AND.ANAVE.LT.ANFEM0) THEN
+           DAS(I) = AIRE(I) * (ANFEM0 - ANAVE)
        		  DMS(I) = DAS(I) * TSKIM0 * RHOICE  ! TOTAL SKIM ICE MASS
         END IF                               ! PRODUCED IN CURRENT ELEMENT
 		   		                                 ! TSKIM0 = 0.001 (HI0)
-      ENDIF                                 ! ANMAXSKIM = 1.0 (*.PAR)
+      ENDIF                                 ! ANFEM0 = 1.0 (*.PAR)
   60  CONTINUE
 
       IF (MJ > 0) THEN
@@ -163,7 +163,7 @@
           IF (NPS.GE.1.AND.AWE(NIE).GT.0.0.AND.DMS(NIE).GT.1E-5.
      &    	  AND.ICETYPEE(NIE).EQ.0.AND.ICEREGION(NODE1(NIE)).EQ.2.
      &        AND.ICEREGION(NODE2(NIE)).EQ.2.AND.ICEREGION(NODE3(NIE)).
-     &        EQ.2.AND.ANP(K).LT.ANMAXSKIM) THEN
+     &        EQ.2.AND.ANP(K).LT.ANFEM0) THEN
               AREAP(K) = (PMS(K) + PMF(K)) /
      &              (RHOICE * (THIPS(K) + (1-EF) * THIPF(K)) * ANP(K) )
               DDMI = AREAP(K) * (1.0 - ANP(K)) * DMS(NIE) / AWE(NIE) !(7.5A)
@@ -177,7 +177,7 @@
            IF (AREAP(K)*(1 - ANP(K)).LT.DDAI) THEN
              AREAP(K) = AREAP(K) * ANP(K) + DDAI  ! PARCEL AREA WILL RISE
            END IF
-           ANP(K) = ANMAXSKIM
+           ANP(K) = ANFEM0
            THIPS(K) = PMS(K) / RHOICE / AREAP(K) / ANP(K)
            THIPF(K) = PMF(K) / RHOICE / AREAP(K) / ANP(K) / (1 - EF)
            UM(K) = (PMS(K) + PMF(K)) / AREAP(K)

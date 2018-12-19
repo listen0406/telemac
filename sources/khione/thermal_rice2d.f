@@ -36,9 +36,10 @@
       USE DECLARATIONS_SPECIAL
       USE EXCHANGE_WITH_ATMOSPHERE, ONLY: LEAP,DAYNUM
 
-      USE DECLARATIONS_RICE2D, ONLY: IWEATYPE,XLATEN,Z1,HWA,
-     &  PHID,ALPHSD,ALPHRD,ALSM,ALLM,
+      USE DECLARATIONS_KHIONE, ONLY: IWEATYPE,LH_ICE,Z1,HWA,
+     &  PHID,ALSM,ALLM,
      &  SIO,ETADIR,ALBE,ZH,SGMA,CP,CI,HIA,ALPW,ALP
+      USE METEO_KHIONE, ONLY: ALPHSD,ALPHRD
 !
       IMPLICIT NONE
 !
@@ -233,7 +234,7 @@
         ENDIF
 ! ~~>   SNOW FALL
         IF(IW.EQ.0) THEN
-          PHIP = ASV * (XLATEN + CI * (TWAT - TAIR))
+          PHIP = ASV * (LH_ICE + CI * (TWAT - TAIR))
         ELSE
           PHIP = 0.0
         ENDIF
@@ -303,9 +304,10 @@
 !| IW      |-->|
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_RICE2D, ONLY: IWEATYPE,XLATEN,Z1,HWA,
-     &  PHID,ALPHSD,ALPHRD,ALSM,ALLM,
+      USE DECLARATIONS_KHIONE, ONLY: IWEATYPE,LH_ICE,Z1,HWA,
+     &  PHID,ALSM,ALLM,
      &  SIO,ETADIR,ALBE,ZH,SGMA,CP,CI,HIA,ALPW,ALP
+      USE METEO_KHIONE, ONLY: ALPHSD,ALPHRD
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

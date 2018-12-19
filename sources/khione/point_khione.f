@@ -2,7 +2,7 @@
                      SUBROUTINE POINT_KHIONE
 !                    ***********************
 !
-     &( MESH,IELMX )
+     &( MESH,IELMX,MAXFRO )
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -28,7 +28,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,         INTENT(IN) :: IELMX
+      INTEGER,         INTENT(IN) :: IELMX,MAXFRO
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -103,14 +103,14 @@
 !     ALIAS FOR THE WORKING ARRAYS OF THE BLOCK: TB
 !
 !     FIRST 2 REQUIRED FOR THE CALL TO WRITE_MESH WITHIN OUTPUT_KHIONE
-      T1 =>TB%ADR( 1)%P
-      T2 =>TB%ADR( 2)%P
+      WT1 =>TB%ADR( 1)%P
+      WT2 =>TB%ADR( 2)%P
 !
 !     THESE 4 ARE USED TO COMPUTE VARIOUS ICE COVER ELEVATION
-      T3 =>TB%ADR( 3)%P
-      T4 =>TB%ADR( 4)%P
-      T5 =>TB%ADR( 5)%P
-      T6 =>TB%ADR( 6)%P
+      WT3 =>TB%ADR( 3)%P
+      WT4 =>TB%ADR( 4)%P
+      WT5 =>TB%ADR( 5)%P
+      WT6 =>TB%ADR( 6)%P
 !
 !-----------------------------------------------------------------------
 !
@@ -159,13 +159,13 @@
 !
 !     COMPUTED ELEVATIONS WITHIN PRERES_KHIONE (WATER AND ICE COVER)
 ! 17  EQUIVALENT SURFACE ELEVATION
-      CALL ADDBLO(VARSOR,T3)
+      CALL ADDBLO(VARSOR,WT3)
 ! 18  TOP OF THE ICE COVER
-      CALL ADDBLO(VARSOR,T4)
+      CALL ADDBLO(VARSOR,WT4)
 ! 19  BOTTOM OF THE ICE COVER (ALSO THE FREE SURFACE))
-      CALL ADDBLO(VARSOR,T5)
+      CALL ADDBLO(VARSOR,WT5)
 ! 20  TOTAL ICE THICKNESS
-      CALL ADDBLO(VARSOR,T6)
+      CALL ADDBLO(VARSOR,WT6)
 ! 21  ICE CHARACTERISATION
       CALL ADDBLO(VARSOR,ICETYPE)
 ! 22  DYNAMIC ICE GROWTH AREA AS A FRACTION OF THE NODE AREA
@@ -477,20 +477,20 @@
 
       CALL BIEF_ALLVEC(1,GAMC  , 'GAMC  ',IELMX,1,1,MESH)
       CALL BIEF_ALLVEC(1,GAMA  , 'GAMA  ',IELMX,1,1,MESH)
-!      CALL BIEF_ALLVEC(1,VB , 'VB    ',IELMX,1,1,MESH)  ! DIRECTLY COMPUTED
+      CALL BIEF_ALLVEC(1,VB , 'VB    ',IELMX,1,1,MESH)  ! DIRECTLY COMPUTED
       CALL BIEF_ALLVEC(1,VZ   ,'VZ    ',IELMX,1,1,MESH)
       CALL BIEF_ALLVEC(1,TCR , 'TCR   ',IELMX,1,1,MESH)
-!      CALL BIEF_ALLVEC(1,WS   ,'WS    ',IELMX,1,1,MESH) ! DIRECTLY COMPUTED
+      CALL BIEF_ALLVEC(1,WS   ,'WS    ',IELMX,1,1,MESH) ! DIRECTLY COMPUTED
 
-      CALL BIEF_ALLVEC(1,ZWI   ,'ZWI   ',IELMX,1,1,MESH)
+      CALL BIEF_ALLVEC(1,ZWI  ,'ZWI   ',IELMX,1,1,MESH)
 !
 !     REPLACED
 !     CALL BIEF_ALLVEC(1,CV_F,  'CV_F  ',... => TR%ADR(IND_F)%P
-!     CALL BIEF_ALLVEC(1,DETAX ,'DETAX ',... => DCOVX
-!     CALL BIEF_ALLVEC(1,DETAY ,'DETAY ',... => DCOVY
+      CALL BIEF_ALLVEC(1,DETAX ,'DETAX ',IELMX,1,1,MESH) ! COULD BE DIFFERENT of T2D and DCOVY
+      CALL BIEF_ALLVEC(1,DETAY ,'DETAY ',IELMX,1,1,MESH) ! COULD BE DIFFERENT of T2D and DCOVY
 !
-!     REMOVED
-!     CALL BIEF_ALLVEC(1,THIFEM,'THIFEM',IELMX,1,1,MESH)
+!     
+      CALL BIEF_ALLVEC(1,THIFEM,'THIFEM',IELMX,1,1,MESH)
 !
 !     MOVED TO KHIONE
 !     CALL BIEF_ALLVEC(1,ANFEM, 'ANFEM ',IELMX,1,1,MESH)
