@@ -74,12 +74,15 @@
 /  DROGUES
 /----------------------------------------------------
 /
- MAXIMUM NUMBER OF DROGUES     = 10000
- PRINTOUT PERIOD FOR DROGUES   = 1
- BINARY DROGUES FILE =         './khione_classes_v1.pcl'
+/ MAXIMUM NUMBER OF DROGUES     = 100000
+/ PRINTOUT PERIOD FOR DROGUES   = 1
+/ BINARY DROGUES FILE =         './khione_classes_v2.pcl'
 /
- INITIAL DROGUES SAMPLING DENSITY : 10
- DROGUES INITIAL POSITIONING DATA FILE  : 'initial-parcels.i2s'
+/ ALGAE TRANSPORT MODEL = YES
+/ NUMBER OF ALGAE CLASSES = 1
+/ INITIAL DROGUES SAMPLING DENSITY : 0.1
+/ DROGUES INITIAL POSITIONING DATA FILE  : 'initial-triangle.i2s'
+/ FORMAT OF THE DROGUES POSITIONING DATA FILE   : 'BKASCXYZ'
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
@@ -128,7 +131,7 @@
  WATER QUALITY PROCESS  = 1
 /
  KHIONE STEERING FILE   = 'ice_frazil.cas'
- ICE PROCESSES  = 2
+ ICE PROCESSES  = 22
 /
 /----------------------------------------------------------------------
 /
