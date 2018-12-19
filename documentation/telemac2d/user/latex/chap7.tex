@@ -60,7 +60,7 @@ It should be noted that all the options available when solving the Saint-Venant 
 
 \section{ Numerical schemes}
 
-\subsection{Finite elements} 
+\subsection{Finite elements}
 Finite elements resolution is based on the primitive equations. It is possible to replace the original equations by a generalized wave equation obtained by eliminating the velocity from the continuity equation using a value obtained from the momentum equation. This technique increases calculation speed but has the disadvantage of smoothing the results. The choice between these two options is done using the keyword \telkey{TREATMENT OF THE LINEAR SYSTEM} (default value 1: original equations, 2: wave equation). It is important to stress that choosing option 2 automatically selects a number of other options: use of mass lumping on depth and velocities, and use of explicit velocity diffusion.
  In most cases, option 2 is recommended and offers the optimum in terms of stability and CPU time.
 
@@ -89,26 +89,26 @@ Finite elements resolution is based on the primitive equations. It is possible t
 
 \item [\nonumber]  14: Edge by edge implementation of scheme 4 (will work on tidal flats),
 
-\item [\nonumber] 15: ERIA scheme (will work on tidal flats). 
+\item [\nonumber] 15: ERIA scheme (will work on tidal flats).
 \end{enumerate}
 
  Schemes 3 and 4 on one hand, and 13 and 14 on the other hand, are equal in 2 dimensions (they are not in 3D) and correspond to the so called NERD scheme.
 
  The stability of the N and the PSI scheme (type of advection 4 and 5) is conditioned by a Courant number lower than 1. When using these schemes, \telemac{2D} verifies the Courant number for each point at each time step. If the Courant number is greater than 1, the software will automatically execute intermediate time steps in order to satisfy the stability condition. However, if the number of sub-iterations reaches 200, \telemac{2D} will consider that solving the advection term is no longer possible and the computation is stopped with an appropriate error message printed in the output listing.
 
-The distributive schemes N and PSI have been improved from version 7.0 to deal with time dependent problems. Several options are offered to the user through  
+The distributive schemes N and PSI have been improved from version 7.0 to deal with time dependent problems. Several options are offered to the user through
 the keyword \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES}, which can be set to:
 \begin{enumerate}
 \item[\nonumber] 1 : explicit scheme (default value);
 \item[\nonumber] 2 : first order predictor-corrector scheme;
 \item[\nonumber] 3 : second order predictor-corrector scheme;
 \item[\nonumber] 4 : locally semi-implicit predictor-corrector scheme (for tidal flats): LIPS;
-\end{enumerate} 
+\end{enumerate}
 In addition, the predictor-corrector schemes need an additional parameter which represents the number of iterations for every time-step (or sub-time step) to converge to the solution.
-The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} plays this role and it is useful for unsteady cases. For quasi-steady flows, the number of correction has not a large impact on the solution, so it can be set to 0. On the other hand, for unsteady flows, it is suggested to set the keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}= 2 (at least), which is a good compromise between accuracy and computational time. 
+The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} plays this role and it is useful for unsteady cases. For quasi-steady flows, the number of correction has not a large impact on the solution, so it can be set to 0. On the other hand, for unsteady flows, it is suggested to set the keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}= 2 (at least), which is a good compromise between accuracy and computational time.
 Indeed, increasing the number of corrections the scheme is more accurate but the CPU time rapidly increases.\\
 The keyword \telkey{NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES} can be activated only for locally semi-implicit predictor-corrector schemes. As the keyword mentions, it allows to
-subdivide the time-step given by the user in the steering file, into several sub-steps. Again, it produces an effect on the precision of the scheme and it is convenient to set this keyword in order to have Courant numbers not too large (around 1).  
+subdivide the time-step given by the user in the steering file, into several sub-steps. Again, it produces an effect on the precision of the scheme and it is convenient to set this keyword in order to have Courant numbers not too large (around 1).
 
 \begin{WarningBlock}{Note:}
 \begin{itemize}
@@ -140,13 +140,13 @@ The advection of water depth is not necessary, since the scheme is automatically
 \begin{itemize}
 \item  In version 6.1:
 \begin{lstlisting}[language=bash]
-TREATMENT OF LINEAR SYSTEM = 2 
+TREATMENT OF LINEAR SYSTEM = 2
 IMPLICITATION FOR VELOCITY = 1.0
 \end{lstlisting}
 \item  From version 6.2 on:
 \begin{lstlisting}[language=bash]
-TREATMENT OF LINEAR SYSTEM = 2 
-IMPLICITATION FOR VELOCITY = 1.0 
+TREATMENT OF LINEAR SYSTEM = 2
+IMPLICITATION FOR VELOCITY = 1.0
 IMPLICITATION FOR DEPTH = 1.0
 \end{lstlisting}
 \end{itemize}
@@ -189,9 +189,9 @@ IMPLICITATION FOR DEPTH = 1.0
 
 \item [\nonumber]  5: HLLC (Harten Lax Leer-Contact) scheme. It is one the most frequently used scheme in the literature. It is a first order scheme in time and space,
 
-\item [\nonumber]  6: WAF (Weighted Average Flux) scheme. It is an improvement of the previous scheme. It is a second order scheme in time and space. For more details about this scheme, see \cite{Ata2013}.
+\item [\nonumber]  6: WAF (Weighted Average Flux) scheme. It is an improvement of the previous scheme. It is a second order scheme in time and space. For more details about this scheme, see \cite{Ata2012}.
 \end{enumerate}
- 
+
  The algorithm of finite volume schemes is explicit and means that the Courant number must be limited to 1. It is however recommended to set the keyword \telkey{DESIRED COURANT NUMBER} to 0.9. The variable time step option is then automatically used. \telemac{2D} then adjusts the calculation time step so as to satisfy this Courant number criterion. However, it should be noted that this leads to irregular sampling from the graphic printout file and control listing.
 
  The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default 1.) gives the possibility to improve time integration in order to reach second order. This is obtained by setting the value of this keyword to 0.5.
@@ -199,7 +199,7 @@ IMPLICITATION FOR DEPTH = 1.0
 
 \section{  Solving the Linear system}
 
-This section only concerns finite elements method. 
+This section only concerns finite elements method.
 \subsection{ Solver}
 
  During certain steps, the solver used for solving the systems of equations may be selected by means of the following keywords:
@@ -375,9 +375,9 @@ This section only concerns finite elements method.
 
 \section{ Tidal flats}
 This section mainly concerns finite element schemes, indeed for finite volumes (\telkey{EQUATIONS} = `ST VENANT FV') no specific treatment for tidal flat is required.
-All the options cited hereafter are then useless. 
+All the options cited hereafter are then useless.
 
-\telemac{2D} offers several processing options for tidal flat areas when finite elements schemes are used. 
+\telemac{2D} offers several processing options for tidal flat areas when finite elements schemes are used.
 
  First of all, if the user is sure that the model will contain no tidal flats throughout the simulation; these may be deactivated by assigning NO to the keyword \telkey{TIDAL FLATS} (the default value is YES). This may mean that computational time can be saved.
 
@@ -399,7 +399,7 @@ To model tidal flats, the main keywords involved are:
 \end{enumerate}
 
 
- The treatment of the negative depths can be specified using the keyword \telkey{TREATMENT OF NEGATIVE DEPTHS}. Value 1 (default value) is the previously only option consisting in smoothing the negative depths in a conservative way. The option 2 (since release 6.0) is a flux limitation that ensures strictly positive depths. This must be preferably coupled with the advection schemes able to cope with tidal flats. This option is however recommended when conservative tracers are modelled using distributive schemes (\telkey{SCHEMES FOR ADVECTION OF TRACER} = 4 or 5): it allows to obtain a perfect mass balance. Value 0 means no treatment. 
+ The treatment of the negative depths can be specified using the keyword \telkey{TREATMENT OF NEGATIVE DEPTHS}. Value 1 (default value) is the previously only option consisting in smoothing the negative depths in a conservative way. The option 2 (since release 6.0) is a flux limitation that ensures strictly positive depths. This must be preferably coupled with the advection schemes able to cope with tidal flats. This option is however recommended when conservative tracers are modelled using distributive schemes (\telkey{SCHEMES FOR ADVECTION OF TRACER} = 4 or 5): it allows to obtain a perfect mass balance. Value 0 means no treatment.
 
  The numerical advection scheme (\telkey{TYPE OF ADVECTION}) for tidal flats are:
 \begin{itemize}
