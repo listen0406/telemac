@@ -184,7 +184,7 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
 
    <!-- Plot schemes comparison at Last iteration -->
 
-   <plot1d xref="../doc/img/bathymetry1D" type="v-section" config="together" time="[0]"  deco="figure1d" >
+   <plot1d xref="../img/bathymetry1D" type="v-section" config="together" time="[0]"  deco="figure1d" >
      <layer vars="bottom:line" target="DATA/bathy.csv" deco="deco0"/>
    </plot1d>
 
@@ -474,9 +474,9 @@ def errAnaly(SLs,analyFile, ErrFileName, status) :
 
        </python>
 
-       <errAnaly1 vars="errAnaly([SL1,SL2,SL3,SL4,SL5], 'DATA/analytical.csv', 'errorsSL.dat', 'w')" />
-       <errAnaly2 vars="errAnaly([SL1_2,SL2_2,SL3_2,SL4_2,SL5_2], 'DATA/analytical.csv', 'errorsSL.dat', 'a')" />
-       <errAnaly3 vars="errAnaly([SL1_3,SL2_3,SL3_3,SL4_3,SL5_3], 'DATA/analytical.csv', 'errorsSL.dat', 'a')" />
+       <errAnaly1 vars="errAnaly([SL1,SL2,SL3,SL4,SL5], 'DATA/analytical.csv', '../errorsSL.dat', 'w')" />
+       <errAnaly2 vars="errAnaly([SL1_2,SL2_2,SL3_2,SL4_2,SL5_2], 'DATA/analytical.csv', '../errorsSL.dat', 'a')" />
+       <errAnaly3 vars="errAnaly([SL1_3,SL2_3,SL3_3,SL4_3,SL5_3], 'DATA/analytical.csv', '../errorsSL.dat', 'a')" />
    </cast>
 
    <cast xref="errAnalyP" config="oneofall" type="2d:" time="[-1]" >
@@ -565,7 +565,7 @@ def errAnalyP(SLs,analyFile, disc, ErrFileName) :
     f.write(charColor % RelativeErr[Nschemes-1])
        </python>
 
-       <errAnalyP1 vars="errAnalyP([SL1,SL2,SL3,SL4,SL5], 'DATA/analytical.csv', 10, 'errorsPSL.dat')" />
+       <errAnalyP1 vars="errAnalyP([SL1,SL2,SL3,SL4,SL5], 'DATA/analytical.csv', 10, '../errorsPSL.dat')" />
    </cast>
 
 
@@ -629,7 +629,7 @@ def simuTime(RFOs,P_RFOs,outFile) :
        <P_RFO4 target="vnv_8:T2DRFO" />
        <P_RFO5 target="vnv_10:T2DRFO" />
 
-       <simuTime1 vars="simuTime([RFO1,RFO2,RFO3,RFO4,RFO5], [P_RFO1,P_RFO2,P_RFO3,P_RFO4,P_RFO5] ,'TimesSeqPar_schemes.txt')" />
+       <simuTime1 vars="simuTime([RFO1,RFO2,RFO3,RFO4,RFO5], [P_RFO1,P_RFO2,P_RFO3,P_RFO4,P_RFO5] ,'../TimesSeqPar_schemes.txt')" />
 
    </cast>
 
@@ -711,14 +711,14 @@ def volumeCons(RFOs,outFile) :
        <RFO3 target="vnv_5:T2DRFO" />
        <RFO4 target="vnv_7:T2DRFO" />
        <RFO5 target="vnv_9:T2DRFO" />
-       <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3,RFO4,RFO5],'volErrors_schemes.txt')" />
+       <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3,RFO4,RFO5],'../volErrors_schemes.txt')" />
 
        <P_RFO1 target="vnv_2:T2DRFO" />
        <P_RFO2 target="vnv_4:T2DRFO" />
        <P_RFO3 target="vnv_6:T2DRFO" />
        <P_RFO4 target="vnv_8:T2DRFO" />
        <P_RFO5 target="vnv_10:T2DRFO" />
-       <volumeCons2 vars="volumeCons([P_RFO1,P_RFO2,P_RFO3,P_RFO4,P_RFO5],'volErrors_schemes_Parallel.txt')" />
+       <volumeCons2 vars="volumeCons([P_RFO1,P_RFO2,P_RFO3,P_RFO4,P_RFO5],'../volErrors_schemes_Parallel.txt')" />
 
    </cast>
 
@@ -870,11 +870,11 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
        <!--<myInfo3 vars="nonRegression('NonReg.txt', 'mass-small.txt', 'a', old3, new3 )" /> -->
        <!--<myInfo4 vars="nonRegression('NonReg.txt', 'mass-large.txt', 'a', old4, new4 )" /> -->
        <!-- Sequential VS Parallel -->
-       <myInfo5 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'w', new1, Pnew1 )" />
-       <myInfo6 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'a', new2, Pnew2 )" />
-       <myInfo7 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'a', new3, Pnew3 )" />
-       <myInfo8 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'a', new4, Pnew4 )" />
-       <myInfo9 vars="nonRegression('SeqPar.txt', 'vnv_1/mass.txt', 'a', new5, Pnew5 )" />
+       <myInfo5 vars="nonRegression('../SeqPar.txt', 'vnv_1/mass.txt', 'w', new1, Pnew1 )" />
+       <myInfo6 vars="nonRegression('../SeqPar.txt', 'vnv_1/mass.txt', 'a', new2, Pnew2 )" />
+       <myInfo7 vars="nonRegression('../SeqPar.txt', 'vnv_1/mass.txt', 'a', new3, Pnew3 )" />
+       <myInfo8 vars="nonRegression('../SeqPar.txt', 'vnv_1/mass.txt', 'a', new4, Pnew4 )" />
+       <myInfo9 vars="nonRegression('../SeqPar.txt', 'vnv_1/mass.txt', 'a', new5, Pnew5 )" />
    </cast>
 
 
@@ -921,7 +921,7 @@ def negCheck(Hs,outFile) :
 
        </python>
 
-       <negCheck1 vars="negCheck([H1,H2,H3,H4,H5],'hmins.txt')" />
+       <negCheck1 vars="negCheck([H1,H2,H3,H4,H5],'../hmins.txt')" />
    </cast>
 
    <cast xref="maxCheck" config="oneofall" type="2d:" >
@@ -953,8 +953,8 @@ def maxCheck(Hs,outFile) :
 
        </python>
 
-       <maxCheck1 vars="maxCheck([H1,H2,H3,H4,H5],'hmaxs.txt')" />
-       <maxCheck2 vars="maxCheck([SL1,SL2,SL3,SL4,SL5],'SLmaxs.txt')" />
+       <maxCheck1 vars="maxCheck([H1,H2,H3,H4,H5],'../hmaxs.txt')" />
+       <maxCheck2 vars="maxCheck([SL1,SL2,SL3,SL4,SL5],'../SLmaxs.txt')" />
    </cast>
 
  </validation>

@@ -289,6 +289,931 @@ def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
        <plotHistory2 vars="plotHistory([TV1,TV2,TV3,TV4,TV5,TV6],'V',1.5,1.5,['CHAR','NERD','ERIA','KIN1','HLLC','WAF', 'Analytical'], 'img/V_P1.png')" />
    </cast>
 
+    <!-- Extract on middle line -->
+    <cast xref="save:sl" config="oneofall" time="[0:-1]" >
+      <SL1 vars="free surface:line" extract="(0.;2.)(4.;2.)" type="1d:v-section" target="vnv_1:T2DRES" />
+      <SL2 vars="free surface:line" extract="(0.;2.)(4.;2.)" type="1d:v-section" target="vnv_3:T2DRES" />
+      <SL3 vars="free surface:line" extract="(0.;2.)(4.;2.)" type="1d:v-section" target="vnv_5:T2DRES" />
+      <SL4 vars="free surface:line" extract="(0.;2.)(4.;2.)" type="1d:v-section" target="vnv_7:T2DRES" />
+      <SL5 vars="free surface:line" extract="(0.;2.)(4.;2.)" type="1d:v-section" target="vnv_9:T2DRES" />
+      <SL6 vars="free surface:line" extract="(0.;2.)(4.;2.)" type="1d:v-section" target="vnv_11:T2DRES" />
+      <bottom vars="bottom:line" extract="(0.;2.)(4.;2.)" type="1d:v-section" target="vnv_1:T2DRES" />
+    </cast>
+
+   <cast xref="plotSL" config="oneofall" type="2d:" time="[-1]" >
+       <python>
+def plotSL(SLs,bottom,legend,nt,figName) :
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    nschemes = len(SLs)
+    t = SLs[0].function[2][nt]
+    npoin1d = len(SLs[0].support)
+    x = np.zeros(npoin1d)
+    z = np.zeros(npoin1d)
+    yi= 2.0
+######################### ANALYTICAL SOLUTION###########################
+    def AnalyticalSUV(t,x,y):
+        import math
+        H0 = 0.1
+        a  = 1.0
+        L  = 4.0
+        GR = 9.81
+        OMEGA = math.sqrt(2*GR*H0)/a
+        ETA = 0.5
+        R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
+
+        SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
+        U = -ETA*OMEGA*math.sin(OMEGA*t)
+        V = ETA*OMEGA*math.cos(OMEGA*t)
+        return SL,U,V
+########################################################################
+
+    SL = np.zeros((nschemes,npoin1d))
+    SLanalytical = np.zeros((npoin1d))
+
+    for s in range(nschemes):
+        for i in range(npoin1d):
+            SL[s,i]=SLs[s].values[0][nt][0][i]
+
+    for i in range(npoin1d):
+        x[i] = SLs[0].support[i]
+        z[i] = bottom.values[0][0][0][i]
+        T1,T2,T3 = AnalyticalSUV(t,x[i],yi)
+        SLanalytical[i] = max(T1,z[i])
+
+    ##########################ADIM#################################
+    H0 = 0.1  #Water elevation
+    a = 1.  #Diameter of wet circle
+    L = 4.  #domain length
+
+    z[:] = z[:]/H0
+    x[:] = x[:]/a
+    SLanalytical[:] = SLanalytical[:]/H0
+    for s in range(nschemes):
+        SL[s,:] = SL[s,:]/H0
+
+    ###############################################################
+    clr = ['r','g','y','m','orange','b']
+    fig = plt.figure()
+
+    for s in range(nschemes):
+        plt.plot(x,SL[s,:],clr[s])
+
+    plt.plot(x,z,'k')
+    plt.legend(legend,fontsize = 20, ncol=3, bbox_to_anchor=(1.01, 1.1)) #loc=2 ncol=2
+
+    #FILLING
+    plt.fill_between(x,z,SLanalytical, color="blue", alpha=0.2)
+    zz = np.zeros((len(z)))
+    zz[:] = min(z)
+    plt.fill_between(x,zz,z, color="grey", alpha=0.3)
+    #END OF FILLING
+
+    fig.tight_layout()
+    plt.ylabel("Elevation/H0",fontsize = 26)
+    plt.xlabel("X/a",fontsize = 26)
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
+
+    return [], [], [], []
+
+       </python>
+
+       <plotSL0 vars="plotSL([SL1,SL2,SL3,SL4,SL5,SL6],bottom,['CHAR','NERD','ERIA','KIN1','HLLC','WAF'], 0,'img/SL0.png')" />
+       <plotSL2 vars="plotSL([SL1,SL2,SL3,SL4,SL5,SL6],bottom,['CHAR','NERD','ERIA','KIN1','HLLC','WAF'], 2,'img/SL2.png')" />
+       <plotSL5 vars="plotSL([SL1,SL2,SL3,SL4,SL5,SL6],bottom,['CHAR','NERD','ERIA','KIN1','HLLC','WAF'], 5,'img/SL5.png')" />
+       <plotSL10 vars="plotSL([SL1,SL2,SL3,SL4,SL5,SL6],bottom,['CHAR','NERD','ERIA','KIN1','HLLC','WAF'], 10,'img/SL10.png')" />
+   </cast>
+
+   <!-- Save the variable on all domaine for all times -->
+   <cast xref="save:huv" config="oneofall" time="[0:-1]" >
+      <H1 vars="water depth:map" target="vnv_1:T2DRES" type="2d:"/>
+      <H2 vars="water depth:map" target="vnv_3:T2DRES" type="2d:" />
+      <H3 vars="water depth:map" target="vnv_5:T2DRES" type="2d:" />
+      <H4 vars="water depth:map" target="vnv_7:T2DRES" type="2d:" />
+      <H5 vars="water depth:map" target="vnv_9:T2DRES" type="2d:" />
+      <H6 vars="water depth:map" target="vnv_11:T2DRES" type="2d:" />
+
+      <U1 vars="velocity u:map" target="vnv_1:T2DRES" type="2d:"/>
+      <U2 vars="velocity u:map" target="vnv_3:T2DRES" type="2d:" />
+      <U3 vars="velocity u:map" target="vnv_5:T2DRES" type="2d:" />
+      <U4 vars="velocity u:map" target="vnv_7:T2DRES" type="2d:" />
+      <U5 vars="velocity u:map" target="vnv_9:T2DRES" type="2d:" />
+      <U6 vars="velocity u:map" target="vnv_11:T2DRES" type="2d:" />
+
+      <V1 vars="velocity v:map" target="vnv_1:T2DRES" type="2d:"/>
+      <V2 vars="velocity v:map" target="vnv_3:T2DRES" type="2d:" />
+      <V3 vars="velocity v:map" target="vnv_5:T2DRES" type="2d:" />
+      <V4 vars="velocity v:map" target="vnv_7:T2DRES" type="2d:" />
+      <V5 vars="velocity v:map" target="vnv_9:T2DRES" type="2d:" />
+      <V6 vars="velocity v:map" target="vnv_11:T2DRES" type="2d:" />    *
+
+      <bottomMap vars="bottom:map" target="vnv_11:T2DRES" type="2d:" />
+    </cast>
+
+   <cast xref="plotPosition" config="oneofall" type="2d:" time="[-1]" >
+       <python>
+def plotPosition(Hs,legend, clr, figName):
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    nschemes = len(Hs)
+    t  = Hs[0].time
+    ntimes = len(t)
+    npoin = len(Hs[0].values[0][0])
+    x = Hs[0].support[0]
+    y = Hs[0].support[1]
+
+######################### ANALYTICAL SOLUTION###########################
+    def AnalyticalHUV(t,x,y):
+        import math
+        H0 = 0.1
+        a  = 1.0
+        L  = 4.0
+        GR = 9.81
+        OMEGA = math.sqrt(2*GR*H0)/a
+        ETA = 0.5
+        R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
+        Z = -H0*(1- (R**2)/(a**2))
+
+        SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
+        SL = max(SL,Z)
+        H = max(SL-Z, 0)
+        U = -ETA*OMEGA*math.sin(OMEGA*t)
+        V = ETA*OMEGA*math.cos(OMEGA*t)
+        return H,U,V
+########################################################################
+
+    numericalPositions = np.zeros((nschemes,ntimes, 2))
+    analyticalPositions = np.zeros((ntimes, 2))
+
+
+    a  = 1.0
+    for nt in range(ntimes):
+        analyticalPositions[nt, 0] = x[0]/a
+        analyticalPositions[nt, 1] = y[0]/a
+        T1, T2, T3 = AnalyticalHUV(t[nt],x[0], y[0])
+        Hmax = T1
+        for i in range(npoin):
+            T1, T2, T3 = AnalyticalHUV(t[nt],x[i], y[i])
+            if(Hmax&#60;T1):
+                Hmax = T1
+                analyticalPositions[nt, 0] = x[i]/a
+                analyticalPositions[nt, 1] = y[i]/a
+        Hmax = -10000
+        for s in range(nschemes):
+            numericalPositions[s,nt, 0] = x[0]/a
+            numericalPositions[s,nt, 1] = y[0]/a
+            Hmax = Hs[s].values[nt][0][0]
+            for i in range(npoin):
+                if(Hmax&#60;Hs[s].values[nt][0][i]):
+                    Hmax = Hs[s].values[nt][0][i]
+                    numericalPositions[s,nt, 0] = x[i]/a
+                    numericalPositions[s,nt, 1] = y[i]/a
+
+
+    #clr = ['r','g','y','m','orange','b']
+    markers = ['s','*','o','v','s','*']
+
+    fig = plt.figure()
+
+    for s in range(nschemes):
+        plt.plot(numericalPositions[s,:,0],numericalPositions[s,:,1],clr[s])
+
+
+    plt.plot(analyticalPositions[:,0],analyticalPositions[:,1],'k:')
+    plt.plot(analyticalPositions[0,0],analyticalPositions[0,1],'ko')
+
+    plt.legend(legend,fontsize = 18, ncol=2, loc=0, fancybox=True, framealpha=0.5)
+
+    plt.xlabel("X/a",fontsize = 26)
+    plt.ylabel("Y/a",fontsize = 26)
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
+
+    return [], [], [], []
+
+       </python>
+
+       <plotPosition0 vars="plotPosition([H1],['CHAR', 'Analytical', 'starting point'], ['r'], 'img/track_char.png')" />
+
+       <plotPosition1 vars="plotPosition([H2],['NERD', 'Analytical', 'starting point'], ['g'], 'img/track_nerd.png')" />
+
+       <plotPosition2 vars="plotPosition([H3],['ERIA', 'Analytical', 'starting point'], ['y'], 'img/track_eria.png')" />
+
+       <plotPosition3 vars="plotPosition([H4],['KIN1', 'Analytical', 'starting point'], ['m'], 'img/track_kin1.png')" />
+
+       <plotPosition4 vars="plotPosition([H5],['HLLC', 'Analytical', 'starting point'], ['orange'], 'img/track_hllc.png')" />
+
+       <plotPosition5 vars="plotPosition([H6],['WAF', 'Analytical', 'starting point'], ['b'], 'img/track_waf.png')" />
+
+       <plotPosition6 vars="plotPosition([H1,H2,H3,H4,H5,H6],['CHAR', 'NERD', 'ERIA', 'KIN1', 'HLLC', 'WAF', 'Analytical', 'starting point'], ['r', 'g', 'y', 'm', 'orange', 'b'], 'img/track_all.png')" />
+   </cast>
+
+   <cast xref="errorHUV" config="oneofall" type="2d:" time="[-1]" >
+       <python>
+def errorHUV(Hs,Var,nt,ErrFileName,fileStatus) :
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import codecs
+
+    nschemes = len(Hs)
+    t  = Hs[0].time[nt]
+    npoin = len(Hs[0].values[0][0])
+    x = np.zeros(npoin)
+    y = np.zeros(npoin)
+
+######################### ANALYTICAL SOLUTION###########################
+    def AnalyticalHUV(t,x,y):
+        import math
+        H0 = 0.1
+        a  = 1.0
+        L  = 4.0
+        GR = 9.81
+        OMEGA = math.sqrt(2*GR*H0)/a
+        ETA = 0.5
+        R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
+        Z = -H0*(1- (R**2)/(a**2))
+
+        SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
+        SL = max(SL,Z)
+        H = max(SL-Z, 0)
+        U = -ETA*OMEGA*math.sin(OMEGA*t)
+        V = ETA*OMEGA*math.cos(OMEGA*t)
+        return H,U,V
+########################################################################
+
+    H = np.zeros((nschemes,npoin))
+    Hanalytical = np.zeros((npoin))
+
+    for s in range(nschemes):
+        for i in range(npoin):
+            H[s,i]=Hs[s].values[nt][0][i]
+
+    for i in range(npoin):
+        x[i] = Hs[0].support[0][i]
+        y[i] = Hs[0].support[1][i]
+        T1,T2,T3 = AnalyticalHUV(t,x[i],y[i])
+        if(Var=="H"):
+            Hanalytical[i] = T1
+        if(Var=="U"):
+            Hanalytical[i] = T2
+        if(Var=="V"):
+            Hanalytical[i] = T3
+
+    errL1 = np.zeros((nschemes))
+    errL2 = np.zeros((nschemes))
+    errLinf = np.zeros((nschemes))
+
+    #Denominateurs
+    errL1Denom = np.zeros((nschemes))
+    errL2Denom = np.zeros((nschemes))
+    errLinfDenom = np.zeros((nschemes))
+
+    #Erreur relative
+    errL1Relative = np.zeros((nschemes))
+    errL2Relative = np.zeros((nschemes))
+    errLinfRelative = np.zeros((nschemes))
+
+    for s in range(nschemes):
+        compteur = 0
+        errL1[s] = 0.
+        errL2[s] = 0.
+        errLinf[s] = -100.
+        errL1Denom[s] = 0.
+        errL2Denom[s] = 0.
+        errLinfDenom[s] = -100.
+        for i in range(npoin):
+            errL1[s] += np.abs(Hanalytical[i] - H[s,i])
+            errL2[s] += np.abs(Hanalytical[i] - H[s,i])**2
+            errLinf[s] = max(errLinf[s],np.abs(Hanalytical[i] - H[s,i]))
+
+            #Denominateurs
+            errL1Denom[s] += np.abs(Hanalytical[i])
+            errL2Denom[s] += np.abs(Hanalytical[i])**2
+            errLinfDenom[s] = max(errLinfDenom[s], np.abs(Hanalytical[i]))
+
+        errL1[s] = errL1[s]/npoin
+        errL2[s] = np.sqrt(errL2[s]/npoin)
+
+        errL1Denom[s] = errL1Denom[s]/npoin
+        errL2Denom[s] = np.sqrt(errL2Denom[s]/npoin)
+
+        errL1Relative[s] = errL1[s]/errL1Denom[s]
+        errL2Relative[s] = errL2[s]/errL2Denom[s]
+        errLinfRelative[s] = errLinf[s]/errLinfDenom[s]
+
+
+    ErrFile = codecs.open(ErrFileName, fileStatus, encoding='utf-8')
+    ErrFile.write('%10.3e' % errL2Relative[0])
+    for s in range(1,nschemes-1):
+        ErrFile.write('&amp; %10.3e' % errL2Relative[s])
+    ErrFile.write('&amp; %10.3e \\\\ \n' % errL2Relative[nschemes-1])
+    return [], [], [], []
+
+
+       </python>
+
+       <errorH1 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 1,'ErrNumH.txt','w')" />
+       <errorH2 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 2,'ErrNumH.txt','a')" />
+       <errorH3 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 3,'ErrNumH.txt','a')" />
+       <errorH4 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 4,'ErrNumH.txt','a')" />
+       <errorH5 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 5,'ErrNumH.txt','a')" />
+       <errorH6 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 6,'ErrNumH.txt','a')" />
+       <errorH7 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 7,'ErrNumH.txt','a')" />
+       <errorH8 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 8,'ErrNumH.txt','a')" />
+       <errorH9 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 9,'ErrNumH.txt','a')" />
+       <errorH10 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 10,'ErrNumH.txt','a')" />
+
+       <errorU1 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 1,'ErrNumU.txt','w')" />
+       <errorU2 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 2,'ErrNumU.txt','a')" />
+       <errorU3 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 3,'ErrNumU.txt','a')" />
+       <errorU4 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 4,'ErrNumU.txt','a')" />
+       <errorU5 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 5,'ErrNumU.txt','a')" />
+       <errorU6 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 6,'ErrNumU.txt','a')" />
+       <errorU7 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 7,'ErrNumU.txt','a')" />
+       <errorU8 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 8,'ErrNumU.txt','a')" />
+       <errorU9 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 9,'ErrNumU.txt','a')" />
+       <errorU10 vars="errorHUV([U1,U2,U3,U4,U5,U6],'U', 10,'ErrNumU.txt','a')" />
+
+       <errorV1 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 1,'ErrNumV.txt','w')" />
+       <errorV2 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 2,'ErrNumV.txt','a')" />
+       <errorV3 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 3,'ErrNumV.txt','a')" />
+       <errorV4 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 4,'ErrNumV.txt','a')" />
+       <errorV5 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 5,'ErrNumV.txt','a')" />
+       <errorV6 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 6,'ErrNumV.txt','a')" />
+       <errorV7 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 7,'ErrNumV.txt','a')" />
+       <errorV8 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 8,'ErrNumV.txt','a')" />
+       <errorV9 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 9,'ErrNumV.txt','a')" />
+       <errorV10 vars="errorHUV([V1,V2,V3,V4,V5,V6],'V', 10,'ErrNumV.txt','a')" />
+   </cast>
+
+   <cast xref="plotError" config="oneofall" type="2d:" time="[-1]" >
+       <python>
+def plotError(ErrFileName, legend, figName) :
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import codecs
+
+    nschemes = 6
+    ntimes = 10
+
+    t = np.zeros((ntimes))
+    t[0] = 0.5
+    dtGraph = 0.5
+    for i in range(1,ntimes):
+        t[i] = t[i-1] + dtGraph
+
+    with codecs.open(ErrFileName, 'r', encoding="utf-8") as stringERR:
+        ERR = np.zeros((ntimes,nschemes))
+        for i, line in enumerate(stringERR.readlines()):
+            for j, col in enumerate(line.split()[:-1]):
+                error = float(col.strip("&#38;"))
+                ERR[i,j] = error
+
+    ##########################ADIM#################################
+    H0 = 0.1  #Water elevation
+    a = 1.  #Diameter of wet circle
+    L = 4.  #domain length
+    T = 4.5 #Period
+
+    t[:] = t[:]/T
+
+    ###############################################################
+    clr = ['r','g','y','m','orange','b']
+    fig = plt.figure()
+
+    for s in range(nschemes):
+        plt.plot(t,ERR[:,s],clr[s])
+
+    plt.legend(legend,ncol=3,bbox_to_anchor=(1., 1.), fontsize = 20, fancybox=True, framealpha=0.5)
+
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    plt.xlabel("t/T",fontsize = 26)
+    plt.ylabel("Relative error",fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
+
+    return [], [], [], []
+       </python>
+       <plotErrorH1 vars="plotError('ErrNumH.txt',['CHAR','NERD','ERIA','KIN1','HLLC','WAF'],'img/ErrHTime.png')" />
+       <plotErrorU1 vars="plotError('ErrNumU.txt',['CHAR','NERD','ERIA','KIN1','HLLC','WAF'],'img/ErrUTime.png')" />
+       <plotErrorV1 vars="plotError('ErrNumV.txt',['CHAR','NERD','ERIA','KIN1','HLLC','WAF'],'img/ErrVTime.png')" />
+   </cast>
+
+   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Other Treatments~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+   <cast xref="simuTime" config="oneofall" type="3d:" time="[1]" >
+       <python>
+
+def simuTime(RFOs,P_RFOs,outFile) :
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import codecs
+
+    Nschemes =  len(RFOs)
+    SeqTime = []
+    ParTime = []
+    fSeq = []
+    fPar = []
+    for ff in range(Nschemes):
+        if(RFOs[ff]==''):
+            fSeq.append('')
+        else:
+            fSeq.append(codecs.open(RFOs[ff],"r",encoding='utf-8'))
+        if(P_RFOs[ff]==''):
+            fPar.append('')
+        else:
+            fPar.append(codecs.open(P_RFOs[ff],"r",encoding='utf-8'))
+
+    for ff in range(Nschemes):
+        if(fSeq[ff]==''):
+            SeqTime.append('-')
+        else:
+            for line in fSeq[ff]:
+                if(line.startswith(" ELAPSE")):
+                    SeqTime.append(line.split(":")[-1])
+            fSeq[ff].close()
+
+        if(fPar[ff]==''):
+            ParTime.append('-')
+        else:
+            for line in fPar[ff]:
+                if(line.startswith(" ELAPSE")):
+                    ParTime.append(line.split(":")[-1])
+
+            fPar[ff].close()
+
+
+    #Write in Out file
+    f = codecs.open(outFile,"w",encoding='utf-8')
+
+    f.write(SeqTime[0].split("H")[-1])
+    for n in range(1,Nschemes-1):
+        f.write('&amp; ' + (SeqTime[n].split("H")[-1]))
+    f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
+
+
+    f.write(ParTime[0].split("H")[-1])
+    for n in range(1,Nschemes-1):
+        f.write('&amp; ' + (ParTime[n].split("H")[-1]))
+    f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
+
+    f.close
+    return [], [], [], []
+
+
+       </python>
+
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
+       <RFO6 target="vnv_11:T2DRFO" />
+
+       <P_RFO1 target="vnv_2:T2DRFO" />
+       <P_RFO2 target="vnv_4:T2DRFO" />
+       <P_RFO3 target="vnv_6:T2DRFO" />
+       <P_RFO4 target="vnv_8:T2DRFO" />
+       <P_RFO5 target="vnv_10:T2DRFO" />
+       <simuTime1 vars="simuTime([RFO1,RFO2,RFO3,RFO4,RFO5,RFO6],[P_RFO1,P_RFO2,P_RFO3,P_RFO4,P_RFO5,''],'TimesSeqPar_schemes.txt')" />
+
+   </cast>
+
+   <!-- Save one var at specific time -->
+    <cast xref="save:v2" config="oneofall" time="[10]" type="3d:">
+      <analy vars="water depth:map" target="analytical.slf" />
+      <new1 vars="water depth:map" target="vnv_1:T2DRES" />
+      <new2 vars="water depth:map" target="vnv_3:T2DRES" />
+      <new3 vars="water depth:map" target="vnv_5:T2DRES" />
+      <new4 vars="water depth:map" target="vnv_7:T2DRES" />
+      <new5 vars="water depth:map" target="vnv_9:T2DRES" />
+      <Pnew1 vars="water depth:map" target="vnv_2:T2DRES" />
+      <Pnew2 vars="water depth:map" target="vnv_4:T2DRES" />
+      <Pnew3 vars="water depth:map" target="vnv_6:T2DRES" />
+      <Pnew4 vars="water depth:map" target="vnv_8:T2DRES" />
+      <Pnew5 vars="water depth:map" target="vnv_10:T2DRES" />
+    </cast>
+
+   <cast xref="nonRegression" config="oneofall" type="2d:" time="[1]" >
+       <python>
+
+def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import math
+    import codecs
+
+    masses = np.genfromtxt(massFile)
+    npoin = len(newVar.values[0][0])
+    errL1 = 0.
+    errL2 = 0.
+    errLinf = -100.
+
+    #Denominateurs
+    errL1Denom = 0.
+    errL2Denom = 0.
+    errLinfDenom = 0.
+
+    #Masse
+    masseSum = 0.
+
+    for i in range(npoin):
+        errL1 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])*masses[i]
+        errL2 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])**2*masses[i]
+        errLinf = max(errLinf, abs(oldVar.values[0][0][i] - newVar.values[0][0][i]))
+
+        #Denominateurs
+        errL1Denom += np.abs(oldVar.values[0][0][i])*masses[i]
+        errL2Denom += np.abs(oldVar.values[0][0][i])**2*masses[i]
+        errLinfDenom = max(errLinfDenom, abs(oldVar.values[0][0][i]))
+
+        #MASSE
+        masseSum+= masses[i]
+
+    errL1 = errL1/masseSum
+    errL2 = np.sqrt(errL2/masseSum)
+
+    errL1Denom = errL1Denom/masseSum
+    errL2Denom = np.sqrt(errL2Denom/masseSum)
+
+    errL1Relative = errL1/errL1Denom
+    errL2Relative = errL2/errL2Denom
+    errLinfRelative = errLinf/errLinfDenom
+
+    ErrFile = codecs.open(ErrFileName, fileStatus, encoding='utf-8')
+    ErrFile.write('%10.3e' % errL1Relative)
+    ErrFile.write('&amp; %10.3e' % errL2Relative)
+    ErrFile.write('&amp; %10.3e \\\\ \n' % errLinfRelative)
+    return [], [], [], []
+
+
+       </python>
+       <!-- Old VS New -->
+       <!--<myInfo1 vars="nonRegression('NonReg.txt', 'mass-small.txt', 'w', old1, new1 )" />-->
+       <!--<myInfo2 vars="nonRegression('NonReg.txt', 'mass-small.txt', 'a', old2, new2 )" /> -->
+       <!--<myInfo3 vars="nonRegression('NonReg.txt', 'mass-small.txt', 'a', old3, new3 )" /> -->
+       <!--<myInfo4 vars="nonRegression('NonReg.txt', 'mass-large.txt', 'a', old4, new4 )" /> -->
+       <!-- Sequential VS Parallel -->
+       <myInfo5 vars="nonRegression('SeqPar.txt', 'mass.txt', 'w', new1, Pnew1 )" />
+       <myInfo6 vars="nonRegression('SeqPar.txt', 'mass.txt', 'a', new2, Pnew2 )" />
+       <myInfo7 vars="nonRegression('SeqPar.txt', 'mass.txt', 'a', new3, Pnew3 )" />
+       <myInfo8 vars="nonRegression('SeqPar.txt', 'mass.txt', 'a', new4, Pnew4 )" />
+       <myInfo9 vars="nonRegression('SeqPar.txt', 'mass.txt', 'a', new5, Pnew5 )" />
+
+       <!-- Another way to compare to analytical result -->
+<!--       <myInfo55 vars="nonRegression('NumAnaly.txt', 'mass.txt', 'w', analy, new1 )" />
+       <myInfo65 vars="nonRegression('NumAnaly.txt', 'mass.txt', 'a', analy, new2 )" />
+       <myInfo75 vars="nonRegression('NumAnaly.txt', 'mass.txt', 'a', analy, new3 )" />
+       <myInfo85 vars="nonRegression('NumAnaly.txt', 'mass.txt', 'a', analy, new4 )" />
+       <myInfo95 vars="nonRegression('NumAnaly.txt', 'mass.txt', 'a', analy, new5 )" />  -->
+   </cast>
+
+   <cast xref="VolumeCons" config="oneofall" type="2d:" time="[1]" >
+       <python>
+
+def volumeCons(RFOs,outFile) :
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import codecs
+
+    Nschemes = len(RFOs)
+    Ntimes = 21
+    Times = []
+    Volumes = []
+    RelativeErr = np.zeros((Nschemes))
+    VolumeLost = np.zeros((Nschemes))
+    fIn = []
+    for ff in range(Nschemes):
+        fIn.append(codecs.open(RFOs[ff],"r",encoding='utf-8'))
+
+    for ff in range(Nschemes):
+        startSave = 0
+        while(startSave == 0):
+            line=fIn[ff].readline()
+            if(line.startswith(" VOLUMES")):
+                startSave = 1
+
+        line = fIn[ff].readline()
+        Volumes.append([])
+        while(line.startswith("TIME")):
+            dataString = line.split()
+            volumeString = dataString[-2]
+            Volumes[ff].append(float(volumeString))
+            line = fIn[ff].readline()
+
+        VolumeLost[ff] = float(line.split()[-1])
+
+        line = fIn[ff].readline()
+        RelativeErr[ff] = float(line.split()[-1])
+
+        fIn[ff].close()
+
+    #Write in Out file
+    f = codecs.open(outFile,"w",encoding='utf-8')
+
+    f.write('%.2E ' % (VolumeLost[0]))
+    for n in range(1,Nschemes-1):
+        f.write('&amp; %.2E ' % (VolumeLost[n]))
+    f.write('&amp; %.2E \\\\ \n' % (VolumeLost[Nschemes-1]))
+
+    #WRITE RELATIVE ERRORS COLORED
+    if(RelativeErr[0]&#60;0):
+        charColor = '{\color{red} %.2E}'
+    else:
+        charColor = '{\color{blue} %.2E}'
+    f.write(charColor % RelativeErr[0])
+
+    for n in range(1,Nschemes-1):
+        if(RelativeErr[n]&#60;0):
+            charColor = '&amp; {\color{red} %.2E}'
+        else:
+            charColor = '&amp; {\color{blue} %.2E}'
+        f.write(charColor % RelativeErr[n])
+
+    if(RelativeErr[Nschemes-1]&#60;0):
+        charColor = '&amp; {\color{red} %.2E} \n'
+    else:
+        charColor = '&amp; {\color{blue} %.2E} \n'
+    f.write(charColor % RelativeErr[Nschemes-1])
+
+    f.close
+    return [], [], [], []
+
+
+       </python>
+
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
+       <RFO6 target="vnv_11:T2DRFO" />
+       <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3,RFO4,RFO5,RFO6],'volErrors_schemes.txt')" />
+
+   </cast>
+
+   <cast xref="VolTime" config="oneofall" type="2d:" time="[1]" >
+       <python>
+
+def VolTime(RFOs,legend,figName) :
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import codecs
+
+    nschemes = len(RFOs)
+
+    #PARAM
+    ntimes = 20
+    t = np.zeros((ntimes))
+    t[0] = 0.
+    dtGraph = 0.5
+    for i in range(1,ntimes):
+        t[i] = t[i-1] + dtGraph
+
+    Volumes = np.zeros((ntimes,nschemes))
+    fIn = []
+    for ff in range(nschemes):
+        fIn.append(codecs.open(RFOs[ff],"r",encoding='utf-8'))
+
+    for ff in range(nschemes):
+        startSave = 0
+        while(startSave == 0):
+            line=fIn[ff].readline()
+            if(line.startswith(" VOLUMES")):
+                startSave = 1
+
+        for i in range(ntimes):
+            line = fIn[ff].readline()
+            dataString = line.split()
+            volumeString = dataString[-2]
+            Volumes[i,ff] = float(volumeString)
+
+        fIn[ff].close()
+
+    ##########################ADIM#################################
+    H0 = 0.1  #Water elevation
+    a = 1.  #Diameter of wet circle
+    L = 4.  #domain length
+    T = 4.5 #Period
+
+    t[:] = t[:]/T
+    for ff in range(nschemes):
+        Volumes[:,ff] = Volumes[:,ff]/Volumes[0,ff]
+    ###############################################################
+
+    clr = ['r','g','y','m','orange','b']
+    fig = plt.figure()
+
+    for s in range(nschemes):
+        plt.plot(t,Volumes[:,s],clr[s])
+
+    plt.legend(legend, fontsize=26, ncol=2, loc=0, fancybox=True, framealpha=0.5)
+    plt.xlabel("t/T",fontsize = 26)
+    plt.ylim(0.99,1.01)
+    plt.ylabel("Volume / Initial Volume",fontsize = 26)
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
+
+    return [], [], [], []
+
+       </python>
+
+       <RFO1 target="vnv_1:T2DRFO" />
+       <RFO2 target="vnv_3:T2DRFO" />
+       <RFO3 target="vnv_5:T2DRFO" />
+       <RFO4 target="vnv_7:T2DRFO" />
+       <RFO5 target="vnv_9:T2DRFO" />
+       <RFO6 target="vnv_11:T2DRFO" />
+       <VolTime1 vars="VolTime([RFO1,RFO2,RFO3,RFO4,RFO5,RFO6],['CHAR','NERD','ERIA','KIN1','HLLC','WAF'],'img/VolTime.png')" />
+
+   </cast>
+
+   <cast xref="EnergyTime" config="oneofall" type="2d:" time="[1]" >
+       <python>
+
+def EnergyTime(filesNames, legend, figName, EnergyType) :
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import math
+
+    ##########################################################
+    ###                      FILE PATH                     ###
+    ##########################################################
+    def givePath(fileName):
+        from os import environ, path
+        from os import sep
+
+        targetFile = fileName.split(':')
+        targetPath = path.join(environ['HOMETEL'],'examples','telemac2d',
+                               'thacker',targetFile[0],environ['USETELCFG'],
+                               targetFile[1])
+
+        return targetPath
+    ##########################################################
+    nschemes = len(filesNames)
+
+    Energy = []
+    t = []
+    RHO = 1000
+
+    for ff in range(nschemes):
+        t.append(np.genfromtxt(givePath(filesNames[ff]))[:,0])
+        ntimes = len(t[ff])
+        Energy.append(np.zeros((ntimes)))
+        temp = np.genfromtxt(givePath(filesNames[ff]))
+        for i in range(ntimes):
+            if(EnergyType == "Kinetic"):
+                Energy[ff][i] = temp[i,1]*RHO
+            elif(EnergyType == "Potential"):
+                Energy[ff][i] = temp[i,2]*RHO
+            elif(EnergyType == "Mechanical"):
+                Energy[ff][i] = temp[i,3]*RHO
+
+
+    ##########################ADIM#################################
+    H0 = 0.1  #Water elevation
+    a = 1.  #Diameter of wet circle
+    L = 4.  #domain length
+    T = 4.5 #Period
+
+    #Reference velocity
+    GR = 9.81
+    OMEGA = math.sqrt(2*GR*H0)/a
+    ETA = 0.5
+    U0 = ETA*OMEGA
+    rho = 1000
+    denomAdimEnergy = rho*(H0**3)*(U0**2)
+
+    for ff in range(nschemes):
+        t[ff] = t[ff]/T
+        Energy[ff] = Energy[ff]/denomAdimEnergy
+    ###############################################################
+
+    ###########################PLOT###########################
+    if(EnergyType == "Kinetic"):
+        figTitle = r"$E_c/(\rho_{water} \times U_0^2 \times H_0^3)$"
+    elif(EnergyType == "Potential"):
+        figTitle = r"$E_p/(\rho_{water} \times U_0^2 \times H_0^3)$"
+    elif(EnergyType == "Mechanical"):
+        figTitle = r"$E_m/(\rho_{water} \times U_0^2 \times H_0^3)$"
+
+    clr = ['r','g','y','m','orange','b']
+    fig = plt.figure()
+
+    fig = plt.figure()
+    for s in range(nschemes):
+        plt.plot(t[s],Energy[s],clr[s])
+
+    plt.legend(legend,loc=0, ncol=2,fontsize = 26, fancybox=True, framealpha=0.5) #loc=2 ncol=2
+    plt.xlabel("t/T",fontsize = 26)
+    plt.ylabel(figTitle,fontsize = 26)
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
+    ##########################################################
+
+    return [], [], [], []
+
+       </python>
+
+       <EnergyTime1 vars="EnergyTime(['vnv_1:energie.txt','vnv_3:energie.txt','vnv_5:energie.txt','vnv_7:energie.txt','vnv_9:energie.txt','vnv_11:energie.txt'],['CHAR','NERD','ERIA','KIN1','HLLC','WAF'],'img/KineticETime.png', 'Kinetic')" />
+       <EnergyTime2 vars="EnergyTime(['vnv_1:energie.txt','vnv_3:energie.txt','vnv_5:energie.txt','vnv_7:energie.txt','vnv_9:energie.txt','vnv_11:energie.txt'],['CHAR','NERD','ERIA','KIN1','HLLC','WAF'],'img/PotentialETime.png', 'Potential')" />
+       <EnergyTime3 vars="EnergyTime(['vnv_1:energie.txt','vnv_3:energie.txt','vnv_5:energie.txt','vnv_7:energie.txt','vnv_9:energie.txt','vnv_11:energie.txt'],['CHAR','NERD','ERIA','KIN1','HLLC','WAF'],'img/MechanicalETime.png', 'Mechanical')" />
+
+   </cast>
+
+   <cast xref="negCheck" config="oneofall" type="2d:" >
+       <python>
+def negCheck(Hs,outFile) :
+    import numpy as np
+    import codecs
+    import matplotlib.pyplot as plt
+
+    nschemes=len(Hs)
+    ntimes=len(Hs[0].time)
+    mins = np.zeros((nschemes))
+    tempMins= np.zeros((nschemes,ntimes))
+
+    for t in range(ntimes):
+        for s in range(nschemes):
+            tempMins[s,t] = min(Hs[s].values[t][0])
+
+    for s in range(nschemes):
+        mins[s] = min(tempMins[s,:])
+
+    #Write in Out file
+    f = codecs.open(outFile,"w",encoding='utf-8')
+    f.write('%.2E ' % (mins[0]))
+    for s in range(1,nschemes-1):
+        f.write('&amp; %.2E ' % (mins[s]))
+    f.write('&amp; %.2E \\\\ \n' % (mins[nschemes-1]))
+
+    return [], [], [], []
+
+       </python>
+
+       <negCheck1 vars="negCheck([H1,H2,H3,H4,H5,H6],'hmins.txt')" />
+   </cast>
+
+   <cast xref="maxCheck" config="oneofall" type="2d:" >
+       <python>
+def maxCheck(Hs,outFile) :
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import codecs
+
+    nschemes=len(Hs)
+    ntimes=len(Hs[0].time)
+    maxs = np.zeros((nschemes))
+    tempMaxs= np.zeros((nschemes,ntimes))
+
+    for t in range(ntimes):
+        for s in range(nschemes):
+            tempMaxs[s,t] = max(Hs[s].values[t][0])
+
+    for s in range(nschemes):
+        maxs[s] = max(tempMaxs[s,:])
+
+    #Write in Out file
+    f = codecs.open(outFile,"w",encoding='utf-8')
+    f.write('%.2E ' % (maxs[0]))
+    for s in range(1,nschemes-1):
+        f.write('&amp; %.2E ' % (maxs[s]))
+    f.write('&amp; %.2E \\\\ \n' % (maxs[nschemes-1]))
+
+    return [], [], [], []
+
+       </python>
+       <maxCheck1 vars="maxCheck([H1,H2,H3,H4,H5,H6],'hmaxs.txt')" />
+   </cast>
    <cast xref="dump_analytical_solution" config="oneofall" type="2d:" time="[0:-1]" >
        <python>
 def dump_analytical_solution(file,x,y):
@@ -349,6 +1274,101 @@ def dump_analytical_solution(file,x,y):
       <layer vars="water depth:line" target="vnv_11:T2DRES" extract="(1.5;1.5)" deco="deco6"/>
       <layer vars=":line" target="analytical_solution.csv" deco="deco7"/>
    </plot>
+   <!--Water Depth NERD ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <plot2d xref="img/WD0_nerd" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" deco="Mesh">
+     <layer vars="water depth:map" target="vnv_3:T2DRES"    config="oneofall" time="[0]" deco="BAR_WD"  />
+   </plot2d>
+   <plot2d xref="img/WD1_nerd" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_3:T2DRES"    config="oneofall" time="[1]" deco="BAR_WD"  />
+   </plot2d>
+   <plot2d xref="img/WD2_nerd" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_3:T2DRES"    config="oneofall" time="[2]" deco="BAR_WD"  />
+   </plot2d>
+   <plot2d xref="img/WD3_nerd" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_3:T2DRES"    config="oneofall" time="[3]" deco="BAR_WD"  />
+   </plot2d>
+   <plot2d xref="img/WD9_nerd" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_3:T2DRES"    config="oneofall" time="[9]" deco="BAR_WD"  />
+   </plot2d>
+
+   <!--Water Depth all schemes~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <plot2d xref="img/WD9_char" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_1:T2DRES"    config="oneofall" time="[9]" deco="BAR_WD"  />
+   </plot2d>
+   <plot2d xref="img/WD9_eria" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_5:T2DRES"    config="oneofall" time="[9]" deco="BAR_WD"  />
+   </plot2d>
+   <plot2d xref="img/WD9_kin1" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_7:T2DRES"    config="oneofall" time="[9]" deco="BAR_WD"  />
+   </plot2d>
+   <plot2d xref="img/WD9_hllc" size="(20;5)" set="title('Water Depth [m], fontsize=24')" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_9:T2DRES"    config="oneofall" time="[9]" deco="BAR_WD"  />
+   </plot2d>
+   <plot2d xref="img/WD9_waf" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_11:T2DRES"    config="oneofall" time="[9]" deco="BAR_WD"  />
+   </plot2d>
+
+   <!--Velocity Arrows NERD ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+   <plot2d xref="img/arrows0_nerd" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)" deco="Mesh"  >
+     <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[0]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="vnv_3:T2DRES" config="oneofall" time="[0]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+   <plot2d xref="img/arrows1_nerd" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)" deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[1]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="vnv_3:T2DRES" config="oneofall" time="[1]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+   <plot2d xref="img/arrows2_nerd" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)"  deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[2]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="vnv_3:T2DRES" config="oneofall" time="[2]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+   <plot2d xref="img/arrows3_nerd" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)" deco="Mesh"  >
+     <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[3]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="vnv_3:T2DRES" config="oneofall" time="[3]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+   <plot2d xref="img/arrows4_nerd" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)"  deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[4]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="vnv_3:T2DRES" config="oneofall" time="[4]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+      <!--Velocity Arrows all schemes  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <plot2d xref="img/arrows9_char" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)"  deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_1:T2DRES" config="oneofall" time="[9]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="vnv_1:T2DRES" config="oneofall" time="[9]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+   <plot2d xref="img/arrows9_nerd" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)" deco="Mesh"  >
+     <layer vars="water depth:map" target="vnv_3:T2DRES" config="oneofall" time="[9]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="vnv_3:T2DRES" config="oneofall" time="[9]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+   <plot2d xref="img/arrows9_hllc" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)"  deco="Mesh" >
+     <layer vars="water depth:map" target="vnv_9:T2DRES" config="oneofall" time="[9]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="vnv_9:T2DRES" config="oneofall" time="[9]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+   <plot2d xref="img/arrows9_analytical" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)"  deco="Mesh" >
+     <layer vars="water depth:map" target="analytical.slf" config="oneofall" time="[9]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="analytical.slf" config="oneofall" time="[9]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+
+   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Analytical 2D PLOT ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+   <plot2d xref="img/arrows1_analytical" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=24)"  deco="Mesh" >
+     <layer vars="water depth:map" target="analytical.slf" config="oneofall" time="[1]"  deco="WD_GREY"/>
+     <layer vars="velocity:arrow" target="analytical.slf" config="oneofall" time="[1]" deco="BAR_V" sample="(0;0.0)(4.0;4.0){10;10}" />
+   </plot2d>
+
+   <plot2d xref="img/WD9_analytical" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" >
+     <layer vars="water depth:map" target="analytical.slf"    config="oneofall" time="[9]" deco="BAR_WD"  />
+   </plot2d>
 
    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ THE END  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
