@@ -936,7 +936,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF( .NOT.FOUND ) THEN
+      IF( .NOT.FOUND .AND. ( NDRG_CLSS.GT.0 .OR. NICE_CLSS.GT.0 ) ) THEN
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CONDIN_DROGUES'
         CALL CONDIN_DROGUES
