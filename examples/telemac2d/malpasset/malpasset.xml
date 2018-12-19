@@ -223,7 +223,7 @@ if path.exists( path.join(getcwd(),'vnv_7','mass.txt') ):
       <v20 vars=":map" target="f2d_malpasset-char.slf" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v21,[13.,10.,7.,7.,1.E-15])" />
+         fail="checkval(v21,[13.,15.,8.,8.,1.E-15])" />
    </cast>
    <cast xref="ref-6" config="oneofall" time="[-1]" type="2d:">
       <v22 vars=":map" target="vnv_6:T2DRES" />
