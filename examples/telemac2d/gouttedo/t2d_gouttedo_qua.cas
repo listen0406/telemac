@@ -9,7 +9,7 @@ RESULTS FILE             : r2d_gouttedo_qua.slf
 /----------------------------------------------------------------------
 /                     OPTIONS GENERALES
 /----------------------------------------------------------------------
-TITLE = 'TELEMAC 2D : DROPLET IN A BASIN'
+TITLE = 'TELEMAC 2D: DROPLET IN A BASIN'
 COMPUTATION CONTINUED : NO
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,T*'
 TIME STEP = 0.04
@@ -39,9 +39,3 @@ SUPG OPTION         : 0;2
 DISCRETIZATIONS IN SPACE: 13;11
 MATRIX STORAGE : 3
 MATRIX-VECTOR PRODUCT : 1
-/ POUR EQUATION D'ONDE :
-/ TRAITEMENT DU SYSTEME LINEAIRE : 2 SOLVEUR : 1
-/ FORME DE LA CONVECTION:1;5
-/----------------------------------------------------------------------
-ORIGINAL DATE OF TIME  : 1997; 2;21
-ORIGINAL HOUR OF TIME :   10;21;30
