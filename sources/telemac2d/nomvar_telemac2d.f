@@ -357,7 +357,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     FOURIER ANALYSES
+!     FOURIER ANALYSIS
 !
       IF(NPERIAF.GT.0) THEN
         DO I=1,NPERIAF
