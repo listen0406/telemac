@@ -17,6 +17,9 @@ Release V8P0R0 (19/12/2018)
   - LAW OF BOTTOM FRICTION = 0 (rather than 2, Chezy law),
   - ACCURACY FOR DIFFUSION OF TRACERS = 1.E-8 (rather than 1.E-6),
   - COEFFICIENT OF WIND INFLUENCE = 1.55E-6 (rather than 0.).
+- TELEMAC-3D: fix the uncorrect reading of private arrays when present in the GEOMETRY FILE (bug since V7P2).
+- TELEMAC-3D: fix the reading of the binary boundary data file.
+- TELEMAC-3D with AED2 coupling: partial fixes (wrong loops to sweep arrays, computation of the real number of the bottom layer...).
 - SISYPHE: Implementation of the Wilcock and Crowe formula for sediment closure relationship
 - SISYPHE: Add new test case (WC_BOMC4) to validate the Wilcock and Crowe formula; including python scripts. This test case also illustrates how to recirculate sediment in a straight channel (typically used in experimental flumes).
 - SISYPHE: Add new section in documentation plus several improvements
