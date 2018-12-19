@@ -164,6 +164,7 @@
 !
 !       1) PARALLEL WRITE UP
 !
+        NFLOTG = NFLOT
         NFLOTG = P_ISUM(NFLOT)
         IF( NFLOTG.GT.0 ) THEN
 !
