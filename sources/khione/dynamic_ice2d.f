@@ -21,18 +21,18 @@
 !| WINDX,WINDY    |-->|
 !| PLUIE          |-->|
 !| MESH           |-->|
-!| MAXFRO         |-->| 
-!| MARDAT,MARTIM  |-->| 
-!| NPOIN          |-->| 
-!| NELEM,NELMAX   |-->| 
-!| CHESTR         |-->| 
-!| U              |-->| 
-!| V              |-->| 
+!| MAXFRO         |-->|
+!| MARDAT,MARTIM  |-->|
+!| NPOIN          |-->|
+!| NELEM,NELMAX   |-->|
+!| CHESTR         |-->|
+!| U              |-->|
+!| V              |-->|
 !| H              |-->|
-!| X,Y            |-->| 
+!| X,Y            |-->|
 !| INDT          |-->| INDEX OF TEMPERATURE IN TRACER TABLE
-!| T              |-->| TABLE OF ALL TRACERS (TEMPERATURE,FRAZIL,ETC.) 
-!| T1,T2,T3       |<->| WORKING ARRAYS 
+!| T              |-->| TABLE OF ALL TRACERS (TEMPERATURE,FRAZIL,ETC.)
+!| T1,T2,T3       |<->| WORKING ARRAYS
 !| ZF             |-->| BATHYMTRY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -74,7 +74,7 @@
 !     RECUPERATE FRAZIL CONCENTRATION PUT IN T3
       CALL OS('X=Y     ',X=T3     ,Y=T%ADR(IND_F)%P)
 !     SOME CONSTRAINTS IN CASE OF SMALL WATER DEPTH
-!     RA: NOT NECESSARY FOR TELEMAC.CHECK WILL BE DONE 
+!     RA: NOT NECESSARY FOR TELEMAC.CHECK WILL BE DONE
 !         CASE BY CASE WITHIN SUBROUTINES
 !      DO I=1,NPOIN
 !        IF(H(I).LE.1.D-5)THEN
@@ -83,9 +83,17 @@
 !        ENDIF
 !      ENDDO
 !
-!     UNDERCOVER TRANSPORT
 !
-      IF(IUNDERCOVERSWITCH.AND.AT.GT.(TUNBG+TINUN))THEN
+!=======================================================================
+!
+!     13 - UNDER COVER TRANSPORT
+!
+!-----------------------------------------------------------------------
+!
+      IF( INT(ICEPROCESS/13)*13 .EQ. ICEPROCESS ) THEN
+!
+      IF( AT.GT.(TUNBG+TINUN) )THEN
+!      IF(IUNDERCOVERSWITCH.AND.AT.GT.(TUNBG+TINUN))THEN
 !
         IF(DEBUG.GT.0)WRITE(LU,*) 'BEGIN UNDERCOVERTRANSPORT_ICE2D'
         DO I = 1,IUND
@@ -100,14 +108,21 @@
         ENDDO
         IF(DEBUG.GT.0)WRITE(LU,*) 'BACK FROM UNDERCOVERTRANSPORT_ICE2D'
       ENDIF
-! 
-!    END OF UNDERCOVER TRANSPORT
 !
-
-
-
-
-      IF(.NOT.ICEDYNAMICS) RETURN
+!     END OF UNDERCOVER TRANSPORT
+!
+      ENDIF
+!
+!
+!=======================================================================
+!
+!     11 - ICE COVER TRANSPORT
+!
+!-----------------------------------------------------------------------
+!
+      IF( INT(ICEPROCESS/11)*11 .EQ. ICEPROCESS ) THEN
+!
+!      IF(.NOT.ICEDYNAMICS) RETURN
 
 !      WRITE(LU,*) 'CHECK ICE DYNAMICS',TIME,TICEBG+TINTVL
       IF(TIME.LT.TICEBG+TINTVL) RETURN
@@ -152,7 +167,7 @@
      & WINDX,WINDY,CHESTR,LINKED,MAXLNK,MAXNOD,MESH%SURFAC%R,NELEM)
 !       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PRETHERMAL_ICE2D'
 
-!      following call of borderice_ice2D should be replaced by 
+!      following call of borderice_ice2D should be replaced by
 !       CALL BORICE( H,U,V,TN, ZF%R, AT,LT,DT, W1DEB,T8,
 !     &    LIHBOR%I,LIUBOR%I, NPOIN,NPTFR,NFRLIQ,NUMLIQ%I,KENT,KLOG,
 !     &    MASK,MESH )
@@ -504,6 +519,13 @@
 !       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PARXFEMPMC_ICE2D AFTER ICEDYNAMICS'
 
         ITHIUP = 1
-
+!
+      ENDIF
+!
+!
+!=======================================================================
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END SUBROUTINE DYNAMIC_ICE2D
