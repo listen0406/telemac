@@ -75,8 +75,8 @@
                      SUBROUTINE SAMPLE_WPOIN
 !                    ***********************
 !
-     &( NP,NP_MAX, XP,YP,TAGP,CLSP,ELTP,SHPP,
-     &  NPOIN,NELEM,NELMAX,IKLE,X,Y )
+     &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
+     &  NPOIN,NELEM,NELMAX,IKLE,CLSN,X,Y )
 !
 !***********************************************************************
 ! TELEMAC V8P0
@@ -109,12 +109,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(INOUT)          :: NP
-      INTEGER, INTENT(IN)             :: NP_MAX,NELEM,NELMAX,NPOIN
-      INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
+      INTEGER, INTENT(INOUT)          :: NP,NTAG
+      INTEGER, INTENT(IN)             :: NP_MAX,NELEM,NELMAX,NPOIN,NCLS
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,3),CLSN(NPOIN)
       INTEGER, INTENT(INOUT)          :: TAGP(NP_MAX),CLSP(NP_MAX)
       INTEGER, INTENT(INOUT)          :: ELTP(NP_MAX)
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),DSTY(NCLS)
       DOUBLE PRECISION, INTENT(INOUT) :: XP(NP_MAX),YP(NP_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHPP(3,NP_MAX)
 !
@@ -133,17 +133,16 @@
 !     SET THE VARIABLE DROGUES' CLASS
       MT = 0
       DO I = 1,NPOIN
-        NODCLSS%I(I) = INT( NODCLSS%R(I)+1.D-3 )
-        MT = MAX( MT,NODCLSS%I(I) )
+        MT = MAX( MT,CLSN(I) )
       ENDDO
       IF( NCSIZE.GT.1 ) MT = P_IMAX( MT )
-      IF( MT.NE.NDRG_CLSS ) THEN
-        WRITE(LU,22) MT,NDRG_CLSS
+      IF( MT.NE.NCLS ) THEN
+        WRITE(LU,22) MT,NCLS
  22     FORMAT(1X,'CONDIN_DROGUES:',/,
      &    1X,'     NUMBER OF CLASSES OF DROGUES READ FROM',/,
      &    1X,'     THE GEOMETRY FILE ',I8,' DIFFERENT FROM THE',/,
      &    1X,'     NUMBER SET IN THE CAS FILE ',I8)
-        IF( MT.GT.NDRG_CLSS ) THEN
+        IF( MT.GT.NCLS ) THEN
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -155,7 +154,7 @@
       DO J = 1,NELEM
         DO K = 1,3
           I = IKLE( J,K )
-          IF( NODCLSS%I(I).GT.0 ) NEL = NEL + 1
+          IF( CLSN(I).GT.0 ) NEL = NEL + 1
         ENDDO
       ENDDO
       ALLOCATE( PELEM(2,NEL) )
@@ -171,7 +170,7 @@
       DO J = 1,NELEM
         DO K = 1,3
           I = IKLE( J,K )
-          IF( NODCLSS%I(I).GT.0 ) THEN
+          IF( CLSN(I).GT.0 ) THEN
             IEL = IEL + 1
             PELEM(1,IEL) = J
             PELEM(2,IEL) = K
@@ -187,12 +186,12 @@
             DY3 = ( 2.D0*Y(I)-Y(N1)-Y(N2) )/3.D0
 !
             AKLE(2*IEL-1) = A +
-     &        DRG_DENSITY(NODCLSS%I(I)) * ( DX1*DY3-DX3*DY1 )/2.D0
+     &        DSTY(CLSN(I)) * ( DX1*DY3-DX3*DY1 )/2.D0
             A = AKLE(2*IEL-1)
             PPKLE(2*IEL-1) = 0
 !
             AKLE(2*IEL) = A +
-     &        DRG_DENSITY(NODCLSS%I(I)) * ( DX3*DY2-DX2*DY3 )/2.D0
+     &        DSTY(CLSN(I)) * ( DX3*DY2-DX2*DY3 )/2.D0
             A = AKLE(2*IEL)
             PPKLE(2*IEL) = 0
 !
@@ -271,7 +270,7 @@
         J = PELEM(1,IEL)
         K = PELEM(2,IEL)
         I = IKLE( J,K )
-        ICLS = NODCLSS%I(I)
+        ICLS = CLSN(I)
 !
         N1 = IKLE( J,MOD(K,3)+1 )
         N2 = IKLE( J,MOD(K+1,3)+1 )
@@ -299,7 +298,7 @@
 !
       ENDDO
       IF( NCSIZE.GT.1 ) ITAG = P_IMAX( ITAG )
-      NDRG_TAGS = NDRG_TAGS + ITAG
+      NTAG = NTAG + ITAG
       NP = NP + NPI
 !
 !-----------------------------------------------------------------------
@@ -404,8 +403,8 @@
                    SUBROUTINE SAMPLE_POLYLINE
 !                  **************************
 !
-     &( NP,NP_MAX, XP,YP,TAGP,CLSP,ELTP,SHPP, NY,IY,VY,NG,XG,YG,
-     &  NPOIN,NELEM,NELMAX,IKLE,X,Y )
+     &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
+     &  NY,IY,VY,NG,XG,YG, NPOIN,NELEM,NELMAX,IKLE,X,Y )
 !
 !***********************************************************************
 ! TELEMAC V8P0
@@ -443,12 +442,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(INOUT)          :: NP
-      INTEGER, INTENT(IN)             :: NP_MAX,NELEM,NELMAX,NPOIN
+      INTEGER, INTENT(INOUT)          :: NP,NTAG
+      INTEGER, INTENT(IN)             :: NP_MAX,NELEM,NELMAX,NPOIN,NCLS
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
       INTEGER, INTENT(INOUT)          :: TAGP(NP_MAX),CLSP(NP_MAX)
       INTEGER, INTENT(INOUT)          :: ELTP(NP_MAX)
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),DSTY(NCLS)
       DOUBLE PRECISION, INTENT(INOUT) :: XP(NP_MAX),YP(NP_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHPP(3,NP_MAX)
       INTEGER, INTENT(IN)             :: NY,IY(NY), NG
@@ -478,13 +477,13 @@
         MT = MAX( MT,INT(VY(I)) )
       ENDDO
       IF( NCSIZE.GT.1 ) MT = P_IMAX( MT )
-      IF( MT.NE.NDRG_CLSS ) THEN
-        WRITE(LU,22) MT,NDRG_CLSS
+      IF( MT.NE.NCLS ) THEN
+        WRITE(LU,22) MT,NCLS
  22     FORMAT(1X,'CONDIN_DROGUES:',/,
      &    1X,'     NUMBER OF CLASSES OF DROGUES READ FROM',/,
      &    1X,'     THE POLYGON FILE ',I8,' DIFFERENT FROM THE',/,
      &    1X,'     NUMBER SET IN THE CAS FILE ',I8)
-        IF( MT.GT.NDRG_CLSS ) THEN
+        IF( MT.GT.NCLS ) THEN
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -520,7 +519,7 @@
         A = A / 2.D0
 !
 !       NUMBER OF PARCELS GIVEN A SPATIAL DENSITY
-        NPP = INT(A*DRG_DENSITY(INT(VY(JY)))+1.D0)
+        NPP = INT(A*DSTY(INT(VY(JY)))+1.D0)
 !       CHECK AGAINST NUMBER OF PARCELS POSSIBLE
         IF( (NP+NPP).GT.NP_MAX ) THEN
           WRITE(LU,33) (NP+NPP),NP_MAX
@@ -612,7 +611,7 @@
 !
           IF( NCSIZE.GT.1 ) THEN
             JPID = P_IMAX(JPID)
-            NDRG_TAGS = P_IMAX(NDRG_TAGS)
+            NTAG = P_IMAX(NTAG)
           ENDIF
           IF( JPID.EQ.IPID ) THEN
             NP = NP + 1
@@ -623,8 +622,8 @@
             SHPP(1,NP) = DET1*SURDET
             SHPP(2,NP) = DET2*SURDET
             SHPP(3,NP) = DET3*SURDET
-            NDRG_TAGS = NDRG_TAGS + 1
-            TAGP(NP) = NDRG_TAGS
+            NTAG = NTAG + 1
+            TAGP(NP) = NTAG
             CLSP(NP) = INT( VY(JY) )
           ENDIF
 !
@@ -646,7 +645,7 @@
                    SUBROUTINE SAMPLE_POINTS
 !                  ************************
 !
-     &( NP,NP_MAX, XP,YP,TAGP,CLSP,ELTP,SHPP, NG,XG,YG,VG,
+     &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP, NG,XG,YG,VG,
      &  NPOIN,NELEM,NELMAX,IKLE,X,Y )
 !
 !***********************************************************************
@@ -675,8 +674,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(INOUT)          :: NP
-      INTEGER, INTENT(IN)             :: NP_MAX,NELEM,NELMAX,NPOIN
+      INTEGER, INTENT(INOUT)          :: NP,NTAG
+      INTEGER, INTENT(IN)             :: NP_MAX,NELEM,NELMAX,NPOIN,NCLS
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
       INTEGER, INTENT(INOUT)          :: TAGP(NP_MAX),CLSP(NP_MAX)
       INTEGER, INTENT(INOUT)          :: ELTP(NP_MAX)
@@ -702,13 +701,13 @@
         MT = MAX( MT,INT(VG(I)) )
       ENDDO
       IF( NCSIZE.GT.1 ) MT = P_IMAX( MT )
-      IF( MT.NE.NDRG_CLSS ) THEN
-        WRITE(LU,22) MT,NDRG_CLSS
+      IF( MT.NE.NCLS ) THEN
+        WRITE(LU,22) MT,NCLS
  22     FORMAT(1X,'CONDIN_DROGUES:',/,
      &    1X,'     NUMBER OF CLASSES OF DROGUES READ FROM',/,
      &    1X,'     THE X-Y-Z FILE ',I8,' DIFFERENT FROM THE',/,
      &    1X,'     NUMBER SET IN THE CAS FILE ',I8)
-        IF( MT.GT.NDRG_CLSS ) THEN
+        IF( MT.GT.NCLS ) THEN
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -769,7 +768,7 @@
 !
         IF( NCSIZE.GT.1 ) THEN
           JPID = P_IMAX(JPID)
-          NDRG_TAGS = P_IMAX(NDRG_TAGS)
+          NTAG = P_IMAX(NTAG)
         ENDIF
         IF( JPID.EQ.IPID ) THEN
           NP = NP + 1
@@ -780,8 +779,8 @@
           SHPP(1,NP) = DET1*SURDET
           SHPP(2,NP) = DET2*SURDET
           SHPP(3,NP) = DET3*SURDET
-          NDRG_TAGS = NDRG_TAGS + 1
-          TAGP(NP) = NDRG_TAGS
+          NTAG = NTAG + 1
+          TAGP(NP) = NTAG
           CLSP(NP) = INT( VG(NP) )
         ENDIF
 !

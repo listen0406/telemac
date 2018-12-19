@@ -3,7 +3,7 @@
 !                     ************************
 !
      &( LTL,ATL,NPOIN2,NPOIN3, XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
-     & NFLOT,NFLOT_MAX,FLOPRD,T2DFLO,T2DBLO, MARDAT,MARTIM )
+     & NFLOT,NFLOT_MAX,FLOPRD,DEJA, T2DFLO,T2DBLO, MARDAT,MARTIM )
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -40,7 +40,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC, ONLY : DEJA_DROGUES_UTIMP
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_ISUM
@@ -48,16 +47,17 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN) :: ATL
-      INTEGER         , INTENT(IN) :: FLOPRD,LTL
-      INTEGER         , INTENT(IN) :: MARDAT(3),MARTIM(3)
-      INTEGER         , INTENT(IN) :: NFLOT,NFLOT_MAX,NPOIN2,NPOIN3
+      DOUBLE PRECISION, INTENT(IN)    :: ATL
+      INTEGER         , INTENT(IN)    :: FLOPRD,LTL
+      INTEGER         , INTENT(IN)    :: MARDAT(3),MARTIM(3)
+      INTEGER         , INTENT(IN)    :: NFLOT,NFLOT_MAX,NPOIN2,NPOIN3
       DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: YFLOT(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: ZFLOT(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: TAGFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
-      TYPE(BIEF_FILE) , INTENT(IN) :: T2DFLO,T2DBLO
+      TYPE(BIEF_FILE) , INTENT(IN)    :: T2DFLO,T2DBLO
+      LOGICAL         , INTENT(INOUT) :: DEJA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -79,13 +79,13 @@
 !
 !     INITIALISING HEADER OF THE OUTPUT FILE
 !
-      IF(.NOT.DEJA_DROGUES_UTIMP) THEN
+      IF(.NOT.DEJA) THEN
 !
 !       WRITING / COMBINING IN ONLY ONE OUTPUT FILE
         IF(IPID.EQ.0) THEN
 !
 !         HEADER OF TECPLOT FILE
-          IF( T2DFLO%FMT .EQ.'TECPLOT ' .AND. T2DFLO%NAME.NE.'' ) THEN
+          IF( T2DBLO%FMT .EQ.'TECPLOT ' .AND. T2DFLO%NAME.NE.'' ) THEN
             LUFLO = T2DFLO%LU
             TEXTE(1)='X                               '
             TEXTE(2)='Y                               '
@@ -136,7 +136,7 @@
           ENDIF
 !
         ENDIF
-        DEJA_DROGUES_UTIMP = .TRUE.
+        DEJA = .TRUE.
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -168,7 +168,7 @@
         IF( NFLOTG.GT.0 ) THEN
 !
 !         ONE TIME STEP OF THE TECPLOT FILE
-          IF( T2DFLO%FMT .EQ.'TECPLOT ' .AND. T2DFLO%NAME.NE.'' ) THEN
+          IF( T2DBLO%FMT .EQ.'TECPLOT ' .AND. T2DFLO%NAME.NE.'' ) THEN
             LUFLO = T2DFLO%LU
 !
 !       1) EVERY PROCESSOR WRITES ITS OWN DATA IN A FILE
@@ -309,7 +309,7 @@
         IF( NFLOT.GT.0 ) THEN
 !
 !         ONE TIME STEP OF THE TECPLOT FILE
-          IF( T2DFLO%FMT .EQ.'TECPLOT ' .AND. T2DFLO%NAME.NE.'' ) THEN
+          IF( T2DBLO%FMT .EQ.'TECPLOT ' .AND. T2DFLO%NAME.NE.'' ) THEN
             LUFLO = T2DFLO%LU
 !
             WRITE(LUFLO,200) 'ZONE DATAPACKING=POINT, T="G_',ATL,

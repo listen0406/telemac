@@ -1140,6 +1140,7 @@
         DO I = 1,NFLOT_MAX
           PARCLSS%I(I) = 1
         ENDDO
+!
         IF( ALGAE ) THEN
 !
 !         ALLOCATE THE ALGAE VARIABLES IF NEEDED

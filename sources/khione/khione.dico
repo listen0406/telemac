@@ -289,61 +289,61 @@ Possible values are:
 - SERAFIN : classical single precision format in TELEMAC;
 - SERAFIND: classical double precision format in TELEMAC'
 
-NOM = 'FICHIER BLOCS DE GLACE DU CALCUL PRECEDENT'
-NOM1 = 'PREVIOUS ICE BLOCKS COMPUTATION FILE'
-TYPE = STRING
-INDEX = 15
-TAILLE = 1
-SUBMIT = 'ICEBLK-READ;ICEBLK;FACUL;BIN;LIT;SELAFIN'
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'ICE\_FILES(ICEBLK)%NAME'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'RESTART';''
-NIVEAU = 0
-AIDE =
-'Nom d''un fichier contenant les resultats d''un calcul Lagrangien de
-couvert de blocs de glace precedent et dont le dernier pas de
-temps enregistre va fournir les conditions initiales pour une suite de
-de calcul.'
-AIDE1 =
-'Name of a file containing the results of ice blocks from an earlier
-Lagrangian computation. The last recorded time step will provide the
-initial conditions for the new computation.'
+/NOM = 'FICHIER BLOCS DE GLACE DU CALCUL PRECEDENT'
+/NOM1 = 'PREVIOUS ICE BLOCKS COMPUTATION FILE'
+/TYPE = STRING
+/INDEX = 15
+/TAILLE = 1
+/SUBMIT = 'ICEBLK-READ;ICEBLK;FACUL;BIN;LIT;SELAFIN'
+/DEFAUT = ''
+/DEFAUT1 = ''
+/MNEMO = 'ICE\_FILES(ICEBLK)%NAME'
+/RUBRIQUE =
+/'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+/RUBRIQUE1 =
+/'COMPUTATION ENVIRONMENT';'RESTART';''
+/NIVEAU = 0
+/AIDE =
+/'Nom d''un fichier contenant les resultats d''un calcul Lagrangien de
+/couvert de blocs de glace precedent et dont le dernier pas de
+/temps enregistre va fournir les conditions initiales pour une suite de
+/de calcul.'
+/AIDE1 =
+/'Name of a file containing the results of ice blocks from an earlier
+/Lagrangian computation. The last recorded time step will provide the
+/initial conditions for the new computation.'
 
-NOM = 'FORMAT DU FICHIER BLOCS DE GLACE DU CALCUL PRECEDENT'
-NOM1 = 'PREVIOUS ICE BLOCKS COMPUTATION FILE FORMAT'
-TYPE = STRING
-INDEX = 16
-TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
-MNEMO = 'ICE\_FILES(ICEBLK)%FMT'
-CHOIX =
-'SERAFIN?';
-'SERAFIND'
-CHOIX1 =
-'SERAFIN?';
-'SERAFIND'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'RESTART';''
-NIVEAU = 0
-AIDE =
-'Format du fichier de resultats Lagrangien du calcul de couvert
-de glace precedent.
-Les valeurs possibles sont :
-- UNKNOWN : format non-defini simple precision pour TELEMAC;
-- UNKNOWND: format non-defini double precision pour TELEMAC'
-AIDE1 =
-'Previous ice cover blocks computation results file format.
-Possible values are:
-- UNKNOWN : not-yet-defined single precision format in TELEMAC;
-- UNKNOWND: not-yet-defined double precision format in TELEMAC'
-
+/NOM = 'FORMAT DU FICHIER BLOCS DE GLACE DU CALCUL PRECEDENT'
+/NOM1 = 'PREVIOUS ICE BLOCKS COMPUTATION FILE FORMAT'
+/TYPE = STRING
+/INDEX = 16
+/TAILLE = 1
+/DEFAUT = 'SERAFIN?'
+/DEFAUT1 = 'SERAFIN?'
+/MNEMO = 'ICE\_FILES(ICEBLK)%FMT'
+/CHOIX =
+/'SERAFIN?';
+/'SERAFIND'
+/CHOIX1 =
+/'SERAFIN?';
+/'SERAFIND'
+/RUBRIQUE =
+/'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+/RUBRIQUE1 =
+/'COMPUTATION ENVIRONMENT';'RESTART';''
+/NIVEAU = 0
+/AIDE =
+/'Format du fichier de resultats Lagrangien du calcul de couvert
+/de glace precedent.
+/Les valeurs possibles sont :
+/- UNKNOWN : format non-defini simple precision pour TELEMAC;
+/- UNKNOWND: format non-defini double precision pour TELEMAC'
+/AIDE1 =
+/'Previous ice cover blocks computation results file format.
+/Possible values are:
+/- UNKNOWN : not-yet-defined single precision format in TELEMAC;
+/- UNKNOWND: not-yet-defined double precision format in TELEMAC'
+/
 NOM = 'DICTIONNAIRE'
 NOM1 = 'DICTIONARY'
 TYPE = CARACTERE
@@ -1516,6 +1516,228 @@ AIDE1 = 'SWITCH THE SURFACE ICE DYNAMICS PROCESSES'
 /   ICE COVER TRANSPORT
 /...................................................................../
 
+NOM = 'NOMBRE MAXIMAL DE PARTICULES DE GLACES'
+NOM1 = 'MAXIMUM NUMBER OF ICE PARTICLES'
+TYPE = INTEGER
+INDEX = 50
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'NPICE\_MAX'
+RUBRIQUE =
+'TRANSPORT DE PARTICULE';'FLOTTEURS';'KHIONE';''
+RUBRIQUE1 =
+'PARTICLE TRANSPORT';'DROGUES';'KHIONE';''
+NIVEAU = 0
+AIDE =
+'Permet d''effectuer un suivi de particules de glaces'
+AIDE1 =
+'Maximum number of particles in the computation.'
+/
+NOM = 'NOMBRE DE CLASSES DE GLACES'
+NOM1 = 'NUMBER OF ICE CLASSES'
+TYPE = INTEGER
+INDEX = 52
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'NICE\_CLSS'
+RUBRIQUE = 'TRANSPORT DE PARTICULE';'GLACES';''
+RUBRIQUE1 = 'PARTICLE TRANSPORT';'ICE';''
+NIVEAU = 0
+AIDE = 'Nombre de classes de glaces. Chaque class sera associe
+ a une propriete particuliere.'
+AIDE1 = 'Number of ice classes. Each class will be associated
+ with a particular property.'
+/
+NOM = 'DENSITE INITIALE DE REPARTITION DES PARTICULES DE GLACE'
+NOM1 = 'INITIAL ICE PARTICLES SAMPLING DENSITY'
+TYPE = REAL
+INDEX = 101
+TAILLE = 2
+DEFAUT = 1000;1000
+DEFAUT1 = 1000;1000
+MNEMO = 'PICE\_DENSITY'
+RUBRIQUE =
+'TRANSPORT DE PARTICULE';'FLOTTEURS';''
+RUBRIQUE1 =
+'PARTICLE TRANSPORT';'DROGUES';''
+NIVEAU = 0
+AIDE =
+'Densite initiale utilisee a la repartition des flotteurs
+ au debut (ou en cours) de la simulation'
+AIDE1 =
+'Initiale density of drogues, or number of drogues per m2,
+ used to spatially place the initiale drogues in a
+ simulation'
+/
+NOM = 'PERIODE POUR LES SORTIES DE PARTICULES DE GLACE'
+NOM1 = 'PRINTOUT PERIOD FOR ICE PARTICLES'
+TYPE = INTEGER
+INDEX = 51
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'PARPRD'
+RUBRIQUE =
+'TRANSPORT DE PARTICULE';'FLOTTEURS';''
+RUBRIQUE1 =
+'PARTICLE TRANSPORT';'DROGUES';''
+NIVEAU = 0
+AIDE =
+'Nombre de pas de temps entre 2 sorties de positions de
+flotteurs dans le fichier des resultats binaire supplementaire
+N affecte pas la qualite du calcul de la trajectoire'
+AIDE1 =
+'Number of time steps between 2 outputs of drogues
+positions in the binary file'
+/
+NOM = 'FICHIER BINAIRE DES PARTICULES DE GLACE'
+NOM1 = 'BINARY ICE PARTICLES FILE'
+TYPE = STRING
+INDEX = 51
+TAILLE = 1
+SUBMIT = 'PARBLO-WRITE;PARBLO;FACUL;BIN;ECR;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'ICE\_FILES(PARBLO)%NAME'
+RUBRIQUE =
+'TRANSPORT DE PARTICULE';'FLOTTEURS';''
+RUBRIQUE1 =
+'PARTICLE TRANSPORT';'DROGUES';''
+NIVEAU = 0
+AIDE =
+'Fichier de resultat bianaire avec les positions des flotteurs'
+AIDE1 =
+'Binary results file with positions of drogues'
+/
+NOM = 'FORMAT DU FICHIER DES PARTICULES DE GLACE'
+NOM1 = 'ICE PARTICLES FILE FORMAT'
+TYPE = STRING
+INDEX = 52
+TAILLE = 1
+DEFAUT = 'BKBINPCL'
+DEFAUT1 = 'BKBINPCL'
+MNEMO = 'ICE\_FILES(PARBLO)\%FMT'
+CHOIX = 'BKBINPCL'; 'TECPLOT '
+CHOIX1 = 'BKBINPCL'; 'TECPLOT'
+RUBRIQUE =
+'TRANSPORT DE PARTICULE';'FLOTTEURS';''
+RUBRIQUE1 =
+'PARTICLE TRANSPORT';'DROGUES';''
+NIVEAU = 1
+AIDE =
+'Format du \telkey{FICHIER DES FLOTTEURS}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item BKBINPCL: format PCL binaire natif de Blue Kenue;
+\item TECHPLOT: format TechPlot original (ASCII).
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{DROGUES FILE}.
+Possible choices are:
+\begin{itemize}
+\item BKBINPCL: format binary PCL native to Blue Kenue;
+\item TECHPLOT: format TechPlot original (ASCII).
+\end{itemize}'
+/
+NOM = 'FICHIER DES PARTICULES DE GLACE PRECEDENT'
+NOM1 = 'PREVIOUS ICE PARTICLES FILE'
+TYPE = STRING
+INDEX = 53
+TAILLE = 1
+SUBMIT = 'PARPLO-READ;PARPLO;FACUL;BIN;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'ICE\_FILES(PARPLO)%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'RESTART';''
+NIVEAU = 0
+AIDE =
+'Nom d''un fichier contenant les resultats d''un calcul
+precedent avec flotteurs.'
+AIDE1 =
+'Name of a file containing the results of an earlier
+computation with drogues.'
+/
+NOM = 'FORMAT DU FICHIER DES FLOTTEURS PRECEDENT'
+NOM1 = 'PREVIOUS ICE PARTICLES FILE FORMAT'
+TYPE = STRING
+INDEX = 54
+TAILLE = 1
+DEFAUT = 'BKBINPCL'
+DEFAUT1 = 'BKBINPCL'
+MNEMO = 'ICE\_FILES(PARPLO)\%FMT'
+CHOIX = 'BKBINPCL'; 'BKASCPCL'
+CHOIX1 = 'BKBINPCL'; 'BKASCPCL'
+RUBRIQUE = 'TRANSPORT DE PARTICULE';'FLOTTEURS';''
+RUBRIQUE1 = 'PARTICLE TRANSPORT';'DROGUES';''
+NIVEAU = 1
+AIDE = 'Format du \telkey{FICHIER DES FLOTTEURS PRECEDENT}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item BKBINPCL: format PCL binaire natif de Blue Kenue;
+\item BKASCPCL: format PCL ascii natif de Blue Kenue.
+\end{itemize}'
+AIDE1 = 'Format of the \telkey{DROGUES FILE}.
+Possible choices are:
+\begin{itemize}
+\item BKBINPCL: format binary PCL native of Blue Kenue;
+\item BKASCPCL: format ascii PCL native of Blue Kenue.
+\end{itemize}'
+/
+NOM = 'FICHIER POSITIONNANT LES PARTICULES DE GLACE INITIALES'
+NOM1 = 'ICE PARTICLES INITIAL POSITIONING DATA FILE'
+TYPE = STRING
+INDEX = 55
+TAILLE = 1
+SUBMIT = 'PARPLY-READ;PARPLY;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'ICE\_FILES(PARPLY)%NAME'
+RUBRIQUE = 'TRANSPORT DE PARTICULE';'FLOTTEURS';''
+RUBRIQUE1 = 'PARTICLE TRANSPORT';'DROGUES';''
+NIVEAU = 1
+AIDE =
+'Fichier de donnees en ascii contenant les coordonnees des polygones
+ou des points qui vont permettre un positionnement des particles
+au depart de la simulation.'
+AIDE1 =
+'ASCCI data file containing polygons or points defining the
+ initial positioning of drogues at the start of the simulation.'
+/
+NOM = 'FORMAT DU FICHIER POSITIONNANT LES PARTICULES DE GLACE'
+NOM1 = 'FORMAT OF THE ICE PARTICLES POSITIONING DATA FILE'
+TYPE = STRING
+INDEX = 56
+TAILLE = 1
+DEFAUT = 'BKASCI2S'
+DEFAUT1 = 'BKASCI2S'
+MNEMO = 'ICE\_FILES(PARPLY)\%FMT'
+CHOIX = 'BKASCI2S'; 'BKASCI3S'; 'BKASCXYZ'
+CHOIX1 = 'BKASCI2S'; 'BKASCI3S'; 'BKASCXYZ'
+RUBRIQUE = 'TRANSPORT DE PARTICULE';'FLOTTEURS';''
+RUBRIQUE1 = 'PARTICLE TRANSPORT';'DROGUES';''
+NIVEAU = 1
+AIDE = 'Format du
+ \telkey{FICHIER POSITIONNANT LES PATRICULES DE GLACE INITIALES}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item BKASCI2S: format I2S ascii natif de Blue Kenue;
+\item BKASCI3S: format I3S ascii natif de Blue Kenue;
+\item BKASCXYZ: format XYZ ascii natif de Blue Kenue.
+\end{itemize}'
+AIDE1 = 'Format of the
+ \telkey{ICE PARTICLES INITIAL POSITIONING DATA FILE}.
+Possible choices are:
+\begin{itemize}
+\item BKASCI2S: format ascii I2S native of Blue Kenue;
+\item BKASCI3S: format ascii I3S native of Blue Kenue;
+\item BKASCXYZ: format ascii XYZ native of Blue Kenue.
+\end{itemize}'
+
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
 /   ALGORITHMIC DIFFERENTIATION
@@ -1592,17 +1814,18 @@ RUBRIQUE1 = ''
 AIDE = ''
 AIDE1 = ''
 
-NOM =  'MAXIMUM ICE PARCEL NUMBER'
-NOM1 = 'MAXIMUM ICE PARCEL NUMBER'
-TYPE = ENTIER
-INDEX = 5
-MNEMO = 'MAXPAR'
-DEFAUT = 90000
-DEFAUT1 = 90000
-RUBRIQUE = ''
-RUBRIQUE1 = ''
-AIDE = ''
-AIDE1 = ''
+/ REPLACED BY NPICE_MAX
+/NOM =  'MAXIMUM ICE PARCEL NUMBER'
+/NOM1 = 'MAXIMUM ICE PARCEL NUMBER'
+/TYPE = ENTIER
+/INDEX = 5
+/MNEMO = 'MAXPAR'
+/DEFAUT = 90000
+/DEFAUT1 = 90000
+/RUBRIQUE = ''
+/RUBRIQUE1 = ''
+/AIDE = ''
+/AIDE1 = ''
 
 NOM = 'MAXIMUM NUMBER OF BOOM SPANS'
 NOM1 = 'MAXIMUM NUMBER OF BOOM SPANS'

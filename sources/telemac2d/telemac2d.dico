@@ -2325,22 +2325,6 @@ if the number is 0, all processes are included, as follows:
   2- THERMIMAL BUDGET,
   3-..'
 /
-NOM = 'NOMBRE DE CLASSES DE GLACES'
-NOM1 = 'NUMBER OF ICE CLASSES'
-TYPE = INTEGER
-INDEX = 46
-TAILLE = 1
-DEFAUT = 0
-DEFAUT1 = 0
-MNEMO = 'NICE\_CLSS'
-RUBRIQUE = 'TRANSPORT DE PARTICULE';'GLACES';''
-RUBRIQUE1 = 'PARTICLE TRANSPORT';'ICE';''
-NIVEAU = 0
-AIDE = 'Nombre de classes de glaces. Chaque class sera associe
- a une propriete particuliere.'
-AIDE1 = 'Number of ice classes. Each class will be associated
- with a particular property.'
-/
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.3-METEOROLOGY
 ////////////////////////////////////////////////////////////////////////

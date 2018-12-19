@@ -2,7 +2,7 @@
                      SUBROUTINE POINT_KHIONE
 !                    ***********************
 !
-     &( MESH,IELMX,MAXFRO )
+     &( MESH,IELMX,IELM1,MAXFRO )
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -28,7 +28,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,         INTENT(IN) :: IELMX,MAXFRO
+      INTEGER,         INTENT(IN) :: IELMX,IELM1,MAXFRO
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -90,6 +90,87 @@
 !
 !-----------------------------------------------------------------------
 !
+!     ICE COVER TRANSPORT
+!
+      CALL BIEF_ALLVEC(2,ELTICE,'ELTICE',NPICE_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(2,TAGICE,'TAGICE',NPICE_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(2,CLSICE,'CLSICE',NPICE_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(1,XPICE ,'XPICE ',NPICE_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(1,YPICE ,'YPICE ',NPICE_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(1,SHPICE,'SHPICE',
+     &                        BIEF_NBPEL(IELM1,MESH)*NPICE_MAX,1,
+     &                        0,MESH)
+!
+!     MEAN FLUID VARIABLES
+!      CALL BIEF_ALLVEC(1,UPX0,'UPX0  ',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_Y_AV_0,'UY_AV0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_Z_AV_0,'UZ_AV0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_X_AV,'U_X_AV',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_Y_AV,'U_Y_AV',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_Z_AV,'U_Z_AV',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,K_AV_0,'K_AV_0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,EPS_AV_0,'E_AV_0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,K_AV,'K_AVER',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,EPS_AV,'E_AVER',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,H_FLU,'H_FL_A',NP_TOT,1,0,MESH)
+!! VARIABLES OF THE BODIES
+!      CALL BIEF_ALLVEC(1,U_X_0,'UF_X_0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_Y_0,'UF_Y_0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_Z_0,'UF_Z_0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_X,'UFLU_X',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_Y,'UFLU_Y',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,U_Z,'UFLU_Z',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,V_X_0,'VC_X_0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,V_Y_0,'VC_Y_0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,V_Z_0,'VC_Z_0',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,V_X,'VCOR_X',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,V_Y,'VCOR_Y',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,V_Z,'VCOR_Y',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,DX_A,'DX_ALG',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,DY_A,'DY_ALG',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(1,DZ_A,'DZ_ALG',NP_TOT,1,0,MESH)
+!      CALL BIEF_ALLVEC(2,I_A_GL,'I_A_GL',NP_TOT,1,0,MESH)
+!!
+!!=======================================================================
+!! INITIALISE THE VARIABLES
+!!=======================================================================
+!! MEAN FLUID VARIABLES
+!      CALL OS('X=C     ',X=U_X_AV,C=0.D0)
+!      CALL OS('X=C     ',X=U_Y_AV,C=0.D0)
+!      CALL OS('X=C     ',X=U_Z_AV,C=0.D0)
+!      CALL OS('X=C     ',X=K_AV,C=0.D0)
+!      CALL OS('X=C     ',X=EPS_AV,C=1.D0)
+!      CALL OS('X=C     ',X=H_FLU,C=1.D0)
+!! VARIABLES OF THE BODIES
+!      CALL OS('X=C     ',X=U_X,C=0.D0)
+!      CALL OS('X=C     ',X=U_Y,C=0.D0)
+!      CALL OS('X=C     ',X=U_Z,C=0.D0)
+!      CALL OS('X=C     ',X=V_X,C=0.D0)
+!      CALL OS('X=C     ',X=V_Y,C=0.D0)
+!      CALL OS('X=C     ',X=V_Z,C=0.D0)
+!      CALL OS('X=C     ',X=DX_A,C=0.D0)
+!      CALL OS('X=C     ',X=DY_A,C=0.D0)
+!      CALL OS('X=C     ',X=DZ_A,C=0.D0)
+!!=======================================================================
+!! ALLOCATE VARIABLES USED IN PARALLEL TRANSPORT
+!!=======================================================================
+!      IF(NCSIZE.GT.1) CALL ORGANISE_ALGS(NP_TOT,NWIN*MESH%DIM1)
+!!
+!          CALL OS('X=Y     ',X=U_X_AV_0,Y=U_X_AV)
+!          CALL OS('X=Y     ',X=U_Y_AV_0,Y=U_Y_AV)
+!          CALL OS('X=Y     ',X=U_Z_AV_0,Y=U_Z_AV)
+!          CALL OS('X=Y     ',X=K_AV_0  ,Y=K_AV)
+!          CALL OS('X=Y     ',X=EPS_AV_0,Y=EPS_AV)
+!          CALL OS('X=Y     ',X=U_X_0   ,Y=U_X)
+!          CALL OS('X=Y     ',X=U_Y_0   ,Y=U_Y)
+!          CALL OS('X=Y     ',X=U_Z_0   ,Y=U_Z)
+!          CALL OS('X=Y     ',X=V_X_0   ,Y=V_X)
+!          CALL OS('X=Y     ',X=V_Y_0   ,Y=V_Y)
+!          CALL OS('X=Y     ',X=V_Z_0   ,Y=V_Z)
+!
+!!
+!!-----------------------------------------------------------------------
+!!
 !     WORKING ARRAYS
 !
       NTR = 6
@@ -482,14 +563,16 @@
       CALL BIEF_ALLVEC(1,TCR , 'TCR   ',IELMX,1,1,MESH)
       CALL BIEF_ALLVEC(1,WS   ,'WS    ',IELMX,1,1,MESH) ! DIRECTLY COMPUTED
 
-      CALL BIEF_ALLVEC(1,ZWI  ,'ZWI   ',IELMX,1,1,MESH)
+      CALL BIEF_ALLVEC(1,ZWI   ,'ZWI   ',IELMX,1,1,MESH)
 !
 !     REPLACED
 !     CALL BIEF_ALLVEC(1,CV_F,  'CV_F  ',... => TR%ADR(IND_F)%P
       CALL BIEF_ALLVEC(1,DETAX ,'DETAX ',IELMX,1,1,MESH) ! COULD BE DIFFERENT of T2D and DCOVY
       CALL BIEF_ALLVEC(1,DETAY ,'DETAY ',IELMX,1,1,MESH) ! COULD BE DIFFERENT of T2D and DCOVY
 !
-!     
+!     REMOVED ?
+      CALL BIEF_ALLVEC(1,THIFEM,'THIFEM',IELMX,1,1,MESH)
+!
       CALL BIEF_ALLVEC(1,THIFEM,'THIFEM',IELMX,1,1,MESH)
 !
 !     MOVED TO KHIONE
@@ -548,8 +631,8 @@
 
 !     ice parcels
 !
-      CALL BIEF_ALLVEC(1,UPX,      'UPX   ',MAXPAR,1,0,MESH)
-      CALL BIEF_ALLVEC(1,UPY,      'UPY   ',MAXPAR,1,0,MESH)
+      CALL BIEF_ALLVEC(1,UPX,   'UPX   ',NPICE_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(1,UPY,   'UPY   ',NPICE_MAX,1,0,MESH)
       CALL BIEF_ALLVEC(1,UPXW,      'UPXW  ',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(1,UPYW,      'UPYW  ',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(1,XP,       'XP    ',MAXPAR,1,0,MESH)
@@ -557,7 +640,7 @@
       CALL BIEF_ALLVEC(1,HPX,       'HPX   ',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(1,HPY,       'HPY   ',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(1,ANP,       'ANP   ',MAXPAR,1,0,MESH)
-      CALL BIEF_ALLVEC(1,HHPK,       'HHPK  ',MAXPAR,1,0,MESH)
+      CALL BIEF_ALLVEC(1,HHPK,  'HHPK  ',NPICE_MAX,1,0,MESH)
       CALL BIEF_ALLVEC(1,STRFX,    'STRFX ',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(1,STRFY,    'STRFY ',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(2,NPARELM,   'NPARELM',MAXPAR,1,0,MESH)
@@ -595,8 +678,8 @@
       CALL BIEF_ALLVEC(2,ICETYPEP, 'ICETYPEP',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(2,NPARELM0,  'NPARELM0',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(1,UM0,      'UM0   ',MAXPAR,1,0,MESH)
-      CALL BIEF_ALLVEC(1,UPX0,     'UPX0  ',MAXPAR,1,0,MESH)
-      CALL BIEF_ALLVEC(1,UPY0,     'UPY0  ',MAXPAR,1,0,MESH)
+      CALL BIEF_ALLVEC(1,UPX0,  'UPX0  ',NPICE_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(1,UPY0,  'UPY0  ',NPICE_MAX,1,0,MESH)
       CALL BIEF_ALLVEC(1,XP0,      'XP0   ',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(1,YP0,      'YP0   ',MAXPAR,1,0,MESH)
       CALL BIEF_ALLVEC(1,HYDROPR,  'HYDROPR',MAXPAR,1,0,MESH)
