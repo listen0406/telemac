@@ -3,7 +3,7 @@
 
 \section{Purpose}
 %
-This test illustrates that \telemac{3d} is able to simulate a real dam break flow on an initially dry domain. It also shows the propagation of the wave front and the evolution in time of the water surface and velocities in the valley downstream. It was used as a test case in the program ESPRIT for the europeen projet project PCECOWATER (Parallel Computing of Environment COastal and lake shallow WATER dynamics).
+This test illustrates that \telemac{3d} is able to simulate a real dam break flow on an initially dry domain. It also shows the propagation of the wave front and the evolution in time of the water surface and velocities in the valley downstream. It was used as a test case in the program ESPRIT for the european project PCECOWATER (Parallel Computing of Environment COastal and lake shallow WATER dynamics).
 
 \section{Description}
 %
@@ -20,12 +20,12 @@ is now the N-type MURD scheme (14). A simulation using 2 vertical planes with a 
 (FINE P2) is also performed. The characteristics of the case are the following:
 \begin{itemize}
   \itemsep0em
-\item Observed mean wave velocity $U_0 = 27~km.h^{-1} = 7.5~m.s^{-1}$;
-\item Initial water depth upstream of the dam $H_0 = 55~m$;
-\item Total duration of the event $T = 4000~s$;
-\item Valley length $L = 18~km$;
-\item Maximum valley width $l_M = 7~km$;
-\item Reynolds Number \textbf{$R_e = \dfrac{U_0 \times H_0}{\nu} =  4.12 \times 10^8$} where $\nu$ is the kinematic viscosity of water;
+\item Observed mean wave velocity $U_0$ = 27~km.h$^{-1}$ = 7.5~m.s$^{-1}$,
+\item Initial water depth upstream of the dam $H_0$ = 55~m,
+\item Total duration of the event $T$ = 4,000~s,
+\item Valley length $L$ = 18~km,
+\item Maximum valley width $l_M$ = 7~km,
+\item Reynolds Number \textbf{$R_e = \dfrac{U_0 \times H_0}{\nu} =  4.12 \times 10^8$} where $\nu$ is the kinematic viscosity of water,
 \item Froude Number \textbf{$F_r = \dfrac{U_0}{\sqrt{g \times H_0}} = 0.32$} where $g$ is the gravity acceleration.
 \end{itemize}.
 
@@ -35,15 +35,15 @@ Two 2D triangular meshes are tested: \\
 \textbf{Regular mesh (Figure \ref{fig:malpasset:Mesh} - a):}
 \begin{itemize}
 \itemsep0em
-\item 26000 triangular elements;
-\item 13541 nodes;
+\item 26,000 triangular elements,
+\item 13,541 nodes,
 \item Maximum size range is from 17 to 313~m.
 \end{itemize}
 \textbf{Fine mesh (Figure \ref{fig:malpasset:Mesh} - b):}
 \begin{itemize}
 \itemsep0em
-\item 104000 triangular elements;
-\item 53081 nodes;
+\item 104,000 triangular elements,
+\item 53,081 nodes,
 \item Maximum size range is from 8.5 to 156.5~m.
 \end{itemize}
 \begin{figure}[H]
@@ -55,7 +55,7 @@ Two 2D triangular meshes are tested: \\
   \caption{Malpasset case meshes.}\label{fig:malpasset:Mesh}
 \end{figure}
 In this 2D mesh, the dam is modelled by a straight line between the points of coordinates (4701.18 m, 4143.10 m) and (4655.50 m, 4392.10 m). Its location is shown in the Figure \ref{fig:malpasset:mesh_dam}.
-For the construction of 3D mesh, two discretizations with 2 or 6 layers regularly spaced on the
+For the construction of the 3D mesh, two discretizations with 2 or 6 layers regularly spaced on the
 vertical are tested.
 \begin{figure}[H] %Example
   \centering
@@ -65,7 +65,7 @@ vertical are tested.
 
 \subsection{Bathymetry}
 Old maps have been used to deduce the topography of the domain (Figure \ref{fig:malpasset:bathy}).
-In fact, the topography after the accident couldn't be used because of the dramatic changes
+In fact, the topography after the accident could not be used because of the dramatic changes
 that occured. Therefore, the IGN map of Saint-Tropez, Number 3, of year 1931, was used.
 
 \begin{figure}[H]
@@ -85,15 +85,15 @@ The boundaries are solid everywhere and the channel banks considered as solid wa
 For this test case, four different simulations are run. The following characteristics are common to all cases:\\
 \begin{itemize}
 \itemsep0em
-\item Type of computation: Non-hydrostatic
-\item Duration: $4000~s$
+\item Type of computation: Non-hydrostatic,
+\item Duration: 4,000~s.
 \end{itemize}
 
 The simulation parameters specific to each case are summed up in Table \ref{tab:malpasset:cases}.
 \begin{table}[H]
   \resizebox{\textwidth}{!}{%
     \begin{tabular}{|c|c|c|c|c|c|c|}
-      \hline Case & Name & Mesh & Number of vertical planes & Advection scheme for velocities & Time-step \\
+      \hline Case & Name & Mesh & Number of vertical planes & Advection scheme for velocities & Time step \\
       \hline 1 & MURD P2 & Regular & 2 & N-type MURD & 4.0~s \\
       \hline 2 & CHAR P2 & Regular & 2 & Characteristics & 4.0~s \\
       \hline 3 & MURD P6 & Regular & 6 &  N-type MURD  & 4.0~s \\
@@ -120,13 +120,13 @@ smoothes the results on tidal flats). %The propagation of the wave front is very
 
 \begin{figure}[H]
   \centering
-  \textbf{t=0.0s}\par\medskip
+  \textbf{t = 0.0~s}\par\medskip
   \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD0_MURD_P2.png}\\
-  \textbf{t=200.0s}\par\medskip
+  \textbf{t = 200.0~s}\par\medskip
   \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD200_MURD_P2.png}\\
-  \textbf{t=600.0s}\par\medskip
+  \textbf{t = 600.0~s}\par\medskip
   \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD600_MURD_P2.png}\\
-  \textbf{t=2400.0s}\par\medskip
+  \textbf{t = 2400.0~s}\par\medskip
   \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD2400_MURD_P2.png}
   \caption{Evolution of the water depth in time for Case MURD P2 on the Malpasset example.}\label{fig:malpasset:WD_MURD_P2}
 \end{figure}
@@ -226,7 +226,7 @@ Times of simulation for each  of these cases with sequential and parallel runs (
   \label{tab:malpasset:SeqParTimes}
 \end{table}
 
-With the regular 2D mesh and 2 planes on the vertical, the fastest scheme is the characteristics. Nevertheless, the MURD scheme simulation time is only few seconds higher.
+With the regular 2D mesh and 2 planes on the vertical, the fastest scheme is the characteristics. Nevertheless, the MURD scheme simulation time is only few seconds longer.
 
 Obviously, increasing the number of planes or the number of 2D elements makes the simulation much longer. Further more, parallel runs using 4 processors considerably decrease simulation times.
 
@@ -255,8 +255,8 @@ Sequential and parallel simulations results are compared for each case in Table 
 In order to evaluate the precision of the tested schemes, the results are compared to data obtained from:
 \begin{itemize}
 \itemsep0em
-\item  A physical model (see \cite{Hervouet2007}) (Non-distorted, 1/400 scale) that was built in LNHE (EDF) in 1964, from which measures of the free surface were taken using gauges put in different locations
-\item Reality. In fact, three electric transformers (called A,B and C from upstream to downstream) were destroyed by the wave and the the times of electric shotdown were precisely recorded.
+\item  A physical model (see \cite{Hervouet2007}) (Non-distorted, 1/400 scale) that was built in LNHE (EDF) in 1964, from which measurements of the free surface were taken using gauges put in different locations,
+\item Reality. In fact, three electric transformers (called A, B and C from upstream to downstream) were destroyed by the wave and the the times of electric shutdowns were precisely recorded.
 \end{itemize}
 
 The locations of these observation points are shown in the Figure \ref{fig:malpasset:MeasurePoints}.
@@ -269,15 +269,15 @@ The locations of these observation points are shown in the Figure \ref{fig:malpa
 The measured data used in this document are the following:
 \begin{itemize}
 \itemsep0em
-\item Recorded time from A $(5550~m,4400~m)$ to B $(11900~m,3250~m)$ : $1140.0~s$
-\item Recorded time from A to C $(13000~m,2700~m)$: $1320.0~s$
+\item Recorded time from A (5550~m, 4400~m) to B (11900~m, 3250~m) : 1140.0~s,
+\item Recorded time from A to C (13000~m, 2700~m): 1320.0~s,
 \item Maximum free surface elevations obtained from gauges. The values are converted to water depths (by deducing the bathymetry values) and summed up in Table \ref{tab:malpasset:MaxMeasures}.
 \end{itemize}
 
 \begin{table}[H]
   \centering
   \begin{tabular}{|c|c|c|c|c|}
-    \hline Point Name & X-Coordiante & Y-Coordinate & Distance to dam & Measured Max water depth \\
+    \hline Point Name & X-Coordinate & Y-Coordinate & Distance to dam & Measured Max water depth \\
     \hline P6 & 4947 & 4289 & 336 & 40.3\\
     P7 & 5717 & 4407 & 1320 & 14.6\\
     P8 & 6775 & 3869 & 2160 & 24.0\\
@@ -289,7 +289,7 @@ The measured data used in this document are the following:
     P14 & 12723 & 2485 & 8960 & 5.4\\
     \hline
   \end{tabular}
-  \caption{Maximum values of water depth on measurement points of the Malpasset case}
+  \caption{Maximum values of water depth on measurement points of the Malpasset case (m)}
   \label{tab:malpasset:MaxMeasures}
 \end{table}
 
@@ -320,7 +320,7 @@ These data are used to calculate the relative gap percentage between the physica
       \label{tab:malpasset:MaxTab}
 \end{table}
 
-First deduction is that the number of planes doesn't seem to influence the results much (comparison between MURD P2 and MURD P6). The fine mesh improves the results for points 6 to 10, but the error percentages rise for points 11 to 14. \\
+First deduction is that the number of planes does not seem to influence the results much (comparison between MURD P2 and MURD P6). The fine mesh improves the results for points 6 to 10, but the error percentages rise for points 11 to 14. \\
 
 In general, for all the schemes, some points (eg. P14) seem to result with very high discrepancies in comparison with observed results. The following interpretation can be found in reference \cite{Hervouet2007}. \\
 
@@ -328,9 +328,9 @@ In general, for all the schemes, some points (eg. P14) seem to result with very 
 « The discrepancies on the free surface elevation at the nine gauges, between 1-D and 2-D solutions, and the physical model, remain large and are questionable. However, the results are good as soon as the wave reaches the floodplain, the difference at gauge 14 being 14 cm with a total depth of 5.4 m. It is clear from the sensitivity study done with TELEMAC-2D that the differences are not entirely due to an inaccurate solution of the Shallow water equations. As a matter of fact, numerical and physical parameters have little influence on the maximum free surface elevation, but not in a range that would allow a possible perfect match. Several other factors could be responsible for the error such as:
 \begin{itemize}
 \itemsep0em
-\item the physical model itself, because a 1/400 scale gives a 4m difference for a 1cm error on measurements;
-\item the Shallow Water equations are an approximation and their assumptions, such as the hydrostatics pressure, cannot be fully verified in this case - a test with Boussinesq or Serre equations would be of the utmost interest to clarify this point;
-\item the dam failure scenario, which was probably not absolutely instantaneous;
+\item the physical model itself, because a 1/400 scale gives a 4~m difference for a 1cm error on measurements,
+\item the Shallow Water equations are an approximation and their assumptions, such as the hydrostatics pressure, cannot be fully verified in this case - a test with Boussinesq or Serre equations would be of the utmost interest to clarify this point,
+\item the dam failure scenario, which was probably not absolutely instantaneous,
 \item the debris flow and sediment transport, which was not taken into account in this study»
 \end{itemize}
 }
@@ -355,15 +355,15 @@ Next, the propagation time of the wave recorded in TELEMAC-2D is compared to rea
   \label{tab:malpasset:waveTimes}
 \end{table}
 
-The errors here have the same magnitude for the first three cases. The use of 6 planes doesn't improve the results. Nevertheless, the finer mesh gives better estimation of the A-B transit time.
+The errors here have the same magnitude for the first three cases. The use of 6 planes does not improve the results. Nevertheless, the finer mesh gives better estimation of the A-B transit time.
 
 
 \subsubsection*{Comparison on profiles}
 Here, the schemes are compared on profiles upstream (Figure \ref{fig:malpasset:upstreamProfile}) and downstream (Figure \ref{fig:malpasset:downstreamProfile}) of the dam. The locations of these profiles are the following:
 \begin{itemize}
 \itemsep0em
-\item Upstream of the dam : (4634.0;4132.84)(4589.81;4393.22);
-\item Downstream of the dam : (4884.95;4161.82)(4846.39;4362.44).
+\item Upstream of the dam: (4634.0;4132.84) (4589.81;4393.22),
+\item Downstream of the dam: (4884.95;4161.82) (4846.39;4362.44).
 \end{itemize}
 
 \begin{figure}[H]
@@ -374,8 +374,8 @@ Here, the schemes are compared on profiles upstream (Figure \ref{fig:malpasset:u
 These figures show the following:
 \begin{itemize}
 \itemsep0em
-\item The number of planes doens't seem to influence the water depth profile;
-\item The refinement of the 2D mesh has considerable influence;
+\item The number of planes does not seem to influence the water depth profile,
+\item The refinement of the 2D mesh has considerable influence,
 \item The characteristics scheme seems to overestimate the values of the water depth as compared to the MURD scheme.
 \end{itemize}
 \begin{figure}[H]
@@ -392,7 +392,7 @@ Further more, the positivity of the used schemes can be checked for all cases. I
     \centering
     \begin{tabular}{|l}
       \hline Schemes \\
-      \hline Minimim H [m] \\
+      \hline Minimum $H$ [m] \\
       \hline
     \end{tabular}
     \begin{tabular}{|c|c|c|c|}
@@ -411,9 +411,9 @@ Mass conservation can be checked by calculating the volume in the domain during 
     \centering
     \begin{tabular}{|l|c}
       \hline   & \\
-      \hline \textbf{Sequential} & Lost volume [$m^3$] \\
+      \hline \textbf{Sequential} & Lost volume [m$^3$] \\
       & Relative error \\
-      \hline \textbf{Parallel} & Lost volume [$m^3$] \\
+      \hline \textbf{Parallel} & Lost volume [m$^3$] \\
       & Relative error \\
       \hline
     \end{tabular}
@@ -440,4 +440,6 @@ Table \ref{tab:malpasset:volumeTimes} shows that the schemes are conservative. M
 
 \section{Conclusion}
 
-\telemac{3d} is capable of simulating the propagation of a dam break wave in a river valley initially dry. The recommanded scheme here is the N-type MURD scheme, as it gives a good approximation with the observed data, specially for the wave speed. Further more, the simulation time with the MURD scheme is equivalent to that with the characteristics scheme. Moreover, in this test case, a higher number of planes doens't improve the results, but a refinement of the 2D mesh does. Unfortunately, for the latter, simulation time increases considerably.
+\telemac{3d} is capable of simulating the propagation of a dam break wave in a river valley initially dry. The recommended scheme here is the N-type MURD scheme, as it gives a good approximation with the observed data, specially for the wave speed. Further more, the simulation time with the MURD scheme is equivalent to that with the characteristics scheme.
+Moreover, in this test case, a higher number of planes does not improve the results, but a refinement of the 2D mesh does.
+Unfortunately, for the latter, simulation time increases considerably.
