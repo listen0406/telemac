@@ -1,4 +1,4 @@
-Release V8P0R0 (Unreleased)
+Release V8P0R0 (19/12/2018)
 ===========================
 
 - Python3: Adding handling of MED format in vvytel now xml can handle both
