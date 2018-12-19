@@ -9,6 +9,13 @@ RESULTS FILE                    = r2d_thacker2-eria.slf
 FORMATTED RESULTS FILE          = rfo_thacker2-eria.txt
 /
 /----------------------------------------------
+NUMBER OF PRIVATE ARRAYS = 3
+NAMES OF PRIVATE VARIABLES =
+'ANALYTIC SOL H';
+'ANALYTIC SOL U';
+'ANALYTIC SOL V'
+/
+/----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
@@ -62,9 +69,3 @@ H CLIPPING     : NO
 MASS-LUMPING ON H                       = 1.
 /FREE SURFACE GRADIENT COMPATIBILITY     = 0.9
 CONTINUITY CORRECTION                   = YES
-/----------------------------------------------
-NUMBER OF PRIVATE ARRAYS = 3
-NAMES OF PRIVATE VARIABLES =
-'ANALYTIC SOL H';
-'ANALYTIC SOL U';
-'ANALYTIC SOL V'
