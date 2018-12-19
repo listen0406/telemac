@@ -40,9 +40,9 @@ BOUNDARY CONDITIONS FILE                       = geo_lazare-t2d.cli
 / uniform grain
 SISYPHE STEERING FILE                          = sis_lazare.cas
 /
-PREVIOUS COMPUTATION FILE                      = f2d_lazare.slf
+PREVIOUS COMPUTATION FILE                      = f2d_lazare_init.slf
 /
-RESULTS FILE                                   = r2d_lazare.res
+RESULTS FILE                                   = r2d_lazare.slf
 /----------------------------------------------------------------
 /	DUREE DU CALCUL (2)
 /----------------------------------------------------------------
