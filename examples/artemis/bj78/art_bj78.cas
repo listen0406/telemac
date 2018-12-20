@@ -1,8 +1,8 @@
 /
 FORTRAN FILE                      : f90
-BOUNDARY CONDITIONS FILE          : test_reef.cli
-GEOMETRY FILE                     : test_reef.slf
-RESULTS FILE                      : res_reef.slf
+BOUNDARY CONDITIONS FILE          : geo_bj78.cli
+GEOMETRY FILE                     : geo_bj78.slf
+RESULTS FILE                      : r2d_bj78.slf
 /
 TITLE = 'ARTEMIS VALIDATION - TEST Battjes & Janssen 1978, RUN 15'
 MONODIRECTIONAL RANDOM WAVE       : YES
