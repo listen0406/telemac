@@ -116,30 +116,33 @@
          END IF
  21   CONTINUE
 
-       IF(LOGBRK) THEN
-         USBRK = .TRUE.
-         ITE = 0
-         DO 51 WHILE (USBRK.AND.ITE.LE.NRCH)
-            ITE = ITE + 1
-            DO 41 IRCH = 1, NRCH
-               IF (IBKRCH(IRCH).EQ.0) THEN
-                  IBRKDS = 0
-                  IF (NBKZON(IRCH).GT.0) THEN
-                      DO 22 J = 1, NBKZON(IRCH)
-                        JRCH = IBKCTR(IRCH,J)
-                        IF (IBKRCH(JRCH).EQ.1) THEN
-                           IBRKDS = IBRKDS + 1
-                        END IF
- 22                   CONTINUE
-                 END IF
-                 IF (NBKZON(IRCH).EQ.IBRKDS.AND.IBRKDS.GT.0) THEN
-                      IBKRCH(IRCH) = 1
-         	            WRITE(*,*)'BREAKUP U/S REACH',IRCH
-                      USBRK = .TRUE.
-                 END IF
-               END IF
- 41         CONTINUE
- 51      CONTINUE
+!###> R.ATA, S.E.BOURBAN: THERE IS NO NEED TO CONNECT UPSTREAM
+!     AND DOWNSTREAM JAMS (?)
+!       IF(LOGBRK) THEN
+!         USBRK = .TRUE.
+!         ITE = 0
+!         DO 51 WHILE (USBRK.AND.ITE.LE.NRCH)
+!            ITE = ITE + 1
+!            DO 41 IRCH = 1, NRCH
+!               IF (IBKRCH(IRCH).EQ.0) THEN
+!                  IBRKDS = 0
+!                  IF (NBKZON(IRCH).GT.0) THEN
+!                      DO 22 J = 1, NBKZON(IRCH)
+!                        JRCH = IBKCTR(IRCH,J)
+!                        IF (IBKRCH(JRCH).EQ.1) THEN
+!                           IBRKDS = IBRKDS + 1
+!                        END IF
+! 22                   CONTINUE
+!                 END IF
+!                 IF (NBKZON(IRCH).EQ.IBRKDS.AND.IBRKDS.GT.0) THEN
+!                      IBKRCH(IRCH) = 1
+!         	            WRITE(*,*)'BREAKUP U/S REACH',IRCH
+!                      USBRK = .TRUE.
+!                 END IF
+!               END IF
+! 41         CONTINUE
+! 51      CONTINUE
+!###<
 
          CALL COVERPAR2MOVINGPARCHECK
      &          (KNP,NPARELM,IDELTA,IRDIV,NELEM,IBKRCH,ICETYPEP,ICEORGP,
