@@ -148,7 +148,7 @@
 
 !###> R.ATA, S.E.BOURBAN: THERE IS NO NEED TO CONNECT UPSTREAM
 !     AND DOWNSTREAM JAMS (?)
-!       IF(LOGBRK) THEN
+       IF(LOGBRK) THEN
 !         USBRK = .TRUE.
 !         ITE = 0
 !         DO 51 WHILE (USBRK.AND.ITE.LE.NRCH)
@@ -173,12 +173,12 @@
 ! 41         CONTINUE
 ! 51      CONTINUE
 !###<
-!       
+!
         CALL COVERPAR2MOVINGPARCHECK
      &  (KNP,NPARELM,IDELTA,IRDIV,NELEM,IBKRCH,ICETYPEP,ICEORGP,
      &   THIPS,THIPF,TISP,TIPP,ANP,UM,PMS,PMF,PM,THI0P,MAXBRK,EP,AREAP)
 !
-!       ENDIF
+       ENDIF
       RETURN
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
