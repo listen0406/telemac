@@ -18,7 +18,7 @@
       PUBLIC :: DEALLOC_ALGAE,ALLOC_ALGAE,INTERP_ALGAE,
      &          DISP_ALGAE
 ! MODEL VARIABLES
-      INTEGER :: ALGAE_START = 1 ! THIS VALUE NEEDS TO BE UPDATED IN FLOT
+      INTEGER :: DROGUES_START = 1 ! THIS VALUE NEEDS TO BE UPDATED IN FLOT
 ! MEAN FLUID VARIABLES AT THE POSITION OF EACH ALGAE PARTICLES
       TYPE(BIEF_OBJ):: U_X_AV_0
       TYPE(BIEF_OBJ):: U_Y_AV_0
@@ -423,7 +423,7 @@
                      SUBROUTINE DISP_ALGAE
 !                    ********************
 !
-     & (NA_TOT,NA,NDIM,DT,ALGAE_START,U_X_AV_0,U_Y_AV_0,U_Z_AV_0,K_AV_0,
+     & (NA_TOT,NA,NDIM,DT,DROGUES_START,U_X_AV_0,U_Y_AV_0,U_Z_AV_0,K_AV_0,
      &  EPS_AV_0,H_FLU,U_X_AV,U_Y_AV,U_Z_AV,U_X_0,U_Y_0,U_Z_0,V_X_0,
      &  V_Y_0,V_Z_0,DX_A,DY_A,DZ_A,ELEM_ALG,U_X,U_Y,U_Z,V_X,V_Y,V_Z,
      &  X_A,Y_A,Z_A,LT,DALGAE,RALGAE,EALGAE,ALGTYP)
@@ -453,7 +453,7 @@
 ! |                |    | PROCESSOR                                    |
 ! | NDIM           | -->| NUMBER OF DIMENSIONS TREATED                 |
 ! | DT             | -->| TIME STEP OF THE SIMULATION                  |
-! | ALGAE_START    | -->| TIME STEP AT WHICH ALGAE PARTICLES ARE       |
+! | DROGUES_START    | -->| TIME STEP AT WHICH ALGAE PARTICLES ARE       |
 ! |                |    | RELEASED                                     |
 ! | U_X_AV_0,      | -->| MEAN FLUID VELOCITIES AT THE POSITION OF     |
 ! |   U_Y_AV_0,    |    | EACH ALGAE PARTICLE ONE TIME STEP BEFORE     |
@@ -510,7 +510,7 @@
 ! VARIABLES DEPENDENT ON THE ALGAE SIMULATIONS
       INTEGER         ,INTENT(IN)    :: NA_TOT
       INTEGER         ,INTENT(IN)    :: NA
-      INTEGER         ,INTENT(IN)    :: ALGAE_START
+      INTEGER         ,INTENT(IN)    :: DROGUES_START
       DOUBLE PRECISION,INTENT(IN)    :: DT
       INTEGER                        :: I_A
       INTEGER         ,INTENT(IN)    :: LT
@@ -707,7 +707,7 @@
           CI_BAS=0.D0
           F_TAIL=0.D0
 !
-          IB=LT-ALGAE_START+1
+          IB=LT-DROGUES_START+1
 !
           IF(IB.LE.NWIN)THEN
             NB=IB
@@ -1213,7 +1213,7 @@
       IF(ALLOCATED(X_I_0_ALGAE)) DEALLOCATE(X_I_0_ALGAE)
       IF(ALLOCATED(X_I_ALGAE)) DEALLOCATE(X_I_ALGAE)
       IF(ALLOCATED(C_I_ALGAE)) DEALLOCATE(C_I_ALGAE)
-      IF(ALGAE_START.NE.1) THEN
+      IF(DROGUES_START.NE.1) THEN
         CALL BIEF_DEALLOBJ(U_X_AV_0)
         CALL BIEF_DEALLOBJ(U_Y_AV_0)
         CALL BIEF_DEALLOBJ(U_Z_AV_0)
