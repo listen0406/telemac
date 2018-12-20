@@ -900,7 +900,9 @@
       TYPE(BIEF_OBJ), TARGET :: ICEORGP
 !     ICE PARCEL POROSITY
       TYPE(BIEF_OBJ), TARGET :: ICETYPEP
-!     ICE STOPPAGE
+!     ICE STOPPAGE :
+!         0 : Free Particle
+!         2 : Particle is part of Ice cover (stopped)
       TYPE(BIEF_OBJ), TARGET :: IDELTA
 !     NUMBER OF NEIGHBORING ICE PARCELS
       TYPE(BIEF_OBJ), TARGET :: NXTP

@@ -1,7 +1,6 @@
-!                    ************************
+!                  ********************************
                    SUBROUTINE ICEMASSEXCHANGE_ICE2D
-!                    ************************
-!
+!                  ********************************
      &(NPOIN,U,V,H,TCR,VZ,VB,ANFEM,CV,TINTVL,NODE1,NODE2,
      & NODE3,AIRE,MAXPAR,UM0,XP0,YP0,UPX0,UPY0,UM,NSORT,
      & NELEM,ICEREGION,KNP,XP,YP,UPX,UPY,NPARELM,ANP,THIP,HPX,HPY,AREAP
@@ -9,33 +8,77 @@
      & DUDYDVDXT,SIGXX,SIGYY,SIGXY,HYDROPR,NTOTALPARCELS,
      & XFEM,YFEM,ISBORDER,NECODE,NPARSINEL,VBB,THETA0,THETA1,
      & BETA1,THIFEMF,THIFEM)
-
-       USE DECLARATIONS_KHIONE, ONLY: RHOICE,ROI,HWA,ANMAX,PHI,
+!
+!***********************************************************************
+! TELEMAC2D   V8P0                                   19/12/2018
+!***********************************************************************
+!
+!brief    ICE MASS EXCHANGE (TO BE MORE EXPLICIT)
+!
+!history  FENGBIN.(UK) S. BOURBAN & R. ATA
+!+        24/12/2018
+!+        V8P0
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AT             |-->|
+!| WINDX,WINDY    |-->|
+!| PLUIE          |-->|
+!| MESH           |-->|
+!| MAXFRO         |-->|
+!| MARDAT,MARTIM  |-->|
+!| NPOIN          |-->|
+!| NELEM,NELMAX   |-->|
+!| CHESTR         |-->|
+!| U              |-->|
+!| V              |-->|
+!| H              |-->|
+!| X,Y            |-->|
+!| INDT          |-->| INDEX OF TEMPERATURE IN TRACER TABLE
+!| T              |-->| TABLE OF ALL TRACERS (TEMPERATURE,FRAZIL,ETC.)
+!| T1,T2,T3       |<->| WORKING ARRAYS
+!| ZF             |-->| BATHYMTRY
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE DECLARATIONS_KHIONE, ONLY: RHOICE,ROI,HWA,ANMAX,PHI,
      &                                HWA,VCRSKM,GRAVT,EF,PJ,
      &                                ANMAXFRA,HF0
+      USE INTERFACE_KHIONE, EX_ICEMASSEXCH => ICEMASSEXCHANGE_ICE2D
        IMPLICIT NONE
-       INTEGER,INTENT(IN) :: NPOIN,NELEM,MAXPAR,NODE1(NELEM),
-     &                       NODE2(NELEM),NODE3(NELEM),NECODE(NELEM)     &
-       INTEGER,INTENT(INOUT) :: ISBORDER(NPOIN),ICEREGION(NPOIN),
-     &                          KNP,NPARELM(MAXPAR),ICEORGP(MAXPAR),
-     &                          NSORT(MAXPAR),NPARSINEL(NELEM),
-     &                          NTOTALPARCELS,ICETYPEP(MAXPAR)
-       DOUBLE PRECISION,INTENT(IN) :: U(NPOIN),V(NPOIN),H(NPOIN),
-     &                                XFEM(NPOIN),
-     &                                YFEM(NPOIN),AIRE(NELEM)
-       DOUBLE PRECISION,INTENT(IN) :: TCR(NPOIN),VB(NPOIN),VZ(NPOIN),
-     &                                TINTVL,VBB(NPOIN),
-     &                                THETA0(NPOIN),CV(NPOIN),
-     &                                THETA1(NPOIN),BETA1(NPOIN)
-       DOUBLE PRECISION, INTENT(INOUT) :: ANFEM(NPOIN),
-     &                   XP(MAXPAR),YP(MAXPAR),
-     & UPX(MAXPAR),UPY(MAXPAR),HPX(MAXPAR),HPY(MAXPAR),
-     & UM(MAXPAR),ANP(MAXPAR),THI0P(MAXPAR),THIPS(MAXPAR),THIPF(MAXPAR),
-     & PMS(MAXPAR),PMF(MAXPAR),AREAP(MAXPAR),XP0(MAXPAR),YP0(MAXPAR),
-     & UPX0(MAXPAR),UPY0(MAXPAR),PM(MAXPAR),DUDXT(MAXPAR),DVDYT(MAXPAR),
-     & DUDYDVDXT(MAXPAR),SIGXX(MAXPAR),SIGYY(MAXPAR),SIGXY(MAXPAR),
-     & THIP(MAXPAR),HYDROPR(MAXPAR),UM0(MAXPAR),THIFEMF(NPOIN),
-     & THIFEM(NPOIN)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER,INTENT(IN) :: NPOIN,NELEM,MAXPAR,NODE1(NELEM)
+      INTEGER,INTENT(IN) :: NODE2(NELEM),NODE3(NELEM),NECODE(NELEM)
+      INTEGER,INTENT(INOUT) :: ISBORDER(NPOIN),ICEREGION(NPOIN)
+      INTEGER,INTENT(INOUT) :: KNP,NPARELM(MAXPAR),ICEORGP(MAXPAR)
+      INTEGER,INTENT(INOUT) :: NSORT(MAXPAR),NPARSINEL(NELEM)
+      INTEGER,INTENT(INOUT) :: NTOTALPARCELS,ICETYPEP(MAXPAR)
+      DOUBLE PRECISION,INTENT(IN) :: U(NPOIN),V(NPOIN),H(NPOIN)
+      DOUBLE PRECISION,INTENT(IN) :: XFEM(NPOIN),YFEM(NPOIN),AIRE(NELEM)
+      DOUBLE PRECISION,INTENT(IN) :: TCR(NPOIN),VB(NPOIN),VZ(NPOIN)
+      DOUBLE PRECISION,INTENT(IN) :: TINTVL,VBB(NPOIN)
+      DOUBLE PRECISION,INTENT(IN) :: THETA0(NPOIN),CV(NPOIN)
+      DOUBLE PRECISION,INTENT(IN) :: THETA1(NPOIN),BETA1(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: ANFEM(NPOIN),XP(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: YP(MAXPAR),HPX(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: THI0P(MAXPAR),THIPS(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: HPY(MAXPAR),THIPF(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: UPX(MAXPAR),UPY(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: UM(MAXPAR),ANP(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: PMS(MAXPAR),PMF(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: UPX0(MAXPAR),UPY0(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: DUDYDVDXT(MAXPAR),SIGXX(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: THIP(MAXPAR),HYDROPR(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: THIFEM(NPOIN),UM0(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: SIGYY(MAXPAR),SIGXY(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: PM(MAXPAR),DUDXT(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: THIFEMF(NPOIN),DVDYT(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: YP0(MAXPAR)
+      DOUBLE PRECISION, INTENT(INOUT) :: AREAP(MAXPAR),XP0(MAXPAR)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
        INTEGER I,K,MJ,NIE,K1,K2,K3,NPS,KP,ICETYPEE(NELEM)
        DOUBLE PRECISION CVMIN,HMIN,VBAVE,VZAVE,VE_K0,
      &                  VE_Q,HYDRO_PR,VE_PR,DMS(NELEM),
@@ -43,7 +86,9 @@
      &                  T1(NPOIN),T2(NPOIN),T3(NPOIN),DANP,DCP,DELTAHF,
      &                  DHFP,DUM,HFEMF,T1AVE,T2AVE,T3AVE,FME1(NELEM),
      &                  FME2(NELEM)
-
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
         CVMIN = 1.0E-5
         HMIN = 1.0E-4
 
