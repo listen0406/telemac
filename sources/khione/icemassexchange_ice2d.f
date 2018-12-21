@@ -7,13 +7,15 @@
      & ,PMS,PMF,PM,THIPS,THIPF,THI0P,ICETYPEP,ICEORGP,DUDXT,DVDYT,
      & DUDYDVDXT,SIGXX,SIGYY,SIGXY,HYDROPR,NTOTALPARCELS,
      & XFEM,YFEM,ISBORDER,NECODE,NPARSINEL,VBB,THETA0,THETA1,
-     & BETA1,THIFEMF,THIFEM)
+     & BETA1,THIFEMF,THIFEM,ITE1,WTE1,WTE2,WTE3,WTE4,
+     & WT1,WT2,WT3)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P0                                   19/12/2018
 !***********************************************************************
 !
-!brief    ICE MASS EXCHANGE (TO BE MORE EXPLICIT)
+!brief    COMPUTE ICE MASS EXCHANGE  BETWEEN THE SURFACE LAYER 
+!                       AND SUSPENDED LAYER
 !
 !history  FENGBIN.(UK) S. BOURBAN & R. ATA
 !+        24/12/2018
@@ -40,9 +42,10 @@
 !| ZF             |-->| BATHYMTRY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_KHIONE, ONLY: RHOICE,ROI,HWA,ANMAX,PHI,
-     &                                HWA,VCRSKM,GRAVT,EF,PJ,
-     &                                ANMAXFRA,HF0
+      USE BIEF 
+      USE DECLARATIONS_KHIONE, ONLY: RHOICE,ROI,HWA,PHI,
+     &                               GRAVT,EF,PJ,
+     &                               ANMAXFRA,HF0
       USE INTERFACE_KHIONE, EX_ICEMASSEXCH => ICEMASSEXCHANGE_ICE2D
        IMPLICIT NONE
 !
@@ -77,76 +80,87 @@
       DOUBLE PRECISION, INTENT(INOUT) :: YP0(MAXPAR)
       DOUBLE PRECISION, INTENT(INOUT) :: AREAP(MAXPAR),XP0(MAXPAR)
 !
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: ITE1,WTE1,WTE2,WTE3,WTE4
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: WT1,WT2,WT3
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-       INTEGER I,K,MJ,NIE,K1,K2,K3,NPS,KP,ICETYPEE(NELEM)
+       INTEGER I,K,MJ,NIE,K1,K2,K3,NPS,KP
+!      ICETYPEE REPLACED by ==> ITE1
        DOUBLE PRECISION CVMIN,HMIN,VBAVE,VZAVE,VE_K0,
-     &                  VE_Q,HYDRO_PR,VE_PR,DMS(NELEM),
-     &                  DAS(NELEM),AIE(NELEM),AWE(NELEM),TSKIM0,
-     &                  T1(NPOIN),T2(NPOIN),T3(NPOIN),DANP,DCP,DELTAHF,
-     &                  DHFP,DUM,HFEMF,T1AVE,T2AVE,T3AVE,FME1(NELEM),
-     &                  FME2(NELEM)
+     &                  VE_Q,HYDRO_PR,VE_PR,
+     &                  DANP,DCP,DELTAHF,
+     &                  DHFP,DUM,HFEMF,T1AVE,T2AVE,T3AVE
+!
+!     DMS DAS REMOVED (CAUSE NOT USED)
+!     AIE REPLACED BY ==> WTE1%R
+!     AWE REPLACED BY ==> WTE2%R
+!     FME1 REPLACED BY ==> WTE3%R
+!     FME2 REPLACED BY ==> WTE4%R
+!     T1   REPLACED BY ==> WT1%R
+!     T2   REPLACED BY ==> WT2%R
+!     T3   REPLACED BY ==> WT3%R
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
         CVMIN = 1.0E-5
         HMIN = 1.0E-4
 
-        DO 10 I = 1, NELEM
-          DMS(I) = 0.0 ! DMS = ELEMENTAL CHANGE IN SURFACE ICE MASS
-          DAS(I) = 0.0 ! DAS = ELEMENTAL CHANGE IN SURFACE ICE AREA
-          AIE(I) = 0.0
-          AWE(I) = 0.0 ! TOTAL OF OPEN WATER AREA OF ALL PARCELS IN ELEMENT
-          ICETYPEE(I) = 0
- 10    CONTINUE
+      DO 10 I = 1, NELEM
+        WTE1%R(I) = 0.0
+        WTE2%R(I) = 0.0 ! TOTAL OF OPEN WATER AREA OF ALL PARCELS IN ELEMENT
+        ITE1%I(I) = 0
+        WTE3%R(I)=0.D0
+        WTE4%R(I)=0.D0
+10    CONTINUE
 
       DO I = 1,NPOIN
-         T1(I) = 0.0
-         T2(I) = 0.0
-         T3(I) = 0.0
+        WT1%R(I) = 0.0
+        WT2%R(I) = 0.0
+        WT3%R(I) = 0.0
       ENDDO
 
       DO 20 K = 1, KNP
         NIE = NPARELM(K)
         IF ( NIE.GE.1.AND.NIE.LE.NELEM ) THEN
-          AIE(NIE) = AIE(NIE) + AREAP(K) * ANP(K)
-          AWE(NIE) = AWE(NIE) + AREAP(K) * (1 - ANP(K))
+          WTE1%R(NIE) = WTE1%R(NIE) + AREAP(K) * ANP(K)
+          WTE2%R(NIE) = WTE2%R(NIE) + AREAP(K) * (1 - ANP(K))
           IF (ICETYPEP(K).EQ.1) THEN ! ICETYPEP = 1, STOPPED PARCEL, 0 = MOVING PARCEL
-              ICETYPEE(NIE) = 1
+            ITE1%I(NIE) = 1
           ENDIF
         END IF
- 20	  CONTINUE
+20    CONTINUE
 
       DO 25 I = 1, NPOIN
 
-        T1(I) = THETA1(I) * VBB(I) * TINTVL
-        T2(I) = BETA1(I) * THIFEMF(I) * (1.0 - EF) * TINTVL
-        T3(I) = THETA0(I) * VBB(I) * TINTVL
+        WT1%R(I) = THETA1(I) * VBB(I) * TINTVL
+        WT2%R(I) = BETA1(I) * THIFEMF(I) * (1.0 - EF) * TINTVL
+        WT3%R(I) = THETA0(I) * VBB(I) * TINTVL
 
-        IF (T1(I).GE.H(I)) THEN
-           T1(I) = AMAX1(H(I),HMIN)
+        IF (WT1%R(I).GE.H(I)) THEN
+           WT1%R(I) = AMAX1(H(I),HMIN)
         END IF
 
         HFEMF = THIFEMF(I) * (1.0 - EF)
-        IF (T2(I).GE.HFEMF) THEN
-           T2(I) = HFEMF
+        IF (WT2%R(I).GE.HFEMF) THEN
+           WT2%R(I) = HFEMF
         END IF
 
-        IF (T3(I).GE.H(I)) THEN
-           T3(I) = AMAX1(H(I),HMIN)
+        IF (WT3%R(I).GE.H(I)) THEN
+           WT3%R(I) = AMAX1(H(I),HMIN)
         END IF
 
         IF (CV(I).GT.CVMIN) THEN
-          T1(I) = T1(I) * CV(I) * ANFEM(I)
-          T3(I) = T3(I) * CV(I) * (1.0 - ANFEM(I))
+          WT1%R(I) = WT1%R(I) * CV(I) * ANFEM(I)
+          WT3%R(I) = WT3%R(I) * CV(I) * (1.0 - ANFEM(I))
         ELSE
-          T1(I)= 0.0
-          T3(I) = 0.0
+          WT1%R(I)= 0.0
+          WT3%R(I) = 0.0
         END IF
-!        WRITE(*,'(10G12.4)') I,THETA0(I),VBB(I),TINTVL,CV(I),T3(I)
-        T2(I) = T2(I) * ANFEM(I)
+!        WRITE(*,'(10G12.4)') I,THETA0(I),VBB(I),TINTVL,CV(I),WT3%R(I)
+        WT2%R(I) = WT2%R(I) * ANFEM(I)
 
- 25	  CONTINUE
+25     CONTINUE
 
       DO 30 I = 1, NELEM
 !        IF(NONEL(I).EQ.0) GO TO 30
@@ -155,20 +169,20 @@
           K2 = NODE2(I)
           K3 = NODE3(I)
 
-          T1AVE = (T1(K1) + T1(K2) + T1(K3))/3.0
-          T2AVE = (T2(K1) + T2(K2) + T2(K3))/3.0
-          T3AVE = (T3(K1) + T3(K2) + T3(K3))/3.0
+          T1AVE = (WT1%R(K1) + WT1%R(K2) + WT1%R(K3))/3.0
+          T2AVE = (WT2%R(K1) + WT2%R(K2) + WT2%R(K3))/3.0
+          T3AVE = (WT3%R(K1) + WT3%R(K2) + WT3%R(K3))/3.0
           VBAVE = (VB(K1) + VB(K2) + VB(K3)) / 3.0
           VZAVE = (VZ(K1) + VZ(K2) + VZ(K3)) / 3.0
-          FME1(I) = (T1AVE - T2AVE) * AIRE(I)
-          FME2(I) = T3AVE * AIRE(I)
+          WTE3%R(I) = (T1AVE - T2AVE) * AIRE(I)
+          WTE4%R(I) = T3AVE * AIRE(I)
 
-          IF (FME1(I)+FME2(I).GT.0.0) THEN
+          IF (WTE3%R(I)+WTE4%R(I).GT.0.0) THEN
               IF (ICEREGION(K1).LT.1) ICEREGION(K1) = 1
               IF (ICEREGION(K2).LT.1) ICEREGION(K2) = 1
               IF (ICEREGION(K3).LT.1) ICEREGION(K3) = 1
           END IF
- 30	  CONTINUE
+30     CONTINUE
 
       DO 40 K = 1, KNP   ! MASS EXCHANGE FOR EXISTING PARCELS
           NIE=NPARELM(K)
@@ -176,9 +190,9 @@
           NPS = NPARSINEL(NIE)
           DHFP  = 0.0
           DCP = 0.0
-          IF (NPS.GE.1.AND.ICETYPEE(NIE).EQ.0) THEN
-              IF (AIE(NIE).GT.0.0.AND.FME1(NIE).NE.0.0) THEN
-                 DHFP = FME1(NIE) / AIE(NIE) / (1 - EF)
+          IF (NPS.GE.1.AND.ITE1%I(NIE).EQ.0) THEN
+              IF (WTE1%R(NIE).GT.0.0.AND.WTE3%R(NIE).NE.0.0) THEN
+                 DHFP = WTE3%R(NIE) / WTE1%R(NIE) / (1 - EF)
                  THIPF(K) = THIPF(K) + DHFP
 
                  DUM = RHOICE * DHFP * (1-EF) * ANP(K)
@@ -188,11 +202,11 @@
                  IF (THIPF(K).LT.0.0) THIPF(K) = 0.0
                  IF (UM(K).LT.0.0) UM(K) = 0.0
                  IF (PMF(K).LT.0.0) PMF(K) = 0.0
-	             END IF
+               END IF
 
-              IF (AWE(NIE).GT.0.0.AND.FME2(NIE).NE.0.0) THEN
-                    DANP = FME2(NIE) * (1-ANP(K)) /
-     &             (THIPS(K) + (1-EF) * THIPF(K)) / AWE(NIE)
+              IF (WTE2%R(NIE).GT.0.0.AND.WTE4%R(NIE).NE.0.0) THEN
+                    DANP = WTE4%R(NIE) * (1-ANP(K)) /
+     &             (THIPS(K) + (1-EF) * THIPF(K)) / WTE2%R(NIE)
                     ANP(K) = ANP(K) + DANP
                   DUM = RHOICE * (THIPS(K) + (1-EF) * THIPF(K)) * DANP
                   UM(K) = UM(K) + DUM
@@ -207,20 +221,20 @@
                   END IF
               END IF
           ENDIF
- 40	  CONTINUE
+40     CONTINUE
 
       MJ = 0
 
       DO 50 I = 1, NELEM
 !        IF(NONEL(I).EQ.0) GO TO 50
         IF (NECODE(I).GE.3.AND.NECODE(I).LE.5) GOTO 50
-        IF ((FME1(I)+FME2(I)).LE.1.0E-5) GO TO 50
+        IF ((WTE3%R(I)+WTE4%R(I)).LE.1.0E-5) GO TO 50
              K1 = NODE1(I)
              K2 = NODE2(I)
              K3 = NODE3(I)
         IF (ISBORDER(K1).GT.0.AND.ISBORDER(K2).GT.0
-     &      .AND.ISBORDER(K3).GT.0.AND.(FME1(I)+FME2(I)).GT.0.) THEN
-             DELTAHF = (FME1(I) + FME2(I)) / AIRE(I) / (1.0 - EF)
+     &      .AND.ISBORDER(K3).GT.0.AND.(WTE3%R(I)+WTE4%R(I)).GT.0.) THEN
+             DELTAHF = (WTE3%R(I) + WTE4%R(I)) / AIRE(I) / (1.0 - EF)
              THIFEMF(K1) = THIFEMF(K1) + DELTAHF
              THIFEMF(K2) = THIFEMF(K2) + DELTAHF
              THIFEMF(K3) = THIFEMF(K3) + DELTAHF
@@ -230,17 +244,17 @@
         ELSE
            NPS = NPARSINEL(I)
 
-           IF ( NPS.EQ.0.AND.(FME1(I)+FME2(I)).GT.0.0) THEN
+           IF ( NPS.EQ.0.AND.(WTE3%R(I)+WTE4%R(I)).GT.0.0) THEN
                 KP=KNP+1
                 KNP=KP
                 IF (KNP.GT.MAXPAR) THEN
                     WRITE(*,*) 'TOTAL PARCEL NUMBER EXCEEDS MAXPAR!'
                     STOP
                 ENDIF
-!                WRITE(*,*) 'FME',FME1(I),FME2(I)
+!                WRITE(*,*) 'FME',WTE3%R(I),WTE4%R(I)
                 NSORT(KP)=KP
                 AREAP(KP) = AIRE(I)
-                PMF(KP) = RHOICE * (FME1(I) + FME2(I))
+                PMF(KP) = RHOICE * (WTE3%R(I) + WTE4%R(I))
 
                 THIPF(KP) = HF0
                 PMS(KP) = 0.00
@@ -267,7 +281,7 @@
                 HPY(KP)=HPX(KP)
                 ICEORGP(KP) = 1   ! THERMALLY CREATED PARCEL
                 NPARELM(KP)=I
-  !C	STRESS INFORMATION, NOT DONE FOR MASS EXCHANGE PARCEL CREATION, CA .NE. TO 1 THOUGH
+!C	STRESS INFORMATION, NOT DONE FOR MASS EXCHANGE PARCEL CREATION, CA .NE. TO 1 THOUGH
                 DUDXT(KP) = 0.
                 DVDYT(KP) = 0.
                 DUDYDVDXT(KP) = 0.
@@ -288,7 +302,7 @@
 
            END IF
         END IF
-  50	 CONTINUE
+50     CONTINUE
 
       IF (MJ > 0) THEN
           NTOTALPARCELS = NTOTALPARCELS + MJ

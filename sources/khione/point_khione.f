@@ -2,7 +2,7 @@
                      SUBROUTINE POINT_KHIONE
 !                    ***********************
 !
-     &( MESH,IELMX,IELM1,MAXFRO )
+     &( MESH,IELMX,IELM1,INELEM,MAXFRO )
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -28,7 +28,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,         INTENT(IN) :: IELMX,IELM1,MAXFRO
+      INTEGER,         INTENT(IN) :: IELMX,IELM1,INELEM,MAXFRO
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -85,8 +85,15 @@
 !
       CALL BIEF_ALLVEC(3,ICETYPE,'ITYPE ',IELMX,1,1,MESH)
 !
+!     WORKING ARRAYS OF TYPE INTEGER WITH SIZE NPOIN
+!
       CALL BIEF_ALLVEC(3,IT1,    'IT1   ',IELMX,1,1,MESH)
       CALL BIEF_ALLVEC(3,IT2,    'IT2   ',IELMX,1,1,MESH)
+!
+!     WORKING ARRAYS OF TYPE INTEGER WITH SIZE NELEM
+!
+      CALL BIEF_ALLVEC(3,ITE1,    'ITE1  ',INELEM,1,1,MESH)
+      CALL BIEF_ALLVEC(3,ITE2,    'ITE2  ',INELEM,1,1,MESH)
 !
 !-----------------------------------------------------------------------
 !
@@ -171,12 +178,12 @@
 !!
 !!-----------------------------------------------------------------------
 !!
-!     WORKING ARRAYS
+!     WORKING ARRAYS OF TYPE DOUBLE WITH SIZE NPOIN
 !
       NTR = 6
 !
 !     ALLOCATES NTR WORKING ARRAYS
-!     TB WILL CONTAIN ARRAYS T1,T2,...
+!     TB WILL CONTAIN ARRAYS WT1,WT2,...
 !
       CALL ALLBLO(TB ,'TB    ')
       CALL BIEF_ALLVEC_IN_BLOCK(TB,NTR,1,'TB    ',IELMX,1,2,MESH)
@@ -192,6 +199,18 @@
       WT4 =>TB%ADR( 4)%P
       WT5 =>TB%ADR( 5)%P
       WT6 =>TB%ADR( 6)%P
+!
+!     WORKING ARRAYS OF TYPE DOUBLE WITH SIZE NELEM
+!
+
+      CALL BIEF_ALLVEC(1,WTE1,'WTE1  ',INELEM,1,1,MESH)
+      CALL BIEF_ALLVEC(1,WTE2,'WTE2  ',INELEM,1,1,MESH)
+      CALL BIEF_ALLVEC(1,WTE3,'WTE3  ',INELEM,1,1,MESH)
+      CALL BIEF_ALLVEC(1,WTE4,'WTE4  ',INELEM,1,1,MESH)
+      CALL BIEF_ALLVEC(1,WTE5,'WTE5  ',INELEM,1,1,MESH)
+      CALL BIEF_ALLVEC(1,WTE6,'WTE6  ',INELEM,1,1,MESH)
+      CALL BIEF_ALLVEC(1,WTE7,'WTE7  ',INELEM,1,1,MESH)
+      CALL BIEF_ALLVEC(1,WTE8,'WTE8  ',INELEM,1,1,MESH)
 !
 !-----------------------------------------------------------------------
 !
