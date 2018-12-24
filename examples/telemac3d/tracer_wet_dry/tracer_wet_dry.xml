@@ -101,16 +101,16 @@
    </deco>
 
    <deco xref="deco0">
-      <look color="k" label="bathymetry" linewidth="1.5"/>
+      <look color="k" label="bathymetry"/>
    </deco>
    <deco xref="deco1">
-      <look color="blue" label="LEO POSTMA" linewidth="1.5"/>
+      <look color="blue" label="LEO POSTMA"/>
    </deco>
    <deco xref="deco2">
-      <look color="orange" label="CHAR" linewidth="1.5"/>
+      <look color="orange" label="CHAR"/>
    </deco>
    <deco xref="deco3">
-      <look color="Aqua" label="MURD" linewidth="1.5"/>
+      <look color="Aqua" label="MURD"/>
    </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -349,11 +349,10 @@ def TracerMass(filesNames, legend, figName, Type) :
    ##########################################################
    def givePath(fileName):
        from os import environ, path
-       from os import sep
+       from os import sep,getcwd
 
        targetFile = fileName.split(':')
-       targetPath = path.join(environ['HOMETEL'],'examples','telemac3d',
-       'tracer_wet_dry',targetFile[0],environ['USETELCFG'],targetFile[1])
+       targetPath = path.join(getcwd(),targetFile[0],environ['USETELCFG'],targetFile[1])
 
        return targetPath
    ##########################################################
