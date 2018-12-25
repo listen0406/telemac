@@ -2,10 +2,10 @@
                      SUBROUTINE ENTETE
 !                    *****************
 !
-     &(IETAPE,AT,LT,SCHEME,ORDRE)
+     &(IETAPE,AT,LT,ASCHEME,AORDRE)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D   V8P0                                   21/09/2018
 !***********************************************************************
 !
 !brief    WRITES ON THE LISTING HEADINGS FOR THE VARIOUS STAGES
@@ -30,8 +30,11 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
+!| AORDRE         |-->| ORDRE OF FV SCHEME
 !| IETAPE         |-->| FRACTIONAL STEP IN THE ALGORITHM
 !| LT             |-->| TIME STEP
+!| IETAPE         |-->| FRACTIONAL STEP IN THE ALGORITHM
+!| ASCHEME        |-->| FV SCHEME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -42,13 +45,13 @@
 !
       DOUBLE PRECISION, INTENT(IN) :: AT
       INTEGER, INTENT(IN)          :: LT,IETAPE
-      INTEGER, INTENT(IN),OPTIONAL :: SCHEME,ORDRE
+      INTEGER, INTENT(IN),OPTIONAL :: ASCHEME,AORDRE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION S
 !
-      INTEGER J,H,M
+      INTEGER J,H,M,ORDRE,SCHEME
 !
       CHARACTER(LEN=32) :: FR(14),GB(14)
       CHARACTER(LEN=32) :: SCHEMEFR(9),SCHEMEGB(9)
@@ -121,12 +124,19 @@
      &     '*                              *' ,
      &     '*     FIRST ORDRE IN SPACE     *' ,
      &     '*     SECOND ORDRE IN SPACE    *' ,
-     &     '*     THIRD PRDRE IN SPACE     *' ,
+     &     '*     THIRD ORDRE IN SPACE     *' ,
      &     '********************************'  /) )
 !
 !-----------------------------------------------------------------------
 !
-      IF(.NOT.PRESENT(SCHEME))THEN
+      ORDRE=1
+      SCHEME=1
+      IF(PRESENT(AORDRE ))ORDRE = AORDRE
+      IF(PRESENT(ASCHEME))SCHEME= ASCHEME
+!
+!-----------------------------------------------------------------------
+!
+      IF(.NOT.PRESENT(ASCHEME))THEN
 !
 !       DECOMPOSITION OF TIME IN DAYS, HOURS, MINUTES AND SECONDS
 !

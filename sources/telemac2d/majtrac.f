@@ -121,6 +121,8 @@
 !     DYNAMIC ARRAY ALLOCATION !!!!!!!!
 !
       LOGICAL, ALLOCATABLE ::   YESNO(:)
+      DOUBLE PRECISION P_DSUM
+      EXTERNAL         P_DSUM
 !
 !-----------------------------------------------------------------------
 !
@@ -437,6 +439,7 @@
         IF(HT(IS).LE.1.D-15) HT(IS)=0.D0
 !
       ENDDO
+      IF(NCSIZE.GT.1)MASSOU=P_DSUM(MASSOU)
 !
       DEALLOCATE(YESNO)
 !

@@ -361,7 +361,7 @@
 !     ==================================================================
 !     LISTING FOR 1ST TIME STEP
 !     ==================================================================
-      IF(LT.EQ.1) CALL ENTETE(1,AT,LT,SCHEME=ICIN,ORDRE=NORDRE)
+      IF(LT.EQ.1) CALL ENTETE(1,AT,LT,ASCHEME=ICIN,AORDRE=NORDRE)
 !
       IF(ICIN .EQ.0) THEN
 !-----------------------------------------------------------------------
@@ -515,13 +515,12 @@
         IS=CEILING(AT/GPRDTIME)
         RESTE=IS*GPRDTIME-AT
 !
-        IF(RESTE.GT.1.E-16.AND.LT.GT.PTINIG)THEN
-          IF(RESTE.LE.DTN.OR.THEEND)THEN  ! HERE THERE IS GRAPHICAL OUTPUT
-             LEO = .TRUE.
-             COMPLEO=COMPLEO+1
-           ENDIF
-           DTN=MIN(RESTE,DTN)
-        ENDIF
+          IF(THEEND.OR.
+     &      (RESTE.LE.DTN.AND.RESTE.GT.1.D-16.AND.LT.GT.PTINIG))THEN  
+!           HERE THERE IS GRAPHICAL OUTPUT
+            LEO = .TRUE.
+            DTN=MIN(RESTE,DTN)
+          ENDIF
       ENDIF
 !
 !     END OF GRAPHICAL OUTPUT
@@ -615,6 +614,9 @@
 ! IF END OF COMPUTATION, WE UPDATE TRACER
 !
       IF(AT+DT.GE.TMAX) GOTO 200
+!
+!   FORCE GRAPHICAL OUTPUT TO SKIP TRACER COMPUTATION
+      IF(NTRAC.GT.0.AND.LEO.AND.NORDRE.EQ.2)GOTO 200
 !
 !-----------------------------------------------------------------------
 !    IF TRACER, WE ANTICIPATE THE COMPUTATION OF FLUXES
