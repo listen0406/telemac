@@ -3,7 +3,7 @@
 !                       *****************
 !
      &( TSTOT , FREQ  , USOLD , USNEW , TWOLD , TWNEW , TETA  ,
-     &  NF    , NPLAN , NPOIN2, CIMPLI, USN   , USO   , FPMO  , FPMN )
+     &  NF    , NPLAN , NPOIN2, USN   , USO   , FPMO  , FPMN )
 !
 !**********************************************************************
 ! TOMAWAC   V6P3                                   27/06/2011
@@ -42,7 +42,6 @@
 !+   (1.D0/1.D-90)**4 triggers an overflow, 20 put instead of 90.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CIMPLI         |-->| IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 !| FPMN           |<->| WORK TABLE
 !| FPMO           |<->| WORK TABLE
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
@@ -65,7 +64,9 @@
 !  ********    - PROGRAMME(S) APPELE(S) :    -
 !**********************************************************************
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,CIMPLI
+!FROM TOMAWAC MODULE
+! CIMPLI          IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 !
       USE INTERFACE_TOMAWAC, EX_QWINDL => QWINDL
       IMPLICIT NONE
@@ -73,7 +74,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: CIMPLI
       DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),TETA(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: FPMO(NPOIN2),FPMN(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TWOLD(NPOIN2),TWNEW(NPOIN2)

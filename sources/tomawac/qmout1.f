@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( TSTOT , TSDER , F     , XK    , ENRJ  , FREQ  , FMOY  , XKMOY ,
-     &  PROINF, CMOUT1, CMOUT2, NF  , NPLAN , NPOIN2, TAUX1   , BETA  )
+     &  PROINF, NF  , NPLAN , NPOIN2, TAUX1   , BETA  )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   23/06/2011
@@ -43,8 +43,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BETA           |<--| WORK TABLE
-!| CMOUT1         |-->| WHITE CAPPING DISSIPATION COEFFICIENT
-!| CMOUT2         |-->| WHITE CAPPING WEIGHTING COEFFICIENT
 !| ENRJ           |-->| SPECTRUM VARIANCE
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FMOY           |-->| MEAN SPECTRAL FRQUENCY FMOY
@@ -60,7 +58,10 @@
 !| XKMOY          |-->| AVERAGE WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT1,CMOUT2
+! Variables in TOMAWAC MODULE
+! CMOUT1         WHITE CAPPING DISSIPATION COEFFICIENT
+! CMOUT2         WHITE CAPPING WEIGHTING COEFFICIENT
 !
       USE INTERFACE_TOMAWAC, EX_QMOUT1 => QMOUT1
       IMPLICIT NONE
@@ -68,7 +69,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: CMOUT1,CMOUT2
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2),ENRJ(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),FMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2),BETA(NPOIN2)

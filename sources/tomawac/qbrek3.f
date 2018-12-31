@@ -2,8 +2,8 @@
                      SUBROUTINE QBREK3
 !                    *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, DEPTH , ALFARO, GAMARO,
-     &  GAM2RO, IEXPRO, IDISRO, NF    , NPLAN , NPOIN2, BETA  )
+     &( TSTOT , F     , FCAR  , VARIAN, DEPTH ,  NF    , NPLAN,
+     &  NPOIN2, BETA  )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -42,15 +42,10 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALFARO         |-->| COEFFICIENT ALPHA OF RO WAVE BREAKING MODEL
 !| BETA           |<--| BREAKING WAVES COEFFICIENT
 !| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FCAR           |-->| CHARACTERISTIC FREQUENCY
-!| GAM2RO         |-->| GAMMA2 CONSTANT OF WAVE BREAKING RO MODEL
-!| GAMARO         |-->| GAMMA CONSTANT OF WAVE BREAKING RO MODEL
-!| IDISRO         |-->| WAVE HEIGHT DISTRIBUTION SLECTION FOR RO MODEL
-!| IEXPRO         |-->| EXPONENT OF WAVE HEIGHT DISTR. FOR RO MODEL
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
@@ -58,14 +53,14 @@
 !| VARIAN         |-->| SPECTRUM VARIANCE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : PISUR2,DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : PISUR2, DEUPI, ALFARO, GAMARO,
+     &  GAM2RO, IEXPRO, IDISRO
       USE INTERFACE_TOMAWAC, EX_QBREK3 => QBREK3
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)   ::  IEXPRO, IDISRO, NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: ALFARO, GAMARO, GAM2RO
+      INTEGER, INTENT(IN)   ::  NF    , NPLAN , NPOIN2
       DOUBLE PRECISION, INTENT(IN)   :: DEPTH(NPOIN2), FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2)

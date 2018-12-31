@@ -2,10 +2,8 @@
                      SUBROUTINE PREQT2
 !                    *****************
 !
-     &( TETA  , NPLAN , BDISPB, BDSSPB, NBD , INDI )
-!
 !***********************************************************************
-! TOMAWAC   V6P1                                   23/06/2011
+! TOMAWAC   V8P0                                   32/12/2018
 !***********************************************************************
 !
 !brief    SOURCE TERM RELATED TO NON-LINEAR INTERACTIONS
@@ -34,26 +32,18 @@
 !+        V6P1
 !+   Translation of French names of the variables in argument
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BDISPB         |-->| LOWER DIRECTIONAL BOUNDARY OF THE SPB MODEL
-!|                |   | (TRIADS INTERACTION)
-!| BDSSPB         |-->| UPPER DIRECTIONAL BOUNDARY OF THE SPB MODEL
-!|                |   | (TRIADS INTERACTION)
-!| INDI           |<--| CONFIGURATION INDEX
-!| NBD            |<--| NUMBER OF CONFIGURATIONS
-!| NPLAN          |-->| NOMBRE DE DIRECTIONS DE DISCRETISATION
-!| TETA           |-->| DISCRETIZED DIRECTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+      USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_PREQT2 => PREQT2
       IMPLICIT NONE
 !
-!.....VARIABLES IN ARGUMENT
-!     """"""""""""""""""""
-      INTEGER, INTENT(IN)          :: NPLAN
-      INTEGER, INTENT(INOUT)       :: INDI(NPLAN), NBD
-      DOUBLE PRECISION, INTENT(IN) :: BDISPB , BDSSPB
-      DOUBLE PRECISION, INTENT(IN) :: TETA(NPLAN)
+!.....VARIABLES FROM MODULE TOMAWAC 
+!     """""""""""""""""""""""""""""
+!| QINDI          |<--| CONFIGURATION INDEX
+!| NBD            |-->| NUMBER OF TRIAD CONFIGURATIONS
+!| BDISPB         |-->| LOWER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
+!| BDSSPB         |-->| UPPER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
+!| KSPB           |-->| COEFFICIENT K OF SPB TRIAD INTERACTION MODEL
+
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -63,6 +53,10 @@
       INTEGER           NBPL , NBPU, NB1
 !
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      IF(.NOT.DEJA_QT2) THEN
+        ALLOCATE(QINDI(NPLAN))
+        DEJA_QT2=.TRUE.
+      ENDIF
 !
       DTETA = TETA(2)-TETA(1)
       IF(BDSSPB.GE.BDISPB) THEN
@@ -72,7 +66,7 @@
         NBPU = NINT(AP2)
         NBD=NBPU-NBPL+1
         DO IPL=1,NBD
-          INDI(IPL)=NBPL+IPL-1
+          QINDI(IPL)=NBPL+IPL-1
         END DO
       ELSE
         AP2  = (BDSSPB-TETA(1))/DTETA
@@ -81,21 +75,19 @@
         NBPL = NINT(AP2)
         IF(NBPL.GT.NPLAN) THEN
           NBPL = 1
-          INDI(1) = 1
+          QINDI(1) = 1
           NBD  = NBPU - NBPL + 1
-!          ALLOCATE(INDI(1:NBD))
           DO IPL = 2,NBD
-            INDI(IPL)=IPL
+            QINDI(IPL)=IPL
           END DO
         ELSE
           NB1 = NPLAN - NBPL + 1
           NBD = NB1 + NBPU
-!         ALLOCATE(INDI(1:NBD))
           DO IPL = 1,NB1
-            INDI(IPL)=NBPL+IPL-1
+            QINDI(IPL)=NBPL+IPL-1
           END DO
           DO IPL = 1,NBPU
-            INDI(IPL+NB1)=IPL
+            QINDI(IPL+NB1)=IPL
           END DO
         ENDIF
       ENDIF

@@ -2,8 +2,8 @@
                      SUBROUTINE TAUTOT
 !                    *****************
 !
-     &( TAUT  , UVENT , TAUW  , CDRAG , ALPHA , XKAPPA, ZVENT , SEUIL ,
-     &  GRAVIT, ITR   , ITRMIN, ITRMAX)
+     &( TAUT  , UVENT , TAUW  , SEUIL ,
+     &  ITR   , ITRMIN, ITRMAX)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   28/06/2011
@@ -49,9 +49,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALPHA          |-->| CHARNOCK CONSTANT
-!| CDRAG          |-->| WIND DRAG COEFFICIENT
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| ITR            |<--| NOMBRE D'ITERATIONS EFFECTUES
 !| ITRMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
 !| ITRMIN         |-->| MINIMUM NUMBER OF ITERATIONS
@@ -59,10 +56,10 @@
 !| TAUT           |<--| TOTAL STRESS
 !| TAUW           |-->| STRESS DUE TO THE WAVES
 !| UVENT          |-->| WIND SPEED AT HEIGHT ZVENT
-!| XKAPPA         |-->| VON KARMAN CONSTANT
-!| ZVENT          |-->| WIND MEASUREMENT LEVEL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, XKAPPA, ALPHA, CDRAG,
+     &                ZVENT
       USE INTERFACE_TOMAWAC, EX_TAUTOT => TAUTOT
       IMPLICIT NONE
 !
@@ -70,10 +67,13 @@
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  ITRMIN, ITRMAX
       INTEGER, INTENT(INOUT) ::  ITR
-      DOUBLE PRECISION, INTENT(IN)    :: UVENT , TAUW  , ALPHA , XKAPPA
-      DOUBLE PRECISION, INTENT(IN)    :: ZVENT
-      DOUBLE PRECISION, INTENT(IN)    :: SEUIL , CDRAG , GRAVIT
+      DOUBLE PRECISION, INTENT(IN)    :: UVENT , TAUW 
+      DOUBLE PRECISION, INTENT(IN)    :: SEUIL
       DOUBLE PRECISION, INTENT(INOUT) :: TAUT
+! Variables in TOMAWAC MODULE
+!   XKAPPA          VON KARMAN CONSTANT
+!   ALPHA           CHARNOCK CONSTANT
+!   ZVENT    ELEVATION FOR WIND MEASUREMENTS
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""

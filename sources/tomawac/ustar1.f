@@ -2,8 +2,7 @@
                      SUBROUTINE USTAR1
 !                    *****************
 !
-     &( USTAR , Z0    , TAUWAV, UV    , VV    , CDRAG , ALPHA , XKAPPA,
-     &  ZVENT , GRAVIT, NPOIN2)
+     &( USTAR , Z0    , TAUWAV, UV    , VV    , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   29/06/2011
@@ -45,29 +44,27 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALPHA          |-->| CHARNOCK CONSTANT
-!| CDRAG          |-->| WIND DRAG COEFFICIENT
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| TAUWAV         |-->| STRESS DUE TO WAVES
 !| USTAR          |<--| FRICTION VELOCITY
 !| UV             |-->| WIND VELOCITY ALONG X AT THE MESH POINTS
 !| VV             |-->| WIND VELOCITY ALONG Y AT THE MESH POINTS
-!| XKAPPA         |-->| VON KARMAN CONSTANT
 !| Z0             |<--| SURFACE ROUGHNESS LENGTH
-!| ZVENT          |-->| COTE A LAQUELLE EST MESURE LE VENT (M)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_USTAR1 => USTAR1
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, ALPHA
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: TAUWAV(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: UV(NPOIN2) , VV(NPOIN2), GRAVIT
-      DOUBLE PRECISION, INTENT(IN)    :: CDRAG, ALPHA, XKAPPA, ZVENT
+      DOUBLE PRECISION, INTENT(IN)    :: UV(NPOIN2) , VV(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: USTAR(NPOIN2), Z0(NPOIN2)
+!.....VARIABLES FROM MODULE TOMAWAC 
+!     """"""""""""""""""""
+!   ALPHA           CHARNOCK CONSTANT
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -90,8 +87,8 @@
         UVENT=SQRT(UV(IP)**2+VV(IP)**2)
         TAUW =TAUWAV(IP)
         CALL TAUTOT
-     &( TAUT  , UVENT , TAUW  , CDRAG , ALPHA , XKAPPA, ZVENT , SEUIL ,
-     &  GRAVIT, ITR   , ITRMIN, ITRMAX)
+     &( TAUT  , UVENT , TAUW  , SEUIL ,
+     &  ITR   , ITRMIN, ITRMAX)
 !
 !.......COMPUTES THE FRICTION VELOCITY
 !       """""""""""""""""""""""""""""""""""

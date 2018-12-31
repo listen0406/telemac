@@ -3,8 +3,8 @@
 !                    *****************
 !
      &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW , FREQ  , DFREQ ,
-     &  TETA  , SINTET, COSTET, ROAIR , ROEAU , XKAPPA, BETAM , DECAL ,
-     &  GRAVIT, NPOIN2, NPLAN , NF    , XTAUW , YTAUW , TAUHF )
+     &  TETA  , SINTET, COSTET, 
+     &  NPOIN2, NPLAN , NF    , XTAUW , YTAUW , TAUHF )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   28/06/2011
@@ -39,18 +39,13 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETAM          |-->| WIND GENERATION COEFFICIENT
 !| COSTET         |-->| COSINE OF TETA ANGLE
-!| DECAL          |-->| SHIFT GROWING CURVE DUE TO WIND
 !| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| ROAIR          |-->| AIR DENSITY
-!| ROEAU          |-->| WATER DENSITY
 !| SINTET         |-->| SINE OF TETA ANGLE
 !| TAUHF          |<->| WORK TABLE
 !| TAUWAV         |<--| STRESS DUE TO THE WAVES
@@ -64,16 +59,15 @@
 !| Z0NEW          |-->| SURFACE ROUGHNESS LENGTH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
-!
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, ROAIR, ROEAU, 
+     &                                 DECAL, XKAPPA, BETAM
+!     
       USE INTERFACE_TOMAWAC, EX_STRESS => STRESS
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  NPOIN2, NPLAN , NF
-      DOUBLE PRECISION, INTENT(IN)    :: ROAIR , ROEAU , XKAPPA , BETAM
-      DOUBLE PRECISION, INTENT(IN)    :: DECAL , GRAVIT
       DOUBLE PRECISION, INTENT(IN)    :: USNEW(NPOIN2), TWNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: Z0NEW(NPOIN2), FREQ(NF)
       DOUBLE PRECISION, INTENT(IN)    :: TSTOT(NPOIN2,NPLAN,NF)
@@ -82,6 +76,11 @@
       DOUBLE PRECISION, INTENT(IN)    :: SINTET(NPLAN), COSTET(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUWAV(NPOIN2), TAUHF(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: XTAUW(NPOIN2) , YTAUW(NPOIN2)
+!.....VARIABLES FROM MODULE TOMAWAC 
+!     """"""""""""""""""""
+!     DECAL           SHIFT GROWING CURVE DUE TO WIND
+!     XKAPPA          VON KARMAN CONSTANT
+!     BETAM           WIND GENERATION COEFFICIENT
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""

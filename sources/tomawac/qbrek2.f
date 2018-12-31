@@ -2,8 +2,8 @@
                      SUBROUTINE QBREK2
 !                    *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, DEPTH , BORETG, GAMATG,
-     &  IWHTG , NF    , NPLAN , NPOIN2, BETA  )
+     & ( TSTOT , F     , FCAR  , VARIAN, DEPTH , NF    , NPLAN ,
+     &   NPOIN2, BETA  )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -55,15 +55,15 @@
 !| VARIAN         |-->| SPECTRUM VARIANCE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, BORETG, GAMATG,
+     &  IWHTG 
 !
       USE INTERFACE_TOMAWAC, EX_QBREK2 => QBREK2
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)            :: NF, NPLAN, NPOIN2, IWHTG
-      DOUBLE PRECISION, INTENT(IN)   :: BORETG, GAMATG
+      INTEGER, INTENT(IN)            :: NF, NPLAN, NPOIN2
       DOUBLE PRECISION, INTENT(IN)   :: DEPTH(NPOIN2), FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2)

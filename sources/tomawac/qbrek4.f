@@ -2,8 +2,8 @@
                      SUBROUTINE QBREK4
 !                    *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, DEPTH , BETAIH, EM2SIH,
-     &  GRAVIT, NF    , NPLAN , NPOIN2, BETA  )
+     &( TSTOT , F     , FCAR  , VARIAN, DEPTH , NF    , NPLAN ,
+     &  NPOIN2, BETA  )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -43,12 +43,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BETA           |<--| BREAKING WAVES COEFFICIENT
-!| BETAIH         |-->| BETA0 CONSTANT OF WAVE BREAKING IH MODEL
 !| DEPTH          |-->| WATER DEPTH
-!| EM2SIH         |-->| M2* CONSTANT OF WAVE BREAKING IH MODEL
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FCAR           |-->| CHARACTERISTIC FREQUENCY
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
@@ -56,13 +53,13 @@
 !| VARIAN         |-->| SPECTRUM VARIANCE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT
       USE INTERFACE_TOMAWAC, EX_QBREK4 => QBREK4
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::          NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: BETAIH, EM2SIH, GRAVIT
       DOUBLE PRECISION, INTENT(IN)   :: DEPTH(NPOIN2),FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2)

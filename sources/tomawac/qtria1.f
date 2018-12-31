@@ -2,7 +2,7 @@
                      SUBROUTINE QTRIA1
 !                    *****************
 !
-     &( F     , XK    , FREQ  , DEPTH , RAISF , ALFLTA, RFMLTA,
+     &( F     , XK    , FREQ  , DEPTH , 
      &  NF    , NPLAN , NPOIN2, TSTOT , FTOT  , FMOY  )
 !
 !***********************************************************************
@@ -45,13 +45,13 @@
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| RAISF          |-->| FREQUENTIAL RATIO
 !| RFMLTA         |-->| COEFFICIENT OF LTA TRIAD INTERACTION MODEL
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA
+     &                , RAISF
 !
       USE INTERFACE_TOMAWAC, EX_QTRIA1 => QTRIA1
       IMPLICIT NONE
@@ -59,12 +59,18 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  NF, NPLAN, NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: RAISF , ALFLTA, RFMLTA
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF), DEPTH(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: FTOT(NPOIN2) , FMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
+!
+!.....VARIABLES FROM MODULE TOMAWAC 
+!     """""""""""""""""""""""""""""
+!| ALFLTA         |-->| COEFFICIENT ALPHA OF LTA TRIAD INTERACTION MODEL
+!| RFMLTA         |-->| COEFFICIENT OF LTA TRIAD INTERACTION MODEL
+!| RAISF          |-->| FREQUENTIAL RATIO
+!      
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""

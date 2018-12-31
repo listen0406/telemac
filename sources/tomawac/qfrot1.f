@@ -2,7 +2,7 @@
                      SUBROUTINE QFROT1
 !                    *****************
 !
-     &( TSTOT , TSDER , F     , XK    , DEPTH , CFROT1, GRAVIT, NF    ,
+     &( TSTOT , TSDER , F     , XK    , DEPTH , NF    ,
      &  NPLAN , NPOIN2, BETA  )
 !
 !***********************************************************************
@@ -53,7 +53,6 @@
 !| CFROT1         |-->| BOTTOM FRICTION COEFFICIENT
 !| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
-!| GRAVIT         |-->| ACCELERATION DE LA PESANTEUR
 !| NF             |-->| NOMBRE DE FREQUENCES DE DISCRETISATION
 !| NPLAN          |-->| NOMBRE DE DIRECTIONS DE DISCRETISATION
 !| NPOIN2         |-->| NOMBRE DE POINTS DU MAILLAGE SPATIAL
@@ -62,13 +61,13 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, CFROT1
       USE INTERFACE_TOMAWAC, EX_QFROT1 => QFROT1
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  NF , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: CFROT1, GRAVIT
       DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2), XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)

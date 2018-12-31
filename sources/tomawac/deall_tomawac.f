@@ -360,9 +360,9 @@
         DEJA_RPI_INTR = .FALSE.
       ENDIF
       ! wac
-      IF(DEJA_WAC) THEN
-        DEALLOCATE(QINDI_WAC)
-        DEJA_WAC = .FALSE.
+      IF(DEJA_QT2) THEN
+        DEALLOCATE(QINDI)
+        DEJA_QT2 = .FALSE.
       ENDIF
       ! lecdon_tomawac
       DEALLOCATE(NOLEO)
