@@ -118,7 +118,7 @@
       <v5 vars=":map" target="vnv_nerd_para:T2DRES" />
       <v6 vars="mapdiff(v4,v5,relative=True)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v6,[1.7,2.,1.1,1.3,1.E-15,1.E-15,1.E-15,1.E-15])" />
+         fail="checkval(v6,[1.9,2.,1.1,1.5,1.E-15,1.E-15,1.E-15,1.E-15])" />
    </cast>
    <cast xref="ref-charac" config="oneofall" time="[-1]" type="2d:">
       <v7 vars="water depth:map" target="vnv_charac:T2DRES" />
