@@ -65,7 +65,7 @@
       <v2 vars=":map" target="r2d_tide-jmj_type.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[2.E-3,3.E-3,3.E-4,3.E-4,3.E-3])" />
+         fail="checkval(v3,[4.E-3,3.E-3,3.E-4,3.E-4,3.E-3])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:T2DRES" />
@@ -135,7 +135,7 @@
       <v32 vars=":map" target="r2d_tide-jmj_type_gen.slf" />
       <v33 vars="mapdiff(v31,v32)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v33,[2.E-3,2.E-3,3.E-4,3.E-4,2.E-3])" />
+         fail="checkval(v33,[4.E-3,2.E-3,3.E-4,3.E-4,2.E-3])" />
    </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
