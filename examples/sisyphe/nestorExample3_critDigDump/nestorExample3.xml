@@ -50,7 +50,7 @@
       <v8 vars=":map" target="vnv_2:SISRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[1e-8])" />
+         fail="checkval(v9,[1.1e-8])" />
    </cast>
    <cast xref="ref-1-t2d" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="vnv_1:T2DRES" />
