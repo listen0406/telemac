@@ -50,7 +50,7 @@
       <v8 vars=":map" target="vnv_2:T3DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[0.004,0.08,0.07,0.005,66.])" />
+         fail="checkval(v9,[0.004,0.08,0.07,0.006,66.])" />
    </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

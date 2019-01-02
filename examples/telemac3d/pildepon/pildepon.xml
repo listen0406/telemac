@@ -74,7 +74,7 @@
       <v14 vars=":map" target="f3d_piledepon-nonhydro.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v15,[0.2,1.6,1.1,0.3,0.3,0.6,0.3,0.3,0.4,0.3,0.3])" />
+         fail="checkval(v15,[0.2,1.7,1.1,0.4,0.3,0.6,0.3,0.3,0.4,0.3,0.3])" />
    </cast>
    <cast xref="cas-parall34" config="oneofall" time="[-1]" type="2d:">
       <v16 vars=":map" target="vnv_3:T3DRES" />
