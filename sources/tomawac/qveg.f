@@ -3,7 +3,7 @@
 !                    ***************
 !
      &( TSTOT , TSDER , F , VARIAN , DEPTH, FMOY ,
-     &  XKMOY , NF    , NPLAN  , NPOIN2   , BETA  )
+     &  XKMOY , NF    , NPLAN  , NPOIN2   )
 !
 !***********************************************************************
 ! TOMAWAC   V7P0
@@ -17,7 +17,6 @@
 !+   First version, on birthday eve...
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| WORK TABLE
 !| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FMOY           |-->| MEAN SPECTRAL FRQUENCY FMOY (relative frequency)
@@ -41,7 +40,6 @@
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2),VARIAN(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2),FMOY(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: BETA(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
@@ -50,7 +48,7 @@
 !
       INTEGER  JP    , JF    , IP
       DOUBLE PRECISION C1,CVEG,CD,NV,BV,ALFA,KH,AKH,RO,DV
-      DOUBLE PRECISION AUX,NUM,DENUM,SHAKH
+      DOUBLE PRECISION AUX,NUM,DENUM,SHAKH, BETA
 !
 !-----------------------------------------------------------------------
 !
@@ -80,22 +78,21 @@
         NUM = SHAKH*(SHAKH**2 + 3.D0)
         DENUM = 3.D0*XKMOY(IP)*COSH(KH)**3
         AUX = (XKMOY(IP)/FMOY(IP))**3
-        BETA(IP) = RO*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
-      ENDDO
-!
+        BETA = RO*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
 !
 !     LOOP OVER THE DISCRETISED FREQUENCIES
 !
 !     TAKES THE SOURCE TERM INTO ACCOUNT
 !
-      DO JF=1,NF
-        DO JP=1,NPLAN
-          DO IP=1,NPOIN2
-            TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA(IP)*F(IP,JP,JF)
-            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA(IP)
+        DO JF=1,NF
+          DO JP=1,NPLAN
+            TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA*F(IP,JP,JF)
+            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
           ENDDO
         ENDDO
+        
       ENDDO
+
 !
 !-----------------------------------------------------------------------
 !

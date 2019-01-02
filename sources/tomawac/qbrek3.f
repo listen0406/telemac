@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( TSTOT , F     , FCAR  , VARIAN, DEPTH ,  NF    , NPLAN,
-     &  NPOIN2, BETA  )
+     &  NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -42,7 +42,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| BREAKING WAVES COEFFICIENT
 !| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FCAR           |-->| CHARACTERISTIC FREQUENCY
@@ -64,14 +63,13 @@
       DOUBLE PRECISION, INTENT(IN)   :: DEPTH(NPOIN2), FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT):: BETA(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , IFF   , IP
       DOUBLE PRECISION COEF1 , COEF2 , SEUIL
-      DOUBLE PRECISION A     , XM    , SIGMA , BX    , FN
+      DOUBLE PRECISION A     , XM    , SIGMA , BX    , FN, BETA
 !
 !.....EXTERNAL FUNCTIONS
 !     """"""""""""""""""
@@ -98,10 +96,15 @@
             ELSE
               FN = QGAUSS(BX,IEXPRO,A,XM)
             ENDIF
-            BETA(IP) = COEF1*FCAR(IP)*FN
+            BETA = COEF1*FCAR(IP)*FN
           ELSE
-            BETA(IP) = 0.D0
+            BETA = 0.D0
           ENDIF
+          DO IFF = 1,NF
+            DO JP = 1,NPLAN
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA*F(IP,JP,IFF)
+            ENDDO               ! JP
+          ENDDO                 ! IFF
         ENDDO ! IP
 !
       ELSE
@@ -113,19 +116,14 @@
           XM = 1.D0
           A  = 1.D0
           FN = QGAUSS(BX,IEXPRO,A,XM)
-          BETA(IP) = COEF1*FCAR(IP)*FN
+          BETA = COEF1*FCAR(IP)*FN
+          DO IFF = 1,NF
+            DO JP = 1,NPLAN
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA*F(IP,JP,IFF)
+            ENDDO               ! JP
+          ENDDO                 ! IFF
         ENDDO ! IP
       ENDIF
-!
-!     TAKES THE SOURCE TERM INTO ACCOUNT
-!
-      DO IFF = 1,NF
-        DO JP = 1,NPLAN
-          DO IP = 1,NPOIN2
-            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
-          ENDDO ! IP
-        ENDDO ! JP
-      ENDDO ! IFF
 !
       RETURN
       END

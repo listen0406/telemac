@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( TSTOT , TSDER , F     , XK    , DEPTH , NF    ,
-     &  NPLAN , NPOIN2, BETA  )
+     &  NPLAN , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -72,12 +72,11 @@
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: BETA(NPOIN2)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , JF    , IP
-      DOUBLE PRECISION COEF , DEUKD
+      DOUBLE PRECISION COEF , DEUKD, BETA
 !
 !
       COEF=-2.D0*CFROT1/GRAVIT
@@ -90,15 +89,10 @@
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""""
         DO IP=1,NPOIN2
           DEUKD = MIN(2.D0*DEPTH(IP)*XK(IP,JF),7.D2)
-          BETA(IP) = COEF*XK(IP,JF)/SINH(DEUKD)
-        ENDDO
-!
-!.......TAKES THE SOURCE TERM INTO ACCOUNT
-!       """"""""""""""""""""""""""""""""
-        DO JP=1,NPLAN
-          DO IP=1,NPOIN2
-            TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA(IP)*F(IP,JP,JF)
-            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA(IP)
+          BETA = COEF*XK(IP,JF)/SINH(DEUKD)
+          DO JP=1,NPLAN
+            TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA*F(IP,JP,JF)
+            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
           ENDDO
         ENDDO
       ENDDO

@@ -9,14 +9,14 @@
      & TPROP ,DTSI  ,
      & NF    ,NPLAN ,NPOIN2,IANGNL,COEFNL,F1    ,NSITS ,SMOUT ,
      & SFROT ,SVENT ,LVENT ,STRIF ,VENT  ,VENSTA,VX_CTE,VY_CTE,
-     & SBREK ,COEFHS,XDTBRK,NDTBRK,STRIA ,
+     & SBREK ,XDTBRK,NDTBRK,STRIA ,
      & PROINF,DF_LIM,LIMIT ,
      & NOMVEB,FMTVEB,
      & NOMVEF,FMTVEF, 
      & TAUWAV,USOLD ,TWOLD ,Z0OLD ,TSTOT ,TSDER ,TOLD  ,TNEW  ,
      & VARIAN,FMOY  ,XKMOY ,USNEW ,Z0NEW ,TWNEW ,
      & TAUX1 ,TAUX2 ,TAUX3 ,TAUX4 ,TAUX5 ,TAUX6 ,TAUX7 ,
-     & BETA  ,MDIA,IANMDI,COEMDI,NVWIN ,DIAGHF,VEGETATION,
+     & MDIA,IANMDI,COEMDI,NVWIN ,VEGETATION,
      & SDSCU, CBAJ,LIFBOR,FBOR)
 !
 !***********************************************************************
@@ -102,12 +102,10 @@
 !+   boundaries.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| BREAKING WAVES COEFFICIENT
 !| FMTVEB         |-->| WIND FILE BINARY FORMAT
 !| FMTVEF         |-->| WIND FILE FORMATTED FORMAT ???
 !| CBAJ           |-->| CHOICE OF THE CENTRAL FREQUENCY CALCULUS
 !| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
-!| COEFHS         |-->| MAXIMUM VALUE OF THE RATIO HM0 ON D
 !| COEFNL         |-->| COEFFICIENTS USED FOR DIA METHOD
 !| COEMDI         |-->| COEFFICIENTS USED FOR DIA METHOD
 !| COSTET         |-->| COSINE OF TETA ANGLE
@@ -166,7 +164,6 @@
 !| SVENT          |-->| SELECTION OF THE WIND GENERATION MODEL
 !| T_POIN         |-->| WORK TABLE FOR SPECTRUM INTERPOLATION
 !| TAILF          |-->| SPECTRUM TAIL FACTOR
-!| DIAGHF         |-->| OPTION FOR SPECTRUM DIAGNOSTIC TAIL
 !| TAUWAV         |<->| STRESS DUE TO THE WAVES
 !| TAUX1          |<->| WORK TABLE
 !| TAUX2          |<->| WORK TABLE
@@ -216,8 +213,11 @@
      &                                 NAMEWX,NAMEWY,UNITVEB,PHASVEB,
      &                                 SOURCE_ON_BND,DEBUG,CG,POROUS,
      &                                 AMORP,LT, GRAVIT, CIMPLI,
-     &                                 IFRBJ, IFRTG , IFRRO, IFRIH
+     &                                 IFRBJ, IFRTG , IFRRO, IFRIH,
+     &                                 DIAGHF, COEFHS
 
+! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
+! COEFHS          MAXIMUM VALUE OF THE RATIO HM0 ON D
       USE INTERFACE_TOMAWAC, EX_SEMIMP => SEMIMP
 !
       USE DECLARATIONS_TELEMAC
@@ -233,10 +233,10 @@
      &                   SBREK , INDIC
       INTEGER, INTENT(IN) :: NDTBRK, STRIA
       INTEGER, INTENT(IN) :: NBOR(NPTFR)   , IANGNL(*)
-      INTEGER, INTENT(IN) :: DIAGHF,SDSCU
+      INTEGER, INTENT(IN) :: SDSCU
       DOUBLE PRECISION, INTENT(IN) :: TAILF, RAISF,DTSI,
      &                  DDC, TPROP ,
-     &                  COEFHS, VX_CTE, VY_CTE,
+     &                  VX_CTE, VY_CTE,
      &                  XDTBRK, F1
       DOUBLE PRECISION, INTENT(INOUT) :: TV1   ,TV2
       DOUBLE PRECISION, INTENT(IN) ::  DEPTH(NPOIN2)
@@ -263,7 +263,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TOLD(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: TNEW(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: XK(NPOIN2,NF), BETA(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN) :: CF(*)
       INTEGER, INTENT(IN) :: CBAJ
       INTEGER, INTENT(INOUT) :: LIMIT
@@ -652,7 +652,7 @@
            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QFROT1'
            CALL QFROT1
      &( TSTOT , TSDER , F     , XK    , DEPTH , NF    ,
-     &  NPLAN , NPOIN2, TAUX1 )
+     &  NPLAN , NPOIN2)
            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QFROT1'
         ELSEIF(SFROT.NE.0) THEN
           WRITE(LU,*) 'OPTION FOR BOTTOM FRICTION DISSIPATION'
@@ -915,7 +915,7 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK1'
           CALL QBREK1
      & ( TSTOT , F     , TAUX3 , VARIAN, DEPTH , NF    , NPLAN ,
-     &   NPOIN2, BETA )
+     &   NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK1'
 !
 !
@@ -927,7 +927,7 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK2'
           CALL QBREK2
      & ( TSTOT , F     , TAUX3 , VARIAN, DEPTH , NF    , NPLAN ,
-     &   NPOIN2, BETA )
+     &   NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK2'
 !
 !
@@ -939,7 +939,7 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK3'
           CALL QBREK3
      &( TSTOT , F     , TAUX3 , VARIAN, DEPTH , NF    , NPLAN ,
-     &  NPOIN2, BETA )
+     &  NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK3'
 !
 !
@@ -950,7 +950,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK4'
           CALL QBREK4
-     &( TSTOT , F     ,TAUX3,VARIAN,DEPTH, NF    , NPLAN , NPOIN2, BETA)
+     &( TSTOT , F     ,TAUX3,VARIAN,DEPTH, NF    , NPLAN , NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
 !
           ELSEIF(SBREK.NE.0) THEN
@@ -1001,7 +1001,7 @@
           IF(VEGETATION) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QVEG'
             CALL QVEG( TSTOT , TSDER , F , VARIAN , DEPTH, FMOY ,
-     &                 XKMOY , NF    , NPLAN  , NPOIN2   , BETA  )
+     &                 XKMOY , NF    , NPLAN  , NPOIN2   )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QVEG'
           ENDIF
 !======================================================================
