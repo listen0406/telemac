@@ -30,7 +30,7 @@
        code="telemac2d" target="t2d_m2wave.cas"
        title="m2wave QUASIBULLE parallel mode"
    />
-   
+
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:T2DRES" />
@@ -99,16 +99,14 @@ def diff(eps):
       if counter>=2:
          data[counter-2][0] = float(tab[1])
          data[counter-2][1] = float(tab[2])
-   Measure = np.zeros((8,2))
    ampl =np.array([1.29,2.23,2.91,3.1,2.01,3.84,1.29,1.99])
    phas = np.array([15.3,344.3,335.6,318.4,228.2,183,105.8,114.5])
-   Measure=np.stack((ampl,phas),axis=-1)	 
 
    res = []
-   res.append((1.0/len(Measure[:,0]))*sum(abs(Measure[:,0] - data[:,0])))
-   res.append((1.0/len(Measure[:,1]))*sum(abs(Measure[:,1] - data[:,1])))
+   res.append((1.0/len(ampl))*sum(abs(ampl - data[:,0])))
+   res.append((1.0/len(phas))*sum(abs(phas - data[:,1])))
 
-   return [],[],[],not not not not not not not not res>eps
+   return [],[],[],res>eps
       </python>
       <r1 vars="diff([1.0e-01,10.0])" />
       <return title="Comparison between measurements and computation results"
