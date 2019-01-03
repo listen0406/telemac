@@ -124,7 +124,7 @@ Work with all active configurations.
         compile_cmdf(options.bypass, options.ncsize, xcpts)
 
         # Compiling api if asked for
-        if 'api' in cfg['options']:
+        if 'api' in cfg.get('options', []):
             compile_api_files(silent=True,
                               static='static' in cfg['options'])
 
