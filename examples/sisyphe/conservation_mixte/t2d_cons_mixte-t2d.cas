@@ -87,9 +87,3 @@ MATRIX STORAGE                          = 3
 TREATMENT OF THE LINEAR SYSTEM          = 2 / for wave equation
 TYPE OF ADVECTION                       = 1;5
 SUPG OPTION                             = 2;0
-/
-/---------------------------------------------------------------------
-/ END OF FILE
-/---------------------------------------------------------------------
-/
-&FIN

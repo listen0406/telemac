@@ -16,5 +16,3 @@ ELIMINATION OF BACKWARD DEPENDENCIES  : YES
 VECTOR LENGTH                         : 128
 /
 MESH GENERATOR                        : SUPERTAB6
-/
-&FIN

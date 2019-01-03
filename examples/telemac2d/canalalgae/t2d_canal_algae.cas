@@ -94,5 +94,3 @@ SOLVER                                          : 7
 SUPG OPTION                                     : 1;2
 SOLVER OPTION                                   : 3
 DISCRETIZATIONS IN SPACE                        : 12 ; 11
-/
-&FIN

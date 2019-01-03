@@ -24,6 +24,3 @@ GEOMETRY FILE             = 'geo_trdec.slf'
 /
 LAW OF TRACERS DEGRADATION                     = 0  ;1
 COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION   = 0.0;6.0
-/
-&FIN
-/

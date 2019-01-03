@@ -96,11 +96,3 @@ SUPG OPTION                                 = 1;1
 MATRIX STORAGE				    = 3
 IMPLICITATION FOR DEPTH                     = 1.0
 IMPLICITATION FOR VELOCITY                  = 0.6
-/
-/---------------------------------------------------------------------
-/ END OF FILE
-/---------------------------------------------------------------------
-/
-&FIN
-
-

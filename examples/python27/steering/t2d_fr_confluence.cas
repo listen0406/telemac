@@ -85,5 +85,3 @@ IMPLICITATION FOR DEPTH           = 1.
 IMPLICITATION FOR VELOCITY        = 1.
 MASS-LUMPING ON H                 = 1.
 H CLIPPING                        = NO
-/
-&FIN
