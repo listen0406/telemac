@@ -1410,10 +1410,10 @@
           VINFO_T3D(I) = 'OPTION FOR TIDAL BOUNDARY CONDITIONS'
           I = I + 1
           VNAME_T3D(I) = 'MODEL.COTIMP'
-          VINFO_T3D(I) = '???'
+          VINFO_T3D(I) = 'xxx'
           I = I + 1
           VNAME_T3D(I) = 'MODEL.VITIMP'
-          VINFO_T3D(I) = '???'
+          VINFO_T3D(I) = 'xxx'
           I = I + 1
           VNAME_T3D(I) = 'MODEL.DEBIMP'
           VINFO_T3D(I) = 'DISCHARGE ON FRONTIER'

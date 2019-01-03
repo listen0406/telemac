@@ -1432,7 +1432,7 @@
           VINFO_T2D(I) = 'FAIR ON POINT'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.COTE'
-          VINFO_T2D(I) = '???'
+          VINFO_T2D(I) = 'xxx'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.CPL_PERIOD'
           VINFO_T2D(I) = 'COUPLING PERIOD WITH SISYPHE'

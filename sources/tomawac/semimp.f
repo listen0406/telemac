@@ -12,7 +12,7 @@
      & SBREK ,XDTBRK,NDTBRK,STRIA ,
      & PROINF,DF_LIM,LIMIT ,
      & NOMVEB,FMTVEB,
-     & NOMVEF,FMTVEF, 
+     & NOMVEF,FMTVEF,
      & TAUWAV,USOLD ,TWOLD ,Z0OLD ,TSTOT ,TSDER ,TOLD  ,TNEW  ,
      & VARIAN,FMOY  ,XKMOY ,USNEW ,Z0NEW ,TWNEW ,
      & TAUX1 ,TAUX2 ,TAUX3 ,TAUX4 ,TAUX5 ,TAUX6 ,TAUX7 ,
@@ -394,8 +394,8 @@
      &                        'WIND ALONG X    M/S             ',2,
      &                  VENTY,NAMEWY,
      &                        'WIND ALONG Y    M/S             ',2,
-     &                  VENTY,'????????????????????????????????',
-     &                        '????????????????????????????????',0,
+     &                  VENTY,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+     &                        'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
      &                  X, Y, NPOIN2,
      &                  NVENT,FMTVEN,NBOR,NPTFR,TFIN,DDC,TV1,TV2,
      &                  U1,U2,V1,V2,V1,V2,INDIC,
@@ -507,14 +507,14 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND1'
             CALL QWIND1
      &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
-     &  TWNEW , Z0OLD , Z0NEW , TETA  ,  
+     &  TWNEW , Z0OLD , Z0NEW , TETA  ,
      &  NF    , NPLAN , NPOIN2, TOLD  , TNEW  ,
      &  TAUX1 , TAUX2 , TAUX3 , TAUX4 , TAUX5 , TAUX6 , TAUX7 )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND1'
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE STRESS'
             CALL STRESS
      &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW , FREQ  , DFREQ ,
-     &  TETA  , SINTET, COSTET, 
+     &  TETA  , SINTET, COSTET,
      &  NPOIN2, NPLAN , NF    , TAUX1 , TAUX2 , TAUX3 )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE STRESS'
           ELSEIF(SVENT.EQ.2) THEN
@@ -639,7 +639,7 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QMOUT2'
           CALL QMOUT2
      &( TSTOT , TSDER , F     , XK    , VARIAN, FREQ  , FMOY  , XKMOY ,
-     &  USOLD , USNEW , DEPTH , PROINF, 
+     &  USOLD , USNEW , DEPTH , PROINF,
      &  NF    , NPLAN , NPOIN2, TAUX1 , TAUX2 , TAUX5 , TAUX6 )
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QMOUT2'
 !
@@ -969,7 +969,7 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA1'
             CALL QTRIA1
-     &           ( F     , XK    , FREQ  , DEPTH , 
+     &           ( F     , XK    , FREQ  , DEPTH ,
      &             NF    , NPLAN , NPOIN2, TSTOT , VARIAN, FMOY  )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA1'
 !
@@ -988,7 +988,7 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QDSCUR'
             CALL QDSCUR
      &( TSTOT , TSDER , F     , CF    , XK    , FREQ  , USOLD , USNEW ,
-     &  DEPTH , PROINF, NF    , NPLAN , NPOIN2, 
+     &  DEPTH , PROINF, NF    , NPLAN , NPOIN2,
      &  TAUX2 ,T3_01%R,T3_02%R)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QDSCUR'
           ENDIF
