@@ -8,10 +8,10 @@
 """
 
 from __future__ import print_function
-import os
-import numpy as np
 from telapy.tools.polygon import is_in_polygon
 from telapy.api.api_module import ApiModule
+import os
+import numpy as np
 
 
 class Telemac2d(ApiModule):
@@ -66,15 +66,9 @@ class Telemac2d(ApiModule):
         """
         Save the hydraulic state
         """
-        self.nbnodes = self.get('MODEL.NPOIN')
-        self.hsave = np.zeros((self.nbnodes, ))
-        self.usave = np.zeros((self.nbnodes, ))
-        self.vsave = np.zeros((self.nbnodes, ))
-        for i in range(self.nbnodes):
-            self.hsave[i] = self.get('MODEL.WATERDEPTH', i=i)
-            self.usave[i] = self.get('MODEL.VELOCITYU', i=i)
-            self.vsave[i] = self.get('MODEL.VELOCITYV', i=i)
-        return
+        self.hsave = self.get_array('MODEL.WATERDEPTH')
+        self.usave = self.get_array('MODEL.VELOCITYU')
+        self.vsave = self.get_array('MODEL.VELOCITYV')
 
     def restore_state(self):
         """
@@ -83,10 +77,9 @@ class Telemac2d(ApiModule):
         if self.hsave is None:
             raise Exception('Error: unable to restore the hydraulic state.'
                             '\nNo saved state found')
-        for i in range(self.nbnodes):
-            self.set('MODEL.WATERDEPTH', self.hsave[i], i=i)
-            self.set('MODEL.VELOCITYU', self.usave[i], i=i)
-            self.set('MODEL.VELOCITYV', self.vsave[i], i=i)
+        self.set_array('MODEL.WATERDEPTH', self.hsave)
+        self.set_array('MODEL.VELOCITYU', self.usave)
+        self.set_array('MODEL.VELOCITYV', self.vsave)
 
     def get_state(self):
         """
@@ -94,14 +87,9 @@ class Telemac2d(ApiModule):
 
         @retuns the hydraulic state: depth (m) .. u_vel (m/s) .. v_vel (m/s)
         """
-        nbnodes = self.get('MODEL.NPOIN')
-        self.depth = np.zeros((nbnodes, ))
-        self.u_vel = np.zeros((nbnodes, ))
-        self.v_vel = np.zeros((nbnodes, ))
-        for i in range(nbnodes):
-            self.depth[i] = self.get('MODEL.WATERDEPTH', i=i)
-            self.u_vel[i] = self.get('MODEL.VELOCITYU', i=i)
-            self.v_vel[i] = self.get('MODEL.VELOCITYV', i=i)
+        self.depth = self.get_array('MODEL.WATERDEPTH')
+        self.u_vel = self.get_array('MODEL.VELOCITYU')
+        self.v_vel = self.get_array('MODEL.VELOCITYV')
         return self.depth, self.u_vel, self.v_vel
 
     def set_state(self, hval, uval, vval):
@@ -112,12 +100,9 @@ class Telemac2d(ApiModule):
         @param uval Velocity U value
         @param vval Velocity V value
         """
-        nbnodes = self.get('MODEL.NPOIN')
-        for i in range(nbnodes):
-            self.set('MODEL.WATERDEPTH', hval[i], i=i)
-            self.set('MODEL.VELOCITYU', uval[i], i=i)
-            self.set('MODEL.VELOCITYV', vval[i], i=i)
-        return
+        self.set_array('MODEL.WATERDEPTH', hval)
+        self.set_array('MODEL.VELOCITYU', uval)
+        self.set_array('MODEL.VELOCITYV', vval)
 
     def show_state(self, show=True):
         """
@@ -159,15 +144,14 @@ class Telemac2d(ApiModule):
         @param polygon Polygon on which to modify the bathymetry
         """
         if polygon is None:
-            for i in range(len(bathy)):
-                self.set("MODEL.BOTTOMELEVATION", bathy[i], i=i)
+            self.set_array("MODEL.BOTTOMELEVATION", bathy)
         else:
-            for i in range(len(bathy)):
-                coordx = self.get("MODEL.X", i=i)
-                coordy = self.get("MODEL.Y", i=i)
-                if is_in_polygon(coordx, coordy, polygon):
+            coordx = self.get_array("MODEL.X")
+            coordy = self.get_array("MODEL.Y")
+            for i, value in enumerate(bathy):
+                if is_in_polygon(coordx[i], coordy[i], polygon):
                     self.set("MODEL.BOTTOMELEVATION",
-                             bathy[i], i=i)
+                             value, i=i)
 
         return
 
