@@ -3,7 +3,7 @@
 !                       *****************
 !
      &( TSTOT , TSDER , F     , XK    , ENRJ  , FREQ  , FMOY  , XKMOY ,
-     &  USOLD , USNEW , DEPTH , PROINF,
+     &  USOLD , USNEW , DEPTH , 
      &  NF    , NPLAN , NPOIN2, TAUX1 ,F_INT  , BETOTO, BETOTN)
 !
 !**********************************************************************
@@ -69,7 +69,7 @@
 !                                    IS EQUAL TO 0
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT3,CMOUT4, 
-     &                                 CMOUT5, CMOUT6, CIMPLI                   
+     &                                 CMOUT5, CMOUT6, CIMPLI, PROINF                   
 ! Variables in TOMAWAC MODULE
 ! CMOUT3         WESTHUYSEN WHITE CAPPING DISSIPATION COEFFICIENT
 ! CMOUT4         WESTHUYSEN SATURATION THRES. FOR THE DISSIPATION
@@ -94,7 +94,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
-      LOGICAL, INTENT(IN)             :: PROINF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

@@ -49,7 +49,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| WORK TABLE
 !| CFROT1         |-->| BOTTOM FRICTION COEFFICIENT
 !| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM

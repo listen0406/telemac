@@ -82,8 +82,6 @@
         IF(SORLEO(11).OR.SORLEO(12).OR.SORLEO(13).OR.
      &     SORLEO(14).OR.SORLEO(15) ) CALL RADIAT
      &        ( FX, FY, XK, XF1, CG ,
-!         SXX, SXY, SYY, XK,  CG , DEPTH,
-!       WORK TABLE HERE
      &  TSDER,TRA36, TRA37, TRA38, TRA39)
       ENDIF
 !
