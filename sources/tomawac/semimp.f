@@ -354,7 +354,7 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'
           ELSE
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE ANAVEN'
-            CALL ANAVEN(UV,VV,X,Y,NPOIN2,TFIN,VX_CTE,VY_CTE)
+            CALL ANAVEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE ANAVEN'
           ENDIF
 !

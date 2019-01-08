@@ -2,10 +2,9 @@
                      SUBROUTINE LIMWAC
 !                    *****************
 !
-     &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF   ,  NPOIN2, 
-     & NBOR  , KENT  , KSORT,  NFO1  ,
-     & NBI1  , FMTBI1, PRIVE , NPRIV , BOUNDARY_COLOUR,
-     & IMP_FILE)
+     &(F     , FBOR  , NPTFR , NPLAN , NF   ,  NPOIN2, 
+     & KENT  , NFO1  , NBI1  , FMTBI1,
+     & PRIVE , NPRIV , IMP_FILE)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3                                   23/02/2017
@@ -69,7 +68,6 @@
 !| HM0L           |-->| BOUNDARY SIGNIFICANT WAVE HEIGHT
 !| IMP_FILE       |-->| MESH FILE WITH THE IMPOSED SPECTRA
 !| KENT           |-->| B.C.: A SPECTRUM IS PRESCRIBED AT THE BOUNDARY
-!| KSORT          |-->| B.C.: FREE BOUNDARY: NO ENERGY ENTERING THE DOMAIN
 !| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
 !| LIMSPE         |-->| TYPE OF BOUNDARY DIRECTIONAL SPECTRUM
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
@@ -105,7 +103,8 @@
      &     LIMSPE, FPMAXL, FETCHL, SIGMAL, SIGMBL, GAMMAL, FPICL ,
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, GRAVIT, DEPTH , TETA  , FREQ  , X, Y,
-     &     SPEC  , FRA   , FRABL , AT    , LT    , DDC   , UV    , VV    
+     &     SPEC  , FRA   , FRABL , AT    , LT    , DDC   , UV    , VV , 
+     &     BOUNDARY_COLOUR,LIFBOR, NBOR
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
       USE BIEF_DEF, ONLY : BIEF_FILE
@@ -113,11 +112,8 @@
 !
 !
       INTEGER, INTENT(IN)            :: NPTFR,NPLAN,NF,NPOIN2,NPRIV
-      INTEGER, INTENT(IN)            :: KENT,KSORT
-      INTEGER, INTENT(IN)            :: NFO1,NBI1
-      INTEGER, INTENT(IN)            :: LIFBOR(NPTFR),NBOR(NPTFR)
-      INTEGER, INTENT(IN)            :: BOUNDARY_COLOUR(NPTFR)
-      DOUBLE PRECISION, INTENT(IN)   ::PRIVE(NPOIN2,NPRIV)
+      INTEGER, INTENT(IN)            :: KENT, NFO1,NBI1
+      DOUBLE PRECISION, INTENT(IN)   :: PRIVE(NPOIN2,NPRIV)
       CHARACTER(LEN=8), INTENT(IN)   :: FMTBI1
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
       DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF)
@@ -215,13 +211,8 @@
 !
       IF(SPEULI) THEN
         CALL USER_LIMWAC
-     &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
-     & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
-     & SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
-     & TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
-     & FMTBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
-     & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR,
-     & IMP_FILE)
+     &(F     , FBOR  , NPTFR , NPLAN , NF    , NPOIN2,
+     & KENT  , NFO1  , NBI1  , FMTBI1, PRIVE , NPRIV ,  IMP_FILE)
 !
 !     ===========================================================
 !     END OF USER MODIFICATIONS

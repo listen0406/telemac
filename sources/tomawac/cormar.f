@@ -128,8 +128,7 @@
       ELSEIF ((PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT).AND.
      &    (WAC_FILES(WACMAB)%NAME(1:1).EQ.' ')) THEN
 !
-        CALL ANAMAR(UC, VC, DEPTH, ZM1, ZM2,
-     &              DZHDT, X, Y, NPOIN2, AT, DDC, LT)
+        CALL ANAMAR
 !
       ENDIF
 !
@@ -166,8 +165,7 @@
 !
         IF(WAC_FILES(WACCOF)%NAME(1:1).NE.' '.OR.
      &     WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
-          CALL ANAMAR(UC, VC, DEPTH, ZM1, ZM2,
-     &                DZHDT, X, Y, NPOIN2, AT, DDC, LT)
+          CALL ANAMAR
         ENDIF
 !
       ENDIF
