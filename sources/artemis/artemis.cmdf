@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|artemis
 module: artemis
-liborder: special parallel damocles hermes bief artemis
+liborder: special hermes parallel damocles bief artemis
 name: artemis
 
 [artemis]
@@ -16,7 +16,6 @@ files: declarations_artemis.f
   condih.f
   user_art_corfon.f
   art_corfon.f
-  lecwac1.f
   relaxmu.f
   radia1.f
   spd.f
@@ -44,7 +43,6 @@ files: declarations_artemis.f
   borh.f
   calre2.f
   calcmn.f
-  stwc.f
   twcale.f
   dismoy.f
   spe.f
@@ -54,6 +52,21 @@ files: declarations_artemis.f
   artemis.f
   point_artemis.f
   homere_artemis.f
+  artemis_constants.f
+  stwc1.f
+  art_read_bin_frliq.f
+  get_tomspec_value1.f
+  xy_tomawac.f
+  get_tomspec_value2.f
+  get_tomspec_values.f
+  fasp_sp.f
+  twcclosest.f
+  lissage.f
+  stirling.f
+  stwc2.f
+  twcal2.f
+  allspec.f
+  get_tomspec_dimensions.f
 
 [bief]
 path: <root>|sources|utils|bief
@@ -533,6 +546,7 @@ files: interface_hermes.f
   get_bnd_ipobo.f
   close_bnd.f
   close_mesh.f
+  get_data_timestep.f
 
 [parallel]
 path: <root>|sources|utils|parallel
