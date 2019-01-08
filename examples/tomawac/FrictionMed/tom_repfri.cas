@@ -1,11 +1,8 @@
 /--------------------------------------------------------------------
 /             FICHIER DES PARAMETRES DE TOMAWAC
 /--------------------------------------------------------------------
-/MODE TROISIEME GENERATION = YES
-/--------------------------------------------------------------------
 /     FICHIERS
 /--------------------------------------------------------------------
-/FICHIER FORTRAN = 'tom_frot.f'
 GEOMETRY FILE = 'Mesh_1F.med'
 GEOMETRY FILE FORMAT            = MED
 BOUNDARY CONDITIONS FILE = condlim.bcd

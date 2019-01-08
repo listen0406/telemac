@@ -15,10 +15,8 @@ GLOBAL RESULT FILE FORMAT = 'SERAFIND'
 /--------------------------------------------------------------------
 TITLE = 'CAS1 POROUS'
 PERIOD FOR GRAPHIC PRINTOUTS = 30
-/NOMBRE DE TABLEAUX PRIVES = 1
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 M0,HM0,DMOY,TMOY,VX,VY,ZF,FMOY,TPD
-/,PRI
 PERIOD FOR LISTING PRINTOUTS = 30
 /--------------------------------------------------------------------
 / DISCRETIZATION

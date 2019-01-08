@@ -1,18 +1,11 @@
 /--------------------------------------------------------------------
 /             FICHIER DES PARAMETRES DE TOMAWAC
 /--------------------------------------------------------------------
-/MODE TROISIEME GENERATION = YES
-/--------------------------------------------------------------------
 /     FICHIERS
 /--------------------------------------------------------------------
-/FICHIER FORTRAN = 'tom_frot.f'
 GEOMETRY FILE = 'Mesh_1F.med'
 GEOMETRY FILE FORMAT            = MED
 BOUNDARY CONDITIONS FILE = condlim.bcd
-/GLOBAL RESULT FILE='glob_res.med'
-/GLOBAL RESULT FILE FORMAT = MED
-/GLOBAL RESULT FILE='glob_res.slf'
-/GLOBAL OUTPUT AT THE END=YES devenu obsolète
 /
 2D RESULTS FILE = 'r2d_frot_T_d5-f0.1-h1.med'
 2D RESULTS FILE FORMAT='MED     '
