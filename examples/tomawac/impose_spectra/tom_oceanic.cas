@@ -52,7 +52,6 @@ WAVE GROWTH LIMITER = 2
 /* INITIAL CONDITIONS
 /*------------------------------------------------------------------*/
 INITIAL STILL WATER LEVEL=5.
-/TYPE OF INITIAL DIRECTIONAL SPECTRUM = 0
 /*------------------------------------------------------------------*/
 /* CONDITIONS AUX LIMITES                                           */
 /*------------------------------------------------------------------*/

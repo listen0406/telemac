@@ -1,9 +1,6 @@
 !                    **********************
                      SUBROUTINE USER_ANACOS
 !                    **********************
-!
-     &( UC    , VC    , X     , Y     , NPOIN2 )
-!
 !***********************************************************************
 ! TOMAWAC
 !***********************************************************************
@@ -20,14 +17,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC, ONLY : UC, VC, X, Y, NPOIN2
       USE INTERFACE_TOMAWAC, EX_USER_ANACOS => USER_ANACOS
       IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER, INTENT(IN)             ::  NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    ::  X (NPOIN2) , Y (NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) ::  UC(NPOIN2) , VC(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

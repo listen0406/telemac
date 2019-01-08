@@ -42,14 +42,17 @@ ASCII ATMOSPHERIC DATA FILE     = fo1_wind
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
+INITIAL CONDITIONS : 'PARTICULAR'
 TITLE                                        = 'WIND SET UP'
-VARIABLES FOR GRAPHIC PRINTOUTS              = 'U,V,H,S,X,Y'
+VARIABLES FOR GRAPHIC PRINTOUTS              = 'U,V,H,S,X,Y,N'
 GRAPHIC PRINTOUT PERIOD                      = 1
 LISTING PRINTOUT PERIOD                      = 1
 TIME STEP                                    = 10.
 NUMBER OF TIME STEPS                         = 10
 MASS-BALANCE                                 = YES
 INFORMATION ABOUT SOLVER                     = YES
+NUMBER OF PRIVATE ARRAYS                     = 1
+NAMES OF PRIVATE VARIABLES = 'EXACT DEPTH    M'
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS

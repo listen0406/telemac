@@ -123,7 +123,3 @@ TREATMENT OF FLUXES AT THE BOUNDARIES = 1
  ACTIVE LAYER THICKNESS                            = 0.10
  SECONDARY CURRENTS                                = YES
  SECONDARY CURRENTS ALPHA COEFFICIENT              = 0.8
-/
-/----------------------------------------------------------------------|
-&ETA
-&FIN

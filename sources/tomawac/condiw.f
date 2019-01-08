@@ -130,8 +130,7 @@
           WRITE(LU,*)
      &    '==> INITIALISATION OF TIDAL CURRENT VELOCITIES IN ANAMAR'
           WRITE(LU,*) ' '
-          CALL ANAMAR(UC,VC,TRA31,ZM1,ZM2,DZHDT,X,Y,
-     &                NPOIN2,AT,DDC,LT)
+          CALL ANAMAR
         ELSEIF(WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
 !
 !         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
@@ -181,8 +180,7 @@
      &     WAC_FILES(WACMAB)%NAME(1:1).EQ.' ') THEN
           IF(WAC_FILES(WACCOF)%NAME.NE.' '.OR.
      &       WAC_FILES(WACCOB)%NAME.NE.' ') THEN
-            CALL ANAMAR ( UC, VC, TRA31, ZM1, ZM2 , DZHDT, X, Y,
-     &      NPOIN2,   AT  , DDC , LT    )
+            CALL ANAMAR
           ENDIF
           WRITE(LU,*)
      &      '==> INITIALISATION OF TIDAL WATER LEVEL IN ANAMAR'
@@ -215,7 +213,7 @@
       IF(COUSTA) THEN
         IF(WAC_FILES(WACCOF)%NAME(1:1).EQ.' '.AND.
      &     WAC_FILES(WACCOB)%NAME(1:1).EQ.' ') THEN
-           CALL ANACOS(UC, VC, X, Y, NPOIN2)
+           CALL ANACOS
            WRITE(LU,*)' '
            WRITE(LU,*)'USE OF CURRENT VELOCITIES'
            WRITE(LU,*)
@@ -259,7 +257,7 @@
           WRITE(LU,*)'BUT NO WIND FILE '
           WRITE(LU,*)'==> INITIALISATION OF WIND VELOCITIES IN ANAVEN'
           WRITE(LU,*) ' '
-          CALL ANAVEN(UV, VV, X, Y, NPOIN2,AT,DDC,VX_CTE,VY_CTE)
+          CALL ANAVEN
         ELSE
           IF(WAC_FILES(WACVEF)%NAME(1:1).NE.' ') THEN
             UL=WAC_FILES(WACVEF)%LU
@@ -271,15 +269,15 @@
           IF(VENSTA) THEN
             CALL LECDON(UV, NAMEWX,'WIND ALONG X    M/S             ',2,
      &                  VV, NAMEWY,'WIND ALONG Y    M/S             ',2,
-     &                  VV,'????????????????????????????????',
-     &                        '????????????????????????????????',0,
+     &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+     &                        'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
      &                  X, Y, NPOIN2,UL, FFORMAT, NBOR, NPTFR,
      &                  NPTT,INDIV,'WIND   ',TEXVEB,TROUVE)
           ELSE
             CALL LECDOI(UV, NAMEWX,'WIND ALONG X    M/S             ',2,
      &                  VV, NAMEWY,'WIND ALONG Y    M/S             ',2,
-     &                  VV, '????????????????????????????????',
-     &                        '????????????????????????????????',0,
+     &                  VV, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+     &                        'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
      &                  X, Y, NPOIN2, UL, FFORMAT, NBOR, NPTFR,
      &                  AT,DDC,TV1,TV2, UV1, UV2, VV1, VV2,
      &                  VV1, VV2, INDIV, 'VENT   ', NVWIN, TEXVEB,

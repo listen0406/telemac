@@ -45,6 +45,12 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  R. ATA (EDF-LNHE)
+!+        18/10/ 2018
+!+        V78P0
+!+   fix a bug with graphical output when coupling with sisyphe
+!+   COMPLEO is now incremented only by preres_telemac (like FE)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NS             |-->| TOTAL NUMBER OF NODES
 !| G              |-->| GRAVITY
@@ -90,6 +96,7 @@
 !-----------------------------------------------------------------------
 !
       THEEND=.FALSE.
+      LEO   =.FALSE.
 !   +++++++++++++++++++++++++
 !     VARIABLE TIME STEP
       IF(DTVARI)THEN
@@ -178,7 +185,7 @@
       ENDIF
 !
 !*************************************************************************
-!      GRAPHIC OUTPUTS LIKE ASKED BY USER: DT ADATPATION
+!      GRAPHIC OUTPUTS LIKE ASKED BY USER: DT ADAPTATION
 !*************************************************************************
         GPRDTIME=LEOPRD*DTINI
         IF(GPRDTIME.LT.1.E-12)THEN
@@ -203,12 +210,11 @@
           IS=CEILING(AT/GPRDTIME)
           RESTE=IS*GPRDTIME-AT
 !
-          IF((RESTE.GT.1.E-13.OR.RESTE.LT.1.E-16).AND.LT.GT.PTINIG)THEN
-            IF(RESTE.LE.DT.OR.THEEND)THEN  ! HERE THERE IS GRAPHICAL OUTPUT
-              LEO = .TRUE.
-              COMPLEO=COMPLEO+1
-            ENDIF
-            IF(RESTE.GT.1.E-16)DT=MIN(RESTE,DT)
+          IF(THEEND.OR.
+     &      (RESTE.LE.DT.AND.RESTE.GT.1.D-16.AND.LT.GT.PTINIG))THEN  
+!           HERE THERE IS GRAPHICAL OUTPUT
+            LEO = .TRUE.
+            DT=MIN(RESTE,DT)
           ENDIF
         ENDIF
 !

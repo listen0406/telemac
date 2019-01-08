@@ -18,7 +18,7 @@ RESULTS FILE                    = r2d_swash.slf
 /----------------------------------------------
 /
 TITLE                           = 'SWASH SOLUTION'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N'
 GRAPHIC PRINTOUT PERIOD         = 100
 LISTING PRINTOUT PERIOD         = 1000
 TIME STEP                       = 0.01

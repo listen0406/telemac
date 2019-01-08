@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( TSTOT , TSDER , F     , XK    , ENRJ  , FREQ  , FMOY  , XKMOY ,
-     &  PROINF, CMOUT1, CMOUT2, NF  , NPLAN , NPOIN2, TAUX1   , BETA  )
+     &  NF  , NPLAN , NPOIN2, TAUX1   )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   23/06/2011
@@ -42,9 +42,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| WORK TABLE
-!| CMOUT1         |-->| WHITE CAPPING DISSIPATION COEFFICIENT
-!| CMOUT2         |-->| WHITE CAPPING WEIGHTING COEFFICIENT
 !| ENRJ           |-->| SPECTRUM VARIANCE
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FMOY           |-->| MEAN SPECTRAL FRQUENCY FMOY
@@ -60,7 +57,12 @@
 !| XKMOY          |-->| AVERAGE WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT1,CMOUT2,
+     &                                 PROINF
+                     
+! Variables in TOMAWAC MODULE
+! CMOUT1         WHITE CAPPING DISSIPATION COEFFICIENT
+! CMOUT2         WHITE CAPPING WEIGHTING COEFFICIENT
 !
       USE INTERFACE_TOMAWAC, EX_QMOUT1 => QMOUT1
       IMPLICIT NONE
@@ -68,20 +70,18 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: CMOUT1,CMOUT2
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2),ENRJ(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),FMOY(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2),BETA(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
-      LOGICAL, INTENT(IN)             :: PROINF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER  JP    , JF    , IP
-      DOUBLE PRECISION AUX   , C1    , C2
+      DOUBLE PRECISION AUX   , C1    , C2, BETA
 !
       C1 = - CMOUT1*DEUPI**9/GRAVIT**4
       C2 = - CMOUT1*DEUPI
@@ -104,17 +104,15 @@
 !
           DO IP=1,NPOIN2
             AUX = (FREQ(JF)/FMOY(IP))**2
-            BETA(IP)=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
+            BETA=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
+            DO JP=1,NPLAN
+              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA*F(IP,JP,JF)
+              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
+            ENDDO
           ENDDO
 !
 !         TAKES THE SOURCE TERM INTO ACCOUNT
 !
-          DO JP=1,NPLAN
-            DO IP=1,NPOIN2
-              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA(IP)*F(IP,JP,JF)
-              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA(IP)
-            ENDDO
-          ENDDO
 !
         ENDDO
 !
@@ -136,18 +134,14 @@
 !
           DO IP=1,NPOIN2
             AUX = XK(IP,JF) / XKMOY(IP)
-            BETA(IP)=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
-          ENDDO
-!
-!         TAKES THE SOURCE TERM INTO ACCOUNT
-!
-          DO JP=1,NPLAN
-            DO IP=1,NPOIN2
-              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA(IP)*F(IP,JP,JF)
-              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA(IP)
+            BETA=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
+            DO JP=1,NPLAN
+              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA*F(IP,JP,JF)
+              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
             ENDDO
           ENDDO
         ENDDO
+
 !
       ENDIF
 !

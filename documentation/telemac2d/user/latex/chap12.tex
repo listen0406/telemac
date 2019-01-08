@@ -56,7 +56,8 @@
 \begin{figure}
 \centering
  \includegraphics[width=2.77in, height=1.70in, keepaspectratio=false]{./graphics/warning1.png}
-\label{fig:load:df}
+ \caption{Warning dialogue box}%
+ \label{fig:load:df}
 \end{figure}
 
  \textbf{Change the drogue output format:}
@@ -169,7 +170,7 @@
 
 \item  The number of oil particles to be released during the oil spill episode: \textit{NUMBER OF DROGUES};
 
-\item  The frequency of the drogues printout period: \textit{PRINTOUT PERIOD FOR DROGUES}; 
+\item  The frequency of the drogues printout period: \textit{PRINTOUT PERIOD FOR DROGUES};
 
 \item  The name of the Tecplot file containing the oil displacement: \textit{DROGUES FILE}.
 \end{itemize}
@@ -243,7 +244,7 @@ UNSOLUBLE COMPONENTS PARAMETERS (FRAC MASS, TEB)
 3.5156D-01    ,503.37D0
 8.5D-02       ,543.37D0
 9.4D-02       ,628.37D0
-NUMBER OF SOLUBLE COMPONENTS IN OIL 
+NUMBER OF SOLUBLE COMPONENTS IN OIL
 4
 SOLUBLE COMPONENTS PARAMETERS(FRAC MASS, TEB, SOL, KDISS, KVOL)
 1.D-02   ,497.05D0,  0.018D0   , 1.25D-05 ,5.0D-05
@@ -264,7 +265,7 @@ SPREADING MODEL(1=FAY'S MODEL,2=MIGR'HYCAR MODEL,3=CONSTANT AREA)
 If in the oil spill steering file, the SPREADING MODEL is set to 3, two lines must be added to the previous example:
 \begin{lstlisting}[language=bash]
 CONSTANT AREA VALUE CHOSEN BY THE USER FOR EACH OIL PARTICLE
-1 
+1
 /example if the user wants area particle equal to 1 m2
 \end{lstlisting}
 \subsection{ The oil\_flot subroutine}

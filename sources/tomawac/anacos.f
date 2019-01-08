@@ -1,9 +1,6 @@
 !                    *****************
                      SUBROUTINE ANACOS
 !                    *****************
-!
-     &( UC    , VC    , X     , Y     , NPOIN2 )
-!
 !***********************************************************************
 ! TOMAWAC   V6P1                                   09/06/2011
 !***********************************************************************
@@ -51,15 +48,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC, ONLY : UC, VC, X, Y, NPOIN2
       USE INTERFACE_TOMAWAC, EX_ANACOS => ANACOS
       IMPLICIT NONE
-!
-!
-!.....VARIABLES IN ARGUMENT
-!     """"""""""""""""""""
-      INTEGER, INTENT(IN)             ::  NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    ::  X (NPOIN2) , Y (NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) ::  UC(NPOIN2) , VC(NPOIN2)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -76,6 +67,6 @@
       ENDDO ! IP
 !
       ! USER FUNCTION
-      CALL USER_ANACOS(UC, VC, X, Y, NPOIN2)
+      CALL USER_ANACOS
       RETURN
       END

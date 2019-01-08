@@ -9,7 +9,7 @@ RESULTS FILE             : r2d_gouttedo_v1p0.slf
 /----------------------------------------------------------------------
 /                     OPTIONS GENERALES
 /----------------------------------------------------------------------
-TITLE = 'TELEMAC 2D : DROPLET IN A BASIN'
+TITLE = 'TELEMAC 2D: DROPLET IN A BASIN'
 COMPUTATION CONTINUED : NO
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,T*'
 TIME STEP = 0.04

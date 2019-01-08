@@ -41,5 +41,3 @@ AED2 PHYTOPLANKTON STEERING FILE = 'aed2_phyto_pars.nml'
 /----------------------------
 /
 SECCHI DEPTH =0.9
-/
-&FIN

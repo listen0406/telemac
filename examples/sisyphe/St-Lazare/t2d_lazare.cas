@@ -40,14 +40,14 @@ BOUNDARY CONDITIONS FILE                       = geo_lazare-t2d.cli
 / uniform grain
 SISYPHE STEERING FILE                          = sis_lazare.cas
 /
-PREVIOUS COMPUTATION FILE                      = f2d_lazare.slf
+PREVIOUS COMPUTATION FILE                      = r2d_lazare_init.slf
 /
-RESULTS FILE                                   = r2d_lazare.res
+RESULTS FILE                                   = r2d_lazare.slf
 /----------------------------------------------------------------
 /	DUREE DU CALCUL (2)
 /----------------------------------------------------------------
-/ dur�e de simulation sur 10 jours:
-/ si m�thode des caract�ristiques;
+/ duree de simulation sur 10 jours:
+/ si methode des caracteristiques;
 /TIME STEP                                      =  10.
 /NUMBER OF TIME STEPS                           =  86400
 /GRAPHIC PRINTOUT PERIOD                        =   8640

@@ -671,13 +671,15 @@ def get_api_ld_flags(static):
     # Adding library path
     if not static:
         ld_flags += ' -L'+api_dir+sep+'lib '
+    else:
+        ld_flags += ' '
 
     lib_ext = cfg['sfx_lib']
     # Adding list of libraries
     for lib_name in LIST_LIBS:
         lib = lib_name.split('|')[-1]
         if static:
-            ld_flags += api_dir+sep+lib+lib_ext+" "
+            ld_flags += api_dir+sep+'lib'+sep+'lib'+lib+lib_ext+" "
         else:
             ld_flags += "-l"+lib+" "
 

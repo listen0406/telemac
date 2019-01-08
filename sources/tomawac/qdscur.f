@@ -3,7 +3,7 @@
 !                       *****************
 !
      &( TSTOT , TSDER , F     , CF    , XK    , FREQ  , USOLD , USNEW ,
-     &  DEPTH , PROINF, CDSCUR, CMOUT4, NF    , NPLAN , NPOIN2, CIMPLI,
+     &  DEPTH , PROINF, NF    , NPLAN , NPOIN2, 
      &  F_INT  , BETOTO, BETOTN)
 !
 !**********************************************************************
@@ -26,10 +26,7 @@
 !| BETOTN         |<->| WORK TABLE
 !| BETOTO         |<->| WORK TABLE
 !| F_INT          |<->| WORK TABLE
-!| CIMPLI         |-->| IMPLICITATION COEFFICIENT FOR SOURCE TERM INTEG.
 !| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
-!| CDSCUR         |-->| WESTHUYSEN WAVE BLOCKING COEFFICIENT
-!| CMOUT4         |-->| WESTHUYSEN SATURATION THRES. FOR THE DISSIPATION
 !| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
@@ -49,10 +46,14 @@
 !
 !  - THE CONSTANT CDSCUR (C"dis,break) UTILISED IN WESTHUYSEN (2012)
 !                                    IS EQUAL TO 0.65 BY DEFAULT
+!    CDSCUR       COEFFICIENT OF DISSIPATION BY STRONG CURRENT
 !  - THE CONSTANT CMOUT4 (Br) UTILISED IN WESTHUYSEN (2007)
 !                                    IS EQUAL TO 1.75*10^(-3)
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,CMOUT4, CDSCUR,
+     &                       CIMPLI
+! FROM TOMAWAC MODULE      
+! CIMPLI         IMPLICITATION COEFFICIENT FOR SOURCE TERM INTEG.
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_QDSCUR => QDSCUR
@@ -62,8 +63,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: CMOUT4, CDSCUR
-      DOUBLE PRECISION, INTENT(IN)    :: CIMPLI
       DOUBLE PRECISION, INTENT(IN)    :: USNEW(NPOIN2),USOLD(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),DEPTH(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)

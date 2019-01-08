@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,
-     & CHBORD,NBOR,NPTFR,NPTFR2)
+     & CHBORD,NBOR,NPTFR,NPTFR2,NCOLOR)
 !
 !***********************************************************************
 ! STBTEL
@@ -39,6 +39,7 @@
       INTEGER, INTENT(OUT) :: NPTFR2
       DOUBLE PRECISION,  INTENT(INOUT) :: UBOR(NPTFR,2),VBOR(NPTFR,2)
       DOUBLE PRECISION,  INTENT(INOUT) :: HBOR(NPTFR),CHBORD(NPTFR)
+      INTEGER, INTENT(INOUT) :: NCOLOR(NPTFR)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -70,11 +71,11 @@
      &         HBOR(I)  ,UBOR(I,1)  ,VBOR(I,1),
      &         CHBORD(I) ,IDUM,
      &         DDUM,DDUM,DDUM,
-     &         NBOR(I),IPTFR
+     &         NBOR(I),NCOLOR(I)
         CALL CHECK_CALL(IERR,'READING NBND2')
         UBOR(I,2) = UBOR(I,1)
         VBOR(I,2) = VBOR(I,1)
-        IF(IPTFR.NE.I) THEN
+        IF(NCOLOR(I).NE.I) THEN
           WRITE(LU,*) 'WARNING : THERE IS AN ERROR AT LINE ',I,
      &                'OF THE BOUNDARY FILES I'
           WRITE(LU,*) 'THE LAST COLUMN NUMBER',

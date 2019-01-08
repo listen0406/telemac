@@ -3,8 +3,8 @@
 !                    *****************
 !
      &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
-     &  TWNEW , Z0OLD , Z0NEW , TETA  , ROAIR , ROEAU , BETAM , XKAPPA,
-     &  DECAL , GRAVIT, NF    , NPLAN , NPOIN2, CIMPLI, TOLD  , TNEW  ,
+     &  TWNEW , Z0OLD , Z0NEW , TETA  , 
+     &  NF    , NPLAN , NPOIN2, TOLD  , TNEW  ,
      &  CPHAS , USN   , USO   , OMNEW , OMOLD , BETAN , BETAO )
 !
 !***********************************************************************
@@ -47,19 +47,14 @@
 !| BETAM          |-->| WIND GENERATION COEFFICIENT
 !| BETAN          |<--| WORK TABLE
 !| BETAO          |<--| WORK TABLE
-!| CIMPLI         |-->| IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 !| CPHAS          |<--| WORK TABLE
-!| DECAL          |-->| SHIFT GROWING CURVE DUE TO WIND
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| OMNEW          |<--| WORK TABLE
 !| OMOLD          |<--| WORK TABLE
-!| ROAIR          |-->| AIR DENSITY
-!| ROEAU          |-->| WATER DENSITY
 !| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TNEW           |<--| WORK TABLE
 !| TOLD           |<--| WORK TABLE
@@ -77,7 +72,9 @@
 !| Z0OLD          |-->| SURFACE ROUGHNESS LENGTH AT TIME N
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, ROAIR, ROEAU,
+     &                    DECAL, XKAPPA,BETAM, CIMPLI
+      
 !
       USE INTERFACE_TOMAWAC, EX_QWIND1 => QWIND1
       IMPLICIT NONE
@@ -85,8 +82,6 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::  NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: GRAVIT,ROAIR,ROEAU,BETAM,XKAPPA
-      DOUBLE PRECISION, INTENT(IN)   :: DECAL,CIMPLI
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF),XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)   :: FREQ(NF),TWOLD(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: USOLD(NPOIN2), USNEW(NPOIN2)
@@ -99,6 +94,12 @@
       DOUBLE PRECISION, INTENT(INOUT):: BETAN(NPOIN2), BETAO(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT):: TSDER(NPOIN2,NPLAN,NF)
+!.....VARIABLES FROM MODULE TOMAWAC 
+!     """"""""""""""""""""
+!     DECAL           SHIFT GROWING CURVE DUE TO WIND
+!     XKAPPA          VON KARMAN CONSTANT
+!     BETAM           WIND GENERATION COEFFICIENT  
+!     CIMPLI          IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""

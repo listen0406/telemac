@@ -38,8 +38,9 @@
 !=======================================================================
 !
       IF((LEO.AND.SORLEO(25)).OR.(IMP.AND.SORIMP(25))) THEN
-        CALL OV('X=Y+Z   ' ,PRIVE%ADR(3)%P%R,
-     &                      PRIVE%ADR(1)%P%R,ZF%R,0.D0,NPOIN)
+        CALL OV('X=Y+Z   ' ,X=PRIVE%ADR(3)%P%R,
+     &                      Y=PRIVE%ADR(1)%P%R,Z=ZF%R,
+     &                      DIM1=NPOIN)
       ENDIF
 !
 !=======================================================================

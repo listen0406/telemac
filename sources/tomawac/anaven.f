@@ -1,8 +1,5 @@
 !                    *****************
                      SUBROUTINE ANAVEN
-!                    *****************
-!
-     &(UV,VV,X,Y,NPOIN2,AT,DDC,VX_CTE,VY_CTE)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   08/06/2011
@@ -47,7 +44,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
-!| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| UV             |<--| WIND VELOCITY ALONG X AT THE MESH POINTS
 !| VV             |<--| WIND VELOCITY ALONG Y AT THE MESH POINTS
@@ -58,6 +54,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, AT    , DDC   ,
+     &                                  VX_CTE, VY_CTE, X, Y,UV,VV
       USE INTERFACE_TOMAWAC, EX_ANAVEN => ANAVEN
       IMPLICIT NONE
 !
@@ -65,14 +63,6 @@
 !     IN TELEMAC-2D
 !
 !     USE DECLARATIONS_TELEMAC2D, ONLY : WINDX,WINDY
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER, INTENT(IN)             ::  NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: AT    , DDC   , VX_CTE, VY_CTE
-      DOUBLE PRECISION, INTENT(IN)    :: X (NPOIN2)    , Y (NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT)    :: UV(NPOIN2)    , VV(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -85,7 +75,7 @@
         VV(IP)=VY_CTE
       ENDDO
       ! USER FORTRAN
-      CALL USER_ANAVEN(UV,VV,X,Y,NPOIN2,AT,DDC,VX_CTE,VY_CTE)
+      CALL USER_ANAVEN
 !
 !-----------------------------------------------------------------------
 !

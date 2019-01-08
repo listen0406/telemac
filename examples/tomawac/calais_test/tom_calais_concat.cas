@@ -35,13 +35,11 @@
 /--------------------------------------------------------------------/
  GEOMETRY FILE = './exterieur_calais.geo'
  BOUNDARY CONDITIONS FILE = './exterieur_calais.conlim'
-/VALIDATION = OUI
-/FICHIER DE REFERENCE = './ref_tom_calais_v5p8.slf'
 /
  2D RESULTS FILE = './exterieur_calais.r2d'
  PUNCTUAL RESULTS FILE = 'exterieur_calais.spe'
  1D SPECTRA RESULTS FILE = 'test1D.txt'
-CONCATENATE PARTEL OUTPUT = YES
+ CONCATENATE PARTEL OUTPUT = YES
 /--------------------------------------------------------------------/
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------/

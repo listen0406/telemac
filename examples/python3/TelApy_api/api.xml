@@ -22,16 +22,6 @@
 	    target="gouttedo.py"
       title="Telemac2d api run of gouttedo in parallel"
    />
-   <action xref="vnv_sis"
-      do="python3 glissement.py" code="exec"
-	    target="glissement.py"
-      title="Sisyphe api run of glissement"
-   />
-   <action xref="vnv_sis-par"
-      do="mpirun -n 4 python3 glissement.py" code="exec"
-	    target="glissement.py"
-      title="Sisyphe api run of glissement in parallel"
-   />
    <action xref="vnv_wac"
       do="python3 dean.py" code="exec"
 	    target="dean.py"

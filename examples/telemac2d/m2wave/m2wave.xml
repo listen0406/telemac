@@ -22,34 +22,36 @@
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_m2wave.cas"
-       title="m2wave scalar mode"
+       title="m2wave QUASIBULLE scalar mode"
+       outrefs="PHASE_AMPLITUDES.txt"
    />
    <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_m2wave.cas"
-       title="m2wave parallel mode"
+       title="m2wave QUASIBULLE parallel mode"
    />
+
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:T2DRES" />
       <v2 vars=":map" target="f2d_m2wave.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[])" />
+         fail="checkval(v3,[1.0e-06])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:T2DRES" />
       <v5 vars=":map" target="f2d_m2wave.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[])" />
+         fail="checkval(v6,[1.0e-06])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:T2DRES" />
       <v8 vars=":map" target="vnv_2:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[])" />
+         fail="checkval(v9,[1.0e-06])" />
    </cast>
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -75,5 +77,39 @@
    <plot2d xref="img/FreeSurfacet3" size="(8;8)" >
       <layer vars="free surface:map" target="vnv_1:T2DRES" config="oneofall" time="[2]" />
    </plot2d>
+<!-- Comparison between computation result and measurements found in validation word documentation v7p0  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  -->
+   <cast xref="copy-1" >
+      <python>
+from os import path, getcwd
+from shutil import copyfile
+import numpy as np
 
+if path.exists( path.join(getcwd(),'vnv_1','PHASE_AMPLITUDES.txt') ):
+   copyfile(path.join(getcwd(),'vnv_1','PHASE_AMPLITUDES.txt'), path.join(getcwd(),'PHASE_AMPLITUDES.txt'))
+
+def diff(eps):
+   outFile = 'PHASE_AMPLITUDES.txt'
+   f = open(outFile,"r")
+   listligne = f.readlines()
+   data = np.zeros((len(listligne)-2,2))
+   for counter, value in enumerate(listligne):
+      ligne = value.strip("\n")
+      tab = ligne.split()
+      if counter>=2:
+         data[counter-2][0] = float(tab[1])
+         data[counter-2][1] = float(tab[2])
+   ampl =np.array([1.29,2.23,2.91,3.1,2.01,3.84,1.29,1.99])
+   phas = np.array([15.3,344.3,335.6,318.4,228.2,183,105.8,114.5])
+
+   res = []
+   res.append((1.0/len(ampl))*sum(abs(ampl - data[:,0])))
+   res.append((1.0/len(phas))*sum(abs(phas - data[:,1])))
+
+   return [],[],[],res>eps
+      </python>
+      <r1 vars="diff([1.0e-01,10.0])" />
+      <return title="Comparison between measurements and computation results"
+         fail="r1.values" />
+   </cast>
 </validation>

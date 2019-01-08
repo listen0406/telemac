@@ -11,19 +11,10 @@
  BINARY WINDS FILE = 'vents.slf'
  WINDS FILE FORMAT = 3
  STATIONARY WIND = NON
-/UNITE DE TEMPS DU FICHIER DES VENTS = 3600.
-/DEPHASAGE DU FICHIER DES VENTS = 11612
-/VENT STATIONNAIRE = FALSE
-/NOMS DES VARIABLES='VITESSE U       M/S             ';
-/          'VITESSE V       M/S             ';
-/	  'vent_x                          ';
-/	  'vent_y                          ';
-/          'HAUTEUR D''EAU   M               '
  FORMATTED FILE 1 = 'manche.lar'
 
  2D RESULTS FILE = 'manche2.slf'
  PUNCTUAL RESULTS FILE = 'manche.spe'
-/FICHIER DE REFERENCE = 'manche_V1P3.r2d'
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------
@@ -68,4 +59,4 @@
  BOTTOM FRICTION DISSIPATION = 1
  NON-LINEAR TRANSFERS BETWEEN FREQUENCIES = 1
  DEPTH-INDUCED BREAKING DISSIPATION = 0
-/NOMBRE DE SOUS-PAS DE TEMPS POUR LE DEFERLEMENT = 5
+

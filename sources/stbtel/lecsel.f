@@ -3,7 +3,7 @@
 !                       *****************
 !
      &(XINIT,YINIT,IKINIT,NPINIT,NEINIT,X,Y,IKLE,IKLES,W,TITRE,TEXTE,
-     & NVARIN,NVAR2,STD,NCOLOR,FUSION,NGEO,NFO1,IPOBO,IPARAM,DATE,
+     & NVARIN,NVAR2,STD,FUSION,NGEO,NFO1,IPOBO,IPARAM,DATE,
      & TIME)
 !
 !***********************************************************************
@@ -58,7 +58,7 @@
       INTEGER, INTENT(INOUT) :: NVARIN , NVAR2
       INTEGER, INTENT(INOUT) :: IKINIT(NELEM,NDP)
       INTEGER, INTENT(INOUT) :: IKLE(NELMAX,NDP),IKLES(NDP,NELEM)
-      INTEGER, INTENT(INOUT) :: NCOLOR(*),IPOBO(*)
+      INTEGER, INTENT(INOUT) :: IPOBO(*)
       LOGICAL, INTENT(IN) :: FUSION
       CHARACTER(LEN=72), INTENT(INOUT) :: TITRE
       CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(26)
@@ -159,7 +159,6 @@
       DO I = 1,NPOIN
         XINIT(I) = X(I)
         YINIT(I) = Y(I)
-        NCOLOR(I) = 11
       ENDDO
 !
 !=======================================================================

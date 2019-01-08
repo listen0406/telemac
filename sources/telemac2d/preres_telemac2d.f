@@ -134,6 +134,8 @@
               COMPLIS=COMPLIS+1
             ENDIF
           ENDIF
+!         FOR GRAPHICAL OUTPUTS
+          IF(LEO)COMPLEO=COMPLEO+1
         ENDIF
       ENDIF
 !
@@ -407,6 +409,31 @@
      &                                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
               ENDIF
             ENDDO
+            IF(T2D_FILES(T2DRFO)%NAME(1:1).NE.' ') THEN
+               WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+               WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+               WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+               WRITE(T2D_FILES(T2DRFO)%LU,*) TEXTE(I)(1:16)
+               WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+               DO N=1,NPTS
+!             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
+                  IF(NCSIZE.GT.1) THEN
+                     HHH = 0.D0
+                     IF(LIST_PTS(N).GT.0)THEN
+                        HHH=VARSOR%ADR(I)%P%R(LIST_PTS(N))
+                     END IF
+                     HIH = HHH
+                     HIH = P_DMIN(HIH)
+                     HAH = HHH
+                     HAH = P_DMAX(HAH)
+                     WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : '
+     &                    ,HIH+HAH
+                  ELSE
+                     WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : ',
+     &                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
+                  ENDIF
+               ENDDO
+            END IF
           ENDIF
         ENDDO
       ENDIF

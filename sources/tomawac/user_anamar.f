@@ -1,10 +1,6 @@
 !                    **********************
                      SUBROUTINE USER_ANAMAR
 !                    **********************
-!
-     &( UC  , VC  , ZM  , ZM1 , ZM2 , DZHDT , X  , Y  , NPOIN2 ,
-     &  AT  , DDC , LT  )
-!
 !***********************************************************************
 ! TOMAWAC
 !***********************************************************************
@@ -29,24 +25,15 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_USER_ANAMAR => USER_ANAMAR
+      USE DECLARATIONS_TOMAWAC, ONLY : UC  , VC  , DEPTH  , ZM1 , ZM2 ,
+     &  DZHDT , X  , Y  , NPOIN2 ,  AT  , DDC , LT
       IMPLICIT NONE
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER, INTENT(IN)             :: NPOIN2,LT
-      DOUBLE PRECISION, INTENT(IN)    :: AT,DDC
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN2),Y(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: ZM1(NPOIN2),ZM2(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: UC(NPOIN2),VC(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: DZHDT(NPOIN2),ZM(NPOIN2)
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
 !     COMMENT THE 5 LINES
 
-      WRITE(LU,*) 'CALL TO ANAMAR'
+      WRITE(LU,*) 'CALL TO USER_ANAMAR'
       WRITE(LU,*) 'IF YOU WANT AN ANALYTICAL TIDAL MODIFY ANAMAR'
       WRITE(LU,*) 'OR MAY BE IT MEANS YOU DID NOT SPECIFY YOUR FILE'
       WRITE(LU,*)'BINARY TIDAL WATER LEVEL FILE OR BINARY CURRENTS FILE'

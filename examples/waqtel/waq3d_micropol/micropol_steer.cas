@@ -119,8 +119,3 @@ EVAPORATION RATE                                    = 0.
 COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL =0.0025
 LIGHTNESS OF THE SKY                               =2
 ATMOSPHERE-WATER EXCHANGE MODEL                    = 0
-/
-&FIN
-/
-/
-/

@@ -93,11 +93,3 @@ MATRIX STORAGE                      = 3
 MATRIX-VECTOR PRODUCT               = 1
 TREATMENT OF THE LINEAR SYSTEM      = 2
 SOLVER                              = 1
-/
-/---------------------------------------------------------------------
-/ END OF FILE
-/---------------------------------------------------------------------
-/
-&FIN
-
-

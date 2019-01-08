@@ -18,4 +18,3 @@ DRY ELEMENTS ELIMINATION                : YES
 PARTIALLY DRY ELEMENTS ELIMINATION      : YES
 DRY LIMIT                               : 0.2
 STORAGE OF ALL TIME STEPS               : NO
-&FIN

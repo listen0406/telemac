@@ -2,8 +2,8 @@
                      SUBROUTINE QBREK4
 !                    *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, DEPTH , BETAIH, EM2SIH,
-     &  GRAVIT, NF    , NPLAN , NPOIN2, BETA  )
+     &( TSTOT , F     , FCAR  , VARIAN, DEPTH , NF    , NPLAN ,
+     &  NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -42,13 +42,9 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| BREAKING WAVES COEFFICIENT
-!| BETAIH         |-->| BETA0 CONSTANT OF WAVE BREAKING IH MODEL
 !| DEPTH          |-->| WATER DEPTH
-!| EM2SIH         |-->| M2* CONSTANT OF WAVE BREAKING IH MODEL
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FCAR           |-->| CHARACTERISTIC FREQUENCY
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
@@ -56,23 +52,22 @@
 !| VARIAN         |-->| SPECTRUM VARIANCE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT
       USE INTERFACE_TOMAWAC, EX_QBREK4 => QBREK4
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::          NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: BETAIH, EM2SIH, GRAVIT
       DOUBLE PRECISION, INTENT(IN)   :: DEPTH(NPOIN2),FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT):: BETA(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , IFF   , IP
-      DOUBLE PRECISION COEF  , XKCAR , DEUKD , GG1   , GG2
+      DOUBLE PRECISION COEF  , XKCAR , DEUKD , GG1   , GG2, BETA
 !
 !
       COEF   = -SQRT(GRAVIT)*BETAIH
@@ -89,21 +84,15 @@
           GG1 = DEUKD/SINH(DEUKD)
           GG2 = 0.5D0*(1.D0+GG1)
         ENDIF
-        BETA(IP) = COEF/DEPTH(IP)**1.5*SQRT(VARIAN(IP)*GG1)
+        BETA = COEF/DEPTH(IP)**1.5*SQRT(VARIAN(IP)*GG1)
      &               *SQRT(MAX(0.D0,GG2*VARIAN(IP)
      &               /(DEPTH(IP)*DEPTH(IP))-EM2SIH))
-      ENDDO ! IP
-!
-!
-!.....TAKES THE SOURCE TERM INTO ACCOUNT
-!     """"""""""""""""""""""""""""""""
-      DO IFF = 1,NF
-        DO JP = 1,NPLAN
-          DO IP = 1,NPOIN2
-            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
-          ENDDO ! IP
-        ENDDO ! JP
-      ENDDO ! IFF
+        DO IFF = 1,NF
+          DO JP = 1,NPLAN
+            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA*F(IP,JP,IFF)
+          ENDDO                 ! JP
+        ENDDO                   ! IFF
+      ENDDO                     ! IP
 !
       RETURN
       END

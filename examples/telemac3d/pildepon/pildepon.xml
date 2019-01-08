@@ -67,21 +67,21 @@
       <v11 vars=":map" target="f3d_piledepon-nonhydro.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[])" />
+         fail="checkval(v12,[0.04,1.4,1.,0.4,0.2,0.3,0.09,0.1,0.2,0.09,0.09])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
       <v13 vars=":map" target="vnv_4:T3DRES" />
       <v14 vars=":map" target="f3d_piledepon-nonhydro.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v15,[])" />
+         fail="checkval(v15,[0.2,1.7,1.1,0.4,0.3,0.6,0.3,0.3,0.4,0.3,0.3])" />
    </cast>
    <cast xref="cas-parall34" config="oneofall" time="[-1]" type="2d:">
       <v16 vars=":map" target="vnv_3:T3DRES" />
       <v17 vars=":map" target="vnv_4:T3DRES" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v18,[])" />
+         fail="checkval(v18,[0.2,1.7,1.1,0.4,0.3,0.6,0.3,0.3,0.4,0.3,0.3])" />
    </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

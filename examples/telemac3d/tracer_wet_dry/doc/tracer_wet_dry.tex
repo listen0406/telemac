@@ -2,27 +2,30 @@
 
 \section{Purpose}
 %
-This test demonstrates the behaviour of buoyant tracer released from a source in an intertidal environment. The purposes are to ensure tracer mass conservation (particuarly under wetting and drying), and to raise a flag if new code developments have modified the advection or diffusion of tracers.
+This test demonstrates the behaviour of buoyant tracer released from a source in an intertidal environment.
+The purposes are to ensure tracer mass conservation (particularly under wetting and drying),
+and to raise a flag if new code developments have modified the advection or diffusion of tracers.
 
 \section{Description}
 %
-The model domain is a channel 2000m long and 100m wide, with a sloping bed. Buoyant tracer is added to the model from a source at the middle of the domain (unit flow rate and concentration). The tracer rises to the surface and spreads horizontally, as the water level rises and falls, inundating and exposing part of the bed. Water level variations are defined using a sine curve at the offshore boundary. The characteristics of the case are the following:
+The model domain is a channel 2,000~m long and 100~m wide, with a sloping bed.
+Buoyant tracer is added to the model from a source at the middle of the domain (unit flow rate and concentration). The tracer rises to the surface and spreads horizontally, as the water level rises and falls, inundating and exposing part of the bed. Water level variations are defined using a sine curve at the offshore boundary. The characteristics of the case are the following:
 \begin{itemize}
   \itemsep0em
-\item maximum streamwise velocity of the offshore boundary during simulation $U_0 = 0.04~m.s^{-1}$;
-\item water depth amplitude of the offshore boundary (sine curve) $H_0 = 2.0~m$;
-\item total duration of the event $T = 33300~s$;
-\item channel length $L = 2000~m$;
-\item channel width $l = 100~m$;
-\item reynolds Number \textbf{$R_e = \dfrac{U_0 \times H_0}{\nu} =  8 \times 10^4$} where $\nu$ is the kinematic viscosity of water;
-\item froude Number \textbf{$F_r = \dfrac{U_0}{\sqrt{g \times H_0}} = 0.009$} where $g$ is the gravity acceleration.
+\item maximum streamwise velocity of the offshore boundary during simulation $U_0$ = 0.04~m.s$^{-1}$,
+\item water depth amplitude of the offshore boundary (sine curve) $H_0$ = 2.0~m,
+\item total duration of the event $T$ = 33,300~s,
+\item channel length $L$ = 2,000~m,
+\item channel width $l$ = 100~m,
+\item Reynolds Number \textbf{$R_e = \dfrac{U_0 \times H_0}{\nu} =  8 \times 10^4$} where $\nu$ is the kinematic viscosity of water,
+\item Froude Number \textbf{$F_r = \dfrac{U_0}{\sqrt{g \times H_0}} = 0.009$} where $g$ is the gravity acceleration.
 \end{itemize}
 
 \section{Geometry and Mesh}
-The model is a channel of length 2000~m and width 100~m. A triangular mesh is constructed on the 2D domain with the following characteristics (see the Figure \ref{fig:tracerwetdry:Mesh}):
+The model is a channel of length 2,000~m and width 100~m. A triangular mesh is constructed on the 2D domain with the following characteristics (see the Figure \ref{fig:tracerwetdry:Mesh}):
 \begin{itemize}
 \itemsep0em
-\item 100 triangular elements;
+\item 100 triangular elements,
 \item 606 nodes.
 \end{itemize}
 For the 3D Mesh, 6 regularly spaced planes are used.
@@ -35,7 +38,7 @@ For the 3D Mesh, 6 regularly spaced planes are used.
 
 \subsection{Bathymetry}
 %
-The bathymetry is a simple sloped bed with constant gradient from $z = 0~m$ to $z = 2~m$, as in the Figure \ref{fig:tracerwetdry:bathy1D}.
+The bathymetry is a simple sloped bed with constant gradient from $z$ = 0~m to $z$ = 2~m, as in the Figure \ref{fig:tracerwetdry:bathy1D}.
 \begin{figure}[H]
   \centering
   \includegraphicsmaybe{[width=0.6\textwidth]}{../img/bathymetry1D.png}
@@ -47,24 +50,24 @@ The bathymetry is a simple sloped bed with constant gradient from $z = 0~m$ to $
 \section{Numerical parameters}
 
 \subsection{Initial conditions}
-At the beginning of the simulation, the free surface level is constant and equal to $2~m$.
+At the beginning of the simulation, the free surface level is constant and equal to 2~m.
 The water is at rest (zero velocity everywhere) and the tracer value is set to 0.
 %
 \subsection{Boundary conditions}
 The boundaries are solid everywhere, and the bottom friction is calculated using Nikuradse's formula
 with roughness length of 0.001~m. The elevation and tracer are prescribed with free
-velocity at offshore boundary ($z = 0$~m). The tracer source is localised in abscissa $1000~m$,
-ordinate $60~m$ and elevation $1~m$. At its source, the discharge is set to $1.0~m^3/s$
-and the tracer value to $1.0~g/L$ ($=1.0kg/m^3$).
+velocity at offshore boundary ($z$ = 0~m). The tracer source is located in abscissa 1,000~m,
+ordinate 60~m and elevation 1~m. At its source, the discharge is set to 1.0~m$^3$/s
+and the tracer value to 1.0~g/L (=1.0~kg/m$^3$).
 
 \subsection{Cases}
 %
 For this test case, three different simulations are run. The following characteristics are common to all cases:\\
 \begin{itemize}
 \itemsep0em
-\item time step: $10~s$;
-\item simulation duration: $86400~s$ (1 day);
-\item hydrostatic version;
+\item time step: 10~s,
+\item simulation duration: 86,400~s (1 day),
+\item hydrostatic version,
 \item advection of velocities: Characteristics (default scheme).
 \end{itemize}
 
@@ -80,19 +83,19 @@ The simulation parameters specific to each case are summed up in Table \ref{tab:
       \hline
     \end{tabular}
  % }
-  \caption{List of the simulation parameters used for the four cases tested in the Tracer wet/dry example}
+  \caption{List of the simulation parameters used for the three cases tested in the Tracer wet/dry example}
   \label{tab:tracerwetdry:cases}
 \end{table}
 
 \section{Physical parameters}
 In the simulations, the Coriolis force and the wind effect are not taken into account.
-Besides, the viscosity is set as constant and equal to $10^{-4}~m^2/s$ on
-horizontal directions and to $1.0~m^2/s$ on the vertical directions.
+Besides, the viscosity is set as constant and equal to 10$^{-4}$~m$^2$/s on
+horizontal directions and to 1.0~m$^2$/s on the vertical directions.
 
 For the tracer, a constant diffusion is considered.  The diffusivity coefficient value
-is set to $0.01~m^2/s$ on horizontal directions and to $10^{-6}~m^2$/s on the vertical directions.
+is set to 0.01~m$^2$/s on horizontal directions and to 10$^{-6}$~m$^2$/s on the vertical directions.
 The used tracer density law is the $\beta$ spatial expansion with a coefficient
-of $0.0003~K^{-1}$. The standard value of the tracer is set to 0.
+of 0.0003~K$^{-1}$. The standard value of the tracer is set to 0.
 
 \section{Results}
 
@@ -109,20 +112,20 @@ The evolution of water depth on the offshore boundary can be seen in the Figure 
     \subfloat[][Streamwise velocity]{
     \includegraphicsmaybe{[width=0.5\textwidth]}{../img/offshoreU.png}}
   }
-  \caption{Evolution of water depth and velocity on the offshore boundary of the Tracer wet/dry case - Point of coordinates (0.m, 50.m)}\label{fig:tracerwetdry:offshoreH}
+  \caption{Evolution of water depth and velocity on the offshore boundary of the Tracer wet/dry case - Point of coordinates (0~m, 50~m)}\label{fig:tracerwetdry:offshoreH}
 \end{figure}
 
 On the other hand, the evolution of the tracer can be seen in the Figure \ref{fig:tracerwetdry:Tracer_LEO}, for scheme LEO POSTMA for example.
 
 \begin{figure}[H]
   \centering
-  \textbf{$t=300~s$}\par\medskip
+  \textbf{$t$=300~s}\par\medskip
   \includegraphicsmaybe{[width=1.0\textwidth]}{../img/Tracer300_LEO_plane6.png}\\
-  \textbf{$t=1800~s$}\par\medskip
+  \textbf{$t$=1,800~s}\par\medskip
   \includegraphicsmaybe{[width=1.0\textwidth]}{../img/Tracer1800_LEO_plane6.png}\\
-  \textbf{$t=5400~s$}\par\medskip
+  \textbf{$t$=5,400~s}\par\medskip
   \includegraphicsmaybe{[width=1.0\textwidth]}{../img/Tracer5400_LEO_plane6.png}\\
-  \textbf{$t=14400~s$}\par\medskip
+  \textbf{$t$=14,400~s}\par\medskip
   \includegraphicsmaybe{[width=1.0\textwidth]}{../img/Tracer14400_LEO_plane6.png}
   \caption{Evolution of the tracer at the free surface for case LEO POSTMA on the Tracer wet/dry example}\label{fig:tracerwetdry:Tracer_LEO}
 \end{figure}
@@ -133,8 +136,8 @@ The water then recedes, exposing the bank and carrying the plume offshore. \\
 The simulation demonstrates that:
 \begin{itemize}
 \item a source of buoyant tracer behaves as expected (tracer rises to the surface,
-  is advected with the ambient currents, and pools near the source during periods of weak current);
-\item the value of tracer on a dry node is retained from the last time the node was wet;
+  is advected with the ambient currents, and pools near the source during periods of weak current),
+\item the value of tracer on a dry node is retained from the last time the node was wet.
 \end{itemize}
 
 \subsection{Comparison of schemes}
@@ -201,7 +204,7 @@ The comparison of the impact of the chosen scheme on the advection of tracer can
 \end{figure}
 
 The behaviours of schemes LEO POSTMA and MURD are comparable. CHAR scheme gives different results.
-In order to check if the values of tracer are physical, the maximum and minium values during
+In order to check if the values of tracer are physical, the maximum and minimum values during
 the simulation for each scheme are shown resp. in the Tables \ref{tab:tracerwetdry:TNegCheck} and \ref{tab:tracerwetdry:TMaxCheck}.
 
 \begin{table}[H]
@@ -239,7 +242,7 @@ the simulation for each scheme are shown resp. in the Tables \ref{tab:tracerwetd
 \end{table}
 
 \subsubsection*{Positivity}
-Further more, the positivity of the used scheme can be checked for all cases.
+Furthermore, the positivity of the used scheme can be checked for all cases.
 In order to achieve this, the minimum value of the water depth during the whole simulation,
 and on all the points of the mesh, is transcribed in Table \ref{tab:tracerwetdry:NegCheck}.
 
@@ -268,9 +271,9 @@ The mass conservation can be checked by calculating the volume in the domain dur
     \centering
     \begin{tabular}{|l|c}
       \hline   & \\
-      \hline \textbf{Sequential} & Lost volume [$m^3$] \\
+      \hline \textbf{Sequential} & Lost volume [m$^3$] \\
       & Relative error \\
-      \hline \textbf{Parallel} & Lost volume [$m^3$] \\
+      \hline \textbf{Parallel} & Lost volume [m$^3$] \\
       & Relative error \\
       \hline
     \end{tabular}
@@ -298,12 +301,12 @@ The evolution of water volume is shown in the Figure \ref{fig:tracerwetdry:VoLTi
 There is in fact a volume creation because a free surface evolution is imposed at the upstream
 boundary via a liquid boundaries file (sine curve). In order to have a real check of
 mass conservation, the difference between the volume and the created volume
-generated by the flux can be plotted, in the Figure \ref{fig:tracerwetdry:ConservedVoLTime}
+generated by the flux can be plotted, in the Figure \ref{fig:tracerwetdry:ConservedVoLTime}.
 
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.7\textwidth]}{../img/ConservedVolTime.png}
-  \caption{Evolution of the intial water volume for the tested schemes on the Tracer wet/dry case}
+  \caption{Evolution of the initial water volume for the tested schemes on the Tracer wet/dry case}
 \label{fig:tracerwetdry:ConservedVoLTime}
 \end{figure}
 

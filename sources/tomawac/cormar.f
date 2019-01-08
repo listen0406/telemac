@@ -117,7 +117,7 @@
      &              VC,NAMEV, 'VELOCITY V      M/S             ',2,
      &              DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
      &              X, Y, NPOIN2,
-     &              UL,FMTCOU,NBOR,NPTFR,AT,DDC,TC1,TC2,
+     &              UL,FMTCOU,NBOR,NPTFR,AT,TC1,TC2,
      &              UC1, UC2, VC1, VC2, ZM1, ZM2, INDIC,
      &              'COURANT',NVCOU,TEXCOB,TROUVE,UNITCOB,PHASCOB)
         IF(TROUVE(3)) THEN
@@ -128,8 +128,7 @@
       ELSEIF ((PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT).AND.
      &    (WAC_FILES(WACMAB)%NAME(1:1).EQ.' ')) THEN
 !
-        CALL ANAMAR(UC, VC, DEPTH, ZM1, ZM2,
-     &              DZHDT, X, Y, NPOIN2, AT, DDC, LT)
+        CALL ANAMAR
 !
       ENDIF
 !
@@ -156,7 +155,7 @@
      &              VC,NAMEV, 'VELOCITY V      M/S             ',0,
      &              DEPTH,NAMEH,  'WATER DEPTH     M               ',2,
      &              X, Y, NPOIN2,
-     &              UL,FMTMAR,NBOR,NPTFR,AT,DDC,TM1,TM2,
+     &              UL,FMTMAR,NBOR,NPTFR,AT,TM1,TM2,
      &              UC1, UC2, VC1, VC2, ZM1, ZM2, INDIM,
      &              'HAUTEUR',NVHMA,TEXMAB,TROUVE,UNITMAB,PHASMAB)
         CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
@@ -166,8 +165,7 @@
 !
         IF(WAC_FILES(WACCOF)%NAME(1:1).NE.' '.OR.
      &     WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
-          CALL ANAMAR(UC, VC, DEPTH, ZM1, ZM2,
-     &                DZHDT, X, Y, NPOIN2, AT, DDC, LT)
+          CALL ANAMAR
         ENDIF
 !
       ENDIF

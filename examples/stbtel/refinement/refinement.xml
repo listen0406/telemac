@@ -19,9 +19,14 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-   <action xref="vnv_1"
+   <action xref="vnv_global"
        do="translate;run;cas;princi"
-       code="stbtel" target="stb.cas"
+       code="stbtel" target="stb_global_refine.cas"
+       title="malpa scalar mode"
+   />
+   <action xref="vnv_local"
+       do="translate;run;cas;princi"
+       code="stbtel" target="stb_local_refine.cas"
        title="malpa scalar mode"
    />
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,14 +39,15 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <!--
-   <plot2d xref="inimesh" size="(7;7)" >
-      <layer vars="maillage:mesh" target="hydro" config="oneofall" />
+   <plot2d xref="img/inimesh" size="(20;5)" >
+      <layer vars="maillage:mesh" target="vnv_global:STBGEO" config="oneofall"/>
    </plot2d>
-   <plot2d xref="newmesh" size="(7;7)" >
-      <layer vars="maillage:mesh" target="geo.slf" config="oneofall" />
+   <plot2d xref="img/globaly_refined_mesh" size="(20;5)" >
+      <layer vars="maillage:mesh" target="vnv_global:STBRES" config="oneofall"/>
    </plot2d>
-   -->
+   <plot2d xref="img/locally_refined_mesh" size="(20;5)" >
+      <layer vars="maillage:mesh" target="vnv_local:STBRES" config="oneofall"/>
+   </plot2d>
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
 

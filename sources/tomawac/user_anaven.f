@@ -2,7 +2,6 @@
                      SUBROUTINE USER_ANAVEN
 !                    **********************
 !
-     &(UV,VV,X,Y,NPOIN2,AT,DDC,VX_CTE,VY_CTE)
 !
 !***********************************************************************
 ! TOMAWAC
@@ -25,16 +24,11 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, AT    , DDC   ,
+     &                                  VX_CTE, VY_CTE, X, Y,UV,VV
       USE INTERFACE_TOMAWAC, EX_USER_ANAVEN => USER_ANAVEN
       IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER, INTENT(IN)             ::  NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: AT    , DDC   , VX_CTE, VY_CTE
-      DOUBLE PRECISION, INTENT(IN)    :: X (NPOIN2)    , Y (NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT)    :: UV(NPOIN2)    , VV(NPOIN2)
-!
+
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !

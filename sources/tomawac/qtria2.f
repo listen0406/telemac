@@ -3,8 +3,7 @@
 !                    *****************
 !
      &( F     , XK    , FREQ  , DFREQ , DEPTH , TETA  , SINTET, COSTET ,
-     &  KSPB  , BDISPB, BDSSPB, RAISF , NF    , NPLAN , NPOIN2 ,
-     &  NBD   , INDI  , TSTOT )
+     &  NF    , NPLAN , NPOIN2, TSTOT )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   27/06/2011
@@ -37,28 +36,23 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BDISPB         |-->| LOWER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
-!| BDSSPB         |-->| UPPER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
-!| COSTET         |-->| CPSINE OF TETA ANGLE
+!| COSTET         |-->| COSINE OF TETA ANGLE
 !| DEPTH          |-->| WATER DEPTH
 !| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| GRAVIT         |-->| GRAVITY ACCELERATION
-!| INDI           |-->| WORK TABLE
-!| KSPB           |-->| COEFFICIENT K OF SPB TRIAD INTERACTION MODEL
-!| NBD            |-->| NUMBER OF TRIAD CONFIGURATIONS
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| RAISF          |-->| RAISON FREQUENTIELLE POUR DISCRETISATION
 !| SINTET         |-->| SINE OF TETA ANGLE
 !| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, QINDI,BDISPB,
+     &               BDSSPB, KSPB, NBD, RAISF
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_QTRIA2 => QTRIA2
@@ -67,9 +61,7 @@
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)    ::  NF, NPLAN, NPOIN2, NBD
-      INTEGER, INTENT(IN)    ::           INDI(NBD)
-      DOUBLE PRECISION, INTENT(IN)    :: BDISPB, BDSSPB, KSPB, RAISF
+      INTEGER, INTENT(IN)    ::  NF, NPLAN, NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: DFREQ(NF), FREQ(NF)
@@ -77,7 +69,15 @@
       DOUBLE PRECISION, INTENT(IN)    :: TETA(NPLAN), SINTET(NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
-!
+!.....VARIABLES FROM MODULE TOMAWAC 
+!     """""""""""""""""""""""""""""
+! QINDI           CONFIGURATION INDEX
+! NBD             NUMBER OF TRIAD CONFIGURATIONS
+! BDISPB          LOWER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
+! BDSSPB          UPPER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
+! KSPB            COEFFICIENT K OF SPB TRIAD INTERACTION MODEL
+! RAISF           FREQUENTIAL RATIO   
+!     
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  IFF, JFF, IPL, JPL , IPO
@@ -122,9 +122,9 @@
           FR1 = FR1 - DBLE(IFR)
           FR1 = (RAISF**FR1-1.D0)/RAISM1
           DO IP3 = 1,NBD
-            IPL = INDI(IP3)
+            IPL = QINDI(IP3)
             DO IP1 = 1,NBD
-              JPL = INDI(IP1)
+              JPL = QINDI(IP1)
               DO IPO = 1,NPOIN2
 !               COMPUTES K2
 !               --------------------

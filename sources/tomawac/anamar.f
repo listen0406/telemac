@@ -1,10 +1,6 @@
 !                    *****************
                      SUBROUTINE ANAMAR
 !                    *****************
-!
-     &( UC  , VC  , ZM  , ZM1 , ZM2 , DZHDT , X  , Y  , NPOIN2 ,
-     &  AT  , DDC , LT  )
-!
 !***********************************************************************
 ! TOMAWAC   V6P3                                   08/06/2011
 !***********************************************************************
@@ -70,17 +66,9 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_ANAMAR => ANAMAR
+      USE DECLARATIONS_TOMAWAC, ONLY : UC  , VC  , DEPTH  , ZM1 , ZM2 ,
+     &  DZHDT , X  , Y  , NPOIN2 ,  AT  , DDC , LT
       IMPLICIT NONE
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER, INTENT(IN)             :: NPOIN2,LT
-      DOUBLE PRECISION, INTENT(IN)    :: AT,DDC
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN2),Y(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: ZM1(NPOIN2),ZM2(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: UC(NPOIN2),VC(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: DZHDT(NPOIN2),ZM(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -89,9 +77,6 @@
 !
       ! USER FUNCTION
       CALL USER_ANAMAR
-     &( UC  , VC  , ZM  , ZM1 , ZM2 , DZHDT , X  , Y  , NPOIN2 ,
-     &  AT  , DDC , LT  )
-
 !
 !-----------------------------------------------------------------------
 !

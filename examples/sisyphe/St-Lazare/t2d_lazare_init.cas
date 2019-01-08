@@ -22,7 +22,7 @@ BOUNDARY CONDITIONS FILE     =  geo_lazare-t2d.cli
 / HP C3700, compilateur Nag           :     s version 5.7
 /
 /
-RESULTS FILE                                   =  f2d_lazare.slf
+RESULTS FILE                                   =  f2d_lazare_init.slf
 /----------------------------------------------------------------
 /	DUREE DU CALCUL (2)
 /----------------------------------------------------------------
