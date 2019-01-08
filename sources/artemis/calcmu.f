@@ -5,7 +5,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P0                                   06/2014
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES DISSIPATION COEFFICIENT FOR RANDOM SEAS
@@ -23,6 +23,11 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ITERMU             |-->| INDICE OF THE CURRENT CALCULATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -35,16 +40,12 @@
 
       INTEGER I , ITERMU
       DOUBLE PRECISION HEFF,Q1,Q2,Q3,HM,FFW,HMUE
-      DOUBLE PRECISION PI
+!
 !-----------------------------------------------------------------------
 !
       INTRINSIC ABS,MIN,MAX,LOG,ATAN
 !
 !-----------------------------------------------------------------------
-!
-      PI = 4.D0 * ATAN( 1.D0 )
-!
-!------------------------------------------------------------------------------
 ! K   = MEAN WAVE NUMBER
 ! C   = MEAN PHASE CELERITY
 ! CG  = MEAN GROUP CELERITY

@@ -6,10 +6,20 @@
      & CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
-! ARTEMIS   V7P2
+! ARTEMIS   V8P0                                     Dec 2018
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
+!
+!history  J-M HERVOUET (LNH)
+!+        17/08/1994
+!+
+!+   LINKED TO BIEF 5.0
+!
+!history  D. AELBRECHT (LNH)
+!+        20/04/1999
+!+        V6P0
+!+
 !
 !history  C/PEYRARD (EDF)
 !+        18/03/2014
@@ -31,6 +41,24 @@
 !+        V7P2
 !+   Addition of new keywords in the steering file re: animation of the
 !+   free surface. ANIMFS and ART_FILES(ARTAMP)%NAME read from file
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   1. Consolidation of coupling methods, meaning that CHAINTWC is now a
+!+   choice of integers, and no longer a logical
+!+   2. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the 
+!+   steering file but directly extracted from the spectrum file
+!+   3. Addition of various checks before simulation can start
+!+   4. Call to ARTEMIS_CONSTANTS added.
+!+   5. Addition of new keywords in the steering file for coupling option 2:
+!+   X_SFREF, Y_SFREF, ART_FILES(WACRES)%NAME
+!
+!history  N.DURAND (HRW)
+!+        December 2018
+!+        V8P0
+!+   Addition of new keywords in the steering file for coupling option 2:
+!+   ART_FILES(WACLQD)%NAME
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CODE           |-->| CALLING CODE
@@ -174,12 +202,22 @@
           ARTRBI=I
         ELSEIF(ART_FILES(I)%TELNAME.EQ.'ARTRFO') THEN
           ARTRFO=I
-        ELSEIF(ART_FILES(I)%TELNAME.EQ.'ARTTC1') THEN
-          ARTTC1=I
         ELSEIF(ART_FILES(I)%TELNAME.EQ.'ARTAMP') THEN
           ARTAMP=I
+        ELSEIF(ART_FILES(I)%TELNAME.EQ.'WACSPE') THEN
+          WACSPE=I
+        ELSEIF(ART_FILES(I)%TELNAME.EQ.'WACRES') THEN
+          WACRES=I
+        ELSEIF(ART_FILES(I)%TELNAME.EQ.'WACLQD') THEN
+          WACLQD=I
         ENDIF
       ENDDO
+!
+!-----------------------------------------------------------------------
+!
+!     SETTING CONSTANTS (PI AND RELATED)
+!
+      CALL ARTEMIS_CONSTANTS
 !
 !-----------------------------------------------------------------------
 !
@@ -216,6 +254,7 @@
       MARTIM(2) = MOTINT( ADRESS(1,22) + 1 )
       MARTIM(3) = MOTINT( ADRESS(1,22) + 2 )
       NPRIV     = MOTINT( ADRESS(1,23) )
+!     PLACEHOLDER FOR NCSIZE:
 !     NCSIZE    = MOTINT( ADRESS(1,24) )
 !     ORIGIN COORDINATES
       I_ORIG    = MOTINT( ADRESS(1,25)   )
@@ -224,11 +263,12 @@
       IPENTCO   = MOTINT( ADRESS(1,26) )
 !     MAX ITERATION ON TETAP
       NITTP   = MOTINT( ADRESS(1,27) )
-      NDTWC   = MOTINT( ADRESS(1,28) )
-      NFTWC   = MOTINT( ADRESS(1,29) )
 !     DEBUGGER KEYWORD
-      DEBUG   = MOTINT( ADRESS(1,30) )
-
+      DEBUG   = MOTINT( ADRESS(1,28) )
+!     2 PLACEHOLDERS FOR NITFS AND NADVAR:
+!     NITFS   = MOTINT( ADRESS(1,29) )
+!     NADVAR  = MOTINT( ADRESS(1,30) )
+      CHAINTWC= MOTINT( ADRESS(1,31) )
 
 ! FOR THE MOMENT WTITES TO FILE FROM THE START OF SIMULATION
       PTINIG    = 0
@@ -276,6 +316,12 @@
       EPSTP     = MOTREA( ADRESS(2,37) )
       RELTP     = MOTREA( ADRESS(2,38) )
       TPSTWC    = MOTREA( ADRESS(2,39) )
+!     PLACEHOLDERS FOR TINIFS AND DTFS:
+!     TINIFS    = MOTREA( ADRESS(2,40) )
+!     DTFS      = MOTREA( ADRESS(2,41) )
+!     FOR THE F SPECTRUM REFERENCE POINT
+      X_SFREF   = MOTREA( ADRESS(2,42) )
+      Y_SFREF   = MOTREA( ADRESS(2,42)+1 )
 !
 ! LOGICAL KEYWORDS :
 !
@@ -296,10 +342,10 @@
       LPHASEAUTO= MOTLOG( ADRESS(3, 15) )
 !     SPHERICAL EQUATIONS, HARD-CODED
       SPHERI    = .FALSE.
-      CHAINTWC  = MOTLOG( ADRESS(3, 16) )
-      CHECK_MESH = MOTLOG( ADRESS(3, 17) )
-      ANIMFS    = MOTLOG( ADRESS(3, 18) )
-!
+      CHECK_MESH= MOTLOG( ADRESS(3, 16) )
+      ANIMFS    = MOTLOG( ADRESS(3, 17) )
+      PARTEL_CONCAT = MOTLOG(ADRESS(3,18))
+      IF(NCSIZE.LE.1) PARTEL_CONCAT=.FALSE.!
 ! STRING KEYWORDS : SOME ARE USED BY THE LAUNCHING
 !                   PROCEDURE
 !
@@ -310,9 +356,10 @@
       CALL MAJUS(VARIMP)
 !     FROM 4 TO 5: READ AND USED BY PRECOS
       ART_FILES(ARTGEO)%NAME=MOTCAR( ADRESS(4,6) )
+!     PLACEHOLDERS:
 !     NOMFOR    = MOTCAR( ADRESS(4, 7) )
 !     NOMCAS    = MOTCAR( ADRESS(4, 8) )
-!      ART_FILES(ARTCAS)%NAME=MOTCAR( ADRESS(4,8) )
+!     ART_FILES(ARTCAS)%NAME=MOTCAR( ADRESS(4,8) )
       ART_FILES(ARTCLI)%NAME=MOTCAR( ADRESS(4,9) )
 !      WRITE(*,*) 'IN LECDON ',ART_FILES(ARTGEO)%NAME
       ART_FILES(ARTRES)%NAME=MOTCAR( ADRESS(4,10) )
@@ -331,6 +378,7 @@
       CALL MAJUS(BINGEO)
       BINRES    = MOTCAR( ADRESS(4,26) )(1:3)
       CALL MAJUS(BINRES)
+!     ACCOUNTNUMBER    = MOTCAR( ADRESS(4, 27) )
       ART_FILES(ARTREF)%NAME=MOTCAR( ADRESS(4,28) )
 !     GEOMETRY FILE FORMAT
       ART_FILES(ARTGEO)%FMT = MOTCAR( ADRESS(4,29) )(1:8)
@@ -347,20 +395,39 @@
 !     BINARY FILE 2 FORMAT
       ART_FILES(ARTBI2)%FMT = MOTCAR( ADRESS(4,33) )(1:8)
       CALL MAJUS(ART_FILES(ARTBI2)%FMT)
-!     TOMAWAC FILE 1 FORMAT
-      ART_FILES(ARTTC1)%FMT = MOTCAR( ADRESS(4,34) )(1:8)
-      CALL MAJUS(ART_FILES(ARTTC1)%FMT)
-!     TOMAWAC FILE 1
-      ART_FILES(ARTTC1)%NAME=MOTCAR( ADRESS(4,35) )
       IF(ANIMFS) THEN
 !     PHASE AND AMPLITUDE FILENAME
-        ART_FILES(ARTAMP)%NAME=MOTCAR( ADRESS(4,36) )
+        ART_FILES(ARTAMP)%NAME=MOTCAR( ADRESS(4,34) )
 !     PHASE AND AMPLITUDE FILE FORMAT
-        ART_FILES(ARTAMP)%FMT = MOTCAR( ADRESS(4,37) )(1:8)
+        ART_FILES(ARTAMP)%FMT = MOTCAR( ADRESS(4,35) )(1:8)
         CALL MAJUS(ART_FILES(ARTAMP)%FMT)
       ENDIF
-      PARTEL_CONCAT = MOTLOG(ADRESS(3,19))
-      IF(NCSIZE.LE.1) PARTEL_CONCAT=.FALSE.
+      IF(CHAINTWC.GE.1) THEN
+!     TOMAWAC OUTER SPECTRAL FILENAME
+        ART_FILES(WACSPE)%NAME=MOTCAR( ADRESS(4,36) )
+!     TOMAWAC OUTER SPECTRAL FILE FORMAT
+        ART_FILES(WACSPE)%FMT = MOTCAR( ADRESS(4,37) )(1:8)
+        CALL MAJUS(ART_FILES(WACSPE)%FMT)
+      ENDIF
+!     PLACEHOLDERS:
+!     NOMFST        = MOTCAR( ADRESS(4, 38) )
+!     FREE SURFACE FILE FORMAT = MOTCAR( ADRESS(4, 39) )
+!     NAME\_ADVAR   = MOTCAR( ADRESS(4, 40) )
+      IF(CHAINTWC.EQ.2) THEN
+!     TOMAWAC OUTER RESULT FILENAME
+        ART_FILES(WACRES)%NAME=MOTCAR( ADRESS(4,41) )
+!     TOMAWAC OUTER RESULT FILE FORMAT
+        ART_FILES(WACRES)%FMT = MOTCAR( ADRESS(4,42) )(1:8)
+        CALL MAJUS(ART_FILES(WACRES)%FMT)
+!     LIQUID BOUNDARY FILENAME, DERIVED FROM TOMAWAC OUTER RESULT FILE
+        ART_FILES(WACLQD)%NAME=MOTCAR( ADRESS(4,43) )
+!     LIQUID BOUNDARY FILE FORMAT
+        ART_FILES(WACLQD)%FMT = MOTCAR( ADRESS(4,44) )(1:8)
+        CALL MAJUS(ART_FILES(WACLQD)%FMT)
+      ENDIF
+!     PLACEHOLDERS:
+!     DICTIONARY    = MOTCAR( ADRESS(4, 100) )
+!     PARTITIONING TOOL = MOTCAR( ADRESS(4, 101) )
 !
       IF(LISTIN) THEN
         WRITE(LU,102)
@@ -534,6 +601,63 @@
      &             'NO DIRECT SYSTEM SOLVER',///)
            CALL PLANTE(1)
            STOP
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!  TESTS PMIN%MAX and TETMIN%MAX
+!
+!     CHECKS IF TETMIN<TETMAX
+      IF(TETMAX.LE.TETMIN) THEN
+        WRITE(LU,*) 'LECDON_ARTEMIS:'
+        WRITE(LU,*) 'MAXIMUM ANGLE OF PROPAGATION < MINIMUM ANGLE'
+        WRITE(LU,*) '=> CHANGE MAXIMUM OR MINIMUM ANGLE OF PROPAGATION'
+        WRITE(LU,*) '   IN THE USER PARAMETER FILE.                   '
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!     CHECKS IF PMIN<PMAX
+      IF(PMAX.LE.PMIN) THEN
+        WRITE(LU,*) 'LECDON_ARTEMIS:'
+        WRITE(LU,*) 'MAXIMUM SPECTRAL PERIOD < MINIMUM SPECTRAL PERIOD'
+        WRITE(LU,*) '=> CHANGE MAXIMUM OR MINIMUM SPECTRAL PERIOD     '
+        WRITE(LU,*) '   IN THE USER PARAMETER FILE.                   '
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!  TESTS SUPPLY OF REQUIRED INPUT FOR COUPLING
+!
+      IF(CHAINTWC.GE.1) THEN
+        IF (ART_FILES(WACSPE)%NAME .EQ. '') THEN
+         WRITE(LU,3007)
+3007     FORMAT(/1X,'PLEASE SUPPLY TOMAWAC OUTER SPECTRAL FILE',/)
+         STOP
+        ENDIF
+      ENDIF
+      IF(CHAINTWC.EQ.2) THEN
+        IF (ART_FILES(WACRES)%NAME .EQ. '') THEN
+         WRITE(LU,3009)
+3009     FORMAT(/1X,'PLEASE SUPPLY TOMAWAC OUTER RESULT FILE',/)
+         STOP
+        ENDIF
+        IF (ART_FILES(WACLQD)%NAME .EQ. '') THEN
+         WRITE(LU,3011)
+3011     FORMAT(/1X,'PLEASE SUPPLY TOMAWAC LIQUID BOUNDARY FILE',/)
+         STOP
+        ENDIF
+        IF (X_SFREF .LT. -99999.) THEN
+         WRITE(LU,3013)
+3013     FORMAT(/1X,'PLEASE SUPPLY X FOR THE REFERENCE F SPECTRUM',/)
+         STOP
+        ENDIF
+        IF (Y_SFREF .LT. -99999.) THEN
+         WRITE(LU,3015)
+3015     FORMAT(/1X,'PLEASE SUPPLY Y FOR THE REFERENCE F SPECTRUM',/)
+         STOP
         ENDIF
       ENDIF
 !

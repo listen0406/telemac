@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P2
+! ARTEMIS   V7P4                                     Nov 2017
 !***********************************************************************
 !
 !brief    SOLVES THE MODIFIED BERKHOFF EQUATION.
@@ -43,11 +43,35 @@
 !+   modified call to LECLIM to harvest HB, TETAP, ALFAP and RP values
 !+   from the cli file
 !
+!history  N.DURAND (HRW)
+!+        November 2016
+!+        V7P2
+!+   writes out the amplitude and phase file 'IF (ANIMFS)'
+!
 !history  J,RIEHME (ADJOINTWARE)
 !+        November 2016
 !+        V7P2
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   1. CHAINTWC is now a choice of integers, and no longer a logical
+!+   2. Data in the TOMAWAC spectrum file are now read using the HERMES
+!+   functionalities: get_tomspec_values.f rather than lecwac1.f
+!+   3. PI and RADDEG now defined in DECLARATIONS_ARTEMIS
+!+   4. Data in the TOMAWAC res file (to inform HB) are read in 
+!+   read_bin_frliq.f
+!
+!history  N.DURAND (HRW)
+!+        November 2017
+!+        V7P4
+!+   1. Use of ART_READ_BIN_FRLIQ to inform HB for liquid boundaries in
+!+   case of CHAINTWC=2
+!+   2. Calls TWCALE to get frequency discretisation
+!+   3. Calls TWCAL2 to get directional discretisation in case of 
+!+   CHAINTWC=2, and use of BDALE in place of DALE where appropriate
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -62,7 +86,7 @@
 !-----------------------------------------------------------------------
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_IMIN,P_DMIN
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX
       IMPLICIT NONE
 !
 ! INTEGERS
@@ -75,10 +99,6 @@
 ! VARIABLE FOR SUBROUTINE DISMOY
 !
       INTEGER LISHHO
-!
-! REAL SCALARS
-!
-      DOUBLE PRECISION :: RADDEG
 !
 ! VARIABLES FOR CALLS TO TELEMAC-2D SUBROUTINES
 !
@@ -96,11 +116,7 @@
 !
       INTEGER :: ALIRE(MAXVAR) = (/ 1,(0,I=2,MAXVAR) /)
 !
-!-----------------------------------------------------------------------
-!
-      DOUBLE PRECISION PI
-      PI = 4.D0 * ATAN( 1.D0 )
-      RADDEG = 180.D0 / PI
+      INTEGER :: IPTFR,ITMP
 !
 !=======================================================================
 !
@@ -163,6 +179,7 @@
      &             KENT       , KENTU    , 0 ,  0 , 0 , 0  ,
      &             NUMLIQ%I   ,MESH,BOUNDARY_COLOUR%I)
       DO I=1,NPTFR
+        HB%R(I)=HBS%R(I)
         TETAP%R(I)=TETAPS%R(I)
         ALFAP%R(I)=ALFAPS%R(I)
       ENDDO
@@ -186,6 +203,7 @@
      &            ART_FILES(ARTFON)%NAME,MESH,FFON,LISTIN,
      &            0,NAMES_PRIVE,PRIVE)
       IF(DEBUG.GT.0) WRITE(LU,*) '< FONSTR CALLED'
+!
 !-----------------------------------------------------------------------
 !
 ! PREPARES THE RESULTS FILE (OPTIONAL)
@@ -286,23 +304,43 @@
       CALL ART_CORFON
       IF(DEBUG.GT.0) WRITE(LU,*) '< ART_CORFON CALLED'
 !
-!-----------------------------------------------------------------------
+!=======================================================================
 !
-!     READ TOMAWAC SPECTRUM IF NECESSARY
+!  PREPARES COUPLING WITH TOMAWAC
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) '> PREPARES FOR CHAINING WITH TOMAWAC'
-      IF (CHAINTWC.AND.(.NOT.ALEMUL)) THEN
-        WRITE(LU,*) 'CHAINING WITH TOMAWAC NEEDS MULTIDIRECTIONAL
-     &                    RAMDOM SEA OPTION                          '
+      IF(DEBUG.GT.0) WRITE(LU,*) '> PREPARES FOR COUPLING WITH TOMAWAC'
+      IF (CHAINTWC.GE.1 .AND. (.NOT.ALEMUL)) THEN
+        WRITE(LU,*) 'MULTIDIRECTIONAL RANDOM WAVE OPTION NEEDS ',
+     &              'TO BE USED IF COUPLING ARTEMIS WITH TOMAWAC'
         CALL PLANTE(1)
         STOP
       ENDIF
-      IF (CHAINTWC) THEN
-        CALL LECWAC1
+!##>NDU START
+!     READ TOMAWAC SPECTRUM IF NECESSARY
+      IF (CHAINTWC.GE.1) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING GET_TOMSPEC_VALUES'
+        CALL GET_TOMSPEC_VALUES(CHAINTWC,S_TOM)
+        IF(DEBUG.GT.0) WRITE(LU,*) '< GET_TOMSPEC_VALUES CALLED'
       ENDIF
-      IF(DEBUG.GT.0) WRITE(LU,*) '< CHAINING WITH TOMAWAC PREPARED'
-!
-!=======================================================================
+!     READ TOMAWAC INTERPOLATED HM0 IF NECESSARY
+!     NOTING THAT BINARY LIQUID FILE ONLY HOLDS VALUES FOR LIQUID NODES
+      IF (CHAINTWC.EQ.2) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING ART_READ_BIN_FRLIQ'
+        IF (NPTFR.GT.0) THEN
+        CALL ART_READ_BIN_FRLIQ('WAVE HEIGHT HM0 ')
+        ITMP = 0
+        DO IPTFR=1,NPTFR
+          IF(LIHBOR%I(IPTFR) .NE. 2) THEN
+            ITMP = ITMP+1
+            HB%R(IPTFR) = HBS%R(ITMP)
+          ENDIF
+        ENDDO
+        ENDIF !(NPTFR.GT.0) THEN
+        CALL OS( 'X=Y     ' , X=HBS , Y=HB )
+        IF(DEBUG.GT.0) WRITE(LU,*) '< ART_READ_BIN_FRLIQ CALLED'
+      ENDIF
+!##<NDU END
+      IF(DEBUG.GT.0) WRITE(LU,*) '< COUPLING WITH TOMAWAC PREPARED'
 !
 !=======================================================================
 !
@@ -312,36 +350,60 @@
         CALL OS('X=C     ', X=HALE, C=0.D0)
       ENDIF
 !
+!     DETERMINES THE DIFFERENT PERIODS FOR A RANDOM SEA UNI-DIRECTIONAL COMPUTATION
+!     JONSWAP OR PM SPECTRUM DEPENDING ON GAMMA VALUE   ===
 !
-! DETERMINES THE DIFFERENT DIRECTIONS FOR A MULTIDIRECTIONAL RANDOM
-! SEA COMPUTATION
+      IF (ALEMON) THEN
+        CALL PERALE(PALE%R,GAMMA,PERPIC,NPALE,T1%R,NPOIN,PRIVE,
+     &             NPRIV,PMIN,PMAX)
+        PER = PALE%R(1)
+      ENDIF
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) '> PREPARES FOR MULTIDIRECTIONAL SEA'
-!     IF SPECTRUM TAKEN FROM TOMAWAC
-      IF (CHAINTWC) THEN
-        CALL TWCALE
-!            (DALE%R,PDALE%R,PMAX,PMIN,TETMAX,TETMIN,NPALE,NDALE)
-        PER=PDALE%R(1)
-        DO I=1,NPALE
-          PALE%R(I)=PDALE%R(I)
-        ENDDO
-      ELSE
-!     IF JONSWAP SPECTRUM COMPUTED BY ARTEMIS
-        IF (ALEMUL) THEN
+!     DETERMINES THE DIFFERENT DIRECTIONS AND PERIODS FOR A RANDOM SEA
+!     MULTI-DIRECTIONAL COMPUTATION
+!     =====
+      IF (ALEMUL) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) '> PREPARES FOR MULTIDIRECTIONAL SEA'
+!
+!       IF SPECTRUM IS COMPUTED BY ARTEMIS
+        IF (CHAINTWC.EQ.0) THEN
           CALL DIRALE(DALE%R,EXPOS,TETAH,TETMIN,TETMAX,NDALE,
      &               T1%R,NPOIN,PRIVE,NPRIV)
-        ENDIF
-!
-!       DETERMINES THE DIFFERENT PERIODS FOR A RANDOM SEA COMPUTATION
-!
-        IF (ALEMON.OR.ALEMUL) THEN
           CALL PERALE(PALE%R,GAMMA,PERPIC,NPALE,T1%R,NPOIN,PRIVE,
      &               NPRIV,PMIN,PMAX)
           PER = PALE%R(1)
-        ENDIF
 !
-      ENDIF
-      IF(DEBUG.GT.0) WRITE(LU,*) '< MULTIDIRECTIONAL SEA PREPARED'
+!       IF SPECTRUM IS TAKEN FROM TOMAWAC, COUPLING OPTION 1
+        ELSEIF (CHAINTWC.EQ.1) THEN
+          CALL TWCALE(1)
+!              (DALE%R,PDALE%R,PMAX,PMIN,TETMAX,TETMIN,NPALE,NDALE)
+          PER=PDALE%R(1)
+          DO I=1,NPALE
+            PALE%R(I)=PDALE%R(I)
+          ENDDO
+!
+!##>NDU START
+!       IF SPECTRUM IS TAKEN FROM TOMAWAC, COUPLING OPTION 2
+        ELSEIF (CHAINTWC.EQ.2) THEN
+          CALL TWCALE(N_SFREF)
+          PER=PDALE%R(1)
+          DO I=1,NPALE
+            PALE%R(I)=PDALE%R(I)
+          ENDDO
+!
+!       DALEs ARE NOT USED IN THIS CASE AND TWCAL2 IS CALLED TO GET SPATIALLY VARYING VALUES
+!       ONLY CALLED IN THE (SUB)MESH WHERE IT MATTERS : NPTFR>0
+!
+!##>NDU          IPTFR_REF = 0
+!##>NDU          IF (NPTFR.GT.0) CALL TWCALE2
+          CALL TWCAL2
+!##>NDU          IF (NCSIZE.GT.1) IPTFR_REF = P_IMAX(IPTFR_REF)
+!##<NDU END
+!
+        ENDIF  !CHAINTWC
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) '< MULTIDIRECTIONAL SEA PREPARED'
+      ENDIF  !(ALEMUL)
 !
 !=======================================================================
 !
@@ -402,9 +464,24 @@
 !     (AT THE BOUNDARY) HAVE BEEN CALCULATED IN DALE.
 !
 200   IF (ALEMUL) THEN
-        CALL OS('X=C     ', X=TETAB ,C=DALE%R(LDIR) )
+        IF (CHAINTWC.LT.2) THEN
+          CALL OS('X=C     ', X=TETAB, C=DALE%R(LDIR) )
+!##>NDU START
+!##>NDU ELSEIF (NPTFR.GT.0) THEN
+        ELSE
+          CALL OS('X=Y     ', X=TETAB, Y=BDALE%ADR(LDIR)%P )
+!##<NDU END
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING ENTART'
-        CALL ENTART(2,DALE%R(LDIR),LT,LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
+        IF (CHAINTWC.LT.2) THEN
+          CALL ENTART(2,DALE%R(LDIR),LT,LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
+!##>NDU START
+        ELSEIF(NPTFR.GT.0) THEN
+          CALL ENTART(2,DALE%R(LDIR),LT,LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
+!##>NDU          CALL ENTART(2,BDALE%ADR(LDIR)%P%R(IPTFR_REF),LT,LDIR,NDALE,
+!##>NDU     &                ALEMON,ALEMUL,BALAYE)
+!##<NDU END
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) '< ENTART CALLED'
       ELSE
 !
@@ -413,7 +490,6 @@
 !
         CALL OS('X=C     ', X=TETAB ,C=TETAH )
       ENDIF
-!
 !
 !-----------------------------------------------------------------------
 !
@@ -481,13 +557,15 @@
 ! ==================================================================================
       PONDER=1D0/DBLE(NPALE*NDALE)
       IF (ALEMON.OR.ALEMUL) THEN
-        IF (CHAINTWC) THEN
-!         IF SPECTRUM FROM TOMAWAC, Hs TAKEN FROM SPECTRUM INTEGRATION
+        IF (CHAINTWC.EQ.1) THEN
+!         IF SPECTRUM FROM TOMAWAC COUPLING OPTION 1, 
+!         HS TAKEN FROM SPECTRUM INTEGRATION: HSCAL
           DO I=1,NPTFR
             HB%R(I)=HSCAL*SQRT(PONDER)
           ENDDO
         ELSE
-!         IF SPECTRUM FROM ARTEMIS, HS TAKEN FROM BORH FILE
+!         IF SPECTRUM FROM ARTEMIS, OR FROM TOMAWAC COUPLING OPTION 2,
+!         HS ALREADY STORED IN HB%R
           DO I=1,NPTFR
             HB%R(I)=HB%R(I)*SQRT(PONDER)
           ENDDO
@@ -696,7 +774,7 @@
 !         UPDATE OF PALE IF SPECTRUM FROM TOMAWAC
 !
           LDIR = LDIR + 1
-          IF (CHAINTWC) THEN
+          IF (CHAINTWC.GE.1) THEN
             DO I=1,NPALE
               PALE%R(I)=PDALE%R((LDIR-1)*NPALE+I)
             ENDDO

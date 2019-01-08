@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES VARIOUS ESTIMATES OF THE MEAN WAVE
@@ -42,6 +42,12 @@
 !+        06/2014
 !+        V7P0
 !+   Modification of PONDER (done in artemis.f now)
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   Removed unnecessary references to PI and RADDEG
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -52,10 +58,9 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      DOUBLE PRECISION PONDER,RADDEG
-      DOUBLE PRECISION PI
+      DOUBLE PRECISION PONDER
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
+!     INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
 !
 !-----------------------------------------------------------------------
 !
@@ -64,17 +69,15 @@
 !
 !-----------------------------------------------------------------------
 !
-      PI = 4.D0 * ATAN( 1.D0 )
-      RADDEG = 180.D0 / PI
       PONDER = 1.D0
 !
 !=======================================================================
 ! COMPUTES M0 MOMENTUM AND STORES IT IN T2
 !=======================================================================
 !
-      CALL OS('X=YZ    ', X=T1 , Y=HHO  , Z=HHO )
-      CALL OS('X=CX    ', X=T1 , C=PONDER )
-      CALL OS('X=Y+Z   ', X=T2 , Y=HALE , Z=T1 )
+      CALL OS('X=YZ    ', X=T1 , Y=HHO  , Z=HHO)
+      CALL OS('X=CX    ', X=T1 , C=PONDER)
+      CALL OS('X=Y+Z   ', X=T2 , Y=HALE , Z=T1)
 !
 !=======================================================================
 ! T01 = M0 / M1 (adverage period from adverae frequency)
@@ -95,8 +98,8 @@
 ! TM =  MT1 / M0 (adverage period)
 !=======================================================================
 !
-      CALL OS( 'X=Y     ', X=T3 , Y=TM)
-      CALL OS( 'X=Y/Z   ', X=TM , Y=T3 , Z=T2)
+      CALL OS('X=Y     ', X=T3 , Y=TM)
+      CALL OS('X=Y/Z   ', X=TM , Y=T3 , Z=T2)
 !
 !
 !=======================================================================

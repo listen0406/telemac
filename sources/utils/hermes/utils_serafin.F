@@ -1921,6 +1921,72 @@
         RETURN
       END SUBROUTINE
 !***********************************************************************
+      SUBROUTINE GET_DATA_TIMESTEP_SRF
+!***********************************************************************
+!
+     &(FILE_ID,RECORD,TIME,IERR)
+!
+!***********************************************************************
+! HERMES   V7P3                                     Sep 2017
+!***********************************************************************
+!
+!brief    Returns the time step of a given time value
+!
+!history  N.DURAND (HRW)
+!+        September 2017
+!+        V7P3
+!+   Only GET_DATA_TIME_SRF was available so far.
+!+   This is useful in the case of ARTEMIS/TOMAWAC coupling
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FILE_ID        |-->| FILE DESCRIPTOR
+!| RECORD         |-->| NUMBER OF THE TIME STEP
+!| TIME           |<->| TIME IN SECOND OF THE TIME STEP
+!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+        IMPLICIT NONE
+        !
+        INTEGER, INTENT(IN) :: FILE_ID
+        INTEGER, INTENT(INOUT) :: RECORD
+        DOUBLE PRECISION, INTENT(IN) :: TIME
+        INTEGER, INTENT(OUT) :: IERR
+        !
+        INTEGER          :: SRF_ID
+        INTEGER          :: NTIMESTEP
+        DOUBLE PRECISION :: TIME1,FIRSTTIME,LASTTIME,EPS
+        !
+        EPS=0.D0
+        !
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_DATA_TIMESTEP_SRF:GET_OBJ')
+        !
+        CALL GET_DATA_TIME_SRF(FILE_ID,0,FIRSTTIME,IERR)
+        CALL CHECK_CALL(IERR,'GET_DATA_TIMESTEP_SRF:FIRSTTIME')
+        NTIMESTEP = SRF_OBJ_TAB(SRF_ID)%NTIMESTEP
+        CALL GET_DATA_TIME_SRF(FILE_ID,NTIMESTEP-1,LASTTIME,IERR)
+        CALL CHECK_CALL(IERR,'GET_DATA_TIMESTEP_SRF:LASTTIME')
+        !
+        ! FIRST CHECK IF THE TIME VALUE IS IN THE FILE
+        IF((TIME.GT.LASTTIME.OR.TIME.LT.FIRSTTIME).AND.
+     &     NTIMESTEP.GT.0) THEN
+          IERR = HERMES_RECORD_UNKNOWN_ERR
+          RETURN
+        !
+        ELSE
+          RECORD = 0
+          TIME1 = FIRSTTIME
+          DO WHILE ((TIME1.LT.TIME).AND.(ABS(TIME1-TIME).GT.EPS) )
+            RECORD = RECORD + 1
+            CALL GET_DATA_TIME_SRF(FILE_ID,RECORD,TIME1,IERR)
+            CALL CHECK_CALL(IERR,
+     &                      'GET_DATA_TIMESTEP_SRF:GET_DATA_TIME_SRF')
+          ENDDO
+        ENDIF
+        !
+        RETURN
+      END SUBROUTINE
+!***********************************************************************
       SUBROUTINE GET_DATA_VALUE_SRF
 !***********************************************************************
 !

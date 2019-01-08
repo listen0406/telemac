@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P2                                     Nov 2016
+! ARTEMIS   V8P0                                     Dec 2018
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL ARTEMIS VARIABLES
@@ -59,6 +59,27 @@
 !+        V7P2
 !+   Addition of new keywords in the steering file re: animation of the
 !+   free surface. ANIMFS and ARTAMP declared
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   1. Consolidation with CHAINTWC, meaning that it is now a choice of integers
+!+   and no longer a logical
+!+   2. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the 
+!+   steering file but directly extracted from the spectrum file
+!+   3. Declaration of new structure type: SPECTRUM
+!+   4. PI (and related variables) now defined here and in ARTEMIS_CONSTANTS
+!+   5. Addition of new keywords in the steering file for coupling option 2:
+!+   X_SFREF, Y_SFREF, ART_FILES(WACRES)%NAME, and related variables
+!+   6. Introduction of BDALE, block holding spatially varying DALEs for
+!+   incident boundary nodes and for coupling option 2
+!+   7. Addition of IPTFR_REF, the node number for the reference spectrum
+!
+!history  N.DURAND (HRW)
+!+        December 2018
+!+        V8P0
+!+   Addition of new keywords in the steering file for coupling option 2:
+!+   ART_FILES(WACLQD)%NAME
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -308,6 +329,9 @@
 !brief WAVE DIRECTIONS AT THE BOUNDARY (RANDOM MODE)
 !
       TYPE(BIEF_OBJ), TARGET :: DALE
+!brief WAVE DIRECTIONS AT THE BOUNDARY (RANDOM MODE)
+! these vary spatially along the boundary
+      TYPE(BIEF_OBJ), TARGET :: BDALE
 !brief PERIODS ASSOCIATED TO WAVE DIRECTIONS AT THE BOUNDARY (RANDOM MODE)
 !
       TYPE(BIEF_OBJ), TARGET :: PDALE
@@ -452,17 +476,13 @@
 !brief
 ! maximum de frontieres liquides
       INTEGER, PARAMETER :: MAXFRO = 3000
-!brief
-! maximum de tableau du spectre TOMAWAC (frequences)
-      INTEGER, PARAMETER :: MAXFRE = 300
-! maximum de tableau du spectre TOMAWAC (direction)
-      INTEGER, PARAMETER :: MAXDIR = 720
-!     OPEN BOUNDARY WITH INCIDENT POTENTIAL
+!brief OPEN BOUNDARY WITH INCIDENT POTENTIAL
+!
       INTEGER, PARAMETER :: KPOT  =  7
+!brief DEBUGGER
 !
-!     DEBUGGER
       INTEGER, TARGET :: DEBUG
-!
+!brief ORIGIN COORDINATE
 ! coordonnee de l'origine
       INTEGER I_ORIG
 !brief ORIGIN COORDINATE
@@ -523,11 +543,10 @@
 ! produit matrice-vecteur
       INTEGER PRODUC
 !
-!     NUMBER OF PRIVATE ARRAYS, NUMBER OF PRIVATE ARRAYS WITH GIVEN NAME
-!
+!brief NUMBER OF PRIVATE ARRAYS, NUMBER OF PRIVATE ARRAYS WITH GIVEN NAME
+! nombre de tableaux prives et tableaux prives avec noms
       INTEGER NPRIV,N_NAMES_PRIV
-!
-!
+!brief
 !
       INTEGER PTINIG
 !brief
@@ -564,14 +583,24 @@
 !brief MAX NUMBER OF ITERATION ON TETAP CALCULATION
 ! nombre max d'iteration pour calcul auto du TETAP
       INTEGER NITTP
+!brief COUPLING WITH TOMAWAC OUTER MODEL
+! si different de 0, ARTEMIS est couple avec un modele TOMAWAC global
+      INTEGER CHAINTWC
 !brief
-! nombre de frequence du spectre importe de TOMAWAC
-      INTEGER NFTWC
+! nombre de spectres
+      INTEGER NSPEC
 !brief
-! nombre de direction du spectre importe de TOMAWAC
-      INTEGER NDTWC
-!brief DIRECTIONS FROM TOMAWAC
-      INTEGER DTWC(2*MAXDIR+1)
+! nombre de directions definissant le(s) spectre(s)
+      INTEGER NDIR
+!brief
+! nombre de frequences definissant le(s) spectre(s)
+      INTEGER NF
+!brief
+! numero de reference TOMAWAC pour le spectre en freq
+      INTEGER N_SFREF
+!brief
+! noeud frontiere de reference pour le spectre en freq
+      INTEGER IPTFR_REF
 !
 !-----------------------------------------------------------------------
 !
@@ -639,9 +668,6 @@
 !!brief AUTOMATIC PHASES ON INCIDENT WAVE BOUNDARY
 ! si oui, calcul automatique des phases sur la frontière de type onde incidente (KINC)
       LOGICAL LPHASEAUTO
-!!brief CHAINING TOMAWAC AND ARTEMIS USING A TOMAWAC SPECTRUM ON A SINGLE POINT
-! si oui, utilise un spectre issu de TOMAWAC (en 1 point) en entree du calcul artemis
-      LOGICAL CHAINTWC
 !brief ANIMATION
 ! si oui, generates the phase and amplitude file
       LOGICAL ANIMFS
@@ -755,10 +781,10 @@
 ! Nombre d'onde de référence pour le calcul automatique des phases
       DOUBLE PRECISION KPHREF
 !brief X COORDINATE OF REFERENCE POINT FOR PHASE DEFINITION
-! coordonee en x du point de reference pour les phases
+! coordonnee en x du point de reference pour les phases
       DOUBLE PRECISION X_PHREF
 !brief Y COORDINATE OF REFERENCE POINT FOR PHASE DEFINITION
-! coordonee en y du point de reference pour les phases
+! coordonnee en y du point de reference pour les phases
       DOUBLE PRECISION Y_PHREF
 !brief SUB-ITERATIONS ACCURACY FOR CURRENT(WAVE VECTOR DIRECTION)
 ! precision sur les sous-iterations pour le courant (direction vecteur d'onde)
@@ -766,22 +792,29 @@
 !brief SUB-ITERATIONS ACCURACY FOR TETAP
 ! precision sur les sous-iterations sur le TETAP
       DOUBLE PRECISION EPSTP
-!briefRELAXATION COEFFICIENT FOR TETAP
+!brief RELAXATION COEFFICIENT FOR TETAP
 ! coefficient de relaxation pour calcul automatic de TETAP
       DOUBLE PRECISION RELTP
-!brief SPECTRUM FROM TOMAWAC
-      DOUBLE PRECISION SPETWC(MAXDIR,MAXFRE)
-!brief FREQUENCIES FROM TOMAWAC
-      DOUBLE PRECISION FREQTWC(MAXFRE)
-!brief DIRECTIONS FROM TOMAWAC
-      DOUBLE PRECISION DIRTWC(MAXDIR)
-!brief FREQUENCIES FROM TOMAWAC
-      DOUBLE PRECISION FTWC(2*MAXFRE+1)
 !brief TIME AT WHICH TOMAWAC SPECTRUM IS TAKEN
+!
       DOUBLE PRECISION TPSTWC
-! Significant wave height corresponding to global
+!brief Significant wave height corresponding to global
 ! energy contained in TOMAWAC spectrum
       DOUBLE PRECISION HSCAL
+!brief ABSCISSAE FOR THE REFERENCE F SPECTRUM
+! x du point de reference pour le spectre en freq
+      DOUBLE PRECISION X_SFREF
+!brief ORDINATES FOR THE REFERENCE F SPECTRUM
+! y du point de reference pour le spectre en freq
+      DOUBLE PRECISION Y_SFREF
+!
+      DOUBLE PRECISION FP,GAM,DELTA
+      DOUBLE PRECISION EXPO
+!
+!brief ARTEMIS CONSTANTS (INITIALISED INTO ARTEMIS_CONSTANTS)
+!
+      DOUBLE PRECISION :: PI,DEUPI,PISUR2,USDPI,RADDEG,DEGRAD
+!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS
@@ -848,7 +881,68 @@
 !
 !-----------------------------------------------------------------------
 !
-!      10) ALIASES
+!      10) SPECTRUM STRUCTURE
+!
+!-----------------------------------------------------------------------
+!
+!     THIS IS NECESSARY IN FORTRAN 90 TO HAVE ARRAYS OF POINTERS
+!     LIKE THE COMPONENT ADR BELOW, WHICH ENABLES TO BUILD BLOCKS
+!     WHICH ARE ARRAYS OF POINTERS TO MATRICES
+!
+      TYPE POINTER_TO_SPEC
+          DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: SOUTER
+      END TYPE POINTER_TO_SPEC
+!
+!brief SPECTRUM STRUCTURE
+!
+      TYPE SPECTRUM
+!
+!-----------------------------------------------------------------------
+!
+!     HEADER COMMON TO ALL OBJECTS
+!
+!brief NAME OF SPECTRUM IN 6 CHARACTERS
+! nom du spectre
+          CHARACTER(LEN=6) :: NAME
+!
+!brief DIRECTIONAL COMPONENT
+! direction
+          DOUBLE PRECISION, POINTER, DIMENSION(:) :: DIR
+!
+!brief FREQUENCY COMPONENT
+! frequence
+          DOUBLE PRECISION, POINTER, DIMENSION(:) :: FRE
+!
+!brief GLOBAL NODE NUMBER OF OUTER MODEL POINTS
+! numero global des noeuds du modele d entree
+          INTEGER, POINTER, DIMENSION(:) :: NOUTER
+!
+!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
+! coordonnees des noeuds du modele d entree
+          DOUBLE PRECISION, POINTER, DIMENSION(:) :: XOUTER
+!
+!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
+! coordonnees des noeuds du modele d entree
+          DOUBLE PRECISION, POINTER, DIMENSION(:) :: YOUTER
+!
+!-----------------------------------------------------------------------
+!
+!     BLOCKS ARE IN FACT ARRAYS OF POINTERS TO SPECTRUM STRUCTURES
+!     ADR(I)%P WILL BE THE I-TH SPECTRUM OBJECT
+!
+!         N: NUMBER OF OBJECTS IN THE BLOCK
+          INTEGER :: N
+!         ADR: ARRAY OF POINTERS TO MATRICES CONTAINING THE
+!         SPECTRUM COMPONENTS
+          TYPE(POINTER_TO_SPEC), POINTER, DIMENSION(:) :: ADR
+!
+      END TYPE SPECTRUM
+!
+      TYPE(SPECTRUM) :: S_TOM
+!
+!-----------------------------------------------------------------------
+!
+!      11) ALIASES
 !
 !-----------------------------------------------------------------------
 !
@@ -965,13 +1059,13 @@
 !
 !-----------------------------------------------------------------------
 !
-!      10) ART_FILES AND ASSOCIATED
+!      12) ART_FILES AND ASSOCIATED
 !
 !-----------------------------------------------------------------------
 !
 !brief
 !
-      INTEGER, PARAMETER :: MAXLU_ART = 45  !44 + 1 newfilename
+      INTEGER, PARAMETER :: MAXLU_ART = 46
 !brief NAME OF THE GEOMETRY FILE
 ! nom du fichier de geometrie
       INTEGER, TARGET :: ARTGEO
@@ -1011,17 +1105,19 @@
 !brief NAME OF THE FORMATTED DATA FILE 2
 ! nom du fichier de donnees formate 2
       INTEGER :: ARTFO2
-!brief NAME OF THE TOMAWAC DATA FILE 1 (BINARY)
-! nom du fichier de donnees tomawac 1 (binaire)
-      INTEGER :: ARTTC1
-!
-      DOUBLE PRECISION FP,GAM,DELTA
-      DOUBLE PRECISION EXPO
-
-
+!brief NAME OF THE TOMAWAC OUTER SPECTRAL FILE
+! nom du fichier de spectre global
+      INTEGER :: WACSPE
+!brief NAME OF THE TOMAWAC OUTER RESULT FILE
+! nom du fichier de resultats global
+      INTEGER :: WACRES
+!brief NAME OF THE TOMAWAC LIQUID BOUNDARY FILE
+! nom du fichier de frontieres liquides global
+      INTEGER :: WACLQD
 !brief
 !
       TYPE(BIEF_FILE), TARGET :: ART_FILES(MAXLU_ART)
-
+!
       SAVE
+!
       END MODULE DECLARATIONS_ARTEMIS

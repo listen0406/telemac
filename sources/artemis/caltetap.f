@@ -5,7 +5,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P0                                             18/03/2014
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES ANGLE TETAP ON THE BOUNDARY FROM THE WAVE INCIDENCE
@@ -16,6 +16,11 @@
 !+        18/03/2014
 !+        V7P0
 !+        NEW SUBROUTINE CREATED / IMPLEMENTED
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   RADDEG now defined in DECLARATIONS_ARTEMIS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TETA           |-->| ANGLE BETWEEN WAVE DIRECTION AND BOUNDARY NORMAL
@@ -31,21 +36,17 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_ARTEMIS, ONLY : RADDEG
       IMPLICIT NONE
 !
       INTEGER I,NPTFR
 !
-      DOUBLE PRECISION PI
       DOUBLE PRECISION PSCALA,XNA,YNA,XI,YI,PSCALB,XNB,YNB
       DOUBLE PRECISION, INTENT(IN)  :: XNEBOR(NPTFR,2),YNEBOR(NPTFR,2)
       DOUBLE PRECISION, INTENT(IN)  :: XSGBOR(NPTFR,4),YSGBOR(NPTFR,4)
       DOUBLE PRECISION              :: TETA(NPTFR),ADIR(NPTFR)
 !
       INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
-!
-!-----------------------------------------------------------------------
-!
-      PI = 4.D0 * ATAN( 1.D0 )
 !
 !-----------------------------------------------------------------------
 !
@@ -83,7 +84,7 @@
 !       =================================
 !       CHOOSE OF THE LOWER VALUE OF TETA (SEEMS BETTER AT CORNER CONSIDERING
 !       THE PHBOR ROUTINE RULES)
-        TETA(I)=MIN(180D0*ACOS(PSCALA)/PI,180D0*ACOS(PSCALB)/PI)
+        TETA(I)=MIN(ACOS(PSCALA)*RADDEG,ACOS(PSCALB)*RADDEG)
       ENDDO
 !=======================================================================
 !
