@@ -69,16 +69,16 @@
 !+   steering file but directly extracted from the spectrum file
 !+   3. Declaration of new structure type: SPECTRUM
 !+   4. PI (and related variables) now defined here and in ARTEMIS_CONSTANTS
-!+   5. Addition of new keywords in the steering file for coupling option 2:
+!+   5. Addition of new keywords in the steering file for nesting option 2:
 !+   X_SFREF, Y_SFREF, ART_FILES(WACRES)%NAME, and related variables
 !+   6. Introduction of BDALE, block holding spatially varying DALEs for
-!+   incident boundary nodes and for coupling option 2
+!+   incident boundary nodes and for nesting option 2
 !+   7. Addition of IPTFR_REF, the node number for the reference spectrum
 !
 !history  N.DURAND (HRW)
 !+        December 2018
 !+        V8P0
-!+   Addition of new keywords in the steering file for coupling option 2:
+!+   Addition of new keywords in the steering file for nesting option 2:
 !+   ART_FILES(WACLQD)%NAME
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -583,8 +583,8 @@
 !brief MAX NUMBER OF ITERATION ON TETAP CALCULATION
 ! nombre max d'iteration pour calcul auto du TETAP
       INTEGER NITTP
-!brief COUPLING WITH TOMAWAC OUTER MODEL
-! si different de 0, ARTEMIS est couple avec un modele TOMAWAC global
+!brief NESTING WITHIN TOMAWAC OUTER MODEL
+! si different de 0, ARTEMIS est integre dans un modele TOMAWAC global
       INTEGER CHAINTWC
 !brief
 ! nombre de spectres

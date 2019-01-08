@@ -14,10 +14,10 @@
 !+        Feb 2017
 !+        V7P2
 !+   This is a wrapper for call to GET_TOMSPEC_VALUE1 or GET_TOMSPEC_VALUE2
-!+   (eventually) depending on choice of coupling: CHAINTWC
+!+   (eventually) depending on choice of nesting: CHAINTWC
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHAINTWC       |-->| COUPLING OPTION (1 OR 2 CURRENTLY ALLOWED)
+!| CHAINTWC       |-->| NESTING OPTION (1 OR 2 CURRENTLY ALLOWED)
 !| SPEC           |<->| SPECTRUM STRUCTURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

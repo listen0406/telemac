@@ -29,7 +29,7 @@
 !+        Feb 2017
 !+        V7P2
 !+   Revisited to use the hermes module
-!+   Covers coupling option 2 only
+!+   Covers nesting option 2 only
 !
 !history  N.DURAND (HRW)
 !+        August 2017
@@ -98,7 +98,7 @@
           READ (VARNAME(ISPEC)(9:16),'(I8)') SPEC%NOUTER(ISPEC)
         ENDDO
 !
-!       WITH COUPLING OPTION 2, GEOGRAPHICAL COORDINATES OF THE SPECTRAL POINTS
+!       WITH NESTING OPTION 2, GEOGRAPHICAL COORDINATES OF THE SPECTRAL POINTS
 !       IN THE TOMAWAC OUTER MESH ARE REQUIRED FOR INTERPOLATION PURPOSES
 !       AND TO IDENTIFY NODE CLOSEST TO REQUESTED REFERENCE POINT
 !

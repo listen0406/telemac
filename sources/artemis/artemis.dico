@@ -3138,18 +3138,18 @@ AIDE1 = 'Specifies the number of time steps in FREE SURFACE FILE.'
 /
 /  VERSION 8.0
 /
-NOM  = 'COUPLAGE AVEC MODELE GLOBAL TOMAWAC' 
-NOM1 = 'COUPLING WITH TOMAWAC OUTER MODEL' 
+NOM  = 'CHAINAGE AVEC MODELE GLOBAL TOMAWAC' 
+NOM1 = 'NESTING WITHIN TOMAWAC OUTER MODEL' 
 TYPE = ENTIER 
 INDEX = 31 
 MNEMO = 'CHAINTWC' 
 TAILLE = 0 
 DEFAUT = 0 
 DEFAUT1 = 0 
-CHOIX = '0="Pas de couplage"';
+CHOIX = '0="Pas de chainage"';
 '1="Utilise un spectre TOMAWAC (1 point) en entree du calcul artemis"';
 '2="Utilise plusieurs spectres TOMAWAC le long de la frontiere"'
-CHOIX1 = '0="No coupling"';
+CHOIX1 = '0="No nesting"';
 '1="Uses a TOMAWAC spectrum (1 point) as input to ARTEMIS"';
 '2="Uses several TOMAWAC spectra located along ARTEMIS boundary"'
 RUBRIQUE  = 'ENTREES-SORTIES,GRAPHIQUES ET LISTING' 

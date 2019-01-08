@@ -45,19 +45,19 @@
 !history  N.DURAND (HRW)
 !+        August 2017
 !+        V7P3
-!+   1. Consolidation of coupling methods, meaning that CHAINTWC is now a
+!+   1. Consolidation of nesting methods, meaning that CHAINTWC is now a
 !+   choice of integers, and no longer a logical
 !+   2. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the 
 !+   steering file but directly extracted from the spectrum file
 !+   3. Addition of various checks before simulation can start
 !+   4. Call to ARTEMIS_CONSTANTS added.
-!+   5. Addition of new keywords in the steering file for coupling option 2:
+!+   5. Addition of new keywords in the steering file for nesting option 2:
 !+   X_SFREF, Y_SFREF, ART_FILES(WACRES)%NAME
 !
 !history  N.DURAND (HRW)
 !+        December 2018
 !+        V8P0
-!+   Addition of new keywords in the steering file for coupling option 2:
+!+   Addition of new keywords in the steering file for nesting option 2:
 !+   ART_FILES(WACLQD)%NAME
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -629,7 +629,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!  TESTS SUPPLY OF REQUIRED INPUT FOR COUPLING
+!  TESTS SUPPLY OF REQUIRED INPUT FOR NESTING
 !
       IF(CHAINTWC.GE.1) THEN
         IF (ART_FILES(WACSPE)%NAME .EQ. '') THEN

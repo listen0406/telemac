@@ -29,7 +29,7 @@
 !+        Feb 2017
 !+        V7P2
 !+   Revisited to use the hermes module
-!+   Covers coupling option 1 only (original reading routines superseded)
+!+   Covers nesting option 1 only (original reading routines superseded)
 !
 !history  N.DURAND (HRW)
 !+        August 2017
@@ -88,7 +88,7 @@
 ! 
 !-----------------------------------------------------------------------
 !
-!     ONLY ONE TOMAWAC SPECTRUM IS ALLOWED WHEN COUPLING OPTION 1
+!     ONLY ONE TOMAWAC SPECTRUM IS ALLOWED WHEN NESTING OPTION 1
 !
 !     IF MORE THAN ONE FOUND IN SPECTRUM FILE, WARNS THE USER THAT
 !     THE FIRST IN FILE IS CONSIDERED
@@ -139,7 +139,7 @@
 !       IF(DEBUG.GT.0) WRITE(*,*) SPEC%DIR(I)
       ENDDO
 !
-!     RE-ORDERS DIRECTIONS FROM 0 to 360 WHEN COUPLING OPTION 1
+!     RE-ORDERS DIRECTIONS FROM 0 to 360 WHEN NESTING OPTION 1
 !     STARTS BY FINDING THE SMALLEST DIRECTION IN [0;360] => IDEC
       IDEC=0
       EPS=360.D0
@@ -185,7 +185,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     RE-ORDERS ENERGY DENSITIES WHEN COUPLING OPTION 1
+!     RE-ORDERS ENERGY DENSITIES WHEN NESTING OPTION 1
 !     IN LINE WITH RE_ORDERING OF DIRECTIONS ABOVE
 !
       DO IFF = 1,NF
