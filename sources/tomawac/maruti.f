@@ -2,7 +2,7 @@
                      SUBROUTINE MARUTI
 !                    *****************
 !
-     &(X,Y,NPOIN,NMAR,FMTMAR,NBOR,NPTFR,AT,DDC,TV1,TV2,Z1,Z2)
+     &(NPOIN,NMAR,FMTMAR,NBOR,NPTFR,TV1,TV2,Z1,Z2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                  21/06/2011
@@ -72,6 +72,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC, ONLY :  X, Y, DDC, AT               
       USE INTERFACE_TOMAWAC, EX_MARUTI => MARUTI
       IMPLICIT NONE
 !
@@ -80,9 +81,8 @@
 !
       INTEGER, INTENT(IN)             :: NMAR,NPOIN,NPTFR
       INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: Z1(NPOIN),Z2(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: AT,DDC,TV1,TV2
+      DOUBLE PRECISION, INTENT(IN)    :: TV1,TV2
       CHARACTER(LEN=8), INTENT(IN)    :: FMTMAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

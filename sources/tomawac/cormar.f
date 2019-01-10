@@ -2,7 +2,7 @@
                      SUBROUTINE CORMAR
 !                    *****************
 !
-     &( AT    , LT    , TC1   , TC2   , TM1   , TM2   ,
+     &( AT    , TC1   , TC2   , TM1   , TM2   ,
      &  NVHMA , NVCOU , PART  , U_TEL , V_TEL , H_TEL )
 !
 !***********************************************************************
@@ -66,7 +66,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC, ONLY: WAC_FILES, WACCOB, WACCOF, UC, VC,
-     &             NAMEU, NAMEV, DEPTH, NAMEH, X, Y, DDC,
+     &             NAMEU, NAMEV, DEPTH, NAMEH, 
      &             UC1, UC2, VC1, VC2, ZM1, ZM2, INDIC, TEXCOB,
      &             UNITCOB, PHASCOB, DZHDT, NPOIN2, SDZX, SDZY,
      &             SDUX, SDUY, SDVX, SDVY, ST0, T0, DZX, DZY, DUX, DVX,
@@ -82,7 +82,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: LT
       INTEGER, INTENT(INOUT)          :: NVHMA
       INTEGER, INTENT(INOUT)          :: NVCOU
       DOUBLE PRECISION, INTENT(IN)    :: AT
@@ -116,7 +115,7 @@
         CALL NOUDON(UC,NAMEU, 'VELOCITY U      M/S             ',2,
      &              VC,NAMEV, 'VELOCITY V      M/S             ',2,
      &              DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
-     &              X, Y, NPOIN2,
+     &              NPOIN2,
      &              UL,FMTCOU,NBOR,NPTFR,AT,TC1,TC2,
      &              UC1, UC2, VC1, VC2, ZM1, ZM2, INDIC,
      &              'COURANT',NVCOU,TEXCOB,TROUVE,UNITCOB,PHASCOB)
@@ -154,7 +153,7 @@
         CALL NOUDON(UC,NAMEU, 'VELOCITY U      M/S             ',0,
      &              VC,NAMEV, 'VELOCITY V      M/S             ',0,
      &              DEPTH,NAMEH,  'WATER DEPTH     M               ',2,
-     &              X, Y, NPOIN2,
+     &              NPOIN2,
      &              UL,FMTMAR,NBOR,NPTFR,AT,TM1,TM2,
      &              UC1, UC2, VC1, VC2, ZM1, ZM2, INDIM,
      &              'HAUTEUR',NVHMA,TEXMAB,TROUVE,UNITMAB,PHASMAB)
