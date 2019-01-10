@@ -7126,20 +7126,25 @@ AIDE =
 l''utilisation de traceurs actifs. Les choix possibles sont :
 \begin{itemize}
 \item 0 : rien ;
-\item 1 : fonction de temperature ;
-\item 2 : fonction de la salinite ;
-\item 3 : fonction de temperature et salinite ;
-\item 4 : BETA donne.
+\item 1 : fonction de temperature (et du sediment si present) ;
+\item 2 : fonction de la salinite (et du sediment si present) ;
+\item 3 : fonction de temperature et salinite
+          (et du sediment si present) ;
+\item 4 : BETA donnes par l''utilisateur pour chaque traceur
+          (et effets du sediment avec un beta predefini si present);
+\item 5 : fonction du sediment uniquement ;
 \end{itemize}'
 AIDE1 =
 'Gives the type of the law of density used in the case of
 active tracers. The possible choices are:
 \begin{itemize}
 \item 0: nothing,
-\item 1: function of temperature,
-\item 2: function of salinity,
-\item 3: function of temperature and salinity,
-\item 4: function of BETA given coefficient.
+\item 1: function of the temperature (and sediment if present),
+\item 2: function of the salinity (and sediment if present),
+\item 3: function of the temperature and salinity (and sediment if present),
+\item 4: user-defined BETA coefficients (and effect of the
+         sediment with its own behaviour if present).
+\item 5: function of the sediment only
 \end{itemize}'
 /
 NOM = 'VALEURS DE REFERENCE DES TRACEURS'
