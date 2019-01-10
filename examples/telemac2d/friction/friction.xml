@@ -35,14 +35,14 @@
       <v2 vars="EXACT DEPTH:map" target="vnv_1:T2DRES" />
       <v3 vars="mapdiff(v1,v2,noname=True,relative=True)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[1e-2])" />
+         fail="checkval(v3,[1e-1])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars="WATER DEPTH:map" target="vnv_2:T2DRES" />
       <v5 vars="EXACT DEPTH:map" target="vnv_2:T2DRES" />
       <v6 vars="mapdiff(v4,v5,noname=True,relative=True)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[1e-2])" />
+         fail="checkval(v6,[1e-1])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:T2DRES" />
