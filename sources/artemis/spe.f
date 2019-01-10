@@ -5,7 +5,7 @@
      &(F)
 !
 !***********************************************************************
-! ARTEMIS   V7P4                                   21/11/2017
+! ARTEMIS   V8P0                                     Jan 2019
 !***********************************************************************
 !
 !brief    COMPUTES THE ENERGY DENSITY BASED ON GODA.
@@ -40,6 +40,7 @@
 !+        V7P4
 !+   Test on Fp/F changed to avoid computing exponential of too small
 !+   negative a number (i.e. too small an exponential)
+!+   Reverted back to original : Jan 2019
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F             |-->| FREQUENCY FOR WHICH ENERGY DENSITY IS CALCULATED
@@ -64,12 +65,10 @@
 !
 !     DELTA IS COMPUTED IN PERALE TO AVOID ESTIMATING WITH EVERY CALL TO SPE
 !
-!     IF ( F.GE.1.D-4*FP) THEN
-      IF ( FP/F.LT.3.D0 .AND. F/FP.LT.2.27D0 ) THEN
+      IF ( F.GE.1.D-4*FP) THEN
         SPE = DELTA/F**5 * EXP(-1.25D0*(FP/F)**4) *
      &         GAM** ( EXP( -0.5D0*( ( (F-FP)/(SIGMA*FP) ) **2 ) ) )
       ELSE
-!     ()<-100 AS PER ABOVE TEST MEANS THAT EXP() IS TOO SMALL TO BOTHER
         SPE = 0D0
       ENDIF
 !
