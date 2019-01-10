@@ -30,8 +30,6 @@
 !
       INTEGER I
       DOUBLE PRECISION D1,D3,L1,HCP,XRCP,XDEBUT
-      DOUBLE PRECISION PI
-      PARAMETER( PI = 3.1415926535897932384626433D0)
 !
 !-----------------------------------------------------------------------
 !

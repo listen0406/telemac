@@ -31,8 +31,6 @@
       INTEGER I
       DOUBLE PRECISION NRID
       DOUBLE PRECISION D1,LCP,AA,XCP,XDEBUT,XRCP
-      DOUBLE PRECISION PI
-      PARAMETER( PI = 3.1415926535897932384626433D0)
 !
 !-----------------------------------------------------------------------
 !
@@ -49,7 +47,7 @@
       DO I = 1,NPOIN
         IF ( ABS(X(I)-XCP).LT.(NRID*LCP/2.) ) THEN
           XRCP    = X(I)-XDEBUT
-          ZF%R(I) = AA*SIN(2*PI*XRCP/LCP)
+          ZF%R(I) = AA*SIN(DEUPI*XRCP/LCP)
         ENDIF
       ENDDO
 !
