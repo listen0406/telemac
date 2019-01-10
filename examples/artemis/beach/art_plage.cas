@@ -12,7 +12,7 @@
 /
  TOMAWAC OUTER SPECTRAL FILE      : 'tom_plage.spe'
  TOMAWAC OUTER RESULT FILE        : 'tom_plage.slf'
- BINARY DATA FILE 1               : 'tom_plage.lqd'
+ TOMAWAC LIQUID BOUNDARY FILE     : 'tom_plage.lqd'
 /
  RESULTS FILE                     : 'art_plage.slf'
 /---------------------------------------------------------------------

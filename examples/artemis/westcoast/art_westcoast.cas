@@ -12,7 +12,7 @@
 /
  TOMAWAC OUTER SPECTRAL FILE      :'tom_westcoast.spe'
  TOMAWAC OUTER RESULT FILE        :'tom_westcoast.slf'
- BINARY DATA FILE 1               :'tom_westcoast.lqd'
+ TOMAWAC LIQUID BOUNDARY FILE     :'tom_westcoast.lqd'
 /
  RESULTS FILE                     :'r2d_westcoast.slf'
 /
