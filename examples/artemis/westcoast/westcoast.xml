@@ -22,7 +22,7 @@
    <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
        set='SOLVEUR=9|PARALLEL PROCESSORS=4'
-       code="artemis" target="art_westcoast_paral.cas"
+       code="artemis" target="art_westcoast.cas"
        title="West coast of Ireland, parallel mode"
    />
 
