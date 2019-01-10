@@ -2,7 +2,7 @@
                      SUBROUTINE FSPRD3
 !                    *****************
 !
-     &( FRA   , DIREC , NPLAN , SPRED1, TETA1 , SPRED2, TETA2 , XLAMDA)
+     &( FRA   , NPLAN , SPRED1, TETA1 , SPRED2, TETA2 , XLAMDA)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   15/06/2011
@@ -37,8 +37,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEUPI          |-->| 2.PI
-!| DIREC          |-->| DISCRETIZED DIRECTION
 !| FRA            |<--| DIRECTIONAL SPREADING FUNCTION VALUES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| SPRED1         |-->| DIRECTIONAL SPREAD 1
@@ -48,7 +46,7 @@
 !| XLAMDA         |-->| WEIGHTING FACTOR FOR FRA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, TETA
 !
       USE INTERFACE_TOMAWAC, EX_FSPRD3 => FSPRD3
       IMPLICIT NONE
@@ -57,7 +55,7 @@
 !     """"""""""""""""""""
       INTEGER,INTENT(IN)             :: NPLAN
       DOUBLE PRECISION,INTENT(IN)    :: SPRED1, TETA1 , SPRED2, TETA2
-      DOUBLE PRECISION,INTENT(IN)    :: XLAMDA, DIREC(NPLAN)
+      DOUBLE PRECISION,INTENT(IN)    :: XLAMDA
       DOUBLE PRECISION,INTENT(INOUT) :: FRA(NPLAN)
 !
 !.....LOCAL VARIABLES
@@ -86,7 +84,7 @@
       ENDIF
 !
       DO JP=1,NPLAN
-        FTH = DIREC(JP)
+        FTH = TETA(JP)
 !
         ARGUM = ABS(COS(0.5D0*(FTH-TETA1)))
         IF (ARGUM.GT.ARGMI1) THEN

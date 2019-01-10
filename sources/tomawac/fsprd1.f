@@ -2,7 +2,7 @@
                      SUBROUTINE FSPRD1
 !                    *****************
 !
-     &( FRA   , DIREC , NPLAN , SPRED1, TETA1 , SPRED2, TETA2 , XLAMDA)
+     &( FRA   , NPLAN , SPRED1, TETA1 , SPRED2, TETA2 , XLAMDA)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   15/06/2011
@@ -53,7 +53,7 @@
 !| XLAMDA         |-->| WEIGHTING FACTOR FOR FRA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, TETA
 !
       USE INTERFACE_TOMAWAC, EX_FSPRD1 => FSPRD1
       IMPLICIT NONE
@@ -62,7 +62,7 @@
 !     """"""""""""""""""""
       INTEGER,INTENT(IN)             :: NPLAN
       DOUBLE PRECISION,INTENT(IN)    :: SPRED1, TETA1 , SPRED2, TETA2
-      DOUBLE PRECISION,INTENT(IN)    :: XLAMDA, DIREC(NPLAN)
+      DOUBLE PRECISION,INTENT(IN)    :: XLAMDA
       DOUBLE PRECISION,INTENT(INOUT) :: FRA(NPLAN)
 !
 !.....LOCAL VARIABLES
@@ -80,7 +80,7 @@
       DELT2 = 1.D0/DELFRA(SPRED2,DEUPI)
 !
       DO JP=1,NPLAN
-        FTH = DIREC(JP)
+        FTH = TETA(JP)
 !
         ARGUM = COS(FTH-TETA1)
         IF(ARGUM.GT.0.D0) THEN
