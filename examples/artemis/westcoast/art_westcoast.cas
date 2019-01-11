@@ -28,7 +28,7 @@
 /
  WAVE HEIGHTS SMOOTHING           : NO
 /
- VARIABLES FOR GRAPHIC PRINTOUTS   : 'HW,HS,TM,T02,INC'           
+ VARIABLES FOR GRAPHIC PRINTOUTS  :'HS,ZF,C,CG,QB,INC'
 /
 /---------------------------------------------------------------------
 / EQUATIONS CONDITIONS INITIALES
