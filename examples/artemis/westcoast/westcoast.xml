@@ -30,14 +30,14 @@
 <!-- Check against Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:ARTRES" />
-      <v2 vars=":map" target="f2d_westcoast.slf" />
+      <v2 vars=":map" target="f2d_westcoast.12689.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the reference file."
          fail="checkval(v3,[1.e-8])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:ARTRES" />
-      <v5 vars=":map" target="f2d_westcoast.slf" />
+      <v5 vars=":map" target="f2d_westcoast.12689.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the reference file."
          fail="checkval(v6,[1.e-8])" />
