@@ -318,7 +318,7 @@
             DO I = 1,NPOIN
               T1%R(I) = (2*FW%R(I)*HMU%R(I)*
      &                ((OMEGA/SINH(K%R(I)*H%R(I)))**3))
-              T1%R(I) = T1%R(I)/(3.D0*3.14159D0*GRAV)
+              T1%R(I) = T1%R(I)/(3.D0*PI*GRAV)
               T1%R(I) = T1%R(I)/CG%R(I)
             ENDDO
           ELSE
