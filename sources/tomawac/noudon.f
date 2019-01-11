@@ -4,7 +4,7 @@
 !     
      &     (F1,NAME1FR,NAME1GB,MODE1,
      &     F2,NAME2FR,NAME2GB,MODE2,
-     &     F3,NAME3FR,NAME3GB,MODE3,X,Y,NPOIN,NDON,FFORMAT,NBOR,NPTFR,
+     &     F3,NAME3FR,NAME3GB,MODE3,NPOIN,NDON,FFORMAT,NBOR,NPTFR,
      &     AT,TV1,TV2,F11,F12,F21,F22,F31,F32,INDIC,CHDON,NVAR,TEXTE,
      &     TROUVE,UNITIME,PHASTIME)
 !     
@@ -83,7 +83,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     
       USE BIEF
-      USE DECLARATIONS_TOMAWAC,ONLY: DEBUG, DDC
+      USE DECLARATIONS_TOMAWAC,ONLY: DEBUG
       USE INTERFACE_TOMAWAC, EX_NOUDON => NOUDON
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
@@ -96,7 +96,6 @@
       INTEGER, INTENT(INOUT)          :: NVAR
       INTEGER, INTENT(IN)             :: MODE1,MODE2,MODE3
       INTEGER, INTENT(IN)             :: NBOR(NPTFR,*)
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: F1(NPOIN),F2(NPOIN),F3(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: F11(NPOIN),F21(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: F12(NPOIN),F22(NPOIN)
@@ -236,7 +235,7 @@
 !     Check if all the variables are found for record2
           DO J=1,3
             IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-              WRITE(LU,*) 'LECDON: VARIABLE ',NAME1GB,' NOT FOUND'
+              WRITE(LU,*) 'NOUDON: VARIABLE ',NAME1GB,' NOT FOUND'
               WRITE(LU,*) NAMEFR(J),' OR ',NAMEGB(J)
               CALL PLANTE(1)
               STOP
@@ -270,18 +269,18 @@
             TROUVE(1)=.TRUE.
             TROUVE(2)=.TRUE.
             COUUT=.TRUE.
-            CALL COUUTI(X,Y,NPOIN,NDON,FFORMAT,NBOR,NPTFR,AT,DDC,
+            CALL COUUTI(NPOIN,NDON,FFORMAT,NBOR,NPTFR,
      &           TV1,TV2,F11,F21,F12,F22)
           ELSEIF(CHDON(1:1).EQ.'V'.OR.CHDON(1:1).EQ.'W') THEN
             TROUVE(1)=.TRUE.
             TROUVE(2)=.TRUE.
             VENUT=.TRUE.
-            CALL VENUTI(X,Y,NPOIN,NDON,FFORMAT,NBOR,NPTFR,AT,DDC,
+            CALL VENUTI(NPOIN,NDON,FFORMAT,NBOR,NPTFR,
      &           TV1,TV2,F11,F21,F12,F22)
           ELSEIF(CHDON(1:1).EQ.'H') THEN
             TROUVE(3)=.TRUE.
             MARUT=.TRUE.
-            CALL MARUTI(X,Y,NPOIN,NDON,FFORMAT,NBOR,NPTFR,AT,DDC,
+            CALL MARUTI(NPOIN,NDON,FFORMAT,NBOR,NPTFR,
      &           TV1,TV2,F31,F32)
           ENDIF
 !     

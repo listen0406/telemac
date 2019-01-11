@@ -2,8 +2,8 @@
                      SUBROUTINE SPETMA
 !                    *****************
 !
-     &( SPEC  , FREQ  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
-     &  DEUPI , GRAVIT, E2FMIN, FPMIN , DEPTH  )
+     &( SPEC  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
+     &  FPMIN , DEPTH  )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   28/06/2011
@@ -38,7 +38,6 @@
 !| AL             |-->| PHILLIPS CONSTANT (ALPHA)
 !| DEPTH          |-->| WATER DEPTH
 !| DEUPI          |-->| 2.PI
-!| E2FMIN         |-->| SPECTRUM ENERGY THRESHOLD
 !| FP             |-->| JONSWAP SPECTRUM PEAK FREQUENCY
 !| FPMIN          |-->| MINIMUM PEAK FREQUENCY VALUE
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
@@ -50,15 +49,15 @@
 !| SPEC           |<--| TMA VARIANCE DENSITY FREQUENCY SPECTRUM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, DEUPI, FREQ, E2FMIN
       USE INTERFACE_TOMAWAC, EX_SPETMA => SPETMA
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    :: NF
-      DOUBLE PRECISION, INTENT(IN)    :: GRAVIT, SIGMAA, SIGMAB, GAMMA
-      DOUBLE PRECISION, INTENT(IN)    :: DEUPI , FPMIN
-      DOUBLE PRECISION, INTENT(IN)    :: FP, E2FMIN, AL, DEPTH, FREQ(NF)
+      DOUBLE PRECISION, INTENT(IN)    :: SIGMAA, SIGMAB, GAMMA, FPMIN
+      DOUBLE PRECISION, INTENT(IN)    :: FP, AL, DEPTH
       DOUBLE PRECISION, INTENT(INOUT) :: SPEC(NF)
 !
 !.....LOCAL VARIABLES

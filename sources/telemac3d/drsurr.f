@@ -170,7 +170,7 @@
           ENDDO
         ENDIF
 !
-      ELSEIF(DENLAW.EQ.0) THEN
+      ELSEIF(DENLAW.EQ.0.OR.DENLAW.EQ.5) THEN
 !
         CALL OS('X=0     ',X=DELTAR)
 !

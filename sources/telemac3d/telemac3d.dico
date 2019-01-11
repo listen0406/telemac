@@ -4433,7 +4433,7 @@ Si schema PSI ou N :
 \item 1 : explicite ;
 \item 2 : predicteur-correcteur ;
 \item 3 : predicteur-correcteur deuxieme ordre en temps ;
-\item 4 : implicite.
+\item 4 : implicite (compatible avec bancs decouvrants).
 \end{itemize}'
 AIDE1 =
 'If present replaces and has priority over:
@@ -4444,7 +4444,7 @@ If N or PSI scheme:
 \item 1: explicit,
 \item 2: predictor-corrector,
 \item 3: predictor-corrector second-order in time,
-\item 4: implicit.
+\item 4: implicit (compatible with tidal flats).
 \end{itemize}'
 /
 NOM = 'OPTION POUR LES CARACTERISTIQUES'
@@ -6601,21 +6601,21 @@ MNEMO = 'SCHCKE'
 CHOIX =
 '0="PAS DE CONVECTION"';
 '1="CARACTERISTIQUES"';
-'2="EXPLICITE + SUPG"';
-'3="EXPLICITE LEO POSTMA"';
-'4="EXPLICITE + MURD SCHEMA N"';
-'5="EXPLICITE + MURD SCHEMA PSI"';
+'2="SUPG"';
+'3="LEO POSTMA"';
+'4="MURD SCHEMA N"';
+'5="MURD SCHEMA PSI"';
 '13="LEO POSTMA POUR BANCS DECOUVRANTS"';
-'14="SCHEMA N POUR BANCS DECOUVRANTS"'
+'14="SCHEMA N EXPLICITE POUR BANCS DECOUVRANTS"'
 CHOIX1 =
 '0="NO ADVECTION"';
 '1="CHARACTERISTICS"';
-'2="EXPLICIT + SUPG"';
-'3="EXPLICIT LEO POSTMA"';
-'4="EXPLICIT + MURD SCHEME N"';
-'5="EXPLICIT + MURD SCHEME PSI"';
+'2="SUPG"';
+'3="LEO POSTMA"';
+'4="MURD SCHEME N"';
+'5="MURD SCHEME PSI"';
 '13="LEO POSTMA FOR TIDAL FLATS"';
-'14="N-SCHEME FOR TIDAL FLATS"'
+'14="EXPLICIT N-SCHEME FOR TIDAL FLATS"'
 RUBRIQUE =
 'TURBULENCE';'PARAMETRES NUMERIQUES';'CONVECTION'
 RUBRIQUE1 =
@@ -6630,12 +6630,24 @@ $k$-$\epsilon$. Les choix possibles sont :
 \begin{itemize}
 \item 0 : pas de convection ;
 \item 1 : caracteristiques ;
-\item 2 : explicite + SUPG ;
-\item 3 : explicite Leo Postma ;
-\item 4 : explicite + MURD schema N ;
-\item 5 : explicite + MURD schema PSI ;
+\item 2 : SUPG ;
+\item 3 : schema de Leo Postma ;
+\item 4 : MURD schema N - options supplementaires possibles :
+  \begin{itemize}
+  \item OPTION DU SCHEMA POUR LA CONVECTION DES VITESSES/TRACEURS/K-EPSILON) :
+  \begin{itemize}
+  \item 1: schema explicite classique ;
+  \item 2: predicteur-correcteur au premier order ;
+  \item 3: predicteur-correcteur au deuxieme order ;
+  \item 4: schema implicite compatible avec les bancs decouvrants;
+  \end{itemize}
+  \item NOMBRE DE CORRECTIONS POUR LES SCHEMAS DISTRIBUTIFS :
+  fixe le nombre de corrections pour les schemas distributifs predicteur-correcteur
+  du premier et deuxieme ordre (une value autour de 4 est recommandee) ;
+  \end{itemize}
+\item 5 : MURD schema PSI ;
 \item 13 : Leo Postma pour bancs decouvrants ;
-\item 14 : schema N pour bancs decouvrants.
+\item 14 : schema N explicite pour bancs decouvrants.
 \end{itemize}'
 AIDE1 =
 'Sets the advection scheme for the $k$-$\epsilon$ model.
@@ -6643,12 +6655,36 @@ Possible choices are:
 \begin{itemize}
 \item 0: no convection,
 \item 1: characteristics,
-\item 2: explicit + SUPG,
-\item 3: explicit Leo Postma,
-\item 4: explicit + MURD scheme N,
-\item 5: explicit + MURD scheme PSI,
+\item 2: SUPG,
+\item 3: Leo Postma scheme,
+\item 4: MURD scheme N,
+  \begin{itemize}
+  \item SCHEME OPTION FOR ADVECTION OF VELOCITIES/TRACERS/K-EPSILON):
+  \begin{itemize}
+  \item 1: classical explicit scheme;
+  \item 2: 1st order predictor-corrector;
+  \item 3: 2nd order predictor-corrector;
+  \item 4: implicit scheme compatible with tidal flats;
+  \end{itemize}
+  \item NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES:
+  sets the number of sub-iterations for the 1st and 2nd order predictor-corrector
+  schemes (a value around 4 is recommended);
+  \end{itemize}
+\item 5: MURD scheme PSI,
+  \begin{itemize}
+  \item SCHEME OPTION FOR ADVECTION OF VELOCITIES/TRACERS/K-EPSILON):
+  \begin{itemize}
+  \item 1: classical explicit scheme;
+  \item 2: 1st order predictor-corrector;
+  \item 3: 2nd order predictor-corrector;
+  \item 4: implicit scheme compatible with tidal flats;
+  \end{itemize}
+  \item NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES:
+  sets the number of sub-iterations for the 1st and 2nd order predictor-corrector
+  schemes (a value around 4 is recommended);
+  \end{itemize}
 \item 13: Leo Postma for tidal flats,
-\item 14: N-scheme for tidal flats.
+\item 14: explicit N-scheme for tidal flats.
 \end{itemize}'
 /
 NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DU K-EPSILON'
@@ -6673,7 +6709,7 @@ Si schema PSI ou N :
 \item 1 : explicite ;
 \item 2 : predicteur-correcteur ;
 \item 3 : predicteur-correcteur deuxieme ordre en temps ;
-\item 4 : implicite.
+\item 4 : implicite (compatible avec bancs decouvrants).
 \end{itemize}'
 AIDE1 =
 'If present replaces and has priority over:
@@ -6684,7 +6720,7 @@ If N or PSI scheme:
 \item 1: explicit,
 \item 2: predictor-corrector,
 \item 3: predictor-corrector second-order in time,
-\item 4: implicit.
+\item 4: implicit (compatible with tidal flats).
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
@@ -7090,20 +7126,25 @@ AIDE =
 l''utilisation de traceurs actifs. Les choix possibles sont :
 \begin{itemize}
 \item 0 : rien ;
-\item 1 : fonction de temperature ;
-\item 2 : fonction de la salinite ;
-\item 3 : fonction de temperature et salinite ;
-\item 4 : BETA donne.
+\item 1 : fonction de temperature (et du sediment si present) ;
+\item 2 : fonction de la salinite (et du sediment si present) ;
+\item 3 : fonction de temperature et salinite
+          (et du sediment si present) ;
+\item 4 : BETA donnes par l''utilisateur pour chaque traceur
+          (et effets du sediment avec un beta predefini si present);
+\item 5 : fonction du sediment uniquement ;
 \end{itemize}'
 AIDE1 =
 'Gives the type of the law of density used in the case of
 active tracers. The possible choices are:
 \begin{itemize}
 \item 0: nothing,
-\item 1: function of temperature,
-\item 2: function of salinity,
-\item 3: function of temperature and salinity,
-\item 4: function of BETA given coefficient.
+\item 1: function of the temperature (and sediment if present),
+\item 2: function of the salinity (and sediment if present),
+\item 3: function of the temperature and salinity (and sediment if present),
+\item 4: user-defined BETA coefficients (and effect of the
+         sediment with its own behaviour if present).
+\item 5: function of the sediment only
 \end{itemize}'
 /
 NOM = 'VALEURS DE REFERENCE DES TRACEURS'

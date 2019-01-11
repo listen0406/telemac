@@ -2,7 +2,7 @@
                      SUBROUTINE CONDIW
 !                    *****************
 !
-     &( AT, LT , TC1, TC2, TV1, TV2, TM1, TM2 ,
+     &( AT, TC1, TC2, TV1, TV2, TM1, TM2 ,
      &  NVHMA,NVCOU,NVWIN, PART , U_TEL, V_TEL , H_TEL )
 !
 !***********************************************************************
@@ -73,17 +73,17 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, WAC_FILES, COUSTA, DDC,
-     &     TRA31, UC, UC1, UC2, TEXMAB, TEXCOB, UNITCOB,
+      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, WAC_FILES, COUSTA,
+     &     UC, UC1, UC2, TEXMAB, TEXCOB, UNITCOB,
      &     PHASCOB, PHASVEB, UV, UV1, UV2, VC, VC1, VC2, UNITMAB, VENT,
-     &     VENSTA, UNITVEB, VV, VV1, VV2, VX_CTE, VY_CTE, WACCOF,
+     &     VENSTA, UNITVEB, VV, VV1, VV2, WACCOF,
      &     WACCOB, WACCOF, WACVEB, WACVEF, WACMAF, WACMAB, ZM1, ZM2,
-     &     X, Y, TEXVEB, SDEPTH, PHASMAB, NPTT, NPTFR, NBOR, NAMEH,
+     &     TEXVEB, SDEPTH, PHASMAB, NPTT, NPTFR, NBOR, NAMEH,
      &     NAMEU, NAMEV, NAMEWX, NAMEWY, MAREE, INISPE,
-     &     DEPTH, INDIV, INDIM, INDIC, TRA01, NF, TETA, TETA1,
+     &     DEPTH, INDIV, INDIM, INDIC, TRA01, NF, TETA1,
      &     TETA2, SPRED1, SPRED2, XLAMDA, SIGMAB, SIGMAA, NPLAN,
-     &     HM0, GRAVIT, FREQ, GAMMA, FREMAX, FRABI, FPIC, FETCH, F,
-     &     E2FMIN, ALPHIL, DZHDT, WAC_CPL_INIT
+     &     HM0, GAMMA, FREMAX, FRABI, FPIC, FETCH, F,
+     &     ALPHIL, DZHDT, WAC_CPL_INIT
       USE INTERFACE_TOMAWAC, EX_CONDIW=> CONDIW
       USE BIEF
 !
@@ -93,7 +93,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: PART,LT
+      INTEGER, INTENT(IN)             :: PART
       INTEGER, INTENT(INOUT)          :: NVHMA,NVCOU,NVWIN
       DOUBLE PRECISION, INTENT(INOUT) :: AT,TC1,TC2,TV1,TV2,TM1,TM2
       TYPE(BIEF_OBJ), INTENT(IN)      :: U_TEL,V_TEL,H_TEL
@@ -138,9 +138,9 @@
           CALL LECDOI(UC,NAMEU,    'VELOCITY U      M/S             ',2,
      &                VC,NAMEV,    'VELOCITY V      M/S             ',2,
      &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
-     &                X, Y, NPOIN2, WAC_FILES(WACCOB)%LU,
+     &                NPOIN2, WAC_FILES(WACCOB)%LU,
      &                WAC_FILES(WACCOB)%FMT, NBOR, NPTFR,
-     &                AT,DDC,TC1,TC2,UC1,UC2,VC1,VC2,
+     &                AT,TC1,TC2,UC1,UC2,VC1,VC2,
      &                ZM1,ZM2,INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
 !         IF DEPTH READ
@@ -158,9 +158,9 @@
           CALL LECDOI(UC,NAMEU,    'VELOCITY U      M/S             ',2,
      &                VC,NAMEV,    'VELOCITY V      M/S             ',2,
      &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
-     &                X, Y, NPOIN2, WAC_FILES(WACCOF)%LU,
+     &                NPOIN2, WAC_FILES(WACCOF)%LU,
      &                WAC_FILES(WACCOF)%FMT, NBOR, NPTFR,
-     &                AT,DDC,TC1,TC2,UC1,UC2,VC1,VC2,
+     &                AT,TC1,TC2,UC1,UC2,VC1,VC2,
      &                ZM1,ZM2,INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
 !         IF DEPTH READ
@@ -197,8 +197,8 @@
           CALL LECDOI(UC, NAMEU, 'VELOCITY U      M/S             ',0,
      &                VC, NAMEV, 'VELOCITY V      M/S             ',0,
      &                DEPTH,NAMEH, 'WATER DEPTH     M               ',2,
-     &                X, Y, NPOIN2, UL, FFORMAT, NBOR, NPTFR,
-     &                AT, DDC, TM1, TM2, UC1, UC2, VC1, VC2,
+     &                NPOIN2, UL, FFORMAT, NBOR, NPTFR,
+     &                AT, TM1, TM2, UC1, UC2, VC1, VC2,
      &                ZM1, ZM2, INDIM, 'HAUTEUR', NVHMA, TEXMAB,TROUVE,
      &                UNITMAB,PHASMAB)
           CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
@@ -232,7 +232,7 @@
           CALL LECDON(UC,NAMEU, 'VELOCITY U      M/S             ',2,
      &                VC,NAMEV, 'VELOCITY V      M/S             ',2,
      &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
-     &                X, Y, NPOIN2, UL, FFORMAT, NBOR, NPTFR,
+     &                NPOIN2, UL, FFORMAT, NBOR, NPTFR,
      &                NPTT, INDIC, 'COURANT', TEXCOB, TROUVE)
         ENDIF
         CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
@@ -271,15 +271,15 @@
      &                  VV, NAMEWY,'WIND ALONG Y    M/S             ',2,
      &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
      &                        'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
-     &                  X, Y, NPOIN2,UL, FFORMAT, NBOR, NPTFR,
+     &                  NPOIN2,UL, FFORMAT, NBOR, NPTFR,
      &                  NPTT,INDIV,'WIND   ',TEXVEB,TROUVE)
           ELSE
             CALL LECDOI(UV, NAMEWX,'WIND ALONG X    M/S             ',2,
      &                  VV, NAMEWY,'WIND ALONG Y    M/S             ',2,
      &                  VV, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
      &                        'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
-     &                  X, Y, NPOIN2, UL, FFORMAT, NBOR, NPTFR,
-     &                  AT,DDC,TV1,TV2, UV1, UV2, VV1, VV2,
+     &                  NPOIN2, UL, FFORMAT, NBOR, NPTFR,
+     &                  AT,TV1,TV2, UV1, UV2, VV1, VV2,
      &                  VV1, VV2, INDIV, 'VENT   ', NVWIN, TEXVEB,
      &                  TROUVE, UNITVEB, PHASVEB)
           ENDIF
@@ -293,16 +293,16 @@
       IF((INISPE.EQ.1.OR.INISPE.EQ.3.OR.INISPE.EQ.5).AND..NOT.VENT) THEN
 !       SPECTRUM is NULL
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NPLAN),
-     &              UV, VV, FREQ, TETA, GRAVIT,
+     &              UV, VV,
      &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
      &              ALPHIL, TETA1, SPRED1, TETA2, SPRED2, XLAMDA,NPOIN2,
-     &              NPLAN, NF, 0, E2FMIN, DEPTH, FRABI)
+     &              NPLAN, NF, 0, DEPTH, FRABI)
       ELSE
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NPLAN),
-     &              UV, VV, FREQ, TETA, GRAVIT,
+     &              UV, VV, 
      &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
      &              ALPHIL,TETA1,SPRED1,TETA2,SPRED2,XLAMDA,NPOIN2,
-     &              NPLAN, NF, INISPE, E2FMIN, DEPTH, FRABI)
+     &              NPLAN, NF, INISPE, DEPTH, FRABI)
       ENDIF
 !
 !-----------------------------------------------------------------------

@@ -107,7 +107,7 @@ def get_api_ld_flags(cfgs, cfgname, static):
     for lib_name in LIST_LIBS:
         lib = lib_name.split('|')[-1]
         if static:
-            ld_flags += api_dir+sep+lib+lib_ext+" "
+            ld_flags += api_dir+sep+'lib'+sep+'lib'+lib+lib_ext+" "
         else:
             ld_flags += "-l"+lib+" "
 

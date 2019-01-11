@@ -2,8 +2,8 @@
                      SUBROUTINE SPEJON
 !                    *****************
 !
-     &( SPEC  , FREQ  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
-     &  DEUPI, GRAVIT, E2FMIN, FPMIN )
+     &( SPEC  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
+     &  FPMIN )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   28/06/2011
@@ -37,7 +37,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AL             |-->| PHILLIPS CONSTANT (ALPHA)
 !| DEUPI          |-->| 2.PI
-!| E2FMIN         |-->| SPECTRUM ENERGY THRESHOLD
 !| FP             |-->| JONSWAP SPECTRUM PEAK FREQUENCY
 !| FPMIN          |-->| MINIMUM PEAK FREQUENCY VALUE
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
@@ -49,15 +48,15 @@
 !| SPEC           |<--| JONSWAP VARIANCE DENSITY FREQUENCY SPECTRUM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, DEUPI, FREQ, E2FMIN
       USE INTERFACE_TOMAWAC, EX_SPEJON => SPEJON
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    :: NF
-      DOUBLE PRECISION, INTENT(IN)    :: GRAVIT, SIGMAA, SIGMAB, GAMMA
-      DOUBLE PRECISION, INTENT(IN)    :: DEUPI, FPMIN
-      DOUBLE PRECISION, INTENT(IN)    :: FP    , E2FMIN, AL , FREQ(NF)
+      DOUBLE PRECISION, INTENT(IN)    :: SIGMAA, SIGMAB, GAMMA, FPMIN
+      DOUBLE PRECISION, INTENT(IN)    :: FP    , AL 
       DOUBLE PRECISION, INTENT(INOUT) :: SPEC(NF)
 !
 !.....LOCAL VARIABLES
