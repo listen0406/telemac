@@ -311,12 +311,11 @@
 !
       INTERFACE
         SUBROUTINE ALLSPEC
-     &(SPEC,NOM,OUTERMODEL)
+     &(SPEC,NOM)
        USE DECLARATIONS_ARTEMIS
        IMPLICIT NONE
        TYPE(SPECTRUM)   , INTENT(INOUT)        :: SPEC
        CHARACTER(LEN=6) , INTENT(IN)           :: NOM
-       LOGICAL          , INTENT(IN)           :: OUTERMODEL
         END SUBROUTINE
       END INTERFACE
 !
