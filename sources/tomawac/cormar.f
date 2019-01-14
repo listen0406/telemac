@@ -2,8 +2,7 @@
                      SUBROUTINE CORMAR
 !                    *****************
 !
-     &( AT    , TC1   , TC2   , TM1   , TM2   ,
-     &  NVHMA , NVCOU , PART  , U_TEL , V_TEL , H_TEL )
+     &( AT, PART, U_TEL, V_TEL, H_TEL )
 !
 !***********************************************************************
 ! TOMAWAC   V7P3                                   27/07/2017
@@ -65,15 +64,16 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC, ONLY: WAC_FILES, WACCOB, WACCOF, UC, VC,
-     &             NAMEU, NAMEV, DEPTH, NAMEH, 
-     &             UC1, UC2, VC1, VC2, ZM1, ZM2, INDIC, TEXCOB,
-     &             UNITCOB, PHASCOB, DZHDT, NPOIN2, SDZX, SDZY,
-     &             SDUX, SDUY, SDVX, SDVY, ST0, T0, DZX, DZY, DUX, DVX,
-     &             DUY, DVY, WACMAF, WACMAB, UNITMAB, TEXMAB,
-     &             SDEPTH, SVC, SUC, PROINF, PHASMAB, NPTFR, NBOR, MESH,
-     &             INDIM, IELM2, DT, ST1, WAC_FULL_RUN,
-     &             WAC_CPL_RUN, WAC_API_INIT
+      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, NPTFR, NBOR, MESH,
+     &  WAC_FILES, NAMEU, NAMEV,  NAMEH, NVHMA , NVCOU ,
+     &  UC, VC, UC1, UC2, VC1, VC2, ZM1, ZM2, TC1, TC2, TM1, TM2,
+     &  WACCOF, WACCOB, TEXCOB, UNITCOB, PHASCOB, INDIC,
+     &  WACMAF, WACMAB, TEXMAB, UNITMAB, PHASMAB, INDIM,
+     &  DZHDT, SDZX, SDZY, SDUX, SDUY, SDVX, SDVY,
+     &  IELM2, DT, ST0, T0, ST1, DEPTH, SDEPTH, PROINF, 
+     &  DZX, DZY, DUX, DVX, DUY, DVY, SVC, SUC, 
+     &  IELM2, DT, WAC_FULL_RUN, WAC_CPL_RUN, WAC_API_INIT
+!      
       USE INTERFACE_TOMAWAC, EX_CORMAR => CORMAR
 !
       USE DECLARATIONS_SPECIAL
@@ -82,10 +82,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(INOUT)          :: NVHMA
-      INTEGER, INTENT(INOUT)          :: NVCOU
       DOUBLE PRECISION, INTENT(IN)    :: AT
-      DOUBLE PRECISION, INTENT(INOUT) :: TC1,TC2,TM1,TM2
       INTEGER, INTENT(IN)        :: PART
       TYPE(BIEF_OBJ), INTENT(IN) :: U_TEL,V_TEL,H_TEL
 !

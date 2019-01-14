@@ -269,19 +269,16 @@
             TROUVE(1)=.TRUE.
             TROUVE(2)=.TRUE.
             COUUT=.TRUE.
-            CALL COUUTI(NPOIN,NDON,FFORMAT,NBOR,NPTFR,
-     &           TV1,TV2,F11,F21,F12,F22)
+            CALL COUUTI(NDON,FFORMAT,NBOR,NPTFR)
           ELSEIF(CHDON(1:1).EQ.'V'.OR.CHDON(1:1).EQ.'W') THEN
             TROUVE(1)=.TRUE.
             TROUVE(2)=.TRUE.
             VENUT=.TRUE.
-            CALL VENUTI(NPOIN,NDON,FFORMAT,NBOR,NPTFR,
-     &           TV1,TV2,F11,F21,F12,F22)
+            CALL VENUTI(NDON,FFORMAT,NBOR,NPTFR)
           ELSEIF(CHDON(1:1).EQ.'H') THEN
             TROUVE(3)=.TRUE.
             MARUT=.TRUE.
-            CALL MARUTI(NPOIN,NDON,FFORMAT,NBOR,NPTFR,
-     &           TV1,TV2,F31,F32)
+            CALL MARUTI(NDON,FFORMAT,NBOR,NPTFR)
           ENDIF
 !     
         ELSE

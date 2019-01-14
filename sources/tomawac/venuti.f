@@ -2,7 +2,7 @@
                      SUBROUTINE VENUTI
 !                    *****************
 !
-     &(NPOIN,NVEN,FMTVEN,NBOR,NPTFR,TV1,TV2,U1,V1,U2,V2)
+     &(NVEN,FMTVEN,NBOR,NPTFR)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                  29/06/2011
@@ -68,30 +68,21 @@
 !| FMTVEN         |-->| WIND FILE FORMAT
 !| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPOIN          |-->| NUMBER OF POINTS IN 2D MESH
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NVEN           |-->| LOGICAL UNIT NUMBER OF THE WIND DATA FILE
-!| TV1            |-->| TIME T1 IN THE WIND FILE
-!| TV2            |-->| TIME T2 IN THE WIND FILE
-!| U1,V1          |<->| WIND VALUES AT TIME T1 IN THE CURRENTS FILE
-!| U2,V2          |<->| WIND VALUES AT TIME T2 IN THE CURRENTS FILE
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TOMAWAC, ONLY :  X, Y, DDC, AT               
+      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, X, Y, DDC, AT,               
+     &    TV1,TV2,UV1,UV2,VV1,VV2,VV1,VV2                               
       USE INTERFACE_TOMAWAC, EX_VENUTI => VENUTI
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NVEN,NPOIN,NPTFR
+      INTEGER, INTENT(IN)             :: NVEN, NPTFR
       INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
-      DOUBLE PRECISION, INTENT(INOUT) :: U1(NPOIN),V1(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: U2(NPOIN),V2(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: TV1,TV2
       CHARACTER(LEN=8), INTENT(IN)    :: FMTVEN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

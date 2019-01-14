@@ -2,7 +2,7 @@
                      SUBROUTINE MARUTI
 !                    *****************
 !
-     &(NPOIN,NMAR,FMTMAR,NBOR,NPTFR,TV1,TV2,Z1,Z2)
+     &(NMAR,FMTMAR,NBOR,NPTFR)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                  21/06/2011
@@ -57,32 +57,23 @@
 !+   if necessary.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
 !| FMTMAR         |-->| TIDAL WATER LEVEL FILE FORMAT
-!| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NMAR           |-->| LOGICAL UNIT NUMBER OF TIDAL WATER LEVEL FILE
-!| NPOIN          |-->| NUMBER OF POINTS IN 2D MESH
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| TV1            |-->| TIME T1 IN THE TIDAL WATER LEVEL FILE
-!| TV2            |-->| TIME T2 IN THE TIDAL WATER LEVEL FILE
-!| X,Y            |-->| COORDONNEES DU MAILLAGE
-!| Z1             |<->| TIDAL LEVEL AT TV1 IN TIDAL WATER LEVEL FILE
-!| Z2             |<->| TIDAL LEVEL AT TV2 IN TIDAL WATER LEVEL FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TOMAWAC, ONLY :  X, Y, DDC, AT               
+      USE DECLARATIONS_TOMAWAC, ONLY :   NPOIN2, X, Y, DDC, AT,
+     &                ZM1, ZM2, TM1, TM2               
       USE INTERFACE_TOMAWAC, EX_MARUTI => MARUTI
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NMAR,NPOIN,NPTFR
+      INTEGER, INTENT(IN)             :: NMAR, NPTFR
       INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
-      DOUBLE PRECISION, INTENT(INOUT) :: Z1(NPOIN),Z2(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: TV1,TV2
       CHARACTER(LEN=8), INTENT(IN)    :: FMTMAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
