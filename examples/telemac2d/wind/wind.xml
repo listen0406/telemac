@@ -136,7 +136,7 @@
       <v8 vars=":map" target="vnv_2:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[1e-8])" />
+         fail="checkval(v9,[1e-7])" />
    </cast>
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
