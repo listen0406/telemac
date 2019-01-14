@@ -16,12 +16,17 @@
 !+   This is a wrapper for call to GET_TOMSPEC_VALUE1 or GET_TOMSPEC_VALUE2
 !+   (eventually) depending on choice of nesting: CHAINTWC
 !
+!history  N.DURAND (HRW)
+!+        January 2019
+!+        V8P0
+!+   Added USE BIEF_DEF since TYPE SPECTRUM is now defined in BIEF_DEF
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CHAINTWC       |-->| NESTING OPTION (1 OR 2 CURRENTLY ALLOWED)
 !| SPEC           |<->| SPECTRUM STRUCTURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_ARTEMIS, ONLY: SPECTRUM
+      USE BIEF_DEF, ONLY: SPECTRUM
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

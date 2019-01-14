@@ -26,6 +26,11 @@
 !+   STWC updated to reflect use of new spectrum structure and for
 !+   CHAINTWC.EQ.1
 !
+!history  N.DURAND (HRW)
+!+        January 2019
+!+        V8P0
+!+   Added USE BIEF_DEF since TYPE SPECTRUM is now defined in BIEF_DEF
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| FREQUENCY FOR WHICH ENERGY DENSITY IS CALCULATED (Hz)
 !| DIR            |-->| DIRECTION FOR WHICH ENERGY DENSITY IS CALCULATED (°)
@@ -33,6 +38,7 @@
 !| I              |-->| NUMBER OF THE SPECTRAL POINT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE BIEF_DEF, ONLY: SPECTRUM
       USE DECLARATIONS_ARTEMIS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

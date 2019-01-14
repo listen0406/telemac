@@ -81,6 +81,11 @@
 !+   Addition of new keywords in the steering file for nesting option 2:
 !+   ART_FILES(WACLQD)%NAME
 !
+!history  N.DURAND (HRW)
+!+        January 2019
+!+        V8P0
+!+   TYPE SPECTRUM MIGRATED TO BIEF_DEF
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -881,68 +886,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!      10) SPECTRUM STRUCTURE
-!
-!-----------------------------------------------------------------------
-!
-!     THIS IS NECESSARY IN FORTRAN 90 TO HAVE ARRAYS OF POINTERS
-!     LIKE THE COMPONENT ADR BELOW, WHICH ENABLES TO BUILD BLOCKS
-!     WHICH ARE ARRAYS OF POINTERS TO MATRICES
-!
-      TYPE POINTER_TO_SPEC
-          DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: SOUTER => NULL()
-      END TYPE POINTER_TO_SPEC
-!
-!brief SPECTRUM STRUCTURE
-!
-      TYPE SPECTRUM
-!
-!-----------------------------------------------------------------------
-!
-!     HEADER COMMON TO ALL OBJECTS
-!
-!brief NAME OF SPECTRUM IN 6 CHARACTERS
-! nom du spectre
-          CHARACTER(LEN=6) :: NAME
-!
-!brief DIRECTIONAL COMPONENT
-! direction
-          DOUBLE PRECISION, POINTER, DIMENSION(:) :: DIR => NULL()
-!
-!brief FREQUENCY COMPONENT
-! frequence
-          DOUBLE PRECISION, POINTER, DIMENSION(:) :: FRE => NULL()
-!
-!brief GLOBAL NODE NUMBER OF OUTER MODEL POINTS
-! numero global des noeuds du modele d entree
-          INTEGER, POINTER, DIMENSION(:) :: NOUTER => NULL()
-!
-!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
-! coordonnees des noeuds du modele d entree
-          DOUBLE PRECISION, POINTER, DIMENSION(:) :: XOUTER => NULL()
-!
-!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
-! coordonnees des noeuds du modele d entree
-          DOUBLE PRECISION, POINTER, DIMENSION(:) :: YOUTER => NULL()
-!
-!-----------------------------------------------------------------------
-!
-!     BLOCKS ARE IN FACT ARRAYS OF POINTERS TO SPECTRUM STRUCTURES
-!     ADR(I) WILL BE THE I-TH SPECTRUM OBJECT
-!
-!         N: NUMBER OF OBJECTS IN THE BLOCK
-          INTEGER :: N
-!         ADR: ARRAY OF POINTERS TO MATRICES CONTAINING THE
-!         SPECTRUM COMPONENTS
-          TYPE(POINTER_TO_SPEC), POINTER, DIMENSION(:) :: ADR => NULL()
-!
-      END TYPE SPECTRUM
-!
-      TYPE(SPECTRUM) :: S_TOM
-!
-!-----------------------------------------------------------------------
-!
-!      11) ALIASES
+!      10) ALIASES
 !
 !-----------------------------------------------------------------------
 !
@@ -1059,7 +1003,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!      12) ART_FILES AND ASSOCIATED
+!      11) ART_FILES AND ASSOCIATED
 !
 !-----------------------------------------------------------------------
 !

@@ -16,6 +16,11 @@
 !+   New. Wrapper around calls to STIRLING and LISSAGE, when linear 
 !+   interpolation (STWC1) is not sufficient
 !
+!history  N.DURAND (HRW)
+!+        January 2019
+!+        V8P0
+!+   Added USE BIEF_DEF since TYPE SPECTRUM is now defined in BIEF_DEF
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IMIN           |-->| DIRECTION INDEX FOR TETMIN
 !| IMAX           |-->| DIRECTION INDEX FOR TETMAX
@@ -24,6 +29,7 @@
 !| SDIR           |<->| ARTEMIS SPECTRUM, INTEGRATED FOR EACH DIR COMPONENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE BIEF_DEF, ONLY: SPECTRUM
       USE DECLARATIONS_ARTEMIS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
