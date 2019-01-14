@@ -11,7 +11,7 @@ r"""@author TELEMAC-MASCARET Consortium
 from os import path
 from copy import deepcopy
 from vvytel.telemac_xml_tools import get_xml_keys
-from utils.messages import filter_message
+from utils.exceptions import TelemacException
 ###############################################################################
 class Action(object):
     """
@@ -60,15 +60,11 @@ class Action(object):
         self.active.update(deepcopy(self.availkeys))
         self.active['path'] = self.path
         self.active['safe'] = self.safe
-        try:
-            self.active = get_xml_keys(actions, self.active)
-        except Exception as excpt:
-            raise Exception([filter_message({'name': 'ACTION::add_action'},
-                                            excpt, self.bypass)])
+        self.active = get_xml_keys(actions, self.active)
         if self.active["xref"] in self.dids:
-            raise Exception([{'name': 'ACTION::add_action',
-                              'msg': 'you are getting me confused, this xref'\
-                              ' already exists: ' + self.active["xref"]}])
+            raise TelemacException(\
+                  'you are getting me confused, this xref'\
+                  ' already exists: ' + self.active["xref"])
         self.dids.update({self.active["xref"]: {}})
         if self.active["rank"] == '':
             self.active["rank"] = rank

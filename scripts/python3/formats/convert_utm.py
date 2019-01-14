@@ -56,6 +56,7 @@ from __future__ import print_function
 # ~~> dependencies towards standard python
 import numpy as np
 import math
+from utils.exceptions import TelemacException
 
 # _____                 ____________________________________________
 # ____/ Primary Access /___________________________________________/
@@ -99,8 +100,9 @@ def to_lat_long(easting, northing, zone):
     mineast = np.min(easting)
     maxeast = np.max(easting)
     if mineast < -1000000 or maxeast > 1000000:
-        raise Exception('... Easting out of range '
-                        '(must be between 100 km and 1000 km)')
+        raise TelemacException(\
+                '... Easting out of range '
+                '(must be between 100 km and 1000 km)')
 
     maxnord = np.max(northing)
     if maxnord < 0:
@@ -108,13 +110,15 @@ def to_lat_long(easting, northing, zone):
     minnord = np.min(northing)
     maxnord = np.max(northing)
     if minnord < 0 or maxnord > 10000000:
-        raise Exception('... Northing out of range '
-                        '(must be between 0 m and 10.000.000 m)')
+        raise TelemacException(\
+                '... Northing out of range '
+                '(must be between 0 m and 10.000.000 m)')
 
     # ~~> zoning
     if zone < 1 or zone > 60:
-        raise Exception('... Zone number out of range '
-                        '(must be between 1 and 60)')
+        raise TelemacException(\
+                '... Zone number out of range '
+                '(must be between 1 and 60)')
 
     m = northing / K0
     mu1 = m / (R*M1)
@@ -167,8 +171,9 @@ def from_lat_long(longitude, latitude, zone):
     minlat = np.min(latitude)
     maxlat = np.max(latitude)
     if minlat < -84 or maxlat > 84:
-        raise Exception('... Latitude out of range '
-                        '(must be between 84 deg S and 84 deg N)')
+        raise TelemacException(\
+                '... Latitude out of range '
+                '(must be between 84 deg S and 84 deg N)')
     lat_rad = np.radians(latitude)
     lat_sin = np.sin(lat_rad)
     lat_cos = np.cos(lat_rad)
@@ -180,8 +185,9 @@ def from_lat_long(longitude, latitude, zone):
     minlon = np.min(longitude)
     maxlon = np.max(longitude)
     if minlon < -180 or maxlon > 180:
-        raise Exception('... Longitude out of range (must be between 180 deg W '
-                        'and 180 deg E)')
+        raise TelemacException(\
+                '... Longitude out of range (must be between 180 deg W '
+                'and 180 deg E)')
     lon_rad = np.radians(longitude)
 
     # ~~> zone number for the mid point

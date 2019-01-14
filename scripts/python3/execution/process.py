@@ -7,7 +7,8 @@ from os import path, chdir, listdir, getcwd, mkdir, remove
 from utils.files import symlink_file, get_file_content,\
                         put_file_content,\
                         is_newer
-from utils.messages import Messages, filter_message
+from utils.messages import Messages
+from utils.exceptions import TelemacException
 from config import CFGS
 
 def check_para_tilling(in_tile, in_node, in_size, ncruns, ncsize):
@@ -229,7 +230,7 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
             shutil.copyfile(path.join(getcwd(), file_name), tmp_file_name)
 
     if xcpt != []:
-        raise Exception(xcpt) # raise full report
+        raise TelemacException(xcpt) # raise full report
     return
 
 def process_ecr(cas, cas_dir, sortiefile, ncsize):
@@ -382,7 +383,7 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
             xcpt.append({'name':'process_ecr',
                          'msg':'did not create listing file: '+\
                                path.basename(cref)+' ('+crun+')'})
-            raise Exception(xcpt) # raise full report
+            raise TelemacException(xcpt) # raise full report
         shutil.copy(crun, cref)
         print('      copying: '+ path.basename(cref))
         sortiefiles.append(cref)
@@ -401,13 +402,13 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
                     xcpt.append({'name':'process_ecr',
                                  'msg':'could not find the listing file: '\
                                         + crun})
-                    raise Exception(xcpt) # raise full report
+                    raise TelemacException(xcpt) # raise full report
                 shutil.copy(crun, cref)
                 print('      copying: '+ path.basename(cref))
                 sortiefiles.append(cref)
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if xcpt != []:
-        raise Exception(xcpt) # raise full report
+        raise TelemacException(xcpt) # raise full report
     return sortiefiles
 
 def process_artnim(cas, cas_dir):
@@ -436,8 +437,6 @@ def process_artnim(cas, cas_dir):
     """
 
     from pretel.transf_selafin import TransfSelafin
-    # try all files for full report
-    xcpt = []
     # ~~> Output to the prost process
     value = cas.get('FREE SURFACE FILE')
     print('     +> '+value[0].replace("'", ""))
@@ -459,10 +458,9 @@ def process_artnim(cas, cas_dir):
     if value != '':
         file_name_amp = path.join(cas_dir, value)
     if not path.isfile(file_name_amp):
-        xcpt.append({'name':'process_artnim',
-                     'msg':'could not find the file of amplitudes'\
-                           'and phases.'})
-        raise Exception(xcpt) # raise full report
+        raise TelemacException(\
+              'Could not find the file of amplitudes'\
+                      'and phases.:\n'+file_name_amp)
 
     # ~~> Parameters
     tfrom = 2006.07
@@ -536,12 +534,11 @@ def process_executable(working_dir, pbin, plib, pobj, system,
     # ~~ default executable (no user defined fortran file(s)
     exe_file = path.join(pbin, code_name+system['sfx_exe'])
     if not path.exists(exe_file):
-        raise Exception([\
-             {'name':'process_executable',\
-              'msg': '\nNot able to find your default executable: ' + \
-                     exe_file + '\n' + \
-                     '\n ... you have to compile this module at least: '+\
-                     code_name}])
+        raise TelemacException(\
+              '\nNot able to find your default executable: ' + \
+              exe_file + '\n' + \
+              '\n ... you have to compile this module at least: '+\
+              code_name)
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # ~~> All user fortran have been copied in user_fortran
@@ -584,12 +581,11 @@ def process_executable(working_dir, pbin, plib, pobj, system,
         # ~~ default command line for compilation of obects
         cmdo_file = path.join(pobj, code_name+'.cmdo')
         if not path.exists(cmdo_file):
-            raise Exception([\
-                 {'name':'process_executable',
-                  'msg': '\nNot able to find your OBJECT command line: ' + \
-                         cmdo_file + '\n' + \
-                         '\n ... you have to compile this module at least: '+\
-                         code_name}])
+            raise TelemacException(\
+                  '\nNot able to find your OBJECT command line: ' + \
+                  cmdo_file + '\n' + \
+                  '\n ... you have to compile this module at least: '+\
+                  code_name)
         obj_cmd = get_file_content(cmdo_file)[0]
         # ~~ make the keys portable (no full path)
         for k in trace:
@@ -615,52 +611,33 @@ def process_executable(working_dir, pbin, plib, pobj, system,
         # Looping on ordered fortran files
         for f90 in user_files:
             print('         compiling: '+path.basename(f90), end='')
-            try:
-                tail, code = mes.run_cmd(obj_cmd.replace('<f95name>', f90),
-                                         False)
-            except Exception as excpt:
-                raise Exception([filter_message\
-                     ({'name':'process_executable',
-                       'msg':'something went wrong for no reason in '\
-                             'executing:\n\n'+\
-                             obj_cmd.replace('<f95name>', f90)+\
-                             '\n\nPlease verify your compiler installation.'},
-                      excpt, False)])
+            tail, code = mes.run_cmd(obj_cmd.replace('<f95name>', f90),
+                                     False)
             if code != 0:
-                raise Exception([\
-                        {'name':'process_executable',
-                         'msg':'could not compile your FORTRAN (runcode='+\
-                               str(code)+').\n        '+tail}])
+                raise TelemacException(\
+                    'Could not compile your FORTRAN (runcode='+\
+                     str(code)+').\n        '+tail)
             print(' ... completed')
             objs.append(path.splitext(f90)[0]+system['sfx_obj'])
         # ~~ default command line for linkage into an executable
         cmdx_file = path.join(plib, code_name+'.cmdx')
         if not path.exists(cmdx_file):
-            raise Exception([\
-                     {'name':'process_executable',
-                      'msg':'\nNot able to find your EXECUTE command line: '\
-                            + cmdx_file + '\n'\
-                            + '\n ... you have to compile this module '\
-                            'at least: ' + code_name}])
+            raise TelemacException(\
+                 '\nNot able to find your EXECUTE command line: '\
+                 + cmdx_file + '\n'\
+                 + '\n ... you have to compile this module '\
+                 'at least: ' + code_name)
         exe_cmd = get_file_content(cmdx_file)[0]
         # ~~ make the keys portable (no full path)
         for k in trace:
             exe_cmd = exe_cmd.replace('['+k+']', path.normpath(trace[k]))
         exe_cmd = exe_cmd.replace('<objs>', ' '.join(objs))\
                             .replace('<exename>', '"'+exe_fort+'"')
-        try:
-            tail, code = mes.run_cmd(exe_cmd, False)
-        except Exception as excpt:
-            raise Exception([filter_message(\
-                  {'name':'process_executable',
-                   'msg':'something went wrong for no reason. '\
-                         'Please verify your external library installation.'},
-                  excpt, False)])
+        tail, code = mes.run_cmd(exe_cmd, False)
         if code != 0:
-            raise Exception([\
-                  {'name':'process_executable',
-                   'msg':'could not link your executable (runcode='+\
-                         str(code)+').\n        '+tail}])
+            raise TelemacException(\
+                 'Could not link your executable (runcode='+\
+                 str(code)+').\n        '+tail)
         print('         created: '+path.basename(exe_fort))
 
         # ~~ out of local compilation

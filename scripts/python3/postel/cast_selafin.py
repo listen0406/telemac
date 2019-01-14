@@ -12,6 +12,7 @@ from __future__ import print_function
 import numpy as np
 # ~~> dependencies towards other pytel/modules
 from utils.parser_strings import parse_array_frame, parse_array_point
+from utils.exceptions import TelemacException
 from formats.selafin import Selafin
 from formats.parser_selafin import get_value_history_slf, \
                                   get_value_polyline_slf, \
@@ -116,7 +117,7 @@ class CastSelafin(Selafin):
         zpo = []
         for xyi, zpi in parse_array_point(what_points, self.nplan):
             if xyi == []:
-                raise Exception(\
+                raise TelemacException(\
                     '... I could not find anything to extract in "{}" '
                     'as support for '
                     'the cross section.'.format(what_points["extract"].strip()))
@@ -175,7 +176,7 @@ class CastSelafin(Selafin):
         zpo = []
         for xyi, zpi in parse_array_point(what_points, self.nplan):
             if xyi == []:
-                raise Exception(\
+                raise TelemacException(\
                      '... I could not find anything to extract in "{}" as'
                      'support for the cross section.'\
                      .format(what_points["extract"].strip()))
@@ -266,7 +267,7 @@ class CastSelafin(Selafin):
             if 'SURFACE LIBRE' in vname:
                 vrs = subset_variables_slf('SURFACE LIBRE', self.varnames)
         if vrs == []:
-            raise Exception(\
+            raise TelemacException(\
                '... Could not find [\'ELEVATION\'] or [\'COTE Z\'] in {} \n   '
                '+> Your file may not be a 3D file (?)'\
                .format(repr(self.varnames)))

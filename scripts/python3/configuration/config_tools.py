@@ -11,6 +11,7 @@
 import re
 from os import path, walk, listdir
 from compilation.scan_tools import get_scan_content
+from utils.exceptions import TelemacException
 
 # _____                  ___________________________________________
 # ____/ TELEMAC Toolbox /__________________________________________/
@@ -62,11 +63,11 @@ def get_folders_modules_telemac(root, rescan, bypass):
     tobedel = {}
     sources = path.join(root, 'sources')
     if not path.exists(sources):
-        raise Exception([{'name': 'get_folders_modules_telemac',
-                          'msg': '... I could not locate the source code in '
-                                 + sources +
-                                 '\n     ... you may not have told me where '
-                                 'the root is on your system.'}])
+        raise TelemacException(\
+                 'I could not locate the source code in '
+                 + sources +
+                 '\n     ... you may not have told me where '
+                 'the root is on your system.')
 
     for moddir in listdir(sources):
         # ~~> excluding files and .svn or other hidden directories
@@ -104,10 +105,10 @@ def get_folders_modules_telemac(root, rescan, bypass):
                                             root, bypass)
                     genmod = cmdf['general']['module']
                     if dirpath != cmdf['general']['path']:
-                        raise Exception([{'name': 'get_folders_modules_telemac',
-                                          'msg': '... this cmdf file ' + fle +
-                                                 ' is out of place\n     ... '
-                                                 'check its internal path.'}])
+                        raise TelemacException(\
+                            ' This cmdf file ' + fle +
+                            ' is out of place\n     ... '
+                            'check its internal path.')
                     if genmod not in modules:
                         modules.update({genmod: {'path': dirpath,
                                                  'cmdfs': [fle]}})
@@ -173,11 +174,10 @@ def get_folders_modules_telemac(root, rescan, bypass):
                                                         root, bypass)
                                 genmod = cmdf['general']['module']
                                 if subpath != cmdf['general']['path']:
-                                    raise Exception([
-                                        {'name': 'get_folders_modules_telemac',
-                                         'msg': '... this cmdf file ' + fle +
-                                                ' is out of place\n     ... '
-                                                'check its internal path.'}])
+                                    raise TelemacException(\
+                                         'This cmdf file ' + fle +
+                                         ' is out of place\n     ... '
+                                         'check its internal path.')
                                 if genmod not in modules:
                                     modules.update({genmod: {'path': subpath,
                                                              'cmdfs': [fle]}})
@@ -335,8 +335,9 @@ def parse_user_modules(cfg_dict, modules):
     # ~~ Check forgotten ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     for mod in user_list.split():
         if '-' == mod[0:1]:
-            raise Exception('\nCould not find the following module: '
-                            '{}'.format(mod[1:]))
+            raise TelemacException(\
+                    '\nCould not find the following module: '
+                    '{}'.format(mod[1:]))
     # ~~ Deal with all ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'system' in user_list:
         user_list = ' '.join(modules.keys())

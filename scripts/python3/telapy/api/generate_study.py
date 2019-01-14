@@ -11,6 +11,7 @@ from os import linesep, path, getcwd, sep, remove, rename
 import glob
 import types
 from telapy.tools.polygon import import_poly_from_file
+from utils.exceptions import TelemacException
 
 # Template for the Python script of a study
 STUDY_TEMPLATE =\
@@ -199,7 +200,7 @@ def generate_set(input_variable):
         string = "my_case.set_on_polygon('%s', %s, %s)" % (var_name,
                                                            name, str(poly))
     else:
-        raise Exception("Missing Zone definition")
+        raise TelemacException("Missing Zone definition")
 
     return string
 
@@ -227,7 +228,7 @@ def generate_get(output_variable):
                                                                var_name,
                                                                i, j, k)
     else:
-        raise Exception("Missin Zone definition")
+        raise TelemacException("Missin Zone definition")
 
     return string
 
@@ -260,7 +261,7 @@ def handle_variables(jdc):
         pos = VARINFO[varname]['set_pos']
         vartype = VARINFO[varname]['type']
         if pos == NO_POSITION:
-            raise Exception(["Unknown position for "+var])
+            raise TelemacException(["Unknown position for "+var])
         getset[pos] += generate_set(var) + linesep + ' '*4
         input_val.append(var['VAR_INFO']['DEFAULT_VALUE'])
         input_types.append(vartype)
@@ -269,7 +270,7 @@ def handle_variables(jdc):
         pos = VARINFO[varname]['get_pos']
         vartype = VARINFO[varname]['type']
         if pos == NO_POSITION:
-            raise Exception(["Unknown position for "+var])
+            raise TelemacException(["Unknown position for "+var])
         output_types.append(vartype)
         getset[pos] += generate_get(var) + linesep + ' '*4
 
@@ -303,8 +304,9 @@ def get_result_keyword(module):
     if module == 'Telemac2d':
         key_name = 'MODEL.RESULTFILE'
     else:
-        raise Exception(["module "+module+" is not handled "
-                         "by generate_study yet!"])
+        raise TelemacException(\
+                "module "+module+" is not handled "
+                "by generate_study yet!")
 
     return key_name
 
@@ -405,8 +407,9 @@ def generate_study_yacs(jdc):
     try:
         import SALOMERuntime
     except BaseException:
-        raise Exception(["Missing Salome this function "
-                         "is only available within Salome"])
+        raise TelemacException(\
+                "Missing Salome this function "
+                "is only available within Salome")
 
     # Generating python script for the study
     python_script = generate_study_script(jdc)
@@ -460,7 +463,7 @@ def generate_study_yacs(jdc):
             vartyp = type_bool
             varval = bool(val)
         else:
-            raise Exception("Unknow type %s for %s" % (typ, name))
+            raise TelemacException("Unknow type %s for %s" % (typ, name))
         var = node0.edAddInputPort(name, vartyp)
         var.edInitPy(varval)
 
@@ -476,7 +479,7 @@ def generate_study_yacs(jdc):
         elif typ == "BOOLEAN":
             vartyp = type_dble
         else:
-            raise Exception("Unknow type %s for %s" % (typ, name))
+            raise TelemacException("Unknow type %s for %s" % (typ, name))
         node0.edAddOutputPort(name, vartyp)
 
     return proc

@@ -11,8 +11,9 @@ import time
 from os import path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
-from utils.messages import Messages, filter_message, repr_message, svn_banner
+from utils.messages import Messages, svn_banner
 from utils.files import check_sym_link
+from utils.exceptions import TelemacException
 from vvytel.report_class import Report
 from vvytel.parser_xml import run_xml
 from config import update_config, CFGS
@@ -36,14 +37,7 @@ def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
     @param bypass (boolean) If True exception are bypassed
     @param run_only (boolean) If True only action are done
     """
-    try:
-        report = reports.add(report_name, root, version)
-    except Exception as exc:
-        xcpts.add_messages([filter_message(\
-                    {'name':'run_xml::main:\n      ' + \
-                     path.dirname(xml_file)},
-                    exc, bypass)])
-        return
+    report = reports.add(report_name, root, version)
     l_rep = []
     if xml_file.replace(root, '') in report:
         l_rep = report[xml_file.replace(root, '')]['casts']
@@ -57,20 +51,18 @@ def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
                        'file': path.realpath(xml_file),
                        'casts': l_rep}})
     except Exception as exc:
-        mes = filter_message(\
-              {'name': 'run_xml::main:\n      ' + \
-               path.dirname(xml_file)},
-              exc, bypass)
-        xcpts.add_messages([mes])
+        # TODO: Update report differently
+        xcpts.add_messages([{'name':xml_file, 'msg':str(exc)}])
         report.update({xml_file.replace(root, ''): \
-            {'duration': 0, 'file': path.realpath(xml_file).replace(root, ''),
+            {'duration': 0,
+             'file': path.realpath(xml_file).replace(root, ''),
              'casts': [{'xref': '*****',
                         'fail': True,
                         'warn': True,
                         'updt': True,
                         'rank': -1,
                         'value': 0,
-                        'title': repr_message([mes]).replace('\n', '')}]
+                        'title': repr(exc)}]
             }})
 
 def set_parser():
@@ -195,7 +187,7 @@ def main():
     # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     # Checking if symlink is available
     if options.use_link and not check_sym_link(options.use_link):
-        raise Exception(\
+        raise TelemacException(\
                 '\nThe symlink option is only available on Linux systems. '
                 'Remove the option and try again')
 
@@ -213,7 +205,6 @@ def main():
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     xcpts = Messages()
 
     # ~~~~ Reporting summary ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -228,13 +219,15 @@ def main():
             cfg = config_corrections(options, cfgname)
 
             for xml_file in options.args:
-                if not path.isfile(xml_file):
-                    raise Exception('\nNot able to find your XML file: {}\n'
-                                    ' ... maybe something wrong with '
-                                    'your command line'.format(xml_file))
-                if not xml_file in xmls:
-                    xmls[xml_file] = {}
-                xmls[xml_file][cfgname] = {'cfg': cfg, 'options': options}
+                abs_xml_file = path.abspath(xml_file)
+                if not path.isfile(abs_xml_file):
+                    raise TelemacException(\
+                            '\nNot able to find your XML file: {}\n'
+                            ' ... maybe something wrong with '
+                            'your command line'.format(abs_xml_file))
+                if not abs_xml_file in xmls:
+                    xmls[abs_xml_file] = {}
+                xmls[abs_xml_file][cfgname] = {'cfg': cfg, 'options': options}
 
         # ~ Running the XML commands
         for xml_file, xml in xmls.items():
@@ -242,8 +235,9 @@ def main():
                    + xml_file + '\n' + '~' * 72 + '\n')
             run_validation(xml_file, xml, options.report_name, root, version,
                            reports, xcpts, options.bypass, options.run_only)
-
-
+            # Check if the validation crashed
+            if xcpts.not_empty() and not options.bypass:
+                break
     else:
         # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
         # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
@@ -288,6 +282,8 @@ def main():
                                    options.report_name, root, version,
                                    reports, xcpts, options.bypass,
                                    options.run_only)
+                    if xcpts.not_empty() and not options.bypass:
+                        break
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Writes the Validation Report in a CSV file ~~~~~~~~~~~~~~~~~~~~

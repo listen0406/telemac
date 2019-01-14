@@ -13,6 +13,7 @@ from os import path
 # ~~> dependencies towards other pytel/modules
 from utils.files import check_sym_link
 from utils.messages import Messages, svn_banner
+from utils.exceptions import TelemacException
 from execution.run_mascaret import run_mascaret
 from config import add_config_argument, update_config, CFGS
 from execution.run_cas import run_study
@@ -225,9 +226,10 @@ where module can be:\n
 # ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # Checking if symlink is available
     if options.use_link and not check_sym_link(options.use_link):
-        raise Exception('\nThe symlink option is only '
-                        'available on Linux systems. '
-                        'Remove the option and try again')
+        raise TelemacException(\
+                '\nThe symlink option is only '
+                'available on Linux systems. '
+                'Remove the option and try again')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -240,9 +242,10 @@ where module can be:\n
     options.bypass = False
     if options.split or options.merge or options.run:
         if options.w_dir == '':
-            raise Exception('\nPlease use option -w (--workdirectory)'
-                            ' with either of the options '
-                            '--split, --run or --merge\n')
+            raise TelemacException(\
+                    '\nPlease use option -w (--workdirectory)'
+                    ' with either of the options '
+                    '--split, --run or --merge\n')
     # parsing for proper naming
     CFGS.compute_execution_info()
     cfg = CFGS.configs[CFGS.cfgname]
@@ -258,8 +261,9 @@ where module can be:\n
     if options.compileonly:
         cfg['REBUILD'] = 1
     if code_name not in cfg['MODULES']:
-        raise Exception('\nThe code requested is not installed '
-                        'on this system : {}\n'.format(code_name))
+        raise TelemacException(\
+                '\nThe code requested is not installed '
+                'on this system : {}\n'.format(code_name))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -273,9 +277,9 @@ where module can be:\n
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if xcpts.not_empty():
-        raise Exception('\n\nHummm ... I could not complete '
-                        'my work.\n{}{}'.format('~'*72,
-                                                xcpts.except_messages()))
+        raise TelemacException(\
+                '\n\nHummm ... I could not complete '
+                'my work.\n{}{}'.format('~'*72, xcpts.except_messages()))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -37,9 +37,9 @@ import sys
 from os import path
 import numpy as np
 # ~~> dependencies towards other pytel scripts
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 from utils.progressbar import ProgressBar
 from utils.files import put_file_content
+from utils.exceptions import TelemacException
 from formats.convert_utm import to_lat_long
 
 # _____             ________________________________________________
@@ -81,12 +81,14 @@ A script to map spectral outter model results, stored as SELAFIN files, onto the
 # ~~~~ cli+slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     cli_file = options.args[0]
     if not path.exists(cli_file):
-        raise Exception('... the provided cli_file does not seem '
-                        'to exist: {}\n\n'.format(cli_file))
+        raise TelemacException(\
+                '... the provided cli_file does not seem '
+                'to exist: {}\n\n'.format(cli_file))
     geo_file = options.args[1]
     if not path.exists(geo_file):
-        raise Exception('... the provided geo_file does not seem to exist: '
-                        '{}\n\n'.format(geo_file))
+        raise TelemacException(\
+                '... the provided geo_file does not seem to exist: '
+                '{}\n\n'.format(geo_file))
 
     # Read the new CLI file to get boundary node numbers
     print('   +> getting hold of the CONLIM file and of its liquid boundaries')
@@ -109,15 +111,17 @@ A script to map spectral outter model results, stored as SELAFIN files, onto the
 # ~~~~ slf+spe existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     slf_file = options.args[2]
     if not path.exists(slf_file):
-        raise Exception('... the provided slf_file does not seem to exist: '
-                        '{}\n\n'.format(slf_file))
+        raise TelemacException(\
+                '... the provided slf_file does not seem to exist: '
+                '{}\n\n'.format(slf_file))
     slf = Selafin(slf_file)
     slf.set_kd_tree()
     slf.set_mpl_tri()
     spe_file = options.args[3]
     if not path.exists(spe_file):
-        raise Exception('... the provided slf_file does not seem to exist: '
-                        '{}\n\n'.format(spe_file))
+        raise TelemacException(\
+                '... the provided slf_file does not seem to exist: '
+                '{}\n\n'.format(spe_file))
     spe = Selafin(spe_file)
 
     print('   +> support extraction')

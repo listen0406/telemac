@@ -10,6 +10,7 @@
 from __future__ import print_function
 import os
 from telapy.api.api_module import ApiModule
+from utils.exceptions import TelemacException
 
 
 class Tomawac(ApiModule):
@@ -18,7 +19,7 @@ class Tomawac(ApiModule):
 
     def __new__(cls, *args, **kwargs):
         if cls._instanciated:
-            raise Exception("a Tomawac instance already exists")
+            raise TelemacException("a Tomawac instance already exists")
         instance = ApiModule.__new__(cls)
         cls._instanciated = True
         return instance

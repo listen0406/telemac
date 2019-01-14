@@ -16,7 +16,7 @@ try:
     from math import gcd
 except ImportError:
     from fractions import gcd
-from utils.messages import filter_message
+from utils.exceptions import TelemacException
 from postel.caster import Caster
 from vvytel.group_deco import GroupDeco
 from vvytel.action_run import ActionRun
@@ -85,68 +85,46 @@ def run_xml(xml_file, xml_config, reports, bypass, run_only):
     dc.add_group_type("deco")
     for decoing in xml_root.findall("deco"):
         # ~~ Step 1. Common check for keys ~~~~~~~~~~~~~~~~~~~~~~~~
-        try:
-            dc.add_group(decoing)
-        except Exception as excpt:
-            xcpt.append(filter_message({\
-                 'name': 'run_xml',
-                 'msg': 'add deco object to the list'}, excpt, bypass))
-            continue  # bypass the rest of the for loop
+        dc.add_group(decoing)
         # ~~ Step 2. Cumul looks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if len(decoing.findall("look")) > 1:
-            raise Exception([{\
-                 'name': 'run_xml',
-                 'msg': 'you can only have one look in deco referenced: ' + \
-                          dc.tasks["xref"]}])
+            raise TelemacException(\
+                 'you can only have one look in deco referenced: ' + \
+                 dc.tasks["xref"])
         #if len(decoing.findall("look")) > 0:
         if decoing.findall("look"):
             look = decoing.findall("look")[0]
-            try:
-                dc.add_look_task(look)
-                for i in range(len(dc.tasks["look"])):
-                    for cmap in ["cmap", "cmaps", "colourbar"]:
-                        if cmap in dc.tasks["look"][i].keys():
-                            file_name = dc.tasks["look"][i][cmap]
-                            if file_name.split('.')[-1] == 'xml':
-                                if not path.exists(file_name) and \
-                                    path.exists(path.join(pytel, 'postel',
-                                                          'color_maps_xml',
-                                                          file_name)):
-                                    dc.tasks["look"][i][cmap] =\
-                                    path.join(pytel, 'postel',
-                                              'color_maps_xml', file_name)
-                                else:
-                                    raise Exception(\
-                                    "... Could not access/read expected colour "
-                                    "map file content: {}".format(file_name))
+            dc.add_look_task(look)
+            for i in range(len(dc.tasks["look"])):
+                for cmap in ["cmap", "cmaps", "colourbar"]:
+                    if cmap in dc.tasks["look"][i].keys():
+                        file_name = dc.tasks["look"][i][cmap]
+                        if file_name.split('.')[-1] == 'xml':
+                            if not path.exists(file_name) and \
+                                path.exists(path.join(pytel, 'postel',
+                                                      'color_maps_xml',
+                                                      file_name)):
+                                dc.tasks["look"][i][cmap] =\
+                                path.join(pytel, 'postel',
+                                          'color_maps_xml', file_name)
+                            else:
+                                raise TelemacException(\
+                                "... Could not access/read expected colour "
+                                "map file content: {}".format(file_name))
 
-            except Exception as excpt:
-                xcpt.append(filter_message({\
-                     'name': 'run_xml',
-                     'msg': 'add look to the list'}, excpt, bypass))
-                continue  # bypass the rest of the for loop
         # ~~ Step 2. Cumul decos ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if len(decoing.findall("data")) > 1:
-            raise Exception([{\
-                    'name': 'run_xml',
-                    'msg': 'you can only have one data in deco referenced: ' +\
-                             dc.tasks["xref"]}])
-        #if len(decoing.findall("data")) > 0:
+            raise TelemacException(\
+                    'You can only have one data in deco referenced: ' +\
+                    dc.tasks["xref"])
         if decoing.findall("data"):
             data = decoing.findall("data")[0]
-            try:
-                dc.add_data_task(data)
-            except Exception as excpt:
-                xcpt.append(filter_message({\
-                     'name': 'run_xml',
-                     'msg': 'add deco to the list'}, excpt, bypass))
-                continue  # bypass the rest of the for loop
+            dc.add_data_task(data)
         dc.update(dc.tasks)
     if xcpt != []:
-        raise Exception({\
-                'name': 'run_xml',
-                'msg': 'looking at deco in xml_file: ' + xml_file,
-                'tree': xcpt})
+        raise TelemacException(\
+                'Looking at deco in xml_file: ' + xml_file+
+                str(xcpt))
     # ~~ Looping logic in order of appearance ~~~~~~~~~~~~~~~~~~~~~~~
     do = ActionRun(xml_file, title, bypass)
     save = GroupGet(xml_file, title, bypass)
@@ -203,12 +181,6 @@ def run_xml(xml_file, xml_config, reports, bypass, run_only):
             reports, xcpt = xml_plot(\
                     bypass, cast, caster, dc, do, plot, rank,
                     reports, save, xcpt, xml_child, xml_config, xml_file)
-#    # ~~ Error management ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#    if xcpt != []:  # raise full failure report
-#        raise Exception({\
-#            'name': 'run_xml',
-#            'msg': 'in xml_file: ' + xml_file,
-#            'tree': xcpt})
     # ~~ Final report summary ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     return reports
 # _____                 ________________________________________________

@@ -10,6 +10,7 @@
 from __future__ import print_function
 import os
 from telapy.api.api_module import ApiModule
+from utils.exceptions import TelemacException
 
 
 class Telemac3d(ApiModule):
@@ -18,7 +19,7 @@ class Telemac3d(ApiModule):
 
     def __new__(cls, *args, **kwargs):
         if cls._instanciated:
-            raise Exception("a Telemac3d instance already exists")
+            raise TelemacException("a Telemac3d instance already exists")
         instance = ApiModule.__new__(cls)
         cls._instanciated = True
         return instance

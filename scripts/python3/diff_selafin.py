@@ -14,6 +14,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 import numpy as np
 # ~~> dependencies towards other modules
 from pretel.scan_selafin import ScanSelafin
+from utils.exceptions import TelemacException
 from compilation.parser_fortran import clean_quotes
 
 # _____                   __________________________________________
@@ -31,7 +32,6 @@ from compilation.parser_fortran import clean_quotes
 def main():
     """
     Main function of diffSELAFIN
-
     """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -93,16 +93,12 @@ Reporting on differences between two SELAFIN files
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Double checks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    if len(options.args) != 2:
-        print('\nThe names of two SELAFIN files are required\n\n')
-        parser.print_help()
-        raise Exception
     slf_file1 = options.args[0]
     if not path.exists(slf_file1):
-        raise Exception('\nCould not find the file named: {}'.format(slf_file1))
+        raise TelemacException('\nCould not find the file named: {}'.format(slf_file1))
     slf_file2 = options.args[1]
     if not path.exists(slf_file2):
-        raise Exception('\nCould not find the file named: {}'.format(slf_file2))
+        raise TelemacException('\nCould not find the file named: {}'.format(slf_file2))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Initial scan ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -15,6 +15,7 @@ from postel.mtlplots.myplot2d import draw_mesh_2d_elements, deco, \
 from postel.mtlplots.myplot2d import draw_coloured_tri_maps, \
                                      draw_coloured_tri_vects
 from postel.mtlplots.myplot2d import draw_labeled_tri_contours
+from utils.exceptions import TelemacException
 import numpy as np
 import matplotlib as mpl
 # Warning the line belows active 3d projection
@@ -150,7 +151,7 @@ class Figure2D(Caster):
         Caster.add(self, typl, what)
 
         if len(what['vars'].split(';')) > 1:
-            raise Exception(\
+            raise TelemacException(\
                     '... do not know support multiple variables anymore: '
                     '{}'.format(what['vars']))
 
@@ -320,7 +321,7 @@ class Figure2D(Caster):
                                             (meshx, meshy, varsors, True,
                                              ikle3))
                 else:
-                    raise Exception(\
+                    raise TelemacException(\
                       '... do not know how to draw this SELAFIN type: ' + vtype)
                 x_0 = np.ravel(meshx[ikle3])
                 y_0 = np.ravel(meshy[ikle3])
@@ -336,7 +337,7 @@ class Figure2D(Caster):
 
         # ~~> unknown
         else:
-            raise Exception(\
+            raise TelemacException(\
                     '... do not know how to do this type of extraction: ' + \
                     what['type'].split(':')[1])
 

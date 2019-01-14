@@ -6,6 +6,7 @@ from postel.caster import Caster
 from postel.mycast import what_vars_slf
 from formats.selafin import Selafin
 import numpy as np
+from utils.exceptions import TelemacException
 
 class Dumper2D(Caster):
     """
@@ -27,7 +28,7 @@ class Dumper2D(Caster):
             support = cast.support
             values = cast.values
             if len(support) != 3:
-                raise Exception(\
+                raise TelemacException(\
                         '... not enough information to save as 2d variable')
             obj = self.object[what['file']]
             # ~~ Selafin header ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -74,7 +75,7 @@ class Dumper2D(Caster):
                     self.oudata.iparam[9] = 0
             if self.oudata.nelem2 != obj.nelem2 or \
                 self.oudata.npoin2 != obj.npoin2:
-                raise Exception(\
+                raise TelemacException(\
                         '... mismatch between the 2D sizes of layers of a '
                         'same save2d object ')
             self.oudata.ikle3 = self.oudata.ikle2
@@ -82,8 +83,9 @@ class Dumper2D(Caster):
 
         # ~~> unkonwn
         else:
-            raise Exception('... do not know how to write to this format: '
-                            '{}'.format(self.obtype))
+            raise TelemacException(\
+                    '... do not know how to write to this format: '
+                    '{}'.format(self.obtype))
 
     def save(self, file_name):
         """
@@ -107,5 +109,6 @@ class Dumper2D(Caster):
 
         # ~~> unkonwn
         else:
-            raise Exception('... do not know how to write to this format: '
-                            '{}'.format(self.obtype))
+            raise TelemacException(\
+                    '... do not know how to write to this format: '
+                    '{}'.format(self.obtype))

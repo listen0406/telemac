@@ -1,6 +1,7 @@
 """
    Function to handle range strings
 """
+from utils.exceptions import TelemacException
 
 
 def decode_range(string):
@@ -10,7 +11,7 @@ def decode_range(string):
     res = []
     # Checking that beginning and end of the string are [ ]
     if string[0] != '[' and string[:-1] != "]":
-        raise Exception("Invalid range format for %s" % string)
+        raise TelemacException("Invalid range format for %s" % string)
 
     # Splitting values that should be separated by commas
     tmp_list = string[1:-1].split(",")

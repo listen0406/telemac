@@ -5,6 +5,7 @@ Class for Telemac dictionary file manipulation
 from execution.tools import EMPTY_LINE, ENTRY_QUOTE, EXIT_SQUOTE, EXIT_DQUOTE,\
                             KEY_EQUALS, DICO_KEYS, EMPTY_LINE, VAL_EQUALS, \
                             convert_to_type
+from utils.exceptions import TelemacException
 import re
 
 class TelemacDico(object):
@@ -95,14 +96,14 @@ class TelemacDico(object):
             proc = re.match(KEY_EQUALS, dico_stream)
             keyword = proc.group('key').strip()
             if keyword not in DICO_KEYS:
-                raise Exception(\
+                raise TelemacException(\
                  'unknown key {} for {} '.format(keyword, proc.group('after')))
 
             dico_stream = proc.group('after')    # still hold the separator
             # ~~ val
             proc = re.match(VAL_EQUALS, dico_stream)
             if not proc:
-                raise Exception('no value to keyword '+keyword)
+                raise TelemacException('no value to keyword '+keyword)
             val = []
             # Finding values (loop for multiple values ; separated)
             while proc:
@@ -119,7 +120,7 @@ class TelemacDico(object):
         # ~~ Group pairs of keyword/val by each occurence of NOM
         while keylist != []:
             if keylist[0][0] != 'NOM' and keylist[1][0] != 'NOM1':
-                raise Exception('could not read NOM or NOM1 '
+                raise TelemacException('could not read NOM or NOM1 '
                                 'from {}'.format(keylist[0][1]))
 
             fr_name = keylist[0][1][0].replace('"', "'")

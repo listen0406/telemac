@@ -34,9 +34,9 @@ import re
 import numpy as np
 from os import path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..')) # clever you !
 # ~~> dependencies towards other pytel/modules
 from utils.files import get_file_content
+from utils.exceptions import TelemacException
 from formats.parser_kenue import InS
 
 # _____                   __________________________________________
@@ -63,8 +63,9 @@ def get_insel(file_name):
     # ~~ Get all ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     core = get_file_content(file_name)
     if not re.match(DAT_FOOTER, core[len(core)-1]):
-        raise Exception('\nCould not parse the following '
-                        'end line of the file: {}'.format(core[len(core)-1]))
+        raise TelemacException(\
+             '\nCould not parse the following '
+             'end line of the file: {}'.format(core[len(core)-1]))
 
     # ~~ First scan at INSEL and DAMM ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # This is also fairly fast, so you might not need a progress bar
@@ -105,8 +106,9 @@ def get_insel(file_name):
                     xyi.append((proc.group('number1'), proc.group('number2')))
                     val.append('')
                 else:
-                    raise Exception('\nCould not parse the following '
-                                    'polyline record: {}'.format(core[iline]))
+                    raise TelemacException(\
+                        '\nCould not parse the following '
+                        'polyline record: {}'.format(core[iline]))
         iline += 1
     poly.append(xyi)
     npoin += len(xyi)
@@ -176,10 +178,11 @@ Tools for handling Janet native files in python.
     options = parser.parse_args()
 
     if len(options.args) != 1:
-        raise Exception('\nThis program takes only one Insel type file '
-                        'as a time as input.\n'
-                        ' ... an i2s or i3s file of the same name '
-                        'will be created depending on the Insel content.')
+        raise TelemacException(\
+                '\nThis program takes only one Insel type file '
+                'as a time as input.\n'
+                ' ... an i2s or i3s file of the same name '
+                'will be created depending on the Insel content.')
 
     jan_file = options.args[0]
     head, _ = path.splitext(jan_file)
