@@ -549,9 +549,9 @@ class Study(object):
         #     - runcmd if options.hpc
         #     - cas_files[name]['run'] and cas_files[name]['sortie'] otherwise
         # update mpi command if necessary
-        if self.cfg['MPI'] != {}:
+        if self.cfg['MPI'] != {} or options.mpi:
             self.run_cmd = self.mpi_cmd.replace('<exename>', self.exe_name)
-        if self.cfg['HPC'] == {}:
+        if self.cfg['HPC'] == {} or options.mpi:
             self.run_local()
 
         # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
