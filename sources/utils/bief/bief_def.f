@@ -26,6 +26,11 @@
 !+   Adding component STOXEBE for the storage option of off-diagonal
 !+   terms of EBE matrices.
 !
+!history  N.DURAND (HRW)
+!+        January 2019
+!+        V8P0
+!+   TYPE SPECTRUM (used in ARTEMIS) migrated to BIEF_DEF
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

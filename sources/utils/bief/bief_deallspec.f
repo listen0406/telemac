@@ -2,7 +2,7 @@
                      SUBROUTINE BIEF_DEALLSPEC
 !                    *************************
 !
-     &(SPEC)
+     &(SPEC,NSPE)
 !
 !***********************************************************************
 ! BIEF   V8P0
@@ -17,14 +17,16 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| SPEC           |<->| STRUCTURE TO BE DEALLOCATED
+!| NSPE           |<--| NUMBER OF TOMAWAC SPECTRA IN FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_ARTEMIS
+      USE BIEF_DEF
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(SPECTRUM)   , INTENT(INOUT)        :: SPEC
+      INTEGER NSPE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -32,7 +34,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DO I=1,NSPEC
+      DO I=1,NSPE
          DEALLOCATE(SPEC%ADR(I)%SOUTER)
          NULLIFY(SPEC%ADR(I)%SOUTER)
       ENDDO
