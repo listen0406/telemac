@@ -10,6 +10,7 @@
 from __future__ import print_function
 from telapy.tools.polygon import is_in_polygon
 from telapy.api.api_module import ApiModule
+from utils.exceptions import TelemacException
 import os
 import numpy as np
 
@@ -20,7 +21,7 @@ class Telemac2d(ApiModule):
 
     def __new__(cls, *args, **kwargs):
         if cls._instanciated:
-            raise Exception("a Telemac2d instance already exists")
+            raise TelemacException("a Telemac2d instance already exists")
         instance = ApiModule.__new__(cls)
         cls._instanciated = True
         return instance

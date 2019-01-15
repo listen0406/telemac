@@ -6,6 +6,7 @@ from __future__ import print_function
 from copy import deepcopy
 # ~~> dependencies towards other mtlplots
 from utils.parser_strings import parse_array_paires
+from utils.exceptions import TelemacException
 import numpy as np
 import mayavi
 from mayavi import mlab
@@ -208,8 +209,9 @@ def map_deco_default(deco_user, default):
                 if len(pairs) == 2:
                     pairs.extend([(0., 0.), (0., 0.)])
                 elif len(pairs) != 4:
-                    raise Exception('... could not interprete roi ({}): '
-                                    '{}'.format(upar[key], pairs))
+                    raise TelemacException(\
+                            '... could not interprete roi ({}): '
+                            '{}'.format(upar[key], pairs))
                 upar[key] = pairs
 
     return mpar, upar

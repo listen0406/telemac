@@ -15,6 +15,7 @@ r"""@author TELEMAC-MASCARET Consortium
 #        allows for <root> and <version> to change
 from os import path, mkdir, listdir
 from utils.files import copy_file
+from utils.exceptions import TelemacException
 from postel.parser_output import get_latest_output_files
 
 ###############################################################################
@@ -35,7 +36,7 @@ def get_xml_keys(xml, todo):
         else:
             done[key] = xml.attrib[key]
     if xcpt != []:
-        raise Exception(xcpt)  # raise full report
+        raise TelemacException(xcpt)  # raise full report
     for key in xml.keys():
         if key not in done:
             done[key] = xml.attrib[key]

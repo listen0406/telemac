@@ -6,6 +6,7 @@ r"""@author TELEMAC-MASCARET Consortium
 """
 from formats.telemac_file import TelemacFile
 from utils.parser_strings import parse_array_frame, parse_array_point
+from utils.exceptions import TelemacException
 from formats.parser_selafin import subset_variables_slf, get_value_history,\
                                    get_value_polyline, get_value_polyplan
 from pretel.meshes import xys_locate_mesh, slice_mesh
@@ -109,7 +110,7 @@ class CastTelemacFile(TelemacFile):
         zpo = []
         for xyi, zpi in parse_array_point(what_points, self.nplan):
             if xyi == []:
-                raise Exception(\
+                raise TelemacException(\
                     '... I could not find anything to extract in "{}" '
                     'as support for '
                     'the cross section.'.format(what_points["extract"].strip()))
@@ -167,7 +168,7 @@ class CastTelemacFile(TelemacFile):
         zpo = []
         for xyi, zpi in parse_array_point(what_points, self.nplan):
             if xyi == []:
-                raise Exception(\
+                raise TelemacException(\
                      '... I could not find anything to extract in "{}" as'
                      'support for the cross section.'\
                      .format(what_points["extract"].strip()))
@@ -258,7 +259,7 @@ class CastTelemacFile(TelemacFile):
             if 'SURFACE LIBRE' in vname:
                 vrs = subset_variables_slf('SURFACE LIBRE', self.varnames)
         if vrs == []:
-            raise Exception(\
+            raise TelemacException(\
                '... Could not find [\'ELEVATION\'] or [\'COTE Z\'] in {} \n   '
                '+> Your file may not be a 3D file (?)'\
                .format(repr(self.varnames)))

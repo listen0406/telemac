@@ -10,7 +10,7 @@ r"""@author TELEMAC-MASCARET Consortium
 #
 from copy import deepcopy
 from vvytel.telemac_xml_tools import get_xml_keys
-from utils.messages import filter_message
+from utils.exceptions import TelemacException
 ###############################################################################
 class Groups(object):
     """
@@ -70,16 +70,12 @@ class Groups(object):
         Adds group to rank.
         """
         tasks = deepcopy(self.availkeys)
-        try:
-            self.tasks = get_xml_keys(group, tasks)
-        except Exception as excpt:
-            raise Exception([filter_message({'name': 'GROUP::add_group'},
-                                            excpt, self.bypass)])
+        self.tasks = get_xml_keys(group, tasks)
         self.active['xref'] = self.tasks["xref"]
         if self.tasks["xref"] in self.dids[self.active['type']]:
-            raise Exception([{'name': 'GROUP::add_group',
-                              'msg': 'you are getting me confused, this xref '\
-                                     'already exists: ' + self.tasks["xref"]}])
+            raise TelemacException(\
+                   'you are getting me confused, this xref '
+                   'already exists: ' + self.tasks["xref"])
         self.dids[self.active['type']].update({self.tasks["xref"]: self.tasks})
 ###############################################################################
     def update(self, cfgname):
@@ -99,11 +95,7 @@ class Groups(object):
         for k in self.avaylkeys:
             subtasks.update({k: self.avaylkeys[k]})
         # ~~> reset from layer
-        try:
-            subtasks = get_xml_keys(layer, subtasks)
-        except Exception as excpt:
-            raise Exception([filter_message({'name': 'GROUP::add_sub_task'},
-                                            excpt, self.bypass)])
+        subtasks = get_xml_keys(layer, subtasks)
         # ~~> filling-in remaining gaps
         subtasks = self.distribute_deco(subtasks)
         for k in subtasks:

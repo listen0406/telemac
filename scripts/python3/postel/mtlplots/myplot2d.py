@@ -10,6 +10,7 @@ from postel.mtlplots.title import Title
 from postel.mtlplots.axes import Axes
 from postel.mtlplots.color_bar import ColorBar
 from utils.parser_strings import parse_array_frame, parse_array_paires
+from utils.exceptions import TelemacException
 import numpy as np
 import matplotlib as mpl
 import matplotlib.tri as tri
@@ -178,7 +179,7 @@ def map_deco_default(deco_user, default):
                         err = '... I did not know {} for key: {}. '\
                                 'Could be an acceptable type'.format(\
                             str(type(mpl.rcParams[key])), key)
-                        raise Exception(err)
+                        raise TelemacException(err)
                 elif isinstance(mpl.rcParams[key], bool):
                     mpar[key] = (upar[key].lower() == 'true')
                     del upar[key]
@@ -201,7 +202,7 @@ def map_deco_default(deco_user, default):
                     err = '... I did not know {} for key: {}. '\
                             'Could be an acceptable type'.format(\
                             str(type(mpl.rcParams[key])), key)
-                    raise Exception(err)
+                    raise TelemacException(err)
         elif key == "dpi":
             if upar[key] != '':
                 mpar.update({'savefig.dpi': int(upar[key])})
@@ -218,8 +219,9 @@ def map_deco_default(deco_user, default):
                 if len(pairs) == 2:
                     pairs.extend([(0., 0.), (0., 0.)])
                 elif len(pairs) != 4:
-                    raise Exception('... could not interprete roi ({}): '
-                                    '{}'.format(upar[key], pairs))
+                    raise TelemacException(\
+                            '... could not interprete roi ({}): '
+                            '{}'.format(upar[key], pairs))
                 upar[key] = pairs
 
     return mpar, upar

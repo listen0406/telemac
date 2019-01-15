@@ -6,8 +6,8 @@ r"""@author TELEMAC-MASCARET Consortium
 """
 import sys
 from os import path, chdir, system
-from utils.messages import filter_message
 from utils.files import create_directories
+from utils.exceptions import TelemacException
 from shutil import copy
 from argparse import Namespace
 from execution.parser_mascaret import scan_xcas
@@ -29,21 +29,15 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
     # ~~ Step 1. Common checks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     #
     #    - keys
-    try:
-        target_file = do.add_action(action, rank)
-        report.update({\
-             'xref': do.active['xref'],
-             'updt': False,
-             'fail': False,
-             'warn': False,
-             'rank': do.active['rank'],
-             'value': 0,
-             'title': 'This was ignored'})
-    except Exception as excpt:
-        xcpt.append(filter_message({\
-             'name': 'run_xml',
-             'msg': 'add todo to the list'}, excpt, bypass))
-        return None, None
+    target_file = do.add_action(action, rank)
+    report.update({\
+         'xref': do.active['xref'],
+         'updt': False,
+         'fail': False,
+         'warn': False,
+         'rank': do.active['rank'],
+         'value': 0,
+         'title': 'This was ignored'})
     #    - driving files
     one_found = False
     if path.isfile(path.join(do.active['path'], target_file)):
@@ -52,9 +46,8 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
         if path.isfile(path.join(ddir, target_file)):
             one_found = True
     if not one_found:
-        raise Exception([{\
-             'name': 'run_xml',
-             'msg': 'could not find your target file' + target_file}])
+        raise TelemacException(\
+             'Could not find your target file' + target_file)
     #    - configurations
     one_found = False
     for cfgname in xml_config:
@@ -71,13 +64,12 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
         else:
             one_found = True
     if not one_found:
-        raise Exception([{\
-             'name': 'run_xml',
-             'msg': 'could not find the specified configuration made up '\
-                    'of the following string(s) ' + do.active["config"] + \
-                    ' on your system.\n        ... do check action ' + \
-                    do.active['xref'] + ' within ' + \
-                    path.basename(xml_file)}])
+        raise TelemacException(\
+             'Could not find the specified configuration made up '
+             'of the following string(s) ' + do.active["config"] +
+             ' on your system.\n        ... do check action ' +
+             do.active['xref'] + ' within ' +
+             path.basename(xml_file))
     # ~~ Step 2. Loop over configurations ~~~~~~~~~~~~~~~~~~~~
     for cfgname in xml_config:
         cfg = xml_config[cfgname]['cfg']
@@ -110,12 +102,8 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
                         cfg['root'], 'builds', cfgname, 'bin',\
                         'mascaret'+cfg['SYSTEM']['sfx_exe'])+\
                         ' FichierCas.txt'
-                try:
-                    updated = system(mascaretexe)
-                except OSError as excpt:
-                    xcpt.append(filter_message({\
-                         'name': 'runmascaret',
-                         'msg': '    +> run'}, excpt, bypass))
+                # TODO: replace by normal run same as other modules
+                updated = system(mascaretexe)
         elif do.active["code"] in cfg['MODULES']:
             do.availacts = "translate;run;compile;princi"
             # ~~> Manage target_file and other inputs
@@ -131,7 +119,7 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
                     elif '=' in  iset:
                         key, val = iset.split('=')
                     else:
-                        raise Exception(\
+                        raise TelemacException(\
                           "Error in set {} should be syntax key[=:]val"\
                           .format(iset))
                     cas.set(key.strip(), val.strip(), convert=True)
@@ -157,10 +145,9 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
                         cas_file_plage = path.join(path.dirname(cas_file),
                                                    cas_file_plage)
                         if not path.isfile(cas_file_plage):
-                            raise Exception([{\
-                                 'name': 'run_cas',
-                                 'msg': 'missing coupling CAS file for {}: {}'\
-                                          .format(mod, cas_file_plage)}])
+                            raise TelemacException(\
+                                 'missing coupling CAS file for {}: {}'\
+                                 .format(mod, cas_file_plage))
                         # ~~> Read the DICO File
                         dico_file_plage = path.join(cfg['MODULES'][mod]['path'],
                                                     mod + '.dico')
@@ -189,13 +176,8 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
                 doable = do.availacts
             # ~~> Action type A. Translate the CAS file
             if "translate" in doable.split(';'):
-                try:
-                    # - exchange keywords between dictionaries
-                    do.translate_cas(cfg['REBUILD'])
-                except Exception as excpt:
-                    xcpt.append(filter_message({\
-                         'name': 'run_xml',
-                         'msg': '    +> translate'}, excpt, bypass))
+                # - exchange keywords between dictionaries
+                do.translate_cas(cfg['REBUILD'])
             # ~~> Action type B. Analysis of the CAS file
             # TODO:
             # - comparison with DEFAULT values of the DICTIONARY
@@ -216,13 +198,8 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
             # TODO: - comparison of subroutines between action items
             # ~~> Action type E. Running CAS files
             if "run" in doable.split(';'):
-                try:
-                    updated = do.run_cas(xml_config[cfgname]['options'],
-                                         cfg['REBUILD'])
-                except Exception as excpt:
-                    xcpt.append(filter_message({\
-                         'name': 'run_xml',
-                         'msg': '    +> run'}, excpt, bypass))
+                updated = do.run_cas(xml_config[cfgname]['options'],
+                                     cfg['REBUILD'])
         # ~~ Step 3b. Deals with execute launchers ~~~~~~~~~~~~~
         elif do.active["code"] == 'exec':
             do.availacts = "exec"
@@ -235,20 +212,14 @@ def xml_action(dicos, bypass, dc, do, rank, reports, xcpt, xml_child,
                 doable = do.availacts
             # ~~> Action type E. Running exec
             if "exec" in doable.split(';'):
-                try:
-                    # - simply run the exec as stated
-                    updated = do.run_command()
-                except Exception as excpt:
-                    xcpt.append(filter_message({\
-                         'name': 'run_xml::run_command',
-                         'msg': '    +> ' + do.active["do"]}, excpt, bypass))
+                # - simply run the exec as stated
+                updated = do.run_command()
     if updated:
         report.update({'updt': updated, 'title': 'My work is done'})
     if xcpt != []:
-        raise Exception({\
-              'name': 'run_xml',
-              'msg': 'looking at actions in xml_file: ' + xml_file,
-              'tree': xcpt})
+        raise TelemacException(\
+              'looking at actions in xml_file: ' + xml_file+
+              str(xcpt))
     one_found = False
     for i in range(len(reports)):
         # /!\ You are sure there is one xref (?)

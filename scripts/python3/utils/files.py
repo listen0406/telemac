@@ -31,13 +31,13 @@ from __future__ import print_function
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-import sys
 import shutil
 import time
 import difflib
 import codecs
 from os import path, walk, mkdir, getcwd, chdir, remove, rmdir, listdir,\
                     stat, makedirs
+from utils.exceptions import TelemacException
 try:
     from os import symlink
     SYMLINK_AVAIL = True
@@ -52,9 +52,7 @@ from urllib.request import urlopen
 from urllib.error import HTTPError
 
 # ~~> dependencies towards other modules
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))  # clever you !
 from utils.progressbar import ProgressBar
-from utils.messages import filter_message
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -305,10 +303,8 @@ def move_file(src, dest):
             try:
                 remove(path.join(dest, path.basename(src)))
             except BaseException as excpt:
-                raise Exception([filter_message({
-                    'name': 'move_file::remove',
-                    'msg': 'I could not remove your existing file: '+src},
-                                                excpt, True)])
+                raise TelemacException(\
+                    'I could not remove your existing file: '+src)
     if path.exists(src):
         try:
             shutil.move(src, dest)
@@ -317,11 +313,9 @@ def move_file(src, dest):
             try:
                 shutil.move(src, dest)
             except BaseException as excpt:
-                raise Exception([filter_message({\
-                   'name': 'move_file::shutil.move',
-                   'msg': 'I could not move your file: ' + src
-                          + '\n   ... maybe the detination exists?'},
-                                                excpt, True)])
+                raise TelemacException(\
+                   'I could not move your file: ' + src
+                   + '\n   ... maybe the detination exists?')
     return
 
 
@@ -342,10 +336,8 @@ def move_file2file(src, dest):
             try:
                 remove(dest)
             except BaseException as excpt:
-                raise Exception([filter_message({
-                    'name': 'move_file2file::remove',
-                    'msg': 'I could not remove your existing file: '+dest},
-                                                excpt, True)])
+                raise TelemacException(
+                    'I could not remove your existing file: '+dest)
     if path.exists(src):
         try:
             shutil.move(src, dest)
@@ -354,11 +346,9 @@ def move_file2file(src, dest):
             try:
                 shutil.move(src, dest)
             except BaseException as excpt:
-                raise Exception([filter_message({
-                    'name': 'move_file2file::shutil.move',
-                    'msg': 'I could not move your file: ' + src
-                           + '\n   ... maybe the detination exists?'},
-                                                excpt, True)])
+                raise TelemacException(
+                    'I could not move your file: ' + src
+                    + '\n   ... maybe the detination exists?')
     return
 
 
@@ -428,10 +418,9 @@ def match_safe(src, ex, safe, c_k):
                     try:
                         remove(path.join(dir_p, dest))
                     except Exception as excpt:
-                        raise Exception([filter_message({
-                            'name': 'match_safe::remove',
-                            'msg': 'I could not remove your existing file: '
-                                   + path.join(dir_p, dest)}, excpt, True)])
+                        raise TelemacException(
+                            'I could not remove your existing file: '
+                            + path.join(dir_p, dest))
                 continue
             exnames.append(path.join(dir_p, dest))
     if exnames == []:

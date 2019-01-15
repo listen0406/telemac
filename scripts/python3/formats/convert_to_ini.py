@@ -37,8 +37,8 @@ import sys
 from os import path
 import numpy as np
 # ~~> dependencies towards other pytel scripts
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -75,8 +75,9 @@ A script to map 2D or 3D outter model results stored in a SELAFIN file, onto the
 # ~~~~ slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     geo_file = options.args[0]
     if not path.exists(geo_file):
-        raise Exception('... the provided geo_file does not seem to exist: {}'
-                        '\n\n'.format(geo_file))
+        raise TelemacException(\
+            '... the provided geo_file does not seem to exist: {}'
+            '\n\n'.format(geo_file))
 
 # Find corresponding (x,y) in corresponding new mesh
     print('   +> getting hold of the GEO file and of its bathymetry')
@@ -89,8 +90,9 @@ A script to map 2D or 3D outter model results stored in a SELAFIN file, onto the
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     slf_file = options.args[1]
     if not path.exists(slf_file):
-        raise Exception('... the provided geo_file does not seem to exist: {}'
-                        '\n\n'.format(slf_file))
+        raise TelemacException(\
+            '... the provided geo_file does not seem to exist: {}'
+            '\n\n'.format(slf_file))
 
     slf = Selafin(slf_file)
     slf.set_kd_tree()

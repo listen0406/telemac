@@ -19,7 +19,7 @@ from ctypes import cdll
 import os
 from os import path
 from execution.telemac_cas import TelemacCas
-from utils.files import get_file_content
+from utils.exceptions import TelemacException
 from telapy.tools.decode_range import decode_range
 from importlib import reload
 from argparse import Namespace
@@ -139,12 +139,13 @@ class ApiModule(object):
             elif sys.platform.startswith('win'):
                 ext = 'dll'
             else:
-                raise Exception('Error: unsupported Operating System!')
-            raise Exception('Error: unable to load the dynamic library '
-                            + '_api.' + ext
-                            + '\nYou can check the environment variable:'
-                            + ' PYTHONPATH'
-                            + '\n'+str(execpt))
+                raise TelemacException('Error: unsupported Operating System!')
+            raise TelemacException(\
+                    'Error: unable to load the dynamic library '
+                    + '_api.' + ext
+                    + '\nYou can check the environment variable:'
+                    + ' PYTHONPATH'
+                    + '\n'+str(execpt))
         ApiModule._api = sys.modules['_api']
         self.api_inter = ApiModule._api.api_interface
 
@@ -364,7 +365,8 @@ class ApiModule(object):
         disharges and water levels as indicated by the steering file
         """
         if self._initstate == 0:
-            raise Exception('Error: the object is not a Telemac 2D instance')
+            raise TelemacException(\
+                    'Error: the object is not a Telemac 2D instance')
         else:
             # run_allocation
             self.logger.debug('%d: beginning run_allocation', self.rank)
@@ -381,7 +383,7 @@ class ApiModule(object):
         Run one time step
         """
         if self._initstate != 2:
-            raise Exception('Error: the initial conditions are not set\n\
+            raise TelemacException('Error: the initial conditions are not set\n\
                        Use init_state_default first')
         else:
             self._error = self.run_timestep(self.my_id)
@@ -585,15 +587,18 @@ class ApiModule(object):
         if not global_num or not self.parallel_run:
             if ndim >= 1:
                 if not 0 <= i < dim1:
-                    raise Exception("i=%i is not within [0,%i]" % (i, dim1))
+                    raise TelemacException(\
+                            "i=%i is not within [0,%i]" % (i, dim1))
 
             if ndim >= 2:
                 if not 0 <= j < dim2:
-                    raise Exception("j=%i is not within [0,%i]" % (j, dim2))
+                    raise TelemacException(\
+                            "j=%i is not within [0,%i]" % (j, dim2))
 
             if ndim == 3:
                 if not 0 <= k < dim3:
-                    raise Exception("k=%i is not within [0,%i]" % (k, dim3))
+                    raise TelemacException(\
+                            "k=%i is not within [0,%i]" % (k, dim3))
 
         # Getting value depending on type
         if b"DOUBLE" in vartype:
@@ -611,7 +616,8 @@ class ApiModule(object):
             value, self._error = self.api_get_boolean(self.my_id, varname,
                                                       i+1, j+1, k+1)
         else:
-            raise Exception("Unknown data type %s for %s" % (vartype, varname))
+            raise TelemacException(\
+                    "Unknown data type %s for %s" % (vartype, varname))
 
         return value
 
@@ -634,7 +640,8 @@ class ApiModule(object):
 
         # Check readonly value
         if readonly:
-            raise Exception("Variable %s is readonly" % varname)
+            raise TelemacException(\
+                    "Variable %s is readonly" % varname)
 
         # Checking that index are within bound
         # Only doing that for local numbering and sequential runs
@@ -642,15 +649,18 @@ class ApiModule(object):
         if not global_num or not self.parallel_run:
             if ndim >= 1:
                 if not 0 <= i < dim1:
-                    raise Exception("i=%i is not within [0,%i]" % (i, dim1))
+                    raise TelemacException(\
+                            "i=%i is not within [0,%i]" % (i, dim1))
 
             if ndim >= 2:
                 if not 0 <= j < dim2:
-                    raise Exception("j=%i is not within [0,%i]" % (j, dim2))
+                    raise TelemacException(\
+                            "j=%i is not within [0,%i]" % (j, dim2))
 
             if ndim == 3:
                 if not 0 <= k < dim3:
-                    raise Exception("k=%i is not within [0,%i]" % (k, dim3))
+                    raise TelemacException(\
+                            "k=%i is not within [0,%i]" % (k, dim3))
 
         # Getting value depending on type
         if b"DOUBLE" in vartype:
@@ -669,7 +679,8 @@ class ApiModule(object):
             self._error = self.api_set_boolean(self.my_id, varname, value,
                                                i+1, j+1, k+1)
         else:
-            raise Exception("Unknown data type %s for %s" % (vartype, varname))
+            raise TelemacException(\
+                    "Unknown data type %s for %s" % (vartype, varname))
 
     def get_array(self, varname, block_index=0):
         """
@@ -683,8 +694,9 @@ class ApiModule(object):
                 self.get_var_type(varname)
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
         if not(b"DOUBLE" in var_type or b"INTEGER" in var_type):
-            raise Exception("get_array only works for integer and double"+\
-                            "arrays not for {}".format(var_type))
+            raise TelemacException(\
+                    "get_array only works for integer and double"+\
+                    "arrays not for {}".format(var_type))
 
         if ndim == 1:
             # Initialising array
@@ -697,7 +709,8 @@ class ApiModule(object):
         elif ndim == 2:
             if b"DOUBLE_BLOCK" in var_type:
                 res = np.zeros(dim2, dtype=np.float64)
-                self.api_get_double_array(self.my_id, varname, res, dim2, block_index=block_index+1)
+                self.api_get_double_array(self.my_id, varname, res, dim2,
+                                          block_index=block_index+1)
             elif b"DOUBLE" in var_type:
                 res = np.zeros((dim1*dim2), dtype=np.float64)
                 self.api_get_double_array(self.my_id, varname, res, dim1*dim2)
@@ -716,8 +729,9 @@ class ApiModule(object):
                                            dim1*dim2*dim3)
             res = res.reshape((dim1, dim2, dim3))
         else:
-            raise Exception("Getting array of a 0d variable!!\n\
-                             Use basic get instead")
+            raise TelemacException(\
+                    "Getting array of a 0d variable!!\n\
+                    Use basic get instead")
 
         return res
 
@@ -732,14 +746,16 @@ class ApiModule(object):
                 self.get_var_type(varname)
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
         if not(b"DOUBLE" in var_type or b"INTEGER" in var_type):
-            raise Exception("get_array only works for integer and double"+\
-                            "arrays not for {}".format(var_type))
+            raise TelemacException(\
+                    "get_array only works for integer and double"+\
+                    "arrays not for {}".format(var_type))
 
         if ndim == 1:
             # Checking shape
             if values.shape != (dim1,):
-                raise Exception("Error in shape of values is %s should be %s"
-                                % (str(values.shape), str((dim1,))))
+                raise TelemacException(\
+                        "Error in shape of values is %s should be %s"
+                        % (str(values.shape), str((dim1,))))
             if b'DOUBLE' in var_type:
                 self.api_set_double_array(self.my_id, varname, values, dim1)
             else:
@@ -747,8 +763,9 @@ class ApiModule(object):
         elif ndim == 2:
             # Checking shape
             if values.shape != (dim1, dim2):
-                raise Exception("Error in shape of values is %s should be %s"
-                                % (str(values.shape), str((dim1, dim2))))
+                raise TelemacException(\
+                        "Error in shape of values is %s should be %s"
+                        % (str(values.shape), str((dim1, dim2))))
             tmp = values.reshape(dim1*dim2)
             if b'DOUBLE' in var_type:
                 self.api_set_double_array(self.my_id, varname, tmp, dim1*dim2)
@@ -757,8 +774,9 @@ class ApiModule(object):
         elif ndim == 3:
             # Checking shape
             if values.shape != (dim1, dim2, dim3):
-                raise Exception("Error in shape of values is %s should be %s"
-                                % (str(values.shape), str((dim1, dim2, dim3))))
+                raise TelemacException(\
+                        "Error in shape of values is %s should be %s"
+                        % (str(values.shape), str((dim1, dim2, dim3))))
             tmp = values.reshape(dim1*dim2*dim3)
             if b'DOUBLE' in var_type:
                 self.api_set_double_array(self.my_id, varname, tmp,
@@ -767,8 +785,9 @@ class ApiModule(object):
                 self.api_set_integer_array(self.my_id, varname, tmp,
                                            dim1*dim2*dim3)
         else:
-            raise Exception("Setting array of a 0d variable!!\n\
-                             Use basic set instead")
+            raise TelemacException(\
+                    "Setting array of a 0d variable!!\n\
+                    Use basic set instead")
 
     def get_on_polygon(self, varname, poly):
         """
@@ -794,7 +813,7 @@ class ApiModule(object):
                 points_in_poly.append(i)
 
         if points_in_poly == []:
-            raise Exception("No points are within the polygon")
+            raise TelemacException("No points are within the polygon")
         # Build the numpy array
         res = np.full((len(points_in_poly)),
                       self.get(varname, i=points_in_poly[0]))
@@ -841,7 +860,8 @@ class ApiModule(object):
         if ndim == 1:
             # Checking range
             if irange == "":
-                raise Exception("Missing range for first dimension")
+                raise TelemacException(\
+                        "Missing range for first dimension")
             # Decoding ranges
             my_irange = decode_range(irange)
 
@@ -854,9 +874,9 @@ class ApiModule(object):
         elif ndim == 2:
             # Checking range
             if irange == "":
-                raise Exception("Missing range for first dimension")
+                raise TelemacException("Missing range for first dimension")
             if jrange == "":
-                raise Exception("Missing range for second dimension")
+                raise TelemacException("Missing range for second dimension")
             # Decoding ranges
             my_irange = decode_range(irange)
             my_jrange = decode_range(jrange)
@@ -872,11 +892,11 @@ class ApiModule(object):
         elif ndim == 3:
             # Checking range
             if irange == "":
-                raise Exception("Missing range for first dimension")
+                raise TelemacException("Missing range for first dimension")
             if jrange == "":
-                raise Exception("Missing range for second dimension")
+                raise TelemacException("Missing range for second dimension")
             if krange == "":
-                raise Exception("Missing range for third dimension")
+                raise TelemacException("Missing range for third dimension")
             # Decoding ranges
             my_irange = decode_range(irange)
             my_jrange = decode_range(jrange)
@@ -893,8 +913,9 @@ class ApiModule(object):
                         res[i, j, k] = self.get(varname, i=val_i,
                                                 j=val_j, k=val_k)
         else:
-            raise Exception("Getting range of a 0d variable!!\n\
-                             Use basic set instead")
+            raise TelemacException(\
+                    "Getting range of a 0d variable!!\n\
+                    Use basic set instead")
 
         return res
 
@@ -913,7 +934,7 @@ class ApiModule(object):
         if ndim == 1:
             # Checking range
             if irange == "":
-                raise Exception("Missing range for first dimension")
+                raise TelemacException("Missing range for first dimension")
             # Decoding ranges
             my_irange = decode_range(irange)
 
@@ -924,9 +945,9 @@ class ApiModule(object):
         elif ndim == 2:
             # Checking range
             if irange == "":
-                raise Exception("Missing range for first dimension")
+                raise TelemacException("Missing range for first dimension")
             if jrange == "":
-                raise Exception("Missing range for second dimension")
+                raise TelemacException("Missing range for second dimension")
             # Decoding ranges
             my_irange = decode_range(irange)
             my_jrange = decode_range(jrange)
@@ -939,11 +960,11 @@ class ApiModule(object):
         elif ndim == 3:
             # Checking range
             if irange == "":
-                raise Exception("Missing range for first dimension")
+                raise TelemacException("Missing range for first dimension")
             if jrange == "":
-                raise Exception("Missing range for second dimension")
+                raise TelemacException("Missing range for second dimension")
             if krange == "":
-                raise Exception("Missing range for third dimension")
+                raise TelemacException("Missing range for third dimension")
             # Decoding ranges
             my_irange = decode_range(irange)
             my_jrange = decode_range(jrange)
@@ -956,7 +977,7 @@ class ApiModule(object):
                         self.set(varname, value, i=val_i,
                                  j=val_j, k=val_k)
         else:
-            raise Exception("Setting range of a 0d variable!!\n\
+            raise TelemacException("Setting range of a 0d variable!!\n\
                              Use basic set instead")
 
     def get_error_message(self):

@@ -61,7 +61,7 @@
       <v2 vars=":map" target="f2d_stoker.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-              fail="checkval(v3,[ 2e-5,2e-5,5e-6,1e-6, 5e-6, 0.4, 5e-5, 0.002])" />
+              fail="checkval(v3,[ 1e-6,1e-6,1e-6,1e-6,1e-6,0.01,2e-6,1e-6])" />
    </cast>
    
    <cast xref="parall" config="oneofall" time="[-1]" type="2d:">
@@ -69,7 +69,7 @@
       <v5 vars=":map" target="vnv_stoker_2:T2DRES" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,2e-6,1e-6])" />
+         fail="checkval(v6,[2e-5,2e-5,5e-6,1e-6, 5e-6, 0.4, 5e-5, 0.002])" />
    </cast>
    <cast xref="cas-vnv_stoker-exact-VF" config="oneofall" time="[-1]" type="2d:">
       <v10 vars="water depth:map" target="vnv_stoker_1:T2DRES" />

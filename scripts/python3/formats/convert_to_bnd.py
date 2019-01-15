@@ -22,12 +22,11 @@ from __future__ import print_function
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-import sys
 from os import path
 import numpy as np
 # ~~> dependencies towards other pytel scripts
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 from formats.selafin import Selafin
 from formats.conlim import Conlim
 from formats.parser_selafin import subset_variables_slf, get_value_history_slf
@@ -67,11 +66,13 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file):
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ cli+slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if not path.exists(cli_file):
-        raise Exception('... the provided cli_file does not seem to exist:'
-                        ' {}\n\n'.format(cli_file))
+        raise TelemacException(\
+             '... the provided cli_file does not seem to exist:'
+             ' {}\n\n'.format(cli_file))
     if not path.exists(geo_file):
-        raise Exception('... the provided geo_file does not seem to exist: '
-                        '{}\n\n'.format(geo_file))
+        raise TelemacException(\
+            '... the provided geo_file does not seem to exist: '
+            '{}\n\n'.format(geo_file))
 
     # Read the new CLI file to get boundary node numbers
     print('   +> getting hold of the Conlim file and of its liquid boundaries')
@@ -89,8 +90,9 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file):
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if not path.exists(slf_file):
-        raise Exception('... the provided slf_file does not seem to exist: '
-                        '{}\n\n'.format(slf_file))
+        raise TelemacException(\
+               '... the provided slf_file does not seem to exist: '
+               '{}\n\n'.format(slf_file))
     slf = Selafin(slf_file)
     slf.set_kd_tree()
     slf.set_mpl_tri()

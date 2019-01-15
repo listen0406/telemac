@@ -11,7 +11,7 @@ try:
 except ImportError:
     from fractions import gcd
 from argparse import Namespace
-from utils.messages import filter_message
+from utils.exceptions import TelemacException
 from vvytel.telemac_xml_tools import find_targets
 ####
 # Import below not used but must be kept for XML calls
@@ -30,64 +30,37 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
     cast.active['type'] = type_cast
     casting = xml_child
     # ~~ Step 1. Common check for keys ~~~~~~~~~~~~~~~~~~~~~~~~
-    try:
-        cast.add_cast(casting, rank)
-        report.update({\
-                'xref': cast.tasks['xref'],
-                'updt': False,
-                'rank': cast.tasks['rank']})
-    except Exception as excpt:
-        xcpt.append(filter_message({\
-             'name': 'run_xml',
-             'msg': 'add extract object to the list'}, excpt, bypass))
-        return None, None, None
+    cast.add_cast(casting, rank)
+    report.update({\
+            'xref': cast.tasks['xref'],
+            'updt': False,
+            'rank': cast.tasks['rank']})
     # ~~ Step 2. Python code ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if len(casting.findall("python")) > 1:
-        raise Exception([{\
-            'name': 'run_xml',
-            'msg': 'you can only have one python key in cast referenced: '+\
-                     cast.tasks["xref"]}])
+        raise TelemacException(\
+            'You can only have one python key in cast referenced: '+\
+            cast.tasks["xref"])
     if len(casting.findall("python")) > 0:
         code = casting.findall("python")[0]
-        try:
-            cast.add_python_task(code)
-        except Exception as excpt:
-            xcpt.append(filter_message({\
-                 'name': 'run_xml',
-                 'msg': 'add python code to the list'}, excpt, bypass))
-            return None, None, None
+        cast.add_python_task(code)
     # ~~ Step 3. Return statement ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if len(casting.findall("return")) > 1:
-        raise Exception([{\
-            'name': 'run_xml',
-            'msg': 'you can only have one return key in cast referenced: '+\
-                     cast.tasks["xref"]}])
+        raise TelemacException(\
+            'you can only have one return key in cast referenced: '+\
+            cast.tasks["xref"])
     if len(casting.findall("return")) > 0:
         code = casting.findall("return")[0]
-        try:
-            cast.add_return_task(code)
-        except Exception as excpt:
-            xcpt.append(filter_message({\
-                 'name': 'run_xml',
-                 'msg': 'add return statement to the list'}, excpt, bypass))
-            return None, None, None
+        cast.add_return_task(code)
     # ~~ Step 2. Variables ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     for vari in casting.getchildren():
         if vari.tag in ['python', 'return']:
             continue
         if vari.tag in cast.tasks:
-            raise Exception([{\
-                 'name': 'run_xml',
-                 'msg': 'The variable {} is cast more than once in {}'\
-                          .format(vari.tag, cast.tasks["xref"])}])
-        try:
-            index, namex = cast.add_variable_task(vari, vari.tag)
-            target = cast.tasks[namex][index]["target"]
-        except Exception as excpt:
-            xcpt.append(filter_message({\
-                  'name': 'run_xml',
-                  'msg': 'add variable to the list'}, excpt, bypass))
-            continue  # bypass the rest of the for loop
+            raise TelemacException(\
+                 'The variable {} is cast more than once in {}'\
+                 .format(vari.tag, cast.tasks["xref"]))
+        index, namex = cast.add_variable_task(vari, vari.tag)
+        target = cast.tasks[namex][index]["target"]
         # ~~> just casting, no specific targets
         if target == '':
             cast.tasks[namex][index].update({\
@@ -106,10 +79,9 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
                 xdid = did
         if xdid != '':
             if src not in caster.obdata.keys():
-                raise Exception([{\
-                     'name': 'run_xml',
-                     'msg': 'did not already cast variable ' + src + \
-                              ' wihtin ' + xref}])
+                raise TelemacException(\
+                     'Did not already cast variable ' + src + \
+                     ' wihtin ' + xref)
             layers = {}
             for cfgname in xml_config:
                 # TODO: maybe you do not need xref
@@ -135,11 +107,10 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
                                         target)], '', tmp]})
                     cast.target_sub_task(findlayer, index, namex)
                 else:
-                    raise Exception([{\
-                      'name': 'run_xml',\
-                       'msg': 'could not find reference to extract the cast: '+\
-                              target + ' where '+\
-                              cast.tasks[namex][index]["where"]}])
+                    raise TelemacException(\
+                       'Could not find reference to extract the cast: '+\
+                       target + ' where '+\
+                       cast.tasks[namex][index]["where"])
             elif path.exists(path.join(save.path, target)):
                 findlayer = {}
                 tmp = path.splitext(path.basename(target))[1].lower()[1:]
@@ -163,10 +134,9 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
                 if findlayer != []:
                     layers.update({cfgname: findlayer})
             if one_found and layers == {}:
-                raise Exception([{\
-                     'name': 'run_xml',
-                     'msg': 'could not find reference to cast the '\
-                              'action: {}:{}'.format(xref, src)}])
+                raise TelemacException(\
+                     'Could not find reference to cast the '\
+                     'action: {}:{}'.format(xref, src))
             else:
                 cast.target_sub_task(layers, index, namex)
             continue  # try finding the next variable
@@ -181,10 +151,9 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
                               '', tmp]})
                     cast.target_sub_task(findlayer, index, namex)
                 else:
-                    raise Exception([{\
-                      'name': 'run_xml',
-                      'msg': 'could not find reference to extract the cast: '+\
-                                 target + ' where ' + cast.tasks["where"]}])
+                    raise TelemacException(\
+                      'could not find reference to extract the cast: '+\
+                      target + ' where ' + cast.tasks["where"])
             elif path.exists(path.join(cast.path, target)):
                 findlayer = {}
                 tmp = path.splitext(path.basename(target))[1].lower()[1:]
@@ -193,15 +162,13 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
                         [[path.join(cast.path, target)], '', tmp]})
                 cast.target_sub_task(findlayer, index, namex)
             else:
-                raise Exception([{\
-                    'name': 'run_xml',
-                    'msg': 'could not find reference to cast: ' + target}])
+                raise TelemacException(\
+                    'Could not find reference to cast: ' + target)
     cast.update(cast.tasks)
     if xcpt != []:
-        raise Exception({\
-             'name': 'run_xml',
-             'msg': 'looking at casting in xml_file: ' + xml_file,
-             'tree': xcpt})
+        raise TelemacException(\
+             'Looking at casting in xml_file: ' + xml_file+
+             str(xcpt))
     # ~~ Matrix distribution by casting types ~~~~~~~~~~~~~~~~~~~~
     # /!\ you can only have one of them per variable
     xref = cast.tasks['xref']
@@ -211,15 +178,13 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
     xvars = ''
     for var in task["vars"]:
         if task['config'] == 'together':
-            raise Exception([{\
-                'name': 'run_xml',
-                'msg': 'could not have more than one configuration at '\
-                         'a time for casting: ' + var['xref']}])
+            raise TelemacException(\
+                'Could not have more than one configuration at '
+                'a time for casting: ' + var['xref'])
         elif task['config'] == 'distinct':
-            raise Exception([{\
-                'name': 'run_xml',
-                'msg': 'could not have more than one configuration at a '\
-                         'time for casting: ' + var['xref']}])
+            raise TelemacException(\
+                'Could not have more than one configuration at a '
+                'time for casting: ' + var['xref'])
         elif task['config'] == 'oneofall':
             xys = []
             if var['file_name'] != {}:
@@ -271,20 +236,18 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
                     res = eval(var["vars"], globals(), local_space)
                     # The returned value should be a tuple
                     if type(res) != type(()):
-                        raise Exception([{\
-                            'name': 'run_xml',\
-                            'msg': 'The result of the function ' + \
-                            var["vars"] + ' for ' + cast.tasks["xref"] + \
-                            ' should be a tuple 4 arguments: '\
-                            'time,names,support,values'}])
+                        raise TelemacException(\
+                            'The result of the function ' +
+                            var["vars"] + ' for ' + cast.tasks["xref"] +
+                            ' should be a tuple 4 arguments: '
+                            'time,names,support,values')
                     # The return value should be of dimension 4
                     if len(res) != 4:
-                        raise Exception([{\
-                            'name': 'run_xml',\
-                            'msg': 'The result of the function ' + var["vars"]+\
-                            ' for ' + cast.tasks["xref"] + \
-                            ' should have 4 arguments: '\
-                            'time,names,support,values'}])
+                        raise TelemacException(\
+                            'The result of the function ' + var["vars"]+
+                            ' for ' + cast.tasks["xref"] +
+                            ' should have 4 arguments: '
+                            'time,names,support,values')
                     time, names, support, values = res
                     caster.set(var['xref'], Namespace(**{\
                             'support': support,
@@ -312,18 +275,16 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
                 # if epsilon was reached then we crash
                 if var in ['fail'] and res:
                     # only one item here
-                    raise Exception([{\
-                        'name':'run_xml',
-                        'msg':'Epsilon was reached for the test case with "'\
-                                + cast.tasks['return'][var] + '"'}])
+                    raise TelemacException(\
+                        'Epsilon was reached for the test case with "'
+                        + cast.tasks['return'][var] + '"')
             else:
                 report.update({var: cast.tasks['return'][var]})
         report.update({'title': cast.tasks['return']['fail']})
     if xcpt != []:
-        raise Exception({\
-            'name': 'run_xml',
-            'msg': 'looking at casting in xml_file: ' + xml_file,
-            'tree': xcpt})
+        raise TelemacException(\
+            'Looking at casting in xml_file: ' + xml_file+
+            str(xcpt))
     one_found = False
     for i in range(len(reports)):
         # /!\ You are sure there is one xref (?)

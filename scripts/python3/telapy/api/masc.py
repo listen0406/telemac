@@ -10,6 +10,7 @@ import logging
 import ctypes
 import os
 import sys
+from utils.exceptions import TelemacException
 
 
 class Mascaret(object):
@@ -781,21 +782,21 @@ class Mascaret(object):
         # Checking that index are within bound
         if ndim >= 1:
             if not 0 <= i < dim1:
-                raise Exception("i=%i is not within [0,%i]" % (i, dim1))
+                raise TelemacException("i=%i is not within [0,%i]" % (i, dim1))
             index_i = i + 1
         else:
             index_i = 0
 
         if ndim >= 2:
             if not 0 <= j < dim2:
-                raise Exception("j=%i is not within [0,%i]" % (i, dim2))
+                raise TelemacException("j=%i is not within [0,%i]" % (i, dim2))
             index_j = j + 1
         else:
             index_j = 0
 
         if ndim == 3:
             if not 0 <= k < dim3:
-                raise Exception("k=%i is not within [0,%i]" % (i, dim3))
+                raise TelemacException("k=%i is not within [0,%i]" % (i, dim3))
             index_k = k + 1
         else:
             index_k = 0
@@ -810,7 +811,8 @@ class Mascaret(object):
         elif "BOOL" in vartype:
             value = self.get_bool(varname, index_i, index_j, index_k)
         else:
-            raise Exception("Unknown data type %s for %s" % (vartype, varname))
+            raise TelemacException(\
+                    "Unknown data type %s for %s" % (vartype, varname))
 
         return value
 
@@ -829,25 +831,25 @@ class Mascaret(object):
 
         # Check readonly value
         if readonly != 0:
-            raise Exception("Variable %s is readonly" % varname)
+            raise TelemacException("Variable %s is readonly" % varname)
 
         # Checking that index are within bound
         if ndim >= 1:
             if not 0 <= i < dim1:
-                raise Exception("i=%i is not within [0,%i]" % (i, dim1))
+                raise TelemacException("i=%i is not within [0,%i]" % (i, dim1))
             index_i = i + 1
         else:
             index_i = 0
 
         if ndim >= 2:
             if not 0 <= j < dim2:
-                raise Exception("j=%i is not within [0,%i]" % (i, dim2))
+                raise TelemacException("j=%i is not within [0,%i]" % (i, dim2))
             index_j = j + 1
         else:
             index_j = 0
         if ndim == 3:
             if not 0 <= k < dim3:
-                raise Exception("k=%i is not within [0,%i]" % (i, dim3))
+                raise TelemacException("k=%i is not within [0,%i]" % (i, dim3))
             index_k = k + 1
         else:
             index_k = 0
@@ -862,4 +864,5 @@ class Mascaret(object):
         elif "BOOL" in vartype:
             self.set_bool(varname, value, index_i, index_j, index_k)
         else:
-            raise Exception("Unknown data type %s for %s" % (vartype, varname))
+            raise TelemacException(\
+                    "Unknown data type %s for %s" % (vartype, varname))

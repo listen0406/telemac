@@ -16,7 +16,23 @@ from execution.run import run_partition, run_code, run_recollection
 from utils.files import put_file_content, get_file_content, zipsortie, \
                         remove_directories
 from postel.parser_output import get_latest_output_files
+from utils.exceptions import TelemacException
 
+class StudyException(TelemacException):
+    """
+    Exception from Study class
+    """
+    def __init__(self, study, message):
+        """
+        init function
+
+        @param study (Study) Study object for which there was and error
+        @param message (String) The error message
+        """
+        string = "\n{} Study of {}:\n".format(\
+                study.code_name,
+                study.steering_file)
+        super().__init__(string+message)
 
 class Study(object):
     """
@@ -33,8 +49,8 @@ class Study(object):
                                          working directory
         """
         if not path.exists(steering_file):
-            raise Exception(\
-                 "Could not find your steering file {}".format(steering_file))
+            raise TelemacException(\
+              "Could not find your steering file :\n{}".format(steering_file))
         self.steering_file = steering_file
         self.case_dir = path.dirname(path.realpath(self.steering_file))
         self.working_dir = ''
@@ -54,8 +70,8 @@ class Study(object):
         self.dico_file = path.join(self.cfg['MODULES'][self.code_name]['path'],
                                    self.code_name+'.dico')
         if not path.exists(self.dico_file):
-            raise Exception(\
-                'could not find the dictionary file: {}'.format(self.dico_file))
+            raise StudyException(self,\
+                'Could not find the dictionary file: {}'.format(self.dico_file))
 
         # ~~> processing steegin file
         self.cas = TelemacCas(self.steering_file, self.dico_file)
@@ -85,10 +101,9 @@ class Study(object):
                                      cas_name_cpl)
 
             if not path.isfile(cas_name_cpl):
-                raise Exception([\
-                    {'name':'run_cas',
-                     'msg':'missing coupling CAS file for '+code+': '+\
-                           cas_name_cpl}])
+                raise StudyException(self,\
+                     'Missing coupling steering file for '+code+': '+\
+                           cas_name_cpl)
 
             # ~~ Read the coupled CAS File ~~~~~~~~~~~~~~~~~~~~~~~~~
             dico_file_plage = path.join(self.cfg['MODULES'][code]['path'],
@@ -153,13 +168,12 @@ class Study(object):
         if self.cfg['MPI'] != {}:
             ncsize = max(1, ncsize)
         elif ncsize > 1:
-            raise Exception([\
-             {'name':'run_cas',
-              'msg':'parallel inconsistency: ' \
-                '\n     +> you may be using an inappropriate configuration: '\
-                +self.cfgname+ \
-                '\n     +> or may be wishing for scalar mode while setting to '\
-                +str(ncsize)+' processors'}])
+            raise StudyException(\
+              '\nParallel inconsistency: ' \
+              '\n     +> you may be using an inappropriate configuration: '\
+              +self.cfgname+ \
+              '\n     +> or may be wishing for scalar mode while setting to '\
+              +str(ncsize)+' processors')
         if self.cfg['MPI'] == {}:
             ncsize = 0
         # ~~ Forces keyword if parallel ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -372,10 +386,7 @@ class Study(object):
         chdir(self.working_dir)
         print('\n\n'+self.run_cmd+'\n\n')
         # ~~> here you go run
-        if not run_code(self.run_cmd, self.sortie_file):
-            raise Exception([\
-                 {'name':'run_cas',
-                  'msg':'Did not seem to catch that error...'}])
+        run_code(self.run_cmd, self.sortie_file)
 
     def run_hpc_exe(self, options, job_id=''):
         """
@@ -410,10 +421,8 @@ class Study(object):
         put_file_content(stdin_file, stdin.split('\n'))
 
         # ~~> here you go run
-        if not run_code(hpccmd, sortie):
-            raise Exception([\
-                  {'name':'run_cas',
-                   'msg':'Did not seem to catch that error...'}])
+        run_code(hpccmd, sortie)
+
         job_id = get_file_content(sortie)[0].strip()
         print('... Your simulation ('+self.steering_file+\
               ') has been launched through the queue.\n')
@@ -512,10 +521,7 @@ class Study(object):
         put_file_content(stdin_file, stdin.split('\n'))
 
         # ~~> here you go run
-        if not run_code(hpccmd, sortie):
-            raise Exception([\
-                  {'name':'run_cas',
-                   'msg':'Did not seem to catch that error...'}])
+        run_code(hpccmd, sortie)
 
         job_id = get_file_content(sortie)[0].strip()
         print('... Your simulation ('+self.steering_file+\
@@ -543,9 +549,9 @@ class Study(object):
         #     - runcmd if options.hpc
         #     - cas_files[name]['run'] and cas_files[name]['sortie'] otherwise
         # update mpi command if necessary
-        if self.cfg['MPI'] != {}:
+        if self.cfg['MPI'] != {} or options.mpi:
             self.run_cmd = self.mpi_cmd.replace('<exename>', self.exe_name)
-        if self.cfg['HPC'] == {}:
+        if self.cfg['HPC'] == {} or options.mpi:
             self.run_local()
 
         # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -560,11 +566,10 @@ class Study(object):
         # Outputs ...
         #     > runcmd and put_file_content(stdinfile,)
         elif 'STDIN' not in self.cfg['HPC']:
-            raise Exception([\
-                  {'name':'run_cas',
-                   'msg':'\nI would need the key hpc_stdin in you '\
-                         'configuration so I can launch your simulation '\
-                         'on the HPC queue.'}])
+            raise StudyException(self,\
+                   '\nI would need the key hpc_stdin in you '\
+                   'configuration so I can launch your simulation '\
+                   'on the HPC queue.')
         elif 'EXCODE' in self.cfg['HPC']:
             self.run_hpc_exe(options)
         elif 'PYCODE' in self.cfg['HPC']:

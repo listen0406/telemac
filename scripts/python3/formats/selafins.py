@@ -11,6 +11,7 @@ import numpy as np
 # ~~> dependencies towards other pytel/modules
 from formats.selafin import Selafin
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 
 class Selafins(object):
     """
@@ -215,7 +216,7 @@ class Selafins(object):
                 pbar.finish()
             self.slf.fole['hook'].close()
         else:
-            raise Exception(\
+            raise TelemacException(\
                  "Does not know how to merge your files. Try either:\n"
                  "    + to make sure your files have the same time support"
                  "    + to make sure your files have the same variables")

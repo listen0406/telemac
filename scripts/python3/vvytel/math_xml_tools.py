@@ -6,7 +6,8 @@ Functions for validation that compare resultat and compute norms
 #
 #
 from __future__ import print_function
-from numpy import sqrt, zeros,shape
+from numpy import sqrt, zeros, shape
+from utils.exceptions import TelemacException
 ###############################################################################
 def mapdiff(a_1, a_2, notime=False, noname=False, relative=False):
     """
@@ -28,28 +29,27 @@ def mapdiff(a_1, a_2, notime=False, noname=False, relative=False):
     diff = zeros(a_2.values.shape, dtype=a_2.values.dtype)
     # With ntime = 1
     if a_1.values.shape != a_2.values.shape:
-        print("Error in files the two array do not have the same shape")
-        print("a_1 shape: " + repr(a_1.values.shape))
-        print("a_2 shape: " + repr(a_2.values.shape))
-        return None
+        raise TelemacException(\
+              "Error in files the two array do not have the same shape"\
+              " (ntimestep, nvar, npoin)\n"+
+              "a_1 shape: " + repr(a_1.values.shape) + "\n"
+              "a_2 shape: " + repr(a_2.values.shape))
     # Shape of the values should be (ntime,nvar,npoin)
     _, nvar, npoin = a_2.values.shape
     # Checking that it is the same variables in each files unless nonam is true
     if not noname:
         for ivar in range(nvar):
             if a_1.names[ivar][0:15] != a_2.names[ivar][0:15]:
-                raise Exception([{\
-                    'name': 'mapdiff',
-                    'msg': "Could not found '{}' from a_1 in a_2:\n{}".format( \
-                            a_1.names[ivar][0:16], a_2.names)}])
+                raise TelemacException(\
+                    "Could not found '{}' from a_1 in a_2:\n{}".format( \
+                    a_1.names[ivar][0:16], a_2.names))
     # Checking if we have the same time step
     if not notime:
         if abs(a_1.time[0] - a_2.time[0]) > 1e-6:
-            raise Exception([{\
-                'name': 'mapdiff',
-                'msg': 'The time of the two times are different \n' + \
-                        str(a_1.time[0]) + ' for a_1\n' + \
-                        str(a_2.time[0]) + ' for a_2'}])
+            raise TelemacException(\
+                'The time of the two times are different \n' + \
+                str(a_1.time[0]) + ' for a_1\n' + \
+                str(a_2.time[0]) + ' for a_2')
     # Making a_1-a_2 for each variable and each point
     # TODO: Optimize using numpy computation (remove loops)
     if relative:
@@ -119,8 +119,9 @@ def checkval(a_0, eps, norm='linf'):
         final_eps = [eps[0]] * nvar
     elif len(eps) != nvar:
         # Otherwise one mus be given for each variable
-        print("Error in length of espilon")
-        return False
+        raise TelemacException(\
+            "Error in length of espilon is {} should be {}"\
+            .format(len(eps), nvar))
     else:
         final_eps = eps
     print(" " * 8 + "~> Validation for time (in reference file):" + \

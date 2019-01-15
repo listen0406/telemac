@@ -12,6 +12,7 @@ from argparse import ArgumentParser
 # ~~> dependencies towards other modules
 from pretel.manip_selafin import scan, spec, chop, alter, merge, diff, \
                                  sample, subdivide, tesselate, calcs
+from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -424,8 +425,9 @@ def main():
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Case of UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     else:
-        raise Exception('\nDo not know what to do with '
-                        'this code name: {}'.format(code_name))
+        raise TelemacException(\
+                '\nDo not know what to do with '
+                'this code name: {}'.format(code_name))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

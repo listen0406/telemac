@@ -44,7 +44,7 @@ def get_partel_cmd(pbin, cfg, mpi_cmd):
                                                     .replace('<config>', pbin)
     # ~~> Default call to PARTEL
     execmd = path.join(pbin, 'partel'+cfg['SYSTEM']['sfx_exe']+\
-                                     ' < PARTEL.PAR >> <partel.log>')
+                                     ' < <partel.par> >> <partel.log>')
     # ~~> User defined call to PARTEL
     if cfg['PARTEL'] != {}:
         if 'EXEC' in cfg['PARTEL']:

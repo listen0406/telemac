@@ -21,6 +21,7 @@ import traceback
 # ~~> dependencies towards other modules
 from formats.selafin import Selafin
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 from scipy.io import netcdf
 
 try:
@@ -400,9 +401,10 @@ class Ecmwf(object):
             if ibar == result["size"]:
                 break
             if tries == 3:
-                raise Exception("    ... exhausted the number "
-                                "of download trials.\nYou may wish "
-                                "to attempt this again later.")
+                raise TelemacException(\
+                        "    ... exhausted the number "
+                        "of download trials.\nYou may wish "
+                        "to attempt this again later.")
             print("    ... trying to download the data once more ...")
             tries += 1
 
@@ -438,14 +440,14 @@ class Ecmwf(object):
             x_2 = float(x_2) + 360.0
         self.maskx = np.logical_and(float(x_1) <= x[0], x[0] <= float(x_2))
         if not np.any(self.maskx):
-            raise Exception(\
+            raise TelemacException(\
                     '... your spatial range seems out of bound:\n       '
                     'you asked for [ {}-{}], while x is:\n       {}'
                     '\n\n'.format(x_1, x_2, repr(x)))
 
         self.masky = np.logical_and(float(y_1) <= y.T[0], y.T[0] <= float(y_2))
         if not np.any(self.masky):
-            raise Exception(\
+            raise TelemacException(\
                     '... your spatial range seems out of bound:\n       '
                     'you asked for [ {}-{}], while x is:\n       {}'
                     '\n\n'.format(y_1, y_2, repr(y)))

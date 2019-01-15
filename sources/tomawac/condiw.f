@@ -2,8 +2,7 @@
                      SUBROUTINE CONDIW
 !                    *****************
 !
-     &( AT, TC1, TC2, TV1, TV2, TM1, TM2 ,
-     &  NVHMA,NVCOU,NVWIN, PART , U_TEL, V_TEL , H_TEL )
+     &( AT, PART, U_TEL, V_TEL, H_TEL )
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -73,16 +72,17 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, WAC_FILES, COUSTA,
-     &     UC, UC1, UC2, TEXMAB, TEXCOB, UNITCOB,
-     &     PHASCOB, PHASVEB, UV, UV1, UV2, VC, VC1, VC2, UNITMAB, VENT,
-     &     VENSTA, UNITVEB, VV, VV1, VV2, WACCOF,
-     &     WACCOB, WACCOF, WACVEB, WACVEF, WACMAF, WACMAB, ZM1, ZM2,
-     &     TEXVEB, SDEPTH, PHASMAB, NPTT, NPTFR, NBOR, NAMEH,
-     &     NAMEU, NAMEV, NAMEWX, NAMEWY, MAREE, INISPE,
-     &     DEPTH, INDIV, INDIM, INDIC, TRA01, NF, TETA1,
-     &     TETA2, SPRED1, SPRED2, XLAMDA, SIGMAB, SIGMAA, NPLAN,
-     &     HM0, GAMMA, FREMAX, FRABI, FPIC, FETCH, F,
+      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, NF, NPTFR, NBOR,  NPLAN,
+     &     UC, VC, UC1, VC1, UC2, VC2, UV, UV1, UV2, VV, VV1, VV2,
+     &     ZM1, ZM2, TC1, TC2, TV1, TV2, TM1, TM2 ,  
+     &     TEXMAB, TEXVEB, TEXCOB, UNITCOB, UNITMAB, UNITVEB,
+     &     PHASCOB, PHASVEB, PHASMAB, INDIV, INDIM, INDIC,
+     &     WAC_FILES, WACCOB, WACCOF, WACVEB, WACVEF, WACMAF, WACMAB,
+     &     NAMEH,  NAMEU, NAMEV, NAMEWX, NAMEWY,
+     &     NVHMA,NVCOU,NVWIN,
+     &     MAREE, COUSTA, VENSTA, VENT, SDEPTH, DEPTH,   
+     &     INISPE, TETA1, TETA2, SPRED1, SPRED2, XLAMDA, SIGMAB, SIGMAA,
+     &     HM0, GAMMA, FREMAX, FRABI, FPIC, FETCH, TRA01, F,
      &     ALPHIL, DZHDT, WAC_CPL_INIT
       USE INTERFACE_TOMAWAC, EX_CONDIW=> CONDIW
       USE BIEF
@@ -94,8 +94,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: PART
-      INTEGER, INTENT(INOUT)          :: NVHMA,NVCOU,NVWIN
-      DOUBLE PRECISION, INTENT(INOUT) :: AT,TC1,TC2,TV1,TV2,TM1,TM2
+      DOUBLE PRECISION, INTENT(INOUT) :: AT
       TYPE(BIEF_OBJ), INTENT(IN)      :: U_TEL,V_TEL,H_TEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -180,10 +179,10 @@
      &     WAC_FILES(WACMAB)%NAME(1:1).EQ.' ') THEN
           IF(WAC_FILES(WACCOF)%NAME.NE.' '.OR.
      &       WAC_FILES(WACCOB)%NAME.NE.' ') THEN
-            CALL ANAMAR
-          ENDIF
-          WRITE(LU,*)
+             CALL ANAMAR
+             WRITE(LU,*)
      &      '==> INITIALISATION OF TIDAL WATER LEVEL IN ANAMAR'
+          ENDIF
         ELSE
           IF(WAC_FILES(WACMAF)%NAME(1:1).NE.' ') THEN
             WRITE(LU,*) 'READING DEPTH IN FILE MAF'
@@ -233,7 +232,7 @@
      &                VC,NAMEV, 'VELOCITY V      M/S             ',2,
      &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
      &                NPOIN2, UL, FFORMAT, NBOR, NPTFR,
-     &                NPTT, INDIC, 'COURANT', TEXCOB, TROUVE)
+     &                INDIC, 'COURANT', TEXCOB, TROUVE)
         ENDIF
         CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
       ENDIF
@@ -272,7 +271,7 @@
      &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
      &                        'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
      &                  NPOIN2,UL, FFORMAT, NBOR, NPTFR,
-     &                  NPTT,INDIV,'WIND   ',TEXVEB,TROUVE)
+     &                  INDIV,'WIND   ',TEXVEB,TROUVE)
           ELSE
             CALL LECDOI(UV, NAMEWX,'WIND ALONG X    M/S             ',2,
      &                  VV, NAMEWY,'WIND ALONG Y    M/S             ',2,

@@ -15,6 +15,7 @@ import numpy as np
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from  matplotlib.lines import Line2D as matplotlib_lines_Line2D
+from utils.exceptions import TelemacException
 
 class Figure1D(Caster):
     """
@@ -129,7 +130,7 @@ class Figure1D(Caster):
         Caster.add(self, typl, what)
 
         if len(what['vars'].split(';')) > 1:
-            raise Exception(\
+            raise TelemacException(\
                     '... do not know support multiple variables anymore: ' + \
                     what['vars'])
 
@@ -224,8 +225,9 @@ class Figure1D(Caster):
 
         # ~~> unkonwn
         else:
-            raise Exception('... do not know how to draw to this format: '
-                            '{}'.format(typl))
+            raise TelemacException(\
+                    '... do not know how to draw to this format: '
+                    '{}'.format(typl))
 
         if self.lines is not None:
             self.axe.param_legend['legend']['val'] = self.lines

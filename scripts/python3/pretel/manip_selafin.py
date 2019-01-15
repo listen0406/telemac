@@ -14,6 +14,7 @@ from compilation.parser_fortran import clean_quotes
 from formats.parser_lqd import LQD
 from formats.parser_kenue import InS
 from utils.files import move_file
+from utils.exceptions import TelemacException
 from pretel.meshes import tessellate_poly
 from formats import convert_utm as utm
 
@@ -36,8 +37,8 @@ def scan(options):
     for slf_file in slf_files:
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
-            raise Exception('\nCould not find '
-                            'the file named: {}'.format(slf_file))
+            raise TelemacException(\
+                    '\nCould not find the file named: {}'.format(slf_file))
         print('\n\nScanning ' + path.basename(slf_file) + ' within ' + \
                 path.dirname(slf_file) + '\n'+'~'*72+'\n')
         vrs = options.xvars
@@ -61,8 +62,8 @@ def spec(options):
 
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
-            raise Exception('\nCould not find '
-                            'the file named: {}'.format(slf_file))
+            raise TelemacException(\
+                 '\nCould not find the file named: {}'.format(slf_file))
         print('\n\nScanning ' + path.basename(slf_file) + ' within ' + \
                 path.dirname(slf_file) + '\n'+'~'*72+'\n')
         vrs = options.xvars
@@ -85,15 +86,17 @@ def chop(options):
     if not options.freplace:
         if not options.parallel:
             if len(options.args) != 2:
-                raise Exception('\nThe code "chop" (without --replace) '
-                                'here requires 2 file names\n')
+                raise TelemacException(\
+                        '\nThe code "chop" (without --replace) '
+                        'here requires 2 file names\n')
             slf_files = [options.args[0]]
             out_file = options.args[1]
         else:
             if len(options.args) != 3:
-                raise Exception('\nThe code "chop" (without --replace) '
-                                'here requires 2 file names and '
-                                '1 file root name for the partition\n')
+                raise TelemacException(\
+                        '\nThe code "chop" (without --replace) '
+                        'here requires 2 file names and '
+                        '1 file root name for the partition\n')
             slf_files = [options.args[0]]
             root_file = options.args[1]
             out_file = options.args[2]
@@ -105,7 +108,7 @@ def chop(options):
 
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
-            raise Exception(\
+            raise TelemacException(\
                '\nCould not find the file named: {}'.format(slf_file))
         print('\n\nChoping ' + path.basename(slf_file) + ' within ' + \
                 path.dirname(slf_file) + '\n'+'~'*72+'\n')
@@ -133,15 +136,17 @@ def alter(options):
     if not options.freplace:
         if not options.parallel:
             if len(options.args) != 2:
-                raise Exception('\nThe code "alter" (without --replace) '
-                                'requires 2 file names\n')
+                raise TelemacException(\
+                        '\nThe code "alter" (without --replace) '
+                        'requires 2 file names\n')
             slf_files = [options.args[0]]
             out_file = options.args[1]
         else:
             if len(options.args) != 3:
-                raise Exception('\nThe code "alter" (without --replace) '
-                                'here requires 2 file names and '
-                                '1 file root name for the partition\n')
+                raise TelemacException(\
+                        '\nThe code "alter" (without --replace) '
+                        'here requires 2 file names and '
+                        '1 file root name for the partition\n')
             slf_files = [options.args[0]]
             root_file = options.args[1]
             out_file = options.args[2]
@@ -152,7 +157,7 @@ def alter(options):
     for slf_file in slf_files:
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
-            raise Exception(\
+            raise TelemacException(\
                 '\nCould not find the file named: {}'.format(slf_file))
         print('\n\nAltering ' + path.basename(slf_file) + ' within ' + \
                 path.dirname(slf_file) + '\n'+'~'*72+'\n')
@@ -223,9 +228,10 @@ def merge(options):
     root_file = None
     if not options.parallel:
         if len(options.args) < 3:
-            raise Exception('\nThe code "merge" requires '
-                            'at leat 2 file names, aside '
-                            'from the options\n')
+            raise TelemacException(\
+                    '\nThe code "merge" requires '
+                    'at leat 2 file names, aside '
+                    'from the options\n')
         slf_files = options.args[0:len(options.args)-1]
         out_file = options.args[len(options.args)-1]
 
@@ -235,17 +241,19 @@ def merge(options):
         for slf_file in slf_files:
             slf_file = path.realpath(slf_file)
             if not path.exists(slf_file):
-                raise Exception('\nCould not find '
-                                'the file named: {}'.format(slf_file))
+                raise TelemacException(\
+                        '\nCould not find '
+                        'the file named: {}'.format(slf_file))
             slfs.add(slf_file)
 
         slfs.put_content(out_file)
 
     else:
         if len(options.args) != 3:
-            raise Exception('\nThe code "merge" here requires '
-                            '2 file names and '
-                            '1 file root name for the partition\n')
+            raise TelemacException(\
+                    '\nThe code "merge" here requires '
+                    '2 file names and '
+                    '1 file root name for the partition\n')
         slf_file = options.args[0]
         root_file = options.args[1]
         out_file = options.args[2]
@@ -254,8 +262,9 @@ def merge(options):
                 + path.dirname(out_file) + '\n'+'~'*72+'\n')
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
-            raise Exception('\nCould not find '
-                            'the file named: {}'.format(slf_file))
+            raise TelemacException(\
+                    '\nCould not find '
+                    'the file named: {}'.format(slf_file))
 
         vrs = options.xvars
         if options.xvars != None:
@@ -292,8 +301,9 @@ def diff(options):
     diff between two serafin files
     """
     if len(options.args) < 2:
-        raise Exception('\nThe code "diff" uses a minimum of '
-                        '3 argumensts, aside from the options\n')
+        raise TelemacException(\
+                '\nThe code "diff" uses a minimum of '
+                '3 argumensts, aside from the options\n')
     slf_files = options.args[0:len(options.args)-1]
     out_file = options.args[len(options.args)-1]
 
@@ -303,8 +313,9 @@ def diff(options):
     for slf_file in slf_files:
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
-            raise Exception('\nCould not find '
-                            'the file named: {}'.format(slf_file))
+            raise TelemacException(\
+                    '\nCould not find '
+                    'the file named: {}'.format(slf_file))
         slfs.add(slf_file)
     slfs.put_content(out_file)
 
@@ -316,9 +327,10 @@ def sample(options):
     root_file = None
     if not options.parallel:
         if len(options.args) < 3:
-            raise Exception('\nThe code "sample" requires '
-                            'at least 2 file names and '
-                            'one series of node numbers\n')
+            raise TelemacException(\
+                    '\nThe code "sample" requires '
+                    'at least 2 file names and '
+                    'one series of node numbers\n')
         slf_file = options.args[0]
         out_file = options.args[1]
         nod_list = []
@@ -326,10 +338,11 @@ def sample(options):
             nod_list.append(int(nod))
     else:
         if len(options.args) != 4:
-            raise Exception('\nThe code "sample" here '
-                            'requires 2 file names, '
-                            '1 file root name for the partition and '
-                            '1 series of node numbers\n')
+            raise TelemacException(\
+                    '\nThe code "sample" here '
+                    'requires 2 file names, '
+                    '1 file root name for the partition and '
+                    '1 series of node numbers\n')
         slf_file = options.args[0]
         root_file = options.args[1]
         out_file = options.args[2]
@@ -339,8 +352,9 @@ def sample(options):
 
     slf_file = path.realpath(slf_file)
     if not path.exists(slf_file):
-        raise Exception('\nCould not find the file named: '
-                        '{}'.format(slf_file))
+        raise TelemacException(\
+                '\nCould not find the file named: '
+                '{}'.format(slf_file))
     print('\n\nSample ' + path.basename(slf_file) + ' within ' + \
             path.dirname(slf_file) + '\n'+'~'*72+'\n')
     vrs = options.xvars
@@ -360,22 +374,25 @@ def subdivide(options):
     """
     if not options.freplace:
         if len(options.args) != 2:
-            raise Exception('\nThe code "subdivide" '
-                            '(without --replace) here '
-                            'requires 2 file names\n')
+            raise TelemacException(\
+                    '\nThe code "subdivide" '
+                    '(without --replace) here '
+                    'requires 2 file names\n')
         slf_file = options.args[0]
         out_file = options.args[1]
     else:
         if len(options.args) != 1:
-            raise Exception('\nThe code "subdivide" (with --replace) '
-                            'here requires 1 file name at a time\n')
+            raise TelemacException(\
+                    '\nThe code "subdivide" (with --replace) '
+                    'here requires 1 file name at a time\n')
         slf_file = options.args[0]
         out_file = "subdivide-tmp.slf"
 
     slf_file = path.realpath(slf_file)
     if not path.exists(slf_file):
-        raise Exception('\nCould not find'
-                        ' the file named: {}'.format(slf_file))
+        raise TelemacException(\
+                '\nCould not find'
+                ' the file named: {}'.format(slf_file))
     print('\n\nSubdividing ' + path.basename(slf_file) + ' within ' + \
             path.dirname(slf_file) + '\n'+'~'*72+'\n')
     slf = SubSelafin(slf_file)
@@ -391,23 +408,26 @@ def tesselate(options):
     """
     if not options.freplace:
         if len(options.args) != 2:
-            raise Exception('\nThe code "tessellate" here '
-                            'requires one i2s/i3s file and '
-                            'one output slf file\n')
+            raise TelemacException(\
+                    '\nThe code "tessellate" here '
+                    'requires one i2s/i3s file and '
+                    'one output slf file\n')
         i3s_file = options.args[0]
         out_file = options.args[1]
     else:
         if len(options.args) != 1:
-            raise Exception('\nThe code "tessellate" here '
-                            'requires one i2s/i3s file\n')
+            raise TelemacException(\
+                    '\nThe code "tessellate" here '
+                    'requires one i2s/i3s file\n')
         i3s_file = options.args[0]
         head, _ = path.splitext(i3s_file)
         out_file = head+'.slf'
 
     i3s_file = path.realpath(i3s_file)
     if not path.exists(i3s_file):
-        raise Exception('\nCould not find '
-                        'the file named: {}'.format(i3s_file))
+        raise TelemacException(\
+                '\nCould not find '
+                'the file named: {}'.format(i3s_file))
 
     print('\n\nTessellating ' + path.basename(i3s_file) + ' within ' + \
             path.dirname(i3s_file) + '\n'+'~'*72+'\n')
@@ -477,21 +497,24 @@ def calcs(options, code_name):
     root_file = None
     if not options.parallel:
         if len(options.args) < 2:
-            raise Exception('\nThe code "calcs" requires 2 file names\n')
+            raise TelemacException(\
+                    '\nThe code "calcs" requires 2 file names\n')
         slf_file = options.args[0]
         out_file = options.args[1]
     else:
         if len(options.args) != 3:
-            raise Exception('\nThe code "calcs" requires '
-                            '2 file names and 1 root file name '
-                            'for parallel inputs\n')
+            raise TelemacException(\
+                    '\nThe code "calcs" requires '
+                    '2 file names and 1 root file name '
+                    'for parallel inputs\n')
         slf_file = options.args[0]
         root_file = options.args[1]
         out_file = options.args[2]
 
     slf_file = path.realpath(slf_file)
     if not path.exists(slf_file):
-        raise Exception('\nCould not find the file named: {}'.format(slf_file))
+        raise TelemacException(\
+                '\nCould not find the file named: {}'.format(slf_file))
     print('\n\nCalculations for ' + path.basename(slf_file) + ' within ' + \
             path.dirname(slf_file) + '\n'+'~'*72+'\n')
     vrs = options.xvars

@@ -12,6 +12,7 @@ import argparse
 # ~~> dependencies towards other pytel/modules
 from config import add_config_argument, update_config, CFGS
 from execution.telemac_cas import TelemacCas
+from utils.exceptions import TelemacException
 
 
 def main():
@@ -43,8 +44,8 @@ def main():
     dico_file = path.join(cfg['MODULES'][args.module]['path'],
                           args.module+'.dico')
     if not path.exists(dico_file):
-        raise Exception(\
-            'could not find the dictionary file: {}'.format(dico_file))
+        raise TelemacException(\
+            'Could not find the dictionary file: {}'.format(dico_file))
     cas = TelemacCas(args.cas_file, dico_file)
 
     cas.write_fr_gb()

@@ -60,6 +60,7 @@ sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))  # clever you !
 # ~~> dependencies towards other pytel/modules
 from utils.files import is_newer, add_to_list, \
     get_file_content, put_file_content, diff_text_files
+from utils.exceptions import TelemacException
 from utils.progressbar import ProgressBar
 #from config import add_config_argument, update_config, CFGS
 
@@ -729,8 +730,9 @@ def parse_principal_wrap(lines):
         typ = proc.group('type').strip()
         if typ != '':
             if not re.match(TYP_NAME, typ):
-                raise Exception('Invalid header type {} {} {}\n|    {}\n| ...'
-                                ''.format(typ, objt, name, lines[:5]))
+                raise TelemacException(\
+                        'Invalid header type {} {} {}\n|    {}\n| ...'
+                        ''.format(typ, objt, name, lines[:5]))
         proc = re.match(ARGNAMES, name)
         if proc:
             name = proc.group('name')
@@ -806,10 +808,11 @@ def parse_principal_wrap(lines):
                 return core[1:count + ctain], [objt[0:1], name, args, resu], \
                        face, core[count + ctain + 1:count], core[count + 2:]
         else:
-            raise Exception('Invalid header type for first line '
-                            '{}'.format(lines[0]))
+            raise TelemacException('Invalid header type for first line '
+                                   '{}'.format(lines[0]))
 
-    raise Exception('Invalid header type for first line {}'.format(lines[0]))
+    raise TelemacException(\
+            'Invalid header type for first line {}'.format(lines[0]))
     #return  # /!\ this return is just for python parsing
 
 
@@ -1220,8 +1223,8 @@ def scan_sources(cfgdir, cfg, bypass):
         # In case of subdirectories loop on the subdirectories as well
         file_list = cfg['MODULES'][mod]['files']
         if len(file_list) == 0:
-            raise Exception('... found an empty module: '
-                            '{}'.format(mod))
+            raise TelemacException('... found an empty module: '
+                                   '{}'.format(mod))
         o_dir = path.join(cfg['MODULES'][mod]['path'], cfgdir)
 
         print('... now scanning ' + path.basename(cfg['MODULES'][mod]['path']))
@@ -1861,8 +1864,8 @@ def trim_tree(name, lname, lst, rebuild, maksystel):
                 if lrank[lib]['up'] == [] and lib not in liborder:
                     liborder.insert(0, lib)
         if liborder == []:
-            raise Exception(' ... found recursive loop with '
-                            '{}:{}'.format(name, lrank))
+            raise TelemacException(' ... found recursive loop with '
+                                   '{}:{}'.format(name, lrank))
         libdws = []
         for lib in liborder:
             if lib in lrank:

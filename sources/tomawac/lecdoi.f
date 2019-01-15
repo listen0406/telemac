@@ -300,21 +300,18 @@
           TROUVE(1)=.TRUE.
           TROUVE(2)=.TRUE.
           NVAR=2
-          CALL COUUTI(NPOIN2,NDON,FFORMAT,NBOR,NPTFR,TV1,TV2,
-     &                F11,F21,F12,F22)
+          CALL COUUTI(NDON,FFORMAT,NBOR,NPTFR)
         ELSEIF(CHDON(1:1).EQ.'V') THEN
 !         READS A WIND FIELD
           TROUVE(1)=.TRUE.
           TROUVE(2)=.TRUE.
           NVAR=2
-          CALL VENUTI(NPOIN2,NDON,FFORMAT,NBOR,NPTFR,TV1,TV2,
-     &                F11,F21,F12,F22)
+          CALL VENUTI(NDON,FFORMAT,NBOR,NPTFR)
         ELSEIF(CHDON(1:1).EQ.'H') THEN
 !         READS A DEPTH FIELD
           TROUVE(3)=.TRUE.
           NVAR=1
-          CALL MARUTI(NPOIN2,NDON,FFORMAT,NBOR,NPTFR,TV1,TV2,
-     &                F31,F32)
+          CALL MARUTI(NDON,FFORMAT,NBOR,NPTFR)
         ELSE
           WRITE(LU,*) 'UNKNOWN DATA TYPE'
           CALL PLANTE(1)

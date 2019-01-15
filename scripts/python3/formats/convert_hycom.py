@@ -37,6 +37,7 @@ sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 # ~~> dependencies towards other modules
 from formats.selafin import Selafin
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 
 
 # _____                   __________________________________________
@@ -616,16 +617,18 @@ def hycom2srf(tfrom, tstop, blcorner, trcorner, root_name, only_2d):
         for i in tfrom.split('-'):
             period[0].append(int(i))
     else:
-        raise Exception('... could not find your from date. '
-                        'Please use --from option '
-                        '(- delimited, no spaces).\n\n')
+        raise TelemacException(\
+                '... could not find your from date. '
+                'Please use --from option '
+                '(- delimited, no spaces).\n\n')
     if tstop != None:
         for i in tstop.split('-'):
             period[1].append(int(i))
     else:
-        raise Exception('... could not find your stop date. '
-                        'Please use --stop option '
-                        '(- delimited, no spaces).\n\n')
+        raise TelemacException(\
+                '... could not find your stop date. '
+                'Please use --stop option '
+                '(- delimited, no spaces).\n\n')
 
     # arbitrary box (small pieve of the atlantic side of Mexico)
     modelbox = [[], []]
@@ -633,14 +636,14 @@ def hycom2srf(tfrom, tstop, blcorner, trcorner, root_name, only_2d):
         for i in blcorner.split(','):
             modelbox[0].append(int(i))
     else:
-        raise Exception(\
+        raise TelemacException(\
              '... could not find your bounding box bottom left corner. '
              'Please use --bl option (, delimited, no spaces).\n\n')
     if trcorner != None:
         for i in trcorner.split(','):
             modelbox[1].append(int(i))
     else:
-        raise Exception(\
+        raise TelemacException(\
             '... could not find your bounding box top right corner. '
             'Please use --tr option (, delimited, no spaces).\n\n')
 

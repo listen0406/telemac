@@ -11,6 +11,7 @@ import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
 from utils.messages import Messages, banner, svn_banner
+from utils.exceptions import TelemacException
 from compilation.compil_tools import compile_api_files, \
     update_cmdf, compile_cmdf
 from config import add_config_argument, update_config, CFGS
@@ -92,10 +93,6 @@ Work with all active configurations.
     svn_banner(CFGS.get_root())
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    xcpts = Messages()
-
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Separately dealing with rescan for all configs ? ~~~~~~~~~~~~
     for cfgname in CFGS.configs:
         # Setting configuration name
@@ -121,25 +118,15 @@ Work with all active configurations.
         compute_config(False, options.bypass)
 
         # ~~ Scans all cmdf files found in all modules ~~~~~~~~~~~~~~~~~~~~~
-        compile_cmdf(options.bypass, options.ncsize, xcpts)
+        compile_cmdf(options.ncsize)
 
         # Compiling api if asked for
         if 'api' in cfg.get('options', []):
             compile_api_files(silent=True,
                               static='static' in cfg['options'])
 
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if xcpts.not_empty():
-        raise Exception('\n\n Hummm ... I could not complete my work. '
-                        '\n {}\n{}\n\n'.format('~' * 72,
-                                               xcpts.except_messages()))
-
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    else:
-        print('\n\nMy work is done\n\n')
-        sys.exit(0)
+    print('\n\nMy work is done\n\n')
+    sys.exit(0)
 
 
 if __name__ == "__main__":

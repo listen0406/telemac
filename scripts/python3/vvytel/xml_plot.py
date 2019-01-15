@@ -5,7 +5,7 @@ Created on Thu Jun 14 12:03:22 2018
 @author: dalledonne
 """
 from os import path
-from utils.messages import filter_message
+from utils.exceptions import TelemacException
 from vvytel.telemac_xml_tools import find_targets
 from postel.mtlplots.figure_1d import Figure1D
 from postel.mtlplots.figure_2d import Figure2D
@@ -24,7 +24,7 @@ if MAYAVI_AVAIL:
     #                                                      \\        //
     # for ploting in xml_root.findall(type_plot):
 #if xml_child.tag[0:4] == "plot" and not run_only:
-def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
+def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,
              xcpt, xml_child, xml_config, xml_file):
     report = {'type': 'plot'}
     report.update(dc.filtrkeys)
@@ -33,10 +33,9 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
     type_plot = xml_child.tag
     if "type" not in xml_child.attrib:
         if len(type_plot) == 4:
-            raise Exception([{\
-                'name': 'run_xml',
-                'msg': 'do not know what dimension your plotted data will '\
-                          'be in: ' + xml_child.attrib["xref"]}])
+            raise TelemacException(\
+                'Do not know what dimension your plotted data will '
+                'be in: ' + xml_child.attrib["xref"])
         elif len(type_plot) == 6:  # defaults for each type
             if type_plot[4:6] == '1d':
                 xml_child.set("type", type_plot[4:6] + ':history')
@@ -45,66 +44,50 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
             if type_plot[4:6] == '3d':
                 xml_child.set("type", type_plot[4:6] + ':i-surface')
         else:
-            raise Exception([{\
-                'name': 'run_xml',
-                'msg': 'the type of your plot should be in: '\
-                         '["plot1d","plot2d","plot3d","plotpv"] for ' + \
-                          xml_child.attrib["xref"]}])
+            raise TelemacException(\
+                'the type of your plot should be in: '
+                '["plot1d","plot2d","plot3d","plotpv"] for ' +
+                xml_child.attrib["xref"])
     else:
         if len(type_plot) == 4:
             if len(xml_child.attrib["type"].split(':')) == 2:
                 type_plot += xml_child.attrib["type"].split(':')[0]
             else:
-                raise Exception([{\
-                    'name': 'run_xml',
-                    'msg': 'do not know what dimension your plotted data '\
-                             'will be in: ' + xml_child.attrib["xref"]}])
+                raise TelemacException(\
+                    'do not know what dimension your plotted data '
+                    'will be in: ' + xml_child.attrib["xref"])
         elif len(type_plot) == 6:
             if len(xml_child.attrib["type"].split(':')) == 2:
                 if type_plot[4:6] != xml_child.attrib["type"].split(':')[0]:
-                    raise Exception([{\
-                        'name': 'run_xml',
-                        'msg': 'inconsistency in the dimension of your plotted'\
-                                  'data in: ' + xml_child.attrib["xref"]}])
+                    raise TelemacException(\
+                        'inconsistency in the dimension of your plotted'
+                        'data in: ' + xml_child.attrib["xref"])
             else:
                 xml_child.attrib["type"] = type_plot[4:6] + ":" + \
                                                   xml_child.attrib["type"]
         else:
-            raise Exception([{\
-              'name': 'run_xml',
-              'msg': 'the type of your plot should be in: '\
-                        '["plot1d","plot2d","plot3d","plotpv"] for ' + \
-                        xml_child.attrib["xref"]}])
+            raise TelemacException(\
+              'The type of your plot should be in: '
+              '["plot1d","plot2d","plot3d","plotpv"] for ' +
+              xml_child.attrib["xref"])
     plot.active['type'] = type_plot
     ploting = xml_child
     # ~~ Step 1. Common check for keys ~~~~~~~~~~~~~~~~~~~~~~~~
-    try:
-        plot.add_draw(ploting, rank)
-        report.update({'type': 'plot',
-                       'xref': plot.active['xref'],
-                       'updt': False,
-                       'fail': False,
-                       'warn': False,
-                       'rank': plot.active['rank'],
-                       'value': 0,
-                       'title': 'This was ignored'})
-    except Exception as excpt:
-        xcpt.append(filter_message({\
-            'name': 'run_xml',
-            'msg': 'add plot to the list'}, excpt, bypass))
-        return None, None
+    plot.add_draw(ploting, rank)
+    report.update({'type': 'plot',
+                   'xref': plot.active['xref'],
+                   'updt': False,
+                   'fail': False,
+                   'warn': False,
+                   'rank': plot.active['rank'],
+                   'value': 0,
+                   'title': 'This was ignored'})
     # ~~> Temper with rank but still gather intelligence
     _ = plot.dids[type_plot][plot.active['xref']]['rank']
     # ~~ Step 2. Cumul layers ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     for layer in ploting.findall("layer"):
-        try:
-            index, namex = plot.add_sub_task(layer)
-            target = plot.tasks[namex][index]["target"]
-        except Exception as excpt:
-            xcpt.append(filter_message({\
-                 'name': 'run_xml',
-                 'msg': 'add layer to the list'}, excpt, bypass))
-            continue  # bypass the rest of the for loop
+        index, namex = plot.add_sub_task(layer)
+        target = plot.tasks[namex][index]["target"]
         # ~~> round up targets and their configurations looking in exes and
         # does
         xref = target
@@ -126,10 +109,9 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
                 if findlayer != []:
                     layers.update({cfgname: findlayer})
             if layers == {}:
-                raise Exception([{\
-                     'name': 'run_xml',
-                     'msg': 'could not find reference to draw the cast: ' + \
-                              xref + ':' + src}])
+                raise TelemacException(\
+                     'Could not find reference to draw the cast: ' +
+                     xref + ':' + src)
             else:
                 plot.target_sub_task(layers, index, namex)
         elif src != '':
@@ -144,10 +126,9 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
                     if findlayer != []:
                         layers.update({cfgname: findlayer})
                 if one_found and layers == {}:
-                    raise Exception([{\
-                      'name': 'run_xml',
-                      'msg': 'could not find reference to draw the extract: '\
-                                + xref + ':' + src}])
+                    raise TelemacException(\
+                      'Could not find reference to draw the extract: '
+                      + xref + ':' + src)
                 else:
                     plot.target_sub_task(layers, index, namex)
             elif xref in do.dids:
@@ -161,19 +142,15 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
                     if findlayer != []:
                         layers.update({cfgname: findlayer})
                 if one_found and layers == {}:
-                    xcpt.append({\
-                         'name': 'run_xml',
-                         'msg': 'could not find reference to draw the action: '\
-                                  + xref + ':' + src})
-                    plot.target_sub_task({}, index, namex)
-                    continue  # bypass the rest of the for loop
+                    raise TelemacException(\
+                         'Could not find reference to draw the action: '\
+                         + xref + ':' + src)
                 else:
                     plot.target_sub_task(layers, index, namex)
             else:
-                raise Exception([{\
-                  'name': 'run_xml',
-                  'msg': 'could not find reference to draw the action: ' \
-                            + xref}])
+                raise TelemacException(\
+                  'Could not find reference to draw the action: '
+                  + xref)
         else:
             if plot.tasks[namex][index]["where"] != '':
                 if path.exists(path.join(\
@@ -186,11 +163,10 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
                                 target)], '', tmp]})
                     plot.target_sub_task(findlayer, index, namex)
                 else:
-                    raise Exception([{\
-                      'name': 'run_xml',\
-                      'msg': 'could not find reference to extract the action: '\
-                             + target + ' where ' +\
-                             plot.tasks[namex][index]["where"]}])
+                    raise TelemacException(\
+                      'Could not find reference to extract the action: '
+                      + target + ' where ' +
+                      plot.tasks[namex][index]["where"])
             elif path.exists(path.join(plot.path, target)):
                 findlayer = {}
                 tmp = path.splitext(path.basename(target))[1].lower()[1:]
@@ -199,10 +175,9 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
                         [[path.join(plot.path, target)], '', tmp]})
                 plot.target_sub_task(findlayer, index, namex)
             else:
-                raise Exception([{\
-                   'name': 'run_xml',\
-                   'msg': 'could not find reference to extract the action: '+\
-                          target}])
+                raise TelemacException(\
+                   'Could not find reference to extract the action: '+\
+                   target)
         # ~~> round up decos, replacing the name by the associated deco dico
         # > at the action level
         if type(plot.tasks['deco']) == type(''):
@@ -213,11 +188,10 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
                     if deco in dc.dids['deco']:
                         plot.tasks['deco'].update(dc.dids['deco'][deco])
                     else:
-                        raise Exception([{\
-                          'name': 'run_xml',
-                          'msg': 'could not find reference to deco tag <' + \
-                                 deco + '> for figure "' + plot.tasks['xref'] +\
-                                 '"'}])
+                        raise TelemacException(\
+                          'could not find reference to deco tag <' +
+                          deco + '> for figure "' + plot.tasks['xref'] +
+                          '"')
             elif plot.tasks['xref'] in dc.dids['deco']:
                 plot.tasks['deco'] = dc.dids['deco'][plot.tasks['xref']]
             else:
@@ -241,10 +215,9 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
                                 plot.tasks[namex][index]['deco']\
                                      .update(dc.dids['deco'][deco][name][0])
                     else:
-                        raise Exception([{\
-                          'name': 'run_xml',
-                          'msg': 'could not find reference to layer deco tag: '\
-                                 + deco + ' for figure ' + plot.tasks['xref']}])
+                        raise TelemacException(\
+                          'Could not find reference to layer deco tag: '
+                          + deco + ' for figure ' + plot.tasks['xref'])
             else:
                 if type_plot[4:6] == '1d':
                     # {'look':[deco_default_1d]}
@@ -257,10 +230,9 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
                     plot.tasks[namex][index]['deco'] = deco_default_3d
     plot.update(plot.tasks)
     if xcpt != []:
-        raise Exception({\
-            'name': 'run_xml',
-            'msg': 'looking at targets in xml_file: ' + xml_file,
-            'tree': xcpt})
+        raise TelemacException(\
+            'Looking at targets in xml_file: ' + xml_file+
+            str(xcpt))
     # ~~ Matrix distribution by plot types ~~~~~~~~~~~~~~~~~~~~~~~~~~
     xref = plot.tasks['xref']
     draw = plot.dids[type_plot][xref]
@@ -350,10 +322,9 @@ def xml_plot(bypass, cast, caster, dc, do, plot, rank, reports, save,\
     if updated:
         report.update({'updt': updated, 'title': 'My work is done'})
     if xcpt != []:
-        raise Exception({\
-            'name': 'run_xml',
-            'msg': 'looking at plotting in xml_file: ' + xml_file,
-            'tree': xcpt})
+        raise TelemacException(\
+            'Looking at plotting in xml_file: ' + xml_file+
+            str(xcpt))
     one_found = False
     for i in range(len(reports)):
         # /!\ You are sure there is one xref (?)

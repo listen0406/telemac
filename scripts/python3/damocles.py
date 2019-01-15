@@ -14,6 +14,7 @@ import re
 # ~~> dependencies towards other pytel/modules
 from utils.messages import Messages
 from utils.files import get_file_content
+from utils.exceptions import TelemacException
 from config import add_config_argument, update_config, CFGS
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -151,7 +152,7 @@ def run_damocles(exe_path, parame_file, log_file=''):
        @param log_file Redirecting ouput to that file if present
     """
     if not path.exists(exe_path):
-        raise Exception("You need to compile damocles to use it...")
+        raise TelemacException("You need to compile damocles to use it...")
     # Run Fortran program
     mes = Messages(size=10)
     try:
@@ -165,9 +166,9 @@ def run_damocles(exe_path, parame_file, log_file=''):
                                                     log_file),
                                   False)
     except OSError as exc:
-        raise Exception(exc.strerror)
+        raise TelemacException(exc.strerror)
     if code != 0:
-        raise Exception([\
+        raise TelemacException([\
               {'name':'damocles',
                'msg':'Could not execute damocles'\
                      +'\n\nHere is the log:\n'

@@ -11,6 +11,7 @@ from postel.mycast import what_vars_slf, what_time_slf, what_sample
 from postel.cast_telemac_file import CastTelemacFile
 from optparse import Values
 from formats.parser_selafin import get_value_polyline
+from utils.exceptions import TelemacException
 
 class Caster():
 
@@ -53,23 +54,26 @@ class Caster():
         elif 'outrefs' in typl.lower():
             self.object.update({what['file']:what['files']})
         else:
-            raise Exception(\
+            raise TelemacException(\
              '... do not know how to extract from this format: {}'.format(typl))
 
     def set(self, vref, cast):
         if vref in self.obdata.keys():
-            raise Exception('... cast reference already used: {}'.format(vref))
+            raise TelemacException(\
+                '... cast reference already used: {}'.format(vref))
         self.obdata.update({vref:cast})
 
     def get(self, typl, what):
         if typl == '':
             if what['file'] in self.obdata.keys():
                 return self.obdata[what['file']]
-            raise Exception('... I did not cast '
-                            'the following reference: {}'.format(what['file']))
+            raise TelemacException(\
+                    '... I did not cast '
+                    'the following reference: {}'.format(what['file']))
         if what['file'] not in self.object:
-            raise Exception('... the cast does not include reference to '
-                            'your file : {}'.format(what['file']))
+            raise TelemacException(\
+                    '... the cast does not include reference to '
+                    'your file : {}'.format(what['file']))
         if what['type'][0:2].lower() == '1d':
             return self.get_1d(typl, what)
         elif what['type'][0:2].lower() == '2d':
@@ -77,8 +81,9 @@ class Caster():
         elif what['type'][0:2].lower() == '3d':
             return self.get_3d(typl, what)
         else:
-            raise Exception('... do not know how to extract '
-                            'from this key: {}'.format(what['type'][0:2]))
+            raise TelemacException(\
+                    '... do not know how to extract '
+                    'from this key: {}'.format(what['type'][0:2]))
 
     def get_1d(self, typl, what):
         obj = self.object[what['file']]
@@ -132,11 +137,13 @@ class Caster():
                 #                    [ [x0,x1,.]p0,[x0,x1,.]p1,. ]t1,. ]v1,
                 #    ... ]
             else:
-                raise Exception('... do not know how to draw '
-                                'this SELAFIN type: {}'.format(what['type']))
+                raise TelemacException(\
+                        '... do not know how to draw '
+                        'this SELAFIN type: {}'.format(what['type']))
         else:
-            raise Exception('... do not know how to extract '
-                            'from this format: {}'.format(what['type']))
+            raise TelemacException(\
+                    '... do not know how to extract '
+                    'from this format: {}'.format(what['type']))
         return self.obdata[what["xref"]]
 
     def get_2d(self, typl, what):
@@ -513,7 +520,7 @@ class Caster():
                              (max(supmesh_x), max(supmesh_y)),
                              [0, obj.nplan]])
                     if len(plans) < 2:
-                        raise Exception(\
+                        raise TelemacException(\
                            '... you have to have more than one plan in {}'
                            ' for the smapling of a 3d volume'\
                            .format(what["sample"]))

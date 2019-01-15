@@ -2,7 +2,7 @@
                      SUBROUTINE COUUTI
 !                    *****************
 !
-     &(NPOIN,NCOU,FMTCOU,NBOR,NPTFR,TC1,TC2,UC1,VC1,UC2,VC2)
+     &(NCOU,FMTCOU,NBOR,NPTFR)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   14/06/2011
@@ -75,7 +75,8 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY :  X, Y, DDC, AT               
+      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, X, Y, DDC, AT,
+     &                UC1, UC2, VC1, VC2, TC1, TC2
       USE INTERFACE_TOMAWAC, EX_COUUTI => COUUTI
 !
       USE DECLARATIONS_SPECIAL
@@ -84,11 +85,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NCOU,NPOIN,NPTFR
+      INTEGER, INTENT(IN)             :: NCOU,NPTFR
       INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
-      DOUBLE PRECISION, INTENT(INOUT) :: UC1(NPOIN),VC1(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: UC2(NPOIN),VC2(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: TC1,TC2
       CHARACTER(LEN=8), INTENT(IN)    :: FMTCOU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

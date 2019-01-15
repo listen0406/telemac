@@ -17,6 +17,8 @@ try:
 except ImportError:
     ML_AVAIL = False
 
+from utils.exceptions import TelemacException
+
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
 #
@@ -174,7 +176,7 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
         input_format = 'MED'
         output_format = 'SERAFIN'
     else:
-        raise Exception("unknow conversion {}".format(action))
+        raise TelemacException("unknow conversion {}".format(action))
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Identifying input and output informations ~~~~~~~~~~~~~~~~~~~

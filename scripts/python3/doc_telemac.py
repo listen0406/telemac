@@ -13,6 +13,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
 from utils.messages import Messages
 from utils.files import get_file_content
+from utils.exceptions import TelemacException
 from config import add_config_argument, update_config, CFGS
 
 
@@ -48,47 +49,35 @@ def compiletex(texfile, version):
 
     # First compilation
     mes = Messages(size=10)
-    try:
-        tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
-                                 (texfile, version, texfile), False)
-    except OSError as exc:
-        raise Exception(exc.strerror)
+    tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
+                             (texfile, version, texfile), False)
 
     if code != 0:
-        raise Exception('Latex compilation failed\n {}'.format(tail))
+        raise TelemacException('Latex compilation failed\n {}'.format(tail))
 
     # Bibtex compilation
-    try:
-        tail, code = mes.run_cmd("bibtex %s.aux" %
-                                 (texfile+'_'+version), False)
-    except OSError as exc:
-        print(exc.strerror)
+    tail, code = mes.run_cmd("bibtex %s.aux" %
+                             (texfile+'_'+version), False)
 
     # Forcing bibtex to pass
     code = 0
 
     if code != 0:
-        raise Exception('Bibtex compilation failed\n {}'.format(tail))
+        raise TelemacException('Bibtex compilation failed\n {}'.format(tail))
 
     # Second compilation
-    try:
-        tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
-                                 (texfile, version, texfile), False)
-    except OSError as exc:
-        raise Exception(exc.strerror)
+    tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
+                             (texfile, version, texfile), False)
 
     if code != 0:
-        raise Exception('Latex compilation failed\n{}'.format(tail))
+        raise TelemacException('Latex compilation failed\n{}'.format(tail))
 
     # Third compilation
-    try:
-        tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
-                                 (texfile, version, texfile), False)
-    except OSError as exc:
-        raise Exception(exc.strerror)
+    tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
+                             (texfile, version, texfile), False)
 
     if code != 0:
-        raise Exception('Latex compilation failed\n{}'.format(tail))
+        raise TelemacException('Latex compilation failed\n{}'.format(tail))
 
 #
 def create_case_list_file(doc_dir, val_dir, cfg_val, cleanup):
@@ -170,19 +159,15 @@ def generate_ref_from_dict(exe_path, dictionary, latex_file, lng, cleanup):
             remove(latex_file)
         # Run Fortran program
         mes = Messages(size=10)
-        try:
-            cmd = "%s < %s > %s" % (exe_path, param_file, log_file)
-            print(cmd)
-            _, code = mes.run_cmd(cmd, False)
-        except OSError as exc:
-            raise Exception(exc.strerror)
+        cmd = "%s < %s > %s" % (exe_path, param_file, log_file)
+        print(cmd)
+        _, code = mes.run_cmd(cmd, False)
         if code != 0:
-            raise Exception([\
-                    {'name': 'genreate_ref_from_dict',
-                     'msg': 'Could not generated data from dictionary '
-                            + '\n\nHere is the log:\n'
-                            + '\n'.join(get_file_content(log_file))
-                    }])
+            raise TelemacException(\
+                    'Could not generated data from dictionary '
+                    + '\n\nHere is the log:\n'
+                    + '\n'.join(get_file_content(log_file))
+                                  )
 
 
 def compile_doc(doc_dir, doc_name, version, cleanup, fullcleanup):
@@ -232,13 +217,10 @@ def generate_notebook_pdf(doc_dir, notebook_dir):
                 print("   ~> Converting "+ffile)
                 # Running convertion
                 mes = Messages(size=10)
-                try:
-                    tail, code = mes.run_cmd(cmd, bypass=False)
-                except OSError as exc:
-                    raise Exception(exc.strerror)
+                tail, code = mes.run_cmd(cmd, bypass=False)
 
                 if code != 0:
-                    raise Exception('nbconvert failed\n {}'.format(tail))
+                    raise TelemacException('nbconvert failed\n {}'.format(tail))
 
 def main():
     """
@@ -411,10 +393,11 @@ use the options --validation/reference/user/release/theory to compile only one
                             version,
                             options.cleanup, options.fullcleanup)
             else:
-                raise Exception("   - Error for {} {}, {}.tex "
-                                "not found ".format(code_name,
-                                                    path.basename(doc_dir),
-                                                    code_name+"_"+doc_type))
+                raise TelemacException(\
+                        "   - Error for {} {}, {}.tex "
+                        "not found ".format(code_name,
+                                            path.basename(doc_dir),
+                                            code_name+"_"+doc_type))
             if not (options.cleanup or options.fullcleanup):
                 output_mess += '   - Created %s_%s_%s.pdf\n' % \
                               (code_name, doc_type, version)
@@ -436,7 +419,7 @@ use the options --validation/reference/user/release/theory to compile only one
                             version,
                             options.cleanup, options.fullcleanup)
             else:
-                raise Exception(\
+                raise TelemacException(\
                         "   - Error in {}, {}.tex "
                         "not found ".format(path.basename(doc_dir), doc))
         if not (options.cleanup or options.fullcleanup):

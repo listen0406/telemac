@@ -12,15 +12,13 @@ from __future__ import print_function
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-import sys
 from os import path
 import numpy as np
 from matplotlib.tri import Triangulation
-# ~~> dependencies towards other pytel scripts
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 # ~~> dependencies towards other modules
 from formats.selafin import Selafin
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 import formats.convert_utm as utm
 from pretel import polygons
 
@@ -64,26 +62,30 @@ class Gebco(Selafin):
         if gline[-1][0].lower() == "ncols":
             nx1d = int(gline[-1][1])
         else:
-            raise Exception('.. Could not read this file format. '
-                            'Key ncols expected here.')
+            raise TelemacException(\
+                    '.. Could not read this file format. '
+                    'Key ncols expected here.')
         gline.append(gebcofile.readline().split())
         if gline[-1][0].lower() == "nrows":
             ny1d = int(gline[-1][1])
         else:
-            raise Exception('.. Could not read this file format. '
-                            'Key nrows expected here.')
+            raise TelemacException(\
+                    '.. Could not read this file format. '
+                    'Key nrows expected here.')
         gline.append(gebcofile.readline().split())
         if gline[-1][0].lower() == "xllcorner":
             xllcorner = np.float(gline[-1][1])
         else:
-            raise Exception('.. Could not read this file format. '
-                            'Key xllcorner expected here.')
+            raise TelemacException(\
+                    '.. Could not read this file format. '
+                    'Key xllcorner expected here.')
         gline.append(gebcofile.readline().split())
         if gline[-1][0].lower() == "yllcorner":
             yllcorner = np.float(gline[-1][1])
         else:
-            raise Exception('.. Could not read this file format. '
-                            'Key yllcorner expected here.')
+            raise TelemacException(\
+                    '.. Could not read this file format. '
+                    'Key yllcorner expected here.')
         gline.append(gebcofile.readline().split())
         if gline[-1][0].lower() == "cellsize":
             xdim = np.float(gline[-1][1])
@@ -94,17 +96,20 @@ class Gebco(Selafin):
             if gline[-1][0].lower() in ["ydim", "dy"]:
                 ydim = np.float(gline[-1][1])
             else:
-                raise Exception('.. Could not read this file format.'
-                                ' Key ydim expected here.')
+                raise TelemacException(\
+                        '.. Could not read this file format.'
+                        ' Key ydim expected here.')
         else:
-            raise Exception('.. Could not read this file format. '
-                            'Key cellsize or xdim expected here.')
+            raise TelemacException(\
+                    '.. Could not read this file format. '
+                    'Key cellsize or xdim expected here.')
         gline.append(gebcofile.readline().split())
         if gline[-1][0].lower() == "nodata_value":
             nodata_value = int(gline[-1][1])
         else:
-            raise Exception('.. Could not read this file format. '
-                            'Key NODATA_value expected here.')
+            raise TelemacException(\
+                    '.. Could not read this file format. '
+                    'Key NODATA_value expected here.')
         # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         gebcofile.close()
 
@@ -235,8 +240,9 @@ def gebco2srf(root_name, abval, beval, axp, sph2ll, ll2sph, ll2utm, utm2ll):
     """
     """
     if not path.exists(root_name):
-        raise Exception('... the provided GEBCO file does '
-                        'not seem to exist: {}\n\n'.format(root_name))
+        raise TelemacException(\
+                '... the provided GEBCO file does '
+                'not seem to exist: {}\n\n'.format(root_name))
     head, _ = path.splitext(root_name)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

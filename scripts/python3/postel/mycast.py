@@ -4,6 +4,7 @@ r"""@author TELEMAC-MASCARET Consortium
 """
 from __future__ import print_function
 from utils.parser_strings import parse_array_frame, parse_array_grid
+from utils.exceptions import TelemacException
 from formats.parser_selafin import subset_variables_slf
 import numpy as np
 
@@ -61,18 +62,18 @@ def what_sample(inspl, box):
     plans = []
     for grid in parse_array_grid(inspl, box):
         if grid[0][0] == grid[1][0]:
-            raise Exception(\
+            raise TelemacException(\
                   '... same min(x)='+str(grid[0][0])+' and max(x)='+\
                   str(grid[1][0])+' values in: '+repr(inspl)+\
                   '. I cannot create a box.')
         if grid[0][1] == grid[1][1]:
-            raise Exception(\
+            raise TelemacException(\
                   '... same min(y)='+str(grid[0][1])+' and max(y)='+\
                   str(grid[1][1])+' values in: '+repr(inspl)+\
                   '. I cannot create a box.')
         if len(grid[0]) > 2:
             if grid[0][2] == grid[1][2]:
-                raise Exception(\
+                raise TelemacException(\
                       '... same min(z)='+str(grid[0][2])+' and max(z)='+\
                       str(grid[1][2])+' values in: '+repr(inspl)+\
                       '. I cannot create a box.')

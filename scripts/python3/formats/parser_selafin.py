@@ -15,6 +15,7 @@ import numpy as np
 # ~~> dependencies towards other modules
 # ~~> dependencies towards other pytel/modules
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -53,10 +54,11 @@ def subset_variables_slf(vrs, all_vars):
                 ids.append(jvar)
                 names.append(all_vars[jvar].strip())
     if len(ids) < len(variable):
-        raise Exception("... Could not find {} in {}"
-                        "   +> may be you forgot to switch name spaces into "
-                        "underscores in your command ?"
-                        "".format(variable, str(all_vars)))
+        raise TelemacException(\
+                "... Could not find {} in {}"
+                "   +> may be you forgot to switch name spaces into "
+                "underscores in your command ?"
+                "".format(variable, str(all_vars)))
     return ids, names
 
 
@@ -457,9 +459,10 @@ def get_endian_from_char(f, nchar):
         f.seek(pointer)
         l, _, chk = unpack(endian+'i'+str(nchar)+'si', f.read(4+nchar+4))
     if l != chk:
-        raise Exception('... Cannot read {} characters from your binary file'
-                        '    +> Maybe it is the wrong file format ?'
-                        ''.format(str(nchar)))
+        raise TelemacException(\
+                '... Cannot read {} characters from your binary file'
+                '    +> Maybe it is the wrong file format ?'
+                ''.format(str(nchar)))
     f.seek(pointer)
     return endian
 
@@ -486,9 +489,10 @@ def get_float_type_from_float(f, endian, nfloat):
     _ = unpack(endian+str(nfloat)+cfloat, f.read(ifloat*nfloat))
     chk = unpack(endian+'i', f.read(4))
     if l != chk:
-        raise Exception('... Cannot read {} floats from your binary file'
-                        '     +> Maybe it is the wrong file format ?'
-                        ''.format(str(nfloat)))
+        raise TelemacException(\
+                '... Cannot read {} floats from your binary file'
+                '     +> Maybe it is the wrong file format ?'
+                ''.format(str(nfloat)))
     f.seek(pointer)
     return cfloat, ifloat
 

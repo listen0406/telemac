@@ -3,7 +3,7 @@ Contains function to execute one or more steering files
 """
 from os import path, sep
 from execution.study import Study
-
+from utils.exceptions import TelemacException
 
 def run_local_cas(my_study, options):
     """
@@ -115,8 +115,9 @@ def run_hpc_cas(my_study, options):
         my_study.compile_exe(options.bypass)
 
     else:
-        raise Exception("HPC job with undefined configuration missing"+
-                        "hpc_runcode or hpc_pytel in your configuration file")
+        raise TelemacException(\
+             "HPC job with undefined configuration missing"+
+             "hpc_runcode or hpc_pytel in your configuration file")
 
 
     my_study.run(options)
