@@ -12,3 +12,7 @@ builds/
 *~
 configs/pysource.C9.*
 configs/mksource.C9.*
+# Ignoring validation repositories
+examples/*/*/vnv_*
+# ignoring generated images
+examples/*/*/img/*.png
