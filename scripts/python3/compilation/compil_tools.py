@@ -1086,11 +1086,13 @@ def update_cmdf(bypass, cleanup):
                 put_scan_content(for_cmd, cfg['root'], fixe_list)
 
 
-def compile_cmdf(ncsize):
+def compile_cmdf(ncsize, modules):
     """
     Compile files for each cmdf
 
     @param ncsize (integer) Number of processor for parallel compilation
+    @param modules (list) If modules is not empty compiling only
+                          the modules given in the list
     """
     # TODO: remove bypass
     bypass = False
@@ -1100,7 +1102,12 @@ def compile_cmdf(ncsize):
     homeres = {}
     found = False
     rebuild = cfg['COMPILER']['REBUILD']
-    for mod in cfg['COMPILER']['MODULES']:
+    # Defining list of modules to compile
+    if modules != []:
+        list_modules = modules
+    else:
+        list_modules = cfg['COMPILER']['MODULES']
+    for mod in list_modules:
         cmdf_files.update({mod: {}})
         if mod in cfg['MODULES']:
             found = found or (cfg['MODULES'][mod]['cmdfs'] != [])
