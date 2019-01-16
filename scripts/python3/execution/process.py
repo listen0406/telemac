@@ -11,7 +11,7 @@ from utils.messages import Messages
 from utils.exceptions import TelemacException
 from config import CFGS
 
-def check_para_tilling(in_tile, in_node, in_size, ncruns, ncsize):
+def check_para_tilling(in_tile, in_node, in_size, ncruns, cas_ncsize):
     """
     @brief Check the consistency between number of core
            / processors and domains.
@@ -35,15 +35,14 @@ def check_para_tilling(in_tile, in_node, in_size, ncruns, ncsize):
 
     @param in_tile (int): number of cores per node given by user
     @param in_node (int): number of nodes given by user
-    @param in_size (int): total number of cores asked for in the CAS
-         file given by user
+    @param in_size (int): total number of cores given by the script options
 
     @param ncruns (int): allows a number of CAS files to be placed in the same
          queue and run in parallel as a single batch
 
     @return nctile (int): number of processors per node
     @return ncnode (int): actual number of nodes
-    @return ncsize (int): actual value of processor numbers
+    @return cas_ncsize (int): Number of cores asked for in the steering file
 
     @note: ncsize = 0 is also supported.
     """
@@ -51,7 +50,8 @@ def check_para_tilling(in_tile, in_node, in_size, ncruns, ncsize):
     ncnode = 1
     if in_node != 0:
         ncnode = max(1, in_node)
-    ncsize = in_size
+    # Taking max betwen option and steering ncsize
+    ncsize = max(in_size, cas_ncsize)
 
     # ~~ Special case of nctile ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     nctile = 1
