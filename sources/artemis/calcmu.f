@@ -5,7 +5,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P0                                   06/2014
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES DISSIPATION COEFFICIENT FOR RANDOM SEAS
@@ -23,6 +23,11 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ITERMU             |-->| INDICE OF THE CURRENT CALCULATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -35,16 +40,12 @@
 
       INTEGER I , ITERMU
       DOUBLE PRECISION HEFF,Q1,Q2,Q3,HM,FFW,HMUE
-      DOUBLE PRECISION PI
+!
 !-----------------------------------------------------------------------
 !
       INTRINSIC ABS,MIN,MAX,LOG,ATAN
 !
 !-----------------------------------------------------------------------
-!
-      PI = 4.D0 * ATAN( 1.D0 )
-!
-!------------------------------------------------------------------------------
 ! K   = MEAN WAVE NUMBER
 ! C   = MEAN PHASE CELERITY
 ! CG  = MEAN GROUP CELERITY
@@ -317,7 +318,7 @@
             DO I = 1,NPOIN
               T1%R(I) = (2*FW%R(I)*HMU%R(I)*
      &                ((OMEGA/SINH(K%R(I)*H%R(I)))**3))
-              T1%R(I) = T1%R(I)/(3.D0*3.14159D0*GRAV)
+              T1%R(I) = T1%R(I)/(3.D0*PI*GRAV)
               T1%R(I) = T1%R(I)/CG%R(I)
             ENDDO
           ELSE

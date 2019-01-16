@@ -26,6 +26,11 @@
 !+   Adding component STOXEBE for the storage option of off-diagonal
 !+   terms of EBE matrices.
 !
+!history  N.DURAND (HRW)
+!+        January 2019
+!+        V8P0
+!+   TYPE SPECTRUM (used in ARTEMIS) migrated to BIEF_DEF
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -648,6 +653,67 @@
         INTEGER, DIMENSION(:), ALLOCATABLE :: NUM_GLO
         INTEGER, DIMENSION(:), ALLOCATABLE :: NUM_LOC
       END TYPE WEIR_NODES_PROC
+!
+!=======================================================================
+!
+!  SPECTRUM STRUCTURE (USED IN ARTEMIS)
+!
+!=======================================================================
+!
+!     THIS IS NECESSARY IN FORTRAN 90 TO HAVE ARRAYS OF POINTERS
+!     LIKE THE COMPONENT ADR BELOW, WHICH ENABLES TO BUILD BLOCKS
+!     WHICH ARE ARRAYS OF POINTERS TO MATRICES
+!
+      TYPE POINTER_TO_SPEC
+          DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: SOUTER => NULL()
+      END TYPE POINTER_TO_SPEC
+!
+!brief SPECTRUM STRUCTURE
+!
+      TYPE SPECTRUM
+!
+!-----------------------------------------------------------------------
+!
+!     HEADER COMMON TO ALL OBJECTS
+!
+!brief NAME OF SPECTRUM IN 6 CHARACTERS
+! nom du spectre
+          CHARACTER(LEN=6) :: NAME
+!
+!brief DIRECTIONAL COMPONENT
+! direction
+          DOUBLE PRECISION, POINTER, DIMENSION(:) :: DIR => NULL()
+!
+!brief FREQUENCY COMPONENT
+! frequence
+          DOUBLE PRECISION, POINTER, DIMENSION(:) :: FRE => NULL()
+!
+!brief GLOBAL NODE NUMBER OF OUTER MODEL POINTS
+! numero global des noeuds du modele d entree
+          INTEGER, POINTER, DIMENSION(:) :: NOUTER => NULL()
+!
+!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
+! coordonnees des noeuds du modele d entree
+          DOUBLE PRECISION, POINTER, DIMENSION(:) :: XOUTER => NULL()
+!
+!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
+! coordonnees des noeuds du modele d entree
+          DOUBLE PRECISION, POINTER, DIMENSION(:) :: YOUTER => NULL()
+!
+!-----------------------------------------------------------------------
+!
+!     BLOCKS ARE IN FACT ARRAYS OF POINTERS TO SPECTRUM STRUCTURES
+!     ADR(I) WILL BE THE I-TH SPECTRUM OBJECT
+!
+!         N: NUMBER OF OBJECTS IN THE BLOCK
+          INTEGER :: N
+!         ADR: ARRAY OF POINTERS TO MATRICES CONTAINING THE
+!         SPECTRUM COMPONENTS
+          TYPE(POINTER_TO_SPEC), POINTER, DIMENSION(:) :: ADR => NULL()
+!
+      END TYPE SPECTRUM
+!
+      TYPE(SPECTRUM) :: S_TOM
 !
 !=======================================================================
 !

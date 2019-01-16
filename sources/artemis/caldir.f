@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P3                                   30/06/2013
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES THE WAVE INCIDENCE
@@ -14,6 +14,11 @@
 !+
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI, DEUPI and PISUR2 now defined in DECLARATIONS_ARTEMIS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,7 +32,6 @@
 !
       INTEGER I
 !
-      DOUBLE PRECISION PI
       DOUBLE PRECISION A1, A2 ,ALPHA0, D1, D2, PHI, PHI1, PHI2 ,MODPHI
       DOUBLE PRECISION TETA01, XU1 ,XU2, XV1, XV2, WT0
 !
@@ -36,7 +40,6 @@
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-10
-      PI = 4.D0 * ATAN( 1.D0 )
 !
 !=======================================================================
 ! SPEEDS AT THE SURFACE (AT T=0 AND T=OMEGA/4)
@@ -96,7 +99,7 @@
 ! WHERE PHI IS BETWEEN 0 AND 2*PI
 !
         PHI = PHI2 - PHI1
-        IF (PHI.LT.0.D0)   PHI = PHI+2.D0*PI
+        IF (PHI.LT.0.D0)   PHI = PHI+DEUPI
 !
 ! ESTIMATES THE DIRECTION AND (WT0) WHEN THE ELLIPSE'S MAJOR AXIS
 ! IS REACHED.
@@ -105,11 +108,11 @@
         MODPHI = MOD( PHI, PI )
         IF ( (MODPHI.LT.ZERO).OR.((PI-MODPHI).LT.ZERO) ) THEN
           WT0 = PHI1
-          IF ( (PHI.LT.2D0*ZERO).OR.((2.D0*PI-PHI).LT.2D0*ZERO) )THEN
+          IF ( (PHI.LT.2D0*ZERO).OR.((DEUPI-PHI).LT.2D0*ZERO) )THEN
             ALPHA0 = ATAN2( A2,A1 )
           ELSE
 !                  (ABS(PHI-PI).LT.2D0*ZERO)
-            ALPHA0 = 2.D0*PI - ATAN2( A2,A1 )
+            ALPHA0 = DEUPI - ATAN2( A2,A1 )
           ENDIF
         ELSE
 ! GENERAL CASE: ELLIPTIC POLARISATION
@@ -123,7 +126,7 @@
           D1 = XU1*XU1 + XV1*XV1
           D2 = XU2*XU2 + XV2*XV2
           IF (D2.GT.D1) THEN
-             TETA01 = TETA01 + PI/2.D0
+             TETA01 = TETA01 + PISUR2
              XU1    = XU2
              XV1    = XV2
           ENDIF

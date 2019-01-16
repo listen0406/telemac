@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES THE WAVE HEIGHT AND PHASE, SPEEDS
@@ -32,6 +32,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   Removed unnecessary references to PI
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -44,14 +49,11 @@
 !
       INTEGER I
 !
-      DOUBLE PRECISION PI
-!
       INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
 !
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-10
-      PI = 4.D0 * ATAN( 1.D0 )
 !
 !=======================================================================
 ! WAVE HEIGHT HHO <=> Hm0

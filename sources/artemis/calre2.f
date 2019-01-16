@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES MEAN PARAMETERS OF THE WAVE SPECTRUM
@@ -35,6 +35,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   DEUPI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -47,15 +52,10 @@
 !
       INTEGER I
 !
-      DOUBLE PRECISION PI,DEUXPI, DHTEST
+      DOUBLE PRECISION DHTEST
 !
       INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
 !
-!-----------------------------------------------------------------------
-!
-      PI = 4.D0 * ATAN( 1.D0 )
-      DEUXPI = 2.D0*PI
-      GRAV = 9.81D0
 !-----------------------------------------------------------------------
 !
 !   COMPUTES THE WAVE NUMBER: K
@@ -72,7 +72,7 @@
 ! MEAN OMEGA STORED IN T1
 !
       CALL OS('X=1/Y   ',X=T1, Y=T01)
-      CALL OS('X=CX    ',X=T1, C=DEUXPI)
+      CALL OS('X=CX    ',X=T1, C=DEUPI)
       CALL OS('X=Y     ',X=OMEGAM, Y=T1)
 !
 !=======================================================================
@@ -105,7 +105,7 @@
 !=======================================================================
 !
       CALL OS('X=1/Y   ', X=T1, Y=T01)
-      CALL OS('X=CX    ', X=T1, C=DEUXPI)
+      CALL OS('X=CX    ', X=T1, C=DEUPI)
       CALL OS('X=Y/Z   ', X=C, Y=T1, Z=K)
 !
 !

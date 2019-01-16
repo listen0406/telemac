@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P0                                   06/2014
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES AN EFFECTIVE SPEED UE FOR THE ESTIMATION
@@ -15,6 +15,12 @@
 !+        06/2014
 !+        V7P0
 !+
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -27,14 +33,13 @@
 !
       INTEGER I
 !
-      DOUBLE PRECISION PI,DEUKD,KD,UI
+      DOUBLE PRECISION DEUKD,KD,UI
 !
       INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
 !
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-10
-      PI = 4.D0 * ATAN( 1.D0 )
 !
 !=======================================================================
 ! CASE 1 : USE OF BOTTOM FRICTION COMPUTED FROM THE POTENTIAL

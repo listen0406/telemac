@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P2                                     Nov 2016
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    INITIALISES THE PHYSICAL PARAMETER ARRAYS.
@@ -42,6 +42,11 @@
 !+        V7P2
 !+   Resets the wave height read from the cli file at line 126
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   DEUPI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -55,15 +60,11 @@
       INTEGER I
 !
       DOUBLE PRECISION COTE
-      DOUBLE PRECISION PI,DHTEST,T1REF,T2REF
+      DOUBLE PRECISION DHTEST,T1REF,T2REF
 !
       INTRINSIC SINH, SQRT, ATAN
 !
       DOUBLE PRECISION AMPLC
-!
-!-----------------------------------------------------------------------
-!
-      PI = 4.D0 * ATAN( 1.D0 )
 !
 !-----------------------------------------------------------------------
 !
@@ -82,7 +83,7 @@
      &       INCLUS(CDTINI,'CONSTANT ELEVATION') ) THEN
         COTE = COTINI
         CALL OS( 'X=C     ' , X=H , C=COTE )
-        CALL OS( 'X=X-Y   ' , X=H , Y=ZF)
+        CALL OS( 'X=X-Y   ' , X=H , Y=ZF )
       ELSEIF(INCLUS(CDTINI,'HAUTEUR NULLE').OR.
      &       INCLUS(CDTINI,'ZERO DEPTH') ) THEN
         CALL OS( 'X=C     ' , X=H , C=0.D0 )
@@ -119,7 +120,7 @@
 !   F. DHELLEMMES 'PRECIS SUR LES VAGUES' )
 !
 !
-      OMEGA = 2.D0*PI/PER
+      OMEGA = DEUPI/PER
       CALL OS('X=CY    ', X=T1, Y=H, C=OMEGA**2/GRAV)
 !
 !     INITIALISES DHTEST
@@ -141,7 +142,7 @@
       IF (LPHASEAUTO) THEN
 !       CHECKS THE REFERENCE DEPTH HAS BEEN GIVEN
         IF (DEPREF.LT.0D0) THEN
-            WRITE(LU,221)
+          WRITE(LU,221)
 221       FORMAT(1X,'CONDIH : ERROR. IF YOU USE AUTOMATIC PHASE       '
      &           ,/,'         CALCULATION, YOU HAVE TO GIVE A         '
      &           ,/,'         REFERENCE WATER DEPTH                   '

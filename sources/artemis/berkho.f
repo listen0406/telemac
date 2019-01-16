@@ -5,7 +5,7 @@
      &(LF)
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   31/05/2011
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    SOLVES THE BERKHOFF EQUATION MODIFIED BY
@@ -134,6 +134,11 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   DEGRAD and RADDEG now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LF             |-->| INDICATOR OF FIRST RESOLUTION FOR DISSIPATION LOOP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -154,7 +159,6 @@
       DOUBLE PRECISION ECRHMU,MODHMU
 !
       DOUBLE PRECISION CBID
-      DOUBLE PRECISION PI,DEGRAD,RADDEG
 !
 !--> VARIABLES FOR CURRENT AND TETAP LOOP
       DOUBLE PRECISION ERREUR1,ERREURT
@@ -169,10 +173,6 @@
       INTRINSIC ABS,MIN,MAX,LOG,COS,SIN,ATAN
 !
 !-----------------------------------------------------------------------
-!
-      PI = 4.D0 * ATAN( 1.D0 )
-      DEGRAD = PI / 180.D0
-      RADDEG = 180.D0 / PI
 !
 !--------------------------
 !      LANGAUTO=.FALSE.
@@ -796,7 +796,7 @@
       WRITE(LU,241)
  241  FORMAT(/,1X,'LINEAR SYSTEM SOLVING (SOLVE)',/)
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) ' - SOVING THE LINEAR SYSTEM'
+      IF(DEBUG.GT.0) WRITE(LU,*) ' - SOLVING THE LINEAR SYSTEM'
       CALL SOLVE(UNK,MAT,RHS,TB,SLVART,INFOGR,MESH,AM3)
       IF(DEBUG.GT.0) WRITE(LU,*) ' - LINEAR SYSTEM SOLVED'
 !

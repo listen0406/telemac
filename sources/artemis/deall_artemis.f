@@ -14,6 +14,11 @@
 !+        V8P0
 !+        Creation of the file
 !
+!history  N.DURAND (HRW)
+!+        August 2018
+!+        V7P3
+!+   added a clause for the de-allocation of BDALE
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -269,8 +274,14 @@
         CALL BIEF_DEALLOBJ(DALE)
       ENDIF
 !
-      IF(CHAINTWC) THEN
+      IF(CHAINTWC.GE.1) THEN
         CALL BIEF_DEALLOBJ(PDALE)
+        CALL BIEF_DEALLSPEC(S_TOM,NSPEC)
+      ENDIF
+!
+!##>NDU      IF (CHAINTWC.EQ.2 .AND. NPTFR.GT.0) THEN
+      IF (CHAINTWC.EQ.2) THEN
+        CALL BIEF_DEALLOBJ(BDALE)
       ENDIF
 !
 ! ARRAYS AT THE USER'S DISPOSAL

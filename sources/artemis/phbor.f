@@ -70,6 +70,11 @@
 !+   Implementing a cumulative sorting of each boundary allowing for
 !+   varying bathymetry along each boundary segment.
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -87,8 +92,8 @@
       DOUBLE PRECISION DDXGRE,DDYGRE,DDXGIM,DDYGIM
 !
 
-      DOUBLE PRECISION PI,DEGRAD,PHASEOI,X0,Y0
-      DOUBLE PRECISION AUXI1,AUXIC,AUXIS,RADDEG
+      DOUBLE PRECISION PHASEOI,X0,Y0
+      DOUBLE PRECISION AUXI1,AUXIC,AUXIS
       DOUBLE PRECISION SDIST,MINDIST
 !     DOUBLE PRECSION AUXI2
       INTRINSIC COS,SIN

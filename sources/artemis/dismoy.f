@@ -5,7 +5,7 @@
      &(NPOIN,NELEM,X,Y,IKLE,K,LISHHO)
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    CALCULATES THE NUMBER OF SMOOTHINGS ON THE WAVE
@@ -37,6 +37,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLE           |---| CONNECTIVITY TABLE
 !| K              |-->| WAVE NUMBER
@@ -49,13 +54,14 @@
       USE INTERFACE_ARTEMIS, EX_DISMOY => DISMOY
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_ARTEMIS, ONLY : PI
       IMPLICIT NONE
 !
 !
 ! VARIABLES FOR THE COMPUTATION OF AVERAGE DISTANCES
 !
       INTEGER NG, ISOM, IELEM
-      DOUBLE PRECISION SOM, D1, D2, DMOY, PI, SOMD
+      DOUBLE PRECISION SOM, D1, D2, DMOY, SOMD
 !
 !
       INTEGER NPOIN,NELEM,LISHHO
@@ -64,8 +70,6 @@
       DOUBLE PRECISION X(NPOIN),Y(NPOIN),K(NPOIN)
 !
 !-----------------------------------------------------------------------
-!
-      PI = 4.D0 * ATAN( 1.D0 )
 !
 !     COMPUTES THE AVERAGE DISTANCE BETWEEN A NODE AND ITS NEIGHBOURS
 !     -----------------------------------------------------------

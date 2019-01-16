@@ -29,14 +29,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION PI,BID
+      DOUBLE PRECISION BID
 
       DOUBLE PRECISION PHI_RE, PHI_IM
       DOUBLE PRECISION DDXPHI_RE, DDYPHI_RE, DDXPHI_IM, DDYPHI_IM
 !
       INTEGER I, IG, JB
-!
-      PARAMETER( PI = 3.1415926535897932384626433D0)
 !
       INTRINSIC COS,SIN
 !

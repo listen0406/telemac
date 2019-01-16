@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P2                                     Nov 2016
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    DEPRECATED TO BE REPLACED BY USER_BORH KEPT FOR RETRO
@@ -46,6 +46,11 @@
 !+   The subroutine can still be used for advanced definition of
 !+   boundaries or if the user chooses not to use the cli file, but
 !+   does nothing by default
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI now defined in DECLARATIONS_ARTEMIS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

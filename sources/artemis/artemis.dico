@@ -3,13 +3,13 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-32
+/       1-31
 /  - REAL (REEL):
-/       1-33
+/       1-42
 /  - LOGICAL (LOGIQUE):
-/       1-17
+/       1-18
 /  - CHARACTER (CARACTERE):
-/       1-40, 55-57, 99-101
+/       1-44, 100-101
 /
 /-------------------------------------------------------------------------------
 /
@@ -77,7 +77,7 @@ AIDE1 = 'Title of the studied case.'
 NOM  = 'DEBUGGER'
 NOM1 = 'DEBUGGER'
 TYPE = INTEGER
-INDEX = 30
+INDEX = 28
 MNEMO = 'DEBUG'
 TAILLE = 0
 DEFAUT = 0
@@ -1503,28 +1503,6 @@ Name of a potential bathymetry file. If this key-word is specified,
 the bathymetry which it is defining is accounted for.'
 
 
-NOM = 'FICHIER DE DONNEES TOMAWAC 1'
-NOM1 = 'TOMAWAC DATA FILE 1'
-TYPE = CARACTERE
-INDEX = 35
-MNEMO = 'NOMTC1'
-TAILLE = 0
-SUBMIT = 'NTC1-READ;ARTTC1;FACUL;BIN;LIT;SCAL'
-DEFAUT = ' '
-DEFAUT1 = ' '
-RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
-RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
-COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
-APPARENCE = 'LISTE IS EDITABLE'
-NIVEAU= 1
-AIDE = '
-Fichier binaire contenant un spectre issu de TOMAWAC.
-Les donnees de ce fichier seront a lire sur le canal 30.'
-AIDE1 = '
-Data file, written in binary mode, given a tomawac spectrum.
-Data of this file must be read on unit 30.'
-
-
 NOM = 'FICHIER DE DONNEES BINAIRE 1'
 NOM1 = 'BINARY DATA FILE 1'
 TYPE = CARACTERE
@@ -2070,93 +2048,6 @@ pour le calcul de l angle d incidence automatique.'
 AIDE1 = '
 Fixes the relaxation coefficient used between two sub-iterations
 for the computation of automatic tetap.'
-
-
-NOM = 'CHAINAGE TOMAWAC 1'
-NOM1 = 'CHAINING TOMAWAC 1'
-TYPE = LOGIQUE
-INDEX = 16
-MNEMO = 'CHAINTWC'
-TAILLE = 0
-DEFAUT =  NON
-DEFAUT1 =  NON
-RUBRIQUE = 'CHAINAGE';'TOMAWAC'
-RUBRIQUE1 = 'CHAINING';'TOMAWAC'
-COMPORT = 'Foreground
-("CHAINAGE*TOMAWAC")
-IS VALEUR (BLUE)'
-NIVEAU= 1
-AIDE = '
-Oui, si on imposer un spectre tomawac unique sur la frontiere
-onde incidente.'
-AIDE1 = '
-Yes, if one wants to use a spectrum from TOMAWAC on the incident
-boundary.'
-
-NOM = 'NOMBRE DE DIRECTION DANS LE SPECTRE TOMAWAC'
-NOM1 = 'NUMBER OF DIRECTIONS IN TOMAWAC SPECTRUM'
-TYPE = INTEGER
-INDEX = 28
-MNEMO = 'NDTWC'
-TAILLE = 0
-DEFAUT = 0
-DEFAUT1 = 0
-RUBRIQUE = 'CHAINAGE';'TOMAWAC'
-RUBRIQUE1 = 'CHAINING';'TOMAWAC'
-COMPORT = 'Foreground
-("CHAINAGE*TOMAWAC")
-IS VALEUR (RED)'
-NIVEAU= 3
-AIDE = '
-Indique le nombre de directions dans le spectre importe
-depuis TOMAWAC'
-AIDE1 = '
-Give the number of direction in the TOMAWAC imported
-spectrum'
-
-NOM = 'NOMBRE DE FREQUENCES DANS LE SPECTRE TOMAWAC'
-NOM1 = 'NUMBER OF FREQUENCIES IN TOMAWAC SPECTRUM'
-TYPE = INTEGER
-INDEX = 29
-MNEMO = 'NFTWC'
-TAILLE = 0
-DEFAUT = 0
-DEFAUT1 = 0
-RUBRIQUE = 'CHAINAGE';'TOMAWAC'
-RUBRIQUE1 = 'CHAINING';'TOMAWAC'
-COMPORT = 'Foreground
-("CHAINAGE*TOMAWAC")
-IS VALEUR (RED)'
-NIVEAU= 3
-AIDE = '
-Indique le nombre de frequences dans le spectre importe
-depuis TOMAWAC'
-AIDE1 = '
-Give the number of frequences in the TOMAWAC imported
-spectrum'
-
-NOM = 'INSTANT DE LECTURE DU SPECTRE TOMAWAC'
-NOM1 = 'INSTANT FOR READING TOMAWAC SPECTRUM'
-TYPE = REEL
-INDEX = 39
-MNEMO = 'TPSTWC'
-TAILLE = 0
-DEFAUT = 0.
-DEFAUT1 = 0.
-RUBRIQUE = 'CHAINAGE';'TOMAWAC'
-RUBRIQUE1 = 'CHAINING';'TOMAWAC'
-COMPORT = 'Foreground
-("CHAINAGE*TOMAWAC")
-IS VALEUR (RED)'
-NIVEAU= 3
-AIDE = '
-Indique l instant de calcul TOMAWAC associe au spectre
-qui doit etre importe dans ARTEMIS'
-AIDE1 = '
-Give the instant of the TOMAWAC computation at which we
-want to import the spectrum for ARTEMIS'
-
-
 
 NOM = 'ALPHA'
 NOM1 = 'ALPHA'
@@ -2921,32 +2812,6 @@ Possible values are:
 - MED     : MED format based on HDF5'
 
 
-
-NOM = 'FORMAT DU FICHIER DE DONNEES TOMAWAC 1'
-NOM1 = 'TOMAWAC DATA FILE 1 FORMAT'
-TYPE = CARACTERE
-INDEX = 34
-MNEMO = 'ART\_FILES(ARTTC1)%FMT'
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
-CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
-CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
-NIVEAU = 2
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
-AIDE = 'Format du fichier de resultats du calcul precedent.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5'
-AIDE1 = 'Previous computation results file format.
-Possible values are:
-- SERAFIN : classical single precision format in Telemac;
-- SERAFIND: classical double precision format in Telemac;
-- MED     : MED format based on HDF5'
-
-
-
 NOM = 'FORMAT DU FICHIER DE DONNEES BINAIRE 1'
 NOM1 = 'BINARY DATA FILE 1 FORMAT'
 TYPE = CARACTERE
@@ -3041,7 +2906,7 @@ AIDE1 = 'EXTENSION OF MILD-SLOPE EQUATION WITH SECOND
 NOM = 'VERIFICATION DU MAILLAGE'
 NOM1 = 'CHECKING THE MESH'
 TYPE = LOGIQUE
-INDEX = 17
+INDEX = 16
 / in declarations_telemac
 MNEMO = 'CHECK\_MESH'
 TAILLE = 0
@@ -3060,7 +2925,7 @@ checkmesh will look for errors in the mesh, superimposed points, etc.'
 NOM  = 'ANIMATION DE LA SURFACE LIBRE'
 NOM1 = 'FREE SURFACE ANIMATION'
 TYPE = LOGIQUE
-INDEX = 18
+INDEX = 17
 MNEMO = 'ANIMFS'
 TAILLE = 0
 DEFAUT = NON
@@ -3081,7 +2946,7 @@ Remember to give AMPLITUDE AND PHASE FILE and FREE SURFACE FILE'
 NOM = 'FICHIER DES PHASES ET AMPLITUDES'
 NOM1 = 'AMPLITUDE AND PHASE FILE'
 TYPE = CARACTERE
-INDEX = 36
+INDEX = 34
 MNEMO = NOMAMP
 TAILLE = 0
 SUBMIT = 'NAMP-READWRITE;ARTAMP;FACUL;BIN;ECR;SELAFIN'
@@ -3104,7 +2969,7 @@ periods and directions specified in the steering file.'
 NOM = 'FORMAT DU FICHIER DES PHASES ET AMPLITUDES'
 NOM1 = 'AMPLITUDE AND PHASE FILE FORMAT'
 TYPE = CARACTERE
-INDEX = 37
+INDEX = 35
 MNEMO = '?????'
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
@@ -3177,7 +3042,7 @@ AIDE1 = 'Specifies the time step in seconds.'
 NOM = 'NOMBRE DE PAS DE TEMPS'
 NOM1 = 'NUMBER OF TIME STEPS'
 TYPE = ENTIER
-INDEX = 31
+INDEX = 29
 MNEMO = 'NITFS'
 TAILLE = 0
 DEFAUT = 0
@@ -3190,6 +3055,157 @@ NIVEAU = 1
 AIDE = 'Definit le nombre de pas de  temps pour la sortie graphique
 FICHIER DE SURFACE LIBRE.'
 AIDE1 = 'Specifies the number of time steps in FREE SURFACE FILE.'
+
+/
+/  VERSION 8.0
+/
+NOM  = 'CHAINAGE AVEC MODELE GLOBAL TOMAWAC' 
+NOM1 = 'NESTING WITHIN TOMAWAC OUTER MODEL' 
+TYPE = ENTIER 
+INDEX = 31 
+MNEMO = 'CHAINTWC' 
+TAILLE = 0 
+DEFAUT = 0 
+DEFAUT1 = 0 
+CHOIX = '0="Pas de chainage"';
+'1="Utilise un spectre TOMAWAC (1 point) en entree du calcul artemis"';
+'2="Utilise plusieurs spectres TOMAWAC le long de la frontiere"'
+CHOIX1 = '0="No nesting"';
+'1="Uses a TOMAWAC spectrum (1 point) as input to ARTEMIS"';
+'2="Uses several TOMAWAC spectra located along ARTEMIS boundary"'
+RUBRIQUE  = 'ENTREES-SORTIES,GRAPHIQUES ET LISTING' 
+RUBRIQUE1 = 'INPUT-OUTPUT,GRAPHICS AND LISTING' 
+NIVEAU = 1 
+AIDE = 'A besoin de NOMBRE DE DIRECTION DANS LE SPECTRE TOMAWAC et
+NOMBRE DE FREQUENCES DANS LE SPECTRE TOMAWAC pour l option 1.
+A besoin des noms de FICHIER DE RESULTATS GLOBAL, FICHIER DE SPECTRE  
+GLOBAL and COORDONNEES POUR LE SPECTRE DE REFERENCE pour l option 2.
+Donner INSTANT DE LECTURE DU SPECTRE TOMAWAC pour 1 et 2' 
+AIDE1 = 'Remember to give NUMBER OF DIRECTIONS IN TOMAWAC SPECTRUM
+and NUMBER OF FREQUENCIES IN TOMAWAC SPECTRUM with option 1.
+Remember to give OUTER RESULT FILE, OUTER SPECTRAL FILE et 
+COORDINATES OF THE REFERENCE SPECTRUM if using option 2.
+INSTANT FOR READING TOMAWAC SPECTRUM required in cases 1 and 2' 
+
+NOM = 'INSTANT DE LECTURE DU SPECTRE TOMAWAC'
+NOM1 = 'INSTANT FOR READING TOMAWAC SPECTRUM'
+TYPE = REEL
+INDEX = 39
+MNEMO = 'TPSTWC'
+TAILLE = 0
+DEFAUT = 0.
+DEFAUT1 = 0.
+RUBRIQUE = 'CHAINAGE';'TOMAWAC'
+RUBRIQUE1 = 'CHAINING';'TOMAWAC'
+COMPORT = 'Foreground
+("CHAINAGE*TOMAWAC")
+IS VALEUR (RED)'
+NIVEAU= 3
+AIDE = '
+Indique l instant de calcul TOMAWAC associe au spectre
+qui doit etre importe dans ARTEMIS'
+AIDE1 = '
+Give the instant of the TOMAWAC computation at which we
+want to import the spectrum for ARTEMIS'
+
+NOM = 'FICHIER DE SPECTRE GLOBAL TOMAWAC' 
+NOM1 = 'TOMAWAC OUTER SPECTRAL FILE' 
+TYPE = CARACTERE 
+INDEX = 36 
+MNEMO = 'ART\_FILES(WACSPE)%NAME'
+SUBMIT = 'NSPE-READ;WACSPE;FACUL;BIN;LIT;PARAL' 
+DEFAUT = ' ' 
+DEFAUT1 = ' ' 
+NIVEAU = 1 
+APPARENCE = 'LISTE IS FICHIER' 
+RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
+AIDE = 'Nom du fichier de spectre provenant d un modele global
+TOMAWAC' 
+AIDE1 = 'Name of the spectral file from an outer TOMAWAC wave
+model' 
+
+NOM = 'FORMAT DU FICHIER DE SPECTRE GLOBAL TOMAWAC'
+NOM1 = 'TOMAWAC OUTER SPECTRAL FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 37
+MNEMO = 'ART\_FILES(WACSPE)%FMT'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+NIVEAU = 2
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
+
+NOM = 'FICHIER DE RESULTATS GLOBAL TOMAWAC' 
+NOM1 = 'TOMAWAC OUTER RESULT FILE' 
+TYPE = CARACTERE 
+INDEX = 41 
+MNEMO = 'ART\_FILES(WACRES)%NAME'
+SUBMIT = 'NTOM-READ;WACRES;FACUL;BIN;LIT;PARAL' 
+DEFAUT = ' ' 
+DEFAUT1 = ' ' 
+NIVEAU = 1 
+APPARENCE = 'LISTE IS FICHIER' 
+RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
+AIDE = 'Nom du fichier de resultats 2D provenant d un modele global
+TOMAWAC' 
+AIDE1 = 'Name of a file containing the results of an outer TOMAWAC
+ wave model' 
+
+NOM = 'FORMAT DU FICHIER DE RESULTATS GLOBAL TOMAWAC'
+NOM1 = 'TOMAWAC OUTER RESULT FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 42
+MNEMO = 'ART\_FILES(WACRES)%FMT'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+NIVEAU = 2
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
+
+NOM = 'FICHIER DE FRONTIERES LIQUIDES TOMAWAC' 
+NOM1 = 'TOMAWAC LIQUID BOUNDARY FILE' 
+TYPE = CARACTERE 
+INDEX = 43 
+MNEMO = 'ART\_FILES(WACLQD)%NAME'
+SUBMIT = 'NTOM-READ;WACLQD;FACUL;BIN;LIT;PARAL' 
+DEFAUT = ' ' 
+DEFAUT1 = ' ' 
+NIVEAU = 1 
+APPARENCE = 'LISTE IS FICHIER' 
+RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
+AIDE = 'Nom du fichier de frontieres liquides provenant d un modele 
+global TOMAWAC' 
+AIDE1 = 'Name of a file containing the liquid boundaries derived 
+from an outer TOMAWAC wave model' 
+
+NOM = 'FORMAT DU FICHIER DE FRONTIERES LIQUIDES TOMAWAC'
+NOM1 = 'TOMAWAC LIQUID BOUNDARY FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 44
+MNEMO = 'ART\_FILES(WACLQD)%FMT'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+NIVEAU = 2
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
+ 
+NOM = 'COORDONNEES POUR LE SPECTRE F DE REFERENCE'
+NOM1 = 'COORDINATES OF THE REFERENCE F SPECTRUM'
+TYPE = REEL 
+INDEX = 42 
+MNEMO = 'X\_SFREF,Y\_SFREF' 
+TAILLE = 2 
+DEFAUT = -99999.9;-99999.9
+DEFAUT1 = -99999.9;-99999.9
+RUBRIQUE = 'ENTREES-SORTIES' 
+RUBRIQUE1 = 'INPUT-OUTPUT' 
+NIVEAU = 1 
+AIDE = 'Coordonnees du point de reference pour le spectre en 
+frequence' 
+AIDE1 = 'Coordinates for the frequency spectrum reference point' 
 
 //-----------------------------------------------------------------
 
@@ -3214,7 +3230,7 @@ AIDE1 ='Key word dictionary.'
 NOM = 'AD NOMBRE DE DERIVEES'
 NOM1 = 'AD NUMBER OF DERIVATIVES'
 TYPE = ENTIER
-INDEX = 32
+INDEX = 30
 MNEMO = 'NADVAR'
 TAILLE = 0
 DEFAUT = 0
@@ -3244,7 +3260,7 @@ AIDE1 = 'Name of user derivatives in 32 characters,
 NOM = 'CONCATENATION SORTIE PARTEL'
 NOM1 = 'CONCATENATE PARTEL OUTPUT'
 TYPE = LOGICAL
-INDEX = 19
+INDEX = 18
 TAILLE = 1
 DEFAUT = NON
 DEFAUT1 = NO
@@ -3254,12 +3270,12 @@ RUBRIQUE1 = ''
 NIVEAU = 0
 AIDE =
 'Avec cette option partel ne genereras non plus un fichier (GEO/CLI/PAR)
-par processeur mais une concaténation de ceux-ci, ainsi qu''un fichier
-d''index associé. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
+par processeur mais une concatenation de ceux-ci, ainsi qu''un fichier
+d''index associe. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
 plus que 6.'
 AIDE1 =
 'With this option partel no more generates a file (GEO/CLI/PAR) per
 process but a single concatenate file of them, associated to an index
 file. Then instead of having partel generating 3P files, it only
 generates 6 files.'
-/
+
