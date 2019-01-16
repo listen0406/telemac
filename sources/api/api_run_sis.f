@@ -283,11 +283,16 @@
 !
         TFIN = TIME_IN_SECONDS()
         WRITE(LU,*) 'COMPUTER TIME: ',TFIN-TDEB,' SECONDS'
-        ! Closing log files
-        IF(IPID.NE.0) THEN
-          CLOSE(LU)
-        ELSE
-          IF(.NOT.STD_OUTPUT) CLOSE(LU)
+        ! Only closing file in stand alone otherwise telemac2d will do
+        ! it
+        IF(INST%TEL%CODE(1:7) == 'SISYPHE') THEN
+          write(*,*) 'Closing log file'
+          ! Closing log files
+          IF(IPID.NE.0) THEN
+            CLOSE(LU)
+          ELSE
+            IF(.NOT.STD_OUTPUT) CLOSE(LU)
+          ENDIF
         ENDIF
 !
 !-----------------------------------------------------------------------
