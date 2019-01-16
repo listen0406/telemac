@@ -4718,20 +4718,6 @@ CURRENTS FILE FORMAT
 \end{CommentBlock}'
 
 
-NOM = 'NUMERO DE VERSION'
-NOM1 = 'RELEASE'
-TYPE = CARACTERE
-INDEX = 22
-MNEMO = 'Variable VERS'
-TAILLE= 0
-DEFAUT = 'TRUNK'
-DEFAUT1 = 'TRUNK'
-RUBRIQUE = 'INTERNAL'
-RUBRIQUE1 = 'INTERNAL'
-NIVEAU = 0
-AIDE = 'Numero de version'
-AIDE1 = 'Release number '
-
 NOM = 'FICHIER DES VENTS BINAIRE'
 NOM1 = 'BINARY WINDS FILE'
 TYPE = CARACTERE
@@ -5827,7 +5813,7 @@ AIDE = 'Indique si on ecrete la hauteur de vague pour les
 hauteurs d eau quasi nulle'
 AIDE1 = 'Indicates whether wave height is null for very
 small heigth of water'
- 
+
 NOM = 'CONCATENATION SORTIE PARTEL'
 NOM1 = 'CONCATENATE PARTEL OUTPUT'
 TYPE = LOGIQUE

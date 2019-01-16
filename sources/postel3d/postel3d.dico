@@ -816,24 +816,6 @@ AIDE1 =
 'Name of the file containing the parameters of the computation
 Written by the user.'
 /
-NOM = 'NUMERO DE VERSION'
-NOM1 = 'RELEASE'
-TYPE = STRING
-INDEX = 12
-TAILLE = 1
-DEFAUT = 'TRUNK'
-DEFAUT1 = 'TRUNK'
-MNEMO = ''
-RUBRIQUE =
-'INTERNAL';'';''
-RUBRIQUE1 =
-'INTERNAL';'';''
-NIVEAU = 0
-AIDE =
-'Tout est dans le titre'
-AIDE1 =
-'It is all said in the title'
-/
 NOM = 'DICTIONNAIRE'
 NOM1 = 'DICTIONARY'
 TYPE = STRING

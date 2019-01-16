@@ -1339,25 +1339,6 @@ AIDE1 =
 'Name of the file that contains the file references and of options for
 the computation to be made.'
 /
-NOM = 'NUMERO DE VERSION'
-NOM1 = 'RELEASE'
-TYPE = STRING
-INDEX = 12
-TAILLE = 1
-DEFAUT = 'TRUNK'
-DEFAUT1 = 'TRUNK'
-MNEMO = ''
-RUBRIQUE =
-'INTERNAL';'';''
-RUBRIQUE1 =
-'INTERNAL';'';''
-NIVEAU = 0
-AIDE =
-'Numeros de version respectivement des bibliotheques
-        stbtel,damo,util,hp'
-AIDE1 =
-'Version numbers of STBTEL, DAMO, UTIL, HP libraries, respectively.'
-/
 NOM = 'DICTIONNAIRE'
 NOM1 = 'DICTIONARY'
 TYPE = STRING

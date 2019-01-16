@@ -8081,30 +8081,6 @@ AIDE1 =
 4 : PTSCOTCH
 etc...'
 /
-NOM = 'NUMERO DE VERSION'
-NOM1 = 'RELEASE'
-TYPE = STRING
-INDEX = 12
-TAILLE = 1
-DEFAUT = 'TRUNK'
-DEFAUT1 = 'TRUNK'
-MNEMO = ''
-RUBRIQUE =
-'INTERNAL';'';''
-RUBRIQUE1 =
-'INTERNAL';'';''
-NIVEAU = 100
-AIDE =
-'Numero de version des bibliotheques utilisees par TELEMAC.
-SUR UNE STATION DE TRAVAIL
-5 versions sont donnees correspondant a :
-TELEMAC,DAMO,UTILE,BIEF,HP'
-AIDE1 =
-'version number of the libraries used by TELEMAC.
-ON A WORKSTATION
-5 numbers are given, corresponding to the libraries called:
-TELEMAC,DAMO,UTILE,BIEF,HP'
-/
 NOM = 'CONCATENATION SORTIE PARTEL'
 NOM1 = 'CONCATENATE PARTEL OUTPUT'
 TYPE = LOGICAL

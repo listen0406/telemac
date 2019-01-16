@@ -9608,26 +9608,6 @@ AIDE1 =
 'Name of the file containing the parameters of the computation.
 Written by the user.'
 /
-NOM = 'NUMERO DE VERSION'
-NOM1 = 'RELEASE'
-TYPE = STRING
-INDEX = 12
-TAILLE = 1
-DEFAUT = 'TRUNK'
-DEFAUT1 = 'TRUNK'
-MNEMO = ''
-RUBRIQUE =
-'INTERNE';'';''
-RUBRIQUE1 =
-'INTERNAL';'';''
-NIVEAU = 100
-AIDE =
-'Numero de version des bibliotheques utilisees par TELEMAC.
-Si ce nom commence par D il s''agit de l''option Debug (exemple DV2P2)
-Si ce nom commence par F il s''agit de l''option Flowtrace'
-AIDE1 =
-''
-/
 NOM = 'DICTIONNAIRE'
 NOM1 = 'DICTIONARY'
 TYPE = STRING

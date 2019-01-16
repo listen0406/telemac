@@ -1462,47 +1462,6 @@ Name of the results file corresponding to the computations and
 which contains the variables specified by the key-word
 VARIABLES FOR GRAPHIC PRINTOUTS.'
 
-NOM = 'NUMERO DE VERSION'
-NOM1 = 'RELEASE'
-TYPE = CARACTERE
-INDEX = 11
-TAILLE = 0
-DEFAUT =  'TRUNK'
-DEFAUT1 = 'TRUNK'
-RUBRIQUE = 'ENTREES-SORTIES,GENERALITES';'CALCUL'
-RUBRIQUE1 = 'INPUT-OUTPUT,INFORMATION';'COMPUTATIONAL INFORMATION'
-COMPORT = 'Foreground ("ENTREES-SORTIES,GENERALITES*CALCUL")
-IS VALEUR (Red)'
-NIVEAU= 3
-AIDE = '
-Numero de version des bibliotheques ARTEMIS TELEMAC2D UTILE DAMO
-BIEF et HP.
-Si ce nom commence par D il s''agit de l''option Debug (exemple DV1P0)
-Si ce nom commence par F il s''agit de l''option Flowtrace.'
-AIDE1 = '
-Number of the release of the ARTEMIS TELEMAC2D UTILE DAMO BIEF
-and HP libraries.
-If this number begins by D, it corresponds to the Debug option
-(example : DV3P0).
-If this number begins by F, it corresponds to the Flowtrace option.'
-
-NOM = 'MOT DE PASSE CRAY'
-NOM1 = 'PASSWORD'
-TYPE = CARACTERE
-INDEX = 5
-TAILLE = 0
-DEFAUT = ' '
-DEFAUT1 = ' '
-RUBRIQUE = 'ENTREES-SORTIES,GENERALITES';'ENVIRONNEMENT'
-RUBRIQUE1 = 'INPUT-OUTPUT,INFORMATION';'COMPUTATION ENVIRONMENT'
-COMPORT = 'Foreground ("ENTREES-SORTIES,GENERALITES*ENVIRONNEMENT")
-IS VALEUR (Red)'
-NIVEAU= 2
-AIDE = '
-Mot de passe associe a l''USER CRAY.'
-AIDE1 = '
-Password associated to the CRAY Userid.'
-
 NOM = 'BIBLIOTHEQUES'
 NOM1 = 'LIBRARIES'
 TYPE = CARACTERE
@@ -1519,44 +1478,6 @@ AIDE = '
 Ensemble des bibliotheques utilises pour un calcul.'
 AIDE1 = '
 Set of libraries required for an ARTEMIS computation.'
-
-NOM = 'TEMPS MACHINE CRAY'
-NOM1 = 'CPU TIME'
-TYPE = CARACTERE
-INDEX = 13
-TAILLE = 0
-DEFAUT = '10'
-DEFAUT1 = '10'
-RUBRIQUE = 'ENTREES-SORTIES,GENERALITES';'ENVIRONNEMENT'
-RUBRIQUE1 = 'INPUT-OUTPUT,INFORMATION';'COMPUTATION ENVIRONMENT'
-COMPORT = 'Foreground ("ENTREES-SORTIES,GENERALITES*ENVIRONNEMENT")
-IS VALEUR (Red)'
-NIVEAU= 2
-AIDE = '
-Temps CPU (en secondes) alloue pour la realisation du calcul.
-Attention, il s''agit bien d''une chaine de caracteres.'
-AIDE1 = '
-CPU time (in sec) specified for a computation on CRAY.
-Warning : it is written as a Character.'
-
-NOM = 'PLACE MEMOIRE CRAY'
-NOM1 = 'MEMORY SPACE'
-TYPE = CARACTERE
-INDEX = 14
-TAILLE = 0
-DEFAUT = '1500000W'
-DEFAUT1 = '1500000W'
-RUBRIQUE = 'ENTREES-SORTIES,GENERALITES';'ENVIRONNEMENT'
-RUBRIQUE1 = 'INPUT-OUTPUT,INFORMATION';'COMPUTATION ENVIRONMENT'
-COMPORT = 'Foreground ("ENTREES-SORTIES,GENERALITES*ENVIRONNEMENT")
-IS VALEUR (Red)'
-NIVEAU = 2
-AIDE = '
-Place memoire (en mots de 8 octets) reservee en machine pour la
-realisation du calcul.'
-AIDE1 = '
-Memory space (in words of 8 bytes) reserved for a computation on
-CRAY.'
 
 NOM = 'FICHIER DES FONDS'
 NOM1 = 'BOTTOM TOPOGRAPHY FILE'
