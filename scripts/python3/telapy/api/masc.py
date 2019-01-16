@@ -423,7 +423,7 @@ class Mascaret(object):
         @param int j: second index of the Mascaret variable
         @param int k: third index of the Mascaret variable
         """
-        val_c = ctypes.c_int(val)
+        val_c = ctypes.c_double(val)
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
@@ -802,13 +802,13 @@ class Mascaret(object):
             index_k = 0
 
         # Getting value depending on type
-        if "DOUBLE" in vartype:
+        if b'DOUBLE' in vartype:
             value = self.get_double(varname, index_i, index_j, index_k)
-        elif "INT" in vartype:
+        elif b'INT' in vartype:
             value = self.get_int(varname, index_i, index_j, index_k)
-        elif "STRING" in vartype:
+        elif b'STRING' in vartype:
             value = self.get_string(varname, index_i, index_j, index_k)
-        elif "BOOL" in vartype:
+        elif b'BOOL' in vartype:
             value = self.get_bool(varname, index_i, index_j, index_k)
         else:
             raise TelemacException(\

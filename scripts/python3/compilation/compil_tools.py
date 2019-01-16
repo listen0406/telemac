@@ -38,6 +38,7 @@ LIST_LIBS = ['api', \
     'artemis', \
     'khione', \
     'waqtel', \
+    'mascaret', \
     'utils|gretel', \
     'utils|partel', \
     'utils|bief', \
@@ -779,6 +780,9 @@ def generate_api():
     for lib in LIST_LIBS:
         lib_name = lib.split('|')[-1]
         lib_name_tel = lib_name+'4api'+dyn_ext
+        # Mascaret is not named the same
+        if lib == 'mascaret':
+            lib_name_tel = lib_name+dyn_ext
         if lib == 'api':
             lib_name_tel = 'api'+dyn_ext
         mycopy(path.join(lib_dir, lib_name_tel), \
