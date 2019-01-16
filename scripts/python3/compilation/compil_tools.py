@@ -679,6 +679,9 @@ def get_api_ld_flags(static):
     lib_ext = cfg['sfx_lib']
     # Adding list of libraries
     for lib_name in LIST_LIBS:
+        if lib_name == 'mascaret':
+            if not path.exists(path.join(api_dir, 'libmascaret'+lib_ext)):
+                continue
         lib = lib_name.split('|')[-1]
         if static:
             ld_flags += api_dir+sep+'lib'+sep+'lib'+lib+lib_ext+" "
@@ -783,6 +786,8 @@ def generate_api():
         # Mascaret is not named the same
         if lib == 'mascaret':
             lib_name_tel = lib_name+dyn_ext
+            if not path.exists(path.join(lib_dir, lib_name_tel)):
+                continue
         if lib == 'api':
             lib_name_tel = 'api'+dyn_ext
         mycopy(path.join(lib_dir, lib_name_tel), \
