@@ -61,7 +61,7 @@ Work with all active configurations.
     parser.add_argument(
         "-m", "--modules", metavar="modules",
         dest="modules", default='',
-        help="specify the list modules, default is taken from config file")
+        help="specify the list modules . separated, default is taken from config file")
     parser.add_argument(
         "-b", "--bypass", action="store_true",
         dest="bypass", default=False,
@@ -118,7 +118,12 @@ Work with all active configurations.
         compute_config(False, options.bypass)
 
         # ~~ Scans all cmdf files found in all modules ~~~~~~~~~~~~~~~~~~~~~
-        compile_cmdf(options.ncsize)
+        # Specifying what module to compile
+        if options.modules == '':
+            modules = []
+        else:
+            modules = options.modules.split(".")
+        compile_cmdf(options.ncsize, modules)
 
         # Compiling api if asked for
         if 'api' in cfg.get('options', []):

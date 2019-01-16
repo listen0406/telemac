@@ -58,24 +58,6 @@ AIDE = 'Titre du cas etudie.
 Ce titre sera inscrit dans les sorties.'
 AIDE1 = 'Title of the case being considered.'
 /
-NOM = 'NUMERO DE VERSION'
-NOM1 = 'RELEASE'
-TYPE = STRING
-INDEX = 13
-TAILLE = 1
-DEFAUT = 'TRUNK'
-DEFAUT1 = 'TRUNK'
-MNEMO = ''
-RUBRIQUE =
-'ENTREES-SORTIES, GENERALITES';'CALCUL';''
-RUBRIQUE1 =
-'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION';''
-NIVEAU = 3
-AIDE =
-'Numero de version des bibliotheques utilisees par SISYPHE.'
-AIDE1 =
-'Release of the libraries used by SISYPHE.'
-/
 ////////////////////////////////////////////////////////////////////////
 ///// 1.2-COMPUTATION ENVIRONMENT
 ////////////////////////////////////////////////////////////////////////

@@ -38,6 +38,7 @@ LIST_LIBS = ['api', \
     'artemis', \
     'khione', \
     'waqtel', \
+    'mascaret', \
     'utils|gretel', \
     'utils|partel', \
     'utils|bief', \
@@ -678,6 +679,9 @@ def get_api_ld_flags(static):
     lib_ext = cfg['sfx_lib']
     # Adding list of libraries
     for lib_name in LIST_LIBS:
+        if lib_name == 'mascaret':
+            if not path.exists(path.join(api_dir, 'libmascaret'+lib_ext)):
+                continue
         lib = lib_name.split('|')[-1]
         if static:
             ld_flags += api_dir+sep+'lib'+sep+'lib'+lib+lib_ext+" "
@@ -779,6 +783,11 @@ def generate_api():
     for lib in LIST_LIBS:
         lib_name = lib.split('|')[-1]
         lib_name_tel = lib_name+'4api'+dyn_ext
+        # Mascaret is not named the same
+        if lib == 'mascaret':
+            lib_name_tel = lib_name+dyn_ext
+            if not path.exists(path.join(lib_dir, lib_name_tel)):
+                continue
         if lib == 'api':
             lib_name_tel = 'api'+dyn_ext
         mycopy(path.join(lib_dir, lib_name_tel), \
@@ -1086,11 +1095,13 @@ def update_cmdf(bypass, cleanup):
                 put_scan_content(for_cmd, cfg['root'], fixe_list)
 
 
-def compile_cmdf(ncsize):
+def compile_cmdf(ncsize, modules):
     """
     Compile files for each cmdf
 
     @param ncsize (integer) Number of processor for parallel compilation
+    @param modules (list) If modules is not empty compiling only
+                          the modules given in the list
     """
     # TODO: remove bypass
     bypass = False
@@ -1100,7 +1111,12 @@ def compile_cmdf(ncsize):
     homeres = {}
     found = False
     rebuild = cfg['COMPILER']['REBUILD']
-    for mod in cfg['COMPILER']['MODULES']:
+    # Defining list of modules to compile
+    if modules != []:
+        list_modules = modules
+    else:
+        list_modules = cfg['COMPILER']['MODULES']
+    for mod in list_modules:
         cmdf_files.update({mod: {}})
         if mod in cfg['MODULES']:
             found = found or (cfg['MODULES'][mod]['cmdfs'] != [])
