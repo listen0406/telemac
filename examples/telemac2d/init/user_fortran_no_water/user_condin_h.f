@@ -29,7 +29,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION COT
-      INTEGER :: LIST_POINT(17)
+      INTEGER :: LIST_POINT(13)
       INTEGER :: I
       INTEGER ID
 !
@@ -38,9 +38,8 @@
       CALL OS('X=0     ', X=H)
       CALL OS('X=X-Y   ', X=H, Y=ZF)
       COT=260.D0
-      LIST_POINT = (/ 1,47,48,49,50,140,141,142,143,144,145,
-     &                147,148,150,151,152,186/)
-      DO I=1,17
+      LIST_POINT = (/14,23,114,258,274,80,255,207,130,229,117,176,29/)
+      DO I=1,13
         ID = LIST_POINT(I)
         IF(NCSIZE.GT.1) ID = GLOBAL_TO_LOCAL_POINT(ID,MESH)
         IF(ID.NE.0) H%R(ID) = COT-ZF%R(ID)

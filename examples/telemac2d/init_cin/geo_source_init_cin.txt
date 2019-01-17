@@ -1,8 +1,0 @@
-#
-# coordonnees de la region des sources
-#
-X(1)   Y(1)
-504.0  505.0
-504.0  495.0
-514.0  495.0
-514.0  505.0
