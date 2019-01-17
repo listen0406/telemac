@@ -36,7 +36,7 @@
       <v2 vars=":map" target="Bar_Test_Random_Fis.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[0.11,0.11,0.004,0.004,0.002,0.08,0.007])" />
+         fail="checkval(v3,[0.02,0.02,0.004,0.005,0.002,0.1,0.007])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:SISRES" />
@@ -57,7 +57,7 @@
       <v11 vars=":map" target="Bar_Test_Random_f2d_T2d.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[0.11,0.11,0.004,0.002,0.009])" />
+         fail="checkval(v12,[0.02,0.02,0.004,0.002,0.009])" />
    </cast>
    <cast xref="ref-2-t2d" config="oneofall" time="[-1]" type="2d:">
       <v13 vars=":map" target="vnv_2:T2DRES" />
