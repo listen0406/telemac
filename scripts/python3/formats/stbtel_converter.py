@@ -130,7 +130,7 @@ def build_cas(extens, input_format, input_file,
     ## Output files
     out_add_file = ''
     if bnd_file:
-        if output_format in ["SERAFIN", "CGNS"]:
+        if output_format in ["SERAFIN", "CGNS", "SERAFIND"]:
             out_add_file += "OUTPUT BOUNDARY FILE : '%s'\n" % \
                             (output_file[:-3] + 'cli' + extens)
         if output_format == "MED":
