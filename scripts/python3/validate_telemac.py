@@ -51,19 +51,24 @@ def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
                        'file': path.realpath(xml_file),
                        'casts': l_rep}})
     except Exception as exc:
-        # TODO: Update report differently
-        xcpts.add_messages([{'name':xml_file, 'msg':str(exc)}])
-        report.update({xml_file.replace(root, ''): \
-            {'duration': 0,
-             'file': path.realpath(xml_file).replace(root, ''),
-             'casts': [{'xref': '*****',
-                        'fail': True,
-                        'warn': True,
-                        'updt': True,
-                        'rank': -1,
-                        'value': 0,
-                        'title': repr(exc)}]
-            }})
+        if bypass:
+            # TODO: Update report differently
+            xcpts.add_messages([{'name':xml_file,
+                                 'msg':str(exc),
+                                 'tree':exc.tree}])
+            report.update({xml_file.replace(root, ''): \
+                {'duration': 0,
+                 'file': path.realpath(xml_file).replace(root, ''),
+                 'casts': [{'xref': '*****',
+                            'fail': True,
+                            'warn': True,
+                            'updt': True,
+                            'rank': -1,
+                            'value': 0,
+                            'title': repr(exc)}]
+                }})
+        else:
+            raise exc
 
 def set_parser():
     """
