@@ -54,8 +54,7 @@ def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
         if bypass:
             # TODO: Update report differently
             xcpts.add_messages([{'name':xml_file,
-                                 'msg':str(exc),
-                                 'tree':exc.tree}])
+                                 'msg':str(exc)}])
             report.update({xml_file.replace(root, ''): \
                 {'duration': 0,
                  'file': path.realpath(xml_file).replace(root, ''),
