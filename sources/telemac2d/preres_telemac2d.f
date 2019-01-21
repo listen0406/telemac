@@ -134,6 +134,8 @@
               COMPLIS=COMPLIS+1
             ENDIF
           ENDIF
+!         FOR GRAPHICAL OUTPUTS
+          IF(LEO)COMPLEO=COMPLEO+1
         ENDIF
       ENDIF
 !
