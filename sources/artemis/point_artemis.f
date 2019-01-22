@@ -70,7 +70,7 @@
 !history  N.DURAND (HRW)
 !+        August 2017
 !+        V7P3
-!+   1. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the 
+!+   1. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the
 !+   steering file but directly extracted from the spectrum file
 !+   IF (ALEMUL) and (CHAINTWC.EQ.1)
 !+   2. Allocation of S_TOM, SPECTRUM structure for TOMAWAC WACSPE object
@@ -441,8 +441,6 @@
           CALL BIEF_ALLVEC(1,PDALE,'PDALE ',NDALE*NPALE,1,0,MESH)
         ENDIF
 !
-!##>NDU START
-!
 !       IF USING TOMAWAC OUTER MODEL RESULTS TO DEFINE THE BOUNDARY CONDITIONS
 !
         IF (CHAINTWC.GE.1 .AND. ART_FILES(WACSPE)%NAME(1:1).NE.' ') THEN
@@ -457,17 +455,11 @@
 !
 !       SPATIALLY VARYING DIRECTIONS ALONG THE BOUNDARY WITH NESTING OPTION 2
 !
-!##>NDU IF (CHAINTWC.EQ.2 .AND. NPTFR.GT.0) THEN
-!##>NDU    CALL ALLBLO( BDALE, 'DALE  ' )
-!##>NDU    CALL BIEF_ALLVEC_IN_BLOCK( BDALE, NDALE, 1, 'DALDIR', IELMB,
-!##>NDU     &                            1,2,MESH)
-!##>NDU ENDIF
         IF (CHAINTWC.EQ.2) THEN
            CALL ALLBLO( BDALE, 'DALE  ' )
            CALL BIEF_ALLVEC_IN_BLOCK( BDALE, NDALE, 1, 'DALDIR', IELMB,
      &                            1,2,MESH)
         ENDIF
-!##<NDU END
 !
       ENDIF  !(ALEMUL)
 !

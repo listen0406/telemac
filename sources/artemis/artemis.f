@@ -61,7 +61,7 @@
 !+   2. Data in the TOMAWAC spectrum file are now read using the HERMES
 !+   functionalities: get_tomspec_values.f rather than lecwac1.f
 !+   3. PI and RADDEG now defined in DECLARATIONS_ARTEMIS
-!+   4. Data in the TOMAWAC res file (to inform HB) are read in 
+!+   4. Data in the TOMAWAC res file (to inform HB) are read in
 !+   read_bin_frliq.f
 !
 !history  N.DURAND (HRW)
@@ -70,7 +70,7 @@
 !+   1. Use of ART_READ_BIN_FRLIQ to inform HB for liquid boundaries in
 !+   case of CHAINTWC=2
 !+   2. Calls TWCALE to get frequency discretisation
-!+   3. Calls TWCAL2 to get directional discretisation in case of 
+!+   3. Calls TWCAL2 to get directional discretisation in case of
 !+   CHAINTWC=2, and use of BDALE in place of DALE where appropriate
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -315,7 +315,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!##>NDU START
 !     READ TOMAWAC SPECTRUM IF NECESSARY
       IF (CHAINTWC.GE.1) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING GET_TOMSPEC_VALUES'
@@ -339,7 +338,6 @@
         CALL OS( 'X=Y     ' , X=HBS , Y=HB )
         IF(DEBUG.GT.0) WRITE(LU,*) '< ART_READ_BIN_FRLIQ CALLED'
       ENDIF
-!##<NDU END
       IF(DEBUG.GT.0) WRITE(LU,*) '< NESTING WITHIN TOMAWAC PREPARED'
 !
 !=======================================================================
@@ -382,7 +380,6 @@
             PALE%R(I)=PDALE%R(I)
           ENDDO
 !
-!##>NDU START
 !       IF SPECTRUM IS TAKEN FROM TOMAWAC, NESTING OPTION 2
         ELSEIF (CHAINTWC.EQ.2) THEN
           CALL TWCALE(N_SFREF)
@@ -394,11 +391,7 @@
 !       DALEs ARE NOT USED IN THIS CASE AND TWCAL2 IS CALLED TO GET SPATIALLY VARYING VALUES
 !       ONLY CALLED IN THE (SUB)MESH WHERE IT MATTERS : NPTFR>0
 !
-!##>NDU          IPTFR_REF = 0
-!##>NDU          IF (NPTFR.GT.0) CALL TWCALE2
           CALL TWCAL2
-!##>NDU          IF (NCSIZE.GT.1) IPTFR_REF = P_IMAX(IPTFR_REF)
-!##<NDU END
 !
         ENDIF  !CHAINTWC
 !
@@ -466,21 +459,14 @@
 200   IF (ALEMUL) THEN
         IF (CHAINTWC.LT.2) THEN
           CALL OS('X=C     ', X=TETAB, C=DALE%R(LDIR) )
-!##>NDU START
-!##>NDU ELSEIF (NPTFR.GT.0) THEN
         ELSE
           CALL OS('X=Y     ', X=TETAB, Y=BDALE%ADR(LDIR)%P )
-!##<NDU END
         ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING ENTART'
         IF (CHAINTWC.LT.2) THEN
           CALL ENTART(2,DALE%R(LDIR),LT,LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
-!##>NDU START
         ELSEIF(NPTFR.GT.0) THEN
           CALL ENTART(2,DALE%R(LDIR),LT,LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
-!##>NDU          CALL ENTART(2,BDALE%ADR(LDIR)%P%R(IPTFR_REF),LT,LDIR,NDALE,
-!##>NDU     &                ALEMON,ALEMUL,BALAYE)
-!##<NDU END
         ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) '< ENTART CALLED'
       ELSE
@@ -558,7 +544,7 @@
       PONDER=1D0/DBLE(NPALE*NDALE)
       IF (ALEMON.OR.ALEMUL) THEN
         IF (CHAINTWC.EQ.1) THEN
-!         IF SPECTRUM FROM TOMAWAC NESTING OPTION 1, 
+!         IF SPECTRUM FROM TOMAWAC NESTING OPTION 1,
 !         HS TAKEN FROM SPECTRUM INTEGRATION: HSCAL
           DO I=1,NPTFR
             HB%R(I)=HSCAL*SQRT(PONDER)
