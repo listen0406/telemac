@@ -23,8 +23,7 @@
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE UTILS_SERAFIN
-      USE UTILS_MED
+      USE INTERFACE_HERMES, TMP => GET_DATA_TIMESTEP
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -38,19 +37,34 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER          :: NTIMESTEP
+      DOUBLE PRECISION :: TIME1,FIRSTTIME,LASTTIME,EPS
+!
+!-----------------------------------------------------------------------
+!
       RECORD = 0
-      SELECT CASE (FFORMAT(1:7))
-        CASE ('SERAFIN')
-          CALL GET_DATA_TIMESTEP_SRF(FID,RECORD,TIME,IERR)
-        CASE ('MED    ')
-          WRITE(LU,*) 'not implemented for MED yet'
-          CALL PLANTE(1)
-          STOP
-        CASE DEFAULT
-          WRITE(LU,*) 'GET_DATA_TIME: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
-      END SELECT
+      EPS=0.D0
+      CALL GET_DATA_TIME(FFORMAT,FID,0,FIRSTTIME,IERR)
+      CALL CHECK_CALL(IERR,'GET_DATA_TIMESTEP:FIRSTTIME')
+      CALL GET_DATA_NTIMESTEP(FFORMAT,FID,NTIMESTEP,IERR)
+      CALL GET_DATA_TIME(FFORMAT,FID,NTIMESTEP-1,LASTTIME,IERR)
+      CALL CHECK_CALL(IERR,'GET_DATA_TIMESTEP:LASTTIME')
+      !
+      ! FIRST CHECK IF THE TIME VALUE IS IN THE FILE
+      IF((TIME.GT.LASTTIME.OR.TIME.LT.FIRSTTIME).AND.
+     &   NTIMESTEP.GT.0) THEN
+        IERR = HERMES_RECORD_UNKNOWN_ERR
+        RETURN
+      !
+      ELSE
+        RECORD = 0
+        TIME1 = FIRSTTIME
+        DO WHILE ((TIME1.LT.TIME).AND.(ABS(TIME1-TIME).GT.EPS) )
+          RECORD = RECORD + 1
+          CALL GET_DATA_TIME(FFORMAT,FID,RECORD,TIME1,IERR)
+          CALL CHECK_CALL(IERR, 'GET_DATA_TIMESTEP:GET_DATA_TIME_SRF')
+        ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
