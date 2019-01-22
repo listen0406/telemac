@@ -217,12 +217,12 @@ use Fox_dom                 ! parser XML Fortran
   real(DOUBLE)      , dimension(:)  , pointer :: absc_abs_ext_deb_bief => null()
   real(DOUBLE)      , dimension(:)  , pointer :: absc_abs_ext_fin_bief => null()
   integer                                     :: NbNoeud
-  integer           , dimension(:)  , pointer :: NbExtNoeud
-  integer           , dimension(:)  , pointer :: ExtDebBief
-  integer           , dimension(:)  , pointer :: ExtFinBief
-  integer           , dimension(:,:), pointer :: ExtNoeud
+  integer           , dimension(:)  , pointer :: NbExtNoeud  => null()
+  integer           , dimension(:)  , pointer :: ExtDebBief  => null()
+  integer           , dimension(:)  , pointer :: ExtFinBief  => null()
+  integer           , dimension(:,:), pointer :: ExtNoeud    => null()
   integer                                     :: NbExtLibre
-  integer           , dimension(:)  , pointer :: NumExtLibre
+  integer           , dimension(:)  , pointer :: NumExtLibre => null()
 
 ! Reseau
 
@@ -246,7 +246,7 @@ use Fox_dom                 ! parser XML Fortran
   integer                                        :: format_ligne
 
   type(ZONE_SECHE_T), dimension(:), pointer      :: ZoneSeche
-  type(ZONE_FROT_T) , dimension(:),pointer       :: ZoneFrot 
+  type(ZONE_FROT_T) , dimension(:),pointer       :: ZoneFrot
 
 ! Utilisation Cray
 
@@ -364,7 +364,7 @@ use Fox_dom                 ! parser XML Fortran
 ! Erreur
 
   !character(132)    :: !arbredappel_old
- 
+
   ! FoX XML
   !--------
   type(Node), pointer :: document,element,champ1,champ2,champ3
@@ -519,7 +519,7 @@ use Fox_dom                 ! parser XML Fortran
      return
   endif
   call extractDataContent(champ2,OptionCasier)
-   
+
 ! Perte de charge automatique due aux confluents
 ! ----------------------------------------------
 
@@ -576,8 +576,8 @@ use Fox_dom                 ! parser XML Fortran
      return
   endif
    call extractDataContent(champ2,Boussinesq)
-   
-  ! 
+
+  !
   ! Empechement du torrentiel pour REZO
   ! -----------------------------------
   champ2 => item(getElementsByTagname(champ1, "attenuationConvection"), 0)
@@ -588,7 +588,7 @@ use Fox_dom                 ! parser XML Fortran
   call extractDataContent(champ2,NoConvection)
 
   !
-  ! Apport de debit dans la quantite de mvt 
+  ! Apport de debit dans la quantite de mvt
   ! -------------------------------
   champ2 => item(getElementsByTagname(champ1, "apportDebit"), 0)
   if(associated(champ2).eqv..false.) then
@@ -673,7 +673,7 @@ use Fox_dom                 ! parser XML Fortran
      return
   endif
   call extractDataContent(champ3,DebProgressifLM)
-  
+
 ! Debordement progressif dans les zones de stockage
 !--------------------------------------------------
 
@@ -888,7 +888,7 @@ use Fox_dom                 ! parser XML Fortran
      return
   endif
   call extractDataContent(champ2,PasTempsVariable)
-   
+
   if (PasTempsVariable .and. Noyau /= NOYAU_MASCARET) then
     Erreur%Numero = 302
     Erreur%ft   = err_302
@@ -1002,7 +1002,7 @@ use Fox_dom                 ! parser XML Fortran
         call xerror(Erreur)
         return
      endif
-     call extractDataContent(champ3,impression_ligne) 
+     call extractDataContent(champ3,impression_ligne)
   else
      impression_ligne = .FALSE.
   endif
@@ -1364,7 +1364,7 @@ use Fox_dom                 ! parser XML Fortran
      return
   endif
   call extractDataContent(champ3,RepriseCalcul)
-   
+
 !========================================================
 !                     CALCUL DE IDT et XDT
 !========================================================
@@ -1495,7 +1495,7 @@ use Fox_dom                 ! parser XML Fortran
        return
     endif
     call extractDataContent(champ3,rtab)
-    
+
     do isect = 1,nb_site
 
       num_branche = itab(isect)
@@ -1537,7 +1537,7 @@ use Fox_dom                 ! parser XML Fortran
 
     deallocate(itab)
     deallocate(rtab)
-    
+
   endif
 
 !==============================================================
@@ -1583,7 +1583,7 @@ use Fox_dom                 ! parser XML Fortran
        CF1                   , &
        CF2                   , &
        X                     , &
-       ZoneFrot              , & 
+       ZoneFrot              , &
        XDT                   , &
        Profil                , &
        ProfDebBief           , &
@@ -1714,7 +1714,7 @@ use Fox_dom                 ! parser XML Fortran
       absc_rel_ext_deb_bief , & ! Abscisse de l'extremite debut du bief
       absc_rel_ext_fin_bief , & ! Abscisse de l'extremite debut du bief
       FichierListing%Unite  , & ! Unite logique fichier listing
-      document              , & ! Pointeur vers document XML      
+      document              , & ! Pointeur vers document XML
       Erreur                  & ! Erreur
                             )
 
@@ -1764,7 +1764,7 @@ use Fox_dom                 ! parser XML Fortran
      absc_rel_ext_deb_bief , & ! Abscisse de l'extremite debut du bief
      absc_rel_ext_fin_bief , & ! Abscisse de l'extremite debut du bief
      FichierListing%Unite  , &
-     document              , & ! Pointeur vers document XML     
+     document              , & ! Pointeur vers document XML
      Erreur                  & ! Erreur
                            )
 
@@ -1947,7 +1947,7 @@ call LEC_DEVER             ( &
                   Profil,		    &
                   ProfDebBief,              &
                   ProfFinBief,              &
-                  document,                 &  ! Pointeur vers document XML    
+                  document,                 &  ! Pointeur vers document XML
                   Erreur				)
 
     if (Erreur%Numero /= 0) then
@@ -2028,15 +2028,15 @@ call LEC_DEVER             ( &
     !==========================================================================
     do icasier = 1 , size(Casier)
        nb_liaisonRC = 0
-       
+
        do iliaison = 1, size(Liaison)
           if ( Liaison(iliaison)%NatureLiaison == LIAISON_TYPE_RIVIERE_CASIER ) then
               if ( Liaison(iliaison)%CaracRC%NumCasier == icasier ) then
-                  nb_liaisonRC =  nb_liaisonRC + 1  
+                  nb_liaisonRC =  nb_liaisonRC + 1
               endif
           endif
        enddo
-         
+
        if(.not.associated(Casier(icasier)%LiaisonRC)) allocate( Casier(icasier)%LiaisonRC(nb_liaisonRC,2) , STAT = retour )
        if( retour /= 0 ) then
           Erreur%Numero = 5
@@ -2045,7 +2045,7 @@ call LEC_DEVER             ( &
           call TRAITER_ERREUR( Erreur , 'de definition des liaisons riviere-casier' )
           return
        end if
-        
+
        ! Affectation des numeros de sections et liaisons associes
        ilcc = 1
        do iliaison = 1 , size(Liaison)
@@ -2059,7 +2059,7 @@ call LEC_DEVER             ( &
           endif
        enddo
     end do
-    
+
     deallocate(connect_casier)
 
   !========================================================================
@@ -2072,7 +2072,7 @@ call LEC_DEVER             ( &
                    ApportPluie,       &
                    size(Casier),      &
                    LoiHydrau,         &
-                   document,          & ! Pointeur vers document XML                   
+                   document,          & ! Pointeur vers document XML
                    ulc,&
                    Erreur)
 
@@ -2308,7 +2308,7 @@ call LEC_DEVER             ( &
 
    !call destroy(document)
    !call destroy(config)
-  
+
   return
 
 ! ... Format Declarations ...
@@ -2456,19 +2456,19 @@ return
 end subroutine projeter
 
    subroutine xerror(Erreur)
-       
+
        use M_MESSAGE_C
        use M_ERREUR_T            ! Type ERREUR_T
-       
+
        type(ERREUR_T)                   , intent(inout) :: Erreur
-       
+
        Erreur%Numero = 704
        Erreur%ft     = err_704
        Erreur%ft_c   = err_704c
        call TRAITER_ERREUR( Erreur )
-       
+
        return
-        
-   end subroutine xerror      
+
+   end subroutine xerror
 
 end subroutine PRETRAIT_INTERFACE

@@ -51,7 +51,7 @@
       Type(FICHIER_T)                        :: FichierMotCle ! type "cas"  exemple Model.cas (obligatoire)
       Type(FICHIER_T)                        :: FichierGeom   ! type "geo"  exemple Model.geo (obligatoire)
       Type(FICHIER_T)                        :: FichierLoiHydrau
-      Type(FICHIER_T), dimension(:), pointer :: FichiersLois  ! type "loi"  exemple Model.loi (pas obligatoire)
+      Type(FICHIER_T), dimension(:), pointer :: FichiersLois => null() ! type "loi"  exemple Model.loi (pas obligatoire)
       Type(FICHIER_T)                        :: FichierLigne  ! type "lig"  exemple Model.lig (pas obligatoire)
 
       ! fichiers sorties d'un modele hydraulique
@@ -189,7 +189,6 @@
            compteurLoi = compteurLoi +1
         END IF
       END DO
-
       ! allocation de FichiersLois
       if(.not.associated(FichiersLois)) then
           allocate(FichiersLois(compteurLoi), STAT = retour)
@@ -508,7 +507,7 @@
      endif
 
      if(associated(FichiersLois)) deallocate(FichiersLois)
-     
+
      return
-     
+
 end subroutine IMPORT_MODELE_MASCARET

@@ -322,7 +322,7 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
 
    FichierLigne%Unite = 19
    FichierLigne%Nom = NomFichier
-   
+
    ImpressionLigne = Model%ImpressionCalcul
    if (ImpressionLigne) then
       UniteListing = 22
@@ -376,14 +376,14 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
    if(.not.associated(Etat%DPDZ1)) allocate (Etat%DPDZ1(nb_sect), STAT = retour)
    if (retour /= 0) then
       Erreur = retour
-      ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.DPDZ1'
+      ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.DPDZ1'
       return
    endif
    Etat%DPDZ1(:) = W0    ! W0 = 0._DOUBLE
    if(.not.associated(Etat%DPDZ2)) allocate (Etat%DPDZ2(nb_sect), STAT = retour)
    if (retour /= 0) then
       Erreur = retour
-      ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.DPDZ2'
+      ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.DPDZ2'
       return
    endif
    Etat%DPDZ2(:) = W0    ! W0 = 0._DOUBLE
@@ -427,7 +427,7 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
       if(.not.associated(Etat%V1)) allocate (Etat%V1(nb_sect), STAT = retour)
       if (retour /= 0) then
          Erreur = retour
-         ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.V1'
+         ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.V1'
          return
       endif
       Etat%V1(:) = W0    ! W0 = 0._DOUBLE
@@ -459,7 +459,7 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
       if(.not.associated(Etat%V2)) allocate (Etat%V2(nb_sect), STAT = retour)
       if (retour /= 0) then
          Erreur = retour
-         ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.V2'
+         ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.V2'
          return
       endif
       Etat%V2(:) = W0    ! W0 = 0._DOUBLE
@@ -467,7 +467,7 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
       if(.not.associated(Etat%Y)) allocate (Etat%Y(nb_sect), STAT = retour)
       if (retour /= 0) then
          Erreur = retour
-         ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.Y'
+         ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.Y'
          return
       endif
       Etat%Y(:) = W0    ! W0 = 0._DOUBLE
@@ -655,7 +655,7 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
          return
       endif
       Etat%AIRS(:,:) = W0    ! W0 = 0._DOUBLE
-      
+
       if (Model%Noyau == NOYAU_MASCARET) then
         if(.not.associated(Etat%IDEB)) allocate (Etat%IDEB(size(Model%Connect%OrigineBief)), STAT = retour)
         if (retour /= 0) then
@@ -676,7 +676,7 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
            Erreur = retour
            ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.ITEM0'
            return
-        endif    
+        endif
 
         if(.not.associated(Etat%ZINIT)) allocate (Etat%ZINIT(nb_sect), STAT = retour)
         if (retour /= 0) then
@@ -686,7 +686,7 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
         endif
         Etat%ZINIT(:) = W0    ! W0 = 0._DOUBLE
       else
-        if(associated(Etat%ZINIT)) deallocate(Etat%ZINIT) 
+        if(associated(Etat%ZINIT)) deallocate(Etat%ZINIT)
         nullify(Etat%ZINIT)
       endif
 
@@ -749,12 +749,12 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
       END DO
 
       ptrTabMascaret(Identifiant)%EtatMascaret = Etat
-      
+
       if (ImpressionLigne) then
           rewind(UniteListing)
           close(UniteListing)
       endif
-      
+
       Erreur = 0
       RETURN
 

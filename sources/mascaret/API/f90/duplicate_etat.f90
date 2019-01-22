@@ -539,7 +539,7 @@
     if (ASSOCIATED(Source)) then
        taille = size(Source)
     else
-       taille = 0
+       return
     endif
     if(.not.associated(Dest)) ALLOCATE(Dest(taille), STAT=err)
     if (err /= 0) then
@@ -566,7 +566,7 @@
     if (ASSOCIATED(so)) then
        taille = size(so)
     else
-       taille = 0
+       return
     endif
     if(.not.associated(de)) ALLOCATE(de(taille), STAT=erreur)
     if (erreur /= 0) then
@@ -595,8 +595,7 @@
        taille1 = size(Source,1)
        taille2 = size(Source,2)
     else
-       taille1 = 0
-       taille2 = 0
+       return
     endif
     if(.not.associated(Dest)) ALLOCATE(Dest(taille1, taille2), STAT=err)
 
@@ -628,9 +627,7 @@
        taille2 = size(Source,2)
        taille3 = size(Source,3)
     else
-       taille1 = 0
-       taille2 = 0
-       taille3 = 0
+       return
     endif
     if(.not.associated(Dest)) ALLOCATE(Dest(taille1, taille2, taille3), STAT=err)
     if (err /= 0) then
@@ -658,7 +655,7 @@
     if (ASSOCIATED(Source)) then
        taille = size(Source)
     else
-       taille = 0
+       return
     endif
     if(.not.associated(Dest)) ALLOCATE(Dest(taille), STAT=err)
     if (err /= 0) then
@@ -667,7 +664,7 @@
      endif
 
      if (taille /= 0) then
-	Dest(:) = Source(:)
+        Dest(:) = Source(:)
      endif
 
      return
@@ -687,8 +684,7 @@
        taille1 = size(Source,1)
        taille2 = size(Source,2)
     else
-       taille1 = 0
-       taille2 = 0
+       return
     endif
     if(.not.associated(Dest)) ALLOCATE(Dest(taille1, taille2), STAT=err)
 

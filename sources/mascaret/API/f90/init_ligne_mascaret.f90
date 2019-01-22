@@ -51,265 +51,265 @@ subroutine  INIT_LIGNE_MASCARET(Erreur, Identifiant, Q, Z, Taille)
    if (Erreur > 0 ) then
       RETURN
    end if
-   
+
    Model = ptrTabMascaret(Identifiant)%ModeleMascaret
    Etat  = ptrTabMascaret(Identifiant)%EtatMascaret
 
 ! Initialisation a null des pointeurs de l'etat
    if(associated(Etat%DPDZ2)) then
-      deallocate(Etat%DPDZ2) 
+      deallocate(Etat%DPDZ2)
       nullify(Etat%DPDZ2)
    endif
    if(associated(Etat%DPDZ1)) then
-      deallocate(Etat%DPDZ1) 
+      deallocate(Etat%DPDZ1)
       nullify(Etat%DPDZ1)
    endif
    if(associated(Etat%QDeverse)) then
-      deallocate(Etat%QDeverse) 
+      deallocate(Etat%QDeverse)
       nullify(Etat%QDeverse)
    endif
    if(associated(Etat%Qinjec)) then
-      deallocate(Etat%Qinjec) 
+      deallocate(Etat%Qinjec)
       nullify(Etat%Qinjec)
    endif
    if(associated(Etat%Airs)) then
-      deallocate(Etat%Airs) 
+      deallocate(Etat%Airs)
       nullify(Etat%Airs)
    endif
    if(associated(Etat%W)) then
-      deallocate(Etat%W) 
+      deallocate(Etat%W)
       nullify(Etat%W)
    endif
    if(associated(Etat%YNode)) then
-      deallocate(Etat%YNode) 
+      deallocate(Etat%YNode)
       nullify(Etat%YNode)
    endif
    if(associated(Etat%CNode)) then
-      deallocate(Etat%CNode) 
+      deallocate(Etat%CNode)
       nullify(Etat%CNode)
    endif
    if(associated(Etat%UNode)) then
-      deallocate(Etat%UNode) 
+      deallocate(Etat%UNode)
       nullify(Etat%UNode)
    endif
    if(associated(Etat%XFron)) then
-      deallocate(Etat%XFron) 
+      deallocate(Etat%XFron)
       nullify(Etat%XFron)
    endif
    if(associated(Etat%RH2)) then
-      deallocate(Etat%RH2) 
+      deallocate(Etat%RH2)
       nullify(Etat%RH2)
    endif
    if(associated(Etat%RH1)) then
-      deallocate(Etat%RH1) 
+      deallocate(Etat%RH1)
       nullify(Etat%RH1)
    endif
    if(associated(Etat%BS)) then
-      deallocate(Etat%BS) 
+      deallocate(Etat%BS)
       nullify(Etat%BS)
    endif
    if(associated(Etat%B2)) then
-      deallocate(Etat%B2) 
+      deallocate(Etat%B2)
       nullify(Etat%B2)
    endif
    if(associated(Etat%B1)) then
-      deallocate(Etat%B1) 
+      deallocate(Etat%B1)
       nullify(Etat%B1)
    endif
    if(associated(Etat%P2)) then
-      deallocate(Etat%P2) 
+      deallocate(Etat%P2)
       nullify(Etat%P2)
    endif
    if(associated(Etat%P1)) then
-      deallocate(Etat%P1) 
+      deallocate(Etat%P1)
       nullify(Etat%P1)
    endif
    if(associated(Etat%Froude)) then
-      deallocate(Etat%Froude) 
+      deallocate(Etat%Froude)
       nullify(Etat%Froude)
    endif
    if(associated(Etat%Beta)) then
-      deallocate(Etat%Beta) 
+      deallocate(Etat%Beta)
       nullify(Etat%Beta)
    endif
    if(associated(Etat%S2)) then
-      deallocate(Etat%S2) 
+      deallocate(Etat%S2)
       nullify(Etat%S2)
    endif
    if(associated(Etat%S1)) then
-      deallocate(Etat%S1) 
+      deallocate(Etat%S1)
       nullify(Etat%S1)
    endif
    if(associated(Etat%SS)) then
-      deallocate(Etat%SS) 
+      deallocate(Etat%SS)
       nullify(Etat%SS)
    endif
    if(associated(Etat%Q2)) then
-      deallocate(Etat%Q2) 
+      deallocate(Etat%Q2)
       nullify(Etat%Q2)
    endif
    if(associated(Etat%Q1)) then
-      deallocate(Etat%Q1) 
+      deallocate(Etat%Q1)
       nullify(Etat%Q1)
    endif
    if(associated(Etat%V2)) then
-      deallocate(Etat%V2) 
+      deallocate(Etat%V2)
       nullify(Etat%V2)
    endif
    if(associated(Etat%V1)) then
-      deallocate(Etat%V1) 
+      deallocate(Etat%V1)
       nullify(Etat%V1)
    endif
    if(associated(Etat%Y)) then
-      deallocate(Etat%Y) 
+      deallocate(Etat%Y)
       nullify(Etat%Y)
    endif
    if(associated(Etat%VOL)) then
-      deallocate(Etat%VOL) 
+      deallocate(Etat%VOL)
       nullify(Etat%VOL)
    endif
    if(associated(Etat%VOLS)) then
-      deallocate(Etat%VOLS) 
+      deallocate(Etat%VOLS)
       nullify(Etat%VOLS)
    endif
    if(associated(Etat%Q)) then
-      deallocate(Etat%Q) 
+      deallocate(Etat%Q)
       nullify(Etat%Q)
    endif
    if(associated(Etat%Z)) then
-      deallocate(Etat%Z) 
+      deallocate(Etat%Z)
       nullify(Etat%Z)
    endif
    if(associated(Etat%Liaisons)) then
-      deallocate(Etat%Liaisons) 
+      deallocate(Etat%Liaisons)
       nullify(Etat%Liaisons)
    endif
    if(associated(Etat%Casiers)) then
-      deallocate(Etat%Casiers) 
+      deallocate(Etat%Casiers)
       nullify(Etat%Casiers)
    endif
    if(associated(Etat%JGNODE)) then
-      deallocate(Etat%JGNODE) 
+      deallocate(Etat%JGNODE)
       nullify(Etat%JGNODE)
    endif
    if(associated(Etat%JDNODE)) then
-      deallocate(Etat%JDNODE) 
+      deallocate(Etat%JDNODE)
       nullify(Etat%JDNODE)
    endif
    if(associated(Etat%IFIGE)) then
-      deallocate(Etat%IFIGE) 
+      deallocate(Etat%IFIGE)
       nullify(Etat%IFIGE)
    endif
    if(associated(Etat%FLUX)) then
-      deallocate(Etat%FLUX) 
+      deallocate(Etat%FLUX)
       nullify(Etat%FLUX)
    endif
    if(associated(Etat%DebitFlux)) then
-      deallocate(Etat%DebitFlux) 
+      deallocate(Etat%DebitFlux)
       nullify(Etat%DebitFlux)
    endif
    if(associated(Etat%MatriceRezo%ipiv)) then
-      deallocate(Etat%MatriceRezo%ipiv) 
+      deallocate(Etat%MatriceRezo%ipiv)
       nullify(Etat%MatriceRezo%ipiv)
    endif
    if(associated(Etat%MatriceRezo%IFLAG)) then
-      deallocate(Etat%MatriceRezo%IFLAG) 
+      deallocate(Etat%MatriceRezo%IFLAG)
       nullify(Etat%MatriceRezo%IFLAG)
    endif
    if(associated(Etat%MatriceRezo%rowA)) then
-      deallocate(Etat%MatriceRezo%rowA) 
+      deallocate(Etat%MatriceRezo%rowA)
       nullify(Etat%MatriceRezo%rowA)
    endif
    if(associated(Etat%MatriceRezo%colA)) then
-      deallocate(Etat%MatriceRezo%colA) 
+      deallocate(Etat%MatriceRezo%colA)
       nullify(Etat%MatriceRezo%colA)
    endif
    if(associated(Etat%MatriceRezo%snr)) then
-      deallocate(Etat%MatriceRezo%snr) 
+      deallocate(Etat%MatriceRezo%snr)
       nullify(Etat%MatriceRezo%snr)
    endif
    if(associated(Etat%MatriceRezo%rnr)) then
-      deallocate(Etat%MatriceRezo%rnr) 
+      deallocate(Etat%MatriceRezo%rnr)
       nullify(Etat%MatriceRezo%rnr)
    endif
    if(associated(Etat%MatriceRezo%ha)) then
-      deallocate(Etat%MatriceRezo%ha) 
+      deallocate(Etat%MatriceRezo%ha)
       nullify(Etat%MatriceRezo%ha)
    endif
    if(associated(Etat%MatriceRezo%noVarDQ)) then
-      deallocate(Etat%MatriceRezo%noVarDQ) 
+      deallocate(Etat%MatriceRezo%noVarDQ)
       nullify(Etat%MatriceRezo%noVarDQ)
    endif
    if(associated(Etat%MatriceRezo%noVarDZ)) then
-      deallocate(Etat%MatriceRezo%noVarDZ) 
+      deallocate(Etat%MatriceRezo%noVarDZ)
       nullify(Etat%MatriceRezo%noVarDZ)
    endif
    if(associated(Etat%MatriceRezo%noVarDQl)) then
-      deallocate(Etat%MatriceRezo%noVarDQl) 
+      deallocate(Etat%MatriceRezo%noVarDQl)
       nullify(Etat%MatriceRezo%noVarDQl)
    endif
    if(associated(Etat%MatriceRezo%noVarDZc)) then
-      deallocate(Etat%MatriceRezo%noVarDZc) 
+      deallocate(Etat%MatriceRezo%noVarDZc)
       nullify(Etat%MatriceRezo%noVarDZc)
    endif
    if(associated(Etat%MatriceRezo%typSec)) then
-      deallocate(Etat%MatriceRezo%typSec) 
+      deallocate(Etat%MatriceRezo%typSec)
       nullify(Etat%MatriceRezo%typSec)
    endif
    if(associated(Etat%MatriceRezo%headConflu)) then
-      deallocate(Etat%MatriceRezo%headConflu) 
+      deallocate(Etat%MatriceRezo%headConflu)
       nullify(Etat%MatriceRezo%headConflu)
    endif
    if(associated(Etat%MatriceRezo%nextSecConflu)) then
-      deallocate(Etat%MatriceRezo%nextSecConflu) 
+      deallocate(Etat%MatriceRezo%nextSecConflu)
       nullify(Etat%MatriceRezo%nextSecConflu)
    endif
    if(associated(Etat%MatriceRezo%SecSin)) then
-      deallocate(Etat%MatriceRezo%SecSin) 
+      deallocate(Etat%MatriceRezo%SecSin)
       nullify(Etat%MatriceRezo%SecSin)
    endif
    if(associated(Etat%MatriceRezo%SecLiai)) then
-      deallocate(Etat%MatriceRezo%SecLiai) 
+      deallocate(Etat%MatriceRezo%SecLiai)
       nullify(Etat%MatriceRezo%SecLiai)
    endif
    if(associated(Etat%MatriceRezo%LiaiSec)) then
-      deallocate(Etat%MatriceRezo%LiaiSec) 
+      deallocate(Etat%MatriceRezo%LiaiSec)
       nullify(Etat%MatriceRezo%LiaiSec)
    endif
    if(associated(Etat%MatriceRezo%AFLAG)) then
-      deallocate(Etat%MatriceRezo%AFLAG) 
+      deallocate(Etat%MatriceRezo%AFLAG)
       nullify(Etat%MatriceRezo%AFLAG)
    endif
    if(associated(Etat%MatriceRezo%valA)) then
-      deallocate(Etat%MatriceRezo%valA) 
+      deallocate(Etat%MatriceRezo%valA)
       nullify(Etat%MatriceRezo%valA)
    endif
    if(associated(Etat%MatriceRezo%b)) then
-      deallocate(Etat%MatriceRezo%b) 
+      deallocate(Etat%MatriceRezo%b)
       nullify(Etat%MatriceRezo%b)
    endif
    if(associated(Etat%MatriceRezo%pivot)) then
-      deallocate(Etat%MatriceRezo%pivot) 
+      deallocate(Etat%MatriceRezo%pivot)
       nullify(Etat%MatriceRezo%pivot)
    endif
    if(associated(Etat%MatriceRezo%AB)) then
-      deallocate(Etat%MatriceRezo%AB) 
+      deallocate(Etat%MatriceRezo%AB)
       nullify(Etat%MatriceRezo%AB)
    endif
    if(associated(Etat%IDEB)) then
-      deallocate(Etat%IDEB) 
+      deallocate(Etat%IDEB)
       nullify(Etat%IDEB)
    endif
    if(associated(Etat%IFIN)) then
-      deallocate(Etat%IFIN) 
+      deallocate(Etat%IFIN)
       nullify(Etat%IFIN)
    endif
    if(associated(Etat%ITEM0)) then
-      deallocate(Etat%ITEM0) 
+      deallocate(Etat%ITEM0)
       nullify(Etat%ITEM0)
    endif
    if(associated(Etat%ZINIT)) then
-      deallocate(Etat%ZINIT) 
+      deallocate(Etat%ZINIT)
       nullify(Etat%ZINIT)
    endif
    nullify(Etat%ZINIT)                     ! ligne initiale (noyau Mascaret)
@@ -332,9 +332,8 @@ subroutine  INIT_LIGNE_MASCARET(Erreur, Identifiant, Q, Z, Taille)
       ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.Z'
       return
    endif
-   do i = 1, nb_sect
-       Etat%Z(i) = Z(i)
-   enddo
+
+   Etat%Z(1:nb_sect) = Z(1:nb_sect)
 
    if(.not.associated(Etat%Q)) allocate (Etat%Q(nb_sect), STAT = retour)
    if (retour /= 0) then
@@ -626,8 +625,8 @@ subroutine  INIT_LIGNE_MASCARET(Erreur, Identifiant, Q, Z, Taille)
           Erreur = retour
           ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.ITEM0'
           return
-       endif    
-       
+       endif
+
        if(.not.associated(Etat%ZINIT)) allocate (Etat%ZINIT(nb_sect), STAT = retour)
        if (retour /= 0) then
           Erreur = retour

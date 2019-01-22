@@ -52,6 +52,11 @@
 	    target="conservation.py"
       title="Telemac2d-sisyphe api run of conservation"
    />
+   <action xref="vnv_mascaret"
+      do="python3 test1_mascaret.py" code="exec"
+	    target="test1_mascaret.py"
+      title="Mascaret api run of Test1"
+   />
 
 <!-- End of Validation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
