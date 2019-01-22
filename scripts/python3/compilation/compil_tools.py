@@ -1116,7 +1116,7 @@ def compile_cmdf(ncsize, modules):
         list_modules = modules
     else:
         list_modules = cfg['COMPILER']['MODULES']
-    for mod in list_modules:
+    for mod in sorted(list_modules):
         cmdf_files.update({mod: {}})
         if mod in cfg['MODULES']:
             found = found or (cfg['MODULES'][mod]['cmdfs'] != [])
@@ -1127,7 +1127,7 @@ def compile_cmdf(ncsize, modules):
                     cfg['root'], bypass)
                 cmdf_files[mod].update({cmdf['general']['name']: cmdf})
         # ~~ Look whether .o older than .f ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        for item in cmdf_files[mod]:
+        for item in sorted(cmdf_files[mod]):
             print('\n\nCompiling from the tree top ' + item
                   + ' plus dependents\n' + '~' * 72 + '\n')
             maksystel = {'add': [], 'tag': [],
