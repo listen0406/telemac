@@ -1922,7 +1922,7 @@ def get_tree(name, lname, lst, level, lrank, rebuild, maksystel):
             lrank[lname]['up'].append(lib)
     # ~~ prints the tree to screen:
     time = lst[lname][name]['time']
-    for use in lst[lname][name]['uses']:
+    for use in sorted(lst[lname][name]['uses']):
         libname = lname
         if use not in lst[lname]:
             for lib in lst:
@@ -1936,7 +1936,7 @@ def get_tree(name, lname, lst, level, lrank, rebuild, maksystel):
             level.pop()
             if rebuild < 3:
                 time = time * t_tree
-    for call in lst[lname][name]['calls']:
+    for call in sorted(lst[lname][name]['calls']):
         libname = lname
         if call not in lst[lname]:
             for lib in lst:
@@ -1950,7 +1950,7 @@ def get_tree(name, lname, lst, level, lrank, rebuild, maksystel):
             level.pop()
             if rebuild < 3:
                 time = time * t_tree
-    for function in lst[lname][name]['functions']:
+    for function in sorted(lst[lname][name]['functions']):
         libname = lname
         if function not in lst[lname]:
             for lib in lst:
