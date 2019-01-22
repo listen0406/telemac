@@ -90,7 +90,7 @@
 !history  B.GLANDER (BAW)
 !+        05/11/2018
 !+        V7P2
-!+  NEW VARIABLE: ZRL  REFERENCE LEVEL FOR NESTOR 
+!+  NEW VARIABLE: ZRL  REFERENCE LEVEL FOR NESTOR
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1275,9 +1275,9 @@
       DOUBLE PRECISION :: HMIN_BEDLOAD
 !
 !     SAND FRACTION
-!      
+!
       DOUBLE PRECISION, ALLOCATABLE :: SANFRA(:)
-!     
+!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS
@@ -1311,7 +1311,7 @@
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
 !
-      CHARACTER(LEN=144) COUPLINGSIS
+      CHARACTER(LEN=PATH_LEN) COUPLINGSIS
 !
 !-----------------------------------------------------------------------
 !

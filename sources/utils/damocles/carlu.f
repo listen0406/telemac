@@ -1,5 +1,5 @@
 !                    *********************************
-                     CHARACTER(LEN=144) FUNCTION CARLU
+                     CHARACTER(LEN=PATH_LEN) FUNCTION CARLU
 !                    *********************************
 !
      &( LCAR   , ICOL  , LIGNE  , EXTREM , MOTCLE , SIZE , MOTIGN ,
@@ -87,7 +87,7 @@
       CHARACTER(LEN=1)   QUOTE,TABUL
       CHARACTER(LEN=9)   :: MOTPRO(15)
       CHARACTER(LEN=72)  LIGNE2
-      CHARACTER(LEN=144) LIGNED
+      CHARACTER(LEN=PATH_LEN) LIGNED
 !
 !-----------------------------------------------------------------------
 !
@@ -200,7 +200,8 @@
             ELSE
               LIGNED = LIGNE2(1:ICOL2)
             ENDIF
-            IF(LGLU.GT.0) WRITE(LU,'(1X,A)') LIGNED(1:MIN(LGLU,144))
+            IF(LGLU.GT.0) WRITE(LU,'(1X,A)')
+     &               LIGNED(1:MIN(LGLU,PATH_LEN))
             WRITE(LU,*) ' '
             WRITE(LU,'(1X,A5,I4,1X,A23)') 'LINE: ',NLIGN,
      &              'ERROR : STRING TOO LONG'

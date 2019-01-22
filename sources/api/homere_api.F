@@ -24,7 +24,7 @@
         CHARACTER(LEN=250) :: CLI_FILE
         CHARACTER(LEN=250) :: RES_FILE
         CHARACTER(LEN=250) :: DUMMY
-        CHARACTER(LEN=144) :: CAS_FILE, DICO_FILE
+        CHARACTER(LEN=PATH_LEN) :: CAS_FILE, DICO_FILE
         CHARACTER(LEN=8) :: FFORMAT = 'SERAFIN '
         CHARACTER(LEN=9) :: TEL_MODULE
         CHARACTER(LEN=T2D_VAR_LEN) :: VARNAME
@@ -165,7 +165,7 @@
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
             CALL GET_STRING_T2D(ID, VARNAME, RES_FILE,
-     &                           144, 0, 0, IERR)
+     &                           PATH_LEN, 0, 0, IERR)
             CALL CHECK_CALL(IERR,'GET_STRING_T2D')
 
             CALL RUN_ALLOCATION_T2D(ID,IERR)
@@ -198,7 +198,7 @@
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
             CALL GET_STRING_T3D(ID, VARNAME, RES_FILE,
-     &                           144, 0, 0, IERR)
+     &                           PATH_LEN, 0, 0, IERR)
             CALL CHECK_CALL(IERR,'GET_STRING_T3D')
 
             CALL RUN_ALLOCATION_T3D(ID,IERR)
@@ -232,7 +232,7 @@
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
             CALL GET_STRING_SIS(ID, VARNAME, RES_FILE,
-     &                           144, 0, 0, IERR)
+     &                           PATH_LEN, 0, 0, IERR)
             CALL CHECK_CALL(IERR,'GET_STRING_SIS')
 
             CALL RUN_ALLOCATION_SIS(ID,IERR)
@@ -265,7 +265,7 @@
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
             CALL GET_STRING_ART(ID, VARNAME, RES_FILE,
-     &                           144, 0, 0, IERR)
+     &                           PATH_LEN, 0, 0, IERR)
             CALL CHECK_CALL(IERR,'GET_STRING_ART')
 
             CALL RUN_ALLOCATION_ART(ID,IERR)
@@ -298,7 +298,7 @@
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
             CALL GET_STRING_WAC(ID, VARNAME, RES_FILE,
-     &                           144, 0, 0, IERR)
+     &                           PATH_LEN, 0, 0, IERR)
             CALL CHECK_CALL(IERR,'GET_STRING_WAC')
 
             CALL RUN_ALLOCATION_WAC(ID,IERR)

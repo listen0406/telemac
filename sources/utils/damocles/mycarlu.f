@@ -1,5 +1,5 @@
 !                    ***********************************
-                     CHARACTER(LEN=144) FUNCTION MYCARLU
+                     CHARACTER(LEN=PATH_LEN) FUNCTION MYCARLU
 !                    ***********************************
 !
      &( LCAR   , ICOL  , LIGNE  , EXTREM , LGVAR  )
@@ -77,7 +77,7 @@
       LOGICAL       COTE,LISUIV,LUFIC,LUCOTE
       CHARACTER(LEN=1)   QUOTE,TABUL
       CHARACTER(LEN=72)  LIGNE2
-      CHARACTER(LEN=144) LIGNED
+      CHARACTER(LEN=PATH_LEN) LIGNED
 !
 !-----------------------------------------------------------------------
 !
@@ -154,7 +154,8 @@
             ELSE
               LIGNED = LIGNE2(1:ICOL2)
             ENDIF
-            IF(LGLU.GT.0) WRITE(LU,'(1X,A)') LIGNED(1:MIN(LGLU,144))
+            IF(LGLU.GT.0) WRITE(LU,'(1X,A)')
+     &                LIGNED(1:MIN(LGLU,PATH_LEN))
             WRITE(LU,*) ' '
             WRITE(LU,'(1X,A5,I4,1X,A23)') 'LINE: ',NLIGN,
      &              'ERROR : STRING TOO LONG'

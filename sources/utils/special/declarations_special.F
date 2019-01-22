@@ -38,6 +38,7 @@
       INTEGER, PARAMETER :: LNG_FR=1
       INTEGER, PARAMETER :: LNG_EN=2
       INTEGER :: LNG=LNG_EN ! Language for listing outputs
+      INTEGER, PARAMETER :: PATH_LEN = 250
 
       ! If false listing for proc 1 will be written into a file
       LOGICAL :: STD_OUTPUT = .TRUE.

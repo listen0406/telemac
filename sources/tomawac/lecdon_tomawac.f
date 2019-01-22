@@ -76,11 +76,11 @@
 !-----------------------------------------------------------------------
 !
       CHARACTER(LEN=24), INTENT(IN)     :: CODE
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=250), INTENT(IN)    :: PATH
-      CHARACTER(LEN=144), INTENT(IN)    :: DICO_FILE
-      CHARACTER(LEN=144), INTENT(IN)    :: CAS_FILE
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
 !
 !-----------------------------------------------------------------------
 !
@@ -92,7 +92,7 @@
       DOUBLE PRECISION   MOTREA(MAXKEYWORD)
       INTEGER            MOTINT(MAXKEYWORD)
       LOGICAL            MOTLOG(MAXKEYWORD)
-      CHARACTER(LEN=144) MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD)
       CHARACTER(LEN=72)  MOTCLE(4,MAXKEYWORD,2)
       INTEGER            TROUVE(4,MAXKEYWORD)
       LOGICAL            DOC

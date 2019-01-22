@@ -27,8 +27,8 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      CHARACTER(LEN=MAXLENHARD) :: NAMEGEO
-      CHARACTER(LEN=MAXLENHARD) :: NAMECLI
+      CHARACTER(LEN=PATH_LEN) :: NAMEGEO
+      CHARACTER(LEN=PATH_LEN) :: NAMECLI
       CHARACTER(LEN=8) :: FFORMAT
 !
       CHARACTER(LEN=80)  :: TITLE

@@ -390,7 +390,7 @@
 !-----------------------------------------------------------------------
         IMPLICIT NONE
 !
-        CHARACTER(LEN=144),INTENT(IN) :: FILENAME
+        CHARACTER(LEN=PATH_LEN),INTENT(IN) :: FILENAME
 !
         INTEGER :: NFIC
         INTEGER :: IERR
@@ -550,18 +550,18 @@
 !-----------------------------------------------------------------------
         IMPLICIT NONE
 !
-        CHARACTER(LEN=144),INTENT(IN) :: PATH
+        CHARACTER(LEN=PATH_LEN),INTENT(IN) :: PATH
         CHARACTER(LEN=10),INTENT(IN) :: CODE_NAME
 !
         INTEGER NFIC, IERR, IKEY, I
         INTEGER LEVEL, IRUB1
-        CHARACTER(LEN=144) :: FILENAME
+        CHARACTER(LEN=PATH_LEN) :: FILENAME
         INTEGER :: MYLEN(2),POS_WORD(2),IDX(2)
         CHARACTER(LEN=CHOIX_LEN) :: CHOIX(2)
 !
 !-----------------------------------------------------------------------
         NFIC = 666
-        FILENAME = REPEAT(' ',144)
+        FILENAME = REPEAT(' ',PATH_LEN)
         FILENAME = TRIM(PATH)//TRIM(LCODE_NAME(CODE_NAME))//
      &             '_cata_name2eng_name.ts'
 
@@ -603,7 +603,7 @@
         !
         ! French
         !
-        FILENAME = REPEAT(' ',144)
+        FILENAME = REPEAT(' ',PATH_LEN)
         FILENAME = TRIM(PATH)//TRIM(LCODE_NAME(CODE_NAME))//
      &             '_cata_name2fra_name.ts'
 
@@ -691,7 +691,7 @@
         !
         ! English
         !
-        FILENAME = REPEAT(' ',144)
+        FILENAME = REPEAT(' ',PATH_LEN)
         FILENAME = TRIM(PATH)//TRIM(LCODE_NAME(CODE_NAME))//
      &             '_dicoCasEnToCata.py'
 
@@ -722,7 +722,7 @@
         !
         ! French
         !
-        FILENAME = REPEAT(' ',144)
+        FILENAME = REPEAT(' ',PATH_LEN)
         FILENAME = TRIM(PATH)//TRIM(LCODE_NAME(CODE_NAME))//
      &             '_dicoCasFrToCata.py'
 
@@ -1102,7 +1102,7 @@
         USE DECLARATIONS_SPECIAL, ONLY : VERSION
         IMPLICIT NONE
 !
-        CHARACTER(LEN=144), INTENT(IN) :: FILENAME
+        CHARACTER(LEN=PATH_LEN), INTENT(IN) :: FILENAME
         CHARACTER(LEN=10), INTENT(IN) :: CODE_NAME
         !
         INTEGER :: NFIC,IERR

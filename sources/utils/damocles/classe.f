@@ -79,8 +79,8 @@
       INTEGER          SIZE(4,*),OFFSET(4),DEFINT(*),INDIC(4,*)
       LOGICAL          UTINDX(4,*),DEFLOG(*),MOTLOG(*),LUIGN
       CHARACTER(LEN=72)     MOTCLE(4,*)
-      CHARACTER(LEN=144)    MOTCAR(*),DEFCAR(*)
-      CHARACTER(LEN=144)    MOTATT(4,*),DEFATT(*)
+      CHARACTER(LEN=PATH_LEN)    MOTCAR(*),DEFCAR(*)
+      CHARACTER(LEN=PATH_LEN)    MOTATT(4,*),DEFATT(*)
       DOUBLE PRECISION MOTREA(*),DEFREA(*)
 !
 !-----------------------------------------------------------------------

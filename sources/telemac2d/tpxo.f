@@ -3207,7 +3207,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: NUMTIDE,UBTIDE,VBTIDE,HBTIDE
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      CHARACTER(LEN=144), INTENT(IN)  :: NOMIMP
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)  :: NOMIMP
       LOGICAL, INTENT(INOUT)          :: INTMICON
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

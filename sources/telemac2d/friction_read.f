@@ -60,7 +60,7 @@
       INTEGER,            INTENT(IN)    :: NCOF, NZONMX
       INTEGER,            INTENT(IN)    :: ITURB, LISRUG
       LOGICAL,            INTENT(IN)    :: LINDNER
-      CHARACTER(LEN=144), INTENT(IN)    :: NOMCOF
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: NOMCOF
       INTEGER,            INTENT(OUT)   :: NZONES
       TYPE(FRICTION_OBJ), INTENT(INOUT) :: FRTAB
 !

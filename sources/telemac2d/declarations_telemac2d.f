@@ -2226,7 +2226,7 @@
 !
 !     COPY OF SUBMIT STRINGS IN THE DICTIONARY
 !
-      CHARACTER(LEN=144) SUBMIT(4,300)
+      CHARACTER(LEN=PATH_LEN) SUBMIT(4,300)
 !
 !-----------------------------------------------------------------------
 !

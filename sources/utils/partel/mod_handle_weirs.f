@@ -32,14 +32,14 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMESEU
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: NAMESEU
       INTEGER, INTENT(IN) :: NPARTS
       TYPE(HASH_TABLE), INTENT(INOUT) ::KNOGL
       INTEGER, INTENT(IN) :: NPOIN2
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      CHARACTER(LEN=MAXLENHARD) :: NAMEOUT
+      CHARACTER(LEN=PATH_LEN) :: NAMEOUT
       INTEGER :: NOUT
       INTEGER I,J,K,L,M,N,IERR,POSI
       INTEGER :: NSEU, NBSEU, OPSEU, JJ, PROC

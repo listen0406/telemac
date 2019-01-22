@@ -79,11 +79,11 @@
       INTEGER       LONIGN(100)
       LOGICAL       LUIGN,GESTD
       CHARACTER(LEN=72)  MOTIGN(100),MOTCLE(4,*)
-      CHARACTER(LEN=144) DEFATT(*)
+      CHARACTER(LEN=PATH_LEN) DEFATT(*)
       CHARACTER(LEN=*) LIGNE
 !
       INTEGER       NEXT,PRECAR,LONGLU
-      CHARACTER(LEN=144) CARLU
+      CHARACTER(LEN=PATH_LEN) CARLU
 !
 !-----------------------------------------------------------------------
 !
@@ -95,7 +95,7 @@
       CHARACTER(LEN=1)   PTVIRG,QUOTE,GUILLT
       CHARACTER(LEN=53)  :: MESERR(2*NBCHP1)
       CHARACTER(LEN=10)  :: MOTCH1(NBCHP1)
-      CHARACTER(LEN=144) NULATT,ANALYS,FIELD,FIELD0
+      CHARACTER(LEN=PATH_LEN) NULATT,ANALYS,FIELD,FIELD0
 !
 !-----------------------------------------------------------------------
 !

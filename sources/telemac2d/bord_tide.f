@@ -104,7 +104,7 @@
       LOGICAL, INTENT(IN)             :: TM2S2N2EQUAL
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: NUMTIDE,UBTIDE,VBTIDE,HBTIDE
-      CHARACTER(LEN=144), INTENT(IN)  :: NOMIMP
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)  :: NOMIMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

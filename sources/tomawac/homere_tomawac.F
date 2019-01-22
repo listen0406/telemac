@@ -56,15 +56,15 @@
       CHARACTER(LEN=24), PARAMETER :: CODE='TOMAWAC                '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
-      CHARACTER(LEN=144) FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=144) DUMMY
+      CHARACTER(LEN=PATH_LEN) FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) DUMMY
 !
 !======================================================================
 !
 #if defined COMPAD
       CALL AD_TOMAWAC_MAIN_INIT
 #endif
-      DUMMY = REPEAT(' ',144)
+      DUMMY = REPEAT(' ',PATH_LEN)
 !
 !-----------------------------------------------------------------------
 !

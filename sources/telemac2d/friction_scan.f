@@ -47,7 +47,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,       INTENT(IN)    :: NCOF
-      CHARACTER(LEN=144), INTENT(IN)    :: NOMCOF
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: NOMCOF
       INTEGER,       INTENT(INOUT) :: LINE
       INTEGER,       INTENT(OUT)   :: TYP
 !

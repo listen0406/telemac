@@ -102,13 +102,13 @@
       INTEGER            INDIC(4,*),TROUVE(4,*)
       LOGICAL            MOTLOG(*),DEFLOG(*),USRLOG(*),UTINDX(4,*),DOC
       CHARACTER(LEN=72)  MOTCLE(4,*)
-      CHARACTER(LEN=144) MOTATT(4,*),DEFATT(*),USRATT(*)
-      CHARACTER(LEN=144) MOTCAR(*),DEFCAR(*),USRCAR(*)
+      CHARACTER(LEN=PATH_LEN) MOTATT(4,*),DEFATT(*),USRATT(*)
+      CHARACTER(LEN=PATH_LEN) MOTCAR(*),DEFCAR(*),USRCAR(*)
       DOUBLE PRECISION   MOTREA(*),DEFREA(*),USRREA(*)
 !
       INTEGER            INTLU,NEXT,PREV,PREVAL,LONGLU
       LOGICAL            LOGLU
-      CHARACTER(LEN=144) CARLU,PARAM2
+      CHARACTER(LEN=PATH_LEN) CARLU,PARAM2
       DOUBLE PRECISION   REALU
 !
 !-----------------------------------------------------------------------
@@ -122,7 +122,7 @@
       CHARACTER(LEN=1)   PTVIRG,QUOTE
       CHARACTER(LEN=9) :: MOTPRO(15),TYPE
       CHARACTER(LEN=72)  MOTIGN(100),LIGNE
-      CHARACTER(LEN=144) NULCAR,TYPE2
+      CHARACTER(LEN=PATH_LEN) NULCAR,TYPE2
       DOUBLE PRECISION   NULREA
 !
 !-----------------------------------------------------------------------

@@ -55,8 +55,8 @@
 !======================================================================
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
-      CHARACTER(LEN=144) FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=144) DUMMY
+      CHARACTER(LEN=PATH_LEN) FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) DUMMY
 !
 !-----------------------------------------------------------------------
 !

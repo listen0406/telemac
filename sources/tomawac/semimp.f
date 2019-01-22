@@ -4,10 +4,10 @@
 !
      & (F    ,CF    , XK   ,
      & NVEB  ,NVEF  ,
-     & NBOR  ,NPTFR , 
+     & NBOR  ,NPTFR ,
      & NF    ,NPLAN ,NPOIN2,IANGNL,COEFNL,
      & NOMVEB,FMTVEB,
-     & NOMVEF,FMTVEF, 
+     & NOMVEF,FMTVEF,
      & TSTOT ,TSDER ,TOLD  ,TNEW  ,
      & VARIAN,FMOY  ,XKMOY ,USNEW ,Z0NEW ,TWNEW ,
      & TAUX1 ,TAUX2 ,TAUX3 ,TAUX4 ,TAUX5 ,TAUX6 ,TAUX7 ,
@@ -97,7 +97,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FMTVEB         |-->| WIND FILE BINARY FORMAT
-!| FMTVEF         |-->| WIND FILE FORMATTED FORMAT 
+!| FMTVEF         |-->| WIND FILE FORMATTED FORMAT
 !| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
 !| COEFNL         |-->| COEFFICIENTS USED FOR DIA METHOD
 !| COEMDI         |-->| COEFFICIENTS USED FOR DIA METHOD
@@ -144,13 +144,13 @@
      &                                 AMORP,LT, GRAVIT, CIMPLI,
      &                                 IFRBJ, IFRTG , IFRRO, IFRIH,
      &                                 DIAGHF, COEFHS, NSITS,  SMOUT,
-     &  SFROT,  SVENT,  LVENT,  STRIF, VENT,  VENSTA, 
+     &  SFROT,  SVENT,  LVENT,  STRIF, VENT,  VENSTA,
      &  SBREK,  XDTBRK, NDTBRK, STRIA, PROINF, DF_LIM, LIMIT,
      &  VEGETATION, CBAJ, SDSCU,FREQ, DFREQ, DEPTH,
      &  TETA, SINTET, COSTET, TAILF, RAISF, F1   ,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
-     &  TAUWAV,USOLD ,TWOLD ,Z0OLD, AT ,DTSI, INDIV  
-! FROM DECLARATION_TOMAWAC : 
+     &  TAUWAV,USOLD ,TWOLD ,Z0OLD, AT ,DTSI, INDIV
+! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
 ! CBAJ            CHOICE OF THE CENTRAL FREQUENCY CALCULUS
 ! COEFHS          MAXIMUM VALUE OF THE RATIO HM0 ON D
@@ -218,7 +218,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TNEW(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN) :: CF(*)
-      CHARACTER(LEN=144), INTENT(IN) :: NOMVEB, NOMVEF
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: NOMVEB, NOMVEF
       CHARACTER(LEN=8), INTENT(IN) :: FMTVEB,FMTVEF
 !....MDIA method declarations
       INTEGER, INTENT(IN) :: MDIA, IANMDI(*)
@@ -455,14 +455,14 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND1'
             CALL QWIND1
      &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
-     &  TWNEW , Z0OLD , Z0NEW , TETA  ,  
+     &  TWNEW , Z0OLD , Z0NEW , TETA  ,
      &  NF    , NPLAN , NPOIN2, TOLD  , TNEW  ,
      &  TAUX1 , TAUX2 , TAUX3 , TAUX4 , TAUX5 , TAUX6 , TAUX7 )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND1'
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE STRESS'
             CALL STRESS
      &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW , FREQ  , DFREQ ,
-     &  TETA  , SINTET, COSTET, 
+     &  TETA  , SINTET, COSTET,
      &  NPOIN2, NPLAN , NF    , TAUX1 , TAUX2 , TAUX3 )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE STRESS'
           ELSEIF(SVENT.EQ.2) THEN
@@ -587,7 +587,7 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QMOUT2'
           CALL QMOUT2
      &( TSTOT , TSDER , F     , XK    , VARIAN, FREQ  , FMOY  , XKMOY ,
-     &  USOLD , USNEW , DEPTH , 
+     &  USOLD , USNEW , DEPTH ,
      &  NF    , NPLAN , NPOIN2, TAUX1 , TAUX2 , TAUX5 , TAUX6 )
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QMOUT2'
 !
@@ -917,7 +917,7 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA1'
             CALL QTRIA1
-     &           ( F     , XK    , FREQ  , DEPTH , 
+     &           ( F     , XK    , FREQ  , DEPTH ,
      &             NF    , NPLAN , NPOIN2, TSTOT , VARIAN, FMOY  )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA1'
 !
@@ -936,7 +936,7 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QDSCUR'
             CALL QDSCUR
      &( TSTOT , TSDER , F     , CF    , XK    , FREQ  , USOLD , USNEW ,
-     &  DEPTH , PROINF, NF    , NPLAN , NPOIN2, 
+     &  DEPTH , PROINF, NF    , NPLAN , NPOIN2,
      &  TAUX2 ,T3_01%R,T3_02%R)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QDSCUR'
           ENDIF

@@ -47,7 +47,7 @@
 !+        V7P3
 !+   1. Consolidation of nesting methods, meaning that CHAINTWC is now a
 !+   choice of integers, and no longer a logical
-!+   2. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the 
+!+   2. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the
 !+   steering file but directly extracted from the spectrum file
 !+   3. Addition of various checks before simulation can start
 !+   4. Call to ARTEMIS_CONSTANTS added.
@@ -79,12 +79,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=24), INTENT(IN)     :: CODE
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=250), INTENT(IN)    :: PATH
 !     API
-      CHARACTER(LEN=144), INTENT(IN)    :: DICO_FILE
-      CHARACTER(LEN=144), INTENT(IN)    :: CAS_FILE
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -101,7 +101,7 @@
       DOUBLE PRECISION MOTREA(MAXKEYWORD)
       INTEGER          MOTINT(MAXKEYWORD)
       LOGICAL          MOTLOG(MAXKEYWORD)
-      CHARACTER(LEN=144) MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD)
       CHARACTER(LEN=72)  MOTCLE(4,MAXKEYWORD,2)
       INTEGER          TROUVE(4,MAXKEYWORD)
       LOGICAL DOC

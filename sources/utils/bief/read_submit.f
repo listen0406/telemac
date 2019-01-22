@@ -50,7 +50,7 @@
       INTEGER           , INTENT(IN) :: NFILES,NMOT
       TYPE(BIEF_FILE), INTENT(INOUT) :: FILES(NFILES)
       CHARACTER(LEN=24) , INTENT(IN) :: CODE
-      CHARACTER(LEN=144), INTENT(IN) :: SUBMIT(4,NMOT)
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: SUBMIT(4,NMOT)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -109,7 +109,8 @@
 !         NOTE : SUBMIT(4,I)(ICOL+5:ICOL+7) CONTAINS LIT OU ECR
 !                NOT USED HERE
 !         MODE SELAFIN-GEOM, PARAL, SCAL, ETC.
-          FILES(CANAL)%TYPE=TRIM(SUBMIT(4,I)(ICOL+9:MIN(144,ICOL+20)))
+          FILES(CANAL)%TYPE=
+     &       TRIM(SUBMIT(4,I)(ICOL+9:MIN(PATH_LEN,ICOL+20)))
 !
         ENDIF
 !

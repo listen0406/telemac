@@ -12,6 +12,7 @@
 
         USE API_HANDLE_ERROR
         USE API_INSTANCE_SIS
+        USE DECLARATIONS_SPECIAL, ONLY: PATH_LEN
         IMPLICIT NONE
         ! Size of the string containing the name of a variable
         INTEGER, PARAMETER :: SIS_VAR_LEN=40
@@ -189,7 +190,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VALEUR(1:SIZE(INST%MESH%IKLE%I)) =
      &          INST%MESH%IKLE%I(1:SIZE(INST%MESH%IKLE%I))
-        
+
         ! <get_integer_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -307,7 +308,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
            VALEUR = INST%AC(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
-          VALEUR = INST%XWC(INDEX1)   
+          VALEUR = INST%XWC(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           VALEUR = INST%XKV
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.KSPRATIO') THEN
@@ -417,7 +418,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
            INST%ALPHA = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
-          INST%CS%ADR(INDEX1)%P%R(INDEX2) = VALEUR   
+          INST%CS%ADR(INDEX1)%P%R(INDEX2) = VALEUR
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -586,17 +587,17 @@
         VALEUR = ""
         IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
           I = INST%SISRES
-          DO J = 1,144
+          DO J = 1,PATH_LEN
             VALEUR(J:J) = INST%SIS_FILES(I)%NAME(J:J)
           ENDDO
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BCFILE') THEN
           I = INST%SISCLI
-          DO J = 1,144
+          DO J = 1,PATH_LEN
             VALEUR(J:J) = INST%SIS_FILES(I)%NAME(J:J)
           ENDDO
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
           I = INST%SISGEO
-          DO J = 1,144
+          DO J = 1,PATH_LEN
             VALEUR(J:J) = INST%SIS_FILES(I)%NAME(J:J)
           ENDDO
         ! <get_string>
@@ -780,7 +781,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
            DIM1 = SIZE(INST%AC)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
-           DIM1 = SIZE(INST%XWC)   
+           DIM1 = SIZE(INST%XWC)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
           DIM1 = INST%E%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Z') THEN
@@ -820,7 +821,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           DIM1 = INST%LIEBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
-          DIM1 = 144
+          DIM1 = PATH_LEN
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
            DIM1 = 0
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PARTHENIADES') THEN
@@ -1009,7 +1010,7 @@
           NDIM = 2
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NSICLA') THEN 
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NSICLA') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           NDIM = 0

@@ -61,7 +61,7 @@
 !
       CHARACTER(LEN=3)  STD
       CHARACTER(LEN=9)  MAILLE
-      CHARACTER(LEN=144) FOND(5)
+      CHARACTER(LEN=PATH_LEN) FOND(5)
 !
 !-----------------------------------------------------------------------
 !     CONVERTER

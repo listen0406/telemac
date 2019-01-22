@@ -38,6 +38,7 @@
 !
         USE DECLARATIONS_PARTEL
         USE BIEF, ONLY : NPTIR, NBMAXNSHARE
+        USE DECLARATIONS_SPECIAL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -50,7 +51,7 @@
         DOUBLE PRECISION, ALLOCATABLE, INTENT(IN) :: F(:,:)
         INTEGER, ALLOCATABLE, INTENT(IN)::IKLES(:),LIUBOR(:),LIHBOR(:)
         INTEGER, INTENT(IN) :: DIM_MESH, NPOIN2, NPOIN
-        CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMEINP
+        CHARACTER(LEN=PATH_LEN), INTENT(IN) :: NAMEINP
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

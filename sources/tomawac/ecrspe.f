@@ -131,7 +131,7 @@
       CHARACTER(LEN=72), INTENT(IN)   :: TITCAS
       CHARACTER(LEN=8) , INTENT(IN)   :: FMTSCO
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      CHARACTER(LEN=144), INTENT(IN)  :: NAMSPE,NAMSCO
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)  :: NAMSPE,NAMSCO
       INTEGER, INTENT(IN)             :: NSPE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -250,7 +250,7 @@
           ALLOCATE(MESHF%NDS(0:81,7))
           MESHF%TYPELM = QUADRANGLE_ELT_TYPE
           MESHF%NDS(MESHF%TYPELM+1,3) = 4
-          
+
 !
 !         CREATES DATA FILE USING A GIVEN FILE FORMAT : FORMAT_RES.
 !         THE DATA ARE CREATED IN THE FILE: NRES, AND IS
@@ -302,8 +302,8 @@
           DEALLOCATE(MESHF%KNOLG)
           DEALLOCATE(MESHF%NDS)
 !
-        ENDIF 
-        
+        ENDIF
+
       ENDIF
 !
 !     RECORDS THE CURRENT TIME STEP
@@ -379,7 +379,7 @@
               DO K=1,NPLAN
                 AUXIL(K,JF)=F(II,K,JF)
               ENDDO
-            ENDDO 
+            ENDDO
             CALL ADD_DATA(FMTSCO,NSCO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
      &                    AUXIL,NPSPE,ISTAT)
             CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
@@ -395,7 +395,7 @@
               ENDDO
               IF(ABS(F_INTF(ILEO,JF)).LT.1.D-90) F_INTF(ILEO,JF)=0.D0
             ENDDO
-          ENDDO 
+          ENDDO
           DO JF=1,NF
             WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
      &            (F_INTF(ILEO,JF),ILEO=1,NLEO)
