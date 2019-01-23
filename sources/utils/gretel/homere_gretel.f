@@ -25,10 +25,10 @@
 !-------------------------------------------------------------------------
 !
       LOGICAL IS
-      CHARACTER(LEN=250) :: GEO
-      CHARACTER(LEN=250) :: BND
+      CHARACTER(LEN=PATH_LEN) :: GEO
+      CHARACTER(LEN=PATH_LEN) :: BND
       CHARACTER(LEN=8)   :: GEOFORMAT,RESFORMAT
-      CHARACTER(LEN=250) :: RES
+      CHARACTER(LEN=PATH_LEN) :: RES
       INTEGER            :: NPARTS, NPLAN
 !
 !-------------------------------------------------------------------------
@@ -89,7 +89,7 @@
       ELSE
         WRITE(LU,*) ' INPUT: ', GEOFORMAT
       ENDIF
-!      
+!
       WRITE (LU,*) '--GLOBAL BOUNDARY FILE: '
       READ(LI,*) BND
 !

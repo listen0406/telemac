@@ -35,7 +35,7 @@
       CHARACTER(LEN=24), INTENT(IN)     :: CODE
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -44,8 +44,8 @@
       DOUBLE PRECISION ::   DTRS4,ANG
       CHARACTER(LEN=2) CHAR2
 !
-      CHARACTER(LEN=250) :: NOM_CAS
-      CHARACTER(LEN=250) :: NOM_DIC
+      CHARACTER(LEN=PATH_LEN) :: NOM_CAS
+      CHARACTER(LEN=PATH_LEN) :: NOM_DIC
 !
 !-----------------------------------------------------------------------
 !

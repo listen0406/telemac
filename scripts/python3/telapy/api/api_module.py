@@ -557,7 +557,7 @@ class ApiModule(object):
                             .strip().decode('utf-8'))
         return vnames, vinfo
 
-    def get(self, varname, i=0, j=0, k=0, global_num=True):
+    def get(self, varname, i=-1, j=-1, k=-1, global_num=True):
         """
         Get the value of a variable of Telemac 2D
 
@@ -621,7 +621,7 @@ class ApiModule(object):
 
         return value
 
-    def set(self, varname, value, i=0, j=0, k=0, global_num=True):
+    def set(self, varname, value, i=-1, j=-1, k=-1, global_num=True):
         """
         Get the value of a variable of Telemac 2D
 

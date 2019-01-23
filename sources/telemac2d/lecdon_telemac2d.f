@@ -150,7 +150,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
 !     API
@@ -163,7 +163,7 @@
       INTEGER NREJEX,NREJEY,NCOSUP,NREJEV,NCRITE
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
-      CHARACTER(LEN=250) NOM_CAS,NOM_DIC
+      CHARACTER(LEN=PATH_LEN) NOM_CAS,NOM_DIC
 !
 !-----------------------------------------------------------------------
 !

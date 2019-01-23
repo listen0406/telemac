@@ -48,7 +48,7 @@
 !======================================================================
 !
       INTEGER NCAR
-      CHARACTER(LEN=250) FORTXY(50)
+      CHARACTER(LEN=PATH_LEN) FORTXY(50)
       CHARACTER(LEN=MAXLENTMPDIR) PATH
       NGEO=1
       NCLE=2

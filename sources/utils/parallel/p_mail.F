@@ -50,7 +50,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=250), INTENT(INOUT) :: CHAINE
+      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: CHAINE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

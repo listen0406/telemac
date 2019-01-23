@@ -72,7 +72,7 @@
       INTEGER           , INTENT(IN)    :: NFILES
       CHARACTER(LEN=24) , INTENT(IN)    :: CODE
       TYPE(BIEF_FILE)   , INTENT(INOUT) :: FILES(NFILES)
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
       INTEGER           , INTENT(IN)    :: NCAR,ICODE
       LOGICAL           , INTENT(IN)    :: FULLNAME
 !

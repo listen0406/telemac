@@ -156,7 +156,7 @@
 !
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
@@ -169,7 +169,7 @@
       CHARACTER(LEN=8) MNEMO(MAXVAR)
       CHARACTER(LEN=8) MNEM3(MAXVA3)
 !
-      CHARACTER(LEN=250) NOM_CAS,NOM_DIC
+      CHARACTER(LEN=PATH_LEN) NOM_CAS,NOM_DIC
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC3D               '
 !
 !-----------------------------------------------------------------------
@@ -225,8 +225,8 @@
 !     OPENS THE DICTIONARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      NOM_DIC=REPEAT(' ',250)
-      NOM_CAS=REPEAT(' ',250)
+      NOM_DIC=REPEAT(' ',PATH_LEN)
+      NOM_CAS=REPEAT(' ',PATH_LEN)
       IF(NCAR.GT.0) THEN
 !
         NOM_DIC=PATH(1:NCAR)//'T3DDICO'
