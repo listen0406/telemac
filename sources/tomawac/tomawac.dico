@@ -4975,12 +4975,12 @@ DEFAUT = 'VITESSE U       M/S             ';
           'VENT X          M/S             ';
           'VENT Y          M/S             ';
           'HAUTEUR D EAU   M               '
-/ FRENCH IS HERE INTENTIONAL, NOT A MISTAKE
-DEFAUT1 = 'VITESSE U       M/S             ';
-          'VITESSE V       M/S             ';
-          'VENT X          M/S             ';
-          'VENT Y          M/S             ';
-          'HAUTEUR D EAU   M               '
+/ 
+DEFAUT1 = 'VELOCITY U      M/S             ';
+          'VELOCITY V      M/S             ';
+          'WIND ALONG X    M/S             ';
+          'WIND ALONG Y    M/S             ';
+          'WATER DEPTH     M               '
 NIVEAU = 2
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'ENTREE'

@@ -32,7 +32,12 @@
 /--------------------------------------------------------------------
 / DISCRETISATION
 /--------------------------------------------------------------------
- DATE OF COMPUTATION BEGINNING = 1161500
+ NAMES OF VARIABLES : 'VITESSE U       M/S             ';
+          'VITESSE V       M/S             ';
+          'VENT X          M/S             ';
+          'VENT Y          M/S             ';
+          'HAUTEUR D EAU   M               '
+DATE OF COMPUTATION BEGINNING = 1161500
  TIME STEP = 300.
  NUMBER OF TIME STEP = 4032
  NUMBER OF DIRECTIONS = 12

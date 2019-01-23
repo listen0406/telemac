@@ -2,9 +2,7 @@
                      SUBROUTINE LECDON
 !                    *****************
 !
-     &(F1,NAME1FR,NAME1GB,MODE1,
-     & F2,NAME2FR,NAME2GB,MODE2,
-     & F3,NAME3FR,NAME3GB,MODE3,
+     &(F1,NAME1,MODE1,F2,NAME2,MODE2, F3,NAME3,MODE3,
      & NPOIN2,NDON,FFORMAT,NBOR,NPTFR,INDIC,CHDON,TEXTE,TROUVE)
 !
 !***********************************************************************
@@ -63,12 +61,9 @@
 !|                |   |       1= READ IF PRESENT
 !| MODE2          |-->| LIKE MODE1 FOR SECOND VARIABLE
 !| MODE3          |-->| LIKE MODE1 FOR THIRD VARIABLE
-!| NAME1FR        |-->| FRENCH NAME OF FIRST VARIABLE
-!| NAME2FR        |-->| FRENCH NAME OF SECOND VARIABLE
-!| NAME3FR        |-->| FRENCH NAME OF THIRD VARIABLE
-!| NAME1GB        |-->| ENGLISH NAME OF FIRST VARIABLE
-!| NAME2GB        |-->| ENGLISH NAME OF SECOND VARIABLE
-!| NAME3GB        |-->| ENGLISH NAME OF THIRD VARIABLE
+!| NAME1          |-->| NAME OF FIRST VARIABLE
+!| NAME2          |-->| NAME OF SECOND VARIABLE
+!| NAME3          |-->| NAME OF THIRD VARIABLE
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NDON           |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
@@ -95,8 +90,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: F3(NPOIN2)
       CHARACTER(LEN=8), INTENT(IN)    :: FFORMAT
       CHARACTER(LEN=7), INTENT(IN)    :: CHDON
-      CHARACTER(LEN=32),INTENT(IN)    :: NAME1FR,NAME2FR,NAME3FR
-      CHARACTER(LEN=32),INTENT(IN)    :: NAME1GB,NAME2GB,NAME3GB
+      CHARACTER(LEN=32),INTENT(IN)    :: NAME1,NAME2,NAME3
       CHARACTER(LEN=32),INTENT(INOUT) :: TEXTE(30)
       LOGICAL, INTENT(INOUT)          :: TROUVE(3)
 !
@@ -105,7 +99,7 @@
       CHARACTER(LEN=16), ALLOCATABLE :: VAR_NAME(:), VAR_UNIT(:)
       INTEGER NP,I,J,NVAR,MODE(3)
       DOUBLE PRECISION TIME
-      CHARACTER(LEN=32) NAMEFR(3),NAMEGB(3),FULL_NAME(3)
+      CHARACTER(LEN=32) NAME(3),FULL_NAME(3)
       CHARACTER(LEN=80) TITCAS
       INTEGER :: RECORD, IERR
 !
@@ -114,12 +108,9 @@
       MODE(1)=MODE1
       MODE(2)=MODE2
       MODE(3)=MODE3
-      NAMEFR(1)=NAME1FR
-      NAMEFR(2)=NAME2FR
-      NAMEFR(3)=NAME3FR
-      NAMEGB(1)=NAME1GB
-      NAMEGB(2)=NAME2GB
-      NAMEGB(3)=NAME3GB
+      NAME(1)=NAME1
+      NAME(2)=NAME2
+      NAME(3)=NAME3
 !
 !-----------------------------------------------------------------------
 !     READS THE POINTS FROM LOGICAL UNIT NDON
@@ -150,15 +141,10 @@
           TEXTE(I)(17:32) = VAR_UNIT(I)
           ! CHECK IF THE VARIABLE ARE IN THE FILE
           DO J=1,3
-            IF((TEXTE(I).EQ.NAMEFR(J)).AND.
+            IF((TEXTE(I).EQ.NAME(J)).AND.
      &        MODE(J).GT.0) THEN
               TROUVE(J) = .TRUE.
-              FULL_NAME(J) = NAMEFR(J)
-            ENDIF
-            IF((TEXTE(I).EQ.NAMEGB(J)).AND.
-     &        MODE(J).GT.0) THEN
-              TROUVE(J) = .TRUE.
-              FULL_NAME(J) = NAMEGB(J)
+              FULL_NAME(J) = NAME(J)
             ENDIF
           ENDDO
         ENDDO
@@ -187,15 +173,13 @@
         ! Check if all the variables are found for record1
         DO J=1,3
           IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-            WRITE(LU,*) 'LECDON: VARIABLE ',NAME1GB,' NOT FOUND'
-            WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OR ',
-     &                  TRIM(NAMEGB(J)(1:16))
+            WRITE(LU,*) 'LECDON: VARIABLE ',NAME1,' NOT FOUND'
+            WRITE(LU,*) TRIM(NAME(J)(1:16))
             CALL PLANTE(1)
             STOP
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
             WRITE(LU,*) 'VARIABLE ',J,' READ (',
-     &      TRIM(NAMEFR(J)(1:16)),' OR ',
-     &      TRIM(NAMEGB(J)(1:16)),') AT TIME ',TIME
+     &      TRIM(NAME(J)(1:16)),') AT TIME ',TIME
             ! Read the data for varialbe j on record1
             IF(J.EQ.1) THEN
               CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD,

@@ -315,10 +315,6 @@
 !
       INTEGER DEBUG
 !
-!     ?????
-!
-      INTEGER SORG2D
-!
 !     COORDINATES OF THE ORIGIN IN (X, Y)
 !
       INTEGER I_ORIG,J_ORIG
@@ -622,10 +618,6 @@
 !
       DOUBLE PRECISION GAMMAL
 !
-!     ?????
-!
-      DOUBLE PRECISION ALF1, GAM1, GAM2
-!
 !     WIND VELOCITY ALONG X AND Y
 !
       DOUBLE PRECISION VX_CTE,VY_CTE
@@ -789,9 +781,7 @@
 !     VARIABLES FOR 2D GRAPHIC PRINTOUTS
 !
       CHARACTER(LEN=72) :: SORT2D
-!> @brief
-      INTEGER NDP
-!> @brief
+!
       INTEGER, PARAMETER :: MAXVAR = 35
 !
 !     EQUATION SOLVED
@@ -885,10 +875,6 @@
 !          DRIVING FORCE ALONG Y      FY        (12)
 !          MEAN FREQUENCY FM-10       FMOY      (18)
 !          MEAN FREQUENCY FM01        FM01      (19)
-!> @brief
-!
-      DOUBLE PRECISION :: HIST(1)
-      PARAMETER ( HIST = (/ 9999.D0 /) )
 !
       INTEGER :: ALIRE(MAXVAR)
 !      DATA ALIRE /

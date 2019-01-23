@@ -338,14 +338,9 @@
               FMTVEN=FMTVEB
             ENDIF
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUDON'
-            CALL NOUDON(UV,NAMEWX,
-     &                     'WIND ALONG X    M/S             ',2,
-     &                  VV,NAMEWY,
-     &                     'WIND ALONG Y    M/S             ',2,
-     &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
-     &                     'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
-     &                  NPOIN2,
-     &                  NVENT,FMTVEN,NBOR,NPTFR,TFIN,TV1,TV2,
+            CALL NOUDON(UV,NAMEWX,2, VV,NAMEWY,2,
+     &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
+     &                  NPOIN2, NVENT,FMTVEN,NBOR,NPTFR,TFIN,TV1,TV2,
      &                  UV1,UV2,VV1,VV2,VV1,VV2,INDIV,
      &                  'WIND   ',NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'

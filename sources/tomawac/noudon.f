@@ -2,10 +2,9 @@
                      SUBROUTINE NOUDON
 !                    *****************
 !     
-     &     (F1,NAME1FR,NAME1GB,MODE1,
-     &     F2,NAME2FR,NAME2GB,MODE2,
-     &     F3,NAME3FR,NAME3GB,MODE3,NPOIN,NDON,FFORMAT,NBOR,NPTFR,
-     &     AT,TV1,TV2,F11,F12,F21,F22,F31,F32,INDIC,CHDON,NVAR,TEXTE,
+     &     (F1,NAME1,MODE1, F2,NAME2,MODE2,F3,NAME3,MODE3,
+     &     NPOIN,NDON,FFORMAT,NBOR,NPTFR,AT,TV1,TV2,
+     &     F11,F12,F21,F22,F31,F32,INDIC,CHDON,NVAR,TEXTE,
      &     TROUVE,UNITIME,PHASTIME)
 !     
 !***********************************************************************
@@ -63,12 +62,9 @@
 !     |                |   |       1= READ IF PRESENT
 !     | MODE2          |-->| LIKE MODE1 FOR SECOND VARIABLE
 !     | MODE3          |-->| LIKE MODE1 FOR THIRD VARIABLE
-!     | NAME1FR        |-->| FRENCH NAME OF FIRST VARIABLE
-!     | NAME2FR        |-->| FRENCH NAME OF SECOND VARIABLE
-!     | NAME3FR        |-->| FRENCH NAME OF THIRD VARIABLE
-!     | NAME1GB        |-->| ENGLISH NAME OF FIRST VARIABLE
-!     | NAME2GB        |-->| ENGLISH NAME OF SECOND VARIABLE
-!     | NAME3GB        |-->| ENGLISH NAME OF THIRD VARIABLE
+!     | NAME1          |-->| NAME OF FIRST VARIABLE
+!     | NAME2          |-->| NAME OF SECOND VARIABLE
+!     | NAME3          |-->| NAME OF THIRD VARIABLE
 !     | NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !     | NDON           |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
 !     | NPOIN          |-->| NUMBER OF POINTS IN 2D MESH
@@ -104,8 +100,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TV1,TV2
       CHARACTER(LEN=8), INTENT(IN)    :: FFORMAT
       CHARACTER(LEN=7), INTENT(IN)    :: CHDON
-      CHARACTER(LEN=32),INTENT(IN)    :: NAME1FR,NAME2FR,NAME3FR
-      CHARACTER(LEN=32),INTENT(IN)    :: NAME1GB,NAME2GB,NAME3GB
+      CHARACTER(LEN=32),INTENT(IN)    :: NAME1,NAME2,NAME3
       CHARACTER(LEN=32),INTENT(IN)    :: TEXTE(30)
       LOGICAL, INTENT(INOUT)          :: TROUVE(3)
 !     
@@ -113,7 +108,7 @@
 !     
       INTEGER I,J,MODE(3)
       DOUBLE PRECISION COEF
-      CHARACTER(LEN=32) NAMEFR(3),NAMEGB(3),FULL_NAME(3)
+      CHARACTER(LEN=32) NAME(3),FULL_NAME(3)
       CHARACTER(LEN=16), ALLOCATABLE :: VAR_NAME(:), VAR_UNIT(:)
       CHARACTER(LEN=32) COMPONENT
       LOGICAL :: COUUT=.FALSE., VENUT=.FALSE., MARUT=.FALSE.
@@ -126,12 +121,9 @@
       MODE(1)=MODE1
       MODE(2)=MODE2
       MODE(3)=MODE3
-      NAMEFR(1)=NAME1FR
-      NAMEFR(2)=NAME2FR
-      NAMEFR(3)=NAME3FR
-      NAMEGB(1)=NAME1GB
-      NAMEGB(2)=NAME2GB
-      NAMEGB(3)=NAME3GB
+      NAME(1)=NAME1
+      NAME(2)=NAME2
+      NAME(3)=NAME3
       DO J=1,3
         TROUVE(J)=.FALSE.
       ENDDO
@@ -167,15 +159,10 @@
             COMPONENT (17:32) = VAR_UNIT(I)
 ! CHECK IF THE VARIABLE ARE IN THE FILE
             DO J=1,3
-              IF((COMPONENT.EQ.NAMEFR(J)).AND.
+              IF((COMPONENT.EQ.NAME(J)).AND.
      &             MODE(J).GT.0) THEN
                 TROUVE(J) = .TRUE.
-                FULL_NAME(J) = NAMEFR(J)
-              ENDIF
-              IF((COMPONENT.EQ.NAMEGB(J)).AND.
-     &             MODE(J).GT.0) THEN
-                TROUVE(J) = .TRUE.
-                FULL_NAME(J) = NAMEGB(J)
+                FULL_NAME(J) = NAME(J)
               ENDIF
             ENDDO
           ENDDO
@@ -206,16 +193,14 @@
 !     Check if all the variables are found for record1
           DO J=1,3
             IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-              WRITE(LU,*) 'NOUDON: VARIABLE ',NAME1GB,' NOT FOUND'
-              WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OR ',
-     &             TRIM(NAMEGB(J)(1:16))
+              WRITE(LU,*) 'NOUDON: VARIABLE ',NAME1,' NOT FOUND'
+              WRITE(LU,*) TRIM(NAME(J)(1:16))
               CALL PLANTE(1)
               STOP
             ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
               IF(DEBUG.GT.0) THEN
                 WRITE(LU,*) 'VARIABLE ',J,' READ (',
-     &               TRIM(NAMEFR(J)(1:16)),' OR ',
-     &               TRIM(NAMEGB(J)(1:16)),') AT TIME ',TV1
+     &               TRIM(NAME(J)(1:16)),') AT TIME ',TV1
               ENDIF
 !     Read the data for varialbe j on record1
               IF(J.EQ.1) THEN
@@ -235,15 +220,14 @@
 !     Check if all the variables are found for record2
           DO J=1,3
             IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-              WRITE(LU,*) 'NOUDON: VARIABLE ',NAME1GB,' NOT FOUND'
-              WRITE(LU,*) NAMEFR(J),' OR ',NAMEGB(J)
+              WRITE(LU,*) 'NOUDON: VARIABLE ',NAME1,' NOT FOUND'
+              WRITE(LU,*) NAME(J)
               CALL PLANTE(1)
               STOP
             ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
               IF(DEBUG.GT.0) THEN
                 WRITE(LU,*) 'VARIABLE ',J,' READ (',
-     &               TRIM(NAMEFR(J)(1:16)),' OR ',
-     &               TRIM(NAMEGB(J)(1:16)),') AT TIME ',TV2
+     &               TRIM(NAME(J)(1:16)),') AT TIME ',TV2
               ENDIF
 !     Read the data for varialbe j on record2
               IF(J.EQ.1) THEN
@@ -296,7 +280,7 @@
         TROUVE(3)=.FALSE.
         DO I =1,NVAR
           DO J=1,3
-            IF((TEXTE(I).EQ.NAMEFR(J).OR.TEXTE(I).EQ.NAMEGB(J)).AND.
+            IF((TEXTE(I).EQ.NAME(J)).AND.
      &           MODE(J).GT.0) THEN
               TROUVE(J)=.TRUE.
             ENDIF

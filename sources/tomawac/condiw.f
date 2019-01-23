@@ -134,13 +134,11 @@
 !
 !         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
 !
-          CALL LECDOI(UC,NAMEU,    'VELOCITY U      M/S             ',2,
-     &                VC,NAMEV,    'VELOCITY V      M/S             ',2,
-     &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
+          CALL LECDOI(UC,NAMEU,2,VC,NAMEV,2,DEPTH,NAMEH,1,
      &                NPOIN2, WAC_FILES(WACCOB)%LU,
-     &                WAC_FILES(WACCOB)%FMT, NBOR, NPTFR,
-     &                AT,TC1,TC2,UC1,UC2,VC1,VC2,
-     &                ZM1,ZM2,INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
+     &                WAC_FILES(WACCOB)%FMT, NBOR, NPTFR,AT,TC1,TC2,
+     &                UC1,UC2,VC1,VC2,ZM1,ZM2,
+     &                INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
 !         IF DEPTH READ
           IF(TROUVE(3)) THEN
@@ -154,13 +152,11 @@
 !
 !         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
 !
-          CALL LECDOI(UC,NAMEU,    'VELOCITY U      M/S             ',2,
-     &                VC,NAMEV,    'VELOCITY V      M/S             ',2,
-     &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
+          CALL LECDOI(UC,NAMEU,2,VC,NAMEV, 2, DEPTH,NAMEH,1,
      &                NPOIN2, WAC_FILES(WACCOF)%LU,
-     &                WAC_FILES(WACCOF)%FMT, NBOR, NPTFR,
-     &                AT,TC1,TC2,UC1,UC2,VC1,VC2,
-     &                ZM1,ZM2,INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
+     &                WAC_FILES(WACCOF)%FMT, NBOR, NPTFR,AT,TC1,TC2,
+     &                UC1,UC2,VC1,VC2, ZM1,ZM2,
+     &                INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
 !         IF DEPTH READ
           IF(TROUVE(3)) THEN
@@ -193,12 +189,10 @@
             UL=WAC_FILES(WACMAB)%LU
             FFORMAT=WAC_FILES(WACMAB)%FMT
           ENDIF
-          CALL LECDOI(UC, NAMEU, 'VELOCITY U      M/S             ',0,
-     &                VC, NAMEV, 'VELOCITY V      M/S             ',0,
-     &                DEPTH,NAMEH, 'WATER DEPTH     M               ',2,
-     &                NPOIN2, UL, FFORMAT, NBOR, NPTFR,
-     &                AT, TM1, TM2, UC1, UC2, VC1, VC2,
-     &                ZM1, ZM2, INDIM, 'HAUTEUR', NVHMA, TEXMAB,TROUVE,
+          CALL LECDOI(UC, NAMEU,0, VC, NAMEV, 0, DEPTH,NAMEH,2,
+     &                NPOIN2, UL, FFORMAT, NBOR, NPTFR,AT, TM1, TM2,
+     &                UC1, UC2, VC1, VC2,ZM1, ZM2,
+     &                INDIM, 'HAUTEUR', NVHMA, TEXMAB,TROUVE,
      &                UNITMAB,PHASMAB)
           CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
           CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TM2-TM1), DIM1=NPOIN2)
@@ -228,9 +222,7 @@
             FFORMAT=WAC_FILES(WACCOB)%FMT
           ENDIF
 !     HERE DEPTH POSSIBLY READ AS THIRD VARIABLE
-          CALL LECDON(UC,NAMEU, 'VELOCITY U      M/S             ',2,
-     &                VC,NAMEV, 'VELOCITY V      M/S             ',2,
-     &                DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
+          CALL LECDON(UC,NAMEU,2,VC,NAMEV,2,DEPTH,NAMEH,1,
      &                NPOIN2, UL, FFORMAT, NBOR, NPTFR,
      &                INDIC, 'COURANT', TEXCOB, TROUVE)
         ENDIF
@@ -266,17 +258,15 @@
             FFORMAT=WAC_FILES(WACVEB)%FMT
           ENDIF
           IF(VENSTA) THEN
-            CALL LECDON(UV, NAMEWX,'WIND ALONG X    M/S             ',2,
-     &                  VV, NAMEWY,'WIND ALONG Y    M/S             ',2,
-     &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
-     &                        'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
+            CALL LECDON(UV, NAMEWX,2,
+     &                  VV, NAMEWY,2,
+     &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
      &                  NPOIN2,UL, FFORMAT, NBOR, NPTFR,
      &                  INDIV,'WIND   ',TEXVEB,TROUVE)
           ELSE
-            CALL LECDOI(UV, NAMEWX,'WIND ALONG X    M/S             ',2,
-     &                  VV, NAMEWY,'WIND ALONG Y    M/S             ',2,
-     &                  VV, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
-     &                        'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
+            CALL LECDOI(UV, NAMEWX,2,
+     &                  VV, NAMEWY,2,
+     &                  VV, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
      &                  NPOIN2, UL, FFORMAT, NBOR, NPTFR,
      &                  AT,TV1,TV2, UV1, UV2, VV1, VV2,
      &                  VV1, VV2, INDIV, 'VENT   ', NVWIN, TEXVEB,
