@@ -18,7 +18,8 @@ def run_local_cas(my_study, options):
 
     print('\n... checking parallelisation')
     my_study.set_ncsize(options.ncsize, options.ncnode, options.nctile)
-    my_study.build_mpi_cmd(options.hosts)
+    if my_study.ncsize > 1:
+        my_study.build_mpi_cmd(options.hosts)
     my_study.set_sortie(options.sortie_file, options.merge)
 
     if options.split or full_run:
