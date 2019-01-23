@@ -410,11 +410,13 @@
               ENDIF
             ENDDO
             IF(T2D_FILES(T2DRFO)%NAME(1:1).NE.' ') THEN
-               WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
-               WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
-               WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
-               WRITE(T2D_FILES(T2DRFO)%LU,*) TEXTE(I)(1:16)
-               WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+               IF(IPID.EQ.0) THEN
+                 WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+                 WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+                 WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+                 WRITE(T2D_FILES(T2DRFO)%LU,*) TEXTE(I)(1:16)
+                 WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+               ENDIF
                DO N=1,NPTS
 !             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
                   IF(NCSIZE.GT.1) THEN
@@ -426,8 +428,10 @@
                      HIH = P_DMIN(HIH)
                      HAH = HHH
                      HAH = P_DMAX(HAH)
-                     WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : '
-     &                    ,HIH+HAH
+                     IF(IPID.EQ.0) THEN
+                       WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : '
+     &                      ,HIH+HAH
+                     ENDIF
                   ELSE
                      WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : ',
      &                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
