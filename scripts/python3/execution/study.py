@@ -168,7 +168,7 @@ class Study(object):
         if self.cfg['MPI'] != {}:
             ncsize = max(1, ncsize)
         elif ncsize > 1:
-            raise StudyException(\
+            raise StudyException(self,\
               '\nParallel inconsistency: ' \
               '\n     +> you may be using an inappropriate configuration: '\
               +self.cfgname+ \
