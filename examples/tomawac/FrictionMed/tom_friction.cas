@@ -7,10 +7,13 @@ GEOMETRY FILE = 'Mesh_1F.med'
 GEOMETRY FILE FORMAT            = MED
 BOUNDARY CONDITIONS FILE = condlim.bcd
 /
-2D RESULTS FILE = 'r2d_frot_T_d5-f0.1-h1.med'
+2D RESULTS FILE = 'r2d_friction.med'
 2D RESULTS FILE FORMAT='MED     '
-PUNCTUAL RESULTS FILE = 'frot_T_d5-f0.1-h1.spe'
+PUNCTUAL RESULTS FILE = 'frot.spe'
 SPECTRUM FILE FORMAT='MED     '
+/
+GLOBAL RESULT FILE='glob_friction.med'
+GLOBAL RESULT FILE FORMAT = MED
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------
