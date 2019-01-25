@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="case" rank="7" author="T.Fouquet">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="TestBaj" author="tomawac" contact="http://dsp0762954.postes.calibre.edf.fr:8080/" />
@@ -43,5 +40,4 @@
          fail="checkval(v6,[1e-4,2e-4,4e-4,1e-4,1e-4,1e-4,1e-4,1e-4])" />
    </cast>
 
-   -->
 </validation>

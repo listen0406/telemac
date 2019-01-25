@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="case" rank="3" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="vent" author="C-T.Pham" contact="www.opentelemac.org" />
@@ -16,38 +13,38 @@
       <look colour="k" />
    </deco>
    <deco xref="Surface">
-      <look 
+      <look
          aspect='auto'
          lim_y='(9.9997, 10.0006)'
          label_x='Profil abscissa [m]'
          fontsize_x='14'
-         label_y='Water height [m]' 
+         label_y='Water height [m]'
          fontsize_y='14'
          axes.grid="True"
          fontsize_xticks='12'
          fontsize_yticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
-   </deco>  
+   </deco>
    <deco xref="C_Surface">
-      <look 
+      <look
          label='Water height [m]'
       />
-   </deco>  
+   </deco>
 
    <deco xref="Mesh_H">
-      <look 
+      <look
          label_x='X [m]'
          fontsize_x='12'
          label_y='Y [m]'
          fontsize_y='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="Mesh_V">
-      <look 
-         author="A.REBAI" 
-         aspect="equal" 
+      <look
+         author="A.REBAI"
+         aspect="equal"
          size="(12,12)"
          graph_title="Mesh and Bottom level"
          label_x='X [m]'
@@ -58,9 +55,9 @@
       />
    </deco>
    <deco xref="Mesh_V_zoom">
-      <look 
-         author="A.REBAI" 
-         aspect="equal" 
+      <look
+         author="A.REBAI"
+         aspect="equal"
          label_x='X [m]'
          fontsize_x='12'
          label_y='Z [m]'
@@ -70,8 +67,8 @@
    </deco>
 
    <deco xref="Velocity_V">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          size="(12,12)"
          label_x='X [m]'
          fontsize_x='14'
@@ -82,12 +79,12 @@
       />
    </deco>
    <deco xref="Velocity_arrow_V">
-      <look 
-         color='gray' 
-         key="True" 
-         key_x='0.1' 
-         key_y='-0.05' 
-         key_length='0.1' 
+      <look
+         color='gray'
+         key="True"
+         key_x='0.1'
+         key_y='-0.05'
+         key_length='0.1'
          key_label="0.1 m.s$^{-1}$"
          key_color="black"
          labelpos="S"
@@ -95,7 +92,7 @@
       />
    </deco>
    <deco xref="M_Velocity_contour">
-      <look 
+      <look
          cmap="jet"
          colorbar="True"
          levels="np.linspace(0,0.18,19)"
@@ -107,9 +104,7 @@
       />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_vent.cas"
@@ -143,17 +138,12 @@
          fail="checkval(v9,[1.E-6,1.E-7,1.E-8,1.E-8,1.E-8])" />
    </cast>
 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
-
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot1d xref="img/freeSurface" type="v-section" config="oneofall" time="[0:-1]" size="(12;7)" deco='Surface'>
       <layer vars="water depth:line" extract="(0;50)(500;50)" time="[-1]" target="vnv_1:T3DHYD"  deco='C_Surface'/>
    </plot1d>
 
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/Mesh" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="Mesh_H">
       <layer vars="BOTTOM:mesh" target="vnv_1:T3DHYD"/>
    </plot2d>

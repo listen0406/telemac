@@ -1,50 +1,47 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="case" rank="2" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="pluie" author="C-T.Pham" contact="www.opentelemac.org" />
    </deco>
    <deco xref="Mesh">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          label_x='X [m]'
          fontsize_x='12'
          label_y='Y [m]'
          fontsize_y='12'
          fontsize_xticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="MeshV">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          label_x='X [m]'
          fontsize_x='12'
          fontsize_xticks='12'
          label_y='Z [m]'
          fontsize_y='12'
          fontsize_yticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="Sal_contour">
-      <look 
+      <look
          size="(12,12)"
          figure.subplot.hspace='0.5'
          nrows = '4'
          label_x='X [m]'
          fontsize_x='12'
          label_y='Z [m]'
-         fontsize_y='14'  
+         fontsize_y='14'
          />
    </deco>
    <deco xref="M_Sal_contour_1">
-      <look 
+      <look
          cmap="jet"
          extend="both"
          index = "1"
@@ -56,7 +53,7 @@
       />
    </deco>
    <deco xref="M_Sal_contour_2">
-      <look 
+      <look
          cmap="jet"
          extend="both"
          index = "2"
@@ -68,7 +65,7 @@
       />
    </deco>
    <deco xref="M_Sal_contour_3">
-      <look 
+      <look
          cmap="jet"
          extend="both"
          index = "3"
@@ -80,7 +77,7 @@
       />
    </deco>
    <deco xref="M_Sal_contour_4">
-      <look 
+      <look
          cmap="jet"
          extend="both"
          index = "4"
@@ -99,9 +96,7 @@
          lim_y='(9, 10.25)'
       />
    </deco>
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_pluie.cas"
@@ -143,24 +138,22 @@ def volume(a1):
          value="max(np.ravel(v2.values))" />
    </cast>
 
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      <layer vars="v0:line" target="volume:v0" deco="dots"/>
-   -->
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="dots">
       <look color="red" marker='o' linestyle='None' />
    </deco>
    <deco xref="z_profil">
-      <look 
+      <look
          aspect='auto'
-         graph_title="Salinity profile on the vertical at (0.0;0.0) at the last time step" 
+         graph_title="Salinity profile on the vertical at (0.0;0.0) at the last time step"
          label_x='Salinity [g/L]'
-         label_y='Depth [m]' 
+         label_y='Depth [m]'
          axes.grid="True"
          legend="True"
          legend.ncol="2"
          legend.position="lower center"
          legend.borderaxespad="-5"
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
 
@@ -168,8 +161,7 @@ def volume(a1):
       <layer vars="SALINITY:line" extract="(0;0)#[0:-1]" target="vnv_1:T3DRES"/>
    </plot1d>
 
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/Mesh" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="Mesh" >
       <layer vars="elevation Z:mesh" target="vnv_1:T3DRES"/>
    </plot2d>

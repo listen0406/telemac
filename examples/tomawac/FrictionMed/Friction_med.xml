@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="gouttedo" rank="2" author="Thomas.wac">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="Fricion" author="tomawac" contact="www.opentelemac.org" />
@@ -16,9 +13,7 @@
       <look colour="k" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="tomawac" target="tom_friction.cas"
@@ -28,7 +23,17 @@
        do="translate;run;cas;princi" ncsize="4"
        code="tomawac" target="tom_friction.cas"
        title="friction med parallel mode"
-       />
+   />
+   <action xref="vnv_3"
+       do="translate;run;cas;princi"
+       code="tomawac" target="tom_repfri.cas"
+       title="friction med scalar mode"
+   />
+   <action xref="vnv_4"
+       do="translate;run;cas;princi" ncsize="4"
+       code="tomawac" target="tom_repfri.cas"
+       title="friction med parallel mode"
+   />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:WACRES" />
@@ -72,17 +77,7 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[1e-4])" />
    </cast> -->
-   
-   <action xref="vnv_3"
-       do="translate;run;cas;princi"
-       code="tomawac" target="tom_repfri.cas"
-       title="friction med scalar mode"
-   />
-   <action xref="vnv_4"
-       do="translate;run;cas;princi" ncsize="4"
-       code="tomawac" target="tom_repfri.cas"
-       title="friction med parallel mode" 
-   />
+
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
       <v21 vars=":map" target="vnv_3:WACRES" />
       <v22 vars=":map" target="fom_r2dreprise.med" />
@@ -104,15 +99,5 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v29,[360,1e-4, 1e-4, 1e-4])" />
    </cast>
-<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
-
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-
-
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
 
 </validation>

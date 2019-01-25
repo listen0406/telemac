@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="malpasset" rank="11" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="malpasset" author="C-T.Pham" contact="www.opentelemac.org" />
@@ -259,11 +256,7 @@ def copyRFO(oldName,newName) :
    </cast>
 
 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
-
-<!-- save outfile ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--->
+<!-- save outfile ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <cast xref="MaxObs" config="oneofall" type="3d:" time="[1]" >
        <python>
@@ -768,10 +761,7 @@ def negCheck(Hs,outFile) :
        <negCheck1 vars="negCheck([H1,H2,H3,H4],'hmins.txt')" />
    </cast>
 
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <!-- UPSTREAM -->
    <plot1d xref="img/WaterDepth_Dam_amont" type="v-section" size="(10;10)" config="together" extract="(4634.0;4132.84)(4589.81;4393.22)" time="[-1]"  deco="figure1d" >
      <layer vars="water depth:line" target="vnv_1:T3DHYD" deco="deco1"/>
@@ -786,10 +776,7 @@ def negCheck(Hs,outFile) :
      <layer vars="water depth:line" target="vnv_7:T3DHYD" deco="deco4"/>
      <layer vars="water depth:line" target="vnv_5:T3DHYD" deco="deco3"/>
    </plot1d>
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <!--WD ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <!--N-type MURD ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->

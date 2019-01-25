@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of python scripts
--->
 <validation xref="analytics" rank="2" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" size="(10,6)" />
       <data title="Checks results against an analytical solution" author="S.E.Bourban" contact="s.bourban@hrwallingford.com" />
@@ -132,10 +129,4 @@ def analytics(a0):
       <layer vars="s1:line" target="depth:s1" deco="green" />
    </plot>
 
-<!-- Casting the end of the XML file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   <cast xref="exit"><python>sys.exit('\n\nsave the rest for later\n\n')</python></cast>
-   -->
-
-<!-- End of Validation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
 </validation>

@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="case" rank="5" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="stratification" author="C-T.Pham" contact="www.opentelemac.org" />
@@ -16,32 +13,32 @@
       <look colour="k" />
    </deco>
    <deco xref="Mesh">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          label_x='X [m]'
          fontsize_x='12'
          label_y='Y [m]'
          fontsize_y='12'
          fontsize_xticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="MeshV">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          label_x='X [m]'
          fontsize_x='12'
          fontsize_xticks='14'
          label_y='Z [m]'
          fontsize_y='14'
          fontsize_yticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
          y_ratio = '40'
       />
    </deco>
    <deco xref="Bottom_contour">
-      <look 
-         graph_title="Bottom level" 
+      <look
+         graph_title="Bottom level"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='14'
@@ -49,11 +46,11 @@
          fontsize_y='14'
          fontsize_xticks='12'
          fontsize_yticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="M_Bottom_contour">
-      <look 
+      <look
          cmap="jet"
          extend="both"
          levels="np.linspace(-0.02,0,11)"
@@ -65,10 +62,10 @@
          pad="0.08"
       />
    </deco>
-   
+
    <deco xref="Salinity_ini_V">
-      <look 
-         graph_title="Initial state" 
+      <look
+         graph_title="Initial state"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='16'
@@ -76,14 +73,14 @@
          fontsize_y='16'
          fontsize_xticks='14'
          fontsize_yticks='14'
-         author="A.REBAI" 
-         aspect="equal" 
+         author="A.REBAI"
+         aspect="equal"
          y_ratio = '40'
       />
    </deco>
    <deco xref="Salinity_V">
-      <look 
-         graph_title="Final state" 
+      <look
+         graph_title="Final state"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='16'
@@ -91,14 +88,14 @@
          fontsize_y='16'
          fontsize_xticks='14'
          fontsize_yticks='14'
-         author="A.REBAI" 
-         aspect="equal" 
+         author="A.REBAI"
+         aspect="equal"
          y_ratio = '40'
       />
    </deco>
 
    <deco xref="M_Salinity_V">
-      <look 
+      <look
          cmap="jet"
          fontsize_title='14'
          colorbar="True"
@@ -113,8 +110,8 @@
    </deco>
 
    <deco xref="Turb_V">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          nrows = '2'
          figure.subplot.hspace='0.1'
          label_x='X [m]'
@@ -123,7 +120,7 @@
          fontsize_y='16'
          fontsize_xticks='14'
          fontsize_yticks='14'
-         author="A.REBAI" 
+         author="A.REBAI"
          y_ratio = '40'
          axe.nmarge='0.0'
          axe.smarge='0.0'
@@ -133,7 +130,7 @@
    </deco>
 
    <deco xref="M_Turb1_V">
-      <look 
+      <look
          cmap="jet"
          extend="both"
          index="1"
@@ -144,7 +141,7 @@
    </deco>
 
    <deco xref="M_Turb2_V">
-      <look 
+      <look
          cmap="jet"
          extend="both"
          index="2"
@@ -160,9 +157,7 @@
          levels="np.linspace(0, 0.021, 11)"
       />
    </deco>
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_stratification.cas"
@@ -196,18 +191,8 @@
          fail="checkval(v9,[1.E-6,1.E-6,1.E-7,1.E-6,1.E-8,2.E-5,1.E-8])" />
    </cast>
 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
 
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
-
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/bathy" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="Bottom_contour" >
       <layer vars="elevation Z:map" extract="[]#[0]" target="vnv_1:T3DRES" deco="M_Bottom_contour"/>
    </plot2d>

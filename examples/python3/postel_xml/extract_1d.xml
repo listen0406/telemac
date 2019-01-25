@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of python scripts
--->
 <validation xref="save1d" rank="2" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="Sub-critical flow over a bump" author="S.E.Bourban" contact="s.bourban@hrwallingford.com" />
@@ -34,8 +31,7 @@
       <layer vars="vitesse:line" target="f2d_bumpflu.slf" />
    </save>
 
-<!-- Plot from SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- Plot from SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <!-- Plot 2 time histories into the PNG file "figure1d_1.png".
       - Same as figure1d_1 above
       - The deco of the same name as the plot will be use by default
@@ -56,8 +52,7 @@
       <layer vars="surface libre:line" target="f2d_bumpflu.slf" />
    </plot>
 
-<!-- Extract from CSV files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- Extract from CSV files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <!-- Copy time history including "703" into the CSV file "figure1d_3.csv".
       - File:      extraction from file "figure1d_1.csv"
       - TODO:  deal with subset of time range
@@ -90,6 +85,4 @@
       <layer vars="surface libre:line" target="f2d_bumpflu.slf" time="[0:-1]" />
    </plot>
 
-<!-- End of Validation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
 </validation>

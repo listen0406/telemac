@@ -22,21 +22,20 @@
        code="telemac2d" target="t2d_gouttedo_med_concat.cas"
        title="gouttedo med parallel mode witch concat"
    />
- <!-- Only works with Python 3 -->
-<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_med_1:T2DRES" />
       <v2 vars=":map" target="f2d_gouttedo.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[1.E-7])" />
+         fail="checkval(v3,[1.E-6])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_med_2:T2DRES" />
       <v5 vars=":map" target="f2d_gouttedo.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[1.E-7])" />
+         fail="checkval(v6,[1.E-6])" />
    </cast>
    <cast xref="cas-parall12" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_med_1:T2DRES" />
@@ -52,6 +51,5 @@
       <return title="Comparison between concat and not concat."
          fail="checkval(v12,[1.E-15])" />
    </cast>
--->
 
 </validation>

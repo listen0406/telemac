@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="case" rank="7" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="Evolution of a conical bump in 2D T2D+SIS comparing with analytical calculated spread angle" author="L.Stadler, R.Kopmann" contact="www.opentelemac.org" />
@@ -26,9 +23,7 @@
       <look colour="k" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_bump2d-t2d.cas"
@@ -83,14 +78,13 @@
          fail="checkval(v18,[1.e-2])" />
    </cast>
 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/bottom" config="oneofall" time="[0]" size="(11;11)" set="title('Bottom')"> >
    <layer vars="bottom:map" target="vnv_1:T2DRES" deco="vect"/>
    <layer vars="bottom:mesh" target="vnv_1:T2DRES" deco="vect"/>
    </plot2d>
 
-   <!-- Replace by use of postel -->
+   <!-- TODO: Replace by use of postel -->
    <action xref="img"
       do="python bump2d.py sis_bump2d-t2d.slf sis_bump2d-t2d" code="exec"
           target="bump2d.py" deprefs="vnv_1:SISRES"

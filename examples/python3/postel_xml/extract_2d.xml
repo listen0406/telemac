@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of python scripts
--->
 <validation xref="save2d" rank="2" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="Sub-critical flow over a bump" author="S.E.Bourban" contact="s.bourban@hrwallingford.com" />
@@ -22,8 +19,7 @@
       <look size="(12,5)" />
    </deco>
 
-<!-- Plot from SELAFIN files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- Plot from SELAFIN files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <!-- Plot a vertical cross section re-sampled onto a grid into the PNG file "figure2d_1.png".
       - Locations: extraction along the line defined by the 2 points (0;1) and (21;1)
       - Sampling:  resampling within the box defined by the points (10;0) and (15;0.5) resampled 10 times along x and 4 times along y
@@ -108,6 +104,4 @@
    </save2d>
    -->
 
-<!-- End of Validation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
 </validation>

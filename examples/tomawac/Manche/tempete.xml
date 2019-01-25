@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="case" rank="7" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="tempete Manche" author="T.Fouquet" contact="www.opentelemac.org" />
@@ -16,16 +13,14 @@
       <look colour="k" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="tomawac" target="tom_manche.cas"
        title="Storm : calculted geometry"
    />
    <action xref="vnv_1p"
-       do="translate;run;cas;princi" ncsize="4" 
+       do="translate;run;cas;princi" ncsize="4"
        code="tomawac" target="tom_manche.cas"
        title="Storm : calculted geometry"
    />
@@ -35,7 +30,7 @@
        title="Storm : read geometry (simple in a file)"
    />
    <action xref="vnv_2p"
-       do="translate;run;cas;princi" ncsize="4" 
+       do="translate;run;cas;princi" ncsize="4"
        code="tomawac" target="tom_manchelim.cas"
        title="Storm : read geometry (simple in a file)"
    />
@@ -68,13 +63,7 @@
          fail="checkval(v12,[1e-7])" />
    </cast>
 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
-
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="bleu">
      <look cmap="Artic.xml" extend="'max'"/>
    </deco>

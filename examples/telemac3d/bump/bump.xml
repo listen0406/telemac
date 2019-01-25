@@ -1,6 +1,4 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="case" rank="5" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -16,54 +14,54 @@
       <look colour="k" />
    </deco>
    <deco xref="Bottom">
-      <look 
+      <look
          aspect='auto'
-         graph_title="Bottom level profil along (0.0;1.0),(20.0;1.0)" 
+         graph_title="Bottom level profil along (0.0;1.0),(20.0;1.0)"
          fontsize_title='16'
          label_x='Profil abscissa [m]'
          fontsize_x='14'
-         label_y='Bottom [m]' 
+         label_y='Bottom [m]'
          fontsize_y='14'
          lim_y='(-0.2, 0.0)'
          axes.grid="True"
          fontsize_xticks='12'
          fontsize_yticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
-   </deco>  
+   </deco>
    <deco xref="C_Bottom">
-      <look 
+      <look
          fill_between='True'
          facecolor='grey'
          color='grey'
       />
-   </deco>  
+   </deco>
    <deco xref="free_surface">
-      <look 
+      <look
          aspect='auto'
-         graph_title="Free surface level profil along (0.0;1.0),(20.0;1.0) at steady state" 
+         graph_title="Free surface level profil along (0.0;1.0),(20.0;1.0) at steady state"
          label_x='Profil abscissa [m]'
-         label_y='Free surface level [m]' 
+         label_y='Free surface level [m]'
          axes.grid="True"
          legend="True"
          legend.ncol="2"
          legend.position="lower center"
          legend.borderaxespad="-5"
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="C_Analytical">
-      <look 
+      <look
          label='Analytical solution'
       />
    </deco>
    <deco xref="C_Telemac">
-      <look 
+      <look
          label='TELEMAC-3D'
       />
    </deco>
    <deco xref="M_Bottom_contour">
-      <look 
+      <look
          cmap="jet"
          levels="np.linspace(-0.3,0.1,11)"
          colorbar="True"
@@ -72,10 +70,10 @@
          orientation="horizontal"
          pad="0.2"
       />
-   </deco>  
+   </deco>
    <deco xref="Bottom_contour">
-      <look 
-         graph_title="Bottom level" 
+      <look
+         graph_title="Bottom level"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='14'
@@ -83,25 +81,25 @@
          fontsize_y='14'
          fontsize_xticks='12'
          fontsize_yticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="Mesh">
-      <look 
+      <look
          label_x='X [m]'
          fontsize_x='14'
          label_y='Y [m]'
          fontsize_y='14'
          fontsize_xticks='12'
          fontsize_yticks='12'
-         author="A.REBAI" 
+         author="A.REBAI"
       />
    </deco>
    <deco xref="ratio">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          size="(12,12)"
-         graph_title="Mesh" 
+         graph_title="Mesh"
          fontsize_title='16'
          y_ratio = '5'
          label_x='X [m]'
@@ -113,10 +111,10 @@
       />
    </deco>
    <deco xref="Velocity_contour">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          size="(12,12)"
-         graph_title="Velocity vectors at $t=60.0$ s" 
+         graph_title="Velocity vectors at $t=60.0$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='14'
@@ -128,8 +126,8 @@
    </deco>
 
    <deco xref="Velocity_contour_ratio">
-      <look 
-         aspect="equal" 
+      <look
+         aspect="equal"
          size="(12,12)"
          graph_title="Velocity vectors at $t=60.0$ s"
          fontsize_title='16'
@@ -142,7 +140,7 @@
       />
    </deco>
    <deco xref="M_Velocity_contour">
-      <look 
+      <look
          cmap="jet"
          colorbar="True"
          levels="np.linspace(0,3.5,7)"
@@ -154,16 +152,16 @@
       />
    </deco>
    <deco xref="Velocity_arrow_H">
-      <look 
-         color='gray' 
+      <look
+         color='gray'
          grid_delta="(2;.25)"
          units='width'
          width='0.003'
          linewidths='0.01'
-         key="True" 
-         key_x='0.1' 
-         key_y='-0.4' 
-         key_length='1' 
+         key="True"
+         key_x='0.1'
+         key_y='-0.4'
+         key_length='1'
          key_label="1 m.s$^{-1}$"
          key_color="black"
          labelpos="S"
@@ -171,16 +169,16 @@
       />
    </deco>
    <deco xref="Velocity_arrow_V">
-      <look 
-         color='gray' 
+      <look
+         color='gray'
          grid_delta="(2;0.1)"
          units='width'
          width='0.003'
          linewidths='0.01'
-         key="True" 
-         key_x='0.1' 
-         key_y='-0.1' 
-         key_length='3' 
+         key="True"
+         key_x='0.1'
+         key_y='-0.1'
+         key_length='3'
          key_label="3 m.s$^{-1}$"
          key_color="black"
          labelpos="S"
@@ -188,9 +186,7 @@
       />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_bump.cas"
@@ -224,13 +220,8 @@
          fail="checkval(v9,[1.E-4,1.E-3,1.E-3,1.E-3,1.E-5])" />
    </cast>
 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
-
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-   <!-- Plot a profile along a line into the PNG file "bottom_level.png".
-   -->
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- Plot a profile along a line into the PNG file "bottom_level.png". -->
    <plot1d xref="img/profil" type="v-section" extract="(0;1.0):(21;1.0)" config="oneofall" time="[-1]" deco="Bottom" size="(12;9)">
       <layer vars="BOTTOM:line" target="vnv_1:T3DHYD" deco="C_Bottom"/>
    </plot1d>
@@ -287,7 +278,7 @@
    <plot2d xref="img/figure0" size="(12;3)" >
       <layer vars="velocity:map" target="vnv_1:T3DHYD" config="oneofall" time="[-1]" />
       <layer vars="velocity:angle" target="vnv_1:T3DHYD" config="oneofall" time="[-1]" sample="(5;0)(15;2){10;4}" />
-   </plot2d> 
+   </plot2d>
    -->
 
 </validation>

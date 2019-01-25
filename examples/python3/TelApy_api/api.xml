@@ -1,17 +1,13 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of python scripts
--->
 <validation xref="api" rank="5" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="api" author="Y.Audouin" contact="www.opentelemac.org" />
    </deco>
 
-<!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_t2d"
       do="python3 gouttedo.py" code="exec"
 	    target="gouttedo.py"
@@ -58,6 +54,4 @@
       title="Mascaret api run of Test1"
    />
 
-<!-- End of Validation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
  </validation>

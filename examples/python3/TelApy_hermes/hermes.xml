@@ -1,17 +1,13 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of python scripts
--->
 <validation xref="hermes_api" rank="2" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="hermes_api" author="Y.Audouin" contact="www.opentelemac.org" />
    </deco>
 
-<!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_read_write"
       do="python3 read_write.py" code="exec"
 	    target="read_write.py" deprefs="r3d_gouttedo.slf;r2d_gouttedo.slf;geo_gouttedo.med;geo_gouttedo.cli;geo_gouttedo.clm"
@@ -23,6 +19,4 @@
       title="Telemac2d api run of gouttedo"
    />
 
-<!-- End of Validation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
  </validation>

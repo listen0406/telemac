@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="lock-exchange" rank="3" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="lock-exchange" author="A.Leroy" contact="www.opentelemac.org" />
@@ -22,9 +19,7 @@
       <look size="(20,5)" roi="(0;0)(30;1.2)" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_lock-exchange.cas"
@@ -59,11 +54,7 @@
          fail="checkval(v9,[1.E-7,1.E-7,1.E-7,1.E-7,1.E-7])" />
    </cast>
 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
-
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/lock_mesh_vertical" type="v-section" extract="(0;1)(30;1)" config="oneofall" time="[-1]" deco="PlotVert" >
       <layer vars="elevation z:mesh" target="vnv_1:T3DRES" />
    </plot2d>
@@ -76,6 +67,5 @@
    <plot2d xref="img/lock-exchange_dpwaveq_PSI2_5corr" type="v-section" config="oneofall" time="[-1]" deco="PlotVert">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_1:T3DRES" />
    </plot2d>
-
 
 </validation>
