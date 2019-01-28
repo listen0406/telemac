@@ -427,7 +427,6 @@
 !
       TSOU   = MOTLOG( ADRESS(3,  1) )
       SPHE   = MOTLOG( ADRESS(3,  2) )
-      SUIT   = MOTLOG( ADRESS(3,  4) )
       PROINF = MOTLOG( ADRESS(3,  5) )
       COUSTA = MOTLOG( ADRESS(3,  6) )
       VENT   = MOTLOG( ADRESS(3,  7) )
@@ -477,6 +476,12 @@
         GLOB=.TRUE.
       ELSE
         GLOB=.FALSE.
+      ENDIF
+      IF( WAC_FILES(WACPRE)%NAME.NE.' ') THEN
+! ONE WANTS TO HAVE A GLOBAL RESULT
+        SUIT=.TRUE.
+      ELSE
+        SUIT=.FALSE.
       ENDIF
 !
 !     FROM 26 TO 28 : FOR CRAY, NOT USEFUL HERE

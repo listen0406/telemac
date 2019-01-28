@@ -57,40 +57,17 @@
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
-      DOUBLE PRECISION F     , CB    , EPS   , QMAX  , QMIN  , Q0
-      DOUBLE PRECISION B2    , EXPO
-!
-!
-      EPS = 1.D-7
+      DOUBLE PRECISION CB,   Q0,   B2, EXPO
 !
       IF (B.GE.1.D0) THEN
         QBBJ78 = 1.D0
         RETURN
       ENDIF
 !
-!$$$  IF(IQBBJ.EQ.0) THEN
-!       THIS OPTION IS NEVER USED AND DOES NOT ALWAYS CONVERGE   
-!$$$!       =========================
-!$$$!       SOLVES BY DICHOTOMY
-!$$$!       =========================
-!$$$        QMIN  = 0.D0
-!$$$        QMAX  = B
-!$$$   10   CONTINUE
-!$$$        QBBJ78 = (QMIN+QMAX)/2.D0
-!$$$        IF (QBBJ78.EQ.0) THEN
-!$$$          F=0.D0
-!$$$        ELSE
-!$$$          F = 1.D0 - QBBJ78 + B*B*LOG(QBBJ78)
-!$$$        ENDIF
-!$$$        IF (ABS(F).LT.EPS) RETURN
-!$$$        IF (F.GT.0.D0) THEN
-!$$$           QMAX = QBBJ78
-!$$$        ELSE
-!$$$           QMIN = QBBJ78
-!$$$        ENDIF
-!$$$        GOTO 10
-!$$$!
-!$$$      ELSE
+!     IF(IQBBJ.EQ.0) THEN
+!     THIS OPTION (SOLVES BY DICHOTOMY) IS NEVER USED
+!     AND DOES NOT ALWAYS CONVERGE, IT HAS BEEN DELETED. 
+!     
       IF(IQBBJ.EQ.1) THEN
 !       ======================================================
 !       EXPLICIT FORMULATION 1 (INSPIRED FROM CREDIZ VERSION-1)
