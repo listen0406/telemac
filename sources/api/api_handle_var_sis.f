@@ -12,7 +12,6 @@
 
         USE API_HANDLE_ERROR
         USE API_INSTANCE_SIS
-        USE DECLARATIONS_SPECIAL, ONLY: PATH_LEN
         IMPLICIT NONE
         ! Size of the string containing the name of a variable
         INTEGER, PARAMETER :: SIS_VAR_LEN=40
@@ -587,17 +586,17 @@
         VALEUR = ""
         IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
           I = INST%SISRES
-          DO J = 1,PATH_LEN
+          DO J = 1,250
             VALEUR(J:J) = INST%SIS_FILES(I)%NAME(J:J)
           ENDDO
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BCFILE') THEN
           I = INST%SISCLI
-          DO J = 1,PATH_LEN
+          DO J = 1,250
             VALEUR(J:J) = INST%SIS_FILES(I)%NAME(J:J)
           ENDDO
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
           I = INST%SISGEO
-          DO J = 1,PATH_LEN
+          DO J = 1,250
             VALEUR(J:J) = INST%SIS_FILES(I)%NAME(J:J)
           ENDDO
         ! <get_string>
@@ -821,7 +820,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           DIM1 = INST%LIEBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
-          DIM1 = PATH_LEN
+          DIM1 = 250
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
            DIM1 = 0
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PARTHENIADES') THEN

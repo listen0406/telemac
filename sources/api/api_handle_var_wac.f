@@ -12,7 +12,6 @@
 
         USE API_HANDLE_ERROR
         USE API_INSTANCE_WAC
-        USE DECLARATIONS_SPECIAL, ONLY: PATH_LEN
         IMPLICIT NONE
         ! Size of the string containing the name of a variable
         INTEGER, PARAMETER :: WAC_VAR_LEN=40
@@ -535,11 +534,11 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
           DIM1 = INST%MESH%Y%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
-          DIM1 = PATH_LEN
+          DIM1 = 250
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EQUATION') THEN
            DIM1 = 20
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
-          DIM1 = PATH_LEN
+          DIM1 = 250
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE')THEN
            DIM1 = INST%MESH%IKLE%DIM1
            DIM2 = INST%MESH%IKLE%DIM2
