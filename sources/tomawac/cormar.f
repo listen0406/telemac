@@ -2,7 +2,7 @@
                      SUBROUTINE CORMAR
 !                    *****************
 !
-     &( AT, PART, U_TEL, V_TEL, H_TEL )
+     &( PART, U_TEL, V_TEL, H_TEL )
 !
 !***********************************************************************
 ! TOMAWAC   V7P3                                   27/07/2017
@@ -64,15 +64,18 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, NPTFR, NBOR, MESH,
-     &  WAC_FILES, NAMEU, NAMEV,  NAMEH, NVHMA , NVCOU ,
-     &  UC, VC, UC1, UC2, VC1, VC2, ZM1, ZM2, TC1, TC2, TM1, TM2,
-     &  WACCOF, WACCOB, TEXCOB, UNITCOB, PHASCOB, INDIC,
-     &  WACMAF, WACMAB, TEXMAB, UNITMAB, PHASMAB, INDIM,
-     &  DZHDT, SDZX, SDZY, SDUX, SDUY, SDVX, SDVY,
-     &  IELM2, DT, ST0, T0, ST1, DEPTH, SDEPTH, PROINF, 
-     &  DZX, DZY, DUX, DVX, DUY, DVY, SVC, SUC, 
-     &  IELM2, DT, WAC_FULL_RUN, WAC_CPL_RUN, WAC_API_INIT
+!$$$      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, NPTFR, NBOR, MESH,
+!$$$     &  NAMEU, NAMEV,  NAMEH, NVHMA, NVCOU,
+!$$$     &  UC, VC, UC1, UC2, VC1, VC2, ZM1, ZM2, TC1, TC2, TM1, TM2,
+!$$$     &  TEXCOB, UNITCOB, PHASCOB, INDIC, LUCOB, LUCOF,
+!$$$     &  NAMCOB, NAMCOF, FMTCOB, FMTCOF,    
+!$$$     &  TEXMAB, UNITMAB, PHASMAB, INDIM, LUMAB, LUMAF,
+!$$$     &  NAMMAB, NAMMAF, FMTMAB, FMTMAF, 
+!$$$     &  DZHDT, SDZX, SDZY, SDUX, SDUY, SDVX, SDVY,
+!$$$     &  IELM2, DT, ST0, T0, ST1, DEPTH, SDEPTH, PROINF, 
+!$$$     &  DZX, DZY, DUX, DVX, DUY, DVY, SVC, SUC, 
+!$$$     &  IELM2, DT, WAC_FULL_RUN, WAC_CPL_RUN, WAC_API_INIT
+       USE DECLARATIONS_TOMAWAC
 !      
       USE INTERFACE_TOMAWAC, EX_CORMAR => CORMAR
 !
@@ -82,7 +85,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: AT
       INTEGER, INTENT(IN)        :: PART
       TYPE(BIEF_OBJ), INTENT(IN) :: U_TEL,V_TEL,H_TEL
 !
@@ -99,15 +101,14 @@
 !
 !     UPDATES THE CURRENT AT TIME 'AT'
 !
-      IF(WAC_FILES(WACCOB)%NAME(1:1).NE.' '.OR.
-     &   WAC_FILES(WACCOF)%NAME(1:1).NE.' '    ) THEN
+      IF(NAMCOB(1:1).NE.' '.OR. NAMCOF(1:1).NE.' ' ) THEN
 !
-        IF(WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
-          UL=WAC_FILES(WACCOB)%LU
-          FMTCOU=WAC_FILES(WACCOB)%FMT
+        IF(NAMCOB(1:1).NE.' ') THEN
+          UL=LUCOB
+          FMTCOU=FMTCOB
         ELSE
-          UL=WAC_FILES(WACCOF)%LU
-          FMTCOU=WAC_FILES(WACCOF)%FMT
+          UL=LUCOF
+          FMTCOU=FMTCOF
         ENDIF
         CALL NOUDON(UC,NAMEU, 2, VC,NAMEV ,2, DEPTH,NAMEH,1,
      &              NPOIN2, UL,FMTCOU,NBOR,NPTFR,AT,TC1,TC2,
@@ -119,7 +120,7 @@
         ENDIF
 !
       ELSEIF ((PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT).AND.
-     &    (WAC_FILES(WACMAB)%NAME(1:1).EQ.' ')) THEN
+     &    (NAMMAB(1:1).EQ.' ')) THEN
 !
         CALL ANAMAR
 !
@@ -133,15 +134,14 @@
 !     UPDATES THE WATER DEPTH AT TIME 'AT' IF NOT FOUND IN CURRENT FILE
 !
 !      IF(.NOT.TROUVE(3)) THEN
-      IF(WAC_FILES(WACMAB)%NAME(1:1).NE.' '.OR.
-     &   WAC_FILES(WACMAF)%NAME(1:1).NE.' ') THEN
+      IF(NAMMAB(1:1).NE.' '.OR.NAMMAF(1:1).NE.' ') THEN
 !
-        IF(WAC_FILES(WACMAB)%NAME(1:1).NE.' ') THEN
-          UL=WAC_FILES(WACMAB)%LU
-          FMTMAR=WAC_FILES(WACMAB)%FMT
+        IF(NAMMAB(1:1).NE.' ') THEN
+          UL=LUMAB
+          FMTMAR=FMTMAB
         ELSE
-          UL=WAC_FILES(WACMAF)%LU
-          FMTMAR=WAC_FILES(WACMAF)%FMT
+          UL=LUMAF
+          FMTMAR=FMTMAF
         ENDIF
 !
         CALL NOUDON(UC,NAMEU,0, VC,NAMEV,0, DEPTH,NAMEH,2,
@@ -153,8 +153,7 @@
 !
       ELSEIF (PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT) THEN
 !
-        IF(WAC_FILES(WACCOF)%NAME(1:1).NE.' '.OR.
-     &     WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
+        IF(NAMCOF(1:1).NE.' '.OR.NAMCOB(1:1).NE.' ') THEN
           CALL ANAMAR
         ENDIF
 !

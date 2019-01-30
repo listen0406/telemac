@@ -2,14 +2,11 @@
                      SUBROUTINE PREPRO
 !                    *****************
 !
-     &( CX    , CY    , CT    , CF    , DT    ,
-     &  TETA  , COSTET, SINTET, FREQ  , IKLE2 , IFABOR, TRA01 ,
-     &  SHP   , SHZ   , SHF   , ELT   , ETA   , FRE   ,
-     &  DEPTH , DZHDT , DZX   , DZY   , U     , V     , DUX   , DUY   ,
-     &  DVX   , DVY   , XK    , CG    , COSF  , TGF   , ITR01 , NPOIN3,
-     &  NPOIN2, NELEM2, NPLAN , NF    , COURAN, SPHE  ,
-     &  PROINF, PROMIN, MESH  , MESH3D, SIKLE2, TB,IELM3,
-     &  SISUB)
+     &( CX    , CY    , CT    , CF    , TETA  , FREQ  , IKLE2 ,
+     &  IFABOR, TRA01 , SHP   , SHZ   , SHF   , ELT   , ETA   , 
+     &  FRE   , XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2,
+     &  NPLAN , NF    , COURAN, MESH  , MESH3D, SIKLE2, TB,
+     &  IELM3 , SISUB)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   25/06/2012
@@ -108,8 +105,9 @@
 !
       USE BIEF
       USE INTERFACE_TOMAWAC, EX_PREPRO => PREPRO
-      USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
+      USE DECLARATIONS_TELEMAC, ONLY : NAMECODE 
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, DEPTH, DT
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -118,22 +116,14 @@
 !
       INTEGER, INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NPLAN,NF
       INTEGER, INTENT(INOUT) :: IELM3
-      DOUBLE PRECISION, INTENT(IN) :: DT,PROMIN
-      DOUBLE PRECISION, INTENT(IN) :: DZHDT(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2,NF),CG(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN) :: SINTET(NPLAN),COSTET(NPLAN)
-      DOUBLE PRECISION, INTENT(IN) :: COSF(*),TGF(*)
-      DOUBLE PRECISION, INTENT(IN) :: DEPTH(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: DZX(*),DZY(*)
-      DOUBLE PRECISION, INTENT(IN) :: U(*),DUX(*),DUY(*)
-      DOUBLE PRECISION, INTENT(IN) :: V(*),DVX(*),DVY(*)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: SISUB
       INTEGER, INTENT(INOUT) :: FRE(*)
       INTEGER, INTENT(IN)    :: IKLE2(NELEM2,3)
       INTEGER, INTENT(INOUT) :: ITR01(NPOIN3,3),IFABOR(NELEM2,7)
-      LOGICAL, INTENT(IN)    :: COURAN,SPHE,PROINF
+      LOGICAL, INTENT(IN)    :: COURAN
       TYPE(BIEF_OBJ), INTENT(INOUT) :: SHP,SHZ,SHF,CX,CY,CT,CF,TB
       TYPE(BIEF_OBJ), INTENT(IN)    :: SIKLE2,TETA,FREQ
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH,MESH3D
@@ -161,9 +151,7 @@
 !      COMPUTES THE ADVECTION FIELD
 !
           CALL CONWAC
-     &( CX%R  , CY%R  , CT%R , XK    , CG    , COSF  , TGF   , DEPTH ,
-     &  DZX   , DZY   , FREQ%R , COSTET, SINTET, NPOIN2, NPLAN , JF  ,
-     &  NF    , PROINF, SPHE , PROMIN, TRA01)
+     &( CX%R, CY%R, CT%R, XK, CG, NPOIN2, NPLAN, JF, NF, TRA01)
 !
 !      ----------------------------------------------------------------
 !
@@ -215,10 +203,8 @@
 !
         DO JF=1,NF
 !
-          CALL CONW4D(CX%R,CY%R,CT%R,CF%R,
-     &                U,V,XK,CG,COSF,TGF,DEPTH,DZHDT,DZY,DZX,DVY,DVX,
-     &                DUY,DUX,FREQ%R,COSTET,SINTET,NPOIN2,NPLAN,
-     &                JF,NF,PROINF,SPHE,TRA01)
+          CALL CONW4D(CX%R,CY%R,CT%R,CF%R, XK,CG,NPOIN2,NPLAN,
+     &                JF,NF,TRA01)
 !
         ENDDO
 !

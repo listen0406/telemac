@@ -2,9 +2,7 @@
                      SUBROUTINE CONWAC
 !                    *****************
 !
-     &( CX    , CY    , CT    , XK    , CG    , COSF  , TGF   , DEPTH ,
-     &  DZX   , DZY   , FREQ  , COSTET, SINTET, NPOIN2, NPLAN , JF    ,
-     &  NF    , PROINF, SPHE  , PROMIN, TRA01 )
+     &( CX, CY, CT, XK, CG, NPOIN2, NPLAN , JF    , NF    , TRA01 )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   14/068/2011
@@ -45,28 +43,26 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CG             |-->| DISCRETIZED GROUP VELOCITY
 !| COSF           |-->| COSINE OF THE LATITUDES OF THE POINTS 2D
-!| COSTET         |-->| COSINE OF TETA ANGLE
 !| CY             |<--| ADVECTION FIELD ALONG X(OR PHI)
 !| CX             |<--| ADVECTION FIELD ALONG Y(OR LAMBDA)
 !| CT             |<--| ADVECTION FIELD ALONG TETA
-!| DEPTH          |-->| WATER DEPTH
 !| DZY            |-->| SEA BOTTOM SLOPE ALONG X
 !| DZX            |-->| SEA BOTTOM SLOPE ALONG Y
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| JF             |-->| INDEX OF THE FREQUENCX
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| PROMIN         |-->| MINIMUM VALUE OF WATER DEPTH
-!| SINTET         |-->| SINE OF TETA ANGLE
 !| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
 !| TGF            |-->| TANGENT OF THE LATITUDES OF THE POINTS 2D
 !| TRA01          |<->| WORK TABLE
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : GRADEG,DEUPI,SR,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : GRADEG,DEUPI,SR,GRAVIT, PROINF,
+     &                    SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ, 
+     & COSF  , TGF   , DZX   , DZY   
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONWAC => CONWAC
@@ -76,18 +72,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2,JF
-      DOUBLE PRECISION, INTENT(IN)    :: PROMIN
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DZY(*),DZX(*)
-      DOUBLE PRECISION, INTENT(IN)    :: COSF(*),TGF(*)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF)
-      DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN),SINTET(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF),XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NPLAN)
-      LOGICAL, INTENT(IN)             :: PROINF,SPHE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

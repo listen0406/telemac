@@ -2,8 +2,7 @@
                      SUBROUTINE INIPHY
 !                    *****************
 !
-     &( XK    , CG    , B     , DEPTH , FREQ  , COSPHI, NPOIN2, NF    ,
-     &  PROINF, SPHE  )
+     &( XK    , CG    , B     , NPOIN2, NF   )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   20/06/2011
@@ -49,7 +48,8 @@
 !| XK             |<--| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,R2
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,R2, DEPTH, FREQ,
+     &                                 COSF, PROINF, SPHE
 !
       USE INTERFACE_TOMAWAC, EX_INIPHY => INIPHY
       IMPLICIT NONE
@@ -57,11 +57,8 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)             :: NF    , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2) , COSPHI(*)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF)
       DOUBLE PRECISION, INTENT(INOUT) :: B(NPOIN2,NF)  , XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CG(NPOIN2,NF)
-      LOGICAL, INTENT(IN)    ::          PROINF, SPHE
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -124,7 +121,7 @@
         DO JF=1,NF
           AUX1=DEUPI2*FREQ(JF)*R2
           DO IP=1,NPOIN2
-            B(IP,JF)= CG(IP,JF)/(AUX1*XK(IP,JF)*COSPHI(IP))
+            B(IP,JF)= CG(IP,JF)/(AUX1*XK(IP,JF)*COSF(IP))
           ENDDO ! IP
         ENDDO ! JF
       ENDIF

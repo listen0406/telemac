@@ -2,12 +2,8 @@
                      SUBROUTINE SEMIMP
 !                    *****************
 !
-     & (F    ,CF    , XK   ,
-     & NVEB  ,NVEF  ,
-     & NBOR  ,NPTFR ,
+     & (F    ,CF    , XK   , NBOR  ,NPTFR ,
      & NF    ,NPLAN ,NPOIN2,IANGNL,COEFNL,
-     & NOMVEB,FMTVEB,
-     & NOMVEF,FMTVEF,
      & TSTOT ,TSDER ,TOLD  ,TNEW  ,
      & VARIAN,FMOY  ,XKMOY ,USNEW ,Z0NEW ,TWNEW ,
      & TAUX1 ,TAUX2 ,TAUX3 ,TAUX4 ,TAUX5 ,TAUX6 ,TAUX7 ,
@@ -96,8 +92,6 @@
 !+   boundaries.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FMTVEB         |-->| WIND FILE BINARY FORMAT
-!| FMTVEF         |-->| WIND FILE FORMATTED FORMAT
 !| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
 !| COEFNL         |-->| COEFFICIENTS USED FOR DIA METHOD
 !| COEMDI         |-->| COEFFICIENTS USED FOR DIA METHOD
@@ -111,13 +105,9 @@
 !| MDIA           |-->| NUMBER OF CONFIGURATIONS FOR MDIA METHOD
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NOMVEB         |-->| NAME OF BINARY WIND DATA FILE
-!| NOMVEF         |-->| NAME OF FORMATTED WIND DATA FILE
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NVEB           |-->| LOGICAL UNIT N. OF BINARY WIND DATA FILE
-!| NVEF           |-->| LOGICAL UNIT N. OF FORMATTED WIND DATA FILE
 !| NVWIN          |-->| NUMBER OF VARIABLES IN THE WIND FILE.
 !| TAUX1          |<->| WORK TABLE
 !| TAUX2          |<->| WORK TABLE
@@ -145,6 +135,7 @@
      &                                 IFRBJ, IFRTG , IFRRO, IFRIH,
      &                                 DIAGHF, COEFHS, NSITS,  SMOUT,
      &  SFROT,  SVENT,  LVENT,  STRIF, VENT,  VENSTA,
+     &  LUVEF,  LUVEB, NAMVEF, NAMVEB, FMTVEB, FMTVEF, 
      &  SBREK,  XDTBRK, NDTBRK, STRIA, PROINF, DF_LIM, LIMIT,
      &  VEGETATION, CBAJ, SDSCU,FREQ, DFREQ, DEPTH,
      &  TETA, SINTET, COSTET, TAILF, RAISF, F1   ,
@@ -200,8 +191,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPOIN2,NPLAN,NF,NPTFR,NVEB
-      INTEGER, INTENT(INOUT) :: NVWIN,NVEF
+      INTEGER, INTENT(IN) :: NPOIN2,NPLAN,NF,NPTFR
+      INTEGER, INTENT(INOUT) :: NVWIN
       INTEGER, INTENT(IN) :: NBOR(NPTFR)   , IANGNL(*)
       DOUBLE PRECISION, INTENT(INOUT) :: USNEW(NPOIN2),  Z0NEW(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: VARIAN(NPOIN2), FMOY(NPOIN2)
@@ -218,8 +209,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TNEW(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN) :: CF(*)
-      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: NOMVEB, NOMVEF
-      CHARACTER(LEN=8), INTENT(IN) :: FMTVEB,FMTVEF
 !....MDIA method declarations
       INTEGER, INTENT(IN) :: MDIA, IANMDI(*)
       DOUBLE PRECISION, INTENT(IN) ::  COEMDI(*)
@@ -329,12 +318,12 @@
 !         2.1 UPDATES THE WIND FIELD FOR DATE TFIN
 !         ---------------------------------------------------
 !
-          IF(NOMVEB(1:1).NE.' '.OR.NOMVEF(1:1).NE.' ') THEN
-            IF(NOMVEF(1:1).NE.' ') THEN
-              NVENT=NVEF
+          IF(NAMVEB(1:1).NE.' '.OR.NAMVEF(1:1).NE.' ') THEN
+            IF(NAMVEF(1:1).NE.' ') THEN
+              NVENT=LUVEF
               FMTVEN=FMTVEF
             ELSE
-              NVENT=NVEB
+              NVENT=LUVEB
               FMTVEN=FMTVEB
             ENDIF
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUDON'

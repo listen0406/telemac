@@ -177,44 +177,87 @@
       DO I=1,MAXLU_WAC
         IF(WAC_FILES(I)%TELNAME.EQ.'WACGEO') THEN
           WACGEO=I
+          LUGEO=>WAC_FILES(I)%LU
+          FMTGEO=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACCAS') THEN
           WACCAS=I
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACCLI') THEN
           WACCLI=I
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACFON') THEN
           WACFON=I
+          LUFON=>WAC_FILES(I)%LU
+          NAMFON=> WAC_FILES(I)%NAME
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACRES') THEN
           WACRES=I
+          LURES=>WAC_FILES(I)%LU
+          NAMRES=> WAC_FILES(I)%NAME
+          FMTRES=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACREF') THEN
           WACREF=I
+          LUREF=>WAC_FILES(I)%LU
+          FMTREF=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACSPE') THEN
           WACSPE=I
+          LUSPE=>WAC_FILES(I)%LU
+          NAMSPE=> WAC_FILES(I)%NAME
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACLEO') THEN
           WACLEO=I
+          LULEO=>WAC_FILES(I)%LU
+          NAMLEO=> WAC_FILES(I)%NAME
+          FMTLEO=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACPRE') THEN
           WACPRE=I
+          LUPRE=>WAC_FILES(I)%LU
+          FMTPRE=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACRBI') THEN
           WACRBI=I
+          LURBI=>WAC_FILES(I)%LU
+          FMTRBI=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACCOB') THEN
           WACCOB=I
+          LUCOB=>WAC_FILES(I)%LU
+          NAMCOB=> WAC_FILES(I)%NAME
+          FMTCOB=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACCOF') THEN
           WACCOF=I
+          LUCOF=>WAC_FILES(I)%LU
+          NAMCOF=> WAC_FILES(I)%NAME
+          FMTCOF=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACBI1') THEN
           WACBI1=I
+          LUBI1=>WAC_FILES(I)%LU
+          FMTBI1=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACFO1') THEN
           WACFO1=I
-        ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACVEB') THEN
+          LUFO1=>WAC_FILES(I)%LU
+       ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACVEB') THEN
           WACVEB=I
+          LUVEB=>WAC_FILES(I)%LU
+          NAMVEB=> WAC_FILES(I)%NAME
+          FMTVEB=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACVEF') THEN
           WACVEF=I
+          LUVEF=>WAC_FILES(I)%LU
+          NAMVEF=> WAC_FILES(I)%NAME
+          FMTVEF=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACMAB') THEN
           WACMAB=I
+          LUMAB=>WAC_FILES(I)%LU
+          NAMMAB=> WAC_FILES(I)%NAME
+          FMTMAB=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACMAF') THEN
           WACMAF=I
+          LUMAF=>WAC_FILES(I)%LU
+          NAMMAF=> WAC_FILES(I)%NAME
+          FMTMAF=> WAC_FILES(I)%FMT
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'LEOWXY') THEN
           LEOWXY=I
+          NAMWXY=> WAC_FILES(I)%NAME
+          LUWXY=>WAC_FILES(I)%LU
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'LEOIXY') THEN
           LEOIXY=I
+          NAMIXY=> WAC_FILES(I)%NAME
+          LUIXY=>WAC_FILES(I)%LU
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'IMPSPE') THEN
           IMPSPE=I
         ENDIF
@@ -584,9 +627,8 @@
         ALPHA=0.0095D0
       ENDIF
 !
-      IF ((NPLEO.EQ.0.AND.WAC_FILES(LEOWXY)%NAME(1:1).EQ.' ' ).AND.
-     &     (WAC_FILES(WACLEO)%NAME(1:1).NE.' '
-     &     .OR.WAC_FILES(WACSPE)%NAME(1:1).NE.' ')) THEN
+      IF ((NPLEO.EQ.0.AND.NAMWXY(1:1).EQ.' ' ).AND.
+     &     (NAMLEO(1:1).NE.' '.OR.NAMSPE(1:1).NE.' ')) THEN
 
         WRITE(LU,*) ''
         WRITE(LU,*) '********************************************'
@@ -595,9 +637,8 @@
         WRITE(LU,*) '********************************************'
         CALL PLANTE(1)
       ENDIF
-      IF ((NPLEO.GT.0.OR.WAC_FILES(LEOWXY)%NAME(1:1).NE.' ' ) .AND.
-     &     WAC_FILES(WACLEO)%NAME(1:1).EQ.' '
-     &     .AND.WAC_FILES(WACSPE)%NAME(1:1).EQ.' ') THEN
+      IF ((NPLEO.GT.0.OR.NAMWXY(1:1).NE.' ' ) .AND.
+     &     NAMLEO(1:1).EQ.' '.AND.NAMSPE(1:1).EQ.' ') THEN
         WRITE(LU,*) ''
         WRITE(LU,*) '********************************************'
         WRITE(LU,*) ' SOME COORDINATES HAVE  BEEN DEFINED        '

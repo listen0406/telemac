@@ -3,10 +3,10 @@
 !                       ******************
 !
      &( CX    , CY    , CT    , XK    , CG    ,
-     &  FREQ  , COSTET, SINTET, NPOIN2, NPLAN , IFF   , NF    , PROINF,
-     &  SPHE  , A     , DFREQ , F     , CCG   , DIV   , DELTA , DDX   ,
-     &  DDY   , EPS   , NBOR  , NPTFR , XKONPT, RX    , RY    ,
-     &  RXX   , RYY   , NEIGB , NB_CLOSE, DIFFRA, MAXNSP, FLTDIF,OPTDER)
+     &  NPOIN2, NPLAN , IFF   , NF    , 
+     &  F     , CCG   , DIV   , DELTA , DDX   ,
+     &  DDY   , NBOR  , NPTFR , XKONPT, RX    , RY    ,
+     &  RXX   , RYY   , NEIGB , MAXNSP)
 !
 !***********************************************************************
 ! TOMAWAC   V7P0                                   25/06/2012
@@ -45,7 +45,6 @@
 !+   CALL PARCOM suppressed by using new argument ASSPAR in VECTOR
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |<--| AMPLITUDE OF DIRECTIONAL SPECTRUM
 !| CCG            |<--| GROUP VELOCITY TIMES PHASE VELOCITY
 !| CG             |-->| DISCRETIZED GROUP VELOCITY
 !| COSTET         |-->| COSINE OF TETA ANGLE
@@ -60,7 +59,6 @@
 !|                      IF = 1 MSE FORMULATION
 !|                      IF = 2 RMSE FORMULATION
 !| DIV            |<--| DIVERGENCE OF FUNCTION USED FOR DELTA COMPUT.
-!| EPS            |-->| VARIANCE THRESHOLD FOR DIFFRACTION
 !| F              |<->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| FLTDIF         |-->| IF TRUE, LOCAL AMPLITUDES ARE FILTERED
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
@@ -86,9 +84,11 @@
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,ST1,ST0,IELM2,SA,MESH,
+     &    FREQ  , COSTET, SINTET,  DFREQ, SPHE, PROINF,  
      &                                 SCCG,SDELTA,SXKONPT,SDDX,SDDY,
      &                                 SQRDELTA,SQRCCG,FRDK,FRDA,SCDA,
-     &                                 L_DELTA,DEJA_DIFFRAC
+     &     L_DELTA,DEJA_DIFFRAC,
+     &     OPTDER, FLTDIF, DIFFRA, NB_CLOSE, F2DIFM, AMPLI 
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_DIFFRAC => DIFFRAC
@@ -97,28 +97,23 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NF,NPLAN,NPOIN2,NPTFR,IFF,MAXNSP,OPTDER
-      INTEGER, INTENT(IN) :: NB_CLOSE(NPOIN2),NEIGB(NPOIN2,MAXNSP)
-      INTEGER, INTENT(IN)             :: DIFFRA,NBOR(NPTFR)
+      INTEGER, INTENT(IN) :: NF,NPLAN,NPOIN2,NPTFR,IFF,MAXNSP
+      INTEGER, INTENT(IN) :: NEIGB(NPOIN2,MAXNSP)
+      INTEGER, INTENT(IN)             :: NBOR(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF),XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN),SINTET(NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: A(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DFREQ(NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CCG(NPOIN2), DIV(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: DELTA(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: DDX(NPOIN2), DDY(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: EPS
       DOUBLE PRECISION, INTENT(IN)    :: RX(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RY(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RXX(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RYY(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: XKONPT(NPOIN2)
-      LOGICAL, INTENT(IN)             :: PROINF,SPHE,FLTDIF
+
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -190,9 +185,10 @@
 !       COMPUTATION OF LOCAL AMPLITUDES OF DIRECTIONAL SPECTRA
 !
         DO IPOIN = 1,NPOIN2
-          A(IPOIN) = SQRT(2.D0*F(IPOIN,IP,IFF)*DFREQ(IFF)*DEUPI/NPLAN)
+          AMPLI(IPOIN) = SQRT(2.D0*F(IPOIN,IP,IFF)*DFREQ(IFF)
+     &         *DEUPI/NPLAN)
           IF(DIFFRA.EQ.2)THEN
-            A(IPOIN)=A(IPOIN)*XK(IPOIN,IFF)*SQRCCG(IPOIN)
+            AMPLI(IPOIN)=AMPLI(IPOIN)*XK(IPOIN,IFF)*SQRCCG(IPOIN)
           ENDIF
         ENDDO
 !
@@ -262,7 +258,7 @@
             CALL RPI_INTR(NEIGB,NB_CLOSE,
      &                    RX(1,IPOIN),RY(1,IPOIN),
      &                    RXX(1,IPOIN),RYY(1,IPOIN),
-     &                    NPOIN2,IPOIN,MAXNSP,A,
+     &                    NPOIN2,IPOIN,MAXNSP,AMPLI,
      &                    FRDA(IPOIN,1),FRDA(IPOIN,2),
      &                    SCDA(IPOIN,1),SCDA(IPOIN,2),
      &                    SCDA(IPOIN,3),.FALSE.,.TRUE.)
@@ -320,7 +316,7 @@
 !
         DO IPOIN = 1,NPOIN2
             L_DELTA(IPOIN)=.TRUE.
-            IF(F(IPOIN,IP,IFF).LE.EPS) THEN
+            IF(F(IPOIN,IP,IFF).LE.F2DIFM) THEN
               DELTA(IPOIN) = 0.D0
               L_DELTA(IPOIN)=.FALSE.
               SQRDELTA(IPOIN) =1.D0
@@ -329,9 +325,9 @@
 !             DIFFRA=2 - Revised Mean Slope Equation model
               IF(DIFFRA.EQ.1) THEN
                 DELTA(IPOIN)=DIV(IPOIN)*XKONPT(IPOIN)/
-     &                       (CCG(IPOIN)*A(IPOIN))
+     &                       (CCG(IPOIN)*AMPLI(IPOIN))
               ELSE
-                DELTA(IPOIN)=(DIV(IPOIN)/A(IPOIN))
+                DELTA(IPOIN)=(DIV(IPOIN)/AMPLI(IPOIN))
               ENDIF
 !
               IF(DELTA(IPOIN).LE.-1.D0) THEN
@@ -344,7 +340,7 @@
                 L_DELTA(IPOIN)=.TRUE.
               ENDIF
 !             TODO: JMH: discutable !!!!!
-              IF(SQRDELTA(IPOIN).LE.EPS) THEN
+              IF(SQRDELTA(IPOIN).LE.F2DIFM) THEN
                 SQRDELTA(IPOIN) =1.D0
                 L_DELTA(IPOIN)=.FALSE.
                 DELTA(IPOIN)= 0.D0

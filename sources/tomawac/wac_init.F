@@ -30,7 +30,7 @@
       INTEGER IREC, K, IPLAN, IFREQ, IP
       DOUBLE PRECISION :: LAMBD0
       DOUBLE PRECISION VITVEN,VITMIN
-!
+!      
 !-----------------------------------------------------------------------
 !
 !     MESH ORGANISATION - 2D LEVEL
@@ -38,8 +38,7 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LECLIM POUR MESH2D'
       CALL LECLIM(LIFBOR,ITR31,ITR31,ITR31,FBOR,
      &            TSDER,TSDER,TSDER,TSDER,TSDER,TSDER,
-     &            NPTFR,'WAC',.FALSE.,
-     &            WAC_FILES(WACGEO)%FMT,WAC_FILES(WACGEO)%LU,
+     &            NPTFR,'WAC',.FALSE., FMTGEO, LUGEO, 
      &            KENT,KENTU,KSORT,KADH,KLOG,KINC,ITR31,
      &            MESH,BOUNDARY_COLOUR)
       IF(DEBUG.GT.0) WRITE(LU,*) 'SORTIE DE LECLIM'
@@ -62,8 +61,7 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LECLIM POUR MESH3D'
       CALL LECLIM (LIFBOR,ITR31,ITR31,ITR31,FBOR,
      &             TSDER,TSDER,TSDER,TSDER,TSDER,TSDER,
-     &             NPTFR,'WAC',.FALSE.,
-     &             WAC_FILES(WACGEO)%FMT,WAC_FILES(WACGEO)%LU,
+     &             NPTFR,'WAC',.FALSE., FMTGEO, LUGEO,
      &             KENT,KENTU,KSORT,KADH,KLOG,KINC,ITR31,MESH3D)
       IF(DEBUG.GT.0) WRITE(LU,*) 'SORTIE DE LECLIM'
 !
@@ -105,24 +103,19 @@
 !
         IF(OPTDER.EQ.1) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FREEMESH'
-          CALL FRMSET(MESH%X%R, MESH%Y%R,SNEIGB%I,SNB_CLOSE%I,
-     &                NPOIN2  , MAXNSP , NRD    , NELEM2 ,
-     &                MESH%IKLE%I,SRK%R, SRX%R  ,SRY%R   ,
-     &                SRXX%R  , SRYY%R )
+          CALL FRMSET( X,        Y, NEIGB, NB_CLOSE, NPOIN2, MAXNSP, 
+     &                 NRD, NELEM2, IKLE2,       RK,     RX,     RY,
+     &                 RXX, RYY)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FREEMESH'
         ENDIF
       ENDIF
-!
 !-----------------------------------------------------------------------
 !
 ! LECTURE DE LA COTE DU FOND (ZF) SUR LE FICHIER DE GEOMETRIE
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FONSTR'
-      CALL FONSTR(ST1,SZF,ST2,ST3,WAC_FILES(WACGEO)%LU,
-     &            WAC_FILES(WACGEO)%FMT,
-     &            WAC_FILES(WACFON)%LU,WAC_FILES(WACFON)%NAME,MESH,
-     &            1.D0,.TRUE.,
-     &            0,NAMES_PRIVE,SPRIVE)
+      CALL FONSTR(ST1,SZF,ST2,ST3, LUGEO, FMTGEO, LUFON, NAMFON, 
+     &            MESH,  1.D0,.TRUE., 0, NAMES_PRIVE,SPRIVE)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FONSTR'
 !
 ! CORRECTION EVENTUELLE DES VALEURS DU FOND (OU CALCUL DU FOND SI CELA
@@ -162,10 +155,10 @@
 !     LE JEU DE DONNEES EST CREE DANS LE FICHIER NRES, ET EST DEFINI
 !     PAR UN TITRE ET LES VARIABLES A ECRIRE.
 !
-      IF(WAC_FILES(WACRES)%NAME(1:1).NE.' ') THEN
+      IF(NAMRES.NE.' ') THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_HEADER'
-        CALL WRITE_HEADER(WAC_FILES(WACRES)%FMT, ! FORMAT FICHIER RESULTAT
-     &                    WAC_FILES(WACRES)%LU,  ! LU FICHIER RESULTAT
+        CALL WRITE_HEADER(FMTRES, ! FORMAT FICHIER RESULTAT
+     &                    LURES,  ! LU FICHIER RESULTAT
      &                    TITCAS,     ! TITRE DE L'ETUDE
      &                    MAXVAR,     ! MAX VARIABLES SORTIE
      &                    TEXTE,      ! NOMS VARIABLES SORTIE
@@ -178,15 +171,15 @@
 !     EN PLUS : DATE/TEMPS DE DEPART ET LES COORDONNEES DE L'ORIGINE.
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH'
-        CALL WRITE_MESH(WAC_FILES(WACRES)%FMT, ! FORMAT FICHIER RESULTAT
-     &                  WAC_FILES(WACRES)%LU,  ! LU FICHIER RESULTAT
+        CALL WRITE_MESH(FMTRES, ! FORMAT FICHIER RESULTAT
+     &                  LURES,  ! LU FICHIER RESULTAT
      &                  MESH,
      &                  1,             ! NOMBRE DE PLAN /NA/
      &                  DATE,          ! DATE DEBUT
      &                  TIME,          ! HEURE DEBUT
      &                  STRA31,STRA32, ! WORKING ARRAYS
-     &                  NGEO=WAC_FILES(WACGEO)%LU,
-     &                  GEOFORMAT=WAC_FILES(WACGEO)%FMT)
+     &                  NGEO=LUGEO,
+     &                  GEOFORMAT=FMTGEO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
       ENDIF
 !
@@ -232,23 +225,18 @@
 !     INITIALISING DZHDT (BUT MAYBE REDONE IN LECSUI OR CONDIW)
 !
       DO IP=1,NPOIN2
-        SDZHDT%R(IP)=0.D0
+        DZHDT(IP)=0.D0
       ENDDO
 !
       IF(SUIT) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LECSUI'
-        CALL LECSUI(F, NPLAN, NF, NPOIN2, AT,
-     &              UC, VC, UC1, VC1, UC2, VC2,
-     &              UV, VV, UV1, VV1, UV2, VV2,
-     &              VENT ,TV1   ,TV2   ,COUSTA.OR.PART.EQ.WAC_CPL_INIT ,
-     &              WAC_FILES(WACPRE)%LU,WAC_FILES(WACPRE)%FMT,
-     &              DEPTH, TC1, TC2, ZM1, ZM2,
-     &              DZHDT, TM1, TM2,
-     &              MAREE.OR.PART.EQ.WAC_CPL_INIT,TSDER)
+        CALL LECSUI(F, NPLAN, NF, NPOIN2,
+     &              VENT,COUSTA.OR.PART.EQ.WAC_CPL_INIT ,
+     &              LUPRE,FMTPRE, MAREE.OR.PART.EQ.WAC_CPL_INIT,TSDER)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LECSUI'
       ELSE
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CONDIW'
-        CALL CONDIW(AT, PART,
+        CALL CONDIW(PART,
      &       CPL_WAC_DATA%U_TEL, CPL_WAC_DATA%V_TEL, CPL_WAC_DATA%H_TEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CONDIW'
 !       DEPTH MAY BE MODIFIED IN CONDIW
@@ -408,9 +396,8 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
       CALL LIMWAC
-     &(F     , FBOR,  NPTFR,  NPLAN,  NF, NPOIN2, 
-     & KENT,   WAC_FILES(WACFO1)%LU, WAC_FILES(WACBI1)%LU,
-     & WAC_FILES(WACBI1)%FMT,  PRIVE,  NPRIV,  WAC_FILES(IMPSPE))
+     &(F   , FBOR , NPTFR,  NPLAN,    NF, NPOIN2, 
+     & KENT, LUFO1, LUBI1, FMTBI1, PRIVE,  NPRIV,  WAC_FILES(IMPSPE))
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
 !
 !=====C CALCUL DES NOMBRES D'ONDE (XK), DE LA VITESSE DE GROUPE (CG) ET
@@ -418,8 +405,7 @@
 !=====C=================================================================
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE INIPHY'
-      CALL INIPHY
-     &( XK, CG, B, DEPTH, FREQ, COSF, NPOIN2, NF, PROINF, SPHE )
+      CALL INIPHY ( XK, CG, B, NPOIN2, NF )
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE INIPHY'
 !
 !=====C
@@ -469,12 +455,10 @@
         CALL DUMP2D(F, NPOIN3*NF)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DUMP2D'
 !
-        IF(WAC_FILES(WACRES)%NAME(1:1).NE.' ') THEN
+        IF(NAMRES(1:1).NE.' ') THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'
-          CALL BIEF_DESIMP(WAC_FILES(WACRES)%FMT,VARSOR,
-     &              NPOIN2,WAC_FILES(WACRES)%LU,'STD',AT,
-     &              LT,LISPRD,GRAPRD,
-     &              SORLEO,SORIMP,MAXVAR,TEXTE,0,0)
+          CALL BIEF_DESIMP(FMTRES,VARSOR, NPOIN2,LURES,'STD',AT,
+     &              LT,LISPRD,GRAPRD, SORLEO,SORIMP,MAXVAR,TEXTE,0,0)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
         ENDIF
 !
@@ -483,11 +467,9 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
         IREC = (LT - GRADEB)    ! Should be 0
         CALL ECRSPE(F, TETA, NPLAN , FREQ, NF  , NF, NPOIN2, AT,
-     &  IREC, TSDER, NOLEO, NPLEO, WAC_FILES(WACLEO)%LU ,
-     &  WAC_FILES(WACLEO)%FMT, WAC_FILES(WACLEO)%NAME,
+     &  IREC, TSDER, NOLEO, NPLEO, LULEO, FMTLEO, NAMLEO,
      &  DEBRES, TITCAS, DATE, TIME,
-     &  MESH%KNOLG%I ,MESH ,WAC_FILES(WACSPE)%LU ,
-     &  WAC_FILES(WACSPE)%NAME)
+     &  MESH%KNOLG%I ,MESH ,LUSPE ,NAMSPE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRSPE'
 !
       ENDIF
@@ -539,15 +521,11 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREPRO 1'
 !
         CALL PREPRO
-!        EX-SCX      EX-SCY (MEMORY OPTIMISATION)
-     & ( STSDER, STSTOT, SCT, SCF,   DT,   STETA, COSTET, SINTET,
-     &   SFR,    IKLE2,  IBOR,TRA01, SSHP1,
-     &   SSHZ,   SSHF,   ELT, ETA,   FRE,  DEPTH,
-     &   DZHDT,  DZX,    DZY, UC,    VC,   DUX, DUY, DVX, DVY,
-     &   XK,     CG,     COSF,TGF,   ITR01,NPOIN3  , NPOIN2  , NELEM2,
+     & ( STSDER, STSTOT, SCT, SCF,   STETA, 
+     &   SFR,    IKLE2,  IBOR,TRA01, SSHP1, SSHZ,   SSHF,  ELT, ETA,   
+     &   FRE,  XK,     CG,  ITR01,NPOIN3  , NPOIN2  , NELEM2,
      &   NPLAN,  NF,     COURAN.OR.PART.EQ.WAC_CPL_INIT,
-     &   SPHE,   PROINF, PROMIN,     MESH, MESH3D,   MESH%IKLE,TB,
-     &   IELM3,  SISUB)
+     &   MESH, MESH3D,   MESH%IKLE,TB, IELM3,  SISUB)
 !Fin COUPLAGE
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREPRO 1'
 !

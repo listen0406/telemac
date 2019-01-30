@@ -2,7 +2,7 @@
                      SUBROUTINE CONDIW
 !                    *****************
 !
-     &( AT, PART, U_TEL, V_TEL, H_TEL )
+     &( PART, U_TEL, V_TEL, H_TEL )
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -72,21 +72,24 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, NF, NPTFR, NBOR,  NPLAN,
-     &     UC, VC, UC1, VC1, UC2, VC2, UV, UV1, UV2, VV, VV1, VV2,
-     &     ZM1, ZM2, TC1, TC2, TV1, TV2, TM1, TM2 ,  
-     &     TEXMAB, TEXVEB, TEXCOB, UNITCOB, UNITMAB, UNITVEB,
-     &     PHASCOB, PHASVEB, PHASMAB, INDIV, INDIM, INDIC,
-     &     WAC_FILES, WACCOB, WACCOF, WACVEB, WACVEF, WACMAF, WACMAB,
-     &     NAMEH,  NAMEU, NAMEV, NAMEWX, NAMEWY,
-     &     NVHMA,NVCOU,NVWIN,
-     &     MAREE, COUSTA, VENSTA, VENT, SDEPTH, DEPTH,   
-     &     INISPE, TETA1, TETA2, SPRED1, SPRED2, XLAMDA, SIGMAB, SIGMAA,
-     &     HM0, GAMMA, FREMAX, FRABI, FPIC, FETCH, TRA01, F,
-     &     ALPHIL, DZHDT, WAC_CPL_INIT
+!$$$      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, NF, NPTFR, NBOR,  NPLAN,
+!$$$     &     UC, VC, UC1, VC1, UC2, VC2, UV, UV1, UV2, VV, VV1, VV2,
+!$$$     &     ZM1, ZM2, TC1, TC2, TV1, TV2, TM1, TM2 ,  
+!$$$     &     TEXMAB, TEXVEB, TEXCOB, UNITCOB, UNITMAB, UNITVEB,
+!$$$     &     PHASCOB, PHASVEB, PHASMAB, INDIV, INDIM, INDIC,
+!$$$     &     LUCOB, LUCOF, LUVEB, LUVEF, LUMAF, LUMAB,
+!$$$     &     NAMCOB, NAMCOF, NAMVEB, NAMVEF, NAMMAF, NAMMAB,
+!$$$     &     FMTCOB, FMTCOF, FMTVEB, FMTVEF, FMTMAF, FMTMAB,
+!$$$     &     NAMEH,  NAMEU, NAMEV, NAMEWX, NAMEWY,
+!$$$     &     NVHMA,NVCOU,NVWIN,
+!$$$     &     MAREE, COUSTA, VENSTA, VENT, SDEPTH, DEPTH,   
+!$$$     &     INISPE, TETA1, TETA2, SPRED1, SPRED2, XLAMDA, SIGMAB, SIGMAA,
+!$$$     &     HM0, GAMMA, FREMAX, FRABI, FPIC, FETCH, TRA01, F,
+!$$$     &     ALPHIL, DZHDT, WAC_CPL_INIT
       USE INTERFACE_TOMAWAC, EX_CONDIW=> CONDIW
       USE BIEF
 !
+      USE DECLARATIONS_TOMAWAC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -94,7 +97,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: PART
-      DOUBLE PRECISION, INTENT(INOUT) :: AT
       TYPE(BIEF_OBJ), INTENT(IN)      :: U_TEL,V_TEL,H_TEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -119,10 +121,8 @@
 !
 !       READS IN THE TIDAL CURRRENT AND (OPTIONAL) DEPTH
 !
-         IF(WAC_FILES(WACCOB)%NAME(1:1).EQ.' '.AND.
-     &      WAC_FILES(WACMAB)%NAME(1:1).EQ.' '.AND.
-     &      WAC_FILES(WACCOF)%NAME(1:1).EQ.' '.AND.
-     &      WAC_FILES(WACMAF)%NAME(1:1).EQ.' ') THEN
+         IF(NAMCOB(1:1).EQ.' '.AND.NAMMAB(1:1).EQ.' '.AND.
+     &      NAMCOF(1:1).EQ.' '.AND.NAMMAF(1:1).EQ.' ') THEN
           WRITE(LU,*) ' '
           WRITE(LU,*)'USE OF TIDAL CURRENT VELOCITIES'
           WRITE(LU,*)'BUT NO CURRENT FILE (NEITHER TELEMAC DATA FILE)'
@@ -130,13 +130,12 @@
      &    '==> INITIALISATION OF TIDAL CURRENT VELOCITIES IN ANAMAR'
           WRITE(LU,*) ' '
           CALL ANAMAR
-        ELSEIF(WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
+        ELSEIF(NAMCOB(1:1).NE.' ') THEN
 !
 !         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
 !
           CALL LECDOI(UC,NAMEU,2,VC,NAMEV,2,DEPTH,NAMEH,1,
-     &                NPOIN2, WAC_FILES(WACCOB)%LU,
-     &                WAC_FILES(WACCOB)%FMT, NBOR, NPTFR,AT,TC1,TC2,
+     &                NPOIN2, LUCOB, FMTCOB, NBOR, NPTFR,AT,TC1,TC2,
      &                UC1,UC2,VC1,VC2,ZM1,ZM2,
      &                INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
@@ -148,13 +147,12 @@
             CALL OV('X=C     ',X=DZHDT, C=0.D0, DIM1=NPOIN2)
           ENDIF
 !
-        ELSEIF(WAC_FILES(WACCOF)%NAME(1:1).NE.' ') THEN
+        ELSEIF(NAMCOF(1:1).NE.' ') THEN
 !
 !         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
 !
           CALL LECDOI(UC,NAMEU,2,VC,NAMEV, 2, DEPTH,NAMEH,1,
-     &                NPOIN2, WAC_FILES(WACCOF)%LU,
-     &                WAC_FILES(WACCOF)%FMT, NBOR, NPTFR,AT,TC1,TC2,
+     &                NPOIN2, LUCOF, FMTCOF, NBOR, NPTFR,AT,TC1,TC2,
      &                UC1,UC2,VC1,VC2, ZM1,ZM2,
      &                INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
@@ -171,23 +169,21 @@
 !       READS IN THE TIDAL WATER LEVEL IF NOT FOUND IN CURRENT FILE
 !
         IF(.NOT.TROUVE(3)) THEN
-        IF(WAC_FILES(WACMAF)%NAME(1:1).EQ.' '.AND.
-     &     WAC_FILES(WACMAB)%NAME(1:1).EQ.' ') THEN
-          IF(WAC_FILES(WACCOF)%NAME.NE.' '.OR.
-     &       WAC_FILES(WACCOB)%NAME.NE.' ') THEN
+        IF(NAMMAF(1:1).EQ.' '.AND.NAMMAB(1:1).EQ.' ') THEN
+          IF(NAMCOF.NE.' '.OR.NAMCOB.NE.' ') THEN
              CALL ANAMAR
              WRITE(LU,*)
      &      '==> INITIALISATION OF TIDAL WATER LEVEL IN ANAMAR'
           ENDIF
         ELSE
-          IF(WAC_FILES(WACMAF)%NAME(1:1).NE.' ') THEN
+          IF(NAMMAF(1:1).NE.' ') THEN
             WRITE(LU,*) 'READING DEPTH IN FILE MAF'
-            UL=WAC_FILES(WACMAF)%LU
-            FFORMAT=WAC_FILES(WACMAF)%FMT
+            UL=LUMAF
+            FFORMAT=FMTMAF
           ELSE
             WRITE(LU,*) 'READING DEPTH IN FILE MAB'
-            UL=WAC_FILES(WACMAB)%LU
-            FFORMAT=WAC_FILES(WACMAB)%FMT
+            UL=LUMAB
+            FFORMAT=FMTMAB
           ENDIF
           CALL LECDOI(UC, NAMEU,0, VC, NAMEV, 0, DEPTH,NAMEH,2,
      &                NPOIN2, UL, FFORMAT, NBOR, NPTFR,AT, TM1, TM2,
@@ -204,8 +200,7 @@
 !     INITIALISES THE CONSTANT CURRENT
 !
       IF(COUSTA) THEN
-        IF(WAC_FILES(WACCOF)%NAME(1:1).EQ.' '.AND.
-     &     WAC_FILES(WACCOB)%NAME(1:1).EQ.' ') THEN
+        IF(NAMCOF(1:1).EQ.' '.AND.NAMCOB(1:1).EQ.' ') THEN
            CALL ANACOS
            WRITE(LU,*)' '
            WRITE(LU,*)'USE OF CURRENT VELOCITIES'
@@ -214,12 +209,12 @@
            WRITE(LU,*)
      &     '==> INITIALISATION OF CURRENT VELOCITIES IN ANACOS'
         ELSE
-          IF(WAC_FILES(WACCOF)%NAME(1:1).NE.' ') THEN
-            UL=WAC_FILES(WACCOF)%LU
-            FFORMAT=WAC_FILES(WACCOF)%FMT
+          IF(NAMCOF(1:1).NE.' ') THEN
+            UL=LUCOF
+            FFORMAT=FMTCOF
           ELSE
-            UL=WAC_FILES(WACCOB)%LU
-            FFORMAT=WAC_FILES(WACCOB)%FMT
+            UL=LUCOB
+            FFORMAT=FMTCOB
           ENDIF
 !     HERE DEPTH POSSIBLY READ AS THIRD VARIABLE
           CALL LECDON(UC,NAMEU,2,VC,NAMEV,2,DEPTH,NAMEH,1,
@@ -241,8 +236,7 @@
 !
       IF(VENT) THEN
 !
-        IF(WAC_FILES(WACVEF)%NAME(1:1).EQ.' '.AND.
-     &     WAC_FILES(WACVEB)%NAME(1:1).EQ.' '     ) THEN
+        IF(NAMVEF(1:1).EQ.' '.AND.NAMVEB(1:1).EQ.' '     ) THEN
           WRITE(LU,*) ' '
           WRITE(LU,*)'USE OF WIND VELOCITIES'
           WRITE(LU,*)'BUT NO WIND FILE '
@@ -250,12 +244,12 @@
           WRITE(LU,*) ' '
           CALL ANAVEN
         ELSE
-          IF(WAC_FILES(WACVEF)%NAME(1:1).NE.' ') THEN
-            UL=WAC_FILES(WACVEF)%LU
-            FFORMAT=WAC_FILES(WACVEF)%FMT
+          IF(NAMVEF(1:1).NE.' ') THEN
+            UL=LUVEF
+            FFORMAT=FMTVEF
           ELSE
-            UL=WAC_FILES(WACVEB)%LU
-            FFORMAT=WAC_FILES(WACVEB)%FMT
+            UL=LUVEB
+            FFORMAT=FMTVEB
           ENDIF
           IF(VENSTA) THEN
             CALL LECDON(UV, NAMEWX,2,
