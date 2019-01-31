@@ -2,11 +2,9 @@
                      SUBROUTINE PREPRO
 !                    *****************
 !
-     &( CX    , CY    , CT    , CF    , TETA  , FREQ  , IKLE2 ,
-     &  IFABOR, TRA01 , SHP   , SHZ   , SHF   , ELT   , ETA   , 
+     &( CX    , CY    , IKLE2 , IFABOR, TRA01 , ELT   , ETA   , 
      &  FRE   , XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2,
-     &  NPLAN , NF    , COURAN, MESH  , MESH3D, SIKLE2, TB,
-     &  IELM3 , SISUB)
+     &  NPLAN , NF    , COURAN)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   25/06/2012
@@ -45,31 +43,16 @@
 !+   Modifications : possibility of taking into account diffraction
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |<->| ADVECTION FIELD ALONG FREQUENCY
 !| CG             |-->| DISCRETIZED GROUP VELOCITY
-!| COSF           |-->| COSINE OF THE LATITUDES OF THE POINTS 2D
-!| COSTET         |-->| COSINE OF TETA ANGLE
 !| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
 !| CX             |<->| ADVECTION FIELD ALONG X(OR PHI)
 !| CY             |<->| ADVECTION FIELD ALONG Y(OR LAMBDA)
-!| CT             |<->| ADVECTION FIELD ALONG TETA
-!| DEPTH          |-->| WATER DEPTH
-!| DT             |-->| TIME STEP
-!| DUX            |-->| DERIVATIVE OF CURRENT SPEED DU/DX
-!| DUY            |-->| DERIVATIVE OF CURRENT SPEED DU/DY
-!| DVX            |-->| DERIVATIVE OF CURRENT SPEED DV/DX
-!| DVY            |-->| DERIVATIVE OF CURRENT SPEED DV/DY
-!| DZHDT          |-->| WATER DEPTH DERIVATIVE WITH RESPECT TO T
-!| DZX            |-->| BOTTOM SLOPE ALONG X
-!| DZY            |-->| BOTTOM SLOPE ALONG Y
 !| ELT            |<->| NUMBERS OF THE ELEMENTS 2D OF THE
 !|                |   | POINTS TO BE ADVECTED
 !| ETA            |<->| NUMBERS OF THE LAYERS OF THE
 !|                |   | POINTS TO BE ADVECTED
 !| FRE            |<->| NUMBER OF THE FREQUENCIES OF THE
 !|                |   | POINTS TO BE ADVECTED
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| IELM3          |-->| TYPE OF 3D ELEMENT
 !| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
 !|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID,
 !|                |   | SOLID OR PERIODIC BOUNDARY
@@ -84,22 +67,13 @@
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPOIN3         |-->| NPOIN2*NPLAN
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
-!| PROMIN         |-->| MINIMUM VALUE OF WATER DEPTH
 !| SHF            |<->| BARYCENTRIC COORDINATES ALONG F OF THE
 !|                |   | NODES IN THEIR ASSOCIATED FREQUENCIES "FRE"
 !| SHP            |<->| BARYCENTRIC COORDINATES OF THE NODES IN
 !|                |   | THEIR ASSOCIATED 2D ELEMENT "ELT"
 !| SHZ            |<->| BARYCENTRIC COORDINATES ALONG TETA OF THE
 !|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
-!| SIKLE2         |-->| IKLE2 IN A BIEF_OBJ STRUCTURE
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
-!| TETA           |-->| DISCRETIZED DIRECTIONS
-!| TGF            |-->| TANGENT OF THE LATITUDES OF THE POINTS 2D
 !| TRA01          |<->| WORK TABLE
-!| U              |-->| CURRENT SPEED ALONG X
-!| V              |-->| CURRENT SPEED ALONG Y
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -107,7 +81,8 @@
       USE INTERFACE_TOMAWAC, EX_PREPRO => PREPRO
       USE DECLARATIONS_TELEMAC, ONLY : NAMECODE 
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, DEPTH, DT
+      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, DEPTH, DT, STETA, SFR, 
+     &   SCT,SCF, SSHP1, SSHZ,  SSHF, IELM3, TB, MESH  , MESH3D, SISUB 
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -115,18 +90,14 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NPLAN,NF
-      INTEGER, INTENT(INOUT) :: IELM3
       DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2,NF),CG(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: SISUB
       INTEGER, INTENT(INOUT) :: FRE(*)
       INTEGER, INTENT(IN)    :: IKLE2(NELEM2,3)
       INTEGER, INTENT(INOUT) :: ITR01(NPOIN3,3),IFABOR(NELEM2,7)
       LOGICAL, INTENT(IN)    :: COURAN
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: SHP,SHZ,SHF,CX,CY,CT,CF,TB
-      TYPE(BIEF_OBJ), INTENT(IN)    :: SIKLE2,TETA,FREQ
-      TYPE(BIEF_MESH), INTENT(INOUT):: MESH,MESH3D
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CX,CY
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -151,7 +122,7 @@
 !      COMPUTES THE ADVECTION FIELD
 !
           CALL CONWAC
-     &( CX%R, CY%R, CT%R, XK, CG, NPOIN2, NPLAN, JF, NF, TRA01)
+     &( CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NPLAN, JF, NF, TRA01)
 !
 !      ----------------------------------------------------------------
 !
@@ -176,15 +147,15 @@
             SIZ_ISUB = 1
             JF_ISUB = 1
           ENDIF
-          CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
-     &            CX,CY,CT,CT,TETA,TETA,DT,MESH3D%IFABOR,IELM3,
-     &            NPOIN2,NPLAN,1,1,.FALSE.,BID,SHP%ADR(JF)%P,
-     &            SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,TB,
+          CALL CHARAC(SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,0,
+     &            CX,CY,SCT,SCT,STETA,STETA,DT,MESH3D%IFABOR,IELM3,
+     &            NPOIN2,NPLAN,1,1,.FALSE.,BID,SSHP1%ADR(JF)%P,
+     &            SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,TB,
      &            ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),ETA(1:NPOIN3,JF),
      &            ITR01(1:NPOIN3,1),
      &            SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB),
      &            ITR01(1:NPOIN3,2),MESH3D,NELEM2,NELEM2,
-     &            SIKLE2,
+     &            MESH%IKLE,
      &            MESH%SURDET,
      &            BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                 A POSTERIORI INTERPOLATION
@@ -203,7 +174,7 @@
 !
         DO JF=1,NF
 !
-          CALL CONW4D(CX%R,CY%R,CT%R,CF%R, XK,CG,NPOIN2,NPLAN,
+          CALL CONW4D(CX%R,CY%R,SCT%R,SCF%R, XK,CG,NPOIN2,NPLAN,
      &                JF,NF,TRA01)
 !
         ENDDO
@@ -224,16 +195,16 @@
             SIZ_FRE = 1
             JF_FRE = 1
           ENDIF
-          CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
-     &                CX,CY,CT,CF,TETA,FREQ,DT,MESH3D%IFABOR,IELM3,
-     &                NPOIN2,NPLAN,JF,NF,.FALSE.,BID,SHP%ADR(JF)%P,
-     &                SHZ%ADR(JF)%P,SHF%ADR(JF)%P,TB,
+          CALL CHARAC(SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,0,
+     &                CX,CY,SCT,SCF,STETA,SFR,DT,MESH3D%IFABOR,IELM3,
+     &                NPOIN2,NPLAN,JF,NF,.FALSE.,BID,SSHP1%ADR(JF)%P,
+     &                SSHZ%ADR(JF)%P,SSHF%ADR(JF)%P,TB,
      &                ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),
      &                FRE((JF_FRE-1)*SIZ_FRE+1:JF_FRE*SIZ_FRE),
      &                ITR01(1:NPOIN3,1),
      &                SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB),
      &                ITR01(1:NPOIN3,2),MESH3D,NELEM2,NELEM2,
-     &                SIKLE2,MESH%SURDET,
+     &                MESH%IKLE, MESH%SURDET,
      &                BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                     A POSTERIORI INTERPOLATION
      &                .TRUE.,

@@ -2,9 +2,8 @@
                      SUBROUTINE QNLIN1
 !                    *****************
 !
-     &( TSTOT , TSDER , IANGNL, COEFNL, NF    , NPLAN , F1    , RAISF ,
-     &  TAILF , PROINF, NPOIN2, F     , DEPTH , XKMOY , TAUX1 , TAUX2 ,
-     &  TAUX3 , TAUX4 , TAUX5 , DFINI )
+     &( TSTOT , TSDER , IANGNL, NF    , NPLAN , NPOIN2, F     ,
+     &  XKMOY , TAUX1 , TAUX2 , TAUX3 , TAUX4 , TAUX5 , DFINI )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   24/06/2011
@@ -85,14 +84,15 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_QNLIN1 => QNLIN1
+      USE DECLARATIONS_TOMAWAC, ONLY : DEPTH, PROINF, F1, RAISF, TAILF,
+     &  COEFNL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN2,NPLAN,NF
       INTEGER, INTENT(IN)             :: IANGNL(NPLAN,8)
-      DOUBLE PRECISION, INTENT(IN)    :: F1,RAISF,TAILF
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF),COEFNL(16)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
@@ -100,8 +100,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TAUX3(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUX4(NPOIN2),TAUX5(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: DFINI(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2)
-      LOGICAL, INTENT(IN)             :: PROINF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

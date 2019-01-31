@@ -2,8 +2,8 @@
                      SUBROUTINE PROPA
 !                    ****************
 !
-     &(F,B,SHP,SHZ,SHF,ELT,ETA,FRE,IKLE_EXT,NPOIN3,NPOIN2,
-     & NPLAN,NF,COURAN,TRA01,TRA02,ITR01,T3_01,T3_02,ISUB,MESH3D)
+     &(F,     B,  ELT,    ETA,   FRE,   NPOIN3, NPOIN2,
+     & NPLAN, NF, COURAN, TRA01)
 !
 !***********************************************************************
 ! TOMAWAC   V7P0
@@ -66,14 +66,15 @@
 !| SHZ            |-->| BARYCENTRIC COORDINATES ALONG TETA OF THE
 !|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
 !| TRA01          |<->| WORK TABLE
-!| TRA02          |<->| WORK TABLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TOMAWAC, EX_PROPA => PROPA
       USE STREAMLINE, ONLY : POST_INTERP
       USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
-!
+      USE DECLARATIONS_TOMAWAC, ONLY : SSHP1, SSHZ, SSHF, T3_01, T3_02,
+     &     STSTOT, ITR01, IKLE_EXT, ISUB, MESH3D
+!     STSTOT IS HERE A WORK TABLE
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -86,14 +87,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
       INTEGER, INTENT(INOUT) :: FRE(*)
-      INTEGER, INTENT(IN)    :: ISUB(*)
-      INTEGER, INTENT(INOUT) :: ITR01(NPOIN3*3)
       LOGICAL, INTENT(IN)            :: COURAN
-!                                       TRA02(NPOIN2,NPLAN,NF)
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TRA02
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: SHP,SHZ,SHF,T3_01,T3_02
-      TYPE(BIEF_OBJ), INTENT(IN)     :: IKLE_EXT
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH3D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -110,7 +104,7 @@
           DO IPLAN=1,NPLAN
             DO I=1,NPOIN2
               I3=I+(IPLAN-1)*NPOIN2+(IFF-1)*NPOIN3
-              TRA02%R(I3)=F(I,IPLAN,IFF)*B(I,IFF)
+              STSTOT%R(I3)=F(I,IPLAN,IFF)*B(I,IFF)
             ENDDO
           ENDDO
         ENDDO
@@ -126,7 +120,7 @@
           DO IPLAN=1,NPLAN
             DO I=1,NPOIN2
               I3=I+(IPLAN-1)*NPOIN2
-              TRA02%R(I3)=F(I,IPLAN,IFF)*B(I,IFF)
+              STSTOT%R(I3)=F(I,IPLAN,IFF)*B(I,IFF)
             ENDDO
           ENDDO
         ENDIF
@@ -145,8 +139,8 @@
           SIZ_FRE = 1
           JF_FRE = 1
         ENDIF
-        CALL POST_INTERP(TRA02,T3_02,SHP%ADR(IFF)%P%R,
-     &                   SHZ%ADR(IFF)%P%R,SHF%ADR(IFF)%P%R,
+        CALL POST_INTERP(STSTOT,T3_02,SSHP1%ADR(IFF)%P%R,
+     &                   SSHZ%ADR(IFF)%P%R,SSHF%ADR(IFF)%P%R,
      &                   IKLE_EXT%I,IKLE_EXT%DIM1,1,
      &                   NPOIN2,ELT(1,IFF),ETA(1,IFF),
      &                   FRE((JF_FRE-1)*SIZ_FRE+1:JF_FRE*SIZ_FRE),

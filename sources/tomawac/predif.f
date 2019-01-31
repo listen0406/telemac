@@ -2,14 +2,10 @@
                         SUBROUTINE PREDIF
 !                       *****************
 !
-     &(CX    , CY    , CT    , DT    , TETA  ,
-     & IKLE2 , IFABOR, TRA01 , SHP   , SHZ   , ELT   ,
-     & ETA   , DEPTH , XK    , CG    , ITR01 ,
-     & NPOIN3, NPOIN2, NELEM2, NPLAN , NF    , COURAN,
-     & F     , CCG   , DIV   ,
-     & DELTA , DDX   , DDY   , NBOR  , NPTFR , XKONPT,
-     & RX    , RY    , RXX   , RYY   , NEIGB , MAXNSP,
-     & MESH3D, MESH  , IELM3 , TB    , ISUB  , SIKLE2)
+     &(CX    , CY    , IKLE2 , IFABOR, TRA01 , ELT   , ETA   ,
+     & XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NPLAN ,
+     & NF    , COURAN, F     , NBOR  , NPTFR , RX    , RY    ,
+     & RXX   , RYY   , NEIGB , MAXNSP)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   25/06/2012
@@ -39,22 +35,10 @@
 !+   modification of the velocities.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |<--| AMPLITUDE OF DIRECTIONAL SPECTRUM
-!| CCG            |<--| GROUP VELOCITY TIMES PHASE VELOCITY
 !| CG             |-->| DISCRETIZED GROUP VELOCITY
 !| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
 !| CX             |<->| ADVECTION FIELD ALONG X(OR PHI)
 !| CY             |<->| ADVECTION FIELD ALONG Y(OR LAMBDA)
-!| CT             |<->| ADVECTION FIELD ALONG TETA
-!| DDX            |<--| X-DERIVATIVE OF A VARIABLE
-!| DDY            |<--| Y-DERIVATIVE OF A VARIABLE
-!| DELTA          |<--| DIFFRACTION PARAMETER
-!| DEPTH          |-->| WATER DEPTH
-!| DIFFRA         |-->| IF >0 DIFFRACTION IS CONSIDERED
-!|                      IF = 1 MSE FORMULATION
-!|                      IF = 2 RMSE FORMULATION
-!| DIV            |<--| DIVERGENCE OF FUNCTION USED FOR DELTA COMPUT.
-!| DT             |-->| TIME STEP
 !| ELT            |<->| NUMBERS OF THE ELEMENTS 2D OF THE
 !|                |   | POINTS TO BE ADVECTED
 !| ETA            |<->| NUMBERS OF THE LAYERS OF THE
@@ -65,7 +49,6 @@
 !|                |   | SOLID OR PERIODIC BOUNDARY
 !| IKLE2          |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
 !|                |   | OF THE 2D MESH
-!| ISUB           |<->| ARRIVAL SUB-DOMAIN (IN PARALLEL)
 !| ITR01          |<->| WORK TABLE
 !| MAXNSP         |-->| CONSTANT FOR MESHFREE TECHNIQUE
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
@@ -88,11 +71,11 @@
 !| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TRA01          |<->| WORK TABLE
 !| XK             |-->| DISCRETIZED WAVE NUMBER
-!| XKONPT         |<--| ARRAY USED FOR COMPUTING DIFFRACTION PARAMETER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN
+      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, STETA, SCT, DT, DEPTH,
+     &                       MESH3D, MESH  ,SSHP1, SSHZ, TB, IELM3, ISUB
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_PREDIF => PREDIF
       IMPLICIT NONE
@@ -104,25 +87,17 @@
       INTEGER,INTENT(IN)    :: NBOR(NPTFR), MAXNSP
       INTEGER,INTENT(IN)    :: IKLE2(NELEM2,3)
       INTEGER,INTENT(IN)    :: NEIGB(NPOIN2,MAXNSP)
-      INTEGER,INTENT(INOUT) :: ISUB(*)
-      INTEGER,INTENT(INOUT) :: IFABOR(NELEM2,7),IELM3
+      INTEGER,INTENT(INOUT) :: IFABOR(NELEM2,7)
       INTEGER,INTENT(INOUT) :: ELT(NPOIN3,NF), ETA(NPOIN3,NF)
       INTEGER,INTENT(INOUT) :: ITR01(NPOIN3,3)
       DOUBLE PRECISION,INTENT(IN) :: RX(MAXNSP,NPOIN2),RY(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(IN) :: RXX(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(IN) :: RYY(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(IN) :: XK(NPOIN2,NF),CG(NPOIN2,NF)
-      DOUBLE PRECISION,INTENT(IN) :: DT
       DOUBLE PRECISION,INTENT(INOUT) :: TRA01(*)
-      DOUBLE PRECISION,INTENT(INOUT) :: CCG(NPOIN2),DIV(NPOIN2)
-      DOUBLE PRECISION,INTENT(INOUT) :: DELTA(NPOIN2),XKONPT(NPOIN2)
-      DOUBLE PRECISION,INTENT(IN) :: DEPTH(NPOIN2)
-      DOUBLE PRECISION,INTENT(IN) :: DDX(NPOIN2),DDY(NPOIN2)
       DOUBLE PRECISION,INTENT(IN) :: F(NPOIN2,NPLAN,NF)
       LOGICAL,INTENT(IN) :: COURAN
-      TYPE(BIEF_OBJ), INTENT(IN)    :: TETA,SIKLE2
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: SHP,SHZ,CX,CY,CT,TB
-      TYPE(BIEF_MESH),INTENT(INOUT) :: MESH3D,MESH
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CX,CY
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -144,14 +119,13 @@
 !         COMPUTES THE ADVECTION FIELD
 !
           CALL CONWAC
-     &(CX%R, CY%R, CT%R, XK, CG, NPOIN2, NPLAN, IFF, NF, TRA01)
+     &(CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NPLAN, IFF, NF, TRA01)
 !
 !         MODIFIESS THE ADVECTION FIELD WITH DIFFRACTION
 !
           CALL DIFFRAC
-     &  (CX%R,CY%R,CT%R,XK,CG,NPOIN2,NPLAN,IFF,NF,
-     &   F,CCG,DIV,DELTA,DDX,DDY,NBOR,NPTFR,XKONPT,
-     &   RX,RY,RXX,RYY,NEIGB,MAXNSP)
+     &  (CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NPLAN, IFF, NF,
+     &   F, NBOR, NPTFR, RX, RY, RXX, RYY, NEIGB, MAXNSP)
 !
           DO IEL=1,NELEM2
             I1=IKLE2(IEL,1)
@@ -174,14 +148,14 @@
             SIZ_ISUB = 1
             JF_ISUB = 1
           ENDIF
-          CALL CHARAC(SHZ%ADR(IFF)%P,SHZ%ADR(IFF)%P,0,
-     &                CX,CY,CT,CT,TETA,TETA,DT,MESH3D%IFABOR,IELM3,
-     &                NPOIN2,NPLAN,1,1,.FALSE.,BID,SHP%ADR(IFF)%P,
-     &                SHZ%ADR(IFF)%P,SHZ%ADR(IFF)%P,TB,
+          CALL CHARAC(SSHZ%ADR(IFF)%P,SSHZ%ADR(IFF)%P,0,
+     &                CX,CY,SCT,SCT,STETA,STETA,DT,MESH3D%IFABOR,IELM3,
+     &                NPOIN2,NPLAN,1,1,.FALSE.,BID,SSHP1%ADR(IFF)%P,
+     &                SSHZ%ADR(IFF)%P,SSHZ%ADR(IFF)%P,TB,
      &                ELT(1,IFF),ETA(1,IFF),ETA(1,IFF),ITR01,
      &                ISUB((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB),
      &                ITR01(1,2),MESH3D,NELEM2,NELEM2,
-     &                SIKLE2,
+     &                MESH%IKLE,
      &                MESH%SURDET,BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                     A POSTERIORI INTERPOLATION
      &                .TRUE.,

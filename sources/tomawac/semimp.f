@@ -2,12 +2,11 @@
                      SUBROUTINE SEMIMP
 !                    *****************
 !
-     & (F    ,CF    , XK   , NBOR  ,NPTFR ,
-     & NF    ,NPLAN ,NPOIN2,IANGNL,COEFNL,
-     & TSTOT ,TSDER ,TOLD  ,TNEW  ,
-     & VARIAN,FMOY  ,XKMOY ,USNEW ,Z0NEW ,TWNEW ,
-     & TAUX1 ,TAUX2 ,TAUX3 ,TAUX4 ,TAUX5 ,TAUX6 ,TAUX7 ,
-     & MDIA,IANMDI,COEMDI,NVWIN ,LIFBOR,FBOR)
+     & (F     ,CF    , XK   , NBOR , NPTFR , NF    ,NPLAN,
+     &  NPOIN2,IANGNL, TSTOT, TSDER, TOLD  , TNEW  ,VARIAN,
+     &  FMOY  ,XKMOY , USNEW, Z0NEW, TWNEW , TAUX1 ,TAUX2 ,
+     &  TAUX3 , TAUX4, TAUX5 , TAUX6 ,TAUX7, MDIA,  IANMDI,
+     &  COEMDI, LIFBOR, FBOR)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3
@@ -93,8 +92,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
-!| COEFNL         |-->| COEFFICIENTS USED FOR DIA METHOD
-!| COEMDI         |-->| COEFFICIENTS USED FOR DIA METHOD
+!| COEMDI         |-->| COEFFICIENTS USED FOR MDIA METHOD
 !| F              |<->| DIRECTIONAL SPECTRUM
 !| FBOR           |-->| SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
 !| FMOY           |<--| MEAN FREQUENCIES F-10
@@ -108,7 +106,6 @@
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NVWIN          |-->| NUMBER OF VARIABLES IN THE WIND FILE.
 !| TAUX1          |<->| WORK TABLE
 !| TAUX2          |<->| WORK TABLE
 !| TAUX3          |<->| WORK TABLE
@@ -138,9 +135,9 @@
      &  LUVEF,  LUVEB, NAMVEF, NAMVEB, FMTVEB, FMTVEF, 
      &  SBREK,  XDTBRK, NDTBRK, STRIA, PROINF, DF_LIM, LIMIT,
      &  VEGETATION, CBAJ, SDSCU,FREQ, DFREQ, DEPTH,
-     &  TETA, SINTET, COSTET, TAILF, RAISF, F1   ,
+     &  TETA, SINTET, COSTET, TAILF, RAISF,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
-     &  TAUWAV,USOLD ,TWOLD ,Z0OLD, AT ,DTSI, INDIV
+     &  TAUWAV,USOLD ,TWOLD ,Z0OLD, AT ,DTSI, INDIV, NVWIN
 ! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
 ! CBAJ            CHOICE OF THE CENTRAL FREQUENCY CALCULUS
@@ -192,7 +189,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NPOIN2,NPLAN,NF,NPTFR
-      INTEGER, INTENT(INOUT) :: NVWIN
       INTEGER, INTENT(IN) :: NBOR(NPTFR)   , IANGNL(*)
       DOUBLE PRECISION, INTENT(INOUT) :: USNEW(NPOIN2),  Z0NEW(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: VARIAN(NPOIN2), FMOY(NPOIN2)
@@ -201,7 +197,6 @@
      &                                   TAUX2(NPOIN2),TAUX3(NPOIN2),
      &                                   TAUX4(NPOIN2),TAUX5(NPOIN2),
      &                                   TAUX6(NPOIN2),TAUX7(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) ::  COEFNL(*)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
@@ -523,9 +518,8 @@
         IF(STRIF.EQ.1) THEN
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN1'
-          CALL QNLIN1(TSTOT,TSDER,IANGNL,COEFNL,NF,NPLAN,F1,RAISF,
-     &                TAILF,PROINF,NPOIN2,F,DEPTH,XKMOY,TAUX1,TAUX2,
-     &                TAUX3,TAUX4,TAUX5,TAUX6)
+          CALL QNLIN1(TSTOT, TSDER, IANGNL, NF, NPLAN, NPOIN2,
+     &                F, XKMOY, TAUX1, TAUX2, TAUX3, TAUX4, TAUX5,TAUX6)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN1'
 !
         ELSEIF (STRIF.EQ.2) THEN
@@ -544,8 +538,7 @@
             CALL QNLIN2
      &( TSTOT , TSDER , IANMDI((K-1)*NPLAN*16+1:K*NPLAN*16) ,
      &  COEMDI((K-1)*32+1:K*32) , NF    , NPLAN,
-     &  F1    , RAISF , TAILF , PROINF, NPOIN2, F   , DEPTH , XKMOY ,
-     &  TAUX1 , TAUX2 , XCCMDI(K))
+     &  NPOIN2, F   , XKMOY , TAUX1 , TAUX2 , XCCMDI(K))
           ENDDO
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN2'
 !....calls GQM method

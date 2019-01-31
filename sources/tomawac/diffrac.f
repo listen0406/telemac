@@ -2,10 +2,8 @@
                         SUBROUTINE DIFFRAC
 !                       ******************
 !
-     &( CX    , CY    , CT    , XK    , CG    ,
-     &  NPOIN2, NPLAN , IFF   , NF    , 
-     &  F     , CCG   , DIV   , DELTA , DDX   ,
-     &  DDY   , NBOR  , NPTFR , XKONPT, RX    , RY    ,
+     &( CX    , CY    , CT    , XK    , CG    , NPOIN2, NPLAN ,
+     &  IFF   , NF    , F     , NBOR  , NPTFR , RX    , RY    ,
      &  RXX   , RYY   , NEIGB , MAXNSP)
 !
 !***********************************************************************
@@ -45,20 +43,15 @@
 !+   CALL PARCOM suppressed by using new argument ASSPAR in VECTOR
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CCG            |<--| GROUP VELOCITY TIMES PHASE VELOCITY
 !| CG             |-->| DISCRETIZED GROUP VELOCITY
 !| COSTET         |-->| COSINE OF TETA ANGLE
 !| CX             |<->| ADVECTION FIELD ALONG X(OR PHI)
 !| CY             |<->| ADVECTION FIELD ALONG Y(OR LAMBDA)
 !| CT             |<->| ADVECTION FIELD ALONG TETA
-!| DDX            |<--| X-DERIVATIVE OF A VARIABLE
-!| DDY            |<--| Y-DERIVATIVE OF A VARIABLE
-!| DELTA          |<--| DIFFRACTION PARAMETER
 !| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
 !| DIFFRA         |-->| IF >0 DIFFRACTION IS CONSIDERED
 !|                      IF = 1 MSE FORMULATION
 !|                      IF = 2 RMSE FORMULATION
-!| DIV            |<--| DIVERGENCE OF FUNCTION USED FOR DELTA COMPUT.
 !| F              |<->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| FLTDIF         |-->| IF TRUE, LOCAL AMPLITUDES ARE FILTERED
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
@@ -88,7 +81,7 @@
      &                                 SCCG,SDELTA,SXKONPT,SDDX,SDDY,
      &                                 SQRDELTA,SQRCCG,FRDK,FRDA,SCDA,
      &     L_DELTA,DEJA_DIFFRAC,
-     &     OPTDER, FLTDIF, DIFFRA, NB_CLOSE, F2DIFM, AMPLI 
+     &     OPTDER, FLTDIF, DIFFRA, NB_CLOSE, F2DIFM, AMPLI, DIV 
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_DIFFRAC => DIFFRAC
@@ -105,14 +98,10 @@
       DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF),XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: CCG(NPOIN2), DIV(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: DELTA(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DDX(NPOIN2), DDY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RX(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RY(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RXX(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RYY(MAXNSP,NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: XKONPT(NPOIN2)
 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -166,9 +155,9 @@
 !     CCG VECTOR COMPUTATION
 !
       DO IPOIN=1,NPOIN2
-        CCG(IPOIN) = CG(IPOIN,IFF)*DEUPI*FREQ(IFF)/XK(IPOIN,IFF)
-        XKONPT(IPOIN)=1.D0/(XK(IPOIN,IFF)**2)
-        SQRCCG(IPOIN)=SQRT(ABS(CCG(IPOIN)))
+        SCCG%R(IPOIN) = CG(IPOIN,IFF)*DEUPI*FREQ(IFF)/XK(IPOIN,IFF)
+        SXKONPT%R(IPOIN)=1.D0/(XK(IPOIN,IFF)**2)
+        SQRCCG(IPOIN)=SQRT(ABS(SCCG%R(IPOIN)))
       ENDDO
 !
 !     INVERSE OF INTEGRALS OF TEST FUNCTIONS
@@ -300,13 +289,13 @@
 !
         IF(DIFFRA.EQ.1)THEN
           DO IPOIN = 1,NPOIN2
-            DIV(IPOIN)=CCG(IPOIN)*SCDA(IPOIN,3)
+            DIV(IPOIN)=SCCG%R(IPOIN)*SCDA(IPOIN,3)
      &              + FRDK(IPOIN,1)*FRDA(IPOIN,1)
      &              + FRDK(IPOIN,2)*FRDA(IPOIN,2)
           ENDDO
         ELSE
           DO IPOIN = 1,NPOIN2
-            DIV(IPOIN)=XKONPT(IPOIN)*SCDA(IPOIN,3)
+            DIV(IPOIN)=SXKONPT%R(IPOIN)*SCDA(IPOIN,3)
      &               + FRDK(IPOIN,1)*FRDA(IPOIN,1)
      &               + FRDK(IPOIN,2)*FRDA(IPOIN,2)
           ENDDO
@@ -317,33 +306,33 @@
         DO IPOIN = 1,NPOIN2
             L_DELTA(IPOIN)=.TRUE.
             IF(F(IPOIN,IP,IFF).LE.F2DIFM) THEN
-              DELTA(IPOIN) = 0.D0
+              SDELTA%R(IPOIN) = 0.D0
               L_DELTA(IPOIN)=.FALSE.
               SQRDELTA(IPOIN) =1.D0
             ELSE
 !             DIFFRA=1 - Mean Slope Equation model
 !             DIFFRA=2 - Revised Mean Slope Equation model
               IF(DIFFRA.EQ.1) THEN
-                DELTA(IPOIN)=DIV(IPOIN)*XKONPT(IPOIN)/
-     &                       (CCG(IPOIN)*AMPLI(IPOIN))
+                SDELTA%R(IPOIN)=DIV(IPOIN)*SXKONPT%R(IPOIN)/
+     &                       (SCCG%R(IPOIN)*AMPLI(IPOIN))
               ELSE
-                DELTA(IPOIN)=(DIV(IPOIN)/AMPLI(IPOIN))
+                SDELTA%R(IPOIN)=(DIV(IPOIN)/AMPLI(IPOIN))
               ENDIF
 !
-              IF(DELTA(IPOIN).LE.-1.D0) THEN
+              IF(SDELTA%R(IPOIN).LE.-1.D0) THEN
 !               TODO: JMH: discutable !!!!!!
                 SQRDELTA(IPOIN) =1.D0
                 L_DELTA(IPOIN)=.FALSE.
-                DELTA(IPOIN)= 0.D0
+                SDELTA%R(IPOIN)= 0.D0
               ELSE
-                SQRDELTA(IPOIN) = SQRT(1.D0+DELTA(IPOIN))
+                SQRDELTA(IPOIN) = SQRT(1.D0+SDELTA%R(IPOIN))
                 L_DELTA(IPOIN)=.TRUE.
               ENDIF
 !             TODO: JMH: discutable !!!!!
               IF(SQRDELTA(IPOIN).LE.F2DIFM) THEN
                 SQRDELTA(IPOIN) =1.D0
                 L_DELTA(IPOIN)=.FALSE.
-                DELTA(IPOIN)= 0.D0
+                SDELTA%R(IPOIN)= 0.D0
               ENDIF
            ENDIF
         ENDDO
@@ -352,7 +341,7 @@
           IPOIN = NBOR(I)
           L_DELTA(IPOIN)=.FALSE.
 !         TODO: JMH: discutable !!!
-          DELTA(IPOIN)= 0.D0
+          SDELTA%R(IPOIN)= 0.D0
         ENDDO
 !
 !       DELTA GRADIENT COMPUTATION
@@ -371,7 +360,7 @@
 !
         DO IPOIN=1,NPOIN2
           IF(L_DELTA(IPOIN)) THEN
-            DELTAN = -SINTET(IP)*DDY(IPOIN)+COSTET(IP)*DDX(IPOIN)
+            DELTAN = -SINTET(IP)*SDDY%R(IPOIN)+COSTET(IP)*SDDX%R(IPOIN)
             CDELTA = CG(IPOIN,IFF)/SQRDELTA(IPOIN)/2.D0
             CT(IPOIN,IP)=CT(IPOIN,IP)*SQRDELTA(IPOIN)-CDELTA*DELTAN
             CX(IPOIN,IP)=CX(IPOIN,IP)*SQRDELTA(IPOIN)
