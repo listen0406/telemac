@@ -318,17 +318,17 @@
 !     WITH PRISMS, DIFFERENT FROM 2D VALUES, OTHERWISE
 !
       IELM = 11 ! WARNING: IS HARD-CODED !!!
-        NELEM2  =NELEM
-        NELMAX2 =NELEM
-        NPTFR2  =NPTFR
+      NELEM2  =NELEM
+      NELMAX2 =NELEM
+      NPTFR2  =NPTFR
 !
 !     NEIGHBOURS OF THE BOUNDARY SIDES FOR TRIANGULAR MESH
 !
-        DO J=1,NELEM
-          DO I=1,3
-            IKLE(J,I)=IKLESA(I,J)
-          ENDDO
+      DO J=1,NELEM
+        DO I=1,3
+          IKLE(J,I)=IKLESA(I,J)
         ENDDO
+      ENDDO
       NCSIZE = 1
       IF(IELM.EQ.11.OR.IELM.EQ.41.OR.IELM.EQ.51) THEN
         ! DUMMY ARRAY
@@ -361,8 +361,9 @@
      &             NPOIN2,NPTFR2,IELM,
      &             LIHBOR,KLOG,
      &             IFANUM,1,ISEGF,
-     &             IADR,NVOIS,T3,NPTFR2,NPTFR2)
-!                                NELEBX, NELEB (HERE EQUAL TO NPTFR2)
+     &             IADR,NVOIS,T3,NPTFR2,IDUM)
+!                                NELEBX,NELEB (HERE EQUAL TO NPTFR2)
+!                                       NELEB IS INOUT => DUMMY
         DEALLOCATE(IFANUM)
         DEALLOCATE(ISEGF)
       ELSE

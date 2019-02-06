@@ -359,45 +359,60 @@
       READ(4,'(I3)')J
       READ(4,'(A)') NOMSOU(1:J)
       I = J
-      DO WHILE((NOMSOU(I:I).NE.'/').AND.(NOMSOU(I:I).NE.'\')
-     &                             .AND.(I.GE.1))
-        I = I-1
+      DO WHILE(I.GE.1)
+        IF((NOMSOU(I:I).NE.'/').AND.(NOMSOU(I:I).NE.'\')) THEN
+          I = I-1
+        ELSE
+          EXIT
+        ENDIF
       ENDDO
       WRITE(3, '(A,A,A)' )
      &    "volumes-file             '",NOMSOU(I+1:J),"'"
       READ(4,'(I3)')J
       READ(4,'(A)') NOMMAB(1:J)
       I = J
-      DO WHILE((NOMMAB(I:I).NE.'/').AND.(NOMMAB(I:I).NE.'\')
-     &                             .AND.(I.GE.1))
-        I = I-1
+      DO WHILE(I.GE.1)
+        IF((NOMMAB(I:I).NE.'/').AND.(NOMMAB(I:I).NE.'\')) THEN
+          I = I-1
+        ELSE
+          EXIT
+        ENDIF
       ENDDO
       WRITE(3, '(A,A,A)' )
      &    "areas-file               '",NOMMAB(I+1:J),"'"
       READ(4,'(I3)')J
       READ(4,'(A)') NOMCOU(1:J)
       I = J
-      DO WHILE((NOMCOU(I:I).NE.'/').AND.(NOMCOU(I:I).NE.'\')
-     &                             .AND.(I.GE.1))
-        I = I-1
+      DO WHILE(I.GE.1)
+        IF((NOMCOU(I:I).NE.'/').AND.(NOMCOU(I:I).NE.'\')) THEN
+          I = I-1
+        ELSE
+          EXIT
+        ENDIF
       ENDDO
       WRITE(3, '(A,A,A)' )
      &    "flows-file               '",NOMCOU(I+1:J),"'"
       READ(4,'(I3)')J
       READ(4,'(A)') NOMVEB(1:J)
       I = J
-      DO WHILE((NOMVEB(I:I).NE.'/').AND.(NOMVEB(I:I).NE.'\')
-     &                             .AND.(I.GE.1))
-        I = I-1
+      DO WHILE(I.GE.1)
+        IF((NOMVEB(I:I).NE.'/').AND.(NOMVEB(I:I).NE.'\')) THEN
+          I = I-1
+        ELSE
+          EXIT
+        ENDIF
       ENDDO
       WRITE(3, '(A,A,A)' )
      &    "pointers-file            '",NOMVEB(I+1:J),"'"
       READ(4,'(I3)')J
       READ(4,'(A)')NOMMAF(1:J)
       I = J
-      DO WHILE((NOMMAF(I:I).NE.'/').AND.(NOMMAF(I:I).NE.'\')
-     &                             .AND.(I.GE.1))
-        I = I-1
+      DO WHILE(I.GE.1)
+        IF((NOMMAF(I:I).NE.'/').AND.(NOMMAF(I:I).NE.'\')) THEN
+          I = I-1
+        ELSE
+          EXIT
+        ENDIF
       ENDDO
       WRITE(3, '(A,A,A)' )
      &    "lengths-file             '",NOMMAF(I+1:J),"'"
@@ -406,9 +421,12 @@
         READ(4,'(I3)')J
         READ(4,'(A)') NOMSAL(1:J)
         I = J
-        DO WHILE((NOMSAL(I:I).NE.'/').AND.(NOMSAL(I:I).NE.'\')
-     &                               .AND.(I.GE.1))
-          I = I-1
+        DO WHILE(I.GE.1)
+          IF((NOMSAL(I:I).NE.'/').AND.(NOMSAL(I:I).NE.'\')) THEN
+            I = I-1
+          ELSE
+            EXIT
+          ENDIF
         ENDDO
         WRITE(3, '(A,A,A)' )
      &    "salinity-file            '",NOMSAL(I+1:J),"'"
@@ -421,9 +439,12 @@
         READ(4,'(I3)')J
         READ(4,'(A)') NOMTEM(1:J)
         I = J
-        DO WHILE((NOMTEM(I:I).NE.'/').AND.(NOMTEM(I:I).NE.'\')
-     &                               .AND.(I.GE.1))
-          I = I-1
+        DO WHILE(I.GE.1)
+          IF((NOMTEM(I:I).NE.'/').AND.(NOMTEM(I:I).NE.'\')) THEN
+            I = I-1
+          ELSE
+            EXIT
+          ENDIF
         ENDDO
         WRITE(3, '(A,A,A)' )
      &    "temperature-file         '",NOMTEM(I+1:J),"'"
@@ -436,9 +457,12 @@
         READ(4,'(I3)')J
         READ(4,'(A)') NOMVIS(1:J)
         I = J
-        DO WHILE((NOMVIS(I:I).NE.'/').AND.(NOMVIS(I:I).NE.'\')
-     &                               .AND.(I.GE.1))
-          I = I-1
+        DO WHILE(I.GE.1)
+          IF((NOMVIS(I:I).NE.'/').AND.(NOMVIS(I:I).NE.'\')) THEN
+            I = I-1
+          ELSE
+            EXIT
+          ENDIF
         ENDDO
         WRITE(3, '(A,A,A)' )
      &    "vert-diffusion-file      '",NOMVIS(I+1:J),"'"
@@ -451,9 +475,12 @@
         READ(4,'(I3)')J
         READ(4,'(A)') NOMVEL(1:J)
         I = J
-        DO WHILE((NOMVEL(I:I).NE.'/').AND.(NOMVEL(I:I).NE.'\')
-     &                               .AND.(I.GE.1))
-          I = I-1
+        DO WHILE(I.GE.1)
+          IF((NOMVEL(I:I).NE.'/').AND.(NOMVEL(I:I).NE.'\')) THEN
+            I = I-1
+          ELSE
+            EXIT
+          ENDIF
         ENDDO
         WRITE(3, '(A,A,A)' )
      &    "velocity-file            '",NOMVEL(I+1:J),"'"
@@ -464,9 +491,12 @@
       READ(4,'(I3)')J
       READ(4,'(A)') NOMINI(1:J)
       I = J
-      DO WHILE((NOMINI(I:I).NE.'/').AND.(NOMINI(I:I).NE.'\')
-     &                             .AND.(I.GE.1))
-        I = I-1
+      DO WHILE(I.GE.1)
+        IF((NOMINI(I:I).NE.'/').AND.(NOMINI(I:I).NE.'\')) THEN
+          I = I-1
+        ELSE
+          EXIT
+        ENDIF
       ENDDO
       WRITE(3, '(A,A,A)' )
      &    "surfaces-file            '",NOMINI(I+1:J),"'"

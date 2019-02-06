@@ -4,6 +4,9 @@ Release V8P0R1 (  /  /2019)
 Bug fixes
 ---------------------
 
+- Fix in TELEMAC-2D/TELEMAC-3D chained with DELWAQ: Overbound,
+  change of arguments in one call of subroutine, unwanted information
+  written in files
 - Fix in TELEMAC-2D/TELEMAC-3D chained with DELWAQ: Error when creating
   files since V7P2 (TEL4DEL module and "saved" variables)
 - Fix in TELEMAC-3D coupled with AED2: an array not initialised
