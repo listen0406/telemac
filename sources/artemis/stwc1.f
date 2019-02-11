@@ -5,7 +5,7 @@
      &(F,DIR,SPEC,I)
 !
 !***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
+! ARTEMIS   V8P1
 !***********************************************************************
 !
 !brief    COMPUTES THE ENERGY DENSITY BASED ON A TOMAWAC SPECTRUM.
@@ -49,7 +49,7 @@
       DOUBLE PRECISION              :: F,DIR
       INTEGER                       :: I
 !
-      DOUBLE PRECISION              :: F1,F2,D1,D2,EPS
+      DOUBLE PRECISION              :: F1,F2,D1,D2,EPS,TET
       DOUBLE PRECISION              :: SPF1D1,SPF2D1,SPF1D2,SPF2D2
       DOUBLE PRECISION              :: SPF1D,SPF2D
 !
@@ -89,12 +89,14 @@
 !
 !     FINDS CLOSEST D1 AND D2
 !
-      IF (DIR+EPS.LE.SPEC%DIR(1)) DIR=DIR+360.D0
+!     LOCAL VARIABLE TET TO HAVE THE DIRECTION THAT MAY BE CHANGED
+      TET = DIR
+      IF (TET+EPS.LE.SPEC%DIR(1)) TET=TET+360.D0
       INDD=0
       D1=0.D0
       D2=0.D0
       DO IDD=1,NDIR
-        IF ((SPEC%DIR(IDD).LE.DIR).AND.(SPEC%DIR(IDD+1).GE.DIR)) THEN
+        IF ((SPEC%DIR(IDD).LE.TET).AND.(SPEC%DIR(IDD+1).GE.TET)) THEN
           D1=SPEC%DIR(IDD)
           D2=SPEC%DIR(IDD+1)
           IDD1=IDD
@@ -115,7 +117,7 @@
           WRITE(LU,*) 'F = ',F
           WRITE(LU,*) 'FMIN, FMAX =' ,SPEC%FRE(1),SPEC%FRE(NF)
         ENDIF
-        IF(INDD.EQ.0) WRITE(LU,*) 'DIR = ',DIR
+        IF(INDD.EQ.0) WRITE(LU,*) 'DIR = ',TET
 !
         CALL PLANTE(1)
         STOP
@@ -131,8 +133,8 @@
 !
 !     Sp(f1,d), Sp(f2,d)
 !
-        SPF1D= SPF1D1 + (DIR-D1)*(SPF1D2-SPF1D1)/(D2-D1)
-        SPF2D= SPF2D1 + (DIR-D1)*(SPF2D2-SPF2D1)/(D2-D1)
+        SPF1D= SPF1D1 + (TET-D1)*(SPF1D2-SPF1D1)/(D2-D1)
+        SPF2D= SPF2D1 + (TET-D1)*(SPF2D2-SPF2D1)/(D2-D1)
 !
 !     Sp(f,d) =  Sp(f1,d) + (f-f1)*(Sp(f2,d)-Sp(f1,d))/(f2-f1)
 !
