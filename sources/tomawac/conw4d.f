@@ -2,7 +2,7 @@
                      SUBROUTINE CONW4D
 !                    *****************
 !
-     &(CX,CY,CT,CF,XK,CG, NPOIN2,NPLAN,JF,NF, TRA01)
+     &(CX,CY,CT,CF,XK,CG, NPOIN2,NPLAN,JF,NF)
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -80,7 +80,6 @@
 !| SINTET         |-->| SINE OF TETA ANGLE
 !| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
 !| TGF            |-->| TANGENT OF THE LATITUDES OF THE POINTS 2D
-!| TRA01          |<->| WORK TABLE
 !| U              |-->| CURRENT SPEED ALONG X
 !| V              |-->| CURRENT SPEED ALONG Y
 !| XK             |-->| DISCRETIZED WAVE NUMBER
@@ -88,7 +87,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,SR,GRADEG,GRAVIT, 
      &PROINF, SPHE, COSF,TGF,DEPTH,DZHDT,DZY,DZX,FREQ,COSTET,SINTET,
-     &               UC,     VC,    DUX,  DUY,   DVX, DVY
+     &               UC,     VC,    DUX,  DUY,   DVX, DVY, TRA01
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONW4D => CONW4D
@@ -104,7 +103,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CF(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF),XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

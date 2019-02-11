@@ -2,7 +2,7 @@
                      SUBROUTINE CONWAC
 !                    *****************
 !
-     &( CX, CY, CT, XK, CG, NPOIN2, NPLAN , JF    , NF    , TRA01 )
+     &( CX, CY, CT, XK, CG, NPOIN2, NPLAN , JF    , NF    )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   14/068/2011
@@ -62,7 +62,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRADEG,DEUPI,SR,GRAVIT, PROINF,
      &                    SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ, 
-     & COSF  , TGF   , DZX   , DZY   
+     & COSF  , TGF   , DZX   , DZY, TRA01   
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONWAC => CONWAC
@@ -72,7 +72,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2,JF
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF),XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NPLAN)

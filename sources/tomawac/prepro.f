@@ -2,9 +2,9 @@
                      SUBROUTINE PREPRO
 !                    *****************
 !
-     &( CX    , CY    , IKLE2 , IFABOR, TRA01 , ELT   , ETA   , 
-     &  FRE   , XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2,
-     &  NPLAN , NF    , COURAN)
+     &( CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   , FRE   ,
+     &  XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NPLAN ,
+     &  NF    , COURAN)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   25/06/2012
@@ -73,7 +73,6 @@
 !|                |   | THEIR ASSOCIATED 2D ELEMENT "ELT"
 !| SHZ            |<->| BARYCENTRIC COORDINATES ALONG TETA OF THE
 !|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
-!| TRA01          |<->| WORK TABLE
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -91,7 +90,6 @@
 !
       INTEGER, INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NPLAN,NF
       DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2,NF),CG(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
       INTEGER, INTENT(INOUT) :: FRE(*)
       INTEGER, INTENT(IN)    :: IKLE2(NELEM2,3)
@@ -122,7 +120,7 @@
 !      COMPUTES THE ADVECTION FIELD
 !
           CALL CONWAC
-     &( CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NPLAN, JF, NF, TRA01)
+     &( CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NPLAN, JF, NF)
 !
 !      ----------------------------------------------------------------
 !
@@ -175,7 +173,7 @@
         DO JF=1,NF
 !
           CALL CONW4D(CX%R,CY%R,SCT%R,SCF%R, XK,CG,NPOIN2,NPLAN,
-     &                JF,NF,TRA01)
+     &                JF,NF)
 !
         ENDDO
 !

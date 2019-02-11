@@ -332,8 +332,8 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREPRO 2'
 !
           CALL PREPRO
-     & ( STSDER, STSTOT, IKLE2, IBOR, TRA01, ELT,    ETA,
-     &   FRE, XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2,
+     & ( STSDER, STSTOT, IKLE2, IBOR, ELT, ETA, FRE, 
+     &   XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2,
      &   NPLAN,  NF,    COURAN.OR.PART.EQ.WAC_CPL_RUN)
 !Fin COUPLAGE
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREPRO 2'
@@ -352,7 +352,7 @@
         IF(LT.GE.NPTDIF) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREDIF'
           CALL PREDIF
-     & ( STSDER, STSTOT, IKLE2, IBOR,   TRA01,  ELT,    ETA,    
+     & ( STSDER, STSTOT, IKLE2, IBOR,   ELT,    ETA,    
      &   XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2, NPLAN, 
      &   NF, COURAN.OR.PART.EQ.WAC_CPL_RUN, F,    NBOR,
      &   NPTFR, RX, RY,     RXX,    RYY,    NEIGB, MAXNSP)

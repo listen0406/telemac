@@ -2,7 +2,7 @@
                         SUBROUTINE PREDIF
 !                       *****************
 !
-     &(CX    , CY    , IKLE2 , IFABOR, TRA01 , ELT   , ETA   ,
+     &(CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   ,
      & XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NPLAN ,
      & NF    , COURAN, F     , NBOR  , NPTFR , RX    , RY    ,
      & RXX   , RYY   , NEIGB , MAXNSP)
@@ -94,7 +94,6 @@
       DOUBLE PRECISION,INTENT(IN) :: RXX(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(IN) :: RYY(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(IN) :: XK(NPOIN2,NF),CG(NPOIN2,NF)
-      DOUBLE PRECISION,INTENT(INOUT) :: TRA01(*)
       DOUBLE PRECISION,INTENT(IN) :: F(NPOIN2,NPLAN,NF)
       LOGICAL,INTENT(IN) :: COURAN
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CX,CY
@@ -119,7 +118,7 @@
 !         COMPUTES THE ADVECTION FIELD
 !
           CALL CONWAC
-     &(CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NPLAN, IFF, NF, TRA01)
+     &(CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NPLAN, IFF, NF)
 !
 !         MODIFIESS THE ADVECTION FIELD WITH DIFFRACTION
 !

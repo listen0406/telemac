@@ -72,20 +72,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC
-!$$$      USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, NF, NPTFR, NBOR,  NPLAN,
-!$$$     &     UC, VC, UC1, VC1, UC2, VC2, UV, UV1, UV2, VV, VV1, VV2,
-!$$$     &     ZM1, ZM2, TC1, TC2, TV1, TV2, TM1, TM2 ,  
-!$$$     &     TEXMAB, TEXVEB, TEXCOB, UNITCOB, UNITMAB, UNITVEB,
-!$$$     &     PHASCOB, PHASVEB, PHASMAB, INDIV, INDIM, INDIC,
-!$$$     &     LUCOB, LUCOF, LUVEB, LUVEF, LUMAF, LUMAB,
-!$$$     &     NAMCOB, NAMCOF, NAMVEB, NAMVEF, NAMMAF, NAMMAB,
-!$$$     &     FMTCOB, FMTCOF, FMTVEB, FMTVEF, FMTMAF, FMTMAB,
-!$$$     &     NAMEH,  NAMEU, NAMEV, NAMEWX, NAMEWY,
-!$$$     &     NVHMA,NVCOU,NVWIN,
-!$$$     &     MAREE, COUSTA, VENSTA, VENT, SDEPTH, DEPTH,   
-!$$$     &     INISPE, TETA1, TETA2, SPRED1, SPRED2, XLAMDA, SIGMAB, SIGMAA,
-!$$$     &     HM0, GAMMA, FREMAX, FRABI, FPIC, FETCH, TRA01, F,
-!$$$     &     ALPHIL, DZHDT, WAC_CPL_INIT
       USE INTERFACE_TOMAWAC, EX_CONDIW=> CONDIW
       USE BIEF
 !
