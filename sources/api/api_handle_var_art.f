@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: ART_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_ART=15
+        INTEGER, PARAMETER :: NB_VAR_ART=16
         CHARACTER(LEN=ART_VAR_LEN),ALLOCATABLE :: VNAME_ART(:)
         CHARACTER(LEN=ART_INFO_LEN),ALLOCATABLE :: VINFO_ART(:)
 !
@@ -45,6 +45,9 @@
           VALEUR(1:INST%MESH%X%DIM1) = INST%MESH%X%R(1:INST%MESH%X%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
           VALEUR(1:INST%MESH%Y%DIM1) = INST%MESH%Y%R(1:INST%MESH%Y%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.WAVEPHASE') THEN
+          VALEUR(1:SIZE(INST%PHAS%R)) =
+     &     INST%PHAS%R(1:SIZE(INST%PHAS%R))
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -179,6 +182,8 @@
           VALEUR = INST%MESH%X%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
           VALEUR = INST%MESH%Y%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.WAVEPHASE') THEN
+          VALEUR = INST%PHAS%R(INDEX1)
         ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -220,6 +225,8 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'xxx') THEN
           CONTINUE
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.WAVEPHASE') THEN
+          INST%PHAS%R(INDEX1) = VALEUR
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -579,6 +586,8 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE')THEN
           DIM1 = INST%MESH%IKLE%DIM1
           DIM2 = INST%MESH%IKLE%DIM2
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.WAVEPHASE') THEN
+          DIM1 = INST%PHAS%DIM1
         ! <get_var_size>
         ENDIF
 !
@@ -739,6 +748,12 @@
           NDIM = 0
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.WAVEPHASE') THEN 
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR

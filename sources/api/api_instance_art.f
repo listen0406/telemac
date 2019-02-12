@@ -51,6 +51,7 @@
         INTEGER, POINTER :: ARTCLI
 !
         INTEGER, POINTER :: DEBUG
+        TYPE(BIEF_OBJ), POINTER :: PHAS
         !<new_var>
 !
       END TYPE ! MODEL_ART
@@ -153,6 +154,7 @@
         INSTANCE_LIST_ART(ID)%ARTCLI => ARTCLI
         INSTANCE_LIST_ART(ID)%MAXLU_ART = MAXLU_ART
         INSTANCE_LIST_ART(ID)%MAXKEYWORD = MAXKEYWORD
+        INSTANCE_LIST_ART(ID)%PHAS => PHAS
         !<new_link>
 !
 

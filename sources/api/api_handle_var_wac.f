@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: WAC_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_WAC=12
+        INTEGER, PARAMETER :: NB_VAR_WAC=13
         CHARACTER(LEN=WAC_VAR_LEN),ALLOCATABLE :: VNAME_WAC(:)
         CHARACTER(LEN=WAC_INFO_LEN),ALLOCATABLE :: VINFO_WAC(:)
 !
@@ -44,6 +44,9 @@
           VALEUR(1:INST%MESH%X%DIM1) = INST%MESH%X%R(1:INST%MESH%X%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
           VALEUR(1:INST%MESH%Y%DIM1) = INST%MESH%Y%R(1:INST%MESH%Y%DIM1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
+          VALEUR(1:SIZE(INST%ZF)) =
+     &     INST%ZF(1:SIZE(INST%ZF))
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -162,6 +165,8 @@
           VALEUR = INST%MESH%X%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
           VALEUR = INST%MESH%Y%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
+          VALEUR = INST%ZF(INDEX1)
         ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -203,6 +208,8 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'xxx') THEN
           CONTINUE
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
+          INST%ZF(INDEX1) = VALEUR
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -542,6 +549,8 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE')THEN
            DIM1 = INST%MESH%IKLE%DIM1
            DIM2 = INST%MESH%IKLE%DIM2
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
+          DIM1 = SIZE(INST%ZF)
         ! <get_var_size>
         ENDIF
 !
@@ -578,11 +587,11 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_TYPE_WAC_D
-     &        (VARNAME, VWACYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
      &         GETPOS,SETPOS,IERR)
 !
         CHARACTER(LEN=WAC_VAR_LEN),  INTENT(IN)  :: VARNAME
-        CHARACTER(LEN=WAC_TYPE_LEN), INTENT(OUT) :: VWACYPE
+        CHARACTER(LEN=WAC_TYPE_LEN), INTENT(OUT) :: VARTYPE
         LOGICAL,                     INTENT(OUT) :: READONLY
         INTEGER,                     INTENT(OUT) :: NDIM
         INTEGER,                     INTENT(OUT) :: IERR
@@ -593,7 +602,7 @@
         INTEGER,                     INTENT(OUT) :: SETPOS
 !
         IERR = 0
-        VWACYPE = ''
+        VARTYPE = ''
         READONLY = .TRUE.
         NDIM = 0
         IENT = 0
@@ -603,87 +612,93 @@
         SETPOS = NO_POSITION
 !
         IF(TRIM(VARNAME).EQ.'MODEL.BCFILE') THEN
-          VWACYPE = 'STRING'
+          VARTYPE = 'STRING'
           READONLY = .FALSE.
           NDIM = 0
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
-          VWACYPE = 'INTEGER'
+          VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           NDIM = 0
           GETPOS = RUN_SET_CONFIG_POS
           SETPOS = RUN_SET_CONFIG_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NUMLIQ') THEN
-          VWACYPE = 'INTEGER'
+          VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           NDIM = 1
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
-          VWACYPE = 'INTEGER'
+          VARTYPE = 'INTEGER'
           READONLY = .TRUE.
           NDIM = 2
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
-          VWACYPE = 'DOUBLE'
+          VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
           IENT = 1
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
-          VWACYPE = 'DOUBLE'
+          VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
           IENT = 1
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
-          VWACYPE = 'STRING'
+          VARTYPE = 'STRING'
           READONLY = .FALSE.
           NDIM = 1
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
-          VWACYPE = 'STRING'
+          VARTYPE = 'STRING'
           READONLY = .FALSE.
           NDIM = 1
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.METEOFILE') THEN
-          VWACYPE = 'STRING'
+          VARTYPE = 'STRING'
           READONLY = .FALSE.
           NDIM = 1
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPOIN') THEN
-          VWACYPE = 'INTEGER'
+          VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELEM') THEN
-          VWACYPE = 'INTEGER'
+          VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELMAX') THEN
-          VWACYPE = 'INTEGER'
+          VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPTFR') THEN
-          VWACYPE = 'INTEGER'
+          VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
-          VWACYPE = 'INTEGER'
+          VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           NDIM = 0
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
