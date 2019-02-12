@@ -250,14 +250,14 @@ Example 2:
    parser.add_argument(\
       "--srf-bnd",action="store_true",dest="srfBnd",default=False,
       help="tell stbtel to read the boundary conidtion from the boundary file")
-   # the silent option define if display stbtel informations
+   # the silent option define if display stbtel information
    parser.add_argument(\
       "-s","--silent",action="store_true",dest="silent",default=False,
-      help="disable stbtel output informations")
+      help="disable stbtel output information")
    # the debug mode option
    parser.add_argument(\
       "--debug",action="store_true",dest="debug",default=False,
-      help="Enable debug mode which displays more informations during run time")
+      help="Enable debug mode which displays more information during run time")
    # option for Translation on x
    parser.add_argument(\
       "--dx",type=float,dest="dx",default=0.,
@@ -282,7 +282,7 @@ Example 2:
    options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Identifying input and output informations ~~~~~~~~~~~~~~~~~~~
+# ~~~~ Identifying input and output information ~~~~~~~~~~~~~~~~~~~
    #if len(args) < 1:
    #   parser.print_help()
    #   parser.error("Missing input file\n")
