@@ -15,9 +15,13 @@ from telapy.api.t2d import Telemac2d
 from mpi4py import MPI
 import numpy as np
 
-def main():
+def main(recompile=True):
     """
     Main function of script
+
+    @param recompile (Boolean) If True recompiling user fortran
+
+    @retuns Value of ... at the end of the simulation
     """
     comm = MPI.COMM_WORLD
 
@@ -52,10 +56,12 @@ def main():
     # Instance delete
     del study
     chdir(pwd)
+    return tmp2
 
 if __name__ == "__main__":
-    main()
+    VAL1 = main()
     print("First run passed")
-    main()
+    VAL2 = main(recompile=False)
     print("Second run passed")
+    assert np.array_equal(VAL1, VAL2)
     print("My work is done")

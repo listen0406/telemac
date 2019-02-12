@@ -15,9 +15,13 @@ from mpi4py import MPI
 import numpy as np
 
 # Creation of the instance Telemac3d
-def main():
+def main(recompile=True):
     """
     Main function of script
+
+    @param recompile (Boolean) If True recompiling user fortran
+
+    @retuns Value of ... at the end of the simulation
     """
     comm = MPI.COMM_WORLD
 
@@ -28,7 +32,7 @@ def main():
     chdir(path.join(root, 'examples', 'telemac3d', 'gouttedo'))
 
     study = Telemac3d('t3d_gouttedo.cas', user_fortran='user_fortran',
-                      comm=comm, stdout=0)
+                      comm=comm, stdout=0, recompile=recompile)
 
     study.set_case()
     # Initalization
@@ -54,9 +58,12 @@ def main():
     del study
     chdir(pwd)
 
+    return tmp2
+
 if __name__ == "__main__":
-    main()
+    VAL1 = main()
     print("First run passed")
-    main()
+    VAL2 = main(recompile=False)
     print("Second run passed")
+    assert np.array_equal(VAL1, VAL2)
     print("My work is done")

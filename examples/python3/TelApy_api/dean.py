@@ -14,10 +14,15 @@ from telapy.api.wac import Tomawac
 from mpi4py import MPI
 import numpy as np
 
-def main():
+def main(recompile=True):
     """
     Main function of script
+
+    @param recompile (Boolean) If True recompiling user fortran
+
+    @retuns Value of ... at the end of the simulation
     """
+    comm = MPI.COMM_WORLD
     # Creation of the instance Telemac3d
     comm = MPI.COMM_WORLD
 
@@ -28,7 +33,7 @@ def main():
     chdir(path.join(root, 'examples', 'tomawac', 'dean'))
 
     study = Tomawac('tom_dean.cas', user_fortran='user_fortran',
-                    comm=comm, stdout=0)
+                    comm=comm, stdout=0, recompile=recompile)
     study.set_case()
     # Initalization
     study.init_state_default()
@@ -46,6 +51,7 @@ def main():
         tmp2 = study.get_array("MODEL.X")
         diff = abs(tmp2 - tmp)
         assert np.amax(diff) < 1e-8
+    val = study.get_array("MODEL.BOTTOM")
     # Running gretel
     comm.Barrier()
     # Ending the run
@@ -53,10 +59,12 @@ def main():
     # Instance delete
     del study
     chdir(pwd)
+    return val
 
 if __name__ == "__main__":
-    main()
+    VAL1 = main()
     print("First run passed")
-    main()
+    VAL2 = main(recompile=False)
     print("Second run passed")
+    assert np.array_equal(VAL1, VAL2)
     print("My work is done")
