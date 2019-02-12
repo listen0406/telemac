@@ -99,7 +99,7 @@ def repr_message(items):
     message = []
     for item in items:
         if isinstance(item, type({})):
-            m_i = item['name'] + ':\n'
+            m_i = "_"*len(item['name'])+"\n"+item['name'] + ':\n'
             if 'msg' in item:
                 m_i = m_i + ' ' + item['msg']
             if 'tree' in item:
