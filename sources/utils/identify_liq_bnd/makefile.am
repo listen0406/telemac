@@ -1,7 +1,0 @@
-SRCS=identify_lqd_bnd.f
-
-LIBS= \
-			$(DEST)/lib/libpartel.a \
-			$(DEST)/lib/libbief.a \
-			$(DEST)/lib/libhermes.a \
-			$(DEST)/lib/libspecial.a \
