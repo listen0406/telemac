@@ -109,7 +109,7 @@
       CHARACTER(LEN=9), INTENT(IN)  :: OPEN_MODE
       INTEGER,          INTENT(OUT) :: IERR
 !
-#if defined (HAVE_VTK)
+#if !defined (DISABLE_VTK)
       INTEGER :: VTK_ID
 !
 !-----------------------------------------------------------------------
@@ -165,7 +165,7 @@
 !
 !-----------------------------------------------------------------------
 !
-#if defined (HAVE_VTK)
+#if !defined (DISABLE_VTK)
 !
       CALL GET_OBJ(HASH,FILE_ID,VTK_ID,IERR)
       CALL CHECK_CALL(IERR,'CLOSE_MESH_VTK:GET_OBJ')
@@ -215,7 +215,7 @@
       CHARACTER(LEN=80), INTENT(IN)  :: TITLE
       INTEGER, INTENT(OUT) :: IERR
 !
-#if defined (HAVE_VTK)
+#if !defined (DISABLE_VTK)
       INTEGER :: VTK_ID
 !
 !-----------------------------------------------------------------------
@@ -271,7 +271,7 @@
       DOUBLE PRECISION, INTENT(IN) :: Y(NPOIN)
       INTEGER, INTENT(OUT) :: IERR
 !
-#if defined (HAVE_VTK)
+#if !defined (DISABLE_VTK)
 !
       INTEGER :: VTK_ID
       INTEGER :: I,J
@@ -357,7 +357,7 @@
       LOGICAL, INTENT(IN) :: FIRST_VAR
       INTEGER, INTENT(OUT) :: IERR
 !
-#if defined (HAVE_VTK)
+#if !defined (DISABLE_VTK)
       INTEGER :: VTK_ID
       DOUBLE PRECISION, ALLOCATABLE :: Z(:)
       CHARACTER(LEN=MAXLENFILE) :: FILENAME
