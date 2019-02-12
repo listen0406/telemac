@@ -172,13 +172,10 @@ class ActionRun(Action):
                                   'Could not find reference to the '
                                   'sortie: ' + active["sortie"])
                     elif self.active["deprefs"][xref] in active["outrefs"]:
-                        if path.exists(path.join(active['safe'],\
-                              active["outrefs"][self.active["deprefs"][xref]])):
-                            copy_file(path.join(\
-                                active['safe'],\
-                                active["outrefs"][\
-                                self.active["deprefs"][xref]]),\
-                                self.active['safe'])
+                        outref = active["outrefs"][self.active["deprefs"][xref]]
+                        if path.exists(path.join(active['safe'], outref)):
+                            copy_file(path.join(active['safe'], outref),
+                                      self.active['safe'])
                         else:
                             raise TelemacException(\
                                     'I cannot see your output file ' +
@@ -201,7 +198,7 @@ class ActionRun(Action):
                                 layer = find_targets({\
                                    'code': mod,\
                                    'output':active["links"][mod]["out_files"]},\
-                                   self.active["deprefs"][xref])
+                                                   self.active["deprefs"][xref])
                                 if layer != []:
                                     if path.isfile(layer[0][0]):
                                         copy_file(layer[0][0],
