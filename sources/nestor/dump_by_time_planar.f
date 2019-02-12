@@ -54,7 +54,7 @@
         A%Solo = .FALSE.
         IF( A%ActionTypeStr(1:12) == 'Dump_by_time') THEN !> If Dump_by_Time_Planar is not part
                                                           !  of other actions we have to do 
-                                                          !  some aditional initialisation
+                                                          !  some additional initialization
           A%Solo    = .TRUE.
           A%State   = 1                                   !> 1 = Action currently active
           A%tsCount = 0

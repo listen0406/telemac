@@ -11,6 +11,7 @@
 !
       USE m_Nestor, ONLY :  A, nActions, ipid, ParallelComputing
      &                     , nGrainClass, eps, Restart, LuActF
+     &                     , called_by_t2d
 !
 !
 !
@@ -28,6 +29,7 @@
       !--------------------- local variables ---------------
 !
       INTEGER         :: i,j, m, lineCount, countClasses
+      INTEGER         :: iMaxVal
       INTEGER         :: stat = 0
       INTEGER         :: status
       CHARACTER (128) :: line
@@ -53,6 +55,8 @@
       CHARACTER (128) :: valueStr
       INTEGER         :: Le
 !
+      LOGICAL,ALLOCATABLE,DIMENSION (:) ::  Flag
+!
 !      dbug WRITE(6,*)'?>-------  SR ReadDigActions ---------------'
       SRname%s = "ReadDigActions"
 !
@@ -63,6 +67,9 @@
       PassedKeywordENDACTION = .TRUE.
       lineCount = 0
       nActions  = 0
+!
+      ALLOCATE( Flag( nGrainClass ), stat=status)
+!
       DO   !  loop to read the dig action file to detect the number of Actions
         lineCount = lineCount + 1
         READ( LuActF, '(A)', IOSTAT = stat ) line
@@ -122,7 +129,7 @@
         IF( line(1:1) == ''  ) CYCLE
         IF( line(1:1) == '/' ) CYCLE
         IF( line(1:6) == 'ACTION' ) THEN
-          m = m + 1   ! from here a new Action block beginns
+          m = m + 1   ! from here a new Action block begins
           countClasses = 0
           CYCLE
         ENDIF
@@ -131,11 +138,13 @@
 !
         IF( line(1:9) == 'ENDACTION' ) THEN  !>  do some checks
 !
+          IF(      called_by_t2d
+     &       .AND. (      A(m)%ActionType == 4           !> 4: Reset_bottom
+     &               .OR. A(m)%ActionType == 6 )  ) THEN !> 6: Backfill_to_level
+            countClasses       = 1                       !> If coupled with t2d there is no need of settings
+            A(m)%GrainClass(1) = 1.D0                    !  for GrainClass in the action file.
+          ENDIF                                          !  To suppress the error message we do settings here.
 !
-          IF(      A(m)%ActionType == 4                !> 4: Reset_bottom
-     &        .OR. A(m)%ActionType == 6 ) THEN         !> 6: Backfill_to_level
-            A(m)%GrainClass(:) = 1.D0/nGrainClass      !  overwrite initialization
-          ENDIF
 !
           CALL IsActionCompletelyDefined( A(m), m )
 !
@@ -144,15 +153,20 @@
           GrCLSumErr = .FALSE.       !>  Grain Class Sum of all classes Error
           IF(     A(m)%ActionType == 2                               !> 2: Dump_by_time
      &       .OR. A(m)%ActionType == 6 ) THEN                        !> 6: Backfill_to_level
+!
             IF( countClasses /= nGrainClass )   GrCLNumErr = .True.  !> check number of grain classes in the Action
 !
             sumGrainCL = SUM( A(m)%GrainClass(:) )
             IF( ABS(sumGrainCL - 1.0D0) > eps ) GrCLSumErr = .True.  !> check sum of grain classes  it must be 1
 !
             !> To assure that the sum of the grain classes = 1
-            !  we re-calculate the class(1) in dependence
-            !  of the other classes:   class(1) = 1 - sum( class(2:n) )
-            A(m)%GrainClass(1)=1.D0-SUM(A(m)%GrainClass(2:nGrainClass))
+            !  we recalculate the biggest class(iMaxVal) dependent
+            !  on all the other classes.
+            iMaxVal = MAXLOC( A(m)%GrainClass(:), 1 )    ! index of element with max. value
+            Flag(:)       = .TRUE.
+            Flag(iMaxVal) = .FALSE.
+            A(m)%GrainClass(iMaxVal) = 1.D0 - SUM( A(m)%GrainClass(:)    ! recalculate class(iMaxVal)
+     &                                                 , MASK=Flag(:) )
 !
           ENDIF   ! Dump_by_time or Backfill_to_level
 !
@@ -161,7 +175,7 @@
             WRITE(rCh,'(16A)') adjustl(rCh)    !  convert string to left-aligned string
             Call ErrMsgAndStop( "while read the Action file     "
      &      ,"         reason: Wrong number of grain classes was"
-     &      ,"                 defined in Action    "//rCh(1:4)  
+     &      ,"                 defined in Action    "//rCh(1:4)
      &      ,"                 It must be  ",nGrainClass,SRname,ipid)
           ENDIF
 !
@@ -195,6 +209,12 @@
             ENDIF
             IF(valueStr(1:12) == 'Reset_bottom') THEN
               A(m)%ActionType = 4
+              IF( .NOT. called_by_t2d ) THEN
+                Call ErrMsgAndStop( "while read the Action file     "    !  to the demand format
+     &          ,"         reason: Use Reset_bottom ONLY for pure   "
+     &          ,"                 hydrodynamic computation !       "
+     &          ,"occured in line: ", lineCount, SRname, ipid       )
+              ENDIF
             ENDIF
 !
             IF(valueStr(1:16) == 'Dig_by_criterion') THEN
@@ -325,7 +345,10 @@
       IF( ParallelComputing ) CALL P_SYNC()
 !
 !
-      DO m=1, nActions   ! check if grain classes are defined correctly
+      !----------------------------------------------------------------+
+      !>    Check if grain classes are defined correctly               |
+      !                                                                |
+      DO m=1, nActions
 !
         sumGrainCL = SUM( A(m)%GrainClass(:) )
         IF(      sumGrainCL              > 0.0D0             !> If sum of grain classes is
@@ -339,14 +362,21 @@
         ENDIF
 !
         IF( sumGrainCL < 0.0D0 ) CYCLE !> ok a negative value indicates
-                                       !  that dummy values are used.
-                                       !  Thus we don't recalculate class(1)
+                                       !  that dummy values are used. Thus 
+                                       !  we don't recalculate the classes
 !
         !> To assure that the sum of the grain classes = 1
-        !  we re-calculate the class(1) in dependence
-        !  of the other classes:   class(1) = 1 - sum( class(2:n) )
-        A(m)%GrainClass(1) = 1.D0 - SUM(A(m)%GrainClass(2:nGrainClass))
+        !  we recalculate the biggest class(iMaxVal) dependent
+        !  on all the other classes.
+        iMaxVal = MAXLOC( A(m)%GrainClass(:), 1 )    ! index of element with max. value
+        Flag(:)       = .TRUE.
+        Flag(iMaxVal) = .FALSE.
+        A(m)%GrainClass(iMaxVal) = 1.D0 - SUM( A(m)%GrainClass(:)    ! recalculate class(iMaxVal)
+     &                                            ,  MASK=Flag(:) )
+!
       ENDDO
+      !                                                                |
+      !----------------------------------------------------------------+
 !
       !----------------------------------------------------------------+
       !>    Check if in the Action file a Field is                     |
@@ -448,6 +478,8 @@
      &, m, SRname, ipid )
       !                                                                |
       !----------------------------------------------------------------+
+!
+      DEALLOCATE( Flag )
 !
 !      dbug WRITE(6,*)'?>-------  SR ReadDigActions End -----------'
       RETURN

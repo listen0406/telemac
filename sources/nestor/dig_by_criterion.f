@@ -67,10 +67,10 @@
 !
       IF( .NOT. ALLOCATED(layCL) ) ALLOCATE(  layCL( nGrainClass ))
       IF( .NOT. ALLOCATED(heapCL)) ALLOCATE( heapCL( nGrainClass ))
-      !__________________________________________________________
-      !                                                         /
-      !                                   Dig_by_Criterion     /
-      IF( A%FirstTimeActive )  THEN  !________________________/
+      !_____________________________________________________________
+      !                                                           __|
+      !                                   Dig_by_Criterion     __|
+      IF( A%FirstTimeActive )  THEN  !________________________|
         A%State = 1     ! 1 = Action currently active
 !
 !
@@ -78,7 +78,7 @@
         F%km(:) = 1234.5D0
         ALLOCATE( F%NodeToDig( F%nNodes ), stat=status)
         F%NodeToDig(:) = .FALSE. ! initialisation
-
+        
         IF( .NOT. ASSOCIATED( F%refZ ) ) THEN
           ALLOCATE( F%refZ( F%nNodes ), stat=status)
           F%refZ(:) = 1234.5D0
@@ -129,11 +129,10 @@
           A%DigVolume  = P_DSUM( A%DigVolume )
         ENDIF
 !
-!
-        SELECT CASE( A%DumpMode )
-          CASE( 20 )
-            CALL Dump_by_Rate ( A, dt_ts, dzCL_sis )
-          CASE( 21 )
+        SELECT CASE( A%DumpMode )                    !> The value of  A%MaxDump_dz_ts  is needed 
+          CASE( 20 )                                 !  by the InfoMessage-routine. It will be 
+            CALL Dump_by_Rate ( A, dt_ts, dzCL_sis ) !  calculated in one of the Dump-routines.
+          CASE( 21 ) 
             CALL Dump_by_Rate_Planar( A, dt_ts, z_sis, dzCL_sis, m )
           CASE DEFAULT
         END SELECT
@@ -144,7 +143,7 @@
 !
 !       WRITE(6,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
         WRITE(U,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
-     &   "Xdig_T  ","TimeStart       ","time           "
+     &   ,"Xdig_T  ","TimeStart       ","time           "
      &   ,"dig volume         ","node    ","km      "
      &   ,"x-coordinate    ","y-coordinate  ","area name"
 
@@ -155,10 +154,10 @@
         A%InputDigField = 0.0D0
 !
         A%FirstTimeActive = .FALSE.
-!             _______________________________________________
-      ENDIF  ! FirstTimeActive                                \
-      !                                   Dig_by_Criterion     \
-      !_________________________________________________________\
+!             ________________________________________________
+      ENDIF  ! FirstTimeActive                                |__
+      !                                   Dig_by_Criterion       |__
+      !_____________________________________________________________|
 !
 !
 !       !> Before digging we calc. the amount of sediment that was
@@ -169,7 +168,7 @@
         !  internal order of execution), then it will
         !  appear here as sumInput_ts too.
         sumInput_ts = 0.0D0
-        DO iCL=1, nGrainClass    !  Only nodes with
+        DO iCL=1, nGrainClass    !  Only nodes with 
           DO i=1, F%nNodes       !  NodeToDig is TRUE are included for it.
             iMesh = F%Node(i)    !> mesh index of field node
             IF( F%NodeToDig(i) ) THEN
@@ -271,6 +270,8 @@
       ENDIF
 !
       F%nNodeToDig = F%nNodeToDig - nLessNodesToDig
+
+      A%nNodeToDig = F%nNodeToDig    !> because A%nNodeToDig is used in the dumping routines
 !
       A%InputDigField = A%InputDigField + sumInput_ts
 !
@@ -281,7 +282,7 @@
 !
       heap = SUM( heapCL(:) )  ! Total volume of dug material at current time step
 !
-      ! Add per class   volume of dug material and old DumpVolume
+      ! Add per class   volume of dug material and old DumpVolume 
       heapCL(:) = heapCL(:) + A%GrainClass(:) * A%DumpVolume
                               !............................!--- convert fraction to volume
 !
@@ -342,7 +343,7 @@
         ELSE
           A%State           = 9     ! 9 = for ever inactive
           CALL InfoMessage( A, m, time )
-
+          
         ENDIF
 !
         DEALLOCATE( F%refZ )

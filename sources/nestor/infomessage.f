@@ -190,18 +190,21 @@
        WRITE(U,*)'?>        during the last      '
        WRITE(U,*)'?>        maitenance period    '
        WRITE(U,*)'?>        dug volume [m**3]  : ',A%SumDiged !A%MovedVolume
+       IF(A%FieldDumpID > 0) THEN
+       WRITE(U,*)'?>                             '
+       WRITE(U,*)'?>        dumped vol [m**3]  : ',A%SumDumped
+       WRITE(U,*)'?>                             '
+       ENDIF
        WRITE(U,*)'?> sediment that was carried   '
        WRITE(U,*)'?> through sediment transport  '
        WRITE(U,*)'?> into the active dig nodes   '
-       WRITE(U,*)'?> while digging  [m**3]     : ',A%InputDigField
+       WRITE(U,*)'?> while digging     [m**3]  : ',A%InputDigField
        IF(A%FieldDumpID > 0) THEN
        WRITE(U,*)'?>                             '
-       WRITE(U,*)'?>        dumped volume      : ',A%SumDumped
-!      WRITE(U,*)'?>                             '
        WRITE(U,*)'?> sediment that was carried   '
        WRITE(U,*)'?> through sediment transport  '
        WRITE(U,*)'?> into the active dump nodes  '
-       WRITE(U,*)'?> while dumping  [m**3]     : ',A%InputDumpField
+       WRITE(U,*)'?> while dumping     [m**3]  : ',A%InputDumpField
        ENDIF
 !
       ELSEIF ( A%State == 9 ) THEN
@@ -218,18 +221,22 @@
        WRITE(U,*)'?>                             '
        WRITE(U,*)'?>        during the last      '
        WRITE(U,*)'?>        maitenance period    '
-       WRITE(U,*)'?>        dug volume  [m**3] : ',A%SumDiged !A%MovedVolume
+       WRITE(U,*)'?>        dug volume [m**3]  : ',A%SumDiged !A%MovedVolume
+       IF(A%FieldDumpID > 0) THEN
+       WRITE(U,*)'?>                             '
+       WRITE(U,*)'?>        dumped vol [m**3]  : ',A%SumDumped
+       WRITE(U,*)'?>                             '
+       ENDIF
        WRITE(U,*)'?> sediment that was carried   '
        WRITE(U,*)'?> through sediment transport  '
        WRITE(U,*)'?> into the active dig nodes   '
-       WRITE(U,*)'?> while digging  [m**3]     : ',A%InputDigField
+       WRITE(U,*)'?> while digging     [m**3]  : ',A%InputDigField
        IF(A%FieldDumpID > 0) THEN
        WRITE(U,*)'?>                             '
-       WRITE(U,*)'?>        dumped volume      : ',A%SumDumped
        WRITE(U,*)'?> sediment that was carried   '
        WRITE(U,*)'?> through sediment transport  '
        WRITE(U,*)'?> into the active dump nodes  '
-       WRITE(U,*)'?> while dumping  [m**3]     : ',A%InputDumpField
+       WRITE(U,*)'?> while dumping     [m**3]  : ',A%InputDumpField
        ENDIF
 !
        WRITE(U,*)'?>                             '
@@ -242,7 +249,6 @@
       IF( A%State == 1 ) THEN                                          ! 1 = Action currently active)
        WRITE(U,'(" ?>          action number    : ",I3)') m
        WRITE(U,*)'?>'
-      !WRITE(U,'(" ?>          start action     : ",A)')A%ActionTypeStr
        WRITE(U,'(" ?>        ",A," action     : ",A)')c_sta
      &                                                , A%ActionTypeStr
        WRITE(U,*)'?>  nominal start time  [s]  : ',A%TimeStart
@@ -273,12 +279,13 @@
       IF( A%State == 1 ) THEN                                          ! 1 = Action currently active)
        WRITE(U,'(" ?>          action number    : ",I3)') m
        WRITE(U,*)'?>'
-      !WRITE(U,'(" ?>          start action     : ",A)')A%ActionTypeStr
        WRITE(U,'(" ?>        ",A," action     : ",A)')c_sta
      &                                                , A%ActionTypeStr
        WRITE(U,*)'?>  nominal start time  [s]  : ',A%TimeStart
        WRITE(U,*)'?>          start time  [s]  : ',time
        WRITE(U,'(" ?>          FieldDump        : ",A)')A%FieldDump
+       WRITE(U,*)'?> max dz per time step [m]  : ',A%MaxDump_dz_ts
+
       ENDIF
 !
       IF( A%State == 9 ) THEN                                          ! 9 = for ever inactive

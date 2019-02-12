@@ -44,10 +44,10 @@
       SRname%s = "Dump_by_Rate_Planar" ! subroutine name
 !
       n = A%FieldDumpID
-      !__________________________________________________________
-      !                                                         /
-      !                                Dump_by_Rate_Planar     /
-      IF( A%FirstTimeActive )  THEN  !________________________/
+      !_____________________________________________________________
+      !                                                           __|
+      !                                  Dump_by_Rate_Planar   __|
+      IF( A%FirstTimeActive )  THEN  !________________________|
 !
         ALLOCATE( F(n)%Z( F(n)%nNodes ), stat=status)
         F(n)%Z(:) = z_sis( F(n)%Node(:) ) !>  F(n)%Node(i)= mesh index of field node
@@ -95,10 +95,11 @@
 !
         !IF( A%Solo ) A%FirstTimeActive = .FALSE. is set by the calling dig action (Dump_by_Rate_Planar is never solo)
 !
-!             _______________________________________________
-      ENDIF  !(FirstTimeActive )                              \
-      !                                Dump_by_Rate_Planar     \
-      !_________________________________________________________\
+!             ________________________________________________
+      ENDIF  ! FirstTimeActive                                |__
+      !                                Dump_by_Rate_Planar       |__
+      !_____________________________________________________________|
+!
 !
 !
 !

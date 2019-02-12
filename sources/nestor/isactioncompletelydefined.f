@@ -49,23 +49,16 @@
             str = "DigVolume"
             GOTO 123
           ENDIF
-          IF(      A%DigPlanar                        !> only if DigPlanar = true
-     &       .AND. A%ReferenceLevel(1:1) == "-"       !  we need a ReferenzLevel file
-     &       .AND. A%ReferenceLevel(2:2) == "1" )THEN !  the default name string = "-1aaaa"
-            str = "ReferenceLevel"
+          IF(      A%DigPlanar                               !> only if DumpPlanar = true
+     &       .AND. A%ReferenceLevel(1:6) == "-1aaaa" )THEN   !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
             GOTO 123
           ENDIF
 !
           IF( A%FieldDumpID  > 0  )THEN  ! dumping is ordered
-!            IF(    ( A%DumpPlanar .EQV. .FALSE. )
-!     &         .AND. A%DumpRate     <   0.0D0     )THEN
-!              str = "DumpRate"
-!              GOTO 123
-!            ENDIF
-            IF(      A%DumpPlanar                       !> only if DumpPlanar = true
-     &         .AND. A%ReferenceLevel(1:1) == "-"       !  we need a ReferenzLevel file
-     &         .AND. A%ReferenceLevel(2:2) == "1" )THEN !  the default name string = "-1aaaa"
-              str = "ReferenceLevel"
+            IF(      A%DumpPlanar                              !> only if DumpPlanar = true
+     &         .AND. A%ReferenceLevel(1:6) == "-1aaaa" )THEN   !> we need a type of reference level
+              str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
               GOTO 123
             ENDIF
           ENDIF   ! dumping is ordered  in this context
@@ -97,14 +90,9 @@
      &      ,"                 Remove the Keyword !           "
      &      ,"occured in Action: ", m, SRname, ipid      )
           ENDIF
-         !IF( A%DumpRate     < 0.0D0   )THEN
-         !  str = "DumpRate"
-         !  GOTO 123
-         !ENDIF
-          IF(      A%DumpPlanar                       !> only if DumpPlanar = true
-     &       .AND. A%ReferenceLevel(1:1) == "-"       !  we need a ReferenzLevel file
-     &       .AND. A%ReferenceLevel(2:2) == "1" )THEN !  the default name string = "-1aaaa"
-            str = "ReferenceLevel"
+          IF(      A%DumpPlanar                              !> only if DumpPlanar = true
+     &       .AND. A%ReferenceLevel(1:6) == "-1aaaa" )THEN   !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
             GOTO 123
           ENDIF
 !
@@ -145,9 +133,8 @@
             str = "MinVolumeRadius"
             GOTO 123
           ENDIF
-          IF(      A%ReferenceLevel(1:1) == "-"         !  we need a ReferenceLevel file
-     &       .AND. A%ReferenceLevel(2:2) == "1" )THEN   !  the default name string = "-1aaaa"
-            str = "ReferenceLevel"
+          IF( A%ReferenceLevel(1:6) == "-1aaaa"   )THEN      !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
             GOTO 123
           ENDIF
           IF(       A%FieldDumpID  > 0                 !> the dug material will be dumped
@@ -174,15 +161,13 @@
          !  GOTO 123
          !ENDIF
 !
-!
        CASE( 5 )    !------------- Save_water_level ---------------------
           IF( A%TimeStart    < -10.0D32)THEN
             str = "TimeStart"
             GOTO 123
           ENDIF
-          IF(      A%ReferenceLevel(1:1) == "-"         !  we need a type of reference level
-     &       .AND. A%ReferenceLevel(2:2) == "1" )THEN   !  the default name string = "-1aaaa"
-            str = "ReferenceLevel"
+          IF( A%ReferenceLevel(1:6) == "-1aaaa"   )THEN      !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
             GOTO 123
           ENDIF
           !IF( A%TimeEnd      < -10.0D32)THEN
@@ -191,6 +176,10 @@
           !ENDIF
 !
        CASE( 6 )    !------------- Backfill_to_level -------------------
+          IF( A%ReferenceLevel(1:6) == "-1aaaa"   )THEN      !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
+            GOTO 123
+          ENDIF
           IF( A%TimeEnd      < -10.0D32)THEN
             str = "TimeEnd"
             GOTO 123
@@ -207,10 +196,10 @@
             str = "CritDepth"
             GOTO 123
           ENDIF
-           IF( A%DumpRate     < 0.0D0   )THEN
-            str = "DumpRate"
-            GOTO 123
-          ENDIF
+         !IF( A%DumpRate     < 0.0D0   )THEN
+         !  str = "DumpRate"
+         !  GOTO 123
+         !ENDIF
 !
 !
 !

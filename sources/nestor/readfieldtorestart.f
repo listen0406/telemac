@@ -25,7 +25,8 @@
 !
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
-      INTEGER :: n, j, fu  ! fu: file unit
+      INTEGER :: n, j, fu, ilc  ! fu: file unit
+      
       INTEGER :: partition
       CHARACTER (128) :: zeile
       REAL (KIND=R8)  ::  time          !  time [s]
@@ -111,44 +112,51 @@
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
              IF(.NOT. ALLOCATED( F(n)%Z) )
      &                 ALLOCATE( F(n)%Z( F(n)%nNodes ))
-             Read(fu,*)  F(n)%Z(:)
+!            Read(fu,*)  F(n)%Z(:)
+             Read(fu,*) (F(n)%Z(ilc), ilc=1, F(n)%nNodes)
              CYCLE
            CASE( '___Z0' ) !---------------------------------------- ! new Jan 2018
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
              IF(.NOT. ALLOCATED( F(n)%Z0) )                          ! new Jan 2018
      &                 ALLOCATE( F(n)%Z0( F(n)%nNodes ))             ! new Jan 2018
-             Read(fu,*)  F(n)%Z0(:)                                  ! new Jan 2018
+!            Read(fu,*)  F(n)%Z0(:)                                  ! new Jan 2018
+             Read(fu,*) (F(n)%Z0(ilc), ilc=1, F(n)%nNodes)
              CYCLE                                                   ! new Jan 2018
            CASE( '___dZ' ) !----------------------------------------
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
              IF(.NOT. ALLOCATED( F(n)%dZ) )
      &                 ALLOCATE( F(n)%dZ( F(n)%nNodes ))
-             Read(fu,*)  F(n)%dZ(:)
+!            Read(fu,*)  F(n)%dZ(:)
+             Read(fu,*) (F(n)%dZ(ilc), ilc=1, F(n)%nNodes)
              CYCLE
            CASE( '_refZ' ) !----------------------------------------
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
              IF(.NOT.ASSOCIATED( F(n)%refZ) )
      &                 ALLOCATE( F(n)%refZ( F(n)%nNodes ))
-             Read(fu,*)  F(n)%refZ(:)
+!            Read(fu,*)  F(n)%refZ(:)
+             Read(fu,*) (F(n)%refZ(ilc), ilc=1, F(n)%nNodes)
              F(n)%targZ => F(n)%refZ(:)
              CYCLE
            CASE( '___km' ) !----------------------------------------
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
              IF(.NOT. ALLOCATED( F(n)%km) )
      &                 ALLOCATE( F(n)%km( F(n)%nNodes ))
-             Read(fu,*)  F(n)%km(:)
+!            Read(fu,*)  F(n)%km(:)
+             Read(fu,*) (F(n)%km(ilc), ilc=1, F(n)%nNodes)
              CYCLE
            CASE( 'ToDig' ) !----------------------------------------
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
              IF(.NOT. ALLOCATED( F(n)%NodeToDig) )
      &                 ALLOCATE( F(n)%NodeToDig( F(n)%nNodes ))
-             Read(fu,*)  F(n)%NodeToDig(:)
+!            Read(fu,*)  F(n)%NodeToDig(:)
+             Read(fu,*) (F(n)%NodeToDig(ilc), ilc=1, F(n)%nNodes)
              CYCLE
            CASE( 'ToDum' ) !---------------------------------------- ! new Jan 2018
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
              IF(.NOT. ALLOCATED( F(n)%NodeToDump) )                  ! new Jan 2018
      &                 ALLOCATE( F(n)%NodeToDump( F(n)%nNodes ))     ! new Jan 2018
-             Read(fu,*)  F(n)%NodeToDump(:)                          ! new Jan 2018
+!            Read(fu,*)  F(n)%NodeToDump(:)                          ! new Jan 2018
+             Read(fu,*) (F(n)%NodeToDump(ilc), ilc=1, F(n)%nNodes)
              CYCLE                                                   ! new Jan 2018
            CASE DEFAULT    !----------------------------------------
 !            write(6,*)'case:   DEFAULT'    ! debug
@@ -168,17 +176,20 @@
           CASE( 'WLev1' ) !----------------------------------------   ! new Jan 2018
             IF(.NOT. ALLOCATED( waterLevel_saved_1) )                 ! new Jan 2018
      &                ALLOCATE( waterLevel_saved_1( npoin ))          ! new Jan 2018
-            Read(fu,*)  waterLevel_saved_1(:)                         ! new Jan 2018
+!           Read(fu,*)  waterLevel_saved_1(:)                         ! new Jan 2018
+            Read(fu,*) (waterLevel_saved_1(ilc), ilc=1, npoin)
             CYCLE                                                     ! new Jan 2018
           CASE( 'WLev2' ) !----------------------------------------   ! new Jan 2018
             IF(.NOT. ALLOCATED( waterLevel_saved_2) )                 ! new Jan 2018
      &                ALLOCATE( waterLevel_saved_2( npoin ))          ! new Jan 2018
-            Read(fu,*)  waterLevel_saved_2(:)                         ! new Jan 2018
+!           Read(fu,*)  waterLevel_saved_2(:)                         ! new Jan 2018
+            Read(fu,*) (waterLevel_saved_2(ilc), ilc=1, npoin)
             CYCLE                                                     ! new Jan 2018
           CASE( 'WLev3' ) !----------------------------------------   ! new Jan 2018
             IF(.NOT. ALLOCATED( waterLevel_saved_3) )                 ! new Jan 2018
      &                ALLOCATE( waterLevel_saved_3( npoin ))          ! new Jan 2018
-            Read(fu,*)  waterLevel_saved_3(:)                         ! new Jan 2018
+!           Read(fu,*)  waterLevel_saved_3(:)                         ! new Jan 2018
+            Read(fu,*) (waterLevel_saved_3(ilc), ilc=1, npoin)
             CYCLE                                                     ! new Jan 2018
           CASE( 'W-END' ) !----------------------------------------   ! new Jan 2018
             EXIT                                                      ! new Jan 2018
