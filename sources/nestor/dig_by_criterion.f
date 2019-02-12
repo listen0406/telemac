@@ -143,7 +143,7 @@
 !
 !       WRITE(6,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
         WRITE(U,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
-     &   ,"Xdig_T  ","TimeStart       ","time           "
+     &    "Xdig_T  ","TimeStart       ","time           "
      &   ,"dig volume         ","node    ","km      "
      &   ,"x-coordinate    ","y-coordinate  ","area name"
 
