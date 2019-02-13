@@ -2,8 +2,8 @@
                      SUBROUTINE QVEG
 !                    ***************
 !
-     &( TSTOT , TSDER , F , VARIAN , DEPTH, FMOY ,
-     &  XKMOY , NF    , NPLAN  , NPOIN2   )
+     & ( TSTOT , TSDER , F , VARIAN , FMOY , XKMOY , NF    , NPLAN  ,
+     &   NPOIN2   )
 !
 !***********************************************************************
 ! TOMAWAC   V7P0
@@ -30,7 +30,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI, DEPTH
 !
       USE INTERFACE_TOMAWAC, EX_QVEG => QVEG
       IMPLICIT NONE
@@ -39,10 +39,9 @@
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2),VARIAN(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2),FMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF),FMOY(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

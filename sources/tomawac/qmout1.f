@@ -2,7 +2,7 @@
                      SUBROUTINE QMOUT1
 !                    *****************
 !
-     &( TSTOT , TSDER , F     , XK    , ENRJ  , FREQ  , FMOY  , XKMOY ,
+     &( TSTOT , TSDER , F     , XK    , ENRJ  , FMOY  , XKMOY ,
      &  NF  , NPLAN , NPOIN2, TAUX1   )
 !
 !***********************************************************************
@@ -45,7 +45,6 @@
 !| ENRJ           |-->| SPECTRUM VARIANCE
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FMOY           |-->| MEAN SPECTRAL FRQUENCY FMOY
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
@@ -58,7 +57,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT1,CMOUT2,
-     &                                 PROINF
+     &                                 PROINF, FREQ
                      
 ! Variables in TOMAWAC MODULE
 ! CMOUT1         WHITE CAPPING DISSIPATION COEFFICIENT
@@ -71,8 +70,7 @@
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2),ENRJ(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),FMOY(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2),FMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)

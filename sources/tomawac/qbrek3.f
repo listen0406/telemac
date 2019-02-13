@@ -2,8 +2,7 @@
                      SUBROUTINE QBREK3
 !                    *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, DEPTH ,  NF    , NPLAN,
-     &  NPOIN2)
+     &( TSTOT , F     , FCAR  , VARIAN, NF    , NPLAN, NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -53,16 +52,15 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : PISUR2, DEUPI, ALFARO, GAMARO,
-     &  GAM2RO, IEXPRO, IDISRO
+     &  GAM2RO, IEXPRO, IDISRO, DEPTH
       USE INTERFACE_TOMAWAC, EX_QBREK3 => QBREK3
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::  NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: DEPTH(NPOIN2), FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2), FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
 !
 !.....LOCAL VARIABLES

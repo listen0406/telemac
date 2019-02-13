@@ -465,15 +465,11 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
         IREC = (LT - GRADEB)/GRAPRD
         IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
-          CALL ECRSPE(TSTOT, TETA,  NPLAN, FREQ,  NF, NF, NPOIN2, AT,
-     &                IREC,  TSDER, NOLEO, NPLEO, LULEO, FMTLEO, NAMLEO,
-     &                DEBRES,TITCAS,DATE,  TIME, MESH%KNOLG%I, 
-     &                MESH, LUSPE, NAMSPE)
+          CALL ECRSPE(TSTOT, NPLAN, NF, NPOIN2, IREC,  TSDER, NOLEO,
+     &                NPLEO, DEBRES,DATE,  TIME, MESH%KNOLG%I, MESH)
         ELSE
-          CALL ECRSPE(F,     TETA,  NPLAN, FREQ, NF, NF, NPOIN2, AT,
-     &                IREC,  TSDER, NOLEO, NPLEO,LULEO, FMTLEO, NAMLEO,
-     &                DEBRES,TITCAS,DATE,  TIME, MESH%KNOLG%I,
-     &                MESH,LUSPE, NAMSPE)
+          CALL ECRSPE(F,     NPLAN, NF, NPOIN2, IREC,  TSDER, NOLEO,
+     &                NPLEO, DEBRES,DATE,  TIME, MESH%KNOLG%I, MESH)
         ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRSPE'
 !
@@ -526,8 +522,8 @@
      &      1.D0/MIN(MAX(CPL_WAC_DATA%TPR5_TEL%R(IP),FREQ(1)),FREQ(NF))
           ENDDO
 !         NEAR BED ORBITAL VELOCITY
-          CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK, DEPTH,
-     &                DFREQ, NF, NPOIN2, NPLAN)
+          CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF, NPOIN2,
+     &     NPLAN)
         ENDIF
 !
       ENDIF

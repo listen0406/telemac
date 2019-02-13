@@ -555,7 +555,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QMOUT1'
           CALL QMOUT1
-     &( TSTOT , TSDER , F     , XK    , VARIAN, FREQ  , FMOY  , XKMOY ,
+     &( TSTOT , TSDER , F     , XK    , VARIAN, FMOY  , XKMOY ,
      &  NF    , NPLAN , NPOIN2, TAUX1 )
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QMOUT1'
 !
@@ -563,9 +563,8 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QMOUT2'
           CALL QMOUT2
-     &( TSTOT , TSDER , F     , XK    , VARIAN, FREQ  , FMOY  , XKMOY ,
-     &  USOLD , USNEW , DEPTH ,
-     &  NF    , NPLAN , NPOIN2, TAUX1 , TAUX2 , TAUX5 , TAUX6 )
+     &( TSTOT , TSDER , F     , XK    , VARIAN, FMOY  , XKMOY , USOLD ,
+     &  USNEW , NF    , NPLAN , NPOIN2, TAUX1 , TAUX2 , TAUX5 , TAUX6 )
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QMOUT2'
 !
         ENDIF
@@ -576,8 +575,7 @@
         IF(SFROT.EQ.1.AND..NOT.PROINF) THEN
            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QFROT1'
            CALL QFROT1
-     &( TSTOT , TSDER , F     , XK    , DEPTH , NF    ,
-     &  NPLAN , NPOIN2)
+     &( TSTOT , TSDER , F     , XK    , NF    ,NPLAN , NPOIN2)
            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QFROT1'
         ELSEIF(SFROT.NE.0) THEN
           WRITE(LU,*) 'OPTION FOR BOTTOM FRICTION DISSIPATION'
@@ -839,8 +837,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK1'
           CALL QBREK1
-     & ( TSTOT , F     , TAUX3 , VARIAN, DEPTH , NF    , NPLAN ,
-     &   NPOIN2)
+     & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NPLAN , NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK1'
 !
 !
@@ -851,7 +848,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK2'
           CALL QBREK2
-     & ( TSTOT , F     , TAUX3 , VARIAN, DEPTH , NF    , NPLAN ,
+     & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NPLAN ,
      &   NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK2'
 !
@@ -863,7 +860,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK3'
           CALL QBREK3
-     &( TSTOT , F     , TAUX3 , VARIAN, DEPTH , NF    , NPLAN ,
+     &( TSTOT , F     , TAUX3 , VARIAN, NF    , NPLAN ,
      &  NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK3'
 !
@@ -875,7 +872,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK4'
           CALL QBREK4
-     &( TSTOT , F     ,TAUX3,VARIAN,DEPTH, NF    , NPLAN , NPOIN2)
+     &( TSTOT , F     ,TAUX3,VARIAN, NF    , NPLAN , NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
 !
           ELSEIF(SBREK.NE.0) THEN
@@ -894,15 +891,13 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA1'
             CALL QTRIA1
-     &           ( F     , XK    , FREQ  , DEPTH ,
-     &             NF    , NPLAN , NPOIN2, TSTOT , VARIAN, FMOY  )
+     &( F     , XK    , NF    , NPLAN , NPOIN2, TSTOT , VARIAN, FMOY  )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA1'
 !
           ELSEIF(STRIA.EQ.2) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA2'
             CALL QTRIA2
-     &( F     , XK    , FREQ  , DFREQ , DEPTH , TETA  , SINTET, COSTET ,
-     &  NF    , NPLAN , NPOIN2, TSTOT )
+     &( F     , XK    , NF    , NPLAN , NPOIN2, TSTOT )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA2'
           ENDIF
 !
@@ -912,9 +907,8 @@
           IF(SDSCU.EQ.2) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QDSCUR'
             CALL QDSCUR
-     &( TSTOT , TSDER , F     , CF    , XK    , FREQ  , USOLD , USNEW ,
-     &  DEPTH , PROINF, NF    , NPLAN , NPOIN2,
-     &  TAUX2 ,T3_01%R,T3_02%R)
+     &( TSTOT , TSDER , F     , CF    , XK    , USOLD , USNEW ,
+     &  NF    , NPLAN , NPOIN2, TAUX2 ,T3_01%R,T3_02%R)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QDSCUR'
           ENDIF
 !
@@ -925,8 +919,8 @@
 !
           IF(VEGETATION) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QVEG'
-            CALL QVEG( TSTOT , TSDER , F , VARIAN , DEPTH, FMOY ,
-     &                 XKMOY , NF    , NPLAN  , NPOIN2   )
+            CALL QVEG( TSTOT , TSDER , F , VARIAN , FMOY ,XKMOY , NF,     
+     &                   NPLAN  ,NPOIN2   )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QVEG'
           ENDIF
 !======================================================================

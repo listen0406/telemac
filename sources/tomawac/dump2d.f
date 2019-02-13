@@ -207,8 +207,7 @@
 !
       IF(.NOT.PROINF) THEN
         IF(SORLEO(16)) THEN
-          CALL VITFON(VIFOND,XF1,XK,DEPTH,DFREQ,NF,
-     &                NPOIN2,NPLAN)
+          CALL VITFON(VIFOND,XF1, XK, NF, NPOIN2, NPLAN)
         ENDIF
       ENDIF
 !

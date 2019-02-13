@@ -2,8 +2,7 @@
                         FUNCTION COUPLE
 !                       ***************
 !
-     &( XK1   , YK1   , XK2   , YK2   , XK3   , YK3   , XK4   , YK4   ,
-     &  GRAVIT, PI    )
+     &( XK1   , YK1   , XK2   , YK2   , XK3   , YK3   , XK4   , YK4   )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                 14/06/2011
@@ -24,7 +23,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| XK1, YK1       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)
 !| XK2, YK2       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)
 !| XK3, YK3       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)
@@ -32,13 +30,13 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_COUPLE => COUPLE
+      USE DECLARATIONS_TOMAWAC, ONLY : PI, GRAVIT                   
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """""""""""""""""""""
       DOUBLE PRECISION, INTENT(IN)    :: XK1   , YK1   , XK2   , YK2
-      DOUBLE PRECISION, INTENT(IN)    :: XK3   , YK3
-      DOUBLE PRECISION, INTENT(IN)    :: XK4   , YK4   , GRAVIT, PI
+      DOUBLE PRECISION, INTENT(IN)    :: XK3   , YK3   , XK4   , YK4
       DOUBLE PRECISION COUPLE
 !
 !.....LOCAL VARIABLES

@@ -2,10 +2,8 @@
                      SUBROUTINE ECRSPE
 !                    *****************
 !
-     &( F     , TETA  , NPLAN , FREQ  , NF    , NK    ,
-     &  NPOIN2, AT    , LT    , AUXIL , NOLEO , NLEO  , NSCO,
-     &  FMTSCO, NAMSCO, DEBRES, TITCAS, DATE  , TIME  , KNOLG , MESH,
-     &  NSPE  , NAMSPE)
+     &( F     , NPLAN , NF    , NPOIN2, LT ,    AUXIL ,
+     &  NOLEO , NLEO  , DEBRES, DATE  , TIME  , KNOLG , MESH)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   15/06/2011
@@ -82,14 +80,10 @@
 !+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
 !| AUXIL          |<->| DIRECTIONAL SPECTRUM WORK TABLE
-!| FMTSCO         |-->| SPECTRUM FILE FORMAT
 !| DATE           |-->| START DATE
 !| DEBRES         |-->| LOGICAL INDICATING THE FIRST TIME STEP TO PRINT
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| INUTIL         |<->| WORK TABLE
 !| ISLEO          |-->| ARRAY OF LOGICAL
 !| KNOLG          |-->| ARRAY LINKING LOCAL TO GLOBAL INDEXES IN PARALL
 !| NF             |-->| NUMBER OF FREQUENCIES
@@ -98,19 +92,14 @@
 !| NOLEO          |-->| INDEX ARRAY OF SPECTRUM PRINTOUT POINTS
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NSCO           |-->| LOGICAL UNIT NUMBER OF THE PUNCTUAL RESULTS FILE
-!| NAMSCO         |-->| NAME OF THE PUNCTUAL RESULTS FILE
-!| TETA           |-->| DISRETIZED DIRECTION
 !| TIME           |-->| START TIME
-!| TITCAS         |-->| TITLE
-!| NAMSPE         |-->| NAME OF THE 1D SPECTRA RESULTS FILE
-!| NSPE           |-->| LOGICAL UNIT NUMBER FOR THE 1D SPECTRA FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
       USE INTERFACE_HERMES
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,STRA31,STRA32
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,STRA31,STRA32, TETA, FREQ,
+     &    TITCAS, AT, LUSPE, NAMSPE, LULEO, FMTLEO, NAMLEO
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
@@ -119,20 +108,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN2,NLEO,NSCO,NF,NK,NPLAN
-      INTEGER, INTENT(IN)             :: KNOLG(*), LT
-      INTEGER, INTENT(IN)             :: NOLEO(NLEO)
+      INTEGER, INTENT(IN)             :: NPOIN2,NLEO,NF,NPLAN, LT
+      INTEGER, INTENT(IN)             :: KNOLG(*),  NOLEO(NLEO)
       INTEGER, INTENT(IN)             :: DATE(3),TIME(3)
-      DOUBLE PRECISION, INTENT(IN)    :: AT
-      DOUBLE PRECISION, INTENT(INOUT) :: AUXIL(NPLAN,NK)
+      DOUBLE PRECISION, INTENT(INOUT) :: AUXIL(NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: TETA(NPLAN),FREQ(NF)
       LOGICAL, INTENT(IN)             :: DEBRES
-      CHARACTER(LEN=72), INTENT(IN)   :: TITCAS
-      CHARACTER(LEN=8) , INTENT(IN)   :: FMTSCO
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)  :: NAMSPE,NAMSCO
-      INTEGER, INTENT(IN)             :: NSPE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -257,9 +239,9 @@
 !         CHARACTERISED BY A TITLE AND NAME OF OUTPUT VARIABLES
 !         CONTAINED IN THE FILE.
 !
-          IF (NAMSCO(1:1).NE.' ') THEN
-            CALL WRITE_HEADER(FMTSCO, ! RESULTS FILE FORMAT
-     &           NSCO,          ! LU FOR RESULTS FILE
+          IF (NAMLEO(1:1).NE.' ') THEN
+            CALL WRITE_HEADER(FMTLEO, ! RESULTS FILE FORMAT
+     &           LULEO,          ! LU FOR RESULTS FILE
      &           TITCAS,        ! TITLE
      &           NLEO,          ! MAX NUMBER OF OUTPUT VARIABLES
      &           TEXTE,         ! NAMES OF OUTPUT VARIABLES
@@ -268,8 +250,8 @@
 !
 !         WRITES THE MESH IN THE OUTPUT FILE
 !
-            CALL WRITE_MESH(FMTSCO, ! RESULTS FILE FORMAT
-     &           NSCO,          ! LU FOR RESULTS FILE
+            CALL WRITE_MESH(FMTLEO, ! RESULTS FILE FORMAT
+     &           LULEO,          ! LU FOR RESULTS FILE
      &           MESHF,
      &           1,             ! NUMBER OF PLANES
      &           DATE,          ! START DATE
@@ -278,12 +260,12 @@
           ENDIF
 !
           IF(NAMSPE(1:1).NE.' ') THEN
-            WRITE(NSPE,'(A1,A72)') '/', TITCAS
-            WRITE(NSPE,'(I3)') NLEO
+            WRITE(LUSPE,'(A1,A72)') '/', TITCAS
+            WRITE(LUSPE,'(I3)') NLEO
             DO ILEO=1,NLEO
-              WRITE(NSPE,'(A32)') TEXTE(ILEO)
+              WRITE(LUSPE,'(A32)') TEXTE(ILEO)
             ENDDO
-            WRITE(NSPE,'(A19)') '0 0 0 0 0 0 0 0 0 0'
+            WRITE(LUSPE,'(A19)') '0 0 0 0 0 0 0 0 0 0'
           ENDIF
           DEALLOCATE(MESHF%TYPELM)
           DEALLOCATE(MESHF%NELEM)
@@ -310,7 +292,7 @@
 !
       IF (NAMSPE(1:1).NE.' ') THEN
         IF(IPID.EQ.0) THEN
-          WRITE(NSPE,1008) AT
+          WRITE(LUSPE,1008) AT
         ENDIF
       ENDIF
 1008  FORMAT('TIME  = ',F13.5)
@@ -347,12 +329,12 @@
 !       2) PROCESSOR 0 READS ALL FILES AND MERGES IN THE FINAL FILE
 !
         IF(IPID.EQ.0) THEN
-          IF (NAMSCO(1:1).NE.' ') THEN
+          IF (NAMLEO(1:1).NE.' ') THEN
             DO ILEO=1,NLEO
               OPEN(ID,FILE=EXTENS(NLEO,ILEO),
      &                FORM='UNFORMATTED',STATUS='OLD')
               CALL LIT(AUXIL,W,IBID,C,NPSPE,'R8',ID,'STD',ISTAT)
-              CALL ADD_DATA(FMTSCO,NSCO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
+              CALL ADD_DATA(FMTLEO,LULEO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
      &                      AUXIL,NPSPE,ISTAT)
               CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
               CLOSE(ID,STATUS='DELETE')
@@ -366,13 +348,13 @@
           ENDIF
           IF (NAMSPE(1:1).NE.' ') THEN
             DO JF=1,NF
-              WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
+              WRITE(LUSPE,'(100(E10.4,2X))') FREQ(JF),
      &             (F_INTF(ILEO,JF),ILEO=1,NLEO)
             ENDDO
           ENDIF
         ENDIF
       ELSE
-        IF (NAMSCO(1:1).NE.' ') THEN
+        IF (NAMLEO(1:1).NE.' ') THEN
           DO ILEO=1,NLEO
             II=NOLEO(ILEO)
             DO JF=1,NF
@@ -380,7 +362,7 @@
                 AUXIL(K,JF)=F(II,K,JF)
               ENDDO
             ENDDO
-            CALL ADD_DATA(FMTSCO,NSCO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
+            CALL ADD_DATA(FMTLEO,LULEO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
      &                    AUXIL,NPSPE,ISTAT)
             CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
           ENDDO
@@ -397,7 +379,7 @@
             ENDDO
           ENDDO
           DO JF=1,NF
-            WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
+            WRITE(LUSPE,'(100(E10.4,2X))') FREQ(JF),
      &            (F_INTF(ILEO,JF),ILEO=1,NLEO)
           ENDDO
         ENDIF

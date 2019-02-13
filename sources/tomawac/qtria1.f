@@ -2,8 +2,7 @@
                      SUBROUTINE QTRIA1
 !                    *****************
 !
-     &( F     , XK    , FREQ  , DEPTH , 
-     &  NF    , NPLAN , NPOIN2, TSTOT , FTOT  , FMOY  )
+     &( F     , XK    , NF    , NPLAN , NPOIN2, TSTOT , FTOT  , FMOY  )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   27/06/2011
@@ -51,7 +50,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA
-     &                , RAISF
+     &                , RAISF, FREQ, DEPTH
 !
       USE INTERFACE_TOMAWAC, EX_QTRIA1 => QTRIA1
       IMPLICIT NONE
@@ -61,7 +60,6 @@
       INTEGER, INTENT(IN)    ::  NF, NPLAN, NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF), DEPTH(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: FTOT(NPOIN2) , FMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
 !

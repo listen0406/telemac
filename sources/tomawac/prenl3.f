@@ -84,8 +84,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-                        USE DECLARATIONS_TOMAWAC
-!                        , ONLY : PI,DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_PRENL3 => PRENL3
@@ -338,11 +337,9 @@
               XK3M = RK3*(C_D0AP*C_GA3P+S_D0AP*S_GA3P)
               YK3M = RK3*(S_D0AP*C_GA3P-C_D0AP*S_GA3P)
               TB_TPM(IQ_OM2,JT1,JF1)=COUPLE
-     &( XK0   , YK0   , XK1   , YK1   , XK2P  , YK2P  , XK3M  , YK3M  ,
-     &  GRAVIT, PI    )
+     &( XK0   , YK0   , XK1   , YK1   , XK2P  , YK2P  , XK3M  , YK3M  )
               TB_TMP(IQ_OM2,JT1,JF1)=COUPLE
-     &( XK0   , YK0   , XK1   , YK1   , XK2M  , YK2M  , XK3P  , YK3P  ,
-     &  GRAVIT, PI    )
+     &( XK0   , YK0   , XK1   , YK1   , XK2M  , YK2M  , XK3P  , YK3P  )
 !
 !.........Computes the multiplicative coefficient for QNL4
               DENO=2.D0*SQRT( (0.5D0*(1.D0+EPSI_A/2.D0)-W2)
@@ -427,11 +424,9 @@
               XK3M = RK3*(C_D0AP*C_GA3P+S_D0AP*S_GA3P)
               YK3M = RK3*(S_D0AP*C_GA3P-C_D0AP*S_GA3P)
               TB_TPM(IQ_OM2,JT1,JF1)=COUPLE
-     &( XK0   , YK0   , XK1   , YK1   , XK2P  , YK2P  , XK3M  , YK3M  ,
-     &  GRAVIT, PI    )
+     &( XK0   , YK0   , XK1   , YK1   , XK2P  , YK2P  , XK3M  , YK3M  )
               TB_TMP(IQ_OM2,JT1,JF1)=COUPLE
-     &( XK0   , YK0   , XK1   , YK1   , XK2M  , YK2M  , XK3P  , YK3P  ,
-     &  GRAVIT, PI    )
+     &( XK0   , YK0   , XK1   , YK1   , XK2M  , YK2M  , XK3P  , YK3P  )
 !
 !.........Computes the multiplicative coefficient for QNL4
               DENO=2.D0*SQRT( (0.5D0*(1.D0+EPSI_A/2.D0)-W2)

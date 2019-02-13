@@ -2,7 +2,7 @@
                      SUBROUTINE VITFON
 !                    *****************
 !
-     &(UWBM,F, XK , DEPTH , DFREQ , NF    , NPOIN2, NPLAN )
+     &(VIFOND, F, XK , NF    , NPOIN2, NPLAN )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   29/06/2011
@@ -45,7 +45,7 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, DFREQ, DEPTH
 !
       USE INTERFACE_TOMAWAC, EX_VITFON => VITFON
       IMPLICIT NONE
@@ -53,10 +53,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(INOUT) :: UWBM(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2),DFREQ(NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: VIFOND(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -68,7 +67,7 @@
       DTETAR=DEUPI/FLOAT(NPLAN)
 !
       DO IP = 1,NPOIN2
-        UWBM(IP) = 0.D0
+        VIFOND(IP) = 0.D0
 !
 !     SUMS UP THE DISCRETISED PART OF THE SPECTRUM
 !
@@ -77,12 +76,12 @@
            DEUKD = MIN(2.D0*DEPTH(IP)*XK(IP,JF),7.D2)
            BETAA = COEF*XK(IP,JF)/SINH(DEUKD)
            DO JP = 1,NPLAN
-              UWBM(IP) = UWBM(IP) + F(IP,JP,JF)*BETAA
+              VIFOND(IP) = VIFOND(IP) + F(IP,JP,JF)*BETAA
            ENDDO
         ENDDO
 !
-        IF (UWBM(IP).GE.0) THEN
-          UWBM(IP) = SQRT(UWBM(IP))
+        IF (VIFOND(IP).GE.0) THEN
+          VIFOND(IP) = SQRT(VIFOND(IP))
         ELSE
           WRITE(*,*) 'VITESSE NEGATIVE'
           CALL PLANTE(0)

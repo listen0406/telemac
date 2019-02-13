@@ -2,9 +2,8 @@
                         SUBROUTINE QMOUT2
 !                       *****************
 !
-     &( TSTOT , TSDER , F     , XK    , ENRJ  , FREQ  , FMOY  , XKMOY ,
-     &  USOLD , USNEW , DEPTH , 
-     &  NF    , NPLAN , NPOIN2, TAUX1 ,F_INT  , BETOTO, BETOTN)
+     &( TSTOT , TSDER , F     , XK    , ENRJ  , FMOY  , XKMOY , USOLD ,  
+     &  USNEW , NF    , NPLAN , NPOIN2, TAUX1 ,F_INT  , BETOTO, BETOTN)
 !
 !**********************************************************************
 ! TOMAWAC   V6P3                                  23/06/2011
@@ -36,17 +35,14 @@
 !| BETA           |<->| WORK TABLE
 !| BETOTN         |<->| WORK TABLE
 !| BETOTO         |<->| WORK TABLE
-!| DEPTH          |-->| WATER DEPTH
 !| ENRJ           |-->| SPECTRUM VARIANCE
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FMOY           |-->| MEAN SPECTRAL FRQUENCY FMOY
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !| XKMOY          |-->| AVERAGE WAVE NUMBER
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| TAUX1          |<->| WORK TABLE
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |-->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
@@ -69,7 +65,7 @@
 !                                    IS EQUAL TO 0
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT3,CMOUT4, 
-     &                                 CMOUT5, CMOUT6, CIMPLI, PROINF                   
+     &                       CMOUT5, CMOUT6, CIMPLI, PROINF, DEPTH, FREQ                   
 ! Variables in TOMAWAC MODULE
 ! CMOUT3         WESTHUYSEN WHITE CAPPING DISSIPATION COEFFICIENT
 ! CMOUT4         WESTHUYSEN SATURATION THRES. FOR THE DISSIPATION
@@ -86,7 +82,6 @@
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: USNEW(NPOIN2),USOLD(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),DEPTH(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: FMOY(NPOIN2),XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: ENRJ(NPOIN2),XKMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: F_INT(NPOIN2),TAUX1(NPOIN2)

@@ -2,9 +2,8 @@
                         SUBROUTINE QDSCUR
 !                       *****************
 !
-     &( TSTOT , TSDER , F     , CF    , XK    , FREQ  , USOLD , USNEW ,
-     &  DEPTH , PROINF, NF    , NPLAN , NPOIN2, 
-     &  F_INT  , BETOTO, BETOTN)
+     &( TSTOT , TSDER , F     , CF    , XK    , USOLD , USNEW ,
+     &  NF    , NPLAN , NPOIN2, F_INT , BETOTO, BETOTN)
 !
 !**********************************************************************
 ! TOMAWAC   V7P0                                 30/07/2014
@@ -27,14 +26,11 @@
 !| BETOTO         |<->| WORK TABLE
 !| F_INT          |<->| WORK TABLE
 !| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
-!| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |-->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
@@ -51,7 +47,7 @@
 !                                    IS EQUAL TO 1.75*10^(-3)
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,CMOUT4, CDSCUR,
-     &                       CIMPLI
+     &                       CIMPLI, FREQ, DEPTH, PROINF
 ! FROM TOMAWAC MODULE      
 ! CIMPLI         IMPLICITATION COEFFICIENT FOR SOURCE TERM INTEG.
 !
@@ -64,7 +60,6 @@
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: USNEW(NPOIN2),USOLD(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),DEPTH(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: F_INT(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: BETOTO(NPOIN2,NPLAN)
@@ -73,7 +68,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN2,NPLAN,NF)
-      LOGICAL, INTENT(IN)             :: PROINF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

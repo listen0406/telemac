@@ -2,8 +2,7 @@
                      SUBROUTINE QBREK4
 !                    *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, DEPTH , NF    , NPLAN ,
-     &  NPOIN2)
+     &( TSTOT , F     , FCAR  , VARIAN, NF    , NPLAN , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -52,16 +51,15 @@
 !| VARIAN         |-->| SPECTRUM VARIANCE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT, DEPTH
       USE INTERFACE_TOMAWAC, EX_QBREK4 => QBREK4
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::          NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: DEPTH(NPOIN2),FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2),FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
 !
 !.....LOCAL VARIABLES

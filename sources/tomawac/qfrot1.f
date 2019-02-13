@@ -2,8 +2,7 @@
                      SUBROUTINE QFROT1
 !                    *****************
 !
-     &( TSTOT , TSDER , F     , XK    , DEPTH , NF    ,
-     &  NPLAN , NPOIN2)
+     &( TSTOT , TSDER , F     , XK    , NF    , NPLAN , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -60,14 +59,14 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, CFROT1
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, CFROT1, DEPTH
       USE INTERFACE_TOMAWAC, EX_QFROT1 => QFROT1
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  NF , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2), XK(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)

@@ -2,7 +2,7 @@
                      SUBROUTINE QTRIA2
 !                    *****************
 !
-     &( F     , XK    , FREQ  , DFREQ , DEPTH , TETA  , SINTET, COSTET ,
+     &( F     , XK    ,
      &  NF    , NPLAN , NPOIN2, TSTOT )
 !
 !***********************************************************************
@@ -36,24 +36,18 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COSTET         |-->| COSINE OF TETA ANGLE
-!| DEPTH          |-->| WATER DEPTH
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
 !| F              |-->| DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, QINDI,BDISPB,
-     &               BDSSPB, KSPB, NBD, RAISF
-!
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, FREQ  , DFREQ , 
+     &                          DEPTH , TETA  , SINTET, COSTET ,  RAISF,
+     &                          QINDI,BDISPB,BDSSPB, KSPB, NBD
+!     
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_QTRIA2 => QTRIA2
       IMPLICIT NONE
@@ -64,10 +58,6 @@
       INTEGER, INTENT(IN)    ::  NF, NPLAN, NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: DFREQ(NF), FREQ(NF)
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: TETA(NPLAN), SINTET(NPLAN)
-      DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
 !.....VARIABLES FROM MODULE TOMAWAC 
 !     """""""""""""""""""""""""""""

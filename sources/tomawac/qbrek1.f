@@ -2,8 +2,7 @@
                      SUBROUTINE QBREK1
 !                    *****************
 !
-     & ( TSTOT , F     , FCAR  , VARIAN, DEPTH , NF    , NPLAN ,
-     &   NPOIN2)
+     & ( TSTOT , F     , FCAR  , VARIAN, NF    , NPLAN , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -48,7 +47,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALFABJ         |-->| COEFFICIENT ALPHA OF BJ MODEL
-!| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FCAR           |-->| CHARACTERISTIC FREQUENCY
 !| GAMBJ1         |-->| GAMMA1 CONSTANT OF WAVE BREAKING BJ MODEL
@@ -64,7 +62,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : ALFABJ, GAMBJ1, GAMBJ2, IQBBJ,
-     &                 IHMBJ 
+     &                 IHMBJ, DEPTH 
 
       USE INTERFACE_TOMAWAC, EX_QBREK1 => QBREK1
       IMPLICIT NONE
@@ -73,8 +71,7 @@
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)            :: NF, NPLAN, NPOIN2
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)   :: DEPTH(NPOIN2),FCAR(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2),FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
 !
 !.....LOCAL VARIABLES
