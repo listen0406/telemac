@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="gouttedo" rank="3" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" bbox_inches='tight'/>
       <data title="gouttedo" author="" contact="www.opentelemac.org" />
@@ -165,9 +162,7 @@
       />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment TODO true ? AT
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <!-- ******************************************************************** -->
    <!-- scalar mode -->
@@ -281,15 +276,9 @@
       <return title="Comparison between concat or not."
          fail="checkval(v27,[1e-12])" />
    </cast>
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
 
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-<!--   <plot1d xref="img/WaterDepthProfile" type="v-section" size="(12;5)" config="together">
-      <layer vars="water depth:line" extract="(0;10)(20;10)" target="vnv_3:T2DRES" time="[0:-1]" />
-   </plot1d>-->
    <plot1d xref="img/InitialElevation" type="v-section" size="(12;5)" config="together">
        <layer vars="water depth:line" extract="(0;10)(20;10)" target="vnv_3:T2DRES" time="[0:0]" />
    </plot1d>

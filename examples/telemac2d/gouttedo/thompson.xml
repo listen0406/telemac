@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="thompson" rank="3" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="thompson" author="" contact="www.opentelemac.org" />
@@ -176,9 +173,7 @@
          projection="3d"
       />
    </deco>
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_th_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_thompson.cas"
@@ -213,8 +208,7 @@
          fail="checkval(v9,[1.E-6])" />
    </cast>
 
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot1d xref="img/WaterDepth_Y10" type="v-section" size="(12;5)" config="together">
       <layer vars="water depth:line" extract="(0;10)(20;10)" target="vnv_th_1:T2DRES" time="[0:-1]"/>
    </plot1d>
@@ -222,8 +216,7 @@
       <layer vars="water depth:line" extract="(0;10)(20;10)" target="vnv_th_1:T2DRES" time="[0]"/>
    </plot1d>
 
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="BAR" >
       <look cmap="gist_ncar" levels="np.arange(2.1,5.0,0.1)" extend="'max'"/>
    </deco>
@@ -264,10 +257,7 @@
 
 
 
-<!-- plot3d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--->
-<!-- Store variables for error computation
--->
+<!-- plot3d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/WaterDepth_t0_3d" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="H_contour_3d_0">
        <layer vars="water depth:map3d" target="vnv_th_1:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>

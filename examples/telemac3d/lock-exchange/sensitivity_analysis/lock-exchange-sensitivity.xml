@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
 <validation xref="lock-exchange-sensitivity" rank="19" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="gist_rainbow" />
       <data title="lock-exchange" author="A.Leroy" contact="www.opentelemac.org" />
@@ -25,9 +22,7 @@
       <look size="(20,5)" roi="(0;0)(30;1.2)" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_lock_CARAC.cas"
@@ -109,8 +104,7 @@
        title="lock-exchange hydrostatic"
    />
 
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="../img/lock-exchange_CARAC" type="v-section" config="oneofall" time="[-1]" deco="PlotVert1">
       <layer vars="salinity:map" extract="(0;1)(30;1)" target="vnv_1:T3DRES" />
    </plot2d>
