@@ -471,7 +471,6 @@ class HermesFile(object):
                                                 tbor,
                                                 atbor,
                                                 btbor,
-                                                nbor,
                                                 nptfr)
         if ierr != 0:
             raise TelemacException(\

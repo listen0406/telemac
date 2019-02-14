@@ -2,8 +2,8 @@
                      SUBROUTINE SUSPENSION_SANDFLOW
 !                    ***************************************
 !
-     &  (FDM, FD90, TAUP, NPOIN, GRAV,
-     &   XMVE, XMVS, ZERO, AC, CSTAEQ,ZREF,HN,U2D,V2D,CSRATIO)
+     &  (FDM, FD90, NPOIN, GRAV,
+     &   XMVE, XMVS, ZERO, CSTAEQ,HN,U2D,V2D,CSRATIO)
 !
 !***********************************************************************
 ! SISYPHE
@@ -41,10 +41,10 @@
 !
       ! 2/ GLOBAL VARIABLES
       ! -------------------
-      TYPE(BIEF_OBJ),   INTENT(IN)       :: TAUP,ZREF,HN,U2D,V2D,CSRATIO
+      TYPE(BIEF_OBJ),   INTENT(IN)       :: HN,U2D,V2D,CSRATIO
       INTEGER,          INTENT(IN)       :: NPOIN
       DOUBLE PRECISION, INTENT(IN)       :: GRAV, XMVE, XMVS
-      DOUBLE PRECISION, INTENT(IN)       :: ZERO,AC,FDM,FD90
+      DOUBLE PRECISION, INTENT(IN)       :: ZERO,FDM,FD90
       TYPE(BIEF_OBJ),   INTENT(INOUT)    :: CSTAEQ
 !
       ! 3/ LOCAL VARIABLES

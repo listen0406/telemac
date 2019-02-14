@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(XNEBOR,YNEBOR,XSGBOR,YSGBOR,DISBOR,SURFAC,NELMAX,
-     & NELBOR,NULONE,LGSEG,NPTFR,MESH,T1,XEL,YEL,IKLBOR,NELEBX,NELEB)
+     & NELBOR,NULONE,LGSEG,NPTFR,MESH,XEL,YEL,IKLBOR,NELEBX,NELEB)
 !
 !***********************************************************************
 ! BIEF   V7P0                                   21/08/2010
@@ -78,7 +78,6 @@
 !| NELMAX         |-->| NUMBER OF ELEMENTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| SURFAC         |-->| AREA OF TRIANGLES
-!| T1             |<->| BIEF_OBJ STRUCTURE FOR WORK ARRAY
 !| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
 !| XNEBOR         |<--| COMPONANT ALONG X OF VECTOR NORMAL TO POINT
 !| XSGBOR         |<--| COMPONANT ALONG X OF VECTOR NORMAL TO SEGMENT
@@ -105,7 +104,6 @@
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX)
       DOUBLE PRECISION, INTENT(IN)    :: XEL(NELMAX,3),YEL(NELMAX,3)
 !
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

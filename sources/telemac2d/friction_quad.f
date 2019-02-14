@@ -2,7 +2,7 @@
                      SUBROUTINE FRICTION_QUAD
 !                    ************************
 !
-     &(IKLE, NPOIN, NELEM, NELMAX, LINDNER, NKFROT, CHESTR, NDEFMA,
+     &(IKLE, NELEM, NELMAX, LINDNER, NKFROT, CHESTR, NDEFMA,
      & LINDDP, LINDSP)
 !
 !***********************************************************************
@@ -52,7 +52,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,        INTENT(IN)    :: NPOIN,NELEM,NELMAX
+      INTEGER,        INTENT(IN)    :: NELEM,NELMAX
       INTEGER,        INTENT(IN)    :: IKLE(NELMAX,6)
       LOGICAL,        INTENT(IN)    :: LINDNER
       TYPE(BIEF_OBJ), INTENT(INOUT) :: NKFROT,CHESTR,NDEFMA

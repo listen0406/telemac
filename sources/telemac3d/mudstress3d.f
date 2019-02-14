@@ -2,7 +2,7 @@
                      SUBROUTINE MUDSTRESS3D
 !                    **********************
 !
-     &(NGEO,FFORMAT,S3D_LAYTOCE,S3D_NCOUCH,MESH,LISTIN)
+     &(NGEO,FFORMAT,S3D_LAYTOCE,S3D_NCOUCH,MESH)
 !
 !***********************************************************************
 ! SISYPHE   V7P0                                   21/08/2010
@@ -36,7 +36,6 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: S3D_LAYTOCE
       INTEGER, INTENT(IN)           :: NGEO
       INTEGER, INTENT(IN)           :: S3D_NCOUCH
-      LOGICAL, INTENT(IN)           :: LISTIN
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

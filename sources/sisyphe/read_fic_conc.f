@@ -2,7 +2,7 @@
                      SUBROUTINE READ_FIC_CONC
 !                    ************************
 !
-     &(CGL , WHAT , AT , NFIC , LISTIN , FOUND )
+     &(CGL , WHAT , AT , NFIC , FOUND )
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -34,7 +34,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME_RFC IN SECONDS
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
 !| NFIC           |-->| LOGICAL UNIT OF FILE
 !| CGL            |<--| VARIABLE READ AND INTERPOLATED
 !| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
@@ -55,7 +54,6 @@
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: CGL
       INTEGER         , INTENT(IN)       :: NFIC
-      LOGICAL         , INTENT(IN)       :: LISTIN
       LOGICAL         , INTENT(OUT)      :: FOUND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

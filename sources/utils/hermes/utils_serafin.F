@@ -455,8 +455,9 @@
           NTIMESTEP = 0
           IERR = 0
           IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
-            NTIMESTEP = (OFFSET_END-(SRF_OBJ_TAB(SRF_ID)%POS_DATA-1) )
-     &             /SRF_OBJ_TAB(SRF_ID)%SIZE_DATA_SET
+            NTIMESTEP =
+     &         INT((OFFSET_END-(SRF_OBJ_TAB(SRF_ID)%POS_DATA-1))
+     &             /SRF_OBJ_TAB(SRF_ID)%SIZE_DATA_SET, KIND=K4)
           ELSE
 #if defined NO_INQUIRE_SIZE
           ! Need this solution for some compilers in which inquire size

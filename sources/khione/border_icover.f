@@ -2,7 +2,7 @@
                        SUBROUTINE BORDER_ICOVER
 !                      ************************
 !
-     &( U,V,CHESTR,TWAT,FRAZ, ROEAU, DT, MESH )
+     &( U,V,TWAT, ROEAU, DT, MESH )
 !
 !***********************************************************************
 ! KHIONE   V8P0
@@ -64,7 +64,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: U,V,TWAT,FRAZ,CHESTR
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: U,V,TWAT
       DOUBLE PRECISION, INTENT(IN)    :: ROEAU, DT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

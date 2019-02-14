@@ -63,10 +63,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IELEM,IPOIN,ISOM,NO1,NO2,NO3,NP1,NP2,NP3,NE1,NE2,NE3,I1,I2
+      INTEGER IELEM,IPOIN,ISOM,NO1,NO2,NO3,NP1,NE1,NE2,NE3,I1,I2
       INTEGER ISEG1, ISEG2, ISEG3
       INTEGER :: NEW_ELEM, NEW_POIN
-      INTEGER :: ISEG,NO(3),NP(3),NEXT(3),I,J
+      INTEGER :: ISEG,NO(3),NP(3),NEXT(3),I
       DOUBLE PRECISION DX,DY
       LOGICAL FOUND
       PARAMETER ( NEXT = (/ 2,3,1 /) )

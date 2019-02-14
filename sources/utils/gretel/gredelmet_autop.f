@@ -360,7 +360,7 @@
      &             IKLBOR,NELEM2,NELMAX2,
      &             NPOIN2,NPTFR2,IELM,
      &             LIHBOR,KLOG,
-     &             IFANUM,1,ISEGF,
+     &             ISEGF,
      &             IADR,NVOIS,T3,NPTFR2,IDUM)
 !                                NELEBX,NELEB (HERE EQUAL TO NPTFR2)
 !                                       NELEB IS INOUT => DUMMY

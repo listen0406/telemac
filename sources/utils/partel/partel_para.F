@@ -591,8 +591,8 @@
 !
       CALL ELEBD (NELBOR, NULONE, KP1BOR, IFABOR, NBOR(1:NPTFR), IKLE,
      &                   NELEM2, IKLBOR, NELEM2, NELEM2,
-     &                   NPOIN2, NPTFR, 11, LIHBOR, 2, IFANUM,
-     &                   1, ISEGF, IT1, IT2, IT3 ,
+     &                   NPOIN2, NPTFR, 11, LIHBOR, 2,
+     &                   ISEGF, IT1, IT2, IT3 ,
      &                   NPTFR ,NPTFR)
 !                        NELEBX,NELEB (EQUAL NPTFR HERE)
 !

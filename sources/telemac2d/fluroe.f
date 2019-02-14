@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(W,FLUSCE,NUBO,VNOIN,WINF,FLUX,FLUSORT,FLUENT,
-     & NELEM,NSEG,NPTFR,NPOIN,X,Y,AIRS,ZF,EPS,DDMIN,G,
+     & NELEM,NSEG,NPTFR,NPOIN,X,Y,ZF,EPS,DDMIN,G,
      & XNEBOR,YNEBOR,LIMPRO,NBOR,KDIR,KNEU,KDDL,FLBOR,
      & ELTSEG,IFABOR,MESH)
 !
@@ -38,7 +38,6 @@
 !+   Parallelization
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AIRS           |-->| CELL AREA
 !| DDMIN          |<--| MINIMUM DISTANCE
 !| EPS            |-->| TOLERANCE
 !| FLUENT         |<--| MASS FLUX MASSE INLET
@@ -79,7 +78,7 @@
       INTEGER, INTENT(IN) :: NUBO(2,*),LIMPRO(NPTFR,6),NBOR(NPTFR)
       INTEGER, INTENT(IN) :: ELTSEG(NELEM,3)
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),W(3,NPOIN)
-      DOUBLE PRECISION, INTENT(IN) :: AIRS(NPOIN),ZF(NPOIN),VNOIN(3,*)
+      DOUBLE PRECISION, INTENT(IN) :: ZF(NPOIN),VNOIN(3,*)
       DOUBLE PRECISION, INTENT(IN) :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
       DOUBLE PRECISION, INTENT(IN) :: WINF(3,NPTFR),G,EPS
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),DDMIN
@@ -184,8 +183,8 @@
               XN = VNOIN (1,NSG)
               YN = VNOIN (2,NSG)
 !
-              CALL FLUXE(HJ,UJ,VJ,HI,UI,VI,XN,YN,RNORM,G,FLULOC)
-              CALL FLUSRC(NUBO1,NUBO2,NSG,VNOIN,W,FLUSCE,X,Y,AIRS,NPOIN,
+              CALL FLUXE(HJ,UJ,VJ,HI,UI,VI,XN,YN,G,FLULOC)
+              CALL FLUSRC(NUBO1,NUBO2,NSG,VNOIN,W,FLUSCE,X,Y,NPOIN,
      &                 NSEG,ZF,EPS,G)
             ELSE
               FLULOC(1)= 0.D0
@@ -284,7 +283,7 @@
             RNORM = SQRT( XNEBOR(K+NPTFR)**2 + YNEBOR(K+NPTFR)**2 )
 !
             IF(INDIC.LT.2) THEN
-              CALL FLUXE(HJ,UJ,VJ,HI,UI,VI,XN,YN,RNORM,G,FLULOC)
+              CALL FLUXE(HJ,UJ,VJ,HI,UI,VI,XN,YN,G,FLULOC)
               OUTFLOW = FLULOC(1)*RNORM
               FLUSORT = FLUSORT + OUTFLOW
               FLBOR%R(K)=OUTFLOW
@@ -322,7 +321,7 @@
             RNORM = SQRT( XNEBOR(K+NPTFR)**2 + YNEBOR(K+NPTFR)**2 )
 !
             IF(INDIC.LT.2) THEN
-             CALL FLUXE(HI,UI,VI,HJ,UJ,VJ,XN,YN,RNORM,G,FLULOC)
+             CALL FLUXE(HI,UI,VI,HJ,UJ,VJ,XN,YN,G,FLULOC)
 ! RA
              INFLOW = FLULOC(1)*RNORM
              FLUENT = FLUENT + INFLOW

@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   C,
-     & NULONE,NELBOR,NBOR,NELMAX,SIZDN,NELEB,SZMXN)
+     & NULONE,NELBOR,NBOR,NELMAX,SIZDN,NELEB)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -71,7 +71,6 @@
 !|                |   | I.E. 1, 2 OR 3 FOR TRIANGLES.
 !| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
 !| SIZDN          |-->| SIZE OF DIAGONAL DN
-!| SZMXN          |-->| SIZE OF OFF-DIAGONAL TERMS XN
 !| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
 !|                |   | TYPDIM = 'Q' : ANY VALUE
 !|                |   | TYPDIM = 'I' : IDENTITY
@@ -99,7 +98,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NELMAX,SIZDN,NELEB,SZMXN
+      INTEGER, INTENT(IN)             :: NELMAX,SIZDN,NELEB
       CHARACTER(LEN=8), INTENT(IN)    :: OP
       INTEGER, INTENT(IN)             :: NULONE(3*NELEB)
       INTEGER, INTENT(IN)             :: NELBOR(*),NBOR(*)

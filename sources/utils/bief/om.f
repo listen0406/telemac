@@ -354,7 +354,7 @@
           CALL OM3181(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
      &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
      &                MESH%NULONE%I,MESH%NELBOR%I,MESH%NBOR%I,
-     &                NELMAX,NDIAGN,MESH%NELEB,SZMXN)
+     &                NELMAX,NDIAGN,MESH%NELEB)
 !
         ELSEIF(  (IELM1.EQ.51.AND.IELM2.EQ.51) .AND.
      &           (IELN1.EQ.11.AND.IELN2.EQ.11)   ) THEN
@@ -362,8 +362,8 @@
 !                                      N BOTTOM (NB) OR SURFACE (NS) BOUNDARY MATRIX
 !                                      OPERATIONS M+NB AND M+NS
           CALL OM5111(OP , M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
-     &                NDIAGN,NDIAGX,SIZXN,SZMXN,NETAGE,NELMAX)
+     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,
+     &                NDIAGN,NDIAGX,SIZXN,NETAGE,NELMAX)
 !
         ELSE
           WRITE(LU,101) M%NAME
@@ -435,8 +435,8 @@
         ELSEIF(IELN1.EQ.11.AND.IELN2.EQ.11) THEN
 !
           CALL OM4111(OP , M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
-     &                     NDIAGN,NDIAGX,SIZXN,SZMXN,NETAGE,NELMAX)
+     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,
+     &                     NDIAGN,NDIAGX,SIZXN,NETAGE,NELMAX)
 !
         ELSEIF(  (IELM1.EQ.13.AND.IELM2.EQ.13) .AND.
      &           (IELN1.EQ.2 .AND.IELN2.EQ.2 )   ) THEN
@@ -526,11 +526,10 @@
            NSEG1 = BIEF_NBSEG(NN%ELMLIN,MESH)
            NSEG2 = BIEF_NBSEG(NN%ELMCOL,MESH)
 !
-           CALL OMBORSEG(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &          NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
-     &          NDIAGN,MSEG1,MSEG2,NSEG1,NSEG2,MESH%GLOSEG%I,
-     &          MESH%GLOSEG%MAXDIM1,
-     &          MESH%NBOR%I,MESH%NPTFR)
+           CALL OMBORSEG(OP,M%D%R,M%X%R,TYPEXM,
+     &          NN%D%R,NN%X%R,TYPEXN,CC,
+     &          NDIAGN,MSEG1,MSEG2,NSEG1,NSEG2,
+     &          MESH%NBOR%I)
 !
         ELSE
 !
@@ -574,8 +573,8 @@
           NSEG2 = BIEF_NBSEG(M%ELMCOL,MESH)
 !
           CALL OMSEGBOR(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
-     &                     NDIAGM,NSEG1,NSEG2,MESH%NBOR%I,
+     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
+     &                     NDIAGM,NSEG1,MESH%NBOR%I,
      &                     NPTFR,M%ELMLIN,NN%ELMLIN,
      &                     BIEF_NBSEG(11,MESH),
      &                     MESH%IKLBOR%I,MESH%NELEBX,MESH%NELEB)

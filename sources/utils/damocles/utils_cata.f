@@ -817,12 +817,11 @@
 !     param irub Index of the rubrique
 !     param level Indentation level
 !
-      SUBROUTINE WRITE_END_RUBRIQUE(NFIC,IRUB,LEVEL)
+      SUBROUTINE WRITE_END_RUBRIQUE(NFIC,LEVEL)
 !
 !-----------------------------------------------------------------------
         IMPLICIT NONE
 !
-        INTEGER, INTENT(IN) :: IRUB
         INTEGER, INTENT(IN) :: NFIC
         INTEGER, INTENT(IN) :: LEVEL
 !
@@ -885,16 +884,13 @@
 !     param level Indentation level
 !     param lng Language of output
 !
-      SUBROUTINE WRITE_END_BLOC(NFIC,IKEY,ICOND,LEVEL,LNG)
+      SUBROUTINE WRITE_END_BLOC(NFIC,LEVEL)
 !
 !-----------------------------------------------------------------------
         IMPLICIT NONE
 !
         INTEGER, INTENT(IN) :: NFIC
-        INTEGER, INTENT(IN) :: IKEY
-        INTEGER, INTENT(IN) :: ICOND
         INTEGER, INTENT(IN) :: LEVEL
-        INTEGER, INTENT(IN) :: LNG
 !
 !-----------------------------------------------------------------------
         WRITE(NFIC,'(A)') REPEAT(' ',4*(LEVEL))//'),'
@@ -979,7 +975,7 @@
 ! WRITING THE KEYWORD INSIDE A CONDITIONAL BLOC
           CALL WRITE_BEGIN_BLOC(NFIC,IKEY,0,LEVEL,LNG)
           CALL WRITE_KEYWORD2CATA(NFIC,IKEY,LEVEL+1,LNG)
-          CALL WRITE_END_BLOC(NFIC,IKEY,0,LEVEL,LNG)
+          CALL WRITE_END_BLOC(NFIC,LEVEL)
         ENDIF
         !
         IF(MYDICO(IKEY)%NIVEAU.EQ.0) THEN
@@ -1047,7 +1043,7 @@
      &                                LEVEL+1,LNG)
               ENDIF
             ENDDO
-            CALL WRITE_END_BLOC(NFIC,IKEY,ICOND,LEVEL,LNG)
+            CALL WRITE_END_BLOC(NFIC,LEVEL)
           ENDDO
         ENDIF
 !
@@ -1222,13 +1218,13 @@
                       CALL WRITE_KEYWORD2CATA(NFIC,IKEY,3,LNG)
                     ENDIF
                   ENDDO
-                  CALL WRITE_END_RUBRIQUE(NFIC,IRUB3,3)
+                  CALL WRITE_END_RUBRIQUE(NFIC,3)
                 ENDIF
               ENDDO ! LEVEL 3
-              CALL WRITE_END_RUBRIQUE(NFIC,IRUB2,2)
+              CALL WRITE_END_RUBRIQUE(NFIC,2)
             ENDIF
           ENDDO ! LEVEL 2
-          CALL WRITE_END_RUBRIQUE(NFIC,IRUB1,1)
+          CALL WRITE_END_RUBRIQUE(NFIC,1)
         ENDDO ! LEVEL 1
 
         ! Writing list of rubrique displayed when creating a new file

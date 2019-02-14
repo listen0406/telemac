@@ -1,7 +1,7 @@
 !                    *******************
                      SUBROUTINE CALTETAP
 !                    *******************
-     &(TETA,XNEBOR,YNEBOR,XSGBOR,YSGBOR,ADIR,NPTFR)
+     &(TETA,XSGBOR,YSGBOR,ADIR,NPTFR)
 !
 !
 !***********************************************************************
@@ -25,8 +25,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TETA           |-->| ANGLE BETWEEN WAVE DIRECTION AND BOUNDARY NORMAL
 !                       (TETAP)
-!| XNEBOR         |-->| X COMPONENT OF THE NORMAL TO THE BOUNDARY NODE
-!| YNEBOR         |-->| Y COMPONENT OF THE NORMAL TO THE BOUNDARY NODE
 !| XSGBOR         |-->| X COMPONENT OF THE NORMAL TO THE BOUNDARY SEGMENT
 !| YSGBOR         |-->| Y COMPONENT OF THE NORMAL TO THE BOUNDARY SEGMENT
 !| ADIR           |-->| INCIDENCE ANGLE OF WAVES
@@ -42,7 +40,6 @@
       INTEGER I,NPTFR
 !
       DOUBLE PRECISION PSCALA,XNA,YNA,XI,YI,PSCALB,XNB,YNB
-      DOUBLE PRECISION, INTENT(IN)  :: XNEBOR(NPTFR,2),YNEBOR(NPTFR,2)
       DOUBLE PRECISION, INTENT(IN)  :: XSGBOR(NPTFR,4),YSGBOR(NPTFR,4)
       DOUBLE PRECISION              :: TETA(NPTFR),ADIR(NPTFR)
 !

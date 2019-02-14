@@ -88,8 +88,13 @@
 !     OUVERTURE DES FICHIERS DICTIONNAIRE ET CAS
 !-----------------------------------------------------------------------
 !
-      NOM_DIC='POSDICO'
-      NOM_CAS='POSCAS'
+      IF(NCAR.GT.0) THEN
+        NOM_DIC=PATH(1:NCAR)//'POSDICO'
+        NOM_CAS=PATH(1:NCAR)//'POSCAS'
+      ELSE
+        NOM_DIC='POSDICO'
+        NOM_CAS='POSCAS'
+      ENDIF
 !
       CALL GET_FREE_ID(ID_DICO)
       OPEN(ID_DICO,FILE=NOM_DIC,FORM='FORMATTED',ACTION='READ')
@@ -109,7 +114,7 @@
 !
 !     DECRYPTAGE DES CHAINES SUBMIT
 !
-      CALL READ_SUBMIT(POS_FILES,100,CODE,FILE_DESC,MAXKEYWORD)
+      CALL READ_SUBMIT(POS_FILES,100,FILE_DESC,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !

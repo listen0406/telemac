@@ -2,8 +2,7 @@
                      SUBROUTINE CVSP_MAIN
 !                    ********************
 !
-     &(ZFCL_W,NLAYER,ZR,ZF,ESTRAT,ELAY,MASBAS,ACLADM,NSICLA,NPOIN,
-     & ELAY0,VOLTOT,ES,AVAIL,CONST_ALAYER,DTS,ESTRATNEW,NLAYNEW)
+     &(ZFCL_W,ZF,NSICLA,NPOIN)
 !
 !***********************************************************************
 ! SISYPHE   V7P2                                            16/05/2017
@@ -33,24 +32,10 @@
 !+        V6P3, V7P2
 !+   MANY CHANGES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ACLADM         |---| CALCULATED GEOMETRICAL MEAN DIAMETER OF ACT LAY
-!| AVAIL          |<--| SEDIMENT FRACTION FOR EACH LAYER, CLASS, POINT
-!| CONST_ALAYER   |---|
-!| DTS            |---| TIMESTEP LENGTH IN [S]
-!| ELAY           |<--| ACTIVE LAYER THICKNESS FOR EACH POINT
-!| ELAY0          |---| WANTED ACTIVE LAYER THICKNESS
-!| ES             |---| LAYER THICKNESS
-!| ESTRAT         |<--| ACTIVE STRATUM THICKNESS FOR EACH POINT
-!| ESTRATNEW      |---| TEMPORARY ACTIVE STRATUM THICKNESS
-!| MASBAS         |---| AREA AROUND NODE
-!| NLAYER         |<--| NUMBER OF LAYER FOR EACH POINT
-!| NLAYNEW        |---| TEMPORARY NUMBER OF LAYER FOR EACH POINT
 !| NPOIN          |---| NUMBER OF MESH POINTS
 !| NSICLA         |---| NUMBER OF GRAIN CLASSES (FRACTIONS)
-!| VOLTOT         |---| TOTAL VOLUME AROUND ONE POINT
 !| ZF             |---| BOTTOM ELEVATION
 !| ZFCL_W         |-->| EVOLUTION FOR EACH SEDIMENT CLASS
-!| ZR             |---| RIGID BED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -61,6 +46,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE CVSP_OUTPUTFILES, ONLY: CP
+      USE INTERFACE_PARALLEL, ONLY: P_DSUM, P_ISUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -69,24 +55,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (BIEF_OBJ),  INTENT(IN)    :: ZFCL_W,ZR,ZF
-      TYPE (BIEF_OBJ),  INTENT(IN)    :: MASBAS,ACLADM
+      TYPE (BIEF_OBJ),  INTENT(IN)    :: ZFCL_W,ZF
       INTEGER,          INTENT(IN)    :: NSICLA,NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: DTS
-      LOGICAL,          INTENT(IN)    :: CONST_ALAYER
-      TYPE (BIEF_OBJ),  INTENT(INOUT) :: NLAYER,ESTRAT,ELAY
-      DOUBLE PRECISION, INTENT(INOUT) :: ELAY0
-      DOUBLE PRECISION, INTENT(INOUT) :: ES(NPOIN,*)
-      DOUBLE PRECISION, INTENT(INOUT) :: AVAIL(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: VOLTOT(NSICLA),ESTRATNEW(NPOIN)
-      INTEGER         , INTENT(INOUT) :: NLAYNEW(NPOIN)
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION P_DSUM
-      EXTERNAL         P_DSUM
-      INTEGER  P_ISUM
-      EXTERNAL P_ISUM
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -151,14 +121,14 @@
           !START DEPOSITION IN SUM OVER ALL CASES
           IF (EVL.GT.0D0) THEN
             IF (DZFCL.GT.0.D0) THEN
-              CALL CVSP_ADD_FRACTION(J,I,DZFCL,EVL)
+              CALL CVSP_ADD_FRACTION(J,I,DZFCL)
               IAMCASE = 1 + IAMCASE !DEBUG INFO
               !CHECK
               DO K = 1, PRO_MAX(J)
                 RET =  CVSP_CHECK_F(J,K,' EVL>0: A     ')
               ENDDO
             ELSEIF( DZFCL.LT.0.D0) THEN
-              CALL CVSP_RM_FRACTION(J,I,DZFCL,EVL)
+              CALL CVSP_RM_FRACTION(J,I,DZFCL)
               IAMCASE = 10 + IAMCASE !DEBUG INFO
               !CHECK
               DO K = 1, PRO_MAX(J)
@@ -171,10 +141,10 @@
 !-----------------------------------------------------------------------
           IF(EVL.LT.0.D0) THEN
             IF (DZFCL.GT.0.D0) THEN
-              CALL CVSP_ADD_FRACTION(J,I,DZFCL,EVL)
+              CALL CVSP_ADD_FRACTION(J,I,DZFCL)
               IAMCASE = 100 + IAMCASE !DEBUG INFO
             ELSEIF(DZFCL.LT.0.D0) THEN
-              CALL CVSP_RM_FRACTION(J,I,DZFCL,EVL)
+              CALL CVSP_RM_FRACTION(J,I,DZFCL)
               IAMCASE = 1000 + IAMCASE !DEBUG INFO
             ENDIF                      ! DZFCL
               !CHECK

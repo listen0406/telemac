@@ -3,7 +3,7 @@
 !                    ********************
 !
      &(FTILD,FTILD_WEAK,SURFAC,IKLE,NPOIN,NELEM,NELMAX,NG,NGAUSS,
-     & MESH,T1,T2,TB,AGGLO,IELM,NPLAN,Z,CV1,AM1,SLV,UNSV,LISTIN,SOLV)
+     & MESH,T2,TB,AGGLO,IELM,NPLAN,Z,CV1,AM1,SLV,UNSV,LISTIN,SOLV)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -48,7 +48,7 @@
       LOGICAL, INTENT(IN)             :: LISTIN,SOLV
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX),AGGLO,Z(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: FTILD_WEAK,UNSV
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FTILD,T1,T2,TB,CV1,AM1
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FTILD,T2,TB,CV1,AM1
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(SLVCFG), INTENT(INOUT)     :: SLV
 !

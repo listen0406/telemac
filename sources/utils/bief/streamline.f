@@ -372,7 +372,7 @@
         ELSE
 !         NEW CALL BUT DIMENSIONS OK, NOTHING TO DO
         ENDIF
-        CALL ORG_CHARAC_TYPE1(NOMB,TRACE,CHARACTERISTIC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
+        CALL ORG_CHARAC_TYPE1(NOMB,CHARACTERISTIC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
         RETURN
       END SUBROUTINE ORGANISE_CHARS
 !
@@ -429,7 +429,7 @@
 !       TO ALLOW VARIABLES TO BE ALLOCATED IN SCALAR SIMULATIONS,
 !       BUT WITHOUT USE OF MPI
         IF(NCSIZE.GT.1) THEN
-          CALL ORG_CHARAC_TYPE1(NOMB,TRACE,CHARACTERISTIC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
+          CALL ORG_CHARAC_TYPE1(NOMB,CHARACTERISTIC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
           ENDIF
         RETURN
       END SUBROUTINE ORGANISE_CHARS_FOR_A
@@ -5063,7 +5063,7 @@
 !                       ******************
 !
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
-     & NPLOT,NPOIN,NELEM,NELMAX,SURDET,SENS,
+     & NPLOT,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
@@ -5114,7 +5114,6 @@
 ! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
 ! |                |    | CARACTERISTIQUES.
 ! |    NPLOT       | -->| NOMBRE DE DERIVANTS.
-! |    NPOIN       | -->| NOMBRE DE POINTS DU MAILLAGE.
 ! |    NELEM       | -->| NOMBRE D'ELEMENTS.
 ! |    NELMAX      | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
 ! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
@@ -5134,7 +5133,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM
-      INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
+      INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPLOT,NRK
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,3),IFABOR(NELMAX,3)
       INTEGER         , INTENT(INOUT) :: ELT(*),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*),SURDET(NELEM)
@@ -5984,7 +5983,7 @@
 !                       ******************
 !
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
-     & NPLOT,NPOIN,NELEM,NELMAX,SURDET,SENS,
+     & NPLOT,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
@@ -6021,7 +6020,6 @@
 ! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES  |
 ! |                |    | CARACTERISTIQUES.                            |
 ! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
-! |    NPOIN       | -->| NOMBRE DE POINTS DU MAILLAGE.                |
 ! |    NELEM       | -->| NOMBRE D'ELEMENTS.                           |
 ! |    NELMAX      | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D|
 ! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
@@ -6040,7 +6038,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM
-      INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
+      INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPLOT,NRK
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,4),IFABOR(NELMAX,3)
       INTEGER         , INTENT(INOUT) :: ELT(*),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*)
@@ -6450,7 +6448,7 @@
 !                       ******************
 !
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
-     & NPLOT,NPOIN,NELEM,NELMAX,SURDET,SENS,
+     & NPLOT,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
@@ -6507,7 +6505,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM
-      INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
+      INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPLOT,NRK
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,6),IFABOR(NELMAX,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
 !                                        QUADRATIC VELOCITIES
@@ -6847,7 +6845,7 @@
      &(U,UTILD,UCONV,VCONV,WCONV,FRCONV,X,Y,ZSTAR,FREQ,
      & XCONV,YCONV,ZCONV,FCONV,DX,DY,DZ,DF,Z,SHP,SHZ,SHF,SURDET,
      & DT   , IKLE,IFABOR, ELT, ETA , FRE, ELTBUF, ISUB, IELM ,
-     & IELMU,NELEM,NELMAX,NOMB,NPOIN,NPOIN2,NDP,NRK,NPLAN,NF,
+     & IELMU,NELEM,NELMAX,NOMB,NPOIN2,NDP,NRK,NPLAN,NF,
      & MESH ,NPLOT,DIM1U, SENS,SHPBUF,SHZBUF,SHFBUF,FREBUF,SIZEBUF,
      & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG)
 !
@@ -6931,7 +6929,6 @@
 ! |   NELMAX       | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
 ! |   NF           | -->| NUMBER OF FREQUENCIES (4D CASE)
 ! |   NOMB         | -->| NOMBRE DE VARIABLES A CONVECTER.
-! |   NPOIN        | -->| NOMBRE TOTAL DE POINTS DU MAILLAGE.
 ! |   NPOIN2       | -->| NOMBRE DE POINTS DU MAILLAGE 2D (POUR TEL3D).
 ! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
 ! |   NRK          | -->| NUMBER OF SUB-STEPS FOR COMPUTING THE PATHLINES.
@@ -6963,7 +6960,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NELEM,NELMAX,NPOIN,NPOIN2,NPLOT
+      INTEGER, INTENT(IN)             :: NELEM,NELMAX,NPOIN2,NPLOT
       INTEGER, INTENT(IN)             :: NOMB,NDP,NPLAN,IELM,IELMU,NF
       INTEGER, INTENT(IN)             :: DIM1U,SENS,SIZEBUF,NRK
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: U
@@ -7079,7 +7076,7 @@
 !     WILL RECEIVE MORE CHARACTERISTICS THAN P_IMAX(NPLOT)
 !
       IF(NCSIZE.GT.1) THEN
-        MAXNPLOT=P_IMAX(NPLOT)*SECU
+        MAXNPLOT=INT(P_IMAX(NPLOT)*SECU)
       ELSE
         MAXNPLOT=NPLOT
       ENDIF
@@ -7181,20 +7178,20 @@
 !
             CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                   XCONV,YCONV,DX,DY,SHP,ELT,
-     &                   NPLOT,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                   NPLOT,NELEM,NELMAX,SURDET,SENS,
      &                   MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
 !
           ELSEIF(IELMU.EQ.12) THEN
             CALL SCHAR12(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                   XCONV,YCONV,DX,DY,SHP,ELT,
-     &                   NPLOT,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                   NPLOT,NELEM,NELMAX,SURDET,SENS,
      &                   MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
 !
           ELSEIF(IELMU.EQ.13) THEN
 !
             CALL SCHAR13(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                   XCONV,YCONV,DX,DY,SHP,ELT,
-     &                   NPLOT,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                   NPLOT,NELEM,NELMAX,SURDET,SENS,
      &                   MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
 !
           ELSE
@@ -7429,7 +7426,7 @@
 !
                   CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
-     &                         NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                         NARRV,NELEM,NELMAX,SURDET,SENS,
      &                         MESH%IFAPAR%I,NCHDIM,NARRV,
      &                         .TRUE.)
 !
@@ -7437,7 +7434,7 @@
 !
                   CALL SCHAR12(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
-     &                         NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                         NARRV,NELEM,NELMAX,SURDET,SENS,
      &                         MESH%IFAPAR%I,NCHDIM,NARRV,
      &                         .TRUE.)
 !
@@ -7446,7 +7443,7 @@
 !
                   CALL SCHAR13(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
-     &                         NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                         NARRV,NELEM,NELMAX,SURDET,SENS,
      &                         MESH%IFAPAR%I,NCHDIM,NARRV,
      &                         .TRUE.)
 !
@@ -7937,7 +7934,7 @@
 !                       **********************
 !
      &(U,UTILD,SHP,SHZ,SHF,IKLE,NELMAX,NOMB,NPOIN2,
-     & ELT,ETA,FRE,ISUB,NDP,NPLAN,IELM,IELMU,NPLOT,DIM1U,
+     & ELT,ETA,FRE,ISUB,NDP,NPLAN,IELM,NPLOT,DIM1U,
      & WSHP,WSHZ,WSHF,WELT,WETA,WFRE,SIZEBUF,PERIO,YA4D)
 !
 !***********************************************************************
@@ -7975,7 +7972,6 @@
 ! |   IELM         | -->| TYPE D'ELEMENT : 11 : TRIANGLE P1
 ! |                |    |                  21 : QUADRANGLE P1
 ! |                |    |                  41 : PRISME DE TEL3D
-! |   IELMU        | -->| TYPE OF ELEMENT FOR U.
 ! |   IKLE         | -->| CONNECTIVITY TABLE IN 2D
 ! |                |    | IN PARALLEL MUST BE EXTENDED TO THE LARGER
 ! |                |    | NUMBER OF ELEMENTS OF ALL SUB-DOMAINS
@@ -8007,7 +8003,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NELMAX,NPLOT,NOMB,NDP,NPLAN
-      INTEGER, INTENT(IN)             :: IELM,IELMU,DIM1U,NPOIN2,SIZEBUF
+      INTEGER, INTENT(IN)             :: IELM,DIM1U,NPOIN2,SIZEBUF
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,NDP)
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT),ETA(NPLOT)
       INTEGER, INTENT(INOUT)          :: FRE(*)
@@ -9059,8 +9055,8 @@
                         SUBROUTINE SEND_INFO_ALG
 !                       ************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,FLAG,NDP,NPLOT,NPLOT_MAX,MESH,
-     & NPLAN,U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,U_X,U_Y,U_Z,V_X,
+     &(ISUB,TAG,FLAG,NPLOT,NPLOT_MAX,
+     & U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,U_X,U_Y,U_Z,V_X,
      & V_Y,V_Z,NWIN,NDIR,PSI)
 !
 !***********************************************************************
@@ -9088,7 +9084,6 @@
 ! |   ISUB         | -->| IN SCALAR MODE: NOT USED
 ! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
 ! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !
@@ -9107,16 +9102,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     INFORMATION USED IN PARTICLE TRANSPORT
-      INTEGER, INTENT(IN)             :: NPLOT_MAX,NDP,NPLAN
+      INTEGER, INTENT(IN)             :: NPLOT_MAX
       INTEGER, INTENT(INOUT)          :: NPLOT
-      INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
       INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
       INTEGER, INTENT(INOUT)          :: FLAG(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: Z(NPLOT_MAX)
-      TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
 !     INFOS USED IN ALGAE TRANSPORT
       DOUBLE PRECISION, INTENT(INOUT) :: U_X_AV(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: U_Y_AV(NPLOT_MAX)
@@ -9686,7 +9675,7 @@
                         SUBROUTINE OIL_SEND_INFO
 !                       ************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,NDP,NPLOT,NPLOT_MAX,MESH,NPLAN,
+     &(ELT,ETA,ISUB,TAG,NPLOT,NPLOT_MAX,
      & PARTICULES,NB_COMPO,NB_HAP)
 !
 !***********************************************************************
@@ -9714,7 +9703,6 @@
 ! |   ISUB         | -->| IN SCALAR MODE: NOT USED
 ! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
 ! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !
@@ -9732,16 +9720,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPLOT_MAX,NDP,NPLAN
+      INTEGER, INTENT(IN)             :: NPLOT_MAX
       INTEGER, INTENT(IN)             :: NB_COMPO,NB_HAP
       INTEGER, INTENT(INOUT)          :: NPLOT
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
       INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: Z(NPLOT_MAX)
-      TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(OIL_PART), DIMENSION(NPLOT_MAX)::PARTICULES
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -9899,18 +9882,6 @@
         ENDIF
 !
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!15    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO::',/,1X,
-!     &          'MAUVAIS BLOC DES VARIABLES : ',2I6)
-!16    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO::',/,1X,
-!     &          'WRONG BLOCK OF VARIABLES : ',2I6)
-!
-!17    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO',/,1X,
-!     &          'TYPE D''OBJET INCONNU : ',2I6)
-!18    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO',/,1X,
-!     &          'UNKNOWN TYPE OF OBJECT : ',2I6)
 !
 !-----------------------------------------------------------------------
 !

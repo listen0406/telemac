@@ -176,8 +176,8 @@
             DISPLS(I) = DISPLS(I-1) + RECVCOUNT(I-1)
           ENDDO
 !
-          CALL P_ALLGATHERV_I(EPART_LOC,NELEM_LOC,MPI_INTEGER,EPART,
-     &                      RECVCOUNT,DISPLS,MPI_INTEGER,
+          CALL P_ALLGATHERV_I(EPART_LOC,NELEM_LOC,EPART,
+     &                      RECVCOUNT,DISPLS,
      &                      COMM,ERR)
 !
           DEALLOCATE(ELMDIST)

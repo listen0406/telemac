@@ -2,7 +2,7 @@
                      SUBROUTINE VISCKO
 !                    *****************
 !
-     &(VISCVI,VISCTA,ROTAT,AK,EP,NTRAC,CMU,DNUVIH,DNUVIV,DNUTAH,DNUTAV,
+     &(VISCVI,VISCTA,ROTAT,AK,EP,NTRAC,DNUVIH,DNUVIV,DNUTAH,DNUTAV,
      & ITURBH,ITURBV,T1,T2)
 !
 !***********************************************************************
@@ -52,7 +52,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AK             |-->| TURBULENT ENERGY
-!| CMU            |-->| CONSTANT FOR K-EPSILON MODEL
 !| DNUTAH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
 !| DNUTAV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
 !| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
@@ -75,7 +74,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)          :: NTRAC,ITURBV,ITURBH
-      DOUBLE PRECISION, INTENT(IN) :: CMU
       DOUBLE PRECISION, INTENT(IN) :: DNUVIH, DNUVIV
       DOUBLE PRECISION, INTENT(IN) :: DNUTAH(NTRAC),DNUTAV(NTRAC)
       TYPE(BIEF_OBJ), INTENT(INOUT):: VISCVI, VISCTA,T1,T2

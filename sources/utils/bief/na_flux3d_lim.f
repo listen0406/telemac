@@ -2,7 +2,7 @@
                      SUBROUTINE NA_FLUX3D_LIM
 !                    ************************
 !
-     &(W,FLULIM,NSEG2D,NELEM,NELMAX,NELEM2,NELMAX2,ELTSEG,ORISEG)
+     &(W,FLULIM,NSEG2D,NELEM,NELMAX,NELEM2,NELMAX2,ELTSEG)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   24/08/2012
@@ -39,7 +39,6 @@
       INTEGER, INTENT(IN)             :: NSEG2D,NELMAX
       INTEGER, INTENT(IN)             :: NELEM,NELEM2,NELMAX2
       INTEGER, INTENT(IN)             :: ELTSEG(NELMAX2,3)
-      INTEGER, INTENT(IN)             :: ORISEG(NELMAX2,3)
       DOUBLE PRECISION, INTENT(INOUT) :: W(NELMAX,6)
       DOUBLE PRECISION, INTENT(IN)    :: FLULIM(NSEG2D)
 !

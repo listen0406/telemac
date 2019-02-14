@@ -2,8 +2,8 @@
                      SUBROUTINE OMSEGBOR
 !                    *******************
 !
-     &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   D,C,
-     & NDIAG,NSEG1,NSEG2,NBOR,NPTFR,IELM1,IELN1,NSEG11,
+     &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,C,
+     & NDIAG,NSEG1,NBOR,NPTFR,IELM1,IELN1,NSEG11,
      & IKLBOR,NELEBX,NELEB)
 !
 !***********************************************************************
@@ -60,7 +60,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
-!| D              |-->| A DIAGONAL MATRIX
 !| DM             |<->| DIAGONAL OF M
 !| DN             |-->| DIAGONAL OF N
 !| IELM1          |-->| TYPE OF ELEMENT OF M
@@ -70,7 +69,6 @@
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NSEG1          |-->| NUMBER OF SEGMENTS CONSIDERED IN M
 !| NSEG11         |-->| NUMBER OF LINEAR SEGMENTS
-!| NSEG2          |-->| NOT USED
 !| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
 !| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
 !|                |   | TYPDIM = 'Q' : ANY VALUE
@@ -99,11 +97,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NDIAG,NSEG1,NSEG2,NPTFR,IELM1,IELN1,NSEG11
+      INTEGER, INTENT(IN) :: NDIAG,NSEG1,NPTFR,IELM1,IELN1,NSEG11
       INTEGER, INTENT(IN) :: NELEBX,NELEB
       INTEGER, INTENT(IN) :: NBOR(*),IKLBOR(NELEBX,*)
       CHARACTER(LEN=8), INTENT(IN)    :: OP
-      DOUBLE PRECISION, INTENT(IN)    :: DN(*),D(*),XN(NELEBX,*)
+      DOUBLE PRECISION, INTENT(IN)    :: DN(*),XN(NELEBX,*)
       DOUBLE PRECISION, INTENT(INOUT) :: DM(*),XM(NSEG1,*)
       CHARACTER(LEN=1), INTENT(INOUT) :: TYPDIM,TYPEXM,TYPDIN,TYPEXN
       DOUBLE PRECISION, INTENT(IN)    :: C

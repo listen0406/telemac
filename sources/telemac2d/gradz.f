@@ -4,7 +4,7 @@
 !
      &(NS,NT,NSEG,NU,NUBO,X,Y,AIRT,AIRS,CMI,JV,
      & ZF,DPX,DPY,DSZ,BETA,AIRST,DXIZ,DYIZ,DSP,DSM,CORR,
-     & ELTSEG,IFABOR,MESH)
+     & MESH)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P3                                   21/06/2013
@@ -73,8 +73,6 @@
       INTEGER, INTENT(IN)             :: NS,NT,NSEG
       INTEGER, INTENT(IN)             :: NU(NT,3),NUBO(2,NSEG),JV(*)
       DOUBLE PRECISION, INTENT(INOUT) :: DSZ(2,*)
-      INTEGER, INTENT(IN)             :: IFABOR(NT,3)
-      INTEGER, INTENT(IN)             :: ELTSEG(NT,3)
       DOUBLE PRECISION, INTENT(IN)    :: X(NS),Y(NS),AIRT(NT),AIRS(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: DXIZ(NS),DYIZ(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: DSP(NS),DSM(*),CORR(NS),BETA

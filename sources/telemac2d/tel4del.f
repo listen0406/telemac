@@ -32,7 +32,7 @@
                      SUBROUTINE TEL4DELWAQ
 !                    *********************
 !
-     &(NPOIN,NPOIN2,NELEM,NSEG,IKLE,ELTSEG,GLOSEG,ORISEG,MAXSEG,
+     &(NPOIN,NPOIN2,NSEG,IKLE,ELTSEG,GLOSEG,MAXSEG,
      & X,Y,NPTFR,LIHBOR,NBOR,NOLAY,AAT,DDT,LLT,NNIT,HNEW,HPROP,ZNEW,
      & U,V,SALI,TEMP,VISC,TITRE,NOMGEO,NOMLIM,NSTEPA,
      & NNSOU,NNMAB,NNCOU,NNINI,NNVEB,NNMAF,NNCOB,NNSAL,NNTEM,NNVEL,
@@ -204,7 +204,6 @@
 !| NVEB           |-->| NODE EXCHANGE CANAL
 !| NVEL           |-->| VELOCITY CANAL
 !| NVIS           |-->| DIFFUSION CANAL
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS FORMING AN ELEMENT
 !| SALI           |-->| SALINITY (IF SALI_DEL)
 !| SALI_DEL       |-->| IF YES, THERE IS SALINITY
 !| TEMP           |-->| TEMPERATURE (IF TEMP_DEL)
@@ -228,13 +227,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: NPOIN,NPOIN2,NELEM,NSEG,NPTFR
+      INTEGER, INTENT(IN)            :: NPOIN,NPOIN2,NSEG,NPTFR
       INTEGER, INTENT(IN)            :: NOLAY,LLT,NNIT,NELEM2
       INTEGER, INTENT(IN)            :: MAXSEG,MARDAT(3),MARTIM(3)
       INTEGER, INTENT(INOUT)         :: NSTEPA
       INTEGER, INTENT(IN)            :: IKLE(NELEM2,3),LIHBOR(*)
       INTEGER, INTENT(IN)            :: ELTSEG(NELEM2,3)
-      INTEGER, INTENT(IN)            :: ORISEG(NELEM2,3)
       INTEGER, INTENT(IN)            :: GLOSEG(MAXSEG,2)
       INTEGER, INTENT(IN)            :: NBOR(*),KNOLG(*)
       INTEGER, INTENT(IN)            :: NNSOU,NNMAB,NNCOU,NNINI,NNVEL
@@ -1125,7 +1123,7 @@
         ENDDO
       ENDIF
 !
-      CALL WRIHYD( TITRE  , ITSTRT , ITSTOP , ITSTEP , NPOIN2, MBND   ,
+      CALL WRIHYD( TITRE  , ITSTRT , ITSTOP , NPOIN2, MBND   ,
      &             NSEG   , NOLAY  , NOMGEO , NOMLIM ,
      &             F      , NSTEPA ,
      &             NOMSOU , NOMMAB , NOMCOU , NOMINI , NOMVEB,

@@ -2,8 +2,8 @@
                       SUBROUTINE CALCS3D_THERMICV
 !                     ***************************
 !
-     & (NPOIN3,NPOIN2,NPLAN,Z,TA,TEXP,TIMP,LONGIT,
-     &  LATIT,LISTIN,AT,MARDAT,MARTIM)
+     & (NPOIN3,NPOIN2,NPLAN,Z,TA,TEXP,LONGIT,
+     &  LATIT,AT,MARDAT,MARTIM)
 !
 !***********************************************************************
 ! WAQTEL   V7P2
@@ -32,7 +32,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DT             |-->| TIME STEP
-!| LISTIN         |-->| LOGICAL FOR LISTING
 !| LONGIT         |-->| LONGITUTE OF ORIGIN POINT
 !| LATIT          |-->| LATITUDE OF ORIGIN POINT
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
@@ -42,7 +41,6 @@
 !| PATMOS         |-->| ATMOSPHERIC PRESSURE
 !| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
 !| TEXP           |-->| EXPLICIT SOURCE TERM.
-!| TIMP           |-->| IMPLICIT SOURCE TERM.
 !| TN             |-->| TRACERS AT TIME N
 !| TSCE           |-->| PRESCRIBED VALUES OF TRACERS AT POINT SOURCES
 !| TSCEXP         |<--| EXPLICIT SOURCE TERM OF POINT SOURCES
@@ -66,8 +64,7 @@
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
       DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
-      LOGICAL,        INTENT(IN)    :: LISTIN
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

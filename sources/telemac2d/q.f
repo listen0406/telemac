@@ -97,11 +97,12 @@
 !
       IF(.NOT.OKQ(I).OR.T2D_FILES(T2DIMP)%NAME(1:1).EQ.' ') THEN
 !
-!     PROGRAMMABLE PART
 !     Q IS TAKEN FROM THE STEERING FILE, BUT MAY BE CHANGED
 !
         IF(NDEBIT.GE.I) THEN
           Q = DEBIT(I)
+!
+          ! USER UPDATE OF VALUE
           CALL USER_Q(I, Q)
         ELSE
           WRITE(LU,401) I

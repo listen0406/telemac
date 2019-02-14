@@ -149,7 +149,7 @@
           ENDIF
           CALL CHARAC(SSHZ%ADR(IFF)%P,SSHZ%ADR(IFF)%P,0,
      &                CX,CY,SCT,SCT,STETA,STETA,DT,MESH3D%IFABOR,IELM3,
-     &                NPOIN2,NPLAN,1,1,.FALSE.,BID,SSHP1%ADR(IFF)%P,
+     &                NPOIN2,NPLAN,1,1,.FALSE.,SSHP1%ADR(IFF)%P,
      &                SSHZ%ADR(IFF)%P,SSHZ%ADR(IFF)%P,TB,
      &                ELT(1,IFF),ETA(1,IFF),ETA(1,IFF),ITR01,
      &                ISUB((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB),

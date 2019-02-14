@@ -618,7 +618,7 @@
              CALL MT02AA_2( T(1,1)   ,XM(1,AAS(1,2,S)),XM(1,AAS(1,3,S)),
      &                                       T(1,2)   ,XM(1,AAS(2,3,S)),
      &                                                        T(1,3)   ,
-     &                   XMUL,SU,SV,U,V,XEL,YEL,SURFAC,NELEM,NELMAX)
+     &                   XMUL,SU,SV,XEL,YEL,SURFAC,NELEM,NELMAX)
 !
       ENDIF
 !
@@ -785,7 +785,7 @@
           IF(IELM2.EQ.31.OR.IELM2.EQ.51) THEN
 !
           CALL MT02TT(T,XM,XMUL,SF,SG,SH,F,G,H,
-     &                XPT,YPT,ZPT,IKLE,NELEM,NELMAX,INCHYD,
+     &                XPT,YPT,ZPT,IKLE,NELEM,NELMAX,
      &                BIEF_NBPTS(11,MESH))
 !
           TYPDIA='Q'
@@ -1088,7 +1088,7 @@
 !.......................................................................
 !         P1 PRISM COLUMN ELEMENT
           IF(IELM2.EQ.41) THEN
-            CALL MT04PP(T,XM,XMUL,SU,SV,SW,U,V,W,
+            CALL MT04PP(T,XM,XMUL,SU,SV,SW,U,V,
      &                  XEL,YEL,ZPT,SURFAC,IKLE,NELEM,NELMAX,FORMUL)
 !
             TYPDIA='Q'
@@ -1302,8 +1302,8 @@
 !.......................................................................
 !         P1 PRISM COLUMN ELEMENT
           IF(IELM2.EQ.41) THEN
-             CALL MT05PP(T,XM,XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
-     &                   XEL,YEL,ZPT,IKLE,NELEM,NELMAX,SURFAC,SIGMAG,
+             CALL MT05PP(T,XM,XMUL,SU,SV,SW,U,V,W,F,G,
+     &                   XEL,YEL,ZPT,IKLE,NELEM,NELMAX,SIGMAG,
      &                   SPECAD,NPLAN)
 !
              TYPDIA='Q'
@@ -2052,7 +2052,7 @@
 !.......................................................................
 !         P1 PRISM COLUMN ELEMENT
           IF(IELM2.EQ.31.OR.IELM2.EQ.51) THEN
-             CALL MT08TT(T,XM,XMUL,XPT,YPT,ZPT,SF,F,IKLE,NELEM,NELMAX)
+             CALL MT08TT(T,XM,XMUL,XPT,YPT,SF,F,IKLE,NELEM,NELMAX)
              TYPDIA='Q'
              TYPEXT='Q'
 !
@@ -2248,7 +2248,7 @@
           IF(IELM2.EQ.1.AND.S.EQ.1) THEN
              CALL MT09OO(   T(1,1)   ,XM(1,OOQ(1,2,S)),
      &                      XM(1,OOQ(2,1,S)),   T(1,2),
-     &                   XMUL,SF,F,SG,G,SU,SV,U,V,
+     &                   XMUL,SF,F,G,SU,U,V,
      &                   IKLBOR(1,1),IKLBOR(1,2),
      &                   NBOR,NELEB,NELMAX)
 !
@@ -2826,8 +2826,8 @@
 !         P1 PRISM COLUMN ELEMENT
           IF(IELM2.EQ.41) THEN
             CALL MT14PP(T,XM,PPQ(:,:,S),LEGO,
-     &                  XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
-     &                  SURFAC,IKLE,NELEM,NELMAX,SIGMAG,SPECAD)
+     &                  XMUL,SW,W,H,
+     &                  SURFAC,IKLE,NELEM,NELMAX)
 !
             TYPDIA='Q'
             TYPEXT='Q'
@@ -2859,10 +2859,10 @@
 !         P1 PRISM COLUMN ELEMENT
 !
           IF(IELM2.EQ.51) THEN
-            CALL MT14TT(T,XM,PPQ(:,:,S),LEGO,
-     &                  XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
-     &                  XPT,YPT,ZPT,SURFAC,IKLE,NELEM,NELMAX,SIGMAG,
-     &                  SPECAD,NPLAN,BIEF_NBPTS(11,MESH))
+            CALL MT14TT(T,XM,LEGO,
+     &                  XMUL,SW,W,H,
+     &                  XPT,YPT,IKLE,NELEM,NELMAX,
+     &                  NPLAN,BIEF_NBPTS(11,MESH))
             TYPDIA='Q'
             TYPEXT='Q'
 !
@@ -2908,8 +2908,8 @@
 !.......................................................................
 !         P1 PRISM COLUMN ELEMENT
           IF(IELM2.EQ.41) THEN
-            CALL MT15PP(T,XM,PPQ(:,:,S),
-     &                  XMUL,SF,F,ZPT,SURFAC,IKLE,NELEM,NELMAX)
+            CALL MT15PP(T,XM,
+     &                  XMUL,F,ZPT,SURFAC,IKLE,NELEM,NELMAX)
 !
             TYPDIA='Q'
             TYPEXT='Q'

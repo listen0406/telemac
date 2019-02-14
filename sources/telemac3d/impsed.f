@@ -104,11 +104,18 @@
 !
       INTRINSIC MOD
 !
-!=======================================================================
+!-----------------------------------------------------------------------
 !
       IF (MOD(LT,LISPRD).NE.0) RETURN
 !
-!      PRINTOUTS SPECIFIED BY USER
+      CALL USER_IMPSED
+     &(S3D_IVIDE, S3D_EPAI, S3D_CONC, S3D_TEMP, S3D_HDEP, PDEPOT,
+     & S3D_FLUER, ZR    , ZF    , TA    , WC    , X     ,
+     & Y     , NPOIN2, NPOIN3, S3D_NPFMAX, S3D_NCOUCH, NPF   ,
+     & LT    , S3D_RHOS, S3D_CFMAX, S3D_CFDEP, S3D_EPAI0,
+     & S3D_TASSE, S3D_GIBSON, PRIVE , LISPRD)
+!
+!-----------------------------------------------------------------------
 !
       RETURN
       END SUBROUTINE IMPSED

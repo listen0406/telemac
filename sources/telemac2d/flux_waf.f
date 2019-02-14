@@ -3,7 +3,7 @@
 !                       *******************
 
      &(XI,H1,H2,U1,U2,V1,V2,PSI1,PSI2,
-     & HL_UP,HR_UP,VL_UP,VR_UP,PSIL_UP,PSIR_UP,
+     & HL_UP,HR_UP,VL_UP,VR_UP,
      & XNN,YNN,DT,DX,WAFFLX)
 !
 !***********************************************************************
@@ -37,7 +37,6 @@
 ! |  H1,H2         | -->|  LEFT AND RIGHT WATER DEPTHS                 |
 ! |  HL_UP,HR_UP   | -->|  LEFT AND RIGHT NEGHBORS WATER DEPTHS        |
 ! |  PSI1,PSI2     | -->|  LEFT AND RIGHT TRACER DENSITIES             |
-! |  PSIL_UP,PSIR_UP| -->|  LEFT AND RIGHT NEIGHBORS TRACER DENSITIES  |
 ! |  ROT           | -->|  EXECUTE FINAL ROTATION OR NO                |
 ! |  U1,U2         | -->|  LEFT AND RIGHT VELOCITY X-COMPONENTS        |
 ! |  V1,V2         | -->|  LEFT AND RIGHT VELOCITY Y-COMPONENTS        |
@@ -64,7 +63,6 @@
       DOUBLE PRECISION, INTENT(IN)    :: H1,H2,U1,U2,PSI1,PSI2
       DOUBLE PRECISION, INTENT(IN)    :: XI,V1,V2,XNN,YNN,DT
       DOUBLE PRECISION, INTENT(IN)    :: HL_UP,HR_UP,VL_UP,VR_UP
-      DOUBLE PRECISION, INTENT(IN)    :: PSIL_UP,PSIR_UP
       DOUBLE PRECISION, INTENT(IN)    :: DX
       DOUBLE PRECISION, INTENT(INOUT) :: WAFFLX(4)
 !

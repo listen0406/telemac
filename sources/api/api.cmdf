@@ -72,6 +72,7 @@ files: declarations_artemis.f
   calcfw.f
   calcqb.f
   calcue.f
+  user_fwspec.f
   fwspec.f
   calcmu.f
   caldir.f
@@ -115,6 +116,7 @@ files: declarations_artemis.f
   twcclosest.f
   twcal2.f
   twcale.f
+  user_utimp_art.f
   utimp_art.f
   artemis.f
   deall_artemis.f
@@ -468,6 +470,7 @@ files: bief_def.f
   comp_ikle.f
   comp_nh_com_seg.f
   comp_seg.f
+  user_corlat.f
   corlat.f
   eleb3d.f
   eleb3dt.f
@@ -866,8 +869,10 @@ files: declarations_sisyphe.f
   condim_sisyphe.f
   condis_sisyphe.f
   read_fic_conc.f
+  user_cgl.f
   cgl.f
   disimp.f
+  user_qgl.f
   qgl.f
   user_conlit.f
   conlit.f
@@ -882,6 +887,7 @@ files: declarations_sisyphe.f
   cvsp_integrate_volume.f
   cvsp_compress_brut.f
   cvsp_compress_dp.f
+  user_cvsp_db.f
   cvsp_db.f
   cvsp_alt.f
   cvsp_check_l.f
@@ -915,6 +921,7 @@ files: declarations_sisyphe.f
   init_zero.f
   layer.f
   maxslope.f
+  user_mean_grain_size.f
   mean_grain_size.f
   user_noerod.f
   noerod.f
@@ -1005,6 +1012,7 @@ files: friction_def.f
   tidal_model_t2d.f
   tr.f
   user_bord.f
+  user_vit.f
   vit.f
   bord.f
   lecbreach.f
@@ -1058,6 +1066,7 @@ files: friction_def.f
   kepscl.f
   kepsil.f
   kepsin.f
+  user_maskob.f
   maskob.f
   interpmeteo.f
   interpmeteo2.f
@@ -1080,6 +1089,7 @@ files: friction_def.f
   rotne0.f
   propag.F
   cost_function.f
+  user_mesures.f
   mesures.f
   propag_adj.f
   propin_telemac2d.f
@@ -1087,7 +1097,9 @@ files: friction_def.f
   marast.f
   zslope.f
   runoff_scs_cn.f
+  user_vusce.f
   vusce.f
+  user_vvsce.f
   vvsce.f
   prosou.f
   prosou_fv.f
@@ -1118,6 +1130,7 @@ files: friction_def.f
   user_href.f
   href.f
   initstr.f
+  user_lagran.f
   lagran.f
   lecbus.f
   lecsng.f
@@ -1126,6 +1139,7 @@ files: friction_def.f
   read_fic_curves.f
   read_source_data.f
   rescue.f
+  user_source_telemac2d.f
   source_telemac2d.f
   user_utimp_telemac2d.f
   utimp_telemac2d.f
@@ -1194,15 +1208,20 @@ files: declarations_telemac3d.f
   mittit.f
   bil3d.f
   debimp_3d.f
+  user_q3.f
   q3.f
   read_bin_frliq.f
   user_sl3.f
   sl3.f
   tidal_model_t3d.f
+  user_tr3.f
   tr3.f
+  user_tra_prof_z.f
   tra_prof_z.f
   user_bord3d.f
+  user_vel_prof_z.f
   vel_prof_z.f
+  user_vit3.f
   vit3.f
   bord3d.f
   amr_plan.f
@@ -1232,6 +1251,7 @@ files: declarations_telemac3d.f
   fonvas.f
   fsgrad.f
   grad2d.f
+  user_impsed.f
   impsed.f
   kepcl3.f
   kepicl.f
@@ -1269,11 +1289,14 @@ files: declarations_telemac3d.f
   sed3d.f
   soukep.f
   soukom.f
+  user_source.f
   source.f
   sources_sinks.f
   source_trac.f
   sousa.f
+  user_t3d_debsce.f
   t3d_debsce.f
+  user_t3d_trsce.f
   t3d_trsce.f
   t3d_wac_cpl_update.f
   tbord.f
@@ -1290,6 +1313,7 @@ files: declarations_telemac3d.f
   cstsa.f
   ifab3d.f
   ifab3dt.f
+  user_kepini.f
   kepini.f
   user_limi3d.f
   limi3d.f
@@ -1309,6 +1333,7 @@ files: declarations_telemac3d.f
   visclip.f
   drialg.f
   dricv.f
+  user_driuti.f
   driuti.f
   longml.f
   visclm.f
@@ -1340,8 +1365,11 @@ files: declarations_tomawac.f
   interface_tomawac.f
   user_anamar.f
   anamar.f
+  user_current.f
   couuti.f
+  user_tide.f
   maruti.f
+  user_wind.f
   venuti.f
   noudon.f
   cormar.f

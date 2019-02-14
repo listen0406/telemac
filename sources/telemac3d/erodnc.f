@@ -3,8 +3,8 @@
 !                    *****************
 !
      &(S3D_CFDEP, S3D_WCS, S3D_HDEP , S3D_FLUER, TOB   , DT    ,
-     & NPOIN2 , NPOIN3 , S3D_KSPRATIO, S3D_AC , S3D_RHOS, RHO0  , HN ,
-     & GRAV   , S3D_DMOY, S3D_CREF , ZREF   , CF    , S3D_ICQ,RUGOF,
+     & NPOIN2 , NPOIN3 , S3D_AC , S3D_RHOS, RHO0  , HN ,
+     & GRAV   , S3D_DMOY, S3D_CREF , ZREF   , S3D_ICQ,RUGOF,
      & Z      , UETCAR , S3D_SETDEP, S3D_EPAINCO, S3D_MIXTE)
 !
 !***********************************************************************
@@ -49,7 +49,6 @@
 !+   WC changed into S3D_WCS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| QUADRATIC FRICTION COEFFICIENT (NOT USED)
 !| DT             |-->| TIME STEP
 !| GRAV           |-->| GRAVITY ACCELERATION
 !| HN             |-->| WATER DEPTH AT TIME N
@@ -65,7 +64,6 @@
 !| S3D_FLUER      |<->| EROSION  FLUX
 !| S3D_HDEP       |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
 !| S3D_ICQ        |-->| FLAG FOR REFERENCE CONCENTRATION FORMULA
-!| S3D_KSPRATIO   |-->| NOT USED
 !| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| S3D_RHOS       |-->| SEDIMENT DENSITY
 !| S3D_SETDEP     |-->| OPTION FOR THE TREATMENT OF SETTLING VELOCITY
@@ -96,9 +94,9 @@
       DOUBLE PRECISION, INTENT(IN)    :: S3D_EPAINCO(*)
 !
       DOUBLE PRECISION, INTENT(IN)    :: DT,S3D_CFDEP,GRAV,S3D_RHOS,RHO0
-      DOUBLE PRECISION, INTENT(IN)    :: S3D_KSPRATIO,S3D_AC
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_AC
 !
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: S3D_DMOY,TOB,CF,HN
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: S3D_DMOY,TOB,HN
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: S3D_CREF,ZREF,RUGOF
 !
       DOUBLE PRECISION, INTENT(IN)    :: S3D_WCS(NPOIN3)
@@ -131,7 +129,7 @@
       IF(S3D_ICQ.EQ.1) THEN
         CALL OS('X=CY    ', X=ZREF, Y=S3D_DMOY, C=2.D0)
         CALL SUSPENSION_FREDSOE(S3D_DMOY%R(1),TOB, NPOIN2,
-     &                        GRAV,RHO0,S3D_RHOS,1.D-6,S3D_AC,S3D_CREF)
+     &                        GRAV,RHO0,S3D_RHOS,S3D_AC,S3D_CREF)
         CALL OS('X=CY    ', X=ZREF, Y=S3D_DMOY, C=2.D0)
       ELSEIF(S3D_ICQ.EQ.3) THEN
         CALL OS('X=CY    ', X=ZREF, Y=RUGOF, C=0.5D0)

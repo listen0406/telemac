@@ -252,20 +252,20 @@
           IF ((.NOT. ALEMON).AND.(.NOT. ALEMUL)) THEN
             DO I = 1,NPOIN
               CALL CALCFW
-     &                   (I,H%R,C%R,CG%R,K%R,HMU%R,
+     &                   (I,H%R,K%R,HMU%R,
      &                    NPOIN,OMEGA,GRAV,
      &                    VISCO,DIAM90,DIAM50,MVSED,MVEAU,
-     &                    FORMFR,REGIDO,RICOEF,
+     &                    REGIDO,RICOEF,
      &                    ENTREG,ENTRUG,FFW)
               FW%R(I) = FFW
             ENDDO
           ELSE
             DO I = 1,NPOIN
               CALL CALCFW
-     &           (I,H%R,C%R,CG%R,K%R,HMU%R,
+     &           (I,H%R,K%R,HMU%R,
      &            NPOIN,OMEGAM%R(I),GRAV,
      &            VISCO,DIAM90,DIAM50,MVSED,MVEAU,
-     &            FORMFR,REGIDO,RICOEF,
+     &            REGIDO,RICOEF,
      &            ENTREG,ENTRUG,FFW)
               FW%R(I) = FFW
             ENDDO

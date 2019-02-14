@@ -127,9 +127,9 @@
         CALL COMPLIM( LIUBOR%I , LIVBOR%I , LITBOR%ADR(1)%P%I,
      &                UBOR%R   , VBOR%R   , TBOR%ADR(1)%P%R ,
      &                CHBORD%R , ATBOR%ADR(1)%P%R , BTBOR%ADR(1)%P%R ,
-     &                MESH%NBOR%I,MESH%NPTFR , MESH%NPOIN, NTRAC.GT.0,
+     &                MESH%NPTFR , NTRAC.GT.0,
      &                KENT , KENTU , KSORT ,KADH , KLOG ,
-     &                IELMU,IELMU,IELMT,MESH,
+     &                IELMU,IELMU,IELMT,
      &                MESH%IKLBOR%I,MESH%NELEB,MESH%NELEBX)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM COMPLIM'
       ENDIF
@@ -601,8 +601,8 @@
       IF(VENT.OR.ATMOS) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING METEO'
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
-     &             FUAIR,FVAIR,MESH%X%R,MESH%Y%R,AT,LT,NPOIN,VENT,ATMOS,
-     &             H%R,GRAV,ROEAU,PRIVE,T2ATMA,T2ATMB,
+     &             FUAIR,FVAIR,AT,LT,NPOIN,VENT,ATMOS,
+     &             T2ATMA,T2ATMB,
      &             T2D_FILES,LISTIN,PATMOS_VALUE,
      &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM METEO'
@@ -675,7 +675,7 @@
         ENDIF
 !
         CALL AKEPIN(AK%R,EP%R,U%R,V%R,H%R,NPOIN,KFROT_TP,CMU,C2,
-     &              ESTAR,SCHMIT,KMIN,EMIN,CF%R)
+     &              ESTAR,SCHMIT,EMIN,CF%R)
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM K-EPS INITIALIZATION'
 !
@@ -686,7 +686,7 @@
       IF(SA) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SPALART INITIALIZATION'
         CALL FRICTION_CHOICE(1)
-        CALL AKSAIN(VISCSA%R,NPOIN,NUMIN,PROPNU)
+        CALL AKSAIN(VISCSA%R,NPOIN,NUMIN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SPALART INITIALIZATION'
       ENDIF
 !
@@ -709,7 +709,7 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CLSING'
         ELSEIF(TYPSEUIL.EQ.2) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CALCUL_Q_WEIR'
-          CALL CALCUL_Q_WEIR(IOPTAN_T2D)
+          CALL CALCUL_Q_WEIR
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCUL_Q_WEIR'
         ELSE
           WRITE(LU,*)'LECSNG : TYPE OF WEIRS NOT IMPLEMENTED'
@@ -734,9 +734,9 @@
      &                MESH%NBOR%I,NPTFR,
      &                KENT,KSORT,KLOG,KNEU,KDIR,KDDL,
      &                ICONVFT(ITRAC),
-     &                MESH%NELBOR%I,NPOIN,NELMAX,MSK,MASKEL%R,
+     &                MESH%NELBOR%I,NPOIN,MSK,MASKEL%R,
      &                NFRLIQ,THOMFR,FRTYPE,
-     &                TN%ADR(ITRAC)%P,TBOR%ADR(ITRAC)%P,MESH,NUMLIQ%I,
+     &                TN%ADR(ITRAC)%P,TBOR%ADR(ITRAC)%P,NUMLIQ%I,
      &                MESH%IKLBOR%I,MESH%NELEB,MESH%NELEBX)
         ENDDO
       ENDIF
@@ -749,8 +749,8 @@
      &             LIHBOR%I,MESH%NBOR%I,NPTFR,
      &             KENT,KENTU,KSORT,KADH,KLOG,
      &             KNEU,KDIR,KDDL,CLH%I,CLU%I,CLV%I,
-     &             U%ELM,U%R,V%R,GRAV,H%R,LT,NPOIN,
-     &             MESH%NELBOR%I,NELMAX,MSK,MASKEL%R,
+     &             U%ELM,U%R,V%R,GRAV,H%R,NPOIN,
+     &             MESH%NELBOR%I,MSK,MASKEL%R,
      &             NFRLIQ,THOMFR,NUMLIQ%I,FRTYPE,
      &             MESH%XNEBOR%R,MESH%YNEBOR%R,MESH%IKLBOR%I,ENTET,
      &             MESH%NELEBX,MESH%NELEB)
@@ -783,7 +783,7 @@
 !
       ELSEIF(ITURB.EQ.4) THEN
 !
-        CALL SMAGOR(VISC,CF,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
+        CALL SMAGOR(VISC,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
 !
       ELSEIF(ITURB.EQ.5) THEN
 !
@@ -927,11 +927,11 @@
 ! CONTROL SECTIONS (0. IN PLACE OF DT)
 !
         IF(NCP.NE.0.AND.(ENTET.OR.CUMFLO)) THEN
-          CALL FLUSEC_TELEMAC2D(U,V,H,MESH%IKLE%I,MESH%XEL%R,MESH%YEL%R,
+          CALL FLUSEC_TELEMAC2D(U,V,H,MESH%IKLE%I,
      &                          MESH%NELMAX,MESH%NELEM,
      &                          MESH%X%R,MESH%Y%R,
      &                          0.D0,NCP,CTRLSC,ENTET,AT,
-     &                          MSKSEC,BM1,BM2,T1,H,MESH,S,CV1,
+     &                          MSKSEC,BM1,BM2,H,MESH,S,CV1,
      &                          MESH%IFABOR%I,COMFLU,CUMFLO)
         ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING PRERES_TELEMAC2D'
@@ -939,7 +939,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PRERES_TELEMAC2D'
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DESIMP FOR TELEMAC-2D'
         CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
-     &                  NPOIN,T2D_FILES(T2DRES)%LU,'STD',AT,LT,
+     &                  NPOIN,T2D_FILES(T2DRES)%LU,AT,LT,
      &                  LISPRD,LEOPRD,
      &                  SORLEO,SORIMP,MAXVAR,TEXTE,0,     0,
      &                  IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
@@ -987,9 +987,9 @@
 !     FIRST CALL FOR INITIALISATION, HENCE MESH%W%R IS NOT INITIALISED
 !     WITH A CALL TO VECTOR, AS IN THE SECOND CALL
 !
-      CALL TEL4DELWAQ(MESH%NPOIN,MESH%NPOIN,MESH%NELEM,MESH%NSEG,
+      CALL TEL4DELWAQ(MESH%NPOIN,MESH%NPOIN,MESH%NSEG,
      &             MESH%IKLE%I,MESH%ELTSEG%I,
-     &             MESH%GLOSEG%I,MESH%ORISEG%I,MESH%GLOSEG%DIM1,
+     &             MESH%GLOSEG%I,MESH%GLOSEG%DIM1,
      &             MESH%X%R,MESH%Y%R,MESH%NPTFR,LIHBOR%I,
      &             MESH%NBOR%I,1,AT,DT,LT,NIT,T3%R,H%R,T3%R,U%R,V%R,
      &             T%ADR(MAX(IND_S,1))%P%R,
@@ -1050,7 +1050,7 @@
         CALL VECTOR(FLBOR,'=','FLUBDF          ',IELBOR(IELMH,1),
      &              1.D0,HPROP,S,S,U,V,S,
      &              MESH,.TRUE.,MASK%ADR(8)%P)
-        CALL BILAN(MESH,H,T1,MASK,AT,DT,LT,TOTAL_ITER,ENTET,
+        CALL BILAN(MESH,H,T1,AT,DT,LT,TOTAL_ITER,ENTET,
      &             MASSES,MSK,MASKEL,EQUA,TE5,OPTBAN,
      &             MESH%NPTFR,FLBOR,
      &             FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
@@ -1066,7 +1066,7 @@
      &                  T%ADR(ITRAC)%P,
      &                  AGGLOT,MASSOU(ITRAC),MASTR0(ITRAC),
      &                  MASTR2(ITRAC),MASTEN(ITRAC),
-     &                  MASTOU(ITRAC),MSK,MASKEL,MESH,FLBOR,
+     &                  MASTOU(ITRAC),MSK,MASKEL,MESH,
      &                  NUMLIQ%I,NFRLIQ,NPTFR,NAMETRAC(ITRAC),
      &                  FLBORTRA,MASS_RAIN,TRAIN(ITRAC),
      &                  MASTRAIN(ITRAC))
@@ -1078,11 +1078,11 @@
             FLUTENT = 0.D0
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BILANT1'
             DO ITRAC=1,NTRAC
-            CALL BILANT1(H,UCONV,VCONV,HPROP,T2,T3,T4,T5,T6,
-     &                   DT,LT,TOTAL_ITER,ENTET,MASKTR,
+            CALL BILANT1(H,UCONV,VCONV,HPROP,T3,T4,T5,T6,
+     &                   LT,TOTAL_ITER,ENTET,MASKTR,
      &                   T%ADR(1)%P,TN%ADR(1)%P,TETAT,
      &                   MASSOU(ITRAC),MSK,MASKEL,MESH,
-     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,LT2,ITRAC)
+     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,ITRAC)
             ENDDO
             IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BILANT1'
           ENDIF
@@ -1116,7 +1116,7 @@
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
         CALL T2D_WAC_CPL_UPDATE()
-        CALL WAC(PART=0,CODE=CODE1)
+        CALL WAC(PART=0)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -1171,7 +1171,7 @@
           WRITE (LU,*) 'TELEMAC-2D: INTERNAL COUPLING WITH SISYPHE'
           CALL CONFIG_CODE(2)
           IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE SISYPHE'
-          CALL SISYPHE(0,LT,LEOPRD,LISPRD,NIT,U,V,H,H,H,ZF,CF,CF,CHESTR,
+          CALL SISYPHE(0,LT,LEOPRD,LISPRD,NIT,U,V,H,H,ZF,CF,CF,CHESTR,
      &                 SIS_CPL%CONSTFLOW,SIS_CPL%NSIS_CFD,
      &                 SIS_CPL%SISYPHE_CFD,CODE1,PERCOU,
      &                 U,V,AT,VISC,DT,SIS_CPL%CHARR,SIS_CPL%SUSP,

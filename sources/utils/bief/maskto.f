@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(MASKEL,MASKPT,IFAMAS,IKLE,IFABOR,ELTSEG,NSEG,
-     & NELEM,NPOIN,IELM,MESH)
+     & NELEM,IELM,MESH)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -52,7 +52,6 @@
 !|                |   | =1. : NORMAL   =0. : MASKED
 !| MESH           |-->| MESH STRUCTURE
 !| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
 !| NSEG           |-->| NUMBER OF SEGMENTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -63,7 +62,7 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-      INTEGER, INTENT(IN)    :: NELEM,NPOIN,IELM,NSEG
+      INTEGER, INTENT(IN)    :: NELEM,IELM,NSEG
       INTEGER, INTENT(IN)    :: IKLE(NELEM,3),IFABOR(NELEM,3)
       INTEGER, INTENT(IN)    :: ELTSEG(NELEM,3)
       INTEGER, INTENT(INOUT) :: IFAMAS(NELEM,3)

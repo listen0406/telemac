@@ -3,7 +3,7 @@
 !                   *********************
 !
      &(IKS,KS,KSP,KSR,KSPRATIO,HOULE,GRAV,XMVE,XMVS,VCE,
-     & HMIN,HN,ACLADM,UNORM,UW,TW,NPOIN)
+     & HN,ACLADM,UNORM,UW,TW,NPOIN)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -52,7 +52,7 @@
       INTEGER,            INTENT(IN)  :: NPOIN,IKS
       LOGICAL,            INTENT(IN)  :: HOULE
       DOUBLE PRECISION,   INTENT(IN)  :: XMVE,XMVS, VCE,GRAV
-      DOUBLE PRECISION,   INTENT(IN)  :: HMIN,KSPRATIO
+      DOUBLE PRECISION,   INTENT(IN)  :: KSPRATIO
       TYPE(BIEF_OBJ), INTENT(IN)      :: HN,UNORM
       TYPE(BIEF_OBJ), INTENT(IN)      :: TW,UW
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: KS,KSP,KSR

@@ -92,12 +92,10 @@
      &    VARSOR,                 ! POINTERS TO CORE VARIABLES
      &    NPOIN,                  ! NUMBER OF POINTS IN THE LOCAL MESH
      &    ICE_FILES(ICERES)%LU,   ! LU FOR RESULTS FILE
-     &    'STD',
      &    AT,LT,
      &    LISPRD,LEOPRD,
      &    SORLEO,SORIMP,
-     &    MAXVAR,TEXTE,0,0 ) !,
-!     &          MESH=MESH,IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
+     &    MAXVAR,TEXTE,0,0 )
 !
       ENDIF
 !

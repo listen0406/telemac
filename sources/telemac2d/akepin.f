@@ -2,7 +2,7 @@
                      SUBROUTINE AKEPIN
 !                    *****************
 !
-     &(AK,EP,U,V,H,NPOIN,KFROT,CMU,C2,ESTAR,SCHMIT,KMIN,EMIN,CF)
+     &(AK,EP,U,V,H,NPOIN,KFROT,CMU,C2,ESTAR,SCHMIT,EMIN,CF)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -52,7 +52,6 @@
 !| H              |-->| WATER DEPTH
 !| KFROT          |-->| KEY-WORD: "LAW OF BOTTOM FRICTION"
 !|                |   | 1:CHEZY 2:LINEAIRE 3:STRICKLER
-!| KMIN           |-->| MINIMUM K IF CLIPPING
 !| NPOIN          |-->| NUMBER OF POINTS
 !| SCHMIT         |-->| SCHMITT NUMBER
 !| U              |-->| X-COMPONENT OF VELOCITY
@@ -66,7 +65,7 @@
 !
       INTEGER, INTENT(IN) :: NPOIN,KFROT
       DOUBLE PRECISION, INTENT(INOUT) :: AK(NPOIN),EP(NPOIN)
-      DOUBLE PRECISION, INTENT(IN) :: KMIN,EMIN,CMU,C2,ESTAR,SCHMIT
+      DOUBLE PRECISION, INTENT(IN) :: EMIN,CMU,C2,ESTAR,SCHMIT
       DOUBLE PRECISION, INTENT(IN) :: U(NPOIN),V(NPOIN),H(NPOIN),CF(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

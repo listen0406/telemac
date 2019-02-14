@@ -145,7 +145,7 @@
      &                   NPOIN2,ELT(1,IFF),ETA(1,IFF),
      &                   FRE((JF_FRE-1)*SIZ_FRE+1:JF_FRE*SIZ_FRE),
      &                   ISUB((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB),
-     &                   3,NPLAN,41,41,NPOIN3,
+     &                   3,NPLAN,41,NPOIN3,
      &                   NPOIN2,TRA01,TRA01(1,4),
      &                   T3_01%R,ITR01(1:NPOIN3),
      &                   ITR01(NPOIN3+1:2*NPOIN3),

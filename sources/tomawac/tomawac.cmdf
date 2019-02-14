@@ -396,6 +396,7 @@ files: bief_def.f
   comp_ikle.f
   comp_nh_com_seg.f
   comp_seg.f
+  user_corlat.f
   corlat.f
   eleb3d.f
   eleb3dt.f
@@ -557,8 +558,11 @@ files: declarations_tomawac.f
   point_tomawac.f
   user_anamar.f
   anamar.f
+  user_current.f
   couuti.f
+  user_tide.f
   maruti.f
+  user_wind.f
   venuti.f
   noudon.f
   cormar.f

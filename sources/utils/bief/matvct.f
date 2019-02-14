@@ -4,9 +4,9 @@
 !
      &(OP, X , DA,TYPDIA,XA,TYPEXT, Y ,
      & C,IKLE,NPT,NELEM,NELMAX,W,LEGO,IELM1,IELM2,IELMX,LV,
-     & S,P,IKLEM1,DIMIKM,LIMVOI,MXPTVS,NPMAX,NPOIN,NPTFR,
+     & S,P,IKLEM1,DIMIKM,LIMVOI,MXPTVS,NPMAX,NPOIN,
      & GLOSEG,SIZGLO,SIZXA,NDP,MESH,STOX
-     & ,X_ERR,Y_ERR,DA_ERR,XA_ERR)
+     & ,X_ERR,Y_ERR,DA_ERR)
 !
 !***********************************************************************
 ! BIEF   V7P2
@@ -86,7 +86,6 @@
 !| NPMAX          |-->| MAXIMUM NUMBER OF POINTS IN THE MESH
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPT            |-->| DIMENSION OF DIAGONAL
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| OP             |-->| OPERATION TO BE DONE
 !| P              |-->| TYPE OF MATRIX X VECTOR PRODUCT.
 !| S              |-->| TYPE OF STORAGE.
@@ -119,7 +118,7 @@
       INTEGER, INTENT(IN)    :: IELM1,IELM2,IELMX,NPOIN,NPMAX,S,P,SIZXA
       INTEGER, INTENT(IN)    :: NDP,STOX
       INTEGER, INTENT(INOUT) :: NPT
-      INTEGER, INTENT(IN) :: NELEM,NELMAX,LV,DIMIKM,MXPTVS,NPTFR,SIZGLO
+      INTEGER, INTENT(IN) :: NELEM,NELMAX,LV,DIMIKM,MXPTVS,SIZGLO
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*),IKLEM1(*),LIMVOI(*)
       INTEGER, INTENT(IN) :: GLOSEG(SIZGLO,2)
       CHARACTER(LEN=8), INTENT(IN)    :: OP
@@ -131,7 +130,6 @@
       TYPE(BIEF_MESH), INTENT(INOUT)     :: MESH
       DOUBLE PRECISION, OPTIONAL, INTENT(INOUT) :: X_ERR(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: Y_ERR(*),DA_ERR(*)
-     &  ,XA_ERR(SIZXA,*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -477,7 +475,7 @@
             CALL MV0606_2(OP, X , DA,TYPDIA,XA,TYPEXT, Y,C,
      &                    IKLE(1,1),IKLE(1,2),IKLE(1,3),
      &                    IKLE(1,4),IKLE(1,5),IKLE(1,6),
-     &                    NPT,NELEM,NELMAX,
+     &                    NPT,NELEM,
      &                    W(1,1),W(1,2),W(1,3),W(1,4),W(1,5),W(1,6),
      &                    DIM1XA)
           ELSE
@@ -531,10 +529,10 @@
       NPT = BIEF_NBPTS(IELMX,MESH)
       IF(LEGO) THEN
         IF(MODASS .EQ. 3) THEN
-          CALL ASSVEC(X,IKLE,NPT,NELEM,NELMAX,IELMX,W,
+          CALL ASSVEC(X,IKLE,NPT,NELEM,NELMAX,W,
      &          .FALSE.,LV,.FALSE.,Z,NDP,ERRX=X_ERR)
         ELSEIF (MODASS .EQ. 1) THEN
-          CALL ASSVEC(X,IKLE,NPT,NELEM,NELMAX,IELMX,W,
+          CALL ASSVEC(X,IKLE,NPT,NELEM,NELMAX,W,
      &          .FALSE.,LV,.FALSE.,Z,NDP)
         ENDIF
       ENDIF

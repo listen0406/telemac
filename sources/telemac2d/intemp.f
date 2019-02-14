@@ -2,7 +2,7 @@
                        SUBROUTINE INTEMP
 !                      *****************
 !
-     &(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,ZF,CF,EPS,KFROT,SMH,
+     &(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,EPS,KFROT,SMH,
      & HN,QU,QV,LT,GAMMA)
 !
 !***********************************************************************
@@ -38,7 +38,6 @@
 !|  AIRS          |-->|  CELL AREAS
 !|  DT            |-->|  TIME STEP
 !|  NPOIN         |-->|  TOTAL NUMBER OF NODES
-!|  ZF            |-->|  BATHYMETRIES
 !|  CF            |-->|  FRICTION COEFFICIENTS
 !|  EPS           |-->|  TOLERANCE FOR WATER DEPTH
 !|  KFROT         |-->|  LOGICAL! FRICTION OF NO FRICTION
@@ -57,7 +56,7 @@
       INTEGER, INTENT(IN)             :: NPOIN,KFROT,LT
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: FLUX(NPOIN,3),DT,EPS
-      DOUBLE PRECISION, INTENT(IN)    :: AIRS(NPOIN),ZF(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: AIRS(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: FLUX_OLD(NPOIN,3)
       DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN),SMH(NPOIN),GAMMA
       DOUBLE PRECISION, INTENT(IN)    :: HN(NPOIN),QU(NPOIN),QV(NPOIN)

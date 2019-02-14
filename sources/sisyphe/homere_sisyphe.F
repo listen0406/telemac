@@ -65,7 +65,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_INIT(CODE,PATH,NCAR,.TRUE.)
+      CALL BIEF_INIT(PATH,NCAR,.TRUE.)
 !
       TDEB = TIME_IN_SECONDS()
 !
@@ -112,14 +112,14 @@
       DUMLOG3=.FALSE.
       DUMLOG4=.FALSE.
 !
-      CALL SISYPHE(-1,0,0,0,0,T1,T1,T1,T1,T1,T1,T1,T1,T1,
+      CALL SISYPHE(-1,0,0,0,0,T1,T1,T1,T1,T1,T1,T1,T1,
      &             DUMLOG,DUMINT,DUMLOG4,CODE,1,
      &             T1,T1,0.D0,T1,0.D0,DUMLOG3,DUMLOG2,
      &             T1,1,T1,T1,T1,T1,T1,T1,T1,T1,.TRUE.)
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_CLOSE_FILES(CODE,SIS_FILES,MAXLU_SIS,.TRUE.)
+      CALL BIEF_CLOSE_FILES(SIS_FILES,MAXLU_SIS,.TRUE.)
 
       CALL DEALL_SISYPHE
       CALL DEALL_BIEF

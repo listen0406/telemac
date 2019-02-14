@@ -2,7 +2,7 @@
                      SUBROUTINE FLUX_EF_VF_3D
 !                    ************************
 !
-     &(FLOW,W2D,W3D,NSEG2D,NSEG3D,NELEM2,NELMAX2,NELEM3,MESH2D,INIFLO,
+     &(FLOW,W2D,W3D,NSEG2D,NELEM2,NELMAX2,MESH2D,INIFLO,
      & IOPT,SENS,IELM3,NPLAN,IKLE,NELMAX,KNOLG)
 !
 !***********************************************************************
@@ -69,10 +69,8 @@
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
 !| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS (SEE IKLE)
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH
 !| NSEG2D         |-->| NUMBER OF SEGMENTS IN 2D
-!| NSEG3D         |-->| NUMBER OF SEGMENTS IN 3D
 !| SENS           |-->| IF 1: HORIZONTAL FLUXES FROM BOTTOM TO TOP
 !|                |   | IF 2: HORIZONTAL FLUXES FROM TOP TO BOTTOM
 !| W2D            |<--| NON ASSEMBLED FLUXES LEAVING POINTS,PER TRIANGLE
@@ -87,7 +85,7 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-      INTEGER, INTENT(IN)             :: NSEG2D,NSEG3D,NELEM2,NELEM3
+      INTEGER, INTENT(IN)             :: NSEG2D,NELEM2
 !                                             *=NSEG2D*NPLAN+NPOIN2*NETAGE
       INTEGER, INTENT(IN)             :: IOPT,SENS,IELM3,NPLAN,NELMAX
       INTEGER, INTENT(IN)             :: NELMAX2

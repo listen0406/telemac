@@ -257,7 +257,7 @@
      &               C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &               LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &               MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &               NPMAX,NPOIN,NPTFR,
+     &               NPMAX,NPOIN,
      &               MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &               BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
         ELSEIF (MODASS .EQ.3) THEN
@@ -265,11 +265,10 @@
      &               C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &               LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &               MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &               NPMAX,NPOIN,NPTFR,
+     &               NPMAX,NPOIN,
      &               MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &               BIEF_NBPEL(IELMX,MESH),MESH,A%STOX,
-     &             X_ERR=X%E, Y_ERR=Y%E , DA_ERR=A%D%E,
-     &               XA_ERR=A%X%E)
+     &             X_ERR=X%E, Y_ERR=Y%E , DA_ERR=A%D%E)
         ENDIF
 !
       ELSE
@@ -280,7 +279,7 @@
      &                 A%TYPEXT,Y%R,C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &                 LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &                 MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &                 NPMAX,NPOIN,NPTFR,
+     &                 NPMAX,NPOIN,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &                 BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
 !
@@ -308,7 +307,7 @@
      &                 A%TYPEXT,Y%R,C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &                 LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &                 MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &                 NPMAX,NPOIN,NPTFR,
+     &                 NPMAX,NPOIN,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &                 BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
           ELSEIF (MODASS .EQ.3) THEN
@@ -317,7 +316,7 @@
      &                 A%TYPEXT,Y%R,C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &                 LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &                 MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &                 NPMAX,NPOIN,NPTFR,
+     &                 NPMAX,NPOIN,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &                 BIEF_NBPEL(IELMX,MESH),MESH,A%STOX,
      &               X_ERR=MESH%T%E, Y_ERR=Y%E , DA_ERR=A%D%E)

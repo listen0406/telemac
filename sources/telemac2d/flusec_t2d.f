@@ -2,7 +2,7 @@
                      SUBROUTINE FLUSEC_T2D
 !                    *********************
 !
-     &(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,FLODEL,H,DOPLOT)
+     &(GLOSEG,DIMGLO,DT,MESH,FLODEL,DOPLOT)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -39,8 +39,6 @@
 !| FLODEL         |<--| FLUXES BETWEEN POINTS (PER SEGMENT)
 !| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
 !| MESH           |-->| MESH STRUCTURE
-!| H              |<--| NEW WATER DEPTH
-!| UNSV2D         |-->| INVERSE OF INTEGRAL OF BASIS FUNCTIONS
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -59,12 +57,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: NSEG,NPOIN
       INTEGER, INTENT(IN)          :: DIMGLO
       INTEGER, INTENT(IN)          :: GLOSEG(DIMGLO,2)
       DOUBLE PRECISION, INTENT(IN) :: DT
       TYPE(BIEF_MESH)              :: MESH
-      TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL,UNSV2D,H
+      TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL
       LOGICAL, INTENT(IN)          :: DOPLOT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

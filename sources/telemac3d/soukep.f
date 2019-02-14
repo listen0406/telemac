@@ -4,8 +4,8 @@
 !
      &(CV1,CV2,S1K,S1E,U,V,W,DELTAR,RI,
      & DUDX,DUDY,DUDZ,DVDX,DVDY,DVDZ,DWDX,DWDY,DWDZ,DTADZ,
-     & AK,EP,C1,C2,CMU,GRAV,TR,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,DT,
-     & VENT,WIND,H,EBORS,NPOIN2,KMIN,EMIN,PRANDTL)
+     & AK,EP,C1,C2,CMU,GRAV,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,
+     & VENT,WIND,NPOIN2,KMIN,PRANDTL)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P3                                   21/08/2010
@@ -67,7 +67,6 @@
 !| CV1            |<->| SOURCE TERM FOR K AND EPSILON
 !| CV2            |<->| SOURCE TERM FOR K AND EPSILON
 !| DELTAR         |-->| DELTA(RHO)/RHO
-!| DT             |-->| TIME STEP
 !| DTADZ          |<->| DERIVATIVE OF TRACEUR N0 1 WITH RESPECT TO Z
 !| DUDX           |<->| DU/DX
 !| DUDY           |<->| DU/DY
@@ -78,11 +77,8 @@
 !| DWDX           |<->| DW/DX
 !| DWDY           |<->| DW/DY
 !| DWDZ           |<->| DW/DZ
-!| EBORS          |<->| EPSILON AT SURFACE
-!| EMIN           |-->| MINIMUM VALUE FOR EPSILON WHEN CLIPPING
 !| EP             |<->| TURBULENT DISSIPATION EPSILON
 !| GRAV           |-->| GRAVITY ACCELERATION
-!| H              |-->| WATER DEPTH
 !| IELM3          |---| TYPE OF ELEMENT
 !| KMIN           |-->| MINIMUM VALUE FOR K WHEN CLIPPING
 !| MASKEL         |-->| MASKING OF ELEMENTS
@@ -96,7 +92,6 @@
 !| S              |-->| BIEF_OBJ
 !| S1E            |<->| C2*EPSILON/K
 !| S1K            |<->| EPSILON/K
-!| TR             |<->| TABLEAU DE TRAVAIL PAR POINTS
 !| U              |-->| VELOCITY COMPONENT
 !| V              |-->| VELOCITY COMPONENT
 !| VENT           |-->| LOGICAL FOR WIND
@@ -125,11 +120,10 @@
 !
       TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DUDX,DUDY,DUDZ
       TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DVDX,DVDY,DVDZ
-      TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DWDX,DWDY,DWDZ,DTADZ,TR
-      TYPE (BIEF_OBJ), INTENT(IN)    :: MASKEL,U,V,W,DELTAR,S,WIND,H
-      TYPE (BIEF_OBJ), INTENT(INOUT) :: EBORS
+      TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DWDX,DWDY,DWDZ,DTADZ
+      TYPE (BIEF_OBJ), INTENT(IN)    :: MASKEL,U,V,W,DELTAR,S,WIND
 !
-      DOUBLE PRECISION, INTENT(IN)    :: C1,C2,CMU,GRAV,DT,KMIN,EMIN
+      DOUBLE PRECISION, INTENT(IN)    :: C1,C2,CMU,GRAV,KMIN
       DOUBLE PRECISION, INTENT(IN)    :: PRANDTL
 !
       LOGICAL, INTENT(IN)             :: MSK,VENT

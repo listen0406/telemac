@@ -2,7 +2,7 @@
                      DOUBLE PRECISION FUNCTION VIT
 !                    *****************************
 !
-     &( I , N )
+     &( I, N )
 !
 !***********************************************************************
 ! TELEMAC2D   V7P1
@@ -48,7 +48,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: I,N
+      INTEGER, INTENT(IN) :: I, N
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -81,11 +81,13 @@
 !
       IF(.NOT.OKVIT(I).OR.T2D_FILES(T2DIMP)%NAME(1:1).EQ.' ') THEN
 !
-!     PROGRAMMABLE PART
 !     VIT IS TAKEN FROM THE STEERING FILE, BUT MAY BE CHANGED
 !
         IF(NVITES.GE.I) THEN
           VIT = VITES(I)
+!
+          ! USER UPDATE
+          CALL USER_VIT(VIT, I, N)
         ELSE
           WRITE(LU,201) I
 201       FORMAT(1X,/,1X,'VIT : MORE PRESCRIBED VELOCITIES ARE REQUIRED'

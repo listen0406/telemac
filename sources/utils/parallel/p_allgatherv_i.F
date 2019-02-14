@@ -2,8 +2,8 @@
                      SUBROUTINE P_ALLGATHERV_I
 !                    *************************
 !
-     &(SEND_BUFFER, SEND_COUNT, SEND_TYPE, RECV_BUFFER,
-     & RECV_COUNT, DISPLS, RECV_TYPE, IERR)
+     &(SEND_BUFFER, SEND_COUNT, RECV_BUFFER,
+     & RECV_COUNT, DISPLS, IERR)
 !
 !***********************************************************************
 ! PARALLEL   V6P3                                   21/08/2010
@@ -29,11 +29,9 @@
 !
       INTEGER, INTENT(IN)    :: SEND_BUFFER(*)
       INTEGER, INTENT(IN)    :: SEND_COUNT
-      INTEGER, INTENT(IN)    :: SEND_TYPE
       INTEGER, INTENT(INOUT)   :: RECV_BUFFER(*)
       INTEGER, INTENT(IN)    :: RECV_COUNT(*)
       INTEGER, INTENT(IN)    :: DISPLS(*)
-      INTEGER, INTENT(IN)    :: RECV_TYPE
       INTEGER, INTENT(OUT)   :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -41,7 +39,7 @@
       IERR = 0
       RECV_BUFFER(1) = 0
 #if defined HAVE_MPI
-      CALL MPI_ALLGATHERV(SEND_BUFFER, SEND_COUNT, RECV_TYPE,
+      CALL MPI_ALLGATHERV(SEND_BUFFER, SEND_COUNT, MPI_INTEGER,
      &                   RECV_BUFFER, RECV_COUNT,
      &                   DISPLS, MPI_INTEGER, COMM, IERR)
 !

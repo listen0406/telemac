@@ -68,12 +68,12 @@
       IF(M%STO.EQ.1.AND.WCC%ELM.EQ.41) THEN
         CALL UPWINDEBE(M%D%R,M%X%R,MESH3D%IKLE%I,
      &                 MESH3D%NELMAX,
-     &                 MESH3D%NELEM,MESH2D%NELEM,
+     &                 MESH2D%NELEM,
      &                 MESH2D%SURFAC%R,NPLAN,WCC%R,M%TYPEXT,DELTA)
       ELSEIF(M%STO.EQ.3.AND.WCC%ELM.EQ.41) THEN
         CALL UPWINDSEG(M%D%R,M%X%R,
      &                 MESH3D%IKLE%I,MESH3D%NELMAX,
-     &                 MESH3D%NELEM,MESH2D%NELEM,MESH2D%SURFAC%R,
+     &                 MESH2D%NELEM,MESH2D%SURFAC%R,
      &                 NPLAN,WCC%R,MESH2D%NSEG,MESH3D%NSEG,M%TYPEXT,
      &                 DELTA)
       ELSE

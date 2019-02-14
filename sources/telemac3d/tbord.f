@@ -2,11 +2,11 @@
                      SUBROUTINE TBORD
 !                    ****************
 !
-     & (AUBORL,LIUBOL,
-     &  RUGOL,DISBOR,NELBOR,NULONE,IKLE,NELEM2,NELMAX2,
+     & (AUBORL,
+     &  RUGOL,DISBOR,NELBOR,NULONE,IKLE,NELMAX2,
      &  U,V,W,NBOR,NPOIN2,NPLAN,NPTFR,
      &  DNUVIH,DNUVIV,KARMAN,LISRUL,KFROTL,
-     &  KENT,KENTU,KSORT,KADH,KLOG,UETCAL,NONHYD,UTANG,MESH2D)
+     &  UETCAL,NONHYD,UTANG,MESH2D)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P3
@@ -52,20 +52,13 @@
 !| DNUVIH         |-->| COEFFICIENT DE DIFFUSION HORIZONTALE
 !| DNUVIV         |-->| COEFFICIENT DE DIFFUSION VERTICALE
 !| IKLE           |---|
-!| KADH           |-->| CONVENTION POUR UNE PAROI AVEC ADHERENCE
 !| KARMAN         |-->| CONSTANTE DE KARMAN
-!| KENT           |-->| CONVENTION POUR UN POINT A VALEUR IMPOSEE
-!| KENTU          |---|
 !| KFROTL         |-->| LOI DE FROTTEMENT
-!| KLOG           |-->| CONVENTION POUR UNE PAROI LOGARITHMIQUE
-!| KSORT          |-->| CONVENTION POUR UN POINT A VALEUR LIBRE
 !| LISRUL         |-->| REGIME DE TURBULENCE 1: LISSE
 !|                |   | DES BORDS            2: RUGUEUX
-!| LIUBOL         |---|
 !| MESH2D         |---|
 !| NBOR           |-->| ADRESSES DES POINTS DE BORD
 !| NELBOR         |---|
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN THE 2D MESH.
 !| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH.
 !| NONHYD         |---|
 !| NPLAN          |-->| NOMBRE DE PLANS  DU MAILLAGE 3D
@@ -87,10 +80,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPTFR,NPLAN,NPOIN2,KENTU,NELEM2,NELMAX2
-      INTEGER, INTENT(IN) :: LISRUL,KENT,KSORT,KADH,KLOG,KFROTL
-!
-      INTEGER, INTENT(INOUT) :: LIUBOL(NPTFR,NPLAN)
+      INTEGER, INTENT(IN) :: NPTFR,NPLAN,NPOIN2,NELMAX2
+      INTEGER, INTENT(IN) :: LISRUL,KFROTL
 !
       INTEGER, INTENT(IN) :: NBOR(NPTFR),NELBOR(NPTFR),NULONE(NPTFR)
       INTEGER, INTENT(IN) :: IKLE(NELMAX2,3)

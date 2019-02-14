@@ -2,7 +2,7 @@
                      SUBROUTINE WCTURB
 !                    *****************
 !
-     &(WC, WCHU0, U, V, W, HN, RUGOF, LISRUF, TRAV1, TRAV2, TRAV3,
+     &(WC, WCHU0, U, V, TRAV1, TRAV2, TRAV3,
      & S, MESH3, IELM3, NPOIN2, NPLAN, TURBA, TURBB, MSK, MASKEL,
      & UETCAR)
 !
@@ -46,7 +46,6 @@
 !+   (needed also for GRADF)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HN             |-->| WATER DEPTH
 !| IELM3          |-->| TYPE OF ELEMENT
 !| LISRUF         |-->| TURBULENCE MODEL FOR BOTTOM
 !| MASKEL         |-->| MASKING OF ELEMENTS
@@ -55,7 +54,6 @@
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| RUGOF          |-->| BOTTOM FRICTION COEFFICIENT
 !| S              |-->| VOID STRUCTURE
 !| TRAV1          |<->| WORK ARRAY
 !| TRAV2          |<->| WORK ARRAY
@@ -65,7 +63,6 @@
 !| U              |-->| COMPONENT OF VELOCITY
 !| UETCAR         |-->| USTAR**2 FOR BOTTOM
 !| V              |-->| COMPONENT OF VELOCITY
-!| W              |-->| COMPONENT OF VELOCITY
 !| WC             |<->| SEDIMENT SETTLING VELOCITY
 !| WCHU0          |-->| CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -77,12 +74,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)           :: NPOIN2,NPLAN,IELM3,LISRUF
+      INTEGER, INTENT(IN)           :: NPOIN2,NPLAN,IELM3
       DOUBLE PRECISION, INTENT(IN)  :: WCHU0,TURBA,TURBB
       LOGICAL, INTENT(IN)           :: MSK
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH3
       TYPE(BIEF_OBJ), INTENT(INOUT) :: WC,TRAV1,TRAV2,TRAV3
-      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,HN,RUGOF,UETCAR,U,V,W
+      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,UETCAR,U,V
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -123,7 +120,7 @@
 !     COMPUTES  G  =  SQRT( --------------------- ) : TRAV3
 !                             NU
 !
-      CALL CALCG(TRAV2%R,TRAV3%R,U%R,V%R,UETCAR%R,NPOIN2,NPLAN)
+      CALL CALCG(TRAV2%R,TRAV3%R,UETCAR%R,NPOIN2,NPLAN)
 !
 !----------------------------------------------------------------------
 !

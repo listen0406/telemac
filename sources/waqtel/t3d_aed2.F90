@@ -1170,7 +1170,7 @@
 
 ! LIMIT FLUXES DEPENDING ON THE CONCENTRATION, CODE SIMILAR TO glm_aed2.F90
       DO I=2,COUNT
-        IF (H_AED2(I).GT.0.D0) THEN 
+        IF (H_AED2(I).GT.0.D0) THEN
           FLUX_PEL(:,I) = MAX ( -1.0*CC(:,I) , FLUX_PEL(:,I)/H_AED2(I) )
         ENDIF
       ENDDO

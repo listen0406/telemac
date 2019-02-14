@@ -2,7 +2,7 @@
                      SUBROUTINE LONGML
 !                    *****************
 !
-     & (LM2,Z,HN,NPOIN3,NPOIN2,NPLAN,MIXING,KARMAN,ZF)
+     & (LM2,Z,HN,NPOIN3,NPOIN2,NPLAN,MIXING,KARMAN)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P2                                   21/08/2010
@@ -56,7 +56,6 @@
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS ABOVE BOTTOM
-!| ZF             |-->| ELEVATION OF BOTTOM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -68,7 +67,6 @@
 !
       DOUBLE PRECISION, INTENT(INOUT) :: LM2(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN3),HN(NPOIN2),KARMAN
-      DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

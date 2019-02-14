@@ -2,7 +2,7 @@
                      SUBROUTINE SURVOL
 !                    *****************
 !
-     &(SURFAC, XEL,YEL,ZEL,NELEM,NELMAX,IELM)
+     &(SURFAC, XEL,YEL,NELEM,NELMAX,IELM)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -42,7 +42,6 @@
 !| SURFAC         |<--| AREA OR VOLUME OF ELEMENTS.
 !| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| ZEL            |-->| ELEVATIONS OF POINTS IN THE MESH, PER ELEMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SURVOL => SURVOL
@@ -57,7 +56,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: SURFAC(*)
       DOUBLE PRECISION, INTENT(IN) :: XEL(NELMAX,*)
       DOUBLE PRECISION, INTENT(IN) :: YEL(NELMAX,*)
-      DOUBLE PRECISION, INTENT(IN) :: ZEL(NELMAX,*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

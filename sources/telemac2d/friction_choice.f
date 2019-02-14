@@ -89,7 +89,7 @@
      &             CHESTR, NDEFMA, LINDDP, LINDSP)
             ELSEIF (CF%ELM==13 .AND. H%ELM==11) THEN
               CALL FRICTION_QUAD
-     &            (IKLE%I, NPOIN, NELEM, NELMAX, LINDNER, NKFROT,
+     &            (IKLE%I, NELEM, NELMAX, LINDNER, NKFROT,
      &             CHESTR, NDEFMA, LINDDP, LINDSP)
 !              WRITE (LU,*)
 !     &         'FRICTION_CHOICE::QUADRATIC ELEMENTS NOT IMPLEMENTED.'
@@ -158,7 +158,7 @@
      &             CHESTR, NDEFMA, LINDDP, LINDSP)
             ELSE IF (CF%ELM==13 .AND. H%ELM==11) THEN
               CALL FRICTION_QUAD
-     &            (IKLE%I, NPOIN, NELEM, NELMAX, LINDNER, NKFROT,
+     &            (IKLE%I, NELEM, NELMAX, LINDNER, NKFROT,
      &             CHESTR, NDEFMA, LINDDP, LINDSP)
             ELSE
               WRITE (LU,*)
@@ -171,8 +171,8 @@
           ENDIF
 !
           CALL FRICTION_ZONES
-     &         (MESH, H, U, V, S, CHESTR, CHBORD, NKFROT, NDEFMA,
-     &          LINDDP, LINDSP, KFRO_B, NDEF_B, ITURB, LISRUG,
+     &         (MESH, H, U, V, CHESTR, CHBORD, NKFROT, NDEFMA,
+     &          LINDDP, LINDSP, KFRO_B, NDEF_B, LISRUG,
      &          LINDNER, VK, KARMAN, GRAV, T1, T2, CF, CFBOR)
 ! <=
 !JAJ FOR QUADRATIC ELEMENTS
@@ -185,8 +185,8 @@
         ELSE
           IF(DEBUG.GT.0)WRITE(LU,*)'IN FRICTION_CHOICE-CALLING UNIF'
           CALL FRICTION_UNIF
-     &         (MESH,H,U,V,CHESTR,S,KFROT,KFROTL,ITURB, LISRUG,
-     &          LINDNER, SB, NDEF, DP, SP, VK, KARMAN, GRAV, T1,
+     &         (MESH,H,U,V,CHESTR,KFROT,KFROTL, LISRUG,
+     &          LINDNER, NDEF, DP, SP, VK, KARMAN, GRAV, T1,
      &          T2, CHBORD, CF, CFBOR)
 !
           IF(DEBUG.GT.0)WRITE(LU,*)'IN FRICTION_CHOICE-BACK FROM UNIF'

@@ -11,25 +11,6 @@
 !brief    INITIAL FRACTION DISTRIBUTION, STRATIFICATION,
 !+                VARIATION IN SPACE.
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER
-!code
-!+  EXAMPLE:
-!+      NCOUCHES(J) = 10
-!+      ES(J,1) = 1.D0
-!+      ES(J,2) = 1.D0
-!+      ES(J,3) = 1.D0
-!+      ES(J,4) = 1.D0
-!+      ES(J,5) = 1.D0
-!+      ES(J,6) = 1.D0
-!+      ES(J,7) = 1.D0
-!+      ES(J,8) = 1.D0
-!+      ES(J,9) = 1.D0
-!+        DO I = 1, NSICLA
-!+          DO K = 1, NCOUCHES(J)
-!+          AVAIL(J,K,I) = AVA0(I)
-!+          ENDDO
-!+        ENDDO
-!
 !history  MATTHIEU GONZALES DE LINARES
 !+        2002
 !+        V6P0

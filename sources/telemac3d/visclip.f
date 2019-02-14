@@ -2,7 +2,7 @@
                      SUBROUTINE VISCLIP
 !                    ******************
 !
-     & (VISCVI,VISCTA,H,NPLAN,NPOIN3,NPOIN2,NTRAC,HLIM)
+     & (VISCVI,VISCTA,H,NPLAN,NPOIN2,NTRAC,HLIM)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P2                                   21/08/2010
@@ -37,7 +37,6 @@
 !| HLIM           |-->| THRESHOLD FOR VISCOSITY CORRECTION ON TIDAL FLATS
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH
 !| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
 !| VISCTA         |<->| DYNAMIC VISCOSITY COEFFICIENTS FOR TRACERS
 !| VISCVI         |<->| DYNAMIC VISCOSITY COEFFICIENTS FOR VELOCITIES
@@ -50,7 +49,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: NPOIN3, NPOIN2, NPLAN
+      INTEGER, INTENT(IN)            ::  NPOIN2, NPLAN
       INTEGER, INTENT(IN)            :: NTRAC
       DOUBLE PRECISION, INTENT(IN)   :: HLIM
       TYPE (BIEF_OBJ), INTENT(INOUT) :: VISCVI, VISCTA

@@ -39,7 +39,7 @@
 !
      &  ( TAIR,TWAT,SRCT,TDEW,CC,VISB,WIND,PLUIE,
      &    SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
-     &    CONSTSS,ANFEM,DT,AT,DEPTH, MARDAT,MARTIM, PHI0,LAMBD0 )
+     &    CONSTSS,ANFEM,DT,AT,DEPTH, MARDAT,MARTIM, LAMBD0 )
 !
 !***********************************************************************
 ! RICE-2D    V7P2                                          11/11/2016
@@ -67,7 +67,6 @@
 !| PHPS    |-->|
 !| PHIB    |-->| EFFECTIVE BACK RADIATION (OPEN WATER OR ICE)
 !| ALBE    |-->|
-!| PHI0    |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| LAMBD0  |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -88,7 +87,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: DT,AT,DEPTH
       DOUBLE PRECISION, INTENT(INOUT) :: SUMPH, SRCT, PHCL,PHRI
       DOUBLE PRECISION, INTENT(INOUT) :: PHPS,PHIB,PHIE,PHIH,PHIP
-      DOUBLE PRECISION, INTENT(IN)    :: PHI0,LAMBD0
+      DOUBLE PRECISION, INTENT(IN)    :: LAMBD0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -328,7 +327,7 @@
 !                    ************************
 !
      &  ( TAIR,TWAT, SUMPH, ANFEM,THIFEMS,THIFEMF,
-     &    EPK,HS1, HIN,FHC, DT,AT )
+     &    EPK,HS1, HIN,FHC, DT )
 !
 !***********************************************************************
 ! RICE-2D    V7P3                                          11/11/2016
@@ -346,7 +345,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !! EPK     !-->| SURFACE OR PARCEL ICE POROSITY
-!| AT      |-->| CURRENT TIME
 !| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -362,7 +360,7 @@
 !
       DOUBLE PRECISION, INTENT(IN)    :: EPK,FHC,HS1
       DOUBLE PRECISION, INTENT(IN)    :: TAIR,TWAT, SUMPH
-      DOUBLE PRECISION, INTENT(IN)    :: DT,AT
+      DOUBLE PRECISION, INTENT(IN)    :: DT
       DOUBLE PRECISION, INTENT(INOUT) :: ANFEM,HIN,THIFEMS,THIFEMF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

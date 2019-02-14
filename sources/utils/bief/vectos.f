@@ -5,8 +5,8 @@
      &(SVEC,VEC,OP,FORMUL,
      & XMUL,F,G,H,U,V,W,SF,SG,SH,SU,SV,SW,
      & T,LEGO,
-     & XEL,YEL,ZEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,
-     & XNOR,YNOR,ZNOR,NPT,NELEM,NELEB,NELMAX,NELEBX,
+     & XEL,YEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,
+     & XNOR,YNOR,NPT,NELEM,NELEB,NELMAX,NELEBX,
      & IELM1,LV,MSK,MASKEL,MESH,DIM1T,NELBOR,NULONE,ASSPAR)
 !
 !***********************************************************************
@@ -130,11 +130,9 @@
 !| VEC            |<->| RESULTING VECTOR
 !| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| ZEL            |-->| ELEVATIONS OF POINTS IN THE MESH, PER ELEMENT
 !| XMUL           |-->| MULTIPLICATION COEFFICIENT
 !| XNOR           |-->| X-COMPONENT OF NORMAL VECTOR
 !| YNOR           |-->| Y-COMPONENT OF NORMAL VECTOR
-!| ZNOR           |-->| Z-COMPONENT OF NORMAL VECTOR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VECTOS => VECTOS
@@ -151,9 +149,9 @@
       INTEGER, INTENT(IN) :: NELBOR(NELEBX),NULONE(NELEBX,*)
 !
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX),LGSEG(NELEB)
-      DOUBLE PRECISION, INTENT(IN)    :: XEL(*),YEL(*),ZEL(*)
+      DOUBLE PRECISION, INTENT(IN)    :: XEL(*),YEL(*)
       DOUBLE PRECISION, INTENT(IN)    :: XPT(*),YPT(*),ZPT(*)
-      DOUBLE PRECISION, INTENT(IN)    :: XNOR(*),YNOR(*),ZNOR(*)
+      DOUBLE PRECISION, INTENT(IN)    :: XNOR(*),YNOR(*)
       DOUBLE PRECISION, INTENT(INOUT) :: T(DIM1T,*),VEC(*)
       DOUBLE PRECISION, INTENT(IN)    :: XMUL,MASKEL(*)
 !
@@ -249,7 +247,7 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-          CALL VC00TT(XMUL,XPT,YPT,ZPT,SURFAC,
+          CALL VC00TT(XMUL,XPT,YPT,ZPT,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),FORMUL,
      &                BIEF_NBPTS(11,MESH),BIEF_NBPTS(10,MESH),IELM1)
@@ -477,7 +475,7 @@
         ELSEIF(IELM1.EQ.12) THEN
 !
              CALL VC03BB(XMUL,SF,SG,SH,SU,SV,F,G,H,U,V,
-     &                   XEL,YEL,SURFAC,
+     &                   XEL,YEL,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4) )
 !
@@ -537,7 +535,7 @@
         ELSEIF(IELM1.EQ.41) THEN
 !
           NELEM2 = BIEF_NBPTS(10,MESH)
-          CALL VC04PP(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H(1:NELEM2*2),
+          CALL VC04PP(XMUL,SU,SV,SW,U,V,W,F,H(1:NELEM2*2),
      &                XEL,YEL,ZPT,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
@@ -551,7 +549,7 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-          CALL VC04TT(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,XPT,YPT,ZPT,
+          CALL VC04TT(XMUL,SU,SV,SW,U,V,W,F,H,XPT,YPT,ZPT,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                NELEM,NELMAX,T(1,1),T(1,2),
      &                T(1,3),T(1,4),FORMUL,SPECAD,
@@ -763,7 +761,7 @@
 !
         IF(IELM1.EQ.41) THEN
 !
-             CALL VC18PP(XMUL,SF,SU,SV,F,U,V,XEL,YEL,ZPT,
+             CALL VC18PP(XMUL,SF,SU,SV,F,U,V,XEL,YEL,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                   T(1,3))
@@ -1421,7 +1419,7 @@
         IF(IELM1.EQ.11) THEN
 !
              CALL VC19AA(XMUL,SF,SG,SH,SU,SV,F,G,H,U,V,
-     &                   XEL,YEL,SURFAC,
+     &                   XEL,YEL,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
      &                   T(1,1),T(1,2),T(1,3),FORMUL)
 !
@@ -1480,11 +1478,11 @@
 !
         IF(DIMENS(IELM1).EQ.MESH%DIM1) THEN
           IF(MODASS.EQ.1) THEN
-            CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
+            CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,
      &                  T,INIT,LV,MSK,MASKEL,NDP)
 !
           ELSEIF(MODASS.EQ.3 ) THEN
-            CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
+            CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,
      &                  T,INIT,LV,MSK,MASKEL,NDP,SVEC%E)
 !
           ELSEIF(MODASS.EQ.2) THEN
@@ -1511,7 +1509,7 @@
             STOP
           ENDIF
         ELSEIF(NELEB.GT.0) THEN
-          CALL ASSVEC(VEC, IKLBOR, NPT ,NELEB,NELEBX,IELM1,
+          CALL ASSVEC(VEC, IKLBOR, NPT ,NELEB,NELEBX,
      &                T,INIT,LV,MSK,MASKEL,NDP)
         ENDIF
 !

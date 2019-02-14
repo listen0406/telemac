@@ -2,15 +2,14 @@
                      SUBROUTINE FLUSEC_SIS
 !                    *********************
 !
-     &(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,FLODEL,FLULIM,HZ,
-     & ICLA,DOPLOT)
+     &(GLOSEG,DIMGLO,DT,MESH,FLODEL,ICLA,DOPLOT)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief  COMPUTES FLUXES OVER LINES (FLUXLINES/CONTROL SECTIONS) VIA
-!+      FLODEL/FLULIM
+!+      FLODEL
 !+
 !+      THE FLUXES OF THE SEGMENTS ARE ALLREADY COMPUTED IN THE POSITIVE
 !+      DEPTHS ROUTINE (BIEF)
@@ -39,14 +38,11 @@
 !| DT             |-->| TIME_FLUSEC2 STEP
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| FLODEL         |<--| FLUXES BETWEEN POINTS (PER SEGMENT)
-!| FLULIM         |<--| LIMITATION OF FLUXES
 !| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
 !| ICLA           |-->| SEDIMENT CLASS
 !|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
 !|                |   | BOUNDARY
-!| HZ             |<--| NEW AVAILABLE LAYER OF SEDIMENT
 !| MESH           |-->| MESH STRUCTURE
-!| UNSV2D         |-->| INVERSE OF INTEGRAL OF BASIS FUNCTIONS
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -65,13 +61,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NSEG,ICLA,NPOIN
+      INTEGER, INTENT(IN) :: ICLA
       INTEGER, INTENT(IN)    :: DIMGLO
       INTEGER, INTENT(IN)    :: GLOSEG(DIMGLO,2)
       DOUBLE PRECISION, INTENT(IN) :: DT
       TYPE(BIEF_MESH) :: MESH
-      TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL,UNSV2D, HZ
-      DOUBLE PRECISION, INTENT(IN) :: FLULIM(NSEG)
+      TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

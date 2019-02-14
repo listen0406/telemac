@@ -28,8 +28,6 @@
 !+    THE OTHER PASSES OCCUR WHEN A NEW RECORD IS REQUIRED (AT>TV2).
 !+        IN THIS CASE TV2,U2,V2 ONLY ARE TO BE COMPUTED.
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER TO READ IN THE WIND FILE
-!
 !history  F.MARCOS (LNH)
 !+        30/08/95
 !+        V1P0
@@ -73,8 +71,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, X, Y, DDC, AT,               
-     &    TV1,TV2,UV1,UV2,VV1,VV2,VV1,VV2                               
+!     USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, X, Y, DDC, AT,
+!    &    TV1,TV2,UV1,UV2,VV1,VV2,VV1,VV2
       USE INTERFACE_TOMAWAC, EX_VENUTI => VENUTI
       IMPLICIT NONE
 !
@@ -87,13 +85,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      WRITE(LU,*) '*********************************************'
-      WRITE(LU,*) '      YOU ARE CALLING SUBROUTINE VENUTI      '
-      WRITE(LU,*) '            (WINDS FILE FORMAT = 4)          '
-      WRITE(LU,*) '           BUT YOU DID NOT MODIFY IT         '
-      WRITE(LU,*) '*********************************************'
-      CALL PLANTE(1)
-      STOP
+      CALL USER_WIND(NVEN,FMTVEN,NBOR,NPTFR)
 !
 !-----------------------------------------------------------------------
 !

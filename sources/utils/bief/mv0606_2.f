@@ -4,7 +4,7 @@
 !
      &(OP, X , DA,TYPDIA,XA,TYPEXT, Y,C,
      & IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,
-     & NPOIN,NELEM,NELMAX,W1,W2,W3,W4,W5,W6,DIM1XA)
+     & NPOIN,NELEM,W1,W2,W3,W4,W5,W6,DIM1XA)
 !
 !***********************************************************************
 ! BIEF   V7P2
@@ -81,7 +81,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NELEM,NELMAX,NPOIN,DIM1XA
+      INTEGER, INTENT(IN) :: NELEM,NPOIN,DIM1XA
       INTEGER, INTENT(IN) :: IKLE1(*),IKLE2(*),IKLE3(*)
       INTEGER, INTENT(IN) :: IKLE4(*),IKLE5(*),IKLE6(*)
 !

@@ -2,7 +2,7 @@
                      SUBROUTINE ENTART
 !                    *****************
 !
-     &(ITITRE,X,LT,NBR,NBRTOT,ALEMON,ALEMUL,BALAYE)
+     &(ITITRE,X,NBR,NBRTOT,ALEMON,ALEMUL,BALAYE)
 !
 !***********************************************************************
 ! ARTEMIS   V6P1                                   21/08/2010
@@ -38,7 +38,6 @@
 !| ALEMUL         |-->| TRUE IF MULTIDIRECTIONAL RANDOM WAVES
 !| BALAYE         |-->| TRUE IF PERIOD SCANNING
 !| ITITRE         |-->| TYPE OF TITLE TO PRINT
-!| LT             |-->| INDICE OF THE CURRENT CALCULATION
 !| NBR            |-->| NUMBER OF CURRENT PERIOD OR DIRECTION
 !| NBRTOT         |-->| TOTAL NUMBER OF PERIOD OR DIRECTION
 !| X              |-->| REAL TO PRINT
@@ -49,7 +48,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER LT,ITITRE,NBR,NBRTOT
+      INTEGER ITITRE,NBR,NBRTOT
 !
       DOUBLE PRECISION X
 !

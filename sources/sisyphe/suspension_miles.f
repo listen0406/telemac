@@ -2,7 +2,7 @@
                      SUBROUTINE SUSPENSION_MILES
 !                    ***************************
 !
-     &(HN,NPOIN,KARMAN,HMIN,ZERO,FDM,FD90,XWC,ZREF,CSRATIO)
+     &(HN,NPOIN,HMIN,FDM,FD90,XWC,CSRATIO)
 !
 !***********************************************************************
 ! SISYPHE   V6P3                                   16/05/2011
@@ -19,12 +19,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| HMIN           |-->|
 !| HN             |-->|
-!| KARMAN         |-->|
 !| NPOIN          |-->|
 !| CSRATIO        |---| RATIO BETWEEN BOTTOM CONC. AND AVERAGE CONC.
 !| XWC            |-->| FALL VELOCITY W_S
-!| ZERO           |-->|
-!| ZREF           |---|
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SISYPHE, ONLY: SFON,U2D,V2D,DT
@@ -35,9 +32,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: HN,ZREF
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: HN
       INTEGER,          INTENT(IN)    :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: FDM,FD90,KARMAN,XWC,HMIN,ZERO
+      DOUBLE PRECISION, INTENT(IN)    :: FDM,FD90,XWC,HMIN
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSRATIO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

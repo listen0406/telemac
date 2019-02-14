@@ -3,7 +3,7 @@
 !                    ***************************
 !
      &(TOB,HN, NPOIN, HMIN,XWC,VITCD,ZERO,KARMAN,
-     & FDM,FD90,XMVE,T1,T2,ZREF,FLUDPT,DEBUG,SEDCO,CSTAEQ)
+     & FDM,FD90,XMVE,T1,T2,ZREF,FLUDPT,DEBUG,SEDCO)
 !
 !***********************************************************************
 ! SISYPHE   V7P2
@@ -67,7 +67,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (BIEF_OBJ),  INTENT(IN)    ::  HN,TOB,CSTAEQ
+      TYPE (BIEF_OBJ),  INTENT(IN)    ::  HN,TOB
       INTEGER,          INTENT(IN)    ::  NPOIN,DEBUG
       LOGICAL,          INTENT(IN)    :: SEDCO
       DOUBLE PRECISION, INTENT(IN)    ::  HMIN
@@ -134,12 +134,12 @@
         IF(.NOT.(SET_LAG)) THEN
           IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_ROUSE'
           CALL SUSPENSION_ROUSE(T1,HN,NPOIN,
-     &                        KARMAN,HMIN,ZERO,XWC,ZREF,T2)
+     &                        KARMAN,ZERO,XWC,ZREF,T2)
           IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_ROUSE'
         ELSE
           IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BETAFACTOR'
-          CALL SUSPENSION_MILES(HN,NPOIN,KARMAN,HMIN,ZERO,
-     &                  FDM,FD90,XWC,ZREF,T2)
+          CALL SUSPENSION_MILES(HN,NPOIN,HMIN,
+     &                  FDM,FD90,XWC,T2)
           IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_BETAFACTOR'
         ENDIF
 !       End of DMK mod

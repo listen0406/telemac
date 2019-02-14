@@ -4,7 +4,7 @@
 !
      &  (W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
      &   HN,QU,QV,LT,GAMMA,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G,
-     &   RAIN,PLUIE,FU,FV)
+     &   RAIN,PLUIE)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -47,7 +47,6 @@
 !|  DT            |-->|  TIME STEP
 !|  FLUX          |-->|  FLUX AT TN+1
 !|  FLUX_OLD      |-->|  FLUX AT TN
-!|  FU,FV         |-->|  SOURCE TERMS FOR MOMENTUM (ON X AND Y)
 !|  G             |-->|  GRAVITY
 !|  GAMMA         |-->|  NEWMARK PARAMETER (SEE BELOW)
 !|  HN,QU;QV      |-->|  H, HU AND HV AT TN
@@ -81,7 +80,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: DT
       DOUBLE PRECISION, INTENT(IN)    :: FLUX_OLD(NPOIN,3),GAMMA
       DOUBLE PRECISION, INTENT(IN)    :: AIRS(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN),FU(NPOIN),FV(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: HN(NPOIN),QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: G,PLUIE(*)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)

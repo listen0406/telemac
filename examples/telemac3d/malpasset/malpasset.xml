@@ -57,16 +57,16 @@
 
    <!-- SCHEMES  -->
    <deco xref="deco1">
-      <look color="Magenta" label="MURD P2" linewidth="1.5"/>
+      <look color="Magenta" label="MURD P2" />
    </deco>
    <deco xref="deco2">
-      <look color="SeaGreen" label="CHAR P2" linewidth="1.5"/>
+      <look color="SeaGreen" label="CHAR P2" />
    </deco>
    <deco xref="deco3">
-      <look color="LightBlue" label="MURD P6" linewidth="1.5"/>
+      <look color="LightBlue" label="MURD P6" />
    </deco>
    <deco xref="deco4">
-      <look color="black" label="FINE P6" linewidth="1.5"/>
+      <look color="black" label="FINE P6" />
    </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

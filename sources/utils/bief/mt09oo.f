@@ -2,7 +2,7 @@
                      SUBROUTINE MT09OO
 !                    *****************
 !
-     &(A11,A12,A21,A22,XMUL,SF,F,SG,G,SU,SV,U,V,
+     &(A11,A12,A21,A22,XMUL,SF,F,G,SU,U,V,
      & IKLE1,IKLE2,NBOR,NELEM,NELMAX)
 !
 !***********************************************************************
@@ -69,7 +69,7 @@
       DOUBLE PRECISION, INTENT(IN) :: F(*),G(*)
 !
 !     STRUCTURE OF F
-      TYPE(BIEF_OBJ), INTENT(IN) :: SF,SG,SU,SV
+      TYPE(BIEF_OBJ), INTENT(IN) :: SF,SU
 !
       DOUBLE PRECISION, INTENT(INOUT) :: A11(NELMAX)
       DOUBLE PRECISION, INTENT(INOUT) :: A12(NELMAX)

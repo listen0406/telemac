@@ -2,7 +2,7 @@
                      SUBROUTINE BORD3D
 !                    *****************
 !
-     &(NPTFR2_DIM,NFRLIQ)
+     &(NFRLIQ)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P3
@@ -81,8 +81,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NPTFR2_DIM     |-->| NPTFR2? NOT USED
-!| TIME           |-->| TIME OF TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -97,7 +95,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: NPTFR2_DIM
       INTEGER         , INTENT(IN)    :: NFRLIQ
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -261,7 +258,7 @@
         CALL READ_BIN_FRLIQ
      &   (T3_01%R,'ELEVATION Z     ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &    INFOGR,READ_BIN_Z)
+     &    READ_BIN_Z)
       ELSE
         READ_BIN_Z = .FALSE.
       ENDIF
@@ -368,7 +365,7 @@
 !         CASE OF A VERTICAL PROFILE
           IF(VERPROVEL(IFRLIQ).NE.1) THEN
             PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-     &                       NP,INFOGR,VERPROVEL(IFRLIQ))
+     &                       NP,VERPROVEL(IFRLIQ))
             UBORL%R(IJK) = UBORL%R(IJK)*PROFZ
             VBORL%R(IJK) = VBORL%R(IJK)*PROFZ
           ENDIF
@@ -392,12 +389,12 @@
         CALL READ_BIN_FRLIQ
      &   (T3_01%R,'VELOCITY U      ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &    INFOGR,READ_BIN_U)
+     &    READ_BIN_U)
         ! GET V FROM THE BINARY BOUNDARY DATA FILE
         CALL READ_BIN_FRLIQ
      &   (T3_02%R,'VELOCITY V      ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &    INFOGR,READ_BIN_V)
+     &    READ_BIN_V)
         IF(.NOT.READ_BIN_U.OR..NOT.READ_BIN_V) THEN
           WRITE(LU,*) "BORD3D: ",
      &                 "VELOCITY U OR V IS MISSING",
@@ -475,7 +472,7 @@
           CALL READ_BIN_FRLIQ
      &    (T3_01%R,NAMETRAC(ITRAC)(1:16),
      &     AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &     INFOGR,READ_BIN_TR)
+     &     READ_BIN_TR)
           IF(.NOT.READ_BIN_TR) THEN
             WRITE(LU,911) ITRAC
 911         FORMAT(1X,'BORD3D: THE TRACER ',1I6,' IS MISSING ',/,
@@ -538,7 +535,7 @@
             IPROF=VERPROTRA(ITRAC+(IFRLIQ-1)*NTRAC)
             IF(IPROF.NE.1) THEN
               PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),NP,
-     &                         INFOGR,IPROF,ITRAC)
+     &                         IPROF,ITRAC)
               IF(IPROF.EQ.2.OR.IPROF.EQ.4.OR.IPROF.EQ.0) THEN
 !               Rouse concentrations profiles (IPROF=2 or 4) or given by user (IPROF=0)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=PROFZ
@@ -625,7 +622,7 @@
           IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
            IF(YADEB(IFRLIQ).EQ.1) THEN
            CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
-     &                    UBORL%R,VBORL%R,WBORL%R,
+     &                    UBORL%R,VBORL%R,
      &                    U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
      &                    NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
      &                    MESH3D,EQUA,IELM2V,SVIDE,MASKTR,
@@ -783,7 +780,7 @@
           BTABOS%ADR(IND_T)%P%TYPR='Q'
 !
           CALL CALCS3D_THERMICS(NPOIN2,NPOIN3,TA,ATABOS,
-     &                          BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)
+     &                          BTABOS,PATMOS,ATMOSEXCH,WIND)
 !
         ENDIF
 !      ENDIF

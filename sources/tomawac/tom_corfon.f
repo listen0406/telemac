@@ -9,8 +9,6 @@
 !
 !brief    MODIFIES THE BOTTOM TOPOGRAPHY.
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER
-!
 !history  F. MARCOS
 !+
 !+

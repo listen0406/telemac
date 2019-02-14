@@ -2,7 +2,7 @@
                      SUBROUTINE TASSEMENT
 !                    ********************
 !
-     &(ZF,NPOIN,DTS,ELAY,DZF_TASS,T2,LT,AVAIL,NSICLA,ES,XMVS,
+     &(NPOIN,DTS,ELAY,DZF_TASS,T2,AVAIL,NSICLA,ES,XMVS,
      & XKV,TRANS_MASS,CONC_VASE,NOMBLAY,MS_SABLE,MS_VASE)
 !
 !***********************************************************************
@@ -36,7 +36,6 @@
 !| DZF_TASS       |-->| BED EVOLUTION DUE TO CONSOLIDATION
 !| ELAY           |<->| THICKNESS OF EACH LAYER
 !| ES             |<->| LAYER THICKNESSES AS DOUBLE PRECISION
-!| LT             |-->| ITERATION
 !| MS_SABLE       |<->| MASS OF SAND PER LAYER (KG/M2)
 !| MS_VASE        |<->| MASS OF MUD PER LAYER (KG/M2)
 !| NOMBLAY        |-->| NUMBER OF LAYERS FOR CONSOLIDATION
@@ -46,7 +45,6 @@
 !| TRANS_MASS     |-->| TRANSFER OF MASS PER LAYER (CONSOLIDATION ALGORITHM)
 !| XKV            |-->| BED POROSITY
 !| XMVS           |-->| SEDIMENT DENSITY
-!| ZF             |-->| ELEVATION OF BOTTOM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -56,8 +54,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,          INTENT(IN)    :: NPOIN,NSICLA,LT,NOMBLAY
-      TYPE (BIEF_OBJ),  INTENT(INOUT) :: DZF_TASS,ZF,ELAY,T2
+      INTEGER,          INTENT(IN)    :: NPOIN,NSICLA,NOMBLAY
+      TYPE (BIEF_OBJ),  INTENT(INOUT) :: DZF_TASS,ELAY,T2
       DOUBLE PRECISION, INTENT(INOUT) :: MS_SABLE(NPOIN,NOMBLAY)
       DOUBLE PRECISION, INTENT(INOUT) :: MS_VASE(NPOIN,NOMBLAY)
       DOUBLE PRECISION, INTENT(IN)    :: DTS

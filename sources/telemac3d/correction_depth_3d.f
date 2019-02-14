@@ -2,7 +2,7 @@
                      SUBROUTINE CORRECTION_DEPTH_3D
 !                    ******************************
 !
-     &(W2D,W3D,GLOSEG,DIMGLO)
+     &(GLOSEG,DIMGLO)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -48,8 +48,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| W2D            |<->| WORK ARRAY IN 2D
-!| W3D            |<->| WORK ARRAY IN 3D
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -66,7 +64,6 @@
 !
       INTEGER, INTENT(IN)             :: DIMGLO
       INTEGER, INTENT(IN)             :: GLOSEG(DIMGLO,2)
-      DOUBLE PRECISION, INTENT(INOUT) :: W2D(NELEM2,3),W3D(NELEM3,*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -110,9 +107,9 @@
 !                                         OPTIMISATION MAYBE POSSIBLE  )
           IOPT=2
           CALL FLUX_EF_VF_3D(FLODEL%R,MESH2D%W%R,MESH3D%W%R,
-     &                       MESH2D%NSEG,MESH3D%NSEG,MESH2D%NELEM,
+     &                       MESH2D%NSEG,MESH2D%NELEM,
      &                       MESH2D%NELMAX,
-     &                       MESH3D%NELEM,MESH2D,.TRUE.,IOPT,1,
+     &                       MESH2D,.TRUE.,IOPT,1,
      &                       IELM3,NPLAN,MESH3D%IKLE%I,MESH3D%NELMAX,
      &                       MESH3D%KNOLG%I)
 !

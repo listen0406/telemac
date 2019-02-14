@@ -106,7 +106,7 @@
 !
         IERR = 0
 !
-        CALL BIEF_INIT(CODE1,PATH,NCAR,INIT)
+        CALL BIEF_INIT(PATH,NCAR,INIT)
 !
 !     INITIAL TIME FOR COMPUTATION DURATION
 !
@@ -119,8 +119,7 @@
 !-----------------------------------------------------------------------
 !
 !     READS THE STEERING FILE
-        CALL LECDON_ARTEMIS(FILE_DESC,
-     &                        PATH,NCAR,CODE1,CAS_FILE,DICO_FILE)
+        CALL LECDON_ARTEMIS(FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
 !
 !-----------------------------------------------------------------------
 !
@@ -237,7 +236,7 @@
 !
         IERR = 0
 !
-        CALL BIEF_CLOSE_FILES(CODE1,INST%ART_FILES,
+        CALL BIEF_CLOSE_FILES(INST%ART_FILES,
      &                        INST%MAXLU_ART,.FALSE.)
 !
 !       DEALLOCATE ALL OF BIEF AND ARTEMIS ARRAYS

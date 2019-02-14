@@ -2,10 +2,10 @@
                      SUBROUTINE SPALART_ALLMARAS
 !                    ***************************
 !
-     &(U,V,VISCSA,DT,NUN,NUTILD,PROPNU,VISC,IELMNU,SLVNU,DISBOR,
+     &(U,V,VISCSA,DT,NUN,NUTILD,PROPNU,IELMNU,SLVNU,
      & INFOSA, MSK, MASKEL, MASKPT, NPTFR, LIMSA, NUBOR, S, UCONV,
      & VCONV, ICONV,MAS,DIF,SM,CM2,T3,T1,T2,MESH,TB,T4,
-     & T5,WDIST,NUMIN,NUMAX,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
+     & WDIST,NUMIN,NUMAX,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
      & TE1,TE2,YASMH)
 !
 !***********************************************************************
@@ -72,7 +72,6 @@
 !| TE2            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| UCONV          |-->| X-COMPONENT OF ADVECTION VELOCITY FIELD
 !| VCONV          |-->| Y-COMPONENT OF ADVECTION VELOCITY FIELD
-!| VISC           |-->| TURBULENT DIFFUSION
 !| VISCSA         |<--| SPALART ALL. VISCOSITY (NU_TILDE) AT TIME T(N+1)
 !| WDIST          |-->| DISTANCE TO THE SOLID BOUNDARIES
 !| YAFLULIM       |-->| IF YES TAKE FLULIM INTO ACCOUNT
@@ -83,7 +82,7 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D, ONLY : H,HN,HPROP,TB2,DM1,
-     &   ZCONV,SOLSYS,VISC_S,SMH,UNSV2D,V2DPAR,VOLU2D,OPTSOU,FLBOR,
+     &   ZCONV,SOLSYS,SMH,UNSV2D,V2DPAR,VOLU2D,OPTSOU,FLBOR,
      &   FLBORTRA,MASKTR,OPTADV_SA,AM2,DEBUG,NCO_DIST,NSP_DIST,
      &   MAXADV
       USE INTERFACE_TELEMAC2D, EX_SPALART_ALLMARAS => SPALART_ALLMARAS
@@ -97,10 +96,10 @@
       LOGICAL         , INTENT(IN)    :: YAFLULIMEBE
       DOUBLE PRECISION, INTENT(IN)    :: DT, PROPNU,NUMIN,NUMAX
       TYPE(SLVCFG)    , INTENT(INOUT) :: SLVNU
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: U,V,NUN,DISBOR,FLULIM,FLULIMEBE
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: U,V,NUN,FLULIM,FLULIMEBE
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: MASKEL, MASKPT, S
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: UCONV, VCONV,VISC,WDIST
-      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: VISCSA,T4,T5,NUTILD,NUBOR
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: UCONV, VCONV,WDIST
+      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: VISCSA,T4,NUTILD,NUBOR
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: SM,T3,T1,T2
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: TB,TE1,TE2
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
@@ -260,15 +259,13 @@
         MASSSA=0.D0
 !       PROVISIONAL: SM=0 GIVEN FOR FSCEXP (NO TURBULENCE AT SOURCES...)
 !
-!                              FSCEXP  DIFT    CONV
-        CALL CVTRVF(NUTILD,NUN,SM   ,.FALSE.,.TRUE.,H,HN,HPROP,
+!                              FSCEXP
+        CALL CVTRVF(NUTILD,NUN,SM   ,H,HN,HPROP,
      &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
 !                                            SMI YASMI
-     &              VISC,VISC_S,SM ,SMH,YASMH,S,.FALSE.,
-!                                                           BILAN
-     &              NUBOR,MASKTR,MESH,AGGLOSA,TE1,DT,INFOSA,.FALSE.,
-!                   OPDTRA
-     &              1     ,MSK,MASKEL,S,MASSSA,OPTSOU,
+     &              SM ,SMH,YASMH,S,.FALSE.,
+     &              NUBOR,MASKTR,MESH,AGGLOSA,DT,INFOSA,
+     &              MSK,MASKEL,S,MASSSA,OPTSOU,
 !                                                          YAFLBOR
      &              LIMSA      ,KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
@@ -313,7 +310,7 @@
      &                     MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
      &                     MESH%NBOR%I,FLULIM%R,YAFLULIM,
 !                           RAIN PLUIE TRAIN
-     &                     .FALSE.,S  , 0.D0,S,.FALSE.,MAXADV,1)
+     &                     .FALSE.,S  , 0.D0,S,.FALSE.,MAXADV)
 !
         ELSE
 !         SCHEME 15

@@ -2,7 +2,7 @@
                      SUBROUTINE LECDON_TOMAWAC
 !                    *************************
 !
-     &(FILE_DESC,PATH,NCAR,CODE,CAS_FILE,DICO_FILE)
+     &(FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -57,7 +57,6 @@
 !+  Retrieving NPLEO in a different way.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| NAME OF CALLING PROGRAMME
 !| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
 !|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
 !| NCAR           |-->| LENGTH OF PATH
@@ -75,7 +74,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
@@ -168,7 +166,7 @@
 !
 !     DECODES 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(WAC_FILES,MAXLU_WAC,CODE,FILE_DESC,300)
+      CALL READ_SUBMIT(WAC_FILES,MAXLU_WAC,FILE_DESC,300)
 !
 !-----------------------------------------------------------------------
 !

@@ -2,7 +2,7 @@
                      SUBROUTINE BEDLOAD_ENGEL
 !                    ************************
 !
-     &(TOB,CF,DENS,GRAV,DM,XMVE,TETA,QSC)
+     &(TOB,CF,DENS,GRAV,DM,XMVE,QSC)
 !
 !***********************************************************************
 ! SISYPHE   V7P3                                   10/01/2018
@@ -41,7 +41,7 @@
 !+        10/01/2018
 !+        V7P3
 !+  Correction of the coefficient of the Engelund and Hansen formula
-!+ (thanks to Alexander Breugem)                         
+!+ (thanks to Alexander Breugem)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF             |-->| QUADRATIC FRICTION COEFFICIENT
@@ -49,7 +49,6 @@
 !| DM             |-->| SEDIMENT GRAIN DIAMETER
 !| GRAV           |-->| ACCELERATION OF GRAVITY
 !| QSC            |<->| BED LOAD TRANSPORT
-!| TETA           |<->| DIMENSIONLESS BED SHEAR STRESS
 !| TOB            |<->| BED SHEAR STRESS (TOTAL FRICTION)
 !| XMVE           |-->| FLUID DENSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -63,7 +62,6 @@
 !
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, CF
       DOUBLE PRECISION, INTENT(IN)    :: DENS, GRAV, DM, XMVE
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETA ! WORK ARRAY T1
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

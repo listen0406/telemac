@@ -4,7 +4,7 @@
 !
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
      & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T2_1,T2_2,T2_3,
-     & PATMOS,LISTIN,GRAV,ZF,DT,DIMM,NPLAN,
+     & PATMOS,DIMM,NPLAN,
      & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP)
 !
 !***********************************************************************
@@ -32,7 +32,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
-!| DT             |-->| TIME STEP
 !| DIMM           |-->| 2D OR 3D
 !| HPROP          |-->| PROPAGATION DEPTH (2D)
 !| LONGIT         |-->| LONGITUTE OF ORIGIN POINT
@@ -69,10 +68,9 @@
       INTEGER       , INTENT(IN)    :: NPOIN3,DIMM
       INTEGER       , INTENT(IN)    :: NPLAN,NPOIN2
       INTEGER       , INTENT(IN)    :: MARDAT(3),MARTIM(3)
-      LOGICAL       , INTENT(IN)    :: LISTIN
-      DOUBLE PRECISION,INTENT(IN  ) :: GRAV,DT,LATIT,LONGIT,AT
+      DOUBLE PRECISION,INTENT(IN  ) :: LATIT,LONGIT,AT
       TYPE(BIEF_OBJ), INTENT(IN)    :: TN,HPROP,CF,U,V
-      TYPE(BIEF_OBJ), INTENT(IN)    :: PATMOS,ZF,ZPROP
+      TYPE(BIEF_OBJ), INTENT(IN)    :: PATMOS,ZPROP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T7,T8,T9,T10,T11,T12
@@ -135,7 +133,7 @@
 !
         ELSEIF(DIMM.EQ.3)THEN
           CALL CALCS3D_BIOMASS(NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,
-     &                         RAYEFF,ZPROP,T1,T2,T3,T4,T5,T6,DEBUG)
+     &                         RAYEFF,ZPROP,T1,T2,T3,T4,T5,T6)
 !
           TEXP%ADR(IND_PHY)%P%TYPR='Q'
           TEXP%ADR(IND_PO4)%P%TYPR='Q'
@@ -233,19 +231,17 @@
 !
         IF(DIMM.EQ.2)THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS2D_THERMIC'
-          CALL CALCS2D_THERMIC(NPOIN2,TN,TEXP,HPROP,PATMOS,LISTIN)
+          CALL CALCS2D_THERMIC(NPOIN2,TN,TEXP,HPROP,PATMOS)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS2D_THERMIC'
 !
 !          YASMI(IND_T) = YASMI(IND_T) .OR. .FALSE.
 !
         ELSEIF(DIMM.EQ.3)THEN
-!         SOURCE TERMS (SURFACE) CALCS3D_THERMICS IS CALLED IN BOR3D
-!         CALL CALCS3D_THERMICS
 !         SOURCE TERMS (VOLUME)
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_THERMICV'
           CALL CALCS3D_THERMICV(NPOIN3,NPOIN2,NPLAN,ZPROP%R,
-     &                          TN,TEXP,TIMP,LONGIT,LATIT,
-     &                          LISTIN,AT,MARDAT,MARTIM)
+     &                          TN,TEXP,LONGIT,LATIT,
+     &                          AT,MARDAT,MARTIM)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_THERMICV'
 !
           TEXP%ADR(IND_T)%P%TYPR='Q'
@@ -265,18 +261,9 @@
           DEJA_SW = .TRUE.
         ENDIF
         IF(DIMM.EQ.3)THEN
-!         SOURCE TERMS (SURFACE) CALCS3D_THERMICS IS CALLED IN BOR3D
-!         CALL CALCS3D_THERMICS
-!         SOURCE TERMS (VOLUME) CALCS3D_THERMICV IS CALLED ABOVE
-!          IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_THERMICV'
-!          CALL CALCS3D_THERMICV(NPOIN3,NPOIN2,NPLAN,ZPROP%R,
-!     &                          TN,TEXP,TIMP,LONGIT,LATIT,
-!     &                          LISTIN,AT,MARDAT,MARTIM)
-!          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_THERMICV'
-!
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_AED2'
           CALL CALCS3D_AED2(NPOIN3,NPOIN2,NPLAN,ZPROP%R,
-     &                      TN,TEXP,TIMP,LONGIT,LATIT,LISTIN,AT,
+     &                      TN,TEXP,LONGIT,LATIT,AT,
      &                      MARDAT,MARTIM,EXTCAED2,RAYAED2)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_AED2'
         ENDIF

@@ -174,7 +174,7 @@
 !
 !     DECODES 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(SIS_FILES,MAXLU_SIS,CODE,FILE_DESC,MAXKEYWORD)
+      CALL READ_SUBMIT(SIS_FILES,MAXLU_SIS,FILE_DESC,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !

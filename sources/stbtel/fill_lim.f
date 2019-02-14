@@ -49,12 +49,14 @@
         LIUBOR(2*I-1)=LIUBOR(I)
         LIVBOR(2*I-1)=LIVBOR(I)
 !
+        CHBORD(2*I-1)=CHBORD(I)
         HBOR(2*I-1)=HBOR(I)
         UBOR(2*I-1,1)=UBOR(I,1)
         VBOR(2*I-1,1)=VBOR(I,1)
         UBOR(2*I-1,2)=UBOR(I,2)
         VBOR(2*I-1,2)=VBOR(I,2)
 !
+        CHBORD(2*I)=CHBORD(I)
         HBOR(2*I)=HBOR(I)
         UBOR(2*I,1)=UBOR(I,1)
         VBOR(2*I,1)=VBOR(I,1)

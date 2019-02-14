@@ -312,9 +312,9 @@
             WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
      &                  ' ASKED'
             WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
+            CALL PLANTE(1)
+            STOP
           ENDIF
-          CALL PLANTE(1)
-          STOP
 !         U AND V INITIALISED WITH THE IMPOSED VALUES
 !         IF NOT IN THOMPSON MODE
           IF(FRTYPE(IFR).NE.2) THEN
@@ -396,8 +396,7 @@
               ENDIF
               CALL DEBIMP(QIMP,UBOR,VBOR,U,V,H,NUMLIQ,
      &                    IFRLIQ,TRA05,TRA06,
-     &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH,MESH%KP1BOR%I,
-     &                    EQUA)
+     &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH)
             ENDIF
 !
           ENDIF

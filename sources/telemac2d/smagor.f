@@ -2,7 +2,7 @@
                      SUBROUTINE SMAGOR
 !                    *****************
 !
-     &(VISC,CF,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
+     &(VISC,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P1
@@ -41,7 +41,6 @@
 !+   Missing CALL PARCOM have been added.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH           |-->| MESH STRUCTURE
@@ -65,7 +64,7 @@
       DOUBLE PRECISION, INTENT(IN)   :: PROPNU
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: VISC,T1,T2,T3,T4
-      TYPE(BIEF_OBJ), INTENT(IN)     :: MASKEL,CF,U,V
+      TYPE(BIEF_OBJ), INTENT(IN)     :: MASKEL,U,V
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

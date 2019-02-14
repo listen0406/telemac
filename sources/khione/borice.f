@@ -2,8 +2,8 @@
                       SUBROUTINE BORICE
 !                     *****************
 !
-     &( H,U,V,F, ZF, AT,LT,DT, TRA05,TRA06,
-     &  LIHBOR,LIUBOR,NPOIN,NPTFR,NFRLIQ,NUMLIQ,KENT,KLOG, MASK,MESH )
+     &( H,U,V,F, AT,LT,DT, TRA05,TRA06,
+     &  LIUBOR,NPTFR,NUMLIQ,KLOG, MASK,MESH )
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -17,15 +17,11 @@
 !+        INITIAL DEVELOPMENTS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
-!| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
 !| AT             |-->| TIME OF THE DATASET
 !| TRA05          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
 !| TRA06          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
 !| MESH           |-->| MESH STRUCTURE
 !| MASK           |-->| BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
-!| ZF             |-->| BOTTOM TOPOGRAPHY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -44,16 +40,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: KENT,KLOG, NPTFR,NPOIN,NFRLIQ
+      INTEGER, INTENT(IN) :: KLOG, NPTFR
 !
       INTEGER,          INTENT(IN)    :: NUMLIQ(NPTFR)
-      INTEGER,          INTENT(IN)    :: LIHBOR(NPTFR),LIUBOR(NPTFR)
+      INTEGER,          INTENT(IN)    :: LIUBOR(NPTFR)
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(IN)    :: H,U,V,F
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: MASK, TRA05,TRA06
       INTEGER,          INTENT(IN)    :: LT
       DOUBLE PRECISION, INTENT(IN)    :: AT,DT
-      DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

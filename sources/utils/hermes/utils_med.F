@@ -1915,7 +1915,7 @@
 !
       SUBROUTINE GET_BND_VALUE_MED(FILE_ID,TYPE_BND_ELEM,NELEBD,
      &                             LIHBOR,LIUBOR,LIVBOR,TRAC,LITBOR,
-     &                             NPTFR,NBOR,IERR)
+     &                             NPTFR,IERR)
 !
 !BRIEF    DETERMINE THE NUMBER OF BOUNDARY POINTS
 !
@@ -1929,7 +1929,6 @@
 !| TRAC           |-->| IF YES, THERE ARE TRACERS
 !| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
 !| NPTFR          |<--| NUMBER OF BOUNDARY NODES
-!| NBOR           |<--| LOGICAL TABLE FOR BOUNDARY NODES
 !| IERR           |-->| ERROR TAG
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1942,7 +1941,6 @@
         INTEGER, INTENT(INOUT) :: LIUBOR(NPTFR),LIVBOR(NPTFR)
         INTEGER, INTENT(INOUT) :: LIHBOR(NPTFR),LITBOR(*)
         LOGICAL, INTENT(IN)    :: TRAC
-        INTEGER, INTENT(IN) :: NBOR(NPTFR)
         INTEGER, INTENT(OUT) :: IERR
 !
 #if defined (HAVE_MED)

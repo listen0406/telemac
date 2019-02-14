@@ -240,8 +240,8 @@
 !     NEW FLUXES ACROSS CROSS-SECTIONS
 !
       IF(DOFLUX) THEN
-        CALL FLUSEC_SIS(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,
-     &                  FLODEL,FLULIM,HZ,ICLA,ENTET)
+        CALL FLUSEC_SIS(GLOSEG,DIMGLO,DT,MESH,
+     &                  FLODEL,ICLA,ENTET)
       ENDIF
 !
 !-----------------------------------------------------------------------

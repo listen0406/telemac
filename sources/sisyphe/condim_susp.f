@@ -2,7 +2,7 @@
                      SUBROUTINE CONDIM_SUSP
 !                    **********************
 !
-     &(CS,CS0,NSICLA,X,Y,AT,NPOIN)
+     &(CS,CS0,NSICLA)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -35,13 +35,9 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME
 !| CS             |<->| SUSPENDED SEDIMENT CONCENTRATION
 !| CS0            |-->| INITIAL CONCENTRATIONS (CONSTANT VALUES)/CLASS
-!| NPOIN          |-->| NUMBER OF POINTS
 !| NSICLA         |-->| NUMBER OF SIZE CLASSES FOR BED MATERIALS
-!| X              |-->| X-COORDINATE
-!| Y              |-->| Y-COORDINATE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -51,9 +47,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)           :: NPOIN,NSICLA
-      DOUBLE PRECISION,INTENT(IN)   :: AT,CS0(NSICLA)
-      DOUBLE PRECISION,INTENT(IN)   :: X(NPOIN),Y(NPOIN)
+      INTEGER, INTENT(IN)           :: NSICLA
+      DOUBLE PRECISION,INTENT(IN)   :: CS0(NSICLA)
 !
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CS
 !

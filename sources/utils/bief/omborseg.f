@@ -2,8 +2,8 @@
                      SUBROUTINE OMBORSEG
 !                    *******************
 !
-     &(OP,DM,TYPDIM,XM,TYPEXM,DN,TYPDIN,XN,TYPEXN,D,C,
-     & NDIAG,MSEG1,MSEG2,NSEG1,NSEG2,GLOSEG,SIZGLO,NBOR,NPTFR)
+     &(OP,DM,XM,TYPEXM,DN,XN,TYPEXN,C,
+     & NDIAG,MSEG1,MSEG2,NSEG1,NSEG2,NBOR)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   01/01/2013
@@ -30,25 +30,15 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
-!| D              |-->| A DIAGONAL MATRIX
 !| DM             |<->| DIAGONAL OF M
 !| DN             |-->| DIAGONAL OF N
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NDIAG          |-->| NUMBER OF TERMS IN THE DIAGONAL
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| MSEG1          |-->| NUMBER OF SEGMENTS OF LINE ELEMENT OF M
 !| MSEG2          |-->| NUMBER OF SEGMENTS OF COLUMN ELEMENT OF M
 !| NSEG1          |-->| NUMBER OF SEGMENTS OF LINE ELEMENT OF N
 !| NSEG2          |-->| NUMBER OF SEGMENTS OF COLUMN ELEMENT OF N
 !| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
-!|                |   | TYPDIM = 'Q' : ANY VALUE
-!|                |   | TYPDIM = 'I' : IDENTITY
-!|                |   | TYPDIM = '0' : ZERO
-!| TYPDIN         |<->| TYPE OF DIAGONAL OF N:
-!|                |   | TYPDIN = 'Q' : ANY VALUE
-!|                |   | TYPDIN = 'I' : IDENTITY
-!|                |   | TYPDIN = '0' : ZERO
 !| TYPEXM         |-->| TYPE OF OFF-DIAGONAL TERMS OF M:
 !|                |   | TYPEXM = 'Q' : ANY VALUE
 !|                |   | TYPEXM = 'S' : SYMMETRIC
@@ -68,16 +58,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NDIAG,MSEG1,MSEG2,NSEG1,NSEG2,SIZGLO,NPTFR
-      INTEGER, INTENT(IN) :: GLOSEG(SIZGLO,2)
+      INTEGER, INTENT(IN) :: NDIAG,MSEG1,MSEG2,NSEG1,NSEG2
       INTEGER, INTENT(IN) :: NBOR(*)
       CHARACTER(LEN=8), INTENT(IN)    :: OP
-      DOUBLE PRECISION, INTENT(IN)    :: DN(*),D(*)
+      DOUBLE PRECISION, INTENT(IN)    :: DN(*)
 !     XM AND XN MAY ONLY BE OF SIZE NSEG1 IF THE MATRIX IS SYMMETRICAL
 !     SIZE GIVEN HERE ONLY TO CHECK BOUNDS
       DOUBLE PRECISION, INTENT(INOUT) :: XM(MSEG1+MSEG2)
       DOUBLE PRECISION, INTENT(IN)    :: XN(NSEG1+NSEG2)
-      CHARACTER(LEN=1), INTENT(INOUT) :: TYPDIM,TYPEXM,TYPDIN,TYPEXN
+      CHARACTER(LEN=1), INTENT(INOUT) :: TYPEXM,TYPEXN
       DOUBLE PRECISION, INTENT(INOUT) :: DM(*)
       DOUBLE PRECISION, INTENT(IN)    :: C
 !

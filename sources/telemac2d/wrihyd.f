@@ -2,7 +2,7 @@
                      SUBROUTINE WRIHYD
 !                    *****************
 !
-     &(TITRE , ITSTRT , ITSTOP , ITSTEP , NPOIN2 , MBND   ,
+     &(TITRE , ITSTRT , ITSTOP , NPOIN2 , MBND   ,
      & NSEG  , NOLAY  , NOMGEO , NOMLIM ,
      & F     , NSTEPA , NOMSOU , NOMMAB , NOMCOU ,
      & NOMINI, NOMVEB , NOMMAF , NOMSAL , NOMTEM , NOMVEL , NOMVIS ,
@@ -41,7 +41,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIFF_DEL       |-->| IF YES, WRITES DIFFUSION FILE FOR DELWAQ
 !| F              |-->| ARRAY TO STORE FRACTION OF DEPTH PER LAYER
-!| ITSTEP         |-->| TIME STEP
 !| ITSTOP         |-->| STOP TIME
 !| ITSTRT         |-->| START TIME
 !| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
@@ -75,7 +74,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,          INTENT(IN) :: NHYD,ITSTRT,ITSTOP,ITSTEP,NPOIN2
+      INTEGER,          INTENT(IN) :: NHYD,ITSTRT,ITSTOP,NPOIN2
       INTEGER,          INTENT(IN) :: NSEG,NOLAY,NSTEPA,MBND
       INTEGER,          INTENT(IN) :: MARDAT(3),MARTIM(3)
       CHARACTER(LEN=72),  INTENT(IN) :: TITRE

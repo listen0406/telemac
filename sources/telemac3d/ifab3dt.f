@@ -2,9 +2,9 @@
                      SUBROUTINE IFAB3DT
 !                    ******************
 !
-     &(IFABOR,IFABOR2D,LIUBOF,LIUBOL,LIUBOS,KP1BOR,NELBOR,NULONE,
+     &(IFABOR,LIUBOF,LIUBOS,
      & IKLE2,IKLE,NELEM2,NELMAX2,NELMAX,
-     & NPOIN2,NPTFR,NPLAN,NETAGE,KLOG,TRANSF)
+     & NPOIN2,NETAGE,KLOG)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P3                                   10/09/2012
@@ -23,29 +23,16 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFABOR         |<->| THE ELEMENT BEHIND A FACE OF AN ELEMENT (IN 3D)
-!| IFABOR2D       |-->| THE ELEMENT BEHIND A FACE OF AN ELEMENT (IN 2D)
 !| IKLE           |-->| GLOBAL NUMBERS OF POINTS IN 3D ELEMENTS
 !| IKLE2          |-->| GLOBAL NUMBERS OF POINTS IN 2D ELEMENTS
 !| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KP1BOR         |-->| GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
 !| LIUBOF         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
-!| LIUBOL         |-->| TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
 !| LIUBOS         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
-!| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
-!|                |   | ELEMENT.
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
 !| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
 !| NETAGE         |-->| NUMBER OF PLANES - 1
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR          |-->| NUMBER OF 2D BOUNDARY POINTS
-!| NULONE         |-->| GOES WITH ARRAY NELBOR. NELBOR GIVES THE
-!|                |   | ADJACENT ELEMENT, NULONE GIVES THE LOCAL
-!|                |   | NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
-!|                |   | I.E. 1, 2 OR 3 FOR TRIANGLES.
-!|                |   | HERE IT IS MESH2D%NULONE%I  !!!!!!!!!!!!!!
-!| TRANSF         |-->| TRANSFORMATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -55,15 +42,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: NELEM2,NPOIN2,NETAGE,NPLAN,TRANSF
-      INTEGER, INTENT(IN)          :: NPTFR,KLOG,NELMAX,NELMAX2
+      INTEGER, INTENT(IN)          :: NELEM2,NPOIN2,NETAGE
+      INTEGER, INTENT(IN)          :: KLOG,NELMAX,NELMAX2
       INTEGER, INTENT(INOUT)       :: IFABOR(NELMAX,4)
-      INTEGER, INTENT(IN)          :: IFABOR2D(NELEM2,3)
       INTEGER, INTENT(IN)          :: LIUBOF(NPOIN2),LIUBOS(NPOIN2)
-      INTEGER, INTENT(IN)          :: LIUBOL(NPTFR,NPLAN)
       INTEGER, INTENT(IN)          :: IKLE2(NELMAX2,3),IKLE(NELMAX,4)
-      INTEGER, INTENT(IN)          :: NULONE(NPTFR,2)
-      INTEGER, INTENT(IN)          :: KP1BOR(NPTFR), NELBOR(NPTFR)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

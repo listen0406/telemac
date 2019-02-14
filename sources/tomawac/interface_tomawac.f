@@ -118,7 +118,7 @@
      &( XK1   , YK1   , XK2   , YK2   , XK3   , YK3   , XK4   , YK4   )
       IMPLICIT NONE
       DOUBLE PRECISION , INTENT(IN)    :: XK1   , YK1   , XK2   , YK2
-      DOUBLE PRECISION , INTENT(IN)    :: XK3   , YK3   , XK4   , YK4  
+      DOUBLE PRECISION , INTENT(IN)    :: XK3   , YK3   , XK4   , YK4
       DOUBLE PRECISION COUPLE
         END FUNCTION
       END INTERFACE
@@ -127,6 +127,18 @@
 !
       INTERFACE
         SUBROUTINE COUUTI
+     &(NCOU,FMTCOU,NBOR,NPTFR)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NCOU,NPTFR
+      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
+      CHARACTER(LEN=8), INTENT(IN)    :: FMTCOU
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_CURRENT
      &(NCOU,FMTCOU,NBOR,NPTFR)
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NCOU,NPTFR
@@ -207,7 +219,7 @@
 !
       INTERFACE
         SUBROUTINE ECRSPE
-     &( F     , NPLAN , NF    , NPOIN2, LT, AUXIL , NOLEO , 
+     &( F     , NPLAN , NF    , NPOIN2, LT, AUXIL , NOLEO ,
      &  NLEO  , DEBRES,  DATE , TIME  , KNOLG , MESH )
       USE BIEF_DEF
       IMPLICIT NONE
@@ -566,11 +578,10 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE,
+        SUBROUTINE LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,
      &                            CAS_FILE,DICO_FILE)
         USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
@@ -637,6 +648,18 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE USER_TIDE
+     &(NMAR,FMTMAR,NBOR,NPTFR)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NMAR,NPTFR
+      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
+      CHARACTER(LEN=8), INTENT(IN)    :: FMTMAR
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE NOMVAR_TOMAWAC
      &(TEXTE,TEXTPR,MNEMO,MAXVAR)
       IMPLICIT NONE
@@ -678,7 +701,7 @@
 !
       INTERFACE
         SUBROUTINE PREDIF
-     &(CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   , 
+     &(CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   ,
      & XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NPLAN ,
      & NF    , COURAN, F     , NBOR  , NPTFR , RX    , RY    ,
      & RXX   , RYY   , NEIGB , MAXNSP)
@@ -913,7 +936,7 @@
 !
       INTERFACE
         SUBROUTINE QMOUT2
-     &( TSTOT , TSDER , F     , XK    , ENRJ  , FMOY  , XKMOY , USOLD , 
+     &( TSTOT , TSDER , F     , XK    , ENRJ  , FMOY  , XKMOY , USOLD ,
      &  USNEW , NF    , NPLAN , NPOIN2, TAUX1 ,F_INT  , BETOTO, BETOTN)
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
@@ -1394,7 +1417,7 @@
 !
       INTERFACE
         SUBROUTINE TRANSF
-     &( FA    , FR    , XK    , KNEW  , NEWF  , NEWF1 , TAUX1 , TAUX2 , 
+     &( FA    , FR    , XK    , KNEW  , NEWF  , NEWF1 , TAUX1 , TAUX2 ,
      &  NPOIN2, NPLAN , NF    )
       IMPLICIT NONE
       INTEGER, INTENT(IN)    :: NPOIN2, NPLAN, NF
@@ -1446,6 +1469,18 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE USER_WIND
+     &(NVEN,FMTVEN,NBOR,NPTFR)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NVEN,NPTFR
+      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
+      CHARACTER(LEN=8), INTENT(IN)    :: FMTVEN
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE VITFON(VIFOND,F,XK,NF,NPOIN2,NPLAN)
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
@@ -1459,10 +1494,9 @@
 !
       INTERFACE
         SUBROUTINE WAC
-     &(PART, CODE, NIT_ORI)
+     &(PART, NIT_ORI)
       IMPLICIT NONE
       INTEGER,           INTENT(IN)      :: PART
-      CHARACTER(LEN=24), INTENT(IN)      :: CODE
       INTEGER, OPTIONAL, INTENT(IN)      :: NIT_ORI
         END SUBROUTINE
       END INTERFACE

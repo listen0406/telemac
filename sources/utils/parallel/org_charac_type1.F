@@ -2,7 +2,7 @@
                      SUBROUTINE ORG_CHARAC_TYPE1
 !                    ***************************
 !
-     &(NOMB,TRACE,CHARACTERISTIC)
+     &(NOMB,CHARACTERISTIC)
 !
 !***********************************************************************
 ! PARALLEL   V6P3                                   21/08/2010
@@ -40,7 +40,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NOMB           |<---| NUMBER OF VARIABLES
-!| TRACE          |<---| IF .TRUE. TRACE EXECUTION
 !| CHARACTERISTIC |--->| DATATYPE FOR CHARACTERISTIC
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -54,7 +53,6 @@
 !
       INTEGER, INTENT(IN)    :: NOMB
       INTEGER, INTENT(INOUT) :: CHARACTERISTIC
-      LOGICAL, INTENT(IN)    :: TRACE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

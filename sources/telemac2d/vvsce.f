@@ -12,8 +12,6 @@
 !+                ALLOWS TO DEFINE VELOCITIES THAT ARE VARIABLE IN
 !+                TIME AND IN THE VERTICAL.
 !
-!warning  USER SUBROUTINE
-!
 !history  J-M HERVOUET (LNH)
 !+        17/08/1994
 !+        V5P2
@@ -50,6 +48,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       VVSCE = VSCE(I)
+
+      CALL USER_VVSCE(VVSCE, TIME, I)
 !
 !-----------------------------------------------------------------------
 !

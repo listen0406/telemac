@@ -120,7 +120,7 @@
      &                                   FLUEXTPAR,UCONV,VCONV,T3_01,
      &                                   T3_02,T3_03,T3_04,T3_05,
      &                                   NETAGE,NPLAN,Z,OPTSUP,FN3D,
-     &                                   NELEM3,IELM3,IELM2H,IELM2V,
+     &                                   NELEM3,IELM3,IELM2V,
      &                                   SVIDE,MSK,MASKEL,MASK_3D,
      &                                   LIHBOR,NPTFR2,DT,MESH2D,GRAPRD,
      &                                   SIGMAG,T2_01,NPOIN2,NPOIN3,
@@ -174,13 +174,13 @@
 !=======================================================================
 !
       CALL FLUX3D
-     & (FLUINT,FLUEXT,FLUEXTPAR,UCONV,VCONV,T3_01,T3_02,T3_03,MESH3D%W,
-     &  NETAGE,NPLAN,NELEM3,IELM3,IELM2H,IELM2V,SVIDE,MESH3D,
+     & (FLUINT,FLUEXT,FLUEXTPAR,UCONV,VCONV,T3_02,
+     &  NPLAN,IELM3,IELM2V,SVIDE,MESH3D,
      &  MSK,MASKEL,MASK_3D,LIHBOR%I,KENT,NPTFR2,DT,VOLU,VOLUN,MESH2D,
-     &  GRAPRD,SIGMAG,T2_01,NPOIN2,NPOIN3,DM1,GRAZCO,FLBOR,
+     &  SIGMAG,NPOIN2,NPOIN3,DM1,GRAZCO,FLBOR,
      &  PLUIE,RAIN,FLODEL,OPT_HNEG,FLULIM,
      &  (N_ADV(ADV_LPO).GT.0.OR.N_ADV(ADV_LPO_TF).GT.0),
-     &  LT,BYPASS,N_ADV,WEL)
+     &  BYPASS,N_ADV,WEL)
 !
 !=======================================================================
 !   COMPUTES (DZW*)JH,IV+1/2 AND ACCUMULATES IN WSCONV
@@ -202,7 +202,7 @@
 !       OTHERWISE WCONV DONE IN WAVE_EQUATION
         IF(LT.EQ.0) CALL OS('X=Y     ',X=WCONV,Y=W)
         IF(INFOGR) CALL MITTIT(22,AT,LT)
-        CALL TRIDW3(WSCONV,T3_01,T3_02,T3_03,T3_04,T3_05,MTRA1%D,LT,
+        CALL TRIDW3(WSCONV,T3_01,T3_02,T3_03,T3_04,T3_05,MTRA1%D,
      &              VOLU,VOLUN,U,UCONV,VCONV,WCONV,DT,NPOIN3,SIGMAG,
      &              OPTBAN,MESH3D,MTRA1,MASKEL,NPOIN2,T2_01,NPLAN,
      &              FLUEXT,NSCE,SOURCES,RAIN,PLUIE,FLUINT,NETAGE,UNSV2D,
@@ -241,9 +241,9 @@
 !       IF(BYPASS) THEN
         IF((OPT_HNEG.EQ.2.OR.SIGMAG).AND.IELM3.EQ.41) THEN
 !         NOT PROGRAMMED YET FOR TETRAHEDRA !!!!!!!!!!
-          CALL BYPASS_CRUSHED_POINTS_EBE(VOLU%R,VOLU,VOLUN%R,VOLUN,
-     &                                   MMURD%X%R,T3_01,MESH2D,MESH3D,
-     &                                   NPOIN3,NELEM2,NELEM3,
+          CALL BYPASS_CRUSHED_POINTS_EBE(VOLU,VOLUN,
+     &                                   MMURD%X%R,T3_01,MESH3D,
+     &                                   NELEM2,NELEM3,
      &                                   MESH3D%NELMAX,NPLAN,
      &                                   MESH3D%IKLE%I)
 !         OFF-DIAGONAL TERMS MODIFIED, SO DIAGONAL CHANGED ACCORDINGLY
@@ -276,10 +276,10 @@
         ENDDO
 !       CALL BYPASS: OPTIONAL BUT SAVES ITERATIONS
         IF((OPT_HNEG.EQ.2.OR.SIGMAG).AND.BYPASS) THEN
-          CALL BYPASS_CRUSHED_POINTS_SEG(VOLU%R,VOLU,VOLUN%R,VOLUN,
+          CALL BYPASS_CRUSHED_POINTS_SEG(VOLU,VOLUN,
      &                                   MURD_TF%X%R,
-     &                                   T3_01,MESH2D,MESH3D,
-     &                                   NPOIN3,ADV_NSC_TF,NPOIN2,
+     &                                   T3_01,MESH3D,
+     &                                   ADV_NSC_TF,NPOIN2,
      &                                   MESH3D%GLOSEG%I,
      &                                   MESH3D%GLOSEG%DIM1,
      &                                   MESH2D%NSEG,NPLAN)
@@ -325,10 +325,10 @@
         ENDDO
 !       CALL BYPASS: OPTIONAL BUT SAVES ITERATIONS
         IF((OPT_HNEG.EQ.2.OR.SIGMAG).AND.BYPASS) THEN
-          CALL BYPASS_CRUSHED_POINTS_SEG(VOLU%R,VOLU,VOLUN%R,VOLUN,
+          CALL BYPASS_CRUSHED_POINTS_SEG(VOLU,VOLUN,
      &                                   FLODEL%R,
-     &                                   T3_01,MESH2D,MESH3D,
-     &                                   NPOIN3,ADV_LPO_TF,NPOIN2,
+     &                                   T3_01,MESH3D,
+     &                                   ADV_LPO_TF,NPOIN2,
      &                                   MESH3D%GLOSEG%I,
      &                                   MESH3D%GLOSEG%DIM1,
      &                                   MESH2D%NSEG,NPLAN)
@@ -470,7 +470,7 @@
 !
         CALL CHARAC(FN3D,FC3D,FC3D%N,UCONVC,VCONVC,WS,WS,ZCHAR,ZCHAR,
      &              DT,MESH3D%IFABOR,IELM3,NPOIN2,NPLAN,1,1,
-     &              MSK,MASKEL,MTRA2%X,MTRA2%D,MTRA2%D,TRAV3,
+     &              MSK,MTRA2%X,MTRA2%D,MTRA2%D,TRAV3,
      &              IT1%I,IT2%I,IT2%I,IT3%I,IT4%I,IT2%I,
      &              MESH3D,NELEM2,MESH2D%NELMAX,IKLE2,MESH2D%SURDET,
      &              MTRA1,SEM3D,SLVPRO,S3D_AGGLOW,INFOGR,NGAUSS,UNSV3D,

@@ -68,7 +68,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_INIT(CODE,PATH,NCAR,.TRUE.)
+      CALL BIEF_INIT(PATH,NCAR,.TRUE.)
 !
 !     INITIAL TIME FOR COMPUTATION DURATION
 !
@@ -84,7 +84,7 @@
 !
 !     READS THE STEERING FILE
 !
-      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE,DUMMY,DUMMY)
+      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
 !
 !-----------------------------------------------------------------------
 !
@@ -109,13 +109,13 @@
 !
 !     CALLS THE REAL MAIN PROGRAM
 !
-      CALL WAC(PART=-1,CODE=CODE)
+      CALL WAC(PART=-1)
 !
 !-----------------------------------------------------------------------
 !
 !     CLOSES THE FILES
 !
-      CALL BIEF_CLOSE_FILES(CODE,WAC_FILES,MAXLU_WAC,.TRUE.)
+      CALL BIEF_CLOSE_FILES(WAC_FILES,MAXLU_WAC,.TRUE.)
       CALL DEALL_TOMAWAC()
       CALL DEALL_BIEF()
 !

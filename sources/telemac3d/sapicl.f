@@ -2,8 +2,8 @@
                      SUBROUTINE SAPICL
 !                    *****************
 !
-     & (LINUBOF,LIUBOF,LINUBOL,LIUBOL,LINUBOS,LIUBOS,
-     &  NPTFR,NPLAN,NPOIN2,KENT,KSORT,KADH,KLOG)
+     & (LINUBOF,LIUBOF,LINUBOL,LIUBOL,LINUBOS,
+     &  NPTFR,NPLAN,NPOIN2,KENT,KSORT)
 !
 !***********************************************************************
 ! TELEMAC3D   V8P0                                   21/08/2018
@@ -13,15 +13,13 @@
 !+                SOURCE TERM STEP OF THE SPALART MODEL.
 !+
 !
-!history A. Bourgoin 
+!history A. Bourgoin
 !+        21/08/2018
 !+        V6P0
-!+   Creation 
+!+   Creation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KLOG           |-->| CONVENTION FOR LOGARITHMIC SOLID BOUNDARY
 !| KSORT          |-->| CONVENTION FOR FREE OUTPUT
 !| LIEBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE BOTTOM
 !| LIEBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON ON THE LATERAL WALLS
@@ -31,7 +29,6 @@
 !| LIKBOS         |<->| TYPE OF BOUNDARY CONDITIONS ON K AT THE SURFACE
 !| LIUBOF         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
 !| LIUBOL         |-->| TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
-!| LIUBOS         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
@@ -47,8 +44,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)    :: NPTFR, NPLAN, NPOIN2
-      INTEGER, INTENT(IN)    :: KENT, KSORT, KADH, KLOG
-      INTEGER, INTENT(IN)    :: LIUBOF(NPOIN2), LIUBOS(NPOIN2)
+      INTEGER, INTENT(IN)    :: KENT, KSORT
+      INTEGER, INTENT(IN)    :: LIUBOF(NPOIN2)
       INTEGER, INTENT(IN)    :: LIUBOL(NPTFR*NPLAN*2)
       INTEGER, INTENT(INOUT) :: LINUBOF(NPOIN2), LINUBOS(NPOIN2)
       INTEGER, INTENT(INOUT) :: LINUBOL(NPTFR*NPLAN*2)

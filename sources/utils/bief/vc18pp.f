@@ -2,7 +2,7 @@
                      SUBROUTINE VC18PP
 !                    *****************
 !
-     &(XMUL,SF,SU,SV,F,U,V,X,Y,Z,
+     &(XMUL,SF,SU,SV,F,U,V,X,Y,
      & IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,W1,W2,W3)
 !
 !***********************************************************************
@@ -68,7 +68,6 @@
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
 !| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| Z              |-->| ELEVATIONS OF POINTS ,PER POINT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC18PP => VC18PP
@@ -82,7 +81,7 @@
       INTEGER, INTENT(IN) :: IKLE1(NELMAX),IKLE2(NELMAX),IKLE3(NELMAX)
       INTEGER, INTENT(IN) :: IKLE4(NELMAX),IKLE5(NELMAX),IKLE6(NELMAX)
 !
-      DOUBLE PRECISION, INTENT(IN) :: X(NELMAX,6),Y(NELMAX,6),Z(*),XMUL
+      DOUBLE PRECISION, INTENT(IN) :: X(NELMAX,6),Y(NELMAX,6),XMUL
       DOUBLE PRECISION, INTENT(INOUT) ::W1(NELMAX),W2(NELMAX),W3(NELMAX)
 !
 !     STRUCTURES OF F, U, V AND REAL DATA

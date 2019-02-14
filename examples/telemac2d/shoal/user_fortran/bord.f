@@ -394,8 +394,7 @@
               ENDIF
               CALL DEBIMP(QIMP,UBOR,VBOR,U,V,H,NUMLIQ,
      &                    IFRLIQ,TRA05,TRA06,
-     &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH,MESH%KP1BOR%I,
-     &                    EQUA)
+     &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH)
             ENDIF
 !
           ENDIF

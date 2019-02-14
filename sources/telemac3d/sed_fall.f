@@ -2,7 +2,7 @@
                      SUBROUTINE SED_FALL
 !                    *******************
 !
-     &(FC,FN,WCC,MESH2D,MESH3D,DT,VOLU,IPBOT,NPOIN2,NPOIN3,NPLAN,T1)
+     &(FC,FN,WCC,MESH3D,DT,VOLU,NPOIN2,NPOIN3,NPLAN,T1)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                    04/06/2014
@@ -28,8 +28,6 @@
 !| DT             |-->| TIME STEP
 !| FC             |<->| VARIABLE AFTER CONVECTION
 !| FN             |<->| VARIABLE F AFTER ADVECTION WITH VELOCITY BUT WC
-!| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
-!| MESH2D         |<->| 2D MESH
 !| MESH3D         |<->| 3D MESH
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 2D MESH
 !| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
@@ -48,11 +46,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: NPOIN2,NPOIN3,NPLAN
-      INTEGER         , INTENT(IN)    :: IPBOT(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: DT
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: FN,WCC,VOLU
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: FC,T1
-      TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH3D,MESH2D
+      TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH3D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

@@ -23,7 +23,6 @@
        fontsize_y="16"
        fontsize_xticks="14"
        fontsize_yticks="14"
-       axes.grid="False"
        />
    </deco>
    <!-- 2D -->
@@ -53,39 +52,39 @@
 
    <!-- SCHEMES  -->
    <deco xref="deco1">
-      <look color="Magenta" label="NERD" linewidth="1.5"/>
+      <look color="Magenta" label="NERD" />
    </deco>
    <deco xref="deco2">
-      <look color="SeaGreen" label="ERIA" linewidth="1.5"/>
+      <look color="SeaGreen" label="ERIA" />
    </deco>
    <deco xref="deco3">
-      <look color="LightBlue" label="CHAR" linewidth="1.5"/>
+      <look color="LightBlue" label="CHAR" />
    </deco>
    <deco xref="deco4">
-      <look color="Gold" label="FINE" linewidth="1.5"/>
+      <look color="Gold" label="FINE" />
    </deco>
    <deco xref="deco5">
-      <look color="red" label="PRIM" linewidth="1.5"/>
+      <look color="red" label="PRIM" />
    </deco>
    <deco xref="deco6">
-      <look color="k" label="KIN1" linewidth="1.5"/>
+      <look color="k" label="KIN1" />
    </deco>
 
    <!-- TIMES  -->
    <deco xref="deco7">
-      <look color="Magenta" label="t = 0.0 s" linewidth="1.5"/>
+      <look color="Magenta" label="t = 0.0 s" />
    </deco>
    <deco xref="deco8">
-      <look color="SeaGreen" label="t = 200.0 s" linewidth="1.5"/>
+      <look color="SeaGreen" label="t = 200.0 s" />
    </deco>
    <deco xref="deco9">
-      <look color="LightBlue" label="t = 400.0 s" linewidth="1.5"/>
+      <look color="LightBlue" label="t = 400.0 s" />
    </deco>
    <deco xref="deco10">
-      <look color="Gold" label="t = 600.0 s" linewidth="1.5"/>
+      <look color="Gold" label="t = 600.0 s" />
    </deco>
    <deco xref="deco11">
-      <look color="red" label="t = 4000.0 s" linewidth="1.5"/>
+      <look color="red" label="t = 4000.0 s" />
    </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -843,11 +842,11 @@ def negCheck(Hs,outFile) :
    <!-- Plot schemes comparison at Last iteration -->
    <!-- DAM -->
    <plot1d xref="img/WaterDepth_Dam" type="v-section" size="(10;10)" config="together" extract="(4701.18;4143.10)(4655.5;4392.10)" time="[-1]"  deco="figure1d" >
-     <layer vars="water depth:line" target="vnv_1:T2DRES" deco="deco1"/>
-     <layer vars="water depth:line" target="vnv_3:T2DRES" deco="deco2"/>
-     <layer vars="water depth:line" target="vnv_7:T2DRES" deco="deco4"/>
-     <layer vars="water depth:line" target="vnv_5:T2DRES" deco="deco3"/>
-     <layer vars="water depth:line" target="vnv_9:T2DRES" deco="deco5"/>
+     <layer vars="water depth:line" target="vnv_1:T2DRES"  deco="deco1"/>
+     <layer vars="water depth:line" target="vnv_3:T2DRES"  deco="deco2"/>
+     <layer vars="water depth:line" target="vnv_7:T2DRES"  deco="deco4"/>
+     <layer vars="water depth:line" target="vnv_5:T2DRES"  deco="deco3"/>
+     <layer vars="water depth:line" target="vnv_9:T2DRES"  deco="deco5"/>
      <layer vars="water depth:line" target="vnv_11:T2DRES" deco="deco6"/>
    </plot1d>
    <!-- UPSTREAM -->

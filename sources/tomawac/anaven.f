@@ -8,13 +8,6 @@
 !brief    SPECIFIES AN ANALYTICAL WIND
 !+               (CAN BE VARIABLE IN TIME).
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER; THIS IS MERELY AN EXAMPLE
-!code
-!+      DO IP=1,NPOIN2
-!+        UV(IP)=VX_CTE
-!+        VV(IP)=VY_CTE
-!+      ENDDO
-!
 !history  M. BENOIT (LNH)
 !+        07/06/95
 !+        V1P0
@@ -54,8 +47,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, AT    , DDC   ,
-     &                                  VX_CTE, VY_CTE, X, Y,UV,VV
+      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2,
+     &                                  VX_CTE, VY_CTE, UV,VV
       USE INTERFACE_TOMAWAC, EX_ANAVEN => ANAVEN
       IMPLICIT NONE
 !

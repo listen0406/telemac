@@ -2,8 +2,8 @@
                      SUBROUTINE FRICTION_ZONES
 !                    *************************
 !
-     &(MESH, H, U, V, S, CHESTR, CHBORD, NKFROT, NDEFMA, LINDDP,
-     & LINDSP, KFRO_B, NDEF_B, ITURB, LISRUG, LINDNER, VK,
+     &(MESH, H, U, V, CHESTR, CHBORD, NKFROT, NDEFMA, LINDDP,
+     & LINDSP, KFRO_B, NDEF_B, LISRUG, LINDNER, VK,
      & KARMAN, GRAV, T1, T2, CF, CFBOR)
 !
 !***********************************************************************
@@ -51,7 +51,6 @@
 !| CHESTR         |-->| FRICTION COEFFICIENTS
 !| GRAV           |-->| GRAVITY
 !| H              |-->| WATER DEPTH
-!| ITURB          |-->| TURBULENCE MODEL
 !| KARMAN         |-->| VON KARMAN CONSTANT
 !| KFRO_B         |-->| LAW OF BOTTOM FRICTION FOR BOUNDARIES
 !| LINDDP         |-->| DIAMETER OF ROUGHNESS ELEMENT IN LINDNER CASE
@@ -62,7 +61,6 @@
 !| NDEFMA         |-->| DEFAULT MANNING COEFFICIENT
 !| NDEF_B         |-->| DEFAULT MANNING COEFFICIENT OF BOUNDARIES
 !| NKFROT         |-->| LAW OF BOTTOM FRICTION FOR EVERY POINT
-!| S              |-->| VOID STRUCTURE
 !| T1             |<->| WORK BIEF_OBJ STRUCTURE
 !| T2             |<->| WORK BIEF_OBJ STRUCTURE
 !| U              |-->| X-COMPONENT OF VELOCITY
@@ -80,13 +78,13 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_MESH),    INTENT(IN)    :: MESH
-      TYPE(BIEF_OBJ),     INTENT(IN)    :: H, U, V, S
+      TYPE(BIEF_OBJ),     INTENT(IN)    :: H, U, V
       TYPE(BIEF_OBJ),     INTENT(IN)    :: CHESTR
       TYPE(BIEF_OBJ),     INTENT(IN)    :: CHBORD
       TYPE(BIEF_OBJ),     INTENT(IN)    :: NKFROT
       TYPE(BIEF_OBJ),     INTENT(IN)    :: NDEFMA, LINDDP, LINDSP
       TYPE(BIEF_OBJ),     INTENT(IN)    :: KFRO_B, NDEF_B
-      INTEGER,            INTENT(IN)    :: ITURB, LISRUG
+      INTEGER,            INTENT(IN)    :: LISRUG
       LOGICAL,            INTENT(IN)    :: LINDNER
       DOUBLE PRECISION,   INTENT(IN)    :: VK, KARMAN, GRAV
       TYPE(BIEF_OBJ),     INTENT(INOUT) :: CF, CFBOR

@@ -160,7 +160,7 @@
       IF(LT==0) LEOPR_LOCAL = LEOPR
       CALL BIEF_DESIMP(SIS_FILES(VSPRES)%FMT,URBLOC3D,
      &                  VSP_FRA(1)%DIM1,
-     &                  SIS_FILES(VSPRES)%LU,'STD',
+     &                  SIS_FILES(VSPRES)%LU,
      &                  USERTIME,LT/PERCOU,LISPR,LEOPR_LOCAL,
      &                  UR3D_FILES_OUTVAR,
      &                  SORIMP,NUMVARUR3D2RES,

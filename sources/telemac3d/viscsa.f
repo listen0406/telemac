@@ -2,8 +2,8 @@
                      SUBROUTINE VISCSA
 !                    *****************
 !
-     &(VISCVI,VISCNU,VISCTA,NU,NTRAC,CMU,
-     & DNUVIH,DNUVIV,DNUTAH,DNUTAV,ITURBH,ITURBV,PRANDTL,AK,EP,STRAIN)
+     &(VISCVI,VISCNU,NU,
+     & DNUVIH,DNUVIV,AK,EP,STRAIN)
 !
 !***********************************************************************
 ! TELEMAC3D   V8P0                                 21/08/2018
@@ -20,19 +20,11 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AK             |-->| TURBULENT ENERGY
-!| CMU            |-->| CONSTANT FOR K-EPSILON MODEL
-!| DNUTAH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
-!| DNUTAV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
 !| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
 !| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
 !| EMIN           |-->| MINIMUM VALUE OF EPSILON FOR CLIPPING
 !| EP             |-->| TURBULENT DISSIPATION
-!| ITURBH         |-->| HORIZONTAL TURBULENCE MODEL (3= K-EPSILON)
-!| ITURBV         |-->| VERTICAL TURBULENCE MODEL (3= K-EPSILON)
 !| KMIN           |-->| MINIMUM VALUE OF K FOR CLIPPING
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| PRANDTL        |-->| PRANDTL CONSTANT
-!| VISCTA         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
 !| VISCVI         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -43,11 +35,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: NTRAC,ITURBH,ITURBV
-      DOUBLE PRECISION, INTENT(IN) :: CMU,PRANDTL
       DOUBLE PRECISION, INTENT(IN) :: DNUVIH, DNUVIV
-      DOUBLE PRECISION, INTENT(IN) :: DNUTAH(NTRAC), DNUTAV(NTRAC)
-      TYPE(BIEF_OBJ), INTENT(INOUT):: VISCVI,VISCNU,VISCTA,AK,EP
+      TYPE(BIEF_OBJ), INTENT(INOUT):: VISCVI,VISCNU,AK,EP
       TYPE(BIEF_OBJ), INTENT(IN)   :: NU,STRAIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

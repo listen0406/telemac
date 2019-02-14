@@ -59,7 +59,7 @@
           CALL ADD_DATA_MED(FILE_ID,VAR_NAME,TIME,RECORD,VAR_VALUE,
      &                      N,IERR)
         CASE ('VTK    ')
-          CALL ADD_DATA_VTK(FILE_ID,VAR_NAME,TIME,RECORD,
+          CALL ADD_DATA_VTK(FILE_ID,VAR_NAME,RECORD,
      &                    FIRST_VAR,VAR_VALUE,N,IERR)
         CASE ('CGNS   ')
           CALL ADD_DATA_CGNS(FILE_ID,VAR_NAME,TIME,RECORD,

@@ -98,7 +98,7 @@
 !
       CALL MASKTO(MASKEL,MASKPT,IFABOR3D,MESH2D%IKLE%I,
      &            MESH2D%IFABOR%I,MESH2D%ELTSEG%I,MESH2D%NSEG,
-     &            NELEM2,NPOIN2,IELM3,MESH2D)
+     &            NELEM2,IELM3,MESH2D)
 !
 !=======================================================================
 !     COPIES MASKEL ON HIGHER LEVELS

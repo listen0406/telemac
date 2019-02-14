@@ -16,7 +16,7 @@
         ! Size of the string containing the name of a variable
         INTEGER, PARAMETER :: T3D_VAR_LEN=40
         ! Size of the string containing the type of a variable
-        INTEGER, PARAMETER :: T3D_TYPE_LEN=10
+        INTEGER, PARAMETER :: T3D_TYPE_LEN=12
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T3D_INFO_LEN=200
         ! The maximum number of variable

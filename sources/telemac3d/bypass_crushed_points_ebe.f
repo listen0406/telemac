@@ -2,8 +2,8 @@
                      SUBROUTINE BYPASS_CRUSHED_POINTS_EBE
 !                    ************************************
 !
-     &(VOLU,SVOLU,VOLUN,SVOLUN,FLUX,TRA01,MESH2,MESH3,
-     & NPOIN3,NELEM2,NELEM3,NELMAX,NPLAN,IKLE)
+     &(SVOLU,SVOLUN,FLUX,TRA01,MESH3,
+     & NELEM2,NELEM3,NELMAX,NPLAN,IKLE)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P3
@@ -58,18 +58,15 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FLUX           |<->| FLUXES TO BE CHANGED
 !| IKLE           |-->| CONNECTIVITY TABLE
-!| MESH2          |<->| 2D MESH
 !| MESH3          |<->| 3D MESH
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
 !| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| SVOLU          |-->| BIEF_OBJ STRUCTURE, WITH SVOLU%R=VOLU
-!| SVOLUN         |-->| BIEF_OBJ STRUCTURE, WITH SVOLUN%R=VOLUN
+!| SVOLU          |-->| VOLUME AROUND POINTS AT TIME N+1
+!| SVOLUN         |-->| VOLUME AROUND POINTS AT TIME N
 !| TRA01          |<->| WORK BIEF_OBJ STRUCTURE
-!| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| VOLUN          |-->| VOLUME AROUND POINTS AT TIME N
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -80,15 +77,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN3,NELEM3,NELEM2,NPLAN
+      INTEGER, INTENT(IN)             :: NELEM3,NELEM2,NPLAN
       INTEGER, INTENT(IN)             :: NELMAX
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,6)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: VOLUN(NPOIN3),VOLU(NPOIN3)
-!
       TYPE(BIEF_OBJ), INTENT(IN)      :: SVOLU,SVOLUN
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TRA01
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2,MESH3
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3
 !
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(30,NELEM3)
 !

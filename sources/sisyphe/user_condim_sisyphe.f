@@ -33,16 +33,6 @@
 !+
 !+         -  WAVE DIRECTION (WRT OY AXIS):   THETAWR.
 !
-!warning  USER SUBROUTINE; DOES NOTHING BY DEFAULT
-!code
-!+     EXAMPLE WITH NO WAVES:
-!+
-!+     AMPLITUDE = 0
-!+     CALL OS('X=0     ',X=HW)
-!+     PERIOD = 1 S
-!+     CALL OS('X=C     ',X=TW,C=1.D0)
-!+     ANGLE = 0
-!+     CALL OS('X=0     ',X=THETAW)
 !warning  CONDIM_SISYPHE IS CALLED AT EACH TIME STEP IN ORDER TO
 !+            IMPOSE A VARIABLE FORCING (TIDAL CURRENT, FOR EXAMPLE)
 !warning  IT IS NOT SUFFICIENT TO PRESCRIBE THE FLOW RATE.
@@ -114,18 +104,20 @@
 !
 !     WAVES, EXAMPLE WITH NO WAVES:
 !
+      IF(.FALSE.) THEN
 !     AMPLITUDE = 0
-!     CALL OS('X=0     ',X=HW)
+      CALL OS('X=0     ',X=HW)
 !     PERIOD = 1 S
-!     CALL OS('X=C     ',X=TW,C=1.D0)
+      CALL OS('X=C     ',X=TW,C=1.D0)
 !     ANGLE = 0
-!     CALL OS('X=0     ',X=THETAW)
+      CALL OS('X=0     ',X=THETAW)
 !
 !     AFTER SETTING HWR, TWR AND THETAWR, PLEASE ADD:
 !
-!     HW%TYPR    ='Q'
-!     TW%TYPR    ='Q'
-!     THETAW%TYPR='Q'
+      HW%TYPR    ='Q'
+      TW%TYPR    ='Q'
+      THETAW%TYPR='Q'
+      ENDIF
 !
 !     TO ENABLE THE CONTROL OF WAVE DATA
 !

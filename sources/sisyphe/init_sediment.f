@@ -6,7 +6,7 @@
      & LGRAFED,CALWC,XMVS,XMVE,GRAV,VCE,XWC,FDM,
      & CALAC,AC,SEDCO,ES,ES_SABLE, ES_VASE ,NOMBLAY,CONC_VASE,
      & MS_SABLE,MS_VASE,ACLADM,UNLADM,TOCE_SABLE,
-     & CONC,NLAYER,DEBU,MIXTE)
+     & CONC,DEBU,MIXTE)
 !
 !***********************************************************************
 ! SISYPHE   V7P2                                   27/06/2016
@@ -61,7 +61,7 @@
 !history  U.MERKEL AND R.KOPMANN (BAW)
 !+        07/12/2017
 !+        V7P2
-!+  CALL TO CVSP_INIT 
+!+  CALL TO CVSP_INIT
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
@@ -76,9 +76,9 @@
 !| ES_SABLE       |<->| LAYER THICKNESSES OF SAND AS DOUBLE PRECISION
 !| ES_VASE        |<->| LAYER THICKNESSES OF MUD AS DOUBLE PRECISION
 !| FDM            |-->| DIAMETER DM FOR EACH CLASS
-!| FRACSED_GF     |-->|(A SUPPRIMER)
+!| FRACSED_GF     |-->|
 !| GRAV           |-->| ACCELERATION OF GRAVITY
-!| LGRAFED        |-->|(A SUPPRIMER)
+!| LGRAFED        |-->|
 !| MS_SABLE       |<->| MASS OF SAND PER LAYER (KG/M2)
 !| MS_VASE        |<->| MASS OF MUD PER LAYER (KG/M2)
 !| ES_SABLE       |<->| THICKNESS OF SAND LAYER (M)
@@ -96,7 +96,6 @@
 !| ZF             |-->| ELEVATION OF BOTTOM
 !| ZR             |-->| NON ERODABLE BED
 !| CONC           |<->| CONCENTRATION OF BED LAYER
-!| NLAYER         |<->| NUMBER OF BED LAYER
 !| DEBU           |-->| FLAG, RESTART ON SEDIMENTOLOGICAL FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -114,7 +113,6 @@
       TYPE(BIEF_OBJ),    INTENT(INOUT)  :: ELAY,ZF,ZR
       TYPE(BIEF_OBJ), INTENT(INOUT)     :: MS_SABLE, MS_VASE
       TYPE(BIEF_OBJ),    INTENT(INOUT)  :: ACLADM, UNLADM
-      TYPE(BIEF_OBJ),    INTENT(INOUT)  :: NLAYER
       LOGICAL,           INTENT(IN)     :: LGRAFED,CALWC
       LOGICAL,           INTENT(IN)     :: CALAC
       DOUBLE PRECISION,  INTENT(IN)     :: XMVS,XMVE,GRAV,VCE
@@ -224,7 +222,7 @@
             AC(I) = 0.04D0*DSTAR**(-0.1D0)
 !           CORRECTION 27/06/2016
 !          ELSEIF (DSTAR <= 150.D0) THEN
-          ELSEIF (DSTAR <= 72.D0) THEN 
+          ELSEIF (DSTAR <= 72.D0) THEN
             AC(I) = 0.013D0*DSTAR**0.29D0
           ELSE
 !           CORRECTION 30/05/2012

@@ -5,7 +5,7 @@
      &( FN    , FTILD  , NOMB  , UCONV  , VCONV , WCONV  , FRCONV ,
      &  ZSTAR , FREQ   ,
      &  DT    , IFAMAS , IELM  , NPOIN2 , NPLAN , JF     , NF     ,
-     &  MSK   , MASKEL , SHP   , SHZ    , SHF   , TB     , ELT    ,
+     &  MSK   , SHP   , SHZ    , SHF   , TB     , ELT    ,
      &  ETA   , FRE    , IT3   , ISUB   , FREBUF, MESH   ,
      &  NELEM2, NELMAX2, IKLE2 , SURDET2, AM1   , RHS    , SLV    ,
      &  AGGLO , LISTIN , NGAUSS, UNSV   , OPTCHA, POST   , PERIO  ,
@@ -89,8 +89,6 @@
 !| ISUB           |<->| ARRIVAL SUB-DOMAIN (IN PARALLEL)
 !| JF             |-->| FREQUENCY (IN A RANGE OF 1 TO NF)
 !| LISTIN         |-->| IF YES, PRINTS INFORMATIONS ON LISTING (WEAK FORM)
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
@@ -148,7 +146,7 @@
       INTEGER         , INTENT(INOUT)        :: FREBUF(*)
       TYPE(BIEF_OBJ)  , INTENT(IN)           :: FN,UCONV,VCONV,WCONV
       TYPE(BIEF_OBJ)  , INTENT(IN)           :: FRCONV
-      TYPE(BIEF_OBJ)  , INTENT(IN)           :: ZSTAR,MASKEL,IKLE2
+      TYPE(BIEF_OBJ)  , INTENT(IN)           :: ZSTAR,IKLE2
       TYPE(BIEF_OBJ)  , INTENT(IN)           :: SURDET2,FREQ,UNSV
       TYPE(BIEF_OBJ)  , INTENT(INOUT)        :: TB,SHF,AM1,RHS
       TYPE(BIEF_OBJ)  , INTENT(INOUT),TARGET :: FTILD,SHP,SHZ
@@ -467,7 +465,7 @@
      &             MESH%Z%R,PT_SHP,PT_SHZ,SHF%R,
      &             SURDET2%R,DT,IKLE2%I,IFA,ELT,
      &             ETA,FRE,IT3,ISUB,
-     &             IELM,IELMU,NELEM2,NELMAX2,NOMB,NPOIN,NPOIN2,
+     &             IELM,IELMU,NELEM2,NELMAX2,NOMB,NPOIN2,
      &             3,NRK,NPLAN,NF,MESH,NPT,DIM1F,-1,
 !                  SHPBUF      SHZBUF      SHFBUF
      &             PT_SHPBUF%R,T7%R       ,T10%R,FREBUF,SIZEBUF,
@@ -479,14 +477,14 @@
           IF(FTILD%TYPE.EQ.2) THEN
             CALL CHAR_WEAK(FTILD,FTILD_WEAK,MESH%SURFAC%R,IKLE2%I,
      &                     NPOIN2,NELEM2,NELMAX2,NG,NGAUSS,
-     &                     MESH,T1,T2,TB,AGGLO,IELM,NPLAN,MESH%Z%R,
+     &                     MESH,T2,TB,AGGLO,IELM,NPLAN,MESH%Z%R,
      &                     RHS,AM1,SLV,UNSV,LISTIN,.TRUE.)
           ELSEIF(FTILD%TYPE.EQ.4) THEN
             DO I=1,NOMB
               CALL CHAR_WEAK(FTILD%ADR(I)%P,FTILD_WEAK%ADR(I)%P,
      &                       MESH%SURFAC%R,IKLE2%I,
      &                       NPOIN2,NELEM2,NELMAX2,NG,NGAUSS,
-     &                       MESH,T1,T2,TB,AGGLO,IELM,NPLAN,MESH%Z%R,
+     &                       MESH,T2,TB,AGGLO,IELM,NPLAN,MESH%Z%R,
      &                       RHS,AM1,SLV,UNSV,LISTIN,.TRUE.)
             ENDDO
           ENDIF

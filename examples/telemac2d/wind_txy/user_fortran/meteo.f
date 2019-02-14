@@ -2,8 +2,8 @@
                      SUBROUTINE METEO
 !                    ****************
 !
-     &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,X,Y,AT,LT,NPOIN,VENT,ATMOS,
-     & HN,GRAV,ROEAU,PRIVE,ATMFILEA,ATMFILEB,FILES,LISTIN,
+     &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,AT,LT,NPOIN,VENT,ATMOS,
+     & ATMFILEA,ATMFILEB,FILES,LISTIN,
      & PATMOS_VALUE,AWATER_QUALITY,PLUIE,AOPTWIND,AWIND_SPD)
 !
 !***********************************************************************
@@ -88,20 +88,14 @@
 !| FILES          |-->| BIEF_FILES STRUCTURES OF ALL FILES
 !| FUAIR          |<->| VELOCITY OF WIND ALONG X, IF CONSTANT
 !| FVAIR          |<->| VELOCITY OF WIND ALONG Y, IF CONSTANT
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| HN             |-->| DEPTH
 !| LISTIN         |-->| IF YES, PRINTS INFORMATION
 !| LT             |-->| ITERATION NUMBER
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
 !| PATMOS         |<--| ATMOSPHERIC PRESSURE
 !| PATMOS_VALUE   |-->| VALUE OF ATMOSPHERIC PRESSURE IS CONSTANT
-!| PRIVE          |-->| USER WORKING ARRAYS (BIEF_OBJ BLOCK)
-!| ROEAU          |-->| WATER DENSITY
 !| VENT           |-->| YES IF WIND TAKEN INTO ACCOUNT
 !| WINDX          |<--| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY          |<--| SECOND COMPONENT OF WIND VELOCITY
-!| X              |-->| ABSCISSAE OF POINTS
-!| Y              |-->| ORDINATES OF POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -110,7 +104,7 @@
      &                              EVAPORATION,ATMOSEXCH
       USE DECLARATIONS_TELEMAC2D, ONLY : AT1_METEO,AT2_METEO,
      &                                   FUAIR1_METEO,FUAIR2_METEO,
-     &                                   FVAIR1_METEO,FVAIR2_METEO
+     &                                   FVAIR1_METEO,FVAIR2_METEO,X,Y
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -119,12 +113,10 @@
 !
       INTEGER, INTENT(IN)             :: LT,NPOIN,ATMFILEA,ATMFILEB
       LOGICAL, INTENT(IN)             :: ATMOS,VENT,LISTIN
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),HN(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: WINDX(NPOIN),WINDY(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(*)
-      DOUBLE PRECISION, INTENT(IN)    :: AT,GRAV,ROEAU,PATMOS_VALUE
+      DOUBLE PRECISION, INTENT(IN)    :: AT,PATMOS_VALUE
       DOUBLE PRECISION, INTENT(INOUT) :: FUAIR,FVAIR
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: PRIVE
       TYPE(BIEF_FILE), INTENT(IN)     :: FILES(*)
 !     OPTIONAL
       LOGICAL, INTENT(IN)          ,OPTIONAL :: AWATER_QUALITY
@@ -484,8 +476,7 @@
           ENDIF
           CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,NPOIN,VENT,
      &                                ATMOS,ATMFILEB,FILES,LISTIN,
-     &                                WATER_QUALITY,PLUIE,OPTWIND,
-     &                                WIND_SPD)
+     &                                OPTWIND,WIND_SPD)
         ENDIF
       ENDIF
 !

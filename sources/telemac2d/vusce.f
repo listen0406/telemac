@@ -12,8 +12,6 @@
 !+                ALLOWS TO DEFINE VELOCITIES THAT ARE VARIABLE IN
 !+                TIME AND IN THE VERTICAL.
 !
-!warning  USER SUBROUTINE
-!
 !history  J-M HERVOUET (LNH)
 !+        17/08/1994
 !+        V5P2
@@ -49,10 +47,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     USCE STEMS FROM THE STEERING FILE, BUT VUSCE MAY BE MODIFIED HERE
-!     (READ IN A FILE, ETC.)
 !
       VUSCE = USCE(I)
+!
+      CALL USER_VUSCE(VUSCE, TIME, I)
 !
 !-----------------------------------------------------------------------
 !

@@ -83,12 +83,11 @@
 !
       IF(.NOT.OKSL(I).OR.T2D_FILES(T2DIMP)%NAME(1:1).EQ.' ') THEN
 !
-!     PROGRAMMABLE PART
 !     SL IS READ FROM THE STEERING FILE, BUT MAY BE CHANGED
 !
         IF(NCOTE.GE.I) THEN
           SL = COTE(I)
-          ! USER FUNCTION
+          ! USER UDPATE OF VALUE
           CALL USER_SL(I, N, SL)
         ELSE
           WRITE(LU,101) I

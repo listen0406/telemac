@@ -4,7 +4,7 @@
 !
      &(F,FSTAR,FC,VOLU2D,UNSV2D,DT,FXBOR,FXBORPAR,FBOR,SMH,YASMH,FSCEXP,
      & NPOIN,NPTFR,NBOR,LIMTRA,KDIR,KDDL,OPTSOU,HLIN,
-     & IOPT2,FLBORTRA,SURNIT,RAIN,PLUIE,TRAIN,PHI_I,OPTADV,TETAFCOR,
+     & IOPT2,FLBORTRA,SURNIT,RAIN,PLUIE,TRAIN,PHI_I,TETAFCOR,
      & MASS_BAL,MASSOU)
 !
 !***********************************************************************
@@ -51,7 +51,6 @@
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPTADV         |-->| OPTION OF THE ADVECTION SCHEME
 !| OPTSOU         |-->| TYPE OF SOURCES
 !|                |   | 1: NORMAL
 !|                |   | 2: DIRAC
@@ -75,7 +74,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN,NPTFR,KDIR,KDDL
-      INTEGER, INTENT(IN)             :: OPTSOU,IOPT2,OPTADV
+      INTEGER, INTENT(IN)             :: OPTSOU,IOPT2
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMTRA(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: DT,SURNIT,TRAIN,TETAFCOR
       DOUBLE PRECISION, INTENT(INOUT) :: FLBORTRA(NPTFR),MASSOU

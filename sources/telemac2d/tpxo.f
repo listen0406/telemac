@@ -366,53 +366,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!$$$!                    **********************
-!$$$                     SUBROUTINE DEF_CON_IND
-!$$$!                    **********************
-!$$$!
-!$$$     &( C_ID, NCON, C_ID_MOD, NC, CIND )
-!$$$!
-!$$$!***********************************************************************
-!$$$! TELEMAC2D   V6P2                                   16/01/2012
-!$$$!***********************************************************************
-!$$$!
-!$$$!brief    DEFINES CONSTITUENT INDICES IN A MODEL FOR GIVEN SET OF CONSTITUENTS
-!$$$!
-!$$$!warning  CONSTITUENT NAMES ARE ASSUMED TO BE ALL IN LOWER CASE
-!$$$!
-!$$$!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!$$$!|  C_ID          |-->| NAME OF CONTITUENTS
-!$$$!|  C_ID_MOD      |-->| NAME OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
-!$$$!|  CIND          |<--| INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
-!$$$!|  NC            |-->| NUMBER OF CONSTITUENTS AVAILABLE IN THE FILE
-!$$$!|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
-!$$$!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!$$$!
-!$$$      IMPLICIT NONE
-!$$$!
-!$$$!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!$$$!
-!$$$      INTEGER, INTENT(IN)          :: NC,NCON
-!$$$      INTEGER, INTENT(OUT)         :: CIND(NCON)
-!$$$      CHARACTER(LEN=4), INTENT(IN) :: C_ID(*),C_ID_MOD(*)
-!$$$!
-!$$$!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!$$$!
-!$$$      INTEGER IC1,IC2
-!$$$!
-!$$$!-----------------------------------------------------------------------
-!$$$!
-!$$$      DO IC1 = 1,NCON
-!$$$         CIND(IC1) = 0
-!$$$         DO IC2 = 1,NC
-!$$$            IF( C_ID(IC1).EQ.C_ID_MOD(IC2) ) CIND(IC1) = IC2
-!$$$         ENDDO
-!$$$      ENDDO
-!$$$!
-!$$$!-----------------------------------------------------------------------
-!$$$!
-!$$$      RETURN
-!$$$      END SUBROUTINE DEF_CON_IND
 !                    ******************
                      SUBROUTINE DEF_CID
 !                    ******************
@@ -970,7 +923,7 @@
               DOUBLE PRECISION FUNCTION PTIDE
 !             *******************************
 !
-     &( Z1_R,Z1_I,CID,NCON,IND,LAT,TIME_MJD,INTERP ) !,NTIME=1
+     &( Z1_R,Z1_I,CID,NCON,IND,TIME_MJD,INTERP ) !,NTIME=1
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2                                   26/01/2016
@@ -1004,7 +957,6 @@
       INTEGER, INTENT(IN) :: IND(NCON)
       LOGICAL, INTENT(INOUT) :: INTERP
       CHARACTER(LEN=4), INTENT(IN) :: CID(NCON)
-      DOUBLE PRECISION, INTENT(IN) :: LAT !,ZPRED(NTIME)
       DOUBLE PRECISION, INTENT(IN) :: TIME_MJD !(NTIME)
 !      COMPLEX(KIND(1.D0)), INTENT(IN) :: Z1(NCON)
       DOUBLE PRECISION, INTENT(IN) :: Z1_R(NCON),Z1_I(NCON)
@@ -1015,7 +967,7 @@
       DOUBLE PRECISION, PARAMETER :: SECONDSPERDAY = 86400.D0
       DOUBLE PRECISION TIME,DH
       DOUBLE PRECISION WW(TPXO_NCON,8)
-      DOUBLE PRECISION PU(TPXO_NCMX),PF(TPXO_NCMX),DLAT
+      DOUBLE PRECISION PU(TPXO_NCMX),PF(TPXO_NCMX)
 ! NODAL ARGUMENTS SHOUD BE REAL*8
 !
 !      COMPLEX(KIND(1.D0)), ALLOCATABLE :: A(:)
@@ -1026,12 +978,10 @@
       IF(INTERP) CALL MKW( INTERP,IND,NCON,WW )
 !
       ALLOCATE( A_R(NCON), A_I(NCON) )
-!     DLAT AND LAT AR NOT USED IN NODAL
-      DLAT = LAT
       IERR = 0
       DH = 0.D0
 !
-      CALL NODAL( TIME_MJD,DLAT,PU,PF )
+      CALL NODAL( TIME_MJD,PU,PF )
 !     TO USE PHASE SHIFTS FROM CONSTIT, TIME SHOULD BE
 !     IN SECONDS, RELATIVE TO JAN 1 1992 (48622MJD)
       TIME = (TIME_MJD-48622.D0)*SECONDSPERDAY
@@ -1122,7 +1072,7 @@
 !             ************************************
 !
      &( IV,KFR,TPXO_NFR,TPXO_BOR_R,TPXO_BOR_I,C_ID,NCON,
-     &  CCIND,LAT,TIME_MJD,INTERP )
+     &  CCIND,TIME_MJD,INTERP )
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2                                   26/01/2016
@@ -1151,7 +1101,6 @@
 !|  IV            |-->| INDEX OF COMPONENT. 1: WATER LEVEL,
 !|                |   | 2: U-VELOCITY COMPONENT, 3: V-VELOCITY COMPONENT
 !|  KFR           |-->| BOUNDARY GLOBAL NODE NUMBER
-!|  LAT           |-->| LATITUDE (DUMMY ARGUMENT)
 !|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
 !|  TIME_MJD      |-->| MODIFIED JULIAN DAY
 !|  TPXO_BOR_I    |-->| ARRAY OF HARMONIC CONSTITUENTS (IMAGINARY PART)
@@ -1169,7 +1118,7 @@
       INTEGER, INTENT(IN) :: TPXO_NFR(:)
       LOGICAL, INTENT(INOUT) :: INTERP
       CHARACTER(LEN=4), INTENT(IN) :: C_ID(NCON)
-      DOUBLE PRECISION, INTENT(IN) :: LAT,TIME_MJD
+      DOUBLE PRECISION, INTENT(IN) :: TIME_MJD
 !      COMPLEX(KIND(1.D0)), INTENT(IN) :: TPXO_BOR(:,:,:)
       DOUBLE PRECISION, INTENT(IN) :: TPXO_BOR_R(:,:,:)
       DOUBLE PRECISION, INTENT(IN) :: TPXO_BOR_I(:,:,:)
@@ -1180,7 +1129,7 @@
       IF( TPXO_NFR(KFR).NE.0 ) THEN
         TPXO_PTIDE = PTIDE( TPXO_BOR_R(IV,TPXO_NFR(KFR),:),
      &                      TPXO_BOR_I(IV,TPXO_NFR(KFR),:),
-     &                      C_ID,NCON,CCIND,LAT,TIME_MJD,INTERP )
+     &                      C_ID,NCON,CCIND,TIME_MJD,INTERP )
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1315,7 +1264,7 @@
                      SUBROUTINE NODAL
 !                    ****************
 !
-     &( DTIME,LATITUDE,PU,PF )
+     &( DTIME,PU,PF )
 !
 !***********************************************************************
 ! TELEMAC2D   V6P2                                   16/01/2012
@@ -1337,7 +1286,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)  :: DTIME,LATITUDE
+      DOUBLE PRECISION, INTENT(IN)  :: DTIME
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: PU(*),PF(*)
 !
@@ -1352,8 +1301,6 @@
 !     IN CONSTIT   M2,S2,K1,O1,N2,P1,K2,q1,2N2,mu2,nu2,L2,t2,
 !                  J1,M1(no1),OO1,rho1,Mf,Mm,SSA,M4,
 !                  MS4,MN4,M6,M8,MK3,S6,2SM2,2MK3
-!$$$      DATA INDEX/30,35,19,12,27,17,37,10,25,26,28,33,34,
-!$$$     &           23,14,24,11,5,3,2,45,46,44,50,0,42,51,40,0/
       PARAMETER ( INDEX = (/ 30,35,19,12,27,17,37,10,25,26,28,33,34,
      &           23,14,24,11,5,3,2,45,46,44,50,54,42,51,40,55 /) )
 !
@@ -2782,7 +2729,7 @@
             ENDDO
           ENDIF
           IF( IERR.EQ.0 ) H(IPOIN) = H(IPOIN) +
-     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,LAT(IPOIN),
+     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,
      &              STIME_MJD,INTMICON)
 !         CHECKING DRY LANDS
 !         IF(H(IPOIN).LT.0.D0) H(IPOIN) = 0.D0
@@ -2953,7 +2900,7 @@
             ENDDO
           ENDIF
           IF( IERR.EQ.0 ) U(IPOIN) =
-     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,LAT(IPOIN),
+     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,
      &              STIME_MJD,INTMICON)
 !
           CALL INTERPT(VT_R,VT_I,NCON,N,M,MASKV,TH_LIM,PH_LIM,
@@ -2966,7 +2913,7 @@
             ENDDO
           ENDIF
           IF( IERR.EQ.0 ) V(IPOIN) =
-     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,LAT(IPOIN),
+     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,
      &              STIME_MJD,INTMICON)
 !
 !     VELOCITY READ IN M/S
@@ -3096,9 +3043,9 @@
                      SUBROUTINE BORD_TIDE_TPXO
 !                    *************************
 !
-     &(ZF,NBOR,LIHBOR,LIUBOR,NPOIN,NPTFR,TEMPS,NCOTE,NVITES,
-     & NUMLIQ,KENT,KENTU,MESH,NOMIMP,TIDALTYPE,CTIDE,MSL,CTIDEV,
-     & NODALCORR,BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,NUMTIDE,
+     &(ZF,NBOR,LIHBOR,LIUBOR,NPOIN,NPTFR,TEMPS,
+     & NUMLIQ,KENT,KENTU,TIDALTYPE,CTIDE,MSL,CTIDEV,
+     & BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,
      & ICALHW,MARDAT,MARTIM,
      & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
      & INTMICON)
@@ -3154,21 +3101,12 @@
 !| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
 !| MARDAT         |-->| DATE (YEAR,MONTH,DAY)
 !| MARTIM         |-->| TIME (HOUR,MINUTE,SECOND)
-!| MESH           |<->| MESH STRUCTURE
 !| MSL            |---| COEFFICIENT TO CALIBRATE THE SEA LEVEL
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NCOTE          |-->| NUMBER OF BOUNDARIES WITH PRESCRIBED ELEVATION
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| NODALCORR      |-->| OPTION FOR CALCULATION OF NODAL FACTOR CORRECTION F
-!| NOMIMP         |-->| NAME OF LIQUID BOUNDARIES FILE
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| NUMTIDE        |<->| NUMBER OF THE TIDAL BOUNDARY
-!|                |   | ASSOCIATED TO EACH POINT OF THE BOUNDARY
 !| NUMZONE        |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!| NVITES         |-->| NUMBER OF BOUNDARIES WITH VELOCITY PRESCRIBED
-!|                |   | AS GIVEN IN THE PARAMETER FILE
 !| PHI0           |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| T2DBB1         |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
 !| T2DBB2         |-->| ADDRESS OF DATA BASE 2 IN T2D_FILES
@@ -3192,9 +3130,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN,NPTFR,NCOTE,NVITES
+      INTEGER, INTENT(IN)             :: NPOIN,NPTFR
       INTEGER, INTENT(IN)             :: T2DBB1,T2DBB2,GEOSYST,NUMZONE
-      INTEGER, INTENT(IN)             :: KENT,KENTU,NODALCORR,T2DL93
+      INTEGER, INTENT(IN)             :: KENT,KENTU,T2DL93
       INTEGER, INTENT(IN)             :: LIHBOR(NPTFR),LIUBOR(NPTFR)
       INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR),NBOR(NPTFR)
       INTEGER, INTENT(IN)             :: TIDALTYPE,MARDAT(3),MARTIM(3)
@@ -3205,9 +3143,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       TYPE(BIEF_FILE), INTENT(IN)     :: T2D_FILES(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: NUMTIDE,UBTIDE,VBTIDE,HBTIDE
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)  :: NOMIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: UBTIDE,VBTIDE,HBTIDE
       LOGICAL, INTENT(INOUT)          :: INTMICON
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -3220,7 +3156,6 @@
       DOUBLE PRECISION Z
       DOUBLE PRECISION STIME_MJD
       DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS
-      DOUBLE PRECISION TPXO_LAT_DUMMY
       DOUBLE PRECISION, ALLOCATABLE :: LAT(:),LON(:)
       DOUBLE PRECISION PH_LIM(2),TH_LIM(2)
       REAL PH_LIM_R(2),TH_LIM_R(2)
@@ -3271,8 +3206,6 @@
       RADIUS = 6371000.D0
 !
 !-----------------------------------------------------------------------
-!
-      TPXO_LAT_DUMMY = 0.D0
 !
       STIME_MJD = DATE_MJD( MARDAT(2),MARDAT(3),MARDAT(1) ) +
      &            MARTIM(1)/24.D0+MARTIM(2)/1440.D0+MARTIM(3)/86400.D0
@@ -3840,8 +3773,6 @@
         IF(LIHBOR(K).EQ.KENT) THEN
 !         BEGINNING OF PRESCRIBED DEPTHS
 !
-!$$$          IF(NCOTE.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
-!
 !  TYPE OF TIDE TO MODEL
 !  1: REAL TIDE
 !  2: ASTRONOMICAL TIDE      (COEF. NEARLY 120)
@@ -3853,7 +3784,7 @@
           IF(TIDALTYPE.EQ.1) THEN
             Z = CTIDE*TPXO_PTIDE(1,NBOR(K),TPXO_NFR,
      &                           TPXO_BOR_R,TPXO_BOR_I,C_ID,
-     &                           NCON,CCIND,TPXO_LAT_DUMMY,
+     &                           NCON,CCIND,
      &                           STIME_MJD+TEMPS/86400.D0,INTMICON)
      &        + MSL
             HBTIDE%R(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
@@ -3892,20 +3823,20 @@
 !  IF LIHBOR(K).EQ.4, Z IS NOT CALCULATED BEFORE
             Z = CTIDE*TPXO_PTIDE(1,NBOR(K),TPXO_NFR,
      &                           TPXO_BOR_R,TPXO_BOR_I,C_ID,
-     &                           NCON,CCIND,TPXO_LAT_DUMMY,
+     &                           NCON,CCIND,
      &                           STIME_MJD+TEMPS/86400.D0,INTMICON)
      &        + MSL
 !$$$           IF(PROVEL(NUMLIQ(K)).EQ.1) THEN
             UBTIDE%R(K) =
      &              CTIDEV*TPXO_PTIDE(2,NBOR(K),TPXO_NFR,
      &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
-     &                                NCON,CCIND,TPXO_LAT_DUMMY,
+     &                                NCON,CCIND,
      &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
      &              / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
             VBTIDE%R(K) =
      &              CTIDEV*TPXO_PTIDE(3,NBOR(K),TPXO_NFR,
      &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
-     &                                NCON,CCIND,TPXO_LAT_DUMMY,
+     &                                NCON,CCIND,
      &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
      &              / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
 !$$$           ENDIF

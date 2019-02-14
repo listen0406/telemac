@@ -7,16 +7,6 @@
 !
 !brief    SPECIFIES A ! STATIONARY ! ANALYTICAL CURRENT.
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER; THIS IS MERELY AN EXAMPLE
-!code
-!+      UCONST=0.D0
-!+      VCONST=0.D0
-!+
-!+      DO IP=1,NPOIN2
-!+        UC(IP)=UCONST
-!+        VC(IP)=VCONST
-!+    ENDDO ! IP
-!
 !history
 !+        07/06/2001
 !+        V5P2
@@ -48,7 +38,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TOMAWAC, ONLY : UC, VC, X, Y, NPOIN2
+      USE DECLARATIONS_TOMAWAC, ONLY : UC, VC, NPOIN2
       USE INTERFACE_TOMAWAC, EX_ANACOS => ANACOS
       IMPLICIT NONE
 !

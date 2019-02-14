@@ -184,14 +184,14 @@
           X3 = ZERO
           P = X2*CS+HH*SN
 !
-          F1 = OKADA_STRIKE_SLIP( X1,X2,X3,X1+HALFL,P,DL,HH )
-          F2 = OKADA_STRIKE_SLIP( X1,X2,X3,X1+HALFL,P-W,DL,HH )
-          F3 = OKADA_STRIKE_SLIP( X1,X2,X3,X1-HALFL,P,DL,HH )
-          F4 = OKADA_STRIKE_SLIP( X1,X2,X3,X1-HALFL,P-W,DL,HH )
-          G1 = OKADA_DIP_SLIP( X1,X2,X3,X1+HALFL,P,DL,HH )
-          G2 = OKADA_DIP_SLIP( X1,X2,X3,X1+HALFL,P-W,DL,HH )
-          G3 = OKADA_DIP_SLIP( X1,X2,X3,X1-HALFL,P,DL,HH )
-          G4 = OKADA_DIP_SLIP( X1,X2,X3,X1-HALFL,P-W,DL,HH )
+          F1 = OKADA_STRIKE_SLIP(X2,X1+HALFL,P,DL,HH )
+          F2 = OKADA_STRIKE_SLIP(X2,X1+HALFL,P-W,DL,HH )
+          F3 = OKADA_STRIKE_SLIP(X2,X1-HALFL,P,DL,HH )
+          F4 = OKADA_STRIKE_SLIP(X2,X1-HALFL,P-W,DL,HH )
+          G1 = OKADA_DIP_SLIP(X2,X1+HALFL,P,DL,HH )
+          G2 = OKADA_DIP_SLIP(X2,X1+HALFL,P-W,DL,HH )
+          G3 = OKADA_DIP_SLIP(X2,X1-HALFL,P,DL,HH )
+          G4 = OKADA_DIP_SLIP(X2,X1-HALFL,P-W,DL,HH )
 !
           US = (F1-F2-F3+F4)*DS
           UD = (G1-G2-G3+G4)*DD
@@ -207,7 +207,7 @@
               DOUBLE PRECISION FUNCTION OKADA_STRIKE_SLIP
 !             *******************************************
 !
-     &(X1,X2,X3,Y1,Y2,DP,DD)
+     &(X2,Y1,Y2,DP,DD)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P2                                   06/12/2011
@@ -226,7 +226,7 @@
 !+        Generalised for interfacing with TELEMAC-2D AND 3D
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X1,X2,X3       |-->|
+!| X3             |-->|
 !| Y1,Y2          |-->|
 !| DP             |-->|
 !| DD             |-->|
@@ -238,7 +238,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN) :: X1,X2,X3,Y1,Y2,DP,DD
+      DOUBLE PRECISION, INTENT(IN) :: X2,Y1,Y2,DP,DD
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -265,7 +265,7 @@
               DOUBLE PRECISION FUNCTION OKADA_DIP_SLIP
 !             ****************************************
 !
-     &(X1,X2,X3,Y1,Y2,DP,DD)
+     &(X2,Y1,Y2,DP,DD)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P2                                   06/12/2011
@@ -284,7 +284,7 @@
 !+        Generalised for interfacing with TELEMAC-2D AND 3D
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X1,X2,X3       |-->|
+!| X2             |-->|
 !| Y1,Y2          |-->|
 !| DP             |-->|
 !| DD             |-->|
@@ -295,7 +295,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN) :: X1,X2,X3,Y1,Y2,DP,DD
+      DOUBLE PRECISION, INTENT(IN) :: X2,Y1,Y2,DP,DD
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

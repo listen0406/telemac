@@ -157,7 +157,7 @@
 ! ! HERE WE MAKE THE DECISION TO USE HL_UP=HL, HR_UP=HR ..
 ! ! WHICH HAS A CONSEQUENCE THAT LIMITER =0 (A=1)
 !          CALL FLUX_WAF(XI,H1,H2,U1,U2,V1,V2,PSI1,PSI2,
-!      &                 H1,H2,V1,V2,PSI1,PSI2,
+!      &                 H1,H2,V1,V2,
 !      &                 XNN,YNN,DT,DX,FLX)
 !
 !**************************************************
@@ -184,7 +184,7 @@
             IF(IDRY.LT.2)THEN
 !           AT LEAST ONE WET CELL
               CALL FLUX_WAF(XI,H1,H2,U1,U2,V1,V2,PSI1,PSI2,
-     &                      H1,H2,V1,V2,PSI1,PSI2,
+     &                      H1,H2,V1,V2,
      &                      XNN,YNN,DT,DX,FLX)
             ENDIF
             OUTFLOW    = FLX(1)*VNL
@@ -210,7 +210,7 @@
             IF(IDRY.LT.2)THEN
 !           AT LEAST ONE WET CELL
               CALL FLUX_WAF(XI,H2,H1,U2,U1,V2,V1,PSI2,PSI1,
-     &                      H1,H2,V1,V2,PSI1,PSI2,
+     &                      H1,H2,V1,V2,
      &                      XNN,YNN,DT,DX,FLX)
             ENDIF
             INFLOW     = FLX(1)*VNL

@@ -3,15 +3,15 @@
 !                    *************************
 !
      &(TROUVE,DEBU,HIDING,NSICLA,NPOIN,
-     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T14,
+     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,
      & CHARR,QS_C,QSXC,QSYC,CALFA_CL,SALFA_CL,COEFPN,SLOPEFF,
      & SUSP,QS_S,QS,QSCL,QSCL_C,QSCL_S,QSCLXS,QSCLYS,
      & UNORM,U2D,V2D,HN,CF,MU,TOB,TOBW,UW,TW,THETAW,FW,HOULE,
      & AVAIL,ACLADM,UNLADM,KSP,KSR,KS,
      & ICF,HIDFAC,XMVS,XMVE,GRAV,VCE,HMIN,KARMAN,
      & ZERO,PI,AC,IMP_INFLOW_C,ZREF,ICQ,CSTAEQ,CSRATIO,
-     & CMAX,CS,CS0,UCONV,VCONV,CORR_CONV,SECCURRENT,BIJK,
-     & IELMT,MESH,FDM,XWC,FD90,SEDCO,VITCE,PARTHENIADES,VITCD,
+     & CMAX,CS,CS0,SECCURRENT,BIJK,
+     & IELMT,FDM,XWC,FD90,SEDCO,VITCE,PARTHENIADES,VITCD,
      & U3D,V3D,CODE)
 !
 !***********************************************************************
@@ -93,7 +93,6 @@
 !| CHARR          |-->| BEDLOAD
 !| CMAX           |---| MAX(PARTHENIADES/SETTLING VELOCITY)
 !| COEFPN         |<->| CORRECTION OF TRANSORT FOR SLOPING BED EFFECT
-!| CORR_CONV      |-->| CORRECTION ON CONVECTION VELOCITY
 !| CS             |<->| CONCENTRATION AT TIME N
 !| CS0            |-->| CONCENTRATION AT TIME 0
 !| CSTAEQ         |<->| EQUILIBRIUM CONCENTRATION
@@ -116,7 +115,6 @@
 !| KS             |-->| BED ROUGHNESS
 !| KSP            |-->| BED SKIN ROUGHNESS
 !| KSR            |-->| RIPPLE BED ROUGHNESS
-!| MESH           |<->| MESH STRUCTURE
 !| MU             |<->| CORRECTION FACTOR FOR BED ROUGHNESS
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NSICLA         |-->| NUMBER OF SEDIMENT CLASSES
@@ -155,13 +153,11 @@
 !| TOBW           |-->| WAVE INDUCED SHEAR STRESS
 !| TW             |-->| WAVE PERIOD
 !| U2D            |<->| MEAN FLOW VELOCITY X-DIRECTION
-!| UCONV          |<->| X-COMPONENT ADVECTION FIELD (TELEMAC)
 !| UNLADM         |-->| MEAN DIAMETER OF ACTIVE STRATUM LAYER
 !| UNORM          |<->| NORM OF THE MEAN FLOW VELOCITY
 !| UW             |-->| ORBITAL WAVE VELOCITY
 !| V2D            |<->| MEAN FLOW VELOCITY Y-DIRECTION
 !| VCE            |-->| WATER VISCOSITY
-!| VCONV          |<->| Y-COMPONENT ADVECTION FIELD
 !| VITCD          |-->| CRITICAL SHEAR VELOCITY FOR MUD DEPOSITION
 !| VITCE          |-->| CRITICAL EROSION SHEAR VELOCITY OF THE MUD
 !| XMVE           |-->| FLUID DENSITY
@@ -184,7 +180,7 @@
       INTEGER, INTENT(IN)              :: NSICLA,NPOIN,TROUVE(*),ICQ
       INTEGER, INTENT(IN)              :: ICF,HIDFAC,IELMT,SLOPEFF
       LOGICAL, INTENT(IN)              :: CHARR,DEBU,SUSP,IMP_INFLOW_C
-      LOGICAL, INTENT(IN)              :: CORR_CONV,SECCURRENT,SEDCO(*)
+      LOGICAL, INTENT(IN)              :: SECCURRENT,SEDCO(*)
       LOGICAL, INTENT(IN)              :: HOULE
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U2D,V2D,UNORM,HN,CF
       TYPE(BIEF_OBJ),    INTENT(IN)    :: MU,TOB,TOBW,UW,TW,THETAW,FW
@@ -193,13 +189,12 @@
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QS_C, QSXC, QSYC
       TYPE(BIEF_OBJ),    INTENT(INOUT) ::  CALFA_CL,SALFA_CL
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T8
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: T9,T10,T11,T12,T14
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: T9,T10,T11,T12
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZREF,CSTAEQ,CSRATIO
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CS,UCONV,VCONV
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CS
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QS_S,QS,QSCL_C,QSCL_S
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: COEFPN
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QSCLXS,QSCLYS,QSCL
-      TYPE(BIEF_MESH),   INTENT(INOUT) :: MESH
       DOUBLE PRECISION,  INTENT(IN)    :: XMVS,XMVE,GRAV,VCE
       DOUBLE PRECISION,  INTENT(IN)    :: HMIN,KARMAN,ZERO,PI
       DOUBLE PRECISION,  INTENT(IN)    :: PARTHENIADES,BIJK,XWC(NSICLA)
@@ -214,7 +209,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,J
-      DOUBLE PRECISION AT0,AAA,USTARP,U3DNORM
+      DOUBLE PRECISION AAA,USTARP,U3DNORM
       LOGICAL NEED_CS
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -347,7 +342,7 @@
 !
         IF(.NOT.DEBU.OR.NEED_CS) THEN
 !
-          CALL CONDIM_SUSP(CS,CS0,NSICLA,MESH%X%R,MESH%Y%R,AT0,NPOIN)
+          CALL CONDIM_SUSP(CS,CS0,NSICLA)
 !
 !         END MODIFICATIONS (CV)
 !         OPTION: IMPOSED INFLOW CONCENTRATIONS ...
@@ -370,25 +365,25 @@
 !
                 IF(ICQ.EQ.1) THEN
                   CALL SUSPENSION_FREDSOE( FDM(I) ,T8,NPOIN,
-     &                GRAV, XMVE, XMVS, ZERO, AC(I),  CSTAEQ )
+     &                GRAV, XMVE, XMVS, AC(I),  CSTAEQ )
                 ELSEIF(ICQ.EQ.2) THEN
-                  CALL SUSPENSION_BIJKER(T8,HN,NPOIN,CHARR,QS_C,ZREF,
-     &                                   ZERO,HMIN,CSTAEQ,XMVE)
+                  CALL SUSPENSION_BIJKER(T8,NPOIN,CHARR,QS_C,ZREF,
+     &                                   ZERO,CSTAEQ,XMVE)
                 ELSEIF(ICQ.EQ.3) THEN
                   CALL SUSPENSION_VANRIJN(FDM(I),T8,NPOIN,
      &               GRAV,XMVE,XMVS,VCE,ZERO,AC(I), CSTAEQ,ZREF)
                 ELSEIF(ICQ.EQ.4) THEN
                   CSRATIO%R=1D0
-                  CALL SUSPENSION_SANDFLOW(FDM(I),FD90(I),T8,NPOIN,
-     &                                     GRAV,XMVE,XMVS,ZERO,AC(I),
-     &                                     CSTAEQ,ZREF,HN,U2D,V2D,
+                  CALL SUSPENSION_SANDFLOW(FDM(I),FD90(I),NPOIN,
+     &                                     GRAV,XMVE,XMVS,ZERO,
+     &                                     CSTAEQ,HN,U2D,V2D,
      &                                     CSRATIO)
                 ENDIF
 !               ROUSE CONCENTRATION PROFILE IS ASSUMED BASED ON TOTAL FRICTION
 !               VELOCITY
 !
                 CALL SUSPENSION_ROUSE(T9,HN,NPOIN,
-     &                             KARMAN,HMIN,ZERO,XWC(I),ZREF,T12)
+     &                             KARMAN,ZERO,XWC(I),ZREF,T12)
 !
                 DO J=1,NPOIN
                   CSTAEQ%R(J)=CSTAEQ%R(J)*AVAIL(J,1,I)

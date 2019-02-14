@@ -2,7 +2,7 @@
                      SUBROUTINE LECDON_ARTEMIS
 !                    *************************
 !
-     &(FILE_DESC,PATH,NCAR,CODE,
+     &(FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
@@ -61,7 +61,6 @@
 !+   ART_FILES(WACLQD)%NAME
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| CALLING CODE
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
 !| PATH           |-->| FULL PATH TO CODE DICTIONARY
@@ -78,7 +77,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
@@ -173,7 +171,7 @@
 !
 !     DECODES 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(ART_FILES,MAXLU_ART,CODE,FILE_DESC,300)
+      CALL READ_SUBMIT(ART_FILES,MAXLU_ART,FILE_DESC,300)
 !
 !-----------------------------------------------------------------------
 !

@@ -62,7 +62,7 @@
 !     OUTPUTS A STANDARD TIME STEP
 !
       CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
-     &                 NPOIN,T2D_FILES(T2DRES)%LU,'STD',
+     &                 NPOIN,T2D_FILES(T2DRES)%LU,
      &                 TIME,1,1,1,
      &                 SORLEO,SORIMP,MAXVAR,TEXTE,0,0)
 !

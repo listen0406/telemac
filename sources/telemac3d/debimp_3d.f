@@ -2,7 +2,7 @@
                      SUBROUTINE DEBIMP_3D
 !                    ********************
 !
-     &(Q,UBOR,VBOR,WBOR,U,V,NUMLIQ,NUMLIQ_ELM,IFRLIQ,T3_02,
+     &(Q,UBOR,VBOR,U,V,NUMLIQ,NUMLIQ_ELM,IFRLIQ,T3_02,
      & NPTFR,NETAGE,MASK,MESH,FORMUL,IELM2V,SVIDE,MASKBR,NELEB)
 !
 !***********************************************************************
@@ -69,7 +69,6 @@
 !| UBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
 !| V              |-->| Y-COMPONENT OF VELOCITY
 !| VBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| WBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -83,7 +82,7 @@
       INTEGER, INTENT(IN) :: NPTFR,NETAGE,IFRLIQ,NELEB
       INTEGER, INTENT(IN) :: NUMLIQ(NPTFR),NUMLIQ_ELM(NELEB)
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: UBOR(*),VBOR(*),WBOR(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: UBOR(*),VBOR(*)
       DOUBLE PRECISION, INTENT(IN) :: Q
 !
       CHARACTER(LEN=16) FORMUL
@@ -160,7 +159,7 @@
       ENDIF
 !
 !=======================================================================
-!   NORMALISES UBOR VBOR WBOR
+!   NORMALISES UBOR VBOR
 !=======================================================================
 !
       DO IPTFR=1,NPTFR
@@ -169,10 +168,6 @@
             I3D=(IETAGE-1)*NPTFR+IPTFR
             UBOR(I3D) = UBOR(I3D) * Q / Q1
             VBOR(I3D) = VBOR(I3D) * Q / Q1
-!           U%R(MESH%NBOR%I(I3D))=UBOR(I3D)
-!           V%R(MESH%NBOR%I(I3D))=VBOR(I3D)
-!           SEE BORD3D
-!           WBOR(I3D) = 0.D0
           ENDDO
         ENDIF
       ENDDO

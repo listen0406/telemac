@@ -12,11 +12,11 @@
 !
 !history  N.DURAND (HRW)
 !+        March 2001
-!+        
+!+
 !+   Ported to V7P0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NI XI YI       |   | INPUT NUMBER OF DISCRETE VALUES, 
+!| NI XI YI       |   | INPUT NUMBER OF DISCRETE VALUES,
 !|                |   | INPUT X AND Y VALUES
 !| NO XOSTEP YO   |   | OUTPUT NUMBER OF DISCRETE VALUES,
 !|                |   | CORRESPONDING OUTPUT RESOLUTION IN X,
@@ -24,7 +24,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_ARTEMIS, ONLY : DEBUG
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -32,7 +31,7 @@
       INTEGER          :: NI,NO
       DOUBLE PRECISION :: XI(NI),YI(NI)
       DOUBLE PRECISION :: XOSTEP,XO,YO(NO)
-!      
+!
       INTEGER          :: I,IV,IVP
       DOUBLE PRECISION :: A1,A2,A3,A4,A5,A6
       DOUBLE PRECISION :: RMIN,R,R2,U
@@ -55,7 +54,7 @@
 !
       A4 = ( YI(NI-2)-YI(NI) )/( XI(NI-2)-XI(NI) )/( XI(NI-2)-XI(NI-1) )
      &   - ( YI(NI-1)-YI(NI) )/( XI(NI-1)-XI(NI) )/( XI(NI-2)-XI(NI-1) )
-      A5 = ( YI(NI-1)-YI(NI) )/( XI(NI-1)-XI(NI) ) 
+      A5 = ( YI(NI-1)-YI(NI) )/( XI(NI-1)-XI(NI) )
      &   - A4*( XI(NI-1)+XI(NI) )
       A6 = YI(NI) - ( A5 + A4*XI(NI) )*XI(NI)
 !
@@ -64,7 +63,7 @@
       IVP = 2
       DO I = 2,(NO-1)
          RMIN = 1.D0
-	     XO = XI(1)+FLOAT(I-1)*XOSTEP
+         XO = XI(1)+FLOAT(I-1)*XOSTEP
 !
 !-----------------------------------------------------------------------
 !        DETERMINES IVP SUCH THAT XO IS CLOSEST TO XI(IVP)
@@ -77,12 +76,12 @@
             ENDIF
          ENDDO ! IV = IVP,(NI-1)
          R = ( XO - XI(NI) ) / ( XI(NI) - XI(NI-1) )
- 	     IF( DABS(R).LE.DABS(RMIN) ) THEN
-	       RMIN = R
-	       IVP = NI
-         ENDIF 
-	     R = RMIN
-!         
+         IF( DABS(R).LE.DABS(RMIN) ) THEN
+           RMIN = R
+           IVP = NI
+         ENDIF
+         R = RMIN
+!
 !-----------------------------------------------------------------------
 !        XO CLOSEST TO XI(2) :
 !        YO COMPUTED FROM PARABOLA USING 1ST 3 POINTS
@@ -118,18 +117,6 @@
 !-----------------------------------------------------------------------
 !     END OF THE LOOP ON THE INTERPOLATION POINTS
       ENDDO ! I = 2,(NO-1)
-!
-!     IF(DEBUG.GT.0) THEN
-!         WRITE(LU,*) 'ORIGINAL VALUES'
-!         DO I=1,NI
-!             WRITE(LU,*) XI(I), YI(I)
-!         ENDDO
-!         WRITE(LU,*)
-!         WRITE(LU,*) 'INTERPOLATED VALUES'
-!         DO I=1,NO
-!             WRITE(LU,*) (XI(1)+FLOAT(I-1)*XOSTEP),YO(I)
-!         ENDDO
-!     ENDIF
 !
       RETURN
       END

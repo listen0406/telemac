@@ -2,7 +2,7 @@
                      SUBROUTINE MAJTRAC
 !                    ******************
 !
-     &(NS,NT,DIMT,DLIMT,NSEG,NPTFR,NUBO,
+     &(NS,NT,DIMT,NSEG,NPTFR,NUBO,
      & X,Y,AIRS,NU,AIRE,HT,HTN,TN,ZF,NBOR,
      & TBOR,FLUTENT,FLUTSOR,SMTR,NORDRE,CMI,JMI,
      & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,HSTOK,
@@ -49,7 +49,6 @@
 !| DIFT           |-->| LOGICAL TELLING IF THERE IS DIFFUSION FOR TRACER OR NOT
 !| DIMT           |-->| DIMENSION OF TRACER
 !| DJXT,DJYT      |---| GRADIENTS PER TRIANGLES
-!| DLIMT          |-->| DIMENSION OF TRACER AT THE BOUNDARY
 !| DSZ            |-->| VARIATION OF Z FOR ORDRE 2
 !| DTT            |-->| TIME STEP FOR TRACER
 !| DXT,DYT        |---| GRADIENTS AT THE NODES
@@ -90,7 +89,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL, INTENT(IN) :: DIFT
-      INTEGER, INTENT(IN) :: NSEG,NPTFR,NORDRE,DIMT,DLIMT,NS,NT
+      INTEGER, INTENT(IN) :: NSEG,NPTFR,NORDRE,DIMT,NS,NT
       INTEGER, INTENT(IN) :: NUBO(2,NSEG),NU(NT,3)
       INTEGER, INTENT(IN) :: NBOR(NPTFR),JMI(*)
       INTEGER, INTENT(IN)             :: ELTSEG(NT,3)

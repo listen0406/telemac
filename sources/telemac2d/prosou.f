@@ -2,16 +2,16 @@
                      SUBROUTINE PROSOU
 !                    *****************
 !
-     &(FU,FV,SMH,    UN,VN,HN,GRAV,NORD,
+     &(FU,FV,SMH,    UN,VN,HN,GRAV,
      & FAIR,WINDX,WINDY,VENT,HWIND,CORIOL,FCOR,
      & SPHERI,YASMH,COSLAT,SINLAT,AT,LT,DT,
      & NREJET,NREJEU,DSCE,ISCE,T1,MESH,MSK,MASKEL,
      & MAREE,MARDAT,MARTIM,PHI0,OPTSOU,
      & COUROU,NPTH,VARCL,NVARCL,VARCLA,UNSV2D,
      & FXWAVE,FYWAVE,RAIN,RAIN_MMPD,PLUIE,
-     & T2D_FILES,T2DBI1,BANDEC,OPTBAN,
+     & T2D_FILES,T2DBI1,BANDEC,
      & NBUSE,ENTBUS,SORBUS,DBUS,UBUS,VBUS,
-     & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,NDGA1,NDGB1,NBOR,
+     & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
      & MAXSCE,NREG,PT_IN_POLY,TNP,AREA_P)
 !
 !***********************************************************************
@@ -148,10 +148,7 @@
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NBOR           |-->| INDICES OF BOUNDARY POINTS
 !| NBUSE          |-->| NUMBER OF TUBES
-!| NORD           |-->| DIRECTION OF NORTH WITH RESPECT TO Y AXIS
-!|                |   | (TRIGONOMETRIC SENSE) IN DEGREES.
 !| N_NGHB_W_NODES |-->| NUMBER OF NEIGHBOURS PROCESSORS IN CASE OF // (FOR WEIRS NODES)
 !| NPTH           |-->| RECORD NUMBER IN THE WAVE CURRENTS FILE
 !| NREJET         |-->| NUMBER OF POINT SOURCES
@@ -161,7 +158,6 @@
 !| NDGA1,NDGB1    |-->| INDICES OF POINTS OF WEIRS
 !| NVARCL         |-->| NUMBER OF CLANDESTINE VARIABLES
 !| NWEIRS         |-->| NUMBER OF WEIRS
-!| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
 !| OPTSOU         |-->| OPTION FOR THE TREATMENT OF SOURCES
 !| PHI0           |-->| LATITUDE OF ORIGIN POINT
 !| PLUIE          |-->| BIEF_OBJ STRUCTURE WITH RAIN OR EVAPORATION.
@@ -225,12 +221,12 @@
 !-----------------------------------------------------------------------
 !
       INTEGER          , INTENT(IN)    :: NVARCL,LT,NREJET,NREJEU,OPTSOU
-      INTEGER          , INTENT(IN)    :: NPTH,T2DBI1,OPTBAN
+      INTEGER          , INTENT(IN)    :: NPTH,T2DBI1
       INTEGER          , INTENT(IN)    :: MARDAT(3),MARTIM(3)
       INTEGER          , INTENT(IN)    :: ISCE(NREJET)
       DOUBLE PRECISION , INTENT(IN)    :: HWIND,AT,FAIR,FCOR
       DOUBLE PRECISION , INTENT(IN)    :: DSCE(NREJET)
-      DOUBLE PRECISION , INTENT(IN)    :: GRAV,NORD,PHI0,RAIN_MMPD,DT
+      DOUBLE PRECISION , INTENT(IN)    :: GRAV,PHI0,RAIN_MMPD,DT
       CHARACTER(LEN=32), INTENT(IN)    :: VARCLA(NVARCL)
       LOGICAL          , INTENT(IN)    :: VENT,MAREE,CORIOL,SPHERI,MSK
       LOGICAL          , INTENT(IN)    :: COUROU,RAIN,BANDEC
@@ -244,7 +240,6 @@
       DOUBLE PRECISION , INTENT(IN)    :: UBUS(2,NBUSE),VBUS(2,NBUSE)
 !
       INTEGER          , INTENT(IN)    :: TYPSEUIL,NWEIRS,N_NGHB_W_NODES
-      TYPE(BIEF_OBJ)   , INTENT(IN)    :: NBOR,NDGA1,NDGB1
       INTEGER          , INTENT(IN)    :: NREG,MAXSCE
       INTEGER          , INTENT(IN)    :: TNP(NREG)
       INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,*)
@@ -737,8 +732,8 @@
 !
       IF(INCLUS(COUPLING,'KHIONE')) THEN
         CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,ZF,T1,T2,T3,S,MESH,MSK,
-     &                     MASKEL,UNSV2D,GRAV,KARMAN,CHESTR,CF,WINDX,
-     &                     WINDY,PLUIE,PATMOS,DT,AT )
+     &                     UNSV2D,GRAV,KARMAN,CHESTR,
+     &                     PATMOS,DT,AT )
       ENDIF
 !
 !=======================================================================

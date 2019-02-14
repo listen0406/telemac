@@ -60,7 +60,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_INIT(CODE,PATH,NCAR,.TRUE.)
+      CALL BIEF_INIT(PATH,NCAR,.TRUE.)
 !
       TDEB = TIME_IN_SECONDS()
 !
@@ -73,7 +73,7 @@
 !     READS THE STEERING FILE
 !
       DUMMY = ' '
-      CALL LECDON_ARTEMIS(FILE_DESC,PATH,NCAR,CODE,DUMMY,DUMMY)
+      CALL LECDON_ARTEMIS(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
 !-----------------------------------------------------------------------
 !
 !     OPENS THE FILES
@@ -96,7 +96,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_CLOSE_FILES(CODE,ART_FILES,MAXLU_ART,.TRUE.)
+      CALL BIEF_CLOSE_FILES(ART_FILES,MAXLU_ART,.TRUE.)
 
       CALL DEALL_ARTEMIS
       CALL DEALL_BIEF

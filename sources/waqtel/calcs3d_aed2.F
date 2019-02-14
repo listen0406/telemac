@@ -1,8 +1,8 @@
 !                     ***********************
                       SUBROUTINE CALCS3D_AED2
 !                     ***********************
-     &(NPOIN3,NPOIN2,NPLAN,Z,TA,TEXP,TIMP,LONGIT,
-     & LATIT,LISTIN,AT,MARDAT,MARTIM,EXTCAED2,RAYAED2)
+     &(NPOIN3,NPOIN2,NPLAN,Z,TA,TEXP,LONGIT,
+     & LATIT,AT,MARDAT,MARTIM,EXTCAED2,RAYAED2)
 !
 !
 !***********************************************************************
@@ -46,7 +46,6 @@
 !| EXTCAED2      |<--| EXTINCTION COEFFICIENT CALCULATED BY AED2
 !| FLUXAED2      |<--| EXPLICIT SOURCE TERM CALCULATED BY AED2
 !| LATIT         |-->| LATITUDE OF ORIGIN POINT
-!| LISTIN        |-->| LOGICAL FOR LISTING
 !| LONGIT        |-->| LONGITUTE OF ORIGIN POINT
 !| MARDAT        |-->| DATE (YEAR,MONTH,DAY)
 !| MARTIM        |-->| TIME (HOUR,MINUTE,SECOND)
@@ -55,7 +54,6 @@
 !| NPOIN3        |-->| NUMBER OF NODES IN THE 3D MESH
 !| RAYAED2       |<->| SOLAR RADIATION FOR AED2 COUPLING
 !| TEXP          |<--| EXPLICIT SOURCE TERM.
-!| TIMP          |-->| IMPLICIT SOURCE TERM.
 !| Z             |-->| Z COORDINATES FOR NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -75,9 +73,8 @@
       INTEGER       , INTENT(IN)    :: NPOIN3,NPOIN2,NPLAN
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
       DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP,RAYAED2
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,RAYAED2
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
-      LOGICAL,        INTENT(IN)    :: LISTIN
       DOUBLE PRECISION, INTENT(INOUT) :: EXTCAED2(NPOIN2,NPLAN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

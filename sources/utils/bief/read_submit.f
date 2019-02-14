@@ -2,7 +2,7 @@
                      SUBROUTINE READ_SUBMIT
 !                    **********************
 !
-     &(FILES,NFILES,CODE,SUBMIT,NMOT)
+     &(FILES,NFILES,SUBMIT,NMOT)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -32,7 +32,6 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| NAME OF CALLING PROGRAMME
 !| FILES          |<--| FILES STRUCTURES
 !| NFILES         |-->| NUMBER OF FILES IN ARRAY FILES
 !| NMOT           |-->| SECOND DIMENSION OF SUBMIT AND MOTCAR
@@ -49,7 +48,6 @@
 !
       INTEGER           , INTENT(IN) :: NFILES,NMOT
       TYPE(BIEF_FILE), INTENT(INOUT) :: FILES(NFILES)
-      CHARACTER(LEN=24) , INTENT(IN) :: CODE
       CHARACTER(LEN=PATH_LEN), INTENT(IN) :: SUBMIT(4,NMOT)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

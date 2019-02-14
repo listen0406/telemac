@@ -2,7 +2,7 @@
                      SUBROUTINE METGRA
 !                    *****************
 !
-     &(RO,ESTIME,GRADJ,GRADJN,JCOUT1,DESC,NPARAM,OPTID,RSTART,R02,R03)
+     &(RO,GRADJ,GRADJN,JCOUT1,DESC,NPARAM,OPTID,RSTART,R02,R03)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -34,7 +34,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DESC           |<--| VECTOR USED TO CHANGE THE SET OF STRICKLERS'
-!| ESTIME         |---| ?????? NOT USED
 !| GRADJ          |-->| GRADIENT OF COST FUNCTION (ITERATION K)
 !| GRADJN         |-->| GRADIENT OF COST FUNCTION (ITERATION K-1)
 !| JCOUT1         |-->| COST FUNCTION
@@ -54,7 +53,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER , INTENT(IN)             :: NPARAM,OPTID
-      CHARACTER(LEN=72)                :: ESTIME
       DOUBLE PRECISION , INTENT(IN)    :: JCOUT1
       LOGICAL , INTENT(IN)             :: RSTART
       TYPE(BIEF_OBJ) , INTENT(IN)      :: GRADJ,GRADJN

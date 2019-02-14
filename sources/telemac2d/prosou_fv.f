@@ -2,17 +2,17 @@
                      SUBROUTINE PROSOU_FV
 !                    ********************
 !
-     &(FU,FV,SMH,    UN,VN,HN,GRAV,NORD,
-     & FAIR,WINDX,WINDY,VENT,HWIND,CORIOL,FCOR,
-     & SPHERI,YASMH,YASMO,COSLAT,SINLAT,AT,LT,DT,
+     &(FU,FV,SMH,    UN,VN,HN,GRAV,
+     & FAIR,WINDX,WINDY,VENT,HWIND,
+     & SPHERI,YASMH,YASMO,COSLAT,SINLAT,AT,DT,
      & NREJET,NREJEU,DSCE,ISCE,T1,MESH,MSK,MASKEL,
      & MAREE,MARDAT,MARTIM,PHI0,OPTSOU,
      & COUROU,NPTH,VARCL,NVARCL,VARCLA,UNSV2D,
      & FXWAVE,FYWAVE,RAIN,RAIN_MMPD,PLUIE,
-     & T2D_FILES,T2DBI1,BANDEC,OPTBAN,
+     & T2D_FILES,T2DBI1,BANDEC,
      & NBUSE,ENTBUS,SORBUS,DBUS,UBUS,VBUS,
-     & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,NDGA1,NDGB1,NBOR,
-     & NREG,PT_IN_POLY,TNP,AREA_P,MAXSCE)
+     & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
+     & NREG,PT_IN_POLY,TNP,MAXSCE)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P0
@@ -79,14 +79,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
 !| BANDEC         |-->| IF YES, TIDAL FLATS OR DRY ZONES
-!| CORIOL         |-->| IF YES, CORIOLIS FORCE
 !| COSLAT         |-->| COSINUS OF LATITUDE (SPHERICAL COORDINATES)
 !| COUROU         |-->| IF YES, WAVE DRIVEN CURRENTS TAKEN INTO ACCOUNT
 !| DSCE           |-->| DISCHARGE OF POINT SOURCES
 !| DT             |-->| TIME STEP IN SECONDS
 !| ENTBUS         |-->| INDICES OF ENTRY OF TUBES IN GLOBAL NUMBERING
 !| FAIR           |-->| FRICTION COEFFICIENT FOR WIND
-!| FCOR           |-->| CORIOLIS PARAMETER
 !| FU             |<->| SOURCE TERMS ON VELOCITY U
 !| FV             |<->| SOURCE TERMS ON VELOCITY V
 !| FXWAVE         |<->| FORCING OF WAVES ALONG X
@@ -95,7 +93,6 @@
 !| HN             |-->| DEPTH AT TIME T(N)
 !| HWIND          |-->| MINIMUM DEPTH FOR TAKING WIND INTO ACCOUNT
 !| ISCE           |-->| NEAREST POINTS TO SOURCES
-!| LT             |-->| TIME STEP NUMBER
 !| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
 !| MAREE          |-->| IF YES, TAKES THE TIDAL FORCE INTO ACCOUNT
 !| MARTIM         |-->| TIME (HOUR, MINUTE,SECOND)
@@ -103,10 +100,7 @@
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NBOR           |-->| INDICES OF BOUNDARY POINTS
 !| NBUSE          |-->| NUMBER OF TUBES
-!| NORD           |-->| DIRECTION OF NORTH WITH RESPECT TO Y AXIS
-!|                |   | (TRIGONOMETRIC SENSE) IN DEGREES.
 !| N_NGHB_W_NODES |-->| NUMBER OF NEIGHBOURS PROCESSORS IN CASE OF // (FOR WEIRS NODES)
 !| NPTH           |-->| RECORD NUMBER IN THE WAVE CURRENTS FILE
 !| NREJET         |-->| NUMBER OF POINT SOURCES
@@ -116,7 +110,6 @@
 !| NDGA1,NDGB1    |-->| INDICES OF POINTS OF WEIRS
 !| NVARCL         |-->| NUMBER OF CLANDESTINE VARIABLES
 !| NWEIRS         |-->| NUMBER OF WEIRS
-!| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
 !| OPTSOU         |-->| OPTION FOR THE TREATMENT OF SOURCES
 !| PHI0           |-->| LATITUDE OF ORIGIN POINT
 !| PLUIE          |-->| BIEF_OBJ STRUCTURE WITH RAIN OR EVAPORATION.
@@ -180,15 +173,15 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER          , INTENT(IN)    :: NVARCL,LT,NREJET,NREJEU,OPTSOU
-      INTEGER          , INTENT(IN)    :: NPTH,T2DBI1,OPTBAN
+      INTEGER          , INTENT(IN)    :: NVARCL,NREJET,NREJEU,OPTSOU
+      INTEGER          , INTENT(IN)    :: NPTH,T2DBI1
       INTEGER          , INTENT(IN)    :: MARDAT(3),MARTIM(3)
       INTEGER          , INTENT(IN)    :: ISCE(NREJET)
-      DOUBLE PRECISION , INTENT(IN)    :: HWIND,AT,FAIR,FCOR
+      DOUBLE PRECISION , INTENT(IN)    :: HWIND,AT,FAIR
       DOUBLE PRECISION , INTENT(IN)    :: DSCE(NREJET)
-      DOUBLE PRECISION , INTENT(IN)    :: GRAV,NORD,PHI0,RAIN_MMPD,DT
+      DOUBLE PRECISION , INTENT(IN)    :: GRAV,PHI0,RAIN_MMPD,DT
       CHARACTER(LEN=32), INTENT(IN)    :: VARCLA(NVARCL)
-      LOGICAL          , INTENT(IN)    :: VENT,MAREE,CORIOL,SPHERI,MSK
+      LOGICAL          , INTENT(IN)    :: VENT,MAREE,SPHERI,MSK
       LOGICAL          , INTENT(IN)    :: COUROU,RAIN,BANDEC
       LOGICAL          , INTENT(INOUT) :: YASMH,YASMO
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: VARCL,PLUIE
@@ -200,11 +193,9 @@
       DOUBLE PRECISION , INTENT(IN)    :: UBUS(2,NBUSE),VBUS(2,NBUSE)
 !
       INTEGER          , INTENT(IN)    :: TYPSEUIL,NWEIRS,N_NGHB_W_NODES
-      TYPE(BIEF_OBJ)   , INTENT(IN)    :: NBOR,NDGA1,NDGB1
       INTEGER          , INTENT(IN)    :: NREG,MAXSCE
       INTEGER          , INTENT(IN)    :: TNP(NREG)
       INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,*)
-      DOUBLE PRECISION , INTENT(IN)    :: AREA_P(NREG)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -675,8 +666,8 @@
 !
       IF(INCLUS(COUPLING,'KHIONE')) THEN
         CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,ZF,T1,T2,T3,S,MESH,MSK,
-     &                     MASKEL,UNSV2D,GRAV,KARMAN,CHESTR,CF,WINDX,
-     &                     WINDY,PLUIE,PATMOS,DT,AT )
+     &                     UNSV2D,GRAV,KARMAN,CHESTR,
+     &                     PATMOS,DT,AT )
       ENDIF
 !
 !=======================================================================

@@ -469,6 +469,7 @@ files: bief_def.f
   comp_ikle.f
   comp_nh_com_seg.f
   comp_seg.f
+  user_corlat.f
   corlat.f
   eleb3d.f
   eleb3dt.f
@@ -740,8 +741,10 @@ files: declarations_sisyphe.f
   condim_sisyphe.f
   condis_sisyphe.f
   read_fic_conc.f
+  user_cgl.f
   cgl.f
   disimp.f
+  user_qgl.f
   qgl.f
   user_conlit.f
   conlit.f
@@ -756,6 +759,7 @@ files: declarations_sisyphe.f
   cvsp_integrate_volume.f
   cvsp_compress_brut.f
   cvsp_compress_dp.f
+  user_cvsp_db.f
   cvsp_db.f
   cvsp_alt.f
   cvsp_check_l.f
@@ -789,6 +793,7 @@ files: declarations_sisyphe.f
   init_zero.f
   layer.f
   maxslope.f
+  user_mean_grain_size.f
   mean_grain_size.f
   user_noerod.f
   noerod.f
@@ -878,6 +883,7 @@ files: friction_def.f
   def_zones.f
   initstr.f
   interpol.f
+  user_mesures.f
   mesures.f
   metgra.f
   newstr.f
@@ -904,6 +910,7 @@ files: friction_def.f
   tidal_model_t2d.f
   tr.f
   user_bord.f
+  user_vit.f
   vit.f
   bord.f
   lecbreach.f
@@ -957,6 +964,7 @@ files: friction_def.f
   kepscl.f
   kepsil.f
   kepsin.f
+  user_maskob.f
   maskob.f
   interpmeteo.f
   interpmeteo2.f
@@ -983,7 +991,9 @@ files: friction_def.f
   marast.f
   zslope.f
   runoff_scs_cn.f
+  user_vusce.f
   vusce.f
+  user_vvsce.f
   vvsce.f
   prosou.f
   prosou_fv.f
@@ -1010,6 +1020,7 @@ files: friction_def.f
   cornor.f
   user_href.f
   href.f
+  user_lagran.f
   lagran.f
   lecbus.f
   lecsng.f
@@ -1018,6 +1029,7 @@ files: friction_def.f
   read_fic_curves.f
   read_source_data.f
   rescue.f
+  user_source_telemac2d.f
   source_telemac2d.f
   user_utimp_telemac2d.f
   utimp_telemac2d.f
@@ -1085,8 +1097,11 @@ files: declarations_tomawac.f
   interface_tomawac.f
   user_anamar.f
   anamar.f
+  user_current.f
   couuti.f
+  user_tide.f
   maruti.f
+  user_wind.f
   venuti.f
   noudon.f
   cormar.f

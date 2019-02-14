@@ -3,7 +3,7 @@
 !                    ****************
 !
      &(NELBOR,NULONE,KP1BOR,IFABOR,NBOR,IKLE,SIZIKL,IKLBOR,NELEM,NELMAX,
-     & NPOIN,NPTFR,IELM,LIHBOR,KLOG,IFANUM,OPTASS,ISEG,T1,T2,T3,NELEBX,
+     & NPOIN,NPTFR,IELM,LIHBOR,KLOG,ISEG,T1,T2,T3,NELEBX,
      & NELEB)
 !
 !***********************************************************************
@@ -70,7 +70,6 @@
 !|                |   | 11 : TRIANGLES.
 !|                |   | 21 : QUADRILATERES.
 !| IFABOR         |-->| TABLEAU DES VOISINS DES FACES.
-!| IFANUM         |---|
 !| IKLBOR         |<--| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
 !| IKLE           |-->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT.
 !| ISEG           |---|
@@ -85,8 +84,6 @@
 !| NPTFR          |-->| NOMBRE DE POINTS FRONTIERES.
 !| NULONE         |<--| NUMERO LOCAL D'UN POINT DE BORD DANS
 !|                |   | L'ELEMENT ADJACENT DONNE PAR NELBOR
-!| OPTASS         |-->| OPTION FOR MATRIX STORAGE
-!|                |   | 1: EBE  3:EDGE-BASED
 !| SIZIKL         |-->| FIRST DIMENSION OF IKLE
 !| T2             |---|
 !| T3             |---|
@@ -101,7 +98,7 @@
 !
       INTEGER, INTENT(IN)    :: KLOG,NELMAX,NELEM,SIZIKL,NELEBX
       INTEGER, INTENT(INOUT) :: NELEB
-      INTEGER, INTENT(IN)    :: NPOIN,NPTFR,IELM,OPTASS
+      INTEGER, INTENT(IN)    :: NPOIN,NPTFR,IELM
       INTEGER, INTENT(INOUT) :: NELBOR(NELEBX),NULONE(NELEBX,2)
       INTEGER, INTENT(INOUT) :: KP1BOR(NPTFR,2)
       INTEGER, INTENT(INOUT) :: NBOR(*)
@@ -109,7 +106,6 @@
       INTEGER, INTENT(IN)    :: IKLE(SIZIKL,*)
       INTEGER, INTENT(IN)    :: LIHBOR(NPTFR)
       INTEGER, INTENT(INOUT) :: IKLBOR(NELEBX,2)
-      INTEGER, INTENT(INOUT) :: IFANUM(NELMAX,*)
       INTEGER, INTENT(IN)    :: ISEG(*)
       INTEGER, INTENT(INOUT) :: T1(NPOIN),T2(NPOIN),T3(NPOIN)
 !

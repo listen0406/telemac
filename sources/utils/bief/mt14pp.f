@@ -2,8 +2,8 @@
                      SUBROUTINE MT14PP
 !                    *****************
 !
-     &( T,XM,PPQ,LEGO,XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
-     &  SURFAC,IKLE,NELEM,NELMAX,SIGMAG,SPECAD)
+     &( T,XM,PPQ,LEGO,XMUL,SW,W,H,
+     &  SURFAC,IKLE,NELEM,NELMAX)
 !
 !***********************************************************************
 ! BIEF   V6P3                                  21/08/2010
@@ -61,26 +61,15 @@
 !+   Arguments X,Y,Z removed.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| G              |-->| FUNCTION USED IN THE FORMULA
 !| H              |-->| FUNCTION USED IN THE FORMULA
 !| IKLE           |-->| CONNECTIVITY TABLE
 !| LEGO           |-->| LOGICAL. IF YES RESULT ASSEMBLED.
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| PPQ            |-->| STORAGE IN XM OF OFF-DIAGONAL ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SG             |-->| BIEF_OBJ STRUCTURE OF G
-!| SH             |-->| BIEF_OBJ STRUCTURE OF H
-!| SIGMAG         |-->| IF YES, GENERALISED SIGMA TRANSFORMATION
-!| SPECAD         |-->| IF YES, SPECIAL FORM OF ADVECTION FIELD
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
 !| SW             |-->| BIEF_OBJ STRUCTURE OF W
 !| SURFAC         |-->| AREA OF 2D ELEMENTS
 !| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| U              |-->| FUNCTION USED IN THE FORMULA
-!| V              |-->| FUNCTION USED IN THE FORMULA
 !| W              |-->| FUNCTION USED IN THE FORMULA
 !| XM             |<->| OFF-DIAGONAL TERMS
 !| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
@@ -99,14 +88,14 @@
       DOUBLE PRECISION, INTENT(INOUT) :: T(NELMAX,6),XM(30,NELMAX)
 !
       DOUBLE PRECISION, INTENT(IN) :: XMUL
-      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*),G(*)
+      DOUBLE PRECISION, INTENT(IN) :: W(*)
       DOUBLE PRECISION, INTENT(IN) :: H(NELMAX,6)
 !
-      LOGICAL, INTENT(IN) :: LEGO,SIGMAG,SPECAD
+      LOGICAL, INTENT(IN) :: LEGO
 !
 !     STRUCTURES DE U,V,W
 !
-      TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV,SW,SF,SG,SH
+      TYPE(BIEF_OBJ), INTENT(IN) :: SW
 !
       DOUBLE PRECISION, INTENT(IN) :: SURFAC(NELMAX)
 !

@@ -215,7 +215,7 @@
      &                            FLOPOINT,NAMECODE,NITMAX,
      &                            MAKEFLULIMEBE,PT_FLULIMEBE)
       ELSEIF(OPTION.EQ.2) THEN
-        CALL POSITIVE_DEPTHS_NERD(T1,T2,T3,T4,H,HN,MESH,FLODEL,
+        CALL POSITIVE_DEPTHS_NERD(T1,T2,T4,H,HN,MESH,FLODEL,
      &                            COMPUTE_FLODEL,FLBOR,DT,
      &                            UNSV2D,NPOIN,GLOSEG1,GLOSEG2,
      &                            NBOR,NPTFR,SMH,YASMH,PLUIE,RAIN,

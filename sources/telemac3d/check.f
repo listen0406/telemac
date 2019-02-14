@@ -3,7 +3,7 @@
 !                    ****************
 !
      &(IKLE2,NBOR,NELBOR,IKLBOR,NELEB,NELEBX,IKLE3,NELBO3,NULONE,
-     & DIM1NUL,DIM2NUL,NBOR3,NELMAX2,NPOIN2,NPTFR,NELMAX,NPTFR3,INFO)
+     & DIM1NUL,DIM2NUL,NBOR3,NELMAX2,NPTFR,NELMAX,NPTFR3,INFO)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -41,7 +41,6 @@
 !|                |   | BOUNDARY SEGMENT
 !| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D MESH
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D MESH
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
 !| NPTFR3         |-->| NUMBER OF BOUNDARY POINTS IN 3D
 !| NULONE         |-->| GOES WITH ARRAY NELBOR. NELBOR GIVES THE
@@ -57,7 +56,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER, INTENT(IN) :: NELMAX2,NPOIN2,NPTFR,NELMAX
+      INTEGER, INTENT(IN) :: NELMAX2,NPTFR,NELMAX
       INTEGER, INTENT(IN) :: NPTFR3,NELEB,NELEBX,DIM1NUL,DIM2NUL
       INTEGER, INTENT(IN) :: NELBOR(NPTFR),NBOR(NPTFR)
       INTEGER, INTENT(IN) :: IKLE2(NELMAX2,3)

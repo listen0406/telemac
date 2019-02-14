@@ -150,7 +150,7 @@
 !
       IF(NC2DV.GE.1) THEN
         CALL PRE2DV(X,Y,SHP,NSEG,IMSEG,X2DV,Y2DV,
-     &   IKLES,ELEM,NPOIN2,NELEM2,IM,JM,NC2DV)
+     &   IKLES,ELEM,NPOIN2,NELEM2,IM,NC2DV)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -165,7 +165,7 @@
 ! LA ON SAIT QUE CET ENREGISTREMENT EST A TRANSCRIRE
 !
           CALL LECR3D(K-1,AT,Z,U%R,V%R,W%R,NPOIN3,NPOIN2,NPLAN,
-     &                NPRE,PRE_FMT,NVA3,TAB,VARSUB)
+     &                NPRE,PRE_FMT,NVA3,TAB)
 !
           IF(NC2DH.GE.1) THEN
             CALL COUPEH (IENRE,AT,Z,U%R,V%R,W%R,

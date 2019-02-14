@@ -2,7 +2,7 @@
                       SUBROUTINE CALCS3D_BIOMASS
 !                     **************************
      &  (NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,RAYEFF,ZPROP,
-     &   T1,T2,T3,T4,T5,T6,DEBUG)
+     &   T1,T2,T3,T4,T5,T6)
 !
 !
 !***********************************************************************
@@ -30,7 +30,6 @@
 !+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEBUG          |-->| IF NE.0 THEN DEBUG MODE
 !| DT             |-->| TIME STEP
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| NPOIN2         |-->| TOTAL NUMBER OF MESH NODES
@@ -89,7 +88,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(IN   ) :: NPOIN2,NPOIN3
-      INTEGER          , INTENT(IN   ) :: DEBUG,NPLAN
+      INTEGER          , INTENT(IN   ) :: NPLAN
       DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,RAYEFF

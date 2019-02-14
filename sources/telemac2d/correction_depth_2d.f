@@ -232,7 +232,7 @@
 !       HERE FLODEL HAS ALREADY BEEN BUILT, IT WILL BE MODIFIED
         CALL CPSTVC(H,T1)
         CALL CPSTVC(H,T2)
-        CALL RECEDING(H%R,ZF%R,HREC,V2DPAR%R,VOLU2D%R,MESH%IKLE%I,
+        CALL RECEDING(H%R,ZF%R,HREC,V2DPAR%R,MESH%IKLE%I,
      &                NPOIN,MESH%NELEM,MESH%NELMAX,T1,T2,MESH,
      &                W1%R,YAFLODEL,FLODEL,DT)
       ENDIF
@@ -248,8 +248,7 @@
 !     OPTIONAL FLUXLINE
 !
       IF(DOFLUX) THEN
-        CALL FLUSEC_T2D(GLOSEG,DIMGLO,MESH%NSEG,NPOIN,DT,
-     &                  MESH,UNSV2D,FLODEL,H,ENTET)
+        CALL FLUSEC_T2D(GLOSEG,DIMGLO,DT,MESH,FLODEL,ENTET)
       ENDIF
 !
 !-----------------------------------------------------------------------

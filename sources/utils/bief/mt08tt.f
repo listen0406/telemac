@@ -2,7 +2,7 @@
                      SUBROUTINE MT08TT
 !                    *****************
 !
-     &( T,XM,XMUL,X,Y,Z,SF,F,IKLE,NELEM,NELMAX)
+     &( T,XM,XMUL,X,Y,SF,F,IKLE,NELEM,NELMAX)
 !
 !***********************************************************************
 ! BIEF   V6P1                                  21/08/2010
@@ -49,7 +49,6 @@
 !| SF             |-->| STRUCTURE OF FUNCTIONS F
 !| SURFAC         |-->| AREA OF 2D ELEMENTS
 !| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| Z              |-->| ELEVATIONS OF POINTS
 !| XM             |<->| OFF-DIAGONAL TERMS
 !| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -67,7 +66,7 @@
       DOUBLE PRECISION,INTENT(INOUT) :: T(NELMAX,4),XM(NELMAX,12)
 !
       DOUBLE PRECISION,INTENT(IN) :: XMUL
-      DOUBLE PRECISION,INTENT(IN) :: F(*),X(*),Y(*),Z(*)
+      DOUBLE PRECISION,INTENT(IN) :: F(*),X(*),Y(*)
 !
 !     STRUCTURE OF F
 !

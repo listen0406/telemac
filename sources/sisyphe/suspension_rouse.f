@@ -2,7 +2,7 @@
                      SUBROUTINE SUSPENSION_ROUSE
 !                    ***************************
 !
-     &(USTAR,HN,NPOIN,KARMAN,HMIN,ZERO,XWC,ZREF,T2)
+     &(USTAR,HN,NPOIN,KARMAN,ZERO,XWC,ZREF,T2)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -45,7 +45,6 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HMIN           |-->| MINIMUM VALUE OF WATER DEPTH
 !| HN             |-->| WATER DEPTH
 !| KARMAN         |-->| VON KARMAN CONSTANT
 !| NPOIN          |-->| NUMBER OF POINTS
@@ -64,7 +63,7 @@
       ! -------------------
       TYPE(BIEF_OBJ),   INTENT(IN)    :: USTAR,HN,ZREF
       INTEGER,          INTENT(IN)    :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: KARMAN,XWC,HMIN,ZERO
+      DOUBLE PRECISION, INTENT(IN)    :: KARMAN,XWC,ZERO
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T2
       ! 3/ LOCAL VARIABLES
       ! ------------------

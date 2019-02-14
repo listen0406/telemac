@@ -2,9 +2,8 @@
                      SUBROUTINE FLUX_EF_VF_3
 !                    ***********************
 !
-     &(PHIEL,NELEM,NELMAX,ELTSEG,ORISEG,FXMATPAR,NSEG,IKLE,IOPT,NPOIN,
-     & FN,FI_I,SU,HDFDT,TETA,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
-     & FSTAR)
+     &(PHIEL,NELEM,NELMAX,ELTSEG,ORISEG,FXMATPAR,NSEG,IKLE,NPOIN,
+     & FN,FI_I,SU,HDFDT,TETA,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE)
 !
 !***********************************************************************
 ! BIEF   V7P3
@@ -38,11 +37,9 @@
 !| FLULIM         |-->| LIMITATION OF FLUXES BY SEGMENT
 !| FLULIMEBE      |-->| LIMITATION OF FLUXES BY SEGMENT BUT EBE
 !| FN             |-->| TRACER AT TIME T(N)
-!| FSTAR          |-->| PREDICTOR VALUE OF TRACER AT TIME T(N)
 !| FXMARPAR       |-->| FLUXES ASSEMBLED IN //
 !| HDFDT          |-->| DEPTH*DH/DT
 !| IKLE           |-->| CONNECTIVITY TABLE
-!| IOPT           |-->| OPTION : 2=N  3=PSI
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELEM          |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NPOIN          |-->| NUMBER OF POINTS
@@ -62,7 +59,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NELEM,NELMAX,NPOIN,IOPT,NSEG
+      INTEGER, INTENT(IN)             :: NELEM,NELMAX,NPOIN,NSEG
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
       INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,3)
       INTEGER, INTENT(IN)             :: ORISEG(NELMAX,3)
@@ -72,7 +69,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: FXMATPAR(NSEG),FLULIM(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FI_I(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: SU(NELEM),HDFDT(NPOIN)
-      TYPE(BIEF_OBJ), INTENT(IN)      :: FN,FSTAR
+      TYPE(BIEF_OBJ), INTENT(IN)      :: FN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

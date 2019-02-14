@@ -1,8 +1,8 @@
-!                    ***********************************
-                     SUBROUTINE BEDLOAD_EFFPNT ! (_IMP_)
-!                    ***********************************
+!                    *************************
+                     SUBROUTINE BEDLOAD_EFFPNT
+!                    *************************
 !
-     & (MASKEL,LIQBOR,S,ZF,U2D,V2D,UCMOY,NPOIN,NPTFR,IELMT,KENT,
+     & (MASKEL,LIQBOR,S,ZF,NPOIN,NPTFR,IELMT,KENT,
      &  BETA,PI,MSK,MESH,DZFDX,DZFDY,CTETA,STETA,
      &  COEF,CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
      &  TOB,XMVS,XMVE,DM,GRAV,UNSV2D)
@@ -71,10 +71,7 @@
 !| SLOPEFF        |-->| LOGICAL, SLOPING BED EFFECT OR NOT
 !| STETA          |<->| COSINUS OF THE ANGLE BETWEEN MEAN FLOW AND Y-AXIS
 !| TOB            |<->| BED SHEAR STRESS (TOTAL FRICTION)
-!| U2D            |<->| MEAN FLOW VELOCITY X-DIRECTION
-!| UCMOY          |-->| MEAN CURRENT
 !| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| V2D            |<->| MEAN FLOW VELOCITY Y-DIRECTION
 !| XMVE           |-->| FLUID DENSITY
 !| XMVS           |-->| WATER DENSITY
 !| ZF             |-->| ELEVATION OF BOTTOM
@@ -88,7 +85,7 @@
       ! 2/ GLOBAL VARIABLES
       ! -------------------
       TYPE(BIEF_OBJ),   INTENT(IN)    :: MASKEL,LIQBOR,S,UNSV2D
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: ZF, U2D,V2D, UCMOY, TOB
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: ZF, TOB
       INTEGER,          INTENT(IN)    :: NPOIN, NPTFR, IELMT, KENT
       INTEGER,          INTENT(IN)    :: SLOPEFF,DEVIA
       DOUBLE PRECISION, INTENT(IN)    :: BETA, PI, PHISED, BETA2

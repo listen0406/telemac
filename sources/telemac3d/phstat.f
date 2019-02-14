@@ -3,7 +3,7 @@
 !                    *****************
 !
      &   (PH, DELTAR, Z, TRA01, TRA02, RHO0, GRAV,
-     &    NPOIN3, NPOIN2, NPLAN, PRIVE )
+     &    NPOIN3, NPOIN2, NPLAN )
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -44,7 +44,6 @@
 !| NPOIN2         |-->| NUMBER OF 2D-POINTS
 !| NPOIN3         |-->| NUMBER OF 3D-POINTS
 !| PH             |<->| HYDROSTATIC PRESSURE
-!| PRIVE          |<->| BLOCK OF PRIVATE ARRAYS FOR USER
 !| RHO0           |-->| WATER DENSITY AT REFERENCE CONCENTRATION
 !| TRA01          |<->| WORK FIELDS
 !| TRA02          |<->| WORK FIELDS
@@ -60,7 +59,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: PH(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: DELTAR(NPOIN3), Z(NPOIN3)
       DOUBLE PRECISION,INTENT(INOUT)  :: TRA01(NPOIN3), TRA02(NPOIN3)
-      TYPE (BIEF_OBJ), INTENT(INOUT)  :: PRIVE
       DOUBLE PRECISION, INTENT(IN)    :: RHO0, GRAV
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

@@ -1,8 +1,8 @@
 !                    ********************
                      SUBROUTINE SPALALLCL
 !                    ********************
-     &(NUBOR, LIMSA, LIUBOR, NPTFR,NUMIN,PROPNU,
-     & KNEU, KDIR, KENT, KENTU, KADH, KLOG,KSORT)
+     &(NUBOR, LIMSA, LIUBOR, NPTFR,NUMIN,
+     &  KDIR, KENT, KENTU, KADH, KLOG)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                  31/08/2015
@@ -28,7 +28,6 @@
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
 !| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
 !| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
 !| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH FREE OUTPUT
 !| LIMSA          |-->| BOUNDARY CONDITIONS ON VISCSA
 !| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
@@ -44,10 +43,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)      :: NPTFR
-      INTEGER, INTENT(IN)      :: KNEU, KDIR,KENT,KADH, KLOG,KENTU,KSORT
+      INTEGER, INTENT(IN)      :: KDIR,KENT,KADH, KLOG,KENTU
       INTEGER, INTENT(IN)      :: LIMSA(NPTFR), LIUBOR(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: NUBOR(*)
-      DOUBLE PRECISION, INTENT(IN) :: NUMIN,PROPNU
+      DOUBLE PRECISION, INTENT(IN) :: NUMIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

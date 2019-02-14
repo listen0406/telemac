@@ -2,8 +2,8 @@
                      SUBROUTINE FRICTION_UNIF
 !                    ************************
 !
-     &(MESH,H,U,V,CHESTR,S,KFROT,KFROTL,ITURB,LISRUG,LINDNER,
-     & SB,NDEF,DP,SP,VK,KARMAN,GRAV,T1,T2,CHBORD,CF,CFBOR)
+     &(MESH,H,U,V,CHESTR,KFROT,KFROTL,LISRUG,LINDNER,
+     & NDEF,DP,SP,VK,KARMAN,GRAV,T1,T2,CHBORD,CF,CFBOR)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P1
@@ -54,15 +54,12 @@
 !| DP             |-->| DIAMETER OF ROUGHNESS ELEMENT
 !| GRAV           |-->| GRAVITY
 !| H              |-->| WATER DEPTH
-!| ITURB          |---| NOT USED !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !| KARMAN         |-->| VON KARMAN CONSTANT
 !| KFROT          |-->| LAW OF BOTTOM FRICTION
 !| LINDNER        |-->| IF YES, THERE IS NON-SUBMERGED VEGETATION FRICTION
 !| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
 !| MESH           |-->| MESH STRUCTURE
 !| NDEF           |-->| DEFAULT'S MANNING
-!| S              |-->| VOID BIEF_OBJ STRUCTURE
-!| SB             |---| NOT USED !!!!!!!!!!!!!!!!!!!!!!
 !| SP             |-->| SPACING OF ROUGHNESS ELEMENT
 !| T1             |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
 !| T2             |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
@@ -83,13 +80,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_MESH),  INTENT(IN)      :: MESH
-      TYPE(BIEF_OBJ),   INTENT(IN)      :: H,U,V,CHESTR,CHBORD,S
-      INTEGER,          INTENT(IN)      :: KFROT,KFROTL,ITURB,LISRUG
+      TYPE(BIEF_OBJ),   INTENT(IN)      :: H,U,V,CHESTR,CHBORD
+      INTEGER,          INTENT(IN)      :: KFROT,KFROTL,LISRUG
       LOGICAL,          INTENT(IN)      :: LINDNER
       DOUBLE PRECISION, INTENT(IN)      :: NDEF,DP,SP
       DOUBLE PRECISION, INTENT(IN)      :: VK,KARMAN,GRAV
 !
-      DOUBLE PRECISION, INTENT(INOUT)   :: SB
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: T1,T2
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: CF,CFBOR
 !

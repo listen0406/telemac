@@ -2,7 +2,7 @@
                      SUBROUTINE PREVEREBE
 !                    ********************
 !
-     &(XAUX,AD,AX,TYPDIA,TYPEXT,IKLE,NPOIN,NELEM,NELMAX,MESH,TYPEMESH)
+     &(XAUX,AX,TYPDIA,TYPEXT,IKLE,NPOIN,NELEM,NELMAX,MESH,TYPEMESH)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   21/08/2010
@@ -31,7 +31,6 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AD             |-->| MATRIX DIAGONAL
 !| AX             |-->| MATRIX OFF-DIAGONAL TERMS
 !| IKLE           |-->| CONNECTIVITY TABLE.
 !| MESH           |-->| MESH STRUCTURE
@@ -61,7 +60,7 @@
       INTEGER, INTENT(IN) :: NELEM,NELMAX,NPOIN,TYPEMESH
       INTEGER, INTENT(IN) :: IKLE(NELMAX,6)
 !
-      DOUBLE PRECISION, INTENT(IN) :: AD(NPOIN),AX(NELMAX,*)
+      DOUBLE PRECISION, INTENT(IN) :: AX(NELMAX,*)
       DOUBLE PRECISION, INTENT(INOUT) :: XAUX(NPOIN,*)
 !
       CHARACTER(LEN=1), INTENT(IN) :: TYPDIA,TYPEXT

@@ -128,7 +128,7 @@
 !
         IF(BC) THEN
           CALL FLUPRI(SEM3D%R,1.D0,UP%R,VP%R,WP%R,
-     &                X,Y,Z,IKLE3%I,MESH3D%NELEM,
+     &                X,Y,Z,IKLE3%I,
      &                MESH3D%NELMAX,NELEM2,NPOIN2,NPOIN3,
      &                MESH2D%W%R(         1:  NELEM2),
      &                MESH2D%W%R(  NELEM2+1:2*NELEM2),

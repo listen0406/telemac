@@ -2,8 +2,8 @@
                      SUBROUTINE SOURCE_FRAZIL
 !                    ************************
 !
-     &( NPOIN,TEXP,TIMP,TN,HPROP,U,V, T1,S,MESH,
-     &  LATIT,LONGIT,DT,AT,MARDAT,MARTIM, PHI0,LAMBD0 )
+     &( NPOIN,TEXP,TN,HPROP,U,V, T1,S,MESH,
+     &  DT,AT,MARDAT,MARTIM, LAMBD0 )
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -23,16 +23,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NPOIN      |-->| NUMBER OF NODES IN THE MESH
 !| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
-!| LONGIT     |-->| LONGITUTE OF ORIGIN POINT
-!| LATIT      |-->| LATITUDE OF ORIGIN POINT
 !| DT         |-->| TIME STEP
 !| AT         |-->| TIME IN SECONDS
 !| NTRAC      |-->| NUMBER OF TRACERS
 !| TEXP       |<--| EXPLICIT SOURCE TERM.
-!| TIMP       |<--| IMPLICIT SOURCE TERM.
 !| TN         |-->| TRACERS AT TIME N
 !| HPROP      |-->| PROPAGATION DEPTH
-!| PHI0       |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -56,15 +52,14 @@
       INTEGER, INTENT(IN)            :: NPOIN
       INTEGER, INTENT(IN)            :: MARDAT(3),MARTIM(3)
 !
-      DOUBLE PRECISION,INTENT(IN)    :: LATIT,LONGIT,DT,AT
+      DOUBLE PRECISION,INTENT(IN)    :: DT,AT
 !
       TYPE(BIEF_OBJ), INTENT(IN)     :: TN
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)     :: HPROP,U,V
-      DOUBLE PRECISION, INTENT(IN)   :: PHI0,LAMBD0
+      DOUBLE PRECISION, INTENT(IN)   :: LAMBD0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -126,7 +121,7 @@
      &        SUMPH%R(I), PHCL%R(I),PHRI%R(I),
      &        PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),
      &        CONSTSS,ANFEM%R(I),DT,AT,HPROP%R(I),MARDAT,MARTIM,
-     &        PHI0,LAMBD0 )
+     &        LAMBD0 )
 !
 ! ~~>       SOURCE TERM FOR EXCHANGES BETWEEN AIR AND OPEN WATER
             IF( ICETYPE%I(I).LE.2 ) THEN
@@ -156,7 +151,7 @@
 !
               CALL ICOVER_GROWTH( TAIR%R(I),TN%ADR(IND_T)%P%R(I),
      &          SUMPH%R(I), ANFEM%R(I),THIFEMS%R(I),THIFEMF%R(I),
-     &          SURF_EF,(0.D0), HIN,FHC, DT,AT )
+     &          SURF_EF,(0.D0), HIN,FHC, DT )
 !
             ENDIF
 !

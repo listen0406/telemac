@@ -1,8 +1,8 @@
 !                       *****************
                         SUBROUTINE CONVERTER
 !                       *****************
-     &(LOC_INPFILE,LOC_LOGFILE,LOC_BNDFILE,
-     & LOC_OUTFILE,LOC_OUTLOGFILE,LOC_OUTBNDFILE)
+     &(LOC_INPFILE,LOC_BNDFILE,
+     & LOC_OUTFILE,LOC_OUTBNDFILE)
 !
 !***********************************************************************
 ! STBTEL   V6P1                                   11/07/2011
@@ -35,10 +35,8 @@
       ! NAME IN THE TEMPORARY FOLDER OF THE FILES :
       ! EQUAL ' ' IF FILE NOT AVAILABLE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_INPFILE
-      CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_LOGFILE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_BNDFILE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_OUTFILE
-      CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_OUTLOGFILE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_OUTBNDFILE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -221,7 +219,7 @@
         CALL GET_BND_VALUE(INFMT,INFID,TYP_BND_ELEM,NELEBD,
      &                     LIHBOR,LIUBOR, LIVBOR,HBOR,UBOR,VBOR,
      &                     CHBORD,.TRUE., LITBOR,TBOR,ATBOR,BTBOR,
-     &                     NPTFR,NBOR, IERR)
+     &                     NPTFR,IERR)
         CALL CHECK_CALL(IERR,'CONVERT:GET_BND_VALUE')
 
         CALL GET_BND_COLOR(INFMT,INFID,TYP_BND_ELEM,NELEBD,COLOR,IERR)

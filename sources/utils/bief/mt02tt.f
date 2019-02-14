@@ -2,7 +2,7 @@
                      SUBROUTINE MT02TT
 !                    *****************
 !
-     &(T,XM,XMUL,SF,SG,SH,F,G,H,X,Y,Z,IKLE,NELEM,NELMAX,INCHYD,NPOIN2)
+     &(T,XM,XMUL,SF,SG,SH,F,G,H,X,Y,Z,IKLE,NELEM,NELMAX,NPOIN2)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   21/08/2010
@@ -95,8 +95,6 @@
       TYPE(BIEF_OBJ), INTENT(IN) :: SF,SG,SH
 !
       DOUBLE PRECISION, INTENT(IN) :: X(*),Y(*),Z(*)
-!
-      LOGICAL, INTENT(IN) :: INCHYD
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -531,38 +529,6 @@
         STOP
 !
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!  TREATMENT OF HYDROSTATIC INCONSISTENCIES
-!
-!     IF(INCHYD) THEN
-!
-!     DO IELEM=1,NELEM
-!
-!        I1=IKLE(IELEM,1)
-!        I2=IKLE(IELEM,2)
-!        I3=IKLE(IELEM,3)
-!        I4=IKLE(IELEM,4)
-!
-!        IF(MAX(Z(I1),Z(I2),Z(I3)).GT.MIN(Z(I4),Z(I5),Z(I6))) THEN
-!
-!          T(IELEM,1)  =0.D0
-!          T(IELEM,2)  =0.D0
-!          T(IELEM,3)  =0.D0
-!          T(IELEM,4)  =0.D0
-!          XM(IELEM, 1)=0.D0
-!          XM(IELEM, 2)=0.D0
-!          XM(IELEM, 3)=0.D0
-!          XM(IELEM, 4)=0.D0
-!          XM(IELEM, 5)=0.D0
-!          XM(IELEM, 6)=0.D0
-!
-!        ENDIF
-!
-!      ENDDO ! IELEM
-!
-!     ENDIF
 !
 !-----------------------------------------------------------------------
 !

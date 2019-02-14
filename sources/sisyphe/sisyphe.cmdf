@@ -189,6 +189,7 @@ files: bief_def.f
   comp_ikle.f
   comp_nh_com_seg.f
   comp_seg.f
+  user_corlat.f
   corlat.f
   eleb3d.f
   eleb3dt.f
@@ -675,8 +676,10 @@ files: declarations_sisyphe.f
   condim_sisyphe.f
   condis_sisyphe.f
   read_fic_conc.f
+  user_cgl.f
   cgl.f
   disimp.f
+  user_qgl.f
   qgl.f
   user_conlit.f
   conlit.f
@@ -691,6 +694,7 @@ files: declarations_sisyphe.f
   cvsp_integrate_volume.f
   cvsp_compress_brut.f
   cvsp_compress_dp.f
+  user_cvsp_db.f
   cvsp_db.f
   cvsp_alt.f
   cvsp_check_l.f
@@ -724,6 +728,7 @@ files: declarations_sisyphe.f
   init_zero.f
   layer.f
   maxslope.f
+  user_mean_grain_size.f
   mean_grain_size.f
   user_noerod.f
   noerod.f

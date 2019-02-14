@@ -2,7 +2,7 @@
                      SUBROUTINE SUSPENSION_EROSION_COH
 !                    *********************************
 !
-     &(TAUP,NPOIN,XMVS,PARTHENIADES,ZERO,
+     &(TAUP,NPOIN,XMVS,PARTHENIADES,
      & FLUER,TOCE_VASE,NOMBLAY,DT,MS_VASE)
 !
 !***********************************************************************
@@ -46,7 +46,6 @@
 !| TAUP           |-->| SKIN FRICTION
 !| TOCE_VASE      |-->| CRITICAL BED SHEAR STRESS OF THE MUDPER LAYER
 !| XMVS           |-->| DENSITY OF SOLID
-!| ZERO           |-->| ZERO
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE, EX_SUSPENSION_EROSION_COH=>
@@ -62,7 +61,7 @@
       INTEGER,          INTENT(IN)    :: NOMBLAY
       INTEGER,          INTENT(IN)    :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: XMVS
-      DOUBLE PRECISION, INTENT(IN)    :: ZERO,PARTHENIADES
+      DOUBLE PRECISION, INTENT(IN)    :: PARTHENIADES
       DOUBLE PRECISION,  INTENT(INOUT) :: MS_VASE(NPOIN,NOMBLAY)
       DOUBLE PRECISION, INTENT(IN)     :: TOCE_VASE(NOMBLAY), DT
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: FLUER

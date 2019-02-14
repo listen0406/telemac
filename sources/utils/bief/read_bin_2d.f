@@ -2,7 +2,7 @@
                       SUBROUTINE READ_BIN_2D
 !                    *************************
 !
-     &( Q ,VARNAME,AT,NFIC,FFORMAT,NPOIN,LISTIN,FOUND)
+     &( Q ,VARNAME,AT,NFIC,FFORMAT,NPOIN,FOUND)
 !
 !***********************************************************************
 ! BIEF   V7P2                                       01/09/2016
@@ -13,7 +13,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
 !| NFIC           |-->| LOGICAL UNIT OF FILE
 !| Q              |<--| ARRAY WHERE THE VARIABLE IS STORED
 !| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
@@ -31,7 +30,6 @@
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: Q(NPOIN)
       CHARACTER(LEN=8), INTENT(IN)       :: FFORMAT
-      LOGICAL         , INTENT(IN)       :: LISTIN
       LOGICAL         , INTENT(OUT)      :: FOUND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

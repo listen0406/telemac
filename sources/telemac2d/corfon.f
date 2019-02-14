@@ -9,8 +9,6 @@
 !
 !brief    MODIFIES THE BOTTOM TOPOGRAPHY.
 !
-!warning  USER SUBROUTINE
-!
 !history  J-M HERVOUET (LNHE)
 !+        01/03/1990
 !+        V5P2

@@ -80,13 +80,13 @@
         ENDIF
 !
         CALL READ_FIC_CONC(CGL,FCT,AT,SIS_FILES(SISLIQ)%LU,
-     &                     ENTET,OKCGL(I))
+     &                     OKCGL(I))
 !
       ENDIF
 !
       IF(.NOT.OKCGL(I).OR.SIS_FILES(SISLIQ)%NAME(1:1).EQ.' ') THEN
-!       PROGRAMMABLE PART
-!       SL IS READ FROM THE STEERING FILE, BUT MAY BE CHANGED
+!       USER DEFINED
+        CALL USER_CGL(CGL, I, AT)
         WRITE(LU,101) I
 101     FORMAT(1X,/,1X,'CG: MORE PRESCRIBED ELEVATIONS ARE REQUIRED'
      &           ,/,1X,'     IN THE PARAMETER FILE'

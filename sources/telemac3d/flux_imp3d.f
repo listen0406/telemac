@@ -2,7 +2,7 @@
                      SUBROUTINE FLUX_IMP3D
 !                    *********************
 !
-     &(DIM1XB,XM,NELEM3,NELMAX,ELTSEG,ORISEG,FXMATPAR,NSEG3,IKLE,
+     &(NELEM3,NELMAX,ELTSEG,ORISEG,FXMATPAR,NSEG3,IKLE,
      & NPOIN3,FN,FI_I,SURFAC,DFDT,TETA,ZN,ZP,SUR2VOL)
 !
 !***********************************************************************
@@ -28,7 +28,6 @@
 !+   Adding argument NELMAX for dimensioning arrays.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM1XB         |-->| FIRST DIMENSION OF XB
 !| DFDT           |-->| DF/DT
 !| ELTSEG         |-->| GIVES THE SEGMENTS IN A TRIANGLE
 !| FI_I           |<--| CONTRIBUTIONS TO POINTS
@@ -45,7 +44,6 @@
 !| OPT_HNEG       |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
 !| SURFAC         |-->| SURFACE OF TRIANGLES
 !| TETA           |-->| LOCAL IMPLICITATION
-!| XM             |-->| NOT SYMMETRIC MURD MATRIX OPTION N
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -57,12 +55,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NELEM3,NPOIN3,NSEG3,DIM1XB
+      INTEGER, INTENT(IN)             :: NELEM3,NPOIN3,NSEG3
       INTEGER, INTENT(IN)             :: NELMAX
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,6)
       INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,15)
       INTEGER, INTENT(IN)             :: ORISEG(NELMAX,15)
-      DOUBLE PRECISION, INTENT(IN)    :: XM(DIM1XB,NELEM3),TETA(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: TETA(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: FXMATPAR(NSEG3)
       DOUBLE PRECISION, INTENT(INOUT) :: FI_I(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELEM3),DFDT(NPOIN3)

@@ -341,7 +341,7 @@
      &                    A%ADR(1)%P%X%R,A%ADR(2)%P%X%R,
      &                    A%ADR(3)%P%X%R,A%ADR(4)%P%X%R,
      &                    X%ADR(1)%P%R,X%ADR(2)%P%R,
-     &                    B%ADR(1)%P%R,B%ADR(2)%P%R,INFOGR,
+     &                    B%ADR(1)%P%R,B%ADR(2)%P%R,
      &                    A%ADR(1)%P%TYPEXT,A%ADR(2)%P%TYPEXT,
      &                    A%ADR(3)%P%TYPEXT,A%ADR(4)%P%TYPEXT,
      &                    MESH%KNOLG%I,NPOIN_TOT)
@@ -494,7 +494,7 @@
         ENDIF
 !
         IF(AUX%STO.EQ.1) THEN
-          CALL PREVEREBE(AUX%X%R,A%D%R,A%X%R,A%TYPDIA,A%TYPEXT,
+          CALL PREVEREBE(AUX%X%R,A%X%R,A%TYPDIA,A%TYPEXT,
      &                   MESH%IKLE%I,MESH%NPOIN,MESH%NELEM,
      &                   MESH%NELMAX,MESH,MESH%TYPELM)
         ELSE

@@ -2,8 +2,8 @@
                      SUBROUTINE BILANT1
 !                    ******************
 !
-     &(H,UCONV,VCONV,HPROP,WORK1,WORK2,WORK3,WORK4,WORK5,DT,LT,NIT,INFO,
-     & MASKTR,T,TN,TETAT,MASSOU,MSK,MASKEL,MESH,FLUSOR,FLUENT,EQUA,LTT,
+     &(H,UCONV,VCONV,HPROP,WORK2,WORK3,WORK4,WORK5,LT,NIT,INFO,
+     & MASKTR,T,TN,TETAT,MASSOU,MSK,MASKEL,MESH,FLUSOR,FLUENT,EQUA,
      & ITRAC)
 !
 !***********************************************************************
@@ -36,7 +36,6 @@
 !+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP IN SECONDS
 !| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
 !| FLUENT         |-->| ENTERING FLUX
 !| FLUSOR         |-->| EXITING FLUX
@@ -45,7 +44,6 @@
 !| INFO           |-->| IF YES, PRINTING INFORMATIONS
 !| ITRAC          |-->| TRACER INDEX
 !| LT             |-->| TIME STEP NUMBER
-!| LTT            |-->| NOT USED !!!!!!!!!!!!!!
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MASKTR         |-->| MASKING OF TRACERS, PER POINT.
@@ -60,7 +58,6 @@
 !| TN             |-->| TRACER AT TIME T(N)
 !| UCONV          |-->| X-COMPONENT OF ADVECTION FIELD
 !| VCONV          |-->| Y-COMPONENT OF ADVECTION FIELD
-!| WORK1          |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
 !| WORK2          |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
 !| WORK3          |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
 !| WORK4          |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
@@ -78,9 +75,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: LT,NIT,LTT,ITRAC
-      DOUBLE PRECISION, INTENT(IN)   :: DT,TETAT,MASSOU,FLUSOR,FLUENT
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: WORK1,WORK2,WORK3,WORK4,WORK5
+      INTEGER, INTENT(IN)            :: LT,NIT,ITRAC
+      DOUBLE PRECISION, INTENT(IN)   :: TETAT,MASSOU,FLUSOR,FLUENT
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: WORK2,WORK3,WORK4,WORK5
       TYPE(BIEF_OBJ), INTENT(IN)     :: HPROP,UCONV,VCONV,H,T,TN,MASKEL
       TYPE(BIEF_OBJ), INTENT(IN)     :: MASKTR
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH

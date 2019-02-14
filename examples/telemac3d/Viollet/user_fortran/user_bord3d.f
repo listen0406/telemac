@@ -250,7 +250,7 @@
 !          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
 !          IF(YADEB(IFRLIQ).EQ.1) THEN
 !            CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
-!     &                     UBORL%R,VBORL%R,WBORL%R,
+!     &                     UBORL%R,VBORL%R,
 !     &                     U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
 !     &                     NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
 !     &                     MESH3D,EQUA,IELM2V,SVIDE,MASKTR,
@@ -425,19 +425,14 @@
           IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
           IF(YADEB(IFRLIQ).EQ.1) THEN
             CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
-     &                     UBORL%R,VBORL%R,WBORL%R,
+     &                     UBORL%R,VBORL%R,
      &                     U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
      &                     NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
      &                     MESH3D,EQUA,IELM2V,SVIDE,MASKTR,
      &                     MESH3D%NELEB)
           ENDIF
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,400) IFRLIQ
-400       FORMAT(1X,'USER_BORD3D : DEBITS IMPOSES',/,
-     &           1X,'              EN NOMBRE INSUFFISANT',/,
-     &           1X,'              DANS LE FICHIER DES PARAMETRES',/,
-     &           1X,'              IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,401) IFRLIQ
+          WRITE(LU,401) IFRLIQ
 401       FORMAT(1X,'USER_BORD3D: MORE PRESCRIBED FLOWRATES',/,
      &           1X,'             ARE REQUIRED IN THE STEERING FILE',/,
      &           1X,'             AT LEAST ',1I6,' MUST BE GIVEN')

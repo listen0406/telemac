@@ -2,7 +2,7 @@
                      SUBROUTINE ERODC
 !                    ****************
 !
-     &( S3D_CONC, S3D_EPAI, S3D_FLUER, TOB    , DENSI  ,
+     &( S3D_CONC, S3D_EPAI, S3D_FLUER, TOB    ,
      &  S3D_MPART, DT     , NPOIN2 , S3D_NCOUCH,S3D_TOCE, HN, HMIN,
      &  S3D_MIXTE, S3D_EPAICO)
 !
@@ -63,7 +63,6 @@
 !+   They are replaced by (TOB_TOCE)/MAX(S3D_TOCE,1.D_20)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DENSI          |-->| FLUID DENSITY
 !| DT             |-->| TIME STEP
 !| HN             |-->| DEPTH AT TIME N
 !| HMIN           |-->| MINIMAL VALUE FOR DEPTH
@@ -95,7 +94,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_EPAI(NPOIN2,S3D_NCOUCH)
       DOUBLE PRECISION, INTENT(IN)    :: S3D_EPAICO(*)
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: TOB(NPOIN2),DENSI(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: TOB(NPOIN2)
       LOGICAL,          INTENT(IN)    :: S3D_MIXTE
       DOUBLE PRECISION, INTENT(IN)    :: S3D_MPART,DT,HMIN
 !

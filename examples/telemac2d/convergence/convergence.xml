@@ -26,19 +26,19 @@
        />
    </deco>
    <deco xref="deco1">
-       <look color="black" label="1st order" linewidth="1.5"/>
+       <look color="black" label="1st order"/>
    </deco>
    <deco xref="deco2">
-       <look color="black" label="2nd order" linewidth="1.5"/>
+       <look color="black" label="2nd order"/>
    </deco>
    <deco xref="deco3">
-       <look color="blue" label="L2" linewidth="1.5"/>
+       <look color="blue" label="L2"/>
    </deco>
    <deco xref="deco4">
-       <look color="red" label="L1" linewidth="1.5"/>
+       <look color="red" label="L1"/>
    </deco>
    <deco xref="deco5">
-       <look color="orange" label="Linf" linewidth="1.5"/>
+       <look color="orange" label="Linf"/>
    </deco>
 
 

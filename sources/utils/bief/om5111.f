@@ -2,8 +2,8 @@
                      SUBROUTINE OM5111
 !                    *****************
 !
-     &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   C,
-     & SIZDN,SZMDN,SIZXN,SZMXN,NETAGE, NELMAX3D)
+     &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,
+     & SIZDN,SZMDN,SIZXN,NETAGE, NELMAX3D)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -52,7 +52,6 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
 !| DM             |<->| DIAGONAL OF M
 !| DN             |-->| DIAGONAL OF N
 !| NELMAX3D       |-->| MAXIMUM NUMBER OF 3D ELEMENTS
@@ -61,7 +60,6 @@
 !| SIZDN          |-->| SIZE OF DIAGONAL DN
 !| SIZXN          |-->| SIZE OF OFF-DIAGONAL TERMS XN
 !| SZMDN          |-->| MAXIMUM SIZE OF DIAGONAL DN
-!| SZMXN          |-->| MAXIMUM SIZE OF OFF-DIAGONAL TERMS XN
 !| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
 !|                |   | TYPDIM = 'Q' : ANY VALUE
 !|                |   | TYPDIM = 'I' : IDENTITY
@@ -89,14 +87,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NETAGE,SIZDN,SZMXN,SZMDN,SIZXN
+      INTEGER, INTENT(IN)             :: NETAGE,SIZDN,SZMDN,SIZXN
       INTEGER, INTENT(IN)             :: NELMAX3D
       CHARACTER(LEN=8), INTENT(IN)    :: OP
       DOUBLE PRECISION, INTENT(IN)    :: DN(*),XN(NELMAX3D/(3*NETAGE),*)
       DOUBLE PRECISION, INTENT(INOUT) :: DM(SZMDN,*)
       DOUBLE PRECISION,INTENT(INOUT)::XM(NELMAX3D/(3*NETAGE),3,NETAGE,*)
       CHARACTER(LEN=1), INTENT(INOUT) :: TYPDIM,TYPEXM,TYPDIN,TYPEXN
-      DOUBLE PRECISION, INTENT(IN)    :: C
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

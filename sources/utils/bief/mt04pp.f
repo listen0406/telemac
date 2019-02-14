@@ -2,7 +2,7 @@
                      SUBROUTINE MT04PP
 !                    *****************
 !
-     &( T,XM,XMUL,SU,SV,SW,U,V,W,X,Y,Z,SURFAC,IKLE,NELEM,NELMAX,FORMUL)
+     &( T,XM,XMUL,SU,SV,SW,U,V,X,Y,Z,SURFAC,IKLE,NELEM,NELMAX,FORMUL)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -74,7 +74,6 @@
 !| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
 !| U              |-->| FUNCTION USED IN THE FORMULA
 !| V              |-->| FUNCTION USED IN THE FORMULA
-!| W              |-->| FUNCTION USED IN THE FORMULA
 !| X              |-->| ABSCISSAE OF POINTS, PER ELEMENT
 !| Y              |-->| ORDINATES OF POINTS, PER ELEMENT
 !| Z              |-->| ELEVATIONS OF POINTS, STILL PER POINTS !!!
@@ -96,7 +95,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX)
 !
       DOUBLE PRECISION, INTENT(IN) :: XMUL
-      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*)
+      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*)
 !
 !     STRUCTURES OF      U, V, W
       TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV,SW

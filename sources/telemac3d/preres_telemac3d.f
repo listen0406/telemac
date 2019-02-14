@@ -303,7 +303,7 @@
 !
       IF(NONHYD.AND.LEO.AND.SORG3D(12)) THEN
         CALL PHSTAT(PH%R,DELTAR%R,Z,T3_01%R,T3_02%R,RHO0,GRAV,
-     &              NPOIN3,NPOIN2,NPLAN,PRIVE)
+     &              NPOIN3,NPOIN2,NPLAN)
       ENDIF
 !
 !=======================================================================

@@ -8,7 +8,7 @@
      & MSK,MASKEL,OPTSOU,LIMTRA,KDIR,KDDL,NPTFR,FLBOR,
      & YAFLBOR,UNSV2D,IOPT,FLBORTRA,GLOSEG1,GLOSEG2,NBOR,
      & FLULIM,YAFLULIM,RAIN,PLUIE,TRAIN,GIVEN_FLUX,FLUX_GIVEN,
-     & NITMAX,OPTADV)
+     & NITMAX)
 !
 !***********************************************************************
 ! BIEF   V7P2
@@ -70,7 +70,6 @@
 !| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
 !| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPTADV         |-->| NOT USED
 !| OPTSOU         |-->| TYPE OF SOURCES
 !|                |   | 1: NORMAL
 !|                |   | 2: DIRAC
@@ -109,7 +108,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: OPTSOU,KDIR,NPTFR,SOLSYS
-      INTEGER, INTENT(IN)             :: KDDL,IOPT,NITMAX,OPTADV
+      INTEGER, INTENT(IN)             :: KDDL,IOPT,NITMAX
       INTEGER, INTENT(IN)             :: GLOSEG1(*),GLOSEG2(*)
       INTEGER, INTENT(IN)             :: NBOR(NPTFR)
       INTEGER, INTENT(INOUT)          :: LIMTRA(NPTFR)

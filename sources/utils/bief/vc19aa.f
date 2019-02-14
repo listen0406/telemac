@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(XMUL,SF,SG,SH,SU,SV,F,G,H,U,V,
-     & XEL,YEL,SURFAC,IKLE1,IKLE2,IKLE3,NELEM,NELMAX,W1,W2,W3,FORMUL)
+     & XEL,YEL,IKLE1,IKLE2,IKLE3,NELEM,NELMAX,W1,W2,W3,FORMUL)
 !
 !***********************************************************************
 ! BIEF   V7P0                                   21/08/2010
@@ -67,7 +67,6 @@
 !| SH             |-->| BIEF_OBJ STRUCTURE OF H
 !| SU             |-->| BIEF_OBJ STRUCTURE OF U
 !| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| SURFAC         |-->| AREA OF TRIANGLES
 !| U              |-->| FUNCTION USED IN THE VECTOR FORMULA
 !| V              |-->| FUNCTION USED IN THE VECTOR FORMULA
 !| W1             |<--| RESULT IN NON ASSEMBLED FORM
@@ -89,7 +88,6 @@
       INTEGER, INTENT(IN) :: IKLE1(NELMAX),IKLE2(NELMAX),IKLE3(NELMAX)
       DOUBLE PRECISION, INTENT(IN)    :: XMUL
       DOUBLE PRECISION, INTENT(IN)    :: XEL(NELMAX,*),YEL(NELMAX,*)
-      DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX)
       DOUBLE PRECISION, INTENT(INOUT) :: W1(*),W2(*),W3(*)
 !
 !     STRUCTURES OF H, U, V AND REAL DATA

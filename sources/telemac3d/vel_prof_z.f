@@ -2,7 +2,7 @@
                      DOUBLE PRECISION FUNCTION VEL_PROF_Z
 !                    ************************************
 !
-     &( I , IPOIN2 , IPLAN , ENTET , IOPT )
+     &( I , IPOIN2 , IPLAN , IOPT )
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -31,7 +31,6 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
 !| I              |-->| NUMBER OF THE LIQUID BOUNDARY.
 !| IOPT           |-->| OPTION FOR THE VELOCITY PROFILE
 !| IPLAN          |-->| PLAN NUMBER
@@ -48,7 +47,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT
-      LOGICAL          , INTENT(IN) :: ENTET
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -58,9 +56,9 @@
 !
       IF(IOPT.EQ.0) THEN
 !
-        WRITE(LU,*) 'USER DEFINE PROFILE MISSING IN VEL_PROF_Z'
-        CALL PLANTE(1)
-        STOP
+        ! USER DEFINED
+        CALL USER_VEL_PROF_Z
+     &( VEL_PROF_Z, I , IPOIN2 , IPLAN , IOPT )
 !
       ELSEIF(IOPT.EQ.2) THEN
 !

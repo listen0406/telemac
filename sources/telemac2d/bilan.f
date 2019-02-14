@@ -2,7 +2,7 @@
                      SUBROUTINE BILAN
 !                    ****************
 !
-     &(MESH,H,WORK,MASK,AT,DT,LT,NIT,INFO,MASSES,MSK,MASKEL,EQUA,POROSS,
+     &(MESH,H,WORK,AT,DT,LT,NIT,INFO,MASSES,MSK,MASKEL,EQUA,POROSS,
      & OPTBAN,NPTFR,FLBOR,FLUX_BOUNDARIES,NUMLIQ,NFRLIQ,GAMMA)
 !
 !***********************************************************************
@@ -53,7 +53,6 @@
 !| H              |-->| DEPTH AT TIME N+1.
 !| INFO           |-->| IF YES, PRINTING INFORMATIONS
 !| LT             |-->| TIME STEP NUMBER
-!| MASK           |-->| BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MASSES         |-->| MASS OF TRACER ADDED BY SOURCE TERM
@@ -90,7 +89,7 @@
       LOGICAL, INTENT(IN)            :: INFO,MSK
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: WORK,FLBOR
-      TYPE(BIEF_OBJ), INTENT(IN)     :: H,MASKEL,POROSS,MASK
+      TYPE(BIEF_OBJ), INTENT(IN)     :: H,MASKEL,POROSS
       DOUBLE PRECISION, INTENT(IN)   :: AT,DT,GAMMA
       DOUBLE PRECISION, INTENT(INOUT):: MASSES,FLUX_BOUNDARIES(*)
 !

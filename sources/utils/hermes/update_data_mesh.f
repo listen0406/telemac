@@ -48,8 +48,9 @@
           WRITE(LU,*)'NO NEED TO UPDATE MESH COORDINATES FOR SLF FORMAT'
         CASE ('MED    ')
 ! Do nothing for now as the option is not available in Paravis
-!          CALL UPDATE_DATA_MESH_MED (FILE_ID,TIME,RECORD,NB_DIM_MESH,
-!     &                               NPOIN,COORD,IERR)
+          RETURN
+          CALL UPDATE_DATA_MESH_MED (FILE_ID,TIME,RECORD,NB_DIM_MESH,
+     &                               NPOIN,COORD,IERR)
         CASE DEFAULT
           WRITE(LU,*) 'ADD_DATA: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)

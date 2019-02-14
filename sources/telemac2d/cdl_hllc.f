@@ -3,7 +3,7 @@
 !                       ********************
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
-     & W,CE,FLUENT,FLUSORT,FLBOR,EPS,WINF,
+     & W,CE,FLUENT,FLUSORT,FLBOR,EPS,
      & G,HBOR,UBOR,VBOR,MESH)
 !
 !***********************************************************************
@@ -51,7 +51,6 @@
 !|  FLBOR         |<--|  IN AND OUT WATER MASS FLUX
 !|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
 !|  HBOR,UBOR,VBOR|-->|  PRESCRIBED H, U AND V GIVEN BY BORD
-!|  WINF          |-->|  PRESCRIBED BOUNDARY CONDITIONS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -70,7 +69,6 @@
       DOUBLE PRECISION, INTENT(IN)    :: UBOR(NPTFR),VBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: HBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NS),EPS,G
-      DOUBLE PRECISION, INTENT(INOUT) :: WINF(3,NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3),FLUENT,FLUSORT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH

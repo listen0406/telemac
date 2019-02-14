@@ -2,7 +2,7 @@
                      SUBROUTINE CVSP_ADD_FRACTION
 !                    ****************************
 !
-     &(J, I, DZFCL, EVL)
+     &(J, I, DZFCL)
 !
 !***********************************************************************
 ! SISYPHE   V6P3                                   12/03/2013
@@ -24,7 +24,6 @@
 !| J              |<--| INDEX OF A POINT IN MESH
 !| I              |<--| INDEX OF A FRACTION
 !| DZFCL          |<--| EVOLUTION OF FRACTION I [M]
-!| EVL            |<--| EVOLUTION OF ALL FRACTIONS [M]
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SISYPHE
@@ -36,7 +35,6 @@
       INTEGER,          INTENT(IN) :: J
       INTEGER,          INTENT(IN) :: I
       DOUBLE PRECISION, INTENT(IN) :: DZFCL
-      DOUBLE PRECISION, INTENT(IN) :: EVL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

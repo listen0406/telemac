@@ -14,8 +14,6 @@
 !+            ZONE : STRUCTURE OF SIZE NPOIN STATING THE ZONE NUMBER
 !+                       OF EVERY POINT.
 !
-!warning  USER SUBROUTINE; DOES NOTHING BY DEFAULT
-!
 !history  J-M HERVOUET
 !+        17/08/2001
 !+        V5P3

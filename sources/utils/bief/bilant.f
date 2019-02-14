@@ -5,7 +5,7 @@
      &(H,WORK2,WORK3,DT,LT,NIT,INFO,
      & T,AGGLOT,MASSOU,MASTR0,MASTR2,MASTEN,
      & MASTOU,MSK,MASKEL,MESH,
-     & FLBOR,NUMLIQ,NFRLIQ,NPTFR,NAMETRAC,FLBORTRA,MASS_RAIN,TRAIN,
+     & NUMLIQ,NFRLIQ,NPTFR,NAMETRAC,FLBORTRA,MASS_RAIN,TRAIN,
      & MASTRAIN)
 !
 !***********************************************************************
@@ -46,7 +46,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOT         |-->| MASS-LUMPING ON TRACER
 !| DT             |-->| TIME-STEP
-!| FLBOR          |-->| WATER FLUXES AT BOUNDARIES
 !| FLBORTRA       |-->| TRACER FLUXES AT BOUNDARIES
 !| H              |-->| DEPTH AT TIME N+1.
 !| INFO           |-->| LOGICAL, IF YES, PRINTING INFORMATION ON LISTING
@@ -86,7 +85,7 @@
       DOUBLE PRECISION, INTENT(INOUT):: MASTRAIN
       LOGICAL, INTENT(IN)            :: INFO,MSK
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: WORK2,WORK3
-      TYPE(BIEF_OBJ), INTENT(IN)     :: H,T,MASKEL,FLBOR
+      TYPE(BIEF_OBJ), INTENT(IN)     :: H,T,MASKEL
       TYPE(BIEF_OBJ), INTENT(IN)     :: FLBORTRA
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(INOUT):: MASTR0,MASTR2,MASTEN,MASTOU

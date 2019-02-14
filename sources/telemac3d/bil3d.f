@@ -2,7 +2,7 @@
                      SUBROUTINE BIL3D
 !                    ****************
 !
-     &(LT,NIT,IKLBORL,NPTFR,NETAG,NELEM)
+     &(LT,NIT,IKLBORL,NPTFR,NETAG)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -65,7 +65,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLBORL        |-->| CONNECTIVITY TABLE OF LATERAL BOUNDARIES
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE 2D MESH
 !| NETAG          |-->| NUMBER OF LAYERS (I.E. NPLAN-1)
 !| NPTFR          |-->| NUMBER OF 2D BOUNDARY POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -82,7 +81,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: LT,NIT
-      INTEGER, INTENT(IN) :: NPTFR,NETAG,NELEM
+      INTEGER, INTENT(IN) :: NPTFR,NETAG
       INTEGER, INTENT(IN) :: IKLBORL(NELEBX,*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

@@ -2,10 +2,9 @@
                      SUBROUTINE SOUSA
 !                    *****************
 !
-     &(S0NU,S1NU,U,V,W,RI,ROTAN,STRAIN,TRNU,
-     & NU,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,DT,WDIST,
-     & NUBORS,NPOIN2,NUMIN,DNUVIH,DNUVIV,DELTAR,GRAV,
-     & VENT,WIND,ITURB)
+     &(S0NU,S1NU,U,V,W,ROTAN,STRAIN,TRNU,
+     & NU,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,WDIST,
+     & NPOIN2,DNUVIH,DNUVIV,ITURB)
 !
 !***********************************************************************
 ! TELEMAC3D   V8P0                                   21/08/2018
@@ -27,8 +26,6 @@
 !| CMU            |-->| CONSTANT FOR K-EPSILON MODEL
 !| CV1            |<->| SOURCE TERM FOR K AND EPSILON
 !| CV2            |<->| SOURCE TERM FOR K AND EPSILON
-!| DELTAR         |-->| DELTA(RHO)/RHO
-!| DT             |-->| TIME STEP
 !| DTADZ          |<->| DERIVATIVE OF TRACEUR N0 1 WITH RESPECT TO Z
 !| DUDX           |<->| DU/DX
 !| DUDY           |<->| DU/DY
@@ -42,7 +39,6 @@
 !| EBORS          |<->| EPSILON AT SURFACE
 !| EMIN           |-->| MINIMUM VALUE FOR EPSILON WHEN CLIPPING
 !| EP             |<->| TURBULENT DISSIPATION EPSILON
-!| GRAV           |-->| GRAVITY ACCELERATION
 !| H              |-->| WATER DEPTH
 !| IELM3          |---| TYPE OF ELEMENT
 !| KMIN           |-->| MINIMUM VALUE FOR K WHEN CLIPPING
@@ -53,16 +49,13 @@
 !| NPOIN2         |-->| NUMBER OF 2D POINTS
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| PRANDTL        |-->| PRANDTL NUMBER
-!| RI             |<->| RICHARDSON NUMBER
 !| S              |-->| BIEF_OBJ
 !| S1E            |<->| C2*EPSILON/K
 !| S1K            |<->| EPSILON/K
 !| TR             |<->| TABLEAU DE TRAVAIL PAR POINTS
 !| U              |-->| VELOCITY COMPONENT
 !| V              |-->| VELOCITY COMPONENT
-!| VENT           |-->| LOGICAL FOR WIND
 !| W              |-->| VELOCITY COMPONENT
-!| WIND           |-->| STRUCTURE FOR WIND
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -77,18 +70,14 @@
 !
       DOUBLE PRECISION, INTENT(INOUT) :: S0NU(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: S1NU(NPOIN3)
-      DOUBLE PRECISION, INTENT(INOUT) :: RI(NPOIN3)
-
 !
       TYPE (BIEF_OBJ), INTENT(INOUT) :: NU,ROTAN,STRAIN,TRNU
-      TYPE (BIEF_OBJ), INTENT(IN)    :: MASKEL,U,V,W,S,WIND
-      TYPE (BIEF_OBJ), INTENT(IN)    :: WDIST, DELTAR
-      TYPE (BIEF_OBJ), INTENT(INOUT) :: NUBORS
+      TYPE (BIEF_OBJ), INTENT(IN)    :: MASKEL,U,V,W,S
+      TYPE (BIEF_OBJ), INTENT(IN)    :: WDIST
 !
-      DOUBLE PRECISION, INTENT(IN)    :: DT,NUMIN,GRAV
       DOUBLE PRECISION, INTENT(IN)    :: DNUVIH,DNUVIV
 !
-      LOGICAL, INTENT(IN)             :: MSK,VENT
+      LOGICAL, INTENT(IN)             :: MSK
       TYPE (BIEF_MESH), INTENT(INOUT) :: MESH3D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

@@ -867,8 +867,8 @@
           ENDDO
 !         TETAP COMPUTATION
           IF(DEBUG.GT.0) WRITE(LU,*) ' - CALLING CALTETAP'
-          CALL CALTETAP(TETA,MESH%XNEBOR%R,MESH%YNEBOR%R,
-     &                     MESH%XSGBOR%R,MESH%YSGBOR%R,ANGDIR,NPTFR)
+          CALL CALTETAP(TETA,
+     &                  MESH%XSGBOR%R,MESH%YSGBOR%R,ANGDIR,NPTFR)
           IF(DEBUG.GT.0) WRITE(LU,*) ' - CALTETAP CALLED'
 !       MAX ERROR CALCULATION : MAX(cos(TETAPnew) - cos(TETAPold)) < EPSTP
 !       ----------------------

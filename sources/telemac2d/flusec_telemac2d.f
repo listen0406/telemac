@@ -2,8 +2,8 @@
                      SUBROUTINE FLUSEC_TELEMAC2D
 !                    ***************************
 !
-     &(U,V,H,IKLE,XEL,YEL,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS,
-     & MSKSEC,BM1,BM2,T1,HPROP,MESH,S,CV1,IFABOR,COMFLU,CUMFLO)
+     &(U,V,H,IKLE,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS,
+     & MSKSEC,BM1,BM2,HPROP,MESH,S,CV1,IFABOR,COMFLU,CUMFLO)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                   21/08/2010
@@ -87,10 +87,9 @@
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
       INTEGER, INTENT(IN) :: IFABOR(NELMAX,*)
       DOUBLE PRECISION, INTENT(IN) :: X(*),Y(*),TPS,DT
-      DOUBLE PRECISION, INTENT(IN) :: XEL(NELMAX,*),YEL(NELMAX,*)
       LOGICAL, INTENT(IN) :: INFO,COMFLU,CUMFLO
       TYPE(BIEF_OBJ), INTENT(IN)    :: HPROP,S,U,V,H
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: BM1,BM2,T1,MSKSEC,CV1
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: BM1,BM2,MSKSEC,CV1
       TYPE(BIEF_MESH) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

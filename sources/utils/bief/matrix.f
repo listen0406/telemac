@@ -216,13 +216,13 @@
 !
         IF (MODASS .EQ.3) THEN
           CALL ASSVEC(MESH%M%D%R,
-     &                  IKLE,NPT,NELEM,NELMAX,MESH%M%D%ELM,
+     &                  IKLE,NPT,NELEM,NELMAX,
      &                  MESH%W%R,LEGO,MESH%LV,MSK,MASKEL%R,
      &                  BIEF_NBPEL(MESH%M%D%ELM,MESH),MESH%M%D%E)
 !
         ELSE
           CALL ASSVEC(MESH%M%D%R,
-     &                  IKLE,NPT,NELEM,NELMAX,MESH%M%D%ELM,
+     &                  IKLE,NPT,NELEM,NELMAX,
      &                  MESH%W%R,LEGO,MESH%LV,MSK,MASKEL%R,
      &                  BIEF_NBPEL(MESH%M%D%ELM,MESH))
         ENDIF

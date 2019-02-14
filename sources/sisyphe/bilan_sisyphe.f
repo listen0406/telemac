@@ -2,10 +2,10 @@
                      SUBROUTINE BILAN_SISYPHE
 !                    ************************
 !
-     &(E,ESOMT,MESH,MSK,MASKEL,T1,T2,S,IELMU,VCUMU,DT,NPTFR,
+     &(E,ESOMT,T1,VCUMU,DT,NPTFR,
      & INFO,ZFCL_C,ZFCL_S,ZFCL_MS,
-     & QSCLXC,QSCLYC,NSICLA,VOLTOT,DZF_GF,MASS_GF,LGRAFED,
-     & NUMLIQ,NFRLIQ,FLBCLA,VF,LT,NIT,NPOIN,VOLU2D,CSF_SABLE,MASDEP,
+     & NSICLA,VOLTOT,
+     & NUMLIQ,NFRLIQ,FLBCLA,LT,NIT,NPOIN,VOLU2D,CSF_SABLE,MASDEP,
      & MASDEPT,CHARR,SUSP,SLIDE)
 !
 !***********************************************************************
@@ -55,22 +55,17 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CSF_SABLE      |-->| 1-POROSITY
 !| DT             |-->| TIME STEP
-!| DZF_GF         |---| A SUPPRIMER
 !| E              |-->| BED EVOLUTION AT A GIVEN TIME STEP
 !| ESOMT          |-->| CUMULATED BED EVOLUTION
 !| FLBCLA         |-->| BLOCK OF FLUXES AT BOUNDARY FOR EACH CLASS
-!| IELMU          |-->| NUMER OF ELEMENTS
 !| INFO           |-->| IF YES : INFORMATION IS PRINTED
-!| LGRAFED        |---| A SUPPRIMER
 !| LT             |-->| CURRENT TIME STEP
 !| MASDEP         |-->| VOLUME DEPOSITED ON THE BOTTOM FOR EACH CLASS
 !|                |   | FROM THE BEGINNING
 !| MASDEPT        |-->| VOLUME DEPOSITED ON THE BOTTOM FOR EACH CLASS
 !|                |   | FOR THIS TIME STEP
 !| MASKEL         |-->| MASKING OF ELEMENTS
-!| MASS_GF        |---|A SUPPRIMER
 !| MESH           |<->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NIT            |-->| NUMBER OF TIME STEPS
 !| NPOIN          |-->| NUMBER OF POINTS
@@ -100,13 +95,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: NPTFR,NFRLIQ,IELMU,NSICLA,LT,NIT
+      INTEGER, INTENT(IN)          :: NPTFR,NFRLIQ,NSICLA,LT,NIT
       INTEGER, INTENT(IN)          :: NPOIN,NUMLIQ(NPTFR)
       DOUBLE PRECISION, INTENT(IN) :: DT
-      LOGICAL, INTENT(IN)          :: MSK,INFO,VF,SUSP,SLIDE,CHARR
+      LOGICAL, INTENT(IN)          :: INFO,SUSP,SLIDE,CHARR
 !
-      LOGICAL, INTENT(IN)          :: LGRAFED
-      DOUBLE PRECISION, INTENT(INOUT) :: MASS_GF,VCUMU
+      DOUBLE PRECISION, INTENT(INOUT) :: VCUMU
       DOUBLE PRECISION, INTENT(IN)    :: CSF_SABLE,VOLTOT(NSICLA)
       DOUBLE PRECISION, INTENT(IN)    :: MASDEP(NSICLA)
       DOUBLE PRECISION, INTENT(INOUT) :: MASDEPT(NSICLA)
@@ -115,23 +109,16 @@
 !
 !     VECTOR STRUCTURES
 !
-      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,ZFCL_C,QSCLXC,QSCLYC
-      TYPE(BIEF_OBJ), INTENT(IN)    :: E,ESOMT,DZF_GF,VOLU2D,ZFCL_S
+      TYPE(BIEF_OBJ), INTENT(IN)    :: ZFCL_C
+      TYPE(BIEF_OBJ), INTENT(IN)    :: E,ESOMT,VOLU2D,ZFCL_S
       TYPE(BIEF_OBJ), INTENT(IN)    :: ZFCL_MS
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,FLBCLA
-!
-!-----------------------------------------------------------------------
-!
-!     MESH STRUCTURES
-!
-      TYPE(BIEF_MESH) :: MESH
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,FLBCLA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,IFRLIQ,IPTFR,ICLA
       DOUBLE PRECISION RMASSE,RCUMU,RMASCLA(NSICLM)
       DOUBLE PRECISION VCUMUCLA(NSICLM),FLUXT,FLUXTCLA,VOLDEP
-!     DOUBLE PRECISION MASST
       DOUBLE PRECISION FLT_BOUND(MAXFRO),VOLDEPC
 !
 !-----------------------------------------------------------------------
@@ -274,14 +261,6 @@
 !=======================================================================
 !
 !     GRAIN-FEEDING
-!     IF (LGRAFED) THEN
-!        CALL VECTOR(T1,'=','MASVEC          ',IELMU,
-!    &               1.D0,DZF_GF,S,S,S,S,S,MESH,MSK,MASKEL)
-!        MASST = BIEF_SUM(T1)
-!        IF(NCSIZE.GT.1) MASST = P_DSUM(MASST)
-!        MASS_GF = MASS_GF + MASST
-!     ENDIF
-!     IF(NESTOR) ...   ?????
 !
       VOLDEPC=0.D0
       IF(SUSP) THEN

@@ -2,10 +2,9 @@
                      SUBROUTINE FLUSED
 !                    *****************
 !
-     &(ATABOF , BTABOF , ATABOS , BTABOS  ,
-     & LITABF , LITABS , TA     , WC      ,
-     & X      , Y      , Z      , HN      ,
-     & GRADZFX, GRADZFY, GRADZSX, GRADZSY ,
+     &(ATABOF , BTABOF ,
+     & LITABF , WC      ,
+     & HN      ,
      & TOB    , S3D_FLUDPT, S3D_FLUER, S3D_TOCD,
      & NPOIN3 , NPOIN2 , NPLAN  , KLOG    ,
      & HMIN   , S3D_SEDCO, S3D_SETDEP, S3D_SEDNCO,
@@ -60,18 +59,11 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
-!| ATABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
 !| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
-!| BTABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
-!| GRADZFX        |-->| NOT USED
-!| GRADZFY        |-->| NOT USED
-!| GRADZSX        |-->| NOT USED
-!| GRADZSY        |-->| NOT USED
 !| HMIN           |-->| MINIMUM WATER DEPTH TO PREVENT EROSION ON TIDAL FLATS
 !| HN             |-->| WATER DEPTH AT TIME N
 !| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
 !| LITABF         |-->| FOR BOUNDARY CONDITION BOTTOM
-!| LITABS         |<->| FOR BOUNDARY CONDITION SURFACE (NOT USED)
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF 2D POINTS
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
@@ -85,12 +77,8 @@
 !| S3D_SETDEP     |-->| CHOICE OF CONVECTION SCHEME FOR VERTICAL SETTLING
 !| S3D_TOCD       |-->| CRITICAL SHEAR STRESS FOR SEDIMENT DEPOSITION
 !| S3D_WCS        |-->| SETTLING VELOCITY OF SAND
-!| TA             |-->| CONCENTRATION OF SEDIMENTS
 !| TOB            |<->| BOTTOM FRICTION
 !| WC             |-->| SETTLING VELOCITY OF MUD
-!| X              |-->| COORDINATE
-!| Y              |-->| COORDINATE
-!| Z              |-->| COORDINATE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -116,25 +104,9 @@
 !     ---------
       DOUBLE PRECISION, INTENT(INOUT) :: ATABOF(NPOIN2), BTABOF(NPOIN2)
 !
-!     FREE SURFACE
-!     *******
-!
-!     BY POINTS
-!     ----------
-!
-      INTEGER, INTENT(INOUT) :: LITABS(NPOIN2)
-!
-!     BY FACES
-!     ---------
-      DOUBLE PRECISION, INTENT(INOUT) :: ATABOS(NPOIN2), BTABOS(NPOIN2)
-!
 !     OTHER ARRAYS
 !
-      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN3), Y(NPOIN3), Z(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: WC(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN) :: GRADZFX(NPOIN2), GRADZFY(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: GRADZSX(NPOIN2), GRADZSY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: HN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TOB(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_FLUDPT(NPOIN2)

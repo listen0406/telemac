@@ -11,7 +11,6 @@
 !brief    INITIAL FRACTION DISTRIBUTION, STRATIFICATION,
 !+                VARIATION IN SPACE.
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER
 !!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AVA0           |-->| VOLUME PERCENT
 !| AVAIL          |<->| VOLUME PERCENT OF EACH CLASS

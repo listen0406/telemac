@@ -2,7 +2,7 @@
                      SUBROUTINE UPWINDSEG
 !                    ********************
 !
-     &(D,X,IKLE,NELMAX,NELEM3,NELEM2,SURFAC,NPLAN,WCC,NSEG2D,NSEG3D,EXT,
+     &(D,X,IKLE,NELMAX,NELEM2,SURFAC,NPLAN,WCC,NSEG2D,NSEG3D,EXT,
      & DELTA)
 !
 !***********************************************************************
@@ -44,7 +44,6 @@
 !|                |   | TYPEXT = '0' : ZERO
 !| IKLE           |-->| CONNECTIVITY TABLE
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D MESH
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NPLAN          |-->| NUMBER OF PLANES ON THE VERTICAL
 !| NSEG2D         |---| NUMBER OF SEGMENTS IN 2D MESH
@@ -62,7 +61,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NELMAX,NELEM3,NELEM2,NPLAN
+      INTEGER, INTENT(IN)             :: NELMAX,NELEM2,NPLAN
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,6),NSEG2D,NSEG3D
       DOUBLE PRECISION, INTENT(IN   ) :: SURFAC(NELEM2),WCC(*),DELTA
       DOUBLE PRECISION, INTENT(INOUT) :: D(*),X(NSEG3D,2)

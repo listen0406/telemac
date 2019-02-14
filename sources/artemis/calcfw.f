@@ -2,10 +2,10 @@
                      SUBROUTINE CALCFW
 !                    *****************
 !
-     &(I,H,C,CG,K,HMU,
+     &(I,H,K,HMU,
      & NPOIN,OMEGA,GRAV,
      & VISCO,DIAM90,DIAM50,MVSED,MVEAU,
-     & FORMFR,REGIDO,RICOEF,
+     & REGIDO,RICOEF,
      & ENTREG,ENTRUG,FFW)
 !
 !***********************************************************************
@@ -39,8 +39,6 @@
 !
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| PHASE VELOCITY
-!| CG             |-->| GROUP VELOCITY
 !| DIAM50         |-->| MAXIMUM GRAIN DIAMETER WHICH DEFINES 50% OF THE
 !|                |   | TOTAL WEIGTH OF SEDIMENT
 !| DIAM90         |-->| MAXIMUM GRAIN DIAMETER WHICH DEFINES 90% OF THE
@@ -50,7 +48,6 @@
 !| ENTRUG         |-->| LOGICAL USED TO RESTRICT THE TOTAL ROUGHNESS TO
 !|                |   | THE SKIN ROUGHNESS (FOR FRICTION CALCULATION)
 !| FFW            |<--| FRICTION FACTOR
-!| FORMFR         |-->| FRICTION LAW
 !| GRAV           |-->| GRAVITY
 !| H              |-->| WATER HEIGHT
 !| HMU            |-->| WAVE HEIGHT
@@ -73,9 +70,7 @@
 !
       INTEGER NPOIN,I
       INTEGER REGIME, REGIDO
-      INTEGER FORMFR
 !
-      DOUBLE PRECISION C(NPOIN),CG(NPOIN)
       DOUBLE PRECISION K(NPOIN)
       DOUBLE PRECISION HMU(NPOIN)
 !
@@ -152,8 +147,7 @@
           LL1 = 0.0322D0*RAP1+3.33D0
           IF (RAP2 .GE. LL1) THEN
             REGIME = 1
-!             WRITE(*,*) 'LE REGIME HYDRAULIQUE EST LAMINAIRE'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS LAMINAR'
+!           WRITE(LU,*) 'THE HYDRAULIC REGIME IS LAMINAR'
           ENDIF
         ENDIF
 !
@@ -161,8 +155,7 @@
           LL1 = 0.009792D0*RAP1+208.33D0
           IF (RAP2 .GE. LL1) THEN
             REGIME = 2
-!             WRITE(*,*) 'LE REGIME HYDRAULIQUE EST TURBULENT LISSE'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS SMOOTH TURBULENT'
+!           WRITE(LU,*) 'THE HYDRAULIC REGIME IS SMOOTH TURBULENT'
           ENDIF
         ENDIF
 !
@@ -170,8 +163,7 @@
           LL1 = 0.026D0*RAP1-12.D0
           IF (RAP2 .LE. LL1) THEN
             REGIME = 3
-!             WRITE(*,*) 'LE REGIME HYDRAULIQUE EST TURBULENT RUGUEUX'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
+!           WRITE(LU,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
           ENDIF
         ENDIF
 !
@@ -179,15 +171,13 @@
           LL1 = 0.00099D0*RAP1+30.30D0
           IF (RAP2 .LE. LL1) THEN
             REGIME = 3
-!             WRITE(*,*) 'LE REGIME HYDRAULIQUE EST TURBULENT RUGUEUX'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
+!           WRITE(LU,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
           ENDIF
         ENDIF
 !
         IF (REGIME .EQ. 0) THEN
           REGIME = 3
-!           WRITE(*,*) 'LE REGIME EST TURBULENT RUGEUX'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
+!         WRITE(LU,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
         ENDIF
 !
       ENDIF

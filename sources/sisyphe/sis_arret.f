@@ -2,8 +2,8 @@
                      SUBROUTINE SIS_ARRET !
 !                    **********************
 !
-     &(ESM,EMAX,HN,VARSOR,NPOIN,MN,NRES,FMTRES,MAXVAR,AT0,RC,HIST,
-     & BINRESSIS,TEXTE,SORLEO,SORIMP,T1,T2)
+     &(ESM,EMAX,HN,VARSOR,NPOIN,MN,NRES,FMTRES,MAXVAR,AT0,RC,
+     & TEXTE,SORLEO,SORIMP,T1,T2)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -46,11 +46,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT0            |-->|TIME
-!| BINRESSIS      |-->| BINARY OF RESULTS FILE (IBM,I3E,STD)
 !| EMAX           |-->|MAXIMUM BED EVOLUTION
 !| ESM            |-->|CUMULATED BED EVOLUTION
 !| FMTRES         |-->|FORMAT OF RESULT FILE
-!| HIST           |-->| SEQUENCE OF VALUES BEGINNING BY TIME
 !| HN             |-->| WATER DEPTH
 !| MAXVAR         |-->| MAXIMUM NUMBER OF VARIABLES
 !| MN             |-->| NUMBER OF TIME STEP
@@ -76,8 +74,7 @@
 !
       TYPE(BIEF_OBJ),    INTENT(IN)    :: ESM, EMAX, HN, VARSOR
       INTEGER,           INTENT(IN)    :: NPOIN, MN, NRES, MAXVAR
-      DOUBLE PRECISION,  INTENT(IN)    :: AT0, RC, HIST(1)
-      CHARACTER(LEN=3),  INTENT(IN)    :: BINRESSIS
+      DOUBLE PRECISION,  INTENT(IN)    :: AT0, RC
       CHARACTER(LEN=32), INTENT(IN)    :: TEXTE(MAXVAR)
       CHARACTER(LEN=8),  INTENT(IN)    :: FMTRES
       LOGICAL,           INTENT(IN)    :: SORLEO(*), SORIMP(*)
@@ -125,7 +122,7 @@
         ! IV.2 - SAVES THE LAST RESULT
         ! -----------------------------
         CALL PREDES(1,AT0,.TRUE.,'TELEMAC2D               ')
-        CALL BIEF_DESIMP(FMTRES,VARSOR,NPOIN,NRES,BINRESSIS,AT0,
+        CALL BIEF_DESIMP(FMTRES,VARSOR,NPOIN,NRES,AT0,
      &                   1,1,1,SORLEO,SORIMP,MAXVAR,TEXTE,1,1)
         CALL PLANTE(1)
         STOP

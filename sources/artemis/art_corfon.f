@@ -9,17 +9,6 @@
 !
 !brief    MODIFIES THE BOTTOM TOPOGRAPHY.
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER
-!code
-!+  EXAMPLE :
-!+
-!+      DO I = 1,NPOIN
-!+        ZF%R(I) = -1.D0 -0.02D0*Y(I)
-!+        IF (Y(I).GE.700.D0) THEN
-!+           ZF%R(I) = -15.D0
-!+        ENDIF
-!+      ENDDO
-!
 !history  J-M HERVOUET
 !+        01/03/1990
 !+        V5P1

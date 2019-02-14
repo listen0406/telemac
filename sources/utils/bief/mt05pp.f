@@ -2,8 +2,8 @@
                      SUBROUTINE MT05PP
 !                    *****************
 !
-     &(T,XM,XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
-     & X,Y,Z,IKLE,NELEM,NELMAX,SURFAC,SIGMAG,SPECAD,NPLAN)
+     &(T,XM,XMUL,SU,SV,SW,U,V,W,F,G,
+     & X,Y,Z,IKLE,NELEM,NELMAX,SIGMAG,SPECAD,NPLAN)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -68,7 +68,6 @@
 !| SU             |-->| STRUCTURE OF FUNCTIONS U
 !| SV             |-->| STRUCTURE OF FUNCTIONS V
 !| SW             |-->| STRUCTURE OF FUNCTIONS W
-!| SURFAC         |-->| AREA OF 2D ELEMENTS
 !| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
 !| U              |-->| FUNCTION USED IN THE FORMULA
 !| V              |-->| FUNCTION USED IN THE FORMULA
@@ -93,12 +92,12 @@
       DOUBLE PRECISION, INTENT(INOUT) :: T(NELMAX,6),XM(NELMAX,30)
 !
       DOUBLE PRECISION, INTENT(IN)    :: XMUL
-      DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*),W(*),SURFAC(*)
-      DOUBLE PRECISION, INTENT(IN)    :: F(*),G(*),H(*)
+      DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*),W(*)
+      DOUBLE PRECISION, INTENT(IN)    :: F(*),G(*)
 !
 !     STRUCTURES OF U, V, W
 !
-      TYPE(BIEF_OBJ), INTENT(IN)      :: SU,SV,SW,SF,SG,SH
+      TYPE(BIEF_OBJ), INTENT(IN)      :: SU,SV,SW
 !
       DOUBLE PRECISION, INTENT(IN)    :: X(NELMAX,6),Y(NELMAX,6),Z(*)
       LOGICAL, INTENT(IN)             :: SIGMAG,SPECAD

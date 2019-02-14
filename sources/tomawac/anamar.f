@@ -8,20 +8,6 @@
 !brief    SPECIFIES AN ANALYTICAL TIDE :
 !+                WATER LEVEL AND CURRENT SPEED ARE VARIABLE IN TIME.
 !
-!warning  User subroutine; Must be coded by the user; Here only an example
-!+        Now depth is requested, unlike free surface elevation in
-!+        versions up to 6.2  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!code
-!+      UCONST=0.D0
-!+      VCONST=0.D0
-!+
-!+      DO IP=1,NPOIN2
-!+        UC(IP)   = UCONST
-!+        VC(IP)   = VCONST
-!+        ZM(IP)   = 0.D0
-!+        DZHDT(IP)= 0.D0
-!+      ENDDO ! IP
-!
 !history
 !+
 !+        V5P0
@@ -66,8 +52,6 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_ANAMAR => ANAMAR
-      USE DECLARATIONS_TOMAWAC, ONLY : UC  , VC  , DEPTH  , ZM1 , ZM2 ,
-     &  DZHDT , X  , Y  , NPOIN2 ,  AT  , DDC , LT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

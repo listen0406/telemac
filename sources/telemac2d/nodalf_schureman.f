@@ -2,7 +2,7 @@
                         SUBROUTINE NODALF_SCHUREMAN
 !                       ***************************
 !
-     &(FWAVE,NODALCORR,TEMPS,DEJA,MARDAT,MARTIM)
+     &(FWAVE,TEMPS,DEJA,MARDAT,MARTIM)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P3
@@ -33,7 +33,6 @@
 !| FWAVE          |<--| NODAL FACTOR FOR 61 WAVES
 !| MARDAT         |-->| DATE (YEAR,MONTH,DAY)
 !| MARTIM         |-->| TIME (HOUR,MINUTE,SECOND)
-!| NODALCORR      |-->| OPTION FOR CALCULATION OF NODAL FACTOR CORRECTION
 !| TEMPS          |-->| TIME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -44,7 +43,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)           :: NODALCORR,MARDAT(3),MARTIM(3)
+      INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: FWAVE(*)
       DOUBLE PRECISION, INTENT(IN)  :: TEMPS

@@ -152,21 +152,21 @@
           STOP
         ENDIF
         CALL BORD_TIDE(ZF%R,MESH%NBOR%I,LIHBOR%I,LIUBOR%I,
-     &                 NPOIN,NPTFR,AT,DT,NCOTE,NVITES,
+     &                 NPOIN,NPTFR,AT,DT,
      &                 NUMLIQ%I,KENT,KENTU,
-     &                 T2D_FILES(T2DIMP)%NAME,TIDALTYPE,
+     &                 TIDALTYPE,
      &                 CTIDE,MSL,CTIDEV,NODALCORR,T2D_FILES(T2DHAR)%LU,
      &                 BOUNDARY_COLOUR,
      &                 HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHWB,
      &                 MARDAT,MARTIM,TM2S2N2EQUAL)
       ELSEIF(TIDALDB.EQ.2) THEN
         CALL BORD_TIDE_TPXO(ZF%R,MESH%NBOR%I,LIHBOR%I,LIUBOR%I,
-     &                      NPOIN,NPTFR,AT,NCOTE,NVITES,
-     &                      NUMLIQ%I,KENT,KENTU,MESH,
-     &                      T2D_FILES(T2DIMP)%NAME,TIDALTYPE,
-     &                      CTIDE,MSL,CTIDEV,NODALCORR,
+     &                      NPOIN,NPTFR,AT,
+     &                      NUMLIQ%I,KENT,KENTU,
+     &                      TIDALTYPE,
+     &                      CTIDE,MSL,CTIDEV,
      &                      BOUNDARY_COLOUR,
-     &                      HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHWG,
+     &                      HBTIDE,UBTIDE,VBTIDE,ICALHWG,
      &                      MARDAT,MARTIM,T2D_FILES,T2DBB1,T2DBB2,
      &                      X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
      &                      INTMICON)
@@ -177,9 +177,9 @@
           STOP
         ENDIF
         CALL BORD_TIDE_MISC(ZF%R,MESH%NBOR%I,LIHBOR%I,LIUBOR%I,
-     &                      NPOIN,NPTFR,AT,DT,NCOTE,NVITES,
+     &                      NPOIN,NPTFR,AT,DT,
      &                      NUMLIQ%I,KENT,KENTU,
-     &                      T2D_FILES(T2DIMP)%NAME,TIDALTYPE,
+     &                      TIDALTYPE,
      &                      CTIDE,MSL,CTIDEV,NODALCORR,
      &                      T2D_FILES(T2DHAR)%LU,BOUNDARY_COLOUR,
      &                      HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHWB,

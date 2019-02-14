@@ -2,7 +2,7 @@
                      SUBROUTINE WAC
 !                    **************
 !
-     &(PART, CODE, NIT_ORI)
+     &(PART, NIT_ORI)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3
@@ -70,7 +70,6 @@
 !+       open boundaries.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| CALLING PROGRAM (IF COUPLING)
 !| PART           |-->| -1: NO COUPLING
 !|                |   |  0: COUPLING WITH TELEMAC (INITIALISATION)
 !|                |   |  1: COUPLING WITH TELEMAC (LOOP OVER TIME STEPS)
@@ -88,7 +87,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,           INTENT(IN)      :: PART
-      CHARACTER(LEN=24), INTENT(IN)      :: CODE
       INTEGER,           INTENT(IN),OPTIONAL :: NIT_ORI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -332,7 +330,7 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREPRO 2'
 !
           CALL PREPRO
-     & ( STSDER, STSTOT, IKLE2, IBOR, ELT, ETA, FRE, 
+     & ( STSDER, STSTOT, IKLE2, IBOR, ELT, ETA, FRE,
      &   XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2,
      &   NPLAN,  NF,    COURAN.OR.PART.EQ.WAC_CPL_RUN)
 !Fin COUPLAGE
@@ -352,8 +350,8 @@
         IF(LT.GE.NPTDIF) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREDIF'
           CALL PREDIF
-     & ( STSDER, STSTOT, IKLE2, IBOR,   ELT,    ETA,    
-     &   XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2, NPLAN, 
+     & ( STSDER, STSTOT, IKLE2, IBOR,   ELT,    ETA,
+     &   XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2, NPLAN,
      &   NF, COURAN.OR.PART.EQ.WAC_CPL_RUN, F,    NBOR,
      &   NPTFR, RX, RY,     RXX,    RYY,    NEIGB, MAXNSP)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREDIF'
@@ -403,15 +401,15 @@
       IF(TSOU) THEN
         CALL IMPR(LISPRD,LT,AT,NSITS,4)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SEMIMP'
-        CALL SEMIMP( F,    CF,     XK, NBOR,    NPTFR,    NF, NPLAN,  
-     &  NPOIN2, IANGNL, TSTOT,  TSDER, TOLD,     TNEW, TRA31, TRA32, 
+        CALL SEMIMP( F,    CF,     XK, NBOR,    NPTFR,    NF, NPLAN,
+     &  NPOIN2, IANGNL, TSTOT,  TSDER, TOLD,     TNEW, TRA31, TRA32,
      &  TRA33,  TRA34,  TRA35,  TRA36, TRA37,   TRA38, TRA39, T1,
      &  T2,     T3,     T4,     MDIA,  IANMDI, COEMDI, LIFBOR,FBOR)
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
       ENDIF
 !
-!     11.8 AFFECTATION DES CONDITIONS AUX LIMITES. 
+!     11.8 AFFECTATION DES CONDITIONS AUX LIMITES.
 !
       IF(.NOT.AVANT) THEN
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
@@ -454,7 +452,7 @@
 !
         IF(NAMRES.NE.' ') THEN
            IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'
-           CALL BIEF_DESIMP(FMTRES,VARSOR, NPOIN2,LURES,'STD',AT,
+           CALL BIEF_DESIMP(FMTRES,VARSOR, NPOIN2,LURES,AT,
      &              LT,LISPRD,GRAPRD,
      &              SORLEO,SORIMP,MAXVAR,TEXTE,GRADEB,GRADEB)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
@@ -480,7 +478,7 @@
 !
       IF(PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.NIT) THEN
 !       STSTOT WORK ARRAY (ABSOLUTE FREQUENCY) IN ALL THIS IF BLOCK
-        CALL TRANSF(TSTOT, F, XK,    ITR11, ITR12,ITR13, TRA31,  TRA32, 
+        CALL TRANSF(TSTOT, F, XK,    ITR11, ITR12,ITR13, TRA31,  TRA32,
      &              NPOIN2,NPLAN, NF)
         CALL RADIAT(CPL_WAC_DATA%FX_WAC%R, CPL_WAC_DATA%FY_WAC%R,
      &              XK, TSTOT, CG, TSDER, TRA36, TRA37, TRA38, TRA39)

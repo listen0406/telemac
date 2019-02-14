@@ -3,7 +3,7 @@
 !                    *********************
 !
      &(NPOIN,NSEGB,GLOSEGB,DAB1,DAB2,DAB3,DAB4,XAB1,XAB2,XAB3,XAB4,
-     & XX1,XX2,CVB1,CVB2,INFOGR,TYPEXT1,TYPEXT2,TYPEXT3,TYPEXT4,
+     & XX1,XX2,CVB1,CVB2,TYPEXT1,TYPEXT2,TYPEXT3,TYPEXT4,
      & KNOLG,NPOIN_TOT)
 !
 !***********************************************************************
@@ -55,7 +55,6 @@
 !| DAB3           |---|
 !| DAB4           |---|
 !| GLOSEGB        |---|
-!| INFOGR         |-->| IF, YES INFORMATIONS ON LISTING
 !| NPOIN          |-->| NOMBRE D'INCONNUES
 !| NSEGB          |-->| NOMBRE DE SEGMENTS
 !| TYPEXT         |-->| TYPE OF EXTRA-DIAGONAL TERMS OF MATRICES
@@ -79,7 +78,6 @@
 !
       INTEGER, INTENT(IN) :: NPOIN,NSEGB,NPOIN_TOT
       INTEGER, INTENT(IN) :: GLOSEGB(NSEGB*2),KNOLG(*)
-      LOGICAL, INTENT(IN) :: INFOGR
       DOUBLE PRECISION, INTENT(IN)    :: DAB1(NPOIN),DAB2(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: DAB3(NPOIN),DAB4(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: XAB1(2*NSEGB),XAB2(2*NSEGB)
@@ -151,7 +149,7 @@
 !     2. CONSTRUCTION STOCKAGE SEGMENT MATRICE BLOCK (DE 4)
 !     =====================================================
 !
-      CALL SD_STRSG4(NPOIN,NSEGB,GLOSEGB,NPBLK,NSEGBLK,GLOSEG4_P4M)
+      CALL SD_STRSG4(NPOIN,NSEGB,GLOSEGB,NSEGBLK,GLOSEG4_P4M)
 !
       CALL SD_FABSG4(NPOIN,NSEGB,DAB1,DAB2,DAB3,DAB4,
      &               XAB1,XAB2,XAB3,XAB4,NPBLK,NSEGBLK,DA_P4M,XA_P4M,
@@ -163,8 +161,8 @@
 
 !
       CALL SOLVE_MUMPS_PAR(NPBLK,NSEGBLK,GLOSEG4_P4M,NSEGBLK,DA_P4M,
-     &                     XA_P4M,XINC_P4M,RHS_P4M,INFOGR,'Q',KNOLG,
-     &                     NPOIN_TOT,IPID)
+     &                     XA_P4M,XINC_P4M,RHS_P4M,'Q',KNOLG,
+     &                     NPOIN_TOT)
 !
 !     4. RECUPERATION DES INCONNUES
 !     =============================

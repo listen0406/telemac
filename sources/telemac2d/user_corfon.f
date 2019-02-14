@@ -9,8 +9,6 @@
 !
 !brief    MODIFIES THE BOTTOM TOPOGRAPHY.
 !
-!warning  USER SUBROUTINE
-!
 !history  Y AUDOUIN (LNHE)
 !+        20/09/2018
 !+        V8P0

@@ -3,7 +3,7 @@
 !                    ************************
 !
      &(NS,G,DT,UA,H,QU,QV,YAFRICTION,CF,YACORIOL,CORIOLIS,
-     & SPHERIC,COSLAT,SINLAT,LT,FU,FV,YASMO)
+     & SPHERIC,SINLAT,LT,FU,FV,YASMO)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P3
@@ -23,7 +23,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF             |-->| THE FRICTION COEFFICIENT
 !| CORIOLIS       |-->| CORIOLIS COEFFICIENT
-!| COSLAT         |-->| COSINUS OF LATITUDE (SPHERICAL COORDINATES)
 !| DT             |-->| TIME STEP
 !|  FU,FV         |-->|  SOURCE TERMS FOR MOMENTUM (ON X AND Y)
 !| G              |-->| GRAVITY
@@ -54,7 +53,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: CF(NS)
       DOUBLE PRECISION, INTENT(IN)    :: H(NS),QU(NS),QV(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: UA(3,NS)
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: COSLAT,SINLAT,FU,FV
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: SINLAT,FU,FV
 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

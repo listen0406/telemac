@@ -10,8 +10,6 @@
 !
 !brief    MODIFIES THE COORDINATES OF THE POINTS IN THE MESH.
 !
-!warning  USER SUBROUTINE; COMMENTED LINES ARE AN EXAMPLE
-!
 !warning  DO NOT PERFORM ROTATIONS AS IT WILL CHANGE
 !+            THE NUMBERING OF THE LIQUID BOUNDARIES
 !
@@ -31,6 +29,7 @@
 !     OTHER DATA ARE AVAILABLE WITH THE DECLARATIONS OF EACH PROGRAM
 !
 !     USE DECLARATIONS_TELEMAC2D
+!     USE DECLARATIONS_TELEMAC3D
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -42,6 +41,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER I
+      DOUBLE PRECISION DEGTORAD
+      INTRINSIC ACOS
 !
 !-----------------------------------------------------------------------
 !
@@ -55,27 +57,27 @@
 !      EXAMPLE 1: MULTIPLIES BY A CONSTANT (SCALES THE MESH)
 !                 AND CHANGES THE ORIGIN
 !
-!      INTEGER I
 !
-!      DO I = 1 , NPOIN
-!        X(I) = 3.D0 * X(I) + 100.D0
-!        Y(I) = 5.D0 * Y(I) - 50.D0
-!      ENDDO
+      IF(.FALSE.) THEN
+        DO I = 1 , NPOIN
+          X(I) = 3.D0 * X(I) + 100.D0
+          Y(I) = 5.D0 * Y(I) - 50.D0
+        ENDDO
+      ENDIF
 !
 !
 !-----------------------------------------------------------------------
 !
 !      EXAMPLE 2: CHANGING LATITUDE-LONGITUDE IN DEGREES TO RADIANS
 !
-!      INTEGER I
-!      DOUBLE PRECISION DEGTORAD
-!      INTRINSIC ACOS
 !
-!      DEGTORAD=ACOS(-1.D0)/180.D0
-!      DO I = 1 , NPOIN
-!        X(I) = X(I) * DEGTORAD
-!        Y(I) = Y(I) * DEGTORAD
-!      ENDDO
+      IF(.FALSE.) THEN
+        DEGTORAD=ACOS(-1.D0)/180.D0
+        DO I = 1 , NPOIN
+          X(I) = X(I) * DEGTORAD
+          Y(I) = Y(I) * DEGTORAD
+        ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

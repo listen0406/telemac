@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( VEC,XMUL,U,V,W,X,Y,Z,IKLE,
-     &  NELEM,NELMAX,NELEM2D,NPOIN2,NPOIN3,T1,T2,T3)
+     &  NELMAX,NELEM2D,NPOIN2,NPOIN3,T1,T2,T3)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -41,7 +41,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLE           |-->| CONNECTIVITY TABLE (LOCAL TO GLOBAL)
-!| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELEM2D        |-->| NUMBER OF ELEMENTS IN 2D
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !|                |   | (ADAPTATIVE MESH CASE)
@@ -67,7 +66,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NELEM,NELMAX,NELEM2D,NPOIN2,NPOIN3
+      INTEGER, INTENT(IN) :: NELMAX,NELEM2D,NPOIN2,NPOIN3
       DOUBLE PRECISION, INTENT(INOUT) :: VEC(NPOIN3)
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
 !

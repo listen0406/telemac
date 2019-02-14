@@ -2,7 +2,7 @@
                      SUBROUTINE READ_BIN_FRLIQ
 !                    *************************
 !
-     &(Q,VARNAME,AT,NFIC,FFORMAT,LISTIN,FOUND)
+     &(Q,VARNAME,AT,NFIC,FFORMAT,FOUND)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2                                        02/09/2016
@@ -18,7 +18,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| FFORMAT        |-->| FORMAT OF THE FILE
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
 !| NFIC           |-->| LOGICAL UNIT OF FILE
 !| Q              |<--| VARIABLE READ AND INTERPOLATED
 !| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
@@ -37,7 +36,6 @@
       DOUBLE PRECISION, INTENT(INOUT)    :: Q(NPOIN3)
       INTEGER         , INTENT(IN)       :: NFIC
       CHARACTER(LEN=8), INTENT(IN)       :: FFORMAT
-      LOGICAL         , INTENT(IN)       :: LISTIN
       LOGICAL         , INTENT(OUT)      :: FOUND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

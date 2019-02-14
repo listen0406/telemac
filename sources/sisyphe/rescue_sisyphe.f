@@ -2,7 +2,7 @@
                      SUBROUTINE RESCUE_SISYPHE
 !                    *************************
 !
-     &(QU,QV,Q,U,V,H,S,ZF,ZR,ES,HW,TW,THETAW,NPOIN,NOMBLAY,NSICLA,
+     &(H,S,ZF,ZR,ES,HW,TW,THETAW,NPOIN,NOMBLAY,NSICLA,
      & TROUVE,ALIRE,PASS,ICF,LISTI,MAXVAR)
 !
 !***********************************************************************
@@ -44,16 +44,11 @@
 !| MAXVAR         |-->| MAXIMUM NUMBER OF OUTPUT VARIABLES
 !| NPOIN          |-->| NUMBER OF MESH NODES
 !| PASS           |-->| LOGICAL, IF YES BEGIN OF COMPUTATION
-!| Q              |<->| LIQUID DISCHARGE
-!| QU             |<->| LIQUID DISCHARGE X
-!| QV             |<->| LIQUID DISCHARGE Y
 !| S              |<->| WATER SURFACE ELEVATION
 !| THETAW         |<->| ANGLE BETWEEN WAVE AND CURRENT
 !| TROUVE         |-->| LOGIQUE INDIQUANT LES VARIABLES TROUVEES
 !|                |   | DANS LE SOUS-PROGRAMME SUITE
 !| TW             |<->| WAVE PERIOD
-!| U              |<->| VELOCITY COMPONENT X
-!| V              |<->| VELOCITY COMPONENT Y
 !| ZF             |<->| BED LEVEL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -73,8 +68,6 @@
       DOUBLE PRECISION, INTENT(IN) :: ES(NPOIN,NOMBLAY)
 !
       INTEGER, INTENT(INOUT) :: TROUVE(MAXVAR)
-      DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN), QV(NPOIN), Q(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: U(NPOIN) , V(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: S(NPOIN) , ZF(NPOIN), H(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: ZR(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: HW(NPOIN), TW(NPOIN)

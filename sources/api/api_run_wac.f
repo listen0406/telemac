@@ -104,7 +104,7 @@
 !
         IERR = 0
 !
-        CALL BIEF_INIT(CODE,PATH,NCAR,INIT)
+        CALL BIEF_INIT(PATH,NCAR,INIT)
 !
 !     INITIAL TIME FOR COMPUTATION DURATION
 !
@@ -118,7 +118,7 @@
 !
 !     READS THE STEERING FILE
         CALL LECDON_TOMAWAC(FILE_DESC,
-     &                        PATH,NCAR,CODE,CAS_FILE,DICO_FILE)
+     &                        PATH,NCAR,CAS_FILE,DICO_FILE)
 !
 !-----------------------------------------------------------------------
 !
@@ -190,7 +190,7 @@
         ! RUN THE INITIAL TIME STEP
         NIT_ORI = INST%NIT
         DT_ORI = INST%DT
-        CALL WAC(PART=2,CODE=CODE,
+        CALL WAC(PART=2,
      &           NIT_ORI=NIT_ORI)
 !
       END SUBROUTINE RUN_INIT_WAC_D
@@ -217,7 +217,7 @@
         IERR = 0
 !
         INST%NIT = 1
-        CALL WAC(PART=3,CODE=CODE,
+        CALL WAC(PART=3,
      &       NIT_ORI=NIT_ORI)
       END SUBROUTINE RUN_TIMESTEP_WAC_D
 !
@@ -243,7 +243,7 @@
 !
         IERR = 0
 !
-        CALL BIEF_CLOSE_FILES(CODE,INST%WAC_FILES,
+        CALL BIEF_CLOSE_FILES(INST%WAC_FILES,
      &                        INST%MAXLU_WAC,.FALSE.)
 !
 !       DEALLOCATE ALL OF BIEF AND TELEMAC2D ARRAYS

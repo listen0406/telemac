@@ -2,7 +2,7 @@
                      SUBROUTINE DIRALE
 !                    *****************
 !
-     &(DALE,EXPOS,TETAH,TETMIN,TETMAX,NDALE,TRA01,NPOIN,PRIVE,NPRIV)
+     &(DALE,EXPOS,TETAH,TETMIN,TETMAX,NDALE)
 !
 !***********************************************************************
 ! ARTEMIS   V6P1                                   21/08/2010
@@ -43,13 +43,9 @@
 !| DALE           |<--| DIRECTIONS FOR SPECTRUM DISCRETISATION
 !| EXPOS          |-->| COEFFICIENT FOR THE SPECTRUM FORMULA
 !| NDALE          |-->| NUMBER OF DISCRETISATION BAND
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPRIV          |<->| NUMBER OF PRIVATE TABLES
-!| PRIVE          |<->| PRIVATE TABLE
 !| TETAH          |-->| MAIN DIRECTION OF THE PROPAGATION
 !| TETMAX         |-->| MAXIMUM VALUE FOR THE PROPAGATION ANGLE
 !| TETMIN         |-->| MAXIMUM VALUE FOR THE PROPAGATION ANGLE
-!| TRA01          |<->| WORK STRUCTURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -58,12 +54,10 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER NDALE,NPOIN,NPAS,I,K,NPRIV
+      INTEGER NDALE,NPAS,I,K
 !
-      DOUBLE PRECISION DALE(NDALE),TRA01(NPOIN)
+      DOUBLE PRECISION DALE(NDALE)
       DOUBLE PRECISION EXPOS,TETMIN,TETMAX,TETAH,DTETA,SUMB,VAR,SUMICI
-!
-      TYPE(BIEF_OBJ) :: PRIVE
 !
 !-----------------------------------------------------------------------
 !

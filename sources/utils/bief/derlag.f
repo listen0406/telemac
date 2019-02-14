@@ -185,7 +185,7 @@
      &                 MESH%SURDET%R,
      &                 DT,MESH%IKLE%I,MESH%IFABOR%I,ELTLAG(1,ILAG),
      &                 ETA,FRE,NSP,ISPDONE,IELM,IELMU,NELEM,NELMAX,
-     &                 0,NPOIN,NPOIN,NDP,NRK,NPLAN,1,
+     &                 0,NPOIN,NDP,NRK,NPLAN,1,
      &                 MESH,NPOIN,BIEF_NBPTS(IELMU,MESH),SENS,
 !                      PROVISIONAL, THIS WILL NOT WORK IN PARALLEL
      &                 SHPBUF,SHZBUF,SHZBUF,FREBUF,1,

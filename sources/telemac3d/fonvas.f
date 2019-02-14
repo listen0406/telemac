@@ -2,11 +2,11 @@
                      SUBROUTINE FONVAS
 !                    *****************
 !
-     &(S3D_IVIDE, S3D_EPAI, S3D_CONC, S3D_TREST, S3D_TEMP, S3D_HDEP,
-     & S3D_FLUDP, S3D_FLUDPT, S3D_FLUER, ZF    , TA     , WC     ,
-     & TRA01   , TRA02  , TRA03  , NPOIN2, NPOIN3 , S3D_NPFMAX,
-     & S3D_NCOUCH, NPF    , LT     , DT    , S3D_DTC, GRAV   ,
-     & S3D_RHOS, S3D_CFMAX, S3D_TASSE, S3D_ITASS, S3D_ZF_S, S3D_ESOMT,
+     &(S3D_EPAI, S3D_CONC, S3D_HDEP,
+     & S3D_FLUDP, S3D_FLUDPT, S3D_FLUER, ZF    , TA     ,
+     & NPOIN2, NPOIN3 ,
+     & S3D_NCOUCH, DT    ,
+     & S3D_ZF_S, S3D_ESOMT,
      & VOLU2D  , S3D_MASDEP, S3D_SETDEP, ZR    , TS     , S3D_FLUDPTC,
      & S3D_FLUDPTNC, S3D_FLUERC, S3D_FLUERNC, S3D_MIXTE, S3D_FLUDPC,
      & S3D_FLUDPNC, S3D_PVSCO, S3D_PVSNCO, S3D_CFDEP, S3D_EPAICO,
@@ -75,16 +75,11 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| HYDRAULIC TIME STEP
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| LT             |-->| CURRENT TIME STEP NUMBER
-!| NPF            |-->| NUMBER OF POINTS OF THE BOTTOM ON ONE VERTICAL
 !| NPOIN2         |-->| NUMBER OF POINTS  (2D MESH)
 !| NPOIN3         |-->| NUMBER OF POINTS  (3D MESH)
 !| S3D_CFDEP      |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
-!| S3D_CFMAX      |<->| CONCENTRATION OF CONSOLIDATED MUD (G/L)
 !| S3D_CONC       |-->| MUD BED LAYER CONCENTRATION
 !|                |   | (MULTILAYER MODEL)
-!| S3D_DTC        |-->| TIME STEP FOR CONSOLIDATION PHENOMENON
 !| S3D_EPAI       |<->| THICKNESS OF SOLID FRACTION OF THE BED LAYER
 !|                |   | (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ BED LAYER THICKNESS
 !| S3D_EPAICO     |<->| THICKNESS OF COHESIVE SUB-LAYER
@@ -100,32 +95,17 @@
 !| S3D_FLUERC     |<--| EROSION FLUX FOR COHESIVE SEDIMENT IN 2D
 !| S3D_FLUERNC    |<--| EROSION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
 !| S3D_HDEP       |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
-!| S3D_IVIDE      |<->| VOID RATIO
-!|                |   | (S3D_GIBSONMODEL ONLY)
-!| S3D_ITASS      |-->| INDEX OF MODEL CHOICE
 !| S3D_MASDEP     |<->| DEPOSITED MASS
 !| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
 !|                |   | (S3D_GIBSONMULTILAYER SETTLING MODEL)
-!| S3D_NPFMAX     |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES
-!|                |   | DISCRETIZATION OF MUD BED (S3D_GIBSONMODEL)
 !| S3D_PVSCO      |<->| PERCENTAGE OF MUD
 !| S3D_PVSNCO     |<->| PERCENTAGE OF SAND
-!| S3D_RHOS       |-->| SEDIMENT DENSITY
 !| S3D_SETDEP     |-->| CHOICE OF ADVECTION SCHEME FOR VERTICAL SETTLING
-!| S3D_TASSE      |-->| MULTILAYER SETTLING MODEL LOGICAL
-!| S3D_TEMP       |<->| TIME COUNTER FOR CONSOLIDATION MODEL
-!|                |   | (MULTILAYER MODEL)
-!| S3D_TREST      |<->| CONSOLIDATION TIME SCALE
-!|                |   | (ONLY FOR MULTILAYER MODEL)
 !| S3D_ZF_S       |<->| BED EVOLUTION
 !| TA             |-->| ACTIVE TRACOR
 !| TS             |-->| SAND CONCENTRATION
-!| TRA01          |<->| WORK ARRAY
-!| TRA02          |<->| WORK ARRAY
-!| TRA03          |<->| WORK ARRAY
 !| VOLU2D         |-->|  INTEGRAL OF TEST FUNCTIONS IN 2D (SURFACE OF ELEMENTS)
-!| WC             |-->| SETTLING VELOCITY
 !| ZF             |<->| BOTTOM ELEVATION
 !| ZR             |-->| RIGID BED LEVEL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -141,12 +121,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) ::  LT,NPOIN2,NPOIN3
-      INTEGER, INTENT(IN) ::  S3D_NCOUCH,S3D_NPFMAX
+      INTEGER, INTENT(IN) ::  NPOIN2,NPOIN3
+      INTEGER, INTENT(IN) ::  S3D_NCOUCH
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: S3D_IVIDE(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: S3D_TREST(S3D_NCOUCH)
-      DOUBLE PRECISION, INTENT(INOUT) :: S3D_TEMP(*)
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_HDEP(NPOIN2)
 !
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_EPAI(NPOIN2,S3D_NCOUCH)
@@ -155,11 +132,8 @@
       DOUBLE PRECISION, INTENT(IN)    :: S3D_CONC(NPOIN2,S3D_NCOUCH)
       DOUBLE PRECISION, INTENT(IN)    :: ZR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: ZF(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: TA(NPOIN3),WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: TA(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: TS(NPOIN3)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(S3D_NPFMAX,6)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA02(S3D_NPFMAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA03(S3D_NPFMAX)
       DOUBLE PRECISION, INTENT(IN)    :: S3D_FLUDPT(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: S3D_FLUER(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: S3D_FLUDPTC(*),S3D_FLUERC(*)
@@ -171,15 +145,13 @@
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_PVSCO(*), S3D_PVSNCO(*)
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_ESOMT(NPOIN2)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: DT,S3D_RHOS,GRAV,S3D_DTC
+      DOUBLE PRECISION, INTENT(IN)    :: DT
       DOUBLE PRECISION, INTENT(IN)    :: S3D_CFDEP
-      DOUBLE PRECISION, INTENT(INOUT) :: S3D_CFMAX,S3D_MASDEP
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_MASDEP
 !
-      INTEGER, INTENT(INOUT) ::  NPF(NPOIN2)
 !
-      LOGICAL, INTENT(IN) :: S3D_TASSE, S3D_MIXTE
+      LOGICAL, INTENT(IN) :: S3D_MIXTE
       INTEGER, INTENT(IN) :: S3D_SETDEP
-      INTEGER, INTENT(IN) :: S3D_ITASS
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: VOLU2D
 !
@@ -424,65 +396,6 @@
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! TASSEMENT HERE
 ! ---> add the other models here
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
-!
-!      IF (TASS) THEN
-!
-!     -----CHECKS THE TIMESTEP TO TAKE CONSOLIDATION-----
-!     -----              INTO ACCOUNT               -----
-!
-!         IF(S3D_ITASS.EQ.2)
-!
-!         IF (MOD(LT*DT,S3D_DTC).LT.1.D-8) THEN
-!
-!     -----MANAGES THE DEPOSITED QUANTITY : CREATES-----
-!     -----     NEW LAYERS NEAR THE MUDDY BED      -----
-!
-!            CALL GESTDP( S3D_IVIDE, S3D_EPAI, S3D_HDEP,
-!     &                  NPOIN2 , S3D_NPFMAX, NPF     ,
-!     &                  S3D_EPAI0, S3D_CONC(1)  , S3D_RHOS)
-!
-!     -----CONSOLIDATES THE MUDDY BED-----
-!     -----    (S3D_GIBSONEQUATION)     -----
-!
-!           CALL TASSEM( S3D_IVIDE, S3D_EPAI,
-!     &                  NPOIN2, S3D_NPFMAX, NPF  ,
-!     &                  GRAV  , S3D_RHOS, S3D_DTC, S3D_CFMAX,
-!     &                  TRA01 , TRA02 ,TRA03 )
-!
-!         ENDIF
-!
-!     -----UPDATES THE BOTTOM ELEVATION-----
-!
-!         CALL ACTUZF(S3D_IVIDE,S3D_EPAI,ZF,NPOIN2,S3D_NPFMAX,NPF)
-!
-! Will have to be rewritten
-!          CALL S3D_GIBSON(ZF,NPOIN2,DT,ELAY,
-!     &               T3,T2,LT,XMVS,XMVE,GRAV,NOMBLAY,
-!     &               ES,CONC_VASE,S3D_CONC,S3D_IVIDE,MS_VASE%R,XWC(1),
-!     &                 TRA01,TRA02,TRA03,S3D_CGEL,COEF_N,S3D_CFMAX)
-!      ELSEIF(S3D_ITASS.EQ.1) THEN
-!
-!     -----MODELS CONSOLIDATION (SIMPLE)-----
-!
-!         IF (MOD(LT*DT,S3D_DTC).LT.1.D-8)
-!     &    CALL TASSEC( S3D_CONC, S3D_EPAI, S3D_TREST, S3D_TEMP, S3D_DTC,
-!     &                 NPOIN2 , S3D_NCOUCH)
-!
-!
-!
-!     -----UPDATES THE BOTTOM ELEVATION-----
-!
-!          DO IPOIN = 1 , NPOIN2
-!            S3D_HDEP(IPOIN)=0.D0
-!            DO IC = 1 , S3D_NCOUCH
-!              S3D_HDEP(IPOIN)= S3D_HDEP(IPOIN) + S3D_EPAI(IPOIN,IC)
-!            ENDDO
-!            ZF(IPOIN) = ZR(IPOIN) + S3D_HDEP(IPOIN)
-!          ENDDO
-!
-!      ENDIF
-!      ENDIF
 !
 !!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! COMPUTES HERE DEPOSITED MASS

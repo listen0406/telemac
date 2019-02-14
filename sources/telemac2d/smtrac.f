@@ -2,7 +2,7 @@
                      SUBROUTINE SMTRAC
 !                    *****************
 !
-     &(NPOIN,DIMT,AT,DT,SMTR,SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,ITRAC,
+     &(NPOIN,DIMT,DT,SMTR,SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,ITRAC,
      & NREG,TNP,PT_IN_POLY)
 !
 !***********************************************************************
@@ -34,7 +34,6 @@
 !+   add the option of sources defined by region
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME
 !| DIMT           |-->| DIMENSION OF THE TRACER
 !| DT             |-->| HYDRO TIME STEP
 !| ISCE           |-->| GLOBAL INDICES OF SOURCE POINTS
@@ -62,7 +61,7 @@
       INTEGER         , INTENT(IN)    :: NREG
       INTEGER         , INTENT(IN)    :: TNP(NREG)
       INTEGER         , INTENT(IN)    :: PT_IN_POLY(MAXSCE,*)
-      DOUBLE PRECISION, INTENT(IN)    :: AT,DT,SMH(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: DT,SMH(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: TSCE2(MAXSCE,MAXTRA)
       DOUBLE PRECISION, INTENT(INOUT) :: SMTR(DIMT)
 !

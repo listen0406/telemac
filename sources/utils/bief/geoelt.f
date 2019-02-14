@@ -55,11 +55,11 @@
 !
       DOUBLE PRECISION XSOM(4,2)
 !
-      DOUBLE PRECISION T12,T13,T22,T23,DET,Z(1)
+      DOUBLE PRECISION T12,T13,T22,T23,DET
 !
 !-----------------------------------------------------------------------
 !
-      CALL SURVOL(SURFAC, XEL,YEL,Z,NELEM,NELMAX,IELM)
+      CALL SURVOL(SURFAC, XEL,YEL,NELEM,NELMAX,IELM)
 !
       IF(IELM.EQ.11) THEN
 !

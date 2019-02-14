@@ -2,7 +2,7 @@
                      SUBROUTINE BIEF_ANIMP
 !                    *********************
 
-     &(FORMAT_RES,VARNIM,N,NRES,STD,AT,LT,LDIR,TEXTANIM,NPALE)
+     &(FORMAT_RES,VARNIM,N,NRES,AT,LT,LDIR,TEXTANIM,NPALE)
 !
 !***********************************************************************
 ! BIEF   V7P2                                   December 2016
@@ -32,7 +32,6 @@
 !| VARNIM         |-->| BIEF_OBJ BLOCK WITH DATA VALUES
 !| N              |-->| NUMBER OF POINTS IN THE MESH
 !| NRES           |-->| LOGICAL UNIT OF THE RESULTS FILE
-!| STD            |-->| BINARY OF RESULTS FILE (IBM,I3E,STD)
 !| AT             |-->| "TIME STAMP" (PERIOD IN THIS CASE)
 !| LT             |-->| ITERATION NUMBER
 !| LDIR           |-->| DIRECTION NUMBER
@@ -54,7 +53,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=8), INTENT(IN)          :: FORMAT_RES
-      CHARACTER(LEN=3), INTENT(IN)          :: STD
       CHARACTER(LEN=32),INTENT(IN)          :: TEXTANIM(*)
       INTEGER,          INTENT(IN)          :: N, NRES
       INTEGER,          INTENT(IN)          :: LT,LDIR

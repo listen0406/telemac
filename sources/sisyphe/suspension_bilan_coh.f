@@ -2,7 +2,7 @@
                      SUBROUTINE SUSPENSION_BILAN_COH
 !                    *******************************
 !
-     &(MESH,CST,HN,ZFCL_S,MASKEL,IELMT,ITRA,LT,NIT,DT,
+     &(MESH,CST,HN,MASKEL,IELMT,ITRA,LT,NIT,DT,
      & XMVS,MS_VASE, NOMBLAY,NPOIN,
      & MASSOU,MASED0,MSK,ENTET,MASTEN,MASTOU,MASINI,T1,T2,
      & T3,MASFIN,MASDEPT,MASDEP,AGGLOT,
@@ -64,7 +64,6 @@
 !| T3             |<->| WORK BIEF_OBJ STRUCTURE
 !| VOLU2D         |-->| INTEGRAL OF BASES
 !| XMVS           |-->| SOLID DENSITY
-!| ZFCL_S         |<->| BED EVOLUTION PER CLASS, DUE TO SUSPENDED SEDIMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE,EX_SUSPENSION_BILAN_COH
@@ -82,7 +81,7 @@
       ! -------------------
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(IN)    :: HN,CST
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: ZFCL_S,MASKEL,FLBORTRA
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: MASKEL,FLBORTRA
       TYPE(BIEF_OBJ),   INTENT(IN)    :: VOLU2D
       INTEGER,          INTENT(IN)    :: IELMT,ITRA,LT,NIT,NFRLIQ,NPTFR
       INTEGER,          INTENT(IN)    :: NUMLIQ(NPTFR), NOMBLAY,NPOIN

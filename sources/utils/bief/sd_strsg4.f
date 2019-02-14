@@ -2,7 +2,7 @@
                      SUBROUTINE SD_STRSG4
 !                    ********************
 !
-     &(NPOIN,NSEG,GLOSEGB,NPBLK,NSEGBLK,GLOSEG4)
+     &(NPOIN,NSEG,GLOSEGB,NSEGBLK,GLOSEG4)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -31,7 +31,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| GLOSEG4        |<--| FIRST AND SECOND POINT OF SEGMENTS IN BLOCK
 !| GLOSEGB        |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| NPBLK          |-->| FINAL NUMBER OF UNKNOWNS IN THE BLOCK
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NSEG           |-->| NUMBER OF SEGMENTS
 !| NSEGBLK        |-->| NUMBER OF SEGMENTS IN THE FINAL BLOCK
@@ -44,7 +43,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)    :: NSEGBLK,NPBLK,NSEG,NPOIN
+      INTEGER, INTENT(IN)    :: NSEGBLK,NSEG,NPOIN
       INTEGER, INTENT(IN)    :: GLOSEGB(NSEG,2)
       INTEGER, INTENT(INOUT) :: GLOSEG4(2*NSEGBLK)
 !
@@ -53,8 +52,7 @@
       INTEGER I,ISEG,JSEG
 !
 !----------------------------------------------
-!     INFO :     NPBLK = NPOIN*NBLOC
-!          :     NSEGBLK=NSEG*4 +   NPOIN !!!!
+!     INFO :     NSEGBLK=NSEG*4 +   NPOIN !!!!
 !----------------------------------------------
 !
 !     MATRIX ASSEMBLES TOTAL BLOCKS:

@@ -28,8 +28,6 @@
 !+    THE OTHER PASSES OCCUR WHEN A NEW RECORD IS REQUIRED (AT>TC2).
 !+        IN THIS CASE TC2,UC2,VC2 ONLY ARE TO BE COMPUTED.
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER TO READ IN THE CURRENT FILE
-!
 !history  F.MARCOS (LNH)
 !+        30/08/95
 !+        V1P0
@@ -75,8 +73,6 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, X, Y, DDC, AT,
-     &                UC1, UC2, VC1, VC2, TC1, TC2
       USE INTERFACE_TOMAWAC, EX_COUUTI => COUUTI
 !
       USE DECLARATIONS_SPECIAL
@@ -91,13 +87,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      WRITE(LU,*) '*********************************************'
-      WRITE(LU,*) '       YOU CALL THE SUBROUTINE COUUTI        '
-      WRITE(LU,*) '        (CURRENTS FILE FORMAT = 3)           '
-      WRITE(LU,*) '       BUT YOU DID NOT MODIFIED IT           '
-      WRITE(LU,*) '*********************************************'
-      CALL PLANTE(1)
-      STOP
+      CALL USER_CURRENT(NCOU,FMTCOU,NBOR,NPTFR)
 !
 !-----------------------------------------------------------------------
 !

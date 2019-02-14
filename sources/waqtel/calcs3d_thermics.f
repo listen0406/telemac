@@ -2,7 +2,7 @@
                       SUBROUTINE CALCS3D_THERMICS
 !                     ***************************
 !
-     & (NPOIN2,NPOIN3,TA,ATABOS,BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)
+     & (NPOIN2,NPOIN3,TA,ATABOS,BTABOS,PATMOS,ATMOSEXCH,WIND)
 !
 !***********************************************************************
 ! WAQTEL   V7P2
@@ -33,7 +33,6 @@
 !| AT             |-->| TIME IN SECONDS
 !| DT             |-->| TIME STEP
 !| DIMM           |-->| 2D OR 3D
-!| LISTIN         |-->| LOGICAL FOR LISTING
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
 !| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
@@ -67,7 +66,6 @@
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA,WIND
       TYPE(BIEF_OBJ), INTENT(INOUT) :: ATABOS,BTABOS
       TYPE(BIEF_OBJ), INTENT(IN)    :: PATMOS
-      LOGICAL,        INTENT(IN)    :: LISTIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

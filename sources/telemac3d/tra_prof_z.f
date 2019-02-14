@@ -2,7 +2,7 @@
                      DOUBLE PRECISION FUNCTION TRA_PROF_Z
 !                    ************************************
 !
-     &( I , IPOIN2 , IPLAN , ENTET , IOPT , ITRAC )
+     &( I , IPOIN2 , IPLAN , IOPT , ITRAC )
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -38,7 +38,6 @@
 !+   First version.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS PRINTED: NOT USED
 !| I              |-->| NUMBER OF THE LIQUID BOUNDARY
 !| IOPT           |-->| OPTION : 0 : USER DEFINED
 !|                |   | 2 : ROUSE PROFILE FOR SEDIMENT
@@ -59,7 +58,6 @@
 !
       INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT
       INTEGER          , INTENT(IN) :: ITRAC
-      LOGICAL          , INTENT(IN) :: ENTET
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -71,9 +69,9 @@
 !
       IF(IOPT.EQ.0) THEN
 !
-        WRITE(LU,*) 'USER DEFINE PROFILE MISSING IN TRA_PROF_Z'
-        CALL PLANTE(1)
-        STOP
+        ! USER DEFINED
+        CALL USER_TRA_PROF_Z
+     &( TRA_PROF_Z, I , IPOIN2 , IPLAN , IOPT , ITRAC )
 !
       ELSEIF(IOPT.EQ.2) THEN
 !

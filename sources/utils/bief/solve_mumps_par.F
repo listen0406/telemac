@@ -2,8 +2,8 @@
                        SUBROUTINE SOLVE_MUMPS_PAR
 !                      **************************
 !
-     &(NPOIN,NSEGB,GLOSEG,MAXSEG,DA,XA,XINC,RHS,INFOGR,TYPEXT,KNOLG,
-     & NPOIN_TOT,IPID)
+     &(NPOIN,NSEGB,GLOSEG,MAXSEG,DA,XA,XINC,RHS,TYPEXT,KNOLG,
+     & NPOIN_TOT)
 !
 !***********************************************************************
 !  BIEF VERSION 7.1
@@ -41,8 +41,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN,NSEGB,MAXSEG,NPOIN_TOT
-      INTEGER, INTENT(IN)             :: IPID,GLOSEG(MAXSEG,2)
-      LOGICAL, INTENT(IN)             :: INFOGR
+      INTEGER, INTENT(IN)             :: GLOSEG(MAXSEG,2)
       DOUBLE PRECISION, INTENT(INOUT) :: XA(*),RHS(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: XINC(NPOIN),DA(NPOIN)
       CHARACTER(LEN=1), INTENT(IN)    :: TYPEXT

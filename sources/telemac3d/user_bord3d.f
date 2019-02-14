@@ -176,7 +176,7 @@
 !          IF(VERPROVEL(IFRLIQ).NE.1) THEN
 !!            STEP PROFILE
 !!            PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-!!     &                       NP,INFOGR,VERPROVEL(IFRLIQ))
+!!     &                       NP,VERPROVEL(IFRLIQ))
 !            DZ=2.D0*H_MF/DBLE(NPLAN-1.D0)
 !
 !            IF(NP.GT.(NPLAN+1)/2) THEN
@@ -214,7 +214,7 @@
 !!
 !!          IF(VERPROVEL(IFRLIQ).NE.1) THEN
 !!            PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-!!     &                       NP,INFOGR,VERPROVEL(IFRLIQ))
+!!     &                       NP,VERPROVEL(IFRLIQ))
 !!            UBORL%R(IJK) = UBORL%R(IJK)*PROFZ
 !!            VBORL%R(IJK) = VBORL%R(IJK)*PROFZ
 !!         U AND V INITIALISED WITH PRESCRIBED VALUES (FOR DEBIMP3D)
@@ -243,7 +243,7 @@
 !          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
 !          IF(YADEB(IFRLIQ).EQ.1) THEN
 !            CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
-!     &                     UBORL%R,VBORL%R,WBORL%R,
+!     &                     UBORL%R,VBORL%R,
 !     &                     U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
 !     &                     NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
 !     &                     MESH3D,EQUA,IELM2V,SVIDE,MASKTR,

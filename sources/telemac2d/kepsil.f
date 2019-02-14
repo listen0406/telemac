@@ -105,7 +105,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D, ONLY : AM2,H,MAXADV,
      & HPROP,ZCONV,SOLSYS,MASKTR,NCO_DIST,NSP_DIST,OPTADV_KE,
-     & SMH,UNSV2D,V2DPAR,VOLU2D,TB2,VISC_S,DM1,OPTSOU,FLBOR,FLBORTRA
+     & SMH,UNSV2D,V2DPAR,VOLU2D,TB2,DM1,OPTSOU,FLBOR,FLBORTRA
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -291,15 +291,13 @@
 !       FLBORTRA IS MEANT FOR THE TRACERS BUT ALWAYS EXISTS (THERE IS ONE FOR
 !       ALL TRACERS, SO IT CAN BE USED HERE).
 !
-!                              FSCEXP  DIFT    CONV
-        CALL CVTRVF(AKTILD,AKN,SMK  ,.FALSE.,.TRUE.,H,HN,HPROP,
+!                              FSCEXP
+        CALL CVTRVF(AKTILD,AKN,SMK  ,H,HN,HPROP,
      &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
-!                                            SMI YASMI
-     &              VISC,VISC_S,SMK,SMH,YASMH,S,.FALSE.,
-!                                                          BILAN
-     &              KBOR,MASKTR,MESH,AGGLOK,TE1,DT,INFOKE,.FALSE.,
-!                   OPDTRA
-     &              1     ,MSK,MASKEL,S,MASSK,OPTSOU,
+!                                SMI YASMI
+     &              SMK,SMH,YASMH,S,.FALSE.,
+     &              KBOR,MASKTR,MESH,AGGLOK,DT,INFOKE,
+     &              MSK,MASKEL,S,MASSK,OPTSOU,
 !                                                          YAFLBOR
      &              LIMKEP(1,1),KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
@@ -308,14 +306,12 @@
      &              NCO_DIST,NSP_DIST,
      &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
      &              FLULIMEBE%R,SLVK)
-        CALL CVTRVF(EPTILD,EPN,SME  ,.FALSE.,.TRUE.,H,HN,HPROP,
+        CALL CVTRVF(EPTILD,EPN,SME  ,H,HN,HPROP,
      &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
-!                                            SMI YASMI
-     &              VISC,VISC_S,SME,SMH,YASMH,S,.FALSE.,
-!                                                          BILAN
-     &              EBOR,MASKTR,MESH,AGGLOE,TE1,DT,INFOKE,.FALSE.,
-!                   OPDTRA
-     &              1     ,MSK,MASKEL,S,MASSE,OPTSOU,
+!                                SMI YASMI
+     &              SME,SMH,YASMH,S,.FALSE.,
+     &              EBOR,MASKTR,MESH,AGGLOE,DT,INFOKE,
+     &              MSK,MASKEL,S,MASSE,OPTSOU,
 !                                                          YAFLBOR
      &              LIMKEP(1,2),KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
@@ -357,23 +353,22 @@
             STOP
           ENDIF
           CALL CVTRVF_NERD_2(AKTILD,AKN,SMK,EPTILD,EPN,SME,
-     &        .FALSE.,.TRUE.,
-     &        H,HN,HPROP,UCONV,VCONV,S,S,1,S,S,SMK,SME,S,
+     &        H,HN,HPROP,UCONV,VCONV,S,S,1,SMK,SME,S,
      &        .FALSE.,S,S,.FALSE.,KBOR,EBOR,MASKTR,MESH,
      &        TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
      &        TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
-     &        TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,
+     &        TB%ADR(19)%P,TB%ADR(20)%P,
      &        TB%ADR(22)%P,
-     &        AGGLOK,TE1,DT,INFOKE,.FALSE.,1,MSK,MASKEL,S,C,1,
+     &        DT,INFOKE,MSK,MASKEL,1,
      &        LIMKEP(1,1),LIMKEP(1,2),
 !                                         YAFLBOR
      &        KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
-     &        V2DPAR,UNSV2D,IOPT,TB%ADR(11)%P,TB%ADR(12)%P,MASKPT,
+     &        UNSV2D,IOPT,TB%ADR(11)%P,TB%ADR(12)%P,
      &        MESH%GLOSEG%I(       1:  DIMGLO),
      &        MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
 !                                              PLUIE
      &        MESH%NBOR%I,
-     &        FLULIM%R,YAFLULIM,.FALSE.,S,0.D0,0.D0,MAXADV)
+     &        .FALSE.,S,0.D0,0.D0,MAXADV)
 !
         ELSE
 !         SCHEME 15 HAS NOT BEEN DONE FOR 2 VARIABLES, SO 2 CALLS...

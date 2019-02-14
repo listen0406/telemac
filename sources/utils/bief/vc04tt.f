@@ -2,7 +2,7 @@
                      SUBROUTINE VC04TT
 !                    *****************
 !
-     &(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,X,Y,Z,
+     &(XMUL,SU,SV,SW,U,V,W,F,H,X,Y,Z,
      & IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NELMAX,W1,W2,W3,W4,FORMUL,SPECAD,
      & NPOIN2,NELEM2)
 !
@@ -101,8 +101,8 @@
 !
 !     STRUCTURES AND THERE REAL DATA
 !
-      TYPE(BIEF_OBJ),   INTENT(IN) :: SU,SV,SW,SF,SG,SH
-      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*),G(*)
+      TYPE(BIEF_OBJ),   INTENT(IN) :: SU,SV,SW
+      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*)
       DOUBLE PRECISION, INTENT(IN) :: H(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

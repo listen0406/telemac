@@ -2,8 +2,8 @@
                      SUBROUTINE SOURCE_ICOVER
 !                    ************************
      &( NPOIN,FU,FV, H,U,V,ZF,
-     &  T1,T2,T3,S,MESH,MSK,MASKEL,UNSV2D,
-     &  GRAV,KARMAN,CHESTR,CF,WX,WY,RAIN,PATMOS,DT,AT )
+     &  T1,T2,T3,S,MESH,MSK,UNSV2D,
+     &  GRAV,KARMAN,CHESTR,PATMOS,DT,AT )
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -28,7 +28,6 @@
 !| GRAV       |-->| GRAVITY
 !| WINDX      |<->| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY      |<->| SECOND COMPONENT OF WIND VELOCITY
-!| RAIN       |<->| BIEF_OBJ STRUCTURE WITH RAIN OR EVAPORATION
 !| DT         |-->| TIME STEP
 !| AT         |-->| TIME IN SECONDS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -52,11 +51,11 @@
       INTEGER,          INTENT(IN)    :: NPOIN
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1,T2,T3
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: MASKEL,S, UNSV2D
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: S, UNSV2D
       LOGICAL,          INTENT(IN)    :: MSK
       DOUBLE PRECISION, INTENT(IN)    :: DT,AT,GRAV,KARMAN
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: FU,FV, CF,PATMOS
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR,WX,WY,RAIN, H,U,V, ZF
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: FU,FV, PATMOS
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR, H,U,V, ZF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

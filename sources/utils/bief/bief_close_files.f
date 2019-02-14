@@ -2,7 +2,7 @@
                      SUBROUTINE BIEF_CLOSE_FILES
 !                    ***************************
 !
-     &(CODE,FILES,NFILES,PEXIT)
+     &(FILES,NFILES,PEXIT)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -33,7 +33,6 @@
 !+       Modification to comply with the hermes module
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| THE CALLING PROGRAM
 !| FILES          |-->| ARRAY OF BIEF_FILE STRUCTURES
 !| NFILES         |-->| TOTAL NUMBER OF FILES
 !| PEXIT          |-->| LOGICAL, IF YES, P_EXIT WILL BE CALLED
@@ -51,7 +50,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(IN)     :: NFILES
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
       LOGICAL, INTENT(IN)               :: PEXIT
       TYPE(BIEF_FILE)   , INTENT(INOUT) :: FILES(NFILES)
 !

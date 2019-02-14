@@ -2,7 +2,7 @@
                      SUBROUTINE FLUSRC
 !                    *****************
 !
-     &(IEL1,IEL2,ISEGIN,VNOIN,W,FLUSCE,X,Y,AIRS,NPOIN,NSEG,ZF,EPS,G)
+     &(IEL1,IEL2,ISEGIN,VNOIN,W,FLUSCE,X,Y,NPOIN,NSEG,ZF,EPS,G)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -28,7 +28,6 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AIRS           |-->| AREA OF THE CELLS.
 !| EPS            |-->| TOLERANCE
 !| FLUSCE         |<->| SOURCE FLUXES
 !| G              |-->| GRAVITY
@@ -53,7 +52,7 @@
 !
       INTEGER, INTENT(IN)             :: NPOIN,NSEG,ISEGIN,IEL1,IEL2
       DOUBLE PRECISION, INTENT(IN)    :: G,EPS,VNOIN(3,NSEG),ZF(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: AIRS(NPOIN),X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUSCE(3,NPOIN)
 !

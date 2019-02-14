@@ -2,7 +2,7 @@
                      SUBROUTINE LECDON_KHIONE
 !                    ************************
 !
-     & (FILE_DESC,PATH,NCAR,CODE)
+     & (FILE_DESC,PATH,NCAR)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                              02/11/2016
@@ -17,7 +17,6 @@
 !+        Initial developments
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| NAME OF CALLING PROGRAMME
 !| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
 !|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
 !| NCAR           |-->| LENGTH OF PATH
@@ -32,7 +31,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
@@ -137,7 +135,7 @@
 !     RETRIEVES FILE NUMBERS FROM KHIONE FORTRAN PARAMETERS
 !
 !     DECODES 'SUBMIT' CHAINS
-      CALL READ_SUBMIT(ICE_FILES,MAXLU_ICE,CODE,FILE_DESC,300)
+      CALL READ_SUBMIT(ICE_FILES,MAXLU_ICE,FILE_DESC,300)
 !
 !     AT THIS LEVEL LOGICAL UNITS ARE EQUAL TO THE FILE NUMBER
       DO I=1,MAXLU_ICE

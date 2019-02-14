@@ -2,7 +2,7 @@
                      SUBROUTINE SUMVER
 !                    *****************
 !
-     &(FINT,F,NPOIN2,NPLAN,NPTFR)
+     &(FINT,F,NPLAN,NPTFR)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -34,7 +34,6 @@
 !| F              |-->| VARIABLES TO AVERAGE
 !| FINT           |<->| MEAN VARIABLE
 !| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS PER HORIZONTAL PLANE
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -43,7 +42,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPOIN2,NPLAN,NPTFR
+      INTEGER, INTENT(IN) :: NPLAN,NPTFR
       DOUBLE PRECISION, INTENT(INOUT) :: FINT(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPTFR,NPLAN)
 !

@@ -2,7 +2,7 @@
                      SUBROUTINE FLUXE
 !                    ****************
 !
-     &(HJ,UJ,VJ,HI,UI,VI,XN,YN,RNORM,G,FLULOC)
+     &(HJ,UJ,VJ,HI,UI,VI,XN,YN,G,FLULOC)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -34,7 +34,6 @@
 !| G              |-->| GRAVITY
 !| HI             |-->| WATER DEPTH OF NODE I
 !| HJ             |-->| WATER DEPTH OF NODE J
-!| RNORM          |---|  ???? NOT USED
 !| UI             |-->| VELOCITY X-COMPONENT OF NODE I
 !| UJ             |-->| VELOCITY X-COMPONENT OF NODE J
 !| VI             |-->| VELOCITY Y-COMPONENT OF NODE I
@@ -48,7 +47,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(INOUT) :: FLULOC(3)
-      DOUBLE PRECISION, INTENT(IN) :: G,HI,HJ,UI,UJ,VI,VJ,RNORM
+      DOUBLE PRECISION, INTENT(IN) :: G,HI,HJ,UI,UJ,VI,VJ
       DOUBLE PRECISION, INTENT(IN) :: XN,YN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

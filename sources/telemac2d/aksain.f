@@ -1,7 +1,7 @@
 !                    *****************
                      SUBROUTINE AKSAIN
 !                    *****************
-     &(VISCSA,NPOIN,NUMIN,PROPNU)
+     &(VISCSA,NPOIN,NUMIN)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                   31/08/2015
@@ -17,11 +17,10 @@
 !history A BOURGOIN
 !+       29/07/2017
 !+        V7p2
-!         improvements 
+!         improvements
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NUMIN          |-->| MINIMUM VISCSA IF CLIPPING
-!| PROPNU         |-->| KINEMATIC VISCOSITY
 !| VISCSA         |-->| SPALART-ALLMARAS VISCOSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
@@ -34,7 +33,7 @@
 !
       INTEGER         ,INTENT(IN   ) :: NPOIN
       DOUBLE PRECISION,INTENT(INOUT) :: VISCSA(NPOIN)
-      DOUBLE PRECISION,INTENT(IN   ) :: NUMIN,PROPNU
+      DOUBLE PRECISION,INTENT(IN   ) :: NUMIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

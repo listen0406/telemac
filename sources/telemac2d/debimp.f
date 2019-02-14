@@ -2,8 +2,7 @@
                      SUBROUTINE DEBIMP
 !                    *****************
 !
-     &(Q,UBOR,VBOR,U,V,H,NUMLIQ,IFRLIQ,WORK1,WORK2,NPTFR,MASK,MESH,
-     & KP1BOR,EQUA)
+     &(Q,UBOR,VBOR,U,V,H,NUMLIQ,IFRLIQ,WORK1,WORK2,NPTFR,MASK,MESH)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                   19/03/2014
@@ -54,7 +53,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFRLIQ         |-->| RANK OF LIQUID BOUNDARY
-!| KP1BOR         |-->| GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
 !| MASK           |-->| BLOCK OF MASKS FOR BOUNDARY CONDITIONS
 !| MESH           |-->| MESH STRUCTURE
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
@@ -78,8 +76,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPTFR,IFRLIQ
-      INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR),KP1BOR(NPTFR,2)
-      CHARACTER(LEN=20), INTENT(IN)   :: EQUA
+      INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: UBOR(NPTFR),VBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: MASK(*),Q
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH

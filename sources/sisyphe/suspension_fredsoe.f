@@ -2,7 +2,7 @@
                      SUBROUTINE SUSPENSION_FREDSOE
 !                    *****************************
 !
-     &(DM,TAUP,NPOIN,GRAV,XMVE,XMVS,ZERO,AC,CSTAEQ)
+     &(DM,TAUP,NPOIN,GRAV,XMVE,XMVS,AC,CSTAEQ)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -59,7 +59,6 @@
 !| TAUP           |-->| CRITICAL SHEAR STRESS
 !| XMVE           |-->| FLUID DENSITY
 !| XMVS           |-->| WATER DENSITY
-!| ZERO           |-->| ZERO
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE,EX_SUSPENSION_FREDSOE => SUSPENSION_FREDSOE
@@ -73,7 +72,7 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    ::  TAUP
       INTEGER,          INTENT(IN)    :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: GRAV, XMVE, XMVS
-      DOUBLE PRECISION, INTENT(IN)    :: ZERO,AC,DM
+      DOUBLE PRECISION, INTENT(IN)    :: AC,DM
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSTAEQ
 
 

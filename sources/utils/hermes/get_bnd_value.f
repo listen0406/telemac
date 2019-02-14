@@ -4,7 +4,7 @@
 !
      &(FFORMAT,FID,TYP_BND_ELEM,NELEBD,LIHBOR,LIUBOR,
      & LIVBOR,HBOR,UBOR,VBOR,CHBORD,TRAC,
-     & LITBOR,TBOR,ATBOR,BTBOR,NPTFR,NBOR, IERR)
+     & LITBOR,TBOR,ATBOR,BTBOR,NPTFR,IERR)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -35,7 +35,6 @@
 !| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
 !| ATBOR,BTBOR    |<--| THERMAL EXCHANGE COEFFICIENTS.
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NBOR           |-->| BOUNDARY TO GLOBAL NUMBERING ARRAY
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -59,7 +58,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TBOR(*),ATBOR(*)
       DOUBLE PRECISION, INTENT(INOUT) :: BTBOR(*)
       LOGICAL,          INTENT(IN)    :: TRAC
-      INTEGER,          INTENT(IN)    :: NBOR(NPTFR)
       INTEGER,          INTENT(OUT)   :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -78,7 +76,7 @@
         CASE ('MED    ')
           CALL GET_BND_VALUE_MED(FID,TYP_BND_ELEM,NELEBD,LIHBOR,
      &                           LIUBOR,LIVBOR,TRAC,LITBOR,
-     &                           NPTFR,NBOR,IERR)
+     &                           NPTFR,IERR)
           DO I=1,NPTFR
             HBOR(I) = 0.D0
             UBOR(I) = 0.D0

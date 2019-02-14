@@ -2,10 +2,10 @@
                      SUBROUTINE SED3D
 !                    ****************
 !
-     &(S3D_MASBED, S3D_MASBED0, S3D_MASDEP,WC,TA,S3D_EPAI,
-     & S3D_HDEP,S3D_CONC,S3D_FLUER,S3D_FLUDP,TRA02,
-     & NELEM2,NPOIN2,NPOIN3,S3D_NPFMAX,S3D_NCOUCH,
-     & NPF,AT,S3D_TASSE,S3D_GIBSON,S3D_RHOS,VOLU2D,
+     &(S3D_MASBED, S3D_MASBED0, S3D_MASDEP,S3D_EPAI,
+     & S3D_CONC,TRA02,
+     & NPOIN2,S3D_NCOUCH,
+     & AT,VOLU2D,
      & S3D_CFDEP,S3D_EPAICO,S3D_EPAINCO,S3D_MIXTE)
 !
 !***********************************************************************
@@ -54,10 +54,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NPF            |-->| NUMBER OF POINTS OF THE BOTTOM ON ONE VERTICAL
 !| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| S3D_CFDEP      |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
 !| S3D_CONC       |-->| CONCENTRATION OF MUD BED LAYER
 !|                |   | (MULTILAYER MODEL)
@@ -65,24 +62,14 @@
 !|                |   | (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ TOTAL BED THICKNESS)
 !| S3D_EPAICO     |-->| THICKNESS OF COHESIVE SUB-LAYER
 !| S3D_EPAINCO    |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
-!| S3D_FLUDP      |-->| DEPOSITION FLUX AT EACH 2D POINT
-!| S3D_FLUER      |-->| EROSION FLUX AT EACH 2D POINT
-!| S3D_GIBSON     |-->| LOGICAL FOR S3D_GIBSONSETTLING MODEL
-!| S3D_HDEP       |---| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
 !| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| S3D_MASBED     |<->| MASS OF BED
 !| S3D_MASBED0    |-->| INITIAL MASS OF BED
 !| S3D_MASDEP     |<->| TOTAL DEPOSITED MASS
 !| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
 !|                |   | (MULTILAYER S3D_GIBSONSETTLING MODEL)
-!| S3D_NPFMAX     |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES THAT
-!|                |   | DISCRETISE MUD BED
-!| S3D_RHOS       |-->| SEDIMENT DENSITY
-!| S3D_TASSE      |-->| MULTILAYER SETTLING MODEL LOGICAL
-!| TA             |-->| TRACERS
 !| TRA02          |<->| WORK ARRAY (RESULT)
 !| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS IN 2D
-!| WC             |-->| SETTLING VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -92,24 +79,20 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: S3D_NPFMAX,S3D_NCOUCH,NELEM2,NPOIN2,NPOIN3
-      INTEGER, INTENT(IN) :: NPF(NPOIN2)
+      INTEGER, INTENT(IN) :: S3D_NCOUCH,NPOIN2
 !
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_MASBED,S3D_MASDEP
-      DOUBLE PRECISION, INTENT(IN) :: WC(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3),VOLU2D(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: VOLU2D(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: S3D_EPAI(NPOIN2,S3D_NCOUCH)
       DOUBLE PRECISION, INTENT(IN) :: S3D_EPAICO(*), S3D_EPAINCO(*)
-      DOUBLE PRECISION, INTENT(IN) :: S3D_HDEP(NPOIN2),S3D_FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: S3D_FLUDP(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: S3D_CONC(NPOIN2,S3D_NCOUCH)
 !
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN2)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: AT,S3D_RHOS,S3D_CFDEP
+      DOUBLE PRECISION, INTENT(IN)    :: AT,S3D_CFDEP
       DOUBLE PRECISION, INTENT(IN)    :: S3D_MASBED0
 !
-      LOGICAL, INTENT(IN)             :: S3D_TASSE,S3D_GIBSON,S3D_MIXTE
+      LOGICAL, INTENT(IN)             :: S3D_MIXTE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -168,9 +151,8 @@
 !
 !=======================================================================
 !
-      CALL MASSED(S3D_MASBED,S3D_EPAI,S3D_CONC,S3D_HDEP,TRA02,NPOIN2,
-     &            S3D_NPFMAX,S3D_NCOUCH,NPF,S3D_TASSE,S3D_GIBSON,
-     &            S3D_RHOS,
+      CALL MASSED(S3D_MASBED,S3D_EPAI,S3D_CONC,TRA02,NPOIN2,
+     &            S3D_NCOUCH,
      &            VOLU2D,S3D_CFDEP,S3D_EPAICO,S3D_EPAINCO,S3D_MIXTE)
 !
 !=======================================================================

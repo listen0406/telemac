@@ -3,7 +3,7 @@
 !                    *********************
 !
      &(SEM3D,OP,T2,T3,BFBORL,BFBORF,BFBORS,NPOIN2,NPOIN3,MESH2D,
-     & MESH3D,IELM3,IELM2H,IELM2V,SV,MSK,MASKBR,MASKEL,IPBOT,SIGMAG,
+     & MESH3D,IELM2H,IELM2V,SV,MSK,MASKBR,MASKEL,IPBOT,SIGMAG,
      & OPTBAN,NPLAN)
 !
 !***********************************************************************
@@ -52,7 +52,6 @@
 !|                |---| NU*DF/DN = AFBORS*U + BFBORS
 !| IELM2H         |-->| DISCRETISATION TYPE FOR 2D HORIZONTAL MESH
 !| IELM2V         |-->| DISCRETISATION TYPE FOR 2D VERTICAL MESH
-!| IELM3          |-->| TYPE OF ELEMENT IN 3D
 !| IPBOT          |-->| IPBOT(I)+1 IS THE FIRST FREE PLANE ABOVE
 !|                |   | 2D POINT I.
 !| MASKBR         |<->| 3D MASK ON LATERAL BOUNDARIES
@@ -86,7 +85,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T3,T2
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D,MESH3D
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,OPTBAN
-      INTEGER, INTENT(IN)             :: IELM2H,IELM2V,IELM3,NPLAN
+      INTEGER, INTENT(IN)             :: IELM2H,IELM2V,NPLAN
       INTEGER, INTENT(IN)             :: IPBOT(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SEM3D
       LOGICAL, INTENT(IN)             :: MSK,SIGMAG

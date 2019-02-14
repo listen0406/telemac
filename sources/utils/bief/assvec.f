@@ -2,7 +2,7 @@
                      SUBROUTINE ASSVEC
 !                    *****************
 !
-     &(X, IKLE,NPOIN,NELEM,NELMAX,IELM,W,INIT,LV,MSK,MASKEL,NDP,ERRX)
+     &(X, IKLE,NPOIN,NELEM,NELMAX,W,INIT,LV,MSK,MASKEL,NDP,ERRX)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -34,7 +34,6 @@
 !+      COMPENSATED ASSEMBLY (MODASS=3)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| ELEMENT TYPE
 !| IKLE           |-->| CONNECTIVITY TABLE
 !| INIT           |-->| LOGICAL : IF TRUE X IS INITIALISED TO 0.
 !| LV             |-->| VECTOR LENGTH OF THE COMPUTER
@@ -47,7 +46,7 @@
 !| NPOIN          |-->| NUMBER OF POINTS IN X
 !| W              |-->| WORK ARRAY WITH A NON ASSEMBLED FORM OF THE
 !|                |   | RESULT
-!|                |   | W HAS DIMENSION NELMAX * NDP(IELM)
+!|                |   | W HAS DIMENSION NELMAX * NDP
 !|                |   | NDP IS THE NUMBER OF POINTS IN THE ELEMENT
 !| X              |<->| ASSEMBLED VECTOR
 !| ERRX           |<->| ERRORS OF ASSEMBLED VECTOR
@@ -62,7 +61,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(INOUT) :: X(*)
-      INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPOIN,IELM,LV,NDP
+      INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPOIN,LV,NDP
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,NDP)
       DOUBLE PRECISION, INTENT(IN)    :: W(NELMAX,NDP),MASKEL(*)
       LOGICAL         , INTENT(IN)    :: INIT,MSK

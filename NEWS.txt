@@ -5,9 +5,95 @@ Trunk
   All user fortran have been replace (except telemac2d/bord.f and sisyphe/conlit.f)
   by the same function prefixed with user_ by default they are empty (no code).
   You can still use the old ones but all the examples have been updated.
+  Correspondance:
+  ARTEMIS:
+    art_corfon -> user_art_corfon.f
+    borh.F -> user_borh.f
+    condih.f -> user_condih_particular.f
+             -> user_condih.f
+    fwspec.f -> user_fwspec.f
+    utimp_art.f -> user_utimp_art.f
+  TELEMAC2D:
+    analytical_solution.f -> user_analytical_solution.f
+    bord.f -> user_bord.f
+    condin.f -> user_condin.f
+             -> user_condin_h.f
+             -> user_condin_trac.f
+             -> user_condin_uv.f
+    corfon.f -> user_corfon.f
+    corpor.f -> user_corpor.f
+    corstr.f -> user_corstr.f
+    debsce.f -> user_debsce.f
+    def_zones.f -> user_def_zones.f
+    flot.f -> user_flot.f
+    href.f -> user_href.f
+    lagran.f -> user_lagran.f
+    maskob.f -> user_maskob.f
+    mesures.f -> user_mesures.f
+    nomvar_telemac2d.f -> user_nomvar_telemac2d.f
+    preres_telemac2d.f -> user_preres_telemac2d.f
+    q.f -> user_q.f
+    sl.f -> user_sl.f
+    source_telemac2d.f -> user_source_telemac2d.f
+    trsce.f -> user_trsce.f
+    utimp_telemac2d.f -> user_utimp_telemac2d.f
+    vit.f -> user_vit.f
+    vusce.f -> user_vusce.f
+    vvsce.f -> user_vvsce.f
+  SISYPHE:
+    cgl.f -> user_cgl.f
+    condim_sisyphe.f -> user_condim_sisyphe.f
+    conlit.f -> user_conlit.f
+    cvsp_db.f -> user_cvsp_db.f
+    init_compo.f -> user_init_compo.f
+    init_compo_coh.f -> user_init_compo_coh.f
+    maskab.f -> user_maskab.f
+    mean_grain_size.f -> user_mean_grain_size.f
+    noerod.f -> user_noerod.f
+    predes.f -> user_predes.f
+    qgl.f -> user_qgl.f
+    qsform.f -> user_qsform.f
+  TELEMAC3D:
+    bord3d.f -> user_bord3d.f
+    condi3d_h.f -> user_condi3d_h.f
+    condi3d_kep.f -> user_condi3d_kep.f
+    condi3d_p.f -> user_condi3d_p.f
+    condi3d_trac.f -> user_condi3d_trac.f
+    condi3d_uvw.f -> user_condi3d_uvw.f
+    driuti.f -> user_driuti.f
+    flot3d.f -> user_flot3d.f
+    impsed.f -> user_impsed.f
+    kepini.f -> user_kepini.f
+    limi3d.f -> user_limi3d.f
+    mesh_transf.f -> user_mesh_transf.f
+    preres_telemac3d.f -> user_preres_telemac3d.f
+    q3.f -> user_q3.f
+    sl3.f -> user_sl3.f
+    source.f -> user_source.f
+    t3d_debsce.f -> user_t3d_debsce.f
+    t3d_corfon.f -> user_t3d_corfon.f
+    t3d_trsce.f -> user_t3d_trsce.f
+    tr3.f -> user_tr3.f
+    tra_prof_z.f -> user_tra_prof_z.f
+    utimp.f -> user_utimp.f
+    vel_prof_z -> suer_vel_prof_z.f
+    vit3.f -> user_vit3.f
+  TOMAWAC:
+    anacos.f -> user_anacos.f
+    anamar.f -> user_anamar.f
+    anaven.f -> user_anaven.f
+    couuti.f -> user_current.f
+    dump2d.f -> user_dump2d.f
+    limwac.f -> user_limwac.f
+    maruti.f -> user_tide.f
+    tom_corfon.f -> user_tom_corfon.f
+    venuti.f -> user_wind.f
+  BIEF
+    corlat.f -> user_corlat.f
+    corrxy.f -> user_corrxy.f
+    strche -> user_strche.f
 
-
-Release V8P0R0 (Unreleased)
+Release V8P0R0 (19/12/2018)
 ===========================
 
 - Python3: Adding handling of MED format in vvytel now xml can handle both

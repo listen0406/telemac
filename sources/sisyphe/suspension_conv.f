@@ -2,8 +2,8 @@
                      SUBROUTINE SUSPENSION_CONV
 !                    **************************
 !
-     &(TOB,XMVE,KSR,NPOIN,ZREF,U2D,V2D,HN,HMIN,
-     & UCONV,VCONV,KARMAN,ZERO,XWC,T1,ALPHA,RESOL,GLOSEG1,GLOSEG2,NSEG,
+     &(TOB,XMVE,KSR,NPOIN,ZREF,U2D,V2D,HN,
+     & UCONV,VCONV,KARMAN,ZERO,XWC,ALPHA,RESOL,GLOSEG1,GLOSEG2,NSEG,
      & FLULIM,YAFLULIM,SOLSYS_SIS,SOLSYS,UCONV_TEL,VCONV_TEL)
 !
 !***********************************************************************
@@ -42,12 +42,10 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALPHA          |<->| RATIO BETWEEN CONVECTION VELOCITY FOR SEDIMENT AND MEAN FLOW  VELOCITY
-!| HMIN           |-->| MINIMUM VALUE OF WATER DEPTH
 !| HN             |-->| WATER DEPTH
 !| KARMAN         |-->| VON KARMAN CONSTANT
 !| KSR            |-->| RIPPLE BED ROUGHNESS
 !| NPOIN          |-->| NUMBER OF POINTS
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
 !| TOB            |-->| BED SHEAR STRESS
 !| U2D            |-->| MEAN FLOW VELOCITY X-DIRECTION
 !| UCONV          |<->| X-COMPONENT ADVECTION FIELD (TELEMAC)
@@ -67,12 +65,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (BIEF_OBJ),  INTENT(IN)    :: HN,U2D,V2D,ZREF,KSR
-      TYPE (BIEF_OBJ),  INTENT(INOUT) :: UCONV,VCONV,T1,ALPHA,FLULIM
+      TYPE (BIEF_OBJ),  INTENT(INOUT) :: UCONV,VCONV,ALPHA,FLULIM
       TYPE (BIEF_OBJ),  INTENT(IN)    :: TOB,UCONV_TEL,VCONV_TEL
       INTEGER,          INTENT(IN)    :: NPOIN,RESOL,NSEG,SOLSYS
       INTEGER,          INTENT(IN)    :: GLOSEG1(NSEG),GLOSEG2(NSEG)
       INTEGER,          INTENT(INOUT) :: SOLSYS_SIS
-      DOUBLE PRECISION, INTENT(IN)    :: ZERO,XWC,HMIN
+      DOUBLE PRECISION, INTENT(IN)    :: ZERO,XWC
       DOUBLE PRECISION, INTENT(IN)    :: KARMAN,XMVE
       LOGICAL, INTENT(INOUT)          :: YAFLULIM
 !

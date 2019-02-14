@@ -40,7 +40,7 @@
      &                                ,MARDAT, MARTIM
      &                                ,ZFCL_C,AVAIL
      &                                ,ZRL
-     &                                ,ZR, NSICLA
+     &                                ,NSICLA
      &                                ,MOFAC, DT, NSOUS, ELAY0
 !
       USE DECLARATIONS_SPECIAL

@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(S3D_IVIDE, S3D_EPAI, S3D_TREST, S3D_CONC, S3D_TEMP  , S3D_HDEP  ,
-     & ZR      , ZF    , X     , Y     , NPOIN2    , NPOIN3    ,
+     & ZR      , ZF    , X     , Y     , NPOIN2    ,
      & NPF     , S3D_NCOUCH, S3D_TASSE, S3D_ITASS, S3D_RHOS  , S3D_XKV ,
      & S3D_CFDEP, S3D_ESOMT, S3D_TOCE, S3D_SEDCO, S3D_CONC_LAYER,
      & S3D_TOCE_LAYER, S3D_ES_LAYER, S3D_SEDNCO, S3D_MIXTE, S3D_EPAICO,
@@ -61,7 +61,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NPF            |<--| NUMBER OF POINTS WITHIN THE BED ALONG THE VERTICAL
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF POINTS IN 3D
 !| S3D_CONC       |<--| CONCENTRATION OF MUD BED LAYER
 !| S3D_CONC_LAYER |-->| INPUT CONCENTRATION OF MUD BED LAYER
 !|                |   | (MULTILAYER MODEL)
@@ -108,7 +107,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,S3D_NCOUCH
+      INTEGER, INTENT(IN)             :: NPOIN2,S3D_NCOUCH
       DOUBLE PRECISION, INTENT(OUT)   :: S3D_IVIDE(*), S3D_CFDEP
 !
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_EPAI(NPOIN2,S3D_NCOUCH)

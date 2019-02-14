@@ -377,7 +377,7 @@
      &                 SHPFLO,SHZFLO,SHZFLO,
      &                 SURDET,DT,IKLE,IFABOR,ELTFLO,ETAFLO,
      &                 FRE,ELTBUF,ISUB,IELM,IELMU,
-     &                 NELEM,NELMAX,NOMB,NPOIN,NPOIN2,NDP,NRK,
+     &                 NELEM,NELMAX,NOMB,NPOIN2,NDP,NRK,
      &                 NPLAN,1,MESH,NFLOT,NPOIN2,SENS,
      &                 BUFF_2D_D,BUFF_1D_D,BUFF_1D_D,FREBUF,SIZEBUF2_D,
      &                 APOST=.TRUE.,ASIGMA=SSIGMA,AALG=ALGAE)
@@ -388,7 +388,7 @@
      &                 SHPFLO,SHZFLO,SHZFLO,
      &                 SURDET,DT,IKLE,IFABOR,ELTFLO,ETAFLO,
      &                 FRE,ELTBUF,ISUB,IELM,IELMU,
-     &                 NELEM,NELMAX,NOMB,NPOIN,NPOIN2,NDP,NRK,
+     &                 NELEM,NELMAX,NOMB,NPOIN2,NDP,NRK,
      &                 NPLAN,1,MESH,NFLOT,NPOIN2,SENS,
      &                 SHPBUF,SHZBUF,SHZBUF,FREBUF,SIZEBUF,
      &                 APOST=.TRUE.,ASIGMA=SSIGMA,AALG=ALGAE)
@@ -399,7 +399,7 @@
      &               DX,DY,DZ,DZ,Z,SHPFLO,SHZFLO,SHZFLO,SURDET,DT,
      &               IKLE,IFABOR,ELTFLO,ETAFLO,
      &               FRE,ELTBUF,ISUB,IELM,IELMU,NELEM,NELMAX,
-     &               NOMB,NPOIN,NPOIN2,NDP,NRK,
+     &               NOMB,NPOIN2,NDP,NRK,
      &               NPLAN,1,MESH,NFLOT,NPOIN2,SENS,
      &               SHPBUF,SHZBUF,SHZBUF,FREBUF,SIZEBUF,
      &               APOST=.TRUE.,ASIGMA=SSIGMA,ASTOCHA=STOCHA,
@@ -466,9 +466,8 @@
 !     SEND THE ALGAE INFORMATION IF IT IS NECESSARY
 !
       IF(NCSIZE.GT.1.AND.ALGAE) THEN
-        CALL SEND_INFO_ALG(XFLOT,YFLOT,ZFLOT,SHPFLO,SHZFLO,ELTFLO,
-     &                 ETAFLO,ISUB,I_A_GL%I,ELTBUF,NDP,NFLOT,NFLOT_MAX,
-     &                 MESH,NPLAN,U_X_AV%R,U_Y_AV%R,U_Z_AV%R,K_AV%R,
+        CALL SEND_INFO_ALG(ISUB,I_A_GL%I,ELTBUF,NFLOT,NFLOT_MAX,
+     &                 U_X_AV%R,U_Y_AV%R,U_Z_AV%R,K_AV%R,
      &                 EPS_AV%R,H_FLU%R,U_X%R,U_Y%R,U_Z%R,V_X%R,V_Y%R,
      &                 V_Z%R,NWIN,MESH%DIM1,PSI)
       ENDIF

@@ -2,7 +2,7 @@
                      SUBROUTINE BEDLOAD_VANRIJN
 !                    **************************
 !
-     &(TETAP,MU, NPOIN, DM, DENS, GRAV, DSTAR, AC, QSC)
+     &(TETAP,NPOIN, DM, DENS, GRAV, DSTAR, AC, QSC)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -44,7 +44,6 @@
 !| DM             |-->| SEDIMENT GRAIN DIAMETER
 !| DSTAR          |-->| NON-DIMENSIONAL DIAMETER
 !| GRAV           |-->| ACCELERATION OF GRAVITY
-!| MU             |<->| CORRECTION FACTOR FOR BED ROUGHNESS
 !| NPOIN          |-->| NUMBER OF POINTS
 !| QSC            |<->| BEDLOAD TRANSPORT RATE
 !| TETAP          |-->| ADIMENSIONAL SKIN FRICTION
@@ -56,7 +55,7 @@
       IMPLICIT NONE
       ! 2/ GLOBAL VARIABLES
       ! -------------------
-      TYPE(BIEF_OBJ),   INTENT(IN)  :: TETAP,MU
+      TYPE(BIEF_OBJ),   INTENT(IN)  :: TETAP
       INTEGER,          INTENT(IN)  :: NPOIN
       DOUBLE PRECISION, INTENT(IN)  :: DM, DENS, GRAV, DSTAR, AC
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC

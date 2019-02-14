@@ -1,7 +1,7 @@
 !                    ***************************
                       SUBROUTINE CALCS2D_THERMIC
 !                    ***************************
-     & (NPOIN,TN,TEXP,HPROP,PATMOS,LISTIN)
+     & (NPOIN,TN,TEXP,HPROP,PATMOS)
 !
 !
 !***********************************************************************
@@ -39,7 +39,6 @@
 !| DT             |-->| TIME STEP
 !| DIMM           |-->| 2D OR 3D
 !| HPROP          |-->| PROPAGATION DEPTH
-!| LISTIN         |-->| LOGICAL FOR LISTING
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
 !| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
@@ -76,7 +75,6 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TEXP
       TYPE(BIEF_OBJ), INTENT(IN)      :: HPROP
       TYPE(BIEF_OBJ), INTENT(IN)      :: PATMOS
-      LOGICAL,        INTENT(IN)      :: LISTIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

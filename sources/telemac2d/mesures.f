@@ -11,8 +11,6 @@
 !brief    READS MEASURED H, U AND V AT TIME AT.
 !+                GIVES THE CORRESPONDING WEIGHTS ALPHA1, ALPHA2 AND ALPHA3.
 !
-!warning  USER SUBROUTINE
-!
 !history  J-M HERVOUET (LNHE)
 !+        17/08/2001
 !+        V5P2
@@ -112,9 +110,7 @@
 !
 !      CASE TO BE IMPLEMENTED BY USER HERE (OTHER FILE FORMAT, ETC.)
 !
-        WRITE(LU,*) 'MEASUREMENTS TO IMPLEMENT IN MESURES'
-        CALL PLANTE(1)
-        STOP
+        CALL USER_MESURES(ITER,TT)
 !
 !-----------------------------------------------------------------------
 !

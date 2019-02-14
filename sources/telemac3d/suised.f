@@ -2,8 +2,8 @@
                      SUBROUTINE SUISED
 !                    *****************
 !
-     &(S3D_EPAI,S3D_HDEP,S3D_CONC,ZR,ZF,T2,NPOIN2,S3D_NCOUCH,S3D_ITASS,
-     & NSUIS,FFORMAT,PRIVE)
+     &(S3D_EPAI,S3D_HDEP,ZR,ZF,T2,NPOIN2,S3D_NCOUCH,S3D_ITASS,
+     & NSUIS,FFORMAT)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -61,8 +61,6 @@
 !| NPOIN2         |-->| NUMBER OF 2D POINTS
 !| NSUIS          |-->| LOGICAL UNIT NUMBER OF THE PREVIOUS SEDIMENT
 !|                |   | COMPUTATION FILE
-!| S3D_CONC       |<->| CONCENTRATION OF MUD BED LAYER
-!|                |   | (MULTILAYER MODEL)
 !| S3D_EPAI       |<->| THICKNESS OF SOLID BED LAYER
 !| S3D_HDEP       |<->| TOTAL THICKNESS OF MUD DEPOSIT
 !| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
@@ -79,12 +77,11 @@
 !
 !----------------------------------------------------------------------
 !
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T2, PRIVE
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T2
       INTEGER, INTENT(IN)             :: NPOIN2,S3D_NCOUCH
       INTEGER, INTENT(IN)             :: S3D_ITASS, NSUIS
 !
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_EPAI(NPOIN2,S3D_NCOUCH)
-      DOUBLE PRECISION, INTENT(INOUT) :: S3D_CONC(NPOIN2,S3D_NCOUCH)
       DOUBLE PRECISION, INTENT(OUT)   :: ZR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: S3D_HDEP(NPOIN2)

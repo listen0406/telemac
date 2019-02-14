@@ -2,7 +2,7 @@
                      SUBROUTINE LECDON_WAQTEL
 !                    ************************
 !
-     & (FILE_DESC,PATH,NCAR,CODE)
+     & (FILE_DESC,PATH,NCAR)
 !
 !***********************************************************************
 ! WAQTEL   V7P2
@@ -16,7 +16,6 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| NAME OF CALLING PROGRAMME
 !| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
 !|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
 !| NCAR           |-->| LENGTH OF PATH
@@ -32,7 +31,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ! ARGUMENTS
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
@@ -124,7 +122,7 @@
 !
 !     DECODES 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(WAQ_FILES,MAXLU_WAQ,CODE,FILE_DESC,300)
+      CALL READ_SUBMIT(WAQ_FILES,MAXLU_WAQ,FILE_DESC,300)
 !
 !-----------------------------------------------------------------------
 !

@@ -2,9 +2,9 @@
                      SUBROUTINE CVTRVF
 !                    *****************
 !
-     &(F,FN,FSCEXP,DIFT,CONV,H,HN,HPROP,UCONV,VCONV,DM1,ZCONV,SOLSYS,
-     & VISC,VISC_S,SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
-     & AGGLOH,TE1,DT,ENTET,BILAN,OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,
+     &(F,FN,FSCEXP,H,HN,HPROP,UCONV,VCONV,DM1,ZCONV,SOLSYS,
+     & SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
+     & AGGLOH,DT,ENTET,MSK,MASKEL,S,MASSOU,OPTSOU,
      & LIMTRA,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,VOLU2D,V2DPAR,UNSV2D,IOPT,
      & FLBORTRA,MASKPT,RAIN,PLUIE,TRAIN,OPTADV,TB,FREE,AM2,TB2,
      & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
@@ -102,9 +102,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOH         |-->| MASS-LUMPING IN CONTINUITY EQUATION
-!| BILAN          |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
-!| CONV           |-->| LOGICAL, IF YES THERE IS ADVECTION OF F
-!| DIFT           |-->| LOGICAL, IF YES THERE IS DIFFUSION OF F
 !| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
 !|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
 !| DT             |-->| TIME STEP
@@ -149,7 +146,6 @@
 !|                |   |  2: PREDICTOR-CORRECTOR 1ST ORDER IN TIME
 !|                |   |  3: PREDICTOR-CORRECTOR 2ND ORDER IN TIME
 !|                |   |  4: LOCALLY IMPLICIT PREDICTOR-CORRECTOR
-!| OPDTRA         |-->| OPTION FOR THE DIFFUSION OF TRACERS
 !| OPTSOU         |-->| TYPE OF SOURCES
 !|                |   | 1: NORMAL
 !|                |   | 2: DIRAC
@@ -161,16 +157,11 @@
 !| SOLSYS         |-->| 1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
 !| TB             |<->| BLOCK OF WORK STRUCTURES
 !| TB2            |<->| SECOND BLOCK OF AT LEAST 7 WORK STRUCTURES
-!| TE1            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TRAIN          |-->| VALUE OF TRACER IN THE RAIN
 !| UCONV,VCONV    |-->| ADVECTION VELOCITY FIELD
 !| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS, NOT ASSEMBLED IN PARALLEL
 !| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS, ASSEMBLED IN PARALLEL
-!| VISC           |-->| VISCOSITY COEFFICIENTS ALONG X,Y AND Z .
-!|                |   | IF P0 : PER ELEMENT
-!|                |   | IF P1 : PERR POINT
-!| VISC_S         |<->| WORK ARRAY FOR SAVING VISC
 !| YAFLBOR        |-->| IF YES FLBOR IS GIVEN
 !| YAFLULIM       |-->| IF YES FLULIM IS GIVEN
 !| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
@@ -187,15 +178,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: OPDTRA,OPTSOU,KDIR,NPTFR,SOLSYS
+      INTEGER, INTENT(IN)             :: OPTSOU,KDIR,NPTFR,SOLSYS
       INTEGER, INTENT(IN)             :: KDDL,IOPT,OPTADV,FREE
       INTEGER, INTENT(IN)             :: NCO_DIST,NSP_DIST
       INTEGER, INTENT(INOUT)          :: LIMTRA(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: DT,AGGLOH,TRAIN
       DOUBLE PRECISION, INTENT(IN)    :: FLULIM(*)
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU
-      LOGICAL, INTENT(IN)             :: BILAN,CONV,YASMH,YAFLBOR
-      LOGICAL, INTENT(IN)             :: DIFT,MSK,ENTET,YASMI,RAIN
+      LOGICAL, INTENT(IN)             :: YASMH,YAFLBOR
+      LOGICAL, INTENT(IN)             :: MSK,ENTET,YASMI,RAIN
       LOGICAL, INTENT(IN)             :: YAFLULIM,YAFLULIMEBE
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,DM1,ZCONV,MASKPT
       TYPE(BIEF_OBJ), INTENT(IN), TARGET :: H,HN
@@ -203,9 +194,9 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: F,SM,AM2
       TYPE(BIEF_OBJ), INTENT(IN)      :: UCONV,VCONV,FN,SMI,SMH
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FBOR,TB,TB2
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: TE1,FLBORTRA
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLBORTRA
       TYPE(BIEF_OBJ), INTENT(IN)      :: FSCEXP,S,MASKTR
-      TYPE(BIEF_OBJ), INTENT(IN)      :: VISC_S,VISC,PLUIE
+      TYPE(BIEF_OBJ), INTENT(IN)      :: PLUIE
       TYPE(BIEF_MESH)                 :: MESH
       DOUBLE PRECISION, INTENT(IN)    :: FLULIMEBE(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
@@ -550,7 +541,7 @@
 !     OPTCFL=2
 !     IF(OPTADV.NE.1.OR.IOPT1.NE.2) OPTCFL=1
 !
-      CALL CFLVF(DDT,HNP1MT%R,HT%R,FXMAT,FXMATPAR,
+      CALL CFLVF(DDT,HNP1MT%R,FXMAT,FXMATPAR,
 !                                   FLBOR%R(NPOIN)
      &           V2DPAR%R,DT_REMAIN,FXBORPAR%R   ,SMH%R,
      &           YASMH,T8,MESH%NSEG,MESH%NPOIN,MESH%NPTFR,
@@ -643,9 +634,9 @@
 !
       IF(.NOT.LIPS) THEN
 !
-        CALL TRACVF(F,FN,FSCEXP,HT,HNT,FXMAT,FXMATPAR,V2DPAR,
+        CALL TRACVF(F,FSCEXP,FXMAT,FXMATPAR,
      &              VOLU2D,UNSV2D,
-     &              DDT,FLBOUND,FBOR,SMH,YASMH,T1,T2,T4,HNP1MT,T6,
+     &              DDT,FLBOUND,FBOR,SMH,YASMH,T1,T2,T4,HNP1MT,
      &              FXBORPAR,T8,
      &              MESH,LIMTRA,KDIR,KDDL,OPTSOU,IOPT2,FLBORTRA,MSK,
      &              DT,RAIN,PLUIE,TRAIN,ADMASS,
@@ -723,23 +714,23 @@
      &                        MESH%ELTSEG%I,MESH%ORISEG%I,
      &                        FXMATPAR,MESH%NSEG,
 !                                                          FN
-     &                        MESH%IKLE%I,IOPT1,MESH%NPOIN,T4,
+     &                        MESH%IKLE%I,MESH%NPOIN,T4,
 !    &                        FI_I               HDFDT
      &                        T8%R,MESH%SURFAC%R,DFDT,TETAF_VAR%R,
 !                                             FN FOR FSTAR
      &                        YAFLULIM,FLULIM,YAFLULIMEBE,
-     &                        FLULIMEBE,T4)
+     &                        FLULIMEBE)
           ELSE
 !           FSTAR REALLY GIVEN
             CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,MESH%NELMAX,
      &                        MESH%ELTSEG%I,MESH%ORISEG%I,
      &                        FXMATPAR,MESH%NSEG,
 !                                                          FN
-     &                        MESH%IKLE%I,IOPT1,MESH%NPOIN,T4,
+     &                        MESH%IKLE%I,MESH%NPOIN,T4,
 !    &                        FI_I               HDFDT
      &                        T8%R,MESH%SURFAC%R,DFDT,TETAF_VAR%R,
 !                                             FSTAR
-     &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,F)
+     &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE)
           ENDIF
 !         NO, WILL GO INTO SM THAT IS NOT ASSEMBLED
 !         IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)
@@ -747,15 +738,15 @@
 !         BUILDING AND SOLVING THE LINEAR SYSTEM (NORMAL OR PREDICTOR)
 !
           CALL TVF_IMP(F%R,T4%R,FXMAT,
-     &                 FXMATPAR,UNSV2D%R,DDT,
-     &                 FLBOUND%R,FXBORPAR%R,HNP1MT%R,
+     &                 FXMATPAR,DDT,
+     &                 FLBOUND%R,HNP1MT%R,
      &                 FBOR%R,SMH%R,YASMH,FSCEXP%R,
      &                 MESH%NSEG,MESH%NPOIN,MESH%NPTFR,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%DIM1,
      &                 MESH%NBOR%I,LIMTRA,KDIR,KDDL,
      &                 OPTSOU,IOPT2,FLBORTRA%R,DDT/DT,MESH,F,
      &                 RAIN,PLUIE%R,TRAIN,TETAF_VAR%R,
-     &                 ENTET,VOLU2D%R,V2DPAR%R,
+     &                 ENTET,VOLU2D%R,
      &                 T6,T8%R,AM2,TB2,SLVPSI,
 !                      PREDICTOR CORRECTOR
      &                 ICOR.EQ.0,ICOR.NE.0,ICOR,NCO_DIST,ADMASS)
@@ -871,7 +862,7 @@
      &             FLBOUND%R,FXBORPAR%R,FBOR%R,SMH%R,YASMH,FSCEXP%R,
      &             MESH%NPOIN,MESH%NPTFR,MESH%NBOR%I,LIMTRA,KDIR,KDDL,
      &             OPTSOU,HNP1MT%R,IOPT2,FLBORTRA%R,DDT/DT,RAIN,
-     &             PLUIE%R,TRAIN,T8%R,OPTADV,TETAFCOR,MASS_BAL,ADMASS)
+     &             PLUIE%R,TRAIN,T8%R,TETAFCOR,MASS_BAL,ADMASS)
 !                                FI_I
 !
         ENDDO

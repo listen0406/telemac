@@ -11,13 +11,6 @@
 !brief    SPECIFIES THE BOTTOM FRICTION COEFFICIENT
 !+                IF IT IS VARIABLE IN SPACE.
 !
-!warning  THIS SUBROUTINE IS MERELY AN EXAMPLE;
-!+            MUST BE CODED BY THE USER
-!code
-!+  IN THIS EXAMPLE THE FRICTION COEFFICIENT IS CONSTANT
-!+
-!+     CALL OV('X=C     ', X=FW, C=FWCOEF, DIM1=NPOIN)
-!
 !history  J-M HERVOUET (LNH)
 !+
 !+
@@ -64,9 +57,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!  IN THIS EXAMPLE THE FRICTION COEFFICIENT IS CONSTANT
+!     HERE THE FRICTION COEFFICIENT IS CONSTANT
 !
       CALL OV('X=C     ', X=FW, C=FWCOEF, DIM1=NPOIN)
+!
+      CALL USER_FWSPEC(FW,FWCOEF,X,Y,NPOIN,PRIVE,ZF)
 !
 !-----------------------------------------------------------------------
 !
