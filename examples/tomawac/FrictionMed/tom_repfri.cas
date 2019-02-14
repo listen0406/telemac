@@ -15,7 +15,7 @@ NEXT COMPUTATION = yes
 /
 2D RESULTS FILE = 'r2d_frot_rep.med'
 2D RESULTS FILE FORMAT='MED     '
-PUNCTUAL RESULTS FILE = 'frot_rep.spe'
+PUNCTUAL RESULTS FILE = 'spe_frot_rep.med'
 SPECTRUM FILE FORMAT='MED     '
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES

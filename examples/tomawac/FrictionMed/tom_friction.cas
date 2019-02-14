@@ -9,7 +9,7 @@ BOUNDARY CONDITIONS FILE = condlim.bcd
 /
 2D RESULTS FILE = 'r2d_friction.med'
 2D RESULTS FILE FORMAT='MED     '
-PUNCTUAL RESULTS FILE = 'frot.spe'
+PUNCTUAL RESULTS FILE = 'spe_frot.med'
 SPECTRUM FILE FORMAT='MED     '
 /
 GLOBAL RESULT FILE='glob_friction.med'

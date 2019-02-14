@@ -10,7 +10,7 @@ GEOMETRY FILE = 'geo_TW.slf'
 BOUNDARY CONDITIONS FILE = 'geo_TW.cli'
 /
 2D RESULTS FILE = 'r2d_turningwind.slf'
-PUNCTUAL RESULTS FILE = 'turningwind.spe'
+PUNCTUAL RESULTS FILE = 'spe_turningwind.slf'
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------
