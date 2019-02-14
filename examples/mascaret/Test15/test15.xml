@@ -14,19 +14,9 @@
    </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-<!--   <action xref="vnv_1"
-       do="run;cas"
-       code="mascaret" target="rezo.xcas"
-       title="Test15 unsteady subcritical kernel"
-   />
-   <action xref="vnv_2"
-       do="run;cas"
-       code="mascaret" target="rezo_soutirage.xcas"
-       title="Test15 unsteady subcritical kernel"
-   />
-   <action xref="vnv_3"
+   <action xref="vnv_1"
        do="run;cas"
        code="mascaret" target="mascaret.xcas"
        title="Test15 transcritical kernel"
-   /> -->
+   />
 </validation>

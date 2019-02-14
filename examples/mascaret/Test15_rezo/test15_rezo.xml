@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<validation xref="test15" rank="5" >
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="test15" author="C.Coulet" contact="www.opentelemac.org" />
+   </deco>
+   <deco xref="vect">
+      <look colour="jet.xml" />
+   </deco>
+   <deco xref="line">
+      <look colour="k" />
+   </deco>
+
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <action xref="vnv_1"
+       do="run;cas"
+       code="mascaret" target="rezo.xcas"
+       title="Test15 unsteady subcritical kernel"
+   />
+</validation>
