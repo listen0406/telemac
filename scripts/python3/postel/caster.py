@@ -45,11 +45,17 @@ class Caster():
           or 'bmp' in typl.lower():
             self.object.update({what['file']:'image'})
         # ~~> SELAFIN file
-        elif 'SELAFIN' in typl.upper() or 'slf' in typl.lower() \
-             or 'med' in typl.lower():
+        elif 'SELAFIN' in typl.upper() or \
+             'WACLEO' in typl.upper() or \
+             'slf' in typl.lower() or \
+             'med' in typl.lower() or \
+             'spe' in typl.lower():
             slf = CastTelemacFile(what['file'])
             slf.set_kd_tree()
-            slf.set_mpl_tri()
+            # Only doing triangulation if we have triangles...
+            ndp = slf.get_mesh_npoin_per_element()
+            if ndp == 3:
+                slf.set_mpl_tri()
             self.object.update({what['file']:slf})
         elif 'outrefs' in typl.lower():
             self.object.update({what['file']:what['files']})
@@ -106,8 +112,11 @@ class Caster():
                               'function':values[0][0:-1],
                               'values':values[0][-1]})
         # ~~> SELAFIN file
-        elif 'SELAFIN' in typl.upper() or 'slf' in typl.lower() \
-             or 'med' in typl.lower():
+        elif 'SELAFIN' in typl.upper() or \
+             'WACLEO' in typl.upper() or \
+             'slf' in typl.lower() or \
+             'med' in typl.lower() or \
+             'spe' in typl.lower():
             # ~~> 1D time history from 2D or 3D results
             if what['type'].split(':')[1] == 'history':
                 time, values = obj.cast_history_at_points(what["vars"],
@@ -155,6 +164,7 @@ class Caster():
         if 'WACLEO' in typl.upper() or \
            'SELAFIN' in typl.upper() or \
            'slf' in typl.lower() or\
+           'spe' in typl.lower() or\
            'med' in typl.lower():
 
             if what['type'].split(':')[1] == 'v-section':
@@ -487,7 +497,10 @@ class Caster():
         obj = self.object[what['file']]
 
         if 'SELAFIN' in typl.upper() or \
-            'slf' in typl.lower():
+           'WACLEO' in typl.upper() or \
+           'slf' in typl.lower() or \
+           'spe' in typl.lower() or \
+           'med' in typl.lower():
 
             # TODO: range of plans and resample within a 2d and a 3d box.
             if what['type'].split(':')[1] == 'i-surface':

@@ -94,6 +94,10 @@ class HermesFile(object):
             ndim = self.get_mesh_dimension()
             if ndim == 2:
                 self.typ_elem = TRIANGLE
+                # If no triangle it must be quadrangle
+                nelem = self.get_mesh_nelem()
+                if nelem == 0:
+                    self.typ_elem = QUADRANGLE
             else:
                 self.typ_elem = PRISM
             if 'med' in fformat.lower():
