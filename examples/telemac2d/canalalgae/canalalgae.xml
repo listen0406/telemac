@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="canalalgae" rank="11" >
+<validation xref="canalalgae" rank="11" tags="telemac2d">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" bbox_inches='tight'/>
       <data title="canalalgae" author="A.Joly" contact="www.opentelemac.org" />
@@ -16,9 +13,7 @@
       <look colour="k" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_canal_algae.cas"
@@ -47,12 +42,4 @@
          fail="checkval(v6,[1e-2])" />
    </cast>
 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
-
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
 </validation>

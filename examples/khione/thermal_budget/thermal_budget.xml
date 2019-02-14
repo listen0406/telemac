@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="thermal_budget" rank="2">
+<validation xref="thermal_budget" rank="2" tags="telemac2d;waqtel;khione">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

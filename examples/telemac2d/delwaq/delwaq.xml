@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="delwaq" rank="2" >
+<validation xref="delwaq" rank="2" tags="telemac2d">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="delwaq" author="" contact="www.opentelemac.org" />
@@ -16,9 +13,7 @@
       <look colour="k" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_delwaq.cas"
@@ -29,7 +24,6 @@
        code="telemac2d" target="t2d_delwaq.cas"
        title="delwaq parallel mode"
    />
-<!-- No direct solver in parallel mode -->
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
@@ -53,18 +47,14 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[0.25,0.12,0.012,0.012,1.E-9,0.08])" />
    </cast>
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
 
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot1d xref="img/Velocity1d" type="history" time="[0:-1]" size="(12;5)" config="oneofall" >
       <layer vars="velocity u:line" target="vnv_1:T2DRES" extract="(5.2;4.6)" />
       <layer vars="velocity v:line" target="vnv_1:T2DRES" extract="(5.2;4.6)" />
    </plot1d>
 
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <plot2d xref="img/Mesh" size="(10;8)" >
       <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="waq3d_aed2" rank="2">
+<validation xref="waq3d_aed2" rank="2" tags="telemac3d;waqtel;aed">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

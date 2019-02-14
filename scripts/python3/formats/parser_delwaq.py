@@ -13,14 +13,13 @@ import sys
 from os import path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 import numpy as np
-# ~~> dependencies towards the root of pytel
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..')) # clever you !
 from config import add_config_argument, update_config, CFGS
 # ~~> dependencies towards other pytel/modules
 from formats.selafin import Selafin
 from formats.conlim import Conlim
 from utils.progressbar import ProgressBar
 from utils.files import get_file_content
+from utils.exceptions import TelemacException
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/

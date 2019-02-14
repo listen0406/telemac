@@ -55,8 +55,6 @@ from optparse import Values
 from copy import deepcopy
 from os import path, sep
 
-# ~~> dependencies towards the root of pytel
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))  # clever you !
 # ~~> dependencies towards other pytel/modules
 from utils.files import is_newer, add_to_list, \
     get_file_content, put_file_content, diff_text_files

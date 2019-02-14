@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="case" rank="3" author="Y.audouin">
+<validation xref="case" rank="3" author="Y.audouin" tags="telemac3d">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

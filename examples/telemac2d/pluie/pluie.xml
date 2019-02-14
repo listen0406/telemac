@@ -1,24 +1,19 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="case" rank="3" >
+<validation xref="case" rank="3" tags="telemac2d">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="pluie" author="r.ata" contact="www.opentelemac.org" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_pluie.cas"
        title="pluie scalar mode"
    />
-  <action xref="vnv_2" ncsize="8"
+  <action xref="vnv_2" ncsize="4"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_pluie.cas"
        title="pluie parallel mode"
@@ -28,7 +23,7 @@
        code="telemac2d" target="t2d_pluie_cn.cas"
        title="rain with runoff model scalar mode"
    />
-   <action xref="vnv_4" ncsize="8"
+   <action xref="vnv_4" ncsize="4"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_pluie_cn.cas"
        title="rain with runoff model parallel mode"
@@ -38,13 +33,11 @@
        code="telemac2d" target="t2d_pluie_cn_geo_hyetograph.cas"
        title="rain with hyetopgraph model scalar mode"
    />
-   <action xref="vnv_6" ncsize="8"
+   <action xref="vnv_6" ncsize="4"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_pluie_cn_geo_hyetograph.cas"
        title="rain with hyetopgraph model parallel mode"
    />
-<!-- No parallel run because of the use of a direct solver
-   -->
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">

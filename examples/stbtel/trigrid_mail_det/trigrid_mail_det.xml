@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="trigrid_mail_det" rank="2" >
+<validation xref="trigrid_mail_det" rank="2" tags="stbtel">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="case" rank="7" >
+<validation xref="case" rank="7" tags="telemac3d;sisyphe">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

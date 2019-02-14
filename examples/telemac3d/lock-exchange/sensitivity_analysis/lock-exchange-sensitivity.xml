@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="lock-exchange-sensitivity" rank="19" >
+<validation xref="lock-exchange-sensitivity" rank="19" tags="telemac3d;full_valid">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

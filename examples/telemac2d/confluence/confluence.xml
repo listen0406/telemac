@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="confluence" rank="3" >
+<validation xref="confluence" rank="3" tags="telemac2d">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="confluence" author="R.Ata" contact="www.opentelemac.org" />
@@ -16,9 +13,7 @@
       <look colour="k" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_confluence.cas"
@@ -51,20 +46,14 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[])" />
    </cast>
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
 
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/mesh" size="(20;5)" >
       <layer vars="fond:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
    <plot2d xref="img/mesh2" size="(20;5)" roi="(-6.5;-0.2)(-4.0;1.1)"  >
        <layer vars="fond:mesh" target="vnv_1:T2DGEO"    config="oneofall" />
-   </plot2d>   
+   </plot2d>
    <plot2d xref="img/bathy" size="(20;5)" >
       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" />
    </plot2d>

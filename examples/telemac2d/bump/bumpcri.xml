@@ -1,7 +1,5 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="bumpcri" rank="5" >
+<validation xref="bumpcri" rank="5" tags="telemac2d">
 
 <!-- Extras and Meta Data -->
    <deco xref="default">
@@ -155,9 +153,7 @@
          pad="0.2"
       />
    </deco>
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_bumpcri_scal"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_bumpcri.cas"
@@ -206,24 +202,20 @@
       <layer vars="surface libre:line;fond:line" extract="[0;1][21;1]" target="vnv_bumpcri_scal:T2DRES" />
    </save1d>  -->
 
-<!-- Plot from SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-   <!-- Plot a profile along a line into the PNG file "free_surface.png".
- -->
+<!-- Plot from SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- Plot a profile along a line into the PNG file "free_surface.png".  -->
    <plot1d xref="img/bumpcri_free_surface" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="free_surface" size="(12;9)">
       <layer vars="EXACT ELEVATION:line" target="vnv_bumpcri_scal:T2DRES"  deco="C_Analytical"/>
       <layer vars="free surface:line" target="vnv_bumpcri_scal:T2DRES"  deco="C_Telemac"/>
       <layer vars="BOTTOM:line" target="vnv_bumpcri_scal:T2DRES"  deco="C_Bottom"/>
    </plot1d>
-   <!-- Plot a profile along a line into the PNG file "froude_number.png".
--->
+   <!-- Plot a profile along a line into the PNG file "froude_number.png".  -->
    <plot1d xref="img/bumpcri_froude_number" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Froude_number" size="(12;9)">
       <layer vars="EXACT FROUDE:line" target="vnv_bumpcri_scal:T2DRES" deco="C_Analytical"/>
       <layer vars="FROUDE NUMBER:line" target="vnv_bumpcri_scal:T2DRES"  deco="C_Telemac"/>
    </plot1d>
 
-   <!-- Plot a coloured surface and quiver into the PNG file "velocity_vector.png".
--->
+   <!-- Plot a coloured surface and quiver into the PNG file "velocity_vector.png".  -->
    <plot2d xref="img/bumpcri_velocity_vector" config="oneofall" time="[-1]" size="(12;5)" deco="Velocity_contour">
       <layer vars="VELOCITY:map" target="vnv_bumpcri_scal:T2DRES" deco="M_Velocity_contour"/>
       <layer vars="VELOCITY:vector" target="vnv_bumpcri_scal:T2DRES" deco="Velocity_arrow"/>
@@ -231,6 +223,6 @@
    <!-- Plot a mesh into the PNG file "figure7.png".
       - Locations: extraction for the entire mesh
       - File:      extraction from file vnv_bumpcri_scal:T2DGEO above
-  -->
+   -->
 
 </validation>

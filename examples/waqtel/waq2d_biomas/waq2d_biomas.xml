@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="waq_biomas" rank="5">
+<validation xref="waq_biomas" rank="5" tags="telemac2d;waqtel">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

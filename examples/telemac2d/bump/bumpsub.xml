@@ -1,7 +1,5 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="bumpsub" rank="3" >
+<validation xref="bumpsub" rank="3" tags="telemac2d">
 
 <!-- Decos and Meta Data -->
    <deco xref="default">
@@ -155,9 +153,7 @@
          pad="0.2"
       />
    </deco>
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment <look roi="(7;0.25)(13.5;1.75)" />
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_bumpsub_scal"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_bumpsub.cas"

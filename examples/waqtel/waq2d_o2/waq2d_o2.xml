@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="waq2d_o2" rank="5">
+<validation xref="waq2d_o2" rank="5" tags="telemac2d;waqtel">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

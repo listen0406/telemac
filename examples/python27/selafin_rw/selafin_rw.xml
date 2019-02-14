@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="selafin_rw" rank="2" >
+<validation xref="selafin_rw" rank="2" tags="python2">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

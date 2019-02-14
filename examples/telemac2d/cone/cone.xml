@@ -1,18 +1,13 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="case" rank="3" >
+<validation xref="case" rank="3" tags="telemac2d">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="summer.xml" />
       <data title="cone" author="R.Ata" contact="www.opentelemac.org" />
    </deco>
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_cone.cas"
@@ -46,8 +41,7 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10])" />
    </cast>
-<!-- Store variables for error computation
--->
+<!-- Store variables for error computation -->
    <cast xref="save:v" config="oneofall" time="[-1]" type="2d:">
       <a1 vars="CHARACT_STRONG:map" target="vnv_1:T2DRES" />
       <a2 vars="CHARACT_WEAK:map" target="vnv_1:T2DRES" />
@@ -61,8 +55,7 @@
       <a10 vars="N_SCHEME   COR2 :map" target="vnv_1:T2DRES" />
       <a11 vars="LIPS_SCHEME     :map" target="vnv_1:T2DRES" />
    </cast>
-<!-- Casting from SELAFIN files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--->
+<!-- Casting from SELAFIN files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <cast xref="sol_ex" config="oneofall" type="2d:" time="[-1]" >
       <python>
 def check_file():

@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="ritter" rank="3" >
+<validation xref="ritter" rank="3" tags="telemac2d">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="ritter" author="R.Ata" contact="www.opentelemac.org" />
@@ -33,9 +30,7 @@
    </deco>
 
 
-<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ do="cas;princi" are being ignored at the moment
--->
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_ritter.cas"
@@ -97,9 +92,9 @@
       <v17 vars=":map" target="vnv_4:T2DRES" />
       <v18 vars="mapdiff(v16,v17,relative=False)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v18,[1e4,1e4,0.1,0.5,0.02,0.03])" />  
-   </cast> -->   
-<!-- Comparison with analytical solution -->   
+         fail="checkval(v18,[1e4,1e4,0.1,0.5,0.02,0.03])" />
+   </cast> -->
+<!-- Comparison with analytical solution -->
    <cast xref="cas-vnv-ex1" config="oneofall" time="[-1]" type="2d:">
       <v20 vars="water depth:map" target="vnv_1:T2DRES" />
       <v21 vars="variable 23:map" target="vnv_1:T2DRES" />
@@ -127,12 +122,9 @@
       <v31 vars="mapdiff(v29,v30,noname=True)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v31,[1e-2],norm='l2')" />
-   </cast> 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+   </cast>
 
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
   <plot1d xref="img/ritterFV" type="v-section" size="(12;5)" config="together">
     <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_1:T2DRES" time="[-1]" />
     <layer vars="variable 23:line" extract="(0;0)(15;0)" target="vnv_1:T2DRES" time="[-1]" />
@@ -144,13 +136,12 @@
   <plot1d xref="img/ritter_ini" type="v-section" size="(12;5)" config="together" deco="condi">
     <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_1:T2DRES" time="[0]" />
   </plot1d>
-  
+
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
   <plot2d xref="img/Meshritter" config="oneofall"  time="[0]"  size="(15;1)">
     <layer vars="water depth:map" target="vnv_1:T2DRES" time="[-1]" />
     <layer vars="water depth:mesh" target="vnv_1:T2DRES" time="[-1]" />
    </plot2d>
 
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
 
 </validation>

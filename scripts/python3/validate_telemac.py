@@ -23,6 +23,22 @@ from runcode import add_runcode_argument
 # ____/ MAIN CALL  /_______________________________________________/
 #
 
+TAGS = ["telemac2d",
+        "telemac3d",
+        "mascaret",
+        "sisyphe",
+        "nestor",
+        "tomawac",
+        "aed",
+        "waqtel",
+        "python2",
+        "python3",
+        "postel3d",
+        "stbtel",
+        "khione",
+        "artemis",
+        "full_valid"]
+
 def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
                    bypass, run_only):
     """
@@ -138,15 +154,39 @@ which means that, for instance:
         "--clean", action="store_true", dest="cleanup", default=False,
         help="will erase all object, executable, result files "\
               "from subfolders on the selected configs/modules")
+    parser.add_argument( \
+        "--tags", dest="tags", default='all',
+        help=\
+         "specify tags (; separated) to run (if an xml file contains the tag"
+         " 'tag' it will be run '-tag' will do the opposite), "\
+         "default is all of them")
     parser.add_argument("args", metavar='xml file(s)', nargs='*')
     options = parser.parse_args()
+
+    # Checking that tags are valid
+    for tag in options.tags.split(';'):
+        if tag == 'all':
+            continue
+        # Removing - if in tag
+        ttag = tag[1:] if tag[0] == '-' else tag
+        if ttag not in TAGS:
+            raise TelemacException(\
+               "Unknow tag: {tag}\nTags available: {tags}"\
+               .format(tag=tag, tags=';'.join(TAGS)))
+
+    # Replacing all by list of tags
+    if 'all' in options.tags.split(';'):
+        options.tags = options.tags.replace('all', ';'.join(TAGS))
 
     return options
 
 
 def config_corrections(options, cfgname):
     """
-    overwrite configuration wiht options arguemnts
+    overwrite configuration wiht options arguments
+
+    @param options (Value) List of argparse options
+    @param cfgname (string) Name of the configuration
 
     @return (dict) The configuration info
     """
@@ -181,7 +221,6 @@ def main():
     update_config(options)
     root = CFGS.get_root()
     version = CFGS.configs[CFGS.cfgname].get('version', options.version)
-
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -250,16 +289,19 @@ def main():
         nxmls = 0
         for cfgname in CFGS.configs:
             cfg = config_corrections(options, cfgname)
-            # gathering XMLs
+            # Loop on modules (i.e first layer of folder: examples/*)
             for code_name in cfg['VALIDATION']:
                 xml_keys = cfg['VALIDATION'][code_name]
                 if not code_name in xmls:
                     xmls[code_name] = {}
+                # Loop on examples folder
+                # (i.e. second layer of folder examples/code_name/*)
                 for key in xml_keys:
                     if key != 'path':
                         if not key in xmls[code_name]:
                             xmls[code_name][key] = {}
                         xml_dir = path.join(xml_keys['path'], key)
+                        # Loop on xml in folder (examples/code_name/key/*.xml)
                         for xml_file in xml_keys[key]:
                             xml_path = path.join(xml_dir, xml_file)
                             if not xml_path in xmls[code_name][key]:

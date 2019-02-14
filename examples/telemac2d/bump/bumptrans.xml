@@ -1,7 +1,5 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="bumptrans" rank="5" >
+<validation xref="bumptrans" rank="5" tags="telemac2d">
 
 <!-- Extras and Meta Data -->
    <deco xref="default">
@@ -192,28 +190,22 @@
          fail="checkval(v12,[1e-4])" />
    </cast>
 
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
 
-<!-- Plot from SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-   <!-- Plot a profile along a line into the PNG file "free_surface.png".
- -->
+<!-- Plot from SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- Plot a profile along a line into the PNG file "free_surface.png".  -->
    <plot1d xref="img/free_surface" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="free_surface" size="(12;9)">
       <layer vars="EXACT ELEVATION:line" target="vnv_bumptrans_p2_scal:T2DRES"  deco="C_Analytical"/>
       <layer vars="free surface:line" target="vnv_bumptrans_p1_scal:T2DRES"  deco="C_Telemac_1"/>
       <layer vars="free surface:line" target="vnv_bumptrans_p2_scal:T2DRES"  deco="C_Telemac_2"/>
       <layer vars="BOTTOM:line" target="vnv_bumptrans_p2_scal:T2DRES"  deco="C_Bottom"/>
    </plot1d>
-   <!-- Plot a profile along a line into the PNG file "froude_number.png".
--->
+   <!-- Plot a profile along a line into the PNG file "froude_number.png".  -->
    <plot1d xref="img/froude_number" type="v-section" extract="(0;1.0):(20;1.0)" config="oneofall" time="[-1]" deco="Froude_number" size="(12;9)">
       <layer vars="FROUDE NUMBER:line" target="vnv_bumptrans_p1_scal:T2DRES"  deco="C_Telemac_1"/>
       <layer vars="FROUDE NUMBER:line" target="vnv_bumptrans_p2_scal:T2DRES"  deco="C_Telemac_2"/>
    </plot1d>
 
-   <!-- Plot a coloured surface and quiver into the PNG file "velocity_vector.png".
--->
+   <!-- Plot a coloured surface and quiver into the PNG file "velocity_vector.png".  -->
    <plot2d xref="img/velocity_vector" config="oneofall" time="[-1]" size="(12;5)" deco="Velocity_contour">
       <layer vars="VELOCITY:map" target="vnv_bumptrans_p2_scal:T2DRES" deco="M_Velocity_contour"/>
       <layer vars="VELOCITY:vector" target="vnv_bumptrans_p2_scal:T2DRES" deco="Velocity_arrow"/>

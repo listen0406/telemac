@@ -1,7 +1,5 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of test cases, given a list of CAS files
--->
-<validation xref="stoker" rank="2" >
+<validation xref="stoker" rank="2" tags="telemac2d">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
@@ -34,7 +32,7 @@
 	roi="(0;0)(16;1.1)"
       />
    </deco>
-   
+
    <action xref="vnv_stoker_1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_stoker.cas"
@@ -63,7 +61,7 @@
       <return title="Comparison with the last time frame of the reference file."
               fail="checkval(v3,[ 1e-6,1e-6,1e-6,1e-6,1e-6,0.01,2e-6,1e-6])" />
    </cast>
-   
+
    <cast xref="parall" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_stoker_1:T2DRES" />
       <v5 vars=":map" target="vnv_stoker_2:T2DRES" />
@@ -93,6 +91,7 @@
          fail="checkval(v32,[2e-3],norm='l2')" />
    </cast>
 
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot1d xref="img/Stoker VF" type="v-section" size="(12;5)" config="together">
      <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_stoker_1:T2DRES" time="[-1]"/>
      <layer vars="exact height:line" extract="(0;0)(15;0)" target="vnv_stoker_1:T2DRES" time="[-1]" />
@@ -108,10 +107,8 @@
    <plot1d xref="img/Stoker_ini"  type="v-section" size="(12;5)" deco="condi">
       <layer vars="water depth:line" extract="(0;0)(15;0)" target="vnv_stoker_1:T2DRES" time="[0]" />
    </plot1d>
-<!-- -->
-  
-<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
+
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/WaterDepth_init"  >
       <layer vars="water depth:map" target="vnv_stoker_1:T2DRES" config="oneofall" time="[0]"  deco="mid" />
    </plot2d>

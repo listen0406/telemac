@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="wesel" rank="3" >
+<validation xref="wesel" rank="3" tags="telemac2d">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

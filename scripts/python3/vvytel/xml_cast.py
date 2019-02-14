@@ -22,7 +22,7 @@ import numpy as np
     # ______________________________________________________>> CAST <<
     #                                                      \\        //
 #if xml_child.tag[0:4] == "cast" and not run_only:
-def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
+def xml_cast(bypass, cast, caster, dc, do, rank, \
              reports, save, space, xcpt, xml_child, xml_config, xml_file):
     report = {'type': 'cast'}
     report.update(dc.filtrkeys)
@@ -123,10 +123,6 @@ def xml_cast(bypass, cast, caster, dc, do, rank, rankdo, rankdont,\
             layers = {}
             one_found = False
             for cfgname in xml_config:
-                if rankdont == 1:
-                    continue
-                if gcd(rankdont, rankdo) == 1:
-                    continue
                 if cfgname not in do.dids[xref]:
                     continue
                 one_found = True

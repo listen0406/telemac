@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="case" rank="7" >
+<validation xref="case" rank="7" tags="tomawac">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
@@ -34,6 +34,8 @@
        code="tomawac" target="tom_manchelim.cas"
        title="Storm : read geometry (simple in a file)"
    />
+
+<!-- Actions on Results files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:WACRES" />
       <v2 vars=":map" target="ref_tom_calc.slf" />

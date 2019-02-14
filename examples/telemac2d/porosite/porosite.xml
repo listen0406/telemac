@@ -1,8 +1,7 @@
 <?xml version="1.0"?>
-<validation xref="porosite" rank="5" >
+<validation xref="porosite" rank="5" tags="telemac2d">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="porosite" author="R.Ata" contact="www.opentelemac.org" />

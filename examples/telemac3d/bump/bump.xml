@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="case" rank="5" >
+<validation xref="case" rank="5" tags="telemac3d">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->

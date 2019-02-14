@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="case" rank="3" >
+<validation xref="case" rank="3" tags="artemis">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
@@ -16,7 +16,7 @@
    />
    <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
-       set='SOLVEUR=9|PARALLEL PROCESSORS=4'
+       set='SOLVEUR=9'
        code="artemis" target="art_shoal.cas"
        title="elliptic shoal parallel mode"
    />

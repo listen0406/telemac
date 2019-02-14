@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="malpasset" rank="11" >
+<validation xref="malpasset" rank="11" tags="telemac3d">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

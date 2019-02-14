@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="api" rank="5" >
+<validation xref="api" rank="5" tags="python2">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
