@@ -49,6 +49,10 @@
 !+        V7P3
 !+   Checks for bad layer thicknesses and fractions
 !
+!history  R.KOPMANN (BAW)
+!+        15/02/2019
+!+        V7P2
+!+   Adding initial volume for mass balance
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -235,7 +239,8 @@
         DO I=1,NSICLA
           VOLTOT(I) = P_DSUM(VOLTOT(I))
         ENDDO
-      ENDIF
+      ENDIF    
+      VOLINI = VOLTOT
 !
       WRITE(LU,*) 'MAXIMUM INITIAL NUMBER OF LAYERS :',NMAXI
       DO I=1,NSICLA

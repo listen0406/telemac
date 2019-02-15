@@ -69,6 +69,11 @@
 !+        V8P0
 !+  Calculation of SANFRA for the formula of WILCOCK and CROWE (2003)
 !
+!history  R.KOPMANN (BAW)
+!+        15/02/2019
+!+        V7P2
+!+  Calculating mass changes from Nestor
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -183,7 +188,9 @@
       USE BIEF
       USE INTERFACE_SISYPHE, EX_BEDLOAD_MAIN => BEDLOAD_MAIN
       USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NOMBLAY,SANFRA
+      USE DECLARATIONS_SISYPHE, ONLY : VOLU2D,VOLNESTORCL,VOLNESTORCLA
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -231,7 +238,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I, K
+      INTEGER I,K,J
 !
 !======================================================================!
 !======================================================================!
@@ -337,7 +344,28 @@
 !
       ENDDO
 !
-      IF(NESTOR) CALL NESTOR_INTERFACE(2)
+      IF(NESTOR) THEN
+         DO I = 1,NSICLA
+             T8%R(I) = 0.D0
+           DO J=1,NPOIN
+             T8%R(I) = T8%R(I) + ZFCL_C%ADR(I)%P%R(J)*VOLU2D%R(J)
+           END DO
+           IF(NCSIZE>1) T8%R(I) = P_DSUM(T8%R(I))
+           VOLNESTORCLA(I) = T8%R(I)
+         END DO
+         CALL NESTOR_INTERFACE(2)
+         DO I = 1,NSICLA
+           T9%R(I) = 0.D0
+           DO J=1,NPOIN
+             T9%R(I) = T9%R(I) + ZFCL_C%ADR(I)%P%R(J)*VOLU2D%R(J)
+           END DO
+           IF(NCSIZE>1) T9%R(I) = P_DSUM(T9%R(I))
+! CUMULATED NESTOR CHANGES PER CLASS
+           VOLNESTORCL(I) = VOLNESTORCL(I)+T9%R(I)-VOLNESTORCLA(I)
+! NESTOR CHANGES PER TIME STEP AND CLASS
+           VOLNESTORCLA(I) = T9%R(I)-VOLNESTORCLA(I)
+         END DO
+      ENDIF 
 !
       ! *********************************************** !
       ! II - EVOLUTIONS AND QS FOR EACH CLASS ARE ADDED !

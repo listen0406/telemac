@@ -52,6 +52,13 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  R.KOPMANN (BAW)
+!+        15/02/2019
+!+        V7P2
+!+   Adding mass balance per class
+!+   incorporating nestor volumes in mass balance
+!+   Adding mass balance with total volume (initial volume - final volume)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CSF_SABLE      |-->| 1-POROSITY
 !| DT             |-->| TIME STEP
@@ -88,6 +95,8 @@
 !
       USE BIEF
       USE DECLARATIONS_SISYPHE, ONLY : NSICLM,MAXFRO
+      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,ZF,ZR,AVAIL,ES,VOLINI,
+     &     VCUMUCL,RMASCL,VOLNESTORCL,VOLNESTORCLA
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
@@ -116,10 +125,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,IFRLIQ,IPTFR,ICLA
+      INTEGER I,IFRLIQ,IPTFR,ICLA,J,K
       DOUBLE PRECISION RMASSE,RCUMU,RMASCLA(NSICLM)
       DOUBLE PRECISION VCUMUCLA(NSICLM),FLUXT,FLUXTCLA,VOLDEP
       DOUBLE PRECISION FLT_BOUND(MAXFRO),VOLDEPC
+      DOUBLE PRECISION VOLNESTOR,VOLLOSTPERC,VOLTOT1
+      DOUBLE PRECISION VOLINI1,VCUMU1,VOLNESTOR1
 !
 !-----------------------------------------------------------------------
 !
@@ -236,6 +247,8 @@
           ENDDO
         ENDIF
         IF(NCSIZE.GT.1) RMASCLA(ICLA) = P_DSUM(RMASCLA(ICLA))
+        RMASCL(ICLA) = RMASCL(ICLA)+RMASCLA(ICLA)
+
 !
 !       COMPUTES THE FREE FLUXES BY CLASS
 !
@@ -253,6 +266,7 @@
         ENDIF
 !
         VCUMUCLA(ICLA) = - FLUXTCLA*DT/CSF_SABLE
+        VCUMUCL(ICLA) = VCUMUCL(ICLA)- FLUXTCLA*DT/CSF_SABLE       
 !
         ENDDO
 !
@@ -286,8 +300,14 @@
           WRITE(LU,2111) -FLUXT/CSF_SABLE
           IF(SUSP) WRITE(LU,2112) VOLDEPC
         ENDIF
-        WRITE(LU,2033) RMASSE+DT*FLUXT/CSF_SABLE-VOLDEPC
-!
+        VOLNESTOR = 0.D0
+        IF(NESTOR) THEN
+          DO I=1,NSICLA
+            VOLNESTOR = VOLNESTOR + VOLNESTORCLA(I)
+          END DO
+          WRITE(LU,*)'NESTOR VOLUME CHANGE      =   ', VOLNESTOR
+        ENDIF
+        WRITE(LU,2033) RMASSE+DT*FLUXT/CSF_SABLE-VOLDEPC+VOLNESTOR
 !       BALANCE PER CLASS
 !
         IF(NSICLA.GT.1) THEN
@@ -297,12 +317,13 @@
             WRITE(LU,*) 'TOTAL VOLUME:',VOLTOT(I)
             WRITE(LU,3010) RMASCLA(I)
             WRITE(LU,3031) VCUMUCLA(I)
+            WRITE(LU,*) 'NESTOR VOLUME PER CLASS: ',VOLNESTORCLA(I)
             IF(SUSP) THEN
               WRITE(LU,3034) MASDEPT(I)/CSF_SABLE
               WRITE(LU,2033) RMASCLA(I)-VCUMUCLA(I)
      &                                 -MASDEPT(I)/CSF_SABLE
             ELSE
-              WRITE(LU,2033) RMASCLA(I)-VCUMUCLA(I)
+              WRITE(LU,2033) RMASCLA(I)-VCUMUCLA(I)-VOLNESTORCLA(I)
             ENDIF
           ENDDO
         ENDIF
@@ -310,17 +331,94 @@
 !       FINAL GLOBAL BALANCE
 !
         IF(LT.EQ.NIT) THEN
+          WRITE(LU,*)
+          WRITE(LU,*)'---------------------------'
+          WRITE(LU,*)'FINAL SEDIMENT MASS BALANCE'
+          WRITE(LU,*)'---------------------------'
           VOLDEP=0.D0
+          VOLNESTOR = 0.D0
           DO I=1,NSICLA
             VOLDEP=VOLDEP+MASDEP(I)
           ENDDO
+          IF(NESTOR) THEN
+            DO I=1,NSICLA
+              VOLNESTOR=VOLNESTOR+VOLNESTORCL(I)
+            ENDDO
+          ENDIF
           VOLDEP=VOLDEP/CSF_SABLE
           WRITE(LU,*)
           WRITE(LU,2030) RCUMU
           WRITE(LU,2031) VCUMU
           IF(SUSP) WRITE(LU,2032) VOLDEP
-          WRITE(LU,2033) RCUMU-VCUMU-VOLDEP
-        ENDIF
+          IF(NESTOR) WRITE(LU,*)'CUMULATED NESTOR VOLUME:        :',
+     &        VOLNESTOR
+          WRITE(LU,2033) RCUMU-VCUMU-VOLDEP-VOLNESTOR
+          IF(NSICLA.EQ.1) THEN
+            VOLINI1 = VOLINI(1)
+            VOLTOT1 = 0.D0
+            DO J=1,NPOIN
+              VOLTOT1 = VOLTOT1 + (ZF%R(J)-ZR%R(J))*VOLU2D%R(J)
+            ENDDO
+            IF(NCSIZE>1)VOLTOT1 = P_DSUM(VOLTOT1)
+            VOLNESTOR1 = VOLNESTOR
+            VCUMU1 = VCUMU
+          ELSE ! NSICLA >1
+            VOLINI1 = 0.D0
+            VOLTOT1 = 0.D0
+            VOLNESTOR1 = 0.D0
+            VCUMU1 = 0.D0
+            DO I=1,NSICLA
+              VOLINI1 = VOLINI1+VOLINI(I)
+              VOLTOT1 = VOLTOT1+VOLTOT(I)
+              VOLNESTOR1 = VOLNESTOR1+VOLNESTORCL(I)
+              VCUMU1 = VCUMU1+VCUMUCL(I)
+            END DO
+          ENDIF
+
+          WRITE(LU,*)'INITIAL VOLUME                  :',VOLINI1
+          WRITE(LU,*)'FINAL VOLUME                    :',VOLTOT1
+          IF(VOLINI1.GT.0.D0) THEN
+               VOLLOSTPERC = (VOLTOT1-VOLINI1-VCUMU1-
+     &                 VOLNESTOR)*100.D0/VOLINI1
+          ELSE
+               VOLLOSTPERC = 0.D0
+          ENDIF
+          WRITE(LU,*)'TOTAL VOLUME LOST               :',
+     &        VOLTOT1-VOLINI1-VCUMU1-VOLNESTOR
+          WRITE(LU,*)'                                :'
+     &               ,VOLLOSTPERC,'%'
+         IF(NSICLA>1) THEN
+            DO I=1,NSICLA
+              WRITE(LU,*)
+              WRITE(LU,*) 'MASS BALANCE FOR SEDIMENT CLASS :',I
+              WRITE(LU,*)'VOLUME THAT ENTERED THE DOMAIN PER CLASS   ',
+     &                    VCUMUCL(I)
+              WRITE(LU,*)'SUM OF THE CUMULATED EVOLUTIONS PER CLASS  ',
+     &                    RMASCL(I)
+              WRITE(LU,*)'BALANCE FLUXES AND EVOLUTIONS PER CLASS    ',
+     &                    RMASCL(I)-VCUMUCL(I)
+              WRITE(LU,*) ''
+              WRITE(LU,*)'INITIAL VOLUME PER CLASS OVER ALL LAYERS   ',
+     &                    VOLINI(I)
+              WRITE(LU,*)'FINAL VOLUME  PER CLASS OVER ALL LAYERS    ',
+     &                    VOLTOT(I)
+              IF(NESTOR)
+     &           WRITE(LU,*)
+     &          'DREDGED/DISPOSED VOLUME PER CLASS          ',
+     &                    VOLNESTORCL(I)
+              IF(VOLINI(I).GT.0.D0) THEN
+                VOLLOSTPERC = (VOLTOT(I)-VOLINI(I)-VCUMUCL(I)-
+     &           VOLNESTORCL(I))*100.D0/VOLINI(I)
+              ELSE
+                VOLLOSTPERC = 0.D0
+              ENDIF
+              WRITE(LU,*)'TOTAL VOLUME LOST PER CLASS OVER ALL LAYERS',
+     &                    VOLTOT(I)-VOLINI(I)-VCUMUCL(I)-VOLNESTORCL(I)
+              WRITE(LU,*)'                                           '
+     &            ,VOLLOSTPERC,'%'
+            END DO
+          ENDIF
+        ENDIF ! lt==nit
 !
 !       IF(LGRAFED) THEN
 !         WRITE(LU, 4001) MASST
