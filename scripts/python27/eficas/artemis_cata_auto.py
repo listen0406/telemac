@@ -49,7 +49,7 @@ VERSION_CATALOGUE="V8P0"
 INPUT_OUTPUT_FILES = PROC(nom= "INPUT_OUTPUT_FILES",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    NAMES = FACT(statut='f',
+    NAMES = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         GEOMETRY_FILE = SIMP(statut ='f',
@@ -227,7 +227,7 @@ This file can be animated to check free surface variations with time.""",
         ),
     ),
 #   -----------------------------------
-    TYPE_OF_BINARY = FACT(statut='f',
+    TYPE_OF_BINARY = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         RESULTS_FILE_BINARY = SIMP(statut ='f',
@@ -267,7 +267,7 @@ Possible values are :
         ),
     ),
 #   -----------------------------------
-    STANDARD = FACT(statut='f',
+    STANDARD = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         GEOMETRY_FILE_STANDARD = SIMP(statut ='f',
@@ -306,7 +306,7 @@ celui-ci. Ce peut etre :
 INPUT_OUTPUT_INFORMATION = PROC(nom= "INPUT_OUTPUT_INFORMATION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    COMPUTATIONAL_INFORMATION = FACT(statut='f',
+    COMPUTATIONAL_INFORMATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         TITLE = SIMP(statut ='f',
@@ -333,7 +333,7 @@ If this number begins by F, it corresponds to the Flowtrace option.""",
         ),
     ),
 #   -----------------------------------
-    COMPUTATION_ENVIRONMENT = FACT(statut='f',
+    COMPUTATION_ENVIRONMENT = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         VECTOR_LENGTH = SIMP(statut ='f',
@@ -463,7 +463,7 @@ etc...""",
 etc....""",
     ),
 #   -----------------------------------
-    GENERAL = FACT(statut='f',
+    GENERAL = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         ORIGINAL_DATE_OF_TIME = SIMP(statut ='f',
@@ -512,7 +512,7 @@ breaking wave height. Do not confuse with coefficient Gamma
 used in the JONSAP spectrum.""",
     ),
 #   -----------------------------------
-    BOTTOM_FRICTION = FACT(statut='f',
+    BOTTOM_FRICTION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         LAW_OF_BOTTOM_FRICTION = SIMP(statut ='f',
@@ -543,7 +543,7 @@ Non utilise dans ARTEMIS. On le laisse par coherence avec TELEMAC2D""",
 Not used in ARTEMIS. It is let here for consistence with TELEMAC2D.""",
         ),
 #       -----------------------------------
-        FORMULATION = FACT(statut='f',
+        FORMULATION = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             BOTTOM_FRICTION_LAW = SIMP(statut ='f',
@@ -562,7 +562,7 @@ Fixes the formulation used for bottom friction law :
             ),
         ),
 #       -----------------------------------
-        INFORMATION = FACT(statut='f',
+        INFORMATION = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             FLUID_KINEMATIC_VISCOSITY = SIMP(statut ='f',
@@ -666,7 +666,7 @@ to calculate the friction factor.
             ),
         ),
 #       -----------------------------------
-        FORMULATION_OF_REGIME = FACT(statut='f',
+        FORMULATION_OF_REGIME = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             HYDRAULIC_REGIME_IMPOSED = SIMP(statut ='f',
@@ -694,7 +694,7 @@ smooth-turbulent, rough-turbulent, transient).""",
             ),
         ),
 #       -----------------------------------
-        FORMULATION_OF_RUGOSITE = FACT(statut='f',
+        FORMULATION_OF_RUGOSITE = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             SKIN_ROUGHNESS_ONLY = SIMP(statut ='f',
@@ -712,7 +712,7 @@ factor for sandy beds.""",
             ),
         ),
 #       -----------------------------------
-        FORMULATION_OF_FW = FACT(statut='f',
+        FORMULATION_OF_FW = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             FRICTION_FACTOR_IMPOSED = SIMP(statut ='f',
@@ -747,7 +747,7 @@ Fixes the value of the friction factor uniform over the domain.""",
         ),
     ),
 #   -----------------------------------
-    INFORMATION = FACT(statut='f',
+    INFORMATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         SUB_ITERATIONS_ACCURACY_FOR_DISSIPATION = SIMP(statut ='f',
@@ -801,7 +801,7 @@ for the computation of automatic tetap.""",
         ),
     ),
 #   -----------------------------------
-    BREAKING = FACT(statut='f',
+    BREAKING = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         BREAKING = SIMP(statut ='f',
@@ -816,7 +816,7 @@ reals of index 18, 19, 20, 21, 22, 23, and integer of index
 12, 13).""",
         ),
 #       -----------------------------------
-        FORMULATION_OF_DALLY = FACT(statut='f',
+        FORMULATION_OF_DALLY = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             KDALLY = SIMP(statut ='f',
@@ -843,7 +843,7 @@ gammas used to determine the breaking wave height criterion.""",
             ),
         ),
 #       -----------------------------------
-        FORMULATION = FACT(statut='f',
+        FORMULATION = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             BREAKING_LAW = SIMP(statut ='f',
@@ -867,7 +867,7 @@ to be used.""",
             ),
         ),
 #       -----------------------------------
-        FORMULATION_DE_BATTJES = FACT(statut='f',
+        FORMULATION_DE_BATTJES = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             ALPHA = SIMP(statut ='f',
@@ -941,7 +941,7 @@ elevation throughout the model area.
 Remember to give AMPLITUDE AND PHASE FILE and FREE SURFACE FILE""",
     ),
 #   -----------------------------------
-    INFORMATION_SOLVER = FACT(statut='f',
+    INFORMATION_SOLVER = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         RELAXATION_COEFFICIENT = SIMP(statut ='f',
@@ -1114,7 +1114,7 @@ the solver 7 (GMRES)""",
         ang = """Accuracy requested for the linear system solver.""",
     ),
 #   -----------------------------------
-    INFORMATION = FACT(statut='f',
+    INFORMATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         DISCRETIZATION_IN_SPACE = SIMP(statut ='f',
@@ -1150,7 +1150,7 @@ Reserved to introduce new character strings (new file names...).""",
 PHYSICAL_PARAMETERS = PROC(nom= "PHYSICAL_PARAMETERS",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    RANDOM_WAVE = FACT(statut='f',
+    RANDOM_WAVE = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         NUMBER_OF_PERIODS = SIMP(statut ='f',
@@ -1236,7 +1236,7 @@ of random waves (see PERALE).""",
         ),
     ),
 #   -----------------------------------
-    MONODIRECTIONAL_RANDOM_WAVE = FACT(statut='f',
+    MONODIRECTIONAL_RANDOM_WAVE = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         MONODIRECTIONAL_RANDOM_WAVE = SIMP(statut ='f',
@@ -1250,7 +1250,7 @@ monodirectionnelle (voir reels index 12, 13 et entier index 10).""",
         ),
     ),
 #   -----------------------------------
-    MULTIDIRECTIONAL_RANDOM_WAVE = FACT(statut='f',
+    MULTIDIRECTIONAL_RANDOM_WAVE = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         MULTIDIRECTIONAL_RANDOM_WAVE = SIMP(statut ='f',
@@ -1264,7 +1264,7 @@ les entiers index 10 et 11.""",
 (see reals key-words of index 12, 13 and integer of index 10).""",
         ),
 #       -----------------------------------
-        DONNEES = FACT(statut='f',
+        DONNEES = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             NUMBER_OF_DIRECTIONS = SIMP(statut ='f',
@@ -1338,7 +1338,7 @@ of Tokyo Press, 1987.""",
         ),
     ),
 #   -----------------------------------
-    PERIOD_SCANNING = FACT(statut='f',
+    PERIOD_SCANNING = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         PERIOD_SCANNING = SIMP(statut ='f',
@@ -1351,7 +1351,7 @@ intervalle de periodes (voir reels index 8,9 et 10).""",
 (resonance computations, see also reals of index 8, 9, and 10).""",
         ),
 #       -----------------------------------
-        DONNEES = FACT(statut='f',
+        DONNEES = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             BEGINNING_PERIOD_FOR_PERIOD_SCANNING = SIMP(statut ='f',
@@ -1398,7 +1398,7 @@ the period scanning.""",
         ),
     ),
 #   -----------------------------------
-    INFORMATION = FACT(statut='f',
+    INFORMATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         MINIMUM_VALUE_FOR_H = SIMP(statut ='f',
@@ -1646,7 +1646,7 @@ Possibilities are the same as for graphic outputs.""",
 CURRENT = PROC(nom= "CURRENT",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    INFORMATION = FACT(statut='f',
+    INFORMATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         SUB_ITERATIONS_ACCURACY_FOR_CURRENT = SIMP(statut ='f',
@@ -1660,7 +1660,7 @@ determine the wave vector.""",
         ),
     ),
 #   -----------------------------------
-    CURRENT = FACT(statut='f',
+    CURRENT = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         CURRENT = SIMP(statut ='f',
@@ -1679,7 +1679,7 @@ determine the wave vector.""",
 TETAP_CONVERGENCE = PROC(nom= "TETAP_CONVERGENCE",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    INFORMATION = FACT(statut='f',
+    INFORMATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         SUB_ITERATIONS_ACCURACY_FOR_TETAP = SIMP(statut ='f',
@@ -1697,7 +1697,7 @@ determine value of TETAP (criterion on cos(TETAP)).""",
 REFLEXION_ANGLE = PROC(nom= "REFLEXION_ANGLE",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    TETAP = FACT(statut='f',
+    TETAP = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         AUTOMATIC_TETAP_CALCULATION = SIMP(statut ='f',
@@ -1715,7 +1715,7 @@ REFLEXION_ANGLE = PROC(nom= "REFLEXION_ANGLE",op = None,
 INCIDENT_WAVE_PHASE = PROC(nom= "INCIDENT_WAVE_PHASE",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    PHASE = FACT(statut='f',
+    PHASE = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         AUTOMATIC_CALCULATION_OF_PHASE = SIMP(statut ='f',
@@ -1733,7 +1733,7 @@ INCIDENT_WAVE_PHASE = PROC(nom= "INCIDENT_WAVE_PHASE",op = None,
 PHASE_DEFINITION = PROC(nom= "PHASE_DEFINITION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    REFERENCE_WATER_DEPTH = FACT(statut='f',
+    REFERENCE_WATER_DEPTH = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         REFERENCE_WATER_DEPTH_FOR_AUTOMATIC_PHASE = SIMP(statut ='f',
@@ -1756,7 +1756,7 @@ PHASE_DEFINITION = PROC(nom= "PHASE_DEFINITION",op = None,
 INFORMATION = PROC(nom= "INFORMATION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    PHASE_DEFINITION = FACT(statut='f',
+    PHASE_DEFINITION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         PHASE_REFERENCE_COORDINATES = SIMP(statut ='f',
@@ -1774,7 +1774,7 @@ INFORMATION = PROC(nom= "INFORMATION",op = None,
 CHAINING = PROC(nom= "CHAINING",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    TOMAWAC = FACT(statut='f',
+    TOMAWAC = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         CHAINING_TOMAWAC_1 = SIMP(statut ='f',
@@ -1822,19 +1822,7 @@ want to import the spectrum for ARTEMIS""",
 INPUT_OUTPUT__INFORMATION = PROC(nom= "INPUT_OUTPUT__INFORMATION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    COMPUTATION_ENVIRONMENT = FACT(statut='f',
-#   -----------------------------------
-#       -----------------------------------
-        DICTIONARY = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
-            defaut = 'artemis.dico',
-            fr = """Dictionnaire des mots cles.""",
-            ang = """Key word dictionary.""",
-        ),
-    ),
-#   -----------------------------------
-    CONTROL = FACT(statut='f',
+    CONTROL = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         ORIGIN_COORDINATES = SIMP(statut ='f',
@@ -1953,7 +1941,7 @@ Possible values are:
         ang = """""",
     ),
 #   -----------------------------------
-    NAMES = FACT(statut='f',
+    NAMES = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         AD_NUMBER_OF_DERIVATIVES = SIMP(statut ='f',
@@ -2047,7 +2035,43 @@ FICHIER DE SURFACE LIBRE.""",
         ang = """Specifies the number of time steps in FREE SURFACE FILE.""",
     ),
 )
+# -----------------------------------------------------------------------
+INTERNAL = PROC(nom= "INTERNAL",op = None,
+# -----------------------------------------------------------------------
+    UIinfo = {"groupes": ("CACHE")},
+#   -----------------------------------
+    DICTIONARY = SIMP(statut ='f',
+#   -----------------------------------
+        typ = ('Fichier','All Files (*)'),
+        defaut = 'artemis.dico',
+        fr = """Dictionnaire des mots cles.""",
+        ang = """Key word dictionary.""",
+    ),
+)
 TEXTE_NEW_JDC = "\
+INPUT_OUTPUT_FILES();\
+INPUT_OUTPUT_INFORMATION();\
+NUMERICAL_PARAMETERS();\
+DISSIPATION();\
+INPUT_OUTPUT_GRAPHICS_AND_LISTING();\
+NUMERICAL_PARAMETERS_SOLVER();\
+PHYSICAL_PARAMETERS();\
+EQUATIONS_SMOOTHINGS();\
+INITIAL_CONDITIONS_EQUATIONS();\
+PHYSICAL_CONSTANTS();\
+RESULTS();\
+CURRENT();\
+TETAP_CONVERGENCE();\
+REFLEXION_ANGLE();\
+INCIDENT_WAVE_PHASE();\
+PHASE_DEFINITION();\
+INFORMATION();\
+CHAINING();\
+INPUT_OUTPUT__INFORMATION();\
+INPUT_OUTPUT__FILES();\
+TOPOGRAPHY_EFFECTS_EXTENDED_MILD_SLOPE_EQUATION();\
+GENERAL();\
+INPUT_OUTPUT__GRAPHICS_AND_LISTING();\
 "
 Ordre_Des_Commandes = (
 'INPUT_OUTPUT_FILES',
@@ -2072,7 +2096,8 @@ Ordre_Des_Commandes = (
 'INPUT_OUTPUT__FILES',
 'TOPOGRAPHY_EFFECTS_EXTENDED_MILD_SLOPE_EQUATION',
 'GENERAL',
-'INPUT_OUTPUT__GRAPHICS_AND_LISTING')
+'INPUT_OUTPUT__GRAPHICS_AND_LISTING',
+'INTERNAL')
 try:
     import TelApy
     source = "eficas"

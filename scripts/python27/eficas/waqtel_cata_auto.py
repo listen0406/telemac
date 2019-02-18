@@ -117,7 +117,7 @@ Possible values are:
 - MED     : MED format based on HDF5""",
     ),
 #   -----------------------------------
-    NAMES = FACT(statut='f',
+    NAMES = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         STEERING_FILE = SIMP(statut ='f',
@@ -204,7 +204,7 @@ computation.""",
 INPUT_OUTPUT__INFORMATION = PROC(nom= "INPUT_OUTPUT__INFORMATION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    COMPUTATIONAL_INFORMATION = FACT(statut='f',
+    COMPUTATIONAL_INFORMATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         WAQ_CASE_TITLE = SIMP(statut ='f',
@@ -222,18 +222,6 @@ This title shall be marked on the printouts.""",
             defaut = 'TRUNK',
             fr = """Numero de version des bibliotheques utilisees par WAQTEL.""",
             ang = """Release of the libraries used by WAQTEL.""",
-        ),
-    ),
-#   -----------------------------------
-    COMPUTATION_ENVIRONMENT = FACT(statut='f',
-#   -----------------------------------
-#       -----------------------------------
-        DICTIONARY = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
-            defaut = 'waqtel.dico',
-            fr = """Dictionnaire des mots cles.""",
-            ang = """Key word dictionary.""",
         ),
     ),
 )
@@ -407,10 +395,23 @@ SUSPENSION = PROC(nom= "SUSPENSION",op = None,
     ),
 )
 # -----------------------------------------------------------------------
+INTERNAL = PROC(nom= "INTERNAL",op = None,
+# -----------------------------------------------------------------------
+    UIinfo = {"groupes": ("CACHE")},
+#   -----------------------------------
+    DICTIONARY = SIMP(statut ='f',
+#   -----------------------------------
+        typ = ('Fichier','All Files (*)'),
+        defaut = 'waqtel.dico',
+        fr = """Dictionnaire des mots cles.""",
+        ang = """Key word dictionary.""",
+    ),
+)
+# -----------------------------------------------------------------------
 WAQ_PARAMETERS = PROC(nom= "WAQ_PARAMETERS",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    EUTROPHICATION = FACT(statut='f',
+    EUTROPHICATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         CONSTANT_OF_DEGRADATION_OF_ORGANIC_LOAD_K120 = SIMP(statut ='f',
@@ -791,7 +792,7 @@ OPTIONS ARE:
         ),
     ),
 #   -----------------------------------
-    BIOMASS = FACT(statut='f',
+    BIOMASS = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         RATE_OF_TRANSFORMATION_OF_NOR_TO_NO3 = SIMP(statut ='f',
@@ -815,7 +816,7 @@ OPTIONS ARE:
         ),
     ),
 #   -----------------------------------
-    SOURCES = FACT(statut='f',
+    SOURCES = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         WEIR_REAERATION_COEFFICIENT_RS = SIMP(statut ='f',
@@ -936,10 +937,10 @@ BIOMASS_WQ = PROC(nom= "BIOMASS_WQ",op = None,
 COUPLING = PROC(nom= "COUPLING",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    WAQTEL = FACT(statut='f',
+    WAQTEL = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
-        DEGRADATION = FACT(statut='f',
+        DEGRADATION = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             LAW_OF_TRACERS_DEGRADATION = SIMP(statut ='o',
@@ -974,10 +975,10 @@ between the keywords \telkey{NAMES OF TRACERS} and
 COMPUTATION_ENVIRONMENT = PROC(nom= "COMPUTATION_ENVIRONMENT",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    INITIALIZATION = FACT(statut='f',
+    INITIALIZATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
-        GLOBAL = FACT(statut='f',
+        GLOBAL = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             PARALLEL_PROCESSORS = SIMP(statut ='f',
@@ -999,6 +1000,20 @@ etc....""",
     ),
 )
 TEXTE_NEW_JDC = "\
+INPUT_OUTPUT__FILES();\
+INPUT_OUTPUT__INFORMATION();\
+IN_OUT_WQ();\
+INPUT_OUTPUT__GRAPHICS_AND_LISTING();\
+RESULTS();\
+DATA_FILES();\
+MISCELLANEOUS();\
+PHYSICS();\
+SUSPENSION();\
+WAQ_PARAMETERS();\
+PHYSICAL_PARAMETERS();\
+BIOMASS_WQ();\
+COUPLING();\
+COMPUTATION_ENVIRONMENT();\
 "
 Ordre_Des_Commandes = (
 'INPUT_OUTPUT__FILES',
@@ -1010,6 +1025,7 @@ Ordre_Des_Commandes = (
 'MISCELLANEOUS',
 'PHYSICS',
 'SUSPENSION',
+'INTERNAL',
 'WAQ_PARAMETERS',
 'PHYSICAL_PARAMETERS',
 'BIOMASS_WQ',

@@ -49,7 +49,7 @@ VERSION_CATALOGUE="V8P0"
 INPUT_OUTPUT__INFORMATION = PROC(nom= "INPUT_OUTPUT__INFORMATION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    COMPUTATIONAL_INFORMATION = FACT(statut='f',
+    COMPUTATIONAL_INFORMATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         TITLE = SIMP(statut ='f',
@@ -69,17 +69,18 @@ Ce titre sera inscrit dans les sorties.""",
             ang = """Release of the libraries used by SISYPHE.""",
         ),
     ),
+)
+# -----------------------------------------------------------------------
+INTERNAL = PROC(nom= "INTERNAL",op = None,
+# -----------------------------------------------------------------------
+    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
-    COMPUTATION_ENVIRONMENT = FACT(statut='f',
+    DICTIONARY = SIMP(statut ='f',
 #   -----------------------------------
-#       -----------------------------------
-        DICTIONARY = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
-            defaut = 'sisyphev6p2.dico',
-            fr = """Dictionnaire des mots cles.""",
-            ang = """Key word dictionary.""",
-        ),
+        typ = ('Fichier','All Files (*)'),
+        defaut = 'sisyphev6p2.dico',
+        fr = """Dictionnaire des mots cles.""",
+        ang = """Key word dictionary.""",
     ),
 )
 # -----------------------------------------------------------------------
@@ -611,7 +612,7 @@ Possible values are:
 - MED     : MED format based on HDF5""",
     ),
 #   -----------------------------------
-    NAMES = FACT(statut='f',
+    NAMES = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         GEOMETRY_FILE = SIMP(statut ='f',
@@ -1373,7 +1374,7 @@ NUMERICAL_PARAMETERS = PROC(nom= "NUMERICAL_PARAMETERS",op = None,
         ang = """Only for schemes 13 and 14""",
     ),
 #   -----------------------------------
-    GENERAL = FACT(statut='f',
+    GENERAL = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         PARTITIONING_TOOL = SIMP(statut ='f',
@@ -1437,10 +1438,10 @@ but the fluxes are correct""",
         ),
     ),
 #   -----------------------------------
-    SOLVER = FACT(statut='f',
+    SOLVER = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
-        SUSPENSION = FACT(statut='f',
+        SUSPENSION = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             SOLVER_FOR_SUSPENSION = SIMP(statut ='f',
@@ -1461,7 +1462,7 @@ actuellement s''apparentent au Gradient Conjugue. Ce sont :
         ),
     ),
 #   -----------------------------------
-    AUTOMATIC_DIFFERENTIATION = FACT(statut='f',
+    AUTOMATIC_DIFFERENTIATION = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         AD_NUMBER_OF_DERIVATIVES = SIMP(statut ='f',
@@ -1837,7 +1838,7 @@ a stratification, use a large value""",
         ang = """""",
     ),
 #   -----------------------------------
-    C_VSM = FACT(statut='f',
+    C_VSM = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         VERTICAL_GRAIN_SORTING_MODEL = SIMP(statut ='f',
@@ -2063,7 +2064,7 @@ and Flokstra slope effect formulation.""",
 SEDIMENT_TRANSPORT = PROC(nom= "SEDIMENT_TRANSPORT",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    NONEQUILIBRIUM_BED_LOAD = FACT(statut='f',
+    NONEQUILIBRIUM_BED_LOAD = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         BED_ROUGHNESS_PREDICTION = SIMP(statut ='f',
@@ -2087,7 +2088,7 @@ used (KFROT is set to 5)""",
 SEDIMENTOLOGY = PROC(nom= "SEDIMENTOLOGY",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    GENERAL = FACT(statut='f',
+    GENERAL = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         SECONDARY_CURRENTS_ALPHA_COEFFICIENT = SIMP(statut ='f',
@@ -2104,7 +2105,7 @@ Should be chosen between 0.75 (rough bottom) and 1 (smooth bottom)""",
 COMPUTATIONAL_INFORMATION = PROC(nom= "COMPUTATIONAL_INFORMATION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    GENERAL = FACT(statut='f',
+    GENERAL = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         MORPHOLOGICAL_FACTOR = SIMP(statut ='f',
@@ -2210,7 +2211,7 @@ VARIABLE TIME-STEP""",
 EQUATIONS__ADVECTION = PROC(nom= "EQUATIONS__ADVECTION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    GENERAL = FACT(statut='f',
+    GENERAL = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
         SCHEME_OPTION_FOR_ADVECTION = SIMP(statut ='f',
@@ -2317,9 +2318,36 @@ COHESIVE_SEDIMENT = PROC(nom= "COHESIVE_SEDIMENT",op = None,
     ),
 )
 TEXTE_NEW_JDC = "\
+INPUT_OUTPUT__INFORMATION();\
+MISCELLANEOUS();\
+GENERAL();\
+USELESS();\
+INPUT_OUTPUT__FILES();\
+RESULTS();\
+DATA_FILES();\
+INITIAL_CONDITIONS();\
+INPUT_OUTPUT__GRAPHICS_AND_LISTING();\
+TIME();\
+EQUATIONS__BOUNDARY_CONDITIONS();\
+SOLVER();\
+NUMERICAL();\
+NUMERICAL_PARAMETERS();\
+PHYSICS();\
+SUSPENSION();\
+BED_MATERIAL();\
+FRICTION();\
+SLOPE_EFFECT();\
+SEDIMENT_TRANSPORT();\
+SEDIMENTOLOGY();\
+COMPUTATIONAL_INFORMATION();\
+BED_LOAD();\
+EQUATIONS__ADVECTION();\
+CONSOLIDATION();\
+COHESIVE_SEDIMENT();\
 "
 Ordre_Des_Commandes = (
 'INPUT_OUTPUT__INFORMATION',
+'INTERNAL',
 'MISCELLANEOUS',
 'GENERAL',
 'USELESS',

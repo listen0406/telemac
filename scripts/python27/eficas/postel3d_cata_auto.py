@@ -48,7 +48,6 @@ VERSION_CATALOGUE="V8P0"
 # -----------------------------------------------------------------------
 GENERAL = PROC(nom= "GENERAL",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     RD_RESULT_FILE_FORMAT = SIMP(statut ='o',
 #   -----------------------------------
@@ -128,7 +127,6 @@ pour les coupes.""",
 # -----------------------------------------------------------------------
 HORIZONTAL_CROSS_SECTION = PROC(nom= "HORIZONTAL_CROSS_SECTION",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     NUMBER_OF_HORIZONTAL_CROSS_SECTIONS = SIMP(statut ='o',
 #   -----------------------------------
@@ -210,7 +208,6 @@ must be defined for cross section""",
 # -----------------------------------------------------------------------
 VERTICAL_CROSS_SECTION = PROC(nom= "VERTICAL_CROSS_SECTION",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     NUMBER_OF_VERTICAL_CROSS_SECTIONS = SIMP(statut ='o',
 #   -----------------------------------
@@ -453,6 +450,7 @@ but can also contain subroutines modified by the user.""",
 # -----------------------------------------------------------------------
 INTERNAL = PROC(nom= "INTERNAL",op = None,
 # -----------------------------------------------------------------------
+    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     STEERING_FILE = SIMP(statut ='o',
 #   -----------------------------------
@@ -483,7 +481,6 @@ Written by the user.""",
 # -----------------------------------------------------------------------
 COMPUTATION_ENVIRONMENT = PROC(nom= "COMPUTATION_ENVIRONMENT",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     INITIALIZATION = FACT(statut='o',
 #   -----------------------------------

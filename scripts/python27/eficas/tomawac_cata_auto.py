@@ -48,7 +48,6 @@ VERSION_CATALOGUE="V8P0"
 # -----------------------------------------------------------------------
 COMPUTATION_ENVIRONMENT = PROC(nom= "COMPUTATION_ENVIRONMENT",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     OUTPUT = FACT(statut='o',
 #   -----------------------------------
@@ -1108,7 +1107,6 @@ FILE WITH COORDINATES OF SPECTRA TO IMPOSE
 # -----------------------------------------------------------------------
 GENERAL_PARAMETERS = PROC(nom= "GENERAL_PARAMETERS",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     TIME = FACT(statut='o',
 #   -----------------------------------
@@ -1633,7 +1631,6 @@ they are measured clockwise fron geographic North""",
 # -----------------------------------------------------------------------
 SOURCE_TERMS = PROC(nom= "SOURCE_TERMS",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     BAJ_MODELING = SIMP(statut ='o',
 #   -----------------------------------
@@ -3362,7 +3359,6 @@ on POROUS MEDIA that are case-specific and must thus be modified""",
 # -----------------------------------------------------------------------
 INITIAL_CONDITIONS = PROC(nom= "INITIAL_CONDITIONS",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     TYPE_OF_INITIAL_DIRECTIONAL_SPECTRUM = SIMP(statut ='o',
 #   -----------------------------------
@@ -3736,7 +3732,6 @@ small heigth of water""",
 # -----------------------------------------------------------------------
 BOUNDARY_CONDITIONS = PROC(nom= "BOUNDARY_CONDITIONS",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     TYPE_OF_BOUNDARY_DIRECTIONAL_SPECTRUM = SIMP(statut ='o',
 #   -----------------------------------
@@ -4174,7 +4169,6 @@ COMPUTATION_ENVIRONMENT();\
 GENERAL_PARAMETERS();\
 SOURCE_TERMS();\
 INITIAL_CONDITIONS();\
-INTERNAL();\
 BOUNDARY_CONDITIONS();\
 "
 Ordre_Des_Commandes = (

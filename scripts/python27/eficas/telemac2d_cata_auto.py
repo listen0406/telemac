@@ -48,7 +48,6 @@ VERSION_CATALOGUE="V8P0"
 # -----------------------------------------------------------------------
 COMPUTATION_ENVIRONMENT = PROC(nom= "COMPUTATION_ENVIRONMENT",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     INITIALIZATION = FACT(statut='o',
 #   -----------------------------------
@@ -936,7 +935,6 @@ to get the solution of the linear system.""",
 # -----------------------------------------------------------------------
 HYDRO = PROC(nom= "HYDRO",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     BOUNDARY_CONDITIONS = FACT(statut='o',
 #   -----------------------------------
@@ -1102,7 +1100,6 @@ STRICKLER''s formula 4: MANNING''s formula 5: NIKURADSE''s formula""",
                 FRICTION_COEFFICIENT = SIMP(statut ='o',
 #               -----------------------------------
                     typ = 'R',
-                    defaut = 50.,
                     fr = """Fixe la valeur du coefficient de frottement pour la
 formulation choisie.
 Attention; la signification de ce chiffre varie suivant la formule
@@ -1915,7 +1912,6 @@ In spherical coordinates, the latitudes are known""",
 # -----------------------------------------------------------------------
 GENERAL_PARAMETERS = PROC(nom= "GENERAL_PARAMETERS",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     DEBUGGER = SIMP(statut ='o',
 #   -----------------------------------
@@ -2149,7 +2145,6 @@ Option 3: latitude and longitude in degrees!""",
 # -----------------------------------------------------------------------
 NUMERICAL_PARAMETERS = PROC(nom= "NUMERICAL_PARAMETERS",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     SOLVER_INFO = FACT(statut='o',
 #   -----------------------------------
@@ -2870,7 +2865,6 @@ CONVERGENCE). Each level multiplies the number of elements by
 # -----------------------------------------------------------------------
 TURBULENCE = PROC(nom= "TURBULENCE",op = None,
 # -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     VELOCITY_DIFFUSIVITY = SIMP(statut ='o',
 #   -----------------------------------
@@ -4364,6 +4358,7 @@ water surface""",
 # -----------------------------------------------------------------------
 INTERNAL = PROC(nom= "INTERNAL",op = None,
 # -----------------------------------------------------------------------
+    UIinfo = {"groupes": ("CACHE")},
 #   -----------------------------------
     LANGUAGE = SIMP(statut ='f',
 #   -----------------------------------

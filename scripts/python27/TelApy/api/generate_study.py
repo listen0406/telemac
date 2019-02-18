@@ -110,12 +110,11 @@ def study_function({inputs}):
     del(my_case)
     dump_output_data({outputs})
     # Creating a temporary folder to run the study
-    tmp_dir = delete_tmp_folder(tmp_dir, '{res_path}', random_string, res_file)
+    delete_tmp_folder(tmp_dir, '{res_path}', random_string, res_file)
 
     return {outputs}
 
-if __name__ == "__main__":
-    study_function()
+{outputs} = study_function({inputs})
 """
 NO_POSITION = -1
 RUN_SET_CONFIG_POS = 0
@@ -364,18 +363,18 @@ def generate_study_script(jdc):
     getset[RUN_READ_CASE_POS] += get_result_file(module) + linesep + ' '*4
 
     my_study = STUDY_TEMPLATE.format(\
-            inputs=", ".join(inputs),\
-            input_names=", ".join(input_names),\
-            outputs=", ".join(output_names),\
-            module=module,\
-            steering_file=steering_file,\
+            inputs=", ".join(inputs),
+            input_names=", ".join(input_names),
+            outputs=", ".join(output_names),
+            module=module,
+            steering_file=steering_file,
             user_fortran=user_fortran,
-            run_config_getset=getset[RUN_SET_CONFIG_POS],\
-            run_read_case_getset=getset[RUN_READ_CASE_POS],\
-            run_init_getset=getset[RUN_INIT_POS] + getset[RUN_ALLOCATION_POS],\
-            run_timestep_getset=getset[RUN_TIMESTEP_POS],\
-            run_finalize_getset=getset[RUN_FINALIZE_POS],\
-            working_dir=jdc['WORKING_DIRECTORY'],\
+            run_config_getset=getset[RUN_SET_CONFIG_POS],
+            run_read_case_getset=getset[RUN_READ_CASE_POS],
+            run_init_getset=getset[RUN_INIT_POS] + getset[RUN_ALLOCATION_POS],
+            run_timestep_getset=getset[RUN_TIMESTEP_POS],
+            run_finalize_getset=getset[RUN_FINALIZE_POS],
+            working_dir=jdc['WORKING_DIRECTORY'],
             res_path=res_folder)
 
     return my_study
@@ -412,23 +411,14 @@ def generate_study_yacs(jdc):
     type_string = proc.createType("string", "string")
     type_bool = proc.createType("bool", "bool")
     # Defining container
-    # TODO: Are the additional containers useful ?
     cont = proc.createContainer("container0", "Salome")
     cont.clearProperties()
-    cont1 = proc.createContainer("container1", "Salome")
-    cont1.clearProperties()
-    cont2 = proc.createContainer("container2", "Salome")
-    cont2.clearProperties()
 
-    # Creating second bloc
-    bloc0 = root.createBloc("Function_G")
-    proc.edAddChild(bloc0)
     # Creating function node
-    node0 = root.createFuncNode("", "STUDY")
-    bloc0.edAddChild(node0)
-    node0.setFname("study_function")
-    node0.setScript(python_script)
+    node0 = root.createScriptNode("", "STUDY")
+    proc.edAddChild(node0)
     node0.setExecutionMode("remote")
+    node0.setScript(python_script)
     node0.setContainer(cont)
 
     # Adding inputs

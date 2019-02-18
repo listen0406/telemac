@@ -775,12 +775,14 @@
 !
         CHARACTER(LEN=STRING_LEN) :: RUB
         LOGICAL :: MANDATORY_RUB
+        LOGICAL :: HIDDEN_RUB
         CHARACTER(LEN=1) :: RUB_STATUS
 !
 !-----------------------------------------------------------------------
         RUB = CATA_NAME(RUBRIQUE(LNG_EN,IRUB,LEVEL))
 ! Defining if rubrique is mandatory or optional
         MANDATORY_RUB = (RUBRIQUE_INFO(IRUB,LEVEL) == 'o')
+        HIDDEN_RUB = (RUBRIQUE_INFO(IRUB,LEVEL) == 'h')
 !
         IF(LEVEL.EQ.1) THEN
           WRITE(NFIC,'(A)') '# '//REPEAT(' ',4*(LEVEL-1))//
@@ -791,7 +793,7 @@
      &              '",op = None,'
           WRITE(NFIC,'(A)') '# '//REPEAT(' ',4*(LEVEL-1))//
      &                      REPEAT('-',71)
-          IF(MANDATORY_RUB) THEN
+          IF(HIDDEN_RUB) THEN
             WRITE(NFIC,'(A)') '    UIinfo = {"groupes": ("CACHE")},'
           ENDIF
         ELSE
