@@ -23,6 +23,7 @@
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[])" />
    </cast>
+   <!-- User fortran code works only in sequential -->
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/Mesh" size="(12;8)" >

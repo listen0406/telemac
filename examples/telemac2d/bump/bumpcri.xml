@@ -189,9 +189,9 @@
           fail="checkval(v9,[1000])"/>
       <!--fail="checkval(v9,[1e-3,1e-3,1e-4,1e-4,1e-9,1e-3,1e-4,1e-9,1e-9,1e-9,1e-9])" />-->
    </cast>
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment
+<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
+   <!-- todo debug that
    <save1d xref="VolumeTotal" type="history" time="[0;-1]" >
       <layer vars="voltotal" target="vnv_bumpcri_scal:sortie" config="together" />
    </save1d>
@@ -200,7 +200,8 @@
    </save1d>
    <save1d xref="profiles" type="v-section" config="together" time="[-1]" >
       <layer vars="surface libre:line;fond:line" extract="[0;1][21;1]" target="vnv_bumpcri_scal:T2DRES" />
-   </save1d>  -->
+   </save1d>
+   -->
 
 <!-- Plot from SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <!-- Plot a profile along a line into the PNG file "free_surface.png".  -->
@@ -220,9 +221,5 @@
       <layer vars="VELOCITY:map" target="vnv_bumpcri_scal:T2DRES" deco="M_Velocity_contour"/>
       <layer vars="VELOCITY:vector" target="vnv_bumpcri_scal:T2DRES" deco="Velocity_arrow"/>
    </plot2d>
-   <!-- Plot a mesh into the PNG file "figure7.png".
-      - Locations: extraction for the entire mesh
-      - File:      extraction from file vnv_bumpcri_scal:T2DGEO above
-   -->
 
 </validation>

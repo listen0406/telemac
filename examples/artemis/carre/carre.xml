@@ -21,7 +21,7 @@
    />
    <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
-       set='SOLVEUR=9|PARALLEL PROCESSORS=4'
+       set='SOLVEUR=9'
        code="artemis" target="art_carre.cas"
        title="Automatic TETAP calculation in a square domain, parallel mode"
    />

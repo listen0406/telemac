@@ -889,21 +889,21 @@ def negCheck(Hs,outFile) :
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- permanent information, to do just once~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-<!--  <plot2d xref="doc/img/Mesh_small" size="(10;10)" saveas="png" deco="Mesh">
+   <plot2d xref="img/Mesh_small" size="(10;10)" saveas="png" deco="Mesh">
       <layer vars="bottom:mesh" target="vnv_1:T2DGEO" config="oneofall" />
    </plot2d>
 
-   <plot2d xref="doc/img/Mesh_large" size="(10;10)" saveas="png" deco="Mesh">
+   <plot2d xref="img/Mesh_large" size="(10;10)" saveas="png" deco="Mesh">
       <layer vars="bottom:mesh" target="vnv_7:T2DGEO" config="oneofall" />
    </plot2d>
 
-   <plot2d xref="doc/img/Mesh_small_dam" size="(10;10)" roi="(4000;3800)(5500;4500)" saveas="png" deco="Mesh">
+   <plot2d xref="img/Mesh_small_dam" size="(10;10)" roi="(4000;3800)(5500;4500)" saveas="png" deco="Mesh">
      <layer vars="bottom:mesh" target="vnv_1:T2DGEO"    config="oneofall" />
    </plot2d>
 
-   <plot2d xref="doc/img/bathymetry" size="(20;5)" set="title('Bathymetry [m]', fontsize=24)" deco="Mesh">
+   <plot2d xref="img/bathymetry" size="(20;5)" set="title('Bathymetry [m]', fontsize=24)" deco="Mesh">
       <layer vars="bottom:map" target="vnv_1:T2DRES" config="oneofall" time="[0]" deco="BAR_B" />
-    </plot2d>-->
+    </plot2d>
 
    <!--WD POS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 

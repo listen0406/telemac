@@ -19,6 +19,7 @@
        code="telemac2d" target="t2d_conservation.cas"
        title="conservation T2D+SIS scalar mode"
    />
+   <!-- Options in steering file not available in parallel -->
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:SISRES" />

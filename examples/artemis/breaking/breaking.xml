@@ -16,7 +16,7 @@
    />
 <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="2"
-       set='SOLVEUR=9|PARALLEL PROCESSORS=4'
+       set='SOLVEUR=9'
        code="artemis" target="art_breaking_Dally.cas"
        title="elliptic shoal parallel mode"
    />
