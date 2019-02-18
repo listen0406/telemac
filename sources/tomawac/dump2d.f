@@ -234,8 +234,7 @@
 !     ------------------------------- POWER PER UNIT LENGTH
 !
       IF(SORLEO(34)) THEN
-        CALL WPOWER(POWER,XF1,DFREQ,CG,TAILF,NF,
-     &              NPLAN,NPOIN2,ROEAU)
+        CALL WPOWER(XF1, CG, NF, NPLAN, NPOIN2)
       ENDIF
 !
 !     ------------------------------- USER FUNCTION

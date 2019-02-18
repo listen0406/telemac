@@ -2,8 +2,7 @@
                      SUBROUTINE WPOWER
 !                    *****************
 !
-     &( POWER , F     , DFREQ , CG    , TAILF , NF    , NPLAN ,
-     &  NPOIN2, ROEAU )
+     &( F     , CG    , NF    , NPLAN , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   29/06/2011
@@ -59,7 +58,8 @@
 !| TAILF          |-->| FACTEUR DE QUEUE DU SPECTRE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, TAILF , ROEAU,
+     &    DFREQ, POWER
 !
       USE INTERFACE_TOMAWAC, EX_WPOWER => WPOWER
       IMPLICIT NONE
@@ -67,12 +67,8 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::          NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: TAILF 
-      DOUBLE PRECISION, INTENT(IN)    :: DFREQ(NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: ROEAU
-      DOUBLE PRECISION, INTENT(INOUT) :: POWER(NPOIN2)!
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER          IP    , JP    , JF

@@ -2,7 +2,7 @@
                      SUBROUTINE USER_LIMWAC
 !                    ******************************
      &(F     , FBOR  , NPTFR , NPLAN , NF    , NPOIN2,
-     & KENT  , NFO1  , NBI1  , FMTBI1, PRIVE , NPRIV , IMP_FILE)
+     & KENT  , PRIVE , NPRIV , IMP_FILE)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3                                   23/02/2017
@@ -70,10 +70,10 @@
 !| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
 !| LIMSPE         |-->| TYPE OF BOUNDARY DIRECTIONAL SPECTRUM
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
-!| NBI1           |-->| LOGICAL UNIT NUMBER OF THE USER BINARY FILE
+!| LUBI1           |-->| LOGICAL UNIT NUMBER OF THE USER BINARY FILE
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NFO1           |-->| LOGICAL UNIT NUMBER OF THE USER FORMATTED FILE
+!| LUFO1           |-->| LOGICAL UNIT NUMBER OF THE USER FORMATTED FILE
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPRIV          |-->| NUMBER OF PRIVATE ARRAYS
@@ -103,7 +103,7 @@
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, GRAVIT, DEPTH , TETA  , FREQ  , X, Y,
      &     SPEC  , FRA   , FRABL , AT    , LT    , DDC   , UV    , VV, 
-     &     BOUNDARY_COLOUR,LIFBOR, NBOR
+     &     BOUNDARY_COLOUR,LIFBOR, NBOR, LUFO1, LUBI1, FMTBI1
 
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
@@ -112,9 +112,8 @@
 !
 !
       INTEGER, INTENT(IN)            :: NPTFR,NPLAN,NF,NPOIN2,NPRIV
-      INTEGER, INTENT(IN)            :: KENT, NFO1,NBI1
+      INTEGER, INTENT(IN)            :: KENT
       DOUBLE PRECISION, INTENT(IN)   :: PRIVE(NPOIN2,NPRIV)
-      CHARACTER(LEN=8), INTENT(IN)   :: FMTBI1
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
       DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)
@@ -222,10 +221,10 @@
         IF(SPEULI) THEN
 
           IF (LT.EQ.0) THEN
-            REWIND NFO1
-            READ(NFO1,1000) NPCLI
+            REWIND LUFO1
+            READ(LUFO1,1000) NPCLI
             IF (NPCLI.NE.0) THEN
-              READ(NFO1,2000) (NPB2(I),I=1,NPCLI)
+              READ(LUFO1,2000) (NPB2(I),I=1,NPCLI)
               MINI=NPTFR
               MAXI=0
               DO I=1,NPCLI
@@ -244,7 +243,7 @@
                   IMAXI=BOUNDARY_COLOUR(I)
                 ENDIF
               ENDDO
-              READ(NFO1,3000) AT1
+              READ(LUFO1,3000) AT1
               ATT=AT1
               CALL TEMP(AT1,ATT,DDC)
               IF (AT1.GT.AT) THEN
@@ -253,9 +252,9 @@
               ENDIF
 50            CONTINUE
               DO IP=1,NPCLI
-                READ(NFO1,4000) ((CL1(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
+                READ(LUFO1,4000) ((CL1(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
               ENDDO
-              READ(NFO1,3000) AT2
+              READ(LUFO1,3000) AT2
               ATT=AT2
               CALL TEMP(AT2,ATT,DDC)
               IF (AT2.LT.AT) THEN
@@ -263,7 +262,7 @@
                 GOTO 50
               ENDIF
               DO IP=1,NPCLI
-                READ(NFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
+                READ(LUFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
               ENDDO
               NENR=2
             ENDIF               !NPCLI.NE.0
@@ -272,7 +271,7 @@
               IF (AT.GT.AT2) THEN
                 AT1=AT2
                 CALL OV('X=Y     ', CL1 , CL2 , CL1 , C , 300*NPCLI)
-                READ(NFO1,3000) AT2
+                READ(LUFO1,3000) AT2
                 NENR=NENR+1
                 ATT=AT2
                 CALL TEMP(AT2,ATT,DDC)
@@ -280,7 +279,7 @@
                   CALL PLANTE(0)
                 ENDIF
                 DO IP=1,NPCLI
-                  READ(NFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
+                  READ(LUFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
                 ENDDO
               ENDIF
             ENDIF

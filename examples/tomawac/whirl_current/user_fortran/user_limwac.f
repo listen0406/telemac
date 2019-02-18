@@ -3,7 +3,7 @@
 !                    ******************************
 !
      &(F     , FBOR  , NPTFR , NPLAN , NF    , NPOIN2,
-     & KENT  , NFO1  , NBI1  , FMTBI1, PRIVE , NPRIV , IMP_FILE)
+     & KENT  , PRIVE , NPRIV , IMP_FILE)
 !
 !***********************************************************************
 ! TOMAWAC
@@ -36,10 +36,10 @@
 !| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
 !| LIMSPE         |-->| TYPE OF BOUNDARY DIRECTIONAL SPECTRUM
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
-!| NBI1           |-->| LOGICAL UNIT NUMBER OF THE USER BINARY FILE
+!| LUBI1           |-->| LOGICAL UNIT NUMBER OF THE USER BINARY FILE
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NFO1           |-->| LOGICAL UNIT NUMBER OF THE USER FORMATTED FILE
+!| LUFO1           |-->| LOGICAL UNIT NUMBER OF THE USER FORMATTED FILE
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPRIV          |-->| NUMBER OF PRIVATE ARRAYS
@@ -69,7 +69,7 @@
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, GRAVIT, DEPTH , TETA  , FREQ  , X, Y,
      &     SPEC  , FRA   , FRABL , AT    , LT    , DDC   , UV    , VV, 
-     &     BOUNDARY_COLOUR,LIFBOR, NBOR
+     &     BOUNDARY_COLOUR,LIFBOR, NBOR, LUFO1, LUBI1, FMTBI1
 
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
@@ -79,9 +79,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
       INTEGER, INTENT(IN)            :: NPTFR,NPLAN,NF,NPOIN2,NPRIV
-      INTEGER, INTENT(IN)            :: KENT, NFO1, NBI1
+      INTEGER, INTENT(IN)            :: KENT
       DOUBLE PRECISION, INTENT(IN)   :: PRIVE(NPOIN2,NPRIV)
-      CHARACTER(LEN=8), INTENT(IN)   :: FMTBI1
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
       DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)

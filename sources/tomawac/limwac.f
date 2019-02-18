@@ -3,8 +3,7 @@
 !                    *****************
 !
      &(F     , FBOR  , NPTFR , NPLAN , NF   ,  NPOIN2, 
-     & KENT  , NFO1  , NBI1  , FMTBI1,
-     & PRIVE , NPRIV , IMP_FILE)
+     & KENT  , PRIVE , NPRIV , IMP_FILE)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3                                   23/02/2017
@@ -102,7 +101,8 @@
      &     LIMSPE, FPMAXL, FETCHL, SIGMAL, SIGMBL, GAMMAL, FPICL ,
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, DEPTH , SPEC  , FRA   , FRABL ,
-     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR
+     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR  , LUFO1 ,
+     &     LUBI1 , FMTBI1
      
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
@@ -111,9 +111,8 @@
 !
 !
       INTEGER, INTENT(IN)            :: NPTFR,NPLAN,NF,NPOIN2,NPRIV
-      INTEGER, INTENT(IN)            :: KENT, NFO1,NBI1
+      INTEGER, INTENT(IN)            :: KENT
       DOUBLE PRECISION, INTENT(IN)   :: PRIVE(NPOIN2,NPRIV)
-      CHARACTER(LEN=8), INTENT(IN)   :: FMTBI1
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
       DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)
@@ -209,7 +208,7 @@
       IF(SPEULI) THEN
         CALL USER_LIMWAC
      &(F     , FBOR  , NPTFR , NPLAN , NF    , NPOIN2,
-     & KENT  , NFO1  , NBI1  , FMTBI1, PRIVE , NPRIV ,  IMP_FILE)
+     & KENT  , PRIVE , NPRIV ,  IMP_FILE)
 !
 !     ===========================================================
 !     END OF USER MODIFICATIONS
