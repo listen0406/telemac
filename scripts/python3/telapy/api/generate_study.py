@@ -111,12 +111,11 @@ def study_function({inputs}):
     del(my_case)
     dump_output_data({outputs})
     # Creating a temporary folder to run the study
-    tmp_dir = delete_tmp_folder(tmp_dir, '{res_path}', random_string, res_file)
+    delete_tmp_folder(tmp_dir, '{res_path}', random_string, res_file)
 
     return {outputs}
 
-if __name__ == "__main__":
-    study_function()
+{outputs} = study_function({inputs})
 """
 NO_POSITION = -1
 RUN_SET_CONFIG_POS = 0
@@ -127,7 +126,6 @@ RUN_TIMESTEP_POS = 4
 RUN_FINALIZE_POS = 5
 
 VARINFO = {}
-
 
 def jdc_to_dict(jdc, command_list):
     """
@@ -141,13 +139,11 @@ def jdc_to_dict(jdc, command_list):
     exec("parameters = " + jdc.strip() in context)
     return context['parameters']
 
-
 def _args_to_dict(**kwargs):
     """
     Unreferrencing
     """
     return kwargs
-
 
 def get_jdc_dict_var_as_tuple(jdc_dict, varname):
     """
@@ -159,7 +155,6 @@ def get_jdc_dict_var_as_tuple(jdc_dict, varname):
         return (jdc_dict[varname],)
     else:
         return jdc_dict[varname]
-
 
 def generate_set(input_variable):
     """
@@ -204,7 +199,6 @@ def generate_set(input_variable):
 
     return string
 
-
 def generate_get(output_variable):
     """
     Will generate a string containing a call to the get of the api
@@ -231,7 +225,6 @@ def generate_get(output_variable):
         raise TelemacException("Missin Zone definition")
 
     return string
-
 
 def handle_variables(jdc):
     """
@@ -431,20 +424,12 @@ def generate_study_yacs(jdc):
     # Defining container
     cont = proc.createContainer("container0", "Salome")
     cont.clearProperties()
-    cont1 = proc.createContainer("container1", "Salome")
-    cont1.clearProperties()
-    cont2 = proc.createContainer("container2", "Salome")
-    cont2.clearProperties()
 
-    # Creating second bloc
-    bloc0 = root.createBloc("Function_G")
-    proc.edAddChild(bloc0)
     # Creating function node
-    node0 = root.createFuncNode("", "STUDY")
-    bloc0.edAddChild(node0)
-    node0.setFname("study_function")
-    node0.setScript(python_script)
+    node0 = root.createScriptNode("", "STUDY")
+    proc.edAddChild(node0)
     node0.setExecutionMode("remote")
+    node0.setScript(python_script)
     node0.setContainer(cont)
 
     # Adding inputs
