@@ -1,38 +1,7 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
-    @history 28/04/2011 -- Sebastien E. Bourban
-            Now supports SYSTELCFG as a directory (old Perl version, to
-            which systel.cfg is added) or as a file.
+"""@author TELEMAC-MASCARET Consortium
 
-    @history 30/04/2011 -- Sebastien E. Bourban
-            Upgrade made to config parsing to include the option to reset
-            the version and the root from the command line option:
-            -v <version>, reset the version read in the config file with this
-            -r <root>, reset the root path read in the config file with this
-
-    @history 05/07/2011 -- Sebastien E. Bourban
-            Python interpreter added for linux calls. This is a temporary
-            solution as "/usr/bin/env" is not strickly portable cross
-            operating systems
-
-    @history 30/08/2011 -- Sebastien E. Bourban
-            Completion of the scipt so it reads the agreed template and write
-            the DOXYGEN tags. There are a number of extensions that can be used,
-            in particular a scan of the source code for validity of declaration
-            and memory allocation.
-
-    @history 27/01/2012 -- Sebastien E. Bourban A new option (--modules) added
-    to the command line, which if present will reset the value of the key in
-    the configuration file.  This development was triggered by Christophe
-    Coulet (Artelia-Sogreah) who asked about it on the open TELEMAC forum.
-
-    @history 04/12/2012 -- Juliette Parisi and Sebastien E. Bourban
-    Simplifying call to parseConfigFile, which now takes two arguments
-        options.configFile, and options.configName and return one or more
-        valid configurations in an array. Testing for validity is now done
-        within config.py
-
-    @brief
+   @brief Generate doxygen documentation of telemac-mascaret
 """
 from __future__ import print_function
 # _____          ___________________________________________________

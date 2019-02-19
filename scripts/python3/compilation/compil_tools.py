@@ -1,6 +1,6 @@
-r"""@author Sebastien E. Bourban and Noemie Durand
+"""@author Sebastien E. Bourban and Noemie Durand
 
-    @brief All the functions around the compilation
+   @brief All the functions around the compilation
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
@@ -15,8 +15,9 @@ from subprocess import STDOUT, check_output, CalledProcessError
 from multiprocessing.sharedctypes import Value, Array
 # ~~> dependencies towards other pytel/modules
 from utils.files import create_directories, put_file_content, is_newer
-from utils.messages import Messages, filter_message
+from utils.messages import Messages
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 from compilation.parser_fortran import get_principal_wrap_names, \
                                        refactor_sources, \
                                        trim_tree, scan_sources
@@ -37,6 +38,7 @@ LIST_LIBS = ['api', \
     'artemis', \
     'khione', \
     'waqtel', \
+    'mascaret', \
     'utils|gretel', \
     'utils|partel', \
     'utils|bief', \
@@ -47,26 +49,28 @@ LIST_LIBS = ['api', \
 
 
 
-def compile_mascaret_dependencies(rebuild, bypass, homeres, xcpts):
+def compile_mascaret_dependencies(rebuild, homeres):
     """
-    Compile the c file needed by mascaret
+    Compile the c files needed by mascaret
 
     @param rebuild (boolean) If true force to recompile
-    @param bypass (boolean) If true error are dismissed
-    @param homeres () ???
-    @param xcpts (list) Exception handler
+    @param homeres (dict) Tree dependencies of main program
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
+
+    # We need this command to compile c files
     if cfg['cmd_obj_c'] == '':
-        raise Exception("Missing cmd_obj_c in your configuration file "
-                        "to compile mascaret C dependencies")
+        raise TelemacException(\
+             "\nMissing cmd_obj_c in your configuration file "
+             "to compile mascaret C dependencies")
 
     src_names = []
     src_names.append('Deriv|adstack.c')
     src_names.append('API|cpp|apimascaret.c')
 
-
+    mes = Messages(size=10)
+    # Loop on all of the C files of mascaret
     for src_name in src_names:
 
         obj_name = src_name.split('|')[-1].replace('.c', '.o')
@@ -79,49 +83,40 @@ def compile_mascaret_dependencies(rebuild, bypass, homeres, xcpts):
         cmd = cfg['cmd_obj_c'].replace('<srcName>', src_path)
         cmd = cmd.replace('<objName>', obj_path)
 
-        mes = Messages(size=10)
-        try:
-            if (is_newer(src_path, obj_path) == 1) and rebuild < 2:
-                print('        +> There is no need to compile C object')
-            else:
-                try:
-                    _, code = mes.run_cmd(cmd, False)
-                except Exception as excpt:
-                    raise Exception([filter_message( \
-                        {'name':'compile_mascaret_dependencies', \
-                            'msg':'something went wrong, I am not sure why.\n' \
-                            }, excpt, False)])
-                if code != 0:
-                    raise Exception([\
-                        {'name':'compile_mascaret_dependencies', \
-                            'msg':'Could not compile your file adstack' \
-                            }])
-                print('    - completed: .../sources/mascaret/'+ \
-                        src_name.replace('|', '/'))
-
-        except Exception as excpt:
-            xcpts.add_messages([filter_message({ \
-                'name':'compileTELEMAC::main:\n        +> ' \
+        if not path.exists(src_path):
+            raise TelemacException( \
                 'Could not find the following file' \
                 'for compilation: '+path.basename(src_path)+'\n            ' \
                 '... so it may have to be removed from the '\
                 'following cmdf file: mascaret.cmdf' \
-                }, excpt, bypass)])
+                                  )
+        if (is_newer(src_path, obj_path) == 1) and rebuild < 2:
+            print('        +> There is no need to compile C object')
+        else:
+            _, code = mes.run_cmd(cmd, False)
+            if code != 0:
+                raise TelemacException(\
+                        'Could not compile your file adstack')
 
-        homeres['HOMERE_MASCARET']['add'].append((path.dirname(obj_name), \
-            obj_name, 'mascaret'))
+            print('    - completed: .../sources/mascaret/'+ \
+                  src_name.replace('|', '/'))
+
+        homeres['HOMERE_MASCARET']['add'].append((path.dirname(obj_name),
+                                                  obj_name, 'mascaret'))
 
 def create_obj_files(oname, oprog, odict, mes, tasks, bypass, homeres):
     """
+    Start the process to compile obj files
 
-    @param oname ???
-    @param oprog ???
-    @param odcit ???
-    @param mes ???
-    @param tasks ???
-    @param bypass ???
-    @param homeres ???
+    @param oname (string) Name of the file to compile
+    @param oprog (string) Name of the main program
+    @param odcit (dict) Information on file (path, type, libname)
+    @param mes (Messages) Structure for execution
+    @param tasks (list) Pool of process to run
+    @param bypass (boolean) If True bypass errors
+    @param homeres (dict) Tree dependencies of the main program
 
+    @returns True if nothign was done (i.e. file up to date)
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
@@ -180,7 +175,7 @@ def create_obj_files(oname, oprog, odict, mes, tasks, bypass, homeres):
 
     if DEBUG:
         print(cmd)
-    # ~~> remove gosts
+    # ~~> remove ghosts
     out = mes.clean_cmd(tasks)
     _ = mes.start_cmd(tasks, \
         (cmd.encode('utf-8'), bypass, Array('c', b' '*10000), Value('i', 0)), \
@@ -194,6 +189,18 @@ def create_obj_files(oname, oprog, odict, mes, tasks, bypass, homeres):
 
 def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
                      bypass, homeres):
+    """
+    Starts the process to compile a library
+
+    @param lname (string) Name of the library
+    @param lmdul (string) Name of the module containing the library
+    @param lprog (string) Name of the main program associated
+    @param mprog (string) Name of the module of the main program
+    @param mes (Messages) Structure for execution
+    @param tasks (list) Pool of process to run
+    @param bypass (boolean) If True bypass errors
+    @param homeres (dict) Tree dependencies of the main program
+    """
     # ~~ Assumes that all objects are in <config> ~~~~~~~~~~~~~~~~~~~
     # /!\ why path.basename(lname) ?
     # lname takes the successive values of homeres[lprog]['deps']
@@ -227,8 +234,7 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
         l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
             lib+'4'+mprog+cfg['SYSTEM']['sfx_lib'])
         if not path.exists(l):
-            raise Exception([{'name':'create_lib_files', \
-                'msg':'Library missing:\n        '+l}])
+            raise TelemacException('\nLibrary missing:\n        '+l)
         lib_files = l + ' ' + lib_files
 
     # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -295,6 +301,18 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
     return False
 
 def create_exe_files(ename, emdul, eprog, mes, bypass, homeres):
+    """
+    Compile an executable
+
+    @param ename (string) Name of the program (index in homeres)
+    @param emdul (string) Name of the module containing the program
+    @param eprog (string) Name of the program to create
+    @param mes (Messages) Structure for execution
+    @param bypass (boolean) If True bypass errors
+    @param homeres (dict) Tree dependencies of the main program
+
+    @returns True if nothign was done (i.e. file up to date)
+    """
 
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
@@ -328,29 +346,27 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres):
         l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
             lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
         if not path.exists(l):
-            raise Exception([{'name':'create_exe_files', \
-                'msg':'Library missing:\n        '+l}])
+            raise TelemacException('\nLibrary missing:\n        '+l)
         lib_files = l + ' ' + lib_files
     for lib in cfg['ADDONES']:
         for fli in cfg['ADDONES'][lib]:
             ones = lib+'.'+path.splitext(fli)[0]
             if not ones in homeres:
-                raise Exception([{'name':'create_exe_files', \
-                    'msg':'You may have forgotten to rescan for: ' \
+                raise TelemacException(\
+                    '\nYou may have forgotten to rescan for: ' \
                     +ones+' not in homeres (' \
-                    +repr(homeres.keys())}])
+                    +repr(homeres.keys()))
             for one in homeres[ones]['deps'][:len(homeres[ones]['deps'])-1]:
                 l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
                     one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
                 if not path.exists(l):
-                    raise Exception([{'name':'create_exe_files', \
-                        'msg':'Added library missing:\n        '+l}])
+                    raise TelemacException(\
+                        '\nAdded library missing:\n        '+l)
                 lib_files = l + ' ' + lib_files
             l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
                 ones+cfg['SYSTEM']['sfx_lib'])
             if not path.exists(l):
-                raise Exception([{'name':'create_exe_files', \
-                    'msg':'Library missing:\n        '+l}])
+                raise TelemacException('\nLibrary missing:\n        '+l)
             lib_files = l + ' ' + lib_files
     lib = homeres[ename]['deps'][len(homeres[ename]['deps'])-1]
     if lib == emdul:
@@ -360,8 +376,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres):
         lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
             lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
     if not path.exists(lib_file):
-        raise Exception([{'name':'create_exe_files', \
-            'msg':'Library missing:\n        '+lib_file}])
+        raise TelemacException('\nLibrary missing:\n        '+lib_file)
 
     # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'libs' in cfg['MODULES'][emdul]:
@@ -375,8 +390,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres):
         if lib == emdul and obj_name  not in obj_files.split():
             obj_file = root.lower()+cfg['SYSTEM']['sfx_obj']
             if not path.exists(obj_file):
-                raise Exception([{'name':'create_exe_files', \
-                    'msg':'Object missing:\n        '+obj_file}])
+                raise TelemacException('Object missing:\n        '+obj_file)
             obj_files = obj_files + obj_file + ' '
 
     for pth, obj, lib in homeres[ename]['tag']:
@@ -385,8 +399,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres):
         if lib == emdul and obj_name not in obj_files.split():
             obj_file = root.lower()+cfg['SYSTEM']['sfx_obj']
             if not path.exists(obj_file):
-                raise Exception([{'name':'create_exe_files', \
-                    'msg':'Object missing:\n        '+obj_file}])
+                raise TelemacException('Object missing:\n        '+obj_file)
             obj_files = obj_files + obj_file +' '
 
     # ~~ is executable necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -439,32 +452,21 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres):
 
     if DEBUG:
         print(cmd)
-    try:
-        tail, code = mes.run_cmd(cmd, bypass)
-        if tail != b'':
-            if path.exists(obj_cmd):
-                remove(obj_cmd)
-            if path.exists(exe_cmd):
-                remove(exe_cmd)
-    except Exception as excpt:
+    tail, code = mes.run_cmd(cmd, bypass)
+    if tail != b'':
         if path.exists(obj_cmd):
             remove(obj_cmd)
         if path.exists(exe_cmd):
             remove(exe_cmd)
-        raise Exception([filter_message( \
-            {'name':'create_exe_files', \
-                'msg':'Could not link your executable. ' \
-                'Please verify your external library installation' \
-                ' or the python script itself.'}, excpt, bypass)])
     if code != 0:
         if path.exists(obj_cmd):
             remove(obj_cmd)
         if path.exists(exe_cmd):
             remove(exe_cmd)
-        raise Exception([ \
-            {'name':'create_exe_files', \
-                'msg':'something went wrong, I am not sure why (runcode=' \
-                +str(code)+').\n        '+tail}])
+        raise TelemacException(\
+                'Could not link your executable. ' \
+                'Please verify your external library installation' \
+                ' or the python script itself.')
     print('    - created ' + exe_file.replace(path.dirname(cfg['root']), '...'))
 
     # ~~> Make the keys portable (no full path)
@@ -477,6 +479,17 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres):
     return False
 
 def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres):
+    """
+    Generates pyd files (alternate method to compile_api)
+
+    @param yname Name of the program (homeres index)
+    @param yfile Name of the file
+    @param ymdul Name of the module
+    @param yprog Name of the program
+    @param mes (Messages) Structure for execution
+    @param bypass (boolean) If True bypass errors
+    @param homeres (dict) Tree dependencies of the main program
+    """
 
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
@@ -491,9 +504,9 @@ def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres):
 
     # ~~ Python module ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'sfx_pyd' not in cfg['SYSTEM']:
-        raise Exception([{'name':'create_pyd_files', \
-            'msg':'suffix extension missing from your ' \
-            'configuration file (just add sfx_pyd:.pyd)'}])
+        raise TelemacException(\
+            'Suffix extension missing from your ' \
+            'configuration file (just add sfx_pyd:.pyd)')
     pyd_file = path.join(pyd_dir, yprog + cfg['SYSTEM']['sfx_pyd'])
     if '<pydname>' in cfg['MODULES'][ymdul]['xpyd']:
         cmd = cmd.replace('<pydname>', yprog) \
@@ -511,36 +524,33 @@ def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres):
         l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
             lib+'4'+yprog+cfg['SYSTEM']['sfx_lib'])
         if not path.exists(l):
-            raise Exception([{'name':'create_pyd_files', \
-                'msg':'Library missing:\n        '+l}])
+            raise TelemacException('Library missing:\n        '+l)
         lib_files = l + ' ' + lib_files
     for lib in cfg['ADDONES']:
         for fli in cfg['ADDONES'][lib]:
             ones = lib+'.'+path.splitext(fli)[0]
             if not ones in homeres:
-                raise Exception([{'name':'create_pyd_files', \
-                    'msg':'You may have forgotten to rescan for: ' + \
+                raise TelemacException(\
+                    'You may have forgotten to rescan for: ' + \
                     ones+' not in homeres (' + \
-                    repr(homeres.keys())}])
+                    repr(homeres.keys()))
             for one in homeres[ones]['deps'][:len(homeres[ones]['deps'])-1]:
                 l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
                     one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
                 if not path.exists(l):
-                    raise Exception([{'name':'create_pyd_files', \
-                        'msg':'Added library missing:\n        '+l}])
+                    raise TelemacException(\
+                        'Added library missing:\n        '+l)
                 lib_files = l + ' ' + lib_files
             l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
                 ones+cfg['SYSTEM']['sfx_lib'])
             if not path.exists(l):
-                raise Exception([{'name':'create_pyd_files', \
-                    'msg':'Library missing:\n        '+l}])
+                raise TelemacException('Library missing:\n        '+l)
             lib_files = l + ' ' + lib_files
     lib = homeres[yname]['deps'][len(homeres[yname]['deps'])-1].split('.')[0]
     lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
         yprog+cfg['SYSTEM']['sfx_lib'])
     if not path.exists(lib_file):
-        raise Exception([{'name':'create_pyd_files', \
-            'msg':'Library missing:\n        '+lib_file}])
+        raise TelemacException('Library missing:\n        '+lib_file)
 
     # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'libs' in cfg['MODULES'][ymdul]:
@@ -554,16 +564,14 @@ def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres):
             obj.lower()+cfg['SYSTEM']['sfx_obj'] not in obj_files.split():
             obj_file = root.lower()+cfg['SYSTEM']['sfx_obj']
             if not path.exists(obj_file):
-                raise Exception([{'name':'create_pyd_files', \
-                    'msg':'Object missing:\n        '+obj_file}])
+                raise TelemacException('Object missing:\n        '+obj_file)
             obj_files = obj_files + obj_file + ' '
     #if obj_files.strip() == '' and path.exists(exe_file): return True
     for obj, lib in homeres[yname]['tag']:
         obj_name = (path.basename(obj)).lower()+cfg['SYSTEM']['sfx_obj']
         if lib == ymdul and obj_name not in obj_files.split():
             if not path.exists(obj_name):
-                raise Exception([{'name':'create_pyd_files', \
-                    'msg':'Object missing:\n        '+obj_name}])
+                raise TelemacException('Object missing:\n        '+obj_name)
             obj_files = obj_files + obj_name +' '
     # ~~ Lists local files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -605,18 +613,12 @@ def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres):
 
     if DEBUG:
         print(cmd)
-    try:
-        tail, code = mes.run_cmd(cmd, False)
-    except Exception as excpt:
-        raise Exception([filter_message( \
-            {'name':'create_pyd_files', \
-                'msg':'Could not link your executable. ' \
-                'Please verify your external library installation ' \
-                'or the python script itself.'}, excpt, bypass)])
+    _, code = mes.run_cmd(cmd, False)
     if code != 0:
-        raise Exception([{'name':'create_pyd_files', \
-            'msg':'something went wrong, I am not sure ' \
-            'why (runcode='+str(code)+').\n        '+tail}])
+        raise TelemacException(\
+                'Could not link your executable. ' \
+                'Please verify your external library installation ' \
+                'or the python script itself.')
     print('    - created ' + pyd_file.replace(path.dirname(cfg['root']), '...'))
 
     return False
@@ -671,13 +673,18 @@ def get_api_ld_flags(static):
     # Adding library path
     if not static:
         ld_flags += ' -L'+api_dir+sep+'lib '
+    else:
+        ld_flags += ' '
 
     lib_ext = cfg['sfx_lib']
     # Adding list of libraries
     for lib_name in LIST_LIBS:
+        if lib_name == 'mascaret':
+            if not path.exists(path.join(api_dir, 'libmascaret'+lib_ext)):
+                continue
         lib = lib_name.split('|')[-1]
         if static:
-            ld_flags += api_dir+sep+lib+lib_ext+" "
+            ld_flags += api_dir+sep+'lib'+sep+'lib'+lib+lib_ext+" "
         else:
             ld_flags += "-l"+lib+" "
 
@@ -685,20 +692,19 @@ def get_api_ld_flags(static):
 
 def compile_princi_lib(princi_file, incs_flags, ld_flags):
     """
-        Compiling user fortran as a library
+    Compiling user fortran as a library
 
-        @param user_fortran Name of the user_fortran
-        @param cfgname Name of the configuration
-        @param cfgs Configuration structure
-        @param incs_flags Include flags for compilation
-        @param ld_flags Linking flags for compilation
+    @param user_fortran Name of the user_fortran
+    @param cfgname Name of the configuration
+    @param cfgs Configuration structure
+    @param incs_flags Include flags for compilation
+    @param ld_flags Linking flags for compilation
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
     if not path.exists(princi_file):
-        raise Exception([{ \
-            'name':'compile_princi_lib', \
-            'msg':'could not find your FORTRAN: '+princi_file}])
+        raise TelemacException(\
+            'Could not find your FORTRAN: '+princi_file)
 
     user_fortran = []
     # in case of a folder getting list of files
@@ -722,19 +728,11 @@ def compile_princi_lib(princi_file, incs_flags, ld_flags):
     command += ' ' + incs_flags + ' ' + ld_flags
 
     mes = Messages(size=10)
-    try:
-        tail, code = mes.run_cmd(command, False)
-    except Exception as execpt:
-        raise Exception([filter_message( \
-            {'name':'compile_princi_lib', \
-                'msg':'something went wrong for no reason. \
-                Please verify your compiler installation.' \
-                }, execpt, False)])
+    tail, code = mes.run_cmd(command, False)
     if code != 0:
-        raise Exception([{ \
-            'name':'compile_princi_lib', \
-            'msg':'could not compile your FORTRAN \
-            (runcode='+str(code)+').\n        '+tail}])
+        raise TelemacException(\
+            'Could not compile your FORTRAN \
+            (runcode='+str(code)+').\n        '+tail)
 
 def copy_src_api(api_dir, src_list, src_dir):
     """
@@ -785,6 +783,11 @@ def generate_api():
     for lib in LIST_LIBS:
         lib_name = lib.split('|')[-1]
         lib_name_tel = lib_name+'4api'+dyn_ext
+        # Mascaret is not named the same
+        if lib == 'mascaret':
+            lib_name_tel = lib_name+dyn_ext
+            if not path.exists(path.join(lib_dir, lib_name_tel)):
+                continue
         if lib == 'api':
             lib_name_tel = 'api'+dyn_ext
         mycopy(path.join(lib_dir, lib_name_tel), \
@@ -878,8 +881,9 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
-        raise Exception('Error during first part of f2py for {} {} \n'
-                        '{}'.format(name, execpt.returncode, execpt.output))
+        raise TelemacException(\
+                'Error during first part of f2py for {} {} \n'
+                '{}'.format(name, execpt.returncode, execpt.output))
     if not silent:
         print(output)
     print("    ~> First part of f2py for {} passed".format(name))
@@ -904,8 +908,9 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
-        raise Exception('Error during second part of f2py for {} {} \n'
-                        '{}'.format(name, execpt.returncode, execpt.output))
+        raise TelemacException(\
+                'Error during second part of f2py for {} {} \n'
+                '{}'.format(name, execpt.returncode, execpt.output))
     if not silent:
         print(output)
     print("    ~> Second part of f2py of %s passed"%name)
@@ -926,31 +931,25 @@ def compile_api_files(silent, static=False):
     source_api, source_hermes = generate_api()
     print("    ~> Wrap_api built")
 
-    skip_source = 'get_boolean_t2d_d get_double_t2d_d '
-    skip_source += 'get_integer_t2d_d get_string_t2d_d '
-    skip_source += 'get_var_size_t2d_d set_boolean_t2d_d set_double_t2d_d '
-    skip_source += 'set_integer_t2d_d set_string_t2d_d '
-    skip_source += 'get_boolean_sis_d get_double_sis_d '
-    skip_source += 'get_integer_sis_d get_string_sis_d '
-    skip_source += 'get_var_size_sis_d set_boolean_sis_d set_double_sis_d '
-    skip_source += 'set_integer_sis_d set_string_sis_d '
-    skip_source += 'get_boolean_t3d_d get_double_t3d_d '
-    skip_source += 'get_integer_t3d_d get_string_t3d_d '
-    skip_source += 'get_var_size_t3d_d set_boolean_t3d_d set_double_t3d_d '
-    skip_source += 'set_integer_t3d_d set_string_t3d_d '
-    skip_source += 'get_boolean_art_d get_double_art_d '
-    skip_source += 'get_integer_art_d get_string_art_d '
-    skip_source += 'get_var_size_art_d set_boolean_art_d set_double_art_d '
-    skip_source += 'set_integer_art_d set_string_art_d '
-    skip_source += 'get_boolean_wac_d get_double_wac_d '
-    skip_source += 'get_integer_wac_d get_string_wac_d '
-    skip_source += 'get_var_size_wac_d set_boolean_wac_d set_double_wac_d '
-    skip_source += 'set_integer_wac_d set_string_wac_d '
+    # Excluding subroutine from api_handle_var_xxx for each module
+    skip_source = ''
+    for short in ['t2d', 'sis', 't3d', 'art', 'wac']:
+        skip_source += 'get_boolean_'+short+'_d get_double_'+short+'_d '
+        skip_source += 'get_integer_'+short+'_d get_string_'+short+'_d '
+        skip_source += 'get_var_size_'+short+'_d set_boolean_'+short+\
+                       '_d set_double_'+short+'_d '
+        skip_source += 'set_integer_'+short+'_d set_string_'+short+'_d '
+        skip_source += 'get_double_array_'+short+\
+                       '_d get_integer_array_'+short+'_d '
+        skip_source += 'set_double_array_'+short+\
+                       '_d set_integer_array_'+short+'_d '
+
     ld_flags = get_api_ld_flags(static)
     api_dir = path.join(cfg['root'], 'builds', cfgname, 'wrap_api')
     compiler = cfg.get('pyd_compiler', '')
     if 'pyd_fcompiler' not in cfg:
-        raise Exception("Missing keyword pyd_fcompiler in configuration file")
+        raise TelemacException(\
+            "Missing keyword pyd_fcompiler in configuration file")
     fcompiler = cfg['pyd_fcompiler']
     f2py_name = cfg.get('f2py_name', 'f2py')
     f2py_opt = cfg.get("f2py_opt", '')
@@ -1022,17 +1021,14 @@ def update_cmdf(bypass, cleanup):
                                      'module': mod,
                                      'liborder': maksystel['deps']}}
             for obj, lib in homeres[ones]['list']:
-                try:
-                    obj_name = path.splitext(path.basename(
-                        obj.replace('|', sep)))[0]
-                    fic = whocallswho[lib][obj_name.upper()]
-                except Exception as excpt:
-                    raise Exception([filter_message(
-                        {'name': 'compileTELEMAC::main:\n        '
+                obj_name = path.splitext(path.basename(
+                    obj.replace('|', sep)))[0]
+                fic = whocallswho[lib].get(obj_name.upper(), None)
+                if fic is None:
+                    raise TelemacException(\
                                  '+> missmatch between Fortran name '
                                  'and file name for: '
-                                 + obj_name.upper()},
-                        excpt, bypass)])
+                                 + obj_name.upper())
                 if lib not in file_list:
                     file_list.update({lib: {'path': fic['path'],
                                             'files': []}})
@@ -1099,38 +1095,39 @@ def update_cmdf(bypass, cleanup):
                 put_scan_content(for_cmd, cfg['root'], fixe_list)
 
 
-def compile_cmdf(bypass, ncsize, xcpts):
+def compile_cmdf(ncsize, modules):
     """
     Compile files for each cmdf
 
-    @param bypass (boolean) If true error are dismissed until the end
     @param ncsize (integer) Number of processor for parallel compilation
+    @param modules (list) If modules is not empty compiling only
+                          the modules given in the list
     """
+    # TODO: remove bypass
+    bypass = False
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
     cmdf_files = {}
     homeres = {}
     found = False
     rebuild = cfg['COMPILER']['REBUILD']
-    for mod in cfg['COMPILER']['MODULES']:
+    # Defining list of modules to compile
+    if modules != []:
+        list_modules = modules
+    else:
+        list_modules = cfg['COMPILER']['MODULES']
+    for mod in sorted(list_modules):
         cmdf_files.update({mod: {}})
         if mod in cfg['MODULES']:
             found = found or (cfg['MODULES'][mod]['cmdfs'] != [])
             # make sure the key cmdfs exists
             for cmdf_file in cfg['MODULES'][mod]['cmdfs']:
-                try:
-                    cmdf = get_scan_content(
-                        path.join(cfg['MODULES'][mod]['path'], cmdf_file),
-                        cfg['root'], bypass)
-                except Exception as excpt:
-                    raise Exception([filter_message(
-                        {'name': 'compileTELEMAC::main:\n      '
-                                 ' +> Scanning the cmdf file: '
-                                 + path.basename(cmdf_file)},
-                        excpt, bypass)])
+                cmdf = get_scan_content(
+                    path.join(cfg['MODULES'][mod]['path'], cmdf_file),
+                    cfg['root'], bypass)
                 cmdf_files[mod].update({cmdf['general']['name']: cmdf})
         # ~~ Look whether .o older than .f ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        for item in cmdf_files[mod]:
+        for item in sorted(cmdf_files[mod]):
             print('\n\nCompiling from the tree top ' + item
                   + ' plus dependents\n' + '~' * 72 + '\n')
             maksystel = {'add': [], 'tag': [],
@@ -1158,24 +1155,20 @@ def compile_cmdf(bypass, ncsize, xcpts):
                     obj_name = obj_dir + sep
                     obj_name += path.splitext(path.basename(fle))[0]
                     obj_name = obj_name + cfg['SYSTEM']['sfx_obj']
-                    try:
-                        if (is_newer(src_name, obj_name) == 1) \
-                             and rebuild < 2:
-                            homeres[item]['tag'].append((for_dir, fle, lib))
-                        else:
-                            if mod in cfg['ADDONES']:
-                                shutil.copy(src_name, for_dir + sep + fle)
-                            homeres[item]['add'].append((for_dir, fle, lib))
-                    except Exception as excpt:
-                        raise Exception([filter_message(
-                            {'name':\
-                                'compileTELEMAC::main:\n        '
+                    if not path.exists(src_name):
+                        raise TelemacException(\
                                 '+> Could not find the following file '
                                 'for compilation: '
                                 + path.basename(src_name)
                                 + '\n            ... so it may have to be '
-                                'removed from the following cmdf file '},
-                            excpt, bypass)])
+                                'removed from the following cmdf file ')
+                    if (is_newer(src_name, obj_name) == 1) \
+                         and rebuild < 2:
+                        homeres[item]['tag'].append((for_dir, fle, lib))
+                    else:
+                        if mod in cfg['ADDONES']:
+                            shutil.copy(src_name, for_dir + sep + fle)
+                        homeres[item]['add'].append((for_dir, fle, lib))
             # ~~ Parallel log files
             tasks = []
             mes = Messages(size=10, ncsize=ncsize)
@@ -1203,43 +1196,28 @@ def compile_cmdf(bypass, ncsize, xcpts):
                              'path': pth},
                             mes, tasks,
                             bypass, homeres)
-                    for x, _, err, _, m in out:
+                    for _, _, err, _, file_name in out:
                         if err == '':
-                            pbar.write('    - completed: ' + m, ibar)
+                            pbar.write('    - completed: ' + file_name, ibar)
                         else:
-                            xcpts.add_messages([
-                                {'name': 'compileTELEMAC::create_obj_files'
-                                         ':\n        +> failed: '
-                                         + x.decode('utf-8') + '\n'
-                                         + err}])
+                            raise TelemacException(\
+                              '\n        +> failed: ' + file_name + '\n' + err)
                         ibar = ibar + 1
                         pbar.update(ibar)
-                    if xcpts.not_empty():
-                        raise Exception(\
-                            '\n\n Hummm ... I could not complete my work. '
-                            '\n {}\n{}\n\n'.format('~' * 72,
-                                                   xcpts.except_messages()))
                 # ~~> waiting for the remaining queued jobs to complete
                 out = mes.flush_cmd(tasks)
-                for x, _, err, _, m in out:
+                for _, _, err, _, file_name in out:
                     if err == '':
-                        pbar.write('    - completed: ' + m, ibar)
+                        pbar.write('    - completed: ' + file_name, ibar)
                     else:
-                        xcpts.add_messages([
-                            {'name': 'compileTELEMAC::create_obj_files:'
-                                     '\n        +> failed: '
-                                     + x.decode('utf-8') + '\n'
-                                     + err}])
+                        raise TelemacException(\
+                              '\n        +> failed: ' + file_name + '\n' + err)
                     ibar = ibar + 1
                     pbar.update(ibar)
                 pbar.finish()
-                if xcpts.not_empty():
-                    raise Exception(\
-                      '\n\n Hummm ... I could not complete my work. '
-                      '\n {}\n{}\n\n'.format('~' * 72, xcpts.except_messages()))
                 sleep(1)
             if item == 'HOMERE_MASCARET':
-                compile_mascaret_dependencies(rebuild, bypass, homeres, xcpts)
+                compile_mascaret_dependencies(rebuild, homeres)
             # ~~ Creates libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             found_lib = True
             for lib in homeres[item]['deps']:
@@ -1250,20 +1228,12 @@ def compile_cmdf(bypass, ncsize, xcpts):
                                      mes, tasks, bypass, homeres)
                 # ~~> waiting for the remaining queued jobs to complete
                 out = mes.flush_cmd(tasks)
-                for x, _, err, _, m in out:
+                for _, _, err, _, file_name in out:
                     if err == '':
-                        print('    - completed: ' + m)
+                        print('    - completed: ' + file_name)
                     else:
-                        xcpts.add_messages([
-                            {'name':\
-                             'compileTELEMAC::create_lib_files:'
-                             '\n        +> failed: ' + x.decode('utf-8')
-                             + '\n' + err}])
-                if xcpts.not_empty():
-                    raise Exception(\
-                       '\n\n Hummm ... I could not complete my work. '
-                       '\n {}\n{}\n\n'.format('~' * 72,
-                                              xcpts.except_messages()))
+                        raise TelemacException(\
+                             '\n        +> failed: ' + file_name + '\n')
                 found_lib = found_lib and f
             if found_lib:
                 print('        +> There is no need to package any library')
@@ -1274,19 +1244,12 @@ def compile_cmdf(bypass, ncsize, xcpts):
                 if mod not in cfg['ADDONES'].keys() and \
                         mod not in cfg['ODDONES'].keys():
                     found_exe = True
-                    try:
-                        prog = item.lower()
-                        if 'homere_' in prog:
-                            prog = prog.split('homere_')[1]
-                        found_exe = create_exe_files(item, mod,
-                                                     prog, mes,
-                                                     bypass, homeres)
-                    except Exception as excpt:
-                        xcpts.add_messages([filter_message(
-                            {'name': 'compileTELEMAC::main:'
-                                     '\n        +> creating executable: '
-                                     + item.lower()},
-                            excpt, bypass)])
+                    prog = item.lower()
+                    if 'homere_' in prog:
+                        prog = prog.split('homere_')[1]
+                    found_exe = create_exe_files(item, mod,
+                                                 prog, mes,
+                                                 bypass, homeres)
                     if found_exe:
                         print('        +> There is no need to create '
                               'the associate executable')
@@ -1301,37 +1264,23 @@ def compile_cmdf(bypass, ncsize, xcpts):
                     if lib == mod + '.' + item:
                         f = obj
                 if f == '':
-                    xcpts.add_messages([
-                        {'name': 'compileTELEMAC::create_pyd_files:'
-                                 '\n        +> failed: ' + item
-                                 + ' not found in adds or tags of'
-                                 '\n                '
-                                 + repr(homeres[item])}])
-                try:
-                    prog = item.lower()
-                    if 'homere_' in prog:
-                        prog = prog.split('homere_')[1]
-                    found_pyd = create_pyd_files(item, f, mod,
-                                                 prog, mes, bypass,
-                                                 homeres)
-                except Exception as excpt:
-                    xcpts.add_messages([filter_message(
-                        {'name': 'compileTELEMAC::main:'
-                                 '\n        +> creating python module: '
-                                 + item.lower()},
-                        excpt, bypass)])
-                if xcpts.not_empty():
-                    raise Exception(\
-                       '\n\n Hummm ... I could not complete my work. '
-                       '\n {}\n{}\n\n'.format('~' * 72,
-                                              xcpts.except_messages()))
+                    raise TelemacException(\
+                          '\n        +> failed: ' + item
+                          + ' not found in adds or tags of'
+                          '\n                '
+                          + repr(homeres[item]))
+                prog = item.lower()
+                if 'homere_' in prog:
+                    prog = prog.split('homere_')[1]
+                found_pyd = create_pyd_files(item, f, mod,
+                                             prog, mes, bypass,
+                                             homeres)
                 if found_pyd:
                     print('        +> There is no need to create '
                           'the associate python module')
     # ~~ End of scans for all cmdf files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if not found:
-        xcpts.add_messages([
-            {'name': 'compileTELEMAC::main:',
-             'msg': 'Could not find any cmdf file for config '
-                    + cfgname
-                    + '. You may have to use the --rescan option'}])
+        raise TelemacException(\
+             'Could not find any cmdf file for config '
+             + cfgname
+             + '. You may have to use the --rescan option')

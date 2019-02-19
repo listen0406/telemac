@@ -11,6 +11,7 @@ from __future__ import print_function
 from struct import unpack
 import numpy as np
 # ~~> dependencies towards other pytel/modules
+from utils.exceptions import TelemacException
 
 def lit_header_opt(resultfile):
     """
@@ -83,7 +84,7 @@ def get_endian_from_char(input_file, nchar):
         l, _, chk = \
         unpack(endian+'i'+str(nchar)+'si', input_file.read(4+nchar+4))
     if l != chk:
-        raise Exception(\
+        raise TelemacException(\
            '... Cannot read characters from your binary file'
            '     +> Maybe it is the wrong file format ? {}'.format(str(nchar)))
     input_file.seek(pointer)

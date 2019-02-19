@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
+"""@author TELEMAC-MASCARET Consortium
 
-    @brief Scripts to compile the telemac-mascaret documentation
+   @brief Scripts to compile the telemac-mascaret documentation
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
@@ -13,6 +13,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
 from utils.messages import Messages
 from utils.files import get_file_content
+from utils.exceptions import TelemacException
 from config import add_config_argument, update_config, CFGS
 
 
@@ -22,13 +23,12 @@ from config import add_config_argument, update_config, CFGS
 __author__ = "Yoann Audouin"
 __date__ = "$21-Sep-2012 16:51:09$"
 
-
 def clean_doc(doc_dir, fullclean):
     """
-         brief Remove latex temporary files
+    @brief Remove latex temporary files
 
-         param doc_dir Directory containing the main tex file
-         param fullclean If Yes will remove the pdf file as well
+    @param doc_dir Directory containing the main tex file
+    @param fullclean If Yes will remove the pdf file as well
     """
     _, _, files = next(walk(doc_dir))
     for fle in files:
@@ -41,67 +41,55 @@ def clean_doc(doc_dir, fullclean):
 
 def compiletex(texfile, version):
     """
-        brief Full procedure for compiling a LaTeX file
-                .i.e pdflatex,bibtex,pdflatex,pdflatex
-        param texfile Name of the main LaTex file
-        param version Version of the code/documentation
+    @brief Full procedure for compiling a LaTeX file
+             .i.e pdflatex,bibtex,pdflatex,pdflatex
+    @param texfile Name of the main LaTex file
+    @param version Version of the code/documentation
     """
 
     # First compilation
     mes = Messages(size=10)
-    try:
-        tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
-                                 (texfile, version, texfile), False)
-    except OSError as exc:
-        raise Exception(exc.strerror)
+    tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
+                             (texfile, version, texfile), False)
 
     if code != 0:
-        raise Exception('Latex compilation failed\n {}'.format(tail))
+        raise TelemacException('Latex compilation failed\n {}'.format(tail))
 
     # Bibtex compilation
-    try:
-        tail, code = mes.run_cmd("bibtex %s.aux" %
-                                 (texfile+'_'+version), False)
-    except OSError as exc:
-        print(exc.strerror)
+    tail, code = mes.run_cmd("bibtex %s.aux" %
+                             (texfile+'_'+version), False)
 
     # Forcing bibtex to pass
     code = 0
 
     if code != 0:
-        raise Exception('Bibtex compilation failed\n {}'.format(tail))
+        raise TelemacException('Bibtex compilation failed\n {}'.format(tail))
 
     # Second compilation
-    try:
-        tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
-                                 (texfile, version, texfile), False)
-    except OSError as exc:
-        raise Exception(exc.strerror)
+    tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
+                             (texfile, version, texfile), False)
 
     if code != 0:
-        raise Exception('Latex compilation failed\n{}'.format(tail))
+        raise TelemacException('Latex compilation failed\n{}'.format(tail))
 
     # Third compilation
-    try:
-        tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
-                                 (texfile, version, texfile), False)
-    except OSError as exc:
-        raise Exception(exc.strerror)
+    tail, code = mes.run_cmd("pdflatex --jobname=%s_%s %s.tex" %
+                             (texfile, version, texfile), False)
 
     if code != 0:
-        raise Exception('Latex compilation failed\n{}'.format(tail))
+        raise TelemacException('Latex compilation failed\n{}'.format(tail))
 
 #
 def create_case_list_file(doc_dir, val_dir, cfg_val, cleanup):
     """
-        brief Creates the CASELIST.tex which includes
-        all the test cases tex file
+    @brief Creates the CASELIST.tex which includes
+          all the test cases tex file
 
-        param doc_dir Path to directry containing the main LaTeX file
-        param cfg_val list of path for the examples
-        param cleanup If yes clean up the temporay files instead
-                          of creating the CASELIST.Tex file
-        return the list of cases that where missing the .tex file
+    @param doc_dir Path to directry containing the main LaTeX file
+    @param cfg_val list of path for the examples
+    @param cleanup If yes clean up the temporay files instead
+                   of creating the CASELIST.Tex file
+    @return the list of cases that where missing the .tex file
     """
     case_list_file = path.join(doc_dir, 'latex', 'CASELIST.tex')
     # Creating latex folder if not there
@@ -134,16 +122,16 @@ def create_case_list_file(doc_dir, val_dir, cfg_val, cleanup):
 
 def generate_ref_from_dict(exe_path, dictionary, latex_file, lng, cleanup):
     """
-        brief Generate the Latex file for the
-                reference manual from the dictionary
+    @brief Generate the Latex file for the
+            reference manual from the dictionary
 
-        param exe_path Path to homere_damocles executable
-        param dictionary Path to the dictionary to read
-        param latex_file Name of the outpu latex file that will
-                             contain the reference manual
-        param lng Language for the reference manual
-                     1: French
-                     2: English
+    @param exe_path Path to homere_damocles executable
+    @param dictionary Path to the dictionary to read
+    @param latex_file Name of the outpu latex file that will
+                         contain the reference manual
+    @param lng Language for the reference manual
+                 1: French
+                 2: English
     """
     # Building input parameter file
     latex_dir = path.dirname(latex_file)
@@ -171,30 +159,26 @@ def generate_ref_from_dict(exe_path, dictionary, latex_file, lng, cleanup):
             remove(latex_file)
         # Run Fortran program
         mes = Messages(size=10)
-        try:
-            cmd = "%s < %s > %s" % (exe_path, param_file, log_file)
-            print(cmd)
-            _, code = mes.run_cmd(cmd, False)
-        except OSError as exc:
-            raise Exception(exc.strerror)
+        cmd = "%s < %s > %s" % (exe_path, param_file, log_file)
+        print(cmd)
+        _, code = mes.run_cmd(cmd, False)
         if code != 0:
-            raise Exception([\
-                    {'name': 'genreate_ref_from_dict',
-                     'msg': 'Could not generated data from dictionary '
-                            + '\n\nHere is the log:\n'
-                            + '\n'.join(get_file_content(log_file))
-                    }])
+            raise TelemacException(\
+                    'Could not generated data from dictionary '
+                    + '\n\nHere is the log:\n'
+                    + '\n'.join(get_file_content(log_file))
+                                  )
 
 
 def compile_doc(doc_dir, doc_name, version, cleanup, fullcleanup):
     """
-        brief Compile the telemac-mascaret documentation
+    @brief Compile the telemac-mascaret documentation
 
-        param doc_dir Directory containing the main LaTeX file
-        param doc_name Name of the main LaTeX file
-        param version Version of the code/documentation
-        param cleanup If yes remove temporary files
-        param fullcleanup If yes does cleanup + remove pdf
+    @param doc_dir Directory containing the main LaTeX file
+    @param doc_name Name of the main LaTeX file
+    @param version Version of the code/documentation
+    @param cleanup If yes remove temporary files
+    @param fullcleanup If yes does cleanup + remove pdf
     """
     chdir(doc_dir)
     if cleanup or fullcleanup:
@@ -221,7 +205,7 @@ def generate_notebook_pdf(doc_dir, notebook_dir):
 
     # Running convertion in notebook folder
     # Gathering all html files
-    for root, dirs, files in walk(notebook_dir):
+    for root, _, files in walk(notebook_dir):
         for ffile in files:
             if ffile.endswith("ipynb"):
                 # Skipping notebook tmp folders
@@ -233,13 +217,10 @@ def generate_notebook_pdf(doc_dir, notebook_dir):
                 print("   ~> Converting "+ffile)
                 # Running convertion
                 mes = Messages(size=10)
-                try:
-                    tail, code = mes.run_cmd(cmd, bypass=False)
-                except OSError as exc:
-                    raise Exception(exc.strerror)
+                tail, code = mes.run_cmd(cmd, bypass=False)
 
                 if code != 0:
-                    raise Exception('nbconvert failed\n {}'.format(tail))
+                    raise TelemacException('nbconvert failed\n {}'.format(tail))
 
 def main():
     """
@@ -412,10 +393,11 @@ use the options --validation/reference/user/release/theory to compile only one
                             version,
                             options.cleanup, options.fullcleanup)
             else:
-                raise Exception("   - Error for {} {}, {}.tex "
-                                "not found ".format(code_name,
-                                                    path.basename(doc_dir),
-                                                    code_name+"_"+doc_type))
+                raise TelemacException(\
+                        "   - Error for {} {}, {}.tex "
+                        "not found ".format(code_name,
+                                            path.basename(doc_dir),
+                                            code_name+"_"+doc_type))
             if not (options.cleanup or options.fullcleanup):
                 output_mess += '   - Created %s_%s_%s.pdf\n' % \
                               (code_name, doc_type, version)
@@ -437,7 +419,7 @@ use the options --validation/reference/user/release/theory to compile only one
                             version,
                             options.cleanup, options.fullcleanup)
             else:
-                raise Exception(\
+                raise TelemacException(\
                         "   - Error in {}, {}.tex "
                         "not found ".format(path.basename(doc_dir), doc))
         if not (options.cleanup or options.fullcleanup):

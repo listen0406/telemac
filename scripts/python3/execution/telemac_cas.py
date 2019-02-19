@@ -5,6 +5,7 @@ Class for Telemac steering file manipulation
 from execution.tools import KEY_COMMENT, EMPTY_LINE, KEY_EQUALS, VAL_EQUALS, \
                             KEY_NONE, convert_to_type, check_type, format72
 from execution.telemac_dico import TelemacDico
+from utils.exceptions import TelemacException
 import re
 from os import path
 
@@ -76,18 +77,16 @@ class TelemacCas(object):
             # ~~ Matching keyword
             proc = re.match(KEY_EQUALS, cas_stream)
             if not proc:
-                raise Exception([\
-                  {'name':'scan_cas',
-                   'msg':' Error while parsing steering file {} '
-                         'incorrect line:\n{}'\
-                         .format(self.file_name, cas_stream[:100])}])
+                raise TelemacException(\
+                   ' Error while parsing steering file {} '
+                   'incorrect line:\n{}'\
+                   .format(self.file_name, cas_stream[:100]))
             keyword = proc.group('key').strip()
             cas_stream = proc.group('after')    # still hold the separator
             # ~~ Matching value
             proc = re.match(VAL_EQUALS, cas_stream)
             if not proc:
-                raise Exception([{'name':'scan_cas',
-                                  'msg':'no value to keyword '+keyword}])
+                raise TelemacException('No value to keyword '+keyword)
             val = []
             # The value can be on multiple lines
             while proc:
@@ -128,7 +127,7 @@ class TelemacCas(object):
 
         for key in self.values:
             if key not in key_list:
-                raise Exception(\
+                raise TelemacException(\
                     "Unknown keyword {} in steering file {}"\
                     .format(key, self.file_name))
 
@@ -175,7 +174,7 @@ class TelemacCas(object):
                     self.in_files[key] = key_data['SUBMIT']
                     val = self.values[key].strip("'")
                     if not path.exists(val):
-                        raise Exception(\
+                        raise TelemacException(\
                             "In {} missing file for {}:\n {}"\
                             .format(self.file_name, key, val))
                 # output file
@@ -210,9 +209,12 @@ class TelemacCas(object):
                                                      format72(repr(val)))
                         f.write(string)
 
-    def write_fr_gb(self):
+    def write_fr_gb(self, output_dir=''):
         """
         Write an english and french version of the steering file
+
+        @param output_dir (string) If given translated steering files are
+        written into it otherwise they are written next to the steering file
         """
         #TODO: Merge with write(when added ordered write)
         with open(self.file_name, 'r') as f:
@@ -246,18 +248,16 @@ class TelemacCas(object):
             gbline = head
 
             if head != '' and cas_stream == '':
-                raise Exception([\
-                   {'name':'translate_cas',
-                    'msg':'could not translate this cas file after the line:\n'+
-                          head}])
+                raise TelemacException(\
+                    'Could not translate this cas file after the line:\n'+
+                          head)
             # ~~> this is a must for multiple keywords on one line
             while cas_stream != '':
                 proc = re.match(KEY_EQUALS, cas_stream)
                 if not proc:
-                    raise Exception([\
-                       {'name':'scan_cas',
-                        'msg':'... hmmm, did not see this one coming ...\n    '\
-                                'around there :'+cas_stream[:100]}])
+                    raise TelemacException(\
+                        'Unhandled error\n    '\
+                        'around there :'+cas_stream[:100])
                 keyword = proc.group('key').strip()
                 if keyword not in head:
                     break  # move on to next line
@@ -279,8 +279,7 @@ class TelemacCas(object):
                 cas_stream = proc.group('after')    # still hold the separator
                 proc = re.match(VAL_EQUALS, cas_stream)
                 if not proc:
-                    raise Exception([{'name':'translate_cas',
-                                      'msg':'no value to keyword: '+keyword}])
+                    raise Exception('No value to keyword: '+keyword)
                 while proc:
                     cas_stream = proc.group('after')
                     proc = re.match(VAL_EQUALS, cas_stream)
@@ -290,7 +289,12 @@ class TelemacCas(object):
             gb_lines.append(gbline + tail)
 
         # ~~ print FR and GB versions of the CAS file
-        base, ext = path.splitext(self.file_name)
+        if output_dir != '':
+            file_name = path.join(output_dir,
+                                  path.basename(self.file_name))
+        else:
+            file_name = self.file_name
+        base, ext = path.splitext(file_name)
         fr_name = base+"_fr"+ext
         gb_name = base+"_en"+ext
         with open(fr_name, 'w') as f:
@@ -312,7 +316,8 @@ class TelemacCas(object):
             if default != None:
                 return default
             else:
-                raise Exception("keyword: {} not in dictionary".format(key))
+                raise TelemacException(\
+                        "keyword: {} not in dictionary".format(key))
         # Getting english keyword
         gb_key = self.dico.fr2gb.get(key, key)
 
@@ -340,7 +345,8 @@ class TelemacCas(object):
         """
         # Get english version of the keyword
         if key not in self.dico.fr2gb and key not in self.dico.gb2fr:
-            raise Exception("keyword: {} not in dictionary".format(key))
+            raise TelemacException(\
+                    "keyword: {} not in dictionary".format(key))
         gb_key = self.dico.fr2gb.get(key, key)
 
         # Checking value type
@@ -353,7 +359,7 @@ class TelemacCas(object):
             new_val = val
 
         if not check_type(var_type, new_val):
-            raise Exception(\
+            raise TelemacException(\
                     "Value to set on {} is not of type {} but of type {}"\
                     .format(key, var_type, type(new_val)))
 
@@ -373,42 +379,3 @@ class TelemacCas(object):
             string += "  " + self.values[key].strip("'") + "\n"
 
         return string
-
-if __name__ == "__main__":
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/telemac2d/telemac2d.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/telemac3d/telemac3d.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/tomawac/tomawac.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/sisyphe/sisyphe.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/artemis/artemis.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/waqtel/waqtel.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/khione/khione.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/postel3d/postel3d.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    DICO_NAME = "/home/B61570/opentelemac/git/trunk/sources/stbtel/stbtel.dico"
-    TEST = TelemacDico(DICO_NAME)
-    del TEST
-    CAS = TelemacCas("t2d_gouttedo.cas", DICO_NAME)
-    print(CAS)
-    print('PARALLEL PROCE: ', CAS.get('PARALLEL PROCESSORS'))
-    CAS.set('PARALLEL PROCESSORS', 4)
-    print('PARALLEL PROCE: ', CAS.get('PARALLEL PROCESSORS'))
-    print('DEBUGGER:', CAS.get('DEBUGGER'))
-    print('TITLE', CAS.get('TITLE'))
-    print('TITRE', CAS.get('TITRE'))
-    print('SOLVER ACCURACY', CAS.get('SOLVER ACCURACY'))
-    print('TYPE OF ADVECTION', CAS.get('TYPE OF ADVECTION'))

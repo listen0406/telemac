@@ -6,9 +6,10 @@ Functions for validation that compare resultat and compute norms
 #
 #
 from __future__ import print_function
-from numpy import sqrt, zeros
+from numpy import sqrt, zeros, shape
+from utils.exceptions import TelemacException
 ###############################################################################
-def mapdiff(a_1, a_2, notime=False):
+def mapdiff(a_1, a_2, notime=False, noname=False, relative=False):
     """
     Function used in the xml files to do the comparaison between two files.
     @brief Create a new values containing the diff of the values
@@ -16,74 +17,85 @@ def mapdiff(a_1, a_2, notime=False):
 
     @param a_1 A Values object containing the keys {support,names,values,time}
     @param a_2 A Values object containing the keys {support,names,values,time}
-    @notime (optional) allow comparison of result with different time
+    @param notime (optional) allow comparison of result with different time
+    @param noname (optional) Not checking that names are the same
+    @param relative (boolean) If true relative error is computed otherwise
+                              absolute one
+
+
     @return A 4-uple (time,name_of_the_variables,support,values)
     """
     # Cheking they have the same shape should be (ntime,nvar,npoin)
     diff = zeros(a_2.values.shape, dtype=a_2.values.dtype)
     # With ntime = 1
     if a_1.values.shape != a_2.values.shape:
-        print("Error in files the two array do not have the same shape")
-        print("a_1 shape: " + repr(a_1.values.shape))
-        print("a_2 shape: " + repr(a_2.values.shape))
-        return None
+        raise TelemacException(\
+              "Error in files the two array do not have the same shape"\
+              " (ntimestep, nvar, npoin)\n"+
+              "a_1 shape: " + repr(a_1.values.shape) + "\n"
+              "a_2 shape: " + repr(a_2.values.shape))
     # Shape of the values should be (ntime,nvar,npoin)
     _, nvar, npoin = a_2.values.shape
-    # Checking that it is the same variables in each files
-    corresp = [-1]*nvar
-    for ivar in range(nvar):
-        # Identifying variable in other file
-        for jjvar in range(nvar):
-            if a_1.names[ivar] == a_2.names[jjvar]:
-                corresp[ivar] = jjvar
-                break
-
-        if corresp[ivar] == -1:
-            raise Exception([{\
-                'name': 'mapdiff',
-                'msg': "Could not found '{}' form a_1 in a_2:\n{}".format( \
-                        a_1.names[ivar][0:16], a_2.names)}])
+    # Checking that it is the same variables in each files unless nonam is true
+    if not noname:
+        for ivar in range(nvar):
+            if a_1.names[ivar][0:15] != a_2.names[ivar][0:15]:
+                raise TelemacException(\
+                    "Could not found '{}' from a_1 in a_2:\n{}".format( \
+                    a_1.names[ivar][0:16], a_2.names))
     # Checking if we have the same time step
     if not notime:
         if abs(a_1.time[0] - a_2.time[0]) > 1e-6:
-            raise Exception([{\
-                'name': 'mapdiff',
-                'msg': 'The time of the two times are different \n' + \
-                        str(a_1.time[0]) + ' for a_1\n' + \
-                        str(a_2.time[0]) + ' for a_2'}])
+            raise TelemacException(\
+                'The time of the two times are different \n' + \
+                str(a_1.time[0]) + ' for a_1\n' + \
+                str(a_2.time[0]) + ' for a_2')
     # Making a_1-a_2 for each variable and each point
-    for ivar in range(nvar):
-        for i in range(npoin):
-            jvar = corresp[ivar]
-            diff[0][ivar][i] = abs(a_2.values[0][jvar][i] \
-                                   - a_1.values[0][ivar][i])
+    # TODO: Optimize using numpy computation (remove loops)
+    if relative:
+        for ivar in range(nvar):
+            for i in range(npoin):
+                ldiff = a_2.values[0][ivar][i] \
+                           - a_1.values[0][ivar][i]
+                if abs(ldiff) > 1e-42:
+                    a_max = max(abs(a_2.values[0][ivar][i]), \
+                                abs(a_1.values[0][ivar][i]))
+                    diff[0][ivar][i] = ldiff/a_max
+                else:
+                    diff[0][ivar][i] = 0.0
+    else:
+        for ivar in range(nvar):
+            for i in range(npoin):
+                diff[0][ivar][i] = a_2.values[0][ivar][i] \
+                                  - a_1.values[0][ivar][i]
+
     return a_2.time, a_2.names, a_2.support, diff
 ###############################################################################
 def norm_l1(diff):
     """
     Compute the l1 norm for the difference between v1 and v2
 
-    @param diff Vector containing |x1 - x2|
+    @param diff Vector containing (x1 - x2)
     """
-    err = sum(diff)
+    err = sum(abs(diff))/len(diff)
     return err
 ###############################################################################
 def norm_l2(diff):
     """
     Compute the l2 norm for the difference between v1 and v2
 
-    @param diff Vector containing |x1 - x2|
+    @param diff Vector containing (x1 - x2)
     """
-    err = sqrt(sum(diff*diff))
+    err = sqrt(sum(abs(diff*diff)))/len(diff)
     return err
 ###############################################################################
 def norm_linf(diff):
     """
     Compute the linf norm for the difference between v1 and v2
 
-    @param diff Vector containing |x1 - x2|
+    @param diff Vector containing (x1 - x2)
     """
-    err = max(diff)
+    err = max(abs(diff))
     return err
 ###############################################################################
 def checkval(a_0, eps, norm='linf'):
@@ -107,8 +119,9 @@ def checkval(a_0, eps, norm='linf'):
         final_eps = [eps[0]] * nvar
     elif len(eps) != nvar:
         # Otherwise one mus be given for each variable
-        print("Error in length of espilon")
-        return False
+        raise TelemacException(\
+            "Error in length of espilon is {} should be {}"\
+            .format(len(eps), nvar))
     else:
         final_eps = eps
     print(" " * 8 + "~> Validation for time (in reference file):" + \

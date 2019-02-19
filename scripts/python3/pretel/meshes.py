@@ -48,7 +48,6 @@ from scipy.spatial import cKDTree
 import matplotlib.path as mplPath
 from scipy.spatial import Delaunay
 from matplotlib.tri import Triangulation
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 # ~~> dependencies towards other modules
 # ~~> dependencies towards other pytel/modules
 from formats.selafin import Selafin
@@ -56,6 +55,7 @@ from utils.progressbar import ProgressBar
 from utils.geometry import is_ccw, get_segment_intersection, \
                            get_barycentric_weights, is_inside_triangle, \
                            get_distance_point_to_line
+from utils.exceptions import TelemacException
 from pretel.polygons import is_clockwise, join_segments
 
 # _____                  ___________________________________________
@@ -489,7 +489,7 @@ def cross_mesh(polyline, ikle, meshx, meshy, tree=None, neighbours=None):
             found, e_j, xyj, _ = dicho_locate_mesh(rank, e_o, xyo, e_i, xyi,
                                                    ikle, meshx, meshy, tree)
             if not found:
-                raise Exception(\
+                raise TelemacException(\
                    '... Could not find easily a_n intersection with the mesh')
             found, rayo, neighbours = xy_trace_mesh(e_j, xyj, xyo,
                                                     ikle, meshx, meshy,
@@ -823,12 +823,14 @@ def tessellate_poly(i2s, debug=True):
                                      [meshx[kj0], meshy[kj0]]])
                 if seg1.intersects_path(seg2) == 1:
                     if kj0 in ki2s:
-                        raise Exception('mesh.p_y : tessellate_poly function')
+                        raise TelemacException(\
+                                'mesh.p_y : tessellate_poly function')
                     ki2s.append(kj0)
                     ki2 = kj0
                 else:
                     if kj0 in ki1s:
-                        raise Exception('mesh.p_y : tessellate_poly function')
+                        raise TelemacException(\
+                                'mesh.p_y : tessellate_poly function')
                     ki1s.append(kj0)
                     ki1 = kj0
                 e_i = e_j
@@ -1118,7 +1120,7 @@ def merge_min_4_nodes(meshx, meshy, ikle2, where, debug=True):
 def cleave_max_7_nodes(meshx, meshy, ikle2, where, debug=True):
     # TODO: finich implementation ?
 
-    raise Exception('Implementation not finished')
+    raise TelemacException('Implementation not finished')
     if debug:
         print('     +> cleaving nodes connected of ')
     # ~~> preparing masks
@@ -1338,7 +1340,7 @@ Tools for editing, sampling and interpolating through triangular meshes.
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     slf_file = options.args[0]
     if not path.exists(slf_file):
-        raise Exception(\
+        raise TelemacException(\
             '... the provided (first) file does not seem to exist: {} \n\n'\
             .format(slf_file))
 

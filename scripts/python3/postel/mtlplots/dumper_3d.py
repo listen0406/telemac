@@ -5,6 +5,7 @@ r"""@author TELEMAC-MASCARET Consortium
 from __future__ import print_function
 from formats.selafin import Selafin
 from postel.caster import Caster
+from utils.exceptions import TelemacException
 
 class Dumper3D(Caster):
     """
@@ -31,8 +32,9 @@ class Dumper3D(Caster):
                 self.oudata = Selafin('')
         # ~~> unkonwn
         else:
-            raise Exception('... do not know how to write to this format: '
-                            '{}'.format(self.obtype))
+            raise TelemacException(\
+                    '... do not know how to write to this format: '
+                    '{}'.format(self.obtype))
 
     def save(self, file_name):
         """

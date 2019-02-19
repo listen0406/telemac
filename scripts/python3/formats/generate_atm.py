@@ -23,16 +23,15 @@ from __future__ import print_function
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-import sys
 from os import path
 import numpy as np
 # ~~> dependencies towards other pytel scripts
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 from utils.progressbar import ProgressBar
 from formats.convert_utm import to_lat_long
 from formats.selafin import Selafin
 from formats.parser_selafin import subset_variables_slf, get_value_history_slf
 from pretel.meshes import xys_locate_mesh
+from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -69,8 +68,9 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if not path.exists(geo_file):
-        raise Exception('... the provided geo_file does not '
-                        'seem to exist: {}\n\n'.format(geo_file))
+        raise TelemacException(\
+            '... the provided geo_file does not '
+            'seem to exist: {}\n\n'.format(geo_file))
 
 # Find corresponding (x,y) in corresponding new mesh
     print('   +> getting hold of the GEO file')
@@ -86,8 +86,9 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if not path.exists(slf_file):
-        raise Exception('... the provided slf_file does not seem to exist: '
-                        '{}\n\n'.format(slf_file))
+        raise TelemacException(\
+                '... the provided slf_file does not seem to exist: '
+                '{}\n\n'.format(slf_file))
     slf = Selafin(slf_file)
     slf.set_kd_tree()
     slf.set_mpl_tri()

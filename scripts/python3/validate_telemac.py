@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
-    @brief
+"""@author TELEMAC-MASCARET Consortium
+   @brief
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
@@ -11,8 +11,9 @@ import time
 from os import path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
-from utils.messages import Messages, filter_message, repr_message, svn_banner
+from utils.messages import Messages, svn_banner
 from utils.files import check_sym_link
+from utils.exceptions import TelemacException
 from vvytel.report_class import Report
 from vvytel.parser_xml import run_xml
 from config import update_config, CFGS
@@ -21,6 +22,22 @@ from runcode import add_runcode_argument
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
 #
+
+TAGS = ["telemac2d",
+        "telemac3d",
+        "mascaret",
+        "sisyphe",
+        "nestor",
+        "tomawac",
+        "aed",
+        "waqtel",
+        "python2",
+        "python3",
+        "postel3d",
+        "stbtel",
+        "khione",
+        "artemis",
+        "full_valid"]
 
 def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
                    bypass, run_only):
@@ -36,14 +53,7 @@ def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
     @param bypass (boolean) If True exception are bypassed
     @param run_only (boolean) If True only action are done
     """
-    try:
-        report = reports.add(report_name, root, version)
-    except Exception as exc:
-        xcpts.add_messages([filter_message(\
-                    {'name':'run_xml::main:\n      ' + \
-                     path.dirname(xml_file)},
-                    exc, bypass)])
-        return
+    report = reports.add(report_name, root, version)
     l_rep = []
     if xml_file.replace(root, '') in report:
         l_rep = report[xml_file.replace(root, '')]['casts']
@@ -57,21 +67,23 @@ def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
                        'file': path.realpath(xml_file),
                        'casts': l_rep}})
     except Exception as exc:
-        mes = filter_message(\
-              {'name': 'run_xml::main:\n      ' + \
-               path.dirname(xml_file)},
-              exc, bypass)
-        xcpts.add_messages([mes])
-        report.update({xml_file.replace(root, ''): \
-            {'duration': 0, 'file': path.realpath(xml_file).replace(root, ''),
-             'casts': [{'xref': '*****',
-                        'fail': True,
-                        'warn': True,
-                        'updt': True,
-                        'rank': -1,
-                        'value': 0,
-                        'title': repr_message([mes]).replace('\n', '')}]
-            }})
+        if bypass:
+            # TODO: Update report differently
+            xcpts.add_messages([{'name':xml_file,
+                                 'msg':str(exc)}])
+            report.update({xml_file.replace(root, ''): \
+                {'duration': 0,
+                 'file': path.realpath(xml_file).replace(root, ''),
+                 'casts': [{'xref': '*****',
+                            'fail': True,
+                            'warn': True,
+                            'updt': True,
+                            'rank': -1,
+                            'value': 0,
+                            'title': repr(exc)}]
+                }})
+        else:
+            raise exc
 
 def set_parser():
     """
@@ -142,15 +154,39 @@ which means that, for instance:
         "--clean", action="store_true", dest="cleanup", default=False,
         help="will erase all object, executable, result files "\
               "from subfolders on the selected configs/modules")
+    parser.add_argument( \
+        "--tags", dest="tags", default='all',
+        help=\
+         "specify tags (; separated) to run (if an xml file contains the tag"
+         " 'tag' it will be run '-tag' will do the opposite), "\
+         "default is all of them")
     parser.add_argument("args", metavar='xml file(s)', nargs='*')
     options = parser.parse_args()
+
+    # Checking that tags are valid
+    for tag in options.tags.split(';'):
+        if tag == 'all':
+            continue
+        # Removing - if in tag
+        ttag = tag[1:] if tag[0] == '-' else tag
+        if ttag not in TAGS:
+            raise TelemacException(\
+               "Unknow tag: {tag}\nTags available: {tags}"\
+               .format(tag=tag, tags=';'.join(TAGS)))
+
+    # Replacing all by list of tags
+    if 'all' in options.tags.split(';'):
+        options.tags = options.tags.replace('all', ';'.join(TAGS))
 
     return options
 
 
 def config_corrections(options, cfgname):
     """
-    overwrite configuration wiht options arguemnts
+    overwrite configuration wiht options arguments
+
+    @param options (Value) List of argparse options
+    @param cfgname (string) Name of the configuration
 
     @return (dict) The configuration info
     """
@@ -186,7 +222,6 @@ def main():
     root = CFGS.get_root()
     version = CFGS.configs[CFGS.cfgname].get('version', options.version)
 
-
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     svn_banner(CFGS.get_root())
@@ -195,7 +230,7 @@ def main():
     # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     # Checking if symlink is available
     if options.use_link and not check_sym_link(options.use_link):
-        raise Exception(\
+        raise TelemacException(\
                 '\nThe symlink option is only available on Linux systems. '
                 'Remove the option and try again')
 
@@ -213,7 +248,6 @@ def main():
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     xcpts = Messages()
 
     # ~~~~ Reporting summary ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -228,13 +262,15 @@ def main():
             cfg = config_corrections(options, cfgname)
 
             for xml_file in options.args:
-                if not path.isfile(xml_file):
-                    raise Exception('\nNot able to find your XML file: {}\n'
-                                    ' ... maybe something wrong with '
-                                    'your command line'.format(xml_file))
-                if not xml_file in xmls:
-                    xmls[xml_file] = {}
-                xmls[xml_file][cfgname] = {'cfg': cfg, 'options': options}
+                abs_xml_file = path.abspath(xml_file)
+                if not path.isfile(abs_xml_file):
+                    raise TelemacException(\
+                            '\nNot able to find your XML file: {}\n'
+                            ' ... maybe something wrong with '
+                            'your command line'.format(abs_xml_file))
+                if not abs_xml_file in xmls:
+                    xmls[abs_xml_file] = {}
+                xmls[abs_xml_file][cfgname] = {'cfg': cfg, 'options': options}
 
         # ~ Running the XML commands
         for xml_file, xml in xmls.items():
@@ -242,8 +278,9 @@ def main():
                    + xml_file + '\n' + '~' * 72 + '\n')
             run_validation(xml_file, xml, options.report_name, root, version,
                            reports, xcpts, options.bypass, options.run_only)
-
-
+            # Check if the validation crashed
+            if xcpts.not_empty() and not options.bypass:
+                break
     else:
         # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
         # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
@@ -252,16 +289,19 @@ def main():
         nxmls = 0
         for cfgname in CFGS.configs:
             cfg = config_corrections(options, cfgname)
-            # gathering XMLs
+            # Loop on modules (i.e first layer of folder: examples/*)
             for code_name in cfg['VALIDATION']:
                 xml_keys = cfg['VALIDATION'][code_name]
                 if not code_name in xmls:
                     xmls[code_name] = {}
+                # Loop on examples folder
+                # (i.e. second layer of folder examples/code_name/*)
                 for key in xml_keys:
                     if key != 'path':
                         if not key in xmls[code_name]:
                             xmls[code_name][key] = {}
                         xml_dir = path.join(xml_keys['path'], key)
+                        # Loop on xml in folder (examples/code_name/key/*.xml)
                         for xml_file in xml_keys[key]:
                             xml_path = path.join(xml_dir, xml_file)
                             if not xml_path in xmls[code_name][key]:
@@ -288,6 +328,8 @@ def main():
                                    options.report_name, root, version,
                                    reports, xcpts, options.bypass,
                                    options.run_only)
+                    if xcpts.not_empty() and not options.bypass:
+                        break
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Writes the Validation Report in a CSV file ~~~~~~~~~~~~~~~~~~~~

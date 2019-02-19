@@ -5,7 +5,7 @@ Created on Thu Jun 14 11:09:11 2018
 @author: dalledonne
 """
 from os import path
-from utils.messages import filter_message
+from utils.exceptions import TelemacException
 from vvytel.telemac_xml_tools import find_targets
 from postel.mtlplots.myplot1d import DECO_DEFAULT as deco_default_1d
 from postel.mtlplots.myplot2d import DECO_DEFAULT as deco_default_2d
@@ -35,10 +35,9 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
     # TODO: This will eventually be removed
     if "type" not in xml_child.attrib:
         if len(type_save) == 4:
-            raise Exception([{\
-                'name': 'run_xml',
-                'msg': 'do not know what dimension your saved data will '\
-                         'be in: ' + xml_child.attrib["xref"]}])
+            raise TelemacException(\
+                'Do not know what dimension your saved data will '\
+                'be in: ' + xml_child.attrib["xref"])
         elif len(type_save) == 6:  # defaults for each type
             if type_plot[4:6] == '1d':
                 xml_child.set("type", type_plot[4:6] + ':history')
@@ -47,53 +46,43 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
             if type_plot[4:6] == '3d':
                 xml_child.set("type", type_plot[4:6] + ':i-surface')
         else:
-            raise Exception([{\
-                'name': 'run_xml',
-                'msg': 'the type of your saved data should be in: '\
-                         '["save1d","save2d","save3d"] for ' + \
-                         xml_child.attrib["xref"]}])
+            raise TelemacException(\
+                'The type of your saved data should be in: '\
+                '["save1d","save2d","save3d"] for ' + \
+                xml_child.attrib["xref"])
     else:
         if len(type_save) == 4:
             if len(xml_child.attrib["type"].split(':')) == 2:
                 type_save = type_save + xml_child.attrib["type"].split(':')[0]
             else:
-                raise Exception([{\
-                    'name': 'run_xml',
-                    'msg': 'do not know what dimension your saved data will '\
-                             'be in: ' + xml_child.attrib["xref"]}])
+                raise TelemacException(\
+                    'Do not know what dimension your saved data will '\
+                    'be in: ' + xml_child.attrib["xref"])
         elif len(type_save) == 6:
             if len(xml_child.attrib["type"].split(':')) == 2:
                 if type_save[4:6] != xml_child.attrib["type"].split(':')[0]:
-                    raise Exception([{\
-                        'name': 'run_xml',
-                        'msg': 'inconsistency in the dimension of your plotted'\
-                                 ' data in: ' + xml_child.attrib["xref"]}])
+                    raise TelemacException(\
+                        'Inconsistency in the dimension of your plotted'\
+                        ' data in: ' + xml_child.attrib["xref"])
             else:
                 xml_child.attrib["type"] = type_save[4:6] + ":" + \
-                                                  xml_child.attrib["type"]
+                                           xml_child.attrib["type"]
         else:
-            raise Exception([{\
-                    'name': 'run_xml',
-                    'msg': 'the type of your saved data should be in: '\
+            raise TelemacException(\
+                    'the type of your saved data should be in: '\
                     '["save1d","save2d","save3d"] for ' +\
-                    xml_child.attrib["xref"]}])
+                    xml_child.attrib["xref"])
     save.active['type'] = type_save
     extracting = xml_child
     # ~~ Step 1. Common check for keys ~~~~~~~~~~~~~~~~~~~~~~~~
-    try:
-        save.add_group(extracting, rank)
-        report.update({'xref': save.active['xref'],
-                       'updt': False,
-                       'fail': False,
-                       'warn': False,
-                       'rank': save.active['rank'],
-                       'value': 0,
-                       'title': 'This was ignored'})
-    except Exception as excpt:
-        xcpt.append(filter_message({\
-                'name': 'run_xml',\
-                'msg': 'add extract object to the list'}, excpt, bypass))
-        return None, None
+    save.add_group(extracting, rank)
+    report.update({'xref': save.active['xref'],
+                   'updt': False,
+                   'fail': False,
+                   'warn': False,
+                   'rank': save.active['rank'],
+                   'value': 0,
+                   'title': 'This was ignored'})
     # ~~> Temper with rank but still gather intelligence
     _ = save.dids[type_save][save.active['xref']]['rank']
     # ~~> Default output formats
@@ -106,14 +95,8 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
             save.dids[type_save][save.active['xref']]['saveas'] = 'slf'
     # ~~ Step 2. Cumul layers ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     for layer in extracting.findall("layer"):
-        try:
-            index, namex = save.add_sub_task(layer)
-            target = save.tasks[namex][index]["target"]
-        except Exception as excpt:
-            xcpt.append(filter_message({\
-                    'name': 'run_xml',\
-                    'msg': 'add layer to the list'}, excpt, bypass))
-            return None, None
+        index, namex = save.add_sub_task(layer)
+        target = save.tasks[namex][index]["target"]
         # ~~> round up targets and their configurations looking in exes and
         # does
         xref = target
@@ -135,10 +118,9 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
                 if findlayer != []:
                     layers.update({cfgname: findlayer})
             if layers == {}:
-                raise Exception([{\
-                        'name': 'run_xml',\
-                        'msg': 'could not find reference to save the cast: ' + \
-                        xref + ':' + src}])
+                raise TelemacException(\
+                        'Could not find reference to save the cast: ' + \
+                        xref + ':' + src)
             else:
                 save.target_sub_task(layers, index, namex)
         elif src != '':
@@ -153,17 +135,15 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
                     if findlayer != []:
                         layers.update({cfgname: findlayer})
                 if one_found and layers == {}:
-                    raise Exception([{\
-                        'name': 'run_xml',\
-                        'msg': 'could not find reference to extract within '\
-                        'actions: ' + xref + ':' + src}])
+                    raise TelemacException(\
+                        'could not find reference to extract within '\
+                        'actions: ' + xref + ':' + src)
                 else:
                     save.target_sub_task(layers, index, namex)
             else:
-                raise Exception([{\
-                    'name': 'run_xml',\
-                    'msg': 'could not find reference to extract the action: '\
-                    + xref + ':' + src}])
+                raise TelemacException(\
+                    'Could not find reference to extract the action: '\
+                    + xref + ':' + src)
         else:
             if save.tasks[namex][index]["where"] != '':
                 if path.exists(path.join(\
@@ -176,11 +156,10 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
                                 target)], '', tmp]})
                     save.target_sub_task(findlayer, index, namex)
                 else:
-                    raise Exception([{\
-                            'name': 'run_xml',\
-                            'msg': 'could not find reference to extract the '\
+                    raise TelemacException(\
+                            'Could not find reference to extract the '\
                             'action: ' + target + ' where ' +\
-                            save.tasks[namex][index]["where"]}])
+                            save.tasks[namex][index]["where"])
             elif path.exists(path.join(save.path, target)):
                 findlayer = {}
                 tmp = path.splitext(path.basename(target))[1].lower()[1:]
@@ -189,10 +168,9 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
                               path.join(save.path, target)], '', tmp]})
                 save.target_sub_task(findlayer, index, namex)
             else:
-                raise Exception([{\
-                    'name': 'run_xml',
-                    'msg': 'could not find reference to extract the action: '\
-                             + target}])
+                raise TelemacException(\
+                    'Could not find reference to extract the action: '\
+                    + target)
         # ~~> round up decos, replacing the name by the associated deco dico
         # > at the action level
         if type(save.tasks['deco']) == type(''):
@@ -203,11 +181,10 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
                     if deco in dc.dids['deco']:
                         save.tasks['deco'].update(dc.dids['deco'][deco])
                     else:
-                        raise Exception([{\
-                          'name': 'run_xml',\
-                          'msg': 'could not find reference to deco tag <' + \
-                                deco + '> for figure "' +\
-                                save.tasks['xref'] + '"'}])
+                        raise TelemacException(\
+                          'could not find reference to deco tag <' + \
+                          deco + '> for figure "' +\
+                          save.tasks['xref'] + '"')
             elif save.tasks['xref'] in dc.dids['deco']:
                 save.tasks['deco'] = dc.dids['deco'][save.tasks['xref']]
             else:
@@ -231,11 +208,10 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
                                 save.tasks[namex][index]['deco']\
                                      .update(dc.dids['deco'][deco][name][0])
                     else:
-                        raise Exception([{\
-                            'name': 'run_xml',\
-                            'msg': 'could not find reference to deco tag <' + \
-                                deco + '> for figure "' +\
-                                save.tasks['xref'] + '"'}])
+                        raise TelemacException(\
+                            'could not find reference to deco tag <' + \
+                            deco + '> for figure "' +\
+                            save.tasks['xref'] + '"')
             else:
                 if type_save[4:6] == '1d':
                     save.tasks[namex][index]['deco'] = deco_default_1d
@@ -245,10 +221,9 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
                     save.tasks[namex][index]['deco'] = deco_default_3d
     save.update(save.tasks)
     if xcpt != []:
-        raise Exception({\
-            'name': 'run_xml',
-            'msg': 'looking at extractions in xml_file: ' + xml_file,
-            'tree': xcpt})
+        raise TelemacException(\
+            'looking at extractions in xml_file: ' + xml_file+
+            str(xcpt))
     # ~~ Matrix distribution by extraction types ~~~~~~~~~~~~~~~~~~~~
     xref = save.tasks['xref']
     task = save.dids[type_save][xref]
@@ -328,10 +303,9 @@ def xml_save(bypass, cast, caster, dc, do, rank, reports, save, type_plot, xcpt,
     if updated:
         report.update({'updt': updated, 'title': 'My work is done'})
     if xcpt != []:
-        raise Exception({\
-            'name': 'run_xml',
-            'msg': 'looking at savings in xml_file: ' + xml_file,
-            'tree': xcpt})
+        raise TelemacException(\
+            'Looking at savings in xml_file: ' + xml_file+
+            str(xcpt))
     one_found = False
     for i in range(len(reports)):
         # /!\ You are sure there is one xref (?)

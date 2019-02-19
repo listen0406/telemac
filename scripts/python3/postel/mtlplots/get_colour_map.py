@@ -4,9 +4,8 @@ r"""@author TELEMAC-MASCARET Consortium
 """
 #!/usr/bin/env python
 from __future__ import print_function
-import sys
 from os import path
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..')) # clever you !
+from utils.exceptions import TelemacException
 
 DECO_FIGURE = {'data':{'title':'openTELEMAC'},
                'look':{'savefig.dpi':100, 'savefig.format':"png",
@@ -90,8 +89,9 @@ def get_colour_map(file_name):
     if path.exists(file_name):
         f = open(file_name, 'r')
     else:
-        raise Exception("... Could not access/read expected colour "
-                        "map file content: {} " .format(file_name))
+        raise TelemacException(\
+                "... Could not access/read expected colour "
+                "map file content: {} " .format(file_name))
     try:
         import xml.etree.ElementTree as XML
         xml_tree = XML.parse(f)
@@ -99,8 +99,9 @@ def get_colour_map(file_name):
         f.close()
     except:
         f.close()
-        raise Exception("... Could not access/read expected colour "
-                        "map file content: {} " .format(file_name))
+        raise TelemacException(\
+                "... Could not access/read expected colour "
+                "map file content: {} " .format(file_name))
 
     for entry in xml_root.findall("Point"):
         red.append((float(entry.attrib["x"]),

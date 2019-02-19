@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
+"""@author TELEMAC-MASCARET Consortium
 
 @brief Run the partiotionning step
 """
@@ -72,6 +72,12 @@ def main():
         dest="part_method",
         default=1,
         help="Method used for the partitionning (1:metis, 2:scotch)")
+    parser.add_argument(
+        "--concat",
+        dest="concat",
+        action="store_true",
+        default=False,
+        help="If true concatenate partel output")
     args = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -97,7 +103,11 @@ def main():
             section_file = f.readline().strip('\n')
             zone_file = f.readline().strip('\n')
             weir_file = f.readline().strip('\n')
+            _ = f.readline().strip('\n')
+            _ = f.readline().strip('\n')
+            concat = f.readline().strip('\n')
     else:
+        concat = 'YES' if args.concat else 'NO'
         geo_file = args.geo_file
         geo_file_fmt = args.geo_file_fmt
         bnd_file = args.bnd_file
@@ -114,7 +124,7 @@ def main():
 
     run_partel(parcmd, geo_file, geo_file_fmt, bnd_file, ncsize, False,
                section_file, zone_file, weir_file,
-               geo_file, geo_file_fmt, part_method)
+               geo_file, geo_file_fmt, part_method, concat)
 
     print('\n\nMy work is done\n\n')
     sys.exit(0)

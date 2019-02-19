@@ -8,6 +8,7 @@ import re
 from os import path, walk
 from fnmatch import fnmatch
 from utils.files import get_file_content
+from utils.exceptions import TelemacException
 
 def get_latest_output_files(input_file):
     """
@@ -49,8 +50,9 @@ class OutputFileData(object):
         :return:
         """
         if not path.exists(file_name):
-            raise Exception('... could not find your CSV file: '
-                            '{}'.format(file_name))
+            raise TelemacException(\
+                    '... could not find your CSV file: '
+                    '{}'.format(file_name))
         self.output = get_file_content(file_name)
 
     def get_time_profile(self):
@@ -173,8 +175,9 @@ class OutputFileData(object):
                     while not proc:
                         iline = iline + 1
                         if iline >= len(self.output):
-                            raise Exception('... Could not parse FLUXES'
-                                            'FOR BOUNDARY {}'.format(str(i+1)))
+                            raise TelemacException(\
+                                    '... Could not parse FLUXES'
+                                    'FOR BOUNDARY {}'.format(str(i+1)))
                         proc = re.match(form_volfluxes, self.output[iline])
                     fluxes_prof[i].append(float(proc.group('value')))
                 iline = iline + 1
@@ -182,7 +185,7 @@ class OutputFileData(object):
                 while not proc:
                     iline = iline + 1
                     if iline >= len(self.output):
-                        raise Exception(\
+                        raise TelemacException(\
                                 '... Could not parse RELATIVE ERROR IN VOLUME ')
                 errors_prof.append(float(proc.group('value')))
 
@@ -224,6 +227,7 @@ class OutputFileData(object):
             elif varname == "volerror":
                 volinfo.append(volerr)
             else:
-                raise Exception('... do not know how to extract: '
-                                '{} of support {}'.format(varname, support))
+                raise TelemacException(\
+                       '... do not know how to extract: '
+                       '{} of support {}'.format(varname, support))
         return time, volinfo

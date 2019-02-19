@@ -29,6 +29,7 @@ try:
     from math import gcd
 except ImportError:
     from fractions import gcd
+from utils.exceptions import TelemacException
 
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
@@ -119,8 +120,9 @@ def parse_array_frame(string, size=-1):
         elif procr:
             frame_a = (float(procr.group('n')),)
         else:
-            raise Exception('... could not parse the point <{}>'
-                            ' from the string "{}"'.format(node[0], string))
+            raise TelemacException(\
+                    '... could not parse the point <{}>'
+                    ' from the string "{}"'.format(node[0], string))
 
         # ~~> Final packing
         frames.extend(frame_a)
@@ -199,7 +201,7 @@ def parse_array_point(string, size=-1):
             if len(x_y) == 2:
                 point_a = (float(x_y[0]), float(x_y[1]))
             if len(x_y) != 2:
-                raise Exception(\
+                raise TelemacException(\
                         '... we are not allowing anything '
                         'but a pair (x,y). You have: <{}> '
                         'from the string "{}"\n'
@@ -214,15 +216,16 @@ def parse_array_point(string, size=-1):
             elif len(x_y) == 3:
                 point_a = (int(x_y[0]), int(x_y[1]), int(x_y[2]))
             else:
-                raise Exception(\
+                raise TelemacException(\
                   '... could not parse the number of re-sampling steps. '
                   'You have: <{}>from the string "{}"'.format(node[0], string))
 
             points.append(point_a)
             continue
         else:
-            raise Exception('... could not parse the point <{}> '
-                            'from the string "{}"'.format(node[0], string))
+            raise TelemacException(\
+                    '... could not parse the point <{}> '
+                    'from the string "{}"'.format(node[0], string))
 
         # ~~> Is it a depth d or a plane p or both
         point_b = []
@@ -324,7 +327,7 @@ def parse_array_grid(string, size):
     # ~~ Decoding of user entrance ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     s2g = parse_array_point(string)
     if gcd(len(s2g), 3) != 3:
-        raise Exception(\
+        raise TelemacException(\
                 '... could not parse your grid . "{}."'
                 'It should be triplets made of 2 points (;)(;) '
                 'and an array of resampling steps {{;}}.'.format(string))
@@ -363,7 +366,7 @@ def parse_array_paires(string):
             if len(x_y) == 2:
                 point_a = (float(x_y[0]), float(x_y[1]))
             if len(x_y) != 2:
-                raise Exception(\
+                raise TelemacException(\
                     '... we are not allowing anything anything '
                     'but a pair (x,y). You have: <{}> from the string "{}"\n'
                     '   +> if you need (x,y,z) you should use a depth above '
@@ -372,8 +375,9 @@ def parse_array_paires(string):
             point_a = []
         else:
 
-            raise Exception('... could not parse the point <{}>'
-                            'from the string "{}"'.format(node[0], string))
+            raise TelemacException(\
+                    '... could not parse the point <{}>'
+                    'from the string "{}"'.format(node[0], string))
         # ~~> Final packing
         paires.append(point_a)
 

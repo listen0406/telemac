@@ -3,7 +3,7 @@ Contains function to execute one or more steering files
 """
 from os import path, sep
 from execution.study import Study
-
+from utils.exceptions import TelemacException
 
 def run_local_cas(my_study, options):
     """
@@ -18,7 +18,8 @@ def run_local_cas(my_study, options):
 
     print('\n... checking parallelisation')
     my_study.set_ncsize(options.ncsize, options.ncnode, options.nctile)
-    my_study.build_mpi_cmd(options.hosts)
+    if my_study.cfg['MPI'] != {}:
+        my_study.build_mpi_cmd(options.hosts)
     my_study.set_sortie(options.sortie_file, options.merge)
 
     if options.split or full_run:
@@ -115,8 +116,9 @@ def run_hpc_cas(my_study, options):
         my_study.compile_exe(options.bypass)
 
     else:
-        raise Exception("HPC job with undefined configuration missing"+
-                        "hpc_runcode or hpc_pytel in your configuration file")
+        raise TelemacException(\
+             "HPC job with undefined configuration missing"+
+             "hpc_runcode or hpc_pytel in your configuration file")
 
 
     my_study.run(options)

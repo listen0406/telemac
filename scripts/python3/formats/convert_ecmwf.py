@@ -11,14 +11,13 @@ from __future__ import print_function
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-import sys
 from os import path, listdir
 from ast import literal_eval
 # ~~> dependencies towards other pytel scripts
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 # ~~> dependencies towards other modules
 from formats.grib import Grib
 from formats.ecmwf import Ecmwf
+from utils.exceptions import TelemacException
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -54,16 +53,18 @@ def build_period(tfrom, tstop):
         for i in tfrom.split('-'):
             period[0].append(i)
     else:
-        raise Exception('... could not find your from date. '
-                        'Please use --from option '
-                        '(- delimited, no spaces).\n\n')
+        raise TelemacException(\
+                '... could not find your from date. '
+                'Please use --from option '
+                '(- delimited, no spaces).\n\n')
     if tstop != None:
         for i in tstop.split('-'):
             period[1].append(i)
     else:
-        raise Exception('... could not find your stop date. '
-                        'Please use --stop option '
-                        '(- delimited, no spaces).\n\n')
+        raise TelemacException(\
+                '... could not find your stop date. '
+                'Please use --stop option '
+                '(- delimited, no spaces).\n\n')
     return period
 
 def build_box(blcorner, trcorner):
@@ -81,17 +82,19 @@ def build_box(blcorner, trcorner):
         modelbox[0].append(str(x))
         modelbox[0].append(str(y))
     else:
-        raise Exception('... could not find your bounding box bottom left'
-                        'corner. Please use --bl option (, delimited, no '
-                        'spaces).\n\n')
+        raise TelemacException(\
+                '... could not find your bounding box bottom left'
+                'corner. Please use --bl option (, delimited, no '
+                'spaces).\n\n')
     if trcorner != None:
         x, y = literal_eval(trcorner)
         modelbox[1].append(str(x))
         modelbox[1].append(str(y))
     else:
-        raise Exception('... could not find your bounding box top right '
-                        'corner. Please use --tr option (, delimited, no '
-                        'spaces).\n\n')
+        raise TelemacException(\
+                '... could not find your bounding box top right '
+                'corner. Please use --tr option (, delimited, no '
+                'spaces).\n\n')
     return modelbox
 
 def build_data_request(modelbox, period, dataset, stream, res_name):
@@ -176,12 +179,13 @@ def build_data_request(modelbox, period, dataset, stream, res_name):
                 file_type = 'grib'
             dataset = [dataset]
         else:
-            raise Exception('... could not find your local files.\n\n')
+            raise TelemacException(\
+                    '... could not find your local files.\n\n')
         # ~~> In case of GRIB files
         if file_type == 'grib':
             if not IMPORTGRIB:
-                raise Exception('... could not import pygrib on this platform.'
-                                '\n\n')
+                raise TelemacException(\
+                    '... could not import pygrib on this platform.\n\n')
         # ~~> In case of GRIB files
         req = {\
             'date'    : "2011-02-15/to/2011-06-15",
@@ -221,8 +225,9 @@ def write_file(req, file_type, download, dataset, stream, period, root_name):
     if file_type == 'grib':
 
         if download:
-            raise Exception('... I am not programmed to '
-                            'download grib files directly.\n\n')
+            raise TelemacException(\
+                    '... I am not programmed to '
+                    'download grib files directly.\n\n')
         print('\n\n'+72*'~'+'\n')
         print('\nLoading essentials from the GRIB\n')
         grb2slf = Grib(dataset, req, stream)

@@ -13,14 +13,13 @@ import sys
 from os import path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 import numpy as np
-# ~~> dependencies towards the root of pytel
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..')) # clever you !
 from config import add_config_argument, update_config, CFGS
 # ~~> dependencies towards other pytel/modules
 from formats.selafin import Selafin
 from formats.conlim import Conlim
 from utils.progressbar import ProgressBar
 from utils.files import get_file_content
+from utils.exceptions import TelemacException
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -39,8 +38,9 @@ def big2little_bot(file_name, fole_name):
     # ~~ Read/Write dimensions ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     l, n_1, n_2, n_3, n_4, n_5, n_6, chk = unpack('>i6ii', fle.read(4+24+4))
     if l != chk:
-        raise Exception('... Cannot read the first 6 INTEGER '
-                        'from your DELWAQ file')
+        raise TelemacException(\
+                '... Cannot read the first 6 INTEGER '
+                'from your DELWAQ file')
     fole.write(pack('<i6ii', 4*6, n_1, n_2, n_3, n_4, n_5, n_6, 4*6))
 
     # ~~ Read areas ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -117,28 +117,32 @@ class DELWAQ(object):
 
         # ~~> Read the steering file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if not path.exists(file_name):
-            raise Exception('... Could not file your DELWAQ file: '
-                            '{}'.format(file_name))
+            raise TelemacException(
+                    '... Could not file your DELWAQ file: '
+                    '{}'.format(file_name))
         self.dwq_list = self.parse_dwq(get_file_content(file_name))
 
         # ~~> Read the geometry file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         fle = self.dwq_list['grid-indices-file']
         if not path.exists(fle):
-            raise Exception('...Could not find the GEO file: '
-                            '{}'.format(fle))
+            raise TelemacException(\
+                    '...Could not find the GEO file: '
+                    '{}'.format(fle))
         self.geo = Selafin(fle)
         self.npoin3 = int(self.dwq_list['grid-cells-first-direction'])
         if self.npoin3 != self.geo.npoin3:
-            raise Exception('...In consistency in numbers with GEO file: '
-                            '{} {}'.format(str(self.npoin3),
-                                           str(self.geo.npoin3)))
+            raise TelemacException(\
+                    '...In consistency in numbers with GEO file: '
+                    '{} {}'.format(str(self.npoin3),
+                                   str(self.geo.npoin3)))
         self.nseg3 = int(self.dwq_list['grid-cells-second-direction'])
 
         # ~~> Read the Conlim file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         fle = self.dwq_list['grid-coordinates-file']
         if not path.exists(fle):
-            raise Exception('...Could not find the Conlim file: '
-                            '{}'.format(fle))
+            raise TelemacException(\
+                    '...Could not find the Conlim file: '
+                    '{}'.format(fle))
         self.conlim = Conlim(fle)
 
         # ~~> Time records ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

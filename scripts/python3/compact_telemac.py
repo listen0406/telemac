@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
+"""@author TELEMAC-MASCARET Consortium
 
-    @brief Genration of compacted file from sources, configuration, examples
+   @brief Genration of compacted file from sources, configuration, examples
 
 """
 # _____          ___________________________________________________
@@ -16,6 +16,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from utils.files import create_directories, remove_directories, \
                         tel_zip, copy_file
 from utils.messages import svn_banner
+from utils.exceptions import TelemacException
 from config import add_config_argument, update_config, CFGS
 
 # _____             ________________________________________________
@@ -160,8 +161,9 @@ Compact the TELEMAC system files, into various archived:\n
 
     # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
             if cfg['MODULES'] == {}:
-                raise Exception('\nNot able to find any modules within'
-                                'your root directory {}\n'.format(cfg['root']))
+                raise TelemacException(\
+                        '\nNot able to find any modules within'
+                        'your root directory {}\n'.format(cfg['root']))
 
             # ~~> create the archive directory
             if options.archive_name != '':

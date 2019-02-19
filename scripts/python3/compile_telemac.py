@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET CONSORTIUM
+"""@author TELEMAC-MASCARET CONSORTIUM
 
-    @brief handles the compilation of the system
+   @brief handles the compilation of the system
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
@@ -11,6 +11,7 @@ import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
 from utils.messages import Messages, banner, svn_banner
+from utils.exceptions import TelemacException
 from compilation.compil_tools import compile_api_files, \
     update_cmdf, compile_cmdf
 from config import add_config_argument, update_config, CFGS
@@ -60,7 +61,7 @@ Work with all active configurations.
     parser.add_argument(
         "-m", "--modules", metavar="modules",
         dest="modules", default='',
-        help="specify the list modules, default is taken from config file")
+        help="specify the list modules . separated, default is taken from config file")
     parser.add_argument(
         "-b", "--bypass", action="store_true",
         dest="bypass", default=False,
@@ -92,10 +93,6 @@ Work with all active configurations.
     svn_banner(CFGS.get_root())
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    xcpts = Messages()
-
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Separately dealing with rescan for all configs ? ~~~~~~~~~~~~
     for cfgname in CFGS.configs:
         # Setting configuration name
@@ -121,25 +118,20 @@ Work with all active configurations.
         compute_config(False, options.bypass)
 
         # ~~ Scans all cmdf files found in all modules ~~~~~~~~~~~~~~~~~~~~~
-        compile_cmdf(options.bypass, options.ncsize, xcpts)
+        # Specifying what module to compile
+        if options.modules == '':
+            modules = []
+        else:
+            modules = options.modules.split(".")
+        compile_cmdf(options.ncsize, modules)
 
         # Compiling api if asked for
-        if 'api' in cfg['options']:
+        if 'api' in cfg.get('options', []):
             compile_api_files(silent=True,
                               static='static' in cfg['options'])
 
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if xcpts.not_empty():
-        raise Exception('\n\n Hummm ... I could not complete my work. '
-                        '\n {}\n{}\n\n'.format('~' * 72,
-                                               xcpts.except_messages()))
-
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    else:
-        print('\n\nMy work is done\n\n')
-        sys.exit(0)
+    print('\n\nMy work is done\n\n')
+    sys.exit(0)
 
 
 if __name__ == "__main__":

@@ -27,8 +27,8 @@ import sys
 from os import path
 import numpy as np
 # ~~> dependencies towards other pytel scripts
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -66,8 +66,8 @@ Creates a binary sponge file from a global model (SLF form)
 # ~~~~ slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     geo_file = options.args[0]
     if not path.exists(geo_file):
-        raise Exception('... the provided geo_file does not seem to exist: '
-                        '{}\n\n'.format(geo_file))
+        raise TelemacException(\
+                'Could not find geo_file: {}\n\n'.format(geo_file))
 
     # Read the new GEO file and its SPONGE mask variable
     print('   +> getting hold of the GEO file and of its SPONGE mask')
@@ -89,8 +89,8 @@ Creates a binary sponge file from a global model (SLF form)
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     slf_file = options.args[1]
     if not path.exists(geo_file):
-        raise Exception('... the provided slf_file does not seem '
-                        'to exist: {}\n\n'.format(slf_file))
+        raise TelemacException(\
+                'Could not find slf_file: {}\n\n'.format(slf_file))
     slf = Selafin(slf_file)
     slf.set_kd_tree()
     slf.set_mpl_tri()

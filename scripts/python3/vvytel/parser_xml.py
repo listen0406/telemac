@@ -16,7 +16,7 @@ try:
     from math import gcd
 except ImportError:
     from fractions import gcd
-from utils.messages import filter_message
+from utils.exceptions import TelemacException
 from postel.caster import Caster
 from vvytel.group_deco import GroupDeco
 from vvytel.action_run import ActionRun
@@ -27,8 +27,6 @@ from vvytel.xml_action import xml_action
 from vvytel.xml_cast import xml_cast
 from vvytel.xml_save import xml_save
 from vvytel.xml_plot import xml_plot
-# ~~> dependencies from within pytel/parsers
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))  # clever you !
 ####
 # Import below not used but must be kept for XML calls
 ####
@@ -45,8 +43,63 @@ DICOS = {}
     Assumes that the directory color_maps_xml is in postel/ (i.e.
     ~root/pytel/postel.)
 """
+def check_xml(xml_file, xml_root, xml_config):
+    """
+    Check tag and rank information from an xml and compare to the one given by
+    the user to see if the xml whould be ran
+
+    @param xml_file (string) Path to the xml file
+    @param xml_root (xmlstruct) root of xml read through xml.etree
+    @param xml_config (dict) Contains configuration information
+
+    @return (rank_nok, tag_nok) (Boolean,Boolean) If True according to
+              (rank, tag) the xml shoulb be run
+    """
+    # ~~ Simplying Ranking ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    rank_nok = True
+    if "rank" in xml_root.keys():
+        rank = xml_root.attrib["rank"]
+    else:
+        raise TelemacException("Missing rank in xml file"+xml_file)
+    rankdo = int(rank)
+    rankdont = 0
+    one_cfg = list(xml_config.keys())[0]
+    if xml_config[one_cfg]['options'].rank != '':
+        rankdont = int(xml_config[one_cfg]['options'].rank)
+    if rankdont == 1:
+        rank_nok = False
+    if gcd(rankdont, rankdo) == 1:
+        rank_nok = False
+
+    tag_nok = False
+    # Checking tag to see if the xml should be run
+    if 'tags' in xml_root.keys():
+        tags = xml_root.attrib["tags"].split(';')
+        opt_tags = xml_config[one_cfg]['options'].tags.split(';')
+        for tag in tags:
+            # If -tag that means that the xml should not be run
+            if '-'+tag in opt_tags:
+                tag_nok = False
+                break
+            # Checking that at least one of the tags is in opt_tags
+            tag_nok = tag_nok or tag in opt_tags
+    else:
+        raise TelemacException("Missing tag in xml file:\n"+xml_file)
+
+    return rank_nok, tag_nok
 ###############################################################################
 def run_xml(xml_file, xml_config, reports, bypass, run_only):
+    """
+    Run the content of a validation xml
+
+    @param xml_file (string) Path to the xml file
+    @param xml_config (dict) Contains configuration information
+    @param reports (dict) Contains report information
+    @param bypass (boolean) If True bypass errors
+    @param run_only (boolean) If True only the 'action' part of the xml is done
+
+    @returns (dict) The updated reports
+    """
     xcpt = []  # try all keys for full report
     # ~~ Parse xml_file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     import xml.etree.ElementTree as XML
@@ -54,24 +107,19 @@ def run_xml(xml_file, xml_config, reports, bypass, run_only):
     xml_tree = XML.parse(f)  # may need to try first and report error
     xml_root = xml_tree.getroot()
     f.close()
-    # ~~ Simplying Ranking ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    dodo = True
-    # /!\ There is a lot more to dodo
-    rank = '1'
-    if "rank" in xml_root.keys():
-        rank = xml_root.attrib["rank"]
-    rankdo = int(rank)
-    rankdont = 0
-    one_cfg = list(xml_config.keys())[0]
-    if xml_config[one_cfg]['options'].rank != '':
-        rankdont = int(xml_config[one_cfg]['options'].rank)
-    if rankdont == 1:
-        dodo = False
-    if gcd(rankdont, rankdo) == 1:
-        dodo = False
-    if not dodo:
-        print('     > nothing to do here at this stage')
+    # ~~ Checking if we should run the xml
+    rank_nok, tag_nok = check_xml(xml_file, xml_root, xml_config)
+    # If nothing to do leaving
+    if not rank_nok:
+        print('     > nothing to do here at this stage (rank)')
         return reports
+
+    if not tag_nok:
+        print('     > nothing to do here at this stage (tag)')
+        return reports
+
+    rank = xml_root.attrib["rank"]
+    one_cfg = list(xml_config.keys())[0]
     pytel = xml_config[one_cfg]['cfg']['pytel']
     pwd = path.dirname(xml_file)
     print('... interpreting XML test specification file: ' + \
@@ -85,68 +133,46 @@ def run_xml(xml_file, xml_config, reports, bypass, run_only):
     dc.add_group_type("deco")
     for decoing in xml_root.findall("deco"):
         # ~~ Step 1. Common check for keys ~~~~~~~~~~~~~~~~~~~~~~~~
-        try:
-            dc.add_group(decoing)
-        except Exception as excpt:
-            xcpt.append(filter_message({\
-                 'name': 'run_xml',
-                 'msg': 'add deco object to the list'}, excpt, bypass))
-            continue  # bypass the rest of the for loop
+        dc.add_group(decoing)
         # ~~ Step 2. Cumul looks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if len(decoing.findall("look")) > 1:
-            raise Exception([{\
-                 'name': 'run_xml',
-                 'msg': 'you can only have one look in deco referenced: ' + \
-                          dc.tasks["xref"]}])
+            raise TelemacException(\
+                 'you can only have one look in deco referenced: ' + \
+                 dc.tasks["xref"])
         #if len(decoing.findall("look")) > 0:
         if decoing.findall("look"):
             look = decoing.findall("look")[0]
-            try:
-                dc.add_look_task(look)
-                for i in range(len(dc.tasks["look"])):
-                    for cmap in ["cmap", "cmaps", "colourbar"]:
-                        if cmap in dc.tasks["look"][i].keys():
-                            file_name = dc.tasks["look"][i][cmap]
-                            if file_name.split('.')[-1] == 'xml':
-                                if not path.exists(file_name) and \
-                                    path.exists(path.join(pytel, 'postel',
-                                                          'color_maps_xml',
-                                                          file_name)):
-                                    dc.tasks["look"][i][cmap] =\
-                                    path.join(pytel, 'postel',
-                                              'color_maps_xml', file_name)
-                                else:
-                                    raise Exception(\
-                                    "... Could not access/read expected colour "
-                                    "map file content: {}".format(file_name))
+            dc.add_look_task(look)
+            for i in range(len(dc.tasks["look"])):
+                for cmap in ["cmap", "cmaps", "colourbar"]:
+                    if cmap in dc.tasks["look"][i].keys():
+                        file_name = dc.tasks["look"][i][cmap]
+                        if file_name.split('.')[-1] == 'xml':
+                            if not path.exists(file_name) and \
+                                path.exists(path.join(pytel, 'postel',
+                                                      'color_maps_xml',
+                                                      file_name)):
+                                dc.tasks["look"][i][cmap] =\
+                                path.join(pytel, 'postel',
+                                          'color_maps_xml', file_name)
+                            else:
+                                raise TelemacException(\
+                                "... Could not access/read expected colour "
+                                "map file content: {}".format(file_name))
 
-            except Exception as excpt:
-                xcpt.append(filter_message({\
-                     'name': 'run_xml',
-                     'msg': 'add look to the list'}, excpt, bypass))
-                continue  # bypass the rest of the for loop
         # ~~ Step 2. Cumul decos ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if len(decoing.findall("data")) > 1:
-            raise Exception([{\
-                    'name': 'run_xml',
-                    'msg': 'you can only have one data in deco referenced: ' +\
-                             dc.tasks["xref"]}])
-        #if len(decoing.findall("data")) > 0:
+            raise TelemacException(\
+                    'You can only have one data in deco referenced: ' +\
+                    dc.tasks["xref"])
         if decoing.findall("data"):
             data = decoing.findall("data")[0]
-            try:
-                dc.add_data_task(data)
-            except Exception as excpt:
-                xcpt.append(filter_message({\
-                     'name': 'run_xml',
-                     'msg': 'add deco to the list'}, excpt, bypass))
-                continue  # bypass the rest of the for loop
+            dc.add_data_task(data)
         dc.update(dc.tasks)
     if xcpt != []:
-        raise Exception({\
-                'name': 'run_xml',
-                'msg': 'looking at deco in xml_file: ' + xml_file,
-                'tree': xcpt})
+        raise TelemacException(\
+                'Looking at deco in xml_file: ' + xml_file+
+                str(xcpt))
     # ~~ Looping logic in order of appearance ~~~~~~~~~~~~~~~~~~~~~~~
     do = ActionRun(xml_file, title, bypass)
     save = GroupGet(xml_file, title, bypass)
@@ -183,7 +209,7 @@ def run_xml(xml_file, xml_config, reports, bypass, run_only):
         if xml_child.tag[0:4] == "cast" and not run_only:
             reports, xcpt, space = xml_cast(\
                     bypass, cast, caster, dc, do, rank,
-                    rankdo, rankdont, reports, save, space, xcpt, xml_child,
+                    reports, save, space, xcpt, xml_child,
                     xml_config, xml_file)
             # _____________________________________________________//        \\
             # ______________________________________________________>> SAVE <<
@@ -203,12 +229,6 @@ def run_xml(xml_file, xml_config, reports, bypass, run_only):
             reports, xcpt = xml_plot(\
                     bypass, cast, caster, dc, do, plot, rank,
                     reports, save, xcpt, xml_child, xml_config, xml_file)
-#    # ~~ Error management ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#    if xcpt != []:  # raise full failure report
-#        raise Exception({\
-#            'name': 'run_xml',
-#            'msg': 'in xml_file: ' + xml_file,
-#            'tree': xcpt})
     # ~~ Final report summary ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     return reports
 # _____                 ________________________________________________

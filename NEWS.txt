@@ -4,6 +4,10 @@ Release V8P0R1 (  /  /2019)
 Bug fixes
 ---------------------
 
+- Fix for Python 3:
+  Correction for hpc run py_runcode mode
+  Re-anabling -m option in compile_telemac.py
+  Better error handling
 - Fix for eficas hidden option
 - Fix for generation of YACS scheme
 - Fix in TELEMAC-2D/TELEMAC-3D chained with DELWAQ: Overbound,

@@ -18,12 +18,11 @@ from os import path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 import numpy as np
 from matplotlib.tri import Triangulation
-# ~~> dependencies towards the root of pytel
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..')) # clever you !
 # ~~> dependencies towards other pytel/modules
 from formats.selafin import Selafin
 from formats.parser_kenue import InS
 from utils.files import put_file_content
+from utils.exceptions import TelemacException
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -145,12 +144,14 @@ class MSH(Selafin):
         proc = re.match(self.frst_keys, line)
         if proc:
             if proc.group('key') != "MeshFormat":
-                raise Exception('... Could not recognise your MSH file format. '
-                                'Missing MeshFormat key.')
+                raise TelemacException(\
+                    '... Could not recognise your MSH file format. '
+                    'Missing MeshFormat key.')
             line = fle.next().split()
             if line[0] != "2.2":
-                raise Exception('... Could not read your MSH file format. '
-                                'Only the version 2.2 is allowed.')
+                raise TelemacException(\
+                    '... Could not read your MSH file format. '
+                    'Only the version 2.2 is allowed.')
             file_type = int(line[1])
             if file_type == 1:
                 print('... I have never done this before. Do check it works')
@@ -163,7 +164,7 @@ class MSH(Selafin):
         proc = re.match(self.last_keys, line)
         if proc:
             if proc.group('key') != "MeshFormat":
-                raise Exception(\
+                raise TelemacException(\
                         '... Could not complete reading the header of you MSH '
                         'file format. Missing EndMeshFormat key.')
 
@@ -175,8 +176,9 @@ class MSH(Selafin):
                 break
             proc = re.match(self.frst_keys, line)
             if not proc:
-                raise Exception('... Was expecting a new Section starter. '
-                                'Found this instead: {}'.format(line))
+                raise TelemacException(\
+                    '... Was expecting a new Section starter. '
+                    'Found this instead: {}'.format(line))
             key = proc.group('key')
 
         # ~~ Section Nodes ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -236,7 +238,7 @@ class MSH(Selafin):
         proc = re.match(self.last_keys, line)
         if proc:
             if proc.group('key') != key:
-                raise Exception(\
+                raise TelemacException(\
                         '... Could not complete reading the header of your '
                         'MSH file format. Missing {} end key.'.format(key))
 
@@ -296,7 +298,7 @@ Tools for handling MSH files when created by the mesh generator GMSH
     parser.add_argument("args", nargs='*')
     options = parser.parse_args()
     if len(options.args) < 1:
-        raise Exception(\
+        raise TelemacException(\
              '\nThe name of and action is required, together with '
              'associated arguments\n')
 
@@ -312,11 +314,12 @@ Tools for handling MSH files when created by the mesh generator GMSH
         if len(options.args) != 2:
             print('.. One MSH file name is required\n')
             parser.print_help()
-            raise Exception
+            raise TelemacException
         file_name = options.args[1]
         if not path.exists(file_name):
-            raise Exception('... Could not file your MSH file: '
-                            '{}'.format(file_name))
+            raise TelemacException(\
+                    '... Could not file your MSH file: '
+                    '{}'.format(file_name))
 
         # ~~ Parse the MSH file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         print('      ~> scanning your MSH file: '+path.basename(file_name))
@@ -334,11 +337,12 @@ Tools for handling MSH files when created by the mesh generator GMSH
         if len(options.args) != 2:
             print('... One i2s/i3s file name is required\n')
             parser.print_help()
-            raise Exception
+            raise TelemacException
         file_name = options.args[1]
         if not path.exists(file_name):
-            raise Exception('... Could not file your i2s/i3s file: '
-                            '{}'.format(file_name))
+            raise TelemacException(\
+                    '... Could not file your i2s/i3s file: '
+                    '{}'.format(file_name))
 
         # ~~ Parse the i2s/i3s file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         print('      ~> scanning your MSH file: {}'\
@@ -353,8 +357,9 @@ Tools for handling MSH files when created by the mesh generator GMSH
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Case of UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     else:
-        raise Exception('\nDo not know what to do with this code name: '
-                        '{}'.format(code_name))
+        raise TelemacException(\
+                '\nDo not know what to do with this code name: '
+                '{}'.format(code_name))
 
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

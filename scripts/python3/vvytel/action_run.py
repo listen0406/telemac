@@ -12,11 +12,11 @@ from argparse import Namespace
 from socket import gethostname
 from vvytel.telemac_xml_tools import find_targets
 from execution.run_cas import run_study
-from execution.process import process_executable
 from vvytel.action import Action
-from utils.files import match_safe, move_file, copy_file, get_file_content, \
+from utils.files import match_safe, copy_file, get_file_content, \
                         put_file_content, add_file_content, diff_text_files
-from utils.messages import filter_message, Messages
+from utils.messages import Messages
+from utils.exceptions import TelemacException
 from compilation.parser_fortran import get_principal_wrap_names, \
                                        filter_principal_wrap_names
 from postel.parser_output import get_latest_output_files
@@ -67,9 +67,10 @@ class ActionRun(Action):
         """
         if not (self.active["code"] == 'exec' or \
                   self.active["code"] in cfg['MODULES']):
-            raise Exception('... do not know about: {} in '
-                            'configuration: {}'.format(self.active["code"],
-                                                       cfgname))
+            raise TelemacException(\
+                    '... do not know about: {} in '
+                    'configuration: {}'.format(self.active["code"],
+                                               cfgname))
 
         Action.add_cfg(self, cfgname, cfg)
         Action.update_cfg(self, {\
@@ -104,9 +105,7 @@ class ActionRun(Action):
         if match_safe(cas_file, active["target"] + '.??', oneup, rebuild):
             print('        ~> translate cas file: ' + active["target"])
             # /!\ removes comments at end of lines
-            active['cas'].write_fr_gb()
-            move_file(cas_file+'.fr', oneup)
-            move_file(cas_file+'.gb', oneup)
+            active['cas'].write_fr_gb(output_dir=oneup)
         # ~~> associated CAS files
         for mod in active["links"]:
             link = active["links"][mod]
@@ -114,15 +113,17 @@ class ActionRun(Action):
             if match_safe(cas_file, link['target'] + '.??', oneup, rebuild):
                 print('        ~> translate cas file: ' + link['target'])
                 # /!\ removes comments at end of lines
-                link['cas'].write_fr_gb()
-                move_file(cas_file+'.fr', oneup)
-                move_file(cas_file+'.gb', oneup)
+                link['cas'].write_fr_gb(output_dir=oneup)
                 updated = True
         return updated
 ###############################################################################
     def run_cas(self, options, rebuild):
         """
         Runs the CAS file.
+
+        @param options (optparse.Values) runcode options (--ncsize,
+        --walltime...)
+        @param rebuild (boolean) If true re-run the case
         """
         updated = False
         if not "run" in self.availacts.split(';'):
@@ -136,25 +137,15 @@ class ActionRun(Action):
                             self.active["deprefs"][out_file])
                     if layer != []:
                         if path.isfile(layer[0][0]):
-                            try:
-                                copy_file(layer[0][0], self.active['safe'])
-                            except Exception as excpt:
-                                raise Exception([filter_message({\
-                                        'name': 'run_cas',\
-                                        'msg': 'I can see your input file ' + \
-                                        layer[0][0] + 'but cannot copy it'},\
-                                                  excpt, True)])
+                            copy_file(layer[0][0], self.active['safe'])
                         else:
-                            raise Exception([{\
-                                'name': 'run_cas',
-                                'msg': 'could not find reference to the '
-                                       'dependant: '+ layer[0][0]}])
+                            raise TelemacException(\
+                                'Could not find reference to the '
+                                'dependant: '+ layer[0][0])
                 else:
-                    raise Exception([{\
-                         'name': 'run_cas',
-                         'msg': 'could not find the configuration ' + \
-                         self.active['cfg'] + 'for the dependant: ' + out_file\
-                                     }])
+                    raise TelemacException(\
+                         'Could not find the configuration ' +
+                         self.active['cfg'] + 'for the dependant: ' + out_file)
             else:
                 if self.active["where"] != '':
                     if path.exists(path.join(self.active["where"], out_file)):
@@ -164,10 +155,9 @@ class ActionRun(Action):
                     copy_file(path.join(self.path, out_file),
                               self.active['safe'])
                 else:
-                    raise Exception(\
-                      [{'name': 'run_cas',
-                        'msg': 'could not find reference to the dependant: ' + \
-                               out_file}])
+                    raise TelemacException(\
+                        'Could not find reference to the dependant: ' + \
+                        out_file)
         # ~~> associated secondary inputs
         for xref in self.active["deprefs"]:
             if xref in self.dids.keys():
@@ -178,30 +168,18 @@ class ActionRun(Action):
                         if path.isfile(active["sortie"]):
                             copy_file(active["sortie"], self.active['safe'])
                         else:
-                            raise Exception([{\
-                                  'name': 'run_cas',
-                                  'msg': 'could not find reference to the '
-                                         'sortie: ' + active["sortie"]}])
+                            raise TelemacException(\
+                                  'Could not find reference to the '
+                                  'sortie: ' + active["sortie"])
                     elif self.active["deprefs"][xref] in active["outrefs"]:
-                        if path.exists(path.join(active['safe'],\
-                              active["outrefs"][self.active["deprefs"][xref]])):
-                            try:
-                                copy_file(path.join(\
-                                    active['safe'],\
-                                    active["outrefs"][\
-                                    self.active["deprefs"][xref]]),\
-                                    self.active['safe'])
-                            except Exception as excpt:
-                                raise Exception([filter_message({\
-                                     'name': 'run_cas',
-                                     'msg': 'I can see your file ' + \
-                                     self.active["deprefs"][xref] + \
-                                     'but cannot copy it'}, excpt, True)])
+                        outref = active["outrefs"][self.active["deprefs"][xref]]
+                        if path.exists(path.join(active['safe'], outref)):
+                            copy_file(path.join(active['safe'], outref),
+                                      self.active['safe'])
                         else:
-                            raise Exception([{\
-                                    'name': 'run_cas',
-                                    'msg': 'I cannot see your output file ' + \
-                                    self.active["deprefs"][xref]}])
+                            raise TelemacException(\
+                                    'I cannot see your output file ' +
+                                    self.active["deprefs"][xref])
                     else:
                         layer = []
                         for out_file in active["output"]:
@@ -209,47 +187,30 @@ class ActionRun(Action):
                                                  self.active["deprefs"][xref])
                             if layer != []:
                                 if path.isfile(layer[0][0]):
-                                    try:
-                                        copy_file(layer[0][0],
-                                                  self.active['safe'])
-                                    except Exception as excpt:
-                                        raise Exception([filter_message({\
-                                         'name': 'run_cas',\
-                                         'msg': 'I can see your input file ' +\
-                                           layer[0][0] + 'but cannot copy it'},\
-                                                        excpt, True)])
+                                    copy_file(layer[0][0],
+                                              self.active['safe'])
                                 else:
-                                    raise Exception([{\
-                                      'name': 'run_cas',
-                                      'msg': 'could not find reference to the '\
-                                      'dependant: ' + layer[0][0]}])
+                                    raise TelemacException(\
+                                      'Could not find reference to the '\
+                                      'dependant: ' + layer[0][0])
                         for mod in active["links"]:
                             for _ in active["links"][mod]["out_files"]:
                                 layer = find_targets({\
                                    'code': mod,\
                                    'output':active["links"][mod]["out_files"]},\
-                                   self.active["deprefs"][xref])
+                                                   self.active["deprefs"][xref])
                                 if layer != []:
                                     if path.isfile(layer[0][0]):
-                                        try:
-                                            copy_file(layer[0][0],
-                                                      self.active['safe'])
-                                        except Exception as excpt:
-                                            raise Exception([filter_message({\
-                                        'name': 'run_cas',\
-                                        'msg': 'I can see your input file ' +\
-                                        layer[0][0] + 'but cannot copy it'},\
-                                        excpt, True)])
+                                        copy_file(layer[0][0],
+                                                  self.active['safe'])
                                     else:
-                                        raise Exception([{\
-                                     'name': 'run_cas',
-                                     'msg': 'could not find reference to the '\
-                                     'dependant: ' + layer[0][0]}])
+                                        raise TelemacException(\
+                                     'Could not find reference to the '\
+                                     'dependant: ' + layer[0][0])
                         if layer == []:
-                            raise Exception([{\
-                       'name': 'run_cas',\
-                       'msg': 'could not find reference to the linked file: ' +\
-                               self.active["deprefs"][xref]}])
+                            raise TelemacException(\
+                        'Could not find reference to the linked file: ' +\
+                        self.active["deprefs"][xref])
         # ~~> prepare options as if run from command line
         specs = Namespace()
         specs.config_name = options.config_name
@@ -295,35 +256,22 @@ class ActionRun(Action):
                 if 'LIT' in submit[4]:
                     continue
                 match_safe('', path.basename(fle), self.active['safe'], 2)
-            try:
-                sortie_files = run_study(sac_file, self.active["code"], specs)
-                updated = True
-            except Exception as excpt:
-                # only one item here
-                raise Exception([filter_message({'name': 'Action::run_cas'},
-                                                excpt, self.bypass)])
+            sortie_files = run_study(sac_file, self.active["code"], specs)
+            updated = True
         if sortie_files != []:
             self.update_cfg({'sortie': sortie_files})
         # ~~> associated secondary outputs
         for outref in self.active["outrefs"]:
             out_file = self.active["outrefs"][outref]
             if path.exists(path.join(self.active['safe'], out_file)):
-                try:
-                    copy_file(path.join(self.active['safe'], out_file),
-                              path.join(self.active['path'],
-                                        self.active["xref"]))
-                except Exception as excpt:
-                    raise Exception([filter_message({\
-                            'name': 'run_cas',\
-                            'msg': 'I can see your file ' + out_file +\
-                            ' but cannot copy it'},\
-                                     excpt, True)])
+                copy_file(path.join(self.active['safe'], out_file),
+                          path.join(self.active['path'],
+                                    self.active["xref"]))
             else:
-                raise Exception([{\
-                        'name': 'run_cas',\
-                        'msg': 'I cannot see your output file ' + out_file +\
+                raise TelemacException(\
+                        'I cannot see your output file ' + out_file +\
                         ' from within action reference ' +\
-                        self.active["xref"]}])
+                        self.active["xref"])
         print('\n\n... this work is done (I mean I have dealt with reference '+\
               self.active["xref"] + ')\n\n')
         return updated
@@ -362,10 +310,9 @@ class ActionRun(Action):
                             path.basename(princin_file))
                     p_files = get_principal_wrap_names(princin_file)
                     if p_files == []:
-                        raise Exception([{\
-                     'name': 'Action::diff_princi',
-                     'msg': 'I could not recognised entities in your PRINCI: '+\
-                          princin_file}])
+                        raise TelemacException(\
+                          'I could not recognised entities in your PRINCI: '+\
+                          princin_file)
                     else:
                         print('          +> found:')
                         for _, p_file in p_files:
@@ -436,9 +383,8 @@ class ActionRun(Action):
                                     orin_file, path.join(princin_file, fle),\
                                     options))
             else:
-                raise Exception([{\
-                  'name': 'Action::diff_princi',
-                  'msg': 'I could not find your PRINCI file: ' + princin_file}])
+                raise TelemacException(\
+                  'I could not find your PRINCI file: ' + princin_file)
         # ~~> associated PRINCI file
         # TODO: case of coupling with multiple PRINCI files
         return updated
@@ -458,22 +404,15 @@ class ActionRun(Action):
         exe_cmd = self.active["do"]
         if path.isfile(path.join(self.active['path'], self.active["target"])):
             in_file = path.join(self.active['path'], self.active["target"])
-            try:
-                copy_file(in_file, self.active['safe'])
-            except Exception as excpt:
-                raise Exception([filter_message(\
-                    {'name': 'run_command',
-                     'msg': 'I can see your input file ' + in_file + \
-                     'but cannot copy it'}, excpt, True)])
+            copy_file(in_file, self.active['safe'])
         else:
             # /!\ in that case, you do not copy the target locally
             for elem in sys.path:
                 if path.isfile(path.join(elem, self.active["target"])):
                     in_file = path.join(elem, self.active["target"])
             if in_file == '':
-                raise Exception([{\
-                  'name': 'run_command',
-                  'msg': 'could not find reference to the target: ' + in_file}])
+                raise TelemacException(\
+                  'Could not find reference to the target: ' + in_file)
             exe_cmd = self.active["do"].replace(self.active["target"], in_file)
         for out_file in self.active["deprefs"]:
             if out_file in self.dids:
@@ -483,23 +422,15 @@ class ActionRun(Action):
                             self.active["deprefs"][out_file])
                     if layer != []:
                         if path.isfile(layer[0][0]):
-                            try:
-                                copy_file(layer[0][0], self.active['safe'])
-                            except Exception as excpt:
-                                raise Exception([filter_message({\
-                            'name': 'run_command',
-                            'msg': 'I can see your input file ' + layer[0][0]+\
-                            'but cannot copy it'}, excpt, True)])
+                            copy_file(layer[0][0], self.active['safe'])
                         else:
-                            raise Exception([{\
-                        'name': 'run_command',
-                        'msg': 'could not find reference to the dependant: '+\
-                        layer[0][0]}])
+                            raise TelemacException(\
+                        'Could not find reference to the dependant: '+\
+                        layer[0][0])
                 else:
-                    raise Exception([{\
-                        'name': 'run_command',
-                        'msg': 'could not find the configuration ' + \
-                        self.active['cfg'] + 'for the dependant: ' + out_file}])
+                    raise TelemacException(\
+                        'Could not find the configuration ' + \
+                        self.active['cfg'] + 'for the dependant: ' + out_file)
             else:
                 if self.active["where"] != '':
                     if path.exists(path.join(self.active["where"], out_file)):
@@ -509,10 +440,9 @@ class ActionRun(Action):
                     copy_file(path.join(self.path, out_file),
                               self.active['safe'])
                 else:
-                    raise Exception([{\
-                       'name': 'run_command',
-                       'msg': 'could not find reference to the dependant: ' + \
-                       out_file}])
+                    raise TelemacException(\
+                       'Could not find reference to the dependant: ' + \
+                       out_file)
         # ~~> associated secondary inputs
         for xref in self.active["deprefs"]:
             if xref in self.dids.keys():
@@ -520,32 +450,18 @@ class ActionRun(Action):
                 if cfgname in self.dids[xref]:
                     active = self.dids[xref][cfgname]
                     if self.active["deprefs"][xref].lower() == "sortie":
-                        if path.isfile(active["sortie"]):
-                            copy_file(active["sortie"], self.active['safe'])
-                        else:
-                            raise Exception([{\
-                         'name': 'run_command',
-                         'msg': 'could not find reference to the sortie: ' + \
-                         active["sortie"]}])
+                        copy_file(active["sortie"], self.active['safe'])
                     elif self.active["deprefs"][xref] in active["outrefs"]:
                         if path.exists(path.join(active['safe'],\
                            active["outrefs"][self.active["deprefs"][xref]])):
-                            try:
-                                copy_file(path.join(\
-                              active['safe'],
-                              active["outrefs"][self.active["deprefs"][xref]]),\
-                              self.active['safe'])
-                            except Exception as excpt:
-                                raise Exception([filter_message({\
-                                     'name': 'run_command',
-                                     'msg': 'I can see your file ' + \
-                                     self.active["deprefs"][xref] + \
-                                     'but cannot copy it'}, excpt, True)])
+                            copy_file(path.join(\
+                          active['safe'],
+                          active["outrefs"][self.active["deprefs"][xref]]),\
+                          self.active['safe'])
                         else:
-                            raise Exception([{\
-                                 'name': 'run_command',
-                                 'msg': 'I cannot see your output file ' + \
-                                 self.active["deprefs"][xref]}])
+                            raise TelemacException(\
+                                 'I cannot see your output file ' + \
+                                 self.active["deprefs"][xref])
                     else:
                         layer = []
                         for out_file in active["output"]:
@@ -553,83 +469,34 @@ class ActionRun(Action):
                                                  self.active["deprefs"][xref])
                             if layer != []:
                                 if path.isfile(layer[0][0]):
-                                    try:
-                                        copy_file(layer[0][0],
-                                                  self.active['safe'])
-                                    except Exception as excpt:
-                                        raise Exception([\
-                                                filter_message({\
-                                        'name': 'run_command',
-                                        'msg': 'I can see your input file ' + \
-                                        layer[0][0] + 'but cannot copy it'},\
-                                                excpt, True)])
+                                    copy_file(layer[0][0],
+                                              self.active['safe'])
                                 else:
-                                    raise Exception([{\
-                                      'name': 'run_command',
-                                      'msg': 'could not find reference to the '\
-                                                'dependant: ' + layer[0][0]}])
-# @todo: Remove code ? coupled files are alread checked in find_targets
-#                       for mod in active["links"]:
-#                           for out_file in active["links"][mod]["output"]:
-#                               layer = find_targets({\
-#                                 'code': mod,
-#                                 'output':active["links"][mod]},\
-#                                                  self.active["deprefs"][xref])
-#                               if layer != []:
-#                                   if path.isfile(layer[0][0]):
-#                                       try:
-#                                           copy_file(layer[0][0],
-#                                                     self.active['safe'])
-#                                       except Exception as excpt:
-#                                           raise Exception([filter_message({\
-#                                        'name': 'run_command',\
-#                                        'msg': 'I can see your input file ' +\
-#                                        layer[0][0] + 'but cannot copy it'},\
-#                                                           excpt, True)])
-#                                   else:
-#                                       raise Exception([{\
-#                                     'name': 'run_command',
-#                                     'msg': 'could not find reference to the '\
-#                                     'dependant: ' + layer[0][0]}])
+                                    raise TelemacException(\
+                                      'Could not find reference to the '\
+                                                'dependant: ' + layer[0][0])
                         if layer == []:
-                            raise Exception([{\
-                       'name': 'run_command',\
-                       'msg': 'could not find reference to the linked file: ' +\
-                       self.active["deprefs"][xref]}])
+                            raise TelemacException(\
+                       'Could not find reference to the linked file: ' +\
+                       self.active["deprefs"][xref])
         # ~~> execute command locally
         chdir(self.active['safe'])
-        try:
-            tail, code = mes.run_cmd(exe_cmd, self.bypass)
-            updated = True
-        except Exception as excpt:
-            raise Exception([filter_message({\
-                    'name': 'run_command',\
-                    'msg': 'something went wrong when executing you command.'},\
-                             excpt, True)])
+        tail, code = mes.run_cmd(exe_cmd, self.bypass)
+        updated = True
         if code != 0:
-            raise Exception([{\
-                 'name': 'run_command',
-                 'msg': 'Could not run your command (' + exe_cmd + \
-                 ').\n        ' + tail}])
+            raise TelemacException(\
+                 'Could not run your command (' + exe_cmd + \
+                 ').\n        ' + tail)
         # ~~> copy of outputs /!\ you are replacing one config by another ... do
         # the same as for run_cas
         for out_file in self.active["outrefs"]:
             if path.exists(path.join(self.active['safe'],
                                      self.active["outrefs"][out_file])):
-                try:
-                    copy_file(path.join(self.active['safe'],\
-                                       self.active["outrefs"][out_file]),\
-                             self.active['path'])
-                except Exception as excpt:
-                    raise Exception([filter_message({\
-                            'name': 'run_command',\
-                            'msg': 'I can see your file ' + out_file + ': ' +\
-                            self.active["outrefs"][out_file] +\
-                            'but cannot copy it'},\
-                                    excpt, True)])
+                copy_file(path.join(self.active['safe'],
+                                    self.active["outrefs"][out_file]),
+                          self.active['path'])
             else:
-                raise Exception([{\
-                        'name': 'run_command',\
-                        'msg': 'I cannot see your output file ' + out_file +\
-                        ': ' + self.active["outrefs"][out_file]}])
+                raise TelemacException(\
+                        'I cannot see your output file ' + out_file +\
+                        ': ' + self.active["outrefs"][out_file])
         return updated

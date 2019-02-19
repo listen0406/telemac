@@ -19,6 +19,7 @@ import re
 import numpy as np
 # ~~> dependencies towards other pytel/modules
 from utils.files import get_file_content, put_file_content
+from utils.exceptions import TelemacException
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -58,11 +59,11 @@ def get_lqd(file_name):
         core[jcore].replace(',', ' ')
         # ~~> Variable header
         if core[icore].split()[0].upper() != 'T':
-            raise Exception(\
+            raise TelemacException(\
                     '\nThought I would find T for this LQD file on '
                     'this line: {}'.format(core[icore]))
         if len(core[icore].split()) != len(core[jcore].split()):
-            raise Exception(\
+            raise TelemacException(\
                 '\nThought I to corresponding units for this LQD file on '
                 'this line: {}'.format(core[jcore]))
         vrs = zip(core[icore].upper().split(), core[jcore].upper().split())

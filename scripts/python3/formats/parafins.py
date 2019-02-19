@@ -14,6 +14,7 @@ from copy import deepcopy
 from formats.selafins import Selafins
 from formats.selafin import Selafin
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 
 class Parafins(Selafins):
     """
@@ -48,8 +49,9 @@ class Parafins(Selafins):
                 self.slf.nvar = self.slf.nbv1 + self.slf.nbv2
                 self.slf.varindex = range(self.slf.nvar)
             else:
-                raise Exception("... Incompatibilities between files "
-                                "for {}".format(path.basename(root)))
+                raise TelemacException(\
+                        "... Incompatibilities between files "
+                        "for {}".format(path.basename(root)))
 
             # ~~> Create the corresponding map
             self.map_poin = np.zeros(self.slf.npoin3, dtype=np.int)

@@ -387,15 +387,10 @@ def main():
         description=('''\n
 Testing ...
         '''))
-    parser.add_argument("args", nargs='*')
+    parser.add_argument("args", nargs='+')
     parser.add_argument("--sph2ll", dest="sph2ll", default=None,
                         help="convert from spherical to longitude-latitude")
     options = parser.parse_args()
-    if len(options.args) < 1:
-        print('\nAt least a code name (and its associated inputs) are '\
-              'required\n')
-        parser.print_help()
-        raise Exception
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

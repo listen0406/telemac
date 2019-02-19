@@ -17,6 +17,8 @@ try:
 except ImportError:
     ML_AVAIL = False
 
+from utils.exceptions import TelemacException
+
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
 #
@@ -128,7 +130,7 @@ def build_cas(extens, input_format, input_file,
     ## Output files
     out_add_file = ''
     if bnd_file:
-        if output_format in ["SERAFIN", "CGNS"]:
+        if output_format in ["SERAFIN", "CGNS", "SERAFIND"]:
             out_add_file += "OUTPUT BOUNDARY FILE : '%s'\n" % \
                             (output_file[:-3] + 'cli' + extens)
         if output_format == "MED":
@@ -174,7 +176,7 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
         input_format = 'MED'
         output_format = 'SERAFIN'
     else:
-        raise Exception("unknow conversion {}".format(action))
+        raise TelemacException("unknow conversion {}".format(action))
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Identifying input and output informations ~~~~~~~~~~~~~~~~~~~

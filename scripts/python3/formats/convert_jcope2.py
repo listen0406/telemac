@@ -36,10 +36,10 @@ import time
 from datetime import datetime, timedelta
 import numpy as np
 # ~~> dependencies towards other pytel scripts
-sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 # ~~> dependencies towards other modules
 from formats.selafin import Selafin
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 # ~~> dependencies towards other modules
 
 
@@ -62,7 +62,7 @@ class Jcope2(object):
         try:
             from pydap.client import open_url
         except Exception as excpt:
-            raise Exception('... you are in bad luck !\n'
+            raise TelemacException('... you are in bad luck !\n'
                             '  ~>  you need the pydap library unzipped locally\n'
                             '{}'.format(excpt))
         # ~~~~ Initialisation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -106,7 +106,7 @@ class Jcope2(object):
                     if ivar not in ['time', 'lev', 'lat', 'lon']:
                         experiment.update({ivar:jcope2data[ivar]})
             else:
-                raise Exception(\
+                raise TelemacException(\
                     '... I could not find the time to do your work\n'
                     '  ~>  you may need to select a different time period\n')
         self.experiments.append((experiment, nit, its, ats))
@@ -527,14 +527,14 @@ Download JCOPE2 data into a Selafin file
         for i in options.tfrom.split('-'):
             period[0].append(int(i))
     else:
-        raise Exception('... could not find your from date. '
+        raise TelemacException('... could not find your from date. '
                         'Please use --from option '
                         '(- delimited, no spaces).\n\n')
     if options.tstop != None:
         for i in options.tstop.split('-'):
             period[1].append(int(i))
     else:
-        raise Exception('... could not find your stop date. '
+        raise TelemacException('... could not find your stop date. '
                         'Please use --stop option '
                         '(- delimited, no spaces).\n\n')
 
@@ -544,14 +544,14 @@ Download JCOPE2 data into a Selafin file
         for i in options.blcorner.split(','):
             modelbox[0].append(int(i))
     else:
-        raise Exception('... could not find your bounding box'
+        raise TelemacException('... could not find your bounding box'
                         ' bottom left corner. Please use --bl option'
                         ' (, delimited, no spaces).\n\n')
     if options.trcorner != None:
         for i in options.trcorner.split(','):
             modelbox[1].append(int(i))
     else:
-        raise Exception('... could not find your bounding box'
+        raise TelemacException('... could not find your bounding box'
                         ' top right corner. Please use --tr option '
                         '(, delimited, no spaces).\n\n')
     # root_name

@@ -11,6 +11,7 @@ from __future__ import print_function
 import re
 from os import path, remove
 import numpy as np
+from utils.exceptions import TelemacException
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -100,7 +101,7 @@ class CSV(object):
             self.colunits = xunit
             self.colcore = np.array([x_0])
         elif len(x[1]) != len(self.colcore[0]):
-            raise Exception(\
+            raise TelemacException(\
                     '... cannot aggregate columns of different supports: '
                     '{}'.format(repr(x[0])))
         u_0 = '(-)'
@@ -180,8 +181,9 @@ class CSV(object):
         @param file_name (string) Name of the input file
         """
         if not path.exists(file_name):
-            raise Exception('... could not find your ASCII file: '
-                            '{}'.format(file_name))
+            raise TelemacException(\
+                    '... could not find your ASCII file: '
+                    '{}'.format(file_name))
         with open(file_name, 'r', encoding='utf-8') as fle:
             # ~~> parse header
             is_head = True
@@ -207,8 +209,9 @@ class CSV(object):
             self.colunits = units[0]
             self.rowunits = units[1:]
             if len(self.rowvars) != len(self.rowunits):
-                raise Exception('... variables and units are incorrectly '
-                                'numbered in {}'.format(file_name))
+                raise TelemacException(\
+                        '... variables and units are incorrectly '
+                        'numbered in {}'.format(file_name))
             # ~~> parse main values
             data = np.loadtxt(fle, comments='#', delimiter=self.char)
             self.colcore = data.T

@@ -221,7 +221,7 @@ class TelemacFile(HermesFile):
         """
         if self._npoin2 is None:
             if self.nplan > 1:
-                self._npoin2 = self.npoin3/self.nplan
+                self._npoin2 = self.npoin3//self.nplan
             else:
                 self._npoin2 = self.npoin3
 

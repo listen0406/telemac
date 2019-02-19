@@ -7,8 +7,8 @@ r"""@author Sebastien E. Bourban and Noemie Durand
 #
 import configparser
 from os import sep
-from utils.messages import filter_message
 from utils.files import put_file_content
+from utils.exceptions import TelemacException
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
 #
@@ -62,48 +62,41 @@ def get_scan_content(fle, root, bypass):
     try:
         cfgfile.read(fle)
     except configparser.Error as excpt:
-        raise Exception([filter_message(
-            {'name': 'get_scan_content',
-             'msg': 'Could not read the required parameters in the'
-                    ' cmdf-scan file: ' + fle +
-                    '\n     ... you may have to use the --rescan option'},
-            excpt, bypass)])
+        raise TelemacException(\
+             'Could not read the required parameters in the'
+             ' cmdf-scan file: ' + fle +
+             '\n     ... you may have to use the --rescan option'+str(excpt))
 
     # ~~ Interpret [general] ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'general' not in cfgfile:
-        raise Exception(
-            {'name': 'get_scan_content',
-             'msg': 'Could not find the general section in the '
-                    'cmdf-scan file: ' + fle})
+        raise TelemacException(
+             'Could not find the general section in the '
+             'cmdf-scan file: ' + fle)
     else:
         general = dict(cfgfile.items('general'))
 
     # ~~> mandatory keys
     if 'liborder' not in general:
-        raise Exception([{'name': 'get_scan_content',
-                          'msg': 'Could not find the key liborder in the '
-                                 'general section of the cmdf-scan file:' + \
-                                 fle}])
+        raise TelemacException(\
+             'Could not find the key liborder in the '
+             'general section of the cmdf-scan file:' + fle)
     general['liborder'] = general['liborder'].split()
 
     if 'path' not in general:
-        raise Exception([{'name': 'get_scan_content',
-                          'msg': 'Could not find the key path in the '
-                                 'general section of the cmdf-scan file:' +
-                                 fle}])
+        raise TelemacException(\
+                'Could not find the key path in the '
+                'general section of the cmdf-scan file:' + fle)
     general['path'] = general['path'].replace('<root>', root).replace('|', sep)
 
     if 'module' not in general:
-        raise Exception([{'name': 'get_scan_content',
-                          'msg': 'Could not find the key module in the '
-                                 'general section of the cmdf-scan file:' +
-                                 fle}])
+        raise TelemacException(\
+              'Could not find the key module in the '
+              'general section of the cmdf-scan file:' + fle)
 
     if 'name' not in general:
-        raise Exception([{'name': 'get_scan_content',
-                          'msg': 'Could not find the key name in the '
-                                 'general section of the cmdf-scan file:' +
-                                 fle}])
+        raise TelemacException(\
+                'Could not find the key name in the '
+                'general section of the cmdf-scan file:' + fle)
     # ~~> optional keys
     # ~~> final content
     content.update({'general': general})
@@ -115,35 +108,32 @@ def get_scan_content(fle, root, bypass):
             continue
         # ~~> lib has to be in liborder
         if lib not in content['general']['liborder']:
-            raise Exception([{'name': 'get_scan_content',
-                              'msg': 'Found a section not in the [general] '
-                                     'liborder key ' + lib +
-                                     ' of the cmdf-scan file:' + fle}])
+            raise TelemacException(\
+                  'Found a section not in the [general] '
+                  'liborder key ' + lib + ' of the cmdf-scan file:' + fle)
         # ~~> content[lib] includes all keys of lib ...
         content.update({lib: dict(cfgfile.items(lib))})
         # ~~> ... of which path (may include <root> and | separators)
         if 'path' not in content[lib]:
-            raise Exception([{\
-                'name': 'get_scan_content',
-                'msg': 'Could not find the key path in the section '
-                       + lib + ' of the cmdf-scan file:' + fle}])
+            raise TelemacException(\
+                'Could not find the key path in the section '
+                + lib + ' of the cmdf-scan file:' + fle)
         content[lib]['path'] = content[lib]['path'].replace('<root>', root) \
                                                    .replace('|', sep)
         # ~~> ... and files
         if 'files' not in content[lib]:
-            raise Exception([{\
-                 'name': 'get_scan_content',
-                 'msg': 'Could not find the key files in the section '
-                        + lib + ' of the cmdf-scan file:' + fle}])
+            raise TelemacException(\
+                 'Could not find the key files in the section '
+                 + lib + ' of the cmdf-scan file:' + fle)
         content[lib]['files'] = content[lib]['files'].replace('\n', ' ') \
             .replace('  ', ' ').split()
     # ~~> last check on possibly missing libs
     for lib in content['general']['liborder']:
         if lib not in content:
-            raise Exception([{'name': 'get_scan_content',
-                              'msg': 'The reference ' + lib +
-                                     ' in the [general] liborder key is not '
-                                     'defined in your cmdf-scan file:' + fle}])
+            raise TelemacException(\
+                 'The reference ' + lib +
+                 ' in the [general] liborder key is not '
+                 'defined in your cmdf-scan file:' + fle)
 
     # ~~ retrun ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     return content

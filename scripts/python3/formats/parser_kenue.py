@@ -50,6 +50,7 @@ from os import path
 # ~~> dependencies towards other pytel/modules
 from utils.files import get_file_content, put_file_content
 from utils.geometry import is_close
+from utils.exceptions import TelemacException
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -92,8 +93,9 @@ class InS(object):
         if tail in ['.i2s', '.i3s']:
             self.parser_content(file_name)
         else:
-            raise Exception('\nThe polygon file extension is required to be '
-                            'either i2s or i3s')
+            raise TelemacException(\
+                    '\nThe polygon file extension is required to be '
+                    'either i2s or i3s')
 
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -124,7 +126,7 @@ class InS(object):
                     self.oatrbut.append(proc.group('after').strip())
                     self.atrbut.update({self.oatrbut[-1]:[]})
                 else:
-                    raise Exception(\
+                    raise TelemacException(\
                             '... Could not read the order of your Attributes: '
                             '{}'.format(core[icore]))
             # ... more instruction coming ...
@@ -145,14 +147,14 @@ class InS(object):
             # ~~> polygon head
             proc = re.match(VAR_1INT, core[icore].strip())
             if not proc:
-                raise Exception(\
+                raise TelemacException(\
                         '\nCould not parse the following polyline header: '
                         '{}'.format(core[icore].strip()))
             nrec = int(proc.group('number'))
             after = proc.group('after').strip().split()
             if len(after) != self.natrbut:
                 if self.natrbut != 0:
-                    raise Exception(\
+                    raise TelemacException(\
                         '... Could not find the correct number of attribute:'
                         '{}, {} expected'.format(core[icore].strip(),
                                                  self.natrbut))
@@ -173,7 +175,7 @@ class InS(object):
                 if not proc:
                     proc = re.match(VAR_1INT, nbres[0])
                     if not proc:
-                        raise Exception(\
+                        raise TelemacException(\
                             '\nCould not parse the following polyline record: '
                             '{}'.format(core[icore+irec].strip()))
                 nbres[0] = float(proc.group('number'))
@@ -314,8 +316,9 @@ def get_xyn(file_name):
         if not proc:
             proc = re.match(VAR_2DBL, core[icore]+' ')
             if not proc:
-                raise Exception('\nCould not parse the first record: '
-                                '{}'.format(core[icore]))
+                raise TelemacException(\
+                        '\nCould not parse the first record: '
+                        '{}'.format(core[icore]))
             else:
                 file_type = 'xy'
         else:
@@ -330,15 +333,17 @@ def get_xyn(file_name):
         if file_type == 'xy':
             proc = re.match(VAR_2DBL, core[icore]+' ')
             if not proc:
-                raise Exception('\nCould not parse the following xyz record: '
-                                '{}'.format(core[icore]))
+                raise TelemacException(\
+                        '\nCould not parse the following xyz record: '
+                        '{}'.format(core[icore]))
             xyz.append([float(proc.group('number1')),
                         float(proc.group('number2'))])
         elif file_type == 'xyz':
             proc = re.match(VAR_3DBL, core[icore]+' ')
             if not proc:
-                raise Exception('\nCould not parse the following xyz record: '
-                                '{}'.format(core[icore]))
+                raise TelemacException(\
+                        '\nCould not parse the following xyz record: '
+                        '{}'.format(core[icore]))
             xyz.append([float(proc.group('number1')),
                         float(proc.group('number2')),
                         float(proc.group('number3'))])

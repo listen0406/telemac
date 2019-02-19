@@ -9,12 +9,13 @@ from os import path
 from subprocess import Popen, PIPE
 from utils.files import get_file_content, put_file_content, \
                         symlink_file
-from utils.messages import Messages, filter_message
+from utils.messages import Messages
+from utils.exceptions import TelemacException
 from execution.process import print_twice
 from execution.get import get_file_format
 
 def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
-                  section_name, zone_name, weir_name, use_link, i_part):
+                  section_name, zone_name, weir_name, use_link, i_part, concat):
 
     """
     @brief copies the partitions
@@ -39,6 +40,7 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
     @param use_link (boolean): if True, do not copy the input files but create
         links to them in the temporary directory
     @param i_part (int): type of partitionner, 1:metis; 2: scotch
+    @param concat (boolean): If output is concatenate
 
     @return True (earlier if there is only one processor)
     """
@@ -49,7 +51,8 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
     print('\n... partitioning base files '\
             '(geo, conlim, sections, zones and weirs)')
     run_partel(partel, geom, fmtgeom, conlim, ncsize, False,
-               section_name, zone_name, weir_name, geom, fmtgeom, i_part)
+               section_name, zone_name, weir_name, geom, fmtgeom, i_part,
+               concat)
 
     # ~~ split input files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n... splitting / copying other input files')
@@ -63,8 +66,10 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
             file_format = get_file_format(cas, k)
             run_partel(partel, file_name, file_format, conlim, ncsize,
                        False, section_name, zone_name, weir_name, geom,
-                       fmtgeom, i_part)
-        elif submit[5][0:5] == 'PARAL':
+                       fmtgeom, i_part, concat)
+        # TODO: Check compat with concat
+        elif submit[5][0:5] == 'PARAL' or \
+             (submit[5][0:5] == 'WEIRS' and weir_name == ''):
             if use_link:
                 print('  duplilinking: '+ path.basename(file_name))
                 for n in range(ncsize):
@@ -80,7 +85,8 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
 
 
 def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
-               section_name, zone_name, weir_name, geom, fmtgeom, i_part):
+               section_name, zone_name, weir_name, geom, fmtgeom, i_part,
+               concat):
 
     """
     @brief Runs PARTEL
@@ -103,36 +109,31 @@ def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
     @param fmtgeom (string): format of the geometry file (serafin, serafind,
         med)
     @param i_part (int): type of partitionner, 1:metis; 2: scotch
+    @param concat (boolean): If output is concatenate
 
     @return void
     """
-    put_file_content('PARTEL.PAR',
+    partel_input = 'partel_'+par_file+'.par'
+    partel_log = 'partel_'+par_file+'.log'
+    put_file_content(partel_input,
                      [par_file, file_format, conlim, str(ncsize), str(i_part),
-                      section_name, zone_name, weir_name, geom, fmtgeom, ''])
-    par_cmd = partel.replace('<partel.log>',
-                             'partel_'+par_file+'.log').split(';')
+                      section_name, zone_name, weir_name, geom, fmtgeom, concat,
+                      ''])
+    par_cmd = partel.replace('<partel.log>', partel_log)\
+                    .replace('<partel.par>', partel_input).split(';')
+
     mes = Messages(size=10)
     for par in par_cmd:
-        try:
-            print('     +> '+par)
-            tail, code = mes.run_cmd(par, bypass)
-        except Exception as excpt:
-            raise Exception([filter_message(\
-                    {'name':'run_partel',
-                     'msg':'something went wrong, I am not sure why. '\
-                     'Here is the log:\n'\
-                     + '\n'.join(get_file_content('partel_'+par_file+'.log'))
-                    }, excpt, bypass)])
+        print('     +> '+par)
+        tail, code = mes.run_cmd(par, bypass)
         if code != 0:
-            raise Exception([\
-                    {'name':'run_partel',
-                     'msg':'Could not split your file '+par_file\
+            raise TelemacException(\
+                     'Could not split your file '+par_file\
                      +' with the error as follows:'\
                      +'\n        '+tail\
                      +'\n\nHere is the log:\n'\
                      +'\n'.join(get_file_content('partel_'+par_file+'.log'))
-                    }])
-    return
+                                  )
 
 def run_code(exe, sortiefile):
 
@@ -176,11 +177,7 @@ def run_code(exe, sortiefile):
     #         a zero return code is returned, indicating successful completion.
     proc.wait()
     if proc.returncode != 0:
-        raise Exception(\
-          {'name':'run_code',
-           'msg':'Fail to run\n'+exe \
-                 +'\n'+'~'*18+'\n'+str(lasterr[0])+'\n'+'~'*18})
-    return True
+        raise TelemacException('Fail to run\n'+exe)
 
 def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
                      ncsize):
@@ -216,7 +213,7 @@ def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
             # We need nplan for gretel in med format
             try:
                 nplan = cas.get("NUMBER OF HORIZONTAL LEVELS")
-            except:
+            except TelemacException:
                 nplan = 0
             run_gretel(gretel, file_name, file_format, glogeo, fmtgeo,
                        globnd, ncsize, nplan, False)
@@ -252,23 +249,14 @@ def run_gretel(gretel, gre_file, file_format, geom, geo_format, bnd,
                       file_format, str(ncsize), str(nplan)])
     mes = Messages(size=10)
     cmd = '{} < {} >> {}'.format(gretel, gretel_par, gretel_log)
-    try:
-        tail, code = mes.run_cmd(cmd, bypass)
-    except Exception as excpt:
-        raise Exception([filter_message(\
-                    {'name':'run_gretel',
-                     'msg':'something went wrong, I am not sure why. '\
-                             'Here is the log:\n'\
-                             +'\n'.join(get_file_content(gretel_log))
-                    }, excpt, bypass)])
+    tail, code = mes.run_cmd(cmd, bypass)
     if code != 0:
-        raise Exception([\
-                {'name':'run_gretel',
-                 'msg':'Could not split your file '+gre_file\
-                         +' (runcode='+str(code)+') with the error as follows:'\
-                         +'\n        '+tail+'\n\nHere is the log:\n'\
-                         +'\n'.join(get_file_content(gretel_log))
-                }])
+        raise TelemacException(\
+                 'Could not split your file '+gre_file\
+                 +' (runcode='+str(code)+') with the error as follows:'\
+                 +'\n        '+tail+'\n\nHere is the log:\n'\
+                 +'\n'.join(get_file_content(gretel_log))
+                              )
     return
 
 def run_gredel(gredel, gredel_file, geom, gredel_type, ncsize, bypass):
@@ -299,17 +287,10 @@ def run_gredel(gredel, gredel_file, geom, gredel_type, ncsize, bypass):
                      [geom, gredel_file, str(ncsize)])
     mes = Messages(size=10)
     cmd = '{} < {} >> {}'.format(gredel, gredel_par, gredel_log)
-    try:
-        tail, code = mes.run_cmd(cmd, bypass)
-    except Exception as excpt:
-        raise Exception([filter_message(\
-          {'name':'run_gredel',
-           'msg':'something went wrong, I am not sure why. '\
-                 'Please verify your compilation or the '\
-                 'python script itself.'}, excpt, bypass)])
+
+    tail, code = mes.run_cmd(cmd, bypass)
     if code != 0:
-        raise Exception([\
-          {'name':'run_gredel',
-           'msg':'Could not split your file (runcode='+str(code)+\
-                 ').\n      '+gredel_file+'\n        '+tail}])
+        raise TelemacException(\
+           'Could not split your file (runcode='+str(code)+\
+           ').\n      '+gredel_file+'\n        '+tail)
     return

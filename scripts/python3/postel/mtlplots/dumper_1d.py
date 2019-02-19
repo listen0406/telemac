@@ -5,6 +5,7 @@ r"""@author TELEMAC-MASCARET Consortium
 from __future__ import print_function
 from postel.caster import Caster
 from formats.parser_csv import CSV
+from utils.exceptions import TelemacException
 
 class Dumper1D(Caster):
     """
@@ -29,8 +30,9 @@ class Dumper1D(Caster):
 
         # ~~> only csv is recognised fr now
         if self.obtype != 'csv':
-            raise Exception('... do not know how to write to '
-                            'this format: {}'.format(self.obtype))
+            raise TelemacException(\
+                    '... do not know how to write to '
+                    'this format: {}'.format(self.obtype))
 
 
         # ~~> initialisation
@@ -69,8 +71,9 @@ class Dumper1D(Caster):
 
         # ~~> unkonwn
         else:
-            raise Exception('... do not know how to extract '
-                            'from this format: {}'.format(typl))
+            raise TelemacException(\
+                    '... do not know how to extract '
+                    'from this format: {}'.format(typl))
 
     def save(self, file_name):
         """

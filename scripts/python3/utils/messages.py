@@ -99,7 +99,7 @@ def repr_message(items):
     message = []
     for item in items:
         if isinstance(item, type({})):
-            m_i = item['name'] + ':'
+            m_i = "_"*len(item['name'])+"\n"+item['name'] + ':\n'
             if 'msg' in item:
                 m_i = m_i + ' ' + item['msg']
             if 'tree' in item:
@@ -260,7 +260,7 @@ class Messages(object):
             if code.value != 0:
                 tail.value = \
                     '... The following command failed for the reason '\
-                    'above (or below)\n{}\n'\
+                    'in the listing\n{}\n'\
                     .format(exe).encode('utf-8')
                 self.tail += '\n{}'.format(tail.value.decode('utf-8'))
         return self.tail, code.value

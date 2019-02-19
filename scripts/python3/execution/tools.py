@@ -2,6 +2,7 @@
 Tools for parsing keywords
 """
 import re
+from utils.exceptions import TelemacException
 
 KEY_COMMENT = re.compile(r"(?P<before>([^'/]*'[^']*'[^'/]*|[^/]*)*){1}(?P<after>.*)", re.I)
 CONTINUED = re.compile(r"(?P<before>[^']*)(?P<after>'[^']*)\s*\Z", re.I)
@@ -80,10 +81,9 @@ def convert_to_type(var_type, value):
             elif val.upper() in false_val:
                 vals.append(False)
             else:
-                raise Exception([\
-                {'name':'read_cas',
-                 'msg':'... I am looking for a LOGICAL but found an '\
-                       'inapropriate value: '+val}])
+                raise TelemacException(\
+                   'Key value should be a LOGICAL but found an '\
+                   'inapropriate value: '+val)
     elif var_type in ['ENTIER', 'INTEGER']:
         vals = []
         for val in value:
@@ -92,20 +92,18 @@ def convert_to_type(var_type, value):
             if re.match(vint, val.strip("'")):
                 vals.append(int(val.strip("'")))
             else:
-                raise Exception([\
-                    {'name':'read_cas',
-                     'msg':'... I am looking for an INTEGER but found '
-                           'an inapropriate value: '+val}])
+                raise TelemacException(\
+                   'Key value should be an INTEGER but found '
+                   'an inapropriate value: '+val)
     elif var_type in ['REEL', 'REAL']:
         vals = []
         for val in value:
             if re.match(vflt, val.lower().replace('d', 'e')):
                 vals.append(float(val.lower().replace('d', 'e').strip("'")))
             else:
-                raise Exception([\
-                   {'name':'read_cas',
-                    'msg':'... I am looking for an FLOAT but found an '\
-                          'inapropriate value: '+val}])
+                raise TelemacException(\
+                    'Key value should be a FLOAT but found an '\
+                    'inapropriate value: '+val)
     else:
         vals = []
         for val in value:

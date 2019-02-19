@@ -11,6 +11,7 @@ import math
 # ~~> dependencies towards other modules
 from formats.selafin import Selafin
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 #
 try:
     import pygrib
@@ -59,7 +60,7 @@ class Grib(object):
             pbar.update(ibar)
         pbar.finish()
         if self.variables == []:
-            raise Exception('... could not find the requested valiables.\n\n')
+            raise TelemacException('... could not find the requested valiables.\n\n')
 
         print('   +> sorting out timeline')
         # ~~>  checking consistency of origin of date and time
@@ -91,9 +92,10 @@ class Grib(object):
         print('      - finish date and time', ats[-1])
         # ~~>  checking if the list is sorted
         if not all(ats[i] < ats[i+1] for i in range(len(ats)-1)):
-            raise Exception('... your dataset is not sorted. '
-                            'Here is the time profile in seconds:\n'
-                            '{}\n\n'.format(repr(dts)))
+            raise TelemacException(\
+                    '... your dataset is not sorted. '
+                    'Here is the time profile in seconds:\n'
+                    '{}\n\n'.format(repr(dts)))
         # ~~> filter requested times
         udates = [datetime(*[int(a) for a in d.split('-')]) \
                       for d in request['date'].split('/to/')]
@@ -150,7 +152,7 @@ class Grib(object):
                                             x[0]-360. <= float(x_2))
                 l_x = x[0][self.maskx]-360.
             if not np.any(self.maskx):
-                raise Exception(\
+                raise TelemacException(\
                     '... your spatial range seems out of bound:\n       '
                     'you asked for [ {} - {}], while x is:\n       '
                     '{}\n\n'.format(x_1, x_2, repr(x)))
@@ -159,7 +161,7 @@ class Grib(object):
                                         y.T[0] <= float(y_2))
             l_y = y.T[0][self.masky]
             if not np.any(self.masky):
-                raise Exception(\
+                raise TelemacException(\
                     '... your spatial range seems out of bound:\n       '
                     'you asked for [ {} - {}], while x is:\n       '
                     '{}\n\n'.format(y_1, y_2, repr(y)))
@@ -408,7 +410,7 @@ class Grib(object):
         self.slf2d.varunits = []
         if self.typ == 'wave':
             # TODO: codes for waves
-            raise Exception('... waves, not coded yet')
+            raise TelemacException('... waves, not coded yet')
         elif self.typ == 'oper':
             for i in self.variables:
                 if 151 == i:
@@ -434,7 +436,7 @@ class Grib(object):
             print('    - from ', self.slf2d.varnames[0], ' to ',
                   self.slf2d.varnames[-1])
         if self.slf2d.varnames == []:
-            raise Exception(\
+            raise TelemacException(\
                '... could not match requested valiable with type of file.\n\n')
         self.slf2d.nbv1 = len(self.slf2d.varnames)
         self.slf2d.nvar = self.slf2d.nbv1

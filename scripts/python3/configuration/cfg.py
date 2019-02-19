@@ -5,8 +5,8 @@ Contains the class for configuration
 import re
 from os import environ, walk, path, remove
 from socket import gethostname
-from utils.messages import  filter_message
 from utils.files import remove_directories
+from utils.exceptions import TelemacException
 from configuration.config_tools import get_folders_modules_telemac, \
     get_tags, add_externals, get_externals, parse_user_modules, \
     get_files_validation_telemac
@@ -34,14 +34,12 @@ class Config(object):
         try:
             cfgfile.read(self.cfg_file, encoding='utf-8')
         except configparser.Error as xcpt:
-            raise Exception([filter_message(
-                {'name': 'read_cfg',
-                 'msg': ' Error while reading {}'.format(self.cfg_file)},
-                xcpt, bypass)])
+            raise TelemacException(
+                 'Error while reading {}'.format(self.cfg_file)+str(xcpt))
         # ~~ Read Config Names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         cfgs = cfgfile.get('Configurations', 'configs')
         if cfgs == '':
-            raise Exception(\
+            raise TelemacException(\
                  '\nPlease specify appropriate configuration names for '
                  'key [Configurations] in the config file\n')
         # ~~ Filter Config Names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -58,7 +56,7 @@ class Config(object):
                     err = '\n ... use instead:\n'
                     for cfg in cfgnames:
                         err += '    +> {}\n'.format(cfg)
-                    raise Exception(err)
+                    raise TelemacException(err)
 
             cfgnames = [self.cfgname]
         else:
@@ -68,7 +66,7 @@ class Config(object):
         # ~~ Verify presence of configs ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         for cfg in cfgnames:
             if cfg not in cfgfile.sections():
-                raise Exception(\
+                raise TelemacException(\
                    '\nNot able to find the configuration [{}] '
                    'in the configuration file: {}'.format(cfg, self.cfg_file))
         # ~~ Read General ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -98,12 +96,11 @@ class Config(object):
         """
         # Checking that file exist
         if not path.exists(cfg_file):
-            raise Exception('Could not find {}'.format(cfg_file))
+            raise TelemacException('Could not find {}'.format(cfg_file))
 
         self.cfg_file = cfg_file
         self.cfgname = name
         # ~~ Parse CFG File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        print("... parsing configuration file: " + cfg_file)
         self.read_cfg()
 
         # ~~ Replacing user keys throughout ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -165,11 +162,11 @@ class Config(object):
         cfg = self.configs[self.cfgname]
         # ~~ Get the root of the System ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if there and key not in cfg:
-            raise Exception(\
+            raise TelemacException(\
                     '\nKey {} required in configuration '
                     '(or on the command line as an option) \n'.format(key))
         if empty and cfg[key] == '':
-            raise Exception(\
+            raise TelemacException(\
                     '\nKey {} required non empty field '
                     '(or on the command line as an option) \n'.format(key))
         return cfg.get(key, '')
@@ -358,8 +355,9 @@ class Config(object):
         cfg['COMPILER']['REBUILD'] = tbr
         for mod in get:
             if mod not in cfg['MODULES']:
-                raise Exception('\nThe following module does not exist '
-                                '{} \n'.format(mod))
+                raise TelemacException(\
+                        '\nThe following module does not exist '
+                        '{} \n'.format(mod))
 
         self.compute_zip_info()
 
@@ -500,7 +498,7 @@ class Config(object):
         if 'val_root' not in cfg:
             val_root = path.realpath(path.join(cfg['root'], 'examples'))
             if not path.isdir(val_root):
-                raise Exception(\
+                raise TelemacException(\
                  '\nNot able to find your validation set from the path: {} \n\n'
                  ' ... check the val_root key in your configuration file'
                  ''.format(val_root))
@@ -576,7 +574,7 @@ class Config(object):
         cfg['COMPILER'].update({'REBUILD': tbr})
         for mod in get.split():
             if mod not in cfg['MODULES']:
-                raise Exception(\
+                raise TelemacException(\
                      '\nThe following module does not exist {}\n'.format(mod))
         for mod in get.split():
             if mod not in cfg['MODULES']:

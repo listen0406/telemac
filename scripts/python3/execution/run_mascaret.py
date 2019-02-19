@@ -7,7 +7,8 @@ import shutil
 from os import path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
-from utils.messages import Messages, filter_message, svn_banner
+from utils.messages import Messages, svn_banner
+from utils.exceptions import TelemacException
 from config import add_config_argument, update_config, CFGS
 
 def create_mascaret_files(cfg, cas):
@@ -31,10 +32,10 @@ def create_mascaret_files(cfg, cas):
         with open("FichierCas.txt", 'r') as fobj:
             cas_file = fobj.readline()
         if cas_file.strip("'\n") != cas:
-            raise Exception([{'name': 'create_mascaret_files',
-                              'msg': 'Incorrect CAS file \nIn FichierCas.txt: '
-                                     + cas_file.strip("'\n")
-                                     + '\nIn argument      : '+cas}])
+            raise TelemacException(\
+                   'Incorrect CAS file \nIn FichierCas.txt: '
+                   + cas_file.strip("'\n")
+                   + '\nIn argument      : '+cas)
 
     # Copying the abaque file if necessary
     if not path.isfile("Abaques.txt"):
@@ -48,7 +49,6 @@ def create_mascaret_files(cfg, cas):
         shutil.copyfile(path.join(cfg['root'], 'sources', 'mascaret', 'data',
                                   'Controle.txt'),
                         "Controle.txt")
-
 
 def run_mascaret():
     """
@@ -100,23 +100,11 @@ Run the mascaret executable in the current folder, given a CAS file.
     CFGS.compute_execution_info()
     cfg = CFGS.configs[CFGS.cfgname]
 
-    try:
-        create_mascaret_files(cfg, cas)
-    except Exception as excpt:
-        xcpts.add_messages(filter_message(
-            {'name': '_____________\nruncode::main:\n'},
-            excpt, options.bypass))
+    create_mascaret_files(cfg, cas)
 
     mascaret_exe = path.join(cfg['root'], 'builds', CFGS.cfgname, 'bin',
                              'mascaret' + cfg['sfx_exe'])
-    try:
-        _, code = xcpts.run_cmd(mascaret_exe, options.bypass)
-    except Exception as excpt:
-        xcpts.add_messages(filter_message(
-            {'name': 'process_executable',
-             'msg': 'something went wrong for no reason. '
-                    'Please verify your compiler installation.'
-            }, excpt, options.bypass))
+    _, code = xcpts.run_cmd(mascaret_exe, options.bypass)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
