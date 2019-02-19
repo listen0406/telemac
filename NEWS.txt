@@ -10,6 +10,8 @@ Bug fixes
   Better error handling
 - Fix for eficas hidden option
 - Fix for generation of YACS scheme
+- Fix in TELEMAC-2D/TELEMAC-3D: error when modelling neap tides
+  with both boundary and initial conditions with TPXO-like solutions
 - Fix in TELEMAC-2D/TELEMAC-3D chained with DELWAQ: Overbound,
   change of arguments in one call of subroutine, unwanted information
   written in files

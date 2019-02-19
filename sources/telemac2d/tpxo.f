@@ -2872,6 +2872,32 @@
           ENDDO
         ENDDO
 !
+!     SPECIFIC TREATMENTS FOR NEAP TIDES, IN PARTICULAR FOR S2 WAVE
+!
+          IF(TIDALTYPE.EQ.5) THEN
+            DO IPTFRL = 1,NPTFRL
+              DO K=1,NCON2
+                IF(C_ID2(K).EQ.'s2  ') THEN
+                  TPXO_BOR2_R(1,IPTFRL,K) = -TPXO_BOR2_R(1,IPTFRL,K)
+                  TPXO_BOR2_I(1,IPTFRL,K) = -TPXO_BOR2_I(1,IPTFRL,K)
+                ENDIF
+              ENDDO
+            ENDDO
+          ELSEIF(TIDALTYPE.EQ.6) THEN
+            DO IPTFRL = 1,NPTFRL
+              DO K=1,NCON2
+                IF(C_ID2(K).EQ.'s2  '.OR.C_ID2(K).EQ.'n2  '
+     &             .OR.C_ID2(K).EQ.'k2  '.OR.C_ID2(K).EQ.'k1  '
+     &             .OR.C_ID2(K).EQ.'p1  '.OR.C_ID2(K).EQ.'q1  '
+     &             .OR.C_ID2(K).EQ.'o1  '
+     &             .OR.C_ID2(K).EQ.'ms4 '.OR.C_ID2(K).EQ.'mn4 ') THEN
+                  TPXO_BOR2_R(1,IPTFRL,K) = -TPXO_BOR2_R(1,IPTFRL,K)
+                  TPXO_BOR2_I(1,IPTFRL,K) = -TPXO_BOR2_I(1,IPTFRL,K)
+                ENDIF
+              ENDDO
+            ENDDO
+          ENDIF
+!
         DO IPOIN = 1,NPOIN
 !
           CALL INTERPT_SCHEM( ZT_R,ZT_I,NCON,NCON2,INDW,N,M,MASKT,
@@ -2886,6 +2912,29 @@
             ZCON_R(K) = TMP_R
             ZCON_I(K) = TMP_I
           ENDDO
+!
+!     SPECIFIC TREATMENTS FOR NEAP TIDES, IN PARTICULAR FOR S2 WAVE
+!
+          IF(TIDALTYPE.EQ.5) THEN
+            DO K=1,NCON2
+              IF(C_ID2(K).EQ.'s2  ') THEN
+                ZCON_R(K) = -ZCON_R(K)
+                ZCON_I(K) = -ZCON_I(K)
+              ENDIF
+            ENDDO
+          ELSEIF(TIDALTYPE.EQ.6) THEN
+            DO K=1,NCON2
+              IF(C_ID2(K).EQ.'s2  '.OR.C_ID2(K).EQ.'n2  '
+     &           .OR.C_ID2(K).EQ.'k2  '.OR.C_ID2(K).EQ.'k1  '
+     &           .OR.C_ID2(K).EQ.'p1  '.OR.C_ID2(K).EQ.'q1  '
+     &           .OR.C_ID2(K).EQ.'o1  '
+     &           .OR.C_ID2(K).EQ.'ms4 '.OR.C_ID2(K).EQ.'mn4 ') THEN
+                ZCON_R(K) = -ZCON_R(K)
+                ZCON_I(K) = -ZCON_I(K)
+              ENDIF
+            ENDDO
+          ENDIF
+!
           IF( IERR.EQ.0 ) H(IPOIN) = H(IPOIN) +
      &        PTIDE_SCHEM(ZCON_R,ZCON_I,C_ID2,NCON2,CCIND2,0.D0)
 !         CHECKING DRY LANDS
