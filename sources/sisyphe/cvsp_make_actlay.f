@@ -32,6 +32,11 @@
 !+        V6P3 / V7P2
 !+   Robustnes improved
 !
+!history  R. KOPMANN (BAW)
+!+        19/02/2019
+!+        V7P2
+!+   total volume calculated directly with cvsp variables
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ELAY0              |--| ALTHICKNESS INIT
 !| AVAIL(J,K,I)       |--| FRACTIONS
@@ -44,6 +49,7 @@
       USE BIEF
       USE DECLARATIONS_SISYPHE
       USE CVSP_OUTPUTFILES, ONLY: CP
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
 
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -96,7 +102,7 @@
 
 !
         IF(ABS(ZSPACE-SUMES).GT.ZERO) THEN
-          WRITE(LU,*)'ERR in MAKE_ACTLAY',(ES(J,K),K=1,NOMBLAY),
+          WRITE(LU,*)'ERR in MAKE_ACTLAY',J,(ES(J,K),K=1,NOMBLAY),
      &                SUMES,ZSPACE,ZF%R(J),ZR%R(J)
           STOP
         ENDIF
@@ -128,7 +134,7 @@
               IF (ABS(ASUM-1.D0).GT.1.0D-7.AND.CP) THEN
                  WRITE(LU,*)'ERR in MAKE_ACTLAY',ES(J,1),ES(J,2),
      &                      ES(J,3),SUMES,ZSPACE,ZF%R(J),ZR%R(J)
-                 WRITE(LU,*)'ASUM in MAKE_ACTLAY',J,ASUM, Z_HIGH,
+                 WRITE(LU,*)'ASUM in MAKE_ACTLAY',J,K,ASUM, Z_HIGH,
      &                       Z_LOW
                  DO I=1,NSICLA
                     WRITE(LU,*)' AVAIL,T1',I, AVAIL(J,K,I), T1%R(I)
@@ -195,11 +201,32 @@
 !       FINAL DEPTH CHECK
         IF( ABS(SUMES-ZSPACE).GT.ZERO) THEN
           WRITE(LU,*) 'ERROR SUM ES',J,SUMES,ZSPACE,NLAYER%I(J)
-          CALL CVSP_P('./ERR/','ERR_SUM_ES_VSP_', JG)
-          CALL LAYERS_P('./ERR/','ERR_SUM_ES_LAY_', JG)
+          CALL CVSP_P('./','ERR_SUM_ES_VSP_', JG)
+          CALL LAYERS_P('./','ERR_SUM_ES_LAY_', JG)
           CALL PLANTE(1)
         ENDIF
       ENDDO ! J  = NODES
+!
+!     COMPUTES THE TOTAL VOLUME OF SEDIMENTS IN THE DOMAIN
+      DO I = 1, NSICLA
+        VOLTOT(I) = 0.D0
+      ENDDO
+!
+      DO I=1,NSICLA
+        DO J=1,NPOIN
+          DO K=1,PRO_MAX(J)-1
+            VOLTOT(I) = VOLTOT(I) + (PRO_F(J,K,I)+PRO_F(J,K+1,I))/2.D0
+     &          *(PRO_D(J,K+1,I)-PRO_D(J,K,I))*VOLU2D%R(J)
+          ENDDO
+        ENDDO
+      ENDDO
+!
+      IF(NCSIZE.GT.1) THEN
+        DO I=1,NSICLA
+          VOLTOT(I) = P_DSUM(VOLTOT(I))
+        ENDDO
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       RETURN

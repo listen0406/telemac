@@ -23,6 +23,12 @@
 !+        21/07/2016
 !+        V6P3, V7P2
 !+   Integrating init_from_layers in this subroutine
+!
+!history R.KOPMANN (BAW)
+!+        19/02/2019
+!+        V7P2
+!+   Initial volume calculated with CVSP variables
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !| I              |<--| INDEX OF A FRACTION
@@ -30,6 +36,7 @@
 !
       USE DECLARATIONS_SISYPHE
       USE CVSP_OUTPUTFILES, ONLY: CP
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
 !
       IMPLICIT NONE
 !
@@ -115,6 +122,29 @@
 !INITIALISIATION OUTPUT TO SERAFIN FILE
       IF (CVSM_OUT_FULL) CALL CVSP_OUTPUT_INIT()
       IF (CVSM_OUT_FULL) CALL CVSP_WRITE_PROFILE()
+!
+! CALCULATING THE VOLUME SEEN FROM CVSM MODEL
+      DO I = 1, NSICLA
+        VOLTOT(I) = 0.D0
+      ENDDO
+!
+      DO I=1,NSICLA
+        DO J=1,NPOIN
+          DO K=1,PRO_MAX(J)-1
+            VOLTOT(I) = VOLTOT(I) + (PRO_F(J,K,I)+PRO_F(J,K+1,I))/2.D0
+     &           *(PRO_D(J,K+1,I)-PRO_D(J,K,I))*VOLU2D%R(J)
+          ENDDO
+        ENDDO
+      ENDDO
+      IF(NCSIZE.GT.1) THEN
+        DO I=1,NSICLA
+          VOLTOT(I) = P_DSUM(VOLTOT(I))
+        ENDDO
+      ENDIF
+!
+      DO I=1,NSICLA
+        VOLINI(I) = VOLTOT(I)
+      ENDDO
 !
       RETURN
       END SUBROUTINE CVSP_INIT
