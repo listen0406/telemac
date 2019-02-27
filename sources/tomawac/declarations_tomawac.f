@@ -853,7 +853,6 @@
 !> @brief NAME
 ! description
       INTEGER, PARAMETER :: MAXNSP = 30
-      INTEGER, PARAMETER :: NRD = 30
       INTEGER :: NRK_C
 !V6P2 End diffraction
 !

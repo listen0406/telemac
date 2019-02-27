@@ -2,7 +2,7 @@
                      SUBROUTINE USTAR1
 !                    *****************
 !
-     &( USTAR , Z0    , TAUWAV, UV    , VV    , NPOIN2)
+     &( USTAR , Z0    , TAUWAV,  NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   29/06/2011
@@ -47,24 +47,23 @@
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| TAUWAV         |-->| STRESS DUE TO WAVES
 !| USTAR          |<--| FRICTION VELOCITY
-!| UV             |-->| WIND VELOCITY ALONG X AT THE MESH POINTS
-!| VV             |-->| WIND VELOCITY ALONG Y AT THE MESH POINTS
 !| Z0             |<--| SURFACE ROUGHNESS LENGTH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_USTAR1 => USTAR1
-      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, ALPHA
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, ALPHA, UV, VV
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: TAUWAV(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: UV(NPOIN2) , VV(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: USTAR(NPOIN2), Z0(NPOIN2)
 !.....VARIABLES FROM MODULE TOMAWAC 
 !     """"""""""""""""""""
 !   ALPHA           CHARNOCK CONSTANT
+!   UV              WIND VELOCITY ALONG X AT THE MESH POINTS
+!   VV              WIND VELOCITY ALONG Y AT THE MESH POINTS
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""

@@ -2,8 +2,7 @@
                      SUBROUTINE STRESS
 !                    *****************
 !
-     &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW , FREQ  , DFREQ ,
-     &  TETA  , SINTET, COSTET, 
+     &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW , 
      &  NPOIN2, NPLAN , NF    , XTAUW , YTAUW , TAUHF )
 !
 !***********************************************************************
@@ -59,8 +58,9 @@
 !| Z0NEW          |-->| SURFACE ROUGHNESS LENGTH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, ROAIR, ROEAU, 
-     &                                 DECAL, XKAPPA, BETAM
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT,  ROAIR,  ROEAU, 
+     &                           FREQ, DFREQ,   TETA, SINTET, COSTET,
+     &                          DECAL,XKAPPA,  BETAM
 !     
       USE INTERFACE_TOMAWAC, EX_STRESS => STRESS
       IMPLICIT NONE
@@ -69,11 +69,9 @@
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  NPOIN2, NPLAN , NF
       DOUBLE PRECISION, INTENT(IN)    :: USNEW(NPOIN2), TWNEW(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: Z0NEW(NPOIN2), FREQ(NF)
+      DOUBLE PRECISION, INTENT(IN)    :: Z0NEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TSTOT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF), DFREQ(NF)
-      DOUBLE PRECISION, INTENT(IN)    :: TETA(NPLAN)
-      DOUBLE PRECISION, INTENT(IN)    :: SINTET(NPLAN), COSTET(NPLAN)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUWAV(NPOIN2), TAUHF(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: XTAUW(NPOIN2) , YTAUW(NPOIN2)
 !.....VARIABLES FROM MODULE TOMAWAC 

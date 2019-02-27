@@ -2,9 +2,8 @@
                      SUBROUTINE QWIND2
 !                    *****************
 !
-     &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
-     &  TWNEW , TETA  , NF    , NPLAN , NPOIN2,
-     &  USN   , USO   )
+     &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
+     &  NF    , NPLAN , NPOIN2, USN   , USO   )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   27/06/2011
@@ -55,11 +54,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| TWNEW          |-->| WIND DIRECTION AT TIME N+1
@@ -71,7 +68,8 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,ROAIR,ROEAU,CIMPLI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,ROAIR,ROEAU,CIMPLI,
+     &                TETA, FREQ
 !FROM TOMAWAC MODULE
 ! CIMPLI          IMPLICITATION COEFFICIENT FOR SOURCE TERMS
       USE INTERFACE_TOMAWAC, EX_QWIND2 => QWIND2
@@ -80,7 +78,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)            :: NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: FREQ(NF),TETA(NPLAN)
       DOUBLE PRECISION, INTENT(IN)   :: TWOLD(NPOIN2),TWNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: USNEW(NPOIN2),USOLD(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: USO(NPOIN2,NPLAN)

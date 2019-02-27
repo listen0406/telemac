@@ -2,9 +2,8 @@
                         SUBROUTINE QWIND3
 !                       *****************
 !
-     &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
-     &  TWNEW , TETA  , NF    , NPLAN , NPOIN2,
-     &  BETAN , BETAO , DIRN  , DIRO  )
+     &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
+     &  NF    , NPLAN , NPOIN2, BETAN , BETAO , DIRN  , DIRO  )
 !
 !**********************************************************************
 ! TOMAWAC   V6P1                                   27/06/2011
@@ -57,8 +56,8 @@
 !
 !**********************************************************************
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,CIMPLI, COEFWD,
-     &                                 COEFWE, COEFWF, COEFWH 
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,CIMPLI, FREQ, TETA,
+     &                                 COEFWD, COEFWE, COEFWF, COEFWH 
 !FROM TOMAWAC MODULE
 ! CIMPLI          IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 ! COEFWD          COEFFICIENT D OF YAN WIND GENERATION MODEL
@@ -72,7 +71,6 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::    NF  , NPLAN        , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: FREQ(NF)     , TETA(NPLAN)
       DOUBLE PRECISION, INTENT(IN)   :: TWOLD(NPOIN2), TWNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: USOLD(NPOIN2), USNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF),XK(NPOIN2,NF)

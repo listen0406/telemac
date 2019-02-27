@@ -46,7 +46,7 @@
 !| XLAMDA         |-->| WEIGHTING FACTOR FOR FRA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, TETA
+      USE DECLARATIONS_TOMAWAC, ONLY : TETA
 !
       USE INTERFACE_TOMAWAC, EX_FSPRD3 => FSPRD3
       IMPLICIT NONE
@@ -70,8 +70,8 @@
 !      EXTERNAL         DELFRA
 !
 !
-      DELT1 = 0.5D0/DELFRA(SPRED1,DEUPI)
-      DELT2 = 0.5D0/DELFRA(SPRED2,DEUPI)
+      DELT1 = 0.5D0/DELFRA(SPRED1)
+      DELT2 = 0.5D0/DELFRA(SPRED2)
       IF (SPRED1.GT.1.D-1) THEN
         ARGMI1=10.D0**(-4.D0/SPRED1)
       ELSE

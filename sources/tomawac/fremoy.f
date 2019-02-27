@@ -2,7 +2,7 @@
                      SUBROUTINE FREMOY
 !                    *****************
 !
-     &(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+     &(FMOY, F, NF, NPLAN, NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   15/06/2011
@@ -54,7 +54,7 @@
 !| TAILF          |-->| SPECTRUM QUEUE FACTOR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, FREQ, DFREQ, TAILF
 !
       USE INTERFACE_TOMAWAC, EX_FREMOY => FREMOY
       IMPLICIT NONE
@@ -62,9 +62,7 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER,         INTENT(IN) ::  NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION,INTENT(IN) :: TAILF
       DOUBLE PRECISION,INTENT(IN) :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION,INTENT(IN) :: FREQ(NF), DFREQ(NF)
       DOUBLE PRECISION,INTENT(INOUT) :: FMOY(NPOIN2)
 !
 !.....LOCAL VARIABLES

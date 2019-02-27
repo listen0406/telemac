@@ -2,8 +2,7 @@
                      SUBROUTINE FPREAD
 !                    *****************
 !
-     &( FREAD , F     , FREQ  , DFREQ , NF    , NPLAN , NPOIN2, EXPO  ,
-     &  TAILF )
+     &( FREAD, F, NF, NPLAN, NPOIN2, EXPO)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   15/06/2011
@@ -41,19 +40,16 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DENOM          |<->| WORK TABLE
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
 !| E              |<->| WORK TABLE
 !| EXPO           |-->| EXPONENT OF READ METHOD
 !| F              |---| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| FREAD          |<--| PEAK FREQUENCY (READ METHOD)
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, FREQ, DFREQ, TAILF
 !
       USE INTERFACE_TOMAWAC, EX_FPREAD => FPREAD
       IMPLICIT NONE
@@ -61,8 +57,7 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER,          INTENT(IN) :: NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN) :: EXPO  , TAILF, F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN) :: FREQ(NF), DFREQ(NF)
+      DOUBLE PRECISION, INTENT(IN) :: EXPO  , F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: FREAD(NPOIN2)
 !
 !.....LOCAL VARIABLES

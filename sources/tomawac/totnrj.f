@@ -2,7 +2,7 @@
                      SUBROUTINE TOTNRJ
 !                    *****************
 !
-     &(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+     &(VARIAN, F, NF, NPLAN, NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   28/06/2011
@@ -50,7 +50,7 @@
 !| VARIAN         |<--| SPECTRUM VARIANCE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, TAILF, DEUPI
 !
       USE INTERFACE_TOMAWAC, EX_TOTNRJ => TOTNRJ
       IMPLICIT NONE
@@ -58,7 +58,6 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::          NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: TAILF , FREQ(NF), DFREQ(NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: VARIAN(NPOIN2)
 !

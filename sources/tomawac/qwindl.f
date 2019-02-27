@@ -2,8 +2,8 @@
                         SUBROUTINE QWINDL
 !                       *****************
 !
-     &( TSTOT , FREQ  , USOLD , USNEW , TWOLD , TWNEW , TETA  ,
-     &  NF    , NPLAN , NPOIN2, USN   , USO   , FPMO  , FPMN )
+     &( TSTOT , USOLD , USNEW , TWOLD , TWNEW , NF    , NPLAN ,
+     &  NPOIN2, USN   , USO   , FPMO  , FPMN )
 !
 !**********************************************************************
 ! TOMAWAC   V6P3                                   27/06/2011
@@ -44,11 +44,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FPMN           |<->| WORK TABLE
 !| FPMO           |<->| WORK TABLE
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| TWNEW          |-->| WIND DIRECTION AT TIME N+1
@@ -64,7 +62,7 @@
 !  ********    - PROGRAMME(S) APPELE(S) :    -
 !**********************************************************************
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,CIMPLI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,CIMPLI, FREQ, TETA
 !FROM TOMAWAC MODULE
 ! CIMPLI          IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 !
@@ -74,7 +72,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),TETA(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: FPMO(NPOIN2),FPMN(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TWOLD(NPOIN2),TWNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: USNEW(NPOIN2),USOLD(NPOIN2)

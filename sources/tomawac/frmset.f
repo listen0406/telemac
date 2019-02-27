@@ -2,7 +2,7 @@
                         SUBROUTINE FRMSET
 !                       *****************
 !
-     &( X     , Y     , NEIGB , NB_CLOSE, NPOIN2,MAXNSP, NRD, NELEM2,
+     &( NEIGB , NPOIN2, MAXNSP, NELEM2,
      &  IKLE  , RK    , RX    , RY    , RXX   , RYY )
 !
 !***********************************************************************
@@ -17,33 +17,24 @@
 !+        04/12/2006
 !+        V5P5
 !+
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2012
-!+        V6P2
-!+   Modification for V6P2
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLE           |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
 !|                |   | OF THE 2D MESH
 !| MAXNSP         |-->| CONSTANT FOR MESHFREE TECHNIQUE
-!| NB_CLOSE       |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
 !| NEIGB          |<->| NEIGHBOUR POINTS FOR MESHFREE METHOD
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NRD            |-->| CONSTANT FOR MESHFREE TECHNIQUE
 !| RK             |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
 !| RX             |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
 !| RXX            |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
 !| RY             |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
 !| RYY            |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : ILM_POIN,CLM,KACC,NB_C,SUR_P,
      &                                 STACK,STACK2,ALREADY_POM,
-     &                                 MINDIST, DEJA_FRMSET
+     &                                 MINDIST, DEJA_FRMSET,
+     &                                 X, Y, NB_CLOSE 
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_FRMSET => FRMSET
       IMPLICIT NONE
@@ -51,11 +42,9 @@
 
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER,INTENT(IN)            :: NPOIN2, MAXNSP, NRD, NELEM2
-      INTEGER,INTENT(INOUT)         :: NB_CLOSE(NPOIN2)
+      INTEGER,INTENT(IN)            :: NPOIN2, MAXNSP, NELEM2
       INTEGER,INTENT(INOUT)         :: NEIGB(NPOIN2,MAXNSP)
       INTEGER,INTENT(IN)            :: IKLE(NELEM2,3)
-      DOUBLE PRECISION,INTENT(IN)   :: X(NPOIN2), Y(NPOIN2)
       DOUBLE PRECISION,INTENT(INOUT):: RK(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(INOUT):: RX(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(INOUT):: RY(MAXNSP,NPOIN2)
@@ -64,6 +53,9 @@
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""
+!| NRD            |-->| CONSTANT FOR MESHFREE TECHNIQUE
+      INTEGER, PARAMETER :: NRD = 30
+
       INTEGER IP, IPOIN, IP2, I
       INTEGER ICLM, J, IELEM,ILM,CLMAX
       INTEGER M, ICST, ICST2, NCST, IP_S, ILP, L(2)

@@ -48,7 +48,6 @@
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| RAISF          |-->| FREQUENTIAL RATIO
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
 !| TAUX1          |<->| WORK TABLE
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
@@ -60,7 +59,7 @@
 !  ********    - PROGRAMME(S) APPELE(S) :  CQUEUE                     !
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, DEPTH, PROINF,
-     &     F1  , RAISF , TAILF                              
+     &     F1  , RAISF              
 !                                                                     !
       USE INTERFACE_TOMAWAC, EX_QNLIN2 => QNLIN2
       IMPLICIT NONE
@@ -197,14 +196,14 @@
 !.......LIMITS THE INDICES TO NF AND TAKES INTO ACCOUNT ANALYTICALLY
 !       THE SPECTRUM TAIL (DECREASE IN -TAILF).
 !       """"""""""""""""""""""""""""""""""""""""""""""""""""""""""
-        CALL CQUEUE( NF , RAISF , TAILF , JF1_1 , JB1_1 , CF1_1 )
-        CALL CQUEUE( NF , RAISF , TAILF , JF1_0 , JB1_0 , CF1_0 )
-        CALL CQUEUE( NF , RAISF , TAILF , JF2_1 , JB2_1 , CF2_1 )
-        CALL CQUEUE( NF , RAISF , TAILF , JF2_0 , JB2_0 , CF2_0 )
-        CALL CQUEUE( NF , RAISF , TAILF , JF3_1 , JB3_1 , CF3_1 )
-        CALL CQUEUE( NF , RAISF , TAILF , JF3_0 , JB3_0 , CF3_0 )
-        CALL CQUEUE( NF , RAISF , TAILF , JF4_1 , JB4_1 , CF4_1 )
-        CALL CQUEUE( NF , RAISF , TAILF , JF4_0 , JB4_0 , CF4_0 )
+        CALL CQUEUE( JF1_1 , JB1_1 , CF1_1 )
+        CALL CQUEUE( JF1_0 , JB1_0 , CF1_0 )
+        CALL CQUEUE( JF2_1 , JB2_1 , CF2_1 )
+        CALL CQUEUE( JF2_0 , JB2_0 , CF2_0 )
+        CALL CQUEUE( JF3_1 , JB3_1 , CF3_1 )
+        CALL CQUEUE( JF3_0 , JB3_0 , CF3_0 )
+        CALL CQUEUE( JF4_1 , JB4_1 , CF4_1 )
+        CALL CQUEUE( JF4_0 , JB4_0 , CF4_0 )
 !
 !.......INTERPOLATION COEFFICIENTS FOR THE MODIFIED SPECTRUM
 !       """""""""""""""""""""""""""""""""""""""""""""""""

@@ -88,17 +88,13 @@
 !     ------------------------------- DIRECTIONAL DIR_SPREADING
 !
       IF(SORLEO(4)) THEN
-        CALL DIR_SPREAD
-     &( TRA31,XF1,COSTET,SINTET,NPLAN ,
-     &        FREQ,DFREQ,NF,NPOIN2,TAILF)
+        CALL DIR_SPREAD( TRA31, XF1, NPLAN, NF, NPOIN2)
       ENDIF
 !
 !     ------------------------------- MEAN DIRECTION
 !
       IF(SORLEO(3)) THEN
-        CALL TETMOY
-     &( TRA32, XF1 , COSTET, SINTET, NPLAN , FREQ ,
-     &  DFREQ  , NF  , NPOIN2  , TAILF)
+        CALL TETMOY( TRA32, XF1, NPLAN, NF  , NPOIN2)
         IF(TRIGO) THEN
           DO IP=1,NPOIN2
             TRA32(IP)=(PISUR2-TRA32(IP))*GRADEG
@@ -113,9 +109,7 @@
 !     ------------------------------- MEAN FREQUENCY FMOY
 !
       IF(SORLEO(18).OR.SORLEO(28)) THEN
-        CALL FREMOY
-     &( TRA33, XF1   , FREQ   , DFREQ  , TAILF , NF  ,
-     &  NPLAN      , NPOIN2)
+        CALL FREMOY( TRA33, XF1, NF, NPLAN, NPOIN2)
         IF(SORLEO(28)) THEN
           DO IP=1,NPOIN2
             PTMOY(IP)=1.D0/MIN(MAX(TRA33(IP),FMIN),FMAX)
@@ -126,9 +120,7 @@
 !     ------------------------------- MEAN FREQUENCY FM01
 !
       IF(SORLEO(19).OR.SORLEO(29)) THEN
-        CALL FREM01
-     &( TRA34, XF1   , FREQ   , DFREQ  , TAILF , NF  ,
-     &  NPLAN      , NPOIN2)
+        CALL FREM01( TRA34, XF1,  NF, NPLAN, NPOIN2)
         IF (SORLEO(29)) THEN
           DO IP=1,NPOIN2
             PTM01(IP)=1.D0/MIN(MAX(TRA34(IP),FMIN),FMAX)
@@ -139,9 +131,7 @@
 !     ------------------------------- MEAN FREQUENCY FM02
 !
       IF (SORLEO(20).OR.SORLEO(30)) THEN
-        CALL FREM02
-     &( TRA35, XF1   , FREQ   , DFREQ  , TAILF , NF  ,
-     &  NPLAN      , NPOIN2)
+        CALL FREM02( TRA35, XF1, NF, NPLAN, NPOIN2)
         IF (SORLEO(30)) THEN
           DO IP=1,NPOIN2
             PTM02(IP)=1.D0/MIN(MAX(TRA35(IP),FMIN),FMAX)
@@ -152,8 +142,7 @@
 !     ------------------------------- DISCRETE PEAK FREQUENCY
 !
       IF (SORLEO(21).OR.SORLEO(31)) THEN
-        CALL FREPIC
-     &( TRA36, XF1   , FREQ , NF   , NPLAN , NPOIN2)
+        CALL FREPIC( TRA36, XF1,  NF, NPLAN, NPOIN2)
         IF (SORLEO(31)) THEN
           DO IP=1,NPOIN2
             PPTPD(IP)=1.D0/MIN(MAX(TRA36(IP),FMIN),FMAX)
@@ -164,9 +153,7 @@
 !     ------------------------------- PEAK FREQUENCY (READ 5TH ORDER)
 !
       IF (SORLEO(22).OR.SORLEO(32)) THEN
-        CALL FPREAD
-     &( FREA5, XF1   , FREQ, DFREQ  , NF   , NPLAN ,
-     &  NPOIN2     , 5.D0  , TAILF    )
+        CALL FPREAD( FREA5, XF1, NF, NPLAN, NPOIN2, 5.D0 )
         IF (SORLEO(32)) THEN
           DO IP=1,NPOIN2
             PREA5(IP)=1.D0/MIN(MAX(FREA5(IP),FMIN),FMAX)
@@ -177,9 +164,7 @@
 !     ------------------------------- PEAK FREQUENCY (READ 8TH ORDER)
 !
       IF (SORLEO(23).OR.SORLEO(33)) THEN
-        CALL FPREAD
-     &( FREA8, XF1   , FREQ , DFREQ  , NF   , NPLAN ,
-     &  NPOIN2     , 8.D0  , TAILF  )
+        CALL FPREAD( FREA8, XF1, NF, NPLAN, NPOIN2, 8.D0  )
         IF (SORLEO(33)) THEN
           DO IP=1,NPOIN2
             PREA8(IP)=1.D0/MIN(MAX(FREA8(IP),FMIN),FMAX)
@@ -214,9 +199,7 @@
 !     ------------------------------- VARIANCE
 !
       IF(SORLEO(1).OR.SORLEO(2)) THEN
-        CALL TOTNRJ
-     &( TRA37, XF1   , FREQ  , DFREQ , TAILF ,
-     &  NF  , NPLAN , NPOIN2)
+        CALL TOTNRJ( TRA37, XF1, NF, NPLAN, NPOIN2)
 !
 !     ------------------------------- SIGNIFICANT WAVE HEIGHT
 !

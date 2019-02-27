@@ -2,9 +2,8 @@
                      SUBROUTINE QWIND1
 !                    *****************
 !
-     &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
-     &  TWNEW , Z0OLD , Z0NEW , TETA  , 
-     &  NF    , NPLAN , NPOIN2, TOLD  , TNEW  ,
+     &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
+     &  Z0OLD , Z0NEW , NF    , NPLAN , NPOIN2, TOLD  , TNEW  ,
      &  CPHAS , USN   , USO   , OMNEW , OMOLD , BETAN , BETAO )
 !
 !***********************************************************************
@@ -49,13 +48,11 @@
 !| BETAO          |<--| WORK TABLE
 !| CPHAS          |<--| WORK TABLE
 !| F              |-->| DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| OMNEW          |<--| WORK TABLE
 !| OMOLD          |<--| WORK TABLE
-!| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TNEW           |<--| WORK TABLE
 !| TOLD           |<--| WORK TABLE
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
@@ -73,7 +70,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, ROAIR, ROEAU,
-     &                    DECAL, XKAPPA,BETAM, CIMPLI
+     &                    TETA, FREQ, DECAL, XKAPPA,BETAM, CIMPLI
       
 !
       USE INTERFACE_TOMAWAC, EX_QWIND1 => QWIND1
@@ -83,10 +80,9 @@
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::  NF    , NPLAN , NPOIN2
       DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF),XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)   :: FREQ(NF),TWOLD(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: TWOLD(NPOIN2), TWNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: USOLD(NPOIN2), USNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: Z0OLD(NPOIN2), Z0NEW(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)   :: TWNEW(NPOIN2), TETA(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT):: TNEW(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT):: TOLD(NPOIN2,NPLAN),CPHAS(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: USO(NPOIN2),USN(NPOIN2)

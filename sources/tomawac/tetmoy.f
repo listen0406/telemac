@@ -2,8 +2,7 @@
                      SUBROUTINE TETMOY
 !                    *****************
 !
-     &( TETAM , F     , COSTET, SINTET, NPLAN , FREQ  , DFREQ , NF    ,
-     &  NPOIN2, TAILF )
+     &( TETAM , F     , NPLAN , NF    , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   28/06/2011
@@ -57,18 +56,16 @@
 !| TETAM          |<--| DIRECTIONAL SPECTRUM MEAN DIRECTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
-!
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, FREQ, DFREQ, TAILF, 
+     &                                 COSTET, SINTET 
+!     
       USE INTERFACE_TOMAWAC, EX_TETMOY => TETMOY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)    ::  NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: TAILF
-      DOUBLE PRECISION, INTENT(IN)    :: DFREQ(NF)
-      DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN) , SINTET(NPLAN)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF), FREQ(NF)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TETAM(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

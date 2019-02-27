@@ -72,7 +72,6 @@
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| RAISF          |-->| FREQUENTIAL RATIO
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
 !| TAUX1          |<->| WORK TABLE
 !| TAUX2          |<->| WORK TABLE
 !| TAUX3          |<->| WORK TABLE
@@ -84,8 +83,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_QNLIN1 => QNLIN1
-      USE DECLARATIONS_TOMAWAC, ONLY : DEPTH, PROINF, F1, RAISF, TAILF,
-     &  COEFNL
+      USE DECLARATIONS_TOMAWAC, ONLY : DEPTH, PROINF, F1, RAISF, COEFNL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -175,11 +173,11 @@
 !       LIMITS THE INDICES TO NF AND TAKES INTO ACCOUNT ANALYTICALLY
 !       THE SPECTRUM TAIL (DECREASE IN -TAILF).
 !
-        CALL CQUEUE( NF , RAISF , TAILF , JFP1 , JBP1 , COEFP1 )
-        CALL CQUEUE( NF , RAISF , TAILF , JFP0 , JBP0 , COEFP0 )
-        CALL CQUEUE( NF , RAISF , TAILF , JF   , JB   , COEFJF )
-        CALL CQUEUE( NF , RAISF , TAILF , JFM1 , JBM1 , COEFM1 )
-        CALL CQUEUE( NF , RAISF , TAILF , JFM0 , JBM0 , COEFM0 )
+        CALL CQUEUE( JFP1 , JBP1 , COEFP1 )
+        CALL CQUEUE( JFP0 , JBP0 , COEFP0 )
+        CALL CQUEUE( JF   , JB   , COEFJF )
+        CALL CQUEUE( JFM1 , JBM1 , COEFM1 )
+        CALL CQUEUE( JFM0 , JBM0 , COEFM0 )
 !
 !       INTERPOLATION COEFFICIENTS FOR THE MODIFIED SPECTRUM
 !

@@ -2,7 +2,7 @@
                      SUBROUTINE FREM02
 !                    *****************
 !
-     &( FM02  , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2)
+     &( FM02, F, NF, NPLAN, NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   15/06/2011
@@ -59,7 +59,7 @@
 !| TAILF          |-->| SPECTRUM QUEUE FACTOR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, FREQ, DFREQ, TAILF
 !
       USE INTERFACE_TOMAWAC, EX_FREM02 => FREM02
       IMPLICIT NONE
@@ -67,9 +67,7 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER,          INTENT(IN) ::  NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN) :: TAILF
       DOUBLE PRECISION, INTENT(IN) :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN) :: FREQ(NF), DFREQ(NF)
       DOUBLE PRECISION, INTENT(INOUT) :: FM02(NPOIN2)
 !
 !.....LOCAL VARIABLES

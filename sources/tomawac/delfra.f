@@ -2,7 +2,7 @@
                      FUNCTION DELFRA
 !                    ***************
 !
-     &( SS    , DEUPI )
+     &( SS    )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   14/06/2011
@@ -48,11 +48,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_DELFRA => DELFRA
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """""""""""""""""""""
-      DOUBLE PRECISION DELFRA, SS    , DEUPI
+      DOUBLE PRECISION DELFRA, SS
 !
 !.....EXTERNAL FUNCTIONS
 !     """"""""""""""""""

@@ -2,8 +2,7 @@
                      SUBROUTINE DIR_SPREAD
 !                    *********************
 !
-     &( DIRSPR, F     , COSTET, SINTET, NPLAN , FREQ  , DFREQ , NF    ,
-     &  NPOIN2, TAILF)
+     &( DIRSPR, F, NPLAN , NF, NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V7P2                                   05/06/2016
@@ -47,34 +46,27 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| COSMOY         |<--| WORK TABLE
-!| COSTET         |<--| WORK TABLE
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
 !| DIRSPR         |<--| MEAN DIRECTIONAL SPREAD
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| SINMOY         |<--| WORK TABLE
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
 !| TAUXC          |<--| WORK TABLE
 !| TAUXE          |<--| WORK TABLE
 !| TAUXS          |<--| WORK TABLE
 !| VARIAN         |<--| WORK TABLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRADEG
-!
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRADEG, FREQ, DFREQ, TAILF,
+     &                                 COSTET, SINTET 
+!     
       USE INTERFACE_TOMAWAC, EX_DIR_SPREAD => DIR_SPREAD
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    :: NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: TAILF
-      DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN) , SINTET(NPLAN)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF), DFREQ(NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: DIRSPR(NPOIN2)
 !

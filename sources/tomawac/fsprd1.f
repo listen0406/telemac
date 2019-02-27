@@ -42,7 +42,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEUPI          |-->| 2.PI
 !| DIREC          |-->| DISCRETIZED DIRECTION
 !| FRA            |<--| DIRECTIONAL SPREADING FUNCTION VALUES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
@@ -53,7 +52,7 @@
 !| XLAMDA         |-->| WEIGHTING FACTOR FOR FRA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, TETA
+      USE DECLARATIONS_TOMAWAC, ONLY : TETA
 !
       USE INTERFACE_TOMAWAC, EX_FSPRD1 => FSPRD1
       IMPLICIT NONE
@@ -76,8 +75,8 @@
 !      EXTERNAL         DELFRA
 !
 !
-      DELT1 = 1.D0/DELFRA(SPRED1,DEUPI)
-      DELT2 = 1.D0/DELFRA(SPRED2,DEUPI)
+      DELT1 = 1.D0/DELFRA(SPRED1)
+      DELT2 = 1.D0/DELFRA(SPRED2)
 !
       DO JP=1,NPLAN
         FTH = TETA(JP)

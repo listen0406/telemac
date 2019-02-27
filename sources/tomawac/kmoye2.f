@@ -2,7 +2,7 @@
                         SUBROUTINE KMOYE2
 !                       *****************
 !
-     &( XKMOY , XK    , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN ,
+     &( XKMOY , XK    , F     , NF    , NPLAN ,
      &  NPOIN2, AUX1  , AUX2  , AUX3  )
 !
 !**********************************************************************
@@ -43,16 +43,15 @@
 !
 !**********************************************************************
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, TAILF
       USE INTERFACE_TOMAWAC, EX_KMOYE2 => KMOYE2
       IMPLICIT NONE
 !
 !.....VARIABLES TRANSMISES
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)             :: NF, NPLAN, NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: TAILF
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),DFREQ(NF)
       DOUBLE PRECISION, INTENT(INOUT) :: AUX1(NPOIN2) , AUX2(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: AUX3(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: XKMOY(NPOIN2)
