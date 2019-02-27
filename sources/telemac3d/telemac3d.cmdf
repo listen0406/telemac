@@ -743,6 +743,7 @@ files: declarations_sisyphe.f
   cvsp_alt.f
   cvsp_check_l.f
   cvsp_check_anything.f
+  cvsp_check_mass_bilan.f
   cvsp_make_actlay.f
   cvsp_compress_clean.f
   cvsp_rm_fraction.f

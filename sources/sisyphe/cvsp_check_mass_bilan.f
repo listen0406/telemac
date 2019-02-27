@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE CHECK_MASS
-!                    **********************
+!                    ********************************
+                     SUBROUTINE CVSP_CHECK_MASS_BILAN
+!                    ********************************
 !
 !
 !***********************************************************************
@@ -21,7 +21,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
       USE DECLARATIONS_SISYPHE
-!                                                                                                                     
+!
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
 
@@ -31,7 +31,7 @@
       DOUBLE PRECISION KORR, VCUMUCL_ACT,FLUXTCLA
       LOGICAL RET, CVSP_CHECK_F
 !
-! CALCULATING TOTAL VOLUME PER CLASS                                                                               
+! CALCULATING TOTAL VOLUME PER CLASS
       DO I=1,NSICLA
         VOLTOT(I) = 0.D0
         DO J=1,NPOIN
@@ -70,7 +70,7 @@
 ! CORRECTING
         KORR = 0.D0
         IF(ABS(VOLINI(I)+VCUMUCL(I)+VCUMUCL_ACT+VOLNESTORCL(I)-
-     &     VOLTOT(I)).GT.1.D-13) THEN 
+     &     VOLTOT(I)).GT.1.D-13) THEN
           KORR = VOLTOT(I) / (VOLINI(I)+VCUMUCL(I)+VCUMUCL_ACT
      &       +VOLNESTORCL(I))
         ENDIF
