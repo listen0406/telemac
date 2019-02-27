@@ -37,6 +37,11 @@
 !+        V7P2
 !+   total volume calculated directly with cvsp variables
 !
+!history  R. KOPMANN (BAW)
+!+        25/02/2019
+!+        V7P2
+!+   inserting checking mass per class, removing 1/NSICLA
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ELAY0              |--| ALTHICKNESS INIT
 !| AVAIL(J,K,I)       |--| FRACTIONS
@@ -70,7 +75,10 @@
 !-----------------------------------------------------------------------
       AT = DT*LT/PERCOU
       CALL CVSP_CHECK_ANYTHING()
-!
+!-----------------------------------------------------------------------
+! CHECKING MASS AND CORRECTING 
+!-----------------------------------------------------------------------
+      CALL  CHECK_MASS()
 !-----------------------------------------------------------------------
 ! NODES LOOP
 !-----------------------------------------------------------------------
@@ -131,7 +139,7 @@
               ENDDO
 !
 ! DEBUG
-              IF (ABS(ASUM-1.D0).GT.1.0D-7.AND.CP) THEN
+              IF (ABS(ASUM-1.D0).GT.1.0D-7.AND.ASUM.GT.0.D0.AND.CP) THEN
                  WRITE(LU,*)'ERR in MAKE_ACTLAY',ES(J,1),ES(J,2),
      &                      ES(J,3),SUMES,ZSPACE,ZF%R(J),ZR%R(J)
                  WRITE(LU,*)'ASUM in MAKE_ACTLAY',J,K,ASUM, Z_HIGH,
@@ -142,7 +150,7 @@
               ENDIF
            ELSE !DUMMY VALUES FOR EMPTY LAYERS!!!
                 DO I=1,NSICLA
-                  AVAIL(J,K,I) = 1.D0 / NSICLA
+                  AVAIL(J,K,I) = 0.D0
                 ENDDO
            ENDIF
         ENDDO
@@ -190,7 +198,7 @@
           ENDDO !I = Fractions
 !
 !         ELIMINTATION OF TRUNCATION ERRORS
-          IF(ABS(SUMAV-1.D0).GT.ZERO) THEN
+          IF(ABS(SUMAV-1.D0).GT.ZERO.AND.SUMAV.GT.0.D0) THEN
             IF(CP) WRITE(LU,*) 'ERR SUMAV:J,K,SUMAV<>1:',J,K,SUMAV
             DO II=1,NSICLA
               AVAIL(J,K,II) = AVAIL(J,K,II) / SUMAV

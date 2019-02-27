@@ -25,6 +25,11 @@
 !+        19/08/2016 / 2017
 !+        V6P3 / V7P2
 !+        many changes!
+!
+!history R. KOPMANN (BAW)
+!+        25/02/2019
+!+        V7P2
+!+        inserting check PRO_F>1, removing 1/NSICLA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !| K              |<--| INDEX OF A SECTION IN VERTICAL SORTING PROFILE
@@ -48,7 +53,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION TEMP, AT, ERRTOCORR
-      INTEGER I, JG
+      INTEGER I, JG, II
       LOGICAL RET
 !-----------------------------------------------------------------------
       AT = DT*LT/PERCOU
@@ -74,8 +79,31 @@
             STOP
           ENDIF
         ENDIF
+!RK PRO_F > 1
+        IF (PRO_F(J,K,I).GT.1.D0) THEN
+          IF ((1.D0-PRO_F(J,K,I)).LE.-1.D-7.AND.CP) WRITE(LU,*)
+     &     'CVSP CF:PRO_F>1: WARN,J;K;F_I;%: ',
+     &     SOMETEXT,JG,J,K,I,PRO_F(J,K,I)
+!          IF((1.D0-PRO_F(J,K,I)).GE.-1.D-3) THEN
+! This barrier is quite low, as it is a numerical problem in rm_fraction
+! if a fraction of value nearly 1 is removed than the "normalising procedure" is not very
+! precise as it is diveded by (1-reomoved fraction) which can be nearly zero...
+          IF((1.D0-PRO_F(J,K,I)).GE.-1.D0) THEN
+            PRO_F(J,K,I) = 1.D0
+          ELSE
+            CALL CVSP_P('./','PRO_F.gt'//SOMETEXT, J)
+            WRITE(LU,*) 'CVSP CF:PRO_F>1: ERR,LT,J;K;F_I;%: '
+     &                 ,SOMETEXT,LT,JG,K,I,PRO_F(J,K,I),pro_max(j)
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
         TEMP = TEMP + PRO_F(J,K,I)
       ENDDO
+! ALL FRACTION ZERO IS OK, IN CVSP_MAIN this section will be deleted
+      IF(TEMP.EQ.0.D0) THEN
+         TEMP = 1.D0
+      ENDIF
 !-----------------------------------------------------------------------
 ! CHECK AND CORRECT DEVIATIONS
 !-----------------------------------------------------------------------
@@ -89,7 +117,7 @@
            DO I=1,NSICLA
              IF(CP) WRITE(LU,*) 'CVSP  --> ;LT;Pnt_J;Lay_K;F_I,%: '
      &                  ,LT,JG,K,I,PRO_F(J,K,I)
-             PRO_F(J,K,I) = 1.0D0 / NSICLA
+             PRO_F(J,K,I) = 0.D0
            ENDDO
         ELSEIF(ABS(TEMP-1.D0).GT.1.D-6) THEN
 !STRONG DIFFERENCES ARE CORRECTED BY NORMALIZING ALL FRACTIONS
@@ -115,7 +143,8 @@
 ! THE FIRST FRACTION BIG ENOUGH
           ERRTOCORR = 1.D0-TEMP
           DO I=1,NSICLA
-            IF(PRO_F(J,K,I)+ERRTOCORR.GT.0.D0) THEN
+            IF(PRO_F(J,K,I)+ERRTOCORR.GT.0.D0.AND.
+     &        PRO_F(J,K,I)+ERRTOCORR.LE.1.D0 ) THEN
               PRO_F(J,K,I) = PRO_F(J,K,I) + ERRTOCORR
               EXIT
             ENDIF

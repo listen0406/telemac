@@ -20,6 +20,11 @@
 !+        V6P3
 !+   Cleaning, cosmetic
 !
+!
+!history  R. KOPMANN (BAW)
+!+        25/02/2019 
+!+        V7P2
+!+  Considering a new case: only 1 fraction occurs, must have value 1
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !| I              |<--| INDEX OF A FRACTION
@@ -39,6 +44,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION STR_OLD, STR_NEW, TEMP1, TEMP2, AT
+      DOUBLE PRECISION SUMF, SUMF2
       INTEGER II
       LOGICAL RET, CVSP_CHECK_F
 !
@@ -113,6 +119,8 @@
 !SHIFTING PERCENTAGE FOR THE OTHER FRACTIONS
 !-----------------------------------------------------------------------
 !
+      SUMF = 0.D0
+      SUMF2 = 0.D0
       DO II=1,NSICLA
         IF (I /= II) THEN
 !
@@ -130,8 +138,17 @@
           PRO_F(J,PRO_MAX(J),II) = TEMP1
           PRO_D(J,PRO_MAX(J),II) = DZFCL + PRO_D(J,PRO_MAX(J),II)
           PRO_F(J,PRO_MAX(J)-1,II) = TEMP2
+          SUMF = SUMF + TEMP1
+          SUMF2 = SUMF2 + TEMP2
         ENDIF
       ENDDO
+      IF(SUMF.EQ.0.D0) THEN
+         PRO_F(J,PRO_MAX(J),I) = 1.D0
+      ENDIF
+
+      IF(SUMF2.EQ.0.D0) THEN
+         PRO_F(J,PRO_MAX(J)-1,I) = 1.D0
+      ENDIF
 !
 !-----------------------------------------------------------------------
 ! REMOVES FLOATING POINT TRUCATIONS

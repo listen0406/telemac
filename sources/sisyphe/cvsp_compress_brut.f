@@ -31,6 +31,10 @@
 !+        V6P3
 !+   Cleaning, cosmetic
 !
+!history  R. KOPMANN (BAW)
+!+        25/02/2019 
+!+        V7P2
+!+   Removing 1/NSICLA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -120,9 +124,9 @@
           ENDDO
         ELSE
           DO I = 1, NSICLA
-            PRO_FNEW(1,I) = 1.D0 / NSICLA
-            PRO_FNEW(2,I) = 1.D0 / NSICLA
-            PRO_FNEW(3,I) = 1.D0 / NSICLA
+            PRO_FNEW(1,I) = 0.D0
+            PRO_FNEW(2,I) = 0.D0
+            PRO_FNEW(3,I) = 0.D0
           ENDDO
         ENDIF
 !
@@ -139,7 +143,7 @@
           DO I = 1, NSICLA
             PRO_DNEW(K,I) = (K-1)*SECHIGHT + PRO_D(J,1,1)
             IF (Z_HIGH-Z_LOW.LE.ZERO) THEN
-              PRO_FNEW(K,I) = 1.D0 / NSICLA
+              PRO_FNEW(K,I) = 0.D0
             ELSE
               PRO_FNEW(K,I) = T1%R(I) / SECHIGHT
             ENDIF

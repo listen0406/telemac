@@ -31,6 +31,12 @@
 !+        23/11/2016, 2017
 !+        V6P3, V7P2
 !+   MANY CHANGES
+!
+!history  R. KOPMANN (BAW)
+!+        25/02/2019 
+!+        V7P2
+!+   calling cvsp_make_actlayer moved, removing empty sections
+!+   synchronizing ZR and PRO_D(1), update synchro ZF and PRO_D(PRO_MAX)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NPOIN          |---| NUMBER OF MESH POINTS
 !| NSICLA         |---| NUMBER OF GRAIN CLASSES (FRACTIONS)
@@ -42,7 +48,7 @@
       USE INTERFACE_SISYPHE
       USE DECLARATIONS_SISYPHE, ONLY: CVSMOUTPUT,CVSM_OUT,CVSM_OUT_FULL,
      &                                PRO_D,PRO_MAX,PRO_MAX_MAX,PERCOU,
-     &                                HN,LT,DT,MESH,Z
+     &                                HN,LT,DT,MESH,Z,PRO_F,ZERO,ZR
 !
       USE DECLARATIONS_SPECIAL
       USE CVSP_OUTPUTFILES, ONLY: CP
@@ -62,8 +68,8 @@
 !
       LOGICAL RET
       INTEGER I,J,K,ARRET,ARRET2
-      DOUBLE PRECISION DZFCL,EVL,AT,DELTA
-      INTEGER KK
+      DOUBLE PRECISION DZFCL,EVL,AT,DELTA,KORR,SUMF
+      INTEGER KK,PROMAX
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -154,7 +160,28 @@
                 ENDIF
               ENDDO
           ENDIF! EVL < 0
-        ENDDO
+        ENDDO !NSICLA
+!        
+! REMOVING EMPTY SECTIONS
+        DO K=2,PRO_MAX(J)
+           PROMAX = PRO_MAX(J)
+           SUMF = 0.D0
+           DO I=1,NSICLA
+             SUMF = SUMF + PRO_F(J,K,I)
+           END DO
+           IF(SUMF.EQ.0.D0) THEN
+              PROMAX = PROMAX - 1
+              DO KK=K,PROMAX
+               DO I=1,NSICLA
+                 PRO_D(J,KK,I) = PRO_D(J,KK+1,I)
+                 PRO_F(J,KK,I) = PRO_F(J,KK+1,I)
+               END DO
+              END DO
+           ENDIF
+           IF(PROMAX.EQ.K) GOTO 999
+        END DO !K=2,PRO_MAX(J)
+999     PRO_MAX(J) = PROMAX
+
 !-----------------------------------------------------------------------
 ! WE ARE RUNNING OUT OF SECTION MEMORY! COMPRESS NOW!
 !-----------------------------------------------------------------------
@@ -177,10 +204,24 @@
 !
         IF (DELTA.NE.0.D0) THEN
           DO I = 1 , NSICLA
-            DO K = 1, PRO_MAX(J)
+            DO K = 2, PRO_MAX(J)
               PRO_D(J, K, I) = PRO_D(J, K, I) + DELTA
             ENDDO
           ENDDO
+! problem due to adopting ZF and Pro_d top most layer
+! bottom most layer could be higher than second top most layer
+! -> deleting last layer
+          IF(PRO_D(J,2,1).LT.PRO_D(J,1,1)) THEN
+           WRITE(LU,*),'Problem bottom',PRO_D(J,2,1),PRO_D(J,1,1),
+     & pro_max(j)
+            DO I=1,NSICLA
+              DO K=PRO_MAX(J),2,-1
+                PRO_D(J,K-1,I) = PRO_D(J,K,I)
+                PRO_F(J,K-1,I) = PRO_F(J,K,I)
+              END DO
+            END DO
+            PRO_MAX(J) = PRO_MAX(J)-1
+          ENDIF
         ENDIF
 !-----------------------------------------------------------------------
 !FINAL CHECK ON NEW FRACTIONS AND STEADY STADE
@@ -193,6 +234,15 @@
 !
 ! END FOR ALL POINTS
       ENDDO
+!
+!-----------------------------------------------------------------------
+! GENERATE NEW LAYERS FROM SORTING PROFILE
+!-----------------------------------------------------------------------
+!
+!in make_actlay werden noch mal checks durchgefuehrt, die ggf.
+! pro_f und pro_d veraendern... daher vor die Ausgabe gezogen!
+! 
+      CALL CVSP_MAKE_ACTLAY()
 !
 !-----------------------------------------------------------------------
 ! PRINT OUT SORTING PROFILE FOR SELECTED GLOBAL POINT NUMBERS!INSERT
@@ -210,20 +260,17 @@
       END IF
 !
 !-----------------------------------------------------------------------
-! GENERATE NEW LAYERS FROM SORTING PROFILE
-!-----------------------------------------------------------------------
-!
-      CALL CVSP_MAKE_ACTLAY()
-!
-!-----------------------------------------------------------------------
 ! CHECK FOR RIGID BED ERRORS
 !-----------------------------------------------------------------------
 !
       DO J=1,NPOIN
-        IF (Z%R(J)-ZF%R(J).LT.0.D0) THEN
+        IF (ZR%R(J).GT.ZF%R(J).OR.
+     &      ABS(PRO_D(J,1,1)-ZR%R(J)).GT.0.D0) THEN
+          WRITE(LU,*)'rigid bed  error',J,PRO_D(J,1,1),ZR%R(J),ZF%R(J)
           IF(CP)WRITE(LU,*) 'UHM_Z.LT.ZF ', I,AT,Z%R(J),ZF%R(J),
      &         HN%R(J),(Z%R(J)-ZF%R(J))-HN%R(J)
           CALL CVSP_P('./','Z_', J)
+           STOP
         END IF
       ENDDO
 !

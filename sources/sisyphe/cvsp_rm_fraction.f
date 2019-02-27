@@ -26,6 +26,11 @@
 !+        12/06/2016 / 2017
 !+        V6P3 / V7P2
 !+   Update
+!
+!history  R. KOPMANN (BAW)
+!+        25/02/2019 
+!+        V7P2
+!+   Removing 1/NSICLA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !| I              |<--| INDEX OF A FRACTION
@@ -259,15 +264,15 @@
           ENDIF
           IF (REST1.GT.ZERO) THEN
             PRO_F(J,KK,II) = PRO_F(J,KK,II)/ REST1 ! NORMALIZE FRACTION
-          ELSE
-            PRO_F(J,KK,II) = 1.D0 / NSICLA         ! IN CASE OF ALMOST TOTAL LOSS
+          ELSE    
+            PRO_F(J,KK,II) = 0.D0       ! IN CASE OF ALMOST TOTAL LOSS
           ENDIF
         ENDDO
 !
         IF(REST1.GT.ZERO) THEN
           PRO_F(J,KK,I) = 0.D0          ! FRACTION I IS REMOVED
         ELSE
-          PRO_F(J,KK,I) = 1.D0 / NSICLA ! IN CASE OF ALMOST TOTAL LOSS
+          PRO_F(J,KK,I) = 0.D0          ! IN CASE OF ALMOST TOTAL LOSS
         ENDIF
 !
       ENDDO
@@ -285,13 +290,13 @@
           PRO_F(J,LOWPNT,II) =
      &         PRO_F(J,LOWPNT,II) / REST1    ! NORMALIZE FRACTION
         ELSE
-          PRO_F(J,LOWPNT,II) = 1.D0 / NSICLA ! IN CASE OF ALMOST TOTAL LOSS
+          PRO_F(J,LOWPNT,II) = 0.D0          ! IN CASE OF ALMOST TOTAL LOSS
         ENDIF
       ENDDO
 !
       PRO_F(J,LOWPNT,I) = 0.D0                 ! FRACTION I IS REMOVED
       IF (REST1.LE.ZERO) PRO_F(J,LOWPNT,I) =
-     &     1.D0 / NSICLA                       ! IN CASE OF ALMOST TOTAL LOSS
+     &     0.D0                                ! IN CASE OF ALMOST TOTAL LOSS
 !
 !     ADDITIONAL CHECK FOR PRO_F
       DO K = 1, PRO_MAX(J)

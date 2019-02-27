@@ -15,6 +15,10 @@
 !+        19/08/2016 / 2017
 !+        V6P3 / V7P2
 !
+!history  R. KOPMANN (BAW)
+!+        25/02/2019 
+!+        V7P2
+!+   Removing 1/NSICLA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !| K              |<--| INDEX OF A LAYER
@@ -70,7 +74,7 @@
         ENDIF
       ENDDO
 !
-      IF (ABS(ASUM-1.0D0)>ZERO) THEN
+      IF (ABS(ASUM-1.0D0)>ZERO.AND.ASUM.GT.0.D0) THEN
         IF ((ABS(ASUM-1.0D0)>1.D-6).AND.(ASUM.GT.0.D0)) THEN
           DO I=1,NSICLA
             AVAIL(J,K,I) = AVAIL(J,K,I) / ASUM
@@ -85,11 +89,11 @@
       END IF
 
 
-      IF (ABS(ASUM)<ZERO) THEN
+      IF (ABS(ASUM)<ZERO.AND.ASUM.GT.0.D0) THEN
 !         WRITE(LU,*) 'CVSP CL: |SUM_ZERO|: WARN,LT,Pnt_J;Lay_K;F_I;SUM:'
 !     &                  ,SOMETEXT,LT,JG,K,I,ASUM
         DO I=1,NSICLA
-            AVAIL(J,K,I) = 1.D0 / NSICLA
+            AVAIL(J,K,I) = 0.D0
         END DO
         RET = .FALSE.
       END IF

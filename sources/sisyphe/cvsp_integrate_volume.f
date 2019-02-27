@@ -31,6 +31,13 @@
 !+        2018
 !+        V7P2
 !+        max. number of fractions
+!
+!history  R. KOPMANN (BAW)
+!+        25/02/2019 
+!+        V7P2
+!+   Removing 1/NSICLA
+!+   no correction of truncation error moved to new subroutine cvsp_check_mass_bilan
+!+   no check_f
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !| I              |<--| INDEX OF A FRACTION IN VERTICAL SORTING PROFILE
@@ -76,7 +83,7 @@
       MYCASE  = 0
 !
       DO F_CNT = 1, NSICLA
-        A(F_CNT) = 1.D0 / NSICLA * (Z_HIGH-Z_LOW)
+        A(F_CNT) = 0.D0
       END DO
       CVSP_INTEGRATE_VOLUME = A(I)
       IF ((Z_HIGH-Z_LOW).LT.ZERO) THEN
@@ -179,22 +186,23 @@
 ! SECTION WITH 0 STRENGTH
 !-----------------------------------------------------------------------
            ELSEIF (DHIG == DLOW) THEN
-              FLOW = 1.D0 / NSICLA
-              FHIG = 1.D0 / NSICLA
+              FLOW = 0.D0
+              FHIG = 0.D0
               MYCASE  = MYCASE + 1000000000
               LASTCASE = 4
 !A TRUE BUG!
            ELSEIF (Z_LOW.GE.Z_HIGH) THEN
-              FLOW = 1.D0 / NSICLA
-              FHIG = 1.D0 / NSICLA
+              FLOW = 0.D0
+              FHIG = 0.D0
               IF(CP)WRITE(LU,*)'Z_LOW>=Z_HIGH',DHIG,DLOW,Z_HIGH,Z_LOW
               CALL CVSP_P('./','ZLOHI',JG)
               MYCASE  = MYCASE + 1000000000
               LASTCASE = 5
 !A TRUE BUG!
            ELSEIF (DHIG < DLOW) THEN
-              FLOW = 1.D0 / NSICLA
-              FHIG = 1.D0 / NSICLA
+              FLOW = 0.D0
+              FHIG = 0.D0
+
               IF(CP)WRITE(LU,*)'DHIG<=DLOW',J,DHIG,DLOW,Z_HIGH,Z_LOW
               CALL CVSP_P('./','DLOHI',JG)
               MYCASE  = MYCASE + 1000000000
@@ -231,17 +239,6 @@
         SUMUP3 = TEMP3 + SUMUP3
         A(F_CNT) = TEMP
       ENDDO                    !FRACTION
-!     CORRECTS TRUNCATION ERRORS FOR A(I)
-      IF(SUMUP.GT.0.D0) THEN
-        CORRECT = (SUMUP / (Z_HIGH-Z_LOW))
-        DO F_CNT = 1, NSICLA
-          A(F_CNT) = A(F_CNT) / CORRECT
-        ENDDO
-      ELSE
-        DO F_CNT = 1, NSICLA
-          A(F_CNT) = 1.D0 / NSICLA * (Z_HIGH-Z_LOW)
-        ENDDO
-      ENDIF
       CVSP_INTEGRATE_VOLUME = A(I)
 !
 !     DEBUG
@@ -266,12 +263,6 @@
       IF (ABS(SUMUP).GT.1.D-5) THEN
         IF(CP) CALL CVSP_P('./','IV_E',JG)
         IF(CP)WRITE(LU,*) 'INTEGRATE VOLUME ACCURRACY!!!',SUMUP,JG
-        DO K = 1, PRO_MAX(J)
-!-----------------------------------------------------------------------
-! REMOVES NUMERIC INSTABILITIES
-!-----------------------------------------------------------------------
-          RET =  CVSP_CHECK_F(J,K,' IV_FIX:   ')
-        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------
