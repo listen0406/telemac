@@ -212,7 +212,7 @@
 ! bottom most layer could be higher than second top most layer
 ! -> deleting last layer
           IF(PRO_D(J,2,1).LT.PRO_D(J,1,1)) THEN
-           WRITE(LU,*),'Problem bottom',PRO_D(J,2,1),PRO_D(J,1,1),
+           WRITE(LU,*) 'Problem bottom',PRO_D(J,2,1),PRO_D(J,1,1),
      & pro_max(j)
             DO I=1,NSICLA
               DO K=PRO_MAX(J),2,-1
