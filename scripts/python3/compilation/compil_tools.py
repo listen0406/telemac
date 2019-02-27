@@ -33,6 +33,7 @@ LIST_LIBS = ['api', \
     'telemac3d', \
     'telemac2d', \
     'sisyphe', \
+    'gaia', \
     'nestor', \
     'tomawac', \
     'artemis', \

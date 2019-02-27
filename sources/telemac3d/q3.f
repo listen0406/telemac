@@ -44,6 +44,7 @@
 !| TIME           |-->| TIME OF TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_TELEMAC3D, EX_Q3 => Q3
       USE DECLARATIONS_SPECIAL
       USE BIEF
       USE DECLARATIONS_TELEMAC

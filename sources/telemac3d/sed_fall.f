@@ -2,7 +2,7 @@
                      SUBROUTINE SED_FALL
 !                    *******************
 !
-     &(FC,FN,WCC,MESH3D,DT,VOLU,NPOIN2,NPOIN3,NPLAN,T1)
+     &(FC,FN,WCHU,MESH3D,DT,VOLU,NPOIN2,NPOIN3,NPLAN,T1)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                    04/06/2014
@@ -11,7 +11,7 @@
 !brief    Advection of sediment with settling velocity, with a method
 !+        inspired from the weak form of characteristics. The mass of
 !+        sediment carried by a point is just shifted below with the
-!+        settling velocity and put on nearby points. At the end the
+!+        settling velocity and put on nearby points. At the end it
 !+        is translated into local concentration.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
@@ -34,7 +34,7 @@
 !| NPOIN3         |-->| NUMBER OF POINTS IN THE 3D MESH
 !| T1             |<->| WORK ARRAY IN BIEF_OBJ
 !| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| WCC            |-->| VELOCITY (POSITIVE IF SEDIMENT SETTLING VELOCITY)
+!| WCHU            |-->| VELOCITY (POSITIVE IF SEDIMENT SETTLING VELOCITY)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -47,7 +47,7 @@
 !
       INTEGER         , INTENT(IN)    :: NPOIN2,NPOIN3,NPLAN
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: FN,WCC,VOLU
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: FN,WCHU,VOLU
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: FC,T1
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH3D
 !
@@ -81,8 +81,8 @@
           ZBOT=MESH3D%Z%R(I2D)
 !         DEPARTURE POINT
           ZDEP=MESH3D%Z%R(I3D)
-!         ARRIVAL POINT (WCC>0)
-          ZARR=MAX(ZDEP-WCC%R(I3D)*DT,ZBOT)
+!         ARRIVAL POINT (WCHU>0)
+          ZARR=MAX(ZDEP-WCHU%R(I3D)*DT,ZBOT)
 !         LOCATING THE ARRIVAL POINT
           IINF=IPLAN-1
           ISUP=IPLAN

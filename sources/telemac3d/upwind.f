@@ -50,6 +50,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D, EX_UPWIND => UPWIND
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

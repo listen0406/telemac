@@ -102,7 +102,7 @@
 !
       INTEGER I
 !
-      INTRINSIC SQRT,ABS,COS,SIN,ATAN,MAX,MIN
+      INTRINSIC SQRT,ABS,COS,SIN,ATAN,MAX,MIN,ATAN2
 !
 !-----------------------------------------------------------------------
 !
@@ -407,9 +407,22 @@
 !
         CASE('A(Y,Z)')
 !
+#ifdef NAGFOR
+        ! Bug in nag 6.2 it crashes id X=0 and Y=0 when is should be
+        ! PI/2
+        DO I=1,DIM1
+          IF(Y(I).EQ.0.D0.AND.Z(I).EQ.0.D0) THEN
+            ! PI/2
+            X(I) = 2.D0*ATAN(1.D0)
+          ELSE
+            X(I) = ATAN2(Y(I),Z(I))
+          ENDIF
+        ENDDO
+#else
         DO I=1,DIM1
           X(I) = ATAN2(Y(I),Z(I))
         ENDDO
+#endif
 !
 !-----------------------------------------------------------------------
 !

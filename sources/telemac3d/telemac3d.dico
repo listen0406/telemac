@@ -8915,13 +8915,15 @@ CHOIX =
 'SISYPHE';
 'TOMAWAC';
 'WAQTEL';
-'DELWAQ'
+'DELWAQ';
+'GAIA'
 CHOIX1 =
 'NOTHING';
 'SISYPHE';
 'TOMAWAC';
 'WAQTEL';
-'DELWAQ'
+'DELWAQ';
+'GAIA'
 RUBRIQUE =
 'COUPLAGE';'';''
 RUBRIQUE1 =
@@ -8933,7 +8935,8 @@ AIDE =
 \item \sisyphe : couplage interne avec \sisyphe ;
 \item \tomawac : couplage interne avec \tomawac ;
 \item WAQTEL : couplage interne avec WAQTEL ;
-\item DELWAQ : sortie de fichiers de resultats pour Delwaq.
+\item DELWAQ : sortie de fichiers de resultats pour Delwaq ;
+\item GAIA : couplage interne avec \gaia.
 \end{itemize}'
 AIDE1 =
 'List of codes to be coupled with TELEMAC-3D:
@@ -8941,7 +8944,8 @@ AIDE1 =
 \item \sisyphe: internal coupling with \sisyphe,
 \item \tomawac: internal coupling with \tomawac,
 \item WAQTEL: internal coupling with WAQTEL,
-\item DELWAQ: will yield results file for DELWAQ.
+\item DELWAQ: will yield results file for DELWAQ,
+\item GAIA: internal coupling with \gaia.
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
@@ -9430,6 +9434,28 @@ AIDE =
 'Decide de la sortie de la salinite pour DELWAQ.'
 AIDE1 =
 'Triggers the output of salinity for DELWAQ.'
+/
+////////////////////////////////////////////////////////////////////////
+///// 9.5-GAIA
+////////////////////////////////////////////////////////////////////////
+NOM = 'FICHIER DES PARAMETRES DE GAIA'
+NOM1 = 'GAIA STEERING FILE'
+TYPE = STRING
+INDEX = 98
+TAILLE = 1
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'PAS DE MNEMO'
+RUBRIQUE =
+'COUPLAGE';'GAIA';''
+RUBRIQUE1 =
+'COUPLING';'GAIA';''
+NIVEAU = 0
+AIDE =
+'Fichier des parametres de \gaia en cas de couplage
+interne.'
+AIDE1 =
+'\gaia parameter file in case of internal coupling.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 10-AUTOMATIC DIFFERENTIATION

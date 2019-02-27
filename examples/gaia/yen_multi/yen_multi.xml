@@ -1,0 +1,357 @@
+<?xml version="1.0"?>
+<validation xref="case" rank="5" tags="telemac2d;gaia">
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="yen-multigrain" author="R. Kopmann and P. Tassi" contact="www.opentelemac.org" />
+   </deco>
+   <deco xref="vect">
+      <look colour="jet.xml" />
+   </deco>
+   <deco xref="line">
+      <look colour="k" />
+   </deco>
+
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <action xref="vnv_multi1"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi1.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi2"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi2.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi3"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi3.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi4"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi4.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi5"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi5.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi6"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi6.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi7"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi7.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi30"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi30.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi9"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi9.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi1_hid1"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi1_hid1.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi1_hid2"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi1_hid2.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_multi1_hid4"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_multi1_hid4.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+
+<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <cast xref="ref-multi1" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi1 vars=":map" target="vnv_multi1:GAIRES" />
+      <v_ref_gai_multi1 vars=":map" target="gaia_ref_multi1.slf" />
+      <v1 vars="mapdiff(v_scal_gai_multi1,v_ref_gai_multi1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v1,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi1-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi1 vars=":map" target="vnv_multi1:T2DRES" />
+      <v_ref_t2d_multi1 vars=":map" target="f2d_multi1.slf" />
+      <v2 vars="mapdiff(v_scal_t2d_multi1,v_ref_t2d_multi1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v2,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi2" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi2 vars=":map" target="vnv_multi2:GAIRES" />
+      <v_ref_gai_multi2 vars=":map" target="gaia_ref_multi2.slf" />
+      <v3 vars="mapdiff(v_scal_gai_multi2,v_ref_gai_multi2)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v3,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi2-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi2 vars=":map" target="vnv_multi2:T2DRES" />
+      <v_ref_t2d_multi2 vars=":map" target="f2d_multi2.slf" />
+      <v4 vars="mapdiff(v_scal_t2d_multi2,v_ref_t2d_multi2)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v4,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi3" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi3 vars=":map" target="vnv_multi3:GAIRES" />
+      <v_ref_gai_multi3 vars=":map" target="gaia_ref_multi3.slf" />
+      <v5 vars="mapdiff(v_scal_gai_multi3,v_ref_gai_multi3)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v5,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi3-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi3 vars=":map" target="vnv_multi3:T2DRES" />
+      <v_ref_t2d_multi3 vars=":map" target="f2d_multi3.slf" />
+      <v6 vars="mapdiff(v_scal_t2d_multi3,v_ref_t2d_multi3)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v6,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi4" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi4 vars=":map" target="vnv_multi4:GAIRES" />
+      <v_ref_gai_multi4 vars=":map" target="gaia_ref_multi4.slf" />
+      <v7 vars="mapdiff(v_scal_gai_multi4,v_ref_gai_multi4)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v7,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi4-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi4 vars=":map" target="vnv_multi4:T2DRES" />
+      <v_ref_t2d_multi4 vars=":map" target="f2d_multi4.slf" />
+      <v8 vars="mapdiff(v_scal_t2d_multi4,v_ref_t2d_multi4)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v8,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi5" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi5 vars=":map" target="vnv_multi5:GAIRES" />
+      <v_ref_gai_multi5 vars=":map" target="gaia_ref_multi5.slf" />
+      <v9 vars="mapdiff(v_scal_gai_multi5,v_ref_gai_multi5)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v9,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi5-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi5 vars=":map" target="vnv_multi5:T2DRES" />
+      <v_ref_t2d_multi5 vars=":map" target="f2d_multi5.slf" />
+      <v10 vars="mapdiff(v_scal_t2d_multi5,v_ref_t2d_multi5)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v10,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi6" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi6 vars=":map" target="vnv_multi6:GAIRES" />
+      <v_ref_gai_multi6 vars=":map" target="gaia_ref_multi6.slf" />
+      <v11 vars="mapdiff(v_scal_gai_multi6,v_ref_gai_multi6)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v11,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi6-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi6 vars=":map" target="vnv_multi6:T2DRES" />
+      <v_ref_t2d_multi6 vars=":map" target="f2d_multi6.slf" />
+      <v12 vars="mapdiff(v_scal_t2d_multi6,v_ref_t2d_multi6)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v11,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi30" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi30 vars=":map" target="vnv_multi30:GAIRES" />
+      <v_ref_gai_multi30 vars=":map" target="gaia_ref_multi30.slf" />
+      <v13 vars="mapdiff(v_scal_gai_multi30,v_ref_gai_multi30)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v13,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi30-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi30 vars=":map" target="vnv_multi30:T2DRES" />
+      <v_ref_t2d_multi30 vars=":map" target="f2d_multi30.slf" />
+      <v14 vars="mapdiff(v_scal_t2d_multi30,v_ref_t2d_multi30)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v14,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi9" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi9 vars=":map" target="vnv_multi9:GAIRES" />
+      <v_ref_gai_multi9 vars=":map" target="gaia_ref_multi9.slf" />
+      <v15 vars="mapdiff(v_scal_gai_multi9,v_ref_gai_multi9)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v15,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi9-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi9 vars=":map" target="vnv_multi9:T2DRES" />
+      <v_ref_t2d_multi9 vars=":map" target="f2d_multi9.slf" />
+      <v16 vars="mapdiff(v_scal_t2d_multi9,v_ref_t2d_multi9)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v16,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi1_hid1" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi1_hid1 vars=":map" target="vnv_multi1_hid1:GAIRES" />
+      <v_ref_gai_multi1_hid1 vars=":map" target="gaia_ref_multi1_hid1.slf" />
+      <v17 vars="mapdiff(v_scal_gai_multi1_hid1,v_ref_gai_multi1_hid1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v17,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi1_hid1-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi1_hid1 vars=":map" target="vnv_multi1_hid1:T2DRES" />
+      <v_ref_t2d_multi1_hid1 vars=":map" target="f2d_multi1_hid1.slf" />
+      <v18 vars="mapdiff(v_scal_t2d_multi1_hid1,v_ref_t2d_multi1_hid1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v18,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi1_hid2" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi1_hid2 vars=":map" target="vnv_multi1_hid2:GAIRES" />
+      <v_ref_gai_multi1_hid2 vars=":map" target="gaia_ref_multi1_hid2.slf" />
+      <v19 vars="mapdiff(v_scal_gai_multi1_hid2,v_ref_gai_multi1_hid2)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v19,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi1_hid2-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi1_hid2 vars=":map" target="vnv_multi1_hid2:T2DRES" />
+      <v_ref_t2d_multi1_hid2 vars=":map" target="f2d_multi1_hid2.slf" />
+      <v20 vars="mapdiff(v_scal_t2d_multi1_hid2,v_ref_t2d_multi1_hid2)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v20,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi1_hid4" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_multi1_hid4 vars=":map" target="vnv_multi1_hid4:GAIRES" />
+      <v_ref_gai_multi1_hid4 vars=":map" target="gaia_ref_multi1_hid4.slf" />
+      <v21 vars="mapdiff(v_scal_gai_multi1_hid4,v_ref_gai_multi1_hid4)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v21,[1e-3])" />
+   </cast>
+   <cast xref="ref-multi1_hid4-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_multi1_hid4 vars=":map" target="vnv_multi1_hid4:T2DRES" />
+      <v_ref_t2d_multi1_hid4 vars=":map" target="f2d_multi1_hid4.slf" />
+      <v22 vars="mapdiff(v_scal_t2d_multi1_hid4,v_ref_t2d_multi1_hid4)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v22,[1e-3])" />
+   </cast>
+
+<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <action xref="vnv_CompareResults_CrossSections1"
+      do="python yen.py gaia_yen-exp_multi1.slf gaia_yen-exp_multi1.slf " code="exec"
+	  target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi1:GAIRES"
+      title="Yen post processing CrossSections1"
+   />
+   <action xref="vnv_CompareResults_Evolution1"
+      do="python yen_contour.py gaia_yen-exp_multi1.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi1:GAIRES"
+      title="Yen post processing Evolution1"
+   />
+   <action xref="vnv_CompareResults_CrossSections2"
+      do="python yen.py gaia_yen-exp_multi2.slf gaia_yen-exp_multi2.slf " code="exec"
+	  target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi2:GAIRES"
+      title="Yen post processing CrossSections2"
+   />
+   <action xref="vnv_CompareResults_Evolution2"
+      do="python yen_contour.py gaia_yen-exp_multi2.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi2:GAIRES"
+      title="Yen post processing Evolution2"
+   />
+   <action xref="vnv_CompareResults_CrossSections3"
+      do="python yen.py gaia_yen-exp_multi3.slf gaia_yen-exp_multi3.slf " code="exec"
+	  target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi3:GAIRES"
+      title="Yen post processing CrossSections3"
+   />
+   <action xref="vnv_CompareResults_Evolution3"
+      do="python yen_contour.py gaia_yen-exp_multi3.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi3:GAIRES"
+      title="Yen post processing Evolution3"
+   />
+   <action xref="vnv_CompareResults_CrossSections4"
+      do="python yen.py gaia_yen-exp_multi4.slf gaia_yen-exp_multi4.slf " code="exec"
+	  target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi4:GAIRES"
+      title="Yen post processing CrossSections4"
+   />
+   <action xref="vnv_CompareResults_Evolution4"
+      do="python yen_contour.py gaia_yen-exp_multi4.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi4:GAIRES"
+      title="Yen post processing Evolution4"
+   />
+   <action xref="vnv_CompareResults_CrossSections5"
+      do="python yen.py gaia_yen-exp_multi5.slf gaia_yen-exp_multi5.slf " code="exec"
+	  target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi5:GAIRES"
+      title="Yen post processing CrossSections5"
+   />
+   <action xref="vnv_CompareResults_Evolution5"
+      do="python yen_contour.py gaia_yen-exp_multi5.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi5:GAIRES"
+      title="Yen post processing Evolution5"
+   />
+   <action xref="vnv_CompareResults_CrossSections6"
+      do="python yen.py gaia_yen-exp_multi6.slf gaia_yen-exp_multi6.slf " code="exec"
+	  target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi6:GAIRES"
+      title="Yen post processing CrossSections6"
+   />
+   <action xref="vnv_CompareResults_Evolution6"
+      do="python yen_contour.py gaia_yen-exp_multi6.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi6:GAIRES"
+      title="Yen post processing Evolution6"
+   />
+   <action xref="vnv_CompareResults_CrossSections7"
+      do="python yen.py gaia_yen-exp_multi7.slf gaia_yen-exp_multi7.slf " code="exec"
+	  target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi7:GAIRES"
+      title="Yen post processing CrossSections7"
+   />
+   <action xref="vnv_CompareResults_Evolution7"
+      do="python yen_contour.py gaia_yen-exp_multi7.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi7:GAIRES"
+      title="Yen post processing Evolution7"
+   />
+   <action xref="vnv_CompareResults_CrossSections30"
+      do="python yen.py gaia_yen-exp_multi30.slf gaia_yen-exp_multi30.slf " code="exec"
+	  target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi30:GAIRES"
+      title="Yen post processing CrossSections30"
+   />
+   <action xref="vnv_CompareResults_Evolution30"
+      do="python yen_contour.py gaia_yen-exp_multi30.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi30:GAIRES"
+      title="Yen post processing Evolution30"
+   />
+   <action xref="vnv_CompareResults_CrossSections9"
+      do="python yen.py gaia_yen-exp_multi9.slf gaia_yen-exp_multi9.slf " code="exec"
+	  target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi9:GAIRES"
+      title="Yen post processing CrossSections9"
+   />
+   <action xref="vnv_CompareResults_Evolution9"
+      do="python yen_contour.py gaia_yen-exp_multi9.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi9:GAIRES"
+      title="Yen post processing Evolution9"
+   />
+   <action xref="vnv_CompareResults_CrossSections10"
+      do="python yen.py gaia_yen-exp_multi1_hid1.slf gaia_yen-exp_multi1_hid1.slf " code="exec"
+          target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi1_hid1:GAIRES"
+      title="Yen post processing CrossSections10"
+   />
+   <action xref="vnv_CompareResults_Evolution10"
+      do="python yen_contour.py gaia_yen-exp_multi1_hid1.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi1_hid1:GAIRES"
+      title="Yen post processing Evolution10"
+   />
+   <action xref="vnv_CompareResults_CrossSections11"
+      do="python yen.py gaia_yen-exp_multi1_hid2.slf gaia_yen-exp_multi1_hid2.slf " code="exec"
+          target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi1_hid2:GAIRES"
+      title="Yen post processing CrossSections11"
+   />
+   <action xref="vnv_CompareResults_Evolution11"
+      do="python yen_contour.py gaia_yen-exp_multi1_hid2.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi1_hid2:GAIRES"
+      title="Yen post processing Evolution11"
+   />
+   <action xref="vnv_CompareResults_CrossSections12"
+      do="python yen.py gaia_yen-exp_multi1_hid4.slf gaia_yen-exp_multi1_hid4.slf " code="exec"
+          target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_multi1_hid4:GAIRES"
+      title="Yen post processing CrossSections12"
+   />
+   <action xref="vnv_CompareResults_Evolution12"
+      do="python yen_contour.py gaia_yen-exp_multi1_hid4.slf " code="exec"
+      target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_multi1_hid4:GAIRES"
+      title="Yen post processing Evolution12"
+      />
+
+
+</validation>

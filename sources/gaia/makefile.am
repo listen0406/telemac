@@ -1,0 +1,63 @@
+#
+#------- Sources Fortran
+
+SRCS= \
+declarations_gaia.f         \
+interface_gaia_bedload.f    \
+interface_gaia_suspension.f \
+interface_gaia.f            \
+nestor_interface.f            \
+homere_gaia.f               \
+ad_get_gaia.F ad_set_gaia.F \
+ad_gaia_checkpoint.f bedload_main.f        qsform.f\
+gai_arret.f                bedload_meyer.f            rescue_gaia.f\
+bedload_bailard.f          diricl.f     ride.f\
+bedload_bijker.f           entete_gaia.f\
+bedload_nerbed_vf.f        suspension_bilan.f\
+bedload_calcdw.f           suspension_computation.f  \
+bedload_dibwat.f           init_avai.f                suspension_dispersion.f \
+bedload_diffin.f           bedload_solidischarge.f    init_compo.f\
+layer.f  suspension_erosion.f   \
+suspension_erosion_coh.f   suspension_flux_mixte.f \
+bedload_direction.f        bedload_solvs_fe.f         init_constant.f\
+suspension_depot.f\
+bedload_solvs_vf.f         integ.f                    suspension_conv.f\
+bedload_effpnt.f           bedload_soulsby.f          suspension_bijker.f\
+suspension_fredsoe.f       suspension_vanrijn.f\
+bedload_einst.f   flusec_gaia.f  flusec_gai.f   fluxpr_gaia.f\
+bedload_engel.f            bedload_vanrijn.f          suspension_listing.f\
+bedload_engel_cc.f        bedload_seccurrent.f       bilan_gaia.f\
+suspension_main.f        suspension_bilan_coh.f\
+bedload_evol.f             calcuw.f     disimp.f      lecdon_gaia.f   \
+bedload_formula.f          suspension_rouse.f\
+tobw_gaia.f   suspension_miles.f\
+coefro_gaia.f           maskab.f                         tob_gaia.f\
+bedload_hiding_factor.f    user_forcing_gaia.f           mean_grain_size.f\
+ride_vr.f\
+bedload_hunz_meyer.f       noerod.f\
+suspension_evol.f\
+condis_gaia.f           nomvar_gaia.f           vitchu_gaia.f\
+bedload_interact.f         conlit.f                   point_gaia.f  \
+corstr_gaia.f           predes.f                         maxslope.f \
+init_transport.f          init_mixte.f   init_compo_coh.f      init_zero.f\
+init_sediment.f            ks_gaia.f               tassement_2.f\
+gaia.f                 read_sections_gaia.f   suspension_sandflow.f \
+rescue_gaia_notperma.f \
+tassement.f               read_fic_conc.f    qgl.f   cgl.f \
+cvsp_db.f cvsp_add_fraction.f cvsp_add_section.f  cvsp_outputfiles.f cvsp_alt.f \
+cvsp_check_f.f cvsp_check_l.f cvsp_check_steady.f cvsp_check_anything.f \
+cvsp_compress_brut.f \
+cvsp_compress_clean.f cvsp_compress_dp.f cvsp_init.f \
+cvsp_init_from_layers.f 	cvsp_integrate_volume.f cvsp_main.f \
+cvsp_make_actlay.f cvsp_p.f \
+cvsp_rm_fraction.f cvsp_write_profile.f layers_p.f \
+cvsp_output_init.f lecdon_split_outputpoints.f \
+deall_gaia.f
+
+LIBS= \
+			$(DEST)/lib/libnestor.a \
+			$(DEST)/lib/libbief.a \
+			$(DEST)/lib/libhermes.a \
+			$(DEST)/lib/libparallel.a \
+			$(DEST)/lib/libdamocles.a \
+			$(DEST)/lib/libspecial.a

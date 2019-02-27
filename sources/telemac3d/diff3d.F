@@ -10,9 +10,9 @@
      & NPOIN2,NPOIN3,INCHYD,SEM3D,YASEM3D,IT1,NPTFR3,NBOR3,MASKPT,
      & TRAV3,MESH2D,MESH3D,MTRA1,MTRA2,IELM3,MSUPG,IELM2H,IELM2V,
      & MDIFF,MASKBR,SVIDE,MSK,MASKEL,
-     & NPLAN,OPTBAN,TETADI,YAWCC,WCC,AGGLOD,VOLU,
+     & NPLAN,OPTBAN,TETADI,YAWCHU,WCHU,S3D_WCHU,AGGLOD,VOLU,
      & YASCE,NSCE,FSCE,SOURCES,TETASUPG,RAIN,PLUIE,TRAIN,
-     & SIGMAG,IPBOT,S3D_SETDEP,OPTSOU)
+     & SIGMAG,IPBOT,S3D_SETDEP,OPTSOU,SETDEP)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -174,12 +174,19 @@
 !| S0F            |<->| EXPLICIT SOURCE TERM (DIM=F/T)
 !| S1F            |<->| IMPLICIT SOURCE TERM (DIM=1/T)
 !| S3D_SETDEP     |-->| ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY
+!|                |   | DECLARED IN T3D
 !|                |   | 0 : IMPLICIT TREATED IN DIFFUSION
 !|                |   | 1 : EXPLICIT TREATED IN ADVECTION
+!| S3D_WCHU       |-->| VELOCITY (POSITIVE IN 6.3 IF SEDIMENT SETTLING
+!|                |   | VELOCITY AND SEDI3D)
 !| SCHCF          |-->| ADVECTION SCHEME OF F
 !| SCHDF          |-->| DIFFUSION SCHEME OF F
 !| SEM3D          |<->| SECOND MEMBERS (RIGHT HAND SIDE)
 !|                |   | FOR THE LINEAR EQUATIONS 3D
+!| SETDEP         |-->| ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY
+!|                |   | DECLARED IN GAIA
+!|                |   | 0 : IMPLICIT TREATED IN DIFFUSION
+!|                |   | 1 : EXPLICIT TREATED IN ADVECTION
 !| SIGMAF         |-->| COEFFICIENT OF VISCOSITY REDUCTION
 !|                |   | ONLY USED FOR K AND EPSILON
 !| SIGMAG         |-->| LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
@@ -200,17 +207,19 @@
 !|                |   | VISCF(*,1 OU 2) HORIZONTAL VISCOSITY
 !|                |   | VISCF(*,3)      VERTICAL VISCOSITY
 !| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| WCC            |-->| VELOCITY (POSITIVE IN 6.3 IF SEDIMENT SETTLING VELOCITY)
+!| WCHU           |-->| VELOCITY (POSITIVE IN 6.3 IF SEDIMENT SETTLING
+!|                |   | VELOCITY AND GAIA)
 !| YAS0F          |-->| LOGICAL TO TAKE INTO ACCOUNT S0F TERM IN DIFF3D
 !| YAS1F          |-->| LOGICAL TO TAKE INTO ACCOUNT S1F TERM IN DIFF3D
 !| YASCE          |-->| IF TRUE, THERE IS SOURCE
 !| YASEM3D        |-->| IF TRUE, RIGHT HAND SIDE HAS BEEN PARTLY
 !|                |   | COMPUTED BEFORE CALLING DIFF3D
-!| YAWCC          |-->| LOGICAL TO TAKE INTO ACCOUNT WCC FOR SEDIMENT
+!| YAWCHU         |-->| LOGICAL TO TAKE INTO ACCOUNT WCHU FOR SEDIMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
+      USE INTERFACE_TELEMAC3D, EX_DIFF3D => DIFF3D
 !
 !     PROVISOIRE
 !
@@ -224,11 +233,13 @@
 !
       INTEGER, INTENT(IN)             :: SCHCF,SCHDF,TRBAF,NSCE
       INTEGER, INTENT(IN)             :: NPOIN2,S3D_SETDEP,OPTSOU
+      INTEGER, INTENT(IN)             :: SETDEP
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FD,FC,FN,S0F,S1F,VISCF
       TYPE(BIEF_OBJ), INTENT(IN)      :: LIFBOL,LIFBOF,LIFBOS
       TYPE(BIEF_OBJ), INTENT(IN)      :: FBORL,FBORF,FBORS
       TYPE(BIEF_OBJ), INTENT(IN)      :: AFBORL,AFBORF,AFBORS
-      TYPE(BIEF_OBJ), INTENT(IN)      :: BFBORL,BFBORF,BFBORS,WCC
+      TYPE(BIEF_OBJ), INTENT(IN)      :: BFBORL,BFBORF,BFBORS,WCHU
+      TYPE(BIEF_OBJ), INTENT(IN)      :: S3D_WCHU
       DOUBLE PRECISION, INTENT(IN)    :: SIGMAF,FMIN,FMAX,DT,AGGLOD
       DOUBLE PRECISION, INTENT(IN)    :: FSCE(NSCE),TETASUPG
       DOUBLE PRECISION, INTENT(INOUT) :: TETADI
@@ -237,7 +248,7 @@
       LOGICAL, INTENT(IN)             :: SIGMAG
       TYPE(SLVCFG)                    :: SLVDIF
 !
-      LOGICAL, INTENT(IN)             :: INCHYD,MSK,YAWCC,RAIN
+      LOGICAL, INTENT(IN)             :: INCHYD,MSK,YAWCHU,RAIN
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKPT,MASKBR,MASKEL,VOLU
       TYPE(BIEF_OBJ), INTENT(IN)      :: NBOR3,SVIDE,SOURCES
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T3_01,T3_02,T3_03,T3_04
@@ -298,9 +309,13 @@
 !   VELOCITY, THEN THE EFFECT OF SETTLING VELOCITY IS ADDED
 !=======================================================================
 !
-      IF(S3D_SETDEP.EQ.2) THEN
+      IF(SETDEP.EQ.2) THEN
         CALL OS('X=Y     ',X=T3_02,Y=FC)
-        CALL SED_FALL(FC,T3_02,WCC,MESH3D,DT,VOLU,
+        CALL SED_FALL(FC,T3_02,WCHU,MESH2D,MESH3D,DT,VOLU,
+     &                NPOIN2,NPOIN3,NPLAN,T3_01)
+      ELSE IF(S3D_SETDEP.EQ.2) THEN
+        CALL OS('X=Y     ',X=T3_02,Y=FC)
+        CALL SED_FALL(FC,T3_02,S3D_WCHU,MESH2D,MESH3D,DT,VOLU,
      &                NPOIN2,NPOIN3,NPLAN,T3_01)
       ENDIF
 !
@@ -313,7 +328,7 @@
       IF(S0F%TYPR.NE.'0'.AND.YAS0F) THEN
         CALL OS('X=Y+CZ  ' , X=T3_04 , Y=FC , Z=S0F , C=DT )
       ELSE
-        CALL OS( 'X=Y     ' , X=T3_04 , Y=FC )
+        CALL OS('X=Y     ' , X=T3_04 , Y=FC )
       ENDIF
 !
       IF(YASEM3D) THEN
@@ -590,10 +605,10 @@
 !=======================================================================
 !   SEDIMENT-SPECIFIC ++++ This is for WC > 0 downwards
 !                                D
-!   THE MATRIX + PSI1(J) * WCC * --( PSI2(I) ) IS ADDED
+!   THE MATRIX + PSI1(J) * WCHU * --( PSI2(I) ) IS ADDED
 !                                DZ
 !                                                     D          N+1
-!   IT IS AN INTEGRATION BY PART OF TERM :  PSI2(I) * --( WCC * C    )
+!   IT IS AN INTEGRATION BY PART OF TERM :  PSI2(I) * --( WCHU * C    )
 !                                                     DZ
 !
 !   CORRESPONDING BOUNDARY TERMS ARE THE DEPOSITION
@@ -602,11 +617,19 @@
 !   NOTE: IT IS DONE IF AND ONLY IF SED. DIFFUSION IS REQUIRED !
 !=======================================================================
 !
-        IF(YAWCC.AND.S3D_SETDEP.EQ.0) THEN
+        IF(YAWCHU.AND.SETDEP.EQ.0) THEN
 !         FOR BOUNDARY TERMS, SEE SUBROUTINE FLUSED
 !         NOTE: MATWC IS NOT PROGRAMMED WITH TETRAHEDRA...
           CALL MATRIX(MTRA1,'M=N     ','MATWC           ',
-     &                IELM3,IELM3,1.D0,WCC,
+     &                IELM3,IELM3,1.D0,WCHU,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
+          CALL OM('M=X(M)  ', M=MTRA2, MESH=MESH3D)
+          CALL OM('M=M+N   ', M=MTRA2, N=MTRA1, MESH=MESH3D)
+        ELSE IF(YAWCHU.AND.S3D_SETDEP.EQ.0) THEN
+!         FOR BOUNDARY TERMS, SEE SUBROUTINE FLUSED
+!         NOTE: MATWC IS NOT PROGRAMMED WITH TETRAHEDRA...
+          CALL MATRIX(MTRA1,'M=N     ','MATWC           ',
+     &                IELM3,IELM3,1.D0,S3D_WCHU,
      &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
           CALL OM('M=X(M)  ', M=MTRA2, MESH=MESH3D)
           CALL OM('M=M+N   ', M=MTRA2, N=MTRA1, MESH=MESH3D)

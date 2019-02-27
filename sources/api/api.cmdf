@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe khione telemac2d gretel partel telemac3d artemis api
+liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe gaia khione telemac2d gretel partel telemac3d artemis api
 name: api
 
 [ad]
@@ -22,8 +22,18 @@ files: ad_sisyphe_begin.f
   ad_telemac2d_subiteration_end.f
   ad_telemac2d_timestep_begin.f
   ad_telemac2d_timestep_end.f
+  ad_gaia_end.f
+  ad_gaia_looprecords_end.f
+  ad_gaia_timestep_end.f
+  ad_gaia_subiteration_end.f
+  ad_gaia_looprecords_begin.f
+  ad_gaia_subiteration_begin.f
+  ad_gaia_timestep_begin.f
   ad_telemac2d_initialisation_begin.f
   ad_telemac2d_initialisation_end.f
+  ad_gaia_begin.f
+  ad_gaia_initialisation_begin.f
+  ad_gaia_initialisation_end.f
   ad_tomawac_begin.f
   ad_tomawac_end.f
   ad_tomawac_initialisation_begin.f
@@ -653,6 +663,93 @@ files: majus.f
   damoc.f
   damocle.f
 
+[gaia]
+path: <root>|sources|gaia
+files: declarations_gaia.f
+  interface_gaia_bedload.f
+  interface_gaia_suspension.f
+  interface_gaia.f
+  bed1_update.f
+  bedload_diffin_gaia.f
+  bedload_nerbed_vf_gaia.f
+  flusec_gai.f
+  bedload_solvs_fe_gaia.f
+  bedload_solvs_vf_gaia.f
+  bedload_evol_gaia.f
+  bedload_effpnt_gaia.f
+  bedload_direction_gaia.f
+  bedload_interact_gaia.f
+  bedload_bailard_gaia.f
+  integ_gaia.f
+  bedload_bijker_gaia.f
+  bedload_calcdw_gaia.f
+  bedload_dibwat_gaia.f
+  bedload_einst_gaia.f
+  bedload_engel_cc_gaia.f
+  bedload_engel_gaia.f
+  bedload_hunz_meyer_gaia.f
+  bedload_meyer_gaia.f
+  bedload_seccurrent_gaia.f
+  bedload_soulsby_gaia.f
+  bedload_vanrijn_gaia.f
+  user_bedload_qb.f
+  bedload_formula_gaia.f
+  bedload_hiding_factor_gaia.f
+  bedload_solidischarge_gaia.f
+  bedload_main_gaia.f
+  gaia_bedload_update.f
+  bilan_gaia.f
+  fluxpr_gaia.f
+  flusec_gaia.f
+  gaia_bilan.f
+  bed_consolidation_layer.f
+  gaia_consolidation.f
+  bed1_update_activelayer_hirano.f
+  gaia_evolutions.f
+  calcuw_gaia.f
+  read_fic_conc_gaia.f
+  cgl_gaia.f
+  disimp_gaia.f
+  qgl_gaia.f
+  conlit_gaia.f
+  corstr_gaia.f
+  entete_gaia.f
+  mean_grain_size_gaia.f
+  coefro_gaia.f
+  ride_gaia.f
+  ride_vr_gaia.f
+  ks_gaia.f
+  tobcw_gaia.f
+  tobw_gaia.f
+  tob_gaia.f
+  user_forcing_gaia.f
+  gaia_prepare_step.f
+  maxslope_gaia.f
+  gaia_slide.f
+  bed1_suspension_deposit.f
+  gaia_suspension_deposit.f
+  suspension_bijker_gaia.f
+  suspension_fredsoe_gaia.f
+  suspension_sandflow_gaia.f
+  suspension_vanrijn_gaia.f
+  user_suspension_cae_gaia.f
+  suspension_compute_cae.f
+  bed1_suspension_erode.f
+  gaia_suspension_erode.f
+  ad_get_gaia.F
+  predes_gaia.f
+  gaia_write_results.f
+  gaia_step.F
+  user_bed_init.f
+  bed1_init_sediment_gaia.f
+  init_constant_gaia.F
+  init_transport_gaia.f
+  init_zero_gaia.f
+  rescue_gaia.f
+  settling_vel.f
+  shields.f
+  gaia_init.F
+
 [gretel]
 path: <root>|sources|utils|gretel
 files: gretel_autop.f
@@ -985,6 +1082,7 @@ files: friction_def.f
   conv_mercator_to_degdec.f
   tpxo.f
   deall_telemac2d.f
+  lecdon_telemac2d_gaia.f
   user_nomvar_telemac2d.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f
@@ -1200,6 +1298,7 @@ path: <root>|sources|telemac3d
 files: declarations_telemac3d.f
   interface_telemac3d.f
   deall_telemac3d.f
+  lecdon_telemac3d_gaia.F
   nomvar_2d_in_3d.f
   nomvar_telemac3d.f
   lecdon_telemac3d.F
@@ -1231,6 +1330,12 @@ files: declarations_telemac3d.f
   erodnc.f
   flused.f
   clsedi.f
+  compute_bc_sedi.f
+  soulsbyfloc3d.f
+  wchind.f
+  calcg.f
+  wcturb.f
+  compute_settling_vel.f
   correction_depth_3d.f
   sed_fall.f
   t3d_stress.f
@@ -1343,10 +1448,6 @@ files: declarations_telemac3d.f
   smago.f
   smago3d.f
   vissma.f
-  soulsbyfloc3d.f
-  wchind.f
-  calcg.f
-  wcturb.f
   vitchu.f
   telemac3d_init.F
   thomps_2dto3d.f

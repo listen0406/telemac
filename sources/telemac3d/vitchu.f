@@ -70,6 +70,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D, EX_VITCHU => VITCHU
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -117,7 +118,7 @@
           ENDIF
 !
           CALL SOULSBYFLOC3D(S3D_WCHU,TRAV1%R,MESH3D,NPOIN2,
-     &                       NPOIN3,NPLAN,HN,HMIN,UETCAR%R)
+     &                       NPOIN3,NPLAN,HN,UETCAR%R)
 !
         ELSE
 !
@@ -140,7 +141,7 @@
         ! Would be better to pass
         ! a pointer and use double array in WCHIND
         CALL OS('X=Y     ',X=TRAV1,Y=TA%ADR(NTRAC)%P)
-        CALL WCHIND(S3D_WCHU,TRAV1,S3D_CINI,S3D_CGEL,NPOIN3,
+        CALL WCHIND(S3D_WCHU%R,TRAV1,S3D_CINI,S3D_CGEL,NPOIN3,
      &              S3D_HIND_TYPE)
       ENDIF
 !

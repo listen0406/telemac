@@ -37,6 +37,7 @@ TAGS = ["telemac2d",
         "stbtel",
         "khione",
         "artemis",
+        "gaia",
         "full_valid"]
 
 def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
@@ -163,9 +164,6 @@ which means that, for instance:
     parser.add_argument("args", metavar='xml file(s)', nargs='*')
     options = parser.parse_args()
 
-    # Removing quotes
-    tmp_tag = options.tags.strip("'\"")
-    options.tags = tmp_tag
     # Checking that tags are valid
     for tag in options.tags.split(';'):
         if tag == 'all':
@@ -175,13 +173,11 @@ which means that, for instance:
         if ttag not in TAGS:
             raise TelemacException(\
                "Unknow tag: {tag}\nTags available: {tags}"\
-               .format(tag=ttag, tags=';'.join(TAGS)))
+               .format(tag=tag, tags=';'.join(TAGS)))
 
     # Replacing all by list of tags
     if 'all' in options.tags.split(';'):
         options.tags = options.tags.replace('all', ';'.join(TAGS))
-
-    print("tags:", options.tags)
 
     return options
 

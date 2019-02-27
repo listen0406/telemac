@@ -1,0 +1,45 @@
+/-----------------------------------------------------------------------
+/     GAIA STEERING FILE
+/-----------------------------------------------------------------------
+BOUNDARY CONDITIONS FILE                     = geo_mud_cons-t2d.cli
+GEOMETRY FILE                                = geo_mud_cons-t2d.slf
+RESULTS FILE                                 = gai_mud_cons-t2d.slf
+DEBUGGER = 0
+/-----------------------------------------------------------------------
+/ OUTPUT
+/-----------------------------------------------------------------------
+VARIABLES FOR GRAPHIC PRINTOUTS              = 'U,V,S,H,B,E'
+MASS-BALANCE                                 = YES
+/-----------------------------------------------------------------------
+/ NUMERICAL OPTIONS
+/-----------------------------------------------------------------------
+FINITE VOLUMES                               = NO
+/-----------------------------------------------------------------------
+/ PHYSICAL OPTIONS
+/-----------------------------------------------------------------------
+NUMBER OF LAYERS FOR INITIAL STRATIFICATION  = 1
+TYPE OF SEDIMENT                             = CO
+SEDIMENT DENSITY                             = 1600
+SEDIMENT DIAMETERS                           = 0.00006
+FORMULA FOR SLOPE EFFECT                     = 0
+FORMULA FOR DEVIATION                        = 0
+SEDIMENT SLIDE                               = NO
+MUD CONCENTRATION PER LAYER                  = 100.
+MUD CONSOLIDATION                            = NO
+CRITICAL EROSION SHEAR STRESS OF THE MUD     = 0.1
+CRITICAL SHEAR STRESS FOR MUD DEPOSITION     = 1000.D0
+INITIAL SUSPENSION CONCENTRATIONS            = 0.01
+/ CASES
+/ EROSION AND DEPOSITION CASE
+SETTLING VELOCITIES                          = 0.01
+PARTHENIADES CONSTANT                        = 1.D-03
+/
+/ NO EROSION CASE
+/PARTHENIADES CONSTANT                       = 0.D0
+/SETTLING VELOCITIES                         = 0.01
+/
+/ NO DEPOSITION CASE
+/PARTHENIADES CONSTANT                       = 1.D-03
+/SETTLING VELOCITIES                         = 0.0
+/
+SKIN FRICTION CORRECTION                     = 0

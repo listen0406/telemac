@@ -1,0 +1,238 @@
+<?xml version="1.0"?>
+<validation xref="Sandpit" rank="5" tags="telemac2d;gaia">
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <deco xref="default">
+      <data title="SANDPIT" author="M.Knaapen" contact="www.opentelemac.org" />
+   </deco>
+
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <action xref="vnv_scal"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_sandpit.cas"
+       title="Run Sandpit with coupled gaia telemac"
+       outrefs="gai_sandpit.slf"
+   />
+   <action xref="vnv_para"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_sandpit.cas"
+       title="Run Sandpit with coupled gaia telemac"
+   />
+
+   <action xref="vnv_bl8"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_sandpit_bl8.cas"
+       title="Run Sandpit with coupled gaia telemac"
+       outrefs="gai_sandpit_bl8.slf"
+   />
+   <action xref="vnv_bl8_para"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_sandpit_bl8.cas"
+       title="Run Sandpit with coupled gaia telemac"
+       outrefs="gai_sandpit_bl8.slf"
+   />
+
+   <action xref="vnv_bl9"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_sandpit_bl9.cas"
+       title="Run Sandpit with coupled gaia telemac"
+       outrefs="gai_sandpit_bl9.slf"
+   />
+   <action xref="vnv_bl9_para"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_sandpit_bl9.cas"
+       title="Run Sandpit with coupled gaia telemac"
+       outrefs="gai_sandpit_bl9.slf"
+   />
+
+
+
+
+   <cast xref="copy-mass-1" >
+     <python>
+from os import path, getcwd
+from shutil import copyfile
+if path.exists(path.join(getcwd(),'vnv_scal','gai_sandpit.slf') ):
+    copyfile(path.join(getcwd(),'vnv_scal','gai_sandpit.slf'),
+             path.join(getcwd(),'gai_sandpit.slf'))
+
+if path.exists(path.join(getcwd(),'vnv_bl8','gai_sandpit_bl8.slf') ):
+    copyfile(path.join(getcwd(),'vnv_bl8','gai_sandpit_bl8.slf'),
+             path.join(getcwd(),'gai_sandpit_bl8.slf'))
+if path.exists(path.join(getcwd(),'vnv_bl9','gai_sandpit_bl9.slf') ):
+    copyfile(path.join(getcwd(),'vnv_bl9','gai_sandpit_bl9.slf'),
+             path.join(getcwd(),'gai_sandpit_bl9.slf'))
+     </python>
+   </cast>
+
+ <action xref="vnv_modif" target="gai_sandpit.slf" code="exec"
+   do="run_selafin.py alter --Z*?=50. --Z? 'BOTTOM' gai_sandpit.slf ../../gai_sandpit_mod.slf"
+   title="test"
+ />
+ <action xref="vnv_modif_bl8" target="gai_sandpit_bl8.slf" code="exec"
+   do="run_selafin.py alter --Z*?=50. --Z? 'BOTTOM' gai_sandpit_bl8.slf ../../gai_sandpit_bl8mod.slf"
+   title="test"
+ />
+ <action xref="vnv_modif_bl9" target="gai_sandpit_bl9.slf" code="exec"
+   do="run_selafin.py alter --Z*?=50. --Z? 'BOTTOM' gai_sandpit_bl9.slf ../../gai_sandpit_bl9mod.slf"
+   title="test"
+ />
+
+<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+   <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_1 vars=":map" target="vnv_scal:GAIRES" />
+      <v_para_gai_1 vars=":map" target="vnv_para:GAIRES" />
+      <v_ref_gai_1 vars=":map" target="gai_ref_sandpit.slf" />
+      <v1 vars="mapdiff(v_scal_gai_1,v_ref_gai_1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v1,[1e-3])" />
+   </cast>
+   <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
+      <v2 vars="mapdiff(v_para_gai_1,v_ref_gai_1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v2,[1e-3])" />
+   </cast>
+   <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
+      <v3 vars="mapdiff(v_scal_gai_1,v_para_gai_1)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v3,[1e-4])" />
+   </cast>
+   <cast xref="ref-1-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_1 vars=":map" target="vnv_scal:T2DRES" />
+      <v_para_t2d_1 vars=":map" target="vnv_para:T2DRES" />
+      <v_ref_t2d_1 vars=":map" target="f2d_sandpit.slf" />
+      <v4 vars="mapdiff(v_scal_t2d_1,v_ref_t2d_1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v4,[1e-3])" />
+   </cast>
+   <cast xref="ref-2-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v5 vars="mapdiff(v_para_t2d_1,v_ref_t2d_1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v5,[1e-3])" />
+   </cast>
+   <cast xref="cas-parall-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v6 vars="mapdiff(v_scal_t2d_1,v_para_t2d_1)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v6,[1e-3])" />
+   </cast>
+
+   <cast xref="ref-bl8" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_bl8 vars=":map" target="vnv_bl8:GAIRES" />
+      <v_para_gai_bl8 vars=":map" target="vnv_bl8_para:GAIRES" />
+      <v_ref_gai_bl8 vars=":map" target="gai_ref_sandpit_bl8.slf" />
+      <v7 vars="mapdiff(v_scal_gai_bl8,v_ref_gai_bl8)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v7,[1e-3])" />
+   </cast>
+   <cast xref="ref-bl8-para" config="oneofall" time="[-1]" type="2d:">
+      <v8 vars="mapdiff(v_para_gai_bl8,v_ref_gai_bl8)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v8,[1e-3])" />
+   </cast>
+   <cast xref="cas-parall-bl8" config="oneofall" time="[-1]" type="2d:">
+      <v9 vars="mapdiff(v_scal_gai_bl8,v_para_gai_bl8,relative=True)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v9,[666])" />
+   </cast>
+   <cast xref="ref-bl8-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_bl8 vars=":map" target="vnv_bl8:T2DRES" />
+      <v_para_t2d_bl8 vars=":map" target="vnv_bl8_para:T2DRES" />
+      <v_ref_t2d_bl8 vars=":map" target="f2d_sandpit_bl8.slf" />
+      <v10 vars="mapdiff(v_scal_t2d_bl8,v_ref_t2d_bl8)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v10,[1e-3])" />
+   </cast>
+   <cast xref="ref-bl8-para-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v11 vars="mapdiff(v_para_t2d_bl8,v_ref_t2d_bl8)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v11,[1e-3])" />
+   </cast>
+   <cast xref="cas-parall-t2d-bl8" config="oneofall" time="[-1]" type="2d:">
+      <v12 vars="mapdiff(v_scal_t2d_bl8,v_para_t2d_bl8)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v12,[1e-3])" />
+   </cast>
+
+   <cast xref="ref-bl9" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_bl9 vars=":map" target="vnv_bl9:GAIRES" />
+      <v_para_gai_bl9 vars=":map" target="vnv_bl9_para:GAIRES" />
+      <v_ref_gai_bl9 vars=":map" target="gai_ref_sandpit_bl9.slf" />
+      <v13 vars="mapdiff(v_scal_gai_bl9,v_ref_gai_bl9)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v13,[1e-3])" />
+   </cast>
+   <cast xref="ref-bl9-para" config="oneofall" time="[-1]" type="2d:">
+      <v14 vars="mapdiff(v_para_gai_bl9,v_ref_gai_bl9)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v14,[1e-3])" />
+   </cast>
+   <cast xref="cas-parall-bl9" config="oneofall" time="[-1]" type="2d:">
+      <v15 vars="mapdiff(v_scal_gai_bl9,v_para_gai_bl9)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v15,[1e-4])" />
+   </cast>
+   <cast xref="ref-bl9-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_bl9 vars=":map" target="vnv_bl9:T2DRES" />
+      <v_para_t2d_bl9 vars=":map" target="vnv_bl9_para:T2DRES" />
+      <v_ref_t2d_bl9 vars=":map" target="f2d_sandpit_bl9.slf" />
+      <v16 vars="mapdiff(v_scal_t2d_bl9,v_ref_t2d_bl9)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v16,[1e-3])" />
+   </cast>
+   <cast xref="ref-bl9-para-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v17 vars="mapdiff(v_para_t2d_bl9,v_ref_t2d_bl9)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v17,[1e-3])" />
+   </cast>
+   <cast xref="cas-parall-t2d-bl9" config="oneofall" time="[-1]" type="2d:">
+      <v18 vars="mapdiff(v_scal_t2d_bl9,v_para_t2d_bl9)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v18,[1e-3])" />
+   </cast>
+<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-->
+   <cast xref="Data" type="1d:v-section" config="oneofall" >
+      <python>
+def scalxy(d0):
+   return [],[],10*d0.support-50,500*d0.values
+      </python>
+      <bedinit vars="BedInitial" target="experiment_data.csv" />
+      <v19 vars="scalxy(bedinit)" />
+      <bedmeas vars="BedMeasured" target="experiment_data.csv" />
+      <v20 vars="scalxy(bedmeas)" />
+   </cast>
+<!--  simulation results must be multiplied by 50 for a proper 1D-plot
+the experimental data also were multiplied by 50 with scalxy(d0)
+Because it seems that in the 1Dplot x and y are dependent in their size, no independent scaling up to the file size :-(
+-->
+
+
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+   <deco xref="figure"><look xlabel='location(m)' ylabel='Bed level (m)' title='Comparison of model and experiment morphology' legend.location='lower right' /></deco>
+   <deco xref="black"><look color="k" label='Initial bed' /></deco>
+   <deco xref="dots"><look color="b" marker='*' linestyle='None' label='Measured' /></deco>
+   <deco xref="red"><look color="r" label='Modelled ref-conc 4' /></deco>
+
+   <deco xref="grey"><look color="grey" label='Modelled Baillard' /></deco>
+   <deco xref="brown"><look color="brown" label='Modelled Dibajnia' /></deco>
+
+
+   <plot1d xref="img/Sandpit_2_profiles" type="1d:v-section" config="oneofall" size="(10;7)" deco="figure" >
+<!-- roi="(0;0)(80;-1)"-->
+
+      <layer vars="v19:line" target="Data:v19" deco="black" />
+      <layer vars="v20:line" target="Data:v20" deco="dots" />
+      <layer vars="bottom:line" extract="(50.0;0.5)(130.0;0.5)" target="gai_sandpit_mod.slf" time="[20]" deco="red" />
+      <layer vars="bottom:line" extract="(50.0;0.5)(130.0;0.5)" target="gai_sandpit_bl8mod.slf" time="[20]" deco="grey" />
+      <layer vars="bottom:line" extract="(50.0;0.5)(130.0;0.5)" target="gai_sandpit_bl9mod.slf" time="[20]" deco="brown" />
+   </plot1d>
+
+   <plot1d xref="img/extra_profiles" type="1d:v-section" config="oneofall" size="(10;7)" deco="figure" >
+      <layer vars="v19:line" target="Data:v19" deco="black" />
+      <layer vars="v20:line" target="Data:v20" deco="dots" />
+      <layer vars="bottom:line" extract="(50.0;0.5)(130.0;0.5)" target="gai_sandpit_bl9mod.slf" time="[20]" deco="brown" />
+   </plot1d>
+
+</validation>

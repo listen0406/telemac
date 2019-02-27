@@ -23,6 +23,7 @@
       USE TEL4DEL, ONLY : DEALLOC_TEL4DEL
       USE OILSPILL
       USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_GAIA, ONLY : NUM_ISUSP_ICLA,FLUDP,FLUDPT,FLUER
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -420,7 +421,7 @@
       CALL BIEF_DEALLOBJ(FLOPAR )
       CALL BIEF_DEALLOBJ(FLULIM )
       CALL BIEF_DEALLOBJ(SVIDE  )
-
+      CALL BIEF_DEALLOBJ(WCHU   )
       IF(S3D_SEDI) THEN
         CALL BIEF_DEALLOBJ(TRAV1  )
         DEALLOCATE(S3D_CONC)
@@ -562,6 +563,14 @@
       ! Resetting initial values of variables
       DEJA_MURD3D_POS = .FALSE.
       DEJALU_TRISOU = .FALSE.
+
+      ! Temporary
+      IF(.NOT.INCLUS(COUPLING,'GAIA  ')) THEN
+        CALL BIEF_DEALLOBJ(FLUDP)
+        CALL BIEF_DEALLOBJ(FLUDPT)
+        CALL BIEF_DEALLOBJ(FLUER)
+        DEALLOCATE(NUM_ISUSP_ICLA)
+      ENDIF
 !
 !=======================================================================
 !

@@ -605,6 +605,10 @@
 !
 !     SETTLING VELOCITY
 !
+      TYPE(BIEF_OBJ), TARGET :: WCHU
+!
+!     SETTLING VELOCITY FOR SEDI3D
+!
       TYPE(BIEF_OBJ), TARGET :: S3D_WCHU
 !
 !     THICKNESS OF SOLID FRACTION OF THE BED LAYER ( S3D_EPAI=DZ/(1+S3D_IVIDE), DZ BED LAYER THICKNESS )
@@ -1163,6 +1167,10 @@
 !     RANK OF SALINITY IN TRACERS
 !
       INTEGER IND_S
+!
+!     RANK OF SEDIMENTS IN TRACERS
+!
+      INTEGER IND_SED
 !
 !     NUMBER OF POINTS IN THE ELEMENT
 !
@@ -1788,6 +1796,10 @@
 !
       LOGICAL KEEP_LONLAT
 !
+!     TO CHANGE LATER
+!
+      LOGICAL CHARR_TEL, SUSP_TEL
+!
 !-----------------------------------------------------------------------
 ! (6) REALS
 !-----------------------------------------------------------------------
@@ -2057,7 +2069,6 @@
 !     THRESHOLD FOR VISCOSITY CORRECTION ON TIDAL FLATS
 !
       DOUBLE PRECISION S3D_HSED
-
 !
 !     COEFFICIENT TO CALIBRATE TIDAL RANGE
 !

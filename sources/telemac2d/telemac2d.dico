@@ -7778,6 +7778,24 @@ AIDE =
 AIDE1 =
 'Sisyphe parameter file in case of internal coupling'
 /
+NOM = 'FICHIER DES PARAMETRES DE GAIA'
+NOM1 = 'GAIA STEERING FILE'
+TYPE = STRING
+INDEX = 162
+TAILLE = 1
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'PAS DE MNEMO'
+RUBRIQUE =
+'COUPLAGE';'GAIA';''
+RUBRIQUE1 =
+'COUPLING';'GAIA';''
+NIVEAU = 1
+AIDE =
+'Fichier des parametres de Gaia en cas de couplage interne'
+AIDE1 =
+'Gaia parameter file in case of internal coupling'
+/
 NOM = 'PERIODE DE COUPLAGE POUR SISYPHE'
 NOM1 = 'COUPLING PERIOD FOR SISYPHE'
 TYPE = INTEGER

@@ -341,6 +341,7 @@
       USE DECLARATIONS_TELEMAC2D
       USE INTERFACE_TELEMAC2D, EX_TELEMAC2D => TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
+      USE INTERFACE_GAIA,    ONLY: GAIA_STEP
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE GRACESTOP
       USE FRICTION_DEF
@@ -389,7 +390,7 @@
 !
       LOGICAL INFOGS,INFOGT,YASMH
       LOGICAL CHARR_TEL,SUSP1,YAFLODEL,YAFLULIM,YAFLULIMEBE
-      LOGICAL YASMO,YASIS
+      LOGICAL YASMO,YASIS,YAGAI
 !
 !
 !-----------------------------------------------------------------------
@@ -936,8 +937,8 @@
 !
       IF(INCLUS(COUPLING,'KHIONE')) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORICE'
-        CALL BORICE( H,U,V,TN, AT,LT,DT, W1DEB,T8,
-     &    LIUBOR%I, NPTFR,NUMLIQ%I,KLOG,
+        CALL BORICE( H,U,V,TN,AT,LT,DT, W1DEB,T8,
+     &    LIUBOR%I,NPTFR,NUMLIQ%I,KLOG,
      &    MASK,MESH )
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORICE'
       ENDIF
@@ -982,7 +983,7 @@
 !
       IF(ITURB.EQ.6) THEN
         CALL SPALALLCL(NUBOR%R, LIMSA%I, LIUBOR%I,NPTFR,NUMIN,
-     &                 KDIR,KENT,KENTU, KADH, KLOG)
+     &                 KDIR, KENT, KENTU, KADH, KLOG)
       ENDIF
 !
 ! CALLS THE SYSTEM OF RESOLUTION FOR BOUNDARIES BY THE CHARACTERISTICS
@@ -1047,7 +1048,7 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CHARAC OPTION STRONG'
           CALL CHARAC(FNCAR , FTILD  , FTILD%N  , UCONV , VCONV,S,S,S,S,
      &                DT    , IFAMAS , IELM     , NPOIN , 1,1,1,
-     &                MSK   , BM1%X    , BM1%D , BM1%D , TB   ,
+     &                MSK   , BM1%X  , BM1%D    , BM1%D , TB   ,
      &                IT1%I , IT2%I  , IT2%I    ,IT3%I  , IT4%I , IT2%I,
      &                MESH  , MESH%NELEM        ,MESH%NELMAX    ,
      &                MESH%IKLE,MESH%SURDET,
@@ -1062,7 +1063,7 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CHARAC OPTION WEAK'
           CALL CHARAC(FNCAR2, FTILD2 , FTILD2%N , UCONV , VCONV,S,S,S,S,
      &                DT    , IFAMAS , IELM     , NPOIN , 1,1,1,
-     &                MSK   , BM1%X    , BM1%D , BM1%D , TB   ,
+     &                MSK   , BM1%X  , BM1%D    , BM1%D , TB   ,
      &                IT1%I , IT2%I  , IT2%I    ,IT3%I  , IT4%I , IT2%I,
      &                MESH  , MESH%NELEM        ,MESH%NELMAX    ,
      &                MESH%IKLE,MESH%SURDET,
@@ -1727,6 +1728,43 @@
 
 
 800   IF(PASS.EQ.1) RETURN
+!
+!=======================================================================
+!
+!     COUPLING WITH GAIA
+!
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+!
+        CALL CONFIG_CODE(6)
+!
+        SUSP1=GAI_CPL%SUSP
+!
+!=======================================================================
+!       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
+        CALL PRERES_TELEMAC2D()
+!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
+        IF(LEO)COMPLEO=COMPLEO-1
+!
+!       MANAGE COUPLING PERIOD CALLS
+!
+        YAGAI = .TRUE.
+!
+        IF(SUSP1.OR.(GAI_CPL%CHARR.AND.YAGAI))THEN
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, CHARRIAGE'
+          CALL GAIA_STEP(
+     &         LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
+     &         CF,CF,CF,CHESTR,CODE1,
+     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         ROEAU,GRAV,
+     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'FIN APPEL GAIA, CHARRIAGE'
+!
+        ENDIF
+!
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
 !
 !=======================================================================
 !                      WRITES OUT THE RESULTS

@@ -41,6 +41,7 @@
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
       USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ
       USE DECLARATIONS_KHIONE,  ONLY : ICE_FILES,MAXLU_ICE
+      USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
       USE METEO_KHIONE,         ONLY : POINT_METEO
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_WAQTEL
@@ -55,12 +56,13 @@
       CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
       CHARACTER(LEN=24), PARAMETER :: CODE4='WAQTEL                  '
       CHARACTER(LEN=24), PARAMETER :: CODE5='KHIONE                  '
+      CHARACTER(LEN=24), PARAMETER :: CODE6='GAIA                    '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
       CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
       CHARACTER(LEN=PATH_LEN) DUMMY
 !
-      INTEGER ITRAC
+      INTEGER IERR,ITRAC
       INTEGER, DIMENSION(:,:), TARGET, ALLOCATABLE :: CORRESP
 !
 !======================================================================
@@ -143,6 +145,39 @@
 !     MEMORY ORGANISATION
 !
       CALL POINT_SISYPHE
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     INITIALISES GAIA
+!
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+!
+        CALL PRINT_HEADER(CODE6,CODE1)
+!
+        CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,
+     &                   CODE1,DUMMY,DUMMY)
+!
+!-----------------------------------------------------------------------
+!
+!     ALGORITHMIC DIFFERENTIATION
+#if defined COMPAD
+      CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_GAIA
+#endif
+!
+!-----------------------------------------------------------------------
+!
+      CALL BIEF_OPEN_FILES(CODE6,GAI_FILES,MAXLU_GAI,PATH,NCAR,
+     &                     2,.FALSE.)
+!
+!     RESETS TELEMAC2D CONFIGURATION
+!
+      CALL CONFIG_CODE(1)
+!
+!     MEMORY ORGANISATION
+!
+      CALL POINT_GAIA
 !
       ENDIF
 !
@@ -323,6 +358,12 @@
         CALL CONFIG_CODE(2)
         CALL BIEF_CLOSE_FILES(SIS_FILES,MAXLU_SIS,.FALSE.)
         CALL DEALL_SISYPHE
+      ENDIF
+!
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+        CALL CONFIG_CODE(6)
+        CALL BIEF_CLOSE_FILES(GAI_FILES,MAXLU_GAI,.FALSE.)
+        CALL DEALL_GAIA
       ENDIF
 !
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN

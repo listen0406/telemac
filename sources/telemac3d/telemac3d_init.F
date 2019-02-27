@@ -19,10 +19,12 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_GAIA, ONLY:XMVS0,NSUSP_TEL,NSICLA,NUM_ISUSP_ICLA
       USE OILSPILL
       USE INTERFACE_TELEMAC3D, EX_TELEMAC3D => TELEMAC3D
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
+      USE INTERFACE_GAIA, ONLY: GAIA_INIT
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE DECLARATIONS_WAQTEL,ONLY: TAIR,WAQPROCESS,NEBU,RAYAED2
@@ -31,9 +33,6 @@
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_IMAX
       IMPLICIT NONE
-!
-!-----------------------------------------------------------------------
-!
 !
 !-----------------------------------------------------------------------
 !
@@ -591,10 +590,10 @@
 !
 ! COMPUTES (DELTA RHO)/RHO FOR THE INITIAL OUTPUT
 !
-!GA: DRSURR HAS BEEN MODIFIED TO ALLOW TWO SEDIMENT CLASSES
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DRSURR'
-      CALL DRSURR(DELTAR,TA,BETAC,T0AC,T3_01,RHO0,S3D_RHOS,DENLAW,
-     &            S3D_SEDI,NTRAC,IND_T,IND_S, S3D_MIXTE)
+      CALL DRSURR(DELTAR,TA,BETAC,T0AC,T3_01,RHO0,XMVS0,S3D_RHOS,DENLAW,
+     &            S3D_SEDI,NTRAC,IND_T,IND_S, IND_SED, NSUSP_TEL,
+     &            S3D_MIXTE,NUM_ISUSP_ICLA,NSICLA)
       IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
      &    (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
 !     ORDER: NUMBER OF THE PLANES FROM TOP TO BOTTOM
@@ -695,7 +694,7 @@
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCSA'
         CALL VISCSA(VISCVI,VISCNU,NU,
-     &              DNUVIH,DNUVIV,AK,EP,STRAIN)
+     & DNUVIH,DNUVIV,AK,EP,STRAIN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCSA'
       ENDIF
 
@@ -1127,15 +1126,42 @@
 #endif
 !
 !=======================================================================
-!     COUPLING WITH SISYPHE
+!     COUPLING WITH GAIA OR SISYPHE
 !=======================================================================
 !
-!     COUPLING WITH SISYPHE
 !     WRITES THE INITIAL CONDITIONS FOR U(Z=0), V(Z=0) AND H
 !
       IF(COUPLING.NE.' ') THEN
         WRITE(LU,*) 'TELEMAC3D COUPLED WITH: ',COUPLING
       ENDIF
+!
+!     COUPLING WITH GAIA
+!
+      IF(INCLUS(COUPLING,'GAIA   ')) THEN
+!
+!       U AND V WITH 2D STRUCTURE : BOTTOM VELOCITY AS A 2D VARIABLE
+        CALL CPSTVC(U2D,U)
+        CALL CPSTVC(V2D,V)
+!
+        CALL CONFIG_CODE(5)
+!       INPUT VARIABLES IN GAIA CANNOT BE HARDCODED
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL TO GAIA_INIT'
+        CALL GAIA_INIT(
+     &   GRAPRD,LISPRD,NIT,U2D,V2D,H,ZF,UETCAR,DELTAR,CF,RUGOF,CODE1,
+     &   U,V,AT,DT,CHARR_TEL,SUSP_TEL,
+     &   DIRMOY,HM0,TPR5,ORBVEL,.TRUE.,
+     &   RHO0,GRAV)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA_INIT'
+        CALL CONFIG_CODE(1)
+!
+!       RETRIEVES ORIGINAL U AND V STRUCTURE
+!
+        CALL CPSTVC(UN,U)
+        CALL CPSTVC(VN,V)
+!
+      ENDIF
+!
+!     COUPLING WITH SISYPHE
 !
       IF(INCLUS(COUPLING,'SISYPHE')) THEN
 !
@@ -1193,6 +1219,14 @@
 !        NOTE: moved settling calculation to after CLSEDI since
 !        soulsby floc requires bed shear stress
 !
+      IF(NSUSP_TEL.GT.0) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE COMPUTE_SETTLING_VEL'
+        CALL COMPUTE_SETTLING_VEL(WCHU,U,V,W,H,RUGOF,LISRUF,
+     &  T3_01,T3_02,T3_03,SVIDE,MESH3D,IELM3,NPOIN2,NPOIN3,
+     &  NPLAN,NTRAC,MSK,MASKEL,UETCAR,TA,HN)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE COMPUTE_SETTLING_VEL'
+      ENDIF
+!
       IF(S3D_SEDI) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VITCHU'
         CALL VITCHU(S3D_WCHU,S3D_WCHU0,U,V,
@@ -1217,13 +1251,13 @@
 !       THEN NUMBER OF THE 2D NODES
         DO I=1,NPOIN2
 !         K=1
-!          THICK4AED2%R(1+(I-1)*NPLAN) = (Z(I+(NPLAN-1)*NPOIN2)
-!     &                                -  Z(I+(NPLAN-2)*NPOIN2))*0.5D0
+!         THICK4AED2%R(1+(I-1)*NPLAN) = (Z(I+(NPLAN-1)*NPOIN2)
+!    &                                - Z(I+(NPLAN-2)*NPOIN2))*0.5D0
           THICK4AED2%R(1+(I-1)*NPLAN) = (Z(I+NPOIN3-NPOIN2)
-     &                                -  Z(I+NPOIN3-2*NPOIN2))*0.5D0
+     &                                - Z(I+NPOIN3-2*NPOIN2))*0.5D0
           DO K=2,NPLAN-1
             THICK4AED2%R(K+(I-1)*NPLAN) = (Z(I+(NPLAN-K+1)*NPOIN2)
-     &                                  -  Z(I+(NPLAN-K-1)*NPOIN2))/2.D0
+     &                                  - Z(I+(NPLAN-K-1)*NPOIN2))/2.D0
           ENDDO
 !         K=NPLAN
           THICK4AED2%R(I*NPLAN) = (Z(I+NPOIN2)-Z(I))*0.5D0

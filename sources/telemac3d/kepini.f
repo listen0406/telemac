@@ -49,6 +49,7 @@
 !| ZF             |-->| ELEVATION OF BOTTOM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_TELEMAC3D, EX_KEPINI => KEPINI
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !

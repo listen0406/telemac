@@ -164,6 +164,9 @@
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
       CHARACTER(LEN=PATH_LEN) NOM_CAS,NOM_DIC
+      CHARACTER(LEN=PATH_LEN) DUMMY
+      CHARACTER(LEN=PATH_LEN) MOTCAR_GAIA(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) FILE_DESC_GAIA(4,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -289,7 +292,7 @@
 !
 !     ANALYSIS OF 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(T2D_FILES,   MAXLU_T2D,FILE_DESC, 300)
+      CALL READ_SUBMIT(T2D_FILES, MAXLU_T2D, FILE_DESC, 300)
 !
 !-----------------------------------------------------------------------
 !
@@ -692,6 +695,13 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+      ENDIF
+!
+      IND_SED = 0
+      IF( INCLUS(COUPLING,'GAIA') ) THEN
+        DUMMY = ' '
+        CALL LECDON_TELEMAC2D_GAIA(MOTCAR_GAIA,FILE_DESC_GAIA,PATH,
+     &                             NCAR,DUMMY,DUMMY)
       ENDIF
 !
 !     LOCATING TRACERS OF IMPORTANCE TO TELEMAC-2D

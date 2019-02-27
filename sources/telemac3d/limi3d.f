@@ -47,6 +47,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
 !

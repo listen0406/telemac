@@ -1,0 +1,32 @@
+/-----------------------------------------------------------------------
+/     PARAMETER FILES FOR GAIA
+/-----------------------------------------------------------------------
+BOUNDARY CONDITIONS FILE = geo_hippodrome.cli
+GEOMETRY FILE            = geo_hippodrome.slf
+RESULTS FILE             = gai_gaia0_ef.slf
+/-----------------------------------------------------------------------
+/ PARAMETERS FOR OUTPUTS
+/-----------------------------------------------------------------------
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,E,H,B,M,TOB,1A*,*ES'
+MASS-BALANCE                    = OUI
+/-----------------------------------------------------------------------
+/ NUMERICAL PARAMETERS
+/-----------------------------------------------------------------------
+FINITE VOLUMES                          = NON
+TIDAL FLATS                             = OUI
+OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
+/-----------------------------------------------------------------------
+/ PARAMETRES PHYSIQUES
+/-----------------------------------------------------------------------
+TYPE OF SEDIMENT                         = NCO
+SEDIMENT DENSITY                         = 2650.
+BED LOAD FOR ALL SANDS                   = OUI
+SUSPENSION FOR ALL SANDS                 = NO
+BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 5
+SETTLING VELOCITIES                      = -9
+SHIELDS PARAMETERS                       = -9
+SEDIMENT DIAMETERS                       = 0.0002
+NON COHESIVE BED POROSITY                = 0.4
+FORMULA FOR SLOPE EFFECT                 = 0
+FORMULA FOR DEVIATION                    = 0
+SEDIMENT SLIDE                           = NON

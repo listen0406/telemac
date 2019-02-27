@@ -2,8 +2,9 @@
                      SUBROUTINE DRSURR
 !                    *****************
 !
-     & (DELTAR, TA, BETAC,T0AC,RHO,RHO0,S3D_RHOS,DENLAW,S3D_SEDI,NTRAC,
-     &  IND_T,IND_S, S3D_MIXTE)
+     & (DELTAR,TA,BETAC,T0AC,RHO,RHO0,XMVS0,S3D_RHOS,DENLAW,S3D_SEDI,
+     &  NTRAC,IND_T,IND_S,IND_SED,NSUSP_TEL,S3D_MIXTE,
+     &  NUM_ISUSP_ICLA,NSICLA)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P3                                   21/08/2010
@@ -54,15 +55,18 @@
 !| DELTAR         |<->| (RHO-RHO0)/RHO0
 !| DENLAW         |-->| CHOICE OF DENSITY LAW (SEE ABOVE)
 !| IND_S          |-->| INDEX FOR SALINITY
+!| IND_SED        |-->| INDEX FOR SEDIMENT
 !| IND_T          |-->| INDEX FOR TEMPERATURE
+!| NSUSP_TEL      |-->| NUMBER OF SEDIMENTS IN SUSPENSION
 !| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
 !| RHO            |<->| WATER DENSITY
 !| RHO0           |-->| AVERAGE WATER DENSITY IN THE DOMAIN
 !| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| S3D_RHOS       |-->| SEDIMENT DENSITY
+!| S3D_RHOS       |-->| SEDIMENT DENSITY FOR SEDI3D
 !| S3D_SEDI       |-->| IF YES, THERE IS SEDIMENT
 !| T0AC           |-->| REFERENCE CONCENTRATION OF TRACERS
 !| TA             |-->| TRACERS
+!| XMVS           |-->| SEDIMENT DENSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -73,16 +77,19 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NTRAC, DENLAW,IND_T,IND_S
-      DOUBLE PRECISION, INTENT(IN)  :: RHO0,S3D_RHOS
+      INTEGER, INTENT(IN)           :: IND_SED,NSUSP_TEL
+      INTEGER, INTENT(IN)           :: NSICLA
+      DOUBLE PRECISION, INTENT(IN)  :: RHO0,XMVS0(NSICLA),S3D_RHOS
       DOUBLE PRECISION, INTENT(IN)  :: BETAC(NTRAC), T0AC(NTRAC)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: DELTAR
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
       TYPE(BIEF_OBJ), INTENT(INOUT) :: RHO
       LOGICAL, INTENT(IN)           :: S3D_SEDI, S3D_MIXTE
+      INTEGER, INTENT(IN)           :: NUM_ISUSP_ICLA(NSICLA)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ITRAC,NTRACM1
+      INTEGER ITRAC,NTRACM1,ISUSP,ICLA
 !
 !***********************************************************************
 !
@@ -151,7 +158,9 @@
 !
         CALL OS( 'X=0     ' , X=DELTAR )
 !
-        IF(S3D_SEDI) THEN
+        IF(NSUSP_TEL.GT.0) THEN
+          NTRACM1=NTRAC-NSUSP_TEL
+        ELSEIF(S3D_SEDI) THEN
           IF(S3D_MIXTE) THEN
             NTRACM1=NTRAC-2
           ELSE
@@ -164,7 +173,7 @@
         IF(NTRACM1.GT.0) THEN
           DO ITRAC = 1,NTRACM1
             CALL OS('X=X+CY  ',X=DELTAR,Y=TA%ADR(ITRAC)%P,
-     &                         Z=TA%ADR(ITRAC)%P, C=-BETAC(ITRAC) )
+     &                         C=-BETAC(ITRAC) )
             CALL OS('X=X+C   ',X=DELTAR,
      &                         C=T0AC(ITRAC)*BETAC(ITRAC))
           ENDDO
@@ -193,7 +202,14 @@
 !     SEDIMENT (SEDIMENT MUST BE THE LAST TRACER, HENCE NUMBER NTRAC)
 !     ADDS UP THE SEDIMENT EFFECT
 !
-      IF(S3D_SEDI) THEN
+      IF(NSUSP_TEL.GT.0) THEN
+        DO ITRAC = IND_SED,IND_SED+NSUSP_TEL-1
+          ISUSP=ITRAC-IND_SED+1
+          ICLA=NUM_ISUSP_ICLA(ISUSP)
+          CALL OS('X=X+CY  ',X=DELTAR,Y=TA%ADR(ITRAC)%P,
+     &             C=(XMVS0(ICLA)-RHO0)/(RHO0*XMVS0(ICLA)))
+        ENDDO
+      ELSEIF(S3D_SEDI) THEN
         IF(S3D_MIXTE) THEN
           CALL OS('X=X+CY  ',X=DELTAR,Y=TA%ADR(NTRAC-1)%P,
      &                       C=(S3D_RHOS-RHO0)/(RHO0*S3D_RHOS))

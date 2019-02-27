@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<validation xref="case" rank="3" tags="telemac2d;gaia">
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="Mud conservation T2D+GAI" author="" contact="www.opentelemac.org" />
+   </deco>
+   <deco xref="vect">
+      <look colour="jet.xml" />
+   </deco>
+   <deco xref="line">
+      <look colour="k" />
+   </deco>
+
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <action xref="vnv_mud_cons_scalar"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_mud_cons.cas"
+       title="Mud conservation T2D+GAI scalar mode"
+   />
+   <!-- Using direct solveur and options that are not available in parallel -->
+<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_1 vars=":map" target="vnv_mud_cons_scalar:GAIRES" />
+      <v_ref_gai_1 vars=":map" target="gai_ref_mud_cons-t2d.slf" />
+      <v1 vars="mapdiff(v_scal_gai_1,v_ref_gai_1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v1,[1e-3])" />
+   </cast>
+   <cast xref="ref-1-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_1 vars=":map" target="vnv_mud_cons_scalar:T2DRES" />
+      <v_ref_t2d_1 vars=":map" target="f2d_mud_cons-t2d.slf" />
+      <v4 vars="mapdiff(v_scal_t2d_1,v_ref_t2d_1)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v4,[1e-3])" />
+   </cast>
+
+</validation>
