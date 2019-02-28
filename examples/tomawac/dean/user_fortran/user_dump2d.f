@@ -43,7 +43,7 @@
 !     ------------------------------- KMOYEN AND QMOUT1
 !
       IF(SORLEO(17)) THEN
-        CALL KMOYEN(SPRIVE%R,SXK%R,SF%R,SFR%R,SDFR%R,TAILF,NF,NPLAN,
+        CALL KMOYEN(SPRIVE%R,SXK%R,SF%R,NF,NPLAN,
      &              NPOIN2,AUX1,AUX2,AUX3)
       ENDIF
 !
