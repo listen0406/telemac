@@ -2,7 +2,7 @@
                      SUBROUTINE MARUTI
 !                    *****************
 !
-     &(NMAR,FMTMAR,NBOR,NPTFR)
+     &(NMAR,FMTMAR)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                  21/06/2011
@@ -52,13 +52,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NMAR, NPTFR
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
+      INTEGER, INTENT(IN)             :: NMAR
       CHARACTER(LEN=8), INTENT(IN)    :: FMTMAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CALL USER_TIDE(NMAR,FMTMAR,NBOR,NPTFR)
+      CALL USER_TIDE(NMAR,FMTMAR)
 !
 !-----------------------------------------------------------------------
 !

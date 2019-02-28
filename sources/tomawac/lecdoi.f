@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(F1,NAME1,MODE1, F2,NAME2,MODE2,F3,NAME3,MODE3,
-     & NPOIN2,NDON,FFORMAT,NBOR,NPTFR,AT,TV1,TV2,
+     & NPOIN2,NDON,FFORMAT,AT,TV1,TV2,
      & F11,F12,F21,F22,F31,F32,INDIC,CHDON,NVAR,TEXTE,
      & TROUVE,UNITIME,PHASTIME)
 !
@@ -81,10 +81,8 @@
 !| NAME1          |-->| NAME OF FIRST VARIABLE
 !| NAME2          |-->| NAME OF SECOND VARIABLE
 !| NAME3          |-->| NAME OF THIRD VARIABLE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NDON           |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NVAR           |<--| NUMBER OF VARIABLES READ
 !| PHASTIME       |-->| TIME SHIFT IN FILE
 !| TEXTE          |<->| NAMES OF VARIABLES IN SERAFIN FILE
@@ -104,10 +102,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NDON,NPOIN2,NPTFR,INDIC
+      INTEGER, INTENT(IN)             :: NDON,NPOIN2,INDIC
       INTEGER, INTENT(IN)             :: MODE1,MODE2,MODE3
       INTEGER, INTENT(INOUT)          :: NVAR
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,*)
       DOUBLE PRECISION, INTENT(INOUT) :: F1(NPOIN2),F2(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: F3(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: F11(NPOIN2),F12(NPOIN2)
@@ -283,18 +280,18 @@
           TROUVE(1)=.TRUE.
           TROUVE(2)=.TRUE.
           NVAR=2
-          CALL COUUTI(NDON,FFORMAT,NBOR,NPTFR)
+          CALL COUUTI(NDON,FFORMAT)
         ELSEIF(CHDON(1:1).EQ.'V') THEN
 !         READS A WIND FIELD
           TROUVE(1)=.TRUE.
           TROUVE(2)=.TRUE.
           NVAR=2
-          CALL VENUTI(NDON,FFORMAT,NBOR,NPTFR)
+          CALL VENUTI(NDON,FFORMAT)
         ELSEIF(CHDON(1:1).EQ.'H') THEN
 !         READS A DEPTH FIELD
           TROUVE(3)=.TRUE.
           NVAR=1
-          CALL MARUTI(NDON,FFORMAT,NBOR,NPTFR)
+          CALL MARUTI(NDON,FFORMAT)
         ELSE
           WRITE(LU,*) 'UNKNOWN DATA TYPE'
           CALL PLANTE(1)

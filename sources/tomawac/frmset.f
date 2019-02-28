@@ -2,7 +2,8 @@
                         SUBROUTINE FRMSET
 !                       *****************
 !
-     &( NEIGB , NPOIN2, MAXNSP, NELEM2,
+!     &( NEIGB , NPOIN2, MAXNSP, NELEM2,
+     &( NEIGB , NPOIN2, NELEM2,
      &  IKLE  , RK    , RX    , RY    , RXX   , RYY )
 !
 !***********************************************************************
@@ -34,7 +35,7 @@
       USE DECLARATIONS_TOMAWAC, ONLY : ILM_POIN,CLM,KACC,NB_C,SUR_P,
      &                                 STACK,STACK2,ALREADY_POM,
      &                                 MINDIST, DEJA_FRMSET,
-     &                                 X, Y, NB_CLOSE 
+     &                                 X, Y, NB_CLOSE, MAXNSP 
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_FRMSET => FRMSET
       IMPLICIT NONE
@@ -42,7 +43,8 @@
 
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER,INTENT(IN)            :: NPOIN2, MAXNSP, NELEM2
+!      INTEGER,INTENT(IN)            :: NPOIN2, MAXNSP, NELEM2
+      INTEGER,INTENT(IN)            :: NPOIN2, NELEM2
       INTEGER,INTENT(INOUT)         :: NEIGB(NPOIN2,MAXNSP)
       INTEGER,INTENT(IN)            :: IKLE(NELEM2,3)
       DOUBLE PRECISION,INTENT(INOUT):: RK(MAXNSP,NPOIN2)

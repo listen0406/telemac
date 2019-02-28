@@ -3,7 +3,7 @@
 !                    *****************
 !     
      &     (F1,NAME1,MODE1, F2,NAME2,MODE2,F3,NAME3,MODE3,
-     &     NPOIN,NDON,FFORMAT,NBOR,NPTFR,AT,TV1,TV2,
+     &     NPOIN,NDON,FFORMAT,AT,TV1,TV2,
      &     F11,F12,F21,F22,F31,F32,INDIC,CHDON,NVAR,TEXTE,
      &     TROUVE,UNITIME,PHASTIME)
 !     
@@ -65,10 +65,8 @@
 !     | NAME1          |-->| NAME OF FIRST VARIABLE
 !     | NAME2          |-->| NAME OF SECOND VARIABLE
 !     | NAME3          |-->| NAME OF THIRD VARIABLE
-!     | NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !     | NDON           |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
 !     | NPOIN          |-->| NUMBER OF POINTS IN 2D MESH
-!     | NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !     | NVAR           |-->| NUMBER OF VARIABLES TO BE READ
 !     | PHASTIME       |-->| TIME SHIFT IN FILE
 !     | TV1            |<->| TIME T1 IN THE DATA FILE
@@ -88,10 +86,9 @@
 !     
 !     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !     
-      INTEGER, INTENT(IN)             :: NDON,NPOIN,NPTFR,INDIC
+      INTEGER, INTENT(IN)             :: NDON,NPOIN,INDIC
       INTEGER, INTENT(INOUT)          :: NVAR
       INTEGER, INTENT(IN)             :: MODE1,MODE2,MODE3
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,*)
       DOUBLE PRECISION, INTENT(INOUT) :: F1(NPOIN),F2(NPOIN),F3(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: F11(NPOIN),F21(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: F12(NPOIN),F22(NPOIN)
@@ -253,16 +250,16 @@
             TROUVE(1)=.TRUE.
             TROUVE(2)=.TRUE.
             COUUT=.TRUE.
-            CALL COUUTI(NDON,FFORMAT,NBOR,NPTFR)
+            CALL COUUTI(NDON,FFORMAT)
           ELSEIF(CHDON(1:1).EQ.'V'.OR.CHDON(1:1).EQ.'W') THEN
             TROUVE(1)=.TRUE.
             TROUVE(2)=.TRUE.
             VENUT=.TRUE.
-            CALL VENUTI(NDON,FFORMAT,NBOR,NPTFR)
+            CALL VENUTI(NDON,FFORMAT)
           ELSEIF(CHDON(1:1).EQ.'H') THEN
             TROUVE(3)=.TRUE.
             MARUT=.TRUE.
-            CALL MARUTI(NDON,FFORMAT,NBOR,NPTFR)
+            CALL MARUTI(NDON,FFORMAT)
           ENDIF
 !     
         ELSE

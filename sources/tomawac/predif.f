@@ -2,10 +2,9 @@
                         SUBROUTINE PREDIF
 !                       *****************
 !
-     &(CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   ,
-     & XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NPLAN ,
-     & NF    , COURAN, F     , NBOR  , NPTFR , RX    , RY    ,
-     & RXX   , RYY   , NEIGB , MAXNSP)
+     &(CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   , XK    ,
+     & CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NPLAN , NF    ,
+     & COURAN, F     , RX    , RY    , RXX   , RYY   , NEIGB )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   25/06/2012
@@ -50,15 +49,12 @@
 !| IKLE2          |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
 !|                |   | OF THE 2D MESH
 !| ITR01          |<->| WORK TABLE
-!| MAXNSP         |-->| CONSTANT FOR MESHFREE TECHNIQUE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NEIGB          |-->| NEIGHBOUR POINTS FOR MESHFREE METHOD
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPOIN3         |-->| NPOIN2*NPLAN
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| RX             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
 !| RXX            |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
 !| RY             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
@@ -74,8 +70,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, STETA, SCT, DT, DEPTH,
-     &                       MESH3D, MESH  ,SSHP1, SSHZ, TB, IELM3, ISUB
+      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, STETA, SCT, DT, DEPTH, 
+     &             MESH3D, MESH  ,SSHP1, SSHZ, TB, IELM3, ISUB, MAXNSP
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_PREDIF => PREDIF
       IMPLICIT NONE
@@ -83,8 +79,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NPLAN,NF,NPTFR
-      INTEGER,INTENT(IN)    :: NBOR(NPTFR), MAXNSP
+      INTEGER,INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NPLAN,NF
       INTEGER,INTENT(IN)    :: IKLE2(NELEM2,3)
       INTEGER,INTENT(IN)    :: NEIGB(NPOIN2,MAXNSP)
       INTEGER,INTENT(INOUT) :: IFABOR(NELEM2,7)
@@ -124,7 +119,7 @@
 !
           CALL DIFFRAC
      &  (CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NPLAN, IFF, NF,
-     &   F, NBOR, NPTFR, RX, RY, RXX, RYY, NEIGB, MAXNSP)
+     &   F, RX, RY, RXX, RYY, NEIGB)
 !
           DO IEL=1,NELEM2
             I1=IKLE2(IEL,1)

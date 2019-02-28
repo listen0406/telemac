@@ -3,8 +3,7 @@
 !                       ******************
 !
      &( CX    , CY    , CT    , XK    , CG    , NPOIN2, NPLAN ,
-     &  IFF   , NF    , F     , NBOR  , NPTFR , RX    , RY    ,
-     &  RXX   , RYY   , NEIGB , MAXNSP)
+     &  IFF   , NF    , F     , RX    , RY    , RXX   , RYY   , NEIGB )
 !
 !***********************************************************************
 ! TOMAWAC   V7P0                                   25/06/2012
@@ -77,11 +76,11 @@
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,ST1,ST0,IELM2,SA,MESH,
-     &    FREQ  , COSTET, SINTET,  DFREQ, SPHE, PROINF,  
+     &     FREQ  , COSTET, SINTET,  DFREQ, SPHE, PROINF, NBOR, NPTFR,  
      &                                 SCCG,SDELTA,SXKONPT,SDDX,SDDY,
      &                                 SQRDELTA,SQRCCG,FRDK,FRDA,SCDA,
      &     L_DELTA,DEJA_DIFFRAC,
-     &     OPTDER, FLTDIF, DIFFRA, NB_CLOSE, F2DIFM, AMPLI, DIV 
+     &     OPTDER, FLTDIF, DIFFRA, NB_CLOSE, F2DIFM, AMPLI, DIV , MAXNSP
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_DIFFRAC => DIFFRAC
@@ -90,9 +89,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NF,NPLAN,NPOIN2,NPTFR,IFF,MAXNSP
+      INTEGER, INTENT(IN) :: NF,NPLAN,NPOIN2,IFF
       INTEGER, INTENT(IN) :: NEIGB(NPOIN2,MAXNSP)
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NPLAN)

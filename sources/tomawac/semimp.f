@@ -2,11 +2,10 @@
                      SUBROUTINE SEMIMP
 !                    *****************
 !
-     & (F     ,CF    , XK   , NBOR , NPTFR , NF    ,NPLAN,
-     &  NPOIN2,IANGNL, TSTOT, TSDER, TOLD  , TNEW  ,VARIAN,
-     &  FMOY  ,XKMOY , USNEW, Z0NEW, TWNEW , TAUX1 ,TAUX2 ,
-     &  TAUX3 , TAUX4, TAUX5 , TAUX6 ,TAUX7, MDIA,  IANMDI,
-     &  COEMDI, LIFBOR, FBOR)
+     & (F     ,CF    , XK   , NF    , NPLAN, NPOIN2, IANGNL,
+     &  TSTOT, TSDER, TOLD  , TNEW , VARIAN, FMOY  , XKMOY ,
+     &  USNEW, Z0NEW, TWNEW , TAUX1 ,TAUX2 , TAUX3 , TAUX4,
+     &  TAUX5 , TAUX6 ,TAUX7, MDIA,  IANMDI, COEMDI, FBOR)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3
@@ -99,7 +98,6 @@
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| IANGNL         |-->| ANGULAR INDICES TABLE
 !| IANMDI         |-->| ANGULAR INDICES TABLE FOR MDIA
-!| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
 !| MDIA           |-->| NUMBER OF CONFIGURATIONS FOR MDIA METHOD
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NF             |-->| NUMBER OF FREQUENCIES
@@ -135,7 +133,7 @@
      &  LUVEF,  LUVEB, NAMVEF, NAMVEB, FMTVEB, FMTVEF, 
      &  SBREK,  XDTBRK, NDTBRK, STRIA, PROINF, DF_LIM, LIMIT,
      &  VEGETATION, CBAJ, SDSCU,FREQ, DFREQ, DEPTH,
-     &  TETA, TAILF, RAISF,
+     &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
      &  TAUWAV,USOLD ,TWOLD ,Z0OLD, AT ,DTSI, INDIV, NVWIN
 ! FROM DECLARATION_TOMAWAC :
@@ -186,8 +184,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPOIN2,NPLAN,NF,NPTFR
-      INTEGER, INTENT(IN) :: NBOR(NPTFR)   , IANGNL(*)
+      INTEGER, INTENT(IN) :: NPOIN2,NPLAN,NF, IANGNL(*)
       DOUBLE PRECISION, INTENT(INOUT) :: USNEW(NPOIN2),  Z0NEW(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: VARIAN(NPOIN2), FMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: XKMOY(NPOIN2),  TWNEW(NPOIN2)
@@ -205,7 +202,6 @@
 !....MDIA method declarations
       INTEGER, INTENT(IN) :: MDIA, IANMDI(*)
       DOUBLE PRECISION, INTENT(IN) ::  COEMDI(*)
-      INTEGER, INTENT(IN)            :: LIFBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)   :: FBOR(NPTFR,NPLAN,NF)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -322,7 +318,7 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUDON'
             CALL NOUDON(UV,NAMEWX,2, VV,NAMEWY,2,
      &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
-     &                  NPOIN2, NVENT,FMTVEN,NBOR,NPTFR,TFIN,TV1,TV2,
+     &                  NPOIN2, NVENT,FMTVEN,TFIN,TV1,TV2,
      &                  UV1,UV2,VV1,VV2,VV1,VV2,INDIV,
      &                  'WIND   ',NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'

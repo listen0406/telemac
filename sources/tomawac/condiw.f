@@ -121,7 +121,7 @@
 !         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
 !
           CALL LECDOI(UC,NAMEU,2,VC,NAMEV,2,DEPTH,NAMEH,1,
-     &                NPOIN2, LUCOB, FMTCOB, NBOR, NPTFR,AT,TC1,TC2,
+     &                NPOIN2, LUCOB, FMTCOB, AT,TC1,TC2,
      &                UC1,UC2,VC1,VC2,ZM1,ZM2,
      &                INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
@@ -138,7 +138,7 @@
 !         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
 !
           CALL LECDOI(UC,NAMEU,2,VC,NAMEV, 2, DEPTH,NAMEH,1,
-     &                NPOIN2, LUCOF, FMTCOF, NBOR, NPTFR,AT,TC1,TC2,
+     &                NPOIN2, LUCOF, FMTCOF, AT,TC1,TC2,
      &                UC1,UC2,VC1,VC2, ZM1,ZM2,
      &                INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
@@ -172,7 +172,7 @@
             FFORMAT=FMTMAB
           ENDIF
           CALL LECDOI(UC, NAMEU,0, VC, NAMEV, 0, DEPTH,NAMEH,2,
-     &                NPOIN2, UL, FFORMAT, NBOR, NPTFR,AT, TM1, TM2,
+     &                NPOIN2, UL, FFORMAT, AT, TM1, TM2,
      &                UC1, UC2, VC1, VC2,ZM1, ZM2,
      &                INDIM, 'HAUTEUR', NVHMA, TEXMAB,TROUVE,
      &                UNITMAB,PHASMAB)
@@ -203,9 +203,9 @@
             FFORMAT=FMTCOB
           ENDIF
 !     HERE DEPTH POSSIBLY READ AS THIRD VARIABLE
-          CALL LECDON(UC,NAMEU,2,VC,NAMEV,2,DEPTH,NAMEH,1,
-     &                NPOIN2, UL, FFORMAT, NBOR, NPTFR,
-     &                INDIC, 'COURANT', TEXCOB, TROUVE)
+          CALL LECDON(UC, NAMEU, 2, VC, NAMEV, 2, DEPTH, NAMEH, 1, 
+     &         NPOIN2, UL, FFORMAT, INDIC, 'COURANT', TEXCOB,
+     &         TROUVE)
         ENDIF
         CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
       ENDIF
@@ -241,13 +241,13 @@
             CALL LECDON(UV, NAMEWX,2,
      &                  VV, NAMEWY,2,
      &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
-     &                  NPOIN2,UL, FFORMAT, NBOR, NPTFR,
+     &                  NPOIN2,UL, FFORMAT,
      &                  INDIV,'WIND   ',TEXVEB,TROUVE)
           ELSE
             CALL LECDOI(UV, NAMEWX,2,
      &                  VV, NAMEWY,2,
      &                  VV, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
-     &                  NPOIN2, UL, FFORMAT, NBOR, NPTFR,
+     &                  NPOIN2, UL, FFORMAT, 
      &                  AT,TV1,TV2, UV1, UV2, VV1, VV2,
      &                  VV1, VV2, INDIV, 'VENT   ', NVWIN, TEXVEB,
      &                  TROUVE, UNITVEB, PHASVEB)

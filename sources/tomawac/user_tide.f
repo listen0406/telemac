@@ -2,7 +2,7 @@
                      SUBROUTINE USER_TIDE
 !                    ********************
 !
-     &(NMAR,FMTMAR,NBOR,NPTFR)
+     &(NMAR,FMTMAR)
 !
 !***********************************************************************
 ! TOMAWAC
@@ -35,15 +35,14 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TOMAWAC, ONLY :   NPOIN2, X, Y, DDC, AT,
-     &                ZM1, ZM2, TM1, TM2
+     &                ZM1, ZM2, TM1, TM2, NBOR, NPTFR
       USE INTERFACE_TOMAWAC, EX_USER_TIDE=> USER_TIDE
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NMAR, NPTFR
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
+      INTEGER, INTENT(IN)             :: NMAR
       CHARACTER(LEN=8), INTENT(IN)    :: FMTMAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

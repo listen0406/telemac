@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(F1,NAME1,MODE1,F2,NAME2,MODE2, F3,NAME3,MODE3,
-     & NPOIN2,NDON,FFORMAT,NBOR,NPTFR,INDIC,CHDON,TEXTE,TROUVE)
+     & NPOIN2,NDON,FFORMAT,INDIC,CHDON,TEXTE,TROUVE)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   21/06/2011
@@ -64,10 +64,8 @@
 !| NAME1          |-->| NAME OF FIRST VARIABLE
 !| NAME2          |-->| NAME OF SECOND VARIABLE
 !| NAME3          |-->| NAME OF THIRD VARIABLE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NDON           |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| TEXTE          |<->| NAME OF VARIABLES IN THE SERAFIN FILE
 !| TROUVE         |<->| 3 LOGICAL, WILL SAY IF VARIABLES HAVE BEEN FOUND
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
@@ -83,9 +81,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NDON,NPOIN2,NPTFR,INDIC
+      INTEGER, INTENT(IN)             :: NDON,NPOIN2,INDIC
       INTEGER, INTENT(IN)             :: MODE1,MODE2,MODE3
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,*)
       DOUBLE PRECISION, INTENT(INOUT) :: F1(NPOIN2),F2(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: F3(NPOIN2)
       CHARACTER(LEN=8), INTENT(IN)    :: FFORMAT
@@ -202,10 +199,10 @@
 !
         IF(CHDON(1:1).EQ.'C') THEN
 !         READS A CURRENT FIELD
-          CALL COUUTI(NDON,FFORMAT,NBOR,NPTFR)
+          CALL COUUTI(NDON,FFORMAT)
         ELSEIF(CHDON(1:1).EQ.'W') THEN
 !         READS A WIND FIELD
-          CALL VENUTI(NDON,FFORMAT,NBOR,NPTFR)
+          CALL VENUTI(NDON,FFORMAT)
         ELSE
           WRITE(LU,*) 'UNKNOWN DATA TYPE'
           CALL PLANTE(1)

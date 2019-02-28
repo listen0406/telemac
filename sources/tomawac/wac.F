@@ -352,8 +352,8 @@
           CALL PREDIF
      & ( STSDER, STSTOT, IKLE2, IBOR,   ELT,    ETA,
      &   XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2, NPLAN,
-     &   NF, COURAN.OR.PART.EQ.WAC_CPL_RUN, F,    NBOR,
-     &   NPTFR, RX, RY,     RXX,    RYY,    NEIGB, MAXNSP)
+     &   NF, COURAN.OR.PART.EQ.WAC_CPL_RUN, F,   
+     &   RX, RY,     RXX,    RYY,    NEIGB)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREDIF'
         ENDIF
       ENDIF
@@ -401,10 +401,10 @@
       IF(TSOU) THEN
         CALL IMPR(LISPRD,LT,AT,NSITS,4)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SEMIMP'
-        CALL SEMIMP( F,    CF,     XK, NBOR,    NPTFR,    NF, NPLAN,
-     &  NPOIN2, IANGNL, TSTOT,  TSDER, TOLD,     TNEW, TRA31, TRA32,
+        CALL SEMIMP( F,    CF,     XK, NF, NPLAN, NPOIN2,
+     &  IANGNL, TSTOT,  TSDER, TOLD,     TNEW, TRA31, TRA32,
      &  TRA33,  TRA34,  TRA35,  TRA36, TRA37,   TRA38, TRA39, T1,
-     &  T2,     T3,     T4,     MDIA,  IANMDI, COEMDI, LIFBOR,FBOR)
+     &  T2,     T3,     T4,     MDIA,  IANMDI, COEMDI, FBOR)
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
       ENDIF

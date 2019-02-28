@@ -2,7 +2,7 @@
                      SUBROUTINE USER_CURRENT
 !                    ***********************
 !
-     &(NCOU,FMTCOU,NBOR,NPTFR)
+     &(NCOU,FMTCOU)
 !
 !***********************************************************************
 ! TOMAWAC
@@ -46,7 +46,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, X, Y, DDC, AT,
-!    &                UC1, UC2, VC1, VC2, TC1, TC2
+!    &                UC1, UC2, VC1, VC2, TC1, TC2, NBOR, NPTFR
       USE INTERFACE_TOMAWAC, EX_USER_CURRENT => USER_CURRENT
 !
       USE DECLARATIONS_SPECIAL
@@ -55,8 +55,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NCOU,NPTFR
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
+      INTEGER, INTENT(IN)             :: NCOU
       CHARACTER(LEN=8), INTENT(IN)    :: FMTCOU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

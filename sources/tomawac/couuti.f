@@ -2,7 +2,7 @@
                      SUBROUTINE COUUTI
 !                    *****************
 !
-     &(NCOU,FMTCOU,NBOR,NPTFR)
+     &(NCOU,FMTCOU)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   14/06/2011
@@ -74,6 +74,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_COUUTI => COUUTI
+      USE DECLARATIONS_TOMAWAC, ONLY : NPTFR, NBOR               
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -81,13 +82,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NCOU,NPTFR
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
+      INTEGER, INTENT(IN)             :: NCOU
       CHARACTER(LEN=8), INTENT(IN)    :: FMTCOU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CALL USER_CURRENT(NCOU,FMTCOU,NBOR,NPTFR)
+      CALL USER_CURRENT(NCOU,FMTCOU)
 !
 !-----------------------------------------------------------------------
 !

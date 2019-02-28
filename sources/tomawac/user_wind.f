@@ -2,7 +2,7 @@
                      SUBROUTINE USER_WIND
 !                    ********************
 !
-     &(NVEN,FMTVEN,NBOR,NPTFR)
+     &(NVEN,FMTVEN)
 !
 !***********************************************************************
 ! TOMAWAC
@@ -40,15 +40,14 @@
 !
       USE DECLARATIONS_SPECIAL
 !     USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, X, Y, DDC, AT,
-!    &    TV1,TV2,UV1,UV2,VV1,VV2,VV1,VV2
+!    &    TV1,TV2,UV1,UV2,VV1,VV2,VV1,VV2, NBOR, NPTFR
       USE INTERFACE_TOMAWAC, EX_USER_WIND => USER_WIND
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NVEN, NPTFR
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
+      INTEGER, INTENT(IN)             :: NVEN
       CHARACTER(LEN=8), INTENT(IN)    :: FMTVEN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

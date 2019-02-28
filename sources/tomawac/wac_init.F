@@ -103,7 +103,7 @@
 !
         IF(OPTDER.EQ.1) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FREEMESH'
-          CALL FRMSET( NEIGB, NPOIN2, MAXNSP, NELEM2, IKLE2,
+          CALL FRMSET( NEIGB, NPOIN2, NELEM2, IKLE2, 
      &                 RK,    RX,     RY,     RXX, RYY)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FREEMESH'
         ENDIF
