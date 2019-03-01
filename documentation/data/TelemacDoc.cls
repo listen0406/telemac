@@ -132,6 +132,7 @@
 \newcommand{\damocles}{{\scshape Damocles}\xspace}
 \newcommand{\TelApy}{{\scshape TelApy}\xspace}
 \newcommand{\salome}{{\scshape Salome}\xspace}
+\newcommand{\gaia}{{\scshape Gaia}\xspace}
 
 \newcommand{\fortran}{Fortran\xspace}
 \newcommand{\python}{Python\xspace}
