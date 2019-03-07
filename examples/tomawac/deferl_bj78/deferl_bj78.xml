@@ -51,28 +51,42 @@
       <v2 vars=":map" target="fom_bj15.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[0.01, 1, 1e-8, 0.01,0.01, 1e-2])" />
+         fail="checkval(v3,[1e-8, 1e-8, 1e-8, 1e-8,1e-8, 1e-8,1e-8])" />
    </cast>
    <cast xref="ref-1b" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="vnv_1bis:WACRES" />
       <v11 vars=":map" target="fom_deferl2.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[0.01, 1, 1e-8, 0.01,0.01, 1e-2])" />
+         fail="checkval(v3,[1e-8, 1e-8, 1e-8, 1e-8,1e-8, 1e-8,1e-8])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:WACRES" />
       <v5 vars=":map" target="fom_bj15.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[0.01, 1, 1e-8, 0.01,0.01, 1e-2])" />
+         fail="checkval(v6,[1e-8, 1e-8, 1e-8, 1e-8,1e-8, 1e-8,1e-8])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:WACRES" />
       <v8 vars=":map" target="vnv_2:WACRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[1e-4])" />
+         fail="checkval(v9,[1e-8])" />
+   </cast>
+   <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
+      <v21 vars=":map" target="vnv_3:WACRES" />
+      <v22 vars=":map" target="fom_deferl3.slf" />
+      <v23 vars="mapdiff(v21,v22)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v23,[1e-8])" />
+   </cast>
+   <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
+      <v24 vars=":map" target="vnv_4:WACRES" />
+      <v25 vars=":map" target="fom_deferl4.slf" />
+      <v26 vars="mapdiff(v24,v25)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v26,[1e-8])" />
    </cast>
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -81,10 +95,14 @@
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <deco xref="pastel">
-     <look cmap="Pastel1.xml" levels="np.arange(0.025,0.225,0.025)" extend="'max'"/>
 
-   </deco>
+    <deco xref="pastel">
+     <look cmap="Pastel1.xml" levels="np.arange(0.025,0.225,0.025)" extend="'max'"/>
+     </deco> 
+    <deco xref="beta">
+     <look cmap="jet.xml" levels="np.arange(-1.4,0,0.05)" extend="'max'"/>
+     </deco> 
+     
    <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="FOND            :mesh" target="vnv_1:WACGEO" />
    </plot2d>
@@ -96,6 +114,9 @@
    </plot2d>
    <plot2d xref="img/results4" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Heigth for Izumiya and Horikawa breaking-induced dissipation')">
       <layer vars="WAVE HEIGHT HM0 :map" target="vnv_4:WACRES" deco="pastel"/>
+   </plot2d>
+   <plot2d xref="img/beta4" config="oneofall" time="[-1]" size="(12;7)" set="title('Breaking wave ratio for Izumiya and Horikawa breaking-induced dissipation')">
+      <layer vars="BETA :map" target="vnv_4:WACRES" deco="beta"/>
    </plot2d>
 
 
