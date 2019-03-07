@@ -13,7 +13,7 @@
 !
 !warning  BY DEFAULT, THE BOUNDARY CONDITIONS SPECIFIED IN THE FILE
 !+            DYNAM ARE DUPLICATED ON ALL THE DIRECTIONS AND FREQUENCIES
-! 
+!
 !history  F. MARCOS (LNH)
 !+        01/02/95
 !+        V1P0
@@ -50,7 +50,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| APHILL         |-->| BOUNDARY PHILLIPS CONSTANT
 !| AT             |-->| COMPUTATION TIME
-!| FMTBI1         |-->| BINARY FILE 1 FORMAT
 !| BOUNDARY_COLOUR|-->| COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
 !| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| DEPTH          |-->| WATER DEPTH
@@ -101,8 +100,7 @@
      &     LIMSPE, FPMAXL, FETCHL, SIGMAL, SIGMBL, GAMMAL, FPICL ,
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, DEPTH , SPEC  , FRA   , FRABL ,
-     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR  , LUFO1 ,
-     &     LUBI1 , FMTBI1
+     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR 
      
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA

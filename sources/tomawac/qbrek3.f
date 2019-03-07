@@ -52,7 +52,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : PISUR2, DEUPI, ALFARO, GAMARO,
-     &  GAM2RO, IEXPRO, IDISRO, DEPTH
+     &  GAM2RO, IEXPRO, IDISRO, DEPTH, BETA
       USE INTERFACE_TOMAWAC, EX_QBREK3 => QBREK3
       IMPLICIT NONE
 !
@@ -67,7 +67,7 @@
 !     """""""""""""""""
       INTEGER  JP    , IFF   , IP
       DOUBLE PRECISION COEF1 , COEF2 , SEUIL
-      DOUBLE PRECISION A     , XM    , SIGMA , BX    , FN, BETA
+      DOUBLE PRECISION A     , XM    , SIGMA , BX    , FN
 !
 !.....EXTERNAL FUNCTIONS
 !     """"""""""""""""""
@@ -94,13 +94,13 @@
             ELSE
               FN = QGAUSS(BX,IEXPRO,A,XM)
             ENDIF
-            BETA = COEF1*FCAR(IP)*FN
+            BETA(IP) = COEF1*FCAR(IP)*FN
           ELSE
-            BETA = 0.D0
+            BETA(IP) = 0.D0
           ENDIF
           DO IFF = 1,NF
             DO JP = 1,NPLAN
-              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA*F(IP,JP,IFF)
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
             ENDDO               ! JP
           ENDDO                 ! IFF
         ENDDO ! IP
@@ -114,10 +114,10 @@
           XM = 1.D0
           A  = 1.D0
           FN = QGAUSS(BX,IEXPRO,A,XM)
-          BETA = COEF1*FCAR(IP)*FN
+          BETA(IP) = COEF1*FCAR(IP)*FN
           DO IFF = 1,NF
             DO JP = 1,NPLAN
-              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA*F(IP,JP,IFF)
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
             ENDDO               ! JP
           ENDDO                 ! IFF
         ENDDO ! IP

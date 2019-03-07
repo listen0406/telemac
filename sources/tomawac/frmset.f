@@ -2,7 +2,6 @@
                         SUBROUTINE FRMSET
 !                       *****************
 !
-!     &( NEIGB , NPOIN2, MAXNSP, NELEM2,
      &( NEIGB , NPOIN2, NELEM2,
      &  IKLE  , RK    , RX    , RY    , RXX   , RYY )
 !
@@ -43,7 +42,6 @@
 
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-!      INTEGER,INTENT(IN)            :: NPOIN2, MAXNSP, NELEM2
       INTEGER,INTENT(IN)            :: NPOIN2, NELEM2
       INTEGER,INTENT(INOUT)         :: NEIGB(NPOIN2,MAXNSP)
       INTEGER,INTENT(IN)            :: IKLE(NELEM2,3)

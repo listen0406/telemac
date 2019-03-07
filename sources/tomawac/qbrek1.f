@@ -62,7 +62,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : ALFABJ, GAMBJ1, GAMBJ2, IQBBJ,
-     &                 IHMBJ, DEPTH 
+     &                 IHMBJ, DEPTH, BETA 
 
       USE INTERFACE_TOMAWAC, EX_QBREK1 => QBREK1
       IMPLICIT NONE
@@ -77,7 +77,7 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER          JP   , IFF , IP
-      DOUBLE PRECISION COEF , HM  , XK8 , XKCAR , B , QB , SEUIL, BETA
+      DOUBLE PRECISION COEF , HM  , XK8 , XKCAR , B , QB , SEUIL
 !
 !.....EXTERNAL FUNCTIONS
 !     """"""""""""""""""
@@ -108,16 +108,16 @@
           B   = SQRT(8.D0*VARIAN(IP))/HM
           QB  = QBBJ78(B,IQBBJ)
 !
-          BETA = COEF*QB*FCAR(IP)*HM**2/VARIAN(IP)
+          BETA(IP) = COEF*QB*FCAR(IP)*HM**2/VARIAN(IP)
         ELSE
-          BETA = 0.D0
+          BETA(IP) = 0.D0
         ENDIF
 !
 !.....TAKES THE SOURCE TERM INTO ACCOUNT
 !     """"""""""""""""""""""""""""""""
         DO IFF = 1,NF
           DO JP = 1,NPLAN
-            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA*F(IP,JP,IFF)
+            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
           ENDDO ! JP
         ENDDO ! IFF
       ENDDO!IP 

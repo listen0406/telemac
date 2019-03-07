@@ -54,7 +54,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, BORETG, GAMATG, IWHTG,
-     & DEPTH 
+     & DEPTH, BETA 
 !
       USE INTERFACE_TOMAWAC, EX_QBREK2 => QBREK2
       IMPLICIT NONE
@@ -69,8 +69,7 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , IFF   , IP
-      DOUBLE PRECISION COEF  , GAMMA2, BETA 
-!
+      DOUBLE PRECISION COEF  , GAMMA2
 !
       GAMMA2 = GAMATG**2
       COEF   = -24.D0*SQRT(DEUPI)*BORETG**3/GAMMA2
@@ -81,11 +80,11 @@
 !       WITH THE WEIGHT FUNCTION W(H) = CONSTANT
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""""
         DO IP = 1,NPOIN2
-          BETA = COEF*8.D0*SQRT(VARIAN(IP)**5)*FCAR(IP)
+          BETA(IP) = COEF*8.D0*SQRT(VARIAN(IP)**5)*FCAR(IP)
      &             /(GAMMA2*DEPTH(IP)**5)
           DO IFF = 1,NF
             DO JP = 1,NPLAN
-              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA*F(IP,JP,IFF)
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
             ENDDO               ! JP
           ENDDO                 ! IFF
         ENDDO
@@ -96,12 +95,12 @@
 !       WITH THE WEIGHT FUNCTION W(H) != CONSTANT
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""""
         DO IP = 1,NPOIN2
-          BETA = (COEF*SQRT(VARIAN(IP)**3)*FCAR(IP)/
+          BETA(IP) = (COEF*SQRT(VARIAN(IP)**3)*FCAR(IP)/
      &              DEPTH(IP)**3)*(1.D0-1.D0/(1.D0+VARIAN(IP)*8.D0
      &              /(GAMMA2*DEPTH(IP)*DEPTH(IP)))**2.5D0)
           DO IFF = 1,NF
             DO JP = 1,NPLAN
-              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA*F(IP,JP,IFF)
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
             ENDDO               ! JP
           ENDDO                 ! IFF
         ENDDO ! IP

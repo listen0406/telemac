@@ -51,7 +51,8 @@
 !| VARIAN         |-->| SPECTRUM VARIANCE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT, DEPTH
+      USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT, DEPTH,
+     &                BETA
       USE INTERFACE_TOMAWAC, EX_QBREK4 => QBREK4
       IMPLICIT NONE
 !
@@ -65,7 +66,7 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , IFF   , IP
-      DOUBLE PRECISION COEF  , XKCAR , DEUKD , GG1   , GG2, BETA
+      DOUBLE PRECISION COEF  , XKCAR , DEUKD , GG1   , GG2
 !
 !
       COEF   = -SQRT(GRAVIT)*BETAIH
@@ -82,12 +83,12 @@
           GG1 = DEUKD/SINH(DEUKD)
           GG2 = 0.5D0*(1.D0+GG1)
         ENDIF
-        BETA = COEF/DEPTH(IP)**1.5*SQRT(VARIAN(IP)*GG1)
+        BETA(IP) = COEF/DEPTH(IP)**1.5*SQRT(VARIAN(IP)*GG1)
      &               *SQRT(MAX(0.D0,GG2*VARIAN(IP)
      &               /(DEPTH(IP)*DEPTH(IP))-EM2SIH))
         DO IFF = 1,NF
           DO JP = 1,NPLAN
-            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA*F(IP,JP,IFF)
+            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
           ENDDO                 ! JP
         ENDDO                   ! IFF
       ENDDO                     ! IP

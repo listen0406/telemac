@@ -2,8 +2,7 @@
                      SUBROUTINE QTRIA2
 !                    *****************
 !
-     &( F     , XK    ,
-     &  NF    , NPLAN , NPOIN2, TSTOT )
+     &( F     , XK    ,  NF    , NPLAN , NPOIN2, TSTOT )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   27/06/2011
