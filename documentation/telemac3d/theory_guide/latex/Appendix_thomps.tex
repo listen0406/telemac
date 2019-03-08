@@ -161,7 +161,7 @@ We first want to put the system in the form:
 
 \begin{equation}
 \dfrac{\partial F}{\partial t}+A_{x}\dfrac{\partial F}{\partial x}+B_{y}\dfrac{%
-\partial F}{\partial x}=S(F)  \label{svtsyst}
+\partial F}{\partial y}=S(F)  \label{svtsyst}
 \end{equation}
 
 where $A_{x}$ and $B_{y}$ are matrices. For this goal:
@@ -183,7 +183,7 @@ $\dfrac{\partial }{\partial y}(hUV)$ is written $V\dfrac{\partial }{\partial y}%
 $\dfrac{\partial }{\partial y}(g\dfrac{h^{2}}{2})$ is written $c^{2}\dfrac{%
 \partial h}{\partial y}$
 
-$\dfrac{\partial }{\partial x}(hVV)$ is written $-V^{2}\dfrac{\partial h}{%
+$\dfrac{\partial }{\partial y}(hVV)$ is written $-V^{2}\dfrac{\partial h}{%
 \partial y}+2V\dfrac{\partial (hV)}{\partial y}$
 
 $\dfrac{\partial }{\partial x}(hUV)$ is written $Vd\dfrac{\partial }{\partial x}%
@@ -201,7 +201,7 @@ UV & V & U%
 \right) \text{ and }B_{y}=\left( 
 \begin{array}{ccc}
 0 & 0 & 1 \smallskip\\ 
-UV & V & U \smallskip\\ 
+-UV & V & U \smallskip\\ 
 c^{2}-V^{2} & 0 & 2V%
 \end{array}
 \right)
@@ -400,8 +400,8 @@ invariants at this foot of characteristic pathline, we have:
 \item $W_{1}=h(\overline{U_{\zeta }}-U_{\zeta })=\widetilde{W}_{1}=%
 \widetilde{h}_{1}(\overline{U_{\zeta }}-\widetilde{U}_{\zeta 1})$ with $%
 \overline{U_{\zeta }}=-U\dfrac{\partial \xi }{\partial y}+V\dfrac{\partial
-\xi }{\partial x}$ and $\widetilde{U}_{\zeta 1}=-\widetilde{U}\dfrac{%
-\partial \xi }{\partial y}+\widetilde{V}\dfrac{\partial \xi }{\partial x}$
+\xi }{\partial x}$ and $\widetilde{U}_{\zeta 1}=-\widetilde{U}_{1}\dfrac{%
+\partial \xi }{\partial y}+\widetilde{V}_{1}\dfrac{\partial \xi }{\partial x}$
 
 \item $W_{4}=h(T-\overline{T})=\widetilde{h}(\widetilde{T}_{1}-\overline{T}) 
 $ with $\overline{T}=T$
