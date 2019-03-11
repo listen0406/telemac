@@ -1592,7 +1592,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
 
             # ~~> added banner
             value,defaut = getKeyWord('RELEASE',CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['dico'],MODFiles[CASFiles[name]['code']]['frgb'])
-            print( '\n'.join(banner(CASFiles[name]['code']+' - '+defaut[0].lower())) )
+            print( '\n'.join(banner(CASFiles[name]['code'])))
             # ~~> here you go run
             if not runCode(hpccmd,sortie):
                raise Exception([filterMessage({'name':'runCAS','msg':'Did not seem to catch that error...'})])
