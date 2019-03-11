@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 
-import nbformat
-from nbconvert.preprocessors import ExecutePreprocessor
+# Wee need nbformat to run validation of the notebooks
+import sys
+try:
+    import nbformat
+    from nbconvert.preprocessors import ExecutePreprocessor
+except ImportError:
+    print("    Doing nothing nbformat is not avaialable")
+    sys.exit(0)
 from argparse import ArgumentParser
 
 

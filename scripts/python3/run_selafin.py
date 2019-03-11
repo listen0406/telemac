@@ -164,7 +164,7 @@ def add_arg(parser, name):
         parser.add_argument(\
             "--Z?",
             dest="azname", default=None,
-            help="will filter Z+ znd Z* operations on that VARIABLE name")
+            help="will filter Z+ znd Z* ((Z* * val )+ Z+) operations on that VARIABLE name")
         parser.add_argument(\
             "--Z+?",
             dest="azp", default="0",

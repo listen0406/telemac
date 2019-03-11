@@ -1,18 +1,14 @@
 <?xml version="1.0"?>
-<!-- Validation and verification of python scripts
--->
-<validation xref="api" rank="7" >
+<validation xref="api" rank="7" tags="python3">
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="api" author="Y.Audouin" contact="www.opentelemac.org" />
    </deco>
 
-<!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
-   <!-- Test of api folder notebooks
+<!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- Test of api folder notebooks -->
    <action xref="vnv_nb_telemac2d"
       do="python3 run_notebook.py telemac2d.ipynb" code="exec"
       target="api/telemac2d.ipynb" deprefs="run_notebook.py"
@@ -43,7 +39,14 @@
       target="postel/postel.ipynb" deprefs="run_notebook.py"
       title="Test of postel notebook"
    />
- -->
-<!-- End of Validation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
+   <action xref="vnv_pretel_scan"
+      do="python3 run_notebook.py scan.ipynb" code="exec"
+      target="pretel/scan.ipynb" deprefs="run_notebook.py"
+      title="Test of postel notebook"
+   />
+   <action xref="vnv_pretel_alter"
+      do="python3 run_notebook.py alter.ipynb" code="exec"
+      target="pretel/alter.ipynb" deprefs="run_notebook.py"
+      title="Test of postel notebook"
+   />
  </validation>
