@@ -28,6 +28,7 @@
 !
       TYPE CGNS_INFO
         ! SIZE OF ELEMENTS
+        CHARACTER(LEN=250) :: FILE_NAME
         CHARACTER(LEN=32) :: TITLE
         INTEGER :: INDEX_ZONE
         INTEGER :: INDEX_BASE
@@ -116,11 +117,20 @@
         ENDIF
         !
         CALL CG_OPEN_F(FILE_NAME,CGNS_OPENMODE,FILE_ID,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'OPEN_MESH_CGNS:CG_OPEN_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//TRIM(FILE_NAME)//': '//
+     &                    'OPEN_MESH_CGNS:CG_OPEN_F'
+          RETURN
+        ENDIF
         !
         CALL ADD_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'OPEN_MESH_CGNS:ADD_CGNS_FILE')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//TRIM(FILE_NAME)//': '//
+     &         'OPEN_MESH_CGNS:ADD_CGNS_FILE'
+          RETURN
+        ENDIF
+        CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME = FILE_NAME
         !
         CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP = 0
         IF(OPENMODE(1:5).EQ.'WRITE') THEN
@@ -136,15 +146,25 @@
           CALL CG_BASE_READ_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                        CGNSNAME,CGNS_OBJ_TAB(CGNS_ID)%NDIM,
      &                        IPHYSDIM,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'OPEN_MESH_CGNS:CG_BASE_READ_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'OPEN_MESH_CGNS:CG_BASE_READ_F'
+            RETURN
+          ENDIF
           ! READ ZONE INFORMATION
           CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE = 1
           CALL CG_ZONE_READ_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,CGNSNAME,
      &                        ISIZE(1,:),IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'OPEN_MESH_CGNS:CG_ZONE_READ_F')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'OPEN_MESH_CGNS:CG_ZONE_READ_F'
+            RETURN
+          ENDIF
           CGNS_OBJ_TAB(CGNS_ID)%NPOIN = ISIZE(1,1)
           CGNS_OBJ_TAB(CGNS_ID)%TITLE = CGNSNAME
           ! IDENTIFY THE ELEMENT TYPE
@@ -155,8 +175,13 @@
      &       CGNS_OBJ_TAB(CGNS_ID)%INDEX_SECTION,CGNSNAME,TYPGEO,
      &       ISTART,IEND,NBDYELEM,
      &       PARENT_FLAG,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'OPEN_MESH_CGNS:CG_SECTION_READ_F')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'OPEN_MESH_CGNS:CG_SECTION_READ_F'
+            RETURN
+          ENDIF
           ! COUNTING THE NUMBER OF ELEMENTS
           CGNS_OBJ_TAB(CGNS_ID)%NELEM = IEND
           SELECT CASE (TYPGEO)
@@ -176,29 +201,54 @@
           ! READING THE NUMBER OF TIMESTEP
           CALL CG_BITER_READ_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &             CGNSNAME,CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP,IERR)
-          IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'OPEN_MESH:CG_BITER_READ_F')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'OPEN_MESH:CG_BITER_READ_F'
+            RETURN
+          ENDIF
           ! IF WE HAVE RESULTS
           IF(CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP.NE.0) THEN
             CALL CG_NFIELDS_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,1,
      &                        CGNS_OBJ_TAB(CGNS_ID)%NVAR,IERR)
-            IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-            CALL CHECK_CALL(IERR,'OPEN_MESH:CG_NFIELDS_F')
+            IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'OPEN_MESH:CG_NFIELDS_F'
+              RETURN
+            ENDIF
             ! READING THE TIME TABLE
             ! GO TO BASEITERATIVEDATA LEVEL
             CALL CG_GOTO_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                     IERR,'BaseIterativeData_t',
      &                     1,'end')
-            IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-            CALL CHECK_CALL(IERR,'OPEN_MESH:CG_GOTO_F')
+            IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'OPEN_MESH:CG_GOTO_F'
+              RETURN
+            ENDIF
             ALLOCATE(CGNS_OBJ_TAB(CGNS_ID)%TIMES(
      &                    CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP),STAT=IERR)
-            CALL CHECK_ALLOCATE(IERR,'TIMES')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'ALLOCATING TIMES'
+              RETURN
+            ENDIF
             ! THERE IS NORAMLY ONLY ONE TABLE UNDER THE BASE ITERATIVE NODE
             CALL CG_ARRAY_READ_F(1,CGNS_OBJ_TAB(CGNS_ID)%TIMES,IERR)
-            IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-            CALL CHECK_CALL(IERR,'OPEN_MESH:CG_ARRAY_READ_F')
+            IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'OPEN_MESH:CG_ARRAY_READ_F'
+              RETURN
+            ENDIF
           ENDIF
         ELSE
           CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE = 1
@@ -253,7 +303,12 @@
         !
         ISOPENED = .FALSE.
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'OPEN_BND_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(FILE_NAME)//': '//
+     &         'OPEN_BND_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ! Open the boundary file with a set id available
         ! First we check if the file is already opened
@@ -273,7 +328,12 @@
         ! We compute the number of boundary point i.e. number of line in the file
         IF(OPENMODE(1:5).NE.'WRITE') THEN
           REWIND(CGNS_OBJ_TAB(CGNS_ID)%NCLI)
-          CALL CHECK_CALL(IERR,'OPEN_BND_CGNS:OPEN')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'OPEN_BND_CGNS:OPEN'
+            RETURN
+          ENDIF
           NPTFR = 0
           DO
             READ(CGNS_OBJ_TAB(CGNS_ID)%NCLI,*,IOSTAT=IERR)
@@ -282,7 +342,12 @@
               EXIT
             ELSE IF (IERR.GT.0) THEN
               ! Error during read
-              CALL CHECK_CALL(IERR,'OPEN_BND_CGNS:READ')
+              IF(IERR.NE.0) THEN
+                ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'OPEN_BND_CGNS:READ'
+                RETURN
+              ENDIF
             ENDIF
             NPTFR = NPTFR + 1
           ENDDO
@@ -330,7 +395,11 @@
         LOGICAL ISOPENED
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'CLOSE_BND_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH FILE ID '//I2CHAR(FILE_ID)//': '//
+     &         'CLOSE_BND_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ISOPENED = .FALSE.
         ! Check if the file is still opened as it could have been closed
@@ -340,7 +409,12 @@
         IF(ISOPENED) THEN
           CLOSE(CGNS_OBJ_TAB(CGNS_ID)%NCLI,IOSTAT=IERR)
         ENDIF
-        CALL CHECK_CALL(IERR,'CLOSE_BND_CGNS:CLOSE')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'CLOSE_BND_CGNS:CLOSE'
+          RETURN
+        ENDIF
         !
 #else
 !
@@ -382,39 +456,68 @@
         CHARACTER(LEN=32), ALLOCATABLE :: SOLNAME(:)
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'CLOSE_MESH:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         ! If we are writing a file we need to output this at the end
         IF (CGNS_OBJ_TAB(CGNS_ID)%WRITE_AT_END) THEN
           ! CREATE BASEITERATIVEDATA
           CALL CG_BITER_WRITE_F(FILE_ID,
      &         CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,'TimeIterValues',
      &         CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP,IERR)
-          IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_BITER_WRITE_F')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH:CG_BITER_WRITE_F'
+            RETURN
+          ENDIF
           ! GO TO BASEITERATIVEDATA LEVEL AND WRITE TIME VALUES
           CALL CG_GOTO_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,IERR,
      &                   'BaseIterativeData_t',
      &                   1,'end')
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_GOTO_F')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH:CG_GOTO_F'
+            RETURN
+          ENDIF
           CALL CG_ARRAY_WRITE_F('TimeValues',REALDOUBLE,1,
      &               CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP,
      &               CGNS_OBJ_TAB(CGNS_ID)%TIMES,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_ARRAY_WRITE_F')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH:CG_ARRAY_WRITE_F'
+            RETURN
+          ENDIF
           ! CREATE ZONEITERATIVEDATA
           CALL CG_ZITER_WRITE_F(FILE_ID,
      &              CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &              CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &              'ZoneIterativeData',IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_ZITER_WRITE_F')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH:CG_ZITER_WRITE_F'
+            RETURN
+          ENDIF
           ! GO TO ZONEITERATIVEDATA LEVEL AND GIVE INFO TELLING WHICH
           ! FLOW SOLUTION CORRESPONDS WITH WHICH TIME (SOLNAME(1) CORRESPONDS
           ! WITH TIME(1), SOLNAME(2) WITH TIME(2), AND SOLNAME(3) WITH TIME(3))
 
           ALLOCATE(SOLNAME(CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'SOLNAME')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'ALLOCATING SOLNAME'
+            RETURN
+          ENDIF
           DO I=1,CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP
             SOLNAME = REPEAT(' ',32)
             SOLNAME(I) = 'Time'//I2CHAR(I)
@@ -423,26 +526,46 @@
      &             IERR,'Zone_t',
      &             CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &             'ZoneIterativeData_t',1,'end')
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_GOTO_F BIS')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH:CG_GOTO_F BIS'
+            RETURN
+          ENDIF
           IDATA(1)=32
           IDATA(2)=CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP
           CALL CG_ARRAY_WRITE_F('FlowSolutionPointers',CHARACTER,
      &                       2,IDATA,SOLNAME,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_ARRAY_WRITE_F BIS')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH:CG_ARRAY_WRITE_F BIS'
+            RETURN
+          ENDIF
           ! ADD SIMULATIONTYPE
           CALL CG_SIMULATION_TYPE_WRITE_F(FILE_ID,
      &                 CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                 TIMEACCURATE,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_SIMULATION_TYPE_WRITE_F')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH:CG_SIMULATION_TYPE_WRITE_F'
+            RETURN
+          ENDIF
           DEALLOCATE(SOLNAME)
         ENDIF
         ! CLOSE CGNS CFILE
         CALL CG_CLOSE_F(FILE_ID,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_CLOSE_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH:CG_CLOSE_F'
+          RETURN
+        ENDIF
         ! Deallocating arrays
         IF(ALLOCATED(CGNS_OBJ_TAB(CGNS_ID)%TIMES)) THEN
           DEALLOCATE(CGNS_OBJ_TAB(CGNS_ID)%TIMES)
@@ -495,8 +618,12 @@
         INTEGER          :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_CGNS_OBJ')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'CLOSE_MESH:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         TITLE = REPEAT(' ',TITLE_SIZE)
         TITLE(1:32) = CGNS_OBJ_TAB(CGNS_ID)%TITLE
@@ -544,7 +671,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NELEM_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NELEM_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         NELEM = CGNS_OBJ_TAB(CGNS_ID)%NELEM
         !
@@ -591,8 +722,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,
-     &                  'GET_MESH_NPOIN_PER_ELEMENT_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NPOIN_PER_ELEMENT_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         NDP = CGNS_OBJ_TAB(CGNS_ID)%NDP
         !
@@ -648,12 +782,21 @@
         INTEGER :: I,J
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_CONNECTIVITY_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_CONNECTIVITY_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ALLOCATE(IELEM(CGNS_OBJ_TAB(CGNS_ID)%NDP,
      &                 CGNS_OBJ_TAB(CGNS_ID)%NELEM),
      &           STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'IELEM')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'ALLOCATING IELEM'
+          RETURN
+        ENDIF
         ! TODO: Check unallocated parent will cause bug in debug
         ! READING THE CONNECTIVITY TABLE
         CALL CG_ELEMENTS_READ_F(FILE_ID,
@@ -661,9 +804,13 @@
      &            CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &            CGNS_OBJ_TAB(CGNS_ID)%INDEX_SECTION,
      &            IELEM,PARENT,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,
-     &        'GET_MESH_CONNECTIVITY_CGNS:CG_ELEMENTS_READ_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_MESH_CONNECTIVITY_CGNS:CG_ELEMENTS_READ_F'
+          RETURN
+        ENDIF
         ! BUILDING THE CONNECTIVITY TABLE
         DO I=1,CGNS_OBJ_TAB(CGNS_ID)%NELEM
           DO J=1,CGNS_OBJ_TAB(CGNS_ID)%NDP
@@ -715,7 +862,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NPOIN_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NPOIN_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         NPOIN = CGNS_OBJ_TAB(CGNS_ID)%NPOIN
         !
@@ -760,7 +911,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NPLAN_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NPLAN_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ! TODO: See to that
         !
@@ -805,7 +960,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_DIMENSION_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_DIMENSION_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         NDIM = CGNS_OBJ_TAB(CGNS_ID)%NDIM
         !
@@ -855,7 +1014,11 @@
         CHARACTER(LEN=11) :: COORDNAME
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_COORD_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_COORD_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         SELECT CASE(JDIM)
           CASE(1)
@@ -869,8 +1032,13 @@
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                        COORDNAME,
      &                        REALDOUBLE,1,NPOIN,COORD,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'GET_MESH_COORD_CGNS:CG_COORD_READ_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_MESH_COORD_CGNS:CG_COORD_READ_F'
+          RETURN
+        ENDIF
         !
 #else
 !
@@ -918,7 +1086,11 @@
         INTEGER :: INDEX_DIM
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_L2G_NUMBERING_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         DISCR_NO = 1
 
@@ -928,14 +1100,23 @@
      &                 IERR, 'Zone_t', CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                 'DiscreteData_t', DISCR_NO,
      &                 'UserDefinedData_t', INDEXU, 'end')
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING:CG_GOTO_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_MESH_L2G_NUMBERING:CG_GOTO_F'
+          RETURN
+        ENDIF
 
         INDEX_DIM = 1
         CALL CG_ARRAY_READ_F(KNOLG, INTEGER, IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,
-     &                  'GET_MESH_L2G_NUMBERING_CGNS:CG_ARRAY_READ_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_MESH_L2G_NUMBERING_CGNS:CG_ARRAY_READ_F'
+          RETURN
+        ENDIF
         !
 #else
 !
@@ -978,7 +1159,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NPTIR_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NPTIR_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ! TODO: Get how to add this in the format
         !
@@ -1035,7 +1220,11 @@
         DOUBLE PRECISION :: DDUM
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_IPOBO_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_IPOBO_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ! Checking that we have the right element type
         IF(POINT_BND_ELT_TYPE.NE.TYPE_BND_ELEM) THEN
@@ -1052,11 +1241,20 @@
           IPOBO(IPTFR) = I
           IF(IERR.LT.0) THEN
             ! End of file reached
-            CALL CHECK_CALL(IERR,
-     &               'GET_BND_CONNECTIVITY_CGNS:READ:END OF FILE')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_BND_CONNECTIVITY_CGNS:READ:END OF FILE'
+              RETURN
+            ENDIF
           ELSE IF (IERR.GT.0) THEN
             ! Error during read
-            CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_CGNS:READ')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_BND_CONNECTIVITY_CGNS:READ'
+              RETURN
+            ENDIF
           ENDIF
         ENDDO
 #else
@@ -1102,12 +1300,23 @@
         !
 #if defined (HAVE_CGNS)
         INTEGER :: TYP_ELEM
+        INTEGER :: CGNS_ID
         !
         TYP_ELEM = 1
+        CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_IPOBO_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         CALL GET_BND_CONNECTIVITY_CGNS(FILE_ID,TYP_ELEM_BND,NPTFR,
      &                                TYP_ELEM,NBOR,IERR)
-        CALL CHECK_CALL(IERR,
-     &             'GET_BND_NUMBERING_CGNS:GET_BND_CONNECTIVITY_CGNS')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_BND_NUMBERING_CGNS:GET_BND_CONNECTIVITY_CGNS'
+          RETURN
+        ENDIF
         !
 #else
 !
@@ -1148,7 +1357,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_NELEM_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_NELEM_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ! Checking that we have the right element type
         IF(POINT_BND_ELT_TYPE.NE.TYPE_BND_ELEM) THEN
@@ -1207,7 +1420,11 @@
         DOUBLE PRECISION :: DDUM
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_CONNECTIVITY_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ! Checking that we have the right element type
         IF(POINT_BND_ELT_TYPE.NE.TYP_BND_ELT) THEN
@@ -1223,11 +1440,20 @@
      &                         IKLE(I),IDUM
           IF(IERR.LT.0) THEN
             ! End of file reached
-            CALL CHECK_CALL(IERR,
-     &               'GET_BND_CONNECTIVITY_CGNS:READ:END OF FILE')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_BND_CONNECTIVITY_CGNS:READ:END OF FILE'
+              RETURN
+            ENDIF
           ELSE IF (IERR.GT.0) THEN
             ! Error during read
-            CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_CGNS:READ')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_BND_CONNECTIVITY_CGNS:READ'
+              RETURN
+            ENDIF
           ENDIF
         ENDDO
         !
@@ -1298,7 +1524,11 @@
         DOUBLE PRECISION :: DDUM
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_VALUE_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_VALUE_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ! Checking that we have the right element type
         IF(POINT_BND_ELT_TYPE.NE.TYP_BND_ELEM) THEN
@@ -1325,10 +1555,20 @@
           ENDIF
           IF(IERR.LT.0) THEN
             ! End of file reached
-            CALL CHECK_CALL(IERR,'GET_BND_VALUE_CGNS:READ:END OF FILE')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_BND_VALUE_CGNS:READ:END OF FILE'
+              RETURN
+            ENDIF
           ELSE IF (IERR.GT.0) THEN
             ! Error during read
-            CALL CHECK_CALL(IERR,'GET_BND_VALUE_CGNS:READ')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_BND_VALUE_CGNS:READ'
+              RETURN
+            ENDIF
           ENDIF
         ENDDO
         !
@@ -1375,7 +1615,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_NPOIN_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_NPOIN_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         IF(POINT_BND_ELT_TYPE.EQ.TYPE_BND_ELEM) THEN
           NPTFR = CGNS_OBJ_TAB(CGNS_ID)%NPTFR
@@ -1427,7 +1671,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_NVAR_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_DATA_NVAR_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         NVAR = CGNS_OBJ_TAB(CGNS_ID)%NVAR
         !
@@ -1479,16 +1727,24 @@
         INTEGER :: DATATYPE
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_VAR_LIST_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_DATA_VAR_LIST_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         ! TODO: Move into open
         DO IVAR=1,NVAR
           CALL CG_FIELD_INFO_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                         CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,1,
      &                         IVAR,DATATYPE,VARNAME,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'GET_DATA_VAR_LIST:CG_FIELD_INFO_F '//
-     &                          I2CHAR(IVAR))
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_DATA_VAR_LIST:CG_FIELD_INFO_F '//I2CHAR(IVAR)
+            RETURN
+          ENDIF
           VAR_LIST(IVAR) = VARNAME(1:16)
           UNIT_LIST(IVAR) = VARNAME(16:32)
         ENDDO
@@ -1534,7 +1790,11 @@
         INTEGER :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_NTIMESTEP_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_DATA_NTIMESTEP_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         NTIMESTEP = CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP
         !
@@ -1586,15 +1846,25 @@
         INTEGER          :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_TIME_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_DATA_TIME_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         IF (RECORD.LT.0) THEN
           IERR = HERMES_RECORD_UNKNOWN_ERR
-          CALL PLANTE(IERR,'get_data_time_cgns')
+          ERROR_MESSAGE = 'ERROR IN '//
+     &       TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &       'GET_DATA_VAR_TIME_CGNS'
+          RETURN
         ENDIF
         IF (RECORD.GE.CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP) THEN
           IERR = HERMES_RECORD_UNKNOWN_ERR
-          CALL PLANTE(IERR,'get_data_time_cgns')
+          ERROR_MESSAGE = 'ERROR IN '//
+     &       TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &       'GET_DATA_VAR_TIME_CGNS'
+          RETURN
         ENDIF
         TIME = CGNS_OBJ_TAB(CGNS_ID)%TIMES(RECORD+1)
         !
@@ -1651,15 +1921,24 @@
         INTEGER          :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_VALUE_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_DATA_VALUE_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         ! TODO: Check on record and var_name
         !
         CALL CG_FIELD_READ_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                       CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,RECORD+1,
      &                       VAR_NAME,REALDOUBLE,1,N,
      &                       RES_VALUE,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'GET_DATA_VALUE_CGNS:CG_FIELD_READ_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'GET_DATA_VALUE_CGNS:CG_FIELD_READ_F'
+          RETURN
+        ENDIF
         !
 #else
 !
@@ -1712,12 +1991,21 @@
         !
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'SET_HEADER_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'SET_HEADER_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         CGNS_OBJ_TAB(CGNS_ID)%TITLE = TITLE(1:32)
         CGNS_OBJ_TAB(CGNS_ID)%NVAR = NVAR
         ALLOCATE(CGNS_OBJ_TAB(CGNS_ID)%VARNAME(NVAR),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'VARNAME')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'ALLOCATING VARNAME'
+          RETURN
+        ENDIF
         DO I=1,NVAR
           CGNS_OBJ_TAB(CGNS_ID)%VARNAME(I) = VAR_NAME(I)
         ENDDO
@@ -1798,7 +2086,11 @@
         INTEGER :: INDEXU
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'SET_MESH_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'SET_MESH_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         !CREATE BASE (USER CAN GIVE ANY NAME)
         BASENAME='BASE'
@@ -1806,8 +2098,13 @@
         IPHYSDIM=MESH_DIM
         CALL CG_BASE_WRITE_F(FILE_ID,BASENAME,ICELLDIM,IPHYSDIM,
      &                       CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_BASE_WRITE_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_CGNS:CG_BASE_WRITE_F'
+          RETURN
+        ENDIF
         !  DEFINE ZONE NAME (USER CAN GIVE ANY NAME)
         ZONENAME = CGNS_OBJ_TAB(CGNS_ID)%TITLE(1:32)
         CGNS_OBJ_TAB(CGNS_ID)%NELEM = NELEM
@@ -1823,35 +2120,60 @@
      &                       ZONENAME,ISIZE,
      &                       UNSTRUCTURED,
      &                       CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_ZONE_WRITE_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_CGNS:CG_ZONE_WRITE_F'
+          RETURN
+        ENDIF
         ! WRITE GRID COORDINATES (USER MUST USE SIDS-STANDARD NAMES HERE)
         CALL CG_COORD_WRITE_F(FILE_ID,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                        REALDOUBLE,
      &                        'CoordinateX',X,INDEX_COORD,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_COORD_WRITE_F X')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_CGNS:CG_COORD_WRITE_F X'
+          RETURN
+        ENDIF
         CALL CG_COORD_WRITE_F(FILE_ID,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                        REALDOUBLE,
      &                        'CoordinateY',Y,INDEX_COORD,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_COORD_WRITE_F Y')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_CGNS:CG_COORD_WRITE_F Y'
+          RETURN
+        ENDIF
         IF(MESH_DIM.EQ.3) THEN
           CALL CG_COORD_WRITE_F(FILE_ID,
      &                          CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                          CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                          REALDOUBLE,
      &                          'CoordinateZ',Z,INDEX_COORD,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_COORD_WRITE_F Z')
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_CGNS:CG_COORD_WRITE_F Z'
+            RETURN
+          ENDIF
         ENDIF
         ! SET ELEMENT CONNECTIVITY:
         ALLOCATE(IELEM(NDP,NELEM),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'IELEM')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'ALLOCATING IELEM'
+          RETURN
+        ENDIF
         ! BUILDING THE CONNECTIVITY TABLE
         DO I=1,NELEM
           DO J=1,NDP
@@ -1879,8 +2201,13 @@
      &   'Elem',CGNS_TYPE_ELEM,1,NELEM,
      &   NBDYELEM,IELEM,
      &   CGNS_OBJ_TAB(CGNS_ID)%INDEX_SECTION,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_SECTION_WRITE_F')
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_CGNS:CG_SECTION_WRITE_F'
+          RETURN
+        ENDIF
         DEALLOCATE(IELEM)
 
         ! Writing knolg/ipobo under a
@@ -1890,8 +2217,13 @@
 !    &   CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
 !    &   CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE, 'discrete#1',
 !    &                               discr_no, ierr)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-!       call check_call(ierr,'set_mesh_cgns:cg_discrete_write_f')
+!       IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+!       IF(IERR.NE.0) THEN
+!         ERROR_MESSAGE = 'ERROR IN '//
+!    &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+!    &         'set_mesh_cgns:cg_discrete_write_f'
+!         RETURN
+!       ENDIF
 
 !       ! *** discrete data arrays, defined on
 !       ! vertices:
@@ -1906,8 +2238,13 @@
 !         CALL CG_ARRAY_WRITE_F('knolgIpobo', INTEGER, INDEX_DIM,
 !    &                          NPOIN, IPOBO, IERR)
 !       ENDIF
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-!       CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_array_write_f')
+!       IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+!       IF(IERR.NE.0) THEN
+!         ERROR_MESSAGE = 'ERROR IN '//
+!    &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+!    &         'SET_MESH_CGNS:CG_array_write_f'
+!         RETURN
+!       ENDIF
 
 #else
 !
@@ -1963,7 +2300,11 @@
         DOUBLE PRECISION, ALLOCATABLE :: TMP(:)
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'ADD_DATA_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'ADD_DATA_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         SOLNAME = REPEAT(' ',32)
         SOLNAME = 'Time'//I2CHAR(RECORD+1)
@@ -1975,9 +2316,13 @@
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                        SOLNAME,VERTEX,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_FLOW,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-          CALL CHECK_CALL(IERR,'ADD_DATA_CGNS:CG_SOL_WRITE_F '//
-     &                         I2CHAR(RECORD))
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'ADD_DATA_CGNS:CG_SOL_WRITE_F '//I2CHAR(RECORD)
+            RETURN
+          ENDIF
           ! Update times
           IF(.NOT.ALLOCATED(CGNS_OBJ_TAB(CGNS_ID)%TIMES)) THEN
             ALLOCATE(CGNS_OBJ_TAB(CGNS_ID)%TIMES(1))
@@ -2004,9 +2349,13 @@
      &           CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &           CGNS_OBJ_TAB(CGNS_ID)%INDEX_FLOW,REALDOUBLE,SIDS_NAME,
      &           VAR_VALUE,CGNS_OBJ_TAB(CGNS_ID)%INDEX_FIELD,IERR)
-        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
-        CALL CHECK_CALL(IERR,'ADD_DATA_CGNS:CG_FIELD_WRITE_F '//
-     &                  VAR_NAME)
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_PRINT_F
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'ADD_DATA_CGNS:CG_FIELD_WRITE_F '//VAR_NAME
+          RETURN
+        ENDIF
         !
 #else
 !
@@ -2075,7 +2424,11 @@
         INTEGER :: CGNS_ID, I, NCLI
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        CALL CHECK_CALL(IERR,'SET_BND_CGNS:GET_CGNS_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'SET_BND_CGNS:GET_CGNS_OBJ'
+          RETURN
+        ENDIF
         !
         NCLI = CGNS_OBJ_TAB(CGNS_ID)%NCLI
         REWIND(NCLI)
@@ -2089,7 +2442,12 @@
  4000       FORMAT (1X,I2,1X,2(I1,1X),3(F24.12,1X),1X,
      &           F24.12,3X,I1,1X,3(F24.12,1X),1I9,1X,1I9,
      &           1X,I10,1X,2(F27.15,1X),I8)
-          CALL CHECK_CALL(IERR,'SET_BND_CGNS:WRITE:NCLI')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(CGNS_OBJ_TAB(CGNS_ID)%FILE_NAME)//': '//
+     &         'SET_BND_CGNS:WRITE:NCLI'
+            RETURN
+          ENDIF
           CGNS_OBJ_TAB(CGNS_ID)%NPTFR=NELEBD
         ENDDO
 

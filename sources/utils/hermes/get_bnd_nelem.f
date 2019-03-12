@@ -55,9 +55,10 @@
         CASE ('CGNS   ')
           CALL GET_BND_NELEM_CGNS(FID, TYPE_BND_ELEM, NELEM, IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'GET_BND_NELEM: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &      'GET_BND_NELEM: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

@@ -127,13 +127,23 @@
       CALL GET_FREE_ID(FILE_ID)
 !     CREATE A NEW OBJECT FOR THE NEW VTK FILE
       CALL ADD_OBJ(HASH,FILE_ID,VTK_ID,IERR)
-      CALL CHECK_CALL(IERR,'OPEN_MESH_MED:ADD_OBJ')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR IN '//
+     &       TRIM(FILE_NAME)//': '//
+     &       'OPEN_MESH_MED:ADD_OBJ'
+        RETURN
+      ENDIF
 !
       VTK_OBJ_TAB(VTK_ID)%FILE_NAME = FILE_NAME
 !     Opening bogus file to secure the id
       OPEN(UNIT=FILE_ID,FILE='bogus.txt',
      &     ACTION='WRITE',IOSTAT=IERR)
-      CALL CHECK_CALL(IERR,'OPEN_MESH_VTK:BOGUS')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR IN '//
+     &       TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &       'OPEN_MESH_VTK:BOGUS'
+        RETURN
+      ENDIF
 !
 #else
 !
@@ -168,7 +178,11 @@
 #if !defined (DISABLE_VTK)
 !
       CALL GET_OBJ(HASH,FILE_ID,VTK_ID,IERR)
-      CALL CHECK_CALL(IERR,'CLOSE_MESH_VTK:GET_OBJ')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &       'CLOSE_MESH_VTK:GET_OBJ'
+        RETURN
+      ENDIF
 !
       ! Clearing id in the hash table
       HASH(VTK_ID) = 0
@@ -221,7 +235,11 @@
 !-----------------------------------------------------------------------
 !
       CALL GET_OBJ(HASH,FILE_ID,VTK_ID,IERR)
-      CALL CHECK_CALL(IERR,'SET_HEADER_VTK:GET_OBJ')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &       'SET_HEADER_VTK:GET_OBJ'
+        RETURN
+      ENDIF
 !
       VTK_OBJ_TAB(VTK_ID)%TITLE = TITLE
       VTK_OBJ_TAB(VTK_ID)%NVAR = NVAR
@@ -278,11 +296,20 @@
 !-----------------------------------------------------------------------
 !
       CALL GET_OBJ(HASH,FILE_ID,VTK_ID,IERR)
-      CALL CHECK_CALL(IERR,'SET_MESH_VTK:GET_OBJ')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &       'SET_MESH_VTK:GET_OBJ'
+        RETURN
+      ENDIF
 !
       ! DEFINING THE CELLS TYPE
       ALLOCATE(VTK_OBJ_TAB(VTK_ID)%CELL_TYPE(NELEM),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'CELL_TYPE')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR IN '//
+     &       TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &       'ALLOCATING CELL_TYPE'
+        RETURN
+      ENDIF
       ! VALUE CHOSEN IN PDF VTK FILE FORMAT (GOOGLE)
       SELECT CASE(TYPE_ELEM)
       CASE(TRIANGLE_ELT_TYPE)
@@ -300,10 +327,14 @@
       !   THEN THE NUMBER OF EACH NODE
       ! WE NEED TO RENUMBER TO NODES 0 TO NELEM-1
       ALLOCATE(VTK_OBJ_TAB(VTK_ID)%CONNECT(NELEM*(NDP+1)),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'CONNECT')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR IN '//
+     &       TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &       'ALLOCATING CONNECT'
+        RETURN
+      ENDIF
       DO I=1,NELEM
         VTK_OBJ_TAB(VTK_ID)%CONNECT((I-1)*(NDP+1)+1) = NDP
-        ! TODO: Check ikle order
         DO J=1,NDP
           VTK_OBJ_TAB(VTK_ID)%CONNECT((I-1)*(NDP+1)+J+1) =
      &            IKLE((J-1)*NELEM+I)-1
@@ -313,10 +344,20 @@
       VTK_OBJ_TAB(VTK_ID)%NPOIN = NPOIN
 
       ALLOCATE(VTK_OBJ_TAB(VTK_ID)%X(NPOIN),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'X')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR IN '//
+     &       TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &       'ALLOCATING X'
+        RETURN
+      ENDIF
       VTK_OBJ_TAB(VTK_ID)%X = X
       ALLOCATE(VTK_OBJ_TAB(VTK_ID)%Y(NPOIN),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'Y')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR IN '//
+     &       TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &       'ALLOCATING Y'
+        RETURN
+      ENDIF
       VTK_OBJ_TAB(VTK_ID)%Y = Y
 
       VTK_OBJ_TAB(VTK_ID)%MESH_DIM = NB_DIM_MESH
@@ -364,7 +405,11 @@
 !-----------------------------------------------------------------------
 !
       CALL GET_OBJ(HASH,FILE_ID,VTK_ID,IERR)
-      CALL CHECK_CALL(IERR,'ADD_DATA:GET_OBJ')
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &       'ADD_DATA:GET_OBJ'
+        RETURN
+      ENDIF
 !
       IF(FIRST_VAR) THEN
         FILENAME = REPEAT(' ',MAXLENFILE)
@@ -373,10 +418,20 @@
         ! INITIALISING THE VTK FILE
         IERR=VTK_INI('ASCII',FILENAME,VTK_OBJ_TAB(VTK_ID)%TITLE,
      &               'UNSTRUCTURED_GRID')
-        CALL CHECK_CALL(IERR,'ADD_DATA:VTK_INI')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &         'ADD_DATA:VTK_INI'
+          RETURN
+        ENDIF
         ! WRITTING THE NODES COORDINATES
         ALLOCATE(Z(VTK_OBJ_TAB(VTK_ID)%NPOIN),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'Z')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &         'ALLOCATING Z'
+          RETURN
+        ENDIF
         IF(VTK_OBJ_TAB(VTK_ID)%MESH_DIM.EQ.3) THEN
           Z = VAR_VALUE
         ELSE
@@ -387,15 +442,30 @@
      &               VTK_OBJ_TAB(VTK_ID)%Y,
      &               Z)
         DEALLOCATE(Z)
-        CALL CHECK_CALL(IERR,'ADD_DATA:VTK_GEO')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &         'ADD_DATA:VTK_GEO'
+          RETURN
+        ENDIF
         IERR=VTK_CON(VTK_OBJ_TAB(VTK_ID)%NELEM,
      &               VTK_OBJ_TAB(VTK_ID)%CONNECT,
      &               VTK_OBJ_TAB(VTK_ID)%CELL_TYPE)
-        CALL CHECK_CALL(IERR,'ADD_DATA:VTK_CON')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &         'ADD_DATA:VTK_CON'
+          RETURN
+        ENDIF
         ! ADDING THE NUMBER OF NODES ON WHICH THERE IS GONNA BE A
         ! VARAIBLE HERE EVERY ONE
         IERR=VTK_DAT(VTK_OBJ_TAB(VTK_ID)%NPOIN,'node')
-        CALL CHECK_CALL(IERR,'ADD_DATA:VTK_DAT')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &         'ADD_DATA:VTK_DAT'
+          RETURN
+        ENDIF
         ! Initializing variable counter
         VTK_OBJ_TAB(VTK_ID)%IVAR = 0
       ENDIF
@@ -406,14 +476,24 @@
       VAR_NAME_VTK = VAR_NAME
       CALL BLANC2USCORE(VAR_NAME_VTK, LEN(VAR_NAME_VTK))
       IERR=VTK_VAR(VTK_OBJ_TAB(VTK_ID)%NPOIN, VAR_NAME_VTK, VAR_VALUE)
-      CALL CHECK_CALL(IERR,'ADD_DATA:VTK_VAR '//VAR_NAME)
+      IF(IERR.NE.0) THEN
+        ERROR_MESSAGE = 'ERROR IN '//
+     &       TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &       'ADD_DATA:VTK_VAR '
+        RETURN
+      ENDIF
 
       ! Closing the file after the last varialbe was written
       IF(VTK_OBJ_TAB(VTK_ID)%IVAR.EQ.VTK_OBJ_TAB(VTK_ID)%NVAR) THEN
 !       CLOSE VTK FILE
         ! CLOSING THE FILE
         IERR=VTK_END()
-        CALL CHECK_CALL(IERR,'ADD_DATA:VTK_END')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(VTK_OBJ_TAB(VTK_ID)%FILE_NAME)//': '//
+     &         'ADD_DATA:VTK_END'
+          RETURN
+        ENDIF
       ENDIF
 !
 #else

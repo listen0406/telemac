@@ -83,9 +83,9 @@ path: <root>|sources|utils|special
 files: declarations_special.F
   extens.f
   plante.F
-  check_allocate.f
-  write_error.f
-  check_call.f
   get_free_id.f
   get_nodes_per_element.f
   blanc2uscore.f
+  check_allocate.f
+  write_error.f
+  check_call.f

@@ -70,8 +70,12 @@
         ELSE
           OPEN(UNIT=FILE_ID,FILE=TRIM(INDEX_FILENAME),ACTION='READWRITE'
      &         ,FORM='UNFORMATTED', ACCESS='STREAM',IOSTAT=IERR)
-          CALL CHECK_CALL(IERR,'OPEN_INDEX_FILE:OPEN:'
-     &                         //TRIM(INDEX_FILENAME))
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(INDEX_FILENAME)//': '//
+     &           'OPEN_INDEX_FILE:OPEN'
+            RETURN
+          ENDIF
         ENDIF
       END SUBROUTINE
 !***********************************************************************

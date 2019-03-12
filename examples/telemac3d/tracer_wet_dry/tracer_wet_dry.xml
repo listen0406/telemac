@@ -667,7 +667,7 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
 
 
    <cast xref="save:v" config="oneofall" type="2d:" time="[-1]" >
-       <bottom vars="fond:map" target="geo_tracerwetdry.slf" />
+       <bottom vars="bottom:map" target="geo_tracerwetdry.slf" />
    </cast>
 
    <cast xref="save:var2D" config="oneofall" time="[0:-1]" >

@@ -65,9 +65,9 @@
           CALL ADD_DATA_CGNS(FILE_ID,VAR_NAME,TIME,RECORD,
      &                    FIRST_VAR,VAR_VALUE,N,IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'ADD_DATA: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*) 'ADD_DATA: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

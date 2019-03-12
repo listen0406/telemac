@@ -408,10 +408,12 @@ def TreatTimeObs(RFOs,outFile) :
       <new2 vars="water depth:map" target="vnv_3:T3DHYD" />
       <new3 vars="water depth:map" target="vnv_5:T3DHYD" />
       <new4 vars="water depth:map" target="vnv_7:T3DHYD" />
+      <!-- water depth is not in the file
       <old1 vars="water depth:map" target="f3d_malpasset-murd_p2.slf" />
       <old2 vars="water depth:map" target="f3d_malpasset-char_p2.slf" />
       <old3 vars="water depth:map" target="f3d_malpasset-murd_p6.slf" />
       <old4 vars="water depth:map" target="f3d_malpasset-fine_p2.slf" />
+      -->
       <Pnew1 vars="water depth:map" target="vnv_2:T3DHYD" />
       <Pnew2 vars="water depth:map" target="vnv_4:T3DHYD" />
       <Pnew3 vars="water depth:map" target="vnv_6:T3DHYD" />

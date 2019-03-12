@@ -83,7 +83,10 @@
         CASE ('MED    ')
 !         STORE COORDINATES
           ALLOCATE(COORD(NPOIN*MESH_DIM),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'SET_MESH:COORD')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN ALLOCATING SET_MESH:COORD'
+            RETURN
+          ENDIF
           DO I=1,NPOIN
             COORD(I) = X(I)
             COORD(I+NPOIN) = Y(I)
@@ -110,9 +113,9 @@
      &        NPTIR,NELEM,NPOIN,IKLE,IPOBO,KNOLG,X,Y,NPLAN,IERR)
           ENDIF
         CASE DEFAULT
-          WRITE(LU,*) 'SET_MESH: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*) 'SET_MESH: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

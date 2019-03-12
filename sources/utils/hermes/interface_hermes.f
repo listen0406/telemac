@@ -390,7 +390,13 @@
       INTEGER, INTENT(OUT) :: ISTAT
       END SUBROUTINE
 !
+      SUBROUTINE GET_ERROR_MESSAGE(MESSAGE)
+      CHARACTER(LEN=200) :: MESSAGE
+      END SUBROUTINE
+!
       END INTERFACE
+
+
 !
 !=======================================================================
 !

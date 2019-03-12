@@ -768,10 +768,10 @@ files: declarations_special.F
   plante.F
   write_error.f
   check_call.f
-  check_allocate.f
   get_free_id.f
   get_nodes_per_element.f
   blanc2uscore.f
   extens.f
+  check_allocate.f
   print_header.f
   sumtwo.f

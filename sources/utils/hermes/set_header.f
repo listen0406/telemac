@@ -52,9 +52,10 @@
         CASE ('CGNS   ')
           CALL SET_HEADER_CGNS(FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'SET_HEADER: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &       'SET_HEADER: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

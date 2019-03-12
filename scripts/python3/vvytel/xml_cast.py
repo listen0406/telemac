@@ -218,14 +218,14 @@ def xml_cast(bypass, cast, caster, dc, do, rank, \
                 if var['file_name'] != {} and var['file_name'][cfg][0] != []:
                     file_name = var['file_name'][cfg]
                     var.update({'file': file_name[0][0]})
-                    # TODO: Better handling of the error in cast
-                    try:
-                        caster.add(file_name[2], var)
-                        space[var['xref']] = caster.get(file_name[2], var)
-                    except Exception as excpt:
+                    # Casting file
+                    added = caster.add(file_name[2], var)
+                    if not added:
                         print('            > will ignore this for now. {}'\
                               .format(var['xref']))
                         space[var['xref']] = file_name[0][0]
+                    else:
+                        space[var['xref']] = caster.get(file_name[2], var)
                 else:
                     local_space = space.copy()
                     local_space.update(locals())

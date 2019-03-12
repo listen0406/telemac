@@ -56,9 +56,10 @@
         CASE ('CGNS   ')
           CALL GET_BND_IPOBO_CGNS(FID, TYP_BND_ELEM,NPOIN,IPOBO, IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'GET_BND_IPOBO: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &        'GET_BND_IPOBO: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

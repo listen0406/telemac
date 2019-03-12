@@ -55,9 +55,9 @@
         CASE ('CGNS   ')
           CALL OPEN_MESH_CGNS(FILE_NAME, FILE_ID, OPENMODE,IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'OPEN_MESH: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*) 'OPEN_MESH: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

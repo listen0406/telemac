@@ -57,9 +57,10 @@
      &                                 TYPE_BND_ELT,IKLE_BND,NELEBD,NDP,
      &                                 TRANS_ELEM,TRANS_POINT,IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'TRANSFER_GROUP_INFO: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &         'TRANSFER_GROUP_INFO: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

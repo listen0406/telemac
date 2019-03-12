@@ -48,9 +48,10 @@
         CASE ('CGNS   ')
           CALL GET_MESH_COORD_CGNS(FID, JDIM, NPOIN, COORD, IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'GET_MESH_COORD: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &      'GET_MESH_COORD: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

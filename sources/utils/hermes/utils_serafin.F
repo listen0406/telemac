@@ -35,6 +35,7 @@
       INTEGER, PARAMETER :: TITLE_SIZE = 80 ! SIZE OF A TITLE
 !
       TYPE SRF_INFO
+        CHARACTER(LEN=250) :: FILE_NAME
         ! SIZE OF ELEMENTS
         INTEGER :: KS ! INTEGER SIZE (4 OR 8)
         INTEGER :: RS ! REAL SIZE (4 OR 8)
@@ -187,7 +188,12 @@
      &       FORM='UNFORMATTED', ACCESS='STREAM',CONVERT=ENDIAN,
      &       IOSTAT=IERR)
 #endif
-        CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:OPEN:'//ENDIAN)
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(FILE_NAME)//': '//
+     &         'IDENTIFY_ENDIAN_TYPE:OPEN:'//ENDIAN
+          RETURN
+        ENDIF
 !
         READ(FILE_ID,POS=1,IOSTAT=IERR) I
         IF(IERR.LT.0) THEN
@@ -196,18 +202,32 @@
           RETURN
         ENDIF
         IF(I.EQ.80) THEN
-          CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN)
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(FILE_NAME)//': '//
+     &           'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN
+            RETURN
+          ENDIF
           CLOSE(FILE_ID)
         ELSE
 #if defined NO_CONVERT_ENDIAN
 !       IF YOU DO NOT HAVE THE CONVERT OPTION AND YOU WERE NOT ABLE
 !         TO OPEN THE FILE, THEN THE FILE IS NOT OF THE RIGHT FORMAT.
-!          IERR = HERMES_INVALID_SERAFIN_FILE
-!          RETURN
-          CALL CHECK_CALL(-1,'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN)
+          IERR = HERMES_INVALID_SERAFIN_FILE
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(FILE_NAME)//': '//
+     &           'IDENTIFY_ENDIAN_TYPE:READ:'
+            RETURN
+          ENDIF
           CLOSE(FILE_ID)
 #else
-          CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN)
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(FILE_NAME)//': '//
+     &           'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN
+            RETURN
+          ENDIF
           CLOSE(FILE_ID)
           IF( ENDIAN.EQ.'LITTLE_ENDIAN' ) THEN
             ENDIAN = 'BIG_ENDIAN   '
@@ -217,15 +237,29 @@
           OPEN(FILE=FILE_NAME, ACTION='READ', UNIT=FILE_ID,
      &         FORM='UNFORMATTED', ACCESS='STREAM',CONVERT=ENDIAN,
      &         IOSTAT=IERR)
-          CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:OPEN:'//ENDIAN)
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(FILE_NAME)//': '//
+     &           'IDENTIFY_ENDIAN_TYPE:OPEN:'//ENDIAN
+            RETURN
+          ENDIF
           READ(FILE_ID,POS=1,IOSTAT=IERR) I
           IF(I.EQ.80) THEN
-             CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN)
-             CLOSE(FILE_ID)
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &             TRIM(FILE_NAME)//': '//
+     &             'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN
+              RETURN
+            ENDIF
+            CLOSE(FILE_ID)
           ELSE
-!            IERR = HERMES_INVALID_SERAFIN_FILE
-!            RETURN
-            CALL CHECK_CALL(-1,'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN)
+            IERR = HERMES_INVALID_SERAFIN_FILE
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &             TRIM(FILE_NAME)//': '//
+     &             'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN
+              RETURN
+            ENDIF
             CLOSE(FILE_ID)
           ENDIF
 #endif
@@ -293,7 +327,13 @@
         CALL GET_FREE_ID(FILE_ID)
         ! ADD A NEW FILE TO THE HASH TABLE
         CALL ADD_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:ADD_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(FILE_NAME)//': '//
+     &         'OPEN_MESH_SRF:ADD_OBJ'
+          RETURN
+        ENDIF
+        SRF_OBJ_TAB(SRF_ID)%FILE_NAME = FILE_NAME
         !
         ! BECAUSE of the stream mode in write only we need to have read access
         ! to position the file pointer so if the file is in write only
@@ -314,7 +354,12 @@
      &       FORM='UNFORMATTED', ACCESS='STREAM',CONVERT=ENDIAN,
      &       IOSTAT=IERR)
 #endif
-        CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:OPEN')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(FILE_NAME)//': '//
+     &         'OPEN_MESH_SRF:OPEN'
+          RETURN
+        ENDIF
         !
         IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
           CALL OPEN_INDEX(FILE_NAME, SRF_OBJ_TAB(SRF_ID)%MESH_IDX_ID)
@@ -341,15 +386,30 @@
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_NVAR+4
           READ(FILE_ID,POS=MY_POS,IOSTAT=IERR)
      &              B1,B2
-          CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:READ')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'OPEN_MESH_SRF:READ'
+            RETURN
+          ENDIF
           SRF_OBJ_TAB(SRF_ID)%NVAR = B1 + B2
           ALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST(B1+B2),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'OPEN_MESH_SRF:VAR_LIST')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'OPEN_MESH_SRF:VAR_LIST'
+            RETURN
+          ENDIF
           DO I=1,SRF_OBJ_TAB(SRF_ID)%NVAR
             POS = SRF_OBJ_TAB(SRF_ID)%POS_VARINFO + (I-1)*(4+VAR_SIZE+4)
             READ(FILE_ID,POS=POS+4,IOSTAT=IERR)
      &                      SRF_OBJ_TAB(SRF_ID)%VAR_LIST(I)
-            CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:READ')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &             TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &             'OPEN_MESH_SRF:READ'
+              RETURN
+            ENDIF
           ENDDO
 !
           SRF_OBJ_TAB(SRF_ID)%POS_IB = SRF_OBJ_TAB(SRF_ID)%POS_VARINFO
@@ -357,7 +417,12 @@
 !
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_IB+4
           READ(FILE_ID, POS=MY_POS, IOSTAT=IERR) IB(1:10)
-          CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:READ')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'OPEN_MESH_SRF:READ'
+            RETURN
+          ENDIF
           SRF_OBJ_TAB(SRF_ID)%NPLAN = IB(7)
           SRF_OBJ_TAB(SRF_ID)%NPTFR = IB(8)
           SRF_OBJ_TAB(SRF_ID)%NPTIR = IB(9)
@@ -382,7 +447,12 @@
 !
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_NUM+4
           READ(FILE_ID,POS=MY_POS,IOSTAT=IERR) IB(1:4)
-          CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:READ')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'OPEN_MESH_SRF:READ'
+            RETURN
+          ENDIF
 
           SRF_OBJ_TAB(SRF_ID)%NELEM = IB(1)
           SRF_OBJ_TAB(SRF_ID)%NPOIN = IB(2)
@@ -445,7 +515,12 @@
             ! LOOP ON ALL THE POINTS
             DO I=1,SRF_OBJ_TAB(SRF_ID)%NPOIN
               READ(FILE_ID,IOSTAT=IERR) IDUM
-              CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:READ')
+              IF(IERR.NE.0) THEN
+                ERROR_MESSAGE = 'ERROR IN '//
+     &               TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &               'OPEN_MESH_SRF:READ'
+                RETURN
+              ENDIF
               IF(IDUM.NE.0) SRF_OBJ_TAB(SRF_ID)%NPTFR =
      &                          SRF_OBJ_TAB(SRF_ID)%NPTFR + 1
             ENDDO
@@ -564,7 +639,11 @@
         CHARACTER(LEN=9) :: REAL_OPENMODE
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'OPEN_BND_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH IF '//I2CHAR(FILE_ID)//': '//
+     &         'OPEN_BND_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         REAL_OPENMODE=OPENMODE
         SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN=1
@@ -593,7 +672,12 @@
           CALL GET_FREE_ID(SRF_OBJ_TAB(SRF_ID)%NCLI)
           OPEN(UNIT=SRF_OBJ_TAB(SRF_ID)%NCLI,FILE=FILE_NAME,
      &         FORM='FORMATTED',ACTION=REAL_OPENMODE,IOSTAT=IERR)
-          CALL CHECK_CALL(IERR,'OPEN_BND_SRF:OPEN')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'OPEN_BND_SRF:OPEN'
+            RETURN
+          ENDIF
         ENDIF
         !
         ! If we are not in write only
@@ -622,7 +706,12 @@
                 EXIT
               ELSE IF (IERR.GT.0) THEN
                 ! ERROR DURING READ
-                CALL CHECK_CALL(IERR,'OPEN_BND_SRF:READ')
+                IF(IERR.NE.0) THEN
+                  ERROR_MESSAGE = 'ERROR IN '//
+     &                 TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &                 'OPEN_BND_SRF:READ'
+                  RETURN
+                ENDIF
               ENDIF
               NPTFR = NPTFR + 1
             ENDDO
@@ -674,7 +763,11 @@
         LOGICAL ISOPENED
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'CLOSE_BND_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'CLOSE_BND_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ISOPENED = .FALSE.
         ! Check if the file is still opened as it could have been closed
@@ -692,7 +785,12 @@
           ENDIF
           CLOSE(SRF_OBJ_TAB(SRF_ID)%NCLI,IOSTAT=IERR)
         ENDIF
-        CALL CHECK_CALL(IERR,'CLOSE_BND_SRF:CLOSE')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'CLOSE_BND_SRF:CLOSE'
+          RETURN
+        ENDIF
         !
       END SUBROUTINE
 !***********************************************************************
@@ -738,7 +836,11 @@
         LOGICAL :: ISOPEN
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'CLOSE_MESH:GET_OBJ'
+          RETURN
+        ENDIF
         !
         !If mesh_number is present that means we should write the index
         !at the right place in the index file
@@ -827,12 +929,21 @@
         INTEGER          :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'CLOSE_MESH:GET_OBJ'
+          RETURN
+        ENDIF
         !
         MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_TITLE + 4
         READ(FILE_ID,POS=MY_POS,IOSTAT=IERR)
      &           TITLE(1:TITLE_SIZE)
-        CALL CHECK_CALL(IERR,'GET_MESH_TITLE_SRF:READ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'GET_MESH_TITLE_SRF:READ'
+          RETURN
+        ENDIF
         !
         RETURN
       END SUBROUTINE
@@ -870,7 +981,11 @@
         INTEGER :: I
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_DATE_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_DATE_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ! Default value
         DATE(1:6) = (/ 0,0,0,0,0,0 /)
@@ -878,7 +993,12 @@
         IF(SRF_OBJ_TAB(SRF_ID)%POS_DATE.NE.0) THEN
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_DATE + 4
           READ(FILE_ID,POS=MY_POS,IOSTAT=IERR) (DATE(I),I=1,6)
-          CALL CHECK_CALL(IERR,'GET_MESH_DATE_SRF:READ')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'GET_MESH_DATE_SRF:READ'
+            RETURN
+          ENDIF
         ENDIF
         !
         RETURN
@@ -917,7 +1037,11 @@
         INTEGER :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NELEM_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NELEM_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         IF(TYP_ELT.EQ.SRF_OBJ_TAB(SRF_ID)%TYP_ELT) THEN
           NELEM = SRF_OBJ_TAB(SRF_ID)%NELEM
@@ -961,8 +1085,11 @@
         INTEGER :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,
-     &                  'GET_MESH_NPOIN_PER_ELEMENT_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NPOIN_PER_ELEMENT_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NDP = 0
         IF(TYP_ELT.EQ.SRF_OBJ_TAB(SRF_ID)%TYP_ELT) THEN
@@ -1014,7 +1141,11 @@
         INTEGER(KIND=K4) :: TMP
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_CONNECTIVITY_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_CONNECTIVITY_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ARRAY_SIZE = SRF_OBJ_TAB(SRF_ID)%NELEM * SRF_OBJ_TAB(SRF_ID)%NDP
         !
@@ -1024,7 +1155,12 @@
           READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TMP
           ! WE NEED TO CERTIFY THAT THE INTEGER READ IS ON 4 BYTES
           READ(FILE_ID,IOSTAT=IERR) (IKLE(I),I=1,ARRAY_SIZE)
-          CALL CHECK_CALL(IERR,'GET_MESH_CONNECTIVITY_SRF:READ')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'GET_MESH_CONNECTIVITY_SRF:READ'
+            RETURN
+          ENDIF
         ENDIF
         !
         RETURN
@@ -1061,7 +1197,11 @@
         INTEGER :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NPOIN_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NPOIN_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NPOIN = SRF_OBJ_TAB(SRF_ID)%NPOIN
         !
@@ -1099,7 +1239,11 @@
         INTEGER :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NPLAN_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NPLAN_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NPLAN = SRF_OBJ_TAB(SRF_ID)%NPLAN
         !
@@ -1137,7 +1281,11 @@
         INTEGER :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_DIMENSION_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_DIMENSION_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NDIM = SRF_OBJ_TAB(SRF_ID)%NDIM
         !
@@ -1184,7 +1332,11 @@
         REAL(KIND=R4),ALLOCATABLE :: COORD_2(:)
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_COORD_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_COORD_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ARRAY_SIZE = SRF_OBJ_TAB(SRF_ID)%NPOIN
         DBL_TYP = SRF_OBJ_TAB(SRF_ID)%RS
@@ -1197,6 +1349,10 @@
         ELSE
 !         ERROR ON JDIM
           IERR = HERMES_WRONG_AXE_ERR
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'COORDINATE NUMBER ('//TRIM(I2CHAR(JDIM))//
+     &         ') NOT BETWEEN 0 AND '//I2CHAR(2)
           RETURN
         ENDIF
         ! Positioning the file pointer
@@ -1204,14 +1360,24 @@
         ! Loop on all value depending on real precision (single or double)
         IF(DBL_TYP.EQ.4) THEN
           ALLOCATE(COORD_2(ARRAY_SIZE),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'COORD_2')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'COORD_2'
+            RETURN
+          ENDIF
           READ(FILE_ID,IOSTAT=IERR) (COORD_2(I),I=1,ARRAY_SIZE)
           COORD = DBLE(COORD_2)
           DEALLOCATE(COORD_2)
         ELSE
           READ(FILE_ID,IOSTAT=IERR) (COORD(I),I=1,ARRAY_SIZE)
         ENDIF
-          CALL CHECK_CALL(IERR,'GET_MESH_COORD_SRF:READ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'GET_MESH_COORD_SRF:READ'
+          RETURN
+        ENDIF
         !
         RETURN
       END SUBROUTINE
@@ -1253,7 +1419,11 @@
         INTEGER(KIND=K4) :: TMP
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_L2G_NUMBERING_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ARRAY_SIZE = SRF_OBJ_TAB(SRF_ID)%NPOIN
         !
@@ -1261,7 +1431,12 @@
         ! Positionning the file pointer
         READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TMP
         READ(FILE_ID,IOSTAT=IERR) (KNOLG(I),I=1,ARRAY_SIZE)
-        CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING_SRF:READ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'GET_MESH_L2G_NUMBERING_SRF:READ'
+          RETURN
+        ENDIF
         !
         RETURN
       END SUBROUTINE
@@ -1298,7 +1473,11 @@
         !
         !TODO: Remove that function ??
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NPTIR_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_NPTIR_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NPTIR = SRF_OBJ_TAB(SRF_ID)%NPTIR
         !
@@ -1346,7 +1525,11 @@
         INTEGER(KIND=K4) TMP
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_IPOBO_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_IPOBO_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ARRAY_SIZE = SRF_OBJ_TAB(SRF_ID)%NPOIN
         !
@@ -1354,7 +1537,12 @@
         ! Positionning the file pointer
         READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TMP
         READ(FILE_ID,IOSTAT=IERR) (IPOBO(I),I=1,ARRAY_SIZE)
-        CALL CHECK_CALL(IERR,'GET_MESH_IPOBO_SRF:READ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'GET_MESH_IPOBO_SRF:READ'
+          RETURN
+        ENDIF
         !
         RETURN
       END SUBROUTINE
@@ -1391,10 +1579,23 @@
         INTEGER, INTENT(INOUT) :: NBOR(NPTFR)
         INTEGER, INTENT(OUT) :: IERR
         !
+        INTEGER SRF_ID
+        !
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_IPOBO_SRF:GET_OBJ'
+          RETURN
+        ENDIF
+        !
         CALL GET_BND_CONNECTIVITY_SRF(FILE_ID,TYP_ELEM_BND,NPTFR,
      &                                POINT_BND_ELT_TYPE,NBOR,IERR)
-        CALL CHECK_CALL(IERR,
-     &             'GET_BND_NUMBERING_SRF:GET_BND_CONNECTIVITY_SRF')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'GET_BND_NUMBERING_SRF:GET_BND_CONNECTIVITY_SRF'
+          RETURN
+        ENDIF
         !
         RETURN
       END SUBROUTINE
@@ -1428,7 +1629,11 @@
         INTEGER :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_NELEM_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_NELEM_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ! Checking that we have the right element type
         IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.EQ.TYPE_BND_ELEM) THEN
@@ -1479,11 +1684,19 @@
         INTEGER :: IDUM
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_CONNECTIVITY_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ! Checking that we have the right element type
         IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.NE.TYP_BND_ELT) THEN
           IERR = HERMES_WRONG_ELEMENT_TYPE_ERR
+          ERROR_MESSAGE = 'GIVEN BOUNDARY ELEMENT TYPE :'//
+     &              I2CHAR(TYP_BND_ELT)//
+     &         ' IS NOT THE SAME AS THE ONE IN THE FILE: '//
+     &         I2CHAR(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT)
           RETURN
         ENDIF
         ! Read the boundary file we only care about the connectivity
@@ -1500,11 +1713,18 @@
      &                         IKLE(I),IDUM
           IF(IERR.LT.0) THEN
             ! End of file reached
-            CALL CHECK_CALL(IERR,
-     &               'GET_BND_CONNECTIVITY_SRF:READ:END OF FILE')
-          ELSE IF (IERR.GT.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'GET_BND_CONNECTIVITY_SRF:READ:END OF FILE'
+            RETURN
+          ELSE IF (IERR.GE.0) THEN
             ! Error during read
-            CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_SRF:READ')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &             TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &             'GET_BND_CONNECTIVITY_SRF:READ'
+              RETURN
+            ENDIF
           ENDIF
         ENDDO
         !
@@ -1548,11 +1768,20 @@
         INTEGER :: IDUM
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'GET_BND_CONNECTIVITY_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ! Checking that we have the right element type
         IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.NE.TYP_BND_ELT) THEN
           IERR = HERMES_WRONG_ELEMENT_TYPE_ERR
+          ERROR_MESSAGE = 'GIVEN BOUNDARY ELEMENT TYPE :'//
+     &              I2CHAR(TYP_BND_ELT)//
+     &         ' IS NOT THE SAME AS THE ONE IN THE FILE: '//
+     &         I2CHAR(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT)
           RETURN
         ENDIF
         ! Read the boundary file we only care about the connectivity
@@ -1569,11 +1798,18 @@
      &                         IDUM, COLOR(I)
           IF(IERR.LT.0) THEN
             ! End of file reached
-            CALL CHECK_CALL(IERR,
-     &               'GET_BND_CONNECTIVITY_SRF:READ:END OF FILE')
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'GET_BND_CONNECTIVITY_SRF:READ:END OF FILE'
+            RETURN
           ELSE IF (IERR.GT.0) THEN
             ! Error during read
-            CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_SRF:READ')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &             TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &             'GET_BND_CONNECTIVITY_SRF:READ'
+              RETURN
+            ENDIF
           ENDIF
         ENDDO
         !
@@ -1637,11 +1873,19 @@
         DOUBLE PRECISION :: DDUM
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_VALUE_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_VALUE_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ! Checking that we have the right element type
         IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.NE.TYP_BND_ELEM) THEN
           IERR = HERMES_WRONG_ELEMENT_TYPE_ERR
+          ERROR_MESSAGE = 'GIVEN BOUNDARY ELEMENT TYPE :'//
+     &              I2CHAR(TYP_BND_ELEM)//
+     &         ' IS NOT THE SAME AS THE ONE IN THE FILE: '//
+     &         I2CHAR(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT)
           RETURN
         ENDIF
         ! Reading the boundary file informations we only care
@@ -1669,10 +1913,18 @@
           ENDIF
           IF(IERR.LT.0) THEN
             ! End of file reached
-            CALL CHECK_CALL(IERR,'GET_BND_VALUE_SRF:READ:END OF FILE')
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'GET_BND_VALUE_SRF:READ:END OF FILE'
+            RETURN
           ELSE IF (IERR.GT.0) THEN
             ! Error during read
-            CALL CHECK_CALL(IERR,'GET_BND_VALUE_SRF:READ')
+            IF(IERR.NE.0) THEN
+              ERROR_MESSAGE = 'ERROR IN '//
+     &             TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &             'GET_BND_VALUE_SRF:READ'
+              RETURN
+            ENDIF
           ENDIF
         ENDDO
         !
@@ -1712,7 +1964,11 @@
         INTEGER :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_NPOIN_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_BND_NPOIN_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.EQ.TYPE_BND_ELEM) THEN
           NPTFR = SRF_OBJ_TAB(SRF_ID)%NPTFR
@@ -1758,7 +2014,11 @@
         INTEGER :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_NVAR_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_DATA_NVAR_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NVAR = SRF_OBJ_TAB(SRF_ID)%NVAR
         !
@@ -1801,12 +2061,21 @@
         INTEGER :: I
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_VAR_LIST_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'GET_DATA_VAR_LIST_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ! Test if the number of variable given as argument is the same
         ! as the one in the file
         IF(NVAR.NE.SRF_OBJ_TAB(SRF_ID)%NVAR) THEN
           IERR = HERMES_WRONG_ARRAY_SIZE_ERR
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'WRON NUMBER OF VARIABLE GIVEN: '//I2CHAR(NVAR)//
+     &         'INSTEAD OF '//I2CHAR(SRF_OBJ_TAB(SRF_ID)%NVAR)
           RETURN
         ENDIF
         DO I=1,SRF_OBJ_TAB(SRF_ID)%NVAR
@@ -1848,7 +2117,11 @@
         INTEGER :: SRF_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_NTIMSTEP_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_DATA_NTIMSTEP_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NTIMESTEP = SRF_OBJ_TAB(SRF_ID)%NTIMESTEP
         !
@@ -1896,13 +2169,21 @@
         INTEGER :: IREC,NTIMESTEP
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_TIME_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_DATA_TIME_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NTIMESTEP = SRF_OBJ_TAB(SRF_ID)%NTIMESTEP
         ! CHECK IF THE RECORD IS IN THE FILE
         IF((RECORD.GE.NTIMESTEP.OR.RECORD.LT.0).AND.
      &     NTIMESTEP.GT.0) THEN
           IERR = HERMES_RECORD_UNKNOWN_ERR
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'RECORD: '//I2CHAR(RECORD)//' IS NOT WITHIN [0, '//
+     &         I2CHAR(NTIMESTEP)//']'
           RETURN
         ELSE
           IREC = RECORD
@@ -1917,7 +2198,12 @@
         ELSE
           READ(FILE_ID,POS=MY_POS,IOSTAT=IERR) TIME
         ENDIF
-        CALL CHECK_CALL(IERR,'GET_DATA_TIME_SRF:READ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'GET_DATA_TIME_SRF:READ'
+          RETURN
+        ENDIF
         !
         RETURN
       END SUBROUTINE
@@ -1969,13 +2255,21 @@
         INTEGER(KIND=K4) :: TAG
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_VALUE_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_DATA_VALUE_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NTIMESTEP = SRF_OBJ_TAB(SRF_ID)%NTIMESTEP
         ! CHECK IF THE RECORD IS IN THE FILE
         IF((RECORD.GE.NTIMESTEP.OR.RECORD.LT.0).AND.
      &     NTIMESTEP.GT.0) THEN
           IERR = HERMES_RECORD_UNKNOWN_ERR
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'RECORD: '//I2CHAR(RECORD)//' IS NOT WITHIN [0, '//
+     &         I2CHAR(NTIMESTEP)//']'
           RETURN
         ELSE
           IREC = RECORD
@@ -1992,12 +2286,19 @@
         ! NO VARIABLE WAS FOUND
         IF(IVAR.EQ.0) THEN
           IERR = HERMES_VAR_UNKNOWN_ERR
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'COULD NOT FIND YOUR VARIABLE: '//VAR_NAME
           RETURN
         ENDIF
         !
         ! Check the size of the array compare to the number of points
         IF (SRF_OBJ_TAB(SRF_ID)%NPOIN.LT.N) THEN
           IERR = HERMES_WRONG_SIZE
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'WRONG SIZE FOR ARRAY IS: '//I2CHAR(N)//' SHOULD BE '//
+     &         I2CHAR(SRF_OBJ_TAB(SRF_ID)%NPOIN)
           RETURN
         ENDIF
         ARRAY_SIZE = SRF_OBJ_TAB(SRF_ID)%NPOIN
@@ -2011,14 +2312,24 @@
         READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TAG
         IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
           ALLOCATE(TMP(N),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'TMP')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'ALLOCATING TMP'
+            RETURN
+          ENDIF
           READ(FILE_ID,IOSTAT=IERR) (TMP(I),I=1,N)
           RES_VALUE = DBLE(TMP)
           DEALLOCATE(TMP)
         ELSE
           READ(FILE_ID,IOSTAT=IERR) (RES_VALUE(I),I=1,N)
         ENDIF
-        CALL CHECK_CALL(IERR,'GET_DATA_VALUE_SRF:READ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'GET_DATA_VALUE_SRF:READ'
+          RETURN
+        ENDIF
         READ(FILE_ID,IOSTAT=IERR) TAG
         !
         RETURN
@@ -2066,14 +2377,23 @@
         !
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'SET_HEADER_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'SET_HEADER_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
-        ! WRITING THE TITLE RECORD
+        ! WRITING} THE TITLE RECORD
         TAG = TITLE_SIZE ! 80 CHARCATERS
 
         MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_TITLE
         WRITE(FILE_ID,POS=MY_POS,IOSTAT=IERR) TAG,TITLE,TAG
-          CALL CHECK_CALL(IERR,'SET_HEADER_SRF:WRITE')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'SET_HEADER_SRF:WRITE:TITLE'
+          RETURN
+        ENDIF
         SRF_OBJ_TAB(SRF_ID)%POS_NVAR = SRF_OBJ_TAB(SRF_ID)%POS_TITLE
      &                          + 4 + TITLE_SIZE + 4
         !
@@ -2082,7 +2402,12 @@
         TMP = NVAR
         TMP2 = 0
         WRITE(FILE_ID,IOSTAT=IERR) TAG,TMP,TMP2,TAG
-        CALL CHECK_CALL(IERR,'SET_HEADER_SRF:WRITE')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'SET_HEADER_SRF:WRITE'
+          RETURN
+        ENDIF
         SRF_OBJ_TAB(SRF_ID)%POS_VARINFO = SRF_OBJ_TAB(SRF_ID)%POS_NVAR
      &                          + 4 + 2*SRF_OBJ_TAB(SRF_ID)%KS + 4
         !
@@ -2090,12 +2415,22 @@
         ! I.E. NVAR RECORD OF VAR_SIZE CHARACTERS
         IF(.NOT.ALLOCATED(SRF_OBJ_TAB(SRF_ID)%VAR_LIST)) THEN
           ALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST(NVAR),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'SET_HEADER:SRF_OBJ_TAB')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'ALLOCATING SET_HEADER:SRF_OBJ_TAB%VARLIST'
+            RETURN
+          ENDIF
         ENDIF
         TAG = VAR_SIZE
         DO I=1, NVAR
           WRITE(FILE_ID,IOSTAT=IERR) TAG,VAR_NAME(I),TAG
-          CALL CHECK_CALL(IERR,'SET_HEADER_SRF:WRITE')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'SET_HEADER_SRF:WRITE'
+            RETURN
+          ENDIF
           SRF_OBJ_TAB(SRF_ID)%VAR_LIST(I) = VAR_NAME(I)
         ENDDO
         ! NOW WE UPDATE THE POSITION INFORMATION IN SRF_OBJ_TAB
@@ -2269,7 +2604,11 @@
         END IF
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_MESH_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ! DEFINES THE SIZE OF REAL IN THE FILE
         IF(FFORMAT.EQ.'SERAFIND') THEN
@@ -2291,6 +2630,10 @@
             SRF_OBJ_TAB(SRF_ID)%NDP = 6
           CASE DEFAULT
             IERR = UNKNOWN_ELT_TYPE_ERR
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'UNKNOWN ELEMENT TYPE: '//
+     &           I2CHAR(SRF_OBJ_TAB(SRF_ID)%TYP_ELT)
             RETURN
         END SELECT
         !
@@ -2325,7 +2668,12 @@
         READ(FILE_ID,POS=MY_POS-4) TAG
         TAG = 10*SRF_OBJ_TAB(SRF_ID)%KS
         WRITE(FILE_ID,IOSTAT=IERR) TAG,TMP,TAG
-        CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_SRF:WRITE:10 INTEGERS'
+          RETURN
+        ENDIF
 
         ! WRITING THE DATE RECORD
         IF(TMP(10).NE.0) THEN
@@ -2334,7 +2682,12 @@
      &          + 4 + 10*SRF_OBJ_TAB(SRF_ID)%KS + 4
           TAG = 6*SRF_OBJ_TAB(SRF_ID)%KS
           WRITE(FILE_ID,IOSTAT=IERR) TAG,DATE,TIME,TAG
-          CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'SET_MESH_SRF:WRITE:DATE'
+            RETURN
+          ENDIF
           SRF_OBJ_TAB(SRF_ID)%POS_NUM = SRF_OBJ_TAB(SRF_ID)%POS_DATE
      &                           + 4 + 6*SRF_OBJ_TAB(SRF_ID)%KS + 4
         ELSE
@@ -2357,7 +2710,12 @@
         TMP(4) = 1
         TAG = 4*SRF_OBJ_TAB(SRF_ID)%KS
         WRITE(FILE_ID,IOSTAT=IERR) TAG,TMP(1:4),TAG
-        CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_SRF:WRITE:4 INTEGERS'
+          RETURN
+        ENDIF
         SRF_OBJ_TAB(SRF_ID)%POS_IKLE = SRF_OBJ_TAB(SRF_ID)%POS_NUM
      &                          + (4 + 4*SRF_OBJ_TAB(SRF_ID)%KS + 4)
         !
@@ -2374,7 +2732,12 @@
         ENDIF
         IF(.NOT. TRANSPOSE_IN_PLACE) THEN
           ALLOCATE(IKLES(IKLES_SIZE),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'SET_MESH_SRF:IKLES')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'SET_MESH_SRF:IKLES'
+            RETURN
+          ENDIF
         END IF
 !       inversion of ikle in ikles
         IF(TYPELT.NE.50) THEN
@@ -2419,7 +2782,12 @@
         ELSE
           WRITE(FILE_ID,IOSTAT=IERR)TAG,IKLE(1:IKLES_SIZE),TAG
         END IF
-        CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_SRF:WRITE:IKLES'
+          RETURN
+        ENDIF
         SRF_OBJ_TAB(SRF_ID)%POS_IPOBO = SRF_OBJ_TAB(SRF_ID)%POS_IKLE
      &      + (4 +
      &           SRF_OBJ_TAB(SRF_ID)%NELEM*SRF_OBJ_TAB(SRF_ID)%NDP
@@ -2436,7 +2804,12 @@
         ELSE
           WRITE(FILE_ID,IOSTAT=IERR) TAG,KNOLG(1:NPOIN),TAG
         ENDIF
-        CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'SET_MESH_SRF:WRITE:IPOBO/KNOLG'
+          RETURN
+        ENDIF
         SRF_OBJ_TAB(SRF_ID)%POS_COORD = SRF_OBJ_TAB(SRF_ID)%POS_IPOBO
      &      + (4 + SRF_OBJ_TAB(SRF_ID)%NPOIN*SRF_OBJ_TAB(SRF_ID)%KS + 4)
         !
@@ -2447,16 +2820,36 @@
         IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
           ! X COORDINATES
           WRITE(FILE_ID,IOSTAT=IERR) TAG,(REAL(X(I)),I=1,NPOIN),TAG
-          CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'SET_MESH_SRF:WRITE:X'
+            RETURN
+          ENDIF
           ! Y COORDINATES
           WRITE(FILE_ID,IOSTAT=IERR) TAG,(REAL(Y(I)),I=1,NPOIN),TAG
-          CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'SET_MESH_SRF:WRITE:Y'
+            RETURN
+          ENDIF
         ELSE
           ! X Y COORDINATES
           WRITE(FILE_ID,IOSTAT=IERR) TAG,(X(I),I=1,NPOIN),TAG
-          CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'SET_MESH_SRF:WRITE:X'
+            RETURN
+          ENDIF
           WRITE(FILE_ID,IOSTAT=IERR) TAG,(Y(I),I=1,NPOIN),TAG
-          CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'SET_MESH_SRF:WRITE:Y'
+            RETURN
+          ENDIF
         ENDIF
         SRF_OBJ_TAB(SRF_ID)%POS_DATA = SRF_OBJ_TAB(SRF_ID)%POS_COORD
      &      + (4 + SRF_OBJ_TAB(SRF_ID)%NPOIN*SRF_OBJ_TAB(SRF_ID)%RS + 4)
@@ -2513,7 +2906,11 @@
         INTEGER(KIND=K4) :: TAG
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'ADD_DATA_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'ADD_DATA_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         ! Get the position of the variable
         IVAR = 0
@@ -2526,11 +2923,17 @@
         ENDDO
         IF(IVAR.EQ.0) THEN
           IERR = HERMES_VAR_UNKNOWN_ERR
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'COULD NOT FIND YOUR VARIABLE: '//VAR_NAME
           RETURN
         ENDIF
         IREC = RECORD
         IF(IREC.LT.0) THEN
           IERR = HERMES_RECORD_UNKNOWN_ERR
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'RECORD: '//I2CHAR(RECORD)//' IS LOWER THAN 0'
           RETURN
         ENDIF
         ! Write time of the dataset if it is the first variable
@@ -2544,7 +2947,12 @@
           ELSE
             WRITE(FILE_ID,IOSTAT=IERR) TAG,TIME,TAG
           ENDIF
-          CALL CHECK_CALL(IERR,'ADD_DATA_SRF:WRITE')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'ADD_DATA_SRF:WRITE:TIME'
+            RETURN
+          ENDIF
           ! We only increase the number of timesteps if we add a new done
           ! i.e. irec is greater than ntimesteps
           IF(IREC.EQ.SRF_OBJ_TAB(SRF_ID)%NTIMESTEP) THEN
@@ -2565,13 +2973,23 @@
         IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
           TAG = SRF_OBJ_TAB(SRF_ID)%RS*N
           WRITE(FILE_ID,IOSTAT=IERR) TAG,(REAL(VAR_VALUE(I)),I=1,N),TAG
-          CALL CHECK_CALL(IERR,'ADD_DATA_SRF:WRITE')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'ADD_DATA_SRF:WRITE:VALUE'
+            RETURN
+          ENDIF
         ELSE
           ! write time of the dataset if it is the first variable
           ! write the data for that variable
           TAG = SRF_OBJ_TAB(SRF_ID)%RS*N
           WRITE(FILE_ID,IOSTAT=IERR) TAG,(VAR_VALUE(I),I=1,N),TAG
-          CALL CHECK_CALL(IERR,'ADD_DATA_SRF:WRITE')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'ADD_DATA_SRF:WRITE'
+            RETURN
+          ENDIF
         ENDIF
         !
       END SUBROUTINE
@@ -2635,7 +3053,11 @@
         INTEGER :: SRF_ID, I, NCLI
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'SET_BND_SRF:GET_OBJ')
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'SET_BND_SRF:GET_OBJ'
+          RETURN
+        ENDIF
         !
         NCLI = SRF_OBJ_TAB(SRF_ID)%NCLI
         SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = TYPE_BND_ELT
@@ -2657,7 +3079,12 @@
  4000       FORMAT (1X,I2,1X,2(I1,1X),3(F24.12,1X),1X,
      &           F24.12,3X,I1,1X,3(F24.12,1X),1I9,1X,1I9,
      &           1X,I10,1X,2(F27.15,1X),I8)
-          CALL CHECK_CALL(IERR,'SET_BND_SRF:WRITE:NCLI')
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'SET_BND_SRF:WRITE:NCLI'
+            RETURN
+          ENDIF
           SRF_OBJ_TAB(SRF_ID)%NPTFR=NELEBD
         ENDDO
 

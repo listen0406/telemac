@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+#TODO: Add more logger info
 """
     Python wrapper to the Fortran APIs of module hermes of Telemac-Mascaret
 
@@ -7,6 +8,7 @@
     Copyright EDF 2016
 """
 import sys
+import logging
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
@@ -24,9 +26,12 @@ BND_POINT = 1
 class HermesFile(object):
     """The Generic Python class for TELEMAC-MASCARET APIs"""
     _hermes = None
+    logger = logging.getLogger(__name__)
+    _error = 0
 
     def __init__(self, file_name, fformat=None,
-                 access='r', boundary_file=None):
+                 access='r', boundary_file=None,
+                 log_lvl='INFO'):
         """
         Constructor for HermesFile
 
@@ -36,7 +41,16 @@ class HermesFile(object):
         @param boundary_file Name of the boundary file
         """
 
+        if log_lvl == 'INFO':
+            i_log = logging.INFO
+        elif log_lvl == 'DEBUG':
+            i_log = logging.DEBUG
+        else:
+            i_log = logging.CRITICAL
+        logging.basicConfig(level=i_log)
+
         try:
+            self.logger.debug("Loading hermes f2py module")
             import _hermes
         except Exception as execpt:
             if sys.platform.startswith('linux'):
@@ -72,22 +86,24 @@ class HermesFile(object):
                     "Error in access string '%s' \
                     should contain only r and/or w " % access)
 
-        self.my_id, ierr = HermesFile._hermes.open_mesh(self.fformat,
-                                                        self.file_name,
-                                                        self.openmode)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function open_mesh crashed with the \
-                    following error %d" % ierr)
+        self.logger.debug("Opening mesh %s in format %s in mode %s",
+                          self.fformat,
+                          self.file_name,
+                          self.openmode)
+        self.my_id, self._error = \
+                HermesFile._hermes.open_mesh(self.fformat,
+                                             self.file_name,
+                                             self.openmode)
         if self.boundary_file is not None:
-            ierr = HermesFile._hermes.open_bnd(self.fformat,
-                                               self.boundary_file,
-                                               self.my_id,
-                                               self.openmode)
-            if ierr != 0:
-                raise TelemacException(\
-                        "The function open_bnd crashed \
-                        with the following error %d" % ierr)
+            self.logger.debug("Opening bnd %s in format %s in mode %s",
+                              self.fformat,
+                              self.file_name,
+                              self.openmode)
+            self._errror = \
+                    HermesFile._hermes.open_bnd(self.fformat,
+                                                self.boundary_file,
+                                                self.my_id,
+                                                self.openmode)
 
         if b'READ' in self.openmode:
             # Identifying elements type in files
@@ -108,22 +124,38 @@ class HermesFile(object):
             self.typ_elem = None
             self.typ_bnd_elem = None
 
+    @property
+    def error(self):
+        """Error property
+        """
+        return self._error
+
+    @error.setter
+    def error(self, value):
+        """Detect errors
+
+        Overwright attribute setter to detect API errors.
+        If :attr:`error` is not set null, an error is raised and the programme
+        is terminated.
+
+        :param int value: value to assign
+        """
+        if value != 0:
+            self.logger.error("Hermes API error:\n%s", \
+                              HermesFile._hermes.get_error_message)
+            raise SystemExit
+        self._error = 0
+
     def __del__(self):
         """
         Destructor
         """
         if self.boundary_file is not None:
-            ierr = HermesFile._hermes.close_bnd(self.fformat, self.my_id)
-            if ierr != 0:
-                raise TelemacException(\
-                        "The function close_bnd crashed \
-                        with the following error %d" % ierr)
+            self.logger.debug("Closing bnd file %s", self.boundary_file)
+            self._error = HermesFile._hermes.close_bnd(self.fformat, self.my_id)
 
-        ierr = HermesFile._hermes.close_mesh(self.fformat, self.my_id)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function close_mesh crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Closing mesh file %s", self.file_name)
+        self._error = HermesFile._hermes.close_mesh(self.fformat, self.my_id)
 
     def get_mesh_title(self):
         """
@@ -132,12 +164,9 @@ class HermesFile(object):
         @returns The title
         """
 
-        title, ierr = HermesFile._hermes.get_mesh_title(self.fformat,
-                                                        self.my_id)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_title crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Getting title")
+        title, self._error = HermesFile._hermes.get_mesh_title(self.fformat,
+                                                               self.my_id)
 
         return title.decode('utf-8')
 
@@ -148,13 +177,10 @@ class HermesFile(object):
         @returns The date (6-integer-array)
         """
 
+        self.logger.debug("Getting date")
         date = np.zeros((6), dtype=np.int32)
-        ierr = HermesFile._hermes.get_mesh_date(self.fformat,
-                                                self.my_id, date)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_date crashed \
-                    with the following error %d" % ierr)
+        self._error = HermesFile._hermes.get_mesh_date(self.fformat,
+                                                       self.my_id, date)
 
         return date
 
@@ -165,13 +191,11 @@ class HermesFile(object):
         @returns The number of elements
         """
 
-        nelem, ierr = HermesFile._hermes.get_mesh_nelem(self.fformat,
-                                                        self.my_id,
-                                                        self.typ_elem)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_nelem crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Getting number of elements")
+        nelem, self._error = \
+                HermesFile._hermes.get_mesh_nelem(self.fformat,
+                                                  self.my_id,
+                                                  self.typ_elem)
 
         return nelem
 
@@ -182,13 +206,10 @@ class HermesFile(object):
         @returns The number of points per element
         """
 
-        ndp, ierr = HermesFile._hermes.get_mesh_npoin_per_element(\
+        self.logger.debug("Getting number of points per element")
+        ndp, self._error = HermesFile._hermes.get_mesh_npoin_per_element(\
                        self.fformat,
                        self.my_id, self.typ_elem)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_npoin_per_element crashed \
-                    with the following error %d" % ierr)
 
         return ndp
 
@@ -199,16 +220,13 @@ class HermesFile(object):
         @returns An 2d array of shape (nelem, ndp)
         """
 
+        self.logger.debug("Getting connectivity")
         nelem = self.get_mesh_nelem()
         ndp = self.get_mesh_npoin_per_element()
         tmp_ikle = np.zeros((nelem*ndp), dtype=np.int32)
-        ierr = HermesFile._hermes.get_mesh_connectivity(\
+        self._error = HermesFile._hermes.get_mesh_connectivity(\
                       self.fformat, self.my_id, self.typ_elem,
                       tmp_ikle, nelem, ndp)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_connectivity crashed \
-                    with the following error %d" % ierr)
         ikle = tmp_ikle.reshape((nelem, ndp)) -1
 
         return ikle
@@ -220,12 +238,9 @@ class HermesFile(object):
         @returns The number of points
         """
 
-        npoin, ierr = HermesFile._hermes.get_mesh_npoin(\
+        self.logger.debug("Getting number of points")
+        npoin, self._error = HermesFile._hermes.get_mesh_npoin(\
                            self.fformat, self.my_id, self.typ_elem)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_npoin crashed \
-                    with the following error %d" % ierr)
 
         return npoin
 
@@ -236,12 +251,9 @@ class HermesFile(object):
         @returns The number of planes
         """
 
-        nplan, ierr = HermesFile._hermes.get_mesh_nplan(self.fformat,
-                                                        self.my_id)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_nplan crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Getting number of planes")
+        nplan, self._error = HermesFile._hermes.get_mesh_nplan(\
+                                   self.fformat, self.my_id)
 
         return nplan
 
@@ -252,12 +264,9 @@ class HermesFile(object):
         @returns The number of dimensions
         """
 
-        ndim, ierr = HermesFile._hermes.get_mesh_dimension(self.fformat,
-                                                           self.my_id)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_dimension crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Getting number of dimension")
+        ndim, self._error = HermesFile._hermes.get_mesh_dimension(\
+                                self.fformat, self.my_id)
 
         return ndim
 
@@ -270,6 +279,7 @@ class HermesFile(object):
         @returns A numpy array of size npoin
         """
 
+        self.logger.debug("Getting coordinates for dimension %d", jdim)
         ndim = 0
         npoin = self.get_mesh_npoin()
         ndim = self.get_mesh_dimension()
@@ -277,20 +287,16 @@ class HermesFile(object):
         # If in serafin and dimension 3 z coordinates is the
         # first variable at the first time step
         if jdim == 3 and b'SERAFIN' in self.fformat:
-            ierr = 0
             var_names, _ = self.get_data_var_list()
             coord = self.get_data_value(var_names[0], 0)
         else:
-            ierr = HermesFile._hermes.get_mesh_coord(self.fformat,
-                                                     self.my_id,
-                                                     jdim,
-                                                     ndim,
-                                                     coord,
-                                                     npoin)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_coord crashed \
-                    with the following error %d" % ierr)
+            self._error = HermesFile._hermes.get_mesh_coord(\
+                    self.fformat,
+                    self.my_id,
+                    jdim,
+                    ndim,
+                    coord,
+                    npoin)
 
         return coord
 
@@ -301,16 +307,14 @@ class HermesFile(object):
         @returns The local to global numbering
         """
 
+        self.logger.debug("Getting local to gloval numbering")
         npoin = self.get_mesh_npoin()
         knolg = np.zeros((npoin), dtype=np.int32)
-        ierr = HermesFile._hermes.get_mesh_l2g_numbering(self.fformat,
-                                                         self.my_id,
-                                                         knolg,
-                                                         npoin)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_l2g_numbering crashed \
-                    with the following error %d" % ierr)
+        self._error = HermesFile._hermes.get_mesh_l2g_numbering(\
+                self.fformat,
+                self.my_id,
+                knolg,
+                npoin)
 
         return knolg
 
@@ -320,12 +324,10 @@ class HermesFile(object):
 
         @returns The number of interface points
         """
-        nptir, ierr = HermesFile._hermes.get_mesh_nptir(self.fformat,
-                                                        self.my_id)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_mesh_nptir crashed \
-                    with the following error %d" % ierr)
+
+        self.logger.debug("Getting number of interface points")
+        nptir, self._error = HermesFile._hermes.get_mesh_nptir(\
+                            self.fformat, self.my_id)
 
         return nptir
 
@@ -336,19 +338,17 @@ class HermesFile(object):
         @returns The ipobo array
         """
 
+        self.logger.debug("Getting boundary ipobo")
         npoin = self.get_mesh_npoin()
         nelebd = self.get_bnd_nelem()
         ipobo = np.zeros((npoin), dtype=np.int32)
-        ierr = HermesFile._hermes.get_bnd_ipobo(self.fformat,
-                                                self.my_id,
-                                                nelebd,
-                                                self.typ_bnd_elem,
-                                                ipobo,
-                                                npoin)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_bnd_ipobo crashed \
-                    with the following error %d" % ierr)
+        self._error = HermesFile._hermes.get_bnd_ipobo(\
+                           self.fformat,
+                           self.my_id,
+                           nelebd,
+                           self.typ_bnd_elem,
+                           ipobo,
+                           npoin)
 
         return ipobo
 
@@ -359,17 +359,15 @@ class HermesFile(object):
         @returns The boundary to general numbering
         """
 
+        self.logger.debug("Getting boundary numbering")
         nptfr = self.get_bnd_npoin()
         nbor = np.zeros((nptfr), dtype=np.int32)
-        ierr = HermesFile._hermes.get_bnd_numbering(self.fformat,
-                                                    self.my_id,
-                                                    self.typ_bnd_elem,
-                                                    nbor,
-                                                    nptfr)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_bnd_numbering crashed \
-                    with the following error %d" % ierr)
+        self._error = HermesFile._hermes.get_bnd_numbering(\
+                              self.fformat,
+                              self.my_id,
+                              self.typ_bnd_elem,
+                              nbor,
+                              nptfr)
 
         return nbor
 
@@ -379,21 +377,19 @@ class HermesFile(object):
 
         @returns The connectivity array for the boundary elements
         """
+        self.logger.debug("Getting boundary connectivity")
         nelebd = self.get_bnd_nelem()
         if self.typ_bnd_elem == BND_SEGMENT:
             ndp = 2
         else:
             ndp = 1
         tmp_ikle_bnd = np.zeros((nelebd*ndp), dtype=np.int32)
-        ierr = HermesFile._hermes.get_bnd_connectivity(self.fformat,
-                                                       self.my_id,
-                                                       self.typ_bnd_elem,
-                                                       nelebd, ndp,
-                                                       tmp_ikle_bnd)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_bnd_connectivity crashed \
-                    with the following error %d" % ierr)
+        self._error = HermesFile._hermes.get_bnd_connectivity(\
+                           self.fformat,
+                           self.my_id,
+                           self.typ_bnd_elem,
+                           nelebd, ndp,
+                           tmp_ikle_bnd)
         ikle_bnd = np.zeros((nelebd, ndp), dtype=np.int32)
         for i in range(nelebd):
             for j in range(ndp):
@@ -409,13 +405,11 @@ class HermesFile(object):
         @returns The number of boundary points
         """
 
-        nptfr, ierr = HermesFile._hermes.get_bnd_npoin(self.fformat,
-                                                       self.my_id,
-                                                       self.typ_bnd_elem)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_bnd_npoin crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Getting number of boundary points")
+        nptfr, self._error = HermesFile._hermes.get_bnd_npoin(\
+                                    self.fformat,
+                                    self.my_id,
+                                    self.typ_bnd_elem)
 
         return nptfr
 
@@ -426,13 +420,11 @@ class HermesFile(object):
         @returns The number of boundary elements
         """
 
-        nelebd, ierr = HermesFile._hermes.get_bnd_nelem(self.fformat,
-                                                        self.my_id,
-                                                        self.typ_bnd_elem)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_bnd_nelem crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Getting number of boundary elements")
+        nelebd, self._error = HermesFile._hermes.get_bnd_nelem(\
+                                   self.fformat,
+                                   self.my_id,
+                                   self.typ_bnd_elem)
 
         return nelebd
 
@@ -444,9 +436,9 @@ class HermesFile(object):
                  litbor, tbor, atbor, btbor
         """
 
+        self.logger.debug("Getting boundary values")
         nptfr = self.get_bnd_npoin()
         nelebd = self.get_bnd_nelem()
-        nbor = self.get_bnd_numbering()
         lihbor = np.zeros((nptfr), dtype=np.int32)
         liubor = np.zeros((nptfr), dtype=np.int32)
         livbor = np.zeros((nptfr), dtype=np.int32)
@@ -459,7 +451,8 @@ class HermesFile(object):
         tbor = np.zeros((nptfr))
         atbor = np.zeros((nptfr))
         btbor = np.zeros((nptfr))
-        ierr = HermesFile._hermes.get_bnd_value(self.fformat,
+        self._error = HermesFile._hermes.get_bnd_value(\
+                                                self.fformat,
                                                 self.my_id,
                                                 self.typ_bnd_elem,
                                                 nelebd,
@@ -476,19 +469,12 @@ class HermesFile(object):
                                                 atbor,
                                                 btbor,
                                                 nptfr)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_bnd_value crashed \
-                    with the following error %d" % ierr)
 
         color = np.zeros((nptfr), dtype=np.int32)
-        ierr = HermesFile._hermes.get_bnd_color(self.fformat, self.my_id,
-                                                self.typ_bnd_elem,
-                                                color)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_bnd_color crashed \
-                    with the following error %d" % ierr)
+        self._error = HermesFile._hermes.get_bnd_color(\
+                                self.fformat, self.my_id,
+                                self.typ_bnd_elem,
+                                color)
 
         return liubor, lihbor, livbor, hbor, ubor, vbor, chbord, \
             litbor, tbor, atbor, btbor, color
@@ -500,12 +486,10 @@ class HermesFile(object):
         @returns The number of variables
         """
 
-        nvar, ierr = HermesFile._hermes.get_data_nvar(self.fformat,
-                                                      self.my_id)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_data_nvar crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Get number of variables")
+        nvar, self._error = HermesFile._hermes.get_data_nvar(\
+                                   self.fformat,
+                                   self.my_id)
 
         return nvar
 
@@ -516,15 +500,12 @@ class HermesFile(object):
         @returns Two arrays of size nvar first for name second for units
         """
 
+        self.logger.debug("Get list of variable")
         nvar = self.get_data_nvar()
         res = HermesFile._hermes.get_data_var_list2(self.fformat,
                                                     self.my_id,
                                                     nvar)
-        tmp_var_name, tmp_var_unit, ierr = res
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_data_var_list crashed \
-                    with the following error %d" % ierr)
+        tmp_var_name, tmp_var_unit, self._error = res
 
         vnames = []
         vunit = []
@@ -544,12 +525,9 @@ class HermesFile(object):
         @returns The number of time steps
         """
 
-        ntimestep, ierr = HermesFile._hermes.get_data_ntimestep(self.fformat,
-                                                                self.my_id)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_data_ntimestep crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Get data ntimestep")
+        ntimestep, self._error = HermesFile._hermes.get_data_ntimestep(\
+                                self.fformat, self.my_id)
 
         return ntimestep
 
@@ -562,13 +540,11 @@ class HermesFile(object):
         @returns The time
         """
 
-        time, ierr = HermesFile._hermes.get_data_time(self.fformat,
-                                                      self.my_id,
-                                                      record)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_data_time crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Get data time at %d", record)
+        time, self._error = HermesFile._hermes.get_data_time(\
+                                      self.fformat,
+                                      self.my_id,
+                                      record)
 
         return time
 
@@ -585,16 +561,16 @@ class HermesFile(object):
         npoin = self.get_mesh_npoin()
         values = np.zeros((npoin))
         var_name2 = var_name + ' '*(16 - len(var_name))
-        ierr = HermesFile._hermes.get_data_value(self.fformat,
-                                                 self.my_id,
-                                                 record,
-                                                 var_name2,
-                                                 values,
-                                                 npoin)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function get_data_value crashed \
-                    with the following error %d" % ierr)
+
+        self.logger.debug("Getting data for %s at %d",
+                          var_name2, record)
+        self._error = HermesFile._hermes.get_data_value(\
+                                       self.fformat,
+                                       self.my_id,
+                                       record,
+                                       var_name2,
+                                       values,
+                                       npoin)
 
         return values
 
@@ -614,13 +590,12 @@ class HermesFile(object):
                 tmp_var_name[i*32+j] = var[j].encode('utf-8')
             for j in range(len(unit)):
                 tmp_var_name[i*32+16+j] = unit[j].encode('utf-8')
-        ierr = HermesFile._hermes.set_header(self.fformat, self.my_id,
-                                             tmp_title, tmp_var_name, nvar)
 
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function set_header crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Writing header information")
+        self._error = HermesFile._hermes.set_header(\
+                                    self.fformat, self.my_id,
+                                    tmp_title, tmp_var_name, nvar)
+
 
     def set_mesh(self, mesh_dim, typ_elem, ndp, nptfr, nptir, nelem, npoin,
                  ikles, ipobo, knolg, coordx, coordy, nplan, date,
@@ -655,15 +630,13 @@ class HermesFile(object):
 
         tmp_ikle = ikles.T.reshape((nelem*ndp)) + 1
 
-        ierr = HermesFile._hermes.set_mesh(self.fformat, self.my_id,
-                                           mesh_dim, typ_elem, ndp, nptfr,
-                                           nptir, nelem, tmp_ikle,
-                                           ipobo, knolg, coordx, coordy,
-                                           nplan, date, time, npoin, tmp_z)
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function set_mesh crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Writing mesh information")
+        self._error = HermesFile._hermes.set_mesh(\
+                                 self.fformat, self.my_id,
+                                 mesh_dim, typ_elem, ndp, nptfr,
+                                 nptir, nelem, tmp_ikle,
+                                 ipobo, knolg, coordx, coordy,
+                                 nplan, date, time, npoin, tmp_z)
         del tmp_ikle
         if coordz is None:
             del tmp_z
@@ -681,14 +654,13 @@ class HermesFile(object):
         nval = len(values)
         tmp_var_name = var_name.encode('utf-8') + b' '*(16-len(var_name)) +\
             var_unit.encode('utf-8') + b' '*(16-len(var_unit))
-        ierr = HermesFile._hermes.add_data(self.fformat, self.my_id,
-                                           tmp_var_name, time, record,
-                                           first_var, values, nval)
 
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function add_data crashed \
-                    with the following error %d" % ierr)
+        self.logger.debug("Writing data for %s at record %d",
+                          tmp_var_name, record)
+        self._error = HermesFile._hermes.add_data(\
+                                  self.fformat, self.my_id,
+                                  tmp_var_name, time, record,
+                                  first_var, values, nval)
 
     def set_bnd(self, typ_bnd_elem, nelebd, ikle, lihbor, liubor,
                 livbor, hbor, ubor, vbor, chbord, litbor, tbor, atbor,
@@ -720,17 +692,15 @@ class HermesFile(object):
         # Switching
         tmp_ikle = ikle.T.reshape((nelebd*ndp))
 
-        ierr = HermesFile._hermes.set_bnd(self.fformat, self.my_id,
-                                          typ_bnd_elem, nelebd, ndp, tmp_ikle,
-                                          lihbor,
-                                          liubor, livbor, hbor, ubor, vbor,
-                                          chbord, litbor, tbor, atbor, btbor,
-                                          color)
+        self.logger.debug("Writing boundary file")
+        self._error = HermesFile._hermes.set_bnd(\
+                                      self.fformat, self.my_id,
+                                      typ_bnd_elem, nelebd, ndp, tmp_ikle,
+                                      lihbor,
+                                      liubor, livbor, hbor, ubor, vbor,
+                                      chbord, litbor, tbor, atbor, btbor,
+                                      color)
 
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function set_bnd crashed \
-                    with the following error %d" % ierr)
         del tmp_ikle
 
     def show_mesh(self, show=True, visu2d=True):
@@ -778,16 +748,13 @@ class HermesFile(object):
         ikle_bnd = src.get_bnd_connectivity()
         nelebd, ndp = ikle_bnd.shape
         tmp_ikle_bnd = ikle_bnd.T.reshape((nelebd*ndp))
-        ierr = HermesFile._hermes.transfer_group_info(\
+
+        self.logger.debug("Transfering group information")
+        self._error = HermesFile._hermes.transfer_group_info(\
                    self.fformat, src.my_id,
                    self.my_id, self.typ_elem,
                    tmp_typ_bnd_elem, tmp_ikle_bnd, nelebd, ndp,
                    False, False)
-
-        if ierr != 0:
-            raise TelemacException(\
-                    "The function transfer_group_info crashed \
-                    with the following error %d" % ierr)
 
     def import_from(self, src):
         """
@@ -795,6 +762,7 @@ class HermesFile(object):
 
         @param src HermesFile from which the data is imported
         """
+        self.logger.debug("Getting information from file %s", src.file_name)
         title = src.get_mesh_title()
         date = src.get_mesh_date()
 

@@ -48,9 +48,10 @@
         CASE ('CGNS   ')
           CALL GET_DATA_TIME_CGNS(FID,RECORD,TIME,IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'GET_DATA_TIME: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &        'GET_DATA_TIME: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

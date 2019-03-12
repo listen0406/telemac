@@ -80,9 +80,10 @@
      &                     LIVBOR,HBOR,UBOR,VBOR,CHBORD,
      &                     LITBOR,TBOR,ATBOR,BTBOR,IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'GET_SET_BND: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &         'GET_SET_BND: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

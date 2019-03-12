@@ -1,6 +1,6 @@
-!                    ****************************
+!                    *****************************
                      SUBROUTINE GET_DATA_VAR_LIST2
-!                    ****************************
+!                    *****************************
 !
      &(FFORMAT,FID,NVAR,VARLIST2,UNITLIST2,IERR)
 !
@@ -46,6 +46,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CALL GET_DATA_VAR_LIST(FFORMAT,FID, NVAR, VARLIST, UNITLIST, IERR)
+      IF(IERR.NE.0) RETURN
 
       DO J=1,NVAR
         DO I=1,16

@@ -53,9 +53,10 @@
         CASE ('CGNS   ')
           CALL GET_DATA_VAR_LIST_CGNS(FID, NVAR, VARLIST, UNITLIST,IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'GET_DATA_VAR_LIST: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &      'GET_DATA_VAR_LIST: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

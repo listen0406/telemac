@@ -22,7 +22,7 @@ class Caster():
     def add(self, typl, what):
         # ~~> cast already prepared becasue .add is always called
         if typl == '':
-            return
+            return True
         # ~~> bundling of the layers becasue .add is always called
         if what["xref"] not in self.obdata.keys():
             obdata = Values()
@@ -34,7 +34,7 @@ class Caster():
             self.obdata.update({what["xref"]:obdata})
         # ~~> file references
         if what['file'] in self.object.keys():
-            return
+            return True
         # ~~> unexplored teritory
         if 'sortie' in typl.lower():
             self.object.update({what['file']:OutputFileData(what['file'])})
@@ -57,11 +57,10 @@ class Caster():
             if ndp == 3:
                 slf.set_mpl_tri()
             self.object.update({what['file']:slf})
-        elif 'outrefs' in typl.lower():
-            self.object.update({what['file']:what['files']})
         else:
-            raise TelemacException(\
-             '... do not know how to extract from this format: {}'.format(typl))
+            return False
+
+        return True
 
     def set(self, vref, cast):
         if vref in self.obdata.keys():

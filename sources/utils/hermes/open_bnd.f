@@ -50,9 +50,10 @@
         CASE ('CGNS   ')
           CALL OPEN_BND_CGNS(FILE_NAME, FILE_ID, OPENMODE, IERR)
         CASE DEFAULT
-          WRITE(LU,*) 'OPEN_BND: BAD FILE FORMAT: ',FFORMAT
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &       'OPEN_BND: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------
