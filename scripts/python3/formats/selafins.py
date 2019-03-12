@@ -175,7 +175,7 @@ class Selafins(object):
                 self.slf.append_core_time_slf(itime)
                 self.slf.append_core_vars_slf(self.slf.get_values(itime))
                 for slf in self.slfs[1:]:
-                    self.slf.append_core_vars_slf(slf.getVALUES(itime))
+                    self.slf.append_core_vars_slf(slf.get_values(itime))
                 if showbar:
                     pbar.update(ibar)
             if showbar:
