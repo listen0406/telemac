@@ -7,7 +7,7 @@ from os import path, chdir, environ, getcwd
 if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
-                             'wrap_api'))):
+                             'wrap_api', 'lib', 'api.pyf'))):
     print("  -> telapy not available doing nothing")
     sys.exit(0)
 from telapy.api.art import Artemis

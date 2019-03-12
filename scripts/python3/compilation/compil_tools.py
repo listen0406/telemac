@@ -917,13 +917,14 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     print("    ~> Second part of f2py of %s passed"%name)
     chdir(pwd)
 
-def compile_api_files(silent, static=False):
+def compile_api_files(silent, static=False, hermes_only=False):
     """
     Compiling the APIs for Telemac-Mascaret
 
     @param cfgs List of configurations info
     @param cfgname Name of the configuration for which we compile the API
     @param static If true libraries are considered static
+    @param hermes_only If true only the hermes api will be compiled
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
@@ -955,9 +956,12 @@ def compile_api_files(silent, static=False):
     f2py_name = cfg.get('f2py_name', 'f2py')
     f2py_opt = cfg.get("f2py_opt", '')
 
-    print("    ~> Compiling Modules api")
-    compile_api_f2py('api', api_dir, source_api, skip_source, ld_flags,
-                     f2py_name, fcompiler, compiler, silent, f2py_opt=f2py_opt)
+    if not hermes_only:
+        print("    ~> Compiling Modules api")
+        compile_api_f2py('api', api_dir, source_api, skip_source, ld_flags,
+                         f2py_name, fcompiler, compiler, silent,
+                         f2py_opt=f2py_opt)
+
     print("    ~> Compiling hermes api")
     compile_api_f2py('hermes', api_dir, source_hermes, '',
                      ld_flags, f2py_name, fcompiler, compiler, silent)

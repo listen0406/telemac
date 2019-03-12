@@ -126,9 +126,11 @@ Work with all active configurations.
         compile_cmdf(options.ncsize, modules)
 
         # Compiling api if asked for
-        if 'api' in cfg.get('options', []):
+        cfg_opt = cfg.get('options', [])
+        if 'api' in cfg_opt:
             compile_api_files(silent=True,
-                              static='static' in cfg['options'])
+                              static='static' in cfg_opt,
+                              hermes_only='hermes_only' in cfg_opt)
 
     print('\n\nMy work is done\n\n')
     sys.exit(0)
