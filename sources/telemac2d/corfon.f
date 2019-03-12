@@ -42,8 +42,14 @@
 !
       LOGICAL MAS
 !
+!
 !-----------------------------------------------------------------------
 !
+!     USER FUNCTION
+!
+      CALL USER_CORFON
+!
+!-----------------------------------------------------------------------      
 !  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
 !
       IF(LISFON.GT.0) THEN
@@ -65,11 +71,6 @@
         WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
         WRITE(LU,*)
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-      ! USER FUNCTION
-      CALL USER_CORFON
 !
 !-----------------------------------------------------------------------
 !
