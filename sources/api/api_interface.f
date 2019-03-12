@@ -71,10 +71,11 @@
         INTEGER :: TMP_LU
 !
         IERR = 0
+        ! PARTEL might change lu value
         TMP_LU = LU
         ! If ask for writing in a log file
-        CALL GET_FREE_ID(LU)
         IF(.NOT. STD_OUTPUT) THEN
+          CALL GET_FREE_ID(LU)
           OPEN(UNIT=LU,FILE='PARTEL.LOG', FORM='FORMATTED',
      &           STATUS='UNKNOWN')
         ENDIF
