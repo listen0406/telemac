@@ -38,7 +38,7 @@ Possible actions:\n
     med2srfd    Conversion from MED to serafin double precision
     ecmwf2srf  Extracting ECMWF data into a serafin-format file
     gebco2srf  Extracting GEBCO data into a serafin-format file
-    jcope22srf  ???
+    hycom2srf  Extracting HYCOM data into a serafin-format file
     kenue2shp  Convert a Kenue file into a shapefile
     generate_atm  Map weather type data (varying in space and time) contained
                  into a SELAFIN, onto a SELAFIN file of your choosing
@@ -47,6 +47,7 @@ Possible actions:\n
                  SELAFIN files, onto the spatially and time varying boundary of
                  a spatially contained SELAFIN file of your choosing (your
                  MESH).
+    jcope22srf  ???
     convertToINI    ???
     convertToSPE    ???
     convertToSPG    ???
@@ -111,7 +112,7 @@ def main():
                   options.trcorner, options.dataset, options.stream,
                   options.root_name)
     elif code_name == 'gebco2srf':
-        gebco2srf(options.root_name, options.abval, options.beval,
+        gebco2srf(options.gebco_file, options.abval, options.beval,
                   options.axp, options.sph2ll, options.ll2sph,
                   options.ll2utm, options.utm2ll)
     elif code_name == 'hycom2srf':

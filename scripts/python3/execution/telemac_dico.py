@@ -160,7 +160,8 @@ class TelemacDico(object):
         """
         Ascii representation of dicotionnary
         """
-        string = ""
+        #TODO: Make a fancy following section order
+        string = "Printing: " + self.file_name + "\n\n"
         for key in self.data:
             string += "~> Key: {}\n   fr {}\n".format(key, self.gb2fr[key])
             for keyword in DICO_KEYS:

@@ -236,20 +236,20 @@ class Gebco(Selafin):
         self.fole['hook'].close()
 
 
-def gebco2srf(root_name, abval, beval, axp, sph2ll, ll2sph, ll2utm, utm2ll):
+def gebco2srf(gebco_file, abval, beval, axp, sph2ll, ll2sph, ll2utm, utm2ll):
     """
     """
-    if not path.exists(root_name):
+    if not path.exists(gebco_file):
         raise TelemacException(\
                 '... the provided GEBCO file does '
-                'not seem to exist: {}\n\n'.format(root_name))
-    head, _ = path.splitext(root_name)
+                'not seem to exist: {}\n\n'.format(gebco_file))
+    head, _ = path.splitext(gebco_file)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Download the GEBCO file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\n'+72*'~'+'\n')
     print('\nLoading the GEBCO file\n')
-    gebco2slf = Gebco(root_name, (abval, beval))
+    gebco2slf = Gebco(gebco_file, (abval, beval))
 
     gebco2slf.meshx = gebco2slf.meshx + float(axp)
     if sph2ll != None:
@@ -292,8 +292,8 @@ def gebco2srf_parser(parser):
     """
     """
     parser.add_argument(\
-        "root_name", default='',
-        help="specify the root name of the resulting SELAFIN file.")
+        "gebco_file", default='',
+        help="Name of the gebco file to extract data from.")
     parser.add_argument(\
         "--above",
         dest="abval", default=None,
