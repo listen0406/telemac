@@ -172,12 +172,6 @@ Reporting on differences between two SELAFIN files
     if not cmn_vars:
         comparable = False
         print('\n  /!\\ no common variables. The files are not comparables.\n')
-    for ivar in range(len(slf1.slf.varnames)):
-        if slf1.slf.varnames[ivar] not in cmn_vars:
-            slf1.slf.varindex.pop(ivar)
-    for ivar in range(len(slf2.slf.varnames)):
-        if slf2.slf.varnames[ivar] not in cmn_vars:
-            slf2.slf.varindex.pop(ivar)
 
     # ~~> File reference dates and times
     if options.head:
@@ -214,19 +208,19 @@ Reporting on differences between two SELAFIN files
     else:
         diff = np.setdiff1d(slf1.slf.tags['times'][:it1],
                             slf2.slf.tags['times'][:it2])
-        if not diff:
+        if diff.size != 0:
             found = True
             mes = mes + '\n     + frames only in '+slf_file1+' : '+\
                     ', '.join(['{0:.2f}'.format(i) for i in diff])
         diff = np.setdiff1d(slf2.slf.tags['times'][:it2],
                             slf1.slf.tags['times'][:it1])
-        if not diff:
+        if diff.size != 0:
             found = True
             mes = mes + '\n     + frames only in '+slf_file2+' : '+\
                     ', '.join(['{0:.2f}'.format(i) for i in diff])
         diff = np.intersect1d(slf1.slf.tags['times'][:it1],
                               slf2.slf.tags['times'][:it2])
-        if not diff:
+        if diff.size != 0:
             mes = mes + '\n     + frames in both files: '+\
                   ', '.join([str(i) for i in diff])
             times1 = np.searchsorted(slf1.slf.tags['times'][:it1], diff)
@@ -303,21 +297,22 @@ Reporting on differences between two SELAFIN files
 
         found = False
         for time in times0:
-            for ivar in range(len(slf1.slf.varindex)):
-                jvar = slf2.slf.varnames.index(slf1.slf.varnames[ivar])
+            for var in cmn_vars:
+                ivar = slf1.slf.varnames.index(var)
+                jvar = slf2.slf.varnames.index(var)
                 var1 = slf1.slf.get_variables_at(time,
                                                  [slf1.slf.varindex[ivar]])
                 var2 = slf2.slf.get_variables_at(time,
                                                  [slf2.slf.varindex[jvar]])
                 diff = np.absolute(var1 - var2).ravel()
                 points = np.argwhere(diff > float(options.epsilon)).ravel()
-                if points:
+                if points.size != 0:
                     found = True
                     time1 = slf1.slf.tags['times'][time]
                     time2 = slf2.slf.tags['times'][time]
                     print('\n  <> Frame: '+str(time)+' (times: '+\
                           '{0:.2f}'.format(time1)+' / '+'{0:.2f}'.format(time2)+
-                          '), Variable: '+slf1.slf.varnames[ivar]+'\n')
+                          '), Variable: '+var+'\n')
                     print('     + max difference: ', max(diff[points]))
                     print('     + number of values above threshold : '+
                           str(len(points))+' (i.points. '+
