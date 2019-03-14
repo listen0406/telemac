@@ -159,7 +159,8 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
             ori_file = cas.values[key]
             # If it is a file copying it
             if path.isfile(ori_file):
-                shutil.copyfile(ori_file, tmp_fortran_dir)
+                new_name = path.join(tmp_fortran_dir, path.basename(ori_file))
+                shutil.copyfile(ori_file, new_name)
             # Otherwise it is a folder
             else:
                 for f in listdir(ori_file):
