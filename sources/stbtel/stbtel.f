@@ -379,6 +379,13 @@
 !=======================================================================
 !
       IF(OPTASS) THEN
+        IF(DIV4.OR.NSOM2.GT.0) THEN
+          WRITE(LU,*) 'RENUMBERING IS NOT POSSIBLE IF '//
+     &                'YOU ARE DOING A REFINEMENT.'
+          WRITE(LU,*) 'YOU WILL NEED TO DO IT IN ANOTHER RUN'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         CALL RENUM
      &  (X,Y,WORK,IKLE,NBOR,TRAV1,TRAV2,TRAV3,NCOLOR,COLOR,NPTFR)
       ENDIF
