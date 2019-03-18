@@ -4421,7 +4421,7 @@ TYPE = CARACTERE
 INDEX = 8
 MNEMO = 'Variable WAC\_FILES(WACRES)%NAME'
 TAILLE= 0
-SUBMIT = 'WACRES-READWRITE;WACRES;OBLIG;BIN;ECR;SELAFIN'
+SUBMIT = 'WACRES-WRITE;WACRES;OBLIG;BIN;ECR;SELAFIN'
 DEFAUT = 'res2d'
 DEFAUT1 = ' '
 RUBRIQUE =
@@ -4975,7 +4975,7 @@ DEFAUT = 'VITESSE U       M/S             ';
           'VENT X          M/S             ';
           'VENT Y          M/S             ';
           'HAUTEUR D EAU   M               '
-/ 
+/
 DEFAUT1 = 'VELOCITY U      M/S             ';
           'VELOCITY V      M/S             ';
           'WIND ALONG X    M/S             ';
@@ -5092,7 +5092,7 @@ TYPE = CARACTERE
 INDEX = 11
 MNEMO = 'Variable WAC\_FILES(WACRBI)%NAME'
 TAILLE= 0
-SUBMIT = 'WACRBI-READWRITE;WACRBI;FACUL;BIN;ECR;SELAFIN'
+SUBMIT = 'WACRBI-WRITE;WACRBI;FACUL;BIN;ECR;SELAFIN'
 DEFAUT = ' '
 DEFAUT1 = ' '
 RUBRIQUE =

@@ -77,10 +77,7 @@ class HermesFile(object):
             else:
                 self.openmode = b'READ     '
         elif 'w' in access:
-            if 'SERAFIN' in fformat:
-                self.openmode = b'READWRITE'
-            else:
-                self.openmode = b'WRITE    '
+            self.openmode = b'WRITE    '
         else:
             raise TelemacException(\
                     "Error in access string '%s' \
