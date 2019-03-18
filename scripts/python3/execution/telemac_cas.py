@@ -216,7 +216,6 @@ class TelemacCas(object):
         @param output_dir (string) If given translated steering files are
         written into it otherwise they are written next to the steering file
         """
-        #TODO: Merge with write(when added ordered write)
         with open(self.file_name, 'r') as f:
             cas_lines = f.readlines()
 
@@ -247,11 +246,8 @@ class TelemacCas(object):
             frline = head
             gbline = head
 
-            if head != '' and cas_stream == '':
-                raise TelemacException(\
-                    'Could not translate this cas file after the line:\n'+
-                          head)
             # ~~> this is a must for multiple keywords on one line
+            cas_stream = cas_line
             while cas_stream != '':
                 proc = re.match(KEY_EQUALS, cas_stream)
                 if not proc:
@@ -261,6 +257,9 @@ class TelemacCas(object):
                 keyword = proc.group('key').strip()
                 if keyword not in head:
                     break  # move on to next line
+                # If just a value skipping
+                if '=' not in head and ':' not in head:
+                    break # move on to next line
 
                 # ~~> translate the keyword
                 head = head.replace(keyword, '', 1)
