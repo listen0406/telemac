@@ -30,8 +30,8 @@ r"""
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-import numpy as np
 import math
+import numpy as np
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -58,15 +58,25 @@ def is_ccw(t_1, t_2, t_3):
     return (y_3-y_1)*(x_2-x_1) > (y_2-y_1)*(x_3-x_1)
 
 
-def get_segment_intersection(t_1, t_2, t_3, t_4):
-    """@brief
-        Returns the coordinate of the point at the intersection
-            of two segments, defined by (p_1,p_2) and (p_3,p_4)
+def get_segment_intersection(point_1, point_2, point_3, point_4):
     """
-    (x_1, y_1) = t_1
-    (x_2, y_2) = t_2
-    (x_3, y_3) = t_3
-    (x_4, y_4) = t_4
+    Returns the coordinate of the point at the intersection
+    of two segments, defined by (point_1,point_2)
+    and (point_3,point_4) and ratio (exaplined below)
+
+    @param point_1 (2-uple) first point of the first segment
+    @param point_1 (2-uple) second point of the first segment
+    @param point_1 (2-uple) first point of the second segment
+    @param point_1 (2-uple) second point of the second segment
+
+    @return [[x0,y0], ratio] where x0 and y0 are the coordinates of the
+    intersect point and ratio that is norm2(point0, point1)/norm2(point1,
+    point2)
+    """
+    (x_1, y_1) = point_1
+    (x_2, y_2) = point_2
+    (x_3, y_3) = point_3
+    (x_4, y_4) = point_4
     det = (x_1-x_2)*(y_3-y_4) - (y_1-y_2)*(x_3-x_4)
     if det == 0:
         return []
@@ -133,21 +143,36 @@ def get_segment_line_intersection(t_1, t_2, t_3, t_4):
     return [[x_0, y_0]]
 
 
-def get_norm2(t_1, t_2):
+def get_norm2(point1, point2):
     """
-        Find the equation of the plane defined by 3 points.
-        The form of the equation is: Z = a*X + b*Y + c
+    Compute norm2 of points given in argument:
+    sqrt((y_2-y_1)^2+(x_2-x_1)^2)
+
+    @param point1 (2-uple) Coordinates of the point (x1, y1)
+    @param point2 (2-uple) Coordinates of the point (x2, y2)
+
+    @returns (float) The norm
     """
-    (x_1, y_1) = t_1
-    (x_2, y_2) = t_2
+    (x_1, y_1) = point1
+    (x_2, y_2) = point2
     return np.sqrt(np.power(x_1-x_2, 2) + np.power(y_1-y_2, 2))
 
 
-def get_plane_equation(t_1, t_2, t_3):
+def get_plane_equation(point_1, point_2, point_3):
+    """
+    Find the equation of the plane defined by 3 points.
+    The form of the equation is: Z = a*X + b*Y + c
 
-    (x_1, y_1, z_1) = t_1
-    (x_2, y_2, z_2) = t_2
-    (x_3, y_3, z_3) = t_3
+    @param point1 (2-uple) coordiantes of the first point
+    @param point1 (2-uple) coordiantes of the second point
+    @param point1 (2-uple) coordiantes of the third point
+
+    @returns (3-uple) (a, b, c)
+    """
+
+    (x_1, y_1, z_1) = point_1
+    (x_2, y_2, z_2) = point_2
+    (x_3, y_3, z_3) = point_3
     det = x_1*(y_2-y_3) + y_1*(x_3-x_2) + (x_2*y_3 - y_2*x_3)
     p_a = (z_1*(y_2-y_3) + z_2*(y_3-y_1) + z_3*(y_1-y_2))/det
     p_b = (z_1*(x_3-x_2) + z_2*(x_1-x_3) + z_3*(x_2-x_1))/det
@@ -157,12 +182,24 @@ def get_plane_equation(t_1, t_2, t_3):
     return p_a, p_b, p_c
 
 
-def get_barycentric_weights(t_o, t_1, t_2, t_3):
+def get_barycentric_weights(point_0, point_1, point_2, point_3):
+    """
+    Returns the barycentric weights of point point_0 in regard to the three
+    points (point_1, point_2, point_3)
 
-    (x_1, y_1) = t_1
-    (x_2, y_2) = t_2
-    (x_3, y_3) = t_3
-    (x_o, y_o) = t_o
+    @param point_0 (2-uple) Coordinates of the point for which we want the
+    weight
+    @param point_1 (2-uple) Coodiantes of the first of the three points
+    @param point_2 (2-uple) Coodiantes of the second of the three points
+    @param point_3 (2-uple) Coodiantes of the third of the three points
+
+    @returns (3-uple) weight in regard of each point
+    """
+
+    (x_1, y_1) = point_1
+    (x_2, y_2) = point_2
+    (x_3, y_3) = point_3
+    (x_o, y_o) = point_0
     det = (y_2-y_3) * (x_1-x_3) - (y_1-y_3) * (x_2-x_3)
     if det == 0.0:
         return 0.0, 0.0, 1.0
@@ -172,11 +209,21 @@ def get_barycentric_weights(t_o, t_1, t_2, t_3):
     return l_1, l_2, 1.0 - l_2 - l_1
 
 
-def get_distance_point_to_line(t_o, t_1, t_2):
+def get_distance_point_to_line(point_0, point_1, point_2):
+    """
+    Returns the distance between a point and a line
 
-    (x_1, y_1) = t_1
-    (x_2, y_2) = t_2
-    (x_o, y_o) = t_o
+    @param point_0 (2-uple) Coodinates of the point
+    @param point_0 (2-uple) Coodinates of the first point of the line
+    @param point_0 (2-uple) Coodinates of the second point of the line
+
+    @returns (float) the distance
+
+    """
+
+    (x_1, y_1) = point_1
+    (x_2, y_2) = point_2
+    (x_o, y_o) = point_0
 
     c_2 = ((x_2-x_1)*(x_2-x_1) + (y_2-y_1)*(y_2-y_1))
     det = (x_2-x_1)*(y_1-y_o) - (x_1-x_o)*(y_2-y_1)
@@ -184,15 +231,25 @@ def get_distance_point_to_line(t_o, t_1, t_2):
     return abs(det) / math.sqrt(c_2)
 
 
-def get_triangle_area(t_1, t_2, t_3):
+def get_triangle_area(point_1, point_2, point_3):
+    """
+    Compute the area of a triangle
+
+    @param point_1 (2-uple) Coordinates of the first point of the triangle
+    @param point_2 (2-uple) Coordinates of the second point of the triangle
+    @param point_3 (2-uple) Coordinates of the third point of the triangle
+
+    @returns The area
+    """
     # half the vector product
-    (x_1, y_1) = t_1
-    (x_2, y_2) = t_2
-    (x_3, y_3) = t_3
+    (x_1, y_1) = point_1
+    (x_2, y_2) = point_2
+    (x_3, y_3) = point_3
     return 0.5 * abs((x_2-x_1)*(y_3-y_1) - (x_3-x_1)*(y_2-y_1))
 
 
 def get_cone_sin_angle(t_1, t_2, t_3):
+    # TODO: explain what this function does
     (x_1, y_1) = t_1
     (x_2, y_2) = t_2
     (x_3, y_3) = t_3
@@ -205,6 +262,7 @@ def get_cone_sin_angle(t_1, t_2, t_3):
 
 
 def get_cone_angle(t_1, t_2, t_3):
+    # TODO: explain what this function does
     (x_1, y_1) = t_1
     (x_2, y_2) = t_2
     (x_3, y_3) = t_3
@@ -213,6 +271,8 @@ def get_cone_angle(t_1, t_2, t_3):
 
 def is_inside_triangle(t_o, t_1, t_2, t_3,
                        size=5, nomatter=False):
+    # TODO: This function returns an array but is suppose to say if a point is
+    # inside a triangle ????
     (x_1, y_1) = t_1
     (x_2, y_2) = t_2
     (x_3, y_3) = t_3
@@ -243,6 +303,16 @@ def is_inside_triangle(t_o, t_1, t_2, t_3,
 
 
 def is_inside_poly(t_o, poly, close=True):
+    """
+    Check if a point is in a polygon using Ray Casting Method
+
+    @param t_o (2-uple) Coordinates of the point
+    @param poly (list) list of point of the polygon
+    @param close (boolean) if true also check if the point is near the boundary
+    of the polygon
+
+    @returns (boolean) True if inside
+    """
     # by the "Ray Casting Method"
     (x_o, y_o) = t_o
     inside = False
@@ -266,6 +336,13 @@ def is_inside_poly(t_o, poly, close=True):
 
 
 def is_close(p_1, p_2, size=5):
+    """
+    Checks if two points are near each other
+
+    @param p_1 (2-uple) Coordianate of the first point
+    @param p_2 (2-uple) Coordianate of the second point
+    @param size (int) Additional offset for accuracy (10^-size)
+    """
 
     if p_2 == [] or p_1 == []:
         return False
