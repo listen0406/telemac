@@ -75,7 +75,7 @@
         NOMCOU = 'POSVER_' // EXTEN2(IC,N+1)
       ENDIF
 !
-      CALL OPEN_MESH(FFORMAT,NOMCOU,CANAL,'READWRITE',IERR)
+      CALL OPEN_MESH(FFORMAT,NOMCOU,CANAL,'WRITE    ',IERR)
       CALL CHECK_CALL(IERR,'ECRDEB:OPEN_MESH')
 !
 !-----------------------------------------------------------------------
