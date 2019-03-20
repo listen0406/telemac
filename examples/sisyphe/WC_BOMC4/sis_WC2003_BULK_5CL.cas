@@ -10,8 +10,8 @@ RESULTS FILE                     = sis_WC2003.slf
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 TITLE 	         = 'COUPLING SISYPHE - TELEMAC 2D'
-VARIABLES FOR GRAPHIC PRINTOUTS ='B,Q,H,U,V,F,US,D50,QSBL,
-QS1,QS2,QS3,QS4,QS5,E'
+VARIABLES FOR GRAPHIC PRINTOUTS =
+'B,Q,H,U,V,F,US,D50,QSBL,QS1,QS2,QS3,QS4,QS5,E'
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
