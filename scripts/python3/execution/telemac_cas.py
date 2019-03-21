@@ -260,6 +260,9 @@ class TelemacCas(object):
                 # If just a value skipping
                 if '=' not in head and ':' not in head:
                     break # move on to next line
+                # If only part of a string value skipping
+                if head.count("'") == 1 or head.count('"') == 1:
+                    break
 
                 # ~~> translate the keyword
                 head = head.replace(keyword, '', 1)
