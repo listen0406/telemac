@@ -69,7 +69,7 @@
           IF((FILES(I)%FMT(1:7).EQ.'SERAFIN')
      &       .OR.(FILES(I)%FMT.EQ.'MED     ')) THEN
             IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
-              IF(IPID.EQ.0.OR.FILES(I)%ACTION(5:9).NE.'WRITE') THEN
+              IF(IPID.EQ.0.OR.FILES(I)%ACTION(1:4).EQ.'READ') THEN
                 CALL CLOSE_BND(FILES(I)%FMT, FILES(I)%LU, IERR)
                 CALL CHECK_CALL(IERR,'BIEF_CLOSE_FILE:CLOSE_BND')
                 CALL CLOSE_MESH(FILES(I)%FMT, FILES(I)%LU, IERR)

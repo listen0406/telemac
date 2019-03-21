@@ -159,6 +159,7 @@
                 CLI_NAME = PATH(1:NCAR)//TRIM(FILES(ICLI)%TELNAME)
               ENDIF
             ENDIF
+
             IF((NCSIZE>1).AND.(FILES(I)%TYPE(1:4)/='SCAL')) THEN
               IF(IS_CONCATENATE)THEN
                 FILE_NAME=TRIM(FILE_NAME)//'-CONCAT'
@@ -175,7 +176,7 @@
             IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
               ! If the file is a scalar type on the processor zero is opning it
               ! And it a read or readwrite file
-              IF(IPID.EQ.0.OR.FILES(I)%ACTION(5:9).NE.'WRITE') THEN
+              IF(IPID.EQ.0.OR.FILES(I)%ACTION(1:4).EQ.'READ') THEN
                 CALL OPEN_MESH(FILES(I)%FMT, TRIM(FILE_NAME),
      &                         FILES(I)%LU, FILES(I)%ACTION, IERR)
                 CALL CHECK_CALL(IERR,'BIEF_OPEN_FILES:OPEN_MESH')
