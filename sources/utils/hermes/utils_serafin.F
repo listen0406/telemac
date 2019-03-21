@@ -931,7 +931,7 @@
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
-     &         'CLOSE_MESH:GET_OBJ'
+     &         'GET_MESH_TITLE:GET_OBJ'
           RETURN
         ENDIF
         !
