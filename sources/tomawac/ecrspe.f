@@ -186,10 +186,10 @@
           ALLOCATE(MESHF%Y)
           ALLOCATE(MESHF%NPTFR)
           ALLOCATE(MESHF%NBOR)
-          ALLOCATE(MESHF%NBOR%I(NPSPE))
+          ALLOCATE(MESHF%NBOR%I(2*NPLAN))
           ALLOCATE(MESHF%DIM1)
           ALLOCATE(MESHF%KNOLG)
-          ALLOCATE(MESHF%KNOLG%I(NPSPE))
+          ALLOCATE(MESHF%KNOLG%I(NPLAN*NF))
 !
 !
           MESHF%NAME = 'MESH'
@@ -256,7 +256,8 @@
      &           1,             ! NUMBER OF PLANES
      &           DATE,          ! START DATE
      &           TIME,          ! START TIME
-     &           STRA31,STRA32) !
+     &           STRA31,STRA32, !
+     &           .FALSE., 0) ! PARALL, NPTIR
           ENDIF
 !
           IF(NAMSPE(1:1).NE.' ') THEN

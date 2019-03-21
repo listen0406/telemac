@@ -233,6 +233,7 @@
      &                  MARDAT,        ! START DATE
      &                  MARTIM,        ! START TIME
      &                  T1,T2,         ! WORKING ARRAYS
+     &                  NCSIZE.GT.1,NPTIR,
      &                  NGEO=ART_FILES(ARTGEO)%LU,
      &                  GEOFORMAT=ART_FILES(ARTGEO)%FMT)
 !
@@ -253,7 +254,8 @@
      &                     1,
      &                     MARDAT,
      &                     MARTIM,
-     &                     T1,T2)
+     &                     T1,T2,
+     &                     NCSIZE.GT.1,NPTIR)
         ENDIF
 !
         IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS FILE PREPARED'

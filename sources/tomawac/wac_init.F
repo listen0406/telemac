@@ -103,7 +103,7 @@
 !
         IF(OPTDER.EQ.1) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FREEMESH'
-          CALL FRMSET( NEIGB, NPOIN2, NELEM2, IKLE2, 
+          CALL FRMSET( NEIGB, NPOIN2, NELEM2, IKLE2,
      &                 RK,    RX,     RY,     RXX, RYY)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FREEMESH'
         ENDIF
@@ -177,6 +177,7 @@
      &                  DATE,          ! DATE DEBUT
      &                  TIME,          ! HEURE DEBUT
      &                  STRA31,STRA32, ! WORKING ARRAYS
+     &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=LUGEO,
      &                  GEOFORMAT=FMTGEO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'

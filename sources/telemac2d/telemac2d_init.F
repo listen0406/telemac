@@ -227,7 +227,7 @@
           CALL WRITE_HEADER(T2D_FILES(T2DRBI)%FMT, T2D_FILES(T2DRBI)%LU,
      &                      TITCAS, MAXVAR, TEXTE, SORLEOA)
           CALL WRITE_MESH(T2D_FILES(T2DRBI)%FMT, T2D_FILES(T2DRBI)%LU,
-     &                    MESH,1,MARDAT,MARTIM,T1,T2)
+     &                    MESH,1,MARDAT,MARTIM,T1,T2,NCSIZE.GT.1,NPTIR)
         ENDIF
 !
       ELSE
@@ -260,6 +260,7 @@
      &                  MARDAT,        ! START DATE
      &                  MARTIM,        ! START TIME
      &                  T1,T2,          ! WORKING ARRAYS
+     &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=T2D_FILES(T2DGEO)%LU,
      &                  GEOFORMAT=T2D_FILES(T2DGEO)%FMT,
      &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT)!IF LONG-LAT

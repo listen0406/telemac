@@ -3,7 +3,7 @@
 !                    *********************
 !
      &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME,T1,T2,
-     & NGEO,GEOFORMAT,LATLONG)
+     & PARALL,NPTIR,NGEO,GEOFORMAT,LATLONG)
 !
 !***********************************************************************
 ! BIEF   V7P1
@@ -60,6 +60,9 @@
 !| NPLAN          |-->| NUMBER OF PLANES (3D)
 !| DATE           |-->| 3 INTEGERS (YEAR, MONTH, DAY)
 !| TIME           |-->| 3 INTEGERS (HOUR, MINUTE, SECOND)
+!| PARALL         !-->! If True the file we are writing is a
+!|                |   | partitionned file
+!| NPTIR          !-->! Number of interfaces (only for partitionned file)
 !| NGEO           |-->| ID of the geometry file if given group
 !|                |   | informations are tranfered from it to nfile
 !| GEOFORMAT      |-->| Format of the geometry file
@@ -67,7 +70,7 @@
 !| T1,T2          |<->| Working arrays
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, EX_WRITE_MESH => WRITE_MESH
+      USE BIEF_DEF, ONLY :BIEF_MESH, BIEF_OBJ
       USE INTERFACE_HERMES
 !
       USE DECLARATIONS_SPECIAL
@@ -81,6 +84,8 @@
       TYPE(BIEF_OBJ ),           INTENT(INOUT):: T1,T2
       INTEGER, DIMENSION(3),     INTENT(IN   ) :: DATE
       INTEGER, DIMENSION(3),     INTENT(IN   ) :: TIME
+      LOGICAL,                   INTENT(IN   ) :: PARALL
+      INTEGER,                   INTENT(IN   ) :: NPTIR
       INTEGER         ,OPTIONAL, INTENT(IN   ) :: NGEO
       CHARACTER(LEN=8),OPTIONAL, INTENT(IN   ) :: GEOFORMAT
       LOGICAL         ,OPTIONAL, INTENT(IN   ) :: LATLONG
@@ -99,7 +104,7 @@
       IF(PRESENT(LATLONG))YESLL=LATLONG
 !
 !     BUILDING IPOBO ONLY IN SERIAL RUN
-      IF(NCSIZE.LE.1) THEN
+      IF(.NOT.PARALL) THEN
         ALLOCATE(IPOBO(MESH%NPOIN),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'IPOBO')
         DO I=1,MESH%NPOIN
@@ -177,7 +182,7 @@
       DEALLOCATE(IPOBO)
 !
       IF(PRESENT(NGEO)) THEN
-        IF(NCSIZE.LE.1.AND.GEOFORMAT.EQ.FFORMAT) THEN
+        IF((.NOT.PARALL).AND.GEOFORMAT.EQ.FFORMAT) THEN
           ! Transfering boundary information
           CALL GET_BND_NELEM(FFORMAT,NGEO,MESH%TYPELMBND,NELEBD,IERR)
           CALL CHECK_CALL(IERR,'WRITE_MESH:GET_BND_NELEM')

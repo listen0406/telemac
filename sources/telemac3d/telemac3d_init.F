@@ -771,6 +771,7 @@
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
      &                  T2_01,T2_02,       ! WORKING ARRAYS
+     &                  NCSIZE.GT.1,NPTIR,
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
      &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT)! IF LONG-LAT
@@ -796,6 +797,7 @@
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
      &                  T2_01,T2_02,     ! WORKING ARRAYS
+     &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
      &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT)!IF LONG-LAT
@@ -871,6 +873,7 @@
      &                  DATE,            ! DATE DEBUT
      &                  TIME,            ! HEURE DEBUT
      &                  T2_01,T2_02,       ! WORKING ARRAYS
+     &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
      &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT) ! IF LONG-LAT

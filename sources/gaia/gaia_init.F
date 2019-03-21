@@ -276,6 +276,7 @@
      &                MARDAT,        ! START DATE
      &                MARTIM,        ! START TIME
      &                T1,T2,
+     &                NCSIZE.GT.1,NPTIR,
      &                NGEO=GAI_FILES(GAIGEO)%LU,
      &                GEOFORMAT=GAI_FILES(GAIGEO)%FMT)
       IF(DEBUG.GT.0) WRITE(LU,*) 'END_WRITE_MESH'

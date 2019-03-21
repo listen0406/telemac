@@ -139,6 +139,7 @@
      &                DATE,       ! START DATE
      &                TIME,       ! START TIME
      &                STRA31,STRA32,
+     &                NCSIZE.GT.1, NPTIR,
      &                NGEO=LUGEO,
      &                GEOFORMAT=FMTGEO)
 !
