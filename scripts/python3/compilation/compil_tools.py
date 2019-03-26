@@ -179,7 +179,7 @@ def create_obj_files(oname, oprog, odict, mes, tasks, bypass, homeres):
     # ~~> remove ghosts
     out = mes.clean_cmd(tasks)
     _ = mes.start_cmd(tasks, \
-        (cmd.encode('utf-8'), bypass, Array('c', b' '*10000), Value('i', 0)), \
+        (cmd, bypass, Array('c', b' '*10000), Value('i', 0)), \
         path.join(odict['path'], oname) \
         .replace(path.dirname(cfg['root']), '...'))
     if odict['type'][0] == 'M':
@@ -297,7 +297,7 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
     if DEBUG:
         print(cmd)
     mes.start_cmd(tasks, \
-        (cmd.encode('utf-8'), bypass, Array('c', b' '*10000), Value('i', 0)), \
+        (cmd, bypass, Array('c', b' '*10000), Value('i', 0)), \
         lib_file.replace(path.dirname(cfg['root']), '...'))
     return False
 
