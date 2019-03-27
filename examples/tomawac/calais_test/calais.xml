@@ -4,7 +4,7 @@
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
-      <data title="fetch_lim" author="T.Fouquet" contact="www.opentelemac.org" />
+      <data title="Calais" author="T.Fouquet" contact="www.opentelemac.org" />
    </deco>
    <deco xref="vect">
       <look colour="jet.xml" />

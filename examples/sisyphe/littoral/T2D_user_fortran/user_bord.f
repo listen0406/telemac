@@ -62,13 +62,9 @@
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_USER_BORD => USER_BORD
-      USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
-     &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
-     &                                  TIDALTYPE,BOUNDARY_COLOUR,
-     &                                  COUROU
+      USE DECLARATIONS_TELEMAC2D, ONLY: COUROU
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

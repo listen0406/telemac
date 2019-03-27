@@ -30,14 +30,14 @@
       <v2 vars=":map" target="ref_gai_littoral.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[1.E-2,1.E-2,1.E-2,1.E-1,1.E-2,1.E-1,2.])" />
+         fail="checkval(v3,[1.E-9,1.E-9,1.E-9,1.E-9,1.E-9,1.E-9,2.e-9])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:GAIRES" />
       <v5 vars=":map" target="ref_gai_littoral.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[1.E-2,1.E-2,1.E-2,1.E-1,1.E-2,1.E-1,2.])" />
+         fail="checkval(v6,[1.E-9,1.E-9,1.E-9,1.E-9,1.E-9,1.E-9,2.e-9])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:GAIRES" />
@@ -51,14 +51,14 @@
       <v11 vars=":map" target="ref_t2d_littoral.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[1.E-1])" />
+         fail="checkval(v12,[1.E-9])" />
    </cast>
    <cast xref="ref-2-t2d" config="oneofall" time="[-1]" type="2d:">
       <v13 vars=":map" target="vnv_2:T2DRES" />
       <v14 vars=":map" target="ref_t2d_littoral.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v15,[1.E-1])" />
+         fail="checkval(v15,[1.E-9])" />
    </cast>
    <cast xref="cas-parall-t2d" config="oneofall" time="[-1]" type="2d:">
       <v16 vars=":map" target="vnv_1:T2DRES" />
@@ -72,14 +72,14 @@
       <v20 vars=":map" target="ref_tom_littoral.slf" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v21,[1.E-2,361.,1.E-9,1.E-1,1.E-1,1.E-1,1.E-5,1.E-4,1.E-1])" />
+         fail="checkval(v21,[1.E-9,361.,1.E-9,1.E-9,1.E-9,1.E-9,2.E-9,4.E-9,1.E-9])" />
    </cast>
    <cast xref="ref-2-wac" config="oneofall" time="[-1]" type="2d:">
       <v22 vars=":map" target="vnv_2:WACRES" />
       <v23 vars=":map" target="ref_tom_littoral.slf" />
       <v24 vars="mapdiff(v22,v23)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v24,[1.E-2,361.,1.E-9,1.E-1,1.E-1,1.E-1,1.E-5,1.E-4,1.E-1])" />
+         fail="checkval(v24,[1.E-9,361.,1.E-9,1.E-9,1.E-9,1.E-9,2.E-9,4.E-9,1.E-9])" />
    </cast>
    <cast xref="cas-parall-wac" config="oneofall" time="[-1]" type="2d:">
       <v25 vars=":map" target="vnv_1:WACRES" />

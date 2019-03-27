@@ -64,7 +64,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-       USE DECLARATIONS_TOMAWAC
+      USE DECLARATIONS_TOMAWAC
 !      
       USE INTERFACE_TOMAWAC, EX_CORMAR => CORMAR
 !
@@ -152,7 +152,7 @@
 !       water depth time gradient is updated
 !       SDEPTH has still water depth values of the previous time step)
         DO IP=1,NPOIN2
-          DZHDT(IP)=(H_TEL%R(IP)-DEPTH(IP))/DT
+          DZHDT(IP)=(H_TEL%R(IP)-DEPTH(IP))/(NIT*DT)
         ENDDO
 !       water depth is updated
         CALL OV('X=Y     ', X=DEPTH, Y=H_TEL%R, DIM1=NPOIN2)
