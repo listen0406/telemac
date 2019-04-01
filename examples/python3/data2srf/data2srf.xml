@@ -15,10 +15,10 @@
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_ecmwf2srf"
-     do="converter.py ecmwf2srf --from '2017-08-01'
---stop '2017-08-02' --bl '(20, -119)' --tr '(21,-118)'
+     do='converter.py ecmwf2srf --from "2017-08-01"
+--stop "2017-08-02" --bl "(20, -119)" --tr "(21,-118)"
 --dataset ecmwf_20170801_20170802_20-119_21-118.nc
---stream oper ecmwf_20170801_20170802_20-119_21-118.slf"
+--stream oper ecmwf_20170801_20170802_20-119_21-118.slf'
      code="exec"
      target="ecmwf_20170801_20170802_20-119_21-118.nc"
      title="Extracting ecmwf data into a Serafin file"

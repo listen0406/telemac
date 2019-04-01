@@ -14,7 +14,7 @@
       title="Telemac2d api run of gouttedo"
    />
    <action xref="vnv_t2d-par"
-      do="mpirun -n 4 python3 gouttedo.py" code="exec"
+      do="mpiexec -n 4 python3 gouttedo.py" code="exec"
 	    target="gouttedo.py"
       title="Telemac2d api run of gouttedo in parallel"
    />
@@ -24,7 +24,7 @@
       title="Tomawac api run of dean"
    />
    <action xref="vnv_wac-par"
-      do="mpirun -n 4 python3 dean.py" code="exec"
+      do="mpiexec -n 4 python3 dean.py" code="exec"
 	    target="dean.py"
       title="Tomawac api run of dean in parallel"
    />
@@ -34,7 +34,7 @@
       title="Telemac3d api run of gouttedo3d"
    />
    <action xref="vnv_t3d-par"
-      do="mpirun -n 4 python3 gouttedo3d.py" code="exec"
+      do="mpiexec -n 4 python3 gouttedo3d.py" code="exec"
 	    target="gouttedo3d.py"
       title="Telemac3d api run of gouttedo3d in parallel"
    />

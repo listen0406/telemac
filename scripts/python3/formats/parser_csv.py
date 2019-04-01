@@ -90,7 +90,7 @@ class CSV(object):
         @param x columns ???
         @param yval data ???
         """
-        if self.colcore == None:
+        if self.colcore is None:
             xunit = '(-)'
             xname, x_0 = x
             proc = re.match(VAR_BRACKS, xname)

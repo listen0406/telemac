@@ -52,7 +52,7 @@
       title="Switch endianess"
    />
    <action xref="7_alter-3"
-      do="run_selafin.py alter r2d_gouttedo.slf r2d_gouttedo_10m.slf --Z?='WATER DEPTH' --Z+? 10" code="exec"
+      do='run_selafin.py alter r2d_gouttedo.slf r2d_gouttedo_10m.slf --Z?="WATER DEPTH" --Z+? 10' code="exec"
 	    target="run_selafin.py" deprefs="r2d_gouttedo.slf"
       outrefs="r2d_gouttedo_10m.slf"
       title="Increase water depth by 10m"

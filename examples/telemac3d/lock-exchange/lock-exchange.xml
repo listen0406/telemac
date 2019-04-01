@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="lock-exchange" rank="3" tags="telemac3d">
+<validation xref="lock-exchange" rank="3" tags="telemac3d;med">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">

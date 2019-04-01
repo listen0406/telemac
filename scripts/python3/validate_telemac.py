@@ -38,7 +38,8 @@ TAGS = ["telemac2d",
         "khione",
         "artemis",
         "gaia",
-        "full_valid"]
+        "full_valid",
+        "med"]
 
 def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
                    bypass, run_only):
