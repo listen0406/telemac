@@ -58,11 +58,26 @@ def generate_bnd_parser(parser):
     parser.add_argument(\
         "bnd_file", default='',
         help='Ouput BND file')
+    parser.add_argument("--varnames",\
+        default='ELEVATION Z;VELOCITY U;VELOCITY V;SALINITY;TEMPERATURE',
+        help='list of variables to read from slf_file ; separated')
+    parser.add_argument("--varunits",\
+        default='M;M/S;M/S;;',
+        help='list of variables to read from slf_file ; separated')
 
     return parser
 
 
-def generate_bnd(cli_file, geo_file, slf_file, bnd_file):
+def generate_bnd(cli_file, geo_file, slf_file, bnd_file, varnames, varunits):
+    """
+    @param cli_file
+    @param geo_file
+    @param slf_file
+    @param bnd_file
+    @param varnames
+    @param varunits
+    """
+
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ cli+slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if not path.exists(cli_file):
@@ -73,6 +88,12 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file):
         raise TelemacException(\
             '... the provided geo_file does not seem to exist: '
             '{}\n\n'.format(geo_file))
+
+    if len(varnames) != len(varunits):
+        raise TelemacException(\
+          'Not the same number of variables and units\nvarnames: {}\nvarunits: {}'
+          '{}\n\n'.format(varnames, varunits))
+
 
     # Read the new CLI file to get boundary node numbers
     print('   +> getting hold of the Conlim file and of its liquid boundaries')
@@ -108,9 +129,6 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file):
         ibar += 1
         pbar.update(ibar)
     pbar.finish()
-    if slf.nplan == 1:
-        print('Input file is 2D. Interpolation not supported!')
-        raise
     # Extract support in 3D
     support3d = list(zip(support2d, len(xys)*[range(slf.nplan)]))
 
@@ -126,20 +144,24 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file):
 
     # Meta data and variable names
     bnd.title = ''
-    bnd.nbv1 = 5
+    bnd.nbv1 = len(varnames)
     # /!\ ELEVATION has to be the first variable
     # (for possible vertical re-interpolation within TELEMAC)
-    bnd.varnames = ['ELEVATION Z     ',
-                    'VELOCITY U      ', 'VELOCITY V      ',
-                    'SALINITY        ', 'TEMPERATURE     ']
-    bnd.varunits = ['M               ',
-                    'M/S             ', 'M/S             ',
-                    '                ', '                ']
+
+    bnd.varnames = []
+    bnd.varunits = []
+    for var, unit in zip(varnames, varunits):
+        new_var = var + (16-len(var))*" "
+        new_unit = unit + (16-len(unit))*" "
+        bnd.varnames.append(new_var)
+        bnd.varunits.append(new_unit)
+
     bnd.nvar = bnd.nbv1
     bnd.varindex = range(bnd.nvar)
 
     # Sizes and mesh connectivity
     bnd.nplan = slf.nplan
+    # Number of nodes per boundary element  (ndp2 in 2D and ndp3 in 3D)
     bnd.ndp2 = 2
     bnd.ndp3 = 4
     bnd.npoin2 = len(bor)
@@ -167,6 +189,7 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file):
         bnd.nelem3 = bnd.nelem2*(slf.nplan-1)
     else:
         bnd.nelem3 = bnd.nelem2
+        bnd.ndp3 = bnd.ndp2
     # 3D structures
     if slf.nplan > 1:
         bnd.ipob3 = np.ravel(np.add(np.repeat(bnd.ipob2, slf.nplan)\
@@ -198,8 +221,11 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file):
     bnd.datetime = slf.datetime
     bnd.tags['times'] = slf.tags['times']
     # VARIABLE extraction
-    vrs = subset_variables_slf("ELEVATION Z: ;VELOCITY U: ;VELOCITY V: "\
-                             ";SALINITY: ;TEMPERATURE: ", slf.varnames)
+    list_var = varnames[0]+": "
+    for var in varnames[1:]:
+        list_var += ";"+var+": "
+
+    vrs = subset_variables_slf(list_var, slf.varnames)
 
     # Read / Write data, one time step at a time to support large files
     print('   +> reading / writing variables')

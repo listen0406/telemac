@@ -19,6 +19,15 @@ t3d_hycom-2m_2017-08-01_2017-08-02_20_21_-119-118.slf out_BND.slf" code="exec"
      target="geometry_bnd.cli" deprefs="geometry_bnd.slf;t3d_hycom-2m_2017-08-01_2017-08-02_20_21_-119-118.slf"
      title="Generation of a boundary serfaing file to set data on the boundary"
    />
+   <action xref="vnv_generate_bnd_2d"
+     do="converter.py generate_bnd
+     --varnames='WAVE HEIGHT HM0 ;MEAN DIRECTION  ;WATER DEPTH     ;FORCE FX        ;FORCE FY        '
+     --varunits='M               ;DEG             ;M               ;M/S2            ;M/S2            '
+     geo_beach.cli geo_beach.slf tom_plage_res.slf tom_plage_lqd.lqd" code="exec"
+     target="geo_beach.cli" deprefs="geo_beach.slf;tom_plage_res.slf"
+     title="Generation of a boundary serfaing file to set data from tomawac on the boundary"
+   />
+
    <action xref="vnv_generate_atm"
      do="converter.py generate_atm geometry.slf ecmwf_20170801_20170802_20-119_21-118.slf out_ATM.slf" code="exec"
      target="geometry.slf" deprefs="ecmwf_20170801_20170802_20-119_21-118.slf"

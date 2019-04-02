@@ -125,7 +125,9 @@ def main():
                      options.ll2utm)
     elif code_name == 'generate_bnd':
         generate_bnd(options.cli_file, options.geo_file, options.slf_file,
-                     options.bnd_file)
+                     options.bnd_file,
+                     options.varnames.split(";"),
+                     options.varunits.split(";"))
     elif code_name in ['srf2med', 'srf2vtk', 'med2srf', 'med2srfd']:
         run_converter(code_name, options.input_file, options.output_file,
                       options.root_dir, options.bnd_file, options.log_file,
