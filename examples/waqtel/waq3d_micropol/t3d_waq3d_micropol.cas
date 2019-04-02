@@ -28,7 +28,7 @@ GRAPHIC PRINTOUT PERIOD            = 720
 LISTING PRINTOUT PERIOD            = 720
 NUMBER OF HORIZONTAL LEVELS        = 5
 /
-VARIABLES FOR 2D GRAPHIC PRINTOUTS = U,V,H,T*
+VARIABLES FOR 2D GRAPHIC PRINTOUTS = U,V,H
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = Z,U,V,W,TA*
 MASS-BALANCE                       = YES
 /----------------------------------------------------------------------

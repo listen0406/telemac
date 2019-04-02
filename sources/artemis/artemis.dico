@@ -375,7 +375,8 @@ CHOIX =
 '5="gradient conjugue carre (non programme)"';
 '6="CGSTAB"';
 '7="GMRES"';
-'8="direct"'
+'8="direct"';
+'9="direct parallele (MUMPS)"'
 CHOIX1 =
 '1="conjugate gradient"';
 '2="conjugate residual"';
@@ -384,7 +385,8 @@ CHOIX1 =
 '5="squared conjugate gradient"';
 '6="CGSTAB"';
 '7="GMRES"';
-'8="direct"'
+'8="direct"';
+'9="parallel direct (MUMPS)"'
 AIDE = '
 Permet de choisir le solveur utilise pour la resolution de l''etape de
 propagation. Toutes les methodes proposees actuellement s''apparentent
@@ -535,14 +537,6 @@ RUBRIQUE1 = 'PHYSICAL PARAMETERS';'RANDOM WAVE'
 COMPORT = 'Foreground ("PARAMETRES PHYSIQUES*HOULE ALEATOIRE")
 IS VALEUR (Blue)'
 NIVEAU= 1
-CHOIX =
-  '1.0=" spectre de Pierson-Moskowitz"';
-  '3.3=" spectre de JONSWAP moyen"';
-  '0.0=" spectre au choix"'
-CHOIX1 =
-  '1.0="Pierson-Moskowitz"';
-  '3.3="JONSWAP moyen"';
-  '0.0="any spectre"'
 AIDE = '
 Valeur utilisee avec l''option :
   HOULE ALEATOIRE MONODIRECTIONNELLE = OUI

@@ -28,7 +28,7 @@ RESULTS FILE				= 'r2d_cons_mixte-t2d.slf'
 TITLE        = 'GOUTTEDO CASE OF TELEMAC-2D + MIXED SEDIMENT TRANSPORT'
 LISTING PRINTOUT PERIOD                 = 100
 GRAPHIC PRINTOUT PERIOD                 = 100
-VARIABLES FOR GRAPHIC PRINTOUTS         = 'U,V,H,T'
+VARIABLES FOR GRAPHIC PRINTOUTS         = 'U,V,H'
 /
 /----------------------------------------------------------------------/
 /  TIME DISCRETISATION                                                 /

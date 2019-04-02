@@ -38,7 +38,7 @@ GEOMETRY FILE               : geo_estimation.slf
 RESULTS FILE              : r2d_estimation.slf
 BINARY RESULTS FILE       : rbi_estimation.slf
 REFERENCE FILE               : f2d_estimation.slf
-BINARY RESULTS FILE FORMAT : 'SERAFIN '
+BINARY RESULTS FILE FORMAT : 'SERAFIN'
 FORMATTED RESULTS FILE       : rfo_estimation.txt
 LIQUID BOUNDARIES FILE    : t2d_estimation.qsl
 /

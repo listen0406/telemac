@@ -317,7 +317,6 @@
       PRODUC        = MOTINT( ADRESS(1, 33) )
       OPTASS        = MOTINT( ADRESS(1, 34) )
       OPDTRA        = MOTINT( ADRESS(1, 35) )
-      DEPER         = MOTINT( ADRESS(1, 36) )
       KFROT         = MOTINT( ADRESS(1, 37) )
       NCONDIS       = MOTINT( ADRESS(1, 38) )
       SLOPEFF       = MOTINT( ADRESS(1, 39) )

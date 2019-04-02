@@ -7,7 +7,7 @@ GEOMETRY FILE = geo_bosse-t3d.slf
 BOUNDARY CONDITIONS FILE = geo_bosse-t3d.cli
 RESULTS FILE = gai_bosse-t3d.slf
 TITLE = 'bosse - bedload'
-VARIABLES FOR GRAPHIC PRINTOUTS = U,V,S,Z,H,B,E,TOB,M,QSBL
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,H,B,E,TOB,M,QSBL'
 MASS-BALANCE = YES
 /DEBUGGER = 1
 /---------------------------------------------------------------------

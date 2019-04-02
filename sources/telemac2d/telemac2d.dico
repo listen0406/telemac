@@ -899,7 +899,7 @@ CHOIX =
 'B="cote du fond (m)"';
 'F="nombre de Froude"';
 'Q="debit scalaire du fluide (m2/s)"';
-'T1="traceur 1, etc."';
+'Ti="traceur i, etc."';
 'T*="Tous les traceurs de 1a 9."';
 'T1*="Tous les traceurs 10 a 19."';
 'K="energie turbulente du modele k-epsilon (J/kg)"';
@@ -925,6 +925,9 @@ CHOIX =
 'TMXV="temps de la vitesse maximum"';
 'US="vitesse de frottement"';
 'G1="gradient 1, etc. "';
+'1/R="1/R"';
+'TAU_S="TAU_S"';
+'OMEGA="OMEGA"';
 'ZRL="reference level for Nestor "'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
@@ -935,7 +938,7 @@ CHOIX1 =
 'B="bottom elevation (m)"';
 'F="Froude number"';
 'Q="scalar flowrate of fluid (m2/s)"';
-'T1="tracer 1 etc."';
+'Ti="tracer i etc."';
 'T*="All the tracers 1 to 9."';
 'T1*="All the tracers 10 to 19."';
 'K="turbulent kinetic energy in k-epsilon model (J/kg)"';
@@ -961,6 +964,9 @@ CHOIX1 =
 'TMXV="time of maximum velocity"';
 'US="friction velocity"';
 'G1="gradient 1, etc. "';
+'1/R="1/R"';
+'TAU_S="TAU_S"';
+'OMEGA="OMEGA"';
 'ZRL="reference level for Nestor "'
 APPARENCE =
 'DYNLIST'
@@ -7389,10 +7395,16 @@ MNEMO = 'COUPLING, IN BIEF'
 CHOIX =
 'SISYPHE';
 'TOMAWAC';
+'WAQTEL';
+'KHIONE';
+'GAIA';
 'DELWAQ'
 CHOIX1 =
 'SISYPHE';
 'TOMAWAC';
+'WAQTEL';
+'KHIONE';
+'GAIA';
 'DELWAQ'
 RUBRIQUE =
 'COUPLAGE';'';''

@@ -9,28 +9,28 @@
 
    <!-- SCHEMES  -->
    <deco xref="deco0">
-      <look color="k" label="bathymetry" linewidth="1.5"/>
+      <look color="k" label="bathymetry"/>
    </deco>
    <deco xref="deco1">
-      <look color="blue" label="CHAR" linewidth="1.5"/>
+      <look color="blue" label="CHAR"/>
    </deco>
    <deco xref="deco2">
-      <look color="orange" label="NERD" linewidth="1.5"/>
+      <look color="orange" label="NERD"/>
    </deco>
    <deco xref="deco3">
-      <look color="Aqua" label="ERIA" linewidth="1.5"/>
+      <look color="Aqua" label="ERIA"/>
    </deco>
    <deco xref="deco4">
-      <look color="magenta" label="KIN1" linewidth="1.5"/>
+      <look color="magenta" label="KIN1"/>
    </deco>
    <deco xref="deco5">
-      <look color="seaGreen" label="HLLC" linewidth="1.5"/>
+      <look color="seaGreen" label="HLLC"/>
    </deco>
    <deco xref="deco6">
-      <look color="red" label="WAF" linewidth="1.5"/>
+      <look color="red" label="WAF"/>
    </deco>
    <deco xref="deco7">
-      <look color="r" linestyle="--" label="Analytical" linewidth="1.5"/>
+      <look color="r" linestyle="--" label="Analytical"/>
    </deco>
 
   <deco xref="figure1d">

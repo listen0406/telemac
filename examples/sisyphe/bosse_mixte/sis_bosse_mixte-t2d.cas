@@ -18,7 +18,7 @@ RESULTS FILE				= 'sis_bosse_mixte-t2d.slf'
 /
 TITLE                 = 'Propagation of a bump with mixed sediments'
 VARIABLES FOR GRAPHIC PRINTOUTS =
-'U,V,S,H,B,E,ES*,M,TOB,R,KS,TOB,MU,QS*,CS*'
+'U,V,S,H,B,E,M,TOB,R,KS,TOB,MU,QS*,CS*'
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS

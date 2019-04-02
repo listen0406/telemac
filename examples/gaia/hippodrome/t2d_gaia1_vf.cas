@@ -25,7 +25,7 @@ MASS-BALANCE                    : YES
 /----------------------------------------------------------------------
 /                    INITIAL CONDITIONS
 /----------------------------------------------------------------------
-INITIAL CONDITIONS :  'COTE CONSTANTE'
+INITIAL CONDITIONS :  'CONSTANT ELEVATION'
 INITIAL ELEVATION  :   5.D0
 /----------------------------------------------------------------------
 /                      FRICTION

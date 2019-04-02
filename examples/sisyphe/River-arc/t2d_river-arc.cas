@@ -52,7 +52,7 @@ TIME STEP                          = 0.25
 GRAPHIC PRINTOUT PERIOD   = 100
 LISTING PRINTOUT PERIOD             = 100
 /
-INITIAL CONDITIONS = 'COTE CONSTANTE'
+INITIAL CONDITIONS = 'CONSTANT ELEVATION'
 INITIAL ELEVATION = 455.
 /----------------------------------------------------------------------
 /

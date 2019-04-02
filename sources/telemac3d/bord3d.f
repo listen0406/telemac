@@ -287,16 +287,16 @@
           IF(READ_BIN_Z) THEN
             ! GET THE ELEVATION Z FROM THE LIQUID BOUNDARY BINARY FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
-              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
-     &                     IN THE BINARY FILE'
+              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ'//
+     &                    'IN THE BINARY FILE'
               DEJA = .TRUE.
             ENDIF
             HBOR%R(K) = T3_01%R(N+(NPLAN-1)*NPOIN2)-ZF%R(IPOIN2)
           ELSE
             ! GET THE ELEVATION Z FROM THE ASCII FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
-              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
-     &                     IN THE ASCII FILE'
+              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ'//
+     &                    'IN THE ASCII FILE'
               DEJA = .TRUE.
             ENDIF
             HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)

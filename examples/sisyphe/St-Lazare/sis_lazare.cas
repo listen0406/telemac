@@ -19,7 +19,7 @@ RESULTS FILE                                   =  sis_lazare.slf
 /	INPUT-OUTPUT, GRAPHICS AND LISTINGS (3)
 /----------------------------------------------------------------
 VARIABLES FOR GRAPHIC PRINTOUTS  =
-U,V,H,S,B,M,E,KS,TOB,Z
+'U,V,H,S,B,M,E,KS,TOB'
 /----------------------------------------------------------------
 /	NUMERICAL PARAMETERS (5)
 /----------------------------------------------------------------

@@ -7,7 +7,7 @@
 /                    SETTINGS
 /----------------------------------------------------------------------
 /
-COUPLING WITH : 'TOMAWAC,SISYPHE'
+COUPLING WITH : 'TOMAWAC;SISYPHE'
 /
 WAVE DRIVEN CURRENTS      = YES
 TOMAWAC STEERING FILE     = 'tom_littoral.cas'
@@ -26,7 +26,7 @@ RESULTS FILE              = 't2d_littoral.slf'
 /----------------------------------------------------------------------
 / INITIAL CONDITIONS
 /----------------------------------------------------------------------
-INITIAL CONDITIONS = 'COTE NULLE'
+INITIAL CONDITIONS = 'ZERO ELEVATION'
 /
 /----------------------------------------------------------------------
 /                         GENERAL OPTIONS

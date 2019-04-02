@@ -150,11 +150,28 @@ class TelemacDico(object):
                 elif key in ['INDEX', 'NIVEAU', 'TAILLE']:
                     key_info[key] = convert_to_type('INTEGER',
                                                     key_info[key])
+                elif key in ['CHOIX', 'CHOIX1']:
+                    # We have two type of choix integer or string
+                    # The integer ones follow this syntax for each value:
+                    # index="comment"
+                    # Integer type
+                    if '=' in key_info[key][0]:
+                        values = key_info[key]
+                        key_info[key] = {}
+                        # Filling a dictionary with index:comment as
+                        # index/values
+                        for val in values:
+                            str_index, comment = val.split('=', maxsplit=1)
+                            key_info[key][str_index.strip(' ')] = \
+                                     comment.strip('"')
+                    else:
+                        # List of strings just removing quotes for each value
+                        key_info[key] = \
+                             [val.strip("'\"") for val in key_info[key]]
                 # AIDE*, APPARENCE, CHOIX*, COMPORT
                 # COMPOSE, CONTROLE, RUBRIQUE*, TYPE, SUBMIT
                 elif len(key_info[key]) == 1:
                     key_info[key] = key_info[key][0]
-
 
     def __str__(self):
         """
@@ -166,7 +183,21 @@ class TelemacDico(object):
             string += "~> Key: {}\n   fr {}\n".format(key, self.gb2fr[key])
             for keyword in DICO_KEYS:
                 if keyword in self.data[key]:
-                    string += "   {} = {}\n"\
-                              .format(keyword, self.data[key][keyword])
+                    # Specific display for CHOIX and CHOIX1
+                    if keyword in ['CHOIX', 'CHOIX1']:
+                        string += '   {} = \n'.format(keyword)
+                        # Integer choix
+                        if isinstance(self.data[key][keyword], dict):
+                            for idx, comment in self.data[key][keyword].items():
+                                string += '   -  {} : {}\n'.format(idx, comment)
+                        # String choix
+                        else:
+                            for val in self.data[key][keyword]:
+                                string += '   -  {}\n'.format(val)
+
+
+                    else:
+                        string += "   {} = {}\n"\
+                                  .format(keyword, self.data[key][keyword])
 
         return string

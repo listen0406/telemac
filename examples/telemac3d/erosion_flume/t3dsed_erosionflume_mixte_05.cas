@@ -16,7 +16,7 @@ PREVIOUS COMPUTATION FILE = r3d_canaltest_0.slf
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 TITLE                                  = 'Castest 3dsed ErosionFlume'
-VARIABLES FOR 2D GRAPHIC PRINTOUTS     = 'U,V,H,S,B,TA*,PVSCO,PVSNCO'
+VARIABLES FOR 2D GRAPHIC PRINTOUTS     = 'U,V,H,S,B,TA*'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS     = 'Z,U,V,W,RHO,TA*'
 /
 GRAPHIC PRINTOUT PERIOD                = 100

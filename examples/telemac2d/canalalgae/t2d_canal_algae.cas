@@ -55,7 +55,7 @@ ALGAE TYPE = 1
 /----------------------------------------------------------------------/
 /
 /
-EQUATIONS                                       : 'SAINT-VENANT EF'
+EQUATIONS                                       : 'SAINT-VENANT FE'
 VARIABLES FOR GRAPHIC PRINTOUTS                 :
 'U,V,H,K,E'
 TIME STEP                                       : 0.0025

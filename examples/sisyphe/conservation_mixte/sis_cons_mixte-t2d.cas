@@ -21,8 +21,8 @@ RESULTS FILE				= 'sis_cons_mixte-t2d.slf'
 /----------------------------------------------------------------------/
 /
 TITLE = 'GOUTTEDO CASE OF TELEMAC-2D + MIXED SEDIMENT TRANSPORT'
-VARIABLES FOR GRAPHIC PRINTOUTS = 
-'U,V,S,H,B,E,ES*,M,TOB,R,KS,TOB,MU,QS*,CS*'
+VARIABLES FOR GRAPHIC PRINTOUTS =
+'U,V,S,H,B,E,M,TOB,R,KS,TOB,MU,QS*,CS*'
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS

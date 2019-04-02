@@ -19,7 +19,7 @@ GAIA STEERING FILE = 'gai_tidal_flats.cas'
 /----------------------------------------------------------------------/
 /                     OPTIONS GENERALES
 /----------------------------------------------------------------------/
-VARIABLES FOR 2D GRAPHIC PRINTOUTS: 'U,V,H,S,B,DZF,TA1,US,QS,FE,FD,RB'
+VARIABLES FOR 2D GRAPHIC PRINTOUTS: 'U,V,H,S,B,DZF,TA1,US,QS,RB'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS: 'Z,U,V,W,TA1,NUZ,NAZ1'
 NUMBER OF HORIZONTAL LEVELS = 10
 /

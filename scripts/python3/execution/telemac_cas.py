@@ -9,6 +9,14 @@ from utils.exceptions import TelemacException
 import re
 from os import path
 
+
+SPECIAL = ['VARIABLES FOR GRAPHIC PRINTOUTS',
+           'VARIABLES FOR 3D GRAPHIC PRINTOUTS',
+           'VARIABLES FOR 2D GRAPHIC PRINTOUTS',
+           'VARIABLES TO BE PRINTED',
+           'COUPLING WITH',
+          ]
+
 class TelemacCas(object):
     """
     Class to hanlde a Telemac-mascaret steering file
@@ -36,6 +44,8 @@ class TelemacCas(object):
         self._check_content()
         # Convert content according to its type
         self._convert_values()
+        # Checking that values are in CHOIX/CHOIX1
+        self._check_choix()
         # Identify input and ouput files
         self._set_io_files()
 
@@ -131,6 +141,61 @@ class TelemacCas(object):
                     "Unknown keyword {} in steering file {}"\
                     .format(key, self.file_name))
 
+    def _check_choix(self):
+        """
+        Check if the keyword value is in the list of choix
+        """
+        for key, value in self.values.items():
+            # If empty value doing nothing
+            if value == '' or value == []:
+                continue
+            # Check if we have a keyword with choices
+            choix = 'CHOIX1' if self.lang == 'en' else 'CHOIX'
+            if choix in self.dico.data[key]:
+                list_choix = self.dico.data[key][choix]
+                # Special treatment for grapchi outputs like keywords
+                if key in SPECIAL:
+                    if key == 'COUPLING WITH':
+                        list_val = value.split(";")
+                    else:
+                        list_val = value.split(",")
+                    for val in list_val:
+                        tmp_val = str(val.strip(' 0123456789*'))
+                        new_val = 'k' + tmp_val + 'i'
+                        new_val2 = 'k' + tmp_val
+                        new_val3 = tmp_val + 'i'
+                        # Handling case of Tracer lists such as T1, T* ...
+                        # Special case for gaia where you have stuff like kSi
+                        # and kES where k and i are number or *
+                        if not(str(val).strip(' ') in list_choix or \
+                           str(val).rstrip('123456789*') in list_choix or \
+                           new_val in list_choix or \
+                           new_val2 in list_choix or \
+                           new_val3 in list_choix):
+                            raise TelemacException(\
+                               "In {}: \n".format(self.file_name)+
+                               "The value for {} ({})is not among the choices: \n{}"\
+                               .format(key,
+                                       val,
+                                       list_choix))
+                elif isinstance(value, list):
+                    for val in value:
+                        if str(val).strip(' ') not in list_choix:
+                            raise TelemacException(\
+                               "In {}: \n".format(self.file_name)+
+                               "The value for {} ({})is not among the choices: \n{}"\
+                               .format(key,
+                                       val,
+                                       list_choix))
+                else:
+                    if str(value).strip(' ') not in list_choix:
+                        raise TelemacException(\
+                           "In {}: \n".format(self.file_name)+
+                           "The value for {} ({})is not among the choices: \n{}"\
+                           .format(key,
+                                   value,
+                                   list_choix))
+
     def _convert_values(self):
         """
         Convert string value to its Python type and replace key by english key
@@ -220,10 +285,10 @@ class TelemacCas(object):
             cas_lines = f.readlines()
 
         core = []
-        for i in range(len(cas_lines)):
+        for cas_line in cas_lines:
             # ~~> scan through to remove all comments
-            cas_lines[i] = cas_lines[i].replace('"""', "'''").replace('"', "'")
-            proc = re.match(KEY_COMMENT, cas_lines[i]+'/')
+            cas_line = cas_line.replace('"""', "'''").replace('"', "'")
+            proc = re.match(KEY_COMMENT, cas_line+'/')
             head = proc.group('before').strip()
             core.append(head)
         cas_stream = ' '.join(core)

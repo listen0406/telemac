@@ -8,7 +8,7 @@
 /                    SETTINGS
 /----------------------------------------------------------------------
 /
-COUPLING WITH : 'TOMAWAC,GAIA'
+COUPLING WITH : 'TOMAWAC;GAIA'
 /
 WAVE DRIVEN CURRENTS      = YES
 TOMAWAC STEERING FILE     = 'tom_littoral.cas'
@@ -23,7 +23,7 @@ RESULTS FILE              = 't2d_littoral.slf'
 /----------------------------------------------------------------------
 / INITIAL CONDITIONS
 /----------------------------------------------------------------------
-INITIAL CONDITIONS = 'COTE NULLE'
+INITIAL CONDITIONS = 'ZERO ELEVATION'
 /
 /----------------------------------------------------------------------
 /                         GENERAL OPTIONS

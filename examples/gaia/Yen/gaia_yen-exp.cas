@@ -14,7 +14,7 @@ RESULTS FILE                                 = gaia_yen-exp.slf
 /----------------------------------------------
 TITLE : 'Yen-180-bend'
 VARIABLES FOR GRAPHIC PRINTOUTS =
-'U,V,S,E,H,B,KS,CS1,TOB,M,N,P,F'
+'U,V,S,E,H,B,KS,CS1,TOB,M,N,P'
 /
 /----------------------------------------------
 / SISYPHE NUMERICAL ALGORITHMS

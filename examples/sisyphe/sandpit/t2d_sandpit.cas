@@ -45,7 +45,7 @@ LISTING PRINTOUT PERIOD                        =  5692
 /	INPUT-OUTPUT, GRAPHICS AND LISTINGS (3)
 /----------------------------------------------------------------
 VARIABLES FOR GRAPHIC PRINTOUTS                =
- U,V,S,B,Q,F,H,HM0,DMOY,FM01,TMOY,ZF,FX,FY,TPR5
+'U,V,S,B,Q,F,H'
 /----------------------------------------------------------------
 /	INITIAL CONDITIONS (4)
 /----------------------------------------------------------------

@@ -1170,7 +1170,7 @@
 !
           WRITE (LU,*) 'TELEMAC-2D: FILE-COUPLING HAS NOW BEEN'
           WRITE (LU,*) '            SUPPRESSED'
-          WRITE (LU,*) '            USE INTER-SISYPHE OR SISYPHE'
+          WRITE (LU,*) '            USE SISYPHE'
           WRITE (LU,*) '            INSTEAD OF FILE-SISYPHE'
           CALL PLANTE(1)
           STOP
@@ -1207,7 +1207,7 @@
 !
           WRITE (LU,*) 'TELEMAC-2D: FILE-COUPLING HAS NOW BEEN'
           WRITE (LU,*) '            SUPPRESSED'
-          WRITE (LU,*) '            USE INTER-GAIA OR GAIA'
+          WRITE (LU,*) '            USE GAIA'
           WRITE (LU,*) '            INSTEAD OF FILE-GAIA'
           CALL PLANTE(1)
           STOP

@@ -44,7 +44,7 @@ RESULTS FILE              : r2d_conservation.slf
 /----------------------------------------------------------------------/
 TITLE = 'TELEMAC 2D : GOUTTE DANS UN BASSIN'
 COMPUTATION CONTINUED : NO
-VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,T'
+VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H'
 /VARIABLES A IMPRIMER : ''
 TIME STEP = 0.04
 NUMBER OF TIME STEPS = 100

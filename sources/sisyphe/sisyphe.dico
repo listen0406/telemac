@@ -1813,8 +1813,8 @@ CHOIX =
 'UWB="wave orbital velocity (m/s)"';
 'KS="coefficient de Rugosite totale (m)"';
 'TOB="Contrainte de frottement(N/m2)"';
-'MU = "Coefficient de correction pour frottement de peau"';
-'D50 = "Diametre moyen du sediment"';
+'MU="Coefficient de correction pour frottement de peau"';
+'D50="Diametre moyen du sediment"';
 'THETAW="angle entre la houle et l''axe Oy (deg)"';
 'QSSUSP="taux de transport en suspension"';
 'QSBL="taux de transport par charriage"';
@@ -1848,8 +1848,8 @@ CHOIX1 =
 'R="non erodable bottom"';
 'KS="total bed roughness (m)"';
 'TOB="Bed Shear stress (Totalfriction) (N/m2)"';
-'MU = "Skin friction correction factor"';
-'D50 = "Mean grain diameter"';
+'MU="Skin friction correction factor"';
+'D50="Mean grain diameter"';
 'THETAW="wave angle with axis Oy (deg)"';
 'QSSUSP="suspended load transport rate (m2/s)"';
 'QSBL="bed load transport rate (m2/s)"';
@@ -2130,14 +2130,16 @@ CHOIX =
 '2="residu conjuge"';
 '4="erreur minimale"';
 '6="cgstab"';
-'7="gmres"'
+'7="gmres"';
+'8="direct"'
 CHOIX1 =
 '3="conjugate gradient on a normal equation"';
 '1="conjugate gradient"';
 '2="conjugate residual"';
 '4="minimum error"';
 '6="cgstab"';
-'7="gmres"'
+'7="gmres"';
+'8="direct"'
 RUBRIQUE =
 'SOLVEUR';'';''
 RUBRIQUE1 =
@@ -2777,13 +2779,15 @@ CHOIX =
 '2="residu conjuge"';
 '3="gradient conjuge sur equation normale"';
 '4="erreur minimale"';
-'7="gmres (voir ausi option du solveur)"'
+'7="gmres (voir ausi option du solveur)"';
+'8="direct"'
 CHOIX1 =
 '1="conjugate gradient"';
 '2="conjugate residual"';
 '3="conjugate gradient on a normal equation"';
 '4="minimum error"';
-'7="gmres (see option for the solver for tracer diffusion)"'
+'7="gmres (see option for the solver for tracer diffusion)"';
+'8="direct"'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
 RUBRIQUE1 =
@@ -3063,30 +3067,6 @@ AIDE1 =
 'The default value is not given. If the user does not
 give a value, the subroutine vitchu-sisyphe is used:
 Stockes, Zanke or Van Rijn formulae depending on the grain size'
-/
-NOM = 'FORMULATION POUR DEPOT ET EROSION'
-NOM1 = 'FORMULATION FOR DEPOSITION AND EROSION'
-TYPE = INTEGER
-INDEX = 36
-TAILLE = 0
-DEFAUT = 2
-DEFAUT1 = 2
-MNEMO = ''
-CHOIX =
-'1="KRONE ET PARTHENIADES"';
-'2="FREDSOE / ROUSE"'
-CHOIX1 =
-'1="KRONE ET PARTHENIADES"';
-'2="FREDSOE / ROUSE"'
-RUBRIQUE =
-'SUSPENSION';'';''
-RUBRIQUE1 =
-'SUSPENSION';'';''
-NIVEAU = 1
-AIDE =
-''
-AIDE1 =
-''
 /
 NOM = 'SUSPENSION'
 NOM1 = 'SUSPENSION'
@@ -3760,13 +3740,15 @@ DEFAUT = 3
 DEFAUT1 = 3
 MNEMO = 'KFROT'
 CHOIX =
-'1=" "';
+'0="FLAT BOTTOM"';
+'1="EQUILIBRIUM SAND RIPPLES (WAVES ONLY) KS=(MAX 3D50,ETA)"';
 '2="CHEZY"';
 '3="STRICKLER"';
 '4="MANNING"';
 '5="NIKURADSE"'
 CHOIX1 =
-'1=" "';
+'0="FLAT BOTTOM"';
+'1="EQUILIBRIUM SAND RIPPLES (WAVES ONLY) KS=(MAX 3D50,ETA)"';
 '2="CHEZY"';
 '3="STRICKLER"';
 '4="MANNING"';

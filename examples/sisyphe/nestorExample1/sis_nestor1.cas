@@ -25,7 +25,7 @@
 /----------------------------------------------------------------------|
 TITLE : 'Nestor_Test'
 VARIABLES FOR GRAPHIC PRINTOUTS             =
-'E,H,*A**,D50,QSBL,QS*,QS10,TOB,R,B,KS,*ES,U,V,S,Z,M,N,P'
+'E,H,*A**,D50,QSBL,QS*,QS10,TOB,R,B,KS,*ES,U,V,S,M,N,P'
 /----------------------------------------------
 / SISYPHE NUMERICAL ALGORITHMS
 /----------------------------------------------

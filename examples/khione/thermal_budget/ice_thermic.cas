@@ -18,7 +18,7 @@
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------
 /
- VARIABLES FOR GRAPHIC PRINTOUTS  = 'PH~'
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'PHIH,PHIB'
 /
  GRAPHIC PRINTOUT PERIOD          = 1
  LISTING PRINTOUT PERIOD          = 1

@@ -21,7 +21,7 @@ RESULTS FILE                      : sis_FSF_02.slf
 TITLE            : 'F.S.F. in a fixed rectangular channel with a bump'
 /CORRECTION ON CONVECTION VELOCITY              : YES
 /TYPE OF ADVECTION                              : 1
-VARIABLES FOR GRAPHIC PRINTOUTS                : 'H,U,V,Q,B,E,QSBL,QS'
+VARIABLES FOR GRAPHIC PRINTOUTS                : 'H,U,V,Q,B,E,QSBL'
 MASS-BALANCE                                   : YES
 ZERO                                           : 1e-12
 /TETA                                           : 0.5
