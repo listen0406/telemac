@@ -63,6 +63,7 @@
 \DeclareOption{Telemac2D}{\colorlet{ColorBase1}{EdfBlue}}
 \DeclareOption{Telemac3D}{\colorlet{ColorBase1}{T3D}}
 \DeclareOption{Sisyphe}{\colorlet{ColorBase1}{Sand}}
+\DeclareOption{Gaia}{\colorlet{ColorBase1}{Sand}}
 \DeclareOption{Tomawac}{\colorlet{ColorBase1}{OceanWaveBlue}}
 \DeclareOption{Artemis}{\colorlet{ColorBase1}{LightOceanGreen}}
 \DeclareOption{Postel3D}{\colorlet{ColorBase1}{BostonUniversityRed}}
@@ -177,6 +178,8 @@
 \RequirePackage{caption}
 \RequirePackage{import}
 
+% sout package
+\RequirePackage[normalem]{ulem}
 
 % Tables
 \RequirePackage{booktabs,multirow}
