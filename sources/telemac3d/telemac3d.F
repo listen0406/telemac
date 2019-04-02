@@ -599,7 +599,7 @@
         CALL VITCHU(S3D_WCHU,S3D_WCHU0,U,V,
      &  S3D_TURBA,S3D_TURBB,T3_01,T3_02,T3_03,SVIDE,MESH3D,IELM3,
      &  NPOIN2,NPOIN3,
-     &  NPLAN,NTRAC,MSK,MASKEL,UETCAR,TA,HN,S3D_HSED,S3D_FLOC,
+     &  NPLAN,NTRAC,MSK,MASKEL,UETCAR,TA,HN,S3D_FLOC,
      &  S3D_FLOC_TYPE,
      &  S3D_HINDER,S3D_HIND_TYPE,S3D_CGEL,S3D_CINI)
 !
@@ -733,7 +733,7 @@
      &              KBORS%R,EBORS%R,
      &              LIKBOS%I,LIEBOS%I,
      &              MESH2D%DISBOR%R,AK%R,H%R,ZPROP%R,
-     &              NBOR2%I,NPOIN2,NPLAN,NPTFR2,DNUVIH,DNUVIV,
+     &              NBOR2%I,NPOIN2,NPLAN,NPTFR2,
      &              KARMAN,CMU,
      &              KMIN,EMIN,
      &              KENT,KENTU,KSORT,KADH,KLOG,
@@ -748,7 +748,7 @@
      &              EBORS%R,LIEBOS%I,
      &              MESH2D%DISBOR%R,AK%R,
      &              U%R,V%R,H%R,ZPROP%R,
-     &              NBOR2%I,NPOIN2,NPLAN,NPTFR2,DNUVIH,DNUVIV,
+     &              NBOR2%I,NPOIN2,NPLAN,NPTFR2,
      &              KARMAN,BETAS,OMSTAR,
      &              KMIN,EMIN,
      &              KENTU,KENT,KADH,KLOG,UETCAR%R,UETCAL%R)
@@ -760,7 +760,7 @@
         CALL SACL3(NUBORF%R,LINUBOF%I,
      &             NUBORL%R,LINUBOL%I,LIUBOL%I,
      &             H%R,ZPROP%R,
-     &             NBOR2%I,NPOIN2,NPLAN,NPTFR2,DNUVIH,DNUVIV,
+     &             NBOR2%I,NPOIN2,NPLAN,NPTFR2,
      &             KARMAN,UETCAR%R,NUMIN,
      &             KENT,KENTU,KSORT,KADH,KLOG,FICT)
 !
@@ -1394,9 +1394,9 @@
 !
 !       COMPUTES THE SEDIMENT SETTLING VELOCITY
 !
-        CALL COMPUTE_SETTLING_VEL(WCHU,U,V,W,H,RUGOF,LISRUF,
+        CALL COMPUTE_SETTLING_VEL(WCHU,U,V,
      &       T3_01,T3_02,T3_03,SVIDE,MESH3D,IELM3,NPOIN2,NPOIN3,
-     &       NPLAN,NTRAC,MSK,MASKEL,UETCAR,TA,HN)
+     &       NPLAN,MSK,MASKEL,UETCAR,TA,HN)
 !
 !       BOUNDARY CONDITIONS FOR THE
 !       SEDIMENTOLOGY
@@ -1456,9 +1456,7 @@
 
         CALL SOUSA(S0NU%R,S1NU%R,U,V,W,ROTAN,STRAIN,T3_01,
      &              NU,NPOIN3,MSK,MASKEL,MESH3D,
-     &              IELM3,SVIDE,WDIST,NPOIN2,DNUVIH,
-     &              DNUVIV,
-     &              ITURBV)
+     &              IELM3,SVIDE,WDIST,NPOIN2, ITURBV)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SOUSA'
       ENDIF

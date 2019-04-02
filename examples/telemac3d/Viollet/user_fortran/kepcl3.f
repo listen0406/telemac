@@ -6,7 +6,7 @@
      & KBORL,EBORL,LIKBOL,LIEBOL,LIUBOL,
      & KBORS,EBORS,LIKBOS,LIEBOS,
      & DISBOR,AK,H,Z,NBOR,NPOIN2,NPLAN,NPTFR,
-     & DNUVIH,DNUVIV,KARMAN,CMU,
+     & KARMAN,CMU,
      & KMIN,EMIN,KENT,KENTU,KSORT,KADH,KLOG,
      & UETCAR,FICTIF)
 !
@@ -48,8 +48,6 @@
 !| AK             |-->| TURBULENT ENERGY
 !| CMU            |-->| CONSTANT FOR MODELE K-EPSILON MODEL
 !| DISBOR         |-->| DISTANCE TO BOUNDARY OF POINTS CLOSE TO BOUNDARY
-!| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
 !| EBORF          |<->| EPSILON ON BOTTOM
 !| EBORL          |<->| EPSILON ON LATERAL SOLID BOUNDARIES
 !| EBORS          |<->| EPSILON AT SURFACE
@@ -83,9 +81,9 @@
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,AEBORF,BEBORF,SIGMAE,
-     &                                  RUGOF,OPTBCKE,U
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT, RUGOF, U
 !
+      USE INTERFACE_TELEMAC3D, EX_KEPCL3 => KEPCL3
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -113,20 +111,18 @@
 !
       DOUBLE PRECISION, INTENT(IN)    :: DISBOR(NPTFR)
 !
-      DOUBLE PRECISION, INTENT(IN) :: DNUVIH, DNUVIV, KARMAN
+      DOUBLE PRECISION, INTENT(IN) :: KARMAN
       DOUBLE PRECISION, INTENT(IN) :: CMU
       DOUBLE PRECISION, INTENT(IN) :: KMIN, EMIN
       DOUBLE PRECISION, INTENT(IN) :: FICTIF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTRINSIC EXP
-!
 !-----------------------------------------------------------------------
 !
       INTEGER IPTFR,IPLAN,IPOIN2,IP,IBOT
 !
-      DOUBLE PRECISION ESURF,HAUT,Z0,SSQCMU,DIST,PROPNU,DISTFOND
+      DOUBLE PRECISION ESURF,HAUT,Z0,SSQCMU,DIST,DISTFOND
 !
       DOUBLE PRECISION, PARAMETER :: NIVTURB = 0.005D0
       DOUBLE PRECISION, PARAMETER :: TESTREICH = 1.D-4
@@ -136,22 +132,16 @@
       DOUBLE PRECISION D_SURF
 ! END OF PART SPECIFIC TO THIS CASE
 !
-      INTRINSIC SQRT,MAX,LOG
+      INTRINSIC SQRT,MAX
 !
 !-----------------------------------------------------------------------
 !
       SSQCMU = 1.D0 /SQRT(CMU)
-      PROPNU = (2*DNUVIH + DNUVIV) /3.D0
 !
 !=======================================================================
 !     BOTTOM
 !=======================================================================
 !
-!     THIS IS DONE IN LIMI3D
-!     AEBORF%TYPR='0'
-!     BEBORF%TYPR='0'
-!     AKBORF%TYPR='0'
-!     BKBORF%TYPR='0'
 !
       DO IPOIN2=1,NPOIN2
 !
@@ -302,7 +292,6 @@
 !
 !             WALL
 !
-!             KBORL(IPTFR,IPLAN)=MAX(SSQCMU*UETCAL(IPTFR,IPLAN),KMIN)
               KBORL(IPTFR,IPLAN)=KMIN
 !
 !           ****

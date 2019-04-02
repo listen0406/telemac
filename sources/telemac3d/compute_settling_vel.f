@@ -2,9 +2,8 @@
                      SUBROUTINE COMPUTE_SETTLING_VEL
 !                    *******************************
 !
-     &(WCHU,U,V,W,H,RUGOF,LISRUF,
-     & TRAV1,TRAV2,TRAV3,S,MESH3D,IELM3,NPOIN2,NPOIN3,NPLAN,NTRAC,
-     & MSK,MASKEL,UETCAR,TA,HN)
+     &(WCHU,U,V,TRAV1,TRAV2,TRAV3,S,MESH3D, IELM3,
+     & NPOIN2,NPOIN3,NPLAN,MSK,MASKEL,UETCAR,TA,HN)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2                                  31/08/2016
@@ -44,9 +43,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IELM3          |-->| DISCRETISATION TYPE FOR 3D
-!| H              |-->| WATER DEPTH
 !| HN             |-->| WATER DEPTH AT TIME N
-!| LISRUF         |-->| TURBULENCE MODEL FOR BOTTOM
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH3D         |<->| 3D MESH
@@ -54,8 +51,6 @@
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPOIN3         |-->| NUMBER OF POINTS IN 3D
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| RUGOF          |-->| FRICTION COEFFICIENT
 !| S              |-->| VOID STRUCTURE
 !| SOULSBYWC      |-->| SWITCH FOR SOULSBY FLOCCULATION FORMULA
 !| TA             |-->| TRACER CONCENTRATION (LAST ONE, NTRAC, IS SED)
@@ -65,7 +60,7 @@
 !| TRAV3          |<->| WORK ARRAY
 !| TURBA          |-->| FLOCCULATION COEFFICIENT
 !| TURBB          |-->| COEFFICIENT RELATIVE TO FLOC DESTRUCTION
-!| U,V,W          |-->| VELOCITY COMPONENTS
+!| U,V            |-->| VELOCITY COMPONENTS
 !| UETCAR         |-->| SQUARE OF THE FRICTION VELOCITY
 !| WCHU           |<--| SEDIMENT SETTLING VELOCITY (M/S)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -85,11 +80,10 @@
 !
       TYPE(BIEF_MESH),INTENT(INOUT) :: MESH3D
       TYPE(BIEF_OBJ), INTENT(INOUT) :: WCHU,TRAV1,TRAV2,TRAV3
-      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,H,HN,RUGOF,U,V,W
+      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,HN,U,V
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA,UETCAR
       LOGICAL, INTENT(IN)           :: MSK
-      INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN,IELM3,LISRUF
-      INTEGER, INTENT(IN)           :: NTRAC
+      INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN,IELM3
 !
       INTEGER ITRAC,ISUSP,IPLAN,IPOIN,IPOIN3
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

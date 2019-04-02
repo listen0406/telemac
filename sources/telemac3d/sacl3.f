@@ -5,7 +5,7 @@
      &(NUBORF,LINUBOF,
      & NUBORL,LINUBOL,LIUBOL,
      & H,Z,NBOR,NPOIN2,NPLAN,NPTFR,
-     & DNUVIH,DNUVIV,KARMAN,UETCAR,
+     & KARMAN,UETCAR,
      & NUMIN,KENT,KENTU,KSORT,KADH,KLOG,FICTIF)
 
 !***********************************************************************
@@ -25,8 +25,6 @@
 !| AK             |-->| TURBULENT ENERGY
 !| CMU            |-->| CONSTANT FOR MODELE K-EPSILON MODEL
 !| DISBOR         |-->| DISTANCE TO BOUNDARY OF POINTS CLOSE TO BOUNDARY
-!| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
 !| EBORF          |<->| EPSILON ON BOTTOM
 !| EBORL          |<->| EPSILON ON LATERAL SOLID BOUNDARIES
 !| EBORS          |<->| EPSILON AT SURFACE
@@ -67,6 +65,7 @@
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_TELEMAC3D, EX_SACL3 => SACL3
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT
 !
@@ -90,29 +89,24 @@
       DOUBLE PRECISION, INTENT(INOUT) :: NUBORL(NPTFR,NPLAN)
 
 !
-      DOUBLE PRECISION, INTENT(IN) :: DNUVIH, DNUVIV
       DOUBLE PRECISION, INTENT(IN) :: NUMIN, KARMAN, FICTIF
 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTRINSIC EXP
-!
 !-----------------------------------------------------------------------
 !
       INTEGER IPTFR,IPLAN,IPOIN2,IP,IBOT
 !
-      DOUBLE PRECISION HAUT,PROPNU,DIST,DISTFOND
+      DOUBLE PRECISION HAUT,DIST,DISTFOND
 !
 
 !
-      INTRINSIC SQRT,MAX,LOG
+      INTRINSIC SQRT,MAX
 !
 !-----------------------------------------------------------------------
 !
 
-      PROPNU = (2*DNUVIH + DNUVIV) /3.D0
-!
 !=======================================================================
 !     BOTTOM
 !=======================================================================

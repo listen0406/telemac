@@ -263,14 +263,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER IPOIN3,IPOIN2,IPTFR3,NITERD,IS,IIS,I,I2D,NP
+      INTEGER IPOIN3,IPOIN2,IPTFR3,IS,IIS,I,I2D,NP
       DOUBLE PRECISION C,AGGLO,QTOT,VTOT,FTOT
       CHARACTER(LEN=16) FORMUL
       DOUBLE PRECISION, POINTER :: VOLUME(:)
 !
 !-----------------------------------------------------------------------
-!
-      NITERD = SLVDIF%NITMAX
 !
 !=======================================================================
 !   MASS MATRIX

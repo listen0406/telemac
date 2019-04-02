@@ -79,8 +79,8 @@ files: bief_def.f
   parcom.f
   gregtim.f
   jultim.f
-  elapse.f
   inclus.f
+  elapse.f
   read_submit.f
   sortie.f
   addtracer.f

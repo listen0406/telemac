@@ -4,7 +4,7 @@
 !
      &(S3D_WCHU,S3D_WCHU0,U,V,S3D_TURBA,
      & S3D_TURBB,TRAV1,TRAV2,TRAV3,S,MESH3D,IELM3,NPOIN2,NPOIN3,NPLAN,
-     & NTRAC,MSK,MASKEL,UETCAR,TA,HN,HMIN,S3D_FLOC,S3D_FLOC_TYPE,
+     & NTRAC,MSK,MASKEL,UETCAR,TA,HN,S3D_FLOC,S3D_FLOC_TYPE,
      & S3D_HINDER,S3D_HIND_TYPE,S3D_CGEL,S3D_CINI)
 !
 !***********************************************************************
@@ -45,7 +45,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IELM3          |-->| DISCRETISATION TYPE FOR 3D
 !| HN             |-->| WATER DEPTH AT TIME N
-!| HMIN           |-->| THRESHOLD FOR EROSION FLUXES ON TIDAL FLATS
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH3D         |<->| 3D MESH
@@ -87,7 +86,7 @@
       INTEGER, INTENT(IN)           :: NTRAC,S3D_HIND_TYPE
       INTEGER, INTENT(IN)           :: S3D_FLOC_TYPE
       DOUBLE PRECISION, INTENT(IN)  :: S3D_WCHU0,S3D_TURBA,S3D_TURBB
-      DOUBLE PRECISION, INTENT(IN)  :: HMIN,S3D_CGEL
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_CGEL
       DOUBLE PRECISION, INTENT(IN)  :: S3D_CINI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
