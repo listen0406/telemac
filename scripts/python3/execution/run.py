@@ -67,7 +67,6 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
             run_partel(partel, file_name, file_format, conlim, ncsize,
                        False, section_name, zone_name, weir_name, geom,
                        fmtgeom, i_part, concat)
-        # TODO: Check compat with concat
         elif submit[5][0:5] == 'PARAL' or \
              (submit[5][0:5] == 'WEIRS' and weir_name == ''):
             if use_link:
@@ -127,13 +126,16 @@ def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
         print('     +> '+par)
         tail, code = mes.run_cmd(par, bypass)
         if code != 0:
+            if path.exists(partel_log):
+                log = "Here is the log:\n"+ \
+                      '\n'.join(get_file_content(partel_log))
+            else:
+                log = "No log available check command:\n"+par_cmd
             raise TelemacException(\
                      'Could not split your file '+par_file\
                      +' with the error as follows:'\
                      +'\n        '+tail\
-                     +'\n\nHere is the log:\n'\
-                     +'\n'.join(get_file_content('partel_'+par_file+'.log'))
-                                  )
+                     +'\n\n'+log)
 
 def run_code(exe, sortiefile):
 
@@ -251,12 +253,15 @@ def run_gretel(gretel, gre_file, file_format, geom, geo_format, bnd,
     cmd = '{} < {} >> {}'.format(gretel, gretel_par, gretel_log)
     tail, code = mes.run_cmd(cmd, bypass)
     if code != 0:
+        if path.exists(gretel_log):
+            log = "Here is the log:\n"+ \
+                  '\n'.join(get_file_content(gretel_log))
+        else:
+            log = "No log available check command:\n"+cmd
         raise TelemacException(\
                  'Could not split your file '+gre_file\
                  +' (runcode='+str(code)+') with the error as follows:'\
-                 +'\n        '+tail+'\n\nHere is the log:\n'\
-                 +'\n'.join(get_file_content(gretel_log))
-                              )
+                 +'\n        '+tail+'\n\n'+log)
     return
 
 def run_gredel(gredel, gredel_file, geom, gredel_type, ncsize, bypass):
