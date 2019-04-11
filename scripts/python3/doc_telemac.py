@@ -308,7 +308,7 @@ use the options --validation/reference/user/release/theory to compile only one
         # all modules
         module_list = ['artemis', 'stbtel', 'sisyphe',
                        'telemac2d', 'telemac3d', 'tomawac', 'waqtel',
-                       'telapy', 'mascaret']
+                       'telapy', 'mascaret', 'gaia']
     if options.misc != '':
         misc_list = options.misc.split(',')
         module_list = []
