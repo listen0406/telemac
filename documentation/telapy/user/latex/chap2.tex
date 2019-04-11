@@ -1,5 +1,4 @@
-\chapter{TelApy module description}
-\label{ch:TelApy_description}
+\chapter{TelApy module description}\label{ch:TelApy_description}
 
 As mentioned in the introduction part (section~\ref{ch:intro}), the \TelApy
 module is used to control the APIs of \telemacsystem in the \python programming
@@ -297,6 +296,38 @@ end subroutine set_double_t2d
 
 \end{itemize}
 
+To optimize access to a whole array instead of just a value a new pair of
+functions was created.
+
+\begin{lstlisting}
+subroutine get_double_array_t2d
+  (id, varname, valeur, dim1, ierr, block_index)
+!
+  integer,                    intent(in)    :: id
+  character(len=t2d_var_len), intent(in)    :: varname
+  integer,                    intent(in)    :: dim1
+  double precision, dimension(dim1), intent(inout)   :: valeur
+  integer,                    intent(out)   :: ierr
+  integer, optional,           intent(in) :: block_index
+end subroutine get_double_array_t2d
+
+\end{lstlisting}
+
+\begin{lstlisting}
+subroutine set_double_array_t2d
+  (id, varname, valeur, dim1, ierr, block_index)
+!
+  integer,                    intent(in)    :: id
+  character(len=t2d_var_len), intent(in)    :: varname
+  integer,                    intent(in)    :: dim1
+  double precision, dimension(dim1), intent(out)   :: valeur
+  integer,                    intent(out)   :: ierr
+  integer, optional,           intent(in) :: block_index
+end subroutine set_double_array_t2d
+
+\end{lstlisting}
+
+
 \subsection{Computation control}
 \label{subsec:exec}
 The computation control is carried out using some specific routines to launch
@@ -400,16 +431,34 @@ end subroutine run_run_init_t2d
 \end{itemize}
 
 
-\item Computation function that runs one time-step of \telemac{2D}. To compute
-  all time steps, a loop on this function must be done.
+\item Computation function that runs one time-step of \telemac{2D} without
+  writing the results. To compute all time steps, a loop on this function must
+  be done.
 
 \begin{lstlisting}
-subroutine run_timestep_t2d(id,ierr)
+subroutine run_timestep_compute_t2d(id,ierr)
 !
   integer, intent(in)  :: id
   integer, intent(out) :: ierr
 !
-end subroutine run_timestep_t2d
+end subroutine run_timestep_compute_t2d
+\end{lstlisting}
+
+
+\begin{itemize}
+\item \textbf{id}: The id of the instance.
+\item \textbf{ierr}: 0 if everything went smoothly, an error index otherwise.
+\end{itemize}
+
+\item Computation function that runs the writing part of a time step on listing and/or files.
+
+\begin{lstlisting}
+subroutine run_timestep_res_t2d(id,ierr)
+!
+  integer, intent(in)  :: id
+  integer, intent(out) :: ierr
+!
+end subroutine run_timestep_res_t2d
 \end{lstlisting}
 
 
@@ -466,19 +515,19 @@ is possible to implement a wrapper in order to provide user friendly function
 of the \fortran API\@. Thus, a \python overlay was developed in order to
 encapsulate and simplify the different API \python calls. The different \python
 functions written to simplify the use of API are available in the directory
-"$HOMETEL/scripts/python27/TelAPy/$".
+"$HOMETEL/scripts/python3/telapy/$".
 A \doxygen documentation is available and allows the user to visualize \python
 classes, functions that can be used as well as its input and output variables
 and so on.
 
 In order to launch the \doxygen documentation, the user needs to copy and paste
-the link "$HOME$\-$TEL/documentation/TelAPy/doxygen/html/index.html$" into his
+the link "$HOME$\-$TEL/documentation/telapy/doxygen/html/index.html$" into his
 favorite internet browser. Then, the user can navigate in the \doxygen
 environment in order to find information. For example, if the package list
 widget is selected, then, all \python tools are visible such as:
 
 \begin{itemize}
-\item TelApy
+\item telapy
 \begin{itemize}
 \item api
 \begin{itemize}
@@ -487,7 +536,12 @@ widget is selected, then, all \python tools are visible such as:
 \item hermes: Input and Output library allowing to write and read different
   \telemacsystem formats
 \item sis: The \sisyphe \python class for APIs
+\item masc: The \mascaret \python class for APIs
 \item t2d: The \telemac{2D} \python class for APIs
+\item t3d: The \telemac{3D} \python class for APIs
+\item art: The \artemis \python class for APIs
+\item wac: The \tomawac \python class for APIs
+\item cpl\_t2d\_sis: The \python coupling of \telemac{2D} and \sisyphe class for APIs
 \end{itemize}
 \end{itemize}
 \begin{itemize}
@@ -547,7 +601,7 @@ outputs are available such as for example for the "set" fonction which allows
 to get the value of the variable of \telemacsystem module:
 
 \begin{lstlisting}[language=Python]
-def set(self,varname,value,i=0,j=0,k=0,global_num=True)
+def set(self, varname, value, i=0, j=0, k=0, global_num=True)
 \end{lstlisting}
 
 \begin{itemize}

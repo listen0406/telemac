@@ -1,5 +1,4 @@
-\chapter{Getting Started with TelApy  module}
-\label{ch:inp:outp}
+\chapter{Getting Started with TelApy  module}\label{ch:inp:outp}
 
 \section{TelApy module installation}
 
@@ -37,8 +36,8 @@ As already mentioned, the TelApy module is provided with some tutorial intended
 for people who want to run \telemac{2D} in an interactive mode with the help of
 the \python\ programming language. Currently, these tutorials based on notebook
 examples are located in the folder
-$\$HOMETEL/scripts/python27/TelApy/notebooks$. In this directory, two notebooks
-categories are available:
+$\$HOMETEL/examples/notebooks$. In this directory, a couple notebooks
+about telapy are available:
 
 \begin{itemize}
 \item the folder $api$ contains tutorials to run \telemac{2D} in an interactive
@@ -49,16 +48,16 @@ categories are available:
   functions: the Application Programming Interfaces (API).
   \begin{itemize}
   \item ``telemac2d.ipynb'' is a tutorial dedicated to the API description and
-    the presentation of \telemac{2D} \python\ functionalities.
+    the presentation of \telemac{2D} \python{} functionalities.
    \item ``telemac2d\_example.ipynb'' is a tutorial showing a computation run of
-     \telemac{2D} in an interactive mode with the help of the \python\ programming
+     \telemac{2D} in an interactive mode with the help of the \python{} programming
      language.
   \end{itemize}
 \item  The folder $optim$ is dedicated, as indicated by his name, to
   optimization problem.
   \begin{itemize}
   \item ``genop.ipynb'' is a tutorial intended for people who want to use the
-    Genop optimizer. Genop (Genetic optimizer) is a \python\ package implementing
+    Genop optimizer. Genop (Genetic optimizer) is a \python{} package implementing
     the Genetic Algorithm (GA) for a mono-objective minimization. GA is a
     derivative-free optimizer. This metaheuristic mimics the natural evolution
     with the repeated application of operators (selection, mutation, crossover,
@@ -66,7 +65,7 @@ categories are available:
     interested in this class of algorithms may refer to Genetic Algorithms or
     Genetic Programming for more information.
   \item ``telemac2d\_optim\_genop.ipynb'' is a tutorial showing how to optimize a
-    \telemac{2D} case with a genetic algorithm based on Genop \python\ module.
+    \telemac{2D} case with a genetic algorithm based on Genop \python{} module.
     \item ``telemac2d\_optim\_newop.ipynb'' is a tutorial showing how to optimize
       a \telemac{2D} case with the deterministic algorithm based on the SciPy
       package.
@@ -74,7 +73,10 @@ categories are available:
 \end{itemize}
 
 In order to see and run the notebook examples, the user need to launch the
-command ``jupyter notebook example\_name.ipynb''. This will launch a Jupyter
-server and a page should appear in your default internet browser.
+command ``jupyter notebook \$HOMETEL/examples/notebook/index.ipynb''. This will
+launch a Jupyter server and a page should appear in your default internet
+browser. This page in the index for all the notebooks of \telemacsystem{} you can find
+the TelApy ones in the TelApy section.
 
-The notebooks are also available in script format in \verb!examples/TelApy/api!.
+In official release, the notebooks are also available in pdf format in
+\verb!documenation/Misc/notebook!.
