@@ -99,21 +99,39 @@ def run_hpc_cas(my_study, options):
 
         my_study.create_working_dir()
 
+        my_study.run(options)
 
     # Just launch the execution of homere in job scheduler
     elif 'EXCODE' in my_study.cfg['HPC']:
+        full_run = not (options.split or options.merge or \
+                        options.compileonly or options.run)
         print('\n... checking parallelisation')
         my_study.set_ncsize(options.ncsize, options.ncnode, options.nctile)
         my_study.build_mpi_cmd(options.hosts)
         my_study.set_sortie(options.sortie_file, options.merge)
 
-        my_study.create_working_dir()
-        my_study.fill_working_dir(use_link=options.use_link)
-        my_study.generate_mpi_files()
-        my_study.partionning(options.use_link)
+        if options.split or full_run:
+            my_study.create_working_dir()
+            my_study.fill_working_dir(use_link=options.use_link)
+            my_study.generate_mpi_files()
+            my_study.partionning(options.use_link)
 
-        print('\n... checking the executable')
-        my_study.compile_exe(options.bypass)
+        if options.compileonly or full_run:
+            print('\n... checking the executable')
+            my_study.compile_exe()
+
+        if options.run or full_run:
+            my_study.run(options)
+
+        if options.merge:
+            print('... merging separated result files\n')
+            my_study.merge()
+            print('... handling result files\n')
+            my_study.gather(options.sortie_file, options.nozip)
+
+            if options.tmpdirectory:
+                print('... deleting working dir\n')
+                my_study.delete_working_dir()
 
     else:
         raise TelemacException(\
@@ -121,7 +139,6 @@ def run_hpc_cas(my_study, options):
              "hpc_runcode or hpc_pytel in your configuration file")
 
 
-    my_study.run(options)
 
     del my_study
 
