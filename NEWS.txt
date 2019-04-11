@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+- Python: Now for some of the keywords that have restriction on their value
+  (CHOIX or CHOIX1 in dictionary) the python script are chekcing that what you
+  gave in your steering file is appropriate.
 - User fortran:
   All user fortran have been replace (except telemac2d/bord.f and sisyphe/conlit.f)
   by the same function prefixed with user_ by default they are empty (no code).
