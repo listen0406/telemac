@@ -493,7 +493,7 @@ class Study(object):
         # Building runcode.py command
         runcmd = 'runcode.py ' + self.code_name + ' --mpi '
         if options.config_name != '':
-            runcmd = runcmd + ' -c ' + options.cfgname
+            runcmd = runcmd + ' -c ' + options.config_name
         if options.config_file != '':
             runcmd = runcmd + ' -f ' + options.config_file
         if options.root_dir != '':
