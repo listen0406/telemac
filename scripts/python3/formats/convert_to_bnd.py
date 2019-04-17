@@ -234,8 +234,6 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file, varnames, varunits):
     for itime in range(len(slf.tags['times'])):
         data = get_value_history_slf(slf.file, slf.tags, [itime], support3d,
                                      slf.nvar, slf.npoin3, slf.nplan, vrs)
-        data[3] = np.maximum(data[3], zeros)
-        data[4] = np.maximum(data[4], zeros)
         data = np.reshape(np.transpose(np.reshape(np.ravel(data),
                                                   (bnd.nvar, bnd.npoin2,
                                                    bnd.nplan)),
