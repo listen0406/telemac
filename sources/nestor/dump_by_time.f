@@ -5,13 +5,12 @@
       SUBROUTINE  Dump_by_Time                   !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-!     &(   A, dt_ts, z_sis, dzCL_sis
-!     &  , ELAY0, time, m   )
      &(   A, dt_ts, dzCL_sis, time, m )
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY :  F, ParallelComputing, nGrainClass, ipid
+     &                      , lim_dzts
       USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_DMAX
 !
 #ifndef  NESTOR_INTERFACES
@@ -26,10 +25,8 @@
       IMPLICIT NONE
       TYPE(t_Action),INTENT(INOUT) :: A            !> Action
       REAL (KIND=R8),INTENT(IN)    :: dt_ts        !> time-step-duration  [ s ]
-!     REAL (KIND=R8),INTENT(IN)    :: z_sis(:)     !> bottom [ m+NN ] assumed-shape array
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT) :: dzCL_sis(:)  !> bedload evolution per Class  [ m ]
-!     REAL (KIND=R8),INTENT(IN)    :: ELAY0        !> activLayerThickness  [ m ]
       REAL (KIND=R8),INTENT(IN)    :: time         !> time [ s ]
       INTEGER       ,INTENT(IN)    :: m            !> number of Action
 !
@@ -40,6 +37,7 @@
       INTEGER               :: i, n, iCL, iMesh !, nodeIndex
       REAL (KIND=R8)        :: sumInput_ts
       REAL (KIND=R8)        :: areaRatio
+      CHARACTER  (16)       :: rCh              ! to store a real value as string
 !
 !
 !      dbug WRITE(6,*)'?>-------  SR Dump_by_Time -----------------'
@@ -53,7 +51,7 @@
 !
         A%Solo = .FALSE.
         IF( A%ActionTypeStr(1:12) == 'Dump_by_time') THEN !> If Dump_by_Time is not part
-                                                          !  of other actions we have to do 
+                                                          !  of other actions we have to do
                                                           !  some aditional initialisation
           A%Solo    = .TRUE.
           A%State   = 1                                   !> 1 = Action currently active
@@ -80,6 +78,16 @@
                                                  !  thus A%dz_ts is given by the digging.
 !
         ENDIF !( A%ActionTypeStr(1:12) == 'Dump_by_time')
+!
+        IF( A%MaxDump_dz_ts > lim_dzts ) THEN
+          WRITE(rCh,'(F16.8)') A%MaxDump_dz_ts !> convert real value to string and then
+          WRITE(rCh,'(16A)') adjustl(rCh)      !  convert string to left-aligned string
+          Call ErrMsgAndStop(
+     &     "reason: Change of bottom level per time step "
+     &    ,"        dzts = "//rCh//"[m] is too big.      "
+     &    ,"        lim_dzts = 0.1[m]                    "
+     &    ,"occured in Action: ", m, SRname, ipid      )
+        ENDIF
 !
         A%InputDumpField  = 0.0D0
 !

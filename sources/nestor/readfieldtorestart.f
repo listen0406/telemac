@@ -6,7 +6,6 @@
 !***                                              ********************************************
 !***                                              ********************************************
      & ()
-!    & ( fileName )
 !
       USE m_TypeDefs_Nestor
       USE m_Nestor, ONLY :  F, nFields, ipid, LuRstF, npoin
@@ -14,14 +13,8 @@
      &                     , waterLevel_saved_3
 !
 !
-!
-!     #ifndef NESTOR_INTERFACES
-!           USE m_Interfaces_Nestor, ONLY :  open_File
-!     #endif
-!
       IMPLICIT NONE
 !
-!      CHARACTER(128),INTENT(IN)    :: fileName
 !
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
@@ -32,24 +25,21 @@
       REAL (KIND=R8)  ::  time          !  time [s]
 !
 !      dbug WRITE(6,*)'?>-------  SR ReadFieldToRestart -----------'
-      WRITE(6,*)'?>-------  SR ReadFieldToRestart -----------'
 !
 !     WRITE(6,*)'ipid     = ', ipid     ! debug   
 !     WRITE(6,*)'ncsize   = ', ncsize   ! debug   
 !
-      !fileName = "_restart_FieldData.dat"
 !
       fu = LuRstF  ! LuRstF: Logical Unit ReSTart File
       REWIND( fu )
 !
-!      CALL open_File( fileName, fu, 'r' ) 
 !
       READ( fu,*) zeile
       DO WHILE( zeile(1:5) /= 'A-END' )  !> run over Action data to the
         READ( fu,*) zeile                !  position where Field data begins
       ENDDO
 !
-      !
+!
       ! === Read global variables ====
 !
       READ( fu,'(A)') zeile

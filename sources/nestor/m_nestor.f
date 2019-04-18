@@ -32,6 +32,9 @@
 !
       REAL (KIND=R8):: MorpholFactor  = 0.0D0   ! morphological factor
 !
+      REAL (KIND=R8):: lim_dzts       = 0.1D0   ! [m]  max allowed change of bottom level (dz) 
+!                                               !      per time step (ts)
+!
       REAL (KIND=R8), PARAMETER   ::  eps = 0.0000000001D0
 !
       CHARACTER(128)::Path = " "

@@ -6,7 +6,7 @@
 !***                                              ********************************************
 !***                                              ********************************************
      &(   A, F, dt_ts, z_sis, dzCL_sis
-     &  , AVAIL, ELAY0, time, KNOLG, m  )
+     &  , AVAIL, ES1_sis, time, KNOLG, m  )
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
@@ -35,7 +35,7 @@
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT)   :: dzCL_sis(:)
       REAL (KIND=R8),INTENT(IN)      :: AVAIL(:,:,:) ! debug test!  assumed-shape array
-      REAL (KIND=R8),INTENT(IN)      :: ELAY0        !  activLayerThickness  [ m ]
+      REAL (KIND=R8),INTENT(IN)      :: ES1_sis(:)   ! (non const.) thickness of active laver  [m]
       REAL (KIND=R8),INTENT(IN)      :: time         !  time [s]
       INTEGER       ,INTENT(IN)      :: KNOLG(*)     ! index list: Local to Global node index
       INTEGER       ,INTENT(IN)      :: m            ! number of Action
@@ -44,7 +44,7 @@
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
 !
-      INTEGER            :: i, iCL, iMesh, status, nodeIndex, U
+      INTEGER            :: i, iCL, iM, status, nodeIndex, U
       INTEGER            :: nLessNodesToDig = 0
       REAL (KIND=R8)     :: dzDig_ts, dzDig
       REAL (KIND=R8)     :: dzEvo_sis, sumInput_ts
@@ -56,6 +56,9 @@
      &              ,SAVE ,DIMENSION   (:) :: heapCL !> total dug volume per grain class of all
       REAL (KIND=R8),ALLOCATABLE                     !  FieldNodes during the current timestep
      &              ,SAVE ,DIMENSION   (:) :: layCL
+!
+      CHARACTER  (16) :: S1,S2,S3                    ! to convert num. values to string
+      CHARACTER (128) :: S4,S5,S6,S7,S8              ! to create the error message
 !
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
@@ -99,8 +102,8 @@
 !
         F%nNodeToDig   = 0       ! initialisation
         DO i=1, F%nNodes         ! mark nodes to dig
-          iMesh = F%Node(i)      ! mesh index of field node
-          IF( z_sis(iMesh) > (F%refZ(i) - A%CritDepth) ) THEN
+          iM = F%Node(i)      ! mesh index of field node
+          IF( z_sis(iM) > (F%refZ(i) - A%CritDepth) ) THEN
             F%NodeToDig(i) = .TRUE.
             F%nNodeToDig   = F%nNodeToDig + 1
           ENDIF
@@ -143,7 +146,7 @@
 !
 !       WRITE(6,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
         WRITE(U,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
-     &    "Xdig_T  ","TimeStart       ","time           "
+     &   ,"Xdig_T  ","TimeStart       ","time           "
      &   ,"dig volume         ","node    ","km      "
      &   ,"x-coordinate    ","y-coordinate  ","area name"
 
@@ -170,10 +173,10 @@
         sumInput_ts = 0.0D0
         DO iCL=1, nGrainClass    !  Only nodes with 
           DO i=1, F%nNodes       !  NodeToDig is TRUE are included for it.
-            iMesh = F%Node(i)    !> mesh index of field node
+            iM = F%Node(i)       !> mesh index of field node
             IF( F%NodeToDig(i) ) THEN
               sumInput_ts =   sumInput_ts
-     &                      + dzCL_sis(iCL)%R(iMesh) * F%NodeArea(i)
+     &                      + dzCL_sis(iCL)%R(iM) * F%NodeArea(i)
             ENDIF
           ENDDO
         ENDDO
@@ -201,17 +204,17 @@
           IF( .NOT. F%NodeToDig(i) ) CYCLE
 !
           dzDig = dzDig_ts
-          iMesh = F%Node(i)
+          iM = F%Node(i)    ! mesh index of field node
 !
           dzEvo_sis = 0.0D0
           DO iCL=1, nGrainClass
-            dzEvo_sis  =   dzEvo_sis + dzCL_sis(iCL)%R(iMesh)  !> Sum of evolution of all classes
-                                                               !  at node at current time step
-            layCL(iCL) =   dzCL_sis(iCL)%R(iMesh)     !>  Thickness of evolution per class
-     &                   + AVAIL(iMesh,1,iCL) * ELAY0 ! + thickness of class in active layer
-          ENDDO            !........................!----- convert fraction to thickness
+            dzEvo_sis  =   dzEvo_sis + dzCL_sis(iCL)%R(iM)  !> Sum of evolution of all classes
+                                                            !  at node at current time step
+            layCL(iCL) =   dzCL_sis(iCL)%R(iM)            !>  Thickness of evolution per class
+     &                   + AVAIL(iM,1,iCL) * ES1_sis(iM)  ! + thickness of class in active layer
+          ENDDO            !.......................!----- convert fraction to thickness
 !
-          remainingDepthToDig = z_sis(iMesh) + dzEvo_sis - F%targZ(i)
+          remainingDepthToDig = z_sis(iM) + dzEvo_sis - F%targZ(i)
 !
           IF( remainingDepthToDig < dzDig ) THEN   !> dzDig is to big ==> digger would dig to deep.
             dzDig = remainingDepthToDig            !> Fit digging depth for this node and time step so
@@ -220,9 +223,9 @@
             nLessNodesToDig = nLessNodesToDig + 1  !> count nodes that are no longer supposed to be dug.
             !---- write output -------------
             IF( ParallelComputing ) THEN
-               nodeIndex = KNOLG(iMesh)
+               nodeIndex = KNOLG(iM)
             ELSE
-               nodeIndex = iMesh
+               nodeIndex = iM
             ENDIF
            !FORMAT (A4,X,2(G15.8,X),F8.3,X,I6,X,3(G15.8,X),A16)
 9119        FORMAT (A5,1X,3(G15.8,1X),I8,1X,F8.3,1X,2(G15.8,1X),A16)
@@ -241,16 +244,30 @@
           ENDIF ! ( remainingDepthToDig < dzDig )
 !
 !
-          IF( -dzDig + dzEvo_sis <= -ELAY0 ) Call ErrMsgAndStop(
-     &     "while Action  Dig_by_Criterion                          "
-     &    ,"reason: Digger exceeds active layer thickness           "
-     &    ,"        ==> reduce DigRate or reduce time step or ...   "
-     &    ,"occured in Action: ", m, SRname, ipid      )
+          IF( dzDig + dzEvo_sis <= -ES1_sis(iM) ) THEN  !Digger exceeds active layer thickness
+            WRITE(S2,'(E12.4)') ES1_sis(iM)        !> convert real value to string
+            WRITE(S3,'(E12.4)') dzDig + dzEvo_sis  !> convert real value to string
+            IF( ParallelComputing ) iM = KNOLG(iM) !> get the global mesh index
+            WRITE(S1,'(I9)') iM                    !> convert integer value to string
+            S1 = adjustl(S1)
+            S2 = adjustl(S2)
+            S3 = adjustl(S3)
+            WRITE(S4,*)"At node "//TRIM(S1)//" dzDig+dzEvol exceeds the"
+            WRITE(S5,*)"active layer thickness (="//TRIM(S2)//"[m])."
+            WRITE(S6,*)"dzDig+dzEvol = "//TRIM(S3)//"[m] is too much."
+            WRITE(S7,*)"==> reduce the DigRate or time step "
+            WRITE(S8,*)"or increase the active layer thickness or ..."
+            Call ErrMsgAndStop(
+     &                  "reason:"//TRIM(S4)//S5
+     &                 ,"       "//TRIM(S6)
+     &                 ,"       "//TRIM(S7)//S8
+     &                 ,"occured in Action: ", m, SRname, ipid)
+          ENDIF
 !
-          layCL(:) = layCL(:) / (dzEvo_sis + ELAY0) !> Convert thickness to fraction
+          layCL(:) = layCL(:) / (dzEvo_sis + ES1_sis(iM)) !> Convert thickness to fraction
 !
           DO iCL=1, nGrainClass   !>  Digging happens here
-            dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh)      !> We calculate the mixture which
+            dzCL_sis(iCL)%R(iM) =      dzCL_sis(iCL)%R(iM)         !> We calculate the mixture which
      &                               - layCL(iCL) * dzDig          !  is left in the ground
           ENDDO
                                   !..............................!--- convert fraction to volume

@@ -21,12 +21,10 @@
       IMPLICIT NONE
 !
       TYPE(t_Action),INTENT(INOUT) :: A
-      REAL (KIND=R8),INTENT(IN)    :: dt_ts      ! time-step-duration  [ s ]
+      REAL (KIND=R8),INTENT(IN)    :: dt_ts        ! time-step-duration  [ s ]
       REAL (KIND=R8),INTENT(IN)    :: z_sis(:)     ! bottom [m+NN] at time (assumed-shape array)
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT) :: dzCL_sis(:)
-!      REAL (KIND=R8),INTENT(IN)    :: ELAY0        ! activLayerThickness  [ m ]
-!      REAL (KIND=R8),INTENT(IN)    :: time         ! time [s]
       INTEGER       ,INTENT(IN)    :: m            ! number of Action
 
 #ifndef NESTOR_INTERFACES

@@ -5,7 +5,7 @@
       SUBROUTINE  MainNestor                     !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-     & (   ts, dt_ts_sis, time, ELAY0, z_sis
+     & (   ts, dt_ts_sis, time, ES1_sis, z_sis
      &   , AVAIL, KNOLG, dzCL_sis, h_sis )
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LTL            |-->| CURRENT TIME STEP
@@ -36,7 +36,7 @@
       INTEGER      , INTENT(IN)    :: ts            !  time-step
       REAL (KIND=R8),INTENT(IN)    :: dt_ts_sis     !  time-step-duration  [ s ]
       REAL (KIND=R8),INTENT(IN)    :: time          !  time [s]
-      REAL (KIND=R8),INTENT(IN)    :: ELAY0         !  activLayerThickness [ m ]
+      REAL (KIND=R8),INTENT(IN)    :: ES1_sis(:)    ! (non const.) thickness of active laver  [m]
       REAL (KIND=R8),INTENT(IN)    :: z_sis(:)      !  bottom [ m+NN ]  (assumed-shape array)
       REAL (KIND=R8),INTENT(IN)    :: AVAIL(:,:,:)  !  assumed-shape array
       INTEGER       ,INTENT(IN)    :: KNOLG(*)      ! index list: Local to Global node index
@@ -72,10 +72,13 @@
         DO m=1, nActions
           IF( A(m)%State == 1 ) THEN
             CALL InfoMessage( A(m), m, time )
-          ENDIF 
-        ENDDO 
+          ENDIF
+        ENDDO
         Restart = .FALSE.
       ENDIF
+!
+      lim_dzts = 0.1D0   ! [m]  max allowed change of bottom level (dz) 
+!                        !      per time step (ts)
 !
       A(:)%Time = time            ! debug
 !
@@ -106,8 +109,8 @@
               CALL Dig_by_Time(   A(m)
      &                          , F( A(m)%FieldDigID )
      &                          , dt_ts, z_sis
-     &                          , dzCL_sis, AVAIL, ELAY0
-     &                          , time, m
+     &                          , dzCL_sis, AVAIL, ES1_sis
+     &                          , time, KNOLG, m
      &                         )
 !
 !            __________________________________________________________
@@ -119,7 +122,7 @@
               IF( A(m)%DumpPlanar )  THEN
                 CALL Dump_by_Time_Planar(   A(m)
      &                                    , dt_ts, z_sis
-     &                                    , dzCL_sis, ELAY0, time, m )
+     &                                    , dzCL_sis, time, m )
               ELSE
                 CALL Dump_by_Time( A(m), dt_ts, dzCL_sis, time, m )
               ENDIF
@@ -133,7 +136,7 @@
               CALL Dig_by_Criterion(   A(m)
      &                               , F( A(m)%FieldDigID )
      &                               , dt_ts, z_sis
-     &                               , dzCL_sis, AVAIL, ELAY0
+     &                               , dzCL_sis, AVAIL, ES1_sis
      &                               , time, KNOLG, m
      &                              )
 !
@@ -146,7 +149,7 @@
               CALL Reset_bottom(   A(m)
      &                           , F( A(m)%FieldDumpID )
      &                           , dt_ts, z_sis
-     &                           , dzCL_sis, ELAY0, time, m
+     &                           , dzCL_sis, time, m
      &                          )
 !
 !

@@ -69,6 +69,11 @@
 !+  CALCULATION INITIAL VOLUME FOR SINGLE CLASS MODE
 !+  ZEROING VARIABLES FOR MASS BALANCE
 !
+!history  R.KOPMANN (BAW)
+!+        17/04/2019
+!+        V8P2
+!+  INITIALISING ES(:,1)=ELAY(:) IN CASE OF NSICLA=1
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -159,6 +164,12 @@
           AVAIL(I,1,1) = 1.D0
           ACLADM%R(I) = FDM(1)
         ENDDO
+!
+        IF(NOMBLAY.EQ.1) THEN
+          DO I=1,NPOIN
+            ES(I,1) = ELAY%R(I)
+          ENDDO
+        ENDIF
 !
 !     COMPUTES THE INITIAL VOLUME OF SEDIMENTS 
         VOLTOT(1)=0.D0

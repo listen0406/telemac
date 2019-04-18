@@ -6,7 +6,7 @@
 !***                                              ********************************************
 !***                                              ********************************************
      & (  NPOIN, NSICLA, LT, DTS, AT0
-     &  , ELAY0, ZF, ZFCL_C, AVAIL, KNOLG
+     &  , ES1, ZF, ZFCL_C, AVAIL, KNOLG
      &  , HN                                !  water depth [m]
      & )
 !
@@ -24,7 +24,8 @@
      &                                , NSICLA    ! Number of SIze CLAsses (=nGrainClass)
       INTEGER       ,INTENT(IN)    ::   LT        ! time-step Telemac
       REAL (KIND=R8),INTENT(IN)    ::   DTS, AT0  ! time-step-duration , time
-      REAL (KIND=R8),INTENT(IN)    ::   ELAY0     ! thickness of ActivLayer
+      REAL (KIND=R8),INTENT(IN)
+     &          ,DIMENSION (NPOIN) ::   ES1       ! (non const.) thickness of active laver  [m]
       REAL (KIND=R8),INTENT(IN)
      &          ,DIMENSION (NPOIN) ::   ZF        ! current bottom (at time AT0)
       TYPE(BIEF_OBJ),INTENT(INOUT) ::   ZFCL_C    ! bedload evolution for each sediment class
@@ -32,11 +33,11 @@
       REAL (KIND=R8),INTENT(IN)
      &              ,DIMENSION (NPOIN,1,NSICLA) :: AVAIL
 !
-      INTEGER       ,INTENT(IN)
-     &                                      :: KNOLG(*) ! index list: Local to Global node index
+      INTEGER       ,INTENT(IN)    :: KNOLG(*)    ! index list: Local to Global node index
 !
       REAL (KIND=R8),INTENT(IN)
-     &          ,DIMENSION (NPOIN) ::   HN        ! water depth (at time AT0)   ! Itera
+     &          ,DIMENSION (NPOIN) ::   HN        ! water depth (at time AT0)
+!
 !
 !
 #ifndef NESTOR_INTERFACES
@@ -64,8 +65,8 @@
 !
 !
 !
-      CALL MainNestor(   LT, DTS, AT0, ELAY0, ZF
-     &                  , AVAIL, KNOLG, dzCL_sis, HN  )
+      CALL MainNestor(   LT, DTS, AT0, ES1, ZF
+     &                  , AVAIL, KNOLG, dzCL_sis, HN )
 !
 !
 !      dbug WRITE(6,*)'?>-------  SR InterFaceRunNestor End ------'

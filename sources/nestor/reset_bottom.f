@@ -6,11 +6,11 @@
 !***                                              ********************************************
 !***                                              ********************************************
      &(   A, F, dt_ts, z_sis, dzCL_sis
-     &  , ELAY0, time, m   )
+     &  , time, m   )
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
-      USE m_Nestor , ONLY :  nGrainClass, ipid
+      USE m_Nestor , ONLY :  nGrainClass, ipid, lim_dzts
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
 !
 #ifndef  NESTOR_INTERFACES
@@ -25,7 +25,6 @@
       REAL (KIND=R8),INTENT(IN)    :: z_sis(:)     !> bottom [ m+NN ] assumed-shape array
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT) :: dzCL_sis(:)  !> bedload evolution per Class  [ m ]
-      REAL (KIND=R8),INTENT(IN)    :: ELAY0        !> activLayerThickness  [ m ]
       REAL (KIND=R8),INTENT(IN)    :: time         !> time [ s ]
       INTEGER       ,INTENT(IN)    :: m            !> number of Action
 !
@@ -39,6 +38,7 @@
 !
       INTEGER            :: i, iCL, iMesh, status !, nodeIndex
       REAL (KIND=R8)     :: max_dz_dt
+      CHARACTER  (16)    :: rCh              ! to store a real value as string
 !
 !
 !
@@ -69,13 +69,15 @@
                                                   !  steps (nts) to fulfil the Action
 !
         max_dz_dt =  MAXVAL( F%dz ) / DBLE( A%nts )
-!
-!
-        IF( max_dz_dt  >  ELAY0 )Call ErrMsgAndStop(  "    "
-     &  ,"reason:  dz_dt > ELAY0                           "
-     &  ,"         Change per time step of bottom level    "
-     &  ,"         is too big                              "
-     &  , -1, SRname, ipid                                     )
+        IF( max_dz_dt  >  lim_dzts ) THEN
+          WRITE(rCh,'(F16.8)') max_dz_dt       !> convert real value to string and then
+          WRITE(rCh,'(16A)') adjustl(rCh)      !  convert string to left-aligned string
+          Call ErrMsgAndStop(
+     &     "reason: Change of bottom level per time step "
+     &    ,"        dzts = "//rCh//"[m] is too big.      "
+     &    ,"        lim_dzts = 0.1[m]                    "
+     &    ,"occured in Action: ", m, SRname, ipid      )
+        ENDIF
 !
 !
         A%tsCount         = 1

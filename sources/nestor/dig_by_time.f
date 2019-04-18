@@ -6,12 +6,12 @@
 !***                                              ********************************************
 !***                                              ********************************************
      &(   A, F, dt_ts, z_sis, dzCL_sis
-     &  , AVAIL, ELAY0, time, m        )
+     &  , AVAIL, ES1_sis, time, KNOLG, m   )
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY :   ParallelComputing, nGrainClass, ipid
-!     &                      , npoinGlobal
+!
       USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_ISUM, P_DMAX
 !
 #ifndef  NESTOR_INTERFACES
@@ -33,8 +33,9 @@
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT)   :: dzCL_sis(:)
       REAL (KIND=R8),INTENT(IN)      :: AVAIL(:,:,:) ! debug test!  assumed-shape array
-      REAL (KIND=R8),INTENT(IN)      :: ELAY0        !  activLayerThickness  [ m ]
+      REAL (KIND=R8),INTENT(IN)      :: ES1_sis(:)   ! (non const.) thickness of active laver  [m]
       REAL (KIND=R8),INTENT(IN)      :: time         !  time [s]
+      INTEGER       ,INTENT(IN)      :: KNOLG(*)     ! index list: Local to Global node index
       INTEGER       ,INTENT(IN)      :: m            ! number of Action
 !
 #ifndef  NESTOR_INTERFACES
@@ -42,7 +43,8 @@
 !
 !
 !
-      INTEGER            :: i, iCL, iMesh
+      INTEGER            :: i, iCL
+      INTEGER            :: iM  !  index Mesh
 !     INTEGER            :: nodeIndex, status
 !     INTEGER            :: nLessNodesToDig = 0
 !     REAL (KIND=R8)     :: dzDig_ts
@@ -61,7 +63,8 @@
       REAL (KIND=R8),ALLOCATABLE                     !  FieldNodes during the current timestep
      &             ,SAVE ,DIMENSION   (:) :: layCL
 !
-!     CHARACTER  (16) :: rCh              ! to store a real value as string
+      CHARACTER  (16) :: S1,S2,S3                    ! to convert num. values to string
+      CHARACTER (128) :: S4,S5,S6,S7,S8              ! to create the error message
 !
 !
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
@@ -73,16 +76,16 @@
       IF( .NOT. ALLOCATED(heapCL)) ALLOCATE( heapCL( nGrainClass ))
 !
       !DO i=1, F%nNodes                                                        ! debug
-      !    iMesh = F%Node(i)                                                   ! debug
-      !    WRITE(*,*)'?>    dzCL_sis(1)%R(i)=', dzCL_sis(1)%R(iMesh)           ! debug
-      !    WRITE(*,*)'?>                     ', dzCL_sis(2)%R(iMesh)           ! debug
-      !    WRITE(*,*)'?>                     ', dzCL_sis(3)%R(iMesh)           ! debug
+      !    iM = F%Node(i)                                                   ! debug
+      !    WRITE(*,*)'?>    dzCL_sis(1)%R(i)=', dzCL_sis(1)%R(iM)           ! debug
+      !    WRITE(*,*)'?>                     ', dzCL_sis(2)%R(iM)           ! debug
+      !    WRITE(*,*)'?>                     ', dzCL_sis(3)%R(iM)           ! debug
       !ENDDO                                                                   ! debug
 !
-      !__________________________________________________________
-      !                                                         /
-      !                                                        /
-      IF( A%FirstTimeActive )  THEN  !________________________/
+!      __________________________________________________________
+      !                                                        __|
+      !                                                     __|
+      IF( A%FirstTimeActive )  THEN  !_____________________|
         A%State = 1     ! 1 = Action currently active
 !
         A%nts = INT( (A%TimeEnd - time) / dt_ts ) !> calculate number
@@ -109,7 +112,7 @@
 !
           CASE( 11 ) !> Dump_by_Time_Planar
             CALL Dump_by_Time_Planar(   A, dt_ts, z_sis
-     &                                , dzCL_sis, ELAY0, time, m )
+     &                                , dzCL_sis, time, m )
           CASE( 20 ) !> Dump_by_Rate
             CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
           CASE( 21 ) !> Dump_by_Rate_Planar
@@ -122,11 +125,11 @@
         A%tsCount         = 0
         A%FirstTimeActive = .FALSE.
         A%InputDigField   = 0.0D0
-
 !
-      ENDIF  !(IF A%FirstTimeActive )                         \
-      !                                                        \
-      !_________________________________________________________\
+!             _____________________________________________
+      ENDIF  !(IF A%FirstTimeActive )                      |__
+      !                                                       |__
+      !__________________________________________________________|
 !
 !
       ! The point where Nestor is linked in the Sisyphe time loop we have
@@ -157,47 +160,60 @@
         !  appear here as sumInput_ts too.
         DO iCL=1, nGrainClass    
           DO i=1, F%nNodes       
-            iMesh = F%Node(i)    !> mesh index of field node
+            iM = F%Node(i)    !> mesh index of field node
             sumInput_ts =    sumInput_ts
-     &                     + dzCL_sis(iCL)%R(iMesh) * F%NodeArea(i)
+     &                     + dzCL_sis(iCL)%R(iM) * F%NodeArea(i)
           ENDDO
         ENDDO
 !
 !
 !
         DO i=1, F%nNodes  ! loop over FieldNodes
-          iMesh = F%Node(i)
+          iM = F%Node(i)
 !
           !IF( .NOT. F%NodeToDig(i) ) CYCLE
           dzEvo_sis  =  0.0D0
           DO iCL=1, nGrainClass
-            dzEvo_sis  =   dzEvo_sis + dzCL_sis(iCL)%R(iMesh)  !> Sum of evolution of all classes
+            dzEvo_sis  =   dzEvo_sis + dzCL_sis(iCL)%R(iM)     !> Sum of evolution of all classes
                                                                !  at node at current time step
-            layCL(iCL) =   dzCL_sis(iCL)%R(iMesh)     !>  Thickness of evolution per class
-     &                   + AVAIL(iMesh,1,iCL) * ELAY0 ! + thickness of class in active layer
-                           !........................!----- convert fraction to thickness
+            layCL(iCL) =   dzCL_sis(iCL)%R(iM)           !>  Thickness of evolution per class
+     &                   + AVAIL(iM,1,iCL) * ES1_sis(iM) ! + thickness of class in active layer
+                           !...........................!----- convert fraction to thickness
           ENDDO
 !
-         !IF( -dzDig + dzEvo_sis <= -ELAY0 ) Call ErrMsgAndStop(
-          IF(  dzDig + dzEvo_sis <= -ELAY0 ) Call ErrMsgAndStop(
-     &     "while Action  Dig_by_Time                            "
-     &    ,"reason: Digger exceeds active layer thickness        "
-     &    ,"        ==> increase time slot or reduce time step or"
-     &    ,"occured in Action: ", m, SRname, ipid      )
+          IF( dzDig + dzEvo_sis <= -ES1_sis(iM) ) THEN  !Digger exceeds active layer thickness
+            WRITE(S2,'(E12.4)') ES1_sis(iM)        !> convert real value to string
+            WRITE(S3,'(E12.4)') dzDig + dzEvo_sis  !> convert real value to string
+            IF( ParallelComputing ) iM = KNOLG(iM) !> get the global mesh index
+            WRITE(S1,'(I9)') iM                    !> convert integer value to string
+            S1 = adjustl(S1)
+            S2 = adjustl(S2)
+            S3 = adjustl(S3)
+            WRITE(S4,*)"At node "//TRIM(S1)//" dzDig+dzEvol exceeds the"
+            WRITE(S5,*)"active layer thickness (="//TRIM(S2)//"[m])."
+            WRITE(S6,*)"dzDig+dzEvol = "//TRIM(S3)//"[m] is too much."
+            WRITE(S7,*)"==> increase the time slot or active layer"
+            WRITE(S8,*)"thickness or reduce the time step or ..."
+            Call ErrMsgAndStop(
+     &                  "reason:"//TRIM(S4)//S5
+     &                 ,"       "//TRIM(S6)
+     &                 ,"       "//TRIM(S7)//S8
+     &                 ,"occured in Action: ", m, SRname, ipid)
+          ENDIF
 !
 !
-          layCL(:) = layCL(:) / (dzEvo_sis + ELAY0) !> Convert thickness to fraction
+          layCL(:) = layCL(:) / (dzEvo_sis + ES1_sis(iM)) !> Convert thickness to fraction
 !
 !
           DO iCL=1, nGrainClass                                    !> Digging happens here
-            dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh)      !> We calculate the mixture which
+            dzCL_sis(iCL)%R(iM) =   dzCL_sis(iCL)%R(iM)            !> We calculate the mixture which
      &                               + layCL(iCL) * dzDig          !  is left in the ground
           ENDDO
 !
 !
           heapCL(:) = heapCL(:) + layCL(:) *(-dzDig) * F%NodeArea(i) !> During the current time step of all nodes
-                                                                   !  we collect for each class the dug material
-                                                                   !  and put it in heaps per class
+                                                                     !  we collect for each class the dug material
+                                                                     !  and put it in heaps per class
         ENDDO  !  loop over FieldNodes
 !
       ENDIF !( A%tsCount <= A%nts  )
@@ -250,7 +266,7 @@
         CASE( 11 ) !> Dump_by_Time_Planar
           IF( A%tsCount <= A%nts )
      &      CALL Dump_by_Time_Planar(   A, dt_ts, z_sis
-     &                                , dzCL_sis, ELAY0, time, m )
+     &                                , dzCL_sis, time, m )
         CASE( 20 ) !> Dump_by_Rate
           IF( A%DumpVolume  >  0.0D0  )
      &      CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
@@ -295,7 +311,7 @@
         DEALLOCATE( heapCL )
         CALL Dealloc_Dump_Field( A )
       ENDIF
-
+!
 !      dbug WRITE(6,*)'?>-------  SR Dig_by_Time END --------------'
       RETURN
 #endif

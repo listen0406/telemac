@@ -32,9 +32,21 @@
 !
       SRname%s = "ReadActionToRestart"
 !
-      fu = LuRstF  ! LuRstF: Logical Unit ReSTart File
-      REWIND( fu )
 !
+!     ---- Check if logical unit LuRstF pionts to -------
+!          the NESTOR RESTART FILE
+      REWIND( LuRstF )
+      READ( LuRstF, '(A)') zeile
+      IF( zeile /= ' I am the Nestor restart file') Call ErrMsgAndStop(
+     &   "while try to read the Nestor restart file        "
+     &  ,"reason:  I am reading a wrong file!              "
+     &  ,"         Check setting for NESTOR RESTART FILE   "
+     &  ,"         in the telemac2d or sisyphe cas-file    "
+     &  , -1, SRname, ipid     )
+!
+      fu = LuRstF  ! LuRstF: Logical Unit ReSTart File
+!
+      REWIND( fu )
       ! === Read global variables ====
       READ( fu, '(A)') zeile
 !      write(6,*) zeile    ! debug                    ! read line  1

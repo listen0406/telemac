@@ -41,11 +41,10 @@
 673   FORMAT( 1(' ?> error:'),11(' '),29A,27(' '),'|' )
 !
 !
-      U = Lu   ! just to have a short variable name for the standard output
+      U = Lu   ! output will appear in the output file of the particular thread
+!     U = 6    ! output of all threads will appear mixed up in the the output file of thread 0
 !
       CALL my_FLUSH(U)
-!     CALL my_FLUSH(6)   ! ACHTUNG     As FLUSH() is non-standard, you may need to add
-                         !             a USE statement, or link with a special library
 !
 !
       WRITE( char_ipid, '(I8)') ipid
@@ -100,8 +99,7 @@
       WRITE(U,670)
       WRITE(U,668)
 !
-      CALL my_FLUSH(6)   ! ACHTUNG     As FLUSH() is non-standard, you may need to add
-                         !             a USE statement, or link with a special library
+      CALL my_FLUSH(U)
 !
 !      IF( ParallelComputing ) CALL P_SYNC()
 !

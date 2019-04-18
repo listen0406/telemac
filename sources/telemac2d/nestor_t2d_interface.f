@@ -45,13 +45,13 @@
       INTEGER ::  NSICLA         ! Number of grain SIze CLAsses (dummy)
 
       DOUBLE PRECISION :: MOFAC  ! MOrphological FACtor (dummy)
-      DOUBLE PRECISION :: ELAY0
+      DOUBLE PRECISION :: ES1_sis
       LOGICAL          :: CALLEDBY_T2D
 !-----------------------------------------------------------------------
 !
       NSICLA       = 1        ! number of classes    in context with t2d always 1
       MOFAC        = 1.0D0    ! morphological factor in context with t2d always 1
-      ELAY0        = 0.1D0    ! [m] this is the limit of bottom change allowed per time step
+! 
       CALLEDBY_T2D = .TRUE.
 !
       IF(OPTION.EQ.1) THEN
@@ -116,12 +116,19 @@
         !
         !#########################################
 !
+        ES1_sis = 0.1D0     !> [m] This value delimits the vertical movement of the bottom per time step
+                            !  In case of exceedance Nestor will stop the computation.
+        T14%R(:) = ES1_sis  !> In case of pure hydrodynamic computation a single value would be enough
+                            !  but due to compatibility reasons an array is needed at this point.
+                            !  ( When Nestor is coupled with Sisyphe    ES1_sis(:)   represents 
+                            !    the   active layer thickness   at each node.)
+!
         CALL INTERFACERUNNESTOR(   NPOIN           !  Number of POINts (NODES)
      &                           , NSICLA          !  Number of SIze CLAsses (dummy)
      &                           , LT              !  Telemac time step
      &                           , DT              !  Duration of Telemac time step
      &                           , AT              !  time
-     &                           , ELAY0           !  active layer thickness [m]
+     &                           , T14%R           !  limit of the vertical movement of the bottom per time step
      &                           , ZF%R            !  bottom [m+NN]
      &                           , NES_DZ          !  bottom cange per time step by nestor [m]
      &                           , AVAIL(1:NPOIN,1,1:NSICLA)    !
@@ -132,7 +139,7 @@
         CALL OS('X=X+Y   ', X=ZF, Y=NES_DZ%ADR(1)%P)   ! well  it happens here
 !
         CALL OS('X=0     ', X=NES_DZ )
-
+!
 !
       ELSE
 !

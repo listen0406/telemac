@@ -5,11 +5,12 @@
       SUBROUTINE  Dump_by_Time_Planar            !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-     &( A, dt_ts, z_sis, dzCL_sis, ELAY0, time, m )
+     &( A, dt_ts, z_sis, dzCL_sis, time, m )
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY :  F, ParallelComputing, nGrainClass, ipid
+     &                      , lim_dzts
       USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_DMAX
 !
 #ifndef  NESTOR_INTERFACES
@@ -22,11 +23,10 @@
 !
       IMPLICIT NONE
       TYPE(t_Action),INTENT(INOUT) :: A
-      REAL (KIND=R8),INTENT(IN)    :: dt_ts      ! time-step-duration  [ s ]
+      REAL (KIND=R8),INTENT(IN)    :: dt_ts        ! time-step-duration  [ s ]
       REAL (KIND=R8),INTENT(IN)    :: z_sis(:)     ! bottom [m+NN] at time (assumed-shape array)
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT) :: dzCL_sis(:)
-      REAL (KIND=R8),INTENT(IN)    :: ELAY0        !  activLayerThickness  [ m ]
       REAL (KIND=R8),INTENT(IN)    :: time         !  time [s]
       INTEGER       ,INTENT(IN)    :: m            ! number of Action
 #ifndef  NESTOR_INTERFACES
@@ -34,7 +34,6 @@
       !------- local variables ---------------
       INTEGER            :: i, n, status
       INTEGER            :: iCL, iMesh
-!     REAL (KIND=R8)     :: dz_ts
       REAL (KIND=R8)     :: maxDump_dz_ts
       REAL (KIND=R8)     :: dumpSum, sumInput_ts
 !
@@ -46,10 +45,12 @@
       SRname%s = "Dump_by_Time_Planar" ! subroutine name
 !
       n = A%FieldDumpID
-      !__________________________________________________________
-      !                                                         /
-      !                                                        /
-      IF( A%FirstTimeActive )  THEN  !________________________/
+      
+      
+!      __________________________________________________________
+      !                                                        __|
+      !                                                     __|
+      IF( A%FirstTimeActive )  THEN  !_____________________|
 !
         A%Solo = .FALSE.
         IF( A%ActionTypeStr(1:12) == 'Dump_by_time') THEN !> If Dump_by_Time_Planar is not part
@@ -123,13 +124,13 @@
         IF( ParallelComputing )
      &  maxDump_dz_ts = P_DMAX( maxDump_dz_ts )
 !
-        IF( maxDump_dz_ts > ELAY0 ) THEN
+        IF( maxDump_dz_ts > lim_dzts ) THEN
           WRITE(rCh,'(F16.8)') maxDump_dz_ts  !> convert real value to string and then
           WRITE(rCh,'(16A)') adjustl(rCh)     !  convert string to left-aligned string
           Call ErrMsgAndStop(
-     &     "reason:  dz_dt > ELAY0                        "
-     &    ,"         Change per time step of bottom level "
-     &    ,"         = "//rCh//"[m]  is too big           "
+     &     "reason: Change of bottom level per time step "
+     &    ,"        dzts = "//rCh//"[m] is too big.      "
+     &    ,"        lim_dzts = 0.1[m]                    "
      &    ,"occured in Action: ", m, SRname, ipid      )
         ENDIF
 !
@@ -143,11 +144,10 @@
           CALL InfoMessage( A, m, time )
         ENDIF
 !
-!                                    _________________________
-      ENDIF  !(IF A%FirstTimeActive )                         \
-      !                                                        \
-      !_________________________________________________________\
-!
+!             _____________________________________________
+      ENDIF  !(IF A%FirstTimeActive )                      |__
+      !                                                       |__
+      !__________________________________________________________|
 !
       IF( .NOT. A%FirstTimeActive ) THEN
 !

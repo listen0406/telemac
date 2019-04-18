@@ -5,15 +5,14 @@
      &(OPTION)
 !
 !***********************************************************************
-! SISYPHE VERSION 6.0      02/02/2009 J-M HERVOUET (LNHE) 01 30 87 80 18
+! SISYPHE VERSION 
 !
-! COPYRIGHT EDF
+! 
 !***********************************************************************
 !
 !  FUNCTION: THIS IS THE INTERFACE TO NESTOR, CONTAINING ALL
 !            DEPENDENCIES TO NESTOR LIBRARIES
 !
-!  FOR REAL INTERFACING WITH NESTOR, COMMENTS "!" MUST BE REMOVED
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -22,11 +21,11 @@
 ! |________________|____|______________________________________________
 ! |   OPTION       | -->| 1 : INITIALISATION (CALLED IN SISYPHE)
 ! |                |    | 2 : CALLED EVERY TIME STEP (FROM
-! |                |    |     BEDLOAD_POSTTREATMENT)
+! |                |    |     BEDLOAD_MAIN)
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !-----------------------------------------------------------------------
-! PROGRAMME APPELANT : SISYPHE, BEDLOAD_POSTTREATMENT
+! PROGRAMME APPELANT : SISYPHE, BEDLOAD_MAIN
 ! PROGRAMMES APPELES :
 !***********************************************************************
 !
@@ -40,8 +39,8 @@
      &                                ,MARDAT, MARTIM
      &                                ,ZFCL_C,AVAIL
      &                                ,ZRL
-     &                                ,NSICLA
-     &                                ,MOFAC, DT, NSOUS, ELAY0
+     &                                ,ZR, NSICLA
+     &                                ,MOFAC, DT, NSOUS, ES
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -55,10 +54,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-
 !-----------------------------------------------------------------------
 !
-
       IF(OPTION.EQ.1) THEN
 !
 !     INITIALISATION
@@ -91,12 +88,12 @@
      &                         , CALLEDBY_T2D
      &                         , ZRL%R                    ! reference level [m+NN]
      &                        )
-
-
+!
+!
 ! LEOPRD aus T2D, GRAFCOUNT in sisyphe.f
 ! LEOPR = GRAFCOUNT in sisyphe.F
 !
-
+!
 ! NO QUASI BUBBLE SUPPORTED
         IF(IELMH_SIS.NE.11) THEN
           WRITE(*,*)'ONLY LINEAR 2D ELEMENTS ARE SUPPORTED'
@@ -106,7 +103,7 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-
+!
 !
       !#########################################
       !
@@ -124,7 +121,7 @@
      &                            , LT         !  Telemac time step
      &                            , DTS        !  duration of Sisyphe time step
      &                            , AT0        !  time
-     &                            , ELAY0      !  active layer thickness [m]
+     &                            , ES(1:NPOIN,1)   !(non const.) thickness of active laver [m]
      &                            , ZF%R       !  bottom [m+NN]
      &                            , ZFCL_C     !  evolution per class per time step [m]
      &                            , AVAIL(1:NPOIN,1,1:NSICLA)    !
@@ -132,7 +129,6 @@
      &                            , HN%R       !  water depth [m]                               ! Itera
      &                           )
         ENDIF
-
 !
 !
       ELSE

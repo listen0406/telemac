@@ -46,6 +46,9 @@
 !
 !-----------------------------------------------------------------------
 !
+      ! INITIALISING LOCAL VARIABLES
+      EPAI_VASE(:) = 0.D0
+      EPAI_SABLE(:) = 0.D0
       ! USER FUNTION
       CALL USER_INIT_COMPO_COH
      &(ES,CONC_VASE,CONC,NPOIN,NOMBLAY,NSICLA,AVAIL,AVA0,

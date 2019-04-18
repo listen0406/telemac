@@ -10,6 +10,7 @@
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY :  ParallelComputing, nGrainClass, ipid
+     &                      , lim_dzts
 !
       USE INTERFACE_PARALLEL, ONLY : P_ISUM, P_DMAX
 !
@@ -39,6 +40,7 @@
 !
       INTEGER            :: i, iCL, iMesh, status
       REAL (KIND=R8)     :: dz_ts, dzFill, remainingHightToFill
+      CHARACTER  (16)    :: rCh              ! to store a real value as string
 !
 !      dbug WRITE(6,*)'?>-------  SR Backfill_to_level ------------'
       SRname%s = "Backfill_to_level"   !> subroutine name
@@ -102,6 +104,18 @@
         ENDIF ! The backfilling is controlled by the DumpRate 
 !
         CALL InfoMessage( A, m, time )
+!
+        IF( A%MaxDump_dz_ts > lim_dzts ) THEN
+          WRITE(rCh,'(F16.8)') A%MaxDump_dz_ts !> convert real value to string and then
+          WRITE(rCh,'(16A)') adjustl(rCh)      !  convert string to left-aligned string
+          Call ErrMsgAndStop(
+     &     "reason: Change of bottom level per time step "
+     &    ,"        dzts = "//rCh//"[m] is too big.      "
+     &    ,"        lim_dzts = 0.1[m]                    "
+     &    ,"occured in Action: ", m, SRname, ipid      )
+        ENDIF
+!
+!
 !
         A%FirstTimeActive = .FALSE.
 !             ________________________________________________

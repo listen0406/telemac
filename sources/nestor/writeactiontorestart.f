@@ -40,7 +40,7 @@
 !
        ! === Write global variables ====
 !                  1234567890123456789012345678
-       WRITE(fu,*)'some text'                                  ! 1
+       WRITE(fu,*)'I am the Nestor restart file'               ! 1
        WRITE(fu,*)'nActions             =     ', nActions      ! 3
        WRITE(fu,*)'nGrainClass          =     ', nGrainClass   ! 2
        WRITE(fu,*)'time                 =     ', time          ! 4
