@@ -15,13 +15,12 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-GEOMETRY FILE                   = geo_wind_txy.slf
 FORTRAN FILE                    = 'user_fortran-bin'
 BOUNDARY CONDITIONS FILE        = geo_wind_txy.cli
+GEOMETRY FILE                   = geo_wind_txy.slf
 RESULTS FILE                    = r2d_wind_txy_bin.slf
 PREVIOUS COMPUTATION FILE       = ini_wind_txy.slf
 BINARY ATMOSPHERIC DATA FILE    = atm_wind_txy.slf
-/
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -34,14 +33,13 @@ LISTING PRINTOUT PERIOD                      = 1
 TIME STEP                                    = 5.
 NUMBER OF TIME STEPS                         = 20
 MASS-BALANCE                                 = YES
-INFORMATION ABOUT SOLVER                     = YES
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
 COMPUTATION CONTINUED                        = YES
-INITIAL TIME SET TO ZERO = YES
+INITIAL TIME SET TO ZERO                     = YES
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS
@@ -58,12 +56,8 @@ VELOCITY DIFFUSIVITY                         = 0.
 TYPE OF ADVECTION                            = 1;5
 SUPG OPTION                                  = 1;2
 SOLVER ACCURACY                              = 1.E-8
-DISCRETIZATIONS IN SPACE                     = 11 ; 11
-PRECONDITIONING                              = 2
 IMPLICITATION FOR DEPTH                      = 0.5
 IMPLICITATION FOR VELOCITY                   = 0.5
-INITIAL GUESS FOR H                          = 1
-MATRIX STORAGE                               = 3
 MATRIX-VECTOR PRODUCT                        = 2
 /
 /----------------------------------------------
@@ -73,7 +67,3 @@ MATRIX-VECTOR PRODUCT                        = 2
 WIND                                         = YES
 OPTION FOR WIND                              = 3
 COEFFICIENT OF WIND INFLUENCE                = 1.2615E-3
-WIND VELOCITY ALONG X                        = 5.
-WIND VELOCITY ALONG Y                        = 0.
-/  END OF STEERING FILE
-/

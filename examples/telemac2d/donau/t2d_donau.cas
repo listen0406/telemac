@@ -46,12 +46,12 @@ NUMBER OF TIME STEPS                        : 900
 GRAPHIC PRINTOUT PERIOD                     : 900
 LISTING PRINTOUT PERIOD                     : 100
 /
-COMPUTATION CONTINUED                       : NO
-/
 /----------------------------------------------------------------------
 /                    BOUNDARY CONDITIONS
 /----------------------------------------------------------------------
 /
+/ WARNING!!! 2 VARIABLES FOR EVERY PRESCRIBED VALUE TO BE WRITTEN
+/ BECAUSE OF USER_Q
 PRESCRIBED ELEVATIONS                       : 309.205 ; 309.205
 PRESCRIBED FLOWRATES                        : 218.0 ; 218.0
 MAXIMUM NUMBER OF BOUNDARIES                : 50
@@ -74,11 +74,8 @@ SOLVER					    : 7
 SOLVER OPTION				    : 5
 SOLVER ACCURACY                             : 1.D-6
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER     : 70
-PRECONDITIONING			            : 2
 TYPE OF ADVECTION                           : 1;5
-SUPG OPTION                                 : 2;2
 DISCRETIZATIONS IN SPACE                    : 11; 11
-MATRIX STORAGE				    : 3
 IMPLICITATION FOR DEPTH                     : 1.
 IMPLICITATION FOR VELOCITY                  : 0.55
 /

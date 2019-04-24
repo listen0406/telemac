@@ -1,4 +1,3 @@
-
 / Initial tracer set to:
 / (1 + 2*nu*dt * (2 pi / L)^2))*sin(2 pi/L x)*sin(2 pi/L y)
 / Theoretical solution after one time-step:
@@ -8,12 +7,12 @@
 / ENTREES-SORTIES, FICHIERS
 /---------------------------------------------------------------------
 
-NAMES OF TRACERS ='Traceur 1       NO DIMENSION    '
-STEERING FILE = 't2d_convergence.cas'
+NAMES OF TRACERS = 'Traceur 1       NO DIMENSION    '
+/STEERING FILE = 't2d_convergence.cas'
 RESULTS FILE = 'r2d_convergence.slf'
-BOUNDARY CONDITIONS FILE ='geo_convergence.cli'
-GEOMETRY FILE ='geo_convergence.slf'
-FORTRAN FILE ='user_fortran'
+BOUNDARY CONDITIONS FILE = 'geo_convergence.cli'
+GEOMETRY FILE = 'geo_convergence.slf'
+FORTRAN FILE = 'user_fortran'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, GENERALITES
@@ -23,17 +22,15 @@ FORTRAN FILE ='user_fortran'
 /                     OPTIONS GENERALES
 /-------------------------------------------------------------------
 
-TITLE ='TELEMAC 2D : CONVERGENCE ON TRACER DIFFUSION'
+TITLE = 'TELEMAC 2D : CONVERGENCE ON TRACER DIFFUSION'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, GRAPHIQUES ET LISTING
 /---------------------------------------------------------------------
 
-LISTING PRINTOUT PERIOD = 1
+/LISTING PRINTOUT PERIOD = 1
 VARIABLES FOR GRAPHIC PRINTOUTS = 'H,S,B,T1'
-GRAPHIC PRINTOUT PERIOD = 1
-MASS-BALANCE = NO
-INFORMATION ABOUT SOLVER = YES
+/GRAPHIC PRINTOUT PERIOD = 1
 
 /---------------------------------------------------------------------
 / ETUDE DE CONVERGENCE
@@ -58,7 +55,7 @@ COEFFICIENT FOR DIFFUSION OF TRACERS = 1.0
 / EQUATIONS, CONDITIONS INITIALES
 /---------------------------------------------------------------------
 
-INITIAL CONDITIONS ='CONSTANT ELEVATION'
+INITIAL CONDITIONS = 'CONSTANT ELEVATION'
 INITIAL ELEVATION = 2.
 
 /---------------------------------------------------------------------
@@ -72,7 +69,7 @@ NUMBER OF TRACERS = 1
 /---------------------------------------------------------------------
 
 NUMBER OF TIME STEPS = 1
-TIME STEP = 1
+TIME STEP = 1.
 
 /---------------------------------------------------------------------
 / PARAMETRES NUMERIQUES, SOLVEUR

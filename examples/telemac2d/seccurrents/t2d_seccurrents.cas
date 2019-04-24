@@ -15,22 +15,21 @@ FRICTION COEFFICIENT                  = 0.026
 / EQUATIONS, BOUNDARY CONDITIONS
 /---------------------------------------------------------------------
 /
-PRESCRIBED FLOWRATES         =4.2475;0.0
-PRESCRIBED ELEVATIONS        =0.0;0.8
+PRESCRIBED FLOWRATES  = 4.2475;0.0
+PRESCRIBED ELEVATIONS = 0.0;0.8
 /
 /---------------------------------------------------------------------
 / EQUATIONS, INITIAL CONDITIONS
 /---------------------------------------------------------------------
 /
-INITIAL DEPTH      = 0.08
-INITIAL CONDITIONS = 'CONSTANT DEPTH'
+/INITIAL DEPTH      = 0.08
+/INITIAL CONDITIONS = 'CONSTANT DEPTH'
 /---------------------------------------------------------------------
 / INPUT-OUTPUT, FILES
 /---------------------------------------------------------------------
 /
 BOUNDARY CONDITIONS FILE = geo_seccurrents.cli
 RESULTS FILE             = t2d_seccurrents.res
-/FORTRAN FILE             = princi.f
 GEOMETRY FILE            = geo_seccurrents.slf
 /
 COMPUTATION CONTINUED     = YES
@@ -63,11 +62,9 @@ TIME STEP = 0.1
 GRAPHIC PRINTOUT PERIOD = 3000
 LISTING PRINTOUT PERIOD = 300
 /
-/
 /DIFFUSIONS SPOILS A LITTLE MASS CONSERVATION OF TRACERS
 /TO CHECK WITHOUT DIFFUSION :
 /TURBULENCE MODEL = 1  COEFFICIENT FOR DIFFUSION OF TRACERS = 1.D0
-/
 /
 TREATMENT OF THE LINEAR SYSTEM : 2
 TIDAL FLATS : YES
@@ -82,4 +79,3 @@ TYPE OF ADVECTION : 1;5;1;1
 SUPG OPTION :       0;0
 FREE SURFACE GRADIENT COMPATIBILITY : 0.
 TREATMENT OF FLUXES AT THE BOUNDARIES = 2
-/

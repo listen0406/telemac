@@ -30,13 +30,12 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-GEOMETRY FILE                   = geo_wind.slf
 FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo_wind.cli
+GEOMETRY FILE                   = geo_wind.slf
 RESULTS FILE                    = r2d_wind.slf
 PREVIOUS COMPUTATION FILE       = ini_wind.slf
 ASCII ATMOSPHERIC DATA FILE     = fo1_wind
-/
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -50,7 +49,6 @@ LISTING PRINTOUT PERIOD                      = 1
 TIME STEP                                    = 10.
 NUMBER OF TIME STEPS                         = 10
 MASS-BALANCE                                 = YES
-INFORMATION ABOUT SOLVER                     = YES
 NUMBER OF PRIVATE ARRAYS                     = 1
 NAMES OF PRIVATE VARIABLES = 'EXACT DEPTH    M'
 /
@@ -74,11 +72,9 @@ VELOCITY DIFFUSIVITY                         = 0.
 /
 TYPE OF ADVECTION                            = 1;5
 SOLVER ACCURACY                              = 1.E-8
-DISCRETIZATIONS IN SPACE                     = 11 ; 11
 IMPLICITATION FOR DEPTH                      = 0.5
 IMPLICITATION FOR VELOCITY                   = 0.5
 INITIAL GUESS FOR H                          = 0
-MATRIX STORAGE                               = 3
 MATRIX-VECTOR PRODUCT                        = 2
 /
 /----------------------------------------------
@@ -88,7 +84,5 @@ MATRIX-VECTOR PRODUCT                        = 2
 WIND                                         = YES
 OPTION FOR WIND                              = 2
 COEFFICIENT OF WIND INFLUENCE                = 1.2615E-3
-WIND VELOCITY ALONG X                        = 5.
-WIND VELOCITY ALONG Y                        = 0.
-/  END OF STEERING FILE
-/
+/WIND VELOCITY ALONG X                        = 5.
+/WIND VELOCITY ALONG Y                        = 0.

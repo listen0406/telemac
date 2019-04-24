@@ -20,18 +20,17 @@
 /
 / HP C3700 compilateur HP  : 23 s    04/05/2012
 /
-FORTRAN FILE                    : 'user_corfon.f'
-BOUNDARY CONDITIONS FILE : geo_bj78.cli
-GEOMETRY FILE               : geo_bj78.slf
+FORTRAN FILE              : 'user_corfon.f'
+BOUNDARY CONDITIONS FILE  : geo_bj78.cli
+GEOMETRY FILE             : geo_bj78.slf
 RESULTS FILE              : r2d_bj78.slf
-BINARY DATA FILE 1       : art_bj78.slf
-BINARY DATA FILE 1 FORMAT       : 'SERAFIN'
+BINARY DATA FILE 1        : art_bj78.slf
+BINARY DATA FILE 1 FORMAT : 'SERAFIN'
 /
 /----------------------------------------------------------------------/
 /                     OPTIONS GENERALES
 /----------------------------------------------------------------------/
 TITLE = 'TELEMAC 2D : COURANTS DE HOULE - CAS BJ78_RUN15'
-COMPUTATION CONTINUED : NO
 VARIABLES FOR GRAPHIC PRINTOUTS : 'S,U,V,H,T*'
 TIME STEP = 0.1
 NUMBER OF TIME STEPS = 2000
@@ -44,7 +43,6 @@ LAW OF BOTTOM FRICTION : 3
 FRICTION COEFFICIENT = 45.
 /
 TYPE OF ADVECTION = 1;5
-/OPTION DE SUPG        = 2;2
 /
 TURBULENCE MODEL : 1
 VELOCITY DIFFUSIVITY = 0.001

@@ -3,16 +3,13 @@
 /
 /  HP C3700 Unix : 15 s  23/05/2012
 /
-/
 TITLE = 'TESTING OKADA FREE SURFACE TSUNAMI DISPLACEMENT'
 /
 /----------------------------------------------------------------------/
-/FORTRAN FILE                : princi.f
-BOUNDARY CONDITIONS FILE    : geo_okada.cli
-GEOMETRY FILE               : geo_okada.slf
-RESULTS FILE                : r2d_okada.slf
+BOUNDARY CONDITIONS FILE : geo_okada.cli
+GEOMETRY FILE            : geo_okada.slf
+RESULTS FILE             : r2d_okada.slf
 /----------------------------------------------------------------------/
-COMPUTATION CONTINUED : NO
 VARIABLES FOR GRAPHIC PRINTOUTS : 'S,U,V,B'
 TIME STEP = 5.0
 NUMBER OF TIME STEPS = 360
@@ -29,7 +26,7 @@ OPTION FOR LIQUID BOUNDARIES : 2
 /----------------------------------------------------------------------/
 SPHERICAL COORDINATES : YES
 SPATIAL PROJECTION TYPE : 2
-LATITUDE OF ORIGIN POINT = 48.0
+LATITUDE OF ORIGIN POINT  = 48.0
 LONGITUDE OF ORIGIN POINT = 0.0
 CORIOLIS : YES
 CORIOLIS COEFFICIENT = 1.E-6
@@ -46,4 +43,3 @@ TYPE OF ADVECTION : 1;5;5;1
 SOLVER ACCURACY = 1.E-5
 IMPLICITATION FOR DEPTH = 0.55
 IMPLICITATION FOR VELOCITY = 0.55
-/----------------------------------------------------------------------/

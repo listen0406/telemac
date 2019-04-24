@@ -1,4 +1,3 @@
-/
 /----------------------------------------------------------------------
 /  LIKE T2D_INIT.CAS BUT DOMAIN WITHOUT WATER AT THE BEGINNING
 /  TIDAL FLATS WITH POROSITY
@@ -23,16 +22,15 @@ TIME STEP : 2.5
 NUMBER OF TIME STEPS : 200
 GRAPHIC PRINTOUT PERIOD : 40
 LISTING PRINTOUT PERIOD : 40
-COMPUTATION CONTINUED : NO
 /
 /----------------------------------------------------------------------
 /                    CONDITIONS AUX LIMITES
 /----------------------------------------------------------------------
 /
 LAW OF BOTTOM FRICTION : 3
-FRICTION COEFFICIENT : 50.
-PRESCRIBED ELEVATIONS :  265.;0.
-PRESCRIBED FLOWRATES : 0.;750.
+FRICTION COEFFICIENT   : 50.
+PRESCRIBED ELEVATIONS : 265.;0.
+PRESCRIBED FLOWRATES  : 0.;750.
 /
 /----------------------------------------------------------------------
 /                       OPTIONS NUMERIQUES
@@ -51,10 +49,7 @@ VELOCITY DIFFUSIVITY : 1.
 INITIAL CONDITIONS : 'PARTICULAR'
 OPTION FOR LIQUID BOUNDARIES : 1;1
 DISCRETIZATIONS IN SPACE : 11;11
-MATRIX STORAGE : 3
-MATRIX-VECTOR PRODUCT : 1
 VELOCITY PROFILES : 4;4
 IMPLICITATION FOR VELOCITY : 1.
 /
 MASS-LUMPING ON H : 1.
-/

@@ -43,21 +43,19 @@ RESULTS FILE                    = r2d_bumpcri.slf
 /----------------------------------------------
 /
 TITLE                           = 'TELEMAC 2D: CRITICAL BUMP CASE'
-COMPUTATION CONTINUED           = NO
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,N,O,R,Z'
 NUMBER OF PRIVATE ARRAYS        = 4
 GRAPHIC PRINTOUT PERIOD         = 100
 LISTING PRINTOUT PERIOD         = 200
 TIME STEP                       = 0.03
 NUMBER OF TIME STEPS            = 1000
-INFORMATION ABOUT SOLVER        = YES
 MASS-BALANCE                    = YES
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-INITIAL CONDITIONS              = 'PARTICULIERES'
+INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS

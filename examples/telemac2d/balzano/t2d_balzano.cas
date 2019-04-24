@@ -16,7 +16,7 @@ TITLE                           = 'TELEMAC 2D : BOLZANO'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,F,Q,M,W'   
 TIME STEP                       = 5
 /NUMBER OF TIME STEPS           = 160000
-DURATION                        = 70000
+DURATION                        = 70000.
 GRAPHIC PRINTOUT PERIOD         = 500
 LISTING PRINTOUT PERIOD         = 5000
 /
@@ -24,7 +24,6 @@ LISTING PRINTOUT PERIOD         = 5000
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
@@ -33,7 +32,7 @@ INITIAL CONDITIONS              = 'PARTICULAR'
 /
 LAW OF BOTTOM FRICTION          = 0 /NO FRICTION
 TURBULENCE MODEL                = 1 / LAMINAR
-VELOCITY DIFFUSIVITY             = 0 /1.E-2
+VELOCITY DIFFUSIVITY            = 0. /1.E-2
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -52,8 +51,6 @@ SOLVER OPTION                   = 4
 SOLVER ACCURACY                 = 1.E-4
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 150
 /
-PRECONDITIONING                 = 2
-INITIAL GUESS FOR H             = 1
 MASS-BALANCE                    : YES
 /
 /SCHEMES

@@ -29,9 +29,9 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-GEOMETRY FILE                   = geo_gouttedo.slf
 FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo_thompson.cli
+GEOMETRY FILE                   = geo_gouttedo.slf
 RESULTS FILE                    = r2d_thompson.slf
 /
 /----------------------------------------------
@@ -45,13 +45,11 @@ LISTING PRINTOUT PERIOD         = 10
 TIME STEP                       = 0.04
 NUMBER OF TIME STEPS            = 100
 MASS-BALANCE                    = YES
-INFORMATION ABOUT SOLVER        = YES
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
@@ -73,9 +71,6 @@ CONTINUITY CORRECTION           = YES
 SOLVER                          = 1
 SOLVER ACCURACY                 = 1.E-6
 DISCRETIZATIONS IN SPACE        = 12 ; 11
-PRECONDITIONING                 = 2
-INITIAL GUESS FOR H             = 1
 IMPLICITATION FOR DEPTH         = 0.6
 IMPLICITATION FOR VELOCITY      = 0.6
 OPTION FOR LIQUID BOUNDARIES    = 2
-/

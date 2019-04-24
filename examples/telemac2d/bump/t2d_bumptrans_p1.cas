@@ -42,14 +42,12 @@ RESULTS FILE                    = r2d_bumptrans_p1.slf
 /----------------------------------------------
 /
 TITLE                           = 'TELEMAC 2D: TRANSCRITICAL BUMP CASE, P1/P1'
-COMPUTATION CONTINUED           = NO
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,N,O,R'
 NUMBER OF PRIVATE ARRAYS        = 6
 GRAPHIC PRINTOUT PERIOD         = 500
 LISTING PRINTOUT PERIOD         = 500
 TIME STEP                       = 0.02
 NUMBER OF TIME STEPS            = 2500
-INFORMATION ABOUT SOLVER        = YES
 MASS-BALANCE                    = YES
 /
 /----------------------------------------------
@@ -88,4 +86,3 @@ IMPLICITATION FOR VELOCITY      = 0.6
 MATRIX STORAGE                  = 3
 TREATMENT OF THE LINEAR SYSTEM  = 2
 SOLVER                          = 1
-/

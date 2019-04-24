@@ -20,24 +20,22 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-FORTRAN FILE                     = 'user_fortran_bumptrans'
-GEOMETRY FILE                    = geo_bump.slf
-BOUNDARY CONDITIONS FILE         = geo_bumpsub.cli
-RESULTS FILE                     = r2d_bumptrans_p2.slf
+FORTRAN FILE                    = 'user_fortran_bumptrans'
+GEOMETRY FILE                   = geo_bump.slf
+BOUNDARY CONDITIONS FILE        = geo_bumpsub.cli
+RESULTS FILE                    = r2d_bumptrans_p2.slf
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
 TITLE                           = 'TELEMAC2D: TRANSCRITICAL BUMP CASE, P2/P1'
-COMPUTATION CONTINUED           = NO
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,N,O,R'
 NUMBER OF PRIVATE ARRAYS        = 6
 GRAPHIC PRINTOUT PERIOD         = 500
 LISTING PRINTOUT PERIOD         = 500
 TIME STEP                       = 0.02
 NUMBER OF TIME STEPS            = 2500
-INFORMATION ABOUT SOLVER        = YES
 MASS-BALANCE                    = YES
 /
 /----------------------------------------------
@@ -77,4 +75,3 @@ SOLVER OPTION                   = 3
 /
 MATRIX STORAGE                  = 1
 TREATMENT OF THE LINEAR SYSTEM  = 1
-/

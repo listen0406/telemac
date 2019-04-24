@@ -1,4 +1,3 @@
-/
 /----------------------------------------------------------------------
 /             Initation example
 /             Computation with a restart and no turbulence
@@ -33,9 +32,9 @@ INITIAL TIME SET TO ZERO : YES
 /----------------------------------------------------------------------
 /
 LAW OF BOTTOM FRICTION : 3
-FRICTION COEFFICIENT : 55.
-PRESCRIBED ELEVATIONS :  265.;0.
-PRESCRIBED FLOWRATES : 0.;700.
+FRICTION COEFFICIENT   : 55.
+PRESCRIBED ELEVATIONS : 265.;0.
+PRESCRIBED FLOWRATES  : 0.;700.
 /
 /----------------------------------------------------------------------
 /                       OPTIONS NUMERIQUES
@@ -70,4 +69,3 @@ MASS-LUMPING ON TRACERS : 1.
 MASS-LUMPING ON H : 1.
 MASS-LUMPING ON VELOCITY : 1.
 IMPLICITATION FOR DEPTH : 1.
-/

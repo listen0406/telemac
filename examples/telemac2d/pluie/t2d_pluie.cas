@@ -22,69 +22,59 @@ RAIN OR EVAPORATION IN MM PER DAY        = 100.0
 / EQUATIONS
 /---------------------------------------------------------------------
 
-FRICTION COEFFICIENT   =70
-LAW OF BOTTOM FRICTION =3
-VELOCITY DIFFUSIVITY   =1.E-6
-TURBULENCE MODEL       =1
+FRICTION COEFFICIENT   = 70.
+LAW OF BOTTOM FRICTION = 3
+VELOCITY DIFFUSIVITY   = 1.E-6
+TURBULENCE MODEL       = 1
 
 /---------------------------------------------------------------------
 / EQUATIONS, BOUNDARY CONDITIONS
 /---------------------------------------------------------------------
-/PRESCRIBED FLOWRATES         =0
-/PRESCRIBED ELEVATIONS        =0
-/VELOCITY PROFILES            =1;4
-/OPTION FOR LIQUID BOUNDARIES =1;1
 
 /---------------------------------------------------------------------
 / EQUATIONS, INITIAL CONDITIONS
 /---------------------------------------------------------------------
 
-INITIAL CONDITIONS ='CONSTANT ELEVATION'
-INITIAL ELEVATION  =0.0
+INITIAL CONDITIONS = 'CONSTANT ELEVATION'
+INITIAL ELEVATION  = 0.
 /---------------------------------------------------------------------
 / INPUT-OUTPUT, FILES
 /---------------------------------------------------------------------
-BOUNDARY CONDITIONS FILE ='t2d_geo_pluie.cli'
-GEOMETRY FILE            ='t2d_geo_pluie.slf'
-RESULTS FILE             ='res_rain.slf'
-/FORTRAN FILE            =
+BOUNDARY CONDITIONS FILE = 't2d_geo_pluie.cli'
+GEOMETRY FILE            = 't2d_geo_pluie.slf'
+RESULTS FILE             = 'res_rain.slf'
 /---------------------------------------------------------------------
 / INPUT-OUTPUT, GRAPHICS AND LISTING
 /---------------------------------------------------------------------
-LISTING PRINTOUT PERIOD         =18
-INFORMATION ABOUT SOLVER        =YES
-GRAPHIC PRINTOUT PERIOD         =36
-VARIABLES FOR GRAPHIC PRINTOUTS =U,V,B,H,S,L,F
-MASS-BALANCE                    =YES
+LISTING PRINTOUT PERIOD         = 18
+GRAPHIC PRINTOUT PERIOD         = 36
+VARIABLES FOR GRAPHIC PRINTOUTS = U,V,B,H,S,L,F
+MASS-BALANCE                    = YES
 /---------------------------------------------------------------------
 / INPUT-OUTPUT, INFORMATION
 /---------------------------------------------------------------------
-VALIDATION =NO
-TITLE      ='Test Rain'
+TITLE = 'Test Rain'
 /---------------------------------------------------------------------
 / NUMERICAL PARAMETERS
 /---------------------------------------------------------------------
-TREATMENT OF NEGATIVE DEPTHS        =2
-FREE SURFACE GRADIENT COMPATIBILITY =0.9
-DISCRETIZATIONS IN SPACE            =11;11
-MATRIX STORAGE                      =3
-SUPG OPTION                         =0;0
-TYPE OF ADVECTION                   =1;5
-CONTINUITY CORRECTION               =YES
-TREATMENT OF THE LINEAR SYSTEM      =2
-TIME STEP                           =200
-TIDAL FLATS                         =YES
-DURATION                            =28800
+TREATMENT OF NEGATIVE DEPTHS        = 2
+FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+SUPG OPTION                         = 0;0
+TYPE OF ADVECTION                   = 1;5
+CONTINUITY CORRECTION               = YES
+TREATMENT OF THE LINEAR SYSTEM      = 2
+TIME STEP                           = 200
+TIDAL FLATS                         = YES
+DURATION                            = 28800.
 /---------------------------------------------------------------------
 / NUMERICAL PARAMETERS, SOLVER
 /---------------------------------------------------------------------
-SOLVER                                  =1
-SOLVER ACCURACY                         =1.E-6
-MAXIMUM NUMBER OF ITERATIONS FOR SOLVER =2000
+SOLVER                                  = 1
+SOLVER ACCURACY                         = 1.E-6
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 2000
 /---------------------------------------------------------------------
 / NUMERICAL PARAMETERS, VELOCITY-CELERITY-HIGHT
 /---------------------------------------------------------------------
-H CLIPPING                 =NO
-IMPLICITATION FOR DEPTH    =1.
-IMPLICITATION FOR VELOCITY =1.
-MASS-LUMPING ON H          =1.
+IMPLICITATION FOR DEPTH    = 1.
+IMPLICITATION FOR VELOCITY = 1.
+MASS-LUMPING ON H          = 1.

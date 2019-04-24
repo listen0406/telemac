@@ -27,13 +27,11 @@ FORMATTED RESULTS FILE   = force.txt
 /   GENERAL CONFIGURATION
 /-------------------------------------------------------------------/
 TITLE = 'TELEMAC 2D : RIVIERE AVEC DEUX PILES DE PONT$'
-COMPUTATION CONTINUED   = NO
 TIME STEP               = 0.1
 NUMBER OF TIME STEPS    = 12000
 GRAPHIC PRINTOUT PERIOD = 50
 LISTING PRINTOUT PERIOD = 100
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,H,B'
-INFORMATION ABOUT SOLVER = YES
 MASS-BALANCE             = YES
 /--------------------------------------------------------------------/
 /   PHYSICAL OPTIONS
@@ -57,10 +55,7 @@ MASS-LUMPING ON H                  = 1.
 /
 TREATMENT OF THE LINEAR SYSTEM     = 1
 SOLVER                             = 7
-INITIAL GUESS FOR H                = 1
 SOLVER ACCURACY                    = 1.E-5
 SOLVER OPTION                      = 1
-PRECONDITIONING                    = 2
 /
 CONTINUITY CORRECTION              = YES
-

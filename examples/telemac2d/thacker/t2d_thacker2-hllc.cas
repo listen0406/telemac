@@ -22,7 +22,7 @@ NAMES OF PRIVATE VARIABLES =
 TITLE                           = 'TELEMAC 2D : THACKER'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N,O,R'
 TIME STEP                       = 0.005
-DURATION                        = 10
+DURATION                        = 10.
 DESIRED COURANT NUMBER          = 0.8
 VARIABLE TIME-STEP              = YES
 /NUMBER OF TIME STEPS             = 2000
@@ -33,7 +33,6 @@ LISTING PRINTOUT PERIOD         = 100
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
@@ -42,7 +41,7 @@ INITIAL CONDITIONS              = 'PARTICULAR'
 /
 LAW OF BOTTOM FRICTION          = 0 /NO FRICTION
 TURBULENCE MODEL                = 1 / LAMINAR
-VELOCITY DIFFUSIVITY            = 0
+VELOCITY DIFFUSIVITY            = 0.
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
@@ -58,7 +57,6 @@ SOLVER                          = 1
 SOLVER ACCURACY                 = 1.E-8
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 150
 /
-PRECONDITIONING                 = 2
 IMPLICITATION FOR DEPTH         = 0.55
 IMPLICITATION FOR VELOCITY      = 0.55
 MASS-BALANCE                    : YES

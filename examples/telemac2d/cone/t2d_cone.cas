@@ -1,12 +1,7 @@
 /
 / ROTATING CONE TEST ON A DIVERGENCE FREE VELOCITY FIELD
 /
-/
-/
 / HP Linux Calibre 7 : 3 s  version 6.3  30/12/2013
-/
-/
-/
 /
 FORTRAN FILE             : 'user_fortran'
 BOUNDARY CONDITIONS FILE : geo_cone.cli
@@ -38,13 +33,7 @@ LISTING PRINTOUT PERIOD : 1
 /
 LAW OF BOTTOM FRICTION : 0
 /
-/----------------------------------------------------------------------/
-/     PROPAGATION
-/----------------------------------------------------------------------/
-/
 VELOCITY DIFFUSIVITY = 0.D0
-/
-/----------------------------------------------------------------------/
 /
 MASS-BALANCE : YES
 INITIAL CONDITIONS : 'CONSTANT DEPTH'
@@ -66,13 +55,11 @@ SOLVER FOR DIFFUSION OF TRACERS       :1 ; 1;1; 1 ;1; 1 ;1 ;1 ;1 ;1;1
 PRECONDITIONING FOR DIFFUSION OF TRACERS:2;2;2 ;2; 2 ;2 ;2 ;2 ;2 ;2;2
 SOLVER OPTION FOR TRACERS DIFFUSION   :1 ; 1;1; 1 ;1; 1 ;1 ;1 ;1 ;1;1
 /
-/
 /  NEW !!
 /
 NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES : 5
 NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES : 20
 ACCURACY FOR DIFFUSION OF TRACERS : 1.D-12
-/
 /
 MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS : 100
 /
@@ -90,6 +77,3 @@ NAMES OF TRACERS : 'CHARACT_STRONG  TRACER 1        ';
 TREATMENT OF NEGATIVE DEPTHS : 3
 MASS-LUMPING ON H : 1.
 CONTINUITY CORRECTION : YES
-/
-/----------------------------------------------------------------------/
-/

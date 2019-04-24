@@ -1,9 +1,6 @@
-/
-/----------------------------------------------------------------------
 /----------------------------------------------------------------------
 /                      ENVIRONNEMENT INFORMATIQUE
 /----------------------------------------------------------------------
-/
 /
 BOUNDARY CONDITIONS FILE : geo_init.cli
 GEOMETRY FILE            : geo_init.slf
@@ -21,16 +18,15 @@ TIME STEP : 2.5
 NUMBER OF TIME STEPS : 200
 GRAPHIC PRINTOUT PERIOD : 40
 LISTING PRINTOUT PERIOD : 40
-COMPUTATION CONTINUED : NO
 /
 /----------------------------------------------------------------------
 /                    CONDITIONS AUX LIMITES
 /----------------------------------------------------------------------
 /
 LAW OF BOTTOM FRICTION : 3
-FRICTION COEFFICIENT : 50.
-PRESCRIBED ELEVATIONS :  265.;0.
-PRESCRIBED FLOWRATES : 0.;750.
+FRICTION COEFFICIENT   : 50.
+PRESCRIBED ELEVATIONS : 265.;0.
+PRESCRIBED FLOWRATES  : 0.;750.
 /
 /----------------------------------------------------------------------
 /                       OPTIONS NUMERIQUES
@@ -42,17 +38,14 @@ TURBULENCE MODEL : 3
 MASS-BALANCE : YES
 SOLVER ACCURACY : 1.E-6
 TYPE OF ADVECTION : 1;5;1;2
+SUPG OPTION       : 1;2;1;2
 SOLVER : 7
-SUPG OPTION         : 1;2;1;2
 SOLVER OPTION : 3
 VELOCITY DIFFUSIVITY : 1.E-6
 INITIAL CONDITIONS : 'CONSTANT ELEVATION'
 INITIAL ELEVATION : 265.
 OPTION FOR LIQUID BOUNDARIES : 1;1
 DISCRETIZATIONS IN SPACE : 11;11
-MATRIX STORAGE : 3
-MATRIX-VECTOR PRODUCT : 1
 IMPLICITATION FOR DEPTH : 1.
 /
 MASS-LUMPING ON H : 1.
-/

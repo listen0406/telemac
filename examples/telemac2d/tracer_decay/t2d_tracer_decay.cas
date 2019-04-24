@@ -1,8 +1,6 @@
 /
-/
 / This case has been provided on Telemac forum
 / by user 'sumit'. Many thanks!!
-/
 /
 /****************************************************
 TITLE = 'Simple tracer decay for Channel-Coarse mesh'
@@ -31,13 +29,11 @@ LISTING PRINTOUT PERIOD          = 100
 MASS-BALANCE                     = YES
 TIME STEP                        = 100.
 NUMBER OF TIME STEPS             = 5184
-INFORMATION ABOUT SOLVER         = YES
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
@@ -72,7 +68,7 @@ ADVECTION OF U AND V              = NO
 ADVECTION OF H                    = NO
 ADVECTION OF TRACERS              = YES
 TYPE OF ADVECTION                 = 1
-DIFFUSION OF VELOCITY              =NO
+DIFFUSION OF VELOCITY             = NO
 CONTINUITY CORRECTION             = YES
 /************************************
 /NON_CONSERVATIVE TRACER IS ADDED

@@ -1,9 +1,6 @@
-/
-/----------------------------------------------------------------------
 /----------------------------------------------------------------------
 /                      ENVIRONNEMENT INFORMATIQUE
 /----------------------------------------------------------------------
-/
 /
 BOUNDARY CONDITIONS FILE : geo_init_cin.cli
 GEOMETRY FILE            : geo_init.slf
@@ -21,8 +18,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS : U,V,H,S,B,K,E,D,T1
 DURATION : 500.
 GRAPHIC PRINTOUT PERIOD : 100
 LISTING PRINTOUT PERIOD : 1000
-MASS-BALANCE : VRAI
-COMPUTATION CONTINUED : NO
+MASS-BALANCE : YES
 /PAS DE TEMPS : 2.5    NOMBRE DE PAS DE TEMPS : 200
 /
 /----------------------------------------------------------------------
@@ -30,9 +26,9 @@ COMPUTATION CONTINUED : NO
 /----------------------------------------------------------------------
 /
 LAW OF BOTTOM FRICTION : 3
-FRICTION COEFFICIENT : 50.
-PRESCRIBED ELEVATIONS :  265.;0.
-PRESCRIBED FLOWRATES : 0.;750.
+FRICTION COEFFICIENT   : 50.
+PRESCRIBED ELEVATIONS : 265.;0.
+PRESCRIBED FLOWRATES  : 0.;750.
 /
 /----------------------------------------------------------------------
 /                       OPTIONS NUMERIQUES
@@ -43,18 +39,14 @@ TIDAL FLATS : NO
 TURBULENCE MODEL : 3
 /
 SOLVER ACCURACY : 1.E-6
-TYPE OF ADVECTION : 1;5
 SOLVER : 7
-SUPG OPTION         : 1;2
+/SUPG OPTION         : 1;2
 SOLVER OPTION : 3
 VELOCITY DIFFUSIVITY : 1.E-6
 INITIAL CONDITIONS : 'CONSTANT ELEVATION'
 INITIAL ELEVATION : 265.
 OPTION FOR LIQUID BOUNDARIES : 1;1
 /SECTIONS DE CONTROLE : 5;172;46;159;959;167
-DISCRETIZATIONS IN SPACE : 11;11
-MATRIX STORAGE : 3
-MATRIX-VECTOR PRODUCT : 1
 /
 MASS-LUMPING ON H : 1.
 EQUATIONS : 'SAINT-VENANT FV'
@@ -72,4 +64,3 @@ NAMES OF TRACERS : 'TRACER 1        NO UNIT         '
 VALUES OF THE TRACERS AT THE SOURCES : 100.
 WATER DISCHARGE OF SOURCES : 10.
 TYPE OF SOURCES             : 2
-/

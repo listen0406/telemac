@@ -25,22 +25,21 @@ EQUATIONS : 'SAINT-VENANT FE'
 /NOMBRE DE COURANT SOUHAITE : 0.5
 /PAS DE TEMPS = 1.
 /
-FORTRAN FILE                    : 'user_fortran'
-BOUNDARY CONDITIONS FILE        : geo_gouttedo.cli
-GEOMETRY FILE                   : geo_gouttedo.slf
-RESULTS FILE                    : r2d_gouttedo_v1p0.slf
+FORTRAN FILE             : 'user_fortran'
+BOUNDARY CONDITIONS FILE : geo_gouttedo.cli
+GEOMETRY FILE            : geo_gouttedo.slf
+RESULTS FILE             : r2d_gouttedo_v1p0.slf
 CONCATENATE PARTEL OUTPUT = YES
 /
 /----------------------------------------------------------------------
 /                     OPTIONS GENERALES
 /----------------------------------------------------------------------
 TITLE = 'TELEMAC 2D : DROPLET IN A BASIN'
-COMPUTATION CONTINUED : NO
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,T*'
 TIME STEP = 0.04
 NUMBER OF TIME STEPS = 100
 GRAPHIC PRINTOUT PERIOD : 5
-LISTING FOR PRINTOUT PERIOD =10
+LISTING FOR PRINTOUT PERIOD = 10
 LAW OF BOTTOM FRICTION : 3
 FRICTION COEFFICIENT = 40.
 /----------------------------------------------------------------------
@@ -54,18 +53,14 @@ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER : 100
 SOLVER ACCURACY = 1.E-4
 IMPLICITATION FOR DEPTH = 0.6
 IMPLICITATION FOR VELOCITY = 0.6
-PRECONDITIONING : 2
-INITIAL GUESS FOR H : 1
 /---------------------------------------------------------------
 MASS-BALANCE : YES
-INITIAL CONDITIONS  : 'PARTICULAR'
+INITIAL CONDITIONS : 'PARTICULAR'
 TYPE OF ADVECTION   : 2;5
-SUPG OPTION          : 2;2
+SUPG OPTION         : 2;2
 DISCRETIZATIONS IN SPACE: 11;11
-MATRIX STORAGE : 3
-MATRIX-VECTOR PRODUCT : 1
 / POUR EQUATION D'ONDE :
-/ TRAITEMENT DU SYSTEME LINEAIRE : 2 SOLVUR : 1
+/ TRAITEMENT DU SYSTEME LINEAIRE : 2 SOLVEUR : 1
 / FORME DE LA CONVECTION:1;5
 /----------------------------------------------------------------------
 ORIGINAL DATE OF TIME  : 1997; 2;21

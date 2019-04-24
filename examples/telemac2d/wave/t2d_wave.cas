@@ -27,9 +27,9 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-GEOMETRY FILE                   = geo_wave.slf
 FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo_wave.cli
+GEOMETRY FILE                   = geo_wave.slf
 RESULTS FILE                    = r2d_wave.slf
 NUMBER OF PRIVATE ARRAYS        = 1
 /
@@ -48,7 +48,6 @@ NUMBER OF TIME STEPS            = 2000
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
 INITIAL ELEVATION               = 10.
 /
@@ -73,13 +72,10 @@ OPTION FOR LIQUID BOUNDARIES    = 2;2
 /
 PROPAGATION                     = YES
 ADVECTION                       = NO
-INFORMATION ABOUT SOLVER        = YES
 SOLVER                          = 7
 SOLVER OPTION                   = 2
 SOLVER ACCURACY                 = 1.E-6
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
 INITIAL GUESS FOR H             = 2
-MATRIX STORAGE                  = 3
 IMPLICITATION FOR DEPTH         = 0.5
 IMPLICITATION FOR VELOCITY      = 0.5
-/

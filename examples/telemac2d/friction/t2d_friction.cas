@@ -11,13 +11,12 @@ RESULTS FILE             = r2d_friction.slf
 /                     OPTIONS GENERALES
 /----------------------------------------------------------------------/
 TITLE           = 'TELEMAC 2D : FRICTION CHANNEL'
-COMPUTATION CONTINUED = NO
 /----------------------------------------------------------------------/
 /    OPTION INPUT OUTPUT
 /----------------------------------------------------------------------/
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,F,Q,W,N,R'
 NUMBER OF PRIVATE ARRAYS        = 2
-TIME STEP                       = 5
+TIME STEP                       = 5.
 GRAPHIC PRINTOUT PERIOD         = 10000
 LISTING FOR PRINTOUT PERIOD     = 10000
 MASS-BALANCE                    = YES
@@ -28,7 +27,7 @@ EQUATIONS                = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME     = 5
 VARIABLE TIME-STEP       = YES
 DESIRED COURANT NUMBER   = 0.8
-DURATION                 = 55000
+DURATION                 = 55000.
 /----------------------------------------------------------------------/
 /     INITIAL AND BOUNDARY CONDITIONS
 /----------------------------------------------------------------------/
@@ -40,21 +39,20 @@ PRESCRIBED ELEVATIONS  = 0.;0.
 /     PHYSICAL PARAMETERS
 /----------------------------------------------------------------------/
 LAW OF BOTTOM FRICTION   = 3
-FRICTION COEFFICIENT     = 70
+FRICTION COEFFICIENT     = 70.
 TURBULENCE MODEL         = 1
 VELOCITY DIFFUSIVITY     = 0.D0
 /----------------------------------------------------------------------/
 /     PROPAGATION
 /----------------------------------------------------------------------/
-TYPE OF ADVECTION                   = 1;5
-SUPG OPTION                         = 1;2
+/TYPE OF ADVECTION                   = 1;5
+/SUPG OPTION                         = 1;2
 IMPLICITATION FOR DEPTH             = 0.6
 IMPLICITATION FOR VELOCITY          = 0.6
-DISCRETIZATIONS IN SPACE            = 11;11
+/DISCRETIZATIONS IN SPACE            = 11;11
 TREATMENT OF THE LINEAR SYSTEM      = 2
 SOLVER                              = 1
 SOLVER ACCURACY                     = 1.E-5
 CONTINUITY CORRECTION               = YES
-FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+/FREE SURFACE GRADIENT COMPATIBILITY = 0.9
 TIDAL FLATS                         = NO
-/

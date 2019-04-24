@@ -27,7 +27,6 @@ FORMATTED RESULTS FILE   = force.txt
 /   GENERAL CONFIGURATION
 /-------------------------------------------------------------------/
 TITLE = 'TELEMAC 2D : RIVIERE AVEC DEUX PILES DE PONT$'
-COMPUTATION CONTINUED   = NO
 NUMBER OF TIME STEPS    = 12000
 GRAPHIC PRINTOUT PERIOD = 1
 LISTING PRINTOUT PERIOD = 5000
@@ -50,4 +49,3 @@ VARIABLE TIME-STEP     = YES
 DURATION               = 1200.
 TIME STEP              = 0.1
 DESIRED COURANT NUMBER = 0.8
-/----------------------------------------------------------------------/

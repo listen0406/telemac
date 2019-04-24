@@ -3,16 +3,14 @@
 /                       RITTER DAM-BREAK SOLUTION                   /
 /-------------------------------------------------------------------/
 /
-/
 /----------------------------------------------
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-GEOMETRY FILE                   = geo_ritter.slf
 FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo_ritter.cli
+GEOMETRY FILE                   = geo_ritter.slf
 RESULTS FILE                    = r2d_ritter.slf
-/
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -27,12 +25,10 @@ VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.8
 DURATION                        = 2.5
 MASS-BALANCE                    = YES
-INFORMATION ABOUT SOLVER        = YES
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS : 'PARTICULAR'
 /
 /----------------------------------------------
@@ -41,7 +37,7 @@ INITIAL CONDITIONS : 'PARTICULAR'
 /
 LAW OF BOTTOM FRICTION          = 0
 TURBULENCE MODEL                = 1
-VELOCITY DIFFUSIVITY            = 0
+VELOCITY DIFFUSIVITY            = 0.
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
@@ -51,16 +47,10 @@ EQUATIONS                       = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME            = 2
 NUMBER OF PRIVATE ARRAYS        = 1
 TIDAL FLATS                     = YES
-TYPE OF ADVECTION               = 1;5
-SUPG OPTION                     = 2;2
-DISCRETIZATIONS IN SPACE        = 11;11
 SOLVER ACCURACY                 = 1.E-4
 SOLVER                          = 7
 SOLVER OPTION                   = 3
-PRECONDITIONING                 = 2
 IMPLICITATION FOR DEPTH         = 1.
 IMPLICITATION FOR VELOCITY      = 0.6
-INITIAL GUESS FOR H             = 1
 /
 OPTION FOR LIQUID BOUNDARIES    = 2
-/
