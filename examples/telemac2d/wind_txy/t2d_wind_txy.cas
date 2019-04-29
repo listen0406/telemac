@@ -54,7 +54,6 @@ VELOCITY DIFFUSIVITY                         = 0.
 /----------------------------------------------
 /
 TYPE OF ADVECTION                            = 1;5
-SUPG OPTION                                  = 1;2
 SOLVER ACCURACY                              = 1.E-8
 IMPLICITATION FOR DEPTH                      = 0.5
 IMPLICITATION FOR VELOCITY                   = 0.5

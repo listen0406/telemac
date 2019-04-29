@@ -71,7 +71,6 @@ VELOCITY DIFFUSIVITY             = 0.2
 /----------------------------------------------
 /
 TYPE OF ADVECTION                = 1;5
-SUPG OPTION                      = 1;2
 SOLVER ACCURACY                  = 1.E-3
 DISCRETIZATIONS IN SPACE         = 12 ; 11
 PROPAGATION                      = YES

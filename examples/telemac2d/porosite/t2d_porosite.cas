@@ -68,7 +68,6 @@ TIDAL FLATS                             : YES
 TURBULENCE MODEL                        : 1
 MASS-BALANCE                            : YES
 TYPE OF ADVECTION                       : 1;5
-SUPG OPTION                             : 1;2
 VELOCITY DIFFUSIVITY                    : 0.1
 SOLVER ACCURACY                         : 1.E-5
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER : 100
