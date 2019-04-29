@@ -50,7 +50,6 @@ VELOCITY DIFFUSIVITY            = 0.
 /----------------------------------------------
 /
 DISCRETIZATIONS IN SPACE        = 12;11
-TYPE OF ADVECTION               = 1;5;5;1
 ADVECTION                       = YES
 SOLVER                          = 7
 SOLVER OPTION                   = 2
