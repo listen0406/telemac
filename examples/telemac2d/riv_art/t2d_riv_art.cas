@@ -12,7 +12,7 @@
 BOUNDARY CONDITIONS FILE                    : geo_t2d_riv_art.cli
 GEOMETRY FILE                               : geo_t2d_riv_art.slf
 FORTRAN FILE                                : 'user_fortran'
-RESULTS FILE                                : t2d_riv_art.res
+RESULTS FILE                                : r2d_riv_art.slf
 /
 /----------------------------------------------------------------------
 /                        GENERAL OPTIONS

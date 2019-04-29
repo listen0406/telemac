@@ -65,11 +65,9 @@ MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS = 1200
 ACCURACY FOR DIFFUSION OF TRACERS = 1.E-10
 TIDAL FLATS                       = NO
 ADVECTION OF U AND V              = NO
-ADVECTION OF H                    = NO
 ADVECTION OF TRACERS              = YES
-TYPE OF ADVECTION                 = 1
 DIFFUSION OF VELOCITY             = NO
-CONTINUITY CORRECTION             = YES
+/CONTINUITY CORRECTION             = YES
 /************************************
 /NON_CONSERVATIVE TRACER IS ADDED
 /************************************

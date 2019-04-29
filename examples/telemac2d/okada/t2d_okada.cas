@@ -21,7 +21,6 @@ OPTION FOR TSUNAMI GENERATION = 1
 PHYSICAL CHARACTERISTICS OF THE TSUNAMI =
    100.;210000.;75000.;13.6;81.;41.;110.;37.;-11.5;3.
 /----------------------------------------------------------------------/
-PRESCRIBED ELEVATIONS = 0.0
 OPTION FOR LIQUID BOUNDARIES : 2
 /----------------------------------------------------------------------/
 SPHERICAL COORDINATES : YES
