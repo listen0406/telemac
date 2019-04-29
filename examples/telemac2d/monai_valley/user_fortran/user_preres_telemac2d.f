@@ -24,7 +24,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION PI,PER,WPLG,A,PHI,B
+      DOUBLE PRECISION PI,PER,A,PHI,B
       INTEGER N
 !
 !=======================================================================
@@ -32,18 +32,17 @@
 !=======================================================================
 !
       PI = 3.141592653589D0
-      PER=0.5
-      WPLG=2.*PI/PER
-      A=0.39
+      PER = 0.5D0
+      A = 0.39D0
 !
       IF((LEO.AND.SORLEO(23)).OR.(IMP.AND.SORIMP(23))) THEN
         DO N = 1, NPOIN
-          PHI = X(N)/SQRT(9.81*10.)
-          B = (2.*PI*(AT-PHI))/PER
+          PHI = X(N)/SQRT(9.81D0*10.D0)
+          B = (2.D0*PI*(AT-PHI))/PER
           IF (AT.LE.PHI) THEN
-            PRIVE%ADR(1)%P%R(N) = 10.
+            PRIVE%ADR(1)%P%R(N) = 10.D0
           ELSE
-            PRIVE%ADR(1)%P%R(N) = 10. + A*SIN(B)
+            PRIVE%ADR(1)%P%R(N) = 10.D0 + A*SIN(B)
           ENDIF
         ENDDO
       ENDIF

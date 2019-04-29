@@ -108,7 +108,7 @@
       USE INTERFACE_TELEMAC2D, EX_BORD => BORD
       USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
      &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
-     &                                  TIDALTYPE,BOUNDARY_COLOUR
+     &                                  TIDALTYPE
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
@@ -325,7 +325,7 @@
             IF (TEMPS.LE.2.13D4) THEN
               TBOR%ADR(ITRAC)%P%R(K) = 3.D1
             ELSE
-              TBOR%ADR(ITRAC)%P%R(K) = 0
+              TBOR%ADR(ITRAC)%P%R(K) = 0.D0
             ENDIF
           ENDIF
         ENDIF

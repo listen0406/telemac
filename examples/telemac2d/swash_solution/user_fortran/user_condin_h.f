@@ -34,11 +34,11 @@
 !-----------------------------------------------------------------------
 !
       DO I=1,NPOIN
-        IF(X(I).GT.6D0) THEN
+        IF(X(I).GT.6.D0) THEN
           H%R(I) = 0.D0
         ELSE
-          WD=0.05
-          H%R(I) = ((1/20)*X(I)+(WD/COS(ATAN(WD))))
+          WD = 0.05D0
+          H%R(I) = ((1.D0/20.D0)*X(I)+(WD/COS(ATAN(WD))))
         ENDIF
       ENDDO
 !
