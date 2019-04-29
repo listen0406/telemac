@@ -45,14 +45,17 @@ VELOCITY DIFFUSIVITY     = 0.D0
 /----------------------------------------------------------------------/
 /     PROPAGATION
 /----------------------------------------------------------------------/
+/
+/  KEYWORDS COMMENTED BECAUSE FV SCHEMES ARE USED
+/
 /TYPE OF ADVECTION                   = 1;5
 /SUPG OPTION                         = 1;2
-IMPLICITATION FOR DEPTH             = 0.6
-IMPLICITATION FOR VELOCITY          = 0.6
+/IMPLICITATION FOR DEPTH             = 0.6
+/IMPLICITATION FOR VELOCITY          = 0.6
 /DISCRETIZATIONS IN SPACE            = 11;11
-TREATMENT OF THE LINEAR SYSTEM      = 2
-SOLVER                              = 1
-SOLVER ACCURACY                     = 1.E-5
-CONTINUITY CORRECTION               = YES
+/TREATMENT OF THE LINEAR SYSTEM      = 2
+/SOLVER                              = 1
+/SOLVER ACCURACY                     = 1.E-5
+/CONTINUITY CORRECTION               = YES
 /FREE SURFACE GRADIENT COMPATIBILITY = 0.9
-TIDAL FLATS                         = NO
+/TIDAL FLATS                         = NO

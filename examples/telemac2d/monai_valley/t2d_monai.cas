@@ -58,9 +58,12 @@ OPTION FOR LIQUID BOUNDARIES    = 2
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
-PROPAGATION                     = YES
-ADVECTION                       = NO
-SOLVER                          = 7
-SOLVER OPTION                   = 2
-SOLVER ACCURACY                         = 1.E-6
-MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
+/PROPAGATION                     = YES
+/
+/  KEYWORDS COMMENTED BECAUSE FV SCHEMES ARE USED
+/
+/ADVECTION                       = NO
+/SOLVER                          = 7
+/SOLVER OPTION                   = 2
+/SOLVER ACCURACY                         = 1.E-6
+/MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
