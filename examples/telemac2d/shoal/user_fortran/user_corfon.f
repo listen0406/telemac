@@ -28,15 +28,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION H1, R0, R1, GAMMA2, HDELTA, R
-      INTEGER :: I
+      DOUBLE PRECISION H1, R0, R1, HDELTA, R
+      INTEGER I,GAMMA2
 !
 !-----------------------------------------------------------------------
 !
       H1 = 4000.D0
       R0 = 10000.D0
       R1 = 90000.D0
-      GAMMA2 = 2.D0
+      GAMMA2 = 2
       HDELTA = H1 / ( (R1/R0)**GAMMA2 - 1.D0 )
 
       DO I = 1,NPOIN
