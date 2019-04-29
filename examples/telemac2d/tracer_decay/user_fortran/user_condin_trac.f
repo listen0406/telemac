@@ -41,13 +41,12 @@
 ! SO HERE IF THE X COORDINATE OF NODE LESS THAN 5 METERS, INITIAL VALUE: 30
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
-           DO I =1, NPOIN
-             IF(MESH%X%R(I).LT.(5.D0)) THEN
-               T%ADR(ITRAC)%P%R(I) =3.D1
-             ELSE
-               T%ADR(ITRAC)%P%R(I) =0.D-0
-             ENDIF
-           ENDDO
+          CALL OS('X=0     ', X=T%ADR(ITRAC)%P)
+          DO I =1,NPOIN
+            IF(MESH%X%R(I).LT.5.D0) THEN
+              T%ADR(ITRAC)%P%R(I) = 30.D0
+            ENDIF
+          ENDDO
         ENDDO
       ENDIF
 !

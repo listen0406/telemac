@@ -34,7 +34,8 @@ NUMBER OF TIME STEPS             = 5184
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-INITIAL CONDITIONS              = 'PARTICULAR'
+INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
+INITIAL ELEVATION               = 10.
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
