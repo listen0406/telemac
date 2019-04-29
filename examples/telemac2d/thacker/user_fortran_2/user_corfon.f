@@ -38,8 +38,8 @@
       L  = 4.0D0
 
       DO I=1,NPOIN
-        R= SQRT((X(I)-L/2.)**2 + (Y(I)-L/2.)**2)
-        ZF%R(I) = -H00*(1- (R**2)/(A**2))
+        R = SQRT((X(I)-L/2.D0)**2 + (Y(I)-L/2.D0)**2)
+        ZF%R(I) = -H00*(1.D0 - R**2/A**2)
       ENDDO
       RETURN
       END

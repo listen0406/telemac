@@ -26,7 +26,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION H00, R, A, L
-      DOUBLE PRECISION ETA, OMEGA, GR
+      DOUBLE PRECISION ETA, OMEGA
       INTEGER I
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -35,19 +35,18 @@
         H00 = 0.1D0
         A  = 1.0D0
         L  = 4.0D0
-        GR = 9.81D0  !Gravity acceleration
-        OMEGA = SQRT(2*GR*H00)/A
-        ETA = 0.5
+        OMEGA = SQRT(2.D0*GRAV*H00)/A
+        ETA = 0.5D0
 
 !
-        DO I = 1 , NPOIN
-          R=SQRT((X(I)-L/2.)**2 + (Y(I)-L/2.)**2)
+        DO I = 1,NPOIN
+          R = SQRT((X(I)-L/2.D0)**2 + (Y(I)-L/2.D0)**2)
 !
-          ! Wather depth
-          PRIVE1(I) = MAX(
-     &        (ETA*H00/A**2)*(2*(X(I)-L/2.)*COS(OMEGA*AT) +
-     &           2*(Y(I)-L/2.)*SIN(OMEGA*AT) -
-     &                    ETA ) - ZF%R(I), 0.D0)
+          ! Water depth
+          PRIVE1(I) = MAX((ETA*H00/A**2)
+     &        *(2.D0*(X(I)-L/2.D0)*COS(OMEGA*AT) +
+     &          2.D0*(Y(I)-L/2.D0)*SIN(OMEGA*AT) -
+     &          ETA ) - ZF%R(I), 0.D0)
 !
           ! Velocity u
           PRIVE2(I) = -ETA*OMEGA*SIN(OMEGA*AT)
