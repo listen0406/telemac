@@ -33,14 +33,14 @@
 !-----------------------------------------------------------------------
 !
       DO I=1,NPOIN
-        IF(X(I).LE.3600.0D0.OR.X(I).GE.6000.0D0)THEN
-          ZF%R(I)=-X(I)/2760.0D0
+        IF(X(I).LE.3600.D0.OR.X(I).GE.6000.D0)THEN
+          ZF%R(I) = -X(I)/2760.D0
         ENDIF
-        IF(X(I).GE.3600.0D0.AND.X(I).LE.4800.0D0)THEN
-          ZF%R(I)=X(I)/2760.0D0-60.0D0/23.0D0
+        IF(X(I).GE.3600.D0.AND.X(I).LE.4800.D0)THEN
+          ZF%R(I) = X(I)/2760.D0-60.D0/23.D0
         ENDIF
-        IF(X(I).GE.4800.0D0.AND.X(I).LE.6000.0D0)THEN
-          ZF%R(I)=-X(I)/920.0D0+100.0D0/23.0D0
+        IF(X(I).GE.4800.D0.AND.X(I).LE.6000.D0)THEN
+          ZF%R(I) = -X(I)/920.D0+100.D0/23.D0
         ENDIF
       ENDDO
       RETURN

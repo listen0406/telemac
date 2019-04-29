@@ -37,9 +37,9 @@
 !
       DO I = 1,NPOIN
         IF(X(I).LT.250.D0) THEN
-          H%R(I)=4.D0
+          H%R(I) = 4.D0
         ELSE
-          H%R(I)=2.D0
+          H%R(I) = 2.D0
         ENDIF
       ENDDO
 !

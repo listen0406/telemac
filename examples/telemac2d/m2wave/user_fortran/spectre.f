@@ -82,7 +82,7 @@
             AMPL%ADR(I)%P%R(J) = 0.D0
             PHAS%ADR(I)%P%R(J) = 0.D0
           ENDDO
-       ENDDO
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -183,8 +183,8 @@
               ENDIF
             ENDDO
           ENDIF
-       ENDDO
-       CLOSE(ID)
+        ENDDO
+        CLOSE(ID)
       ENDIF
 !
  90   FORMAT(1X, A15, A16  , A11  )

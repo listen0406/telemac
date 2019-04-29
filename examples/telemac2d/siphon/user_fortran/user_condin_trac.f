@@ -36,9 +36,9 @@
         DO ITRAC=1,NTRAC
           DO I = 1,NPOIN
             IF(X(I).LT.250.D0) THEN
-              T%ADR(ITRAC)%P%R(I)=TRAC0(ITRAC)
+              T%ADR(ITRAC)%P%R(I) = TRAC0(ITRAC)
             ELSE
-              T%ADR(ITRAC)%P%R(I)= 50.D0
+              T%ADR(ITRAC)%P%R(I) = 50.D0
             ENDIF
           ENDDO
         ENDDO
