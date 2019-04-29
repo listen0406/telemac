@@ -27,8 +27,6 @@
 !| SECCURRENTS    |-->| IF YES SECONDARY CURRENTS COMPUTED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC,ITURB
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -46,9 +44,9 @@
 !
 !-----------------------------------------------------------------------
 !
-      TEXTE (23) = 'EXACT DEPTH     M               '
+      TEXTE(23) = 'EXACT DEPTH     M               '
 
-      TEXTPR (23) = 'HAUTEUR EXACTE  UNIT   ??       '
+      TEXTPR(23) = 'HAUTEUR EXACTE  UNIT   ??       '
 !
 !-----------------------------------------------------------------------
 !

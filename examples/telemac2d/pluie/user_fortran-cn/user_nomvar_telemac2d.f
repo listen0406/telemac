@@ -27,8 +27,6 @@
 !| SECCURRENTS    |-->| IF YES SECONDARY CURRENTS COMPUTED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC,ITURB
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -46,13 +44,13 @@
 !
 !-----------------------------------------------------------------------
 !
-      TEXTE (23) = 'CN COEFFICIENT                  '
-      TEXTE (24) = 'ACC. RAINFALL   M               '
-      TEXTE (25) = 'ACC. RUNOFF     M               '
+      TEXTE(23) = 'CN COEFFICIENT                  '
+      TEXTE(24) = 'ACC. RAINFALL   M               '
+      TEXTE(25) = 'ACC. RUNOFF     M               '
 
-      TEXTPR (23) = 'CN COEFFICIENT                  '
-      TEXTPR (24) = 'ACC. RAINFALL   M               '
-      TEXTPR (25) = 'ACC. RUNOFF     M               '
+      TEXTPR(23) = 'CN COEFFICIENT                  '
+      TEXTPR(24) = 'ACC. RAINFALL   M               '
+      TEXTPR(25) = 'ACC. RUNOFF     M               '
 !
 !-----------------------------------------------------------------------
 !

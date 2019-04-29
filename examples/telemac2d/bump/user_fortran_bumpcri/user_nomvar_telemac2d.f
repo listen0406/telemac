@@ -44,15 +44,15 @@
 !
 !-----------------------------------------------------------------------
 !
-      TEXTE (23) = 'EXACT DEPTH     M               '
-      TEXTE (24) = 'EXACT VELOCITY  M/S             '
-      TEXTE (25) = 'EXACT ELEVATION M               '
-      TEXTE (26) = 'EXACT FROUDE                    '
+      TEXTE(23) = 'EXACT DEPTH     M               '
+      TEXTE(24) = 'EXACT VELOCITY  M/S             '
+      TEXTE(25) = 'EXACT ELEVATION M               '
+      TEXTE(26) = 'EXACT FROUDE                    '
 
-      TEXTPR (23) = 'EXACT DEPTH     M               '
-      TEXTPR (24) = 'EXACT VELOCITY  M/S             '
-      TEXTPR (25) = 'EXACT ELEVATION M               '
-      TEXTPR (26) = 'EXACT FROUDE                    '
+      TEXTPR(23) = 'EXACT DEPTH     M               '
+      TEXTPR(24) = 'EXACT VELOCITY  M/S             '
+      TEXTPR(25) = 'EXACT ELEVATION M               '
+      TEXTPR(26) = 'EXACT FROUDE                    '
 !
 !-----------------------------------------------------------------------
 !
