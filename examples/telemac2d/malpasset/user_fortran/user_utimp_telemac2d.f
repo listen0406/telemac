@@ -154,22 +154,22 @@
 !
       IF(IPID.EQ.0) THEN
         IF(LT.EQ.1) THEN
-            NRFO = T2D_FILES(T2DRFO)%LU
-            WRITE(NRFO,*) "VOLUMES"
-            WRITE(NRFO,1003) 'TIME',INT(0),' S = ',MASSE0,' M3'
+          NRFO = T2D_FILES(T2DRFO)%LU
+          WRITE(NRFO,*) "VOLUMES"
+          WRITE(NRFO,1003) 'TIME',INT(0),' S = ',MASSE0,' M3'
         ENDIF
         IF(MOD(LT,LEOPRD).EQ.0) THEN
-            NRFO = T2D_FILES(T2DRFO)%LU
-            IF(LT.NE.0) THEN
-                WRITE(NRFO,1003) 'TIME',INT(AT),' S = ',MASSE2,' M3'
-            ENDIF
+          NRFO = T2D_FILES(T2DRFO)%LU
+          IF(LT.NE.0) THEN
+              WRITE(NRFO,1003) 'TIME',INT(AT),' S = ',MASSE2,' M3'
+          ENDIF
         ENDIF
         IF(LT.EQ.NIT) THEN
-            NRFO = T2D_FILES(T2DRFO)%LU
-            PERDUE = MASSE0+MASSET+MASENT-MASSE2
-            WRITE(NRFO,*) "VOLUME LOST = ", PERDUE
-            RELATI = PERDUE/(MASSE0+MASSET+MASENT)
-            WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
+          NRFO = T2D_FILES(T2DRFO)%LU
+          PERDUE = MASSE0+MASSET+MASENT-MASSE2
+          WRITE(NRFO,*) "VOLUME LOST = ", PERDUE
+          RELATI = PERDUE/(MASSE0+MASSET+MASENT)
+          WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
         ENDIF
 !
         IF(LT.EQ.NIT) THEN
@@ -192,37 +192,32 @@
 
       IF(LT.EQ.NIT) THEN
 !     MASS FILE
-         OPEN(UNIT=561456,FILE="../mass.txt")
-         !MASS MATRIX CALCULATION
-         DO I=1,MESH%NPOIN
-            MESH%M%D%R(I)=0.D0
-         ENDDO
-         DO IELEM=1,MESH%NELEM
-            I1 = MESH%IKLE%I(              IELEM)
-            I2 = MESH%IKLE%I(  MESH%NELMAX+IELEM)
-            I3 = MESH%IKLE%I(2*MESH%NELMAX+IELEM)
+        OPEN(UNIT=561456,FILE="../mass.txt")
+        !MASS MATRIX CALCULATION
+        DO I=1,MESH%NPOIN
+          MESH%M%D%R(I)=0.D0
+        ENDDO
+        DO IELEM=1,MESH%NELEM
+          I1 = MESH%IKLE%I(              IELEM)
+          I2 = MESH%IKLE%I(  MESH%NELMAX+IELEM)
+          I3 = MESH%IKLE%I(2*MESH%NELMAX+IELEM)
 !     GET THE COORDINATES OF EACH POINT OF THE COARSE ELEMENT
-            X1 = MESH%X%R(I1)
-            X2 = MESH%X%R(I2)
-            X3 = MESH%X%R(I3)
-            Y1 = MESH%Y%R(I1)
-            Y2 = MESH%Y%R(I2)
-            Y3 = MESH%Y%R(I3)
-            DETM  = ((X2-X1)*(Y3-Y1)-(X3-X1)*(Y2 -Y1))/3.D0
-            MESH%M%D%R(I1)=MESH%M%D%R(I1)+DETM
-            MESH%M%D%R(I2)=MESH%M%D%R(I2)+DETM
-            MESH%M%D%R(I3)=MESH%M%D%R(I3)+DETM
-         ENDDO
-         DO I=1,MESH%NPOIN
-            WRITE(561456,*) MESH%M%D%R(I)
-         ENDDO
-         CLOSE(561456)
-
+          X1 = MESH%X%R(I1)
+          X2 = MESH%X%R(I2)
+          X3 = MESH%X%R(I3)
+          Y1 = MESH%Y%R(I1)
+          Y2 = MESH%Y%R(I2)
+          Y3 = MESH%Y%R(I3)
+          DETM  = ((X2-X1)*(Y3-Y1)-(X3-X1)*(Y2 -Y1))/3.D0
+          MESH%M%D%R(I1)=MESH%M%D%R(I1)+DETM
+          MESH%M%D%R(I2)=MESH%M%D%R(I2)+DETM
+          MESH%M%D%R(I3)=MESH%M%D%R(I3)+DETM
+        ENDDO
+        DO I=1,MESH%NPOIN
+          WRITE(561456,*) MESH%M%D%R(I)
+        ENDDO
+        CLOSE(561456)
       ENDIF
-
-
-
-
 !
  1001 FORMAT((A,I3,A,F6.2,A))
  1002 FORMAT((A,F7.1,A))

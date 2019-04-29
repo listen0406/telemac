@@ -17,7 +17,7 @@ FORMATTED RESULTS FILE   = rfo_malpasset-cin1.txt
 /   GENERAL CONFIGURATION
 /-------------------------------------------------------------------/
 TITLE = 'Le barrage de MALPASSET'
-COMPUTATION CONTINUED = NO
+INITIAL CONDITIONS = 'SPECIAL'
 /
 DURATION = 4000.
 DESIRED COURANT NUMBER = 0.9

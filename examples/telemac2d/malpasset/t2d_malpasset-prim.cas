@@ -20,7 +20,7 @@ FORMATTED RESULTS FILE   = rfo_malpasset-prim.txt
 /   GENERAL CONFIGURATION
 /-------------------------------------------------------------------/
 TITLE = 'Le barrage de MALPASSET'
-COMPUTATION CONTINUED = NO
+INITIAL CONDITIONS = 'SPECIAL'
 /
 NUMBER OF TIME STEPS = 8000
 TIME STEP = 0.5
