@@ -46,7 +46,7 @@ INITIAL ELEVATION  = 0.
 /---------------------------------------------------------------------
 BOUNDARY CONDITIONS FILE = 't2d_geo_pluie.cli'
 GEOMETRY FILE            = 't2d_geo_pluie.slf'
-RESULTS FILE             = 'res_rain_CN.slf'
+RESULTS FILE             = 'r2d_rain_CN.slf'
 FORTRAN FILE             = 'user_fortran-cn'
 / Fortran file used to print rainfall parameters to result file
 / (variables N,O,R), but the case works also without

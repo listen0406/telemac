@@ -42,7 +42,7 @@ INITIAL ELEVATION  = 0.
 /---------------------------------------------------------------------
 BOUNDARY CONDITIONS FILE = 't2d_geo_pluie.cli'
 GEOMETRY FILE            = 't2d_geo_pluie.slf'
-RESULTS FILE             = 'res_rain.slf'
+RESULTS FILE             = 'r2d_rain.slf'
 /---------------------------------------------------------------------
 / INPUT-OUTPUT, GRAPHICS AND LISTING
 /---------------------------------------------------------------------

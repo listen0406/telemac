@@ -29,7 +29,7 @@ PRESCRIBED ELEVATIONS = 0.0;0.8
 /---------------------------------------------------------------------
 /
 BOUNDARY CONDITIONS FILE = geo_seccurrents.cli
-RESULTS FILE             = t2d_seccurrents.res
+RESULTS FILE             = r2d_seccurrents.slf
 GEOMETRY FILE            = geo_seccurrents.slf
 /
 COMPUTATION CONTINUED     = YES
