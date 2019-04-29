@@ -8,7 +8,7 @@ BOUNDARY CONDITIONS FILE           : geo_tide.clm
 GEOMETRY FILE                      : geo_tide.med
 GEOMETRY FILE FORMAT               : MED
 HARMONIC CONSTANTS FILE            : har_tide-jmj.txt
-RESULTS FILE                       : t2d_tide-jmj_type.med
+RESULTS FILE                       : r2d_tide-jmj_type.med
 RESULTS FILE FORMAT                : MED
 /
 /----------------------------------------------------------------------/

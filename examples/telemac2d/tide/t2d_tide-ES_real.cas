@@ -10,7 +10,7 @@ GEOMETRY FILE                      : geo_tide.slf
 / http://volkov.oce.orst.edu/tides/region.html European Shelf
 /BINARY DATABASE 1 FOR TIDE         : hf.ES2008.out
 /BINARY DATABASE 2 FOR TIDE         : uv.ES2008.out
-RESULTS FILE                       : t2d_tide-ES_real.slf
+RESULTS FILE                       : r2d_tide-ES_real.slf
 /
 /----------------------------------------------------------------------/
 /                       GENERAL OPTIONS

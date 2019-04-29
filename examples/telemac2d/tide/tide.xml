@@ -57,14 +57,14 @@
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="vnv_1:T2DRES" />
-      <v2 vars=":map" target="r2d_tide-jmj_type.slf" />
+      <v2 vars=":map" target="f2d_tide-jmj_type.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[4.E-3,3.E-3,3.E-4,3.E-4,3.E-3])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:T2DRES" />
-      <v5 vars=":map" target="r2d_tide-jmj_type.slf" />
+      <v5 vars=":map" target="f2d_tide-jmj_type.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[5.E-3,3.E-3,4.E-4,4.E-4,2.E-3])" />
@@ -78,14 +78,14 @@
    </cast>
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="vnv_3:T2DRES" />
-      <v11 vars=":map" target="r2d_tide-NEA_prior_real.slf" />
+      <v11 vars=":map" target="f2d_tide-NEA_prior_real.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v12,[3.E-3,2.E-3,2.E-2,2.E-2,3.E-3])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
       <v13 vars=":map" target="vnv_4:T2DRES" />
-      <v14 vars=":map" target="r2d_tide-NEA_prior_real.slf" />
+      <v14 vars=":map" target="f2d_tide-NEA_prior_real.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v15,[3.E-3,2.E-3,2.E-2,2.E-2,3E-3])" />
@@ -99,14 +99,14 @@
    </cast>
    <cast xref="ref-5" config="oneofall" time="[-1]" type="2d:">
       <v19 vars=":map" target="vnv_5:T2DRES" />
-      <v20 vars=":map" target="r2d_tide-NEA_prior_type.slf" />
+      <v20 vars=":map" target="f2d_tide-NEA_prior_type.slf" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v21,[5.E-2,3.E-2,3.E-2,3.E-2,5.E-2])" />
    </cast>
    <cast xref="ref-6" config="oneofall" time="[-1]" type="2d:">
       <v22 vars=":map" target="vnv_6:T2DRES" />
-      <v23 vars=":map" target="r2d_tide-NEA_prior_type.slf" />
+      <v23 vars=":map" target="f2d_tide-NEA_prior_type.slf" />
       <v24 vars="mapdiff(v22,v23)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v24,[6.E-2,4.E-2,4.E-2,4.E-2,6.E-2])" />
@@ -120,14 +120,14 @@
    </cast>
    <cast xref="ref-7" config="oneofall" time="[-1]" type="2d:">
       <v28 vars=":map" target="vnv_7:T2DRES" />
-      <v29 vars=":map" target="r2d_tide-jmj_real_gen.slf" />
+      <v29 vars=":map" target="f2d_tide-jmj_real_gen.slf" />
       <v30 vars="mapdiff(v28,v29)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v30,[4.E-4,5.E-4,2.E-4,2.E-4,6.E-4])" />
    </cast>
    <cast xref="ref-8" config="oneofall" time="[-1]" type="2d:">
       <v31 vars=":map" target="vnv_8:T2DRES" />
-      <v32 vars=":map" target="r2d_tide-jmj_type_gen.slf" />
+      <v32 vars=":map" target="f2d_tide-jmj_type_gen.slf" />
       <v33 vars="mapdiff(v31,v32)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v33,[4.E-3,2.E-3,3.E-4,3.E-4,2.E-3])" />

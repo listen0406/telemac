@@ -9,7 +9,7 @@ GEOMETRY FILE                      : geo_tide.slf
 ASCII DATABASE FOR TIDE            : bdd_tide-jmj.txt
 TIDAL MODEL FILE                   : tid_tide-jmj.slf
 HARMONIC CONSTANTS FILE            : har_tide-jmj.txt
-RESULTS FILE                       : t2d_tide-jmj_type_gen.slf
+RESULTS FILE                       : r2d_tide-jmj_type_gen.slf
 /
 /----------------------------------------------------------------------/
 /                       GENERAL OPTIONS
