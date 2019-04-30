@@ -143,10 +143,10 @@
 ! OUTPUTS THE AMPLITUDES AND PHASES AT EACH POINT OF INTEREST
 !
       IF(LT.EQ.NIT) THEN
-         CALL GET_FREE_ID(ID)
-         WRITE(LU,*) 'my ID ==',ID
-         OPEN(UNIT=ID,FILE="../PHASE_AMPLITUDES.txt",FORM='FORMATTED',
-     &        IOSTAT=IERR)
+        CALL GET_FREE_ID(ID)
+        WRITE(LU,*) 'my ID ==',ID
+        OPEN(UNIT=ID,FILE="../PHASE_AMPLITUDES.txt",FORM='FORMATTED',
+     &       IOSTAT=IERR)
         DO I = 1, NPERIAF
           IF(NPTS.GT.0) THEN
             WRITE(LU,*) ' '

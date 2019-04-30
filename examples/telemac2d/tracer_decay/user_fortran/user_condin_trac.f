@@ -42,8 +42,8 @@
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
           CALL OS('X=0     ', X=T%ADR(ITRAC)%P)
-          DO I =1,NPOIN
-            IF(MESH%X%R(I).LT.5.D0) THEN
+          DO I=1,NPOIN
+            IF(X(I).LT.5.D0) THEN
               T%ADR(ITRAC)%P%R(I) = 30.D0
             ENDIF
           ENDDO

@@ -93,17 +93,17 @@
       DO ITRAC=1,NTRAC
         MINIMORUM(ITRAC)=P_DMIN(MINIMORUM(ITRAC))
         MINIM(ITRAC)=P_DMIN(MINIM(ITRAC))
-        PRINT*,
+        WRITE(LU,*)
      &  NAMETRAC(ITRAC),' MINIMORUM=',MINIMORUM(ITRAC),' EN ',I1(ITRAC)
-        PRINT*,
+        WRITE(LU,*)
      &  NAMETRAC(ITRAC),' MINIM=',MINIM(ITRAC),' EN ',I1(ITRAC)
       ENDDO
       DO ITRAC=1,NTRAC
         MAXIMORUM(ITRAC)=P_DMAX(MAXIMORUM(ITRAC))
         MAXIM(ITRAC)=P_DMAX(MAXIM(ITRAC))
-        PRINT*,
+        WRITE(LU,*)
      &  NAMETRAC(ITRAC),' MAXIMORUM=',MAXIMORUM(ITRAC),' EN ',I2(ITRAC)
-        PRINT*,
+        WRITE(LU,*)
      &  NAMETRAC(ITRAC),' MAXIM=',MAXIM(ITRAC),' EN ',I2(ITRAC)
       ENDDO
 !     COMPUTING THE MEAN DEVIATION
@@ -122,7 +122,8 @@
           C=P_DSUM(C)
         ENDIF
         C=C/AREA
-        PRINT*,NAMETRAC(ITRAC),' 10**3 STANDARD DEVIATION=',1.D3*SQRT(C)
+        WRITE(LU,*)
+     &  NAMETRAC(ITRAC),' 10**3 STANDARD DEVIATION=',1.D3*SQRT(C)
       ENDDO
 !
 !-----------------------------------------------------------------------

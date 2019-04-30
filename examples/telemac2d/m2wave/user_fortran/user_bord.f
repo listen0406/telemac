@@ -98,8 +98,7 @@
 !
       DOUBLE PRECISION PI,AN,ARG,T,W
 !
-      INTEGER NBORL(77),NPTFRL,I,KK
-      INTEGER :: ID, K
+      INTEGER NBORL(77),NPTFRL,I,KK,ID,K
 !
 !  TABLEAUX DE DONNEES TEMPORELLES
 !
@@ -111,40 +110,40 @@
 !  PAR INTERPOLATION SUR CHAQUE POINT FRONTIERE
 !
       PI = 3.141592653589793D0
-      NPTFRL=77
+      NPTFRL = 77
       IF(LT.EQ.0) THEN
         DO K = 1, NPTFR
           HBOR(K) = 1.D0
         ENDDO
       ENDIF
-      IF(TEMPS.EQ.150.) THEN
+      IF(TEMPS.EQ.150.D0) THEN
         ID = T2D_FILES(T2DFO1)%LU
         REWIND ID
         DO K= 1, NPTFRL
           READ(ID,*) I,HB(K),PHASEB(K),HC(K),PHASEC(K)
-          PHASEB(K)=PI/180.D0*PHASEB(K)
-          PHASEC(K)=PI/180.D0*PHASEC(K)
-          NBORL(K)=I
+          PHASEB(K) = PI/180.D0*PHASEB(K)
+          PHASEC(K) = PI/180.D0*PHASEC(K)
+          NBORL(K) = I
         ENDDO
       ENDIF
 !
-      T=44714.D0
-      W=2*PI/T
+      T = 44714.D0
+      W = 2.D0*PI/T
 !
       DO K= 1 , NPTFRL
-        ARG = MOD (W*TEMPS - PHASEB(K),2*PI)
+        ARG = MOD (W*TEMPS - PHASEB(K),2.D0*PI)
         AN  = HB(K) * COS(ARG)
-        ARG = MOD (2*W*TEMPS - PHASEC(K),2*PI)
+        ARG = MOD (2.D0*W*TEMPS - PHASEC(K),2.D0*PI)
         AN  = AN + HC(K) * COS(ARG)
-        IF (TEMPS.LT.2500.D0) AN=AN*0.0004D0*TEMPS
+        IF (TEMPS.LT.2500.D0) AN = AN*0.0004D0*TEMPS
         IF(NCSIZE.GT.0) THEN
           DO KK=1,NPTFR
             IF(BOUNDARY_COLOUR%I(KK).EQ.NBORL(K)) THEN
-              HBOR(KK)=AN-ZF(NBOR(KK))
+              HBOR(KK) = AN-ZF(NBOR(KK))
             ENDIF
           ENDDO
         ELSE
-          HBOR(NBORL(K))=AN-ZF(NBOR(NBORL(K)))
+          HBOR(NBORL(K)) = AN-ZF(NBOR(NBORL(K)))
         ENDIF
       ENDDO
 !

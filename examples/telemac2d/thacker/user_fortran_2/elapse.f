@@ -118,13 +118,12 @@
       WRITE(LU,*)   '                  ',INT(TT),' SECONDS'
 
       IF(IPID.EQ.0) THEN
-         NRFO = T2D_FILES(T2DRFO)%LU
-         OPEN(NRFO,FILE=T2D_FILES(T2DRFO)%TELNAME,POSITION="APPEND")
-         WRITE(NRFO,*)
-         WRITE(NRFO,*)'ELAPSE TIME :',NDAY,' J',HOURS,' H',MINUTES,
-     &        ' M',INT(TT),' S'
-         CLOSE(NRFO)
-!
+        NRFO = T2D_FILES(T2DRFO)%LU
+        OPEN(NRFO,FILE=T2D_FILES(T2DRFO)%TELNAME,POSITION="APPEND")
+        WRITE(NRFO,*)
+        WRITE(NRFO,*)'ELAPSE TIME :',NDAY,' J',HOURS,' H',MINUTES,
+     &               ' M',INT(TT),' S'
+        CLOSE(NRFO)
       ENDIF
 !
 !---------------------------------------------------------------------
