@@ -30,7 +30,6 @@
 /                      ENVIRONNEMENT INFORMATIQUE
 /----------------------------------------------------------------------
 /
-FORTRAN FILE                    : 'user_fortran-v1p0'
 BOUNDARY CONDITIONS FILE        : geo_flotteurs.cli
 GEOMETRY FILE                   : geo_flotteurs.slf
 LIQUID BOUNDARIES FILE          : t2d_flotteurs.lqd
