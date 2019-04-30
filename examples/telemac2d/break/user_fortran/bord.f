@@ -108,7 +108,7 @@
       USE INTERFACE_TELEMAC2D, EX_BORD => BORD
       USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
      &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
-     &                                  TIDALTYPE
+     &                                  TIDALTYPE,GRAV
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
@@ -186,7 +186,7 @@
 !
 !-----------------------------------------------------------------------
       AMP = 0.001D0
-      PERIOD = 1000.D0 / SQRT(9.81D0)
+      PERIOD = 1000.D0 / SQRT(GRAV)
       PI = 4.D0*ATAN(1.D0)
       OMEGA = 2.D0*PI/PERIOD
       DEP = 1.D0
@@ -216,13 +216,13 @@
             IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
 !           Z = SL(IFRLIQ,N)
             Z = AMP * SIN(OMEGA*TEMPS)
-            VNORMPRED = -SQRT(9.81D0/DEP) * AMP * SIN(OMEGA*TEMPS)
+            VNORMPRED = -SQRT(GRAV/DEP) * AMP * SIN(OMEGA*TEMPS)
 
             VNORM = U%R(NBOR(K)) * XNEBOR(K)
      &            + V%R(NBOR(K)) * YNEBOR(K)
 
             IF (TEMPS.GT.1800.D0) THEN
-              RAD = (VNORM-VNORMPRED)*SQRT(H%R(NBOR(K))/9.81D0)
+              RAD = (VNORM-VNORMPRED)*SQRT(H%R(NBOR(K))/GRAV)
             ELSE
               RAD = 0.D0
             ENDIF

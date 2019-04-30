@@ -34,8 +34,8 @@
       IF(AT.LE.7200.D0 .AND. LT.GT.1) THEN
         DO N=1,NPOIN
 !         DRY LAND EXCLUDED (TO AVOID RANDOM TIMES)
-          MAXZ%R(N)=0.D0
-          IF(SORLEO(28).OR.SORIMP(28)) TMAXZ%R(N)=AT
+          MAXZ%R(N) = 0.D0
+          IF(SORLEO(28).OR.SORIMP(28)) TMAXZ%R(N) = AT
         ENDDO
       ENDIF
 !

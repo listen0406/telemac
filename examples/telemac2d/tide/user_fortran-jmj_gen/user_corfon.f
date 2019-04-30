@@ -32,7 +32,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!
 !  SUPPRESS TIDAL FLATS ON MARITIME BOUNDARIES
 !  PARAMETERS FIRST AND LAST THAT MAY BE CHANGED!!!
       FIRST = 250
