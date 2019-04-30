@@ -41,9 +41,6 @@
       LCANAL = 500.D0
 
       CALL EXACTE(H%R,X,Y,NPOIN,ZF%R)
-      DO I = 1,NPOIN
-        PRIVE%ADR(1)%P%R(I) = H%R(I)
-      ENDDO
 !
 !-----------------------------------------------------------------------
 !
