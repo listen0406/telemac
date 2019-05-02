@@ -1,28 +1,33 @@
 r"""@author Sebastien E. Bourban
 
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
-# ~~> dependencies towards standard python
-import numpy as np
-# ~~> dependencies towards other modules
-# ~~> dependencies towards other modules
 from pretel.scan_selafin import ScanSelafin
+import numpy as np
 
 class ScanSpectral(ScanSelafin):
+    """
+    Dump of spectrum file information
+    """
 
     def print_header(self):
+        """
+        Printing header info
+        """
         ScanSelafin.print_header(self)
         ndir = self.slf.npoin3-self.slf.nelem3
-        nfreq = self.slf.npoin3/ndir
+        nfreq = self.slf.npoin3//ndir
         print("FREQUENCIES "+str(nfreq)+" / min: [ "+str(self.slf.meshy[0])+\
                 "]  / max: [ "+str(self.slf.meshy[self.slf.npoin3-ndir])+"]")
         print(' '.join([repr(i) for i in self.slf.meshy[0::ndir]]))
         print("DIRECTIONS  "+str(ndir)+" / angle: "+str(360./ndir))
 
     def print_core(self, na):
+        """
+        Print variable information
+        """
         npoin3 = self.slf.npoin3
         nelem3 = self.slf.nelem3
         for v in range(self.slf.nbv1):
@@ -36,7 +41,7 @@ class ScanSpectral(ScanSelafin):
                                     -na+np.floor(np.log10(abs(np.max(varsor)))))
                 print('\nFACTOR '+ str(accuracy))
                 spes = np.reshape(np.array((varsor/accuracy), dtype=np.int),
-                                  (npoin3/(npoin3-nelem3), -1)) # by frequency
+                                  (npoin3//(npoin3-nelem3), -1)) # by frequency
                 for spe in spes:
                     print(' '.join([repr(i).rjust(na+1) for i in spe]))
                 print('\n')
@@ -51,8 +56,7 @@ class ScanSpectral(ScanSelafin):
                                     -na+np.floor(np.log10(abs(np.max(varsor)))))
                 print('\nFACTOR '+ str(accuracy))
                 spes = np.reshape(np.array((varsor/accuracy), dtype=np.int),
-                                  (npoin3/(npoin3-nelem3), -1)) # by frequency
+                                  (npoin3//(npoin3-nelem3), -1)) # by frequency
                 for spe in spes:
                     print(' '.join([repr(i).rjust(na+1) for i in spe]))
                 print('\n')
-
