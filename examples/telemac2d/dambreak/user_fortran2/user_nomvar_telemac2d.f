@@ -44,11 +44,11 @@
 !
 !-----------------------------------------------------------------------
 !
-      TEXTE (23) = 'EXACT HEIGHT    M               '
-      TEXTE (24) = 'EXACT VELOCITY  M/S             '
+      TEXTE(23) = 'EXACT HEIGHT    M               '
+      TEXTE(24) = 'EXACT VELOCITY  M/S             '
 
-      TEXTPR (23) = 'EXACT HEIGHT    M               '
-      TEXTPR (24) = 'EXACT VELOCITY  M/S             '
+      TEXTPR(23) = 'EXACT HEIGHT    M               '
+      TEXTPR(24) = 'EXACT VELOCITY  M/S             '
 !
 !-----------------------------------------------------------------------
 !
