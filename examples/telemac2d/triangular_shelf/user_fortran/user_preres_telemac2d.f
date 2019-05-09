@@ -28,13 +28,13 @@
 !
 ! COMPUTES THE ANALYTICAL SOLUTION (OF WHAT ?)
 !
-      PI = 3.141592653589D0
+      PI = 4.D0*ATAN(1.D0)
       PER = 0.5D0
       A = 0.39D0
 !
       IF((LEO.AND.SORLEO(23)).OR.(IMP.AND.SORIMP(23))) THEN
         DO N = 1,NPOIN
-          PHI = X(N)/SQRT(9.81D0*10.D0)
+          PHI = X(N)/SQRT(GRAV*10.D0)
           B = (2.D0*PI*(AT-PHI))/PER
           IF (AT.LE.PHI) THEN
             PRIVE%ADR(1)%P%R(N) = 10.D0

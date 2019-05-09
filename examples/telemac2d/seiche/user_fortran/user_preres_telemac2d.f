@@ -35,7 +35,7 @@
         DO I=1,NPOIN
           ARG1 = COEF-(X(I)-8.D0)/2.D0/MAX(AT,DT)
           PRIVE%ADR(1)%P%R(I) = MAX(0.D0,ARG1)
-          PRIVE%ADR(1)%P%R(I) = 4.D0*PRIVE%ADR(1)%P%R(I)**2/9.D0/9.81D0
+          PRIVE%ADR(1)%P%R(I) = 4.D0*PRIVE%ADR(1)%P%R(I)**2/9.D0/GRAV
           PRIVE%ADR(1)%P%R(I) = MIN(4.D0,PRIVE%ADR(1)%P%R(I))
         ENDDO
       ENDIF
