@@ -31,6 +31,7 @@
 !**********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
 !
       INTEGER I,NPOIN
@@ -50,7 +51,7 @@
 ! DEBIT ET HAUTEUR AU POINT CRITIQUE
 !
       Q = 4.429446918D0
-      HCRIT =  (Q**2/9.81D0 )**(1.D0/3.D0)
+      HCRIT = (Q**2/GRAV)**(1.D0/3.D0)
 !     CHARGE DE L'ECOULEMENT
       H0 = 2.05D0
 !
@@ -58,14 +59,14 @@
 !
       A(1) = 1.D0
       A(3) = 0.D0
-      A(4) = Q**2/2.D0/9.81D0
+      A(4) = Q**2/2.D0/GRAV
       DO I=1,NPOIN
 !
-      A(2) = ZF(I)-H0
+        A(2) = ZF(I)-H0
 !
-!     ON PREND LA PLUS GRANDE SOLUTION REELLE
-      H(I) = 2.01D0
-      CALL ZBRENT(FC1,1.D-4,HCRIT,H(I),100)
+!       ON PREND LA PLUS GRANDE SOLUTION REELLE
+        H(I) = 2.01D0
+        CALL ZBRENT(FC1,1.D-4,HCRIT,H(I),100)
 !
       ENDDO
 !
@@ -79,4 +80,3 @@
 !
       RETURN
       END
-

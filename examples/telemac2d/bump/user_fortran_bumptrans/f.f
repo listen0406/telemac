@@ -25,6 +25,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
 !
       DOUBLE PRECISION PRAD(*),G,ANUM,DENO,QFIXG,ST,Z,YCRIT,Y
@@ -41,14 +42,13 @@
 !     DE LA PENTE SUR UN POINT PROCHE
 !
       IF(ABS(Z-YCRIT).LT.1.D-5) THEN
-        Y=Z+0.001D0
+        Y = Z+0.001D0
       ELSE
-        Y=Z
+        Y = Z
       ENDIF
 !
-      G = 9.81D0
-      ANUM = PRAD(MAILLE) - (QFIXG**2/(ST**2*Y**(10.D0/3.D0)))
-      DENO = 1.D0 - (QFIXG**2/(G*Y**3))
+      ANUM = PRAD(MAILLE) - QFIXG**2/(ST**2*Y**(10.D0/3.D0))
+      DENO = 1.D0 - QFIXG**2/(GRAV*Y**3)
 !     IF (ABS(DENO).LT.1.D-6) DENO = SIGN(1.D-6,DENO)
 !
       F = ANUM/DENO
@@ -57,4 +57,3 @@
 !
       RETURN
       END
-

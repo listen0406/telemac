@@ -31,6 +31,7 @@
 !**********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
 !
       INTEGER I,NPOIN
@@ -48,13 +49,13 @@
 ! DEBIT ET HAUTEUR AU POINT CRITIQUE
 !
       Q = 0.3D0
-      H0 = ( Q**2/9.81D0 )**(1.D0/3.D0)
+      H0 = (Q**2/GRAV)**(1.D0/3.D0)
 !
 ! EQUATION A RESOUDRE : A(1)*H**3 + A(2)*H**2 + A(3)*H + A(4)
 !
       A(1) = 1.D0
       A(3) = 0.D0
-      A(4) = H0**3.D0/2.D0
+      A(4) = H0**3/2.D0
       DO I=1,NPOIN
 !
         A(2) = ZF(I)-3.D0*H0/2.D0
@@ -84,4 +85,3 @@
 !
       RETURN
       END
-

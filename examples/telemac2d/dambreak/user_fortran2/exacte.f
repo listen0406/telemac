@@ -42,11 +42,12 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
       
       INTEGER NPOIN
 !     
-      DOUBLE PRECISION T,G,YG,YD,CG,CD,FC1,H(NPOIN),X(NPOIN),V(NPOIN)
+      DOUBLE PRECISION T,YG,YD,CG,CD,FC1,H(NPOIN),X(NPOIN),V(NPOIN)
 !      ,H(21,81),X(21,81),V(21,81)
       DOUBLE PRECISION EPS,BG,BD,WR,URG,YRG,XC,XD,XE,XCOUR,CRG
 !
@@ -63,15 +64,14 @@
 !      IM=21
 !      JM=81
 !
-      G=9.81D0
-      CG = SQRT(G*YG)
-      CD = SQRT(G*YD)
+      CG = SQRT(GRAV*YG)
+      CD = SQRT(GRAV*YD)
 !
 !     VITESSE URG ET TIRANT D EAU YRG A GAUCHE DU RESSAUT:
 !
-      EPS    = 1.0D-8
-      BG     = CG
-      BD     = CD
+      EPS   = 1.D-8
+      BG    = CG
+      BD    = CD
       ITMAX = 100
 !
       CALL ZBRENT(FC1,EPS,BG,BD,ITMAX)
@@ -79,7 +79,7 @@
       CRG = BD
       WR  = (CRG/CD)*SQRT( (CRG**2+CD**2)/2.D0 )
       URG = WR-(CD/CRG)*SQRT( (CRG**2+CD**2)/2.D0  )
-      YRG = CRG**2/G
+      YRG = CRG**2/GRAV
 !
 !     ---------------------------
 !     |VIII) VALEURS THEORIQUES |
@@ -94,7 +94,7 @@
 !          A ET B LES LIMITES DU DOMAINE D'ETUDE
 !          A GAUCHE DE C , EAU IMMOBILE DE COTE YG
 !          ENTRE C ET D , ONDE DE DETENTE
-!          ENTRE D ET E, EAU A VITESSE URG DE COTE (CRG**2)/G
+!          ENTRE D ET E, EAU A VITESSE URG DE COTE (CRG**2)/GRAV
 !          A DROITE DE E , EAU IMMOBILE DE COTE YD
 !
 !     ABSCISSES DES POINTS C , D ET E
@@ -110,16 +110,16 @@
         IF (XCOUR.LE.XC) THEN
 !
 !         EN XCOUR LE NIVEAU EST DE YG
-          H(NOEUD)         = YG
-          V(NOEUD)         = 0.
+          H(NOEUD) = YG
+          V(NOEUD) = 0.D0
           CYCLE
         ENDIF
 !
         IF (XCOUR.LE.XD) THEN
 !
 !         EN XCOUR POINT DE L'ONDE DE DETENTE
-          H(NOEUD) =   ((2./3.*CG-((XCOUR-8)/(3.* T)))**2)/G
-          V(NOEUD) = 2.*(CG - SQRT(G*H(NOEUD)))
+          H(NOEUD) = ((2./3.*CG-(XCOUR-8)/(3.*T))**2)/GRAV
+          V(NOEUD) = 2.*(CG - SQRT(GRAV*H(NOEUD)))
           CYCLE
         ENDIF
 !
@@ -148,4 +148,3 @@
 !
       RETURN
       END
-

@@ -29,6 +29,7 @@
 !**********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
 !
       INTEGER I,J,NPOIN
@@ -66,7 +67,7 @@
 !
 ! CRITICAL WATER DEPTH
 !
-      YC=(Q**2/9.81D0)**UNT
+      YC=(Q**2/GRAV)**UNT
 !
 ! WATER DEPTH FOR UNIFORM REGIME
 !
