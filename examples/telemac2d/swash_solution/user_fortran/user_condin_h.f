@@ -33,12 +33,13 @@
 !
 !-----------------------------------------------------------------------
 !
+      WD = 0.05D0
+!
       DO I=1,NPOIN
         IF(X(I).GT.6.D0) THEN
           H%R(I) = 0.D0
         ELSE
-          WD = 0.05D0
-          H%R(I) = ((1.D0/20.D0)*X(I)+(WD/COS(ATAN(WD))))
+          H%R(I) = X(I)/20.D0+WD/COS(ATAN(WD))
         ENDIF
       ENDDO
 !
