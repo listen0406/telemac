@@ -27,7 +27,7 @@ def main():
     #  Mascaret files & import
     files_name = ['sarap.xcas', 'geometrie', 'hydrogramme.loi',
                   'limnigramme.loi', 'mascaret0.lis', 'mascaret0.opt']
-    files_type = ['xcas', 'geo', 'loi', 'loi', 'lis', 'res']
+    files_type = ['xcas', 'geo', 'loi', 'loi', 'listing', 'res']
     study_files = [files_name, files_type]
     masc.import_model(study_files[0], study_files[1])
 

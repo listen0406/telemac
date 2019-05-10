@@ -29,6 +29,7 @@
         CHARACTER(LEN=8) :: FFORMAT = 'SERAFIN '
         CHARACTER(LEN=9) :: TEL_MODULE
         CHARACTER(LEN=T2D_VAR_LEN) :: VARNAME
+        CHARACTER(LEN=200) :: DUMMY_MESSAGE
         INTEGER NPLAN
         INTEGER PARALLEL
         INTEGER RANK,NCSIZE,PMETHOD,COMM
@@ -115,6 +116,7 @@
      &                              .FALSE.,.FALSE.,I)
           CALL GET_DATA_VAR_LIST2(GEO_FILE,I,1,(/''/),(/''/),I)
           CALL EXAMPLE_CPL_T2D_SIS()
+          CALL GET_ERROR_MESSAGE(DUMMY_MESSAGE)
         ENDIF
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         CONTAINS

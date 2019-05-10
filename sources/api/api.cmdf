@@ -802,6 +802,7 @@ files: hash_table.f
   set_bnd.f
   transfer_group_part_info.f
   get_data_var_list2.f
+  get_error_message.f
 
 [khione]
 path: <root>|sources|khione

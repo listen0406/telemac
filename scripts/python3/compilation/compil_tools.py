@@ -846,6 +846,7 @@ def generate_api():
     src_list.append("set_header.f")
     src_list.append("add_data.f")
     src_list.append("transfer_group_info.f")
+    src_list.append("get_error_message.f")
     src_dir = path.join(cfg['root'], 'sources', 'utils', 'hermes')
     source_hermes = copy_src_api(api_dir, src_list, src_dir)
 
@@ -900,7 +901,7 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     cmd = '{f2py_name} --quiet -c {pyf_file} --fcompiler={fcompiler} '\
           '{compile_cmd} --opt="{f2py_opt}" -I{include} {ld_flags} ' \
         .format(f2py_name=f2py_name,
-                pyf_file=path.basename(pyf_file),
+                pyf_file=pyf_file,
                 fcompiler=fcompiler,
                 compile_cmd=compile_cmd,
                 include=path.join(api_dir, 'include'),

@@ -247,7 +247,7 @@ class Mascaret(object):
 
         @param str hydro_file: '.lig' Mascaret file
         """
-        init_file_name_c = (ctypes.c_char_p)(*[hydro_file])
+        init_file_name_c = (ctypes.c_char_p)(hydro_file.encode("utf-8"))
         self.logger.debug('Initializing MASCARET from .lig ...')
         self.error = self.libmascaret.C_INIT_ETAT_MASCARET(
             self.id_masc, init_file_name_c, self.iprint)

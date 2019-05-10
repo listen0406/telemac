@@ -8,7 +8,7 @@
 # ~~> dependencies towards standard python
 import sys
 import time
-from os import path
+from os import path, walk
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
 from utils.messages import Messages, svn_banner
@@ -16,6 +16,7 @@ from utils.files import check_sym_link
 from utils.exceptions import TelemacException
 from vvytel.report_class import Report
 from vvytel.parser_xml import run_xml
+from vvytel.run_notebook import run_notebook
 from config import update_config, CFGS
 from runcode import add_runcode_argument
 
@@ -86,6 +87,38 @@ def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
                 }})
         else:
             raise exc
+
+def run_validation_notebooks(root, bypass, timeout, update, xcpts):
+    """
+    Run validation of all the notebooks
+
+    @param root (string) Path to the root of TELEMAC-MASCARET
+    @param bypass (boolean) If True exception are bypassed
+    @param timeout (int) Timeout of the notebook (time after which it will stop
+    if still running)
+    @param update (boolean) If update is true the result of the run will be
+    written in the notebook
+    @param xcpts (Message) Error handler
+    """
+    # Run notebook validation
+    for dirpath, _, ffiles in walk(path.join(root, 'notebooks')):
+        for ffile in ffiles:
+            # Skipping jupyter temporary folders
+            if '.ipynb' in dirpath:
+                continue
+            # If we have a notebook
+            if '.ipynb' in ffile:
+                print(' ~> Running notebook '+ffile+' in '+dirpath)
+                try:
+                    run_notebook(path.join(dirpath, ffile), timeout,
+                                 update_nb=update)
+                except Exception as exc:
+                    if bypass:
+                        # TODO: Update report differently
+                        xcpts.add_messages([{'name':ffile,
+                                             'msg':str(exc)}])
+                    else:
+                        raise exc
 
 def set_parser():
     """
@@ -162,6 +195,22 @@ which means that, for instance:
          "specify tags (; separated) to run (if an xml file contains the tag"
          " 'tag' it will be run '-tag' will do the opposite), "\
          "default is all of them")
+    # Options for notebook
+    parser.add_argument(
+        "--notebook",
+        dest="notebook",
+        action="store_true", default=False,
+        help="Run validation of notebook")
+    parser.add_argument(
+        "--notebook-timeout",
+        dest="nb_timeout", type=int, default=60000,
+        help="Time after whihc the notebook will be killed if still running")
+    parser.add_argument(
+        "--notebook-update",
+        dest="nb_update",
+        action="store_true", default=False,
+        help="Update notebook file with the runned one")
+
     parser.add_argument("args", metavar='xml file(s)', nargs='*')
     options = parser.parse_args()
 
@@ -259,82 +308,99 @@ def main():
     reports = Report(options.report_name)
 
     if options.args != []:
-        # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-        # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
-        print('\n\nScanning XML files and configurations\n' + '~' * 72 + '\n')
-        xmls = {}
-        for cfgname in CFGS.configs:
-            cfg = config_corrections(options, cfgname)
+        # Notebook validation
+        if options.notebook:
+            for nb_file in options.args:
+                print('\n\nFocused validation on ' \
+                       + nb_file + '\n' + '~' * 72 + '\n')
+                run_notebook(nb_file, options.nb_timeout, options.nb_update)
+        # Xml validation
+        else:
+            # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+            # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
+            print('\n\nScanning XML files and configurations\n'+'~'*72+'\n')
+            xmls = {}
+            for cfgname in CFGS.configs:
+                cfg = config_corrections(options, cfgname)
 
-            for xml_file in options.args:
-                abs_xml_file = path.abspath(xml_file)
-                if not path.isfile(abs_xml_file):
-                    raise TelemacException(\
-                            '\nNot able to find your XML file: {}\n'
-                            ' ... maybe something wrong with '
-                            'your command line'.format(abs_xml_file))
-                if not abs_xml_file in xmls:
-                    xmls[abs_xml_file] = {}
-                xmls[abs_xml_file][cfgname] = {'cfg': cfg, 'options': options}
+                for xml_file in options.args:
+                    abs_xml_file = path.abspath(xml_file)
+                    if not path.isfile(abs_xml_file):
+                        raise TelemacException(\
+                                '\nNot able to find your XML file: {}\n'
+                                ' ... maybe something wrong with '
+                                'your command line'.format(abs_xml_file))
+                    if not abs_xml_file in xmls:
+                        xmls[abs_xml_file] = {}
+                    xmls[abs_xml_file][cfgname] = \
+                            {'cfg': cfg, 'options': options}
 
-        # ~ Running the XML commands
-        for xml_file, xml in xmls.items():
-            print('\n\nFocused validation on ' \
-                   + xml_file + '\n' + '~' * 72 + '\n')
-            run_validation(xml_file, xml, options.report_name, root, version,
-                           reports, xcpts, options.bypass, options.run_only)
-            # Check if the validation crashed
-            if xcpts.not_empty() and not options.bypass:
-                break
+            # ~ Running the XML commands
+            for xml_file, xml in xmls.items():
+                print('\n\nFocused validation on ' \
+                       + xml_file + '\n' + '~' * 72 + '\n')
+                run_validation(xml_file, xml, options.report_name, root,
+                               version, reports, xcpts, options.bypass,
+                               options.run_only)
+                # Check if the validation crashed
+                if xcpts.not_empty() and not options.bypass:
+                    break
     else:
-        # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-        # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
-        print('\n\nScanning XML files and configurations\n' + '~' * 72 + '\n')
-        xmls = {}
-        nxmls = 0
-        for cfgname in CFGS.configs:
-            cfg = config_corrections(options, cfgname)
-            # Loop on modules (i.e first layer of folder: examples/*)
-            for code_name in cfg['VALIDATION']:
-                xml_keys = cfg['VALIDATION'][code_name]
-                if not code_name in xmls:
-                    xmls[code_name] = {}
-                # Loop on examples folder
-                # (i.e. second layer of folder examples/code_name/*)
-                for key in xml_keys:
-                    if key != 'path':
-                        if not key in xmls[code_name]:
-                            xmls[code_name][key] = {}
-                        xml_dir = path.join(xml_keys['path'], key)
-                        # Loop on xml in folder (examples/code_name/key/*.xml)
-                        for xml_file in xml_keys[key]:
-                            xml_path = path.join(xml_dir, xml_file)
-                            if not xml_path in xmls[code_name][key]:
-                                xmls[code_name][key][xml_path] = {}
-                            nxmls += 1
-                            xmls[code_name][key][xml_path][cfgname] = \
-                                {'cfg': cfg, 'options': options}
-        nxmls = nxmls // len(CFGS.configs)
+        if options.notebook:
+            print('\n\nScanning XML files and configurations\n'+'~'*72+'\n')
+            run_validation_notebooks(root, options.bypass, options.nb_timeout,
+                                     options.nb_update, xcpts)
 
-        # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-        # ~~~~ Running the XML commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        print('\n\nLooping through all XML files ...\n' + '~' * 72 + '\n')
-        ixmls = 0
-        for code_name in sorted(xmls):
-            for key in sorted(xmls[code_name]):
-                for xml_file in sorted(xmls[code_name][key]):
-                    ixmls += 1
-                    print('\n\nValidation < {}/{} > of {} of module {}'\
-                          .format(ixmls, nxmls, key, code_name))
-                    print('     XML file: ' + xml_file + '\n' + '~' * 72)
+        else:
+            # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+            # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
+            print('\n\nScanning XML files and configurations\n'+'~'*72+'\n')
+            xmls = {}
+            nxmls = 0
+            for cfgname in CFGS.configs:
+                cfg = config_corrections(options, cfgname)
+                # Loop on modules (i.e first layer of folder: examples/*)
+                for code_name in cfg['VALIDATION']:
+                    xml_keys = cfg['VALIDATION'][code_name]
+                    if not code_name in xmls:
+                        xmls[code_name] = {}
+                    # Loop on examples folder
+                    # (i.e. second layer of folder examples/code_name/*)
+                    for key in xml_keys:
+                        if key != 'path':
+                            if not key in xmls[code_name]:
+                                xmls[code_name][key] = {}
+                            xml_dir = path.join(xml_keys['path'], key)
+                            # Loop on xml in folder
+                            # (examples/code_name/key/*.xml)
+                            for xml_file in xml_keys[key]:
+                                xml_path = path.join(xml_dir, xml_file)
+                                if not xml_path in xmls[code_name][key]:
+                                    xmls[code_name][key][xml_path] = {}
+                                nxmls += 1
+                                xmls[code_name][key][xml_path][cfgname] = \
+                                    {'cfg': cfg, 'options': options}
+            nxmls = nxmls // len(CFGS.configs)
 
-                    xml = xmls[code_name][key][xml_file]
-                    run_validation(path.realpath(xml_file), xml,
-                                   options.report_name, root, version,
-                                   reports, xcpts, options.bypass,
-                                   options.run_only)
-                    if xcpts.not_empty() and not options.bypass:
-                        break
+            # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+            # ~~~~ Running the XML commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            print('\n\nLooping through all XML files ...\n' + '~' * 72 + '\n')
+            ixmls = 0
+            for code_name in sorted(xmls):
+                for key in sorted(xmls[code_name]):
+                    for xml_file in sorted(xmls[code_name][key]):
+                        ixmls += 1
+                        print('\n\nValidation < {}/{} > of {} of module {}'\
+                              .format(ixmls, nxmls, key, code_name))
+                        print('     XML file: ' + xml_file + '\n' + '~' * 72)
+
+                        xml = xmls[code_name][key][xml_file]
+                        run_validation(path.realpath(xml_file), xml,
+                                       options.report_name, root, version,
+                                       reports, xcpts, options.bypass,
+                                       options.run_only)
+                        if xcpts.not_empty() and not options.bypass:
+                            break
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Writes the Validation Report in a CSV file ~~~~~~~~~~~~~~~~~~~~

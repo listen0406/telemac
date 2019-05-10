@@ -3,14 +3,14 @@ r"""@author TELEMAC-MASCARET Consortium
 """
 from __future__ import print_function
 import numpy as np
-from formats.parser_csv import CSV
+from data_manip.extraction.parser_csv import CSV
 from postel.parser_output import OutputFileData
 from pretel.meshes import xys_locate_mesh
 from postel.mycast import get_kdtree, get_mpl_tri, split_quad_to_triangle
 from postel.mycast import what_vars_slf, what_time_slf, what_sample
 from postel.cast_telemac_file import CastTelemacFile
 from optparse import Values
-from formats.parser_selafin import get_value_polyline
+from data_manip.extraction.parser_selafin import get_value_polyline
 from utils.exceptions import TelemacException
 
 class Caster():

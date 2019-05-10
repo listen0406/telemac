@@ -3,7 +3,7 @@ r"""@author TELEMAC-MASCARET Consortium
       @brief
 """
 from __future__ import print_function
-from formats.selafin import Selafin
+from data_manip.formats.selafin import Selafin
 from postel.caster import Caster
 from utils.exceptions import TelemacException
 

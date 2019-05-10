@@ -345,7 +345,7 @@ class SrfObj:
 
 if __name__ == "__main__":
    nsicla = 5
-   
+
    mySrf = SrfObj('sis_WC2003.slf')
 #   print(mySrf.varName)
    cpt = 0
@@ -361,7 +361,7 @@ if __name__ == "__main__":
    var_QSi = []
    for i in range(0,nsicla):
       cpt = 0
-      var_QSi.append(-1)     
+      var_QSi.append(-1)
    # Variable index containing QS info
       for word in mySrf.varName:
          if 'QS CLASS '+str(i+1)+' ' in word:
@@ -380,7 +380,7 @@ if __name__ == "__main__":
       mean_QS = mean_QS/mySrf.npoin
       QS_lin = mean_QS#*1000.0*1000.0*2.65#/0.6*0.6
       print("qb tot =\t" + str(QS_lin) + "\t[m2/s]")
-      for i in range(0,nsicla):      
+      for i in range(0,nsicla):
          mean_QS = 0.0
          for j in range(mySrf.npoin):
             mean_QS += mySrf.get_value(ts,var_QSi[i],j) # Variable QSBL

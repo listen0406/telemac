@@ -50,7 +50,7 @@ from scipy.spatial import Delaunay
 from matplotlib.tri import Triangulation
 # ~~> dependencies towards other modules
 # ~~> dependencies towards other pytel/modules
-from formats.selafin import Selafin
+from data_manip.formats.selafin import Selafin
 from utils.progressbar import ProgressBar
 from utils.geometry import is_ccw, get_segment_intersection, \
                            get_barycentric_weights, is_inside_triangle, \

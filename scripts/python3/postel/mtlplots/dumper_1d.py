@@ -4,7 +4,7 @@ r"""@author TELEMAC-MASCARET Consortium
 """
 from __future__ import print_function
 from postel.caster import Caster
-from formats.parser_csv import CSV
+from data_manip.extraction.parser_csv import CSV
 from utils.exceptions import TelemacException
 
 class Dumper1D(Caster):

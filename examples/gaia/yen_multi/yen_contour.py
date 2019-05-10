@@ -23,7 +23,7 @@ import matplotlib.image as image
 #####    Dependencies towards other pytel/modules                     ##########
 ################################################################################
 
-from formats.selafin import Selafin as SELAFIN
+from data_manip.formats.selafin import Selafin
 
 __authors__ = "Rebekka Kopmann, Leopold Stadler"
 __maintainer__ = "Rebekka Kopmann"
@@ -50,7 +50,7 @@ def main(selafinfile):
    # See the paper of Yen et al. 1995
    #########################################################################
 
-    slf = SELAFIN(selafinfile)
+    slf = Selafin(selafinfile)
     mesh = np.array(slf.ikle3)
     meshx = slf.meshx
     meshy = slf.meshy

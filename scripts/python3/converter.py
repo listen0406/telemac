@@ -9,14 +9,14 @@
 # ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser
-from formats.convert_ecmwf import ecmwf2srf, ecmwf2srf_parser
-from formats.convert_gebco import gebco2srf, gebco2srf_parser
-from formats.convert_hycom import hycom2srf, hycom2srf_parser
-from formats.convert_kenue import kenue2shp, kenue2shp_parser
-from formats.generate_atm import generate_atm, generate_atm_parser
-from formats.convert_to_bnd import generate_bnd, generate_bnd_parser
-from formats.stbtel_converter import run_converter, stbtel_converter_parser
-from formats.stbtel_refine import run_refine, stbtel_refine_parser
+from data_manip.conversion.convert_ecmwf import ecmwf2srf, ecmwf2srf_parser
+from data_manip.conversion.convert_gebco import gebco2srf, gebco2srf_parser
+from data_manip.conversion.convert_hycom import hycom2srf, hycom2srf_parser
+from data_manip.conversion.convert_kenue import kenue2shp, kenue2shp_parser
+from pretel.generate_atm import generate_atm, generate_atm_parser
+from pretel.convert_to_bnd import generate_bnd, generate_bnd_parser
+from data_manip.conversion.stbtel_converter import run_converter, stbtel_converter_parser
+from pretel.stbtel_refine import run_refine, stbtel_refine_parser
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/

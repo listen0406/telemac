@@ -3,7 +3,6 @@ r"""@author TELEMAC-MASCARET Consortium
     @brief
             Functions to read Telemac result file
 """
-from __future__ import print_function
 import re
 from os import path, walk
 from fnmatch import fnmatch
@@ -19,7 +18,7 @@ def get_latest_output_files(input_file):
     # ~~> list all entries
     dir_path, _, filenames = next(walk(path.dirname(input_file)))
     # ~~> match expression
-    exnames = [] #[ path.basename(input_file) ]
+    exnames = [] # [ path.basename(input_file) ]
     for fout in filenames:
         if fnmatch(fout, path.basename(input_file)+'_*??h??min??s.sortie'):
             exnames.append(fout)
@@ -33,6 +32,7 @@ def get_latest_output_files(input_file):
             exnames.append(path.join(dir_path, fout))
     return exnames
 
+
 class OutputFileData(object):
     """
     @brief : Read and store data result file
@@ -41,9 +41,9 @@ class OutputFileData(object):
     def __init__(self, file_name=''):
         self.output = []
         if file_name != '':
-            self.output = self.get_file_content(file_name)
+            self.output = self._get_file_content(file_name)
 
-    def get_file_content(self, file_name):
+    def _get_file_content(self, file_name):
         """
         @brief : Get the content of the file
                  if file does not exist then system exit
@@ -51,20 +51,20 @@ class OutputFileData(object):
         """
         if not path.exists(file_name):
             raise TelemacException(\
-                    '... could not find your CSV file: '
+                    '... could not find your .sortie file: '
                     '{}'.format(file_name))
-        self.output = get_file_content(file_name)
+        return get_file_content(file_name)
 
     def get_time_profile(self):
         """
         @brief : Returns the time profile in iteration and in seconds,
-                         read from the TELEMAC output file
+                         read from the TELEMAC-* output file
                          Also sets the xLabel to either 'Time (s)'
                          or 'Iteration #'
         :return: Iteration and Time
         """
         form = re.compile(r'\s*ITERATION\s+(?P<iteration>\d+)'\
-                + r'\s+(TEMPS|TIME)[\s:]*(?P<others>.*?)'\
+                + r'\s+(TIME)[\s:]*(?P<others>.*?)'\
                 + r'(?P<number>\b((?:(\d+)\b)|(?:(\d+(|\.)'\
                 + r'\d*[dDeE](\+|\-)?\d+'\
                 + r'|\d+\.\d+))))\s+S\s*(|\))\s*\Z', re.I)
@@ -87,20 +87,20 @@ class OutputFileData(object):
         :return: returns NO NAME if no name and NAME NO FOUND if not found
         """
         form = re.compile(r'\s*(?P<before>.*?)(NAME OF THE STUDY'\
-                          +r'|TITRE DE L\'ETUDE)[\s:]*(?P<after>.'\
+                          +r')[\s:]*(?P<after>.'\
                           +r'*?)\s*\Z', re.I)
         for line in range(len(self.output)):
             proc = re.match(form, self.output[line])
             if proc:
                 if self.output[line+1].strip() == '':
-                    return 'NO NAME'
+                    return 'NO NAME OF STUDY'
                 return self.output[line+1].strip()
-        return 'NAME NOT FOUND'
+        return 'NAME OF STUDY NOT FOUND'
 
     def get_volume_profile(self):
         """
         @brief : Returns the time series of Values, read from
-                 the TELEMAC output file
+                 the TELEMAC-2D output file
                  volumes, fluxes, errors, etc.
                  Assumptions:
                  - if VOLUME ... is not found, will not try
@@ -111,30 +111,27 @@ class OutputFileData(object):
                  or 'Fluxes (-)' or 'Error(-)'
         :return:
         """
-        form_liqnumbers = re.compile(r'\s*(THERE IS|IL Y A)\s+(?P<number>\d+)'\
-                             + r'\s+(LIQUID BOUNDARIES:|FRONTIERE\(S\)'\
-                             + r'LIQUIDE\(S\) :)\s*\Z', re.I)
-        form_liqnumberp = re.compile(r'\s*(NUMBER OF LIQUID BOUNDARIES|'\
-                             + r'NOMBRE DE FRONTIERES LIQUIDES :)'\
+        form_liqnumbers = re.compile(r'\s*(THERE IS)\s+(?P<number>\d+)'\
+                             + r'\s+(LIQUID BOUNDARIES:)\s*\Z', re.I)
+        form_liqnumberp = re.compile(r'\s*(NUMBER OF LIQUID BOUNDARIES)'\
                              + r'\s+(?P<number>\d+)\s*\Z', re.I)
-        form_volinitial = re.compile(r'\s*(INITIAL VOLUME |VOLUME INITIAL)'\
+        form_volinitial = re.compile(r'\s*(INITIAL VOLUME )'\
                              + r'[\s:]*\s+(?P<value>\b([-+]|)((?:(\d+)\b)|'\
                              + r'(?:(\d+(|\.)'\
                              + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))\s+'\
                              + r'(?P<after>.*?)\s*\Z', re.I)
-        form_voltotal = re.compile(r'\s*(VOLUME IN THE DOMAIN|'\
-                             + r'VOLUME DANS LE DOMAINE)[\s:]*'\
+        form_voltotal = re.compile(r'\s*(VOLUME IN THE DOMAIN)[\s:]*'\
                              + r'\s+(?P<value>\b([-+]|)((?:(\d+)\b)|'\
                              + r'(?:(\d+(|\.)'\
                              + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))\s+'\
                              + r'(?P<after>.*?)\s*\Z', re.I)
-        form_volfluxes = re.compile(r'\s*(FLUX BOUNDARY|FLUX FRONTIERE)\s+'\
+        form_volfluxes = re.compile(r'\s*(FLUX BOUNDARY)\s+'\
                              + r'(?P<number>\d+)\s*:\s*'\
                              + r'(?P<value>[+-]*\b((?:(\d+)\b)|(?:(\d+(|\.)'\
                              + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))(.\s|\s)+'\
                              + r'(?P<after>.*?)\s*\Z', re.I)
-        form_volerror = re.compile(r'\s*(RELATIVE ERROR IN VOLUME AT T'\
-                             + r'=|ERREUR RELATIVE EN VOLUME A T =)\s+'\
+        form_volerror = re.compile(r'\s*(RELATIVE ERROR IN VOLUME AT T '\
+                             + r'=)\s+'\
                              + r'(?P<at>[+-]*\b((?:(\d+)\b)|(?:(\d+(|\.)'\
                              + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))\s+S :\s+'\
                              + r'(?P<value>[+-]*\b((?:(\d+)\b)|(?:(\d+(|\.)'\
@@ -210,15 +207,17 @@ class OutputFileData(object):
 
     def get_value_history_output(self, vrs):
         """
-        @brief : Read values from the TELEMAC output file
+        @brief : Read values from the TELEMAC-2D output file
+        @param vrs (string) voltotal: extract total volume
+                            volfluxes: extract boundary fluxes
+                            volerror: extract error in volume
         :return: x,y arrays for plotting
         """
         # ~~ Extract data
         _, time = self.get_time_profile()
         voltot, volflu, volerr = self.get_volume_profile()
         volinfo = []
-        for var in vrs.split(';'):
-            varname, support = var.split(':')
+        for varname in vrs.split(';'):
             # ~~ y-axis ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if varname == "voltotal":
                 volinfo.append(voltot)
@@ -229,5 +228,27 @@ class OutputFileData(object):
             else:
                 raise TelemacException(\
                        '... do not know how to extract: '
-                       '{} of support {}'.format(varname, support))
+                       '{} '.format(varname))
         return time, volinfo
+
+    def get_user_defined_output(self, user_form, line_num=False):
+        """
+        @brief : Read user defined values from the TELEMAC-* output file
+        @param user_form (string) user gives a regular expression
+                                  to find in the file.
+        @param line_num(boolean) return or not the line number
+        :return: file line and line number
+        """
+        iline = 0
+        user_value = []
+        num_line = []
+        while iline < len(self.output):
+            proc = re.match(user_form, self.output[iline])
+            if proc:
+                user_value.append(self.output[iline].strip())
+                num_line.append(iline)
+            iline += 1
+        if line_num:
+            return user_value, num_line
+        else:
+            return user_value

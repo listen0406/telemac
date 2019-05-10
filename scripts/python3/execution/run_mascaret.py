@@ -70,6 +70,11 @@ Run the mascaret executable in the current folder, given a CAS file.
         "-s", "--sortiefile", action="store_true", dest="sortie_file",
         default=False,
         help="specify whether there is a sortie file, default is no")
+    parser.add_argument(
+        "-b", "--bypass", action="store_true",
+        dest="bypass", default=False,
+        help="will bypass execution failures and try to carry on "
+             "(final report at the end)")
     options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

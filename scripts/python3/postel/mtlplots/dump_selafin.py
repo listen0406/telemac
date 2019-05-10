@@ -1,7 +1,7 @@
 r"""@author TELEMAC-MASCARET Consortium
     @brief
 """
-from formats.selafins import Selafins
+from data_manip.data_manip.formats.selafins import Selafins
 class DumpSelafin(Selafins):
     """
     @brief

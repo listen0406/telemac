@@ -11,7 +11,7 @@ import numpy as np
 # ~~> dependencies towards other modules
 from pretel.alter_selafin import AlterSelafin
 from utils.progressbar import ProgressBar
-from formats.parser_selafin import subset_variables_slf
+from data_manip.extraction.parser_selafin import subset_variables_slf
 
 class CrunchSelafin(AlterSelafin):
 

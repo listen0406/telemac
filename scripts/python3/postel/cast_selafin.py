@@ -13,8 +13,8 @@ import numpy as np
 # ~~> dependencies towards other pytel/modules
 from utils.parser_strings import parse_array_frame, parse_array_point
 from utils.exceptions import TelemacException
-from formats.selafin import Selafin
-from formats.parser_selafin import get_value_history_slf, \
+from data_manip.formats.selafin import Selafin
+from data_manip.extraction.parser_selafin import get_value_history_slf, \
                                   get_value_polyline_slf, \
                                   subset_variables_slf, \
                                   get_value_polyplan_slf

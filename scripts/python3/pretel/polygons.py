@@ -18,7 +18,7 @@ sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 # ~~> dependencies towards other modules
 # ~~> dependencies towards other pytel/modules
 from utils.geometry import get_cone_angle, is_close, get_norm2
-from formats.parser_kenue import InS
+from data_manip.extraction.parser_kenue import InS
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/

@@ -18,7 +18,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 
-from formats.selafin import Selafin
+from data_manip.formats.selafin import Selafin
 
 __authors__ = "Rebekka Kopmann, Leopold Stadler"
 __maintainer__ = "Rebekka Kopmann"

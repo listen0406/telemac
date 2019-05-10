@@ -36,22 +36,14 @@ for i in range(len(pathsplit)):
     if len(pathsplit[i]) > 0:
         pytelpath = path.join(pytelpath,pathsplit[i])
 
-PY3 = sys.version_info[0] == 3
-if PY3:
-    pytelpath = path.join(pytelpath,'scripts','python3')
-    sys.path.append(pytelpath)
-else:
-    pytelpath = path.join(pytelpath,'scripts','python27')
-    sys.path.insert(0, pytelpath)
+pytelpath = path.join(pytelpath,'scripts','python3')
+sys.path.append(pytelpath)
 
 ################################################################################
 #####    Dependencies towards other pytel/modules                     ##########
 ################################################################################
 
-if PY3:
-    from formats.selafin import Selafin as SELAFIN
-else:
-    from parsers.parserSELAFIN import SELAFIN
+from data_manip.formats.selafin import Selafin
 
 __authors__="Rebekka Kopmann, Leopold Stadler"
 __maintainer__ = "Rebekka Kopmann"
@@ -82,24 +74,15 @@ if __name__ == "__main__":
     #########################################################################
 
     selafinfile = sys.argv[1]
-    slf = SELAFIN(selafinfile)
-    if PY3:
-        mesh = np.array(slf.ikle3)
-        meshx = slf.meshx
-        meshy = slf.meshy
-    else:
-        mesh = np.array(slf.IKLE3)
-        meshx = slf.MESHX
-        meshy = slf.MESHY
+    slf = Selafin(selafinfile)
+    mesh = np.array(slf.ikle3)
+    meshx = slf.meshx
+    meshy = slf.meshy
     triang = tri.Triangulation(meshx,meshy,mesh)
     timePos = len(slf.tags["times"]) -1
 
-    if PY3:
-        values = slf.get_values(timePos)
-        varPos = getPositionOfVariable(slf.varnames,'EVOLUTION')
-    else:
-        values = slf.getVALUES(timePos)
-        varPos = getPositionOfVariable(slf.VARNAMES,'EVOLUTION')
+    values = slf.get_values(timePos)
+    varPos = getPositionOfVariable(slf.varnames,'EVOLUTION')
     evolution = values[varPos]
 
     #scale evolution
@@ -143,6 +126,3 @@ if __name__ == "__main__":
     #plt.show()
     #plt.close()
     plt.clf()
-
-
-

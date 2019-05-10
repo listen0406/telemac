@@ -61,7 +61,7 @@ def convert_to_type(var_type, value):
     Python equivalent
 
     @param var_type (string) Type of val (INTEGER, REAL, LOGICAL, STRING)
-    @param val (list) list of Values in string
+    @param value (list) list of Values in string
 
     @return The value in (int, float, boolean, string)
     """

@@ -48,7 +48,7 @@ else:
 ################################################################################
 
 if PY3:
-    from formats.selafin import Selafin as SELAFIN
+    from data_manip.formats.selafin import Selafin as SELAFIN
 else:
     from parsers.parserSELAFIN import SELAFIN
 

@@ -4,7 +4,7 @@ r"""@author TELEMAC-MASCARET Consortium
 from __future__ import print_function
 from postel.caster import Caster
 from postel.mycast import what_vars_slf
-from formats.selafin import Selafin
+from data_manip.formats.selafin import Selafin
 import numpy as np
 from utils.exceptions import TelemacException
 

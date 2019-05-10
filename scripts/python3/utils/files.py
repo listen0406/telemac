@@ -44,7 +44,7 @@ try:
 except ImportError:
     SYMLINK_AVAIL = False
 import errno
-from fnmatch import fnmatch
+from fnmatch import filter, fnmatch
 import zipfile
 from distutils.archive_util import make_archive
 from distutils.dep_util import newer
@@ -71,6 +71,18 @@ def check_sym_link(use_link):
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
 #
+
+def recursive_glob(treeroot, pattern):
+    """
+    Returns list of files matching pattern in all subdirectories of treeroot
+    (to avoid usage of glob.glob with recursive argument which is not suppoted by Python >3.5)
+    """
+    results = []
+    for base, dirs, files in walk(treeroot):
+        goodfiles = filter(files, pattern)
+        results.extend(path.join(base, f) for f in goodfiles)
+    return results
+
 
 def add_to_list(lst, name, value):
     """

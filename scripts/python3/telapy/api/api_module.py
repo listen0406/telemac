@@ -6,24 +6,23 @@
 
     Copyright EDF 2016
 """
-from __future__ import print_function
 import sys
 import logging
-import numpy as np
 import shutil
 #
 from compilation.compil_tools import get_api_ld_flags, get_api_incs_flags,\
                        compile_princi_lib
 from telapy.tools.polygon import is_in_polygon
+from telapy.tools.decode_range import decode_range
 from ctypes import cdll
 import os
 from os import path
 from execution.telemac_cas import TelemacCas
 from utils.exceptions import TelemacException
-from telapy.tools.decode_range import decode_range
 from importlib import reload
 from argparse import Namespace
 from config import update_config, CFGS
+import numpy as np
 
 
 def get_file_format(key, cas):
@@ -423,18 +422,11 @@ class ApiModule(object):
         @returns X, Y coordinates and connectivity
         """
         self.nbnodes = self.get('MODEL.NPOIN')
-        self.coordx = np.zeros((self.nbnodes, ))
-        self.coordy = np.zeros((self.nbnodes, ))
-        for i in range(self.nbnodes):
-            self.coordx[i] = self.get('MODEL.X', i=i,
-                                      global_num=not self.parallel_run)
-            self.coordy[i] = self.get('MODEL.Y', i=i,
-                                      global_num=not self.parallel_run)
+        self.coordx = self.get_array('MODEL.X')
+        self.coordy = self.get_array('MODEL.Y')
         self.nelem = self.get('MODEL.NELEM')
-        self.tri = np.zeros((self.nelem, 3), dtype=np.int)
-        for i in range(self.nelem):
-            for j in range(3):
-                self.tri[i, j] = self.get('MODEL.IKLE', i=i, j=j) - 1
+        self.tri = self.get_array('MODEL.IKLE').T - 1
+
         return self.coordx, self.coordy, self.tri
 
     def get_node(self, xval, yval):
@@ -446,6 +438,7 @@ class ApiModule(object):
 
         @returns An integer value from 0 to (nbnode-1).
         """
+        #@todo replace using new toolbox
         from scipy.spatial.distance import cdist
         pt_val = np.array([[xval, yval]])
         if self.coordx is None:
@@ -463,6 +456,7 @@ class ApiModule(object):
         @return integer value from 0 to (nbtriangle-1)
                  (-1 if no triangle found)
         """
+        #@todo replace using new toolbox
         if self.coordx is None:
             _, _, _ = self.get_mesh()
         xy_array = np.array([self.coordx, self.coordy]).transpose()
@@ -498,16 +492,14 @@ class ApiModule(object):
 
         @retuns the figure object
         """
+        #@todo replace using new plots
         import matplotlib.pyplot as plt
         import matplotlib.cm as cm
         from mpl_toolkits.mplot3d import Axes3D
         if self.coordx is None:
-            _, _, _ = self.get_mesh()
+            self.get_mesh()
         if self.bottom is None:
-            self.bottom = np.zeros((self.nbnodes, ))
-            for i in range(self.nbnodes):
-                self.bottom[i] = \
-                    self.get('MODEL.BOTTOMELEVATION', i=i)
+            self.bottom = self.get_array('MODEL.BOTTOMELEVATION')
         fig = plt.figure()
         if visu2d:
             plt.tripcolor(self.coordx, self.coordy, self.tri, self.bottom,
@@ -818,9 +810,9 @@ class ApiModule(object):
         res = np.full((len(points_in_poly)),
                       self.get(varname, i=points_in_poly[0]))
         # Looping on all the points that are within the polygon
+        values = self.get_array(varname)
         for i, point in enumerate(points_in_poly):
-            res[i] = self.get(varname, i=point,
-                              global_num=not self.parallel_run)
+            res[i] = values[point]
 
         return res
 

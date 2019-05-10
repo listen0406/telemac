@@ -39,7 +39,7 @@ from math import atan, degrees
 #####    Dependencies towards other pytel/modules                     ##########
 ################################################################################
 
-from formats.selafin import Selafin
+from data_manip.formats.selafin import Selafin
 
 __authors__ = "Rebekka Kopmann, Leopold Stadler"
 __maintainer__ = "Rebekka Kopmann"

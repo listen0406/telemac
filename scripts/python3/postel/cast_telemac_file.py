@@ -4,10 +4,10 @@ r"""@author TELEMAC-MASCARET Consortium
                  TELEMAC-MASCARET consortium members
     @brief Class to cast SERAFIN format
 """
-from formats.telemac_file import TelemacFile
+from data_manip.extraction.telemac_file import TelemacFile
 from utils.parser_strings import parse_array_frame, parse_array_point
 from utils.exceptions import TelemacException
-from formats.parser_selafin import subset_variables_slf, get_value_history,\
+from data_manip.extraction.parser_selafin import subset_variables_slf, get_value_history,\
                                    get_value_polyline, get_value_polyplan
 from pretel.meshes import xys_locate_mesh, slice_mesh
 from postel.mycast import what_time_slf

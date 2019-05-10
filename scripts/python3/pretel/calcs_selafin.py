@@ -10,7 +10,7 @@ import numpy as np
 # ~~> dependencies towards other modules
 # ~~> dependencies towards other modules
 from pretel.alter_selafin import AlterSelafin
-from formats.parser_selafin import subset_variables_slf
+from data_manip.extraction.parser_selafin import subset_variables_slf
 from utils.progressbar import ProgressBar
 
 class CalcsSelafin(AlterSelafin):

@@ -25,7 +25,7 @@ import matplotlib.tri as tri
 #####    Dependencies towards other pytel/modules                     ##########
 ################################################################################
 
-from formats.selafin import Selafin as SELAFIN
+from data_manip.formats.selafin import Selafin as SELAFIN
 
 __authors__="Rebekka Kopmann, Leopold Stadler"
 __maintainer__ = "Rebekka Kopmann"

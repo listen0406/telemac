@@ -5,7 +5,7 @@ r"""@author TELEMAC-MASCARET Consortium
 from __future__ import print_function
 from utils.parser_strings import parse_array_frame, parse_array_grid
 from utils.exceptions import TelemacException
-from formats.parser_selafin import subset_variables_slf
+from data_manip.extraction.parser_selafin import subset_variables_slf
 import numpy as np
 
 def get_kdtree(meshx, meshy, ikle):

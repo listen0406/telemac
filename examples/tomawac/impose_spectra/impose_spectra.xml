@@ -78,7 +78,7 @@
       <python>
 def compare_diff_mesh(f1,f2,t_read):
    from os import path, remove, environ, getcwd
-   from formats.selafin import Selafin as SELAFIN
+   from data_manip.formats.selafin import Selafin as SELAFIN
    # read file names
    f1 = f1.split(':')
    file1Path = path.join(getcwd(),f1[0],f1[1])
@@ -184,7 +184,7 @@ def printvar(v) :
       <python>
 def compare_diff_spe(f1,f2,t_read):
    from os import path, remove, environ, getcwd
-   from formats.selafin import Selafin as SELAFIN
+   from data_manip.formats.selafin import Selafin as SELAFIN
    # read file names
    if ':' in f1 :
       f1 = f1.split(':')
@@ -394,7 +394,7 @@ def printvar(v) :
       <python>
 def plot_cross_sections(fnames,t_plot,y_plot,pvar):
    from os import path, environ, stat, mkdir, getcwd
-   from formats.selafin import Selafin as SELAFIN
+   from data_manip.formats.selafin import Selafin as SELAFIN
    import matplotlib.pyplot as plt
    # read file names
    fserafin = []

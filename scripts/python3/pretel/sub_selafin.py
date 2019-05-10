@@ -9,7 +9,7 @@ from __future__ import print_function
 import numpy as np
 # ~~> dependencies towards other modules
 # ~~> dependencies towards other modules
-from formats.selafin import Selafin
+from data_manip.formats.selafin import Selafin
 from utils.progressbar import ProgressBar
 from pretel.meshes import subdivide_mesh4
 

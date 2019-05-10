@@ -5,21 +5,18 @@ from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
-# ~~> dependencies towards standard python
-from os import path
-import numpy as np
 # ~~> dependencies towards other modules
 
 from compilation.parser_fortran import clean_quotes
-from formats.parser_lqd import LQD
-from formats.parser_kenue import InS
+from data_manip.extraction.parser_lqd import LQD
+from data_manip.extraction.parser_kenue import InS
+from data_manip.conversion import convert_utm as utm
+from data_manip.formats.selafins import Selafins
+from data_manip.formats.selafin import Selafin
 from utils.files import move_file
 from utils.exceptions import TelemacException
-from pretel.meshes import tessellate_poly
-from formats import convert_utm as utm
 
-from formats.selafins import Selafins
-from formats.selafin import Selafin
+from pretel.meshes import tessellate_poly
 from pretel.scan_selafin import ScanSelafin
 from pretel.alter_selafin import AlterSelafin
 from pretel.chop_selafin import ChopSelafin
@@ -28,6 +25,9 @@ from pretel.scan_spectral import ScanSpectral
 from pretel.sub_selafin import SubSelafin
 from pretel.calcs_selafin import CalcsSelafin
 from pretel.transf_selafin import TransfSelafin
+# ~~> dependencies towards standard python
+from os import path
+import numpy as np
 
 def scan(options):
     """

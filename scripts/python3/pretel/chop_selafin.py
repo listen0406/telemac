@@ -9,8 +9,8 @@ from __future__ import print_function
 import numpy as np
 # ~~> dependencies towards other modules
 # ~~> dependencies towards other modules
-from formats.parafins import Parafins
-from formats.parser_selafin import subset_variables_slf
+from data_manip.formats.parafins import Parafins
+from data_manip.extraction.parser_selafin import subset_variables_slf
 
 class ChopSelafin(Parafins):
 
