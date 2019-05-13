@@ -5,12 +5,6 @@ Functions to run a notebook
 
 # Wee need nbformat to run validation of the notebooks
 import sys
-try:
-    import nbformat
-    from nbconvert.preprocessors import ExecutePreprocessor
-except ImportError:
-    print("    Doing nothing nbformat is not avaialable")
-    sys.exit(0)
 from argparse import ArgumentParser
 
 
@@ -20,6 +14,12 @@ def run_notebook(filename, timeout, update_nb=False):
 
     @param filename (string) Name of the notebook to run
     """
+    try:
+        import nbformat
+        from nbconvert.preprocessors import ExecutePreprocessor
+    except ImportError:
+        print("    Doing nothing nbformat is not avaialable")
+        return
 
     # Reading the file
     with open(filename) as f:
