@@ -98,7 +98,7 @@
 !      OMEGA=2.D0*PI/PER
 !      L=1.D0
 !      DO I=1,100
-!        L=9.81D0*PER**2/2.D0/PI*TANH(2.D0*PI*DEPTH/L)
+!        L=GRAV*PER**2/2.D0/PI*TANH(2.D0*PI*DEPTH/L)
 !      ENDDO
 !      KK=2.D0*PI/L
 !!     TPS=AT+PER/2.D0
@@ -124,7 +124,7 @@
 !     & +3.D0/16.D0*OMEGA*KK*HEIGHT**2*COSH(2.D0*KK*(ZZ+DEPTH))/
 !     &      SINH(KK*DEPTH)**4*COS(2.D0*OMEGA*TPS)
 !            VBORL%R(IBORD)=0.D0
-!            PBORL%R(IBORD)=DT*9.81D0*HEIGHT*COS(OMEGA*TPS)/2.D0*
+!            PBORL%R(IBORD)=DT*GRAV*HEIGHT*COS(OMEGA*TPS)/2.D0*
 !     &                 (COSH(KK*(ZZ+DEPTH))/COSH(KK*DEPTH)-1.D0)
 !!
 !            UBORL%R(IBORD)=UBORL%R(IBORD)*MIN(1.D0,AT)
@@ -140,7 +140,7 @@
       OMEGA=2.D0*PI/PER
       L=1.D0
       DO I=1,100
-        L=9.81D0*PER**2/2.D0/PI*TANH(2.D0*PI*DEPTH/L)
+        L=GRAV*PER**2/2.D0/PI*TANH(2.D0*PI*DEPTH/L)
       ENDDO
       KK=2.D0*PI/L
 !     TPS=AT+PER/2.D0
@@ -166,7 +166,7 @@
      & +3.D0/16.D0*OMEGA*KK*HEIGHT**2*COSH(2.D0*KK*(ZZ+DEPTH))/
      &      SINH(KK*DEPTH)**4*COS(2.D0*OMEGA*TPS)
             VBORL%R(IBORD)=0.D0
-            PBORL%R(IBORD)=DT*9.81D0*HEIGHT*COS(OMEGA*TPS)/2.D0*
+            PBORL%R(IBORD)=DT*GRAV*HEIGHT*COS(OMEGA*TPS)/2.D0*
      &                 (COSH(KK*(ZZ+DEPTH))/COSH(KK*DEPTH)-1.D0)
 !
             UBORL%R(IBORD)=UBORL%R(IBORD)*MIN(1.D0,AT)
@@ -332,7 +332,7 @@
 !        TEMP1 = 20.2009931D0
 !      ELSE
 !        TEMP1 = 4.D0+SQRT((TEMP0-4.D0)**2
-!     &                    +0.0333D0**2/(9.81D0*7.D-6*0.1D0*FROUD**2))
+!     &                    +0.0333D0**2/(GRAV*7.D-6*0.1D0*FROUD**2))
 !      ENDIF
 !!
 !      DO K=1,NPTFR2

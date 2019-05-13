@@ -43,7 +43,7 @@
         TEMP1 = 20.2009931D0
       ELSE
         TEMP1 = 4.D0+SQRT((TEMP0-4.D0)**2
-     &                    +0.0333D0**2/(9.81D0*7.D-6*0.1D0*FROUD**2))
+     &                    +0.0333D0**2/(GRAV*7.D-6*0.1D0*FROUD**2))
       ENDIF
 
       IF(NTRAC.GT.0) THEN
