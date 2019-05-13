@@ -140,7 +140,7 @@
 !     ######################################################################
 !
       INTEGER I, NUMSTA, NUMPOINTS, A, B, J, K, JUNK
-      DOUBLE PRECISION THETA_RAD, TMPDIR, TMPSPD
+      DOUBLE PRECISION THETA_RAD, TMPDIR, TMPSPD, PI, DTR
 !
 !     COORDINATES OF THE STATIONS UTM
 !
@@ -364,6 +364,8 @@
 !
 !
 !       ASSEMBLE THE ARRAYS OF X,Y,WNDSPD AND X,Y,WNDDIR FOR EACH ITERATION
+            PI = 4.D0*ATAN(1.D0)
+            DTR = PI/180.D0
             DO A = 1,NUMPOINTS
               IF(AT_WIND(A).EQ.AT) THEN
                 WRITE(LU,*) 'METEO: WIND READ AT: ', AT
@@ -382,16 +384,16 @@
                   ! ADDED ON 2016.06.15
                   ! CHECK IF WIND SPEED IS +VE, AND IF WIND DIRECTION
                   ! IS BETWEEN 0 AND 360 DEG;
-                  IF (INPSTA_S(B,3) < 1.0E-6) THEN
-                    INPSTA_S(B,3) = 1.0E-6
+                  IF (INPSTA_S(B,3) < 1.D-6) THEN
+                    INPSTA_S(B,3) = 1.D-6
                   END IF
 
-                  IF (INPSTA_D(B,3) .LT. 1.0E-6) THEN
-                    INPSTA_D(B,3) = 1.0E-6
+                  IF (INPSTA_D(B,3) .LT. 1.D-6) THEN
+                    INPSTA_D(B,3) = 1.D-6
                   END IF
 
-                  IF (INPSTA_D(B,3) .GT. 360.0) THEN
-                    INPSTA_D(B,3) = 360.0
+                  IF (INPSTA_D(B,3) .GT. 360.D0) THEN
+                    INPSTA_D(B,3) = 360.D0
                   END IF
 
                   ! ADDED ON 2016.05.26
@@ -417,29 +419,29 @@
 
                   ! CONVERT INP_STA_D TO INPSTA_WINDX AND INPSTA_WINDY
                   ! THESE ARE CARTESIAN VECTORS OF THE WIND
-                  IF (TMPDIR >= 0 .AND. TMPSPD >= 0.0) THEN
-                    IF ((TMPDIR >= 0) .AND. (TMPDIR <= 90)) THEN
-                      THETA_RAD = TMPDIR * 3.141592654 / 180.0
-                      INPSTA_WINDX(B,3) = -1.0 * SIN(THETA_RAD) * TMPSPD
-                      INPSTA_WINDY(B,3) = -1.0 * COS(THETA_RAD) * TMPSPD
+                  IF (TMPDIR >= 0.D0 .AND. TMPSPD >= 0.D0) THEN
+                    IF ((TMPDIR >= 0.D0) .AND. (TMPDIR <= 90.D0)) THEN
+                      THETA_RAD = TMPDIR * DTR
+                      INPSTA_WINDX(B,3) = -SIN(THETA_RAD)*TMPSPD
+                      INPSTA_WINDY(B,3) = -COS(THETA_RAD)*TMPSPD
                     END IF
 !
-                    IF ((TMPDIR > 90) .AND. (TMPDIR <= 180)) THEN
-                      THETA_RAD = (180 - TMPDIR) * 3.141592654 / 180.0
-                        INPSTA_WINDX(B,3) =-1.0*SIN(THETA_RAD)*TMPSPD
-                        INPSTA_WINDY(B,3) = COS(THETA_RAD)*TMPSPD
+                    IF ((TMPDIR > 90.D0) .AND. (TMPDIR <= 180.D0)) THEN
+                      THETA_RAD = (180.D0 - TMPDIR) * DTR
+                        INPSTA_WINDX(B,3) = -SIN(THETA_RAD)*TMPSPD
+                        INPSTA_WINDY(B,3) =  COS(THETA_RAD)*TMPSPD
                     END IF
 !
-                    IF ((TMPDIR > 180) .AND. (TMPDIR <= 270)) THEN
-                      THETA_RAD = (TMPDIR-180) * 3.141592654 / 180.0
+                    IF ((TMPDIR > 180.D0) .AND. (TMPDIR <= 270.D0)) THEN
+                      THETA_RAD = (TMPDIR-180.D0) * DTR
                         INPSTA_WINDX(B,3) = SIN(THETA_RAD)*TMPSPD
                         INPSTA_WINDY(B,3) = COS(THETA_RAD)*TMPSPD
                     END IF
 !
-                    IF ((TMPDIR > 270) .AND. (TMPDIR <= 360)) THEN
-                      THETA_RAD = (360-TMPDIR) * 3.141592654 / 180.0
-                        INPSTA_WINDX(B,3) = SIN(THETA_RAD)*TMPSPD
-                        INPSTA_WINDY(B,3) =-1.0 * COS(THETA_RAD)*TMPSPD
+                    IF ((TMPDIR > 270.D0) .AND. (TMPDIR <= 360.D0)) THEN
+                      THETA_RAD = (360.D0-TMPDIR) * DTR
+                        INPSTA_WINDX(B,3) =  SIN(THETA_RAD)*TMPSPD
+                        INPSTA_WINDY(B,3) = -COS(THETA_RAD)*TMPSPD
                     END IF
                   ELSE
                     INPSTA_WINDX(B,3) = -999.D0

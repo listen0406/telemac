@@ -118,8 +118,8 @@
         IF (XCOUR.LE.XD) THEN
 !
 !         EN XCOUR POINT DE L'ONDE DE DETENTE
-          H(NOEUD) = ((2./3.*CG-(XCOUR-8)/(3.*T))**2)/GRAV
-          V(NOEUD) = 2.*(CG - SQRT(GRAV*H(NOEUD)))
+          H(NOEUD) = ((2.D0/3.D0*CG-(XCOUR-8.D0)/(3.D0*T))**2)/GRAV
+          V(NOEUD) = 2.D0*(CG - SQRT(GRAV*H(NOEUD)))
           CYCLE
         ENDIF
 !
