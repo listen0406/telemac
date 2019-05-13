@@ -194,7 +194,7 @@
       IF(LIHBOR(K).EQ.KENT.AND.NCOTE.NE.0) THEN
 !
         IF(NCOTE.GE.NUMLIQ(K)) THEN
-          PI=3.141592653589D0
+          PI = 4.D0*ATAN(1.D0)
           AT1=TEMPS/44700.D0
           H1 = 5.15D0+4.05D0*COS(PI*2.D0*AT1)
           HBOR(K) = -ZF(NBOR(K)) + H1

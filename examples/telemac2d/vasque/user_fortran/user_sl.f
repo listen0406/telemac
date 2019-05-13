@@ -39,12 +39,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION PI,OMEGA,PERIODE,A
-      DATA PI/3.141592653589D0/
 !
 !-----------------------------------------------------------------------
 !
 !     DESCENTE DE LA COTE 0 A -0.55 EN 300 S
       PERIODE = 600.D0
+      PI = 4.D0*ATAN(1.D0)
       OMEGA = 2.D0*PI/PERIODE
       A = 0.55D0/2.D0
       SL = A*(COS(OMEGA*AT)-1.D0)
