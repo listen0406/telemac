@@ -2680,6 +2680,40 @@
         IF( LON(I).LT.PH_LIM(1) ) LON(I) = LON(I) + 360.D0
       ENDDO
 !
+      DO I = 1,NPOIN
+        IF(LON(I).GT.PH_LIM(2).OR.LON(I).LT.PH_LIM(1)) THEN
+          WRITE(LU,*) 'WARNING!!! THE POINT WITH X/Y IN THE MESH =',
+     &                X(I),Y(I)
+          WRITE(LU,35) 'CONVERTED TO LONGITUDE/LATITUDE =  ',
+     &                 LON(I),LAT(I)
+          WRITE(LU,*) 'SEEMS TO BE OUTSIDE OF THE EXTENT OF THE TIDAL '
+     &      //        'SOLUTION'
+          WRITE(LU,35) 'WHOSE MIN/MAX FOR LONGITUDE ARE:   ',
+     &                  PH_LIM(1),PH_LIM(2)
+          WRITE(LU,73) 'CHECK THE KEYWORDS GEOGRAPHIC SYSTEM +' //
+     &                 ' ZONE NUMBER IN GEOGRAPHIC SYSTEM =',
+     &                 GEOSYST,NUMZONE
+          WRITE(LU,*)
+        ENDIF
+        IF(LAT(I).GT.TH_LIM(2).OR.LAT(I).LT.TH_LIM(1)) THEN
+          WRITE(LU,*) 'WARNING!!! THE POINT WITH X/Y IN THE MESH =',
+     &                X(I),Y(I)
+          WRITE(LU,35) 'CONVERTED TO LONGITUDE/LATITUDE =  ',
+     &                 LON(I),LAT(I)
+          WRITE(LU,*) 'SEEMS TO BE OUTSIDE OF THE EXTENT OF THE TIDAL '
+     &      //        'SOLUTION'
+          WRITE(LU,35) 'WHOSE MIN/MAX FOR LATITUDE ARE:    ',
+     &                  TH_LIM(1),TH_LIM(2)
+          WRITE(LU,73) 'CHECK THE KEYWORDS GEOGRAPHIC SYSTEM +' //
+     &                 ' ZONE NUMBER IN GEOGRAPHIC SYSTEM =',
+     &                 GEOSYST,NUMZONE
+          WRITE(LU,*)
+        ENDIF
+      ENDDO
+!
+ 35   FORMAT(1X,A35,1X,F8.2,F8.2)
+ 73   FORMAT(1X,A73,I3,I3)
+!
 !-----------------------------------------------------------------------
 !
 !     GET DATA FROM THE H-FILE
@@ -3536,6 +3570,42 @@
         IF( LON(I).GT.PH_LIM(2) ) LON(I) = LON(I) - 360.D0
         IF( LON(I).LT.PH_LIM(1) ) LON(I) = LON(I) + 360.D0
       ENDDO
+!
+      DO I = 1,NPOIN
+        IF(     (LON(I).GT.PH_LIM(2).OR.LON(I).LT.PH_LIM(1))
+     &     .AND.TPXO_NFR(I).NE.0) THEN
+          WRITE(LU,*) 'WARNING!!! THE TIDAL BOUNDARY POINT WITH X/Y ',
+     &                'IN THE MESH =',X(I),Y(I)
+          WRITE(LU,35) 'CONVERTED TO LONGITUDE/LATITUDE =  ',
+     &                 LON(I),LAT(I)
+          WRITE(LU,*) 'SEEMS TO BE OUTSIDE OF THE EXTENT OF THE TIDAL '
+     &      //        'SOLUTION'
+          WRITE(LU,35) 'WHOSE MIN/MAX FOR LONGITUDE ARE:   ',
+     &                  PH_LIM(1),PH_LIM(2)
+          WRITE(LU,73) 'CHECK THE KEYWORDS GEOGRAPHIC SYSTEM +' //
+     &                 ' ZONE NUMBER IN GEOGRAPHIC SYSTEM =',
+     &                 GEOSYST,NUMZONE
+          WRITE(LU,*)
+        ENDIF
+        IF(     (LAT(I).GT.TH_LIM(2).OR.LAT(I).LT.TH_LIM(1))
+     &     .AND.TPXO_NFR(I).NE.0) THEN
+          WRITE(LU,*) 'WARNING!!! THE TIDAL BOUNDARY POINT WITH X/Y ',
+     &                'IN THE MESH =',X(I),Y(I)
+          WRITE(LU,35) 'CONVERTED TO LONGITUDE/LATITUDE =  ',
+     &                 LON(I),LAT(I)
+          WRITE(LU,*) 'SEEMS TO BE OUTSIDE OF THE EXTENT OF THE TIDAL '
+     &      //        'SOLUTION'
+          WRITE(LU,35) 'WHOSE MIN/MAX FOR LATITUDE ARE:    ',
+     &                  TH_LIM(1),TH_LIM(2)
+          WRITE(LU,73) 'CHECK THE KEYWORDS GEOGRAPHIC SYSTEM +' //
+     &                 ' ZONE NUMBER IN GEOGRAPHIC SYSTEM =',
+     &                 GEOSYST,NUMZONE
+          WRITE(LU,*)
+        ENDIF
+      ENDDO
+!
+ 35   FORMAT(1X,A35,1X,F8.2,F8.2)
+ 73   FORMAT(1X,A73,I3,I3)
 !
 !-----------------------------------------------------------------------
 !
