@@ -4036,7 +4036,7 @@
       CHARACTER(LEN=MED_NAME_SIZE) FAM_NAME
       INTEGER :: NCLI,I,J,K,IPTFR
       INTEGER,ALLOCATABLE :: FAM_NUM(:)
-      INTEGER, PARAMETER :: NVAL(3) = (/3,5,3/)
+      INTEGER, PARAMETER :: NVAL(3) = (/4,5,3/)
       INTEGER :: H_VAL(NVAL(1))
       INTEGER :: U_VAL(NVAL(2))
       INTEGER :: T_VAL(NVAL(3))
@@ -4078,7 +4078,7 @@
         ENDIF
 !
         ! Create all the types of boundary conditions
-        H_VAL = (/ 4,5,2/)
+        H_VAL = (/ 1,4,5,2/)
         U_VAL = (/ 6,0,4,5,2/)
         T_VAL = (/ 4,5,2/)
         MED_OBJ_TAB(MED_ID)%NBND_GRP = NVAL(1)*NVAL(2)*NVAL(3)
