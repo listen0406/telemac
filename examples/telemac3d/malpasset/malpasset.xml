@@ -103,16 +103,19 @@
        code="telemac3d" target="t3d_malpasset-murd_p6.cas"
        title="malpasset parallel mode"
    />
+<!--
    <action xref="vnv_7"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_malpasset-fine_p2.cas"
        title="malpasset scalar mode"
        outrefs="mass.txt"
    />
+-->
    <action xref="vnv_8"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_malpasset-fine_p2.cas"
        title="malpasset parallel mode"
+       outrefs="mass.txt"
    />
 
 <!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -132,8 +135,8 @@ if path.exists( path.join(getcwd(),'vnv_1','mass.txt') ):
       <python>
 from os import path, getcwd
 from shutil import copyfile
-if path.exists( path.join(getcwd(),'vnv_7','mass.txt') ):
-   copyfile(path.join(getcwd(),'vnv_7','mass.txt'), path.join(getcwd(),'mass-large.txt'))
+if path.exists( path.join(getcwd(),'vnv_8','mass.txt') ):
+   copyfile(path.join(getcwd(),'vnv_8','mass.txt'), path.join(getcwd(),'mass-large.txt'))
       </python>
    </cast>
 
@@ -233,6 +236,7 @@ def copyRFO(oldName,newName) :
          fail="checkval(v27,[2.E-1,5.1E0,3.3E0,1.E0,1.1E0])" />
    </cast>
 
+<!--
    <cast xref="ref-7" config="oneofall" time="[-1]" type="2d:">
       <v28 vars=":map" target="vnv_7:T3DRES" />
       <v29 vars=":map" target="f3d_malpasset-fine_p2.slf" />
@@ -240,6 +244,7 @@ def copyRFO(oldName,newName) :
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v30,[5.E-1,2.9E0,1.7E0,7.E-1,3.E-1])" />
    </cast>
+-->
    <cast xref="ref-8" config="oneofall" time="[-1]" type="2d:">
       <v31 vars=":map" target="vnv_8:T3DRES" />
       <v32 vars=":map" target="f3d_malpasset-fine_p2.slf" />
@@ -247,6 +252,7 @@ def copyRFO(oldName,newName) :
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v33,[1.E-1,2.9E0,2.6E0,5.E-1,3.E-1])" />
    </cast>
+<!--
    <cast xref="cas-parall78" config="oneofall" time="[-1]" type="2d:">
       <v34 vars=":map" target="vnv_7:T3DRES" />
       <v35 vars=":map" target="vnv_8:T3DRES" />
@@ -254,6 +260,7 @@ def copyRFO(oldName,newName) :
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v36,[5.E-1,3.3E0,2.6E0,7.E-1,3.E-1])" />
    </cast>
+-->
 
 
 <!-- save outfile ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -326,7 +333,7 @@ def TreatObs(RFOs,outFile) :
        <RFO1 target="vnv_1:T3DRFO" />
        <RFO2 target="vnv_3:T3DRFO" />
        <RFO3 target="vnv_5:T3DRFO" />
-       <RFO4 target="vnv_7:T3DRFO" />
+       <RFO4 target="vnv_8:T3DRFO" />
        <TreatObs1 vars="TreatObs([RFO1,RFO2,RFO3,RFO4],'MaxLevels_schemes.txt')" />
    </cast>
 
@@ -395,7 +402,7 @@ def TreatTimeObs(RFOs,outFile) :
        <RFO1 target="vnv_1:T3DRFO" />
        <RFO2 target="vnv_3:T3DRFO" />
        <RFO3 target="vnv_5:T3DRFO" />
-       <RFO4 target="vnv_7:T3DRFO" />
+       <RFO4 target="vnv_8:T3DRFO" />
        <TreatTimeObs1 vars="TreatTimeObs([RFO1,RFO2,RFO3,RFO4], 'waveTimes_schemes.txt')" />
    </cast>
 
@@ -407,7 +414,7 @@ def TreatTimeObs(RFOs,outFile) :
       <new1 vars="water depth:map" target="vnv_1:T3DHYD" />
       <new2 vars="water depth:map" target="vnv_3:T3DHYD" />
       <new3 vars="water depth:map" target="vnv_5:T3DHYD" />
-      <new4 vars="water depth:map" target="vnv_7:T3DHYD" />
+      <new4 vars="water depth:map" target="vnv_8:T3DHYD" />
       <!-- water depth is not in the file
       <old1 vars="water depth:map" target="f3d_malpasset-murd_p2.slf" />
       <old2 vars="water depth:map" target="f3d_malpasset-char_p2.slf" />
@@ -481,7 +488,9 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
        <myInfo11 vars="nonRegression('SeqPar.txt', 'mass-small.txt', 'w', new1, Pnew1 )" />
        <myInfo12 vars="nonRegression('SeqPar.txt', 'mass-small.txt', 'a', new2, Pnew2 )" />
        <myInfo13 vars="nonRegression('SeqPar.txt', 'mass-small.txt', 'a', new3, Pnew3 )" />
+<!--
        <myInfo14 vars="nonRegression('SeqPar.txt', 'mass-large.txt', 'a', new4, Pnew4 )" />
+-->
    </cast>
 
 
@@ -549,7 +558,7 @@ def simuTime(RFOs,P_RFOs,outFile) :
        <RFO1 target="vnv_1:T3DRFO" />
        <RFO2 target="vnv_3:T3DRFO" />
        <RFO3 target="vnv_5:T3DRFO" />
-       <RFO4 target="vnv_7:T3DRFO" />
+       <RFO4 target="dummy_elapse_time.txt" />
 
        <P_RFO1 target="vnv_2:T3DRFO" />
        <P_RFO2 target="vnv_4:T3DRFO" />
@@ -634,8 +643,10 @@ def volumeCons(RFOs,outFile) :
        <RFO1 target="vnv_1:T3DRFO" />
        <RFO2 target="vnv_3:T3DRFO" />
        <RFO3 target="vnv_5:T3DRFO" />
-       <RFO4 target="vnv_7:T3DRFO" />
-       <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3,RFO4],'volErrors_schemes.txt')" />
+<!--
+       <RFO4 target="vnv_8:T3DRFO" />
+-->
+       <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3],'volErrors_schemes.txt')" />
 
        <P_RFO1 target="vnv_2:T3DRFO" />
        <P_RFO2 target="vnv_4:T3DRFO" />
@@ -718,7 +729,7 @@ def VolTime(RFOs,legend,figName) :
        <RFO1 target="vnv_1:T3DRFO" />
        <RFO2 target="vnv_3:T3DRFO" />
        <RFO3 target="vnv_5:T3DRFO" />
-       <RFO4 target="vnv_7:T3DRFO" />
+       <RFO4 target="vnv_8:T3DRFO" />
        <VolTime1 vars="VolTime([RFO1,RFO2,RFO3,RFO4],['MURD P2', 'CHAR P2','MURD P6','FINE P2'],'img/VolTime.png')" />
 
    </cast>
@@ -728,7 +739,7 @@ def VolTime(RFOs,legend,figName) :
       <H1 vars="water depth:map" type="2d:" target="vnv_1:T3DHYD" />
       <H2 vars="water depth:map" type="2d:" target="vnv_3:T3DHYD" />
       <H3 vars="water depth:map" type="2d:" target="vnv_5:T3DHYD" />
-      <H4 vars="water depth:map" type="2d:" target="vnv_7:T3DHYD" />
+      <H4 vars="water depth:map" type="2d:" target="vnv_8:T3DHYD" />
    </cast>
 
    <cast xref="negCheck" config="oneofall" type="2d:" >
@@ -768,14 +779,14 @@ def negCheck(Hs,outFile) :
    <plot1d xref="img/WaterDepth_Dam_amont" type="v-section" size="(10;10)" config="together" extract="(4634.0;4132.84)(4589.81;4393.22)" time="[-1]"  deco="figure1d" >
      <layer vars="water depth:line" target="vnv_1:T3DHYD" deco="deco1"/>
      <layer vars="water depth:line" target="vnv_3:T3DHYD" deco="deco2"/>
-     <layer vars="water depth:line" target="vnv_7:T3DHYD" deco="deco4"/>
+     <layer vars="water depth:line" target="vnv_8:T3DHYD" deco="deco4"/>
      <layer vars="water depth:line" target="vnv_5:T3DHYD" deco="deco3"/>
    </plot1d>
    <!-- DOWNSTREAM -->
    <plot1d xref="img/WaterDepth_Dam_aval" type="v-section" size="(10;10)" config="together" extract="(4884.95;4161.82)(4846.39;4362.44)" time="[-1]"  deco="figure1d" >
      <layer vars="water depth:line" target="vnv_1:T3DHYD" deco="deco1"/>
      <layer vars="water depth:line" target="vnv_3:T3DHYD" deco="deco2"/>
-     <layer vars="water depth:line" target="vnv_7:T3DHYD" deco="deco4"/>
+     <layer vars="water depth:line" target="vnv_8:T3DHYD" deco="deco4"/>
      <layer vars="water depth:line" target="vnv_5:T3DHYD" deco="deco3"/>
    </plot1d>
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -823,8 +834,8 @@ def negCheck(Hs,outFile) :
      </plot2d> <!-- MURD P6 -->
 
    <plot2d xref="img/WD400_FINE_P2" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" roi="(3000;2000)(12500;5500)"  deco="Mesh" >
-       <layer vars="bottom:map" target="vnv_7:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
-       <layer vars="water depth:map" target="vnv_7:T3DHYD"    config="oneofall" time="[2]" deco="BAR_WD"  />
+       <layer vars="bottom:map" target="vnv_8:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="vnv_8:T3DHYD"    config="oneofall" time="[2]" deco="BAR_WD"  />
    </plot2d> <!-- FINE P2 -->
 
    <!--VELOCITY~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
