@@ -6,8 +6,8 @@ r"""@author TELEMAC-MASCARET Consortium
 """
 
 from os import path, remove
-import numpy as np
 from utils.exceptions import TelemacException
+import numpy as np
 
 
 def write_one_step_in_time(file_name,
@@ -44,14 +44,14 @@ def write_one_step_in_time(file_name,
                   'Name="id" format="ascii"> \n')
         for i in range(number_of_points):
             fle.write(str(p_id[i])+' ')
-            if ((i+1)%6 == 0 or (i+1) == number_of_points):
+            if (i+1)%6 == 0 or (i+1) == number_of_points:
                 fle.write('\n')
         fle.write('</DataArray> \n')
         fle.write('<DataArray type="Int32" '\
                   'Name="state" format="ascii"> \n')
         for i in range(number_of_points):
             fle.write(str(state[i])+' ')
-            if ((i+1)%6 == 0 or (i+1) == number_of_points):
+            if (i+1)%6 == 0 or (i+1) == number_of_points:
                 fle.write('\n')
         fle.write('</DataArray> \n')
         fle.write('</PointData> \n')
@@ -60,7 +60,7 @@ def write_one_step_in_time(file_name,
                   'NumberOfComponents="3" format="ascii"> \n')
         for i in range(3*number_of_points):
             fle.write(str(xyz_position[i])+' ')
-            if ((i+1)%6 == 0 or (i+1) == 3*number_of_points):
+            if (i+1)%6 == 0 or (i+1) == 3*number_of_points:
                 fle.write('\n')
         fle.write('</DataArray> \n')
         fle.write('</Points> \n')
@@ -69,7 +69,7 @@ def write_one_step_in_time(file_name,
                   'Name="connectivity" format="ascii"> \n')
         for i in range(number_of_points):
             fle.write(str(i)+' ')
-            if ((i+1)%6 == 0 or (i+1) == number_of_points):
+            if (i+1)%6 == 0 or (i+1) == number_of_points:
                 fle.write('\n')
         fle.write('</DataArray> \n')
         fle.write('<DataArray type="Int32" '\
@@ -161,7 +161,7 @@ def convert_drogues_file_to_vtu(file_name_path,
                                    time)
             line = fle.readline().split(',')
             # Seeking for a new time step
-            if (line != '' and line[0].find("ZONE") != -1):
+            if line != '' and line[0].find("ZONE") != -1:
                 time = (float)(line[3].split('=')[1])
                 _number_of_particules = (int)(line[2].split('=')[1])
                 # not sure that resize if usefull...
@@ -175,6 +175,23 @@ def convert_drogues_file_to_vtu(file_name_path,
             else:
                 is_time_step = False
 
+def dat2vtu_parser(parser):
+    """
+    Defines the arguments for argparse
+
+    @param parser (ArgumentParser) The parser
+
+    @returns (ArgumentParser)  The updated parser
+    """
+    parser.add_argument(
+        "drogues_file", default="",
+        help="Name of the drogue file")
+    # output name option
+    parser.add_argument(
+        dest="vtu_file", default="",
+        help="Name of the output vtu file")
+
+    return parser
 
 if __name__ == "__main__":
     # FIXME: new action in converter.py?

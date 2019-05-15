@@ -13,9 +13,12 @@ from data_manip.conversion.convert_ecmwf import ecmwf2srf, ecmwf2srf_parser
 from data_manip.conversion.convert_gebco import gebco2srf, gebco2srf_parser
 from data_manip.conversion.convert_hycom import hycom2srf, hycom2srf_parser
 from data_manip.conversion.convert_kenue import kenue2shp, kenue2shp_parser
+from data_manip.conversion.dat2vtu import convert_drogues_file_to_vtu, \
+                                          dat2vtu_parser
+from data_manip.conversion.stbtel_converter import run_converter, \
+                                                   stbtel_converter_parser
 from pretel.generate_atm import generate_atm, generate_atm_parser
 from pretel.convert_to_bnd import generate_bnd, generate_bnd_parser
-from data_manip.conversion.stbtel_converter import run_converter, stbtel_converter_parser
 from pretel.stbtel_refine import run_refine, stbtel_refine_parser
 
 # _____             ________________________________________________
@@ -40,6 +43,8 @@ Possible actions:\n
     gebco2srf  Extracting GEBCO data into a serafin-format file
     hycom2srf  Extracting HYCOM data into a serafin-format file
     kenue2shp  Convert a Kenue file into a shapefile
+    dat2vtu    Convert a drogues file (output of telemac)
+               into a VTU file (Paraview)
     generate_atm  Map weather type data (varying in space and time) contained
                  into a SELAFIN, onto a SELAFIN file of your choosing
                  (your MESH).
@@ -78,6 +83,7 @@ def main():
                      'kenue2shp',
                      'generate_atm',
                      'generate_bnd',
+                     'dat2vtu',
                     ])
 
     if action == "ecmwf2srf":
@@ -88,6 +94,8 @@ def main():
         parser = hycom2srf_parser(parser)
     elif action == "kenue2shp":
         parser = kenue2shp_parser(parser)
+    elif action == "dat2vtu":
+        parser = dat2vtu_parser(parser)
     elif action == "generate_atm":
         parser = generate_atm_parser(parser)
     elif action == "generate_bnd":
@@ -120,6 +128,8 @@ def main():
                   options.trcorner, options.root_name, options.t2d)
     elif code_name == 'kenue2shp':
         kenue2shp(options.args)
+    elif code_name == 'dat2vtu':
+        convert_drogues_file_to_vtu(options.drogues_file, options.vtu_file)
     elif code_name == 'generate_atm':
         generate_atm(options.geo_file, options.slf_file, options.atm_file,
                      options.ll2utm)
