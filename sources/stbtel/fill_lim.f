@@ -41,7 +41,8 @@
       DOUBLE PRECISION, INTENT(INOUT) :: CHBORD(NPTFRX)
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: TBOR, ATBOR, BTBOR
 !
-      INTEGER I
+      INTEGER I, P1, P2
+      INTEGER VAL_P1, VAL_P2, IDX
 !
       DO I=NPTFR,1,-1
 !
@@ -77,98 +78,51 @@
 !
       ENDDO
 !
-      DO I=1,NPTFR-1
+      DO I=1,NPTFR
+
+        P1 = 2*I-1
+        P2 = 2*I+1
+        IF(I.EQ.NPTFR) THEN
+          P2 = 1
+        ENDIF
 !
-        IF (LIHBOR(2*I-1).EQ.5.AND.LIHBOR(2*I+1).EQ.5) THEN
-!
-          IF ((LIUBOR(2*I-1).EQ.4.AND.LIUBOR(2*I+1).EQ.4).AND.
-     &        (LIVBOR(2*I-1).EQ.4.AND.LIVBOR(2*I+1).EQ.4)) THEN
-!
-            LIHBOR(2*I)=5
-            LIUBOR(2*I)=4
-            LIVBOR(2*I)=4
-!
-            IF(NTRAC.GT.0) THEN
-              LITBOR%ADR(1)%P%I(2*I)=4
-            ENDIF
-!
-          ENDIF
-!
-        ELSEIF (LIHBOR(2*I-1).EQ.4.AND.LIHBOR(2*I+1).EQ.4) THEN
-!
-          IF ((LIUBOR(2*I-1).EQ.5.AND.LIUBOR(2*I+1).EQ.5).AND.
-     &        (LIVBOR(2*I-1).EQ.5.AND.LIVBOR(2*I+1).EQ.5)) THEN
-!
-            LIHBOR(2*I)=4
-            LIUBOR(2*I)=5
-            LIVBOR(2*I)=5
-!
-            IF(NTRAC.GT.0) THEN
-              LITBOR%ADR(1)%P%I(2*I)=4
-            ENDIF
-!
-          ENDIF
-!
+        VAL_P1 = LIHBOR(P1)*1000 +
+     &           LIUBOR(P1)*100  +
+     &           LIVBOR(P1)*10
+        IF(NTRAC.GT.0) THEN
+          VAL_P1 = VAL_P1 + LITBOR%ADR(1)%P%I(P1)*1
+        ENDIF
+
+        VAL_P2 = LIHBOR(P2)*1000 +
+     &           LIUBOR(P2)*100  +
+     &           LIVBOR(P2)*10
+        IF(NTRAC.GT.0) THEN
+          VAL_P2 = VAL_P2 + LITBOR%ADR(1)%P%I(P2)*1
+        ENDIF
+
+        ! If same type on each point apply the same type
+        IF (VAL_P1.EQ.VAL_P2) THEN
+          IDX = P1
+        ! If one of the points is a solid point taking that one
+        ELSE IF(LIHBOR(P1).EQ.2) THEN
+          IDX = P1
+        ELSEIF(LIHBOR(P2).EQ.2) THEN
+          IDX = P2
+        ! Otherwise taking the smallest one
+        ELSEIF(VAL_P1.LT.VAL_P2) THEN
+          IDX = P1
         ELSE
+          IDX = P2
+        ENDIF
+
+        LIHBOR(2*I)=LIHBOR(IDX)
+        LIUBOR(2*I)=LIUBOR(IDX)
+        LIVBOR(2*I)=LIVBOR(IDX)
 !
-          LIHBOR(2*I)=2
-          LIUBOR(2*I)=2
-          LIVBOR(2*I)=2
-!
-          IF(NTRAC.GT.0) THEN
-            LITBOR%ADR(1)%P%I(2*I)=2
-          ENDIF
-!
+        IF(NTRAC.GT.0) THEN
+          LITBOR%ADR(1)%P%I(2*I)=LITBOR%ADR(1)%P%I(IDX)
         ENDIF
 !
       ENDDO
-!
-      ! Checking for Last segment
-      I=NPTFR
-      IF (LIHBOR(2*I-1).EQ.5.AND.LIHBOR(1).EQ.5) THEN
-!
-        IF ((LIUBOR(2*I-1).EQ.4.AND.LIUBOR(1).EQ.4).AND.
-     &      (LIVBOR(2*I-1).EQ.4.AND.LIVBOR(1).EQ.4)) THEN
-!
-          LIHBOR(2*I)=5
-          LIUBOR(2*I)=4
-          LIVBOR(2*I)=4
-!
-          IF(NTRAC.GT.0) THEN
-            LITBOR%ADR(1)%P%I(2*I)=4
-          ENDIF
-!
-        ENDIF
-!
-      ELSEIF (LIHBOR(2*I-1).EQ.4.AND.LIHBOR(1).EQ.4) THEN
-!
-        IF ((LIUBOR(2*I-1).EQ.5.AND.LIUBOR(1).EQ.5).AND.
-     &      (LIVBOR(2*I-1).EQ.5.AND.LIVBOR(1).EQ.5)) THEN
-!
-          LIHBOR(2*I)=4
-          LIUBOR(2*I)=5
-          LIVBOR(2*I)=5
-!
-          IF(NTRAC.GT.0) THEN
-            LITBOR%ADR(1)%P%I(2*I)=4
-          ENDIF
-!
-        ENDIF
-!
-      ELSE
-!
-        LIHBOR(2*I)=2
-        LIUBOR(2*I)=2
-        LIVBOR(2*I)=2
-!
-        IF(NTRAC.GT.0) THEN
-          LITBOR%ADR(1)%P%I(2*I)=2
-        ENDIF
-!
-      ENDIF
-!
-      IF(NTRAC.GT.0) THEN
-        LITBOR%ADR(1)%P%I(2*I)=2
-      ENDIF
 !
       END SUBROUTINE

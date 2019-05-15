@@ -46,12 +46,15 @@
       INTEGER I, IERR
 !
       DO I=1,NPTFR
-        WRITE(NLIM,*,IOSTAT=IERR)
+        WRITE(NLIM,4000,IOSTAT=IERR)
      &         LIHBOR(I),LIUBOR(I),LIVBOR(I),
      &         HBOR(I)  ,UBOR(I)  ,VBOR(I),
      &         CHBORD(I) ,LIHBOR(I),
      &         0.0,0.0,0.0,
      &         NBOR(I),I
+ 4000   FORMAT (1X,I2,1X,2(I1,1X),3(F24.12,1X),1X,
+     &       F24.12,3X,I1,1X,3(F24.12,1X),1I9,1X,1I9,
+     &       1X,I10,1X,2(F27.15,1X),I8)
       ENDDO
 !
       END SUBROUTINE
