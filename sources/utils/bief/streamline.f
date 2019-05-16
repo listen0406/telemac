@@ -7013,7 +7013,6 @@
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,IGEN,NSEND,NLOSTAGAIN,MAXNPLOT
 !
-      ETABUF => ISUB(1:NPLOT)
 !
 !-----------------------------------------------------------------------
 !  OPTIONAL OPTIONS
@@ -7412,6 +7411,7 @@
 !           CALL TRACKING WITH ARRIVED TRACEBACKS ...
 !           WE RE-USE THE PREVIOUSLY USED FIELDS FOR ADDITIONAL TRACEBACKS
 !           COMPUTING SHAPE FUNCTIONS BY THE WAY / 2D OR 3D
+            ETABUF => ISUB(1:NARRV)
 !
             IF(IELM.EQ.11) THEN
               IF(STOCHA.EQ.1)THEN
@@ -7485,13 +7485,15 @@
                 ELSEIF(.NOT.PERIO) THEN
                   IF(SIGMA) THEN
 !                 OPTIMISED FOR SIGMA=.TRUE, OTHERWISE = SCHAR41
-                    CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,
-     &                                ZSTAR,Z,IKLE,IFABOR,XCONV,YCONV,
-     &                                ZCONV,DX,DY,DZ,SHPBUF,SHZBUF,
-     &                                ELTBUF,ETABUF,NARRV,NPOIN2,
-     &                                NELEM,NELMAX,NPLAN,SURDET,SENS,
-     &                                MESH%IFAPAR%I,NCHDIM,NARRV,
-     &                                .TRUE.)
+                    IF (NARRV.NE.0) THEN
+                      CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,
+     &                                  ZSTAR,Z,IKLE,IFABOR,XCONV,YCONV,
+     &                                  ZCONV,DX,DY,DZ,SHPBUF,SHZBUF,
+     &                                  ELTBUF,ETABUF,NARRV,NPOIN2,
+     &                                  NELEM,NELMAX,NPLAN,SURDET,SENS,
+     &                                  MESH%IFAPAR%I,NCHDIM,NARRV,
+     &                                  .TRUE.)
+                    ENDIF
                   ELSE
                     CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,

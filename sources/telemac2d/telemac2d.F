@@ -1566,8 +1566,9 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DERIVE'
         CALL DERIVE(UCONV%R,VCONV%R,VCONV%R,DT,AT,
      &              MESH%X%R,MESH%Y%R,MESH%Y%R,
-     &              MESH%IKLE%I,MESH%IFABOR%I,LT,IELM,UCONV%ELM,3,NPOIN,
-     &              NPOIN,
+     &              MESH%IKLE%I,MESH%IFABOR%I,LT,IELM,UCONV%ELM,
+     &              MESH%NDS(IELM,3),MESH%NDS(UCONV%ELM,3),
+     &              NPOIN,NPOIN,
      &              NELEM,NELMAX,MESH%SURDET%R,XFLOT%R,YFLOT%R,YFLOT%R,
      &              SHPFLO%R,SHPFLO%R,TAGFLO%I,ELTFLO%I,ELTFLO%I,
      &              NFLOT,NFLOT_MAX,FLOPRD,MESH,T2D_FILES(T2DFLO)%LU,

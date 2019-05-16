@@ -839,11 +839,13 @@
 !.......................................................................
 !         P1 TRIANGLE COLUMN ELEMENT
           IF(IELM2.EQ.11) THEN
+             ! IKLE4 is not used because we are not in quasi bubble
+             ! GIving it IKLE(1,4) instead
              CALL MT03AA(   T(1,1)   ,XM(1,AAQ(1,2,S)),XM(1,AAQ(1,3,S)),
      &                   XM(1,AAQ(2,1,S)),   T(1,2)   ,XM(1,AAQ(2,3,S)),
      &                   XM(1,AAQ(3,1,S)),XM(1,AAQ(3,2,S)),   T(1,3)   ,
      &                   XMUL,SF,SG,SU,SV,F,G,U,V,XEL,YEL,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,3),
      &                   NELEM,NELMAX)
 !
              TYPDIA='Q'

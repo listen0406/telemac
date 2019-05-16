@@ -296,7 +296,7 @@
 !                    ************************
 !
      &(NP,NP_TOT,SHP_P,SHZ_P,ELT_P,U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,
-     & H_FLU,NPOIN,IELM,NDP,NPLAN,NELMAX,IKLE,W1,
+     & H_FLU,NPOIN,IELM,NDP,NDP2,NPLAN,NELMAX,IKLE,W1,
      & IELMU,NPOINU,UCONV,VCONV,WCONV,
      & AK,EP,H)
 !
@@ -332,7 +332,8 @@
 ! | NPOIN          | -->| NUMBER OF POINTS IN THE MESH                 |
 ! | IELM           | -->| ELEMENT TYPE OF THE MESH (ASSUMED THE SAME   |
 ! |                |    | FOR K, EPS AND H)                            |
-! | NDP            | -->| NUMBER OF NODES PER ELEMENTS                 |
+! | NDP            | -->| NUMBER OF NODES PER ELEMENTS FOR IELM        |
+! | NDP            | -->| NUMBER OF NODES PER ELEMENTS FOR IELMU       |
 ! | NPLAN          | -->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS    |
 ! | NELMAX         | -->| MAXIMUM NUMBER OF ELEMENTS IN 2D             |
 ! | IKLE           | -->| CONNECTIVITY TABLE                           |
@@ -367,16 +368,16 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 ! FLOW VARIABLES THAT ARE USED IN THE INTERPOLATION
-      INTEGER         , INTENT(IN)     :: NDP,NPLAN,NELMAX
+      INTEGER         , INTENT(IN)     :: NDP,NDP2,NPLAN,NELMAX
       INTEGER         , INTENT(IN)     :: NPOIN,IELM,IELMU,NPOINU
-      DOUBLE PRECISION, INTENT(IN)     :: UCONV(NPOIN),VCONV(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)     :: WCONV(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)     :: UCONV(NPOINU),VCONV(NPOINU)
+      DOUBLE PRECISION, INTENT(IN)     :: WCONV(NPOINU)
       DOUBLE PRECISION, INTENT(IN)     :: AK(NPOIN),EP(NPOIN)
       DOUBLE PRECISION, INTENT(IN)     :: H(NPOIN)
 ! ALGAE VARIABLES THAT NEED TO BE INTERPOLATED
       INTEGER         , INTENT(IN)     :: NP,NP_TOT
       DOUBLE PRECISION, INTENT(IN)     :: SHP_P(NDP,NP_TOT)
-      INTEGER         , INTENT(IN)     :: IKLE(NELMAX,NDP)
+      INTEGER         , INTENT(IN)     :: IKLE(NELMAX,NDP2)
       DOUBLE PRECISION, INTENT(IN)     :: SHZ_P(NP_TOT)
       INTEGER         , INTENT(IN)     :: ELT_P(NP_TOT)
       DOUBLE PRECISION, INTENT(OUT)    :: U_X_AV(NP_TOT)
