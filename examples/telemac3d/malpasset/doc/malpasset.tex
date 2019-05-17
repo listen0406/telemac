@@ -221,7 +221,7 @@ Remember that the computation with the fine mesh is only run in parallel to save
     \begin{tabular}{|c|c|c|c|}
       \hline   MURD P2 & CHAR P2 & MURD P6 & FINE P2\\
       \hline
-      \InputIfFileExists{../TimesSeqPar_schemes.txt}{}{} \\
+      \InputIfFileExists{../TimesSeqPar_schemes.txt}{}{}\\
       \hline
   \end{tabular}%}
   \caption{Time of simulation for different cases of the Malpasset example.}
@@ -246,7 +246,7 @@ Sequential and parallel simulations results are compared for each case in Table 
   \begin{tabular}{|c|c|c|}
     \hline $||\epsilon||_{L^1}$ & $||\epsilon||_{L^2}$ & $||\epsilon||_{L^{\infty}}$ \\
     \hline
-    \InputIfFileExists{../SeqPar.txt}{}{}
+    \InputIfFileExists{../SeqPar.txt}{}{}\\
     \hline
   \end{tabular}
   \caption{Sequential VS Parallel - Errors on water depth values on the Malpasset case}
@@ -399,7 +399,7 @@ Further more, the positivity of the used schemes can be checked for all cases. I
     \end{tabular}
     \begin{tabular}{|c|c|c|c|}
       \hline   MURD P2 & CHAR P2 & MURD P6 & FINE P2\\
-      \hline \InputIfFileExists{../hmins.txt}{}{}
+      \hline \InputIfFileExists{../hmins.txt}{}{}\\
       \hline
   \end{tabular}}
     \caption{Minimum value of water depth through the simulation for each case of the Malpasset example}
