@@ -5,12 +5,11 @@ from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
-# ~~> dependencies towards standard python
-import numpy as np
-# ~~> dependencies towards other modules
 # ~~> dependencies towards other modules
 from pretel.alter_selafin import AlterSelafin
 from utils.progressbar import ProgressBar
+# ~~> dependencies towards standard python
+import numpy as np
 
 class TransfSelafin(AlterSelafin):
 
@@ -42,17 +41,16 @@ class TransfSelafin(AlterSelafin):
         def calc(vrs, ivars, ttime, t_i, lastt, vari):
             # work in double precision
             vars64 = np.asarray(vrs, dtype=np.float64)
+            sqrt2 = np.sqrt(2.0)
             for dir_n in range(len(vars64)//2):
                 # dfr is an artefact to avoid phase locking
                 dfr = np.float64(0.04/t_i)*\
                         np.float64(dir_n+1-(len(vars64)//2+1)/2)
-                for ipoin in range(self.slf.npoin3):
-                    vari[0][ipoin] += \
-                            vars64[ivars[2*dir_n]][ipoin] \
-                            * np.cos(-2.0*np.pi*np.float64(1.0/t_i+dfr)*\
-                                     np.float64(ttime)+\
-                                     vars64[ivars[2*dir_n+1]][ipoin]) \
-                              / (2.0*np.sqrt(2.0))
+                ivars1 = ivars[2*dir_n]
+                ivars2 = ivars[2*dir_n+1]
+                coeff = -2.0*np.pi*np.float64(1.0/t_i+dfr)*np.float64(ttime)
+                vari[0] += vars64[ivars1]*np.cos(coeff+vars64[ivars2])\
+                           /(2.0*sqrt2)
             return vari
 
         calcs.update({'calc':(calc, args)})

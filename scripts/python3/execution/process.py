@@ -440,9 +440,9 @@ def process_artnim(cas, cas_dir):
     from pretel.transf_selafin import TransfSelafin
     # ~~> Output to the prost process
     value = cas.get('FREE SURFACE FILE')
-    print('     +> '+value[0].replace("'", ""))
+    print('     +> '+value)
 
-    file_name_wfs = path.join(cas_dir, value[0].replace("'", ""))
+    file_name_wfs = path.join(cas_dir, value)
     if path.isfile(file_name_wfs):
         base, ext = path.splitext(file_name_wfs)
         i = 0
