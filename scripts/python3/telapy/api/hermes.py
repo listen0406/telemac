@@ -370,6 +370,8 @@ class HermesFile(object):
                               self.typ_bnd_elem,
                               nbor,
                               nptfr)
+        # Switching to Python Numbering
+        nbor -= 1
 
         return nbor
 

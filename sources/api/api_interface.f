@@ -5096,5 +5096,84 @@
         CALL SET_VAR_T2D(ID_T2D, ID_SIS, IERR)
 
       END SUBROUTINE RUN_TIMESTEP_SIS_CPL
+!
+!***********************************************************************
+! TOOLS
+!***********************************************************************
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF Identify the liquid boundaries
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM IKLE     [OUT]    Connectivity array
+      !PARAM IKLES    [IN]     Connectivity array 1D form
+      !PARAM KP1BOR   [OUT]    Neigbouring boundary nodes array
+      !PARAM NUMLIQ   [OUT]    Array for liquid boundaries
+      !PARAM DIM_MESH [IN]     Dimension of the mesh
+      !PARAM NPOIN2   [IN]     Number of 2D points
+      !PARAM NPTFR    [IN,OUT] Number of boundary points
+      !PARAM NPOIN    [IN]     Number of points
+      !PARAM NELEM2   [IN,OUT] Number of 2D elements
+      !PARAM NELBOR   [OUT]    Number of boundary elements
+      !PARAM LIUBOR   [IN]     Boundary value for velocity
+      !PARAM LIHBOR   [IN]     Boundary value for height
+      !PARAM NBOR     [IN,OUT] Boundary numbering array
+      !PARAM IFABOR   [OUT]    Array for boundaries
+      !PARAM F        [IN]     Coordinates
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE IDENTIFY_LIQ_BND(
+     &  IKLES, DIM_MESH, NPTFR, NPOIN, NELEM2,
+     &  LIUBOR, LIHBOR, NBOR, COORD,
+     &  NELBOR, IFABOR, KP1BOR, NUMLIQ)
+!
+        USE MOD_NUMBERING_OPEN_BOUNDARIES
+        USE DECLARATIONS_PARTEL
+        USE DECLARATIONS_SPECIAL
+        USE BIEF, ONLY: NCSIZE
+!
+        IMPLICIT NONE
+!
+        INTEGER, INTENT(IN) :: DIM_MESH, NPOIN
+        INTEGER, INTENT(IN) :: NPTFR, NELEM2
+        INTEGER, INTENT(INOUT) :: NBOR(NPTFR)
+        DOUBLE PRECISION, INTENT(IN) :: COORD(NPOIN*2)
+        INTEGER, INTENT(IN) :: IKLES(NELEM2*3)
+        INTEGER, INTENT(IN) :: LIUBOR(NPTFR), LIHBOR(NPTFR)
+        INTEGER, INTENT(OUT) :: NELBOR(NPTFR),
+     &    KP1BOR(NPTFR,2), IFABOR(NELEM2,3), NUMLIQ(NPTFR)
+!
+        CHARACTER(LEN=PATH_LEN) :: NAMEINP
+        INTEGER, ALLOCATABLE :: IKLE(:,:)
+        INTEGER, ALLOCATABLE :: LNELBOR(:),
+     &    LKP1BOR(:,:), LIFABOR(:,:), LNUMLIQ(:)
+        INTEGER :: LNPTFR, LNELEM2
+
+        NAMEINP = REPEAT(' ', PATH_LEN)
+        LU = 6
+        LNG = 2
+        ! SET NCSIZE TO 1 TO USE VOISIN AND READ_MESH_INFO IN SERIAL MODE
+        NCSIZE = 1
+        LNPTFR = NPTFR
+        LNELEM2 = NELEM2
+
+        CALL NUMBERING_OPEN_BOUNDARIES(
+     &      NAMEINP, IKLE, IKLES, LKP1BOR, LNUMLIQ, DIM_MESH, NPOIN,
+     &      LNPTFR, NPOIN, LNELEM2, LNELBOR, LIUBOR, LIHBOR, NBOR,
+     &      LIFABOR, COORD)
+
+        NELBOR = LNELBOR
+        KP1BOR = LKP1BOR
+        IFABOR = LIFABOR
+        NUMLIQ = LNUMLIQ
+
+        DEALLOCATE(IKLE)
+        DEALLOCATE(LNELBOR)
+        DEALLOCATE(LKP1BOR)
+        DEALLOCATE(LIFABOR)
+        DEALLOCATE(LNUMLIQ)
+
+
+      END SUBROUTINE IDENTIFY_LIQ_BND
 
       END MODULE API_INTERFACE

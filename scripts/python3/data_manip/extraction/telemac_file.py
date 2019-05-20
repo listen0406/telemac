@@ -471,10 +471,44 @@ class TelemacFile(HermesFile):
         Get boundary condition type of nodes
         """
         nbor = self.get_bnd_numbering()
-        liubor, lihbor, livbor, hbor, ubor, vbor, chbord, \
-            litbor, tbor, atbor, btbor, color = self.get_bnd_value()
+        liubor, lihbor, livbor, _, _, _, _, \
+            litbor, _, _, _, _ = self.get_bnd_value()
 
         return (nbor, liubor, lihbor, livbor, litbor)
+
+    def get_liq_bnd_info(self):
+        """
+        Returns info on the liquid boundaries
+
+        @returns
+        """
+        try:
+            import _api as api
+        except ImportError as xcpt:
+            raise TelemacException(\
+                "Could not load the telemac api.\n"\
+                "They are mandatory for this function\n"+print(xcpt))
+
+        ikles = self.ikle2.reshape(self.nelem2*3) + 1
+        ndim = self.get_mesh_dimension()
+        identify_liq_bnd = api.api_interface.identify_liq_bnd
+        nbor, liubor, lihbor, _, _ = self.get_bnd_info()
+        # Switching to fortran numbering
+        nbor += 1
+
+        coords = np.zeros((2, self.npoin2), dtype=np.float)
+        coords[0, :] = self.meshx
+        coords[1, :] = self.meshy
+        coord = coords.reshape(self.npoin2*2)
+
+        # Not using nelbor, ifabor, kp1bor (for now)
+        _, _, _, numliq = identify_liq_bnd(\
+                ikles, ndim, liubor, lihbor, nbor,
+                coord)
+
+        nbor -= 1
+
+        return nbor, numliq
 
     def get_variables_at(self, frame, vars_indexes):
         """

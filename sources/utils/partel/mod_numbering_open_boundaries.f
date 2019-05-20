@@ -22,7 +22,7 @@
 !| IKLE           |-->| Connectivity array
 !| IKLES          |<--| Connectivity array 1D form
 !| KP1BOR         |-->| Neigbouring boundary nodes array
-!| NUMLIQ         |<->| Array for liquid boundaries
+!| NUMLIQ         |-->| Array for liquid boundaries
 !| DIM_MESH       |<--| Dimension of the mesh
 !| NPOIN2         |<--| Number of 2D points
 !| NPTFR          |<->| Number of boundary points
@@ -42,15 +42,16 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        INTEGER, ALLOCATABLE, INTENT(INOUT) :: NBOR(:),NUMLIQ(:)
-        INTEGER, INTENT(INOUT)::NPTFR,NELEM2
-!
-        INTEGER, ALLOCATABLE, INTENT(OUT) :: NELBOR(:),IKLE(:,:),
-     &    KP1BOR(:,:),IFABOR(:,:)
-!
-        DOUBLE PRECISION, ALLOCATABLE, INTENT(IN) :: F(:,:)
-        INTEGER, ALLOCATABLE, INTENT(IN)::IKLES(:),LIUBOR(:),LIHBOR(:)
         INTEGER, INTENT(IN) :: DIM_MESH, NPOIN2, NPOIN
+        INTEGER, INTENT(INOUT)::NPTFR,NELEM2
+        INTEGER, INTENT(INOUT) :: NBOR(NPTFR)
+!
+        INTEGER, ALLOCATABLE, INTENT(OUT) :: NELBOR(:), IKLE(:,:),
+     &    KP1BOR(:,:),IFABOR(:,:),NUMLIQ(:)
+!
+        DOUBLE PRECISION, INTENT(IN) :: F(NPOIN,2)
+        INTEGER, INTENT(IN) :: IKLES(NELEM2*3)
+        INTEGER, INTENT(IN) :: LIUBOR(NPTFR), LIHBOR(NPTFR)
         CHARACTER(LEN=PATH_LEN), INTENT(IN) :: NAMEINP
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,6 +72,8 @@
         CALL CHECK_ALLOCATE(IERR, 'NELBOR')
         ALLOCATE (IKLE(NELEM2,3),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR, 'IKLE')
+        ALLOCATE (NUMLIQ(NPTFR),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR, 'NUMLIQ')
 !
         !LOCAL ARRAYS
         ALLOCATE (DEJAVU(NPTFR),STAT=IERR)

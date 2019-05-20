@@ -13,7 +13,7 @@ def set_frame_limits(mesh, margin=0.02):
     """
     Computes frame limits based on mesh x,y coordonates
 
-    @param mesh (matplotlib.tri.Triangulation or tuple) 
+    @param mesh (matplotlib.tri.Triangulation or tuple)
     triangular mesh or regular x,y grid
     @param margin (float) percentage used to set frame margin (default: 0.02)
     """
@@ -65,9 +65,9 @@ def mask_triangles(tri, data, threshold=0.001):
             out.append(False)
     return out
 
-def plot2d_annotate_bnd(axe, tri, bnd_info, 
+def plot2d_annotate_bnd(axe, tri, bnd_info,
                         colors=None, **kwargs):
-    """ 
+    """
     Annotate boundary conditions
 
     @param axe (matplotlib.axes) matplotlib axes on which to draw
@@ -77,21 +77,21 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
     @param bnd_info (tuple) boundary conditions information (default None)
     """
     x, y = tri.x, tri.y
-    nbor, liubor, lihbor, livbor, litbor = bnd_info
+    nbor, liubor, lihbor, livbor, _ = bnd_info
     nbnd_poin = len(nbor)
 
-    if colors == None:
+    if colors is None:
         colors = mpl.pyplot.rcParams['axes.prop_cycle'].by_key()['color']
     label_bool = [False for i in range(len(colors))]
 
-    bnd_types_dict = {'Closed boundaries/walls': [2,2,2],
-                      'Prescribed H':            [5,4,4],
-                      'Prescribed Q':            [4,5,5],
-                      'Prescribed Q and H':      [5,5,5],
-                      'Prescribed UV':           [4,6,6],
-                      'Prescribed UV and H':     [5,6,6],
-                      'Incident waves':          [1,1,1],
-                      'Custom':                  [0,0,0]}
+    bnd_types_dict = {'Closed boundaries/walls (2,2,2)': [2, 2, 2],
+                      'Prescribed H (5,4,4)':            [5, 4, 4],
+                      'Prescribed Q (4,5,5)':            [4, 5, 5],
+                      'Prescribed Q and H (5,5,5)':      [5, 5, 5],
+                      'Prescribed UV (4,6,6)':           [4, 6, 6],
+                      'Prescribed UV and H (5,6,6)':     [5, 6, 6],
+                      'Incident waves (1,1,1)':          [1, 1, 1],
+                      'Custom (0,0,0)':                  [0, 0, 0]}
     labels = []
     handles = []
     for i in range(nbnd_poin):
@@ -104,12 +104,55 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
                 if not label_bool[idx]:
                     label_bool[idx] = True
                     labels.append(key)
-                    handles.append(mpl.lines.Line2D([0], [0],
+                    handles.append(mpl.lines.Line2D([0], [0],\
                         lw=0., marker='o', color=colori))
             idx += 1
 
-        xi, yi = x[nbor[i] - 1], y[nbor[i] - 1]
+        xi, yi = x[nbor[i]], y[nbor[i]]
         axe.plot(xi, yi, color=colori, **kwargs)
+
+    axe.legend(handles, labels)
+
+def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
+    """
+    Annotate liquid boundaries
+
+    @param axe (matplotlib.axes) matplotlib axes on which to draw
+    @param tri (matplotlib.tri.Triangulation) triangular mesh
+    @param colors (list) colors associated to boundary conditions
+    (default plt.rcParams['axes.prop_cycle'].by_key()['color'])
+    @param liq_bnd_info (tuple) boundary conditions information (default None)
+    """
+    x, y = tri.x, tri.y
+    nbor, numliq = liq_bnd_info
+    nbnd_poin = len(nbor)
+
+    if colors is None:
+        colors = mpl.pyplot.rcParams['axes.prop_cycle'].by_key()['color']
+    label_bool = [False for i in range(len(colors))]
+
+    nliq_bnd = np.max(numliq)
+
+    # If we have at least one solid boundary
+    if np.min(numliq) == 0:
+    # Initialise labels with the solid boundary
+        labels = ['Solid Boundary']
+        handles = [mpl.lines.Line2D([0], [0], lw=0.,\
+                        marker='o', color=colors[0])]
+    else:
+        labels = []
+        handles = []
+
+    # Creating labels/handles for each liquid boundary (They are number from 1)
+    for i in range(1, nliq_bnd+1):
+        labels.append('Liquid boundary {}'.format(i))
+        handles.append(mpl.lines.Line2D([0], [0],\
+                       lw=0., marker='o', color=colors[i]))
+
+    # Plotting each boundary mapping it with its
+    for i in range(nbnd_poin):
+        x_i, y_i = x[nbor[i]], y[nbor[i]]
+        axe.plot(x_i, y_i, color=colors[numliq[i]], **kwargs)
 
     axe.legend(handles, labels)
 
@@ -155,7 +198,7 @@ def plot2d_image(axe, x_label='', y_label='',
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
 
-def plot2d_scalar_map(fig, axe, mesh, data, 
+def plot2d_scalar_map(fig, axe, mesh, data,\
         x_label='', y_label='', data_name='data',\
         colorbar=True, vmin=None, vmax=None, nv=10,\
         shading='gouraud', cmap_name='jet', **kwargs):
@@ -165,7 +208,7 @@ def plot2d_scalar_map(fig, axe, mesh, data,
 
     @param fig (matplotlib.figure) matplotlib figure structure
     @param axe (matplotlib.axes) matplotlib axes on which to draw
-    @param mesh (matplotlib.tri.Triangulation or tuple) 
+    @param mesh (matplotlib.tri.Triangulation or tuple)
     triangular mesh or regular x,y grid
     @param data (numpy.array) scalar data to plot
     @param x_label (string) Name of the x_label (default '')
@@ -213,9 +256,9 @@ def plot2d_scalar_map(fig, axe, mesh, data,
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
 
-def plot2d_scalar_filled_contour(fig, axe, mesh, data,
+def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
          x_label='', y_label='', data_name='data',\
-         colorbar=True, vmin=None, vmax=None, nv=10,
+         colorbar=True, vmin=None, vmax=None, nv=10,\
          cmap_name='jet', **kwargs):
     """
     Plot a 2d filled contour of scalar data on triangulation
@@ -223,7 +266,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,
 
     @param fig (matplotlib.figure) matplotlib figure structure
     @param axe (matplotlib.axes) matplotlib axes on which to draw
-    @param mesh (matplotlib.tri.Triangulation or tuple) 
+    @param mesh (matplotlib.tri.Triangulation or tuple)
     triangular mesh or regular x,y grid
     @param data (numpy.array) scalar data to plot
     @param x_label (string) Name of the x_label (default '')
@@ -266,7 +309,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
 
-def plot2d_scalar_contour(fig, axe, mesh, data,
+def plot2d_scalar_contour(fig, axe, mesh, data,\
         x_label='', y_label='', data_name='data',\
         colorbar=True, vmin=None, vmax=None, nv=10,\
         color=None, cmap_name='jet', **kwargs):
@@ -276,7 +319,7 @@ def plot2d_scalar_contour(fig, axe, mesh, data,
 
     @param fig (matplotlib.figure) matplotlib figure structure
     @param axe (matplotlib.axes) matplotlib axes on which to draw
-    @param mesh (matplotlib.tri.Triangulation or tuple) 
+    @param mesh (matplotlib.tri.Triangulation or tuple)
     triangular mesh or regular x,y grid
     @param data (numpy.array) scalar data to plot
     @param x_label (string) Name of the x_label (default '')
@@ -339,7 +382,7 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
 
     @param fig (matplotlib.figure) matplotlib figure structure
     @param axe (matplotlib.axes) matplotlib axes on which to draw
-    @param mesh (matplotlib.tri.Triangulation or tuple) 
+    @param mesh (matplotlib.tri.Triangulation or tuple)
     triangular mesh or regular x,y grid
     @param data_x (numpy.array) x component of the vector to plot
     @param data_y (numpy.array) y component of the vector to plot
@@ -429,7 +472,7 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
 
     @param fig (matplotlib.figure) matplotlib figure structure
     @param axe (matplotlib.axes) matplotlib axes on which to draw
-    @param mesh (matplotlib.tri.Triangulation or tuple) 
+    @param mesh (matplotlib.tri.Triangulation or tuple)
     triangular mesh or regular x,y grid
     @param data_x (numpy.array) x component of the vector to plot
     @param data_y (numpy.array) y component of the vector to plot

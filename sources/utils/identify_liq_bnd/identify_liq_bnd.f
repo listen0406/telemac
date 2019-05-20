@@ -290,14 +290,14 @@
 !
         ! LOKKING FOR FIRST POINT
         DO J=1,NPTFR
-          IF(NUMLIQ(J).EQ.0 .AND. NUMLIQ(MOD(J,NPTFR)+1).EQ.I) THEN
+          IF(NUMLIQ(J).NE.I .AND. NUMLIQ(MOD(J,NPTFR)+1).EQ.I) THEN
             FIRST = MOD(J,NPTFR)+1
             EXIT
           ENDIF
         ENDDO
         ! LOOKING FOR LAST POINT
         DO J=1,NPTFR
-          IF(NUMLIQ(J).EQ.I .AND. NUMLIQ(MOD(J,NPTFR)+1).EQ.0) THEN
+          IF(NUMLIQ(J).EQ.I .AND. NUMLIQ(MOD(J,NPTFR)+1).NE.I) THEN
             LAST = J
             EXIT
           ENDIF
