@@ -200,7 +200,7 @@ def plot2d_image(axe, x_label='', y_label='',
 
 def plot2d_scalar_map(fig, axe, mesh, data,\
         x_label='', y_label='', data_name='data',\
-        colorbar=True, vmin=None, vmax=None, nv=10,\
+        colorbar=True, vmin=None, vmax=None, nv=11,\
         shading='gouraud', cmap_name='jet', **kwargs):
     """
     Plot the 2d map of scalar data on triangulation
@@ -227,6 +227,13 @@ def plot2d_scalar_map(fig, axe, mesh, data,\
 
     # Setting extrema
     vmin, vmax = set_extrema(data, vmin, vmax)
+    if vmin == vmax:
+        if vmin == 0:
+            vmin = -0.1
+            vmax = 0.1
+        else:    
+            vmin = 0.95*vmin
+            vmax = 1.05*vmax
     v = np.linspace(vmin, vmax, nv, endpoint=True)
 
     # Plotting scalar color map
@@ -258,7 +265,7 @@ def plot2d_scalar_map(fig, axe, mesh, data,\
 
 def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
          x_label='', y_label='', data_name='data',\
-         colorbar=True, vmin=None, vmax=None, nv=10,\
+         colorbar=True, vmin=None, vmax=None, nv=11,
          cmap_name='jet', **kwargs):
     """
     Plot a 2d filled contour of scalar data on triangulation
@@ -284,6 +291,13 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
 
     # Setting extrema
     vmin, vmax = set_extrema(data, vmin, vmax)
+    if vmin == vmax:
+        if vmin == 0:
+            vmin = -0.1
+            vmax = 0.1
+        else : 
+            vmin = 0.95*vmin
+            vmax = 1.05*vmax
     v = np.linspace(vmin, vmax, nv, endpoint=True)
 
     # Plotting scalar filled contour
@@ -311,7 +325,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
 
 def plot2d_scalar_contour(fig, axe, mesh, data,\
         x_label='', y_label='', data_name='data',\
-        colorbar=True, vmin=None, vmax=None, nv=10,\
+        colorbar=True, vmin=None, vmax=None, nv=11,\
         color=None, cmap_name='jet', **kwargs):
     """
     Plot a 2d contour of scalar data on triangulation
@@ -338,6 +352,13 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
 
     # Setting extrema
     vmin, vmax = set_extrema(data, vmin, vmax)
+    if vmin == vmax:
+        if vmin == 0:
+            vmin = -0.1
+            vmax = 0.1
+        else : 
+            vmin = 0.95*vmin
+            vmax = 1.05*vmax
     v = np.linspace(vmin, vmax, nv, endpoint=True)
 
     # Plotting scalar contour
@@ -372,7 +393,7 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
 def plot2d_vectors(fig, axe, mesh, data_x, data_y,
                    x_label='', y_label='', data_name='data',\
                    normalize=True,
-                   scale=50, colorbar=True, vmin=None, vmax=None, nv=10,\
+                   scale=50, colorbar=True, vmin=None, vmax=None, nv=11,\
                    grid_resolution=None,
                    grid_xlim=None, grid_ylim=None,\
                    color=None, cmap_name='jet', **kwargs):
@@ -440,6 +461,13 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
         if colorbar:
             # Setting extrema
             vmin, vmax = set_extrema(data_norm, vmin, vmax)
+            if vmin == vmax:
+                if vmin == 0:
+                    vmin = -0.1
+                    vmax = 0.1
+                else : 
+                    vmin = 0.95*vmin
+                    vmax = 1.05*vmax
             v = np.linspace(vmin, vmax, nv, endpoint=True)
             cbar = fig.colorbar(img, ax=axe, ticks=v)
             cbar.set_label(data_name)
@@ -463,7 +491,7 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
                x_label='', y_label='', data_name='data',\
                grid_resolution=[500, 500],\
                grid_xlim=None, grid_ylim=None,\
-               colorbar=True, vmin=None, vmax=None, nv=10,\
+               colorbar=True, vmin=None, vmax=None, nv=11,\
                density=1.5, arrowsize=1.5,\
                color=None, cmap_name='jet', linewidth=0.5, **kwargs):
     """
@@ -525,6 +553,13 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
         if colorbar:
             # Setting extrema
             vmin, vmax = set_extrema(data_norm, vmin, vmax)
+            if vmin == vmax:
+                if vmin == 0:
+                    vmin = -0.1
+                    vmax = 0.1
+                else:
+                    vmin = 0.95*vmin
+                    vmax = 1.05*vmax
             v = np.linspace(vmin, vmax, nv, endpoint=True)
             cbar = fig.colorbar(img.lines, ax=axe, ticks=v)
             cbar.set_label(data_name)
