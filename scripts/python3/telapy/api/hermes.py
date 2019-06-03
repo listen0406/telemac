@@ -557,7 +557,8 @@ class HermesFile(object):
         Retuns the value for each point for a given variable and a given record
 
         @param var_name Name of the variable
-        @param record Number of the record (starts from 0)
+        @param record Number of the record (starts from 0 if a -1 is given will
+                                   give the last time step)
 
         @returns A numpy array of size npoin
         """
@@ -566,12 +567,18 @@ class HermesFile(object):
         values = np.zeros((npoin))
         var_name2 = var_name + ' '*(16 - len(var_name))
 
+        if record == -1:
+            ntimestep = self.get_data_ntimestep()
+            rrecord = ntimestep -1
+        else:
+            rrecord = record
+
         self.logger.debug("Getting data for %s at %d",
                           var_name2, record)
         self.error = HermesFile._hermes.get_data_value(\
                                        self.fformat,
                                        self.my_id,
-                                       record,
+                                       rrecord,
                                        var_name2,
                                        values,
                                        npoin)

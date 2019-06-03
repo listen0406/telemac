@@ -429,6 +429,24 @@ class TelemacFile(HermesFile):
 
         return self._tags
 
+    def get_time_record(self, time):
+        """
+        Get the record closest to time
+
+        @param time (float) Time for which we seek the record
+
+        @returns (int) The record
+        """
+        dist = 1000
+        record = -1
+        # TODO: optimise a bit
+        for i, itime in enumerate(self.times):
+            if (abs(time-itime)) < dist:
+                dist = abs(time-itime)
+                record = i
+
+        return record
+
     @property
     def times(self):
         """
