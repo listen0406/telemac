@@ -318,20 +318,31 @@
         INTEGER(KIND=K8) :: MY_POS, I, POS, FSIZE
         INTEGER(KIND=K8) :: OFFSET_BEGIN, OFFSET_END
         INTEGER(KIND=K4) :: B1, B2, IB(10), IDUM, TAG
-        INTEGER :: SRF_ID, NTIMESTEP
+        INTEGER :: SRF_ID, NTIMESTEP, FD
         CHARACTER(LEN=9) :: SRF_OPENMODE
 #if defined NO_INQUIRE_SIZE
         REAL :: TIME
 #endif
-        !
-        CALL GET_FREE_ID(FILE_ID)
-        ! ADD A NEW FILE TO THE HASH TABLE
-        CALL ADD_OBJ(HASH,FILE_ID,SRF_ID,IERR)
-        IF(IERR.NE.0) THEN
-          ERROR_MESSAGE = 'ERROR IN '//
-     &         TRIM(FILE_NAME)//': '//
-     &         'OPEN_MESH_SRF:ADD_OBJ'
+        ! Check if the file is already opened and get its id if that is
+        ! the case
+        ! This will return -1 if the file is not opened
+        INQUIRE(FILE=FILE_NAME, NUMBER=FD)
+        IF(FD.NE.-1) THEN
+          ! File already opened so just setting file_id
+          IERR = 0
+          FILE_ID = FD
           RETURN
+        ELSE
+          ! First time opening the file
+          CALL GET_FREE_ID(FILE_ID)
+          ! ADD A NEW FILE TO THE HASH TABLE
+          CALL ADD_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(FILE_NAME)//': '//
+     &           'OPEN_MESH_SRF:ADD_OBJ'
+            RETURN
+          ENDIF
         ENDIF
         SRF_OBJ_TAB(SRF_ID)%FILE_NAME = FILE_NAME
         !
@@ -835,6 +846,11 @@
         INTEGER(KIND=K8) :: OFFSET
         LOGICAL :: ISOPEN
         !
+        INQUIRE(UNIT=FILE_ID, OPENED=ISOPEN)
+        IF(.NOT.ISOPEN) THEN
+          IERR = 0
+          RETURN
+        ENDIF
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
