@@ -38,7 +38,7 @@ from pretel.meshes import xys_locate_mesh
 __author__ = "Juliette C.E. Parisi"
 __date__ = "$02-Dec-2013 15:09:48$"
 
-def generate_bnd_parser(parser):
+def generate_bnd_parser(subparser):
     """
     Add argument for generate_bnd to parser
 
@@ -46,6 +46,11 @@ def generate_bnd_parser(parser):
 
     @return (ArgumentParser) The updated parser
     """
+    parser = subparser.add_parser('generate_bnd',\
+            help='A script to map 2D or 3D outter model results, stored as'\
+                 'SELAFIN files, onto the spatially and time varying boundary '\
+                 'of a spatially contained SELAFIN file of your choosing (your'\
+                 ' MESH)')
     parser.add_argument(\
         "cli_file", default='',
         help='Open boundary')
@@ -59,13 +64,13 @@ def generate_bnd_parser(parser):
         "bnd_file", default='',
         help='Ouput BND file')
     parser.add_argument("--varnames",\
-        default='ELEVATION Z;VELOCITY U;VELOCITY V;SALINITY;TEMPERATURE',
+        default='ELEVATION Z;VELOCITY U;VELOCITY V;SALINITY;TEMPERATURE',\
         help='list of variables to read from slf_file ; separated')
     parser.add_argument("--varunits",\
-        default='M;M/S;M/S;;',
+        default='M;M/S;M/S;;',\
         help='list of variables to read from slf_file ; separated')
 
-    return parser
+    return subparser
 
 
 def generate_bnd(cli_file, geo_file, slf_file, bnd_file, varnames, varunits):

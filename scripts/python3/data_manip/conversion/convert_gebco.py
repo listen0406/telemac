@@ -288,9 +288,16 @@ def gebco2srf(gebco_file, abval, beval, axp, sph2ll, ll2sph, ll2utm, utm2ll):
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
 #
-def gebco2srf_parser(parser):
+def gebco2srf_parser(subparser):
     """
+    Add arguments for a gebco2srf conversion
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
     """
+    parser = subparser.add_parser('gebco2srf',\
+            help='Extracting GEBCO data into a serafin-format file')
     parser.add_argument(\
         "gebco_file", default='',
         help="Name of the gebco file to extract data from.")
@@ -323,8 +330,7 @@ def gebco2srf_parser(parser):
         dest="axp", default="0",
         help="adds to the meshx")
 
-    return parser
+    return subparser
 
 __author__ = "Juliette Parisi"
 __date__ = "$12-Oct-2015 08:51:29$"
-

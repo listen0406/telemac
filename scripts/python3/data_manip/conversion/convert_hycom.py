@@ -579,7 +579,7 @@ class HYCOM(object):
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
 #
-def hycom2srf_parser(parser):
+def hycom2srf_parser(subparser):
     """
     Adding options for hycom2srf
 
@@ -587,6 +587,8 @@ def hycom2srf_parser(parser):
 
     @return (ArgumentParser) the updated argument parser
     """
+    parser = subparser.add_parser('hycom2srf', \
+            help='Extracting HYCOM data into a serafin-format file')
     parser.add_argument(\
         "-r", "--root", dest="root_name", default='hycom.slf', required=True,
         help="root name used for the output")
@@ -605,7 +607,8 @@ def hycom2srf_parser(parser):
     parser.add_argument(\
         "--2d", action="store_true", dest="t2d", default=False,
         help="if there, produces on the 2D file")
-    return parser
+
+    return subparser
 
 def hycom2srf(tfrom, tstop, blcorner, trcorner, root_name, only_2d):
     """

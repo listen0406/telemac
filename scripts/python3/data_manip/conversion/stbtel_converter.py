@@ -230,15 +230,19 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
                 print("Install MEDLoader or run inside a salome shell")
 
 
-def stbtel_converter_parser(parser):
+def stbtel_converter_parser(subparser, name, help_msg):
     """
     Adding argument to parser for stbtel converter
 
-    @param (ArgumentParser) the parser to update
+    @param subparser (ArgumentParser) the parser to update
+    @param name (string) Name of the action
+    @param help_msg (string) Help message for that action
 
     @return (ArgumentParser) the updated parser
     """
 
+    parser = subparser.add_parser(name,\
+            help=help_msg)
     parser.add_argument(
         "input_file", default="",
         help="name of the input file also defines the input format")
@@ -280,4 +284,4 @@ def stbtel_converter_parser(parser):
         dest="root_dir", default=None,
         help="specify the root, default is taken from config file")
 
-    return parser
+    return subparser

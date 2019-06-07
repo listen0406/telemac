@@ -274,7 +274,7 @@ def write_file(req, file_type, download, dataset, stream, period, root_name):
         print('\nConverting netcdf file into SELAFIN\n')
         ecmwf2slf.put_content(root_name, stream)
 
-def ecmwf2srf_parser(parser):
+def ecmwf2srf_parser(subparser):
     """
     Add arguments for a cemwf2srf conversion
 
@@ -282,6 +282,8 @@ def ecmwf2srf_parser(parser):
 
     @return (argumentParser) the updated argument parser
     """
+    parser = subparser.add_parser('ecmwf2srf',\
+            help='extracting ECMWF data into a serafin-format file')
     parser.add_argument(\
         "root_name", default='',
         help="specify the root name of the resulting SELAFIN file.")
@@ -312,7 +314,7 @@ def ecmwf2srf_parser(parser):
         help="type of stream requested either 'oper' (atmospheric) or "\
               "'wave' (waves), etc.")
 
-    return parser
+    return subparser
 
 
 def ecmwf2srf(tfrom, tstop, blcorner, trcorner, dataset, stream, root_name):
@@ -333,4 +335,3 @@ def ecmwf2srf(tfrom, tstop, blcorner, trcorner, dataset, stream, root_name):
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     write_file(req, file_type, download, dataset, stream,
                period, root_name)
-

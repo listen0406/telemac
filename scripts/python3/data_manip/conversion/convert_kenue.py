@@ -59,8 +59,17 @@ def kenue2shp(ins_files):
 
         ins.put_content(ins_file)
 
-def kenue2shp_parser(parser):
+def kenue2shp_parser(subparser):
+    """
+    Adding options for kenue2srf
 
+    @param subparser (ArgumentParser) The argument parser to update
+
+    @return (ArgumentParser) the updated argument parser
+    """
+
+    parser = subparser.add_parser('kenue2shp',\
+            help='Convert a Kenue file into a shapefile')
     parser.add_argument("args", nargs="+")
 
-    return parser
+    return subparser

@@ -164,7 +164,8 @@ def add_arg(parser, name):
         parser.add_argument(\
             "--Z?",
             dest="azname", default=None,
-            help="will filter Z+ znd Z* ((Z* * val )+ Z+) operations on that VARIABLE name")
+            help="will filter Z+ znd Z* ((Z* * val )+ Z+) "\
+                 "operations on that VARIABLE name")
         parser.add_argument(\
             "--Z+?",
             dest="azp", default="0",
@@ -201,37 +202,53 @@ def add_arg(parser, name):
 
     return parser
 
-def scan_parser(parser):
+def scan_parser(subparser):
     """ Generate parser fo scan action """
 
+    parser = subparser.add_parser('scan',\
+        help='will print information about the SELAFIN, such as variables,'\
+             'their vales etc.')
     parser = add_arg(parser, 'xvars')
     parser = add_arg(parser, 'core')
     parser = add_arg(parser, 'time')
+    parser.add_argument("input_files", metavar='SELAFIN file', nargs="+")
 
-    return parser
+    return subparser
 
-def spec_parser(parser):
+def spec_parser(subparser):
     """ Generate parser fo spec action """
+    parser = subparser.add_parser('spec',\
+            help='will print information about a spectral file (also SELAFIN),'\
+                 'such as frequencies, periodes, etc.')
     parser = add_arg(parser, 'xvars')
     parser = add_arg(parser, 'core')
     parser = add_arg(parser, 'time')
     parser = add_arg(parser, 'accuracy')
+    parser.add_argument("input_files", metavar='Spectrum SELAFIN file',
+                        nargs="+")
 
-    return parser
+    return subparser
 
-def chop_parser(parser):
+def chop_parser(subparser):
     """ Generate parser fo chop action """
+    parser = subparser.add_parser('chop',\
+       help='will chop a SELAFIN given a new set of time range and step (but'\
+            ' alter is better)')
     parser = add_arg(parser, 'xvars')
     parser = add_arg(parser, 'time')
     parser = add_arg(parser, 'eswitch')
     parser = add_arg(parser, 'fswitch')
     parser = add_arg(parser, 'replace')
     parser = add_arg(parser, 'parallel')
+    parser.add_argument("args", metavar='SELAFIN file', nargs="+")
 
-    return parser
+    return subparser
 
-def alter_parser(parser):
+def alter_parser(subparser):
     """ Generate parser fo alter action """
+    parser = subparser.add_parser('alter',\
+            help='will alter a SELAFIN file, choping or modifying time,'\
+                 'converting its coordinates, extracting variables, etc')
     parser = add_arg(parser, 'xvars')
     parser = add_arg(parser, 'time')
     parser = add_arg(parser, 'replace')
@@ -248,11 +265,16 @@ def alter_parser(parser):
     parser = add_arg(parser, 'modif_coord')
     parser = add_arg(parser, 'modif_var')
     parser = add_arg(parser, 'convert')
+    parser.add_argument("args", metavar='SELAFIN file', nargs="+")
 
-    return parser
+    return subparser
 
-def merge_parser(parser):
+def merge_parser(subparser):
     """ Genrate parser for merge """
+    parser = subparser.add_parser('merge',\
+            help='will merge two files together, whether they are continuous'\
+                 'simulations (same variables) or putting variables together'\
+                 ' (same time definition)')
     parser = add_arg(parser, 'parallel')
     parser = add_arg(parser, 'xvars')
     parser = add_arg(parser, 'atitle')
@@ -266,50 +288,68 @@ def merge_parser(parser):
     parser = add_arg(parser, 'modif_time')
     parser = add_arg(parser, 'modif_coord')
     parser = add_arg(parser, 'modif_var')
+    parser.add_argument("args", metavar='SELAFIN file', nargs="+")
 
-    return parser
+    return subparser
 
 
-def diff_parser(parser):
+def diff_parser(subparser):
     """ Generate parser for diff """
-    return parser
+    # TODO: set names for arguments
+    parser = subparser.add_parser('diff',\
+            help='Write the diff of all the variables of two files into '\
+                 'a third one (the must have the same mesh)')
+    parser.add_argument("args", metavar='SELAFIN file', nargs=3)
 
-def sample_parser(parser):
+    return subparser
+
+def sample_parser(subparser):
     """ Generate parser for sample """
+    parser = subparser.add_parser('sample',\
+            help='???')
     parser = add_arg(parser, 'parallel')
     parser = add_arg(parser, 'xvars')
     parser = add_arg(parser, 'time')
+    parser.add_argument("args", metavar='SELAFIN file', nargs="+")
 
-    return parser
+    return subparser
 
-def subdivide_parser(parser):
+def subdivide_parser(subparser):
     """ Generate parser for subdivide """
+    parser = subparser.add_parser('subdivide',\
+            help='will subdivide a mesh by one iteration '\
+            '(splitting all triangles in four others)'\
+            ' deprecated use converter.py refine instead')
     parser = add_arg(parser, 'replace')
+    parser.add_argument("args", metavar='SELAFIN file', nargs="+")
 
-    return parser
+    return subparser
 
-def tesselate_parser(parser):
+def tesselate_parser(subparser):
     """ Generate parser for tesselate """
+    parser = subparser.add_parser('tesselate',\
+            help='???')
     parser = add_arg(parser, 'replace')
     parser = add_arg(parser, 'convert')
+    parser.add_argument("args", metavar='SELAFIN file', nargs="+")
 
-    return parser
+    return subparser
 
-def calcs_parser(parser):
+def calcs_parser(subparser, name, help_msg):
     """ Generate parser for parser """
+    parser = subparser.add_parser(name,\
+            help=help_msg)
     parser = add_arg(parser, 'parallel')
     parser = add_arg(parser, 'xvars')
     parser = add_arg(parser, 'time')
-    parser = add_arg(parser, 'xvars')
-    parser = add_arg(parser, 'xvars')
     parser = add_arg(parser, 'modif_time')
     parser = add_arg(parser, 'modif_coord')
     parser = add_arg(parser, 'modif_var')
     parser = add_arg(parser, 'eswitch')
     parser = add_arg(parser, 'fswitch')
+    parser.add_argument("args", metavar='SELAFIN file', nargs="+")
 
-    return parser
-
+    return subparser
 
 def main():
     """
@@ -331,103 +371,53 @@ def main():
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nInterpreting command line options\n'+'~'*72+'\n')
-    action = sys.argv[1]
 
     parser = ArgumentParser()
-    parser.add_argument("code", default=None, \
-            choices=['scan', 'spec', 'chop', 'alter', 'merge', 'diff', 'calcs',
-                     'crunch', 'transf', 'sample', 'subdivide', 'tessalate'])
-    parser.add_argument("args", metavar='SELAFIN file(s)', nargs="+")
+    subparser = parser.add_subparsers(\
+            help='run_selafin commands to do', dest='command')
 
-    if action == "chop":
-        parser = chop_parser(parser)
-    elif action == "scan":
-        parser = scan_parser(parser)
-    elif action == "spec":
-        parser = spec_parser(parser)
-    elif action == "alter":
-        parser = alter_parser(parser)
-    elif action == "merge":
-        parser = merge_parser(parser)
-    elif action == "diff":
-        parser = diff_parser(parser)
-    elif action in ["calcs", 'crunch', 'transf']:
-        parser = calcs_parser(parser)
-    elif action == "sample":
-        parser = sample_parser(parser)
-    elif action == "subdivide":
-        parser = subdivide_parser(parser)
-    elif action == "tessalate":
-        parser = tesselate_parser(parser)
-    else:
-        print_actions_help()
-        sys.exit(1)
+    subparser = chop_parser(subparser)
+    subparser = scan_parser(subparser)
+    subparser = spec_parser(subparser)
+    subparser = alter_parser(subparser)
+    subparser = merge_parser(subparser)
+    subparser = diff_parser(subparser)
+    subparser = calcs_parser(subparser, 'calcs', '???')
+    subparser = calcs_parser(subparser, 'crunch', '???')
+    subparser = calcs_parser(subparser, 'transf', '???')
+    subparser = sample_parser(subparser)
+    subparser = subdivide_parser(subparser)
+    subparser = tesselate_parser(subparser)
 
     options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    code_name = options.code
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of SCAN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if code_name == 'scan':
+    if options.command == 'scan':
         scan(options)
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of SPECTRAL file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    elif code_name == 'spec':
+    elif options.command == 'spec':
         spec(options)
-
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of CHOP ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    elif code_name == 'chop':
+    elif options.command == 'chop':
         chop(options)
-
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of ALTER ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    elif code_name == 'alter':
+    elif options.command == 'alter':
         alter(options)
-
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of MERGE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    elif code_name == 'merge':
+    elif options.command == 'merge':
         merge(options)
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of DIFF ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    elif code_name == 'diff':
+    elif options.command == 'diff':
         diff(options)
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of SAMPLE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    elif code_name == 'sample':
+    elif options.command == 'sample':
         sample(options)
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of CALCS and CRUNCH ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    elif code_name == 'calcs' or code_name == 'crunch' or code_name == 'transf':
-        calcs(options, code_name)
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of SUBDIVIDE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    elif code_name == 'subdivide':
+    elif options.command in ['calcs', 'crunch', 'transf']:
+        calcs(options, options.command)
+    elif options.command == 'subdivide':
         subdivide(options)
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of TESSELLATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    elif code_name == 'tessellate':
+    elif options.command == 'tessellate':
         tesselate(options)
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Case of UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     else:
         raise TelemacException(\
                 '\nDo not know what to do with '
-                'this code name: {}'.format(code_name))
+                'this code name: {}'.format(options.command))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

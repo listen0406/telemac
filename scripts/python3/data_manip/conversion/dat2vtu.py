@@ -175,7 +175,7 @@ def convert_drogues_file_to_vtu(file_name_path,
             else:
                 is_time_step = False
 
-def dat2vtu_parser(parser):
+def dat2vtu_parser(subparser):
     """
     Defines the arguments for argparse
 
@@ -183,6 +183,9 @@ def dat2vtu_parser(parser):
 
     @returns (ArgumentParser)  The updated parser
     """
+    parser = subparser.add_parser('dat2vtu',\
+            help="Convert a drogues file (output of telemac) "\
+                 "into a VTU file (Paraview)")
     parser.add_argument(
         "drogues_file", default="",
         help="Name of the drogue file")
@@ -191,9 +194,4 @@ def dat2vtu_parser(parser):
         dest="vtu_file", default="",
         help="Name of the output vtu file")
 
-    return parser
-
-if __name__ == "__main__":
-    # FIXME: new action in converter.py?
-    convert_drogues_file_to_vtu('oil_displacement.dat',
-                                'sortie.tata') #.tata is ignored
+    return subparser

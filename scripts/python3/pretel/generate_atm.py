@@ -39,7 +39,7 @@ from utils.exceptions import TelemacException
 __author__ = "S.E.Bourban"
 __date__ = "$16-Dec-2014 15:09:48$"
 
-def generate_atm_parser(parser):
+def generate_atm_parser(subparser):
     """
     Adding options for genreate_atm ot parser
 
@@ -47,6 +47,10 @@ def generate_atm_parser(parser):
 
     @return (ArgumentParser) The updated parser
     """
+    parser = subparser.add_parser('generate_atm',\
+            help='Map weather type data (varying in space and time) contained'\
+                 'into a SELAFIN, onto a SELAFIN file of your choosing'\
+                 '(your MESH)')
     parser.add_argument(\
          "geo_file", default='',
          help="Geometry file on wich to map the weather type file")
@@ -61,7 +65,7 @@ def generate_atm_parser(parser):
             "--ll2utm", dest="ll2utm", default=None,
             help="assume outer file is in lat-long and open-bound file in UTM")
 
-    return parser
+    return subparser
 
 def generate_atm(geo_file, slf_file, atm_file, ll2utm):
 

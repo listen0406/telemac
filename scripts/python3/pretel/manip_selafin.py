@@ -33,7 +33,7 @@ def scan(options):
     """
     Scan of a file
     """
-    slf_files = options.args
+    slf_files = options.input_files
     for slf_file in slf_files:
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
@@ -57,7 +57,7 @@ def spec(options):
     """
     Spectral file
     """
-    slf_files = options.args
+    slf_files = options.input_files
     for slf_file in slf_files:
 
         slf_file = path.realpath(slf_file)

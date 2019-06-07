@@ -27,7 +27,7 @@ def var_parser(subparser):
     @returns the update subparser
     """
     parser = subparser.add_parser('var',\
-            help='Plaot a scalar map for a given variable and time/record')
+            help='Plot a scalar map for a given variable and time/record')
 
     parser.add_argument("input_file", default=None, \
         help="Name of the input file extension also defines the input format")

@@ -81,7 +81,7 @@ def run_refine(input_file, output_file, root_dir, bnd_file):
         # Remove the case file
         os.remove(cas_name)
 
-def stbtel_refine_parser(parser):
+def stbtel_refine_parser(subparser):
     """
     Adding argument to parser for stbtel refinment
 
@@ -90,6 +90,8 @@ def stbtel_refine_parser(parser):
     @return (ArgumentParser) the updated parser
     """
 
+    parser = subparser.add_parser('refine',\
+            help='Refinment of the mesh using stbtel')
     parser.add_argument(
         "input_file", default="",
         help="name of the input file also defines the input format")
@@ -108,4 +110,4 @@ def stbtel_refine_parser(parser):
         dest="root_dir", default=None,
         help="specify the root, default is taken from config file")
 
-    return parser
+    return subparser
