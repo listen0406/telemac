@@ -111,8 +111,8 @@ The time step is 10~s for a simulated period of 20,000~s (5~h 33~min 20~s).
 This case is computed with the hydrostatic pressure hypothesis. To solve advection,
 the PSI-type MURD scheme is used for the velocities (scheme 5)
 and Diagonal preconditioning is used for propagation (default option).
-The resolution accuracy is $10^{-7}$ for the diffusivity velocity
-and $10^{-8}$ for the propagation. The implicitation coefficients
+The resolution accuracy is $10^{-8}$ for the diffusivity velocity
+and $10^{-8}$ for the propagation (default values). The implicitation coefficients
 for depth and velocities are equal to 0.6.
 
 
@@ -130,7 +130,7 @@ The mass balance is the following:
 \bigskip
 Thus, the mass balance is consistent with the accuracy asked
 (from 10$^{-8}$ to 10$^{-6}$ depending on the system to solve,
-for the diffusion of velocities, propagation or vertical velocity).
+for the diffusion of velocities or propagation).
 Figure \ref{t3d:vent:fig:vecVelo} shows the vertical circulation induced by the wind.
 \begin{figure}[!htbp]
  \centering

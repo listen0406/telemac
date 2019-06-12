@@ -56,7 +56,7 @@
       <v11 vars=":map" target="f3d_tide-jmj_real_gen.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[1.E-1,2.E-1,2.E-1,1.E-1])" />
+         fail="checkval(v12,[1.E-1,4.E-1,3.E-1,1.E-1])" />
    </cast>
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->

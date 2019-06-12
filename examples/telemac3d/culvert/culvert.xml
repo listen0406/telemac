@@ -31,21 +31,21 @@
       <v2 vars=":map" target="f3d_culvert.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[3.E-4,1.E-4,1.E-4,1.E-4,95.])" />
+         fail="checkval(v3,[2.E-4,1.E-6,1.E-6,1.E-6,0.3])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:T3DRES" />
       <v5 vars=":map" target="f3d_culvert.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[3.E-4,1.E-4,1.E-4,1.E-4,95.])" />
+         fail="checkval(v6,[2.E-4,1.E-6,1.E-6,1.E-6,0.3])" />
    </cast>
    <cast xref="cas-parall12" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:T3DRES" />
       <v8 vars=":map" target="vnv_2:T3DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[3.E-4,1.E-4,1.E-4,1.E-4,95.])" />
+         fail="checkval(v9,[2.E-4,1.E-6,1.E-6,1.E-6,0.3])" />
    </cast>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->

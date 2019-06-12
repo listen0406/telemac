@@ -144,8 +144,9 @@ The simulation time is $30 s$.
 \subsection{Numerical parameters}
 %
 The non-hydrostatic version is used. Advection of velocities is done with the method of characteristics.
-The solver for the pressure is a conjugate gradient with diagonal preconditionning,
-an accuracy of 10$^{-6}$ is asked for with a maximum number of iterations of 500.
+The solver for the pressure is the GMRES (Generalized Minimal Residual Method, scheme 7)
+with diagonal preconditionning, an accuracy of 10$^{-6}$ is asked for.
+
 A coefficient of implicitation for the depth and velocities of 0.51 is used.
 A mass-lumping is used on the depth, with a coefficient of 1.
 There are no tidal flats in this case.

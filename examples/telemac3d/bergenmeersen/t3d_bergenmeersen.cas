@@ -89,15 +89,10 @@ OPTION OF SOLVER FOR DIFFUSION OF VELOCITIES    =7
 /                         PROPAGATION                                 /
 /---------------------------------------------------------------------/
 
-ACCURACY FOR PROPAGATION                        =1.E-5   /default E-6
 MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION    =500     /default
 SOLVER FOR PROPAGATION                          =7       /keuze uit 1-8
 FREE SURFACE GRADIENT COMPATIBILITY             =0.9     /only used with wave equation
 OPTION OF SOLVER FOR PROPAGATION                =7       /only used if solver=7 GMRES
-
-/ DEFAULT VALUE FOR NON-HYDROSTATIC VERSION : NO UNTIL V7P3
-/ KEPT FOR NON REGRESSION
-NON-HYDROSTATIC VERSION : NO
 
 /----------------------------------------------------------------------/
 /                           TRACERS                                    /
@@ -108,12 +103,19 @@ NAMES OF TRACERS                                ='TRACER'
 INITIAL VALUES OF TRACERS                       =0.
 PRESCRIBED TRACERS VALUES                       =0.;100.
 DENSITY LAW                                     =0
-/ DEFAULT VALUE FOR ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6 UNTIL V7P3
-/ KEPT FOR NON REGRESSION
-ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6
 /
 /----------------------------------------------------------------------/
 /                       TIDAL FLATS                                    /
 /----------------------------------------------------------------------/
 
 TIDAL FLATS                                     =YES
+/
+/ SCHEME OPTION FOR ADVECTION OF TRACERS : 4 (DEFAULT) NOT POSSIBLE
+/ WITH MURD 13, SHOULD BE CHANGED IN 1 OR 2
+SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+/
+/ DEFAULT VALUES UNTIL V7P3 KEPT FOR NON REGRESSION
+NON-HYDROSTATIC VERSION = NO
+/
+/ DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
+IMPLICITATION FOR VELOCITIES = 1.

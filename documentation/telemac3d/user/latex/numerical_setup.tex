@@ -232,12 +232,19 @@ be used coupled with the keyword
 \telkey{SCHEME FOR ADVECTION OF VELOCITIES}= 4 (or 5).
 It can be set to:
 \begin{itemize}
- \item 1: explicit scheme (default value),
+ \item 1: explicit scheme,
  \item 2: first order predictor-corrector scheme,
  \item 3: second order predictor-corrector scheme,
  \item 4: locally semi-implicit predictor-corrector scheme
-(for tidal flats): LIPS.
+(for tidal flats): LIPS (default value since version 8.1).
 \end{itemize}
+The default value for \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES} is
+4 (i.e. LIPS) since version 8.1 which works with tidal flats (old value = 1
+i.e. explicit scheme until version 8.0).
+If there are no tidal flats in the domain, using option 2 (first order
+predictor-corrector scheme) may accelerate the computation but it does not
+work with tidal flats.
+
 Like in \telemac{2D}, the predictor-corrector schemes need an additional
 parameter which represents the number of iterations for every time step
 (or sub-time step) to converge to the solution.
@@ -343,7 +350,8 @@ The implicitation coefficients are theoretically always higher than 0.5 (0.55
 or 0.6 will generally yield good results).
 
 The user can use the keyword \telkey{IMPLICITATION FOR VELOCITIES} (default
-value: 1.) which defines the value of the $\theta_{u}$ coefficient for the
+value: 0.55 since version 8.1, old default value = 1. until version 8.0)
+which defines the value of the $\theta_{u}$ coefficient for the
 velocity components. The keyword \telkey{IMPLICITATION FOR DEPTH} (default
 value: 0.55) is provided to set the value of "propagation height" multiplying
 coefficient $\theta_{h}$ Lastly, in order to make the construction of the
@@ -371,11 +379,14 @@ selected by the user through the following keywords:
 \begin{itemize}
 \item \telkey{SOLVER FOR DIFFUSION OF VELOCITIES} (default value: 1),
 
-\item \telkey{SOLVER FOR PROPAGATION} (default value: 1),
+\item \telkey{SOLVER FOR PROPAGATION} (default value: 7
+  since version 8.1, old default value = 1 until version 8.0),
 
-\item \telkey{SOLVER FOR PPE} (default value: 1),
+\item \telkey{SOLVER FOR PPE} (default value: 7
+  since version 8.1, old default value = 1 until version 8.0),
 
-\item \telkey{SOLVER FOR VERTICAL VELOCITY} (default value: 1),
+\item \telkey{SOLVER FOR VERTICAL VELOCITY} (default value: 7
+  since version 8.1, old default value = 1 until version 8.0),
 
 \item \telkey{SOLVER FOR DIFFUSION OF TRACERS} (default value: 1, one value for
 each tracer),
@@ -421,7 +432,8 @@ set by means of the following keywords:
 \item \telkey{OPTION OF SOLVER FOR DIFFUSION OF K-EPSILON}.
 \end{itemize}
 
-The default values are set to 3. The larger that parameter is, the higher the
+The default values are set to 5 since version 8.1 (old default values
+= 3 until version 8.0). The larger that parameter is, the higher the
 memory requirements and the number of matrix-vector products per iteration (and
 consequently the computational time as well) are, but the better the
 convergence is.
@@ -437,18 +449,23 @@ set for each system.
 Accuracy is specified by the following keywords:
 
 \begin{itemize}
-\item \telkey{ACCURACY FOR DIFFUSION OF VELOCITIES} (default value: 1.E-5),
+\item \telkey{ACCURACY FOR DIFFUSION OF VELOCITIES} (default value: 1.E-8
+  since version 8.1, old default value = 1.E-5 until version 8.0),
 
-\item \telkey{ACCURACY FOR PROPAGATION} (default value: 1.E-6),
+\item \telkey{ACCURACY FOR PROPAGATION} (default value: 1.E-8
+  since version 8.1, old default value = 1.E-6 until version 8.0),
 
-\item \telkey{ACCURACY FOR PPE} (default value: 1.E-4),
+\item \telkey{ACCURACY FOR PPE} (default value: 1.E-4
+  since version 8.1, old default value = 1.E-4 until version 8.0),
 
-\item \telkey{ACCURACY FOR VERTICAL VELOCITY} (default value: 1.E-6),
+\item \telkey{ACCURACY FOR VERTICAL VELOCITY} (default value: 1.E-8
+  since version 8.1, old default value = 1.E-6 until version 8.0),
 
 \item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} (default value: 1.E-8
 since version 8.0),
 
-\item \telkey{ACCURACY FOR DIFFUSION OF K-EPSILON} (default value: 1.E-6).
+\item \telkey{ACCURACY FOR DIFFUSION OF K-EPSILON} (default value: 1.E-8
+  since version 8.1, old default value = 1.E-6 until version 8.0).
 \end{itemize}
 
 The maximum number of iterations is specified by the following keywords:

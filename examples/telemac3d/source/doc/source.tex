@@ -33,7 +33,7 @@ The boundary conditions are:
  i.e., no entrance and no outlet in the domain,
 \item On the bottom, Chézy law with friction coefficient equal to 
 60~$\text{m}^{1/2}.\text{s}^{-1}$ is imposed (default value
-for the friction coefficient).
+for the friction coefficient until version 8.0).
 \end{itemize}
 
 %\subsection{Definition of sources}
@@ -75,7 +75,8 @@ The time step is 1.1~s for a simulated period of 1,100~s.
 \bigskip
 This case is computed with the hydrostatic pressure assumption. 
 To solve the advection, the method of characteristics 
-is used for the velocities (scheme 1, default) and the explicit finite volume 
+is used for the velocities (scheme 1, default until version 8.0)
+and the explicit finite volume 
 Leo Postma scheme for tidal flats is used for the tracer (scheme 13).
 
 

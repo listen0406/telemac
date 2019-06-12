@@ -267,7 +267,7 @@ The friction law used for the bottom friction modelling is set by the keyword
 \telkey{LAW OF BOTTOM FRICTION} which can assume the following values:
 
 \begin{itemize}
-\item  0: No friction (default value since version 8.0),
+\item  0: No friction,
 
 \item  1: Haaland law,
 
@@ -277,13 +277,15 @@ The friction law used for the bottom friction modelling is set by the keyword
 
 \item  4: Manning law,
 
-\item  5: Nikuradse law.
+\item  5: Nikuradse law (default value since version 8.1).
 \end{itemize}
 
 As regards the 1-5 values, the value of the friction coefficient corresponds to
 the selected law, and shall be given by means of the keyword \telkey{FRICTION
 COEFFICIENT FOR THE BOTTOM}. Obviously, that only holds true if the friction is
-constant in both space and time. The default value for that parameter is 60.
+constant in both space and time. The default value for that parameter is 0.01
+which corresponds to 1~cm for a Nikuradse law (old default value = 60 for Chézy
+law until version 8.0).
 
 The computation of turbulent constraint at the bottom depends on the velocity
 profile above the bottom (within the boundary layer). The profile depends on
@@ -326,7 +328,8 @@ values:
 \end{itemize}
 
 The size of asperities (which is used in the Nikuradse law) is given by the
-\telkey{FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES} (default value 60!).
+\telkey{FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES} (default value
+0.01~m since version 8.1, old default value = 60! until version 8.0).
 
 The friction is activated using the keyword \telkey{TURBULENCE REGIME FOR
 LATERAL SOLID BOUNDARIES}. The available options are:

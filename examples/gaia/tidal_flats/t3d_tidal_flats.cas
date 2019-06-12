@@ -8,10 +8,6 @@ LIQUID BOUNDARIES FILE      : 'bdylevel.prn'
 GEOMETRY FILE            : 'geo_slope.slf'
 BOUNDARY CONDITIONS FILE : 'geo_slope.cli'
 /----------------------------------------------------------------------/
-/
-/DEBUGGER = 1
-/
-/----------------------------------------------------------------------/
 /                     COUPLING
 /----------------------------------------------------------------------/
 COUPLING WITH = 'GAIA'
@@ -39,8 +35,6 @@ COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES   = 1.E-6
 COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS    = 0.01
 COEFFICIENT FOR VERTICAL DIFFUSION OF TRACERS      = 1.E-6
 /
-MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS = 300
-/
 /----------------------------------------------------------------------/
 INITIAL CONDITIONS : 'CONSTANT ELEVATION'
 INITIAL ELEVATION  : 1.0
@@ -53,7 +47,6 @@ PRESCRIBED TRACERS VALUES  = 0.D0
 /----------------------------------------------------------------------/
 SCHEME FOR ADVECTION OF VELOCITIES : 13
 SCHEME FOR ADVECTION OF TRACERS    : 13
-MATRIX STORAGE : 3
 SUPG OPTION = 0;0;0;0 / turn off supg
 /
 IMPLICITATION FOR DEPTH            = 0.6
@@ -68,5 +61,10 @@ TREATMENT OF FLUXES AT THE BOUNDARIES =2
 TIDAL FLATS = YES
 MINIMAL VALUE FOR DEPTH = 0.D0
 TREATMENT OF NEGATIVE DEPTHS = 2
-/----------------------------------------------------------------------/
-&FIN
+/ SCHEME OPTION FOR ADVECTION OF ... : 4 (DEFAULT) NOT POSSIBLE
+/ WITH MURD 13, SHOULD BE CHANGED IN 1 OR 2
+SCHEME OPTION FOR ADVECTION OF VELOCITIES = 1
+SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+/
+ACCURACY FOR PPE = 1.E-6
+PRECONDITIONING FOR DIFFUSION OF VELOCITIES = 34

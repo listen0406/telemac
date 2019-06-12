@@ -210,7 +210,7 @@
       <v5 vars=":map" target="f3d_bump.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return graph_title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[1.E-4,1.E-3,1.E-3,1.E-3,1.E-5])" />
+         fail="checkval(v6,[1.E-4,2.E-3,1.E-3,1.E-3,1.E-5])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="vnv_1:T3DRES" />

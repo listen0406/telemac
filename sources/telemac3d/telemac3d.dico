@@ -2484,8 +2484,8 @@ NOM1 = 'LAW OF BOTTOM FRICTION'
 TYPE = INTEGER
 INDEX = 64
 TAILLE = 1
-DEFAUT = 0
-DEFAUT1 = 0
+DEFAUT = 5
+DEFAUT1 = 5
 MNEMO = 'KFROT'
 CHOIX =
 '0="PAS DE FROTTEMENT"';
@@ -2517,7 +2517,9 @@ Les lois possibles sont les suivantes (cf. Note de principe) :
 \item 3 : formule de Strickler ;
 \item 4 : formule de Manning ;
 \item 5 : formule de Nikuradse.
-\end{itemize}'
+\end{itemize}
+Ancienne valeur par defaut = 2 (Chezy) jusqu a la version
+V7P3 et 0 (pas de frottement) en V8P0.'
 AIDE1 =
 'Selects the type of formulation used for the bottom friction.
 The possible laws are as follows (refer to the Principle note):
@@ -2528,15 +2530,17 @@ The possible laws are as follows (refer to the Principle note):
 \item 3: Strickler''s formula,
 \item 4: Manning''s formula,
 \item 5: Nikuradse''s formula.
-\end{itemize}'
+\end{itemize}
+Old default value = 2 (Chezy) until version V7P3
+and 0 (no friction) in V8P0.'
 /
 NOM = 'COEFFICIENT DE FROTTEMENT POUR LE FOND'
 NOM1 = 'FRICTION COEFFICIENT FOR THE BOTTOM'
 TYPE = REAL
 INDEX = 11
 TAILLE = 1
-DEFAUT = 60.
-DEFAUT1 = 60.
+DEFAUT = 0.01
+DEFAUT1 = 0.01
 MNEMO = 'RUGOF0'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'FROTTEMENT'
@@ -2548,9 +2552,11 @@ IS BRUT (brown)'
 NIVEAU = 0
 AIDE =
 'Fixe la valeur du coefficient de frottement au fond,
-si constant.'
+si constant.
+Ancienne valeur par defaut = 60. jusqu a la version V8P0.'
 AIDE1 =
-'Friction coefficient on the bottom, if constant.'
+'Friction coefficient on the bottom, if constant.
+Old default value = 60. until version V8P0.'
 /
 NOM = 'LOI DE FROTTEMENT SUR LES PAROIS LATERALES'
 NOM1 = 'LAW OF FRICTION ON LATERAL BOUNDARIES'
@@ -2603,8 +2609,8 @@ NOM1 = 'FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES'
 TYPE = REAL
 INDEX = 12
 TAILLE = 1
-DEFAUT = 60.
-DEFAUT1 = 60.
+DEFAUT = 0.01
+DEFAUT1 = 0.01
 MNEMO = 'RUGOL0'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'FROTTEMENT'
@@ -2616,9 +2622,11 @@ IS BRUT (brown)'
 NIVEAU = 0
 AIDE =
 'Fixe la valeur du coefficient de frottement sur les parois,
-si constant.'
+si constant.
+Ancienne valeur par defaut = 60. jusqu a la version V8P0.'
 AIDE1 =
-'Friction coefficient on the lateral boundaries, if constant.'
+'Friction coefficient on the lateral boundaries, if constant.
+Old default value = 60. until version V8P0.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 5.1.2-CORIOLIS EFFECT
@@ -3958,8 +3966,8 @@ NOM1 = 'SOLVER FOR PROPAGATION'
 TYPE = INTEGER
 INDEX = 37
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 7
+DEFAUT1 = 7
 MNEMO = 'SLVPRO\%SLV'
 CHOIX =
 '1="GRADIENT CONJUGUE"';
@@ -3997,7 +4005,9 @@ Les choix possibles sont :
 \item 6 : CGSTAB ;
 \item 7 : GMRES ;
 \item 8 : solveur direct.
-\end{itemize}'
+\end{itemize}
+Ancienne valeur par defaut = 1 (gradient conjugue) jusqu a la version
+V8P0.'
 AIDE1 =
 'Choice of the solver for the propagation equation.
 Possible choices are:
@@ -4010,15 +4020,16 @@ Possible choices are:
 \item 6: CGSTAB,
 \item 7: GMRES,
 \item 8: direct solver.
-\end{itemize}'
+\end{itemize}
+Old default value = 1 (conjugate gradient) until version V8P0.'
 /
 NOM = 'PRECISION POUR LA PROPAGATION'
 NOM1 = 'ACCURACY FOR PROPAGATION'
 TYPE = REAL
 INDEX = 26
 TAILLE = 1
-DEFAUT = 1.E-6
-DEFAUT1 = 1.E-6
+DEFAUT = 1.E-8
+DEFAUT1 = 1.E-8
 MNEMO = 'SLVPRO\%EPS'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'PROPAGATION'
@@ -4026,10 +4037,12 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'NUMERICAL PARAMETERS';'PROPAGATION'
 NIVEAU = 0
 AIDE =
-'Fixe la precision demandee pour l''etape de propagation.'
+'Fixe la precision demandee pour l''etape de propagation.
+Ancienne valeur par defaut = 1.E-6 jusqu a la version V8P0.'
 AIDE1 =
 'Sets the accuracy needed for the computation
-of the propagation step.'
+of the propagation step.
+Old default value = 1.E-6 until version V8P0.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR LA PROPAGATION'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION'
@@ -4146,8 +4159,8 @@ NOM1 = 'OPTION OF SOLVER FOR PROPAGATION'
 TYPE = INTEGER
 INDEX = 77
 TAILLE = 1
-DEFAUT = 3
-DEFAUT1 = 3
+DEFAUT = 5
+DEFAUT1 = 5
 MNEMO = 'SLVPRO\%KRYLOV'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'PROPAGATION'
@@ -4155,9 +4168,11 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'NUMERICAL PARAMETERS';'PROPAGATION'
 NIVEAU = 0
 AIDE =
-'Dimension de l''espace de Krylov pour la methode GMRES (7).'
+'Dimension de l''espace de Krylov pour la methode GMRES (7).
+Ancienne valeur par defaut = 3 jusqu a la version V8P0.'
 AIDE1 =
-'Dimension of Krylov space for the GMRES method (7).'
+'Dimension of Krylov space for the GMRES method (7).
+Old default value = 3 until version V8P0.'
 /
 NOM = 'ORDRE DU TIR INITIAL POUR LA HAUTEUR'
 NOM1 = 'INITIAL GUESS FOR DEPTH'
@@ -4286,8 +4301,8 @@ NOM1 = 'SCHEME FOR ADVECTION OF VELOCITIES'
 TYPE = INTEGER
 INDEX = 18
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 5
+DEFAUT1 = 5
 MNEMO = 'SCHCVI'
 CHOIX =
 '0="PAS DE CONVECTION"';
@@ -4327,7 +4342,12 @@ Les choix possibles sont :
 \item 5 : explicite + MURD schema PSI ;
 \item 13 : Leo Postma pour bancs decouvrants ;
 \item 14 : schema N pour bancs decouvrants.
-\end{itemize}'
+\end{itemize}
+Valeurs par defaut de \telkey{SCHEMA POUR LA CONVECTION DES VITESSES} = 5
++ \telkey{OPTION DU SCHEMA POUR LA CONVECTION DES VITESSES} = 4 donnent
+le schema LIPS.
+Ancienne valeur par defaut = 1 (caracteristiques) jusqu a la version
+V8P0.'
 AIDE1 =
 'Sets the advection scheme for the velocities.
 Possible choices are:
@@ -4340,7 +4360,11 @@ Possible choices are:
 \item 5: explicit + MURD scheme PSI,
 \item 13: Leo Postma for tidal flats,
 \item 14: N-scheme for tidal flats.
-\end{itemize}'
+\end{itemize}
+Default values for \telkey{SCHEME FOR ADVECTION OF VELOCITIES} = 5
++ \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES} = 4
+give LIPS scheme.
+Old default value = 1 (characteristics) until version V8P0.'
 /
 NOM = 'COMPATIBILITE DU GRADIENT DE SURFACE LIBRE'
 NOM1 = 'FREE SURFACE GRADIENT COMPATIBILITY'
@@ -4406,8 +4430,8 @@ NOM1 = 'SCHEME OPTION FOR ADVECTION OF VELOCITIES'
 TYPE = INTEGER
 INDEX = 59
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 4
+DEFAUT1 = 4
 MNEMO = 'OPTADV\_VI'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'CONVECTION'
@@ -4424,7 +4448,9 @@ Si schema PSI ou N :
 \item 2 : predicteur-correcteur ;
 \item 3 : predicteur-correcteur deuxieme ordre en temps ;
 \item 4 : implicite (compatible avec bancs decouvrants).
-\end{itemize}'
+\end{itemize}
+Si pas de bancs decouvrants, l option 2 est plus rapide.
+Ancienne valeur par defaut = 1 (explicite) jusqu a la version V8P0.'
 AIDE1 =
 'If present replaces and has priority over:
 \telkey{OPTION FOR CHARACTERISTICS} and
@@ -4435,7 +4461,9 @@ If N or PSI scheme:
 \item 2: predictor-corrector,
 \item 3: predictor-corrector second-order in time,
 \item 4: implicit (compatible with tidal flats).
-\end{itemize}'
+\end{itemize}
+If no tidal flats, option 2 is faster.
+Old default value = 1 (explicit) until version V8P0.'
 /
 NOM = 'OPTION POUR LES CARACTERISTIQUES'
 NOM1 = 'OPTION FOR CHARACTERISTICS'
@@ -4619,8 +4647,8 @@ NOM1 = 'ACCURACY FOR DIFFUSION OF VELOCITIES'
 TYPE = REAL
 INDEX = 22
 TAILLE = 1
-DEFAUT = 1.E-5
-DEFAUT1 = 1.E-5
+DEFAUT = 1.E-8
+DEFAUT1 = 1.E-8
 MNEMO = 'SLVDVI\%EPS'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'DIFFUSION'
@@ -4629,10 +4657,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fixe la precision demandee pour le calcul de la diffusion
-de la vitesse.'
+de la vitesse.
+Ancienne valeur par defaut = 1.E-5 jusqu a la version V8P0.'
 AIDE1 =
 'Sets the accuracy needed for the computation of the
-diffusion of the velocities.'
+diffusion of the velocities.
+Old default value = 1.E-5 until version V8P0.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR LA DIFFUSION DES VITESSES'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF VELOCITIES'
@@ -4732,8 +4762,8 @@ NOM1 = 'OPTION OF SOLVER FOR DIFFUSION OF VELOCITIES'
 TYPE = INTEGER
 INDEX = 74
 TAILLE = 1
-DEFAUT = 3
-DEFAUT1 = 3
+DEFAUT = 5
+DEFAUT1 = 5
 MNEMO = 'SLVDVI\%KRYLOV'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'DIFFUSION'
@@ -4741,9 +4771,11 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'NUMERICAL PARAMETERS';'DIFFUSION'
 NIVEAU = 0
 AIDE =
-'Dimension de l''espace de Krylov pour la methode GMRES (7).'
+'Dimension de l''espace de Krylov pour la methode GMRES (7).
+Ancienne valeur par defaut = 3 jusqu a la version V8P0.'
 AIDE1 =
-'Dimension of Krylov space for the GMRES method (7).'
+'Dimension of Krylov space for the GMRES method (7).
+Old default value = 3 until version V8P0.'
 /
 NOM = 'IMPLICITATION POUR LA DIFFUSION'
 NOM1 = 'IMPLICITATION FOR DIFFUSION'
@@ -4777,8 +4809,8 @@ NOM1 = 'SOLVER FOR PPE'
 TYPE = INTEGER
 INDEX = 72
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 7
+DEFAUT1 = 7
 MNEMO = 'SLVPOI\%SLV'
 CHOIX =
 '1="GRADIENT CONJUGUE"';
@@ -4819,7 +4851,9 @@ Les choix possibles sont :
 \item 6 : CGSTAB ;
 \item 7 : GMRES ;
 \item 8 : solveur direct.
-\end{itemize}'
+\end{itemize}
+Ancienne valeur par defaut = 1 (gradient conjugue) jusqu a la version
+V8P0.'
 AIDE1 =
 'Choice of the solver for the Poisson Pressure Equation.
 Possible choices are:
@@ -4832,15 +4866,16 @@ Possible choices are:
 \item 6: CGSTAB,
 \item 7: GMRES,
 \item 8: direct solver.
-\end{itemize}'
+\end{itemize}
+Old default value = 1 (conjugate gradient) until version V8P0.'
 /
 NOM = 'PRECISION POUR PPE'
 NOM1 = 'ACCURACY FOR PPE'
 TYPE = REAL
 INDEX = 71
 TAILLE = 1
-DEFAUT = 1.E-4
-DEFAUT1 = 1.E-4
+DEFAUT = 1.E-8
+DEFAUT1 = 1.E-8
 MNEMO = 'SLVPOI\%EPS'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'NON HYDROSTATIQUE'
@@ -4848,10 +4883,12 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'NUMERICAL PARAMETERS';'NON HYDROSTATIC'
 NIVEAU = 0
 AIDE =
-'Fixe la precision pour l''equation de Poisson.'
+'Fixe la precision pour l''equation de Poisson.
+Ancienne valeur par defaut = 1.E-4 jusqu a la version V8P0.'
 AIDE1 =
 'Sets the precision needed for the computation of the Poisson
-Pressure Equation.'
+Pressure Equation.
+Old default value = 1.E-4 until version V8P0.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR PPE'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR PPE'
@@ -4950,8 +4987,8 @@ NOM1 = 'OPTION OF SOLVER FOR PPE'
 TYPE = INTEGER
 INDEX = 81
 TAILLE = 1
-DEFAUT = 3
-DEFAUT1 = 3
+DEFAUT = 5
+DEFAUT1 = 5
 MNEMO = 'SLVPOI\%KRYLOV'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'NON HYDROSTATIQUE'
@@ -4959,9 +4996,11 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'NUMERICAL PARAMETERS';'NON HYDROSTATIC'
 NIVEAU = 0
 AIDE =
-'Dimension de l''espace de Krylov pour la methode GMRES (7).'
+'Dimension de l''espace de Krylov pour la methode GMRES (7).
+Ancienne valeur par defaut = 3 jusqu a la version V8P0.'
 AIDE1 =
-'Dimension of Krylov space for the GMRES method (7).'
+'Dimension of Krylov space for the GMRES method (7).
+Old default value = 3 until version V8P0.'
 /
 NOM = 'PRESSION DYNAMIQUE DANS L''EQUATION D''ONDE'
 NOM1 = 'DYNAMIC PRESSURE IN WAVE EQUATION'
@@ -5031,8 +5070,8 @@ NOM1 = 'SOLVER FOR VERTICAL VELOCITY'
 TYPE = INTEGER
 INDEX = 38
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 7
+DEFAUT1 = 7
 MNEMO = 'SLVW\%SLV'
 CHOIX =
 '1="GRADIENT CONJUGUE"';
@@ -5069,7 +5108,9 @@ la vitesse verticale $W$. Les choix possibles sont :
 \item 6 : CGSTAB ;
 \item 7 : GMRES ;
 \item 8 : solveur direct.
-\end{itemize}'
+\end{itemize}
+Ancienne valeur par defaut = 1 (gradient conjugue) jusqu a la version
+V8P0.'
 AIDE1 =
 'Choice of the solver for the diffusion of vertical velocity
 $W$. Possible choices are:
@@ -5082,15 +5123,16 @@ $W$. Possible choices are:
 \item 6: CGSTAB,
 \item 7: GMRES,
 \item 8: direct solver.
-\end{itemize}'
+\end{itemize}
+Old default value = 1 (conjugate gradient) until version V8P0.'
 /
 NOM = 'PRECISION POUR LA VITESSE VERTICALE'
 NOM1 = 'ACCURACY FOR VERTICAL VELOCITY'
 TYPE = REAL
 INDEX = 27
 TAILLE = 1
-DEFAUT = 1.E-6
-DEFAUT1 = 1.E-6
+DEFAUT = 1.E-8
+DEFAUT1 = 1.E-8
 MNEMO = 'SLVW\%EPS'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'VERTICALE'
@@ -5099,10 +5141,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fixe la precision demandee pour le calcul de la vitesse
-verticale.'
+verticale.
+Ancienne valeur par defaut = 1.E-6 jusqu a la version V8P0.'
 AIDE1 =
 'Sets the accuracy needed for the computation
-of the vertical velocity.'
+of the vertical velocity.
+Old default value = 1.E-6 until version V8P0.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR LA VITESSE VERTICALE'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR VERTICAL VELOCITY'
@@ -5224,8 +5268,8 @@ NOM1 = 'IMPLICITATION FOR VELOCITIES'
 TYPE = REAL
 INDEX = 29
 TAILLE = 1
-DEFAUT = 1.
-DEFAUT1 = 1.
+DEFAUT = 0.55
+DEFAUT1 = 0.55
 MNEMO = 'TETAU'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'IMPLICITATION'
@@ -5235,12 +5279,14 @@ NIVEAU = 0
 AIDE =
 'Fixe la valeur du coefficient d''implicitation sur la vitesse
 dans l''etape de propagation (cf.  Note de principe).
-Les valeurs inferieures a 0.5 donnent un schema instable.'
+Les valeurs inferieures a 0.5 donnent un schema instable.
+Ancienne valeur par defaut = 1. jusqu a la version V8P0.'
 AIDE1 =
 'Sets the value of the implicitation coefficient
 for the velocity
 in the propagation step (cf. Principe note).
-The values lower than 0.5 give an instable scheme.'
+The values lower than 0.5 give an instable scheme.
+Old default value = 1. until V8P0.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 5.5-TIDAL FLATS INFO
@@ -6292,7 +6338,7 @@ RUBRIQUE1 =
 'TURBULENCE';'PHYSICAL PARAMETERS';''
 NIVEAU = 0
 AIDE =
-'Permet de specifier le modele de turbulence horizontal.
+'Permet de specifier le modele de turbulence vertical.
 Les choix possibles sont :
 \begin{itemize}
 \item 1 : viscosite constante ;
@@ -6312,7 +6358,7 @@ Si on choisit l''option 3 ou 7, ce meme parametre doit retrouver sa
 vraie valeur physique, en general environ $10^{-6}$
 car elle est utilisee comme telle dans le modele de turbulence.'
 AIDE1 =
-'Specifies the horizontal turbulence model.
+'Specifies the vertical turbulence model.
 The available choices are:
 \begin{itemize}
 \item 1: constant viscosity,
@@ -6585,8 +6631,8 @@ NOM1 = 'SCHEME FOR ADVECTION OF K-EPSILON'
 TYPE = INTEGER
 INDEX = 21
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 5
+DEFAUT1 = 5
 MNEMO = 'SCHCKE'
 CHOIX =
 '0="PAS DE CONVECTION"';
@@ -6638,7 +6684,12 @@ $k$-$\epsilon$. Les choix possibles sont :
 \item 5 : MURD schema PSI ;
 \item 13 : Leo Postma pour bancs decouvrants ;
 \item 14 : schema N explicite pour bancs decouvrants.
-\end{itemize}'
+\end{itemize}
+Valeurs par defaut de \telkey{SCHEMA POUR LA CONVECTION DU K-EPSILON} = 5
++ \telkey{OPTION DU SCHEMA POUR LA CONVECTION DU K-EPSILON} = 4 donnent
+le schema LIPS.
+Ancienne valeur par defaut = 1 (caracteristiques) jusqu a la version
+V8P0.'
 AIDE1 =
 'Sets the advection scheme for the $k$-$\epsilon$ model.
 Possible choices are:
@@ -6675,15 +6726,19 @@ Possible choices are:
   \end{itemize}
 \item 13: Leo Postma for tidal flats,
 \item 14: explicit N-scheme for tidal flats.
-\end{itemize}'
+\end{itemize}
+Default values for \telkey{SCHEME FOR ADVECTION OF K-EPSILON} = 5
++ \telkey{SCHEME OPTION FOR ADVECTION OF K-EPSILON} = 4
+give LIPS scheme.
+Old default value = 1 (characteristics) until version V8P0.'
 /
 NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DU K-EPSILON'
 NOM1 = 'SCHEME OPTION FOR ADVECTION OF K-EPSILON'
 TYPE = INTEGER
 INDEX = 63
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 4
+DEFAUT1 = 4
 MNEMO = 'OPTADV\_KE'
 RUBRIQUE =
 'TURBULENCE';'PARAMETRES NUMERIQUES';'CONVECTION'
@@ -6700,7 +6755,9 @@ Si schema PSI ou N :
 \item 2 : predicteur-correcteur ;
 \item 3 : predicteur-correcteur deuxieme ordre en temps ;
 \item 4 : implicite (compatible avec bancs decouvrants).
-\end{itemize}'
+\end{itemize}
+Si pas de bancs decouvrants, l option 2 est plus rapide.
+Ancienne valeur par defaut = 1 (explicite) jusqu a la version V8P0.'
 AIDE1 =
 'If present replaces and has priority over:
 \telkey{OPTION FOR CHARACTERISTICS} and
@@ -6711,7 +6768,9 @@ If N or PSI scheme:
 \item 2: predictor-corrector,
 \item 3: predictor-corrector second-order in time,
 \item 4: implicit (compatible with tidal flats).
-\end{itemize}'
+\end{itemize}
+If no tidal flats, option 2 is faster.
+Old default value = 1 (explicit) until version V8P0.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 6.3.2-DIFFUSION
@@ -6822,8 +6881,8 @@ NOM1 = 'ACCURACY FOR DIFFUSION OF K-EPSILON'
 TYPE = REAL
 INDEX = 25
 TAILLE = 1
-DEFAUT = 1.E-6
-DEFAUT1 = 1.E-6
+DEFAUT = 1.E-8
+DEFAUT1 = 1.E-8
 MNEMO = 'SLVDKE\%EPS'
 RUBRIQUE =
 'TURBULENCE';'PARAMETRES NUMERIQUES';'DIFFUSION'
@@ -6832,10 +6891,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fixe la precision demandee pour le calcul de la diffusion
-du $k$-$\epsilon$.'
+du $k$-$\epsilon$.
+Ancienne valeur par defaut = 1.E-6 jusqu a la version V8P0.'
 AIDE1 =
 'Sets the accuracy needed for the computation of the
-diffusion of the $k$-$\epsilon$ model.'
+diffusion of the $k$-$\epsilon$ model.
+Old default value = 1.E-6 until version V8P0.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR LA DIFFUSION DU K-EPSILON'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF K-EPSILON'
@@ -6939,8 +7000,8 @@ NOM1 = 'OPTION OF SOLVER FOR DIFFUSION OF K-EPSILON'
 TYPE = INTEGER
 INDEX = 76
 TAILLE = 1
-DEFAUT = 3
-DEFAUT1 = 3
+DEFAUT = 5
+DEFAUT1 = 5
 MNEMO = 'SLVDKE\%KRYLOV'
 RUBRIQUE =
 'TURBULENCE';'PARAMETRES NUMERIQUES';'DIFFUSION'
@@ -6948,9 +7009,11 @@ RUBRIQUE1 =
 'TURBULENCE';'NUMERICAL PARAMETERS';'DIFFUSION'
 NIVEAU = 0
 AIDE =
-'Dimension de l''espace de Krylov pour la methode GMRES (7).'
+'Dimension de l''espace de Krylov pour la methode GMRES (7).
+Ancienne valeur par defaut = 3 jusqu a la version V8P0.'
 AIDE1 =
-'Dimension of Krylov space for the GMRES method (7).'
+'Dimension of Krylov space for the GMRES method (7).
+Old default value = 3 until version V8P0.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 6.4-TIDAL FLATS INFO
@@ -7328,7 +7391,10 @@ Les choix possibles sont :
 \item 5 : explicite + MURD schema PSI ;
 \item 13 : Leo Postma pour bancs decouvrants ;
 \item 14 : schema N pour bancs decouvrants.
-\end{itemize}'
+\end{itemize}
+Valeurs par defaut de \telkey{SCHEMA POUR LA CONVECTION DES TRACEURS} = 5
++ \telkey{OPTION DU SCHEMA POUR LA CONVECTION DES TRACEURS} = 4 donnent
+le schema LIPS.'
 AIDE1 =
 'Sets the advection scheme for the tracers.
 Possible choices are:
@@ -7341,15 +7407,16 @@ Possible choices are:
 \item 5: explicit + MURD scheme PSI,
 \item 13: Leo Postma for tidal flats,
 \item 14: N-scheme for tidal flats.
-\end{itemize}'
+\end{itemize}
+Default values for \telkey{SCHEME FOR ADVECTION OF TRACERS} = 5
++ \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 4
+give LIPS scheme.'
 /
 NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES TRACEURS'
 NOM1 = 'SCHEME OPTION FOR ADVECTION OF TRACERS'
 TYPE = INTEGER
 INDEX = 66
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+TAILLE = 2
 MNEMO = 'OPTADV\_TR'
 APPARENCE =
 'DYNLIST'
@@ -7367,8 +7434,11 @@ Si schema PSI ou N :
 \item 1 : explicite ;
 \item 2 : predicteur-correcteur ;
 \item 3 : predicteur-correcteur deuxieme ordre en temps ;
-\item 4 : implicite.
-\end{itemize}'
+\item 4 : implicite (compatible avec bancs decouvrants).
+\end{itemize}
+Valeur par defaut = 4.
+Si pas de bancs decouvrants, l option 2 est plus rapide.
+Ancienne valeur par defaut = 1 (explicite) jusqu a la version V8P0.'
 AIDE1 =
 'If present replaces and has priority over:
 \telkey{OPTION FOR CHARACTERISTICS} and
@@ -7378,8 +7448,11 @@ If N or PSI scheme:
 \item 1: explicit,
 \item 2: predictor-corrector,
 \item 3: predictor-corrector second-order in time,
-\item 4: implicit.
-\end{itemize}'
+\item 4: implicit (compatible with tidal flats).
+\end{itemize}
+Default value = 4.
+If no tidal flats, option 2 is faster.
+Old default value = 1 (explicit) until version V8P0.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 7.4.2-DIFFUSION
@@ -7504,10 +7577,12 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Fixe la precision demandee pour le calcul de la diffusion
-des traceurs.'
+des traceurs.
+Ancienne valeur par defaut = 1.E-6 jusqu a la version V7P3.'
 AIDE1 =
 'Sets the accuracy needed for the computation of
-the diffusion of the tracers.'
+the diffusion of the tracers.
+Old default value = 1.E-6 until version V7P3.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS'
@@ -7610,8 +7685,8 @@ NOM1 = 'OPTION OF SOLVER FOR DIFFUSION OF TRACERS'
 TYPE = INTEGER
 INDEX = 75
 TAILLE = 1
-DEFAUT = 3
-DEFAUT1 = 3
+DEFAUT = 5
+DEFAUT1 = 5
 MNEMO = 'SLVDTA(ITRAC)\%KRYLOV'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'DIFFUSION'
@@ -7619,9 +7694,11 @@ RUBRIQUE1 =
 'TRACERS';'NUMERICAL PARAMETERS';'DIFFUSION'
 NIVEAU = 1
 AIDE =
-'Dimension de l''espace de Krylov pour la methode GMRES (7).'
+'Dimension de l''espace de Krylov pour la methode GMRES (7).
+Ancienne valeur par defaut = 3 jusqu a la version V8P0.'
 AIDE1 =
-'Dimension of Krylov space for the GMRES method (7).'
+'Dimension of Krylov space for the GMRES method (7).
+Old default value = 3 until version V8P0.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 7.5-TIDAL FLATS INFO
@@ -8219,8 +8296,8 @@ NOM1 = 'ACCURACY FOR DIFFUSION OF SEDIMENT'
 TYPE = REAL
 INDEX = 21
 TAILLE = 1
-DEFAUT = 1.E-6
-DEFAUT1 = 1.E-6
+DEFAUT = 1.E-8
+DEFAUT1 = 1.E-8
 MNEMO = 'S3D\_SLVDSE\%EPS'
 RUBRIQUE =
 'SEDIMENT INFO';'PARAMETRES NUMERIQUES';'DIFFUSION'
@@ -8229,10 +8306,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fixe la precision demandee pour le calcul de la diffusion
-des sediments.'
+des sediments.
+Ancienne valeur par defaut = 1.E-6 jusqu a la version V8P0.'
 AIDE1 =
 'Sets the accuracy needed for the computation of the
-diffusion of sediments.'
+diffusion of sediments.
+Old default value = 1.E-6 until version V8P0.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR LA DIFFUSION DU SEDIMENT'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF SEDIMENT'
@@ -8343,8 +8422,8 @@ NOM1 = 'OPTION OF SOLVER FOR DIFFUSION OF THE SEDIMENT'
 TYPE = INTEGER
 INDEX = 84
 TAILLE = 1
-DEFAUT = 3
-DEFAUT1 = 3
+DEFAUT = 5
+DEFAUT1 = 5
 MNEMO = 'S3D\_SLVDSE\%KRYLOV'
 RUBRIQUE =
 'SEDIMENT INFO';'PARAMETRES NUMERIQUES';'DIFFUSION'
@@ -8352,9 +8431,11 @@ RUBRIQUE1 =
 'SEDIMENT INFO';'NUMERICAL PARAMETERS';'DIFFUSION'
 NIVEAU = 0
 AIDE =
-'Dimension de l''espace de Krylov pour la methode GMRES (7).'
+'Dimension de l''espace de Krylov pour la methode GMRES (7).
+Ancienne valeur par defaut = 3 jusqu a la version V8P0.'
 AIDE1 =
-'Dimension of Krylov space for the GMRES method (7).'
+'Dimension of Krylov space for the GMRES method (7).
+Old default value = 3 until version V8P0.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 8.7-TIDAL FLATS INFO

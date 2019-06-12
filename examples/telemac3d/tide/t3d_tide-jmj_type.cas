@@ -54,17 +54,18 @@ NON-HYDROSTATIC VERSION                         : YES
 FREE SURFACE GRADIENT COMPATIBILITY             : 0.5
 /
 ACCURACY FOR DIFFUSION OF VELOCITIES            : 1.E-6
-MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF VELOCITIES : 500
 PRECONDITIONING FOR DIFFUSION OF VELOCITIES     : 34
 /---------------------------------------------------------------------/
 /     PROPAGATION                                                     /
 /---------------------------------------------------------------------/
-MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION        : 500
 SOLVER FOR PROPAGATION                              : 2
-MAXIMUM NUMBER OF ITERATIONS FOR PPE                : 500
 ACCURACY FOR PPE                                    : 1.E-6
-PRECONDITIONING FOR PPE                             : 17
+/PRECONDITIONING FOR PPE                             : 17
 IMPLICITATION FOR DEPTH                             : 1.
 /
 MASS-LUMPING FOR DEPTH                              : 1.
 MASS-LUMPING FOR DIFFUSION                          : 1.
+/
+/ DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
+IMPLICITATION FOR VELOCITIES = 1.
+ACCURACY FOR PROPAGATION = 1.E-6

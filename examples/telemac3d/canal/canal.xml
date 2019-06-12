@@ -166,14 +166,14 @@
       <v11 vars=":map" target="f3d_canal_nonhydro.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return graph_title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[1.E-6,1.E-6,1.E-6,1.E-5])" />
+         fail="checkval(v12,[1.E-8])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
       <v13 vars=":map" target="vnv_4:T3DRES" />
       <v14 vars=":map" target="f3d_canal_nonhydro.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return graph_title="Comparison with the last time frame of the reference file."
-         fail="checkval(v15,[1.E-6,1.E-6,1.E-6,1.E-5])" />
+         fail="checkval(v15,[1.E-8])" />
    </cast>
    <cast xref="cas-parall34" config="oneofall" time="[-1]" type="2d:">
       <v16 vars=":map" target="vnv_3:T3DRES" />

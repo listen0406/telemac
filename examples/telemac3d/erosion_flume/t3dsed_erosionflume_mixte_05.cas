@@ -51,6 +51,7 @@ FRICTION COEFFICIENT FOR THE BOTTOM             : 50.
 /
 VERTICAL TURBULENCE MODEL                       : 3
 HORIZONTAL TURBULENCE MODEL                     : 3
+PRECONDITIONING FOR DIFFUSION OF K-EPSILON      : 34
 /--------------------------------------------------
 /	ADVECTION-DIFFUSION
 /--------------------------------------------------
@@ -59,14 +60,12 @@ NON-HYDROSTATIC VERSION                         : YES
 FREE SURFACE GRADIENT COMPATIBILITY             : 0.5
 TREATMENT OF FLUXES AT THE BOUNDARIES           : 1;1
 /
-ACCURACY FOR DIFFUSION OF VELOCITIES            : 1.E-6
-MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF VELOCITIES : 500
+/ACCURACY FOR DIFFUSION OF VELOCITIES            : 1.E-6
+PRECONDITIONING FOR DIFFUSION OF VELOCITIES     : 34
 /---------------------------------------------------------------------/
 /     PROPAGATION                                                     /
 /---------------------------------------------------------------------/
-MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION        : 500
 SOLVER FOR PROPAGATION                              : 2
-MAXIMUM NUMBER OF ITERATIONS FOR PPE                : 500
 ACCURACY FOR PPE                                    : 1.E-6
 IMPLICITATION FOR DEPTH                             : 1.
 /
@@ -86,7 +85,6 @@ PRESCRIBED ELEVATIONS            = 9.9;10.13
 NUMBER OF TRACERS = 2
 NAMES OF TRACERS  = 'sand            g/l             ';
                     'mud             g/l             '
-MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF SEDIMENT = 200
 SOLVER FOR DIFFUSION OF THE SEDIMENT : 7
 OPTION OF SOLVER FOR DIFFUSION OF THE SEDIMENT : 5
 /
@@ -112,3 +110,9 @@ CONSTANT SEDIMENT SETTLING VELOCITY             = 1.5D-3
 / non cohesif
 MEAN DIAMETER OF THE SEDIMENT = 4.D-4
 SETTLING VELOCITY OF SANDS    = 6.3D-3
+/
+/ DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
+IMPLICITATION FOR VELOCITIES = 1.
+ACCURACY FOR PROPAGATION = 1.E-6
+SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+SCHEME FOR ADVECTION OF K-EPSILON = 1

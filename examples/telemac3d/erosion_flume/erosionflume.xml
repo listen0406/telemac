@@ -30,7 +30,7 @@
       <v2 vars=":map" target="f3d_erosionflume_mixte-05.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[1.E-6])" />
+         fail="checkval(v3,[1.E-5])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="vnv_2:T3DRES" />
