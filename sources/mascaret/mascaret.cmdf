@@ -315,6 +315,11 @@ files:
   ModulesTracer|m_bilmas_i.f90
   ModulesTracer|m_bissnd_tracer_i.f90
   ModulesTracer|m_source_tracer_t.f90
+  ModulesTracer|m_calcs_o2_var_i.f90
+  ModulesTracer|m_calcs_biomass_var_i.f90
+  ModulesTracer|m_calcs_eutro_var_i.f90
+  ModulesTracer|m_calcs_micropol_var_i.f90
+  ModulesTracer|m_calcs_thermic_var_i.f90
   ModulesTracer|m_parametres_qualite_eau_t.f90
   ModulesTracer|m_calcsa_i.f90
   ModulesTracer|m_meteo_t.f90
@@ -350,13 +355,18 @@ files:
   ModulesAPI|m_apimascaret_i.f90
   ModulesAPI|m_etat_casier_t.f90
   ModulesAPI|m_etat_liaison_t.f90
+  ModulesAPI|m_etat_tracer_t.f90
   ModulesAPI|m_etat_mascaret_t.f90
+  ModulesAPI|m_modele_tracer_t.f90
   ModulesAPI|m_modele_mascaret_t.f90
   ModulesAPI|m_mascaret_t.f90
   ModulesAPI|m_apimascaret_static.f90
+  ModulesAPI|m_lec_conc_ini_tracer_interface_i.f90
   ModulesAPI|m_lec_ligne_interface_i.f90
   ModulesAPI|m_lec_loi_interface_i.f90
+  ModulesAPI|m_lec_loi_tracer_interface_i.f90
   ModulesAPI|m_pretrait_interface_i.f90
+  ModulesAPI|m_pretrait_tracer_interface_i.f90
   ModulesAPI|m_rezo_interface_i.f90
   ModulesAPI|m_mascaret_interface_i.f90
   Casier|bilvol.f90
@@ -590,10 +600,17 @@ files:
   API|f90|init_abaque.f90
   API|f90|init_etat_mascaret.f90
   API|f90|init_ligne_mascaret.f90
+  API|f90|get_ligne.f90
+  API|f90|init_ligne_tracer.f90
+  API|f90|get_ligne_tracer.f90
+  API|f90|init_etat_tracer.f90
+  API|f90|lec_conc_ini_tracer_interface.f90
   API|f90|lec_ligne_interface.f90
   API|f90|lec_loi_interface.f90
+  API|f90|lec_loi_tracer_interface.f90
   API|f90|mascaret_interface.f90
   API|f90|pretrait_interface.f90
+  API|f90|pretrait_tracer_interface.f90
   API|f90|rezo_interface.f90
   API|f90|duplicate_etat.f90
   API|f90|save_etat_mascaret.f90

@@ -28,9 +28,11 @@
       use M_APIMASCARET_STATIC
       use M_CONSTANTES_CALCUL_C
       use M_PRETRAIT_INTERFACE_I
+      use M_PRETRAIT_TRACER_INTERFACE_I
       use M_INTERSECT_I
       use M_PLANIM_I
       use M_PLANMA_I
+      use M_MODELE_TRACER_T
       implicit none
 
       integer, intent(out)                         :: RetourErreur   ! different de 0 si erreur
@@ -53,7 +55,6 @@
       Type(FICHIER_T)                        :: FichierLoiHydrau
       Type(FICHIER_T), dimension(:), pointer :: FichiersLois => null() ! type "loi"  exemple Model.loi (pas obligatoire)
       Type(FICHIER_T)                        :: FichierLigne  ! type "lig"  exemple Model.lig (pas obligatoire)
-
       ! fichiers sorties d'un modele hydraulique
       Type(FICHIER_T)          :: FichierListing   ! type "listing"  exemple Model.listing (obligatoire)
       Type(FICHIER_T)          :: FichierResultat  ! type "res"      exemple Model.res     (obligatoire)
@@ -68,6 +69,16 @@
       Type(FICHIER_T)          :: FichierResultatLiaison ! type "res_liaison"      exemple Model.res_liaison
       Type(FICHIER_T)          :: FichierResultatCasier  ! type "res_casier"       exemple Model.res_casier
 
+      ! fichiers en entree pour un modele avec Tracer (pas obligatoire)
+      Type(Fichier_T) :: FichierConcInit   ! type 'tracer_conc'
+      Type(Fichier_T), dimension(:), pointer :: FichiersLoisTracer => null() ! type "tracer_loi"
+      Type(Fichier_T) :: FichierParPhy     ! type 'tracer_parphy'
+      Type(Fichier_T) :: FichierMeteo      ! type 'tracer_meteo'
+
+      ! fichiers en sortie pour modele avec Tracer (pas obligatoire)
+      Type(Fichier_T) :: FichierListingTracer ! type 'tracer_listing'
+      Type(Fichier_T) :: FichierResuTracer    ! type 'tracer_res'
+
       ! fichiers jamais utilises dans le cadre d'une etude importe par l'interface
       Type(FICHIER_T)          :: FichierModele   ! sauvegarde du modele
       Type(FICHIER_T)          :: FichierMaillage ! fichier definissant un maillage
@@ -80,7 +91,7 @@
       ! Impressions - resultats
       !------------------------
 
-      character(LEN=255)                       :: TitreCas
+      character(LEN=255)                      :: TitreCas
       logical                                 :: Impression
       logical                                 :: ImpressionPlani
       integer                                 :: PasStockage
@@ -88,13 +99,14 @@
       integer                                 :: PremierPasStocke
 
       integer :: phase_intersect
-      integer :: i, compteurLoi, retour
+      INTEGER :: i, compteurLoi, compteurLoiTrac, retour
       integer :: nb_pas
 
       character(LEN=255)          :: nomFic
       character(LEN=40)           :: typeFic
 
       Type(ERREUR_T)              :: Erreur
+      character(LEN=256)          :: MessageErreurType
 
       real(DOUBLE)    , dimension (:,:), pointer :: F1 ! Fonction impusion
 
@@ -110,6 +122,12 @@
       FichierResultatLiaison%Nom = ''
       FichierResultatCasier%Nom  = ''
       FichierGeomCasier%Nom      = ''
+
+      FichierConcInit%Nom      = ''
+      FichierParPhy%Nom        = ''
+      FichierMeteo%Nom         = ''
+      FichierListingTracer%Nom = ''
+      FichierResuTracer%Nom    = ''
 
       RetourErreur = 0
 
@@ -137,6 +155,8 @@
         FichierListingLiaison%Unite  = 34
         FichierResultatCasier%Unite  = 35
         FichierResultatLiaison%Unite = 36
+        FichierListingTracer%Unite   = 43
+        FichierResuTracer%Unite      = 44
       else
         FichierModele%Unite        = -1
         FichierSauveMaillage%Unite = -1
@@ -149,6 +169,8 @@
         FichierListingLiaison%Unite  = -1
         FichierResultatCasier%Unite  = -1
         FichierResultatLiaison%Unite = -1
+        FichierListingTracer%Unite   = -1
+        FichierResuTracer%Unite      = -1
       end if
 
       FichierMotCle%Unite        = 12
@@ -159,6 +181,9 @@
       FichierLoiHydrau%Nom       = ''
       FichierLoiHydrau%Unite     = 21
       FichierGeomCasier%Unite    = 37
+      FichierConcInit%Unite      = 45
+      FichierParPhy%Unite        = 47
+      FichierMeteo%Unite         = 48
 
       Modele%FichierGeomCasier%Unite = FichierGeomCasier%Unite
       Modele%FichierGeomCasier%Nom   = FichierGeomCasier%Nom
@@ -176,6 +201,13 @@
       Modele%FichierResultat%Nom   = FichierResultat%Nom
       Modele%FichierResultat2%Unite = FichierResultat2%Unite
       Modele%FichierResultat2%Nom   = FichierResultat2%Nom
+
+      Modele%Tracer%FichierConcInit%Unite      = FichierConcInit%Unite
+      Modele%Tracer%FichierConcInit%Nom        = FichierConcInit%Nom
+      Modele%Tracer%FichierListingTracer%Unite = FichierListingTracer%Unite
+      Modele%Tracer%FichierListingTracer%Nom   = FichierListingTracer%Nom
+      Modele%Tracer%FichierResuTracer%Unite    = FichierResuTracer%Unite
+      Modele%Tracer%FichierResuTracer%Nom      = FichierResuTracer%Nom
 
       ! common du canal listing
       ul_lst = FichierListing%Unite
@@ -199,8 +231,27 @@
           end if
       endif
 
+      ! comptage de nombre de fichier de type tracer_loi
+      compteurLoiTrac = 0
+      DO i=1, Taille
+        typeFic = TRIM(TypeNomFichier(i))
+        IF ( typeFic == 'tracer_loi') THEN
+           compteurLoiTrac = compteurLoiTrac +1
+        END IF
+      END DO
+      ! allocation de FichiersLois
+      if(.not.associated(FichiersLoisTracer).and.compteurLoiTrac > 0) then
+          allocate(FichiersLoisTracer(compteurLoiTrac), STAT = retour)
+          if (retour /= 0) then
+            ptrMsgsErreurs(Identifiant) = 'IMPORT_MODELE_MASCARET - Unable to allocate les fichiers des lois tracer'
+            RetourErreur = 2
+            RETURN
+          end if
+      endif
+
       ! affection des noms des fichiers imposes par l'API
       compteurLoi = 0
+      compteurLoiTrac = 0
       DO i=1, Taille
         nomFic  = TRIM(TabNomFichier(i))
         typeFic = TRIM(TypeNomFichier(i))
@@ -246,6 +297,29 @@
         END IF
         IF ( typeFic == 'lig') THEN
            FichierLigne%Nom = nomFic
+        END IF
+        IF ( typeFic == 'tracer_conc') THEN
+           FichierConcInit%Nom = nomFic
+           Modele%Tracer%FichierConcInit%Nom = nomFic
+        END IF
+        IF ( typeFic == 'tracer_loi') THEN
+           compteurLoiTrac = compteurLoiTrac + 1
+           FichiersLoisTracer(compteurLoiTrac)%Nom = nomFic
+           FichiersLoisTracer(compteurLoiTrac)%Unite = 46
+        END IF
+        IF ( typeFic == 'tracer_parphy') THEN
+           FichierParPhy%Nom = nomFic
+        END IF
+        IF ( typeFic == 'tracer_meteo') THEN
+           FichierMeteo%Nom = nomFic
+        END IF
+        IF ( typeFic == 'tracer_listing') THEN
+           FichierListingTracer%Nom = nomFic
+           Modele%Tracer%FichierListingTracer%Nom = nomFic
+        END IF
+        IF ( typeFic == 'tracer_res') THEN
+           FichierResuTracer%Nom = nomFic
+           Modele%Tracer%FichierResuTracer%Nom = nomFic
         END IF
 
       END DO
@@ -402,6 +476,67 @@
         return
       endif
 
+      !
+      !  Tracer
+      !  ------
+      RetourErreur = NULLIFIER_MODELE_TRACER(Modele%Tracer, MessageErreurType)
+      if (RetourErreur /= 0) then
+          ptrMsgsErreurs(Identifiant) = 'Unable to nullify MODEL_MASCARET_T.TRACER'
+          return
+      endif
+
+      call  PRETRAIT_TRACER_INTERFACE                       ( &
+         FichierMotCle                                       , & ! Fichier des mots-cles
+         Modele%Connect                                      , & ! Table de connectivite
+         Modele%Apports                                      , & ! Apports hydrauliques
+         Modele%Profils                                      , & ! Profils geometriques
+         Modele%X                                            , & ! Abscisses des sections de calcul
+         Modele%Extremites                                   , & ! Extremites libres
+         Modele%TempsMaximum                                 , & ! Temps maximum du calcul
+         ! Lecture des parametres de Tracer
+         Modele%OptionTracer                                 , & ! Choix d'un calcul avec TRACER
+         Modele%Tracer%Nbtrac                                , & ! Nombre de traceurs
+         Modele%Tracer%ConsTrac                              , & ! Constantes pour TRACER
+         Modele%Tracer%FreqCouplage                          , & ! Frequence de couplage hydraulique/tracer
+         ! Conc init, CL, sources, lois tracer
+         Modele%Tracer%Presence_ConcIni                      , & ! Presence conc init traceurs
+         Modele%Tracer%CondLimTrac                           , & ! Conditions aux limites
+         Modele%Tracer%Sources_tracer                        , & ! Sources pour le traceur
+         Modele%Tracer%LoiTracer                             , & ! Lois Tracer (CL ou sources)
+         FichiersLoisTracer                                  , & ! Fichiers loi Tracer
+         ! Lecture des parametres de QE
+         Modele%Tracer%Modele_Qual_Eau                       , & ! Modele de QE
+         Modele%Tracer%ParPhy                                , & ! Parametres de modele de QE
+         Modele%Tracer%Meteo                                 , & ! Donnees meteo
+         FichierParphy                                       , & ! Fichier des parametres de QE
+         FichierMeteo                                        , & ! Fichier meteo
+         ! Impression des parametres et resultats
+         Modele%Tracer%FichierResuTracer                     , & ! Fichier resultats
+         Modele%Tracer%FormatResuTracer                      , &
+         Modele%Tracer%FichierListingTracer                  , & ! Fichier listing
+         Modele%Tracer%ImpressionConcListing                 , & ! Logique pour les impressions
+         Modele%Tracer%ImpressionConcIni                     , & ! Logique pour les impressions
+         Modele%Tracer%ImpressionBilanTracer                 , & ! Logique pour les impressions
+         Modele%PasStockage                                  , & ! Pas de stockage  (hydraulique)
+         Modele%PasImpression                                , & ! Pas d'impression (hydraulique)
+         Impression                                          , & ! Switch d'impression haut niv
+         ! Traitement des erreurs
+         Erreur)
+
+      Modele%Tracer%DT_Trac = Modele%DT * dble(Modele%Tracer%FreqCouplage)
+      Modele%Tracer%VarStoTracer(:) = .false.
+
+      if( Erreur%Numero /= 0 ) then
+        RetourErreur = Erreur%Numero
+        ptrMsgsErreurs(Identifiant) = 'IMPORT_MODELE_MASCARET - PRETRAIT_TRACER - '//Erreur%Message
+        if (Impression) then
+           rewind(FichierListing%Unite)
+           close(FichierListing%Unite)
+        endif
+        return
+      endif
+
+
       ! PLANIMETRAGE
       !=============
       call  PLANIM                      ( &
@@ -507,6 +642,7 @@
      endif
 
      if(associated(FichiersLois)) deallocate(FichiersLois)
+     if(associated(FichiersLoisTracer)) deallocate(FichiersLoisTracer)
 
      return
 

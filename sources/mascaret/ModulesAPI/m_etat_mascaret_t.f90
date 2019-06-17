@@ -30,6 +30,7 @@ use M_ETAT_LIAISON_T           ! Type ETAT_LIAISON_T
 use M_ETAT_CASIER_T            ! Type ETAT_CASIER_T
 use M_REZOMAT_T                ! Definition du type REZOMAT_T
 use M_SAUVE_T                  ! Definition du type SAUVE_T
+use M_ETAT_TRACER_T            ! Type ETAT_TRACER_T
 
 Type ETAT_MASCARET_T
     sequence
@@ -70,6 +71,7 @@ Type ETAT_MASCARET_T
     real(DOUBLE), dimension(:), pointer        :: Z        => null()
     type(ETAT_LIAISON_T),     dimension(:), pointer :: Liaisons => null()
     type(ETAT_CASIER_T),      dimension(:), pointer :: Casiers  => null()
+    type(ETAT_TRACER_T)                        :: Tracer              ! Structure pour les traceurs
     integer     , dimension(:), pointer        :: JGNODE    => null() ! indice de planimetrage GNode
     integer     , dimension(:), pointer        :: JDNODE    => null() ! indice de planimetrage JDNODE
     integer     , dimension(:), pointer        :: IFIGE     => null() ! indice de planimetrage Fige
@@ -205,6 +207,10 @@ contains
         ! --- ETAT_CASIER_T ---
 
         call GET_TAB_VAR_ETAT_CASIER(i, tabNomVar, tabDescriptionVar)
+
+        ! --- ETAT_TRACER_T ---
+
+        call GET_TAB_VAR_ETAT_TRACER(i, tabNomVar, tabDescriptionVar)
 
         ! --- RACINE Etat Mascaret (suite) ---
         tabNomVar(i)         ="State.JGNODE"
@@ -384,6 +390,8 @@ contains
       else if ( INDEX(NomVar,'State.StoArea.') > 0) then
           GET_TYPE_VAR_ETAT_MASCARET = GET_TYPE_VAR_ETAT_CASIER(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
           dimVar = dimVar + 1
+      else if ( INDEX(NomVar,'State.Tracer.') > 0) then
+          GET_TYPE_VAR_ETAT_MASCARET = GET_TYPE_VAR_ETAT_TRACER(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
       else if ( NomVar == 'State.JGNODE') then
          TypeVar = 'TABINT'
          dimVar                = 1
@@ -831,6 +839,9 @@ contains
              taille2 = 0
              taille3 = 0
          end if
+      else if (INDEX(NomVar,'State.Tracer.') > 0) then
+         GET_TAILLE_VAR_ETAT_MASCARET = GET_TAILLE_VAR_ETAT_TRACER(Instance%Tracer,& 
+                                               NomVar, taille1, taille2, taille3, MessageErreur)
       else if (INDEX(NomVar,'State.Rezomat.') > 0) then
          GET_TAILLE_VAR_ETAT_MASCARET = GET_TAILLE_VAR_REZOMAT(Instance%MatriceRezo,& 
                                                NomVar, taille1, taille2, taille3, MessageErreur)
@@ -1781,6 +1792,14 @@ contains
                 return
             endif
          enddo
+      else if (INDEX(NomVar,'State.Tracer.') > 0) then
+         err = SET_TAILLE_VAR_ETAT_TRACER(Instance%Tracer, &
+                                   NomVar, NewT1, NewT2, NewT3, MessageErreurType)
+         if (err /= 0) then
+            SET_TAILLE_VAR_ETAT_MASCARET = err
+            MessageErreur = 'Unable to change the size of Instance%Tracer'
+            return
+         endif
       else if (INDEX(NomVar,'State.Rezomat.') > 0) then
          err = SET_TAILLE_VAR_REZOMAT(Instance%MatriceRezo, &
                                    NomVar, NewT1, NewT2, NewT3, MessageErreurType)
@@ -1907,6 +1926,9 @@ contains
       else if (INDEX(NomVar,'State.StoArea.') > 0) then
            GET_DOUBLE_ETAT_MASCARET = GET_DOUBLE_ETAT_CASIER(instance%Casiers(index1), NomVar, index2,& 
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'State.Tracer.') > 0) then
+           GET_DOUBLE_ETAT_MASCARET = GET_DOUBLE_ETAT_TRACER(instance%Tracer, NomVar, index1,& 
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'State.Rezomat.') > 0) then
            GET_DOUBLE_ETAT_MASCARET = GET_DOUBLE_REZOMAT(instance%MatriceRezo, NomVar, index1,& 
                                          index2, index3, valeur, MessageErreur)
@@ -2067,6 +2089,9 @@ contains
       else if (INDEX(NomVar,'State.StoArea.') > 0) then
            SET_DOUBLE_ETAT_MASCARET = SET_DOUBLE_ETAT_CASIER(instance%Casiers(index1), NomVar, index2,& 
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'State.Tracer.') > 0) then
+           SET_DOUBLE_ETAT_MASCARET = SET_DOUBLE_ETAT_TRACER(instance%Tracer, NomVar, index1,& 
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'State.Rezomat.') > 0) then
            SET_DOUBLE_ETAT_MASCARET = SET_DOUBLE_REZOMAT(instance%MatriceRezo, NomVar, index1,& 
                                          index2, index3, valeur, MessageErreur)
@@ -2667,6 +2692,11 @@ contains
               return
           endif
           NULLIFY(Instance%Casiers)
+      endif
+      err = DESALLOUE_ETAT_TRACER(Instance%Tracer, MessageErreurType)
+      if (err /= 0) then
+          DESALLOUE_ETAT_MASCARET = err
+          MessageErreur = 'Unable to deallocate ETAT_MASCARET_T.Tracer'
       endif
       err = DESALLOUE_REZOMAT(Instance%MatriceRezo, MessageErreurType)
       if (err /= 0) then

@@ -400,3 +400,585 @@ SUBROUTINE CALCS_EUTRO( RNU , S , &
 
    RETURN
 END SUBROUTINE CALCS_EUTRO
+
+subroutine GET_TAB_VAR_CALCS_EUTRO(i, tabNomVar, tabDescriptionVar)
+   integer , intent(inout)                                  :: i                 ! indiceTableaux
+   character(len= 40), dimension(*)                :: tabNomVar         ! Tableau des noms de variable du modele ou de l'etat
+   character(len=110), dimension(*)                :: tabDescriptionVar ! Tableau des description de variable du modele ou de l'etat
+
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.WPOR"
+   tabDescriptionVar(i) ="Water Quality EUTRO: vitesse de sedimentation du phosphore organique"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.WNOR"
+   tabDescriptionVar(i) ="Water Quality EUTRO: vitesse de sedimentation de l azote organique"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.CMAX"
+   tabDescriptionVar(i) ="Water Quality EUTRO: taux de croissance algale maximum a 20 deg C"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.PS"
+   tabDescriptionVar(i) ="Water Quality EUTRO: profondeur de Secchi"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.KPE"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coef d extinction du ray sans phyto"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.BETA"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coef de turbidite vegetale"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.IK"
+   tabDescriptionVar(i) ="Water Quality EUTRO: parametre de calage de la formule de Smith"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.KP"
+   tabDescriptionVar(i) ="Water Quality EUTRO: constante de demi-saturation en phosphate"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.KN"
+   tabDescriptionVar(i) ="Water Quality EUTRO: constante de demi-saturation en azote"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.ALPHA1"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coef 1 de toxicite de l eau pour les algues"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.ALPHA2"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coef 2 de toxicite de l eau pour les algues"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.RP"
+   tabDescriptionVar(i) ="Water Quality EUTRO: taux de resp. de la biomasse algale a 20 deg C"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.FP"
+   tabDescriptionVar(i) ="Water Quality EUTRO: prop de phosphore dans les cellules du phyto"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.DTP"
+   tabDescriptionVar(i) ="Water Quality EUTRO: pourcent de phosph direct assim ds phy mort"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.K320"
+   tabDescriptionVar(i) ="Water Quality EUTRO: taux de transformation du POR en PO4"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.FN"
+   tabDescriptionVar(i) ="Water Quality EUTRO: prop d azote dans les cellules du phyto"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.DTN"
+   tabDescriptionVar(i) ="Water Quality EUTRO: pourcent d azote direct assim ds phy mort"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.K620"
+   tabDescriptionVar(i) ="Water Quality EUTRO: taux de transformation du NOR en NO3"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.M1"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coef 1 de mortalite algale a 20 deg C"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.M2"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coef 2 de mortalite algale a 20 deg C"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.WLOR"
+   tabDescriptionVar(i) ="Water Quality EUTRO: vitesse de sedimentation de la charge organique"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.K120"
+   tabDescriptionVar(i) ="Water Quality EUTRO: cinetique de degradation de la charge organique"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.K520"
+   tabDescriptionVar(i) ="Water Quality EUTRO: cinetique de nitrification"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.F"
+   tabDescriptionVar(i) ="Water Quality EUTRO: qtte d O2 produite par photosynthese"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.N"
+   tabDescriptionVar(i) ="Water Quality EUTRO: qtte d O2 consommee par nitrification "
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.BEN"
+   tabDescriptionVar(i) ="Water Quality EUTRO: demande benthique a 20 deg C"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.K2"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coefficient de reaeration"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.FORMK2"
+   tabDescriptionVar(i) ="Water Quality EUTRO: formule de calcul de K2"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.CS"
+   tabDescriptionVar(i) ="Water Quality EUTRO: conc de saturation en oxygene de l'eau"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.FORMCS"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coef de correction des formules avec temp"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.RS"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coefficient de reaeration aux seuils"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.FORMRS"
+   tabDescriptionVar(i) ="Water Quality EUTRO: formule de calcul de RS"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.NBSEUI"
+   tabDescriptionVar(i) ="Water Quality EUTRO: nombre de seuils"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.ARS"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coefficient a des formules de calcul de R"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.BRS"
+   tabDescriptionVar(i) ="Water Quality EUTRO: coefficient b des formules de calcul de R"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.EUTRO.NUMSEUI"
+   tabDescriptionVar(i) ="Water Quality EUTRO: index de seuil"
+   i=i+1
+
+end subroutine GET_TAB_VAR_CALCS_EUTRO
+
+function GET_TYPE_VAR_CALCS_EUTRO(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
+   implicit none
+
+   integer                          :: GET_TYPE_VAR_CALCS_EUTRO ! different de 0 si erreur
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   character(LEN=10), intent(out)   :: TypeVar                  ! "INT" ou "DOUBLE" ou "BOOL" ou "STRING" ou "TABINT" ou "TABDOUBLE" ou "TABBOOL"
+   character(LEN=10), intent(out)   :: Categorie                ! "MODEL" ou "STATE"
+   logical          , intent(out)   :: Modifiable               ! Si vrai alors on peut utiliser une fonction SET_XXXX_TRACER sur la variable
+   integer          , intent(out)   :: dimVar                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TYPE_VAR_CALCS_EUTRO = 0
+   TypeVar               = ""
+   Categorie             = "MODEL"
+   Modifiable            = .TRUE.
+   dimVar                = 0
+   MessageErreur         = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WPOR') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WNOR') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.CMAX') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.PS') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KPE') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BETA') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.IK') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KN') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ALPHA1') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ALPHA2') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.RP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.DTP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K320') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FN') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.DTN') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K620') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.M1') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.M2') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WLOR') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K120') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K520') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.F') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.N') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BEN') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K2') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMK2') then
+      TypeVar = 'INT'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.CS') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMCS') then
+      TypeVar = 'INT'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.RS') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMRS') then
+      TypeVar = 'INT'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.NBSEUI') then
+      TypeVar = 'INT'
+      dimVar                = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ARS') then
+      TypeVar = 'TABDOUBLE'
+      dimVar                = 1
+   elseif ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BRS') then
+      TypeVar = 'TABDOUBLE'
+      dimVar                = 1
+   elseif ( NomVar == 'Model.Tracer.ParPhy.EUTRO.NUMSEUI') then
+      TypeVar = 'TABINT'
+      dimVar                = 1
+   else
+      GET_TYPE_VAR_CALCS_EUTRO = 1
+      TypeVar = "?"
+      Categorie             = "MODEL"
+      Modifiable            = .false.
+      dimVar                = -1
+      MessageErreur         = "GET_TYPE_VAR_CALCS_EUTRO - Unknown variable name"
+   end if
+
+end function GET_TYPE_VAR_CALCS_EUTRO
+
+function GET_TAILLE_VAR_CALCS_EUTRO(ParQual_Eau, NomVar, taille1, MessageErreur)
+
+   use M_PRECISION 
+
+   implicit none
+
+   integer                          :: GET_TAILLE_VAR_CALCS_EUTRO ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in):: ParQual_Eau
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   integer          , intent(out)   :: taille1                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TAILLE_VAR_CALCS_EUTRO = 0
+   taille1                 = 0
+   MessageErreur           = ""
+
+
+   if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WPOR') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WNOR') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.CMAX') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.PS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KPE') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BETA') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.IK') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KP') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KN') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ALPHA1') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ALPHA2') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.RP') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FP') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.DTP') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K320') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FN') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.DTN') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K620') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.M1') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.M2') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WLOR') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K120') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K520') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.F') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.N') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BEN') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K2') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMK2') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.CS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMCS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.RS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMRS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.NBSEUI') then
+      taille1 = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ARS') then
+      taille1 = ParQual_Eau(33)
+   elseif ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BRS') then
+      taille1 = ParQual_Eau(33)
+   elseif ( NomVar == 'Model.Tracer.ParPhy.EUTRO.NUMSEUI') then
+      taille1 = ParQual_Eau(33)
+   else
+      GET_TAILLE_VAR_CALCS_EUTRO = 1
+      taille1                 = 0
+      MessageErreur           = "GET_TAILLE_VAR_CALCS_EUTRO - Unknown variable name"
+   end if
+
+end function GET_TAILLE_VAR_CALCS_EUTRO
+
+function GET_DOUBLE_CALCS_EUTRO(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: GET_DOUBLE_CALCS_EUTRO    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(out):: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   GET_DOUBLE_CALCS_EUTRO = 0
+   valeur                = -9999999.9999
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WPOR') then
+      valeur = ParQual_Eau(1)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WNOR') then
+      valeur = ParQual_Eau(2)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.CMAX') then
+      valeur = ParQual_Eau(3)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.PS') then
+      valeur = ParQual_Eau(4)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KPE') then
+      valeur = ParQual_Eau(5)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BETA') then
+      valeur = ParQual_Eau(6)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.IK') then
+      valeur = ParQual_Eau(7)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KP') then
+      valeur = ParQual_Eau(8)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KN') then
+      valeur = ParQual_Eau(9)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ALPHA1') then
+      valeur = ParQual_Eau(10)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ALPHA2') then
+      valeur = ParQual_Eau(11)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.RP') then
+      valeur = ParQual_Eau(12)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FP') then
+      valeur = ParQual_Eau(13)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.DTP') then
+      valeur = ParQual_Eau(14)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K320') then
+      valeur = ParQual_Eau(15)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FN') then
+      valeur = ParQual_Eau(16)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.DTN') then
+      valeur = ParQual_Eau(17)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K620') then
+      valeur = ParQual_Eau(18)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.M1') then
+      valeur = ParQual_Eau(19)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.M2') then
+      valeur = ParQual_Eau(20)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WLOR') then
+      valeur = ParQual_Eau(21)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K120') then
+      valeur = ParQual_Eau(22)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K520') then
+      valeur = ParQual_Eau(23)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.F') then
+      valeur = ParQual_Eau(24)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.N') then
+      valeur = ParQual_Eau(25)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BEN') then
+      valeur = ParQual_Eau(26)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K2') then
+      valeur = ParQual_Eau(27)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.CS') then
+      valeur = ParQual_Eau(29)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.RS') then
+      valeur = ParQual_Eau(31)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ARS') then
+      valeur = ParQual_eau(33+index1*3-2)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ARS') then
+      valeur = ParQual_eau(33+index1*3-1)
+   else
+      GET_DOUBLE_CALCS_EUTRO = 1
+      valeur                = -9999999.9999
+      MessageErreur         = "GET_DOUBLE_CALCS_EUTRO - Unknown variable name"
+   end if
+end function GET_DOUBLE_CALCS_EUTRO
+
+function GET_INT_CALCS_EUTRO(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: GET_INT_CALCS_EUTRO    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   integer,                intent(out):: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   GET_INT_CALCS_EUTRO = 0
+   valeur                = -9999999
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMK2') then
+      valeur = INT(ParQual_Eau(28))
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMCS') then
+      valeur = INT(ParQual_Eau(30))
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMRS') then
+      valeur = INT(ParQual_Eau(32))
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.NBSEUI') then
+      valeur = INT(ParQual_Eau(33))
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.NUMSEUI') then
+      valeur = INT(ParQual_eau(33+index1*3))
+   else
+      GET_INT_CALCS_EUTRO = 1
+      valeur                = -9999999
+      MessageErreur         = "GET_INT_CALCS_EUTRO - Unknown variable name"
+   end if
+end function GET_INT_CALCS_EUTRO
+
+function SET_DOUBLE_CALCS_EUTRO(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: SET_DOUBLE_CALCS_EUTRO    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(inout) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(in) :: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   SET_DOUBLE_CALCS_EUTRO = 0
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WPOR') then
+      ParQual_Eau(1) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WNOR') then
+      ParQual_Eau(2) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.CMAX') then
+      ParQual_Eau(3) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.PS') then
+      ParQual_Eau(4) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KPE') then
+      ParQual_Eau(5) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BETA') then
+      ParQual_Eau(6) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.IK') then
+      ParQual_Eau(7) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KP') then
+      ParQual_Eau(8) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.KN') then
+      ParQual_Eau(9) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ALPHA1') then
+      ParQual_Eau(10) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ALPHA2') then
+      ParQual_Eau(11) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.RP') then
+      ParQual_Eau(12) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FP') then
+      ParQual_Eau(13) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.DTP') then
+      ParQual_Eau(14) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K320') then
+      ParQual_Eau(15) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FN') then
+      ParQual_Eau(16) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.DTN') then
+      ParQual_Eau(17) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K620') then
+      ParQual_Eau(18) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.M1') then
+      ParQual_Eau(19) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.M2') then
+      ParQual_Eau(20) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.WLOR') then
+      ParQual_Eau(21) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K120') then
+      ParQual_Eau(22) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K520') then
+      ParQual_Eau(23) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.F') then
+      ParQual_Eau(24) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.N') then
+      ParQual_Eau(25) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.BEN') then
+      ParQual_Eau(26) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.K2') then
+      ParQual_Eau(27) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.CS') then
+      ParQual_Eau(29) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.RS') then
+      ParQual_Eau(31) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ARS') then
+      ParQual_eau(33+index1*3-2) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.ARS') then
+      ParQual_eau(33+index1*3-1) = valeur
+   else
+      SET_DOUBLE_CALCS_EUTRO = 1
+      MessageErreur         = "SET_DOUBLE_CALCS_EUTRO - Unknown variable name"
+   end if
+end function SET_DOUBLE_CALCS_EUTRO
+
+function SET_INT_CALCS_EUTRO(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: SET_INT_CALCS_EUTRO    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(inout) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   integer,                intent(in) :: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   SET_INT_CALCS_EUTRO = 0
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMK2') then
+      ParQual_Eau(28) = DBLE(valeur)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMCS') then
+      ParQual_Eau(20) = DBLE(valeur)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.FORMRS') then
+      ParQual_Eau(32) = DBLE(valeur)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.NBSEUI') then
+      ParQual_Eau(33) = DBLE(valeur)
+   else if ( NomVar == 'Model.Tracer.ParPhy.EUTRO.NUMSEUI') then
+      ParQual_eau(33+index1*3) = DBLE(valeur)
+   else
+      SET_INT_CALCS_EUTRO = 1
+      MessageErreur         = "SET_INT_CALCS_EUTRO - Unknown variable name"
+   end if
+end function SET_INT_CALCS_EUTRO

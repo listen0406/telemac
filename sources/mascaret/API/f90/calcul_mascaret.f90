@@ -69,6 +69,17 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
    use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
    use M_TRAITER_ERREUR_CASIER_I
    use M_MASCARET_INTERFACE_I
+   !
+   ! Tracer
+   !-------
+   use M_INDEX_VARIABLE_TRACER_C    ! Variables de sorties de TRACER
+   use M_RHSBP_S
+   use M_TRACER_I
+   use M_QCL_TRACER_I
+   use M_POST_IMP_TRACER_I
+   use M_STOCK_TRACER_I
+
+   !.. Implicit Declarations ..
    implicit none
 
    integer, intent(out)                        :: RetourErreur        ! different de 0 si erreur
@@ -99,17 +110,23 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
    integer :: phase_post_casier
    integer :: phase_post_imp_casier
    integer :: phase_stock_couplage
+   integer :: phase_tracer
    real(DOUBLE)  :: DTImpression    ! pas de temps d'impression
    real(DOUBLE)  :: Temps           ! Temps courant
-   real(DOUBLE)  :: Temps1          ! Temps suivant
+   real(double)  :: Temps1          ! Temps suivant
    type(FICHIER_T) :: FichierResultat
    type(FICHIER_T) :: FichierResultat2
    type(FICHIER_T) :: FichierListing
    type(FICHIER_T) :: FichierListingCasier, FichierListingLiaison, &
-                      FichierResultatCasier, FichierResultatLiaison, FichierGeomCasier
+      FichierResultatCasier, FichierResultatLiaison, FichierGeomCasier, &
+      FichierListingTracer, FichierResuTracer
    type(FICHIER_T) :: FichierRepriseLec, FichierRepriseEcr, FichierMotCle
+   ! Tracer
+   ! -------------
+   type(FICHIER_T)                           :: message
    integer         :: FormatResu
    integer         :: FormatResu2
+   integer         :: FormatResuTracer
    logical         :: ImpressionCalcul
    real(DOUBLE)    :: DTLEVY
    real(DOUBLE)    , dimension(:), pointer :: SVRAI  => null()! SECTION MOUILLEE ANALYTIQUE
@@ -147,7 +164,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
    real(DOUBLE)  :: DiffTpsMax_TpsPrec ! difference (TempsMaximum - TempsPrecedent)
    integer :: nbCasier
    integer :: nbLiaison
-   integer :: i
+   integer :: i,j,l,m
    logical :: Impression
    logical :: test_fin
    type(ERREUR_T)           :: Erreur
@@ -186,6 +203,8 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
     UL_LST_LIA = 34
     FichierListingLiaison = Modele%FichierListingLiaison
     FichierListingLiaison%Unite = UL_LST_LIA
+    FichierListingTracer = Modele%Tracer%FichierListingTracer
+    UL_LST_TRA = FichierListingTracer%Unite
   else
     ul_lst     = -1
     FichierListing%Unite = -1
@@ -195,6 +214,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
     FichierListingCasier%Nom   = 'FichierListingCasier'
     FichierListingLiaison%Nom   = 'FichierListingLiaison'
     FichierListingLiaison%Unite = -1
+    FichierListingTracer%Nom = 'FichierListingTracer'
+    FichierListingTracer%Unite = -1
+    UL_LST_TRA = -1
   endif
 
   if (Impression) then
@@ -203,6 +225,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
     FichierResultatCasier = Modele%FichierResuCasier
     FichierResultatLiaison = Modele%FichierResuLiaison
     FichierGeomCasier = Modele%FichierGeomCasier
+    FichierResuTracer = Modele%Tracer%FichierResuTracer
   else
      FichierResultat%Nom   = 'FichierResultat'
      FichierResultat%Unite = -1
@@ -218,10 +241,14 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 
      FichierGeomCasier%Nom   = 'FichierGeomCasier'
      FichierGeomCasier%Unite = -1
+
+     FichierResuTracer%Nom   = 'FichierResuTracer'
+     FichierResuTracer%Unite = -1
   endif
 
   FormatResu = Modele%FormatResu
   FormatResu2 = Modele%FormatResu2
+  FormatResuTracer = Modele%Tracer%FormatResuTracer
 
   if (Etat%phaseSimulation == PHASE_INITIALISATION) then
     test_fin = .false.
@@ -293,6 +320,19 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 
   end if !endif (Modele%OptionCasier)
 
+  if (Modele%OptionTracer .and. Impression) then
+      open(unit=FichierListingTracer%Unite, file=FichierListingTracer%Nom, access='SEQUENTIAL', &
+           action='WRITE', form='FORMATTED', iostat=RETOUR, position='append')
+      if (RETOUR /= 0) then
+        Erreur%Numero = 1
+        Erreur%Message = 'Impossible d''ouvrir le fichier listing tracer'
+        RetourErreur = Erreur%Numero
+        ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - Impossible d''ouvrir le fichier listing tracer'
+        return
+      end if
+
+  end if !endif (Modele%OptionTracer .and. Impression)
+
   ! Effectuer le planimetrage quand la geometrie a ete modifie
   ! Appel aux subroutines PLANIM, Intersect et PLANMA (pour un noyau Mascaret)
   if (geometrieModifiee(Identifiant)) then
@@ -318,6 +358,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 	  if (Impression) then
         rewind(FichierListing%Unite)
         close(FichierListing%Unite)
+        if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+        if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+        if (Modele%OptionTracer) close(FichierListingTracer%Unite)
       endif
       return
     endif
@@ -355,6 +398,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
       if (Impression) then
         rewind(FichierListing%Unite)
         close(FichierListing%Unite)
+        if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+        if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+        if (Modele%OptionTracer) close(FichierListingTracer%Unite)
       endif
       return
     endif
@@ -384,6 +430,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
         if (Impression) then
           rewind(FichierListing%Unite)
           close(FichierListing%Unite)
+          if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+          if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+          if (Modele%OptionTracer) close(FichierListingTracer%Unite)
         endif
         return
       endif
@@ -511,6 +560,8 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 
       endif !endif (Modele%Noyau == NOYAU_SARAP)
 
+      if (Modele%OptionTracer) FichierResuTracer = FichierListingTracer
+
     endif ! endif (Etat%phaseSimulation == PHASE_INITIALISATION)
 
     if (Modele%OptionCasier) then
@@ -574,6 +625,30 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 
     end if ! endif (Modele%OptionCasier)
 
+    !  traitement des options de traceur
+    !
+    if( Modele%OptionTracer ) then
+
+       select case( Etat%PhaseSimulation )
+
+       case( PHASE_INITIALISATION )
+          phase_tracer        = PHASE_INITIALISATION
+
+       case( PHASE_CALCUL )
+          if( mod(Etat%numPasTps,Modele%Tracer%FreqCouplage) < EPS8 ) then
+             phase_tracer = PHASE_CALCUL
+          else
+             phase_tracer = PHASE_ARRET
+          endif
+
+       case( PHASE_TERMINAISON )
+
+          phase_Tracer        = PHASE_ARRET
+
+       end select
+
+    endif
+
     ! CALCUL DES APPORTS
     !===================
 
@@ -606,6 +681,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
         if (Impression) then
           rewind(FichierListing%Unite)
           close(FichierListing%Unite)
+          if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+          if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+          if (Modele%OptionTracer) close(FichierListingTracer%Unite)
         endif
         return
       endif ! endif (Erreur%Numero /= 0)
@@ -631,6 +709,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                close(FichierListingLiaison%Unite)
                rewind(FichierListing%Unite)
                close(FichierListing%Unite)
+               if (Modele%OptionTracer) close(FichierListingTracer%Unite)
                endif
              return
             endif
@@ -700,6 +779,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 	           if (Impression) then
               rewind(FichierListing%Unite)
               close(FichierListing%Unite)
+              if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+              if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+              if (Modele%OptionTracer) close(FichierListingTracer%Unite)
             endif
             return
           endif
@@ -767,6 +849,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 	           if (Impression) then
               rewind(FichierListing%Unite)
               close(FichierListing%Unite)
+              if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+              if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+              if (Modele%OptionTracer) close(FichierListingTracer%Unite)
             endif
             return
           endif
@@ -864,6 +949,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 	     if (Impression) then
                 rewind(FichierListing%Unite)
                 close(FichierListing%Unite)
+                if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+                if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+                if (Modele%OptionTracer) close(FichierListingTracer%Unite)
              endif
             return
           endif
@@ -871,6 +959,53 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
           if(associated(SVRAI)) deallocate(SVRAI)
           if(associated(QVRAI)) deallocate(QVRAI)
           if(associated(ZVRAI)) deallocate(ZVRAI)
+
+          if (Modele%OptionTracer) then
+             ! Pour Tracer : re-calcul du rayon hydraulique
+             do j = 1,size(Modele%Connect%OrigineBief)
+
+                l = Modele%Connect%OrigineBief(j)
+                m = Modele%Connect%FinBief(j)
+
+                do I = l , m
+
+                   call RHSBP_S(             &
+                      Etat%B1(I)           , &
+                      Etat%B2(I)           , &
+                      Etat%BS(I)           , &
+                      Etat%P1(I)           , &
+                      Etat%P2(I)           , &
+                      Etat%S1(I)           , &
+                      Etat%S2(I)           , &
+                      Etat%RH1(I)          , &
+                      Etat%RH2(I)          , &
+                      I                    , &
+                      Etat%Z(I)            , &
+                      Modele%ZREF(I)       , &
+                      Modele%IDT           , &
+                      Modele%XDT           , &
+                      Modele%Profils       , &
+                      Modele%ProfilPlan    , &
+                      FichierListing%Unite , &
+                      Erreur            &
+                      )
+
+                   if( Erreur%Numero /= 0 ) then
+                      RetourErreur = Erreur%Numero
+                      ptrMsgsErreurs(Identifiant) = &
+                         & 'CALCUL_MASCARET - MASCARET - '//trim(Erreur%Message)
+                      if (Impression) then
+                         rewind(FichierListing%Unite)
+                         close(FichierListing%Unite)
+                         if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+                         if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+                         close(FichierListingTracer%Unite)
+                      endif
+                      return
+                   end if
+                enddo
+             enddo
+          endif
 
         end if
 
@@ -947,6 +1082,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
           ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - POST - '//TRIM(Erreur%Message)
           rewind(FichierListing%Unite)
           close(FichierListing%Unite)
+          if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+          if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+          if (Modele%OptionTracer) close(FichierListingTracer%Unite)
           return
         endif ! endif (Erreur%Numero /= 0)
 
@@ -1016,6 +1154,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
             ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - POST_IMP - '//TRIM(Erreur%Message)
             rewind(FichierListing%Unite)
             close(FichierListing%Unite)
+            if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+            if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+            if (Modele%OptionTracer) close(FichierListingTracer%Unite)
             return
           endif ! endif (Erreur%Numero /= 0)
         endif !if (phase_post_imp == PHASE_INITIALISATION .or. phase_post_imp == PHASE_CALCUL)
@@ -1043,7 +1184,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
               close(FichierListingCasier%Unite)
               rewind(FichierListingLiaison%Unite)
               close(FichierListingLiaison%Unite)
-
+              if (Modele%OptionTracer) close(FichierListingTracer%Unite)
               rewind(FichierListing%Unite)
               close(FichierListing%Unite)
               return
@@ -1114,11 +1255,189 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
           ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - STOCK - '//TRIM(Erreur%Message)
           rewind(FichierListing%Unite)
           close(FichierListing%Unite)
+          if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+          if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+          if (Modele%OptionTracer) close(FichierListingTracer%Unite)
           return
         endif
       endif ! endif (Impression)
     endif ! endif (phase_stock == PHASE_INITIALISATION .or. phase_stock == PHASE_CALCUL)
 
+   !
+   ! Couplage avec le traceur
+   !
+   if( Modele%OptionTracer ) then
+
+      if( (Phase_tracer == PHASE_INITIALISATION ).or.( Phase_tracer == PHASE_CALCUL ) ) then
+         !
+         !  CALCUL DES SOURCES INTERNES ET DE LA CONDITION LIMITE AMONT
+         !
+         call QCL_TRACER( &
+               Modele%Tracer%CondLimTrac , & ! Conditions aux limites Tracer
+            Modele%Tracer%Sources_Tracer , & ! Sources de traceurs ajoutees
+                       Modele%Extremites , & ! Extremite du reseau
+                 Modele%Tracer%LoiTracer , & ! Lois Tracer pour CL et sources
+                    Modele%Tracer%Nbtrac , & ! Nombre de traceurs
+                                   Temps , & ! Temps courant
+                                  Erreur )
+         if( Erreur%Numero /= 0 ) then
+            RetourErreur = Erreur%Numero
+            ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - QCL_TRACER - '//trim(Erreur%Message)
+            if (Impression) then
+               close(FichierListing%Unite)
+               if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+               if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+               close(FichierListingTracer%Unite)
+            endif
+            return
+         endif
+         !
+         !  Equations de transport diffusion du traceur
+         !
+         Etat%Tracer%QT(:) = Etat%Q1(:) + Etat%Q2(:)
+         Etat%Tracer%ST(:) = Etat%S1(:) + Etat%S2(:)
+         Etat%Tracer%BT(:) = Etat%B1(:) + Etat%B2(:)
+
+         if( Temps.le.( TempsInitial + Etat%DT ) ) then
+            Etat%Tracer%QT_ANT(:) = Etat%Tracer%QT(:)
+            Etat%Tracer%ST_ANT(:) = Etat%Tracer%ST(:)
+            Etat%Tracer%BT_ANT(:) = Etat%Tracer%BT(:)
+         endif
+
+         call TRACER (                            &
+            Etat%Tracer%CTraceur                , & ! Concentrations en traceurs
+            Etat%Tracer%QT                      , & ! Debit,
+            Etat%Tracer%ST                      , & ! section mouillee
+            Etat%Tracer%BT                      , & ! et largeur totaux (pour Tracer HYP1FA)
+            Etat%Tracer%QT_ANT                  , & ! Debit,
+            Etat%Tracer%ST_ANT                  , & ! section mouillee
+            Etat%Tracer%BT_ANT                  , & ! et largeur totaux (pour Tracer VF)
+            Etat%RH1                            , & ! Rayhon hydraulique
+            Modele%CF1                          , & ! - lit mineur
+            Etat%QINJEC                         , & ! Debits d'apport
+            Modele%ZREF                         , & ! Cote du fond
+            Modele%Tracer%CondLimTrac           , & ! Conditions limites des traceurs
+            Modele%Tracer%Sources_Tracer        , & ! Sources ajoutees
+            Modele%Tracer%ConsTrac              , & ! Constantes lies au transport-diffusion
+            Modele%Tracer%Modele_Qual_Eau       , & ! Modele de qualite d'eau choisi
+            Modele%Tracer%ParPhy                , & ! Parametres lies au modele de QE
+            Modele%Tracer%Meteo                 , & ! Donnees meteo
+            Modele%Tracer%NodeTrac              , & ! Connectivite traceurs
+            Modele%X                            , & ! Abscisses des sections de calcul
+            Modele%Tracer%Nbtrac                , & ! Nombre de traceurs
+            nb_sect                             , & ! Dimension spatiale des tableaux
+            Modele%Singularites                 , & ! Singularites
+            Modele%Connect                      , & ! Table de connectivite
+            message                             , & !
+            Temps                               , & ! Temps
+            Etat%Tracer%MASS                    , &
+            Etat%Tracer%FLUMAS                  , &
+            Etat%Tracer%FLUENT                  , & ! Donnees du bilan de masse
+            Etat%Tracer%FLUSOR                  , &
+            Etat%Tracer%FLUSRC                  , & ! (masse et flux E-S)
+            Modele%Tracer%DT_Trac               , & ! Pas de temps Tracer
+            Phase_Tracer                        , & ! Phase du calcul Tracer
+            FichierListingTracer%Unite          , & ! Unite du fichier listing Tracer
+            Modele%Tracer%ImpressionBilanTracer , & ! Logique pour calcul du bilan
+            Etat%Tracer%NbCourant               , & ! Nombre de courant max
+            Erreur                              )
+         if( Erreur%Numero /= 0 ) then
+            RetourErreur = Erreur%Numero
+            ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - TRACER - '//trim(Erreur%Message)
+            if (Impression) then
+               close(FichierListing%Unite)
+               if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+               if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+               close(FichierListingTracer%Unite)
+            endif
+            return
+        endif
+
+         Etat%Tracer%QT_ANT(:) = Etat%Tracer%QT(:)
+         Etat%Tracer%ST_ANT(:) = Etat%Tracer%ST(:)
+         Etat%Tracer%BT_ANT(:) = Etat%Tracer%BT(:)
+
+         if( phase_post_imp == PHASE_INITIALISATION .or. phase_post_imp == PHASE_CALCUL ) then
+
+          if (Impression) then
+            call POST_IMP_TRACER (                   &
+               Modele%X                            , & ! Abscisse des sections de calcul
+               Etat%Tracer%CTraceur                , & ! Concentrations en traceur
+               Modele%Tracer%Nbtrac                , & ! Nombre de traceurs
+               Etat%Tracer%MASS                    , &
+               Etat%Tracer%FLUMAS                  , & ! Masse de traceur
+               Etat%Tracer%FLUENT                  , &
+               Etat%Tracer%FLUSOR                  , & ! Flux de traceur
+               Etat%Tracer%FLUSRC                  , &
+               Etat%Tracer%NbCourant               , & ! Nombre de courant max
+               Modele%Connect                      , & ! Dimension spatiale
+               FichierListingTracer                , &
+               Modele%Tracer%ImpressionConcListing , & ! Logique pour les impressions
+               Modele%Tracer%ImpressionBilanTracer , &
+               TEMPS                               , &
+               Phase_post_imp                      , &
+               Erreur                              )
+
+            if( Erreur%Numero /= 0 ) then
+               RetourErreur = Erreur%Numero
+               ptrMsgsErreurs(Identifiant) = &
+                  & 'CALCUL_MASCARET - POST_IMP_TRACER - '//trim(Erreur%Message)
+               if (Impression) then
+                  close(FichierListing%Unite)
+                  if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+                  if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+                  close(FichierListingTracer%Unite)
+               endif
+               return
+            end if
+          endif !endif (Impression)
+         endif
+
+         if( phase_stock == PHASE_INITIALISATION .or. phase_stock == PHASE_CALCUL ) then
+            if (Impression) then
+               Modele%Tracer%VarStoTracer(VARTR_X)    = .true.
+               Modele%Tracer%VarStoTracer(VARTR_ZREF) = .true.
+               Modele%Tracer%VarStoTracer(VARTR_Q)    = .true.
+               Modele%Tracer%VarStoTracer(VARTR_A)    = .true.
+
+               do i = 1 , Modele%Tracer%Nbtrac
+                  Modele%Tracer%VarStoTracer(VARTR_CONC(i))=.true.
+               enddo
+
+               call STOCK_TRACER (                  &
+                  Modele%X                        , &
+                  Modele%ZREF                     , &
+                  Etat%Tracer%QT                  , &
+                  Etat%Tracer%ST                  , &
+                  Etat%Tracer%Ctraceur            , &
+                  Modele%Tracer%Nbtrac            , &
+                  TEMPS                           , &
+                  Modele%Connect                  , &
+                  Modele%Tracer%FichierResuTracer , &
+                  Modele%OptionStockage           , &
+                  Modele%Tracer%FormatResuTracer  , &
+                  phase_stock                     , &
+                  Etat%numPasTps                  , &
+                  Modele%Tracer%VarStoTracer      , &
+                  Modele%SectionStockage          , &
+                  FichierMotCle                   , &
+                  Erreur                          )
+               if( Erreur%Numero /= 0 ) then
+                  RetourErreur = Erreur%Numero
+                  ptrMsgsErreurs(Identifiant) = &
+                     & 'CALCUL_MASCARET - STOCK_TRACER - '//trim(Erreur%Message)
+                  close(FichierListing%Unite)
+                  if (Modele%OptionCasier) close(FichierListingCasier%Unite)
+                  if (Modele%OptionCasier) close(FichierListingLiaison%Unite)
+                  close(FichierListingTracer%Unite)
+                  return
+               end if
+            end if
+         endif
+
+      endif
+
+   endif
 
 ! en NP, j'ai besoin de faire NbPas sans compter le pas n0 0
 ! qui est necessaire a REZO
@@ -1126,7 +1445,12 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 
     if (Modele%Noyau == NOYAU_SARAP .and. Etat%phaseSimulation == PHASE_INITIALISATION) then
       Temps = TempsInitial
+      if( Modele%OptionTracer ) then
+         Temps = Temps + Etat%DT
+         Etat%TempsPrecedent = Temps
+      endif
     else
+      if( Modele%OptionTracer ) phase_sarap = phase_arret
       Etat%TempsPrecedent = Temps
       Temps          = Temps + Etat%DT
     endif
@@ -1246,6 +1570,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
               if (Impression) then
                  rewind(FichierListing%Unite)
                  close(FichierListing%Unite)
+                 if (Modele%OptionTracer) close(FichierListingTracer%Unite)
               endif
               ptrTabMascaret(Identifiant)%EtatMascaret = Etat
               return

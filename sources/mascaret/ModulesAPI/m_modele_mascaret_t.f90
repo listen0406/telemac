@@ -46,6 +46,7 @@ use M_ZONE_FROT_T         ! Type ZONE_FROT_T
 use M_SAUVE_T             ! Type SAUVE_T
 use M_CASIER_T            ! Type CASIER_T
 use M_LIAISON_T           ! Type LIAISON_T
+use M_MODELE_TRACER_T     ! Type MODELE_TRACER_T
 use M_APPORT_PLUIE_T      ! Type APPORT_PLUIE_T
 
 use M_INDEX_VARIABLE_C    ! Index des variables : definie la constante NB_TOT_VAR
@@ -72,6 +73,7 @@ Type MODELE_MASCARET_T
     type(FICHIER_T)                            :: FichierListingLiaison
     type(EXTREMITE_T),   dimension(:), pointer :: Extremites
     type(CASIER_T),      dimension(:), pointer :: Casiers
+    type(MODELE_TRACER_T)                      :: Tracer
     type(CONFLUENT_T),   dimension(:), pointer :: Confluents
     type(APPORT_T),      dimension(:), pointer :: Apports
     type(BARRAGE_T)                            :: Barrage
@@ -82,6 +84,7 @@ Type MODELE_MASCARET_T
     logical                                    :: ImplicitTrans
     logical                                    :: PerteChargeConfluent
     logical                                    :: OptionCasier
+    logical                                    :: OptionTracer
     logical, dimension(NB_TOT_VAR)             :: VarSto
     logical, dimension(NB_TOT_VAR)             :: VarCalc
     logical                                    :: ImpressionCalcul
@@ -211,6 +214,9 @@ contains
         ! --- CASIER_T ---
         call GET_TAB_VAR_CASIER(i, tabNomVar, tabDescriptionVar)
 
+        ! --- MODELE_TRACER_T ---
+        call GET_TAB_VAR_MODELE_TRACER(i, tabNomVar, tabDescriptionVar)
+
         ! --- CONFLUENT_T ---
         call GET_TAB_VAR_CONFLUENT(i, tabNomVar, tabDescriptionVar)
 
@@ -241,6 +247,9 @@ contains
         i=i+1
         tabNomVar(i)         ="Model.StoArea"
         tabDescriptionVar(i) ="Storage areas activation?"
+        i=i+1
+        tabNomVar(i)         ="Model.TracerOn"
+        tabDescriptionVar(i) ="Tracer activation?"
         i=i+1
         tabNomVar(i)         ="Model.RecVar"
         tabDescriptionVar(i) ="Recorded variables"
@@ -465,6 +474,9 @@ contains
           TypeVar = 'BOOL'
           dimVar                = 0
        else if ( NomVar == 'Model.StoArea') then
+          TypeVar = 'BOOL'
+          dimVar                = 0
+       else if ( NomVar == 'Model.TracerOn') then
           TypeVar = 'BOOL'
           dimVar                = 0
        else if ( NomVar == 'Model.RecVar') then
@@ -694,6 +706,12 @@ contains
           GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_FICHIER(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
        else if ( INDEX(NomVar,'Model.File.ListingLink.') > 0) then
           GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_FICHIER(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
+       else if ( INDEX(NomVar,'Model.File.Tracer.Listing.') > 0) then
+          GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_FICHIER(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
+       else if ( INDEX(NomVar,'Model.File.Tracer.Result.') > 0) then
+          GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_FICHIER(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
+       else if ( INDEX(NomVar,'Model.File.Tracer.IniConc.') > 0) then
+          GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_FICHIER(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
        else if ( INDEX(NomVar,'Model.Boundary.') > 0) then
           GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_EXTREMITE(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
           dimVar = dimVar + 1
@@ -703,6 +721,8 @@ contains
        else if ( INDEX(NomVar,'Model.Junction.') > 0) then
           GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_CONFLUENT(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
           dimVar = dimVar + 1
+       else if ( INDEX(NomVar,'Model.Tracer.') > 0) then
+          GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_MODELE_TRACER(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
        else if ( INDEX(NomVar,'Model.Inflow.') > 0) then
           GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_APPORT(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
           dimVar = dimVar + 1
@@ -765,6 +785,10 @@ contains
          taille2 = 0
          taille3 = 0
       else if ( NomVar == 'Model.StoArea') then
+         taille1 = 0
+         taille2 = 0
+         taille3 = 0
+      else if ( NomVar == 'Model.TracerOn') then
          taille1 = 0
          taille2 = 0
          taille3 = 0
@@ -1233,11 +1257,20 @@ contains
       else if (INDEX(NomVar,'Model.File.ResultLink.') > 0) then
          GET_TAILLE_VAR_MODELE_MASCARET = GET_TAILLE_VAR_FICHIER(Instance%FichierResuLiaison,&
                                                NomVar, taille1, taille2, taille3, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Result.') > 0) then
+         GET_TAILLE_VAR_MODELE_MASCARET = GET_TAILLE_VAR_FICHIER(Instance%Tracer%FichierResuTracer,&
+                                               NomVar, taille1, taille2, taille3, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingStoArea.') > 0) then
          GET_TAILLE_VAR_MODELE_MASCARET = GET_TAILLE_VAR_FICHIER(Instance%FichierListingCasier,&
                                                NomVar, taille1, taille2, taille3, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingLink.') > 0) then
          GET_TAILLE_VAR_MODELE_MASCARET = GET_TAILLE_VAR_FICHIER(Instance%FichierListingLiaison,&
+                                               NomVar, taille1, taille2, taille3, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Listing.') > 0) then
+         GET_TAILLE_VAR_MODELE_MASCARET = GET_TAILLE_VAR_FICHIER(Instance%Tracer%FichierListingTracer,&
+                                               NomVar, taille1, taille2, taille3, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.IniConc.') > 0) then
+         GET_TAILLE_VAR_MODELE_MASCARET = GET_TAILLE_VAR_FICHIER(Instance%Tracer%FichierConcInit,&
                                                NomVar, taille1, taille2, taille3, MessageErreur)
       else if (INDEX(NomVar,'Model.Boundary.') > 0) then
          if (ASSOCIATED(Instance%Extremites)) then
@@ -1275,7 +1308,10 @@ contains
              taille2 = 0
              taille3 = 0
          end if
-      else if (INDEX(NomVar,'Model.Junction.') > 0) then
+      else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+         GET_TAILLE_VAR_MODELE_MASCARET = GET_TAILLE_VAR_MODELE_TRACER(Instance%Tracer, NomVar, &
+                                               index1, taille1, taille2, taille3, MessageErreur)
+      else if (index(NomVar,'Model.Junction.') > 0) then
          if (ASSOCIATED(Instance%Confluents)) then
             taille1 = size(Instance%Confluents)
          else
@@ -2163,6 +2199,14 @@ contains
             MessageErreur = 'Unable to change the size of Instance%FichierResuLiaison'
             return
          endif
+      else if (INDEX(NomVar,'Model.File.Tracer.Result.') > 0) then
+         err = SET_TAILLE_VAR_FICHIER(Instance%Tracer%FichierResuTracer, &
+                                   NomVar, NewT1, NewT2, NewT3, MessageErreurType)
+         if (err /= 0) then
+            SET_TAILLE_VAR_MODELE_MASCARET = err
+            MessageErreur = 'Unable to change the size of Instance%Tracer%FichierResuTracer'
+            return
+         endif
       else if (INDEX(NomVar,'Model.File.ListingStoArea.') > 0) then
          err = SET_TAILLE_VAR_FICHIER(Instance%FichierListingCasier, &
                                    NomVar, NewT1, NewT2, NewT3, MessageErreurType)
@@ -2177,6 +2221,22 @@ contains
          if (err /= 0) then
             SET_TAILLE_VAR_MODELE_MASCARET = err
             MessageErreur = 'Unable to change the size of Instance%FichierListingLiaison'
+            return
+         endif
+      else if (INDEX(NomVar,'Model.File.Tracer.Listing.') > 0) then
+         err = SET_TAILLE_VAR_FICHIER(Instance%Tracer%FichierListingTracer, &
+                                   NomVar, NewT1, NewT2, NewT3, MessageErreurType)
+         if (err /= 0) then
+            SET_TAILLE_VAR_MODELE_MASCARET = err
+            MessageErreur = 'Unable to change the size of Instance%FichierListingTracer'
+            return
+         endif
+      else if (INDEX(NomVar,'Model.File.Tracer.IniConc.') > 0) then
+         err = SET_TAILLE_VAR_FICHIER(Instance%Tracer%FichierConcInit, &
+                                   NomVar, NewT1, NewT2, NewT3, MessageErreurType)
+         if (err /= 0) then
+            SET_TAILLE_VAR_MODELE_MASCARET = err
+            MessageErreur = 'Unable to change the size of Instance%Tracer%FichierConcInit'
             return
          endif
       else if (INDEX(NomVar,'Model.Boundary.') > 0) then
@@ -2278,8 +2338,15 @@ contains
            endif
          endif
 		 ! fin de la partie non generee automatiquement
-
-	 else if (INDEX(NomVar,'Model.Junction.') > 0) then
+       else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+         err = SET_TAILLE_VAR_MODELE_TRACER(Instance%Tracer, &
+                                   NomVar, NewT1, NewT2, NewT3, MessageErreurType)
+         if (err /= 0) then
+            SET_TAILLE_VAR_MODELE_MASCARET = err
+            MessageErreur = 'Unable to change the size of Instance%SectionPlan'
+            return
+         endif
+      else if (index(NomVar,'Model.Junction.') > 0) then
          if (ASSOCIATED(Instance%Confluents)) then
             t1 = SIZE(Instance%Confluents)
             if (t1 /= NewT1) then
@@ -2538,6 +2605,9 @@ contains
       else if (INDEX(NomVar,'Model.StorageArea.') > 0) then
            GET_DOUBLE_MODELE_MASCARET = GET_DOUBLE_CASIER(instance%Casiers(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+           GET_DOUBLE_MODELE_MASCARET = GET_DOUBLE_MODELE_TRACER(instance%Tracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Junction.') > 0) then
            GET_DOUBLE_MODELE_MASCARET = GET_DOUBLE_CONFLUENT(instance%Confluents(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
@@ -2663,11 +2733,20 @@ contains
       else if (INDEX(NomVar,'Model.File.ResultLink.') > 0) then
            GET_INT_MODELE_MASCARET = GET_INT_FICHIER(instance%FichierResuLiaison, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Result.') > 0) then
+           GET_INT_MODELE_MASCARET = GET_INT_FICHIER(instance%Tracer%FichierResuTracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingStoArea.') > 0) then
            GET_INT_MODELE_MASCARET = GET_INT_FICHIER(instance%FichierListingCasier, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingLink.') > 0) then
            GET_INT_MODELE_MASCARET = GET_INT_FICHIER(instance%FichierListingLiaison, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Listing.') > 0) then
+           GET_INT_MODELE_MASCARET = GET_INT_FICHIER(instance%Tracer%FichierListingTracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.IniConc.') > 0) then
+           GET_INT_MODELE_MASCARET = GET_INT_FICHIER(instance%Tracer%FichierConcInit, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Boundary.') > 0) then
            GET_INT_MODELE_MASCARET = GET_INT_EXTREMITE(instance%Extremites(index1), NomVar, index2,&
@@ -2675,6 +2754,9 @@ contains
       else if (INDEX(NomVar,'Model.StorageArea.') > 0) then
            GET_INT_MODELE_MASCARET = GET_INT_CASIER(instance%Casiers(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+           GET_INT_MODELE_MASCARET = GET_INT_MODELE_TRACER(instance%Tracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Junction.') > 0) then
            GET_INT_MODELE_MASCARET = GET_INT_CONFLUENT(instance%Confluents(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
@@ -2721,6 +2803,8 @@ contains
          valeur = Instance%PerteChargeConfluent
       else if ( NomVar == 'Model.StoArea') then
          valeur = Instance%OptionCasier
+      else if ( NomVar == 'Model.TracerOn') then
+         valeur = Instance%OptionTracer
       else if ( NomVar == 'Model.RecVar') then
          valeur = Instance%VarSto(index1)
       else if ( NomVar == 'Model.CompVar') then
@@ -2758,6 +2842,9 @@ contains
       else if (INDEX(NomVar,'Model.Weir.') > 0) then
            GET_BOOL_MODELE_MASCARET = GET_BOOL_SINGULARITE(instance%Singularites(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+           GET_BOOL_MODELE_MASCARET = GET_BOOL_MODELE_TRACER(instance%Tracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else
          GET_BOOL_MODELE_MASCARET = 1
          valeur                = .FALSE.
@@ -2814,15 +2901,27 @@ contains
       else if (INDEX(NomVar,'Model.File.ResultLink.') > 0) then
            GET_STRING_MODELE_MASCARET = GET_STRING_FICHIER(instance%FichierResuLiaison, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Result.') > 0) then
+           GET_STRING_MODELE_MASCARET = GET_STRING_FICHIER(instance%Tracer%FichierResuTracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingStoArea.') > 0) then
            GET_STRING_MODELE_MASCARET = GET_STRING_FICHIER(instance%FichierListingCasier, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingLink.') > 0) then
            GET_STRING_MODELE_MASCARET = GET_STRING_FICHIER(instance%FichierListingLiaison, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Listing.') > 0) then
+           GET_STRING_MODELE_MASCARET = GET_STRING_FICHIER(instance%Tracer%FichierListingTracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.IniConc.') > 0) then
+           GET_STRING_MODELE_MASCARET = GET_STRING_FICHIER(instance%Tracer%FichierConcInit, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Boundary.') > 0) then
            GET_STRING_MODELE_MASCARET = GET_STRING_EXTREMITE(instance%Extremites(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+           GET_STRING_MODELE_MASCARET = GET_STRING_MODELE_TRACER(instance%Tracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Junction.') > 0) then
            GET_STRING_MODELE_MASCARET = GET_STRING_CONFLUENT(instance%Confluents(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
@@ -2926,6 +3025,9 @@ contains
       else if (INDEX(NomVar,'Model.StorageArea.') > 0) then
            SET_DOUBLE_MODELE_MASCARET = SET_DOUBLE_CASIER(instance%Casiers(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+           SET_DOUBLE_MODELE_MASCARET = SET_DOUBLE_MODELE_TRACER(instance%Tracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Junction.') > 0) then
            SET_DOUBLE_MODELE_MASCARET = SET_DOUBLE_CONFLUENT(instance%Confluents(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
@@ -3049,11 +3151,20 @@ contains
       else if (INDEX(NomVar,'Model.File.ResultLink.') > 0) then
            SET_INT_MODELE_MASCARET = SET_INT_FICHIER(instance%FichierResuLiaison, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Result.') > 0) then
+           SET_INT_MODELE_MASCARET = SET_INT_FICHIER(instance%Tracer%FichierResuTracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingStoArea.') > 0) then
            SET_INT_MODELE_MASCARET = SET_INT_FICHIER(instance%FichierListingCasier, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingLink.') > 0) then
            SET_INT_MODELE_MASCARET = SET_INT_FICHIER(instance%FichierListingLiaison, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Listing.') > 0) then
+           SET_INT_MODELE_MASCARET = SET_INT_FICHIER(instance%Tracer%FichierListingTracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.IniConc.') > 0) then
+           SET_INT_MODELE_MASCARET = SET_INT_FICHIER(instance%Tracer%FichierConcInit, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Boundary.') > 0) then
            SET_INT_MODELE_MASCARET = SET_INT_EXTREMITE(instance%Extremites(index1), NomVar, index2,&
@@ -3061,6 +3172,9 @@ contains
       else if (INDEX(NomVar,'Model.StorageArea.') > 0) then
            SET_INT_MODELE_MASCARET = SET_INT_CASIER(instance%Casiers(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+           SET_INT_MODELE_MASCARET = SET_INT_MODELE_TRACER(instance%Tracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Junction.') > 0) then
            SET_INT_MODELE_MASCARET = SET_INT_CONFLUENT(instance%Confluents(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
@@ -3103,8 +3217,8 @@ contains
          Instance%ImplicitTrans = valeur
       else if ( NomVar == 'Model.HeadLossJunc') then
          Instance%PerteChargeConfluent = valeur
-      else if ( NomVar == 'Model.StoArea') then
-         Instance%OptionCasier = valeur
+      else if ( NomVar == 'Model.TracerOn') then
+         Instance%OptionTracer = valeur
       else if ( NomVar == 'Model.RecVar') then
          Instance%VarSto(index1) = valeur
       else if ( NomVar == 'Model.CompVar') then
@@ -3142,6 +3256,9 @@ contains
       else if (INDEX(NomVar,'Model.Weir.') > 0) then
            SET_BOOL_MODELE_MASCARET = SET_BOOL_SINGULARITE(instance%Singularites(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+           SET_BOOL_MODELE_MASCARET = SET_BOOL_MODELE_TRACER(instance%Tracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else
          SET_BOOL_MODELE_MASCARET = 1
          MessageErreur         = "SET_BOOL_MODELE_MASCARET - Unknown variable name"
@@ -3196,15 +3313,27 @@ contains
       else if (INDEX(NomVar,'Model.File.ResultLink.') > 0) then
            SET_STRING_MODELE_MASCARET = SET_STRING_FICHIER(instance%FichierResuLiaison, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Result.') > 0) then
+           SET_STRING_MODELE_MASCARET = SET_STRING_FICHIER(instance%Tracer%FichierResuTracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingStoArea.') > 0) then
            SET_STRING_MODELE_MASCARET = SET_STRING_FICHIER(instance%FichierListingCasier, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.File.ListingLink.') > 0) then
            SET_STRING_MODELE_MASCARET = SET_STRING_FICHIER(instance%FichierListingLiaison, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.Listing.') > 0) then
+           SET_STRING_MODELE_MASCARET = SET_STRING_FICHIER(instance%Tracer%FichierListingTracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.File.Tracer.IniConc.') > 0) then
+           SET_STRING_MODELE_MASCARET = SET_STRING_FICHIER(instance%Tracer%FichierConcInit, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Boundary.') > 0) then
            SET_STRING_MODELE_MASCARET = SET_STRING_EXTREMITE(instance%Extremites(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
+      else if (INDEX(NomVar,'Model.Tracer.') > 0) then
+           SET_STRING_MODELE_MASCARET = SET_STRING_MODELE_TRACER(instance%Tracer, NomVar, index1,&
+                                         index2, index3, valeur, MessageErreur)
       else if (INDEX(NomVar,'Model.Junction.') > 0) then
            SET_STRING_MODELE_MASCARET = SET_STRING_CONFLUENT(instance%Confluents(index1), NomVar, index2,&
                                          index3, bidon1, valeur, MessageErreur)
@@ -3640,6 +3769,11 @@ contains
           DESALLOUE_MODELE_MASCARET = err
           MessageErreur = 'Unable to deallocate MODEL_MASCARET_T.FILE.RESULTLINK'
       endif
+      err = DESALLOUE_FICHIER(Instance%Tracer%FichierResuTracer, MessageErreurType)
+      if (err /= 0) then
+          DESALLOUE_MODELE_MASCARET = err
+          MessageErreur = 'Unable to deallocate MODEL_MASCARET_T.FILE.RESUTTRACER'
+      endif
       err = DESALLOUE_FICHIER(Instance%FichierListingCasier, MessageErreurType)
       if (err /= 0) then
           DESALLOUE_MODELE_MASCARET = err
@@ -3649,6 +3783,16 @@ contains
       if (err /= 0) then
           DESALLOUE_MODELE_MASCARET = err
           MessageErreur = 'Unable to deallocate MODEL_MASCARET_T.FILE.LISTINGLINK'
+      endif
+      err = DESALLOUE_FICHIER(Instance%Tracer%FichierListingTracer, MessageErreurType)
+      if (err /= 0) then
+          DESALLOUE_MODELE_MASCARET = err
+          MessageErreur = 'Unable to deallocate MODEL_MASCARET_T.FILE.LISTINGTRACER'
+      endif
+      err = DESALLOUE_FICHIER(Instance%Tracer%FichierConcInit, MessageErreurType)
+      if (err /= 0) then
+          DESALLOUE_MODELE_MASCARET = err
+          MessageErreur = 'Unable to deallocate MODEL_MASCARET_T.FILE.CONCINITRACER'
       endif
       if (ASSOCIATED(Instance%Extremites)) then
           taille = SIZE(Instance%Extremites)
@@ -3685,6 +3829,11 @@ contains
               return
           endif
           NULLIFY(Instance%Casiers)
+      endif
+      err = DESALLOUE_MODELE_TRACER(Instance%Tracer, MessageErreurType)
+      if (err /= 0) then
+          DESALLOUE_MODELE_MASCARET = err
+          MessageErreur = 'Unable to deallocate MODEL_MASCARET_T.TRACER'
       endif
       if (ASSOCIATED(Instance%Confluents)) then
           taille = SIZE(Instance%Confluents)
@@ -3857,7 +4006,13 @@ contains
           MessageErreur = 'Unable to nullify MODEL_MASCARET_T.FILE.RESULTLINK'
           return
       endif
-      err = NULLIFIER_FICHIER(Instance%FichierListingCasier, MessageErreurType)
+      err = NULLIFIER_FICHIER(Instance%Tracer%FichierResuTracer, MessageErreurType)
+      if (err /= 0) then
+          NULLIFIER_MODELE_MASCARET = err
+          MessageErreur = 'Unable to nullify MODEL_MASCARET_T.FILE.RESULTTRACER'
+          return
+      endif
+       err = NULLIFIER_FICHIER(Instance%FichierListingCasier, MessageErreurType)
       if (err /= 0) then
           NULLIFIER_MODELE_MASCARET = err
           MessageErreur = 'Unable to nullify MODEL_MASCARET_T.FILE.RESULTLISTINGSTOAREA'
@@ -3869,8 +4024,26 @@ contains
           MessageErreur = 'Unable to nullify MODEL_MASCARET_T.FILE.LISTINGLINK'
           return
       endif
+      err = NULLIFIER_FICHIER(Instance%Tracer%FichierListingTracer, MessageErreurType)
+      if (err /= 0) then
+          NULLIFIER_MODELE_MASCARET = err
+          MessageErreur = 'Unable to nullify MODEL_MASCARET_T.FILE.LISTINGTRACER'
+          return
+      endif
+      err = NULLIFIER_FICHIER(Instance%Tracer%FichierConcInit, MessageErreurType)
+      if (err /= 0) then
+          NULLIFIER_MODELE_MASCARET = err
+          MessageErreur = 'Unable to nullify MODEL_MASCARET_T.FILE.CONCINITRACER'
+          return
+      endif
       NULLIFY(Instance%Extremites)
       NULLIFY(Instance%Casiers)
+      err = NULLIFIER_MODELE_TRACER(Instance%Tracer, MessageErreurType)
+      if (err /= 0) then
+          NULLIFIER_MODELE_MASCARET = err
+          MessageErreur = 'Unable to nullify MODEL_MASCARET_T.TRACER'
+          return
+      endif
       NULLIFY(Instance%Confluents)
       NULLIFY(Instance%Apports)
       err = NULLIFIER_BARRAGE(Instance%Barrage, MessageErreurType)

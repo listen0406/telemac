@@ -120,7 +120,7 @@ subroutine STOCK_TRACER( X , &
    ! sur les variables a stocker :
    ! 1. Declaration de la structure contenant toutes les informations constantes
    ! sur les variables a stocker.
-   type(VAR_NOM_T), dimension(NB_TOT_VARTR), save :: var_nom
+   type(VAR_NOM_T), dimension(NB_TOT_VARTR) :: var_nom
    ! 2. Declaration de la structure contenant toutes les informations dependantes
    ! de la simulation sur les variables a stocker.
    type(GDR_STO_T), dimension(NB_TOT_VARTR) :: gdr
@@ -142,9 +142,8 @@ subroutine STOCK_TRACER( X , &
                     Ctraceur    , &
                     nb_trac     , &
                     VarSto      , &
-                  PhaseSimulation &
+                    PHASE_INITIALISATION &
                                )
-
    ! Traitement du probleme spatial 
    ! ------------------------------
    if( OptionSto == STOCKAGE_LISTE_SECTION ) then
@@ -294,8 +293,6 @@ contains
    integer :: isec                           ! Compteur sur les sections
    integer :: num_sect                       ! Indice sur la liste des sections a stocker
    character(132) :: arbredappel_old         ! Arbre d'appel d'avant l'entree dans la procedure
-   real(DOUBLE)   :: temps_precedent
-   save temps_precedent
 
    !============================ Instructions ============================== 
    ! INITIALISATION
@@ -343,7 +340,6 @@ contains
       end do
 
       write(ul,'(A)') "[resultats]"
-      temps_precedent = TEMPS
    end if
 
    ! ECRITURE DES DONNEES AU COURS DU TEMPS (et au pas de temps 0)

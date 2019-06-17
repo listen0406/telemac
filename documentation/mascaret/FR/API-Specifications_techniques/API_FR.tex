@@ -29,7 +29,7 @@
 \begin{minipage}{0.4\textwidth}
 \begin{flushright} \large
 \includegraphics[scale=1.]{./Figures/CEREMA_Logo}
-%ministère
+%minist\`ere
 \end{flushright}
 \end{minipage}
 % Upper part of the page
@@ -40,9 +40,9 @@
 \vfill
 
 % Bottom of the page
-{\Large Copyright {\copyright} 2017 EDF - CEREMA}\\[0.5cm]
+{\Large Copyright {\copyright} 2019 EDF - CEREMA}\\[0.5cm]
 {EDF - SA au capital de 924.433.331 euros - R.C.S. Paris B 552 081 317}\\
-{CEREMA - Centre d'Etudes et d'Expertise sur les Risques, l'Environnement, la Mobilité et l'Aménagement}
+{CEREMA - Centre d'Etudes et d'Expertise sur les Risques, l'Environnement, la Mobilit\'e et l'Am\'enagement}
 
 \end{center}
 
@@ -60,27 +60,27 @@
 \titlepage{
 \begin{LARGE}
 \begin{center}
-Synthèse
+Synth\`ese
  \end{center}
  \end{LARGE}}
  
- Ce document constitue les spécifications techniques détaillées de l'API\footnote{API : Application Programming Interface -- une interface fournie pour et par un programme informatique} proposée par le code de calcul \texttt{MASCARET}. \texttt{MASCARET} est utilisé pour la simulation numérique des écoulements à surface libre unidimensionnels. Il est capable de simuler les écoulements torrentiels et le transport de polluants.
+ Ce document constitue les sp\'ecifications techniques d\'etaill\'ees de l'API\footnote{API : Application Programming Interface -- une interface fournie pour et par un programme informatique} propos\'ee par le code de calcul \texttt{MASCARET}. \texttt{MASCARET} est utilis\'e pour la simulation num\'erique des \'ecoulements \`a surface libre unidimensionnels. Il est capable de simuler les \'ecoulements torrentiels et le transport de polluants.
 
  \vspace{0.5cm} 
 
- Le code de calcul propose une API pour faire face à des besoins déjà identifiés comme le couplage, le calcul d'incertitudes ou l'optimisation. Mais également, grâce à son approche générique, va permettre de répondre à des besoins non encore connus.
+ Le code de calcul propose une API pour faire face \`a des besoins d\'ej\`a identifi\'es comme le couplage, le calcul d'incertitudes ou l'optimisation. Mais \'egalement, gr\^ace \`a son approche g\'en\'erique, va permettre de r\'epondre \`a des besoins non encore connus.
 
  \vspace{0.5cm} 
 
- Cette nouvelle API a été conçue suite à un REX d'une précédente version (\texttt{MASCARET} v5.1) et tente de remédier aux différents problèmes qui sont apparus avec cette version. De plus, de nouveaux besoins ont été pris en compte.
+ Cette nouvelle API a \'et\'e con\c{c}ue suite \`a un REX d'une pr\'ec\'edente version (\texttt{MASCARET} v5.1) et tente de rem\'edier aux diff\'erents probl\`emes qui sont apparus avec cette version. De plus, de nouveaux besoins ont \'et\'e pris en compte.
 
  \vspace{0.5cm}  
  
- Les principes qui ont servi de base pour la conception et le développement de l'API sont détaillés dans ce document.
+ Les principes qui ont servi de base pour la conception et le d\'eveloppement de l'API sont d\'etaill\'es dans ce document.
 
  \vspace{0.5cm}  
    
- L'ensemble des fonctions proposées par l'API sont :
+ L'ensemble des fonctions propos\'ees par l'API sont :
  
  \newpage
  
@@ -95,8 +95,12 @@ Synthèse
  +IMPORT\_MODELE\_MASCARET \\
  +INIT\_ETAT\_MASCARET \\
  +INIT\_LIGNE\_MASCARET \\
- +CALCUL\_MASCARET \\
+ +GET\_LIGNE \\
+ +INIT\_ETAT\_TRACER \\
+ +INIT\_LIGNE\_TRACER \\
+ +GET\_LIGNE\_TRACER \\
  \\
+ +CALCUL\_MASCARET \\
  +CALCUL\_MASCARET\_CONDITION\_LIMITE \\
  +GET\_NB\_CONDITION\_LIMITE\_MASCARET \\
  +GET\_NOM\_CONDITION\_LIMITE\_MASCARET \\
@@ -129,74 +133,74 @@ Synthèse
 
  \vspace{0.5cm}  
  
- Cette API a pour ambition de permettre un nouveau type d'usage de \texttt{MASCARET} en particulier permettre du calcul intensif dans des plateformes dédiées ou un pilotage fin de la simulation.
+ Cette API a pour ambition de permettre un nouveau type d'usage de \texttt{MASCARET} en particulier permettre du calcul intensif dans des plateformes d\'edi\'ees ou un pilotage fin de la simulation.
  
   \vspace{0.5cm}  
   
- La version présentée ici risque d'évoluer pour inclure de nouvelles fonctions nécessaires à une utilisation dans des domaines très différents. 
+ La version pr\'esent\'ee ici risque d'\'evoluer pour inclure de nouvelles fonctions n\'ecessaires \`a une utilisation dans des domaines tr\`es diff\'erents. 
  
 \newpage
 
 \section{Introduction}
 
-  Ce document constitue les spécifications techniques détaillées de l'API\footnote{API : Application Programming Interface -- une interface fournie pour et par un programme informatique} proposée par le code de calcul \texttt{MASCARET}. \texttt{MASCARET} est utilisé pour la simulation numérique des écoulements à surface libre unidimensionnels. Il est capable de simuler les écoulements torrentiels et le transport de polluants.
+  Ce document constitue les sp\'ecifications techniques d\'etaill\'ees de l'API\footnote{API : Application Programming Interface -- une interface fournie pour et par un programme informatique} propos\'ee par le code de calcul \texttt{MASCARET}. \texttt{MASCARET} est utilis\'e pour la simulation num\'erique des \'ecoulements \`a surface libre unidimensionnels. Il est capable de simuler les \'ecoulements torrentiels et le transport de polluants.
 
  \vspace{0.5cm} 
 
- Le code de calcul propose une API pour faire face à des besoins déjà identifiés comme le couplage, le calcul d'incertitudes ou l'optimisation. Mais également, grâce à son approche générique, va permettre de répondre à des besoins non encore connus.
+ Le code de calcul propose une API pour faire face \`a des besoins d\'ej\`a identifi\'es comme le couplage, le calcul d'incertitudes ou l'optimisation. Mais \'egalement, gr\^ace \`a son approche g\'en\'erique, va permettre de r\'epondre \`a des besoins non encore connus.
 
  \vspace{0.5cm} 
 
- Cette nouvelle API a été conçue suite à un REX d'une précédente version (\texttt{MASCARET} v5.1) et tente de remédier aux différents problèmes qui sont apparus avec cette version. De plus, de nouveaux besoins ont été pris en compte.
+ Cette nouvelle API a \'et\'e con\c{c}ue suite \`a un REX d'une pr\'ec\'edente version (\texttt{MASCARET} v5.1) et tente de rem\'edier aux diff\'erents probl\`emes qui sont apparus avec cette version. De plus, de nouveaux besoins ont \'et\'e pris en compte.
 
  \vspace{0.5cm}  
  
- Les principes qui ont servi de base pour la conception et le développement de l'API sont détaillés dans ce document.
+ Les principes qui ont servi de base pour la conception et le d\'eveloppement de l'API sont d\'etaill\'es dans ce document.
 
-\section{Versions antérieures}
+\section{Versions ant\'erieures}
 
- La première version de l'API (\texttt{MASCARET} v5.1) date de 2005 et fait apparaître les problèmes suivants :
+ La premi\`ere version de l'API (\texttt{MASCARET} v5.1) date de 2005 et fait appara\^itre les probl\`emes suivants :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-   \item la maintenance corrective et évolutive a été difficile à assurer car il y avait un volume de code source spécifique à l'API et une compléxité du "\textit{Wrapper}" C++/Fortran importants.
+   \item la maintenance corrective et \'evolutive a \'et\'e difficile \`a assurer car il y avait un volume de code source sp\'ecifique \`a l'API et une compl\'exit\'e du "\textit{Wrapper}" C++/Fortran importants.
          De plus il y avait des redondances entre structures C++ et Fortran;
          \vspace{0.5cm}
-   \item la solution technique pour mélanger C++ et Fortran était spécifique au compilateur, qui aujourd'hui ne fonctionne plus sous les systèmes Windows actuels (VISTA, SEVEN ou 8).
-         De plus, ce compilateur ne fonctionnait que sous Windows et donc interdisait d'utiliser l'API sous GNU/Linux ou tout autre système;
+   \item la solution technique pour m\'elanger C++ et Fortran \'etait sp\'ecifique au compilateur, qui aujourd'hui ne fonctionne plus sous les syst\`emes Windows actuels (VISTA, SEVEN ou 8).
+         De plus, ce compilateur ne fonctionnait que sous Windows et donc interdisait d'utiliser l'API sous GNU/Linux ou tout autre syst\`eme;
          \vspace{0.5cm}
-   \item les performances de l'API étaient moyennes car le "\textit{Wrapper}" imposait de dupliquer et copier toutes les structures de données C++ vers le Fortran (et inversement) à chaque simulation élémentaire;
+   \item les performances de l'API \'etaient moyennes car le "\textit{Wrapper}" imposait de dupliquer et copier toutes les structures de donn\'ees C++ vers le Fortran (et inversement) \`a chaque simulation \'el\'ementaire;
          \vspace{0.5cm}
-   \item il était impossible d'interdire au code de calcul d'écrire certains fichiers qui peuvent être au final très volumineux et ralentir l'exécution de la simulation;
+   \item il \'etait impossible d'interdire au code de calcul d'\'ecrire certains fichiers qui peuvent \^etre au final tr\`es volumineux et ralentir l'ex\'ecution de la simulation;
          \vspace{0.5cm}
-   \item des problèmes sont apparus lors de l'utilisation de plusieurs modèles en simultané sur la même machine. Ces problèmes étaient liés à des conflits sur des fichiers qui ne sont pas contrôlés par l'API;
+   \item des probl\`emes sont apparus lors de l'utilisation de plusieurs mod\`eles en simultan\'e sur la m\^eme machine. Ces probl\`emes \'etaient li\'es \`a des conflits sur des fichiers qui ne sont pas contr\^ol\'es par l'API;
          \vspace{0.5cm}
-   \item l'API était accessible uniquement en C++. Ce choix a posé quelques problèmes liés directement à la complexité du langage vis-à-vis des compétences des développeurs et du manque de standardisation des librairies dynamiques basées sur ce langage où les compilateurs \textit{décorent} le nom des fonctions avec des caractères spéciaux spécifiques. 
-         De plus certaines plateformes, ne sont pas capables d'intégrer facilement des API C++ (par exemple \texttt{SCILAB});
+   \item l'API \'etait accessible uniquement en C++. Ce choix a pos\'e quelques probl\`emes li\'es directement \`a la complexit\'e du langage vis-\`a-vis des comp\'etences des d\'eveloppeurs et du manque de standardisation des librairies dynamiques bas\'ees sur ce langage o\`u les compilateurs \textit{d\'ecorent} le nom des fonctions avec des caract\`eres sp\'eciaux sp\'ecifiques. 
+         De plus certaines plateformes, ne sont pas capables d'int\'egrer facilement des API C++ (par exemple \texttt{SCILAB});
          \vspace{0.5cm}
-   \item cette API nécessitait parfois une compréhension du fonctionnement interne du code de calcul pour pouvoir être utilisée directement.
+   \item cette API n\'ecessitait parfois une compr\'ehension du fonctionnement interne du code de calcul pour pouvoir \^etre utilis\'ee directement.
  
  \end{itemize}
 
 \section{Objectifs actuels}
 
- Par conséquent, pour cette nouvelle version de l'API, de nouveaux objectifs techniques ont été introduits en plus des fonctions de bases nécessaires.
+ Par cons\'equent, pour cette nouvelle version de l'API, de nouveaux objectifs techniques ont \'et\'e introduits en plus des fonctions de bases n\'ecessaires.
  
  \vspace{0.5cm}
  
- Ainsi, le pilotage fin du code de calcul est toujours présent, à savoir :
+ Ainsi, le pilotage fin du code de calcul est toujours pr\'esent, \`a savoir :
  
  \vspace{0.5cm}
  
  \begin{itemize}
 
-   \item arrêter la simulation suivant des critères spécifiques;
+   \item arr\^eter la simulation suivant des crit\`eres sp\'ecifiques;
          \vspace{0.5cm}
    \item consulter et modifier les conditions limites ou les coefficients de frottement, ainsi que les autres variables de \texttt{MASCARET};
          \vspace{0.5cm}
-   \item contrôler les ressources système utilisées : fichiers et mémoire. 
+   \item contr\^oler les ressources syst\`eme utilis\'ees : fichiers et m\'emoire. 
  
  \end{itemize}
 
@@ -208,66 +212,66 @@ Synthèse
  
  \begin{itemize}
  
-    \item ne pas être restreint à un système d'exploitation, un langage informatique, une plateforme de simulation, ni même à une norme/standard, ni à un modèle de données spécifiques;
+    \item ne pas \^etre restreint \`a un syst\`eme d'exploitation, un langage informatique, une plateforme de simulation, ni m\^eme \`a une norme/standard, ni \`a un mod\`ele de donn\'ees sp\'ecifiques;
           \vspace{0.5cm}
     \item proposer une solution performante pour du calcul intensif;
           \vspace{0.5cm}
-    \item prendre en compte les évolutions du code facilement. 
+    \item prendre en compte les \'evolutions du code facilement. 
  
  \end{itemize}
 
 
 \section{Principes de l'API}
 
-\subsection{Indépendance}
+\subsection{Ind\'ependance}
 
- La solution retenue pour permettre l'indépendance vis à vis du langage et du système d'exploitation s'est faite à plusieurs niveaux.
+ La solution retenue pour permettre l'ind\'ependance vis \`a vis du langage et du syst\`eme d'exploitation s'est faite \`a plusieurs niveaux.
  
  \vspace{0.5cm}
  
- L'API et les versions 7.1 et supérieures de \texttt{MASCARET} utilisent un compilateur multi-plateformes (GNU/Linux, Windows, Mac OS, architecture ARM, etc.) et multi-langages.
- Il s'agit de GCC (GNU Compiler Collection) et en particulier, sa déclinaison pour le Fortran : GFortran. Il existe depuis 1984, et il est considéré comme pérenne et fiable.
- Ce compilateur permet de génerer des librairies dynamiques aussi bien pour GNU/Linux que pour Windows.
+ L'API et les versions 7.1 et sup\'erieures de \texttt{MASCARET} utilisent un compilateur multi-plateformes (GNU/Linux, Windows, Mac OS, architecture ARM, etc.) et multi-langages.
+ Il s'agit de GCC (GNU Compiler Collection) et en particulier, sa d\'eclinaison pour le Fortran : GFortran. Il existe depuis 1984, et il est consid\'er\'e comme p\'erenne et fiable.
+ Ce compilateur permet de g\'enerer des librairies dynamiques aussi bien pour GNU/Linux que pour Windows.
  
  \vspace{0.5cm}
  
- De plus, l'API permet d'être utilisée directement en langage C ou en Fortran (même en Fortran 77). Le choix de ces deux langages permet d'être supporté par un maximum de plateformes, tout en conservant une performance excellente. De plus, la quasi-totalité des langages informatiques et des plateformes permet d'intégrer des librairies dynamiques écrites en langage C.
+ De plus, l'API permet d'\^etre utilis\'ee directement en langage C ou en Fortran (m\^eme en Fortran 77). Le choix de ces deux langages permet d'\^etre support\'e par un maximum de plateformes, tout en conservant une performance excellente. De plus, la quasi-totalit\'e des langages informatiques et des plateformes permet d'int\'egrer des librairies dynamiques \'ecrites en langage C.
  
  \vspace{0.5cm}
  
- Enfin, pour faciliter l'intégration, l'API ne propose que des fonctions avec des arguments dont le type est primitif (tableau ou scalaire d'entiers, de réels ou de caractères). Cette approche permet d'éviter des "\textit{Wrappers}" potentiellement complexes, lents et pas toujours portables. Le fait de proposer une API sans type complexe évite d'être dépendant d'un modèle de données particulier. Ainsi, les fonctions de l'API (décrites dans les fichiers "\textit{apimascaret.h}" et "\textit{m\_apimascaret\_i.f90}" (\ref{les includes})) sont autoportantes et ne dépendent d'aucun autre élément et en particulier des structures internes du code \texttt{MASCARET}.
+ Enfin, pour faciliter l'int\'egration, l'API ne propose que des fonctions avec des arguments dont le type est primitif (tableau ou scalaire d'entiers, de r\'eels ou de caract\`eres). Cette approche permet d'\'eviter des "\textit{Wrappers}" potentiellement complexes, lents et pas toujours portables. Le fait de proposer une API sans type complexe \'evite d'\^etre d\'ependant d'un mod\`ele de donn\'ees particulier. Ainsi, les fonctions de l'API (d\'ecrites dans les fichiers "\textit{apimascaret.h}" et "\textit{m\_apimascaret\_i.f90}" (\ref{les includes})) sont autoportantes et ne d\'ependent d'aucun autre \'el\'ement et en particulier des structures internes du code \texttt{MASCARET}.
 
 \subsection{Performance}
 
- Pour améliorer les performances, il fallait éviter de dupliquer les données entre les différents langages. Ainsi, en évitant d'écrire un "\textit{Wrapper}" et en supprimant l'existence de données spécifiques au langage C, la duplication d'information a été supprimée. Cette simplification n'a été possible que grâce à la suppression de structures complexes en arguments des fonctions de l'API.
+ Pour am\'eliorer les performances, il fallait \'eviter de dupliquer les donn\'ees entre les diff\'erents langages. Ainsi, en \'evitant d'\'ecrire un "\textit{Wrapper}" et en supprimant l'existence de donn\'ees sp\'ecifiques au langage C, la duplication d'information a \'et\'e supprim\'ee. Cette simplification n'a \'et\'e possible que gr\^ace \`a la suppression de structures complexes en arguments des fonctions de l'API.
  
  \vspace{0.5cm}
  
- De plus, avec la précédente version de l'API, il était impossible d'empêcher \texttt{MASCARET} d'écrire certains fichiers qui pouvaient être très volumineux et ralentir considérablement l'exécution. Cette nouvelle API permet la suppression de toute écriture de fichier sur le disque.
+ De plus, avec la pr\'ec\'edente version de l'API, il \'etait impossible d'emp\^echer \texttt{MASCARET} d'\'ecrire certains fichiers qui pouvaient \^etre tr\`es volumineux et ralentir consid\'erablement l'ex\'ecution. Cette nouvelle API permet la suppression de toute \'ecriture de fichier sur le disque.
 
 \subsection{Maintenance}
 
- Le code de calcul \texttt{MASCARET} est écrit en Fortran 90, il fallait donc, là encore, éviter d'écrire un "\textit{Wrapper}" en C complexe qui doit être modifié quand le noyau de calcul \texttt{MASCARET} est modifié. La suppression de ce "\textit{Wrapper}" facilite donc la maintenance mais décale l'essentiel du développement de l'API vers le Fortran.
+ Le code de calcul \texttt{MASCARET} est \'ecrit en Fortran 90, il fallait donc, l\`a encore, \'eviter d'\'ecrire un "\textit{Wrapper}" en C complexe qui doit \^etre modifi\'e quand le noyau de calcul \texttt{MASCARET} est modifi\'e. La suppression de ce "\textit{Wrapper}" facilite donc la maintenance mais d\'ecale l'essentiel du d\'eveloppement de l'API vers le Fortran.
  
  \vspace{0.5cm}
  
- Pour faciliter le développement initial et ses évolutions, un générateur de code Fortran a été écrit pour permettre la génération de fonctions qui permettent de consulter et modifier plusieurs centaines de variables réparties dans différentes structures de données du code.
+ Pour faciliter le d\'eveloppement initial et ses \'evolutions, un g\'en\'erateur de code Fortran a \'et\'e \'ecrit pour permettre la g\'en\'eration de fonctions qui permettent de consulter et modifier plusieurs centaines de variables r\'eparties dans diff\'erentes structures de donn\'ees du code.
 
-\subsection{Structure de données}
+\subsection{Structure de donn\'ees}
 
- Le manque de structuration est compensé par l'accès à des méta-données directement accessibles par l'API. Par exemple, on peut obtenir la liste des variables du modèle et de l'état, connaître leur type, leur dimension, et même obtenir une description (en anglais) de chaque variable.
+ Le manque de structuration est compens\'e par l'acc\`es \`a des m\'eta-donn\'ees directement accessibles par l'API. Par exemple, on peut obtenir la liste des variables du mod\`ele et de l'\'etat, conna\^itre leur type, leur dimension, et m\^eme obtenir une description (en anglais) de chaque variable.
 
-\section{Spécifications détaillées}
+\section{Sp\'ecifications d\'etaill\'ees}
 
- Cette API est accessible depuis le langage C et le Fortran 77. Ces fonctions sont strictement identiques. En effet l'appel en C fait appel quasi directement à la subroutine Fortran correspondante, il n'y a plus d'utilisation de "\textit{Wrappers}", seules les chaînes de caractères C sont converties en chaînes Fortran.
+ Cette API est accessible depuis le langage C et le Fortran 77. Ces fonctions sont strictement identiques. En effet l'appel en C fait appel quasi directement \`a la subroutine Fortran correspondante, il n'y a plus d'utilisation de "\textit{Wrappers}", seules les cha\^ines de caract\`eres C sont converties en cha\^ines Fortran.
  
  \vspace{0.5cm}
  
- Les fonctions principales de l'API permettent de gérer les instances d'un couple (modèle,état) de \texttt{MASCARET} et en particulier la création et la destruction d'une instance; ainsi que la possibilité d'effectuer des simulations fines; enfin de consulter et modifier les variables de l'état ou du modèle.
+ Les fonctions principales de l'API permettent de g\'erer les instances d'un couple (mod\`ele,\'etat) de \texttt{MASCARET} et en particulier la cr\'eation et la destruction d'une instance; ainsi que la possibilit\'e d'effectuer des simulations fines; enfin de consulter et modifier les variables de l'\'etat ou du mod\`ele.
  
  \vspace{0.5cm}
  
- L'ensemble de ces fonctions est décrit en détails dans les paragraphes suivants.
+ L'ensemble de ces fonctions est d\'ecrit en d\'etails dans les paragraphes suivants.
  
  \vspace{0.5cm}
  
@@ -285,8 +289,12 @@ Synthèse
  \footnotesize +IMPORT\_MODELE\_MASCARET & \footnotesize +C\_IMPORT\_MODELE\_MASCARET\\
  \footnotesize +INIT\_ETAT\_MASCARET & \footnotesize +C\_INIT\_ETAT\_MASCARET\\
  \footnotesize +INIT\_LIGNE\_MASCARET & \footnotesize +C\_INIT\_LIGNE\_MASCARET\\
- \footnotesize +CALCUL\_MASCARET & \footnotesize +C\_CALCUL\_MASCARET\\
+ \footnotesize +GET\_LIGNE & \footnotesize +C\_GET\_LIGNE\\
+ \footnotesize +INIT\_ETAT\_TRACER & \footnotesize +C\_INIT\_ETAT\_TRACER\\
+ \footnotesize +INIT\_LIGNE\_TRACER & \footnotesize +C\_INIT\_LIGNE\_TRACER\\
+ \footnotesize +GET\_LIGNE\_TRACER & \footnotesize +C\_GET\_LIGNE\_TRACER\\
  & \\
+ \footnotesize +CALCUL\_MASCARET & \footnotesize +C\_CALCUL\_MASCARET\\
  \footnotesize +CALCUL\_MASCARET\_CONDITION\_LIMITE & \footnotesize +C\_CALCUL\_MASCARET\_CONDITION\_LIMITE\\
  \footnotesize +GET\_NB\_CONDITION\_LIMITE\_MASCARET & \footnotesize +C\_GET\_NB\_CONDITION\_LIMITE\_MASCARET\\
  \footnotesize +GET\_NOM\_CONDITION\_LIMITE\_MASCARET & \footnotesize +C\_GET\_NOM\_CONDITION\_LIMITE\_MASCARET\\
@@ -318,15 +326,15 @@ Synthèse
 \end{tabular}
 \end{center}
 
-\subsection{Fonctions pour gérer les instances}
+\subsection{Fonctions pour g\'erer les instances}
 
-\subsubsection{Création d'une instance}
+\subsubsection{Cr\'eation d'une instance}
 
- Cette fonction permet d'initialiser les ressources (allocation mémoire et initialisation de variables) associées à une instance \texttt{MASCARET}, c'est-à-dire les ressources concernant un modèle et son état.
+ Cette fonction permet d'initialiser les ressources (allocation m\'emoire et initialisation de variables) associ\'ees \`a une instance \texttt{MASCARET}, c'est-\`a-dire les ressources concernant un mod\`ele et son \'etat.
  
  \vspace{0.5cm}
  
- C'est cette fonction qui doit être utilisée en premier avant de mettre \oe uvre un modèle et lancer des simulations. Il n'y a aucun pré-requis avant de pouvoir utiliser cette fonction.
+ C'est cette fonction qui doit \^etre utilis\'ee en premier avant de mettre \oe uvre un mod\`ele et lancer des simulations. Il n'y a aucun pr\'e-requis avant de pouvoir utiliser cette fonction.
  
  \vspace{0.5cm}
  
@@ -354,31 +362,31 @@ Synthèse
 
   \vspace{0.5cm}
 
- Il n'y a pas d'argument en entrée de la fonction.
+ Il n'y a pas d'argument en entr\'ee de la fonction.
  
  \vspace{0.5cm}
   
- L'argument \textit{Identifiant} en sortie de la fonction identifie de manière unique l'instance de \texttt{MASCARET}. Cet identifiant est utilisé en entrée des autres fonctions de l'API.
+ L'argument \textit{Identifiant} en sortie de la fonction identifie de mani\`ere unique l'instance de \texttt{MASCARET}. Cet identifiant est utilis\'e en entr\'ee des autres fonctions de l'API.
  
  \vspace{0.5cm}
   
- Actuellement, la création d'au plus 1000 instances de \texttt{MASCARET} est possible.
+ Actuellement, la cr\'eation d'au plus 1000 instances de \texttt{MASCARET} est possible.
  
  \vspace{0.5cm}
   
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
   
 \subsubsection{Destruction d'une instance}
 
- Cette fonction permet de libérer les ressources (désallocation mémoire) associées à une instance de \texttt{MASCARET}, c'est-à-dire les ressources concernant un modèle et son état.
+ Cette fonction permet de lib\'erer les ressources (d\'esallocation m\'emoire) associ\'ees \`a une instance de \texttt{MASCARET}, c'est-\`a-dire les ressources concernant un mod\`ele et son \'etat.
  
  \vspace{0.5cm}
   
- C'est cette fonction qui doit être utilisée en dernier après la création d'un modèle et le lancement des simulations.
+ C'est cette fonction qui doit \^etre utilis\'ee en dernier apr\`es la cr\'eation d'un mod\`ele et le lancement des simulations.
  
  \vspace{0.5cm}
  
- Avant d'utiliser cette fonction, il est nécessaire d'avoir initialisé les ressources associées à une instance de \texttt{MASCARET}, c'est-à-dire d'avoir fait appel à la fonction décrite dans le paragraphe précédent.
+ Avant d'utiliser cette fonction, il est n\'ecessaire d'avoir initialis\'e les ressources associ\'ees \`a une instance de \texttt{MASCARET}, c'est-\`a-dire d'avoir fait appel \`a la fonction d\'ecrite dans le paragraphe pr\'ec\'edent.
  
  \vspace{0.5cm} 
  
@@ -406,30 +414,30 @@ Synthèse
 
   \vspace{0.5cm}
 
- L'argument en entrée est :
+ L'argument en entr\'ee est :
  \vspace{0.5cm}
  \begin{itemize}
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}".
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}".
  \end{itemize}
 
  \vspace{0.5cm}
  
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsubsection{Sauvegarde de l'état d'un calcul}
+\subsubsection{Sauvegarde de l'\'etat d'un calcul}
 
- Cette fonction permet de sauvegarder en mémoire l'état courant d'une instance de \texttt{MASCARET} dans une structure interne de l'API.
- Elle sera utilisée conjointement avec la fonction 
+ Cette fonction permet de sauvegarder en m\'emoire l'\'etat courant d'une instance de \texttt{MASCARET} dans une structure interne de l'API.
+ Elle sera utilis\'ee conjointement avec la fonction 
  
- "\textit{SET\_ETAT\_MASCARET}" qui permet de rendre courant un état préalablement sauvegardé.
+ "\textit{SET\_ETAT\_MASCARET}" qui permet de rendre courant un \'etat pr\'ealablement sauvegard\'e.
  
  \vspace{0.5cm}
  
- Cette fonction est utilisée dans le cas, par exemple, d'un coupleur, qui calculera différents états pour le même temps de simulation pour converger.
+ Cette fonction est utilis\'ee dans le cas, par exemple, d'un coupleur, qui calculera diff\'erents \'etats pour le m\^eme temps de simulation pour converger.
  
  \vspace{0.5cm}
  
- Avant d'utiliser cette fonction, il est nécessaire d'avoir initialisé l'état du modèle sauvegardé.
+ Avant d'utiliser cette fonction, il est n\'ecessaire d'avoir initialis\'e l'\'etat du mod\`ele sauvegard\'e.
  
  \vspace{0.5cm}
  
@@ -459,10 +467,10 @@ Synthèse
 
  \vspace{0.5cm}
 
- L'argument en entrée est :
+ L'argument en entr\'ee est :
  \vspace{0.5cm}
  \begin{itemize}
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}" dont on souhaite sauvegarder l'état courant pour une utilisation ultérieure.
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}" dont on souhaite sauvegarder l'\'etat courant pour une utilisation ult\'erieure.
  \end{itemize}
 
  \vspace{0.5cm}
@@ -470,23 +478,23 @@ Synthèse
  L'argument en sortie est :
  \vspace{0.5cm}
  \begin{itemize}
-    \item \textit{IdentifiantEtat} : identifiant de l'état \texttt{MASCARET} sauvegardé.
+    \item \textit{IdentifiantEtat} : identifiant de l'\'etat \texttt{MASCARET} sauvegard\'e.
  \end{itemize}
 
  \vspace{0.5cm}
  
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsubsection{Récupération de l'état d'un calcul}
+\subsubsection{R\'ecup\'eration de l'\'etat d'un calcul}
 
- Cette fonction permet de récupérer un état préalablement sauvegardé par la fonction 
+ Cette fonction permet de r\'ecup\'erer un \'etat pr\'ealablement sauvegard\'e par la fonction 
  
- "\textit{SAVE\_ETAT\_MASCARET}" pour le rendre courant à l'instance.
- Elle doit donc être utilisée conjointement avec la fonction précédente.
+ "\textit{SAVE\_ETAT\_MASCARET}" pour le rendre courant \`a l'instance.
+ Elle doit donc \^etre utilis\'ee conjointement avec la fonction pr\'ec\'edente.
  
  \vspace{0.5cm}
  
- Avant d'utiliser cette fonction, il est nécessaire d'avoir sauvegardé l'état que l'on souhaite utiliser par la suite.
+ Avant d'utiliser cette fonction, il est n\'ecessaire d'avoir sauvegard\'e l'\'etat que l'on souhaite utiliser par la suite.
  
  \vspace{0.5cm}
  
@@ -516,25 +524,25 @@ Synthèse
 
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  \vspace{0.5cm}
  \begin{itemize}
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}" dont on souhaite remplacer l'état courant par l'état sauvegardé;
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}" dont on souhaite remplacer l'\'etat courant par l'\'etat sauvegard\'e;
     \vspace{0.5cm}
-    \item \textit{IdentifiantEtat} : identifiant de l'état \texttt{MASCARET} sauvegardé qui va remplacer l'état courant.
+    \item \textit{IdentifiantEtat} : identifiant de l'\'etat \texttt{MASCARET} sauvegard\'e qui va remplacer l'\'etat courant.
  \end{itemize}
 
  \vspace{0.5cm}
  
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
 \subsection{Fonctions principales de la simulation}
 
-\subsubsection{Importation d'un modèle}
+\subsubsection{Importation d'un mod\`ele}
 
 \label{Import}
 
- Cette fonction permet l'importation d'un modèle \texttt{MASCARET} à partir des fichiers natifs du code de calcul. Ces fichiers sont disponibles dans \texttt{FUDAA-MASCARET} via le menu : "Fichier | Exporter | Mascaret".
+ Cette fonction permet l'importation d'un mod\`ele \texttt{MASCARET} \`a partir des fichiers natifs du code de calcul. Ces fichiers sont disponibles dans \texttt{FUDAA-MASCARET} via le menu : "Fichier | Exporter | Mascaret".
  
  \vspace{0.5cm}
  
@@ -572,18 +580,18 @@ Synthèse
 
  \vspace{0.5cm}
 
- Avant d'utiliser cette fonction, il est nécessaire d'avoir initialisé les ressources associées à une instance de \texttt{MASCARET}. \textsc{Attention, cette fonction ne permet pas d'importer des modèles avec qualité d'eau (le module Tracer n'est pas géré par l'API)}.
+ Avant d'utiliser cette fonction, il est n\'ecessaire d'avoir initialis\'e les ressources associ\'ees \`a une instance de \texttt{MASCARET}. \textsc{Attention, cette fonction ne permet pas d'importer des mod\`eles avec qualit\'e d'eau (le module Tracer n'est pas g\'er\'e par l'API)}.
 
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  \vspace{0.5cm}
  \begin{itemize}
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
-    \item \textit{TabNomFichier} : tableau des noms de fichiers natifs \texttt{MASCARET} à importer (un nom de fichier ne doit pas dépasser 255 caractères, les noms peuvent comporter le chemin des répertoires d'accès au fichier, le séparateur dépend du système hôte);
+    \item \textit{TabNomFichier} : tableau des noms de fichiers natifs \texttt{MASCARET} \`a importer (un nom de fichier ne doit pas d\'epasser 255 caract\`eres, les noms peuvent comporter le chemin des r\'epertoires d'acc\`es au fichier, le s\'eparateur d\'epend du syst\`eme h\^ote);
     \vspace{0.5cm}
-    \item \textit{TypeNomFichier} : tableau des types de fichiers natifs \texttt{MASCARET} à importer. Il n'est pas possible d'importer une ligne d'eau initiale avec cette fonction. Les valeurs possibles sont :
+    \item \textit{TypeNomFichier} : tableau des types de fichiers natifs \texttt{MASCARET} \`a importer. Il n'est pas possible d'importer une ligne d'eau initiale avec cette fonction. Les valeurs possibles sont :
       \vspace{0.5cm}
       \begin{itemize}
         \item "xcas";
@@ -605,23 +613,23 @@ Synthèse
  
  \vspace{0.5cm}
  
-  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsubsection{Initialisation de l'état initial}
+\subsubsection{Initialisation de l'\'etat initial}
 
  \label{Init}
 
- Deux fonctions permettent d'initialiser l'état de \texttt{MASCARET}. Elles peuvent être utilisées indifféremment. Avant d'utiliser ces fonctions, il est nécessaire d'avoir importé un modèle à une instance de \texttt{MASCARET}, c'est-à-dire d'avoir fait appel à la fonction décrite précédemment.
+ Deux fonctions permettent d'initialiser l'\'etat de \texttt{MASCARET}. Elles peuvent \^etre utilis\'ees indiff\'eremment. Avant d'utiliser ces fonctions, il est n\'ecessaire d'avoir import\'e un mod\`ele \`a une instance de \texttt{MASCARET}, c'est-\`a-dire d'avoir fait appel \`a la fonction d\'ecrite pr\'ec\'edemment.
  
  \vspace{0.5cm}
 
- Dans le cas où le modèle importé est permanent, l'initialisation de l'état ne doit pas être faite.
+ Dans le cas o\`u le mod\`ele import\'e est permanent, l'initialisation de l'\'etat ne doit pas \^etre faite.
 
  \paragraph{Fonction "\textit{INIT\_ETAT\_MASCARET}"\\}
 
  \hspace*{1cm}
 
- La première fonction permet d'initialiser l'état à partir d'un fichier natif de \texttt{MASCARET} de type ligne d'eau adapté au modèle importé préalablement. Ce fichier est disponible dans \texttt{FUDAA-MASCARET} via le menu : "Hydraulique | Conditions Initiales | Ligne d'eau initiale | Exporter".
+ La premi\`ere fonction permet d'initialiser l'\'etat \`a partir d'un fichier natif de \texttt{MASCARET} de type ligne d'eau adapt\'e au mod\`ele import\'e pr\'ealablement. Ce fichier est disponible dans \texttt{FUDAA-MASCARET} via le menu : "Hydraulique | Conditions Initiales | Ligne d'eau initiale | Exporter".
  
  \vspace{0.5cm}
  
@@ -653,27 +661,27 @@ Synthèse
 
  \vspace{0.5cm}
 
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
-   \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+   \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
-   \item \textit{NomFichier} : nom du fichier natif contenant la ligne d'eau initiale (maximum 255 caractères);
+   \item \textit{NomFichier} : nom du fichier natif contenant la ligne d'eau initiale (maximum 255 caract\`eres);
     \vspace{0.5cm}
    \item  \textit{Impression} : impression sur les fichiers listing (1 --> Vrai, 0 --> Faux)
  \end{itemize}
 
  \vspace{0.5cm}
  
-  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
   
-  \paragraph{Fonction "\textit{INIT\_LIGNE\_MASCARET}"\\}
+ \paragraph{Fonction "\textit{INIT\_LIGNE\_MASCARET}"\\}
 
  \hspace*{1cm}
  
- La deuxième fonction permet d'initialiser l'état à partir de variables (2 tableaux) spécifiant le débit et la cote initiale dans le modèle.
+ La deuxi\`eme fonction permet d'initialiser l'\'etat \`a partir de variables (2 tableaux) sp\'ecifiant le d\'ebit et la cote initiale dans le mod\`ele.
  
  \vspace{0.5cm}
  
@@ -707,38 +715,318 @@ Synthèse
 
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
-    \item \textit{Q} : tableau des débits de la ligne d'eau initiale ($m^3.s^{-1}$);
+    \item \textit{Q} : tableau des d\'ebits de la ligne d'eau initiale ($m^3.s^{-1}$);
     \vspace{0.5cm}
     \item \textit{Z} : tableau des cotes de la ligne d'eau initiale ($m$);
     \vspace{0.5cm}
-    \item \textit{Taille} : taille des deux tableaux \textit{Q} et \textit{Z}. Cette taille doit être égale au nombre de sections de calcul dans le modèle (par la taille de la variable "\textit{Model.X}", accessible via la fonction \textit{GET\_TAILLE\_VAR\_MASCARET}). Si la taille n'est pas égale au nombre de sections de calcul, une erreur est retournée.
+    \item \textit{Taille} : taille des deux tableaux \textit{Q} et \textit{Z}. Cette taille doit \^etre \'egale au nombre de sections de calcul dans le mod\`ele (par la taille de la variable "\textit{Model.X}", accessible via la fonction \textit{GET\_TAILLE\_VAR\_MASCARET}). Si la taille n'est pas \'egale au nombre de sections de calcul, une erreur est retourn\'ee.
  \end{itemize}
 
 \vspace{0.5cm}
  
-  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+  La valeur de retour de la fonction C ou de l'argument Fortran
+  \textit{Erreur} est identique et indique si la fonction s'est
+  d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente
+  de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus
+  de d\'etails concernant l'erreur, il faut faire appel \`a la
+  fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsubsection{Simulation d'un modèle}
-
- Deux fonctions permettent d'effectuer une simulation d'un ou plusieurs pas de temps. Ces fonctions vont calculer un nouvel état courant à partir du modèle courant et de l'état précédent. L'un possède en paramètre les conditions aux limites, l'autre non.
- 
- \vspace{0.5cm}
- 
- Habituellement ces fonctions sont appelées plusieurs fois en effectuant éventuellement des modifications au niveau du modèle. La fonction ayant les conditions aux limites en arguments évite l'utilisation de la fonction \textit{SET\_DOUBLE\_MASCARET} sur l'une des variables "\textit{Model.Graph.Level}", "\textit{Model.Graph.Discharge}" ou "\textit{Model.Graph.Time}".
- 
- \paragraph{Simulation d'un modèle sans modification des conditions aux limites\\}
+ \paragraph{Fonction "\textit{GET\_LIGNE}"\\}
 
  \hspace*{1cm}
  
- La signature de la fonction n'intégrant pas les conditions aux limites en langage C est :
+ La troisi\`eme fonction de ce paragraphe permet de r\'ecup\'erer les
+ deux tableaux contenant le d\'ebit et la cote de fa\c{c}on qui
+ pourront \^etre utilis\'es comme arguments de la fonction
+ "\textit{INIT\_LIGNE\_MASCARET}" pour r\'einitialiser le mod\`ele
+ sans modifier les autres variables de l'\'etat.
+ 
+ \vspace{0.5cm}
+ 
+ La signature de la fonction en langage C est:
+ 
+ \vspace{0.5cm}
+ 
+ \textcolor{blue}{int} C\_GET\_LIGNE(\textcolor{blue}{int} Identifiant,\textcolor{blue}{double} Q[],\textcolor{blue}{double} Z[]);
+ 
+ \vspace{0.5cm} 
+ 
+ La signature de la subroutine en langage Fortran est :
+ 
+ \vspace{0.5cm}
+ 
+    \textcolor{blue}{subroutine} GET\_LIGNE(Erreur, Identifiant, Q, Z)
+    
+        \hspace{1cm}\textcolor{blue}{implicit none}                 
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(out)} :: Erreur
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(in)}  :: Identifiant
+        
+        \hspace{1cm} \textcolor{blue}{real(8), dimension(*), intent(out)} :: Q
+        
+        \hspace{1cm} \textcolor{blue}{real(8), dimension(*), intent(out)} :: Z
+        
+    \textcolor{blue}{end subroutine} GET\_LIGNE
+
+ \vspace{0.5cm}
+
+ Les arguments en entr\'ee sont :
+ 
+ \vspace{0.5cm}
+ 
+ \begin{itemize} 
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}".
+ \end{itemize}
+
+\vspace{0.5cm}
+ 
+ Les arguments en sortie sont :
+ 
+ \vspace{0.5cm}
+ 
+ \begin{itemize}
+    \item \textit{Q} : tableau des d\'ebits de la ligne d'eau initiale ($m^3.s^{-1}$);
+    \vspace{0.5cm}
+    \item \textit{Z} : tableau des cotes de la ligne d'eau initiale ($m$).
+ \end{itemize}
+
+\vspace{0.5cm}
+  La valeur de retour de la fonction C ou de l'argument Fortran
+  \textit{Erreur} est identique et indique si la fonction s'est
+  d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente
+  de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus
+  de d\'etails concernant l'erreur, il faut faire appel \`a la
+  fonction "\textit{GET\_ERREUR\_MASCARET}".
+
+\subsubsection{Initialisation de l'\'etat initial de la composante "\texttt{TRACER}"}
+
+ \label{InitTracer}
+
+ Deux fonctions permettent d'initialiser l'\'etat du module
+ \texttt{TRACER} pour la mod\'elisation du transport de traceurs et de
+ l'\'evolution de la qualit\'e de l'eau. Elles peuvent \^etre
+ utilis\'ees indiff\'eremment. Avant d'utiliser ces fonctions, il est
+ n\'ecessaire d'avoir import\'e et initialis\'e un mod\`ele \`a une instance de \texttt{MASCARET}, c'est-\`a-dire d'avoir fait appel aux fonctions d\'ecrites pr\'ec\'edemment.
+ 
+ \vspace{0.5cm}
+
+ \paragraph{Fonction "\textit{INIT\_ETAT\_TRACER}"\\}
+
+ \hspace*{1cm}
+
+ La premi\`ere fonction permet d'initialiser l'\'etat \`a partir d'un
+ fichier natif de \texttt{MASCARET} contenant la concentration
+ initiale et adapt\'e au mod\`ele import\'e pr\'ealablement ou de les
+ initialiser \`a z\'ero si le fichier est absent. Ce fichier est
+ disponible dans \texttt{FUDAA-MASCARET} via le menu : "Water quality |
+ Initial concentrations | Export".\\
+ La pr\'esence du fichier est indiqu\'ee par la variable
+ "\textit{Model.Tracer.IniConcFromFile}", le nom du fichier par la variable
+ "\textit{Model.File.Tracer.IniConc.Name}". Ces variables sont
+ initialis\'ees lors de l'importation du mod\`ele et peuvent \^etre
+ modifi\'ees avec les mutateurs "\textit{SET\_BOOL\_MASCARET}" ou
+ "\textit{SET\_STRING\_MASCARET}" respectivement.
+ 
+ \vspace{0.5cm}
+ 
+ La signature de la fonction en langage C est:
+ 
+ \vspace{0.5cm}
+ 
+ \textcolor{blue}{int} C\_INIT\_ETAT\_TRACER(\textcolor{blue}{int} Identifiant, \textcolor{blue}{int} Impression);
+ 
+ \vspace{0.5cm} 
+ 
+ La signature de la subroutine en langage Fortran est :
+ 
+ \vspace{0.5cm}
+ 
+    \textcolor{blue}{subroutine} INIT\_ETAT\_TRACER(Erreur, Identifiant, Impression)
+    
+        \hspace{1cm}\textcolor{blue}{implicit none}                 
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(out)} :: Erreur
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(in)}  :: Identifiant
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(in)}  :: Impression
+        
+    \textcolor{blue}{end subroutine} INIT\_ETAT\_TRACER
+
+ \vspace{0.5cm}
+
+ Les arguments en entr\'ee sont :
+ 
+ \vspace{0.5cm}
+ 
+ \begin{itemize}
+   \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
+    \vspace{0.5cm}
+   \item  \textit{Impression} : impression sur les fichiers listing (1 --> Vrai, 0 --> Faux)
+ \end{itemize}
+
+ \vspace{0.5cm}
+ 
+  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
+  
+ \paragraph{Fonction "\textit{INIT\_LIGNE\_TRACER}"\\}
+
+ \hspace*{1cm}
+ 
+ La deuxi\`eme fonction permet d'initialiser l'\'etat des
+ concentrations des traceurs \`a partir d'un tableaux \`a deux
+ dimensions sp\'ecifiant la concentration initiale pour chaque traceur
+ et pour chaque section dans le mod\`ele.
+ 
+ \vspace{0.5cm}
+ 
+ La signature de la fonction en langage C est:
+ 
+ \vspace{0.5cm}
+ 
+ \textcolor{blue}{int} C\_INIT\_LIGNE\_TACER(\textcolor{blue}{int}
+ Identifiant,\textcolor{blue}{double} C[], \textcolor{blue}{int}
+ Taille, \textcolor{blue}{int} NbTrac, \textcolor{blue}{int} Impression);
+ 
+ \vspace{0.5cm} 
+ 
+ La signature de la subroutine en langage Fortran est :
+ 
+ \vspace{0.5cm}
+ 
+    \textcolor{blue}{subroutine} INIT\_LIGNE\_TRACER(Erreur, Identifiant, C, Taille, NbTrac, Impression)
+    
+        \hspace{1cm}\textcolor{blue}{implicit none}                 
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(out)} :: Erreur
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(in)}  :: Identifiant
+        
+        \hspace{1cm} \textcolor{blue}{real(8), dimension(Taille,NbTrac), intent(in)} :: C
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(in)}  :: Taille
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(in)}  :: NbTrac
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(in)}  :: Impression
+        
+    \textcolor{blue}{end subroutine} INIT\_LIGNE\_TRACER
+
+ \vspace{0.5cm}
+ 
+ Les arguments en entr\'ee sont :
+ 
+ \vspace{0.5cm}
+ 
+ \begin{itemize}
+ 
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
+    \vspace{0.5cm}
+    \item \textit{C} : tableau des concentrations initiales;
+    \vspace{0.5cm}
+    \item \textit{Taille} : taille de la deuxi\`eme dimension du tableau \textit{C}. Cette taille doit \^etre \'egale au nombre de sections de calcul dans le mod\`ele (par la taille de la variable "\textit{Model.X}", accessible via la fonction \textit{GET\_TAILLE\_VAR\_MASCARET}). Si la taille n'est pas \'egale au nombre de sections de calcul, une erreur est retourn\'ee;
+    \vspace{0.5cm}
+    \item \textit{NbTrac} : nombre de traceurs;
+    \vspace{0.5cm}
+    \item  \textit{Impression} : impression sur les fichiers listing (1 --> Vrai, 0 --> Faux)
+ \end{itemize}
+
+\vspace{0.5cm}
+ 
+  La valeur de retour de la fonction C ou de l'argument Fortran
+  \textit{Erreur} est identique et indique si la fonction s'est
+  d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente
+  de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus
+  de d\'etails concernant l'erreur, il faut faire appel \`a la
+  fonction "\textit{GET\_ERREUR\_MASCARET}".
+
+ \paragraph{Fonction "\textit{GET\_LIGNE\_TRACER}"\\}
+
+ \hspace*{1cm}
+ 
+ La troisi\`eme fonction de ce paragraphe permet de r\'ecup\'erer le
+ tableau contenant les concentrations de tous les traceurs qui
+ pourra \^etre utilis\'e comme argument de la fonction
+ "\textit{INIT\_LIGNE\_TRACER}" pour r\'einitialiser le module \texttt{TRACER} du mod\`ele
+ sans modifier les autres variables de l'\'etat.
+ 
+ \vspace{0.5cm}
+ 
+ La signature de la fonction en langage C est:
+ 
+ \vspace{0.5cm}
+ 
+ \textcolor{blue}{int} C\_GET\_LIGNE\_TRACER(\textcolor{blue}{int} Identifiant,\textcolor{blue}{double} C[]);
+ 
+ \vspace{0.5cm} 
+ 
+ La signature de la subroutine en langage Fortran est :
+ 
+ \vspace{0.5cm}
+ 
+    \textcolor{blue}{subroutine} GET\_LIGNE\_TRACER(Erreur, Identifiant, C)
+    
+        \hspace{1cm}\textcolor{blue}{implicit none}                 
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(out)} :: Erreur
+        
+        \hspace{1cm} \textcolor{blue}{integer, intent(in)}  :: Identifiant
+        
+        \hspace{1cm} \textcolor{blue}{real(8), dimension(size(ptrTabMascaret(Identifiant)\%ModeleMascaret\%X),*), intent(out)} :: C
+        
+    \textcolor{blue}{end subroutine} GET\_LIGNE\_TRACER
+
+ \vspace{0.5cm}
+
+ Les arguments en entr\'ee sont :
+ 
+ \vspace{0.5cm}
+ 
+ \begin{itemize} 
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}".
+ \end{itemize}
+
+\vspace{0.5cm}
+ 
+ Les arguments en sortie sont :
+ 
+ \vspace{0.5cm}
+ 
+ \begin{itemize}
+    \item \textit{C} : tableau des concentrations des traceurs.
+ \end{itemize}
+
+\vspace{0.5cm}
+  La valeur de retour de la fonction C ou de l'argument Fortran
+  \textit{Erreur} est identique et indique si la fonction s'est
+  d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente
+  de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus
+  de d\'etails concernant l'erreur, il faut faire appel \`a la
+  fonction "\textit{GET\_ERREUR\_MASCARET}".
+
+
+\subsubsection{Simulation d'un mod\`ele}
+
+ Deux fonctions permettent d'effectuer une simulation d'un ou plusieurs pas de temps. Ces fonctions vont calculer un nouvel \'etat courant \`a partir du mod\`ele courant et de l'\'etat pr\'ec\'edent. L'un poss\`ede en param\`etre les conditions aux limites, l'autre non.
+ 
+ \vspace{0.5cm}
+ 
+ Habituellement ces fonctions sont appel\'ees plusieurs fois en effectuant \'eventuellement des modifications au niveau du mod\`ele. La fonction ayant les conditions aux limites en arguments \'evite l'utilisation de la fonction \textit{SET\_DOUBLE\_MASCARET} sur l'une des variables "\textit{Model.Graph.Level}", "\textit{Model.Graph.Discharge}" ou "\textit{Model.Graph.Time}".
+ 
+ \paragraph{Simulation d'un mod\`ele sans modification des conditions aux limites\\}
+
+ \hspace*{1cm}
+ 
+ La signature de la fonction n'int\'egrant pas les conditions aux limites en langage C est :
  
  \vspace{0.5cm}
  
@@ -772,21 +1060,21 @@ Synthèse
 
  \vspace{0.5cm}
  
- Avant d'utiliser ces fonctions, il est nécessaire d'avoir initialisé l'état (\ref{Init}) quand on utilise un modèle non permanent. Pour un modèle permanent, il est nécessaire d'avoir importé un modèle à une instance, c'est-à-dire d'avoir fait appel à la fonction décrite dans (\ref{Import}).
+ Avant d'utiliser ces fonctions, il est n\'ecessaire d'avoir initialis\'e l'\'etat (\ref{Init}) quand on utilise un mod\`ele non permanent. Pour un mod\`ele permanent, il est n\'ecessaire d'avoir import\'e un mod\`ele \`a une instance, c'est-\`a-dire d'avoir fait appel \`a la fonction d\'ecrite dans (\ref{Import}).
 
  \vspace{0.5cm}
 
- \textsc{Attention, cette fonction ne permet pas d'importer des modèles avec qualité d'eau (le module Tracer n'est pas géré par l'API)}
+ \textsc{Attention, cette fonction ne permet pas d'importer des mod\`eles avec qualit\'e d'eau (le module Tracer n'est pas g\'er\'e par l'API)}
 
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
     \item \textit{TpsInitial} : temps initial du calcul ($s$);
     \vspace{0.5cm}
@@ -799,13 +1087,13 @@ Synthèse
 
 \vspace{0.5cm}
 
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\paragraph{Simulation d'un modèle avec modification des conditions aux limites\\}
+\paragraph{Simulation d'un mod\`ele avec modification des conditions aux limites\\}
 
  \hspace*{1cm}
 
- Cette fonction est à utiliser conjointement avec les fonctions
+ Cette fonction est \`a utiliser conjointement avec les fonctions
  
  "\textit{GET\_NB\_CONDITION\_LIMITE\_MASCARET}" et
  
@@ -813,7 +1101,7 @@ Synthèse
  
  \vspace{0.5cm}
  
- La signature de la fonction intégrant les conditions aux limites en langage C est :
+ La signature de la fonction int\'egrant les conditions aux limites en langage C est :
  
  \vspace{0.5cm}
  
@@ -857,13 +1145,13 @@ Synthèse
 
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
     \item \textit{TpsInitial} : temps initial du calcul ($s$);
     \vspace{0.5cm}
@@ -871,28 +1159,28 @@ Synthèse
     \vspace{0.5cm}
     \item \textit{PasTps} : pas de temps interne du calcul ($s$);
     \vspace{0.5cm}
-    \item \textit{TpsCl} : le vecteur temps commun à toutes les nouvelles conditions aux limites, dimensionné à la taille \textit{TailleTpsCL}
+    \item \textit{TpsCl} : le vecteur temps commun \`a toutes les nouvelles conditions aux limites, dimensionn\'e \`a la taille \textit{TailleTpsCL}
     \vspace{0.5cm}
     \item \textit{TailleTpsCL} : nombre de pas pour les conditions aux limites
     \vspace{0.5cm}
-    \item \textit{Cl1} : composante 1 de la condition limite, c'est une matrice décrivant l'évolution des nouvelles conditions aux limites :
+    \item \textit{Cl1} : composante 1 de la condition limite, c'est une matrice d\'ecrivant l'\'evolution des nouvelles conditions aux limites :
        \begin{itemize}
-          \item si la condition limite est de type 1 ou 2 alors cette composante n'est pas utilisée;
+          \item si la condition limite est de type 1 ou 2 alors cette composante n'est pas utilis\'ee;
           \item si la condition limite est de type 3 alors cette composante est une cote;
-          \item si la condition limite est de type 7 alors cette composante est la cote inférieure;
-          \item la dimension de cette matrice est différente en Fortran ou en C, à savoir :
+          \item si la condition limite est de type 7 alors cette composante est la cote inf\'erieure;
+          \item la dimension de cette matrice est diff\'erente en Fortran ou en C, \`a savoir :
              \begin{itemize}
                 \item [TailleTpsCL, NbCL] en Fortran;
                 \item [NbCL, TailleTpsCL] en C.
              \end{itemize}
        \end{itemize}
     \vspace{0.5cm}
-    \item \textit{Cl2} : composante 2 de la condition limite, c'est une matrice décrivant l'évolution des nouvelles conditions aux limites quand la condition limite nécessite une deuxième composante :
+    \item \textit{Cl2} : composante 2 de la condition limite, c'est une matrice d\'ecrivant l'\'evolution des nouvelles conditions aux limites quand la condition limite n\'ecessite une deuxi\`eme composante :
        \begin{itemize}
-          \item si la condition limite est de type 1 ou 3 alors cette composante est un débit;
+          \item si la condition limite est de type 1 ou 3 alors cette composante est un d\'ebit;
           \item si la condition limite est de type 2 alors cette composante est une cote;
-          \item si la condition limite est de type 7 alors cette composante est la cote supérieure;
-          \item la dimension de cette matrice est différente en Fortran ou en C, à savoir :
+          \item si la condition limite est de type 7 alors cette composante est la cote sup\'erieure;
+          \item la dimension de cette matrice est diff\'erente en Fortran ou en C, \`a savoir :
              \begin{itemize}
                 \item [TailleTpsCL, NbCL] en Fortran;
                 \item [NbCL, TailleTpsCL] en C.
@@ -904,9 +1192,9 @@ Synthèse
 
 \vspace{0.5cm}
 
-\subsection{Fonctions pour consulter le modèle ou l'état}
+\subsection{Fonctions pour consulter le mod\`ele ou l'\'etat}
 
- Ces fonctions permettent d'accéder ou de modifier les variables d'une instance courante de l'état ou du modèle. Elles sont décrites en respectant le même "pattern", c'est-à-dire :
+ Ces fonctions permettent d'acc\'eder ou de modifier les variables d'une instance courante de l'\'etat ou du mod\`ele. Elles sont d\'ecrites en respectant le m\^eme "pattern", c'est-\`a-dire :
  
  \vspace{0.5cm}
  
@@ -916,24 +1204,24 @@ Synthèse
     
     index3,valeur)"
     \begin{itemize}
-       \item \textit{valeur} : argument en sortie de la fonction dont le type dépend du type de base
+       \item \textit{valeur} : argument en sortie de la fonction dont le type d\'epend du type de base
     \end{itemize}
     \vspace{0.5cm}
     \item pour modifier : "SET\_TYPEDEBASE\_MASCARET(identifiant,nomVariable,index1,index2,
     
     index3,valeur)"
     \begin{itemize}
-       \item \textit{valeur} : argument en entrée de la fonction dont le type dépend du type de base
+       \item \textit{valeur} : argument en entr\'ee de la fonction dont le type d\'epend du type de base
     \end{itemize}
  \end{itemize}
 
-\subsubsection{Consulter le modèle ou l'état (accesseurs)}
+\subsubsection{Consulter le mod\`ele ou l'\'etat (accesseurs)}
 
- Il existe quatre fonctions, une par type de base (réel, entier, booléen, chaîne de caractères) qui permettent d'accéder aux valeurs du modèle ou de l'état courant d'une instance de \texttt{MASCARET}.
+ Il existe quatre fonctions, une par type de base (r\'eel, entier, bool\'een, cha\^ine de caract\`eres) qui permettent d'acc\'eder aux valeurs du mod\`ele ou de l'\'etat courant d'une instance de \texttt{MASCARET}.
  
  \vspace{0.5cm}
  
- On peut connaître le type de base d'une variable grâce à l'argument \textit{TypeVar} en sortie de la fonction "\textit{GET\_TYPE\_VAR\_MASCARET}". Le choix de la fonction adaptée au type de base peut ainsi être déterminé via l'API.
+ On peut conna\^itre le type de base d'une variable gr\^ace \`a l'argument \textit{TypeVar} en sortie de la fonction "\textit{GET\_TYPE\_VAR\_MASCARET}". Le choix de la fonction adapt\'ee au type de base peut ainsi \^etre d\'etermin\'e via l'API.
  
  \vspace{0.5cm}
  
@@ -1061,27 +1349,27 @@ Synthèse
 
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
-    \item \textit{NomVar} : nom de la variable (notation pointée), la liste des variables est retournée par
+    \item \textit{NomVar} : nom de la variable (notation point\'ee), la liste des variables est retourn\'ee par
     
-     "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette chaîne ne doit pas dépasser 40 caractères (sans compter le caractère de fin de chaîne en langage C);
+     "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette cha\^ine ne doit pas d\'epasser 40 caract\`eres (sans compter le caract\`ere de fin de cha\^ine en langage C);
     \vspace{0.5cm}
-    \item \textit{index1} : valeur du 1er indice. Cet argument peut être ignoré si la dimension de la variable est 0 (cf. l'argument en sortie \textit{DimVar} de la fonction
+    \item \textit{index1} : valeur du 1er indice. Cet argument peut \^etre ignor\'e si la dimension de la variable est 0 (cf. l'argument en sortie \textit{DimVar} de la fonction
     
      "\textit{GET\_TYPE\_VAR\_MASCARET}");
     \vspace{0.5cm}
-    \item \textit{index2} : valeur du 2ème indice. Cet argument peut être ignoré si la dimension de la variable est inférieure ou égale à 1 (cf. l'argument en sortie \textit{DimVar} de la fonction
+    \item \textit{index2} : valeur du 2\`eme indice. Cet argument peut \^etre ignor\'e si la dimension de la variable est inf\'erieure ou \'egale \`a 1 (cf. l'argument en sortie \textit{DimVar} de la fonction
     
      "\textit{GET\_TYPE\_VAR\_MASCARET}");
      \vspace{0.5cm}
-    \item \textit{index3} : valeur du 3ème indice. Cet argument peut être ignoré si la dimension de la variable est inférieure ou égale à 2 (cf. l'argument en sortie \textit{DimVar} de la fonction
+    \item \textit{index3} : valeur du 3\`eme indice. Cet argument peut \^etre ignor\'e si la dimension de la variable est inf\'erieure ou \'egale \`a 2 (cf. l'argument en sortie \textit{DimVar} de la fonction
     
      "\textit{GET\_TYPE\_VAR\_MASCARET}");
 
@@ -1095,23 +1383,23 @@ Synthèse
  
  \begin{itemize}
  
-    \item \textit{valeur} : valeur de la variable pour les index spécifiés. Le type de cet argument est associé directement au type de base de la fonction.
+    \item \textit{valeur} : valeur de la variable pour les index sp\'ecifi\'es. Le type de cet argument est associ\'e directement au type de base de la fonction.
      
  \end{itemize}
 
 \vspace{0.5cm}
 
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsubsection{Modifier le modèle ou l'état (mutateurs)}
+\subsubsection{Modifier le mod\`ele ou l'\'etat (mutateurs)}
 
  \label{Mut}
 
- Il existe quatre fonctions, une par type de base (réel, entier, booléen, chaîne de caractères) qui permettent de modifier aux valeurs du modèle ou de l'état courant d'une instance de \texttt{MASCARET}. Elles ne permettent pas de modifier la dimension des tableaux.
+ Il existe quatre fonctions, une par type de base (r\'eel, entier, bool\'een, cha\^ine de caract\`eres) qui permettent de modifier aux valeurs du mod\`ele ou de l'\'etat courant d'une instance de \texttt{MASCARET}. Elles ne permettent pas de modifier la dimension des tableaux.
  
  \vspace{0.5cm}
  
- On peut connaître le type de base d'une variable grâce à l'argument \textit{TypeVar} en sortie de la fonction "\textit{GET\_TYPE\_VAR\_MASCARET}". Le choix de la fonction adaptée au type de base peut ainsi être déterminé via l'API.
+ On peut conna\^itre le type de base d'une variable gr\^ace \`a l'argument \textit{TypeVar} en sortie de la fonction "\textit{GET\_TYPE\_VAR\_MASCARET}". Le choix de la fonction adapt\'ee au type de base peut ainsi \^etre d\'etermin\'e via l'API.
  
  \vspace{0.5cm}
  
@@ -1243,25 +1531,25 @@ Synthèse
 
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
-    \item \textit{NomVar} : nom de la variable (notation pointée), la liste des variables est retournée par
+    \item \textit{NomVar} : nom de la variable (notation point\'ee), la liste des variables est retourn\'ee par
     
-     "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette chaîne ne doit pas dépasser 40 caractères (sans compter le caractère de fin de chaîne en langage C);
+     "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette cha\^ine ne doit pas d\'epasser 40 caract\`eres (sans compter le caract\`ere de fin de cha\^ine en langage C);
     \vspace{0.5cm}
-    \item \textit{index1} : valeur du 1er indice. Cet argument peut être ignoré si la dimension de la variable est 0 (cf. l'argument en sortie \textit{DimVar} de la fonction "\textit{GET\_TYPE\_VAR\_MASCARET}");
+    \item \textit{index1} : valeur du 1er indice. Cet argument peut \^etre ignor\'e si la dimension de la variable est 0 (cf. l'argument en sortie \textit{DimVar} de la fonction "\textit{GET\_TYPE\_VAR\_MASCARET}");
     \vspace{0.5cm}
-    \item \textit{index2} : valeur du 2ème indice. Cet argument peut être ignoré si la dimension de la variable est inférieure ou égale à 1 (cf. l'argument en sortie \textit{DimVar} de la fonction
+    \item \textit{index2} : valeur du 2\`eme indice. Cet argument peut \^etre ignor\'e si la dimension de la variable est inf\'erieure ou \'egale \`a 1 (cf. l'argument en sortie \textit{DimVar} de la fonction
     
      "\textit{GET\_TYPE\_VAR\_MASCARET}");
      \vspace{0.5cm}
-    \item \textit{index3} : valeur du 3ème indice. Cet argument peut être ignoré si la dimension de la variable est inférieure ou égale à 2 (cf. l'argument en sortie \textit{DimVar} de la fonction
+    \item \textit{index3} : valeur du 3\`eme indice. Cet argument peut \^etre ignor\'e si la dimension de la variable est inf\'erieure ou \'egale \`a 2 (cf. l'argument en sortie \textit{DimVar} de la fonction
     
      "\textit{GET\_TYPE\_VAR\_MASCARET}");
 
@@ -1275,32 +1563,32 @@ Synthèse
  
  \begin{itemize}
  
-    \item \textit{valeur} : nouvelle valeur de la variable pour les index spécifiés. Le type de cet argument est associé directement au type de base de la fonction. En C, quand cette variable est une chaîne de caractères, elle doit être désallouée par l'utilisateur de l'API.
+    \item \textit{valeur} : nouvelle valeur de la variable pour les index sp\'ecifi\'es. Le type de cet argument est associ\'e directement au type de base de la fonction. En C, quand cette variable est une cha\^ine de caract\`eres, elle doit \^etre d\'esallou\'ee par l'utilisateur de l'API.
      
  \end{itemize}
 
 \vspace{0.5cm}
 
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsection{Fonctions donnant des informations structurelles et métier}
+\subsection{Fonctions donnant des informations structurelles et m\'etier}
 
 \subsubsection{Lister les variables de \texttt{MASCARET}}
 
- Cette fonction permet de récupérer la liste des variables gérées par l'API. Elles sont toutes consultables via les fonctions "\textit{GET\_\textcolor{red}{TYPEDEBASE}\_MASCARET}" et pour la plupart modifiables via les fonctions "\textit{SET\_\textcolor{red}{TYPEDEBASE}\_MASCARET}". Cette liste est constituée de deux parties :
+ Cette fonction permet de r\'ecup\'erer la liste des variables g\'er\'ees par l'API. Elles sont toutes consultables via les fonctions "\textit{GET\_\textcolor{red}{TYPEDEBASE}\_MASCARET}" et pour la plupart modifiables via les fonctions "\textit{SET\_\textcolor{red}{TYPEDEBASE}\_MASCARET}". Cette liste est constitu\'ee de deux parties :
 
  \begin{itemize}
-    \item liste des noms de chaque variable (identifiant unique) déterminés directement à partir des structures internes du code de calcul en utilisant une notation pointée (par exemple pour la cote d'eau, variable \textit{Z}, de la structure \textit{State}, le nom de la variable est "\textit{State.Z}";
-    \item liste des descriptions en anglais de chaque variable permettant d'obtenir une information compréhensible d'un point de vue métier sur le contenu de la variable. Ainsi la description de la variable "\textit{State.Z}" est "Water level (m)".
+    \item liste des noms de chaque variable (identifiant unique) d\'etermin\'es directement \`a partir des structures internes du code de calcul en utilisant une notation point\'ee (par exemple pour la cote d'eau, variable \textit{Z}, de la structure \textit{State}, le nom de la variable est "\textit{State.Z}";
+    \item liste des descriptions en anglais de chaque variable permettant d'obtenir une information compr\'ehensible d'un point de vue m\'etier sur le contenu de la variable. Ainsi la description de la variable "\textit{State.Z}" est "Water level (m)".
  \end{itemize}
 
 \vspace{0.5cm}
 
- C'est cette fonction qui permet de faire un \emph{pont} entre une vision technique et une vision métier.
+ C'est cette fonction qui permet de faire un \emph{pont} entre une vision technique et une vision m\'etier.
  
  \vspace{0.5cm}
  
- Avant d'utiliser cette fonction, il est utile d'avoir initialisé les ressources associées à une instance de \texttt{MASCARET}, c'est-à-dire d'avoir fait appel à la fonction décrite dans (\ref{Init}). Cette fonction ne dépend pas directement d'une instance de \texttt{MASCARET} mais l'initialisation des ressources permet de mieux gérer les messages d'erreurs éventuels.
+ Avant d'utiliser cette fonction, il est utile d'avoir initialis\'e les ressources associ\'ees \`a une instance de \texttt{MASCARET}, c'est-\`a-dire d'avoir fait appel \`a la fonction d\'ecrite dans (\ref{Init}). Cette fonction ne d\'epend pas directement d'une instance de \texttt{MASCARET} mais l'initialisation des ressources permet de mieux g\'erer les messages d'erreurs \'eventuels.
  
  \vspace{0.5cm}
  
@@ -1346,15 +1634,15 @@ Synthèse
 
  \vspace{0.5cm}
  
-  Les arguments en entrée sont :
+  Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
-    \item \textit{NbVarMascaret} : taille des tableaux \textit{TabNom} et \textit{TabVar} en argument : \textsc{uniquement en Fortran. Cette valeur doit être égale à la valeur retournée par la subroutine "\textit{GET\_NB\_VAR\_MASCARET}"}.
+    \item \textit{NbVarMascaret} : taille des tableaux \textit{TabNom} et \textit{TabVar} en argument : \textsc{uniquement en Fortran. Cette valeur doit \^etre \'egale \`a la valeur retourn\'ee par la subroutine "\textit{GET\_NB\_VAR\_MASCARET}"}.
  \end{itemize}
  
  \vspace{0.5cm}
@@ -1365,25 +1653,25 @@ Synthèse
  
  \begin{itemize}
 
-    \item \textit{TabNom} : tableau des noms de variable du modèle ou de l'état;
-    \item \textit{TabDesc} : tableau des descriptions de variable du modèle ou de l'état;
+    \item \textit{TabNom} : tableau des noms de variable du mod\`ele ou de l'\'etat;
+    \item \textit{TabDesc} : tableau des descriptions de variable du mod\`ele ou de l'\'etat;
     \item \textit{Taille} : taille des tableaux des noms et des descriptions de variable. 
  
  \end{itemize}
 
  \vspace{0.5cm}
  
-  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
 \subsubsection{Identifier le type d'une variable}
 
- Cette fonction permet de récupérer des informations structurelles d'une variable particulière. C'est-à-dire son type (entier, réel, booléen ou chaîne de caractères et si c'est un tableau), sa catégorie (appartient au modèle ou à l'état), si elle est modifiable (via la fonction 
+ Cette fonction permet de r\'ecup\'erer des informations structurelles d'une variable particuli\`ere. C'est-\`a-dire son type (entier, r\'eel, bool\'een ou cha\^ine de caract\`eres et si c'est un tableau), sa cat\'egorie (appartient au mod\`ele ou \`a l'\'etat), si elle est modifiable (via la fonction 
  
- "\textit{SET\_\textcolor{red}{TYPEDEBASE}\_MASCARET}" et sa dimension (c'est-à-dire le nombre d'index à utiliser pour accéder à la valeur de la variable.
+ "\textit{SET\_\textcolor{red}{TYPEDEBASE}\_MASCARET}" et sa dimension (c'est-\`a-dire le nombre d'index \`a utiliser pour acc\'eder \`a la valeur de la variable.
  
  \vspace{0.5cm}
  
- Avant d'utiliser cette fonction, il est utile d'avoir initialisé les ressources associées à une instance de \texttt{MASCARET}, c'est-à-dire d'avoir fait appel à la fonction décrite dans le paragraphe (\ref{Init}). Cette fonction ne dépend pas directement d'une instance de \texttt{MASCARET} mais l'initialisation des ressources permet de mieux gérer les messages d'erreurs éventuels.
+ Avant d'utiliser cette fonction, il est utile d'avoir initialis\'e les ressources associ\'ees \`a une instance de \texttt{MASCARET}, c'est-\`a-dire d'avoir fait appel \`a la fonction d\'ecrite dans le paragraphe (\ref{Init}). Cette fonction ne d\'epend pas directement d'une instance de \texttt{MASCARET} mais l'initialisation des ressources permet de mieux g\'erer les messages d'erreurs \'eventuels.
  
  \vspace{0.5cm}
  
@@ -1423,17 +1711,17 @@ Synthèse
     
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
-    \item \textit{NomVar} : nom de la variable (notation pointée), la liste des variables est retournée par 
+    \item \textit{NomVar} : nom de la variable (notation point\'ee), la liste des variables est retourn\'ee par 
     
-    "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette chaîne ne doit pas dépasser 40 caractères (sans compter le caractère de fin de chaîne en langage C).
+    "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette cha\^ine ne doit pas d\'epasser 40 caract\`eres (sans compter le caract\`ere de fin de cha\^ine en langage C).
  \end{itemize}
  
  \vspace{0.5cm}
@@ -1444,43 +1732,43 @@ Synthèse
  
  \begin{itemize}
  
-    \item \textit{TypeVar} : précise le type de la variable. Les valeurs possibles sont :
+    \item \textit{TypeVar} : pr\'ecise le type de la variable. Les valeurs possibles sont :
             \begin{itemize}
                \item "INT" : scalaire de type entier;
-               \item "DOUBLE" : scalaire de type réel;
-               \item "BOOL" : scalaire de type booléen;
-               \item "STRING" : chaîne de caractères;
+               \item "DOUBLE" : scalaire de type r\'eel;
+               \item "BOOL" : scalaire de type bool\'een;
+               \item "STRING" : cha\^ine de caract\`eres;
                \item "TABINT" : vecteur de type entier;
-               \item "TABDOUBLE" : vecteur de type réel;
-               \item "TABBOOL" : vecteur de type booléen.
+               \item "TABDOUBLE" : vecteur de type r\'eel;
+               \item "TABBOOL" : vecteur de type bool\'een.
             \end{itemize}
     \vspace{0.5cm}
-    \item \textit{Categorie} : précise si la variable appartient à l'état. Les valeurs possibles sont :
+    \item \textit{Categorie} : pr\'ecise si la variable appartient \`a l'\'etat. Les valeurs possibles sont :
             \begin{itemize}
-               \item "MODEL" : la variable n'est pas modifiée par la fonction de simulation;
-               \item "STATE" : la variable est modifiée par la fonction de simulation.
+               \item "MODEL" : la variable n'est pas modifi\'ee par la fonction de simulation;
+               \item "STATE" : la variable est modifi\'ee par la fonction de simulation.
             \end{itemize}
     \vspace{0.5cm}
-    \item \textit{Modifiable} : indique si la variable est modifiable via les fonctions décrites dans (\ref{Mut}). Les valeurs possibles sont :
+    \item \textit{Modifiable} : indique si la variable est modifiable via les fonctions d\'ecrites dans (\ref{Mut}). Les valeurs possibles sont :
             \begin{itemize}
                \item 1 --> la variable est modifiable par une fonction mutateur (cf. \ref{Mut});
                \item 0 --> la variable n'est pas modifiable par une fonction mutateur (cf. \ref{Mut}).
             \end{itemize}
     \vspace{0.5cm}
-    \item \textit{dimVar} : la dimension de la variable, c'est-à-dire le nombre d'index pour accéder à la variable. Les valeurs possibles varient entre 0 et 3.        
+    \item \textit{dimVar} : la dimension de la variable, c'est-\`a-dire le nombre d'index pour acc\'eder \`a la variable. Les valeurs possibles varient entre 0 et 3.        
  \end{itemize}
  
  \vspace{0.5cm}
  
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsubsection{Connaître la taille d'une variable}
+\subsubsection{Conna\^itre la taille d'une variable}
 
- Cette fonction permet de récupérer des informations sur la taille d'une variable particulière. C'est-à-dire la valeur maximale des index qui permet d'accéder en consultation ou en modification à la variable.
+ Cette fonction permet de r\'ecup\'erer des informations sur la taille d'une variable particuli\`ere. C'est-\`a-dire la valeur maximale des index qui permet d'acc\'eder en consultation ou en modification \`a la variable.
  
  \vspace{0.5cm}
  
- Avant d'utiliser cette fonction, il est nécessaire d'avoir initialisé une instance d'un modèle \texttt{MASCARET}. Si la variable appartient à l'état, il faut avoir initialisé l'état. Cette fonction dépend directement d'une instance de \texttt{MASCARET}.
+ Avant d'utiliser cette fonction, il est n\'ecessaire d'avoir initialis\'e une instance d'un mod\`ele \texttt{MASCARET}. Si la variable appartient \`a l'\'etat, il faut avoir initialis\'e l'\'etat. Cette fonction d\'epend directement d'une instance de \texttt{MASCARET}.
  
  \vspace{0.5cm}
  
@@ -1522,25 +1810,28 @@ Synthèse
     
  \vspace{0.5cm}
 
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     \vspace{0.5cm}
-    \item \textit{NomVar} : nom de la variable (notation pointée), la liste des variables est retournée par 
+    \item \textit{NomVar} : nom de la variable (notation point\'ee), la liste des variables est retourn\'ee par 
     
-    "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette chaîne ne doit pas dépasser 40 caractères (sans compter le caractère de fin de chaîne en langage C);
+    "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette cha\^ine ne doit pas d\'epasser 40 caract\`eres (sans compter le caract\`ere de fin de cha\^ine en langage C);
     \vspace{0.5cm}
-    \item \textit{index1} : valeur du 1er indice utilisé de l'instance de la variable dont on souhaite connaître la taille. Cet argument est utilisé pour les variables commençant par "\textit{Model.CrossSection}",
+    \item \textit{index1} : valeur du 1er indice utilis\'e de l'instance de la variable dont on souhaite conna\^itre la taille. Cet argument est utilis\'e pour les variables commen\c{c}ant par "\textit{Model.CrossSection}",
     
-    "\textit{Model.Graph}","\textit{Model.Weir}","\textit{Model.LateralWeir}","\textit{Model.Boundary}","\textit{Model.StoArea}" et 
+    "\textit{Model.Graph}", "\textit{Model.Weir}",
+      "\textit{Model.LateralWeir}", "\textit{Model.Boundary}",
+      "\textit{Model.StoArea}", "\textit{Model.Junction}",
+      "\textit{Model.Tracer.Constant}",
+      "\textit{Model.Tracer.Sources}", "\textit{Model.Tracer.BoundaryCond}"
+      et "\textit{Model.Tracer.Graph}".
     
-    "\textit{Model.Junction}".
-    
-    Pour les autres variables, cet indice est ignoré car il n'a pas d'utilité.
+    Pour les autres variables, cet indice est ignor\'e car il n'a pas d'utilit\'e.
  \end{itemize}
  
  \vspace{0.5cm}
@@ -1551,21 +1842,21 @@ Synthèse
 
   \begin{itemize}
   
-     \item \textit{taille1} : valeur maximale du 1er indice pour accéder à la variable;
+     \item \textit{taille1} : valeur maximale du 1er indice pour acc\'eder \`a la variable;
      \vspace{0.5cm}
-     \item \textit{taille2} : valeur maximale du 2ème indice pour accéder à la variable;  
+     \item \textit{taille2} : valeur maximale du 2\`eme indice pour acc\'eder \`a la variable;  
      \vspace{0.5cm}
-     \item \textit{taille3} : valeur maximale du 3ème indice pour accéder à la variable;  
+     \item \textit{taille3} : valeur maximale du 3\`eme indice pour acc\'eder \`a la variable;  
      \vspace{0.5cm}
   \end{itemize}
   
   \vspace{0.5cm}
   
-  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
 \subsubsection{Obtenir une description d'une erreur}
 
- Cette fonction permet de récupérer le message d'erreur correspondant à une erreur qui s'est produite lors de l'appel précédent d'une fonction de l'API.
+ Cette fonction permet de r\'ecup\'erer le message d'erreur correspondant \`a une erreur qui s'est produite lors de l'appel pr\'ec\'edent d'une fonction de l'API.
  
  \vspace{0.5cm}
  
@@ -1595,13 +1886,13 @@ Synthèse
     
  \vspace{0.5cm}
 
- L'argument en entrée est :
+ L'argument en entr\'ee est :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     
  \end{itemize}
  
@@ -1613,17 +1904,17 @@ Synthèse
 
   \begin{itemize}
   
-     \item \textit{Message} : le message décrivant l'erreur apparue lors de l'exécution de la fonction de l'API appelée précédemment. La longueur maximale du message est de 256 caractères. En C, cette variable doit être désallouée par l'utilisateur de l'API.
+     \item \textit{Message} : le message d\'ecrivant l'erreur apparue lors de l'ex\'ecution de la fonction de l'API appel\'ee pr\'ec\'edemment. La longueur maximale du message est de 256 caract\`eres. En C, cette variable doit \^etre d\'esallou\'ee par l'utilisateur de l'API.
     
   \end{itemize}
 
  \vspace{0.5cm}
  
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsubsection{Récupérer la version du code de calcul}
+\subsubsection{R\'ecup\'erer la version du code de calcul}
 
- Cette fonction utilitaire permet de récupérer simplement la version du code de calcul \texttt{MASCARET}.
+ Cette fonction utilitaire permet de r\'ecup\'erer simplement la version du code de calcul \texttt{MASCARET}.
  
  \vspace{0.5cm}
  
@@ -1653,7 +1944,7 @@ Synthèse
     
  \vspace{0.5cm}
  
- La fonction n'a pas d'argument en entrée.
+ La fonction n'a pas d'argument en entr\'ee.
  
  \vspace{0.5cm}
  
@@ -1663,25 +1954,25 @@ Synthèse
 
   \begin{itemize}
   
-     \item \textit{Majeur} : numéro de la version majeure de \texttt{MASCARET}. Exemple, pour la version 7.1.2 de \texttt{MASCARET}, la valeur retournée est 7;
+     \item \textit{Majeur} : num\'ero de la version majeure de \texttt{MASCARET}. Exemple, pour la version 7.1.2 de \texttt{MASCARET}, la valeur retourn\'ee est 7;
      
      \vspace{0.5cm}
      
-     \item \textit{Mineur} : numéro de la version mineure de \texttt{MASCARET.} Exemple, pour la version 7.1.2 de \texttt{MASCARET}, la valeur retournée est 1;
+     \item \textit{Mineur} : num\'ero de la version mineure de \texttt{MASCARET.} Exemple, pour la version 7.1.2 de \texttt{MASCARET}, la valeur retourn\'ee est 1;
      
      \vspace{0.5cm}
      
-     \item \textit{Micro} : numéro de la version micro de \texttt{MASCARET.} Exemple, pour la version 7.1.2 de \texttt{MASCARET}, la valeur retournée est 2;
+     \item \textit{Micro} : num\'ero de la version micro de \texttt{MASCARET.} Exemple, pour la version 7.1.2 de \texttt{MASCARET}, la valeur retourn\'ee est 2;
     
   \end{itemize}
 
  \vspace{0.5cm}
 
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsubsection{Récupérer des informations sur les conditions aux limites}
+\subsubsection{R\'ecup\'erer des informations sur les conditions aux limites}
 
- Ces fonctions permettent de récupérer le nombre de conditions aux limites, ainsi que leur nom.
+ Ces fonctions permettent de r\'ecup\'erer le nombre de conditions aux limites, ainsi que leur nom.
  
  \vspace{0.5cm}
  
@@ -1733,17 +2024,17 @@ Synthèse
     
  \vspace{0.5cm}
  
-  Les arguments en entrée sont :
+  Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     
     \vspace{0.5cm}
     
-    \item \textit{NumCl} : numéro de la condition limite dont on souhaite connaître le nom, ce numéro doit être compris entre 1 et NbCL
+    \item \textit{NumCl} : num\'ero de la condition limite dont on souhaite conna\^itre le nom, ce num\'ero doit \^etre compris entre 1 et NbCL
     
  \end{itemize}
  
@@ -1755,27 +2046,27 @@ Synthèse
 
   \begin{itemize}
   
-     \item \textit{NbCL} : nombre de conditions aux limites dans le modèle;
+     \item \textit{NbCL} : nombre de conditions aux limites dans le mod\`ele;
      \vspace{0.5cm}
-     \item \textit{NomCL} : nom de la condition à la limite. En C, cette variable doit être désallouée par l'utilisateur de l'API;  
+     \item \textit{NomCL} : nom de la condition \`a la limite. En C, cette variable doit \^etre d\'esallou\'ee par l'utilisateur de l'API;  
      \vspace{0.5cm}
-     \item \textit{NumLoi} : numéro de la loi dans le modèle correspondant à la condition limite demandée.  
+     \item \textit{NumLoi} : num\'ero de la loi dans le mod\`ele correspondant \`a la condition limite demand\'ee.  
      \vspace{0.5cm}
   \end{itemize}
   
   \vspace{0.5cm}
   
-  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+  La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
 \subsection{Fonctions utilitaires XML}
 
-\subsubsection{Exporter un modèle ou un état dans un fichier XML}
+\subsubsection{Exporter un mod\`ele ou un \'etat dans un fichier XML}
 
- Cette fonction permet d'exporter dans un fichier XML, le modèle ou l'état d'une instance de \texttt{MASCARET}.
+ Cette fonction permet d'exporter dans un fichier XML, le mod\`ele ou l'\'etat d'une instance de \texttt{MASCARET}.
  
  \vspace{0.5cm}
  
- Avant d'utiliser cette fonction, il est nécessaire d'avoir initialisé une instance d'un modèle \texttt{MASCARET}, c'est-à-dire d'avoir fait appel à la fonction décrite dans le paragraphe (\ref{Init}). Si l'on souhaite exporter l'état, il faut l'avoir initialisé.
+ Avant d'utiliser cette fonction, il est n\'ecessaire d'avoir initialis\'e une instance d'un mod\`ele \texttt{MASCARET}, c'est-\`a-dire d'avoir fait appel \`a la fonction d\'ecrite dans le paragraphe (\ref{Init}). Si l'on souhaite exporter l'\'etat, il faut l'avoir initialis\'e.
  
  \vspace{0.5cm}
  
@@ -1813,17 +2104,17 @@ Synthèse
     
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     
     \vspace{0.5cm}
     
-    \item \textit{NomFichier} : nom du fichier XML qui sera créé. La taille de cette chaîne ne doit pas dépasser 255 caractères (sans compter le caractère de fin de chaîne en langage C);
+    \item \textit{NomFichier} : nom du fichier XML qui sera cr\'e\'e. La taille de cette cha\^ine ne doit pas d\'epasser 255 caract\`eres (sans compter le caract\`ere de fin de cha\^ine en langage C);
     
     \vspace{0.5cm}
     
@@ -1831,17 +2122,17 @@ Synthèse
     
     \vspace{0.5cm}
     
-    \item \textit{exportModele} : si vrai (valeur 1), exportation du modèle, sinon de l'état.
+    \item \textit{exportModele} : si vrai (valeur 1), exportation du mod\`ele, sinon de l'\'etat.
     
  \end{itemize}
  
  \vspace{0.5cm}
  
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
-\subsubsection{Ecrire l'en-tête d'un fichier XML}
+\subsubsection{Ecrire l'en-t\^ete d'un fichier XML}
 
- Cette fonction doit être utilisée quand on souhaite créer un fichier XML contenant une liste spécifique de variables. Cette fonction permet d'écrire l'en-tête d'un fichier XML et une balise ouvrante au choix de l'utilisateur. On doit utiliser cette fonction avant d'utiliser la fonction qui permet d'écrire une variable spécifique ("\textit{EXPORT\_VAR\_XML\_MASCARET}").
+ Cette fonction doit \^etre utilis\'ee quand on souhaite cr\'eer un fichier XML contenant une liste sp\'ecifique de variables. Cette fonction permet d'\'ecrire l'en-t\^ete d'un fichier XML et une balise ouvrante au choix de l'utilisateur. On doit utiliser cette fonction avant d'utiliser la fonction qui permet d'\'ecrire une variable sp\'ecifique ("\textit{EXPORT\_VAR\_XML\_MASCARET}").
  
  \vspace{0.5cm}
  
@@ -1879,21 +2170,21 @@ Synthèse
     
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     
     \vspace{0.5cm}
     
-    \item \textit{NomFichier} : nom du fichier XML qui sera créé. La taille de cette chaîne ne doit pas dépasser 255 caractères (sans compter le caractère de fin de chaîne en langage C);
+    \item \textit{NomFichier} : nom du fichier XML qui sera cr\'e\'e. La taille de cette cha\^ine ne doit pas d\'epasser 255 caract\`eres (sans compter le caract\`ere de fin de cha\^ine en langage C);
     
     \vspace{0.5cm}
     
-    \item \textit{uniteLogique} : unité logique utilisé par le fichier XML, elle doit être strictement supérieure à 36;
+    \item \textit{uniteLogique} : unit\'e logique utilis\'e par le fichier XML, elle doit \^etre strictement sup\'erieure \`a 36;
     
     \vspace{0.5cm}
     
@@ -1903,11 +2194,11 @@ Synthèse
  
  \vspace{0.5cm}
  
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
 \subsubsection{Ecrire une variable dans un fichier XML}
 
- Cette fonction doit être utilisée à la suite de la fonction d'écriture de l'en-tête de fichier XML et permet d'écrire une variable spécifique de \texttt{MASCARET} dans un fichier XML. Cette fonction peut être appelée plusieurs fois successivement.
+ Cette fonction doit \^etre utilis\'ee \`a la suite de la fonction d'\'ecriture de l'en-t\^ete de fichier XML et permet d'\'ecrire une variable sp\'ecifique de \texttt{MASCARET} dans un fichier XML. Cette fonction peut \^etre appel\'ee plusieurs fois successivement.
  
  \vspace{0.5cm}
  
@@ -1945,21 +2236,21 @@ Synthèse
     
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     
     \vspace{0.5cm}
     
-    \item \textit{uniteLogique} : unité logique utilisé par le fichier XML, elle doit être égale à la valeur utilisée lors de l'appel à la fonction "\textit{OUVERTURE\_BALISE\_XML\_MASCARET}";
+    \item \textit{uniteLogique} : unit\'e logique utilis\'e par le fichier XML, elle doit \^etre \'egale \`a la valeur utilis\'ee lors de l'appel \`a la fonction "\textit{OUVERTURE\_BALISE\_XML\_MASCARET}";
     
     \vspace{0.5cm}
     
-    \item \textit{nomVar} : nom de la variable (notation pointée) à exporter dans le fichier XML. La liste des variables est retournée par "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette chaîne ne doit pas dépasser 40 caractères (sans compter le caractère de fin de chaîne en langage C);
+    \item \textit{nomVar} : nom de la variable (notation point\'ee) \`a exporter dans le fichier XML. La liste des variables est retourn\'ee par "\textit{GET\_DESC\_VAR\_MASCARET}". La taille de cette cha\^ine ne doit pas d\'epasser 40 caract\`eres (sans compter le caract\`ere de fin de cha\^ine en langage C);
     
     \vspace{0.5cm}
     
@@ -1969,11 +2260,11 @@ Synthèse
  
  \vspace{0.5cm}
  
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
 \subsubsection{Fermeture du fichier XML}
 
- Cette fonction doit être utilisée à la suite de la fonction d'écriture de l'en-tête de fichier XML et des appels à la fonction d'écriture d'une variable en XML. Elle ferme la balise et le fichier XML.
+ Cette fonction doit \^etre utilis\'ee \`a la suite de la fonction d'\'ecriture de l'en-t\^ete de fichier XML et des appels \`a la fonction d'\'ecriture d'une variable en XML. Elle ferme la balise et le fichier XML.
  
  \vspace{0.5cm}
  
@@ -2009,31 +2300,31 @@ Synthèse
     
  \vspace{0.5cm}
  
- Les arguments en entrée sont :
+ Les arguments en entr\'ee sont :
  
  \vspace{0.5cm}
  
  \begin{itemize}
  
-    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourné par "\textit{CREATE\_MASCARET}";
+    \item \textit{Identifiant} : identifiant de l'instance \texttt{MASCARET} retourn\'e par "\textit{CREATE\_MASCARET}";
     
     \vspace{0.5cm}
     
-    \item \textit{uniteLogique} : unité logique utilisé par le fichier XML, elle doit être égale à la valeur utilisée lors de l'appel à la fonction "\textit{OUVERTURE\_BALISE\_XML\_MASCARET}";
+    \item \textit{uniteLogique} : unit\'e logique utilis\'e par le fichier XML, elle doit \^etre \'egale \`a la valeur utilis\'ee lors de l'appel \`a la fonction "\textit{OUVERTURE\_BALISE\_XML\_MASCARET}";
     
     \vspace{0.5cm}
     
-    \item \textit{balise} : balise racine du fichier XML à fermer. Elle doit être identique à celle utilisée pour l'ouverture ("\textit{OUVERTURE\_BALISE\_XML\_MASCARET}");
+    \item \textit{balise} : balise racine du fichier XML \`a fermer. Elle doit \^etre identique \`a celle utilis\'ee pour l'ouverture ("\textit{OUVERTURE\_BALISE\_XML\_MASCARET}");
     
  \end{itemize}
  
  \vspace{0.5cm}
  
- La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est déroulée correctement (valeur 0). Pour toute valeur différente de 0, il y a eu un problème pendant l'exécution. Pour avoir plus de détails concernant l'erreur, il faut faire appel à la fonction "\textit{GET\_ERREUR\_MASCARET}".
+ La valeur de retour de la fonction C ou de l'argument Fortran \textit{Erreur} est identique et indique si la fonction s'est d\'eroul\'ee correctement (valeur 0). Pour toute valeur diff\'erente de 0, il y a eu un probl\`eme pendant l'ex\'ecution. Pour avoir plus de d\'etails concernant l'erreur, il faut faire appel \`a la fonction "\textit{GET\_ERREUR\_MASCARET}".
 
 \section{Liste des variables}
 
-\subsection{Variables du modèle}
+\subsection{Variables du mod\`ele}
 
 \begin{landscape}
 \begin{table}[ht]
@@ -2389,9 +2680,269 @@ Synthèse
 \end{tabular} 
 \end{center}
 \end{table}
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+
+\hline Model.TracerOn & Tracer activation & BOOL & 0 \\
+\hline Model.Tracer.Number & Number of constituants & INT & 0 \\
+\hline Model.Tracer.CouplingFreq & Frequency of coupling between hydro and tracer & INT & 0 \\
+\hline Model.Tracer.DT & Time step (s) for the Tracer module (convection/diffusion equations) & DOUBLE & 0 \\
+\hline Model.Tracer.ID & ID number of the water quality module & INT & 0 \\
+\hline Model.Tracer.WaterQualMod & Name of the water quality model & STRING & 0 \\
+\hline Model.Tracer.IniConcFromFile & Presence of initial concentrations for Tracer & BOOL & 0 \\
+\hline Model.Tracer.TracerResultFormat & Format of the output result file for Tracer & INT & 0 \\
+\hline Model.Tracer.Var2Save & Variables to save as results & TABBOOL & 1 \\
+\hline Model.Tracer.printListing & Print the variable in the listing file of Tracer & BOOL & 0 \\
+\hline Model.Tracer.printIniConc & Print the initial concentration in the listing file of Tracer & BOOL & 0 \\
+\hline Model.Tracer.globalResults & Print the global results & BOOL & 0 \\
+\hline Model.File.Tracer.Listing.Unit & Logical unit number ListingTracer & INT & 0 \\
+\hline Model.File.Tracer.Listing.Name & Name of the file ListingTracer & STRING & 0 \\
+\hline Model.File.Tracer.Result.Unit & Logical unit number ResultTracer & INT & 0 \\
+\hline Model.File.Tracer.Result.Name & Name of the file ResultTracer & STRING & 0 \\
+\hline Model.File.Tracer.IniConc.Unit & Logical unit number ConcIniTracer & INT & 0 \\
+\hline Model.File.Tracer.IniConc.Name & Name of the file ConcIniTracer
+& STRING & 0 \\
+\hline Model.Tracer.ParPhy.ParQual\_Eau & Physical parameters of the water quality module & TABDOUBLE & 1 \\
+
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+
+\hline Model.Tracer.ParPhy.O2.K1 & Water Quality O2:  Degradation kinetics constant for organic load & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.O2.K4 & Water Quality O2: Kinetic constant of nitrification & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.O2.BEN & Water Quality O2: Benthic demand & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.O2.PHOTO & Water Quality O2: Photosynthesis & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.O2.RESP & Water Quality O2: Plant respiration & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.O2.K2 & Water Quality O2: Re-aeration coefficient & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.O2.FORMK2 & Water Quality O2: K2 calculation formula & INT & 0 \\
+\hline Model.Tracer.ParPhy.O2.CS & Water Quality O2: Oxygen saturation concentration of the water & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.O2.FORMCS & Water Quality O2: Correction coefficient of formulas with temperature & INT & 0 \\
+\hline Model.Tracer.ParPhy.O2.TEMP & Water Quality O2: Temperature & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.O2.RS & Water Quality O2: Re-aeration coefficient at weirs & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.O2.FORMRS & Water Quality O2: RS calculation formula & INT & 0 \\
+\hline Model.Tracer.ParPhy.O2.NBSEUI & Water Quality O2: Number of weirs & INT & 0 \\
+\hline Model.Tracer.ParPhy.O2.ARS & Water Quality O2: Coefficient a of formulas for calculating R & TABDOUBLE & 1 \\
+\hline Model.Tracer.ParPhy.O2.BRS & Water Quality O2: Coefficient b of formulas for calculating R & TABDOUBLE & 1 \\
+\hline Model.Tracer.ParPhy.O2.NUMSEUI & Water Quality O2: Index of weir & TABINT & 1 \\
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+
+\hline Model.Tracer.ParPhy.BIOMASS.WPOR & Water Quality BIOMASS: Sedimentation velocity of organic phosphorus & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.WNOR & Water Quality BIOMASS: Sedimentation velocity of organic nitrogen & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.CMAX & Water Quality BIOMASS: Maximum algal growth rate at 20 degrees Celsius & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.PS & Water Quality BIOMASS: Secchi depth & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.KPE & Water Quality BIOMASS: Radiation extinction coefficient without phytoplankton & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.BETA & Water Quality BIOMASS: Vegetable turbidity coefficient & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.IK & Water Quality BIOMASS: Calibration parameter of the Smith formula & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.KP & Water Quality BIOMASS: Phosphate half-saturation constant & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.KN & Water Quality BIOMASS: Half-saturation constant of nitrogen & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.ALPHA1 & Water Quality BIOMASS: coefficient no. 1 for the toxicity of water for algae & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.ALPHA2 & Water Quality BIOMASS: coefficient no. 2 for the toxicity of water for algae & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.RP & Water Quality BIOMASS: Respiration rate of algal biomass at 20 degrees Celsius & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.FP & Water Quality BIOMASS: Proportion of phosphorus in phytoplankton cells & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.DTP & Water Quality BIOMASS: Percentage of direct phosphorus assimilated into dead phytoplankton & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.K1 & Water Quality BIOMASS: Rate of transformation from POR to PO4 & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.FN & Water Quality BIOMASS: Proportion of nitrogen in phytoplankton cells & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.DTN & Water Quality BIOMASS: Percentage of direct nitrogen assimilated into dead phytoplankton & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.K2 & Water Quality BIOMASS: Conversion rate from NOR to NO3 & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.M1 & Water Quality BIOMASS: Coefficient no. 1 of algal mortality at 20 degrees Celsius & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.BIOMASS.M2 & Water Quality BIOMASS: Coefficient no. 2 of algal mortality at 20 degrees Celsius C & DOUBLE & 0 \\
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+
+\hline Model.Tracer.ParPhy.EUTRO.WPOR & Water Quality EUTRO: Sedimentation velocity of organic phosphorus & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.WNOR & Water Quality EUTRO: Sedimentation velocity of organic nitrogen & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.CMAX & Water Quality EUTRO: Maximum algal growth rate at 20 degrees Celsius & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.PS & Water Quality EUTRO: Secchi depth & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.KPE & Water Quality EUTRO: Radiation extinction coefficient without phytoplankton & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.BETA & Water Quality EUTRO: Vegetable turbidity coefficient & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.IK & Water Quality EUTRO: Calibration parameter of the Smith formula & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.KP & Water Quality EUTRO: Phosphate half-saturation constant & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.KN & Water Quality EUTRO: Half-saturation constant of nitrogen & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.ALPHA1 & Water Quality EUTRO: Coefficient no. 1 of water toxicity for algae & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.ALPHA2 & Water Quality EUTRO: Coefficient no. 2 of water toxicity for algae & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.RP & Water Quality EUTRO: Respiration rate of algal biomass at 20 degrees Celsius & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.FP & Water Quality EUTRO: Proportion of phosphorus in phytoplankton cells & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.DTP & Water Quality EUTRO: Percentage of direct phosphorus assimilated into dead phytoplankton & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.K320 & Water Quality EUTRO: Rate of transformation from POR to PO4 & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.FN & Water Quality EUTRO: Proportion of nitrogen in phytoplankton cells & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.DTN & Water Quality EUTRO: Percentage of direct nitrogen assimilated into dead phytoplankton & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.K620 & Water Quality EUTRO: Conversion rate from NOR to NO3 & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.M1 & Water Quality EUTRO: Coefficient no. 1 of mortality algal at 20 degrees Celsius & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.M2 & Water Quality EUTRO: Coefficient no. 2 of mortality algal at 20 degrees Celsius & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.WLOR & Water Quality EUTRO: Sedimentation velocity of organic load & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.K120 & Water Quality EUTRO: Kinetics of degradation of the organic charge & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.K520 & Water Quality EUTRO: Kinetics of nitrification & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.F & Water Quality EUTRO: Amount of O2 produced by photosynthesis & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.N & Water Quality EUTRO: Amount of O2 consumed by nitrification  & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.BEN & Water Quality EUTRO: Benthic demand at 20 degrees Celsius & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.K2 & Water Quality EUTRO: Re-aeration coefficient & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.FORMK2 & Water Quality EUTRO: K2 calculation formula & INT & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.CS & Water Quality EUTRO: Oxygen saturation concentration of the water & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.FORMCS & Water Quality EUTRO: Correction coefficient of formulas with temperature & INT & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.RS & Water Quality EUTRO: Coefficient of re-aeration at weirs & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.FORMRS & Water Quality EUTRO: RS calculation formula & INT & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.NBSEUI & Water Quality EUTRO: Number of weirs & INT & 0 \\
+\hline Model.Tracer.ParPhy.EUTRO.ARS & Water Quality EUTRO: Coefficient a of formulas for calculating R & TABDOUBLE & 1 \\
+\hline Model.Tracer.ParPhy.EUTRO.BRS & Water Quality EUTRO: Coefficient b of formulas for calculating R & TABDOUBLE & 1 \\
+\hline Model.Tracer.ParPhy.EUTRO.NUMSEUI & Water Quality EUTRO: Weir index & TABINT & 1 \\
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+
+\hline Model.Tracer.ParPhy.MICROPOL.ERO & Water Quality MICROPOL: Erosion rate & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.MICROPOL.TAUS & Water Quality MICROPOL: Critical stress of resuspension & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.MICROPOL.TAUR & Water Quality MICROPOL: Critical stress of sedimentation & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.MICROPOL.VITCHU & Water Quality MICROPOL: Fall velocity of suspended solids & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.MICROPOL.LAMBD & Water Quality MICROPOL: Exponential decay constant & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.MICROPOL.KD & Water Quality MICROPOL: Distribution coefficient & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.MICROPOL.KDESORP & Water Quality MICROPOL: Kinetic constant of desorption & DOUBLE & 0 \\
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+
+\hline Model.Tracer.ParPhy.THERMIC.RO & Water Quality THERMIC: Density of water & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.THERMIC.CPE & Water Quality THERMIC: Heat capacity of water & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.THERMIC.CPA & Water Quality THERMIC: Heat capacity of air & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.THERMIC.COEF\_A & Water Quality THERMIC: Coefficient A of the aeration formula A+UB & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.THERMIC.COEF\_B & Water Quality THERMIC: Coefficient B of the aeration formula A+UB & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.THERMIC.COEF\_K & Water Quality THERMIC: Representative coefficient of cloud cover & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.THERMIC.EMA & Water Quality THERMIC: Calibration coefficient of atmospheric radiation & DOUBLE & 0 \\
+\hline Model.Tracer.ParPhy.THERMIC.EME & Water Quality THERMIC: Calibration coefficient of the radiation of the water surface & DOUBLE & 0 \\
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+
+\hline Model.Tracer.Weather.Name & Names of the variables for the weather & STRING & 0 \\
+\hline Model.Tracer.Weather.Time & Time instance of weather variables & TABDOUBLE & 1 \\
+\hline Model.Tracer.Weather.Temperature & Temperature & TABDOUBLE & 1 \\
+\hline Model.Tracer.Weather.I0 & I0 & TABDOUBLE & 1 \\
+\hline Model.Tracer.Weather.AirTemp & Air temperature & TABDOUBLE & 1 \\
+\hline Model.Tracer.Weather.AirPress & Vapour tension & TABDOUBLE & 1 \\
+\hline Model.Tracer.Weather.WindSpeed & Wind speed & TABDOUBLE & 1 \\
+\hline Model.Tracer.Weather.Nebulosity & Nebulosity & TABDOUBLE & 1 \\
+\hline Model.Tracer.Weather.Radiation & Radiation & TABDOUBLE & 1 \\
+\hline Model.Tracer.Weather.AtmPress & Atmospheric pressure & TABDOUBLE & 1 \\
+
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+
+\hline Model.Tracer.NodeTrac.NB\_CHILD & The number of childs for each node of the tree (hydraulic system) & TABINT & 1 \\
+\hline Model.Tracer.NodeTrac.NB\_PARENT & The number of parents for each node of the tree (hydraulic system) & TABINT & 1 \\
+\hline Model.Tracer.NodeTrac.CHILD & List of childs for each node of the tree (hydraulic system) & TABINT & 2 \\
+\hline Model.Tracer.NodeTrac.PARENT & List of parents for each node of the tree (hydraulic system) & TABINT & 2 \\
+
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+\hline Model.Tracer.Constant.Convection & (Logical) True if convection has to be done & BOOL & 0 \\
+\hline Model.Tracer.Constant.ConvectionScheme & Numerical scheme to use for the convection part & INT & 0 \\
+\hline Model.Tracer.Constant.FVorder & Order of the finite volume scheme & INT & 0 \\
+\hline Model.Tracer.Constant.SlopeLimValue & Slope limiter value for the finite volume scheme & DOUBLE & 0 \\
+\hline Model.Tracer.Constant.SlopeLimiter & (Logical) True if the slope limiter of FV has to be done & BOOL & 0 \\
+\hline Model.Tracer.Constant.Diffusion & (Logical) True if the diffusion part has to be done & BOOL & 0 \\
+\hline Model.Tracer.Constant.Disp & Disp option (not used) & INT & 0 \\
+\hline Model.Tracer.Constant.MultiCoefDiff & Multiplicative coefficient of the diffusion part & DOUBLE & 0 \\
+\hline Model.Tracer.Constant.AddCoefDiff & Additive coefficient of the
+diffusion part & DOUBLE & 0 \\
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+\hline Model.Tracer.Sources.Name & Name of the source for the constituant & STRING & 0 \\
+\hline Model.Tracer.Sources.Type & Type of the source for the constituant & INT & 0 \\
+\hline Model.Tracer.Sources.ReachNumber & Number of the reach for the source & INT & 0 \\
+\hline Model.Tracer.Sources.RelAbscissa & Relative abscissa for the source position (m) & DOUBLE & 0 \\
+\hline Model.Tracer.Sources.Length & Length of the source (m) & DOUBLE & 0 \\
+\hline Model.Tracer.Sources.UpStreamNode & Number of the upstream node for the source & INT & 0 \\
+\hline Model.Tracer.Sources.DownStreamNode & Number of the downstream node for the source & INT & 0 \\
+\hline Model.Tracer.Sources.GraphNumber & Number of the graph for the source of constituant & INT & 0 \\
+\hline Model.Tracer.Sources.Source & Source of the constituan & TABDOUBLE & 1 \\
+\hline Model.Tracer.Sources.withInflow & Logical for the superposition with a hydraulic inflow & BOOL & 0 \\
+\hline Model.Tracer.Sources.InflowName & Name of the hydraulic inflow
+& INT & 0 \\
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+\hline Model.Tracer.BoundaryCondition.Type & Type of BC (1:Neumann ; 2:Dirichlet & INT & 0 \\
+\hline Model.Tracer.BoundaryCondition.Number & Number of the graph associated with the BC & INT & 0 \\
+\hline Model.Tracer.BoundaryCondition.Concentration & Concentration values for the BC & TABDOUBLE & 1 \\
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+\hline Model.Tracer.Graph.Name & Name of the graph & STRING & 0 \\
+\hline Model.Tracer.Graph.Tim & Time values of the graph & TABDOUBLE & 1 \\
+\hline Model.Tracer.Graph.Concentration & Concentration values of the graph & TABDOUBLE & 2 \\
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
+
+
+
+
+
 \end{landscape}
 
-\subsection{Variables de l'état}
+\subsection{Variables de l'\'etat}
 
 \begin{landscape}
 \begin{table}[ht]
@@ -2546,8 +3097,31 @@ Synthèse
 \end{tabular} 
 \end{center}
 \end{table}
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+
+\hline  State.Tracer.Concentration & Concentration of the constituant & TABDOUBLE & 2 \\
+\hline  State.Tracer.Q & Total discharge & TABDOUBLE & 1 \\
+\hline  State.Tracer.WetArea & Wet area & TABDOUBLE & 1 \\
+\hline  State.Tracer.Width & Main channel width & TABDOUBLE & 1 \\
+\hline  State.Tracer.Qprior & Prior values of the total discharge & TABDOUBLE & 1 \\
+\hline  State.Tracer.WetAreaPrior & Prior values of the wet area & TABDOUBLE & 1 \\
+\hline  State.Tracer.WidthPrior & Prior values of the hydraulic width & TABDOUBLE & 1 \\
+\hline  State.Tracer.CourantNumber & Courant number & TABDOUBLE & 1 \\
+\hline  State.Tracer.Mass & Mass of the constituant & TABDOUBLE & 2 \\
+\hline  State.Tracer.MassFlux & Flux of mass & TABDOUBLE & 2 \\
+\hline  State.Tracer.InMass & Incoming mass values & TABDOUBLE & 2 \\
+\hline  State.Tracer.OutMass & Outcoming mass values & TABDOUBLE & 2 \\
+\hline  State.Tracer.PtMass & Local mass value & TABDOUBLE & 2 \\
+
+\hline 
+\end{tabular} 
+\end{center}
+\end{table}
 \end{landscape}
 
+  
 \section{Fichiers d'inclusions}
 
 \label{les includes}
@@ -2562,22 +3136,22 @@ Synthèse
 
 \section{Conclusion}
 
-L'API permet un nouveau type d'usage de \texttt{MASCARET} tourné vers le calcul intensif et la simulation fine. A moyen terme, l'API devrait devenir la seule façon d'utiliser le code de calcul.
+L'API permet un nouveau type d'usage de \texttt{MASCARET} tourn\'e vers le calcul intensif et la simulation fine. A moyen terme, l'API devrait devenir la seule fa\c{c}on d'utiliser le code de calcul.
 
 \vspace{0.5cm}
 
-En attendant un certain nombre d'évolutions sont possibles et souhaitées :
+En attendant un certain nombre d'\'evolutions sont possibles et souhait\'ees :
 
 \vspace{0.5cm}
 
 \begin{itemize}
-   \item ajout de nouvelles fonctions comme la possibilité d'importation de flux XML;
+   \item ajout de nouvelles fonctions comme la possibilit\'e d'importation de flux XML;
    \vspace{0.5cm}
    \item rendre modifiable la taille de certaines variables;
    \vspace{0.5cm}
    \item faciliter la consultation d'un tableau complet;
    \vspace{0.5cm}
-   \item ajouter le module de qualité d'eau;
+   \item ajouter le module de qualit\'e d'eau;
    \vspace{0.5cm}
    \item etc.
 \end{itemize}

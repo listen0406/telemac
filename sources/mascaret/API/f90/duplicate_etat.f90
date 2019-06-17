@@ -308,8 +308,89 @@
        return
     endif
 
-	! dupliquer rezomat_t
-	Dest%MatriceRezo%SOLV  = Source%MatriceRezo%SOLV
+    ! dupliquer Tracer
+
+    ! FIN dupliquer Tracer
+    err = dupliqueR2(Source%Tracer%Ctraceur, Dest%Tracer%Ctraceur)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR1(Source%Tracer%QT, Dest%Tracer%QT)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR1(Source%Tracer%ST, Dest%Tracer%ST)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR1(Source%Tracer%BT, Dest%Tracer%BT)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR1(Source%Tracer%QT_ANT, Dest%Tracer%QT_ANT)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR1(Source%Tracer%ST_ANT, Dest%Tracer%ST_ANT)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR1(Source%Tracer%BT_ANT, Dest%Tracer%BT_ANT)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR1(Source%Tracer%NbCourant, Dest%Tracer%NbCourant)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR2(Source%Tracer%MASS, Dest%Tracer%MASS)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR2(Source%Tracer%FLUMAS, Dest%Tracer%FLUMAS)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR2(Source%Tracer%FLUENT, Dest%Tracer%FLUENT)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR2(Source%Tracer%FLUSOR, Dest%Tracer%FLUSOR)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    err = dupliqueR2(Source%Tracer%FLUSRC, Dest%Tracer%FLUSRC)
+    if (err /= 0) then
+       DUPLICATE_ETAT = 1
+       return
+    endif
+    
+    ! dupliquer rezomat_t
+    Dest%MatriceRezo%SOLV  = Source%MatriceRezo%SOLV
     Dest%MatriceRezo%N  = Source%MatriceRezo%N
     Dest%MatriceRezo%NNZ  = Source%MatriceRezo%NNZ
     Dest%MatriceRezo%NN  = Source%MatriceRezo%NN

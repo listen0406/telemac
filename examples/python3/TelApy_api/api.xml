@@ -53,5 +53,10 @@
 	    target="test1_mascaret.py"
       title="Mascaret api run of Test1"
    />
+   <action xref="vnv_mascaret_tracer"
+      do="python3 test_mascaret_tracer.py" code="exec"
+	    target="test_mascaret_tracer.py"
+      title="Mascaret api run of Test_Tracer"
+   />
 
  </validation>

@@ -41,6 +41,8 @@
     integer                                      :: errTabVar, errTabDescVar ! indicateurs d'erreurs lors des allocations
     integer                                      :: i
 
+    character(len=4)                             :: istring
+    
     Erreur = 0
 
     if (.not. tabNomVarInitialise) then
@@ -56,7 +58,8 @@
         if (NB_VAR_MASCARET/=i) then
             Erreur = 2
             MsgErreur = 'GET_DESC_VAR_MASCARET - NB_VAR_MASCARET n''est pas correct'
-            ptrMsgsErreurs(Identifiant) = 'GET_DESC_VAR_MASCARET - NB_VAR_MASCARET n''est pas correct'
+            write(istring,'(i4)') i
+            ptrMsgsErreurs(Identifiant) = 'GET_DESC_VAR_MASCARET - NB_VAR_MASCARET n''est pas '//istring
             return
         endif
         tabNomVarInitialise = .true.
@@ -66,6 +69,7 @@
     do i=1, NB_VAR_MASCARET
         TabNom(i) = tabNomVar(i)
         TabDesc(i) = tabDescriptionVar(i)
+!AP        write(0,*) i,'  ',trim(TabNom(i)),'  ',trim(tabDescriptionVar(i))
     enddo
 
   end subroutine GET_DESC_VAR_MASCARET

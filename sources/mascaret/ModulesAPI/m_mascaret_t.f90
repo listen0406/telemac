@@ -112,7 +112,6 @@ contains
       else if (INDEX(NomVar,'State.') > 0) then
              GET_TAILLE_VAR_MASC = GET_TAILLE_VAR_ETAT_MASCARET(Instance%EtatMascaret,&
                                                NomVar, taille1, taille2, taille3, MessageErreur)
-
       else
          GET_TAILLE_VAR_MASC = 1
          taille1                 = -1

@@ -70,10 +70,11 @@
    // Initialise l'etat courant d'une instance de Mascaret a partir d'un etat prealablement sauvegarde par SAVE_ETAT_MASCARET
    // Supprime la sauvegarde de l'etat.
    //.................................................................................................................................
-   EXTC int C_SET_ETAT_MASCARET(int Identifiant, int IdentifiantEtat);
+   EXTC int C_SET_ETAT_MASCARET(int Identifiant, int IdentifiantEtat, int AndDelete);
    // Arguments en entree :
    //      Identifiant     :  Identifiant de l'instance de Mascaret dont l'etat va etre modifie
    //      IdentifiantEtat :  Identifiant de l'etat Mascaret sauvegarde par SAVE_ETAT_MASCARET
+   //      AndDelete       :  Efface (si !=0) ou non (si =0) l'etat sauvegarde apres restauration
 
    //.................................................................................................................................
    // Desallocation de tous les etats sauvegardes concernant un identifiant Mascaret
@@ -121,6 +122,42 @@
    //      Q           : Tableau des debits de la ligne d'eau initiale
    //      Z           : Tableau des cotes de la ligne d'eau initiale
    //      Taille      : Taille des 2 tableaux Q et Z
+
+   //.................................................................................................................................
+   // Renvoie la ligne d'eau (debit, cote) du modele a l'instant courant
+   // .................................................................................................................................
+   EXTC int C_GET_LIGNE(int Identifiant, double Q[], double Z[]);
+   // Arguments en entree :
+   //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //      Q           : Tableau des debits de la ligne d'eau
+   //      Z           : Tableau des cotes de la ligne d'eau
+
+   //.................................................................................................................................
+   // Importation de l'etat Tracer a partir des concentrations initiales passees en argument
+   // .................................................................................................................................
+   EXTC int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int Impression);
+   // Arguments en entree :
+   //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //      C           : Tableau 2D des concentrations initiales
+   //      Taille      : Taille des 2 tableaux Q et Z
+   //      NbTrac      : Nombre de traceurs
+   //      Impression  : impression sur les fichiers listing (1-> Vrai 0-> Faux)
+
+   //.................................................................................................................................
+   // Renvoie les concentrations des traceurs a l'instant courant
+   // .................................................................................................................................
+   EXTC int C_GET_LIGNE_TRACER(int Identifiant, double C[]);
+   // Arguments en entree :
+   //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //      C           : Tableau des concentrations des traceurs
+
+   //.................................................................................................................................
+   // Importation de l'etat Tracer a partir du fichier natif contenant la concentration initiale ou a zero
+   // .................................................................................................................................
+   EXTC int C_INIT_ETAT_TRACER(int Identifiant, int Impression);
+   // Arguments en entree :
+   //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //      Impression  : impression sur les fichiers listing (1-> Vrai 0-> Faux)
 
    //.................................................................................................................................
    // Calcul d'un nouvel etat au "TpsFinal" en utilisant le modele courant et l'etat precedent
@@ -253,7 +290,7 @@
    // Argument en sortie :
    //      valeur       : valeur de l'entier de la variable pour les indexes specifies
 
-   EXTC int C_GET_BOOL_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int *valeur);
+   EXTC int C_GET_BOOL_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int *valeur, int *trueref);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -262,6 +299,7 @@
    //      index3      : valeur du 3e indice
    // Argument en sortie :
    //      valeur       : valeur du boolean (sous la forme d'un entier : 1 ->VRAI, 0 ->FAUX) de la variable pour les indexes specifies
+   //      trueref      : valeur du boolean pour true sous la forme d'un entier
 
    EXTC int C_GET_STRING_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, char **valeur);
    // Arguments en entree :

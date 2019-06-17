@@ -41,6 +41,7 @@ module M_TRACER_I
     Modele_Qual_Eau , & ! Modele de qualite d'eau considere
         PAR_QualEau , & ! Parametres lies au modele de qualite d'eau
               Meteo , & ! Donnees meteo (pour les modeles Biomass, Eutro et Thermic)
+           NodeTrac , & ! Connectivite Tracer
                       !  Modele
                   X , & ! Abscisses des sections de calcul
              Nbtrac , & ! Nombre de traceurs
@@ -100,6 +101,7 @@ module M_TRACER_I
    use M_CALCS_THERMIC_I
    use M_PARPHY_I
    use M_METEO_T
+   use M_NODE_TRACER_T
    use M_ERREUR_T
    use M_TRAITER_ERREUR_I
    use M_MESSAGE_TRACER_C
@@ -126,6 +128,7 @@ module M_TRACER_I
    type (CONSTANTES_TRACER_T) ,dimension(:), intent(inout) :: ConsTrac
    type (PARAMETRES_QUALITE_EAU_T)         , intent(inout) :: Par_QualEau
    type (METEO_T)                          , intent(inout) :: Meteo
+   type (NODE_TRACER_T)                    , intent(inout) :: NodeTrac
    type (SOURCE_TRACER_T)     ,dimension(:), intent(inout) :: Source_Tracer
    type (COND_LIM_TRACER_T)   ,dimension(:), intent(inout) :: Cond_Lim
    type (Singularite_T)       ,dimension(:), intent(in   ) :: Singularite

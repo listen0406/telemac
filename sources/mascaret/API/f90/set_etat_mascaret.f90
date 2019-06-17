@@ -25,12 +25,23 @@
   ! Initialise l'etat courant d'une instance de Mascaret a partir d'un etat prealablement sauvegarde par SAVE_ETAT_MASCARET
   ! Supprime la sauvegarde de l'State.
   !.................................................................................................................................
-  subroutine SET_ETAT_MASCARET(Erreur, Identifiant, IdentifiantEtat)
+  subroutine SET_ETAT_MASCARET(Erreur, Identifiant, IdentifiantEtat, AndDelete)
     use M_APIMASCARET_STATIC
     implicit none
     integer, intent(out) :: Erreur                ! different de 0 si erreur
     integer, intent(in ) :: Identifiant           ! Identifiant de l'instance de Mascaret dont l'etat est modifie
     integer, intent(in ) :: IdentifiantEtat       ! Identifiant de l'etat Mascaret sauvegarde
+    integer, intent(in ) :: AndDelete             ! Efface l'etat sauvegarde si different de zero
+
+    interface
+      function DUPLICATE_ETAT(Source, Dest)
+        use M_ETAT_MASCARET_T
+        implicit none
+        integer                                 :: DUPLICATE_ETAT ! etat dupliquer et alloue
+        type(ETAT_MASCARET_T),    intent(in)    :: Source         ! Instance du type derive que l'on souhaite dupliquer
+        type(ETAT_MASCARET_T),    intent(inout) :: Dest           ! etat dupliquer et alloue
+      end function DUPLICATE_ETAT
+    end interface
 
     if (Identifiant <= 0) then
       MsgErreur = 'SET_ETAT_MASCARET - Identifiant negatif ou nul : pas autorise'
@@ -63,12 +74,12 @@
       RETURN
     end if
 
-    if (etatMascaretSauve(IdentifiantEtat) /= Identifiant) then
-      ptrMsgsErreurs(Identifiant) = 'SET_ETAT_MASCARET - Mauvais identifiant Etat : Etat sauve pas de la bonne instance'
-      MsgErreur = 'SET_ETAT_MASCARET - Mauvais identifiant Etat : Etat sauve pas de la bonne instance'
-      Erreur = 2
-      RETURN
-    end if
+    !if (etatMascaretSauve(IdentifiantEtat) /= Identifiant) then
+    !  ptrMsgsErreurs(Identifiant) = 'SET_ETAT_MASCARET - Mauvais identifiant Etat : Etat sauve pas de la bonne instance'
+    !  MsgErreur = 'SET_ETAT_MASCARET - Mauvais identifiant Etat : Etat sauve pas de la bonne instance'
+    !  Erreur = 2
+    !  RETURN
+    !end if
 
     Erreur = DESALLOUE_ETAT_MASCARET(ptrTabMascaret(Identifiant)%EtatMascaret, MsgErreur)
     if (Erreur /= 0) then
@@ -76,8 +87,24 @@
        MsgErreur = 'SET_ETAT_MASCARET - impossible de desallouer l''etat'
        RETURN
     end if
-    ptrTabMascaret(Identifiant)%EtatMascaret = ptrTabEtatMascaretSauve(IdentifiantEtat)
-    etatMascaretSauve(IdentifiantEtat) = 0; ! libere l'emplacement
 
+    Erreur = DUPLICATE_ETAT(ptrTabEtatMascaretSauve(IdentifiantEtat), ptrTabMascaret(Identifiant)%EtatMascaret)
+    if (Erreur /=0) then
+       MsgErreur = 'SAVE_ETAT_MASCARET - Impossible de dupliquer l etat courant'
+       ptrMsgsErreurs(Identifiant) = 'SAVE_ETAT_MASCARET - Impossible de dupliquer l etat courant'
+       RETURN
+    endif
+    
+    if(AndDelete /= 0) then
+        Erreur = DESALLOUE_ETAT_MASCARET(ptrTabEtatMascaretSauve(IdentifiantEtat), MsgErreur)
+        if (Erreur /= 0) then
+           ptrMsgsErreurs(Identifiant) = 'SET_ETAT_MASCARET - impossible de desallouer l''etat'
+           MsgErreur = 'SET_ETAT_MASCARET - impossible de desallouer l''etat'
+           RETURN
+        end if
+        etatMascaretSauve(IdentifiantEtat) = 0; ! libere l'emplacement
+    endif
+
+    
   end subroutine SET_ETAT_MASCARET
   

@@ -144,19 +144,22 @@ module M_INIT_VAR_SORTIE_TRACER_S
    logical        , dimension(:)        , intent(in) :: VarASortir
    integer                              , intent(in) :: PhaseSimulation
    integer :: i
-   character(2), dimension(10) :: i_in_letter
-   data i_in_letter / '1','2','3','4','5','6','7','8','9','10'/
+   character(2) :: i_in_letter
 
    !============================ Initialisations =========================== 
    label_initialisation: if (PhaseSimulation == PHASE_INITIALISATION) then
 
+      Var_nom(:) = VAR_NOM_T(.false.,"                               ","    ","      ",0,.false.)
       !.....................     initialisation du tableau de structure Var_nom ........................
       Var_nom(VARTR_X    ) = VAR_NOM_T(.true.,"Maillage                       ","X   ","m     ",2,.false.)!
       Var_nom(VARTR_ZREF ) = VAR_NOM_T(.true.,"Cote du fond                   ","ZREF","m     ",4,.false.)!
       Var_nom(VARTR_Q    ) = VAR_NOM_T(.true.,"Debit total                    ","QTOT","m3/s  ",3,.true. )!
       Var_nom(VARTR_A    ) = VAR_NOM_T(.true.,"Section mouillee totale        ","ATOT","m2    ",3,.true. )!
       do i=1,nb_trac
-         Var_nom(VARTR_CONC(i))=VAR_NOM_T(.true.,"Concentration traceur "//I_in_letter(i),"C"//I_in_letter(i),"unit  ",11,.true. )!
+         write(i_in_letter,'(I2)') i
+         Var_nom(VARTR_CONC(i))=&
+            & VAR_NOM_T(.true.,"Concentration traceur "//trim(adjustl(I_in_letter)),&
+            &                  "C"//trim(adjustl(I_in_letter)),"unit  ",11,.true. )
       enddo
    end if label_initialisation
 

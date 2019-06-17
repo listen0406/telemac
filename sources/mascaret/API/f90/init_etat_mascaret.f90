@@ -40,19 +40,20 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
 
 
 
-	!-- Scalaires locaux
-	type(MODELE_MASCARET_T)  :: Model
-	type(ETAT_MASCARET_T)    :: Etat
-	integer :: retour
-	integer :: nb_sect
-	integer :: nbCasier
-	integer :: nbLiaison
-	integer :: i
-	type(FICHIER_T) :: FichierLigne ! fichier l.e. initial
- integer :: FormatLigne          ! format LIDO/OPTHYCA
- logical :: ImpressionLigne      ! test d'impression
- integer :: UniteListing         ! Unite logique fichier listing
- type(ERREUR_T)  :: ErreurLecLigne
+   !-- Scalaires locaux
+   
+   type(MODELE_MASCARET_T)  :: Model
+   type(ETAT_MASCARET_T)    :: Etat
+   integer :: retour
+   integer :: nb_sect
+   integer :: nbCasier
+   integer :: nbLiaison
+   integer :: i
+   type(FICHIER_T) :: FichierLigne ! fichier l.e. initial
+   integer :: FormatLigne          ! format LIDO/OPTHYCA
+   logical :: ImpressionLigne      ! test d'impression
+   integer :: UniteListing         ! Unite logique fichier listing
+   type(ERREUR_T)  :: ErreurLecLigne
 
 
  Erreur = TEST_INIT_AND_ID(Identifiant, 'INIT_ETAT_MASCARET')

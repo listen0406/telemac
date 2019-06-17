@@ -28,6 +28,7 @@ module M_FICHIER_T
 integer :: UL_LST
 integer :: UL_LST_CAS
 integer :: UL_LST_LIA
+integer :: UL_LST_TRA
 
 type FICHIER_T
   sequence
@@ -177,6 +178,14 @@ contains
          taille1 = 0
          taille2 = 0
          taille3 = 0
+      else if ( NomVar == 'Model.File.Tracer.Result.Unit') then
+         taille1 = 0
+         taille2 = 0
+         taille3 = 0
+      else if ( NomVar == 'Model.File.Tracer.Result.Name') then
+         taille1 = 0
+         taille2 = 0
+         taille3 = 0
       else if ( NomVar == 'Model.File.ListingStoArea.Unit') then
          taille1 = 0
          taille2 = 0
@@ -190,6 +199,22 @@ contains
          taille2 = 0
          taille3 = 0
       else if ( NomVar == 'Model.File.ListingLink.Name') then
+         taille1 = 0
+         taille2 = 0
+         taille3 = 0
+      else if ( NomVar == 'Model.File.Tracer.Listing.Unit') then
+         taille1 = 0
+         taille2 = 0
+         taille3 = 0
+      else if ( NomVar == 'Model.File.Tracer.Listing.Name') then
+         taille1 = 0
+         taille2 = 0
+         taille3 = 0
+      else if ( NomVar == 'Model.File.Tracer.IniConc.Unit') then
+         taille1 = 0
+         taille2 = 0
+         taille3 = 0
+      else if ( NomVar == 'Model.File.Tracer.IniConc.Name') then
          taille1 = 0
          taille2 = 0
          taille3 = 0
@@ -255,9 +280,15 @@ contains
          valeur = Instance%Unite
       else if ( NomVar == 'Model.File.ResultLink.Unit') then
          valeur = Instance%Unite
+      else if ( NomVar == 'Model.File.Tracer.Result.Unit') then
+         valeur = Instance%Unite
       else if ( NomVar == 'Model.File.ListingStoArea.Unit') then
          valeur = Instance%Unite
       else if ( NomVar == 'Model.File.ListingLink.Unit') then
+         valeur = Instance%Unite
+      else if ( NomVar == 'Model.File.Tracer.Listing.Unit') then
+         valeur = Instance%Unite
+      else if ( NomVar == 'Model.File.Tracer.IniConc.Unit') then
          valeur = Instance%Unite
       else
          GET_INT_FICHIER = 1
@@ -294,9 +325,15 @@ contains
          valeur = Instance%Nom
       else if ( NomVar == 'Model.File.ResultLink.Name') then
          valeur = Instance%Nom
+      else if ( NomVar == 'Model.File.Tracer.Result.Name') then
+         valeur = Instance%Nom
       else if ( NomVar == 'Model.File.ListingStoArea.Name') then
          valeur = Instance%Nom
       else if ( NomVar == 'Model.File.ListingLink.Name') then
+         valeur = Instance%Nom
+      else if ( NomVar == 'Model.File.Tracer.Listing.Name') then
+         valeur = Instance%Nom
+      else if ( NomVar == 'Model.File.Tracer.IniConc.Name') then
          valeur = Instance%Nom
       else
          GET_STRING_FICHIER = 1
@@ -338,9 +375,15 @@ contains
          Instance%Unite = valeur
       else if ( NomVar == 'Model.File.ResultLink.Unit') then
          Instance%Unite = valeur
+      else if ( NomVar == 'Model.File.Tracer.Result.Unit') then
+         Instance%Unite = valeur
       else if ( NomVar == 'Model.File.ListingStoArea.Unit') then
          Instance%Unite = valeur
       else if ( NomVar == 'Model.File.ListingLink.Unit') then
+         Instance%Unite = valeur
+      else if ( NomVar == 'Model.File.Tracer.Listing.Unit') then
+         Instance%Unite = valeur
+      else if ( NomVar == 'Model.File.Tracer.IniConc.Unit') then
          Instance%Unite = valeur
       else
          SET_INT_FICHIER = 1
@@ -375,9 +418,15 @@ contains
          Instance%Nom = valeur
       else if ( NomVar == 'Model.File.ResultLink.Name') then
          Instance%Nom = valeur
+      else if ( NomVar == 'Model.File.Tracer.Result.Name') then
+         Instance%Nom = valeur
       else if ( NomVar == 'Model.File.ListingStoArea.Name') then
          Instance%Nom = valeur
       else if ( NomVar == 'Model.File.ListingLink.Name') then
+         Instance%Nom = valeur
+      else if ( NomVar == 'Model.File.Tracer.Listing.Name') then
+         Instance%Nom = valeur
+      else if ( NomVar == 'Model.File.Tracer.IniConc.Name') then
          Instance%Nom = valeur
       else
          SET_STRING_FICHIER = 1

@@ -609,28 +609,28 @@ subroutine  INIT_LIGNE_MASCARET(Erreur, Identifiant, Q, Z, Taille)
        if(.not.associated(Etat%IDEB)) allocate (Etat%IDEB(size(Model%Connect%OrigineBief)), STAT = retour)
        if (retour /= 0) then
           Erreur = retour
-          ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.IDEB'
+          ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.IDEB'
           return
        endif
 
        if(.not.associated(Etat%IFIN)) allocate (Etat%IFIN(size(Model%Connect%OrigineBief)), STAT = retour)
        if (retour /= 0) then
           Erreur = retour
-          ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.IFIN'
+          ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.IFIN'
           return
        endif
 
        if(.not.associated(Etat%ITEM0)) allocate (Etat%ITEM0(size(Model%Connect%OrigineBief)), STAT = retour)
        if (retour /= 0) then
           Erreur = retour
-          ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.ITEM0'
+          ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.ITEM0'
           return
        endif
 
        if(.not.associated(Etat%ZINIT)) allocate (Etat%ZINIT(nb_sect), STAT = retour)
        if (retour /= 0) then
           Erreur = retour
-          ptrMsgsErreurs(Identifiant) = 'INIT_ETAT_MASCARET - Unable to allocate State.ZINIT'
+          ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.ZINIT'
           return
        endif
        Etat%ZINIT(:) = W0    ! W0 = 0._DOUBLE

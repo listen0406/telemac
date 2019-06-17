@@ -3,6 +3,7 @@
 Example of a telapy mascaret run (test case test1)
 """
 import sys
+from telapy.api.masc import Mascaret
 from os import path, chdir, environ, getcwd
 if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
@@ -10,7 +11,6 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'wrap_api', 'lib', 'api.pyf'))):
     print("  -> telapy not available doing nothing")
     sys.exit(0)
-from telapy.api.masc import Mascaret
 
 
 def main():
@@ -42,7 +42,7 @@ def main():
     _, _ = masc.get_hydro()
 
     # Delete Mascaret
-    del masc
+    masc.delete_mascaret()
 
     chdir(pwd)
 

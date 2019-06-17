@@ -79,7 +79,7 @@ SUBROUTINE CALCS_BIOMASS( RNU , S , &
 ! !  IK       ! R  !    ! PARAMETRE DE CALAGE DE LA FORMULE DE SMITH   !
 ! !  KP       ! R  !    ! CONSTANTE DE DEMI-SATURATION EN PHOSPHATE    !
 ! !  KN       ! R  !    ! CONSTANTE DE DEMI-SATURATION EN AZOTE        !
-! !  ALPHA    ! R  !    ! COEF 1 DE TOXICITE DE L EAU POUR LES ALGUES  !
+! !  ALPHA1   ! R  !    ! COEF 1 DE TOXICITE DE L EAU POUR LES ALGUES  !
 ! !  ALPHA2   ! R  !    ! COEF 2 DE TOXICITE DE L EAU POUR LES ALGUES  !
 ! !  RP       ! R  !    ! TAUX DE RESP. DE LA BIOMASSE ALGALE A 20° C  !
 ! !  FP       ! R  !    ! PROP DE PHOSPHORE DANS LES CELLULES DU PHYTO !
@@ -259,3 +259,348 @@ SUBROUTINE CALCS_BIOMASS( RNU , S , &
 
    RETURN
 END SUBROUTINE CALCS_BIOMASS
+
+subroutine GET_TAB_VAR_CALCS_BIOMASS(i, tabNomVar, tabDescriptionVar)
+   integer , intent(inout)                                  :: i                 ! indiceTableaux
+   character(len= 40), dimension(*)                :: tabNomVar         ! Tableau des noms de variable du modele ou de l'etat
+   character(len=110), dimension(*)                :: tabDescriptionVar ! Tableau des description de variable du modele ou de l'etat
+
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.WPOR"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: vitesse de sedimentation du phosphore organique"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.WNOR"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: vitesse de sedimentation de l azote organique"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.CMAX"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: taux de croissance algale maximum a 20 deg C"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.PS"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: profondeur de Secchi"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.KPE"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: coef d extinction du ray sans phyto"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.BETA"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: coef de turbidite vegetale"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.IK"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: parametre de calage de la formule de Smith"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.KP"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: constante de demi-saturation en phosphate"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.KN"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: constante de demi-saturation en azote"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.ALPHA1"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: coef 1 de toxicite de l eau pour les algues"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.ALPHA2"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: coef 2 de toxicite de l eau pour les algues"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.RP"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: taux de resp. de la biomasse algale a 20 deg C"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.FP"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: prop de phosphore dans les cellules du phyto"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.DTP"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: pourcent de phosph direct assim ds phy mort"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.K1"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: taux de transformation du POR en PO4"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.FN"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: prop d azote dans les cellules du phyto"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.DTN"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: pourcent d azote direct assim ds phy mort"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.K2"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: taux de transformation du NOR en NO3"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.M1"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: coef 1 de mortalite algale a 20 deg C"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.BIOMASS.M2"
+   tabDescriptionVar(i) ="Water Quality BIOMASS: coef 2 de mortalite algale a 20 deg C"
+   i=i+1
+
+end subroutine GET_TAB_VAR_CALCS_BIOMASS
+
+function GET_TYPE_VAR_CALCS_BIOMASS(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
+   implicit none
+
+   integer                          :: GET_TYPE_VAR_CALCS_BIOMASS ! different de 0 si erreur
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   character(LEN=10), intent(out)   :: TypeVar                  ! "INT" ou "DOUBLE" ou "BOOL" ou "STRING" ou "TABINT" ou "TABDOUBLE" ou "TABBOOL"
+   character(LEN=10), intent(out)   :: Categorie                ! "MODEL" ou "STATE"
+   logical          , intent(out)   :: Modifiable               ! Si vrai alors on peut utiliser une fonction SET_XXXX_TRACER sur la variable
+   integer          , intent(out)   :: dimVar                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TYPE_VAR_CALCS_BIOMASS = 0
+   TypeVar               = ""
+   Categorie             = "MODEL"
+   Modifiable            = .TRUE.
+   dimVar                = 0
+   MessageErreur         = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.WPOR') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.WNOR') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.CMAX') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.PS') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KPE') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.BETA') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.IK') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KN') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.ALPHA1') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.ALPHA2') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.RP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.FP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.DTP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.K1') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.FN') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.DTN') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.K2') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.M1') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.M2') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else
+      GET_TYPE_VAR_CALCS_BIOMASS = 1
+      TypeVar = "?"
+      Categorie             = "MODEL"
+      Modifiable            = .false.
+      dimVar                = -1
+      MessageErreur         = "GET_TYPE_VAR_CALCS_BIOMASS - Unknown variable name"
+   end if
+
+end function GET_TYPE_VAR_CALCS_BIOMASS
+
+function GET_TAILLE_VAR_CALCS_BIOMASS(ParQual_Eau, NomVar, taille1, MessageErreur)
+
+   use M_PRECISION 
+
+   implicit none
+
+   integer                          :: GET_TAILLE_VAR_CALCS_BIOMASS ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in):: ParQual_Eau
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   integer          , intent(out)   :: taille1                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TAILLE_VAR_CALCS_BIOMASS = 0
+   taille1                 = 0
+   MessageErreur           = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.WPOR') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.WNOR') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.CMAX') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.PS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KPE') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.BETA') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.IK') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KP') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KN') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.ALPHA1') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.ALPHA2') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.RP') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.FP') then
+      taille1 = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.DTP') then
+      taille1 = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.K1') then
+      taille1 = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.FN') then
+      taille1 = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.DTN') then
+      taille1 = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.K2') then
+      taille1 = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.M1') then
+      taille1 = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.M2') then
+      taille1 = 0
+   else
+      GET_TAILLE_VAR_CALCS_BIOMASS = 1
+      taille1                 = 0
+      MessageErreur           = "GET_TAILLE_VAR_CALCS_BIOMASS - Unknown variable name"
+   end if
+
+end function GET_TAILLE_VAR_CALCS_BIOMASS
+
+function GET_DOUBLE_CALCS_BIOMASS(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: GET_DOUBLE_CALCS_BIOMASS    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(out):: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   GET_DOUBLE_CALCS_BIOMASS = 0
+   valeur                = -9999999.9999
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.WPOR') then
+      valeur = ParQual_Eau(1)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.WNOR') then
+      valeur = ParQual_Eau(2)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.CMAX') then
+      valeur = ParQual_Eau(3)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.PS') then
+      valeur = ParQual_Eau(4)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KPE') then
+      valeur = ParQual_Eau(5)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.BETA') then
+      valeur = ParQual_Eau(6)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.IK') then
+      valeur = ParQual_Eau(7)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KP') then
+      valeur = ParQual_Eau(8)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KN') then
+      valeur = ParQual_Eau(9)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.ALPHA1') then
+      valeur = ParQual_Eau(10)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.ALPHA2') then
+      valeur = ParQual_Eau(11)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.RP') then
+      valeur = ParQual_Eau(12)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.FP') then
+      valeur = ParQual_Eau(13)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.DTP') then
+      valeur = ParQual_Eau(14)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.K1') then
+      valeur = ParQual_Eau(15)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.FN') then
+      valeur = ParQual_Eau(16)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.DTN') then
+      valeur = ParQual_Eau(17)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.K2') then
+      valeur = ParQual_Eau(18)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.M1') then
+      valeur = ParQual_Eau(19)
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.M2') then
+      valeur = ParQual_Eau(20)
+   else
+      GET_DOUBLE_CALCS_BIOMASS = 1
+      valeur                = -9999999.9999
+      MessageErreur         = "GET_DOUBLE_CALCS_BIOMASS - Unknown variable name"
+   end if
+end function GET_DOUBLE_CALCS_BIOMASS
+
+function SET_DOUBLE_CALCS_BIOMASS(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: SET_DOUBLE_CALCS_BIOMASS    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(inout) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(in) :: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   SET_DOUBLE_CALCS_BIOMASS = 0
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.WPOR') then
+      ParQual_Eau(1) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.WNOR') then
+      ParQual_Eau(2) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.CMAX') then
+      ParQual_Eau(3) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.PS') then
+      ParQual_Eau(4) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KPE') then
+      ParQual_Eau(5) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.BETA') then
+      ParQual_Eau(6) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.IK') then
+      ParQual_Eau(7) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KP') then
+      ParQual_Eau(8) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.KN') then
+      ParQual_Eau(9) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.ALPHA1') then
+      ParQual_Eau(10) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.ALPHA2') then
+      ParQual_Eau(11) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.RP') then
+      ParQual_Eau(12) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.FP') then
+      ParQual_Eau(13) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.DTP') then
+      ParQual_Eau(14) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.K1') then
+      ParQual_Eau(15) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.FN') then
+      ParQual_Eau(16) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.DTN') then
+      ParQual_Eau(17) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.K2') then
+      ParQual_Eau(18) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.M1') then
+      ParQual_Eau(19) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.BIOMASS.M2') then
+      ParQual_Eau(20) = valeur
+   else
+      SET_DOUBLE_CALCS_BIOMASS = 1
+      MessageErreur         = "SET_DOUBLE_CALCS_BIOMASS - Unknown variable name"
+   end if
+end function SET_DOUBLE_CALCS_BIOMASS

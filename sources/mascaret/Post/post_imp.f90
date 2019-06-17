@@ -276,7 +276,7 @@ subroutine POST_IMP( &
    if( Regime == REGIME_NON_PERMANENT ) then
       call CONVERSION_TEMPS( jour , heure , minute , seconde , Temps )
       write(UniteListing, &
-          '(" DT = ",F6.2  ,/, &
+          '(" DT = ",F10.2  ,/, &
           & " JOUR = ",I4," HEURE = ",I3," MINUTE = ",I3," SECONDE = ",I3,/)') &
           DT, jour, heure, minute, seconde
    endif

@@ -218,3 +218,192 @@ SUBROUTINE CALCS_MICROPOL( RNU , S , &
 
    RETURN
 END SUBROUTINE CALCS_MICROPOL
+
+subroutine GET_TAB_VAR_CALCS_MICROPOL(i, tabNomVar, tabDescriptionVar)
+   integer , intent(inout)                                  :: i                 ! indiceTableaux
+   character(len= 40), dimension(*)                :: tabNomVar         ! Tableau des noms de variable du modele ou de l'etat
+   character(len=110), dimension(*)                :: tabDescriptionVar ! Tableau des description de variable du modele ou de l'etat
+
+   tabNomVar(i)         ="Model.Tracer.ParPhy.MICROPOL.ERO"
+   tabDescriptionVar(i) ="Water Quality MICROPOL: taux d erosion"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.MICROPOL.TAUS"
+   tabDescriptionVar(i) ="Water Quality MICROPOL: contrainte critique de remise en suspension"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.MICROPOL.TAUR"
+   tabDescriptionVar(i) ="Water Quality MICROPOL: contrainte critique de sedimentation"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.MICROPOL.VITCHU"
+   tabDescriptionVar(i) ="Water Quality MICROPOL: vitesse de chute des MES"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.MICROPOL.LAMBD"
+   tabDescriptionVar(i) ="Water Quality MICROPOL: constante de desintegration exponentielle"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.MICROPOL.KD"
+   tabDescriptionVar(i) ="Water Quality MICROPOL: coefficient de distribution"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.MICROPOL.KDESORP"
+   tabDescriptionVar(i) ="Water Quality MICROPOL: constante cinetique de desorption"
+   i=i+1
+
+end subroutine GET_TAB_VAR_CALCS_MICROPOL
+
+function GET_TYPE_VAR_CALCS_MICROPOL(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
+   implicit none
+
+   integer                          :: GET_TYPE_VAR_CALCS_MICROPOL ! different de 0 si erreur
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   character(LEN=10), intent(out)   :: TypeVar                  ! "INT" ou "DOUBLE" ou "BOOL" ou "STRING" ou "TABINT" ou "TABDOUBLE" ou "TABBOOL"
+   character(LEN=10), intent(out)   :: Categorie                ! "MODEL" ou "STATE"
+   logical          , intent(out)   :: Modifiable               ! Si vrai alors on peut utiliser une fonction SET_XXXX_TRACER sur la variable
+   integer          , intent(out)   :: dimVar                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TYPE_VAR_CALCS_MICROPOL = 0
+   TypeVar               = ""
+   Categorie             = "MODEL"
+   Modifiable            = .TRUE.
+   dimVar                = 0
+   MessageErreur         = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.ERO') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.TAUS') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.TAUR') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.VITCHU') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.LAMBD') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.KD') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.KDESORP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else
+      GET_TYPE_VAR_CALCS_MICROPOL = 1
+      TypeVar = "?"
+      Categorie             = "MODEL"
+      Modifiable            = .false.
+      dimVar                = -1
+      MessageErreur         = "GET_TYPE_VAR_CALCS_MICROPOL - Unknown variable name"
+   end if
+
+end function GET_TYPE_VAR_CALCS_MICROPOL
+
+function GET_TAILLE_VAR_CALCS_MICROPOL(ParQual_Eau, NomVar, taille1, MessageErreur)
+
+   use M_PRECISION 
+
+   implicit none
+
+   integer                          :: GET_TAILLE_VAR_CALCS_MICROPOL ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in):: ParQual_Eau
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   integer          , intent(out)   :: taille1                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TAILLE_VAR_CALCS_MICROPOL = 0
+   taille1                 = 0
+   MessageErreur           = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.ERO') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.TAUS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.TAUR') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.VITCHU') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.LAMBD') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.KD') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.KDESORP') then
+      taille1 = 0
+   else
+      GET_TAILLE_VAR_CALCS_MICROPOL = 1
+      taille1                 = 0
+      MessageErreur           = "GET_TAILLE_VAR_CALCS_MICROPOL - Unknown variable name"
+   end if
+
+end function GET_TAILLE_VAR_CALCS_MICROPOL
+
+function GET_DOUBLE_CALCS_MICROPOL(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: GET_DOUBLE_CALCS_MICROPOL    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(out):: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   GET_DOUBLE_CALCS_MICROPOL = 0
+   valeur                = -9999999.9999
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.ERO') then
+      valeur = ParQual_Eau(1)
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.TAUS') then
+      valeur = ParQual_Eau(2)
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.TAUR') then
+      valeur = ParQual_Eau(3)
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.VITCHU') then
+      valeur = ParQual_Eau(4)
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.LAMBD') then
+      valeur = ParQual_Eau(5)
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.KD') then
+      valeur = ParQual_Eau(6)
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.KDESORP') then
+      valeur = ParQual_Eau(7)
+   else
+      GET_DOUBLE_CALCS_MICROPOL = 1
+      valeur                = -9999999.9999
+      MessageErreur         = "GET_DOUBLE_CALCS_MICROPOL - Unknown variable name"
+   end if
+end function GET_DOUBLE_CALCS_MICROPOL
+
+function SET_DOUBLE_CALCS_MICROPOL(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: SET_DOUBLE_CALCS_MICROPOL    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(inout) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(in) :: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   SET_DOUBLE_CALCS_MICROPOL = 0
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.ERO') then
+      ParQual_Eau(1) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.TAUS') then
+      ParQual_Eau(2) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.TAUR') then
+      ParQual_Eau(3) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.VITCHU') then
+      ParQual_Eau(4) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.LAMBD') then
+      ParQual_Eau(5) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.KD') then
+      ParQual_Eau(6) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.MICROPOL.KDESORP') then
+      ParQual_Eau(7) = valeur
+   else
+      SET_DOUBLE_CALCS_MICROPOL = 1
+      MessageErreur         = "SET_DOUBLE_CALCS_MICROPOL - Unknown variable name"
+   end if
+end function SET_DOUBLE_CALCS_MICROPOL

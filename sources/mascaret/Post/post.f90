@@ -281,7 +281,8 @@ subroutine POST( TAUF                      , &
 
 !   if( PhaseSimulation == PHASE_INITIALISATION ) then
       ! Allocations
-      if(.not.associated(ZInitial)) then
+      if (VarCalc(VAR_TOND) ) then
+       if(.not.associated(ZInitial)) then
          allocate( ZInitial(nb_sect) , STAT = retour )
          if( retour /= 0 ) then
             Erreur%Numero = 5
@@ -291,6 +292,7 @@ subroutine POST( TAUF                      , &
             return
          end if
          ZInitial(:) = Z(:)
+       endif
       endif
 
       if( VarCalc(VAR_Y) ) then
@@ -406,7 +408,7 @@ subroutine POST( TAUF                      , &
       endif
 
       if( VarCalc(VAR_ZMAX) ) then
-         if(.not.associated(ZMAX)) then
+          if(.not.associated(ZMAX)) then
             allocate( ZMAX(nb_sect) , STAT = retour )
             if( retour /= 0 ) then
                Erreur%Numero = 5
@@ -708,8 +710,9 @@ subroutine POST( TAUF                      , &
 
    if( PhaseSimulation == PHASE_INITIALISATION ) then
 
-      ZInitial(:) = Z(:)
-
+      if (VarCalc(VAR_TOND) ) then
+       ZInitial(:) = Z(:)
+      endif 
       !
       ! relecture des variables max stockees
       !

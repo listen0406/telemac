@@ -32,6 +32,7 @@ subroutine TRACER (       &
         Modele_Qual_Eau , & ! Modele de qualite d'eau considere
             PAR_QualEau , & ! Parametres lies au modele de qualite d'eau
                   Meteo , & ! Donnees meteo (pour les modeles Biomass, Eutro et Thermic)
+               NodeTrac , & ! Connectivite Tracer
                           !  Modele
                       X , & ! Abscisses des sections de calcul
                  Nbtrac , & ! Nombre de traceurs
@@ -96,6 +97,7 @@ subroutine TRACER (       &
    use M_CALCS_THERMIC_I
    use M_PARPHY_I
    use M_METEO_T
+   use M_NODE_TRACER_T
    use M_ERREUR_T
    use M_TRAITER_ERREUR_I
    use M_MESSAGE_TRACER_C
@@ -124,6 +126,7 @@ subroutine TRACER (       &
    type (CONSTANTES_TRACER_T) ,dimension(:) , intent(inout) :: ConsTrac
    type (PARAMETRES_QUALITE_EAU_T)          , intent(inout) :: Par_QualEau
    type (METEO_T)                           , intent(inout) :: Meteo
+   type (NODE_TRACER_T)                     , intent(inout) :: NodeTrac
    type (SOURCE_TRACER_T)     ,dimension(:) , intent(inout) :: Source_Tracer
    type (COND_LIM_TRACER_T)   ,dimension(:) , intent(inout) :: Cond_Lim
    type (Singularite_T)       ,dimension(:) , intent(in   ) :: Singularite
@@ -204,41 +207,41 @@ subroutine TRACER (       &
 	  !*****************************************************************
 	  ! Allocation et initialisation des listes de noeuds amont et aval
 	  !****************************************************************
-	  allocate(NB_CHILD(nb_noeud),STAT=retour)
+	  allocate(NodeTrac%NB_CHILD(nb_noeud),STAT=retour)
       if( retour /= 0 ) then
          Erreur%Numero = 5
          Erreur%ft   = err_5
          Erreur%ft_c = err_5c
-         call TRAITER_ERREUR  (Erreur, 'NB_CHILD')
+         call TRAITER_ERREUR  (Erreur, 'NodeTrac%NB_CHILD')
          !stop
 		 return
       end if
-	  NB_CHILD(:) = 0
-	  allocate(NB_PARENT(nb_noeud),STAT=retour)
+	  NodeTrac%NB_CHILD(:) = 0
+	  allocate(NodeTrac%NB_PARENT(nb_noeud),STAT=retour)
       if( retour /= 0 ) then
          Erreur%Numero = 5
          Erreur%ft   = err_5
          Erreur%ft_c = err_5c
-         call TRAITER_ERREUR  (Erreur, 'NB_PARENT')
+         call TRAITER_ERREUR  (Erreur, 'NodeTrac%NB_PARENT')
          !stop
 		 return
       end if
-	  NB_PARENT(:) = 0
-	  allocate(CHILD(nb_noeud,nb_noeud),STAT=retour)
+	  NodeTrac%NB_PARENT(:) = 0
+	  allocate(NodeTrac%CHILD(nb_noeud,nb_noeud),STAT=retour)
       if( retour /= 0 ) then
          Erreur%Numero = 5
          Erreur%ft   = err_5
          Erreur%ft_c = err_5c
-         call TRAITER_ERREUR  (Erreur, 'CHILD')
+         call TRAITER_ERREUR  (Erreur, 'NodeTrac%CHILD')
          !stop
 		 return
       end if
-	  allocate(PARENT(nb_noeud,nb_noeud),STAT=retour)
+	  allocate(NodeTrac%PARENT(nb_noeud,nb_noeud),STAT=retour)
       if( retour /= 0 ) then
          Erreur%Numero = 5
          Erreur%ft   = err_5
          Erreur%ft_c = err_5c
-         call TRAITER_ERREUR  (Erreur, 'PARENT')
+         call TRAITER_ERREUR  (Erreur, 'NodeTrac%PARENT')
          !stop
 		 return
       end if
@@ -263,8 +266,8 @@ subroutine TRACER (       &
 			         enddo
 			      endif
 			      if(arret.eqv..true.) then
-				     NB_PARENT(inoeud) = NB_PARENT(inoeud) + 1
-					 PARENT(inoeud,NB_PARENT(inoeud)) = inoeud0
+				     NodeTrac%NB_PARENT(inoeud) = NodeTrac%NB_PARENT(inoeud) + 1
+					 NodeTrac%PARENT(inoeud,NodeTrac%NB_PARENT(inoeud)) = inoeud0
 				  endif
 		       enddo
             endif
@@ -282,8 +285,8 @@ subroutine TRACER (       &
 			         enddo
 			      endif
 			      if(arret.eqv..true.) then
-				     NB_CHILD(inoeud) = NB_CHILD(inoeud) + 1
-					 CHILD(inoeud,NB_CHILD(inoeud)) = inoeud0
+				     NodeTrac%NB_CHILD(inoeud) = NodeTrac%NB_CHILD(inoeud) + 1
+					 NodeTrac%CHILD(inoeud,NodeTrac%NB_CHILD(inoeud)) = inoeud0
 				  endif
 		       enddo
             endif
@@ -476,8 +479,8 @@ subroutine TRACER (       &
                   Flux_amont = 0.d0
                   ! Verification de la precedence du traitement
                   arret = .false.
-                  do IP = 1,NB_PARENT(inoeud)
-                     if(nodeOK(PARENT(inoeud,IP)).eqv..false.) then
+                  do IP = 1,NodeTrac%NB_PARENT(inoeud)
+                     if(nodeOK(NodeTrac%PARENT(inoeud,IP)).eqv..false.) then
                      arret = .true.
 	                 exit
                   endif

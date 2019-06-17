@@ -38,13 +38,17 @@
    void create_mascaret_(int *Erreur, int *Identifiant);
    void delete_mascaret_(int *Erreur, int *Identifiant);
    void save_etat_mascaret_(int *Erreur, int *Identifiant, int *IdentifiantEtat);
-   void set_etat_mascaret_(int *Erreur, int *Identifiant, int *IdentifiantEtat);
+   void set_etat_mascaret_(int *Erreur, int *Identifiant, int *IdentifiantEtat, int *AndDelete);
    void free_all_save_etat_mascaret_(int *Erreur, int *Identifiant);
    void free_save_etat_mascaret_(int *Erreur, int *IdentifiantEtat);
    void get_erreur_mascaret_(int *Erreur, int *Identifiant, char *Message);
    void import_modele_mascaret_(int *Erreur, int *Identifiant, char TabNomFichier[], char TypeNomFichier[], int *Taille, int *Impression);
    void init_etat_mascaret_(int *Erreur, int *Identifiant, char *NomFichier, int *Impression);
    void init_ligne_mascaret_(int *Erreur, int *Identifiant, double Q[], double Z[], int *Taille);
+   void init_ligne_tracer_(int *Erreur, int *Identifiant, double C[], int *Taille, int *Nbtrac, int *Impression);
+   void init_etat_tracer_(int *Erreur, int *Identifiant, int *Impression);
+   void get_ligne_(int *Erreur, int *Identifiant, double Q[], double Z[]);
+   void get_ligne_tracer_(int *Erreur, int *Identifiant, double C[]);
    void calcul_mascaret_(int *Erreur, int *Identifiant, double *TpsInitial, double *TpsFinal, double *PasTps, int *Impression);
    void get_nb_condition_limite_mascaret_(int *Erreur, int *Identifiant, int *NbCL);
    void get_nom_condition_limite_mascaret_(int *Erreur, int *Identifiant, int *NumCL, char *NomCL, int *NumLoi);
@@ -56,7 +60,7 @@
    void set_taille_var_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *taille1, int *taille2, int *taille3);
    void get_double_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, double *valeur);
    void get_int_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, int *valeur);
-   void get_bool_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, int *valeur);
+   void get_bool_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, int *valeur, int *trueref);
    void get_string_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, char *valeur);
    void set_double_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, double *valeur);
    void set_int_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, int *valeur);
@@ -128,11 +132,12 @@
    // Arguments en entree :
    //      Identifiant     :  Identifiant de l'instance de Mascaret dont l'etat va etre modifie
    //      IdentifiantEtat :  Identifiant de l'etat Mascaret sauvegarde par SAVE_ETAT_MASCARET
+   //      AndDelete       :  Efface (si !=0) ou non (si =0) l'etat sauvegarde apres restauration 
    //.................................................................................................................................
-   int C_SET_ETAT_MASCARET(int Identifiant, int IdentifiantEtat)
+   int C_SET_ETAT_MASCARET(int Identifiant, int IdentifiantEtat, int AndDelete)
    {
       int erreurFortran;
-      set_etat_mascaret_(&erreurFortran, &Identifiant, &IdentifiantEtat);
+      set_etat_mascaret_(&erreurFortran, &Identifiant, &IdentifiantEtat, &AndDelete);
 
       return erreurFortran;
 
@@ -252,7 +257,72 @@
 
      init_ligne_mascaret_(&erreurFortran, &Identifiant, Q, Z, &Taille);
 
+     return erreurFortran;
+  }
 
+   //.................................................................................................................................
+   // Renvoie la ligne d'eau (debit, cote) du modele a l'instant courant
+   // Arguments en entree :
+   //       Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //       Q           : Tableau des debits de la ligne d'eau
+   //       Z           : Tableau des cotes de la ligne d'eau
+   // .................................................................................................................................
+  int C_GET_LIGNE(int Identifiant, double Q[], double Z[])
+  {
+     int erreurFortran;
+
+     get_ligne_(&erreurFortran, &Identifiant, Q, Z);
+
+     return erreurFortran;
+  }
+
+
+   //.................................................................................................................................
+   // Importation de l'etat Tracer a partir des concentrations initiales passees en argument
+   // Arguments en entree :
+   //       Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //       C           : Tableau 2D des concentrations initiales
+   //       Taille      : Taille de la ligne d'eau
+   //       NbTrac      : Nombre de traceurs
+   //       Impression  : impression sur les fichiers listing (1-> Vrai 0-> Faux)
+   // .................................................................................................................................
+int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int Impression)
+  {
+     int erreurFortran;
+
+     init_ligne_tracer_(&erreurFortran, &Identifiant, C, &Taille, &NbTrac, &Impression);
+
+     return erreurFortran;
+  }
+
+   //.................................................................................................................................
+   // Renvoie les concentrations des traceurs a l'instant courant
+   // Arguments en entree :
+   // Arguments en entree :
+   //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //      C           : Tableau des concentrations des traceurs
+   // .................................................................................................................................
+  int C_GET_LIGNE_TRACER(int Identifiant, double C[])
+  {
+     int erreurFortran;
+
+     get_ligne_tracer_(&erreurFortran, &Identifiant, C);
+
+     return erreurFortran;
+  }
+
+
+   //.................................................................................................................................
+   // Importation de l'etat Tracer a partir du fichier natif contenant la concentration initiale ou a zero
+   // Arguments en entree :
+   //       Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //       Impression  : impression sur les fichiers listing (1-> Vrai 0-> Faux)
+   // .................................................................................................................................
+  int C_INIT_ETAT_TRACER(int Identifiant, int Impression)
+  {
+     int erreurFortran;
+
+     init_etat_tracer_(&erreurFortran, &Identifiant, &Impression);
      return erreurFortran;
   }
 
@@ -543,14 +613,14 @@
    //        index2      : valeur du 2e indice
    //        index3      : valeur du 3e indice
    //        valeur      : valeur de la variable pour les indexes specifies
-  int C_GET_BOOL_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int *valeur)
+  int C_GET_BOOL_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int *valeur, int *trueref)
   {
      int erreurFortran;
      char nomVarFortran[40];
 
      converChaineCversF(NomVar, 0, nomVarFortran, 40);
 
-     get_bool_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeur);
+     get_bool_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeur, trueref);
 
 
      return erreurFortran;

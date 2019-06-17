@@ -11,6 +11,7 @@ import ctypes
 import os
 import sys
 from utils.exceptions import TelemacException
+import numpy as np
 
 
 class Mascaret(object):
@@ -146,7 +147,7 @@ class Mascaret(object):
                          + "-> file_name: {}\n-> file_type: {}."
                          .format(file_name, file_type))
 
-    def __del__(self):
+    def delete_mascaret(self):
         """Delete a model."""
         self.logger.debug('Deleting instance #{}...'
                           .format(self.id_masc.value))
@@ -190,26 +191,32 @@ class Mascaret(object):
         """
         if self.nb_nodes is None:
             self.nb_nodes, _, _ = self.get_var_size('Model.X')
-        var_z = []
-        var_q = []
-        for i in range(self.nb_nodes):
-            var_z.append(i)
-            var_z[i] = self.get('State.Z', i, 0, 0)
-            var_q.append(i)
-            var_q[i] = self.get('State.Q', i, 0, 0)
-        return var_z, var_q
+        # (Q, Z)
+        q_c = (ctypes.c_double * self.nb_nodes)(0.0)
+        z_c = (ctypes.c_double * self.nb_nodes)(0.0)
+        self.logger.debug('Get hydro (Q,Z) at the current time...')
+        self.error = self.libmascaret.C_GET_LIGNE(
+            self.id_masc, ctypes.byref(q_c), ctypes.byref(z_c))
+        self.logger.debug(
+            'Getter successfull at the current time.')
+        return np.array(z_c), np.array(q_c)
 
-    def set_state(self, id_state):
+    def set_state(self, id_state, to_delete=1, id_masc=None):
         """Set state of a Mascaret model
 
         Mascaret Api :meth:`C_SET_ETAT_MASCARET`
 
         @param: int id_state: id number of the state to restore
+        @param: int to_delete: delete saved state after restore
+        @param: int id_masc: id number of the instance on which to restore
         """
+        if id_masc is None:
+            id_masc = self.id_masc
         id_state_c = ctypes.c_int(id_state)
+        to_delete_c = ctypes.c_int(to_delete)
         self.logger.debug('Set MASCARET state...')
         self.error = self.libmascaret.C_SET_ETAT_MASCARET(
-            self.id_masc, id_state_c)
+            id_masc, id_state_c, to_delete_c)
         self.logger.debug('Set MASCARET state done.')
 
     def free_all_saved_states(self):
@@ -234,7 +241,7 @@ class Mascaret(object):
         # Initialize Mascaret Model from values
         q_c = (ctypes.c_double * self.nb_nodes)(*q_val)
         z_c = (ctypes.c_double * self.nb_nodes)(*z_val)
-        self.logger.debug('Initilizing MASCARET from constant value...')
+        self.logger.debug('Initializing MASCARET from constant value...')
         self.error = self.libmascaret.C_INIT_LIGNE_MASCARET(
             self.id_masc, ctypes.byref(q_c), ctypes.byref(z_c), self.nb_nodes)
         self.logger.debug(
@@ -243,7 +250,7 @@ class Mascaret(object):
     def init_hydro_from_file(self, hydro_file):
         """Initialize the model from a .lig file
 
-        Mascaret Api :meth:`C_INIT_LIGNE_MASCARET`
+        Mascaret Api :meth:`C_INIT_ETAT_MASCARET`
 
         @param str hydro_file: '.lig' Mascaret file
         """
@@ -252,6 +259,50 @@ class Mascaret(object):
         self.error = self.libmascaret.C_INIT_ETAT_MASCARET(
             self.id_masc, init_file_name_c, self.iprint)
         self.logger.debug('State initialisation successfull from .lig')
+
+    def init_tracer_state(self):
+        """Initialize the tracer state from a conc file or from rest
+
+        Mascaret Api :meth:`C_INIT_ETAT_TRACER`
+        """
+        self.logger.debug('Initializing Tracer State ...')
+        self.error = self.libmascaret.C_INIT_ETAT_TRACER(
+            self.id_masc, self.iprint)
+        self.logger.debug('Tracer state initialisation successful')
+
+    def init_tracer(self, c_val):
+        """Initialize the tracer state from values
+
+        Mascaret Api :meth:`C_INIT_LIGNE_TRACER`
+        """
+        nb_nodes, _, _ = self.get_var_size('Model.X')
+        nb_trac = self.get('Model.Tracer.Number')
+        nb_conc = nb_nodes * nb_trac
+        c_np = np.reshape(np.array(c_val, dtype=np.float64),
+                          (nb_conc), order='F')
+        c_c = (ctypes.c_double * nb_conc)(*c_np)
+        self.logger.debug('Initializing Tracer State from Vaues...')
+        self.error = self.libmascaret.C_INIT_LIGNE_TRACER(
+            self.id_masc, ctypes.byref(c_c), nb_nodes, nb_trac, self.iprint)
+        self.logger.debug('Tracer state initialisation successful')
+
+    def get_tracer(self):
+        """Get the tracer concentrations
+
+        :return: tracer concentrations
+        :rtype: list
+        """
+        nb_nodes, nb_trac, _ = self.get_var_size('State.Tracer.Concentration')
+        nb_conc = nb_nodes * nb_trac
+        # (Ctraceur)
+        c_c = (ctypes.c_double * nb_conc)(0.0)
+        self.logger.debug('Get tracer Concentration at the current time...')
+        self.error = self.libmascaret.C_GET_LIGNE_TRACER(
+            self.id_masc, ctypes.byref(c_c))
+        self.logger.debug(
+            'Getter successfull at the current time.')
+        return np.reshape(np.array(c_c, dtype=np.float64),
+                          (nb_nodes, nb_trac), order='F')
 
     def get_double(self, var_name, i=0, j=0, k=0):
         """Get the real value of a Mascaret variable
@@ -314,16 +365,18 @@ class Mascaret(object):
         :rtype: bool
         """
         val_c = ctypes.c_int()
+        true_c = ctypes.c_int()
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
         var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
         self.logger.debug('Getting {}...'.format(var_name))
         self.error = self.libmascaret.C_GET_BOOL_MASCARET(
-            self.id_masc, var_name_c, i_c, j_c, k_c, ctypes.byref(val_c))
+            self.id_masc, var_name_c, i_c, j_c, k_c,
+            ctypes.byref(val_c), ctypes.byref(true_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
-        return val_c.value == 0
+        return val_c.value == true_c.value
 
     def get_string(self, var_name, i=0, j=0, k=0):
         """Get the string value of a Mascaret variable
@@ -347,7 +400,7 @@ class Mascaret(object):
             self.id_masc, var_name_c, i_c, j_c, k_c, ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(ctypes.string_at(val_c)))
 
-        return ctypes.string_at(val_c)
+        return str(ctypes.string_at(val_c), 'utf-8')
 
     def set_int(self, var_name, val, i=0, j=0, k=0):
         """Set the integer value of a Mascaret variable
@@ -368,7 +421,7 @@ class Mascaret(object):
         self.logger.debug('Setting {}...'.format(var_name))
         self.error = self.libmascaret.C_SET_INT_MASCARET(
             self.id_masc, var_name_c, i_c, j_c, k_c, val_c)
-        self.logger.debug('Value: val={}.'.format(val.value))
+        self.logger.debug('Value: val={}.'.format(val_c.value))
 
     def set_bool(self, var_name, val, i=0, j=0, k=0):
         """Set the boolean value of a Mascaret variable
@@ -389,7 +442,7 @@ class Mascaret(object):
         self.logger.debug('Setting {}...'.format(var_name))
         self.error = self.libmascaret.C_SET_BOOL_MASCARET(
             self.id_masc, var_name_c, i_c, j_c, k_c, val_c)
-        self.logger.debug('Value: val={}.'.format(val.value))
+        self.logger.debug('Value: val={}.'.format(val_c.value))
 
     def set_string(self, var_name, val, i=0, j=0, k=0):
         """Set the string value of a Mascaret variable
@@ -410,7 +463,7 @@ class Mascaret(object):
         self.logger.debug('Setting {}...'.format(var_name))
         self.error = self.libmascaret.C_SET_STRING_MASCARET(
             self.id_masc, var_name_c, i_c, j_c, k_c, val_c)
-        self.logger.debug('Value: val={}.'.format(val))
+        self.logger.debug('Value: val={}.'.format(ctypes.string_at(val_c)))
 
     def set_double(self, var_name, val, i=0, j=0, k=0):
         """Set the real value of a Mascaret variable
@@ -431,7 +484,7 @@ class Mascaret(object):
         self.logger.debug('Setting {}...'.format(var_name))
         self.error = self.libmascaret.C_SET_DOUBLE_MASCARET(
             self.id_masc, var_name_c, i_c, j_c, k_c, val_c)
-        self.logger.debug('Value: val={}.'.format(val))
+        self.logger.debug('Value: val={}.'.format(val_c.value))
 
     def get_type_var(self, var_name):
         """Get the type of a Mascaret variable
@@ -453,7 +506,11 @@ class Mascaret(object):
                 self.id_masc, var_name_c, ctypes.byref(var_type_c),
                 ctypes.byref(category_c), ctypes.byref(acces_c),
                 ctypes.byref(var_dim_c))
-
+        self.logger.debug('type = {} {} {} {}.'
+                          .format(ctypes.string_at(var_type_c),
+                                  ctypes.string_at(category_c),
+                                  acces_c.value,
+                                  var_dim_c.value))
         return ctypes.string_at(var_type_c), ctypes.string_at(category_c),\
                acces_c.value, var_dim_c.value
 
@@ -470,7 +527,7 @@ class Mascaret(object):
         """
         var_name_c = ctypes.c_char_p(var_name.encode('utf-8'))
 
-        index = ctypes.c_int(index)
+        index = ctypes.c_int(index+1)
         size1 = ctypes.c_int()
         size2 = ctypes.c_int()
         size3 = ctypes.c_int()
@@ -550,12 +607,13 @@ class Mascaret(object):
             tab_timebc_c[j] = tab_timebc[j]
             tab_cl1_c = (ctypes.POINTER(ctypes.c_double)*nb_bc)()
             tab_cl2_c = (ctypes.POINTER(ctypes.c_double)*nb_bc)()
-            for i in range(nb_bc):
-                tab_cl1_c[i] = (ctypes.c_double*nb_timebc)()
-                tab_cl2_c[i] = (ctypes.c_double*nb_timebc)()
-                for j in range(nb_timebc):
-                    tab_cl1_c[i][j] = tab_cl1[j][i]
-                    tab_cl2_c[i][j] = tab_cl2[j][i]
+
+        for i in range(nb_bc):
+            tab_cl1_c[i] = (ctypes.c_double*nb_timebc)()
+            tab_cl2_c[i] = (ctypes.c_double*nb_timebc)()
+            for j in range(nb_timebc):
+                tab_cl1_c[i][j] = tab_cl1[j][i]
+                tab_cl2_c[i][j] = tab_cl2[j][i]
 
         self.logger.debug('Running Mascaret cl...from {}'.format(t_0))
         self.error = self.libmascaret.C_CALCUL_MASCARET_CONDITION_LIMITE(\
@@ -565,7 +623,7 @@ class Mascaret(object):
                  self.iprint)
         self.logger.debug('Running Mascaret cl...to {}'.format(t_end))
 
-    def get_var_desc(self):
+    def get_var_desc(self, prefix=''):
         """Get info on the Mascaret variables
 
         Use Mascaret Api :meth:`C_GET_DESC_VAR_MASCARET`
@@ -577,16 +635,20 @@ class Mascaret(object):
         tab_desc_c = ctypes.POINTER(ctypes.c_char_p)()
         size_c = ctypes.c_int()
 
-        self.logger.info('Get var desc MASCARET...')
+        self.logger.debug('Get var desc MASCARET...')
         self.error = self.libmascaret.\
             C_GET_DESC_VAR_MASCARET(self.id_masc,
                                     ctypes.byref(tab_name_c),
                                     ctypes.byref(tab_desc_c),
                                     ctypes.byref(size_c))
-        self.logger.info('Get var desc MASCARET done.')
+        self.logger.debug('Get var desc MASCARET done.')
 
-        return ctypes.string_at(tab_name_c), ctypes.string_at(tab_desc_c),\
-               size_c.value
+        var_desc = {}
+        for i in range(size_c.value):
+            if str(ctypes.string_at(tab_name_c[i]), 'utf-8').startswith(prefix):
+                var_desc[str(ctypes.string_at(tab_name_c[i]), 'utf-8')] = \
+                           str(ctypes.string_at(tab_desc_c[i]), 'utf-8')
+        return var_desc
 
     def version(self):
         """Version info wrapper
@@ -734,7 +796,7 @@ class Mascaret(object):
 
         Use Mascaret Api :meth:`C_GET_NB_CONDITION_LIMITE_MASCARET`
 
-        :return: the number of BC
+        :return: the number of BC of type 1,2,3,7
         :rtype: int
         """
         nb_bc_c = ctypes.c_int()
@@ -752,12 +814,14 @@ class Mascaret(object):
         Use Mascaret Api :meth:`C_GET_NOM_CONDITION_LIMITE_MASCARET`
 
         @param int num_cl: number of the boundary condition to consider
-        :return: the number of BC and name
+        :return: the number of BC and name of type 1,2,3,7
         :rtype: int, str
         """
         num_cl_c = ctypes.c_int(num_cl)
         name_all_bc = ctypes.POINTER(ctypes.c_char_p)()
         n_law = ctypes.c_int()
+        self.logger.debug('Getting names of boundary condition #{}'.
+                          format(num_cl_c.value))
         self.error = self.libmascaret.C_GET_NOM_CONDITION_LIMITE_MASCARET(
             self.id_masc, num_cl_c, ctypes.byref(name_all_bc),
             ctypes.byref(n_law))
@@ -777,8 +841,8 @@ class Mascaret(object):
         """
         value = None
         vartype, _, _, ndim = self.get_type_var(varname)
-        dim1, dim2, dim3 = self.get_var_size(varname)
-
+        # Calling get_var_size with index=i in case of tracer
+        dim1, dim2, dim3 = self.get_var_size(varname, i)
         # Checking that index are within bound
         if ndim >= 1:
             if not 0 <= i < dim1:
@@ -789,14 +853,14 @@ class Mascaret(object):
 
         if ndim >= 2:
             if not 0 <= j < dim2:
-                raise TelemacException("j=%i is not within [0,%i]" % (i, dim2))
+                raise TelemacException("j=%i is not within [0,%i]" % (j, dim2))
             index_j = j + 1
         else:
             index_j = 0
 
         if ndim == 3:
             if not 0 <= k < dim3:
-                raise TelemacException("k=%i is not within [0,%i]" % (i, dim3))
+                raise TelemacException("k=%i is not within [0,%i]" % (k, dim3))
             index_k = k + 1
         else:
             index_k = 0
@@ -826,11 +890,12 @@ class Mascaret(object):
         @param j index on second dimension
         @param k index on third dimension
         """
-        vartype, _, readonly, ndim = self.get_type_var(varname)
-        dim1, dim2, dim3 = self.get_var_size(varname)
+        vartype, _, modifiable, ndim = self.get_type_var(varname)
 
-        # Check readonly value
-        if readonly != 0:
+        dim1, dim2, dim3 = self.get_var_size(varname, i)
+
+        # Check modifiable value
+        if not modifiable:
             raise TelemacException("Variable %s is readonly" % varname)
 
         # Checking that index are within bound
@@ -855,13 +920,13 @@ class Mascaret(object):
             index_k = 0
 
         # Getting value depending on type
-        if "DOUBLE" in vartype:
+        if b"DOUBLE" in vartype:
             self.set_double(varname, value, index_i, index_j, index_k)
-        elif "INT" in vartype:
+        elif b"INT" in vartype:
             self.set_int(varname, value, index_i, index_j, index_k)
-        elif "STRING" in vartype:
+        elif b"STRING" in vartype:
             self.set_string(varname, value, index_i, index_j, index_k)
-        elif "BOOL" in vartype:
+        elif b"BOOL" in vartype:
             self.set_bool(varname, value, index_i, index_j, index_k)
         else:
             raise TelemacException(\

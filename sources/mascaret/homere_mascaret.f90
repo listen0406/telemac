@@ -86,6 +86,7 @@ program HOMERE_MASCARET
    use M_INDEX_VARIABLE_TRACER_C    ! Variables de sorties de TRACER 
    use M_PARAMETRES_QUALITE_EAU_T   ! Donnees physiques du modele de QE
    use M_METEO_T                    ! Donnees meteo
+   use M_NODE_TRACER_T              ! Connectivite traceurs
    use M_CONSTANTES_TRACER_T        ! Constantes liees au traceur (convection/diffusion)
    use M_LOI_TRACER_T
    use M_SOURCE_TRACER_T
@@ -322,15 +323,12 @@ program HOMERE_MASCARET
    !
    ! Tracer
    ! ------
-   integer :: Phase_Tracer, PhaseCouplageTracer
-   integer :: npass
+   integer :: Phase_Tracer
    logical :: OptionTracer
-   integer :: nbsing
-   integer                                :: Nbtrac , FreqCouplage
+   integer                                :: Nbtrac
+   integer                                :: FreqCouplage
    real(DOUBLE)                           :: DT_trac  ! pas de temps Tracer
    real (DOUBLE) ,dimension(:,:), pointer :: Ctraceur => null() ! Concentration du traceur no i
-   real (DOUBLE) ,dimension(:,:), pointer :: S => null()        ! Sources internes du traceur
-   real (DOUBLE) ,dimension(:,:), pointer :: RNU => null()      ! terme source implicite
    real(DOUBLE)  , dimension(:), pointer  :: QT => null()       ! Debit total (Q1+Q2)
    real(DOUBLE)  , dimension(:), pointer  :: ST => null()       ! Surface mouillee totale (S1+S2)
    real(DOUBLE)  , dimension(:), pointer  :: BT => null()       ! Largeur totale (B1+B2)
@@ -338,7 +336,6 @@ program HOMERE_MASCARET
    real(DOUBLE)  , dimension(:), pointer  :: ST_ANT => null()   ! Surface mouillee totale au pas de temps anterieur
    real(DOUBLE)  , dimension(:), pointer  :: BT_ANT => null()   ! Largeur totale au pas de temps anterieur
    integer                                :: Modele_Qual_Eau
-   real (DOUBLE) ,dimension(:)  , pointer :: CLAM , CLAV => null()
    Type(FICHIER_T)                        :: FichierListingTracer
    Type(FICHIER_T)                        :: FichierResuTracer
    Type(FICHIER_T)                        :: FichierConcInit
@@ -350,6 +347,7 @@ program HOMERE_MASCARET
    logical                                :: ImpressionConcListing , ImpressionBilanTracer
    Type (PARAMETRES_QUALITE_EAU_T)        :: ParPhy
    Type (METEO_T)                         :: Meteo
+   Type (NODE_TRACER_T)                   :: NodeTrac
    Type (CONSTANTES_TRACER_T),dimension(:), pointer :: ConsTrac => null()
    Type (SOURCE_TRACER_T)    ,dimension(:), pointer :: Sources_Tracer => null()
    Type (COND_LIM_TRACER_T)  ,dimension(:), pointer :: CondLimTrac => null()
@@ -395,7 +393,6 @@ program HOMERE_MASCARET
    FichierLoiTracer%Unite       = 46
    FichierParPhy%Unite          = 47
    FichierMeteo%Unite           = 48
-   npass                        = 0
    VarStoTracer(:)              = .false.
 !--TAPENADE
    ! common du canal listing
@@ -997,7 +994,6 @@ program HOMERE_MASCARET
 
             case( PHASE_INITIALISATION )
                phase_tracer        = PHASE_INITIALISATION
-               PhaseCouplageTracer = PHASE_INITIALISATION
 
             case( PHASE_CALCUL )
                if( mod(num_pas,FreqCouplage) < EPS8 ) then
@@ -1005,11 +1001,9 @@ program HOMERE_MASCARET
                else
                   phase_tracer = PHASE_ARRET
                endif
-               phaseCouplageTracer = PHASE_CALCUL
 
             case( PHASE_TERMINAISON )
 
-               PhaseCouplageTracer = PHASE_ARRET
                phase_Tracer        = PHASE_ARRET
 
          end select
@@ -1707,6 +1701,7 @@ program HOMERE_MASCARET
                      Modele_Qual_Eau , & ! Modele de qualite d'eau choisi
                               ParPhy , & ! Parametres lies au modele de QE
                                Meteo , & ! Donnees meteo
+                            NodeTrac , & ! Connectivite traceurs
                                    X , & ! Abscisses des sections de calcul
                               Nbtrac , & ! Nombre de traceurs
                              nb_sect , & ! Dimension spatiale des tableaux 
