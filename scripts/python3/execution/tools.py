@@ -105,9 +105,12 @@ def convert_to_type(var_type, value):
                     'Key value should be a FLOAT but found an '\
                     'inapropriate value: '+val)
     else:
-        vals = []
-        for val in value:
-            vals.append(val.replace('"', "''"))
+        if isinstance(value, str):
+            vals = [value]
+        else:
+            vals = []
+            for val in value:
+                vals.append(val.replace('"', "''"))
 
     # If only one value returning the value itself not the list
     if len(vals) == 1:

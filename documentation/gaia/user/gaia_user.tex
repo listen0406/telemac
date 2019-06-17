@@ -23,7 +23,8 @@
 \title{Gaia}
 \subtitle{User Manual}
 \version{\telmaversion}
-\author{Pablo Tassi}
+%\author{}
+\author{}
 \date{\today}
 \maketitle
 \clearpage
@@ -57,7 +58,7 @@
 %	CHAPTER 0: Contributors
 %----------------------------------------------------------------------------------------
 \pagebreak
-This manual was possible thanks to the contribution of <Max Louyot, Florian Cordier, Rebekka Kopmann, Magali Jodeau, Pablo Santoro, Matthieu Secher, Catherine Villaret, Jean-Michel Hervouet, Lucas Dominguez, Ricardo Szupiani, Olivier Gourgue, Leo Stadler, Costas (cyamin), Jos\'e (jose2kk), Sara Pavan, add your name here>
+This manual was possible thanks to the contribution of <Yoann Audouin, Tom Benson, Jacques Fontaine, Nicolas Huybrechs, Rebekka Kopmann, Agn\`es Leroy, Matthieu de Linares, Sara Pavan, Chi-Tuan Pham,  Florent Taccone, Pablo Tassi, Regis Whalter>
 \pagebreak
 %----------------------------------------------------------------------------------------
 %	CHAPTER 1: Introduction
@@ -72,16 +73,16 @@ This manual was possible thanks to the contribution of <Max Louyot, Florian Cord
 \input{./latex/BedloadTransport}
 
 %----------------------------------------------------------------------------------------
-%	CHAPTER 3: Suspended sediment transport
+%	CHAPTER 3: Suspended sediment transport (cohesive & non-cohesive)
 %----------------------------------------------------------------------------------------
 
 \input{./latex/SuspendedSedimentTransport}
 
 %----------------------------------------------------------------------------------------
-%	CHAPTER 4: Non uniform sediment transport
+%	CHAPTER 4: Bed structure
 %----------------------------------------------------------------------------------------
 
-\input{./latex/NonUniformSedimentTransport.tex}
+\input{./latex/BedStructure}
 
 %----------------------------------------------------------------------------------------
 %	CHAPTER 5: Waves
@@ -90,41 +91,34 @@ This manual was possible thanks to the contribution of <Max Louyot, Florian Cord
 \input{./latex/InfluenceWaves}
 
 %----------------------------------------------------------------------------------------
-%	CHAPTER 6: Cohesive sediment transport
+%	CHAPTER 6: Additional Physical Processes
 %----------------------------------------------------------------------------------------
 
-\input{./latex/CohesiveSediment}
+\input{./latex/AdditionalPhysicalProcesses}
 
 %----------------------------------------------------------------------------------------
-%	CHAPTER 7: Mixed sediment transport
-%----------------------------------------------------------------------------------------
-
-\input{./latex/MixedSediment}
-
-%----------------------------------------------------------------------------------------
-%	CHAPTER 8: 3D bedload transport
-%----------------------------------------------------------------------------------------
-
-\input{./latex/3DBedloadTransport.tex}
-
-%----------------------------------------------------------------------------------------
-%	CHAPTER 9: How To?
+%	CHAPTER 7: How To?
 %----------------------------------------------------------------------------------------
 
 \input{./latex/HowTos}
 
 %\input{./latex/Citations}
 
+%----------------------------------------------------------------------------------------
+%	CHAPTER 8: Appendices /// TO DO BETTER ///
+%----------------------------------------------------------------------------------------
+
+\input{./latex/Appendices}
 
 %----------------------------------------------------------------------------------------
-%	CHAPTER 10: Documents using Gaia
+%	Documents using Gaia
 %----------------------------------------------------------------------------------------
 \input{./latex/WorksUsingGaia.tex}
 
 %---------------------------------------------------------------------------
 % Bibliography
 %---------------------------------------------------------------------------
-\chapter{Bibliography}
+%\chapter{Bibliography}
 
 \bibliographystyle{plainnat}
 \bibliography{../../data/biblio}

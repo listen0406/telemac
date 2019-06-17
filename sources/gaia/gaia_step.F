@@ -210,7 +210,7 @@
 !          AND UPDATES AFTER THIS COMPUTATION
 !=====================================================================
 
-      CALL GAIA_BILAN(ZF_TEL)
+      CALL GAIA_BALANCE(ZF_TEL)
 !
 !=====================================================================
 !            PRINTS OUT RESULTS AT THIS TIMESTEP

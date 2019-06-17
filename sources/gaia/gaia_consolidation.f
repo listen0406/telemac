@@ -28,11 +28,9 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IF(BED_MODEL.EQ.2) THEN
-!>      @todo  Remove the keyword TASS because replaced by the type of
-!!      BED_MODEL
 !       BED1_UPDATE is called to update ratio_mud
         CALL BED1_UPDATE(ZR,ZF,VOLU2D)
-        CALL BED_CONSOLIDATION_LAYER
+        CALL BED1_CONSOLIDATION_LAYER
       ELSEIF(BED_MODEL.EQ.3)THEN
 !>      @todo Create gibson model
         WRITE(LU,*)'GIBSON IN GAIA: TO DO'

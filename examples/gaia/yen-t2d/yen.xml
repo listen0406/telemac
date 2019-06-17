@@ -1,0 +1,140 @@
+<?xml version="1.0"?>
+<validation xref="case" rank="3" tags="telemac2d;gaia">
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="yen-exp" author="R.Kopmann and P.Tassi" contact="www.opentelemac.org" />
+   </deco>
+   <deco xref="vect">
+      <look colour="jet.xml" />
+   </deco>
+   <deco xref="line">
+      <look colour="k" />
+   </deco>
+
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <action xref="vnv_1"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp.cas"
+       title="yen-exp T2D+SIS scalar mode"
+   />
+   <action xref="vnv_2"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_yen-exp.cas"
+       title="yen-exp T2D+SIS parallel mode"
+   />
+   <action xref="vnv_1_vf"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_yen-exp_vf.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+   <action xref="vnv_2_vf"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_yen-exp_vf.cas"
+       title="yen-exp_multi T2D+GAI scalar mode"
+   />
+
+<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
+      <v1 vars=":map" target="vnv_1:GAIRES" />
+      <v2 vars=":map" target="gai_ref_yen-exp.slf" />
+      <v3 vars="mapdiff(v1,v2)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v3,[1.e-3])" />
+   </cast>
+   <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
+      <v4 vars=":map" target="vnv_2:GAIRES" />
+      <v5 vars=":map" target="gai_ref_yen-exp.slf" />
+      <v6 vars="mapdiff(v4,v5)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v6,[1.e-3])" />
+   </cast>
+   <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
+      <v7 vars=":map" target="vnv_1:GAIRES" />
+      <v8 vars=":map" target="vnv_2:GAIRES" />
+      <v9 vars="mapdiff(v7,v8)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v9,[1.e-3])" />
+   </cast>
+   <cast xref="ref-1-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars=":map" target="vnv_1:T2DRES" />
+      <v11 vars=":map" target="f2d_yen-exp.slf" />
+      <v12 vars="mapdiff(v10,v11)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v12,[1.e-4])" />
+   </cast>
+   <cast xref="ref-2-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v13 vars=":map" target="vnv_2:T2DRES" />
+      <v14 vars=":map" target="f2d_yen-exp.slf" />
+      <v15 vars="mapdiff(v13,v14)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v15,[1.e-4])" />
+   </cast>
+   <cast xref="cas-parall-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v16 vars=":map" target="vnv_1:T2DRES" />
+      <v17 vars=":map" target="vnv_2:T2DRES" />
+      <v18 vars="mapdiff(v16,v17)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v18,[1.e-4])" />
+   </cast>
+   <cast xref="ref-1_vf" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_gai_vf vars=":map" target="vnv_1_vf:GAIRES" />
+      <v_paral_gai_vf vars=":map" target="vnv_2_vf:GAIRES" />
+      <v_ref_gai_vf vars=":map" target="gai_ref_yen-exp_vf.slf" />
+      <v19 vars="mapdiff(v_scal_gai_vf, v_ref_gai_vf)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v19,[1e-3])" />
+   </cast>
+   <cast xref="ref-2_vf" config="oneofall" time="[-1]" type="2d:">
+      <v20 vars="mapdiff(v_paral_gai_vf, v_ref_gai_vf)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v20,[1e-3])" />
+   </cast>
+   <cast xref="ref-3_vf" config="oneofall" time="[-1]" type="2d:">
+      <v21 vars="mapdiff(v_scal_gai_vf, v_paral_gai_vf)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v21,[1e-3])" />
+   </cast>
+   <cast xref="ref-1_vf-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v_scal_t2d_vf vars=":map" target="vnv_1_vf:T2DRES" />
+      <v_paral_t2d_vf vars=":map" target="vnv_2_vf:T2DRES" />
+      <v_ref_t2d_vf vars=":map" target="f2d_yen-exp_vf.slf" />
+      <v22 vars="mapdiff(v_scal_t2d_vf, v_ref_t2d_vf)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v22,[1e-4])" />
+   </cast>
+   <cast xref="ref-2_vf-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v23 vars="mapdiff(v_paral_t2d_vf, v_ref_t2d_vf)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v23,[1e-4])" />
+   </cast>
+   <cast xref="ref-3_vf-t2d" config="oneofall" time="[-1]" type="2d:">
+      <v24 vars="mapdiff(v_scal_t2d_vf, v_paral_t2d_vf)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v24,[1e-4])" />
+   </cast>
+
+<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <action xref="vnv_CompareResults_CrossSections"
+     do="python yen.py gaia_yen-exp.slf gaia_yen-exp " code="exec"
+     target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_1:GAIRES"
+     title="Yen post processing"
+     />
+   <action xref="vnv_CompareResults_Evolution"
+     do="python yen_contour.py gaia_yen-exp.slf gaia_yen-exp " code="exec"
+     target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_1:GAIRES"
+     title="Yen post processing"
+     />
+
+   <action xref="vnv_CompareResults_CrossSections_vf"
+     do="python yen.py gaia_yen-exp_vf.slf gaia_yen-exp_vf " code="exec"
+     target="yen.py" deprefs="data/yen_90profilexy-koor.dat;data/yen_180profilexy-koor.dat;vnv_1_vf:GAIRES"
+     title="Yen post processing"
+     />
+   <action xref="vnv_CompareResults_Evolution_vf"
+     do="python yen_contour.py gaia_yen-exp_vf.slf gaia_yen-exp_vf " code="exec"
+     target="yen_contour.py" deprefs="data/PaperDataRun5.png;vnv_1_vf:GAIRES"
+     title="Yen post processing"
+     />
+</validation>

@@ -454,8 +454,8 @@ AIDE1 =
 'Couples of points (global numbers in the mesh) defining sections
  where the instantaneous and cumulated discharges will be given'
 /
-NOM = 'PARAMETRES DE SHIELDS'
-NOM1 = 'SHIELDS PARAMETERS'
+NOM = 'PARAMETRES DE SHIELDS PAR CLASSE'
+NOM1 = 'CLASSES SHIELDS PARAMETERS'
 TYPE = REAL
 INDEX = 6
 TAILLE = 2
@@ -751,8 +751,8 @@ AIDE1 =
          can be read in the geometry file if they are here with their
          name'
 /
-NOM = 'FICHIER DES FRONTIERES LIQUIDES'
-NOM1 = 'LIQUID BOUNDARIES FILE'
+NOM = 'FICHIER DES FRONTIERES POUR LE CHARRIAGE'
+NOM1 = 'BEDLOAD BOUNDARIES FILE'
 TYPE = STRING
 INDEX = 38
 TAILLE = 1
@@ -768,10 +768,10 @@ RUBRIQUE1 =
 'INPUT-OUTPUT, FILES';'NAMES';''
 NIVEAU = 1
 AIDE =
-'Fichier de variations en temps des conditions aux limites.
+'Fichier de variations en temps des conditions aux limites en charriage.
 Les donnees de ce fichier sont sur le canal GAI\_FILES(GAILIQ)%LU.'
 AIDE1 =
-'Variations in time of boundary conditions. Data of this file
+'Variations in time of boundary conditions in bedload. Data of this file
 are read on channel GAI\_FILES(GAILIQ)%LU.'
 /
 ////////////////////////////////////////////////////////////////////////
@@ -1434,7 +1434,8 @@ CHOIX =
 'kSi="masse de sediment non cohesif of classe i, couche k"';
 '1Mi="masse de sediment cohesif de la classe i, 1ere couche"';
 '2Mi="masse de sediment cohesif de la classe i, 2eme couche"';
-'kMi="masse de sediment cohesif of classe i, couche k"'
+'kMi="masse de sediment cohesif of classe i, couche k"';
+'ZRL="reference level for Nestor"'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
 'V="velocity along y axis (m/s)"';
@@ -1483,7 +1484,8 @@ CHOIX1 =
 'kSi="mass of non cohesive sediment of class i, in k layer"';
 '1Mi="mass of cohesive sediment of class i, in 1st layer"';
 '2Mi="mass of cohesive sediment of class i, in 2nd layer"';
-'kMi="mass of cohesive sediment of class i, in k layer"'
+'kMi="mass of cohesive sediment of class i, in k layer"';
+'ZRL="reference level for Nestor"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -2022,50 +2024,6 @@ Possible choices are:
 ////////////////////////////////////////////////////////////////////////
 /// 13-NUMERICAL
 ////////////////////////////////////////////////////////////////////////
-NOM = 'MASS-LUMPING'
-NOM1 = 'MASS-LUMPING'
-TYPE = LOGICAL
-INDEX = 6
-TAILLE = 1
-DEFAUT = OUI
-DEFAUT1 = YES
-MNEMO = ''
-RUBRIQUE =
-'NUMERIQUE';'';''
-RUBRIQUE1 =
-'NUMERICAL';'';''
-NIVEAU = 2
-AIDE =
-'Si oui, on effectue du mass-lumping sur la cote du fond.
-Ceci revient a ramener toute la matrice de masse sur sa
-diagonale lors de la resolution du systeme. Cette technique permet
-d''accelerer le code et de le rendre egalement plus stable. Cependant,
-les solutions obtenues se trouvent lissees.'
-AIDE1 =
-'If this key word is equal to yes, the mass matrix is then
-condensed on its diagonal.This technique is used to accelerate the
-computation and also to make it more stable.However, the solutions
-obtained are smoothed.'
-/
-NOM = 'TETA'
-NOM1 = 'TETA'
-TYPE = REAL
-INDEX = 15
-TAILLE = 1
-DEFAUT = 0.
-DEFAUT1 = 0.
-MNEMO = ''
-RUBRIQUE =
-'NUMERIQUE';'';''
-RUBRIQUE1 =
-'NUMERICAL';'';''
-NIVEAU = 3
-AIDE =
-'Definit le coefficient d''implicitation du schema numerique.'
-AIDE1 =
-'Specifies the implicitation coefficient of the numerical
-scheme.'
-/
 NOM = 'ZERO'
 NOM1 = 'ZERO'
 TYPE = REAL
@@ -2101,82 +2059,6 @@ AIDE =
 'Methodes volumes finis ou pas'
 AIDE1 =
 'Set finite volumes method or not'
-/
-NOM = 'FORME DE LA CONVECTION'
-NOM1 = 'TYPE OF ADVECTION'
-TYPE = INTEGER
-INDEX = 25
-TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'RESOL'
-CHOIX =
-'1="CARACTERISTIQUES"';
-'2="SUPG"';
-'3="SCHEMA N CONSERVATIF"';
-'4="SCHEMA N CONSERVATIF"';
-'5="SCHEMA PSI CONSERVATIF"';
-'6="SCHEMA PSI NON CONSERVATIF"';
-'7="SCHEMA N IMPLICITE NON CONSERVATIF"';
-'13="SCHEMA N PAR SEGMENTS"';
-'14="SCHEMA N PAR SEGMENTS"';
-'15="SCHEMA ERIA"'
-CHOIX1 =
-'1="CHARACTERISTICS"';
-'2="SUPG"';
-'3="CONSERVATIVE N-SCHEME"';
-'4="CONSERVATIVE N-SCHEME"';
-'5="CONSERVATIVE PSI-SCHEME"';
-'6="NON CONSERVATIVE PSI SCHEME"';
-'7="IMPLICIT NON CONSERVATIVE N SCHEME"';
-'13="EDGE-BASED N-SCHEME"';
-'14="EDGE-BASED N-SCHEME"';
-'15="ERIA SCHEME"'
-RUBRIQUE =
-'NUMERIQUE';'';''
-RUBRIQUE1 =
-'NUMERICAL';'';''
-COMPORT =
-'DISPLAY %SUSPENSION% = OUI'
-NIVEAU = 1
-AIDE =
-'Determine le schema utilise pour la convection :
-1: caracteristiques
-2: schema semi-implicite + supg
-3 et 4: schema N
-5: schema psi
-6: schema psi non conservatif
-7: schema N non conservatif
-13 et 14: schema N par segment (recommande pour les bancs decouvrants)'
-AIDE1 =
-'Scheme used for advection of suspended sediment :
-1: characteristics
-2: semi-implicit SUPG
-3 et 4: N scheme
-5: psi scheme
-6: non conservative psi scheme
-7: non conservative N scheme
-13 et 14: Edge-based N scheme (recommended for tidal flats)'
-/
-NOM = 'OPTION DE SUPG'
-NOM1 = 'SUPG OPTION'
-TYPE = INTEGER
-INDEX = 32
-TAILLE = 0
-DEFAUT = 2
-DEFAUT1 = 2
-MNEMO = ''
-RUBRIQUE =
-'NUMERIQUE';'';''
-RUBRIQUE1 =
-'NUMERICAL';'';''
-COMPORT =
-'DISPLAY %FORME DE LA CONVECTION% = 2'
-NIVEAU = 2
-AIDE =
-''
-AIDE1 =
-''
 /
 NOM = 'PRODUIT MATRICE-VECTEUR'
 NOM1 = 'MATRIX-VECTOR PRODUCT'
@@ -2214,32 +2096,6 @@ AIDE =
 AIDE1 =
 ''
 /
-NOM = 'OPTION POUR LA DIFFUSION DU TRACEUR'
-NOM1 = 'OPTION FOR THE DIFFUSION OF TRACER'
-TYPE = INTEGER
-INDEX = 35
-TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'OPDTRA'
-CHOIX =
-'1="div( nu grad(T) )"';
-'2="1/h div ( h nu grad(T)"'
-CHOIX1 =
-'1="div( nu grad(T) )"';
-'2="1/h div ( h nu grad(T)"'
-RUBRIQUE =
-'NUMERIQUE';'';''
-RUBRIQUE1 =
-'NUMERICAL';'';''
-NIVEAU = 1
-AIDE =
-'1: Diffusion de la forme div( nu grad(T) )
-        2: Diffusion de la forme 1/h div ( h nu grad(T) )'
-AIDE1 =
-'1: Diffusion in the form div( nu grad(T) )
-        2: Diffusion in the form 1/h div ( h nu grad(T) )'
-/
 NOM = 'DECENTREMENT POUR LE CHARRIAGE'
 NOM1 = 'UPWINDING FOR BEDLOAD'
 TYPE = REEL
@@ -2258,8 +2114,8 @@ AIDE1 = 'Parameter for FV solving the Exner equation,
 /////////////////////////////////////////////////////////////////////////
 //// 14-NUMERICAL PARAMETERS
 /////////////////////////////////////////////////////////////////////////
-NOM = 'MAXIMUM D''ITERATIONS POUR LES SCHEMAS DE CONVECTION'
-NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES'
+NOM = 'MAXIMUM D''ITERATIONS POUR LES EPAISSEURS POSITIVES'
+NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS'
 TYPE = INTEGER
 INDEX = 54
 TAILLE = 0
@@ -2272,78 +2128,15 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'';''
 NIVEAU = 2
 AIDE =
-'Seulement pour schemes 13 et 14'
+'Seulement pour le charriage elements finis.
+Parametres de positive_depths'
 AIDE1 =
-'Only for schemes 13 and 14'
+'Only for bedload in finite elements.
+Parameter for positive_depths'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 14.1-GENERAL
 ////////////////////////////////////////////////////////////////////////
-NOM = 'NOMBRE DE CORRECTIONS DES SCHEMAS DISTRIBUTIFS'
-NOM1 = 'NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES'
-TYPE = INTEGER
-INDEX = 56
-TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'NCO\_DIST'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'GENERAL';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'GENERAL';''
-NIVEAU = 2
-AIDE =
-'Pour les options avec predicteur-correcteur'
-AIDE1 =
-'For predictor-corrector options'
-/
-NOM = 'NOMBRE DE SOUS-PAS DES SCHEMAS DISTRIBUTIFS'
-NOM1 = 'NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES'
-TYPE = INTEGER
-INDEX = 57
-TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'NSP\_DIST'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'GENERAL';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'GENERAL';''
-NIVEAU = 2
-AIDE =
-'Pour les options predicteur-correcteur
-avec schema localement implicite'
-AIDE1 =
-'Only for implicit scheme with predictor-corrector'
-/
-NOM = 'TRAITEMENT DES FLUX AUX FRONTIERES'
-NOM1 = 'TREATMENT OF FLUXES AT THE BOUNDARIES'
-TYPE = INTEGER
-INDEX = 22
-TAILLE = 0
-DEFAUT = 2
-DEFAUT1 = 2
-MNEMO = 'DIRFLU'
-CHOIX =
-'1="Priorite aux valeurs imposees"';
-'2="Priorite aux flux"'
-CHOIX1 =
-'1="Priority to prescribed values"';
-'2="Priority to fluxes"'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'GENERAL';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'GENERAL';''
-NIVEAU = 1
-AIDE =
-'Utilise pour les schemas PSI et N, avec option 2, on ne retrouve
-pas exactement les valeurs imposees des traceurs,
-mais le flux est correct'
-AIDE1 =
-'Used so far only with the PSI and N schemes.
-With option 2, Dirichlet prescribed values are not obeyed,
-but the fluxes are correct'
-/
 NOM = 'OPTION DU PREDICTEUR DE RUGOSITE'
 NOM1 = 'BED ROUGHNESS PREDICTOR OPTION'
 TYPE = INTEGER
@@ -2482,8 +2275,8 @@ AIDE1 =
 ////////////////////////////////////////////////////////////////////////
 /// 15-PHYSICS
 ////////////////////////////////////////////////////////////////////////
-NOM = 'MASSE VOLUMIQUE DU SEDIMENT'
-NOM1 = 'SEDIMENT DENSITY'
+NOM = 'MASSE VOLUMIQUE DU SEDIMENT PAR CLASSE'
+NOM1 = 'CLASSES SEDIMENT DENSITY'
 TYPE = REAL
 INDEX = 3
 TAILLE = 2
@@ -2500,8 +2293,8 @@ AIDE =
 AIDE1 =
 'Sets the value of the sediment density for each class en Kg/m3'
 /
-NOM = 'POROSITE DU LIT NON COHESIF'
-NOM1 = 'NON COHESIVE BED POROSITY'
+NOM = 'POROSITE DU LIT NON COHESIF PAR COUCHE'
+NOM1 = 'LAYERS NON COHESIVE BED POROSITY'
 TYPE = REAL
 INDEX = 5
 TAILLE = 2
@@ -2562,8 +2355,8 @@ AIDE1 =
 ////////////////////////////////////////////////////////////////////////
 /// 16-SUSPENSION
 ////////////////////////////////////////////////////////////////////////
-NOM = 'VITESSES DE CHUTE'
-NOM1 = 'SETTLING VELOCITIES'
+NOM = 'VITESSES DE CHUTE PAR CLASSE'
+NOM1 = 'CLASSES SETTLING VELOCITIES'
 TYPE = REAL
 INDEX = 22
 TAILLE = 2
@@ -2580,15 +2373,11 @@ NIVEAU = 1
 AIDE =
 'Fixe la valeur de vitesse de chute pour chaque sediment. Donner une
 valuer negative pour utiliser les formules de Stokes, Zanke ou Van
-Rijn (appliquées selon la taille des grains), pour un sediment
-non cohesif. Pour un sediment cohesif, donner une valeur negative si
-on veut utiliser la valeur par defaut: 0.001 m/s.'
+Rijn (appliquées selon la taille des grains).'
 AIDE1 =
 'Sets the value of settling velocity for every sediment. Give a
 negative value to use the Stokes, Zanke or Van Rijn formulae
-(depending on the grain size) for a non cohesive sediment.
-For cohesive sediments, give a negative value to use the defaut
-value: 0.001 m/s.'
+(depending on the grain size)'
 /
 NOM = 'SUSPENSION POUR TOUS LES SABLES'
 NOM1 = 'SUSPENSION FOR ALL SANDS'
@@ -2685,72 +2474,6 @@ AIDE1 =
 'Modification of 2D convection velocities  to account for
 velocity and concentration profiles'
 /
-NOM = 'CONCENTRATIONS INITIALES EN SUSPENSION'
-NOM1 = 'INITIAL SUSPENSION CONCENTRATIONS'
-TYPE = REAL
-INDEX = 30
-TAILLE = 2
-MNEMO = 'CS0'
-RUBRIQUE =
-'COHESIF ET NON COHESIF';'SUSPENSION';''
-RUBRIQUE1 =
-'COHESIVE AND NON COHESIVE';'SUSPENSION';''
-NIVEAU = 1
-AIDE =
-'Pour la suspension, sert a initialiser la valeur
- de la concentration volumique pour chaque classe. ne sera pas pris
- en compte si CONCENTRATION EN ENTREE IMPOSEE=OUI'
-AIDE1 =
-'In case of suspension, will be used to initialize the value
-of volume concentration for each class. Will not be used if
- EQUILIBRIUM INFLOW CONCENTRATION=YES'
-/
-NOM = 'CONCENTRATIONS PAR CLASSE AUX FRONTIERES'
-NOM1 = 'CONCENTRATION PER CLASS AT BOUNDARIES'
-TYPE = REAL
-INDEX = 31
-TAILLE = 2
-MNEMO = 'CBOR\_CLASSE'
-RUBRIQUE =
-'COHESIF ET NON COHESIF';'SUSPENSION';''
-RUBRIQUE1 =
-'COHESIVE AND NON COHESIVE';'SUSPENSION';''
-NIVEAU = 1
-AIDE =
-'Pour la suspension, sert a initialiser la valeur
- de la concentration volumique de chaque classe pour chaque frontiere
- ordre : frontiere 1 (classe 1, classe 2, etc.) , puis frontiere 2, etc'
-AIDE1 =
-'In case of suspension, will be used to initialize the value
-of volume concentration for each class and each boundary
-order: boundary 1 (class 1, class2, etc., then boundary 2, etc.'
-/
-NOM = 'OPTION POUR LA DISPERSION'
-NOM1 = 'OPTION FOR THE DISPERSION'
-TYPE = INTEGER
-INDEX = 31
-TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'OPTDIF'
-RUBRIQUE =
-'SUSPENSION';'';''
-RUBRIQUE1 =
-'SUSPENSION';'';''
-NIVEAU = 1
-AIDE =
-' 1 les mots cles dispersion longitudinale
-et dispersion transversale permettent d affecter une valeur constante,
-2 K1=alphal u*h et K2=alphat u*h affectent les valeurs alphal et alphat
-(par default alphal=6 et alphat=0.6, 3 dipersion fournie par
- telemac2d'
-AIDE1 =
-' 1 les mots cles dispersion longitudinale
-et dispersion transversale permettent d affecter une valeur constante,
-2 K1=alphal u*h et K2=alphat u*h affectent les valeurs alphal et alphat
-(par default alphal=6 et alphat=0.6, 3 dipersion fournie par
- telemac2d'
-/
 NOM = 'THETA IMPLICITATION POUR SUSPENSION'
 NOM1 = 'THETA IMPLICITATION FOR SUSPENSION'
 TYPE = REAL
@@ -2775,8 +2498,8 @@ AIDE1 =
  for teta =0, the deposition flux is only explicit.
  Only valid for the 2D model.'
 /
-NOM = 'CONTRAINTE CRITIQUE DE DEPOT DE LA VASE'
-NOM1 = 'CRITICAL SHEAR STRESS FOR MUD DEPOSITION'
+NOM = 'CONTRAINTE CRITIQUE DE DEPOT DE LA VASE PAR CLASSE'
+NOM1 = 'CLASSES CRITICAL SHEAR STRESS FOR MUD DEPOSITION'
 TYPE = REAL
 INDEX = 36
 TAILLE = 2
@@ -2795,8 +2518,8 @@ AIDE =
 AIDE1 =
 'Critical shear stress for deposition (m/s)'
 /
-NOM = 'CONSTANTE DE PARTHENIADES'
-NOM1 = 'PARTHENIADES CONSTANT'
+NOM = 'CONSTANTE DE PARTHENIADES PAR COUCHE'
+NOM1 = 'LAYERS PARTHENIADES CONSTANT'
 TYPE = REAL
 INDEX = 37
 TAILLE = 2
@@ -2819,8 +2542,8 @@ AIDE1 =
 //// 17-BED MATERIAL
 /////////////////////////////////////////////////////////////////////////
 /
-NOM = 'DIAMETRES DES GRAINS'
-NOM1 = 'SEDIMENT DIAMETERS'
+NOM = 'DIAMETRES DES GRAINS PAR CLASSE'
+NOM1 = 'CLASSES SEDIMENT DIAMETERS'
 TYPE = REAL
 INDEX = 4
 TAILLE = 2
@@ -2833,14 +2556,12 @@ RUBRIQUE1 =
 'COHESIVE AND NON COHESIVE';'BED MATERIAL';''
 NIVEAU = 1
 AIDE =
-'Sets value of diameter dm for particular size class.
- Donner valeur negative pour les sediments cohesifs.'
+'Sets value of diameter dm for particular size class.'
 AIDE1 =
-'Sets value of diameter dm for particular size class.
-Give a negative value for cohesive sediments.'
+'Sets value of diameter dm for particular size class.'
 /
-NOM = 'HIDING FACTOR PAR CLASSE GRANULO'
-NOM1 = 'HIDING FACTOR FOR PARTICULAR SIZE CLASS'
+NOM = 'HIDING FACTOR PAR CLASSE'
+NOM1 = 'CLASSES HIDING FACTOR'
 TYPE = REAL
 INDEX = 253
 TAILLE = 2
@@ -2858,8 +2579,8 @@ granulometrique'
 AIDE1 =
 'Sets value of hiding factor for particular size class.'
 /
-NOM = 'FRACTION INITIALE PAR CLASSE SEDIMENTOLOGIQUE'
-NOM1 = 'INITIAL FRACTION FOR PARTICULAR SIZE CLASS'
+NOM = 'FRACTION INITIALE PAR CLASSE'
+NOM1 = 'CLASSES INITIAL FRACTION'
 TYPE = REAL
 INDEX = 258
 TAILLE = 2
@@ -2917,14 +2638,14 @@ RUBRIQUE1 =
 NIVEAU = 2
 AIDE =
 '4 formules pour le hiding factor sont programmees dans GAIA
-     0: const => il faut donner le HIDING FACTOR PAR CLASSE GRANULO
+     0: const => il faut donner le HIDING FACTOR PAR CLASSE
      1: Egiazaroff
      2: Ashida \& Michiue
       :
      4: Karim, Holly \& Yang'
 AIDE1 =
 '4 hiding factor formulas are implemented in GAIA
-     0: const => need to give HIDING FACTOR FOR PARTICULAR SIZE CLASS
+     0: const => need to give CLASSES HIDING FACTOR
      1: Egiazaroff
      2: Ashida \& Michiue
       :
@@ -2948,8 +2669,8 @@ AIDE =
 AIDE1 =
 'constant active layer thickness or not'
 /
-NOM = 'EPAISSEURS INITIALES DES COUCHES'
-NOM1 = 'INITIAL THICKNESS OF SEDIMENT LAYERS'
+NOM = 'EPAISSEURS INITIALES PAR COUCHE'
+NOM1 = 'LAYERS INITIAL THICKNESS'
 TYPE = REAL
 INDEX = 42
 TAILLE = 2
@@ -3447,8 +3168,8 @@ AIDE1 =
 2 : multilayer with consolidation
 3 : consolidation model based on Gibson theory'
 /
-NOM = 'TYPE DE SEDIMENT'
-NOM1 = 'TYPE OF SEDIMENT'
+NOM = 'TYPE DE SEDIMENT PAR CLASSE'
+NOM1 = 'CLASSES TYPE OF SEDIMENT'
 TYPE = STRING
 INDEX = 59
 TAILLE = 2
@@ -3467,136 +3188,8 @@ AIDE1 =
 //// 24-EQUATIONS, ADVECTION
 /////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////
-////// 24.1-GENERAL
-/////////////////////////////////////////////////////////////////////////
-NOM = 'OPTION DU SCHEMA POUR LA CONVECTION'
-NOM1 = 'SCHEME OPTION FOR ADVECTION'
-TYPE = INTEGER
-INDEX = 55
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'OPTADV'
-CONTROLE = 0;2
-RUBRIQUE =
-'EQUATIONS, CONVECTION';'GENERAL';''
-RUBRIQUE1 =
-'EQUATIONS, ADVECTION';'GENERAL';''
-NIVEAU = 1
-AIDE =
-'Si present remplace et a priorite sur :
-OPTION POUR LES CARACTERISTIQUES (pas programme)
-OPTION DE SUPG
-Avec schema PSI : 1=explicit 2=predicteur-correcteur
-pour les traceurs'
-AIDE1 =
-'If present replaces and has priority over:
-OPTION FOR CHARACTERISTICS (not yet implemented)
-SUPG OPTION
-IF PSI SCHEME: 1=explicit 2=predictor-corrector
-for tracers'
-/
-/////////////////////////////////////////////////////////////////////////
 //// 25-CONSOLIDATION
 /////////////////////////////////////////////////////////////////////////
-NOM = 'OPTION DU MODELE DE TASSEMENT'
-NOM1 = 'CONSOLIDATION MODEL'
-TYPE = INTEGER
-INDEX = 48
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'ITASS'
-RUBRIQUE =
-'COHESIF';'TASSEMENT';''
-RUBRIQUE1 =
-'COHESIVE';'CONSOLIDATION';''
-NIVEAU = 2
-AIDE =
-'1 :Modele multicouche de Walther,
-2: Modele de Thiebot (base sur la theorie de Gibson)'
-AIDE1 =
-'1: Multilayer model of Walther,
-2: Model of Thiebot (based on Gibson theory)'
-/
-NOM = 'CONCENTRATION GEL'
-NOM1 = 'GEL CONCENTRATION'
-TYPE = REAL
-INDEX = 38
-TAILLE = 1
-DEFAUT = 310.E0
-DEFAUT1 = 310.E0
-MNEMO = 'CONC\_GEL'
-RUBRIQUE =
-'COHESIF';'TASSEMENT';''
-RUBRIQUE1 =
-'COHESIVE';'CONSOLIDATION';''
-COMPORT =
-'DISPLAY %SUSPENSION% = OUI'
-NIVEAU = 2
-AIDE =
-'Concentration de transition pour modele de Thiebot (Kg/m3)'
-AIDE1 =
-'Gel Concentration (Kg/m3)'
-/
-NOM = 'CONCENTRATION MAXIMALE'
-NOM1 = 'MAXIMUM CONCENTRATION'
-TYPE = REAL
-INDEX = 50
-TAILLE = 1
-DEFAUT = 364.E0
-DEFAUT1 = 364.E0
-MNEMO = 'CONC\_MAX'
-RUBRIQUE =
-'COHESIF';'TASSEMENT';''
-RUBRIQUE1 =
-'COHESIVE';'CONSOLIDATION';''
-COMPORT =
-'DISPLAY %SUSPENSION% = OUI'
-NIVEAU = 2
-AIDE =
-'Concentration maximale du modele de Thiebot (Kg/m3)'
-AIDE1 =
-'Maximum Concentration for Thiebot consolidation model(Kg/m3)'
-/
-NOM = 'COEFFICIENT DE PERMEABILITE'
-NOM1 = 'PERMEABILITY COEFFICIENT'
-TYPE = REAL
-INDEX = 39
-TAILLE = 1
-DEFAUT = 8.E0
-DEFAUT1 = 8.E0
-MNEMO = 'COEF\_N'
-RUBRIQUE =
-'COHESIF';'TASSEMENT';''
-RUBRIQUE1 =
-'COHESIVE';'CONSOLIDATION';''
-COMPORT =
-'DISPLAY %SUSPENSION% = OUI'
-NIVEAU = 2
-AIDE =
-'Coefficient de permeabilite pour le modele de consolidation'
-AIDE1 =
-'Coefficient of permeability for consolidation model'
-/
-NOM = 'TASSEMENT DU LIT COHESIF OU MIXTE'
-NOM1 = 'MUD CONSOLIDATION'
-TYPE = LOGICAL
-INDEX = 23
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'TASS'
-RUBRIQUE =
-'COHESIF';'TASSEMENT';''
-RUBRIQUE1 =
-'COHESIVE';'CONSOLIDATION';''
-NIVEAU = 1
-AIDE =
-'Prise en compte du tassement par un modele multi-couche'
-AIDE1 =
-'consolidation of the mud or sand mud-mixture sediment bed
- accounted for'
 /
 NOM = 'NOMBRE DE COUCHES POUR LE TASSEMENT'
 NOM1 = 'NUMBER OF LAYERS OF THE CONSOLIDATION MODEL'
@@ -3621,7 +3214,7 @@ AIDE1 =
        than 10'
 /
 NOM = 'TRANSFERT DE MASSE PAR COUCHE'
-NOM1 = 'MASS TRANSFER PER LAYER'
+NOM1 = 'LAYERS MASS TRANSFER'
 TYPE = REAL
 INDEX = 33
 TAILLE = 2
@@ -3638,8 +3231,8 @@ AIDE1 =
 'Mass transfert coefficients of
 the multilayer consolidation model in s-1'
 /
-NOM = 'CONCENTRATIONS DE LA VASE DANS LES COUCHES'
-NOM1 = 'MUD CONCENTRATION PER LAYER'
+NOM = 'CONCENTRATIONS DE LA VASE PAR COUCHE'
+NOM1 = 'LAYERS MUD CONCENTRATION'
 TYPE = REAL
 INDEX = 32
 TAILLE = 2
@@ -3658,8 +3251,8 @@ AIDE1 =
 //// 26-COHESIVE SEDIMENT
 /////////////////////////////////////////////////////////////////////////
 /
-NOM = 'CONTRAINTE CRITIQUE D''EROSION DE LA VASE'
-NOM1 = 'CRITICAL EROSION SHEAR STRESS OF THE MUD'
+NOM = 'CONTRAINTE CRITIQUE D''EROSION DE LA VASE PAR COUCHE'
+NOM1 = 'LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD'
 TYPE = REAL
 INDEX = 34
 TAILLE = 2

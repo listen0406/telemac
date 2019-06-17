@@ -28,21 +28,16 @@
 !         SETTLING VELOCITY IS NOT GIVEN IN THE PARAMETER FILE AND INITIALISED HERE
 !         IF T3D: SETTLING VELOCITY IS POTENTIALY MODIFIED IN 3D AND THEN GIVEN TO GAIA
 !     IF T2D: ?
-          IF(TYPE_SED(ICLA).EQ.'NCO') THEN
-            DENS = (XMVS0(ICLA) - XMVE) / XMVE
-            IF (DCLA(ICLA).LT.1.D-4) THEN
-              XWC0(ICLA) = DENS * DCLA(ICLA) *
-     &                    DCLA(ICLA) * GRAV / ( 18.D0 * VCE )
-            ELSEIF (DCLA(ICLA).LT.1D-3) THEN
-              XWC0(ICLA) = 10.D0 * VCE / DCLA(ICLA) *
-     &         (SQRT( 1.D0 + 0.01D0* DENS * GRAV *
-     &          DCLA(ICLA)**3.D0 / (VCE*VCE) ) -1.D0 )
-            ELSE
-              XWC0(ICLA) = 1.1D0 * SQRT( DENS * GRAV * DCLA(ICLA) )
-            ENDIF
+          DENS = (XMVS0(ICLA) - XMVE) / XMVE
+          IF (DCLA(ICLA).LT.1.D-4) THEN
+            XWC0(ICLA) = DENS * DCLA(ICLA) *
+     &                  DCLA(ICLA) * GRAV / ( 18.D0 * VCE )
+          ELSEIF (DCLA(ICLA).LT.1D-3) THEN
+            XWC0(ICLA) = 10.D0 * VCE / DCLA(ICLA) *
+     &       (SQRT( 1.D0 + 0.01D0* DENS * GRAV *
+     &        DCLA(ICLA)**3.D0 / (VCE*VCE) ) -1.D0 )
           ELSE
-!         DEFAULT : 1 MM/S FOR EVERY MUD
-            XWC0(ICLA)= 0.001D0
+            XWC0(ICLA) = 1.1D0 * SQRT( DENS * GRAV * DCLA(ICLA) )
           ENDIF
         ENDIF
         XWC(ICLA)=XWC0(ICLA)

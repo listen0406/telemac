@@ -44,70 +44,60 @@
         IF(ICLA.NE.0) THEN
           IF(SEDCO(ICLA))THEN
             IMUD = NUM_ICLA_IMUD(ICLA)
-            IF(CODE(1:9).EQ.'TELEMAC3D') THEN
 ! IN 3D, TOCD IS NOT USED, BECAUSE VERTICAL TURBULENCE IS COMPUTED
-              DO IPOIN=1,NPOIN
+            DO IPOIN=1,NPOIN
 !
-                IF(HIRANO)THEN
-                   IF(LAYER_DEPOSIT_MUD.EQ.1)THEN
-!             TOTAL MASS MUD AND CONCENTRATION OF MUD IN THE ACTIVE LAYER BEFORE UPDATE
-                     CONC_MUD_ACTIV_LAYER(IPOIN)=
-     &                  MAX(CONC_MUD(1,IPOIN),CONC_MUD(2,IPOIN))
-                     MASS_MUD_ACTIV_LAYER(IPOIN)= 0.D0
-                     DO I = 1,NMUD
-                        MASS_MUD_ACTIV_LAYER(IPOIN)=
-     &                       MASS_MUD_ACTIV_LAYER(IPOIN)+
-     &                       MASS_MUD(I,1,IPOIN)
-                     ENDDO
-                   ELSE
-                     WRITE(LU,*)'LAYER DEPOSIT MUST BE EGAL',
-     &                            'TO 1 WITH HIRANO'
-                     CALL PLANTE(1)
-                     STOP
-                   ENDIF
-                ENDIF
+              IF(HIRANO)THEN
+                 IF(LAYER_DEPOSIT_MUD.EQ.1)THEN
+!           TOTAL MASS MUD AND CONCENTRATION OF MUD IN THE ACTIVE LAYER BEFORE UPDATE
+                   CONC_MUD_ACTIV_LAYER(IPOIN)=
+     &                MAX(CONC_MUD(1,IPOIN),CONC_MUD(2,IPOIN))
+                   MASS_MUD_ACTIV_LAYER(IPOIN)= 0.D0
+                   DO I = 1,NMUD
+                      MASS_MUD_ACTIV_LAYER(IPOIN)=
+     &                     MASS_MUD_ACTIV_LAYER(IPOIN)+
+     &                     MASS_MUD(I,1,IPOIN)
+                   ENDDO
+                 ELSE
+                   WRITE(LU,*)'LAYER DEPOSIT MUST BE EGAL',
+     &                          'TO 1 WITH HIRANO'
+                   CALL PLANTE(1)
+                   STOP
+                 ENDIF
+              ENDIF
 !
 !             MASS EVOLUTION DUE TO SUSPENSION
               EVCL_MS%ADR(ICLA)%P%R(IPOIN)=EVCL_MS%ADR(ICLA)%P%R(IPOIN)
      &            +FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED
 !             UPDATE OF MUD MASS WITH EVOLUTION DUE TO SUSPENSION
 !             (OF THE FIRST LAYER)
-                MASS_MUD(IMUD,LAYER_DEPOSIT_MUD,IPOIN) =
-     &            MASS_MUD(IMUD,LAYER_DEPOSIT_MUD,IPOIN)
-     &            + FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED
+              MASS_MUD(IMUD,LAYER_DEPOSIT_MUD,IPOIN) =
+     &          MASS_MUD(IMUD,LAYER_DEPOSIT_MUD,IPOIN)
+     &          + FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED
 !
-!              UPDATE CONCENTRATION OF MUD IN THE ACTIVE LAYER
-                IF(HIRANO)THEN
-                   CONC_MUD(1,IPOIN)=
+!             UPDATE CONCENTRATION OF MUD IN THE ACTIVE LAYER
+              IF(HIRANO)THEN
+                CONC_MUD(1,IPOIN)=
 ! DEPOSIT IS MADE WITH THE LOWER CONCENTRATION OF LAYERS CONC_MUD(2,*)
-     &       ((CONC_MUD_ACTIV_LAYER(IPOIN)*MASS_MUD_ACTIV_LAYER(IPOIN))
-     &       +(FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED
-     &                                   *CONC_MUD(2,IPOIN)))/
-     &      (MASS_MUD_ACTIV_LAYER(IPOIN)+
-     &       FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED)
+     &           ( ( CONC_MUD_ACTIV_LAYER(IPOIN)
+     &             * MASS_MUD_ACTIV_LAYER(IPOIN))
+     &           + ( FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED
+     &               * CONC_MUD(2,IPOIN)))
+     &           / ( MASS_MUD_ACTIV_LAYER(IPOIN)+
+     &               FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED)
 ! UPDATE CRITICAL SHEAR STRESS OF MUD IN ACTIV LAYER IN FUNCTION OF CONCENTRATION OF MUD IN THE ACTIVE LAYER
 ! SIMPLE INTERPOLATION BETWEEN TOCE_MUD DISCRETIZATION GIVEN BY USER
-                  IF(CONC_MUD_ACTIV_LAYER(IPOIN)
-     &               .LE.CONC_MUD(2,IPOIN)) THEN
-                    CONC_MUD(1,IPOIN)=CONC_MUD(2,IPOIN)
-                  ELSEIF(CONC_MUD_ACTIV_LAYER(IPOIN).GE.
-     &                   CONC_MUD(NOMBLAY,IPOIN))THEN
-                    CONC_MUD(1,IPOIN)=CONC_MUD(NOMBLAY,IPOIN)
-                  ELSE
-                    CONC_MUD(1,IPOIN)= CONC_MUD_ACTIV_LAYER(IPOIN)
-                  ENDIF
+                IF(CONC_MUD_ACTIV_LAYER(IPOIN)
+     &             .LE.CONC_MUD(2,IPOIN)) THEN
+                  CONC_MUD(1,IPOIN) = CONC_MUD(2,IPOIN)
+                ELSEIF(CONC_MUD_ACTIV_LAYER(IPOIN).GE.
+     &                 CONC_MUD(NOMBLAY,IPOIN))THEN
+                  CONC_MUD(1,IPOIN) = CONC_MUD(NOMBLAY,IPOIN)
+                ELSE
+                  CONC_MUD(1,IPOIN) = CONC_MUD_ACTIV_LAYER(IPOIN)
                 ENDIF
-              ENDDO
-            ELSE
-! IN 2D, TOCD IS USED
-! to complete
-!              DO IPOIN=1,NPOIN
-!                MASS_MUD(IMUD,LAYER_DEPOSIT_MUD,IPOIN) =
-!     &          MASS_SAND(ISAND,LAYER_DEPOSIT_MUD,IPOIN)
-!     &        + XWC(ICLA)*MAX(CA%ADR(ICLA)%P%R(IPOIN),0.D0)
-!     &        * (1.D0-(TOBCW_mean%R(IPOIN)/TOCD(ICLA)))*DT
-!              ENDDO
-             ENDIF
+              ENDIF
+            ENDDO
           ELSE
             ISAND = NUM_ICLA_ISAND(ICLA)
             DO IPOIN = 1,NPOIN
@@ -125,6 +115,8 @@
       ENDDO
 !
 !     EVOLUTIONS FOR EACH CLASS ARE ADDED: TOTAL MASS EVOLUTION
+!     FIXME: COMPUTE EVOL_MS IS NOT REALLY USEFULL BECAUSE MASS BALANCE
+!     IS THEN COMPUTED FOR EACH CLASS AND THE SUM IS LOCALLY COMPUTED
 !
 !     INITIALISES
 !

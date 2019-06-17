@@ -25,15 +25,6 @@ Underneath the wave surface, there is a fluid motion associated with the motion 
 \end{center}
 \end{figure}
 
-%-------------------------------------------------------------------------------
-\section{Steering file setup for sediment transport including waves effects}
-%-------------------------------------------------------------------------------
-In \gaia{}, the effect of waves can be incorporated into the numerical simulation when the keyword
- {\ttfamily EFFECT OF WAVES} (logical type, set to {\ttfamily = NO} by default) is activated.
-
- To compute sediment transport rates due to the action of waves, the spectral significant wave height ($H_s =$, variable \texttt{HM0}), the wave peak period ($T_p =$, variable \texttt{TPR5}) and the mean wave direction ($\theta_w =$, variable \texttt{DMOY}, relative to the $y-$axis) need to be specified.
-
- This information can be provided from a Fortran file (subroutine \texttt{condim\_gaia.f}) which reads a file containing those variables previously computed by the wave module (e.g. \tomawac{}), or by internal coupling with the wave module.
 
 %-------------------------------------------------------------------------------
 \section{Procedure for internal coupling waves-currents and sediment transport}
@@ -91,23 +82,9 @@ $\Delta t^{\max}=\max{(\Delta t_{TOM}, \Delta t_{T2D} \times CP_{T2D-TOM})}$, $\
 \end{center}
 \end{figure}
 
-%-------------------------------------------------------------------------------
-\section{Steering file setup for sediment transport including waves effects}
-%-------------------------------------------------------------------------------
-In \gaia{}, the effect of waves can be incorporated into the numerical simulation when the keyword
-{\ttfamily EFFECT OF WAVES} (logical type, set to {\ttfamily = NO} by default) is activated. To compute sediment transport rates due to the action of waves, the spectral significant wave height ($H_s =$ \texttt{HM0}), the wave peak period ($T_p =$ \texttt{TPR5}) and the mean wave direction ($\theta_w =$ \texttt{DMOY}, relative to the $y-$axis) need to be specified. These variables are computed by \tomawac{}.
-
-\begin{itemize}
-\item Spectral significant wave height ($H_s =$ \texttt{HM0}): $H_s=4\sqrt{m_0}$, with $m_0$ the momentum of order $0$ of the wave spectrum (variance of the sea state) [m]
-\vspace{0.2cm}
-\item Wave peak period ($T_p =$ \texttt{TPR5}): peak period computed by the Read's method of order $5$ [s]
-\vspace{0.2cm}
-\item Mean wave direction ($\theta_w =$ \texttt{DMOY}, relative to the $y-$axis) [deg.]
-\end{itemize}
-
 
 %-------------------------------------------------------------------------------
-\subsection{Wave orbital velocity}
+\section{Wave orbital velocity}
 %-------------------------------------------------------------------------------
 The wave orbital velocity $U_w$ is computed assuming the validity of the linear theory:
 \begin{equation*}
@@ -120,7 +97,7 @@ where $h$ is the water depth, $\omega = 2\pi/T_p$ is the intrinsic angular frequ
 This variable ({\ttfamily UWBM}) is computed by \tomawac{} in the subroutine {\ttfamily vitfon.f}.
 
 %-------------------------------------------------------------------------------
-\subsection{Wave-induced bottom friction}
+\section{Wave-induced bottom friction}
 %-------------------------------------------------------------------------------
 The maximum stress due to waves is calculated at each time step as a
 function of the wave-orbital velocity $U_w$ by use of a quadratic
@@ -234,25 +211,34 @@ A = \frac{w_s}{\kappa u_*},\quad u_*=\sqrt{\frac{\tau_{cw}}{\rho}},\quad B = k_s
 
 Details of Bailard and Dibajnia and Watanabe wave-induced sediment transport formulas can be found in~\cite{Bailard} and \cite{Dibajnia}, respectively.
 
+
+
+
+
+\pagebreak
 %-------------------------------------------------------------------------------
-\section{Useful graphical printouts}
+\section{How to?}
 %-------------------------------------------------------------------------------
-Keyword {\ttfamily VARIABLES FOR GRAPHIC PRINTOUTS}:
-\begin{lstlisting}[frame=trBL]
-THETAW="wave angle with axis Oy (deg)";
-W="wave height";
-X="wave period";
-UWB="wave orbital velocity (m/s)";
-TOB="bed shear stress(N/m2)";
-MU ="skin friction coefficient";
-N="bed-load discharge along x axis (m2/s)";
-P="bed-load discharge along y axis (m2/s)";
-E="bottom evolution (m)";
-QSBL="bed load transport rate (m2/s)";
-\end{lstlisting}
+%-------------------------------------------------------------------------------
+\subsection{Steering file setup for sediment transport including waves effects}
+%-------------------------------------------------------------------------------
+In \gaia{}, the effect of waves can be incorporated into the numerical simulation when the keyword
+ {\ttfamily EFFECT OF WAVES} (logical type, set to {\ttfamily = NO} by default) is activated.
+
+ To compute sediment transport rates due to the action of waves, the spectral significant wave height ($H_s =$, variable \texttt{HM0}), the wave peak period ($T_p =$, variable \texttt{TPR5}) and the mean wave direction ($\theta_w =$, variable \texttt{DMOY}, relative to the $y-$axis) need to be specified.
+
+ \begin{itemize}
+\item Spectral significant wave height ($H_s =$ \texttt{HM0}): $H_s=4\sqrt{m_0}$, with $m_0$ the momentum of order $0$ of the wave spectrum (variance of the sea state) [m]
+\vspace{0.2cm}
+\item Wave peak period ($T_p =$ \texttt{TPR5}): peak period computed by the Read's method of order $5$ [s]
+\vspace{0.2cm}
+\item Mean wave direction ($\theta_w =$ \texttt{DMOY}, relative to the $y-$axis) [deg.]
+\end{itemize}
+
+ This information can be provided from a Fortran file (subroutine \texttt{condim\_gaia.f}) which reads a file containing those variables previously computed by the wave module (e.g. \tomawac{}), or by internal coupling with the wave module.
 
 %-------------------------------------------------------------------------------
-\section{Procedure for external coupling waves-currents and sediment transport}
+\subsection{Procedure for external coupling waves-currents and sediment transport}
 %-------------------------------------------------------------------------------
 \begin{itemize}
 \item A \telemac{2D} $+$ \tomawac{} simulation (same mesh) is launched and the spectral significant wave height ($H_s =$ \texttt{HM0}), the wave period ($T_p =$ \texttt{TPR5}) and the mean wave direction ($\theta_w =$ \texttt{DMOY}, relative to the $y-$axis) are recorded in the \tomawac{}'s result file (format selafin)
@@ -288,3 +274,20 @@ NAMES OF CLANDESTINE VARIABLES=
 'MEAN DIRECTION  DEG             '
 \end{lstlisting}
 \end{itemize}
+
+%-------------------------------------------------------------------------------
+\subsection{Useful graphical printouts}
+%-------------------------------------------------------------------------------
+Keyword {\ttfamily VARIABLES FOR GRAPHIC PRINTOUTS}:
+\begin{lstlisting}[frame=trBL]
+THETAW="wave angle with axis Oy (deg)";
+W="wave height";
+X="wave period";
+UWB="wave orbital velocity (m/s)";
+TOB="bed shear stress(N/m2)";
+MU ="skin friction coefficient";
+N="bed-load discharge along x axis (m2/s)";
+P="bed-load discharge along y axis (m2/s)";
+E="bottom evolution (m)";
+QSBL="bed load transport rate (m2/s)";
+\end{lstlisting}

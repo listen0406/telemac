@@ -13,10 +13,48 @@ r"""@author TELEMAC-MASCARET Consortium
 #    Global dictionnaries to avoid having to read these more than once
 #    The keys are the full path to the dictionnaries and therefore
 #        allows for <root> and <version> to change
-from os import path, mkdir, listdir
+from os import path, mkdir, listdir, environ, utime
 from utils.files import copy_file
 from utils.exceptions import TelemacException
 from postel.parser_output import get_latest_output_files
+
+def copy_cas(cas_file, new_cas_file, module, modifs):
+    """
+    Creates a new cas file from an existing one modifying some values
+    The file will have the same metadata as the old one
+
+    @param cas_file (string) Name of the orginal cas
+    @param new_cas_file (string) Name of the new cas
+    @param module (string) Name of the telemac-mascaret module
+    @param modifs (dict) dict where the key is the keyword
+                  to modify and value the one to apply
+    """
+    from execution.telemac_cas import TelemacCas
+    from datetime import datetime
+    import time
+    dico_file = path.join(environ['HOMETEL'],
+                          'sources',
+                          module,
+                          module+'.dico')
+    cas = TelemacCas(cas_file, dico_file)
+
+    # update of cas file
+    for key, value in modifs.items():
+        cas.set(key, value)
+
+    # Writing new cas file
+    cas.write(new_cas_file)
+
+    # Transfering modified data of cas_file to the new_file
+    # This is to avoid validate_telemac.py to rerun the validation every time
+    date = datetime.fromtimestamp(int(path.getmtime(cas_file)))
+
+    mod_time = time.mktime(date.timetuple())
+    utime(new_cas_file, (mod_time, mod_time))
+
+    print('    ~> Creating "{}"'.format(path.basename(new_cas_file)))
+
+    return [], [], [], []
 
 ###############################################################################
 def get_xml_keys(xml, todo):

@@ -542,6 +542,9 @@
       IND_SED = 0
       IF( INCLUS(COUPLING,'GAIA') ) THEN
         DUMMY = ' '
+        ! This will increase ntrac by adding the tracer from gaia
+        ! It will also set ind_sed (which points to the first gaia
+        ! tracer)
         CALL LECDON_TELEMAC3D_GAIA(MOTCAR_GAIA,FILE_DESC_GAIA,PATH,
      &                             NCAR,DUMMY,DUMMY)
       ENDIF

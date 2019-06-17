@@ -69,7 +69,7 @@
      &                     -TOCE_MUD(ILAYER-1,IPOIN))
      &                     +TOCE_MUD(ILAYER-1,IPOIN)
 !
-                  PARTHENIADES(1,IPOIN)=
+                  PARTHENIADES(1,IPOIN)=INTERPOL*
      &                     (PARTHENIADES(ILAYER,IPOIN)
      &                     -PARTHENIADES(ILAYER-1,IPOIN))
      &                     +PARTHENIADES(ILAYER-1,IPOIN)
@@ -89,7 +89,7 @@
            DO ISAND = 1,NSAND_VIRTUAL
 !           TOCE_SAND(ISAND,IPOIN) IS COMPUTED IN INIT_SEDIMENT_GAIA
 !>          @todo AJOUTER LE HIDING FACTOR SUR tOC POUR COHERENCE AVEC BEDLOAD!
-!           CE N'EST PAS FAIT ACTUELLMENT DANS SYSIPHE POUR LA SUSPENSION
+!           CE N'EST PAS FAIT ACTUELLMENT DANS SISYPHE POUR LA SUSPENSION
               DO IPOIN=1,NPOIN
                  IF(RATIO_MUD_SAND(ILAYER,IPOIN).LE.0.3D0)THEN
                    TOCE_MIX(ISAND,ILAYER,IPOIN)= TOCE_SAND(ISAND,IPOIN)
@@ -175,14 +175,16 @@
           IF(NMUD.GT.0)THEN
             DO ISAND = 1,NSAND_VIRTUAL
               IF(TAUP%R(IPOIN).GT.TOCE_MIX(ISAND,ILAYER,IPOIN)) THEN
-                FLUER_PUR_MUD(IPOIN) = PARTHENIADES(ILAYER,IPOIN)
-     &            *(TAUP%R(IPOIN)/TOCE_MIX(ISAND,ILAYER,IPOIN) - 1.D0)
+               FLUER_PUR_MUD(ISAND,IPOIN) = PARTHENIADES(ILAYER,IPOIN)
+     &         *(TAUP%R(IPOIN)/TOCE_MIX(ISAND,ILAYER,IPOIN) - 1.D0)
               ELSE
-                FLUER_PUR_MUD(IPOIN) = 0.D0
+                FLUER_PUR_MUD(ISAND,IPOIN) = 0.D0
               ENDIF
             ENDDO
           ELSE
-            FLUER_PUR_MUD(IPOIN) = 0.D0
+            DO ISAND = 1,NSAND_VIRTUAL
+              FLUER_PUR_MUD(ISAND,IPOIN) = 0.D0
+            ENDDO
           ENDIF
 !
 !        COMPUTE MIX FLUXES SAND-MUD
@@ -196,12 +198,13 @@
                 FLUER_MIX(ISAND,IPOIN)= FLUER_PUR_SAND(ISAND,IPOIN)
 !               MUD RATIO > 50%, (PURE MUD FLUX)
               ELSEIF(RATIO_MUD_SAND(ILAYER,IPOIN).GE.0.5D0)THEN
-                FLUER_MIX(ISAND,IPOIN) = FLUER_PUR_MUD(IPOIN)
+                FLUER_MIX(ISAND,IPOIN) = FLUER_PUR_MUD(ISAND,IPOIN)
 !               MUD RATIO >30% AND <50%, (INTERPOLATION)
               ELSE
                 FLUER_MIX(ISAND,IPOIN) = (RATIO_MUD_SAND(ILAYER,IPOIN)
      &               - 0.3D0)/(0.5D0-0.3D0)
-     &               *(FLUER_PUR_MUD(IPOIN)-FLUER_PUR_SAND(ISAND,IPOIN))
+     &               *(FLUER_PUR_MUD(ISAND,IPOIN)
+     &                 -FLUER_PUR_SAND(ISAND,IPOIN))
      &               + FLUER_PUR_SAND(ISAND,IPOIN)
               ENDIF
             ELSE
@@ -227,28 +230,28 @@
               IF(QE_MOY(ISAND).LT.
      &             (MASS_MUD_TOT(ILAYER,IPOIN)
      &             *RATIO_SAND(ISAND,ILAYER,IPOIN)
-     &             +MASS_SAND(  ISAND,ILAYER,IPOIN))) THEN
+     &             +MASS_SAND(ISAND,ILAYER,IPOIN))) THEN
 !
-!             IF ERODABLE QUAN  TITY < MASS IN LAYER , THE LAYER IS PARTIALLY ERODED
-!             AND NO TIME TO E  RODE THE NEXT LAYER
+!             IF ERODABLE QUANTITY < MASS IN LAYER , THE LAYER IS PARTIALLY ERODED
+!             AND NO TIME TO ERODE THE NEXT LAYER
 !
-!             QUANTITY OF MUD   ERODED RESPECT RATIO_MUD_SAND
-                CHECK_POSITIF_  MUD_TOT1 =
-     &               MIN(MASS_  MUD_TOT(ILAYER,IPOIN),
-     &               QE_MOY(IS  AND)*RATIO_MUD_SAND(ILAYER,IPOIN))
-                CHECK_POSITIF_  MUD_TOT2 = 0.D0
+!             QUANTITY OF MUD ERODED RESPECT RATIO_MUD_SAND
+                CHECK_POSITIF_MUD_TOT1 =
+     &               MIN(MASS_MUD_TOT(ILAYER,IPOIN),
+     &               QE_MOY(ISAND)*RATIO_MUD_SAND(ILAYER,IPOIN))
+                CHECK_POSITIF_MUD_TOT2 = 0.D0
 !
-                DO IMUD = 1,NM  UD
-!             QUANTITY OF EACH   CLASS OF MUD ERODED RESPECT RATIO_MUD
-                  CHECK_POSITI  F_MUD =
-     &                 MIN(MAS  S_MUD(IMUD,ILAYER,IPOIN),
-     &                 CHECK_P  OSITIF_MUD_TOT1
-     &                *RATIO_M  UD(IMUD,ILAYER,IPOIN))
-                  MASS_MUD(IMU  D,ILAYER,IPOIN) =
-     &                 MASS_MU  D(IMUD,ILAYER,IPOIN) - CHECK_POSITIF_MUD
-                  QER_MUD(IMUD  ) = QER_MUD(IMUD) + CHECK_POSITIF_MUD
-                  CHECK_POSITI  F_MUD_TOT2 =
-     &                 CHECK_P  OSITIF_MUD_TOT2 + CHECK_POSITIF_MUD
+                DO IMUD = 1,NMUD
+!             QUANTITY OF EACH CLASS OF MUD ERODED RESPECT RATIO_MUD
+                  CHECK_POSITIF_MUD =
+     &                 MIN(MASS_MUD(IMUD,ILAYER,IPOIN),
+     &                 CHECK_POSITIF_MUD_TOT1
+     &                *RATIO_MUD(IMUD,ILAYER,IPOIN))
+                  MASS_MUD(IMUD,ILAYER,IPOIN) =
+     &                 MASS_MUD(IMUD,ILAYER,IPOIN) - CHECK_POSITIF_MUD
+                  QER_MUD(IMUD) = QER_MUD(IMUD) + CHECK_POSITIF_MUD
+                  CHECK_POSITIF_MUD_TOT2 =
+     &                 CHECK_POSITIF_MUD_TOT2 + CHECK_POSITIF_MUD
                 ENDDO
 !
 !             QUANTITY OF SAND ERODED

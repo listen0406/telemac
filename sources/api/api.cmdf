@@ -697,12 +697,12 @@ files: declarations_gaia.f
   bedload_hiding_factor_gaia.f
   bedload_solidischarge_gaia.f
   bedload_main_gaia.f
-  gaia_bedload_update.f
-  bilan_gaia.f
   fluxpr_gaia.f
   flusec_gaia.f
-  gaia_bilan.f
-  bed_consolidation_layer.f
+  mass_balance.f
+  gaia_balance.f
+  gaia_bedload_update.f
+  bed1_consolidation_layer.f
   gaia_consolidation.f
   bed1_update_activelayer_hirano.f
   gaia_evolutions.f
@@ -723,6 +723,7 @@ files: declarations_gaia.f
   tobw_gaia.f
   tob_gaia.f
   user_forcing_gaia.f
+  zref_gaia.f
   gaia_prepare_step.f
   maxslope_gaia.f
   gaia_slide.f
@@ -740,11 +741,17 @@ files: declarations_gaia.f
   predes_gaia.f
   gaia_write_results.f
   gaia_step.F
+  eqcae_bc_gaia.f
+  gaia_suspension_conv.f
+  suspension_miles_gaia.f
+  suspension_rouse_gaia.f
+  prep_advection_gaia.f
   user_bed_init.f
   bed1_init_sediment_gaia.f
   init_constant_gaia.F
   init_transport_gaia.f
   init_zero_gaia.f
+  nestor_interface_gaia.f
   rescue_gaia.f
   settling_vel.f
   shields.f

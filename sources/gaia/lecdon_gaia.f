@@ -177,7 +177,6 @@
       ALLOCATE(SOLDIS(MAXFRO))
       ALLOCATE(OKCGL(MAXFRO))
       ALLOCATE(OKQGL(MAXFRO))
-      ALLOCATE(CBOR_CLASSE(NSICLM*MAXFRO))
 !
       DO K=1,MAXFRO
         OKCGL(K)=.TRUE.
@@ -224,7 +223,6 @@
       MARTIM(2)     = MOTINT( ADRESS(1, 16) + 1 )
       MARTIM(3)     = MOTINT( ADRESS(1, 16) + 2 )
 !
-      DIRFLU        = MOTINT( ADRESS(1, 22) )
       NPRIV         = MOTINT( ADRESS(1, 23) )
       NADVAR    = MOTINT( ADRESS(1,30) )
 !     NUMBER OF DIRECTIONS FOR DIFFERENTIATED VARIABLES
@@ -240,16 +238,12 @@
         WRITE(LU,*) 'GAIA :',MOTINT(ADRESS(1,24))
         WRITE(LU,*) 'VALUE ',NCSIZE,' IS KEPT'
       ENDIF
-      RESOL         = MOTINT( ADRESS(1, 25) )
       SLVSED%SLV    = MOTINT( ADRESS(1, 26) )
       SLVSED%KRYLOV = MOTINT( ADRESS(1, 27) )
       SLVSED%PRECON = MOTINT( ADRESS(1, 28) )
       SLVSED%NITMAX = MOTINT( ADRESS(1, 29) )
-      OPTDIF        = MOTINT( ADRESS(1, 31) )
-      OPTSUP        = MOTINT( ADRESS(1, 32) )
       PRODUC        = MOTINT( ADRESS(1, 33) )
       OPTASS        = MOTINT( ADRESS(1, 34) )
-      OPDTRA        = MOTINT( ADRESS(1, 35) )
       SLOPEFF       = MOTINT( ADRESS(1, 39) )
       DEVIA         = MOTINT( ADRESS(1, 40) )
       NUMSTRAT      = MOTINT( ADRESS(1,251) )
@@ -319,26 +313,6 @@
 !     POSITIVE DEPTH
       MAXADV = MOTINT(ADRESS(1,54))
 !
-!     SCHEME OPTION FOR ADVECTION
-!
-      OPTADV=1
-      IF(RESOL.EQ.1) THEN
-!       CHARACTERISTICS
-!       OPTADV=OPTCHA (IN TELEMAC-2D, NOT IN GAIA YET)
-      ELSEIF(RESOL.EQ.2) THEN
-!       SUPG
-        OPTADV=OPTSUP
-      ELSEIF(RESOL.EQ.5) THEN
-!       PSI SCHEME
-!       OPTADV_VI=OPTPSI (IN TELEMAC-2D, NOT IN GAIA YET)
-      ENDIF
-!     SCHEME OPTION FOR ADVECTION HAS PRIORITY WHEN PRESENT
-      IF(TROUVE(1,55).EQ.2) THEN
-        OPTADV = MOTINT(ADRESS(1,55))
-      ENDIF
-      NCO_DIST = MOTINT( ADRESS(1,56) )
-      NSP_DIST = MOTINT( ADRESS(1,57) )
-!
 !     VERTICAL ADVECTION SCHEME
 !
       SETDEP = MOTINT( ADRESS(1,62))
@@ -399,7 +373,6 @@
       ZERO        = MOTREA( ADRESS(2,  9) )
       VCE         = MOTREA( ADRESS(2, 10) )
       HMIN        = MOTREA( ADRESS(2, 11) )
-      TETA        = MOTREA( ADRESS(2, 15) )
       BETA        = MOTREA( ADRESS(2, 16) )
       SLVSED%EPS  = MOTREA( ADRESS(2, 21) )
 !     SETTLING VELOCITIES (SAME TREATMENT AS SHIELDS NUMBERS)
@@ -424,25 +397,6 @@
       PHISED      = MOTREA( ADRESS(2, 25) )
       BETA2       = MOTREA( ADRESS(2, 26) )
       BIJK        = MOTREA( ADRESS(2, 27) )
-!
-!     INITIAL CONCENTRATIONS
-!     ++++++++++++++++++++++
-!
-      DO K=1,NSICLM
-!       DEFAULT VALUE
-        CS0(K) = 0.D0
-      ENDDO
-      DO K=1,NSICLA
-        CS0(K)=MOTREA( ADRESS(2,30) + K-1 )
-      ENDDO
-      DO K=1,10*MAXFRO
-        CBOR_CLASSE(K)=0.D0
-      ENDDO
-      IF(DIMENS(2,31).GT.0) THEN
-        DO K=1,DIMENS(2,31)
-          CBOR_CLASSE(K)=MOTREA( ADRESS(2,31) + K-1 )
-        ENDDO
-      ENDIF
 !
 !     COHESIVE SEDIMENT
 !     +++++++++++++++++
@@ -512,14 +466,6 @@
         ENDDO
       ENDIF
 !
-!     CONSOLIDATION MODEL
-!
-      TASS = MOTLOG(ADRESS(3,23))
-      ITASS  =   MOTINT(ADRESS(1,48)   )
-!
-!     MULTILAYER MODEL (WALTHER, 2008)
-!     ITASS = 1
-!
 !     DEFAULT VALUES, PREVIOUSLY IN THE DICTIONARY
 !     EVEN IF THERE ARE NOT 10LAYERS
       TRANS_MASS0(1)  = 5.D-5
@@ -555,14 +501,6 @@
           SED_THICK(K) = MOTREA(ADRESS(2,42)+DIMENS(2,42)-1)
         ENDDO
       ENDIF
-!
-! V6P1
-! THIEBOT MULTI LAYER MODEL
-! ITASS=2
-!
-      CONC_GEL=MOTREA( ADRESS(2,38))
-      COEF_N= MOTREA( ADRESS(2,39))
-      CONC_MAX=MOTREA( ADRESS(2,50))
 !
 !     PRESCRIBED SOLID DISCHARGES
 !
@@ -643,7 +581,6 @@
       BANDEC       = MOTLOG( ADRESS(3,  3) )
       VALID        = MOTLOG( ADRESS(3,  4) )
 !     DTVAR        = MOTLOG( ADRESS(3,  5) )
-      LUMPI        = MOTLOG( ADRESS(3,  6) )
       SUSP_SAND    = MOTLOG( ADRESS(3,  7) )
       CHARR        = MOTLOG( ADRESS(3,  8) )
       HOULE        = MOTLOG( ADRESS(3, 10) )
@@ -768,7 +705,7 @@
             NUM_ISUSP_ICLA(NSUSP_TEL)=K
             NUM_IMUD_ICLA(NMUD)=K
             NUM_ICLA_IMUD(K)=NMUD
-!           ATTENTION!!!!!!!!!!!!!!!!!!!!!!!
+!           Warning: If cohesif sediment forcing suspension
             SUSP = .TRUE.
 !
           ELSEIF(TYPE_SED(K).EQ.'NCO') THEN
@@ -924,16 +861,6 @@
 !
 !-----------------------------------------------------------------------
 !
-! CHECK TETA VALUE
-!
-      IF( TETA.LT.0.D0.OR.TETA.GT.1.D0) THEN
-        WRITE(LU,51)
-51      FORMAT(/,1X,'BAD VALUE FOR TETA !                   ',/
-     &          ,1X,'TETA MUST BE WITHIN 0 AND 1            ')
-        CALL PLANTE(1)
-        STOP
-      ENDIF
-!
 !     INITIALISES MSK (MASKING VARIABLE)
 !     FOR NOW MASKING IS ONLY DONE FOR ONE 'OPTION FOR THE TREATMENT
 !     OF TIDAL FLATS'. SHOULD BE OFFERED AS AN OPTION FOR THE USER TO
@@ -1026,18 +953,6 @@
 !
 ! METHODS NOT CODED UP FOR SUSPENSION
 ! -------------------------------------------
-!
-      IF(SUSP) THEN
-        IF(RESOL.NE.ADV_CAR   .AND.RESOL.NE.ADV_SUP   .AND.
-     &     RESOL.NE.ADV_LPO   .AND.RESOL.NE.ADV_NSC   .AND.
-     &     RESOL.NE.ADV_PSI   .AND.RESOL.NE.ADV_LPO_TF.AND.
-     &     RESOL.NE.ADV_NSC_TF.AND.RESOL.NE.ADV_PSI_TF      ) THEN
-          WRITE(LU,303) RESOL
-303       FORMAT(1X,'RESOLVING METHOD NOT IMPLEMENTED : ',1I6)
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-      ENDIF
 !
       IF(.NOT.HOULE) GAI_FILES(GAICOU)%NAME(1:1)=' '
       IF(HOULE.AND.CHARR) THEN

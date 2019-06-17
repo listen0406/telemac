@@ -17,6 +17,7 @@ from vvytel.telemac_xml_tools import find_targets
 # Import below not used but must be kept for XML calls
 ####
 from vvytel.math_xml_tools import mapdiff, checkval
+from vvytel.telemac_xml_tools import copy_cas
 import numpy as np
     # _____________________________________________________//        \\
     # ______________________________________________________>> CAST <<

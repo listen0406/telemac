@@ -102,7 +102,7 @@
 !
 !>    Water depth
 !
-      TYPE(BIEF_OBJ), TARGET :: HN
+      TYPE(BIEF_OBJ), TARGET :: HN,HN_GAI
 !
 !>    Components of depth-averaged velocity
 !
@@ -145,6 +145,10 @@
 !>    Non erodable (rigid) bottom elevation
 !
       TYPE(BIEF_OBJ), TARGET :: ZR
+!
+!>    Reference level for Nestor
+!
+      TYPE(BIEF_OBJ), TARGET :: ZRL          ! Nestor
 !
 !>    Reference elevation
 !
@@ -328,11 +332,11 @@
 !
 !>    Deposition flux for implicitation
 !
-      TYPE(BIEF_OBJ), TARGET :: FLUDPT
+      TYPE(BIEF_OBJ), TARGET :: FLUDPT,FLUDPT_ADV
 !
 !>    Erosion flux
 !
-      TYPE(BIEF_OBJ), TARGET :: FLUER
+      TYPE(BIEF_OBJ), TARGET :: FLUER,FLUERDH,FLUER_ADV
 !
 !>    Erosion flux for implicitation
 !
@@ -346,17 +350,13 @@
 !
       TYPE(BIEF_OBJ), TARGET :: CST, CTILD, CSTAEQ, CSRATIO
 !
-!>    Imposed suspended sand concentration at the boundary (dim.nptfr)
-!
-      TYPE(BIEF_OBJ), TARGET :: CBOR
-!
 !>    Concentration in g/l
 !
       TYPE(BIEF_OBJ), TARGET :: CSGL
 !
 !>    Components of velocity vectors
 !
-      TYPE(BIEF_OBJ), TARGET ::  UCONV,VCONV
+      TYPE(BIEF_OBJ), TARGET ::  UCONV_GAI,VCONV_GAI
 !
 !>    Propagation height
 !
@@ -374,15 +374,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FLBORTRA
 !
-!     BOUNDARY CONDITIONS FOR SEDIMENT                     : LICBOR
 !     TYPES OF BOUNDARY CONDITIONS FOR H                   : LIHBOR
 !     TYPES OF BOUNDARY CONDITIONS FOR PROPAGATION         : LIMPRO
 !                    POINTS   :    .1:H  .2:U  .3:V
 !                    SEGMENTS :    .4:H  .5:U  .6:V
-!
-!>    Type of boundary conditions on suspended sand concentration
-!
-      TYPE(BIEF_OBJ), TARGET :: LICBOR
 !
 !>    Type of boundary conditions for h
 !
@@ -420,6 +415,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: MS_SABLE,MS_VASE
 !
+!     Profil de concentration 2D
+!
+      TYPE(BIEF_OBJ), TARGET :: TN2D
+!
 !>    Surface mass of mud (kg/m2), for imud,ilayer,ipoin
 !
       DOUBLE PRECISION,DIMENSION(:,:,:),TARGET,ALLOCATABLE :: MASS_MUD
@@ -454,10 +453,11 @@
 !
 ! Variables allocated only for SUSPENSION_ERODE
       DOUBLE PRECISION, ALLOCATABLE :: QER_MUD(:),QER_SAND(:),TIME(:)
-      DOUBLE PRECISION, ALLOCATABLE :: QE_MOY(:),FLUER_PUR_MUD(:)
+      DOUBLE PRECISION, ALLOCATABLE :: QE_MOY(:)
       DOUBLE PRECISION,DIMENSION(:,:,:), ALLOCATABLE :: TOCE_MIX
       DOUBLE PRECISION,DIMENSION(:,:,:), ALLOCATABLE :: CAE_ILAY
 !
+      DOUBLE PRECISION,DIMENSION(:,:), ALLOCATABLE :: FLUER_PUR_MUD
       DOUBLE PRECISION,DIMENSION(:,:), ALLOCATABLE :: FLUER_PUR_SAND
 !
       DOUBLE PRECISION,DIMENSION(:,:), ALLOCATABLE :: FLUER_MIX
@@ -488,7 +488,7 @@
 !
 !>    Blocks of working arrays
 !
-      TYPE(BIEF_OBJ), TARGET :: TB,TB2
+      TYPE(BIEF_OBJ), TARGET :: TB
 !
 !>    Block of private vectors
 !
@@ -614,7 +614,7 @@
 !
 !>    Flux limitation per segment
 !
-      TYPE(BIEF_OBJ), TARGET :: FLULIM
+      TYPE(BIEF_OBJ), TARGET :: FLULIM_GAI
 !
 !>    Fluxes at boundary for every class
 !
@@ -647,14 +647,6 @@
 !>    Number of liquid boundaries
 !
       INTEGER NFRLIQ
-!
-!>    Option for the diffusion of tracer
-!
-      INTEGER OPDTRA
-!
-!>    Option for the dispersion
-!
-      INTEGER OPTDIF
 !
 !>    Supg option
 !
@@ -723,10 +715,6 @@
 !>    Numero du pas de temps
 !
       INTEGER, TARGET :: LT
-!
-!>    Type of advection
-!
-      INTEGER RESOL
 !
 !>    Formula for deviation
 !
@@ -801,14 +789,6 @@
 !
       INTEGER :: IKS
 !
-!>    Consolidation model
-!
-      INTEGER :: ITASS
-!
-!>    Treatment of fluxes at the boundaries
-!
-      INTEGER DIRFLU
-!
 !>    Number of given solid discharges given by user
 !
       INTEGER NSOLDIS
@@ -818,20 +798,6 @@
 !!    this parameter should be increased.
 !
       INTEGER MAXADV
-!
-!>    Scheme option for advection
-!
-      INTEGER OPTADV
-!
-!>    Number of corrections for distributive schemes
-!!@todo pass the distributive schemes parameters NCO_DIST
-!!      and NSP_DIST to the hydrodynamics modules
-!
-      INTEGER NCO_DIST
-!
-!>    Number of sub-steps for distributive schemes
-!
-      INTEGER NSP_DIST
 !
 !>    Index in varsor for output variables
 !
@@ -859,6 +825,14 @@
 !>    Type of waves (regular or irregular)
 !
       INTEGER TYPE_HOULE
+!
+!>    Choose the advection field in cvdftr
+!
+      INTEGER SOLSYS_GAI
+!
+!>    Option for finite volumes (see cvtrvf)
+!
+      INTEGER OPTVF_GAI
 !
 !-----------------------------------------------------------------------
 !
@@ -918,10 +892,6 @@
 !
       LOGICAL :: VF
 !
-!>    Activate mass-lumping
-!
-      LOGICAL :: LUMPI
-!
 !>    Constant active layer thickness
 !
       LOGICAL :: CONST_ALAYER
@@ -972,10 +942,6 @@
 !
       LOGICAL :: SEDCO(NSICLM)
 !
-!>    Consolidation taken into account
-!
-      LOGICAL :: TASS
-!
 !>    Coupling with NESTOR
 !
       LOGICAL :: NESTOR
@@ -1019,6 +985,11 @@
 !
       LOGICAL ::  CONC_MUD_FOUND,TOCE_MUD_FOUND,PARTHENIADES_FOUND,
      &            MTRANS_FOUND
+!
+!>    Logical for modification of boundary fluxes
+!
+      LOGICAL :: YAFLULIM_GAI
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
@@ -1047,10 +1018,6 @@
 !
       DOUBLE PRECISION VCE
 !
-!>    Implicitation coefficient of the numerical scheme
-!
-      DOUBLE PRECISION TETA
-!
 !>    Minimal value of the water height:
 !!    below this value, the sediment flow rate
 !!    is set to 0
@@ -1066,10 +1033,6 @@
 !!    of the morphological factor
 !
       DOUBLE PRECISION, TARGET :: DT
-!
-!>    Initial suspension concentrations
-!
-      DOUBLE PRECISION :: CS0(NSICLM)
 !
 !>    Initial settling velocities
 !
@@ -1130,9 +1093,37 @@
 !
       DOUBLE PRECISION MASSTOT(NSICLM)
 !
+!>    Initial mass in active layer of sediment of each class
+!
+      DOUBLE PRECISION MASS0ACT(NSICLM)
+!
 !>    Initial total mass of sediment of each class
 !
       DOUBLE PRECISION MASS0TOT(NSICLM)
+!
+!>    Cumulated evolution mass per class
+!
+      DOUBLE PRECISION SUMRMASCL(NSICLM)
+!
+!>    Cumulated erosion / deposition mass per class
+!
+      DOUBLE PRECISION SUMMCUMUCL(NSICLM)
+!
+!>    Sediment mass from Nestor per class per time step
+!
+      DOUBLE PRECISION MASSNESTOR(NSICLM)
+!
+!>    Cumulated sediment mass from Nestor per class
+!
+      DOUBLE PRECISION SUMMASSNESTOR(NSICLM)
+!
+!>    Cumulated sediment mass erosion
+!
+      DOUBLE PRECISION SUM_EROSION(NSICLM)
+!
+!>    Cumulated sediment mass deposition
+!
+      DOUBLE PRECISION SUM_DEPOSITION(NSICLM)
 !
 !>    Ratio between skin friction and mean diameter
 !
@@ -1196,14 +1187,6 @@
 !>    B value for the Bijker formula
 !
       DOUBLE PRECISION :: BIJK
-!
-!>    Mud concentration at boundaries for each class
-!
-      DOUBLE PRECISION, ALLOCATABLE :: CBOR_CLASSE(:)
-!
-!>    Thiebot model
-!
-      DOUBLE PRECISION :: CONC_GEL, COEF_N,CONC_MAX
 !
 !>    Prescribed solid discharges
 !
@@ -1370,6 +1353,14 @@
 !
       INTEGER, POINTER:: LV
 !
+!>    Save the velocity fields in the suspension computation
+!
+      DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVE_UCONV,SAVE_VCONV
+!
+!>    Save the water depth in the suspension computation
+!
+      TYPE(BIEF_OBJ), POINTER :: HOLD
+!
 !-----------------------------------------------------------------------
 !
 !      11) GAIA FILES + INTEGER DECLARATION FOR MED APPROACH
@@ -1419,10 +1410,6 @@
      &         TARGET :: TDS_NODE_SEDIMENT_FRACTION(:,:)
       DOUBLE PRECISION, ALLOCATABLE, TARGET :: TDS_HN(:)
       ! gaia
-!
-!     CUMULATED MASS ENTERED IN THE DOMAIN, FOR MASS BALANCE
-!
-      DOUBLE PRECISION :: MCUMU
       LOGICAL :: PASS
       INTEGER :: NIT, VALNIT !
 !     CURRENT TIME

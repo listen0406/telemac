@@ -69,6 +69,11 @@
 !
 !======================================================================!
 !
+
+      IF(DEBU) THEN                     ! This is checked ONLY
+        IF(NSICLA.GT.1) HIRANO=.TRUE.   ! for pure a bedload case
+      ENDIF
+!
       IF(.NOT.DEBU) THEN
 !       CASE NOT COMPUTATION CONTINUED
 !
@@ -148,22 +153,17 @@
 !
           HIRANO=.FALSE.
 !
-          IF(NOMBLAY.EQ.1) THEN
-            DO IPOIN=1,NPOIN
-              ES(IPOIN,NOMBLAY)= ESTRATUM(NOMBLAY,IPOIN)
-            ENDDO
-          ELSE
-            IF(NMUD.EQ.0) THEN
-              WRITE(LU,*) 'ERROR: YOU HAVE 1 SEDIMENT CLASS AND SEVERAL'
-              WRITE(LU,*) 'LAYERS. THIS IS NOT ALLOWED!'
+          IF(NOMBLAY.GT.1.AND.NMUD.EQ.0) THEN
+              WRITE(LU,*) 'ERROR: YOU HAVE ONLY 1 NON-COHESIVE CLASS '
+              WRITE(LU,*) 'AND SEVERAL LAYERS. THIS IS NOT ALLOWED!'
               CALL PLANTE(1)
               STOP
-            ENDIF
           ENDIF
 !
 !
           DO IPOIN = 1,NPOIN
             DO ILAYER=1,NOMBLAY
+              ES(IPOIN,ILAYER) = ESTRATUM(ILAYER,IPOIN)
               CONC_MUD(ILAYER,IPOIN) = CONC_MUD0(ILAYER)
               TRANS_MASS(ILAYER,IPOIN) = TRANS_MASS0(ILAYER)
               TOCE_MUD(ILAYER,IPOIN) = TOCE_MUD0(ILAYER)
@@ -209,13 +209,12 @@
              DO ILAYER = 2,NOMBLAY
                 IF(CONC_MUD(ILAYER,IPOIN).LT.
      &           CONC_MUD(ILAYER-1,IPOIN))THEN
-                 WRITE(LU,*)'MUD CONCENTRATIONOF ILAYER MUST BE',
+                 WRITE(LU,*)'MUD CONCENTRATION OF ILAYER MUST BE',
      &             ' < TO MUD CONCNTRATION OF ILAYER +1 '
                  CALL PLANTE(1)
                  STOP
                 ENDIF
              ENDDO
-          ENDDO
           IF(TRANS_MASS(NOMBLAY,IPOIN).LT.0.D0.OR.
      &         TRANS_MASS(NOMBLAY,IPOIN).GT.1.D-8)THEN
                WRITE(LU,*)'MASS TRANSFERT FOR LAST LAYER ',
@@ -223,6 +222,7 @@
                CALL PLANTE(1)
                STOP
             ENDIF
+          ENDDO
         ENDIF
 !
 !       HERE THE NON ERODABLE BED IS FIXED
@@ -366,26 +366,30 @@
             DO ILAYER=1,NOMBLAY
               IF (.NOT.CONC_MUD_FOUND) THEN
                 CONC_MUD(ILAYER,IPOIN) = CONC_MUD0(ILAYER)
-                WRITE(LU,*) 'WARNING: MUD CONCENTRATION NOT FOUND IN',
-     &                      'THE PREVIOUS COMPUTATION FILE, IT IS SET',
+                IF(IPOIN==1.AND.ILAYER==1)
+     &          WRITE(LU,*) 'WARNING: MUD CONCENTRATION NOT FOUND IN ',
+     &                      'THE PREVIOUS COMPUTATION FILE, IT IS SET ',
      &                      'FROM THE STEERING FILE'
               ENDIF
               IF (.NOT.MTRANS_FOUND) THEN
                 TRANS_MASS(ILAYER,IPOIN) = TRANS_MASS0(ILAYER)
-                WRITE(LU,*) 'WARNING: MASS TRANSFER NOT FOUND IN',
-     &                      'THE PREVIOUS COMPUTATION FILE, IT IS SET',
+                IF(IPOIN==1.AND.ILAYER==1)
+     &           WRITE(LU,*) 'WARNING: MASS TRANSFER NOT FOUND IN ',
+     &                      'THE PREVIOUS COMPUTATION FILE, IT IS SET ',
      &                      'FROM THE STEERING FILE'
               ENDIF
               IF (.NOT.TOCE_MUD_FOUND) THEN
                 TOCE_MUD(ILAYER,IPOIN) = TOCE_MUD0(ILAYER)
-                WRITE(LU,*) 'WARNING: MUD TOCE NOT FOUND IN',
-     &                      'THE PREVIOUS COMPUTATION FILE, IT IS SET',
+                IF(IPOIN==1.AND.ILAYER==1)
+     &           WRITE(LU,*) 'WARNING: MUD TOCE NOT FOUND IN ',
+     &                      'THE PREVIOUS COMPUTATION FILE, IT IS SET ',
      &                      'FROM THE STEERING FILE'
               ENDIF
               IF (.NOT.PARTHENIADES_FOUND) THEN
                 PARTHENIADES(ILAYER,IPOIN) = PARTHENIADES0(ILAYER)
-                WRITE(LU,*) 'WARNING: PARTHENIADES NOT FOUND IN',
-     &                      'THE PREVIOUS COMPUTATION FILE, IT IS SET',
+                IF(IPOIN==1.AND.ILAYER==1)
+     &           WRITE(LU,*) 'WARNING: PARTHENIADES NOT FOUND IN ',
+     &                      'THE PREVIOUS COMPUTATION FILE, IT IS SET ',
      &                      'FROM THE STEERING FILE'
               ENDIF
             ENDDO
@@ -400,26 +404,30 @@
             ELAY%R(IPOIN)= ELAY0
             IF (.NOT.CONC_MUD_FOUND) THEN
               CONC_MUD(1,IPOIN) = CONC_MUD0(1)
-              WRITE(LU,*) 'WARNING: MUD CONCENTRATION NOT FOUND IN',
-     &                    'THE PREVIOUS COMPUTATION FILE, IT IS SET',
+              IF(IPOIN==1)
+     &          WRITE(LU,*) 'WARNING: MUD CONCENTRATION NOT FOUND IN ',
+     &                    'THE PREVIOUS COMPUTATION FILE, IT IS SET ',
      &                    'FROM THE STEERING FILE'
             ENDIF
             IF (.NOT.MTRANS_FOUND) THEN
               TRANS_MASS(1,IPOIN) = TRANS_MASS0(1)
-              WRITE(LU,*) 'WARNING: MASS TRANSFER NOT FOUND IN',
-     &                    'THE PREVIOUS COMPUTATION FILE, IT IS SET',
+              IF(IPOIN==1)
+     &         WRITE(LU,*) 'WARNING: MASS TRANSFER NOT FOUND IN ',
+     &                    'THE PREVIOUS COMPUTATION FILE, IT IS SET ',
      &                    'FROM THE STEERING FILE'
             ENDIF
             IF (.NOT.TOCE_MUD_FOUND) THEN
               TOCE_MUD(1,IPOIN) = TOCE_MUD0(1)
-              WRITE(LU,*) 'WARNING: MUD TOCE NOT FOUND IN',
-     &                    'THE PREVIOUS COMPUTATION FILE, IT IS SET',
+              IF(IPOIN==1)
+     &         WRITE(LU,*) 'WARNING: MUD TOCE NOT FOUND IN ',
+     &                    'THE PREVIOUS COMPUTATION FILE, IT IS SET ',
      &                    'FROM THE STEERING FILE'
             ENDIF
             IF (.NOT.PARTHENIADES_FOUND) THEN
               PARTHENIADES(1,IPOIN) = PARTHENIADES0(1)
-              WRITE(LU,*) 'WARNING: PARTHENIADES NOT FOUND IN',
-     &                    'THE PREVIOUS COMPUTATION FILE, IT IS SET',
+              IF(IPOIN==1)
+     &         WRITE(LU,*) 'WARNING: PARTHENIADES NOT FOUND IN ',
+     &                    'THE PREVIOUS COMPUTATION FILE, IT IS SET ',
      &                    'FROM THE STEERING FILE'
             ENDIF
             DO ILAYER = 2,NOMBLAY
@@ -599,10 +607,13 @@
         MASS0TOT(ICLA)=MASSTOT(ICLA)
       ENDDO
 !
+      WRITE(LU,*)
+      WRITE(LU,100)
       DO ICLA=1,NSICLA
         WRITE(LU,111) ICLA,MASSTOT(ICLA)
       ENDDO
-111   FORMAT(1X,'TOTAL MASS OF CLASS           ',I2,' :',G16.7,' KG')
+100   FORMAT(20X,'GAIA INITIAL MASS OF SEDIMENTS: ')
+111   FORMAT(1X,'TOTAL MASS OF CLASS ',I2,' =',G16.7,'( KG )')
 !
 !-----------------------------------------------------------------------
       IF(.NOT.DEBU) THEN

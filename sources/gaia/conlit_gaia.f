@@ -144,48 +144,6 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     LICBOR : BOUNDARY CONDITION FOR SEDIMENT CONCENTRATION
-!-----------------------------------------------------------------------
-!
-      IF(SUSP) THEN
-!
-        DO K=1,NPTFR
-!
-!         SO FAR LICBOR=LIEBOR (WITH KADH CHANGED INTO KLOG, SEE ABOVE,
-!                               BUT CAN BE CHANGED)
-!
-          LICBOR%I(K) = LIEBOR%I(K)
-!
-!         ENTRANCE : IMPOSED CONCENTRATION
-!         -------------------------------
-!
-!         NOTE JMH: KSORT MUST BE TREATED ALSO BECAUSE SUBROUTINE DIFFIN
-!                   MAY CHANGE A KSORT INTO KENT, DEPENDING OF FLOW
-!
-          IFRLIQ=NUMLIQ%I(K)
-          IF(LIEBOR%I(K).EQ.KENT.OR.LIEBOR%I(K).EQ.KSORT) THEN
-            DO I=1,NSICLA
-              IRANK=I+(IFRLIQ-1)*NSICLA
-              CBOR%ADR(I)%P%R(K) = CBOR_CLASSE(IRANK)
-            ENDDO
-          ENDIF
-!
-!         READING BOUNDARY CONDITION FILE
-!
-          IF(LICBOR%I(K).EQ.KENT.AND.
-     &                         GAI_FILES(GAILIQ)%NAME(1:1).NE.' ') THEN
-            IF(IFRLIQ.GT.0) THEN
-              DO I=1,NSICLA
-                CBOR%ADR(I)%P%R(K)=CGL_GAIA(IFRLIQ,AT0)/XMVS0(I)
-              ENDDO
-            ENDIF
-          ENDIF
-!
-        ENDDO
-!
-      ENDIF
-!
-!-----------------------------------------------------------------------
 !
       RETURN
       END

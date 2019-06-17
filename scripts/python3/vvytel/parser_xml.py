@@ -31,6 +31,7 @@ from vvytel.xml_plot import xml_plot
 # Import below not used but must be kept for XML calls
 ####
 from vvytel.math_xml_tools import mapdiff, checkval
+from vvytel.telemac_xml_tools import copy_cas
 ###############################################################################
 #    Global dictionnaries to avoid having to read these more than once
 #    The keys are the full path to the dictionnaries and therefore

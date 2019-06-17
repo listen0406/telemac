@@ -263,6 +263,10 @@
      & HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSCALC,IKS,
      & DELTAR, H_TEL)
 !
+!     REFERENCE ELEVATION COMPUTATION
+!
+      IF(SUSP) CALL ZREF_GAIA
+!
 !-----------------------------------------------------------------------
 !
       RETURN

@@ -339,6 +339,9 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_GAIA, ONLY:TN2D,HN_GAI,HOLD,UCONV_GAI,VCONV_GAI,
+     &  SOLSYS_GAI,FLUER_ADV,FLUDPT_ADV,SAVE_UCONV,SAVE_VCONV,FLUDPT,
+     &  FLUDP,FLULIM_GAI,YAFLULIM_GAI
       USE INTERFACE_TELEMAC2D, EX_TELEMAC2D => TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA,    ONLY: GAIA_STEP
@@ -376,7 +379,7 @@
 !
 ! INTEGERS
 !
-      INTEGER I,ISOUSI,STOP2,DISCLIN
+      INTEGER I,ISOUSI,STOP2,DISCLIN,ISUSP
       INTEGER IELMX
 !
 ! REAL SCALARS
@@ -1336,6 +1339,56 @@
       ENDDO ! ISOUSI
 !
 !=======================================================================
+!     COUPLING WITH GAIA
+!=======================================================================
+!
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+!
+        CALL CONFIG_CODE(6)
+!
+        SUSP1=GAI_CPL%SUSP
+!
+!=======================================================================
+!       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
+        CALL PRERES_TELEMAC2D()
+!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
+        IF(LEO)COMPLEO=COMPLEO-1
+!
+!       MANAGE COUPLING PERIOD CALLS
+!
+        YAGAI = .TRUE.
+!
+        IF(SUSP1) THEN
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
+!
+          CALL GAIA_STEP(
+     &         LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
+     &         CF,CF,CF,CHESTR,CODE1,
+     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         ROEAU,GRAV,
+     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
+!
+        ELSEIF(GAI_CPL%CHARR.AND.YAGAI) THEN
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
+          CALL GAIA_STEP(
+     &         LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
+     &         CF,CF,CF,CHESTR,CODE1,
+     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         ROEAU,GRAV,
+     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, BEDLOAD'
+        ENDIF
+!
+!
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
+!
+!=======================================================================
 !
 ! : 5                 DIFFUSION OF THE TRACER
 !
@@ -1397,46 +1450,106 @@
 !
       TTILD%ADR(ITRAC)%P%DIM1=NPOIN
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CVDFTR SOLSYS=',SOLSYS
-      IF(SOLSYS.EQ.1) THEN
-      CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,
-     &            TSCEXP%ADR(ITRAC)%P,
-     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HPROP,
-     &            UCONV,VCONV,DM1,ZCONV,SOLSYS,
-     &            VISCT%ADR(ITRAC)%P,VISC_S,TEXP%ADR(ITRAC)%P,SMH,YASMH,
-     &            TIMP%ADR(ITRAC)%P,YASMI(ITRAC),AM1,AM2,ZF,
-     &            TBOR%ADR(ITRAC)%P,ATBOR%ADR(ITRAC)%P,
-     &            BTBOR%ADR(ITRAC)%P,IT1,MASKTR,MESH,TB,
-     &            T1,T2,T4,T10,TE1,TE2,TE3,
-     &            KDIR,KDDL,
-     &            DT,ENTET,TETAT,AGGLOT,INFOGT,BILMAS,OPTADV_TR(ITRAC),
-     &            ISOUSI,OPDTRA,OPTBAN,
-     &            MSK,MASKEL,MASKPT,MBOR,S,MASSOU(ITRAC),
-     &            OPTSOU,SLVTRA(ITRAC),FLBOR,VOLU2D,V2DPAR,UNSV2D,
-     &            2,FLBORTRA,FLULIM,YAFLULIM,FLULIMEBE,YAFLULIMEBE,
-     &            DIRFLU,RAIN,PLUIE,TRAIN(ITRAC),
-     &            FLODEL,.FALSE.,MAXADV,TB2,NCO_DIST,NSP_DIST)
+      IF(INCLUS(COUPLING,'GAIA').AND.ITRAC.GE.IND_SED) THEN
+!
+!     CASE OF COUPLING WITH GAIA
+!
+        ISUSP=ITRAC-IND_SED+1
+        CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVF(ITRAC),SOLSYS,
+     &       ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
+     &       TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN)
+        MASSOU(ITRAC)=0.D0
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CVDFTR SOLSYS=',SOLSYS_GAI
+        CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,
+     &              TN%ADR(ITRAC)%P,TN2D,
+     &              DIFT,ICONVFT(ITRAC),.TRUE.,HN_GAI,HOLD,HPROP,
+     &              UCONV_GAI,VCONV_GAI,DM1,ZCONV,SOLSYS_GAI,
+     &              VISCT%ADR(ITRAC)%P,VISC_S,FLUER_ADV,TN2D,.FALSE.,
+     &              FLUDPT_ADV,.TRUE.,AM1,AM2,ZF,
+     &              TBOR%ADR(ITRAC)%P,ATBOR%ADR(ITRAC)%P,
+     &              BTBOR%ADR(ITRAC)%P,IT1,MASKTR,MESH,TB,
+     &              T1,T2,T4,T10,TE1,TE2,TE3,
+     &              KDIR,KDDL,
+     &              DT,ENTET,TETAT,1.D0,INFOGT,.FALSE.,
+     &              OPTADV_TR(ITRAC),1,OPDTRA,OPTBAN,
+     &              MSK,MASKEL,MASKPT,MBOR,S,MASSOU(ITRAC),
+     &              1,SLVTRA(ITRAC),FLBOR,VOLU2D,V2DPAR,UNSV2D,
+     &              2,FLBORTRA,FLULIM_GAI,YAFLULIM_GAI,
+     &              FLULIM_GAI,.FALSE.,
+     &              DIRFLU,RAIN,PLUIE,TRAIN(ITRAC),
+     &              FLULIM_GAI,.FALSE.,MAXADV,TB2,NCO_DIST,NSP_DIST)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CVDFTR'
+!
+        CALL OS('X=YZ    ',X=FLUDP%ADR(ISUSP)%P,
+     &          Y=FLUDPT%ADR(ISUSP)%P,Z=T%ADR(ITRAC)%P)
+        CALL OS('X=+(Y,C)',X=FLUDP%ADR(ISUSP)%P,
+     &          Y=FLUDP%ADR(ISUSP)%P,C=0.D0)
 !
       ELSE
-      CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,
-     &            TSCEXP%ADR(ITRAC)%P,
-     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HPROP,
-     &            UDEL,VDEL,DM1,ZCONV,SOLSYS,
-     &            VISCT%ADR(ITRAC)%P,VISC_S,TEXP%ADR(ITRAC)%P,SMH,YASMH,
-     &            TIMP%ADR(ITRAC)%P,YASMI(ITRAC),AM1,AM2,ZF,
-     &            TBOR%ADR(ITRAC)%P,ATBOR%ADR(ITRAC)%P,
-     &            BTBOR%ADR(ITRAC)%P,IT1,MASKTR,MESH,TB,
-     &            T1,T2,T4,T10,TE1,TE2,TE3,
-     &            KDIR,KDDL,
-     &            DT,ENTET,TETAT,AGGLOT,INFOGT,BILMAS,OPTADV_TR(ITRAC),
-     &            ISOUSI,OPDTRA,OPTBAN,
-     &            MSK,MASKEL,MASKPT,MBOR,S,MASSOU(ITRAC),
-     &            OPTSOU,SLVTRA(ITRAC),FLBOR,VOLU2D,V2DPAR,UNSV2D,
-     &            2,FLBORTRA,FLULIM,YAFLULIM,FLULIMEBE,YAFLULIMEBE,
-     &            DIRFLU,RAIN,PLUIE,TRAIN(ITRAC),
-     &            FLODEL,YAFLODEL,MAXADV,TB2,NCO_DIST,NSP_DIST)
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CVDFTR SOLSYS=',SOLSYS
+        IF(SOLSYS.EQ.1) THEN
+        CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,
+     &              TSCEXP%ADR(ITRAC)%P,
+     &              DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HPROP,
+     &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
+     &              VISCT%ADR(ITRAC)%P,VISC_S,TEXP%ADR(ITRAC)%P,SMH,
+     &              YASMH,TIMP%ADR(ITRAC)%P,YASMI(ITRAC),AM1,AM2,ZF,
+     &              TBOR%ADR(ITRAC)%P,ATBOR%ADR(ITRAC)%P,
+     &              BTBOR%ADR(ITRAC)%P,IT1,MASKTR,MESH,TB,
+     &              T1,T2,T4,T10,TE1,TE2,TE3,
+     &              KDIR,KDDL,
+     &              DT,ENTET,TETAT,AGGLOT,INFOGT,BILMAS,
+     &              OPTADV_TR(ITRAC),ISOUSI,OPDTRA,OPTBAN,
+     &              MSK,MASKEL,MASKPT,MBOR,S,MASSOU(ITRAC),
+     &              OPTSOU,SLVTRA(ITRAC),FLBOR,VOLU2D,V2DPAR,UNSV2D,
+     &              2,FLBORTRA,FLULIM,YAFLULIM,FLULIMEBE,YAFLULIMEBE,
+     &              DIRFLU,RAIN,PLUIE,TRAIN(ITRAC),
+     &              FLODEL,.FALSE.,MAXADV,TB2,NCO_DIST,NSP_DIST)
+!
+        ELSE
+        CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,
+     &              TSCEXP%ADR(ITRAC)%P,
+     &              DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HPROP,
+     &              UDEL,VDEL,DM1,ZCONV,SOLSYS,
+     &              VISCT%ADR(ITRAC)%P,VISC_S,TEXP%ADR(ITRAC)%P,SMH,
+     &              YASMH,TIMP%ADR(ITRAC)%P,YASMI(ITRAC),AM1,AM2,ZF,
+     &              TBOR%ADR(ITRAC)%P,ATBOR%ADR(ITRAC)%P,
+     &              BTBOR%ADR(ITRAC)%P,IT1,MASKTR,MESH,TB,
+     &              T1,T2,T4,T10,TE1,TE2,TE3,
+     &              KDIR,KDDL,
+     &              DT,ENTET,TETAT,AGGLOT,INFOGT,BILMAS,
+     &              OPTADV_TR(ITRAC),ISOUSI,OPDTRA,OPTBAN,
+     &              MSK,MASKEL,MASKPT,MBOR,S,MASSOU(ITRAC),
+     &              OPTSOU,SLVTRA(ITRAC),FLBOR,VOLU2D,V2DPAR,UNSV2D,
+     &              2,FLBORTRA,FLULIM,YAFLULIM,FLULIMEBE,YAFLULIMEBE,
+     &              DIRFLU,RAIN,PLUIE,TRAIN(ITRAC),
+     &              FLODEL,YAFLODEL,MAXADV,TB2,NCO_DIST,NSP_DIST)
+        ENDIF
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CVDFTR'
       ENDIF
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CVDFTR'
+!
+      IF(INCLUS(COUPLING,'GAIA').AND.SUSP1) THEN
+!
+        CALL CONFIG_CODE(6)
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
+!
+        CALL GAIA_STEP(
+     &       LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
+     &       CF,CF,CF,CHESTR,CODE1,
+     &       U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &       ROEAU,GRAV,
+     &       DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
+!
+        UCONV_GAI%R=>SAVE_UCONV
+        VCONV_GAI%R=>SAVE_VCONV
+!
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
 !
       IF(BILMAS) THEN
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BILANT'
@@ -1729,44 +1842,6 @@
 
 
 800   IF(PASS.EQ.1) RETURN
-!
-!=======================================================================
-!
-!     COUPLING WITH GAIA
-!
-      IF(INCLUS(COUPLING,'GAIA')) THEN
-!
-        CALL CONFIG_CODE(6)
-!
-        SUSP1=GAI_CPL%SUSP
-!
-!=======================================================================
-!       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
-        CALL PRERES_TELEMAC2D()
-!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
-        IF(LEO)COMPLEO=COMPLEO-1
-!
-!       MANAGE COUPLING PERIOD CALLS
-!
-        YAGAI = .TRUE.
-!
-        IF(SUSP1.OR.(GAI_CPL%CHARR.AND.YAGAI))THEN
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, CHARRIAGE'
-          CALL GAIA_STEP(
-     &         LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
-     &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
-     &         ROEAU,GRAV,
-     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'FIN APPEL GAIA, CHARRIAGE'
-!
-        ENDIF
-!
-        CALL CONFIG_CODE(1)
-!
-      ENDIF
-!
 !=======================================================================
 !                      WRITES OUT THE RESULTS
 !=======================================================================

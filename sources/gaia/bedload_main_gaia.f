@@ -141,8 +141,11 @@
      &              MASS_SAND_TOT,RATIO_MUD_SAND,
      &              NUM_ICLA_IMUD,MASS_MUD,MASS_SAND_ACTIVE_LAYER,
      &              MASS_SAND_MASKED, EVCL_M_TOT_SAND,
-     &              RATIO_EVOL_TOT_SAND,MOFAC_BED,MUDB,F_MUDB
+     &              RATIO_EVOL_TOT_SAND,MOFAC_BED,MUDB,F_MUDB,
+     &              NESTOR,XKV0,VOLU2D,ZFCL_C,MASSNESTOR,
+     &              NMUD,NSAND,NUM_ISAND_ICLA,NUM_IMUD_ICLA  
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY: P_DSUM
       IMPLICIT NONE
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -194,7 +197,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,K,IPOIN
+      INTEGER I,K,IPOIN,ICLA,IMUD,ISAND
 !
 !======================================================================!
 !======================================================================!
@@ -310,7 +313,64 @@
         ENDIF
       ENDDO
 !
-!      IF(NESTOR) CALL NESTOR_INTERFACE_GAIA(2)
+!============  run Nestor ==============================================!
+!
+      IF(NESTOR) THEN
+        IF(NSAND.GT.0) THEN
+          massnestor = 0.D0
+          DO IPOIN=1,NPOIN
+            DO ISAND=1,NSAND
+              K = NUM_ISAND_ICLA(ISAND)
+              MASSNESTOR(K) = MASSNESTOR(K) + 
+     &         EVCL_MB%ADR(K)%P%R(IPOIN) *VOLU2D%R(IPOIN)
+            ENDDO
+          ENDDO
+        ENDIF
+        IF(NMUD.GT.0) THEN
+          DO IPOIN=1,NPOIN
+            DO IMUD=1,NMUD
+              K = NUM_IMUD_ICLA(IMUD)
+              MASSNESTOR(K) = MASSNESTOR(K) +
+     &         EVCL_MB%ADR(K)%P%R(IPOIN) *VOLU2D%R(IPOIN)
+            ENDDO
+          ENDDO
+        ENDIF
+        IF(NCSIZE.GT.1) THEN
+          DO ICLA=1,NSICLA
+            MASSNESTOR(ICLA) = P_DSUM(MASSNESTOR(ICLA))
+          ENDDO
+        ENDIF
+!
+        CALL NESTOR_INTERFACE_GAIA(2,123,XMVS0,XKV0(1),VOLU2D)
+!
+        IF(NSAND.GT.0) THEN
+          T8%R = 0.D0
+          DO IPOIN=1,NPOIN
+            DO ISAND=1,NSAND
+              K = NUM_ISAND_ICLA(ISAND)
+              T8%R(K) = T8%R(K) +
+     &         EVCL_MB%ADR(K)%P%R(IPOIN) *VOLU2D%R(IPOIN)
+            ENDDO
+          ENDDO
+        ENDIF
+        IF(NMUD.GT.0) THEN
+          DO IPOIN=1,NPOIN
+            DO IMUD=1,NMUD
+              K = NUM_IMUD_ICLA(IMUD)
+              T8%R(K) = T8%R(K) + 
+     &         EVCL_MB%ADR(K)%P%R(IPOIN) *VOLU2D%R(IPOIN)
+            ENDDO
+          ENDDO
+        ENDIF
+        IF(NCSIZE.GT.0) THEN
+          DO ICLA = 1,NSICLA
+            T8%R(ICLA) = P_DSUM(T8%R(ICLA))
+            MASSNESTOR(ICLA) = T8%R(ICLA) - MASSNESTOR(ICLA)
+          END DO
+        ENDIF
+      ENDIF
+!
+!======================================================================!
 !
 !     EVOLUTIONS AND QS FOR EACH CLASS ARE ADDED
 !
@@ -319,8 +379,10 @@
       CALL OS('X=0     ',X=QS_C)
       CALL OS('X=0     ',X=QSXC)
       CALL OS('X=0     ',X=QSYC)
-      CALL OS('X=0     ',X=MUDB)      
+      CALL OS('X=0     ',X=MUDB)
       CALL OS('X=0     ',X=F_MUDB)
+!     FIXME: COMPUTE EVOL_MB IS NOT REALLY USEFULL BECAUSE MASS BALANCE
+!     IS THEN COMPUTED FOR EACH CLASS AND THE SUM IS LOCALLY COMPUTED
       CALL OS('X=0     ',X=EVOL_MB)
 !
 !

@@ -53,6 +53,7 @@
 !-----------------------------------------------------------------------
 !
       CHARACTER(LEN=2) CHAR2
+      INTEGER :: TMP_NTRAC
 !
 !-----------------------------------------------------------------------
 !
@@ -123,7 +124,7 @@
       ICO = 1
       INCO = 1
       IF(NSICLA.GT.0) THEN
-        IND_SED =  NTRAC+1
+        TMP_NTRAC = NTRAC
         DO I=1,NSICLA
           SEDTYPE = MOTCAR(ADRESS(4,59)+I-1)(1:3)
           IF(SEDTYPE.EQ.'CO') THEN
@@ -135,12 +136,12 @@
      &                       'g/l             ')
           ELSE IF(SEDTYPE.EQ.'NCO'.AND.SUSP) THEN
             IF(SUSP) THEN
-            WRITE(CHAR2,'(I2)') INCO
-              INCO = INCO + 1
-              CALL ADDTRACER(NAMETRAC,NTRAC,K,
-     &                       'SEDIMENT NCOH' //ADJUSTL(CHAR2)//' ',
-     &                       'NCOH SEDIMENT' //ADJUSTL(CHAR2)//' ',
-     &                       'g/l             ')
+              WRITE(CHAR2,'(I2)') INCO
+                INCO = INCO + 1
+                CALL ADDTRACER(NAMETRAC,NTRAC,K,
+     &                         'SEDIMENT NCOH' //ADJUSTL(CHAR2)//' ',
+     &                         'NCOH SEDIMENT' //ADJUSTL(CHAR2)//' ',
+     &                         'g/l             ')
             ENDIF
           ELSE IF(SEDTYPE.NE.'CO'.AND.SEDTYPE.NE.'NCO') THEN
             WRITE(LU,*)'LECDON_T3D_GAIA: CHECK TYPE OF SEDIMENT'
@@ -149,6 +150,13 @@
             STOP
           ENDIF
         ENDDO
+
+        ! Check if we added some tracers
+        IF(NTRAC.GT.TMP_NTRAC) THEN
+          IND_SED =  TMP_NTRAC+1
+        ELSE
+          IND_SED = 0
+        ENDIF
       ENDIF
 !
 !----------------------------------------------------------------

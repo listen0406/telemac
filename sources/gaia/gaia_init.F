@@ -43,7 +43,7 @@
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
 !
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_IMAX
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_IMAX,P_DSUM
       IMPLICIT NONE
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -67,6 +67,7 @@
       INTEGER                       :: I,K,IELEB,KP1,IVAR
       INTEGER                       :: NUMENX,IERR
       INTEGER                       :: TROUVE(MAXVAR+10)
+      INTEGER                       :: ISAND,IPOIN,IMUD,ICLA
       DOUBLE PRECISION              :: AT !only used for wave
       LOGICAL                       :: YAZR
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -97,6 +98,8 @@
 !     IN CASE OF COMPUTATION CONTINUED
 !
       IF(DEBU) THEN
+        ALIRE(5)=1 ! bottom
+        ALIRE(9)=1 ! rigid bed
         ALIRE(15)=1
         ALIRE(16)=1
         ALIRE(17)=1
@@ -104,6 +107,8 @@
         ALIRE(19)=1
         ALIRE(20)=1
         ALIRE(21)=1
+!       READS REFERENCE LEVEL FOR NESTOR
+        IF(NESTOR) ALIRE(23)=1           ! Nestor
 !       READS RATIO_SAND FROM THE PREVIOUS COMPUTATION FILE
         DO I=1,NSAND*NOMBLAY
           ALIRE(NVAR_RATIOS+I)=1
@@ -122,11 +127,6 @@
         DO I=1,NOMBLAY
           ALIRE(NVAR_LAYTHI+I)=1
         ENDDO
-        IF(TASS) THEN
-          DO I=1,NOMBLAY
-            ALIRE(NVAR_CS+I)=1
-          ENDDO
-        ENDIF
 !       READS MASS_S FROM THE PREVIOUS COMPUTATION FILE
         DO I=1,NSAND*NOMBLAY
           ALIRE(NVAR_MASS_S+I)=1
@@ -150,6 +150,11 @@
 !     INITIALISES (SETS TO 0) THE ARRAYS
 !
       CALL INIT_ZERO_GAIA
+      
+!       -- INITIALISES THE REFERENCE LEVEL ZRL FOR NESTOR
+!          IT MUST BE EXACLY 123456789.0D0
+        ZRL%R(:) = 123456789.0D0
+!
 !
 !     DISCRETISATION : LINEAR FOR THE TIME BEING
 !
@@ -246,6 +251,23 @@
      & 'RADSEC          ', RADSEC%R,NPOIN,IERR)
 !
 !-----------------------------------------------------------------------
+!       LOOKS FOR RFERENCE LEVEL FOR NESTOR IN THE GEOMETRY FILE :
+!-----------------------------------------------------------------------
+!       REFERENCE LEVEL IS LANGUAGE INDEPENDENT
+!     Initialising
+       CALL FIND_VARIABLE(GAI_FILES(GAIGEO)%FMT,GAI_FILES(GAIGEO)%LU,
+     &  'REFERENCE LEVEL ', ZRL%R,NPOIN,IERR)
+       IF( IERR == 0 ) THEN
+         WRITE(6,*)'-------------------------------------------'
+         WRITE(6,*)
+     &   'Found REFERENCE LEVEL (ZRL) for Nestor in Sis Geometry file'
+         WRITE(6,*)'          max value of ZRL = ',MAXVAL(ZRL%R)
+         WRITE(6,*)'          min value of ZRL = ',MINVAL(ZRL%R)
+         WRITE(6,*)'-------------------------------------------'
+       ENDIF
+!
+!-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
 !     PREPARES THE RESULTS FILE (OPTIONAL)
 !
@@ -307,16 +329,21 @@
       PASS      = .TRUE.
 !
       SECOND_SUSP_STEP = .FALSE.
-      MCUMU     = 0.D0
+      SUMMCUMUCL= 0.D0
+      SUMRMASCL = 0.D0
+      SUM_DEPOSITION = 0.D0
+      SUM_EROSION = 0.D0
+      MASSNESTOR = 0.D0
+      SUMMASSNESTOR = 0.D0
       XMVE      = XMVE_TEL
       GRAV      = GRAV_TEL
 !
 !     DETERMINES THE TOTAL NUMBER OF TIMESTEPS         : NIT
 !                    INITIAL TIME                      : AT0
 !                    TIMESTEP                          : DT
-      AT0=T_TEL
+      AT0 = T_TEL
       DT = DT_TEL
-      NIT=TELNIT
+      NIT = TELNIT
 !     VALIDATES AGAINST THE LAST TIMESTEP
 !PTRK -- VALNIT has to be checked if the computation is efficient! -> CHECK THIS PART!!
       VALNIT = NIT
@@ -331,7 +358,6 @@
 !     AT0=T_TEL
       DT=MOFAC*DT_TEL
 !
-
 !     RESUMES GAIA COMPUTATION
 !
       YAZR=.FALSE.
@@ -505,12 +531,42 @@
         IF(DEBUG.GT.0) WRITE(LU,*)'END BED1_UPDATE 2'
 !
       ELSE
-        WRITE(LU,*)'ONLY BED_MODEL 1 or 2 for tis time'
+        WRITE(LU,*)'ONLY BED_MODEL 1 OR 2 FOR TIS TIME'
         STOP
       ENDIF
 !     INITIALIZATION OF ACLADM AND UNLADM
       IF(NSAND.GT.0) THEN
         CALL MEAN_GRAIN_SIZE_GAIA
+      ENDIF
+!
+!     CALUCLATION INITIAL MASS IN ACTIVE LAYER
+!     AT THE MOMENT MASS0ACT IS ONLY COMPUTED FOR MASS
+!     BALANCE
+!
+      IF(BILMA) THEN
+        IF(NSAND.GT.0) THEN
+          DO IPOIN=1,NPOIN
+            DO ISAND=1,NSAND
+              K = NUM_ISAND_ICLA(ISAND)
+              MASS0ACT(K) = MASS0ACT(K) + MASS_SAND(ISAND,1,IPOIN)
+     &                      *VOLU2D%R(IPOIN)
+            ENDDO
+          ENDDO
+        ENDIF
+        IF(NMUD.GT.0) THEN
+          DO IPOIN=1,NPOIN
+            DO IMUD=1,NMUD
+              K = NUM_IMUD_ICLA(IMUD)
+              MASS0ACT(K) = MASS0ACT(K) + MASS_MUD(IMUD,1,IPOIN)
+     &                      *VOLU2D%R(IPOIN)
+            ENDDO
+          ENDDO
+        ENDIF
+        IF(NCSIZE.GT.1) THEN
+          DO ICLA=1,NSICLA
+            MASS0ACT(ICLA) = P_DSUM(MASS0ACT(ICLA))
+          ENDDO
+        ENDIF
       ENDIF
 !
 !     MEAN VELOCITY
@@ -595,11 +651,12 @@
 !
 !     COUPLING
 !
-!      IF(NESTOR) THEN
-!        CALL NESTOR_INTERFACE_GAIA(1)
-!        IF(LNG.EQ.1) WRITE(LU,*) 'GAIA COUPLE AVEC NESTOR'
-!        IF(LNG.EQ.2) WRITE(LU,*) 'GAIA COUPLED WITH NESTOR'
-!      ENDIF
+!     INITIALISING NESTOR
+      IF(NESTOR) THEN
+        CALL NESTOR_INTERFACE_GAIA(1,GRAFCOUNT,XMVS0,XKV0(1),VOLU2D)
+        IF(LNG.EQ.1) WRITE(LU,*) 'GAIA COUPLE AVEC NESTOR'
+        IF(LNG.EQ.2) WRITE(LU,*) 'GAIA COUPLED WITH NESTOR'
+      ENDIF
 !
       WRITE(LU,*) 'GAIA COUPLED WITH: ',CODE
 !

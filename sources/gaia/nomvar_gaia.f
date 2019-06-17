@@ -72,7 +72,8 @@
       TEXTE(20) = 'SKIN FRICTION MU                '
       TEXTE(21) = 'MEAN DIAMETER M                 '
       TEXTE(22) = 'ORBITAL WAVE VELM/S             '
-      NVAR = 22
+      TEXTE(23) = 'REFERENCE LEVEL M               '  ! Nestor
+      NVAR = 23
 !
 !     Set the RATIOS name in the result file (TEXTE) and in
 !     the steering file (MNEMO): one output array per sand class per layer
@@ -399,6 +400,8 @@
       MNEMO(21)   = 'D50     '
 !     WAVE ORBITAL VELOCITY
       MNEMO(22)   = 'UWB     '
+!     REFERENCE LEVEL FOR NESTPOR
+      MNEMO(23)   = 'ZRL     '                 ! Nestor
 !     BEDLOAD TRANSPORT RATE
       MNEMO(NVAR_QS_C+1) = 'QSBL    '
 !     BEDLOAD TRANSPORT RATE X

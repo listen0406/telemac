@@ -22,7 +22,7 @@ class TelemacCas(object):
     Class to hanlde a Telemac-mascaret steering file
     """
 
-    def __init__(self, file_name, dico_file):
+    def __init__(self, file_name, dico_file, access='r'):
         """
         Init of the class
 
@@ -35,19 +35,21 @@ class TelemacCas(object):
         self.in_files = {}
         self.out_files = {}
         self.dico = TelemacDico(dico_file)
+        self.access = access
 
-        # Reading data from file
-        self._parse_cas()
-        # Getting language info
-        self._identify_lang()
-        # Checking that all the keyword are from the dictionary
-        self._check_content()
-        # Convert content according to its type
-        self._convert_values()
-        # Checking that values are in CHOIX/CHOIX1
-        self._check_choix()
-        # Identify input and ouput files
-        self._set_io_files()
+        if 'w' not in self.access:
+            # Reading data from file
+            self._parse_cas()
+            # Getting language info
+            self._identify_lang()
+            # Checking that all the keyword are from the dictionary
+            self._check_content()
+            # Convert content according to its type
+            self._convert_values()
+            # Checking that values are in CHOIX/CHOIX1
+            self._check_choix()
+            # Identify input and ouput files
+            self._set_io_files()
 
     def _parse_cas(self):
         """
@@ -251,7 +253,8 @@ class TelemacCas(object):
         Write content of class in ascii for into a file
         """
         with open(cas_file, 'w') as f:
-            for key, val in self.values.items():
+            for key in sorted(self.values.keys()):
+                val = self.values[key]
                 if self.lang == 'fr':
                     real_key = self.dico.gb2fr[key]
                 else:
@@ -436,8 +439,8 @@ class TelemacCas(object):
         """ str function """
         string = "~~ " + self.file_name + "\n"
         string = "   Language: " + self.lang + "\n"
-        for key, val in self.values.items():
-            string += "{} = {}\n".format(key, val)
+        for key in sorted(self.values.keys()):
+            string += "{} = {}\n".format(key, self.values[key])
         string += "input files:\n"
         for key in self.in_files:
             string += "  " + self.values[key].strip("'") + "\n"
