@@ -27,8 +27,6 @@ PRESCRIBED FLOWRATES ON THE BED = 10000.
 /----------------------------------------------------------------------/
 SCHEME FOR ADVECTION OF VELOCITIES : 4
 /----------------------------------------------------------------------/
-MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF VELOCITIES = 300
-/----------------------------------------------------------------------/
 HORIZONTAL TURBULENCE MODEL : 1
 VERTICAL TURBULENCE MODEL : 2
 LAW OF BOTTOM FRICTION : 5
@@ -45,13 +43,13 @@ INITIAL ELEVATION : 0.0
 /----------------------------------------------------------------------/
 /  NON-HYDROSTATIC PART
 /----------------------------------------------------------------------/
-MAXIMUM NUMBER OF ITERATIONS FOR PPE = 500
-ACCURACY FOR PPE = 1.E-6
+MAXIMUM NUMBER OF ITERATIONS FOR PPE = 200
+ACCURACY FOR PPE = 1.E-5  / NOT 1.E-6 TO SAVE CPU TIME
+OPTION OF SOLVER FOR PPE = 10
 NON-HYDROSTATIC VERSION : YES
 /----------------------------------------------------------------------/
 /  WAVE EQUATION
 /----------------------------------------------------------------------/
-SOLVER FOR PROPAGATION : 2
 ACCURACY FOR PROPAGATION = 1.E-8
 /
 / DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION

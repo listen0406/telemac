@@ -50,7 +50,6 @@ NON-HYDROSTATIC VERSION : YES
 /----------------------------------------------------------------------/
 /  WAVE EQUATION
 /----------------------------------------------------------------------/
-SOLVER FOR PROPAGATION : 2
 ACCURACY FOR PROPAGATION = 1.E-8
 /
 / DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
