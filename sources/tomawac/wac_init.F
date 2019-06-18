@@ -184,31 +184,23 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!
 ! CONDITIONS INITIALES
-!
-!
-!
 !=====C INITIALISATION DES VECTEURS DE DISCRETISATION, DU COURANT,
 !  2  C DU VENT ET DU SPECTRE DE VARIANCE.
 !=====C===========================================================
-!
       LT=0
       DTSI=DT/NSITS
-!
 !-----------------------------------------------------------------------
-!
 !     INITIALISES TETA
 !     BY DEFAULT THE DIRECTIONS OF PROPAGATION ARE EVENLY DISTRIBUTED
-!
       IF(DECALTETA) THEN
-      DO IPLAN = 1,NPLAN+1
-        TETA(IPLAN) = ((IPLAN-1)*DEUPI+EPSILO)/NPLAN
-      ENDDO
+        DO IPLAN = 1,NPLAN+1
+          TETA(IPLAN) = ((IPLAN-1)*DEUPI+EPSILO)/NPLAN
+        ENDDO
       ELSE
-      DO IPLAN = 1,NPLAN+1
-        TETA(IPLAN) = (IPLAN-1)*DEUPI/NPLAN
-      ENDDO
+        DO IPLAN = 1,NPLAN+1
+          TETA(IPLAN) = (IPLAN-1)*DEUPI/NPLAN
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -219,7 +211,6 @@
       DO IFREQ = 1,NF
         FREQ(IFREQ) = F1*RAISF**(IFREQ-1)
       ENDDO
-!
 !-----------------------------------------------------------------------
 !
 !     INITIALISING DZHDT (BUT MAYBE REDONE IN LECSUI OR CONDIW)
@@ -389,11 +380,9 @@
         CALL OS('X=0     ',X=CPL_WAC_DATA%UV_WAC)
         CALL OS('X=0     ',X=CPL_WAC_DATA%VV_WAC)
       ENDIF
-!
 !=====C
 !  7  C AFFECTATION DES CONDITIONS AUX LIMITES A L'INSTANT INITIAL.
 !=====C============================================================
-!
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
       CALL LIMWAC
      &(F   , FBOR , NPTFR,  NPLAN,    NF, NPOIN2,
@@ -469,7 +458,6 @@
         CALL ECRSPE(F,     NPLAN , NF  , NPOIN2, IREC, TSDER, NOLEO,
      &              NPLEO, DEBRES, DATE, TIME, MESH%KNOLG%I ,MESH)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRSPE'
-!
       ENDIF
 !
 !     CASE OF TRIPLE COUPLING, INITIAL CONDITIONS

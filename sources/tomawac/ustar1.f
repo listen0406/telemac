@@ -77,7 +77,7 @@
       DO IP=1,NPOIN2
 !
 !.......COMPUTES THE TOTAL STRESS
-!       """""""""""""""""""""""""""""""
+!     """""""""""""""""""""""""""""""
         UVENT=SQRT(UV(IP)**2+VV(IP)**2)
         TAUW =TAUWAV(IP)
         CALL TAUTOT

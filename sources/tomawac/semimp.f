@@ -290,7 +290,7 @@
 !     FOR INTEGRATION OF THE SOURCE TERMS, BY PROPAGATION TIME STEP
 !     -----------------------------------------------------------------
 !
-      DO 100 ISITS=1,NSITS
+      DO ISITS=1,NSITS
 !
 !       1. ASSIGNS THE START AND END DATES OF TIME STEP
 !       ===============================================
@@ -582,7 +582,7 @@
 !       IN THE LOOP TO HAVE DF_LIM(NPOIN2) INSTEAD
 !       OF DF_LIM(NPOIN2,NF)
 !
-! if nf is growing, inverse if limit and loop on nf
+!     if nf is growing, inverse if limit and loop on nf
         DO IFF=1,NF
 !         LIMITING FACTOR TAKEN FROM WAM-CYCLE 4
           IF(LIMIT.EQ.1) THEN
@@ -789,7 +789,7 @@
         SOMME=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
         DTN=DTSI/SOMME
 !
-        DO 782 IDT=1,NDTBRK
+        DO IDT=1,NDTBRK
 !         7.2 INITIALISES THE ARRAYS FOR THE SOURCE-TERMS
 !         ----------------------------------------------------
           DO IFF=1,NF
@@ -934,7 +934,7 @@
 !
         DTN=DTN*XDTBRK
 !
-  782   CONTINUE
+        ENDDO
 !
         ENDIF
 !
@@ -966,8 +966,8 @@
             ENDIF
           ENDDO
         ENDIF
-!
-  100 CONTINUE
+      ENDDO
+
 !
 !     -----------------------------------------------------------------
 !     END OF THE MAIN LOOP ON THE NUMBER OF TIME STEPS (NSITS)

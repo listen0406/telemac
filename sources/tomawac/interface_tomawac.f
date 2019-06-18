@@ -245,6 +245,50 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+         SUBROUTINE FBOTT3D
+     &  (FBX, FBY, FS, NPOIN2, XK, NPLAN, NF)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)    :: NPOIN2, NPLAN, NF
+      DOUBLE PRECISION, INTENT(IN)    :: FS(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(INOUT)    :: FBX(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT)    :: FBY(NPOIN2)  
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE FDISS3D
+     &  (FDX, FDY, NPOIN2, XK, NPLAN, FS, NF)
+      IMPLICIT NONE
+        INTEGER, INTENT(IN) :: NPOIN2, NPLAN, NF
+      DOUBLE PRECISION, INTENT(IN) :: FS(NPOIN2, NPLAN,NF)
+      DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2, NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: FDX(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FDY(NPOIN2)  
+       END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+          SUBROUTINE FDISSK    
+     &        (FDK, NPOIN2, NPLAN, FS, ZTEL, NZ, HSMJT, FZNORM, NF)
+         IMPLICIT NONE
+         INTEGER, INTENT(IN)  :: NZ  
+         INTEGER, INTENT(IN) :: NPOIN2, NPLAN, NF
+         DOUBLE PRECISION, INTENT(IN) :: FS(NPOIN2, NPLAN, NF)
+         DOUBLE PRECISION, INTENT(IN) :: HSMJT(NPOIN2)
+         DOUBLE PRECISION, INTENT(INOUT) :: FDK(NPOIN2, NZ)
+         DOUBLE PRECISION, INTENT(IN) :: ZTEL(NPOIN2, NZ)
+         DOUBLE PRECISION, INTENT(INOUT) :: FZNORM(NPOIN2)
+         END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE FILT_SA
         IMPLICIT NONE
         END SUBROUTINE
@@ -314,6 +358,21 @@
       INTEGER,INTENT(IN)             :: NF    , NPLAN , NPOIN2
       DOUBLE PRECISION,INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION,INTENT(INOUT) :: FPIC(NPOIN2)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE FRIC3D
+     &  (CFMJ, NPOIN2, DIRHOU, U_TEL, V_TEL,  UWBM)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: NPOIN2
+      TYPE(BIEF_OBJ),   INTENT(IN) :: U_TEL,V_TEL
+      TYPE(BIEF_OBJ),   INTENT(INOUT)   :: CFMJ
+      DOUBLE PRECISION,   INTENT(IN) :: UWBM(NPOIN2)
+      DOUBLE PRECISION,   INTENT(IN) ::	DIRHOU(NPOIN2)
         END SUBROUTINE
       END INTERFACE
 !
@@ -1404,6 +1463,24 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+         SUBROUTINE UVSTOKES
+     &   (UST, VST, WST, FS, NPOIN2, XK1, ZFJ, NPLAN, ZTEL,NZ,NF)
+         IMPLICIT NONE
+         INTEGER, INTENT(IN)  :: NZ,NF
+         INTEGER, INTENT(IN) :: NPOIN2, NPLAN
+         DOUBLE PRECISION, INTENT(IN) :: FS(NPOIN2, NPLAN, NF)
+         DOUBLE PRECISION, INTENT(IN) :: ZFJ(NPOIN2)
+         DOUBLE PRECISION, INTENT(IN) :: XK1(NPOIN2, NF)
+         DOUBLE PRECISION, INTENT(INOUT) :: UST(NPOIN2, NZ)
+         DOUBLE PRECISION, INTENT(INOUT) :: VST(NPOIN2, NZ)
+         DOUBLE PRECISION, INTENT(INOUT) :: WST(NPOIN2)
+         DOUBLE PRECISION, INTENT(IN) :: ZTEL(NPOIN2, NZ)
+         END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE VENUTI
      &(NVEN,FMTVEN)
       IMPLICIT NONE
@@ -1455,6 +1532,20 @@
       LOGICAL, INTENT(INOUT) :: IMPRES, DEBRES
       INTEGER, INTENT(IN) :: PART
       INTEGER, INTENT(INOUT) :: DATE(3),TIME(3)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE WIPJ
+     & (  WIP, FS, NPOIN2, XK, WIPDX, WIPDY,NPLAN,NF)
+      INTEGER, INTENT(IN)    :: NPOIN2,NPLAN,NF
+      DOUBLE PRECISION, INTENT(IN)    :: FS(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: WIP(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: WIPDX(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: WIPDY(NPOIN2)
         END SUBROUTINE
       END INTERFACE
 !

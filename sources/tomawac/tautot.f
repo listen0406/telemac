@@ -80,7 +80,6 @@
       DOUBLE PRECISION TAUMIN, XNUAIR, AUX   , USTO  , TAUO   , TAUN
       DOUBLE PRECISION USTN  , X     , ZE    , DIFF  , FOLD   , DFOLD
 !
-!
       ITR   =0
       TAUMIN=1.D-5
       XNUAIR=1.D-5
@@ -98,7 +97,7 @@
       X     = TAUW/TAUO
       IF(ABS(1.D0-X).LT.1.D-30) THEN
         WRITE(LU,*) 'IN ROUTINE TAUTOT I DIVIDE BY 1-X'
-        WRITE(LU,*) 'AND X=',X,' WIND TOO STRONG AND MODELE =1 ?'
+        WRITE(LU,*) 'AND X=',X,' WIND MODELE =1 ?'
         WRITE(LU,*) 'MAY BE YOU CAN TRY WITH MODELE=2 ?'
         CALL PLANTE(3)
         STOP
