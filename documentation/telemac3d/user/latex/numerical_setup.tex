@@ -296,21 +296,22 @@ $U$ and $V$ components. That equation is only written with the
 hydrostatic pressure which, under that hypothesis, is cancelled out with the
 gravity term. The convection scheme in that equation is identical to that
 chosen for $U$ and $V$ (keyword \telkey{SCHEME FOR ADVECTION OF
-VELOCITIES}). The solution of the linear system (for the diffusion step
-integrating the advection terms or not) is managed by the various following
-keywords:
-
-\begin{itemize}
-\item \telkey{SOLVER FOR VERTICAL VELOCITY} refer to subsection \ref{sec:solver} below,
-
-\item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR VERTICAL VELOCITY} refer to
-subsection \ref{sec:accuracy} below,
-
-\item \telkey{ACCURACY FOR VERTICAL VELOCITY} refer to subsection \ref{sec:accuracy} below,
-
-\item \telkey{PRECONDITIONING FOR VERTICAL VELOCITY} refer to subsection \ref{sec:precond}
-below.
-\end{itemize}
+VELOCITIES}).
+%The solution of the linear system (for the diffusion step
+%integrating the advection terms or not) is managed by the various following
+%keywords:
+%
+%\begin{itemize}
+%\item \telkey{SOLVER FOR VERTICAL VELOCITY} refer to subsection \ref{sec:solver} below,
+%
+%\item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR VERTICAL VELOCITY} refer to
+%subsection \ref{sec:accuracy} below,
+%
+%\item \telkey{ACCURACY FOR VERTICAL VELOCITY} refer to subsection \ref{sec:accuracy} below,
+%
+%\item \telkey{PRECONDITIONING FOR VERTICAL VELOCITY} refer to subsection \ref{sec:precond}
+%below.
+%\end{itemize}
 
 Afterwards, \telemac{3D} solves a Poisson equation for the dynamic pressure. The
 dynamic pressure gradient plays the part of a correction providing the required
@@ -385,9 +386,9 @@ selected by the user through the following keywords:
 \item \telkey{SOLVER FOR PPE} (default value: 7
   since version 8.1, old default value = 1 until version 8.0),
 
-\item \telkey{SOLVER FOR VERTICAL VELOCITY} (default value: 7
-  since version 8.1, old default value = 1 until version 8.0),
-
+%\item \telkey{SOLVER FOR VERTICAL VELOCITY} (default value: 7
+%  since version 8.1, old default value = 1 until version 8.0),
+%
 \item \telkey{SOLVER FOR DIFFUSION OF TRACERS} (default value: 1, one value for
 each tracer),
 
@@ -458,9 +459,9 @@ Accuracy is specified by the following keywords:
 \item \telkey{ACCURACY FOR PPE} (default value: 1.E-4
   since version 8.1, old default value = 1.E-4 until version 8.0),
 
-\item \telkey{ACCURACY FOR VERTICAL VELOCITY} (default value: 1.E-8
-  since version 8.1, old default value = 1.E-6 until version 8.0),
-
+%\item \telkey{ACCURACY FOR VERTICAL VELOCITY} (default value: 1.E-8
+%  since version 8.1, old default value = 1.E-6 until version 8.0),
+%
 \item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} (default value: 1.E-8
 since version 8.0),
 
@@ -479,9 +480,9 @@ The maximum number of iterations is specified by the following keywords:
 
 \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR PPE} (default value: 100),
 
-\item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR VERTICAL VELOCITY} (default
-value: 100),
-
+%\item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR VERTICAL VELOCITY} (default
+%value: 100),
+%
 \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS }(default
 value: 60),
 
@@ -525,8 +526,8 @@ made by means of the following keywords:
 
 \item \telkey{PRECONDITIONING FOR PPE},
 
-\item \telkey{PRECONDITIONING FOR VERTICAL VELOCITY},
-
+%\item \telkey{PRECONDITIONING FOR VERTICAL VELOCITY},
+%
 \item \telkey{PRECONDITIONING FOR DIFFUSION OF TRACERS} (one value for each
 tracer),
 

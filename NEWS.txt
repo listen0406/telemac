@@ -96,6 +96,14 @@ Trunk
     corrxy.f -> user_corrxy.f
     strche -> user_strche.f
 
+Deleted keywords:
+TELEMAC-3D:
+- SOLVER FOR VERTICAL VELOCITY
+- ACCURACY FOR VERTICAL VELOCITY
+- MAXIMUM NUMBER OF ITERATIONS FOR VERTICAL VELOCITY
+- PRECONDITIONING FOR VERTICAL VELOCITY
+
+
 Release V8P0R0 (19/12/2018)
 ===========================
 
