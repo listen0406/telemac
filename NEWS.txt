@@ -1,11 +1,12 @@
 Trunk
 ===========================
 
+- SISYPHE: fix the bug of Finite Volumes in parallel
 - Python: Now for some of the keywords that have restriction on their value
-  (CHOIX or CHOIX1 in dictionary) the python script are chekcing that what you
+  (CHOIX or CHOIX1 in dictionary) the python script are checking that what you
   gave in your steering file is appropriate.
 - User fortran:
-  All user fortran have been replace (except telemac2d/bord.f and sisyphe/conlit.f)
+  All user fortran have been replaced (except telemac2d/bord.f and sisyphe/conlit.f)
   by the same function prefixed with user_ by default they are empty (no code).
   You can still use the old ones but all the examples have been updated.
   Correspondance:
@@ -91,7 +92,7 @@ Trunk
     maruti.f -> user_tide.f
     tom_corfon.f -> user_tom_corfon.f
     venuti.f -> user_wind.f
-  BIEF
+  BIEF:
     corlat.f -> user_corlat.f
     corrxy.f -> user_corrxy.f
     strche -> user_strche.f
