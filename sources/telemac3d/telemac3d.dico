@@ -799,7 +799,7 @@ CHOIX =
 'DP="pression dynamique (multipliee par DT/RHO)"';
 'PH="pression hydrostatique (en Pascals)"';
 'RHO="densite relative"';
-'WDIST="distance a la parois"';
+'WDIST="distance a la paroi"';
 'P1="variable privee 1"';
 'P2="variable privee 2"';
 'P3="variable privee 3"';
@@ -937,7 +937,14 @@ CHOIX =
 'QSY="debit solide suivant y (m2/s)"';
 'US="vitesse de frottement (m/s)"';
 'MAXZ="valeur maximum de la cote de l eau au cours du calcul (m)"';
-'TMXZ="temps correspondant a ce niveau maximum (s)"'
+'TMXZ="temps correspondant a ce niveau maximum (s)"';
+'K="energie turbulente (J/kg)"';
+'E="dissipation (W/kg)"';
+'D="viscosite turbulente (m2/s)"';
+'A="derive en x (m)"';
+'G="derive en y (m)"';
+'L="nombre de courant"';
+'TAIR="temperature de l air (degre C)"'
 CHOIX1 =
 'U="depth averaged velocity along x axis (m/s)"';
 'V="depth averaged velocity along y axis (m/s)"';
@@ -971,7 +978,14 @@ CHOIX1 =
 'QSY="solid discharge along y (m2/s)"';
 'US="friction velocity (m/s)"';
 'MAXZ="maximum value of the free surface elevation (m)"';
-'TMXZ="time corresponding to this maximum elevation (s)"'
+'TMXZ="time corresponding to this maximum elevation (s)"';
+'K="turbulent energy (J/kg)"';
+'E="dissipation (W/kg)"';
+'D="turbulent viscosity (m2/s)"';
+'A="drift along X (m)"';
+'G="drift along Y (m)"';
+'L="courant number"';
+'TAIR="air temperature (degree C)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -993,6 +1007,9 @@ Les possibilites offertes sont les suivantes :
 \item H : hauteur d''eau (m) ;
 \item S : cote de surface libre (m) ;
 \item B : cote du fond (m) ;
+\item TAi : TAi concentrations des traceurs, i numero du traceur ;
+\item TA* : TA concentrations des traceurrs de 1 a 9 ;
+\item TA** : TA concentrations des traceurs de 10 a 99 ;
 \item F : nombre de Froude ;
 \item Q : debit scalaire (m$^2$/s) ;
 \item I : debit suivant x (m$^2$/s) ;
@@ -1003,16 +1020,27 @@ Les possibilites offertes sont les suivantes :
 \item P : pression atmospherique (Pa) ;
 \item W : coefficient de frottement ;
 \item RB : cote des fonds non erodables (m) ;
-\item FD : epaisseur des depots frais (m) ;
+\item HD : epaisseur des depots frais (m) ;
 \item EF : flux d''erosion (kg/m$2^$/s) ;
-\item DP : probabilite de depot (kg/m$2^$/s) ;
+\item DF : probabilite de depot (kg/m$2^$/s) ;
+\item DZF : evolution du lit ;
 \item PRIVE1 : tableau de travail PRIVE 1 ;
 \item PRIVE2 : tableau de travail PRIVE 2 ;
 \item PRIVE3 : tableau de travail PRIVE 3 ;
 \item PRIVE4 : tableau de travail PRIVE 4 ;
+\item QS : debit solide (m$2^$/s) ;
+\item QSX : debit solide suivant x (m$2^$/s) ;
+\item QSY : debit solide suivant y (m$2^$/s) ;
 \item US : vitesse de frottement (m/s) ;
 \item MAXZ : valeur maximum de la cote de l eau au cours du calcul (m) ;
-\item TMXZ : temps correspondant a ce niveau maximum (s).
+\item TMXZ : temps correspondant a ce niveau maximum (s) ;
+\item K : energie turbulente (J/kg) ;
+\item E : dissipation (W/kg) ;
+\item D : viscosite turbulente (m$^2$/s) ;
+\item A : derive en X (m) ;
+\item G : derive en Y (m) ;
+\item L : nombre de courant ;
+\item TAIR : temperature de l air ($^{\circ}$C).
 \end{itemize}'
 AIDE1 =
 'Names of variables that may be written in the
@@ -1027,6 +1055,9 @@ possibilities are the following:
 \item H: water depth (m),
 \item S: free surface elevation (m),
 \item B: bottom elevation (m),
+\item TAi: TAi concentrations for tracers, i is the tracer number,
+\item TA*: TA concentrations for tracers from 1 to 9,
+\item TA**: TA concentrations for tracers from 10 to 99,
 \item F: Froude number,
 \item Q: scalar discharge (m$^2$/s),
 \item I: discharge along x (m$^2$/s),
@@ -1037,17 +1068,28 @@ possibilities are the following:
 \item P: atmospheric pressure (Pa),
 \item W: friction coefficient,
 \item RB: non erodible bottom elevation (m),
-\item FD: thickness of the fresh deposits (m),
+\item HD: thickness of the fresh deposits (m),
 \item EF: erosion rate (kg/m$^2$/s),
-\item DP: probability of deposition (kg/m$^2$/s),
+\item DF: probability of deposition (kg/m$^2$/s),
+\item DZF : bed evolution,
 \item PRIVE1: work array PRIVE 1,
 \item PRIVE2: work array PRIVE 2,
 \item PRIVE3: work array PRIVE 3,
 \item PRIVE4: work array PRIVE 4,
+\item QS: solid discharge (m$^2$/s),
+\item QSX: solid discharge along x (m$^2$/s),
+\item QSY: solid discharge along y (m$^2$/s),
 \item US: friction velocity (m/s),
 \item MAXZ: maximum value of the free surface
 elevation during the computation (m),
-\item TMXZ: time corresponding to this maximum elevation (s).
+\item TMXZ: time corresponding to this maximum elevation (s),
+\item K: turbulent energy (J/kg),
+\item E: dissipation (W/kg),
+\item D: turbulent viscosity (m$^2$/s),
+\item A: drift along x (m),
+\item G: drift along y (m),
+\item L: courant number,
+\item TAIR: air temperature ($^{\circ}$C).
 \end{itemize}'
 /
 NOM = 'PERIODE POUR LES SORTIES GRAPHIQUES'

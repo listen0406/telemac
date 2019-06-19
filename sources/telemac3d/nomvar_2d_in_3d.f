@@ -109,7 +109,7 @@
       TEXTE (35) = 'HIGH WATER MARK M               '
       TEXTE (36) = 'HIGH WATER TIME S               '
       TEXTE (37) = 'BED EVOLUTION   M               '
-      TEXTE (38) = 'AIR TEMPERATURE DEGREE          '
+      TEXTE (38) = 'AIR TEMPERATURE DEGREE C        '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -153,7 +153,7 @@
       TEXTPR (35) = 'HIGH WATER MARK M               '
       TEXTPR (36) = 'HIGH WATER TIME S               '
       TEXTPR (37) = 'BED EVOLUTION   M               '
-      TEXTPR (38) = 'AIR TEMPERATURE DEGREE          '
+      TEXTPR (38) = 'AIR TEMPERATURE DEGREE C        '
 !
 !-----------------------------------------------------------------------
 !
@@ -198,7 +198,7 @@
       TEXTE (35) = 'COTE MAXIMUM    M               '
       TEXTE (36) = 'TEMPS COTE MAXI S               '
       TEXTE (37) = 'EVOLUTION FOND  M               '
-      TEXTE (38) = 'TEMPERATURE AIR DEGREE          '
+      TEXTE (38) = 'TEMPERATURE AIR DEGRE C         '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -241,7 +241,7 @@
       TEXTPR (35) = 'COTE MAXIMUM    M               '
       TEXTPR (36) = 'TEMPS COTE MAXI S               '
       TEXTPR (37) = 'EVOLUTION FOND  M               '
-      TEXTPR (38) = 'TEMPERATURE AIR DEGREE          '
+      TEXTPR (38) = 'TEMPERATURE AIR DEGRE C         '
 !
 !-----------------------------------------------------------------------
 !
