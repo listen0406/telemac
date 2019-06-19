@@ -162,11 +162,11 @@
             XMAX=H%R(N)+ZF%R(N)
 !           DRY LAND EXCLUDED (TO AVOID RANDOM TIMES)
             IF(XMAX.GT.MAXZ%R(N).AND.H%R(N).GT.0.01D0) THEN
-               IF(SORLEO(28).OR.SORIMP(28))THEN
-                 SEUIL=ABS(MAXZ%R(N)-XMAX)/(ABS(MAXZ%R(N))+ABS(XMAX))
-                 IF(SEUIL.GT.EPSS) TMAXZ%R(N)=AT
-               ENDIF
-               MAXZ%R(N)=XMAX
+              IF(SORLEO(28).OR.SORIMP(28))THEN
+                SEUIL=ABS(MAXZ%R(N)-XMAX)/(ABS(MAXZ%R(N))+ABS(XMAX))
+                IF(SEUIL.GT.EPSS) TMAXZ%R(N)=AT
+              ENDIF
+              MAXZ%R(N)=XMAX
             ENDIF
           ENDDO
         ENDIF
@@ -410,34 +410,34 @@
               ENDIF
             ENDDO
             IF(T2D_FILES(T2DRFO)%NAME(1:1).NE.' ') THEN
-               IF(IPID.EQ.0) THEN
-                 WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
-                 WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
-                 WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
-                 WRITE(T2D_FILES(T2DRFO)%LU,*) TEXTE(I)(1:16)
-                 WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
-               ENDIF
-               DO N=1,NPTS
+              IF(IPID.EQ.0) THEN
+                WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+                WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+                WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+                WRITE(T2D_FILES(T2DRFO)%LU,*) TEXTE(I)(1:16)
+                WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+              ENDIF
+              DO N=1,NPTS
 !             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
-                  IF(NCSIZE.GT.1) THEN
-                     HHH = 0.D0
-                     IF(LIST_PTS(N).GT.0)THEN
-                        HHH=VARSOR%ADR(I)%P%R(LIST_PTS(N))
-                     END IF
-                     HIH = HHH
-                     HIH = P_DMIN(HIH)
-                     HAH = HHH
-                     HAH = P_DMAX(HAH)
-                     IF(IPID.EQ.0) THEN
-                       WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : '
-     &                      ,HIH+HAH
-                     ENDIF
-                  ELSE
-                     WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : ',
-     &                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
+                IF(NCSIZE.GT.1) THEN
+                  HHH = 0.D0
+                  IF(LIST_PTS(N).GT.0)THEN
+                    HHH=VARSOR%ADR(I)%P%R(LIST_PTS(N))
                   ENDIF
-               ENDDO
-            END IF
+                  HIH = HHH
+                  HIH = P_DMIN(HIH)
+                  HAH = HHH
+                  HAH = P_DMAX(HAH)
+                  IF(IPID.EQ.0) THEN
+                    WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : '
+     &                      ,HIH+HAH
+                  ENDIF
+                ELSE
+                  WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : ',
+     &                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
+                ENDIF
+              ENDDO
+            ENDIF
           ENDIF
         ENDDO
       ENDIF

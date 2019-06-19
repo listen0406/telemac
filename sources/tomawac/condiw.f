@@ -107,7 +107,7 @@
 !
 !       READS IN THE TIDAL CURRRENT AND (OPTIONAL) DEPTH
 !
-         IF(NAMCOB(1:1).EQ.' '.AND.NAMMAB(1:1).EQ.' '.AND.
+        IF(NAMCOB(1:1).EQ.' '.AND.NAMMAB(1:1).EQ.' '.AND.
      &      NAMCOF(1:1).EQ.' '.AND.NAMMAF(1:1).EQ.' ') THEN
           WRITE(LU,*) ' '
           WRITE(LU,*)'USE OF TIDAL CURRENT VELOCITIES'

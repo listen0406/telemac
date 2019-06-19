@@ -321,20 +321,19 @@
 
 ! 8/ READ FIRST TIME
           DO IPTFR=1,NPTFR_LOC
-             ITMP = IND_PTFR(IPTFR)
-             ! READ DATA BEFORE
-             CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
+            ITMP = IND_PTFR(IPTFR)
+            ! READ DATA BEFORE
+            CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
      &         RECORD1,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,BC_NPOIN,IERR)
-             DO IPOIN = 1,BC_NPOIN
-                BC_ALL1(IPOIN,IPTFR)= BC_VAL(IPOIN)
-             ENDDO
+            DO IPOIN = 1,BC_NPOIN
+              BC_ALL1(IPOIN,IPTFR)= BC_VAL(IPOIN)
+            ENDDO
              ! READ DATA AFTER
-             CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
+            CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
      &         RECORD2,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,BC_NPOIN,IERR)
-             DO IPOIN = 1,BC_NPOIN
-                BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
-             ENDDO
-
+            DO IPOIN = 1,BC_NPOIN
+              BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
+            ENDDO
           ENDDO
 
 
@@ -387,14 +386,14 @@
      &           RECORD1,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,
      &           BC_NPOIN,IERR)
               DO IPOIN = 1,BC_NPOIN
-                 BC_ALL1(IPOIN,IPTFR)= BC_VAL(IPOIN)
+                BC_ALL1(IPOIN,IPTFR)= BC_VAL(IPOIN)
               ENDDO
             ENDDO
         ELSE
            ! COPY DATA
            RECORD1 = RECORD2
            DO IPOIN = 1,BC_NPOIN
-              BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
+             BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
            ENDDO
         ENDIF
         ! UPDATE NEW TIME
@@ -403,7 +402,7 @@
             CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
      &         RECORD2,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,BC_NPOIN,IERR)
             DO IPOIN = 1,BC_NPOIN
-               BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
+              BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
             ENDDO
         ENDDO
       ENDIF

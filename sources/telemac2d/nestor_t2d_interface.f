@@ -45,7 +45,7 @@
       INTEGER ::  NSICLA         ! Number of grain SIze CLAsses (dummy)
 
       DOUBLE PRECISION :: MOFAC  ! MOrphological FACtor (dummy)
-      DOUBLE PRECISION :: ES1_sis
+      DOUBLE PRECISION :: ES1_SIS
       LOGICAL          :: CALLEDBY_T2D
 !-----------------------------------------------------------------------
 !
@@ -116,9 +116,9 @@
         !
         !#########################################
 !
-        ES1_sis = 0.1D0     !> [m] This value delimits the vertical movement of the bottom per time step
+        ES1_SIS = 0.1D0     !> [m] This value delimits the vertical movement of the bottom per time step
                             !  In case of exceedance Nestor will stop the computation.
-        T14%R(:) = ES1_sis  !> In case of pure hydrodynamic computation a single value would be enough
+        T14%R(:) = ES1_SIS  !> In case of pure hydrodynamic computation a single value would be enough
                             !  but due to compatibility reasons an array is needed at this point.
                             !  ( When Nestor is coupled with Sisyphe    ES1_sis(:)   represents 
                             !    the   active layer thickness   at each node.)

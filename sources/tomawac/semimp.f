@@ -899,7 +899,7 @@
 !
           IF(VEGETATION) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QVEG'
-            CALL QVEG( TSTOT , TSDER , F , VARIAN , FMOY ,XKMOY , NF,     
+            CALL QVEG( TSTOT, TSDER, F, VARIAN, FMOY, XKMOY, NF,     
      &                   NPLAN  ,NPOIN2   )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QVEG'
           ENDIF

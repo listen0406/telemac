@@ -36,7 +36,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AL             |-->| PHILLIPS CONSTANT (ALPHA)
-!| DEUPI          |-->| 2.PI
 !| FP             |-->| JONSWAP SPECTRUM PEAK FREQUENCY
 !| FPMIN          |-->| MINIMUM PEAK FREQUENCY VALUE
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
