@@ -31,7 +31,7 @@
       <ref_gai vars=":map" target="gai_ref_guenter.slf" />
       <v1 vars="mapdiff(res_seq_gai,ref_gai,relative=True)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v1,[1e-3])" />
+         fail="checkval(v1,[])" />
    </cast>
    <cast xref="ref-par-gai" config="oneofall" time="[-1]" type="2d:">
       <v2 vars="mapdiff(res_par_gai,ref_gai,relative=True)" />

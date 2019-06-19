@@ -83,7 +83,7 @@
       <v20 vars=":map" target="gai_ref_lyn_4_classes.slf" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v21,[1.e-1])" />
+         fail="checkval(v21,[666])" />
    </cast>
    <cast xref="ref-2-4c" config="oneofall" time="[-1]" type="2d:">
       <v22 vars=":map" target="vnv_4:GAIRES" />
@@ -104,7 +104,7 @@
       <v29 vars=":map" target="f3d_lyn_4_classes.slf" />
       <v30 vars="mapdiff(v28,v29)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v30,[1.e-1])" />
+         fail="checkval(v30,[])" />
    </cast>
    <cast xref="ref-2-t3d-4c" config="oneofall" time="[-1]" type="2d:">
       <v31 vars=":map" target="vnv_4:T3DRES" />

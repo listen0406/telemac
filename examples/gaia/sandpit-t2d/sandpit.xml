@@ -96,7 +96,7 @@ if path.exists(path.join(getcwd(),'vnv_bl9','gai_sandpit_bl9.slf') ):
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v3 vars="mapdiff(v_scal_gai_1,v_para_gai_1)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v3,[1e-4])" />
+         fail="checkval(v3,[1e-3])" />
    </cast>
    <cast xref="ref-1-t2d" config="oneofall" time="[-1]" type="2d:">
       <v_scal_t2d_1 vars=":map" target="vnv_scal:T2DRES" />

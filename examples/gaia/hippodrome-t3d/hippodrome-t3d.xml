@@ -153,7 +153,7 @@
       <res_ref vars=":map" target="gai_ref_1COs.slf" />
       <diff1 vars="mapdiff(res_seq, res_ref)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(diff1,[1e-8])" />
+         fail="checkval(diff1,[])" />
    </cast>
 
    <cast xref="gaia-ref-2" config="oneofall" time="[-1]" type="2d:">
@@ -174,7 +174,7 @@
       <res_ref vars=":map" target="f3d_1COs.slf" />
       <diff4 vars="mapdiff(res_seq, res_ref)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(diff1,[1e-8])" />
+         fail="checkval(diff1,[])" />
    </cast>
 
    <cast xref="t3d-ref-2" config="oneofall" time="[-1]" type="2d:">
@@ -237,7 +237,7 @@
       <res_ref vars=":map" target="gai_ref_1NCObs_1CO.slf" />
       <diff13 vars="mapdiff(res_seq, res_ref)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(diff13,[1e-8])" />
+         fail="checkval(diff13,[])" />
    </cast>
 
    <cast xref="gaia-ref-6" config="oneofall" time="[-1]" type="2d:">
@@ -258,7 +258,7 @@
       <res_ref vars=":map" target="f3d_1NCObs_1CO.slf" />
       <diff16 vars="mapdiff(res_seq, res_ref)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(diff16,[1e-8])" />
+         fail="checkval(diff16,[1e-5])" />
    </cast>
 
    <cast xref="t3d-ref-6" config="oneofall" time="[-1]" type="2d:">
@@ -279,7 +279,7 @@
       <res_ref vars=":map" target="gai_ref_1NCObs_1CO_consolidation.slf" />
       <diff19 vars="mapdiff(res_seq, res_ref)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(diff19,[1e-8])" />
+         fail="checkval(diff19,[])" />
    </cast>
 
    <cast xref="gaia-ref-8" config="oneofall" time="[-1]" type="2d:">
@@ -300,7 +300,7 @@
       <res_ref vars=":map" target="f3d_1NCObs_1CO_consolidation.slf" />
       <diff22 vars="mapdiff(res_seq, res_ref)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(diff22,[1e-8])" />
+         fail="checkval(diff22,[])" />
    </cast>
 
    <cast xref="t3d-ref-8" config="oneofall" time="[-1]" type="2d:">
@@ -321,7 +321,7 @@
       <res_ref vars=":map" target="gai_ref_1NCObs_4CO_consolidation.slf" />
       <diff25 vars="mapdiff(res_seq, res_ref)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(diff25,[1e-8])" />
+         fail="checkval(diff25,[])" />
    </cast>
 
    <cast xref="gaia-ref-10" config="oneofall" time="[-1]" type="2d:">
@@ -341,7 +341,7 @@
       <res_ref vars=":map" target="f3d_1NCObs_1CO_consolidation.slf" />
       <diff28 vars="mapdiff(res_seq, res_ref)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(diff28,[1e-8])" />
+         fail="checkval(diff28,[])" />
    </cast>
 
    <cast xref="t3d-ref-10" config="oneofall" time="[-1]" type="2d:">
