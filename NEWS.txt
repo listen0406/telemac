@@ -4,6 +4,7 @@ Release V8P0R3 (  /  /2019)
 Bug fixes
 ---------------------
 - Fix for SISYPHE: fix the bug of Finite Volumes for SISYPHE in parallel
+- Fix for TELEMAC-3D: wrong test written for k-omega turbulence model
 
 Release V8P0R2 (12/03/2019)
 ===========================
