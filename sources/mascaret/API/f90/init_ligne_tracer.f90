@@ -38,8 +38,8 @@ subroutine INIT_LIGNE_TRACER(Erreur, Identifiant, C, Taille, NbTrac, Impression)
 
    integer, intent(out)                         :: Erreur         ! different de 0 si erreur
    integer, intent(in )                         :: Identifiant    ! Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
-   real(8), dimension(Taille,NbTrac), intent(in):: C              ! Tableau des concentrations initiales
    integer, intent(in )                         :: Taille         ! Taille de la ligne
+   real(8), dimension(Taille,NbTrac), intent(in):: C              ! Tableau des concentrations initiales
    integer, intent(in )                         :: NbTrac         ! Nombre de traceurs dans l'entree
    integer, intent(in )                         :: Impression     ! impression sur les fichiers listing (1-> Vrai 0-> Faux)
 
