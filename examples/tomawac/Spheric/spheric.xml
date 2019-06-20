@@ -39,5 +39,18 @@
       <return title="Compariso between scalar and parrallel."
          fail="checkval(v6,[1e-4,2e-4,4e-4,1e-4,1e-4,1e-4,1e-4,1e-4])" />
    </cast>
+<deco xref="hiver">
+      <look cmap="winter.xml" extend="'max'"/>
+   </deco>
+
+   <plot2d xref="img/hm0" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Height')">
+      <layer vars="WAVE HEIGHT HM0 :map" target="vnv_1:WACRES" deco="hiver"/>
+   </plot2d>
+   <plot2d xref="img/vent" config="oneofall" time="[0]" size="(12;7)" set="title('WIND')">
+      <layer vars="VENT_X :map" target="vent.slf" deco="hiver"/>
+   </plot2d>
+   <plot2d xref="img/courant" config="oneofall" time="[0]" size="(12;7)" set="title('CURRENT')">
+      <layer vars="VITESSE U :map" target="courant.slf" deco="hiver"/>
+   </plot2d>
 
 </validation>
