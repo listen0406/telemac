@@ -16,12 +16,12 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <action xref="vnv_1"
        do="translate;run;cas;princi"
-       code="tomawac" target="tom_friction.cas"
+       code="tomawac" target="tom_friction_med.cas"
        title="friction med scalar mode"
    />
    <action xref="vnv_2"
        do="translate;run;cas;princi" ncsize="4"
-       code="tomawac" target="tom_friction.cas"
+       code="tomawac" target="tom_friction_med.cas"
        title="friction med parallel mode"
    />
    <action xref="vnv_3"

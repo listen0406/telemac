@@ -2,7 +2,7 @@
                         SUBROUTINE TEMP
 !                       ***************
 !
-     *(TV ,DAT,DDC)
+     &(TV ,DAT,DDC)
 !
 !***********************************************************************
 !  TOMAWAC VERSION 1.0    01/02/95        F.MARCOS     (LNH) 30 87 72 66
@@ -64,7 +64,7 @@
       MDT =MDT-100*ADT
 !
       TV=((((ADT-ADC)*365+(JDT+NJDM(MDT)-JDC-NJDM(MDC)))*24 +
-     *     HDT-HDC)*60 + MNDT-MNDC)*60
+     &     HDT-HDC)*60 + MNDT-MNDC)*60
 !
       RETURN
       END

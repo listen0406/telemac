@@ -320,7 +320,7 @@
         ENDIF !SPEULI
 1000  FORMAT(I5)
 2000  FORMAT(21I5)
-3000  FORMAT(f9.1)
+3000  FORMAT(F9.1)
 4000  FORMAT(5G16.7)
 !     ===========================================================
 !     END OF USER MODIFICATIONS

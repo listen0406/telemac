@@ -8,12 +8,12 @@
    </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <action xref="vnv_1"
+   <action xref="vnv_5"
        do="translate;run;cas;princi"
        code="tomawac" target="tom_friction.cas"
        title="bottom_friction scalar mode"
    />
-   <action xref="vnv_2"
+   <action xref="vnv_6"
        do="translate;run;cas;princi" ncsize="4"
        code="tomawac" target="tom_friction.cas"
        title="bottom_friction parallel mode"
@@ -21,22 +21,22 @@
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="vnv_1:WACRES" />
+      <v1 vars=":map" target="vnv_5:WACRES" />
       <v2 vars=":map" target="fom_frot_T_d5-f0.1-h1.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[1e-5, 0.1, 1e-4, 1e-4, 1e-4, 1e-4])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="vnv_2:WACRES" />
+      <v4 vars=":map" target="vnv_6:WACRES" />
       <v5 vars=":map" target="fom_frot_T_d5-f0.1-h1.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[1e-5, 0.1, 1e-4, 1e-4, 1e-4, 1e-4])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="vnv_1:WACRES" />
-      <v8 vars=":map" target="vnv_2:WACRES" />
+      <v7 vars=":map" target="vnv_5:WACRES" />
+      <v8 vars=":map" target="vnv_6:WACRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1e-4])" />
@@ -44,10 +44,10 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(9;5)" >
-      <layer vars="BOTTOM:mesh" target="vnv_1:WACGEO" />
+      <layer vars="BOTTOM:mesh" target="vnv_5:WACGEO" />
    </plot2d>
    <plot2d xref="img/results" config="oneofall" time="[-1]" size="(9;5)" set="title('Mean frequency FM01')">
-      <layer vars="MEAN FREQ FM01 :map" target="vnv_1:WACRES" />
+      <layer vars="MEAN FREQ FM01 :map" target="vnv_5:WACRES" />
    </plot2d>
 
 </validation>
