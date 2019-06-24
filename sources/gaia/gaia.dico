@@ -2129,10 +2129,10 @@ RUBRIQUE1 =
 NIVEAU = 2
 AIDE =
 'Seulement pour le charriage elements finis.
-Parametres de positive_depths'
+Parametres de positive\_depths'
 AIDE1 =
 'Only for bedload in finite elements.
-Parameter for positive_depths'
+Parameter for positive\_depths'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 14.1-GENERAL
