@@ -4,14 +4,15 @@ Note: for unclear historical reasons this format is also sometimes called SERAFI
 
 This is a binary file.
 
+This format can be `SERAFIN `, for single precision storage, or `SERAFIND' for
+double precision storage.  Double precision storage can be used for cleaner
+restarts, but may not be understood by all post-processors.
+
+
 The records are listed below. Records are given in the FORTRAN sense. It means
 that every record corresponds to a FORTRAN WRITE:
 
-1 record containing the title of the study (80 characters), the last 8
-characters are reserved for stating the format. This format can be `SERAFIN `,
-for single precision storage, or `SERAFIND' for double precision storage.
-Double precision storage can be used for cleaner restarts, but may not be
-understood by all post-processors.
+1 record containing the title of the study (80 characters)
 
 1 record containing the two integers NBV(1) and
 NBV(2) (NBV(1) the number of variables, NBV(2)
@@ -49,7 +50,7 @@ integers : year, month, day, hour, minute, second
 of points, number of points per element and the value 1),
 
 1 record containing table IKLE (integer array of dimension (NDP,NELEM) which is
-the connectivity table. beware: in \telemac{2D}, the dimensions of this array
+the connectivity table. Beware: in \telemac{2D}, the dimensions of this array
 are (NELEM,NDP)),
 
 1 record containing table IPOBO (integer array of dimension NPOIN); the value
