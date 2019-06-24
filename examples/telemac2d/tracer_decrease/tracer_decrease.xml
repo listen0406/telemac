@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<validation xref="tracer_decrease" rank="3" tags="telemac2d">
+<validation xref="tracer_decrease" rank="3" tags="telemac2d;waqtel">
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <deco xref="default">
