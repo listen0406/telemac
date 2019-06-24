@@ -34,7 +34,7 @@ TIME STEP                 =   4.0
 /
 NUMBER OF TIME STEPS               =  300000    / 13.888888 days
 GRAPHIC PRINTOUT PERIOD            =   10800    /  0.5 days
-LISTING PRINTOUT PERIOD            =     100
+LISTING PRINTOUT PERIOD            =    5400
 /
 /
 MASS-BALANCE                                    = YES
