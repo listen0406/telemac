@@ -975,6 +975,7 @@ files: declarations_telemac3d.f
   nomvar_telemac3d.f
   lecdon_telemac3d.F
   point_telemac3d.f
+  t3d_wac_cpl_update.f
   airwik2.f
   bed_fluxes.f
   mittit.f
@@ -1076,7 +1077,6 @@ files: declarations_telemac3d.f
   t3d_debsce.f
   user_t3d_trsce.f
   t3d_trsce.f
-  t3d_wac_cpl_update.f
   tbord.f
   check.f
   user_condi3d_h.f
@@ -1168,6 +1168,10 @@ files: declarations_tomawac.f
   dump2d.f
   ecrete.f
   ecrspe.f
+  fbott3d.f
+  fdiss3d.f
+  fdissk.f
+  fric3d.f
   impr.f
   wnscou.f
   iniphy.f
@@ -1228,6 +1232,7 @@ files: declarations_tomawac.f
   semimp.f
   sor3d.f
   transf.f
+  uvstokes.f
   user_anacos.f
   anacos.f
   lecdoi.f
@@ -1250,6 +1255,7 @@ files: declarations_tomawac.f
   preqt2.f
   user_tom_corfon.f
   tom_corfon.f
+  wipj.f
   wac_init.F
   wac.F
 

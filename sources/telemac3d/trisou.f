@@ -139,9 +139,11 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_TELEMAC3D, EX_TRISOU => TRISOU
-      USE DECLARATIONS_TELEMAC3D, ONLY : SPHERI,MAREE,MARDAT,MARTIM,
-     &                                   T2_01,T2_02,DEJALU_TRISOU
-!
+      USE DECLARATIONS_TELEMAC3D, ONLY : SPHERI, MAREE, MARDAT, MARTIM,
+     &     T2_01, T2_02, T3_05, T3_06, T3_07, T3_08,
+     &     DEJALU_TRISOU, WIPDX, WIPDY, USTOKES, VSTOKES, WSTOKES,
+     &     USTX, VSTY, WST1, WST2, UN, VN
+!     
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -221,12 +223,12 @@
 !  BUOYANCY SOURCE TERMS (ONLY WITH DENLAW NOT 0, EVEN FOR SEDIMENT !!)
 !-----------------------------------------------------------------------
 !
-      YASEM3D=.FALSE.
+      YASEM3D = .FALSE.
 !
       IF(DENLAW.NE.0.AND.NTRAC.GT.0) THEN
 !
-      SCV1%TYPR='Q'
-      SCV2%TYPR='Q'
+      SCV1%TYPR = 'Q'
+      SCV2%TYPR = 'Q'
       CALL OS( 'X=0     ' , X=SCV1 )
       CALL OS( 'X=0     ' , X=SCV2 )
 !
@@ -242,18 +244,18 @@
 !
 !     ENABLES TREATMENT WITH TETRAHEDRONS
 !
-      OPTFLO=1
+      OPTFLO = 1
 !
       IF(OPTFLO.EQ.1) THEN
 !
-      YASEM3D=.FALSE.
+      YASEM3D = .FALSE.
 !
 ! - G DENSITY GRADIENTS
 !     WITH TREATMENT OF HYDROSTATIC INCONSISTENCIES IF NEEDED
 !     THIS IS AVAILABLE ONLY FOR PRISMS !!!!!!!!!!!!
 !
-      FORMUL='GRADF          '
-      IF(IELM3.EQ.41.AND.INCHYD) FORMUL(6:6)='2'
+      FORMUL = 'GRADF          '
+      IF(IELM3.EQ.41.AND.INCHYD) FORMUL(6:6) = '2'
 !
 !     ===============================================
 !     BETTER FILTERING OF HYDROSTATIC INCONSISTENCIES
@@ -289,8 +291,8 @@
 !
       DO IPLAN = NPLAN, 2, -1
         DO I = 1, NPOIN2
-          IZ  =(IPLAN-1)*NPOIN2+I
-          IZM =(IPLAN-2)*NPOIN2+I
+          IZ  = (IPLAN-1)*NPOIN2+I
+          IZM = (IPLAN-2)*NPOIN2+I
           A = 0.5D0 * (Z(IZ)-Z(IZM))
           CV1(IZM) = CV1(IZ) + (T2(IZ)+T2(IZM)) * A
           CV2(IZM) = CV2(IZ) + (T3(IZ)+T3(IZM)) * A
@@ -554,30 +556,140 @@
 !
         ENDIF
 !
-!       ADDS TO SOURCE TERMS
+        IF(.NOT.INCLUS(COUPLING,'TOMAWACT3D')) THEN
 !
-        IF(SCV1%TYPR.EQ.'0') THEN
-          DO I=1,NPOIN2
-            DO IPLAN=1,NPLAN
-              I3D=((IPLAN-1)*NPOIN2)+I
-!             CV1(I3D)=1.5D0*FXH%R(I)  (SOGREAH-PECHON-TEISSON VERSION)
-              CV1(I3D)=FXH%R(I)
-              CV2(I3D)=FYH%R(I)
+!         ADDS TO SOURCE TERMS
+!
+          IF(SCV1%TYPR.EQ.'0') THEN
+            DO I = 1,NPOIN2
+              DO IPLAN = 1,NPLAN
+                I3D = (IPLAN-1)*NPOIN2+I
+!               CV1(I3D) = 1.5D0*FXH%R(I)  (SOGREAH-PECHON-TEISSON VERSION)
+                CV1(I3D) = FXH%R(I)
+                CV2(I3D) = FYH%R(I)
+              ENDDO
             ENDDO
-          ENDDO
-          SCV1%TYPR='Q'
-          SCV2%TYPR='Q'
+            SCV1%TYPR = 'Q'
+            SCV2%TYPR = 'Q'
+          ELSE
+            DO I = 1,NPOIN2
+              DO IPLAN = 1,NPLAN
+                I3D = (IPLAN-1)*NPOIN2+I
+!               CV1(I3D) = CV1(I3D)+1.5D0*FXH%R(I)  (SOGREAH-PECHON-TEISSON VERSION)
+                CV1(I3D) = CV1(I3D)+FXH%R(I)
+                CV2(I3D) = CV2(I3D)+FYH%R(I)
+              ENDDO
+            ENDDO
+          ENDIF
         ELSE
-          DO I=1,NPOIN2
-            DO IPLAN=1,NPLAN
-              I3D=((IPLAN-1)*NPOIN2)+I
-!             CV1(I3D)=CV1(I3D)+1.5D0*FXH%R(I)  (SOGREAH-PECHON-TEISSON VERSION)
-              CV1(I3D)=CV1(I3D)+FXH%R(I)
-              CV2(I3D)=CV2(I3D)+FYH%R(I)
+!       VORTEX FORCE FORMALISM FOR WAVE AND CURRENTS INTERACTIONS START HERE
+!         CORIOLIS FORCE COMBINED WITH STOKES DRIFT
+          IF(CORIOL) THEN
+            CALL OV('X=X+CY   ', X=CV1, Y=VSTOKES%R,C=FCOR,DIM1=NPOIN3)
+            CALL OV('X=X+CY   ', X=CV2, Y=USTOKES%R,C=-FCOR,DIM1=NPOIN3)
+          ENDIF
+
+!       DERIVATIVE CALCULATION OF US AND VS TO GET WS
+
+!         DERIVATIVE IN X OF USTOKES
+          CALL VECTOR(USTX,'=','GRADF          X',IELM3,1.D0,USTOKES,
+     &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3,.FALSE.,SMASKEL)
+
+!         DERIVATIVE IN Y OF VSTOKES
+          CALL VECTOR(VSTY,'=','GRADF          Y',IELM3,1.D0,VSTOKES,
+     &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3,.FALSE.,SMASKEL)
+
+!         HORIZONTAL AND VERTICAL GRADIENT CALCULATION OF U AND V
+          CALL VECTOR(T3_05,'=','GRADF          Y',IELM3,1.D0,UN,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3,MSK,SMASKEL)
+          CALL VECTOR(T3_06,'=','GRADF          X',IELM3,1.D0,VN,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3,MSK,SMASKEL)
+          CALL VECTOR(T3_07,'=','GRADF          Z',IELM3,1.D0,UN,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3,MSK,SMASKEL)
+          CALL VECTOR(T3_08,'=','GRADF          Z',IELM3,1.D0,VN,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3,MSK,SMASKEL)
+!
+          IF(NCSIZE.GT.1) THEN
+            CALL PARCOM(T3_05 ,2,MESH3)
+            CALL PARCOM(T3_06 ,2,MESH3)
+            CALL PARCOM(T3_07 ,2,MESH3)
+            CALL PARCOM(T3_08 ,2,MESH3)
+            CALL PARCOM(USTX ,2,MESH3)
+            CALL PARCOM(VSTY ,2,MESH3)
+          ENDIF
+!
+          CALL VECTOR(ST1, '=', 'MASBAS          ',IELM3, 1.D0,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3,.FALSE.,
+     &                SMASKEL)
+!
+          IF(NCSIZE.GT.1) CALL PARCOM(ST1,2,MESH3)
+!
+          DO IPLAN=1,NPLAN
+            DO I=1,NPOIN2
+              I3D=(IPLAN-1)*NPOIN2+I
+              IF(ST1%R(I3D).GT.1.D-6) THEN
+                ST1%R(I3D)   = 1.D0/ST1%R(I3D)
+                T3_05%R(I3D) = T3_05%R(I3D)*ST1%R(I3D)
+                T3_06%R(I3D) = T3_06%R(I3D)*ST1%R(I3D)
+                T3_07%R(I3D) = T3_07%R(I3D)*ST1%R(I3D)
+                T3_08%R(I3D) = T3_08%R(I3D)*ST1%R(I3D)
+                USTX%R(I3D)  = USTX%R(I3D)*ST1%R(I3D)
+                VSTY%R(I3D)  = VSTY%R(I3D)*ST1%R(I3D)
+              ELSE
+                T3_05%R(I3D) = 0.D0
+                T3_06%R(I3D) = 0.D0
+                T3_07%R(I3D) = 0.D0
+                T3_08%R(I3D) = 0.D0
+                USTX%R(I3D)  = 0.D0
+                VSTY%R(I3D)  = 0.D0
+              ENDIF
             ENDDO
           ENDDO
-        ENDIF
+
+!         CALCULATION OF WSTOKES
 !
+          DO I=1,NPOIN2
+            DO IPLAN=1,NPLAN
+              I3D = (IPLAN-1)*NPOIN2+I
+              WST2%R(I3D) = (USTX%R(I3D)+VSTY%R(I3D))
+     &                     *(Z(I+NPOIN2*(IPLAN-1))-Z(I))
+            ENDDO
+          ENDDO
+
+          DO I=1,NPOIN2
+            DO IPLAN=1,NPLAN
+              I3D = (IPLAN-1)*NPOIN2+I
+              WSTOKES%R(I3D) = WST1%R(I)-WST2%R(I3D)
+            ENDDO
+          ENDDO
+
+!         ADDING THE SOURCE TERMS-VORTEX FORCE ASSOCIATED WITH STOKES DRIFT
+          IF(SCV1%TYPR.EQ.'0') THEN
+            DO IPLAN=1,NPLAN
+              DO I=1,NPOIN2
+                I3D=(IPLAN-1)*NPOIN2+I
+                CV1(I3D) = VSTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
+     &                   - WSTOKES%R(I3D)*T3_07%R(I3D) - WIPDX%R(I)
+                CV2(I3D) = -USTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
+     &                   - WSTOKES%R(I3D)*T3_08%R(I3D) - WIPDY%R(I)
+              ENDDO
+            ENDDO
+            SCV1%TYPR = 'Q'
+            SCV2%TYPR = 'Q'
+          ELSE
+            DO IPLAN=1,NPLAN
+              DO I=1,NPOIN2
+                I3D=(IPLAN-1)*NPOIN2+I
+                CV1(I3D) = CV1(I3D)
+     &                   + VSTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
+     &                   - WSTOKES%R(I3D)*T3_07%R(I3D) - WIPDX%R(I)
+                CV2(I3D) = CV2(I3D)
+     &                   - USTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
+     &                   - WSTOKES%R(I3D)*T3_08%R(I3D) - WIPDY%R(I)
+              ENDDO
+            ENDDO
+          ENDIF
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -608,10 +720,10 @@
 !
         DO I=1,NREJEU
           IF(ISCE(I).GT.0) THEN
-            I3D=(KSCE(I)-1)*NPOIN2+ISCE(I)
-            A=MAX(ST1%R(I3D),1.D-6)
-            CV1(I3D)=CV1(I3D)+(USCE(I)-UN3(I3D))*QSCE(I)/A
-            CV2(I3D)=CV2(I3D)+(VSCE(I)-VN3(I3D))*QSCE(I)/A
+            I3D = (KSCE(I)-1)*NPOIN2+ISCE(I)
+            A = MAX(ST1%R(I3D),1.D-6)
+            CV1(I3D) = CV1(I3D)+(USCE(I)-UN3(I3D))*QSCE(I)/A
+            CV2(I3D) = CV2(I3D)+(VSCE(I)-VN3(I3D))*QSCE(I)/A
           ENDIF
         ENDDO
 !

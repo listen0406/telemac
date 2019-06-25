@@ -1341,7 +1341,9 @@
 !
 !     SYMBOLIC LINEAR SOLVER FOR AD
       AD_LINSOLV_DERIVATIVE_CONVERGENCE  = MOTLOG( ADRESS(3,34) )
-!
+!     3D COUPLING
+      BOT_MOMENT = MOTLOG(ADRESS(3,69))
+!     
 ! NON-HYDROSTATIC
 !
       CLDYN     = MOTLOG( ADRESS(3,70) )
@@ -2268,6 +2270,16 @@
 !
 !-----------------------------------------------------------------------
 !
+!     NO STOKES VELOCITY IF NO 3D COUPLING WITH TOMAWAC
+!
+      IF(.NOT.INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        SORG3D(29)=.FALSE.
+        SORG3D(30)=.FALSE.
+        SORG3D(31)=.FALSE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 ! IN CASE OF A VALIDATION, A REFERENCE FILE SHOULD BE GIVEN
 !
       IF(VALID.AND.T3D_FILES(T3DREF)%NAME(1:1).EQ.' ') THEN
@@ -2660,6 +2672,26 @@
      &                  'TEMPERATURE IN THE FLOW',///)
 !        CALL PLANTE(1)
         ENDIF
+      ENDIF
+!-----------------------------------------------------------------------
+!
+!     3D COUPLING WITH TOMAWAC NOT IMPLEMENTED IN SPHERICAL COORDINATES
+      IF(INCLUS(COUPLING,'TOMAWACT3D').AND.SPHERI)THEN
+!
+        WRITE(LU,189)
+ 189    FORMAT(///,1X,'3D COUPLING WITH TOMAWAC NOT IMPLEMENTED'
+     &               ,'IN SPHERICAL COORDINATES',/,1X,///)
+        CALL PLANTE(1)
+      ENDIF
+!-----------------------------------------------------------------------
+!
+!     FOR 3D COUPLING WITH TOMAWAC, HYDROSTATIC HYPOTHESIS IS NECESSARY
+      IF(INCLUS(COUPLING,'TOMAWACT3D').AND.NONHYD)THEN
+!
+        WRITE(LU,190)
+ 190    FORMAT(///,1X,'3D COUPLING WITH TOMAWAC IS ONLY POSSIBLE'
+     &               ,'WITH THE HYDROSTATIC HYPOTHESIS',/,1X,///)
+        CALL PLANTE(1)
       ENDIF
 !
 !-----------------------------------------------------------------------

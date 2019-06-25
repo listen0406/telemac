@@ -7,7 +7,7 @@
 
 # Imports
 import argparse
-from os import sys
+from os import sys, path
 from data_manip.extraction.telemac_file import TelemacFile
 from postel.plot1d import plot1d_history
 import numpy as np
@@ -170,7 +170,11 @@ def main():
         png = True
     info = args.info
     graph = args.graph
-    res = TelemacFile(file_name)
+    if path.isfile(file_name):
+        res = TelemacFile(file_name)
+    else:
+        print('File ',file_name, ' does not exist')
+        sys.exit(0)
     name = res.varnames[choivar]
     if info:
         infores(res, spectre)

@@ -456,6 +456,34 @@
      &            T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,NPLAN,OPTBAN)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VERMOY'
 !
+! INITIALISES THE VARIABLES COMING FROM TOMAWAC
+! AND OUTPUT GRAPHICAL VARIABLES
+!
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        CALL OS('X=0     ',X=WIP)
+        CALL OS('X=0     ',X=WIPDX)
+        CALL OS('X=0     ',X=WIPDY)
+        CALL OS('X=0     ',X=USTOKES)
+        CALL OS('X=0     ',X=VSTOKES)
+        CALL OS('X=0     ',X=WSTOKES)
+        CALL OS('X=0     ',X=WST1)
+        CALL OS('X=0     ',X=WST2)
+        CALL OS('X=0     ',X=US2D)
+        CALL OS('X=0     ',X=VS2D)
+        CALL OS('X=0     ',X=DUS2D)
+        CALL OS('X=0     ',X=DVS2D)
+        CALL OS('X=0     ',X=DUS2DX)
+        CALL OS('X=0     ',X=DVS2DY)
+        CALL OS('X=0     ',X=USTX)
+        CALL OS('X=0     ',X=VSTY)
+        CALL OS('X=0     ',X=FDX)
+        CALL OS('X=0     ',X=FDY)
+        CALL OS('X=0     ',X=FBX)
+        CALL OS('X=0     ',X=FBY)
+        CALL OS('X=0     ',X=CFWC)
+        CALL OS('X=0     ',X=FDK)
+      ENDIF
+
 !-----------------------------------------------------------------------
 ! HARMONISES  BOUNDARY CONDITIONS
 ! INITIALISES BOUNDARY CONDITIONS FOR TELEMAC
@@ -655,6 +683,11 @@
      &              PRANDTL,KFROT,RUGOF,ZF,LINLOG,IPBOT%I)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCLM'
 !
+        IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+!         ADDING VERTICAL MIXING DUE TO WAVES
+          CALL OS('X=X+Y   ',X=VISCVI%ADR(3)%P,Y=FDK)  
+        ENDIF
+!
       ENDIF
 !
       IF(ITURBV.EQ.3.OR.ITURBH.EQ.3) THEN
@@ -666,6 +699,11 @@
      &              DNUVIH,DNUVIV,DNUTAH,DNUTAV,EMIN,
      &              ITURBH,ITURBV,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCKE'
+!
+        IF(INCLUS(COUPLING,'TOMAWACT3D').AND.ITURBV.EQ.3) THEN
+!         ADDING VERTICAL MIXING DUE TO WAVES
+          CALL OS('X=X+Y   ',X=VISCVI%ADR(3)%P,Y=FDK)  
+        ENDIF
 !
       ENDIF
 !
@@ -1097,6 +1135,24 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE SOURCES_SINKS'
       CALL SOURCES_SINKS
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SOURCES_SINKS'
+!
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+!       ADDING THE NEW TERMS ASSOCIATED WITH THE USTOKES AND VSTOKES
+!       INTEGRATED OVER DEPTH
+        CALL OS ('X=YZ     ',X=DUS2D,Y=US2D,Z=H)    
+        CALL VECTOR(DUS2DX,'=','GRADF          X',IELMH,1.D0,DUS2D,
+     &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,.FALSE.,MASKEL,
+     &              ASSPAR=.TRUE.)
+! 
+        CALL OS ('X=YZ     ',X=DVS2D,Y=VS2D,Z=H)
+        CALL VECTOR(DVS2DY,'=','GRADF          Y',IELMH,1.D0,DVS2D,
+     &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,.FALSE.,MASKEL,
+     &              ASSPAR=.TRUE.)
+!
+        CALL OS('X=X-Y      ',X=SMH,Y=DUS2DX)     
+        CALL OS('X=X-Y      ',X=SMH,Y=DVS2DY)
+      ENDIF
+!
       IF(BEDBOU)THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE BED_FLUXES'
         CALL BED_FLUXES

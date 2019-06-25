@@ -1,3 +1,4 @@
+/DEBUGGER = 1
 /********************************************************************
 /             STEERING FILE
 /             TOMAWAC
@@ -6,13 +7,11 @@
 /--------------------------------------------------------------------
 /     FILES
 /--------------------------------------------------------------------
+LIMIT SPECTRUM MODIFIED BY USER = YES
+
 GEOMETRY FILE = 'geo_littoral.slf'
 BOUNDARY CONDITIONS FILE = 'geo_tom_littoral.cli'
 2D RESULTS FILE = 'tom_littoral.slf'
-GLOBAL RESULT FILE = 'glob.slf'
-PUNCTUAL RESULTS FILE ='littoral3D.spe'
-ABSCISSAE OF SPECTRUM PRINTOUT POINTS= 500
-ORDINATES OF SPECTRUM PRINTOUT POINTS= 100
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS
 /--------------------------------------------------------------------
@@ -34,9 +33,9 @@ NUMBER OF TIME STEP = 100
 /--------------------------------------------------------------------
 / INITIAL CONDITIONS
 /--------------------------------------------------------------------
-INITIAL STILL WATER LEVEL = 10.
+INITIAL STILL WATER LEVEL = 0.
 TYPE OF INITIAL DIRECTIONAL SPECTRUM = 6
-INITIAL SIGNIFICANT WAVE HEIGHT = 0.5
+INITIAL SIGNIFICANT WAVE HEIGHT = 1.
 INITIAL PEAK FREQUENCY = 0.125
 INITIAL PEAK FACTOR = 3.3
 INITIAL ANGULAR DISTRIBUTION FUNCTION = 1

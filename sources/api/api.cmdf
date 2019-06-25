@@ -1498,6 +1498,10 @@ files: declarations_tomawac.f
   dump2d.f
   ecrete.f
   ecrspe.f
+  fbott3d.f
+  fdiss3d.f
+  fdissk.f
+  fric3d.f
   impr.f
   wnscou.f
   iniphy.f
@@ -1558,6 +1562,7 @@ files: declarations_tomawac.f
   semimp.f
   sor3d.f
   transf.f
+  uvstokes.f
   user_anacos.f
   anacos.f
   lecdoi.f
@@ -1580,6 +1585,7 @@ files: declarations_tomawac.f
   preqt2.f
   user_tom_corfon.f
   tom_corfon.f
+  wipj.f
   wac_init.F
   wac.F
   deall_tomawac.f

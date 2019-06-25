@@ -117,33 +117,3 @@ Those interactions being taken into account by \tomawac have been reviewed and a
 
 It should be remembered that, due to the hypothesis adopted in paragraph \ref{par31} about the \tomawac application domain, the reflection (partial or total) from a structure or a pronounced depth irregularity is not addressed by the model.
 
-% %==================================
-\chapter{Validation}
-% %==================================
-%
-%==================================
-\section{Evolution compared to the previous release}
-%==================================
-Beside some bugs corrected from the previous version, we can denote two main new phenomenas that are now modelled. 
-\begin{itemize}
-\item {\bf Strong dissipation through wave blocking due to strong opposing currents.} When water waves meet a strong adverse current, with a velocity that approaches the wave group velocity, waves are blocked. Two options can be now considered in \tomawac to take into account wave blocking effects. The first one considers an equilibrium range spectrum (in the presence of ambient flow) applied as an upper limit for the spectrum  \cite{Hedges1985}. The second one add a dissipative term on the right-hand side of the action balance equation \cite{Westhuys2012}. This leads to one test case {\it called opposing\_current} that tests the two options.  
-\item {\bf Dissipation due to vegetation.} When the ratio between vegetation height and water depth is important, vegetation can imply some dissipation. Some methods exist  to modelize this dissipation. The method we chose is based on the formulation proposed by Suzuki et al. \cite{Suzuki2011}. This functionnality leads to 2 new test cases called {\it dean } and {\it veget}. The first one is a realistic simulation with a Fortran user file, the second one is less realistic but without any Fortran user file. 
-\end {itemize} 
-%==================================
-\section{Difference with the previous validation}
-%==================================
-In this validations we have extended in some cases the number of options for a given tested functionnality. For example, in deferl\_bj78, we do not only test Battle and janssen but two other models are tested. In fetch\_limited, 3 others configurations are tested. Another test case has been added named Triplets, to test dissipation due to triplet interactions according to two different models.
-
-Another difference is the use of automatic graphics that are added to this documentation. Though we kepted the old graphics that were comparing to some experimental data. 
-%==================================
-%\section{Potentialities tested}
-%==================================
-
-
-%==================================
-%\section{Architectures}
-%==================================
-
-%==================================
-%\section{Test case report}
-%==================================

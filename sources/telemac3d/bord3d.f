@@ -598,6 +598,39 @@
 !
       ENDIF
 !
+!     PRESCRIBED VELOCITIES AND WATER LEVEL AT OPEN BOUNDARIES
+!     FOR VORTEX FORCE FORMALISM
+!
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        DO K=1,NPTFR2
+          IF((LIUBOL%I(K).EQ.KENTU.OR.LIVBOL%I(K).EQ.KENTU)
+     &       .AND.LIHBOR%I(K).EQ.KENT) THEN
+            DO NP=1,NPLAN
+              IJK=(NP-1)*NPTFR2+K
+              IPOIN2=NBOR2%I(K)
+              UBORL%R(IJK) = -XNEBOR2%R(K)*US2D%R(IPOIN2)
+              VBORL%R(IJK) = -YNEBOR2%R(K)*VS2D%R(IPOIN2)      
+            ENDDO
+            HBOR%R(K) = -WIP%R(NBOR2%I(K))/GRAV+SL3(ICOT,AT,N,INFOGR)
+     &                  -ZF%R(NBOR2%I(K))
+          ENDIF
+        ENDDO
+!       MOMENTUM LOST BY WAVES DUE TO BREAKING IS ADDED
+!       AS A SURFACE STRESS
+        DO IPOIN2 = 1,NPOIN2
+          BUBORS%R(IPOIN2) = -FDX%R(IPOIN2)*GRAV
+          BVBORS%R(IPOIN2) = -FDY%R(IPOIN2)*GRAV
+        ENDDO
+!       IF BOTTOM LAYER IS SOLVED THE MOMENTUM LOST BY
+!       WAVES DUE TO BOTTOM FRICTION IS ADDED
+        IF(BOT_MOMENT) THEN
+          DO IPOIN2 = 1,NPOIN2
+            BUBORF%R(IPOIN2) = -FBX%R(IPOIN2)*GRAV
+            BVBORF%R(IPOIN2) = -FBY%R(IPOIN2)*GRAV
+          ENDDO
+        ENDIF
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 !     AUTOMATIC TIDAL BOUNDARY CONDITIONS
@@ -819,6 +852,16 @@
         BUBORS%TYPR='0'
         BVBORS%TYPR='0'
       ENDIF
+!
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+!       IF BOTTOM LAYER IS SOLVED BUBORF='Q'    
+        IF(BOT_MOMENT) THEN
+          BUBORF%TYPR='Q'
+          BVBORF%TYPR='Q'
+        ENDIF
+        BUBORS%TYPR='Q'
+        BVBORS%TYPR='Q'
+      ENDIF 
 !
 !-----------------------------------------------------------------------
 !

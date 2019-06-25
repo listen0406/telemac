@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<validation xref="case" rank="3" tags="telemac3d;tomawac">
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   /!\ This section is being ignored at the moment
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="Adiabatic" author="Thomas awk" contact="www.opentelemac.org" />
+   </deco>
+   <deco xref="vect">
+      <look colour="jet.xml" />
+   </deco>
+   <deco xref="line">
+      <look colour="k" />
+   </deco>
+   <action xref="vnv_1"
+       do="translate;run;cas;princi"
+       code="telemac3d" target="t3d_petit_adiab.cas"
+       title="ADIABATIC T3D+TOM scalar mode 3D coupling"
+   />
+   <action xref="vnv_2"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac3d" target="t3d_petit_adiab.cas"
+       title="ADIABATIC T3D+TOM parallel mode 3D coupling"
+       />
+   <cast xref="cas-parall-2" config="oneofall" time="[-1]" type="2d:">
+      <v1 vars=":map" target="vnv_1:T3DRES" />
+      <v2 vars=":map" target="vnv_2:T3DRES" />
+      <v3 vars="mapdiff(v1,v2)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v3,[1e-8])" />
+   </cast>
+   <cast xref="ref-1-T3D" config="oneofall" time="[-1]" type="2d:">
+      <v4 vars=":map" target="vnv_1:T3DRES" />
+      <v5 vars=":map" target="ref_pet_3D3_adiab.slf" />
+      <v6 vars="mapdiff(v4,v5)" />
+      <return title="Comparison with a reference result"
+         fail="checkval(v3,[1e-8])" />
+   </cast>
+   <cast xref="Wac-parall-4" config="oneofall" time="[-1]" type="2d:">
+      <v21 vars=":map" target="vnv_1:WACRES" />
+      <v22 vars=":map" target="vnv_2:WACRES" />
+      <v23 vars="mapdiff(v21,v22)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v23,[1e-8])" />
+   </cast>
+   <cast xref="ref-1-Wac" config="oneofall" time="[-1]" type="2d:">
+      <v24 vars=":map" target="vnv_1:WACRES" />
+      <v25 vars=":map" target="ref_pet_tom_adiab.slf" />
+      <v26 vars="mapdiff(v24,v25)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v26,[1e-8])" />
+   </cast>
+   
+   <plot2d xref="img_petit/coupver1" type="v-section" config="oneofall" time="[-1]" size="(12;7)"  set="title('3D coupling Velocity U')" >
+      <layer vars="VELOCITY U :map"  extract="(0;125)(785;125)" target="vnv_2:T3DRES" />
+   </plot2d>
+   <plot2d xref="img_petit/coupver2" type="v-section" config="oneofall" time="[-1]" size="(12;7)"  set="title('3D coupling USTOKES')" >
+      <layer vars="USTOKES :map"  extract="(0;125)(785;125)" target="vnv_2:T3DRES" />
+   </plot2d>
+   <plot2d xref="img_petit/coupver3" type="v-section" config="oneofall" time="[-1]" size="(12;7)"  set="title('3D coupling WSTOKES')" >
+      <layer vars="WSTOKES :map"  extract="(0;125)(785;125)" target="vnv_2:T3DRES" />
+   </plot2d>
+   <plot2d xref="img_petit/coupver4" type="v-section" config="oneofall" time="[-1]" size="(12;7)"  set="title('3D coupling WIPX')" >
+      <layer vars="PRIVE 1 :map"  extract="(0;125)(785;125)" target="vnv_2:T3DRES" />
+   </plot2d>
+   <plot2d xref="img_petit/coupver7" type="v-section" config="oneofall" time="[-1]" size="(12;7)"  set="title('3D coupling detadx*grav')" >
+      <layer vars="PRIVE 2 :map"  extract="(0;125)(785;125)" target="vnv_2:T3DRES" />
+   </plot2d>
+
+</validation>

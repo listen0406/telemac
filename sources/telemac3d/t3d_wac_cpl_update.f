@@ -13,7 +13,10 @@
         USE DECLARATIONS_TOMAWAC, ONLY : CPL_WAC_DATA
         USE DECLARATIONS_TELEMAC3D, ONLY : PERCOU_WAC,
      &      U2D, V2D, H, DIRMOY, HM0, TPR5, ORBVEL, FXH, FYH, T2_01,
-     &      T2_02, DT, AT
+     &      T2_02, DT, AT, NPLAN, MESH3D, WIPDX, WIPDY,
+     &      USTOKES, VSTOKES, WST1, WIP, FDX, FDY, FBX, FBY, CFWC, FDK
+        USE DECLARATIONS_TELEMAC, ONLY : COUPLING
+        USE BIEF
         IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -41,5 +44,25 @@
         ELSE
           CPL_WAC_DATA%AT_TEL = AT-DT
         ENDIF
+
+        IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+          CPL_WAC_DATA%COUPL3D = .TRUE.
+          CPL_WAC_DATA%WIPDXW => WIPDX
+          CPL_WAC_DATA%WIPDYW => WIPDY
+          CPL_WAC_DATA%USTW => USTOKES
+          CPL_WAC_DATA%VSTW => VSTOKES
+          CPL_WAC_DATA%WSTW => WST1
+          CPL_WAC_DATA%ZTELW => MESH3D%Z
+          CPL_WAC_DATA%NZW = NPLAN
+          CPL_WAC_DATA%WIPW => WIP
+          CPL_WAC_DATA%FDXW => FDX
+          CPL_WAC_DATA%FDYW => FDY
+          CPL_WAC_DATA%FBXW => FBX
+          CPL_WAC_DATA%FBYW => FBY
+          CPL_WAC_DATA%CFWCW => CFWC
+          CPL_WAC_DATA%FDKW => FDK
+        ELSE
+          CPL_WAC_DATA%COUPL3D = .FALSE.
+        ENDIF 
 !
       END SUBROUTINE

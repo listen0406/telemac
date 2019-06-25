@@ -1,0 +1,113 @@
+/DEBUGGER =1
+/----------------------------------------------------------------------
+/
+/           FICHIER DE DECLARATION DES MOTS CLES DU CODE
+/
+/                            TELEMAC
+/----------------------------------------------------------------------
+/                    ENVIRONNEMENT INFORMATIQUE
+/----------------------------------------------------------------------
+/
+COUPLING WITH : 'TOMAWACT3D'
+WAVE DRIVEN CURRENTS = OUI
+TOMAWAC STEERING FILE : './tom_adiab.cas'
+COUPLING PERIOD FOR TOMAWAC:10
+
+FORTRAN FILE = Fortran_user
+
+BOUNDARY CONDITIONS FILE = './t3d_bc.cli'
+/ lecture fond + maillage
+
+GEOMETRY FILE               = './geo.slf'
+BOTTOM TOPOGRAPHY FILE = './Batadiab3.csv'
+
+3D RESULT FILE  : res3_gro_adiab.slf
+2D RESULT FILE  : res2_gro_adiab.slf
+NUMBER OF PRIVATE ARRAYS=3
+/----------------------------------------------------------------------
+/                         OPTIONS GENERALES
+/----------------------------------------------------------------------
+/  PRISE EN COMPTE DES TERMES DE FORCAGES DE  TOMAWAC
+/----------------------------------------------------------------------
+
+/NUMERO DE L'ENREGISTREMENT DANS LE FICHIER DE HOULE =  5
+/----------------------------------------------------------------------
+/
+TIDAL FLATS				: OUI
+TITLE = 'adiabatic'
+
+/    OUTPUT
+/--------------------------------------------------------
+VARIABLES FOR 2D GRAPHIC PRINTOUTS : U,V,H,S
+VARIABLES FOR 3D GRAPHIC PRINTOUTS =
+Z,U,V,W,US,VS,WS,P1,P2,P3
+MASS-BALANCE 						  : OUI
+INFORMATION ABOUT MASS-BALANCE FOR EACH LISTING PRINTOUT : OUI
+
+GRAPHIC PRINTOUT PERIOD = 100
+LISTING PRINTOUT PERIOD = 10
+
+TIME STEP           = 0.5
+NUMBER OF TIME STEPS = 20000
+
+NUMBER OF HORIZONTAL LEVELS = 10
+MESH TRANSFORMATION : 1
+
+
+/DEBITS IMPOSES = -16.32;0.0
+/COTES IMPOSEES = 0.0;0.0
+/VITESSES IMPOSEES=0.017;-0.017
+/COTE INITIALE= 0.0
+INITIAL CONDITIONS = 'ZERO ELEVATION'
+/CONTINUITY CORRECTION : YES
+
+
+/    PROPAGATION
+/--------------------------------------------------
+/ETAPE DE PROPAGATION : 	OUI
+/--------------------------------------------------
+/     TERMES SOURCES
+/--------------------------------------------------
+LAW OF FRICTION ON LATERAL BOUNDARIES = 0
+LAW OF BOTTOM FRICTION = 0
+FRICTION COEFFICIENT FOR THE BOTTOM =0
+
+COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES = 0.d0
+
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES = 0.d0
+
+/--------------------------------------------------
+/     CONVECTION-DIFFUSION
+/--------------------------------------------------
+NON-HYDROSTATIC VERSION = NON
+
+SCHEME FOR ADVECTION OF VELOCITIES = 1
+SCHEME FOR DIFFUSION OF VELOCITIES = 0
+
+/PRECISION POUR LA DIFFUSION DES VITESSES            : 1.E-5
+/PRECONDITIONNEMENT POUR LA DIFFUSION DES VITESSES   : 2
+/MAXIMUM D'ITERATIONS POUR LA DIFFUSION DES VITESSES : 200
+FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+/---------------------------------------------------------------------/
+/     PROPAGATION                                                     /
+/---------------------------------------------------------------------/
+/
+MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION : 200
+ACCURACY FOR PROPAGATION             : 1.E-8
+IMPLICITATION FOR DEPTH             : 0.55
+IMPLICITATION FOR VELOCITIES           : 1.
+SOLVER FOR PROPAGATION : 7
+
+/MAXIMUM D'ITERATIONS POUR LA PROPAGATION  : 200
+/PRECISION POUR LA PROPAGATION             : 1.E-5
+/IMPLICITATION POUR LA HAUTEUR             : 0.55
+/IMPLICITATION POUR LES VITESSES           : 1.
+
+/SOLVEUR POUR LA PROPAGATION : 7
+/PRECONDITIONNEMENT POUR LA PROPAGATION : 2
+/STOCKAGE DES MATRICES : 3
+
+
+/PROCESSEURS PARALLELES : 8
+/&ETA
+&FIN

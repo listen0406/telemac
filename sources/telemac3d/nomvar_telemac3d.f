@@ -109,6 +109,9 @@
       TEXT3(26) = 'PRIVE 2         ?               '
       TEXT3(27) = 'PRIVE 3         ?               '
       TEXT3(28) = 'PRIVE 4         ?               '
+      TEXT3(29) = 'USTOKES         M/S             '
+      TEXT3(30) = 'VSTOKES         M/S             '
+      TEXT3(31) = 'WSTOKES         M/S             '
 !
 ! TEXTPR IS USED FOR READING PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -143,6 +146,9 @@
       TEXTP3(26) = 'PRIVE 2         ?               '
       TEXTP3(27) = 'PRIVE 3         ?               '
       TEXTP3(28) = 'PRIVE 4         ?               '
+      TEXTP3(29) = 'USTOKES         M/S             '
+      TEXTP3(30) = 'VSTOKES         M/S             '
+      TEXTP3(31) = 'WSTOKES         M/S             '
 !
 !-----------------------------------------------------------------------
 !
@@ -178,6 +184,9 @@
       TEXT3(26) = 'PRIVE 2         ?               '
       TEXT3(27) = 'PRIVE 3         ?               '
       TEXT3(28) = 'PRIVE 4         ?               '
+      TEXT3(29) = 'USTOKES         M/S             '
+      TEXT3(30) = 'VSTOKES         M/S             '
+      TEXT3(31) = 'WSTOKES         M/S             '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -211,6 +220,9 @@
       TEXTP3(26) = 'PRIVE 2         ?               '
       TEXTP3(27) = 'PRIVE 3         ?               '
       TEXTP3(28) = 'PRIVE 4         ?               '
+      TEXTP3(29) = 'USTOKES         M/S             '
+      TEXTP3(30) = 'VSTOKES         M/S             '
+      TEXTP3(31) = 'WSTOKES         M/S             '
 !
       ENDIF
 !
@@ -279,6 +291,9 @@
       MNEMO(26)  = 'P2      '
       MNEMO(27)  = 'P3      '
       MNEMO(28)  = 'P4      '
+      MNEMO(29)  = 'US      '
+      MNEMO(30)  = 'VS      '
+      MNEMO(31)  = 'WS      '
 !
 !     MNEMO FOR TRACERS IS DONE ABOVE
 !

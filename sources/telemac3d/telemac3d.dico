@@ -803,7 +803,10 @@ CHOIX =
 'P1="variable privee 1"';
 'P2="variable privee 2"';
 'P3="variable privee 3"';
-'P4="variable privee 4"'
+'P4="variable privee 4"';
+'US="vitesse de Stokes suivant l axe des x (m/s)"';
+'VS="vitesse de Stokes suivant l axe des y (m/s)"';
+'WS="vitesse de Stokes suivant l axe des z (m/s)"'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
 'V="velocity along y axis (m/s)"';
@@ -828,7 +831,10 @@ CHOIX1 =
 'P1="private variable 1"';
 'P2="private variable 2"';
 'P3="private variable 3"';
-'P4="private variable 4"'
+'P4="private variable 4"';
+'US="Stokes velocity along x axis (m/s)"';
+'VS="Stokes velocity along y axis (m/s)"';
+'WS="Stokes velocity along z axis (m/s)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -867,7 +873,10 @@ melange ;
 \item P1  : variable privee 1 ;
 \item P2  : variable privee 2 ;
 \item P3  : variable privee 3 ;
-\item P4  : variable privee 4.
+\item P4  : variable privee 4 ;
+\item US  : vitesse de Stokes suivant l''axe des $x$ (m/s) ;
+\item VS  : vitesse de Stokes suivant l''axe des $y$ (m/s) ;
+\item WS  : vitesse de Stokes suivant l''axe des $z$ (m/s) .
 \end{itemize}'
 AIDE1 =
 'Names of variables to be written in the
@@ -893,7 +902,10 @@ AIDE1 =
 \item P1 : private variable 1,
 \item P2 : private variable 2,
 \item P3 : private variable 3,
-\item P4 : private variable 4.
+\item P4 : private variable 4,
+\item US : Stokes velocity along $x$ axis (m/s),
+\item VS : Stokes velocity along $y$ axis (m/s),
+\item WS : Stokes velocity along $z$ axis (m/s).
 \end{itemize}'
 /
 NOM = 'VARIABLES POUR LES SORTIES GRAPHIQUES 2D'
@@ -8851,6 +8863,7 @@ CHOIX =
 'RIEN';
 'SISYPHE';
 'TOMAWAC';
+'TOMAWACT3D';
 'WAQTEL';
 'DELWAQ';
 'GAIA'
@@ -8858,6 +8871,7 @@ CHOIX1 =
 'NOTHING';
 'SISYPHE';
 'TOMAWAC';
+'TOMAWACT3D';
 'WAQTEL';
 'DELWAQ';
 'GAIA'
@@ -8870,20 +8884,26 @@ AIDE =
 'Liste des codes avec lesquels on couple TELEMAC-3D :
 \begin{itemize}
 \item \sisyphe : couplage interne avec \sisyphe ;
-\item \tomawac : couplage interne avec \tomawac ;
-\item WAQTEL : couplage interne avec WAQTEL ;
+\item \tomawac : couplage interne avec \tomawac les forces
+induites par les vagues sont constantes sur la hauteur ;
+\item TOMAWACT3D : couplage interne avec \tomawac les forces
+induites par les vagues sont 3D ;
+\item \waqtel : couplage interne avec \waqtel ;
 \item DELWAQ : sortie de fichiers de resultats pour Delwaq ;
-\item GAIA : couplage interne avec \gaia.
+\item \gaia : couplage interne avec \gaia.
 \end{itemize}'
 AIDE1 =
 'List of codes to be coupled with TELEMAC-3D:
 \begin{itemize}
 \item \sisyphe: internal coupling with \sisyphe,
-\item \tomawac: internal coupling with \tomawac,
-\item WAQTEL: internal coupling with WAQTEL,
+\item \tomawac: internal coupling with \tomawac, forces are constant
+along the depth,
+\item TOMAWACT3D: internal coupling with \tomawac, forces are 3D, 
+\item \waqtel: internal coupling with \waqtel,
 \item DELWAQ: will yield results file for DELWAQ,
-\item GAIA: internal coupling with \gaia.
+\item \gaia: internal coupling with \gaia.
 \end{itemize}'
+
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 9.1-SISYPHE
@@ -8970,6 +8990,29 @@ Par defaut, il est couple a chaque pas de temps.'
 AIDE1 =
 'Sets the coupling period with the \tomawac module, in number
 of time steps. By default, it is coupled at every time step.'
+
+NOM = 'FROTTEMENT SUR LE FOND DU AUX VAGUES'
+NOM1 = 'BOTTOM FRICTION DUE TO WAVES'
+TYPE = LOGICAL
+INDEX = 69
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'BOT\_MOMENT'
+RUBRIQUE =
+'COUPLAGE';'TOMAWAC';''
+RUBRIQUE1 =
+'COUPLING';'TOMAWAC';''
+NIVEAU = 0
+AIDE =
+'Permet de prendre en compte les efforts dus aux vagues sur
+le fond dans le cas du couplage 3D. Ceci necessite d avoir
+un maillage fin au voisinage du fond pour etre suffisamment precis.'
+AIDE1 =
+'Allows to take into account the momentum lost by waves due to
+bottom friction. You need a fine mesh around the bottom to
+be precise.'
+
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 9.3-WAQTEL

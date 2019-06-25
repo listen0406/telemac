@@ -819,6 +819,19 @@
       CPL_WAC_DATA%U_TEL => SZF
       CPL_WAC_DATA%V_TEL => SZF
       CPL_WAC_DATA%H_TEL => SZF
+      CPL_WAC_DATA%WIPDXW => SZF
+      CPL_WAC_DATA%WIPDYW => SZF
+      CPL_WAC_DATA%USTW => SZF
+      CPL_WAC_DATA%VSTW => SZF
+      CPL_WAC_DATA%ZTELW => SZF
+      CPL_WAC_DATA%WSTW => SZF
+      CPL_WAC_DATA%WIPW => SZF
+      CPL_WAC_DATA%FDXW => SZF
+      CPL_WAC_DATA%FDYW => SZF
+      CPL_WAC_DATA%FBXW => SZF
+      CPL_WAC_DATA%FBYW => SZF
+      CPL_WAC_DATA%CFWCW => SZF
+      CPL_WAC_DATA%FDKW => SZF
 !
 !***********************************************************************
 !

@@ -1,0 +1,120 @@
+/DEBUGGER = 1
+/--------------------------------------------------------------------/
+/     FICHIERS3D
+/--------------------------------------------------------------------/
+
+
+/FICHIER FORTRAN = './wacfortnovo.f'
+FORTRAN FILE = Fortran_user
+
+STEERING FILE = './tom_adiab.cas'
+GEOMETRY FILE = './geo.slf'
+BOUNDARY CONDITIONS FILE = './tom_bc.cli'
+BOTTOM TOPOGRAPHY FILE = './Batadiab3.csv'
+BOUNDARY CONDITION BEFORE TIME STEP=OUI
+/
+2D RESULTS FILE = 'tom_adiab.slf'
+/--------------------------------------------------------------------/
+/ DIVERS ENTREES-SORTIES
+/--------------------------------------------------------------------/
+TITLE = 'AD'
+PERIOD FOR GRAPHIC PRINTOUTS = 100
+VARIABLES FOR 2D GRAPHIC PRINTOUTS =
+HM0,FM01,DMOY,SXX,SXY,SYY,WD,ZF,UX,UY,M0,TMOY,FPD
+PERIOD FOR LISTING PRINTOUTS = 10
+/--------------------------------------------------------------------/
+/ DISCRETISATION DU SPECTRE DIRECTIONNEL
+/--------------------------------------------------------------------/
+/p q=1.1
+MINIMAL FREQUENCY = 0.157119
+/FREQUENCE MINIMALE = 0.157719
+/p q=1.5
+/FREQUENCE MINIMALE =0.0848
+/p q=1.8
+/FREQUENCE MINIMALE = 0.0589
+/p q=2
+/FREQUENCE MINIMALE = 0.04771
+/p q=2.4
+/FREQUENCE MINIMALE = 0.033132
+/p q=3
+/FREQUENCE MINIMALE = 0.0212
+FREQUENTIAL RATIO = 1.1
+NUMBER OF FREQUENCIES = 5
+NUMBER OF DIRECTIONS = 24
+/ DISCRETISATION TEMPORELLE
+/--------------------------------------------------------------------/
+TIME STEP =5
+NUMBER OF TIME STEP =2000
+/atinge estacionariedade mais ao menos 70seg
+/--------------------------------------------------------------------/
+/ CONDITIONS AUX LIMITES
+/--------------------------------------------------------------------/
+
+LIMIT SPECTRUM MODIFIED BY USER = OUI
+/TYPE DE SPECTRE DIRECTIONNEL AUX LIMITES = 6
+/-------------- Caracteristiques de la houle au large (a modifier) :
+BOUNDARY SIGNIFICANT WAVE HEIGHT =1.02
+BOUNDARY PEAK FREQUENCY = 0.19084
+BOUNDARY MAIN DIRECTION 1 = 90.
+/--- ----------
+BOUNDARY PEAK FACTOR =3.3
+BOUNDARY ANGULAR DISTRIBUTION FUNCTION = 3
+/FACTEUR DE PONDERATION POUR FRA AUX LIMITES = 1.0
+BOUNDARY DIRECTIONAL SPREAD 1 = 20
+/--------------------------------------------------------------------/
+/ CONDITIONS INITIALES
+/--------------------------------------------------------------------/
+INITIAL STILL WATER LEVEL = 0
+TYPE OF INITIAL DIRECTIONAL SPECTRUM = 6
+INITIAL SIGNIFICANT WAVE HEIGHT = 1.02
+INITIAL PEAK FREQUENCY = 0.19084
+INITIAL PEAK FACTOR =3.3
+INITIAL ANGULAR DISTRIBUTION FUNCTION = 3
+INITIAL MAIN DIRECTION 1 = 90.
+INITIAL DIRECTIONAL SPREAD 1 =20
+
+/ OPTIONS DU CALCUL
+/--------------------------------------------------------------------/
+INFINITE DEPTH = NON
+
+
+/--------------------------------------------------------------------/
+/ TERMES SOURCES ET PUITS D ENERGIE
+/--------------------------------------------------------------------/
+CONSIDERATION OF SOURCE TERMS = NON
+/- - - - - - - - - - - - - - - - - - - -
+/ Terme-source de generation par le vent
+/- - - - - - - - - - - - - - - - - - - -
+CONSIDERATION OF A WIND = NON
+/- - - - - - - - - - - - - - - - - - - -
+/ Terme-puits de frottement sur le fond
+/- - - - - - - - - - - - - - - - - - - -
+/DISSIPATION PAR FROTTEMENT SUR LE FOND = 0
+/COEFFICIENT DE FROTTEMENT SUR LE FOND = 0.038
+/- - - - - - - - - - - - - - - - - - - - - - - - - - -
+/ Terme-puits de deferlement en faible profondeur d'eau
+/- - - - - - - - - - - - - - - - - - - - - - - - - - -
+/the non linear tranfers are described by the Hasselman formulation (it is the only one in the code)
+
+/TRANSFERTS NON-LINEAIRES INTER-FREQUENCES = 1
+
+/we have as a choice between LTA and SPB models. We are going to try LTA
+/TRANSFERTS ENTRE TRIPLETS DE FREQUENCES = 0
+
+/TRIADS 1 (LTA) CONSTANTE ALPHA = 0.5
+/TRIADS 1 (LTA) CONSTANTE RFMLTA = 2.5
+
+/the only formulation implemented is from komen
+/DISSIPATION PAR MOUTONNEMENT=0
+/COEFFICIENT DE DISSIPATION PAR MOUTONNEMENT=4.5
+/COEFFICIENT DE PONDERATION POUR LE MOUTONNEMENT=4.5
+
+
+/DISSIPATION PAR DEFERLEMENT = 0
+/DEFERLEMENT 2 (TG) FONCTION DE PONDERATION = 2
+/DEFERLEMENT 2 (TG) CHOIX FREQUENCE CARACTERISTIQUE = 5
+/DEFERLEMENT 2 (TG) CONSTANTE B = 1.0
+/DEFERLEMENT 2 (TG) CONSTANTE GAMMA = 0.42
+/
+/PRISE EN COMPTE D'UN COURANT STATIONNAIRE = OUI
+&FIN
