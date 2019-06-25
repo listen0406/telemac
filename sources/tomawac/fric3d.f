@@ -258,7 +258,7 @@
             IF (LUMES.GT.0) WRITE(LUMES,2000) KONVER,ITER,FC,FW
  2000       FORMAT(
      &     'CONVERGENCE ',I1,' APRES',I5,' ITERATIONS   =>  FC =',
-     &     E10.4,'  ET FW =',E10.4)
+     &     E11.4,'  ET FW =',E11.4)
           ENDIF
         ENDDO
       ENDDO
