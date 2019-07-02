@@ -2,13 +2,13 @@ Trunk
 ===========================
 
 TOMAWAC : The components of the stokes drift, the wave enhanced mixing,
-the wave dissipation due to bottom friction, the surface stress due to depth induced wave breaking,
-the modified friction coefficient due to waves are now calculated in repectively, 
-uvstokes, fdissk, fbott3d, fdiss3d and fric3d subroutines.
+the wave dissipation due to bottom friction and wave breaking,
+the modified friction coefficient due to waves are now calculated in respectively, 
+uvstokes, fdissk, fbott3d, fdiss3d and fric3d subroutines. This calculation allow to
+have a full coupling with telemac3d through a vortex force formalism : COUPLING WITH TOMAWACT3D
 
-TOMAWAC : 2 new tests case have been added to test this new functionnality :
+TOMAWAC : A new tests case has been added to test this new functionnality :
           - 3Dcoupling
-	  - Adiabatic
 
 TELEMAC3D : - The variables calculated by tomawac are taken into account for a real 3D coupling. 
             - 3 new output graphic variables are avalaible US, VS, WS the thress components of stokes velocity.
