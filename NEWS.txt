@@ -11,7 +11,7 @@ TOMAWAC : 2 new tests case have been added to test this new functionnality :
 	  - Adiabatic
 
 TELEMAC3D : - The variables calculated by tomawac are taken into account for a real 3D coupling. 
-            - 3 nex output graphic variables are avalaible US, VS, WS the thress components of stokes velocity.
+            - 3 new output graphic variables are avalaible US, VS, WS the thress components of stokes velocity.
 	    - One new keyword BOTTOM FRICTION DUE TO WAVES, it allows to take into account the momentum lost by waves due to bottom friction.
 
 
