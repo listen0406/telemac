@@ -85,6 +85,21 @@ def mask_triangles(tri, data, relation='leq', threshold=0.001):
             raise ValueError("Unknown relation, try 'leq', 'geq' or other")
     return out
 
+def rotate(x, y, angle=0., center=[0., 0.]):
+    """
+    Clockwise rotation of a field (x,y)
+
+    @param x (list) list of x-coordonate of the vectors
+    @param y (list) list of y-coordonate of the vectors
+    @param angle (float) angle of clockwise rotation in degree
+    @param center (list) (default=[0., 0.]) center of rotation
+    """
+    rot00 = np.cos(np.pi*angle/180.)
+    rot01 = np.sin(np.pi*angle/180.)
+    xnew = rot00*(x - center[0]) + rot01*(y - center[1])
+    ynew =-rot01*(x - center[0]) + rot00*(y - center[1])
+    return xnew + center[0], ynew + center[1]
+
 def plot2d_annotate_bnd(axe, tri, bnd_info,
                         colors=None, **kwargs):
     """
