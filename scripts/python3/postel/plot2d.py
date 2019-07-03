@@ -46,26 +46,7 @@ def set_extrema(data, vmin, vmax):
         vmax = np.max(data)
     return vmin, vmax
 
-def mask_triangles(tri, data, threshold=0.001):
-    """
-    Defines a boolean mask to mask triangles
-    when data on triangles is < threshold
-
-    @param tri (matplotlib.tri.Triangulation) triangular mesh
-    @param data (numpy.array) scalar data used for masking
-    @param threshold (float) threshold used for masking
-    """
-    out = []
-    for points in tri.triangles:
-        i, j, k = points
-        data_tri = (data[i] + data[j] + data[k])/3.
-        if data_tri < threshold:
-            out.append(True)
-        else:
-            out.append(False)
-    return out
-
-def mask_triangles_new(tri, data, relation='leq', threshold=0.001):
+def mask_triangles(tri, data, relation='leq', threshold=0.001):
     """
     Defines a boolean mask to mask triangles
     when data on triangles is < threshold
