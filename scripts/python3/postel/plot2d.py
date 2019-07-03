@@ -65,6 +65,45 @@ def mask_triangles(tri, data, threshold=0.001):
             out.append(False)
     return out
 
+def mask_triangles_new(tri, data, relation='leq', threshold=0.001):
+    """
+    Defines a boolean mask to mask triangles
+    when data on triangles is < threshold
+
+    @param tri (matplotlib.tri.Triangulation) triangular mesh
+    @param data (numpy.array) scalar data used for masking
+    @param threshold (float) threshold used for masking
+    @param relation (str) how the masking is done relatively to the threshold,
+    can be 'leq' (=<), 'geq' (=>), 'neq' (!=) or 'eq' (==), (default 'leq')
+    """
+    out = []
+    for points in tri.triangles:
+        i, j, k = points
+        data_tri = (data[i] + data[j] + data[k])/3.
+        if relation == 'geq':
+            if data_tri >= threshold:
+                out.append(True)
+            else:
+                out.append(False)
+        elif relation == 'leq':
+            if data_tri <= threshold:
+                out.append(True)
+            else:
+                out.append(False)
+        elif relation == 'eq':
+            if data_tri == threshold:
+                out.append(True)
+            else:
+                out.append(False)
+        elif relation == 'neq':
+            if data_tri != threshold:
+                out.append(True)
+            else:
+                out.append(False)
+        else:
+            raise ValueError("Unknown relation, try 'leq', 'geq' or other")
+    return out
+
 def plot2d_annotate_bnd(axe, tri, bnd_info,
                         colors=None, **kwargs):
     """
