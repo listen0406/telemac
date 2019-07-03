@@ -611,8 +611,12 @@
               UBORL%R(IJK) = -XNEBOR2%R(K)*US2D%R(IPOIN2)
               VBORL%R(IJK) = -YNEBOR2%R(K)*VS2D%R(IPOIN2)      
             ENDDO
-            HBOR%R(K) = -WIP%R(NBOR2%I(K))/GRAV+SL3(ICOT,AT,N,INFOGR)
-     &                  -ZF%R(NBOR2%I(K))
+            IF (NCOTE.NE.0) THEN
+              HBOR%R(K) = -WIP%R(NBOR2%I(K))/GRAV+SL3(ICOT,AT,N,INFOGR)
+     &             -ZF%R(NBOR2%I(K))
+            ELSE
+              HBOR%R(K) = -WIP%R(NBOR2%I(K))/GRAV-ZF%R(NBOR2%I(K))
+            ENDIF
           ENDIF
         ENDDO
 !       MOMENTUM LOST BY WAVES DUE TO BREAKING IS ADDED
