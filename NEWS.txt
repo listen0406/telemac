@@ -1,16 +1,36 @@
 Trunk
 ===========================
+GAIA : introduction of this new module, that aims at replacing both SISYPHE and SEDI3D.
+  The goal is to have:
+    - one sediment module only, instead of 2
+    - one bed model for 2D and 3D, without limitations on the number of classes of
+      sand and mud
+    - the suspension fluxes computed in TELEMAC2D or TELEMAC3D depending on the
+      dimension (resolution of a tracer equation)
+    - all the sediment evolutions written in terms of mass (instead of volume)
+    - no more standalone option for the 2D hydrodynamics inside the sediment module
+  In this first version of GAIA, the major developments were:
+    - to write the 2D/3D bed model based on the sediment fluxes writtent in
+      terms of mass
+    - to use that bed model and in 2D and 3D
+    - to make it compatible with wave effects when coupling with waves
+    - to implement the suspension in 2D inside TELEMAC2D, and modify it in 3D to
+      comply with GAIA
+    - to introduce the coupling between NESTOR and GAIA
+  At this stage, SISYPHE and SEDI3D can still be used in the system, but we advise the users
+  to switch and start using GAIA as soon as possible. Indeed, the plan is to remove SISYPHE
+  and SEDI3D from TELEMAC after one year of transition with GAIA.
 
 TOMAWAC : The components of the stokes drift, the wave enhanced mixing,
 the wave dissipation due to bottom friction and wave breaking,
-the modified friction coefficient due to waves are now calculated in respectively, 
+the modified friction coefficient due to waves are now calculated in respectively,
 uvstokes, fdissk, fbott3d, fdiss3d and fric3d subroutines. This calculation allow to
 have a full coupling with telemac3d through a vortex force formalism : COUPLING WITH TOMAWACT3D
 
 TOMAWAC : A new tests case has been added to test this new functionnality :
           - 3Dcoupling
 
-TELEMAC3D : - The variables calculated by tomawac are taken into account for a real 3D coupling. 
+TELEMAC3D : - The variables calculated by tomawac are taken into account for a real 3D coupling.
             - 3 new output graphic variables are avalaible US, VS, WS the thress components of stokes velocity.
 	    - One new keyword BOTTOM FRICTION DUE TO WAVES, it allows to take into account the momentum lost by waves due to bottom friction.
 
