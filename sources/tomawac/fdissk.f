@@ -15,7 +15,7 @@
 !| ZTEL           |-->| ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,DFREQ,DEPTH,BETA
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,DFREQ,DEPTH,BETABR
       USE INTERFACE_TOMAWAC, EX_FDISSK => FDISSK
           
       IMPLICIT NONE
@@ -76,7 +76,7 @@
                 FDK(IP,INZ)=FDK(IP,INZ)+(0.03D0
      & *(1.D0-TANH(SQRT(2.D0)/(1.2D0*HSMJT(IP))
      & *((DEPTH(IP))-ZTEL(IP,INZ)))**2.D0)/FZNORM(IP)
-     & *DEPTH(IP)*HSMJT(IP)/SQRT(2.D0)*(FS(IP,JP,JF)*ABS(BETA(IP))
+     & *DEPTH(IP)*HSMJT(IP)/SQRT(2.D0)*(FS(IP,JP,JF)*ABS(BETABR(IP))
      & *GRAVIT)**(1./3.))*AUX1
               ENDDO
             ENDIF

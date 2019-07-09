@@ -12,8 +12,8 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY: FREQ, DFREQ, SINTET, COSTET, BETA,
-     &                                 DEUPI 
+      USE DECLARATIONS_TOMAWAC, ONLY: FREQ, DFREQ, SINTET, COSTET, 
+     &                                BETABR, DEUPI 
       USE INTERFACE_TOMAWAC, EX_FDISS3D => FDISS3D
     
       IMPLICIT NONE
@@ -44,9 +44,9 @@
         DO JP=1,NPLAN
           DO IP=1,NPOIN2
             FDX(IP)=FDX(IP)+((XK(IP,JF)/SIGMA)*SINTET(JP)
-     & *BETA(IP)*FS(IP,JP,JF))*AUX1
+     & *BETABR(IP)*FS(IP,JP,JF))*AUX1
             FDY(IP)=FDY(IP)+((XK(IP,JF)/SIGMA)*COSTET(JP)
-     & *BETA(IP)*FS(IP,JP,JF))*AUX1
+     & *BETABR(IP)*FS(IP,JP,JF))*AUX1
           ENDDO
         ENDDO
       ENDDO

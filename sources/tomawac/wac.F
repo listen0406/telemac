@@ -114,16 +114,6 @@
       CALL AD_TOMAWAC_BEGIN
       CALL AD_TOMAWAC_INITIALISATION_BEGIN
 #endif
-!
-!-----------------------------------------------------------------------
-!
-!     QINDI_WAC ALLOCATED ONLY AT FIRST CALL
-!
-!      IF(.NOT.DEJA_WAC) THEN
-!        ALLOCATE(QINDI_WAC(NPLAN))
-!        DEJA_WAC=.TRUE.
-!      ENDIF
-!
 !=====C
 !  1  C INITIALISATIONS DES VARIABLES LOCALES
 !=====C======================================
@@ -483,10 +473,10 @@
      &       NPOIN2, NPLAN, NF)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
 !     DISSIPATION DUE DEPTH-INDUCED WAVE BREAKING
-          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FDISS3D2'
+          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FDISS3D'
           CALL FDISS3D ( CPL_WAC_DATA%FDXW%R, CPL_WAC_DATA%FDYW%R,  
      &         NPOIN2, XK, NPLAN, F, NF)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FDISS3D2'
+          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FDISS3D'
 
 !       DISSIPATION DUE TO BOTTOM FRICTION
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FBOTT3D'
@@ -588,7 +578,6 @@
 !------------------------------------------------------------------
 !
       ENDDO                     ! LT_WAC
-      ! CALL TO UVSTOKES AND WIPJ AND ....  SHOULD BE DONE HERE 
 !
 !Fin COUPLAGE : fin du cycle IF(PART.NE.0)
       ENDIF
@@ -622,10 +611,14 @@
 !
 !       VALIDATION DES RESULTATS SUR LE FICHIER DE REFERENCES
 !
-        IF(VALID) CALL BIEF_VALIDA(BST1,  TEXTE,  LUREF, FMTREF,
+        IF(VALID) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_VALIDA'
+          CALL BIEF_VALIDA(BST1,  TEXTE,  LUREF, FMTREF,
      &                     VARSOR, TEXTE, LURES, FMTRES,
      &                     MAXVAR,NPOIN2,   NIT,    NIT,ALIRE)
-!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_VALIDA'
+        ENDIF
+!     
       ENDIF
 !
 !------------------------------------------------------------------

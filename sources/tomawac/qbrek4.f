@@ -52,7 +52,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT, DEPTH,
-     &                BETA
+     &                BETABR
       USE INTERFACE_TOMAWAC, EX_QBREK4 => QBREK4
       IMPLICIT NONE
 !
@@ -71,7 +71,7 @@
 !
       COEF   = -SQRT(GRAVIT)*BETAIH
 !
-!.....COMPUTES THE LINEAR COEFFICIENT BETA : QBREK4 = BETA * F
+!.....COMPUTES THE LINEAR COEFFICIENT BETABR : QBREK4 = BETABR * F
 !     """""""""""""""""""""""""""""""""""""""""""""""""""""""
       DO IP = 1,NPOIN2
         CALL WNSCOU( XKCAR, FCAR(IP), DEPTH(IP) )
@@ -83,12 +83,12 @@
           GG1 = DEUKD/SINH(DEUKD)
           GG2 = 0.5D0*(1.D0+GG1)
         ENDIF
-        BETA(IP) = COEF/DEPTH(IP)**1.5*SQRT(VARIAN(IP)*GG1)
+        BETABR(IP) = COEF/DEPTH(IP)**1.5*SQRT(VARIAN(IP)*GG1)
      &               *SQRT(MAX(0.D0,GG2*VARIAN(IP)
      &               /(DEPTH(IP)*DEPTH(IP))-EM2SIH))
         DO IFF = 1,NF
           DO JP = 1,NPLAN
-            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
+            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETABR(IP)*F(IP,JP,IFF)
           ENDDO                 ! JP
         ENDDO                   ! IFF
       ENDDO                     ! IP

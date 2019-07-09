@@ -103,25 +103,14 @@
      & STRA32, STRA33, STRA34, STRA35, STRA36, STRA37, STRA38, STRA39,
      & STAUWA, SUSOLD, STWOLD, SZ0OLD, FORCEX, FORCEY, CONTXX, CONTXY,
      & CONTYY, PFREA5, PFREA8, SCDRA2, SVIFON, SPOWER, SPTMOY, SPTM01,
-     & SPTM02, SPPTPD, PPREA5, PPREA8, SPRIVE, SIBOR ,
-     & SLIFBR, SLIQ, SELT, SETA, SFRE, SIAGNL, SITR11, SITR12,
-     & SITR13, SITR01, SITR31,SITR32, SITR33, SBETA,SISUB, SAMORP
+     & SPTM02, SPPTPD, PPREA5, PPREA8, SPRIVE, SIBOR , SLIFBR, SLIQ, 
+     & SELT,   SETA,   SFRE,   SIAGNL, SITR11, SITR12, SITR13, SITR01, 
+     & SITR31, SITR32, SITR33, SBETBR, SBETMO, SBETWI, SISUB, SAMORP
 
-!MARIA
-      TYPE (BIEF_OBJ), TARGET ::STRA67,STRA68,STRA69,STRA70,STRA71,
-     &     STRA72,STRA73, STRA74, STRA75, STRA76, STRA77,STRA78,SITR03
-      DOUBLE PRECISION, DIMENSION(:) ,POINTER ::TRA67, TRA68, TRA69,
-     & TRA70,TRA71,TRA72,TRA73, TRA74,TRA75,TRA76,TRA77, TRA78
 !     DU vieux
-      TYPE (BIEF_OBJ), TARGET :: STRA02,SSHP2,SSHP3,SCX,SCY,SXRELC,
-     & SYRELC,SXRELM,SYRELM,SXRELV,SYRELV,SW1,SELI, SKELGL,SITRB1,SKNI,
-     & SKNOGL,ST5,ST6,ST7,STRA15,STRA16,STRAB1
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  CX,CY
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SHP1,SHP2,SHP3
-      INTEGER, DIMENSION(:), POINTER :: ITRB1,ITR03,KNOGL,KNI,ELI, KELGL
-      INTEGER NPOIN2_G,NPOIN3_G
-      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T5,T6,T7,TRA02,TRAB1,
-     & W1,XRELC, XRELM, XRELV, YRELC,YRELM, YRELV
+      TYPE (BIEF_OBJ), TARGET :: SXRELC, SYRELC, SXRELV, SYRELV 
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: XRELC, XRELV, YRELC,
+     & YRELV
 !     FIN DU vieux
 
 !     BLOCK OF BIEF_OBJ STRUCTURES
@@ -863,17 +852,6 @@
 !> @brief
 ! nom des variables
       CHARACTER(LEN=32) TEXTE(MAXVAR)
-!> @brief
-! nom des variables du calcul precedent
-      CHARACTER(LEN=32) TEXTPR(MAXVAR)
-!     7 VARIABLES HAVE BEEN USED FOR VALIDATION
-!          SIGNIFICANT WAVE HEIGHT    HM0       ( 2)
-!          MEAN DIRECTION             DMOY      ( 3)
-!          DIRECTIONAL SPREADING      SPD       ( 4)
-!          DRIVING FORCE ALONG X      FX        (11)
-!          DRIVING FORCE ALONG Y      FY        (12)
-!          MEAN FREQUENCY FM-10       FMOY      (18)
-!          MEAN FREQUENCY FM01        FM01      (19)
 !
       INTEGER :: ALIRE(MAXVAR)
 !      DATA ALIRE /
@@ -915,167 +893,171 @@
       INTEGER, POINTER:: NPTFR
 !> @brief NUMBER OF POINTS IN THE 2D MESH
 ! nombre de points du maillage 2d
-      INTEGER, POINTER:: NPOIN2
+      INTEGER, POINTER :: NPOIN2
 !> @brief
 ! spectre directionnel de variance
       DOUBLE PRECISION, DIMENSION(:) , POINTER :: F
 !> @brief
 ! champ convecteur selon teta
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  CT
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: CT
 !> @brief
 ! champ convecteur selon freq. relat.
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  CF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: CF
 !> @brief
 ! coordonnees barycentriques suivant z des noeuds dans leurs etages "eta" associes
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SHZ
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: SHZ
 !> @brief
 ! coordonnees barycentriques suivant f des noeuds dans leurs frequences "fre" associees
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SHF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: SHF
 !> @brief
 ! jacobien passage de n(kx,ky) a f(fr,teta)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  B
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: B
 !> @brief
 ! nombres d'onde
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  XK
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: XK
 !> @brief
 ! vitesses de groupe
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  CG
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: CG
 !> @brief BOTTOM ELEVATION
 ! cote du fond
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  ZF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: ZF
 !> @brief
 ! profondeur
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DEPTH
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DEPTH
 !> @brief
 ! composantes ouest-est du courant (a t)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UC
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UC
 !> @brief
 ! composantes sud-nord du courant (a t)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VC
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VC
 !> @brief
 ! composantes ouest-est du courant (a t1)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UC1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UC1
 !> @brief
 ! composantes sud-nord du courant (a t1)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VC1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VC1
 !> @brief
 ! composantes ouest-est du courant (a t2)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UC2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UC2
 !> @brief
 ! composantes sud-nord du courant (a t2)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VC2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VC2
 !> @brief
 ! variation temporelle de la profondeur
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DZHDT
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DZHDT
 !> @brief
 ! gradient de profondeur par rapport a x
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DZX
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DZX
 !> @brief
 ! gradient de profondeur par rapport a y
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DZY
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DZY
 !> @brief
 ! tableau utilise pour le limiteur de croissance
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DF_LIM
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DF_LIM
 !> @brief
 ! composantes ouest-est du vent (a t)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UV
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UV
 !> @brief
 ! composantes sud-nord du vent (a t)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VV
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VV
 !> @brief
 ! composantes ouest-est du vent (a t1)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UV1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UV1
 !> @brief
 ! composantes sud-nord du vent (a t1)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VV1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VV1
 !> @brief
 ! composantes ouest-est du vent (a t2)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UV2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UV2
 !> @brief
 ! composantes sud-nord du vent (a t2)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VV2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VV2
 !> @brief
 ! hauteur de la maree par rapport a zrepos a t1
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  ZM1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: ZM1
 !> @brief
 ! hauteur de la maree par rapport a zrepos a t2
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  ZM2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: ZM2
 !> @brief
 ! frequences de discretisation
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  FREQ
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: FREQ
 !> @brief
 ! pas de frequence
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DFREQ
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DFREQ
 !> @brief
 ! VARIANCE DENSITY FREQUENCY SPECTRUM
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SPEC
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: SPEC
 !> @brief
 ! DIRECTIONAL SPREADING FUNCTION VALUES
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  FRA
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: FRA
 !> @brief
 ! coefficients de calcul pour dia
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  COEFNL
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: COEFNL
 !> @brief
 ! cosinus des latitudes des points 2d
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  COSF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: COSF
 !> @brief
 ! tangentes des latitudes des points 2d
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TGF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TGF
 !> @brief
 ! gradient de courant u  par rapport a x
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DUX
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DUX
 !> @brief
 ! gradient de courant u  par rapport a y
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DUY
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DUY
 !> @brief
 ! gradient de courant v  par rapport a x
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DVX
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DVX
 !> @brief
 ! gradient de courant v  par rapport a y
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DVY
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DVY
 !> @brief
 ! directions de discretisation
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TETA
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TETA
 !> @brief
 ! cosinus des directions
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  COSTET
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: COSTET
 !> @brief
 ! sinus des directions
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SINTET
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: SINTET
 !> @brief
 ! densite spectrale au bord
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  FBOR
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: FBOR
 !> @brief
 ! contribution terme source - partie derivee
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TSDER
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TSDER
 !> @brief
 ! contribution terme source - partie totale
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TSTOT
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TSTOT
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T0
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T0
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T1
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T2
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T3
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T3
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T4
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T4
 !> @brief
       DOUBLE PRECISION, DIMENSION(:) , POINTER :: TRA40
 ! BREAKING WAVE RATIO (CALCULATED IN QBREAK AND USED IN FDISS3D AND FDISSK)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  BETA
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: BETABR
+! WIND WAVE RATIO (CALCULATED IN QWIND)
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: BETAWIND
+! WHITE CAPPING RATIO (CALCULATED IN QMOUT)
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: BETAMOUT
 !> @brief
 ! tableau de travail
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TOLD
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TOLD
 !> @brief
 ! tableau de travail
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TNEW
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TNEW
 !> @brief
 ! AMORTISSEMENT DE MILIEU POREUX
       DOUBLE PRECISION, DIMENSION(:) , POINTER ::  AMORP

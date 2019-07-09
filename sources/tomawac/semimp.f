@@ -429,7 +429,7 @@
             CALL QWIND1
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
      &  Z0OLD , Z0NEW , NF    , NPLAN , NPOIN2, TOLD  , TNEW  ,
-     &  TAUX1 , TAUX2 , TAUX3 , TAUX4 , TAUX5 , TAUX6 , TAUX7 )
+     &  TAUX2 , TAUX3 , TAUX4 , TAUX5 , TAUX6 , TAUX7 )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND1'
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE STRESS'
             CALL STRESS

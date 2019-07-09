@@ -54,7 +54,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, BORETG, GAMATG, IWHTG,
-     & DEPTH, BETA 
+     & DEPTH, BETABR 
 !
       USE INTERFACE_TOMAWAC, EX_QBREK2 => QBREK2
       IMPLICIT NONE
@@ -76,31 +76,33 @@
 !
       IF (IWHTG.EQ.1) THEN
 !
-!.......COMPUTES THE LINEAR COEFFICIENT BETA : QBREK2 = BETA * F
+!.......COMPUTES THE LINEAR COEFFICIENT BETABR : QBREK2 = BETABR * F
 !       WITH THE WEIGHT FUNCTION W(H) = CONSTANT
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""""
         DO IP = 1,NPOIN2
-          BETA(IP) = COEF*8.D0*SQRT(VARIAN(IP)**5)*FCAR(IP)
+          BETABR(IP) = COEF*8.D0*SQRT(VARIAN(IP)**5)*FCAR(IP)
      &             /(GAMMA2*DEPTH(IP)**5)
           DO IFF = 1,NF
             DO JP = 1,NPLAN
-              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)
+     &             +BETABR(IP)*F(IP,JP,IFF)
             ENDDO               ! JP
           ENDDO                 ! IFF
         ENDDO
 !
       ELSEIF (IWHTG.EQ.2) THEN
 !
-!.......COMPUTES THE LINEAR COEFFICIENT BETA : QBREK2 = BETA * F
+!.......COMPUTES THE LINEAR COEFFICIENT BETA : QBREK2 = BETABR * F
 !       WITH THE WEIGHT FUNCTION W(H) != CONSTANT
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""""
         DO IP = 1,NPOIN2
-          BETA(IP) = (COEF*SQRT(VARIAN(IP)**3)*FCAR(IP)/
+          BETABR(IP) = (COEF*SQRT(VARIAN(IP)**3)*FCAR(IP)/
      &              DEPTH(IP)**3)*(1.D0-1.D0/(1.D0+VARIAN(IP)*8.D0
      &              /(GAMMA2*DEPTH(IP)*DEPTH(IP)))**2.5D0)
           DO IFF = 1,NF
             DO JP = 1,NPLAN
-              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)
+     &             +BETABR(IP)*F(IP,JP,IFF)
             ENDDO               ! JP
           ENDDO                 ! IFF
         ENDDO ! IP

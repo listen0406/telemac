@@ -4,7 +4,7 @@
 !
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
      &  Z0OLD , Z0NEW , NF    , NPLAN , NPOIN2, TOLD  , TNEW  ,
-     &  CPHAS , USN   , USO   , OMNEW , OMOLD , BETAN , BETAO )
+     &  USN   , USO   , OMNEW , OMOLD , BETAN , BETAO )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   27/06/2011
@@ -84,7 +84,7 @@
       DOUBLE PRECISION, INTENT(IN)   :: USOLD(NPOIN2), USNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: Z0OLD(NPOIN2), Z0NEW(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TNEW(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT):: TOLD(NPOIN2,NPLAN),CPHAS(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT):: TOLD(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT):: USO(NPOIN2),USN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: OMNEW(NPOIN2),OMOLD(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: BETAN(NPOIN2), BETAO(NPOIN2)
@@ -100,7 +100,7 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , JF    , IP
-      DOUBLE PRECISION C1,DIREC,CONST,DIMPLI,XX,ZLOGMU
+      DOUBLE PRECISION C1,DIREC,CONST,DIMPLI,XX,ZLOGMU, CPHAS
 !
       C1 = DEUPI * (ROAIR/ROEAU) * (BETAM/XKAPPA**2)
       DIMPLI=1.D0-CIMPLI
@@ -120,19 +120,15 @@
       DO JF=1,NF
         CONST=C1*FREQ(JF)
 !
-!.......COMPUTES THE PHASE VELOCITY
-!       """""""""""""""""""""""""""""
-        DO IP=1,NPOIN2
-          CPHAS(IP) = DEUPI * FREQ(JF) / XK(IP,JF)
-        ENDDO
-!
 !.......COMPUTES (1ST PASS) THE FREQUENCIES (OMEGA AND UETOILE/CPHASE)
 !       """""""""""""""""""""""""""""""""""""""""""""""""
         DO IP=1,NPOIN2
-          OMOLD(IP) = GRAVIT * Z0OLD(IP) / CPHAS(IP)**2
-          OMNEW(IP) = GRAVIT * Z0NEW(IP) / CPHAS(IP)**2
-          USO(IP) = (USOLD(IP) / CPHAS(IP)) + DECAL
-          USN(IP) = (USNEW(IP) / CPHAS(IP)) + DECAL
+!.......COMPUTES THE PHASE VELOCITY
+          CPHAS = DEUPI * FREQ(JF) / XK(IP,JF)
+          OMOLD(IP) = GRAVIT * Z0OLD(IP) / CPHAS**2
+          OMNEW(IP) = GRAVIT * Z0NEW(IP) / CPHAS**2
+          USO(IP) = (USOLD(IP) / CPHAS) + DECAL
+          USN(IP) = (USNEW(IP) / CPHAS) + DECAL
         ENDDO
 !
 !.......LOOP ON THE DISCRETISED DIRECTIONS
