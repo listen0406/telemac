@@ -1463,15 +1463,18 @@ TYPE = ENTIER
 INDEX = 37
 MNEMO = 'FRABI'
 TAILLE= 0
-CONTROLE = 1;3
+CONTROLE = 1;4
 DEFAUT = 1
 DEFAUT1 = 1
 CHOIX = '1="$cos{^2s}(T-T0)$, T dans [T0-pi/2,T0+pi/2]"';
 '2="$exp(-0.5((T-T0)/s)^2)$, T dans [T0-pi/2,T0+pi/2]"';
-'3="$cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)"'
+'3="$cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)"';
+'4="Formule de Goda permettant une dependance en frequence "'
+
 CHOIX1 = '1="$cos{^2s}(T-T0)$, T in [T0-pi/2,T0+pi/2]"';
 '2="$exp(-0.5((T-T0)/s)^2)$, T in [T0-pi/2,T0+pi/2]"';
-'3="$cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)"'
+'3="$cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)"';
+'4="Goda Formula allowing a frequence dependancy"'
 RUBRIQUE =
 'CONDITIONS INITIALES'
 RUBRIQUE1 =
@@ -1484,6 +1487,7 @@ directions
 1 : modele en $cos{^2s}(T-T0)$ ; T dans [T0-pi/2;T0+pi/2]
 2 : modele en $exp(-0.5((T-T0)/s)^2)$ ; T dans [T0-pi/2;T0+pi/2]
 3 : modele en $cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)
+4 : Formule de Goda : Mitsuyasu avec $s=(F/fp)^5$ or $s=(F/fp)^{-2.5}$
 **Mots-cles associes :**
 TYPE DE SPECTRE DIRECTIONNEL INITIAL'
 AIDE1 = 'Is part of the set of constants used for computing the
@@ -1493,6 +1497,7 @@ angular distribution function
 \item 1 : $cos^{2s}(T-T0)$ ; with T in [T0-pi/2;T0+pi/2]
 \item 2 : $exp(-0.5((T-T0)/s)^2)$ ; with T in [T0-pi/2;T0+pi/2]
 \item 3 : $cos^{2s}((T-T0)/2)$ (of type Mitsuyasu)
+\item 4 : Mitsuyasu with $s=(F/fp)^5$ or $s=(F/fp)^{-2.5}$
 \end{itemize}
 where $s$ is the boundary directionnal spread (\telkey{SPRED1}
 or \telkey{SPRED2})
@@ -1524,15 +1529,17 @@ TYPE = ENTIER
 INDEX = 39
 MNEMO = 'FRABL'
 TAILLE= 0
-CONTROLE = 1;3
+CONTROLE = 1;4
 DEFAUT = 1
 DEFAUT1 = 1
 CHOIX = '1="$cos{^2s}(T-T0)$, T dans [T0-pi/2,T0+pi/2]"';
 '2="$exp(-0.5((T-T0)/s)^2)$, T dans [T0-pi/2,T0+pi/2]"';
-'3="$cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)"'
+'3="$cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)"';
+'4="Formule de Goda permettant une dependance en frequence "'
 CHOIX1 = '1="$cos{^2s}(T-T0)$, T in [T0-pi/2,T0+pi/2]"';
 '2="$exp(-0.5((T-T0)/s)^2)$, T in [T0-pi/2,T0+pi/2]"';
-'3="$cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)"'
+'3="$cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)"';
+'4="Goda Formula allowing a frequence dependancy"'
 RUBRIQUE =
 'CONDITIONS LIMITES'
 RUBRIQUE1 =
@@ -1545,6 +1552,7 @@ directions
 1 : modele en $cos{^2s}(T-T0)$ ; T dans [T0-pi/2;T0+pi/2]
 2 : modele en $exp(-0.5((T-T0)/s)^2)$ ; T dans [T0-pi/2;T0+pi/2]
 3 : modele en $cos{^2s}((T-T0)/2)$ (de type Mitsuyasu)
+4 : Formule de Goda : Mitsuyasu avec $s=(F/fp)^5$ or $s=(F/fp)^{-2.5}$
 **Mots-cles associes :**
 TYPE DE SPECTRE DIRECTIONNEL AUX LIMITES'
 AIDE1 = 'Is part of the set of constants used for computing the
@@ -1554,6 +1562,7 @@ angular distribution function
 \item 1 : $cos^{2s}(T-T0)$ ; with T in [T0-pi/2;T0+pi/2]
 \item 2 : $exp(-0.5((T-T0)/s)^2)$ ; with T in [T0-pi/2;T0+pi/2]
 \item 3 : $cos^{2s}((T-T0)/2)$ (of type Mitsuyasu)
+\item 4 : Mitsuyasu with $s=(F/fp)^5$ or $s=(F/fp)^{-2.5}$
 \end{itemize}
 where $s$ is the boundary directionnal spread (\telkey{SPRE1L}
 or \telkey{SPRE2L})
@@ -2503,6 +2512,35 @@ initial directional spectrum as a function of the wind field.
  \begin{CommentBlock}{Related keywords}
 TYPE OF INITIAL DIRECTIONAL SPECTRUM
 \end{CommentBlock}'
+
+NOM = 'COEFFICIENT DE GODA POUR LOI DE REPARTITION ANGULAIR'
+NOM1 = 'GODA COEFFICIENT FOR ANGULAR SPEADING'
+TYPE = REEL
+INDEX = 90
+MNEMO = 'SMAX'
+TAILLE= 1
+DEFAUT = 25.
+DEFAUT1 = 1.
+RUBRIQUE = 'CONDITIONS INITIALES'
+RUBRIQUE1 = 'INITIAL CONDITIONS'
+NIVEAU = 0
+AIDE = 'Fait partie de l ensemble des constantes utilisees dans
+l initialisation du spectre directionnel en fonction du champ
+de vent initial. Coefficient intervenant dans la loi de repartition
+angulaire. Selon Goda 10(Wind waves), 25 swell short decay, 75 long decay
+mais des valeurs autres sont acceptees.
+**Mots-cles associes :**
+FONCTION DE REPARTITION ANGULAIRE INITIALE'
+AIDE1 = 'Is part of the set of constants used for computing the
+initial directional spectrum as a function of the wind field.
+This coefficient is in the formula of Goda formulation.
+It should be 10Wind waves, 25 swell short decay, 75 long decay
+but other values are accepted.
+\\
+ \begin{CommentBlock}{Related keywords}
+INITIAL ANGULAR DISTRIBUTION FUNCTION
+\end{CommentBlock}'
+
 
 NOM = 'FACTEUR DE QUEUE DU SPECTRE'
 NOM1 = 'SPECTRUM TAIL FACTOR'

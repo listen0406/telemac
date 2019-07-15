@@ -518,13 +518,17 @@ must be specified.
 
  Three angular distribution functions may be chosen using the keyword \textit{INITIAL ANGULAR DISTRIBUTION FUNCTION}, which correspond to the following options:
 
- 1:  model in $\cos ^{2s} (\theta -\theta _{0} )$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
+ 1: model in $\cos ^{2s} (\theta -\theta _{0} )$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
 
- 2:  model in $\exp \left(-0.5\left(\left(\theta -\theta _{0} \right)/s\right)^{2} \right)$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
+ 2: model in $\exp \left(-0.5\left(\left(\theta -\theta _{0} \right)/s\right)^{2} \right)$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
 
- 3:  model in $\cos ^{2s} \left(\left(\theta -\theta _{0} \right)/2\right)$ ; $\theta \in \left[\theta _{0} -\pi \; ;\; \theta _{0} +\pi \right]$ Mitsuyasu \cite{Mitsuyasu1975}
+ 3: model in $\cos ^{2s} \left(\left(\theta -\theta _{0} \right)/2\right)$ ; $\theta \in \left[\theta _{0} -\pi \; ;\; \theta _{0} +\pi \right]$ Mitsuyasu \cite{Mitsuyasu1975}
 
- with $\theta_{0}$ being the main sea-state propagation direction and \textit{s} being the directional spread.
+ 4: same than 3 but with
+ $ s=\left\{ \barr{l} s_{max} \left(\frac{f}{f_p} \right)^5 : f\le f_p \\
+ s_{max} \left(\frac{f}{f_p} \right)^{-2.5} : f > f_p \earr\right. $ as proposed by Goda et al. \cite{Goda1975}. 
+ 
+ with $\theta_{0}$ being the main sea-state propagation direction and \textit{s} being the directional spread. According to \cite{Goda1975}, $s_{max}$ should be 10, 25 and 75 for wind waves, swell with short decay distance, and swell with long decay distance.
 
  The forementioned constants can be specified using the following of keywords:
 
@@ -654,7 +658,11 @@ word  &  & Spectrum & Constants  being used \\
 
  2:  model in $\exp \left(-0.5\left(\left(\theta -\theta _{0} \right)/s\right)^{2} \right)$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
 
- 3:  model in $\cos ^{2s} \left(\left(\theta -\theta _{0} \right)/2\right)$ ; $\theta \in \left[\theta _{0} -\pi \; ;\; \theta _{0} +\pi \right]$ [Mitsuyasu et al., 1975]
+ 3:  model in $\cos ^{2s} \left(\left(\theta -\theta _{0} \right)/2\right)$ ; $\theta \in \left[\theta _{0} -\pi \; ;\; \theta _{0} +\pi \right]$  \cite{Mitsuyasu1975}
+
+ 4: same than 3 but with $ s=\left\{ \barr{l} s_{max} \left(\frac{f}{f_p} \right)^5 : f\le f_p \\
+ s_{max} \left(\frac{f}{f_p} \right)^{-2.5} : f > f_p \earr\right. $ as proposed by Goda et al. \cite{Goda1975}
+ 
 
  Since the boundary spectrum computation procedures are similar to those for the initial spectrum, refer to section \ref{se:initcond} for further details.
 
@@ -720,7 +728,6 @@ evolution of the boundary if the imposed values are too far appart.
 
  Such changes are made using the CORRXY subroutine from the BIEF library, which is called in at the beginning of the computation. This subroutine is void by default and provides, in the form of a comment, an example of programming relevant to a change of scale and origin. It is part of the TELEMAC-2D library and is listed in \ref{se:usefulsub}
 
-
 \subsection{ Operations on vectors: OVOV subroutine }
 
  The BIEF library has a range of very useful subroutines including, in particular, subroutines for operations on vectors. A number of relations have been programmed so that loops can be replaced by a mere procedure call.
@@ -734,4 +741,3 @@ evolution of the boundary if the imposed values are too far appart.
  Example:  CALL OVOV('X=X+Y ', X, Y, Z, C, NPOIN)  Y is added to X, the result will be stored in X.
 
  A full list of available operations are given in the Guide to programming in the Telemac system version 6.0.
-

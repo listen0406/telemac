@@ -69,12 +69,6 @@
       INTEGER  JP
       DOUBLE PRECISION DELT1 , DELT2 , FTH   , FRA1  , FRA2  , ARGUM
 !
-!.....EXTERNAL FUNCTIONS
-!     """""""""""""""""
-!      DOUBLE PRECISION DELFRA
-!      EXTERNAL         DELFRA
-!
-!
       DELT1 = 1.D0/DELFRA(SPRED1)
       DELT2 = 1.D0/DELFRA(SPRED2)
 !

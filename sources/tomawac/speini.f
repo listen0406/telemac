@@ -83,7 +83,8 @@
 !| XLAMDA         |-->| WEIGHTING FACTOR FOR FRA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, VENT, GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, VENT, GRAVIT, FREQ, TETA,
+     & SMAX
       USE INTERFACE_TOMAWAC, EX_SPEINI => SPEINI
       USE BIEF, ONLY: OV
 !
@@ -111,6 +112,10 @@
       DOUBLE PRECISION UVMIN , COEFA , COEFB , COEFD
       DOUBLE PRECISION COEFE , UVENT , FPMIN , SPR1  , SPR2  , XLAM
       DOUBLE PRECISION TET1  , TET2  , COEF
+!     VARIABLE FOR GODA SPREADING DEPENDING ON FREQUENCY
+      DOUBLE PRECISION COEF1, DELT, ARGUM, DTETA
+!      DOUBLE PRECISION SMAX
+!      SMAX=35
 !
       NPOIN4= NPOIN2*NPLAN*NF
       UVMIN = 1.D-6
@@ -120,6 +125,9 @@
       COEFE = 2.D0/3.D0
       GX    = GRAVIT*FETCH
       FPMIN = 1.D-4
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!Smax recomendations (GODA): 10(Wind waves), 25 swell short decay, 75 long decay
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
 !     ===========================================================
 !     INITIAL SPECTRUM IS ZERO EVERYWHERE (INISPE=0)
@@ -127,8 +135,8 @@
 !     ===========================================================
 !
       IF(INISPE.EQ.0) THEN
-!
-      CALL OV('X=C     ', X=F, C=0.D0, DIM1=NPOIN4)
+! 
+        CALL OV('X=C     ', X=F, C=0.D0, DIM1=NPOIN4)
 !
 !     ==/ INISPE = 1 /===========================================
 !     IF NON ZERO WIND -E(F): JONSWAP FUNCTION OF THE WIND (AL,FP)
@@ -167,17 +175,39 @@
               CALL FSPRD2(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ELSEIF(FRABI.EQ.3) THEN
               CALL FSPRD3(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
-            ELSE
+            ELSEIF(FRABI.EQ.1) THEN
               CALL FSPRD1(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ENDIF
 !
 !           COMPUTES THE DIRECTIONAL SPECTRUM
 !
-            DO JF=1,NF
-              DO JP=1,NPLAN
-                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+            IF (FRABI.LE.3) THEN
+              DO JF=1,NF
+                DO JP=1,NPLAN
+                  F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+                ENDDO
               ENDDO
-            ENDDO
+            ELSEIF(FRABI.EQ.4) THEN
+! DIRECTION DEPENDS ON FREQUENCY              
+              DO JF=1,NF
+                IF(FREQ(JF).LT.FPIC) THEN
+                  COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
+                  DELT=0.5D0/DELFRA(COEF1)
+                ELSE
+                  COEF1=SMAX*(FREQ(JF)/FPIC)**(-2.5D0)
+                  DELT = 0.5D0/DELFRA(COEF1)
+                ENDIF
+                DO JP=1,NPLAN
+                  DTETA = TETA(JP)-TETA1
+                  ARGUM = ABS(COS(0.5D0*(DTETA)))
+                  FRA(JP)=DELT*ARGUM**(2.D0*COEF1)
+                  F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+                ENDDO
+              ENDDO
+            ELSE
+              WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
+              CALL PLANTE(1)
+            ENDIF
           ELSE
             DO JF=1,NF
               DO JP=1,NPLAN
@@ -233,17 +263,39 @@
             CALL FSPRD2(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSEIF(FRABI.EQ.3) THEN
             CALL FSPRD3(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
-          ELSE
+          ELSEIF(FRABI.EQ.1) THEN
             CALL FSPRD1(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ENDIF
 !
 !         COMPUTES THE DIRECTIONAL SPECTRUM
 !
-          DO JF=1,NF
-            DO JP=1,NPLAN
-              F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+          IF(FRABI.LE.3) THEN
+            DO JF=1,NF
+              DO JP=1,NPLAN
+                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+              ENDDO
             ENDDO
-          ENDDO
+          ELSEIF(FRABI.EQ.4) THEN
+! DIRECTION DEPENDS ON FREQUENCY              
+            DO JF=1,NF
+              IF(FREQ(JF).LT.FPIC) THEN
+                COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
+                DELT=0.5D0/DELFRA(COEF1)
+              ELSE
+                COEF1=SMAX*(FREQ(JF)/FPIC)**(-2.5D0)
+                DELT = 0.5D0/DELFRA(COEF1)
+              ENDIF
+              DO JP=1,NPLAN
+                DTETA = TETA(JP)-TETA1
+                ARGUM = ABS(COS(0.5D0*(DTETA)))
+                FRA(JP)=DELT*ARGUM**(2.D0*COEF1)
+                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+              ENDDO
+            ENDDO
+          ELSE
+            WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
+            CALL PLANTE(1)
+          ENDIF
 !
         ENDDO ! IP
 !
@@ -280,18 +332,40 @@
               CALL FSPRD2(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ELSEIF(FRABI.EQ.3) THEN
               CALL FSPRD3(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
-            ELSE
+            ELSEIF(FRABI.EQ.1) THEN
               CALL FSPRD1(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ENDIF
 !
 !           COMPUTES THE DIRECTIONAL SPECTRUM
 !
-            DO JF=1,NF
-              DO JP=1,NPLAN
-                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+            IF(FRABI.LE.3) THEN
+              DO JF=1,NF
+                DO JP=1,NPLAN
+                  F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+                ENDDO
               ENDDO
-            ENDDO
-          ELSE
+            ELSEIF(FRABI.EQ.4) THEN
+! DIRECTION DEPENDS ON FREQUENCY              
+              DO JF=1,NF
+                IF(FREQ(JF).LT.FPIC) THEN
+                  COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
+                  DELT=0.5D0/DELFRA(COEF1)
+                ELSE
+                  COEF1=SMAX*(FREQ(JF)/FPIC)**(-2.5D0)
+                  DELT = 0.5D0/DELFRA(COEF1)
+                ENDIF
+                DO JP=1,NPLAN
+                  DTETA = TETA(JP)-TETA1
+                  ARGUM = ABS(COS(0.5D0*(DTETA)))
+                  FRA(JP)=DELT*ARGUM**(2.D0*COEF1)
+                  F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+                ENDDO
+              ENDDO
+            ELSE
+              WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
+              CALL PLANTE(1)
+            ENDIF
+         ELSE
              DO JF=1,NF
                 DO JP=1,NPLAN
                    F(IP,JP,JF)=0.D0
@@ -331,18 +405,41 @@
             CALL FSPRD2(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSEIF(FRABI.EQ.3) THEN
             CALL FSPRD3(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
-          ELSE
+          ELSEIF(FRABI.EQ.1) THEN
             CALL FSPRD1(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ENDIF
 !
 !         COMPUTES THE DIRECTIONAL SPECTRUM
 !
-          DO JF=1,NF
-            DO JP=1,NPLAN
-              F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+
+          IF(FRABI.LE.3) THEN
+            DO JF=1,NF
+              DO JP=1,NPLAN
+                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+              ENDDO
             ENDDO
-          ENDDO
-!
+          ELSEIF(FRABI.EQ.4) THEN
+! DIRECTION DEPENDS ON FREQUENCY              
+            DO JF=1,NF
+              IF(FREQ(JF).LT.FPIC) THEN
+                COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
+                DELT=0.5D0/DELFRA(COEF1)
+              ELSE
+                COEF1=SMAX*(FREQ(JF)/FPIC)**(-2.5D0)
+                DELT = 0.5D0/DELFRA(COEF1)
+              ENDIF
+              DO JP=1,NPLAN
+                DTETA = TETA(JP)-TETA1
+                ARGUM = ABS(COS(0.5D0*(DTETA)))
+                FRA(JP)=DELT*ARGUM**(2.D0*COEF1)
+                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+              ENDDO
+            ENDDO
+          ELSE
+            WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
+            CALL PLANTE(1)
+          ENDIF
+!     
         ENDDO ! IP
 !
 !     ==/ INISPE = 5 /===========================================
@@ -381,17 +478,39 @@
               CALL FSPRD2(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ELSEIF(FRABI.EQ.3) THEN
               CALL FSPRD3(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
-            ELSE
+            ELSEIF(FRABI.EQ.1) THEN
               CALL FSPRD1(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ENDIF
 !
 !           COMPUTES THE DIRECTIONAL SPECTRUM
 !
-            DO JF=1,NF
-              DO JP=1,NPLAN
-                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+            IF(FRABI.LE.3) THEN 
+              DO JF=1,NF
+                DO JP=1,NPLAN
+                  F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+                ENDDO
               ENDDO
-            ENDDO
+            ELSEIF(FRABI.EQ.4) THEN
+! DIRECTION DEPENDS ON FREQUENCY              
+              DO JF=1,NF
+                IF(FREQ(JF).LT.FPIC) THEN
+                  COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
+                  DELT=0.5D0/DELFRA(COEF1)
+                ELSE
+                  COEF1=SMAX*(FREQ(JF)/FPIC)**(-2.5D0)
+                  DELT = 0.5D0/DELFRA(COEF1)
+                ENDIF
+                DO JP=1,NPLAN
+                  DTETA = TETA(JP)-TETA1
+                  ARGUM = ABS(COS(0.5D0*(DTETA)))
+                  FRA(JP)=DELT*ARGUM**(2.D0*COEF1)
+                  F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+                ENDDO
+              ENDDO
+            ELSE
+              WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
+              CALL PLANTE(1)
+            ENDIF
           ELSE
              DO JF=1,NF
                 DO JP=1,NPLAN
@@ -435,19 +554,41 @@
             CALL FSPRD2(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSEIF(FRABI.EQ.3) THEN
             CALL FSPRD3(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
-          ELSE
+          ELSEIF(FRABI.EQ.1) THEN
             CALL FSPRD1(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ENDIF
 
 !
 !         COMPUTES THE DIRECTIONAL SPECTRUM
 !
-          DO JF=1,NF
-            DO JP=1,NPLAN
-              F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+          IF(FRABI.LE.3) THEN 
+            DO JF=1,NF
+              DO JP=1,NPLAN
+                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+              ENDDO
             ENDDO
-          ENDDO
-!
+          ELSEIF(FRABI.EQ.4) THEN
+! DIRECTION DEPENDS ON FREQUENCY              
+            DO JF=1,NF
+              IF(FREQ(JF).LT.FPIC) THEN
+                COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
+                DELT=0.5D0/DELFRA(COEF1)
+              ELSE
+                COEF1=SMAX*(FREQ(JF)/FPIC)**(-2.5D0)
+                DELT = 0.5D0/DELFRA(COEF1)
+              ENDIF
+              DO JP=1,NPLAN
+                DTETA = TETA(JP)-TETA1
+                ARGUM = ABS(COS(0.5D0*(DTETA)))
+                FRA(JP)=DELT*ARGUM**(2.D0*COEF1)
+                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+              ENDDO
+            ENDDO
+          ELSE
+            WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
+            CALL PLANTE(1)
+          ENDIF
+!     
         ENDDO ! IP
 !
 !     ==/ INISPE = 7 /===========================================
@@ -484,18 +625,40 @@
             CALL FSPRD2(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSEIF(FRABI.EQ.3) THEN
             CALL FSPRD3(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
-          ELSE
+          ELSEIF(FRABI.EQ.1) THEN
             CALL FSPRD1(FRA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ENDIF
 !
 !         COMPUTES THE THE DIRECTIONAL SPECTRUM
 !
-          DO JF=1,NF
-            DO JP=1,NPLAN
-              F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+          IF(FRABI.LE.3) THEN
+            DO JF=1,NF
+              DO JP=1,NPLAN
+                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+              ENDDO
             ENDDO
-          ENDDO
-!
+          ELSEIF(FRABI.EQ.4) THEN
+! DIRECTION DEPENDS ON FREQUENCY              
+            DO JF=1,NF
+              IF(FREQ(JF).LT.FPIC) THEN
+                COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
+                DELT=0.5D0/DELFRA(COEF1)
+              ELSE
+                COEF1=SMAX*(FREQ(JF)/FPIC)**(-2.5D0)
+                DELT = 0.5D0/DELFRA(COEF1)
+              ENDIF
+              DO JP=1,NPLAN
+                DTETA = TETA(JP)-TETA1
+                ARGUM = ABS(COS(0.5D0*(DTETA)))
+                FRA(JP)=DELT*ARGUM**(2.D0*COEF1)
+                F(IP,JP,JF)=SPEC(JF)*FRA(JP)
+              ENDDO
+            ENDDO
+          ELSE
+            WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
+            CALL PLANTE(1)
+          ENDIF
+!     
         ENDDO ! IP
 !
       ELSE
