@@ -17,6 +17,7 @@ from data_manip.conversion.dat2vtu import convert_drogues_file_to_vtu, \
                                           dat2vtu_parser
 from data_manip.conversion.stbtel_converter import run_converter, \
                                                    stbtel_converter_parser
+from data_manip.conversion.sis2gaia import sis2gaia_parser, sis2gaia
 from pretel.generate_atm import generate_atm, generate_atm_parser
 from pretel.convert_to_bnd import generate_bnd, generate_bnd_parser
 from pretel.stbtel_refine import run_refine, stbtel_refine_parser
@@ -34,7 +35,7 @@ def print_actions_help():
 '''\n
 Tools for handling SELAFIN files and TELEMAC binary related in python\n
 Possible actions:\n
-    refine     Refinment of the mesh using stbtel
+    refine     Refinement of the mesh using stbtel
     ''')
 
 def main():
@@ -66,6 +67,7 @@ def main():
     subparser = stbtel_converter_parser(subparser, 'med2srfd',\
             'Conversion from MED to serafin double precision')
     subparser = stbtel_refine_parser(subparser)
+    subparser = sis2gaia_parser(subparser)
 
     options = parser.parse_args()
 
@@ -103,6 +105,8 @@ def main():
     elif options.command == "refine":
         run_refine(options.input_file, options.output_file, options.root_dir,
                    options.bnd_file)
+    elif options.command == "sis2gaia":
+        sis2gaia(options.sis_cas, options.gaia_cas)
     else:
         parser.print_help()
 

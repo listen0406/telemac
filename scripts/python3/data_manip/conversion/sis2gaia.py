@@ -7,7 +7,7 @@ from os import path, environ, remove
 from execution.telemac_cas import TelemacCas
 
 
-def sis2gaia_parser(parser):
+def sis2gaia_parser(subparser):
     """
     Defines the arguments for argparse
 
@@ -15,6 +15,8 @@ def sis2gaia_parser(parser):
 
     @returns (ArgumentParser)  The updated parser
     """
+    parser = subparser.add_parser("sis2gaia",\
+            help="Conversion of the steering file from SISYPHE to GAIA")
     parser.add_argument('sis_cas', help='Sisyphe steering file')
     parser.add_argument('gaia_cas', help='Gaia steering file')
 
