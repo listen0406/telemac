@@ -51,8 +51,11 @@
    <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="BOTTOM          :mesh" target="vnv_1:WACGEO" />
    </plot2d>
-   <plot2d xref="img/results" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Heigth')">
+   <plot2d xref="img/hm0" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Heigth')">
       <layer vars="WAVE HEIGHT HM0 :map" target="vnv_1:WACRES" />
+   </plot2d>
+   <plot2d xref="img/spectrum" config="oneofall" time="[-1]" size="(7;7)" set="title('Wave Heigth')">
+      <layer vars="F01 PT2D000101 :map" target="vnv_1:WACLEO" />
    </plot2d>
 
 </validation>
