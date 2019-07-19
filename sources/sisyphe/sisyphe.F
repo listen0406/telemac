@@ -1874,8 +1874,7 @@
           CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
      &                     NPOIN,SIS_FILES(SISRES)%LU,
      &                     AT0,LT,LISPR,LEOPR,
-     &                     SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
-     &                     ILEO=YAGOUT)
+     &                     SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL)
         ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
 !
