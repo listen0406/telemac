@@ -2,10 +2,10 @@
                      SUBROUTINE SEMIMP
 !                    *****************
 !
-     & (F     ,CF    , XK   , NF    , NPLAN, NPOIN2, IANGNL,
-     &  TSTOT, TSDER, TOLD  , TNEW , VARIAN, FMOY  , XKMOY ,
-     &  USNEW, Z0NEW, TWNEW , TAUX1 ,TAUX2 , TAUX3 , TAUX4,
-     &  TAUX5 , TAUX6 ,TAUX7, MDIA,  IANMDI, COEMDI, FBOR)
+     & (F    , CF   ,  XK   ,  NF   , NPLAN, NPOIN2, 
+     &  IANGNL,TSTOT,  TSDER,  TOLD , TNEW,  Z0NEW, TWNEW,
+     &  TAUX1, TAUX2,  TAUX3,  TAUX4, TAUX5, TAUX6, TAUX7,
+     &  MDIA,  IANMDI, COEMDI, FBOR)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3
@@ -129,13 +129,13 @@
      &                                 AMORP,LT, GRAVIT, CIMPLI,
      &                                 IFRBJ, IFRTG , IFRRO, IFRIH,
      &                                 DIAGHF, COEFHS, NSITS,  SMOUT,
-     &  SFROT,  SVENT,  LVENT,  STRIF, VENT,  VENSTA,
+     &  FMOY, VARIAN, XKMOY, SFROT, SVENT, LVENT, STRIF, VENT, VENSTA,
      &  LUVEF,  LUVEB, NAMVEF, NAMVEB, FMTVEB, FMTVEF, 
      &  SBREK,  XDTBRK, NDTBRK, STRIA, PROINF, DF_LIM, LIMIT,
      &  VEGETATION, CBAJ, SDSCU,FREQ, DFREQ, DEPTH,
      &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
-     &  TAUWAV,USOLD ,TWOLD ,Z0OLD, AT ,DTSI, INDIV, NVWIN
+     &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN
 ! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
 ! CBAJ            CHOICE OF THE CENTRAL FREQUENCY CALCULUS
@@ -185,13 +185,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NPOIN2,NPLAN,NF, IANGNL(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: USNEW(NPOIN2),  Z0NEW(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: VARIAN(NPOIN2), FMOY(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: XKMOY(NPOIN2),  TWNEW(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2),
-     &                                   TAUX2(NPOIN2),TAUX3(NPOIN2),
-     &                                   TAUX4(NPOIN2),TAUX5(NPOIN2),
-     &                                   TAUX6(NPOIN2),TAUX7(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: Z0NEW(NPOIN2), TWNEW(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2), TAUX2(NPOIN2),
+     &                                   TAUX3(NPOIN2), TAUX4(NPOIN2),
+     &                                   TAUX5(NPOIN2), TAUX6(NPOIN2),
+     &                                   TAUX7(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
@@ -544,7 +542,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QMOUT1'
           CALL QMOUT1
-     &( TSTOT , TSDER , F     , XK    , VARIAN, FMOY  , XKMOY ,
+     &( TSTOT, TSDER, F     , XK    , VARIAN, FMOY, XKMOY,
      &  NF    , NPLAN , NPOIN2, TAUX1 )
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QMOUT1'
 !

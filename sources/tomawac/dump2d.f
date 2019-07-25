@@ -109,10 +109,10 @@
 !     ------------------------------- MEAN FREQUENCY FMOY
 !
       IF(SORLEO(18).OR.SORLEO(28)) THEN
-        CALL FREMOY( TRA33, XF1, NF, NPLAN, NPOIN2)
+        CALL FREMOY( FMOY, XF1, NF, NPLAN, NPOIN2)
         IF(SORLEO(28)) THEN
           DO IP=1,NPOIN2
-            PTMOY(IP)=1.D0/MIN(MAX(TRA33(IP),FMIN),FMAX)
+            PTMOY(IP)=1.D0/MIN(MAX(FMOY(IP),FMIN),FMAX)
           ENDDO
         ENDIF
       ENDIF
@@ -199,14 +199,14 @@
 !     ------------------------------- VARIANCE
 !
       IF(SORLEO(1).OR.SORLEO(2)) THEN
-        CALL TOTNRJ( TRA37, XF1, NF, NPLAN, NPOIN2)
+        CALL TOTNRJ( VARIAN, XF1, NF, NPLAN, NPOIN2)
 !
 !     ------------------------------- SIGNIFICANT WAVE HEIGHT
 !
         IF(SORLEO(2)) THEN
           DO IP=1,NPOIN2
-            IF (TRA37(IP).GE.0) THEN
-              TRA38(IP)=4.D0*SQRT(TRA37(IP))
+            IF (VARIAN(IP).GE.0) THEN
+              TRA38(IP)=4.D0*SQRT(VARIAN(IP))
             ELSE
               TRA38(IP)=0
             ENDIF

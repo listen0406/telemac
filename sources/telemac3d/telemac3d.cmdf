@@ -79,8 +79,8 @@ files: bief_def.f
   parcom.f
   gregtim.f
   jultim.f
-  elapse.f
   inclus.f
+  elapse.f
   read_submit.f
   sortie.f
   addtracer.f
@@ -594,6 +594,7 @@ files: declarations_gaia.f
   bedload_formula_gaia.f
   bedload_hiding_factor_gaia.f
   bedload_solidischarge_gaia.f
+  nestor_interface_gaia.f
   bedload_main_gaia.f
   fluxpr_gaia.f
   flusec_gaia.f
@@ -643,7 +644,6 @@ files: declarations_gaia.f
   init_constant_gaia.F
   init_transport_gaia.f
   init_zero_gaia.f
-  nestor_interface_gaia.f
   rescue_gaia.f
   settling_vel.f
   shields.f
@@ -1257,7 +1257,12 @@ files: declarations_tomawac.f
   tom_corfon.f
   wipj.f
   wac_init.F
+  windiss1.f
   wac.F
+  windiss2.f
+  windiss3.f
+  moudiss1.f
+  moudiss2.f
 
 [waqtel]
 path: <root>|sources|waqtel

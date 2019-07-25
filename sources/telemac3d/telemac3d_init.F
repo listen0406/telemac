@@ -482,6 +482,8 @@
         CALL OS('X=0     ',X=FBY)
         CALL OS('X=0     ',X=CFWC)
         CALL OS('X=0     ',X=FDK)
+        CALL OS('X=0     ',X=FWX)
+        CALL OS('X=0     ',X=FWY)
       ENDIF
 
 !-----------------------------------------------------------------------

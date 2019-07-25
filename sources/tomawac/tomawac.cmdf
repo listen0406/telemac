@@ -670,5 +670,10 @@ files: declarations_tomawac.f
   tom_corfon.f
   wipj.f
   wac_init.F
+  windiss1.f
+  windiss2.f
   wac.F
   homere_tomawac.F
+  windiss3.f
+  moudiss1.f
+  moudiss2.f

@@ -96,13 +96,9 @@
       INTEGER LT1
       INTEGER DATE(3),TIME(3),IP
 !     
-!     TV1 Time for wind 1
-!     TV2 Time for wind 2
-!     
       INTEGER ADC,MDC,JDC,HDC
       LOGICAL IMPRES, DEBRES
       INTEGER TOTAL_ITER
-
 !-----------------------------------------------------------------------
 !     
       IF(PART.EQ.WAC_FULL_RUN.OR.
@@ -389,9 +385,9 @@
             CALL IMPR(LISPRD,LT,AT,NSITS,4)
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SEMIMP'
             CALL SEMIMP( F,    CF,     XK, NF, NPLAN, NPOIN2,
-     &      IANGNL, TSTOT,  TSDER, TOLD,     TNEW, TRA31, TRA32,
-     &      TRA33,  TRA34,  TRA35,  TRA36, TRA37,   TRA38, TRA39, T1,
-     &      T2,     T3,     T4,     MDIA,  IANMDI, COEMDI, FBOR)
+     &      IANGNL, TSTOT, TSDER,  TOLD,  TNEW, TRA35,  TRA36,
+     &      TRA37,  TRA38, TRA39,  T1,    T2,   T3,     T4,   
+     &      MDIA,  IANMDI, COEMDI, FBOR)
 
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
           ENDIF
@@ -459,6 +455,7 @@
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRSPE'
 !     
           ENDIF
+          
           IF(PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.NIT) THEN
             IF(CPL_WAC_DATA%COUPL3D) THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF' 
@@ -510,8 +507,34 @@
      &             ( CPL_WAC_DATA%CFWCW, NPOIN2, TRA32,
      &             CPL_WAC_DATA%U_TEL, CPL_WAC_DATA%V_TEL, VIFOND)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRIC3D'
-            ENDIF               !IF (CPL_WAC_DATA%COUPL3D)
+!     SURFACE STRESS DUE TO WIND INPUT ENERGY AND WHITECAPPING
+              IF(VENT) THEN
+                IF(SVENT.EQ.1) THEN
+                  IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WINDISS1'
+                  CALL WINDISS1( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
+     &                 NPOIN2, XK, NPLAN, F, NF)
+                  IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WINDISS1'
+                ELSEIF(SVENT.EQ.2) THEN
+                  IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WINDISS2'
+                  CALL WINDISS2( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
+     &                 NPOIN2, XK, NPLAN, F, NF)
+                  IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WINDISS2'
+                ELSEIF(SVENT.EQ.3) THEN
+                  IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WINDISS3'
+                  CALL WINDISS3( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
+     &                 NPOIN2, XK, NPLAN, F, NF)
+                  IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WINDISS3'
+                ENDIF
+                IF(SMOUT.EQ.1) THEN
+                  CALL MOUDISS1( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
+     &                 NPOIN2, XK, NPLAN, F, NF)
+                ELSEIF(SMOUT.EQ.2)THEN
+                  CALL MOUDISS2( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
+     &                 NPOIN2, XK, NPLAN, F, NF, T1, T2)
+                ENDIF
+              ENDIF
 
+            ENDIF               !IF (CPL_WAC_DATA%COUPL3D)
 !     
 !     RADIATION STRESSES COMPUTED HERE FOR TELEMAC INDEPENDENTLY
 !     OF THE PRINTS TO RESULT FILE, WHICH IS NOT MANDATORY

@@ -343,7 +343,7 @@
 !       USOLD
         CALL OS('X=0     ',X=SUSOLD)
 !       USNEW
-        CALL OS('X=0     ',X=STRA34)
+        CALL OS('X=0     ',X=SUSNEW)
       ENDIF
 !
 !.....5.3 CALCUL DE LA DIRECTION DU VENT
@@ -505,27 +505,11 @@
         CALL IMPR(LISPRD,LT,AT,LT,2)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREPRO 1'
-!
         CALL PREPRO
      & ( STSDER, STSTOT, IKLE2,  IBOR, ELT, ETA, FRE,
      &   XK,  CG,  ITR01, NPOIN3, NPOIN2, NELEM2,
      &   NPLAN,  NF, COURAN.OR.PART.EQ.WAC_CPL_INIT)
-!Fin COUPLAGE
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREPRO 1'
-        IF (CPL_WAC_DATA%COUPL3D) THEN 
-          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE UVSTOKES'
-          CALL UVSTOKES
-     &          ( CPL_WAC_DATA%USTW%R, CPL_WAC_DATA%VSTW%R,
-     &            CPL_WAC_DATA%WSTW%R, TSTOT, NPOIN2, XK, ZF,
-     &            NPLAN,CPL_WAC_DATA%ZTELW%R, CPL_WAC_DATA%NZW,NF)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE UVSTOKES'
-          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WIPJ'
-          CALL WIPJ
-     &          (CPL_WAC_DATA%WIPW%R, F, 
-     &          NPOIN2, XK, CPL_WAC_DATA%WIPDXW%R,
-     &          CPL_WAC_DATA%WIPDYW%R,NPLAN,NF)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WIPJ'
-        ENDIF
 !
       ENDIF
 !
