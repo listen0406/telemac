@@ -182,6 +182,7 @@
       ELSEIF(DENLAW.EQ.0.OR.DENLAW.EQ.5) THEN
 !
         CALL OS('X=0     ',X=DELTAR)
+        CALL OS('X=C     ',X=RHO,C=RHO0)
 !
       ELSE
 !

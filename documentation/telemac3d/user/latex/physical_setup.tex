@@ -231,6 +231,18 @@ which is the default value,
 \item 2 = Hans and Burchard’s formula (introduced in version 7.0).
 \end{itemize}
 
+Since version 8.1, \telemac{3D} can be coupled with the GOTM library
+(General Ocean Turbulence Model).
+It enables to use a turbulence model library over the vertical by setting
+the keyword \telkey{VERTICAL TURBULENCE MODEL} to 6="STANDARD GOTM"
+and providing an ASCII file containing GOTM parameters with the keyword
+\telkey{GOTM STEERING FILE}.
+An example of such a file can be found in the \telemac{3D} example
+stratification.
+As GOTM is a 1DV water column model, the turbulence model can only be used over
+the vertical and the user can choose another turbulence model in the $x$ and
+$y$ directions with the keyword \telkey{HORIZONTAL TURBULENCE MODEL}.
+
 \section{Setting up the friction}
 
 The bottom or sidewall friction reflects the continuity of the constraint at

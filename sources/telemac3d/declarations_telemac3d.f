@@ -383,6 +383,14 @@
 !
       TYPE(BIEF_OBJ), TARGET :: ROTAT
 !
+!     ABSOLUTE DENSITY
+!
+      TYPE(BIEF_OBJ), TARGET :: RHO
+!
+!     POTENTIAL DENSITY
+!
+      TYPE(BIEF_OBJ), TARGET :: RHOPOT
+!
 !     RELATIVE DENSITY = (RHO-RHO0)/RHO0
 !
       TYPE(BIEF_OBJ), TARGET :: DELTAR
@@ -1609,6 +1617,11 @@
 !     NUMBER OF DIRECTIONS FOR DIFFERENTIATING in VECTOR MODES
 !
       INTEGER AD_NUMOFDIR
+!
+!     GOTM STEERING FILE
+!
+      INTEGER T3DGTM
+!
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------
@@ -2567,7 +2580,7 @@
 !
 !     MAXIMUM NUMBER OF FILES
 !
-      INTEGER, PARAMETER :: MAXLU_T3D = 52
+      INTEGER, PARAMETER :: MAXLU_T3D = 53
 !
 !     DATA STRUCTURE WITH DATA ON FILES
 !

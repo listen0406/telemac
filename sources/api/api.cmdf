@@ -1305,6 +1305,7 @@ files: friction_def.f
 path: <root>|sources|telemac3d
 files: declarations_telemac3d.f
   interface_telemac3d.f
+  gotm_coupling.F
   deall_telemac3d.f
   lecdon_telemac3d_gaia.F
   nomvar_2d_in_3d.f
