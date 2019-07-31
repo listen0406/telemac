@@ -1,5 +1,7 @@
 Trunk
 ===========================
+TELEMAC-3D: Coupling of TELEMAC-3D with GOTM (standard GOTM)
+
 GAIA : introduction of this new module, that aims at replacing both SISYPHE and SEDI3D.
   The goal is to have:
     - one sediment module only, instead of 2
