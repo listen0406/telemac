@@ -134,16 +134,10 @@
 !     CALCUL DE LA PROFONDEUR D'EAU (TABLEAU DEPTH)
 !
       IF(.NOT.PROINF) THEN
-        IF (THRESHOLD) THEN
         DO IP=1,NPOIN2
           DEPTH(IP)=MAX(ZREPOS-ZF(IP),0.9D0*PROMIN)
         ENDDO
-        ELSE
-        DO IP=1,NPOIN2
-          DEPTH(IP)=MAX(ZREPOS-ZF(IP),PROMIN)
-        ENDDO
 !     DO NOT UNDERSTAND 0.9
-        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -193,15 +187,9 @@
 !-----------------------------------------------------------------------
 !     INITIALISES TETA
 !     BY DEFAULT THE DIRECTIONS OF PROPAGATION ARE EVENLY DISTRIBUTED
-      IF(DECALTETA) THEN
-        DO IPLAN = 1,NPLAN+1
-          TETA(IPLAN) = ((IPLAN-1)*DEUPI+EPSILO)/NPLAN
-        ENDDO
-      ELSE
-        DO IPLAN = 1,NPLAN+1
-          TETA(IPLAN) = (IPLAN-1)*DEUPI/NPLAN
-        ENDDO
-      ENDIF
+      DO IPLAN = 1,NPLAN+1
+        TETA(IPLAN) = (IPLAN-1)*DEUPI/NPLAN
+      ENDDO
 !
 !-----------------------------------------------------------------------
 !
@@ -232,15 +220,9 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CONDIW'
 !       DEPTH MAY BE MODIFIED IN CONDIW
         IF(.NOT.PROINF) THEN
-          IF(THRESHOLD) THEN
           DO IP=1,NPOIN2
             IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
           ENDDO
-          ELSE
-          DO IP=1,NPOIN2
-            IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=PROMIN
-          ENDDO
-          ENDIF
         ENDIF
       ENDIF
 !

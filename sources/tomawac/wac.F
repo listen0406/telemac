@@ -292,15 +292,9 @@
             CALL CORMAR(PART, CPL_WAC_DATA%U_TEL,
      &           CPL_WAC_DATA%V_TEL,CPL_WAC_DATA%H_TEL)
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CORMAR'
-            IF(THRESHOLD) THEN
-              DO IP=1,NPOIN2
-                IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
-              ENDDO
-            ELSE
-              DO IP=1,NPOIN2
-                IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=PROMIN
-              ENDDO
-            ENDIF
+            DO IP=1,NPOIN2
+              IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
+            ENDDO
 !
 !......11.3.1 PREPARING PROPAGATION (METHOD OF CHARACTERISTICS).
 !

@@ -5830,7 +5830,7 @@ DEFAUT1 = .FALSE.
 NIVEAU = 1
 RUBRIQUE = 'INTERNAL'
 RUBRIQUE1 = 'INTERNAL'
-AIDE = 'Indique si on prend tient compte de la condition à la limite
+AIDE = 'Indique si on tient compte de la condition à la limite
 avant ou apres le pas de temps'
 AIDE1 = 'Indicates whether boundary condition is taken into account
 before or after time step'

@@ -2,7 +2,6 @@
                      MODULE DECLARATIONS_TOMAWAC
 !                    ***************************
 !
-!
 !***********************************************************************
 ! TOMAWAC   V7P0                                  25/06/2012
 !***********************************************************************
@@ -1361,18 +1360,10 @@
       INTEGER NVWIN
 !     TIME T1 AND T2 IN THE WIND FILE
       DOUBLE PRECISION TV1,TV2
-!
-      DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-7
-      LOGICAL AVANT
+!     SAY IF WE TAKE BOUNDARY CONDITION BEFORE OR AFTER THE TIMESTEP
 !     true limwac at the beginning of the loop in time
-      LOGICAL, PARAMETER :: DECALTETA = .FALSE.
-!     false epsilo =0
-      LOGICAL, PARAMETER :: THRESHOLD = .TRUE.
-!     true = 0.9*promin
-!     The reference calais_test is done with:
-!     AVANT=.FALSE.
-!     DECALTETA = .FALSE.
-!     THRESHOLD = .TRUE.
+      LOGICAL AVANT
+!     SAY IF WE USE ECRETE FUNCTION FOR THE SPECTRUM.
       LOGICAL ECRET
       ! Coupling informations
       TYPE CPL_WAC_DATA_OBJ
