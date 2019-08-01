@@ -668,9 +668,7 @@ def get_api_ld_flags(static):
     cfg = CFGS.configs[cfgname]
     api_dir = path.join(cfg['root'], 'builds', cfgname, 'wrap_api')
 
-    ld_flags = cfg['libs_all'] \
-        .replace('<root>', cfg['root']) \
-        .replace('\n', ' ')
+    ld_flags = ''
     # Adding library path
     if not static:
         ld_flags += ' -L'+api_dir+sep+'lib '
@@ -688,6 +686,10 @@ def get_api_ld_flags(static):
             ld_flags += api_dir+sep+'lib'+sep+'lib'+lib+lib_ext+" "
         else:
             ld_flags += "-l"+lib+" "
+
+    ld_flags += cfg['libs_all'] \
+        .replace('<root>', cfg['root']) \
+        .replace('\n', ' ')
 
     return ld_flags
 
