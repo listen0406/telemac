@@ -630,6 +630,15 @@ class ApiModule(object):
 
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
 
+        # In case of a string bypassing check on first dimension (it is the
+        # size of the string)
+        # If we have a string the first dimension is the size of the string
+        if b"STRING" in vartype:
+            ndim -= 1
+            dim0 = dim1
+            dim1 = dim2
+            dim2 = dim3
+
         # Check readonly value
         if readonly:
             raise TelemacException(\
@@ -664,7 +673,7 @@ class ApiModule(object):
                                                i+1, j+1, k+1)
         elif b"STRING" in vartype:
             # Filling value with spaces to reach dim1
-            tmp_str = value + ' '*(dim1 - len(value))
+            tmp_str = value + ' '*(dim0 - len(value))
             self._error = self.api_set_string(self.my_id, varname, tmp_str,
                                               i+1, j+1)
         elif b"BOOLEAN" in vartype:
