@@ -9,6 +9,7 @@
 """
 import sys
 import logging
+from os import path
 from utils.exceptions import TelemacException
 import numpy as np
 import matplotlib.pyplot as plt
@@ -76,6 +77,9 @@ class HermesFile(object):
                 self.openmode = b'READWRITE'
             else:
                 self.openmode = b'READ     '
+                if not path.exists(self.file_name):
+                    raise TelemacException(
+                            "Could not find {}".format(self.file_name))
         elif 'w' in access:
             self.openmode = b'WRITE    '
         else:
@@ -544,11 +548,17 @@ class HermesFile(object):
         @returns The time
         """
 
+        if record == -1:
+            ntimestep = self.get_data_ntimestep()
+            rrecord = ntimestep -1
+        else:
+            rrecord = record
+
         self.logger.debug("Get data time at %d", record)
         time, self.error = HermesFile._hermes.get_data_time(\
                                       self.fformat,
                                       self.my_id,
-                                      record)
+                                      rrecord)
 
         return time
 

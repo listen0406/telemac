@@ -13,10 +13,13 @@ from execution.get import get_mpi_cmd, get_glogeo, get_partel_cmd, \
                           get_hpc_cmd, get_hpc_depend, get_gretel_cmd, \
                           get_partitionner
 from execution.run import run_partition, run_code, run_recollection
+from execution.parser_mascaret import scan_xcas
+from execution.run_mascaret import create_mascaret_files
 from utils.files import put_file_content, get_file_content, zipsortie, \
                         remove_directories
-from postel.parser_output import get_latest_output_files
 from utils.exceptions import TelemacException
+from postel.parser_output import get_latest_output_files
+import shutil
 
 class StudyException(TelemacException):
     """
@@ -65,6 +68,19 @@ class Study(object):
         # Getting configuration information
         self.cfgname = CFGS.cfgname
         self.cfg = CFGS.configs[CFGS.cfgname]
+
+        # Special beahviour for mascaret not need for the treatment below
+        if self.code_name == 'mascaret':
+            # Mascaret
+            self.working_dir = self.case_dir
+            self.bin_path = path.join(self.cfg['root'], 'builds',
+                                      self.cfgname, 'bin')
+            ext = self.cfg['SYSTEM']['sfx_exe']
+            self.exe_name = path.join(self.bin_path, self.code_name+ext)
+            self.run_cmd = self.exe_name
+            # mascaret only runs in seuqential
+            self.ncsize = 1
+            return
 
         # Searching for the dictionary associated with the steering case
         self.dico_file = path.join(self.cfg['MODULES'][self.code_name]['path'],
@@ -154,14 +170,47 @@ class Study(object):
         if not path.exists(self.working_dir):
             mkdir(self.working_dir)
 
+
+    def copy_files(self, dir_path, verbose=False, copy_cas_file=True):
+        """
+        Will copy all input files into a directory
+
+        @param dir_path (str) Directory in which to copy the files
+        @param verbose (bool) If True print info for each copy
+        @parma copy_cas_file (bool) If True copies the steerings files as well
+        """
+        if not path.exists(dir_path):
+            raise StudyException(self, "Copy dir does not exists:\n"+dir_path)
+
+        if self.code_name == 'mascaret':
+            mascfiles = scan_xcas(self.steering_file)
+            for mascfile in mascfiles:
+                shutil.copy2(mascfile, path.join(dir_path, mascfile))
+            if copy_cas_file:
+                shutil.copy2(self.steering_file,
+                             path.join(dir_path, self.steering_file))
+
+
+        else:
+            self.cas.copy_cas_files(dir_path, verbose=verbose,
+                                    copy_cas_file=copy_cas_file)
+
+            for cpl_cas in self.cpl_cases.values():
+                cpl_cas.copy_cas_files(dir_path, verbose=verbose,
+                                       copy_cas_file=True)
+
     def set_ncsize(self, ncsize, ncnode, nctile):
         """
-        Overwrite the nimber of parallel processor in the steering file
+        Overwrite the number of parallel processor in the steering file
 
         @param ncsize (int) The total number of cores
         @param nctile (int): number of cores per node given by user
         @param ncnode (int): number of nodes given by user
         """
+        if self.code_name == 'mascaret':
+            self.nctile = self.ncnode = self.ncsize
+            return
+
         self.nctile, self.ncnode, ncsize = \
                 check_para_tilling(nctile, ncnode,
                                    ncsize, 1, self.ncsize)
@@ -192,6 +241,10 @@ class Study(object):
         """
         # >>> Placing yourself where the CAS File is
         chdir(self.case_dir)
+        if self.code_name == 'mascaret':
+            # Creating files missing for execution
+            create_mascaret_files(self.cfg, self.steering_file)
+            return
         # >>> Copy INPUT files into wdir
         process_lit(\
             self.cas,
@@ -266,6 +319,9 @@ class Study(object):
         @param split (boolean) If True only doing split part
         @param bypass (boolean) If True bypassing errors
         """
+        if self.code_name == 'mascaret':
+            # Nothing to do
+            return
         # >>> Placing yourself in the temporary folder
         chdir(self.working_dir)
 
@@ -384,7 +440,7 @@ class Study(object):
         Local run of the study (sequential or parallel)
         """
         chdir(self.working_dir)
-        print('\n\n'+self.run_cmd+'\n\n')
+        print('\n\nIn {}:\n{}\n\n'.format(self.working_dir, self.run_cmd))
         # ~~> here you go run
         run_code(self.run_cmd, self.sortie_file)
 
@@ -536,7 +592,6 @@ class Study(object):
         """
         Running the study
 
-        @param hpcpass (boolean) ???
         @param options (Values) options of runcode.py
         """
         # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -575,7 +630,6 @@ class Study(object):
         elif 'PYCODE' in self.cfg['HPC']:
             self.run_hpc_full(options)
 
-
     def merge(self):
         """
         Run gretel on file that need it
@@ -610,6 +664,9 @@ class Study(object):
         @param sortie_file (boolean) If True copying log from working_dir
         @param nozip (boolean) If False log files are zipped together
         """
+        if self.code_name == 'mascaret':
+            # Nothing to do
+            return
         sortiefiles = []
         chdir(self.working_dir)
         # ~~> copying all primary result files
@@ -641,6 +698,8 @@ class Study(object):
         """
         Delete the working dir
         """
+        if self.code_name == 'mascaret':
+            # No working dir
+            return
         chdir(self.case_dir)
         remove_directories(self.working_dir)
-

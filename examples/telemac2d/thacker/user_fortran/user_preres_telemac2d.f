@@ -37,7 +37,6 @@
         L  = 4.0D0
         OMEGA = SQRT(2.D0*GRAV*H00)/A
         ETA = 0.5D0
-
 !
         DO I = 1,NPOIN
           R = SQRT((X(I)-L/2.D0)**2 + (Y(I)-L/2.D0)**2)
@@ -53,6 +52,10 @@
 !
           ! Velocity v
           PRIVE3(I) = ETA*OMEGA*COS(OMEGA*AT)
+
+          ! Elevation
+          PRIVE4(I) = PRIVE1(I) + ZF%R(I)
+
         ENDDO
       ENDIF
 !

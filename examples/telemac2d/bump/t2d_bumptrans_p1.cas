@@ -41,7 +41,7 @@ RESULTS FILE                    = r2d_bumptrans_p1.slf
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
-TITLE                           = 'TELEMAC 2D: TRANSCRITICAL BUMP CASE, P1/P1'
+TITLE = 'TELEMAC 2D: TRANSCRITICAL BUMP CASE, P1/P1'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,N,O,R'
 NUMBER OF PRIVATE ARRAYS        = 6
 GRAPHIC PRINTOUT PERIOD         = 500

@@ -5,7 +5,7 @@
     <parametresGeneraux>
       <versionCode>3</versionCode>
       <code>1</code>
-      <fichMotsCles>../Input_Data/mascaret0.xcas</fichMotsCles>
+      <fichMotsCles>mascaret0.xcas</fichMotsCles>
       <dictionaire>dico.txt</dictionaire>
       <progPrincipal>princi.f</progPrincipal>
       <sauveModele>false</sauveModele>
@@ -54,7 +54,7 @@
     </parametresTemporels>
     <parametresGeometrieReseau>
       <geometrie>
-        <fichier>../Input_Data/mascaret0.geo</fichier>
+        <fichier>mascaret0.geo</fichier>
         <format>2</format>
         <profilsAbscAbsolu>false</profilsAbscAbsolu>
       </geometrie>
@@ -137,7 +137,7 @@
           <type>1</type>
           <donnees>
             <modeEntree>1</modeEntree>
-            <fichier>../Input_Data/mascaret0_0.loi</fichier>
+            <fichier>mascaret0_0.loi</fichier>
             <uniteTps>-0</uniteTps>
             <nbPoints>-0</nbPoints>
             <nbDebitsDifferents>-0</nbDebitsDifferents>
@@ -148,7 +148,7 @@
           <type>2</type>
           <donnees>
             <modeEntree>1</modeEntree>
-            <fichier>../Input_Data/mascaret0_1.loi</fichier>
+            <fichier>mascaret0_1.loi</fichier>
             <uniteTps>-0</uniteTps>
             <nbPoints>-0</nbPoints>
             <nbDebitsDifferents>-0</nbDebitsDifferents>
@@ -163,7 +163,7 @@
       <ligneEau>
         <LigEauInit>true</LigEauInit>
         <modeEntree>1</modeEntree>
-        <fichLigEau>../Input_Data/mascaret0.lig</fichLigEau>
+        <fichLigEau>mascaret0.lig</fichLigEau>
         <formatFichLig>2</formatFichLig>
         <nbPts>-0</nbPts>
       </ligneEau>
@@ -184,14 +184,14 @@
         <pasImpression>12000</pasImpression>
       </pasStockage>
       <resultats>
-        <fichResultat>../V8_Results/Cas_5_THERMIC.opt</fichResultat>
+        <fichResultat>Cas_5_THERMIC.opt</fichResultat>
         <postProcesseur>2</postProcesseur>
       </resultats>
       <listing>
-        <fichListing>../V8_Results/Cas_5_THERMIC.lis</fichListing>
+        <fichListing>Cas_5_THERMIC.lis</fichListing>
       </listing>
       <fichReprise>
-        <fichRepriseEcr>../Input_Data/mascaret0_ecr.rep</fichRepriseEcr>
+        <fichRepriseEcr>mascaret0_ecr.rep</fichRepriseEcr>
       </fichReprise>
       <rubens>
         <ecartInterBranch>1.0</ecartInterBranch>
@@ -223,17 +223,17 @@
       </parametresConvectionDiffusion>
       <parametresNumeriquesQualiteEau>
         <modeleQualiteEau>6</modeleQualiteEau>
-        <fichParamPhysiqueTracer>../Input_Data/mascaret0.phy</fichParamPhysiqueTracer>
-        <fichMeteoTracer>../Input_Data/mascaret0.met</fichMeteoTracer>
+        <fichParamPhysiqueTracer>mascaret0.phy</fichParamPhysiqueTracer>
+        <fichMeteoTracer>mascaret0.met</fichMeteoTracer>
         <frequenceCouplHydroTracer>1</frequenceCouplHydroTracer>
       </parametresNumeriquesQualiteEau>
       <parametresImpressionTraceur>
-        <fichListTracer>../V8_Results/Cas_5_THERMIC.tra_lis</fichListTracer>
+        <fichListTracer>Cas_5_THERMIC.tra_lis</fichListTracer>
         <concentInit>false</concentInit>
         <loiTracer>false</loiTracer>
         <concentrations>true</concentrations>
         <bilanTracer>true</bilanTracer>
-        <fichResultTracer>../V8_Results/Cas_5_THERMIC.tra_opt</fichResultTracer>
+        <fichResultTracer>Cas_5_THERMIC.tra_opt</fichResultTracer>
         <formatFichResultat>2</formatFichResultat>
       </parametresImpressionTraceur>
       <parametresConditionsLimitesTraceur>
@@ -243,7 +243,7 @@
       <parametresConcentrationsInitialesTraceur>
         <presenceConcInit>true</presenceConcInit>
         <modeEntree>1</modeEntree>
-        <fichConcInit>../Input_Data/mascaret0.conc</fichConcInit>
+        <fichConcInit>mascaret0.conc</fichConcInit>
         <nbPts>0</nbPts>
       </parametresConcentrationsInitialesTraceur>
       <parametresSourcesTraceur>
@@ -261,7 +261,7 @@
           <structureSParametresLoiTraceur>
             <nom>loi_3_tracer</nom>
             <modeEntree>1</modeEntree>
-            <fichier>../Input_Data/mascaret0_tracer0.loi</fichier>
+            <fichier>mascaret0_tracer0.loi</fichier>
             <uniteTps>-0</uniteTps>
             <nbPoints>-0</nbPoints>
           </structureSParametresLoiTraceur>

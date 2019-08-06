@@ -327,11 +327,11 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
                         if not path.isfile(base+'_old'+str(i)+ext):
                             break
                     shutil.move(file_name, base+'_old'+str(i)+ext)
-                tmp_file_name = tmp_file_name+\
+                tmp_file_name_par = tmp_file_name+\
                          '{0:05d}-{1:05d}'.format(ncsize-1, npsize)
-                if not path.isfile(tmp_file_name):
+                if not path.isfile(tmp_file_name_par):
                     break
-                shutil.move(tmp_file_name, file_name) #shutil.copy2(tmp_file_name,file_name)
+                shutil.move(tmp_file_name_par, file_name) #shutil.copy2(tmp_file_name,file_name)
                 print('        moving: '+ path.basename(file_name))
                 npsize = npsize + 1
         elif submit[5] == 'MULTI2':

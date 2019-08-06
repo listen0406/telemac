@@ -9,21 +9,31 @@
 %purpose
 This test shows the performance of the advection schemes of \telemac{2d} for passive scalar transport in a time dependent case. \\
 %
-It shows the advection of a tracer (or any other passive scalar) in a square basin of dimensions $[d \times d]=[20.1 \times 20.1]~\rm{m}^2$ with flat frictionless bottom and with open boundaries. The tracer is described by a gaussian function and is submitted to a rotating velocity field. In this case the scalar advection equation is solved using fixed hydrodynamic conditions. After one period we expect that the tracer function has the same position and the same values as the initial condition (i.e. maximum value equal to 1 at the center). The exact solution can indeed be computed using the theory of characteristics. \\
+It shows the advection of a tracer (or any other passive scalar) in a square basin of dimensions $[d \times d]=[20 \times 20]~\rm{m}^2$ with flat frictionless bottom and with open boundaries. The tracer is described by a gaussian function and is submitted to a rotating velocity field. In this case the scalar advection equation is solved using fixed hydrodynamic conditions. After one period we expect that the tracer function has the same position and the same values as the initial condition (i.e. maximum value equal to 1 at the center). The exact solution can indeed be computed using the theory of characteristics. \\
 In order to evaluate the behaviour of the scheme, the error norms $L^1, L^2, L^{\infty}$ and the maximum value of the gaussian function are measured after one rotation. The minimum value is computed as well, in order to check the respect of the maximum principle (or monotonicity). \\
 The water depth is constant in time and in space, equal to 2~m. The velocity field is constant in time as well and is divergence free:
 \begin{equation*}
   \vec{u}=\left\{
          \begin{array}{l}
-          u(x,y)=-(y-d/2) \\
-          v(x,y)=(x-d/2)
+          u(x,y)=-(y-y_0) \\
+          v(x,y)=(x-x_0)
          \end{array}\right.
 \end{equation*}
-The initial condition for the tracer is:
+With $x_0=10$ and $y_0=10$. The analytic solution for the tracer $c$ is given by:
 \begin{equation*}
- c^0(x,y)=e^{-\frac{[(x-15)^2+(y-10.2)^2]}{2}}
+c(x,y,t)=e^{-\frac{1}{5}[X^2+Y^2]}
 \end{equation*}
-where $c$ represents the concentration of the tracer. \\
+Where: 
+\begin{equation*}
+\left\{
+    \begin{array}{ll}
+        X = x - x_0 - R \cos(\omega t) \\
+        Y = y - y_0 - R \sin(\omega t)
+    \end{array}
+\right.
+\end{equation*}
+With $R=5m$.
+\\
 %which bounds the solution between 0 and 1.
 The simulation time is one period of rotation equal to $2\pi$, that is 6.28~s.
 % - Numerical parameters:

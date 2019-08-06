@@ -5,9 +5,9 @@ Functions for validation that compare resultat and compute norms
 # ____/ Test case validation Toolkit /_____________________________/
 #
 #
-from __future__ import print_function
-from numpy import sqrt, zeros, shape
+from data_manip.extraction.telemac_file import TelemacFile
 from utils.exceptions import TelemacException
+from numpy import sqrt, zeros
 ###############################################################################
 def mapdiff(a_1, a_2, notime=False, noname=False, relative=False):
     """
@@ -143,3 +143,4 @@ def checkval(a_0, eps, norm='linf'):
             print(" " * 12 + "Epsilon reached" + str(final_eps[ivar]))
             value = True
     return value and (not force_success)
+

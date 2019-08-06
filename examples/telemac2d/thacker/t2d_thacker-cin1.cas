@@ -9,18 +9,19 @@ RESULTS FILE                    = r2d_thacker-cin1.slf
 FORMATTED RESULTS FILE          = rfo_thacker-cin1.txt
 /
 /----------------------------------------------
-NUMBER OF PRIVATE ARRAYS = 3
+NUMBER OF PRIVATE ARRAYS = 4
 NAMES OF PRIVATE VARIABLES =
 'ANALYTIC SOL H';
 'ANALYTIC SOL U';
-'ANALYTIC SOL V'
+'ANALYTIC SOL V';
+'ANALYTIC SOL E'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
 TITLE                           = 'TELEMAC 2D : THACKER'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N,O,R'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N,O,R,Z'
 TIME STEP                       = 0.005
 DURATION                        = 10.
 DESIRED COURANT NUMBER          = 0.8

@@ -20,7 +20,7 @@ def sis2gaia_parser(subparser):
     parser.add_argument('sis_cas', help='Sisyphe steering file')
     parser.add_argument('gaia_cas', help='Gaia steering file')
 
-    return parser
+    return subparser
 
 def sis2gaia(sis_cas_file, gaia_cas_file):
     """

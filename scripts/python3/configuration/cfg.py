@@ -34,7 +34,7 @@ class Config(object):
         try:
             cfgfile.read(self.cfg_file, encoding='utf-8')
         except configparser.Error as xcpt:
-            raise TelemacException(
+            raise TelemacException(\
                  'Error while reading {}'.format(self.cfg_file)+str(xcpt))
         # ~~ Read Config Names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         cfgs = cfgfile.get('Configurations', 'configs')
@@ -504,6 +504,7 @@ class Config(object):
                  ''.format(val_root))
         else:
             val_root = cfg['val_root'].replace('<root>', cfg['root'])
+        cfg['val_root'] = val_root
 
         _, examples, _ = next(walk(val_root))
         get, tbr = parse_user_modules(cfg, cfg['MODULES'])

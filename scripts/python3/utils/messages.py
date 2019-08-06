@@ -330,9 +330,13 @@ def banner(text, size=1):
     return litterature.render(text)
 
 
-def svn_banner(root_dir):
+def svn_banner(root_dir, version='trunk'):
     """
     Print a banner with the svn revision number
+
+    @param root_dir (str) Path to the root of Telemac-Mascaret
+    @parma version (str) If revision can not be found displaying version
+    instead
     """
     mes = Messages()  # runcode takes its version number from the CAS file
     svnrev = ''
@@ -350,7 +354,7 @@ def svn_banner(root_dir):
     except Exception:
         pass
     if svnrev + svnurl == '':
-        print('\n'.join(banner('unknown revision')))
+        print('\n'.join(banner(version)))
     else:
         if svnurl != '':
             print('\n'.join(banner(svnurl.split('/')[-1])))

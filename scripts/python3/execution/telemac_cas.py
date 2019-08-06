@@ -4,10 +4,12 @@ Class for Telemac steering file manipulation
 
 from execution.tools import KEY_COMMENT, EMPTY_LINE, KEY_EQUALS, VAL_EQUALS, \
                             KEY_NONE, convert_to_type, check_type, format72
-from execution.telemac_dico import TelemacDico
+from execution.telemac_dico import TelemacDico, DICOS
 from utils.exceptions import TelemacException
+from utils.files import is_newer
 import re
 from os import path
+import shutil
 
 
 SPECIAL = ['VARIABLES FOR GRAPHIC PRINTOUTS',
@@ -16,6 +18,20 @@ SPECIAL = ['VARIABLES FOR GRAPHIC PRINTOUTS',
            'VARIABLES TO BE PRINTED',
            'COUPLING WITH',
           ]
+
+def get_dico(module):
+    """
+    Returns path of the dictionary for a given module
+
+    @param module (str) name of a telemac-mascaret module
+
+    @returns the path
+    """
+    from config import CFGS
+    if CFGS is None:
+        raise TelemacException(\
+                "This function only wors if a configuration is set")
+    return path.join(CFGS.get_root(), 'sources', module, module+'.dico')
 
 class TelemacCas(object):
     """
@@ -27,6 +43,7 @@ class TelemacCas(object):
         Init of the class
 
         @param file_name (string) Name of the steering file
+        @param dico_file (string) Name of the dictionary to use
         """
         self.file_name = file_name
         #TODO: Add identification of the module
@@ -34,8 +51,11 @@ class TelemacCas(object):
         self.lang = ''
         self.in_files = {}
         self.out_files = {}
-        self.dico = TelemacDico(dico_file)
         self.access = access
+        # Check if the dictionary has already been parsed
+        if dico_file not in DICOS:
+            DICOS[dico_file] = TelemacDico(dico_file)
+        self.dico = DICOS[dico_file]
 
         if 'w' not in self.access:
             # Reading data from file
@@ -175,28 +195,22 @@ class TelemacCas(object):
                            new_val2 in list_choix or \
                            new_val3 in list_choix):
                             raise TelemacException(\
-                               "In {}: \n".format(self.file_name)+
-                               "The value for {} ({})is not among the choices: \n{}"\
-                               .format(key,
-                                       val,
-                                       list_choix))
+                       "In {}: \n".format(self.file_name)+
+                       "The value for {} ({})is not among the choices: \n{}"\
+                       .format(key, val, list_choix))
                 elif isinstance(value, list):
                     for val in value:
                         if str(val).strip(' ') not in list_choix:
                             raise TelemacException(\
-                               "In {}: \n".format(self.file_name)+
-                               "The value for {} ({})is not among the choices: \n{}"\
-                               .format(key,
-                                       val,
-                                       list_choix))
+                         "In {}: \n".format(self.file_name)+
+                         "The value for {} ({})is not among the choices: \n{}"\
+                         .format(key, val, list_choix))
                 else:
                     if str(value).strip(' ') not in list_choix:
                         raise TelemacException(\
-                           "In {}: \n".format(self.file_name)+
-                           "The value for {} ({})is not among the choices: \n{}"\
-                           .format(key,
-                                   value,
-                                   list_choix))
+                         "In {}: \n".format(self.file_name)+
+                         "The value for {} ({})is not among the choices: \n{}"\
+                         .format(key, value, list_choix))
 
     def _convert_values(self):
         """
@@ -211,7 +225,9 @@ class TelemacCas(object):
 
         # Updating values dict
         # Converting value and translating key if necessary
-        for keyword in list(self.values.keys()):
+        # Using a copy of keys as the loop removes some elements
+        list_keys = list(self.values.keys())
+        for keyword in list_keys:
             value = self.values[keyword]
             if self.lang == 'en':
                 gb_keyword = keyword
@@ -252,6 +268,7 @@ class TelemacCas(object):
         """
         Write content of class in ascii for into a file
         """
+        # TODO: fancier write using rubrique
         with open(cas_file, 'w') as f:
             for key in sorted(self.values.keys()):
                 val = self.values[key]
@@ -420,7 +437,8 @@ class TelemacCas(object):
         gb_key = self.dico.fr2gb.get(key, key)
 
         # Checking value type
-        var_type = self.dico.data[gb_key]['TYPE']
+        key_data = self.dico.data[gb_key]
+        var_type = key_data['TYPE']
 
         # Converting if ask for
         if convert:
@@ -434,6 +452,110 @@ class TelemacCas(object):
                     .format(key, var_type, type(new_val)))
 
         self.values[gb_key] = new_val
+
+        # If the value changed is a file update in_files and out_files
+        if 'SUBMIT' in key_data:
+            if 'LIT' in key_data['SUBMIT']:
+                self.in_files[gb_key] = key_data['SUBMIT']
+                val = self.values[gb_key].strip("'")
+                if not path.exists(val):
+                    raise TelemacException(\
+                        "In {} missing file for {}:\n {}"\
+                        .format(self.file_name, key, val))
+            # output file
+            if 'ECR' in key_data['SUBMIT']:
+                self.out_files[gb_key] = key_data['SUBMIT']
+
+    def remove(self, key):
+        """
+        Remove a keyword from the steering file if it is in otherwise does
+        nothing
+
+        @param key (str) keyword to remove
+        """
+        if key in self.values:
+
+            del self.values[key]
+
+            if key in self.in_files:
+                del self.in_files[key]
+
+            if key in self.out_files:
+                del self.out_files[key]
+
+    def get_file_from_submit(self, submit):
+        """
+        Returns the value of the keyword associated to the temporary file name
+        (for example T2DGEO, T3DHYD, T3DRES...)
+        If the file asked for is a outfile file and a PARAL
+        Returning list of values instead
+
+        @param submit (str) Name in the temporary folder
+
+        @returns (str) value of the key word
+        """
+        file_key = None
+        # Search in in_files and out_files for the submit
+        for key, sub in {**self.in_files, **self.out_files}.items():
+            if submit in sub:
+                file_key = key
+                file_sub = sub
+                break
+
+        if file_key is None:
+            raise TelemacException(\
+                    "Could not find {} in files for {}"\
+                    .format(submit, self.file_name))
+
+        # In the the file a PARAL (i.e it will have one for each processor)
+        ncsize = self.get('PARALLEL PROCESSORS')
+        if 'PARAL' in file_sub and file_key in self.out_files \
+            and ncsize > 1:
+            root, ext = path.splitext(self.get(file_key))
+            file_names = []
+            for ipid in range(ncsize):
+                ffile = "{}{:05d}-{:05d}{}".format(root, ncsize-1, ipid, ext)
+                file_names.append(ffile)
+            return file_names
+        else:
+            return self.get(file_key)
+
+    def copy_cas_files(self, dir_path, verbose=False, copy_cas_file=True):
+        """
+        Will copy all input files and the steering file into a directory
+
+        @param dir_path (str) Directory in which to copy the files
+        @param verbose (bool) If true makes a print for each copy
+        @param copy_cas_file (boole) If True also copies the steering file
+        """
+        if not path.exists(dir_path):
+            raise TelemacException(self, "Copy dir does not exists:\n"+dir_path)
+
+        # Copying input_files
+        for key in self.in_files:
+            ffile = self.get(key)
+            src = path.join(path.dirname(self.file_name), ffile)
+            dest = path.join(dir_path, ffile)
+            # TODO: Issue with a folder as it is always copied because the
+            # check is going to be on the folder itself and not its content
+            if is_newer(dest, src):
+                if path.isdir(src):
+                    if path.exists(dest):
+                        shutil.rmtree(dest)
+                    shutil.copytree(src, dest)
+                else:
+                    shutil.copy2(src, dest)
+                if verbose:
+                    print("Copying {} -> {}".format(ffile, dir_path))
+
+        if copy_cas_file:
+            # Copying steering file
+            src = self.file_name
+            dest = path.join(dir_path, path.basename(self.file_name))
+            if is_newer(dest, src):
+                shutil.copy2(src, dest)
+                if verbose:
+                    print("Copying {} -> {}".format(src, dir_path))
 
     def __str__(self):
         """ str function """

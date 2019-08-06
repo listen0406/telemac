@@ -3,13 +3,13 @@ Contains the class TelemacFile
 """
 from utils.exceptions import TelemacException
 from telapy.api.hermes import HermesFile
+from data_manip.computation.triangulation import triangulation_from_data
 from os import path
+import math
 import numpy as np
 from scipy.spatial import cKDTree
 import scipy.spatial.distance as sc
 import matplotlib.tri as mtri
-
-# TO DO
 
 def linspace_seg(point1, point2, length, end=False):
     """
@@ -164,7 +164,7 @@ class TelemacFile(HermesFile):
         Returns nvar value
         """
         if self._nvar is None:
-            self._nvar = self._nbv1
+            self._nvar = self.nbv1
 
         return self._nvar
 
@@ -437,7 +437,7 @@ class TelemacFile(HermesFile):
 
         @returns (int) The record
         """
-        dist = 1000
+        dist = 10000000
         record = -1
         # TODO: optimise a bit
         for i, itime in enumerate(self.times):
@@ -594,6 +594,58 @@ class TelemacFile(HermesFile):
 
         return res
 
+    def get_closest_node(self, point, plane=None):
+        """
+        Return the closest node to a given point If the mesh is 3d it will
+        search for record 0
+
+        @param point (np.array) coordinates of the point
+        @param plane (int) (Only for a 3d mesh) If given will look for the
+        closest node on the given plane point should be [x, y]
+
+        @returns (int) Number of the node
+        """
+        node = -1
+        best_dist = 1.e100
+
+        if len(point) == 3:
+            # Seaching in 3d mesh
+            meshz = self.get_data_value('ELEVATION Z', 0)
+            for i in range(self.npoin3):
+                dist = (self.meshx[i]- point[0])**2 + \
+                       (self.meshy[i]- point[1])**2 + \
+                       (meshz[i]- point[2])**2
+
+                if dist < best_dist:
+                    best_dist = dist
+                    node = i
+
+        elif len(point) == 2:
+            if plane is None:
+                # Searching in a 2d mesh
+                for i in range(self.npoin2):
+                    dist = (self.meshx[i]- point[0])**2 + \
+                           (self.meshy[i]- point[1])**2
+
+                    if dist < best_dist:
+                        best_dist = dist
+                        node = i
+            else:
+                # Searching in a given plane for the closest node
+                for i in range(plane*self.npoin2, (plane+1)*self.npoin2):
+                    dist = (self.meshx[i]- point[0])**2 + \
+                           (self.meshy[i]- point[1])**2
+
+                    if dist < best_dist:
+                        best_dist = dist
+                        node = i
+
+        else:
+            raise TelemacException(\
+                "Point should be 2d or 3d: {}".format(point))
+
+        return node
+
     def get_values_on_points(self, points, varname, timestep):
         """
         Extract values on points in telemac result file (2D or 3D)
@@ -681,6 +733,29 @@ class TelemacFile(HermesFile):
             res[:, time] = self.get_values_on_points(points, varname, time)
         return res
 
+    def discretize_polyline(self, polyline):
+        """
+        Will return the number of point for each polyline segment taking the
+        minimum mesh resolution as step
+
+        @param polyline (list) List of points of the polyline
+        """
+        discret = []
+        # ~~> Calculate the minimum mesh resolution
+        dxy = math.sqrt(min(np.square(np.sum(np.fabs(\
+                              self.meshx[self.ikle2]-\
+                              self.meshx[np.roll(self.ikle2, 1)]),
+                                             axis=1)/3.0) + \
+                             np.square(np.sum(np.fabs(\
+                              self.meshy[self.ikle2]-\
+                              self.meshy[np.roll(self.ikle2, 1)]),
+                                              axis=1)/3.0)))
+        for i in range(len(polyline)-1):
+            dio = math.sqrt(sum(np.square(np.array(polyline[i])-np.array(polyline[i+1]))))
+            discret.append(int(dio/dxy))
+
+        return discret
+
     def get_values_on_polyline(self, polyline_points, varname,
                                discretized_number, timestep):
         """
@@ -761,6 +836,10 @@ class TelemacFile(HermesFile):
         if self.npoin2 == self.npoin3:
             raise TelemacException('Warning the dimension of the result '\
                                    'file is not 3')
+        if plane_number < 0 or plane_number >= self.nplan:
+            raise TelemacException(\
+                    'Wrong plane number {} should be in [0, {}]'\
+                    .format(plane_number, self.nplan-1))
         start = plane_number*self.npoin2
         end = (plane_number+1)*self.npoin2
         extracted_values = values[start:end]
@@ -855,12 +934,20 @@ class TelemacFile(HermesFile):
 
         @returns (numpy.array)
         """
-        res = np.zeros(((self.npoin2), len(zslices)), dtype=np.float64)
+        if isinstance(zslices, list) or isinstance(zslices, np.ndarray):
+            if zslices.ndim > 1:
+                raise TelemacException('Warning the slice coordinate'\
+                                       'must be 1d')
+            res = np.zeros(((self.npoin2), len(zslices)), dtype=np.float64)
+            zslices_list = zslices
+        elif isinstance(zslices, int):
+            res = np.zeros(((self.npoin2), zslices), dtype=np.float64)
+            zslices_list = [zslices]
+        else:
+            raise TelemacException('Unknown zslices type')
+
         zref = np.zeros((self.npoin2), dtype=np.float64)
-        # Checking that zslices is a 1d array
-        if zslices.ndim > 1:
-            raise TelemacException('Warning the slice coordinate'\
-                                   'must be 1d')
+
         if 'ELEVATION Z' in self.varnames:
             if nplanref is not None:
                 zref = self.get_data_values_on_horizontal_plan(\
@@ -869,7 +956,8 @@ class TelemacFile(HermesFile):
             values_elevation = values_elevation.reshape(self.nplan, self.npoin2)
             values_var = self.get_data_value(varname, timestep)
             values_var = values_var.reshape(self.nplan, self.npoin2)
-            for izs, zslice in enumerate(zslices):
+
+            for izs, zslice in enumerate(zslices_list):
                 zslice = zref + zslice
                 for j in range(self.npoin2):
                     res[j, izs] = float('nan')
@@ -885,7 +973,54 @@ class TelemacFile(HermesFile):
         else:
             raise TelemacException('Warning the dimension of the result '\
                                    'file is not 3 ELEVATION Z is missing')
-        return res
+
+        if isinstance(zslices, list) or isinstance(zslices, np.ndarray):
+            return res
+        elif isinstance(zslices, int):
+            return res[:, 0]
+
+    def get_data(self, var_name, record,
+                 zslice=None, poly=None, poly_number=None, plane=0):
+        """
+        Wrapper for get_data_value, get_data_values_on_horizontal_plan
+        get_data_values_on_horizontal_slice, and get_data_values_on_vertical_plan.
+
+        Select the right function depending on zslice, poly and plane number.
+        """
+        ndim = self.get_mesh_dimension()
+
+        if zslice is not None and poly is None:
+            # Get data on horizontal slice plane
+            scalar = self.get_data_value_on_horizontal_slice(zslice, record, var_name)
+            return self.tri, scalar
+
+        elif poly is not None and zslice is None:
+            # Get data on vertical slice plane (from polyline)
+            namez = self.varnames[0]
+            if poly_number is None:
+                poly_number = self.discretize_polyline(poly)
+            _, abs_curv, values_z = \
+                self.get_data_values_on_vertical_plan(poly, namez, \
+                                                     poly_number, record)
+            _, _, scalar = \
+                self.get_data_values_on_vertical_plan(poly, var_name, \
+                                                     poly_number, record)
+            mesh = triangulation_from_data(abs_curv, values_z)
+            return mesh, scalar.flatten()
+
+        elif poly is None and zslice is None:
+            if ndim == 3:
+                # Get data on plane (3D)
+                scalar = self.get_data_values_on_horizontal_plan(plane, record, var_name)
+
+            elif ndim == 2:
+                # Get data on mesh (2D)
+                scalar = self.get_data_value(var_name, record)
+            return self.tri, scalar
+
+        else:
+            raise TelemacException("Cannot extract from both horizontal and " + \
+                                   "vertical slice planes")
 
     def get_spectrum_freq(self):
         """

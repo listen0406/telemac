@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """
-Contains function to plot scalar and vectors in 2d
+Contains functions to plot scalar and vectors in 2d
 """
 from data_manip.formats.regular_grid import interpolate_on_grid
 import numpy as np
@@ -31,19 +31,19 @@ def set_frame_limits(mesh, margin=0.02):
 
     return xlim, ylim
 
-def set_extrema(data, vmin, vmax):
+def set_extrema(data, vmin, vmax, eps=0.):
     """
     Set default min and max values for display range
 
-    @param axe (matplotlib.axe) Axe on which to apply
     @param data (np.array) Data values
     @param vmin (float) Minimal value of data given
     @param vmax (float) Maximal value of data given
+    @param eps (float) epsilon used to adjust extrema (default: 0.)
     """
     if vmin is None:
-        vmin = np.min(data)
+        vmin = np.min(data) - eps
     if vmax is None:
-        vmax = np.max(data)
+        vmax = np.max(data) + eps
     return vmin, vmax
 
 def mask_triangles(tri, data, relation='leq', threshold=0.001):
@@ -235,7 +235,8 @@ def plot2d_image(axe, x_label='', y_label='',
 
 def plot2d_scalar_map(fig, axe, mesh, data,\
         x_label='', y_label='', data_name='data',\
-        colorbar=True, vmin=None, vmax=None, nv=11,\
+        vmin=None, vmax=None, nv=None,\
+        colorbar=True, cbar_ticks=None, cbar_axe=None, \
         shading='gouraud', cmap_name='jet', **kwargs):
     """
     Plot the 2d map of scalar data on triangulation
@@ -249,27 +250,18 @@ def plot2d_scalar_map(fig, axe, mesh, data,\
     @param x_label (string) Name of the x_label (default '')
     @param y_label (string) Name of the y_label (default '')
     @param data_name (str) name of the data to display
-    @param colorbar (bool) show colorbar (default: True)
     @param vmin (float) Minimal value of data to plot
     @param vmax (float) Maximal value of data to plot
-    @param nv (integer) Number of sample for colorbar range (default 10)
+    @param nv (integer) Number of sample for colorbar range
+    @param colorbar (bool) show colorbar (default: True)
+    @param cbar_ticks (np.array) ticks of the colorbar
+    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
     @param shading (str) shading used in tripcolor (default 'gouraud')
     @param cmap_name (str) colormap name (default 'jet')
     @param kwargs (dict) rest of optional arguments given to tripcolor
     """
     # Getting cmap object from name
     cmap = cm.get_cmap(name=cmap_name, lut=None)
-
-    # Setting extrema
-    vmin, vmax = set_extrema(data, vmin, vmax)
-    if vmin == vmax:
-        if vmin == 0:
-            vmin = -0.1
-            vmax = 0.1
-        else:    
-            vmin = 0.95*vmin
-            vmax = 1.05*vmax
-    v = np.linspace(vmin, vmax, nv, endpoint=True)
 
     # Plotting scalar color map
     if isinstance(mesh, mtri.triangulation.Triangulation):
@@ -286,7 +278,11 @@ def plot2d_scalar_map(fig, axe, mesh, data,\
 
     # Adding color bar if requested
     if colorbar:
-        cbar = fig.colorbar(img, ax=axe, ticks=v)
+        if nv is not None:
+            vmin, vmax = set_extrema(data, vmin, vmax)
+            cbar_ticks = np.linspace(vmin, vmax, nv, endpoint=True)
+
+        cbar = fig.colorbar(img, ax=axe, cax=cbar_axe, ticks=cbar_ticks)
         cbar.set_label(data_name)
 
     # Set frame default limits
@@ -300,7 +296,8 @@ def plot2d_scalar_map(fig, axe, mesh, data,\
 
 def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
          x_label='', y_label='', data_name='data',\
-         colorbar=True, vmin=None, vmax=None, nv=11,
+         vmin=None, vmax=None, nv=11, levels=None, \
+         colorbar=True, cbar_ticks=None, cbar_axe=None, \
          cmap_name='jet', **kwargs):
     """
     Plot a 2d filled contour of scalar data on triangulation
@@ -314,41 +311,48 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
     @param x_label (string) Name of the x_label (default '')
     @param y_label (string) Name of the y_label (default '')
     @param data_name (str) name of the data to display
-    @param colorbar (bool) show colorbar (default: True)
     @param vmin (float) Minimal value of data to plot
     @param vmax (float) Maximal value of data to plot
-    @param nv (integer) Number of sample for colorbar range (default 10)
+    @param nv (integer) Number of sample for colorbar range (default 11)
+    @param levels (np.array) levels used for contours (default None)
+    @param colorbar (bool) show colorbar (default: True)
+    @param cbar_ticks (np.array) ticks of the colorbar
+    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
     @param cmap_name (str) colormap name (default: 'jet')
     @param kwargs (dict) rest of optional arguments given to tricontourf
     """
     # Getting cmap object from name
     cmap = cm.get_cmap(name=cmap_name, lut=None)
 
-    # Setting extrema
-    vmin, vmax = set_extrema(data, vmin, vmax)
-    if vmin == vmax:
-        if vmin == 0:
-            vmin = -0.1
-            vmax = 0.1
-        else : 
-            vmin = 0.95*vmin
-            vmax = 1.05*vmax
-    v = np.linspace(vmin, vmax, nv, endpoint=True)
+    # Setting levels with min, max and nv values if levels is not prescribed
+    if vmax is not None or vmin is not None:
+        assert levels is None
+        vmin, vmax = set_extrema(data, vmin, vmax)
+        levels = np.linspace(vmin, vmax, nv)
 
     # Plotting scalar filled contour
     if isinstance(mesh, mtri.triangulation.Triangulation):
-        img = axe.tricontourf(mesh, data, v, cmap=cmap, **kwargs)
+        if levels is not None:
+            img = axe.tricontourf(mesh, data, levels, cmap=cmap, **kwargs)
+        else:
+            img = axe.tricontourf(mesh, data, cmap=cmap, **kwargs)
     elif isinstance(mesh, tuple):
         x, y = mesh
-        img = axe.contourf(x, y, data, v, cmap=cmap, **kwargs)
+        if levels is not None:
+            img = axe.contourf(x, y, data, levels, cmap=cmap, **kwargs)
+        else:
+            img = axe.contourf(x, y, data, cmap=cmap, **kwargs)
     else:
         raise ValueError("Unknown mesh type")
 
     # Adding color bar if requested
     if colorbar:
-        cbar = fig.colorbar(img, ax=axe, ticks=v)
-        cbar.set_label(data_name)
+        if levels is not None and cbar_ticks is None:
+            cbar_ticks = levels
 
+        cbar = fig.colorbar(img, ax=axe, cax=cbar_axe, ticks=cbar_ticks)
+        cbar.set_label(data_name)
+       
     # Set frame default limits
     xlim, ylim = set_frame_limits(mesh)
     axe.set_xlim(xlim[0], xlim[1])
@@ -360,8 +364,9 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
 
 def plot2d_scalar_contour(fig, axe, mesh, data,\
         x_label='', y_label='', data_name='data',\
-        colorbar=True, vmin=None, vmax=None, nv=11,\
-        color=None, cmap_name='jet', **kwargs):
+        vmin=None, vmax=None, nv=11, levels=None, \
+        colorbar=True, cbar_ticks=None, cbar_axe=None, \
+        colors=None, cmap_name='jet', **kwargs):
     """
     Plot a 2d contour of scalar data on triangulation
     (matplotlib tricontour)
@@ -374,46 +379,59 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
     @param x_label (string) Name of the x_label (default '')
     @param y_label (string) Name of the y_label (default '')
     @param data_name (str) name of the data to display
-    @param colorbar (bool) show colorbar (default: True)
     @param vmin (float) Minimal value of data to plot
     @param vmax (float) Maximal value of data to plot
-    @param nv (integer) Number of sample for colorbar range (default 10)
-    @param color (str) color of the contour lines (default: None)
+    @param nv (integer) Number of sample for colorbar range (default 11)
+    @param levels (np.array) levels used for contours (default None)
+    @param colorbar (bool) show colorbar (default: True)
+    @param cbar_ticks (np.array) ticks of the colorbar
+    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
+    @param colors (str) colors of the contour lines (default: None)
     @param cmap_name (str) colormap of the contour lines (default: 'jet')
     @param kwargs (dict) rest of optional arguments given to tricontour
     """
     # Getting cmap object from name
     cmap = cm.get_cmap(name=cmap_name, lut=None)
 
-    # Setting extrema
-    vmin, vmax = set_extrema(data, vmin, vmax)
-    if vmin == vmax:
-        if vmin == 0:
-            vmin = -0.1
-            vmax = 0.1
-        else : 
-            vmin = 0.95*vmin
-            vmax = 1.05*vmax
-    v = np.linspace(vmin, vmax, nv, endpoint=True)
+    # Setting levels with min, max and nv values if levels is not prescribed
+    if vmax is not None or vmin is not None:
+        assert levels is None
+        vmin, vmax = set_extrema(data, vmin, vmax)
+        levels = np.linspace(vmin, vmax, nv)
 
     # Plotting scalar contour
     if isinstance(mesh, mtri.triangulation.Triangulation):
-        if color is None:
-            img = axe.tricontour(mesh, data, v, cmap=cmap, **kwargs)
+        if colors is None:
+            if levels is not None:
+                img = axe.tricontour(mesh, data, levels, cmap=cmap, **kwargs)
+            else:
+                img = axe.tricontour(mesh, data, cmap=cmap, **kwargs) 
         else:
-            img = axe.tricontour(mesh, data, v, colors=color, **kwargs)
+            if levels is not None:
+                img = axe.tricontour(mesh, data, levels, colors=colors, **kwargs)
+            else:
+                img = axe.tricontour(mesh, data, colors=colors, **kwargs) 
     elif isinstance(mesh, tuple):
         x, y = mesh
-        if color is None:
-            img = axe.contour(x, y, data, v, cmap=cmap, **kwargs)
+        if colors is None:
+            if levels is not None:
+                img = axe.contour(x, y, data, levels, cmap=cmap, **kwargs)
+            else:
+                img = axe.contour(x, y, data, cmap=cmap, **kwargs) 
         else:
-            img = axe.contour(x, y, data, v, colors=color, **kwargs)
+            if levels is not None:
+                img = axe.contour(x, y, data, levels, colors=colors, **kwargs)
+            else:
+                img = axe.contour(x, y, data, colors=colors, **kwargs)
     else:
         raise ValueError("Unknown mesh type")
 
     # Adding color bar if requested
     if colorbar:
-        cbar = fig.colorbar(img, ax=axe, ticks=v)
+        if levels is not None and cbar_ticks is None:
+            cbar_ticks = levels
+
+        cbar = fig.colorbar(img, ax=axe, cax=cbar_axe, ticks=cbar_ticks)
         cbar.set_label(data_name)
 
     # Set frame default limits
@@ -427,10 +445,10 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
 
 def plot2d_vectors(fig, axe, mesh, data_x, data_y,
                    x_label='', y_label='', data_name='data',\
-                   normalize=True,
-                   scale=50, colorbar=True, vmin=None, vmax=None, nv=11,\
-                   grid_resolution=None,
-                   grid_xlim=None, grid_ylim=None,\
+                   normalize=True, scale=50, \
+                   vmin=None, vmax=None, nv=None,\
+                   colorbar=True, cbar_ticks=None, cbar_axe=None,\
+                   grid_xlim=None, grid_ylim=None, grid_resolution=None,\
                    color=None, cmap_name='jet', **kwargs):
     """
     Plot 2d vectors (data_x, data_y) on triangulation
@@ -445,14 +463,19 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
     @param x_label (string) Name of the x_label (default '')
     @param y_label (string) Name of the y_label (default '')
     @param data_name (str) Name of the data to display
+    @param normalize (bool) normalize vectors (default: True)
+    @param scale (float) scale of the vectors (default: 50)
     @param vmin (float) Minimal value of data to plot
     @param vmax (float) Maximal value of data to plot
     @param nv (integer) Number of sample for colorbar range (default 10)
-    @param normalize (bool) normalize vectors (default: True)
-    @param scale (float) scale of the vectors (default: 50)
     @param colorbar (bool) show colorbar (default: True)
-    @param color (str) color of the contour lines (default: None)
-    @param cmap_name (str) colormap of the contour lines (default: 'jet')
+    @param cbar_ticks (np.array) ticks of the colorbar
+    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
+    @param grid_xlim (list(float)) grid limit in x
+    @param grid_ylim (list(float)) grid limit in y
+    @param grid_resolution (list(float)) number of grid point on x and y
+    @param color (str) color of the vectors (default: None)
+    @param cmap_name (str) colormap of the vectors (default: 'jet')
     @param kwargs (dict) rest of optional arguments given to quiver
     """
     # Getting cmap object from name
@@ -494,17 +517,14 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
 
         # Adding color bar if requested
         if colorbar:
-            # Setting extrema
-            vmin, vmax = set_extrema(data_norm, vmin, vmax)
-            if vmin == vmax:
-                if vmin == 0:
-                    vmin = -0.1
-                    vmax = 0.1
-                else : 
-                    vmin = 0.95*vmin
-                    vmax = 1.05*vmax
-            v = np.linspace(vmin, vmax, nv, endpoint=True)
-            cbar = fig.colorbar(img, ax=axe, ticks=v)
+            if vmin is not None or vmax is not None or nv is not None:
+                vmin, vmax = set_extrema(data_norm, vmin, vmax)
+                img.set_clim(vmin, vmax)
+
+                if nv is not None and cbar_ticks is None:
+                    cbar_ticks = np.linspace(vmin, vmax, nv, endpoint=True)
+
+            cbar = fig.colorbar(img, ax=axe, cax=cbar_axe, ticks=cbar_ticks)
             cbar.set_label(data_name)
 
     # Plotting unicolored vectors
@@ -524,10 +544,10 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
 
 def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
                x_label='', y_label='', data_name='data',\
-               grid_resolution=[500, 500],\
-               grid_xlim=None, grid_ylim=None,\
-               colorbar=True, vmin=None, vmax=None, nv=11,\
                density=1.5, arrowsize=1.5,\
+               vmin=None, vmax=None, nv=None,\
+               colorbar=True, cbar_ticks=None, cbar_axe=None,\
+               grid_xlim=None, grid_ylim=None, grid_resolution=[500, 500],\
                color=None, cmap_name='jet', linewidth=0.5, **kwargs):
     """
     Plot 2d streamlines based on vectorial data (data_x, data_y)
@@ -542,16 +562,19 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
     @param x_label (string) Name of the x_label (default '')
     @param y_label (string) Name of the y_label (default '')
     @param data_name (str) Name of the data to display
+    @param density (float) density of the streamlines (default: 1.5)
+    @param arrowsize (float) arrow size on strealines (default: 1.5)
     @param vmin (float) Minimal value of data to plot
     @param vmax (float) Maximal value of data to plot
     @param nv (integer) Number of sample for colorbar range (default 10)
-    @param grid_resolution (tuple) number of grid point on x and y
-    (default: [500, 500])
     @param colorbar (bool) show colorbar (default: True)
-    @param density (float) density of the streamlines (default: 1.5)
-    @param arrowsize (float) arrow size on strealines (default: 1.5)
+    @param cbar_ticks (np.array) ticks of the colorbar
+    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
+    @param grid_xlim (list(float)) grid limit in x
+    @param grid_ylim (list(float)) grid limit in y
+    @param grid_resolution (list(float)) number of grid point on x and y
     @param color (str) color of the streamlines (default: None)
-    @param cmap_name (str) colormap of the contour lines (default: 'jet')
+    @param cmap_name (str) colormap of the streamlines (default: 'jet')
     @param linewidth (float) linewidth of the streamlines (default: 0.5)
     @param kwargs (dict) rest of optional arguments given to streamplot
     """
@@ -586,18 +609,16 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
 
         # Adding color bar if requested
         if colorbar:
-            # Setting extrema
-            vmin, vmax = set_extrema(data_norm, vmin, vmax)
-            if vmin == vmax:
-                if vmin == 0:
-                    vmin = -0.1
-                    vmax = 0.1
-                else:
-                    vmin = 0.95*vmin
-                    vmax = 1.05*vmax
-            v = np.linspace(vmin, vmax, nv, endpoint=True)
-            cbar = fig.colorbar(img.lines, ax=axe, ticks=v)
+            if vmin is not None or vmax is not None or nv is not None:
+                vmin, vmax = set_extrema(data_norm, vmin, vmax)
+                img.lines.set_clim(vmin, vmax)
+
+                if nv is not None and cbar_ticks is None:
+                    cbar_ticks = np.linspace(vmin, vmax, nv, endpoint=True)
+
+            cbar = fig.colorbar(img.lines, ax=axe, cax=cbar_axe, ticks=cbar_ticks)
             cbar.set_label(data_name)
+
 
     # Plotting unicolored streamlines
     else:

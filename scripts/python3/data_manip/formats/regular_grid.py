@@ -22,10 +22,8 @@ def interpolate_on_grid(tri,
     @param grid(tuple) x and y of interpolation grid
     @param grid_xlim (list(float)) grid limit in x
     @param grid_ylim (list(float)) grid limit in y
-    @param grid_resolution_x (float) number of grid point on x
-    (default: 500)
-    @param grid_resolution_x (float) number of grid point on y
-    (default: 500)
+    @param grid_resolution (list(float)) number of grid point on x and y
+    (default: (500, 500))
     @return: interpolated data(list(numpy.array) or numpy.array)
     and grid (tuple)
     """

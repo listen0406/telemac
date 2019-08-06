@@ -58,6 +58,10 @@
           ! Velocity v
           PRIVE3(I) = (0.5D0*OMEGA*(Y(I)-L/2.D0)*B_A*SIN(OMEGA*AT))
      &               /(1.D0-B_A*COS(OMEGA*AT))
+
+          ! Elevation
+          PRIVE4(I) = PRIVE1(I) + ZF%R(I)
+
         ENDDO
       ENDIF
 !

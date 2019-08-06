@@ -49,9 +49,7 @@
       INTEGER IVAR,J,NRFO,INUM(14),IH,I,ITRAC
 !
       DOUBLE PRECISION ERREUR,FLUX1,PERDUE,DENOM,RELATI
-
       DOUBLE PRECISION XMES(14),YMES(14),HAUT(14),ARR_TIME(3)
-!
       DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
       EXTERNAL P_DMAX,P_DMIN,P_DSUM
       LOGICAL FIND_ARR_TIME(3)
@@ -65,20 +63,36 @@
       INTEGER IREF
       DOUBLE PRECISION TIMEREF
       INTEGER FINDREF(500)
-
+!
       INTEGER IELEM,I1,I2,I3
       DOUBLE PRECISION X1,Y1,X2,Y2,X3,Y3
       DOUBLE PRECISION DETM
+!
+!     CUSTOM PRINTOUT PERIOD
+      LOGICAL USE_CUSTOM_LEOPRD
+      INTEGER CUSTOM_LEOPRD
+      PARAMETER (USE_CUSTOM_LEOPRD=.TRUE.)
+!
 !***********************************************************************
+!
       TYPE(BIEF_OBJ) ECLOC, EPLOC, ETA
       TYPE(BIEF_OBJ) UM, U_2, V_2, UV
       TYPE(BIEF_OBJ) SVIDE
-      DOUBLE PRECISION EPTOT
-      DOUBLE PRECISION ECTOT,ETOT
+      TYPE(BIEF_OBJ) ONES, MASSM
+!
+      TYPE(BIEF_OBJ) ERRL1_HLOC, ERRL1_ULOC, ERRL1_VLOC
+      TYPE(BIEF_OBJ) ERRL2_HLOC, ERRL2_ULOC, ERRL2_VLOC
+!
+      DOUBLE PRECISION EPTOT, ECTOT,ETOT
+      DOUBLE PRECISION MASSBALANCE, MASSTOT
+!
+      DOUBLE PRECISION ERRLINF_H, ERRLINF_U, ERRLINF_V
+      DOUBLE PRECISION ERRL1_H, ERRL1_U, ERRL1_V
+      DOUBLE PRECISION ERRL2_H, ERRL2_U, ERRL2_V
 !
 !-----------------------------------------------------------------------
 !
-! ALLOCATION TABLEAUX ENERGIES POTENTIELLE
+!     TABLE ALLOCATION
       ALLOCATE(ETA%R(NPOIN))
       ALLOCATE(EPLOC%R(NPOIN))
       ALLOCATE(ECLOC%R(NPOIN))
@@ -87,16 +101,19 @@
       ALLOCATE(V_2%R(NPOIN))
       ALLOCATE(UV%R(NPOIN))
       ALLOCATE(SVIDE%R(NPOIN))
+      ALLOCATE(ONES%R(NPOIN))
+      ALLOCATE(MASSM%R(NPOIN))
+!
       CALL BIEF_ALLVEC(1, ETA,'ETA     ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, EPLOC,'EPLOC   ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, ECLOC,'ECLOC   ',IELMH, 1,1,MESH)
-
-!     ALLOCATION TABLEAUX ENERGIES CINETIQUES
       CALL BIEF_ALLVEC(1, UM,'UM      ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, U_2,'U_2     ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, V_2,'V_2     ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, UV,'UV     ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, SVIDE,'SVIDE   ',IELMH, 1,1,MESH)
+      CALL BIEF_ALLVEC(1, ONES,'ONES   ',IELMH, 1,1,MESH)
+      CALL BIEF_ALLVEC(1, MASSM,'MASSM   ',IELMH, 1,1,MESH)
 !
       ETA%R(:) = 0.D0
       EPLOC%R(:) = 0.D0
@@ -106,7 +123,9 @@
       V_2%R(:) = 0.D0
       UV%R(:) = 0.D0
       SVIDE%R(:) = 0.D0
-
+      ONES%R(:) = 1.D0
+      MASSM%R(:) = 0.D0
+!
       ETA%TYPE = 2
       EPLOC%TYPE = 2
       ECLOC%TYPE = 2
@@ -115,33 +134,41 @@
       V_2%TYPE = 2
       UV%TYPE = 2
       SVIDE%TYPE = 2
-
-!-----------------------------------------------------------------------
-! CONSERVATION DE ENERGIE
-!-----------------------------------------------------------------------
-
-      IF(MOD(LT,LEOPRD).EQ.0) THEN
-!     CALCUL DE LA HAUTEUR AU CARRE
-        CALL OS('X=YZ    ' , X=ETA , Y=H  , Z=H)
+      ONES%TYPE = 2
+      MASSM%TYPE = 2
 !
-!     CALCUL :  0.5*g* int_S ETA PSII PSJ dS
+!-----------------------------------------------------------------------
+!
+!     DEFINING CUSTOM PRINTOUT PERIOD
+      IF(USE_CUSTOM_LEOPRD) THEN
+        CUSTOM_LEOPRD=1
+      ELSE
+        CUSTOM_LEOPRD=LEOPRD
+      ENDIF
+!
+!-----------------------------------------------------------------------
+! ENERGY BALANCE
+!-----------------------------------------------------------------------
+!
+      IF(MOD(LT,CUSTOM_LEOPRD).EQ.0) THEN
+!
+! POTENTIAL ENERGY
+!
+!       EP :  0.5*g* int_S H**2 PSII PSJ dS
+        CALL OS('X=YZ    ' , X=ETA , Y=H  , Z=H)
         CALL VECTOR(EPLOC,'=     ','MASVEC          ',
      &        IELMH,
      &        4.905D0,ETA,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
      &        MESH,MSK,MASKEL)
-
-! CALCUL DE ENERGIE POTENTIELLE TOTALE
+!
         EPTOT = 0.D0
-
         DO I=1,NPOIN
           EPTOT = EPTOT + EPLOC%R(I)
         ENDDO
-
-!----------------------------
-!ENERGIE CINETIQUE
-!----------------------------
 !
-! CALCUL : 0.5*int_S H*U^2 PSII PSJ dS
+! LOCAL KINETIC ENERGY
+!
+!       EC : 0.5*int_S H*U^2 PSII PSJ dS
         CALL OS('X=YZ    ' , X=U_2 , Y=U  , Z=U )
         CALL OS('X=YZ    ' , X=V_2 , Y=V  , Z=V )
         CALL OS('X=Y+Z    ' , X=UV , Y=U_2  , Z=V_2  )
@@ -151,47 +178,276 @@
      &        IELMH,
      &        0.5D0,UM,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
      &        MESH,MSK,MASKEL)
-!----------------------------
-!ENERGIE CINETIQUE TOTALE
-!!----------------------------
+!
+! TOTAL KINETIC ENERGY
+!
         ECTOT = 0.D0
-
         DO I=1,NPOIN
           ECTOT = ECTOT + ECLOC%R(I)
         ENDDO
-!----------------------------
-!ENERGIE TOTALE
-!----------------------------
+!
+! TOTAL ENERGY BALANCE
+!
         IF(NCSIZE.GT.1) THEN
           EPTOT = P_DSUM(EPTOT)
           ECTOT = P_DSUM(ECTOT)
         ENDIF
-
+!
         ETOT = EPTOT+ECTOT
-
+!
+! WRITE ENERGY BALANCE IN TXT FILE
+!
+!       IF PARALLEL ONLY WRITE WITH FIRST NODE
         IF(NCSIZE.GT.1) THEN
           IF(IPID.EQ.0) THEN
             IF(LT.EQ.0) THEN
-              OPEN(UNIT=1846987,FILE='../energie.txt')
+              OPEN(UNIT=1846987,FILE='../energy_balance.txt')
             ELSE
-              OPEN(UNIT=1846987,FILE='../energie.txt',
+              OPEN(UNIT=1846987,FILE='../energy_balance.txt',
      &             POSITION='append')
             ENDIF
-            WRITE(1846987,1004) AT , ECTOT, EPTOT, ETOT
+            WRITE(1846987,1004) AT, ECTOT, EPTOT, ETOT
             CLOSE(1846987)
           ENDIF
         ELSE
           IF(LT.EQ.0) THEN
-            OPEN(UNIT=1846987,FILE='../energie.txt')
+            OPEN(UNIT=1846987,FILE='../energy_balance.txt')
           ELSE
-            OPEN(UNIT=1846987,FILE='../energie.txt',
+            OPEN(UNIT=1846987,FILE='../energy_balance.txt',
      &           POSITION='append')
           ENDIF
-          WRITE(1846987,1004) AT , ECTOT, EPTOT, ETOT
+          WRITE(1846987,1004) AT, ECTOT, EPTOT, ETOT
           CLOSE(1846987)
         ENDIF
       ENDIF
-
+!
+!-----------------------------------------------------------------------
+! MASS BALANCE
+!-----------------------------------------------------------------------
+!
+! WRITE MASS BALANCE IN TXT FILE
+!
+      IF(MOD(LT,CUSTOM_LEOPRD).EQ.0) THEN
+!       IF PARALLEL ONLY WRITE WITH FIRST NODE
+        IF(NCSIZE.GT.1) THEN
+          IF(IPID.EQ.0) THEN
+            IF(LT.EQ.0) THEN
+              OPEN(UNIT=1846154,FILE='../mass_balance.txt')
+            ELSE
+              OPEN(UNIT=1846154,FILE='../mass_balance.txt',
+     &             POSITION='append')
+            ENDIF
+!           WRITE CURRENT MASS AND MASS BALANCE
+            MASSBALANCE = MASSE0+MASSET+MASENT-MASSE2
+            WRITE(1846154,*) AT, MASSE2, MASSBALANCE
+            CLOSE(1846154)
+          ENDIF
+        ELSE
+          IF(LT.EQ.0) THEN
+            OPEN(UNIT=1846154,FILE='../mass_balance.txt')
+          ELSE
+            OPEN(UNIT=1846154,FILE='../mass_balance.txt',
+     &           POSITION='append')
+          ENDIF
+!         WRITE CURRENT MASS AND MASS BALANCE
+          MASSBALANCE = MASSE0+MASSET+MASENT-MASSE2
+          WRITE(1846154,*) AT, MASSE2, MASSBALANCE
+          CLOSE(1846154)
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+! MASS MATRIX AT FINAL TIME
+!-----------------------------------------------------------------------
+!
+!     COMPUTE MASS MATRIX
+      IF(MOD(LT,CUSTOM_LEOPRD).EQ.0) THEN
+!
+        CALL VECTOR(MASSM,'=     ','MASVEC          ',
+     &        IELMH,
+     &        1.D0,ONES,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
+     &        MESH,MSK,MASKEL)
+!
+!       COMPUTE TOTAL MASS
+        MASSTOT=0.D0
+        DO I=1,MESH%NPOIN
+          MASSTOT = MASSTOT + MASSM%R(I)
+        ENDDO
+      ENDIF
+!
+!     WRITE MASS AT FINAL TIME
+      IF(LT.EQ.NIT) THEN
+        IF(NCSIZE.GT.1) THEN
+          IF(IPID.EQ.0) THEN
+            OPEN(UNIT=561456,FILE='../mass_matrix_tf.txt')
+          ENDIF
+          DO I=1,MESH%NPOIN
+            WRITE(561456,*) MASSM%R(I)
+          ENDDO
+          CLOSE(561456)
+        ELSE
+          OPEN(UNIT=561456,FILE='../mass_matrix_tf.txt')
+          DO I=1,MESH%NPOIN
+            WRITE(561456,*) MASSM%R(I)
+          ENDDO
+          CLOSE(561456)
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+! ERRORS TIME SERIES (WITH RESPECT TO ANALYTIC SOLUTION)
+!-----------------------------------------------------------------------
+!
+!     COMPUTE ERRORS:
+!       ERROR Linf : sup( ABS(REF - CALC) )
+!       ERROR L1 : sum_S (  int_S ABS(REF - CALC) PSII PSJ dS )
+!       ERROR L2 : sum_S ( (int_S ABS(REF - CALC)^2 PSII PSJ dS)^(1/2) )
+! 
+!     VARIABLE NAMES:
+!       PRIVE1(I) -> H
+!       PRIVE2(I) -> U
+!       PRIVE3(I) -> V
+!       PRIVE4(I) -> ETA
+!
+      IF(MOD(LT,CUSTOM_LEOPRD).EQ.0) THEN
+!
+        ERRLINF_H = 0.D0
+        ERRLINF_U = 0.D0
+        ERRLINF_V = 0.D0
+!
+        ERRL1_H = 0.D0
+        ERRL1_U = 0.D0
+        ERRL1_V = 0.D0
+!
+        ERRL2_H = 0.D0
+        ERRL2_U = 0.D0
+        ERRL2_V = 0.D0
+!
+        DO I=1,NPOIN
+          ERRLINF_H = MAX(ERRLINF_H, ABS(PRIVE1(I)-H%R(I)))
+          ERRLINF_U = MAX(ERRLINF_U, ABS(PRIVE2(I)-U%R(I)))
+          ERRLINF_V = MAX(ERRLINF_V, ABS(PRIVE3(I)-V%R(I)))
+!
+          ERRL1_H = ERRL1_H + MASSM%R(I)*ABS(PRIVE1(I)-H%R(I))
+          ERRL1_U = ERRL1_U + MASSM%R(I)*ABS(PRIVE2(I)-U%R(I))
+          ERRL1_V = ERRL1_V + MASSM%R(I)*ABS(PRIVE3(I)-V%R(I))
+!
+          ERRL2_H = ERRL2_H + MASSM%R(I)*(ABS(PRIVE1(I)-H%R(I))**2)
+          ERRL2_U = ERRL2_U + MASSM%R(I)*(ABS(PRIVE2(I)-U%R(I))**2)
+          ERRL2_V = ERRL2_V + MASSM%R(I)*(ABS(PRIVE3(I)-V%R(I))**2)
+        ENDDO
+!
+!       IF PARALLEL, SUM ON ALL PARTITIONS
+        IF(NCSIZE.GT.1) THEN
+          ERRLINF_H = P_DMAX(ERRLINF_H)
+          ERRLINF_U = P_DMAX(ERRLINF_U)
+          ERRLINF_V = P_DMAX(ERRLINF_V)
+!
+          ERRL1_H = P_DSUM(ERRL1_H)
+          ERRL1_U = P_DSUM(ERRL1_U)
+          ERRL1_V = P_DSUM(ERRL1_V)
+!
+          ERRL2_H = P_DSUM(ERRL2_H)
+          ERRL2_U = P_DSUM(ERRL2_U)
+          ERRL2_V = P_DSUM(ERRL2_V)
+!
+          MASSTOT = P_DSUM(MASSTOT)
+        ENDIF
+!
+        ERRL1_H = ERRL1_H/MASSTOT
+        ERRL1_U = ERRL1_U/MASSTOT
+        ERRL1_V = ERRL1_V/MASSTOT
+!
+        ERRL2_H = SQRT(ERRL2_H/MASSTOT)
+        ERRL2_U = SQRT(ERRL2_U/MASSTOT)
+        ERRL2_V = SQRT(ERRL2_V/MASSTOT)
+!
+!       WRITE LINF ERRORS
+!       IF PARALLEL ONLY WRITE WITH FIRST NODE
+        IF(NCSIZE.GT.1) THEN
+          IF(IPID.EQ.0) THEN
+            IF(LT.EQ.0) THEN
+              OPEN(UNIT=4848154,FILE='../error_Linf.txt')
+            ELSE
+              OPEN(UNIT=4848154,FILE='../error_Linf.txt',
+     &             POSITION='append')
+            ENDIF
+!           WRITE LINF ERRORS
+            WRITE(4848154,*) AT, ERRLINF_H, ERRLINF_U, ERRLINF_V
+            CLOSE(4848154)
+          ENDIF
+! 
+        ELSE
+          IF(LT.EQ.0) THEN
+            OPEN(UNIT=4848154,FILE='../error_Linf.txt')
+          ELSE
+            OPEN(UNIT=4848154,FILE='../error_Linf.txt',
+     &           POSITION='append')
+          ENDIF
+!         WRITE LINF ERRORS
+          WRITE(4848154,*) AT, ERRLINF_H, ERRLINF_U, ERRLINF_V
+          CLOSE(4848154)
+        ENDIF
+!
+!       WRITE L1 ERRORS
+!       IF PARALLEL ONLY WRITE WITH FIRST NODE
+        IF(NCSIZE.GT.1) THEN
+          IF(IPID.EQ.0) THEN
+            IF(LT.EQ.0) THEN
+              OPEN(UNIT=4848154,FILE='../error_L1.txt')
+            ELSE
+              OPEN(UNIT=4848154,FILE='../error_L1.txt',
+     &             POSITION='append')
+            ENDIF
+!           WRITE LINF ERRORS
+            WRITE(4848154,*) AT, ERRL1_H, ERRL1_U, ERRL1_V
+            CLOSE(4848154)
+          ENDIF
+! 
+        ELSE
+          IF(LT.EQ.0) THEN
+            OPEN(UNIT=4848154,FILE='../error_L1.txt')
+          ELSE
+            OPEN(UNIT=4848154,FILE='../error_L1.txt',
+     &           POSITION='append')
+          ENDIF
+!         WRITE LINF ERRORS
+          WRITE(4848154,*) AT, ERRL1_H, ERRL1_U, ERRL1_V
+          CLOSE(4848154)
+        ENDIF
+!
+!       WRITE L2 ERRORS
+!       IF PARALLEL ONLY WRITE WITH FIRST NODE
+        IF(NCSIZE.GT.1) THEN
+          IF(IPID.EQ.0) THEN
+            IF(LT.EQ.0) THEN
+              OPEN(UNIT=4848154,FILE='../error_L2.txt')
+            ELSE
+              OPEN(UNIT=4848154,FILE='../error_L2.txt',
+     &             POSITION='append')
+            ENDIF
+!           WRITE LINF ERRORS
+            WRITE(4848154,*) AT, ERRL2_H, ERRL2_U, ERRL2_V
+            CLOSE(4848154)
+          ENDIF
+! 
+        ELSE
+          IF(LT.EQ.0) THEN
+            OPEN(UNIT=4848154,FILE='../error_L2.txt')
+          ELSE
+            OPEN(UNIT=4848154,FILE='../error_L2.txt',
+     &           POSITION='append')
+          ENDIF
+!         WRITE LINF ERRORS
+          WRITE(4848154,*) AT, ERRL2_H, ERRL2_U, ERRL2_V
+          CLOSE(4848154)
+        ENDIF
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     TABLE DEALLOCATION
       DEALLOCATE(ETA%R)
       DEALLOCATE(EPLOC%R)
       DEALLOCATE(ECLOC%R)
@@ -200,69 +456,19 @@
       DEALLOCATE(V_2%R)
       DEALLOCATE(UV%R)
       DEALLOCATE(SVIDE%R)
+      DEALLOCATE(MASSM%R)
+      DEALLOCATE(ONES%R)
 
       CALL BIEF_DEALLVEC(ETA)
       CALL BIEF_DEALLVEC(EPLOC)
       CALL BIEF_DEALLVEC(ECLOC)
-
-!     ALLOCATION TABLEAUX ENERGIES CINETIQUES
       CALL BIEF_DEALLVEC(UM)
       CALL BIEF_DEALLVEC(U_2)
       CALL BIEF_DEALLVEC(V_2)
       CALL BIEF_DEALLVEC(UV)
       CALL BIEF_DEALLVEC(SVIDE)
-
-!-----------------------------------------------------------------------
-
-      IF(LT.EQ.NIT) THEN
-!     MASS FILE
-        OPEN(UNIT=561456,FILE="../mass.txt")
-        !MASS MATRIX CALCULATION
-        DO I=1,MESH%NPOIN
-          MESH%M%D%R(I)=0.D0
-        ENDDO
-        DO IELEM=1,MESH%NELEM
-          I1 = MESH%IKLE%I(              IELEM)
-          I2 = MESH%IKLE%I(  MESH%NELMAX+IELEM)
-          I3 = MESH%IKLE%I(2*MESH%NELMAX+IELEM)
-!     GET THE COORDINATES OF EACH POINT OF THE COARSE ELEMENT
-          X1 = MESH%X%R(I1)
-          X2 = MESH%X%R(I2)
-          X3 = MESH%X%R(I3)
-          Y1 = MESH%Y%R(I1)
-          Y2 = MESH%Y%R(I2)
-          Y3 = MESH%Y%R(I3)
-          DETM  = ((X2-X1)*(Y3-Y1)-(X3-X1)*(Y2 -Y1))/3.D0
-          MESH%M%D%R(I1)=MESH%M%D%R(I1)+DETM
-          MESH%M%D%R(I2)=MESH%M%D%R(I2)+DETM
-          MESH%M%D%R(I3)=MESH%M%D%R(I3)+DETM
-        ENDDO
-        DO I=1,MESH%NPOIN
-          WRITE(561456,*) MESH%M%D%R(I)
-        ENDDO
-        CLOSE(561456)
-      ENDIF
-!
-      IF(IPID.EQ.0) THEN
-        IF(LT.EQ.1) THEN
-          NRFO = T2D_FILES(T2DRFO)%LU
-          WRITE(NRFO,*) "VOLUMES"
-          WRITE(NRFO,1003) 'TIME',INT(0),' S = ',MASSE0,' M3'
-        ENDIF
-        IF(MOD(LT,LEOPRD).EQ.0) THEN
-          NRFO = T2D_FILES(T2DRFO)%LU
-          IF(LT.NE.0) THEN
-            WRITE(NRFO,1003) 'TIME',INT(AT),' S = ',MASSE2,' M3'
-          ENDIF
-        ENDIF
-        IF(LT.EQ.NIT) THEN
-          NRFO = T2D_FILES(T2DRFO)%LU
-          PERDUE = MASSE0+MASSET+MASENT-MASSE2
-          WRITE(NRFO,*) "VOLUME LOST = ", PERDUE
-          RELATI = PERDUE/(MASSE0+MASSET+MASENT)
-          WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
-        ENDIF
-      ENDIF
+      CALL BIEF_DEALLVEC(MASSM)
+      CALL BIEF_DEALLVEC(ONES)
 !
  1001 FORMAT((A,I3,A,F6.2,A))
  1002 FORMAT((A,F7.1,A))

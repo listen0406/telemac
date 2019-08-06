@@ -1,5 +1,13 @@
 Trunk
 ===========================
+
+PYTHON3: New validation system now using Python instead of xml structure. For
+more information read the chapter "Validation" in the developer_guide
+
+PYTHON3: New post treatment module postel. All the documentation can be found
+in the notebooks to run them you jupyter notebooks and to lanuch the command
+"jupyter notebook $HOMETEL/notebooks/index.ipynb"
+
 TELEMAC-3D: Coupling of TELEMAC-3D with GOTM (standard GOTM)
 
 GAIA : introduction of this new module, that aims at replacing both SISYPHE and SEDI3D.

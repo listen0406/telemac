@@ -8,14 +8,14 @@
 # ~~> dependencies towards standard python
 import sys
 import time
-from os import path, walk
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
+from os import path, walk, chdir, remove
+from argparse import ArgumentParser
+from collections import OrderedDict
+from shutil import rmtree
 # ~~> dependencies towards other pytel/modules
 from utils.messages import Messages, svn_banner
 from utils.files import check_sym_link
 from utils.exceptions import TelemacException
-from vvytel.report_class import Report
-from vvytel.parser_xml import run_xml
 from vvytel.run_notebook import run_notebook
 from config import update_config, CFGS
 from runcode import add_runcode_argument
@@ -42,57 +42,247 @@ TAGS = ["telemac2d",
         "full_valid",
         "med"]
 
-def run_validation(xml_file, xml, report_name, root, version, reports, xcpts,
-                   bypass, run_only):
+def get_report_path(report_name, type_valid):
     """
-    Running a single xml
+    Build report full path $HOMETEL/[report_name]_[config]_[version]_[type_valid]_[date].csv
+    where:
+    - report_name is the one given as argument
+    - config is the name of the configuration for which the validation is run
+    - version is the version of the code
+    - type_valid is the one given as argument
+    - date is the data at which the report is written
 
-    @param xml_file (string) The xml to run
-    @param report_name (string) Name of the report
-    @param root (string) Path to the root of TELEMAC-MASCARET
-    @param version (string) version of software.
-    @param reports (Report) class containing reports
-    @param xcpts (Message) Error handler
-    @param bypass (boolean) If True exception are bypassed
-    @param run_only (boolean) If True only action are done
+    @param report_name (str) Name given to the report
+    @param type_valid (str) Type of validation (notebook, examples...)
+
+
+    @returns (str) The path
     """
-    report = reports.add(report_name, root, version)
-    l_rep = []
-    if xml_file.replace(root, '') in report:
-        l_rep = report[xml_file.replace(root, '')]['casts']
+
+    full_report_name = "{}_{}_{}_{}_{}.csv".format(\
+                            report_name,
+                            CFGS.cfgname,
+                            CFGS.configs[CFGS.cfgname].get('version', 'trunk'),
+                            type_valid,
+                            time.strftime("%Y-%m-%d-%Hh%Mmin%Ss",
+                                          time.localtime(time.time())))
+
+    report_path = path.join(CFGS.get_root(), full_report_name)
+
+    return report_path
+
+def check_python_rank_tags(py_file, options):
+    """
+    Checks if a Python vnv script match the rank and tags options
+    """
+    val_dir = path.dirname(py_file)
+
+    chdir(val_dir)
+
+    # Importing vnv_class from py_file
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("vnv_module", py_file)
+    vnv_stuff = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vnv_stuff)
+
+    name = path.splitext(py_file)[0]
+    my_vnv_study = vnv_stuff.VnvStudy(name, val_dir, options)
+
+    # Checkcing ranks if will run all ranks <= options.rank
+    rank = my_vnv_study.rank
+    rank_ok = rank <= options.rank
+
+    if not rank_ok and options.verbose:
+        print('\n ~> '+py_file)
+        print('     > nothing to do here (rank):')
+        print('       {} > {}: '.format(rank, options.rank))
+
+    # Checking tags will run all the test contains one of the tags in
+    # options.tags And skip the ones with a - before them (-mascaret will
+    # skip file with mascaret tag)
+    tags = my_vnv_study.tags
+    if tags != []:
+        tags_ok = False
+        opt_tags = options.tags.split(';')
+
+        if '+' in options.tags:
+            for opt_tag in opt_tags:
+                if '+' in opt_tag:
+                    # All the tag in opt_tag must be in tag
+                    tag_ok = True
+                    for tag2 in opt_tag.split('+'):
+                        tag_ok = tag_ok and (tag2 in tags)
+                elif '-' in opt_tag:
+                    # - means reverse tag must no be in
+                    tag_ok = opt_tag[1:] not in tags
+                else:
+                    tag_ok = opt_tag in tags
+            tags_ok = tags_ok or tag_ok
+        else:
+            for tag in tags:
+                # If -tag that means that the Python should not be run
+                if '-'+tag in opt_tags:
+                    tags_ok = False
+                    break
+                tag_ok = tag in opt_tags
+            # Checking that at least one of the tags is in opt_tags
+            tags_ok = tags_ok or tag_ok
+    else:
+        raise TelemacException("Missing tag in Python file:\n"+py_file)
+
+    if not tag_ok and options.verbose:
+        print('\n ~> '+py_file)
+        print('     > nothing to do here (tag):')
+        print('       File tags: {}'.format(';'.join(tags)))
+        print('       Options tags: {}'.format(options.tags))
+
+    return tag_ok and rank_ok
+
+
+def run_validation_python(cfg, options, report, xcpts):
+    """
+    Run validation for vnv Python scripts
+
+    @param cfg (Dict) Configuration information
+    @parma options (ArgumentParser) List of arguments
+    @param report (OrderedDict) Time of actions
+    @param xcpts () Error handler
+    """
+    # Building list of files to run
+
+    if options.args != []:
+        list_files = options.args
+    else:
+        # Looping on all folders to find the scripts to execute
+        list_files = []
+        # Loop on modules
+        for code_name in cfg['VALIDATION']:
+            val_root = cfg['val_root']
+            dirpath, dirnames, _ = next(walk(path.join(val_root, code_name)))
+            for ddir in dirnames:
+                _, _, filenames = next(walk(path.join(dirpath, ddir)))
+                for fle in filenames:
+                    root, ext = path.splitext(path.basename(fle))
+                    if ext == '.py' and root[0:4] == 'vnv_':
+                        # check rank and tag
+                        file_name = path.join(dirpath, ddir, fle)
+                        if check_python_rank_tags(file_name, options):
+                            list_files.append(file_name)
+
+    n_files = len(list_files)
+    root = CFGS.get_root()
+    for ifile, py_file in enumerate(sorted(list_files)):
+        if options.cleanup or options.full_cleanup:
+            clean_vnv_working_dir(py_file, full=options.full_cleanup)
+        else:
+            print('\n\nValidation < {}/{} > of {}'\
+                  .format(ifile+1, n_files, py_file.replace(root, '<root>')))
+            run_python(py_file, options, report, xcpts)
+
+
+    if options.report_name != '':
+        report_path = get_report_path(options.report_name, 'examples')
+        print("    Writting report: "+report_path)
+        with open(report_path, 'w') as f:
+            header = "Python file;rank;action_name,duration,passed\n"
+            f.write(header)
+            for py_file, action_time in report.items():
+                for action, res in action_time.items():
+                    llist = [py_file, str(res[2]), action,
+                             str(res[1]), str(res[0])]
+                    f.write(';'.join(llist)+'\n')
+
+def clean_vnv_working_dir(py_file, full=False):
+    """
+    Clean the working directory
+
+    @param py_file (str) Path of the vnv_study file
+    @param full(boolean) If True just delete the entire folder
+    """
+
+    vnv_study_dir, _ = path.splitext(py_file)
+    if full:
+        rmtree(vnv_study_dir)
+    else:
+        for dirpath, dirnames, _ in walk(vnv_study_dir):
+            for dirname in dirnames:
+                if dirname == CFGS.cfgname:
+                    rmtree(path.join(dirpath, dirname))
+
+
+def run_python(py_file, options, report, xcpts):
+    """
+    Run a vnv Python script
+
+    @param py_file (str) Name of the Python file to run
+    @param options (ArgumentParser) Options of the script
+    @param report (Dict) Contains execution time
+    @param xcpts () Error Handler
+    """
     try:
-        tic = time.time()
-        l_rep = run_xml(path.realpath(xml_file), xml, l_rep,
-                        bypass, run_only)
-        toc = time.time()
-        report.update({xml_file.replace(root, ''):\
-                      {'duration': toc - tic,
-                       'file': path.realpath(xml_file),
-                       'casts': l_rep}})
+        abs_py_file = path.abspath(py_file)
+
+        if not path.isfile(abs_py_file):
+            raise TelemacException(\
+               '\nNot able to find your Python file:\n{}'\
+               .format(abs_py_file))
+
+        val_dir = path.dirname(abs_py_file)
+        val_py_file = path.basename(abs_py_file)
+
+        chdir(val_dir)
+        # Importing vnv_class from py_file
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("vnv_module", val_py_file)
+        vnv_stuff = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vnv_stuff)
+
+        name = path.splitext(py_file)[0]
+        my_vnv_study = vnv_stuff.VnvStudy(name, val_dir, options)
+
+        # Pre-treatment part
+        # It is always done
+        my_vnv_study.pre()
+        report[abs_py_file] = my_vnv_study.action_time
+
+        # Cleaning ?
+        if options.cleanup or options.full_cleanup:
+            my_vnv_study.clean_vnv_working_dir(full=options.full_cleanup)
+            return
+
+        # Execution part
+        if options.vnv_run:
+            chdir(val_dir)
+            my_vnv_study.run()
+            report[abs_py_file].update(my_vnv_study.action_time)
+            # cleaning temporary files:
+            for ffile in my_vnv_study.temporary_files:
+                remove(path.join(val_dir, ffile))
+
+        # Check part
+        if options.vnv_check:
+            chdir(val_dir)
+            my_vnv_study.check_results()
+            report[abs_py_file].update(my_vnv_study.action_time)
+
+        # Post_treatment part
+        if options.vnv_post:
+            chdir(val_dir)
+            my_vnv_study.post()
+            report[abs_py_file].update(my_vnv_study.action_time)
+
     except Exception as exc:
-        if bypass:
-            # TODO: Update report differently
-            xcpts.add_messages([{'name':xml_file,
+        if options.bypass:
+            xcpts.add_messages([{'name':py_file,
                                  'msg':str(exc)}])
-            report.update({xml_file.replace(root, ''): \
-                {'duration': 0,
-                 'file': path.realpath(xml_file).replace(root, ''),
-                 'casts': [{'xref': '*****',
-                            'fail': True,
-                            'warn': True,
-                            'updt': True,
-                            'rank': -1,
-                            'value': 0,
-                            'title': repr(exc)}]
-                }})
         else:
             raise exc
 
-def run_validation_notebooks(root, bypass, timeout, update, xcpts):
-    """
-    Run validation of all the notebooks
 
-    @param root (string) Path to the root of TELEMAC-MASCARET
+def run_validation_notebooks(options, report, xcpts):
+    """
+    Run validation of the notebooks
+
     @param bypass (boolean) If True exception are bypassed
     @param timeout (int) Timeout of the notebook (time after which it will stop
     if still running)
@@ -100,25 +290,52 @@ def run_validation_notebooks(root, bypass, timeout, update, xcpts):
     written in the notebook
     @param xcpts (Message) Error handler
     """
+    root = CFGS.get_root()
+
+    if options.args != []:
+        # Files to run given in arguments
+        nb_files = options.args
+    else:
+        # Looking through notebook folder for notebook to run
+        nb_files = []
+
+        for dirpath, _, ffiles in walk(path.join(root, 'notebooks')):
+            for ffile in ffiles:
+                # Skipping jupyter temporary folders
+                if '.ipynb' in dirpath:
+                    continue
+                # If we have a notebook
+                if '.ipynb' in ffile:
+                    nb_files.append(path.join(dirpath, ffile))
+
     # Run notebook validation
-    for dirpath, _, ffiles in walk(path.join(root, 'notebooks')):
-        for ffile in ffiles:
-            # Skipping jupyter temporary folders
-            if '.ipynb' in dirpath:
-                continue
-            # If we have a notebook
-            if '.ipynb' in ffile:
-                print(' ~> Running notebook '+ffile+' in '+dirpath)
-                try:
-                    run_notebook(path.join(dirpath, ffile), timeout,
-                                 update_nb=update)
-                except Exception as exc:
-                    if bypass:
-                        # TODO: Update report differently
-                        xcpts.add_messages([{'name':ffile,
-                                             'msg':str(exc)}])
-                    else:
-                        raise exc
+    n_nb = len(nb_files)
+    for i, nb_file in enumerate(sorted(nb_files)):
+        print('Validation <{}/{}> ~> Running notebook {} in {}'\
+              .format(i+1, n_nb, path.basename(nb_file), path.dirname(nb_file)))
+        try:
+            start = time.time()
+            run_notebook(nb_file, options.nb_timeout,
+                         update_nb=options.nb_update)
+            end = time.time()
+            report[nb_file] = [end-start, True]
+        except Exception as exc:
+            if options.bypass:
+                report[nb_file] = [0.0, False]
+                xcpts.add_messages([{'name':nb_file,
+                                     'msg':str(exc)}])
+            else:
+                raise exc
+
+    if options.report_name != '':
+        report_path = get_report_path(options.report_name, 'notebooks')
+        print("    Writting report: "+report_path)
+        with open(report_path, 'w') as f:
+            header = "Python file;action_name,duration,passed\n"
+            f.write(header)
+            for nb_file, nb_time in report.items():
+                llist = [nb_file, str(nb_time[1]), str(nb_time[0])]
+                f.write(';'.join(llist)+'\n')
 
 def set_parser():
     """
@@ -129,38 +346,11 @@ def set_parser():
 
     print('\n\nLoading Options and Configurations\n' + 72 * '~' + '\n')
     parser = ArgumentParser( \
-        formatter_class=RawDescriptionHelpFormatter,
         description=('''\n
 Used to validate the TELEMAC system against a benchmark of test cases for
-a certain rank, an integer defined as a multiplication (combination) of prime
-numbers as follows:
-    - 0: (default value), means that that everything goes.
-    - 2: rank 2 or remain integer when divided by 2
-    - 3: rank 4 or remain integer when divided by 3
-    - 5: rank 5 or remain integer when divided by 5
-    - ...
-which means that, for instance:
-    - 6: can be divided by 2 and 3, therefore will include all test cases of
-         rank 2 or 3.
-    -210: will include test cases of rank 2, 3, 5 and 7 (2x3x5x7=210)
-      '''),
-        usage=' (--help for help)\n---------\n      =>  '\
-                '%(prog)s module [options] xmlfile(s)\n---------',
-        epilog=('''\nexamples:\n---------
-1:    => validateTELEMAC.py xmlfile.xml
-2:    => validateTELEMAC.py -k 13
----------'''))
+a certain rank, and a certain tag'''))
 
     parser = add_runcode_argument(parser)
-    parser.add_argument( \
-        "-v", "--version", dest="version", default='',
-        help="specify the report version number, default is an empty string")
-    parser.add_argument( \
-        "-m", "--modules", dest="modules", default='',
-        help="specify the list modules, default is taken from config file")
-    parser.add_argument( \
-        "--screen", action="store_true", dest="display", default=False,
-        help="specify whether to display on screen or save silently")
     parser.add_argument( \
         "-b", "--bypass", action="store_true", dest="bypass", default=False,
         help="will bypass execution failures and try to carry on "\
@@ -168,33 +358,44 @@ which means that, for instance:
     # Combine with all filters above, "rank" now controls everything
     # and Jenkins can control "rank"
     parser.add_argument( \
-        "-k", "--rank", dest="rank", default='0',
-        help="specify the (combination of) rank(s) to be validated "\
-              "(default is 0, i.e. all test cases)")
+        "-k", "--rank", dest="rank", type=int, default=4,
+        help="specify the ranks to be validated all rank lower or equal to "
+             "the value will be run")
+    parser.add_argument( \
+        "--tags", dest="tags", default='all',
+        help=\
+         "specify tags (; separated) to run "\
+         "  '-tag' will do the opposite and "\
+         "tag1+tag2 will run cases that has both tag1 and tag2), "\
+         "default is all of them")
     parser.add_argument( \
         "--valrootdir", dest="val_root", default='',
         help="specify the directory in which to search the validation cases, "\
               "default is taken from config file")
     parser.add_argument( \
-        "--run_only", action="store_true", dest="run_only", default=False,
-        help="Only do the action type")
+        "--vnv-pre", action="store_true", dest="vnv_pre", default=False,
+        help="Only do pre-treatment")
     parser.add_argument( \
-        "--todos", dest="todos", default='',
-        help="filter specific actions from the XML file, "\
-              "and will only do these by default")
+        "--vnv-run", action="store_true", dest="vnv_run", default=False,
+        help="Only do execution for each study")
     parser.add_argument( \
-        "--report", dest="report_name", default='',
-        help="will create a report summary of with your chosen middle name")
+        "--vnv-check", action="store_true", dest="vnv_check", default=False,
+        help="Only do check of results (epsilons)")
+    parser.add_argument( \
+        "--vnv-post", action="store_true", dest="vnv_post", default=False,
+        help="Only do post-treatment")
+    parser.add_argument( \
+        "--report-name", dest="report_name", default='',
+        help="will create a csv containing information on the validation "\
+             "such as execution time, rank, if it passed...")
     parser.add_argument( \
         "--clean", action="store_true", dest="cleanup", default=False,
         help="will erase all object, executable, result files "\
-              "from subfolders on the selected configs/modules")
+              "from subfolders for the actual configuration")
     parser.add_argument( \
-        "--tags", dest="tags", default='all',
-        help=\
-         "specify tags (; separated) to run (if an xml file contains the tag"
-         " 'tag' it will be run '-tag' will do the opposite), "\
-         "default is all of them")
+        "--full-clean", action="store_true", dest="full_cleanup", default=False,
+        help="will erase all vnv study folders regarding of configurations")
+
     # Options for notebook
     parser.add_argument(
         "--notebook",
@@ -210,30 +411,53 @@ which means that, for instance:
         dest="nb_update",
         action="store_true", default=False,
         help="Update notebook file with the runned one")
+    parser.add_argument(
+        "--verbose",
+        dest="verbose",
+        action="store_true", default=False,
+        help="More verbose validation")
 
-    parser.add_argument("args", metavar='xml file(s)', nargs='*')
+    parser.add_argument("args", metavar='Python file(s)', nargs='*')
     options = parser.parse_args()
 
+    # Conversion of options.tags (replacing all by list) and checking that the
+    # value is valid
     # Removing quotes
     tmp_tag = options.tags.strip("'\"")
     options.tags = tmp_tag
     # Checking that tags are valid
     for tag in options.tags.split(';'):
-        if tag == 'all':
-            continue
-        # Removing - if in tag
-        ttag = tag[1:] if tag[0] == '-' else tag
-        if ttag not in TAGS:
-            raise TelemacException(\
-               "Unknow tag: {tag}\nTags available: {tags}"\
-               .format(tag=ttag, tags=';'.join(TAGS)))
+        if '+' in tag:
+            for and_tag in tag.split('+'):
+                # Removing - if in tag
+                ttag = and_tag[1:] if and_tag[0] == '-' else and_tag
+                if ttag not in TAGS:
+                    raise TelemacException(\
+                       "Unknow tag: {tag}\nTags available: {tags}"\
+                       .format(tag=ttag, tags=';'.join(TAGS)))
+        else:
+            if tag == 'all':
+                continue
+            # Removing - if in tag
+            ttag = tag[1:] if tag[0] == '-' else tag
+            if ttag not in TAGS:
+                raise TelemacException(\
+                   "Unknow tag: {tag}\nTags available: {tags}"\
+                   .format(tag=ttag, tags=';'.join(TAGS)))
 
     # Replacing all by list of tags
     if 'all' in options.tags.split(';'):
         options.tags = options.tags.replace('all', ';'.join(TAGS))
 
-    return options
+    # If pre, run, post are all false switching them to true
+    if not(options.vnv_pre or options.vnv_run or
+           options.vnv_check or options.vnv_post):
+        options.vnv_pre = True
+        options.vnv_run = True
+        options.vnv_check = True
+        options.vnv_post = True
 
+    return options
 
 def config_corrections(options, cfgname):
     """
@@ -247,11 +471,6 @@ def config_corrections(options, cfgname):
     CFGS.cfgname = cfgname
     cfg = CFGS.configs[cfgname]
     # still in lower case
-    if options.modules != '':
-        cfg['modules'] = options.modules.replace(',', ' ')\
-                                        .replace(';', ' ')\
-                                        .replace('.', ' ')
-    cfg['display'] = options.display
     if options.val_root != '':
         cfg['val_root'] = options.val_root
     # parsing for proper naming
@@ -273,12 +492,11 @@ def main():
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     update_config(options)
-    root = CFGS.get_root()
-    version = CFGS.configs[CFGS.cfgname].get('version', options.version)
+    version = CFGS.configs[CFGS.cfgname].get('version', 'trunk')
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(CFGS.get_root())
+    svn_banner(CFGS.get_root(), version)
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
@@ -290,121 +508,23 @@ def main():
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Forces not to use any Xwindows backend for Jenkins ~~~~~~~~~~
-    if not options.display:
+    if options.vnv_post:
         import matplotlib.pyplot as plt
 
         plt.switch_backend('agg')
-        try:
-            from mayavi import mlab
-            mlab.options.offscreen = True
-        except ImportError:
-            pass
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     xcpts = Messages()
 
     # ~~~~ Reporting summary ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    reports = Report(options.report_name)
+    report = OrderedDict()
+    cfg = config_corrections(options, CFGS.cfgname)
 
-    if options.args != []:
-        # Notebook validation
-        if options.notebook:
-            for nb_file in options.args:
-                print('\n\nFocused validation on ' \
-                       + nb_file + '\n' + '~' * 72 + '\n')
-                run_notebook(nb_file, options.nb_timeout, options.nb_update)
-        # Xml validation
-        else:
-            # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-            # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
-            print('\n\nScanning XML files and configurations\n'+'~'*72+'\n')
-            xmls = {}
-            for cfgname in CFGS.configs:
-                cfg = config_corrections(options, cfgname)
-
-                for xml_file in options.args:
-                    abs_xml_file = path.abspath(xml_file)
-                    if not path.isfile(abs_xml_file):
-                        raise TelemacException(\
-                                '\nNot able to find your XML file: {}\n'
-                                ' ... maybe something wrong with '
-                                'your command line'.format(abs_xml_file))
-                    if not abs_xml_file in xmls:
-                        xmls[abs_xml_file] = {}
-                    xmls[abs_xml_file][cfgname] = \
-                            {'cfg': cfg, 'options': options}
-
-            # ~ Running the XML commands
-            for xml_file, xml in xmls.items():
-                print('\n\nFocused validation on ' \
-                       + xml_file + '\n' + '~' * 72 + '\n')
-                run_validation(xml_file, xml, options.report_name, root,
-                               version, reports, xcpts, options.bypass,
-                               options.run_only)
-                # Check if the validation crashed
-                if xcpts.not_empty() and not options.bypass:
-                    break
+    if options.notebook:
+        run_validation_notebooks(options, report, xcpts)
     else:
-        if options.notebook:
-            print('\n\nScanning XML files and configurations\n'+'~'*72+'\n')
-            run_validation_notebooks(root, options.bypass, options.nb_timeout,
-                                     options.nb_update, xcpts)
-
-        else:
-            # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-            # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
-            print('\n\nScanning XML files and configurations\n'+'~'*72+'\n')
-            xmls = {}
-            nxmls = 0
-            for cfgname in CFGS.configs:
-                cfg = config_corrections(options, cfgname)
-                # Loop on modules (i.e first layer of folder: examples/*)
-                for code_name in cfg['VALIDATION']:
-                    xml_keys = cfg['VALIDATION'][code_name]
-                    if not code_name in xmls:
-                        xmls[code_name] = {}
-                    # Loop on examples folder
-                    # (i.e. second layer of folder examples/code_name/*)
-                    for key in xml_keys:
-                        if key != 'path':
-                            if not key in xmls[code_name]:
-                                xmls[code_name][key] = {}
-                            xml_dir = path.join(xml_keys['path'], key)
-                            # Loop on xml in folder
-                            # (examples/code_name/key/*.xml)
-                            for xml_file in xml_keys[key]:
-                                xml_path = path.join(xml_dir, xml_file)
-                                if not xml_path in xmls[code_name][key]:
-                                    xmls[code_name][key][xml_path] = {}
-                                nxmls += 1
-                                xmls[code_name][key][xml_path][cfgname] = \
-                                    {'cfg': cfg, 'options': options}
-            nxmls = nxmls // len(CFGS.configs)
-
-            # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-            # ~~~~ Running the XML commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            print('\n\nLooping through all XML files ...\n' + '~' * 72 + '\n')
-            ixmls = 0
-            for code_name in sorted(xmls):
-                for key in sorted(xmls[code_name]):
-                    for xml_file in sorted(xmls[code_name][key]):
-                        ixmls += 1
-                        print('\n\nValidation < {}/{} > of {} of module {}'\
-                              .format(ixmls, nxmls, key, code_name))
-                        print('     XML file: ' + xml_file + '\n' + '~' * 72)
-
-                        xml = xmls[code_name][key][xml_file]
-                        run_validation(path.realpath(xml_file), xml,
-                                       options.report_name, root, version,
-                                       reports, xcpts, options.bypass,
-                                       options.run_only)
-                        if xcpts.not_empty() and not options.bypass:
-                            break
-
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Writes the Validation Report in a CSV file ~~~~~~~~~~~~~~~~~~~~
-    reports.dump()
+        run_validation_python(cfg, options, report, xcpts)
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

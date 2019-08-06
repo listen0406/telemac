@@ -39,8 +39,8 @@
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
           DO IPOIN=1,NPOIN
-            EIKON=( (X(IPOIN)-15.D0)**2 + (Y(IPOIN)-10.2D0)**2 ) / 2.D0
-            T%ADR(ITRAC)%P%R(IPOIN) = EXP(-EIKON)
+            EIKON=((X(IPOIN)-15.0D0)**2 + (Y(IPOIN)-10.0D0)**2)
+            T%ADR(ITRAC)%P%R(IPOIN) = EXP(-0.2D0*EIKON)
           ENDDO
         ENDDO
       ENDIF

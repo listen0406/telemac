@@ -8,6 +8,9 @@ from execution.tools import EMPTY_LINE, ENTRY_QUOTE, EXIT_SQUOTE, EXIT_DQUOTE,\
 from utils.exceptions import TelemacException
 import re
 
+# Global variable containing parsed dictionaries
+DICOS = {}
+
 class TelemacDico(object):
     """
     Class to manipulation a Telemac-Mascaret dictionary

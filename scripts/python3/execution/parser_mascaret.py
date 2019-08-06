@@ -51,6 +51,20 @@ def scan_xcas(fle):
         inputfile.append((root2.find('parametresCasier')\
                                      .find('fichierGeomCasiers').text))
 
+    #looking for "paramtresPhysique"
+    if root2.find('parametresTraceur') is not None:
+        root_tracer = root2.find('parametresTraceur')
+        if root_tracer.find('parametresConcentrationsInitialesTraceur') is not None:
+            inputfile.append(root_tracer.find('parametresConcentrationsInitialesTraceur').find('fichConcInit').text)
+
+        if root_tracer.find('parametresNumeriquesQualiteEau') is not None:
+            inputfile.append(root_tracer.find('parametresNumeriquesQualiteEau').find('fichParamPhysiqueTracer').text)
+            inputfile.append(root_tracer.find('parametresNumeriquesQualiteEau').find('fichMeteoTracer').text)
+
+        lois = root_tracer.find('parametresLoisTraceur').find('loisTracer')
+        for loi in lois:
+            inputfile.append(loi.find('fichier').text)
+
     return inputfile
 
 

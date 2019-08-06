@@ -62,12 +62,34 @@ def compute_segments_normals(polyline_coords):
             prev_x, prev_y = x, y
             normals.append([0, 0])
         else:
-            normal_length = get_norm2((prev_y, x), (y, prev_x))
+            normal_length = get_norm2((x, y), (prev_x, prev_y))
             if normal_length < 10e-10:
-                raise TelemacException("In the flux calculation, the normal "\
+                raise TelemacException("The normal "\
                     "length is too small, check your mesh and polyline\n")
             normals.append([y-prev_y, prev_x-x]/normal_length)
     return normals
+
+def compute_segments_tangents(polyline_coords):
+    """
+    Compute the tangents to each segment of the polygonal chain
+    and store it in the second point of each segment (the
+    first point of the polygonal chain gets a zero normal).
+
+    @param polyline_coords: coordinates of the polygonal chain
+    """
+    tangents = []
+    prev_x, prev_y = None, None
+    for x, y in polyline_coords:
+        if prev_x is None:  # the first point doesn't have a normal vector
+            prev_x, prev_y = x, y
+            tangents.append([0, 0])
+        else:
+            normal_length = get_norm2((prev_y, x), (y, prev_x))
+            if normal_length < 10e-10:
+                raise TelemacException("The normal "\
+                    "length is too small, check your mesh and polyline\n")
+            tangents.append([x-prev_x, y-prev_y]/normal_length)
+    return tangents
 
 def wet_area_2d(polyline_coords, water_depth):
     """
