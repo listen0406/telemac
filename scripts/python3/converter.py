@@ -21,6 +21,7 @@ from data_manip.conversion.sis2gaia import sis2gaia_parser, sis2gaia
 from pretel.generate_atm import generate_atm, generate_atm_parser
 from pretel.convert_to_bnd import generate_bnd, generate_bnd_parser
 from pretel.stbtel_refine import run_refine, stbtel_refine_parser
+from vvytel.xml2py import xml2py, xml2py_parser
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -45,8 +46,6 @@ def main():
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nInterpreting command line options\n'+'~'*72+'\n')
-
     parser = ArgumentParser()
     subparser = parser.add_subparsers(\
             help='converter command to do', dest='command')
@@ -68,6 +67,7 @@ def main():
             'Conversion from MED to serafin double precision')
     subparser = stbtel_refine_parser(subparser)
     subparser = sis2gaia_parser(subparser)
+    subparser = xml2py_parser(subparser)
 
     options = parser.parse_args()
 
@@ -107,12 +107,10 @@ def main():
                    options.bnd_file)
     elif options.command == "sis2gaia":
         sis2gaia(options.sis_cas, options.gaia_cas)
+    elif options.command == "xml2py":
+        xml2py(options.input_file, options.out_file, options.skip)
     else:
         parser.print_help()
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nMy work is done\n\n')
 
     sys.exit(0)
 
