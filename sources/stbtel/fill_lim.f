@@ -3,7 +3,7 @@
 !                       *******************
 !
      & (NPTFR,NPTFRX,NTRAC,LIHBOR,LIUBOR,LIVBOR,LITBOR,
-     &  HBOR,UBOR,VBOR,CHBORD,TBOR,ATBOR,BTBOR)
+     &  HBOR,UBOR,VBOR,CHBORD,TBOR,ATBOR,BTBOR, NBOR, OLD_NBOR)
 !
 !***********************************************************************
 ! PROGICIEL : STBTEL  V5.2                 J-M JANIN   (LNH) 30 87 72 84
@@ -40,44 +40,75 @@
       DOUBLE PRECISION, INTENT(INOUT) :: HBOR(NPTFRX)
       DOUBLE PRECISION, INTENT(INOUT) :: CHBORD(NPTFRX)
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: TBOR, ATBOR, BTBOR
+      INTEGER, INTENT(IN) :: NBOR(NPTFRX), OLD_NBOR(NPTFRX)
+
+      INTEGER, ALLOCATABLE :: TMP(:)
+      DOUBLE PRECISION, ALLOCATABLE :: DTMP(:)
 !
       INTEGER I, P1, P2
       INTEGER VAL_P1, VAL_P2, IDX
-!
-      DO I=NPTFR,1,-1
-!
-        LIHBOR(2*I-1)=LIHBOR(I)
-        LIUBOR(2*I-1)=LIUBOR(I)
-        LIVBOR(2*I-1)=LIVBOR(I)
-!
-        CHBORD(2*I-1)=CHBORD(I)
-        HBOR(2*I-1)=HBOR(I)
-        UBOR(2*I-1,1)=UBOR(I,1)
-        VBOR(2*I-1,1)=VBOR(I,1)
-        UBOR(2*I-1,2)=UBOR(I,2)
-        VBOR(2*I-1,2)=VBOR(I,2)
-!
-        CHBORD(2*I)=CHBORD(I)
-        HBOR(2*I)=HBOR(I)
-        UBOR(2*I,1)=UBOR(I,1)
-        VBOR(2*I,1)=VBOR(I,1)
-        UBOR(2*I,2)=UBOR(I,2)
-        VBOR(2*I,2)=VBOR(I,2)
-!
-        IF(NTRAC.GT.0) THEN
-          LITBOR%ADR(1)%P%I(2*I-1)=LITBOR%ADR(1)%P%I(I)
-!
-          TBOR%ADR(1)%P%R(2*I-1)=TBOR%ADR(1)%P%R(I)
-          ATBOR%ADR(1)%P%R(2*I-1)=ATBOR%ADR(1)%P%R(I)
-          BTBOR%ADR(1)%P%R(2*I-1)=BTBOR%ADR(1)%P%R(I)
-!
-          TBOR%ADR(1)%P%R(2*I)=TBOR%ADR(1)%P%R(I)
-          ATBOR%ADR(1)%P%R(2*I)=ATBOR%ADR(1)%P%R(I)
-          BTBOR%ADR(1)%P%R(2*I)=BTBOR%ADR(1)%P%R(I)
+
+      LOGICAL :: REORDER, FOUND
+      INTEGER, ALLOCATABLE :: CONV(:)
+      INTEGER J, NODE
+
+      ! Check if the nbor of the original mesh has the same oredering as
+      ! the one in the refine mesh that went through ranbo
+      REORDER = .FALSE.
+      DO I=1,NPTFR
+        IF (OLD_NBOR(I) .NE. NBOR(2*I-1)) THEN
+          REORDER = .TRUE.
+          EXIT
         ENDIF
-!
       ENDDO
+
+      ALLOCATE(CONV(NPTFR))
+
+      IF (REORDER) THEN
+        DO I=1,NPTFR
+          NODE = NBOR(2*I-1)
+          FOUND = .FALSE.
+          DO J=1,NPTFR
+            IF (OLD_NBOR(J).EQ.NODE) THEN
+              FOUND = .TRUE.
+              EXIT
+            ENDIF
+          ENDDO
+          CONV(I) = J
+        ENDDO
+      ELSE
+        DO I=1,NPTFR
+          CONV(I) = I
+        ENDDO
+      ENDIF
 !
+
+      ! Setting all odd value to the not refined value (this is valid
+      ! because fo the reodering and the fact that each boundary segment
+      ! is split in two)
+      ! Using usb array ensure that we first read all the values and
+      ! then copy them
+
+      LIHBOR(1:NPTFR:2)=LIHBOR(CONV)
+      LIUBOR(1:NPTFR:2)=LIUBOR(CONV)
+      LIVBOR(1:NPTFR:2)=LIVBOR(CONV)
+
+      CHBORD(1:NPTFR:2)=CHBORD(CONV)
+      HBOR(1:NPTFR:2)=HBOR(CONV)
+      UBOR(1:NPTFR:2,1)=UBOR(CONV,1)
+      VBOR(1:NPTFR:2,1)=VBOR(CONV,1)
+      UBOR(1:NPTFR:2,2)=UBOR(CONV,2)
+      VBOR(1:NPTFR:2,2)=VBOR(CONV,2)
+
+      IF (NTRAC.GT.0) THEN
+        LITBOR%ADR(1)%P%I(1:NPTFR:2)=LITBOR%ADR(1)%P%I(CONV)
+        ATBOR%ADR(1)%P%R(1:NPTFR:2)=ATBOR%ADR(1)%P%R(CONV)
+        BTBOR%ADR(1)%P%R(1:NPTFR:2)=BTBOR%ADR(1)%P%R(CONV)
+      ENDIF
+
+      DEALLOCATE(CONV)
+!
+      ! Filling the point in the middle of each segment
       DO I=1,NPTFR
 
         P1 = 2*I-1
@@ -118,9 +149,17 @@
         LIHBOR(2*I)=LIHBOR(IDX)
         LIUBOR(2*I)=LIUBOR(IDX)
         LIVBOR(2*I)=LIVBOR(IDX)
+        CHBORD(2*I)=CHBORD(IDX)
+        HBOR(2*I)=HBOR(IDX)
+        UBOR(2*I,1)=UBOR(IDX,1)
+        VBOR(2*I,1)=VBOR(IDX,1)
+        UBOR(2*I,2)=UBOR(IDX,2)
+        VBOR(2*I,2)=VBOR(IDX,2)
 !
         IF(NTRAC.GT.0) THEN
           LITBOR%ADR(1)%P%I(2*I)=LITBOR%ADR(1)%P%I(IDX)
+          ATBOR%ADR(1)%P%R(2*I)=ATBOR%ADR(1)%P%R(IDX)
+          BTBOR%ADR(1)%P%R(2*I)=BTBOR%ADR(1)%P%R(IDX)
         ENDIF
 !
       ENDDO

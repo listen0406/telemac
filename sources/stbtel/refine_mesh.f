@@ -86,6 +86,7 @@
       INTEGER, ALLOCATABLE :: TRAV1(:),TRAV2(:),TRAV3(:)
       INTEGER, ALLOCATABLE :: IKLE(:,:),IFABOR(:,:),TRAV4(:,:)
       INTEGER, ALLOCATABLE :: NBOR(:),KP1BOR(:),NCOLOR(:),NCOLFR(:)
+      INTEGER, ALLOCATABLE :: OLD_NBOR(:)
 !
 !     TODO: CHECK THAT THE MESH IS COMPOSED OF TRIANGLES, OTHERWISE
 !     THIS DOES NOT WORK
@@ -110,6 +111,7 @@
       ALLOCATE(NCOLOR(NPOINMAX),STAT=ERR)
       ALLOCATE(NCOLFR(NPOINMAX),STAT=ERR)
       ALLOCATE(SHP(NPOINMAX,3),STAT=ERR)
+      allocate(old_nbor(npoinmax))
 !
 !=======================================================================
 ! DIVISION BY 4 OF THE WHOLE MESH
@@ -175,9 +177,13 @@
         CALL BIEF_ININDS(MESHINIT%NPOIN,MESHINIT%NPTFR,MESHINIT%NELEM,
      &                   MESHINIT%NPMAX,MESHINIT%NPTFRX,MESHINIT%NELMAX,
      &                   1,MESHINIT%NPTFR,MESHINIT%NDS,MESHINIT%NELEB)
+        ! Dirty work around so that fill_lim is not reordering
+        DO I=1,OLD_NPTFR
+          old_nbor(i) = nbor(2*i-1)
+        ENDDO
         CALL FILL_LIM(OLD_NPTFR,NPTFRMAX,NTRAC,LIHBOR,
      &                LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,
-     &                CHBORD,TBOR,ATBOR,BTBOR)
+     &                CHBORD,TBOR,ATBOR,BTBOR,nbor,old_nbor)
 !       TODO: SHOULD BE GENERIC
 !       COULD BE DONE ONCE AFTER THE LAST REFINEMENT, WITH FINEMESH%NPOIN
         DO I=1,MESHINIT%NPOIN
@@ -217,6 +223,7 @@
       DEALLOCATE(KP1BOR)
       DEALLOCATE(NCOLFR)
       DEALLOCATE(SHP)
+      DEALLOCATE(OLD_NBOR)
 !
 !-----------------------------------------------------------------------
 !
