@@ -2199,7 +2199,7 @@
           ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
      &         'RECORD: '//I2CHAR(RECORD)//' IS NOT WITHIN [0, '//
-     &         I2CHAR(NTIMESTEP)//']'
+     &         I2CHAR(NTIMESTEP-1)//']'
           RETURN
         ELSE
           IREC = RECORD
