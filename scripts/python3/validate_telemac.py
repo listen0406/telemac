@@ -80,10 +80,17 @@ def check_python_rank_tags(py_file, options):
     chdir(val_dir)
 
     # Importing vnv_class from py_file
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("vnv_module", py_file)
-    vnv_stuff = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(vnv_stuff)
+    try:
+        # Code foor Python 3.5+
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("vnv_module", py_file)
+        vnv_stuff = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vnv_stuff)
+    except:
+        from importlib.machinery import SourceFileLoader
+
+        vnv_stuff = SourceFileLoader("vnv_module", py_file).load_module()
+
 
     name = path.splitext(py_file)[0]
     my_vnv_study = vnv_stuff.VnvStudy(name, val_dir, options)
@@ -232,10 +239,16 @@ def run_python(py_file, options, report, xcpts):
 
         chdir(val_dir)
         # Importing vnv_class from py_file
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("vnv_module", val_py_file)
-        vnv_stuff = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(vnv_stuff)
+        try:
+            # Code foor Python 3.5+
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("vnv_module", py_file)
+            vnv_stuff = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(vnv_stuff)
+        except:
+            from importlib.machinery import SourceFileLoader
+
+            vnv_stuff = SourceFileLoader("vnv_module", py_file).load_module()
 
         name = path.splitext(py_file)[0]
         my_vnv_study = vnv_stuff.VnvStudy(name, val_dir, options)

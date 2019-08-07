@@ -33,7 +33,7 @@ def get_files_validation_telemac(root):
         val = {ddir: []}
         _, _, filenames = next(walk(path.join(dirpath, ddir)))
         for fle in filenames:
-            if path.splitext(fle)[1] == '.xml':
+            if path.splitext(fle)[0][0:4] == 'vnv_':
                 val[ddir].append(fle)
         if val[ddir] != []:
             validation.update(val)

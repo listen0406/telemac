@@ -496,11 +496,19 @@ class TelemacCas(object):
         """
         file_key = None
         # Search in in_files and out_files for the submit
-        for key, sub in {**self.in_files, **self.out_files}.items():
+        for key, sub in self.out_files.items():
             if submit in sub:
                 file_key = key
                 file_sub = sub
                 break
+
+        # Was not found in the out files looking in the input files
+        if file_key is None:
+            for key, sub in self.in_files.items():
+                if submit in sub:
+                    file_key = key
+                    file_sub = sub
+                    break
 
         if file_key is None:
             raise TelemacException(\
