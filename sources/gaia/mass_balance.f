@@ -244,7 +244,7 @@
             WRITE(LU,2033) SUMLOST
             IF(SUMMASS0ACT.GT.1.D-8) THEN
               RELATI = SUMLOST / SUMMASS0ACT
-              WRITE(LU,2130) RELATI
+              WRITE(LU,2130) RELATI,SUMMASS0ACT
             ENDIF
           ENDIF
 !
@@ -279,6 +279,7 @@
               WRITE(LU,2114) SUM_EROSION(I)
               WRITE(LU,2115) SUM_DEPOSITION(I)
               WRITE(LU,2028) MASS0TOT(I)
+              WRITE(LU,2029) MASS0ACT(I)
               WRITE(LU,2910) MASSTOT(I)
               IF(NESTOR) WRITE(LU,2022) SUMMASSNESTOR(I)
               WRITE(LU,2034) LOST
@@ -322,6 +323,7 @@
               WRITE(LU,2114) SUMEROSTOT
               WRITE(LU,2115) SUMDEPOTOT
               WRITE(LU,2028) SUMMASS0TOT
+              WRITE(LU,2029) SUMMASS0ACT
               WRITE(LU,2910) SUMMASSTOT
               IF(NESTOR) WRITE(LU,2022) SUMNESTOR
               WRITE(LU,2034) SUMLOST
@@ -349,6 +351,8 @@
 2010  FORMAT(5X,'TOTAL BED EVOLUTIONS                      = ',G16.7,
      &       '  ( KG )')
 2028  FORMAT(5X,'INITIAL MASS                              = ',G16.7,
+     &       '  ( KG )')
+2029  FORMAT(5X,'INITIAL MASS ACTIVE LAYER                 = ',G16.7,
      &       '  ( KG )')
 2033  FORMAT(5X,'LOST MASS                                 = ',G16.7,
      &       '  ( KG )')
