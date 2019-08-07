@@ -124,7 +124,7 @@ def check_python_rank_tags(py_file, options):
                     tag_ok = opt_tag[1:] not in tags
                 else:
                     tag_ok = opt_tag in tags
-            tags_ok = tags_ok or tag_ok
+                tags_ok = tags_ok or tag_ok
         else:
             for tag in tags:
                 # If -tag that means that the Python should not be run
@@ -132,8 +132,8 @@ def check_python_rank_tags(py_file, options):
                     tags_ok = False
                     break
                 tag_ok = tag in opt_tags
-            # Checking that at least one of the tags is in opt_tags
-            tags_ok = tags_ok or tag_ok
+                # Checking that at least one of the tags is in opt_tags
+                tags_ok = tags_ok or tag_ok
     else:
         raise TelemacException("Missing tag in Python file:\n"+py_file)
 
@@ -143,7 +143,7 @@ def check_python_rank_tags(py_file, options):
         print('       File tags: {}'.format(';'.join(tags)))
         print('       Options tags: {}'.format(options.tags))
 
-    return tag_ok and rank_ok
+    return tags_ok and rank_ok
 
 
 def run_validation_python(cfg, options, report, xcpts):
