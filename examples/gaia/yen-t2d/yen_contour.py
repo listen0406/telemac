@@ -69,7 +69,7 @@ def main(selafinfile, in_title):
                                       levels, extend='both', alpha=0.6)
 
     cbar = plt.colorbar()
-    cbar.set_label('EVOLUTION')
+    cbar.set_label('NORMALISED EVOLUTION')
     #plt.legend()
 
     data_xmin = 96.6819 -0.12

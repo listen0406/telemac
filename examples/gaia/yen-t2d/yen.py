@@ -97,7 +97,7 @@ def main(selafinfile, in_title):
     plt.plot(distance_profile_90, evolutionCut_90, "<--", color="green",
              label="Simulation")
     plt.xlabel("Distance [m]")
-    plt.ylabel("Evolution [m]")
+    plt.ylabel("Normalised evolution [-]")
     plt.grid()
     plt.xlim([0.0, 1.0])
     plt.legend()
@@ -113,7 +113,7 @@ def main(selafinfile, in_title):
     plt.plot(distance_profile_180, evolutionCut_180, "<--", color="green",
              label="Simulation")
     plt.xlabel("Distance [m]")
-    plt.ylabel("Evolution [m]")
+    plt.ylabel("Normalised evolution [-]")
     plt.grid()
     plt.xlim([0.0, 1.0])
     plt.legend()
