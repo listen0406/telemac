@@ -114,7 +114,7 @@ if __name__ == "__main__":
     triplotcontourf = plt.tricontourf(meshx,meshy,mesh,evolution,levels,extend='both',alpha=0.6)
 
     cbar = plt.colorbar()
-    cbar.set_label('EVOLUTION')
+    cbar.set_label('NORMALISED EVOLUTION')
     #plt.legend()
 
     data_xmin =  96.6819 -0.12
