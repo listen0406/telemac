@@ -68,7 +68,11 @@ SUBROUTINE aed2_define_silica(data, namlst)
 
    AED_REAL          :: rsi_initial=4.5
    AED_REAL          :: rsi_min=zero_
+#ifdef __NAGFOR__
+   AED_REAL          :: rsi_max
+#else
    AED_REAL          :: rsi_max=nan_
+#endif
    AED_REAL          :: Fsed_rsi = 3.5
    AED_REAL          :: Ksed_rsi = 30.0
    AED_REAL          :: theta_sed_rsi = 1.0

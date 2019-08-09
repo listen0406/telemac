@@ -29,6 +29,13 @@ ifeq ($(F90),ifort)
   LIBS+=-lifcore -lsvml
   LIBS+=-limf -lintlc
   LIBS+=-L/opt/intel/lib -Wl,-rpath=/opt/intel/lib
+else ifeq ($(F90),nagfor)
+  DEBUG_FFLAGS=-g -gline
+  OPT_FFLAGS=-O3
+  FFLAGS=-PIC -O3 -kind=byte -nan -D__NAGFOR__ -free $(DEFINES) $(INCLUDES)
+  ifeq ($(WITH_CHECKS),true)
+    FFLAGS+=-C=all
+  endif
 else ifeq ($(F90),open95)
   INCLUDES+=-I/opt/open64/include
   DEBUG_FFLAGS=-g -fbacktrace
@@ -117,6 +124,7 @@ ${objdir}/aed2_common.o
 
 all: libaed2.a
 
+shared: libaed2.so
 
 ${objdir}:
 	@mkdir ${objdir}
@@ -124,6 +132,9 @@ ${objdir}:
 libaed2.a: ${objdir} ${OBJS}
 	ar rv $@ ${OBJS}
 	ranlib $@
+
+libaed2.so: ${objdir} ${OBJS}
+	$(F90) -shared $(FFLAGS) ${OBJS} -g -o $@
 
 clean: ${objdir}
 	@touch ${objdir}/1.o
@@ -133,6 +144,7 @@ clean: ${objdir}
 
 distclean: clean
 	@touch libaed2.a
+	@touch libaed2.so
 	/bin/rm libaed2.a
 	/bin/rmdir obj
 

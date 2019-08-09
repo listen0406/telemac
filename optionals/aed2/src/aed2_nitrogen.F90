@@ -78,10 +78,18 @@ SUBROUTINE aed2_define_nitrogen(data, namlst)
 
    AED_REAL          :: nit_initial=4.5
    AED_REAL          :: nit_min=zero_
+#ifdef __NAGFOR__
+   AED_REAL          :: nit_max
+#else
    AED_REAL          :: nit_max=nan_
+#endif
    AED_REAL          :: amm_initial=4.5
    AED_REAL          :: amm_min=zero_
+#ifdef __NAGFOR__
+   AED_REAL          :: amm_max
+#else
    AED_REAL          :: amm_max=nan_
+#endif
    AED_REAL          :: Rnitrif = 0.01
    AED_REAL          :: Rdenit = 0.01
    AED_REAL          :: Fsed_amm = 3.5

@@ -114,7 +114,11 @@ MODULE aed2_core
 !#ifdef __GFORTRAN__
 !   AED_REAL           :: nan_ = zero_
 !#else
+#ifdef __NAGFOR__
+   AED_REAL :: nan_
+#else
    AED_REAL,PARAMETER :: nan_ = zero_ / zero_
+#endif
 !#endif
 
 !===============================================================================

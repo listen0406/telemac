@@ -82,7 +82,11 @@ SUBROUTINE aed2_define_oxygen(data, namlst)
    INTEGER  :: status
    AED_REAL :: oxy_initial=300.
    AED_REAL :: oxy_min=0.
+#ifdef __NAGFOR__
+   AED_REAL :: oxy_max
+#else
    AED_REAL :: oxy_max=nan_
+#endif
    AED_REAL :: Fsed_oxy = 48.0
    AED_REAL :: Ksed_oxy = 30.0
    AED_REAL :: theta_sed_oxy = 1.0
@@ -168,8 +172,8 @@ SUBROUTINE aed2_calculate_surface_oxygen(data,column,layer_idx)
 !
 !-------------------------------------------------------------------------------
 !BEGIN
-  
- !  print*,'aed2_calculate_surface_oxygen'   
+
+ !  print*,'aed2_calculate_surface_oxygen'
 
    !Get dependent state variables from physical driver
    temp = _STATE_VAR_(data%id_temp)    ! Temperature (degrees Celsius)

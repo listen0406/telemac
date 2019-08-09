@@ -82,7 +82,11 @@ SUBROUTINE aed2_define_phosphorus(data, namlst)
 
    AED_REAL          :: frp_initial   = 4.5
    AED_REAL          :: frp_min   = zero_
+#ifdef __NAGFOR__
+   AED_REAL          :: frp_max
+#else
    AED_REAL          :: frp_max   = nan_
+#endif
    ! Benthic
    AED_REAL          :: Fsed_frp      = 3.5
    AED_REAL          :: Ksed_frp      = 30.0
