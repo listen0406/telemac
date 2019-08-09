@@ -658,7 +658,10 @@
           INTEGER, INTENT(INOUT) :: NCHARA
           INTEGER I,N
 !         TODO: THIS LINE IS PERHAPS A BUG, SEE PREP_SENDBACK...
-          IF(NCHARA.EQ.0) RETURN
+          IF(NCHARA.EQ.0) THEN
+            NLOSTCHAR = 0
+            RETURN
+          ENDIF
           SENDCOUNTS=HEAPCOUNTS
           SDISPLS(1) = 0 ! CONTIGUOUS DATA
           DO I=2,NCSIZE
