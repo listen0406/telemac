@@ -39,6 +39,7 @@ TAGS = ["telemac2d",
         "khione",
         "artemis",
         "gaia",
+        "gotm",
         "full_valid",
         "med"]
 
