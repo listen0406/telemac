@@ -33,7 +33,7 @@ class VnvStudy(AbstractVnvStudy):
 
         self.add_study('vnv_2',
                        'telemac2d',
-                       't2d_cone.cas',
+                       't2d_cone_par.cas',
                        cas=cas)
         del cas
 
@@ -44,23 +44,23 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_cone.slf',
-                            eps=[1e-10, 1e-10, 1e-10, 1e-10, 1e-10, \
-                                 1e-10, 1e-10, 1e-10, 1e-10, 1e-10, \
-                                 1e-10, 1e-10, 1e-10, 1e-10, 1e-10])
+                            eps=[1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
+                                 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
+                                 1e-9, 1e-4, 1e-8, 1e-4, 1e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_cone.slf',
-                            eps=[1e-10, 1e-10, 1e-10, 1e-10, 1e-10, \
-                                 1e-10, 1e-10, 1e-10, 1e-10, 1e-10, \
-                                 1e-10, 1e-4, 1e-10, 1e-4, 1e-10])
+                            eps=[1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
+                                 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
+                                 1e-9, 1e-4, 1e-8, 1e-4, 1e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[1e-10, 1e-10, 1e-10, 1e-10, 1e-10, \
-                                 1e-10, 1e-10, 1e-10, 1e-10, 1e-10, \
-                                 1e-10, 1e-4, 1e-10, 1e-4, 1e-10])
+                            eps=[1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
+                                 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
+                                 1e-9, 1e-4, 1e-8, 1e-4, 1e-9])
 
     def _post(self):
         """
