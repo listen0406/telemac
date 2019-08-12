@@ -2,25 +2,24 @@
 """
 Contains plot functions wrappers for vnv
 """
-from data_manip.formats.regular_grid import interpolate_on_grid
-from data_manip.extraction.telemac_file import TelemacFile, linspace_poly
-from data_manip.computation.triangulation import triangulation_from_data
+from data_manip.extraction.telemac_file import linspace_poly
 from data_manip.computation.polyline_integrals import compute_segments_tangents
+from postel.plot2d import \
+        plot2d_triangle_mesh, plot2d_annotate_bnd, plot2d_scalar_map, \
+        plot2d_scalar_filled_contour, plot2d_scalar_contour, \
+        plot2d_streamlines, plot2d_vectors, mask_triangles, set_extrema
+from postel.plot3d import plot3d_scalar_map
+from postel.deco_vnv import decoVNV, decoVNV_bar, decoVNV_1d, decoVNV_markers
+from utils.exceptions import TelemacException
 import numpy as np
-import matplotlib.cm as cm
-import matplotlib.tri as mtri
-import matplotlib as mpl
 import matplotlib.pyplot as plt
-from postel.plot1d import *
-from postel.plot2d import *
-from postel.plot3d import *
-from postel.deco_vnv import *
 
 # _____             ________________________________________________
 # ____/ BAR PLOTS  /_______________________________________________/
 #
 
-def vnv_plotbar(data, fig_size=(6, 6),
+def vnv_plotbar(\
+         data, fig_size=None,
          fig_name='', fig_title=None,
          x_labels='', y_label='',
          legend_labels=None, split_bars=True,
@@ -59,17 +58,17 @@ def vnv_plotbar(data, fig_size=(6, 6),
     for n in range(nbar):
         # split bars on position
         if split_bars:
-            dx = bar_width/nbar
+            d_x = bar_width/nbar
             if nbar%2 == 0:
-                posn = pos + float(n - nbar//2)*dx + dx/2
+                posn = pos + float(n - nbar//2)*d_x + d_x/2
             else:
-                posn = pos + float(n - nbar//2)*dx
+                posn = pos + float(n - nbar//2)*d_x
         # plot all bars at same position
         else:
             posn = pos
-            dx = bar_width
+            d_x = bar_width
 
-        barp = plt.bar(posn, data[n], dx, **kwargs)
+        barp = plt.bar(posn, data[n], d_x, **kwargs)
         barps.append(barp[0])
 
     # Setting y scale
@@ -95,7 +94,8 @@ def vnv_plotbar(data, fig_size=(6, 6),
     plt.close(fig)
 
 
-def vnv_plotbar_cpu_times(action_time, fig_size=(6, 6),
+def vnv_plotbar_cpu_times(\
+         action_time, fig_size=None,
          fig_name='',
          **kwargs):
     """
@@ -109,7 +109,7 @@ def vnv_plotbar_cpu_times(action_time, fig_size=(6, 6),
     plt.style.use('default')
     plt.rcParams.update(decoVNV)
     plt.rcParams.update(decoVNV_bar)
-    fig, ax = plt.subplots(1, 1, figsize=fig_size)
+    fig, _ = plt.subplots(1, 1, figsize=fig_size)
     fig_legend = ('Par', 'Seq')
     bar_width = 0.35
 
@@ -118,8 +118,8 @@ def vnv_plotbar_cpu_times(action_time, fig_size=(6, 6),
     seq_times = []
     for key, item in action_time.items():
         splitted_key = key.split('_')
-        if len(splitted_key)>1:
-            if splitted_key[1]=='seq':
+        if len(splitted_key) > 1:
+            if splitted_key[1] == 'seq':
                 seq_cases.append(key.split('_')[0].upper())
                 seq_times.append(item[1])
 
@@ -127,21 +127,21 @@ def vnv_plotbar_cpu_times(action_time, fig_size=(6, 6),
     par_times = [0.0 for i in range(len(par_cases))]
     for key, item in action_time.items():
         splitted_key = key.split('_')
-        if len(splitted_key)>1:
-            if splitted_key[1]=='par':
+        if len(splitted_key) > 1:
+            if splitted_key[1] == 'par':
                 name = key.split('_')[0].upper()
                 idx = par_cases.index(name)
                 par_times[idx] = item[1]
 
     # plot
     pos = np.arange(len(seq_cases))
-    p2 = plt.bar(pos-bar_width/2., seq_times, bar_width, **kwargs)
-    p1 = plt.bar(pos+bar_width/2., par_times, bar_width, **kwargs)
+    p_2 = plt.bar(pos-bar_width/2., seq_times, bar_width, **kwargs)
+    p_1 = plt.bar(pos+bar_width/2., par_times, bar_width, **kwargs)
 
     # labels
     plt.ylabel('CPU times (s)')
     plt.xticks(pos, seq_cases)
-    plt.legend((p1[0], p2[0]), fig_legend)
+    plt.legend((p_1[0], p_2[0]), fig_legend)
 
     # save figure:
     if fig_name != '':
@@ -155,7 +155,8 @@ def vnv_plotbar_cpu_times(action_time, fig_size=(6, 6),
 # ____/ 1D PLOTS  /________________________________________________/
 #
 
-def vnv_plot1d(times, data, legend_labels, fig_size=(10, 4),
+def vnv_plot1d(\
+        times, data, legend_labels, fig_size=(10, 4),
         fig_name='', fig_title=None,
         ref=None, ref_label=None,
         xlim=None, ylim=None,
@@ -200,13 +201,13 @@ def vnv_plot1d(times, data, legend_labels, fig_size=(10, 4),
                 if relative:
                     item /= item[0]
                 ax.plot(times[idx]*x_factor, item, label=legend_labels[idx],
-                    color='r', ls='--', marker=',')
+                        color='r', ls='--', marker=',')
         else:
             ref *= y_factor
             if relative:
                 ref /= ref[0]
             ax.plot(times*x_factor, ref, label=legend_labels,
-                color='r', ls='--', marker=',')
+                    color='r', ls='--', marker=',')
 
     # plot res
     if isinstance(data, list):
@@ -216,7 +217,7 @@ def vnv_plot1d(times, data, legend_labels, fig_size=(10, 4),
             if relative:
                 item /= item[0]
             ax.plot(times[idx]*x_factor, item, label=legend_labels[idx],
-                **kwargs)
+                    **kwargs)
     else:
         data *= y_factor
         if relative:
@@ -245,7 +246,8 @@ def vnv_plot1d(times, data, legend_labels, fig_size=(10, 4),
         plt.show()
     plt.close(fig)
 
-def vnv_plot1d_history(var_name, res,
+def vnv_plot1d_history(\
+        var_name, res,
         legend_labels='', fig_size=(10, 4), fig_title=None,
         points=None, nodes=None,
         points_labels=None, nodes_labels=None,
@@ -302,59 +304,60 @@ def vnv_plot1d_history(var_name, res,
 
         if points is not None:
             ref_data = res0.get_timeseries_on_points(points, ref_name)
-            for i, point in enumerate(points):
-                ax.plot(res0.times*x_factor, ref_data[i,:]*y_factor,
-                    label=ref_label, color='r', ls='--', marker=',')
+            for i, _ in enumerate(points):
+                ax.plot(res0.times*x_factor, ref_data[i, :]*y_factor,
+                        label=ref_label, color='r', ls='--', marker=',')
 
         if nodes is not None:
             ref_data = res0.get_timeseries_on_nodes(nodes, ref_name)
-            for i, node in enumerate(nodes):
-                ax.plot(res0.times*x_factor, ref_data[i,:]*y_factor,
-                    label=ref_label, color='r', ls='--', marker=',')
+            for i, _ in enumerate(nodes):
+                ax.plot(res0.times*x_factor, ref_data[i, :]*y_factor,
+                        label=ref_label, color='r', ls='--', marker=',')
 
     # plot reference from file
     if ref_file is not None:
         assert ref_name is None
         ref_data = np.loadtxt(ref_file)
         ax.plot(ref_data[:, 0]*x_factor, ref_data[:, 1]*y_factor,
-            label=ref_label, color='r', ls='--', marker=',')
+                label=ref_label, color='r', ls='--', marker=',')
 
     # plot res
     if isinstance(res, list):
         for idx, res_item in enumerate(res):
             if points is not None:
                 if points_labels is None:
-                    points_labels = ["Point {}".format(point) for point in points]
+                    points_labels = \
+                            ["Point {}".format(point) for point in points]
                 data = res_item.get_timeseries_on_points(points, var_name)
-                for i, point in enumerate(points):
-                    ax.plot(res_item.times*x_factor, data[i,:]*y_factor,
-                        label=legend_labels[idx] + ' ' + points_labels[i],
-                        **kwargs)
+                for i, _ in enumerate(points):
+                    ax.plot(res_item.times*x_factor, data[i, :]*y_factor,
+                            label=legend_labels[idx] + ' ' + points_labels[i],
+                            **kwargs)
             if nodes is not None:
                 if nodes_labels is None:
                     nodes_labels = ["Node {}".format(node) for node in nodes]
                 data = res_item.get_timeseries_on_nodes(nodes, var_name)
-                for i, node in enumerate(nodes):
-                    ax.plot(res_item.times*x_factor, data[i,:]*y_factor,
-                        label=legend_labels[idx] + ' ' + nodes_labels[i],
-                        **kwargs)
+                for i, _ in enumerate(nodes):
+                    ax.plot(res_item.times*x_factor, data[i, :]*y_factor,
+                            label=legend_labels[idx] + ' ' + nodes_labels[i],
+                            **kwargs)
     else:
         if points is not None:
             if points_labels is None:
                 points_labels = ["Point {}".format(point) for point in points]
             data = res.get_timeseries_on_points(points, var_name)
-            for i, point in enumerate(points):
-                ax.plot(res.times*x_factor, data[i,:]*y_factor,
-                    label=legend_labels + ' ' + points_labels[i],
-                    **kwargs)
+            for i, _ in enumerate(points):
+                ax.plot(res.times*x_factor, data[i, :]*y_factor,
+                        label=legend_labels + ' ' + points_labels[i],
+                        **kwargs)
         if nodes is not None:
             if nodes_labels is None:
                 nodes_labels = ["Node {}".format(node) for node in nodes]
             data = res.get_timeseries_on_nodes(nodes, var_name)
-            for i, node in enumerate(nodes):
-                ax.plot(res.times*x_factor, data[i,:]*y_factor,
-                    label=legend_labels + ' ' + nodes_labels[i],
-                    **kwargs)
+            for i, _ in enumerate(nodes):
+                ax.plot(res.times*x_factor, data[i, :]*y_factor,
+                        label=legend_labels + ' ' + nodes_labels[i],
+                        **kwargs)
 
     # plot options
     if xlim is not None:
@@ -378,8 +381,9 @@ def vnv_plot1d_history(var_name, res,
         plt.show()
     plt.close(fig)
 
-def vnv_plot1d_polylines(var_name, res,
-        legend_labels='', fig_size=(6, 6), fig_title=None,
+def vnv_plot1d_polylines(\
+        var_name, res,
+        legend_labels='', fig_size=None, fig_title=None,
         ref_name=None, ref_file=None, ref_label='analytic',
         poly=None, poly_number=None, record=0, time=None,
         fig_name='',
@@ -479,9 +483,9 @@ def vnv_plot1d_polylines(var_name, res,
         else:
             raise TelemacException("Need BOTTOM variable to plot bottom")
         ax.plot(abs_curv*x_factor, bot_polylines[:, 0]*y_factor,
-            label=bottom_label, color='k', ls='-', lw=0.3, marker='')
-        yc = ax.get_ylim()
-        ax.fill_between(abs_curv, yc[0], bot_polylines[:, 0]*y_factor,
+                label=bottom_label, color='k', ls='-', lw=0.3, marker='')
+        y_c = ax.get_ylim()
+        ax.fill_between(abs_curv, y_c[0], bot_polylines[:, 0]*y_factor,
                         facecolor='k', alpha=0.15)
 
     # plot reference from variable in res
@@ -489,42 +493,45 @@ def vnv_plot1d_polylines(var_name, res,
         _, abs_curv, ana_polylines = res0.get_timeseries_on_polyline(
             poly, ref_name, poly_number)
         ax.plot(abs_curv*x_factor,
-            ana_polylines[:, record]*y_factor,
-            label=ref_label, color='r', ls='--', marker=',')
+                ana_polylines[:, record]*y_factor,
+                label=ref_label, color='r', ls='--', marker=',')
 
     # plot reference from file
     if ref_file is not None:
         assert ref_name is None
         ref_data = np.loadtxt(ref_file)
         ax.plot(ref_data[:, 0]*x_factor, ref_data[:, 1]*y_factor,
-            label=ref_label, color='r', ls='--', marker=',')
+                label=ref_label, color='r', ls='--', marker=',')
 
     # plot res
     if isinstance(res, list):
         for idx, res_item in enumerate(res):
             if isinstance(var_name, list):
-                _, abs_curv, char_polylines = res_item.get_timeseries_on_polyline(
+                _, abs_curv, char_polylines = \
+                        res_item.get_timeseries_on_polyline(\
                     poly, var_name[idx], poly_number)
                 ax.plot(abs_curv*x_factor, char_polylines[:, record]*y_factor,
-                    label=legend_labels[idx], **kwargs)
+                        label=legend_labels[idx], **kwargs)
             else:
-                _, abs_curv, char_polylines = res_item.get_timeseries_on_polyline(
+                _, abs_curv, char_polylines = \
+                        res_item.get_timeseries_on_polyline(\
                     poly, var_name, poly_number)
                 ax.plot(abs_curv*x_factor, char_polylines[:, record]*y_factor,
-                    label=legend_labels[idx], **kwargs)
+                        label=legend_labels[idx], **kwargs)
 
     elif isinstance(record, list) or isinstance(record, range):
         for idx, rec in enumerate(record):
             _, abs_curv, char_polylines = res.get_timeseries_on_polyline(
                 poly, var_name, poly_number)
-            legend_label='t={} s'.format(res.get_data_time(rec))
+            legend_label = 't={} s'.format(res.get_data_time(rec))
             ax.plot(abs_curv*x_factor, char_polylines[:, rec]*y_factor,
-                label=legend_label, **kwargs)
+                    label=legend_label, **kwargs)
     else:
-        _, abs_curv, char_polylines = res.get_timeseries_on_polyline(
+        _, abs_curv, char_polylines = \
+                res.get_timeseries_on_polyline(\
             poly, var_name, poly_number)
         ax.plot(abs_curv*x_factor, char_polylines[:, record]*y_factor,
-            label=legend_labels, **kwargs)
+                label=legend_labels, **kwargs)
 
     # plot options
     if xlim is not None:
@@ -548,7 +555,8 @@ def vnv_plot1d_polylines(var_name, res,
         plt.show()
     plt.close(fig)
 
-def vnv_plot1d_convergence(abscissa, data, fig_size=(6, 6),
+def vnv_plot1d_convergence(\
+         abscissa, data, fig_size=None,
          fig_name='', fig_title=None, legend_labels=None,
          x_label='', y_label='',
          x_scale='log', y_scale='log',
@@ -583,18 +591,18 @@ def vnv_plot1d_convergence(abscissa, data, fig_size=(6, 6),
     fig, ax = plt.subplots(1, 1, figsize=fig_size)
 
     # number of points on plot
-    nv = len(abscissa)
+    nvs = len(abscissa)
     if x_relative:
-        abscissa = [abscissa[i]/abscissa[0] for i in range(nv)]
+        abscissa = [abscissa[i]/abscissa[0] for i in range(nvs)]
 
     # Plot reference slope:
     if plot_firstorder_slope:
-        ref_val_1 = [1./abscissa[i] for i in range(nv)]
+        ref_val_1 = [1./abscissa[i] for i in range(nvs)]
         ax.plot(abscissa, ref_val_1,
                 label='order 1', color='r', ls='--', lw=0.5, marker='')
 
     if plot_secondorder_slope:
-        ref_val_2 = [1./abscissa[i]**2 for i in range(nv)]
+        ref_val_2 = [1./abscissa[i]**2 for i in range(nvs)]
         ax.plot(abscissa, ref_val_2,
                 label='order 2', color='b', ls='--', lw=0.5, marker='')
 
@@ -602,12 +610,12 @@ def vnv_plot1d_convergence(abscissa, data, fig_size=(6, 6),
     if isinstance(data, list):
         for idx, values in enumerate(data):
             if y_relative:
-                values = [values[i]/values[0] for i in range(nv)]
+                values = [values[i]/values[0] for i in range(nvs)]
 
             ax.plot(abscissa, values, label=legend_labels[idx])
     else:
         if y_relative:
-            data = [data[i]/data[0] for i in range(nv)]
+            data = [data[i]/data[0] for i in range(nvs)]
 
         ax.plot(abscissa, data, label=legend_labels)
 
@@ -642,8 +650,9 @@ def vnv_plot1d_convergence(abscissa, data, fig_size=(6, 6),
 # ____/ 2D PLOTS  /________________________________________________/
 #
 
-def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
-        fig_name='', fig_size=(6, 6), fig_title=None,
+def vnv_plot2d(\
+        var_name, res, record=0, time=None, adim_factor=1.0,
+        fig_name='', fig_size=None, fig_title=None,
         poly=None, poly_number=None, zslice=None, plane=0,
         var_type='scalar', var_factor=1.0, vect_factor=1.0,
         x_factor=1.0, y_factor=1.0,
@@ -696,32 +705,38 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
     @param cbar (bool) trigger for colorbar plot
     @param cbar_ticks (list) list of values where to show color bar ticks
     @param cbar_label (str) name to show on scalar colorbar
-    @param cbar_priority (str) defines which cbar to plot ('scalar', 'vector' or 'contours')
+    @param cbar_priority (str) defines which cbar to plot ('scalar', 'vector'
+    or 'contours')
     @param plot_mesh (bool) plot mesh
     @param plot_only_dry_mesh (bool) plot mesh only on dry zones
     @param mask_tidal_flats (bool) mask scalar on dry zones
     @param tidal_flats_threshold (float) (default: 0.005)
     @param annotate_bnd (bool) annotate boundary conditions
     @param annotate_time (bool) annotate time
-    @param scalar_map (bool) plot scalar map (mutualy exclusive with filled contours)
-    @param filled_contours (bool) plot filled contours (mutualy exclusive with scalar map)
-    @param contours (bool) plot contours (mutualy exclusive with colored contours)
-    @param colored_contours (bool) plot colored contours (mutualy exclusive with contours)
+    @param scalar_map (bool) plot scalar map (mutualy exclusive with filled
+    contours)
+    @param filled_contours (bool) plot filled contours (mutualy exclusive with
+    scalar map)
+    @param contours (bool) plot contours (mutualy exclusive with colored
+    contours)
+    @param colored_contours (bool) plot colored contours (mutualy exclusive
+    with contours)
     @param streamlines (bool) plot velocity streamlines
     (mutualy exclusive with colored streamlines)
     @param colored_streamlines (bool) plot colored velocity streamlines
     (mutualy exclusive with streamlines)
     @param strealines_density (int) density of streamlines
-    @param vectors (bool) plot velocity vectors (mutualy exclusive with colored vectors)
+    @param vectors (bool) plot velocity vectors (mutualy exclusive with colored
+    vectors)
     @param colored_vectors (bool) plot colored velocity vectors
     (mutualy exclusive with vectors)
     @param vectors_scale (int) scale of the vectors
     @param vectors_normalize (bool) normalize the vectors
-    @param grid_resolution (list) grid resolution for vectors and streamlines plots
+    @param grid_resolution (list) grid resolution for vectors and streamlines
+    plots
     @param bathy_contours (bool) plot bathymetry contours
     """
     #TODO: add grid compatibility
-    #TODO: Match vector detection to what is in is_vector in hermes ?
 
     # Set default var type if var_name is VELOCITY:
     if (var_name == 'VELOCITY' or var_name == 'VITESSE') \
@@ -748,11 +763,13 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
             if var_name+' U' in res.varnames and var_name+' V' in res.varnames:
                 vectx_name = var_name+' U'
                 vecty_name = var_name+' V'
-            elif var_name+' X' in res.varnames and var_name+' Y' in res.varnames:
+            elif var_name+' X' in res.varnames and \
+                 var_name+' Y' in res.varnames:
                 vectx_name = var_name+' X'
                 vecty_name = var_name+' Y'
             else:
-                raise TelemacException("Vector components not found in result file")
+                raise TelemacException(\
+                        "Vector components not found in result file")
 
             mesh, vectx = res.get_data(vectx_name, record, zslice,
                                        poly, poly_number, plane)
@@ -768,13 +785,15 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
                 vectx_name = var_name+' U'
                 vecty_name = var_name+' V'
                 vectz_name = var_name+' W'
-            elif var_name+' X' in res.varnames and var_name+' Y' in res.varnames \
-                    and var_name+' Z' in res.varnames:
+            elif var_name+' X' in res.varnames and \
+                 var_name+' Y' in res.varnames and \
+                 var_name+' Z' in res.varnames:
                 vectx_name = var_name+' X'
                 vecty_name = var_name+' Y'
                 vectz_name = var_name+' Z'
             else:
-                raise TelemacException("Vector components not found in result file")
+                raise TelemacException(\
+                        "Vector components not found in result file")
 
             mesh, vectx = res.get_data(vectx_name, record, zslice,
                                        poly, poly_number, plane)
@@ -808,8 +827,8 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
         _, vely = res.get_data(vely_name, record, zslice,
                                poly, poly_number, plane)
         if poly is not None:
-            # If extraction along polyline, the x component depends on
-            # the polyline tangents and the y component is the vertical velocity.
+            # If extraction along polyline, the x component depends on the
+            # polyline tangents and the y component is the vertical velocity.
             if poly_number is None:
                 poly_number = res.discretize_polyline(poly)
             polyd = linspace_poly(poly, poly_number)
@@ -817,14 +836,16 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
             tangents = compute_segments_tangents(polyd)
 
             # Project horizontal velocity on segments tangents:
-            for i in range(len(velx)):
+            for i, _ in enumerate(velx):
                 # j: index of the polyline number
                 j = i//res.nplan
                 if j == 0:
                     # Skip first tangents (null value)
-                    velx[i] = np.dot(np.asarray([velx[i], vely[i]]), tangents[j+1])
+                    velx[i] = np.dot(np.asarray([velx[i], vely[i]]),
+                                     tangents[j+1])
                 else:
-                    velx[i] = np.dot(np.asarray([velx[i], vely[i]]), tangents[j])
+                    velx[i] = np.dot(np.asarray([velx[i], vely[i]]),
+                                     tangents[j])
 
             _, velz = res.get_data(velz_name, record, zslice,
                                    poly, poly_number, plane)
@@ -841,15 +862,15 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
     mesh.set_mask(None)
     if mask_tidal_flats or bathy_contours:
         if "WATER DEPTH" in res.varnames:
-            H =  res.get_data_value("WATER DEPTH", record)
+            h = res.get_data_value("WATER DEPTH", record)
         elif "HAUTEUR D'EAU" in res.varnames:
-            H =  res.get_data_value("HAUTEUR D'EAU", record)
+            h = res.get_data_value("HAUTEUR D'EAU", record)
         else:
             raise TelemacException("Need WATER DEPTH to mask tidal flats")
         mask_dry = mask_triangles(
-            mesh, H, relation='leq', threshold=tidal_flats_threshold)
+            mesh, h, relation='leq', threshold=tidal_flats_threshold)
         mask_wet = mask_triangles(
-            mesh, H, relation='geq', threshold=tidal_flats_threshold)
+            mesh, h, relation='geq', threshold=tidal_flats_threshold)
 
     # initialize plot
     plt.style.use('default')
@@ -860,17 +881,14 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
     if plot_mesh:
         if plot_only_dry_mesh:
             mesh.set_mask(mask_wet)
-            plot2d_triangle_mesh(ax, mesh, color='k',
-            linewidth=0.2, alpha=1.)
+            plot2d_triangle_mesh(ax, mesh, color='k', linewidth=0.2, alpha=1.)
         else:
-            plot2d_triangle_mesh(ax, mesh, color='k',
-            linewidth=0.2, alpha=1.)
+            plot2d_triangle_mesh(ax, mesh, color='k', linewidth=0.2, alpha=1.)
 
     # annotate boundaries
     if annotate_bnd:
         liq_bnd_info = res.get_bnd_info()
-        plot2d_annotate_bnd(ax, mesh, liq_bnd_info,
-        markersize=1.5, marker='o')
+        plot2d_annotate_bnd(ax, mesh, liq_bnd_info, markersize=1.5, marker='o')
 
     # colorbar settings
     if cbar_priority == 'scalar':
@@ -947,7 +965,7 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
     # streamlines layer
     if streamlines:
         assert colored_streamlines is False
-        plot2d_streamlines(
+        plot2d_streamlines(\
             fig, ax, mesh, velx, vely,
             grid_resolution=grid_resolution, grid_xlim=xlim, grid_ylim=ylim,
             color='k', colorbar=vector_colorbar, data_name=cbar_label,
@@ -955,15 +973,15 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
     # colored streamlines layer
     if colored_streamlines:
         assert streamlines is False
-        plot2d_streamlines(
+        plot2d_streamlines(\
             fig, ax, mesh, velx, vely,
             grid_resolution=grid_resolution, grid_xlim=xlim, grid_ylim=ylim,
-            cmap_name='jet' , colorbar=vector_colorbar, data_name=cbar_label,
+            cmap_name='jet', colorbar=vector_colorbar, data_name=cbar_label,
             density=streamlines_density)
     # vectors layer
     if vectors:
         assert colored_vectors is False
-        plot2d_vectors(
+        plot2d_vectors(\
             fig, ax, mesh, velx, vely, normalize=vectors_normalize,
             scale=vectors_scale, headwidth=3, headlength=5,
             grid_resolution=grid_resolution, grid_xlim=xlim, grid_ylim=ylim,
@@ -972,7 +990,7 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
     # colored vectors layer
     if colored_vectors:
         assert vectors is False
-        plot2d_vectors(
+        plot2d_vectors(\
             fig, ax, mesh, velx, vely, normalize=vectors_normalize,
             scale=vectors_scale, headwidth=3, headlength=5,
             grid_resolution=grid_resolution, grid_xlim=xlim, grid_ylim=ylim,
@@ -982,13 +1000,14 @@ def vnv_plot2d(var_name, res, record=0, time=None, adim_factor=1.0,
     # bathymetry contours layer
     if bathy_contours:
         if 'BOTTOM' in res.varnames:
-            B = res.get_data_value('BOTTOM', record)
+            bottom = res.get_data_value('BOTTOM', record)
         elif 'FOND' in res.varnames:
-            B = res.get_data_value('FOND', record)
+            bottom = res.get_data_value('FOND', record)
         else:
             raise TelemacException("Need BOTTOM to plot bottom contours")
         mesh.set_mask(mask_wet)
-        plot2d_scalar_contour(fig, ax, mesh, B,
+        plot2d_scalar_contour(\
+            fig, ax, mesh, bottom,
             data_name='bottom (m)', colors='k', linewidths=0.25, colorbar=False)
 
     # plot options
@@ -1105,4 +1124,3 @@ def vnv_plot3d(varname, res, record=-1, time=None,
         plt.show()
 
     plt.close(fig)
-

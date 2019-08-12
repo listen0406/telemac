@@ -236,7 +236,6 @@ def run_python(py_file, options, report, xcpts):
                .format(abs_py_file))
 
         val_dir = path.dirname(abs_py_file)
-        val_py_file = path.basename(abs_py_file)
 
         chdir(val_dir)
         # Importing vnv_class from py_file

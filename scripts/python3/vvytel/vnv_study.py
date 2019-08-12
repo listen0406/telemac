@@ -268,8 +268,6 @@ class AbstractVnvStudy(ABC):
 
         @returns (str) Path to the file
         """
-        #TODO: test import with other modules (T3D, SISYPHE, TOMAWAC, etc...)
-
         # Extract only one result file
         if name is not None:
             if ':' in name:
@@ -378,14 +376,14 @@ class AbstractVnvStudy(ABC):
             # Opening the two telemac result files
             res1 = TelemacFile(file1)
             res2 = TelemacFile(file2)
-            nvar = len(res1.varnames)
         elif res1 is not None or res2 is not None:
             if res1 is None:
                 res1 = res2
             if res2 is None:
                 res2 = res1
         else:
-            raise TelemacException("Set either: (str1 AND str2) OR (res1 AND res2)")
+            raise TelemacException(\
+                    "Set either: (str1 AND str2) OR (res1 AND res2)")
 
         # Check if the two results have the same variables, records and points
         check_compatibility(res1, res2, record, check_name=check_name)
@@ -393,9 +391,11 @@ class AbstractVnvStudy(ABC):
         # Computes errors:
         if var1 == 'all' or var2 == 'all':
             if var3 is not None:
-                raise TelemacException("Can't use var3 if var1 is not specified")
+                raise TelemacException(\
+                        "Can't use var3 if var1 is not specified")
             if var4 is not None:
-                raise TelemacException("Can't use var4 if var2 is not specified")
+                raise TelemacException(\
+                        "Can't use var4 if var2 is not specified")
 
             errs = []
             for idx, var in enumerate(res1.varnames):
