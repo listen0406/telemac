@@ -159,7 +159,9 @@ def run_validation_python(cfg, options, report, xcpts):
     # Building list of files to run
 
     if options.args != []:
-        list_files = options.args
+        list_files = []
+        for ffile in options.args:
+            list_files.append(path.abspath(ffile))
     else:
         # Looping on all folders to find the scripts to execute
         list_files = []
