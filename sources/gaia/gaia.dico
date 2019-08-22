@@ -25,11 +25,11 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       2-2,7-7,11-12,14-16,22-35,39-48,51-51,54-63,251-251,253 OUT OF  44
+/       2-2,7-7,11-12,14-16,22-35,39-48,51-52,54-63,251-251 OUT OF  44
 /  - REAL (REEL):
-/       3-6,9-11,15-16,18-18,21-22,24-27,29-42,50-53,253-253,258-263 OUT OF  40
+/       3-7,9-11,16-16,18-18,21-22,24-29,32-37,40-42,51-53,258-263 OUT OF 36
 /  - LOGICAL (LOGIQUE):
-/       1-1,3-4,6-11,14-16,18-18,20-20,22-23,25-27,29-32,34-34,59-59,61-61,253 OUT OF  27
+/       1-4,6-11,14-16,18-18,20-20,22-23,25-27,29-32,34-34,59-59,61-61 OUT OF  27
 /  - CHARACTER (CARACTERE):
 /       1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-59,64-64,69-70,100 OUT OF  32
 /
@@ -2045,7 +2045,7 @@ AIDE1 =
 NOM = 'VOLUMES FINIS'
 NOM1 = 'FINITE VOLUMES'
 TYPE = LOGICAL
-INDEX = 253
+INDEX = 2
 TAILLE = 0
 DEFAUT = NON
 DEFAUT1 = NO
@@ -2563,7 +2563,7 @@ AIDE1 =
 NOM = 'HIDING FACTOR PAR CLASSE'
 NOM1 = 'CLASSES HIDING FACTOR'
 TYPE = REAL
-INDEX = 253
+INDEX = 7
 TAILLE = 2
 DEFAUT = 1.;1.
 DEFAUT1 = 1.;1.
@@ -2626,7 +2626,7 @@ a stratification, use a large value'
 NOM = 'HIDING FACTOR FORMULA'
 NOM1 = 'HIDING FACTOR FORMULA'
 TYPE = INTEGER
-INDEX = 253
+INDEX = 52
 TAILLE = 0
 DEFAUT = 0
 DEFAUT1 = 0
@@ -2684,6 +2684,27 @@ AIDE =
 'Epaisseurs initiales des sediments (m).'
 AIDE1 =
 'Sediment layers thickness (m) for initialisation.'
+/
+NOM = 'DIAMETRE D90 POUR UNE SEULE CLASSE DE SABLE'
+NOM1 = 'D90 SAND DIAMETER FOR ONLY ONE CLASS'
+TYPE = REAL
+INDEX = 28
+TAILLE = 2
+DEFAUT = .01
+DEFAUT1 = .01
+MNEMO = 'D90'
+RUBRIQUE =
+'NON COHESIF';'GRANULOMETRIE';''
+RUBRIQUE1 =
+'NON COHESIVE';'BED MATERIAL';''
+NIVEAU = 1
+AIDE =
+'Fixe la valeur de D90 pour des simulations avec une
+ seule classe de sable. Pour des simulations avec plusieurs
+ classes de sable, D90 est calcule par GAIA.'
+AIDE1 =
+'Sets the value of diameter d90 for simulations with one sand class.
+ With multiple sand classes, D90 is computed by GAIA.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 18-FRICTION
@@ -3080,6 +3101,7 @@ l''action combinee de la houle et du courant :
                  7 : VAN RIJN (bed load)
                  8 : BAILARD (charriage + suspension)
                  9 : DIBAJNIA ET WATANABE (total)
+            		10 : WILCOCK ET CROWE (granulometrie etendue)
 L''utilisateur a aussi la possibilite d''imposer une autre formule de
 transport solide (sous-programme bedload\_qb\_user.f) en fixant la
 valeur du mot cle a 0 :
@@ -3105,6 +3127,7 @@ combined action of currents and waves :
                  7 : VAN RIJN (bed load)
                  8  : BAILARD (bed load + suspension)
                  9 : DIBAJNIA ET WATANABE (total)
+            		10 : WILCOCK AND CROWE (graded sediment)
 Users can also program other formulas (subroutine bedload\_qb\_user.f)
 setting this key word to zero :
                  0 : FORMULA PROGRAMMED BY USER

@@ -8,7 +8,7 @@
      & PI,SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
      & T11,TETAP, QSC, QSS,IELMT,SECCURRENT,SLOPEFF,
      & COEFPN,CALFA,SALFA,BIJK,HOULE,H_TEL,
-     & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ)
+     & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
 !
 !***********************************************************************
 ! GAIA
@@ -43,6 +43,7 @@
 !>@param[in,out] QSS        Suspended load transport rate (m2/s)
 !>@param[in]     RATIO_SAND Mass fraction of sand
 !>@param[in,out] SALFA      Sinus of the angle between transport rate and current
+!>@param[in]     SANFRA     Sand fraction (Wilcock & Crowe, 2003)
 !>@param[in]     SECCURRENT Effect of secundary currents
 !>@param[in]     SLOPEFF    Formula for slope effect
 !>@param[in]     SUSP       Suspension treatment
@@ -104,6 +105,7 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: HW, THETAC
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOBCW_MEAN, TOBCW_MAX
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CSTAEQ
+      DOUBLE PRECISION, INTENT (IN) :: SANFRA(NPOIN)
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -279,6 +281,16 @@
           QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 !
+!       =======================================
+!       IV(10) - WILCOCK AND CROWE 2003 FORMULATION
+!               NON-UNIFORM TRANSPORT
+!       =======================================
+      ELSEIF(ICF == 10) THEN
+!
+        CALL BEDLOAD_WILCOCK_CROWE_GAIA
+     & (TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA,
+     &  QSC, AC, T1, SLOPEFF, COEFPN)
+!
 !     ============================================
 !     IV(0) - USER-DEFINED FORMULATION
 !     ============================================
@@ -310,7 +322,7 @@
       IF(.NOT.SUSP_SAND) THEN
         IF(ICF.EQ.4.OR.ICF.EQ.5.OR.ICF.EQ.8.OR.ICF.EQ.0) THEN
           IF(.NOT.SUSP)THEN
-!           BEDLOAD IS TOTAL LOAD IN THIS CASE          
+!           BEDLOAD IS TOTAL LOAD IN THIS CASE
             DO I = 1,NPOIN
              QSC%R(I) = QSC%R(I) + QSS%R(I)
             ENDDO

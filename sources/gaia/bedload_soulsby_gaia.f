@@ -28,7 +28,7 @@
       USE INTERFACE_GAIA,EX_BEDLOAD_SOULSBY => BEDLOAD_SOULSBY_GAIA
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_GAIA, ONLY : KSPRATIO
+      USE DECLARATIONS_GAIA, ONLY : KSPRATIO,D90,NSAND
       IMPLICIT NONE
       ! 2/ GLOBAL VARIABLES
       ! -------------------
@@ -41,7 +41,7 @@
       ! ------------------
       INTEGER                     :: I
       DOUBLE PRECISION            :: COEF, ASS, ASB, CD
-      DOUBLE PRECISION            :: UCR, VTOT, TRA, URMS, D90
+      DOUBLE PRECISION            :: UCR, VTOT, TRA, URMS, FD90
       DOUBLE PRECISION, PARAMETER :: Z0=0.006D0
 !
 !======================================================================!
@@ -55,14 +55,21 @@
       COEF = (DENS *GRAV*DCLA)**1.2D0
       ASS  = 0.012D0*DCLA*(DSTAR**(-0.6D0))/COEF
 !---------------------------------------------------------
-!       VALUE OF D90 OF SEDIMENT (USE TO CALCULATE UCR)
-!       CONSIDERED AS D50 * RATIO BETWEEN SKIN FRICTION AND MEAN
-!       DIAMETER
-      D90  = DCLA * KSPRATIO
+!     VALUE OF D90 OF SEDIMENT
+!     WITH ONE SAND CLASS, IT IS USER SET
+!     WITH MORE THAN ONE SAND CLASS, IT IS
+!     CONSIDERED AS THE RATIO BETWEEN SKIN FRICTION AND MEAN
+!     DIAMETER * D50
+      IF (NSAND.EQ.1) THEN
+        FD90 = D90
+      ELSE
+        FD90  = DCLA * KSPRATIO
+      ENDIF
+!
 !
 !!      WRITE(LU,201)
 !!201   FORMAT(1X,'BEDLOAD_SOULSBY_GAIA:',/,1X,
-!!     &            'DEFINED D90 OF SEDIMENT')
+!!     &            'DEFINED FD90 OF SEDIMENT')
 !!      CALL PLANTE(1)
 !!      STOP
 !------------------------------------------------------------
@@ -84,9 +91,9 @@
         ! V - CRTITICAL CURRENT SPEED UCR                  !
         ! ************************************************ !
         IF (DCLA < 0.0005D0) THEN
-          UCR = 0.19D0*(DCLA**0.1D0)*LOG10(4.D0*MAX(HN%R(I),D90)/D90)
+          UCR = 0.19D0*(DCLA**0.1D0)*LOG10(4.D0*MAX(HN%R(I),FD90)/FD90)
         ELSE
-          UCR = 8.50D0*(DCLA**0.6D0)*LOG10(4.D0*MAX(HN%R(I),D90)/D90)
+          UCR = 8.50D0*(DCLA**0.6D0)*LOG10(4.D0*MAX(HN%R(I),FD90)/FD90)
         ENDIF
 !
         ! ************************************************* !

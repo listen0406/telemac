@@ -10,9 +10,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        INTERFACE                           !
+      INTERFACE
              ! ======================================= !
-             !  INTERFACE FOR THE GAIA SUBROUTINE   !
+             !  INTERFACE FOR THE GAIA SUBROUTINE      !
              !        FOR THE SUSPENDED TRANSPORT      !
              ! ======================================= !
       !----------------------------------------------------------------!
@@ -62,10 +62,9 @@
       !----------------------------------------------------------------!
       END SUBROUTINE SUSPENSION_FREDSOE_GAIA
       !================================================================!
-
-      !================================================================!
+      !----------------------------------------------------------------!
         SUBROUTINE SUSPENSION_BIJKER_GAIA
-      !================================================================!
+      !----------------------------------------------------------------!
 
      &  (TAUP, NPOIN, CHARR, QSC, ZREF, ZERO, CSTAEQ, XMVE,RATIO_TOCE)
       USE BIEF
@@ -81,9 +80,9 @@
       !----------------------------------------------------------------!
       END SUBROUTINE SUSPENSION_BIJKER_GAIA
       !================================================================!
-      ! ***************************** !
-        SUBROUTINE SUSPENSION_VANRIJN_GAIA ! (_IMP_)
-      ! ***************************** !
+      !----------------------------------------------------------------!
+      SUBROUTINE SUSPENSION_VANRIJN_GAIA ! (_IMP_)
+      !----------------------------------------------------------------!
 
      &  (DCLA, TAUP, NPOIN, GRAV,
      &   XMVE, XMVS,VCE, ZERO, AC, CSTAEQ,ZREF,RATIO_TOCE)
@@ -98,10 +97,10 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: RATIO_TOCE
 
       END SUBROUTINE SUSPENSION_VANRIJN_GAIA
-
-      ! **********************************
-        SUBROUTINE SUSPENSION_SANDFLOW_GAIA
-      ! ***********************************
+      !================================================================!
+      !----------------------------------------------------------------!
+      SUBROUTINE SUSPENSION_SANDFLOW_GAIA
+      !----------------------------------------------------------------!
 !
      &  (DCLA, NPOIN, GRAV, XMVE, XMVS, ZERO, CSTAEQ, HN,
      &   U2D, V2D, CSRATIO,RATIO_TOCE)
@@ -117,6 +116,72 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: RATIO_TOCE
 !
       END SUBROUTINE SUSPENSION_SANDFLOW_GAIA
+      !================================================================!
+      !----------------------------------------------------------------!
+      SUBROUTINE EQCAE_BC_GAIA
+      !----------------------------------------------------------------!
+!
+     &(LITBOR,TBOR,TN,J,KENT)
+!
+      USE BIEF
+      USE DECLARATIONS_GAIA
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: LITBOR(NPTFR),J,KENT
+      DOUBLE PRECISION, INTENT(INOUT) :: TBOR(NPTFR),TN(NPOIN)
+!
+      END SUBROUTINE EQCAE_BC_GAIA
+      !================================================================!
+      !----------------------------------------------------------------!
+      SUBROUTINE PREP_ADVECTION_GAIA
+      !----------------------------------------------------------------!
+!
+     &(UCONV_TEL,VCONV_TEL,ICONVF,SOLSYS,J,LITBOR,TBOR,TN,KENT,FLBOR_W,
+     & HN_TEL)
+!
+      USE BIEF
+      USE DECLARATIONS_GAIA
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ), INTENT(IN) :: UCONV_TEL,VCONV_TEL,FLBOR_W
+      TYPE(BIEF_OBJ), INTENT(IN), TARGET :: HN_TEL
+      INTEGER, INTENT(IN) :: ICONVF,SOLSYS,J,LITBOR(NPTFR),KENT
+      DOUBLE PRECISION, INTENT(INOUT) :: TBOR(NPTFR),TN(NPOIN)
+!
+      END SUBROUTINE PREP_ADVECTION_GAIA
+      !================================================================!
+      !----------------------------------------------------------------!
+      SUBROUTINE SUSPENSION_MILES_GAIA
+      !----------------------------------------------------------------!
+
+     &(HN,NPOIN,HMIN,FDM,FD90,XWC,CSRATIO)
+
+      USE BIEF
+      USE DECLARATIONS_GAIA, ONLY: KS,U2D,V2D,DT
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: HN
+      INTEGER,          INTENT(IN)    :: NPOIN
+      DOUBLE PRECISION, INTENT(IN)    :: FDM,FD90,XWC,HMIN
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSRATIO
+      END SUBROUTINE SUSPENSION_MILES_GAIA
+      !================================================================!
+      !----------------------------------------------------------------!
+      SUBROUTINE SUSPENSION_ROUSE_GAIA
+      !----------------------------------------------------------------!
+
+     &(USTAR,HN,NPOIN,KARMAN,ZERO,XWC,ZREF,CSRATIO)
+
+      USE BIEF
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: USTAR,HN,ZREF
+      INTEGER,          INTENT(IN)    :: NPOIN
+      DOUBLE PRECISION, INTENT(IN)    :: KARMAN,XWC,ZERO
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSRATIO
+
+      END SUBROUTINE SUSPENSION_ROUSE_GAIA
+      !================================================================!
 !
 !======================================================================!
 !======================================================================!

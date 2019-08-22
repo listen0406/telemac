@@ -281,7 +281,7 @@
      & PI,SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
      & T11,TETAP, QSC, QSS,IELMT,SECCURRENT,SLOPEFF,
      & COEFPN,CALFA,SALFA,BIJK,HOULE,H_TEL,
-     & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ)
+     & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
@@ -308,6 +308,7 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: HW, THETAC
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOBCW_MEAN, TOBCW_MAX
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CSTAEQ
+      DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
 !
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_FORMULA_GAIA
@@ -528,7 +529,7 @@
      & SLOPEFF,COEFPN,PHISED,CALFA,SALFA,BETA,ZF,S,
      & DEVIA,BETA2,SECCURRENT,
      & BIJK,HOULE,UNSV2D,U3D,V3D,CODE,H_TEL,
-     & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ)
+     & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -564,6 +565,7 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: HW, THETAC
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOBCW_MEAN, TOBCW_MAX
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CSTAEQ
+      DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
 !
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_SOLIDISCHARGE_GAIA
@@ -655,6 +657,26 @@
       !================================================================!
 !
 !
+      !================================================================!
+        SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
+     &(TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA, QSC,
+     & AC, ACP, SLOPEFF, COEFPN)
+!
+      USE BIEF_DEF
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      INTEGER,          INTENT(IN)    :: SLOPEFF
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, COEFPN
+      DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS, GRAV, DCLA, AC,
+     &                                   RATIO_SAND(QSC%DIM1)
+      DOUBLE PRECISION, INTENT(IN)    :: SANFRA(QSC%DIM1)
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU
+      !----------------------------------------------------------------!
+      END SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
+      !================================================================!
+! ENDFC
 !======================================================================!
 !======================================================================!
 !

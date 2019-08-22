@@ -67,7 +67,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_POSITIVE_DEPTHS_ERIA => POSITIVE_DEPTHS_ERIA
-      USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT, INDIC_PDEPT
+      USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT_ERIA,INDIC_PDEPT_ERIA
       USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
@@ -113,7 +113,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INDIC_PDEPT WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
+!     INDIC_PDEPT_ERIA WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
 !     HSEG IS THE DEPTH SHARED BETWEEN SEGMENTS
 !
 !-----------------------------------------------------------------------
@@ -123,9 +123,9 @@
       NELMAX=MESH%NELMAX
       NSEG=MESH%NSEG
 !
-      IF(.NOT.DEJA_PDEPT) THEN
-        ALLOCATE(INDIC_PDEPT(NELEM))
-        DEJA_PDEPT=.TRUE.
+      IF(.NOT.DEJA_PDEPT_ERIA) THEN
+        ALLOCATE(INDIC_PDEPT_ERIA(NELEM))
+        DEJA_PDEPT_ERIA=.TRUE.
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -266,7 +266,7 @@
       REMAIN=NELEM
 !
       DO I=1,REMAIN
-        INDIC_PDEPT(I)=I
+        INDIC_PDEPT_ERIA(I)=I
       ENDDO
 !
       CPREV=0.D0
@@ -300,7 +300,7 @@
         CALL OS('X=0     ',X=T3)
         IF(OPTPRE.EQ.1) THEN
         DO IR=1,REMAIN
-          I=INDIC_PDEPT(IR)
+          I=INDIC_PDEPT_ERIA(IR)
           I1=MESH%IKLE%I(I        )
           I2=MESH%IKLE%I(I  +NELMAX)
           I3=MESH%IKLE%I(I+2*NELMAX)
@@ -331,7 +331,7 @@
         ENDDO
         ELSEIF(OPTPRE.EQ.2) THEN
         DO IR=1,REMAIN
-          I=INDIC_PDEPT(IR)
+          I=INDIC_PDEPT_ERIA(IR)
           I1=MESH%IKLE%I(I        )
           I2=MESH%IKLE%I(I  +NELMAX)
           I3=MESH%IKLE%I(I+2*NELMAX)
@@ -359,7 +359,7 @@
 !
         DO IR=1,REMAIN
 !
-          I=INDIC_PDEPT(IR)
+          I=INDIC_PDEPT_ERIA(IR)
 !
           I1=MESH%IKLE%I(I        )
           I2=MESH%IKLE%I(I  +NELMAX)
@@ -482,7 +482,7 @@
             NEWREMAIN=NEWREMAIN+1
 !           BEFORE NEWREMAIN: FOR NEXT ITERATION
 !           AFTER  NEWREMAIN: STILL VALID FOR NEXT ITERATION
-            INDIC_PDEPT(NEWREMAIN)=I
+            INDIC_PDEPT_ERIA(NEWREMAIN)=I
             FLOPOINT(I,1)=FLOPOINT(I,1)*(1.D0-DTLIM1*SURDT)
             FLOPOINT(I,2)=FLOPOINT(I,2)*(1.D0-DTLIM2*SURDT)
             FLOPOINT(I,3)=FLOPOINT(I,3)*(1.D0-DTLIM3*SURDT)
@@ -563,6 +563,8 @@
             WRITE(LU,*) 'NEGATIVE DEPTH PRESCRIBED ON BOUNDARY'
             WRITE(LU,*) 'CHECK YOUR SPECIFIC SUBROUTINE:'
             IF(NAMECODE(1:7).EQ.'SISYPHE') THEN
+              WRITE(LU,*) 'BEDLOAD_SOLVS_FE'
+            ELSEIF(NAMECODE(1:4).EQ.'GAIA') THEN
               WRITE(LU,*) 'BEDLOAD_SOLVS_FE'
             ELSEIF(NAMECODE(1:9).EQ.'TELEMAC2D') THEN
               WRITE(LU,*) 'BORD'
@@ -663,7 +665,7 @@
 !-----------------------------------------------------------------------
 !
       IF(INFO) THEN
-        IF(NAMECODE(1:7).EQ.'SISYPHE') THEN
+        IF(NAMECODE(1:7).EQ.'SISYPHE'.OR.NAMECODE(1:4).EQ.'GAIA') THEN
           WRITE(LU,102) NITER
         ELSE
           WRITE(LU,202) NITER

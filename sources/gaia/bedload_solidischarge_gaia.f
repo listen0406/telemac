@@ -12,7 +12,7 @@
      & SLOPEFF,COEFPN,PHISED,CALFA,SALFA,BETA,ZF,S,
      & DEVIA,BETA2,SECCURRENT,
      & BIJK,HOULE,UNSV2D,U3D,V3D,CODE,H_TEL,
-     & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ)
+     & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
 !
 !***********************************************************************
 ! GAIA
@@ -65,6 +65,7 @@
 !>@param[in]     RATIO_SAND  Mass fraction of sand
 !>@param[in]     S           Void structure
 !>@param[in,out] SALFA       Sinus of the angle between transport rate and current
+!>@param[in]     SANFRA      Sand fraction for Wilcock & Crowe formula
 !>@param[in]     SECCURRENT  Logical, parametrisation for secondary currents
 !>@param[in]     SLOPEFF     Formula for slope effect
 !>@param[in]     SUSP        Logical, suspension
@@ -143,7 +144,8 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOBCW_MEAN, TOBCW_MAX
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CSTAEQ
 !
-!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+      DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION U3DNORM
 !
@@ -169,8 +171,10 @@
           ENDIF
         ENDDO
       ELSE
-        CALL OS('X=Y/Z   ',CALFA, U2D, UNORM, 0.D0, 2, 1.D0, 1.D-12)
-        CALL OS('X=Y/Z   ',SALFA, V2D, UNORM, 0.D0, 2, 0.D0, 1.D-12)
+        CALL OS('X=Y/Z   ',X=CALFA, Y=U2D, Z=UNORM, C=0.D0,
+     &                     IOPT=2, INFINI=1.D0, ZERO=1.D-12)
+        CALL OS('X=Y/Z   ',X=SALFA, Y=V2D, Z=UNORM, C=0.D0,
+     &                     IOPT=2, INFINI=0.D0, ZERO=1.D-12)
       ENDIF
 !
       IF(SLOPEFF.EQ.0) CALL OS('X=C     ',X=COEFPN,C=1.D0)
@@ -209,7 +213,7 @@
      &   PI, SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9,
      &   T10, T11, T12, QSC, QSS, IELMT,SECCURRENT,
      &   SLOPEFF, COEFPN, CALFA, SALFA, BIJK, HOULE, H_TEL,
-     &   HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ)
+     &   HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
       IF (DEBUG > 0) WRITE(LU,*) 'END_BEDLOAD_FORMULA'
 !
 !     TIDAL FLATS
@@ -219,7 +223,6 @@
         CALL OS('X=XY    ', X=QSC, Y=MASKPT)
         IF (DEBUG > 0) WRITE(LU,*) 'END_TIDAL_FLATS_TREATMENT'
       ENDIF
-!
 !
 !-----------------------------------------------------------------------
 !

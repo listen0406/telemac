@@ -202,7 +202,7 @@
 !     TREATS THE BOUNDARY CONDITIONS
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CONLIT_GAIA'
-      CALL CONLIT_GAIA
+      CALL CONLIT_GAIA(MESH%NBOR%I,AT0)
       IF(DEBUG.GT.0) WRITE(LU,*) 'END CONLIT_GAIA'
 !
 ! =======================================================================

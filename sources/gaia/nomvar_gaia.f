@@ -59,21 +59,20 @@
       TEXTE(07) = 'CLIPPED QX      M3/S/M          '
       TEXTE(08) = 'CLIPPED QY      M3/S/M          '
       TEXTE(09) = 'RIGID BED       M               '
-      TEXTE(10) = 'FRICTION COEFT                  '
-      TEXTE(11) = 'BED SHEAR STRESSN/M2        '
-      TEXTE(12) = 'WAVE HEIGHT HM0 M               '
-      TEXTE(13) = 'PEAK PERIOD TPR5S               '
-      TEXTE(14) = 'MEAN DIRECTION  DEG             '
-      TEXTE(15) = 'SOLID DISCH     KG/(M*S)        '
-      TEXTE(16) = 'SOLID DISCH X   KG/(M*S)        '
-      TEXTE(17) = 'SOLID DISCH Y   KG/(M*S)        '
-      TEXTE(18) = 'CUMUL BED EVOL  M               '
-      TEXTE(19) = 'TOTAL ROUGHNESS M               '
-      TEXTE(20) = 'SKIN FRICTION MU                '
-      TEXTE(21) = 'MEAN DIAMETER M                 '
-      TEXTE(22) = 'ORBITAL WAVE VELM/S             '
-      TEXTE(23) = 'REFERENCE LEVEL M               '  ! Nestor
-      NVAR = 23
+      TEXTE(10) = 'BED SHEAR STRESSN/M2        '
+      TEXTE(11) = 'WAVE HEIGHT HM0 M               '
+      TEXTE(12) = 'PEAK PERIOD TPR5S               '
+      TEXTE(13) = 'MEAN DIRECTION  DEG             '
+      TEXTE(14) = 'SOLID DISCH     KG/(M*S)        '
+      TEXTE(15) = 'SOLID DISCH X   KG/(M*S)        '
+      TEXTE(16) = 'SOLID DISCH Y   KG/(M*S)        '
+      TEXTE(17) = 'CUMUL BED EVOL  M               '
+      TEXTE(18) = 'TOTAL ROUGHNESS M               '
+      TEXTE(19) = 'SKIN FRICTION MU                '
+      TEXTE(20) = 'MEAN DIAMETER M                 '
+      TEXTE(21) = 'ORBITAL WAVE VELM/S             '
+      TEXTE(22) = 'REFERENCE LEVEL M               '
+      NVAR = 22
 !
 !     Set the RATIOS name in the result file (TEXTE) and in
 !     the steering file (MNEMO): one output array per sand class per layer
@@ -374,34 +373,32 @@
       MNEMO(8)   = 'J       '
 !     RIGID BED
       MNEMO(9)   = 'R       '
-!     FRICTION COEFFICIENT
-      MNEMO(10)   = 'CHESTR  '
 !     MEAN BOTTOM FRICTION
-      MNEMO(11)   = 'TOB     '
+      MNEMO(10)   = 'TOB     '
 !     WAVE HEIGHT
-      MNEMO(12)   = 'W       '
+      MNEMO(11)   = 'W       '
 !     PEAK PERIOD
-      MNEMO(13)   = 'X       '
+      MNEMO(12)   = 'X       '
 !     WAVE DIRECTION
-      MNEMO(14)   = 'THETAW  '
+      MNEMO(13)   = 'THETAW  '
 !     SOLID DISCHARGE
-      MNEMO(15)   = 'M       '
+      MNEMO(14)   = 'M       '
 !     SOLID DISCHARGE X
-      MNEMO(16)   = 'N       '
+      MNEMO(15)   = 'N       '
 !     SOLID DISCHARGE Y
-      MNEMO(17)   = 'P       '
+      MNEMO(16)   = 'P       '
 !     EVOLUTION
-      MNEMO(18)   = 'E       '
+      MNEMO(17)   = 'E       '
 !     KS
-      MNEMO(19)   = 'KS      '
+      MNEMO(18)   = 'KS      '
 !     MU
-      MNEMO(20)   = 'MU      '
+      MNEMO(19)   = 'MU      '
 !     D50
-      MNEMO(21)   = 'D50     '
+      MNEMO(20)   = 'D50     '
 !     WAVE ORBITAL VELOCITY
-      MNEMO(22)   = 'UWB     '
+      MNEMO(21)   = 'UWB     '
 !     REFERENCE LEVEL FOR NESTPOR
-      MNEMO(23)   = 'ZRL     '                 ! Nestor
+      MNEMO(22)   = 'ZRL     '
 !     BEDLOAD TRANSPORT RATE
       MNEMO(NVAR_QS_C+1) = 'QSBL    '
 !     BEDLOAD TRANSPORT RATE X

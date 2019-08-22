@@ -19,11 +19,11 @@
 !>@param [in]     FD90      Grain size (D90)
 !>@param [in]     XWC       Settling velocity
 !>@param [in,out] CSRATIO   Ratio between bottom concentration and
-!average concentration
+!                           average concentration
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY: CHESTR,U2D,V2D,DT
+      USE DECLARATIONS_GAIA, ONLY: KS,U2D,V2D,DT
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -79,7 +79,7 @@
         UB = SQRT(U2D%R(I)**2+V2D%R(I)**2)
 !
         IF(HN%R(I).GT.HMIN.AND.UB.GT.UCR) THEN ! STOP PROBLEMS WITH LOW VELOCITIES
-          USTARS = 1.3D0*UB*SQRT(CHESTR%R(I)/8.D0)
+          USTARS = 1.3D0*UB*SQRT(KS%R(I)/8.D0)
           RB     = XWC*15.D0/USTARS
 !         THIS IS DIFFERENT BETWEEN MILES’ PAPERS DUE TO TYPO IN DEF OF R
           BETAS  = RB/(1.D0-EXP(-RB))

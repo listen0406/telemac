@@ -13,7 +13,7 @@ GEOMETRY FILE                                  =  geo_sandpit.slf
 BOUNDARY CONDITIONS FILE                       =  geo_sandpit.cli
 BINARY DATA FILE 1                             =  tom_sandpit.slf
 BINARY DATA FILE 1 FORMAT                      =  SERAFIN
-GAIA STEERING FILE                          =  gai_sandpit.cas
+GAIA STEERING FILE                             =  gai_sandpit.cas
 RESULTS FILE                                   =  r2d_sandpit.slf
 RECORD NUMBER IN WAVE FILE = 2
 / uniform grain
@@ -54,7 +54,6 @@ WAVE DRIVEN CURRENTS                           = YES
 OPTION FOR THE TREATMENT OF TIDAL FLATS        =  1
 TIDAL FLATS                                    =  NO
 MASS-LUMPING ON H                              =  1.
-/TYPE OF ADVECTION                              =  6;5
 TYPE OF ADVECTION                              =  1;5
 / H;U
 / 1 : CARACTERISTIQUES

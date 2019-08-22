@@ -2,7 +2,7 @@
                      SUBROUTINE SUSPENSION_ROUSE_GAIA
 !                    ********************************
 !
-     &(USTAR,HN,NPOIN,KARMAN,ZERO,XWC,ZREF,T2)
+     &(USTAR,HN,NPOIN,KARMAN,ZERO,XWC,ZREF,CSRATIO)
 !
 !***********************************************************************
 ! GAIA
@@ -19,7 +19,7 @@
 !>@param[in]     ZERO       Zero
 !>@param[in]     XWC        Settling velocity
 !>@param[in]     ZREF       Reference elevation
-!>@param[in,out] T2         Working bief containing the Rouse profile
+!>@param[in,out] CSRATIO         Working bief containing the Rouse profile
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -30,7 +30,7 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: USTAR,HN,ZREF
       INTEGER,          INTENT(IN)    :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: KARMAN,XWC,ZERO
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T2
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSRATIO
       ! 3/ LOCAL VARIABLES
       ! ------------------
       INTEGER          :: I
@@ -58,16 +58,16 @@
         B = ZREF%R(I)/MAX(HN%R(I),ZREF%R(I))
 !
 !       RATIO BETWEEN REFERENCE CONC. ON BOTTOM AND MEAN CONC.
-!       ASSUMING EXPONENTIAL PROFILE WITH EXPONENT ROUSE NUMBER --> T2
+!       ASSUMING EXPONENTIAL PROFILE WITH EXPONENT ROUSE NUMBER --> CSRATIO
 !
         EXP1=ROUSE-1.D0
         IF(ABS(EXP1).GT.1.D-4) THEN
           EXP1=MIN(EXP1,3.D0)
-          T2%R(I)=B*(1.D0-B**EXP1)/EXP1
+          CSRATIO%R(I)=B*(1.D0-B**EXP1)/EXP1
         ELSE
-          T2%R(I)=-B*LOG(B)
+          CSRATIO%R(I)=-B*LOG(B)
         ENDIF
-        T2%R(I)=MAX(1.D0/MAX(T2%R(I),ZERO),1.D0)
+        CSRATIO%R(I)=MAX(1.D0/MAX(CSRATIO%R(I),ZERO),1.D0)
       ENDDO
 !
 !======================================================================!

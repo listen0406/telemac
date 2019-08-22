@@ -166,10 +166,6 @@
 !
       TYPE(BIEF_OBJ), TARGET :: UNSV2D
 !
-!>    Bottom friction coefficient (chezy, nikuradse or strickler)
-!
-      TYPE(BIEF_OBJ), TARGET :: CHESTR
-!
 !>    Cosinus of the angle between mean flow q and transport qs
 !
       TYPE(BIEF_OBJ), TARGET :: CALFA_CL
@@ -346,13 +342,13 @@
 !
       TYPE(BIEF_OBJ), TARGET :: CS
 !
-!>    Mak change create parameter for ratio depth averaged and reference concentration.
+!>    Sediment equilibrium concentration
 !
-      TYPE(BIEF_OBJ), TARGET :: CST, CTILD, CSTAEQ, CSRATIO
+      TYPE(BIEF_OBJ), TARGET :: CSTAEQ
 !
-!>    Concentration in g/l
+!>    Ratio between bottom concentration and average concentration
 !
-      TYPE(BIEF_OBJ), TARGET :: CSGL
+      TYPE(BIEF_OBJ), TARGET :: CSRATIO
 !
 !>    Components of velocity vectors
 !
@@ -414,10 +410,6 @@
 !>    For mixed sediments
 !
       TYPE(BIEF_OBJ), TARGET :: MS_SABLE,MS_VASE
-!
-!     Profil de concentration 2D
-!
-      TYPE(BIEF_OBJ), TARGET :: TN2D
 !
 !>    Surface mass of mud (kg/m2), for imud,ilayer,ipoin
 !
@@ -1054,6 +1046,12 @@
 !
       DOUBLE PRECISION, TARGET :: BETA2
 !
+!>   Sediment diameter D90, for sand when only
+!    one sand class is present (otherwise, D90 is
+!    calculated by GAIA).
+!
+      DOUBLE PRECISION, TARGET :: D90
+!
 !>    Hiding factor for each sediment class
 !!    Used only if HIDFAC is set to 0.
 !!    By default it is set to 1, which means there
@@ -1225,7 +1223,9 @@
 !
 !-----------------------------------------------------------------------
 !
+!     SAND FRACTION FOR WILCOCK & CROWE TRANSPORT FORMULA
 !
+      DOUBLE PRECISION, ALLOCATABLE :: SANFRA(:)
 !
 !>    Title of the case
 !
@@ -1641,7 +1641,7 @@
 !
 !     WAVES ONLY
       INTEGER :: ALIRH(MAXVAR) =
-     &         (/ (0,KKK=1,11),(1,KKK=12,14),(0,KKK=15,MAXVAR) /)
+     &         (/ (0,KKK=1,10),(1,KKK=11,13),(0,KKK=14,MAXVAR) /)
 !
 !>    For validation, each variable in the file is compared
 !

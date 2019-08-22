@@ -66,6 +66,6 @@
           CPL_WAC_DATA%FWY => FWY
         ELSE
           CPL_WAC_DATA%COUPL3D = .FALSE.
-        ENDIF 
+        ENDIF
 !
       END SUBROUTINE

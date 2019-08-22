@@ -600,6 +600,8 @@ files: declarations_tomawac.f
   speini.f
   user_limwac.f
   limwac.f
+  moudiss1.f
+  moudiss2.f
   conwac.f
   filt_sa.f
   rpi_intr.f
@@ -668,12 +670,10 @@ files: declarations_tomawac.f
   preqt2.f
   user_tom_corfon.f
   tom_corfon.f
-  wipj.f
   wac_init.F
   windiss1.f
   windiss2.f
+  windiss3.f
+  wipj.f
   wac.F
   homere_tomawac.F
-  windiss3.f
-  moudiss1.f
-  moudiss2.f

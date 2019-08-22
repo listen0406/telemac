@@ -17,7 +17,7 @@
 !>@param [in]  VCONV_TEL   Y velocity field of TELEMAC
 !>@param [in]  ICONVF      Advection scheme
 !>@param [in]  SOLSYS      Option for the advection (see cvdftr)
-!>@param [in]  J           Number of the layer considered
+!>@param [in]  J           Number of the sediment class considered
 !>@param [in]  LITBOR      Type of boundary conditions on tracers
 !>@param [in]  TBOR        Block with prescribed values of tracers
 !>@param [in]  TN          Tracers at time t
@@ -63,10 +63,16 @@
 !     TOB assumed >=0, otherwise mistake elsewhere...
       CALL OS('X=SQR(Y)', X=T1, Y=T1)
 
-!     VALUE OF D90 OF SEDIMENT (USE TO CALCULATE UCR)
+!     VALUE OF D90 OF SEDIMENT
+!     WITH ONE SAND CLASS, IT IS USER SET
+!     WITH MORE THAN ONE SAND CLASS, IT IS
 !     CONSIDERED AS THE RATIO BETWEEN SKIN FRICTION AND MEAN
 !     DIAMETER * D50
-      FD90=DCLA(J)*KSPRATIO
+      IF (NSAND.EQ.1) THEN
+        FD90 = D90
+      ELSE
+        FD90=DCLA(J)*KSPRATIO
+      ENDIF
 !
       IF(SEDCO(J)) THEN
 
@@ -89,8 +95,8 @@
           FLUDPT%ADR(J)%P%R(I)= XWC(J)*AUX
         ENDDO
 !       UNIFORM SEDIMENT ALONG THE VERTICAL
-        CALL CPSTVC(TOBCW_MEAN,TN2D)
-        CALL OS('X=C     ', X=TN2D, C=1.D0)
+        CALL CPSTVC(TOBCW_MEAN,CSRATIO)
+        CALL OS('X=C     ', X=CSRATIO, C=1.D0)
 !
 !       **********************************************************
 !       IB - FORMULATION FOR NON-COHESIVE SEDIMENTS (WITH BEDLOAD)
@@ -100,28 +106,28 @@
 !
 !       *******************************************************
 !       COMPUTES THE RATIO BETWEEN NEAR BED CONC. AND MEAN CONC
-!                                  -->  TN2D    (TO KEEP )
+!                                  -->  CSRATIO    (TO KEEP )
 !       *******************************************************
 !
 !       DMK Modification 06/05/2011
         IF(.NOT.(SET_LAG)) THEN
           IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_ROUSE'
           CALL SUSPENSION_ROUSE_GAIA(T1,HN,NPOIN,
-     &                        KARMAN,ZERO,XWC(J),ZREF,TN2D)
+     &                        KARMAN,ZERO,XWC(J),ZREF,CSRATIO)
           IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_ROUSE'
         ELSE
           IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BETAFACTOR'
           CALL SUSPENSION_MILES_GAIA(HN,NPOIN,HMIN,
-     &                  DCLA(J),FD90,XWC(J),TN2D)
+     &                  DCLA(J),FD90,XWC(J),CSRATIO)
           IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_BETAFACTOR'
         ENDIF
 !       End of DMK mod
 !
 !       ****************************************************
-!       COMPUTES THE DEPOSITION FLUX --> FLUDPT = XWC * TN2D
+!       COMPUTES THE DEPOSITION FLUX --> FLUDPT = XWC * CSRATIO
 !       ****************************************************
 !
-        CALL OS('X=CY    ', X=FLUDPT%ADR(J)%P, Y=TN2D, C=XWC(J))
+        CALL OS('X=CY    ', X=FLUDPT%ADR(J)%P, Y=CSRATIO, C=XWC(J))
 !
       ENDIF
 !
@@ -130,7 +136,7 @@
 !
       IF(IMP_INFLOW_C) THEN
         IF (DEBUG > 0) WRITE(LU,*) 'IMP_INFLOW_C'
-        CALL EQCAE_BC_GAIA(LITBOR,TBOR,TN,J,TN2D,KENT)
+        CALL EQCAE_BC_GAIA(LITBOR,TBOR,TN,J,KENT)
         IF (DEBUG > 0) WRITE(LU,*) 'FIN IMP_INFLOW_C'
       ENDIF
 !

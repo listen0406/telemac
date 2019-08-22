@@ -31,6 +31,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param[in,out] AC          Critical shields parameter
 !>@param[in]     ACLADM      Mean diameter of active layer
+!>@param[in]     AVAIL         Sediment fraction for each layer, class, point
 !>@param[in]     BETA        Coefficient for sloping bed effect (Koch and Flokstra)
 !>@param[in]     BETA2       Coefficient for the deviation  (talmon et al.)
 !>@param[in]     BIJK        Coefficient of the bijker formula
@@ -95,6 +96,7 @@
 !>@param[in,out] RATIO_SAND  Mass fraction of sand
 !>@param[in]     S  VOID     Structure
 !>@param[in,out] SALFA       Sinus of the angle between transport rate and current
+!>@param[in,out] SANFRA      Sand fraction (Wilcock and Crowe, 2003)
 !>@param[in]     SECCURRENT  Logical, parametrisation for secondary currents
 !>@param[in]     SEDCO       Logical, sediment cohesive or not
 !>@param[in]     SLOPEFF     Formula for slope effect
@@ -143,7 +145,8 @@
      &              MASS_SAND_MASKED, EVCL_M_TOT_SAND,
      &              RATIO_EVOL_TOT_SAND,MOFAC_BED,MUDB,F_MUDB,
      &              NESTOR,XKV0,VOLU2D,ZFCL_C,MASSNESTOR,
-     &              NMUD,NSAND,NUM_ISAND_ICLA,NUM_IMUD_ICLA  
+     &              NMUD,NSAND,NUM_ISAND_ICLA,NUM_IMUD_ICLA,
+     &              SANFRA,AVAIL
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY: P_DSUM
       IMPLICIT NONE
@@ -206,6 +209,20 @@
 !======================================================================!
 !
 !
+!
+!     Calculation of sand fraction content at each node (Wilcock and Crowe, 2003)
+      IF (ICF == 10) THEN
+        DO K = 1, NPOIN
+          SANFRA(K) = 0.0D0
+          DO I = 1, NSAND
+            IF (DCLA(I).LT.2.D-3) THEN
+              SANFRA(K) = SANFRA(K) + RATIO_SAND(I,1,K)
+            ENDIF
+          ENDDO
+        ENDDO
+      ENDIF
+!
+
 !     INITIALISES TECHNICAL BOUNDARY CONDITIONS
 !
       IF (DEBUG > 0) WRITE(LU,*) 'BEDLOAD_DIFFIN_GAIA'
@@ -240,7 +257,8 @@
      &         BETA,ZF,S,
      &         DEVIA, BETA2 , SECCURRENT, BIJK,HOULE,UNSV2D,
      &         U3D,V3D,CODE, H_TEL,
-     &         HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ%ADR(I)%P)
+     &         HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ%ADR(I)%P,
+     &         SANFRA)
           IF(DEBUG > 0) WRITE(LU,*) 'END_BEDLOAD_SOLIDISCHARGE'
 !
         ELSE
@@ -321,7 +339,7 @@
           DO IPOIN=1,NPOIN
             DO ISAND=1,NSAND
               K = NUM_ISAND_ICLA(ISAND)
-              MASSNESTOR(K) = MASSNESTOR(K) + 
+              MASSNESTOR(K) = MASSNESTOR(K) +
      &         EVCL_MB%ADR(K)%P%R(IPOIN) *VOLU2D%R(IPOIN)
             ENDDO
           ENDDO
@@ -357,7 +375,7 @@
           DO IPOIN=1,NPOIN
             DO IMUD=1,NMUD
               K = NUM_IMUD_ICLA(IMUD)
-              T8%R(K) = T8%R(K) + 
+              T8%R(K) = T8%R(K) +
      &         EVCL_MB%ADR(K)%P%R(IPOIN) *VOLU2D%R(IPOIN)
             ENDDO
           ENDDO

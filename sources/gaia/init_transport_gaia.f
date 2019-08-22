@@ -93,7 +93,7 @@
       USE INTERFACE_GAIA, EX_INIT_TRANSPORT => INIT_TRANSPORT_GAIA
 !
       USE DECLARATIONS_GAIA, ONLY : NOMBLAY,MPM_ARAY,MPM,NUM_ICLA_ISAND,
-     &                              RATIO_SAND
+     &                              RATIO_SAND,SANFRA,AVAIL,CSRATIO
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -129,7 +129,7 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: TOBCW_MEAN, TOBCW_MAX
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,J
+      INTEGER I,J,K
       DOUBLE PRECISION U3DNORM
 !
 !======================================================================!
@@ -145,6 +145,18 @@
 !     RK in case of coupling with T3D, the direction should
 !     come from the bottom velocity
 !
+!     Calculation of sand fraction content at each node (Wilcock and Crowe, 2003)
+      IF (ICF == 10) THEN
+        DO K = 1, NPOIN
+          SANFRA(K) = 0.0D0
+          DO I = 1, NSICLA
+            IF (DCLA(I).LT.2D-3) THEN
+              SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
+            ENDIF
+          ENDDO
+        ENDDO
+      ENDIF
+!
       IF(CODE(1:9).EQ.'TELEMAC3D') THEN
         DO I=1,NPOIN
           U3DNORM=SQRT(U3D%R(I)*U3D%R(I)+V3D%R(I)*V3D%R(I))
@@ -157,10 +169,10 @@
           ENDIF
         ENDDO
       ELSE
-        CALL OS('X=Y/Z   ',CALFA_CL%ADR(1)%P, U2D, UNORM,
-     &           0.D0, 2, 1.D0, 1.D-12)
-        CALL OS('X=Y/Z   ',SALFA_CL%ADR(1)%P, V2D, UNORM,
-     &           0.D0, 2, 0.D0, 1.D-12)
+        CALL OS('X=Y/Z   ',X=CALFA_CL%ADR(1)%P, Y=U2D, Z=UNORM,
+     &           C=0.D0, IOPT=2, INFINI=1.D0, ZERO=1.D-12)
+        CALL OS('X=Y/Z   ',X=SALFA_CL%ADR(1)%P, Y=V2D, Z=UNORM,
+     &           C=0.D0, IOPT=2, INFINI=0.D0, ZERO=1.D-12)
       ENDIF
       IF(NSICLA.GT.1) THEN
         DO I=2,NSICLA
@@ -187,7 +199,7 @@
 !
           IF(SEDCO(I)) THEN
 !           IF COHESIVE: NO BEDLOAD TRANSPORT
-            CALL OS('X=0     ', QSCL_C%ADR(I)%P)
+            CALL OS('X=0     ', X=QSCL_C%ADR(I)%P)
           ELSE
 !           IF NON COHESIVE
             CALL BEDLOAD_FORMULA_GAIA
@@ -201,7 +213,8 @@
      &        IELMT,SECCURRENT,SLOPEFF,
      &        COEFPN,CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
      &        BIJK,HOULE,H_TEL,
-     &        HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ%ADR(I)%P)
+     &        HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ%ADR(I)%P,
+     &        SANFRA)
 !
           ENDIF
 !         SUM ON ALL CLASSES
@@ -235,6 +248,9 @@
       CALL OS('X=Y     ',X=QS,Y=QS_C)
 !
 !-----------------------------------------------------------------------
+!
+!     INITIALISE CSRATIO
+      CSRATIO%R = 1D0
 !
       RETURN
       END

@@ -58,7 +58,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_POSITIVE_DEPTHS_NERD => POSITIVE_DEPTHS_NERD
-      USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT, INDIC_PDEPT
+      USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT_NERD,INDIC_PDEPT_NERD
       USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
@@ -96,7 +96,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INDIC_PDEPT WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
+!     INDIC_PDEPT_NERD WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
 !     HSEG IS THE DEPTH SHARED BETWEEN SEGMENTS
 !
 !-----------------------------------------------------------------------
@@ -106,9 +106,9 @@
       NELMAX=MESH%NELMAX
       NSEG=MESH%NSEG
 !
-      IF(.NOT.DEJA_PDEPT) THEN
-        ALLOCATE(INDIC_PDEPT(NSEG))
-        DEJA_PDEPT=.TRUE.
+      IF(.NOT.DEJA_PDEPT_NERD) THEN
+        ALLOCATE(INDIC_PDEPT_NERD(NSEG))
+        DEJA_PDEPT_NERD=.TRUE.
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -234,7 +234,7 @@
       REMAIN=NSEG
 !
       DO I=1,REMAIN
-        INDIC_PDEPT(I)=I
+        INDIC_PDEPT_NERD(I)=I
       ENDDO
 !
       CPREV=0.D0
@@ -261,7 +261,7 @@
         ELSE
 !         NOT ALL THE POINTS NEED TO BE INITIALISED NOW
           DO IR=1,REMAIN
-            I=INDIC_PDEPT(IR)
+            I=INDIC_PDEPT_NERD(IR)
             I1=GLOSEG1(I)
             I2=GLOSEG2(I)
             T1%R(I1)=0.D0
@@ -288,7 +288,7 @@
 !       ANYWAY THEY ARE STORED IN T4 THAT WILL BE USED INSTEAD
 !
         DO IR=1,REMAIN
-          I=INDIC_PDEPT(IR)
+          I=INDIC_PDEPT_NERD(IR)
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
           IF(FLODEL%R(I).GT.EPS_FLUX) THEN
@@ -331,7 +331,7 @@
 !       TRANSFER OF FLUXES
 !
         DO IR=1,REMAIN
-          I=INDIC_PDEPT(IR)
+          I=INDIC_PDEPT_NERD(IR)
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
           IF(FLODEL%R(I).GT.EPS_FLUX) THEN
@@ -345,7 +345,7 @@
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC_PDEPT(NEWREMAIN)=I
+              INDIC_PDEPT_NERD(NEWREMAIN)=I
             ELSE
               H%R(I1)=H%R(I1)+HSEG1-HFL1
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
@@ -363,7 +363,7 @@
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C-FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC_PDEPT(NEWREMAIN)=I
+              INDIC_PDEPT_NERD(NEWREMAIN)=I
             ELSE
 !             GATHERING DEPTHS
               H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)
@@ -436,6 +436,8 @@
             WRITE(LU,*) 'NEGATIVE DEPTH PRESCRIBED ON BOUNDARY'
             WRITE(LU,*) 'CHECK YOUR SPECIFIC SUBROUTINE:'
             IF(NAMECODE(1:7).EQ.'SISYPHE') THEN
+              WRITE(LU,*) 'BEDLOAD_SOLVS_FE'
+            ELSEIF(NAMECODE(1:4).EQ.'GAIA') THEN
               WRITE(LU,*) 'BEDLOAD_SOLVS_FE'
             ELSEIF(NAMECODE(1:9).EQ.'TELEMAC2D') THEN
               WRITE(LU,*) 'BORD'
@@ -554,7 +556,7 @@
 !-----------------------------------------------------------------------
 !
       IF(INFO) THEN
-        IF(NAMECODE(1:7).EQ.'SISYPHE') THEN
+        IF(NAMECODE(1:7).EQ.'SISYPHE'.OR.NAMECODE(1:4).EQ.'GAIA') THEN
           WRITE(LU,102) NITER
         ELSE
           WRITE(LU,202) NITER

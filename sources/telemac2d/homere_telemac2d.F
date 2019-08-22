@@ -33,7 +33,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC, ONLY : COUPLING,DEJA_PDEPT,INDIC_PDEPT,
+      USE DECLARATIONS_TELEMAC, ONLY : COUPLING,DEJA_PDEPT_NERD,
+     &                                 DEJA_PDEPT_ERIA,INDIC_PDEPT_NERD,
+     &                                 INDIC_PDEPT_ERIA,
      &                                 DEJA_CPOS,INDIC_CPOS,
      &                                 DEJA_CPOS2,INDIC_CPOS2
       USE DECLARATIONS_TELEMAC2D
@@ -321,9 +323,13 @@
 !         NEW SIZES OF ARRAYS
           !CALL DEALL_TELEMAC2D(DEALL_LECDON=.FALSE.)
           CALL POINT_TELEMAC2D
-          IF(DEJA_PDEPT) THEN
-            DEALLOCATE(INDIC_PDEPT)
-            DEJA_PDEPT=.FALSE.
+          IF(DEJA_PDEPT_NERD) THEN
+            DEALLOCATE(INDIC_PDEPT_NERD)
+            DEJA_PDEPT_NERD=.FALSE.
+          ENDIF
+          IF(DEJA_PDEPT_ERIA) THEN
+            DEALLOCATE(INDIC_PDEPT_ERIA)
+            DEJA_PDEPT_ERIA=.FALSE.
           ENDIF
           IF(DEJA_CPOS) THEN
             DEALLOCATE(INDIC_CPOS)

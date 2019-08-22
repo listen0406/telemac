@@ -14,7 +14,7 @@
 !!       (depth-averaged) saturated concentration.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     FDM        Sediment diameter d90
+!>@param[in]     DCLA       Sediment diameter d50
 !>@param[in]     NPOIN      Number of points
 !>@param[in]     GRAV       Acceleration due to gravity
 !>@param[in]     XMVE       Water density
@@ -25,7 +25,8 @@
 !>@param[in]     HN         Water depth
 !>@param[in]     U2D        Depth averaged velocity in x direction
 !>@param[in]     V2D        Depth averaged velocity in y direction
-!>@param[in]     CSRATIO    ?
+!>@param[in]     CSRATIO    Ratio between bottom concentration and
+!                           average concentration
 !>@param[in]     RATIO_TOCE Ratio between critical shear stress of pure
 !!                          sediment and mixed sediment in the same layer
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -33,7 +34,8 @@
       USE INTERFACE_GAIA,
      & EX_SUSPENSION_SANDFLOW => SUSPENSION_SANDFLOW_GAIA
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY : VCE,UW,HOULE,PRIVE
+      USE DECLARATIONS_GAIA, ONLY: VCE,UW,HOULE,PRIVE,KSPRATIO,D90,
+     &                             NSAND
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -50,7 +52,7 @@
 !     ------------------
       INTEGER            :: I
       DOUBLE PRECISION   :: DSTAR,DENS,COEFF,UCR,ASS,UB
-      DOUBLE PRECISION   :: WORB, CD, URMS, D90
+      DOUBLE PRECISION   :: WORB, CD, URMS, FD90
       DOUBLE PRECISION, PARAMETER :: Z0=0.006D0
       INTRINSIC MAX
 !======================================================================!
@@ -58,14 +60,17 @@
 !                               PROGRAMME                              !
 !======================================================================!
 !======================================================================!
-!       VALUE OF D90 OF SEDIMENT (USE TO CALCULATE UCR)
-      D90  = 0.002
+!     VALUE OF FD90 OF SEDIMENT
+!     WITH ONE SAND CLASS, IT IS USER SET
+!     WITH MORE THAN ONE SAND CLASS, IT IS
+!     CONSIDERED AS THE RATIO BETWEEN SKIN FRICTION AND MEAN
+!     DIAMETER * D50
+      IF (NSAND.EQ.1) THEN
+        FD90 = D90
+      ELSE
+        FD90=DCLA*KSPRATIO
+      ENDIF
 !
-!!!        WRITE(LU,201)
-!!!201     FORMAT(1X,'SUSPENSION_SANDFLOW_GAIA:',/,1X,
-!!!     &            'DEFINED D90 OF SEDIMENT')
-!!!        CALL PLANTE(1)
-!!!        STOP
 !-----------------------------------------------------
       DENS  = (XMVS - XMVE )/ XMVE
 
@@ -85,10 +90,10 @@
 !         CRITICAL VELOCITIES:
           IF (DCLA<500.E-6) THEN
 !            UCR = 0.19D0*(D50**0.1D0)*LOG10(4.0D0*(HN%R(I)/D50))    ! SANDFLOW
-            UCR = 0.19D0*(DCLA**0.1D0)*LOG10(4.0D0*HN%R(I)/D90)  ! CORRECT
+            UCR = 0.19D0*(DCLA**0.1D0)*LOG10(4.0D0*HN%R(I)/FD90)  ! CORRECT
           ELSE
 !               UCR = 8.5D0*(D50**0.6D0)*LOG10(4.D0*(HN%R(I)/D50))      ! SANDFLOW
-            UCR = 8.5D0*(DCLA**0.6D0)*LOG10(4.D0*HN%R(I)/D90)    ! CORRECT
+            UCR = 8.5D0*(DCLA**0.6D0)*LOG10(4.D0*HN%R(I)/FD90)    ! CORRECT
           END IF
 !
 !         TOCE IS MODIFIED IN TOCE_MIX : TOCE_MIX=TOCE_SAND*RATIO_TOCE
@@ -112,13 +117,7 @@
           CSTAEQ%R(I)=ASS*(MAX(0.D0,(SQRT(UB)-UCR))**2.4D0)/HN%R(I) !MISSING ORB VELS
 !              DUMP SATURATED CONC OUTPUT TO SUPPLEMENTARY VARIABLE A (PRIVATE ARRAY WITH INDEX 1):
           PRIVE%ADR(1)%P%R(I)=CSTAEQ%R(I)
-!--------------CSRATIO IN GAIA? CALL SUSPENSION_MILES!!!
-          !>@todo Missing condition for call plante
-          WRITE(LU,202)
-202       FORMAT(1X,'SUSPENSION_SANDFLOW_GAIA :',/,1X,
-     &              'CSRATIO IS NOT DEFINED FOR THIS TIME')
-          CALL PLANTE(1)
-          STOP
+!         CSRATIO is equal to 1 if the Miles profile is not used
           CSTAEQ%R(I)=CSTAEQ%R(I)*CSRATIO%R(I)
         ELSE
           CSTAEQ%R(I) = 0.D0

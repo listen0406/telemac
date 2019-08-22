@@ -996,8 +996,8 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FWX, FWY
 !
-!     BOTTOM MOMENTUM SWITCH 
-!      
+!     BOTTOM MOMENTUM SWITCH
+!
       LOGICAL BOT_MOMENT
 !
 !-----------------------------------------------------------------------
