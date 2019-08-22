@@ -44,7 +44,9 @@
 !
       SELECT CASE (FFORMAT(1:7))
         CASE ('SERAFIN')
-          CALL SET_HEADER_SRF(FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
+          ! Forcing end of title to be format
+          CALL SET_HEADER_SRF(FILE_ID,TITLE(1:72)//FFORMAT,
+     &                        NVAR,VAR_NAME,IERR)
         CASE ('MED    ')
           CALL SET_HEADER_MED(FILE_ID,TITLE,IERR)
         CASE ('VTK    ')

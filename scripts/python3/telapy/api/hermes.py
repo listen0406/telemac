@@ -867,7 +867,7 @@ class HermesFile(object):
         string += 'Generic info' + '\n'
         string += '*'*32 + '\n'
 
-        string += "Title: %s\n" % self.get_mesh_title()
+        string += "Title: %s\n" % self.get_mesh_title()[1:72]
         date = self.get_mesh_date()
         string += "Date: %d/%d/%d %dH%dM%dS\n" % (date[2], date[1], date[0],
                                                   date[3], date[4], date[5])
