@@ -37,6 +37,8 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      use interface_hermes
+      use declarations_stbtel, only: fformat, typ_bnd_elem
 !
       IMPLICIT NONE
 !
@@ -48,9 +50,10 @@
 !
       INTEGER ILOG , IADH , IENT , IENTU , IINC , ISORT
 !
-      INTEGER J
+      INTEGER i,J,ierr
 !
-      DOUBLE PRECISION HBOR , UBOR , VBOR , AUBOR , TBOR , ATBOR ,BTBOR
+      double precision, allocatable :: zeros(:)
+      integer, allocatable :: ncolor(:)
 !
 !
 !***********************************************************************
@@ -187,20 +190,20 @@
 !
       ENDDO
 !
-      DO J=1,NPTFR
+      allocate(ncolor(nptfr))
+      allocate(zeros(nptfr))
+      do i=1,nptfr
+        ncolor(i) = i
+      enddo
+      ZEROS = 0.D0
 !
-        HBOR = 0.D0
-        UBOR = 0.D0
-        VBOR = 0.D0
-        AUBOR = 0.D0
-        TBOR = 0.D0
-        ATBOR = 0.D0
-        BTBOR = 0.D0
-!
-        WRITE(NLIM,30) LIHBOR(J),LIUBOR(J),LIVBOR(J),HBOR,UBOR,VBOR,
-     &                   AUBOR,LITBOR(J),TBOR,ATBOR,BTBOR,NBOR(J),J
-!
-      ENDDO
+      call set_bnd(fformat, nlim, typ_bnd_elem, nptfr, 1, nbor, nptfr,
+     &             lihbor, liubor, livbor, zeros, zeros, zeros, zeros,
+     &             litbor, zeros, zeros, zeros, ncolor, ierr)
+      call check_call(ierr, 'dynami:set_bnd')
+
+      deallocate(ncolor)
+      deallocate(zeros)
 !
       IF (MAILLE(1:8).NE.'SUPERTAB'.AND.
      &    MAILLE(1:7).NE.'TRIGRID') WRITE(LU,3040) MAILLE

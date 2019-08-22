@@ -3,7 +3,7 @@
 !                       *****************
 !
      &( ELPSEC, SEUSEC, TPSFIN,  X, Y, IKLE, NCOLOR, ISDRY,
-     &  IHAUT, NVAR, H, WORK, NEW, STD, NGEO )
+     &  IHAUT, NVAR, H, WORK, NEW, STD, NGEO, TEXTE )
 !
 !***********************************************************************
 ! PROGICIEL : STBTEL V5.2                     A. CABAL / P. LANG SOGREAH
@@ -51,8 +51,9 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX,NPMAX,fformat
       USE INTERFACE_STBTEL, EX_ELMSEC => ELMSEC
+      use interface_hermes
       IMPLICIT NONE
 !
       LOGICAL, INTENT(IN) :: ELPSEC
@@ -65,18 +66,14 @@
       REAL, INTENT(INOUT) :: WORK(*)
       INTEGER, INTENT(IN) :: NGEO
       CHARACTER(LEN=3), INTENT(IN) :: STD
+      character(len=32), intent(in) :: texte(nvar)
 !
 !
 !     VARIABLES LOCALES
 !
       INTEGER I, IEL, NPDT, NPSEC, NSEC
-      INTEGER J, NELI
-      INTEGER IBID(1), ISTAT, NP1, NP2, NP3, ISECH
-      CHARACTER(LEN=72) CBID
-!
-!     FONCTIONS
-      LOGICAL BIEF_EOF
-      EXTERNAL BIEF_EOF
+      INTEGER J, NELI, ierr
+      INTEGER NP1, NP2, NP3, ISECH
 !------------------------------------------------------------
       IF (NVAR.EQ.0) THEN
         WRITE(LU,2012)
@@ -92,29 +89,28 @@
       ENDDO
 !     LECTURE DES RESULTATS TELEMAC ET REMPLISSAGE DU TABLEAU ISDRY
 !     -------------------------------------------------------------
-      NPDT = 0
- 10   CONTINUE
-!     ENSEMBLE DES VARIABLES STOCKEES POUR UN PAS DE TEMPS
-!     ----------------------------------------------------
-      IF (BIEF_EOF(NGEO)) GOTO 12
-!     LECTURE DU TEMPS
-!     ----------------
-      CALL LIT(TPSFIN ,WORK,IBID,CBID,1,'R4',NGEO,STD,ISTAT)
-      IF (BIEF_EOF(NGEO)) GOTO 12
-      NPDT = NPDT + 1
+
+!     -----------------------
+!     ON RESSORT SI LE FICHIER NE CONTENAIT AUCUN PAS DE TEMPS
+      call get_data_ntimestep(fformat, ngeo, npdt, ierr)
+      call check_call(ierr, 'elmsec:get_data_ntimestep')
+      write(lu,*) 'npdt', npdt
+
+      IF (NPDT.EQ.0) THEN
+        WRITE(LU,2001)
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+
+      call get_data_time(fformat, ngeo, npdt-1, tpsfin(1), ierr)
+      call check_call(ierr, 'elmsec:get_data_time')
+      write(lu,*) 'time', tpsfin(1)
+
+      write(lu,*) 'varname: ', texte(ihaut)
+      call get_data_value(fformat, ngeo, npdt-1, texte(ihaut),
+     &                    H, npoin,ierr)
+      call check_call(ierr, 'elmsec:get_data_value')
       NPSEC = 0
-!
-!     ON LIT LES VARIABLES STOCKEES AVANT LA HAUTEUR
-!
-      DO I = 1, IHAUT -1
-        CALL LIT(H ,WORK,IBID,CBID,NPOIN,'R4',NGEO,STD,ISTAT)
-      ENDDO
-!
-!     VARIABLE HAUTEUR D'EAU
-!
-      CALL LIT(H ,WORK,IBID,CBID,NPOIN,'R4',NGEO,STD,ISTAT)
-!
-!     MISE A JOUR DE ISDRY EN FONCTION DE LA HAUTEUR D'EAU DU PAS DE TEMPS
       DO I = 1, NPOIN
         IF (H(I).GT.SEUSEC) THEN
           ISDRY(I) = 0
@@ -124,24 +120,6 @@
       ENDDO
       WRITE(LU,2000) TPSFIN(1), NPSEC, SEUSEC
 !
-!
-!     LECTURE AUTRES VARIABLES RESTANTES
-!     ----------------------------------
-      DO I = IHAUT +1, NVAR
-        CALL LIT(H ,WORK,IBID,CBID,NPOIN,'R4',NGEO,STD,ISTAT)
-      ENDDO
-!
-      GOTO 10
- 12   CONTINUE
-!
-!     FIN DE FICHIER ATTEINTE
-!     -----------------------
-!     ON RESSORT SI LE FICHIER NE CONTENAIT AUCUN PAS DE TEMPS
-      IF (NPDT.EQ.0) THEN
-        WRITE(LU,2001)
-        CALL PLANTE(1)
-        STOP
-      ENDIF
 !     TEST DES ELEMENTS SECS OU PARTIELLEMENTS SECS
 !     ---------------------------------------------
       NPSEC = 0

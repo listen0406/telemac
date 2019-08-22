@@ -45,8 +45,10 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,
+     &                MAILLE,TYP_ELEM,TYP_BND_ELEM,nptir,fformat
       USE INTERFACE_STBTEL, EX_INISEL => INISEL
+      USE INTERFACE_HERMES
       IMPLICIT NONE
 !
       INTEGER, INTENT(INOUT) :: NPOIN1,NSFOND
@@ -56,57 +58,64 @@
       INTEGER, INTENT(INOUT) :: IHAUT
       INTEGER, INTENT(IN) :: NGEO , NFO1
 !
-      DOUBLE PRECISION XBID(1)
+      INTEGER NVAR , I , IB(10)
 !
-      REAL WBID(1)
-!
-      INTEGER IBID(1) , NVAR , I , IB(10) , ISTAT
-!
-!
-      CHARACTER(LEN=72) CBID
-      CHARACTER(LEN=32) NOMVAR
 !
 ! COMMON
 !
+      character(len=16), allocatable :: varunit(:), varname(:)
+      integer :: ierr
 !
-!
-!=======================================================================
-! INITIALISATION
-!=======================================================================
-!
-      REWIND NGEO
 !
 !=======================================================================
 ! LECTURE SEQUENTIELLE DU FICHIER ET RECHERCHE ENREGISTREMENT 5
 !=======================================================================
 !
-      CALL LIT(XBID,WBID,IBID,CBID,72,'CH',NGEO,STD,ISTAT)
-      CALL LIT(XBID,WBID,IB  ,CBID, 2,'I ',NGEO,STD,ISTAT)
-      NVAR = IB(1) + IB(2)
-      IHAUT = 0
+      CALL GET_DATA_NVAR(FFORMAT, NGEO, NVAR, IERR)
+      CALL CHECK_CALL(IERR, 'INISEL:GET_DATA_NVAR')
+
+      allocate(varunit(nvar))
+      allocate(varname(nvar))
+      CALL get_data_var_list(fformat,ngeo,nvar,varname,varunit,ierr)
+      call check_call(ierr, 'inisel:get_data_var_list')
+
       DO I=1,NVAR
-        CALL LIT(XBID,WBID,IBID,NOMVAR,32,'CH',NGEO,STD,ISTAT)
-        IF( NOMVAR(1:16) .EQ. 'FOND            ' .OR.
-     &      NOMVAR(1:16) .EQ. 'BOTTOM          ' ) NSFOND = I
-        IF( NOMVAR(1:16) .EQ. 'HAUTEUR D''EAU   ' .OR.
-     &      NOMVAR(1:16) .EQ. 'WATER DEPTH     ' ) IHAUT = I
+        IF( varname(i) .EQ. 'FOND            ' .OR.
+     &      varname(i) .EQ. 'BOTTOM          ' ) NSFOND = I
+        IF( varname(i) .EQ. 'HAUTEUR D''EAU   ' .OR.
+     &      varname(i) .EQ. 'WATER DEPTH     ' ) IHAUT = I
       ENDDO
-      CALL LIT(XBID,WBID,IB  ,CBID,10,'I ',NGEO,STD,ISTAT)
-!
-!     CASE OU IL Y A UNE DATE DANS LE FICHIER
-      IF(IB(10).EQ.1) THEN
-        CALL LIT(XBID,WBID,IB  ,CBID,6,'I ',NGEO,STD,ISTAT)
-      ENDIF
-!
-      CALL LIT(XBID,WBID,IB  ,CBID, 4,'I ',NGEO,STD,ISTAT)
+
+      deallocate(varunit)
+      deallocate(varname)
 !
 !=======================================================================
 ! AFFECTATION DES VALEURS LUES AUX VARIABLES CONCERNEES
 !=======================================================================
 !
-      NELEM = IB(1)
-      NPOIN = IB(2)
-      NDP   = IB(3)
+      ! TEST FOR TRIANGLE
+      TYP_elem = TRIANGLE_ELT_TYPE
+      CALL GET_MESH_NELEM(FFORMAT,NGEO,TYP_elem,NELEM,IERR)
+      CALL CHECK_CALL(IERR,'inisel:GET_MESH_NELEM:TRIANGLE')
+      NDP = 3
+      IF(NELEM.EQ.0) THEN
+        ! TEST FOR QUADRANGLE
+        TYP_elem = QUADRANGLE_ELT_TYPE
+        CALL GET_MESH_NELEM(FFORMAT,NGEO,TYP_elem,NELEM,IERR)
+        CALL CHECK_CALL(IERR, 'inisel:GET_MESH_NELEM:QUADRANGLE')
+        NDP = 4
+        IF(NELEM.EQ.0) THEN
+          WRITE(LU,*) 'NO 2D ELEMENTS IN A 2D MESH'
+          CALL PLANTE(1)
+        ENDIF
+      ENDIF
+      typ_bnd_elem = POINT_BND_ELT_TYPE
+
+      call get_mesh_npoin(fformat,ngeo,typ_elem,npoin,ierr)
+      call check_call(ierr, 'get_mesh_npoin:tria')
+
+      call get_mesh_nptir(fformat,ngeo,nptir,ierr)
+
       NPOIN1= NPOIN
 !
 !=======================================================================
@@ -115,16 +124,14 @@
 !
       IF (FUSION) THEN
 !
-        REWIND NFO1
-!
-        CALL LIT(XBID,WBID,IBID,CBID,72,'CH',NFO1,STD,ISTAT)
-        CALL LIT(XBID,WBID,IB  ,CBID, 2,'I ',NFO1,STD,ISTAT)
-        NVAR = IB(1) + IB(2)
-        DO I=1,NVAR
-          CALL LIT(XBID,WBID,IBID,NOMVAR,32,'CH',NFO1,STD,ISTAT)
-        ENDDO
-        CALL LIT(XBID,WBID,IB  ,CBID,10,'I ',NFO1,STD,ISTAT)
-        CALL LIT(XBID,WBID,IB  ,CBID, 4,'I ',NFO1,STD,ISTAT)
+        CALL GET_MESH_NELEM(FFORMAT,NFO1,TYP_elem,ib(1),IERR)
+        CALL CHECK_CALL(IERR,'inisel:GET_MESH_NELEM:TRIANGLE')
+
+        call get_mesh_npoin(fformat,nFO1,typ_elem,ib(2),ierr)
+        call check_call(ierr, 'get_mesh_npoin:tria')
+
+        call get_mesh_npoin_per_element(fformat,nfo1,typ_elem,
+     &                                  ib(3),ierr)
 !
         NELEM = NELEM + IB(1)
         NPOIN = NPOIN + IB(2)

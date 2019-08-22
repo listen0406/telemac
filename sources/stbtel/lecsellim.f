@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,
-     & CHBORD,NBOR,NPTFR,NPTFR2,NCOLOR)
+     & CHBORD,NBOR,NPMAX,NPTFR,NCOLOR)
 !
 !***********************************************************************
 ! STBTEL
@@ -27,61 +27,43 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
+      use declarations_stbtel, only: fformat, typ_bnd_elem
+      use interface_hermes
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)    :: NLIM
-      INTEGER, INTENT(IN)    :: NPTFR
-      INTEGER, INTENT(INOUT) :: LIUBOR(NPTFR),LIVBOR(NPTFR)
-      INTEGER, INTENT(INOUT) :: LIHBOR(NPTFR)
-      INTEGER, INTENT(INOUT) :: NBOR(NPTFR)
-      INTEGER, INTENT(OUT) :: NPTFR2
-      DOUBLE PRECISION,  INTENT(INOUT) :: UBOR(NPTFR,2),VBOR(NPTFR,2)
-      DOUBLE PRECISION,  INTENT(INOUT) :: HBOR(NPTFR),CHBORD(NPTFR)
-      INTEGER, INTENT(INOUT) :: NCOLOR(NPTFR)
+      INTEGER, INTENT(IN)    :: NPMAX
+      INTEGER, INTENT(INOUT) :: LIUBOR(NPMAX),LIVBOR(NPMAX)
+      INTEGER, INTENT(INOUT) :: LIHBOR(NPMAX)
+      INTEGER, INTENT(INOUT) :: NBOR(NPMAX)
+      INTEGER, INTENT(OUT) :: NPTFR
+      DOUBLE PRECISION,  INTENT(INOUT) :: UBOR(npmax,2),VBOR(npmax,2)
+      DOUBLE PRECISION,  INTENT(INOUT) :: HBOR(npmax),CHBORD(npmax)
+      INTEGER, INTENT(INOUT) :: NCOLOR(npmax)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER MY_NPTFR,IPTFR
-      INTEGER :: IDUM, I, IERR
-      DOUBLE PRECISION DDUM
+      INTEGER :: I, IERR, idum
 !
-      MY_NPTFR = 0
+      call get_bnd_npoin(fformat,nlim,typ_bnd_elem,nptfr,ierr)
 
-      REWIND(NLIM)
-      DO WHILE(.TRUE.)
-      ! COUNT THE NUMBER OF LINE IN THE FILE
-      READ(NLIM,*,END=666) IDUM, IDUM,IDUM,
-     &           DDUM, DDUM, DDUM,
-     &           DDUM,IDUM,DDUM,DDUM,DDUM,
-     &           IDUM,IDUM
-      MY_NPTFR = MY_NPTFR + 1
-      ENDDO
-      ! REWIND OF THE FILE
-666   CLOSE(NLIM,IOSTAT=IERR)
-      CALL CHECK_CALL(IERR,'CLOSE STBND2')
-      OPEN(NLIM,IOSTAT=IERR,FILE='STBND2',FORM='FORMATTED')
-      CALL CHECK_CALL(IERR,'OPEN STBND2')
+      call get_bnd_value(fformat, nlim, typ_bnd_elem, nptfr, lihbor,
+     &                   liubor, livbor, hbor, ubor(:,1), vbor(:,1),
+     &                   chbord, .false., lihbor, hbor, hbor, hbor,
+     &                   idum, ierr)
+      write(lu,*) 'nptfr from lecsellim ', nptfr
+      call check_call(ierr, 'lecselim:get_bnd_value')
 
-      REWIND(NLIM)
-      DO I=1,MY_NPTFR
-        READ(NLIM,*,IOSTAT=IERR)
-     &         LIHBOR(I),LIUBOR(I),LIVBOR(I),
-     &         HBOR(I)  ,UBOR(I,1)  ,VBOR(I,1),
-     &         CHBORD(I) ,IDUM,
-     &         DDUM,DDUM,DDUM,
-     &         NBOR(I),NCOLOR(I)
-        CALL CHECK_CALL(IERR,'READING NBND2')
-        UBOR(I,2) = UBOR(I,1)
-        VBOR(I,2) = VBOR(I,1)
-        IF(NCOLOR(I).NE.I) THEN
-          WRITE(LU,*) 'WARNING : THERE IS AN ERROR AT LINE ',I,
-     &                'OF THE BOUNDARY FILES I'
-          WRITE(LU,*) 'THE LAST COLUMN NUMBER',
-     &                ' SHOULD BE ',I,'AND IT IS ',IPTFR
-        ENDIF
-      ENDDO
-      NPTFR2 = MY_NPTFR
+      call get_bnd_numbering(fformat, nlim, typ_bnd_elem, nptfr,
+     &                       nbor, ierr)
+      call check_call(ierr, 'lecselim:get_bnd_numbering')
+
+      DO I=1,nptfr
+        ncolor(i) = i
+      enddo
+      ubor(:,2) = ubor(:, 1)
+      vbor(:,2) = vbor(:, 1)
 
       END SUBROUTINE LECSELLIM

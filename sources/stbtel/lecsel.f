@@ -46,7 +46,9 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,NDP,NPOIN,NELMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,NDP,NPOIN,NELMAX,fformat,
+     &                               typ_elem,typ_bnd_elem
+      USE INTERFACE_HERMES
       USE INTERFACE_STBTEL, EX_LECSEL => LECSEL
       IMPLICIT NONE
 !
@@ -65,46 +67,65 @@
       CHARACTER(LEN=3), INTENT(IN) ::  STD
 !
       INTEGER NPOIN1 , NELEM1 , NPOIN2 , NELEM2
-      INTEGER IBID(1), I , IELEM , IB(10) , ISTAT
-      CHARACTER(LEN=72) CBID
-      DOUBLE PRECISION XBID(1)
+      INTEGER I , IELEM
+      CHARACTER(LEN=80) full_title
+
+      character(len=16), allocatable :: varunit(:), varname(:)
+      integer :: ierr
+      integer datetime(6)
+      integer nptfr
 !
 !
 !=======================================================================
 ! LECTURE SEQUENTIELLE DU PREMIER FICHIER
 !=======================================================================
 !
-      REWIND NGEO
-!
-      CALL LIT(XBID,W,IBID,TITRE,72,'CH',NGEO,STD,ISTAT)
-      CALL LIT(XBID,W,IB  ,CBID , 2,'I ',NGEO,STD,ISTAT)
-      NVARIN = IB(1) + IB(2)
-      DO I=1,NVARIN
-        CALL LIT(XBID,W,IBID,TEXTE(I),32,'CH',NGEO,STD,ISTAT)
-      ENDDO
-!     LECTURE ET STOCKAGE DU TABLEAU IPARAM
-      CALL LIT(XBID,W,IPARAM  ,CBID,10,'I ',NGEO,STD,ISTAT)
-!     LECTURE ET STOCKAGE DE LA DATE
-      IF(IPARAM(10).EQ.1) THEN
-        CALL LIT(XBID,W,IB,CBID,6,'I ',NGEO,STD,ISTAT)
-        DATE(1)=IB(1)
-        DATE(2)=IB(2)
-        DATE(3)=IB(3)
-        TIME(1)=IB(4)
-        TIME(2)=IB(5)
-        TIME(3)=IB(6)
-      ENDIF
-      CALL LIT(XBID,W,IB  ,CBID, 4,'I ',NGEO,STD,ISTAT)
-!
-      NELEM1 = IB(1)
-      NPOIN1 = IB(2)
-!
-      CALL LIT(XBID,W,IKLES,CBID,NELEM1*NDP,'I ',NGEO,STD,ISTAT)
-!     LECTURE ET STOCKAGE DES IPOBO (KNOLG EN PARALLELISME)
-      CALL LIT(XBID,W,IPOBO,CBID,NPOIN1,'I ',NGEO,STD,ISTAT)
-!     LECTURE DES COORDONNEES
-      CALL LIT(X   ,W,IBID,CBID,NPOIN1,'R4',NGEO,STD,ISTAT)
-      CALL LIT(Y   ,W,IBID,CBID,NPOIN1,'R4',NGEO,STD,ISTAT)
+      CALL GET_MESH_TITLE(FFORMAT, NGEO, full_title, IERR)
+      CALL CHECK_CALL(IERR, 'LECSEL:GET_MESH_TITLE')
+      titre = full_title(1:72)
+
+      CALL GET_DATA_NVAR(FFORMAT, NGEO, NVARIN, IERR)
+      CALL CHECK_CALL(IERR, 'LECSEL:GET_DATA_NVAR')
+
+      IF(NVARIN.GT.26) THEN
+        write(lu,*) 'nvar > 26 not handled'
+        call plante(1)
+      endif
+
+      allocate(varunit(nvarin))
+      allocate(varname(nvarin))
+      CALL get_data_var_list(fformat,ngeo,nvarin,varname,varunit,ierr)
+      call check_call(ierr, 'lecsel:get_data_var_list')
+      do i=1,nvarin
+        texte(i)(1:16) = varname(i)
+        texte(i)(17:32) = varunit(i)
+      enddo
+      deallocate(varunit)
+      deallocate(varname)
+
+      call get_mesh_date(fformat,ngeo,datetime,ierr)
+      call check_call(ierr, 'lecsel:get_mesh_data')
+      date = datetime(1:3)
+      time = datetime(4:6)
+
+      call get_mesh_nelem(fformat,ngeo,typ_elem,nelem1,ierr)
+      call check_call(ierr, 'get_mesh_nelem:tria')
+
+      call get_mesh_npoin(fformat,ngeo,typ_elem,npoin1,ierr)
+      call check_call(ierr, 'get_mesh_npoin:tria')
+
+      call get_mesh_connectivity(fformat,ngeo,typ_elem,ikles,
+     &                           nelem1,ndp,ierr)
+      call check_call(ierr, 'get_mesh_connectivity:tria')
+
+      call get_bnd_npoin(fformat,ngeo,typ_bnd_elem,nptfr,ierr)
+      write(lu,*) 'nptfr from lecsel ', nptfr
+
+      call get_bnd_ipobo(fformat,ngeo,npoin,nptfr,
+     &                   typ_bnd_elem,ipobo,ierr)
+
+      call get_mesh_coord(fformat,ngeo,1,2,npoin1,x,ierr)
+      call get_mesh_coord(fformat,ngeo,2,2,npoin1,y,ierr)
 !
 !=======================================================================
 ! LECTURE SEQUENTIELLE DU SECOND FICHIER EN CAS DE FUSION
@@ -112,25 +133,19 @@
 !
       IF (FUSION) THEN
 !
-        REWIND NFO1
+        call get_mesh_nelem(fformat,nfo1,typ_elem,nelem2,ierr)
+        call check_call(ierr, 'get_mesh_nelem:tria')
+
+        call get_mesh_npoin(fformat,nfo1,typ_elem,npoin2,ierr)
+        call check_call(ierr, 'get_mesh_npoin:tria')
 !
-        CALL LIT(XBID,W,IBID,CBID,72,'CH',NFO1,STD,ISTAT)
-        CALL LIT(XBID,W,IB  ,CBID, 2,'I ',NFO1,STD,ISTAT)
-        NVAR2 = IB(1) + IB(2)
-        DO I=1,NVAR2
-          CALL LIT(XBID,W,IBID,CBID,32,'CH',NFO1,STD,ISTAT)
-        ENDDO
-        CALL LIT(XBID,W,IB  ,CBID,10,'I ',NFO1,STD,ISTAT)
-        CALL LIT(XBID,W,IB  ,CBID, 4,'I ',NFO1,STD,ISTAT)
-!
-        NELEM2 = IB(1)
-        NPOIN2 = IB(2)
-!
-        CALL LIT(XBID,W,IKLES(1,NELEM1+1),CBID,NELEM2*NDP,'I ',
-     &           NFO1,STD,ISTAT)
-        CALL LIT(XBID,W,IB,CBID, 2,'I ',NFO1,STD,ISTAT)
-        CALL LIT(X(NPOIN1+1),W,IBID,CBID,NPOIN2,'R4',NFO1,STD,ISTAT)
-        CALL LIT(Y(NPOIN1+1),W,IBID,CBID,NPOIN2,'R4',NFO1,STD,ISTAT)
+        call get_mesh_connectivity(fformat,ngeo,typ_elem,
+     &                             ikles(1,NELEM1+1),
+     &                             nelem2,ndp,ierr)
+        call check_call(ierr, 'get_mesh_connectivity:tria')
+
+        call get_mesh_coord(fformat,ngeo,1,2,npoin2,x(NPOIN1+1),ierr)
+        call get_mesh_coord(fformat,ngeo,2,2,npoin2,y(NPOIN1+1),ierr)
 !
       ENDIF
 !

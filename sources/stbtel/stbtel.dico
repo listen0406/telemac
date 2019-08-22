@@ -213,6 +213,33 @@ type of mesh generator.
 \item Fasttabs  : boundary condition file built by Fasttabs (optional).
 \end{itemize}'
 /
+NOM = 'FORMAT DU FICHIER DE GEOMETRIE POUR TELEMAC'
+NOM1 = 'GEOMETRY FILE FORMAT FOR TELEMAC'
+TYPE = STRING
+INDEX = 31
+TAILLE = 1
+SUBMIT = 'INUTILE;STBRES;OBLIG;BIN;ECR;SELAFIN'
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+MNEMO = 'FFORMAT'
+CHOIX =
+'SERAFIN';
+'SERAFIND'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND'
+RUBRIQUE =
+'TRAITEMENT';'';''
+RUBRIQUE1 =
+'TREATMENT';'';''
+NIVEAU = 0
+AIDE =
+'Format du fichier qui contiendra le maillage, et
+qui servira pour les calculs \telemac{2D}.'
+AIDE1 =
+'Format of the file that will contain the mesh data,
+and to be used in \telemac{2D} computations.'
+/
 NOM = 'FICHIER DE GEOMETRIE POUR TELEMAC'
 NOM1 = 'GEOMETRY FILE FOR TELEMAC'
 TYPE = STRING

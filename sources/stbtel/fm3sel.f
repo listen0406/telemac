@@ -96,7 +96,10 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_STBTEL, ONLY : typ_bnd_elem, TYP_ELEM,
+     &                                nptir, fformat
       USE INTERFACE_STBTEL, EX_FM3SEL => FM3SEL
+      use interface_hermes
       IMPLICIT NONE
 !
       DOUBLE PRECISION, INTENT(IN) :: X(*),Y(*)
@@ -115,151 +118,64 @@
       CHARACTER(LEN=32), INTENT(IN) :: TEXTE(*),VARCLA(NVARCL)
       CHARACTER(LEN=32), INTENT(INOUT) :: TEXTLU(*)
 !
-      DOUBLE PRECISION XBID(2)
-      CHARACTER(LEN=80) TITSEL
-      CHARACTER(LEN=1) CBID
-      INTEGER IELEM,I,IBID(1),IB(10),ISTAT
+      INTEGER IELEM,I,IB(10)
+
+      character(len=32), allocatable :: var_info(:)
+      integer datetime(6), ivar, ierr
+      character(len=80) :: titsel
 !
 !-----------------------------------------------------------------------
 !
-!   ON SE PLACE AU DEBUT DU FICHIER
-!
-      REWIND NFIC
-!
-!   LEC/ECR 1   : NOM DU FICHIER GEOMETRIQUE.
-!
-      IF(ECRI) THEN
-        TITSEL = TITRE // 'SERAPHIN'
-        CALL ECRI2(XBID,IBID,TITSEL,80,'CH',NFIC,STD,ISTAT)
-        WRITE(LU,*) 'TITLE :',TITSEL
-      ELSE
-        CALL LIT(XBID,W,IBID,TITRE,72,'CH',NFIC,STD,ISTAT)
-      ENDIF
-!
-!   LEC/ECR 2   : NOMBRE DE FONCTIONS DE DISCRETISATION 1 ET 2
-!
-      IF(ECRI) THEN
-        IB(1)=0
-        IB(2)=0
+      if(ecri) then
+        ! compute nvar
+        nvar=0
         DO I=1,NSOR
-          IF(SORLEO(I)) IB(1) = IB(1) + 1
+          IF(SORLEO(I)) nvar = nvar + 1
         ENDDO
-        IB(1) = IB(1) + NVARCL
-        CALL ECRI2(XBID,IB,CBID,2,'I ',NFIC,STD,ISTAT)
-      ELSE
-        CALL LIT(XBID,W,IB,CBID,2,'I ',NFIC,STD,ISTAT)
-      ENDIF
-      NVAR =  IB(1)  +  IB(2)  -  NVARCL
-!
-!   LEC/ECR 3 : NOMS ET UNITES DES VARIABLES
-!
-      IF(NVAR.GE.1) THEN
-        IF(ECRI) THEN
-          DO I=1,NSOR
-            IF(SORLEO(I)) THEN
-             CALL ECRI2(XBID,IBID,TEXTE(I)(1:32),32,'CH',NFIC,STD,ISTAT)
-            ENDIF
-          ENDDO
-          IF(NVARCL.NE.0) THEN
-            DO I=1,NVARCL
-            CALL ECRI2(XBID,IBID,VARCLA(I)(1:32),32,'CH',NFIC,STD,ISTAT)
-            ENDDO
+        nvar = nvar + NVARCL
+
+        allocate(var_info(nvar))
+        ivar = 1
+        DO I=1,NSOR
+          IF(SORLEO(I)) THEN
+            var_info(ivar) = texte(i)(1:32)
+            ivar = ivar + 1
           ENDIF
-        ELSE
-          DO I=1,NVAR+NVARCL
-            CALL LIT(XBID,W,IBID,TEXTLU(I),32,'CH',NFIC,STD,ISTAT)
+        ENDDO
+        IF(NVARCL.NE.0) THEN
+          DO I=1,NVARCL
+            var_info(ivar) = varcla(i)(1:32)
+            ivar = ivar + 1
           ENDDO
         ENDIF
-      ENDIF
-!
-!   LEC/ECR 4   : LISTE DE 10 PARAMETRES ENTIERS
-!
-      IF(ECRI) THEN
-        IB(1) = 1
-        DO I = 2,10
-          IB(I) = 0
-        ENDDO
-!   Y-A-T-IL PASSAGE DE LA DATE ?
-        IF(DATE(1)+DATE(2)+DATE(3)+TIME(1)+TIME(2)+TIME(3).NE.0) THEN
-          IB(10) = 1
-        ENDIF
-!   ECRITURE DU TABLEAU DE 10 PARAMETRES
-        IF(IPARAM(8).EQ.0.AND.IPARAM(9).EQ.0) THEN
-          CALL ECRI2(XBID,IB,CBID,10,'I ',NFIC,STD,ISTAT)
+
+
+        titsel = repeat(' ', 80)
+        titsel(1:72) = titre
+
+        call set_header(fformat,nfic,titsel,nvar,var_info,ierr)
+
+        IF(NPTIR.eq.0) THEN
+          DO I=1,NPOIN
+           ITRAV(I) = 0
+          ENDDO
+          DO I =1,NPTFR
+           ITRAV(NBOR(I)) = I
+          ENDDO
         ELSE
-!         ON RECRIT IPARAM QUI CONTIENT DES INFORMATIONS SUR LE PARALLELISME
-          CALL ECRI2(XBID,IPARAM,CBID,10,'I ',NFIC,STD,ISTAT)
+          ITRAV(1:NPTFR) = 0
         ENDIF
-!   PASSAGE DE LA DATE
-        IF(IB(10).EQ.1) THEN
-          IB(1)=DATE(1)
-          IB(2)=DATE(2)
-          IB(3)=DATE(3)
-          IB(4)=TIME(1)
-          IB(5)=TIME(2)
-          IB(6)=TIME(3)
-          CALL ECRI2(XBID,IB,CBID,6,'I ',NFIC,STD,ISTAT)
-        ENDIF
-      ELSE
-        CALL LIT(XBID,W,IB,CBID,10,'I ',NFIC,STD,ISTAT)
-        IF(IB(10).EQ.1) THEN
-          CALL LIT(XBID,W,IB,CBID,6,'I ',NFIC,STD,ISTAT)
-          DATE(1)=IB(1)
-          DATE(2)=IB(2)
-          DATE(3)=IB(3)
-          TIME(1)=IB(4)
-          TIME(2)=IB(5)
-          TIME(3)=IB(6)
-        ENDIF
-      ENDIF
-!
-!   LEC/ECR 5 : 4 ENTIERS
-!
-      IF(ECRI) THEN
-        IB(1) = NELEM
-        IB(2) = NPOIN
-        IB(3) = NDP
-        IB(4) = 1
-        CALL ECRI2(XBID,IB,CBID,4,'I ',NFIC,STD,ISTAT)
-      ELSE
-        CALL LIT(XBID,W,IB,CBID,4,'I ',NFIC,STD,ISTAT)
-        NELEM = IB(1)
-        NPOIN = IB(2)
-        NDP   = IB(3)
-      ENDIF
-!
-!   LEC/ECR 6 : IKLE
-!
-      IF(DEBU) THEN
-!       MODIFICATION POUR LE CALCUL DE MXPTVS ET MXELVS
-!       ON LIT MAINTENANT VRAIMENT IKLES ET ON LE RANGE DANS ITRAV
-!       A L'ADRESSE 1+NPOIN
-        CALL LIT(XBID,W,ITRAV(1+NPOIN),
-     &           CBID,NELEM*NDP,'I ',NFIC,STD,ISTAT)
-      ELSEIF(SUIT) THEN
-        CALL LIT(XBID,W,IB   ,CBID,    2    ,'I ',NFIC,STD,ISTAT)
-      ELSEIF(ECRI) THEN
-!       INVERSION DE IKLE  EN IKLES POUR SELAFIN
-        DO I      = 1,NDP
-        DO IELEM  = 1,NELEM
-          IKLES((IELEM-1)*NDP+I) = IKLE((I-1)*NELEM+IELEM)
-        ENDDO
-        ENDDO
-        CALL ECRI2(XBID   ,IKLES,CBID,NELEM*NDP,'I ',NFIC,STD,ISTAT)
-      ELSE
-        CALL LIT(XBID,W,IKLES,CBID,NELEM*NDP,'I ',NFIC,STD,ISTAT)
-!       INVERSION DE IKLES EN IKLE.
-        DO I      = 1,NDP
-        DO IELEM  = 1,NELEM
-          IKLE((I-1)*NELEM+IELEM) = IKLES((IELEM-1)*NDP+I)
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!   LEC/ECR 7 : IPOBO
-!
-      IF(DEBU) THEN
-        CALL LIT(XBID,W,ITRAV,CBID,NPOIN,'I ',NFIC,STD,ISTAT)
+
+        call set_mesh(fformat,nfic,2,typ_elem,ndp,nptfr,nptir,
+     &                nelem,npoin,ikle,itrav(1:npoin),itrav(1:npoin),
+     &                x,y,0,date,time,ierr)
+
+      else if (DEBU) then
+        call get_mesh_connectivity(fformat,nfic,typ_elem,
+     &          itrav(1+npoin:nelem*ndp+npoin+1),nelem,ndp,ierr)
+
+        call get_bnd_ipobo(fformat,nfic,npoin,nptfr,
+     &                     typ_bnd_elem,itrav(1:npoin),ierr)
         NPTFR = 0
         IF(NPOIN.GE.1) THEN
           DO I = 1 , NPOIN
@@ -272,36 +188,33 @@
      &              ITRAV(1+NPOIN+NDP*NELEM),
      &              NPOIN,NELEM,NDP,ITRAV,LISTIN)
 !       IPOBO EST MODIFIE PAR MXPTEL
-      ELSEIF(ECRI) THEN
-        IF(IPARAM(8).EQ.0.AND.IPARAM(9).EQ.0) THEN
-          DO I=1,NPOIN
-           ITRAV(I) = 0
+
+      else
+        ! LIT action
+        call get_mesh_date(fformat,nfic,datetime,ierr)
+        call check_call(ierr, 'fm3sel:get_mesh_data')
+        date = datetime(1:3)
+        time = datetime(4:6)
+
+        call get_mesh_nelem(fformat,nfic,typ_elem,nelem,ierr)
+        call check_call(ierr, 'get_mesh_nelem:tria')
+
+        call get_mesh_npoin(fformat,nfic,typ_elem,npoin,ierr)
+        call check_call(ierr, 'get_mesh_npoin:tria')
+
+        call get_mesh_connectivity(fformat,nfic,typ_elem,ikles,
+     &                             nelem,ndp,ierr)
+        call check_call(ierr, 'get_mesh_connectivity:tria')
+
+        call get_mesh_npoin_per_element(fformat,nfic,typ_elem,
+     &                                  ib(3),ierr)
+
+        DO I      = 1,NDP
+          DO IELEM  = 1,NELEM
+            IKLE((I-1)*NELEM+IELEM) = IKLES((IELEM-1)*NDP+I)
           ENDDO
-          DO I =1,NPTFR
-           ITRAV(NBOR(I)) = I
-          ENDDO
-          CALL ECRI2(XBID   ,ITRAV,CBID,NPOIN,'I ',NFIC,STD,ISTAT)
-        ELSE
-!       PARALLELISME
-          CALL ECRI2(XBID   ,IPOBO,CBID,NPOIN,'I ',NFIC,STD,ISTAT)
-        ENDIF
-      ELSE
-        CALL LIT(XBID,W,IB,CBID,2,'I ',NFIC,STD,ISTAT)
-      ENDIF
-!
-!   LEC/ECR  8 ET 9 : X ET Y  COORDONNEES DES POINTS DU MAILLAGE
-!
-      IF(DEBU.OR.SUIT) THEN
-        CALL LIT(XBID,W,IBID,CBID,2    ,'R4',NFIC,STD,ISTAT)
-        CALL LIT(XBID,W,IBID,CBID,2    ,'R4',NFIC,STD,ISTAT)
-      ELSEIF(ECRI) THEN
-        CALL ECRI2(X   ,IBID,CBID,NPOIN,'R4',NFIC,STD,ISTAT)
-        CALL ECRI2(Y   ,IBID,CBID,NPOIN,'R4',NFIC,STD,ISTAT)
-        WRITE(LU,*) 'WRITING X AND Y'
-      ELSE
-        CALL LIT(X   ,W,IBID,CBID,NPOIN,'R4',NFIC,STD,ISTAT)
-        CALL LIT(Y   ,W,IBID,CBID,NPOIN,'R4',NFIC,STD,ISTAT)
-      ENDIF
+        ENDDO
+      endif
 !
       IF(DEBU.AND.LISTIN) THEN
         WRITE(LU,301) TITRE

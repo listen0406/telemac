@@ -62,6 +62,10 @@
       CHARACTER(LEN=3)  STD
       CHARACTER(LEN=9)  MAILLE
       CHARACTER(LEN=PATH_LEN) FOND(5)
+
+      ! VARIABLE FOR HERMES
+      INTEGER :: TYP_ELEM, TYP_BND_ELEM, nptir
+      CHARACTER(LEN=8) :: FFORMAT
 !
 !-----------------------------------------------------------------------
 !     CONVERTER
@@ -189,9 +193,7 @@
 !
       TYPE(MESH_OBJ2) MESH2
 !
-!     AD: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
-!     TYPE COMPONENTS MUST BE SAVED
-      SAVE :: EPSI, DM, CORTRI, SOM, SOM2, SEUSEC, DX, DY
+      SAVE
 !
       CONTAINS
 !

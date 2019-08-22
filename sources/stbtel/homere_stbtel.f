@@ -27,6 +27,7 @@
       USE DECLARATIONS_STBTEL
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_STBTEL
+      USE INTERFACE_HERMES
       IMPLICIT NONE
 !
       INTEGER TDEB,TFIN
@@ -43,6 +44,8 @@
       CHARACTER(LEN=11) TYPELE
       CHARACTER(LEN=80) TITRE
       CHARACTER(LEN=6) PRECIS
+
+      integer ierr
 !
 !
 !======================================================================
@@ -120,6 +123,7 @@
       OPEN(NCLE , FILE=FORTXY(NCLE) , FORM='FORMATTED'  ,ACTION='READ')
       OPEN(NCAS , FILE=FORTXY(NCAS) , FORM='FORMATTED'  ,ACTION='READ')
       CALL LECDON_STBTEL
+
 ! CHECK IF WE SWITCH TO THE CONVERTER PROGRAM
       IF(CONVER) THEN
         IF (BOUNDFILE.EQ.' ')  FORTXY(NBND) = ' '
@@ -134,8 +138,11 @@
 !
 !     LE FICHIER UNIVERSEL EST DE TYPE BINAIRE OU FORMATE
 !
-      IF(MAILLE.EQ.'SIMAIL'.OR.MAILLE.EQ.'SELAFIN') THEN
+      IF(MAILLE.EQ.'SIMAIL') THEN
         OPEN(NGEO,FILE=FORTXY(NGEO), FORM='UNFORMATTED')
+      ELSE IF(MAILLE.EQ.'SELAFIN') THEN
+        CALL OPEN_MESH(fformat,FORTXY(NGEO),NGEO,'READ     ',IERR)
+        call check_call(ierr, 'open_mesh:ngeo')
       ELSE
         OPEN(NGEO,FILE=FORTXY(NGEO), FORM='FORMATTED')
       ENDIF
@@ -144,17 +151,19 @@
 ! OUVERTURE DES FICHIERS
 !=======================================================================
 !
+      IF(NOMRES(1:1).NE.' ') THEN
+        CALL OPEN_MESH(fformat,FORTXY(NRES),NRES,'WRITE    ',IERR)
+        CALL CHECK_CALL(IERR, 'OPEN_MESH:NRES')
+      ENDIF
+!
       IF(NOMLIM(1:1).NE.' ') THEN
-        OPEN(NLIM , FILE=FORTXY(NLIM),FORM='FORMATTED',ACTION='WRITE')
+        CALL OPEN_BND(fformat,FORTXY(NLIM),NRES,'WRITE    ',IERR)
+        CALL CHECK_CALL(IERR, 'OPEN_BND:NRES')
       ENDIF
 !
       IF(NOMBND2(1:1).NE.' ') THEN
-        OPEN(NBND2 , FILE=FORTXY(NBND2),FORM='FORMATTED',ACTION='READ')
-      ENDIF
-!
-      IF(NOMRES(1:1).NE.' ') THEN
-        OPEN(NRES,FILE=FORTXY(NRES),
-     &       FORM='UNFORMATTED',ACTION='READWRITE')
+        CALL OPEN_BND(fformat,FORTXY(NBND2),NGEO,'READ     ',IERR)
+        CALL CHECK_CALL(IERR, 'OPEN_BND:NGEO')
       ENDIF
 !
       IF(NOMSOU(1:1).NE.' ') THEN
@@ -183,10 +192,12 @@
 !
 !
 !
-      IF(NOMFO1(1:1).NE.' '.AND.MAILLE.EQ.'SELAFIN') THEN
+      IF(NOMFO1(1:1).NE.' '.AND.
+     &   (MAILLE.EQ.'SELAFIN'.OR.MAILLE.EQ.'SELAFIND')) THEN
 !       POUR SELAFIN : NFO1 EST BINAIRE
         CLOSE(NFO1)
-        OPEN (NFO1, FILE='FORT.26',FORM='UNFORMATTED',ACTION='READ')
+        CALL OPEN_MESH(fformat,FORTXY(NFO1),NFO1,'READ     ',IERR)
+        CALL CHECK_CALL(IERR, 'OPEN_MESH:NFO1')
       ENDIF
 !
 ! CANAUX DU FICHIER FOND1 ET SUIVANTS
@@ -241,16 +252,38 @@
 ! FERMETURE DES FICHIERS
 !=======================================================================
 !
-      CLOSE(NGEO)
+      IF(NOMLIM(1:1).NE.' ') then
+        call CLOSE_bnd(fformat,Nres,ierr)
+        call check_call(ierr, 'close_bnd:nres')
+      endif
+      IF(NOMRES(1:1).NE.' ') then
+        call CLOSE_mesh(fformat,Nres,ierr)
+        call check_call(ierr, 'close_mesh:nres')
+      endif
+
+      IF(NOMBND2(1:1).NE.' ') then
+        call CLOSE_bnd(fformat,Ngeo,ierr)
+        call check_call(ierr, 'close_bnd:ngeo')
+      endif
+      IF(MAILLE.EQ.'SELAFIN'.OR.MAILLE.EQ.'SELAFIND') THEN
+        call CLOSE_MESH(fformat, NGEO,IERR)
+        call check_call(ierr, 'close_mesh:ngeo')
+      ELSE
+        CLOSE(NGEO)
+      ENDIF
+
+      IF(NOMFO1(1:1).NE.' '.and.
+     &   (MAILLE.EQ.'SELAFIN'.OR.MAILLE.EQ.'SELAFIND')) THEN
+        call CLOSE_MESH(fformat, NFO1,IERR)
+        call check_call(ierr, 'close_mesh:nfo1')
+      endif
+
       CLOSE(NCLE)
       CLOSE(NCAS)
-      IF(NOMLIM(1:1).NE.' ') CLOSE(NLIM)
-      IF(NOMRES(1:1).NE.' ') CLOSE(NRES)
       IF(NOMSOU(1:1).NE.' ') CLOSE(NSOU)
       IF(NOMIMP(1:1).NE.' ') CLOSE(NIMP)
       IF(NOMFRC(1:1).NE.' ') CLOSE(NFRC)
       IF(NOMFON(1:1).NE.' ') CLOSE(NFON)
-      IF(NOMFO1(1:1).NE.' ') CLOSE(NFO1)
       IF(NOMFO2(1:1).NE.' ') CLOSE(NFO2)
 !
 !-----------------------------------------------------------------------
