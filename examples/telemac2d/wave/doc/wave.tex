@@ -4,7 +4,9 @@
 To assess the properties of TELEMAC-2D for the propagation of a long
 wave in a rectilinear channel without resistance effects.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Description of the problem}
+\section{Description}
+
+\subsection{Analytic solution}
 This case corresponds to the analytical solution of the shallow water equations
 without variation in the $y$ direction, without diffusion and without advection, and
 with the assumption $H_0 >> H$, where $H$ is the water depth and $H_0$ is the mean water depth:
@@ -28,13 +30,19 @@ of 10 m is considered. At the channel entrance, a sinusoïdal water surface
 elevation is imposed, that corresponds to the analytical solution.
 No bed resistance occurs and the advection step of TELEMAC-2D is skipped in order
 to solve the system \label{eq:wave-system}.
-\subsection{Geometry}
+\subsection{Geometry and mesh}
 The domain is a channel with a size of $16 m \times 0.3 m$. The bottom is horizontal and
 the water depth at rest is equal to 10 m.
-\subsection{Mesh}
 The domain is meshed with 3840 triangular elements and 2247 nodes.
 Triangles are obtained by dividing rectagular elements on their diagonals.
 The mean size of obtained triangles is about 0.07 m.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/Mesh.png}
+  \caption{Mesh}\label{fig:wave:mesh}
+\end{figure}
+
 \subsection{Initial conditions}
 The initial velocity is zero and the water level is horizontal, with a water depth of 10m.
 \subsection{Boundary conditions}
@@ -87,7 +95,6 @@ the same at the channel entrance and at the outlet. A very small
 difference between the surface elevation computed by TELEMAC-2D
 and the exact solution is observed. The maximum error is lower
 than 3\% on the amplitude of the wave.
-
 There is no reflection of the wave on the open boundary at the outlet
 of the channel thanks to the Thompson scheme.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

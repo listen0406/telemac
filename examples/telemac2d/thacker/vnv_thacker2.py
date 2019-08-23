@@ -1,10 +1,8 @@
 """
 Validation script for thacker (radially symmetrical paraboloid)
 """
-from os import path
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -54,17 +52,17 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('waf_seq', 'telemac2d', 't2d_thacker2-waf.cas')
 
         #======================================================================
-        # cin1 run
-        self.add_study('cin1_seq', 'telemac2d', 't2d_thacker2-cin1.cas')
-        # cin1 run in parallel
-        cas = TelemacCas('t2d_thacker2-cin1.cas', get_dico('telemac2d'))
+        # kin1 run
+        self.add_study('kin1_seq', 'telemac2d', 't2d_thacker2-kin1.cas')
+        # kin1 run in parallel
+        cas = TelemacCas('t2d_thacker2-kin1.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('cin1_par', 'telemac2d', 't2d_thackerv-cin1_par.cas', cas=cas)
+        self.add_study('kin1_par', 'telemac2d', 't2d_thackerv-kin1_par.cas', cas=cas)
         del cas
 
         #======================================================================
         # hllc run
-        self.add_study('hllc_seq','telemac2d','t2d_thacker2-hllc.cas')
+        self.add_study('hllc_seq', 'telemac2d', 't2d_thacker2-hllc.cas')
         # hllc run in parallel
         cas = TelemacCas('t2d_thacker2-hllc.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -84,7 +82,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[1.])
         self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[1.])
         self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.])
-        self.check_epsilons('cin1_seq:T2DRES', 'cin1_par:T2DRES', eps=[1.])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.])
         self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES', eps=[1.])
 
         # verification of epsilon with analytic solution
@@ -106,6 +104,7 @@ class VnvStudy(AbstractVnvStudy):
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d,\
                 vnv_plot1d_polylines, vnv_plot1d_history, \
                 vnv_plotbar_cpu_times, vnv_plotbar
+        from os import path
         import numpy as np
         #======================================================================
         # GENERAL PARAMETERS (used for adim):
@@ -114,10 +113,10 @@ class VnvStudy(AbstractVnvStudy):
         H0 = 0.1
         A = 1.0
         R0 = 0.8
-        ETA =  0.5
-        OMEGA =np.sqrt(8*G*H0)/A
+        ETA = 0.5
+        OMEGA = np.sqrt(8*G*H0)/A
         T = 2.*np.pi/OMEGA
-        U0 = ETA*OMEGA
+        U0 = 1.
 
         #======================================================================
         # GET TELEMAC RESULT FILES:
@@ -137,7 +136,8 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plot 2d mesh and boundaries:
         vnv_plot2d(\
-            'BOTTOM', geom_res,
+            'BOTTOM',
+            geom_res,
             record=0,
             fig_size=(6, 6),
             x_factor=1./A, y_factor=1./A,
@@ -148,7 +148,9 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plot initial condition in slice plane:
         vnv_plot1d_polylines(\
-            'FREE SURFACE', nerd_res, 'initial elevation',
+            'FREE SURFACE',
+            nerd_res,
+            'initial elevation',
             fig_size=(6, 5),
             record=0,
             xlim=xlim, ylim=[-1., 2.],
@@ -162,39 +164,66 @@ class VnvStudy(AbstractVnvStudy):
         #
         # One record every 0.5s i.e. record=9 ~ t=T
         records = [0, 3, 6, 9]
+        time_labels = ['0', 'T/3', '2T/3', 'T']
 
         for idx, record in enumerate(records):
+            time_label = 't='+ time_labels[idx]
+
             # Plot water depth at different times.
             vnv_plot2d(\
-                'WATER DEPTH', nerd_res,
+                'WATER DEPTH',
+                nerd_res,
                 record=record,
                 fig_size=(6, 5),
-                fig_name="img/t2d_thacker2_nerd_seq_depth_{}".format(record),
+                fig_name="img/t2d_thacker2_nerd_seq_depth_firstobs{}".format(record),
                 var_factor=1./H0,
                 cbar_label='H/H0',
                 xlim=xlim, ylim=ylim,
-                vmin=0.0, vmax=1.25, nv=11,
+                vmin=0.01, vmax=1.25, nv=11,
                 x_factor=1./A, y_factor=1./A,
                 x_label='x/a', y_label='y/a',
+                fig_title=time_label,
                 contours=True,
                 filled_contours=True,
                 bathy_contours=True)
 
             vnv_plot2d(\
-                'WATER DEPTH', nerd_res,
+                'WATER DEPTH',
+                nerd_res,
                 record=record,
                 fig_size=(6, 5),
-                fig_name="img/t2d_thacker2_nerd_seq_depth_dry_{}".format(record),
+                fig_name="img/t2d_thacker2_nerd_seq_depth_dry_firstobs{}".format(record),
                 var_factor=1./H0,
                 cbar_label='H/H0',
                 xlim=xlim, ylim=ylim,
-                vmin=0.0, vmax=1.25, nv=11,
+                vmin=0.01, vmax=1.25, nv=11,
                 x_factor=1./A, y_factor=1./A,
                 x_label='x/a', y_label='y/a',
+                fig_title=time_label,
                 contours=True,
                 filled_contours=True,
                 mask_tidal_flats=True,
                 bathy_contours=True)
+
+            # Plot velocity at different times.
+            vnv_plot2d(\
+                'VELOCITY',
+                nerd_res,
+                record=record,
+                fig_size=(6, 5),
+                fig_name="img/t2d_thacker2_nerd_seq_vel_firstobs{}".format(record),
+                var_factor=1./U0,
+                cbar_label='|U|/U0',
+                xlim=xlim, ylim=ylim,
+                x_factor=1./A, y_factor=1./A,
+                x_label='x/a', y_label='y/a',
+                fig_title=time_label,
+                contours=True,
+                filled_contours=True,
+                vectors=True,
+                vectors_scale=20,
+                bathy_contours=True)
+
 
         #======================================================================
         # COMPARISON OF NUMERICAL SCHEMES:
@@ -202,16 +231,18 @@ class VnvStudy(AbstractVnvStudy):
         #----------------------------------------------------------------------
         # Computation time:
         vnv_plotbar_cpu_times(\
-             self.action_time,
-             fig_size=(6, 4),
-             fig_name='img/t2d_thacker2_cpu_times')
+            self.action_time,
+            fig_size=(7, 3),
+            fig_name='img/t2d_thacker2_cpu_times')
 
         #----------------------------------------------------------------------
         # Accuracy of free surface (1D slice):
         records = [i for i in range(10)]
         for idx, record in enumerate(records):
             vnv_plot1d_polylines(\
-                'FREE SURFACE', res_list, res_labels,
+                'FREE SURFACE',
+                res_list,
+                res_labels,
                 record=record,
                 fig_size=(6, 5),
                 ref_name='ANALYTIC SOL E',
@@ -230,7 +261,8 @@ class VnvStudy(AbstractVnvStudy):
             fig_name = "img/t2d_thacker2_{}_seq_depth_9".format(res_labels[idx].lower())
 
             vnv_plot2d(\
-                'WATER DEPTH', res,
+                'WATER DEPTH',
+                res,
                 record=9,
                 fig_size=(6, 5),
                 fig_name=fig_name,
@@ -241,6 +273,7 @@ class VnvStudy(AbstractVnvStudy):
                 vmin=0.0, vmax=1.25, nv=11,
                 x_factor=1./A, y_factor=1./A,
                 x_label='x/a', y_label='y/a',
+                fig_title=res_labels[idx],
                 contours=True,
                 filled_contours=True,
                 mask_tidal_flats=True,
@@ -250,7 +283,8 @@ class VnvStudy(AbstractVnvStudy):
             fig_name = "img/t2d_thacker2_{}_seq_elevation_9".format(res_labels[idx].lower())
 
             vnv_plot2d(\
-                'FREE SURFACE', res,
+                'FREE SURFACE',
+                res,
                 record=9,
                 fig_size=(6, 4.7),
                 fig_name=fig_name,
@@ -260,6 +294,7 @@ class VnvStudy(AbstractVnvStudy):
                 vmin=-0.2, vmax=0.25, nv=11,
                 x_factor=1./A, y_factor=1./A,
                 x_label='x/a', y_label='y/a',
+                fig_title=res_labels[idx],
                 contours=True,
                 filled_contours=True,
                 mask_tidal_flats=True,
@@ -269,7 +304,8 @@ class VnvStudy(AbstractVnvStudy):
             fig_name = "img/t2d_thacker2_{}_seq_velocity_9".format(res_labels[idx].lower())
 
             vnv_plot2d(\
-                'VELOCITY', res,
+                'VELOCITY',
+                res,
                 record=9,
                 fig_size=(6, 5),
                 fig_name=fig_name,
@@ -278,6 +314,7 @@ class VnvStudy(AbstractVnvStudy):
                 x_factor=1./A, y_factor=1./A,
                 x_label='x/a', y_label='y/a',
                 cbar_extend='both',
+                fig_title=res_labels[idx],
                 filled_contours=True,
                 mask_tidal_flats=True,
                 vectors=True,
@@ -286,7 +323,9 @@ class VnvStudy(AbstractVnvStudy):
         #----------------------------------------------------------------------
         # Plot timeseries on points:
         vnv_plot1d_history(\
-            'WATER DEPTH', res_list[1], res_labels[1],
+            'WATER DEPTH',
+            res_list[1],
+            res_labels[1],
             fig_size=(10, 4),
             points=[[2., 2.], [2.5, 2.], [3., 2.]],
             points_labels=['(x=2, y=2)', '(x=2.5, y=2)', '(x=3, y=2)'],
@@ -296,7 +335,9 @@ class VnvStudy(AbstractVnvStudy):
             markers=True)
 
         vnv_plot1d_history(\
-            'WATER DEPTH', res_list, res_labels,
+            'WATER DEPTH',
+            res_list,
+            res_labels,
             fig_size=(10, 4),
             points=[[2.5, 2.]],
             points_labels=['(x=2.5, y=0)'],
@@ -317,7 +358,7 @@ class VnvStudy(AbstractVnvStudy):
         for name, study in self.studies.items():
             if 'seq' in name:
                 nerd_seq_energy_file = path.join(
-                    self.get_vnv_working_dir(name),'energy_balance.txt')
+                    self.get_vnv_working_dir(name), 'energy_balance.txt')
                 energy = np.genfromtxt(nerd_seq_energy_file)
                 times_list.append(energy[:, 0])
                 ec_list.append(energy[:, 1])
@@ -325,28 +366,34 @@ class VnvStudy(AbstractVnvStudy):
                 em_list.append(energy[:, 3])
 
         vnv_plot1d(\
-           times_list, ec_list, res_labels,
-           y_factor=1./(RHO*U0**2*H0**3),
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='$E_c/(\\rho U_0^2 H_0^3$)',
-           fig_name='img/t2d_thacker2_kinetic_energy')
+            times_list,
+            ec_list,
+            res_labels,
+            y_factor=1./(RHO*U0**2*H0**3),
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='$E_c/(\\rho U_0^2 H_0^3$)',
+            fig_name='img/t2d_thacker2_kinetic_energy')
 
         vnv_plot1d(\
-           times_list, ep_list, res_labels,
-           y_factor=1./(RHO*U0**2*H0**3),
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='$E_p/(\\rho U_0^2 H_0^3$)',
-           fig_name='img/t2d_thacker2_potential_energy')
+            times_list,
+            ep_list,
+            res_labels,
+            y_factor=1./(RHO*U0**2*H0**3),
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='$E_p/(\\rho U_0^2 H_0^3$)',
+            fig_name='img/t2d_thacker2_potential_energy')
 
         vnv_plot1d(\
-           times_list, em_list, res_labels,
-           y_factor=1./(RHO*U0**2*H0**3),
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='$E_m/(\\rho U_0^2 H_0^3$)',
-           fig_name='img/t2d_thacker2_total_energy')
+            times_list,
+            em_list,
+            res_labels,
+            y_factor=1./(RHO*U0**2*H0**3),
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='$E_m/(\\rho U_0^2 H_0^3$)',
+            fig_name='img/t2d_thacker2_total_energy')
 
         #----------------------------------------------------------------------
         # Mass balance:
@@ -362,11 +409,13 @@ class VnvStudy(AbstractVnvStudy):
                 mass_loss_list.append(energy[:, 2])
 
         vnv_plot1d(\
-           times_list, mass_loss_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='$M-M_0$',
-           fig_name='img/t2d_thacker2_mass_balance')
+            times_list,
+            mass_loss_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='$M-M_0$',
+            fig_name='img/t2d_thacker2_mass_balance')
 
         #----------------------------------------------------------------------
         # Error timeseries:
@@ -413,69 +462,87 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plot error Linf:
         vnv_plot1d(\
-           times_list, errLinf_H_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='Error $L_{\\infty}$',
-           fig_name='img/t2d_thacker2_error_Linf_H')
+            times_list,
+            errLinf_H_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='Error $L_{\\infty}$',
+            fig_name='img/t2d_thacker2_error_Linf_H')
 
         vnv_plot1d(\
-           times_list, errLinf_U_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='Error $L_{\\infty}$',
-           fig_name='img/t2d_thacker2_error_Linf_U')
+            times_list,
+            errLinf_U_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='Error $L_{\\infty}$',
+            fig_name='img/t2d_thacker2_error_Linf_U')
 
         vnv_plot1d(\
-           times_list, errLinf_V_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='Error $L_{\\infty}$',
-           fig_name='img/t2d_thacker2_error_Linf_V')
+            times_list,
+            errLinf_V_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='Error $L_{\\infty}$',
+            fig_name='img/t2d_thacker2_error_Linf_V')
 
         # Error L1 timeseries from file:
         vnv_plot1d(\
-           times_list, errL1_H_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='Error $L_1$',
-           fig_name='img/t2d_thacker2_error_L1_H')
+            times_list,
+            errL1_H_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='Error $L_1$',
+            fig_name='img/t2d_thacker2_error_L1_H')
 
         vnv_plot1d(\
-           times_list, errL1_U_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='Error $L_1$',
-           fig_name='img/t2d_thacker2_error_L1_U')
+            times_list,
+            errL1_U_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='Error $L_1$',
+            fig_name='img/t2d_thacker2_error_L1_U')
 
         vnv_plot1d(\
-           times_list, errL1_V_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='Error $L_1$',
-           fig_name='img/t2d_thacker2_error_L1_V')
+            times_list,
+            errL1_V_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='Error $L_1$',
+            fig_name='img/t2d_thacker2_error_L1_V')
 
         # Error L2 timeseries from file:
         vnv_plot1d(\
-           times_list, errL2_H_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='Error $L_2$',
-           fig_name='img/t2d_thacker2_error_L2_H')
+            times_list,
+            errL2_H_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='Error $L_2$',
+            fig_name='img/t2d_thacker2_error_L2_H')
 
         vnv_plot1d(\
-           times_list, errL2_U_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='Error $L_2$',
-           fig_name='img/t2d_thacker2_error_L2_U')
+            times_list,
+            errL2_U_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='Error $L_2$',
+            fig_name='img/t2d_thacker2_error_L2_U')
 
         vnv_plot1d(\
-           times_list, errL2_V_list, res_labels,
-           x_factor=1./T,
-           x_label='t/T',
-           y_label='Error $L_2$',
-           fig_name='img/t2d_thacker2_error_L2_V')
+            times_list,
+            errL2_V_list,
+            res_labels,
+            x_factor=1./T,
+            x_label='t/T',
+            y_label='Error $L_2$',
+            fig_name='img/t2d_thacker2_error_L2_V')
 
         #----------------------------------------------------------------------
         # Error at final time (computed from mass matrix file):
@@ -493,6 +560,7 @@ class VnvStudy(AbstractVnvStudy):
         errL2_Utf_list = [] # error L2 on U at tf
         errL2_Vtf_list = [] # error L2 on V at tf
 
+        idx = 0
         for name, study in self.studies.items():
             if 'seq' in name:
                 # Mass matrix at final time
@@ -502,21 +570,21 @@ class VnvStudy(AbstractVnvStudy):
 
                 # Linf errors:
                 errLinf_Htf_list.append(self.compute_errors(
-                    str1=name+':T2DRES',
+                    res1=res_list[idx],
                     var1='WATER DEPTH',
                     var2='ANALYTIC SOL H',
                     record=-1,
                     norm='linf'))
 
                 errLinf_Utf_list.append(self.compute_errors(
-                    str1=name+':T2DRES',
+                    res1=res_list[idx],
                     var1='VELOCITY U',
                     var2='ANALYTIC SOL U',
                     record=-1,
                     norm='linf'))
 
                 errLinf_Vtf_list.append(self.compute_errors(
-                    str1=name+':T2DRES',
+                    res1=res_list[idx],
                     var1='VELOCITY V',
                     var2='ANALYTIC SOL V',
                     record=-1,
@@ -524,7 +592,7 @@ class VnvStudy(AbstractVnvStudy):
 
                 # L1 errors:
                 errL1_Htf_list.append(self.compute_errors(
-                    str1=name+':T2DRES',
+                    res1=res_list[idx],
                     var1='WATER DEPTH',
                     var2='ANALYTIC SOL H',
                     record=-1,
@@ -532,7 +600,7 @@ class VnvStudy(AbstractVnvStudy):
                     mass=massm))
 
                 errL1_Utf_list.append(self.compute_errors(
-                    str1=name+':T2DRES',
+                    res1=res_list[idx],
                     var1='VELOCITY U',
                     var2='ANALYTIC SOL U',
                     record=-1,
@@ -540,7 +608,7 @@ class VnvStudy(AbstractVnvStudy):
                     mass=massm))
 
                 errL1_Vtf_list.append(self.compute_errors(
-                    str1=name+':T2DRES',
+                    res1=res_list[idx],
                     var1='VELOCITY V',
                     var2='ANALYTIC SOL V',
                     record=-1,
@@ -549,7 +617,7 @@ class VnvStudy(AbstractVnvStudy):
 
                 # L2 errors:
                 errL2_Htf_list.append(self.compute_errors(
-                    str1=name+':T2DRES',
+                    res1=res_list[idx],
                     var1='WATER DEPTH',
                     var2='ANALYTIC SOL H',
                     record=-1,
@@ -557,7 +625,7 @@ class VnvStudy(AbstractVnvStudy):
                     mass=massm))
 
                 errL2_Utf_list.append(self.compute_errors(
-                    str1=name+':T2DRES',
+                    res1=res_list[idx],
                     var1='VELOCITY U',
                     var2='ANALYTIC SOL U',
                     record=-1,
@@ -565,19 +633,22 @@ class VnvStudy(AbstractVnvStudy):
                     mass=massm))
 
                 errL2_Vtf_list.append(self.compute_errors(
-                    str1=name+':T2DRES',
+                    res1=res_list[idx],
                     var1='VELOCITY V',
                     var2='ANALYTIC SOL V',
                     record=-1,
                     norm='l2',
                     mass=massm))
 
+                idx += 1
+
         # Bar plots of errors at final time
         errors_H_tf = [errLinf_Htf_list, errL1_Htf_list, errL2_Htf_list]
         errors_U_tf = [errLinf_Utf_list, errL1_Utf_list, errL2_Utf_list]
         errors_V_tf = [errLinf_Vtf_list, errL1_Vtf_list, errL2_Vtf_list]
 
-        vnv_plotbar(errors_H_tf,
+        vnv_plotbar(\
+            errors_H_tf,
             fig_size=(8, 4),
             legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
             x_labels=res_labels,
@@ -585,7 +656,8 @@ class VnvStudy(AbstractVnvStudy):
             y_scale='log',
             fig_name="img/t2d_thacker2_errors_H_tf")
 
-        vnv_plotbar(errors_U_tf,
+        vnv_plotbar(\
+            errors_U_tf,
             fig_size=(8, 4),
             legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
             x_labels=res_labels,
@@ -593,7 +665,8 @@ class VnvStudy(AbstractVnvStudy):
             y_scale='log',
             fig_name="img/t2d_thacker2_errors_U_tf")
 
-        vnv_plotbar(errors_V_tf,
+        vnv_plotbar(\
+            errors_V_tf,
             fig_size=(8, 4),
             legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
             x_labels=res_labels,
@@ -601,3 +674,9 @@ class VnvStudy(AbstractVnvStudy):
             y_scale='log',
             fig_name="img/t2d_thacker2_errors_V_tf")
 
+        #======================================================================
+        # Delete results
+        for res in res_list:
+            del res
+        del geom_res
+        del nerd_res

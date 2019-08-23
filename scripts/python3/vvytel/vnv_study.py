@@ -327,7 +327,6 @@ class AbstractVnvStudy(ABC):
             return res_list, res_labels
 
     def compute_errors(self,
-                       str1=None, str2=None,
                        res1=None, res2=None,
                        var1='all', var2='all', record=-1,
                        var3=None, var4=None,
@@ -337,15 +336,12 @@ class AbstractVnvStudy(ABC):
         Compute the norm of the difference between each variable of file1
         and file2 or between variables var1 and var2. Both result files must
         have the same mesh, the same variables and the same records.
-        str1 and str2 can either be:
-        - Name of a file
-        - reference to a study name_study:T2DRES or name_study
         var1 and var2 can either be:
         - Name of a variable
         - 'all', all variables in file1 and file2 are checked
 
-        @param str1 (str) Name of the first telemac-mascaret file
-        @param str2 (str) Name of the second telemac-mascaret file
+        @param res1 (TelemacFile) first telemac-mascaret file
+        @param res2 (TelemacFile) second telemac-mascaret file
         @param eps (list) List of epsilon for each (if seq_and_par is True eps
         @param record (int) Record to read data from
         @param var1 (str) Variable name of the first telemac-mascaret file
@@ -361,29 +357,11 @@ class AbstractVnvStudy(ABC):
         @param check_name (bool) If False only check that we have the same
         number of variable but not necessaraly the same name
         """
-        # Converting string into file
-        if str1 is not None or str2 is not None:
-            if str1 is None:
-                str1 = str2
-            if str2 is None:
-                str2 = str1
-            file1 = str1
-            file2 = str2
-            if ':' in str1:
-                file1 = self.get_study_file(str1)
-            if ':' in str2:
-                file2 = self.get_study_file(str2)
-            # Opening the two telemac result files
-            res1 = TelemacFile(file1)
-            res2 = TelemacFile(file2)
-        elif res1 is not None or res2 is not None:
-            if res1 is None:
-                res1 = res2
-            if res2 is None:
-                res2 = res1
-        else:
-            raise TelemacException(\
-                    "Set either: (str1 AND str2) OR (res1 AND res2)")
+        # If res1 or res2 is not specified, taking the same res file for both
+        if res1 is None:
+            res1 = res2
+        if res2 is None:
+            res2 = res1
 
         # Check if the two results have the same variables, records and points
         check_compatibility(res1, res2, record, check_name=check_name)
@@ -403,7 +381,6 @@ class AbstractVnvStudy(ABC):
                 data2 = res2.get_data_value(res2.varnames[idx], record)
 
                 diff = compute_diff(data1, data2, relative=relative)
-
                 err = compute_norm(diff, norm=norm, mass=mass)
                 errs.append(err)
         else:
@@ -430,14 +407,8 @@ class AbstractVnvStudy(ABC):
                     data2 *= data4
 
             diff = compute_diff(data1, data2, relative=relative)
-
             err = compute_norm(diff, norm=norm, mass=mass)
             errs = err
-
-        # Closing the two telemac res files if inputs args are str
-        if str1 is not None and str2 is not None:
-            del res1
-            del res2
 
         # Return errors
         return errs

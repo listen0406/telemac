@@ -1,18 +1,5 @@
 /
-/  TEMPS D'EXECUTION SUR LES DIFFERENTES MACHINES :
-/
-/  AVEC DT=4 s : VERSION 6.0 : 168 s 11/05/2009
-/                              169 s 04/08/2009
-/                              160 s 21/05/2010 (Nag : 408 s    Intel : 69 s)
-/  AVEC DT=4 s : VERSION 6.2 : 207 s 22/05/2012
-/
-/  AVEC DT=4 s : VERSION 6.3 : 34 s 30/05/2013 (Nag 1 proc.)
-/                               7 s 30/05/2013 (Nag 8 proc.)
-/
-/  Version 7.2
-/  Change of the advection scheme for velocities (NERD 14 rather than
-/  characteristics 1)
-/
+/ MALPASSET WITH NERD SCHEME (WAVE EQ.)
 /
 /-------------------------------------------------------------------/
 /   INPUT OUTPUT
@@ -26,13 +13,13 @@ FORMATTED RESULTS FILE   = rfo_malpasset-nerd.txt
 /-------------------------------------------------------------------/
 /   GENERAL CONFIGURATION
 /-------------------------------------------------------------------/
-TITLE = 'Le barrage de MALPASSET'
+TITLE = 'NERD SCHEME (WAVE EQ.)'
 INITIAL CONDITIONS = 'SPECIAL'
 /
-NUMBER OF TIME STEPS = 1000
-TIME STEP = 4.
-GRAPHIC PRINTOUT PERIOD = 50
-LISTING PRINTOUT PERIOD = 100
+NUMBER OF TIME STEPS = 4000
+TIME STEP = 1.
+GRAPHIC PRINTOUT PERIOD = 200
+LISTING PRINTOUT PERIOD = 400
 VARIABLES FOR GRAPHIC PRINTOUTS = U,V,H,S,B
 /
 MASS-BALANCE = YES

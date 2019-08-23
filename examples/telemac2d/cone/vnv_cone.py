@@ -4,7 +4,6 @@ Validation script for cone
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -71,8 +70,8 @@ class VnvStudy(AbstractVnvStudy):
         import numpy as np
         #======================================================================
         # Getting files
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+        geom_res, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
 
         #======================================================================
         # Plotting 1d slice
@@ -99,7 +98,7 @@ class VnvStudy(AbstractVnvStudy):
             var_list, res_list,
             legend_labels=res_labels,
             record=-1,
-            fig_size=(8, 6),
+            fig_size=(8, 7),
             ref_name='ANALYTIC SOL T',
             y_label='tracer',
             x_label='x (m)',
@@ -110,8 +109,8 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_polylines(\
             var_list, res_list,
             legend_labels=res_labels,
-            record=1,
-            fig_size=(8, 6),
+            record=32,
+            fig_size=(8, 7),
             ref_name='ANALYTIC SOL T',
             y_label='tracer',
             x_label='x (m)',
@@ -129,13 +128,22 @@ class VnvStudy(AbstractVnvStudy):
             fig_name="img/cone_mesh",
             plot_mesh=True)
 
+        vnv_plot2d(\
+            '',
+            geom_res,
+            record=0,
+            fig_size=(6, 6),
+            fig_name="img/cone_mesh_bnd",
+            annotate_bnd=True,
+            plot_mesh=True)
+
         #======================================================================
         # Plot 2d maps:
         vnv_plot2d(\
             'ANALYTIC SOL T',
             res_vnv_1_t2dres,
             record=-1,
-            fig_size=(10, 8),
+            fig_size=(8, 6.5),
             fig_name='img/figure_EX',
             fig_title='EXACT',
             vmin=0.0,
@@ -149,14 +157,48 @@ class VnvStudy(AbstractVnvStudy):
                 var,
                 res_vnv_1_t2dres,
                 record=-1,
-                fig_size=(10, 8),
-                fig_name='img/figure_{}'.format(res_labels_short[idx]),
+                fig_size=(8, 6.5),
+                fig_name='img/figure_{}'.format(res_labels_short[idx].replace(' ', '')),
                 fig_title=res_labels[idx],
                 vmin=0.0,
                 vmax=1.0,
                 nv=11,
                 contours=True,
                 filled_contours=True)
+
+        #======================================================================
+        # Maximum principle and positivity:
+        #
+        max_vars = []
+        min_vars = []
+
+        for idx, var in enumerate(var_list):
+            data = res_vnv_1_t2dres.get_data_value(var, -1)
+            max_vars.append(np.max(data))
+            min_vars.append(np.min(data))
+
+        vnv_plotbar(\
+            [min_vars],
+            fig_size=(10, 3),
+            legend_labels=['min(T)'],
+            x_labels=res_labels_short,
+            y_scale='linear',
+            fig_title='Minimum values of tracer at $t=T$',
+            fig_name="img/t2d_cone_minT",
+            bar_width=.5,
+            annotate=True,
+            annotate_threshold=-1.e-12)
+
+        vnv_plotbar(\
+            [max_vars],
+            fig_size=(10, 3),
+            legend_labels=['max(T)'],
+            x_labels=res_labels_short,
+            y_scale='linear',
+            fig_title='Maximum values of tracer at $t=T$',
+            fig_name="img/t2d_cone_maxT",
+            bar_width=.5,
+            annotate=True)
 
         #======================================================================
         # Error at final time (computed from mass matrix file):
@@ -173,16 +215,16 @@ class VnvStudy(AbstractVnvStudy):
 
         for idx, var in enumerate(var_list):
             # Linf errors:
-            errLinf_Ttf_list.append(self.compute_errors(
-                str1='vnv_1:T2DRES',
+            errLinf_Ttf_list.append(self.compute_errors(\
+                res1=res_vnv_1_t2dres,
                 var1=var,
                 var2='ANALYTIC SOL T',
                 record=-1,
                 norm='linf'))
 
             # L1 errors:
-            errL1_Ttf_list.append(self.compute_errors(
-                str1='vnv_1:T2DRES',
+            errL1_Ttf_list.append(self.compute_errors(\
+                res1=res_vnv_1_t2dres,
                 var1=var,
                 var2='ANALYTIC SOL T',
                 record=-1,
@@ -190,8 +232,8 @@ class VnvStudy(AbstractVnvStudy):
                 mass=massm))
 
             # L2 errors:
-            errL2_Ttf_list.append(self.compute_errors(
-                str1='vnv_1:T2DRES',
+            errL2_Ttf_list.append(self.compute_errors(\
+                res1=res_vnv_1_t2dres,
                 var1=var,
                 var2='ANALYTIC SOL T',
                 record=-1,
@@ -203,9 +245,88 @@ class VnvStudy(AbstractVnvStudy):
 
         vnv_plotbar(\
             errors_T_tf,
-            fig_size=(10, 4),
+            fig_size=(10, 5),
             legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
             x_labels=res_labels_short,
             y_scale='log',
-            fig_title='Errors on T at $t=t_f$',
-            fig_name="img/t2d_thacker_errors_H_tf")
+            fig_title='Errors on tracer at $t=T$',
+            fig_name="img/t2d_cone_errors_tf",
+            annotate=True)
+
+        #======================================================================
+        # Error time integrals:
+        #
+        errLinf_Ttf_list = []
+        errL1_Ttf_list = []
+        errL2_Ttf_list = []
+
+        # Mass matrix at final time
+        massm_file = path.join(
+            self.get_vnv_working_dir('vnv_1'), 'mass_matrix_tf.txt')
+        massm = np.genfromtxt(massm_file)
+
+        for idx, var in enumerate(var_list):
+            # Compute time integrals
+            time_incrs = np.zeros(res_vnv_1_t2dres.ntimestep)
+            errLi = 0.
+            errL1 = 0.
+            errL2 = 0.
+
+            for ite in range(res_vnv_1_t2dres.ntimestep):
+                # build timestep for time integrals
+                if ite == 0:
+                    time_incrs[ite] = res_vnv_1_t2dres.times[ite]
+                else:
+                    time_incrs[ite] = res_vnv_1_t2dres.times[ite]\
+                                    - res_vnv_1_t2dres.times[ite-1]
+
+                # Linf errors:
+                errLi += time_incrs[ite]*self.compute_errors(\
+                    res1=res_vnv_1_t2dres,
+                    var1=var,
+                    var2='ANALYTIC SOL T',
+                    record=ite,
+                    norm='linf')
+
+                # L1 errors:
+                errL1 += time_incrs[ite]*self.compute_errors(\
+                    res1=res_vnv_1_t2dres,
+                    var1=var,
+                    var2='ANALYTIC SOL T',
+                    record=ite,
+                    norm='l1',
+                    mass=massm)
+
+                # L2 errors:
+                errL2 += time_incrs[ite]*self.compute_errors(\
+                    res1=res_vnv_1_t2dres,
+                    var1=var,
+                    var2='ANALYTIC SOL T',
+                    record=ite,
+                    norm='l2',
+                    mass=massm)
+
+            # Errors:
+            errLinf_Ttf_list.append(errLi/res_vnv_1_t2dres.times[-1])
+            errL1_Ttf_list.append(errL1/res_vnv_1_t2dres.times[-1])
+            errL2_Ttf_list.append(errL2/res_vnv_1_t2dres.times[-1])
+
+        # Bar plots of errors at final time
+        errors_T_tf = [errLinf_Ttf_list, errL1_Ttf_list, errL2_Ttf_list]
+
+        vnv_plotbar(\
+            errors_T_tf,
+            fig_size=(10, 5),
+            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            x_labels=res_labels_short,
+            y_scale='log',
+            fig_title='Error time integrals: $\\frac{1}{T} \\int_{0}^{T} E(t) dt$',
+            fig_name="img/t2d_cone_errors_timeintegrals",
+            annotate=True)
+
+        #======================================================================
+        # Delete results
+        for res in res_list:
+            del res
+        del res_vnv_1_t2dres
+        del geom_res

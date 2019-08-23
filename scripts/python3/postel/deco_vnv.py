@@ -8,7 +8,7 @@ decoVNV = {
     'axes.grid': True,
     'axes.facecolor': 'white',
     'axes.edgecolor': 'black',
-    'axes.linewidth': 0.4,
+    'axes.linewidth': 0.3,
     'axes.xmargin': .0,
     'axes.ymargin': .0,
     'axes.prop_cycle': cycler('color',\
@@ -48,6 +48,7 @@ decoVNV = {
     'legend.fancybox' : True,
     'figure.dpi': 100,
     'figure.autolayout': True,
+    'figure.max_open_warning' : 200,
     'image.aspect' : 'equal',
     }
 

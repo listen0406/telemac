@@ -4,12 +4,15 @@
 % - Purpose & Problem description:
 %     These first two parts give reader short details about the test case,
 %     the physical phenomena involved and specify how the numerical solution will be validated
-\section{Description of the problem}
+
+\section{Purpose}
 
 This test case validates the algae transport module in \telemac2d, and it is a useful example for a user
 wanting to see how to make use of the particle positions and velocities. In addition, there is a python
 script (\texttt{ConvertDat2Vtu.py}), added to this test case which can be used to convert the particle
 result file from a Tecplot format to a ParaView format.
+
+\section{Description}
 
 To validate the algae bloom transport model the experiment presented in \citet{Joly_these} and \citet{Joly_jhr}
 will be modelled. More validation of the theory can also be found in \citet{Joly_pof}. The flow configuration
@@ -23,7 +26,7 @@ described in figure~\ref{fig:exp_setup}, and the Reynolds number was thus $10^{6
 \begin{figure}[hb]%
 \begin{center}
 %
-  \includegraphics[]{./Figures/CanalAlgExpSetup}
+  \includegraphics[width=0.75\textwidth]{./Figures/CanalAlgExpSetup}
 %
 \end{center}
 \caption{Experimental setup for a partially obstructed flat bed open channel flow (top view). In this experminent
@@ -39,7 +42,7 @@ solves the two-dimensional Navier-Stokes equations with a $k$-$\varepsilon$ clos
 \begin{figure}[H]%
 \begin{center}
 %
-  \includegraphics[]{./Figures/CanalAlgFluidVelocities}
+  \includegraphics[width=0.75\textwidth]{./Figures/CanalAlgFluidVelocities}
 %
 \end{center}
 \caption{Profiles of the horizontal velocity plotted at different locations along the canal. The small axis marked on
@@ -71,7 +74,7 @@ figure~\ref{fig:exp_setup2}. The process used to extract the trajectories is pre
 %     (adaptive time step, mass-lumping when necessary...)
 %
 %
-\section{Numerical parameters}
+\subsection{Geometry and mesh}
 
 The mesh consist of the mesh has $36\,996$ nodes and $73\,346$ elements.
 The mesh elements size was about $0.1$ m at the inflow, $0.015$ m around the groyne and $0.3$ m at the
@@ -80,13 +83,14 @@ outflow. A picture of the mesh can be found in figure~\ref{fig:mesh_obstruc_chan
 \begin{figure}[H]%
 \begin{center}
 %
-  \includegraphics[width=0.9\linewidth]{./Figures/Images/mesh_obstruc_channel}
+  \includegraphics[width=0.85\linewidth]{./Figures/Images/mesh_obstruc_channel}
 %
 \end{center}
 \caption{Mesh used to simulate the obstructed channel flow.}
 \label{fig:mesh_obstruc_channel}
 \end{figure}
 
+\subsection{Numerical parameters}
 To help the simulation run faster, the computation is continued from a previous file, i.e. using the
 following keywords:
 

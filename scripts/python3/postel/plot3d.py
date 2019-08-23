@@ -60,7 +60,9 @@ def plot3d_scalar_map(fig, axe, mesh, data,\
 
         cbar = fig.colorbar(img, ax=axe, cax=cbar_axe,
                             ticks=cbar_ticks, shrink=0.5)
-        cbar.set_label(data_name)
+
+        if data_name is not None:
+            cbar.set_label(data_name)
 
     # Default axis names
     axe.set_xlabel(x_label)

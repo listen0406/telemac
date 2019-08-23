@@ -1,6 +1,5 @@
-/ Same options as the test case t2d_malpasset-small_pos.cas
-/ except the advection scheme for velocities (ERIA = 15)
-/ and TREATMENT OF NEGATIVE DEPTHS = 3
+/
+/ MALPASSET WITH ERIA SCHEME (WAVE EQ.)
 /
 /-------------------------------------------------------------------/
 /   INPUT OUTPUT
@@ -14,13 +13,13 @@ FORMATTED RESULTS FILE   = rfo_malpasset-eria.txt
 /-------------------------------------------------------------------/
 /   GENERAL CONFIGURATION
 /-------------------------------------------------------------------/
-TITLE = 'Le barrage de MALPASSET'
+TITLE = 'ERIA SCHEME (WAVE EQ.)'
 INITIAL CONDITIONS = 'SPECIAL'
 /
-NUMBER OF TIME STEPS = 1000
-TIME STEP = 4.
-GRAPHIC PRINTOUT PERIOD = 50
-LISTING PRINTOUT PERIOD = 100
+NUMBER OF TIME STEPS = 4000
+TIME STEP = 1.
+GRAPHIC PRINTOUT PERIOD = 200
+LISTING PRINTOUT PERIOD = 400
 VARIABLES FOR GRAPHIC PRINTOUTS = U,V,H,S,B
 /
 MASS-BALANCE = YES

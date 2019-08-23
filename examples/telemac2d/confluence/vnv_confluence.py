@@ -4,7 +4,6 @@ Validation script for confluence
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -68,19 +67,18 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot2d
-                # Getting files
-        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+
+        # Getting files
+        res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
 
         #Plotting mesh
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
                    plot_mesh=True,
-                   fig_size=(20, 5),
-                   fig_name='img/mesh')
-
+                   fig_size=(9, 3),
+                   fig_name='img/mesh',
+                   annotate_bnd=True)
 
         #Plotting mesh
         vnv_plot2d('',
@@ -88,35 +86,45 @@ class VnvStudy(AbstractVnvStudy):
                    xlim=[-6.5, -4.0],
                    ylim=[0., 1.1],
                    plot_mesh=True,
-                   fig_size=(20, 5),
+                   fig_size=(9, 3),
                    fig_name='img/mesh2')
-
 
         # Plotting BOTTOM at 0
         vnv_plot2d('BOTTOM',
                    res_vnv_1_t2dres,
                    record=0,
                    filled_contours=True,
-                   fig_size=(20, 5),
+                   fig_size=(9, 3),
                    fig_name='img/bathy')
-
 
         # Plotting WATER DEPTH at -1
         vnv_plot2d('WATER DEPTH',
                    res_vnv_1_t2dres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(20, 5),
+                   fig_size=(9, 3),
                    fig_name='img/waterDepth')
-
 
         # Plotting VELOCITY at -1
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(20, 5),
+                   fig_size=(9, 3),
                    fig_name='img/velocity')
+
+        # Plotting VELOCITY at -1
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t2dres,
+                   xlim=[-6.5, -4.0],
+                   ylim=[0., 1.1],
+                   record=-1,
+                   filled_contours=True,
+                   grid_resolution=[50, 50],
+                   streamlines=True,
+                   streamlines_density=1.2,
+                   fig_size=(9, 3),
+                   fig_name='img/velocity_strm')
 
         # Closing files
         del res_vnv_1_t2dgeo

@@ -2,7 +2,7 @@
                         SUBROUTINE EXACTE
 !                       *****************
 !
-     &(H,V,YG,YD,X,T,NPOIN)
+     &(H,U,V,YG,YD,X,T,NPOIN)
 !
 !***********************************************************************
 ! PROGICIEL : TELEMAC        07/12/88    F. LEPEINTRE (LNH) 30 71 80 18
@@ -28,7 +28,8 @@
 ! |      NOM       |MODE|                   ROLE
 ! |________________|____|______________________________________________
 ! |   H            |<-- | HAUTEUR D'EAU.
-! |   V            |<-- | VITESSE EXACTE.
+! |   U            |<-- | VITESSE EXACTE SELON X.
+! |   V            |<-- | VITESSE EXACTE SELON Y.
 ! |   YG           | -->| HAUTEUR D'EAU A GAUCHE DU BARRAGE.
 ! |   YD           | -->| HAUTEUR D'EAU A DROITE DU BARRAGE.
 ! |   X            | -->| COORDONNEES DES POINTS (BARRAGE EN 0.)
@@ -47,8 +48,9 @@
       
       INTEGER NPOIN
 !     
-      DOUBLE PRECISION T,YG,YD,CG,CD,FC1,H(NPOIN),X(NPOIN),V(NPOIN)
-!      ,H(21,81),X(21,81),V(21,81)
+      DOUBLE PRECISION T,YG,YD,CG,CD,FC1
+      DOUBLE PRECISION H(NPOIN),X(NPOIN),U(NPOIN),V(NPOIN)
+!      ,H(21,81),X(21,81),U(21,81)
       DOUBLE PRECISION EPS,BG,BD,WR,URG,YRG,XC,XD,XE,XCOUR,CRG
 !
       INTEGER IM,JM,ITMAX,NOEUD,I,J
@@ -111,6 +113,7 @@
 !
 !         EN XCOUR LE NIVEAU EST DE YG
           H(NOEUD) = YG
+          U(NOEUD) = 0.D0
           V(NOEUD) = 0.D0
           CYCLE
         ENDIF
@@ -119,7 +122,8 @@
 !
 !         EN XCOUR POINT DE L'ONDE DE DETENTE
           H(NOEUD) = ((2.D0/3.D0*CG-(XCOUR-8.D0)/(3.D0*T))**2)/GRAV
-          V(NOEUD) = 2.D0*(CG - SQRT(GRAV*H(NOEUD)))
+          U(NOEUD) = 2.D0*(CG - SQRT(GRAV*H(NOEUD)))
+          V(NOEUD) = 0.D0
           CYCLE
         ENDIF
 !
@@ -127,12 +131,14 @@
 !
 !         EN XCOUR TIRANT D'EAU EGAL TIRANT A GAUCHE DU RESSAUT
           H(NOEUD)= YRG
-          V(NOEUD)= URG
+          U(NOEUD)= URG
+          V(NOEUD)= 0.D0
           CYCLE
         ENDIF
 !
 !       EN XCOUR TIRANT D'EAU EGAL TIRANT A DROITE DU RESSAUT
         H(NOEUD)         = YD
+        U(NOEUD)         = 0.D0
         V(NOEUD)         = 0.D0
 !
       ENDDO
@@ -140,7 +146,7 @@
 !      DO J = 1,JM
 !        DO I = 2,IM
 !          H(I,J) = H(1,J)
-!          V(I,J) = V(1,J)
+!          U(I,J) = U(1,J)
 !        ENDDO
 !      ENDDO
 !

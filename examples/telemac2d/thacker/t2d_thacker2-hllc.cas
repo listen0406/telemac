@@ -22,7 +22,7 @@ NAMES OF PRIVATE VARIABLES =
 /
 TITLE                           = 'TELEMAC 2D : THACKER'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N,O,R,Z'
-TIME STEP                       = 0.005
+TIME STEP                       = 0.0025
 DURATION                        = 10.
 DESIRED COURANT NUMBER          = 0.8
 VARIABLE TIME-STEP              = YES

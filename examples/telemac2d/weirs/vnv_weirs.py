@@ -67,8 +67,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot_timeseries_on_polyline
-        from postel.plot_vnv import vnv_plot2d
+        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
         # Getting files
         vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
@@ -76,31 +75,28 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
 
         # Plotting FREE SURFACE over polyline over records [0, 1, 2, 3, 4]
-        plot_timeseries_on_polyline(\
-            res_vnv_1_t2dres,
-            'FREE SURFACE',
+        vnv_plot1d_polylines('FREE SURFACE',
+            res_vnv_1_t2dres, 'Elevation',
+            fig_size=(8, 4),
             poly=[[0, 0], [3000., 3000.0]],
-            records=[0, 1, 2, 3, 4],
-            fig_size=(12, 9),
+            record=[0, 1, 2, 3, 4],
             fig_name='img/free_surface')
 
         # Plotting TRACER 1 over polyline over records [0, 1, 2, 3, 4]
-        plot_timeseries_on_polyline(\
-            res_vnv_1_t2dres,
-            'TRACER 1',
+        vnv_plot1d_polylines('TRACER 1',
+            res_vnv_1_t2dres, 'Tracer',
+            fig_size=(8, 4),
             poly=[[0, 0], [3000., 3000.0]],
-            records=[0, 1, 2, 3, 4],
-            fig_size=(12, 9),
+            record=[0, 1, 2, 3, 4],
             fig_name='img/tracer')
 
         # Plotting BOTTOM
         vnv_plot2d(\
-            'FOND',
+            '',
             res_vnv_1_t2dgeo,
             record=0,
             plot_mesh=True,
-            filled_contours=True,
-            fig_size=(6, 5),
+            fig_size=(5.5, 5),
             fig_name='img/geo')
 
         # Plotting VELOCITY
@@ -119,7 +115,9 @@ class VnvStudy(AbstractVnvStudy):
                 vectors=True,
                 vectors_scale=10,
                 fig_size=(6, 5),
-                fig_name=fig_names[idx])
+                fig_name=fig_names[idx], 
+                annotate_time=True)
 
         # Closing files
+        del res_vnv_1_t2dgeo
         del res_vnv_1_t2dres

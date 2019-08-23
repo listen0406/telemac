@@ -22,7 +22,7 @@ NAMES OF PRIVATE VARIABLES =
 /
 TITLE                           = 'TELEMAC 2D : THACKER'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N,O,R,Z'
-TIME STEP                       = 0.005
+TIME STEP                       = 0.0025
 DURATION                        = 10.
 /NUMBER OF TIME STEPS             = 2000
 GRAPHIC PRINTOUT PERIOD         = 100
@@ -54,7 +54,7 @@ SUPG OPTION                     = 0;0   /No upwinding
 /
 SOLVER                          = 1
 SOLVER ACCURACY                 = 1.E-8
-MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 150
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 500
 /
 IMPLICITATION FOR DEPTH         = 0.55
 IMPLICITATION FOR VELOCITY      = 0.55

@@ -5,7 +5,6 @@ Validation script for pildepon
 from os import path
 from shutil import copyfile
 from vvytel.vnv_study import AbstractVnvStudy
-from data_manip.extraction.telemac_file import TelemacFile
 from execution.telemac_cas import TelemacCas, get_dico
 
 class VnvStudy(AbstractVnvStudy):
@@ -125,22 +124,25 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
+
         # Getting files
-        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+        res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
+
+        # Load all results as a list:
+        res_list, res_labels = self.get_study_res(module='T2D')
 
         # Bathy 1d
         vnv_plot1d_polylines(\
-            'BOTTOM',
+            'FREE SURFACE',
             res_vnv_1_t2dgeo,
-            'bathymetry (x=0)',
-            fig_size=(6, 5),
+            'Initial elevation',
+            fig_size=(7, 3),
             poly=[[0., -10.], [0., 10.]],
             poly_number=[30],
             record=0,
             x_label='y (m)',
+            plot_bottom=True,
             fig_name='img/bathy')
 
         #Plotting mesh
@@ -148,7 +150,8 @@ class VnvStudy(AbstractVnvStudy):
             '',
             res_vnv_1_t2dgeo,
             plot_mesh=True,
-            fig_size=(10, 8),
+            annotate_bnd=True,
+            fig_size=(6, 4.5),
             fig_name='img/Mesh')
 
         # Plotting BOTTOM at 0
@@ -166,7 +169,8 @@ class VnvStudy(AbstractVnvStudy):
             res_vnv_1_t2dres,
             record=1,
             filled_contours=True,
-            fig_size=(10, 6),
+            annotate_time=True,
+            fig_size=(6, 4),
             fig_name='img/Velocity_t1')
 
         # Plotting VELOCITY at tf
@@ -175,8 +179,9 @@ class VnvStudy(AbstractVnvStudy):
             res_vnv_1_t2dres,
             record=-1,
             filled_contours=True,
-            fig_size=(10, 6),
-            fig_name='img/Velocity_ff')
+            annotate_time=True,
+            fig_size=(6, 4),
+            fig_name='img/Velocity_tf')
 
         # Plotting VECTORS at tf
         vnv_plot2d(\
@@ -188,8 +193,59 @@ class VnvStudy(AbstractVnvStudy):
             colored_vectors=True,
             vectors_scale=30,
             grid_resolution=[25, 25],
-            fig_size=(10, 6),
+            fig_size=(8, 6),
             fig_name='img/Velocity_arrows')
+
+        # Comparison
+        labels = ['CASE A', 'CASE B', 'CASE C', '', '', '']
+        for idx, res in enumerate(res_list):
+            time = 1000
+            # Plotting WATER DEPTH
+            vnv_plot2d(\
+                'FREE SURFACE',
+                res,
+                time=time,
+                contours=True,
+                filled_contours=True,
+                vmin=-0.45,
+                vmax=0.35,
+                nv=9,
+                cbar_extend='both',
+                fig_size=(6, 4),
+                fig_title=labels[idx],
+                fig_name='img/FS_'+res_labels[idx])
+
+            # Plotting VELOCITY
+            vnv_plot2d(\
+                'VELOCITY',
+                res,
+                time=time,
+                vmin=0.,
+                vmax=3.2,
+                nv=9,
+                cbar_extend='both',
+                contours=True,
+                filled_contours=True,
+                vectors=True,
+                vectors_scale=30,
+                grid_resolution=[15, 15],
+                fig_size=(6, 4),
+                fig_title=labels[idx],
+                fig_name='img/Velocity_'+res_labels[idx])
+
+            # Plotting VECTORS
+            vnv_plot2d(\
+                'VELOCITY',
+                res,
+                time=time,
+                plot_mesh=True,
+                cbar_priority='vector',
+                colored_vectors=True,
+                vectors_scale=30,
+                grid_resolution=[20, 20],
+                fig_size=(6, 4),
+                fig_title=labels[idx],
+                fig_name='img/Velocity_arrows_'+res_labels[idx])
 
         # Closing files
         del res_vnv_1_t2dgeo
@@ -207,7 +263,7 @@ class VnvStudy(AbstractVnvStudy):
         force2 = self.get_study_file('vnv_2:T2DRFO')
         force3 = self.get_study_file('vnv_3:T2DRFO')
 
-        plot_force(force1, dt=0.8, fig_name='img/force_P1')
+        plot_force(force1, dt=0.1, fig_name='img/force_P1')
         plot_force(force2, dt=0.1, fig_name='img/force_P2')
         plot_force(force3, dt=0.1, fig_name='img/force_vf')
 
@@ -233,9 +289,9 @@ def plot_force(fforce, t0=600, t1=1200, dt=0.8, fig_name=''):
     plt.style.use('default')
     plt.rcParams.update(decoVNV)
     plt.rcParams.update(decoVNV_1d)
-    fig = plt.figure(figsize=(8, 6))
-    sub1 = fig.add_subplot(211)
-    sub1.set_title('Force - P1')
+    fig = plt.figure(figsize=(9, 4))
+    sub1 = fig.add_subplot(121)
+    sub1.set_title('Force')
     sub1.plot(time, f_1, time, f_2)
 
     # Compute FFT
@@ -250,7 +306,7 @@ def plot_force(fforce, t0=600, t1=1200, dt=0.8, fig_name=''):
     magnitudes2 = abs(fourier2[np.where(freq2 > 0)])  # magnitude spectrum
 
     # plot FFT
-    sub2 = fig.add_subplot(212)
+    sub2 = fig.add_subplot(122)
     sub2.set_title('FFT')
     sub2.plot(positive_frequencies1, magnitudes1)
     sub2.plot(positive_frequencies2, magnitudes2)

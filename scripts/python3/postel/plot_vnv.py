@@ -21,10 +21,13 @@ import matplotlib.pyplot as plt
 def vnv_plotbar(\
          data, fig_size=None,
          fig_name='', fig_title=None,
-         x_labels='', y_label='',
+         x_labels='', y_label='', ylim=None,
          legend_labels=None, split_bars=True,
          bar_width=.75,
          y_scale='linear',
+         annotate=False,
+         annotate_format='e',
+         annotate_threshold=None,
          **kwargs):
     """
     Plot data with bars
@@ -37,6 +40,9 @@ def vnv_plotbar(\
     @param legend_labels (list) list of legends labels
     @param split_bars (bool) if False, bars are overlapped
     @param y_scale (str) y scaling method (default: 'linear')
+    @param annotate (bool) if True annotate values on top of bars
+    @param annotate_format (str) format of annotation (default: 'e')
+    @param annotate_threshold (float) threshold for annotation (default: None)
     """
     # plot initialization
     plt.style.use('default')
@@ -71,8 +77,36 @@ def vnv_plotbar(\
         barp = plt.bar(posn, data[n], d_x, **kwargs)
         barps.append(barp[0])
 
+        # annotate bars with corresponding values
+        if annotate:
+            for x, y in zip(posn, data[n]):
+                if annotate_format == 'e':
+                    label = "{:.2e}".format(y)
+                if annotate_format == 'f':
+                    label = "{:.2f}".format(y)
+                if annotate_format == 'f1':
+                    label = "{:.1f}".format(y)
+                if annotate_format == 'f0':
+                    label = "{:.0f}".format(y)
+                if annotate_threshold is not None:
+                    if y <= annotate_threshold:
+                        plt.annotate(\
+                            label, (x,y), textcoords="offset points",
+                            fontsize=10, xytext=(0,5), ha='center')
+                else:
+                    plt.annotate(\
+                        label, (x,y), textcoords="offset points",
+                        fontsize=10, xytext=(0,5), ha='center')
+
     # Setting y scale
     plt.yscale(y_scale)
+    if y_scale == 'log':
+        plt.grid(b=True, which='major', color='grey', linestyle='--')
+        plt.grid(b=True, which='minor', color='grey', linestyle=':')
+
+    # plot options
+    if ylim is not None:
+        ax.set_ylim(ylim[0], ylim[1])
 
     # labels
     if y_label is not '':
@@ -91,7 +125,10 @@ def vnv_plotbar(\
         fig.savefig(fig_name)
     else:
         plt.show()
-    plt.close(fig)
+
+    # Close figure:
+    fig.clf()
+    plt.close()
 
 
 def vnv_plotbar_cpu_times(\
@@ -149,7 +186,10 @@ def vnv_plotbar_cpu_times(\
         fig.savefig(fig_name)
     else:
         plt.show()
-    plt.close(fig)
+
+    # Close figure:
+    fig.clf()
+    plt.close()
 
 # _____            _________________________________________________
 # ____/ 1D PLOTS  /________________________________________________/
@@ -244,7 +284,10 @@ def vnv_plot1d(\
         fig.savefig(fig_name)
     else:
         plt.show()
-    plt.close(fig)
+
+    # Close figure:
+    fig.clf()
+    plt.close()
 
 def vnv_plot1d_history(\
         var_name, res,
@@ -379,7 +422,10 @@ def vnv_plot1d_history(\
         fig.savefig(fig_name)
     else:
         plt.show()
-    plt.close(fig)
+
+    # Close figure:
+    fig.clf()
+    plt.close()
 
 def vnv_plot1d_polylines(\
         var_name, res,
@@ -553,7 +599,10 @@ def vnv_plot1d_polylines(\
         fig.savefig(fig_name)
     else:
         plt.show()
-    plt.close(fig)
+
+    # Close figure:
+    fig.clf()
+    plt.close()
 
 def vnv_plot1d_convergence(\
          abscissa, data, fig_size=None,
@@ -564,7 +613,10 @@ def vnv_plot1d_convergence(\
          markers=True,
          fancy_grid=True,
          plot_firstorder_slope=True,
-         plot_secondorder_slope=True):
+         plot_secondorder_slope=True,
+         reference_data=None,
+         reference_labels=None,
+         reference_colors=None):
     """
     Plot 1d of errors vs mesh refinment
 
@@ -606,6 +658,26 @@ def vnv_plot1d_convergence(\
         ax.plot(abscissa, ref_val_2,
                 label='order 2', color='b', ls='--', lw=0.5, marker='')
 
+    # Plot reference data:
+    if reference_data is not None:
+        if isinstance(reference_data, list):
+            for idx, values in enumerate(reference_data):
+                if y_relative:
+                    values = [values[i]/values[0]\
+                              for i in range(nvs)]
+                ax.plot(abscissa, values,
+                        label=reference_labels[idx],
+                        color=reference_colors[idx],
+                        ls='--', lw=0.5, marker='')
+        else:
+            if y_relative:
+                reference_data = [reference_data[i]/reference_data[0]\
+                                  for i in range(nvs)]
+            ax.plot(abscissa, reference_data,
+                    label=reference_labels,
+                    color=reference_colors,
+                    ls='--', lw=0.5, marker='')
+
     # Plot data:
     if isinstance(data, list):
         for idx, values in enumerate(data):
@@ -644,7 +716,10 @@ def vnv_plot1d_convergence(\
         fig.savefig(fig_name)
     else:
         plt.show()
-    plt.close(fig)
+
+    # Close figure:
+    fig.clf()
+    plt.close()
 
 # _____            _________________________________________________
 # ____/ 2D PLOTS  /________________________________________________/
@@ -654,7 +729,8 @@ def vnv_plot2d(\
         var_name, res, record=0, time=None, adim_factor=1.0,
         fig_name='', fig_size=None, fig_title=None,
         poly=None, poly_number=None, zslice=None, plane=0,
-        var_type='scalar', var_factor=1.0, vect_factor=1.0,
+        var_type='scalar', var_factor=1.0,
+        vect_name='VELOCITY', vect_factor=1.0,
         x_factor=1.0, y_factor=1.0,
         xlim=None, ylim=None,
         x_label='x (m)', y_label='y (m)',
@@ -691,6 +767,8 @@ def vnv_plot2d(\
     (default: 'scalar') if var_type is 'vector' or 'vector_2d' plots the
     2d norm (x,y). If var_type is 'vector_3d' plots the 3d norm (x,y,z)
     @param var_factor (float) variable adim factor (default: 1.0)
+    @param vect_name (float) name of the vector for vectors and streamlines
+    plots (default: 'VELOCITY')
     @param vect_factor (float) vector adim factor (default: 1.0)
     @param x_factor (float) x axis adim factor (default: 1.0)
     @param y_factor (float) y axis adim factor (default: 1.0)
@@ -809,16 +887,16 @@ def vnv_plot2d(\
 
     # Get velocity for vectors and streamlines plots
     if streamlines or colored_streamlines or vectors or colored_vectors:
-        if 'VELOCITY U' in res.varnames:
-            velx_name = 'VELOCITY U'
-            vely_name = 'VELOCITY V'
+        if vect_name+' U' in res.varnames:
+            velx_name = vect_name+' U'
+            vely_name = vect_name+' V'
             if poly is not None:
-                velz_name = 'VELOCITY W'
-        elif 'VITESSE U' in res.varnames:
-            velx_name = 'VITESSE U'
-            vely_name = 'VITESSE V'
+                velz_name = vect_name+' W'
+        elif vect_name+' X' in res.varnames:
+            velx_name = vect_name+' X'
+            vely_name = vect_name+' Y'
             if poly is not None:
-                velz_name = 'VITESSE W'
+                velz_name = vect_name+' Z'
         else:
             raise TelemacException("Need VELOCITY to plot streamlines/vectors")
 
@@ -859,8 +937,8 @@ def vnv_plot2d(\
     mesh.y *= y_factor
 
     # initialize masks
-    mesh.set_mask(None)
     if mask_tidal_flats or bathy_contours:
+        mesh.set_mask(None)
         if "WATER DEPTH" in res.varnames:
             h = res.get_data_value("WATER DEPTH", record)
         elif "HAUTEUR D'EAU" in res.varnames:
@@ -1032,13 +1110,17 @@ def vnv_plot2d(\
         fig.savefig(fig_name)
     else:
         plt.show()
-    plt.close(fig)
 
-    # reset mesh properties:
     # Apply scaling facors
     mesh.x *= 1./x_factor
     mesh.y *= 1./y_factor
-    mesh.set_mask(None)
+    # reset mesh properties:
+    if mask_tidal_flats or bathy_contours:
+        mesh.set_mask(None)
+
+    # Close figure:
+    fig.clf()
+    plt.close()
 
 # _____            _________________________________________________
 # ____/ 3D PLOTS  /________________________________________________/
@@ -1049,7 +1131,7 @@ def vnv_plot3d(varname, res, record=-1, time=None,
                vmin=None, vmax=None, nv=10,
                xlim=None, ylim=None, zlim=None,
                x_label='x (m)', y_label='y (m)', z_label='z (m)',
-               cmap_name='jet', cbar=True,
+               cmap_name='jet', cbar=True, annotate_time=False,
                cbar_ticks=None, cbar_label=None, **kwargs):
     """
     Plot a scalar map using values as z coordinates
@@ -1113,6 +1195,10 @@ def vnv_plot3d(varname, res, record=-1, time=None,
     ax.set_ylabel(y_label)
     ax.set_zlabel(z_label)
 
+    # title
+    if annotate_time:
+        assert fig_title is None
+        ax.set_title("t = {:.1f} s".format(time))
     if fig_title is not None:
         ax.set_title(fig_title)
 
@@ -1123,4 +1209,6 @@ def vnv_plot3d(varname, res, record=-1, time=None,
     else:
         plt.show()
 
-    plt.close(fig)
+    # Close figure:
+    fig.clf()
+    plt.close()

@@ -26,8 +26,9 @@
 !=======================================================================
 !
       IF((LEO.AND.SORLEO(23)).OR.(IMP.AND.SORIMP(23))) THEN
-        CALL EXACTE(VARSOR%ADR(23)%P%R,
-     &              VARSOR%ADR(24)%P%R,1.D0,0.2D0,X,AT,NPOIN)
+        CALL EXACTE(PRIVE1,
+     &              PRIVE2,
+     &              PRIVE3,1.D0,0.2D0,X,AT,NPOIN)
       ENDIF
 !
 !=======================================================================

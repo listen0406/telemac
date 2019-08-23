@@ -155,3 +155,74 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
+
+        # Getting files
+        geom, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        res, _ = self.get_study_res('vnv_1:T2DRES')
+
+        # Plot mesh
+        vnv_plot2d('',
+            geom,
+            fig_size=(7, 7),
+            fig_name='img/tide_mesh',
+            annotate_bnd=True,
+            plot_mesh=True)
+
+        # Plot Water depth:
+        vnv_plot2d('WATER DEPTH', res,
+            record=-1,
+            fig_size=(7.5, 7),
+            fig_name='img/tide_water_depth',
+            cbar_name='H (m)',
+            x_label='x (m)', y_label='y (m)',
+            filled_contours=True,
+            mask_tidal_flats=True)
+
+        # Plot Water depth:
+        vnv_plot2d('FREE SURFACE', res,
+            record=-1,
+            fig_size=(7.5, 7),
+            fig_name='img/tide_elevation',
+            cbar_name='H (m)',
+            x_label='x (m)', y_label='y (m)',
+            filled_contours=True,
+            mask_tidal_flats=True)
+
+        # Plot velocity:
+        vnv_plot2d('VELOCITY', res,
+            record=-1,
+            fig_size=(7.5, 7),
+            fig_name='img/tide_velocity',
+            cbar_name='Velocity (m/s)',
+            x_label='x (m)', y_label='y (m)',
+            filled_contours=True,
+            mask_tidal_flats=True)
+
+        # Plot velocity vectors:
+        vnv_plot2d('VELOCITY', res,
+            record=-1,
+            fig_size=(7.5, 7),
+            fig_name='img/tide_velocity_vectors',
+            cbar_name='Velocity (m/s)',
+            x_label='x (m)', y_label='y (m)',
+            filled_contours=True,
+            mask_tidal_flats=True,
+            vectors=True, vectors_scale=20,
+            grid_resolution=[15, 15])
+
+        # Plot velocity streamlines:
+        vnv_plot2d('VELOCITY', res,
+            record=-1,
+            fig_size=(7.5, 7),
+            fig_name='img/tide_velocity_streamlines',
+            cbar_name='Velocity (m/s)',
+            x_label='x (m)', y_label='y (m)',
+            filled_contours=True,
+            mask_tidal_flats=True,
+            streamlines=True, streamlines_density=3,
+            grid_resolution=[50, 50])
+
+        # Closing files
+        del geom
+        del res

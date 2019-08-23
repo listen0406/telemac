@@ -4,7 +4,6 @@ Validation script for bumpsub
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -27,7 +26,6 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_bumpsub_scal',
                        'telemac2d',
                        't2d_bumpsub.cas')
-
 
         # bumpsub parallel mode
         cas = TelemacCas('t2d_bumpsub.cas', get_dico('telemac2d'))
@@ -67,30 +65,69 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
+
         # Getting files
-        vnv_bumpsub_scal_t2dres = self.get_study_file('vnv_bumpsub_scal:T2DRES')
-        res = TelemacFile(vnv_bumpsub_scal_t2dres)
+        geom, _ = self.get_study_res('vnv_bumpsub_scal:T2DGEO', load_bnd=True)
+        res, _ = self.get_study_res('vnv_bumpsub_scal:T2DRES')
+
+        # Plot bathy:
+        vnv_plot1d_polylines(\
+            'BOTTOM',
+            res,
+            '',
+            fig_size=(8, 2),
+            record=0,
+            fig_name='img/bumpsub_bathy',
+            plot_bottom=True)
+
+        # Plot mesh
+        vnv_plot2d(\
+            '',
+            geom,
+            fig_size=(10, 2),
+            fig_name='img/bumpsub_mesh0',
+            annotate_bnd=False,
+            plot_mesh=True)
+
+        # Plot mesh
+        vnv_plot2d(\
+            '',
+            geom,
+            fig_size=(10, 2),
+            fig_name='img/bumpsub_mesh',
+            annotate_bnd=True,
+            plot_mesh=True)
 
         # Plot free surface:
-        vnv_plot1d_polylines('FREE SURFACE', res, 'Elevation',
-            fig_size=(6, 5),
+        vnv_plot1d_polylines(\
+            'FREE SURFACE',
+            res,
+            'Elevation',
+            fig_size=(5, 4),
             record=-1,
             ref_name='EXACT ELEVATION',
-            fig_name='img/bumptrans_free_surface',
+            fig_name='img/bumpsub_free_surface',
+            ylim=[-0.2, 1.9],
             plot_bottom=True)
 
         # Plot froud number:
-        vnv_plot1d_polylines('FROUDE NUMBER', res, 'Froude number',
-            fig_size=(6, 5),
+        vnv_plot1d_polylines(\
+            'FROUDE NUMBER',
+            res,
+            'Froude number',
+            fig_size=(5, 4),
             record=-1,
-            fig_name='img/bumptrans_froude_number',
-            plot_bottom=True)
+            fig_name='img/bumpsub_froude_number',
+            y_label='Fr',
+            plot_bottom=False)
 
         # Plot velocity:
-        vnv_plot2d('VELOCITY', res,
+        vnv_plot2d(\
+            'VELOCITY',
+            res,
             record=-1,
-            fig_size=(12, 3),
-            fig_name='img/bumptrans_velocity_vector',
+            fig_size=(10, 2),
+            fig_name='img/bumpsub_velocity_vector',
             cbar_name='Velocity (m/s)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
@@ -98,5 +135,5 @@ class VnvStudy(AbstractVnvStudy):
             grid_resolution=[10, 10])
 
         # Closing files
+        del geom
         del res
-

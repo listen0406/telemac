@@ -188,9 +188,8 @@ class VnvStudy(AbstractVnvStudy):
             '',
             res_seq,
             record=0,
-            fig_size=(6, 6),
+            fig_size=(5, 5),
             fig_name="img/Mesh",
-            annotate_bnd=True,
             plot_mesh=True)
 
         for record in [0, 3, 6, 9, 12, 15, 18, 20]:
@@ -203,6 +202,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name=fig_name,
                 cbar_label='H',
                 contours=True,
+                annotate_time=True,
                 filled_contours=True)
 
             # Plotting 3d sclar map of water depth for some time steps
@@ -213,4 +213,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_size=(8, 6),
                 fig_name=fig_name,
                 zlim=[0., 4.5],
+                annotate_time=True,
                 cbar_label='H')
+
+        del res_seq

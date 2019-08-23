@@ -68,18 +68,18 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
-                # Getting files
-        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+
+        # Getting files
+        res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
 
         #Plotting mesh
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
                    plot_mesh=True,
-                   fig_size=(12, 3),
-                   fig_name='img/Mesh')
+                   fig_size=(10, 2),
+                   fig_name='img/Mesh',
+                   annotate_bnd=True)
 
         # Plotting FREE SURFACE at 1
         vnv_plot2d('FREE SURFACE',
@@ -120,7 +120,7 @@ class VnvStudy(AbstractVnvStudy):
             'free surface',
             poly=[[0, 0.15], [16, 0.15]],
             record=-1,
-            fig_size=(12, 5),
+            fig_size=(10, 4),
             ref_name='SOLANAL',
             fig_name='img/FreeSurface_Y0_5')
 

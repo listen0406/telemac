@@ -63,9 +63,10 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+
         # Getting files
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+        geom, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
 
         # Plotting FREE SURFACE at -1
         vnv_plot2d(\
@@ -73,7 +74,7 @@ class VnvStudy(AbstractVnvStudy):
             res_vnv_1_t2dres,
             record=-1,
             filled_contours=True,
-            fig_size=(14, 5),
+            fig_size=(10, 3),
             fig_name='img/free_surface2D')
 
         # Plot free surface
@@ -82,28 +83,33 @@ class VnvStudy(AbstractVnvStudy):
             res_vnv_1_t2dres,
             'free surface',
             poly=[[0, 50], [500, 50]],
-            fig_size=(14, 5),
+            fig_size=(10, 3),
             record=-1,
             fig_name='img/free_surface1D')
 
         #Plotting mesh
         vnv_plot2d(\
             '',
-            res_vnv_1_t2dres,
+            geom,
             plot_mesh=True,
-            fig_size=(12, 5),
-            fig_name='img/Mesh')
+            fig_size=(8, 2.5),
+            fig_name='img/Mesh',
+            annotate_bnd=True)
 
         #Plot vectors
         vnv_plot2d(\
             'WIND ALONG X',
             res_vnv_1_t2dres,
             record=-1,
-            fig_size=(12, 5),
+            fig_size=(8, 2.5),
             fig_name='img/vector',
             filled_contours=True,
+            vect_name='WIND ALONG',
             vectors=True,
-            vectors_scale=5)
+            vectors_normalize=True,
+            vectors_scale=10,
+            grid_resolution=[10, 10])
 
         # Closing files
+        del geom
         del res_vnv_1_t2dres

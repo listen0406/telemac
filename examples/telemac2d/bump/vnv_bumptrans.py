@@ -3,8 +3,6 @@
 Validation script for bumptrans
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -57,29 +55,48 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
+
         # Getting files
-        res_file = self.get_study_file('vnv_bumptrans_p1_scal:T2DRES')
-        res = TelemacFile(res_file)
+        geom, _ = self.get_study_res('vnv_bumptrans_p1_scal:T2DGEO', load_bnd=True)
+        res, _ = self.get_study_res('vnv_bumptrans_p1_scal:T2DRES')
+
+        # Plot mesh
+        vnv_plot2d(\
+            '',
+            geom,
+            fig_size=(10, 2),
+            fig_name='img/bumptrans_mesh',
+            annotate_bnd=True,
+            plot_mesh=True)
 
         # Plot free surface:
-        vnv_plot1d_polylines('FREE SURFACE', res, 'Elevation',
-            fig_size=(6, 5),
+        vnv_plot1d_polylines(\
+            'FREE SURFACE',
+            res,
+            'Elevation',
+            fig_size=(5, 4),
             record=-1,
             ref_name='EXACT ELEVATION',
             fig_name='img/bumptrans_free_surface',
             plot_bottom=True)
 
         # Plot froud number:
-        vnv_plot1d_polylines('FROUDE NUMBER', res, 'Froude number',
-            fig_size=(6, 5),
+        vnv_plot1d_polylines(\
+            'FROUDE NUMBER',
+            res,
+            'Froude number',
+            fig_size=(5, 4),
             record=-1,
             fig_name='img/bumptrans_froude_number',
-            plot_bottom=True)
+            y_label='Fr',
+            plot_bottom=False)
 
         # Plot velocity:
-        vnv_plot2d('VELOCITY', res,
+        vnv_plot2d(\
+            'VELOCITY',
+            res,
             record=-1,
-            fig_size=(12, 3),
+            fig_size=(10, 2),
             fig_name='img/bumptrans_velocity_vector',
             cbar_name='Velocity (m/s)',
             x_label='x (m)', y_label='y (m)',
@@ -88,4 +105,5 @@ class VnvStudy(AbstractVnvStudy):
             grid_resolution=[10, 10])
 
         # Closing files
+        del geom
         del res

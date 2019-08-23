@@ -270,9 +270,11 @@ def run_python(py_file, options, report, xcpts):
             chdir(val_dir)
             my_vnv_study.run()
             report[abs_py_file].update(my_vnv_study.action_time)
-            # cleaning temporary files:
-            for ffile in my_vnv_study.temporary_files:
-                remove(path.join(val_dir, ffile))
+
+            # cleaning temporary files (if no post):
+            if not options.vnv_post:
+                for ffile in my_vnv_study.temporary_files:
+                   remove(path.join(val_dir, ffile))
 
         # Check part
         if options.vnv_check:
@@ -285,6 +287,10 @@ def run_python(py_file, options, report, xcpts):
             chdir(val_dir)
             my_vnv_study.post()
             report[abs_py_file].update(my_vnv_study.action_time)
+
+            # cleaning temporary files:
+            for ffile in my_vnv_study.temporary_files:
+                remove(path.join(val_dir, ffile))
 
     except Exception as exc:
         if options.bypass:
