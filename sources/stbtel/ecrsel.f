@@ -47,8 +47,8 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_STBTEL, EX_ECRSEL => ECRSEL
-      use declarations_stbtel, only: fformat
-      use interface_hermes
+      USE DECLARATIONS_STBTEL, ONLY: FFORMAT, OUT_FORMAT
+      USE INTERFACE_HERMES
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: NPINIT,NEINIT,NPOIN,NPMAX
@@ -72,15 +72,15 @@
       INTEGER NPOIN2
       INTEGER IVAR,IPOIN,I
 !
-      double precision time
-      integer ntimestep, ierr
-      CHARACTER(LEN=32) :: varname
+      DOUBLE PRECISION TIME
+      INTEGER NTIMESTEP, IERR
+      CHARACTER(LEN=32) :: VARNAME
 !
 !=======================================================================
 !
       NPOIN2 = NPINIT - NPOIN1
 
-      ntimestep = 1
+      NTIMESTEP = 1
 
       IF (MAILLE.EQ.'SELAFIN') THEN
 
@@ -115,7 +115,7 @@
      &                     + VAINIT(IKINIT(ELT(IPOIN),3))*SHP(IPOIN,3)
               ENDDO
             ENDIF
-            CALL ADD_DATA(FFORMAT,NRES,TEXTE(IVAR),TIME,I,
+            CALL ADD_DATA(OUT_FORMAT,NRES,TEXTE(IVAR),TIME,I,
      &                    IVAR==1,VAR,NPOIN,IERR)
             CALL CHECK_CALL(IERR,
      &                      'ECRSEL:ADD_DATA_VALUE:'//TEXTE(IVAR))
@@ -126,10 +126,10 @@
       IF(NSFOND.EQ.NVARIN+1.OR.MAILLE.EQ.'ADCIRC') THEN
         VARNAME = REPEAT(' ', 32)
         VARNAME = 'BOTTOM          M'
-        ! Writing bottom for all timesteps
+        ! WRITING BOTTOM FOR ALL TIMESTEPS
         IVAR=MAX(NSFOND, 1)
         DO I=0,NTIMESTEP-1
-          CALL ADD_DATA(FFORMAT,NRES,VARNAME,0.D0,I,
+          CALL ADD_DATA(OUT_FORMAT,NRES,VARNAME,0.D0,I,
      &                  IVAR==1,ZF,NPOIN,IERR)
           CALL CHECK_CALL(IERR, 'ECRSEL:ADD_DATA_VALUE:BOTTOM')
         ENDDO
@@ -137,7 +137,7 @@
       IF(NVAROU.EQ.0.AND.MAILLE.NE.'ADCIRC') THEN
         VARNAME = REPEAT(' ', 32)
         VARNAME = 'MAILLAGE'
-        CALL ADD_DATA(FFORMAT,NRES,VARNAME,0.D0,0,
+        CALL ADD_DATA(OUT_FORMAT,NRES,VARNAME,0.D0,0,
      &                .TRUE.,X,NPOIN,IERR)
         CALL CHECK_CALL(IERR, 'ECRSEL:ADD_DATA_VALUE:BOTTOM')
       ENDIF

@@ -218,27 +218,34 @@ NOM1 = 'GEOMETRY FILE FORMAT FOR TELEMAC'
 TYPE = STRING
 INDEX = 31
 TAILLE = 1
-SUBMIT = 'INUTILE;STBRES;OBLIG;BIN;ECR;SELAFIN'
-DEFAUT = 'SERAFIN'
-DEFAUT1 = 'SERAFIN'
-MNEMO = 'FFORMAT'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'OUT_FORMAT'
 CHOIX =
+'';
 'SERAFIN';
-'SERAFIND'
+'SERAFIND';
+'MED'
 CHOIX1 =
+'';
 'SERAFIN';
-'SERAFIND'
+'SERAFIND';
+'MED'
 RUBRIQUE =
 'TRAITEMENT';'';''
 RUBRIQUE1 =
 'TREATMENT';'';''
 NIVEAU = 0
 AIDE =
-'Format du fichier qui contiendra le maillage, et
-qui servira pour les calculs \telemac{2D}.'
+'Format du fichier qui contiendra le maillage, et qui servira pour
+les calculs \telemac{2D}. Si aucun format n''est donné il prendra
+soit le même format que le fichier universel si il est en
+SERAFIN/SERAFIND sinon SERAFIN'
 AIDE1 =
 'Format of the file that will contain the mesh data,
-and to be used in \telemac{2D} computations.'
+and to be used in \telemac{2D} computations.
+If no format is given it will take the format of the universal
+file (if it is SERAFIN file) SERAFIN otherwise'
 /
 NOM = 'FICHIER DE GEOMETRIE POUR TELEMAC'
 NOM1 = 'GEOMETRY FILE FOR TELEMAC'

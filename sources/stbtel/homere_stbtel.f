@@ -45,7 +45,7 @@
       CHARACTER(LEN=80) TITRE
       CHARACTER(LEN=6) PRECIS
 
-      integer ierr
+      INTEGER IERR
 !
 !
 !======================================================================
@@ -141,8 +141,8 @@
       IF(MAILLE.EQ.'SIMAIL') THEN
         OPEN(NGEO,FILE=FORTXY(NGEO), FORM='UNFORMATTED')
       ELSE IF(MAILLE.EQ.'SELAFIN') THEN
-        CALL OPEN_MESH(fformat,FORTXY(NGEO),NGEO,'READ     ',IERR)
-        call check_call(ierr, 'open_mesh:ngeo')
+        CALL OPEN_MESH(FFORMAT,FORTXY(NGEO),NGEO,'READ     ',IERR)
+        CALL CHECK_CALL(IERR, 'OPEN_MESH:NGEO')
       ELSE
         OPEN(NGEO,FILE=FORTXY(NGEO), FORM='FORMATTED')
       ENDIF
@@ -151,18 +151,26 @@
 ! OUVERTURE DES FICHIERS
 !=======================================================================
 !
+      ! In case the output format was not specified using fformat (that
+      ! by default is SERAFIN) and if the input file is SERAFIN it will
+      ! be the same format as the input file (fformat will be replace by
+      ! the format of the file when we open it)
+      IF (OUT_FORMAT == '') THEN
+        OUT_FORMAT = FFORMAT
+      ENDIF
+
       IF(NOMRES(1:1).NE.' ') THEN
-        CALL OPEN_MESH(fformat,FORTXY(NRES),NRES,'WRITE    ',IERR)
+        CALL OPEN_MESH(OUT_FORMAT,FORTXY(NRES),NRES,'WRITE    ',IERR)
         CALL CHECK_CALL(IERR, 'OPEN_MESH:NRES')
       ENDIF
 !
       IF(NOMLIM(1:1).NE.' ') THEN
-        CALL OPEN_BND(fformat,FORTXY(NLIM),NRES,'WRITE    ',IERR)
+        CALL OPEN_BND(OUT_FORMAT,FORTXY(NLIM),NRES,'WRITE    ',IERR)
         CALL CHECK_CALL(IERR, 'OPEN_BND:NRES')
       ENDIF
 !
       IF(NOMBND2(1:1).NE.' ') THEN
-        CALL OPEN_BND(fformat,FORTXY(NBND2),NGEO,'READ     ',IERR)
+        CALL OPEN_BND(FFORMAT,FORTXY(NBND2),NGEO,'READ     ',IERR)
         CALL CHECK_CALL(IERR, 'OPEN_BND:NGEO')
       ENDIF
 !
@@ -192,11 +200,10 @@
 !
 !
 !
-      IF(NOMFO1(1:1).NE.' '.AND.
-     &   (MAILLE.EQ.'SELAFIN'.OR.MAILLE.EQ.'SELAFIND')) THEN
+      IF(NOMFO1(1:1).NE.' '.AND.MAILLE.EQ.'SELAFIN') THEN
 !       POUR SELAFIN : NFO1 EST BINAIRE
         CLOSE(NFO1)
-        CALL OPEN_MESH(fformat,FORTXY(NFO1),NFO1,'READ     ',IERR)
+        CALL OPEN_MESH(FFORMAT,FORTXY(NFO1),NFO1,'READ     ',IERR)
         CALL CHECK_CALL(IERR, 'OPEN_MESH:NFO1')
       ENDIF
 !
@@ -253,30 +260,29 @@
 !=======================================================================
 !
       IF(NOMLIM(1:1).NE.' ') then
-        call CLOSE_bnd(fformat,Nres,ierr)
-        call check_call(ierr, 'close_bnd:nres')
-      endif
-      IF(NOMRES(1:1).NE.' ') then
-        call CLOSE_mesh(fformat,Nres,ierr)
-        call check_call(ierr, 'close_mesh:nres')
-      endif
+        CALL CLOSE_BND(FFORMAT,NRES,IERR)
+        CALL CHECK_CALL(IERR, 'CLOSE_BND:NRES')
+      ENDIF
+      IF(NOMRES(1:1).NE.' ') THEN
+        CALL CLOSE_MESH(FFORMAT,NRES,IERR)
+        CALL CHECK_CALL(IERR, 'CLOSE_MESH:NRES')
+      ENDIF
 
-      IF(NOMBND2(1:1).NE.' ') then
-        call CLOSE_bnd(fformat,Ngeo,ierr)
-        call check_call(ierr, 'close_bnd:ngeo')
-      endif
-      IF(MAILLE.EQ.'SELAFIN'.OR.MAILLE.EQ.'SELAFIND') THEN
-        call CLOSE_MESH(fformat, NGEO,IERR)
-        call check_call(ierr, 'close_mesh:ngeo')
+      IF(NOMBND2(1:1).NE.' ') THEN
+        CALL CLOSE_BND(FFORMAT,NGEO,IERR)
+        CALL CHECK_CALL(IERR, 'CLOSE_BND:NGEO')
+      ENDIF
+      IF(MAILLE.EQ.'SELAFIN') THEN
+        CALL CLOSE_MESH(FFORMAT, NGEO,IERR)
+        CALL CHECK_CALL(IERR, 'CLOSE_MESH:NGEO')
       ELSE
         CLOSE(NGEO)
       ENDIF
 
-      IF(NOMFO1(1:1).NE.' '.and.
-     &   (MAILLE.EQ.'SELAFIN'.OR.MAILLE.EQ.'SELAFIND')) THEN
-        call CLOSE_MESH(fformat, NFO1,IERR)
-        call check_call(ierr, 'close_mesh:nfo1')
-      endif
+      IF(NOMFO1(1:1).NE.' '.AND.MAILLE.EQ.'SELAFIN') THEN
+        CALL CLOSE_MESH(FFORMAT, NFO1,IERR)
+        CALL CHECK_CALL(IERR, 'CLOSE_MESH:NFO1')
+      ENDIF
 
       CLOSE(NCLE)
       CLOSE(NCAS)

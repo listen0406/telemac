@@ -46,8 +46,8 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,NDP,NPOIN,NELMAX,fformat,
-     &                               typ_elem,typ_bnd_elem
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,NDP,NPOIN,NELMAX,FFORMAT,
+     &                               TYP_ELEM,TYP_BND_ELEM
       USE INTERFACE_HERMES
       USE INTERFACE_STBTEL, EX_LECSEL => LECSEL
       IMPLICIT NONE
@@ -68,64 +68,64 @@
 !
       INTEGER NPOIN1 , NELEM1 , NPOIN2 , NELEM2
       INTEGER I , IELEM
-      CHARACTER(LEN=80) full_title
+      CHARACTER(LEN=80) FULL_TITLE
 
-      character(len=16), allocatable :: varunit(:), varname(:)
-      integer :: ierr
-      integer datetime(6)
-      integer nptfr
+      CHARACTER(LEN=16), ALLOCATABLE :: VARUNIT(:), VARNAME(:)
+      INTEGER :: IERR
+      INTEGER DATETIME(6)
+      INTEGER NPTFR
 !
 !
 !=======================================================================
 ! LECTURE SEQUENTIELLE DU PREMIER FICHIER
 !=======================================================================
 !
-      CALL GET_MESH_TITLE(FFORMAT, NGEO, full_title, IERR)
+      CALL GET_MESH_TITLE(FFORMAT, NGEO, FULL_TITLE, IERR)
       CALL CHECK_CALL(IERR, 'LECSEL:GET_MESH_TITLE')
-      titre = full_title(1:72)
+      TITRE = FULL_TITLE(1:72)
 
       CALL GET_DATA_NVAR(FFORMAT, NGEO, NVARIN, IERR)
       CALL CHECK_CALL(IERR, 'LECSEL:GET_DATA_NVAR')
 
       IF(NVARIN.GT.26) THEN
-        write(lu,*) 'nvar > 26 not handled'
-        call plante(1)
-      endif
+        WRITE(LU,*) 'NVAR > 26 NOT HANDLED'
+        CALL PLANTE(1)
+      ENDIF
 
-      allocate(varunit(nvarin))
-      allocate(varname(nvarin))
-      CALL get_data_var_list(fformat,ngeo,nvarin,varname,varunit,ierr)
-      call check_call(ierr, 'lecsel:get_data_var_list')
-      do i=1,nvarin
-        texte(i)(1:16) = varname(i)
-        texte(i)(17:32) = varunit(i)
-      enddo
-      deallocate(varunit)
-      deallocate(varname)
+      ALLOCATE(VARUNIT(NVARIN))
+      ALLOCATE(VARNAME(NVARIN))
+      CALL GET_DATA_VAR_LIST(FFORMAT,NGEO,NVARIN,VARNAME,VARUNIT,IERR)
+      CALL CHECK_CALL(IERR, 'LECSEL:GET_DATA_VAR_LIST')
+      DO I=1,NVARIN
+        TEXTE(I)(1:16) = VARNAME(I)
+        TEXTE(I)(17:32) = VARUNIT(I)
+      ENDDO
+      DEALLOCATE(VARUNIT)
+      DEALLOCATE(VARNAME)
 
-      call get_mesh_date(fformat,ngeo,datetime,ierr)
-      call check_call(ierr, 'lecsel:get_mesh_data')
-      date = datetime(1:3)
-      time = datetime(4:6)
+      CALL GET_MESH_DATE(FFORMAT,NGEO,DATETIME,IERR)
+      CALL CHECK_CALL(IERR, 'LECSEL:GET_MESH_DATA')
+      DATE = DATETIME(1:3)
+      TIME = DATETIME(4:6)
 
-      call get_mesh_nelem(fformat,ngeo,typ_elem,nelem1,ierr)
-      call check_call(ierr, 'get_mesh_nelem:tria')
+      CALL GET_MESH_NELEM(FFORMAT,NGEO,TYP_ELEM,NELEM1,IERR)
+      CALL CHECK_CALL(IERR, 'GET_MESH_NELEM:TRIA')
 
-      call get_mesh_npoin(fformat,ngeo,typ_elem,npoin1,ierr)
-      call check_call(ierr, 'get_mesh_npoin:tria')
+      CALL GET_MESH_NPOIN(FFORMAT,NGEO,TYP_ELEM,NPOIN1,IERR)
+      CALL CHECK_CALL(IERR, 'GET_MESH_NPOIN:TRIA')
 
-      call get_mesh_connectivity(fformat,ngeo,typ_elem,ikles,
-     &                           nelem1,ndp,ierr)
-      call check_call(ierr, 'get_mesh_connectivity:tria')
+      CALL GET_MESH_CONNECTIVITY(FFORMAT,NGEO,TYP_ELEM,IKLES,
+     &                           NELEM1,NDP,IERR)
+      CALL CHECK_CALL(IERR, 'GET_MESH_CONNECTIVITY:TRIA')
 
-      call get_bnd_npoin(fformat,ngeo,typ_bnd_elem,nptfr,ierr)
-      write(lu,*) 'nptfr from lecsel ', nptfr
+      CALL GET_BND_NPOIN(FFORMAT,NGEO,TYP_BND_ELEM,NPTFR,IERR)
+      WRITE(LU,*) 'NPTFR FROM LECSEL ', NPTFR
 
-      call get_bnd_ipobo(fformat,ngeo,npoin,nptfr,
-     &                   typ_bnd_elem,ipobo,ierr)
+      CALL GET_BND_IPOBO(FFORMAT,NGEO,NPOIN,NPTFR,
+     &                   TYP_BND_ELEM,IPOBO,IERR)
 
-      call get_mesh_coord(fformat,ngeo,1,2,npoin1,x,ierr)
-      call get_mesh_coord(fformat,ngeo,2,2,npoin1,y,ierr)
+      CALL GET_MESH_COORD(FFORMAT,NGEO,1,2,NPOIN1,X,IERR)
+      CALL GET_MESH_COORD(FFORMAT,NGEO,2,2,NPOIN1,Y,IERR)
 !
 !=======================================================================
 ! LECTURE SEQUENTIELLE DU SECOND FICHIER EN CAS DE FUSION
@@ -133,19 +133,19 @@
 !
       IF (FUSION) THEN
 !
-        call get_mesh_nelem(fformat,nfo1,typ_elem,nelem2,ierr)
-        call check_call(ierr, 'get_mesh_nelem:tria')
+        CALL GET_MESH_NELEM(FFORMAT,NFO1,TYP_ELEM,NELEM2,IERR)
+        CALL CHECK_CALL(IERR, 'GET_MESH_NELEM:TRIA')
 
-        call get_mesh_npoin(fformat,nfo1,typ_elem,npoin2,ierr)
-        call check_call(ierr, 'get_mesh_npoin:tria')
+        CALL GET_MESH_NPOIN(FFORMAT,NFO1,TYP_ELEM,NPOIN2,IERR)
+        CALL CHECK_CALL(IERR, 'GET_MESH_NPOIN:TRIA')
 !
-        call get_mesh_connectivity(fformat,ngeo,typ_elem,
-     &                             ikles(1,NELEM1+1),
-     &                             nelem2,ndp,ierr)
-        call check_call(ierr, 'get_mesh_connectivity:tria')
+        CALL GET_MESH_CONNECTIVITY(FFORMAT,NGEO,TYP_ELEM,
+     &                             IKLES(1,NELEM1+1),
+     &                             NELEM2,NDP,IERR)
+        CALL CHECK_CALL(IERR, 'GET_MESH_CONNECTIVITY:TRIA')
 
-        call get_mesh_coord(fformat,ngeo,1,2,npoin2,x(NPOIN1+1),ierr)
-        call get_mesh_coord(fformat,ngeo,2,2,npoin2,y(NPOIN1+1),ierr)
+        CALL GET_MESH_COORD(FFORMAT,NGEO,1,2,NPOIN2,X(NPOIN1+1),IERR)
+        CALL GET_MESH_COORD(FFORMAT,NGEO,2,2,NPOIN2,Y(NPOIN1+1),IERR)
 !
       ENDIF
 !

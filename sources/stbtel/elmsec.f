@@ -51,9 +51,9 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX,NPMAX,fformat
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX,NPMAX,FFORMAT
       USE INTERFACE_STBTEL, EX_ELMSEC => ELMSEC
-      use interface_hermes
+      USE INTERFACE_HERMES
       IMPLICIT NONE
 !
       LOGICAL, INTENT(IN) :: ELPSEC
@@ -66,13 +66,13 @@
       REAL, INTENT(INOUT) :: WORK(*)
       INTEGER, INTENT(IN) :: NGEO
       CHARACTER(LEN=3), INTENT(IN) :: STD
-      character(len=32), intent(in) :: texte(nvar)
+      CHARACTER(LEN=32), INTENT(IN) :: TEXTE(NVAR)
 !
 !
 !     VARIABLES LOCALES
 !
       INTEGER I, IEL, NPDT, NPSEC, NSEC
-      INTEGER J, NELI, ierr
+      INTEGER J, NELI, IERR
       INTEGER NP1, NP2, NP3, ISECH
 !------------------------------------------------------------
       IF (NVAR.EQ.0) THEN
@@ -92,9 +92,8 @@
 
 !     -----------------------
 !     ON RESSORT SI LE FICHIER NE CONTENAIT AUCUN PAS DE TEMPS
-      call get_data_ntimestep(fformat, ngeo, npdt, ierr)
-      call check_call(ierr, 'elmsec:get_data_ntimestep')
-      write(lu,*) 'npdt', npdt
+      CALL GET_DATA_NTIMESTEP(FFORMAT, NGEO, NPDT, IERR)
+      CALL CHECK_CALL(IERR, 'ELMSEC:GET_DATA_NTIMESTEP')
 
       IF (NPDT.EQ.0) THEN
         WRITE(LU,2001)
@@ -102,14 +101,13 @@
         STOP
       ENDIF
 
-      call get_data_time(fformat, ngeo, npdt-1, tpsfin(1), ierr)
-      call check_call(ierr, 'elmsec:get_data_time')
-      write(lu,*) 'time', tpsfin(1)
+      CALL GET_DATA_TIME(FFORMAT, NGEO, NPDT-1, TPSFIN(1), IERR)
+      CALL CHECK_CALL(IERR, 'ELMSEC:GET_DATA_TIME')
 
-      write(lu,*) 'varname: ', texte(ihaut)
-      call get_data_value(fformat, ngeo, npdt-1, texte(ihaut),
-     &                    H, npoin,ierr)
-      call check_call(ierr, 'elmsec:get_data_value')
+      CALL GET_DATA_VALUE(FFORMAT, NGEO, NPDT-1, TEXTE(IHAUT),
+     &                    H, NPOIN,IERR)
+      CALL CHECK_CALL(IERR, 'ELMSEC:GET_DATA_VALUE')
+
       NPSEC = 0
       DO I = 1, NPOIN
         IF (H(I).GT.SEUSEC) THEN

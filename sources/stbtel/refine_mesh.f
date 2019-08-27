@@ -111,7 +111,7 @@
       ALLOCATE(NCOLOR(NPOINMAX),STAT=ERR)
       ALLOCATE(NCOLFR(NPOINMAX),STAT=ERR)
       ALLOCATE(SHP(NPOINMAX,3),STAT=ERR)
-      allocate(old_nbor(npoinmax))
+      ALLOCATE(OLD_NBOR(NPOINMAX))
 !
 !=======================================================================
 ! DIVISION BY 4 OF THE WHOLE MESH
@@ -179,11 +179,11 @@
      &                   1,MESHINIT%NPTFR,MESHINIT%NDS,MESHINIT%NELEB)
         ! Dirty work around so that fill_lim is not reordering
         DO I=1,OLD_NPTFR
-          old_nbor(i) = nbor(2*i-1)
+          OLD_NBOR(I) = NBOR(2*I-1)
         ENDDO
         CALL FILL_LIM(OLD_NPTFR,NPTFRMAX,NTRAC,LIHBOR,
      &                LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,
-     &                CHBORD,TBOR,ATBOR,BTBOR,nbor,old_nbor)
+     &                CHBORD,TBOR,ATBOR,BTBOR,NBOR,OLD_NBOR)
 !       TODO: SHOULD BE GENERIC
 !       COULD BE DONE ONCE AFTER THE LAST REFINEMENT, WITH FINEMESH%NPOIN
         DO I=1,MESHINIT%NPOIN

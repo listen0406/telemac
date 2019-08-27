@@ -96,10 +96,10 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY : typ_bnd_elem, TYP_ELEM,
-     &                                nptir, fformat
+      USE DECLARATIONS_STBTEL, ONLY : TYP_BND_ELEM, TYP_ELEM,
+     &                                NPTIR, OUT_FORMAT
       USE INTERFACE_STBTEL, EX_FM3SEL => FM3SEL
-      use interface_hermes
+      USE INTERFACE_HERMES
       IMPLICIT NONE
 !
       DOUBLE PRECISION, INTENT(IN) :: X(*),Y(*)
@@ -120,42 +120,42 @@
 !
       INTEGER IELEM,I,IB(10)
 
-      character(len=32), allocatable :: var_info(:)
-      integer datetime(6), ivar, ierr
-      character(len=80) :: titsel
+      CHARACTER(LEN=32), ALLOCATABLE :: VAR_INFO(:)
+      INTEGER DATETIME(6), IVAR, IERR
+      CHARACTER(LEN=80) :: TITSEL
 !
 !-----------------------------------------------------------------------
 !
-      if(ecri) then
-        ! compute nvar
-        nvar=0
+      IF(ECRI) THEN
+        ! COMPUTE NVAR
+        NVAR=0
         DO I=1,NSOR
-          IF(SORLEO(I)) nvar = nvar + 1
+          IF(SORLEO(I)) NVAR = NVAR + 1
         ENDDO
-        nvar = nvar + NVARCL
+        NVAR = NVAR + NVARCL
 
-        allocate(var_info(nvar))
-        ivar = 1
+        ALLOCATE(VAR_INFO(NVAR))
+        IVAR = 1
         DO I=1,NSOR
           IF(SORLEO(I)) THEN
-            var_info(ivar) = texte(i)(1:32)
-            ivar = ivar + 1
+            VAR_INFO(IVAR) = TEXTE(I)(1:32)
+            IVAR = IVAR + 1
           ENDIF
         ENDDO
         IF(NVARCL.NE.0) THEN
           DO I=1,NVARCL
-            var_info(ivar) = varcla(i)(1:32)
-            ivar = ivar + 1
+            VAR_INFO(IVAR) = VARCLA(I)(1:32)
+            IVAR = IVAR + 1
           ENDDO
         ENDIF
 
 
-        titsel = repeat(' ', 80)
-        titsel(1:72) = titre
+        TITSEL = REPEAT(' ', 80)
+        TITSEL(1:72) = TITRE
 
-        call set_header(fformat,nfic,titsel,nvar,var_info,ierr)
+        CALL SET_HEADER(OUT_FORMAT,NFIC,TITSEL,NVAR,VAR_INFO,IERR)
 
-        IF(NPTIR.eq.0) THEN
+        IF(NPTIR.EQ.0) THEN
           DO I=1,NPOIN
            ITRAV(I) = 0
           ENDDO
@@ -166,16 +166,16 @@
           ITRAV(1:NPTFR) = 0
         ENDIF
 
-        call set_mesh(fformat,nfic,2,typ_elem,ndp,nptfr,nptir,
-     &                nelem,npoin,ikle,itrav(1:npoin),itrav(1:npoin),
-     &                x,y,0,date,time,ierr)
+        CALL SET_MESH(OUT_FORMAT,NFIC,2,TYP_ELEM,NDP,NPTFR,NPTIR,
+     &                NELEM,NPOIN,IKLE,ITRAV(1:NPOIN),ITRAV(1:NPOIN),
+     &                X,Y,0,DATE,TIME,IERR)
 
-      else if (DEBU) then
-        call get_mesh_connectivity(fformat,nfic,typ_elem,
-     &          itrav(1+npoin:nelem*ndp+npoin+1),nelem,ndp,ierr)
+      ELSE IF (DEBU) THEN
+        CALL GET_MESH_CONNECTIVITY(OUT_FORMAT,NFIC,TYP_ELEM,
+     &          ITRAV(1+NPOIN:NELEM*NDP+NPOIN+1),NELEM,NDP,IERR)
 
-        call get_bnd_ipobo(fformat,nfic,npoin,nptfr,
-     &                     typ_bnd_elem,itrav(1:npoin),ierr)
+        CALL GET_BND_IPOBO(OUT_FORMAT,NFIC,NPOIN,NPTFR,
+     &                     TYP_BND_ELEM,ITRAV(1:NPOIN),IERR)
         NPTFR = 0
         IF(NPOIN.GE.1) THEN
           DO I = 1 , NPOIN
@@ -189,32 +189,32 @@
      &              NPOIN,NELEM,NDP,ITRAV,LISTIN)
 !       IPOBO EST MODIFIE PAR MXPTEL
 
-      else
-        ! LIT action
-        call get_mesh_date(fformat,nfic,datetime,ierr)
-        call check_call(ierr, 'fm3sel:get_mesh_data')
-        date = datetime(1:3)
-        time = datetime(4:6)
+      ELSE
+        ! LIT ACTION
+        CALL GET_MESH_DATE(OUT_FORMAT,NFIC,DATETIME,IERR)
+        CALL CHECK_CALL(IERR, 'FM3SEL:GET_MESH_DATA')
+        DATE = DATETIME(1:3)
+        TIME = DATETIME(4:6)
 
-        call get_mesh_nelem(fformat,nfic,typ_elem,nelem,ierr)
-        call check_call(ierr, 'get_mesh_nelem:tria')
+        CALL GET_MESH_NELEM(OUT_FORMAT,NFIC,TYP_ELEM,NELEM,IERR)
+        CALL CHECK_CALL(IERR, 'GET_MESH_NELEM:TRIA')
 
-        call get_mesh_npoin(fformat,nfic,typ_elem,npoin,ierr)
-        call check_call(ierr, 'get_mesh_npoin:tria')
+        CALL GET_MESH_NPOIN(OUT_FORMAT,NFIC,TYP_ELEM,NPOIN,IERR)
+        CALL CHECK_CALL(IERR, 'GET_MESH_NPOIN:TRIA')
 
-        call get_mesh_connectivity(fformat,nfic,typ_elem,ikles,
-     &                             nelem,ndp,ierr)
-        call check_call(ierr, 'get_mesh_connectivity:tria')
+        CALL GET_MESH_CONNECTIVITY(OUT_FORMAT,NFIC,TYP_ELEM,IKLES,
+     &                             NELEM,NDP,IERR)
+        CALL CHECK_CALL(IERR, 'GET_MESH_CONNECTIVITY:TRIA')
 
-        call get_mesh_npoin_per_element(fformat,nfic,typ_elem,
-     &                                  ib(3),ierr)
+        CALL GET_MESH_NPOIN_PER_ELEMENT(OUT_FORMAT,NFIC,TYP_ELEM,
+     &                                  IB(3),IERR)
 
         DO I      = 1,NDP
           DO IELEM  = 1,NELEM
             IKLE((I-1)*NELEM+IELEM) = IKLES((IELEM-1)*NDP+I)
           ENDDO
         ENDDO
-      endif
+      ENDIF
 !
       IF(DEBU.AND.LISTIN) THEN
         WRITE(LU,301) TITRE

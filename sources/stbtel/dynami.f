@@ -37,8 +37,8 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      use interface_hermes
-      use declarations_stbtel, only: fformat, typ_bnd_elem
+      USE INTERFACE_HERMES
+      USE DECLARATIONS_STBTEL, ONLY: OUT_FORMAT, TYP_BND_ELEM
 !
       IMPLICIT NONE
 !
@@ -50,10 +50,10 @@
 !
       INTEGER ILOG , IADH , IENT , IENTU , IINC , ISORT
 !
-      INTEGER i,J,ierr
+      INTEGER I,J,IERR
 !
-      double precision, allocatable :: zeros(:)
-      integer, allocatable :: ncolor(:)
+      DOUBLE PRECISION, ALLOCATABLE :: ZEROS(:)
+      INTEGER, ALLOCATABLE :: NCOLOR(:)
 !
 !
 !***********************************************************************
@@ -190,20 +190,20 @@
 !
       ENDDO
 !
-      allocate(ncolor(nptfr))
-      allocate(zeros(nptfr))
-      do i=1,nptfr
-        ncolor(i) = i
-      enddo
+      ALLOCATE(NCOLOR(NPTFR))
+      ALLOCATE(ZEROS(NPTFR))
+      DO I=1,NPTFR
+        NCOLOR(I) = I
+      ENDDO
       ZEROS = 0.D0
 !
-      call set_bnd(fformat, nlim, typ_bnd_elem, nptfr, 1, nbor, nptfr,
-     &             lihbor, liubor, livbor, zeros, zeros, zeros, zeros,
-     &             litbor, zeros, zeros, zeros, ncolor, ierr)
-      call check_call(ierr, 'dynami:set_bnd')
+      CALL SET_BND(OUT_FORMAT, NLIM, TYP_BND_ELEM, NPTFR, 1, NBOR,NPTFR,
+     &             LIHBOR, LIUBOR, LIVBOR, ZEROS, ZEROS, ZEROS, ZEROS,
+     &             LITBOR, ZEROS, ZEROS, ZEROS, NCOLOR, IERR)
+      CALL CHECK_CALL(IERR, 'DYNAMI:SET_BND')
 
-      deallocate(ncolor)
-      deallocate(zeros)
+      DEALLOCATE(NCOLOR)
+      DEALLOCATE(ZEROS)
 !
       IF (MAILLE(1:8).NE.'SUPERTAB'.AND.
      &    MAILLE(1:7).NE.'TRIGRID') WRITE(LU,3040) MAILLE

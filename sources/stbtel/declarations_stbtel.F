@@ -64,8 +64,8 @@
       CHARACTER(LEN=PATH_LEN) FOND(5)
 
       ! VARIABLE FOR HERMES
-      INTEGER :: TYP_ELEM, TYP_BND_ELEM, nptir
-      CHARACTER(LEN=8) :: FFORMAT
+      INTEGER :: TYP_ELEM, TYP_BND_ELEM, NPTIR
+      CHARACTER(LEN=8) :: FFORMAT, OUT_FORMAT
 !
 !-----------------------------------------------------------------------
 !     CONVERTER

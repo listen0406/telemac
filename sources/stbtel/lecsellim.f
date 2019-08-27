@@ -27,8 +27,8 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      use declarations_stbtel, only: fformat, typ_bnd_elem
-      use interface_hermes
+      USE DECLARATIONS_STBTEL, ONLY: FFORMAT, TYP_BND_ELEM
+      USE INTERFACE_HERMES
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -39,31 +39,31 @@
       INTEGER, INTENT(INOUT) :: LIHBOR(NPMAX)
       INTEGER, INTENT(INOUT) :: NBOR(NPMAX)
       INTEGER, INTENT(OUT) :: NPTFR
-      DOUBLE PRECISION,  INTENT(INOUT) :: UBOR(npmax,2),VBOR(npmax,2)
-      DOUBLE PRECISION,  INTENT(INOUT) :: HBOR(npmax),CHBORD(npmax)
-      INTEGER, INTENT(INOUT) :: NCOLOR(npmax)
+      DOUBLE PRECISION,  INTENT(INOUT) :: UBOR(NPMAX,2),VBOR(NPMAX,2)
+      DOUBLE PRECISION,  INTENT(INOUT) :: HBOR(NPMAX),CHBORD(NPMAX)
+      INTEGER, INTENT(INOUT) :: NCOLOR(NPMAX)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: I, IERR, idum
+      INTEGER :: I, IERR, IDUM
 !
-      call get_bnd_npoin(fformat,nlim,typ_bnd_elem,nptfr,ierr)
+      CALL GET_BND_NPOIN(FFORMAT,NLIM,TYP_BND_ELEM,NPTFR,IERR)
 
-      call get_bnd_value(fformat, nlim, typ_bnd_elem, nptfr, lihbor,
-     &                   liubor, livbor, hbor, ubor(:,1), vbor(:,1),
-     &                   chbord, .false., lihbor, hbor, hbor, hbor,
-     &                   idum, ierr)
-      write(lu,*) 'nptfr from lecsellim ', nptfr
-      call check_call(ierr, 'lecselim:get_bnd_value')
+      CALL GET_BND_VALUE(FFORMAT, NLIM, TYP_BND_ELEM, NPTFR, LIHBOR,
+     &                   LIUBOR, LIVBOR, HBOR, UBOR(:,1), VBOR(:,1),
+     &                   CHBORD, .FALSE., LIHBOR, HBOR, HBOR, HBOR,
+     &                   IDUM, IERR)
+      WRITE(LU,*) 'NPTFR FROM LECSELLIM ', NPTFR
+      CALL CHECK_CALL(IERR, 'LECSELIM:GET_BND_VALUE')
 
-      call get_bnd_numbering(fformat, nlim, typ_bnd_elem, nptfr,
-     &                       nbor, ierr)
-      call check_call(ierr, 'lecselim:get_bnd_numbering')
+      CALL GET_BND_NUMBERING(FFORMAT, NLIM, TYP_BND_ELEM, NPTFR,
+     &                       NBOR, IERR)
+      CALL CHECK_CALL(IERR, 'LECSELIM:GET_BND_NUMBERING')
 
-      DO I=1,nptfr
-        ncolor(i) = i
-      enddo
-      ubor(:,2) = ubor(:, 1)
-      vbor(:,2) = vbor(:, 1)
+      DO I=1,NPTFR
+        NCOLOR(I) = I
+      ENDDO
+      UBOR(:,2) = UBOR(:, 1)
+      VBOR(:,2) = VBOR(:, 1)
 
       END SUBROUTINE LECSELLIM

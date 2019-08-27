@@ -46,7 +46,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,
-     &                MAILLE,TYP_ELEM,TYP_BND_ELEM,nptir,fformat
+     &                MAILLE,TYP_ELEM,TYP_BND_ELEM,NPTIR,FFORMAT
       USE INTERFACE_STBTEL, EX_INISEL => INISEL
       USE INTERFACE_HERMES
       IMPLICIT NONE
@@ -63,8 +63,8 @@
 !
 ! COMMON
 !
-      character(len=16), allocatable :: varunit(:), varname(:)
-      integer :: ierr
+      CHARACTER(LEN=16), ALLOCATABLE :: VARUNIT(:), VARNAME(:)
+      INTEGER :: IERR
 !
 !
 !=======================================================================
@@ -74,47 +74,47 @@
       CALL GET_DATA_NVAR(FFORMAT, NGEO, NVAR, IERR)
       CALL CHECK_CALL(IERR, 'INISEL:GET_DATA_NVAR')
 
-      allocate(varunit(nvar))
-      allocate(varname(nvar))
-      CALL get_data_var_list(fformat,ngeo,nvar,varname,varunit,ierr)
-      call check_call(ierr, 'inisel:get_data_var_list')
+      ALLOCATE(VARUNIT(NVAR))
+      ALLOCATE(VARNAME(NVAR))
+      CALL GET_DATA_VAR_LIST(FFORMAT,NGEO,NVAR,VARNAME,VARUNIT,IERR)
+      CALL CHECK_CALL(IERR, 'INISEL:GET_DATA_VAR_LIST')
 
       DO I=1,NVAR
-        IF( varname(i) .EQ. 'FOND            ' .OR.
-     &      varname(i) .EQ. 'BOTTOM          ' ) NSFOND = I
-        IF( varname(i) .EQ. 'HAUTEUR D''EAU   ' .OR.
-     &      varname(i) .EQ. 'WATER DEPTH     ' ) IHAUT = I
+        IF( VARNAME(I) .EQ. 'FOND            ' .OR.
+     &      VARNAME(I) .EQ. 'BOTTOM          ' ) NSFOND = I
+        IF( VARNAME(I) .EQ. 'HAUTEUR D''EAU   ' .OR.
+     &      VARNAME(I) .EQ. 'WATER DEPTH     ' ) IHAUT = I
       ENDDO
 
-      deallocate(varunit)
-      deallocate(varname)
+      DEALLOCATE(VARUNIT)
+      DEALLOCATE(VARNAME)
 !
 !=======================================================================
 ! AFFECTATION DES VALEURS LUES AUX VARIABLES CONCERNEES
 !=======================================================================
 !
       ! TEST FOR TRIANGLE
-      TYP_elem = TRIANGLE_ELT_TYPE
-      CALL GET_MESH_NELEM(FFORMAT,NGEO,TYP_elem,NELEM,IERR)
+      TYP_ELEM = TRIANGLE_ELT_TYPE
+      CALL GET_MESH_NELEM(FFORMAT,NGEO,TYP_ELEM,NELEM,IERR)
       CALL CHECK_CALL(IERR,'inisel:GET_MESH_NELEM:TRIANGLE')
       NDP = 3
       IF(NELEM.EQ.0) THEN
         ! TEST FOR QUADRANGLE
-        TYP_elem = QUADRANGLE_ELT_TYPE
-        CALL GET_MESH_NELEM(FFORMAT,NGEO,TYP_elem,NELEM,IERR)
-        CALL CHECK_CALL(IERR, 'inisel:GET_MESH_NELEM:QUADRANGLE')
+        TYP_ELEM = QUADRANGLE_ELT_TYPE
+        CALL GET_MESH_NELEM(FFORMAT,NGEO,TYP_ELEM,NELEM,IERR)
+        CALL CHECK_CALL(IERR, 'INISEL:GET_MESH_NELEM:QUADRANGLE')
         NDP = 4
         IF(NELEM.EQ.0) THEN
           WRITE(LU,*) 'NO 2D ELEMENTS IN A 2D MESH'
           CALL PLANTE(1)
         ENDIF
       ENDIF
-      typ_bnd_elem = POINT_BND_ELT_TYPE
+      TYP_BND_ELEM = POINT_BND_ELT_TYPE
 
-      call get_mesh_npoin(fformat,ngeo,typ_elem,npoin,ierr)
-      call check_call(ierr, 'get_mesh_npoin:tria')
+      CALL GET_MESH_NPOIN(FFORMAT,NGEO,TYP_ELEM,NPOIN,IERR)
+      CALL CHECK_CALL(IERR, 'GET_MESH_NPOIN:TRIA')
 
-      call get_mesh_nptir(fformat,ngeo,nptir,ierr)
+      CALL GET_MESH_NPTIR(FFORMAT,NGEO,NPTIR,IERR)
 
       NPOIN1= NPOIN
 !
@@ -124,14 +124,14 @@
 !
       IF (FUSION) THEN
 !
-        CALL GET_MESH_NELEM(FFORMAT,NFO1,TYP_elem,ib(1),IERR)
-        CALL CHECK_CALL(IERR,'inisel:GET_MESH_NELEM:TRIANGLE')
+        CALL GET_MESH_NELEM(FFORMAT,NFO1,TYP_ELEM,IB(1),IERR)
+        CALL CHECK_CALL(IERR,'INISEL:GET_MESH_NELEM:TRIANGLE')
 
-        call get_mesh_npoin(fformat,nFO1,typ_elem,ib(2),ierr)
-        call check_call(ierr, 'get_mesh_npoin:tria')
+        CALL GET_MESH_NPOIN(FFORMAT,NFO1,TYP_ELEM,IB(2),IERR)
+        CALL CHECK_CALL(IERR, 'GET_MESH_NPOIN:TRIA')
 
-        call get_mesh_npoin_per_element(fformat,nfo1,typ_elem,
-     &                                  ib(3),ierr)
+        CALL GET_MESH_NPOIN_PER_ELEMENT(FFORMAT,NFO1,TYP_ELEM,
+     &                                  IB(3),IERR)
 !
         NELEM = NELEM + IB(1)
         NPOIN = NPOIN + IB(2)

@@ -26,7 +26,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      use declarations_stbtel, only: fformat, typ_bnd_elem
+      USE DECLARATIONS_STBTEL, ONLY: OUT_FORMAT, TYP_BND_ELEM
 !
       IMPLICIT NONE
 !
@@ -45,18 +45,18 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I, IERR
-      integer, allocatable :: ncolor(:)
+      INTEGER, ALLOCATABLE :: NCOLOR(:)
 
-      allocate(ncolor(nptfr))
-      do i=1,nptfr
-        ncolor(i) = i
-      enddo
+      ALLOCATE(NCOLOR(NPTFR))
+      DO I=1,NPTFR
+        NCOLOR(I) = I
+      ENDDO
 !
-      call set_bnd(fformat, nlim, typ_bnd_elem, nptfr, 1, nbor, nptfr,
-     &             lihbor, liubor, livbor, hbor, ubor, vbor, chbord,
-     &             lihbor, hbor, hbor, hbor, ncolor, ierr)
-      call check_call(ierr, 'writesellim:set_bnd')
+      CALL SET_BND(OUT_FORMAT, NLIM, TYP_BND_ELEM, NPTFR, 1, NBOR,
+     &             NPTFR, LIHBOR, LIUBOR, LIVBOR, HBOR, UBOR, VBOR,
+     &             CHBORD, LIHBOR, HBOR, HBOR, HBOR, NCOLOR, IERR)
+      CALL CHECK_CALL(IERR, 'WRITESELLIM:SET_BND')
 
-      deallocate(ncolor)
+      DEALLOCATE(NCOLOR)
 !
       END SUBROUTINE
