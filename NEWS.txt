@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+TELEMACC-2D/TELEMAC-3D: TPXO module: S1 constituent taken into account (for TPXO9)
+
 PYTHON3: New validation system now using Python instead of xml structure. For
 more information read the chapter "Validation" in the developer_guide
 
