@@ -12,6 +12,8 @@ PYTHON3: New post treatment module postel. All the documentation can be found
 in the notebooks to run them you jupyter notebooks and to lanuch the command
 "jupyter notebook $HOMETEL/notebooks/index.ipynb"
 
+WAQTEL: fix the bug for degradation law in 3D (WATER QUALITY PROCESS = 17)
+
 TELEMAC-3D: Coupling of TELEMAC-3D with GOTM (standard GOTM)
 
 GAIA : introduction of this new module, that aims at replacing both SISYPHE and SEDI3D.
