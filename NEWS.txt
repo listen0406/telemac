@@ -1,7 +1,9 @@
 Trunk
 ===========================
 
-TELEMACC-2D/TELEMAC-3D: TPXO module: S1 constituent taken into account (for TPXO9)
+TELEMAC-2D: New keyword COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED
+
+TELEMAC-2D/TELEMAC-3D: TPXO module: S1 constituent taken into account (for TPXO9)
 
 PYTHON3: New validation system now using Python instead of xml structure. For
 more information read the chapter "Validation" in the developer_guide
@@ -45,7 +47,6 @@ TOMAWAC : A new tests case has been added to test this new functionnality :
 TELEMAC3D : - The variables calculated by tomawac are taken into account for a real 3D coupling.
             - 3 new output graphic variables are avalaible US, VS, WS the thress components of stokes velocity.
 	    - One new keyword BOTTOM FRICTION DUE TO WAVES, it allows to take into account the momentum lost by waves due to bottom friction.
-
 
 TELEMAC-3D: add missing choices for output variables in telemac3d.dico
   - K: turbulent energy (J/kg),
