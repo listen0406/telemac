@@ -50,13 +50,7 @@ TELEMAC3D : - The variables calculated by tomawac are taken into account for a r
             - 3 new output graphic variables are avalaible US, VS, WS the thress components of stokes velocity.
 	    - One new keyword BOTTOM FRICTION DUE TO WAVES, it allows to take into account the momentum lost by waves due to bottom friction.
 
-TELEMAC-3D: add missing choices for output variables in telemac3d.dico
-  - K: turbulent energy (J/kg),
-  - E: dissipation (W/kg),
-  - D: turbulent viscosity (m2/s),
-  - A: drift along X (m),
-  - G: drift along Y (m),
-  - L: courant number,
+TELEMAC-3D: add one missing choice for output variables in telemac3d.dico
   - TAIR: air temperature (degree C).
 
 TELEMAC-3D: Deleted keywords
