@@ -49,38 +49,32 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:SISRES',
                             'fis_bosse_mixte-t2d.slf',
-                            eps=[])
-#                            eps=[1.e-6, 1.e-5, 1.e-6, 1.e-6, 1.e-8, 1.e-9, 1.e-5, 1.e-9, 1.e-8, 1.e-7, 1.e-7, 1.e-8, 1.e-9, 1.e-9, 1.e-9])
+                            eps=[1.e-6, 1.e-5, 1.e-6, 1.e-6, 1.e-8, 1.e-9, 1.e-5, 1.e-9, 1.e-8, 1.e-7, 1.e-7, 1.e-8, 1.e-9, 1.e-9, 1.e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:SISRES',
                             'fis_bosse_mixte-t2d.slf',
-                            eps=[])
-#                            eps=[1.e-6, 1.e-5, 1.e-6, 1.e-6, 1.e-8, 1.e-9, 1.e-5, 1.e-9, 1.e-8, 1.e-7, 1.e-7, 1.e-8, 1.e-9, 1.e-9, 1.e-9])
+                            eps=[1.e-6, 1.e-5, 1.e-6, 1.e-6, 1.e-8, 1.e-9, 1.e-5, 1.e-9, 1.e-8, 1.e-7, 1.e-7, 1.e-8, 1.e-9, 1.e-9, 1.e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:SISRES',
                             'vnv_2:SISRES',
-                            eps=[])
-#                            eps=[1.e-6, 1.e-5, 1.e-6, 1.e-6, 1.e-8, 1.e-9, 1.e-5, 1.e-9, 1.e-8, 1.e-7, 1.e-7, 1.e-8, 1.e-9, 1.e-9, 1.e-9])
+                            eps=[1.e-6, 1.e-5, 1.e-6, 1.e-6, 1.e-8, 1.e-9, 1.e-5, 1.e-9, 1.e-8, 1.e-7, 1.e-7, 1.e-8, 1.e-9, 1.e-9, 1.e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_bosse_mixte-t2d.slf',
-                            eps=[])
-#                            eps=[1.e-6, 1.e-5, 1.e-9, 1.e-9, 1.e-9, 1.e-7, 1.e-7, 1.e-9])
+                            eps=[1.e-6, 1.e-5, 1.e-6, 1.e-6, 1.e-8, 1.e-6, 1.e-6, 1.e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_bosse_mixte-t2d.slf',
-                            eps=[])
-#                            eps=[1.e-6, 1.e-4, 1.e-6, 1.e-6, 1.e-8, 1.e-6, 1.e-6, 1.e-7])
+                            eps=[1.e-6, 1.e-4, 1.e-6, 1.e-6, 1.e-8, 1.e-6, 1.e-6, 1.e-7])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[])
-#                            eps=[1.e-6, 1.e-5, 1.e-6, 1.e-6, 1.e-8, 1.e-6, 1.e-6, 1.e-7])
+                            eps=[1.e-6, 1.e-5, 1.e-6, 1.e-6, 1.e-8, 1.e-6, 1.e-6, 1.e-7])
 
 
     def _post(self):
