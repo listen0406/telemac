@@ -7063,7 +7063,8 @@ l''utilisation de traceurs actifs. Les choix possibles sont :
           (et du sediment si present) ;
 \item 4 : BETA donnes par l''utilisateur pour chaque traceur
           (et effets du sediment avec un beta predefini si present);
-\item 5 : fonction du sediment uniquement.
+\item 5 : fonction du sediment uniquement ;
+\item 6 : Jackett et al. 2006.
 \end{itemize}'
 AIDE1 =
 'Gives the type of the law of density used in the case of
@@ -7075,7 +7076,8 @@ active tracers. The possible choices are:
 \item 3: function of the temperature and salinity (and sediment if present),
 \item 4: user-defined BETA coefficients (and effect of the
          sediment with its own behaviour if present),
-\item 5: function of the sediment only.
+\item 5: function of the sediment only,
+\item 6: Jackett et al. 2006.
 \end{itemize}'
 /
 NOM = 'VALEURS DE REFERENCE DES TRACEURS'
