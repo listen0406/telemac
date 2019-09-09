@@ -2698,9 +2698,11 @@
       IF(INCLUS(COUPLING,'TOMAWACT3D').AND.NONHYD)THEN
 !
         WRITE(LU,190)
- 190    FORMAT(///,1X,'3D COUPLING WITH TOMAWAC IS ONLY POSSIBLE'
-     &               ,'WITH THE HYDROSTATIC HYPOTHESIS',/,1X,///)
-        CALL PLANTE(1)
+        WRITE(LU,191)
+ 190    FORMAT(///,1X,'3D COUPLING WITH TOMAWAC IS BASED ON'
+     &               , ' HYDROSTATIC HYPOTHESIS',/,1X,///)
+ 191    FORMAT(///,1X,'YOU ARE USING NON HYDROSTATIC HYPOTHESIS'
+     &            ,/,1X,///)
       ENDIF
 !
 !-----------------------------------------------------------------------
