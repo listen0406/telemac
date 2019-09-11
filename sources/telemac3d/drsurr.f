@@ -319,6 +319,9 @@
           ENDDO
         ENDIF
 !
+        CALL OS( 'X=CY    ', X=RHO , Y=DELTAR , C=RHO0 )
+        CALL OS( 'X=X+C   ', X=RHO , C=RHO0 )
+!
       ELSEIF(DENLAW.EQ.0.OR.DENLAW.EQ.5) THEN
 !
         CALL OS('X=0     ',X=DELTAR)
