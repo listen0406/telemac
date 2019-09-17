@@ -1,4 +1,4 @@
-Trunk
+Release V8P1R0 (xx/xx/xxxx)
 ===========================
 
 TELEMAC-3D: New density law: Jackett et al. (2006)

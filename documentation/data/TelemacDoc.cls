@@ -108,7 +108,7 @@
 %	DEFINE CODE NAMES
 %----------------------------------------------------------------------------------------
 
-\newcommand{\telmaversion}{trunk}
+\newcommand{\telmaversion}{v8p1}
 
 \newcommand{\telemacsystem}{{\scshape Telemac-Mascaret system}\xspace}
 \newcommand{\telemac}[1]{{\scshape Telemac-#1}\xspace}
