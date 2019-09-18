@@ -3,6 +3,14 @@ Release V8P0R3 (  /  /2019)
 
 Bug fixes
 ---------------------
+- Fix for TOMAWAC: wrong allocation of TOMAWAC variables in TELEMAC-3D
+- Fix for WAQTEL: degradation law with WAQTEL (#17) in 3D
+- Fix for SISYPHE: wrong writing results when coupling with T3D and the
+  GRAPHIC PRINTOUT PERIOD
+- Fix for WAQTEL: wrong formula for the linearised formula at the free
+  surface for ATMOSPHERE-WATER EXCHANGE MODEL = 1
+- Fix for TELEMAC-3D: wrong TKE computation with SA turbulence model
+- Fix for TOMAWAC: wrong derivative of z with time when coupling with TELEMAC
 - Fix for SISYPHE: fix the bug of Finite Volumes for SISYPHE in parallel
 - Fix for TELEMAC-3D: wrong test written for k-omega turbulence model
 
