@@ -73,7 +73,7 @@
      &             DUY, DVY, WACMAF, WACMAB, UNITMAB, TEXMAB,
      &             SDEPTH, SVC, SUC, PROINF, PHASMAB, NPTFR, NBOR, MESH,
      &             INDIM, IELM2, DT, ST1, WAC_FULL_RUN,
-     &             WAC_CPL_RUN, WAC_API_INIT
+     &             WAC_CPL_RUN, WAC_API_INIT, NIT
       USE INTERFACE_TOMAWAC, EX_CORMAR => CORMAR
 !
       USE DECLARATIONS_SPECIAL
