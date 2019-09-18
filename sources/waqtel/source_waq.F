@@ -296,8 +296,13 @@
         DO J = 1,NWAQ_DEGRA
           ITRAC = RANK_DEGRA(J)
           IF(LOITRAC(ITRAC).EQ.1) THEN
-            CALL OS('X=X+CY  ',X=TIMP%ADR(ITRAC)%P,
-     &        Y=HPROP,C=-2.3D0/COEF1TRAC(ITRAC)/3600.D0)
+            IF(DIMM.EQ.2)THEN
+              CALL OS('X=X+CY  ',X=TIMP%ADR(ITRAC)%P,
+     &             Y=HPROP,C=-2.3D0/COEF1TRAC(ITRAC)/3600.D0)
+            ELSEIF(DIMM.EQ.3)THEN
+              CALL OS('X=X+C   ',X=TIMP%ADR(ITRAC)%P,
+     &             C=2.3D0/COEF1TRAC(ITRAC)/3600.D0)
+            ENDIF
           ELSEIF(LOITRAC(ITRAC).GT.1) THEN
             WRITE(LU,21) LOITRAC(ITRAC),ITRAC
 21    FORMAT(1X,'LOITRAC ',I4,' FOR TRACER ',I4,' NOT YET PROGRAMMED')
