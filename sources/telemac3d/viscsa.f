@@ -68,7 +68,7 @@
         CHI=NU%R(I)/PROPNU2
         CHI3=CHI**3
         FV1=CHI3/(CHI3+CV13)
-        AK%R(I)=FV1**TIERS*NU%R(I)*STRAIN%R(I)/SQCMU
+        AK%R(I)=FV1**TIERS*NU%R(I)*SQRT(STRAIN%R(I))/SQCMU
         EP%R(I)=FV1**0.5D0*(SQCMU*AK%R(I))**2/(NU%R(I)+DNUVIH)
 !
         VISCVI%ADR(1)%P%R(I)=FV1*NU%R(I)+DNUVIH
