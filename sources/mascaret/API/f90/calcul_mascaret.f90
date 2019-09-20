@@ -113,7 +113,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
    integer :: phase_tracer
    real(DOUBLE)  :: DTImpression    ! pas de temps d'impression
    real(DOUBLE)  :: Temps           ! Temps courant
-   real(double)  :: Temps1          ! Temps suivant
+   real(DOUBLE)  :: Temps1          ! Temps suivant
    type(FICHIER_T) :: FichierResultat
    type(FICHIER_T) :: FichierResultat2
    type(FICHIER_T) :: FichierListing
@@ -170,6 +170,11 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
    type(ERREUR_T)           :: Erreur
    type(MODELE_MASCARET_T)  :: Modele
    type(ETAT_MASCARET_T)    :: Etat
+
+ ! Variables Courlis
+
+   real(DOUBLE)    , dimension(:), pointer :: varsed ! Courlis : profil evolution
+
 !
 ! Instructions
 !
@@ -349,6 +354,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                 Impression              , & ! Impression du planimetrage
                 FichierListing%Unite    , & ! Unite logique listing
                 Modele%FrottParoiVerticale , & ! Conservation du frottement sur les parois verticales
+                Modele%OptionCourlis    , & ! Activation Courlis
+                varsed                  , & ! Courlis : Profil Evolution
+                TempsInitial            , & ! Courlis
                 Erreur                  & ! Erreur
                                       )
 
@@ -423,6 +431,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
             Modele%CF2                  , & ! Strickler majeur
             Modele%PresenceZoneStockage , & ! Presence de zone de stockage
             Modele%LoiFrottement        , & ! Loi de frottement utilisee
+            Modele%OptionCourlis               , & ! Activation Courlis
+            varsed                      , & ! Courlis : profil evolution
+            TempsInitial                , & ! Courlis
             Erreur               )
       if (Erreur%Numero /= 0) then
         RetourErreur = Erreur%Numero

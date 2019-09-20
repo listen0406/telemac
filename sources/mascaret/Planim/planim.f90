@@ -16,21 +16,24 @@
 !   along with MASCARET.  If not, see <http://www.gnu.org/licenses/>
 !
 
-subroutine  PLANIM( &
-                    ! RESULTATS
-           ProfilPlan , & ! Profils planimetres
-                    ! DONNEES
-               Profil , & ! Caracteristiques des profils
-                   F1 , & ! Fonction Impulsion
-                    ! Parametres
-      DebProgressifLM , & ! Debordement progressif lit majeur
-      DebProgressifZS , & ! Debordement progressif zones de stockaage
-      ImpressionPlani , & ! Impression du planimetrage
-         UniteListing , & ! Unite logique listing
-  FrottParoiVerticale , & ! Conservation du frottement sur les parois verticales
-                          ! Code de retour
-               Erreur  & ! Erreur
-                      )
+subroutine  PLANIM         ( &
+! RESULTATS
+       ProfilPlan          , & ! Profils planimetres
+! DONNEES
+       Profil              , & ! Caracteristiques des profils
+       F1                  , & ! Fonction Impulsion
+! Parametres
+       DebProgressifLM     , & ! Debordement progressif lit majeur
+       DebProgressifZS     , & ! Debordement progressif zones de stockaage
+       ImpressionPlani     , & ! Impression du planimetrage
+       UniteListing        , & ! Unite logique listing
+       FrottParoiVerticale , & ! Conservation du frottement sur les parois verticales
+       OptionCourlis       , & ! Activation de Courlis
+       varsed              , & ! Courlis : profil evolution
+       TempsInitial        , & ! Courlis
+! Code de retour
+       Erreur                & ! Erreur
+                           )
 
 ! *********************************************************************
 ! PROGICIEL : MASCARET        A. LEBOSSE
@@ -77,23 +80,27 @@ subroutine  PLANIM( &
 !***********************************************************************
 
    !============================= Declarations ===========================
-   use M_PRECISION           ! Type DOUBLE
-   use M_PARAMETRE_C         ! Parametres de calcul
-   use M_MESSAGE_C           ! Liste des messages d'erreur
-   use M_CONSTANTES_CALCUL_C ! NOYAU_MASCARET
-   use M_PROFIL_T         ! Definition du type PROFIL_T
-   use M_PROFIL_PLAN_T    ! Definition du type PROFIL_PLAN_T
-   use M_ERREUR_T         ! Definition du type ERREUR_T
-   use M_TRAITER_ERREUR_I ! Traitement des erreurs
-   use M_PAPY_I           ! Interface de sous-programme
-   use M_PLADEB_I         ! Interface de sous-programme
-   use M_PLANMA_I         ! Interface de sous-programme
+   use M_MY_CPT_PLANIM          ! Courlis planim counting
+   use M_SHARE_VAR, ONLY: Temps ! Courlis
+   use M_CSUR_I                 ! Courlis
+   use M_MY_GLOBAL_VAR_SED      ! Courlis
+   use M_PRECISION              ! Type DOUBLE
+   use M_PARAMETRE_C            ! Parametres de calcul
+   use M_MESSAGE_C              ! Liste des messages d'erreur
+   use M_CONSTANTES_CALCUL_C    ! NOYAU_MASCARET
+   use M_PROFIL_T               ! Definition du type PROFIL_T
+   use M_PROFIL_PLAN_T          ! Definition du type PROFIL_PLAN_T
+   use M_ERREUR_T               ! Definition du type ERREUR_T
+   use M_TRAITER_ERREUR_I       ! Traitement des erreurs
+   use M_PAPY_I                 ! Interface de sous-programme
+   use M_PLADEB_I               ! Interface de sous-programme
+   use M_PLANMA_I               ! Interface de sous-programme
 
    !.. Implicit Declarations ..
    implicit none
 
    !.. Formal Arguments ..
-   type (PROFIL_PLAN_T)               , intent(  out) :: ProfilPlan
+   type (PROFIL_PLAN_T)               , intent(inout) :: ProfilPlan
    type (PROFIL_T)     , dimension(:) , intent(inout) :: Profil
    logical                            , intent(in   ) :: DebProgressifLM
    logical                            , intent(in   ) :: DebProgressifZS
@@ -135,6 +142,27 @@ subroutine  PLANIM( &
    ! character(132) :: arbredappel_old
    real(DOUBLE) :: cote
 
+   ! Courlis
+   real(DOUBLE) , intent(in   ) :: TempsInitial
+   real(DOUBLE) :: Hthres ! PU2017: Hauteur seuil pour nouveau critere de planimetrage
+   real(DOUBLE) :: Hp     ! PU2017: Tirant d'eau pour chaque cote de planimetrage
+   real(DOUBLE) :: Smtp   ! PU2017: Surface mouillee pour chaque cote de planimetrage
+   real(DOUBLE) :: Pmc, Pm0    ! PU2017: Perimetre mouille cumul
+   real(DOUBLE) :: Z0, Z1, Zp ! PU2017: Cote de planimetrage temporaire
+   !real(DOUBLE) :: Zold   ! PU2017: Cote du point bas a l'iteration precedente
+   real(DOUBLE) :: XG, XD ! PU2017: Abscisse rive gauche, rive droite d'un chenal
+   real(DOUBLE) :: XG0, XD0 ! PU2017: Abscisse rive gauche, rive droite d'un chenal
+   integer :: N, Nmin, Nmax, Nold ! PU2017: Indices pour recherche dichotomique
+   integer :: Ncpt
+   !integer      :: dz     ! PU2017: Signe de la pente pour chaque profil transverse
+   real(DOUBLE), dimension(:), allocatable :: DZP  ! PU2017: Tableau pas de planimetrage
+   integer :: ok = 0
+   type(ERREUR_T) :: Erreur1  ! PU2017: Type erreur (utile pour CSUR)
+   ! variable sedimentaire
+   real(DOUBLE)    , dimension(:), pointer :: varsed
+   logical, intent(in  ) :: OptionCourlis
+   logical :: condition_courlis
+
    !.. External Calls ..
    !.. Intrinsic Functions ..
    intrinsic DABS, DMIN1
@@ -156,6 +184,10 @@ subroutine  PLANIM( &
    !----------------------------------------
    nb_pas = Profil(1)%NbPas
 
+   ! Courlis
+   Allocate(DZP(size(Profil)),STAT=retour)  ! PU2017: Allocation d'un tableau pour pas de planimetrage (utile pour CSUR)
+
+   if(temps.EQ.TempsInitial)then
    if(.not.associated(ProfilPlan%B1)) allocate( ProfilPlan%B1(size( Profil ),nb_pas) , STAT = retour )
    if( retour /= 0 ) then
       Erreur%Numero = 5
@@ -245,10 +277,26 @@ subroutine  PLANIM( &
       call TRAITER_ERREUR( Erreur , 'F1' )
       return
    end if
+ endif
 
    ! PLANIMETRAGE
    ! ------------
    Boucle_profil : do iprof = 1 , size( Profil )
+
+      ! Courlis
+      Pmc = 0.D0  ! PU2017: Initialisation Perimetre mouille cumule
+
+      !Zold = Profil(iprof)%ZRef
+
+      if(optionCourlis) then
+        ! critere de varation sedimentaire
+        Hthres = fracH*(myZsl(iprof)-Profil(iprof)%ZRef)
+        condition_courlis = abs(varsed(iprof)) > Hthres
+      else
+        condition_courlis = .false.
+      endif
+
+
       nb_point = size( Profil(iprof)%X )
       pas      = Profil(iprof)%Pas
       nb_pas   = Profil(iprof)%NbPas
@@ -256,253 +304,307 @@ subroutine  PLANIM( &
       abs_abs  = Profil(iprof)%AbsAbs
       abs_rel  = Profil(iprof)%AbsRel
 
-      !----------------------------------------------------------
-      ! Allocation des tableaux temporaires DXP et DYP a nb_point
-      !----------------------------------------------------------
-      allocate( DXP(nb_point) , STAT = retour )
-      if( retour /= 0 ) then
-         Erreur%Numero = 5
-         Erreur%ft   = err_5
-         Erreur%ft_c = err_5c
-         call TRAITER_ERREUR( Erreur , 'DXP' )
-         return
-      end if
+      if ( Temps .EQ. TempsInitial .OR. abs(varsed(iprof)) > Hthres ) then
 
-      allocate( DYP(nb_point) , STAT = retour )
-      if( retour /= 0 ) then
-         Erreur%Numero = 5
-         Erreur%ft   = err_5
-         Erreur%ft_c = err_5c
-         call TRAITER_ERREUR( Erreur , 'DYP' )
-         return
-      end if
+        my_cpt_planim = my_cpt_planim + 1  ! PU2017: Incrementation de la variable globale pour compter le nombre d'etapes de planimetrage
 
-      !--------------------------------
-      ! Affectation tableaux DXP et DYP
-      !--------------------------------
-      DXP(:) = Profil(iprof)%X(:)
-      DYP(:) = Profil(iprof)%Y(:)
 
-      !----------------------------------------
-      ! Affectation tableaux lim_min et lim_maj
-      !----------------------------------------
-      lim_min(:) = Profil(iprof)%LimiteMin(:)
-      lim_maj(:) = Profil(iprof)%LimiteMaj(:)
+        !----------------------------------------------------------
+        ! Allocation des tableaux temporaires DXP et DYP a nb_point
+        !----------------------------------------------------------
+        allocate( DXP(nb_point) , STAT = retour )
+        if( retour /= 0 ) then
+           Erreur%Numero = 5
+           Erreur%ft   = err_5
+           Erreur%ft_c = err_5c
+           call TRAITER_ERREUR( Erreur , 'DXP' )
+           return
+        end if
 
-      ! CAS DU LIT MAJEUR
-      !------------------
-      if( lim_min(1) == 0 .or. lim_min(2) == 0 ) then
-         Erreur%Numero = 202
-         Erreur%ft     = err_202
-         Erreur%ft_c   = err_202c
-         call TRAITER_ERREUR( Erreur , 'MINEUR' , iprof )
-         return
-      end if
+        allocate( DYP(nb_point) , STAT = retour )
+        if( retour /= 0 ) then
+           Erreur%Numero = 5
+           Erreur%ft   = err_5
+           Erreur%ft_c = err_5c
+           call TRAITER_ERREUR( Erreur , 'DYP' )
+           return
+        end if
 
-      if( DebProgressifLM ) then
-         call PLADEB           ( &
-         S2_sous_cote_debord   , &
-         lim_min               , &
-         lim_maj               , &
-         iprof                 , &
-         DXP                   , &
-         DYP                   , &
-         FrottParoiVerticale   , &
-         ImpressionPlani       , &
-         UniteListing          , &
-         Erreur                  &
-                          )
+        !--------------------------------
+        ! Affectation tableaux DXP et DYP
+        !--------------------------------
+        DXP(:) = Profil(iprof)%X(:)
+        DYP(:) = Profil(iprof)%Y(:)
 
-         if( Erreur%Numero /= 0 ) then
-            return
-         end if
-      end if
+        !----------------------------------------
+        ! Affectation tableaux lim_min et lim_maj
+        !----------------------------------------
+        lim_min(:) = Profil(iprof)%LimiteMin(:)
+        lim_maj(:) = Profil(iprof)%LimiteMaj(:)
 
-      ! CAS DES ZONES DE STOCKAGE
-      !--------------------------
-      if( lim_maj(1) == 0 .or. lim_maj(2) == 0 ) then
-         Erreur%Numero = 202
-         Erreur%ft   = err_202
-         Erreur%ft_c = err_202c
-         call TRAITER_ERREUR( Erreur , 'MAJEUR' , iprof )
-         return
-      end if
+        ! CAS DU LIT MAJEUR
+        !------------------
+        if( lim_min(1) == 0 .or. lim_min(2) == 0 ) then
+           Erreur%Numero = 202
+           Erreur%ft     = err_202
+           Erreur%ft_c   = err_202c
+           call TRAITER_ERREUR( Erreur , 'MINEUR' , iprof )
+           return
+        end if
 
-      if( DebProgressifZS ) then
-         tableau_temp(1) = 1
-         tableau_temp(2) = nb_point
+        if( DebProgressifLM ) then
+           call PLADEB           ( &
+           S2_sous_cote_debord   , &
+           lim_min               , &
+           lim_maj               , &
+           iprof                 , &
+           DXP                   , &
+           DYP                   , &
+           FrottParoiVerticale   , &
+           ImpressionPlani       , &
+           UniteListing          , &
+           Erreur                  &
+                            )
 
-         call PLADEB           ( &
-         SS_sous_cote_debord   , &
-         lim_maj               , &
-         tableau_temp          , &
-         iprof                 , &
-         DXP                   , &
-         DYP                   , &
-         FrottParoiVerticale   , &
-         ImpressionPlani       , &
-         UniteListing          , &
-         Erreur                  &
-                          )
+           if( Erreur%Numero /= 0 ) then
+              return
+           end if
+        end if
 
-         if( Erreur%Numero /= 0 ) then
-            return
-         end if
-      end if
+        ! CAS DES ZONES DE STOCKAGE
+        !--------------------------
+        if( lim_maj(1) == 0 .or. lim_maj(2) == 0 ) then
+           Erreur%Numero = 202
+           Erreur%ft   = err_202
+           Erreur%ft_c = err_202c
+           call TRAITER_ERREUR( Erreur , 'MAJEUR' , iprof )
+           return
+        end if
 
-      ! RECHERCHE ET DEFINITION DU POINT BAS DU PROFIL
-      DZREF = DYP(1)
-      do ipoint = 2 , nb_point
-         DZREF = DMIN1( DZREF , DYP(ipoint) )
-      end do
+        if( DebProgressifZS ) then
+           tableau_temp(1) = 1
+           tableau_temp(2) = nb_point
 
-      Profil(iprof)%Zref = DZREF
+           call PLADEB           ( &
+           SS_sous_cote_debord   , &
+           lim_maj               , &
+           tableau_temp          , &
+           iprof                 , &
+           DXP                   , &
+           DYP                   , &
+           FrottParoiVerticale   , &
+           ImpressionPlani       , &
+           UniteListing          , &
+           Erreur                  &
+                            )
 
-      ! RECHERCHE DU POINT BAS EN LIT MAJEUR GAUCHE
-      zref_LM(1) = INFINI
-      do ipoint = lim_maj(1), lim_min(1) - 1
-         if( DYP(ipoint) <= zref_LM(1) ) then
-            zref_LM(1) = DYP(ipoint)
-         end if
-      end do
+           if( Erreur%Numero /= 0 ) then
+              return
+           end if
+        end if
 
-      ! RECHERCHE DU POINT BAS EN LIT MAJEUR DROIT
-      zref_LM(2) = INFINI
-      do ipoint = lim_min(2) + 1 , lim_maj(2)
-         if( DYP(ipoint) <= zref_LM(2) ) then
-            zref_LM(2) = DYP(ipoint)
-         end if
-      end do
+        ! RECHERCHE ET DEFINITION DU POINT BAS DU PROFIL
+        DZREF = DYP(1)
+        do ipoint = 2 , nb_point
+           DZREF = DMIN1( DZREF , DYP(ipoint) )
+        end do
 
-      ! RECHERCHE DU POINT BAS EN ZONE DE STOCKAGE GAUCHE
-      zref_ZS(1) = INFINI
-      do ipoint = 2 , lim_maj(1) - 1
-         if (DYP(ipoint) <= zref_ZS(1)) then
-            zref_ZS(1) = DYP(ipoint)
-         end if
-      end do
+        Profil(iprof)%Zref = DZREF
 
-      ! RECHERCHE DU POINT BAS EN ZONE DE STOCKAGE DROITE
-      zref_ZS(2) = INFINI
-      do ipoint = lim_maj(2) + 1, nb_point - 1
-         if( DYP(ipoint) <= zref_ZS(2) ) then
-            zref_ZS(2) = DYP(ipoint)
-         end if
-      end do
+        ! RECHERCHE DU POINT BAS EN LIT MAJEUR GAUCHE
+        zref_LM(1) = INFINI
+        do ipoint = lim_maj(1), lim_min(1) - 1
+           if( DYP(ipoint) <= zref_LM(1) ) then
+              zref_LM(1) = DYP(ipoint)
+           end if
+        end do
 
-      ! CALCUL DE LA LARGEUR AU MIROIR, DU PERIMETRE MOUILLE ET DE LA SECTION
-      ! MOUILLEE DU LIT ACTIF
-      ! ---------------------------------------------------------------------
-      Boucle_pas : do ipas = 1 , nb_pas
-         cote = DZREF + ( ipas - 1 ) * pas
-         if( ipas == 1 ) then
-            cote = DZREF + pas * EPS5
-         end if
-         do irive = 1 , 2
-            if( DABS( cote - zref_LM(irive) ) < EPS2 ) then
-               cote = zref_LM(irive) + pas * EPS5
-            end if
-            if( DABS( cote - zref_ZS(irive) ) < EPS2 ) then
-               cote = zref_ZS(irive) + pas * EPS5
-            end if
-         end do
+        ! RECHERCHE DU POINT BAS EN LIT MAJEUR DROIT
+        zref_LM(2) = INFINI
+        do ipoint = lim_min(2) + 1 , lim_maj(2)
+           if( DYP(ipoint) <= zref_LM(2) ) then
+              zref_LM(2) = DYP(ipoint)
+           end if
+        end do
 
-         call PAPY                         ( &
-         DB1(ipas), DB2(ipas), DBS(ipas)   , &
-         DP1(ipas), DP2(ipas)              , &
-         DS1(ipas), DS2(ipas)              , &
-         DSS(ipas), DS2G(ipas)             , &
-         iprof                             , &
-         cote                              , &
-         lim_min, lim_maj                  , &
-         DXP                               , &
-         DYP                               , &
-         S2_sous_cote_debord               , &
-         SS_sous_cote_debord               , &
-         DebProgressifLM                   , &
-         DebProgressifZS                   , &
-         FrottParoiVerticale               , &
-         ImpressionPlani                   , &
-         UniteListing                      , &
-         Erreur                              &
-                                      )
+        ! RECHERCHE DU POINT BAS EN ZONE DE STOCKAGE GAUCHE
+        zref_ZS(1) = INFINI
+        do ipoint = 2 , lim_maj(1) - 1
+           if (DYP(ipoint) <= zref_ZS(1)) then
+              zref_ZS(1) = DYP(ipoint)
+           end if
+        end do
 
-         if( Erreur%Numero /= 0 ) then
-            return
-         end if
+        ! RECHERCHE DU POINT BAS EN ZONE DE STOCKAGE DROITE
+        zref_ZS(2) = INFINI
+        do ipoint = lim_maj(2) + 1, nb_point - 1
+           if( DYP(ipoint) <= zref_ZS(2) ) then
+              zref_ZS(2) = DYP(ipoint)
+           end if
+        end do
 
-         ! TEST SUR LES SECTIONS NEGATIVES ( PROBLEMES DE SAISIE DE DONNEES)
-         if( DS1(ipas) <= W0 ) then
-            Erreur%Numero = 205
-            Erreur%ft     = err_205
-            Erreur%ft_c   = err_205c
-            call TRAITER_ERREUR( Erreur , 'MINEUR' , iprof )
-            return
-         end if
+        ! CALCUL DE LA LARGEUR AU MIROIR, DU PERIMETRE MOUILLE ET DE LA SECTION
+        ! MOUILLEE DU LIT ACTIF
+        ! ---------------------------------------------------------------------
+        ok = 0
 
-         if( DS2(ipas) <= W0 ) then
-            Erreur%Numero = 205
-            Erreur%ft     = err_205
-            Erreur%ft_c   = err_205c
-            call TRAITER_ERREUR( Erreur , 'MAJEUR' , iprof )
-            return
-         end if
+        If ( (NiteSed < 1).OR.(Vsed(iprof) < 0.D0) ) Then
 
-         if( DSS(ipas) <= W0 ) then
-            Erreur%Numero = 205
-            Erreur%ft     = err_205
-            Erreur%ft_c   = err_205c
-            call TRAITER_ERREUR( Erreur , 'DE STOCKAGE' , iprof )
-            return
-         end if
+          ok = 1  ! PU2017: Test pour savoir si planim mis a jour
 
-         ! IMPRESSION DU PLANIMETRAGE
-         if( ImpressionPlani ) then
-            if( ipas == 1 ) then
-               if( iprof == 1 ) then
-                  write(UniteListing,'(''1'')')
-               end if
-               write (UniteListing,9500) iprof , nom_prof(1:12) , abs_rel , abs_abs , DZREF
-               write (UniteListing,9510)
-            end if
-            write (UniteListing,9520)                  &
-              cote, DB1(ipas), DB2(ipas),              &
-              DP1(ipas), DP2(ipas),                    &
-              DS1(ipas), DS2(ipas),DBS(ipas), DSS(ipas)
-         end if
-      end do Boucle_pas
 
-      ProfilPlan%B1(iprof,:)  = DB1(:)
-      ProfilPlan%B2(iprof,:)  = DB2(:)
-      ProfilPlan%BS(iprof,:)  = DBS(:)
-      ProfilPlan%P1(iprof,:)  = DP1(:)
-      ProfilPlan%P2(iprof,:)  = DP2(:)
-      ProfilPlan%S1(iprof,:)  = DS1(:)
-      ProfilPlan%S2(iprof,:)  = DS2(:)
-      ProfilPlan%SS(iprof,:)  = DSS(:)
-      ProfilPlan%S2G(iprof,:) = DS2G(:)
 
-      ! DE ALLOCATION DES TABLEAUX TEMPORAIRES
-      !---------------------------------------
-      deallocate( DXP, STAT = retour )
-      if( retour /= 0 ) then
-         Erreur%Numero = 6
-         Erreur%ft     = err_6
-         Erreur%ft_c   = err_6c
-         call TRAITER_ERREUR( Erreur , 'DXP' )
-         return
-      end if
+          Boucle_pas : do ipas = 1 , nb_pas
+             cote = DZREF + ( ipas - 1 ) * pas
+             if( ipas == 1 ) then
+                cote = DZREF + pas * EPS5
+             end if
+             do irive = 1 , 2
+                if( DABS( cote - zref_LM(irive) ) < EPS2 ) then
+                   cote = zref_LM(irive) + pas * EPS5
+                end if
+                if( DABS( cote - zref_ZS(irive) ) < EPS2 ) then
+                   cote = zref_ZS(irive) + pas * EPS5
+                end if
+             end do
 
-      deallocate(DYP, STAT = retour)
-      if( retour /= 0 ) then
-         Erreur%Numero = 6
-         Erreur%ft     = err_6
-         Erreur%ft_c   = err_6c
-         call TRAITER_ERREUR( Erreur , 'DYP' )
-         return
-      end if
+             call PAPY                         ( &
+             DB1(ipas), DB2(ipas), DBS(ipas)   , &
+             DP1(ipas), DP2(ipas)              , &
+             DS1(ipas), DS2(ipas)              , &
+             DSS(ipas), DS2G(ipas)             , &
+             iprof                             , &
+             cote                              , &
+             lim_min, lim_maj                  , &
+             DXP                               , &
+             DYP                               , &
+             S2_sous_cote_debord               , &
+             SS_sous_cote_debord               , &
+             DebProgressifLM                   , &
+             DebProgressifZS                   , &
+             FrottParoiVerticale               , &
+             ImpressionPlani                   , &
+             UniteListing                      , &
+             Erreur                              &
+                                          )
+
+             if( Erreur%Numero /= 0 ) then
+                return
+             end if
+
+             ! TEST SUR LES SECTIONS NEGATIVES ( PROBLEMES DE SAISIE DE DONNEES)
+             if( DS1(ipas) <= W0 ) then
+                Erreur%Numero = 205
+                Erreur%ft     = err_205
+                Erreur%ft_c   = err_205c
+                call TRAITER_ERREUR( Erreur , 'MINEUR' , iprof )
+                return
+             end if
+
+             if( DS2(ipas) <= W0 ) then
+                Erreur%Numero = 205
+                Erreur%ft     = err_205
+                Erreur%ft_c   = err_205c
+                call TRAITER_ERREUR( Erreur , 'MAJEUR' , iprof )
+                return
+             end if
+
+             if( DSS(ipas) <= W0 ) then
+                Erreur%Numero = 205
+                Erreur%ft     = err_205
+                Erreur%ft_c   = err_205c
+                call TRAITER_ERREUR( Erreur , 'DE STOCKAGE' , iprof )
+                return
+             end if
+
+             ! IMPRESSION DU PLANIMETRAGE
+             if( ImpressionPlani ) then
+                if( ipas == 1 ) then
+                   if( iprof == 1 ) then
+                      write(UniteListing,'(''1'')')
+                   end if
+                   write (UniteListing,9500) iprof , nom_prof(1:12) , abs_rel , abs_abs , DZREF
+                   write (UniteListing,9510)
+                end if
+                write (UniteListing,9520)                  &
+                  cote, DB1(ipas), DB2(ipas),              &
+                  DP1(ipas), DP2(ipas),                    &
+                  DS1(ipas), DS2(ipas),DBS(ipas), DSS(ipas)
+             end if
+          end do Boucle_pas
+
+          ProfilPlan%B2(iprof,:)  = DB2(:)
+          ProfilPlan%BS(iprof,:)  = DBS(:)
+          ProfilPlan%P2(iprof,:)  = DP2(:)
+          ProfilPlan%S2(iprof,:)  = DS2(:)
+          ProfilPlan%SS(iprof,:)  = DSS(:)
+          ProfilPlan%S2G(iprof,:) = DS2G(:)
+
+        Else If ( (Vsed(iprof) > 0.D0).AND.(NiteSed > 0) ) Then  ! PU2017: Planim pour cas Depot
+
+          ok = 1  ! PU2017: Test pour savoir si planim mis a jour
+          DZP(iprof) = pas
+
+          do ipas = 1,nb_pas
+
+            Hp         = Hsed(iprof) + (ipas-1) * pas
+            Smtp       = CSUR ( iprof, Hp, DZP, ProfilPlan%S1, nb_pas, Erreur1 )
+
+            ! Largeur au miroir
+            DB1(ipas) = 2.0D0*(Smtp-ProfilPlan%S1(iprof,ipas))/Hsed(iprof) - ProfilPlan%B1(iprof,ipas)
+
+            ! Surface mouillee
+            DS1(ipas) = Smtp - Vsed(iprof)
+            ! MS2018 adptation par rapport à PU2017
+            ! probleme Vsed > Smtp
+            if (DS1(ipas).LT.1E-6) DS1(ipas) = 0.0
+            ! fin MS2018
+
+            ! Perimetre mouille
+            If (ipas.eq.1) then  ! Test si premier pas de planim
+              Pmc = DB1(ipas)
+              Pm0 = CSUR ( iprof, Hp, DZP, ProfilPlan%P1, nb_pas, Erreur1 )
+            Else
+              Pmc = CSUR ( iprof, Hp, DZP, ProfilPlan%P1, nb_pas, Erreur1 )
+              Pmc = Pmc - Pm0 + DB1(1)
+            Endif  ! Fin test si Premier pas de planim
+
+            DP1(ipas) = Pmc
+
+          End do ! Fin Boucle sur pas de planim
+
+        Endif  ! Fin Test sur my_cpt_planim
+
+        If (ok.eq.1) Then  ! PU2017: Si planim mis a jour alors attribution des variables
+          ProfilPlan%B1(iprof,:)  = DB1(:)
+          ProfilPlan%P1(iprof,:)  = DP1(:)
+          ProfilPlan%S1(iprof,:)  = DS1(:)
+        Endif
+
+
+        ! DE ALLOCATION DES TABLEAUX TEMPORAIRES
+        !---------------------------------------
+        deallocate( DXP, STAT = retour )
+        if( retour /= 0 ) then
+           Erreur%Numero = 6
+           Erreur%ft     = err_6
+           Erreur%ft_c   = err_6c
+           call TRAITER_ERREUR( Erreur , 'DXP' )
+           return
+        end if
+
+        deallocate(DYP, STAT = retour)
+        if( retour /= 0 ) then
+           Erreur%Numero = 6
+           Erreur%ft     = err_6
+           Erreur%ft_c   = err_6c
+           call TRAITER_ERREUR( Erreur , 'DYP' )
+           return
+        end if
+
+   end if ! fin critere sedim
+
    end do Boucle_profil
-
    !
    ! Calcul des tableaux supplementaires pour la fonction impulsion
    !

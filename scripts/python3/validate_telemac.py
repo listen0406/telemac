@@ -27,6 +27,7 @@ from runcode import add_runcode_argument
 TAGS = ["telemac2d",
         "telemac3d",
         "mascaret",
+        "courlis",
         "sisyphe",
         "nestor",
         "tomawac",

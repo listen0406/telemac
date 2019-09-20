@@ -27,6 +27,7 @@ subroutine  PRETRAIT_INTERFACE                             ( &
   VersionCode, Noyau                                       , &
   FichierModele, FichierMotCle                             , &
   OptionCasier                                             , &
+  OptionCourlis, FichierMotCleCourlis, FichierDicoCourlis  , &
   OndeSubm                                                 , &
   CalculValidation, TypeValidation                         , &
   Regime, ModeleLit                                        , &
@@ -156,6 +157,9 @@ use Fox_dom                 ! parser XML Fortran
   type(FICHIER_T), intent(inout) :: FichierModele
   type(FICHIER_T), intent(inout) :: FichierMotCle
   logical        , intent(  out) :: OptionCasier
+  logical        , intent(  out) :: OptionCourlis
+  type(FICHIER_T), intent(  out) :: FichierMotCleCourlis
+  type(FICHIER_T), intent(  out) :: FichierDicoCourlis
   logical        , intent(  out) :: OndeSubm
   logical        , intent(  out) :: CalculValidation
   logical        , intent(  out) :: PerteChargeConfluent
@@ -519,6 +523,38 @@ use Fox_dom                 ! parser XML Fortran
      return
   endif
   call extractDataContent(champ2,OptionCasier)
+
+! MS2018
+! Courlis coupling (implies a MASCARET-COURLIS coupling)
+! ------------------------------------------------------
+
+  champ2 => item(getElementsByTagname(champ1, "optionCourlis"), 0)
+  if(associated(champ2).eqv..false.) then
+     OptionCourlis = .false.
+  else
+    call extractDataContent(champ2,OptionCourlis)
+  endif
+
+  ! Reading courlis argument only of
+  if(OptionCourlis) then
+    champ2 => item(getElementsByTagname(champ1, "fichierMotCleCourlis"), 0)
+    if(associated(champ2).eqv..false.) then
+        print*,"Parse error => fichierMotCleCourlis"
+        call xerror(Erreur)
+        return
+    endif
+    FichierMotCleCourlis%Nom  = getTextContent(champ2)
+
+    champ2 => item(getElementsByTagname(champ1, "dictionaireCourlis"), 0)
+    if(associated(champ2).eqv..false.) then
+        print*,"Parse error => dictionaireCourlis"
+        call xerror(Erreur)
+        return
+    endif
+    FichierDicoCourlis%Nom  = getTextContent(champ2)
+  endif
+
+! Fin MS2018
 
 ! Perte de charge automatique due aux confluents
 ! ----------------------------------------------

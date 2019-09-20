@@ -85,6 +85,7 @@ Type MODELE_MASCARET_T
     logical                                    :: PerteChargeConfluent
     logical                                    :: OptionCasier
     logical                                    :: OptionTracer
+    logical                                    :: OptionCourlis
     logical, dimension(NB_TOT_VAR)             :: VarSto
     logical, dimension(NB_TOT_VAR)             :: VarCalc
     logical                                    :: ImpressionCalcul
