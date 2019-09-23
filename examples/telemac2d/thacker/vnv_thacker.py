@@ -193,6 +193,7 @@ class VnvStudy(AbstractVnvStudy):
                 filled_contours=True,
                 bathy_contours=True)
 
+
             vnv_plot2d(\
                 'WATER DEPTH',
                 nerd_res,
@@ -211,25 +212,26 @@ class VnvStudy(AbstractVnvStudy):
                 mask_tidal_flats=True,
                 bathy_contours=True)
 
-            # Plot velocity at different times.
-            vnv_plot2d(\
-                'VELOCITY',
-                nerd_res,
-                record=record,
-                fig_size=(6, 5),
-                fig_name="img/t2d_thacker_nerd_seq_vel_firstobs{}".format(record),
-                var_factor=1./U0,
-                cbar_label='|U|/U0',
-                xlim=xlim, ylim=ylim,
-                vmin=0.75, vmax=1.25, nv=11,
-                x_factor=1./A, y_factor=1./A,
-                x_label='x/a', y_label='y/a',
-                fig_title=time_label,
-                contours=True,
-                filled_contours=True,
-                vectors=True,
-                vectors_scale=20,
-                bathy_contours=True)
+            if idx > 0:
+                # Plot velocity at different times.
+                vnv_plot2d(\
+                    'VELOCITY',
+                    nerd_res,
+                    record=record,
+                    fig_size=(6, 5),
+                    fig_name="img/t2d_thacker_nerd_seq_vel_firstobs{}".format(record),
+                    var_factor=1./U0,
+                    cbar_label='|U|/U0',
+                    xlim=xlim, ylim=ylim,
+                    vmin=0.75, vmax=1.25, nv=11,
+                    x_factor=1./A, y_factor=1./A,
+                    x_label='x/a', y_label='y/a',
+                    fig_title=time_label,
+                    contours=True,
+                    filled_contours=True,
+                    vectors=True,
+                    vectors_scale=20,
+                    bathy_contours=True)
 
         #======================================================================
         # COMPARISON OF NUMERICAL SCHEMES:
