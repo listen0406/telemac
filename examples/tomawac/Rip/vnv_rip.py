@@ -55,19 +55,18 @@ class VnvStudy(AbstractVnvStudy):
         # T3D Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[])
-#                            eps=[0.005,0.11,0.022,0.003,5e-6,0.008,0.0007,0.0005])
+                            eps=[0.005,0.11,0.022,0.006,5e-6,0.011,0.0007,0.0005])
 
-        # WAC Comparison between sequential and parallel run.
+        # WAC Comparison with a reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'fom_rip.slf',
-                            eps=[])
+                            eps=[0.006,3,1e-11,0.003,0.02,0.02,2e-5,1e-5,0.1,0.6])
 #                            eps=[0.006,3,1e-11,0.003,0.02,0.02,2e-5,1e-5,0.1,0.6])
 
         # WAC Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_4:WACRES',
-                            eps=[])
+                            eps=[0.007,12,1e-11,0.005,0.04,0.02,4e-5,2e-5,0.2,1.2])
 #                            eps=[0.006,4,1e-11,0.005,0.022,0.02,4e-5,2e-5,0.1,0.8])
 
 
