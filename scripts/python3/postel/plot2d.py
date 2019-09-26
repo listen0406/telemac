@@ -352,7 +352,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
 
         cbar = fig.colorbar(img, ax=axe, cax=cbar_axe, ticks=cbar_ticks)
         cbar.set_label(data_name)
-       
+
     # Set frame default limits
     xlim, ylim = set_frame_limits(mesh)
     axe.set_xlim(xlim[0], xlim[1])
@@ -361,6 +361,8 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
     # Adding labels
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
+
+    return img
 
 def plot2d_scalar_contour(fig, axe, mesh, data,\
         x_label='', y_label='', data_name='data',\
@@ -405,19 +407,19 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
             if levels is not None:
                 img = axe.tricontour(mesh, data, levels, cmap=cmap, **kwargs)
             else:
-                img = axe.tricontour(mesh, data, cmap=cmap, **kwargs) 
+                img = axe.tricontour(mesh, data, cmap=cmap, **kwargs)
         else:
             if levels is not None:
                 img = axe.tricontour(mesh, data, levels, colors=colors, **kwargs)
             else:
-                img = axe.tricontour(mesh, data, colors=colors, **kwargs) 
+                img = axe.tricontour(mesh, data, colors=colors, **kwargs)
     elif isinstance(mesh, tuple):
         x, y = mesh
         if colors is None:
             if levels is not None:
                 img = axe.contour(x, y, data, levels, cmap=cmap, **kwargs)
             else:
-                img = axe.contour(x, y, data, cmap=cmap, **kwargs) 
+                img = axe.contour(x, y, data, cmap=cmap, **kwargs)
         else:
             if levels is not None:
                 img = axe.contour(x, y, data, levels, colors=colors, **kwargs)
