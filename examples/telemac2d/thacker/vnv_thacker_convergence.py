@@ -85,7 +85,7 @@ class VnvStudy(AbstractVnvStudy):
                 # add run i
                 cas.set('GEOMETRY FILE', output_file+".slf")
                 cas.set('BOUNDARY CONDITIONS FILE', output_file+".cli")
-                cas.set('RESULTS FILE', "r2d-thacker_ {}.slf".format(i+1))
+                cas.set('RESULTS FILE', "r2d-thacker_{}.slf".format(i+1))
                 cas.set('TREATMENT OF THE LINEAR SYSTEM',\
                     self.treatment_of_the_linear_system)
 
