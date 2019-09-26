@@ -20,7 +20,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 0
+        self.rank = 1
         self.tags = ['telemac2d', 'waqtel', 'khione']
 
     def _pre(self):
@@ -57,16 +57,15 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_longflume.slf',
-                            eps=[1.E-1])
+                            eps=[1.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
                             'f2d_longflume.slf',
-                            eps=[1.E-1])
+                            eps=[1.E-3])
 
         # Comparison between serial and parallel run.
         self.check_epsilons('vnv_2:T2DRES',
@@ -82,7 +81,7 @@ class VnvStudy(AbstractVnvStudy):
         from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
             vnv_plot1d_history, vnv_plot1d_polylines
 
-        geo = TelemacFile(self.get_study_file('vnv_1:T2DGEO'))
+        geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
         res_vnv_1 = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
         res_vnv_2 = TelemacFile(self.get_study_file('vnv_2:T2DRES'))
         res_vnv_3 = TelemacFile(self.get_study_file('vnv_3:T2DRES'))
@@ -92,9 +91,12 @@ class VnvStudy(AbstractVnvStudy):
         #
         #Plotting mesh
         vnv_plot2d(\
-            '',
+            'BOTTOM',
             geo,
+            record=0,
             plot_mesh=True,
+            annotate_bnd=True,
+            filled_contours=False,
             fig_size=(14, 2.5),
             fig_name='img/mesh',
             x_label='$x$ $(m)$',
@@ -203,6 +205,12 @@ class VnvStudy(AbstractVnvStudy):
         #
         #TODO
 
+
+        # Closing files
+        del geo
+        del res_vnv_1
+        del res_vnv_2
+        del res_vnv_3
 
 def plot1d_history_TCg(res, points, xlim=None, fig_name=''):
     """

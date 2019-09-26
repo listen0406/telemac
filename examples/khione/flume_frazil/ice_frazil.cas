@@ -23,8 +23,8 @@
 /
  RAIN                 =   0.0
 /
- WIND XY-COMPONENTS   =   5.;3.
- RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 80.
+ WIND XY-COMPONENTS   =   0.;0.
+ RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PROPERTIES
