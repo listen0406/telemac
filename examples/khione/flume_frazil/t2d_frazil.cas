@@ -22,7 +22,7 @@
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------
 /
- VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,T*'
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,B,S,T*'
 /
  GRAPHIC PRINTOUT PERIOD          = 30
  LISTING PRINTOUT PERIOD          = 600

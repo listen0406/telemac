@@ -444,7 +444,7 @@ def vnv_plot1d_polylines(\
     or for multiple TelemacFile results
 
     @param var_name (str) name of the variable to plot
-    @param res (TelemacFile of list of TelemacFile) telemac result
+    @param res (TelemacFile or list of TelemacFile) telemac result
     @param legend_labels (str or list) label of each result *
     @param fig_size (list) figure size
     @param ref_name (str) name of the reference variable (in first res)
