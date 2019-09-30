@@ -57,12 +57,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_longflume.slf',
-                            eps=[1.E-3])
+                            eps=[1.E-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
                             'f2d_longflume.slf',
-                            eps=[1.E-3])
+                            eps=[1.E-6])
 
         # Comparison between serial and parallel run.
         self.check_epsilons('vnv_2:T2DRES',
