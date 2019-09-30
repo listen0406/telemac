@@ -1,0 +1,160 @@
+\renewcommand{\labelitemi}{$\triangleright$}
+
+\chapter{Thermal budget on dry banks }
+%
+% - Purpose & Problem description:
+%     These first two parts give reader short details about the test case,
+%     the physical phenomena involved and specify how the numerical solution will be validated
+%
+\section{Purpose}
+This test case has been purposefully setup to demonstrate that \khione is capable of correctly exchanging heat with the atmosphere and decreasing water temperature as a result, even in the case where wetting and drying occurs.\newline
+
+A linear thermal budget formulation is used with an air temperature set to -10~[degC]. Water is running down a trapezoidal flume.\newline
+
+The model is driven by coupling three steering files. No Fortran file is required.
+
+~\newline
+\section{Model setup}
+    
+\subsection{Domain}
+The domain is a flume of trapezoidal shape, boxed within (0,0) and (400,40), its length being 400~[m] along the x-axis and its width being 40~[m] along the y-axis. The channel has a slope, set at 0~m.
+
+\begin{multicols}{2}[]
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.40]}{../img/bottom.png}
+    \end{center}
+    \caption{Domain bathymetry}
+    \label{fig:banks_bottom}
+\end{figure}
+
+\begin{figure}[H]
+    \noindent
+    \hfill
+    \includegraphicsmaybe{[scale=0.15]}{../img/w-section.png}
+    \label{fig:banks_section}
+\end{figure}
+
+\end{multicols}
+
+\subsection{Mesh}
+The mesh of the domain was created triangulation of a regular grid, wit ha resolution of about 2~m along the length of the domain and varying between 1~m and 2~m to capture the side slopes. The mesh has 9600 elements and 5025 vertices. (see Figure \ref{fig:banks_mesh}).
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.40]}{../img/mesh.png}
+    \end{center}
+    \caption{Domain mesh}
+    \label{fig:banks_mesh}
+\end{figure}
+
+\subsection{Boundary definitions}
+There are two solid boundaries and 2 open boundaries.\newline
+
+The solid boundaries are on either side of the length of the flume, where th bathymetry remains dry, considered as solid walls with perfect slip conditions (condition 2 2 2).
+The open boundaries are at (x=0) for the upstream and at (x=400) for the downstream of the flume. A constant discharge of 30.38~[m$^3$/s] is imposed at the upstream boundary. A constant water level is set at 1.6154~[m] at the downstream boundary.\newline
+
+In order to accommodate for the varying depth across the upstream and downstream boundaries, the velocity is set dependent with the square root of the water depth with the keyword \textit{VELOCITY PROFILES = 4;4}.\newline
+
+Water temperature is entering the domain at 1~$^\circ C$. Frazil concentration is set at 0~[SI]. At that temperature, frazil is unlikely to have time to grow along the length of the flume and is ignored in this test case.\newline
+
+\subsection{Coupling}
+The simulation calls on the thermal exchanges between the atmosphere and the water as computed within \khione. The simulation is, therefore, coupled with \khione. Additionally, because some of the properties of the water and tracer temperature are computed within \waqtel, the simulation is also coupled with \waqtel, although none of its processes are activated.
+\begin{itemize}
+    \item\textit{COUPLING WITH = 'WAQTEL;KHIONE'}
+    \item\textit{WATER QUALITY PROCESS = 1}, no processes activated within \waqtel
+    \item\textit{ICE PROCESSES = 2}, thermal budget process activated within \khione
+\end{itemize}
+One tracer is used to hold water temperature, although frazil is also activated with \textit{ICE PROCESSES = 2} and would appear if the air temperature was sufficiently cold.
+
+\subsection{Initial conditions}
+A first simulation is carried out for the hydrodynamics only to get to a steady state equilibrium. The steady state solution produces a little back water effect in the main channel, with a depth of 1.6154~[m] at the downstream boundary (level imposed) and a water depth of 1.57981~[m] at the upstream. The figure below (Figure  \ref{fig:banks_speed}) shows the steady state velocity magnitude and direction.\newline
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.55]}{../img/speed.png}
+    \end{center}
+    \caption{Domain mesh}
+    \label{fig:banks_speed}
+\end{figure}
+
+Water temperature is initially set at 1~$^\circ C$. Frazil concentration is set at 0~[SI].
+
+% - Physical parameters:
+%     This part details all the physical properties of the water, its 
+%     content and its physcial forcing.
+%
+\subsection{Physical parameters}
+%
+Physical properties are set through three steering file, for which \telemac2D is coupled with \waqtel and with \khione.
+
+In relation to \telemac2D (within the \telemac2D steering file), the tidal flats are activated through the keywords:
+\begin{itemize}
+\item\textit{TIDAL FLATS = YES}
+\item\textit{TREATMENT OF NEGATIVE DEPTHS = 2}
+\item\textit{OPTION FOR THE TREATMENT OF TIDAL FLATS = 1}
+\end{itemize}
+Together with the a conservative scheme for the tracers:
+\begin{itemize}
+    \item\textit{TYPE OF ADVECTION = 1;5;14}
+\end{itemize}
+Additionally, the friction law is chosen as Manning's n for comparison with the original solver written by Clarkson University, CRISSP-2D:
+\begin{itemize}
+    \item\textit{LAW OF BOTTOM FRICTION = 4}
+    \item\textit{FRICTION COEFFICIENT = 0.025}
+\end{itemize}
+
+In relation to \waqtel (within the \waqtel steering file), the linear thermal exchange model is chosen for simplicity: \textit{ATMOSPHERE-WATER EXCHANGE MODEL = 3}.
+
+In relation to \khione (within the \khione steering file), the air temperature is set: \textit{AIR TEMPERATURE = -10.0}.
+
+\subsection{Numerical parameters}
+Only two numerical parameters are essential to the simulation. These are defined in the \telemac2D steering file:
+\begin{itemize}
+\item\textit{TIME STEP = 2.}
+\item\textit{NUMBER OF TIME STEPS = 900}
+\end{itemize}
+The total duration of the simulation is, therefore, 30~minutes.
+
+~\newline
+\section{Model drivers}
+
+There are no other drivers than the imposed air temperature. The heat exchange model is set to 3, one of 3 options available within \khione: \textit{ATMOSPHERE-WATER EXCHANGE MODEL = 3}.
+
+~\newline
+\section{Results}
+The following figure (Figure \ref{fig:banks_temp}) shows a colour contoured map of the water temperature in the domain, over the 30 minute period simulated. On dry banks nothing happens, and where the flow speed is low (close to the dry banks), the temperature is decreasing rapidly.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/temperature.png}
+    \end{center}
+    \caption{Evolution of the water temperature}
+    \label{fig:banks_temp}
+\end{figure}
+
+This is as anticipated and will later on help with the formation of border ice.
+ 
+~\newline
+\section{Conclusions}
+
+Tidal flats are compatible with the heat exchanges between the water on the atmosphere. \telemac2D produces sensible results with the potential to grow borer ice near the dry banks.
+
+~\newline
+\section{Steering files}
+
+
+\subsection{\telemac2D}
+\lstinputlisting[language=TelemacCas]{../t2d_trapeze.cas}
+
+
+\subsection{\waqtel}
+\lstinputlisting[language=TelemacCas]{../waq_trapeze.cas}
+
+
+\subsection{\khione}
+\lstinputlisting[language=TelemacCas]{../ice_trapeze.cas}
+
+
+\renewcommand{\labelitemi}{\textbullet}

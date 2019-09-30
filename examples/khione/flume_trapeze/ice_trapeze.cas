@@ -1,0 +1,30 @@
+/----------------------------------------------------------------------
+/
+/ This case validates the interaction of the KHIONE component
+/   with wetting and drying processes, specifically the thermal budget
+/
+/ Steering file for the hydrodynamics: KHIONE
+/
+/----------------------------------------------------------------------
+/  FILES
+/----------------------------------------------------
+/
+ GEOMETRY FILE                = 'geo_trapeze.slf'
+ BOUNDARY CONDITIONS FILE     = 'geo_trapeze.cli'
+/
+/----------------------------------------------------------------------
+/  METEOROLOGY PARAMETERS ( ICE PROCESS = 2 )
+/----------------------------------------------------
+/
+/ AIR TEMPERATURE      = -10.0
+/
+/----------------------------------------------------------------------
+/  PHYSICAL PROPERTIES
+/----------------------------------------------------
+/
+ SOLAR CONSTANT = 0.
+ WATER-AIR HEAT EXCHANGE CONSTANT = -1000.
+ WATER-AIR HEAT EXCHANGE COEFFICIENT = 0.
+/
+/----------------------------------------------------------------------
+/

@@ -33,12 +33,10 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_frazil_ini.cas')
 
-
         # thermal model with fazil ice growth (serial)
         self.add_study('vnv_2',
                        'telemac2d',
                        't2d_frazil.cas')
-
 
         # thermal model with fazil ice growth (parallel)
         cas = TelemacCas('t2d_frazil.cas', get_dico('telemac2d'))
@@ -50,7 +48,6 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
-
 
 
     def _check_results(self):
@@ -128,6 +125,18 @@ class VnvStudy(AbstractVnvStudy):
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
             cbar_label='$C_g$ $(mg/L)$')
+
+        # Plotting temperature map
+        vnv_plot2d(\
+            'TEMPERATURE',
+            res_vnv_2,
+            record=-1,
+            filled_contours=True,
+            fig_size=(14, 2.5),
+            fig_name='img/T-2d_scalarmap',
+            x_label='$x$ $(m)$',
+            y_label='$y$ $(m)$',
+            cbar_label='$T$ $(^\circ C)$')
 
         #----------------------------------------------------------------------
         # Plotting difference between scal and parallel run
