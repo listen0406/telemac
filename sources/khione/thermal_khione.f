@@ -16,6 +16,11 @@
 !+        V7P2
 !+        Initial developments
 !
+!history  F. SOUILLE (EDF)
+!+        30/09/2019
+!+        V8P0
+!+        Added coefficients for full heat budget
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -51,6 +56,11 @@
 !+   11/11/2016
 !+   V7P2
 !+   Initial implementation
+!
+!history  F. SOUILLE (EDF)
+!+        30/09/2019
+!+        V8P01
+!+        Added coefficients for full heat budget
 !
 !reference
 !+

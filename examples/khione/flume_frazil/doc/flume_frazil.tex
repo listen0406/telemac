@@ -29,7 +29,7 @@ The mesh of the domain was created with a uniform density of about $0.35m$, resu
 \subsection{Initial conditions}
 
 A hydrodynamics steady state condition is established first separately to reach a constant and uniform water depth of $6.6265m$ and a constant and uniform discharge of $300m^3/s$.
-Water temperature is initially set at $0.05^\circ C$. Frazil concentration is set at $0 mg/L$. These values are also used for the upstream boundary condition.
+Water temperature is initially set at $0.05^\circ C$. Initial frazil volume fraction is set to $0$. These values are also used for the upstream boundary condition.
 
 \begin{figure}[H]
     \begin{center}
@@ -85,7 +85,7 @@ Air temperature is set to a constant during the simulation:
 In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$. Within the \waqtel steering file, water and air specific heat are set to $1002J.kg^{-1}.K^{-1}$ and $4180 J.kg^{-1}.K^{-1}$.
 
 Physical properties related to frazil growth rate are defined in the \khione steering file. Let us recall
-the expression of the frazil ice thermal growth source term i.e. $S_{GM}$:
+the expression of the frazil thermal growth source term i.e. $S_{GM}$:
 \begin{equation}
 S_{GM} = \dfrac{q a_0 N_f}{\rho_i L_i}
 \end{equation}
@@ -95,9 +95,9 @@ defined by:
 \begin{equation}
 q = \dfrac{\lambda N_u}{d_e} (T_f-T_w)
 \end{equation}
-with $N_u$ the Nusselt number, $d_e$ the thickness of frazil ice particules, $\lambda$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = \pi d_f d_e$ with $d_f$ the diameter of frazil ice granules. The number of particule per unit volume is defined by $N_f=C_g/V_0$ with $V_0=\pi d_e d_f^2/4$. Note that nucleation and secondary nucleation are not simulated in \khione. As a consequence, if initial frazil ice concetration is set to zero, no frazil ice will be produced no matter the supecooling.
-To emulate nucleation, frazil particule per unit volume is defined as $N_f=C^0_g/V_0$ if $C_g<C^0_g$, where
-$C^0_g$ is a parameter. By default $C^0_g$ is equal to $10^{-16}$. In this test case, $N_u$, $d_f$, $d_e$ and $C^0_g$ are defined as:
+with $N_u$ the Nusselt number, $d_e$ the thickness of frazil ice particules, $\lambda$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = \pi d_f d_e$ with $d_f$ the diameter of frazil ice granules. The number of particule per unit volume is defined by $N_f=C_f/V_0$ with $V_0=\pi d_e d_f^2/4$ and $C_f$ the volume fraction of frazil ice. Note that nucleation and secondary nucleation are not simulated in \khione. As a consequence, if initial frazil ice concetration is set to zero, no frazil ice will be produced no matter the supecooling.
+To emulate nucleation, frazil particule per unit volume is defined as $N_f=C^0_f/V_0$ if $C_f<C^0_f$, where
+$C^0_f$ is a parameter. By default $C^0_f$ is equal to $10^{-16}$. In this test case, $N_u$, $d_f$, $d_e$ and $C^0_f$ are defined as:
 \begin{itemize}
 	\item\textit{NUSSELT NUMBER = 4.}
 	\item\textit{REPRESENTATIVE FRAZIL CRYSTAL LENGTH = 2.0E-3}
@@ -109,8 +109,7 @@ $C^0_g$ is a parameter. By default $C^0_g$ is equal to $10^{-16}$. In this test 
 The time step is set to $2s$ and the number of timestep is set to $18000$ which leads to a simulation time of $24h$.
 
 \section{Results}
-The figures \ref{fig:growth_temp} and \ref{fig:growth_cg} show the temperature and the frazil concentration along the flulme at different times. Steady state is reached after only several hours of simulation. Note that the maximum supercooling observed in the channel depends on thermal growth parameters such as Nusselt number $N_u$, frazil representative cristal size ($d_f$, $d_e$) and initial frazil concentration in the flume $C^0_g$.
-
+The figures \ref{fig:growth_temp} and \ref{fig:growth_Cf} show the temperature and the frazil concentration along the flulme at different times. Steady state is reached after only several hours of simulation. Note that the maximum supercooling observed in the channel depends on thermal growth parameters such as Nusselt number $N_u$, frazil representative cristal size: $d_f$, $d_e$.
 \begin{figure}[H]
     \begin{center}
         \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_T.png}
@@ -121,13 +120,13 @@ The figures \ref{fig:growth_temp} and \ref{fig:growth_cg} show the temperature a
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_Cg.png}
+        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_Cf.png}
     \end{center}
     \caption{Water temperature and frazil growth along the flume}
-    \label{fig:growth_cg}
+    \label{fig:growth_Cf}
 \end{figure}
 
-On figures \ref{fig:2d_frazil} and \ref{fig:2d_temperature} the frazil concentration and temperature are plotted along the flume at final time. On figure \ref{fig:growth_cg_timeseries} the evolution of frazil and temperature against time is plotted for the point 
+On figures \ref{fig:2d_frazil} and \ref{fig:2d_temperature} the frazil concentration and temperature are plotted along the flume at final time. On figure \ref{fig:growth_Cf_timeseries} the evolution of frazil and temperature against time is plotted for the point 
 (x=8000, y=75) located near the end of the flume.
 
 \begin{figure}[H]
@@ -141,7 +140,7 @@ On figures \ref{fig:2d_frazil} and \ref{fig:2d_temperature} the frazil concentra
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=\textwidth]}{../img/Cg-2d_scalarmap.png}
+        \includegraphicsmaybe{[width=\textwidth]}{../img/Cf-2d_scalarmap.png}
     \end{center}
     \caption{Frazil ice concentration along the flume at final time}
     \label{fig:2d_frazil}
@@ -149,10 +148,10 @@ On figures \ref{fig:2d_frazil} and \ref{fig:2d_temperature} the frazil concentra
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/timeseries_TCg_at_xy=8000_75.png}
+        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/timeseries_TCf_at_xy=8000_75.png}
     \end{center}
     \caption{Water temperature and frazil growth against time at ($x=8000$, $y=75$)}
-    \label{fig:growth_cg_timeseries}
+    \label{fig:growth_Cf_timeseries}
 \end{figure}
 
 As the water temperature goes below 0$^\circ C$, the creation of frazil floes cools down the water temperature further to a super-cool temperature. In turn, further growth of frazil ice release latent heat, which heats up again water to a temperature just below 0$^\circ C$.

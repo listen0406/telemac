@@ -133,7 +133,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting frazil map
         vnv_plot2d(\
-            'FRAZIL (CONC)',
+            'FRAZIL',
             res_vnv_2,
             record=-1,
             filled_contours=True,
@@ -142,24 +142,24 @@ class VnvStudy(AbstractVnvStudy):
             plot_mesh=True,
             plot_only_dry_mesh=True,
             fig_size=(14, 2.5),
-            fig_name='img/Cg-2d_scalarmap',
+            fig_name='img/Cf-2d_scalarmap',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
-            cbar_label='$C_g$ $(mg/L)$')
+            cbar_label='$C_f$ (volume fraction)')
 
         #----------------------------------------------------------------------
         # Plotting difference between scal and parallel run
         fig, ax = plt.subplots(1, 1, figsize=(14, 2.5))
 
-        val_scal = res_vnv_2.get_data_value('FRAZIL (CONC)', -1)
-        val_par = res_vnv_3.get_data_value('FRAZIL (CONC)', -1)
+        val_scal = res_vnv_2.get_data_value('FRAZIL', -1)
+        val_par = res_vnv_3.get_data_value('FRAZIL', -1)
         diff = val_scal - val_par
 
         plot2d_scalar_filled_contour(fig, ax, res_vnv_2.tri, diff,
-                                     data_name='$C_g$ $(mg/L)$')
+                                     data_name='$C_f$ (volume fraction)')
 
-        print(" "*8+"~> Plotting img/Cg-dif")
-        plt.savefig('img/Cg-dif')
+        print(" "*8+"~> Plotting img/Cf-dif")
+        plt.savefig('img/Cf-dif')
         plt.clf()
 
         #----------------------------------------------------------------------
@@ -167,12 +167,12 @@ class VnvStudy(AbstractVnvStudy):
         xpos = [100.*i for i in range(1, 4, 1)]
 
         for x in xpos:
-            plot1d_history_TCg(\
+            plot1d_history_TCf(\
                 res_vnv_2,
                 [[x, 18.]],
                 xlim=[datetime.datetime(2016, 12, 2, 0, 0, 0),
                       datetime.datetime(2016, 12, 2, 4, 0, 0)],
-                fig_name='img/timeseries_TCg_at_xy={}_75'.format(int(x)))
+                fig_name='img/timeseries_TCf_at_xy={}_75'.format(int(x)))
 
         #----------------------------------------------------------------------
         # Plotting profile
@@ -206,16 +206,16 @@ class VnvStudy(AbstractVnvStudy):
             plot_bottom=False)
 
         vnv_plot1d_polylines(\
-            'FRAZIL (CONC)',
+            'FRAZIL',
             res_vnv_2,
             legend_labels='',
             time=times,
             poly=[[0., 18.], [400., 18.]],
             poly_number=[150],
             fig_size=(10, 4),
-            y_label='$C_g$ $(mg/L)$',
+            y_label='$C_f$ (volume fraction)',
             x_label='$x$ $(m)$',
-            fig_name='img/profile_Cg',
+            fig_name='img/profile_Cf',
             plot_bottom=False)
 
         #======================================================================
@@ -230,7 +230,7 @@ class VnvStudy(AbstractVnvStudy):
         del res_vnv_2
         del res_vnv_3
 
-def plot1d_history_TCg(res, points, xlim=None, fig_name=''):
+def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     """
     Plot 1d timeseries of temperature and frazil
     """
@@ -242,11 +242,11 @@ def plot1d_history_TCg(res, points, xlim=None, fig_name=''):
     axb = ax.twinx()
     # get data values
     T = res.get_timeseries_on_points(points, 'TEMPERATURE')
-    C = res.get_timeseries_on_points(points, 'FRAZIL (CONC)')
+    C = res.get_timeseries_on_points(points, 'FRAZIL')
     # get datetimes
     datetimes = compute_datetimes(res.times,
                                   initial_date=res.datetime)
-    # plot both T and Cg
+    # plot both T and Cf
     ax.plot(datetimes, T[0, :], label='Temperature', color='#002d74')
     axb.grid()
     axb.plot(datetimes, C[0, :], label='Frazil', color='#e85113')
@@ -256,7 +256,7 @@ def plot1d_history_TCg(res, points, xlim=None, fig_name=''):
         ax.set_xlim(xlim[0], xlim[1])
     ax.set_xlabel('t (h)')
     ax.set_ylabel('$T$ $(\degree C)$')
-    axb.set_ylabel('$C_g$ $(mg/L)$')
+    axb.set_ylabel('$C_f$ $(volume fraction)$')
     ax.legend(loc=3)
     axb.legend(loc=4)
     # save figure:

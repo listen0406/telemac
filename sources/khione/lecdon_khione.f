@@ -16,6 +16,11 @@
 !+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
 !+        Initial developments
 !
+!history  F. SOUILLE (EDF)
+!+        30/09/2019
+!+        V8P0
+!+        Added new variables for heat budget, and reintroduced CV0
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
 !|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.

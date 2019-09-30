@@ -39,7 +39,7 @@
 /    IT IS THE FIRST IN THE LIST
  NUMBER OF TRACERS = 2
  NAMES OF TRACERS = 'TEMPERATURE     oC              ';
-                    'FRAZIL (CONC)   mg/l            '
+                    'FRAZIL          VOLUME FRACTION '
  DIFFUSION OF TRACERS                 = NO
  COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
 /

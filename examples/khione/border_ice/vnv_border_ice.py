@@ -149,15 +149,31 @@ class VnvStudy(AbstractVnvStudy):
 
             # Plotting frazil
             vnv_plot2d(\
-                'FRAZIL (CONC)',
+                'FRAZIL',
                 res_seq,
+                var_factor=1000.0,
                 time=time,
                 filled_contours=True,
                 fig_size=fig_size,
-                fig_name='img/Cg-2d_scalarmap_{}h'.format(hours[idx]),
+                fig_name='img/Cf-2d_scalarmap_{}h'.format(hours[idx]),
+                cmap_name='Blues_r',
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                cbar_label='$C_g$ $(mg/L)$')
+                cbar_label='$10^3$ $C_f$ (volume fraction)')
+
+            # Plotting ice cover thickness
+            vnv_plot2d(\
+                'TOTAL ICE THICK.',
+                res_ice_seq,
+                time=time,
+                var_factor=1000.0,
+                filled_contours=True,
+                fig_size=fig_size,
+                fig_name='img/Hg-2d_scalarmap_{}h'.format(hours[idx]),
+                cmap_name='coolwarm',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='$h_i$ $(mm)$')
 
             # Plotting ice cover type
             vnv_plot2d(\
@@ -167,21 +183,10 @@ class VnvStudy(AbstractVnvStudy):
                 filled_contours=True,
                 fig_size=fig_size,
                 fig_name='img/Ice-2d_scalarmap_{}h'.format(hours[idx]),
+                cmap_name='coolwarm',
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
                 cbar_label='Ice type')
-
-            # Plotting ice cover thickness
-            vnv_plot2d(\
-                'TOTAL ICE THICK.',
-                res_ice_seq,
-                time=time,
-                filled_contours=True,
-                fig_size=fig_size,
-                fig_name='img/Hg-2d_scalarmap_{}h'.format(hours[idx]),
-                x_label='$x$ $(m)$',
-                y_label='$y$ $(m)$',
-                cbar_label='$h_g$ $(m)$')
 
         #======================================================================
         # SENSIBILITY TO PHYSICAL AND NUMERICAL PARAMETERS:
