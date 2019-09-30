@@ -19,6 +19,11 @@
 !+        V8P0
 !+        Merge of DECLAATIONS_ICE2D
 !
+!history  F.SOUILLE (EDF)
+!+        30/09/2019
+!+        V8P0
+!+        Added new variables
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1202,6 +1207,9 @@
 !
 !     CRITICAL VELOCITY ABOVE WHICH SKIM ICE WILL NOT FORM (M/S)
       DOUBLE PRECISION VCRSKM
+!
+!     CHANNEL WIDTH FOR THE COMPUTATION OF SURFACE WATER TEMPERATURE
+      DOUBLE PRECISION BCH
 !
 !     MAXIMUM CONCENTRATION FOR BORDER ICE FORMATION
 !      DOUBLE PRECISION ANMAXBORDER

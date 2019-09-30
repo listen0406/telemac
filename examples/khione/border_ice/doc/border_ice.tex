@@ -62,12 +62,12 @@ In order to balance the slope and the discharge through the flume, a Manning fri
 
 Border ice formation is triggered by three conditions. Water surface temperature $T_{ws}$ must be inferior to critical temperature $T_{cr}$ defined by $-1.1^{\circ} C$ by default. Local depth averaged velocity must be inferior to a critical velocity $U_{cr}$ defined by $0.07 m/s$ by default. Finally frazil buoyancy velocity $U_b$ must be superior to the local vertical turbulence velocity $U'_z$. $T_{cr}$ and $U_{cr}$ can be modified in the \khione steering file via the following keywords:
 \begin{itemize}
-	\item\textit{THRESHOLD VELOCITY ABOVE WHICH STATIC BORDER ICE WILL NOT FORM = 0.07}
-	\item\textit{CRITICAL WATER SURFACE TEMPERATURE FOR BORDER ICE FORMATION = -1.1}
+	\item\textit{CRITICAL VELOCITY FOR STATIC BORDER ICE = 0.07}
+	\item\textit{CRITICAL WATER TEMPERATURE FOR STATIC BORDER ICE = -1.1}
 \end{itemize}
 The variables $U'_z$ and $T_{ws}$ are determined via empirical relations. $T_{ws}$ depends on the channel width (fixed to $15m$ by default) that can be adjusted via the following keyword in the \khione steering file:
 \begin{itemize}
-	\item\textit{TODO = 15}
+	\item\textit{CHANNEL WIDTH FOR THE COMPUTATION OF SURFACE TEMPERATURE = 25.}
 \end{itemize}
 
 \subsection{Numerical parameters}
