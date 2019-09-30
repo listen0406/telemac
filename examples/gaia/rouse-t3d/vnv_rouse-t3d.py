@@ -82,8 +82,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot1d, plot_vertical_slice
         from postel.plot_vnv import vnv_plot2d
+        from postel.plot1d import plot1d
         import matplotlib.pyplot as plt
         # Getting files
         vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
@@ -157,21 +157,25 @@ class VnvStudy(AbstractVnvStudy):
 
         # TODO: change cmap
         # Plotting vertical split
-        plot_vertical_slice(res_vnv_1_t3dres,
-                            'COH SEDIMENT1',
-                            poly=[[-2500, 0], [2500, 0]],
-                            record=-1,
-                            fig_size=(12, 7),
-                            fig_name='img/sediment_section')
+        vnv_plot2d(\
+                'COH SEDIMENT1',
+                res_vnv_1_t3dres,
+                poly=[[-2500, 0], [2500, 0]],
+                record=-1,
+                filled_contours=True,
+                fig_size=(12, 7),
+                fig_name='img/sediment_section')
 
         # TODO: change cmap
         # Plotting vertical split
-        plot_vertical_slice(res_vnv_1_t3dres,
-                            'VELOCITY U',
-                            poly=[[-2500, 0], [2500, 0]],
-                            record=-1,
-                            fig_size=(12, 7),
-                            fig_name='img/velocityU_section')
+        vnv_plot2d(\
+                'VELOCITY U',
+                res_vnv_1_t3dres,
+                poly=[[-2500, 0], [2500, 0]],
+                record=-1,
+                filled_contours=True,
+                fig_size=(12, 7),
+                fig_name='img/velocityU_section')
         # Closing files
         del res_vnv_1_t3dres
         del res_vnv_1_t3dhyd

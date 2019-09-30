@@ -5,7 +5,8 @@ Contains plot functions wrappers for vnv
 from data_manip.extraction.telemac_file import linspace_poly
 from data_manip.computation.polyline_integrals import compute_segments_tangents
 from postel.plot2d import \
-        plot2d_triangle_mesh, plot2d_annotate_bnd, plot2d_scalar_map, \
+        plot2d_triangle_mesh, plot2d_annotate_bnd, plot2d_annotate_liq_bnd, \
+        plot2d_scalar_map, \
         plot2d_scalar_filled_contour, plot2d_scalar_contour, \
         plot2d_streamlines, plot2d_vectors, mask_triangles, set_extrema
 from postel.plot3d import plot3d_scalar_map
@@ -91,12 +92,12 @@ def vnv_plotbar(\
                 if annotate_threshold is not None:
                     if y <= annotate_threshold:
                         plt.annotate(\
-                            label, (x,y), textcoords="offset points",
-                            fontsize=10, xytext=(0,5), ha='center')
+                            label, (x, y), textcoords="offset points",
+                            fontsize=10, xytext=(0, 5), ha='center')
                 else:
                     plt.annotate(\
-                        label, (x,y), textcoords="offset points",
-                        fontsize=10, xytext=(0,5), ha='center')
+                        label, (x, y), textcoords="offset points",
+                        fontsize=10, xytext=(0, 5), ha='center')
 
     # Setting y scale
     plt.yscale(y_scale)
@@ -291,7 +292,7 @@ def vnv_plot1d(\
 
 def vnv_plot1d_history(\
         var_name, res,
-        legend_labels='', fig_size=(10, 4), fig_title=None,
+        legend_labels='', fig_size=None, fig_title=None,
         points=None, nodes=None,
         points_labels=None, nodes_labels=None,
         ref_name=None, ref_file=None, ref_label='analytic',
@@ -739,7 +740,8 @@ def vnv_plot2d(\
         cbar_label='', cbar_priority='scalar',
         cbar_autoextend=False, cbar_extend='neither',
         plot_mesh=False, plot_only_dry_mesh=False,
-        annotate_bnd=False, annotate_time=False,
+        annotate_bnd=False,
+        annotate_liq_bnd=False, annotate_time=False,
         mask_tidal_flats=False, tidal_flats_threshold=0.005,
         scalar_map=False, filled_contours=False,
         contours=False, colored_contours=False,
@@ -790,6 +792,7 @@ def vnv_plot2d(\
     @param mask_tidal_flats (bool) mask scalar on dry zones
     @param tidal_flats_threshold (float) (default: 0.005)
     @param annotate_bnd (bool) annotate boundary conditions
+    @param annotate_liq_bnd (bool) annotate liquid boundaries
     @param annotate_time (bool) annotate time
     @param scalar_map (bool) plot scalar map (mutualy exclusive with filled
     contours)
@@ -965,8 +968,13 @@ def vnv_plot2d(\
 
     # annotate boundaries
     if annotate_bnd:
-        liq_bnd_info = res.get_bnd_info()
-        plot2d_annotate_bnd(ax, mesh, liq_bnd_info, markersize=1.5, marker='o')
+        bnd_info = res.get_bnd_info()
+        plot2d_annotate_bnd(ax, mesh, bnd_info, markersize=1.5, marker='o')
+
+    # annotate boundaries
+    if annotate_liq_bnd:
+        liq_bnd_info = res.get_liq_bnd_info()
+        plot2d_annotate_liq_bnd(ax, mesh, liq_bnd_info, markersize=1.5, marker='o')
 
     # colorbar settings
     if cbar_priority == 'scalar':
