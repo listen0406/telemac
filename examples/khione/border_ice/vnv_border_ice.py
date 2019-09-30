@@ -27,11 +27,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-#        # initial steady state
-#        self.add_study('vnv_ini',
-#                       'telemac2d',
-#                       't2d_border-ice_ini.cas')
-
         # serial
         self.add_study('vnv_seq',
                        'telemac2d',
@@ -52,22 +47,29 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        #TODO!
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_seq:T2DRES',
+                            'f2d_border-ice.slf',
+                            eps=[1.E-6])
+        self.check_epsilons('vnv_seq:ICERES',
+                            'fce_border-ice.slf',
+                            eps=[1.E-6])
 
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_2:T2DRES',
-#                            'f2d_longflume.slf',
-#                            eps=[1.E-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_par:T2DRES',
+                            'f2d_border-ice.slf',
+                            eps=[1.E-1])
+        self.check_epsilons('vnv_par:ICERES',
+                            'fce_border-ice.slf',
+                            eps=[100.])
 
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_3:T2DRES',
-#                            'f2d_longflume.slf',
-#                            eps=[1.E-6])
-
-#        # Comparison between serial and parallel run.
-#        self.check_epsilons('vnv_2:T2DRES',
-#                            'vnv_3:T2DRES',
-#                            eps=[1.E-6])
+        # Comparison between serial and parallel run.
+        self.check_epsilons('vnv_seq:T2DRES',
+                            'vnv_par:T2DRES',
+                            eps=[1.E-1])
+        self.check_epsilons('vnv_seq:ICERES',
+                            'vnv_par:ICERES',
+                            eps=[100.])
 
     def _post(self):
         """
