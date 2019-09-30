@@ -14,7 +14,7 @@ A linear thermal budget formulation is used with an air temperature set to $-10^
 \section{Description}
 
 \subsection{Geometry, mesh and bathymetry}
-The domain is a long flat-bottom flume, boxed within $(x=0, y=0)$ and $(x=150, y=10,000)$, its length being $10km$ along the x-axis and its width being $150m$ along the y-axis. The channel has a slope of 1:10,000 between the elevation $5m$ (upstream) and $4m$ (downstream).
+The domain is a long flat-bottom flume, boxed within $(x=0, y=0)$ and $(x=10,000, y=150)$, its length being $10km$ along the x-axis and its width being $150m$ along the y-axis. The channel has a slope of 1:10,000 between the elevation $5m$ (upstream) and $4m$ (downstream).
 
 \begin{figure}[H]
     \begin{center}
@@ -97,7 +97,7 @@ q = \dfrac{\lambda N_u}{d_e} (T_f-T_w)
 \end{equation}
 with $N_u$ the Nusselt number, $d_e$ the thickness of frazil ice particules, $\lambda$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = \pi d_f d_e$ with $d_f$ the diameter of frazil ice granules. The number of particule per unit volume is defined by $N_f=C_g/V_0$ with $V_0=\pi d_e d_f^2/4$. Note that nucleation and secondary nucleation are not simulated in \khione. As a consequence, if initial frazil ice concetration is set to zero, no frazil ice will be produced no matter the supecooling.
 To emulate nucleation, frazil particule per unit volume is defined as $N_f=C^0_g/V_0$ if $C_g<C^0_g$, where
-$C^0_g$ is a parameter. By default $C^0_g$ is equal to $10^{-16}$. In this test case, $Nu$, $d_f$, $d_e$ and $C^0_g$ are defined as:
+$C^0_g$ is a parameter. By default $C^0_g$ is equal to $10^{-16}$. In this test case, $N_u$, $d_f$, $d_e$ and $C^0_g$ are defined as:
 \begin{itemize}
 	\item\textit{NUSSELT NUMBER = 4.}
 	\item\textit{REPRESENTATIVE FRAZIL CRYSTAL LENGTH = 2.0E-3}

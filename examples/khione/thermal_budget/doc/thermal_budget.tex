@@ -64,12 +64,18 @@ For the full thermal budget the heat exchange model is set to 4 within \khione s
 \end{itemize}
 With this model, the net heat flux received by water trought the water/air interface is expressed as:
 \begin{equation}
-\phi^* = \phi_R - \phi_B - \phi_E - \phi_H - \phi_P
+\phi^* = \phi_R - C_B\phi_B - C_E\phi_E - C_H\phi_H - C_P\phi_P
 \end{equation}
-where $\phi_R$, $\phi_B$, $\phi_E$, $\phi_H$ and $\phi_P$ are the net solar radiation flux, the effective back radiation flux, the evaporation heat transfert, the conductive heat transfert and the precipitation heat transfert respectively.
-
-%TODO: explain full exchagnes and introduce fitting coeffs
-
+where $\phi_R$, $\phi_B$, $\phi_E$, $\phi_H$ and $\phi_P$ are the net solar radiation flux, the effective back 
+radiation flux, the evaporation heat transfert, the conductive heat transfert and the precipitation heat 
+transfert respectively. $C_B$, $C_E$, $C_H$ and $C_P$ are calibration coefficient, with default values of $1.$, 
+that are defined in the \khione steering file via the folling keywords:
+\begin{itemize}
+    \item\textit{COEFFICIENT FOR CALIBRATION OF BACK RADIATION = 1.}
+    \item\textit{COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT = 1.}
+    \item\textit{COEFFICIENT FOR CALIBRATION OF CONDUCTIVE HEAT TRANSFERT = 1.}
+    \item\textit{COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT = 1.}
+\end{itemize}
 
 \subsection{Physical parameters}
 Within the \waqtel steering file, water and air specific heat are set to $1002J.kg^{-1}.K^{-1}$ and $4180 J.kg^{-1}.K^{-1}$.

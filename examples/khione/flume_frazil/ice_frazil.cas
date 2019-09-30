@@ -27,7 +27,7 @@
  RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
 /
 /----------------------------------------------------------------------
-/  PHYSICAL PROPERTIES FOR HEAT EXCHANGES 
+/  CALIBRATION COEFFICIENT FOR HEAT EXCHANGES 
 /----------------------------------------------------
 /
  SOLAR CONSTANT = 0.

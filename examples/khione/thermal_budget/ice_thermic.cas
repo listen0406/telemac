@@ -31,7 +31,8 @@
 / INITIAL CONDITIONS              = PARTICULAR
 /
 /----------------------------------------------------------------------
-/  METEOROLOGY PARAMETERS ( ICE PROCESS = 2 )
+/  CST METEOROLOGY PARAMETERS
+/  (USE IF NO METEO.lqd IN T2D STEERING FILE)
 /----------------------------------------------------
 /
 / AIR TEMPERATURE      = -10.0
@@ -43,4 +44,16 @@
 /
 / WIND XY-COMPONENTS   =   0.;0.
 / RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
+/
+/----------------------------------------------------------------------
+/  CALIBRATION COEFFICIENT FOR HEAT EXCHANGES
+/----------------------------------------------------
+/
+ SOLAR CONSTANT = 1380.
+ COEFFICIENT FOR CALIBRATION OF BACK RADIATION = 1.
+ COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT = 1.
+ COEFFICIENT FOR CALIBRATION OF CONDUCTIVE HEAT TRANSFERT = 1.
+ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT = 1.
+/
+/----------------------------------------------------------------------
 /

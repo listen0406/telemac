@@ -54,6 +54,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        #TODO:
 #        # Comparison with the last time frame of the reference file.
 #        self.check_epsilons('vnv_2:T2DRES',
 #                            'f2d_longflume.slf',
@@ -189,7 +190,7 @@ class VnvStudy(AbstractVnvStudy):
             plot_bottom=True)
 
         tf = res_vnv_2.times[-1]
-        times = [tf/10., 2.*tf/10., 3.*tf/10., 4.*tf/10.,  5.*tf/10., tf]
+        times = [tf/2., tf]
 
         vnv_plot1d_polylines(\
             'TEMPERATURE',

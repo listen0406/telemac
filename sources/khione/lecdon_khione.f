@@ -263,11 +263,19 @@
 !     SOLAR CONSTANT
       SIO       = MOTREA( ADRESS(2,33) )     !? solar constant
 !     __________________________________________________________________
-!     HEAT EXCHANGE COEFFICIENTS WITH AIR
+!     HEAT EXCHANGE CALIBRATION COEFFICIENTS
+!     (ATMOSPHERE-WATER EXCHANGE MODEL=3)
       LIN_WATAIR = MOTREA( ADRESS(2, 18) )   ! replaces HWA
       CST_WATAIR = MOTREA( ADRESS(2, 20) )   ! replaces ALPW
       LIN_ICEAIR = MOTREA( ADRESS(2, 19) )   ! replaces HIA
       CST_ICEAIR = MOTREA( ADRESS(2, 21) )   ! replaces ALP
+!     __________________________________________________________________
+!     HEAT EXCHANGE CALIBRATION COEFFICIENTS
+!     (ATMOSPHERE-WATER EXCHANGE MODEL=4)
+      COEF_PHIB = MOTREA( ADRESS(2, 56) )
+      COEF_PHIE = MOTREA( ADRESS(2, 57) )
+      COEF_PHIH = MOTREA( ADRESS(2, 58) )
+      COEF_PHIP = MOTREA( ADRESS(2, 59) )
 !     __________________________________________________________________
 !     METEOROLOGY, IN CASE ABSENT FROM METEO FILES
       CST_TAIR  = MOTREA( ADRESS(2, 41) )

@@ -28,7 +28,7 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
-        # flow down a flat flume (initial steady state)
+        # initial steady state
         self.add_study('vnv_1',
                        'telemac2d',
                        't2d_frazil_ini.cas')

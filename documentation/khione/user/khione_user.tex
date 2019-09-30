@@ -20,7 +20,7 @@
 \title{Khione}
 \subtitle{User Manual}
 \version{\telmaversion}
-\author{Otto Mattic}
+\author{Fabien Souillé}
 \date{\today}
 \maketitle
 \clearpage
@@ -36,11 +36,9 @@
 
 \TelemacCopyright{}
 
-
 %----------------------------------------------------------------------------------------
 %	TABLE OF CONTENTS
 %----------------------------------------------------------------------------------------
-
 
 \pagestyle{empty} % No headers
 
@@ -53,10 +51,58 @@
 %       CHAPTER 1: Introduction
 %----------------------------------------------------------------------------------------
 
-\input{latex/introduction}
+\input{./latex/introduction}
+
 %----------------------------------------------------------------------------------------
-%       CHAPTER 2: Theoretical aspects
+%       CHAPTER 2: Supercooling and suspended frazil ice
 %----------------------------------------------------------------------------------------
+
+\input{./latex/supercooling_and_frazil_ice}
+
+%----------------------------------------------------------------------------------------
+%       CHAPTER 3: Energy budget
+%----------------------------------------------------------------------------------------
+
+\input{./latex/energy_budget}
+
+%----------------------------------------------------------------------------------------
+%       CHAPTER 4: Surface ice modeling
+%			- Border ice formation
+%			- Skim ice run
+%			- Surface ice dynamics
+%----------------------------------------------------------------------------------------
+
+\input{./latex/surface_ice}
+
+%----------------------------------------------------------------------------------------
+%       CHAPTER 5: Mass exchanges between suspended and surface ice layers
+%----------------------------------------------------------------------------------------
+
+\input{./latex/mass_exchanges}
+
+%----------------------------------------------------------------------------------------
+%       CHAPTER 6: Thermal growth and decay of surface ice layer
+%----------------------------------------------------------------------------------------
+
+\input{./latex/thermal_growth}
+
+%----------------------------------------------------------------------------------------
+%       CHAPTER 7: Effect of surface ice layer on hydrodynamics
+%----------------------------------------------------------------------------------------
+
+\input{./latex/effect_on_hydrodynamics}
+
+%----------------------------------------------------------------------------------------
+%       CHAPTER 8: Undercover transport of frazil granules
+%----------------------------------------------------------------------------------------
+
+\input{./latex/undercover_transport}
+
+%----------------------------------------------------------------------------------------
+%       CHAPTER 9: Frazil accretion on trash rack
+%----------------------------------------------------------------------------------------
+
+\input{./latex/clogging}
 
 % Bogus citation for bibtex
 \cite{Hervouet2007}
