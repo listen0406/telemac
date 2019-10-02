@@ -81,7 +81,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_polylines(\
                 'WATER DEPTH',
                 res_vnv_1_t3dhyd,
-                record=range(0, res_vnv_1_t3dhyd.ntimestep),
+                record=[i for i in range(0, res_vnv_1_t3dhyd.ntimestep)],
                 poly=[[0, 50], [500, 50]],
                 fig_size=(12, 7),
                 fig_name='img/freeSurface')

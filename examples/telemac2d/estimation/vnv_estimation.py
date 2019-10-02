@@ -69,7 +69,7 @@ class VnvStudy(AbstractVnvStudy):
                 'FREE SURFACE',
                 res_vnv_3_t2dres,
                 poly=[[0, 50], [500, 50]],
-                record=range(0, res_vnv_3_t2dres.ntimestep),
+                record=[i for i in range(0, res_vnv_3_t2dres.ntimestep)],
                 fig_size=(12, 5),
                 fig_name='img/FreeSurfaceProfiles')
 

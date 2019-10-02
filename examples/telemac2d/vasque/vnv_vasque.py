@@ -79,7 +79,7 @@ class VnvStudy(AbstractVnvStudy):
                 'FREE SURFACE',
                 res_vnv_1_t2dres,
                 poly=[[0, 5], [46, 5]],
-                record=range(0, res_vnv_1_t2dres.ntimestep),
+                record=[i for i in range(0, res_vnv_1_t2dres.ntimestep)],
                 fig_size=(12, 5),
                 fig_name='img/FreeSurface_Y5')
 
@@ -88,7 +88,7 @@ class VnvStudy(AbstractVnvStudy):
                 'WATER DEPTH',
                 res_vnv_1_t2dres,
                 poly=[[0, 5], [46, 5]],
-                record=range(0, res_vnv_1_t2dres.ntimestep),
+                record=[i for i in range(0, res_vnv_1_t2dres.ntimestep)],
                 fig_size=(12, 5),
                 fig_name='img/WaterDepth_Y5')
 

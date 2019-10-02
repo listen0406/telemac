@@ -77,7 +77,7 @@ class VnvStudy(AbstractVnvStudy):
                 'BOTTOM',
                 res_vnv_1_t2dres,
                 poly=[[15, 0], [15, 6]],
-                record=range(0, res_vnv_1_t2dres.ntimestep),
+                record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep)],
                 fig_size=(12, 5),
                 fig_name='img/BottomProfile')
 
