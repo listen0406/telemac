@@ -489,7 +489,7 @@ class HermesFile(object):
 
     def get_data_nvar(self):
         """
-        Retuns the number of variables
+        Returns the number of variables
 
         @returns The number of variables
         """

@@ -94,10 +94,10 @@ class VnvStudy(AbstractVnvStudy):
 
         points = [2000., 0.]
 
-        timeseries_z = res_vnv_1_t3dres.get_data_timeseries_on_vertical_segment(\
-                points, 'ELEVATION Z')
-        timeseries_vel = res_vnv_1_t3dres.get_data_timeseries_on_vertical_segment(\
-                points, 'VELOCITY U')
+        timeseries_z = res_vnv_1_t3dres.get_timeseries_on_vertical_segment(\
+                'ELEVATION Z', points)
+        timeseries_vel = res_vnv_1_t3dres.get_timeseries_on_vertical_segment(\
+                'VELOCITY U', points)
 
         fig, ax = plt.subplots(figsize=(12, 7))
 
@@ -117,8 +117,8 @@ class VnvStudy(AbstractVnvStudy):
         plt.clf()
 
         # Plotting vertical section
-        timeseries_conc = res_vnv_1_t3dres.get_data_timeseries_on_vertical_segment(\
-                points, 'COH SEDIMENT1')
+        timeseries_conc = res_vnv_1_t3dres.get_timeseries_on_vertical_segment(\
+                'COH SEDIMENT1', points)
 
         fig, ax = plt.subplots(figsize=(12, 7))
 

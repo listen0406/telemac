@@ -86,7 +86,7 @@ class VnvStudy(AbstractVnvStudy):
 
         exp = np.loadtxt('data/ref_crissp2d.prn')
 
-        values = res_vnv_1.get_timeseries_on_nodes([95], 'TEMPERATURE')
+        values = res_vnv_1.get_timeseries_on_nodes('TEMPERATURE' ,[95])
 
         fig, ax = plt.subplots(1, 1, figsize=(12, 3))
 

@@ -136,10 +136,10 @@ class VnvStudy(AbstractVnvStudy):
 
         plane = 2
         record = 5
-        vel_x = res.get_data_values_on_horizontal_plan(\
-                plane, record, 'VELOCITY U')
-        vel_y = res.get_data_values_on_horizontal_plan(\
-                plane, record, 'VELOCITY V')
+        vel_x = res.get_data_on_horizontal_plane(\
+                'VELOCITY U', record, plane)
+        vel_y = res.get_data_on_horizontal_plane(\
+                'VELOCITY V', record, plane)
 
         norm = np.sqrt(vel_x**2 + vel_y**2)
 
@@ -189,8 +189,8 @@ class VnvStudy(AbstractVnvStudy):
             var_name = 'TRACER {}'.format(tracer)
             name = 'Tracer {}'.format(tracer)
 
-            data = res.get_data_values_on_horizontal_plan(\
-                         plane, record, var_name)
+            data = res.get_data_on_horizontal_plane(\
+                         var_name, record, plane)
 
             img = plot2d_scalar_filled_contour(\
                     fig, ax[tracer-1, 0], mesh,
@@ -222,10 +222,8 @@ class VnvStudy(AbstractVnvStudy):
 
         poly = [[-50, 0], [50, 0]]
 
-        poly_number = res.discretize_polyline(poly)
-
-        _, abs_curv, poly_z0 = res.get_data_values_on_vertical_plan(\
-                                  poly, 'ELEVATION Z', poly_number, -1)
+        _, abs_curv, poly_z0 = res.get_data_on_vertical_plane(\
+                                   'ELEVATION Z', -1, poly)
 
         mesh0 = triangulation_from_data(abs_curv, poly_z0)
 
@@ -234,8 +232,8 @@ class VnvStudy(AbstractVnvStudy):
             var_name = 'TRACER {}'.format(tracer)
             name = 'Tracer {}'.format(tracer)
 
-            _, _, data0 = res.get_data_values_on_vertical_plan(\
-                               poly, var_name, poly_number, -1)
+            _, _, data0 = res.get_data_on_vertical_plane(\
+                               var_name, -1, poly)
             img = plot2d_scalar_filled_contour(\
                     fig, ax[tracer-1, 0], mesh0,
                     data0.flatten(),

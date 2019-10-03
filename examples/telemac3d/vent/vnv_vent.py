@@ -107,17 +107,17 @@ class VnvStudy(AbstractVnvStudy):
 
         # slice at initial time step (-1) of the elevation variable
         _, abs_curv, values_poly_z =\
-               res.get_data_values_on_vertical_plan(\
-                 poly_points, 'ELEVATION Z', poly_number, -1)
+               res.get_data_on_vertical_plane(\
+                 'ELEVATION Z', -1, poly_points, poly_number)
 
         # slice at initial time step (-1) of the velocity u variable
         _, _, vel_u =\
-               res.get_data_values_on_vertical_plan(\
-                 poly_points, 'VELOCITY U', poly_number, -1)
+               res.get_data_on_vertical_plane(\
+                 'VELOCITY U', -1, poly_points, poly_number)
         # slice at initial time step (-1) of the velocity v variable
         _, _, vel_v =\
-               res.get_data_values_on_vertical_plan(\
-                 poly_points, 'VELOCITY V', poly_number, -1)
+               res.get_data_on_vertical_plane(\
+                 'VELOCITY V', -1, poly_points, poly_number)
         # creation of a mesh from the elevation value and curvilinear coordinate of the polyline
         mesh = triangulation_from_data(abs_curv, values_poly_z)
 

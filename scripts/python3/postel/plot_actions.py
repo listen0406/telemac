@@ -409,7 +409,7 @@ def plot_var(res, var, record=-1, time=None, add_mesh=False,
     """
     # If time is positive searched for record
     if time is not None:
-        record = res.get_time_record(time)
+        record = res.get_closest_record(time)
         time = res.times[record]
     else:
         time = res.times[record]
@@ -497,7 +497,7 @@ def plot_vertical_slice(res, varname, poly,
     """
     # If time is positive searched for record
     if time is not None:
-        rrecord = res.get_time_record(time)
+        rrecord = res.get_closest_record(time)
         ttime = time
     else:
         rrecord = record
@@ -530,7 +530,7 @@ def plot_horizontal_slice(res, varname, plane, record=-1, time=None,
     """
     # If time is positive searched for record
     if time is not None:
-        rrecord = res.get_time_record(time)
+        rrecord = res.get_closest_record(time)
     else:
         rrecord = record
 
@@ -549,7 +549,7 @@ def plot_spe(res, point, record=-1, time=None, fig_name=''):
     """
     # If time is given searched for record
     if time is not None:
-        record = res.get_time_record(time)
+        record = res.get_closest_record(time)
         time = res.times[record]
     else:
         time = res.times[record]
@@ -581,7 +581,7 @@ def plot_spe_freq(res, points=None, record=-1, time=None, fig_name=''):
     """
     # If time is given searched for record
     if time is not None:
-        record = res.get_time_record(time)
+        record = res.get_closest_record(time)
         time = res.times[record]
     else:
         time = res.times[record]
@@ -616,7 +616,7 @@ def plot_spe_ang(res, points=None, record=-1, time=None, fig_name=''):
     """
     # If time is given searched for record
     if time is not None:
-        record = res.get_time_record(time)
+        record = res.get_closest_record(time)
         time = res.times[record]
     else:
         time = res.times[record]

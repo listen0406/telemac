@@ -582,9 +582,9 @@ class VnvStudy(AbstractVnvStudy):
         # Plotting water depth for all schemes for point (0., 50.)
         points = [[0., 50.]]
 
-        data1 = res_vnv_1_t3dhyd.get_timeseries_on_points(points, 'WATER DEPTH')
-        data2 = res_vnv_3_t3dhyd.get_timeseries_on_points(points, 'WATER DEPTH')
-        data3 = res_vnv_5_t3dhyd.get_timeseries_on_points(points, 'WATER DEPTH')
+        data1 = res_vnv_1_t3dhyd.get_timeseries_on_points('WATER DEPTH', points)
+        data2 = res_vnv_3_t3dhyd.get_timeseries_on_points('WATER DEPTH', points)
+        data3 = res_vnv_5_t3dhyd.get_timeseries_on_points('WATER DEPTH', points)
 
         fig, ax = plt.subplots(1, 1, figsize=(15, 10))
 
@@ -610,9 +610,9 @@ class VnvStudy(AbstractVnvStudy):
         # Plotting velocity u for all schemes for point (0., 50.)
         points = [[0., 50.]]
 
-        data1 = res_vnv_1_t3dhyd.get_timeseries_on_points(points, 'VELOCITY U')
-        data2 = res_vnv_3_t3dhyd.get_timeseries_on_points(points, 'VELOCITY U')
-        data3 = res_vnv_5_t3dhyd.get_timeseries_on_points(points, 'VELOCITY U')
+        data1 = res_vnv_1_t3dhyd.get_timeseries_on_points('VELOCITY U', points)
+        data2 = res_vnv_3_t3dhyd.get_timeseries_on_points('VELOCITY U', points)
+        data3 = res_vnv_5_t3dhyd.get_timeseries_on_points('VELOCITY U', points)
 
         fig, ax = plt.subplots(1, 1, figsize=(15, 10))
 

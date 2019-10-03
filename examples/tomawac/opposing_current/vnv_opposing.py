@@ -112,13 +112,11 @@ class VnvStudy(AbstractVnvStudy):
 
         poly = [[0, 1], [8, 1]]
 
-        poly_number = res1.discretize_polyline(poly)
-
         _, abs_curv, values1 = \
-           res1.get_timeseries_on_polyline(poly, 'WAVE HEIGHT HM0', poly_number)
+           res1.get_timeseries_on_polyline('WAVE HEIGHT HM0', poly)
 
         _, _, values2 = \
-           res2.get_timeseries_on_polyline(poly, 'WAVE HEIGHT HM0', poly_number)
+           res2.get_timeseries_on_polyline('WAVE HEIGHT HM0', poly)
 
         fig, ax = plt.subplots(figsize=(12, 7))
 
