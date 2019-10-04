@@ -208,6 +208,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(10, 15),
                    fig_name='img/end_V_prism')
         # Closing files
-        del res_vnv_3_t3dres
-        del res_vnv_1_t3dres
-        del res_vnv_1_t3dhyd
+        res_vnv_3_t3dres.close()
+        res_vnv_1_t3dres.close()
+        res_vnv_1_t3dhyd.close()

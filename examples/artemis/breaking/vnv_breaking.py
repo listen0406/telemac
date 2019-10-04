@@ -124,5 +124,5 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/Breaking')
 
         # Closing files
-        del res_vnv_1_artgeo
-        del res_vnv_1_artres
+        res_vnv_1_artgeo.close()
+        res_vnv_1_artres.close()

@@ -164,7 +164,7 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/beta4')
 
         # Closing files
-        del res_vnv_1_wacres
-        del res_vnv_4_wacres
-        del res_vnv_1_wacgeo
-        del res_vnv_3_wacres
+        res_vnv_1_wacres.close()
+        res_vnv_4_wacres.close()
+        res_vnv_1_wacgeo.close()
+        res_vnv_3_wacres.close()

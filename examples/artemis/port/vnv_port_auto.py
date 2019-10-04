@@ -118,5 +118,5 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/AutoFreeSurface')
 
         # Closing files
-        del res_vnv_1_artgeo
-        del res_vnv_1_artres
+        res_vnv_1_artgeo.close()
+        res_vnv_1_artres.close()

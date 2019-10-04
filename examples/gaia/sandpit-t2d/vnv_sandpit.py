@@ -231,3 +231,7 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
         plt.clf()
+
+        res.close()
+        res_bl8.close()
+        res_bl9.close()

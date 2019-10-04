@@ -187,6 +187,9 @@ class VnvStudy(AbstractVnvStudy):
                if not passed:
                    raise TelemacException(\
                           "Epsilon reached in {} vs {}".format(f1, f2))
+
+            SerafinFile1.close()
+            SerafinFile2.close()
             return all_err
 
         errs = compare_diff_mesh(\
@@ -315,14 +318,14 @@ class VnvStudy(AbstractVnvStudy):
                     ['Oceanic - Reference','Coastal - Reference','Oceanic - Coastal'],
                     res.varnames,
                     self.res_errs, [1e-2,1e-2,1e-2,1e-2,1e-2])
-        del res
+        res.close()
 
         res = TelemacFile(self.get_study_file('vnv_1:WACLEO'))
         write_table('tab_spe.tex',
                     ['Oceanic - Reference','Coastal - Reference','Oceanic - Coastal'],
                     res.varnames,
                     self.spe_errs, [1e-7]*21)
-        del res
+        res.close()
 
         # Plotting vertical split
         # TODO: Improvment to be done on plot (not nice)
@@ -376,3 +379,8 @@ class VnvStudy(AbstractVnvStudy):
             fig_name = 'img/{}'.format(var_name.lower().replace(' ', '_'))
             plt.savefig(fig_name)
             plt.clf()
+
+        ref_oce.close()
+        ref_coa.close()
+        res_oce.close()
+        res_coa.close()

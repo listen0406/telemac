@@ -74,6 +74,8 @@ class VnvStudy(AbstractVnvStudy):
             raise TelemacException(\
                     "Epsilon reached in results vs analytic solution{}")
 
+        res.close()
+
 
     def _post(self):
         """
@@ -138,3 +140,5 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/res_Sal'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
+
+        res.close()

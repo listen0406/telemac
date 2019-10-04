@@ -105,3 +105,6 @@ class VnvStudy(AbstractVnvStudy):
                        record=record,
                        fig_size=(10, 15),
                        fig_name='img/water_depth_th_'+name)
+
+        res_vnv_th_1_t3dres.close()
+        res_vnv_th_1_t3dhyd.close()

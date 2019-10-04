@@ -97,5 +97,5 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/FreeSurfacet5')
 
         # Closing files
-        del res_vnv_3_t2dres
-        del res_vnv_3_t2dgeo
+        res_vnv_3_t2dres.close()
+        res_vnv_3_t2dgeo.close()

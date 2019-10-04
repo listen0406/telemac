@@ -101,4 +101,4 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/kmoyen')
 
         # Closing files
-        del res_vnv_1_wacres
+        res_vnv_1_wacres.close()

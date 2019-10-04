@@ -120,4 +120,4 @@ class VnvStudy(AbstractVnvStudy):
                    streamlines=True)
 
         # Closing files
-        del res_vnv_1_t2dres
+        res_vnv_1_t2dres.close()

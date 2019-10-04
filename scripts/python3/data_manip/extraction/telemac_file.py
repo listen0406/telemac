@@ -16,12 +16,13 @@ class TelemacFile(HermesFile):
     Class to extract data from a TelemacFile
     """
 
-    def __init__(self, file_name, bnd_file=None):
+    def __init__(self, file_name, bnd_file=None, log_lvl='INFO'):
         """
         Initialisation of a file reader
 
-        @param file_name Name of the mesh file
-        @param bnd_file Name of the boundary file (default None)
+        @param file_name (str) Name of the mesh file
+        @param bnd_file (str) Name of the boundary file (default None)
+        @parma log_lvl (str) Level of log information
         """
 
         # Identifying format from file extension if not given
@@ -32,7 +33,8 @@ class TelemacFile(HermesFile):
             fformat = 'SERAFIN'
         HermesFile.__init__(self, file_name,
                             boundary_file=bnd_file,
-                            fformat=fformat)
+                            fformat=fformat,
+                            log_lvl=log_lvl)
 
         self._title = None
         self._nvar = None

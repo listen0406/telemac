@@ -103,3 +103,6 @@ class VnvStudy(AbstractVnvStudy):
                  filled_contours=True,
                  fig_size=(10, 10),
                  fig_name='img/Bathy')
+
+        res_vnv_1_artgeo.close()
+        res_vnv_1_artres.close()

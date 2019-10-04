@@ -173,3 +173,8 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting img/frazil-profile")
         plt.savefig('img/frazil-profile')
         plt.clf()
+
+        geo.close()
+        res_vnv_1.close()
+        res_vnv_2.close()
+        res_vnv_3.close()

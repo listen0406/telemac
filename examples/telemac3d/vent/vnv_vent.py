@@ -136,5 +136,5 @@ class VnvStudy(AbstractVnvStudy):
         plt.clf()
 
         # Closing files
-        del res
-        del res_vnv_1_t3dhyd
+        res.close()
+        res_vnv_1_t3dhyd.close()

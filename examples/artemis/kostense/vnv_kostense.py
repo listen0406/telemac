@@ -93,3 +93,6 @@ class VnvStudy(AbstractVnvStudy):
                  filled_contours=True,
                  fig_size=(8, 8),
                  fig_name='img/WaveHeight')
+
+        res_vnv_1_artres.close()
+        res_vnv_1_artgeo.close()

@@ -150,6 +150,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/mesh')
 
         # Closing files
-        del res_vnv_1_wacgeo
-        del res1
-        del res2
+        res_vnv_1_wacgeo.close()
+        res1.close()
+        res2.close()

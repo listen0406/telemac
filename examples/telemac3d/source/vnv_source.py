@@ -257,6 +257,5 @@ class VnvStudy(AbstractVnvStudy):
         plt.savefig(fig_name)
         plt.clf()
 
-
-        del res
-        del geo
+        res.close()
+        geo.close()

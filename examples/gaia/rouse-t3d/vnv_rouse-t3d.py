@@ -176,6 +176,7 @@ class VnvStudy(AbstractVnvStudy):
                 filled_contours=True,
                 fig_size=(12, 7),
                 fig_name='img/velocityU_section')
+
         # Closing files
-        del res_vnv_1_t3dres
-        del res_vnv_1_t3dhyd
+        res_vnv_1_t3dres.close()
+        res_vnv_1_t3dhyd.close()

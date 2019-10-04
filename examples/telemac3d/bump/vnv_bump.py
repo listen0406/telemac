@@ -153,3 +153,6 @@ class VnvStudy(AbstractVnvStudy):
                    vectors_scale=40,
                    fig_size=(12, 5),
                    fig_name='img/veloV')
+
+        res_vnv_1_t3dres.close()
+        res_vnv_1_t3dhyd.close()

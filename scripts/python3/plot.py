@@ -56,15 +56,18 @@ def main():
         res = TelemacFile(options.input_file, bnd_file=options.bnd_file)
         plot_mesh2d(res, options.bnd,
                     options.liq_bnd, options.fig_name)
+        res.close()
     elif command == 'var':
         res = TelemacFile(options.input_file)
         plot_var(res, options.var, options.record,
                  options.time, options.mesh, options.fig_name)
+        res.close()
     elif command == '3d_scalar_map':
         res = TelemacFile(options.input_file)
         vnv_plot3d(\
                 options.var, res, record=options.record,
                 time=options.time, fig_name=options.fig_name)
+        res.close()
     elif command == 'v_slice':
         res = TelemacFile(options.input_file)
         plot_vertical_slice(\
@@ -72,33 +75,40 @@ def main():
                 options.poly, record=options.record,
                 time=options.time, add_mesh=options.mesh,
                 fig_name=options.fig_name)
+        res.close()
     elif command == 'h_slice':
         res = TelemacFile(options.input_file)
         plot_horizontal_slice(\
                 res, options.var,
                 options.plane, options.record,
                 options.time, options.mesh, options.fig_name)
+        res.close()
     elif command == 'time_poly':
         res = TelemacFile(options.input_file)
         plot_timeseries_on_polyline(\
                 res, options.var, options.poly,
                 fig_name=options.fig_name)
+        res.close()
     elif command == 'history':
         res = TelemacFile(options.input_file)
         plot_history(res, options.var, options.points,
                      fig_name=options.fig_name)
+        res.close()
     elif command == 'spec':
         res = TelemacFile(options.input_file)
         plot_spe(res, options.point, options.record, options.time,
                  options.fig_name)
+        res.close()
     elif command in 'spec-freq':
         res = TelemacFile(options.input_file)
         plot_spe_freq(res, options.points, options.record, options.time,
                       options.fig_name)
+        res.close()
     elif command == 'spec-ang':
         res = TelemacFile(options.input_file)
         plot_spe_ang(res, options.points, options.record, options.time,
                      options.fig_name)
+        res.close()
     else:
         parser.print_help()
 

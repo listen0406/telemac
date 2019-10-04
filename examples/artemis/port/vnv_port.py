@@ -120,5 +120,5 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/Free Surface')
 
         # Closing files
-        del res_vnv_1_artres
-        del res_vnv_1_artgeo
+        res_vnv_1_artres.close()
+        res_vnv_1_artgeo.close()

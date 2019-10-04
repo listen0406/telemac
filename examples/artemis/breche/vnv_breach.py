@@ -128,6 +128,8 @@ class VnvStudy(AbstractVnvStudy):
                 "Epsilon reached in {} vs {}"\
                 .format('experiment.csv', vnv_1_artres))
 
+        res.close()
+
     def _post(self):
         """
         Post-treatment processes
@@ -201,4 +203,4 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/Free_Surface')
 
         # Closing files
-        del res
+        res.close()

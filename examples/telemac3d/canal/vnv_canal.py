@@ -185,3 +185,8 @@ class VnvStudy(AbstractVnvStudy):
                    poly=[[0, 50], [500, 50]],
                    fig_size=(10, 3),
                    fig_name='img/MeshV')
+
+        res_vnv_1_t3dres.close()
+        res_vnv_3_t3dres.close()
+        res_vnv_1_t3dhyd.close()
+        res_vnv_5_t2dres.close()

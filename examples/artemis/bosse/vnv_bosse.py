@@ -114,6 +114,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/WaveHeight')
 
         # Closing files
-        del res_vnv_1_artgeo
-        del res_vnv_2_artres
-        del res_vnv_1_artres
+        res_vnv_1_artgeo.close()
+        res_vnv_2_artres.close()
+        res_vnv_1_artres.close()

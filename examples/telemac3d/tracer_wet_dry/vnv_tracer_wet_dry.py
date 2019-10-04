@@ -674,4 +674,13 @@ class VnvStudy(AbstractVnvStudy):
                   fig_name='img/Tracer33300_MURD_plane6')
 
         # Closing files
-        del res_vnv_1_t3dgeo
+        res_vnv_1_t3dgeo.close()
+        res_vnv_1_t3dhyd.close()
+        res_vnv_2_t3dhyd.close()
+        res_vnv_3_t3dhyd.close()
+        res_vnv_4_t3dhyd.close()
+        res_vnv_5_t3dhyd.close()
+        res_vnv_6_t3dhyd.close()
+        res_vnv_1_t3dres.close()
+        res_vnv_3_t3dres.close()
+        res_vnv_5_t3dres.close()
