@@ -239,6 +239,7 @@
         H=ABS(H)
 #else
 !
+        KMUL=Z'CC9E2D51'
         B = K*KMUL
         B = IEOR(B, ISHFT(B,44))
         B = B*KMUL
