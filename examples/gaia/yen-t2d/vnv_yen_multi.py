@@ -300,7 +300,7 @@ class VnvStudy(AbstractVnvStudy):
             plt.savefig('img/'+title + ".png")
             plt.clf()
 
-            del slf
+            slf.close()
 
         def yen_contour(file_name, in_title):
             """
@@ -358,6 +358,8 @@ class VnvStudy(AbstractVnvStudy):
             plt.savefig('img/' + title + ".png", dpi=300)
             plt.clf()
 
+            slf.close()
+
         for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
             res_file = self.get_study_file('vnv_multi{}:GAIRES'.format(bed_form))
             title = 'gaia_yen-exp_multi{}'.format(bed_form)
@@ -369,3 +371,5 @@ class VnvStudy(AbstractVnvStudy):
             title = 'gaia_yen-exp_multi1_hid{}'.format(hid_form)
             yen(res_file, title)
             yen_contour(res_file, title)
+
+
