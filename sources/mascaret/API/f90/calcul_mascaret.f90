@@ -363,7 +363,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
     if (Erreur%Numero /= 0) then
       RetourErreur = Erreur%Numero
       ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - PLANIM - '//TRIM(Erreur%Message)
-	  if (Impression) then
+      if (Impression) then
         rewind(FichierListing%Unite)
         close(FichierListing%Unite)
         if (Modele%OptionCasier) close(FichierListingCasier%Unite)
@@ -713,7 +713,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
             if (Erreur%Numero /= 0) then
              RetourErreur = Erreur%Numero
              ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - CLPLUIE - '//TRIM(Erreur%Message)
-	            if (Impression) then
+             if (Impression) then
                rewind(FichierListingCasier%Unite)
                close(FichierListingCasier%Unite)
                rewind(FichierListingLiaison%Unite)
@@ -787,7 +787,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
           if (Erreur%Numero /= 0) then
             RetourErreur = Erreur%Numero
             ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - SARAP - '//TRIM(Erreur%Message)
-	           if (Impression) then
+            if (Impression) then
               rewind(FichierListing%Unite)
               close(FichierListing%Unite)
               if (Modele%OptionCasier) close(FichierListingCasier%Unite)
@@ -857,7 +857,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
           if (Erreur%Numero /= 0) then
             RetourErreur = Erreur%Numero
             ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - REZO - '//TRIM(Erreur%Message)
-	           if (Impression) then
+            if (Impression) then
               rewind(FichierListing%Unite)
               close(FichierListing%Unite)
               if (Modele%OptionCasier) close(FichierListingCasier%Unite)
@@ -957,7 +957,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
           if (Erreur%Numero /= 0) then
              RetourErreur = Erreur%Numero
              ptrMsgsErreurs(Identifiant) = 'CALCUL_MASCARET - MASCARET - '//TRIM(Erreur%Message)
-	     if (Impression) then
+             if (Impression) then
                 rewind(FichierListing%Unite)
                 close(FichierListing%Unite)
                 if (Modele%OptionCasier) close(FichierListingCasier%Unite)
@@ -1471,7 +1471,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
     select case (Etat%phaseSimulation)
 
     case (PHASE_INITIALISATION)
-	   if(Modele%Noyau == NOYAU_MASCARET .and. Etat%phaseSimulation == PHASE_INITIALISATION) then
+      if(Modele%Noyau == NOYAU_MASCARET .and. Etat%phaseSimulation == PHASE_INITIALISATION) then
          test_fin = .true.
       endif
       Etat%phaseSimulation = PHASE_CALCUL
@@ -1511,7 +1511,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 !                   EMAX            , &
 !                   ZVRAI , QVRAI   , &
 !                   Etat%XFRON           , &
-!				   Etat%Qdeverse        , &
+!                   Etat%Qdeverse        , &
 !                   TEMPS           , &
 !                   Modele%Connect         , &
 !                   FichierRepriseEcr , &
@@ -1545,11 +1545,11 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                  Etat%V2(:) = 0._DOUBLE
               end where
               if (Modele%OptionCasier) then
-	         if (Impression) then
-    	            rewind(FichierListingCasier%Unite)
-    	            close(FichierListingCasier%Unite)
-    	            rewind(FichierListingLiaison%Unite)
-    	            close(FichierListingLiaison%Unite)
+                 if (Impression) then
+                    rewind(FichierListingCasier%Unite)
+                    close(FichierListingCasier%Unite)
+                    rewind(FichierListingLiaison%Unite)
+                    close(FichierListingLiaison%Unite)
                  end if
                  DO i=1, nbCasier
                     Etat%Casiers(i)%Cote        = Modele%Casiers(i)%Cote
@@ -1561,7 +1561,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                     Etat%Casiers(i)%DzCas       = Modele%Casiers(i)%DzCas
                     Etat%Casiers(i)%CoteMax     = Modele%Casiers(i)%CoteMax
                     Etat%Casiers(i)%TempsMax    = Modele%Casiers(i)%TempsMax
-		 END DO
+                 END DO
 
                  DO i=1, nbLiaison
                     Etat%Liaisons(i)%DebitEchange    = Modele%Liaisons(i)%DebitEchange
@@ -1575,7 +1575,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                     Etat%Liaisons(i)%DQDZaval    = Modele%Liaisons(i)%CaracCC%DQDZaval
                     Etat%Liaisons(i)%DQDZcasier  = Modele%Liaisons(i)%CaracRC%DQDZcasier
                     Etat%Liaisons(i)%DQDZriviere = Modele%Liaisons(i)%CaracRC%DQDZriviere
-		 END DO
+                 END DO
 
               end if ! endif (Modele%OptionCasier)
               if (Impression) then

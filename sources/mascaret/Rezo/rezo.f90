@@ -270,8 +270,8 @@ subroutine  REZO    ( &
       if(size(Connect%ORIGINEBIEF).gt.1) then
          Matrice%SOLV = 2
       elseif(OptionCasier.eqv..true.) then
-	     Matrice%SOLV = 2
-	  else
+         Matrice%SOLV = 2
+      else
          Matrice%SOLV = 1
       endif
 

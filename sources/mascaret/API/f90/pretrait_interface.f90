@@ -69,7 +69,7 @@ subroutine  PRETRAIT_INTERFACE                             ( &
   FichierResultatLiaison,& ! fichier des resultats des caracteristiques Liaison
   FichierListingCasier ,&
   FichierListingLiaison,&
-  FichierGeomCasier,	&
+  FichierGeomCasier,  &
   Erreur, &
   FichiersLois, Impression )
 
@@ -361,8 +361,8 @@ use Fox_dom                 ! parser XML Fortran
   integer           :: numero_max_loi  ! Numero de loi hydrau lu le + grand
   logical           :: sauvegarde_modele ! flag de sauvegarde du modele
   integer           :: ul              ! Numero d'unite d'un fichier
-  integer             :: nb_casier, num_liaison, iliaison, icasier, ull, ulc
-  integer				:: num_casier_origine, num_casier_fin, ilcc, nb_liaisonCC, nb_liaisonRC, jcasier
+  integer           :: nb_casier, num_liaison, iliaison, icasier, ull, ulc
+  integer           :: num_casier_origine, num_casier_fin, ilcc, nb_liaisonCC, nb_liaisonRC, jcasier
   integer, dimension(:,:), allocatable :: connect_casier
 
 ! Erreur
@@ -869,7 +869,7 @@ use Fox_dom                 ! parser XML Fortran
   call extractDataContent(champ2,CritereArret)
   if (CritereArret /= TEMPS_MAXIMUM .and. &
       CritereArret /= NOMBRE_DE_PAS_TEMPS_MAXIMUM .and. &
-	  CritereArret /= COTE_MAXIMALE_AU_POINT_DE_CONTROLE) then
+      CritereArret /= COTE_MAXIMALE_AU_POINT_DE_CONTROLE) then
     Erreur%Numero = 305
     Erreur%ft   = err_305
     Erreur%ft_c = err_305c
@@ -1140,7 +1140,7 @@ use Fox_dom                 ! parser XML Fortran
           Erreur%ft_c = err_312c
           call TRAITER_ERREUR  (Erreur, post_processeur)
           return
-	     endif
+       endif
   end if
 
   if (post_processeur == POST_RUBENS) then
@@ -1161,7 +1161,7 @@ use Fox_dom                 ! parser XML Fortran
       FormatResu2 = FORMAT_STO_OPTHYCA
     endif
   else
-	   FormatResu2 = 0
+     FormatResu2 = 0
   endif
 ! fichier listing
 !----------------
@@ -1436,9 +1436,9 @@ use Fox_dom                 ! parser XML Fortran
 
       iprof = iprof + 1
     end do
-	XDT(isect) = (X(isect) - Profil(iprof)%AbsAbs) /               &
+    XDT(isect) = (X(isect) - Profil(iprof)%AbsAbs) /               &
                  (Profil(iprof + 1)%AbsAbs - Profil(iprof)%AbsAbs)
-	IDT(isect) = iprof
+    IDT(isect) = iprof
 
     iprof_inf = iprof
 
@@ -1626,7 +1626,7 @@ use Fox_dom                 ! parser XML Fortran
        ProfFinBief           , &
        absc_rel_ext_deb_bief , &
        absc_rel_ext_fin_bief , &
-	   InterpLinCoeffFrott   , &
+       InterpLinCoeffFrott   , &
        UniteListing          , &
        document              , &
        Erreur                  & ! Erreur
@@ -1720,7 +1720,7 @@ use Fox_dom                 ! parser XML Fortran
 
                Algorithme         , &
                size(X)            , &
-			   NbExtNoeud         , &
+               NbExtNoeud         , &
                Connect            , &
                impression_reseau  , &
                FichierListing%Unite, &
@@ -1976,22 +1976,22 @@ call LEC_DEVER             ( &
   !========================================================================
 
 
-    call LEC_LIAISON			   (&
-                  Liaison,		    &
+    call LEC_LIAISON         (&
+                  Liaison,    &
                   connect_casier,           &
-                  X,			    &
-                  Profil,		    &
+                  X,          &
+                  Profil,       &
                   ProfDebBief,              &
                   ProfFinBief,              &
                   document,                 &  ! Pointeur vers document XML
-                  Erreur				)
+                  Erreur)
 
     if (Erreur%Numero /= 0) then
           return
     end if
 
   !==========================================================================
-  !		CALCUL DE LA MATRICE DE CONNECTION CASIER - CASIER
+  !   CALCUL DE LA MATRICE DE CONNECTION CASIER - CASIER
   !=========================================================================
 
 
