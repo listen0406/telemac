@@ -2636,6 +2636,38 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
+!
+!     FOR 3D COUPLING WITH TOMAWAC, HYDROSTATIC HYPOTHESIS IS NECESSARY
+      IF(INCLUS(COUPLING,'TOMAWACT3D').AND.NONHYD)THEN
+!
+        WRITE(LU,190)
+        WRITE(LU,191)
+ 190    FORMAT(///,1X,'3D COUPLING WITH TOMAWAC IS BASED ON'
+     &               , ' HYDROSTATIC HYPOTHESIS',/,1X,///)
+ 191    FORMAT(///,1X,'YOU ARE USING NON HYDROSTATIC HYPOTHESIS'
+     &            ,/,1X,///)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     COMPATIBILITY BETWEEN VARIABLES FOR GAIA AND S3D_SEDI
+      IF(INCLUS(COUPLING,'GAIA  ')) THEN
+        S3D_SETDEP=-1
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     COMPATIBILITY BETWEEN OPTWIND AND WAQTEL FOR WIND VELOCITIES
+!     IF AN ASCII ATMOSPHERIC DATA FILE IS GIVEN
+      IF((OPTWIND.EQ.2.OR.OPTWIND.EQ.3).AND.INCLUS(COUPLING,'WAQTEL')
+     &   .AND.T3D_FILES(T3ATMA)%NAME(1:1).NE.' ') THEN
+        WRITE(LU,*) 'WARNING: WIND DATA ARE EXPECTED TO BE COMPATIBLE '
+     &           // 'WITH WAQTEL I.E. WIND VELOCITIES + OTHER METEO '
+     &           // 'DATA. YOU CANNOT RUN WITH ONLY WIND VELOCITIES '
+     &           // 'IN THE ASCII ATMOSPHERIC DATA FILE'
+      ENDIF
+!
+!-----------------------------------------------------------------------
 194   FORMAT(/,80('+'),/,'FOLLOWING ERROR DETECTED: ',/)
 195   FORMAT(/,80('+'))
 
