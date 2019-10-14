@@ -1,4 +1,4 @@
-
+2
 """
 Validation script for gouttedo
 """
@@ -26,16 +26,16 @@ class VnvStudy(AbstractVnvStudy):
         # shoal scalar mode
         self.add_study('vnv_1',
                        'tomawac',
-                       'tom_angularspred.cas')
+                       'tom_angularspread.cas')
 
 
         # shoal parallel mode
-        cas = TelemacCas('tom_angularspred.cas', get_dico('tomawac'))
+        cas = TelemacCas('tom_angularspread.cas', get_dico('tomawac'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_2',
                        'tomawac',
-                       'tom_angularspred_par.cas',
+                       'tom_angularspread_par.cas',
                        cas=cas)
 
         del cas
@@ -107,7 +107,7 @@ class VnvStudy(AbstractVnvStudy):
             freq, spectrum = spe.get_spectrum(point, record)
             # Plotting it
             plot1d(axe, freq, spectrum,
-                   plot_label='point {:06d}'.format(point),
+                   plot_label='point {:04d}'.format(point),
                    x_label='Frequencies',
                    y_label='Spectrum')
 
