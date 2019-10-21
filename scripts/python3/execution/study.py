@@ -346,7 +346,7 @@ class Study(object):
         # Identify the partitioner to use for Partel
         i_part = get_partitionner(self.cas.get('PARTITIONING TOOL'))
         #Are we gonna concatenate the output of partel or not ?
-        concat = self.cas.get('CONCATENATE PARTEL OUTPUT')
+        concat = self.cas.get('CONCATENATE PARTEL OUTPUT', '')
         s_concat = 'YES' if concat else 'NO'
 
         # ~~> Run partitioning/duplication for all input files

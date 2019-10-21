@@ -3,6 +3,7 @@ Release V8P0R3 (  /  /2019)
 
 Bug fixes
 ---------------------
+- Fix for Python3 error when running in parallel
 - Fix for TELEMAC-3D/AED2 coupling: Wrong computation of array BENTH4AED2
   + fluxes transmitted to T3D not correctly located (error with smashed elements)
   + wrong limitation of fluxes, should only be done for the benthic one
