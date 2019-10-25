@@ -11,9 +11,9 @@
 !
 !warning  USER SUBROUTINE
 !
-!history  Y AUDOUIN (LNHE)
-!+        20/09/2018
-!+        V8P0
+!history  F SOUILLE (LNHE)
+!+        22/10/2019
+!+        V8P1
 !+
 !
 !
@@ -30,10 +30,30 @@
 !
       INTEGER I
 !
+!     TYPE OF BOTTOM FUNCTION: 0 PARABOLIC / 1 EXP
+      INTEGER, PARAMETER :: BOTTOM_FUNCTION = 1
+!
 !-----------------------------------------------------------------------
 !
       DO I=1,NPOIN
-        ZF%R(I) = MAX(-0.2D0,-0.0246875D0*(X(I)-10.D0)**2)
+!       -------------------
+!       PARABOLIC FUNCTION:
+!       -------------------
+        IF (BOTTOM_FUNCTION.EQ.0) THEN
+          IF ((8D0.LE.X(I)).AND.(X(I).LE.12D0)) THEN
+            ZF%R(I) = 0.2D0-0.05D0*(X(I)-10.D0)**2
+          ELSE
+            ZF%R(I) = 0.0D0
+          ENDIF
+        ENDIF
+!
+!       ---------------------
+!       EXPONENTIAL FUNCTION:
+!       ---------------------
+        IF (BOTTOM_FUNCTION.EQ.1) THEN
+          ZF%R(I) = 0.25D0*EXP(-0.5D0*(X(I)-10.D0)**2)
+        ENDIF
+!
       ENDDO
       RETURN
       END

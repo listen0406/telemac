@@ -1,53 +1,32 @@
 /-------------------------------------------------------------------/
 /                        TELEMAC-2D                                 /
-/        TRANSCRITICAL BUMP CASE - P1/P1 DISCRETISATION             /
+/              TRANSCRITICAL BUMP CASE WITH FRICTION                /
 /-------------------------------------------------------------------/
-/
-/
-/ WITH WAVE EQUATION  DT=0.01 : 904 s HP 132
-/                     DT=0.02 : 344 s HP 132 (but slightly different)
-/                     DT=0.02 :  23 s HP C3700
-/
-/ HP C3700  compilateur HP      : 19 s  version 5.7 19/04/2007
-/ HP C3700  compilateur Nag     : 51 s  version 5.7 19/04/2007
-/ Dell 2.8 MHz  compilateur pgi : 15 s  version 5.7 19/04/2007
-/
-/ HP C3700  compilateur HP      : 19 s  version 5.8 30/11/2007
-/ HP C3700  compilateur Nag     : 53 s  version 5.8 26/12/2007
-/ Dell 2.8 MHz  compilateur pgi : 16 s  version 5.8 20/12/2007
-/
-/ HP C3700  compilateur HP      : 20 s  version 5.9 16/10/2008
-/ HP C3700  compilateur Nag     : 52 s  version 5.9 17/10/2008
-/ Dell 2.8 MHz  compilateur pgi : 15 s  version 5.9 16/10/2008
-/
-/ HP C3700  compilateur HP        : 21 s  version 6.0 24/11/2009
-/ HP C3700  compilateur Nag       : 53 s  version 6.0 27/11/2009
-/ Dell 2.8 MHz  compilateur Intel :  9 s  version 6.0 26/11/2009
-/
-/ Version 6.2
-/
-/ HP C3700  compilateur HP        : 23 s  04/05/2012
 /
 /----------------------------------------------
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-FORTRAN FILE                    = 'user_fortran_bumptrans'
-GEOMETRY FILE                   = geo_bump.slf
-BOUNDARY CONDITIONS FILE        = geo_bumpsub.cli
-RESULTS FILE                    = r2d_bumptrans_p1.slf
+FORTRAN FILE                    = 'user_fortran_friction'
+GEOMETRY FILE                   = geo_bump_friction.slf
+BOUNDARY CONDITIONS FILE        = geo_bump_friction.cli
+RESULTS FILE                    = r2d_bump.slf
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
-TITLE = 'TELEMAC 2D: TRANSCRITICAL BUMP CASE, P1/P1'
+TITLE = 'TELEMAC 2D: TRANSCRITICAL BUMP CASE'
+/
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,N,O,R'
 NUMBER OF PRIVATE ARRAYS        = 6
-GRAPHIC PRINTOUT PERIOD         = 500
-LISTING PRINTOUT PERIOD         = 500
-TIME STEP                       = 0.02
-NUMBER OF TIME STEPS            = 2500
+/
+GRAPHIC PRINTOUT PERIOD         = 1000
+LISTING PRINTOUT PERIOD         = 1000
+/
+DURATION                        = 120
+TIME STEP                       = 0.01
+/NUMBER OF TIME STEPS            = 2500
 MASS-BALANCE                    = YES
 /
 /----------------------------------------------
@@ -76,13 +55,18 @@ VELOCITY DIFFUSIVITY            = 0.
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
+/SCHEMES
+EQUATIONS                       = 'SAINT-VENANT FE'
+TREATMENT OF THE LINEAR SYSTEM  = 2 /1:PRIM 2:WAVE EQUATION
 /
 TYPE OF ADVECTION               = 1;5
 DISCRETIZATIONS IN SPACE        = 11;11
+/
+SOLVER                          = 1
 SOLVER ACCURACY                 = 1.E-5
 IMPLICITATION FOR DEPTH         = 0.6
 IMPLICITATION FOR VELOCITY      = 0.6
 /
-MATRIX STORAGE                  = 3
-TREATMENT OF THE LINEAR SYSTEM  = 2
-SOLVER                          = 1
+TIDAL FLATS                     = NO
+FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+CONTINUITY CORRECTION           = YES
