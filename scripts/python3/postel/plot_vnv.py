@@ -1022,6 +1022,7 @@ def vnv_plot2d(\
     plt.style.use('default')
     plt.rcParams.update(decoVNV)
     fig, ax = plt.subplots(1, 1, figsize=fig_size)
+    ax.set_aspect('equal')
 
     # mesh
     if plot_mesh:
