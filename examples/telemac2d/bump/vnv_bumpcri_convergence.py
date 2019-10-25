@@ -675,9 +675,10 @@ class BumpAnalyticSol():
             xb=10., bottom_function='parabolic', N=8001):
 
         # Physical properties
+        self.G = 9.81
         self.flow = flow
         self.q0 = Q/width
-        self.hc = (self.q0**2/G)**(1./3.)
+        self.hc = (self.q0**2/self.G)**(1./3.)
         self.hl = hl
 
         # 1D mesh
@@ -708,7 +709,7 @@ class BumpAnalyticSol():
             self.E[i] = self.zb[i] + self.H[i]
             self.U[i] = self.q0 / self.H[i]
             self.V[i] = 0.0
-            self.F[i] = abs(self.U[i])/np.sqrt(G*self.H[i])
+            self.F[i] = abs(self.U[i])/np.sqrt(self.G*self.H[i])
 
     def compute_subcritical_solution(self):
         coeff = np.zeros((4), dtype='d')
@@ -764,8 +765,8 @@ class BumpAnalyticSol():
                     hroots = np.sort(np.roots(coeff).real)
                     h1d[ic] = hroots[1]
                     if ic > i:
-                        state_L = 2*self.q0**2/h1d[ic] + G*h1d[ic]**2
-                        state_R = 2*self.q0**2/h1d[ic+1] + G*h1d[ic+1]**2
+                        state_L = 2*self.q0**2/h1d[ic] + self.G*h1d[ic]**2
+                        state_R = 2*self.q0**2/h1d[ic+1] + self.G*h1d[ic+1]**2
                         if state_L < state_R:
                             hjump = True
                             x_shock = self.x[ic]
@@ -803,3 +804,11 @@ class BumpAnalyticSol():
 
     def cleantxt(self, path=''):
         os.system("rm {}".format(path + '/ANALYTIC_SOL.txt'))
+
+def polyd3_coef(coef, z, q, h, zm):
+    G = 9.81
+    coef[0] = 1.0
+    coef[1] = z - q**2/(2.*G*h**2) - h - zm
+    coef[2] = 0.0
+    coef[3] = q**2/(2.*G)
+    return 0
