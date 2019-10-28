@@ -51,8 +51,8 @@ class VnvStudy(AbstractVnvStudy):
         hm = np.max(self.sol.H)
         sigma = abs(um) + np.sqrt(9.81*hm)
         self.timestep = min(self.timestep, self.CFL*dx_min/sigma)
-        print("CFL: {} TIME STEP FIXED TO : {}"\
-            .format(self.CFL, self.timestep))
+        #print("CFL: {} TIME STEP FIXED TO : {}"\
+        #    .format(self.CFL, self.timestep))
         #----------------------------------------------------------------------
 
         # Numerical schemes tested:
