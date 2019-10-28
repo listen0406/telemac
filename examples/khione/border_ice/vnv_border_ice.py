@@ -50,26 +50,26 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_seq:T2DRES',
                             'f2d_border-ice.slf',
-                            eps=[1.E-6])
+                            eps=[1.E-3])
         self.check_epsilons('vnv_seq:ICERES',
                             'fce_border-ice.slf',
-                            eps=[1.E-6])
+                            eps=[1.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_par:T2DRES',
                             'f2d_border-ice.slf',
-                            eps=[1.E-1])
+                            eps=[1.])
         self.check_epsilons('vnv_par:ICERES',
                             'fce_border-ice.slf',
-                            eps=[100.])
+                            eps=[1000.])
 
         # Comparison between serial and parallel run.
         self.check_epsilons('vnv_seq:T2DRES',
                             'vnv_par:T2DRES',
-                            eps=[1.E-1])
+                            eps=[1.])
         self.check_epsilons('vnv_seq:ICERES',
                             'vnv_par:ICERES',
-                            eps=[100.])
+                            eps=[1000.])
 
     def _post(self):
         """

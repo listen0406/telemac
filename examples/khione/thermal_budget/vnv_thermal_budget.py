@@ -104,11 +104,11 @@ class VnvStudy(AbstractVnvStudy):
         # OBSERVATION:
         #
         #Plotting thermal fluxes
-        phis = res_ice_1.get_timeseries_on_points([[0., 0.]], 'NET SOLRAD')
-        phib = res_ice_1.get_timeseries_on_points([[0., 0.]], 'EFFECTIVE SOLRAD')
-        phie = res_ice_1.get_timeseries_on_points([[0., 0.]], 'EVAPO HEAT FLUX')
-        phih = res_ice_1.get_timeseries_on_points([[0., 0.]], 'CONDUC HEAT FLUX')
-        phip = res_ice_1.get_timeseries_on_points([[0., 0.]], 'PRECIP HEAT FLUX')
+        phis = res_ice_1.get_timeseries_on_points('NET SOLRAD', [[0., 0.]])
+        phib = res_ice_1.get_timeseries_on_points('EFFECTIVE SOLRAD', [[0., 0.]])
+        phie = res_ice_1.get_timeseries_on_points('EVAPO HEAT FLUX', [[0., 0.]])
+        phih = res_ice_1.get_timeseries_on_points('CONDUC HEAT FLUX', [[0., 0.]])
+        phip = res_ice_1.get_timeseries_on_points('PRECIP HEAT FLUX', [[0., 0.]])
         phit = phis - phib - phie - phih - phip
         fig, ax = plt.subplots(1, 1, figsize=(10, 4))
         datetimes = compute_datetimes(res_ice_1.times, initial_date=res_ice_1.datetime)
@@ -127,7 +127,7 @@ class VnvStudy(AbstractVnvStudy):
 
         #Plotting comparison with CRISSP2D
         exp = np.loadtxt('data/ref_crissp2d.prn')
-        values = res_vnv_1.get_timeseries_on_nodes([95], 'TEMPERATURE')
+        values = res_vnv_1.get_timeseries_on_nodes('TEMPERATURE', [95])
         fig, ax = plt.subplots(1, 1, figsize=(10, 3))
         datetimes_exp = compute_datetimes(exp[:, 0], initial_date=res_ice_1.datetime)
         datetimes = compute_datetimes(res_vnv_1.times, initial_date=res_ice_1.datetime)
