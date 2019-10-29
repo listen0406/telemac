@@ -97,7 +97,7 @@ def rotate(x, y, angle=0., center=[0., 0.]):
     rot00 = np.cos(np.pi*angle/180.)
     rot01 = np.sin(np.pi*angle/180.)
     xnew = rot00*(x - center[0]) + rot01*(y - center[1])
-    ynew =-rot01*(x - center[0]) + rot00*(y - center[1])
+    ynew = -rot01*(x - center[0]) + rot00*(y - center[1])
     return xnew + center[0], ynew + center[1]
 
 def plot2d_annotate_bnd(axe, tri, bnd_info,
@@ -164,7 +164,6 @@ def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
 
     if colors is None:
         colors = mpl.pyplot.rcParams['axes.prop_cycle'].by_key()['color']
-    label_bool = [False for i in range(len(colors))]
 
     nliq_bnd = np.max(numliq)
 
@@ -410,7 +409,8 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
                 img = axe.tricontour(mesh, data, cmap=cmap, **kwargs)
         else:
             if levels is not None:
-                img = axe.tricontour(mesh, data, levels, colors=colors, **kwargs)
+                img = axe.tricontour(mesh, data, levels, colors=colors,
+                                     **kwargs)
             else:
                 img = axe.tricontour(mesh, data, colors=colors, **kwargs)
     elif isinstance(mesh, tuple):

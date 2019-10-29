@@ -57,17 +57,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_longflume.slf',
-                            eps=[1.E-6])
+                            eps=[1.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
                             'f2d_longflume.slf',
-                            eps=[1.E-6])
+                            eps=[1.E-3])
 
         # Comparison between serial and parallel run.
         self.check_epsilons('vnv_2:T2DRES',
                             'vnv_3:T2DRES',
-                            eps=[1.E-6])
+                            eps=[1.])
 
 
     def _post(self):
@@ -159,8 +159,8 @@ class VnvStudy(AbstractVnvStudy):
 
         for x in xpos:
             plot1d_history_TCf(\
-                res_vnv_2,
-                [[x, 75.]],
+                res=res_vnv_2,
+                points=[[x, 75.]],
                 xlim=[datetime.datetime(2016, 12, 2, 0, 0, 0),
                       datetime.datetime(2016, 12, 2, 4, 0, 0)],
                 fig_name='img/timeseries_TCf_at_xy={}_75'.format(int(x)))
@@ -232,8 +232,8 @@ def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     fig, ax = plt.subplots(1, 1, figsize=(10, 4))
     axb = ax.twinx()
     # get data values
-    T = res.get_timeseries_on_points(points, 'TEMPERATURE')
-    C = res.get_timeseries_on_points(points, 'FRAZIL')
+    T = res.get_timeseries_on_points('TEMPERATURE', points)
+    C = res.get_timeseries_on_points('FRAZIL', points)
     # get datetimes
     datetimes = compute_datetimes(res.times,
                                   initial_date=res.datetime)
