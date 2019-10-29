@@ -38,7 +38,7 @@ BOUNDARY CONDITIONS FILE  : geo_flotteurs.cli
 GEOMETRY FILE             : geo_flotteurs.slf
 RESULTS FILE              : r2d_flotteurs_v2p0.slf
 PREVIOUS COMPUTATION FILE : pre_flotteurs_v1p0.slf
-DROGUES FILE              : flo.dat
+ASCII DROGUES FILE        : flo.dat
 /
 /----------------------------------------------------------------------
 /                        OPTIONS GENERALES
@@ -82,5 +82,5 @@ TREATMENT OF THE LINEAR SYSTEM               : 2
 / FLOTTEURS ET SECTIONS DE CONTROLE
 /----------------------------------------------------------------------
 CONTROL SECTIONS                             : 56;211;286;43
-NUMBER OF DROGUES                            : 100
+MAXIMUM NUMBER OF DROGUES                    : 100
 PRINTOUT PERIOD FOR DROGUES                  : 60
