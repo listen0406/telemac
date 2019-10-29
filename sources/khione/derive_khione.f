@@ -178,7 +178,7 @@
      &  DX,DY,RVOID,RVOID,RVOID,SHPFLO,RVOID,RVOID,SURDET,DT,
      &  IKLE,IFABOR,ELTFLO,IVOID,
      &               FRE,ELTBUF,ISUB,IELM,IELMU,NELEM,NELMAX,
-     &               NOMB,NPOIN,NPOIN,3,NRK,
+     &               NOMB,NPOIN,3,NRK,
      &               1,1,MESH,NFLOT,NPOIN,SENS,
      &               SHPBUF,SHZBUF,SHZBUF,FREBUF,SIZEBUF,
      &               APOST=.TRUE.,ASIGMA=.FALSE.,ASTOCHA=STOCHA,
