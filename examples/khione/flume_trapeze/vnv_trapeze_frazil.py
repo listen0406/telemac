@@ -88,7 +88,7 @@ class VnvStudy(AbstractVnvStudy):
         #
         #Plotting mesh
         vnv_plot2d(\
-            'BOTTOM',
+            '',
             geo,
             record=0,
             plot_mesh=True,
