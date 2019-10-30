@@ -380,7 +380,7 @@ use the options --validation/reference/user/release/theory to compile only one
                 todo.append('user')
         if options.theory_guide or doall:
             # theory guide only available for telemac3d
-            if code_name in ['telemac3d', 'mascaret']:
+            if code_name in ['telemac3d', 'mascaret', 'waqtel']:
                 todo.append('theory_guide')
         for doc_type in todo:
             doc_dir = path.join(root, 'documentation',
