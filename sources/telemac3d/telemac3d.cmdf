@@ -533,6 +533,7 @@ files: bief_def.f
   gettri.f
   slop10.f
   slopes.f
+  couple_mod.F
 
 [damocles]
 path: <root>|sources|utils|damocles
