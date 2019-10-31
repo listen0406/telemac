@@ -22,24 +22,28 @@ class VnvStudy(AbstractVnvStudy):
         self.refinement_levels = 3
         self.temporary_files = []
 
-        # time parameters:
+        # Duration:
         self.time_period = 6.283185308 # one rotation
         self.duration = self.time_period/4. # 1/4 of the complete rotation
-        self.timestep = self.time_period/1280.
-        self.variable_timestep = True
-        self.CFL = 0.5
 
-        # Variable time step does'nt seem to work properly with FE.
-        # TODO: check Dt computation in TELEMAC with FE.
-        # In this case we set a dt according the CFL on
-        # the finest mesh with dt = CFL*dx/(|U| + sqrt(gH))
-        G = 9.81
-        U0 = 15.
-        H0 = 2.
-        dx_0 = 1.
-        dx_min = dx_0/(2.**self.refinement_levels)
-        sigma = U0 + np.sqrt(G*H0)
-        self.timestep = min(self.CFL*dx_min/sigma, self.timestep)
+        # Time discretization:
+        # WARNING: variable timestep not fully fonctionnal with FE methods atm.
+        self.variable_timestep = False
+        self.CFL = 0.9
+        #----------------------------------------------------------------------
+        self.timestep = self.time_period/640.
+        #print("CONSTANT TIME STEP FIXED TO : {}".format(self.timestep))
+        #----------------------------------------------------------------------
+        # Manual CFL condition computation to determine timestep:
+        dx_0 = 1. # dx_0 ~= Lx/Nx0 = 20/20
+        dx_min = dx_0/(2.**self.refinement_levels) #dx on the finest mesh
+        um = 15. # max(U) = Uanalytic(x=20, y=20) = 14.1421
+        hm = 2.  # max(h) = h0
+        sigma = abs(um) + np.sqrt(9.81*hm)
+        self.timestep = min(self.timestep, self.CFL*dx_min/sigma)
+        #print("CFL: {} TIME STEP FIXED TO : {}"\
+        #    .format(self.CFL, self.timestep))
+        #----------------------------------------------------------------------
 
     def _pre(self):
         """
@@ -63,7 +67,7 @@ class VnvStudy(AbstractVnvStudy):
         if self.variable_timestep:
             cas.remove('NUMBER OF TIME STEPS')
             cas.set('DURATION', self.duration)
-            cas.set('DESIRED COURANT NUMBER', 0.9)
+            cas.set('DESIRED COURANT NUMBER', self.CFL)
             cas.set('VARIABLE TIME-STEP', self.variable_timestep)
         else:
             cas.set('NUMBER OF TIME STEPS', int(self.duration/self.timestep))
@@ -120,18 +124,15 @@ class VnvStudy(AbstractVnvStudy):
         var_list = [
             'CHARACT_STRONG',
             'N_SCHEME', 'N_SCHEME   COR1', 'N_SCHEME   COR2', 'LIMP N_SCHEME',
-            'ERIA SCHEME', 'CHARACT_WEAK',
+            'NERD SCHEME', 'CHARACT_WEAK',
             'PSI_SCHEME', 'PSI_SCHEME COR1', 'PSI_SCHEME COR2', 'LIPS_SCHEME']
 
         var_labels_short = [
             'SCHAR', 'N', 'N PC1', 'N PC2', 'N LIPS',
-            'ERIA', 'WCHAR', 'PSI', 'PSI PC1', 'PSI PC2', 'PSI LIPS']
+            'NERD', 'WCHAR', 'PSI', 'PSI PC1', 'PSI PC2', 'PSI LIPS']
 
         if self.variable_timestep:
-            time_label = "$CFL = {}$"\
-                         .format(self.CFL)
-            #time_label = "$CFL = {}$ $(\\Delta t = {:0.3f})$"\
-            #             .format(self.CFL, self.timestep)
+            time_label = "$CFL = {}$".format(self.CFL)
         else:
             time_label = "$\\Delta t = {:0.3f}$".format(self.timestep)
 
@@ -491,7 +492,7 @@ class VnvStudy(AbstractVnvStudy):
                     legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
                     x_labels=var_labels_short,
                     y_scale='log',
-                    fig_title='Error time integrals: $\\frac{1}{t_f} \\int_{0}^{t_f} E(t) dt$',
+                    fig_title='Errors',
                     fig_name="img/t2d_cone_errors_tf_finemesh_mesh{}"\
                     .format(j),
                     annotate=True)
