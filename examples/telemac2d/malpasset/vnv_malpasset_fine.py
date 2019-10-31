@@ -228,5 +228,5 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # Delete results
-        del geo
-        del res
+        geo.close()
+        res.close()

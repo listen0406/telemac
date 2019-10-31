@@ -248,8 +248,8 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/Velocity_arrows_'+res_labels[idx])
 
         # Closing files
-        del res_vnv_1_t2dgeo
-        del res_vnv_1_t2dres
+        res_vnv_1_t2dgeo.close()
+        res_vnv_1_t2dres.close()
 
         # Plot forces:
         file_path = path.join(self.get_vnv_working_dir('vnv_1'), 'massb_A.txt')
