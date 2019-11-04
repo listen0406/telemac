@@ -94,6 +94,11 @@
 !+   V8P0
 !+   Initial implementation
 !
+!history  M.S.TURNBULL (HRW)
+!+   04/11/2019
+!+   V8P3
+!+   Corrections
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NP      |-->| NUMBER OF PARCELS TO BE CREATED
 !| NP_MAX  |-->| MAXIMUM NUMBER OF PARCELS TO BE CREATED
@@ -200,7 +205,7 @@
       ENDDO
 !
 !     TOTAL NUMBER OF PARCELS FOR CURRENT PROCESSOR
-      NPI = INT(A+1.D0)
+      NPI = INT(A)
       NPP = NPI + NP
       IF( NCSIZE.GT.1 ) NPP = P_ISUM( NPP )
 !     CHECK AGAINST NUMBER OF PARCELS POSSIBLE
@@ -220,7 +225,7 @@
 !
       IF( NCSIZE.GT.1 ) THEN
         NPP = 0
-        DO JPID = 1,NCSIZE
+        DO JPID = 0,NCSIZE-1
           IF( JPID.EQ.IPID ) THEN
             NPP = NPP + NPI
             ITAG = NPP
@@ -422,6 +427,11 @@
 !+   V8P0
 !+   Initial implementation
 !
+!history  M.S.TURNBULL (HRW)
+!+   04/11/2019
+!+   V8P3
+!+   Corrections
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NP      |-->| NUMBER OF PARCELS TO BE CREATED
 !| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) PARCELS
@@ -504,7 +514,7 @@
 !     (ACROSS ALL PROCESSORS)
 !
 !       SIZE AND AREA OF THE POLYGON
-        A = ( XG(NG2)*YG(1) - XG(1)*YG(NG2) )
+        A = ( XG(NG2)*YG(NG1) - XG(NG1)*YG(NG2) )
         XA = XG(NG2)
         YA = YG(NG2)
         XI = XG(NG2)
@@ -610,7 +620,6 @@
           ENDDO
 !
           IF( NCSIZE.GT.1 ) THEN
-            JPID = P_IMAX(JPID)
             NTAG = P_IMAX(NTAG)
           ENDIF
           IF( JPID.EQ.IPID ) THEN

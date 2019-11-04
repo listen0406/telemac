@@ -18,6 +18,11 @@
 !+   Initial implementation to support TecPlot and BlueKenue parcel
 !+     files.
 !
+!history  M.S.TURNBULL (HRW)
+!+        04/11/2019
+!+        V8P3
+!    Corrections
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LTL            |-->| CURRENT TIME STEP
 !| ATL            |-->| TIME OF TIME STEP, IN SECONDS
@@ -63,6 +68,8 @@
 !
       INTEGER           ID, LUFLO,LUBLO, I,IPROC,IFLOT, NFLOTG
       INTEGER           I1,I2,I3
+      INTEGER           IFRAME, NFLOT_START, NFLOTG_START
+      DOUBLE PRECISION  V1
       LOGICAL           YESITDOES
       CHARACTER(LEN=32) TEXTE(3)
       REAL              R1,R2,R3
@@ -71,6 +78,8 @@
 !
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
+!
+      SAVE IFRAME, NFLOT_START, NFLOTG_START
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -104,6 +113,7 @@
 !
 !         HEADER OF BLUE KENUE PARCEL FILE IN ASCII FORM
           IF( T2DBLO%FMT .EQ.'BKBINPCL' .AND. T2DBLO%NAME.NE.'' ) THEN
+            IFRAME = 0
             LUBLO = T2DBLO%LU
             CLOSE(LUBLO)
             OPEN( LUBLO, FILE=TRIM(T2DBLO%TELNAME),FORM='FORMATTED',
@@ -136,6 +146,12 @@
           ENDIF
 !
         ENDIF
+!
+        NFLOT_START = NFLOT
+        IF (NCSIZE.GT.1) THEN
+          NFLOTG_START = P_ISUM(NFLOT)
+        ENDIF          
+!
         DEJA = .TRUE.
       ENDIF
 !
@@ -261,10 +277,11 @@
 !
             IF(IPID.EQ.0) THEN
 !
-              WRITE(LUBLO) LTL,LTL+1,
+              IFRAME = IFRAME + 1
+              WRITE(LUBLO) IFRAME,IFRAME,
      &          CURDAT(1),CURDAT(2),CURDAT(3),
      &          CURTIM(1),CURTIM(2),CURTIM(3),MILSEC
-              WRITE(LUBLO) NFLOTG
+              WRITE(LUBLO) NFLOTG_START
               I2 = 0
               DO IPROC = 1,NCSIZE
                 INQUIRE(FILE=EXTENS(NCSIZE,IPROC),EXIST=YESITDOES)
@@ -283,19 +300,26 @@
                   I2 = I2 + I1
                 ENDIF
               ENDDO
+!
+              DO IFLOT = NFLOTG+1,NFLOTG_START
+                V1 = -1.D0
+                XFLOT(IFLOT) = SQRT(V1)
+                YFLOT(IFLOT) = SQRT(V1)
+              END DO
+!
               WRITE(LUBLO)
-     &          ( REAL(XFLOT(TAGFLO(IFLOT))), IFLOT = 1,NFLOTG )
+     &          ( REAL(XFLOT(IFLOT)), IFLOT = 1,NFLOTG_START )
               WRITE(LUBLO)
-     &          ( REAL(YFLOT(TAGFLO(IFLOT))), IFLOT = 1,NFLOTG )
+     &          ( REAL(YFLOT(IFLOT)), IFLOT = 1,NFLOTG_START )
               IF( NPOIN2.NE.NPOIN3 ) THEN
                 WRITE(LUBLO)
-     &          ( REAL(ZFLOT(TAGFLO(IFLOT))), IFLOT = 1,NFLOTG )
+     &          ( REAL(ZFLOT(IFLOT)), IFLOT = 1,NFLOTG_START )
               ENDIF
               WRITE(LUBLO)
-     &          ( REAL(TAGFLO(TAGFLO(IFLOT))), IFLOT = 1,NFLOTG )
+     &          ( REAL(TAGFLO(IFLOT)), IFLOT = 1,NFLOTG_START )
               WRITE(LUBLO)
-     &          ( REAL(CLSFLO(TAGFLO(IFLOT))), IFLOT = 1,NFLOTG )
-              WRITE(LUBLO) NFLOTG
+     &          ( REAL(CLSFLO(IFLOT)), IFLOT = 1,NFLOTG_START )
+              WRITE(LUBLO) NFLOTG_START
 !
             ENDIF
 !
@@ -333,25 +357,31 @@
           IF( T2DBLO%FMT .EQ.'BKBINPCL' .AND. T2DBLO%NAME.NE.'' ) THEN
             LUBLO = T2DBLO%LU
 !
-            WRITE(LUBLO) LTL,LTL+1,
+            IFRAME = IFRAME + 1
+            WRITE(LUBLO) IFRAME,IFRAME,
      &          CURDAT(1),CURDAT(2),CURDAT(3),
      &          CURTIM(1),CURTIM(2),CURTIM(3),MILSEC
-            WRITE(LUBLO) NFLOT
+            WRITE(LUBLO) NFLOT_START
+!
+            DO IFLOT = NFLOT+1,NFLOT_START
+              V1 = -1.D0
+              XFLOT(IFLOT) = SQRT(V1)
+              YFLOT(IFLOT) = SQRT(V1)
+            END DO
 !
             WRITE(LUBLO)
-     &        ( REAL(XFLOT(TAGFLO(IFLOT))), IFLOT = 1,NFLOT )
+     &        ( REAL(XFLOT(IFLOT)), IFLOT = 1,NFLOT_START )
             WRITE(LUBLO)
-     &        ( REAL(YFLOT(TAGFLO(IFLOT))), IFLOT = 1,NFLOT )
+     &        ( REAL(YFLOT(IFLOT)), IFLOT = 1,NFLOT_START )
             IF( NPOIN2.NE.NPOIN3 ) THEN
               WRITE(LUBLO)
-     &        ( REAL(ZFLOT(TAGFLO(IFLOT))), IFLOT = 1,NFLOT )
+     &        ( REAL(ZFLOT(IFLOT)), IFLOT = 1,NFLOT_START )
             ENDIF
             WRITE(LUBLO)
-     &        ( REAL(TAGFLO(TAGFLO(IFLOT))), IFLOT = 1,NFLOT )
+     &        ( REAL(TAGFLO(IFLOT)), IFLOT = 1,NFLOT_START )
             WRITE(LUBLO)
-     &        ( REAL(CLSFLO(TAGFLO(IFLOT))), IFLOT = 1,NFLOT )
-!
-            WRITE(LUBLO) NFLOT
+     &        ( REAL(CLSFLO(IFLOT)), IFLOT = 1,NFLOT_START )
+            WRITE(LUBLO) NFLOT_START
 !
           ENDIF
 !

@@ -8736,7 +8736,6 @@
 !
         IF(IELM.EQ.10) THEN
           TAGFLO(NFLOT)=TAG
-          CLSFLO(NFLOT)=CLS
           ELTFLO(NFLOT)=ELT
           SHPFLO(1,NFLOT)=SHP1
           SHPFLO(2,NFLOT)=SHP2
@@ -8752,7 +8751,6 @@
      &                +SHP3*MESH%Y%R(N3)
         ELSEIF(IELM.EQ.40) THEN
           TAGFLO(NFLOT)=TAG
-          CLSFLO(NFLOT)=CLS
           ELTFLO(NFLOT)=ELT
           ETAFLO(NFLOT)=ETA
           SHPFLO(1,NFLOT)=SHP1
@@ -9207,7 +9205,12 @@
           HEAPALG(NCHARA)%FLAG=FLAG(IPLOT)
           HEAPALG(NCHARA)%VX=V_X(IPLOT)
           HEAPALG(NCHARA)%VY=V_Y(IPLOT)
-          HEAPALG(NCHARA)%VZ=0.D0
+! This way requires DECLARATIONS_PARALLEL to be recompiled
+!          heapalg(nchara)%iclass=cls(iplot)
+! Do a "fix" which stores the class in another variable
+!          HEAPALG(NCHARA)%VZ=0.D0
+          HEAPALG(NCHARA)%VZ=float(cls(iplot))
+! End of "fix"
           HEAPALG(NCHARA)%UX=U_X(IPLOT)
           HEAPALG(NCHARA)%UY=U_Y(IPLOT)
           HEAPALG(NCHARA)%UZ=0.D0
@@ -9286,7 +9289,14 @@
 !
             V_X(NPLOT+I)=RECVALG(I)%VX
             V_Y(NPLOT+I)=RECVALG(I)%VY
-            V_Z(NPLOT+I)=RECVALG(I)%VZ
+!
+! This way requires DECLARATIONS_PARALLEL to be recompiled
+!            cls(nplot+i)=recvalg(i)%iclass
+! Do a "fix" which stores the class in another variable
+!            V_Z(NPLOT+I)=RECVALG(I)%VZ
+            V_Z(NPLOT+I)=0.d0
+            cls(nplot+i)=int(RECVALG(I)%VZ)
+! End of "fix"
             U_X(NPLOT+I)=RECVALG(I)%UX
             U_Y(NPLOT+I)=RECVALG(I)%UY
             U_Z(NPLOT+I)=RECVALG(I)%UZ
@@ -9405,7 +9415,6 @@
               IF(IELM.EQ.10) THEN
                 DO I=IFLOT,N_INFO_ALG
                   TAGFLO(I)=TAGFLO(I+1)
-                  CLSFLO(I)=CLSFLO(I+1)
                   FLAGFLO(I)=FLAGFLO(I+1)
                   V_X(I)=V_X(I+1)
                   V_Y(I)=V_Y(I+1)
@@ -9425,7 +9434,6 @@
               ELSEIF(IELM.EQ.40) THEN
                 DO I=IFLOT,N_INFO_ALG
                   TAGFLO(I)=TAGFLO(I+1)
-                  CLSFLO(I)=CLSFLO(I+1)
                   FLAGFLO(I)=FLAGFLO(I+1)
 !
                   V_X(I)=V_X(I+1)
