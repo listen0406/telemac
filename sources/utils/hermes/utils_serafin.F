@@ -2507,7 +2507,7 @@
 #if defined NAGFOR
         INTEGER_SIZE=4
 #else
-        INTEGER_SIZE=INT(SIZEOF(I))!SHOULD RETURN A VALUE BETWEEN
+        INTEGER_SIZE=BIT_SIZE(I)/8!SHOULD RETURN A VALUE BETWEEN
                                    !4 OR 8,MAYBE MORE LATER, BUT IT WILL
                                    !FIT INTO AN INT ANYWAY
 #endif
