@@ -436,6 +436,7 @@ files: bief_def.f
   drogues.f
   algae_transp.f
   deall_bief.f
+  couple_mod.F
 
 [damocles]
 path: <root>|sources|utils|damocles

@@ -216,10 +216,10 @@ class VnvStudy(AbstractVnvStudy):
 
 
         # Closing files
-        del geo
-        del res_vnv_1
-        del res_vnv_2
-        del res_vnv_3
+        geo.close()
+        res_vnv_1.close()
+        res_vnv_2.close()
+        res_vnv_3.close()
 
 def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     """

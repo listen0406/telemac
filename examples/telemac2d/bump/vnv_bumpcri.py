@@ -331,10 +331,6 @@ class VnvStudy(AbstractVnvStudy):
             vectors=True, vectors_scale=30,
             grid_resolution=[10, 10])
 
-        # Closing files
-        del geom
-        del res
-
         #======================================================================
         # COMPARISON OF NUMERICAL SCHEMES:
         #
@@ -449,8 +445,12 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # Delete results
+        # Closing files
+        geom.close()
+        res.close()
+
         for res in res_list:
-            del res
+            res.close()
 
 #******************************************************************************
 class Bottom():

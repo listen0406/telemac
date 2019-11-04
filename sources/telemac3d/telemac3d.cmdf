@@ -534,6 +534,7 @@ files: bief_def.f
   read_config.f
   bief_init.f
   addtracer.f
+  couple_mod.F
 
 [damocles]
 path: <root>|sources|utils|damocles

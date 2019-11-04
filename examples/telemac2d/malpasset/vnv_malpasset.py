@@ -688,6 +688,5 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # Delete results
         for res in res_list:
-            del res
-        del geo
-        del kin1_res
+            res.close()
+        geo.close()
