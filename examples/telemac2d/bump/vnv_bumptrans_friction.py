@@ -351,10 +351,8 @@ class VnvStudy(AbstractVnvStudy):
             annotate=True)
 
         #======================================================================
-        # Delete results
         # Closing files
         geom.close()
         res.close()
-
         for res in res_list:
             res.close()

@@ -610,7 +610,7 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # Delete results
-        for res in res_list:
-            res.close
         geom_res.close()
         nerd_res.close()
+        for res in res_list:
+            res.close()

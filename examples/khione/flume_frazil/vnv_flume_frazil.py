@@ -2,10 +2,6 @@
 """
 Validation script for flume_frazil
 """
-import datetime
-import matplotlib.dates as mdates
-import matplotlib.pyplot as plt
-from postel.deco_vnv import decoVNV, decoVNV_1d
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
@@ -74,9 +70,11 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot1d, plot2d_scalar_filled_contour
-        from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
-            vnv_plot1d_history, vnv_plot1d_polylines
+        from postel.plot_actions import plot2d_scalar_filled_contour
+        from postel.plot_vnv import vnv_plot2d,\
+            vnv_plot1d_polylines
+        import datetime
+        import matplotlib.pyplot as plt
 
         geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
         res_vnv_1 = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
@@ -136,7 +134,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/T-2d_scalarmap',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
-            cbar_label='$T$ $(^\circ C)$')
+            cbar_label=r'$T$ $(^\circ C)$')
 
         #----------------------------------------------------------------------
         # Plotting difference between scal and parallel run
@@ -171,7 +169,7 @@ class VnvStudy(AbstractVnvStudy):
             'FREE SURFACE',
             res_vnv_2,
             legend_labels='free surface',
-            record=-1, 
+            record=-1,
             poly=[[0., 75.], [10000., 75.]],
             poly_number=[50],
             fig_size=(10, 3),
@@ -181,7 +179,7 @@ class VnvStudy(AbstractVnvStudy):
             plot_bottom=True)
 
         tf = res_vnv_2.times[-1]
-        times = [tf/10., 2.*tf/10., 3.*tf/10., 4.*tf/10.,  5.*tf/10., tf]
+        times = [tf/10., 2.*tf/10., 3.*tf/10., 4.*tf/10., 5.*tf/10., tf]
 
         vnv_plot1d_polylines(\
             'TEMPERATURE',
@@ -191,7 +189,7 @@ class VnvStudy(AbstractVnvStudy):
             poly=[[0., 75.], [10000., 75.]],
             poly_number=[150],
             fig_size=(10, 4),
-            y_label='$T$ $(\degree C)$',
+            y_label=r'$T$ $(\degree C)$',
             x_label='$x$ $(m)$',
             fig_name='img/profile_T',
             plot_bottom=False)
@@ -225,6 +223,9 @@ def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     """
     Plot 1d timeseries of temperature and frazil
     """
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+    from postel.deco_vnv import decoVNV, decoVNV_1d
     # plot initialization
     plt.style.use('default')
     plt.rcParams.update(decoVNV)
@@ -246,11 +247,13 @@ def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     if xlim is not None:
         ax.set_xlim(xlim[0], xlim[1])
     ax.set_xlabel('t (h)')
-    ax.set_ylabel('$T$ $(\degree C)$')
+    ax.set_ylabel(r'$T$ $(\degree C)$')
     axb.set_ylabel('$C_f$ (volume fraction)')
     ax.legend(loc=3)
     axb.legend(loc=4)
     # save figure:
     print(" "*8+"~> Plotting {}".format(fig_name))
     fig.savefig(fig_name)
-
+    # Close figure:
+    fig.clf()
+    plt.close()

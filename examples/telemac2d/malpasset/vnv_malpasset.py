@@ -686,7 +686,8 @@ class VnvStudy(AbstractVnvStudy):
             annotate=True)
 
         #======================================================================
-        # Delete results
+        # Closing files
+        geo.close()
+        kin1_res.close()
         for res in res_list:
             res.close()
-        geo.close()

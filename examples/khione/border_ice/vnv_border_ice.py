@@ -2,14 +2,9 @@
 """
 Validation script for border_ice
 """
-import datetime
-import matplotlib.dates as mdates
-import matplotlib.pyplot as plt
-from postel.deco_vnv import decoVNV, decoVNV_1d
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
-from data_manip.computation.datetimes import compute_datetimes
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -75,9 +70,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot1d, plot2d_scalar_filled_contour
-        from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
-            vnv_plot1d_history, vnv_plot1d_polylines
+        from postel.plot_vnv import vnv_plot2d
 
         geo, _ = self.get_study_res('vnv_seq:T2DGEO', load_bnd=True)
         #res_ini = TelemacFile(self.get_study_file('vnv_ini:T2DRES'))
@@ -117,7 +110,7 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # FIRST OBSERVATION:
         #
-        fig_size=(15, 3)
+        fig_size = (15, 3)
         times = [0., 3600., 7200.]
         hours = [0, 1, 2]
 
@@ -147,7 +140,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/T-2d_scalarmap_{}h'.format(hours[idx]),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                cbar_label='$T$ $(^\circ C)$')
+                cbar_label=r'$T$ $(^\circ C)$')
 
             # Plotting frazil
             vnv_plot2d(\
@@ -201,4 +194,3 @@ class VnvStudy(AbstractVnvStudy):
         res_par.close()
         res_ice_seq.close()
         res_ice_par.close()
-
