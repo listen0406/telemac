@@ -28,14 +28,14 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_border-ice.cas')
 
         # parallel
-        cas = TelemacCas('t2d_border-ice.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_par',
-                       'telemac2d',
-                       't2d_border-ice_par.cas',
-                       cas=cas)
+#        cas = TelemacCas('t2d_border-ice.cas', get_dico('telemac2d'))
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('vnv_par',
+#                       'telemac2d',
+#                       't2d_border-ice_par.cas',
+#                       cas=cas)
 
-        del cas
+#        del cas
 
 
     def _check_results(self):
@@ -58,13 +58,13 @@ class VnvStudy(AbstractVnvStudy):
                             'fce_border-ice.slf',
                             eps=[1000.])
 
-        # Comparison between serial and parallel run.
-        self.check_epsilons('vnv_seq:T2DRES',
-                            'vnv_par:T2DRES',
-                            eps=[1.])
-        self.check_epsilons('vnv_seq:ICERES',
-                            'vnv_par:ICERES',
-                            eps=[1000.])
+#        # Comparison between serial and parallel run.
+#        self.check_epsilons('vnv_seq:T2DRES',
+#                            'vnv_par:T2DRES',
+#                            eps=[1.])
+#        self.check_epsilons('vnv_seq:ICERES',
+#                            'vnv_par:ICERES',
+#                            eps=[1000.])
 
     def _post(self):
         """
@@ -75,7 +75,6 @@ class VnvStudy(AbstractVnvStudy):
         geo, _ = self.get_study_res('vnv_seq:T2DGEO', load_bnd=True)
         #res_ini = TelemacFile(self.get_study_file('vnv_ini:T2DRES'))
         res_seq = TelemacFile(self.get_study_file('vnv_seq:T2DRES'))
-        res_par = TelemacFile(self.get_study_file('vnv_par:T2DRES'))
         res_ice_seq = TelemacFile(self.get_study_file('vnv_seq:ICERES'))
         res_ice_par = TelemacFile(self.get_study_file('vnv_par:ICERES'))
 
@@ -110,9 +109,9 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # FIRST OBSERVATION:
         #
-        fig_size = (15, 3)
-        times = [0., 3600., 7200.]
-        hours = [0, 1, 2]
+        fig_size=(15, 3)
+        times = [0., 1800., 3600., 5400., 7200.]
+        minutes = [0, 30, 60, 90, 120]
 
         for idx, time in enumerate(times):
             # Plotting velocity
@@ -125,7 +124,7 @@ class VnvStudy(AbstractVnvStudy):
                 vectors_scale=15, vectors_normalize=False,
                 grid_resolution=[100, 20],
                 fig_size=fig_size,
-                fig_name='img/U-2d_scalarmap_{}h'.format(hours[idx]),
+                fig_name='img/U-2d_scalarmap_{}min'.format(minutes[idx]),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
                 cbar_label='$|U|$ $(m/s)$')
@@ -137,7 +136,7 @@ class VnvStudy(AbstractVnvStudy):
                 time=time,
                 filled_contours=True,
                 fig_size=fig_size,
-                fig_name='img/T-2d_scalarmap_{}h'.format(hours[idx]),
+                fig_name='img/T-2d_scalarmap_{}min'.format(minutes[idx]),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
                 cbar_label=r'$T$ $(^\circ C)$')
@@ -150,7 +149,7 @@ class VnvStudy(AbstractVnvStudy):
                 time=time,
                 filled_contours=True,
                 fig_size=fig_size,
-                fig_name='img/Cf-2d_scalarmap_{}h'.format(hours[idx]),
+                fig_name='img/Cf-2d_scalarmap_{}min'.format(minutes[idx]),
                 cmap_name='Blues_r',
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
@@ -164,7 +163,7 @@ class VnvStudy(AbstractVnvStudy):
                 var_factor=1000.0,
                 filled_contours=True,
                 fig_size=fig_size,
-                fig_name='img/Hg-2d_scalarmap_{}h'.format(hours[idx]),
+                fig_name='img/Hg-2d_scalarmap_{}min'.format(minutes[idx]),
                 cmap_name='coolwarm',
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
@@ -177,7 +176,7 @@ class VnvStudy(AbstractVnvStudy):
                 time=time,
                 filled_contours=True,
                 fig_size=fig_size,
-                fig_name='img/Ice-2d_scalarmap_{}h'.format(hours[idx]),
+                fig_name='img/Ice-2d_scalarmap_{}min'.format(minutes[idx]),
                 cmap_name='coolwarm',
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
@@ -190,7 +189,8 @@ class VnvStudy(AbstractVnvStudy):
 
         # Closing files
         geo.close()
+
+        #del res_ini
         res_seq.close()
-        res_par.close()
         res_ice_seq.close()
         res_ice_par.close()
