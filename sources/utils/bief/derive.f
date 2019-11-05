@@ -137,6 +137,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_ISUM
+      USE DROGUES, ONLY : PARCLSS
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -335,6 +336,10 @@
      &          H_FLU%R,NPOIN,IELM,NDP,NDP2,NPLAN,NELMAX,IKLE,SHZBUF,
      &          IELMU,NPOIN+NELMAX,U,V,W,AK,EP,H)
         END IF
+!
+        DO IFLOT=1,NFLOT_MAX
+          PARCLSS%I(IFLOT) = CLSFLO(IFLOT)
+        END DO
 !
         CALL DISP_ALGAE(NFLOT_MAX,NFLOT,MESH%DIM1,DT,AT,
      &                 U_X_AV_0%R,U_Y_AV_0%R,U_Z_AV_0%R,K_AV_0%R,

@@ -449,6 +449,7 @@ files: bief_def.f
   elebd31.f
   eleb3dt.f
   comp_seg.f
+  user_corlat.f
   corlat.f
   ptel11.f
   ptel41.f
@@ -489,17 +490,17 @@ path: <root>|sources|utils|damocles
 files: majus.f
   declarations_damocles.f
   preval.f
-  next.f
-  intlu.f
   longlu.f
   cmd.f
   precar.f
+  next.f
   carlu.f
   influ.f
   loglu.f
   classe.f
   dico.f
   aidelu.f
+  intlu.f
   realu.f
   prev.f
   damoc.f
@@ -644,7 +645,9 @@ files: declarations_sisyphe.f
   user_conlit.f
   disimp.f
   read_fic_conc.f
+  user_qgl.f
   qgl.f
+  user_cgl.f
   cgl.f
   conlit.f
   bedload_direction.f
@@ -701,15 +704,15 @@ files: declarations_sisyphe.f
   tassement_2.f
   rescue_sisyphe.f
   tassement.f
+  bedload_hiding_factor.f
+  bedload_effpnt.f
+  bedload_solidischarge.f
   bedload_diffin.f
   bedload_nerbed_vf.f
   flusec_sis.f
   bedload_solvs_fe.f
   bedload_solvs_vf.f
   bedload_evol.f
-  bedload_hiding_factor.f
-  bedload_effpnt.f
-  bedload_solidischarge.f
   bedload_main.f
   rescue_sisyphe_notperma.f
   coefro_sisyphe.f
@@ -719,12 +722,13 @@ files: declarations_sisyphe.f
   tobw_sisyphe.f
   tob_sisyphe.f
   cvsp_outputfiles.f
+  user_cvsp_db.f
   cvsp_db.f
   cvsp_p.f
   layers_p.f
   cvsp_check_steady.f
-  cvsp_check_f.f
   cvsp_integrate_volume.f
+  cvsp_check_f.f
   cvsp_compress_brut.f
   cvsp_compress_dp.f
   cvsp_add_section.f
@@ -732,25 +736,27 @@ files: declarations_sisyphe.f
   cvsp_compress_clean.f
   cvsp_rm_fraction.f
   cvsp_alt.f
+  cvsp_check_mass_bilan.f
   cvsp_check_l.f
   cvsp_check_anything.f
   cvsp_make_actlay.f
   cvsp_add_fraction.f
   cvsp_main.f
-  user_init_compo.f
-  init_compo.f
-  init_avai.f
+  cvsp_output_init.f
+  cvsp_init.f
   user_init_compo_coh.f
   init_compo_coh.f
   init_mixte.f
-  cvsp_output_init.f
-  cvsp_init.f
+  user_init_compo.f
+  init_compo.f
+  init_avai.f
   vitchu_sisyphe.f
   init_sediment.f
   layer.f
   fluxpr_sisyphe.f
   flusec_sisyphe.f
   calcuw.f
+  user_mean_grain_size.f
   mean_grain_size.f
   init_zero.f
   entete_sisyphe.f

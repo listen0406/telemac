@@ -150,6 +150,7 @@ files: bief_def.f
   elebd31.f
   eleb3dt.f
   comp_seg.f
+  user_corlat.f
   corlat.f
   ptel11.f
   ptel41.f
@@ -435,6 +436,7 @@ files: bief_def.f
   drogues.f
   algae_transp.f
   deall_bief.f
+  couple_mod.F
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -537,13 +539,13 @@ files: declarations_parallel.F
 path: <root>|sources|utils|special
 files: declarations_special.F
   print_header.f
-  write_error.f
   plante.F
-  check_call.f
   get_free_id.f
   get_nodes_per_element.f
-  check_allocate.f
+  write_error.f
+  check_call.f
   blanc2uscore.f
+  check_allocate.f
   extens.f
   sumtwo.f
 
@@ -578,10 +580,10 @@ files: declarations_tomawac.f
   iniphy.f
   ecrspe.f
   bnd_spectra.f
-  spetma.f
-  spejon.f
   gammln.f
   delfra.f
+  spetma.f
+  spejon.f
   fsprd1.f
   fsprd3.f
   fsprd2.f
@@ -605,9 +607,12 @@ files: declarations_tomawac.f
   prepro.f
   user_anamar.f
   anamar.f
+  user_wind.f
   venuti.f
+  user_current.f
   couuti.f
   lecdon.f
+  user_tide.f
   maruti.f
   lecdoi.f
   user_anacos.f
@@ -616,6 +621,7 @@ files: declarations_tomawac.f
   anaven.f
   condiw.f
   wac_init.F
+  wipj.f
   qporos.f
   noudon.f
   stress.f
@@ -646,16 +652,26 @@ files: declarations_tomawac.f
   qfrot1.f
   qwindl.f
   semimp.f
+  moudiss2.f
+  windiss1.f
   filt_sa.f
   rpi_intr.f
   diffrac.f
   predif.f
   limite.f
+  fric3d.f
+  fdissk.f
   propa.f
+  moudiss1.f
+  fbott3d.f
+  windiss3.f
+  windiss2.f
   transf.f
   read_spectra_coords.f
   cormar.f
   sor3d.f
+  uvstokes.f
+  fdiss3d.f
   wac.F
   point_tomawac.f
   nomvar_tomawac.f
