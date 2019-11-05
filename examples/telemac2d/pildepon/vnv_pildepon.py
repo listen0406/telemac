@@ -87,22 +87,22 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_4:T2DRES',
-                            eps=[])
+                            eps=[1.E-6, 1.E-7, 1.E-6, 1.E-7, 1.E-8, 3.E-5, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_pildepon_qua.slf',
-                            eps=[])
+                            eps=[1.E-4, 1.E-4, 1.E-5, 1.E-5, 1.E-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T2DRES',
                             'f2d_pildepon_qua.slf',
-                            eps=[])
+                            eps=[1.E-4, 1.E-4, 1.E-5, 1.E-5, 1.E-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_2:T2DRES',
                             'vnv_5:T2DRES',
-                            eps=[])
+                            eps=[1.E-4, 1.E-4, 1.E-5, 1.E-5, 1.E-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
