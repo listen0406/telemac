@@ -38,7 +38,8 @@
       USE DECLARATIONS_KHIONE, ONLY : ICEPROCESS,IND_F,IND_T,IND_S,
      &                ICETYPE,
      &                SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
-     &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEMS,THIFEMF,HUN,
+     &                ANFEM,THETA0,THETA1,BETA1,VBB,
+     &                THIFEM,THIFEMS,THIFEMF,HUN,
      &                TMELT,SURF_EF,TCR,BCH
       USE METEO_KHIONE,        ONLY : SYNC_METEO,
      &                            WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
@@ -161,10 +162,14 @@
      &            2*HPROP%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
               ENDIF
 !
+!             COMPUTING ICE COVER THERMAL GROWTH
               CALL ICOVER_GROWTH( TAIR%R(I),TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),SUMPH%R(I),
      &          ANFEM%R(I),THIFEMS%R(I),THIFEMF%R(I),
      &          SURF_EF,(0.D0), HIN,FHC, DT )
+!
+!             COMPUTING TOTAL ICE THICKNESS
+              THIFEM%R(I) = THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I)
 !
             ENDIF
 !

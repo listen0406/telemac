@@ -28,14 +28,14 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_border-ice.cas')
 
         # parallel
-#        cas = TelemacCas('t2d_border-ice.cas', get_dico('telemac2d'))
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('vnv_par',
-#                       'telemac2d',
-#                       't2d_border-ice_par.cas',
-#                       cas=cas)
+        cas = TelemacCas('t2d_border-ice.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_par',
+                       'telemac2d',
+                       't2d_border-ice_par.cas',
+                       cas=cas)
 
-#        del cas
+        del cas
 
 
     def _check_results(self):
@@ -58,13 +58,13 @@ class VnvStudy(AbstractVnvStudy):
                             'fce_border-ice.slf',
                             eps=[1000.])
 
-#        # Comparison between serial and parallel run.
-#        self.check_epsilons('vnv_seq:T2DRES',
-#                            'vnv_par:T2DRES',
-#                            eps=[1.])
-#        self.check_epsilons('vnv_seq:ICERES',
-#                            'vnv_par:ICERES',
-#                            eps=[1000.])
+        # Comparison between serial and parallel run.
+        self.check_epsilons('vnv_seq:T2DRES',
+                            'vnv_par:T2DRES',
+                            eps=[1.])
+        self.check_epsilons('vnv_seq:ICERES',
+                            'vnv_par:ICERES',
+                            eps=[1000.])
 
     def _post(self):
         """
@@ -76,7 +76,6 @@ class VnvStudy(AbstractVnvStudy):
         #res_ini = TelemacFile(self.get_study_file('vnv_ini:T2DRES'))
         res_seq = TelemacFile(self.get_study_file('vnv_seq:T2DRES'))
         res_ice_seq = TelemacFile(self.get_study_file('vnv_seq:ICERES'))
-        res_ice_par = TelemacFile(self.get_study_file('vnv_par:ICERES'))
 
         #======================================================================
         # DESCRIPTION PLOTS:
@@ -193,4 +192,3 @@ class VnvStudy(AbstractVnvStudy):
         #del res_ini
         res_seq.close()
         res_ice_seq.close()
-        res_ice_par.close()

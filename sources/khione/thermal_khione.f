@@ -345,7 +345,7 @@
                      SUBROUTINE ICOVER_GROWTH
 !                    ************************
 !
-     &  ( TAIR,TWAT,TFRZ, SUMPH, ANFEM,THIFEMS,THIFEMF,
+     &  ( TAIR,TWAT,TFRZ, SUMPH, ANFEM, THIFEMS,THIFEMF,
      &    EPK,HS1, HIN,FHC, DT )
 !
 !***********************************************************************
