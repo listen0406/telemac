@@ -4,7 +4,7 @@ To illustrate that TELEMAC \telemac{2d}  is capable of simulating the real
 inundation of a flood plain. Also to show the evolution in time of the 
 water surface and velocity patterns in the flood plain.
 
-\section{Approach}
+\subsection{Approach}
 This test case represents the plain of the river Culm (Devon, UK) over a 11 km
 reach. The river is meandering in its valley. A narrowing concentrates
 flow in the middle of the reach represented. The main channel is
@@ -13,7 +13,9 @@ prescribed vary in time to simulate one flood of the river.
 
 Field data concerning discharge and flooded areas were available for this event.
 
-\section{Geometry and mesh}
+\section{description}
+
+\subsection{Geometry and mesh}
 
 The  Size of the model river is approximately 10 km
 Water depth at rest = 0~m
@@ -31,7 +33,7 @@ Initially
 \begin{itemize}
 \item River entrance: Q = 28.32~m$^3$/s imposed
 \item  River outlet: H = 23.77~m imposed
-  \end{itemize}
+ \end{itemize}
 During the simulation, the discharge at the entrance and the water level at the outlet are
 varying with time and prescribed by the formatted data files.
 
@@ -53,12 +55,12 @@ The mesh and the topography are shown on Figure \ref{fig:culm:Mesh} and \ref{fig
   \caption{bathymetry of the culm case.}\label{fig:culm:Bathy}
 \end{figure}
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 The model of turbulence is constant viscosity
 with velocity diffusivity = 2~m$^2$/s.
 
-\section{Numerical parameters}
+\subsection{Numerical parameters}
 Type of advection:
 \begin{itemize}
 \item Methods of characteristics on velocities (scheme \#1),
@@ -70,9 +72,6 @@ The type of element is linear triangle (P1) for $h$ and for velocities.
 \item Implicitation for depth and  velocities = 1
 \item Solver: Conjugate gradient with solver accuracy 10$^{-4}$.
 \item tidal flat.
-\end{itemize}
-\subsection{Time data}
-\begin{itemize}
 \item Time step = 2 sec.
 \item  Simulation duration = 54000~s.
 \end{itemize}
@@ -100,3 +99,6 @@ in the plain close to the river.
  \includegraphicsmaybe{[width=.6\textwidth]}{../img/timeserie.png}
   \caption{Free surface at point(7841.22,6841.13).}\label{fig:culm:timeserie}
 \end{figure}
+
+\section{Conclusion}
+\telemac{2d} can simulate the flow resulting from the inundation of a river valley by natural floods.
