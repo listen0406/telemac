@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: SIS_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_SIS=40
+        INTEGER, PARAMETER :: NB_VAR_SIS=41
         CHARACTER(LEN=SIS_VAR_LEN),ALLOCATABLE :: VNAME_SIS(:)
         CHARACTER(LEN=SIS_INFO_LEN),ALLOCATABLE :: VINFO_SIS(:)
 !
@@ -239,7 +239,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VALEUR(1:SIZE(INST%MESH%IKLE%I)) =
      &          INST%MESH%IKLE%I(1:SIZE(INST%MESH%IKLE%I))
-
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NACHB') THEN
+          VALEUR(1:SIZE(INST%MESH%NACHB%I)) =
+     &         INST%MESH%NACHB%I(1:SIZE(INST%MESH%NACHB%I))
         ! <get_integer_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -277,6 +279,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           INST%MESH%IKLE%I(1:SIZE(INST%MESH%IKLE%I)) =
      &    VALEUR(1:SIZE(INST%MESH%IKLE%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NACHB') THEN
+          INST%MESH%NACHB%I(1:SIZE(INST%MESH%NACHB%I)) =
+     &    VALEUR(1:SIZE(INST%MESH%NACHB%I))
         ! <set_integer_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -539,6 +544,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VALEUR = INST%MESH%IKLE%I((INDEX2-1)*INST%MESH%IKLE%DIM1
      &                               + INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NACHB') THEN
+          VALEUR = INST%MESH%NACHB%I((INDEX2-1)*INST%NBMAXNSHARE
+     &          + INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           VALEUR = INST%NIT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CURRENTSTEP') THEN
@@ -887,6 +895,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           DIM1 = INST%MESH%IKLE%DIM2
           DIM2 = INST%MESH%IKLE%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NACHB')THEN
+          DIM1 = INST%NPTIR
+          DIM2 = INST%NBMAXNSHARE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
           DIM1 = INST%CS%N
           DIM2 = INST%CS%ADR(1)%P%DIM1
@@ -1079,6 +1090,12 @@
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           NDIM = 2
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NACHB') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .TRUE.
+          NDIM = 2
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
           VARTYPE = 'DOUBLE_BLOCK'
           READONLY = .FALSE.
@@ -1225,6 +1242,9 @@
           I = I + 1
           VNAME_SIS(I) = 'MODEL.IKLE'
           VINFO_SIS(I) = 'CONNECTIVITY TABLE OF ELEMENTS AND NODES'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.NACHB'
+          VINFO_SIS(I) = 'NUMBERS OF PROC CONTAINING A GIVEN POINT'
           I = I + 1
           VNAME_SIS(I) = 'MODEL.NTIMESTEPS'
           VINFO_SIS(I) = 'NUMBER OF TIME STEPS'
