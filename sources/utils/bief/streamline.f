@@ -8922,7 +8922,8 @@
 !                    ***********************
 !
      &(TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
-     & SHPFLO,SHZFLO,ELTFLO,ETAFLO,IELM,DX,DY,DZ,ISUB)
+     & SHPFLO,SHZFLO,ELTFLO,ETAFLO,IELM,DX,DY,DZ,ISUB,
+     % TEFF,DISLODGE)
 !
 !***********************************************************************
 ! BIEF   V6P3                                              14/02/2013
@@ -8978,9 +8979,11 @@
       DOUBLE PRECISION, INTENT(INOUT) :: SHPFLO(3,NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHZFLO(NFLOT_MAX)
       INTEGER         ,OPTIONAL, INTENT(INOUT) :: ISUB(NFLOT_MAX)
+      INTEGER         ,OPTIONAL, INTENT(INOUT) :: DISLODGE(NFLOT_MAX)
       DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: DX(NFLOT_MAX)
       DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: DY(NFLOT_MAX)
       DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: DZ(NFLOT_MAX)
+      DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: TEFF(NFLOT_MAX)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -9053,6 +9056,16 @@
                   DZ(I)=DZ(I+1)
                 ENDDO
               ENDIF
+              IF(PRESENT(TEFF)) THEN
+                DO I=IFLOT,NFLOT
+                  TEFF(I)=TEFF(I+1)
+                ENDDO
+              ENDIF
+              IF(PRESENT(DISLODGE)) THEN
+                DO I=IFLOT,NFLOT
+                  DISLODGE(I)=DISLODGE(I+1)
+                ENDDO
+              ENDIF
             ENDIF
             EXIT
           ENDIF
@@ -9079,7 +9092,7 @@
                         SUBROUTINE SEND_INFO_ALG
 !                       ************************
 !
-     &(ISUB,TAG,CLS,FLAG,NPLOT,NPLOT_MAX,
+     &(ISUB,TAG,CLS,TEFF,DISLODGE,FLAG,NPLOT,NPLOT_MAX,
      & U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,U_X,U_Y,U_Z,V_X,
      & V_Y,V_Z,NWIN,NDIR,PSI)
 !
@@ -9131,6 +9144,7 @@
       INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
       INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
       INTEGER, INTENT(INOUT)          :: FLAG(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: DISLODGE(NPLOT_MAX)
 !     INFOS USED IN ALGAE TRANSPORT
       DOUBLE PRECISION, INTENT(INOUT) :: U_X_AV(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: U_Y_AV(NPLOT_MAX)
@@ -9144,6 +9158,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: V_X(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: V_Y(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: V_Z(NPLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: TEFF(NPLOT_MAX)
       INTEGER, INTENT(IN)             :: NWIN,NDIR
       DOUBLE PRECISION, INTENT(INOUT) :: PSI(NPLOT_MAX,NDIR,NWIN+1)
 !
@@ -9205,12 +9220,10 @@
           HEAPALG(NCHARA)%FLAG=FLAG(IPLOT)
           HEAPALG(NCHARA)%VX=V_X(IPLOT)
           HEAPALG(NCHARA)%VY=V_Y(IPLOT)
-! This way requires DECLARATIONS_PARALLEL to be recompiled
-!          heapalg(nchara)%iclass=cls(iplot)
-! Do a "fix" which stores the class in another variable
-!          HEAPALG(NCHARA)%VZ=0.D0
-          HEAPALG(NCHARA)%VZ=float(cls(iplot))
-! End of "fix"
+          HEAPALG(NCHARA)%VZ=0.D0
+          HEAPALG(NCHARA)%ICLASS=CLS(IPLOT)
+          HEAPALG(NCHARA)%TEFF=TEFF(IPLOT)
+          HEAPALG(NCHARA)%DISLODGE=DISLODGE(IPLOT)
           HEAPALG(NCHARA)%UX=U_X(IPLOT)
           HEAPALG(NCHARA)%UY=U_Y(IPLOT)
           HEAPALG(NCHARA)%UZ=0.D0
@@ -9220,6 +9233,10 @@
           HEAPALG(NCHARA)%K_AV=K_AV(IPLOT)
           HEAPALG(NCHARA)%EPS_AV=EPS_AV(IPLOT)
           HEAPALG(NCHARA)%H_FLU=H_FLU(IPLOT)
+! Three new variables (MST)
+          HEAPALG(NCHARA)%ICLASS=CLS(IPLOT)
+          HEAPALG(NCHARA)%TEFF=TEFF(IPLOT)
+          HEAPALG(NCHARA)%DISLODGE=DISLODGE(IPLOT)
           DO IDIR=1,NDIR
             DO IWIN=1,NWIN+1
               HEAPALG(NCHARA)%PSI((IDIR-1)*(NWIN+1)+IWIN)=
@@ -9289,14 +9306,7 @@
 !
             V_X(NPLOT+I)=RECVALG(I)%VX
             V_Y(NPLOT+I)=RECVALG(I)%VY
-!
-! This way requires DECLARATIONS_PARALLEL to be recompiled
-!            cls(nplot+i)=recvalg(i)%iclass
-! Do a "fix" which stores the class in another variable
-!            V_Z(NPLOT+I)=RECVALG(I)%VZ
-            V_Z(NPLOT+I)=0.d0
-            cls(nplot+i)=int(RECVALG(I)%VZ)
-! End of "fix"
+            V_Z(NPLOT+I)=RECVALG(I)%VZ
             U_X(NPLOT+I)=RECVALG(I)%UX
             U_Y(NPLOT+I)=RECVALG(I)%UY
             U_Z(NPLOT+I)=RECVALG(I)%UZ
@@ -9306,6 +9316,10 @@
             K_AV(NPLOT+I)=RECVALG(I)%K_AV
             EPS_AV(NPLOT+I)=RECVALG(I)%EPS_AV
             H_FLU(NPLOT+I)=RECVALG(I)%H_FLU
+! Three new variables (MST)
+            CLS(NPLOT+I)=RECVALG(I)%ICLASS
+            TEFF(NPLOT+I)=RECVALG(I)%TEFF
+            DISLODGE(NPLOT+I)=RECVALG(I)%DISLODGE
             DO IDIR=1,NDIR
               DO IWIN=1,NWIN+1
                 PSI(NPLOT+I,IDIR,IWIN)=

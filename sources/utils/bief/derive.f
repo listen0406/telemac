@@ -9,7 +9,10 @@
      & NFLOT,NFLOT_MAX,MESH,
      & ISUB,DX,DY,DZ,ELTBUF,SHPBUF,SHZBUF,SIZEBUF,STOCHA,VISC,
      & NPLAN,ZSTAR,TRANSF,
-     & AALGAE,DALGAE,RALGAE,EALGAE,TALGAE,MALGAE,YALGAE,AK,EP,H)
+     & AALGAE,DALGAE,RALGAE,EALGAE,TALGAE,MALGAE,YALGAE,
+     & REL_ALGAE,TW1_ALGAE,TW2_ALGAE,A_ALGAE,
+     & FXWAVE,FYWAVE,
+     & AK,EP,H)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -122,6 +125,8 @@
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
+!| FXWAVE         |-->| X-COMPONENT OF WAVE STRESS
+!| FYWAVE         |-->| Y-COMPONENT OF WAVE STRESS
 !| XFLOT          |<->| ABSCISSAE OF FLOATS
 !| YFLOT          |<->| ORDINATES OF FLOATS
 !| ZFLOT          |<->| ELEVATIONS OF FLOATS
@@ -170,23 +175,35 @@
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
       LOGICAL         , OPTIONAL, INTENT(IN) :: AALGAE
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: AK(*),EP(*)
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: FXWAVE(*),FYWAVE(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: H(NPOIN)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: DALGAE(*),RALGAE(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: EALGAE(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: TALGAE(*),MALGAE(*)
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: TW1_ALGAE(*)
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: TW2_ALGAE(*)
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: A_ALGAE(*)
       INTEGER         , OPTIONAL, INTENT(IN) :: YALGAE(*)
+      INTEGER         , OPTIONAL, INTENT(IN) :: REL_ALGAE(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IFLOT,FRE(1),FREBUF(1),ELT,ETF
       INTEGER N1,N2,N3,N4,N5,N6,NOMB,SENS,NRK
 !
+      INTEGER ICLS, REL_ALG
+      DOUBLE PRECISION TW0, TW1, TW2, A_ALG
+      DOUBLE PRECISION, ALLOCATABLE :: FX_P(:), FY_P(:), TW(:) 
+!
       LOGICAL SSIGMA
+      LOGICAL ALG_DISLODGE, TIMED
 !
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
 !
       LOGICAL ALGAE
+!
+      SAVE FX_P, FY_P, TW
 !
 !-----------------------------------------------------------------------
 !
@@ -217,6 +234,13 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+        DO ICLS = 1,NALG_CLSS
+          IF(REL_ALGAE(ICLS).EQ.1) THEN
+            ALG_DISLODGE = .TRUE.
+          ELSEIF(REL_ALGAE(ICLS).EQ.2) THEN
+            TIMED = .TRUE.
+          END IF
+        END DO
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -253,6 +277,10 @@
         SVOID_DERIVE%NAT = 1
         SVOID_DERIVE%DIM1=1
         ALLOCATE(SVOID_DERIVE%R(1))
+!
+        IF(ALGAE.AND.ALG_DISLODGE)THEN
+          ALLOCATE(FX_P(NFLOT_MAX),FY_P(NFLOT_MAX),TW(NFLOT_MAX))
+        END IF
 !
         DEJA_DERIVE=.TRUE.
 !
@@ -330,16 +358,66 @@
      &          U_X_AV%R,U_Y_AV%R,U_Z_AV%R,K_AV%R,EPS_AV%R,
      &          H_FLU%R,NPOIN,IELM,NDP,NDP2,NPLAN,NELMAX,IKLE,SHZBUF,
      &          IELMU,NPOIN,U,V,W,AK,EP,H)
+          IF(ALG_DISLODGE)THEN
+            CALL BIEF_INTERP(FXWAVE,FX_P,SHPFLO,NDP,SHZFLO,
+     &           ELTFLO,SHZBUF,FRE,
+     &           ELTFLO,NFLOT,NPOIN,NPLAN,IELMU,IKLE,NELMAX,
+     &           .FALSE.,.FALSE.)
+            CALL BIEF_INTERP(FYWAVE,FY_P,SHPFLO,NDP,SHZFLO,
+     &           ELTFLO,SHZBUF,FRE,
+     &           ELTFLO,NFLOT,NPOIN,NPLAN,IELMU,IKLE,NELMAX,
+     &           .FALSE.,.FALSE.)
+            DO IFLOT=1,NFLOT
+              TW(IFLOT) = SQRT(FX_P(IFLOT)**2+FY_P(IFLOT)**2)
+            END DO
+          END IF
         ELSEIF(IELMU.EQ.12)THEN
           CALL INTERP_ALGAE(NFLOT,NFLOT_MAX,SHPFLO,SHZFLO,ELTFLO,
      &          U_X_AV%R,U_Y_AV%R,U_Z_AV%R,K_AV%R,EPS_AV%R,
      &          H_FLU%R,NPOIN,IELM,NDP,NDP2,NPLAN,NELMAX,IKLE,SHZBUF,
      &          IELMU,NPOIN+NELMAX,U,V,W,AK,EP,H)
+          IF(ALG_DISLODGE)THEN
+            CALL BIEF_INTERP(FXWAVE,FX_P,SHPFLO,NDP,SHZFLO,
+     &           ELTFLO,SHZBUF,FRE,
+     &           ELTFLO,NFLOT,NPOIN+NELMAX,NPLAN,IELMU,IKLE,NELMAX,
+     &           .FALSE.,.FALSE.)
+            CALL BIEF_INTERP(FYWAVE,FY_P,SHPFLO,NDP,SHZFLO,
+     &           ELTFLO,SHZBUF,FRE,
+     &           ELTFLO,NFLOT,NPOIN+NELMAX,NPLAN,IELMU,IKLE,NELMAX,
+     &           .FALSE.,.FALSE.)
+            DO IFLOT=1,NFLOT
+              TW(IFLOT) = SQRT(FX_P(IFLOT)**2+FY_P(IFLOT)**2)
+            END DO
+          END IF
         END IF
 !
         DO IFLOT=1,NFLOT_MAX
           PARCLSS%I(IFLOT) = CLSFLO(IFLOT)
         END DO
+!
+        IF(ALG_DISLODGE)THEN
+          DO IFLOT=1,NFLOT
+            REL_ALG = REL_ALGAE(CLSFLO(IFLOT))
+            IF (REL_ALG.EQ.1) THEN
+              TW1 = TW1_ALGAE(CLSFLO(IFLOT))
+              TW2 = TW2_ALGAE(CLSFLO(IFLOT))
+              A_ALG = A_ALGAE(CLSFLO(IFLOT))
+              TEFF%R(IFLOT) = TEFF%R(IFLOT) + DT * TW(IFLOT)
+              TW0 = TW2 + (TW1 - TW2) * EXP(-A_ALG * TEFF%R(IFLOT))
+              IF (TW(IFLOT).GT.TW0) THEN
+                DISLODGE%I(IFLOT) = 1
+              ENDIF
+            ENDIF
+          END DO
+        ELSEIF(TIMED)THEN
+          DO IFLOT=1,NFLOT
+            REL_ALG = REL_ALGAE(CLSFLO(IFLOT))
+            IF (REL_ALG.EQ.2) THEN
+! This should be removed, if TEFF has been defined per particle
+              TEFF%R(IFLOT) = TALGAE(CLSFLO(IFLOT))
+            ENDIF
+          END DO
+        END IF
 !
         CALL DISP_ALGAE(NFLOT_MAX,NFLOT,MESH%DIM1,DT,AT,
      &                 U_X_AV_0%R,U_Y_AV_0%R,U_Z_AV_0%R,K_AV_0%R,
@@ -347,7 +425,7 @@
      &                 U_X_0%R,U_Y_0%R,U_Z_0%R,V_X_0%R,V_Y_0%R,V_Z_0%R,
      &                 DX,DY,DZ,ELTFLO,U_X%R,U_Y%R,U_Z%R,V_X%R,V_Y%R,
      &                 V_Z%R,XFLOT,YFLOT,ZFLOT,LT,DALGAE,RALGAE,EALGAE,
-     &                 TALGAE,MALGAE,YALGAE)
+     &                 TALGAE,MALGAE,YALGAE,REL_ALGAE)
 !
 ! FIND THE ELEMENT AND SUBDOMAIN AFTER THE TRANSPORT (WITH A VERIFICATION
 ! IF SIZEBUF.LT.NFLOT_MAX)
@@ -448,7 +526,9 @@
 !     SEND THE ALGAE INFORMATION IF IT IS NECESSARY
 !
       IF(NCSIZE.GT.1.AND.ALGAE) THEN
-        CALL SEND_INFO_ALG(ISUB,I_A_GL%I,CLSFLO,ELTBUF,NFLOT,NFLOT_MAX,
+        CALL SEND_INFO_ALG(ISUB,I_A_GL%I,CLSFLO,
+     &                 TEFF%R,DISLODGE%I,
+     &                 ELTBUF,NFLOT,NFLOT_MAX,
      &                 U_X_AV%R,U_Y_AV%R,U_Z_AV%R,K_AV%R,
      &                 EPS_AV%R,H_FLU%R,U_X%R,U_Y%R,U_Z%R,V_X%R,V_Y%R,
      &                 V_Z%R,NWIN,MESH%DIM1,PSI)
@@ -496,7 +576,8 @@
               CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,XFLOT,
      &                   YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,SHZFLO,ELTFLO,
      &                          ETAFLO,MESH%TYPELM,
-     &                          DX=DX,DY=DY,DZ=DZ,ISUB=ISUB)
+     &                          DX=DX,DY=DY,DZ=DZ,ISUB=ISUB,
+     &                          TEFF=TEFF%R,DISLODGE=DISLODGE%I)
             ELSE
               CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,XFLOT,
      &                   YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,SHZFLO,ELTFLO,
@@ -537,7 +618,8 @@
      &                   K_AV%R,EPS_AV%R,H_FLU%R,NWIN,MESH%DIM1,PSI)
               CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,XFLOT,
      &                 YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,SHZFLO,ELTFLO,
-     &                    ETAFLO,MESH%TYPELM,DX=DX,DY=DY,DZ=DZ)
+     &                    ETAFLO,MESH%TYPELM,DX=DX,DY=DY,DZ=DZ,
+     &                    TEFF=TEFF%R,DISLODGE=DISLODGE%I)
             ELSE
               CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,XFLOT,
      &                 YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,SHZFLO,ELTFLO,

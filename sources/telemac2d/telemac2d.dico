@@ -25,13 +25,13 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-19,21-45,47-108,110-112
+/       1-19,21-45,47-108,110-113
 /  - REAL (REEL):
-/       1-79
+/       1-82
 /  - LOGICAL (LOGIQUE):
 /       1-59
 /  - CHARACTER (CARACTERE):
-/       1-3,6-13,15-20,23-29,33-41,48-56,59-103,162
+/       1-3,6-13,15-20,23-29,33-41,48-56,59-104,162
 /
 /-------------------------------------------------------------------------------
 /
@@ -6638,7 +6638,7 @@ Possible choices are:
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 8.2-ALGAES
+///// 8.2-ALGAE
 ////////////////////////////////////////////////////////////////////////
 NOM = 'MODELE DE TRANSPORT DES ALGUES'
 NOM1 = 'ALGAE TRANSPORT MODEL'
@@ -6803,6 +6803,100 @@ AIDE =
 'Masse des algues en kg/m2'
 AIDE1 =
 'Mass of algae in kg/m2'
+/
+NOM = 'ALGAE RELEASE TYPE FRENCH'
+NOM1 = 'ALGAE RELEASE TYPE'
+TYPE = INTEGER
+INDEX = 113
+TAILLE = 2
+DEFAUT = 0;0
+DEFAUT1 = 0;0
+MNEMO = 'REL\_ALGAE'
+CHOIX =
+'0=IMMEDIATE FRENCH';
+'1=DISLODGEMENT FRENCH';
+'2=TIMED FRENCH'
+CHOIX1 =
+'0=IMMEDIATE';
+'1=DISLODGEMENT';
+'2=TIMED'
+APPARENCE = 'DYNLIST'
+RUBRIQUE =
+'TRANSPORT DE PARTICULE';'ALGUES';''
+RUBRIQUE1 =
+'PARTICLE TRANSPORT';'ALGAES';''
+NIVEAU = 0
+AIDE =
+'Les valeurs possibles sont:
+- IMMEDIATE   : Algae is free to move at the start of the simulation FRENCH;
+- DISLODGEMENT: Algae moves after a critical wave stress is exceeded FRENCH;
+- TIMED       : Algae moves after a specified time has elapsed FRENCH'
+AIDE1 =
+'Possible values are:
+- IMMEDIATE   : Algae is free to move at the start of the simulation;
+- DISLODGEMENT: Algae moves after a critical wave stress is exceeded;
+- TIMED       : Algae moves after a specified time has elapsed'
+/
+NOM = 'WAVE SHEAR STRESS FOR ALGAE 1 FRENCH'
+NOM1 = 'WAVE SHEAR STRESS FOR ALGAE 1'
+TYPE = REAL
+INDEX = 80
+TAILLE = 2
+DEFAUT = 2.;2.
+DEFAUT1 = 2.;2.
+MNEMO = 'TW1\_ALGAE'
+APPARENCE = 'DYNLIST'
+RUBRIQUE =
+'TRANSPORT DE PARTICULE';'ALGUES';''
+RUBRIQUE1 =
+'PARTICLE TRANSPORT';'ALGAES';''
+NIVEAU = 0
+AIDE =
+'Wave shear stress 1 for algae
+dislodgement in N/m2 FRENCH'
+AIDE1 =
+'Wave shear stress 1 for algae
+dislodgement in N/m2'
+/
+NOM = 'WAVE SHEAR STRESS FOR ALGAE 2 FRENCH'
+NOM1 = 'WAVE SHEAR STRESS FOR ALGAE 2'
+TYPE = REAL
+INDEX = 81
+TAILLE = 2
+DEFAUT = 0.;0.
+DEFAUT1 = 0.;0.
+MNEMO = 'TW2\_ALGAE'
+APPARENCE = 'DYNLIST'
+RUBRIQUE =
+'TRANSPORT DE PARTICULE';'ALGUES';''
+RUBRIQUE1 =
+'PARTICLE TRANSPORT';'ALGAES';''
+NIVEAU = 0
+AIDE =
+'Wave shear stress 2 for algae
+dislodgement in N/m2 FRENCH'
+AIDE1 =
+'Wave shear stress 2 for algae
+dislodgement in N/m2'
+/
+NOM = 'RATE OF DEGRADATION CONSTANT FOR ALGAE FRENCH'
+NOM1 = 'RATE OF DEGRADATION CONSTANT FOR ALGAE'
+TYPE = REAL
+INDEX = 82
+TAILLE = 2
+DEFAUT = 0.;0.
+DEFAUT1 = 0.;0.
+MNEMO = 'A\_ALGAE'
+APPARENCE = 'DYNLIST'
+RUBRIQUE =
+'TRANSPORT DE PARTICULE';'ALGUES';''
+RUBRIQUE1 =
+'PARTICLE TRANSPORT';'ALGAES';''
+NIVEAU = 0
+AIDE =
+'Rate of degradation constant for algae FRENCH'
+AIDE1 =
+'Rate of degradation constant for algae'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 8.3-OIL SPILL

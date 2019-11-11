@@ -1711,7 +1711,11 @@
      &              VISC,1,SVOID,0,
      &              AALGAE=ALGAE,DALGAE=DALGAE,RALGAE=RALGAE,
      &              EALGAE=EALGAE,TALGAE=TALGAE,MALGAE=MALGAE,
-     &              YALGAE=YALGAE,AK=AK%R,EP=EP%R,H=H%R)
+     &              YALGAE=YALGAE,
+     &              REL_ALGAE=REL_ALGAE,TW1_ALGAE=TW1_ALGAE,
+     &              TW2_ALGAE=TW2_ALGAE,A_ALGAE=A_ALGAE,
+     &              FXWAVE=FXWAVE%R,FYWAVE=FYWAVE%R,
+     &              AK=AK%R,EP=EP%R,H=H%R)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
 !
 !         PRINTING THEM

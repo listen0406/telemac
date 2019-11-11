@@ -56,7 +56,9 @@
       TYPE(BIEF_OBJ):: DX_A
       TYPE(BIEF_OBJ):: DY_A
       TYPE(BIEF_OBJ):: DZ_A
+      TYPE(BIEF_OBJ):: TEFF
       TYPE(BIEF_OBJ):: I_A_GL
+      TYPE(BIEF_OBJ):: DISLODGE
 ! VARIABLES USED TO CALCULATE THE BASSET HISTORY FORCE
       INTEGER:: NB
       INTEGER:: IB
@@ -186,7 +188,9 @@
       CALL BIEF_ALLVEC(1,DX_A,'DX_ALG',NP_TOT,1,0,MESH)
       CALL BIEF_ALLVEC(1,DY_A,'DY_ALG',NP_TOT,1,0,MESH)
       CALL BIEF_ALLVEC(1,DZ_A,'DZ_ALG',NP_TOT,1,0,MESH)
+      CALL BIEF_ALLVEC(1,TEFF,'TEFF__',NP_TOT,1,0,MESH)
       CALL BIEF_ALLVEC(2,I_A_GL,'I_A_GL',NP_TOT,1,0,MESH)
+      CALL BIEF_ALLVEC(2,DISLODGE,'DISLOD',NP_TOT,1,0,MESH)
 !
 !=======================================================================
 ! INITIALISE THE VARIABLES
@@ -208,6 +212,10 @@
       CALL OS('X=C     ',X=DX_A,C=0.D0)
       CALL OS('X=C     ',X=DY_A,C=0.D0)
       CALL OS('X=C     ',X=DZ_A,C=0.D0)
+      CALL OS('X=C     ',X=TEFF,C=0.D0)
+      DO I = 1,NP_TOT
+        DISLODGE%I(I) = 0
+      ENDDO
 !=======================================================================
 ! ALLOCATE VARIABLES USED IN PARALLEL TRANSPORT
 !=======================================================================
@@ -455,7 +463,8 @@
      & (NA_TOT,NA,NDIM,DT,AT,U_X_AV_0,U_Y_AV_0,U_Z_AV_0,K_AV_0,
      &  EPS_AV_0,H_FLU,U_X_AV,U_Y_AV,U_Z_AV,U_X_0,U_Y_0,U_Z_0,V_X_0,
      &  V_Y_0,V_Z_0,DX_A,DY_A,DZ_A,ELEM_ALG,U_X,U_Y,U_Z,V_X,V_Y,V_Z,
-     &  X_A,Y_A,Z_A,LT,DALGAE,RALGAE,EALGAE,TALGAE,MALGAE,YALGAE)
+     &  X_A,Y_A,Z_A,LT,DALGAE,RALGAE,EALGAE,TALGAE,MALGAE,YALGAE,
+     &  REL_ALGAE)
 !
 !***********************************************************************
 ! TELEMAC 2D VERSION 6.3    MAI 2013                       ANTOINE JOLY
@@ -515,6 +524,7 @@
 ! | TALGAE         | -->| TIME AT WHICH ALGAE PARTICLES ARE RELEASED   |
 ! | MALGAE         | -->| MASS OF ALGAE PER UNIT AREA                  |
 ! | YALGAE         | -->| ALGAE TYPE OF THE PARTICLES                  |
+! | REL_ALGAE      | -->| TYPE OF ALGAE RELEASE                        |
 ! |________________|____|______________________________________________|
 ! MODE : -->(NON MODIFIED DATA), <--(RESULT), <-->(MODIFIED DATA)
 !
@@ -549,12 +559,13 @@
       DOUBLE PRECISION,INTENT(IN)    :: TALGAE(*)
       DOUBLE PRECISION,INTENT(IN)    :: MALGAE(*)
       INTEGER         ,INTENT(IN)    :: YALGAE(*)
+      INTEGER         ,INTENT(IN)    :: REL_ALGAE(*)
 ! CONSTANTS OF THE BODIES
       DOUBLE PRECISION               :: S
       DOUBLE PRECISION               :: OMEGA
       DOUBLE PRECISION               :: M
       DOUBLE PRECISION               :: MASS
-! TEMPORARY VARIABLES TO CLACULATE VARIABLES FOR EACH DIRECTION
+! TEMPORARY VARIABLES TO CALCULATE VARIABLES FOR EACH DIRECTION
       INTEGER         ,INTENT(IN)    :: NDIM
       INTEGER                        :: I_DIM
 ! PROPERTIES OF THE BODIES
@@ -563,7 +574,7 @@
       DOUBLE PRECISION               :: TAU_PART
       DOUBLE PRECISION               :: FI_C
       DOUBLE PRECISION               :: D_ALG,R_ALG,E_ALG,T_ALG,M_ALG
-      INTEGER                        :: Y_ALG
+      INTEGER                        :: Y_ALG,REL_ALG
 ! PROPERTIES OF THE FLOW
       DOUBLE PRECISION               :: T_I
       DOUBLE PRECISION               :: B_I
@@ -678,6 +689,7 @@
         T_ALG = TALGAE(PARCLSS%I(I_A))
         M_ALG = MALGAE(PARCLSS%I(I_A))
         Y_ALG = YALGAE(PARCLSS%I(I_A))
+        REL_ALG = REL_ALGAE(PARCLSS%I(I_A))
 ! CONSTANTS
         IF( Y_ALG.EQ.1 )THEN !SPHERE
           S = PI*D_ALG**2/4.D0
@@ -705,6 +717,11 @@
         IF( ELEM_ALG(I_A).LE.0 ) GOTO 12
         IF( H_FLU(I_A).LT.D_ALG ) GOTO 12
         IF( AT.LT.T_ALG ) GOTO 12
+        IF(REL_ALG.EQ.1) THEN
+          IF( DISLODGE%I(I_A).EQ.0 ) GOTO 12
+        ELSEIF(REL_ALG.EQ.2) THEN
+          IF( AT.LT.TEFF%R(I_A) ) GOTO 12
+        ENDIF
         IB = LT - INT( T_ALG/DT ) + 1
 !
 !=======================================================================
