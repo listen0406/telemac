@@ -82,6 +82,11 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  M.S.TURNBULL (HRW)
+!+        12/11/2019
+!+        V8P2
+!+   Algae Dislodgement
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| TIME STEP (I.E. TIME INTERVAL).
 !| DX             |<->| WORK ARRAY (DISPLACEMENTS ALONG X)
@@ -234,6 +239,8 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+        ALG_DISLODGE = .FALSE.
+        TIMED = .FALSE.
         DO ICLS = 1,NALG_CLSS
           IF(REL_ALGAE(ICLS).EQ.1) THEN
             ALG_DISLODGE = .TRUE.
