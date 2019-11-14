@@ -86,11 +86,11 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AK') THEN
            VALEUR(1:INST%AK%DIM1) = INST%AK%R(1:INST%AK%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AKN') THEN
-           VALEUR(1:INST%AKN%DIM1) = INST%AKN%R(1:INST%AKN%DIM1)   
+           VALEUR(1:INST%AKN%DIM1) = INST%AKN%R(1:INST%AKN%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
            VALEUR(1:INST%EP%DIM1) = INST%EP%R(1:INST%EP%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EPN') THEN
-           VALEUR(1:INST%EPN%DIM1) = INST%EPN%R(1:INST%EPN%DIM1)    
+           VALEUR(1:INST%EPN%DIM1) = INST%EPN%R(1:INST%EPN%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
           VALEUR(1:INST%MESH3D%X%DIM1) =
      &    INST%MESH3D%X%R(1:INST%MESH3D%X%DIM1)
@@ -166,11 +166,11 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AK') THEN
            INST%AK%R(1:INST%AK%DIM1) = VALEUR(1:INST%AK%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AKN') THEN
-           INST%AKN%R(1:INST%AKN%DIM1) = VALEUR(1:INST%AKN%DIM1)   
+           INST%AKN%R(1:INST%AKN%DIM1) = VALEUR(1:INST%AKN%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
            INST%EP%R(1:INST%EP%DIM1) = VALEUR(1:INST%EP%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EPN') THEN
-           INST%EPN%R(1:INST%EPN%DIM1) = VALEUR(1:INST%EPN%DIM1)   
+           INST%EPN%R(1:INST%EPN%DIM1) = VALEUR(1:INST%EPN%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLUX_BOUNDARIES') THEN
           INST%FLUX_BOUNDARIES(1:SIZE(INST%FLUX_BOUNDARIES)) =
      &    VALEUR(1:SIZE(INST%FLUX_BOUNDARIES))
@@ -375,11 +375,11 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AK') THEN
            VALEUR = INST%AK%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AKN') THEN
-           VALEUR = INST%AKN%R(INDEX1)   
+           VALEUR = INST%AKN%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
            VALEUR = INST%EP%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EPN') THEN
-          VALEUR = INST%EPN%R(INDEX1)   
+          VALEUR = INST%EPN%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
           VALEUR = INST%MESH3D%X%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
@@ -480,11 +480,11 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AK') THEN
            INST%AK%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AKN') THEN
-           INST%AKN%R(INDEX1) = VALEUR   
+           INST%AKN%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
            INST%EP%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EPN') THEN
-          INST%EPN%R(INDEX1) = VALEUR    
+          INST%EPN%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLUX_BOUNDARIES') THEN
           INST%FLUX_BOUNDARIES(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTIMP') THEN
@@ -937,11 +937,11 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AK') THEN
            DIM1 = INST%AK%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AKN') THEN
-           DIM1 = INST%AKN%DIM1   
+           DIM1 = INST%AKN%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
            DIM1 = INST%EP%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EPN') THEN
-          DIM1 = INST%EPN%DIM1      
+          DIM1 = INST%EPN%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.KP1BOR') THEN
           DIM1 = INST%MESH2D%KP1BOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
@@ -1348,7 +1348,7 @@
           NDIM = 1
           IENT = 1
           GETPOS = RUN_TIMESTEP_POS
-          SETPOS = RUN_ALLOCATION_POS          
+          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -1362,7 +1362,7 @@
           NDIM = 1
           IENT = 1
           GETPOS = RUN_TIMESTEP_POS
-          SETPOS = RUN_ALLOCATION_POS    
+          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -1487,6 +1487,48 @@
         ENDIF
 !
       END SUBROUTINE GET_VAR_TYPE_T3D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET THE DESCRIPTION OF THE ITH VARIABLE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM IERR      [IN]     Integer
+      !PARAM VAR_LEN   [IN]     Size of varname
+      !PARAM INFO_LEN  [IN]     Size of varinfo
+      !PARAM VARNAME   [OUT]    Name of the variable
+      !PARAM VARINFO   [OUT]    Description of the variable
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_INFO_T3D_D(I, VAR_LEN, INFO_LEN,
+     &                              VARNAME, VARINFO, IERR)
+!
+        INTEGER, INTENT(IN) :: I
+        INTEGER, INTENT(IN) :: VAR_LEN
+        INTEGER, INTENT(IN) :: INFO_LEN
+        CHARACTER, INTENT(OUT) :: VARNAME(VAR_LEN)
+        CHARACTER, INTENT(OUT) :: VARINFO(INFO_LEN)
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER :: J
+!
+        IERR = 0
+
+        DO J=1,T3D_VAR_LEN
+          VARNAME(J:J) = VNAME_T3D(I)(J:J)
+        ENDDO
+        DO J=1,T3D_INFO_LEN
+          VARINFO(J:J) = VINFO_T3D(I)(J:J)
+        ENDDO
+
+        RETURN
+      END SUBROUTINE GET_VAR_INFO_T3D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A DESCRIPTION OF EACH VARIABLE
