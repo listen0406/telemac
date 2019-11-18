@@ -145,7 +145,7 @@
 !     G2 IS STOCKED IN T6,WE TAKE INTO ACCOUNT FOR VARIABLE TEMPERATURE
 !
       G2 = WATTEMP/20.D0
-      IF( IND_T.GT.1 )THEN
+      IF( IND_T.GT.0 )THEN
         CALL OS('X=CY    ',X=T6,Y=TN%ADR(IND_T)%P,C=UNSURVINGT)
       ELSE
         CALL OS('X=C     ',X=T6 ,C=G2)
@@ -156,7 +156,7 @@
       POWER = WATTEMP-20.D0
       G3    = (1.047D0)**(POWER)
       DO I=1,NPOIN3
-        IF( IND_T.GT.1 )THEN
+        IF( IND_T.GT.0 )THEN
           POWER=TN%ADR(IND_T)%P%R(I)-20.D0
           G3=(1.047D0)**(POWER)
         ENDIF
