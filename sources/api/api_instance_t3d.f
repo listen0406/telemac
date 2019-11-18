@@ -59,6 +59,8 @@
         TYPE(BIEF_OBJ), POINTER :: EP
         TYPE(BIEF_OBJ), POINTER :: AKN
         TYPE(BIEF_OBJ), POINTER :: EPN
+
+        TYPE(BIEF_OBJ), POINTER :: RUGOF
         
         DOUBLE PRECISION, POINTER :: FLUX_BOUNDARIES(:)
         DOUBLE PRECISION, POINTER :: COTIMP(:)
@@ -225,6 +227,7 @@
         INSTANCE_LIST_T3D(ID)%EP      =>  EP
         INSTANCE_LIST_T3D(ID)%AK      =>  AKN
         INSTANCE_LIST_T3D(ID)%EP      =>  EPN
+        INSTANCE_LIST_T3D(ID)%RUGOF   =>  RUGOF
         ! For allocatable arrays nag crashes if we try to point towards
         ! an unallocated array
         IF(ALLOCATED(FLUX_BOUNDARIES)) THEN
