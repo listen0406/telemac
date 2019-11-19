@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T3D_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_T3D=79
+        INTEGER, PARAMETER :: NB_VAR_T3D=80
 !
         CHARACTER(LEN=T3D_VAR_LEN),ALLOCATABLE :: VNAME_T3D(:)
         CHARACTER(LEN=T3D_INFO_LEN),ALLOCATABLE :: VINFO_T3D(:)
@@ -467,6 +467,8 @@
           VALEUR = INST%CTIDEV
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEALEVEL') THEN
           VALEUR = INST%MSL
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PRANDTL') THEN
+          VALEUR = INST%PRANDTL   
         ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -584,6 +586,8 @@
           INST%CTIDEV = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEALEVEL') THEN
           INST%MSL = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PRANDTL') THEN
+          INST%PRANDTL = VALEUR   
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1703,6 +1707,12 @@
           NDIM = 0
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PRANDTL') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS  
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
@@ -1959,6 +1969,9 @@
           I = I + 1
           VNAME_T3D(I) = 'MODEL.SEALEVEL'
           VINFO_T3D(I) = 'COEFFICIENT TO CALIBRATE SEA LEVEL'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.PRANDTL'
+          VINFO_T3D(I) = 'PRANDTL NUMBER'
           I = I + 1
           VNAME_T3D(I) = 'MODEL.TIDALRANGE'
           VINFO_T3D(I) = 'COEFFICIENT TO CALIBRATE TIDAL RANGE'
