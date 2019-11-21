@@ -21,7 +21,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY : BIEF_OBJ, BIEF_MESH, IPID,NCSIZE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM,P_DMAX
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -428,7 +428,7 @@
 !+   Initial implementation
 !
 !history  M.S.TURNBULL (HRW)
-!+   04/11/2019
+!+   21/11/2019
 !+   V8P3
 !+   Corrections
 !
@@ -576,17 +576,30 @@
 !
 !-----------------------------------------------------------------------
 !
-!     SAMPLING THE PLYGONE USING A HIT AND MISS STRATEGY
+!     SAMPLING THE POLYGON USING A HIT AND MISS STRATEGY
 !
         DO I = 1,NPP
 !
 !       SAMPLING OVER THE ENTIRE POLYGON
           FOUND = .FALSE.
           DO WHILE( .NOT.FOUND )
-            CALL RANDOM_NUMBER(R1)
-            CALL RANDOM_NUMBER(R2)
-            X0 = XI + R1*( XA-XI )
-            Y0 = YI + R2*( YA-YI )
+            IF (NCSIZE.GT.1) THEN
+              X0 = -1.D20
+              Y0 = -1.D20
+              IF (IPID.EQ.0) THEN
+                CALL RANDOM_NUMBER(R1)
+                CALL RANDOM_NUMBER(R2)
+                X0 = XI + R1*( XA-XI )
+                Y0 = YI + R2*( YA-YI )
+              ENDIF
+              X0 = P_DMAX(X0)
+              Y0 = P_DMAX(Y0)
+            ELSE
+              CALL RANDOM_NUMBER(R1)
+              CALL RANDOM_NUMBER(R2)
+              X0 = XI + R1*( XA-XI )
+              Y0 = YI + R2*( YA-YI )
+            ENDIF
             FOUND = INPOLY( X0,Y0, XG(NG1:NG2),YG(NG1:NG2),NG2-NG1+1 )
           ENDDO
 !
@@ -620,6 +633,7 @@
           ENDDO
 !
           IF( NCSIZE.GT.1 ) THEN
+            JPID = P_IMAX(JPID)
             NTAG = P_IMAX(NTAG)
           ENDIF
           IF( JPID.EQ.IPID ) THEN
