@@ -199,8 +199,6 @@
      &         'OPEN_MESH_MED:MFIOPE'
         RETURN
       ENDIF
-      write(lu,*) 'fid', fid
-      write(lu,*) 'file_id', int(fid)
       FILE_ID = MAX(INT(FID), MAXVAL(HASH)+1)
 
 !     CREATE A NEW OBJECT FOR THE NEW MED FILE
@@ -241,7 +239,7 @@
       ENDIF
 !
 !     Identify the name of the mesh if in read only
-      IF(MED_MODE.EQ.MED_ACC_RDONLY) then
+      IF(MED_MODE.EQ.MED_ACC_RDONLY) THEN
 !       ONLY ONE MESH PER FILE FOR NOW
         IMESH = MED_OBJ_TAB(MED_ID)%MESH_NUMBER
 !
