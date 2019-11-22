@@ -23,7 +23,7 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # tracer decay scalar mode
-        self.add_study('vnv_1',
+        self.add_study('vnv_seq',
                        'telemac2d',
                        't2d_tracer_decay.cas')
 
@@ -32,7 +32,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_tracer_decay.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
-        self.add_study('vnv_2',
+        self.add_study('vnv_par',
                        'telemac2d',
                        't2d_tracer_decay_par.cas',
                        cas=cas)
@@ -47,18 +47,18 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_1:T2DRES',
+        self.check_epsilons('vnv_seq:T2DRES',
                             'f2d_tracer_decay.slf',
                             eps=[1.E-15])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_2:T2DRES',
+        self.check_epsilons('vnv_par:T2DRES',
                             'f2d_tracer_decay.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'vnv_2:T2DRES',
+        self.check_epsilons('vnv_seq:T2DRES',
+                            'vnv_par:T2DRES',
                             eps=[1.E-15])
 
 
@@ -66,4 +66,39 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.plot_vnv import vnv_plot2d
+        geom_res, _ = self.get_study_res('vnv_seq:T2DGEO')
+        res, _ = self.get_study_res('vnv_seq:T2DRES')
 
+        # TODO: Redo figures from documentation
+        vnv_plot2d(\
+            '',
+            geom_res,
+            record=0,
+            fig_name="img/mesh",
+            plot_mesh=True)
+
+        vnv_plot2d(\
+            '',
+            geom_res,
+            record=0,
+            xlim=[0, 145],
+            fig_name="img/mesh_zoomed",
+            plot_mesh=True)
+
+        vnv_plot2d(\
+            'TRAC',
+            res,
+            record=0,
+            fig_name="img/tracer_t0",
+            filled_contours=True,
+            plot_mesh=True)
+
+        vnv_plot2d(\
+            'TRAC',
+            res,
+            record=0,
+            xlim=[0, 145],
+            fig_name="img/tracer_t0_zoomed",
+            filled_contours=True,
+            plot_mesh=True)

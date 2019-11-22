@@ -52,6 +52,8 @@ class VnvStudy(AbstractVnvStudy):
         vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
         res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
 
+        #TODO: Redo picture for documentation
+
         #Plotting FREE SURFACE on [9.3, 15], [10.5, 15], [13, 12.5] over records range(0, res_vnv_1_t2dres.ntimestep)
         vnv_plot1d_history(\
                 'FREE SURFACE',
@@ -75,7 +77,6 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=0,
                    filled_contours=True,
-                   fig_size=(10, 10),
                    fig_name='img/Bathy')
 
 
