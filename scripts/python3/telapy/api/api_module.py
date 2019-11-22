@@ -10,8 +10,6 @@ import sys
 import logging
 import shutil
 #
-from compilation.compil_tools import get_api_ld_flags, get_api_incs_flags,\
-                       compile_princi_lib
 from telapy.tools.polygon import is_in_polygon
 from telapy.tools.decode_range import decode_range
 from ctypes import cdll
@@ -21,7 +19,6 @@ from execution.telemac_cas import TelemacCas
 from utils.exceptions import TelemacException
 from importlib import reload
 from argparse import Namespace
-from config import update_config, CFGS
 import numpy as np
 
 
@@ -100,6 +97,9 @@ class ApiModule(object):
         if recompile:
             # Compiling API with user_fortran
             if user_fortran is not None:
+                from compilation.compil_tools import get_api_ld_flags, get_api_incs_flags,\
+                                       compile_princi_lib
+                from config import update_config, CFGS
                 # Get configuration information
                 options = Namespace()
                 options.root_dir = ''
@@ -604,7 +604,7 @@ class ApiModule(object):
         elif b"STRING" in vartype:
             tmp_value, self._error = self.api_get_string(self.my_id, varname,
                                                          dim0, i+1, j+1)
-            value = tmp_value.tostring().strip()
+            value = tmp_value.tostring().strip().decode('utf-8')
         elif b"BOOLEAN" in vartype:
             value, self._error = self.api_get_boolean(self.my_id, varname,
                                                       i+1, j+1, k+1)
