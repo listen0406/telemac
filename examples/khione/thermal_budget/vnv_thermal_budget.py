@@ -141,6 +141,6 @@ class VnvStudy(AbstractVnvStudy):
         plt.savefig('img/temperature')
 
         # Closing files
-        del geo
-        del res_vnv_1
-        del res_ice_1
+        geo.close()
+        res_vnv_1.close()
+        res_ice_1.close()

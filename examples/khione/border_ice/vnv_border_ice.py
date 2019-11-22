@@ -196,10 +196,9 @@ class VnvStudy(AbstractVnvStudy):
         #TODO
 
         # Closing files
-        del geo
-        #del res_ini
-        del res_seq
-        del res_par
-        del res_ice_seq
-        del res_ice_par
+        geo.close()
+        res_seq.close()
+        res_par.close()
+        res_ice_seq.close()
+        res_ice_par.close()
 
