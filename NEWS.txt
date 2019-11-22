@@ -6,6 +6,16 @@ over global mesh
 Release V8P1R0 (xx/xx/xxxx)
 ===========================
 
+WAQTEL: fix the differences between source code and documentation for EUTRO, MICROPOL(2D)
+
+TELEMAC-3D: rewriting of one loop for Automatic Mesh Refinement (aka AMR or
+MESH TRANFORMATION = 5) to reduce the differences between sequential and parallel
+
+WAQTEL: fix the wrong formula for air specific moisture in CALCS2D_THERMIC
+
+WAQTEL: fix the Churchill formula for the computation of the reaeration coefficient K2
+for O2 and EUTRO
+
 WAQTEL: new theory guide + user manual completed
 
 WAQTEL/AED2: fix the bug of wrong computation of array BENTH4AED2
