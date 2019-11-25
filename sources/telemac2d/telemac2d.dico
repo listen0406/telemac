@@ -6813,13 +6813,11 @@ DEFAUT = 0;0
 DEFAUT1 = 0;0
 MNEMO = 'REL\_ALGAE'
 CHOIX =
-'0=IMMEDIATE FRENCH';
-'1=DISLODGEMENT FRENCH';
-'2=TIMED FRENCH'
+'0=TIMED FRENCH';
+'1=DISLODGEMENT FRENCH'
 CHOIX1 =
-'0=IMMEDIATE';
-'1=DISLODGEMENT';
-'2=TIMED'
+'0=TIMED';
+'1=DISLODGEMENT'
 APPARENCE = 'DYNLIST'
 RUBRIQUE =
 'TRANSPORT DE PARTICULE';'ALGUES';''
@@ -6828,17 +6826,17 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Les valeurs possibles sont:
-- IMMEDIATE   : Algae is free to move at the start of the simulation FRENCH;
-- DISLODGEMENT: Algae moves after a critical wave stress is exceeded FRENCH;
-- TIMED       : Algae moves after a specified time has elapsed FRENCH'
+- TIMED       : Algae moves after a specified time has elapsed FRENCH;
+- DISLODGEMENT: Algae moves after a critical wave orbital velocity 
+is exceeded FRENCH'
 AIDE1 =
 'Possible values are:
-- IMMEDIATE   : Algae is free to move at the start of the simulation;
-- DISLODGEMENT: Algae moves after a critical wave stress is exceeded;
-- TIMED       : Algae moves after a specified time has elapsed'
+- TIMED       : Algae moves after a specified time has elapsed;
+- DISLODGEMENT: Algae moves after a critical wave orbital velocity
+is exceeded'
 /
-NOM = 'WAVE SHEAR STRESS FOR ALGAE 1 FRENCH'
-NOM1 = 'WAVE SHEAR STRESS FOR ALGAE 1'
+NOM = 'WAVE ORBITAL VELOCITY FOR ALGAE 1 FRENCH'
+NOM1 = 'WAVE ORBITAL VELOCITY FOR ALGAE 1'
 TYPE = REAL
 INDEX = 80
 TAILLE = 2
@@ -6852,14 +6850,14 @@ RUBRIQUE1 =
 'PARTICLE TRANSPORT';'ALGAES';''
 NIVEAU = 0
 AIDE =
-'Wave shear stress 1 for algae
+'Wave orbital velocity 1 for algae
 dislodgement in N/m2 FRENCH'
 AIDE1 =
-'Wave shear stress 1 for algae
+'Wave orbital velocity 1 for algae
 dislodgement in N/m2'
 /
-NOM = 'WAVE SHEAR STRESS FOR ALGAE 2 FRENCH'
-NOM1 = 'WAVE SHEAR STRESS FOR ALGAE 2'
+NOM = 'WAVE ORBITAL VELOCITY FOR ALGAE 2 FRENCH'
+NOM1 = 'WAVE ORBITAL VELOCITY FOR ALGAE 2'
 TYPE = REAL
 INDEX = 81
 TAILLE = 2
@@ -6873,10 +6871,10 @@ RUBRIQUE1 =
 'PARTICLE TRANSPORT';'ALGAES';''
 NIVEAU = 0
 AIDE =
-'Wave shear stress 2 for algae
+'Wave orbital velocity 2 for algae
 dislodgement in N/m2 FRENCH'
 AIDE1 =
-'Wave shear stress 2 for algae
+'Wave orbital velocity 2 for algae
 dislodgement in N/m2'
 /
 NOM = 'RATE OF DEGRADATION CONSTANT FOR ALGAE FRENCH'

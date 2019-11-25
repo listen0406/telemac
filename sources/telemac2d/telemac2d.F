@@ -1714,7 +1714,7 @@
      &              YALGAE=YALGAE,
      &              REL_ALGAE=REL_ALGAE,TW1_ALGAE=TW1_ALGAE,
      &              TW2_ALGAE=TW2_ALGAE,A_ALGAE=A_ALGAE,
-     &              FXWAVE=FXWAVE%R,FYWAVE=FYWAVE%R,
+     &              ORBVEL=ORBVEL%R,
      &              AK=AK%R,EP=EP%R,H=H%R)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
 !

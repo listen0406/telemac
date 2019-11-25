@@ -11,8 +11,7 @@
      & NPLAN,ZSTAR,TRANSF,
      & AALGAE,DALGAE,RALGAE,EALGAE,TALGAE,MALGAE,YALGAE,
      & REL_ALGAE,TW1_ALGAE,TW2_ALGAE,A_ALGAE,
-     & FXWAVE,FYWAVE,
-     & AK,EP,H)
+     & ORBVEL,AK,EP,H)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -83,8 +82,8 @@
 !+   by the INTERFACE_PARALLEL
 !
 !history  M.S.TURNBULL (HRW)
-!+        12/11/2019
-!+        V8P2
+!+        25/11/2019
+!+        V8P3
 !+   Algae Dislodgement
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -130,8 +129,7 @@
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
-!| FXWAVE         |-->| X-COMPONENT OF WAVE STRESS
-!| FYWAVE         |-->| Y-COMPONENT OF WAVE STRESS
+!| ORBVEL         |-->| WAVE ORBITAL VELOCITY
 !| XFLOT          |<->| ABSCISSAE OF FLOATS
 !| YFLOT          |<->| ORDINATES OF FLOATS
 !| ZFLOT          |<->| ELEVATIONS OF FLOATS
@@ -141,7 +139,7 @@
       USE BIEF, EX_DERIVE => DERIVE
       USE DECLARATIONS_TELEMAC, ONLY : DEJA_DERIVE, SVOID_DERIVE,
      &                                 INIT_ALG, SIZEBUF2_D,BUFF_1D_D,
-     &                                 BUFF_2D_D
+     &                                 BUFF_2D_D, ALG_DISLODGE
       USE STREAMLINE
       USE ALGAE_TRANSP
 !
@@ -180,7 +178,7 @@
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
       LOGICAL         , OPTIONAL, INTENT(IN) :: AALGAE
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: AK(*),EP(*)
-      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: FXWAVE(*),FYWAVE(*)
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: ORBVEL(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: H(NPOIN)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: DALGAE(*),RALGAE(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: EALGAE(*)
@@ -198,17 +196,16 @@
 !
       INTEGER ICLS, REL_ALG
       DOUBLE PRECISION TW0, TW1, TW2, A_ALG
-      DOUBLE PRECISION, ALLOCATABLE :: FX_P(:), FY_P(:), TW(:) 
+      DOUBLE PRECISION, ALLOCATABLE :: TW(:) 
 !
       LOGICAL SSIGMA
-      LOGICAL ALG_DISLODGE, TIMED
 !
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
 !
       LOGICAL ALGAE
 !
-      SAVE FX_P, FY_P, TW
+      SAVE TW
 !
 !-----------------------------------------------------------------------
 !
@@ -239,15 +236,6 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-        ALG_DISLODGE = .FALSE.
-        TIMED = .FALSE.
-        DO ICLS = 1,NALG_CLSS
-          IF(REL_ALGAE(ICLS).EQ.1) THEN
-            ALG_DISLODGE = .TRUE.
-          ELSEIF(REL_ALGAE(ICLS).EQ.2) THEN
-            TIMED = .TRUE.
-          END IF
-        END DO
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -286,12 +274,12 @@
         ALLOCATE(SVOID_DERIVE%R(1))
 !
         IF(ALGAE.AND.ALG_DISLODGE)THEN
-          ALLOCATE(FX_P(NFLOT_MAX),FY_P(NFLOT_MAX),TW(NFLOT_MAX))
+          ALLOCATE(TW(NFLOT_MAX))
         END IF
 !
         DEJA_DERIVE=.TRUE.
 !
-          ENDIF
+      ENDIF
 !
       SVOID_DERIVE%ELM=IELM
 !
@@ -366,17 +354,10 @@
      &          H_FLU%R,NPOIN,IELM,NDP,NDP2,NPLAN,NELMAX,IKLE,SHZBUF,
      &          IELMU,NPOIN,U,V,W,AK,EP,H)
           IF(ALG_DISLODGE)THEN
-            CALL BIEF_INTERP(FXWAVE,FX_P,SHPFLO,NDP,SHZFLO,
+            CALL BIEF_INTERP(ORBVEL,TW,SHPFLO,NDP,SHZFLO,
      &           ELTFLO,SHZBUF,FRE,
      &           ELTFLO,NFLOT,NPOIN,NPLAN,IELMU,IKLE,NELMAX,
      &           .FALSE.,.FALSE.)
-            CALL BIEF_INTERP(FYWAVE,FY_P,SHPFLO,NDP,SHZFLO,
-     &           ELTFLO,SHZBUF,FRE,
-     &           ELTFLO,NFLOT,NPOIN,NPLAN,IELMU,IKLE,NELMAX,
-     &           .FALSE.,.FALSE.)
-            DO IFLOT=1,NFLOT
-              TW(IFLOT) = SQRT(FX_P(IFLOT)**2+FY_P(IFLOT)**2)
-            END DO
           END IF
         ELSEIF(IELMU.EQ.12)THEN
           CALL INTERP_ALGAE(NFLOT,NFLOT_MAX,SHPFLO,SHZFLO,ELTFLO,
@@ -384,17 +365,10 @@
      &          H_FLU%R,NPOIN,IELM,NDP,NDP2,NPLAN,NELMAX,IKLE,SHZBUF,
      &          IELMU,NPOIN+NELMAX,U,V,W,AK,EP,H)
           IF(ALG_DISLODGE)THEN
-            CALL BIEF_INTERP(FXWAVE,FX_P,SHPFLO,NDP,SHZFLO,
+            CALL BIEF_INTERP(ORBVEL,TW,SHPFLO,NDP,SHZFLO,
      &           ELTFLO,SHZBUF,FRE,
      &           ELTFLO,NFLOT,NPOIN+NELMAX,NPLAN,IELMU,IKLE,NELMAX,
      &           .FALSE.,.FALSE.)
-            CALL BIEF_INTERP(FYWAVE,FY_P,SHPFLO,NDP,SHZFLO,
-     &           ELTFLO,SHZBUF,FRE,
-     &           ELTFLO,NFLOT,NPOIN+NELMAX,NPLAN,IELMU,IKLE,NELMAX,
-     &           .FALSE.,.FALSE.)
-            DO IFLOT=1,NFLOT
-              TW(IFLOT) = SQRT(FX_P(IFLOT)**2+FY_P(IFLOT)**2)
-            END DO
           END IF
         END IF
 !
@@ -414,14 +388,6 @@
               IF (TW(IFLOT).GT.TW0) THEN
                 DISLODGE%I(IFLOT) = 1
               ENDIF
-            ENDIF
-          END DO
-        ELSEIF(TIMED)THEN
-          DO IFLOT=1,NFLOT
-            REL_ALG = REL_ALGAE(CLSFLO(IFLOT))
-            IF (REL_ALG.EQ.2) THEN
-! This should be removed, if TEFF has been defined per particle
-              TEFF%R(IFLOT) = TALGAE(CLSFLO(IFLOT))
             ENDIF
           END DO
         END IF

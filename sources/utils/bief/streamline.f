@@ -7739,7 +7739,6 @@
 !
 !-----------------------------------------------------------------------
 !
-
       IF(IELM.EQ.11) THEN
 !
 !    P1 TRIANGLES
@@ -8845,7 +8844,6 @@
         XFLOT(NFLOT)=X
         YFLOT(NFLOT)=Y
         TAGFLO(NFLOT)=TAG
-        CLSFLO(NFLOT)=CLS
         SURDET=1.D0/((X2-X1)*(Y3-Y1)-(X3-X1)*(Y2-Y1))
         SHPFLO(1,NFLOT) = DET1*SURDET
         SHPFLO(2,NFLOT) = DET2*SURDET
