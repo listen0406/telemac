@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T3D_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_T3D=80
+        INTEGER, PARAMETER :: NB_VAR_T3D=78
 !
         CHARACTER(LEN=T3D_VAR_LEN),ALLOCATABLE :: VNAME_T3D(:)
         CHARACTER(LEN=T3D_INFO_LEN),ALLOCATABLE :: VINFO_T3D(:)
@@ -277,8 +277,8 @@
           VALEUR(1:INST%MESH3D%NBOR%DIM1) =
      &    INST%MESH3D%NBOR%I(1:INST%MESH3D%NBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
-          VALEUR(1:SIZE(INST%MESH2D%IKLE%I)) =
-     &    INST%MESH2D%IKLE%I(1:SIZE(INST%MESH2D%IKLE%I))
+          VALEUR(1:SIZE(INST%MESH3D%IKLE%I)) =
+     &    INST%MESH3D%IKLE%I(1:SIZE(INST%MESH3D%IKLE%I))
         ! <get_integer_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -321,8 +321,8 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIWBOS') THEN
           INST%LIWBOS%I(1:INST%LIWBOS%DIM1) = VALEUR(1:INST%LIWBOS%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
-          INST%MESH2D%IKLE%I(1:SIZE(INST%MESH2D%IKLE%I)) =
-     &    VALEUR(1:SIZE(INST%MESH2D%IKLE%I))
+          INST%MESH3D%IKLE%I(1:SIZE(INST%MESH3D%IKLE%I)) =
+     &    VALEUR(1:SIZE(INST%MESH3D%IKLE%I))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           INST%BND_TIDE(1:SIZE(INST%BND_TIDE)) =
      &    VALEUR(1:SIZE(INST%BND_TIDE))
@@ -644,6 +644,10 @@
            VALEUR = INST%MESH3D%NBOR%I(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPOIN') THEN
           VALEUR = INST%MESH3D%NPOIN
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPOIN2') THEN
+          VALEUR = INST%MESH2D%NPOIN
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPLAN') THEN
+          VALEUR = INST%NPLAN
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTRAC') THEN
           VALEUR = INST%NTRAC
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.MAXTRA') THEN
@@ -665,7 +669,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELMAX') THEN
           VALEUR = INST%MESH3D%NELMAX
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
-          VALEUR = INST%MESH2D%IKLE%I((INDEX2-1)*INST%MESH2D%IKLE%DIM1
+          VALEUR = INST%MESH3D%IKLE%I((INDEX2-1)*INST%MESH3D%IKLE%DIM1
      &                               + INDEX1)
         ! <get_integer>
         ELSE
@@ -1085,8 +1089,8 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE')THEN
           DIM1 = SIZE(INST%BND_TIDE)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE')THEN
-          DIM1 = INST%MESH2D%IKLE%DIM2
-          DIM2 = INST%MESH2D%IKLE%DIM1
+          DIM1 = INST%MESH3D%IKLE%DIM2
+          DIM2 = INST%MESH3D%IKLE%DIM1
         ! <get_var_size>
         ENDIF
 !
@@ -1601,6 +1605,16 @@
           READONLY = .FALSE.
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPOIN2') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPLAN') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTRAC') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
@@ -1690,6 +1704,48 @@
         ENDIF
 !
       END SUBROUTINE GET_VAR_TYPE_T3D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET THE DESCRIPTION OF THE ITH VARIABLE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM IERR      [IN]     Integer
+      !PARAM VAR_LEN   [IN]     Size of varname
+      !PARAM INFO_LEN  [IN]     Size of varinfo
+      !PARAM VARNAME   [OUT]    Name of the variable
+      !PARAM VARINFO   [OUT]    Description of the variable
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_INFO_T3D_D(I, VAR_LEN, INFO_LEN,
+     &                              VARNAME, VARINFO, IERR)
+!
+        INTEGER, INTENT(IN) :: I
+        INTEGER, INTENT(IN) :: VAR_LEN
+        INTEGER, INTENT(IN) :: INFO_LEN
+        CHARACTER, INTENT(OUT) :: VARNAME(VAR_LEN)
+        CHARACTER, INTENT(OUT) :: VARINFO(INFO_LEN)
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER :: J
+!
+        IERR = 0
+
+        DO J=1,T3D_VAR_LEN
+          VARNAME(J:J) = VNAME_T3D(I)(J:J)
+        ENDDO
+        DO J=1,T3D_INFO_LEN
+          VARINFO(J:J) = VINFO_T3D(I)(J:J)
+        ENDDO
+
+        RETURN
+      END SUBROUTINE GET_VAR_INFO_T3D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A DESCRIPTION OF EACH VARIABLE

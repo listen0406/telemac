@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: SIS_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_SIS=40
+        INTEGER, PARAMETER :: NB_VAR_SIS=41
         CHARACTER(LEN=SIS_VAR_LEN),ALLOCATABLE :: VNAME_SIS(:)
         CHARACTER(LEN=SIS_INFO_LEN),ALLOCATABLE :: VINFO_SIS(:)
 !
@@ -51,7 +51,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOMELEVATION') THEN
           VALEUR(1:INST%ZF%DIM1) = INST%ZF%R(1:INST%ZF%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZF_C') THEN
-          VALEUR(1:INST%ZF_C%DIM1) = INST%ZF_C%R(1:INST%ZF_C%DIM1) 
+          VALEUR(1:INST%ZF_C%DIM1) = INST%ZF_C%R(1:INST%ZF_C%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
           VALEUR(1:INST%FLBOR%DIM1) = INST%FLBOR%R(1:INST%FLBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR_SIS') THEN
@@ -87,7 +87,7 @@
           ELSE
             IERR = INDEX_BLOCK_MISSING
             ERR_MESS = 'THE BOCK NUMBER IS MISSING FOR'//TRIM(VARNAME)
-          END IF 
+          END IF
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CBOR') THEN
           IF(PRESENT(BLOCK_INDEX))THEN
             VALEUR(1:INST%CBOR%ADR(BLOCK_INDEX)%P%DIM1) =
@@ -96,7 +96,7 @@
           ELSE
             IERR = INDEX_BLOCK_MISSING
             ERR_MESS = 'THE BOCK NUMBER IS MISSING FOR'//TRIM(VARNAME)
-          END IF 
+          END IF
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EBOR') THEN
           IF(PRESENT(BLOCK_INDEX))THEN
             VALEUR(1:INST%EBOR%ADR(BLOCK_INDEX)%P%DIM1) =
@@ -105,7 +105,7 @@
           ELSE
             IERR = INDEX_BLOCK_MISSING
             ERR_MESS = 'THE BOCK NUMBER IS MISSING FOR'//TRIM(VARNAME)
-          END IF 
+          END IF
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -140,7 +140,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOMELEVATION') THEN
           INST%ZF%R(1:INST%ZF%DIM1) = VALEUR(1:INST%ZF%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZF_C') THEN
-          INST%ZF_C%R(1:INST%ZF_C%DIM1) = VALEUR(1:INST%ZF_C%DIM1) 
+          INST%ZF_C%R(1:INST%ZF_C%DIM1) = VALEUR(1:INST%ZF_C%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
           INST%FLBOR%R(1:INST%FLBOR%DIM1) = VALEUR(1:INST%FLBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR_SIS') THEN
@@ -229,7 +229,7 @@
      &          INST%LIQBOR%I(1:INST%LIQBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LICBOR') THEN
           VALEUR(1:INST%LICBOR%DIM1) =
-     &    INST%LICBOR%I(1:INST%LICBOR%DIM1)  
+     &    INST%LICBOR%I(1:INST%LICBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           VALEUR(1:INST%LIEBOR%DIM1) =
      &    INST%LIEBOR%I(1:INST%LIEBOR%DIM1)
@@ -271,7 +271,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
           INST%LIQBOR%I(1:INST%LIQBOR%DIM1) = VALEUR(1:INST%LIQBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LICBOR') THEN
-          INST%LICBOR%I(1:INST%LICBOR%DIM1) = VALEUR(1:INST%LICBOR%DIM1)   
+          INST%LICBOR%I(1:INST%LICBOR%DIM1) = VALEUR(1:INST%LICBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           INST%LIEBOR%I(1:INST%LIEBOR%DIM1) = VALEUR(1:INST%LIEBOR%DIM1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
@@ -527,7 +527,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
            VALEUR =  INST%LIQBOR%I(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LICBOR') THEN
-          VALEUR =  INST%LICBOR%I(INDEX1)   
+          VALEUR =  INST%LICBOR%I(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           VALEUR =  INST%LIEBOR%I(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NUMLIQ') THEN
@@ -600,7 +600,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
            INST%LIQBOR%I(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LICBOR') THEN
-          INST%LICBOR%I(INDEX1) = VALEUR   
+          INST%LICBOR%I(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           INST%LIEBOR%I(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
@@ -881,7 +881,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
            DIM1 = INST%LIQBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LICBOR') THEN
-          DIM1 = INST%LICBOR%DIM1   
+          DIM1 = INST%LICBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           DIM1 = INST%LIEBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
@@ -1017,7 +1017,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CBOR') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
-          NDIM = 1  
+          NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -1076,7 +1076,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LICBOR') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
-          NDIM = 1  
+          NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
@@ -1108,6 +1108,48 @@
         ENDIF
 !
       END SUBROUTINE GET_VAR_TYPE_SIS_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET THE DESCRIPTION OF THE ITH VARIABLE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM IERR      [IN]     Integer
+      !PARAM VAR_LEN   [IN]     Size of varname
+      !PARAM INFO_LEN  [IN]     Size of varinfo
+      !PARAM VARNAME   [OUT]    Name of the variable
+      !PARAM VARINFO   [OUT]    Description of the variable
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_INFO_SIS_D(I, VAR_LEN, INFO_LEN,
+     &                              VARNAME, VARINFO, IERR)
+!
+        INTEGER, INTENT(IN) :: I
+        INTEGER, INTENT(IN) :: VAR_LEN
+        INTEGER, INTENT(IN) :: INFO_LEN
+        CHARACTER, INTENT(OUT) :: VARNAME(VAR_LEN)
+        CHARACTER, INTENT(OUT) :: VARINFO(INFO_LEN)
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER :: J
+!
+        IERR = 0
+
+        DO J=1,SIS_VAR_LEN
+          VARNAME(J:J) = VNAME_SIS(I)(J:J)
+        ENDDO
+        DO J=1,SIS_INFO_LEN
+          VARINFO(J:J) = VINFO_SIS(I)(J:J)
+        ENDDO
+
+        RETURN
+      END SUBROUTINE GET_VAR_INFO_SIS_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A DESCRIPTION OF EACH VARIABLE

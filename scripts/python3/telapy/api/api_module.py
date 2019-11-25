@@ -13,6 +13,7 @@ import shutil
 from telapy.tools.polygon import is_in_polygon
 from telapy.tools.decode_range import decode_range
 from ctypes import cdll
+from collections import OrderedDict
 import os
 from os import path
 from execution.telemac_cas import TelemacCas
@@ -46,7 +47,7 @@ def get_file_format(key, cas):
     return 'SERAFIN'
 
 
-class ApiModule(object):
+class ApiModule():
     """The Generic Python class for TELEMAC-MASCARET APIs"""
     _api = None
     logger = logging.getLogger(__name__)
@@ -80,7 +81,9 @@ class ApiModule(object):
         self.tri = None
         self.coordx = None
         self.coordy = None
+        self.rank = 0
         self.parallel_run = False
+        self._variables = None
 
         if log_lvl == 'INFO':
             i_log = logging.INFO
@@ -90,7 +93,6 @@ class ApiModule(object):
             i_log = logging.CRITICAL
         logging.basicConfig(level=i_log)
         # User Fortran MUST be loaded before apit2d importation
-        self.rank = 0
         if comm is not None:
             self.rank = comm.Get_rank()
             self.parallel_run = comm.Get_size() > 1
@@ -182,6 +184,8 @@ class ApiModule(object):
         self.get_var_size = getattr(self.api_inter, "get_var_size_"+self.name)
         self.mod_handle_var = getattr(ApiModule._api,
                                       "api_handle_var_"+self.name)
+        self.get_var_info = getattr(self.mod_handle_var,
+                                    "get_var_info_{}_d".format(self.name))
 
         self.api_handle_error = ApiModule._api.api_handle_error
 
@@ -410,7 +414,7 @@ class ApiModule(object):
         for itime in range(ntimesteps):
             self.logger.debug('%d: beginning run_timestep %d', self.rank,
                               itime)
-            self._error = self.run_one_time_step()
+            self.run_one_time_step()
             self.logger.debug('%d: ending run_timestep %d', self.rank, itime)
 
         return ntimesteps
@@ -517,37 +521,37 @@ class ApiModule(object):
             plt.show()
         return fig
 
+    @property
+    def variables(self):
+        """
+        Builds self.variables
+        """
+        if self._variables is None:
+            nb_var = getattr(self.mod_handle_var, "nb_var_"+self.name)
+            var_len = getattr(self.mod_handle_var, self.name+"_var_len")
+            info_len = getattr(self.mod_handle_var, self.name+"_info_len")
+
+            self._variables = OrderedDict()
+
+            for i in range(nb_var):
+                tmp_varname, tmp_varinfo, self._error = \
+                        self.get_var_info(i+1, var_len, info_len)
+                varname = b''.join(tmp_varname).decode('utf-8').strip()
+                varinfo = b''.join(tmp_varinfo).decode('utf-8').strip()
+                self._variables[varname] = varinfo
+
+        return self._variables
+
+
     def list_variables(self):
         """
         List the names and the meaning of available variables and parameters
 
         @retuns two lists of strings (name and meaning)
         """
-        nb_var = getattr(self.mod_handle_var, "nb_var_"+self.name)
-        var_len = getattr(self.mod_handle_var, self.name+"_var_len")
-        info_len = getattr(self.mod_handle_var, self.name+"_info_len")
+        vnames = self.variables.keys()
+        vinfo = self.variables.values()
 
-        vnames = []
-        vinfo = []
-        varnames = []
-        varinfo = []
-        # Reordering string array for variable names
-        attr_name = "vname_"+self.name
-        tmp = getattr(self.mod_handle_var, attr_name)
-        for j in range(var_len):
-            for i in range(nb_var):
-                varnames.append(tmp[i][j])
-        # Reordering string array for variable info
-        tmp = getattr(self.mod_handle_var, "vinfo_"+self.name)
-        for j in range(info_len):
-            for i in range(nb_var):
-                varinfo.append(tmp[i][j])
-        # Extracting name and info into a list
-        for i in range(nb_var):
-            vnames.append(b''.join(varnames[i*var_len:(i+1)*var_len])\
-                             .strip().decode('utf-8'))
-            vinfo.append(b''.join(varinfo[i*info_len:(i+1)*info_len])\
-                            .strip().decode('utf-8'))
         return vnames, vinfo
 
     def get(self, varname, i=-1, j=-1, k=-1, global_num=True):
@@ -616,13 +620,14 @@ class ApiModule(object):
 
     def set(self, varname, value, i=-1, j=-1, k=-1, global_num=True):
         """
-        Get the value of a variable of Telemac 2D
+        Set the value of a variable of the telemac-mascare module
 
-        @param varname Name of the variable
-        @param i index on first dimension
-        @param j index on second dimension
-        @param k index on third dimension
-        @param global_num Are the index on local/global numbering
+        @param varname (str) Name of the variable
+        @param value (int/bool/str/double) the value to set
+        @param i (int) index on first dimension
+        @param j (int) index on second dimension
+        @param k (int) index on third dimension
+        @param global_num (bool) Are the index on local/global numbering
 
         @retuns variable value
         """
@@ -688,7 +693,8 @@ class ApiModule(object):
         """
         Retrieves all the values from a variable into a numpy array
 
-        @param Name of the variable
+        @param varname (str) Name of the variable
+        @param block_index (int) Get block index in block variable
 
         @returns A numpy array containing the values
         """
@@ -749,7 +755,7 @@ class ApiModule(object):
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
         if not(b"DOUBLE" in var_type or b"INTEGER" in var_type):
             raise TelemacException(\
-                    "get_array only works for integer and double"+\
+                    "set_array only works for integer and double"+\
                     "arrays not for {}".format(var_type))
 
         if ndim == 1:
