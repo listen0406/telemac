@@ -482,7 +482,7 @@
 !+   First version
 !
 !history  M.S.TURNBULL (HRW)
-!+        25/11/2019
+!+        26/11/2019
 !+        V8P3
 !+   Algae Dislodgement
 !
@@ -721,7 +721,7 @@
 !=======================================================================
         IF( ELEM_ALG(I_A).LE.0 ) GOTO 12
         IF( H_FLU(I_A).LT.D_ALG ) GOTO 12
-        IF(REL_ALG.EQ.1) THEN
+        IF(REL_ALG.EQ.2) THEN
           IF( DISLODGE%I(I_A).EQ.0 ) GOTO 12
         ELSE
           IF( AT.LT.T_ALG ) GOTO 12

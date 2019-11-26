@@ -82,7 +82,7 @@
 !+   by the INTERFACE_PARALLEL
 !
 !history  M.S.TURNBULL (HRW)
-!+        25/11/2019
+!+        26/11/2019
 !+        V8P3
 !+   Algae Dislodgement
 !
@@ -379,7 +379,7 @@
         IF(ALG_DISLODGE)THEN
           DO IFLOT=1,NFLOT
             REL_ALG = REL_ALGAE(CLSFLO(IFLOT))
-            IF (REL_ALG.EQ.1) THEN
+            IF (REL_ALG.EQ.2) THEN
               TW1 = TW1_ALGAE(CLSFLO(IFLOT))
               TW2 = TW2_ALGAE(CLSFLO(IFLOT))
               A_ALG = A_ALGAE(CLSFLO(IFLOT))
