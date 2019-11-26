@@ -44,7 +44,7 @@ The internal source term for a given tracer $i$ can be written through the follo
 with $\lambda_i^0$ and $\mu_i^0$ are terms not depending on the tracer concentration $i$
 and $h$ is the water depth.
 The 1$^{\rm{st}}$ term represents the volumic internal sources
-(e.g. chemical reactions) whereas the 2$^{\rm{nd}}$ term represents the surfacic internal sources
+(e.g. chemical reactions) whereas the 2$^{\rm{nd}}$ term represents the surface internal sources
 (e.g. deposition, re-suspension, evaporation).
 
 Depending on the water quality module, matrices [$\lambda$] and [$\mu$]
@@ -62,7 +62,7 @@ Internal sources of tracers are computed in the water quality module \waqtel
 at each time step, with respect to physical parameters and
 the concentrations of different tracers.
 Then they are given to \telemac{2d} or \telemac{3d} for computing
-the tracer evolution (by advection and diffusion) taking the
+the tracer evolution (by advection and diffusion+dispersion) taking the
 external source terms into account.\\
 
 Several water quality modules are available in the \waqtel library:
