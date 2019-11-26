@@ -2,13 +2,13 @@
 
 The BIOMASS module is a water quality module which allows the calculation of algal biomass.
 It estimates the extent of vegetal colonization in terms of various parameters:
-sunshine, water temperature, degree of fertilization, ratio of water renewal,
+sunlight, water temperature, fertilization degree, water renewal ratio,
 water turbidity and toxicity \cite{gosse_biomass_1983}.
-It takes into account of five tracers:
+The BIOMASS module takes into account five tracers:
 
 \begin{itemize}
 \item phytoplankton biomass PHY,
-\item the principal nutrients that influence its production (phosphorus, nitrogen)
+\item the principal nutrients influencing its production (phosphorus, nitrogen)
   as well as the associated mineral forms, namely:
 
 \begin{itemize}
@@ -19,27 +19,27 @@ It takes into account of five tracers:
 \end{itemize}
 \end{itemize}
 
-These variables are all expressed in mg/l except biomass which is expressed in $\mu$g(Chlorophyl a)/l.\\
+These variables are all expressed in mg/l except biomass that is expressed in $\mu$g(Chlorophyl a)/l.\\
 
-The hypothesis assumes these substances act as tracers,
-i.e. they are carried and dispersed in the mass of water.
+We assume these substances acting as tracers,
+i.e. they are carried and dispersed in the water mass.
 In addition, they react with each other through biochemical processes.\\
 
-The following paragraphs explain the internal source terms relating to the 5 tracers.
+The following sections explain the internal source terms.
 
 \section{Phytoplankton}
 
 \subsection{Algal growth}
 
-The rate of algal growth $CP$ (d$^{-1}$) is given by the equation:
+The algal growth rate $CP$ (d$^{-1}$) is given by:
 
 \begin{equation}
   CP = C_{max} RAY g_1 LNUT \alpha_1,
 \end{equation}
 
-with $C_{max}$ = maximum rate of algal growth at 20$^{\circ}$C, one can take $C_{max}$ = 2.
-$RAY$ represents the effect of sunshine on algal growth;
-this dimensionless parameter belongs to the interval [0;1];
+with $C_{max}$ = algal growth maximum rate at 20$^{\circ}$C; one can take $C_{max}$ = 2.
+$RAY$ represents the effect of sunlight on algal growth;
+this dimensionless parameter ranges between 0 and 1;
 $g_1$ represents the effect of temperature on algal growth;
 $g_1 = T/20$, where $T$ is the water temperature ($^{\circ}$C) (valid for 5$^{\circ}$C < $T$ < 25$^{\circ}$C).
 $LNUT$ represents the effects of phosphoric and nitric nutrients on algal growth.
