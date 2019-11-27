@@ -88,7 +88,7 @@ AED2 is also given.
 
 \chapter{AED2 Module}
 
-See the science manual of the AED2 model (water quality and aquatic ecology model)
+See the AED2 model technical manual (water quality and aquatic ecology model)
 available on the AED2 website:
 
 http://aed.see.uwa.edu.au/research/models/AED/downloads/AED\_ScienceManual\_v4\_draft.pdf
@@ -96,38 +96,38 @@ http://aed.see.uwa.edu.au/research/models/AED/downloads/AED\_ScienceManual\_v4\_
 
 \chapter{Degradation law}
 
-WAQTEL enables to model the evolution of a tracer $C$ over time from an initial condition
-according to a degradation law that is assumed to be 1$^{\rm{st}}$ order (i.e. a tracer decrease):
+WAQTEL simulates the evolution of a tracer $C$ over time from an initial condition
+according to a degradation law that is assumed to be of 1$^{\rm{st}}$ order (i.e. a tracer decrease):
 
 \begin{equation}
   F([C]) = -k_1 [C],
 \end{equation}
 
-where $k_1$ is the constant of kinetic degradation of the tracer $C$ (d$^{-1}$).
-It is a parameter of the model.
+where $k_1$ is the constant of tracer kinetic degradation $C$ (d$^{-1}$),
+to be specified by the user.
 
 
 \chapter{Conclusion}
 
-WAQTEL can simulate the outcome of several tracers in a river or the sea
+WAQTEL simulates the transport of several tracers in a river or the sea
 (by resolution of the advection-diffusion equation) possibly coupled
-(\textit{via} source terms of the equation),
-and also offers a structure that allows programming of water quality models.\\
+(\textit{via} source terms of the equation).
+\waqtel offers a structure that allows programming further water quality modules.\\
 
-This report first shows the method of resolving the equation of convection-dispersion
- and its application to modeling water quality.\\
+This technical manual first shows the method of resolving the convection-dispersion equation
+and its application to water quality.\\
 
-Then, it introduces water quality modules available in the WAQTEL tool library,
-that are the modules:
+The water quality modules available in the WAQTEL tool library are described,
+namely:
 
 \begin{itemize}
-\item O2, a simplified model of dissolved oxygen,
-\item BIOMASS, a model of phytoplankton biomass,
-\item EUTRO, a model of river eutrophication (dissolved oxygen and algal biomass),
-\item MICROPOL, an evolution model of heavy metals or radioelements,
+\item O2: a simplified module for dissolved oxygen,
+\item BIOMASS: a module for phytoplankton biomass,
+\item EUTRO: a module for river eutrophication (dissolved oxygen and algal biomass),
+\item MICROPOL: a module for heavy metals or radioelements,
   taking into account their interaction with fine sediments (suspended particulate matter),
-\item THERMIC, an evolution model of water temperature under the influence of atmospheric fluxes,
-\item AED2, the water quality and aquatic ecology model,
+\item THERMIC: a module for water temperature evolution under the influence of atmospheric fluxes,
+\item AED2: the water quality and aquatic ecology model,
 \item a degradation law.
 \end{itemize}
 
