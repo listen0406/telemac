@@ -91,7 +91,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_para:GAIRES',
                             'gai_ref_sandpit.slf',
-                            eps=[1e-4])
+                            eps=[1.3e-4])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_scal:GAIRES',
