@@ -1481,15 +1481,10 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE LECDON_TELEMAC2D(MOTCAR,FILE_DESC,
-     &                              PATH,NCAR,CAS_FILE,DICO_FILE,
+        SUBROUTINE LECDON_TELEMAC2D(CAS_FILE,DICO_FILE,
      &                              CAS_FILE_GAIA,DICO_FILE_GAIA)
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN) ,OPTIONAL   :: CAS_FILE_GAIA
@@ -3093,6 +3088,64 @@
       INTEGER, INTENT(IN) :: LTL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL
         END SUBROUTINE
       END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE t2d_allocation(IERR)
+        implicit none
+        INTEGER,            INTENT(OUT) :: IERR
+        end subroutine
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+      SUBROUTINE t2d_finalize(IERR)
+        implicit none
+        INTEGER,            INTENT(OUT) :: IERR
+      END SUBROUTINE t2d_finalize
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+      SUBROUTINE t2d_init(IERR)
+        implicit none
+        INTEGER,            INTENT(OUT) :: IERR
+      END SUBROUTINE t2d_init
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      interface
+      SUBROUTINE t2d_READ_CASE
+     & (CAS_FILE, DICO_FILE,INIT,IERR)
+        implicit none
+        CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
+        CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
+        LOGICAL,            INTENT(IN) :: INIT
+        INTEGER,            INTENT(OUT) :: IERR
+      END SUBROUTINE t2d_read_case
+      end interface
+!
+!-----------------------------------------------------------------------
+!
+      interface
+      SUBROUTINE t2d_step(IERR)
+        implicit none
+        INTEGER,            INTENT(OUT) :: IERR
+      END SUBROUTINE t2d_step
+      end interface
+!
+!-----------------------------------------------------------------------
+!
+      interface
+      SUBROUTINE t2d_write_res(IERR)
+        implicit none
+        INTEGER,            INTENT(OUT) :: IERR
+      END SUBROUTINE t2d_write_res
+      end interface
 !
 !-----------------------------------------------------------------------
 !

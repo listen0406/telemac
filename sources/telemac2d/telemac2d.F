@@ -349,8 +349,8 @@
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA,    ONLY: GAIA_STEP
       USE INTERFACE_TOMAWAC, ONLY: WAC
-      USE GRACESTOP
       USE FRICTION_DEF
+      USE GRACESTOP
 !     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
       USE M_COUPLING_ESTEL3D
 !     OIL SPILL MODEL
@@ -450,10 +450,10 @@
 !-----------------------------------------------------------------------
 !
 !     SET REF_T2D VALUE FOR CONVERGENCE STUDIES
-      REF_T2D = 0
-      IF (PRESENT(CONVERGENCE_LEVEL)) THEN
-        REF_T2D = CONVERGENCE_LEVEL
-      ENDIF
+!     REF_T2D = 0
+!     IF (PRESENT(CONVERGENCE_LEVEL)) THEN
+!       REF_T2D = CONVERGENCE_LEVEL
+!     ENDIF
 !
 !-----------------------------------------------------------------------
 !     LOGICAL FOR LISTING AND GRAPHICAL OUTPUT

@@ -2,8 +2,7 @@
                     SUBROUTINE LECDON_TELEMAC2D
 !                   ***************************
 !
-     &(MOTCAR,FILE_DESC,PATH,NCAR,
-     & CAS_FILE,DICO_FILE,
+     &(CAS_FILE,DICO_FILE,
      & CAS_FILE_GAIA,DICO_FILE_GAIA)
 !
 !***********************************************************************
@@ -136,8 +135,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
-!| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
-!| PATH           |-->| FULL PATH TO CODE DICTIONARY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -159,10 +156,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
 !     API
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
@@ -182,6 +175,8 @@
       CHARACTER(LEN=PATH_LEN) FILE_DESC_GAIA(4,MAXKEYWORD)
       CHARACTER(LEN=PATH_LEN) FILE_DESC_KHIONE(4,MAXKEYWORD)
       DOUBLE PRECISION, ALLOCATABLE :: TRACER_TMP(:)
+      CHARACTER(LEN=PATH_LEN) FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -273,10 +268,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(NCAR.GT.0) THEN
+      IF(len_working_path.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'T2DDICO'
-        NOM_CAS=PATH(1:NCAR)//'T2DCAS'
+        NOM_DIC=working_path(1:len_working_path)//'T2DDICO'
+        NOM_CAS=working_path(1:len_working_path)//'T2DCAS'
 !
       ELSE
 !
@@ -745,7 +740,8 @@
       IF( INCLUS(COUPLING,'KHIONE') )THEN
         DUMMY = ' '
         CALL LECDON_TELEMAC2D_KHIONE(MOTCAR_KHIONE,FILE_DESC_KHIONE,
-     &                             PATH,NCAR,DUMMY,DUMMY)
+     &                               WORKING_PATH,LEN_WORKING_PATH,
+     &                               DUMMY,DUMMY)
       ENDIF
 !
       IND_SED = 0
@@ -759,8 +755,9 @@
           DUMMY2 = DICO_FILE_GAIA
         ENDIF
 
-        CALL LECDON_TELEMAC2D_GAIA(MOTCAR_GAIA,FILE_DESC_GAIA,PATH,
-     &                             NCAR,DUMMY,DUMMY2,LOCAL_NSUSP_TEL)
+        CALL LECDON_TELEMAC2D_GAIA(MOTCAR_GAIA,FILE_DESC_GAIA,
+     &                             WORKING_PATH,LEN_WORKING_PATH,
+     &                             DUMMY,DUMMY2)
       ENDIF
 !
 !     LOCATING TRACERS OF IMPORTANCE TO TELEMAC-2D

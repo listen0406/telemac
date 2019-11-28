@@ -39,6 +39,7 @@
       INTEGER :: LNG=LNG_EN ! Language for listing outputs
       INTEGER, PARAMETER :: PATH_LEN = 250
 
+
       ! If false listing for proc 1 will be written into a file
       LOGICAL :: STD_OUTPUT = .TRUE.
       INTEGER :: LU=6 ! Output id
@@ -57,6 +58,24 @@
       !input files per process. Value is set in lecdon.
       LOGICAL :: PARTEL_CONCAT = .FALSE.
       !
+
+      ! Main program information
+      ! Computation time
+      integer :: start_time(8), end_time(8)
+      ! Path to the working directory
+      CHARACTER(LEN=MAXLENTMPDIR) :: working_PATH
+      integer :: len_working_path
+
+      ! Names of the modules
+      CHARACTER(LEN=24), PARAMETER ::
+     & CODE_SISYPHE='SISYPHE                 ',
+     & CODE_ARTEMIS='ARTEMIS                 ',
+     & CODE_TELEMAC2D='TELEMAC2D               ',
+     & CODE_TELEMAC3D='TELEMAC2D               ',
+     & CODE_TOMAWAC='TOMAWAC                 ',
+     & CODE_WAQTEL='WAQTEL                  ',
+     & CODE_KHIONE='KHIONE                  ',
+     & CODE_GAIA='GAIA                    '
 !     Integer values to allow the allocation of I4 and I8 integers.
 !
 !     The syntax will be :

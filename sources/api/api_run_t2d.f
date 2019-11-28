@@ -116,8 +116,7 @@
 !-----------------------------------------------------------------------
 !
 !       READS THE STEERING FILE
-        CALL LECDON_TELEMAC2D(MOTCAR,FILE_DESC,
-     &                        PATH,NCAR,CAS_FILE,DICO_FILE,
+        CALL LECDON_TELEMAC2D(CAS_FILE,DICO_FILE,
      &                        CAS_FILE_GAIA=GAIA_CAS,
      &                        DICO_FILE_GAIA=GAIA_DICO)
 !

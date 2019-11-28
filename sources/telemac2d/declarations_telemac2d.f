@@ -1679,7 +1679,7 @@
 !
 !     TIME STEP
 !
-      DOUBLE PRECISION, TARGET :: DT, DTCAS,DTN
+      DOUBLE PRECISION, TARGET :: DT, DTCAS, DTN
 !
 !     END TIME
 !
@@ -2644,8 +2644,6 @@
       LOGICAL :: PROSOU_FV_DEJALU = .FALSE.
 !
       ! telemac2d.F
-      DOUBLE PRECISION KMAX
-      DOUBLE PRECISION EMAX,SIGMAE,SIGMAK,C1
       ! YAFLULIM: If yes, flulim will be applied to segment fluxes when
       ! calling cvdftr
       ! YAFLODEL If yes, flodel has been computed
@@ -2654,11 +2652,17 @@
       INTEGER REF_T2D
       INTEGER TROUVE(MAXVAR+10)
 
-      DOUBLE PRECISION KMIN,FLUSOR,MASS_RAIN,FLUENT
-      DOUBLE PRECISION MASSES,RELAXS,RELAXB
-      DOUBLE PRECISION EMIN,ESTAR,SCHMIT,C2,CMU
+      ! FOR kinetic schemes
+      DOUBLE PRECISION FLUSORTN,FLUENTN,DTT
 
+      ! Constants for turbulence
+      DOUBLE PRECISION EMIN,EMAX, ESTAR,SCHMIT,C1,C2,CMU
+      DOUBLE PRECISION SIGMAE,SIGMAK,KMIN,KMAX
       LOGICAL AKEP,SA
+
+      DOUBLE PRECISION FLUSOR,MASS_RAIN,FLUENT
+      DOUBLE PRECISION MASSES,RELAXS,RELAXB
+
       LOGICAL IMP
       LOGICAL,TARGET::LEO,LEO_TRAC
 
@@ -2672,8 +2676,6 @@
 !     ADVECTION FIELD USED FOR SISYPHE CALL
 !
       TYPE(BIEF_OBJ), POINTER :: USIS,VSIS
-!     Number of iterations asked in the case file for api
-      INTEGER :: TOTAL_ITER
 !
       TYPE(BIEF_OBJ), TARGET :: NES_DZ
 !
@@ -2681,6 +2683,9 @@
 !
       ! Criteria to stop the computation
       LOGICAL :: ARRET1, ARRET2, ARRET3
+
+      ! TODO: remove when telemac_init will be removed
+      INTEGER TOTAL_ITER
 !
       SAVE
 !
