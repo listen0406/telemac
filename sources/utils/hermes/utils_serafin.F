@@ -874,6 +874,12 @@
         HASH(SRF_ID) = 0
         ! Closing the file
         CLOSE(FILE_ID,IOSTAT=IERR)
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH_SRF:CLOSE'
+          RETURN
+        ENDIF
         ! RESET SRF_OBJ_TAB(SRF_ID) TO ZEROS
         ! POSITION IN FILE
         SRF_OBJ_TAB(SRF_ID)%POS_TITLE = 1
@@ -2429,6 +2435,16 @@
         ! WRITING THE NAME AND UNITS FOR EACH VARIABLE
         ! I.E. NVAR RECORD OF VAR_SIZE CHARACTERS
         IF(.NOT.ALLOCATED(SRF_OBJ_TAB(SRF_ID)%VAR_LIST)) THEN
+          ALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST(NVAR),STAT=IERR)
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'ALLOCATING SET_HEADER:SRF_OBJ_TAB%VARLIST'
+            RETURN
+          ENDIF
+        ! Case were user modified nvar between read and write
+        ELSE IF(LEN(SRF_OBJ_TAB(SRF_ID)%VAR_LIST).NE.NVAR) THEN
+          DEALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST)
           ALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST(NVAR),STAT=IERR)
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
