@@ -1937,9 +1937,8 @@ def get_tree(name, lname, lst, level, lrank, rebuild, maksystel):
     if level != []:
         listname = [v[0] for v in level]
         if name in listname:
-            print('found recursive loop with ' + name + ':' + \
-                  ' => '.join(zip(*level)[0]))
-            return lst[lname][name]['time']
+            raise TelemacException('found recursive loop with ' + name + ':' + \
+                  ' => '.join(list(zip(*level))[0]))
     # ~~ New leaf ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     level.append([name, lname])
     # ~~ Ranking ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
