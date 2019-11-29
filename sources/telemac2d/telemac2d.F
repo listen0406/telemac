@@ -405,7 +405,7 @@
 !
 ! ADDED FOR KINETIC SCHEMES
 !
-      DOUBLE PRECISION DTN,FLUSORTN,FLUENTN,DTT,SVOID(1)
+      DOUBLE PRECISION FLUSORTN,FLUENTN,DTT,SVOID(1)
 !
 !-----------------------------------------------------------------------
 !
