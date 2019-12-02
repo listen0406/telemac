@@ -181,7 +181,6 @@ files: bief_def.f
   strche.f
   fonstr.f
   front2.f
-  inpoly.f
   centre_mass_seg.f
   comp_fac.f
   cpik12.f

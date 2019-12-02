@@ -405,7 +405,6 @@ files: bief_def.f
   fonstr.f
   front2.f
   bief_allvec.f
-  inpoly.f
   centre_mass_seg.f
   comp_fac.f
   cpik12.f

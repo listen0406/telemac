@@ -472,7 +472,6 @@ files: bief_def.f
   fonstr.f
   front2.f
   bief_allvec.f
-  inpoly.f
   centre_mass_seg.f
   comp_fac.f
   cpik12.f
@@ -608,7 +607,9 @@ files: bief_def.f
   gregtim.f
   jultim.f
   addtracer.f
+  couple_mod.F
   bilant.f
+  inpoly.f
   config_code.f
   derive.f
   derlag.f
@@ -641,7 +642,6 @@ files: bief_def.f
   gettriebe.f
   gettriseg.f
   gettri.f
-  couple_mod.F
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -1633,5 +1633,7 @@ files: declarations_waqtel.f
   calcs3d_o2.f
   calcs3d_thermicv.f
   source_waq.F
+  lecdon_waqtel.f
+  point_waqtel.f
   calcs3d_thermics.f
   t3d_construct_aed2.F90
