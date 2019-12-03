@@ -13,9 +13,9 @@ files: ad_telemac3d_subiteration_end.f
   ad_tomawac_initialisation_end.f
   ad_tomawac_end.f
   ad_tomawac_timestep_begin.f
-  ad_tomawac_initialisation_begin.f
   ad_tomawac_timestep_end.f
   ad_tomawac_begin.f
+  ad_tomawac_initialisation_begin.f
   ad_telemac3d_initialisation_end.f
   ad_telemac3d_initialisation_begin.f
   ad_sisyphe_looprecords_end.f
@@ -107,7 +107,6 @@ files: bief_def.f
   inclus.f
   bief_close_files.f
   bief_open_files.f
-  mult_interface_seg.f
   vc21aa.f
   vc13cc.f
   vc04tt.f
@@ -477,6 +476,7 @@ files: bief_def.f
   write_mesh.f
   filter.f
   proxim.f
+  couple_mod.F
   crosfr.f
   fasp.f
   fond.f
@@ -498,6 +498,7 @@ files: bief_def.f
   global_to_local_point.f
   topogr.f
   dots.f
+  mult_interface_seg.f
   cvtrvf_nerd.f
   kspg11.f
   ksupg.f
@@ -534,7 +535,6 @@ files: bief_def.f
   read_config.f
   bief_init.f
   addtracer.f
-  couple_mod.F
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -1212,6 +1212,7 @@ files: declarations_tomawac.f
   anaven.f
   condiw.f
   wac_init.F
+  fdissk.f
   wipj.f
   qporos.f
   noudon.f
@@ -1243,21 +1244,20 @@ files: declarations_tomawac.f
   qfrot1.f
   qwindl.f
   semimp.f
-  moudiss2.f
-  windiss1.f
+  transf.f
+  propa.f
+  limite.f
   filt_sa.f
   rpi_intr.f
   diffrac.f
   predif.f
-  limite.f
   fric3d.f
-  fdissk.f
-  propa.f
+  moudiss2.f
   moudiss1.f
   fbott3d.f
   windiss3.f
   windiss2.f
-  transf.f
+  windiss1.f
   read_spectra_coords.f
   cormar.f
   sor3d.f
@@ -1284,9 +1284,9 @@ files: declarations_waqtel.f
   calcs2d_o2.f
   algae_death.f
   ray_effect.f
-  nuteff.f
   algae_growth.f
   calcs3d_eutro.f
+  nuteff.f
   calcs2d_biomass.f
   taub_waqtel.f
   erosion_fx.f

@@ -423,7 +423,6 @@ files: bief_def.f
   fropro.f
   stoseg.f
   stoseg41.f
-  inpoly.f
   centre_mass_seg.f
   bief_allvec.f
   elebd.f
@@ -485,6 +484,7 @@ files: bief_def.f
   time_in_seconds.f
   bief_close_files.f
   streamline.f
+  inpoly.f
   drogues.f
   algae_transp.f
   deall_bief.f

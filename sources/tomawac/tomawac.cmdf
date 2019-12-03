@@ -9,9 +9,9 @@ path: <root>|sources|utils|ad
 files: ad_tomawac_initialisation_end.f
   ad_tomawac_end.f
   ad_tomawac_timestep_begin.f
-  ad_tomawac_initialisation_begin.f
   ad_tomawac_timestep_end.f
   ad_tomawac_begin.f
+  ad_tomawac_initialisation_begin.f
   ad_tomawac_main_finalize.f
   ad_tomawac_main_after_lecdon_tomawac.f
   ad_tomawac_main_init.f
@@ -26,6 +26,7 @@ files: bief_def.f
   read_config.f
   bief_init.f
   find_variable.f
+  couple_mod.F
   crosfr.f
   fasp.f
   fond.f
@@ -139,7 +140,6 @@ files: bief_def.f
   fropro.f
   stoseg.f
   stoseg41.f
-  inpoly.f
   centre_mass_seg.f
   bief_nbmpts.f
   bief_allvec.f
@@ -433,10 +433,10 @@ files: bief_def.f
   deallblo.f
   bief_deallobj.f
   dealmesh.f
+  inpoly.f
   drogues.f
   algae_transp.f
   deall_bief.f
-  couple_mod.F
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -509,17 +509,17 @@ files: declarations_parallel.F
   p_exit.F
   p_init.F
   interface_parallel.f
+  p_sync.F
+  p_ireadi.F
+  p_iwrit.F
+  p_iread.F
+  p_iwriti.F
+  p_wait_paraco.F
   p_imax.F
   p_dmin.F
   p_dmax.F
-  p_wait_paraco.F
   p_ireadi8.F
   p_iwriti8.F
-  p_iwrit.F
-  p_iread.F
-  p_ireadi.F
-  p_iwriti.F
-  p_sync.F
   p_isum.F
   p_mpi_alltoallv.F
   p_mpi_type_get_extent.F
@@ -621,6 +621,7 @@ files: declarations_tomawac.f
   anaven.f
   condiw.f
   wac_init.F
+  fdissk.f
   wipj.f
   qporos.f
   noudon.f
@@ -652,21 +653,20 @@ files: declarations_tomawac.f
   qfrot1.f
   qwindl.f
   semimp.f
-  moudiss2.f
-  windiss1.f
+  transf.f
+  propa.f
+  limite.f
   filt_sa.f
   rpi_intr.f
   diffrac.f
   predif.f
-  limite.f
   fric3d.f
-  fdissk.f
-  propa.f
+  moudiss2.f
   moudiss1.f
   fbott3d.f
   windiss3.f
   windiss2.f
-  transf.f
+  windiss1.f
   read_spectra_coords.f
   cormar.f
   sor3d.f

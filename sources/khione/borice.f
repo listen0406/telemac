@@ -27,7 +27,7 @@
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY:
      &         TITICECAS,ICE_FILES,CLGRFO,LEOPRD,
-     &         LINES,ICEPROCESS,IND_F,WT1,WT2,
+     &         LINES,ICEPROCESS,IND_F,T1,T2,
      &         NFRCLOG,NUMCLOG,CLOG_EF,CLOG_THETA,
      &         CLOG_VDIST,CLOG_VDIAM,CLOG_VLGTH,
      &         CLOG_TDIST,CLOG_TDIAM,CLOG_TLGTH,
@@ -74,7 +74,7 @@
 !
 !-----------------------------------------------------------------------
 !         COMPUTES THE LENGTH OF THE OPEN BOUNDARY (CLOG_TLGTH) ONCE
-          CALL OS('X=C     ', X=WT1, C=1.D0)
+          CALL OS('X=C     ', X=T1, C=1.D0)
           DO IFRLIQ = 1,NFRCLOG
             N = NUMCLOG(IFRLIQ)
             CALL OS( 'X=0     ', X=TRA05 )
@@ -84,7 +84,7 @@
      &          TRA05%R(IELEB) = MASK%ADR(8)%P%R(IELEB)
             ENDDO
             CALL VECTOR(TRA06,'=','MASVEC          ',
-     &      IELBOR(11,1),1.D0,WT1,WT1,WT1,WT1,WT1,WT1,MESH,.TRUE.,TRA05)
+     &        IELBOR(11,1),1.D0,T1,T1,T1,T1,T1,T1,MESH,.TRUE.,TRA05)
             CLOG_TLGTH(IFRLIQ) = BIEF_SUM(TRA06)
             IF( NCSIZE.GT.1 )
      &        CLOG_TLGTH(IFRLIQ) = P_DSUM(CLOG_TLGTH(IFRLIQ))
@@ -148,8 +148,8 @@
 !-----------------------------------------------------------------------
 !       PREPARE COMPUTATION OF THE FLUXES AND THE AVERAGE BAR HEIGHTS
 !
-        CALL OS('X=Y     ', X=WT2, Y=H )
-        CALL OS('X=YZ    ', X=WT1, Y=H, Z=F%ADR(IND_F)%P )
+        CALL OS('X=Y     ', X=T2, Y=H )
+        CALL OS('X=YZ    ', X=T1, Y=H, Z=F%ADR(IND_F)%P )
 !
         PI  = 4.D0*ATAN(1.D0)
         OUTPUT = .FALSE.
@@ -178,7 +178,7 @@
 !
 !         FRAZIL FLUX = INTEGRAL( F * H * UV ) ACROSS BOUNDARY N
           CALL VECTOR(TRA06,'=','FLUBDF          ',
-     &      IELBOR(11,1),1.D0,WT1,WT1,WT1,U,V,V,MESH,.TRUE.,TRA05)
+     &      IELBOR(11,1),1.D0,T1,T1,T1,U,V,V,MESH,.TRUE.,TRA05)
           QCV = BIEF_SUM(TRA06)
           IF( NCSIZE.GT.1 ) QCV = P_DSUM(QCV)
 !         FRAZIL FLUX BY UNIT OF WIDTH
@@ -186,7 +186,7 @@
 !
 !         CROSS SECTIONAL AREA = INTEGRAL( H ) ACROSS BOUNDARY N
           CALL VECTOR(TRA06,'=','MASVEC          ',
-     &      IELBOR(11,1),1.D0,WT2,WT2,WT2,WT2,WT2,WT2,MESH,.TRUE.,TRA05)
+     &      IELBOR(11,1),1.D0,T2,T2,T2,T2,T2,T2,MESH,.TRUE.,TRA05)
           CA = BIEF_SUM(TRA06)
           IF( NCSIZE.GT.1 ) CA = P_DSUM(CA)
 !         AVERAGE BAR HEIGHT
@@ -198,7 +198,7 @@
 !
 !         AVERAGE CONCENTRATION = INTEGRAL( F * H ) ACROSS BOUNDARY N
           CALL VECTOR(TRA06,'=','MASVEC          ',
-     &      IELBOR(11,1),1.D0,WT1,WT1,WT1,WT1,WT1,WT1,MESH,.TRUE.,TRA05)
+     &      IELBOR(11,1),1.D0,T1,T1,T1,T1,T1,T1,MESH,.TRUE.,TRA05)
           CV = BIEF_SUM(TRA06)
           IF( NCSIZE.GT.1 ) CV = P_DSUM(CV)
 !         ... DIVIDED BY THE AREA OF THE CROSS SECTION
@@ -304,7 +304,6 @@
           DO K = 1,NPTFR
             IF( LIUBOR(K).EQ.KLOG ) THEN
               N = MESH%NBOR%I(K)
-              IF( NCSIZE.GT.1 ) N = MESH%KNOLG%I(N)
               IF( ICETYPE%I(N).EQ.1 ) ICETYPE%I(N) = 2
             ENDIF
           ENDDO

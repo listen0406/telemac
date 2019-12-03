@@ -12,7 +12,6 @@
 !
       USE API_HANDLE_VAR_T2D
       USE API_INSTANCE_T2D
-      USE API_INSTANCE_T2D
       USE API_RUN_T2D
       USE API_HANDLE_VAR_T3D
       USE API_INSTANCE_T3D
@@ -562,7 +561,7 @@
         INTEGER,                    INTENT(IN)    :: DIM1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
-        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
+        INTEGER, OPTIONAL,          INTENT(IN)    :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_T2D(ID,IERR)
         IF(IERR.NE.0) RETURN
@@ -1298,13 +1297,16 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_T3D(ID,CAS_FILE, DICO_FILE, INIT, IERR)
+      SUBROUTINE RUN_READ_CASE_T3D(ID,CAS_FILE, DICO_FILE, INIT, IERR,
+     &                            WAQ_CAS_FILE, WAQ_DICO_FILE)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
           LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
+          CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_CAS_FILE
+          CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_DICO_FILE          
 !
         INTEGER :: EXEC_POS
 !
@@ -1319,8 +1321,14 @@
 !
         INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
-        CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
-     &                           DICO_FILE, INIT, IERR)
+        IF(PRESENT(WAQ_CAS_FILE).AND.PRESENT(WAQ_DICO_FILE))THEN
+          CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
+     &                             DICO_FILE, INIT, IERR, WAQ_CAS_FILE,
+     &                             WAQ_DICO_FILE)
+        ELSE
+          CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
+     &                             DICO_FILE, INIT, IERR)
+        END IF
 !
       END SUBROUTINE RUN_READ_CASE_T3D
 !

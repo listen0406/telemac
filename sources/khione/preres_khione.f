@@ -70,7 +70,7 @@
 !       TELSOR%ADR(4)%P: H
 !       TELSOR%ADR(6)%P: ZF
         DO I = 1,NPOIN
-          WT3%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
+          T3%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
      &      RHO_ICE/RO0 * ( THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I) )
         ENDDO
       ENDIF
@@ -83,7 +83,7 @@
 !       TELSOR%ADR(4)%P: H
 !       TELSOR%ADR(6)%P: ZF
         DO I = 1,NPOIN
-          WT4%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
+          T4%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
      &      ( THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I) )
         ENDDO
       ENDIF
@@ -95,17 +95,7 @@
       IF( (LEO.AND.SORLEO(19)).OR.(IMP.AND.SORIMP(19)) ) THEN
 !       TELSOR%ADR(4)%P: H
 !       TELSOR%ADR(6)%P: ZF
-        CALL OS( 'X=Y+Z   ', X=WT5,Y=TELSOR%ADR(4)%P,Z=TELSOR%ADR(6)%P )
-      ENDIF
-!
-!=======================================================================
-!     COMPUTES THE TOTAL ICE THICKNESS
-!=======================================================================
-!
-      IF( (LEO.AND.SORLEO(20)).OR.(IMP.AND.SORIMP(20)) ) THEN
-        DO I = 1,NPOIN
-          WT6%R(I) = THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I)
-        ENDDO
+        CALL OS( 'X=Y+Z   ', X=T5,Y=TELSOR%ADR(4)%P,Z=TELSOR%ADR(6)%P )
       ENDIF
 !
 !=======================================================================
