@@ -1041,7 +1041,7 @@ files: friction_def.f
   calcul_q_weir.f
   corvis.f
   entete.f
-  mixlength.f
+  vistursa.f
   user_bord.f
   sta_dis_cur.f
   debimp.f
@@ -1128,10 +1128,10 @@ files: friction_def.f
   href.f
   fluxpr_telemac2d.f
   flusec_telemac2d.f
-  vistursa.f
   read_fic_curves.f
   user_def_zones.f
   def_zones.f
+  mixlength.f
   propin_telemac2d.f
   okada.f
   user_condin.f

@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief waqtel nestor ad sisyphe tomawac gaia khione telemac2d gretel partel artemis telemac3d api
+liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe gaia khione telemac2d gretel partel artemis telemac3d api
 name: api
 
 [ad]
@@ -1173,7 +1173,7 @@ files: friction_def.f
   calcul_q_weir.f
   corvis.f
   entete.f
-  mixlength.f
+  vistursa.f
   user_bord.f
   debimp.f
   tr.f
@@ -1240,10 +1240,10 @@ files: friction_def.f
   href.f
   fluxpr_telemac2d.f
   flusec_telemac2d.f
-  vistursa.f
   read_fic_curves.f
   user_def_zones.f
   def_zones.f
+  mixlength.f
   assignstr.f
   propin_telemac2d.f
   okada.f
