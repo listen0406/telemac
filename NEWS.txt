@@ -1,4 +1,4 @@
-Release V8P1R0 (xx/xx/xxxx)
+Release V8P1R0 (04/12/2019)
 ===========================
 
 WAQTEL: fix the differences between source code and documentation for EUTRO, MICROPOL(2D)
@@ -42,7 +42,7 @@ WAQTEL: fix the bug for degradation law in 3D (WATER QUALITY PROCESS = 17)
 
 TELEMAC-3D: Coupling of TELEMAC-3D with GOTM (standard GOTM)
 
-TELEMAC-3D/SISYPHE: fix the bug of writing of results at the wrong graphic output 
+TELEMAC-3D/SISYPHE: fix the bug of writing of results at the wrong graphic output
 
 TELEMAC-3D/WAQTEL: fix the bug of wrong formula for the linearised formula
 at the free surface for ATMOSPHERE-WATER EXCHANGE MODEL = 1
