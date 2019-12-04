@@ -43,7 +43,7 @@ INITIAL TIME SET TO ZERO = YES
 MAXIMUM NUMBER OF DROGUES = 1000 
 PRINTOUT PERIOD FOR DROGUES = 40
 ASCII DROGUES FILE = './alg_pos2.dat'
-BINARY DROGUES FILE = './alg_pos2.pcl'
+/BINARY DROGUES FILE = './alg_pos2.pcl'
 /DROGUES FILE FORMAT = BKBINPCL
 DROGUES FILE FORMAT = TECPLOT
 DROGUES INITIAL POSITIONING DATA FILE = 'ini_pos.i2s'
@@ -60,7 +60,7 @@ NUMBER OF ALGAE CLASSES = 2
 /----------------------------------------------------------------------/
 /
 /
-EQUATIONS                                       : 'SAINT-VENANT EF'
+EQUATIONS                                       : 'SAINT-VENANT FE'
 VARIABLES FOR GRAPHIC PRINTOUTS                 :
 'U,V,H,K,E'
 TIME STEP                                       : 0.0025
