@@ -49,7 +49,7 @@ def set_extrema(data, vmin, vmax, eps=0.):
 def mask_triangles(tri, data, relation='leq', threshold=0.001):
     """
     Defines a boolean mask to mask triangles
-    when data on triangles is < threshold
+    when data on triangles match criteria (relation to a threshold)
 
     @param tri (matplotlib.tri.Triangulation) triangular mesh
     @param data (numpy.array) scalar data used for masking
@@ -325,7 +325,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
     cmap = cm.get_cmap(name=cmap_name, lut=None)
 
     # Setting levels with min, max and nv values if levels is not prescribed
-    if vmax is not None or vmin is not None:
+    if vmax is not None or vmin is not None or nv!=11:
         assert levels is None
         vmin, vmax = set_extrema(data, vmin, vmax)
         levels = np.linspace(vmin, vmax, nv)
