@@ -3,8 +3,8 @@
 Contains function to plot stuff
 """
 from utils.exceptions import TelemacException
-from postel.plot2d import set_extrema
-
+from postel.plot2d import set_extrema, custom_cbar
+from postel.deco_cbar import deco_cbar
 import numpy as np
 import matplotlib.cm as cm
 from mpl_toolkits.mplot3d import Axes3D
@@ -12,7 +12,8 @@ from mpl_toolkits.mplot3d import Axes3D
 def plot3d_scalar_map(fig, axe, mesh, data,\
         x_label='', y_label='', data_name='data',\
         vmin=None, vmax=None, nv=10, levels=None, \
-        colorbar=True, cbar_ticks=None, cbar_axe=None, \
+        colorbar=True, cbar_properties=None, cbar_ticks=None,\
+        cbar_ax=None, cbar_cax=None,\
         cmap_name='jet', **kwargs):
     """
     Plot a 3d representation of a triangle mesh with a data as z coordinates
@@ -63,6 +64,16 @@ def plot3d_scalar_map(fig, axe, mesh, data,\
 
         if data_name is not None:
             cbar.set_label(data_name)
+
+        if cbar_ax is None:
+            cbar_ax = axe
+
+        if cbar_properties is not None:
+            cbar = custom_cbar(
+                fig, img.lines, cbar_ax, cbar_cax, cbar_ticks, cbar_properties)
+        else:
+            cbar = fig.colorbar(
+                img.lines, ax=cbar_ax, cax=cbar_cax, ticks=cbar_ticks)
 
     # Default axis names
     axe.set_xlabel(x_label)
