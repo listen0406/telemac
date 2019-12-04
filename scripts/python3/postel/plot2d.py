@@ -325,7 +325,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
     cmap = cm.get_cmap(name=cmap_name, lut=None)
 
     # Setting levels with min, max and nv values if levels is not prescribed
-    if vmax is not None or vmin is not None or nv!=11:
+    if vmax is not None or vmin is not None:
         assert levels is None
         vmin, vmax = set_extrema(data, vmin, vmax)
         levels = np.linspace(vmin, vmax, nv)
