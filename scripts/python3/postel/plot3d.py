@@ -59,9 +59,6 @@ def plot3d_scalar_map(fig, axe, mesh, data,\
         if levels is not None and cbar_ticks is None:
             cbar_ticks = levels
 
-        cbar = fig.colorbar(img, ax=axe, cax=cbar_axe,
-                            ticks=cbar_ticks, shrink=0.5)
-
         if data_name is not None:
             cbar.set_label(data_name)
 
@@ -70,10 +67,10 @@ def plot3d_scalar_map(fig, axe, mesh, data,\
 
         if cbar_properties is not None:
             cbar = custom_cbar(
-                fig, img.lines, cbar_ax, cbar_cax, cbar_ticks, cbar_properties)
+                fig, img, cbar_ax, cbar_cax, cbar_ticks, cbar_properties)
         else:
             cbar = fig.colorbar(
-                img.lines, ax=cbar_ax, cax=cbar_cax, ticks=cbar_ticks)
+                img, ax=cbar_ax, cax=cbar_cax, ticks=cbar_ticks)
 
     # Default axis names
     axe.set_xlabel(x_label)
