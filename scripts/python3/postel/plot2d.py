@@ -256,8 +256,12 @@ def plot2d_scalar_map(fig, axe, mesh, data,\
     @param vmax (float) Maximal value of data to plot
     @param nv (integer) Number of sample for colorbar range
     @param colorbar (bool) show colorbar (default: True)
-    @param cbar_ticks (np.array) ticks of the colorbar
-    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
+    @param cbar_ticks (list) list of values where to show color bar ticks
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    axes will be stolen. If a list of axes is given they will all be resized
+    to make room for the colorbar axes.
+    @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
+    @param cbar_properties (dict) list additional properties of the colorbar
     @param shading (str) shading used in tripcolor (default 'gouraud')
     @param cmap_name (str) colormap name (default 'jet')
     @param kwargs (dict) rest of optional arguments given to tripcolor
@@ -328,8 +332,12 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
     @param nv (integer) Number of sample for colorbar range (default 11)
     @param levels (np.array) levels used for contours (default None)
     @param colorbar (bool) show colorbar (default: True)
-    @param cbar_ticks (np.array) ticks of the colorbar
-    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
+    @param cbar_ticks (list) list of values where to show color bar ticks
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    axes will be stolen. If a list of axes is given they will all be resized
+    to make room for the colorbar axes.
+    @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
+    @param cbar_properties (dict) list additional properties of the colorbar
     @param cmap_name (str) colormap name (default: 'jet')
     @param kwargs (dict) rest of optional arguments given to tricontourf
     """
@@ -408,8 +416,12 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
     @param nv (integer) Number of sample for colorbar range (default 11)
     @param levels (np.array) levels used for contours (default None)
     @param colorbar (bool) show colorbar (default: True)
-    @param cbar_ticks (np.array) ticks of the colorbar
-    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
+    @param cbar_ticks (list) list of values where to show color bar ticks
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    axes will be stolen. If a list of axes is given they will all be resized
+    to make room for the colorbar axes.
+    @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
+    @param cbar_properties (dict) list additional properties of the colorbar
     @param colors (str) colors of the contour lines (default: None)
     @param cmap_name (str) colormap of the contour lines (default: 'jet')
     @param kwargs (dict) rest of optional arguments given to tricontour
@@ -504,8 +516,12 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
     @param vmax (float) Maximal value of data to plot
     @param nv (integer) Number of sample for colorbar range (default 10)
     @param colorbar (bool) show colorbar (default: True)
-    @param cbar_ticks (np.array) ticks of the colorbar
-    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
+    @param cbar_ticks (list) list of values where to show color bar ticks
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    axes will be stolen. If a list of axes is given they will all be resized
+    to make room for the colorbar axes.
+    @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
+    @param cbar_properties (dict) list additional properties of the colorbar
     @param grid_xlim (list(float)) grid limit in x
     @param grid_ylim (list(float)) grid limit in y
     @param grid_resolution (list(float)) number of grid point on x and y
@@ -613,8 +629,12 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
     @param vmax (float) Maximal value of data to plot
     @param nv (integer) Number of sample for colorbar range (default 10)
     @param colorbar (bool) show colorbar (default: True)
-    @param cbar_ticks (np.array) ticks of the colorbar
-    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
+    @param cbar_ticks (list) list of values where to show color bar ticks
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    axes will be stolen. If a list of axes is given they will all be resized
+    to make room for the colorbar axes.
+    @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
+    @param cbar_properties (dict) list additional properties of the colorbar
     @param grid_xlim (list(float)) grid limit in x
     @param grid_ylim (list(float)) grid limit in y
     @param grid_resolution (list(float)) number of grid point on x and y

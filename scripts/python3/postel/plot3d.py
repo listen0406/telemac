@@ -27,8 +27,12 @@ def plot3d_scalar_map(fig, axe, mesh, data,\
     @param data (numpy.array) Value to plot
     @param data_name (string) Name of the data to display
     @param colorbar (bool) show colorbar (default: True)
-    @param cbar_ticks (np.array) ticks of the colorbar
-    @param cbar_axe (matplotlib.axes) axe used for colorbar (default: None)
+    @param cbar_ticks (list) list of values where to show color bar ticks
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    axes will be stolen. If a list of axes is given they will all be resized
+    to make room for the colorbar axes.
+    @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
+    @param cbar_properties (dict) list additional properties of the colorbar
     @param vmin (float) Minimal value of data to plot
     @param vmax (float) Maximal value of data to plot
     @param nv (integer) Number of sample for colorbar range (default 10)
