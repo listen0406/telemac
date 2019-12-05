@@ -204,7 +204,6 @@ def plot2d_triangle_mesh(axe, tri, x_label='', y_label='',
     @param y_label (string) Name of the y_label (default '')
     @param color (str) mesh color (default 'k')
     @param linewidth (float) thickness of the plots line (default 0.1)
-    @param bnd_info (tuple) boundary conditions information (default None)
     @param kwargs (dict) rest of optional arguments given to triplot
     """
     axe.triplot(tri, color=color, linewidth=linewidth, **kwargs)
@@ -396,8 +395,8 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
 def plot2d_scalar_contour(fig, axe, mesh, data,\
         x_label='', y_label='', data_name='data',\
         vmin=None, vmax=None, nv=11, levels=None,\
-         colorbar=True, cbar_properties=None, cbar_ticks=None,\
-         cbar_ax=None, cbar_cax=None,\
+        colorbar=True, cbar_properties=None, cbar_ticks=None,\
+        cbar_ax=None, cbar_cax=None,\
         colors=None, cmap_name='jet', **kwargs):
     """
     Plot a 2d contour of scalar data on triangulation
@@ -714,7 +713,21 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
 
 def custom_cbar(fig, img, cbar_ax,
         cbar_cax, cbar_ticks, cbar_properties):
+    """
+    Adding custom cbar to a figure
 
+    @param fig (matplotlib.figure) matplotlib figure structure
+    @param img (matplotlib object) matplotlib mappable object 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    axes will be stolen. If a list of axes is given they will all be resized
+    to make room for the colorbar axes.
+    @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
+    @param cbar_properties (dict) list additional properties of the colorbar
+    @param cbar_ticks (list) list of values where to show color bar ticks 
+    (will overwrite ticks contained in cbar_properties)
+
+    @return colorbar (matplotlib.pyplot.colorbar)
+    """
     # update default cbar deco with cbar properties
     deco_cbar.update(cbar_properties)
 
@@ -748,7 +761,6 @@ def plot2d_quadrangle_mesh(fig, axe, x, y, ikle, **kwargs):
 
     @param fig (matplotlib.figure) matplotlib figure structure
     @param axe (matplotlib.axes) matplotlib axes on which to draw
-
     @param ikle (numpy.array) Connectivity of quadrangles
     @param x (numpy.array) x coordinates of the points
     @param y (numpy.array) y coordinates of the points
@@ -770,7 +782,6 @@ def plot2d_spectrum(fig, axe, x, y, ikle, data, **kwargs):
 
     @param fig (matplotlib.figure) matplotlib figure structure
     @param axe (matplotlib.axes) matplotlib axes on which to draw
-
     @param ikle (numpy.array) Connectivity of quadrangles
     @param x (numpy.array) x coordinates of the points
     @param y (numpy.array) y coordinates of the points
