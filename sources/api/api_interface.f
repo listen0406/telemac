@@ -1475,20 +1475,28 @@
 !  VARIABLE ACCESS FUNCTIONS
 !
       SUBROUTINE GET_DOUBLE_ARRAY_T3D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,          INTENT(IN)    :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_T3D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL GET_DOUBLE_ARRAY_T3D_D(
+        IF(PRESENT(BLOCK_INDEX))THEN
+           CALL GET_DOUBLE_ARRAY_T3D_D(
+     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR, BLOCK_INDEX)
+        ELSE
+           CALL GET_DOUBLE_ARRAY_T3D_D(
      &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
      &          IERR)
+!
+        END IF
 !
       END SUBROUTINE GET_DOUBLE_ARRAY_T3D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1509,20 +1517,27 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_T3D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,          INTENT(IN)    :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_T3D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL SET_DOUBLE_ARRAY_T3D_D(
+        IF(PRESENT(BLOCK_INDEX))THEN
+           CALL SET_DOUBLE_ARRAY_T3D_D(
+     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &          IERR, BLOCK_INDEX)
+        ELSE
+           CALL SET_DOUBLE_ARRAY_T3D_D(
      &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
      &          IERR)
+        END IF        
 !
       END SUBROUTINE SET_DOUBLE_ARRAY_T3D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
