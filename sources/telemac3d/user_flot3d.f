@@ -75,7 +75,7 @@
 !
 !     IF(LT.LE.600.AND.(10*(LT/10).EQ.LT.OR.LT.EQ.1)) THEN
 !       CALL ADD_PARTICLE(-220.D0,400.D0+LT/3.D0,259.D0+LT/100.D0,
-!    &                    LT,NFLOT,
+!    &                    LT,1,NFLOT,
 !    &                    NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
 !    &                    SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH3D,NPLAN,
 !    &                    0.D0,0.D0,0.D0,0.D0,0,0)

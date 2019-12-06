@@ -629,6 +629,7 @@ files: bief_def.f
   share_3d_fluxes.f
   dmo.f
   tsloc.f
+  utimp_drogues.f
   anti_dirac.f
   bief_animp.f
   bief_deallspec.f
@@ -642,7 +643,6 @@ files: bief_def.f
   corrsl.f
   derlag.f
   read_drogues.f
-  utimp_drogues.f
   time_in_seconds.f
   outbief.f
 

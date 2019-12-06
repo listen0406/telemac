@@ -147,10 +147,7 @@
 !
         ENDIF
 !
-        NFLOT_START = NFLOT
-        IF (NCSIZE.GT.1) THEN
-          NFLOTG_START = P_ISUM(NFLOT)
-        ENDIF          
+        NFLOT_START = NFLOT_MAX
 !
         DEJA = .TRUE.
       ENDIF
