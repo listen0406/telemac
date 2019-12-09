@@ -73,6 +73,7 @@ files: bief_def.f
   ov_comp.f
   os.f
   bief_close_files.f
+  inpoly.f
   read_config.f
   bief_init.f
   bief_open_files.f
@@ -95,7 +96,6 @@ files: bief_def.f
   cg1112.f
   cg1113.f
   chgdis.f
-  inpoly.f
   dimens.f
   assve1i8.f
   assve1.f
@@ -785,6 +785,8 @@ files: declarations_parallel.F
   p_sync.F
   p_wait_paraco.F
   p_exit.F
+  p_dmax.F
+  p_dmin.F
   p_init.F
   p_mpi_type_commit.F
   p_mpi_type_create_struct.F
@@ -800,8 +802,6 @@ files: declarations_parallel.F
   p_mpi_alltoallv_oil.F
   p_mpi_type_free.F
   p_dsum.F
-  p_dmax.F
-  p_dmin.F
   p_ireadi8.F
   p_iwriti8.F
   p_dsumerr.F
