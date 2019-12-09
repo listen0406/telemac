@@ -3,7 +3,6 @@
 Validation script for test28
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.run_mascaret import create_mascaret_files, run_mascaret
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -44,26 +43,30 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot1d_history
+        from data_manip.formats.mascaret_file import MascaretFile
         from os import path
-        import numpy as np
 
-        # Getting files
-        res_vnv_1, _ = self.get_study_res('vnv_1:mascaret.rub')
-        res_vnv_2, _ = self.get_study_res('vnv_2:mascaret.rub')
-        
-        #
-        vnv_plot1d_history('Cote de l eau', res_vnv_1, 
-            legend_labels='Calcul non hydrostatique', 
-            fig_size=(7, 7), 
-            points=None, 
-            nodes=(560),
-            points_labels=None, 
-            nodes_labels=None,
-            ref_name=None, 
-            ref_file=None, 
-            ref_label='analytic',
-            fig_name='img/water_level',
-            xlim=(0, 6), ylim=(-0.22, -0.08),
-            x_label='Cote (m)', y_label='Temps (s)',
-            markers=False)
+#       # Getting files
+        vnv_1_path = self.get_vnv_working_dir('vnv_1')
+        vnv_2_path = self.get_vnv_working_dir('vnv_2')
+
+        res_vnv_1_name = path.join(vnv_1_path, 'mascaret.rub')
+        res_vnv_2_name = path.join(vnv_2_path, 'mascaret.rub')
+
+        res_vnv_1 = MascaretFile(res_vnv_1_name, fformat='rub')
+        res_vnv_2 = MascaretFile(res_vnv_2_name, fformat='rub')
+#
+#       vnv_plot1d_history('Cote de l eau', res_vnv_1,
+#           legend_labels='Calcul non hydrostatique',
+#           fig_size=(7, 7),
+#           points=None,
+#           nodes=(560),
+#           points_labels=None,
+#           nodes_labels=None,
+#           ref_name=None,
+#           ref_file=None,
+#           ref_label='analytic',
+#           fig_name='img/water_level',
+#           xlim=(0, 6), ylim=(-0.22, -0.08),
+#           x_label='Cote (m)', y_label='Temps (s)',
+#           markers=False)
