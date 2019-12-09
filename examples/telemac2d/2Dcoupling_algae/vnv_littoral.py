@@ -183,11 +183,11 @@ class VnvStudy(AbstractVnvStudy):
           if (check2): count2 = count2 + 1
           if (check3): count3 = count3 + 1
 
-        print ('Polygon 1 should contains 1385 drogues. It contains ', count1)
-        print ('Polygon 2 should contains 1579 drogues. It contains ', count2)
-        print ('Polygon 3 should contains  227 drogues. It contains ', count3)
+        print ('Polygon 1 should contains 1385 drogues. It contains', count1)
+        print ('Polygon 2 should contains 1579 drogues. It contains', count2)
+        print ('Polygon 3 should contains  227 drogues. It contains', count3)
 
-        if (count1 == 1385 and count2 == 1579 and count3 == 227):
+        if (abs(count1-1385)<2 and abs(count2-1579)<2 and abs(count3-227)<2):
           print ('Correct initial drogue numbers. Success.')
         else:
           raise Exception('Incorrect initial drogue number. Failure.')

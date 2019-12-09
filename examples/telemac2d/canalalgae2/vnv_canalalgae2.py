@@ -60,7 +60,7 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1e-2])
 
         cwd = os.getcwd()
-        poly_file = 'ini_pos.i2s'
+        poly_file = 'Poly_Canal_01.i2s'
         f_poly = open(poly_file, 'r')
 
         working = self.get_vnv_working_dir('vnv_1')
@@ -183,11 +183,11 @@ class VnvStudy(AbstractVnvStudy):
           if (check2): count2 = count2 + 1
           if (check3): count3 = count3 + 1
 
-        print ('Polygon 1 should contains 500 drogues. It contains ', count1)
-        print ('Polygon 2 should contains 124 drogues. It contains ', count2)
-        print ('Polygon 3 should contains  73 drogues. It contains ', count3)
+        print ('Polygon 1 should contains 500 drogues. It contains', count1)
+        print ('Polygon 2 should contains 124 drogues. It contains', count2)
+        print ('Polygon 3 should contains  73 drogues. It contains', count3)
 
-        if (count1 == 500 and count2 == 124 and count3 == 73):
+        if (abs(count1-500)<2 and (count2-124)<2 and (count3-73)<2):
           print ('Correct initial drogue numbers. Success.')
         else:
           raise Exception('Incorrect initial drogue number. Failure.')
