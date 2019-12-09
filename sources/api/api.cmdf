@@ -898,11 +898,11 @@ files: declarations_parallel.F
   p_mpi_alltoall.F
   p_dmax.F
   p_exit.F
+  p_dmin.F
   p_init.F
   p_wait_paraco.F
   p_iwrit.F
   p_iread.F
-  p_dmin.F
   p_dsum.F
   p_ireadi8.F
   p_iwriti8.F

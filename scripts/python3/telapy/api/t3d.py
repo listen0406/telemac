@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    Python wrapper to the Fortran APIs of Telemac 2D
+    Python wrapper to the Fortran APIs of Telemac 3D
 
     Author(s): Fabrice Zaoui, Yoann Audouin, Cedric Goeury, Renaud Barate
 

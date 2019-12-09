@@ -27,6 +27,7 @@ files: bief_def.f
   declarations_telemac.f
   sortie.f
   read_submit.f
+  inpoly.f
   read_config.f
   bief_init.f
   bief_deallvec.f
@@ -480,7 +481,6 @@ files: bief_def.f
   write_header.f
   write_mesh.f
   bief_close_files.f
-  inpoly.f
   drogues.f
   algae_transp.f
   deall_bief.f
@@ -597,15 +597,16 @@ files: m_typedefs_interface.f
 [parallel]
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
+  p_dmin.F
+  p_sync.F
+  p_dmax.F
   p_init.F
   interface_parallel.f
   p_isum.F
   p_wait_paraco.F
   p_iwrit.F
   p_iread.F
-  p_dmax.F
   p_imax.F
-  p_dmin.F
   p_ireadi8.F
   p_iwriti8.F
   p_dsum.F
@@ -617,7 +618,6 @@ files: declarations_parallel.F
   org_charac_type1.F
   oil_org_charac_type.F
   p_mpi_alltoallv_alg.F
-  p_sync.F
   p_mpi_alltoallv_oil.F
   p_mpi_type_free.F
   org_charac_type_alg.F
