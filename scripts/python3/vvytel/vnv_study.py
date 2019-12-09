@@ -10,6 +10,7 @@ from utils.exceptions import TelemacException
 from utils.files import is_newer
 from vvytel.vnv_tools import compute_norm, compute_diff, check_compatibility
 from data_manip.extraction.telemac_file import TelemacFile
+from data_manip.formats.mascaret_file import MascaretFile
 from abc import ABC, abstractmethod
 import time
 
@@ -270,6 +271,13 @@ class AbstractVnvStudy(ABC):
 
         @returns (str) Path to the file
         """
+        # Specific treatment of Mascaret file
+        if module=='mascaret':
+            name1, submit = name.split(':')
+            masc_file = path.join(self.get_vnv_working_dir(name1), submit)
+            res = MascaretFile(masc_file)
+            return res, name.upper()
+        
         # Extract only one result file
         if name is not None:
             if ':' in name:

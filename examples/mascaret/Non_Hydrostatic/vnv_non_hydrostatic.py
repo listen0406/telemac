@@ -43,30 +43,44 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        import matplotlib.pyplot as plt
+        import data_manip.extraction.parser_csv as CSV
         from data_manip.formats.mascaret_file import MascaretFile
+        from postel.plot1d import plot1d
         from os import path
 
-#       # Getting files
-        vnv_1_path = self.get_vnv_working_dir('vnv_1')
-        vnv_2_path = self.get_vnv_working_dir('vnv_2')
-
-        res_vnv_1_name = path.join(vnv_1_path, 'mascaret.rub')
-        res_vnv_2_name = path.join(vnv_2_path, 'mascaret.rub')
-
-        res_vnv_1 = MascaretFile(res_vnv_1_name, fformat='rub')
-        res_vnv_2 = MascaretFile(res_vnv_2_name, fformat='rub')
-#
-#       vnv_plot1d_history('Cote de l eau', res_vnv_1,
-#           legend_labels='Calcul non hydrostatique',
-#           fig_size=(7, 7),
-#           points=None,
-#           nodes=(560),
-#           points_labels=None,
-#           nodes_labels=None,
-#           ref_name=None,
-#           ref_file=None,
-#           ref_label='analytic',
-#           fig_name='img/water_level',
-#           xlim=(0, 6), ylim=(-0.22, -0.08),
-#           x_label='Cote (m)', y_label='Temps (s)',
-#           markers=False)
+        # Getting Measurement
+        mesure = CSV.CSV(path.join('.', 'ref', 'mesure.csv'),';')
+        # Getting files
+        masc_file_bous, _ = self.get_study_res('vnv_1:mascaret.rub', 'mascaret')
+        masc_file_nob,  _ = self.get_study_res('vnv_2:mascaret.rub', 'mascaret')
+        #masc_file_bous = MascaretFile(res_vnv_1)
+        #masc_file_nob  = MascaretFile(res_vnv_2)
+        #
+        varname = 'Cote de l eau'
+        reach_id = 1
+        section_id = 560
+        var_pos_bous = masc_file_bous.get_position_var(varname)
+        var_pos_nob  = masc_file_nob.get_position_var(varname)
+        values_bous  = masc_file_bous.get_series(reach_id, section_id, [var_pos_bous])
+        values_nob   = masc_file_nob.get_series(reach_id, section_id, [var_pos_nob])
+        #
+        fig, ax = plt.subplots(figsize=(10, 8))
+        plot1d(ax, mesure.colcore[0], mesure.colcore[1],
+               plot_label='Mesure',
+               x_label='Temps (s)',
+               y_label='Cote (m)',
+               marker='+', markersize=8,
+               linestyle='None')
+        plot1d(ax, masc_file_nob.times, values_nob,
+               plot_label='Calcul Saint-Venant',
+               x_label='Temps (s)',
+               y_label='Cote (m)')
+        plot1d(ax, masc_file_bous.times, values_bous,
+               plot_label='Calcul non hydrostatique',
+               x_label='Temps (s)',
+               y_label='Cote (m)')
+        # Displaying legend
+        ax.legend()
+        # Showing figure
+        plt.savefig(path.join('.', 'img', 'evol.png'))
