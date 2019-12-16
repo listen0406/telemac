@@ -5900,7 +5900,7 @@ INDEX = 5
 TAILLE = 1
 DEFAUT = 0
 DEFAUT1 = 0
-MNEMO = 'NFLOT'
+MNEMO = 'NFLOT_MAX'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'TRANSPORT DE PARTICULES';'FLOTTEURS'
 RUBRIQUE1 =
@@ -5913,12 +5913,13 @@ Il est alors necessaire de mettre a jour le sous-programme
 \telfile{FLOT3D} afin de fournir les informations sur les
 positions de largage et les temps de suivi des flotteurs.'
 AIDE1 =
-'Number of drogues in the computation.
-The user must then fill the subroutine \telfile{FLOT3D}
+'Maximum number of drogues in the computation.
+The user must then fill the subroutine \telfile{USER_FLOT3D}
 specifying the coordinates of the starting points,
 their departure and arrival times.
 The trajectory of drogues is recorded in the
-\telkey{DROGUES FILE} that must be given in the steering file.'
+\telkey{ASCII DROGUES FILE} or the \telkey{BINARY DROGUES FILE}
+that must be given in the steering file.'
 /
 NOM = 'FICHIER ASCII DES FLOTTEURS'
 NOM1 = 'ASCII DROGUES FILE'
