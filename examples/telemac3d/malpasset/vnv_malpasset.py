@@ -103,12 +103,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_malpasset-murd_p2.slf',
-                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 5.E-1])
+                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 7.E-1])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 5.E-1])
+                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 7.E-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
