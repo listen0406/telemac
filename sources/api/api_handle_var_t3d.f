@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T3D_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_T3D=86
+        INTEGER, PARAMETER :: NB_VAR_T3D=87
 !
         CHARACTER(LEN=T3D_VAR_LEN),ALLOCATABLE :: VNAME_T3D(:)
         CHARACTER(LEN=T3D_INFO_LEN),ALLOCATABLE :: VINFO_T3D(:)
@@ -476,6 +476,8 @@
           VALEUR = INST%CP_EAU     
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DUREE') THEN
           VALEUR = INST%DUREE
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RHO0') THEN
+          VALEUR = INST%RHO0
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIMP') THEN
           VALEUR = INST%DEBIMP(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.QSCE') THEN
@@ -621,9 +623,11 @@
           INST%VITIMP(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
           INST%AT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RHO0') THEN
+          INST%RHO0 = VALEUR   
         ELSE IF(TRIM(VARNAME).EQ.'WAQTEL.C_ATMOS') THEN
           INST%C_ATMOS = VALEUR
-         ELSE IF(TRIM(VARNAME).EQ.'WAQTEL.CP_EAU') THEN
+        ELSE IF(TRIM(VARNAME).EQ.'WAQTEL.CP_EAU') THEN
           INST%CP_EAU = VALEUR   
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIDALRANGE') THEN
           INST%CTIDE = VALEUR
@@ -1238,6 +1242,12 @@
         SETPOS = NO_POSITION
 !
         IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RHO0') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 0
@@ -1912,6 +1922,9 @@
           I = I + 1
           VNAME_T3D(I) = 'MODEL.AT'
           VINFO_T3D(I) = 'CURRENT TIME'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.RHO0'
+          VINFO_T3D(I) = 'REFERENCE WATER DENSITY'
           I = I + 1
           VNAME_T3D(I) = 'WAQTEL.C_ATMOS'
           VINFO_T3D(I) = 'ATMOSPHERE-WATER EXCHANGE MODEL COEFFICIENT'
