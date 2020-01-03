@@ -60,7 +60,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[1e-4])
+                            eps=[1.3e-4])
 
 
     def _post(self):
@@ -125,5 +125,5 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/FreeSurface_Y0_5')
 
         # Closing files
-        del res_vnv_1_t2dgeo
-        del res_vnv_1_t2dres
+        res_vnv_1_t2dgeo.close()
+        res_vnv_1_t2dres.close()

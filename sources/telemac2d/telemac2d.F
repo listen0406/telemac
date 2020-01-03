@@ -336,6 +336,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE COUPLE_MOD
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
@@ -380,7 +381,7 @@
 ! INTEGERS
 !
       INTEGER I,ISOUSI,STOP2,DISCLIN,ISUSP
-      INTEGER IELMX
+      INTEGER IELMX, IERR
 !
 ! REAL SCALARS
 !
@@ -404,7 +405,7 @@
 !
 ! ADDED FOR KINETIC SCHEMES
 !
-      DOUBLE PRECISION DTN,FLUSORTN,FLUENTN,DTT,SVOID(1)
+      DOUBLE PRECISION FLUSORTN,FLUENTN,DTT,SVOID(1)
 !
 !-----------------------------------------------------------------------
 !
@@ -562,7 +563,7 @@
       ! If pass == 2 (writing results only)
       IF(PASS.EQ.2) GOTO 800
 !
-      LT = LT + 1
+666   LT = LT + 1
 !
       IF(BRECHE) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BREACH'
@@ -596,9 +597,19 @@
      &   PERCOU_WAC*((LT-1)/PERCOU_WAC).EQ.LT-1) THEN
 !
         CALL CONFIG_CODE(3)
+!                                                       WAC2
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING TOMAWAC'
+
+        IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
+          CALL SEND_COUPLE(1,NPOIN,NVARTEL2TOM,TEL2TOM)
+        ENDIF
         CALL T2D_WAC_CPL_UPDATE()
         CALL WAC(PART=1)
+        IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
+          CALL GET_MESH_NPTIR(T2D_FILES(T2DGEO)%FMT,
+     &       T2D_FILES(T2DGEO)%LU,NPTIR,IERR)
+          CALL RECEIVE_COUPLE(2,NPOIN,NVARTOM2TEL,TOM2TEL)
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -2018,6 +2029,11 @@
 !
 ! 700: TIME LOOP
 !
+      ! Work around for finite volume with api
+      IF((EQUA(1:15).EQ.'SAINT-VENANT VF')
+     &   .AND.PASS.EQ.2.AND.LT.LT.NIT) THEN
+        GOTO 666
+      ENDIF
       IF(LT.LT.NIT) GO TO 700
 !
 !=======================================================================

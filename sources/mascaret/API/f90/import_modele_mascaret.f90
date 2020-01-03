@@ -489,7 +489,7 @@
       if (Erreur%Numero /= 0) then
         RetourErreur = Erreur%Numero
         ptrMsgsErreurs(Identifiant) = 'IMPORT_MODELE_MASCARET - PRETRAIT_INTERFACE - '//Erreur%Message
-	       if (Impression) then
+        if (Impression) then
           rewind(FichierListing%Unite)
           close(FichierListing%Unite)
         endif
@@ -622,7 +622,7 @@
      endif
 
      if (Modele%Noyau == NOYAU_MASCARET) then
-	      nb_pas = Modele%Profils(1)%NbPas
+       nb_pas = Modele%Profils(1)%NbPas
 
        call PLANMA          ( &
             Modele%SectionPlan          , & ! Section planimetrees

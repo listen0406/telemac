@@ -169,8 +169,8 @@ class VnvStudy(AbstractVnvStudy):
         ylim = [0.5/A, 3.5/A]
 
         # One record every 0.5s i.e. record=9 ~ t=T
-        records = [0, 3, 6, 9]
-        time_labels = ['0', 'T/3', '2T/3', 'T']
+        records = [0, 1, 3, 6, 9]
+        time_labels = ['0', 'T/9', 'T/3', '2T/3', 'T']
 
         for idx, record in enumerate(records):
             time_label = 't='+ time_labels[idx]
@@ -192,7 +192,6 @@ class VnvStudy(AbstractVnvStudy):
                 contours=True,
                 filled_contours=True,
                 bathy_contours=True)
-
 
             vnv_plot2d(\
                 'WATER DEPTH',
@@ -824,6 +823,6 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # Delete results
         for res in res_list:
-            del res
-        del geom_res
-        del nerd_res
+            res.close()
+        geom_res.close()
+        nerd_res.close()

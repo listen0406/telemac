@@ -44,15 +44,15 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_cone.slf',
                             eps=[1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
-                                 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
-                                 1e-9, 1e-4, 1e-8, 1e-4, 1e-9])
+                                 1e-9, 1e-9, 1e-9, 1e-7, 1e-9, \
+                                 1e-9, 1e-4, 1e-8, 1e-4, 1e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_cone.slf',
                             eps=[1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
-                                 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, \
-                                 1e-9, 1e-4, 1e-8, 1e-4, 1e-9])
+                                 1e-9, 1e-9, 1e-9, 1e-7, 1e-9, \
+                                 1e-9, 1e-4, 1e-8, 1e-4, 1e-7])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
@@ -80,18 +80,18 @@ class VnvStudy(AbstractVnvStudy):
             'CHARACT_STRONG',
             'N_SCHEME', 'LIMP N_SCHEME',
             'N_SCHEME   COR1', 'N_SCHEME   COR2',
-            'ERIA SCHEME', 'CHARACT_WEAK',
+            'NERD SCHEME', 'CHARACT_WEAK',
             'PSI_SCHEME', 'LIPS_SCHEME',
             'PSI_SCHEME COR1', 'PSI_SCHEME COR2']
         res_labels = [
             'STRONG CHARACTERISTICS',
             'N', 'N LIPS', 'N PC1', 'N PC2',
-            'ERIA', 'WEAK CHARACTERISTICS',
+            'NERD', 'WEAK CHARACTERISTICS',
             'PSI', 'PSI LIPS', 'PSI PC1', 'PSI PC2']
         res_labels_short = [
             'SCHAR',
             'N', 'N LIPS', 'N PC1', 'N PC2',
-            'ERIA', 'WCHAR',
+            'NERD', 'WCHAR',
             'PSI', 'PSI LIPS', 'PSI PC1', 'PSI PC2']
 
         vnv_plot1d_polylines(\
@@ -327,6 +327,6 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # Delete results
         for res in res_list:
-            del res
-        del res_vnv_1_t2dres
-        del geom_res
+            res.close()
+        res_vnv_1_t2dres.close()
+        geom_res.close()

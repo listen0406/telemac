@@ -38,7 +38,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_triangular_shelf.slf',
-                            eps=[])
+                            eps=[0.03, 0.009, 3.E-4, 3.E-4, 1.E-8])
 
 
     def _post(self):
@@ -52,6 +52,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
         res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
 
+        # TODO: Plot figures from documentation
         #Plotting FREE SURFACE on [7.5, 0] over records range(0, res_vnv_1_t2dres.ntimestep)
         vnv_plot1d_history(\
                 'FREE SURFACE',
@@ -108,5 +109,5 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/FreeSurface')
 
         # Closing files
-        del res_vnv_1_t2dres
-        del res_vnv_1_t2dgeo
+        res_vnv_1_t2dres.close()
+        res_vnv_1_t2dgeo.close()

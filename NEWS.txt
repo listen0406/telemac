@@ -1,5 +1,37 @@
 Trunk
 ===========================
+TELAPY: New function mpi_get, mpi_get_array (and set equivalent) to get array
+over global mesh
+
+TELAPY: New functions read/write for TelemacFile to modify a file.
+See notebook notebooks/telapy/telemac_file.ipynb for examples.
+
+Release V8P1R0 (xx/xx/xxxx)
+===========================
+
+WAQTEL: fix the differences between source code and documentation for EUTRO, MICROPOL(2D)
+
+TELEMAC-3D: rewriting of one loop for Automatic Mesh Refinement (aka AMR or
+MESH TRANFORMATION = 5) to reduce the differences between sequential and parallel
+
+WAQTEL: fix the wrong formula for air specific moisture in CALCS2D_THERMIC
+
+WAQTEL: fix the Churchill formula for the computation of the reaeration coefficient K2
+for O2 and EUTRO
+
+TELEMAC-3D: fix inconsistency between boundary conditions in the matrix
+(mass-lumped form) and in the right-hand side (lateral and free surface boundary
+conditions was impacted).
+
+WAQTEL: new theory guide + user manual completed
+
+WAQTEL/AED2: fix the bug of wrong computation of array BENTH4AED2
++ wrong location of the fluxes transmitted to TELEMAC-3D
+
+TELEMAC-2D/TELEMAC-3D/WAQTEL: fix the bug of expected format when using at the same time
+WAQTEL + WIND = YES + OPTION FOR WIND = 2 with an ASCII ATMOSPHERIC DATA FILE
+
+TELEMAC-2D/TELEMAC-3D: fix the bug of unexpected choice for ZONE NUMBER IN GEOGRAPHIC SYSTEM
 
 TELEMAC-3D: New density law: Jackett et al. (2006)
 
@@ -17,6 +49,13 @@ in the notebooks to run them you jupyter notebooks and to lanuch the command
 WAQTEL: fix the bug for degradation law in 3D (WATER QUALITY PROCESS = 17)
 
 TELEMAC-3D: Coupling of TELEMAC-3D with GOTM (standard GOTM)
+
+TELEMAC-3D/SISYPHE: fix the bug of writing of results at the wrong graphic output
+
+TELEMAC-3D/WAQTEL: fix the bug of wrong formula for the linearised formula
+at the free surface for ATMOSPHERE-WATER EXCHANGE MODEL = 1
+
+TELEMAC-3D: fix a bug with TKE computation with Spalart Allmaras turbulence model
 
 GAIA : introduction of this new module, that aims at replacing both SISYPHE and SEDI3D.
   The goal is to have:

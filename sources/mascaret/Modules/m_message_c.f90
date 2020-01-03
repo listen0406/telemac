@@ -1385,8 +1385,8 @@ err_386c = '("At least one boundary condition with a graph is necessary")'
 !-------------------------------------------------------------------------
 character (*), parameter ::                                                &
 err_387  = '("Abscissa does not match any reach.",/,      &
-           & "Item ",A)'                                       
-           
+           & "Item ",A)'
+
 character (*), parameter ::                                                &
 err_387c = '("Abscissa does not match any reach")'
 !-------------------------------------------------------------------------
@@ -1525,7 +1525,7 @@ err_405 = '("Erreur sur un profil :",/,                                &
 character (*), parameter ::                                                &
 err_405c = '("Courlis, profil n0 ",I3,", presence d''un lit majeur!")'
 !-------------------------------------------------------------------------
-character (*), parameter ::                                            &    
+character (*), parameter ::                                            &
 err_406 = '("Erreur sur un profil :",/,                                &
          & "Au profil n0 ",I3," les interfaces ",I3," et ",I3," se chevauchent.")'
 character (*), parameter ::                                                &

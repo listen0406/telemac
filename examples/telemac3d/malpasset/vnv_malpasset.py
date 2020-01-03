@@ -98,17 +98,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_malpasset-murd_p2.slf',
-                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 5.E-1])
+                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 6.E-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_malpasset-murd_p2.slf',
-                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 5.E-1])
+                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 9.1E-1])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 5.E-1])
+                            eps=[2.E-1, 4.E0, 4.E0, 1.E0, 9.E-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
@@ -128,7 +128,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T3DRES',
                             'f3d_malpasset-murd_p6.slf',
-                            eps=[2.E-1, 5.3E0, 2.9E0, 8.E-1, 1.1E0])
+                            eps=[2.E-1, 5.3E0, 2.9E0, 1.E0, 1.1E0])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:T3DRES',
@@ -138,7 +138,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:T3DRES',
                             'vnv_6:T3DRES',
-                            eps=[2.E-1, 5.3E0, 3.3E0, 1.E0, 1.1E0])
+                            eps=[3.E-1, 5.3E0, 3.3E0, 1.E0, 1.1E0])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:T3DRES',
@@ -660,6 +660,15 @@ class VnvStudy(AbstractVnvStudy):
             print(" "*8+"~> Plotting "+fig_name)
             plt.savefig(fig_name)
 
+
+        res_vnv_1_t3dhyd.close()
+        res_vnv_2_t3dhyd.close()
+        res_vnv_3_t3dhyd.close()
+        res_vnv_4_t3dhyd.close()
+        res_vnv_5_t3dhyd.close()
+        res_vnv_6_t3dhyd.close()
+        res_vnv_8_t3dhyd.close()
+
         res = TelemacFile(self.get_study_file('vnv_5:T3DRES'))
 
         for plane in [1, 3, 6]:
@@ -684,3 +693,5 @@ class VnvStudy(AbstractVnvStudy):
                        ylim=[3900, 4550],
                        fig_size=(20, 5),
                        fig_name='img/VelocityMap100_MURD_P6_plane{}'.format(plane))
+
+        res.close()

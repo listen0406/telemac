@@ -74,6 +74,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
 
+        #TODO: Redo figures from documentation
         #Plotting mesh
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
@@ -154,5 +155,5 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/tracor2_t20')
 
         # Closing files
-        del res_vnv_1_t2dgeo
-        del res_vnv_1_t2dres
+        res_vnv_1_t2dgeo.close()
+        res_vnv_1_t2dres.close()

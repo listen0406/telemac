@@ -50,17 +50,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_culvert.slf',
-                            eps=[2.E-4, 1.E-6, 1.E-6, 1.E-6, 0.3])
+                            eps=[7.E-4, 1.E-6, 1.E-6, 1.E-5, 0.6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_culvert.slf',
-                            eps=[2.E-4, 1.E-6, 1.E-6, 1.E-6, 0.3])
+                            eps=[2.E-4, 1.E-6, 1.E-6, 1.E-5, 0.3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[2.E-4, 1.E-6, 1.E-6, 1.E-6, 0.3])
+                            eps=[7.E-4, 1.E-6, 1.E-6, 1.E-5, 0.6])
 
 
     def _post(self):
@@ -78,3 +78,5 @@ class VnvStudy(AbstractVnvStudy):
                    plot_mesh=True,
                    fig_size=(12, 7),
                    fig_name='img/mesh')
+
+        res_vnv_1_t3dgeo.close()

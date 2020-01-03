@@ -45,7 +45,7 @@ class VnvStudy(AbstractVnvStudy):
         res = TelemacFile(self.get_study_file('vnv_1:T3DRES'))
 
         node = res.get_closest_node([0, 0], plane=res.nplan-1)
-        data = res.get_timeseries_on_nodes([node], 'ELEVATION Z')[0]
+        data = res.get_timeseries_on_nodes('ELEVATION Z', [node])[0]
         times = res.times
         anal_sol = 10. + times*864000.*1.e-3/86400.
 
@@ -73,6 +73,8 @@ class VnvStudy(AbstractVnvStudy):
         if err > eps:
             raise TelemacException(\
                     "Epsilon reached in results vs analytic solution{}")
+
+        res.close()
 
 
     def _post(self):
@@ -112,29 +114,39 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting salinity at multiple time steps
         #TODO: Colobar not as it should
-        fig, ax = plt.subplots(4, 1)
+        fig, ax = plt.subplots(4, 2,
+                               gridspec_kw={'width_ratios':[1, 0.15]})
 
         poly = [[-5, 0], [5, 0]]
 
         poly_number = res.discretize_polyline(poly)
 
         for record in [0, 1, 2, 3]:
-            _, abs_curv, poly_z = res.get_data_values_on_vertical_plan(\
-                                      poly, 'ELEVATION Z', poly_number, record)
+            _, abs_curv, poly_z = res.get_data_on_vertical_plane(\
+                                      'ELEVATION Z', record, poly, poly_number)
 
-            _, _, data = res.get_data_values_on_vertical_plan(\
-                               poly, 'SALINITY', poly_number, record)
+            _, _, data = res.get_data_on_vertical_plane(\
+                               'SALINITY', record, poly, poly_number)
 
             mesh = triangulation_from_data(abs_curv, poly_z)
 
-            plot2d_scalar_filled_contour(fig, ax[record], mesh, data.flatten(),
-                                         data_name='salinity',
-                                         levels=np.linspace(28, 32, 9))
+            img = plot2d_scalar_filled_contour(fig, ax[record, 0], mesh, data.flatten(),
+                                         levels=np.linspace(28, 32, 9),
+                                         colorbar=False)
 
-            ax[record].set_title('t={}s'.format(res.times[record]))
-            ax[record].set_xlim(0, 10)
-            ax[record].set_ylim(9, 10.25)
+            ax[record, 0].set_title('t={}s'.format(res.times[record]))
+            ax[record, 0].set_xlim(0, 10)
+            ax[record, 0].set_ylim(9, 10.25)
+
+        for axe in ax[:, 1]:
+            axe.axis('off')
+
+        cax = fig.add_axes([0.80, 0.15, 0.05, 0.7])
+        cbar = plt.colorbar(img, cax=cax, ticks=np.linspace(28, 32, 9))
+        cbar.set_label('Salinity')
 
         fig_name = 'img/res_Sal'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
+
+        res.close()

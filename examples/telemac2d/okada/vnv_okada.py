@@ -51,25 +51,24 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_okada.slf',
-                            eps=[])
+                            eps=[1.E-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_okada.slf',
-                            eps=[])
+                            eps=[1.E-6])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[1.E-7, 1.E-7, 2.E-6, 1.E-8])
+                            eps=[1.1E-6])
 
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot_timeseries_on_polyline
-        from postel.plot_vnv import vnv_plot2d
+        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
                 # Getting files
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
@@ -77,11 +76,11 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
 
         # Plotting FREE SURFACE over polyline over records [0, 1, 2, 3]
-        plot_timeseries_on_polyline(\
-                res_vnv_1_t2dres,
+        vnv_plot1d_polylines(\
                 'FREE SURFACE',
+                res_vnv_1_t2dres,
                 poly=[[-1600000, -1400000], [-1000000, -2000000]],
-                records=[0, 1, 2, 3],
+                record=[0, 1, 2, 3],
                 fig_size=(12, 5),
                 fig_name='img/FS_section')
 
@@ -120,5 +119,5 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/FreeSurfacetf')
 
         # Closing files
-        del res_vnv_1_t2dres
-        del res_vnv_1_t2dgeo
+        res_vnv_1_t2dres.close()
+        res_vnv_1_t2dgeo.close()

@@ -309,6 +309,9 @@ subroutine MASCARET( &
    !     ===============
    Erreur%Numero = 0
    retour        = 0
+   DO i = 1, 20
+      INDIC(i) = 0
+   ENDDO
    !  !arbredappel_old    = trim(!Erreur%arbredappel)
    !  !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>MASCARET'
 
@@ -628,15 +631,15 @@ subroutine MASCARET( &
                Q1(IS) = QFIX
                S1(IS) = SNODE(IS) + DT * ( QNODE(IS-1) - QNODE(IS) ) / ( X(IS) - X(IS-1) )
 
-			   !
+               !
                !   modification SIMBA
                !
                if( frod.GE.0.99D0 ) then
                   C1    = CELE(IS,S1(IS) ,SectionPlan%S,SectionPlan%B, Erreur)
-			      QFIX = MIN(QFIX, S1(IS) * C1)
+                  QFIX = MIN(QFIX, S1(IS) * C1)
                endif
 
-			   Q1(IS) = QFIX
+               Q1(IS) = QFIX
             endif
 
             !

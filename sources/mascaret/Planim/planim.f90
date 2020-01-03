@@ -65,7 +65,7 @@ subroutine  PLANIM         ( &
 !               (ENTREE)              (SORTIE)       (ENTREE/SORTIE)
 !-----------------------------------------------------------------------
 !
-!   FICHIERS  ENTREE/SORTIE :	UniteListing  : IMPRESSION DES RESULTATS GLOBAUX
+!   FICHIERS  ENTREE/SORTIE : UniteListing  : IMPRESSION DES RESULTATS GLOBAUX
 !   -------------------------
 !
 !   SOUS PROGRAMME APPELANT :    SUPERVISEUR
@@ -304,7 +304,7 @@ subroutine  PLANIM         ( &
       abs_abs  = Profil(iprof)%AbsAbs
       abs_rel  = Profil(iprof)%AbsRel
 
-      if ( Temps .EQ. TempsInitial .OR. abs(varsed(iprof)) > Hthres ) then
+      if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then
 
         my_cpt_planim = my_cpt_planim + 1  ! PU2017: Incrementation de la variable globale pour compter le nombre d'etapes de planimetrage
 
@@ -633,16 +633,16 @@ subroutine  PLANIM         ( &
 9000    format (/,'PLANIMETRAGE',/, &
                &  '------------',/)
 
-9500	format (//,                                     &
+9500  format (//,                                     &
         'Profil de donnee numero ',i4,', Nom : ',a12,/, &
         'Abscisse relative  =',f10.2,/,                 &
         'Abscisse de calcul =',f10.2,/,                 &
         'Cote basse (ZREF)  =',f10.2,/)
 
-9510	format ( &
+9510  format ( &
         5x,' Z ',6x,'DB1',7x,'DB2 ',6x,'DP1 ',6x,'DP2 ',7x,'DS1',8x,'DS2',9x, &
         'DBS',8x,'DSS',/)
 
-9520	format (f9.2,4f10.2,4f11.2)
+9520  format (f9.2,4f10.2,4f11.2)
 
 end subroutine PLANIM

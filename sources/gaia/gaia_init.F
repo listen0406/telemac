@@ -43,7 +43,7 @@
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
 !
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_IMAX,P_DSUM
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DSUM
       IMPLICIT NONE
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -69,7 +69,6 @@
       INTEGER                       :: TROUVE(MAXVAR+10)
       INTEGER                       :: ISAND,IPOIN,IMUD,ICLA
       DOUBLE PRECISION              :: AT !only used for wave
-      LOGICAL                       :: YAZR
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       INTEGER, ALLOCATABLE          :: NULLT(:)
       DOUBLE PRECISION, ALLOCATABLE :: NULLD(:)
@@ -255,16 +254,16 @@
 !-----------------------------------------------------------------------
 !       REFERENCE LEVEL IS LANGUAGE INDEPENDENT
 !     Initialising
-       CALL FIND_VARIABLE(GAI_FILES(GAIGEO)%FMT,GAI_FILES(GAIGEO)%LU,
+      CALL FIND_VARIABLE(GAI_FILES(GAIGEO)%FMT,GAI_FILES(GAIGEO)%LU,
      &  'REFERENCE LEVEL ', ZRL%R,NPOIN,IERR)
-       IF( IERR == 0 ) THEN
-         WRITE(6,*)'-------------------------------------------'
-         WRITE(6,*)
-     &   'Found REFERENCE LEVEL (ZRL) for Nestor in Sis Geometry file'
-         WRITE(6,*)'          max value of ZRL = ',MAXVAL(ZRL%R)
-         WRITE(6,*)'          min value of ZRL = ',MINVAL(ZRL%R)
-         WRITE(6,*)'-------------------------------------------'
-       ENDIF
+      IF( IERR == 0 ) THEN
+        WRITE(6,*)'-------------------------------------------'
+        WRITE(6,*)
+     &  'Found REFERENCE LEVEL (ZRL) for Nestor in Sis Geometry file'
+        WRITE(6,*)'          max value of ZRL = ',MAXVAL(ZRL%R)
+        WRITE(6,*)'          min value of ZRL = ',MINVAL(ZRL%R)
+        WRITE(6,*)'-------------------------------------------'
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !-----------------------------------------------------------------------
@@ -329,12 +328,15 @@
       PASS      = .TRUE.
 !
       SECOND_SUSP_STEP = .FALSE.
-      SUMMCUMUCL= 0.D0
-      SUMRMASCL = 0.D0
-      SUM_DEPOSITION = 0.D0
-      SUM_EROSION = 0.D0
       MASSNESTOR = 0.D0
-      SUMMASSNESTOR = 0.D0
+      IF(BILMA) THEN
+        SUMMCUMUCL= 0.D0
+        SUMBEDLOAD_B = 0.D0
+        SUMRMASCL = 0.D0
+        SUM_DEPOSITION = 0.D0
+        SUM_EROSION = 0.D0
+        SUMMASSNESTOR = 0.D0
+      ENDIF
       XMVE      = XMVE_TEL
       GRAV      = GRAV_TEL
 !
@@ -360,7 +362,6 @@
 !
 !     RESUMES GAIA COMPUTATION
 !
-      YAZR=.FALSE.
       IF(GAI_FILES(GAIPRE)%NAME(1:1).NE.' ')  THEN
 !
 !       READS THE HYDRO AND SEDIMENTOLOGICAL VARIABLES
@@ -374,7 +375,6 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RESCUE_GAIA'
         CALL RESCUE_GAIA(HN%R,Z%R,ZF%R,ZR%R,ES,HW%R,TW%R,
      &       THETAW%R,NPOIN,NOMBLAY,TROUVE,ALIRE,PASS,ICF,.TRUE.,MAXVAR)
-        IF(TROUVE(9).EQ.1) YAZR=.TRUE.
         IF(DEBUG.GT.0) WRITE(LU,*) 'SORTIE DE RESCUE_GAIA'
 !
       ENDIF

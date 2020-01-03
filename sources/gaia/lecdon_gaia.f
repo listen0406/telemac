@@ -582,6 +582,9 @@
       SPHERI       = .FALSE.
 !
       BILMA        = MOTLOG( ADRESS(3,  1) )
+      IF(BILMA) THEN
+        ALLOCATE(SUMBEDLOAD_B_FLUX(MAXFRO))
+      ENDIF
       BANDEC       = MOTLOG( ADRESS(3,  3) )
       VALID        = MOTLOG( ADRESS(3,  4) )
 !     DTVAR        = MOTLOG( ADRESS(3,  5) )
@@ -750,10 +753,10 @@
       ENDIF
 !
       IF(NSAND.EQ.0.AND.ICR.NE.0)THEN
-         WRITE(LU,*)'WITH NO SAND:'
-         WRITE(LU,*)'SKIN FRICTION CORRECTION MUST BE EQUAL TO 0'
-         CALL PLANTE(1)
-         STOP
+        WRITE(LU,*)'WITH NO SAND:'
+        WRITE(LU,*)'SKIN FRICTION CORRECTION MUST BE EQUAL TO 0'
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
       IF(NUMSTRAT.GE.2.AND.NSAND.GT.0) THEN
@@ -926,8 +929,8 @@
       ENDIF
 !
 !     MORPHOLOGICAL FACTOR
-      IF( ((abs(MOFAC - 1.D0).GT.1E-8) .OR.
-     &    (abs(MOFAC_BED - 1.D0).GT.1E-8))
+      IF( ((ABS(MOFAC - 1.D0).GT.1E-8) .OR.
+     &    (ABS(MOFAC_BED - 1.D0).GT.1E-8))
      &  .AND.BED_MODEL.NE.1)THEN
         WRITE(LU,*)'MORPHOLOGICAL FACTOR IS NOT RECOMMANDED
      &              WITH BED MODEL AND CONSOLIDATION

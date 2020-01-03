@@ -51,14 +51,14 @@ h_r \quad \text{for} \quad x_d < x \leq L
   \includegraphicsmaybe{[width=0.9\textwidth]}{../img/t2d_ritter_initial_elevation.png}}
   \caption{Initial condition for Ritter}
     \label{fig:ritterini}
-\end{minipage} 
+\end{minipage}
 &
 \begin{minipage}{.48\linewidth}
 \centerline{
 \includegraphicsmaybe{[width=0.9\textwidth]}{../img/t2d_stoker_initial_elevation.png}}
 \caption{Initial condition for Stoker}
     \label{fig:stokerini}
-\end{minipage} 
+\end{minipage}
   \end{tabular}}
 \end{figure}
 
@@ -119,8 +119,8 @@ x_C(t) = x_0 + t \left( \dfrac{2c_m^2 \left( \sqrt{gh_l} - c_m \right)}{c_m^2-g 
 
 $c_m$ being solution of $-8g h_r c_m^2 (\sqrt{gh_l}-c_m)^2+(c_m^2-gh_r)^2(c_m^2+gh-r)$.
 
-\subsection{boundary conditions}
-Boundary conditions are defined by no slip walls on the entry and channel sides and torrential outflow on the outlet boundary 
+\subsection{Boundary conditions}
+Boundary conditions are defined by no slip walls on the entry and channel sides and torrential outflow on the outlet boundary
 with free water depth and velocity.
 
 %
@@ -132,7 +132,7 @@ no friction is set to the bottom.
 \subsection{Numerical parameters}
 
 For this test case, duration is set to $2.5s$ for the Stoker case and $1.5s$ for the Ritter case.
-Several numerical schemes of advection for velocities are confronted. 
+Several numerical schemes of advection for velocities are confronted.
 The solver used is the conjugate gradient with an accuracy of $10^{-8}$.
 The parameters specific to each case are summed up in the Table~\ref{tab:dambreak:cases}.
 \begin{table}[H]
@@ -170,35 +170,35 @@ are specific to the validation run and the type of processors that were used for
 
 \subsection{First observation}
 
-Figure \ref{fig:ritter:firstobs1d} illsutrate the result obtained for water depth and velocity after $0.5s$ of
-simulation with the HLLC finite volume scheme. The rarefaction wave is clearly visible and well 
+Figure \ref{fig:ritter:firstobs1d} illsutrates the result obtained for water depth and velocity after $0.5s$ of
+simulation with the Kinetic finite volume scheme. The rarefaction wave is clearly visible and well
 captured as well as the moving wet/dry transition.
 On figures \ref{fig:ritter:Hfirstobs1d} and  \ref{fig:ritter:Ufirstobs1d}, water depth and velocity are presented in the 2D plane.
 
 \begin{figure}[H]
 \begin{minipage}[t]{0.5\textwidth}
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_hllc_depth_firstobs100.png}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_kin1_depth_firstobs100.png}
 \end{minipage}%
 \begin{minipage}[t]{0.5\textwidth}
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_hllc_vel_firstobs100.png}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_kin1_vel_firstobs100.png}
 \end{minipage}
-  \caption{Water depth and velocity with the HLLC scheme.}
+  \caption{Water depth and velocity with the Kinetic scheme.}
   \label{fig:ritter:firstobs1d}
 \end{figure}
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_hllc_depth2d_firstobs100.png}
-  \caption{Water depth in 2D with the HLLC scheme.}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_kin1_depth2d_firstobs100.png}
+  \caption{Water depth in 2D with the Kinetic scheme.}
   \label{fig:ritter:Hfirstobs1d}
 \end{figure}
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_hllc_vel2d_firstobs100.png}
-  \caption{Velocity norm in 2D with the HLLC scheme.}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_kin1_vel2d_firstobs100.png}
+  \caption{Velocity norm in 2D with the Kinetic scheme.}
   \label{fig:ritter:Ufirstobs1d}
 \end{figure}
 
@@ -236,15 +236,16 @@ water depth and velocity. Comparisons are shown on figure \ref{fig:ritter:compar
   \label{fig:ritter:comparison}
 \end{figure}
 
-Finite volume schemes are able to track the rarefaction wave with a good precision and are capable of
-handling wet/dry tyransition smoothly. As for finite element schemes tested, results are not as good, especially at 
-the wet/dry transition and oscillations are visible on the wet/dry transition.
-The worst results are obtained with the characteristics which is not capable of reproducing the analytic solution.
+Kinetic and HLLC schemes are able to track the rarefaction wave with a good precision and are capable of
+handling wet/dry tyransition smoothly.
+NERD and ERIA are also are able to track the rarefaction wave schemes
+but exibit oscillations on the wet/dry transition.
+Finally characteristics are not capable to reproduce the analytic solution.
 
 \subsection{Accuracy}
 
-For a more quantitative comparison of schemes, the $L^1$, $L^2$ and $L^\infty$ error norms 
-of the water depth and velocity are calculated at each time step for each scheme. 
+For a more quantitative comparison of schemes, the $L^1$, $L^2$ and $L^\infty$ error norms
+of the water depth and velocity are calculated at each time step for each scheme.
 $L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors are presented in the figures \ref{fig:ritter:ErrNumH}, \ref{fig:ritter:ErrNumU} and \ref{fig:ritter:ErrNumV} for $H$, $U$ and $V$ respectively.
 
 \begin{figure}[H]
@@ -287,26 +288,22 @@ $L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors 
 \end{figure}
 
 For water depth, first order kinetic scheme, HLLC, NERD and ERIA exibit similar errors but kinetic and HLLC are more precise on velocity.
-Finally the time integrated errors shows that finite volume are the most precise schemes, especially the second order kinetic scheme.
+Finally the time integrated errors show that Kinetic schemes and HLLC are the most precise schemes, especially the second order kinetic scheme.
 This is to be put in perspective with CPU time presented previously \ref{fig:ritter:cputime}.
 
-\subsection{Positivity and maximum}
+\subsection{Positivity of the water depth}
 
-The minimum value of the water depth are checked during the whole simulation. 
-The maximum value is computed as well, in order to check the respect of the maximum principle (or monotonicity). 
-Results are showed on figure \ref{t2d:ritter:minmax}. 
+The minimum values of the water depth are checked during the whole simulation.
+Results are showed on figure \ref{t2d:ritter:minmax}.
 
 \begin{figure}[H]
 \centering
-\includegraphicsmaybe{[width=0.8\textwidth]}{../img/t2d_ritter_maxT.png}
 \includegraphicsmaybe{[width=0.8\textwidth]}{../img/t2d_ritter_minT.png}
-\caption{Maximum and minimum values of water depths after one rotation of the cone.}
+\caption{Minimum values of water depths for the Ritter test case.}
 \label{t2d:ritter:minmax}
 \end{figure}
 
-None of the finite element schemes respect the maximum principle, and recorded values of water depth exceeds $1$.
-This is not the case for finite volume schemes.
-Secondly, no negative values are recorded, which shows that the positivity is fulfilled.
+No negative values are recorded, which shows that the positivity is fulfilled.
 In the case of finite volume schemes, positivity is ensured withouth additionnal treatment.
 With finite element schemes the positivity is ensured with a treatment of negative depths
 during simulation (TREATMENT OF NEGATIVE DEPTHS = 2 for characteristics and NERD and 3 for ERIA scheme).
@@ -320,7 +317,7 @@ The evolution of mass for each of the schemes is shown in the Figure~\ref{fig:ri
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.75\textwidth]}{../img/t2d_ritter_mass_balance.png}
-  \caption{Mass loss for the tested schemes on the Thacker case.}
+  \caption{Mass loss for the tested schemes on the Ritter test case.}
 \label{fig:ritter:VoLTime}
 \end{figure}
 
@@ -343,25 +340,27 @@ The following quantities are studied:
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.75\textwidth]}{../img/t2d_ritter_potential_energy.png}
-  \caption{Evolution of kinetic energy for the tested schemes on the Thacker case.}
+  \caption{Evolution of kinetic energy for the tested schemes on the Ritter test case.}
 \label{fig:ritter:Ep}
 \end{figure}
 
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.75\textwidth]}{../img/t2d_ritter_kinetic_energy.png}
-  \caption{Evolution of kinetic energy for the tested schemes on the Thacker case.}
+  \caption{Evolution of kinetic energy for the tested schemes on the Ritter test case.}
 \label{fig:ritter:Ec}
 \end{figure}
 
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.75\textwidth]}{../img/t2d_ritter_total_energy.png}
-  \caption{Evolution of mechanical energy for the tested schemes on the Thacker case.}
+  \caption{Evolution of mechanical energy for the tested schemes on the Ritter test case.}
 \label{fig:ritter:Em}
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+
 \section{Results for Stoker}
 
 \subsection{Computation time}
@@ -378,35 +377,21 @@ are specific to the validation run and the type of processors that were used for
 \subsection{First observation}
 
 Figure \ref{fig:ritter:firstobs1d} illsutrate the result obtained for water depth and velocity after $0.5s$ of
-simulation with the HLLC finite volume scheme. The left going rarefaction wave and the right going shock are 
-clearly visible and well captured by the HLLC scheme.
+simulation with the Kinetic finite volume scheme. The left going rarefaction wave and the right going shock are
+clearly visible and well captured by the Kinetic scheme.
 
 \begin{figure}[H]
 \begin{minipage}[t]{0.5\textwidth}
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_hllc_depth_firstobs100.png}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_kin1_depth_firstobs100.png}
 \end{minipage}%
 \begin{minipage}[t]{0.5\textwidth}
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_hllc_vel_firstobs100.png}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_kin1_vel_firstobs100.png}
 \end{minipage}
-  \caption{Water depth and velocity with the HLLC scheme.}
+  \caption{Water depth and velocity with the Kinetic scheme.}
   \label{fig:stoker:firstobs1d}
 \end{figure}
-
-%\begin{figure}[H]
-% \centering
-% \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_hllc_depth2d_firstobs100.png}
-%  \caption{Water depth in 2D with the HLLC scheme.}
-%  \label{fig:stoker:Hfirstobs1d}
-%\end{figure}
-%
-%\begin{figure}[H]
-% \centering
-% \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_hllc_vel2d_firstobs100.png}
-%  \caption{Velocity norm in 2D with the HLLC scheme.}
-%  \label{fig:stoker:Ufirstobs1d}
-%\end{figure}
 
 \subsection{Comparison of schemes}
 
@@ -442,15 +427,14 @@ water depth and velocity. Comparisons are shown on figure \ref{fig:stoker:compar
   \label{fig:stoker:comparison}
 \end{figure}
 
-Finite volume schemes are able to track the rarefaction wave and the shock with a good precision.
-As for finite element schemes tested, results are not as good, especially on the showk,
-where oscillations are visible.
-The worst results are obtained with the characteristics which is not capable of reproducing the analytic solution.
+Kinetic and HLLC schemes are able to track the rarefaction wave and the shock with a good precision.
+Characteristics, NERD and ERIA schemes exibit numerical oscillations on the shock.
+The worst results are obtained with the characteristics which is not capable of reproducing the analytic solution both in terms of water levels and velocity.
 
 \subsection{Accuracy}
 
-For a more quantitative comparison of schemes, the $L^1$, $L^2$ and $L^\infty$ error norms 
-of the water depth and velocity are calculated at each time step for each scheme. 
+For a more quantitative comparison of schemes, the $L^1$, $L^2$ and $L^\infty$ error norms
+of the water depth and velocity are calculated at each time step for each scheme.
 $L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors are presented in the figures \ref{fig:stoker:ErrNumH}, \ref{fig:stoker:ErrNumU} and \ref{fig:stoker:ErrNumV} for $H$, $U$ and $V$ respectively.
 
 \begin{figure}[H]
@@ -492,23 +476,19 @@ $L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors 
   \label{fig:stoker:ErrNumV}
 \end{figure}
 
-\subsection{Positivity and maximum}
+\subsection{Positivity of the water depth}
 
-The minimum value of the water depth are checked during the whole simulation. 
-The maximum value is computed as well, in order to check the respect of the maximum principle (or monotonicity). 
-Results are showed on figure \ref{t2d:stoker:minmax}. 
+The minimum value of the water depth are checked during the whole simulation.
+Results are showed on figure \ref{t2d:stoker:minmax}.
 
 \begin{figure}[H]
 \centering
-\includegraphicsmaybe{[width=0.8\textwidth]}{../img/t2d_stoker_maxT.png}
 \includegraphicsmaybe{[width=0.8\textwidth]}{../img/t2d_stoker_minT.png}
-\caption{Maximum and minimum values of water depths after one rotation of the cone.}
+\caption{Minimum values of water depths after one rotation of the cone.}
 \label{t2d:stoker:minmax}
 \end{figure}
 
-None of the finite element schemes respect the maximum principle, and recorded values of water depth exceeds $1$.
-This is not the case for finite volume schemes.
-Secondly, no negative values are recorded, which shows that the positivity is fulfilled.
+No negative values are recorded, which shows that the positivity is fulfilled.
 In the case of finite volume schemes, positivity is ensured withouth additionnal treatment.
 With finite element schemes the positivity is ensured with a treatment of negative depths
 during simulation (TREATMENT OF NEGATIVE DEPTHS = 2 for characteristics and NERD and 3 for ERIA scheme).
@@ -522,7 +502,7 @@ The evolution of mass for each of the schemes is shown in the Figure~\ref{fig:st
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.75\textwidth]}{../img/t2d_stoker_mass_balance.png}
-  \caption{Mass loss for the tested schemes on the Thacker case.}
+  \caption{Mass loss for the tested schemes on the Stoker test case.}
 \label{fig:stoker:VoLTime}
 \end{figure}
 
@@ -545,21 +525,21 @@ The following quantities are studied:
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.75\textwidth]}{../img/t2d_stoker_potential_energy.png}
-  \caption{Evolution of kinetic energy for the tested schemes on the Thacker case.}
+  \caption{Evolution of kinetic energy for the tested schemes on the Stoker test case.}
 \label{fig:stoker:Ep}
 \end{figure}
 
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.75\textwidth]}{../img/t2d_stoker_kinetic_energy.png}
-  \caption{Evolution of kinetic energy for the tested schemes on the Thacker case.}
+  \caption{Evolution of kinetic energy for the tested schemes on the Stoker test case.}
 \label{fig:stoker:Ec}
 \end{figure}
 
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.75\textwidth]}{../img/t2d_stoker_total_energy.png}
-  \caption{Evolution of mechanical energy for the tested schemes on the Thacker case.}
+  \caption{Evolution of mechanical energy for the tested schemes on the Stoker test case.}
 \label{fig:stoker:Em}
 \end{figure}
 
@@ -567,14 +547,13 @@ The following quantities are studied:
 \section{ Conclusions}
 
 With the tested dambreak cases, we have shown that \telemac{2d} is able to reproduce the propagation
-of rarefaction and shock waves in good accordance with analytic solutions. This is particularly the case when using
-finite volume schemes, that are very well suited for this task. 
+of rarefaction and shock waves in good accordance with analytic solutions.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Reference}
 
 \begin{itemize}
 \item J. J. Stoker, Water Waves: The Mathematical Theory with Applications, Interscience, 1957.
-\item Ritter, A. (1892). "Die Fortpflanzung der Wasserwellen." Vereine Deutscher Ingenieure Zeitswchrift, Vol. 36, No. 2, 33, 
+\item Ritter, A. (1892). "Die Fortpflanzung der Wasserwellen." Vereine Deutscher Ingenieure Zeitswchrift, Vol. 36, No. 2, 33,
 13 Aug., pp. 947-954 (in German).
 \end{itemize}

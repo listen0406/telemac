@@ -17,6 +17,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 3
         self.tags = ['telemac3d']
+        # For vnv_1
+        self.walltime = "03:00:00"
 
     def _pre(self):
         """
@@ -78,3 +80,5 @@ class VnvStudy(AbstractVnvStudy):
                    plot_mesh=True,
                    fig_size=(12, 7),
                    fig_name='img/mesh')
+
+        res_vnv_1_t3dres.close()

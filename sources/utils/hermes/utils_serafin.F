@@ -129,7 +129,7 @@
       SUBROUTINE IDENTIFY_ENDIAN_TYPE
 !***********************************************************************
 !
-     &(FILE_NAME,ENDIAN,FILE_ID)
+     &(FILE_NAME,ENDIAN,FILE_ID,IERR)
 !
 !***********************************************************************
 ! HERMES   V7P2
@@ -170,12 +170,13 @@
         INTEGER, INTENT(IN)           :: FILE_ID
         CHARACTER(LEN=*), INTENT(IN)  :: FILE_NAME
         CHARACTER(LEN=13),INTENT(INOUT) :: ENDIAN
+        INTEGER, INTENT(OUT) :: IERR
 !
         INTEGER(KIND=K4) :: I
         LOGICAL :: FILE_EXIST
-        INTEGER :: IERR
 !
         ! IF THE FILE DOES NOT EXIST RETURN BIG OR LITTLE ENDIAN
+        IERR = 0
         INQUIRE(FILE=FILE_NAME,EXIST=FILE_EXIST)
         IF(.NOT.FILE_EXIST) RETURN
 !
@@ -217,7 +218,7 @@
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(FILE_NAME)//': '//
-     &           'IDENTIFY_ENDIAN_TYPE:READ:'
+     &           'IDENTIFY_ENDIAN_TYPE: Wrong endian of the file'
             RETURN
           ENDIF
           CLOSE(FILE_ID)
@@ -320,6 +321,7 @@
         INTEGER(KIND=K4) :: B1, B2, IB(10), IDUM, TAG
         INTEGER :: SRF_ID, NTIMESTEP, FD
         CHARACTER(LEN=9) :: SRF_OPENMODE
+        CHARACTER(LEN=200) :: MSG
 #if defined NO_INQUIRE_SIZE
         REAL :: TIME
 #endif
@@ -355,20 +357,22 @@
           SRF_OPENMODE = OPENMODE
         ENDIF
         ! Get the Endian for the file
-        CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,ENDIAN,FILE_ID)
+        CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,ENDIAN,FILE_ID, IERR)
+        IF(IERR.NE.0) RETURN
         ! OPEN THE FILE IN STREAM MODE
 #if defined NO_CONVERT_ENDIAN
         OPEN(FILE=FILE_NAME, ACTION=SRF_OPENMODE, UNIT=FILE_ID,
-     &       FORM='UNFORMATTED', ACCESS='STREAM', IOSTAT=IERR)
+     &       FORM='UNFORMATTED', ACCESS='STREAM',
+     &       IOMSG=MSG, IOSTAT=IERR)
 #else
         OPEN(FILE=FILE_NAME, ACTION=SRF_OPENMODE, UNIT=FILE_ID,
      &       FORM='UNFORMATTED', ACCESS='STREAM',CONVERT=ENDIAN,
-     &       IOSTAT=IERR)
+     &       IOMSG=MSG, IOSTAT=IERR)
 #endif
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(FILE_NAME)//': '//
-     &         'OPEN_MESH_SRF:OPEN'
+     &         'OPEN_MESH_SRF:OPEN'//'\n'//MSG
           RETURN
         ENDIF
         !
@@ -400,7 +404,7 @@
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
-     &           'OPEN_MESH_SRF:READ'
+     &           'OPEN_MESH_SRF:READNVAR'
             RETURN
           ENDIF
           SRF_OBJ_TAB(SRF_ID)%NVAR = B1 + B2
@@ -413,12 +417,12 @@
           ENDIF
           DO I=1,SRF_OBJ_TAB(SRF_ID)%NVAR
             POS = SRF_OBJ_TAB(SRF_ID)%POS_VARINFO + (I-1)*(4+VAR_SIZE+4)
-            READ(FILE_ID,POS=POS+4,IOSTAT=IERR)
+            READ(FILE_ID,POS=POS+4,IOMSG=MSG,IOSTAT=IERR)
      &                      SRF_OBJ_TAB(SRF_ID)%VAR_LIST(I)
             IF(IERR.NE.0) THEN
               ERROR_MESSAGE = 'ERROR IN '//
      &             TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
-     &             'OPEN_MESH_SRF:READ'
+     &             'OPEN_MESH_SRF:READ_VAR_LIST'//'\N'//MSG
               RETURN
             ENDIF
           ENDDO
@@ -431,7 +435,7 @@
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
-     &           'OPEN_MESH_SRF:READ'
+     &           'OPEN_MESH_SRF:READ_IB'
             RETURN
           ENDIF
           SRF_OBJ_TAB(SRF_ID)%NPLAN = IB(7)
@@ -461,7 +465,7 @@
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
-     &           'OPEN_MESH_SRF:READ'
+     &           'OPEN_MESH_SRF:READ_NELEM*'
             RETURN
           ENDIF
 
@@ -529,7 +533,7 @@
               IF(IERR.NE.0) THEN
                 ERROR_MESSAGE = 'ERROR IN '//
      &               TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
-     &               'OPEN_MESH_SRF:READ'
+     &               'OPEN_MESH_SRF:READ_IPOBO_VAL'
                 RETURN
               ENDIF
               IF(IDUM.NE.0) SRF_OBJ_TAB(SRF_ID)%NPTFR =
@@ -699,8 +703,8 @@
           IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
             IF(SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END >
      &         SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN)THEN
-               NPTFR=SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END
-     &              - SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN
+              NPTFR=SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END
+     &             - SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN
             ELSE
               NPTFR=0
             ENDIF
@@ -771,7 +775,6 @@
         INTEGER, OPTIONAL, INTENT(IN)  :: MESH_NUMBER
         !
         INTEGER SRF_ID, LINE_BEGIN, LINE_END
-        LOGICAL ISOPENED
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         IF(IERR.NE.0) THEN
@@ -780,12 +783,9 @@
           RETURN
         ENDIF
         !
-        ISOPENED = .FALSE.
         ! Check if the file is still opened as it could have been closed
         ! by another mesh file (see open_bnd_srf for more information)
-        INQUIRE(UNIT=SRF_OBJ_TAB(SRF_ID)%NCLI,OPENED=ISOPENED)
-        IERR = 0
-        IF(ISOPENED) THEN
+        IF(ISOPENED(SRF_OBJ_TAB(SRF_ID)%NCLI)) THEN
           IF(PRESENT(MESH_NUMBER).AND.PARTEL_CONCAT)THEN
             LINE_BEGIN = SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN
             LINE_END = SRF_OBJ_TAB(SRF_ID)%NPTFR + LINE_BEGIN
@@ -866,8 +866,7 @@
      &                     SRF_OBJ_TAB(SRF_ID)%POS_TITLE,OFFSET)
         ENDIF
         !If an index file was open with the mesh we must close it too
-        INQUIRE(UNIT=SRF_OBJ_TAB(SRF_ID)%MESH_IDX_ID, OPENED=ISOPEN)
-        IF(ISOPEN)THEN
+        IF(ISOPENED(SRF_OBJ_TAB(SRF_ID)%MESH_IDX_ID))THEN
           CLOSE(SRF_OBJ_TAB(SRF_ID)%MESH_IDX_ID)
         ENDIF
 
@@ -875,6 +874,12 @@
         HASH(SRF_ID) = 0
         ! Closing the file
         CLOSE(FILE_ID,IOSTAT=IERR)
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &         'CLOSE_MESH_SRF:CLOSE'
+          RETURN
+        ENDIF
         ! RESET SRF_OBJ_TAB(SRF_ID) TO ZEROS
         ! POSITION IN FILE
         SRF_OBJ_TAB(SRF_ID)%POS_TITLE = 1
@@ -2437,6 +2442,16 @@
      &           'ALLOCATING SET_HEADER:SRF_OBJ_TAB%VARLIST'
             RETURN
           ENDIF
+        ! Case were user modified nvar between read and write
+        ELSE IF(LEN(SRF_OBJ_TAB(SRF_ID)%VAR_LIST).NE.NVAR) THEN
+          DEALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST)
+          ALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST(NVAR),STAT=IERR)
+          IF(IERR.NE.0) THEN
+            ERROR_MESSAGE = 'ERROR IN '//
+     &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
+     &           'ALLOCATING SET_HEADER:SRF_OBJ_TAB%VARLIST'
+            RETURN
+          ENDIF
         ENDIF
         TAG = VAR_SIZE
         DO I=1, NVAR
@@ -2503,7 +2518,7 @@
 #if defined NAGFOR
         INTEGER_SIZE=4
 #else
-        INTEGER_SIZE=INT(SIZEOF(I))!SHOULD RETURN A VALUE BETWEEN
+        INTEGER_SIZE=BIT_SIZE(I)/8!SHOULD RETURN A VALUE BETWEEN
                                    !4 OR 8,MAYBE MORE LATER, BUT IT WILL
                                    !FIT INTO AN INT ANYWAY
 #endif
@@ -3106,5 +3121,38 @@
 
       END SUBROUTINE
 !
+!***********************************************************************
+      FUNCTION ISOPENED
+!***********************************************************************
+     &(FILE_ID)
+!
+!***********************************************************************
+! HERMES   V8P1                                               15/11/2019
+!***********************************************************************
+!
+!brief    Check is a file descriptor is opened.
+!         Return False if the file descriptor happened to be stdin,
+!         stdout or stderr
+!
+!history  Judicael Grasset (STFC-DL)
+!+        15/11/2019
+!+        V8P1
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FILE_ID        |-->| FILE DESCRIPTOR
+!| ISOPENED       |<--| RETURN VALUE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+        USE ISO_FORTRAN_ENV, ONLY : INPUT_UNIT,OUTPUT_UNIT,ERROR_UNIT
+        INTEGER, INTENT(IN) :: FILE_ID
+        LOGICAL :: ISOPENED
+        IF(FILE_ID==INPUT_UNIT.OR.FILE_ID==OUTPUT_UNIT
+     &       .OR.FILE_ID==ERROR_UNIT)THEN
+          ISOPENED=.FALSE.
+        ELSE
+          INQUIRE(UNIT=FILE_ID,OPENED=ISOPENED)
+        ENDIF
+      END FUNCTION ISOPENED
+!
       END MODULE UTILS_SERAFIN
-
