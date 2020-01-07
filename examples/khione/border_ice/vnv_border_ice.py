@@ -42,13 +42,13 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_seq:T2DRES',
-#                            'f2d_border-ice.slf',
-#                            eps=[1.E-3])
-#        self.check_epsilons('vnv_seq:ICERES',
-#                            'fce_border-ice.slf',
-#                            eps=[1.E-3])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_seq:T2DRES',
+                            'f2d_border-ice.slf',
+                            eps=[1.E-3])
+        self.check_epsilons('vnv_seq:ICERES',
+                            'fce_border-ice.slf',
+                            eps=[1.E-3])
 
 #        # Comparison with the last time frame of the reference file.
 #        self.check_epsilons('vnv_par:T2DRES',
@@ -109,8 +109,10 @@ class VnvStudy(AbstractVnvStudy):
         # FIRST OBSERVATION:
         #
         fig_size=(15, 3)
-        times = [0., 1800., 3600., 5400., 7200.]
-        minutes = [0, 30, 60, 90, 120]
+        times = [0., 1800.]
+        minutes = [0, 30]
+        #times = [0., 1800., 3600., 5400., 7200.]
+        #minutes = [0, 30, 60, 90, 120]
 
         for idx, time in enumerate(times):
             # Plotting velocity
@@ -154,32 +156,32 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='$y$ $(m)$',
                 cbar_label='$10^3$ $C_f$ (volume fraction)')
 
-#            # Plotting ice cover thickness
-#            vnv_plot2d(\
-#                'TOTAL ICE THICK.',
-#                res_ice_seq,
-#                time=time,
-#                var_factor=1000.0,
-#                filled_contours=True,
-#                fig_size=fig_size,
-#                fig_name='img/Hg-2d_scalarmap_{}min'.format(minutes[idx]),
-#                cmap_name='coolwarm',
-#                x_label='$x$ $(m)$',
-#                y_label='$y$ $(m)$',
-#                cbar_label='$h_i$ $(mm)$')
+            # Plotting ice cover thickness
+            vnv_plot2d(\
+                'TOTAL ICE THICK.',
+                res_ice_seq,
+                time=time,
+                var_factor=1000.0,
+                filled_contours=True,
+                fig_size=fig_size,
+                fig_name='img/Hg-2d_scalarmap_{}min'.format(minutes[idx]),
+                cmap_name='coolwarm',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='$h_i$ $(mm)$')
 
-#            # Plotting ice cover type
-#            vnv_plot2d(\
-#                'CHARACTERISTICS ',
-#                res_ice_seq,
-#                time=time,
-#                filled_contours=True,
-#                fig_size=fig_size,
-#                fig_name='img/Ice-2d_scalarmap_{}min'.format(minutes[idx]),
-#                cmap_name='coolwarm',
-#                x_label='$x$ $(m)$',
-#                y_label='$y$ $(m)$',
-#                cbar_label='Ice type')
+            # Plotting ice cover type
+            vnv_plot2d(\
+                'CHARACTERISTICS ',
+                res_ice_seq,
+                time=time,
+                filled_contours=True,
+                fig_size=fig_size,
+                fig_name='img/Ice-2d_scalarmap_{}min'.format(minutes[idx]),
+                cmap_name='coolwarm',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='Ice type')
 
         #======================================================================
         # SENSIBILITY TO PHYSICAL AND NUMERICAL PARAMETERS:

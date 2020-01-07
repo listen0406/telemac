@@ -27,7 +27,7 @@
  LISTING PRINTOUT PERIOD          = 600
  MASS-BALANCE                     = YES
  TIME STEP                        = 1.
- NUMBER OF TIME STEPS             = 7200
+ NUMBER OF TIME STEPS             = 1800 /7200
  INFORMATION ABOUT SOLVER         = YES
 /
 /----------------------------------------------------------------------
