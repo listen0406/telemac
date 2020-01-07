@@ -23,8 +23,8 @@
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'B,U,V,H,S,T*'
 /
- GRAPHIC PRINTOUT PERIOD          = 600
- LISTING PRINTOUT PERIOD          = 600
+ GRAPHIC PRINTOUT PERIOD          = 100
+ LISTING PRINTOUT PERIOD          = 100
  MASS-BALANCE                     = YES
  TIME STEP                        = 1.
  NUMBER OF TIME STEPS             = 1800 /7200
@@ -128,9 +128,6 @@
  WATER QUALITY PROCESS  = 1
 /
  KHIONE STEERING FILE   = 'ice_border-ice.cas'
- ICE PROCESSES  = 42
-/                 42 = 2 x 3 x 7
-/   2 (heat budget), 3 (ice cover impact), 7 (static border ice cover)
 /
 /----------------------------------------------------------------------
 /

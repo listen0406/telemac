@@ -212,17 +212,6 @@
 !
       INTEGER NICVAR,N_NAMES_ICVAR
 !
-!     ICE PROCESSES INCLUDE:
-!     - 2: HEAT EXCHANGE
-!     - 3: ICE COVER IMPACT
-!     - 5: CLOGGING
-!     - 7: STATIC BORDER ICE
-!
-      INTEGER ICEPROCESS
-!
-!     NUMBER OF TRACERS ADDED WHEN USING ICEPROCESS
-      INTEGER  ICETR
-!
 !     DEBUGGER
       INTEGER DEBUG
 !
@@ -1151,6 +1140,22 @@
 !      IF YES, ICE INPUT
 
       LOGICAL ICIPUT
+!
+!      HEAT EXCHANGES
+
+      LOGICAL THERMAL_BUDGET
+!
+!      ICE COVER IMPACT ON HYDRO
+
+      LOGICAL ICOVER_IMPACT
+!
+!      CLOGGING
+
+      LOGICAL CLOGGING
+!
+!      BORDER_ICE
+
+      LOGICAL BD_ICE
 !
 !-----------------------------------------------------------------------
 !

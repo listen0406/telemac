@@ -54,7 +54,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY:ICEPROCESS,ANFEM,THIFEMF,THIFEMS,
+      USE DECLARATIONS_KHIONE, ONLY:BD_ICE,ANFEM,THIFEMF,THIFEMS,
      &                              DWB,ANFEM0,IT1,IT2,T1,
      &                              ICETYPE,VCRBOR,VCRBOM,TCR,VZ,
      &                              LH_ICE,LIN_WATAIR,TC,TMELT
@@ -85,7 +85,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF( INT(ICEPROCESS/7)*7 .EQ. ICEPROCESS ) THEN
+      IF( BD_ICE ) THEN
 !
 !-----------------------------------------------------------------------
 !

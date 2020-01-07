@@ -8,7 +8,7 @@
 %
 \section{Purpose}
 This test case demonstrates that \khione is capable of correctly reproduce
-supercooling and frazil ice growth. 
+supercooling and frazil ice growth.
 A linear thermal budget formulation is used with an air temperature set to $-10^{\circ} C$. Water is running down a flat flume over $10km$ long at a gentle slope of 1:10,000. At the end of the simulation temperature and frazil ice reach a steady state in the domain. Temperature is decreasing from the inlet to reached a max supercooling temperature of about $-0.1^{\circ} C$, and then converges towards zero as frazil ice is beeing produced.
 
 \section{Description}
@@ -52,7 +52,6 @@ The simulation calls on the thermal exchanges between the atmosphere and the wat
 \begin{itemize}
     \item\textit{COUPLING WITH = 'WAQTEL;KHIONE'}
     \item\textit{WATER QUALITY PROCESS = 1}, no processes activated within \waqtel
-    \item\textit{ICE PROCESSES = 2}, thermal budget and frazil growth process activated within \khione
 \end{itemize}
 
 \subsection{Atmospheric drivers}
@@ -66,9 +65,9 @@ With this model, the net heat flux received by water trought the water/air inter
 \begin{equation}
 \phi^* = \phi_R + \alpha + \beta (T_{air} - T_{water})
 \end{equation}
-where $\phi_R$ the net solar radiation flux, which depends on the solar constant $I_{so}$ and the latitude but 
-also atmospheric properties like the nebulosity and the visibility. $\alpha$ and $\beta$ are two coefficient that 
-are set to $50W.m^{-2}$ and $20W.m^{-2}.K^{-1}$ by default. $I_{so}$, $\alpha$ and $\beta$ are adjusted within 
+where $\phi_R$ the net solar radiation flux, which depends on the solar constant $I_{so}$ and the latitude but
+also atmospheric properties like the nebulosity and the visibility. $\alpha$ and $\beta$ are two coefficient that
+are set to $50W.m^{-2}$ and $20W.m^{-2}.K^{-1}$ by default. $I_{so}$, $\alpha$ and $\beta$ are adjusted within
 the \khione steering file:
 \begin{itemize}
 	\item\textit{SOLAR CONSTANT = 0.}
@@ -78,7 +77,7 @@ the \khione steering file:
 Air temperature is set to a constant during the simulation:
 \begin{itemize}
 	\item\textit{AIR TEMPERATURE      = -10.0}
-\end{itemize}  
+\end{itemize}
 
 \subsection{Physical parameters}
 
@@ -89,8 +88,8 @@ the expression of the frazil thermal growth source term i.e. $S_{GM}$:
 \begin{equation}
 S_{GM} = \dfrac{q a_0 N_f}{\rho_i L_i}
 \end{equation}
-where $a_0$ is the surface area of frazil particles normal to the a-axis, $N_f$ is the number of frazil cristals 
-per unit volume, $\rho_i$ the density of ice, $L_i$ the latent heat of fusion and $q$ the heat transfert rate 
+where $a_0$ is the surface area of frazil particles normal to the a-axis, $N_f$ is the number of frazil cristals
+per unit volume, $\rho_i$ the density of ice, $L_i$ the latent heat of fusion and $q$ the heat transfert rate
 defined by:
 \begin{equation}
 q = \dfrac{\lambda N_u}{d_e} (T_f-T_w)
@@ -102,7 +101,7 @@ $C^0_f$ is a parameter. By default $C^0_f$ is equal to $10^{-16}$. In this test 
 	\item\textit{NUSSELT NUMBER = 4.}
 	\item\textit{REPRESENTATIVE FRAZIL CRYSTAL LENGTH = 2.0E-3}
 	\item\textit{REPRESENATTIVE FRAZIL CRYSTAL THICKNESS = 3.0E-4}
-	\item\textit{THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH = 1.0E-16}	
+	\item\textit{THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH = 1.0E-16}
 \end{itemize}
 
 \subsection{Numerical parameters}
@@ -126,7 +125,7 @@ The figures \ref{fig:growth_temp} and \ref{fig:growth_Cf} show the temperature a
     \label{fig:growth_Cf}
 \end{figure}
 
-On figures \ref{fig:2d_frazil} and \ref{fig:2d_temperature} the frazil concentration and temperature are plotted along the flume at final time. On figure \ref{fig:growth_Cf_timeseries} the evolution of frazil and temperature against time is plotted for the point 
+On figures \ref{fig:2d_frazil} and \ref{fig:2d_temperature} the frazil concentration and temperature are plotted along the flume at final time. On figure \ref{fig:growth_Cf_timeseries} the evolution of frazil and temperature against time is plotted for the point
 (x=8000, y=75) located near the end of the flume.
 
 \begin{figure}[H]

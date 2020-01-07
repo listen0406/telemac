@@ -7,8 +7,8 @@
 %     the physical phenomena involved and specify how the numerical solution will be validated
 %
 \section{Purpose}
-This test case has been purposefully setup to demonstrate that \khione is capable of correctly modify the hydrodynamics to account for the presence of an ice cover. 
-Four variations of the same test case are shown here, where different ice cover conditions are set through made-up previous ice cover computation file. Water is running down a flat flume over 10km long at a gentle slope of 1:10,000. 
+This test case has been purposefully setup to demonstrate that \khione is capable of correctly modify the hydrodynamics to account for the presence of an ice cover.
+Four variations of the same test case are shown here, where different ice cover conditions are set through made-up previous ice cover computation file. Water is running down a flat flume over 10km long at a gentle slope of 1:10,000.
 %Four different ice covers are applied to the water surface, the impact of which are compared with one another.
 It should be noted that the heat exchange processes are not included. As a result, the tracers (temperature and frazil concentrations) are not activated and the initial ice cover remains unchanged throughout the simulation.
 
@@ -90,7 +90,6 @@ The simulation computes the shear stress and the local hydrostatic pressure due 
 \begin{itemize}
     \item\textit{COUPLING WITH = 'WAQTEL;KHIONE'}
     \item\textit{WATER QUALITY PROCESS = 1}, no processes activated within \waqtel
-    \item\textit{ICE PROCESSES = 3}, effects of ice cover on the hydrodynamics computed within \khione
 \end{itemize}
 No tracers are necessary for this test case, although \khione will automatically add frazil concentration and temperature to the simulation.
 
@@ -99,7 +98,7 @@ No tracers are necessary for this test case, although \khione will automatically
 Physical properties are set through three steering files, for which \telemac2D is coupled with \waqtel and with \khione.
 In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$ (within the \telemac2D steering file). Within the \waqtel steering file, water and air specific heat are set to $1002J.kg^{-1}.K^{-1}$ and $4180 J.kg^{-1}.K^{-1}$.
 
-Note that when ice cover is present, the flow can't be considered as a free surface flow anymore. 
+Note that when ice cover is present, the flow can't be considered as a free surface flow anymore.
 This is a strong limitation that has not been overcome due to the complexity of modifying the shallow water equations to properly model constrained flows. Instead, hydrostatic assumption is still considered
 and the effect of ice is taken into account as a static air pressure acting on the surface.
 Thus, air pressure needs to be activated within the \telemac2d steering file in order to take the effect
@@ -117,7 +116,7 @@ It is taken into account via the following keywords in the \khione steering file
 Note that the friction law selected for the ice under cover is independant of the one used for the bottom.
 In this case, we have chosen a Manning friction law, with a under-cover roughness of $0.02$.
 When no additionnal keywords are provided, the friction coefficient is considered constant.
-In some cases, the roughness of ice can be linked to the ice thickness. 
+In some cases, the roughness of ice can be linked to the ice thickness.
 In that case, a linear law for the friction coefficient can be used via the LAW FOR FRICTION COEFFICIENT keywords, then the following formula is used:
 \begin{equation}
 C_i = \min \left( \max \left( C_{i0} \dfrac{h_i}{h_{e}}, C_{i0} \right), C_{im} \right)

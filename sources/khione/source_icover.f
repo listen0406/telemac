@@ -40,7 +40,8 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL, ONLY: RO0
-      USE DECLARATIONS_KHIONE, ONLY: ICEPROCESS,RHO_ICE,RHO_AIR,
+      USE DECLARATIONS_KHIONE, ONLY: ICOVER_IMPACT,BD_ICE,RHO_ICE,
+     &                               RHO_AIR,
      &                               CA0,FICE,FICE_MAX,U_ICE,V_ICE,
      &                               H_ICE,VZ,IFROT,IFICE,ICESTR,
      &                               TIWX,TIWY,ANFEM,THIE,
@@ -73,17 +74,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-! ICEPROCESS:
-!    PRIME NUMBER DEFINING WHICH PROCESS IS SWITCHED ON:
-!    - 2: THERMAL BALANCE
-!    - 3: IMPACT OF THE ICE COVER ON THE HYDRODYNAMICS
-!    - 5: CLOGGING ON RACKS
-!    - 7: STATIC BORDER ICE
-!    - 0: ALL PROCESSES ABOVE BECAUSE N*INT(0/N) = 0
-!    - 1: NONE OF THE PROCESSES BECAUSE N*INT(1/N) <> 1
-!
-!-----------------------------------------------------------------------
-!
 !=======================================================================
 !
 !     1 - FOR GOOD MEASURE - SHOULD BE DONE AT THE TELEMAC-2D LEVEL
@@ -100,7 +90,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF( INT(ICEPROCESS/7)*7 .EQ. ICEPROCESS ) THEN
+      IF( BD_ICE ) THEN
 !
 !-----------------------------------------------------------------------
 !       PREPARATION TO STATIC BORDER ICE GROWTH
@@ -135,7 +125,7 @@
 !
 !     FOLLOW-UP IMPACT ON THE HYDRODYNAMICS
 !
-!     TODO: Implement ICEPROCESS = 2
+!     TODO: Implement THERMAL_BUDGET=TRUE
 !
 !=======================================================================
 !
@@ -143,7 +133,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF( INT(ICEPROCESS/3)*3 .EQ. ICEPROCESS ) THEN
+      IF( ICOVER_IMPACT ) THEN
 !
 ! ~~>   PREPARATORY WORK
 !
@@ -207,7 +197,7 @@
 !
 !     NO IMPACT ON THE HYDRODYNAMICS
 !
-!     TODO: Implement ICEPROCESS = 5
+!     TODO: Implement CLOGGING=TRUE
 !
 !-----------------------------------------------------------------------
 !

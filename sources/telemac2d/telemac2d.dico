@@ -2299,41 +2299,6 @@ AIDE1 =
 point number   zone number'
 /
 ////////////////////////////////////////////////////////////////////////
-/////// 2.3.2-ICE PROCESSES
-////////////////////////////////////////////////////////////////////////
-NOM = 'PROCESSUS LIES AUX GLACES'
-NOM1 = 'ICE PROCESSES'
-TYPE = INTEGER
-INDEX = 110
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'ICEPROCESS'
-RUBRIQUE =
-'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'GLACES'
-RUBRIQUE1 =
-'HYDRO';'PHYSICAL PARAMETERS HYDRO';'ICE PROCESSES'
-NIVEAU = 1
-AIDE =
-'Donne le numero du processus des glaces, avec le numero defini
-sur la base multiplicative de nombres premiers (2, 3, 5, 7, 11, 13,
-...). Par example, 14 (2x7) rend actif les processus 2 et 7.
-Exception a la regle:
-si l''entier est 1, il n''y a pas de couplage;
-si l''entier est 0, tous les effets suivant sont inclus:
-  2- BUDGET THERMIQUE,
-  3-..'
-AIDE1 =
-'provides the ice process number with the number being defined
-on the basis of a multiplication of primary numbers (2, 3, 5,
-7, 11, 13, ...). For instance, 14 (2x7) activate processes 2
-and 7. Exception is made for:
-if the number is 1, there will be no ice processes included;
-if the number is 0, all processes are included, as follows:
-  2- THERMIMAL BUDGET,
-  3-..'
-/
-////////////////////////////////////////////////////////////////////////
 /////// 2.3.3-METEOROLOGY
 ////////////////////////////////////////////////////////////////////////
 NOM = 'VENT'

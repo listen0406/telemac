@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe gaia khione telemac2d gretel partel telemac3d artemis api
+liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe khione gaia telemac2d gretel partel telemac3d artemis api
 name: api
 
 [ad]
@@ -1093,6 +1093,7 @@ files: friction_def.f
   tpxo.f
   deall_telemac2d.f
   lecdon_telemac2d_gaia.f
+  lecdon_telemac2d_khione.f
   user_nomvar_telemac2d.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f

@@ -35,8 +35,9 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL, ONLY : RO0,CP_EAU
-      USE DECLARATIONS_KHIONE, ONLY : ICEPROCESS,IND_F,IND_T,IND_S,
-     &                ICETYPE,
+      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,ICOVER_IMPACT,
+     &                CLOGGING,BD_ICE,
+     &                IND_F,IND_T,IND_S,ICETYPE,
      &                SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,
      &                THIFEM,THIFEMS,THIFEMF,HUN,
@@ -75,14 +76,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-! ICEPROCESS:
-!    PRIME NUMBER DEFINING WHICH PROCESS IS SWITCHED ON:
-!    - 2: THERMAL BALANCE
-!    - 3: IMPACT OF THE ICE COVER ON THE HYDRODYNAMICS
-!    - 5: CLOGGING ON RACKS
-!    - 0: ALL PROCESSES ABOVE BECAUSE N*INT(0/N) = 0
-!    - 1: NONE OF THE PROCESSES BECAUSE N*INT(1/N) <> 1
-!
 !-----------------------------------------------------------------------
 !
 !=======================================================================
@@ -112,7 +105,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF( INT(ICEPROCESS/2)*2 .EQ. ICEPROCESS ) THEN
+      IF( THERMAL_BUDGET ) THEN
 !
 !       MAJORATED RADIATION
         CONSTSS = 1.D0/(RO0*CP_EAU)
@@ -225,7 +218,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!      IF( INT(ICEPROCESS/3)*3 .EQ. ICEPROCESS ) THEN
+!      IF( ICOVER_IMPACT ) THEN
 !      ENDIF
 !
 !=======================================================================
@@ -234,7 +227,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!      IF( INT(ICEPROCESS/5)*5 .EQ. ICEPROCESS ) THEN
+!      IF( CLOGGING ) THEN
 !      ENDIF
 !
 !=======================================================================
@@ -243,7 +236,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF( INT(ICEPROCESS/7)*7 .EQ. ICEPROCESS ) THEN
+      IF( BD_ICE ) THEN
 !
 !-----------------------------------------------------------------------
 !       PREPARATION TO STATIC BORDER ICE GROWTH

@@ -358,45 +358,45 @@ AIDE1 ='KEY WORD DICTIONARY.'
 /   COMPUTATION CONTINUED
 /...................................................................../
 
-NOM = 'SUITE DE CALCUL'
-NOM1 = 'COMPUTATION CONTINUED'
-TYPE = LOGIQUE
-INDEX = 1
-MNEMO = 'DEBU'
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
-RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL'
-RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION'
-NIVEAU = 1
-AIDE = 'Determine si le calcul en cours est independant de tout autre
-resultat ou est une reprise effectuee a partir du resultat d''un calcul
-precedent.
-NON : Il s''agit du premier passage pour ce calcul et il est necessaire
-de definir un jeu complet de conditions initiales
-OUI : Il s''agit d''une reprise de calcul :
-les conditions initiales sont constituees par le dernier pas de
-temps du ''FICHIER DU CALCUL PRECEDENT'' du fichier des parametres
-utilise pour soumettre le calcul.
-Par contre, l''ensemble des donnees du fichier des parametres
-peuvent etre redefinies ; ce qui offre la possibilite de changer
-par exemple, le pas de temps, le modele de turbulence, le
-frottement, d''ajouter ou retirer un traceur ...
-De meme, il est necessaire de definir des conditions aux limites
-(sous-programme BORD ou valeurs placees dans le fichier des
-parametres), qui peuvent egalement etre modifiees.'
-AIDE1 = 'Determines whether the computation under way is independent
-result or is following an earlier result.
-NO: It is the first run for this computation and a whole set of
-initial conditions should be defined.
-YES: It follows a former computation:
-the initial conditions consist in the last time step of the
-PREVIOUS COMPUTATION FILE in the steering file used for submitting
-the computation.
-All the data from the steering file may be defined once again, which
-provides an opportunity to change, for example, the time step,
-the turbulence model, the friction, to add or remove a tracer...
-It is also possible to define new boundary conditions.'
+/NOM = 'SUITE DE CALCUL'
+/NOM1 = 'COMPUTATION CONTINUED'
+/TYPE = LOGIQUE
+/INDEX = 1
+/MNEMO = 'DEBU'
+/TAILLE = 0
+/DEFAUT = NON
+/DEFAUT1 = NO
+/RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL'
+/RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION'
+/NIVEAU = 1
+/AIDE = 'Determine si le calcul en cours est independant de tout autre
+/resultat ou est une reprise effectuee a partir du resultat d''un calcul
+/precedent.
+/NON : Il s''agit du premier passage pour ce calcul et il est necessaire
+/de definir un jeu complet de conditions initiales
+/OUI : Il s''agit d''une reprise de calcul :
+/les conditions initiales sont constituees par le dernier pas de
+/temps du ''FICHIER DU CALCUL PRECEDENT'' du fichier des parametres
+/utilise pour soumettre le calcul.
+/Par contre, l''ensemble des donnees du fichier des parametres
+/peuvent etre redefinies ; ce qui offre la possibilite de changer
+/par exemple, le pas de temps, le modele de turbulence, le
+/frottement, d''ajouter ou retirer un traceur ...
+/De meme, il est necessaire de definir des conditions aux limites
+/(sous-programme BORD ou valeurs placees dans le fichier des
+/parametres), qui peuvent egalement etre modifiees.'
+/AIDE1 = 'Determines whether the computation under way is independent
+/result or is following an earlier result.
+/NO: It is the first run for this computation and a whole set of
+/initial conditions should be defined.
+/YES: It follows a former computation:
+/the initial conditions consist in the last time step of the
+/PREVIOUS COMPUTATION FILE in the steering file used for submitting
+/the computation.
+/All the data from the steering file may be defined once again, which
+/provides an opportunity to change, for example, the time step,
+/the turbulence model, the friction, to add or remove a tracer...
+/It is also possible to define new boundary conditions.'
 
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
@@ -2487,4 +2487,69 @@ AIDE1 =
 1 : 1 machine, compiling with a parallel library
 2 : 2 processors or machines in parallel
 etc....'
+
+NOM = 'BILAN THERMIQUE'
+NOM1 = 'HEAT BUDGET'
+TYPE = LOGIQUE
+INDEX = 1
+TAILLE = 0
+DEFAUT = OUI
+DEFAUT1 = YES
+MNEMO = 'THERMAL\_BUDGET'
+RUBRIQUE = ''
+RUBRIQUE1 = ''
+NIVEAU = 1
+AIDE =
+'PRISE EN COMPTE DES ECHANGES THERMIQUES DANS LE CALCUL'
+AIDE1 =
+'COMPUTATION OF THE THERMAL EXCHANGES IN KHIONE'
+
+NOM = 'IMPACT DU COUVERT SUR L''HYDRODYNAMIQUE'
+NOM1 = 'ICE COVER IMPACT ON HYDRODYNAMIC'
+TYPE = LOGIQUE
+INDEX = 2
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'ICOVER\_IMPACT'
+RUBRIQUE = ''
+RUBRIQUE1 = ''
+NIVEAU = 1
+AIDE =
+'PRISE EN COMPTE DE L''IMPACT DU COUVERT DE GLACE SUR
+L''HYDRODYNAMIQUE'
+AIDE1 =
+'COMPUTATION OF ICE COVER IMPACT ON THE HYDRODYNAMIC'
+
+NOM = 'COLMATAGE'
+NOM1 = 'CLOGGING'
+TYPE = LOGIQUE
+INDEX = 3
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'CLOGGING'
+RUBRIQUE = ''
+RUBRIQUE1 = ''
+NIVEAU = 1
+AIDE =
+'PRISE EN COMPTE DE L''IMPACT DU COLMATAGE SUR LES GRILLES'
+AIDE1 =
+'COMPUTATION OF CLOGGING ON GRID'
+
+NOM = 'GLACE DE BORD STATIQUE'
+NOM1 = 'BORDER ICE COVER'
+TYPE = LOGIQUE
+INDEX = 4
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'BD\_ICE'
+RUBRIQUE = ''
+RUBRIQUE1 = ''
+NIVEAU = 1
+AIDE =
+'PRISE EN COMPTE DU CALCUL DES BORDS DE GLACE STATIQUE'
+AIDE1 =
+'COMPUTATION OF BORDER ICE COVER'
 /

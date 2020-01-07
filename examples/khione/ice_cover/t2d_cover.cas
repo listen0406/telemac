@@ -116,7 +116,6 @@
  WATER QUALITY PROCESS  = 1
 /
  KHIONE STEERING FILE   = 'ice_cover_v01.cas'
- ICE PROCESSES  = 3
  AIR PRESSURE        = YES   /!\ BECAUSE OF THE PRESENCE OF ICE COVER
 /
 /----------------------------------------------------------------------

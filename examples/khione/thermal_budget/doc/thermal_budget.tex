@@ -10,10 +10,10 @@
 This test case demonstrates that \khione is able of correctly model heat exchanges at the free surface depending on atmsopheric data. In this test case, atmospheric input data is taken from Massena, NY, USA, near the St Laurence River. The results are compared to CRISSP2D code.
 
 \section{Model description}
-    
+
 \subsection{Geometry and mesh}
-The domain is a square box, centred on $(0;0)$, with a size of $4m$ x $4m$. The box has a flat bottom, set at 
-$0m$. The mesh of the domain was created with a uniform density of about $0.35m$, resulting in a mesh with 332 
+The domain is a square box, centred on $(0;0)$, with a size of $4m$ x $4m$. The box has a flat bottom, set at
+$0m$. The mesh of the domain was created with a uniform density of about $0.35m$, resulting in a mesh with 332
 elements and 193 vertices. (see figure \ref{fig:thermal_mesh}).
 
 \begin{figure}[H]
@@ -37,7 +37,6 @@ The simulation calls on the thermal exchanges between the atmosphere and the wat
 \begin{itemize}
     \item\textit{COUPLING WITH = 'WAQTEL;KHIONE'}
     \item\textit{WATER QUALITY PROCESS = 1}, no processes activated within \waqtel
-    \item\textit{ICE PROCESSES = 2}, thermal budget and frazil growth process activated within \khione
 \end{itemize}
 
 \subsection{Atmospheric drivers}
@@ -66,9 +65,9 @@ With this model, the net heat flux received by water trought the water/air inter
 \begin{equation}
 \phi^* = \phi_R - C_B\phi_B - C_E\phi_E - C_H\phi_H - C_P\phi_P
 \end{equation}
-where $\phi_R$, $\phi_B$, $\phi_E$, $\phi_H$ and $\phi_P$ are the net solar radiation flux, the effective back 
-radiation flux, the evaporation heat transfert, the conductive heat transfert and the precipitation heat 
-transfert respectively. $C_B$, $C_E$, $C_H$ and $C_P$ are calibration coefficient, with default values of $1.$, 
+where $\phi_R$, $\phi_B$, $\phi_E$, $\phi_H$ and $\phi_P$ are the net solar radiation flux, the effective back
+radiation flux, the evaporation heat transfert, the conductive heat transfert and the precipitation heat
+transfert respectively. $C_B$, $C_E$, $C_H$ and $C_P$ are calibration coefficient, with default values of $1.$,
 that are defined in the \khione steering file via the folling keywords:
 \begin{itemize}
     \item\textit{COEFFICIENT FOR CALIBRATION OF BACK RADIATION = 1.}

@@ -2,7 +2,7 @@
                        SUBROUTINE NAMETRAC_KHIONE
 !                      **************************
 !
-     &  (NAMETRAC,NTRAC,PROCESS)
+     &  (NAMETRAC,NTRAC)
 !
 !
 !***********************************************************************
@@ -25,11 +25,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NAMETRAC |<--| ARRAY OF NAMES OF TRACERS
 !| NTRAC    |-->| MODIFYING NUMBER OF TRACER IF NECESARY
-!| PROCESS  |-->| ALSO ICEPROCESS, DEFINES THE ICE PROCESSES
-!|          |   | - 2: HEAT EXCHANGE WITH THE ATMOSPHER
-!|          |   | - 3: IMPACT OF THE ICE COVER ON THE HYDRODYNAMICS
-!|          |   | - 5: CLOGGING ON RACKS
-!|          |   | - 7: STATIC BORDER ICE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -41,7 +36,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      INTEGER          , INTENT(IN   )::  PROCESS
       INTEGER          , INTENT(INOUT)::  NTRAC
       CHARACTER(LEN=32), INTENT(INOUT)::  NAMETRAC(*)
 !
@@ -55,27 +49,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INITIALISATION
-!
-      IF( PROCESS.EQ.1 ) THEN
-        FOUND = .TRUE.
-!
-        ICETR = 0
-!
-      ELSE IF( PROCESS*INT(ICEPROCESS/PROCESS).NE.ICEPROCESS ) THEN
-        WRITE(LU,21) PROCESS,ICEPROCESS
-        CALL PLANTE(1)
-        STOP
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
 !     ADDING TRACERS WHEN RELEVANT
 !
-!     2.: THERMAL BUDGET WITH FRAZIL PRODUCTION
-      IF( ( 2*INT(ICEPROCESS/2) .EQ. ICEPROCESS ).OR.
-!     5.:
-     &    ( 5*INT(ICEPROCESS/5) .EQ. ICEPROCESS ) ) THEN
+      IF( ( THERMAL_BUDGET ).OR. ( CLOGGING ) ) THEN
         FOUND = .TRUE.
 !
 !     1. ~~> FRAZIL
@@ -92,7 +68,8 @@
      &    'SALINITE        ','SALINITY        ','   ppt          ' )
 !
 !     3.: STATIC ICE COVER
-      ELSEIF( 3*INT(ICEPROCESS/3) .EQ. ICEPROCESS ) THEN
+      ELSEIF( ICOVER_IMPACT ) THEN
+!
         FOUND = .TRUE.
 !
       ENDIF
@@ -101,16 +78,11 @@
 !
 !     UNKNOWN PROCESS
 !
-      IF(.NOT.FOUND ) THEN 
-        WRITE(LU,20) PROCESS
+      IF(.NOT.FOUND ) THEN
+        WRITE(LU,*) 'NAMETRAC_KHIONE: UNKNOWN ICE PROCESS'
         CALL PLANTE(1)
         STOP
       ENDIF
-!
-20    FORMAT(1X,'NAMETRAC_KHIONE: UNKNOWN ICE PROCESS: ',I4)
-!
-21    FORMAT(1X,'NAMETRAC_KHIONE: PROCESS CALLED ',I4,
-     &       ' IS NOT A MULTIPLYING VALUE OF: ',I4)
 !
 !-----------------------------------------------------------------------
 !

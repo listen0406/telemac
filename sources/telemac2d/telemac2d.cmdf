@@ -1197,6 +1197,7 @@ files: friction_def.f
   telemac2d.F
   homere_adj_t2d.f
   lecdon_telemac2d_gaia.f
+  lecdon_telemac2d_khione.f
   user_nomvar_telemac2d.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f

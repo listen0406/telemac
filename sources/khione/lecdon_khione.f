@@ -547,7 +547,11 @@
 
       DTBMF = MOTREA(ADRESS(2,97))        ! /!\ REMOVE: (900.) TIME INTERVAL FOR OUTPUT ICE FORCE ON THE BOOM
 !     ANMAXSKIM = MOTREA(ADRESS(2,98))    ! (1.0) MAXIMUM CONCENTRATION FOR SKIM ICE RUN
+!----------------------------------------------------------------------
+!      LOGICAL KEYWORDS
+!----------------------------------------------------------------------
 !
+      BD_ICE = MOTLOG(ADRESS(3,4))
       ILINKSWITCH = MOTLOG(ADRESS(3,7))   ! CREATE LINK FILE
 !      ICEDYNAMICS = MOTLOG(ADRESS(3,9))  ! /!\ REMOVED
       ITHERMOSWITCH = MOTLOG(ADRESS(3,10))      ! THERMAL SWITCH
