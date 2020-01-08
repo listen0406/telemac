@@ -29,12 +29,15 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE
+      USE DECLARATIONS_TELEMAC
 !      USE INTERFACE_KHIONE, EX_NAMETRAC_KHIONE => NAMETRAC_KHIONE
 !
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER            :: IFRA,I,K
+      CHARACTER(LEN=2)   :: CHAR2
 !
       INTEGER          , INTENT(INOUT)::  NTRAC
       CHARACTER(LEN=32), INTENT(INOUT)::  NAMETRAC(*)
@@ -54,18 +57,36 @@
       IF( ( THERMAL_BUDGET ).OR. ( CLOGGING ) ) THEN
         FOUND = .TRUE.
 !
-!     1. ~~> FRAZIL
-        CALL ADDTRACER(NAMETRAC,NTRAC,
-     &    IND_F,.TRUE.,
-     &    'FRASIL          ','FRAZIL          ','VOLUME FRACTION ')
-!     2. ~~> TEMPERATURE
+!       ~~> TEMPERATURE
         CALL ADDTRACER(NAMETRAC,NTRAC,
      &    IND_T,.TRUE.,
      &    'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
-!     3. ~~> SALINITY
+!
+!       ~~> SALINITY
         CALL ADDTRACER(NAMETRAC,NTRAC,
      &    IND_S,.FALSE.,
      &    'SALINITE        ','SALINITY        ','   ppt          ' )
+!
+!       ~~> FRAZIL MULTI-CLASS
+        IFRA = 1
+        IF(NC_FRA.GT.1) THEN
+          IND_FRA = NTRAC+1
+          DO I=1,NC_FRA
+            WRITE(CHAR2,'(I2)') IFRA
+            IFRA = IFRA + 1
+            CALL ADDTRACER(NAMETRAC,NTRAC,K,.TRUE.,
+     &        'FRASIL' //ADJUSTL(CHAR2)//'  ',
+     &        'FRAZIL' //ADJUSTL(CHAR2)//'  ',
+     &        'VOLUME FRACTION ')
+          ENDDO
+!       ~~> FRAZIL MONO-CLASS
+        ELSE
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      IND_FRA,.TRUE.,
+     &      'FRASIL          ',
+     &      'FRAZIL          ',
+     &      'VOLUME FRACTION ')
+        ENDIF
 !
 !     3.: STATIC ICE COVER
       ELSEIF( ICOVER_IMPACT ) THEN

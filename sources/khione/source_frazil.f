@@ -37,8 +37,9 @@
       USE DECLARATIONS_WAQTEL, ONLY : RO0,CP_EAU
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,ICOVER_IMPACT,
      &                CLOGGING,BD_ICE,
-     &                IND_F,IND_T,IND_S,ICETYPE,
-     &                SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
+     &                IND_FRA,IND_T,IND_S,
+     &                NC_FRA,ICETYPE,
+     &                SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,
      &                THIFEM,THIFEMS,THIFEMF,HUN,
      &                TMELT,SURF_EF,TCR,BCH
@@ -66,7 +67,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                     :: I,IT
+      INTEGER                     :: I,IT,J
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG, SRCT,SRCF
@@ -135,17 +136,23 @@
             ENDIF
 !
 ! ~~>       SUPERCOOLING AND FRAZIL ICE GROWTH
-            CALL SUPER_COOLING(
-     &        TN%ADR(IND_T)%P%R(I),TN%ADR(IND_F)%P%R(I),
-     &        TMELT%R(I),SRCT,SRCF,
-     &        THETA0%R(I),THETA1%R(I),BETA1%R(I),
-     &        VBB%R(I),THIFEMF%R(I),HUN%R(I),
-     &        CONSTSS,ANFEM%R(I), DT,VMAG,HPROP%R(I),.FALSE.  )
-!     &        ANFEM%R(I), DT,VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2)  )
+!           TODO: ADAPT SUPERCOOLING TO MULTI-CLASS FRAZIL ICE
+            DO J=IND_FRA,IND_FRA+NC_FRA-1
+              CALL SUPER_COOLING(
+     &          TN%ADR(IND_T)%P%R(I),TN%ADR(J)%P%R(I),
+     &          TMELT%R(I),SRCT,SRCF,
+     &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
+     &          VBB%R(I),THIFEMF%R(I),HUN%R(I),
+     &          CONSTSS,ANFEM%R(I),DT,VMAG,HPROP%R(I),.FALSE.)
+!     &          ANFEM%R(I), DT,VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
 !
-! ~~>       SOURCE TERM WITHIN THE WATER COLUMN
+! ~~>         SOURCE TERM FOR FRAZIL ICE
+              TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF
+            ENDDO
+
+! ~~>       SOURCE TERM FOR TEMPERATURE
+!           TODO: ADAPT THE SOURCE TERM IN CASE OF MULTI-CLASS FRAZIL ICE
             TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
-            TEXP%ADR(IND_F)%P%R(I) = TEXP%ADR(IND_F)%P%R(I) + SRCF
 !
 ! ~~>       SOURCE TERM FOR EXCHANGES WITH THE ICE COVER
             IF( ICETYPE%I(I).GT.2 ) THEN

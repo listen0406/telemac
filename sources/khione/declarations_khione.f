@@ -216,7 +216,7 @@
       INTEGER DEBUG
 !
 !     FRAZIL CONCENTRATION
-      INTEGER IND_F
+      INTEGER IND_FRA
 !
 !     WATER TEMPERATURE (DUPLICATED INDEX)
       INTEGER IND_T
@@ -359,12 +359,17 @@
 !
 !     -1, FOR WEST LONGITUDE; + FOR EAST LONGITUDE
       DOUBLE PRECISION ETADIR
-!
+
 !
 !
 !=======================================================================
 !
 !       ?) FREEZE-UP RELATED PARAMETERS
+!
+!
+!     NUMBER OF CLASSES FOR FRAZIL ICE
+!
+      INTEGER NC_FRA
 !
 !     LENGTH OF A-AXIS OF A FRAZIL CRYSTAL [ M ]
       DOUBLE PRECISION DF

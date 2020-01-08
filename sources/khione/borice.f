@@ -27,7 +27,7 @@
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY:
      &         TITICECAS,ICE_FILES,CLGRFO,LEOPRD,
-     &         LINES,CLOGGING,BD_ICE,IND_F,T1,T2,
+     &         LINES,CLOGGING,BD_ICE,IND_FRA,T1,T2,
      &         NFRCLOG,NUMCLOG,CLOG_EF,CLOG_THETA,
      &         CLOG_VDIST,CLOG_VDIAM,CLOG_VLGTH,
      &         CLOG_TDIST,CLOG_TDIAM,CLOG_TLGTH,
@@ -67,6 +67,7 @@
 !     5 - CLOGGING
 !
 !     NO IMPACT ON THE HYDRODYNAMICS FOR NOW
+!     WARNING: ONLY WORKS FOR MONO-CLASS FRAZIL ICE
 !
       IF( CLOGGING ) THEN
 !
@@ -148,8 +149,10 @@
 !-----------------------------------------------------------------------
 !       PREPARE COMPUTATION OF THE FLUXES AND THE AVERAGE BAR HEIGHTS
 !
+!
         CALL OS('X=Y     ', X=T2, Y=H )
-        CALL OS('X=YZ    ', X=T1, Y=H, Z=F%ADR(IND_F)%P )
+        CALL OS('X=YZ    ', X=T1, Y=H, Z=F%ADR(IND_FRA)%P )
+       
 !
         PI  = 4.D0*ATAN(1.D0)
         OUTPUT = .FALSE.
