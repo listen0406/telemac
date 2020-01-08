@@ -299,10 +299,26 @@
 !
 !     FREEZEUP RELATED KEYWORDS
 !
-      VNU  = MOTREA( ADRESS(2,24) )      ! NUSSELT NUMBER
-      RF   = MOTREA( ADRESS(2,27) )      ! FRAZIL CRYSTAL RADIUS(M)
       DE   = MOTREA( ADRESS(2,28) )      ! FRAZIL CRYSTAL THICKNESS(M)
       CV0  = MOTREA( ADRESS(2,40) )      ! THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH
+!
+      NUSS = MOTREA( ADRESS(2,24) )      ! NUSSELT NUMBER
+!
+      ALLOCATE(RF(NC_FRA))
+      ALLOCATE(NUSST(NC_FRA))
+!
+      IF(NC_FRA.GT.0) THEN
+        DO K=1,NC_FRA
+          RF(K) = 5.0E-5
+          NUSST(K) = NUSS
+          IF(DIMEN(2, 27).GE.K) THEN
+            RF(K) = MOTREA( ADRESS(2, 27) + K-1 )
+          ELSE
+            WRITE(LU,*) 'THE VALUE OF FRAZIL CRISTAL RADIUS ',K
+            WRITE(LU,*) 'IS NOT GIVEN, IT IS SET TO 5.10-5'
+          ENDIF
+        ENDDO
+      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

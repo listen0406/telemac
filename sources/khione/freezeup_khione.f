@@ -53,7 +53,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : RF,DE,RHO_ICE,LH_ICE,
-     &  AF,TC_WT,SURF_EF,VNU,CV0
+     &  AF,TC_WT,SURF_EF,NUSS,CV0
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -72,7 +72,7 @@
 !-----------------------------------------------------------------------
 !
 !     FRAZIL CRYSTAL SIZES
-      DF = 2.D0*RF
+      DF = 2.D0*RF(1)
       PI = 4.D0*ATAN(1.D0)
       VF0 = DF**2*PI*DE/4.0    ! VOLUME OF A SINGLE FRAZIL CRYSTAL
       AF0 = PI*DF*DE           ! SURFACE OF CRISTAL SIDES (A-AXIS GROWTH)
@@ -85,14 +85,14 @@
       VNF = MAX( VNF, 1.D0 )   ! IF( VNF.LT.1.D0 ) VNF = 1.D0
 !
       IF( TWAT.LT.TFRZ ) THEN
-        QF = VNU*TC_WT/DE * ( TFRZ-TWAT ) * AF0*VNF
+        QF = NUSS*TC_WT/DE * ( TFRZ-TWAT ) * AF0*VNF
         DELVF = QF/RHO_ICE/LH_ICE ! THERMAL GROWTH OF FRAZIL
       ELSE
         IF( FRZL.LE.CV0 ) THEN  ! CHANGE TO FRZL.LE.CV0, TW WILL CHANGE
           QF = 0.0              ! TW >= 0 AND CV <= CV0, QF = 0
           DELVF = 0.0           ! TEMPERAURE CHANGED IN FE CALCS
         ELSEIF (FRZL.GT.CV0 .AND. TWAT.NE.0.0) THEN
-          QF = VNU*TC_WT/DE*( TFRZ-TWAT )*AF0*VNF
+          QF = NUSS*TC_WT/DE*( TFRZ-TWAT )*AF0*VNF
           DELVF = QF/RHO_ICE/LH_ICE  ! DECAY OF FRAZIL CONCENTRATION
           IF( DELVF.LT.(-FRZL/DT) ) THEN
             DELVF = -FRZL/DT  ! MAX AMOUNT OF DECAY IS AVAILABLE FRAZIL
