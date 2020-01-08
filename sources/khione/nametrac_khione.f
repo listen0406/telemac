@@ -9,7 +9,7 @@
 ! KHIONE      V7P3
 !***********************************************************************
 !
-!brief    Gives names to tracers added by the ice modelling component
+!brief    Add tracers needed for the modelling of frazil ice
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NAMETRAC |<--| ARRAY OF NAMES OF TRACERS
@@ -64,10 +64,11 @@
             WRITE(CHAR2,'(I2)') IFRA
             IFRA = IFRA + 1
             CALL ADDTRACER(NAMETRAC,NTRAC,K,.TRUE.,
-     &        'FRASIL' //ADJUSTL(CHAR2)//'  ',
-     &        'FRAZIL' //ADJUSTL(CHAR2)//'  ',
+     &        'FRASIL ' //ADJUSTL(CHAR2)//'       ',
+     &        'FRAZIL ' //ADJUSTL(CHAR2)//'       ',
      &        'VOLUME FRACTION ')
           ENDDO
+
 !       ~~> FRAZIL MONO-CLASS
         ELSE
           CALL ADDTRACER(NAMETRAC,NTRAC,
