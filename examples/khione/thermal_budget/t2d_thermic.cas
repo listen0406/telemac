@@ -81,11 +81,7 @@
 /   YOU NEED WAQTEL TO INITIATE SOME OF THE WATER PROPERTIES
 /   BUT YOU DO NOT NEED ANY OF ITS WAQTEL PROCESSES
 /
- COUPLING WITH          = 'WAQTEL;KHIONE'
-/
- WAQTEL STEERING FILE   = 'waq_thermic.cas'
- WATER QUALITY PROCESS  = 1
-/
+ COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_thermic.cas'
 /
 /----------------------------------------------------------------------

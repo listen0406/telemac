@@ -56,10 +56,10 @@
 !| LAMBD0  |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_WAQTEL,      ONLY: BOLTZ,CP_EAU,ATMOSEXCH
       USE DECLARATIONS_KHIONE,      ONLY: LH_ICE,CP_ICE,
      &  LIN_WATAIR,CST_WATAIR,LIN_ICEAIR,CST_ICEAIR,
-     &  COEF_PHIB, COEF_PHIE, COEF_PHIH, COEF_PHIP
+     &  COEF_PHIB, COEF_PHIE, COEF_PHIH, COEF_PHIP, SGMA,
+     &  CP_EAU, ATMOSEXCH
       USE EXCHANGE_WITH_ATMOSPHERE, ONLY: LEAP,DAYNUM
       USE METEO_KHIONE,             ONLY: WINDZ
 !
@@ -221,12 +221,12 @@
           EPINA = 1-0.261D0*EXP(-0.000777*(273.16-TAK)**2)
         ENDIF
         ! (4.30)
-        PHBC = EPINA * BOLTZ * TAK ** 4
+        PHBC = EPINA * SGMA * TAK ** 4
         ! = ATMOSPHERIC RADIATION UNDER CLOUDY SKY (TELEMAC 2D)
         PHBA = PHBC * (1.D0 + 0.0017D0 * CC **2)
 !  EMISSIVITY OF RIVER SURFACE = PHBW
         ! (4.29), TSK = WATER TEMP (ALWAYS)
-        PHBW = 0.97D0 * BOLTZ * TSK ** 4
+        PHBW = 0.97D0 * SGMA * TSK ** 4
 
 !  REFLECTED LONG WAVE RADIATION = PHBR
         ! (4.36)
@@ -333,7 +333,6 @@
 !| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_WAQTEL,      ONLY: BOLTZ
       USE DECLARATIONS_KHIONE,      ONLY: RHO_ICE,
      &  LH_ICE, SURF_EF, TC_S,TC_BI,
      &  LIN_ICEAIR

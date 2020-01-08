@@ -27,12 +27,14 @@
  RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
 /
 /----------------------------------------------------------------------
-/  CALIBRATION COEFFICIENT FOR HEAT EXCHANGES 
+/  CALIBRATION COEFFICIENT FOR HEAT EXCHANGES
 /----------------------------------------------------
 /
  SOLAR CONSTANT = 0.
  WATER-AIR HEAT EXCHANGE CONSTANT = 0.
  WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.0
+ ATMOSPHERE-WATER EXCHANGE MODEL = 3
+ WATER SPECIFIC HEAT                                = 4180.
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PROPERTIES FOR THERMAL GROWTH

@@ -25,14 +25,13 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL, ONLY: RO0
       USE DECLARATIONS_KHIONE, ONLY: ICOVER_IMPACT,BD_ICE,RHO_ICE,
      &                               RHO_AIR,
      &                               CA0,FICE,FICE_MAX,U_ICE,V_ICE,
      &                               H_ICE,VZ,IFROT,IFICE,ICESTR,
      &                               TIWX,TIWY,ANFEM,THIE,
      &                               THIFEMS,THIFEMF,
-     &                               HUN,DCOVX,DCOVY
+     &                               HUN,DCOVX,DCOVY,RO0
 !
       USE METEO_KHIONE,        ONLY: SYNC_METEO,WINDX,WINDY
 !

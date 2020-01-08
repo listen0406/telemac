@@ -18,7 +18,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_WAQTEL, ONLY : RO0
       USE DECLARATIONS_KHIONE
 !
       USE DECLARATIONS_SPECIAL

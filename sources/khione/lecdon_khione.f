@@ -229,7 +229,7 @@
       RHO_ICE   = MOTREA( ADRESS(2, 12) )
 !     __________________________________________________________________
 !     SPECIFIC AND LATENT HEATS
-!      CP_EAU    = MOTREA( ADRESS(2, 15) )
+      CP_EAU    = MOTREA( ADRESS(2, 5) )
       CP_ICE    = MOTREA( ADRESS(2, 16) )
       LH_ICE    = MOTREA( ADRESS(2, 17) )
 !     __________________________________________________________________
@@ -245,6 +245,7 @@
 !
 !     ATMOSPHERIC PROPERTY RELATED KEYWORDS (IN METEO_KHIONE)
 !
+      ATMOSEXCH = MOTINT( ADRESS(1,17) )
 !     __________________________________________________________________
 !     VERTICAL DATUM
       WINDZ     = MOTREA( ADRESS(2,22) )
@@ -265,7 +266,6 @@
       CST_ICEAIR = MOTREA( ADRESS(2, 21) )   ! replaces ALP
 !     __________________________________________________________________
 !     HEAT EXCHANGE CALIBRATION COEFFICIENTS
-!     (ATMOSPHERE-WATER EXCHANGE MODEL=4)
       COEF_PHIB = MOTREA( ADRESS(2, 56) )
       COEF_PHIE = MOTREA( ADRESS(2, 57) )
       COEF_PHIH = MOTREA( ADRESS(2, 58) )
@@ -470,12 +470,11 @@
 !     WEATHER TYPE
       IWEATYPE = MOTINT( ADRESS(1, 21) )  ! WEATHER TYPE
 
-      RHOW = MOTREA( ADRESS(2,1) )        ! WATER DENSITY
+      RO0 = MOTREA( ADRESS(2,1) )         ! WATER DENSITY
       RHOICE = MOTREA( ADRESS(2,2) )      ! ICE DENSITY
       RHOAIR = MOTREA( ADRESS(2,3) )      ! AIR DENSITY
-      ROI = RHOICE / RHOW                 ! MOTREA( ADRESS(2,4) )
+      ROI = RHOICE / RO0                 ! MOTREA( ADRESS(2,4) )
 !      XLATEN = MOTREA( ADRESS(2,5) )      ! ICE LATENT HEAT      => LH_ICE
-      CP = MOTREA( ADRESS(2,6) )          ! WATER SPECIFIC HEAT
       CI = MOTREA( ADRESS(2,7) )          ! ICE SPECIFIC HEAT
       XNU = MOTREA( ADRESS(2,8) )         ! KINEMATIC WATER VISCOSITY
       LDISP = MOTREA( ADRESS(2,9) )       ! DISPERSION ALONG THE FLOW/FRAZIL
