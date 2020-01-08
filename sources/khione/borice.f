@@ -147,7 +147,7 @@
 !
         CALL OS('X=Y     ', X=T2, Y=H )
         CALL OS('X=YZ    ', X=T1, Y=H, Z=F%ADR(IND_FRA)%P )
-       
+
 !
         PI  = 4.D0*ATAN(1.D0)
         OUTPUT = .FALSE.
