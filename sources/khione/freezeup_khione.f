@@ -52,7 +52,7 @@
 !| ISBAR   |-->| WHETHER OR NOT ICE SETTLES AT THE SURFACE OR ON A BAR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_KHIONE, ONLY : DF,DE,RHO_ICE,LH_ICE,
+      USE DECLARATIONS_KHIONE, ONLY : RF,DE,RHO_ICE,LH_ICE,
      &  AF,TC_WT,SURF_EF,VNU,CV0
       IMPLICIT NONE
 !
@@ -66,12 +66,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION PI,AF0,VF0,VNF,QF,DELVF,HE,PV
+      DOUBLE PRECISION PI,AF0,VF0,VNF,QF,DELVF,HE,PV,DF
 !     &  ,PT,VEXP,SPECW,VF0,AF0,CVI,CVMAX,QVPV
 !
 !-----------------------------------------------------------------------
 !
 !     FRAZIL CRYSTAL SIZES
+      DF = 2.D0*RF
       PI = 4.D0*ATAN(1.D0)
       VF0 = DF**2*PI*DE/4.0    ! VOLUME OF A SINGLE FRAZIL CRYSTAL
       AF0 = PI*DF*DE           ! SURFACE OF CRISTAL SIDES (A-AXIS GROWTH)
