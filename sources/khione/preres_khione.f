@@ -11,12 +11,6 @@
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
 !+         THE RESULTS FILE OR TO THE LISTING.
 !
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        11/11/2016
-!+        V7P3
-!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
-!+        Initial developments
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| CURRENT TIME IN SECONDS
 !| LT             |-->| CURRENT NUMBER OF OF TIME STEP

@@ -9,12 +9,6 @@
 !brief    Module containing all subroutines to deal with atmospheric
 !+        exchange, whether its dynamics (wind, pressure, etc.) or its
 !+        thermal budget (air temperature, solar radiation, cloud, etc.)
-!+
-!
-!history  S.E. BOURBAN (HRW)
-!+        13/06/2017
-!+        V7P3
-!+        Initial developments for compatibility between all modules
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -248,11 +242,6 @@
 !
 !brief    Memory allocation of structures, aliases, blocks...
 !
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILES      |-->| BIEF_FILES STRUCTURES OF ALL FILES
 !| ATMFILEA   |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
@@ -396,11 +385,6 @@
 !
 !brief    Memory de-allocation of structures, aliases, blocks...
 !
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -461,11 +445,6 @@
 !
 !brief    Synchronise the ASCII and the BINARY file for spatial and
 !         temporal interpolation
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| WHEN           |-->| CURRENT TIME
@@ -579,11 +558,6 @@
 !
 !brief    Spatial and temporal interpolation of variables from either
 !+        the ASCII or the BINARY file
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| WHEN           |-->| CURRENT TIME
@@ -754,11 +728,6 @@
 !+        METEO files). Return 0 if not found, the index in CHOIX
 !+        otherwise.
 !
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NAME           |-->| MNEMO OF THE VARIABLE
 !| CHOIX          |-->| LIST OF VARIABLES PRESENT IN THE METEO FILE
@@ -800,11 +769,6 @@
 !***********************************************************************
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILES          |-->| ARRAYS OF ALL FILES
@@ -928,11 +892,6 @@
 !***********************************************************************
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILES          |-->| ARRAYS OF ALL FILES
@@ -1217,11 +1176,6 @@
 !brief    Synchronise the BINARY file for spatial and temporal
 !         interpolation
 !
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| WHEN           |-->| CURRENT TIME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1303,11 +1257,6 @@
 !
 !brief    Synchronise the ASCII file for spatial and temporal
 !         interpolation
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| WHEN           |-->| CURRENT TIME

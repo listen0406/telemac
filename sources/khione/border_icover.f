@@ -10,15 +10,6 @@
 !
 !brief    COMPUTES PRESENCE OF STATIC BORDER ICE
 !
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        20/06/2018
-!+        V7P3
-!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
-!+        Initial developments
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/08/2018
-!+        V7P3
 !+  Use of ICETYPE to characterise and track expansion of both the
 !+    dynamic and the static border ice. ICETYPE is a multiplicative
 !+    combination of prime numbers defined as follows:
@@ -41,11 +32,6 @@
 !+    70 - same as 35 but on the edge of the domain
 !+  TODO: This method still need to be updated to account for the
 !+    melting down of border ice (in patches if possible)
-!
-!history  R. ATA (LNHE)
-!+        21/08/2018
-!+        V8P0
-!+  Few optimizations and typos
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| CURRENT TIME IN SECONDS

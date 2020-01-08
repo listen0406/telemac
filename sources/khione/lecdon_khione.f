@@ -10,17 +10,6 @@
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
 !
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        11/11/2016
-!+        V7P3
-!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
-!+        Initial developments
-!
-!history  F. SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Updated variables and sections
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
 !|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.

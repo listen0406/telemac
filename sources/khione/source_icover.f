@@ -11,20 +11,6 @@
 !
 !brief    COMPUTES CONTRIBUTION TO MOMENTUM FORCES AND WATER LEVEL
 !+        TERMS RESULTING FROM ICE PROCESSES.
-!+        IN PARTICULAR (DEPENDING ON ICEPROCESS):
-!+          #2.- THERMAL BALANCE
-!+          #3.- ICE COVER
-!+          #5.- ...
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        19/11/2016
-!+        V7P2
-!+        INITIAL DEVELOPMENTS
-!
-!history  F. SOUILLE (EDF)
-!+        30/10/2019
-!+        V8P0
-!+        Updated friction source term
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NPOIN      |-->| NUMBER OF NODES IN THE MESH

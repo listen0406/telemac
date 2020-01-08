@@ -10,16 +10,6 @@
 !+        of freeze-up and frazil ice growth, at a node level.
 !+
 !
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        11/11/2017
-!+        V7P3
-!+        Initial developments
-!+
-!history  F. SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Added freezing temperature
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -49,14 +39,6 @@
 !***********************************************************************
 !
 !brief    Super cooling process and frazil production.
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+   11/11/2017
-!+   V7P3
-!+   Initial implementation
-!
-!reference
-!+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TWAT    |-->| WATER TEMPERATURE
@@ -157,14 +139,6 @@
 !
 !brief    Computes the accumulated mass on vertical and/or
 !         transverse bars.
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+   11/03/2018
-!+   V7P3
-!+   Initial implementation
-!
-!reference
-!+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TWAT    |-->| WATER TEMPERATURE

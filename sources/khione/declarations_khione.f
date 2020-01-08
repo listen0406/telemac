@@ -8,22 +8,6 @@
 !
 !brief    DECLARATION OF PRINCIPAL KHIONE VARIABLES
 !
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        11/11/2016
-!+        V7P3
-!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
-!+        Initial developments
-!
-!history  R.ATA
-!+        03/09/2018
-!+        V8P0
-!+        Merge of DECLAATIONS_ICE2D
-!
-!history  F.SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Added new variables
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

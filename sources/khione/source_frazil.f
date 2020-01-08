@@ -10,15 +10,7 @@
 !***********************************************************************
 !
 !brief    COMPUTES CONTRIBUTION TO TRACER SOURCE TERMS RESULTING
-!+        FROM ICE PROCESSES.
-!+        IN PARTICULAR (DEPENDING ON ICEPROCESS):
-!+          #2.- THERMAL BALANCE
-!+          #3.- ...
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        19/11/2016
-!+        V7P2
-!+        INITIAL DEVELOPMENTS
+!+        FROM FRAZIL ICE PROCESSES.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NPOIN      |-->| NUMBER OF NODES IN THE MESH

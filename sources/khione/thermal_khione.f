@@ -9,18 +9,6 @@
 !brief    Module containing all subroutines to deal with the physics
 !+        of thermal exchanges, at a node level.
 !+        To be joined up with THERMAL_WAQTEL.
-!+
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        11/11/2016
-!+        V7P2
-!+        Initial developments
-!
-!history  F. SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Added coefficients for full heat budget
-!+        Added freezing temperature
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -52,20 +40,6 @@
 !***********************************************************************
 !
 !brief
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+   11/11/2016
-!+   V7P2
-!+   Initial implementation
-!
-!history  F. SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P01
-!+        Added coefficients for full heat budget
-!+        Added freezing temperature
-!
-!reference
-!+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DN      |-->| CURRENT TIME
@@ -354,14 +328,6 @@
 !
 !brief
 !
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+   20/06/2018
-!+   V7P2
-!+   Initial implementation
-!
-!reference
-!+
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !! EPK     !-->| SURFACE OR PARCEL ICE POROSITY
 !| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
@@ -498,11 +464,6 @@
 !
 !brief    Same as SOLRAD within EXCHANGE_WITH_ATMOSPHERE (WAQTEL)
 !+        TODO: Combined with SOLAR
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        19/11/2016
-!+        V7P2
-!+        INITIAL DEVELOPMENTS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DN      |-->| CURRENT TIME (THE NUMBER OF DAYS FROM JAN. 1)
@@ -680,11 +641,6 @@
 !***********************************************************************
 !
 !brief    Computes the heat exchange coefficient with the ice cover
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        19/11/2016
-!+        V7P3
-!+        INITIAL DEVELOPMENTS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DH      |-->|

@@ -11,17 +11,6 @@
 !
 !brief    Gives names to tracers added by the ice modelling component
 !
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        11/11/2016
-!+        V7P3
-!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
-!+        Initial developments
-!
-!history  F. SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Fixed name and unit of frazil (conc to volumic fraction)
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NAMETRAC |<--| ARRAY OF NAMES OF TRACERS
 !| NTRAC    |-->| MODIFYING NUMBER OF TRACER IF NECESARY
@@ -100,7 +89,7 @@
 !     UNKNOWN PROCESS
 !
       IF(.NOT.FOUND ) THEN
-        WRITE(LU,*) 'NAMETRAC_KHIONE: UNKNOWN ICE PROCESS'
+        WRITE(LU,*) 'NAMETRAC_KHIONE: NO ACTIVE PROCESSES'
         CALL PLANTE(1)
         STOP
       ENDIF

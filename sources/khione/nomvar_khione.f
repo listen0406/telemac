@@ -15,16 +15,6 @@
 !+                TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
 !+                PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
 !
-!history  S.E.BOURBAN (HRW)
-!+        14/06/2017
-!+        V7P3
-!+   Initial implementation with heat fluxes as an example.
-!
-!history  F.SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+   Added new outputs
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
 !| TEXTE          |<--| SEE ABOVE

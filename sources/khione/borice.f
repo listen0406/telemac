@@ -11,11 +11,6 @@
 !
 !brief    INCLUDE ICE PROCESSES TO THE BOUNDARIES SETTINGS.
 !
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        09/09/2017
-!+        V7P3
-!+        INITIAL DEVELOPMENTS
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME OF THE DATASET
 !| TRA05          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE

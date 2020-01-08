@@ -10,11 +10,6 @@
 !
 !brief    INITIALISES THE PHYSICAL PARAMETERS FOR ICE.
 !
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        09/09/2017
-!+        V7P3
-!+        INITIAL DEVELOPMENTS
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
 !| RECORD         |-->| TIME STEP OF THE DATASET
