@@ -52,9 +52,11 @@
      &    'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
 !
 !       ~~> SALINITY
-        CALL ADDTRACER(NAMETRAC,NTRAC,
-     &    IND_S,.FALSE.,
-     &    'SALINITE        ','SALINITY        ','   ppt          ' )
+        IF(SALINITY) THEN
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      IND_S,.TRUE.,
+     &      'SALINITE        ','SALINITY        ','   ppt          ' )
+        ENDIF
 !
 !       ~~> FRAZIL MULTI-CLASS
         IFRA = 1

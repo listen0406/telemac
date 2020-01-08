@@ -35,12 +35,7 @@
 /----------------------------------------------------------------------
 /  TRACER(S)
 /----------------------------------------------------
-/ => WHILE KHIONE CAN ACTIVATE TEMPERATURE AND FRAZIL,
-/    NAMING THE FIRST TRACER AS TEMPERATURE MAKES SURE
-/    IT IS THE FIRST IN THE LIST
- NUMBER OF TRACERS = 2
- NAMES OF TRACERS = 'TEMPERATURE     oC              ';
-                    'FRAZIL          mg/l            '
+/
  DIFFUSION OF TRACERS                 = NO
  COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
 /
@@ -68,7 +63,7 @@
 /
  CONTINUITY CORRECTION      = YES
 /
-/                              BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
+/ BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
  PRESCRIBED TRACERS VALUES  =     0.0;0.0   ;  5.E-2;0.0
 /
 /----------------------------------------------------------------------

@@ -119,6 +119,7 @@
       THERMAL_BUDGET = MOTLOG(ADRESS(3,1))
       ICOVER_IMPACT = MOTLOG(ADRESS(3,2))
       CLOGGING = MOTLOG(ADRESS(3,3))
+      SALINITY = MOTLOG(ADRESS(3,5))
       NC_FRA = MOTINT(ADRESS(1,22))
 !
 !----------------------------------------------------------------

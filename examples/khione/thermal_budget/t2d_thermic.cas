@@ -32,8 +32,7 @@
 /  TRACER(S)
 /----------------------------------------------------
 /
- NUMBER OF TRACERS = 1
- NAMES OF TRACERS = 'TEMPERATURE      oC             '
+/
  DIFFUSION OF TRACERS                 = NO
  COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
 /

@@ -1130,21 +1130,25 @@
 
       LOGICAL ICIPUT
 !
-!      HEAT EXCHANGES
+!     HEAT EXCHANGES
 
       LOGICAL THERMAL_BUDGET
 !
-!      ICE COVER IMPACT ON HYDRO
+!     ICE COVER IMPACT ON HYDRO
 
       LOGICAL ICOVER_IMPACT
 !
-!      CLOGGING
+!     CLOGGING
 
       LOGICAL CLOGGING
 !
-!      BORDER_ICE
+!     BORDER_ICE
 
       LOGICAL BD_ICE
+!
+!     SALINITY
+
+      LOGICAL SALINITY
 !
 !-----------------------------------------------------------------------
 !
