@@ -245,7 +245,7 @@
 !
 !     ATMOSPHERIC PROPERTY RELATED KEYWORDS (IN METEO_KHIONE)
 !
-      ATMOSEXCH = MOTINT( ADRESS(1,17) )
+      ATMOEXCH  = MOTINT( ADRESS(1,17) )
 !     __________________________________________________________________
 !     VERTICAL DATUM
       WINDZ     = MOTREA( ADRESS(2,22) )

@@ -17,7 +17,8 @@
       IMPLICIT NONE
 !
       PRIVATE
-      PUBLIC :: THERMAL_FLUXES,FRAZIL_HEAT_COEF,ICOVER_GROWTH
+      PUBLIC :: THERMAL_FLUXES,FRAZIL_HEAT_COEF,ICOVER_GROWTH,LEAP,
+     &          DAYNUM
 !
 !=======================================================================
 !
@@ -59,8 +60,7 @@
       USE DECLARATIONS_KHIONE,      ONLY: LH_ICE,CP_ICE,
      &  LIN_WATAIR,CST_WATAIR,LIN_ICEAIR,CST_ICEAIR,
      &  COEF_PHIB, COEF_PHIE, COEF_PHIH, COEF_PHIP, SGMA,
-     &  CP_EAU, ATMOSEXCH
-      USE EXCHANGE_WITH_ATMOSPHERE, ONLY: LEAP,DAYNUM
+     &  CP_EAU, ATMOEXCH
       USE METEO_KHIONE,             ONLY: WINDZ
 !
       IMPLICIT NONE
@@ -173,7 +173,7 @@
 !
 !     LINEAR HEAT TRANSFER FOR AIR-WATER INTERFACE ONLY
 !
-      IF( ATMOSEXCH.EQ.3 ) THEN
+      IF( ATMOEXCH.EQ.3 ) THEN
         IF(CICE.EQ.1) THEN  ! ICE
           PHIH = - CST_ICEAIR - ( TAIR-TFRZ )*LIN_ICEAIR
         ELSE              ! OPEN WATER
@@ -185,7 +185,7 @@
 !
 !     FULL BUDGET FOR AIR-WATER INTERFACE
 !
-      ELSEIF( ATMOSEXCH.EQ.4 ) THEN
+      ELSEIF( ATMOEXCH.EQ.4 ) THEN
 !       FBH 2016-11
         TAK = TAIR + 273.16  ! TAK = AIR TEMPERATURE
         TSK = TWAT + 273.16  ! TSK = WATER TEMP
@@ -336,7 +336,6 @@
       USE DECLARATIONS_KHIONE,      ONLY: RHO_ICE,
      &  LH_ICE, SURF_EF, TC_S,TC_BI,
      &  LIN_ICEAIR
-      USE EXCHANGE_WITH_ATMOSPHERE, ONLY: LEAP,DAYNUM
 !
       IMPLICIT NONE
 !
@@ -688,6 +687,116 @@
 !
       END FUNCTION FRAZIL_HEAT_COEF
 !
+!                        *********************
+                         INTEGER FUNCTION LEAP
+!                        *********************
+!
+     &(IYEAR)
+!
+!***********************************************************************
+! TELEMAC-3D V6P2                             27/06/2012
+!***********************************************************************
+!
+!brief    DETERMINES WHETHER IYEAR IS A LEAP YEAR
+!+        DESCRIPTION - RETURNS 1 IF IYEAR IS A LEAP YEAR, 0 OTHERWISE
+!+
+!
+!history  C. GUILBAUD (SOGREAH)
+!+        JUNE 2001
+!+        V6P0?
+!+
+!
+!history  C.-T. PHAM (EDF-LNHE)
+!+        27/06/2012
+!+        V6P2
+!+   Introduction into EXCHANGE_WITH_ATMOSPHERE module + INTENT
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IYEAR          |-->| INDEX OF YEAR
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: IYEAR
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      IF( MOD(IYEAR,4).EQ.0.AND.
+     &   (MOD(IYEAR,100).NE.0.OR.MOD(IYEAR,400).EQ.0)) THEN
+        LEAP = 1
+      ELSE
+        LEAP = 0
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END FUNCTION LEAP
+
+!                   ********************************
+                    DOUBLE PRECISION FUNCTION DAYNUM
+!                   ********************************
+!
+     &(IYEAR,IMONTH,IDAY,IHOUR,IMIN,ISEC)
+!
+!***********************************************************************
+! TELEMAC-3D V6P2                             27/06/2012
+!***********************************************************************
+!
+!brief    RETURNS DAY NUMBER OF THE YEAR (FRACTIONAL)
+!+
+!
+!history  C. GUILBAUD (SOGREAH)
+!+        JUNE 2001
+!+        V6P0?
+!+
+!
+!history  C.-T. PHAM (EDF-LNHE)
+!+        27/06/2012
+!+        V6P2
+!+   Introduction into EXCHANGE_WITH_ATMOSPHERE module
+!+   Change for type of result (double precision, not integer)
+!+   + REAL conversion + addition of seconds ISEC
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IDAY           |-->| INDEX OF DAY
+!| IHOUR          |-->| INDEX OF HOUR
+!| IMIN           |-->| INDEX OF MINUTE
+!| IMONTH         |-->| INDEX OF MONTH
+!| ISEC           |-->| INDEX OF SECOND
+!| IYEAR          |-->| INDEX OF YEAR
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: IYEAR,IMONTH,IDAY,IHOUR,IMIN,ISEC
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!
+!     INTEGER  LEAP
+!     EXTERNAL LEAP
+!
+      INTEGER MONTH(12)
+      PARAMETER ( MONTH=(/0,31,59,90,120,151,181,212,243,273,304,334/) )
+!
+!-----------------------------------------------------------------------
+!
+      DAYNUM = REAL(MONTH(IMONTH)+IDAY)
+     &       + REAL(IHOUR)/24.D0+REAL(IMIN)/1440.D0+REAL(ISEC)/86400.D0
+      IF(IMONTH.GT.2) DAYNUM = DAYNUM + REAL(LEAP(IYEAR))
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END FUNCTION DAYNUM
+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       END MODULE THERMAL_KHIONE

@@ -27,6 +27,7 @@
 /  INITIAL CONDITIONS
 /----------------------------------------------------
 /
+WATER DENSITY = 1000.
 / COMPUTATION CONTINUED           = NO
 / INITIAL CONDITIONS              = PARTICULAR
 /

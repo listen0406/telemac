@@ -23,11 +23,11 @@
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'B,U,V,H,S,T*'
 /
- GRAPHIC PRINTOUT PERIOD          = 100
- LISTING PRINTOUT PERIOD          = 100
+ GRAPHIC PRINTOUT PERIOD          = 600
+ LISTING PRINTOUT PERIOD          = 600
  MASS-BALANCE                     = YES
  TIME STEP                        = 1.
- NUMBER OF TIME STEPS             = 100
+ NUMBER OF TIME STEPS             = 1800
  INFORMATION ABOUT SOLVER         = YES
 /
 /----------------------------------------------------------------------
@@ -119,6 +119,7 @@
 /
  COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_border-ice.cas'
+ AIR PRESSURE = YES
 /
 /----------------------------------------------------------------------
 /
