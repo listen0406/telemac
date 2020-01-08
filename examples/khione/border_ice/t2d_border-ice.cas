@@ -27,7 +27,7 @@
  LISTING PRINTOUT PERIOD          = 100
  MASS-BALANCE                     = YES
  TIME STEP                        = 1.
- NUMBER OF TIME STEPS             = 1800 /7200
+ NUMBER OF TIME STEPS             = 100
  INFORMATION ABOUT SOLVER         = YES
 /
 /----------------------------------------------------------------------
@@ -117,11 +117,7 @@
 /   YOU NEED WAQTEL TO INITIATE SOME OF THE WATER PROPERTIES
 /   BUT YOU DO NOT NEED ANY OF ITS WAQTEL PROCESSES
 /
- COUPLING WITH          = 'WAQTEL;KHIONE'
-/
- WAQTEL STEERING FILE   = 'waq_border-ice.cas'
- WATER QUALITY PROCESS  = 1
-/
+ COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_border-ice.cas'
 /
 /----------------------------------------------------------------------
