@@ -85,6 +85,18 @@
 !
         FOUND = .TRUE.
 !
+!       ~~> TEMPERATURE
+        CALL ADDTRACER(NAMETRAC,NTRAC,
+     &    IND_T,.TRUE.,
+     &    'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
+!
+!       ~~> SALINITY
+        IF(SALINITY) THEN
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      IND_S,.TRUE.,
+     &      'SALINITE        ','SALINITY        ','   ppt          ' )
+        ENDIF
+!
       ENDIF
 !
 !-----------------------------------------------------------------------

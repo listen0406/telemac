@@ -166,10 +166,10 @@
           FU%R(I) = FU%R(I) - 0.5D0 * T1%R(I)*SP_EAU*U%R(I) / T3%R(I)
           FV%R(I) = FV%R(I) - 0.5D0 * T1%R(I)*SP_EAU*V%R(I) / T3%R(I)
 !
-! ~~>     LOCAL STATIC PRESSURE INCREASE DUE TO ICE THICKNESS
-          IF( H%R(I).GT.EPS ) THEN
-            PATMOS%R(I) = PATMOS%R(I) + GRAV * RHO_ICE * T2%R(I)
-          ENDIF
+! ~~>     LOCAL STATIC PRESSURE INCREASE DUE TO ICE THICKNESS (TODO)
+!          IF( H%R(I).GT.EPS ) THEN
+!            PATMOS%R(I) = PATMOS%R(I) + GRAV * RHO_ICE * T2%R(I)
+!          ENDIF
         ENDDO
 !
 ! ~~>   SEEPAGE (TODO)
