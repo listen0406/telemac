@@ -46,9 +46,9 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_seq:T2DRES',
                             'f2d_border-ice.slf',
                             eps=[1.E-3])
-        self.check_epsilons('vnv_seq:ICERES',
-                            'fce_border-ice.slf',
-                            eps=[1.E-3])
+#        self.check_epsilons('vnv_seq:ICERES',
+#                            'fce_border-ice.slf',
+#                            eps=[1.E-3])
 
 #        # Comparison with the last time frame of the reference file.
 #        self.check_epsilons('vnv_par:T2DRES',
