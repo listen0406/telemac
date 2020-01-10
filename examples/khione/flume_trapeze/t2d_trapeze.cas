@@ -110,10 +110,6 @@
 /  THERMIC PROCESS
 /----------------------------------------------------
 /
-/ NOTE:
-/   YOU NEED WAQTEL TO INITIATE SOME OF THE WATER PROPERTIES
-/   BUT YOU DO NOT NEED ANY OF ITS WAQTEL PROCESSES
-/
  COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_trapeze.cas'
 /

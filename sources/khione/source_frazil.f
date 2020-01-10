@@ -33,12 +33,14 @@
      &                SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,
      &                THIFEM,THIFEMS,THIFEMF,HUN,
-     &                TMELT,SURF_EF,TCR,BCH,CP_EAU,RO0
-      USE METEO_KHIONE,        ONLY : SYNC_METEO,
-     &                            WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
-      USE THERMAL_KHIONE,      ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
-     &                                FRAZIL_HEAT_COEF
-      USE FREEZEUP_KHIONE,     ONLY : SUPER_COOLING,MELTING_POINT
+     &                TMELT,SURF_EF,TCR,BCH,CP_EAU,RO0,
+     &                RHO_ICE,LH_ICE
+      USE METEO_KHIONE, ONLY : SYNC_METEO,
+     &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
+      USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
+     &                           FRAZIL_HEAT_COEF
+      USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
+     &                            EROSION_DEPOSITION
 !
       IMPLICIT NONE
 !
@@ -58,11 +60,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                     :: I,IT,J
+      INTEGER                     :: I,IT,J,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
-      DOUBLE PRECISION            :: VMAG,WMAG, SRCT,SRCF
-      DOUBLE PRECISION            :: B2,B3, FHC,HIN
+      DOUBLE PRECISION            :: VMAG,WMAG
+      DOUBLE PRECISION            :: SRCT,SRCF,SRCF_CK
+      DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCF
+      DOUBLE PRECISION            :: B2,B3,FHC,HIN
 !
       INTRINSIC MAX
 !
@@ -112,7 +116,9 @@
 ! ~~>       FLOW SPEED EFFECTS ON ICE
             VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
 !
+!           ~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       ATMOSPHERIC HEAT FLUXES
+!           ~~~~~~~~~~~~~~~~~~~~~~~
             CALL THERMAL_FLUXES( TAIR%R(I),TN%ADR(IND_T)%P%R(I),
      &        TMELT%R(I), SRCT,
      &        TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,PLUIE%R(I),
@@ -126,26 +132,58 @@
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
             ENDIF
 !
-! ~~>       SUPERCOOLING AND FRAZIL ICE GROWTH
-!           TODO: ADAPT SUPERCOOLING TO MULTI-CLASS FRAZIL ICE
-            DO J=IND_FRA,IND_FRA+NC_FRA-1
-              CALL SUPER_COOLING(
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       SUPER COOLING AND FRAZIL ICE GROWTH
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            SRCF = 0.D0
+            SUM_SRCF = 0.D0
+            SUM_FRZL = 0.D0
+!
+! ~~>       LOOP ON ALL CLASS OF FRAZIL CRISTALS
+            DO K=1,NC_FRA
+              J = IND_FRA+K-1
+!             COMPUTE THERMAL GROWTH OF FRAZIL CLASS K
+              CALL THERMAL_GROWTH(
      &          TN%ADR(IND_T)%P%R(I),TN%ADR(J)%P%R(I),
-     &          TMELT%R(I),SRCT,SRCF,
+     &          TN%ADR(MIN(J,IND_FRA+NC_FRA-1))%P%R(I),
+     &          TMELT%R(I),DT,K,NC_FRA,SRCF,SRCF_CK)
+!             SOURCE TERM FOR FRAZIL CONC. K
+              TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF_CK
+!             SUMMING SRCF AND FRAZIL CONC.
+              SUM_SRCF = SUM_SRCF + SRCF
+              SUM_FRZL = SUM_FRZL + TN%ADR(J)%P%R(I)
+            ENDDO
+!
+! ~~>       SOURCE TERM FOR TEMPERATURE (DUE TO FRAZIL GROWTH/DECAY)
+            SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
+     &        + SUM_SRCF*(TMELT%R(I)-TN%ADR(IND_T)%P%R(I))/(1-SUM_FRZL)
+            TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
+!
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       BUOYANCY VELOCITY OF FRAZIL GRANULES
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!           TODO
+!           VBB%R(I) = ...
+!
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       FRAZIL ICE SINK/SOURCE TERM DUE TO MASS EXCHANGES
+!           (DEPOSITION/EROSION) WITH ICE COVER
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            DO J=IND_FRA,IND_FRA+NC_FRA-1
+              CALL EROSION_DEPOSITION(
+     &          TN%ADR(J)%P%R(I),SRCF,
      &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
      &          VBB%R(I),THIFEMF%R(I),HUN%R(I),
-     &          CONSTSS,ANFEM%R(I),DT,VMAG,HPROP%R(I),.FALSE.)
-!     &          ANFEM%R(I), DT,VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
-!
+     &          CONSTSS,ANFEM%R(I),VMAG,HPROP%R(I),.FALSE.)
+!     &          ANFEM%R(I), VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
+
 ! ~~>         SOURCE TERM FOR FRAZIL ICE
               TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF
             ENDDO
-
-! ~~>       SOURCE TERM FOR TEMPERATURE
-!           TODO: ADAPT THE SOURCE TERM IN CASE OF MULTI-CLASS FRAZIL ICE
-            TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
 !
-! ~~>       SOURCE TERM FOR EXCHANGES WITH THE ICE COVER
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF( ICETYPE%I(I).GT.2 ) THEN
               FHC = 0.D0
               IF( TN%ADR(IND_T)%P%R(I).GT.0.D0 ) THEN
@@ -161,20 +199,20 @@
 !
 !             COMPUTING TOTAL ICE THICKNESS
               THIFEM%R(I) = THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I)
-!
             ENDIF
 !
 ! ~~>       COMPLETE MELT DOWN
             IF( (THIFEMS%R(I)+THIFEMF%R(I)).LE.0.D0 .AND.
      &           ANFEM%R(I).LE.0.D0 ) THEN
               IT = ICETYPE%I(I)
-!
               IF( INT(IT/3)*3 .EQ. IT ) ICETYPE%I(I) = ICETYPE%I(I) / 3
               IF( INT(IT/5)*5 .EQ. IT ) ICETYPE%I(I) = ICETYPE%I(I) / 5
               IF( INT(IT/7)*7 .EQ. IT ) ICETYPE%I(I) = ICETYPE%I(I) / 7
-!
             ENDIF
 !
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       THERMAL EXCHANGES BETWEEN WATER AND ICE COVER
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       TODO: HEAT FLUXES BETWEEN WATER AND ICE
 !!            IF( ANFEM%R(I).GT.0.5D0 ) THEN
 !             CONSIDER ICE EFFECTS
@@ -202,8 +240,6 @@
 !
             SUMPH%R(I) = 0.D0
 !
-! ~~>       SUPERCOOLING AND ICE GROWTH
-
           ENDIF
 !
         ENDDO

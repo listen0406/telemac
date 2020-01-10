@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe khione gaia telemac2d gretel partel telemac3d artemis api
+liborder: special damocles hermes parallel bief nestor ad tomawac sisyphe khione gaia waqtel telemac2d gretel partel telemac3d artemis api
 name: api
 
 [ad]
@@ -1612,7 +1612,6 @@ files: declarations_waqtel.f
   t3d_aed2.F90
   nametrac_waqtel.F
   yasmi_waq.f
-  exchange_with_atmosphere.f
   algae_death.f
   algae_growth.f
   nuteff.f
@@ -1627,6 +1626,7 @@ files: declarations_waqtel.f
   calcs2d_micropol.f
   calcs2d_o2.f
   calcs2d_thermic.f
+  exchange_with_atmosphere.f
   calcs3d_aed2.F
   calcs3d_biomass.f
   calcs3d_eutro.f

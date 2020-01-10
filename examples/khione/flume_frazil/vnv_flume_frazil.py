@@ -44,18 +44,18 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         # thermal model with fazil ice growth and salinity (serial)
-#        self.add_study('vnv_4',
-#                       'telemac2d',
-#                       't2d_frazil_sal.cas')
-#
-#        # thermal model with fazil ice growth and salinity (parallel)
-#        cas = TelemacCas('t2d_frazil_sal.cas', get_dico('telemac2d'))
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('vnv_5',
-#                       'telemac2d',
-#                       't2d_frazil_sal_par.cas',
-#                       cas=cas)
-#        del cas
+        self.add_study('vnv_4',
+                       'telemac2d',
+                       't2d_frazil_sal.cas')
+
+        # thermal model with fazil ice growth and salinity (parallel)
+        cas = TelemacCas('t2d_frazil_sal.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_5',
+                       'telemac2d',
+                       't2d_frazil_sal_par.cas',
+                       cas=cas)
+        del cas
 
 
     def _check_results(self):
@@ -77,20 +77,20 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_3:T2DRES',
                             eps=[1.])
 
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_4:T2DRES',
-#                            'f2d_longflume_sal.slf',
-#                            eps=[1.E-3])
-#
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_5:T2DRES',
-#                            'f2d_longflume_sal.slf',
-#                            eps=[1.E-3])
-#
-#        # Comparison between serial and parallel run.
-#        self.check_epsilons('vnv_4:T2DRES',
-#                            'vnv_5:T2DRES',
-#                            eps=[1.])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:T2DRES',
+                            'f2d_longflume_sal.slf',
+                            eps=[1.E-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'f2d_longflume_sal.slf',
+                            eps=[1.E-3])
+
+        # Comparison between serial and parallel run.
+        self.check_epsilons('vnv_4:T2DRES',
+                            'vnv_5:T2DRES',
+                            eps=[1.])
 
 
     def _post(self):

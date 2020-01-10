@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
-liborder: special damocles parallel hermes bief nestor waqtel ad tomawac telemac2d sisyphe gaia telemac3d
+liborder: special damocles parallel hermes bief nestor khione waqtel ad tomawac telemac2d sisyphe gaia telemac3d
 name: telemac3d
 
 [ad]
@@ -694,6 +694,10 @@ files: interface_hermes.f
   get_bnd_value.f
   ecri2.f
   lit.F
+
+[khione]
+path: <root>|sources|khione
+files: declarations_khione.f
 
 [nestor]
 path: <root>|sources|nestor

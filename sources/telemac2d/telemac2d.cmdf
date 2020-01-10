@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac2d
 module: telemac2d
-liborder: special damocles hermes parallel bief waqtel nestor ad stbtel tomawac sisyphe khione gaia telemac2d
+liborder: special damocles hermes parallel bief nestor ad stbtel waqtel tomawac sisyphe khione gaia telemac2d
 name: telemac2d
 
 [ad]
@@ -1339,7 +1339,6 @@ files: declarations_tomawac.f
 path: <root>|sources|waqtel
 files: declarations_waqtel.f
   interface_waqtel.f
-  exchange_with_atmosphere.f
   algae_death.f
   algae_growth.f
   nuteff.f
@@ -1354,6 +1353,7 @@ files: declarations_waqtel.f
   calcs2d_micropol.f
   calcs2d_o2.f
   calcs2d_thermic.f
+  exchange_with_atmosphere.f
   fv_aed2_csv_reader.F90
   fv_zones.F90
   t3d_aed2.F90

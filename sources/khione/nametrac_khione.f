@@ -12,8 +12,8 @@
 !brief    Add tracers needed for the modelling of frazil ice
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMETRAC |<--| ARRAY OF NAMES OF TRACERS
-!| NTRAC    |-->| MODIFYING NUMBER OF TRACER IF NECESARY
+!| NAMETRAC |<->| ARRAY OF NAMES OF TRACERS
+!| NTRAC    |<->| MODIFYING NUMBER OF TRACER IF NECESARY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -25,14 +25,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER            :: IFRA,I,K
-      CHARACTER(LEN=2)   :: CHAR2
-!
       INTEGER          , INTENT(INOUT)::  NTRAC
       CHARACTER(LEN=32), INTENT(INOUT)::  NAMETRAC(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER            :: IFRA,I,K
+      CHARACTER(LEN=2)   :: CHAR2
       LOGICAL :: FOUND
 !
 !-----------------------------------------------------------------------
@@ -43,24 +42,33 @@
 !
 !     ADDING TRACERS WHEN RELEVANT
 !
-      IF( ( THERMAL_BUDGET ).OR. ( CLOGGING ) ) THEN
+!     THERMAL BUDGET
+      IF( (THERMAL_BUDGET) .OR. (CLOGGING) ) THEN
         FOUND = .TRUE.
 !
-!       ~~> TEMPERATURE
+!   ~~> TEMPERATURE
         CALL ADDTRACER(NAMETRAC,NTRAC,
      &    IND_T,.TRUE.,
-     &    'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
+     &    'TEMPERATURE     ',
+     &    'TEMPERATURE     ',
+     &    '   oC           ')
 !
-!       ~~> SALINITY
+!   ~~> SALINITY
         IF(SALINITY) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_S,.TRUE.,
-     &      'SALINITE        ','SALINITY        ','   ppt          ' )
+     &      'SALINITE        ',
+     &      'SALINITY        ',
+     &      '   ppt          ' )
         ENDIF
 !
-!       ~~> FRAZIL MULTI-CLASS
+!   ~~> FRAZIL MULTI-CLASS
         IFRA = 1
         IF(NC_FRA.GT.1) THEN
+!
+          WRITE(LU,*) 'MULTI-CLASS IS NOT VALIDATED YET',
+     &                'USE IT AT YOUR OWN RISK'
+!
           IND_FRA = NTRAC+1
           DO I=1,NC_FRA
             WRITE(CHAR2,'(I2)') IFRA
@@ -71,7 +79,7 @@
      &        'VOLUME FRACTION ')
           ENDDO
 
-!       ~~> FRAZIL MONO-CLASS
+!   ~~> FRAZIL MONO-CLASS
         ELSE
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_FRA,.TRUE.,
@@ -80,21 +88,25 @@
      &      'VOLUME FRACTION ')
         ENDIF
 !
-!     3.: STATIC ICE COVER
-      ELSEIF( ICOVER_IMPACT ) THEN
+!     STATIC ICE COVER
+      ELSEIF( (ICOVER_IMPACT) .OR. (BD_ICE) ) THEN
 !
         FOUND = .TRUE.
 !
-!       ~~> TEMPERATURE
+!   ~~> TEMPERATURE
         CALL ADDTRACER(NAMETRAC,NTRAC,
      &    IND_T,.TRUE.,
-     &    'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
+     &    'TEMPERATURE     ',
+     &    'TEMPERATURE     ',
+     &    '   oC           ')
 !
-!       ~~> SALINITY
+!   ~~> SALINITY
         IF(SALINITY) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_S,.TRUE.,
-     &      'SALINITE        ','SALINITY        ','   ppt          ' )
+     &      'SALINITE        ',
+     &      'SALINITY        ',
+     &      '   ppt          ' )
         ENDIF
 !
       ENDIF

@@ -17,114 +17,231 @@
       IMPLICIT NONE
 !
       PRIVATE
-      PUBLIC :: SUPER_COOLING,CLOGGED_ON_BAR,MELTING_POINT
+      PUBLIC :: THERMAL_GROWTH,MELTING_POINT,
+     &          EROSION_DEPOSITION,CLOGGED_ON_BAR
 !
 !=======================================================================
-!
-!       1) THERMAL FLUXES
 !
       CONTAINS
 !
 !=======================================================================
 !
-!                    ************************
-                     SUBROUTINE SUPER_COOLING
-!                    ************************
+!                    *************************
+                     SUBROUTINE THERMAL_GROWTH
+!                    *************************
 !
-     &  ( TWAT,FRZL,TFRZ,SRCT,SRCF,THETA0,THETA1,BETA1,VBB,THIFEMF,HUN,
-     &    CONSTSS,ANFEM,DT,VMAG,DEPTH,ISBAR )
+     &  ( TWAT,FRZL,FRZL_KP1,TFRZ,DT,K,NK,SRCF,SRCF_CK )
 !
 !***********************************************************************
-! BIEF   V7P2
+! KHIONE   V7P2
 !***********************************************************************
 !
-!brief    Super cooling process and frazil production.
+!brief    Source term for frazil cristals thermal growth/decay
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TWAT    |-->| WATER TEMPERATURE
-!| FRZL    |-->| FRAZIL CONCENTRATION
-!| SRCT    |<->| EXPLCIIT SOURCE OF TEMPERATURE
-!| SRCF    |<->| EXPLICIT SOURCE OF FRAZIL
-!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
+!| FRZL    |-->| FRAZIL CONCENTRATION OF CLASS K
+!| FRZL_KP1|-->| FRAZIL CONCENTRATION OF CLASS K+1
+!| TFRZ    |-->| FREEZING TEMPERATURE
 !| DT      |-->| TIME STEP
-!| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
-!| DEPTH   |-->| WATER DEPTH
-!| ISBAR   |-->| WHETHER OR NOT ICE SETTLES AT THE SURFACE OR ON A BAR
+!| K       |-->| CLASS OF INTEREST
+!| NK      |-->| NUMBER OF CLASS
+!| SRCF    |<->| FRAZIL CONC. PASSING FROM CLASS K TO CLASS K+1
+!| SRCF_CK |<->| EXPLICIT SOURCE OF FRAZIL FOR CLASS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_KHIONE, ONLY : RF,DE,RHO_ICE,LH_ICE,
-     &  AF,TC_WT,SURF_EF,NUSS,CV0
+      USE DECLARATIONS_KHIONE, ONLY : DE,RHO_ICE,LH_ICE,TC_WT,CV0,
+     &  AK_FRZL,VK_FRZL,NUSST
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)     :: TWAT,FRZL,TFRZ,CONSTSS,ANFEM
-      DOUBLE PRECISION, INTENT(IN)     :: THETA0,THETA1,BETA1
-      DOUBLE PRECISION,INTENT(INOUT)   :: SRCT,SRCF
-      DOUBLE PRECISION, INTENT(IN)     :: DT,VMAG,DEPTH,VBB,THIFEMF,HUN
-      LOGICAL, INTENT(IN)              :: ISBAR
+      INTEGER, INTENT(IN)              :: K,NK
+      DOUBLE PRECISION, INTENT(IN)     :: TWAT,FRZL,FRZL_KP1,TFRZ,DT
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCF,SRCF_CK
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION PI,AF0,VF0,VNF,QF,DELVF,HE,PV,DF
-!     &  ,PT,VEXP,SPECW,VF0,AF0,CVI,CVMAX,QVPV
+      DOUBLE PRECISION NF,QF,SRCF0,DVK1,DVK0
 !
 !-----------------------------------------------------------------------
 !
-!     FRAZIL CRYSTAL SIZES
-      DF = 2.D0*RF(1)
-      PI = 4.D0*ATAN(1.D0)
-      VF0 = DF**2*PI*DE/4.0    ! VOLUME OF A SINGLE FRAZIL CRYSTAL
-      AF0 = PI*DF*DE           ! SURFACE OF CRISTAL SIDES (A-AXIS GROWTH)
+! ~~> SAVING SOURCE TERM OF THE CLASS K-1
+      SRCF0 = SRCF
 !
-      IF( FRZL.GT.CV0 ) THEN
-        VNF = FRZL/VF0
-      ELSE
-        VNF = CV0/VF0
-      ENDIF
-      VNF = MAX( VNF, 1.D0 )   ! IF( VNF.LT.1.D0 ) VNF = 1.D0
+! ~~> COMPUTING NUMBER OF PARTICLES PER UNIT VOLUME
+      NF = MAX(CV0, FRZL)
+      NF = MAX(NF/VK_FRZL(K), 1.D0)
 !
+! ~~> COMPUTING THERMAL GROWTH / DECAY
       IF( TWAT.LT.TFRZ ) THEN
-        QF = NUSS*TC_WT/DE * ( TFRZ-TWAT ) * AF0*VNF
-        DELVF = QF/RHO_ICE/LH_ICE ! THERMAL GROWTH OF FRAZIL
+        QF = NUSST(K)*TC_WT/DE*( TFRZ-TWAT )*AK_FRZL(K)*NF
+        SRCF = QF/RHO_ICE/LH_ICE
       ELSE
-        IF( FRZL.LE.CV0 ) THEN  ! CHANGE TO FRZL.LE.CV0, TW WILL CHANGE
-          QF = 0.0              ! TW >= 0 AND CV <= CV0, QF = 0
-          DELVF = 0.0           ! TEMPERAURE CHANGED IN FE CALCS
-        ELSEIF (FRZL.GT.CV0 .AND. TWAT.NE.0.0) THEN
-          QF = NUSS*TC_WT/DE*( TFRZ-TWAT )*AF0*VNF
-          DELVF = QF/RHO_ICE/LH_ICE  ! DECAY OF FRAZIL CONCENTRATION
-          IF( DELVF.LT.(-FRZL/DT) ) THEN
-            DELVF = -FRZL/DT  ! MAX AMOUNT OF DECAY IS AVAILABLE FRAZIL
-            QF = DELVF*RHO_ICE*LH_ICE
-          ENDIF
+        IF( FRZL.LE.CV0 ) THEN
+          SRCF = 0.0
+        ELSEIF (FRZL.GT.CV0 .AND. TWAT.NE.TFRZ) THEN
+          QF = NUSST(K)*TC_WT/DE*(TFRZ-TWAT)*AK_FRZL(K)*NF
+          SRCF = QF/RHO_ICE/LH_ICE
         ELSE
-          QF = 0.0
-          DELVF = 0.0
+          SRCF = 0.0
         ENDIF
       ENDIF
 !
-!     SOURCE TERM FOR WATER TEMPERATURE
-      SRCT = CONSTSS*QF/( 1-FRZL ) +
-     &  QF/RHO_ICE/LH_ICE*( TFRZ-TWAT )/( 1-FRZL )
+! ~~> COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
+      IF(NK.EQ.1) THEN
+!       MAXIMAL DECAY = -FRZL/DT
+        SRCF_CK = MAX(-FRZL/DT, SRCF)
 !
-!     SOURCE TERM FOR FRAZIL CONCENTRATION
-      IF( ISBAR ) THEN
-!       NODES ON THE BAR: NO DEPOSITION ON THE WATER SURFACE
-        PV = ( AF*VMAG )/DEPTH * FRZL
+! ~~> COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
       ELSE
-        PV = ( (THETA0*VBB*(1-ANFEM) ) +
-     &    ( THETA1*VBB*ANFEM) )/DEPTH * FRZL
-      ENDIF
+!       DIFFERENTIAL VOLUMES BETWEEN CLASSES
+        DVK0 = VK_FRZL(K) - VK_FRZL(MAX(K-1, 1))
+        DVK1 = VK_FRZL(MIN(K+1,NK)) - VK_FRZL(K)
 !
-      HE = ( 1.D0-SURF_EF ) * ( THIFEMF + HUN )
-      SRCF = ( DELVF + ( (BETA1*HE*ANFEM)/ DEPTH ) - PV )
+!       MAXIMAL MASS EXCHANGES BETWEEN CLASSES
+        IF(TWAT.LT.TFRZ) THEN
+          IF(VK_FRZL(K)*SRCF/DVK1.GE.FRZL/DT) THEN
+            SRCF = DVK1*FRZL/(DT*VK_FRZL(K))
+          ENDIF
+        ELSEIF(TWAT.GT.TFRZ) THEN
+          IF(VK_FRZL(K+1)*SRCF/DVK1.GE.FRZL_KP1/DT
+     &      .AND.K.NE.NK) THEN
+            SRCF = DVK1*FRZL_KP1/(DT*VK_FRZL(K+1))
+          ENDIF
+        ENDIF
+!
+!       SOURCE TERM FOR CLASS K 
+!       -> RECIEVE FROM LOWER CLASS K-1 
+!       -> SEND TO HIGHER CLASS K+1
+        IF(K.EQ.1) THEN
+!         SMALLEST CRISTAL: DOESN'T RECEIVE FROM LOWER CLASS
+          SRCF_CK = -VK_FRZL(K)*SRCF/DVK1
+        ELSEIF(K.EQ.NK) THEN
+!         BIGGEST CRISTAL: DOESN'T SEND TO HIGHER CLASS
+          SRCF_CK = VK_FRZL(K)*SRCF0/DVK0
+        ELSE
+!         MEDIUM CRISTAL
+          SRCF_CK = VK_FRZL(K)*(SRCF0/DVK0-SRCF/DVK1)
+        ENDIF
+      ENDIF
 !
       RETURN
 !
 !-----------------------------------------------------------------------
 !
-      END SUBROUTINE SUPER_COOLING
+      END SUBROUTINE THERMAL_GROWTH
+!
+!=======================================================================
+!
+!              ***************************************
+               DOUBLE PRECISION FUNCTION MELTING_POINT
+!              ***************************************
+!
+     &  ( SAL )
+!
+!***********************************************************************
+! KHIONE   V7P2
+!***********************************************************************
+!
+!brief    Computes the melting point as a function of salinity
+!
+!reference:
+!+   Millero, F.J. “Freezing point of seawater”. In “Eighth Report of
+!+     the Joint Panel on Oceanographic Tables and Standards”,
+!+     UNESCO Tech. Pap. Mar. Sci. No.28, Annex 6. UNESCO, Paris, 1978
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| SAL   |-->| SALINITY CONCENTRATION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION, INTENT(IN)     :: SAL
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!
+      MELTING_POINT =
+     &  -0.0575*SAL + 0.001710523*( SAL**1.5D0 )
+     &  -0.0002154996*( SAL**2 )
+!    &  -0.00753 * PRESSURE BELOW SURFACE
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END FUNCTION MELTING_POINT
+!
+!=======================================================================
+!
+!                   *****************************
+                    SUBROUTINE EROSION_DEPOSITION
+!                   *****************************
+!
+     &  ( FRZL,SRCF,THETA0,THETA1,BETA1,VBB,THIFEMF,HUN,
+     &    CONSTSS,ANFEM,VMAG,DEPTH,ISBAR )
+!
+!***********************************************************************
+! KHIONE   V7P2
+!***********************************************************************
+!
+!brief    Computes frazil ice sink/source term due to deposition/erosion
+!         under the ice cover
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FRZL    |-->| FRAZIL CONCENTRATION
+!| SRCF    |<->| EXPLICIT SOURCE OF FRAZIL
+!| THETA0  |-->|
+!| THETA1  |-->|
+!| BETA1   |-->|
+!| VBB     |-->| BUOYANCY VELOCITY OF FRAZIL GRANULES
+!| THIFEMF |-->|
+!| HUN     |-->|
+!| CONSTSS |-->| 1/RHO_WATER*CP_WATER
+!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
+!| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
+!| DEPTH   |-->| WATER DEPTH
+!| ISBAR   |-->| WHETHER OR NOT ICE SETTLES AT THE SURFACE OR ON A BAR
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE DECLARATIONS_KHIONE, ONLY : AF,SURF_EF
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION, INTENT(IN)     :: FRZL,CONSTSS,ANFEM
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCF
+      DOUBLE PRECISION, INTENT(IN)     :: THETA0,THETA1,BETA1
+      DOUBLE PRECISION, INTENT(IN)     :: VMAG,DEPTH,VBB,THIFEMF,HUN
+      LOGICAL, INTENT(IN)              :: ISBAR
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION DELVF,HE,PV
+!
+!-----------------------------------------------------------------------
+!
+!     NODES ON THE BAR: NO DEPOSITION ON THE WATER SURFACE
+      IF( ISBAR ) THEN
+        PV = ( AF*VMAG )/DEPTH * FRZL
+!     NO BAR: DEPOSITION ON WATER SURFACE
+      ELSE
+        PV = ( (THETA0*VBB*(1-ANFEM) ) +
+     &    ( THETA1*VBB*ANFEM) )/DEPTH * FRZL
+      ENDIF
+!
+!     EROSION / DEPOSITION SOURCE TERM
+      HE = ( 1.D0-SURF_EF ) * ( THIFEMF + HUN )
+      SRCF = (BETA1*HE*ANFEM)/DEPTH - PV
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END SUBROUTINE EROSION_DEPOSITION
 !
 !=======================================================================
 !
@@ -135,7 +252,7 @@
      &  ( RFR0,RFR1,DB,BAR,NBAR,ANG1,FM1,FMT )
 !
 !***********************************************************************
-! BIEF   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Computes the accumulated mass on vertical and/or
@@ -194,48 +311,5 @@
       END SUBROUTINE CLOGGED_ON_BAR
 !
 !=======================================================================
-!
-!     ***************************************
-      DOUBLE PRECISION FUNCTION MELTING_POINT
-!     ***************************************
-!
-     &  ( SAL )
-!
-!***********************************************************************
-! BIEF   V7P2
-!***********************************************************************
-!
-!brief    Computes the melting point as a function of salinity
-!
-!reference:
-!+   Millero, F.J. “Freezing point of seawater”. In “Eighth Report of
-!+     the Joint Panel on Oceanographic Tables and Standards”,
-!+     UNESCO Tech. Pap. Mar. Sci. No.28, Annex 6. UNESCO, Paris, 1978
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SAL   |-->| SALINITY CONCENTRATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION, INTENT(IN)     :: SAL
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!
-      MELTING_POINT =
-     &  -0.0575*SAL + 0.001710523*( SAL**1.5D0 )
-     &  -0.0002154996*( SAL**2 )
-!    &  -0.00753 * PRESSURE BELOW SURFACE
-!
-      RETURN
-!
-!-----------------------------------------------------------------------
-!
-      END FUNCTION MELTING_POINT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       END MODULE FREEZEUP_KHIONE

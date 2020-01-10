@@ -299,24 +299,29 @@
 !
 !     FREEZEUP RELATED KEYWORDS
 !
-      DE   = MOTREA( ADRESS(2,28) )      ! FRAZIL CRYSTAL THICKNESS(M)
-      CV0  = MOTREA( ADRESS(2,40) )      ! THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH
+      DE   = MOTREA( ADRESS(2,28) ) ! FRAZIL CRYSTAL THICKNESS(M)
+      CV0  = MOTREA( ADRESS(2,40) ) ! THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH
 !
-      NUSS = MOTREA( ADRESS(2,24) )      ! NUSSELT NUMBER
+      NUSS = MOTREA( ADRESS(2,24) ) ! CONSTANT NUSSELT NUMBER
 !
-      ALLOCATE(RF(NC_FRA))
+      ALLOCATE(RK_FRZL(NC_FRA))
+      ALLOCATE(AK_FRZL(NC_FRA))
+      ALLOCATE(VK_FRZL(NC_FRA))
       ALLOCATE(NUSST(NC_FRA))
 !
       IF(NC_FRA.GT.0) THEN
         DO K=1,NC_FRA
-          RF(K) = 5.0E-5
-          NUSST(K) = NUSS
+          RK_FRZL(K) = 5.0E-5
           IF(DIMEN(2, 27).GE.K) THEN
-            RF(K) = MOTREA( ADRESS(2, 27) + K-1 )
+            RK_FRZL(K) = MOTREA( ADRESS(2, 27) + K-1 )
           ELSE
             WRITE(LU,*) 'THE VALUE OF FRAZIL CRISTAL RADIUS ',K
             WRITE(LU,*) 'IS NOT GIVEN, IT IS SET TO 5.10-5'
           ENDIF
+          NUSST(K) = NUSS
+          PI = 4.D0*ATAN(1.D0)
+          AK_FRZL(K) = DE*PI*RK_FRZL(K)*2.D0
+          VK_FRZL(K) = DE*PI*RK_FRZL(K)**2
         ENDDO
       ENDIF
 !
@@ -555,7 +560,6 @@
 !      LOGICAL KEYWORDS
 !----------------------------------------------------------------------
 !
-      BD_ICE = MOTLOG(ADRESS(3,4))
       ILINKSWITCH = MOTLOG(ADRESS(3,7))   ! CREATE LINK FILE
 !      ICEDYNAMICS = MOTLOG(ADRESS(3,9))  ! /!\ REMOVED
       ITHERMOSWITCH = MOTLOG(ADRESS(3,10))      ! THERMAL SWITCH

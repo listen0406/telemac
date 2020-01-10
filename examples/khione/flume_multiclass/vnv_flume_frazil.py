@@ -48,7 +48,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         from postel.plot_actions import plot2d_scalar_filled_contour
         from postel.plot_vnv import vnv_plot2d,\
-            vnv_plot1d_polylines
+            vnv_plot1d_polylines, vnv_plot1d_history
         import datetime
         import matplotlib.pyplot as plt
 
@@ -117,44 +117,29 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/profile_T',
             plot_bottom=False)
 
-        vnv_plot1d_polylines(\
-            'FRAZIL 1',
-            res,
-            legend_labels='',
-            time=times,
-            poly=[[0., 75.], [10000., 75.]],
-            poly_number=[150],
-            fig_size=(10, 4),
-            y_label='$C_f$ (volume fraction)',
-            x_label='$x$ $(m)$',
-            fig_name='img/profile_C1',
-            plot_bottom=False)
+        ck = [1,2,3,4]
+        for i in ck:
+          vnv_plot1d_polylines(\
+              'FRAZIL {}'.format(i),
+              res,
+              legend_labels='',
+              time=times,
+              poly=[[0., 75.], [10000., 75.]],
+              poly_number=[150],
+              fig_size=(10, 4),
+              y_label='$C_f$ (volume fraction)',
+              x_label='$x$ $(m)$',
+              fig_name='img/profile_C{}'.format(i),
+              plot_bottom=False)
 
-        vnv_plot1d_polylines(\
-            'FRAZIL 2',
-            res,
-            legend_labels='',
-            time=times,
-            poly=[[0., 75.], [10000., 75.]],
-            poly_number=[150],
-            fig_size=(10, 4),
-            y_label='$C_f$ (volume fraction)',
-            x_label='$x$ $(m)$',
-            fig_name='img/profile_C2',
-            plot_bottom=False)
-
-        vnv_plot1d_polylines(\
-            'FRAZIL 3',
-            res,
-            legend_labels='',
-            time=times,
-            poly=[[0., 75.], [10000., 75.]],
-            poly_number=[150],
-            fig_size=(10, 4),
-            y_label='$C_f$ (volume fraction)',
-            x_label='$x$ $(m)$',
-            fig_name='img/profile_C3',
-            plot_bottom=False)
+          vnv_plot1d_history(\
+              'FRAZIL {}'.format(i),
+              res,
+              '',
+              fig_size=(10, 4),
+              points=[[8000., 75.]],
+              points_labels=['(x=8000, y=75)'],
+              fig_name='img/history_C{}'.format(i))
 
         # Closing files
         geo.close()

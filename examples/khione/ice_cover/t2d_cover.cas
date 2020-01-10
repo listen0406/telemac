@@ -101,13 +101,9 @@
 /  THERMIC PROCESS
 /----------------------------------------------------
 /
-/ NOTE:
-/   YOU NEED WAQTEL TO INITIATE SOME OF THE WATER PROPERTIES
-/   BUT YOU DO NOT NEED ANY OF ITS WAQTEL PROCESSES
-/
  COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_cover_v01.cas'
- AIR PRESSURE        = YES   /!\ BECAUSE OF THE PRESENCE OF ICE COVER
+ AIR PRESSURE           = YES
 /
 /----------------------------------------------------------------------
 /

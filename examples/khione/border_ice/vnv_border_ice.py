@@ -27,15 +27,15 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_border-ice.cas')
 
-#        # parallel
-#        cas = TelemacCas('t2d_border-ice.cas', get_dico('telemac2d'))
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('vnv_par',
-#                       'telemac2d',
-#                       't2d_border-ice_par.cas',
-#                       cas=cas)
+        # parallel
+        cas = TelemacCas('t2d_border-ice.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_par',
+                       'telemac2d',
+                       't2d_border-ice_par.cas',
+                       cas=cas)
 
-#        del cas
+        del cas
 
 
     def _check_results(self):

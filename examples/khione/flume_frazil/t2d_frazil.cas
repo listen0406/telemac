@@ -50,7 +50,6 @@
  PREVIOUS COMPUTATION FILE  = 'ini_longflume.slf'
 /
  INITIAL VALUES OF TRACERS  = 5.E-2 ; 0.0
-/                                 / FRAZIL IS ACTIVATED WITH KHIONE
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -101,10 +100,6 @@
 /----------------------------------------------------------------------
 /  THERMIC PROCESS
 /----------------------------------------------------
-/
-/ NOTE:
-/   YOU NEED WAQTEL TO INITIATE SOME OF THE WATER PROPERTIES
-/   BUT YOU DO NOT NEED ANY OF ITS WAQTEL PROCESSES
 /
  COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_frazil.cas'
