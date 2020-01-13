@@ -1,26 +1,20 @@
 /----------------------------------------------------------------------
 /
-/ This case validates the interaction of the KHIONE component
-/   with wetting and drying processes, specifically the thermal budget
-/
 / Steering file for the hydrodynamics: TELEMAC-2D
 /
  TITLE = 'WATER FLOWING DOWN IN FLUME OF A TRAPEZOIDAL SHAPE'
-/ DEBUGGER = 1
 /
 /----------------------------------------------------------------------
 /  FILES
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  GEOMETRY FILE                = 'geo_trapeze.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_trapeze.cli'
  RESULTS FILE                 = 'r2d_trapeze.slf'
 /
-/ FORTRAN FILE = 'fortran'
-/
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'B,U,V,H,S,Q,T*'
 /
@@ -33,14 +27,14 @@
 /
 /----------------------------------------------------------------------
 /  TRACER(S)
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  DIFFUSION OF TRACERS                 = NO
  COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
 /
 /----------------------------------------------------------------------
 /  INITIAL CONDITIONS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  ORIGINAL DATE OF TIME      = 2016;12;2
  ORIGINAL HOUR OF TIME      = 0;0;0
@@ -52,11 +46,11 @@
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  PRESCRIBED FLOWRATES          = 0.0    ; 30.38
  PRESCRIBED ELEVATIONS         = 1.6154 ;  0.0
- VELOCITY PROFILES             = 4      ;  4                /!\ added !
+ VELOCITY PROFILES             = 4      ;  4
 /
  CONTINUITY CORRECTION      = YES
 /
@@ -65,7 +59,7 @@
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  TIDAL FLATS = YES
  TREATMENT OF NEGATIVE DEPTHS = 2
@@ -83,7 +77,7 @@
 /
 /----------------------------------------------------------------------
 /  NUMERICAL PARAMETERS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  DISCRETIZATIONS IN SPACE        = 11;11
  TYPE OF ADVECTION               =  1;5;14
@@ -91,15 +85,15 @@
 /
  FREE SURFACE GRADIENT COMPATIBILITY   = 0.9
  IMPLICITATION FOR DEPTH               = 0.6
- IMPLICITATION FOR VELOCITY            = 1.0      /!\ modified !
+ IMPLICITATION FOR VELOCITY            = 1.0
 / IMPLICITATION COEFFICIENT OF TRACERS  = 0.6
 /
  MASS-LUMPING ON H = 1
  H CLIPPING = YES
 / MINIMUM VALUE OF DEPTH = 0.001
 /
- SOLVER ACCURACY                         = 1.E-8  /!\ added !
- MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250    /!\ added !
+ SOLVER ACCURACY                         = 1.E-8
+ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
 /
 / SOLVER FOR DIFFUSION OF TRACERS         = 7
 / ACCURACY FOR DIFFUSION OF TRACERS       = 1.E-8
@@ -108,7 +102,7 @@
 /
 /----------------------------------------------------------------------
 /  THERMIC PROCESS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_trapeze.cas'

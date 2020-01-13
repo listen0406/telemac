@@ -127,7 +127,7 @@ class VnvStudy(AbstractVnvStudy):
               poly=[[0., 75.], [10000., 75.]],
               poly_number=[150],
               fig_size=(10, 4),
-              y_label='$C_f$ (volume fraction)',
+              y_label='$C_{}$ (volume fraction)'.format(i),
               x_label='$x$ $(m)$',
               fig_name='img/profile_C{}'.format(i),
               plot_bottom=False)

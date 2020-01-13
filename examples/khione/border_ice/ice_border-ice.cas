@@ -1,13 +1,10 @@
 /----------------------------------------------------------------------
 /
-/ This case validates the interaction of the KHIONE component
-/   with wetting and drying processes, specifically the thermal budget
-/
 / Steering file for the hydrodynamics: KHIONE
 /
 /----------------------------------------------------------------------
 /  FILES
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  GEOMETRY FILE                = 'geo_sineflume.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_sineflume.cli'
@@ -15,7 +12,7 @@
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'ICETYPE,COV_THT,COV_DYN'
 /
@@ -23,8 +20,8 @@
  LISTING PRINTOUT PERIOD          = 600
 /
 /----------------------------------------------------------------------
-/  METEOROLOGY PARAMETERS ( ICE PROCESS = 2 )
-/----------------------------------------------------
+/  METEOROLOGY PARAMETERS
+/----------------------------------------------------------------------
 /
  AIR TEMPERATURE      = -10.0
  DEWPOINT TEMPERATURE =   0.0
@@ -37,18 +34,17 @@
  RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
 /
 /----------------------------------------------------------------------
-/  CALIBRATION COEFFICIENT FOR HEAT EXCHANGES
-/----------------------------------------------------
+/  HEAT EXCHANGES
+/----------------------------------------------------------------------
 /
+ ATMOSPHERE-WATER EXCHANGE MODEL = 3
  SOLAR CONSTANT = 0.
  WATER-AIR HEAT EXCHANGE CONSTANT = -50.
  WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.
- ATMOSPHERE-WATER EXCHANGE MODEL = 3
- WATER SPECIFIC HEAT                                = 4180.
 /
 /----------------------------------------------------------------------
-/  PHYSICAL PROPERTIES FOR FRAZIL THERMAL GROWTH
-/----------------------------------------------------
+/  FRAZIL THERMAL GROWTH
+/----------------------------------------------------------------------
 /
  NUSSELT NUMBER = 1.
  FRAZIL CRYSTALS RADIUS = 1.0E-3
@@ -56,8 +52,8 @@
  THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH = 1.0E-8
 /
 /----------------------------------------------------------------------
-/  PHYSICAL PROPERTIES FOR STATIC BORDER ICE
-/----------------------------------------------------
+/  STATIC BORDER ICE
+/----------------------------------------------------------------------
 /
  BORDER ICE COVER = YES
  ICE COVER IMPACT ON HYDRODYNAMIC = YES
@@ -66,8 +62,8 @@
  CHANNEL WIDTH FOR THE COMPUTATION OF SURFACE TEMPERATURE = 25.
 /
 /----------------------------------------------------------------------
-/  PHYSICAL PROPERTIES FOR INTERACTIONS BETWEEN WATER AND SURFACE ICE
-/----------------------------------------------------
+/  INTERACTIONS BETWEEN WATER AND SURFACE ICE
+/----------------------------------------------------------------------
 /
 / FRICTION LAW FOR WATER-ICE INTERACTION:
  LAW OF ICE COVER FRICTION = 4 /(Manning)

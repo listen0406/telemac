@@ -1,18 +1,12 @@
 /----------------------------------------------------------------------
 /
-/ This case validates the growth and transport of frazil ice in a
-/    long flume.
-/
-/ Setting up a hydrodynamic steady state for use as continuation file
-/    to a stationary simulation.
-/
 / Steering file for the hydrodynamics: TELEMAC-2D
 /
  TITLE = 'WATER FLOWING DOWN A LONG FLUME'
 /
 /----------------------------------------------------------------------
 /  FILES
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  GEOMETRY FILE                = 'geo_longflume.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
@@ -20,7 +14,7 @@
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S'
 /
@@ -33,7 +27,7 @@
 /
 /----------------------------------------------------------------------
 /  INITIAL CONDITIONS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  ORIGINAL DATE OF TIME      = 2016;12;2
  ORIGINAL HOUR OF TIME      = 0;0;0
@@ -44,18 +38,18 @@
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  PRESCRIBED FLOWRATES          = 0.0    ; 300
  PRESCRIBED ELEVATIONS         = 6.6265 ;  0.0
- VELOCITY PROFILES             = 1      ;  1                /!\ added !
+ VELOCITY PROFILES             = 1      ;  1
 /
  CONTINUITY CORRECTION      = YES
 / OPTION FOR LIQUID BOUNDARIES = 1;1
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  TIDAL FLATS = NO
 /
@@ -69,7 +63,7 @@
 /
 /----------------------------------------------------------------------
 /  NUMERICAL PARAMETERS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  DISCRETIZATIONS IN SPACE        = 11;11
  TYPE OF ADVECTION               =  1;5
@@ -77,14 +71,14 @@
 /
  FREE SURFACE GRADIENT COMPATIBILITY   = 0.9
  IMPLICITATION FOR DEPTH               = 1.0
- IMPLICITATION FOR VELOCITY            = 1.0      /!\ modified !
+ IMPLICITATION FOR VELOCITY            = 1.0
 /
  MASS-LUMPING ON H = 1
  H CLIPPING = YES
 / MINIMUM VALUE OF DEPTH = 0.001
 /
- SOLVER ACCURACY                         = 1.E-8  /!\ added !
- MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250    /!\ added !
+ SOLVER ACCURACY                         = 1.E-8
+ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
 /
 /----------------------------------------------------------------------
 /
