@@ -75,7 +75,7 @@
 !
 ! ~~> COMPUTING THERMAL GROWTH / DECAY
       IF( TWAT.GE.TFRZ .AND. FRZL.LE.CV0 ) THEN
-        SRCF = 0.0
+        SRCF = 0.D0
       ELSE
         QF = NUSST(K)*TC_WT/DE*(TFRZ-TWAT)*AK_FRZL(K)*NF
         SRCF = QF/RHO_ICE/LH_ICE
