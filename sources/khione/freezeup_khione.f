@@ -182,7 +182,7 @@
 !                   *****************************
 !
      &  ( FRZL,SRCF,THETA0,THETA1,BETA1,VBB,THIFEMF,HUN,
-     &    CONSTSS,ANFEM,VMAG,DEPTH,ISBAR )
+     &    ANFEM,VMAG,DEPTH,ISBAR )
 !
 !***********************************************************************
 ! KHIONE   V7P2
@@ -200,7 +200,6 @@
 !| VBB     |-->| BUOYANCY VELOCITY OF FRAZIL GRANULES
 !| THIFEMF |-->|
 !| HUN     |-->|
-!| CONSTSS |-->| 1/RHO_WATER*CP_WATER
 !| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
 !| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
 !| DEPTH   |-->| WATER DEPTH
@@ -212,7 +211,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)     :: FRZL,CONSTSS,ANFEM
+      DOUBLE PRECISION, INTENT(IN)     :: FRZL,ANFEM
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCF
       DOUBLE PRECISION, INTENT(IN)     :: THETA0,THETA1,BETA1
       DOUBLE PRECISION, INTENT(IN)     :: VMAG,DEPTH,VBB,THIFEMF,HUN
@@ -220,7 +219,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION DELVF,HE,PV
+      DOUBLE PRECISION HE,PV
 !
 !-----------------------------------------------------------------------
 !

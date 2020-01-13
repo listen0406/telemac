@@ -26,8 +26,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,ICOVER_IMPACT,
-     &                CLOGGING,BD_ICE,
+      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,
      &                IND_FRA,IND_T,IND_S,
      &                NC_FRA,ICETYPE,
      &                SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
@@ -76,7 +75,7 @@
 !
 !=======================================================================
 !
-!     1 - FOR GOOD MEASURE - SHOULD BE DONE AT THE TELEMAC-2D LEVEL
+!     FOR GOOD MEASURE - SHOULD BE DONE AT THE TELEMAC-2D LEVEL
 !
 !-----------------------------------------------------------------------
 !
@@ -97,7 +96,7 @@
 !
 !=======================================================================
 !
-!     2 - THERMAL BALANCE, SUPERCOOLING AND FRAZIL GROWTH
+!     THERMAL BALANCE, SUPERCOOLING AND FRAZIL GROWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -174,7 +173,7 @@
      &          TN%ADR(J)%P%R(I),SRCF,
      &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
      &          VBB%R(I),THIFEMF%R(I),HUN%R(I),
-     &          CONSTSS,ANFEM%R(I),VMAG,HPROP%R(I),.FALSE.)
+     &          ANFEM%R(I),VMAG,HPROP%R(I),.FALSE.)
 !     &          ANFEM%R(I), VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
 
 ! ~~>         SOURCE TERM FOR FRAZIL ICE
@@ -248,25 +247,7 @@
 !
 !=======================================================================
 !
-!     3 - ICE COVER
-!
-!-----------------------------------------------------------------------
-!
-!      IF( ICOVER_IMPACT ) THEN
-!      ENDIF
-!
-!=======================================================================
-!
-!     5 - CLOGGING
-!
-!-----------------------------------------------------------------------
-!
-!      IF( CLOGGING ) THEN
-!      ENDIF
-!
-!=======================================================================
-!
-!     7 - STATIC BORDER ICE GROWTH
+!     STATIC BORDER ICE GROWTH
 !
 !-----------------------------------------------------------------------
 !

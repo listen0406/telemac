@@ -27,7 +27,7 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY: ICOVER_IMPACT,BD_ICE,RHO_ICE,
      &                               RHO_AIR,
-     &                               CA0,FICE,FICE_MAX,U_ICE,V_ICE,
+     &                               FICE,FICE_MAX,U_ICE,V_ICE,
      &                               H_ICE,VZ,IFROT,IFICE,ICESTR,
      &                               TIWX,TIWY,ANFEM,THIE,
      &                               THIFEMS,THIFEMF,
@@ -52,7 +52,7 @@
 !
       INTEGER                     :: I
       DOUBLE PRECISION            :: SP_ICE,SP_EAU,SP_DWI,DWIX,DWIY
-      DOUBLE PRECISION            :: COEF,APPI,CWP
+      DOUBLE PRECISION            :: COEF
       DOUBLE PRECISION            :: VMAG,WMAG,CD,CSTAR,CWSTAR,VZ31
       DOUBLE PRECISION            :: VZ32,UNTIER,UNSIX
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
@@ -61,7 +61,7 @@
 !
 !=======================================================================
 !
-!     1 - FOR GOOD MEASURE - SHOULD BE DONE AT THE TELEMAC-2D LEVEL
+!     FOR GOOD MEASURE - SHOULD BE DONE AT THE TELEMAC-2D LEVEL
 !
 !-----------------------------------------------------------------------
 !
@@ -71,7 +71,7 @@
 !
 !=======================================================================
 !
-!     7 - STATIC BORDER ICE GROWTH
+!     STATIC BORDER ICE GROWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -106,7 +106,7 @@
 !
 !=======================================================================
 !
-!     2 - THERMAL BALANCE AND ICE COVER GROWTH
+!     THERMAL BALANCE AND ICE COVER GROWTH
 !
 !     FOLLOW-UP IMPACT ON THE HYDRODYNAMICS
 !
@@ -114,7 +114,7 @@
 !
 !=======================================================================
 !
-!     3 - ICE COVER IMPACT
+!     ICE COVER IMPACT ON HYDRODYNAMICS
 !
 !-----------------------------------------------------------------------
 !
@@ -178,7 +178,7 @@
 !
 !=======================================================================
 !
-!     5 - CLOGGING
+!     CLOGGING
 !
 !     NO IMPACT ON THE HYDRODYNAMICS
 !
