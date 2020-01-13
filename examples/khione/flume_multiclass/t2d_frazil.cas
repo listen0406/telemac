@@ -45,7 +45,7 @@
  PREVIOUS COMPUTATION FILE  = 'ini_longflume.slf'
 /
  INITIAL VALUES OF TRACERS  = 
- 0. ; 1.E-8 ; 1.E-12 ; 1.E-12 ; 1.E-12
+ 0.0 ; 1.E-8 ; 1.E-12 ; 1.E-12 ; 1.E-12
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -59,8 +59,8 @@
 /
 /  BOUND1 ( TEMPERATURE; FRAZIL 1,2,3 ); BOUND2 ...
  PRESCRIBED TRACERS VALUES =
- 0. ; 1.E-8 ; 1.E-12 ; 1.E-12 ; 1.E-12 ;
- 0. ; 1.E-8 ; 1.E-12 ; 1.E-12 ; 1.E-12
+ 0.0 ; 1.E-8 ; 1.E-12 ; 1.E-12 ; 1.E-12 ;
+ 0.0 ; 1.E-8 ; 1.E-12 ; 1.E-12 ; 1.E-12
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
