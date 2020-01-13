@@ -148,6 +148,7 @@
         ENDIF
 !
         NFLOT_START = NFLOT_MAX
+        NFLOTG_START = NFLOT_START
 !
         DEJA = .TRUE.
       ENDIF
@@ -302,6 +303,8 @@
                 V1 = -1.D0
                 XFLOT(IFLOT) = SQRT(V1)
                 YFLOT(IFLOT) = SQRT(V1)
+                TAGFLO(IFLOT) = IFLOT
+                CLSFLO(IFLOT) = 1
               END DO
 !
               WRITE(LUBLO)
