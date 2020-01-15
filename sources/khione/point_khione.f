@@ -278,66 +278,7 @@
           WSERD(I,J) = 0
         ENDDO
       ENDDO
-
 !
-      ALLOCATE(MEGRID(MINGDX:MAXGDX,MINGDY:MAXGDY))
-      ALLOCATE(NDGRID(MINGDX:MAXGDX,MINGDY:MAXGDY))
-      ALLOCATE(ALAFAE(MAXEL))
-      ALLOCATE(ELMHT(MAXEL))
-      ALLOCATE(NECODE(MAXEL))
-      ALLOCATE(NCBDY(MAXEL))
-      ALLOCATE(NSTAR(MAXEL))
-      ALLOCATE(NEND(MAXEL))
-      ALLOCATE(NODE1(MAXEL))
-      ALLOCATE(NODE2(MAXEL))
-      ALLOCATE(NODE3(MAXEL))
-      ALLOCATE(XMAXH(MAXEL))
-      ALLOCATE(YMAXH(MAXEL))
-      ALLOCATE(A1(MAXEL))
-      ALLOCATE(A2(MAXEL))
-      ALLOCATE(A3(MAXEL))
-      ALLOCATE(B1(MAXEL))
-      ALLOCATE(B2(MAXEL))
-      ALLOCATE(B3(MAXEL))
-      ALLOCATE(C1(MAXEL))
-      ALLOCATE(C2(MAXEL))
-      ALLOCATE(C3(MAXEL))
-      ALLOCATE(IMGELM(MAXEL,4))
-!
-      DO I = MINGDX,MAXGDX
-        DO J = MINGDY,MAXGDY
-          MEGRID(I,J) = 0
-          NDGRID(I,J) = 0
-        ENDDO
-      ENDDO
-!
-!
-      DO I = 1,MAXEL
-        NECODE(I) = 0
-        NCBDY(I) = 0
-        NSTAR(I) = 0
-        NEND(I) = 0
-        NODE1(I) = 0
-        NODE2(I) = 0
-        NODE3(I) = 0
-        XMAXH(I) = 0
-        YMAXH(I) = 0
-        A1(I) = 0
-        A2(I) = 0
-        A3(I) = 0
-        B1(I) = 0
-        B2(I) = 0
-        B3(I) = 0
-        C1(I) = 0
-        C2(I) = 0
-        C3(I) = 0
-        DO J = 1,4
-          IMGELM(I,J) = 0
-        ENDDO
-      ENDDO
-
-!
-
       ALLOCATE(NITKCS(MAXFRO))
       ALLOCATE(NIFZCS(MAXFRO))
 !
