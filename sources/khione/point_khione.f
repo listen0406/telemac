@@ -279,39 +279,6 @@
         ENDDO
       ENDDO
 
-      ALLOCATE(ASIGNP(MAXBM))
-      ALLOCATE(FRNUM1(MAXBM))
-      ALLOCATE(THISP(MAXBM))
-      ALLOCATE(BMLINELD(MAXBM))
-      ALLOCATE(THIEMERG(MAXBM))
-      ALLOCATE(GATE(MAXBM))
-      ALLOCATE(BMBUOY(MAXBM))
-      ALLOCATE(BMFRIC(MAXBM))
-      ALLOCATE(XBM(2,MAXBM))
-      ALLOCATE(YBM(2,MAXBM))
-      ALLOCATE(XBMSP(2,MAXBM))
-      ALLOCATE(YBMSP(2,MAXBM))
-!
-!
-      DO I = 1,MAXBM
-          ASIGNP(I) = 0.0
-          FRNUM1(I) = 8.0
-          THISP(I) = 999999.0
-          BMLINELD(I) = 0.0
-          THIEMERG(I) = 0.0
-          GATE(I) = 0.0
-          BMBUOY(I) = 0.0
-          BMFRIC(I) = 0.0
-      ENDDO
-!
-      DO I =1,2
-        DO J = 1,MAXBM
-          XBMSP(I,J) = 0.0
-          YBMSP(I,J) = 0.0
-          XBM(I,J) = 0.0
-          YBM(I,J) = 0.0
-        ENDDO
-      ENDDO
 !
       ALLOCATE(MEGRID(MINGDX:MAXGDX,MINGDY:MAXGDY))
       ALLOCATE(NDGRID(MINGDX:MAXGDX,MINGDY:MAXGDY))
@@ -409,28 +376,6 @@
         UNDTM(I) = 0.0
         KUNPD(I) = 0
         NUNQP(I) = 0
-      ENDDO
-
-      ALLOCATE(PAPHA1(MAXNBP))
-      ALLOCATE(PAPHA2(MAXNBP))
-      ALLOCATE(PARDIS(MAXNBP))
-      ALLOCATE(PAPHABM1(MAXNBP))
-      ALLOCATE(PAPHABM2(MAXNBP))
-      ALLOCATE(PARDISBM(MAXNBP))
-!      ALLOCATE(ALPHA11(MAXNBP))
-!      ALLOCATE(ALPHA12(MAXNBP))
-!      ALLOCATE(PARDS1(MAXNBP))
-
-      DO I = 1,MAXNBP
-        PAPHA1(I) = 0.0
-        PAPHA2(I) = 0.0
-        PARDIS(I) = 0.0
-        PAPHABM1(I) = 0.0
-        PAPHABM2(I) = 0.0
-        PARDISBM(I) = 0.0
-!        ALPHA11(I) = 0.0
-!        ALPHA12(I) = 0.0
-!        PARDS1(I) = 0.0
       ENDDO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
