@@ -59,7 +59,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                     :: I,IT,J,K
       INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS

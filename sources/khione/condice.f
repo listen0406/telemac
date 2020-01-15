@@ -154,12 +154,6 @@
         CALL OS('X=C     ', X=ALAFAN, C=0.D0 )
 !        CALL OS('X=C     ', X=IRDIV, C=0.D0 )
 
-        DO I = 1,MAXPAR
-          NPOUT%I(I) = 0
-          NPARELM%I(I) = 0
-          IDELTA%I(I) = 0
-        ENDDO
-
       DO I = 1, NPOIN
         ISBORDER%I(I) = 0
         ISBANK%I(I) = 0
