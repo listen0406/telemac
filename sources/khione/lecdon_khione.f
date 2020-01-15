@@ -329,12 +329,6 @@
 !
 !     ICE COVER PROPERTY RELATED KEYWORDS
 !
-!
-      THI0 = MOTREA(ADRESS(2,53))       ! (0.2) INITIAL ICE THICKNESS
-      ANMAX = MOTREA(ADRESS(2,54))      ! (0.6) MAXIMUM ICE CONCENTRATION
-!
-      CA0 = MOTREA(ADRESS(2,38))        ! (1E-4) initial surface ice conc.
-!
       IFROT = MOTINT(ADRESS(1,8))       ! ICE COVER FRICTION LAW
       IFICE = MOTINT(ADRESS(1,16))      ! LAW FOR FRICTION COEF
       FICE = MOTREA(ADRESS(2,4))        ! ICE COVER FRICTION COEFFICIENT
@@ -356,11 +350,6 @@
 !
       VCRBOM = MOTREA(ADRESS(2,73))      ! (0.4) THRESHOLD VELOCITY ABOVE WHICH DYNAMIC BORDER ICE WILL NOT FORM
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     SKIM ICE RELATED KEYWORDS
-!
-      VCRSKM = MOTREA( ADRESS(2,72) )    ! CRITICAL VELOCITY ABOVE WHICH SKIM ICE WILL NOT FORM (M/S)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
