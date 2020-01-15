@@ -220,19 +220,6 @@
       ALLOCATE(VWXFLX(MAXFRO))
       ALLOCATE(VWYFLX(MAXFRO))
 !
-      ALLOCATE(IREFNOD(MAXBRK))
-      ALLOCATE(IBRKDTI(MAXBRK))
-      ALLOCATE(IBRKWSE(MAXBRK))
-      ALLOCATE(BRKTIM(MAXBRK))
-      ALLOCATE(BRKWSE(MAXBRK))
-      ALLOCATE(BRKDWSE(MAXBRK))
-      ALLOCATE(NBKZON(MAXBRK)) ! ndbrkctrl
-      ALLOCATE(IBKCTR(MAXBRK,MAXBRK)) ! idbrkctrl(irch,j)
-      ALLOCATE(IBKRCH(MAXBRK))  ! ibrkedrch(i) = 0
-      ALLOCATE(WSERD(MAXBRK,10*MAXBRK)) ! wserecords(i,j) = -999.0
-      ALLOCATE(IBRZON(MAXBRK))  ! icovrch(i) = 0
-      ALLOCATE(COVTI(MAXBRK))
-!
       DO J = 1,MAXFRO
         KPBD(J)=0
         KPBD1(J)=0
@@ -250,35 +237,6 @@
         VWYFLX(J)=0
       ENDDO
 !
-      DO J = 1,MAXBRK
-        IREFNOD(J)=0
-        IBRKDTI(J)=0
-        IBRKWSE(J)=0
-        BRKTIM(J) = 0
-        BRKWSE(J) = 0
-        BRKDWSE(J) = 0
-!        ! ndbrkctrl
-        NBKZON(J) = 0
-!        !  ibrkedrch(i) = 0
-        IBKRCH(J) = 0
-!        ! icovrch(i) = 0
-        IBRZON(J) = 0
-        COVTI(J) = 0
-      ENDDO
-      DO I = 1,MAXBRK
-        DO J = 1,MAXBRK
-!          ! idbrkctrl(irch,j)
-          IBKCTR(I,J) = 0
-        ENDDO
-      ENDDO
-!
-      DO I = 1,MAXBRK
-        DO J = 1,10*MAXBRK
-!         wserecords(i,j)
-          WSERD(I,J) = 0
-        ENDDO
-      ENDDO
-!
       ALLOCATE(NITKCS(MAXFRO))
       ALLOCATE(NIFZCS(MAXFRO))
 !
@@ -287,24 +245,6 @@
         NIFZCS(I) = 0
       ENDDO
 !
-
-      ALLOCATE(NODELB(MAXSDB))
-      ALLOCATE(KLB(MAXSDB))
-      ALLOCATE(KLE(MAXSDB))
-      DO I = 1,MAXSDB
-        NODELB(I) = 0
-        KLB(I) = 0
-        KLE(I) = 0
-      ENDDO
-
-      ALLOCATE(NODEOB(MAXOPB))
-      ALLOCATE(KOB(MAXOPB))
-      ALLOCATE(KOE(MAXOPB))
-      DO I = 1,MAXOPB
-        NODEOB(I) = 0
-        KOB(I) = 0
-        KOE(I) = 0
-      ENDDO
 
       ALLOCATE(UNDTM(MAXFRO))
       ALLOCATE(UNQBC(MAXFRO,MAXFRO))
