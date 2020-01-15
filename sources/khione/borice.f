@@ -27,7 +27,7 @@
      &         CLOG_VDIST,CLOG_VDIAM,CLOG_VLGTH,
      &         CLOG_TDIST,CLOG_TDIAM,CLOG_TLGTH,
      &         ICETYPE,CLOG_TWDTH,CLOG_VWDTH,
-     &         RHO_ICE,CLOG_EF,CLOG_VOLUM
+     &         RHO_ICE,CLOG_EF,CLOG_VOLUM,ICELOC
       USE FREEZEUP_KHIONE, ONLY: CLOGGED_ON_BAR
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
@@ -302,7 +302,7 @@
           DO K = 1,NPTFR
             IF( LIUBOR(K).EQ.KLOG ) THEN
               N = MESH%NBOR%I(K)
-              IF( ICETYPE%I(N).EQ.1 ) ICETYPE%I(N) = 2
+              IF( ICETYPE%I(N).EQ.1 ) ICELOC%I(N) = 2
             ENDIF
           ENDDO
 !

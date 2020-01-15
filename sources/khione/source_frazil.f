@@ -28,7 +28,7 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,
      &                IND_FRA,IND_T,IND_S,
-     &                NC_FRA,ICETYPE,
+     &                NC_FRA,ICETYPE,ICELOC,ICETYPEP,
      &                SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,
      &                THIFEM,THIFEMS,THIFEMF,HUN,
@@ -60,6 +60,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                     :: I,IT,J,K
+      INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
@@ -127,7 +128,7 @@
      &        LAMBD0 )
 !
 ! ~~>       SOURCE TERM FOR EXCHANGES BETWEEN AIR AND OPEN WATER
-            IF( ICETYPE%I(I).LE.2 ) THEN
+            IF( ICETYPE%I(I).EQ.1) THEN
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
             ENDIF
 !
@@ -183,7 +184,7 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            IF( ICETYPE%I(I).GT.2 ) THEN
+            IF(ICETYPE%I(I).EQ.2) THEN
               FHC = 0.D0
               IF( TN%ADR(IND_T)%P%R(I).GT.0.D0 ) THEN
                 FHC = FRAZIL_HEAT_COEF(
@@ -204,9 +205,13 @@
             IF( (THIFEMS%R(I)+THIFEMF%R(I)).LE.0.D0 .AND.
      &           ANFEM%R(I).LE.0.D0 ) THEN
               IT = ICETYPE%I(I)
-              IF( INT(IT/3)*3 .EQ. IT ) ICETYPE%I(I) = ICETYPE%I(I) / 3
-              IF( INT(IT/5)*5 .EQ. IT ) ICETYPE%I(I) = ICETYPE%I(I) / 5
-              IF( INT(IT/7)*7 .EQ. IT ) ICETYPE%I(I) = ICETYPE%I(I) / 7
+              ITP = ICETYPEP%I(I)
+              IL = ICELOC%I(I)
+!
+              IF( IT.EQ.2 ) ICETYPE%I(I) = 1
+              IF( IL.EQ.3 ) ICELOC%I(I) = 1
+              IF( ITP.EQ.2 ) ICETYPEP%I(I) = 1
+!
             ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
