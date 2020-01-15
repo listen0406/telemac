@@ -415,10 +415,6 @@
       ENDIF
 !
 
-!     TODO: THE FOLLOWING CODE SHOULD BE REMOVED
-!     IT IS INCLUDED ONLY TO CHECK THAT THERE IS NO DUPLICATION
-!     BETWEEN THE WHAT IS LEFT IN ICE2D AND WHAT HAS COME INTO KHIONE
-!***********************************************************************
 !     ICE PROCESS
       RO0 = MOTREA( ADRESS(2,1) )         ! WATER DENSITY
       RHOICE = MOTREA( ADRESS(2,2) )      ! ICE DENSITY
@@ -433,21 +429,6 @@
       CST_TMELT = MOTREA( ADRESS(2,70) )  ! FREEZING POINT OF WATER
 !
       ANFEM0 = MOTREA( ADRESS(2,74) )     ! (1.) MAXIMUM CONCENTRATION FOR BORDER ICE FORMATION
-!
-      TINUN = MOTREA(ADRESS(2,84))        ! (0.5) COUPLING TIME UNDERCOVER
-
-      SGRD = MOTREA(ADRESS(2,85))         ! (50.) AUXILIARY GRID SIZE
-      ADPL = MOTREA(ADRESS(2,86))         ! (999.) UNDERCOVER TRANSPORT ADAPTATION LENGTH
-      GRAVT = MOTREA(ADRESS(2,96))        ! /!\ REMOVE: (9.81) GRAVITATIONAL ACCELERATION
-
-      DTBMF = MOTREA(ADRESS(2,97))        ! /!\ REMOVE: (900.) TIME INTERVAL FOR OUTPUT ICE FORCE ON THE BOOM
-!----------------------------------------------------------------------
-!      LOGICAL KEYWORDS
-!----------------------------------------------------------------------
-!
-      IFCLOGSWITCH = MOTLOG(ADRESS(3,63)) ! FRAZIL CLOG SWITCH
-!
-!***********************************************************************
 !
 !-----------------------------------------------------------------------
 !
