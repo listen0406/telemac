@@ -8922,7 +8922,7 @@
 !
      &(TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
      & SHPFLO,SHZFLO,ELTFLO,ETAFLO,IELM,DX,DY,DZ,ISUB,
-     % TEFF,DISLODGE)
+     & TEFF,DISLODGE)
 !
 !***********************************************************************
 ! BIEF   V6P3                                              14/02/2013

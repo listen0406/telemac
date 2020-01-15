@@ -348,7 +348,7 @@
               DO IFLOT = 1,NFLOT
                 WRITE(LUFLO,301) TAGFLO(IFLOT),
      &            XFLOT(IFLOT),YFLOT(IFLOT),ZFLOT(IFLOT),1
-               ENDDO
+              ENDDO
             ENDIF
 !
           ENDIF

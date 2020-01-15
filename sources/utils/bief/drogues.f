@@ -567,7 +567,7 @@
         ALLOCATE( PELEM(NEL) )
 !
         IEL = 0
-         DO J = 1,NELEM
+        DO J = 1,NELEM
           IF( PPKLE(J).NE.0 ) THEN
             IEL = IEL + 1
             PELEM(IEL) = J

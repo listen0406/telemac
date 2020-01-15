@@ -1244,7 +1244,7 @@
       IF(.NOT.INCLUS(COUPLING,'TOMAWAC')) THEN
         IF(ALG_DISLODGE) THEN
           WRITE(LU,*) 'WAVE ORBITAL VELOCITY IS REQUIRED '//
-     $                'FOR ALGAE DISLODGEMENT.'
+     &                'FOR ALGAE DISLODGEMENT.'
           WRITE(LU,*) 'COUPLE WITH TOMAWAC.'
           CALL PLANTE(1)
           STOP
