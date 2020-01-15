@@ -1,0 +1,21 @@
+############################################################################
+:FileType i2s  ASCII  EnSim 1.0
+# File structure National Research Council Canada © 1998-2017
+############################################################################
+# DataType    2D Line Set
+#
+:Application  BlueKenue
+:Version      3.9.5
+:WrittenBy    sbo  # potential owner of the data
+:CreationTime 2018/12/19 10:15:21.000
+#---------------------------------------------------------------------------
+:Name  initial-triangle
+#
+:AttributeCount 1
+:AttributeUnits 1 m
+:EndHeader
+4 1
+1641.344959 143.817516
+1616.723816 113.656616
+1711.515218 73.031729
+1641.344959 143.817516

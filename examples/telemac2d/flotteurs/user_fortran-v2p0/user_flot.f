@@ -3,7 +3,7 @@
 !                    ********************
 !
      &(XFLOT,YFLOT,NFLOT,NFLOT_MAX,X,Y,IKLE,NELEM,NELMAX,NPOIN,
-     & TAGFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
+     & TAGFLO,CLSFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -45,6 +45,7 @@
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
       INTEGER, INTENT(INOUT)          :: NFLOT
       INTEGER, INTENT(INOUT)          :: TAGFLO(NFLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: CLSFLO(NFLOT_MAX)
       INTEGER, INTENT(INOUT)          :: ELTFLO(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),AT
       DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NFLOT_MAX)
@@ -58,8 +59,8 @@
 !-----------------------------------------------------------------------
 !
       IF(LT.LE.600.AND.(10*(LT/10).EQ.LT.OR.LT.EQ.1)) THEN
-        CALL ADD_PARTICLE(-220.D0,400.D0+LT/3.D0,0.D0,LT,NFLOT,
-     &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,
+        CALL ADD_PARTICLE(-220.D0,400.D0+LT/3.D0,0.D0,LT,1,NFLOT,
+     &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,CLSFLO,
      &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
      &                    0.D0,0.D0,0.D0,0.D0,0,0)
       ENDIF
