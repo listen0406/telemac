@@ -31,7 +31,7 @@
      &                               VZ,IFROT,IFICE,ICESTR,
      &                               ANFEM,THIE,
      &                               THIFEMS,THIFEMF,
-     &                               HUN,DCOVX,DCOVY,RO0
+     &                               HUN,RO0
 !
       USE METEO_KHIONE,        ONLY: SYNC_METEO,WINDX,WINDY
 !
