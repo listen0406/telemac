@@ -43,7 +43,8 @@
 !
 ! ARRAYS USED IN THE DAMOCLES CALL
 !
-      INTEGER            ADRESS(4,MAXKEYWORD),DIMEN(4,MAXKEYWORD)
+      INTEGER            ADRESS(4,MAXKEYWORD)
+      INTEGER            DIMENS(4,MAXKEYWORD)
       DOUBLE PRECISION   MOTREA(MAXKEYWORD)
       INTEGER            MOTINT(MAXKEYWORD)
       LOGICAL            MOTLOG(MAXKEYWORD)
@@ -81,10 +82,10 @@
 !       (IT MAY BE THAT NOT ALL COMPILERS WILL INITIALISE LIKE THAT)
         MOTCAR(K)(1:1)=' '
 !
-        DIMEN(1,K) = 0
-        DIMEN(2,K) = 0
-        DIMEN(3,K) = 0
-        DIMEN(4,K) = 0
+        DIMENS(1,K) = 0
+        DIMENS(2,K) = 0
+        DIMENS(3,K) = 0
+        DIMENS(4,K) = 0
       ENDDO
 !
 !     __________________________________________________________________
@@ -114,7 +115,7 @@
 !     __________________________________________________________________
 !     CALL DAMOCLE
       CALL DAMOCLE
-     &( ADRESS, DIMEN , MAXKEYWORD  , DOC    , LNG   , LU    , MOTINT,
+     &( ADRESS, DIMENS, MAXKEYWORD, DOC, LNG, LU, MOTINT,
      &  MOTREA, MOTLOG, MOTCAR, MOTCLE , TROUVE, ID_DICO, ID_CAS,
      &  .FALSE.,FILE_DESC)
 !
@@ -157,7 +158,7 @@
       NADVAR    = MOTINT( ADRESS(1,13) )
 !
 !     NAMES OF DIFFERENTIATED VARIABLES
-      N_NAMES_ADVAR = DIMEN(4,13)
+      N_NAMES_ADVAR = DIMENS(4,13)
       NADVAR = MAX( NADVAR,N_NAMES_ADVAR ) ! WARNING HERE ?
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
@@ -277,14 +278,14 @@
       CST_CLDC  = MOTREA( ADRESS(2, 43) )
       CST_VISBI = MOTREA( ADRESS(2, 45) )
       CST_PLUIE = MOTREA( ADRESS(2, 46) )
-      IF( DIMEN(2,47).EQ.2 ) THEN
+      IF( DIMENS(2,47).EQ.2 ) THEN
         CST_WINDS = MOTREA( ADRESS(2,47) + 0 )
         CST_WINDD = MOTREA( ADRESS(2,47) + 1 )
         DTRS4 = ATAN(1.D0) / 45.D0
         CST_WINDX = - CST_WINDS * SIN( CST_WINDD*DTRS4 )
         CST_WINDY = - CST_WINDS * COS( CST_WINDD*DTRS4 )
       ENDIF
-      IF( DIMEN(2,48).EQ.2 ) THEN
+      IF( DIMENS(2,48).EQ.2 ) THEN
         CST_WINDX = MOTREA( ADRESS(2,48) + 0 )
         CST_WINDY = MOTREA( ADRESS(2,48) + 1 )
       ENDIF
@@ -301,7 +302,6 @@
 !
       DE   = MOTREA( ADRESS(2,28) ) ! FRAZIL CRYSTAL THICKNESS(M)
       CV0  = MOTREA( ADRESS(2,40) ) ! THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH
-!
       NUSS = MOTREA( ADRESS(2,24) ) ! CONSTANT NUSSELT NUMBER
 !
       ALLOCATE(RK_FRZL(NC_FRA))
@@ -310,7 +310,7 @@
 !
       IF(NC_FRA.GT.0) THEN
         DO K=1,NC_FRA
-          IF(DIMEN(2, 27).GE.K) THEN
+          IF(DIMENS(2, 27).GE.K) THEN
             RK_FRZL(K) = MOTREA( ADRESS(2, 27) + K-1 )
           ELSE
             IF(K.EQ.1) THEN
@@ -318,7 +318,7 @@
             ELSE
               RK_FRZL(K) = RK_FRZL(1) + (K-1)*1.0E-4
             ENDIF
-            WRITE(LU,*) 'THE VALUE OF FRAZIL CRISTAL RADIUS ',K
+            WRITE(LU,*) 'WARNING: THE VALUE OF FRAZIL CRISTAL RADIUS ',K
             WRITE(LU,*) ' IS NOT GIVEN, RADIUS IS SET TO ', RK_FRZL(K)
           ENDIF
           NUSST(K) = NUSS
@@ -371,14 +371,14 @@
 !
       CLOG_EF    = MOTREA( ADRESS(2,37) )! POROSITY OF FRAZIL ICE
       CLOG_THETA = MOTREA( ADRESS(2,36) )
-      IF( DIMEN(2,35).EQ.4 ) THEN
+      IF( DIMENS(2,35).EQ.4 ) THEN
         CLOG_TDIST = MOTREA( ADRESS(2,35) + 0 )
         CLOG_TDIAM = MOTREA( ADRESS(2,35) + 1 )
         CLOG_VDIST = MOTREA( ADRESS(2,35) + 2 )
         CLOG_VDIAM = MOTREA( ADRESS(2,35) + 3 )
       ENDIF
 !
-      NFRCLOG = DIMEN(1,14)
+      NFRCLOG = DIMENS(1,14)
       IF( MOTINT( ADRESS(1,14) ).EQ.0 ) NFRCLOG = 0
       IF( NFRCLOG.GT.0 ) THEN
 !
