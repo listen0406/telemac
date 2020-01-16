@@ -305,7 +305,6 @@
       NUSS = MOTREA( ADRESS(2,24) ) ! CONSTANT NUSSELT NUMBER
 !
       ALLOCATE(RK_FRZL(NC_FRA))
-      ALLOCATE(AK_FRZL(NC_FRA))
       ALLOCATE(VK_FRZL(NC_FRA))
       ALLOCATE(NUSST(NC_FRA))
 !
@@ -320,7 +319,6 @@
           ENDIF
           NUSST(K) = NUSS
           PI = 4.D0*ATAN(1.D0)
-          AK_FRZL(K) = DE*PI*RK_FRZL(K)*2.D0
           VK_FRZL(K) = DE*PI*RK_FRZL(K)**2
         ENDDO
       ENDIF

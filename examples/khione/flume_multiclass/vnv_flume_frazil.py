@@ -41,6 +41,21 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_1:T2DRES',
+                            'f2d_longflume.slf',
+                            eps=[1.E-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_2:T2DRES',
+                            'f2d_longflume.slf',
+                            eps=[1.E-3])
+
+        # Comparison between serial and parallel run.
+        self.check_epsilons('vnv_1:T2DRES',
+                            'vnv_2:T2DRES',
+                            eps=[1.])
+
 
     def _post(self):
         """

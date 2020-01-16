@@ -51,7 +51,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : DE,RHO_ICE,LH_ICE,TC_WT,CV0,
-     &  RK_FRZL,AK_FRZL,VK_FRZL,NUSST
+     &  RK_FRZL,VK_FRZL,NUSST
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -62,7 +62,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION CK,QK,SRCF0,FAC1,FAC0,RKSQ
+      DOUBLE PRECISION CK,QK,SRCF0,FAC1,FAC0,RKSQ,RKSQ_M1,RKSQ_P1
       DOUBLE PRECISION, PARAMETER :: AUX = 1.E8
 !
 !-----------------------------------------------------------------------
@@ -70,18 +70,9 @@
 ! ~~> SAVING SOURCE TERM OF THE CLASS K-1
       SRCF0 = SRCF
 !
-! ~~> COMPUTING NUMBER OF PARTICLES PER UNIT VOLUME
+! ~~> COMPUTING MINIMUM FRAZIL CONC.
       CK = MAX(CV0, FRZL)
-      CK = MAX(CK, VK_FRZL(K))
-!
-!     ****************debug**************
-!      WRITE(*,*) "CLASSE K"
-!      WRITE(*,*) K
-!      WRITE(*,*) "VK"
-!      WRITE(*,*) VK_FRZL(K)
-!      WRITE(*,*) "CK"
-!      WRITE(*,*) CK
-!     ****************debug**************
+      CK = MAX(CK, VK_FRZL(K)) ! TODO: FIX THIS TEST
 !
 ! ~~> COMPUTING THERMAL GROWTH / DECAY
       IF( TWAT.GE.TFRZ .AND. FRZL.LE.CV0 ) THEN
@@ -89,16 +80,6 @@
       ELSE
         QK = NUSST(K)*TC_WT*(TFRZ-TWAT)/DE
         SRCF = 2.D0*QK*CK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
-!
-!       ****************debug**************
-!        WRITE(*,*) "QK"
-!        WRITE(*,*) QK
-!        WRITE(*,*) "TFRZ-TWAT"
-!        WRITE(*,*) TFRZ-TWAT
-!        WRITE(*,*) "SRCF"
-!        WRITE(*,*) SRCF
-!        CALL PLANTE(1)
-!       ****************debug**************
       ENDIF
 !
 ! ~~> COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
@@ -108,55 +89,38 @@
 !
 ! ~~> COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
       ELSE
-!       DIFFERENTIAL VOLUMES BETWEEN CLASSES
-!        FAC0 = VK_FRZL(K) - VK_FRZL(MAX(K-1, 1))
-!        FAC1 = VK_FRZL(MIN(K+1,NK)) - VK_FRZL(K)
+!       DIFFERENTIAL SQUARRED RADIUS
         RKSQ = AUX*RK_FRZL(K)**2
-        FAC0 = RKSQ - AUX*RK_FRZL(MAX(K-1,1))**2
-        FAC1 = AUX*RK_FRZL(MIN(K+1,NK))**2
-        FAC1 = FAC1 - RKSQ
+        RKSQ_M1 = AUX*RK_FRZL(MAX(K-1, 1))**2
+        RKSQ_P1 = AUX*RK_FRZL(MIN(K+1,NK))**2
+        FAC0 = RKSQ - RKSQ_M1
+        FAC1 = RKSQ_P1 - RKSQ
 !
-!       ****************debug**************
-!        WRITE(*,*) "FAC0"
-!        WRITE(*,*) FAC0
-!        WRITE(*,*) "FAC1"
-!        WRITE(*,*) FAC1
-!       ****************debug**************
-!
-!       MAXIMAL MASS EXCHANGES BETWEEN CLASSES
-        IF(TWAT.LT.TFRZ) THEN
-          IF(VK_FRZL(K)*SRCF/FAC1.GE.FRZL/DT) THEN
-            SRCF = FAC1*FRZL/(DT*VK_FRZL(K))
-          ENDIF
-        ELSEIF(TWAT.GT.TFRZ.AND.K.NE.NK) THEN
-          IF(VK_FRZL(K+1)*SRCF/FAC1.GE.FRZL_KP1/DT) THEN
-            SRCF = FAC1*FRZL_KP1/(DT*VK_FRZL(K+1))
+!       MAXIMAL MASS EXCHANGES
+        IF(K.NE.NK) THEN
+          IF(TWAT.LT.TFRZ) THEN
+            IF(RKSQ*SRCF/FAC1.GE.FRZL/DT) THEN
+              SRCF = FAC1*FRZL/(DT*RKSQ)
+            ENDIF
+          ELSEIF(TWAT.GT.TFRZ) THEN
+            IF(RKSQ_P1*SRCF/FAC1.GE.FRZL_KP1/DT) THEN
+              SRCF = FAC1*FRZL_KP1/(DT*RKSQ_P1)
+            ENDIF
           ENDIF
         ENDIF
 !
 !       SOURCE TERM FOR CLASS K
-!       -> RECIEVE FROM LOWER CLASS K-1
-!       -> SEND TO HIGHER CLASS K+1
-        FAC0 = RKSQ/FAC0
-        FAC1 = RKSQ/FAC1
         IF(K.EQ.1) THEN
-!         SMALLEST CRISTAL: DOESN'T RECEIVE FROM LOWER CLASS
-!          SRCF_CK = -VK_FRZL(K)*SRCF/FAC1
-          SRCF_CK = -FAC1*SRCF
+!         SMALLEST CRISTAL: DOESN'T EXCHANGE WITH LOWER CLASS
+          SRCF_CK = -RKSQ*SRCF/FAC1
         ELSEIF(K.EQ.NK) THEN
-!         BIGGEST CRISTAL: DOESN'T SEND TO HIGHER CLASS
-!          SRCF_CK = VK_FRZL(K)*SRCF0/FAC0
-          SRCF_CK = FAC0*SRCF0
+!         BIGGEST CRISTAL: DOESN'T EXCHANGE WITH HIGHER CLASS
+          SRCF_CK = RKSQ*SRCF0/FAC0
         ELSE
 !         MEDIUM CRISTAL
-!          SRCF_CK = VK_FRZL(K)*(SRCF0/FAC0-SRCF/FAC1)
-          SRCF_CK = FAC0*SRCF0 - FAC1*SRCF
+          SRCF_CK = RKSQ*(SRCF0/FAC0 - SRCF/FAC1)
         ENDIF
 !
-!       ****************debug**************
-!        WRITE(*,*) "SRCF_CK"
-!        WRITE(*,*) SRCF_CK
-!       ****************debug**************
       ENDIF
 !
       RETURN
