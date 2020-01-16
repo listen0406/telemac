@@ -154,9 +154,10 @@
             ENDDO
 !
 ! ~~>       SOURCE TERM FOR TEMPERATURE (DUE TO FRAZIL GROWTH/DECAY)
-!           TODO: FIX SECOND TERM
             SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
      &        + SUM_SRCF*(TMELT%R(I)-TN%ADR(IND_T)%P%R(I))/(1-SUM_FRZL)
+!           TODO FIX SECOND TERM:
+!     &       + SUM_SRCF*TN%ADR(IND_T)%P%R(I)/(1-SUM_FRZL)
             TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

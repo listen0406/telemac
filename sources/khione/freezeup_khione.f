@@ -62,7 +62,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION CK,QK,SRCF0,FAC1,FAC0,RKSQ,RKSQ_M1,RKSQ_P1
+      DOUBLE PRECISION CK,QK,SRCF0,FACT,RKSQ,RKSQ_M1,RKSQ_P1
       DOUBLE PRECISION, PARAMETER :: AUX = 1.E8
 !
 !-----------------------------------------------------------------------
@@ -93,18 +93,18 @@
         RKSQ = AUX*RK_FRZL(K)**2
         RKSQ_M1 = AUX*RK_FRZL(MAX(K-1, 1))**2
         RKSQ_P1 = AUX*RK_FRZL(MIN(K+1,NK))**2
-        FAC0 = RKSQ - RKSQ_M1
-        FAC1 = RKSQ_P1 - RKSQ
 !
 !       MAXIMAL MASS EXCHANGES
         IF(K.NE.NK) THEN
           IF(TWAT.LT.TFRZ) THEN
-            IF(RKSQ*SRCF/FAC1.GE.FRZL/DT) THEN
-              SRCF = FAC1*FRZL/(DT*RKSQ)
+            FACT = RKSQ/(RKSQ_P1-RKSQ)
+            IF(FACT*SRCF.GE.FRZL/DT) THEN
+              SRCF = FRZL/(DT*FACT)
             ENDIF
           ELSEIF(TWAT.GT.TFRZ) THEN
-            IF(RKSQ_P1*SRCF/FAC1.GE.FRZL_KP1/DT) THEN
-              SRCF = FAC1*FRZL_KP1/(DT*RKSQ_P1)
+            FACT = RKSQ_P1/(RKSQ_P1-RKSQ)
+            IF(FACT*SRCF.GE.FRZL_KP1/DT) THEN
+              SRCF = FRZL_KP1/(DT*FACT)
             ENDIF
           ENDIF
         ENDIF
@@ -112,13 +112,14 @@
 !       SOURCE TERM FOR CLASS K
         IF(K.EQ.1) THEN
 !         SMALLEST CRISTAL: DOESN'T EXCHANGE WITH LOWER CLASS
-          SRCF_CK = -RKSQ*SRCF/FAC1
+          SRCF_CK = -RKSQ*SRCF/(RKSQ_P1 - RKSQ)
         ELSEIF(K.EQ.NK) THEN
 !         BIGGEST CRISTAL: DOESN'T EXCHANGE WITH HIGHER CLASS
-          SRCF_CK = RKSQ*SRCF0/FAC0
+          SRCF_CK = RKSQ*SRCF0/(RKSQ - RKSQ_M1)
         ELSE
 !         MEDIUM CRISTAL
-          SRCF_CK = RKSQ*(SRCF0/FAC0 - SRCF/FAC1)
+          SRCF_CK = RKSQ*(SRCF0/(RKSQ - RKSQ_M1)
+     &                  - SRCF/(RKSQ_P1 - RKSQ))
         ENDIF
 !
       ENDIF
