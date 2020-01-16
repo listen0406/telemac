@@ -51,7 +51,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : DE,RHO_ICE,LH_ICE,TC_WT,CV0,
-     &  AK_FRZL,VK_FRZL,NUSST
+     &  RK_FRZL,AK_FRZL,VK_FRZL,NUSST
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -62,7 +62,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION NF,QF,SRCF0,DVK1,DVK0
+      DOUBLE PRECISION CK,QK,SRCF0,DVK1,DVK0
+      DOUBLE PRECISION, PARAMETER :: AUX = 1.E8
 !
 !-----------------------------------------------------------------------
 !
@@ -70,15 +71,15 @@
       SRCF0 = SRCF
 !
 ! ~~> COMPUTING NUMBER OF PARTICLES PER UNIT VOLUME
-      NF = MAX(CV0, FRZL)
-      NF = MAX(NF/VK_FRZL(K), 1.D0)
+      CK = MAX(CV0, FRZL)
+      CK = MAX(CK, VK_FRZL(K))
 !
 ! ~~> COMPUTING THERMAL GROWTH / DECAY
       IF( TWAT.GE.TFRZ .AND. FRZL.LE.CV0 ) THEN
         SRCF = 0.D0
       ELSE
-        QF = NUSST(K)*TC_WT/DE*(TFRZ-TWAT)*AK_FRZL(K)*NF
-        SRCF = QF/RHO_ICE/LH_ICE
+        QK = NUSST(K)*TC_WT*(TFRZ-TWAT)/DE
+        SRCF = 2.D0*QK*CK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
       ENDIF
 !
 ! ~~> COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
@@ -92,7 +93,24 @@
         DVK0 = VK_FRZL(K) - VK_FRZL(MAX(K-1, 1))
         DVK1 = VK_FRZL(MIN(K+1,NK)) - VK_FRZL(K)
 !
+!        DVK0 = AUX*(RK_FRZL(K)**2 - RK_FRZL(MAX(K-1, 1))**2)
+!        DVK1 = AUX*(RK_FRZL(MIN(K+1,NK))**2 - RK_FRZL(K)**2)
+!
+!        DVK0 = AUX*RK_FRZL(K)*RK_FRZL(K)
+!        DVK0 = DVK0 - AUX*RK_FRZL(MAX(K-1, 1))*RK_FRZL(MAX(K-1, 1))
+!        DVK1 = AUX*RK_FRZL(MIN(K+1,NK))*RK_FRZL(MIN(K+1,NK))
+!        DVK1 = DVK1 - AUX*RK_FRZL(K)*RK_FRZL(K)
+!
 !       MAXIMAL MASS EXCHANGES BETWEEN CLASSES
+!        IF(TWAT.LT.TFRZ) THEN
+!          IF(VK_FRZL(K)*SRCF/DVK1.GE.FRZL/DT) THEN
+!            SRCF = DVK1*FRZL/(DT*VK_FRZL(K))
+!          ENDIF
+!        ELSEIF(TWAT.GT.TFRZ.AND.K.NE.NK) THEN
+!          IF(VK_FRZL(K+1)*SRCF/DVK1.GE.FRZL_KP1/DT) THEN
+!            SRCF = DVK1*FRZL_KP1/(DT*VK_FRZL(K+1))
+!          ENDIF
+!        ENDIF
         IF(TWAT.LT.TFRZ) THEN
           IF(VK_FRZL(K)*SRCF/DVK1.GE.FRZL/DT) THEN
             SRCF = DVK1*FRZL/(DT*VK_FRZL(K))
@@ -109,12 +127,15 @@
         IF(K.EQ.1) THEN
 !         SMALLEST CRISTAL: DOESN'T RECEIVE FROM LOWER CLASS
           SRCF_CK = -VK_FRZL(K)*SRCF/DVK1
+!          SRCF_CK = -AUX*RK_FRZL(K)**2*SRCF/DVK1
         ELSEIF(K.EQ.NK) THEN
 !         BIGGEST CRISTAL: DOESN'T SEND TO HIGHER CLASS
           SRCF_CK = VK_FRZL(K)*SRCF0/DVK0
+!          SRCF_CK = AUX*RK_FRZL(K)**2*SRCF0/DVK0
         ELSE
 !         MEDIUM CRISTAL
           SRCF_CK = VK_FRZL(K)*(SRCF0/DVK0-SRCF/DVK1)
+!          SRCF_CK = AUX*RK_FRZL(K)**2*(SRCF0/DVK0-SRCF/DVK1)
         ENDIF
       ENDIF
 !
