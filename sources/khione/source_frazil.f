@@ -154,6 +154,7 @@
             ENDDO
 !
 ! ~~>       SOURCE TERM FOR TEMPERATURE (DUE TO FRAZIL GROWTH/DECAY)
+!           TODO: FIX SECOND TERM
             SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
      &        + SUM_SRCF*(TMELT%R(I)-TN%ADR(IND_T)%P%R(I))/(1-SUM_FRZL)
             TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
@@ -168,7 +169,8 @@
 ! ~~>       FRAZIL ICE SINK/SOURCE TERM DUE TO MASS EXCHANGES
 !           (DEPOSITION/EROSION) WITH ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            DO J=IND_FRA,IND_FRA+NC_FRA-1
+            DO K=1,NC_FRA
+              J = IND_FRA+K-1
               CALL EROSION_DEPOSITION(
      &          TN%ADR(J)%P%R(I),SRCF,
      &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
