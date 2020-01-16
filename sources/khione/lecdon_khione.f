@@ -310,12 +310,16 @@
 !
       IF(NC_FRA.GT.0) THEN
         DO K=1,NC_FRA
-          RK_FRZL(K) = 5.0E-5
           IF(DIMEN(2, 27).GE.K) THEN
             RK_FRZL(K) = MOTREA( ADRESS(2, 27) + K-1 )
           ELSE
+            IF(K.EQ.1) THEN
+              RK_FRZL(K) = 1.0E-4
+            ELSE
+              RK_FRZL(K) = RK_FRZL(1) + (K-1)*1.0E-4
+            ENDIF
             WRITE(LU,*) 'THE VALUE OF FRAZIL CRISTAL RADIUS ',K
-            WRITE(LU,*) 'IS NOT GIVEN, IT IS SET TO 5.10-5'
+            WRITE(LU,*) ' IS NOT GIVEN, RADIUS IS SET TO ', RK_FRZL(K)
           ENDIF
           NUSST(K) = NUSS
           PI = 4.D0*ATAN(1.D0)
