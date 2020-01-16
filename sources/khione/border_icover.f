@@ -30,7 +30,7 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY:BD_ICE,ANFEM,THIFEMF,THIFEMS,
-     &                              DWB,ANFEM0,IT1,IT2,T1,
+     &                              ANFEM0,IT1,IT2,T1,
      &                              ICETYPE,VCRBOR,VCRBOM,TCR,VZ,
      &                              LH_ICE,LIN_WATAIR,TC,TMELT,ICELOC,
      &                              ICETYPEP
@@ -227,14 +227,6 @@
               IF(IL.EQ.1) ICELOC%I(I) = 3         !=> INSTANT SWITCH
               IF(IL.EQ.2) ICELOC%I(I) = 4         !=> INSTANT SWITCH
             ENDIF
-          ENDIF
-!
-!     > EXPANDING DYNAMIC BORDER ICE COVER OVER THE EDGE
-          IF( ICELOC%I(I) .GE. 3 .AND.
-     &        DWB%R(I).GE.1.D0 ) THEN
-            IF(IL.EQ.3) ICELOC%I(I) = 1         !=> INSTANT SWITCH
-            IF(IL.EQ.4) ICELOC%I(I) = 2         !=> INSTANT SWITCH
-            ICETYPEP%I(I) = 2         !=> INSTANT SWITCH
           ENDIF
 !
         ENDDO

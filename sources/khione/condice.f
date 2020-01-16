@@ -81,19 +81,9 @@
       CALL OS('X=C     ', X=THIFEMS, C=0.D0 )
 !     FRAZIL ICE THICKNESS
       CALL OS('X=C     ', X=THIFEMF, C=0.D0 )
-!     DYNAMIC ICE GROWTH AREA AS A FRACTION OF THE NODE AREA
-      CALL OS('X=C     ', X=DWB, C=0.D0 )
-!
 !     UNDERCOVER ICE THICKNESS
       CALL OS('X=C     ', X=HUN, C=0.D0 )
 !
-!     ICE VELOCITY COMPONENTS
-      CALL OS('X=C     ', X=U_ICE, C=0.D0 )
-      CALL OS('X=C     ', X=V_ICE, C=0.D0 )
-      CALL OS('X=C     ', X=H_ICE, C=0.D0 )
-!
-      CALL OS('X=C     ', X=TIWX, C=0.D0 )
-      CALL OS('X=C     ', X=TIWY, C=0.D0 )
       CALL OS('X=C     ', X=ICESTR, C=FICE )
 !
 !     VERTICAL TURBULENT INTENSITY
@@ -111,49 +101,6 @@
 !
 !***********************************************************************
 !
-        CALL OS('X=C     ', X=XFEM, C=0.D0 )
-        CALL OS('X=C     ', X=YFEM, C=0.D0 )
-        CALL OS('X=C     ', X=GAMC, C=0.D0 )
-        CALL OS('X=C     ', X=GAMA, C=0.D0 )
-        CALL OS('X=C     ', X=HTW, C=0.D0 )
-        CALL OS('X=C     ', X=ZWI, C=0.D0 )
-!        CALL OS('X=C     ', X=VB, C=0.D0 )
-        CALL OS('X=C     ', X=DTHIFEM, C=0.D0 )
-        CALL OS('X=C     ', X=UICE, C=0.D0 )
-        CALL OS('X=C     ', X=VICE, C=0.D0 )
-        CALL OS('X=C     ', X=UQX, C=0.D0 )
-        CALL OS('X=C     ', X=UQY, C=0.D0 )
-        CALL OS('X=C     ', X=QX, C=0.D0 )
-        CALL OS('X=C     ', X=QY, C=0.D0 )
-        CALL OS('X=C     ', X=TMICE, C=0.D0 )
-        CALL OS('X=C     ', X=CNIEND, C=0.D0 )
-        CALL OS('X=C     ', X=ETA, C=0.D0 )
-        CALL OS('X=C     ', X=ETAB, C=0.D0 )
-        CALL OS('X=C     ', X=ZWAT, C=0.D0 )
-        CALL OS('X=C     ', X=ZICE, C=0.D0 )
-        CALL OS('X=C     ', X=HBED, C=0.D0 )
-        CALL OS('X=C     ', X=HICE, C=0.D0 )
-        CALL OS('X=C     ', X=TISFEM, C=0.D0 )
-        CALL OS('X=C     ', X=TIPFEM, C=0.D0 )
-!        CALL OS('X=C     ', X=THUN, C=0.D0 )
-        CALL OS('X=C     ', X=UNQIC0, C=0.D0 )
-        CALL OS('X=C     ', X=UNQIC, C=0.D0 )
-        CALL OS('X=C     ', X=UNQP0, C=0.D0 )
-        CALL OS('X=C     ', X=UNQP, C=0.D0 )
-        CALL OS('X=C     ', X=UNFORML, C=0.D0 )
-        CALL OS('X=C     ', X=UNUXP, C=0.D0 )
-        CALL OS('X=C     ', X=UNUYP, C=0.D0 )
-        CALL OS('X=C     ', X=UNFS, C=0.D0 )
-        CALL OS('X=C     ', X=UNVP, C=0.D0 )
-        CALL OS('X=C     ', X=TIOUT, C=0.D0 )
-        CALL OS('X=C     ', X=TISP, C=0.D0 )
-        CALL OS('X=C     ', X=TIPP, C=0.D0 )
-        CALL OS('X=C     ', X=DHIOUT, C=0.D0 )
-        CALL OS('X=C     ', X=TIWX, C=0.D0 )
-        CALL OS('X=C     ', X=TIWY, C=0.D0 )
-        CALL OS('X=C     ', X=ALAFAN, C=0.D0 )
-!        CALL OS('X=C     ', X=IRDIV, C=0.D0 )
-
       DO I = 1, NPOIN
         ISBORDER%I(I) = 0
         ISBANK%I(I) = 0

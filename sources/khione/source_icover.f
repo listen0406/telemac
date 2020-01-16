@@ -27,9 +27,9 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY: ICOVER_IMPACT,BD_ICE,RHO_ICE,
      &                               RHO_AIR,
-     &                               FICE,FICE_MAX,U_ICE,V_ICE,
-     &                               H_ICE,VZ,IFROT,IFICE,ICESTR,
-     &                               TIWX,TIWY,ANFEM,THIE,
+     &                               FICE,FICE_MAX,
+     &                               VZ,IFROT,IFICE,ICESTR,
+     &                               ANFEM,THIE,
      &                               THIFEMS,THIFEMF,
      &                               HUN,DCOVX,DCOVY,RO0
 !
