@@ -29,8 +29,8 @@ class VnvStudy(AbstractVnvStudy):
         # Generation of a boundary serfaing file to set data from tomawac on the boundary
         self.add_command('vnv_generate_bnd_2d',
                          "converter.py generate_bnd "+
-                         "--varnames='WAVE HEIGHT HM0 ;MEAN DIRECTION  ;WATER DEPTH     ;FORCE FX        ;FORCE FY        ' "+
-                         "--varunits='M               ;DEG             ;M               ;M/S2            ;M/S2            ' "+
+                         "--varnames='WAVE HEIGHT HM0;MEAN DIRECTION;WATER DEPTH;FORCE FX;FORCE FY' "+
+                         "--varunits='M;DEG;M;M/S2;M/S2' "+
                          "geo_beach.cli geo_beach.slf tom_plage_res.slf tom_plage_lqd.lqd")
 
         # Generation of an atmonspheric file
