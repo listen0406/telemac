@@ -910,10 +910,10 @@ RUBRIQUE1 =
 'WAQ PARAMETERS';'EUTROPHICATION';'EUTRO AND O2'
 NIVEAU = 1
 AIDE =
-'En mgO$_2$/l. Variable $C_S$ = 9~mgO$_2$/l at 20$^{\circ}$C.
+'En mgO$_2$/l. Variable $C_s$ = 9~mgO$_2$/l at 20$^{\circ}$C.
 Pour EUTRO+O2.'
 AIDE1 =
-'In mgO$_2$/l. Variable $C_S$ = 9~mgO$_2$/l at 20$^{\circ}$C.
+'In mgO$_2$/l. Variable $C_s$ = 9~mgO$_2$/l at 20$^{\circ}$C.
 For EUTRO+O2.'
 /
 NOM = 'FORMULE DE CALCUL DE K2'
