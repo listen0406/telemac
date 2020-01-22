@@ -4,8 +4,6 @@ Validation script for gouttedo
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from postel.plot_actions import *
-from postel.plot_vnv import *
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -23,7 +21,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        
+
         # WC2003 T2D+GAI scalar mode
         self.add_study('vnv_1',
                        'telemac2d',
@@ -47,7 +45,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        
+
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_WC2003.slf',
@@ -83,4 +81,4 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        
+

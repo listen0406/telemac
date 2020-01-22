@@ -11,7 +11,6 @@
 #******************************************************************************
 import os
 import numpy as np
-import matplotlib.pylab as plt
 
 #------------------------
 # PARAMETERS:
@@ -206,6 +205,7 @@ def polyd3_coef(coef, z, q, h, zm):
 # UNIT TESTS:
 #------------------------
 def test_bottom_class():
+    import matplotlib.pylab as plt
     x = np.linspace(0., 20., 2001)
     bottom_functions = ['parabolic', 'exponential']
     for funct in bottom_functions:
@@ -215,6 +215,7 @@ def test_bottom_class():
     plt.show()
 
 def test_solution():
+    import matplotlib.pylab as plt
     bottom_function = 'exponential'
     solsub = BumpAnalyticSol(\
         flow='sub', Q=1.5, hl=0.8, bottom_function=bottom_function)
@@ -233,6 +234,7 @@ def test_solution():
     plt.show()
 
 def debug_solution_trans():
+    import matplotlib.pylab as plt
     bottom_function = 'exponential'
     Qin = 0.45
     HL = .35

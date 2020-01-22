@@ -2,10 +2,6 @@
 """
 Validation script for flume_trapeze
 """
-import datetime
-import matplotlib.dates as mdates
-import matplotlib.pyplot as plt
-from postel.deco_vnv import decoVNV, decoVNV_1d
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
@@ -74,6 +70,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        import datetime
+        import matplotlib.dates as mdates
+        import matplotlib.pyplot as plt
+        from postel.deco_vnv import decoVNV, decoVNV_1d
         from postel.plot_actions import plot1d, plot2d_scalar_filled_contour
         from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
             vnv_plot1d_history, vnv_plot1d_polylines
