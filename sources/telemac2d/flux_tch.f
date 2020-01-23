@@ -166,12 +166,6 @@
               CALL FLU_TCHAMEN(H1,H2,ZF1,ZF2,ETA1,ETA2,
      &              V21,V22,V31,V32,XNN,YNN,FLXI,FLXJ,G)
 !
-!*****************************FOR TEST PURPOSES******************************
-!              CALL FLU_ZOKAGOA(H1,H2,ZF1,ZF2,ETA1,ETA2,V21,V22,
-!     &                         V31,V32,XNN,YNN,FLXI,FLXJ,G)
-!*****************************FOR TEST PURPOSES******************************
-!
-!
 !             FOR PARALLELISM
 !
               IF(NCSIZE.GT.1)THEN
