@@ -163,8 +163,14 @@
 !           AT LEAST ONE WET CELL
 !
             IF(IDRY.LT.2)THEN
-              CALL FLU_TCHAMEN(H1,H2,ETA1,ETA2,V21,V22,
-     &                         V31,V32,XNN,YNN,FLXI,FLXJ,G)
+              CALL FLU_TCHAMEN(H1,H2,ZF1,ZF2,ETA1,ETA2,
+     &              V21,V22,V31,V32,XNN,YNN,FLXI,FLXJ,G)
+!
+!*****************************FOR TEST PURPOSES******************************
+!              CALL FLU_ZOKAGOA(H1,H2,ZF1,ZF2,ETA1,ETA2,V21,V22,
+!     &                         V31,V32,XNN,YNN,FLXI,FLXJ,G)
+!*****************************FOR TEST PURPOSES******************************
+!
 !
 !             FOR PARALLELISM
 !

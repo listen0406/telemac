@@ -70,27 +70,27 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('kin2_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
         del cas
 
-        #======================================================================
-        # ZOKAGOA run
-        cas = TelemacCas('t2d_bump_FV.cas', get_dico('telemac2d'))
-        self.set_bumpsub_values(cas)
-        cas.set('FINITE VOLUME SCHEME', 3)
-        self.add_study('zoka_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
-        # ZOKAGOA parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('zoka_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
-        del cas
+#        #======================================================================
+#        # ZOKAGOA run
+#        cas = TelemacCas('t2d_bump_FV.cas', get_dico('telemac2d'))
+#        self.set_bumpsub_values(cas)
+#        cas.set('FINITE VOLUME SCHEME', 3)
+#        self.add_study('zoka_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
+#        # ZOKAGOA parallel mode
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('zoka_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
+#        del cas
 
-        #======================================================================
-        # TCHAMEN run
-        cas = TelemacCas('t2d_bump_FV.cas', get_dico('telemac2d'))
-        self.set_bumpsub_values(cas)
-        cas.set('FINITE VOLUME SCHEME', 4)
-        self.add_study('tcha_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
-        # TCHAMEN parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('tcha_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
-        del cas
+#        #======================================================================
+#        # TCHAMEN run
+#        cas = TelemacCas('t2d_bump_FV.cas', get_dico('telemac2d'))
+#        self.set_bumpsub_values(cas)
+#        cas.set('FINITE VOLUME SCHEME', 4)
+#        self.add_study('tcha_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
+#        # TCHAMEN parallel mode
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('tcha_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
+#        del cas
 
         #======================================================================
         # HLLC run

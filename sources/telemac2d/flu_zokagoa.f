@@ -45,23 +45,24 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVAR
+      INTEGER IVAR, CHOICE_D
 !
-      DOUBLE PRECISION GSUR2,ALPHA,FLUIJ_1,EPS,UI,UJ,VI,VJ
-      DOUBLE PRECISION U_IJ,D_IJ,C_IJ,C_I,C_J,UI0,UJ0
-      DOUBLE PRECISION FLUIJ_2I,FLUIJ_2J,FLUIJ_3,DIJS2,FLUIJ_20
-      DOUBLE PRECISION FLUIJ_3I,FLUIJ_3J,FLUIJ_1I,FLUIJ_1J
+      DOUBLE PRECISION UI,UJ,VI,VJ,UI0,UJ0
       DOUBLE PRECISION HI,HJ,ETAI,ETAJ,ZFI,ZFJ
+      DOUBLE PRECISION GSUR2,ALPHA,EPS
+      DOUBLE PRECISION U_IJ,D_IJ,C_IJ,C_I,C_J,DIJS2
+      DOUBLE PRECISION FLUIJ_1I,FLUIJ_1J,FLUIJ_1
+      DOUBLE PRECISION FLUIJ_2I,FLUIJ_2J,FLUIJ_20
+      DOUBLE PRECISION FLUIJ_3I,FLUIJ_3J,FLUIJ_3
 !
 !-----------------------------------------------------------------------
 !
-      ALPHA=0.5D0
       EPS=1.E-6
+      ALPHA=0.5D0
       GSUR2=G/2.D0
+      CHOICE_D=1
 !
 !-----------------------------------------------------------------------
-!
-! VELOCITIES
 !
       HI=H1
       HJ=H2
@@ -74,7 +75,7 @@
       ZFI=ZF1
       ZFJ=ZF2
 !
-! ROTATION
+!     ROTATION
 !
       UI0 = UI
       UI  = XNN*UI0+YNN*VI
@@ -84,7 +85,7 @@
       UJ  = XNN*UJ0+YNN*VJ
       VJ  =-YNN*UJ0+XNN*VJ
 !
-!     WET DRY TRANSITION
+!     WET/DRY TREATMENT
 !
       IF(ETAI.LT.ZFJ.AND.HJ.LE.EPS
      &   .AND.UI.GE.0.D0.AND.HI.GT.EPS) THEN
@@ -102,15 +103,31 @@
         VI = 0.D0
       ENDIF
 !
-!     LET'S COMPUTE D_IJ
+!     D_IJ COMPUTATION
 !
-      U_IJ=0.5D0*(UI+UJ)
-      C_IJ=SQRT(GSUR2*(HI+HJ))
-      D_IJ=ALPHA*MAX(ABS(U_IJ-C_IJ),MAX(ABS(U_IJ),ABS(U_IJ+C_IJ)))
+      IF(CHOICE_D.EQ.1) THEN
+!       ZOKAGOA'S CHOICE (MASS CONSERVATIVE)
+        U_IJ=0.5D0*(UI+UJ)
+        C_IJ=SQRT(GSUR2*(HI+HJ))
+        D_IJ=ALPHA*MAX(ABS(U_IJ-C_IJ),MAX(ABS(U_IJ),ABS(U_IJ+C_IJ)))
 !
-! CENTERED FLUX COMPUTATION
+      ELSEIF(CHOICE_D.EQ.2) THEN
+!       TORO'S CHOICE (VIOLATE MASS CONSERVATION)
+        C_I=SQRT(G*HI)
+        C_J=SQRT(G*HJ)
+        D_IJ=MAX(ABS(UI)+C_I,ABS(UJ)+C_J)
 !
-! ZOKAGOA FLUX
+      ELSE
+        WRITE(LU,4020) CHOICE_D
+4020    FORMAT(1X,'FLU_TCH: ERROR IN THE UPWIND CHOICE: ',1I6)
+        CALL PLANTE(1)
+        STOP
+!
+      ENDIF
+!
+!     CENTERED FLUX COMPUTATION
+!
+!     ZOKAGOA FLUX
 !
       FLUIJ_1 = 0.5D0*(HI*UI+HJ*UJ)
       FLUIJ_2I= 0.5D0*(HI*(UI*UI)+HJ*(UJ*UJ) +
@@ -121,35 +138,36 @@
      &          G*ZFJ*(ETAI+ETAJ) )
       FLUIJ_3 = 0.5D0*(HI*UI*VI+HJ*UJ*VJ)
 !
-! UPWIND ADDING
+!     UPWINDING
 !
       DIJS2=0.5D0*D_IJ
-      FLUIJ_1I  = FLUIJ_1 - DIJS2*(ETAJ-ETAI)
-      FLUIJ_1J  = FLUIJ_1 + DIJS2*(ETAJ-ETAI)
+!
+      FLUIJ_1I = FLUIJ_1  - DIJS2*(ETAJ-ETAI)
+      FLUIJ_1J = FLUIJ_1  - DIJS2*(ETAJ-ETAI)
       FLUIJ_2I = FLUIJ_2I - DIJS2*(HJ*UJ-HI*UI)
-      FLUIJ_2J = FLUIJ_2J + DIJS2*(HJ*UJ-HI*UI)
-      FLUIJ_3I  = FLUIJ_3 - DIJS2*(HJ*VJ-HI*VI)
-      FLUIJ_3J  = FLUIJ_3 + DIJS2*(HJ*VJ-HI*VI)
+      FLUIJ_2J = FLUIJ_2J - DIJS2*(HJ*UJ-HI*UI)
+      FLUIJ_3I = FLUIJ_3  - DIJS2*(HJ*VJ-HI*VI)
+      FLUIJ_3J = FLUIJ_3  - DIJS2*(HJ*VJ-HI*VI)
 !
-! INVERSE ROTATION
+!     INVERSE ROTATION
 !
-      FLUIJ_20  = FLUIJ_2I
-      FLUIJ_2I  = XNN*FLUIJ_20-YNN*FLUIJ_3I
-      FLUIJ_3I  = YNN*FLUIJ_20+XNN*FLUIJ_3I
+      FLUIJ_20 = FLUIJ_2I
+      FLUIJ_2I = XNN*FLUIJ_20-YNN*FLUIJ_3I
+      FLUIJ_3I = YNN*FLUIJ_20+XNN*FLUIJ_3I
 !
-      FLUIJ_20  = FLUIJ_2J
-      FLUIJ_2J  = XNN*FLUIJ_20-YNN*FLUIJ_3J
-      FLUIJ_3J  = YNN*FLUIJ_20+XNN*FLUIJ_3J
+      FLUIJ_20 = FLUIJ_2J
+      FLUIJ_2J = XNN*FLUIJ_20-YNN*FLUIJ_3J
+      FLUIJ_3J = YNN*FLUIJ_20+XNN*FLUIJ_3J
 !
-! FINAL FLUX
+!     FINAL FLUX
 !
-      FLXI(1) =  FLUIJ_1I
-      FLXI(2) =  FLUIJ_2I
-      FLXI(3) =  FLUIJ_3I
+      FLXI(1) = FLUIJ_1I
+      FLXI(2) = FLUIJ_2I
+      FLXI(3) = FLUIJ_3I
 !
-      FLXJ(1) =  FLUIJ_1J
-      FLXJ(2) =  FLUIJ_2J
-      FLXJ(3) =  FLUIJ_3J
+      FLXJ(1) = FLUIJ_1J
+      FLXJ(2) = FLUIJ_2J
+      FLXJ(3) = FLUIJ_3J
 !
 !-----------------------------------------------------------------------
 !

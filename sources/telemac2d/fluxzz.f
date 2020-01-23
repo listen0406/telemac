@@ -23,7 +23,7 @@
 !+ adaptation with the new data structure (common with FEM)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! |  CE            |<-->|  FLUX  INCREMENTS AT INTERNAL FACES          |                          |
+! |  CE            |<-->|  FLUX  INCREMENTS AT INTERNAL FACES          |
 ! |  ELTSEG        | -->|  SEGMENT NUMBERS PER ELEMENT                 |
 ! |  G             | -->|  GRAVITY                                     |
 ! |  NELEM         | -->|  NUMBER OF TOTAL ELEMENTS                    |
@@ -69,7 +69,7 @@
       LOGICAL, ALLOCATABLE :: YESNO(:)
 !-----------------------------------------------------------------------
 !**************************************************************
-      EPS=1.E-3
+      EPS=1.E-6
       DEMI = 0.5D0
       ALLOCATE(YESNO(NSEG),STAT=IER)
       CALL CHECK_ALLOCATE(IER, "FLUXZZ:YESNO")

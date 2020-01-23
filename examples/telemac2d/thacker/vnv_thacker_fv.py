@@ -30,8 +30,8 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('roe_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
         del cas
 
-        #======================================================================
-        # KIN1 run
+        ======================================================================
+         KIN1 run
         cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
         self.add_study('kin1_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
@@ -50,25 +50,25 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('kin2_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
         del cas
 
-        #======================================================================
-        # ZOKAGOA run
-        cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 3)
-        self.add_study('zoka_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
-        # ZOKAGOA parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('zoka_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
-        del cas
+#        #======================================================================
+#        # ZOKAGOA run
+#        cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
+#        cas.set('FINITE VOLUME SCHEME', 3)
+#        self.add_study('zoka_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
+#        # ZOKAGOA parallel mode
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('zoka_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
+#        del cas
 
-        #======================================================================
-        # TCHAMEN run
-        cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 4)
-        self.add_study('tcha_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
-        # TCHAMEN parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('tcha_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
-        del cas
+#        #======================================================================
+#        # TCHAMEN run
+#        cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
+#        cas.set('FINITE VOLUME SCHEME', 4)
+#        self.add_study('tcha_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
+#        # TCHAMEN parallel mode
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('tcha_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
+#        del cas
 
         #======================================================================
         # HLLC run
