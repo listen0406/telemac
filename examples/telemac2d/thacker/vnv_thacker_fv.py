@@ -30,8 +30,8 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('roe_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
         del cas
 
-        ======================================================================
-         KIN1 run
+        #======================================================================
+        # KIN1 run
         cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
         self.add_study('kin1_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
