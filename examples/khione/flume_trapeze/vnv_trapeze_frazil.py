@@ -73,7 +73,6 @@ class VnvStudy(AbstractVnvStudy):
         import datetime
         import matplotlib.dates as mdates
         import matplotlib.pyplot as plt
-        from postel.deco_vnv import decoVNV, decoVNV_1d
         from postel.plot_actions import plot1d, plot2d_scalar_filled_contour
         from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
             vnv_plot1d_history, vnv_plot1d_polylines
@@ -233,6 +232,9 @@ def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     """
     Plot 1d timeseries of temperature and frazil
     """
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+    from postel.deco_vnv import decoVNV, decoVNV_1d
     # plot initialization
     plt.style.use('default')
     plt.rcParams.update(decoVNV)
