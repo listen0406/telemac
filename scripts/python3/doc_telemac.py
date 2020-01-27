@@ -317,15 +317,16 @@ def generate_doxygen(doxydoc, verbose):
     @param verbose If True display doxygen listing
     """
 
-    # Checking that the converter is compiled
-    converter_path = path.join(CFGS.get_root(),
-                               'optionals',
-                               'addons',
-                               'to_f90')
+    if doxydoc == "doxydocs":
+        # Checking that the converter is compiled
+        converter_path = path.join(CFGS.get_root(),
+                                   'optionals',
+                                   'addons',
+                                   'to_f90')
 
-    if not path.exists(path.join(converter_path, 'f77_to_f90')):
-        raise TelemacException(
-            "You need to compile the converter in :\n"+converter_path)
+        if not path.exists(path.join(converter_path, 'f77_to_f90')):
+            raise TelemacException(
+                "You need to compile the converter in :\n"+converter_path)
 
     # Compiling sources doxygen
     doxy_dir = path.join(CFGS.get_root(),
