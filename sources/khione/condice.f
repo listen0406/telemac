@@ -120,8 +120,6 @@
       CALL OS('X=X+CY  ', X=H, Y=THIFEMS, C=-RHO_ICE/RO0 )
       CALL OS('X=X+CY  ', X=H, Y=THIFEMF, C=-RHO_ICE/RO0 )
 !
-!     ADJUST INITIAL VELOCITY COMPONENTS AS A RESULT OF ICE COVER ?
-!
 !-----------------------------------------------------------------------
 !
       RETURN

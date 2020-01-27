@@ -59,7 +59,7 @@
 !     COMPUTES THE EQUIVALENT SURFACE ELEVATION
 !=======================================================================
 !
-      IF( (LEO.AND.SORLEO(17)).OR.(IMP.AND.SORIMP(17)) ) THEN
+      IF( (LEO.AND.SORLEO(15)).OR.(IMP.AND.SORIMP(15)) ) THEN
 !       TELSOR%ADR(4)%P: H
 !       TELSOR%ADR(6)%P: ZF
         DO I = 1,NPOIN
@@ -72,7 +72,7 @@
 !     COMPUTES THE TOP OF THE ICE COVER
 !=======================================================================
 !
-      IF( (LEO.AND.SORLEO(18)).OR.(IMP.AND.SORIMP(18)) ) THEN
+      IF( (LEO.AND.SORLEO(16)).OR.(IMP.AND.SORIMP(16)) ) THEN
 !       TELSOR%ADR(4)%P: H
 !       TELSOR%ADR(6)%P: ZF
         DO I = 1,NPOIN
@@ -85,7 +85,7 @@
 !     COMPUTES THE BOTTOM OF THE ICE COVER, ALSO THE SURFACE ELEVATION
 !=======================================================================
 !
-      IF( (LEO.AND.SORLEO(19)).OR.(IMP.AND.SORIMP(19)) ) THEN
+      IF( (LEO.AND.SORLEO(17)).OR.(IMP.AND.SORIMP(17)) ) THEN
 !       TELSOR%ADR(4)%P: H
 !       TELSOR%ADR(6)%P: ZF
         CALL OS( 'X=Y+Z   ', X=T5,Y=TELSOR%ADR(4)%P,Z=TELSOR%ADR(6)%P )
@@ -95,7 +95,7 @@
 !     CONVERTER ICE CHARACTERISTICS (PRIME NUMBER) INTO ITS REAL PART
 !=======================================================================
 !
-      IF( (LEO.AND.SORLEO(21)).OR.(IMP.AND.SORIMP(21)) ) THEN
+      IF( (LEO.AND.SORLEO(19)).OR.(IMP.AND.SORIMP(19)) ) THEN
         DO I = 1,NPOIN
           ICETYPE%R(I) = 1.D0 * ICETYPE%I(I)
         ENDDO

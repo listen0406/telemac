@@ -80,6 +80,7 @@
 !-----------------------------------------------------------------------
 !
 !     NOTE THAT "AT" FROM DIFSOU IS AREADY TOO FAR GONE
+      HIN = 0.D0
       CALL SYNC_METEO(AT-DT)
 !
 !=======================================================================
@@ -196,8 +197,8 @@
 !             COMPUTING ICE COVER THERMAL GROWTH
               CALL ICOVER_GROWTH( TAIR%R(I),TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),SUMPH%R(I),
-     &          ANFEM%R(I),THIFEMS%R(I),THIFEMF%R(I),
-     &          SURF_EF,(0.D0), HIN,FHC, DT )
+     &          ANFEM%R(I),THIFEMS%R(I),
+     &          FHC, DT )
 !
 !             COMPUTING TOTAL ICE THICKNESS
               THIFEM%R(I) = THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I)

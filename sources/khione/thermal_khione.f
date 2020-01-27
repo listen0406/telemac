@@ -319,8 +319,8 @@
                      SUBROUTINE ICOVER_GROWTH
 !                    ************************
 !
-     &  ( TAIR,TWAT,TFRZ, SUMPH, ANFEM, THIFEMS,THIFEMF,
-     &    EPK,HS1, HIN,FHC, DT )
+     &  ( TAIR,TWAT,TMELT, SUMPH, ANFEM, THIFEMS,
+     &    FHC, DT )
 !
 !***********************************************************************
 ! RICE-2D    V7P3                                          11/11/2016
@@ -329,7 +329,6 @@
 !brief
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!! EPK     !-->| SURFACE OR PARCEL ICE POROSITY
 !| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -341,10 +340,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: EPK,FHC,HS1
-      DOUBLE PRECISION, INTENT(IN)    :: TAIR,TWAT,TFRZ,SUMPH
+      DOUBLE PRECISION, INTENT(IN)    :: FHC
+      DOUBLE PRECISION, INTENT(IN)    :: TAIR,TWAT,TMELT,SUMPH
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(INOUT) :: ANFEM,HIN,THIFEMS,THIFEMF
+      DOUBLE PRECISION, INTENT(INOUT) :: ANFEM,THIFEMS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -358,54 +357,24 @@
 !     SUMPH = PHPS + CST_ICEAIR + ( TAIR-TFRZ )*LIN_ICEAIR
 !     GROWTH OF ICE COVER DUE TO COLD SURFACE AIR TEMPERATURE
 !
-      IF( TAIR.LT.TFRZ ) THEN
+      IF( TAIR.LT.TMELT ) THEN
 !
         DH = MAX( 0.D0, - SUMPH * ( DT/RHO_ICE/LH_ICE ) /
-     &    ( THIFEMS*LIN_ICEAIR/TC_BI + 1.D0 + HS1*LIN_ICEAIR/TC_S ) )
-        B1 = HIN*EPK
-        B2 = B1 + THIFEMF*SURF_EF
-        IF( DH.LT.B1 ) THEN
-          DH = DH / EPK
-          THIFEMS = THIFEMS + DH
-          HIN = HIN - DH
-        ELSEIF( DH.LT.B2 ) THEN
-          DH = DH - HIN * EPK
-          DH = DH / SURF_EF
-          THIFEMS = THIFEMS + HIN + DH
-          HIN = 0.D0
-          THIFEMF = THIFEMF - DH
-        ELSE
-          DH = DH - HIN * EPK - THIFEMF * SURF_EF
-          THIFEMS = THIFEMS + HIN + THIFEMF + DH
-          HIN = 0.D0
-          THIFEMF = 0.D0
-        ENDIF
-      ENDIF
+     &    ( THIFEMS*LIN_ICEAIR/TC_BI + 1.D0  ) )
+        THIFEMS = THIFEMS + DH
 !
+      ENDIF
 !-----------------------------------------------------------------------
 !
 !     MELTING OF ICE COVER DUE TO WARM SURFACE AIR TEMPERATURE
 !
-      IF( TAIR.GT.TFRZ ) THEN
+      IF( TAIR.GT.TMELT ) THEN
         DH = MIN( 0.D0, - SUMPH * DT /( RHO_ICE*LH_ICE ) )
         B1 = THIFEMS
-        B2 = B1 + HIN*( 1.D0-EPK )
-        B3 = B2 + THIFEMF*( 1.D0-SURF_EF )
         IF( B1.GT.ABS(DH) ) THEN
           THIFEMS = THIFEMS + DH
-        ELSEIF( B2.GT.ABS(DH) ) THEN
-          DH = DH + THIFEMS
-          HIN = HIN + DH / ( 1.D0-EPK )
-          THIFEMS = 0.D0
-        ELSEIF( B3.GT.ABS(DH) ) THEN
-          DH = DH + THIFEMS + HIN * ( 1.D0-EPK )
-          THIFEMF = THIFEMF + DH / ( 1.D0-SURF_EF )
-          THIFEMS = 0.D0
-          HIN = 0.D0
         ELSE
-          THIFEMF = 0.D0
           THIFEMS = 0.D0
-          HIN = 0.D0
         ENDIF
       ENDIF
 !
@@ -413,26 +382,13 @@
 !
 !     MELTING OF ICE COVER DUE TO WARM UNDER WATER TEMPERATURE
 !
-      IF( TWAT.GT.TFRZ ) THEN
-        DH = FHC * ( TWAT-TFRZ ) * DT / ( RHO_ICE * LH_ICE )
-        B1 = THIFEMF*( 1.D0-SURF_EF )
-        B2 = B1 + HIN*( 1.D0-EPK )
-        B3 = B2 + THIFEMS
-        IF( DH.LT.B1 ) THEN
-          THIFEMF = THIFEMF - DH / ( 1.D0-SURF_EF )
-        ELSEIF( DH.LT.B2 ) THEN
-          DH = DH - THIFEMF * ( 1.D0-SURF_EF )
-          HIN = HIN - DH / ( 1.D0-EPK )
-          THIFEMF = 0.0
-        ELSEIF( DH.LT.B3 ) THEN
-          DH = DH - HIN*( 1.D0-EPK ) - THIFEMF*( 1.D0-SURF_EF )
-          THIFEMF = 0.0
+      IF( TWAT.GT.TMELT ) THEN
+        DH = FHC * ( TWAT-TMELT ) * DT / ( RHO_ICE * LH_ICE )
+        B3 = THIFEMS
+        IF( DH.LT.B3 ) THEN
           THIFEMS = THIFEMS - DH
-          HIN = 0.0
         ELSE
-          THIFEMF = 0.0
           THIFEMS = 0.0
-          HIN = 0.0
         ENDIF
       ENDIF
 !
@@ -441,8 +397,7 @@
 !     NOT ALLOWING NEGATIVE ICE COVER THICKNESS
 !
       IF( THIFEMS.LE.0.D0 ) THIFEMS = 0.D0
-      IF( THIFEMF.LE.0.D0 ) THIFEMF = 0.D0
-      IF( (THIFEMS+THIFEMF).LE.0.D0 ) ANFEM = 0.D0
+      IF( THIFEMS.LE.0.D0 ) ANFEM = 0.D0
 !
 !-----------------------------------------------------------------------
 !

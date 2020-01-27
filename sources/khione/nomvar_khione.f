@@ -87,7 +87,7 @@
         TEXTPR(17) = 'BOTTOM ICE COVERM               '
         TEXTPR(18) = 'TOTAL ICE THICK.M               '
         TEXTPR(19) = 'CHARACTERISTICS                 '
-        TEXTE (20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTPR(20) = 'PRECIP HEAT FLUX[SI]            '
 !
 !-----------------------------------------------------------------------
 !
@@ -139,7 +139,7 @@
         TEXTPR(17) = 'BOTTOM ICE COVERM               '
         TEXTPR(18) = 'TOTAL ICE THICK.M               '
         TEXTPR(19) = 'CARACTERISTIQUES                '
-        TEXTE (20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTPR(20) = 'PRECIP HEAT FLUX[SI]            '
 !
       ENDIF
 !
