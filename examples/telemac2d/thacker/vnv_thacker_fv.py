@@ -20,15 +20,15 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        #======================================================================
-        # ROE run
-        cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 0)
-        self.add_study('roe_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
-        # ROE parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('roe_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
-        del cas
+#        #======================================================================
+#        # ROE run
+#        cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
+#        cas.set('FINITE VOLUME SCHEME', 0)
+#        self.add_study('roe_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
+#        # ROE parallel mode
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('roe_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
+#        del cas
 
         #======================================================================
         # KIN1 run
@@ -91,6 +91,31 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+#        self.check_epsilons('roe_seq:T2DRES', 'f2d_thacker-roe.slf', eps=[1e-8])
+#        self.check_epsilons('roe_par:T2DRES', 'f2d_thacker-roe.slf', eps=[1e-8])
+#        self.check_epsilons('roe_seq:T2DRES', 'roe_seq:T2DRES', eps=[1e-8])
+
+        self.check_epsilons('kin1_seq:T2DRES', 'f2d_thacker-kin1.slf', eps=[1e-8])
+        self.check_epsilons('kin1_par:T2DRES', 'f2d_thacker-kin1.slf', eps=[1e-8])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES', eps=[1e-8])
+
+        self.check_epsilons('kin2_seq:T2DRES', 'f2d_thacker-kin2.slf', eps=[1.])
+        self.check_epsilons('kin2_par:T2DRES', 'f2d_thacker-kin2.slf', eps=[1.])
+        self.check_epsilons('kin2_seq:T2DRES', 'kin2_seq:T2DRES', eps=[1.])
+
+#        self.check_epsilons('zoka_seq:T2DRES', 'f2d_thacker-zoka.slf', eps=[1e-8])
+#        self.check_epsilons('zoka_par:T2DRES', 'f2d_thacker-zoka.slf', eps=[1e-8])
+#        self.check_epsilons('zoka_seq:T2DRES', 'zoka_seq:T2DRES', eps=[1e-8])
+
+#        self.check_epsilons('tcha_seq:T2DRES', 'f2d_thacker-tcha.slf', eps=[1e-8])
+#        self.check_epsilons('tcha_par:T2DRES', 'f2d_thacker-tcha.slf', eps=[1e-8])
+#        self.check_epsilons('tcha_seq:T2DRES', 'tcha_seq:T2DRES', eps=[1e-8])
+
+        self.check_epsilons('hllc_seq:T2DRES', 'f2d_thacker-hllc.slf', eps=[1e-2])
+        self.check_epsilons('hllc_par:T2DRES', 'f2d_thacker-hllc.slf', eps=[1e-2])
+        self.check_epsilons('hllc_seq:T2DRES', 'hllc_seq:T2DRES', eps=[1e-2])
+
+        self.check_epsilons('waf_seq:T2DRES', 'f2d_thacker-waf.slf', eps=[1e-8])
 
     def _post(self):
         """
