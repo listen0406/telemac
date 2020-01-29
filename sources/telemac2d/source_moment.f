@@ -96,16 +96,23 @@
         SM2 = UA(3,IS)
 !
 !       1-  FRICTION
-        IF(KFROT.GE.1.AND.KFROT.LE.5) THEN
-        AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU(IS)**2+QV(IS)**2)/
-     &         (2*H(IS)*UA(1,IS))
-        ELSEIF(KFROT.EQ.0) THEN
+!
+        IF((H(IS).LE.1.D-12).OR.
+     &     (UA(1,IS).LE.1.D-12).OR.
+     &     (CF%R(IS).LE.1.D-12)) THEN
           AKAP = 1.D0
         ELSE
-          WRITE(LU,25)
-25        FORMAT(1X,'FRICTION LAW NOT TAKEN INTO ACCOUNT ')
-          CALL PLANTE(1)
-          STOP
+          IF(KFROT.GE.1.AND.KFROT.LE.5) THEN
+          AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU(IS)**2+QV(IS)**2)/
+     &           (2*H(IS)*UA(1,IS))
+          ELSEIF(KFROT.EQ.0) THEN
+            AKAP = 1.D0
+          ELSE
+            WRITE(LU,25)
+25          FORMAT(1X,'FRICTION LAW NOT TAKEN INTO ACCOUNT ')
+            CALL PLANTE(1)
+            STOP
+          ENDIF
         ENDIF
 !
 !       2- CORIOLIS
