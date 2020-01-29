@@ -46,25 +46,25 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         #======================================================================
-        # cin1 check 
+        # cin1 check
         self.check_epsilons('cin1_seq:T2DRES', 'f2d_balzano-cin1.slf',
                             eps=[1.e-8, 1.e-8, 1.e-8, 1.e-8,
-                                 1.e-8, 1.e-8, 1.e-8, 1.e-8])
+                                 1.e-8, 1.e-8, 1.e-8, 100.])
         self.check_epsilons('cin1_par:T2DRES', 'f2d_balzano-cin1.slf',
                             eps=[1.e-8, 1.e-8, 1.e-8, 1.e-8,
-                                 1.e-8, 1.e-8, 1.e-8, 1.e-8])
+                                 1.e-8, 1.e-8, 1.e-8, 100.])
         self.check_epsilons('cin1_seq:T2DRES', 'cin1_par:T2DRES',
                             eps=[1.e-8, 1.e-8, 1.e-8, 1.e-8,
                                  1.e-8, 1.e-8, 1.e-8, 1.e-8])
 
         #======================================================================
-        # hllc check 
+        # hllc check
         self.check_epsilons('hllc_seq:T2DRES', 'f2d_balzano-hllc.slf',
                             eps=[1.e-8, 1.e-8, 1.e-8, 1.e-8,
-                                 1.e-8, 1.e-8, 1.e-8, 1.e-8])
+                                 1.e-8, 1.e-8, 1.e-8, 100.])
         self.check_epsilons('hllc_par:T2DRES', 'f2d_balzano-hllc.slf',
                             eps=[1.e-3, 1.e-3, 1.e-3, 1.e-3,
-                                 1.e-3, 1.e-3, 1.e-3, 1.e-3])
+                                 1.e-3, 1.e-3, 1.e-3, 100.])
         self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES',
                             eps=[1.e-3, 1.e-3, 1.e-3, 1.e-3,
                                  1.e-3, 1.e-3, 1.e-3, 1.e-3])

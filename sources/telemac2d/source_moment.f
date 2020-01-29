@@ -107,6 +107,7 @@
      &           (2*H(IS)*UA(1,IS))
           ELSEIF(KFROT.EQ.0) THEN
             AKAP = 1.D0
+            CF%R(IS) = 0.D0
           ELSE
             WRITE(LU,25)
 25          FORMAT(1X,'FRICTION LAW NOT TAKEN INTO ACCOUNT ')
