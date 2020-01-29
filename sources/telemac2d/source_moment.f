@@ -2,7 +2,7 @@
                      SUBROUTINE SOURCE_MOMENT
 !                    ************************
 !
-     &(NS,G,DT,UA,H,QU,QV,YAFRICTION,CF,YACORIOL,CORIOLIS,
+     &(NS,G,DT,UA,H,QU,QV,KFROT,CF,YACORIOL,CORIOLIS,
      & SPHERIC,SINLAT,LT,FU,FV,YASMO)
 !
 !***********************************************************************
@@ -35,7 +35,7 @@
 !| SPHERIC        |-->| IF TRUE : SPHERICAL COORDINATES
 !| UA             |<->| (H,HU,HV) AT TN+1
 !| YACORIOL       |-->| LOGIC: IF YES CONSIDER CORIOLIS FORCE
-!| YAFRICTION     |-->| LOGIC: IF YES CONIDER FRICTION
+!| KFROT          |-->| BED FRICTION LAW
 !| YASMO          |-->| LOGIC: IF YES CONIDER REMAINING FORCES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -46,8 +46,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NS,LT
-      LOGICAL, INTENT(IN)             :: SPHERIC,YACORIOL,YAFRICTION
+      INTEGER, INTENT(IN)             :: NS,LT,KFROT
+      LOGICAL, INTENT(IN)             :: SPHERIC,YACORIOL
       LOGICAL, INTENT(IN)             :: YASMO
       DOUBLE PRECISION, INTENT(IN)    :: G,DT,CORIOLIS
       DOUBLE PRECISION, INTENT(IN)    :: CF(NS)
@@ -96,17 +96,29 @@
 !
 !       1-  FRICTION
 !
-        IF(YAFRICTION)THEN
-          STRIC2 = CF(IS)**2
+        IF(KFROT.EQ.3.OR.KFROT.EQ.4.OR.KFROT.EQ.2)THEN
 !         IF(H(IS).LE.1.D-12.OR.UA(1,IS).LE.1.D-12)  THEN
           IF((H(IS)   .LE.1.D-12).OR.
      &       (UA(1,IS).LE.1.D-12).OR.
      &       (CF(IS)  .LE.1.D-12)    ) THEN
             AKAP=1.D0
           ELSE
-            AKAP=1.D0+ GDT*SQRT(QU(IS)**2+QV(IS)**2)/
-     &               (STRIC2*H(IS)*UA(1,IS)**(FOURSUR3))
+            STRIC2 = CF(IS)**2
+            IF(KFROT.EQ.4) STRIC2 = 1.D0/STRIC2
+            IF(KFROT.EQ.2) THEN
+              AKAP=1.D0+ GDT*SQRT(QU(IS)**2+QV(IS)**2)/
+     &                 (STRIC2*H(IS)*UA(1,IS))
+            ELSE
+              AKAP=1.D0+ GDT*SQRT(QU(IS)**2+QV(IS)**2)/
+     &                 (STRIC2*H(IS)*UA(1,IS)**(FOURSUR3))
+            ENDIF
           ENDIF
+        ELSEIF(KFROT.EQ.0) THEN
+          AKAP = 1.D0
+        ELSE
+          WRITE(LU,25)
+25        FORMAT(1X,'WARNING: FRICTION LAW NOT TAKEN INTO ACCOUNT ',/,
+     &           1X,'    FRICTION = 0.')
         ENDIF
 !
 !       2- CORIOLIS

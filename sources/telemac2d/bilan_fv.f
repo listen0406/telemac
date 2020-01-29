@@ -1,0 +1,72 @@
+!                       *******************
+                        SUBROUTINE BILAN_FV
+!                       *******************
+!
+     & (BILMAS,MASSES,MASS_RAIN,YASMH,NPOIN,SMH,RAIN,PLUIE,MESH,DT,H,QU,
+     &  QV,FLUX,FLUX_OLD,EPS,W,U,V)
+!
+      USE BIEF_DEF
+      USE BIEF
+      USE DECLARATIONS_TELEMAC2D, ONLY:MSK,MASKEL,T6
+!
+      LOGICAL, INTENT(IN) :: BILMAS,YASMH,RAIN
+      INTEGER, INTENT(IN) :: NPOIN
+      DOUBLE PRECISION, INTENT(IN) :: DT,EPS
+      DOUBLE PRECISION, INTENT(INOUT) :: MASSES,MASS_RAIN,SMH(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN),QU(NPOIN),QV(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),FLUX_OLD(NPOIN,3)
+      DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),U(NPOIN),V(NPOIN)
+      TYPE(BIEF_OBJ) , INTENT(IN) :: PLUIE
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+!
+!-----------------------------------------------------------------------
+!  COMPUTES VOLUME ADDED BY SOURCES
+!-----------------------------------------------------------------------
+!
+      IF(BILMAS)THEN
+        MASSES   = 0.D0
+        MASS_RAIN= 0.D0
+!       IF SOURCE TERMS (EXCEPT RAIN AND EVAPORATION)
+        IF(YASMH) THEN
+          DO  I=1,NPOIN
+            MASSES = MASSES + SMH(I)
+          ENDDO
+        ENDIF
+!       RAIN AND EVAPORATION
+        IF(RAIN)THEN
+           CALL VECTOR(T6,'=','MASVEC          ',PLUIE%ELM,
+     &                 1.D0,PLUIE,T6,T6,T6,T6,T6,MESH,MSK,MASKEL)
+           MASS_RAIN =BIEF_SUM(T6)
+        ENDIF
+        MASSES = DT*(MASSES + MASS_RAIN)
+      ENDIF
+!
+!---------------------------------------------------------------------
+!     REPARE VARIABLES FOR OUTPUT AND FOR NEXT TIME STEP
+!---------------------------------------------------------------------
+!
+      DO I=1,NPOIN
+        H(I)  = W(1,I)
+        QU(I) = W(2,I)
+        QV(I) = W(3,I)
+!       SAVE FLUXES FOR NEXT TIME STEP
+        FLUX_OLD(I,1) = FLUX(I,1)
+        FLUX_OLD(I,2) = FLUX(I,2)
+        FLUX_OLD(I,3) = FLUX(I,3)
+!
+!       COMPUTE U AND V
+!
+        IF (H(I).GT.EPS) THEN
+          U(I)  = W(2,I) / H(I)
+          V(I)  = W(3,I) / H(I)
+        ELSE
+          U(I) = 0.D0
+          V(I) = 0.D0
+        ENDIF
+      ENDDO
+!
+!-----------------------------------------------------------------------
+!
+!
+      RETURN
+      END

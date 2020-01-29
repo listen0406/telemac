@@ -2,9 +2,9 @@
                         SUBROUTINE MAJZZ
 !                       ****************
 !
-     &  (W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
+     &  (W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,SMH,
      &   HN,QU,QV,LT,GAMMA,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G,
-     &   RAIN,PLUIE)
+     &   RAIN,PLUIE,H,EPS,ICIN)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -43,14 +43,12 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  AIRS          |-->|  CELL AREAS
-!|  CF            |-->|  FRICTION COEFFICIENTS
 !|  DT            |-->|  TIME STEP
 !|  FLUX          |-->|  FLUX AT TN+1
 !|  FLUX_OLD      |-->|  FLUX AT TN
 !|  G             |-->|  GRAVITY
 !|  GAMMA         |-->|  NEWMARK PARAMETER (SEE BELOW)
 !|  HN,QU;QV      |-->|  H, HU AND HV AT TN
-!|  KFROT         |-->|  LOGICAL! FRICTION OR NO FRICTION
 !|  KNEU          |-->|  CONVENTION FOR NEUMANN POINT
 !|  LIMPRO        |-->|  BC TYPE
 !|  LT            |-->|  CURRENT TIME ITERATION
@@ -65,30 +63,28 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_MAJZZ => MAJZZ
-      USE DECLARATIONS_TELEMAC2D,ONLY:OPTVF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN,KFROT,LT,NPTFR,KNEU
+      INTEGER, INTENT(IN)             :: NPOIN,LT,NPTFR,KNEU,ICIN
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
       LOGICAL, INTENT(IN)             :: RAIN
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),FLUX(NPOIN,3)
-      DOUBLE PRECISION, INTENT(IN)    :: DT
+      DOUBLE PRECISION, INTENT(IN)    :: DT,EPS
       DOUBLE PRECISION, INTENT(IN)    :: FLUX_OLD(NPOIN,3),GAMMA
-      DOUBLE PRECISION, INTENT(IN)    :: AIRS(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: HN(NPOIN),QU(NPOIN),QV(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: G,PLUIE(*)
+      DOUBLE PRECISION, INTENT(IN)    :: AIRS(NPOIN),HN(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: G,PLUIE(*),H(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,K
-      DOUBLE PRECISION FACT,UNMGAMMA,UGN
+      DOUBLE PRECISION FACT,UNMGAMMA,UGN,W1,XNC
 !
 !
 !=======================
@@ -107,17 +103,19 @@
 !      PROJECTION ON THE NORMAL TO ELIMINATE THE TANGENT COMPONENT
 !      ONLY FOR LIQUID BOUNDARY
 !
-      DO K=1,NPTFR
-        I=NBOR(K)
-        IF(LIMPRO(K,1).NE.KNEU) THEN
-          !NORMALIZED NORMAL
-          UGN =XNEBOR(K)*FLUX(I,2)+YNEBOR(K)*FLUX(I,3) ! TO RETRIEVE NORMAL COMPONENET OF UG
-!         VGN =  0.D0  ! PUT TANGENTIAL COMPENENT =0
-!         INVERSE ROTATION
-          FLUX(I,2) = XNEBOR(K)*UGN
-          FLUX(I,3) = YNEBOR(K)*UGN
-        ENDIF
-      ENDDO
+      IF(ICIN.NE.0) THEN
+        DO K=1,NPTFR
+          I=NBOR(K)
+          IF(LIMPRO(K,1).NE.KNEU) THEN
+            !NORMALIZED NORMAL
+            UGN =XNEBOR(K)*FLUX(I,2)+YNEBOR(K)*FLUX(I,3) ! TO RETRIEVE NORMAL COMPONENET OF UG
+!           VGN =  0.D0  ! PUT TANGENTIAL COMPENENT =0
+!           INVERSE ROTATION
+            FLUX(I,2) = XNEBOR(K)*UGN
+            FLUX(I,3) = YNEBOR(K)*UGN
+          ENDIF
+        ENDDO
+      ENDIF
 !
 !++++++++++++++++++++++++++++++++++++
 ! TIME INTEGRATION
@@ -178,20 +176,32 @@
 !     PROJECTION ON THE SLIPPING BOUNDARY CONDITIONS
 !     **********************************************
 !
-      CALL CDLPROJ(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,W)
+      IF(ICIN.NE.0) THEN
 !
-      DO I =1,NPOIN
-        IF(W(1,I).LE.1.D-12) W(1,I)=0.D0
-        IF(ABS(W(2,I)).LE.1.D-12) W(2,I)=0.D0
-        IF(ABS(W(3,I)).LE.1.D-12) W(3,I)=0.D0
-      ENDDO
+        CALL CDLPROJ(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,W)
 !
-!     SEMI IMPLICIT FRICTION INTRODUCTION
-!     ***********************************
-!     NOW CHANGED IN SOURCE_MOMENT ==> TO CHANGE LATER: MAKE IT UNIFORM
-      IF(OPTVF.EQ.1.OR.OPTVF.EQ.2)THEN
-        IF(KFROT.NE.0) CALL FRICTION(NPOIN,G,DT,W,HN,QU,QV,CF)
+        DO I =1,NPOIN
+          IF(W(1,I).LE.1.D-12) W(1,I)=0.D0
+          IF(ABS(W(2,I)).LE.1.D-12) W(2,I)=0.D0
+          IF(ABS(W(3,I)).LE.1.D-12) W(3,I)=0.D0
+        ENDDO
+!
+      ELSE
+!
+        XNC = 0.D0
+        DO I=1,NPOIN
+          IF(H(I).GT.EPS) THEN
+           W1=SQRT((QU(I)/H(I))**2+(QV(I)/H(I))**2)+SQRT(G*H(I))
+           IF(W1.GE.XNC) XNC = W1
+           IF(W1.GE.50.D0) THEN
+             QU(I) = 0.D0
+             QV(I) = 0.D0
+           ENDIF
+          ENDIF
+        ENDDO
+!
       ENDIF
+!
 !
 !-----------------------------------------------------------------------
 !

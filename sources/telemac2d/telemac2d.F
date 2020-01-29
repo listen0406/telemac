@@ -1404,7 +1404,7 @@
 !
 !=======================================================================
 !
-      IF(NTRAC.GT.0.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+      IF(NTRAC.GT.0.AND.EQUA_TRAC(1:2).NE.'FV') THEN
 !
       IF(ENTET) CALL ENTETE(5,AT,LT)
 !
