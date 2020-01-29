@@ -96,48 +96,17 @@
         SM2 = UA(3,IS)
 !
 !       1-  FRICTION
+        IF(KFROT.GE.1.AND.KFROT.LE.5) THEN
         AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU(IS)**2+QV(IS)**2)/
      &         (2*H(IS)*UA(1,IS))
-!
-!        IF(KFROT.EQ.3.OR.KFROT.EQ.4.OR.KFROT.EQ.2)THEN
-!!         IF(H(IS).LE.1.D-12.OR.UA(1,IS).LE.1.D-12)  THEN
-!          IF((H(IS)   .LE.1.D-12).OR.
-!     &       (UA(1,IS).LE.1.D-12).OR.
-!     &       (CF(IS)  .LE.1.D-12)    ) THEN
-!            AKAP=1.D0
-!          ELSE
-!            STRIC2 = CF(IS)**2
-!            IF(KFROT.EQ.4) STRIC2 = 1.D0/STRIC2 !Manning
-!            IF(KFROT.EQ.2) THEN !Chezy
-!              AKAP=1.D0+ GDT*SQRT(QU(IS)**2+QV(IS)**2)/
-!     &                 (STRIC2*H(IS)*UA(1,IS))
-!            ELSE !Manning-Strickler
-!              AKAP=1.D0+ GDT*SQRT(QU(IS)**2+QV(IS)**2)/
-!     &                 (STRIC2*H(IS)*UA(1,IS)**(FOURSUR3))
-!            ENDIF
-!          ENDIF
-!        ELSEIF(KFROT.EQ.5) THEN !Nikuradse
-!          AUX = MAX(1.001D0,UA(1,IS)*11.036D0/CF(IS))
-!          AKAP = 1.D0 + DT*SQRT(QU(IS)**2+QV(IS)**2)/
-!     &           (H(IS)*UA(1,IS)*(LOG(AUX)/KARMAN)**2)
-!        ELSEIF(KFROT.EQ.1) THEN !Haaland
-!          AUX = MAX(SQRT(UA(2,IS)**2+UA(3,IS)**2)/UA(1,IS),1.D-6)
-!!                       1.D-6 LAMINAR VISCOSITY OF WATER
-!          AUX = (6.9D0*1.D-6/4.D0  /UA(1,IS)/AUX)**3
-!     &          + (CF(IS)/14.8D0/UA(1,IS))**3.33
-!          AUX = MIN(1.D0-1.D-6,AUX)
-!          AUX   = -0.6D0*LOG(AUX)/LOG(10.D0)
-!          AUX   = 0.25D0 / AUX**2
-!          AKAP = 1.D0 + AUX*DT*SQRT(QU(IS)**2+QV(IS)**2)/
-!     &           (H(IS)*UA(1,IS))
-!        ELSEIF(KFROT.EQ.0) THEN
-!          AKAP = 1.D0
-!        ELSE
-!          WRITE(LU,25)
-!25        FORMAT(1X,'FRICTION LAW NOT TAKEN INTO ACCOUNT ')
-!          CALL PLANTE(1)
-!          STOP
-!        ENDIF
+        ELSEIF(KFROT.EQ.0) THEN
+          AKAP = 1.D0
+        ELSE
+          WRITE(LU,25)
+25        FORMAT(1X,'FRICTION LAW NOT TAKEN INTO ACCOUNT ')
+          CALL PLANTE(1)
+          STOP
+        ENDIF
 !
 !       2- CORIOLIS
 !
