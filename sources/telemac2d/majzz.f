@@ -84,7 +84,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,K
-      DOUBLE PRECISION FACT,UNMGAMMA,UGN,W1,XNC
+      DOUBLE PRECISION FACT,UNMGAMMA,UGN,W1,XNC,F
 !
 !
 !=======================
@@ -115,6 +115,10 @@
             FLUX(I,3) = YNEBOR(K)*UGN
           ENDIF
         ENDDO
+        F = 1.D0
+      ELSE
+!       THE FLUXES ARE THE OPPOSITE FOR ROE
+        F = -1.D0
       ENDIF
 !
 !++++++++++++++++++++++++++++++++++++
@@ -129,10 +133,10 @@
 !
         DO I=1,NPOIN
           FACT=DT/AIRS(I)
-          W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I))
+          W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I))*F
           IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
-          W(2,I) = QU(I) + FACT*FLUX(I,2)
-          W(3,I) = QV(I) + FACT*FLUX(I,3)
+          W(2,I) = QU(I) + FACT*FLUX(I,2)*F
+          W(3,I) = QV(I) + FACT*FLUX(I,3)*F
         ENDDO
 !
       ELSEIF(GAMMA.GE.0.D0.AND.GAMMA.LT.1.D0) THEN
@@ -151,18 +155,18 @@
           FACT=DT/AIRS(I)
           !--- FIRST TIME STEP
           IF(LT.EQ.1)THEN
-            W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I) )
+            W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I) )*F
             IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
-            W(2,I) = QU(I) + FACT* FLUX(I,2)
-            W(3,I) = QV(I) + FACT* FLUX(I,3)
+            W(2,I) = QU(I) + FACT* FLUX(I,2)*F
+            W(3,I) = QV(I) + FACT* FLUX(I,3)*F
           ELSE
             W(1,I) = HN(I) + FACT*(UNMGAMMA*FLUX_OLD(I,1) +
-     &                             GAMMA*FLUX(I,1)+SMH(I))
+     &                             GAMMA*FLUX(I,1)+SMH(I))*F
             IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
             W(2,I) = QU(I) + FACT*(UNMGAMMA*FLUX_OLD(I,2) +
-     &                       GAMMA*FLUX(I,2))
+     &                       GAMMA*FLUX(I,2))*F
             W(3,I) = QV(I) + FACT*(UNMGAMMA*FLUX_OLD(I,3) +
-     &                       GAMMA*FLUX(I,3))
+     &                       GAMMA*FLUX(I,3))*F
           ENDIF
         ENDDO
 !

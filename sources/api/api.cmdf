@@ -1296,7 +1296,6 @@ files: friction_def.f
   seg_neighbors.f
   init_fv.f
   cdlproj.f
-  friction.f
   majzz.f
   source_moment.f
   resolu.f

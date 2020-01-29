@@ -69,7 +69,7 @@
       LOGICAL, ALLOCATABLE :: YESNO(:)
 !-----------------------------------------------------------------------
 !**************************************************************
-      EPS=1.E-6
+      EPS=1.E-3
       DEMI = 0.5D0
       ALLOCATE(YESNO(NSEG),STAT=IER)
       CALL CHECK_ALLOCATE(IER, "FLUXZZ:YESNO")
