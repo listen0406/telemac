@@ -138,18 +138,24 @@
               V21 = W(2,NUBO1)/H1
               V31 = W(3,NUBO1)/H1
             ELSE
-              V21 = 0.0D0
-              V31 = 0.0D0
-              IDRY= IDRY+1
+!              V21 = 0.0D0
+!              V31 = 0.0D0
+!              IDRY= IDRY+1
+              WRITE(LU,*) 'WARNING: ZOKAGOA NOT COMPATIBLE'
+              WRITE(LU,*) ' WITH DRY ZONES'
+              CALL PLANTE(1)
             ENDIF
 
             IF(H2.GT.EPS)THEN
               V22 = W(2,NUBO2)/H2
               V32 = W(3,NUBO2)/H2
             ELSE
-              V22 = 0.0D0
-              V32 = 0.0D0
-              IDRY= IDRY+1
+!              V22 = 0.0D0
+!              V32 = 0.0D0
+!              IDRY= IDRY+1
+              WRITE(LU,*) 'WARNING: ZOKAGOA NOT COMPATIBLE'
+              WRITE(LU,*) ' WITH DRY ZONES'
+              CALL PLANTE(1)
             ENDIF
 !
 ! LOCAL FLUX COMPUTATION

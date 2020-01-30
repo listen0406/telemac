@@ -85,24 +85,6 @@
       UJ  = XNN*UJ0+YNN*VJ
       VJ  =-YNN*UJ0+XNN*VJ
 !
-!     WET/DRY TREATMENT
-!
-      IF(ETAI.LT.ZFJ.AND.HJ.LE.EPS
-     &   .AND.UI.GE.0.D0.AND.HI.GT.EPS) THEN
-        ETAJ = ETAI
-        ZFJ = ETAI
-        HJ = 0.D0
-        UJ = 0.D0
-        VJ = 0.D0
-      ELSEIF(ETAJ.LT.ZFI.AND.HI.LE.EPS
-     &       .AND.UJ.LE.0.D0.AND.HJ.GT.EPS) THEN
-        ETAI = ETAJ
-        ZFI = ETAJ
-        HI = 0.D0
-        UI = 0.D0
-        VI = 0.D0
-      ENDIF
-!
 !     D_IJ COMPUTATION
 !
       IF(CHOICE_D.EQ.1) THEN
