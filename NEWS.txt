@@ -1,3 +1,8 @@
+Release V8P1R0 (XX/XX/XXXX)
+===========================
+
+GAIA: fix a bug when sliding in parallel computations
+
 Release V8P1R0 (04/12/2019)
 ===========================
 
