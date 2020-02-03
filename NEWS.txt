@@ -1,5 +1,11 @@
-Release V8P1R0 (XX/XX/XXXX)
+Release V8P1R1 (XX/XX/XXXX)
 ===========================
+
+TELEMAC 3D: Fix missing PARCOM (volumetric explicit source terms) if LIPS advection
+scheme is used.
+
+TELEMAC 3D: Fix missing term (volumetric sources) in the computation of the balance
+for the tracers. This fixes wrong thermal balance in case of exchanges with atmosphere.
 
 GAIA: fix a bug when sliding in parallel computations
 
