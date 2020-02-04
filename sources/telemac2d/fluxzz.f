@@ -66,13 +66,11 @@
       DOUBLE PRECISION H1,H2,EPS,FLXI(3),FLXJ(3)
       DOUBLE PRECISION ETA1,ETA2
       DOUBLE PRECISION DEMI
-      LOGICAL, ALLOCATABLE :: YESNO(:)
+      LOGICAL :: YESNO(NSEG)
 !-----------------------------------------------------------------------
 !**************************************************************
-      EPS=1.E-3
+      EPS=1.E-6
       DEMI = 0.5D0
-      ALLOCATE(YESNO(NSEG),STAT=IER)
-      CALL CHECK_ALLOCATE(IER, "FLUXZZ:YESNO")
 !**************************************************************
 ! INITIALIZATION OF CE
       DO I=1,3
@@ -129,11 +127,6 @@
             H1    = W(1,NUBO1)
             H2    = W(1,NUBO2)
 !
-! UNKNOWN SET (V1,V2,V3)=(eta,U,V) FOR EACH NODE
-!
-            ETA1  = W(1,NUBO1)+ZF1
-            ETA2  = W(1,NUBO2)+ZF2
-
             IF(H1.GT.EPS)THEN
               V21 = W(2,NUBO1)/H1
               V31 = W(3,NUBO1)/H1
@@ -162,7 +155,7 @@
 !
 !        AT LEAST ONE WET CELL
             IF(IDRY.LT.2)THEN
-              CALL FLUX_CHOICE(3,H1,H2,H1,H2,ZF1,ZF2,V21,V22,V31,V32,
+              CALL FLUX_CHOICE(2,H1,H2,H1,H2,V21,V22,V31,V32,
      &                         ZF1,ZF2,XNN,YNN,FLXI,FLXJ,G,H1,H2,
      &                         V21,V22,0.D0,0.D0)
 !
@@ -195,7 +188,6 @@
 !
       ENDDO
 !
-      DEALLOCATE(YESNO)
 !
 !-----------------------------------------------------------------------
 !
