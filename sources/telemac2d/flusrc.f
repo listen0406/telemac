@@ -2,8 +2,7 @@
                      SUBROUTINE FLUSRC
 !                    *****************
 !
-     &(IEL1,IEL2,ISEGIN,VNOIN,W,HGZ1,HGZ2,HDXZ1,HDYZ1,HDXZ2,HDYZ2,X,Y,
-     & NPOIN,NSEG,ZF,EPS,G)
+     &(IEL1,IEL2,ISEGIN,VNOIN,W,FLUSCE,X,Y,NPOIN,NSEG,ZF,EPS,G)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -30,12 +29,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EPS            |-->| TOLERANCE
-!| HDZ1           |<->| SOURCE FLUXES
-!| HDZ2           |<->| SOURCE FLUXES
-!| HDXZ1          |<->| SOURCE FLUXES
-!| HDYZ1          |<->| SOURCE FLUXES
-!| HDXZ2          |<->| SOURCE FLUXES
-!| HDYZ2          |<->| SOURCE FLUXES
+!| FLUSCE         |<->| SOURCE FLUXES
 !| G              |-->| GRAVITY
 !| IEL1           |-->| FIRST ELEMENT NUMBER
 !| IEL2           |-->| SECOND ELEMENT NUMBER
@@ -60,8 +54,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: G,EPS,VNOIN(3,NSEG),ZF(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: HDZ1,HDZ2,HDXZ1,HDYZ1,HDXZ2
-      DOUBLE PRECISION, INTENT(INOUT) :: HDYZ2
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUSCE(3,NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -248,11 +241,11 @@
 !
 !------------CALCUL DES TERMES SOURCES ------------------------
 !
-        HDZ1 = 0.D0
-        HDXZ1= 0.D0
-        HDYZ1= 0.D0
+        FLUSCE (1,IEL1) = 0.D0
+        FLUSCE (2,IEL1) = 0.D0
+        FLUSCE (3,IEL1) = 0.D0
 !
-        HDZ2 = 0.D0
+        FLUSCE (1,IEL2) = 0.D0
         FLUSCE (2,IEL2) = 0.D0
         FLUSCE (3,IEL2) = 0.D0
 !
