@@ -160,7 +160,6 @@
 !-----------------------------------------------------------------------
 !
       RA3 = SQRT(1.5D0*G)
-      ALP = 0.5D0/RA3
       ALLOCATE(YESNO(NSEG),STAT=ERR)
       IF(ERR.NE.0)THEN
         WRITE(LU,2000) ERR
@@ -562,8 +561,9 @@
             HJI  = MAX(0.D0, HJ- DZJI)
 
             CALL FLUX_CHOICE(1,HI,HJ,HIJ,HJI,UAS21,UAS22,UAS31,UAS32,
-     &                       ZF1,ZF2,XNN,YNN,FLX,FLX,G,HI,HJ,
+     &                       ZF1,ZF2,XNN,YNN,FLX,DX,G,HI,HJ,
      &                       UAS21,UAS22,0.D0,0.D0)
+
 !
             HGZI = 0.5D0*RNN*(HIJ+HI)*(HIJ-HI)
             HGZJ = 0.5D0*RNN*(HJI+HJ)*(HJI-HJ)

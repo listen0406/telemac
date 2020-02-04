@@ -166,7 +166,7 @@
 !           V2 = V1 - U10*YNN
 !
           CALL FLUX_HLLC(H1,H2,U1,U2,V1,V2,
-     &                   XNN,YNN,FLX(K,:))
+     &                   XNN,YNN,FLX(K,:),ROT)
 !          GOTO 100
 !
 !**************************************************
@@ -277,7 +277,7 @@
           IF(IDRY.LT.2)THEN
 !         AT LEAST ONE WET CELL
             CALL FLUX_HLLC(H1,HG,U1,UG,V1,VG,
-     &                     XNN,YNN,FLX(K,:))
+     &                     XNN,YNN,FLX(K,:),ROT)
           ENDIF
 !
         ENDIF
