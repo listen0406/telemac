@@ -22,13 +22,13 @@ class VnvStudy(AbstractVnvStudy):
         """
         #======================================================================
         # ROE run
-        cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 0)
-        self.add_study('roe_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
-        # ROE parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('roe_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
-        del cas
+#        cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
+#        cas.set('FINITE VOLUME SCHEME', 0)
+#        self.add_study('roe_seq', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
+#        # ROE parallel mode
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('roe_par', 'telemac2d', 't2d_thacker-hllc.cas', cas=cas)
+#        del cas
 
         #======================================================================
         # KIN1 run
