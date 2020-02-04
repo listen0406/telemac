@@ -256,9 +256,9 @@
 !
 !           AT LEAST ONE WET CELL
             IF(IDRY.LT.2)THEN
-              CALL FLUX_WAF(XI,HIJ,HJI,V21,V22,V31,V32,PSI1,PSI2,
-     &                      HL_UP,HR_UP,VL_UP,VR_UP,
-     &                      XNN,YNN,DT,DX,FLX)
+            CALL FLUX_CHOICE(5,H1,H2,HIJ,HJI,V21,V22,V31,V32,
+     &                       ZF1,ZF2,XNN,YNN,FLX,FLX,G,
+     &                       HL_UP,HR_UP,VL_UP,VR_UP,DT,DX)
 !
 !
 !*********************************************************

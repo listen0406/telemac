@@ -1,8 +1,8 @@
 !                        ********************
                          SUBROUTINE FLUX_HLLC
 !                        ********************
-     &(XI,H1,H2,U1,U2,V1,V2,PSI1,PSI2,
-     & XNN,YNN,ROT,HLLCFLX)
+     &(H1,H2,U1,U2,V1,V2,
+     & XNN,YNN,HLLCFLX,ROT)
 !
 !***********************************************************************
 ! TELEMAC 2D VERSION 7.0                                         R. ATA
@@ -41,7 +41,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! |  FLX           | <--|  FLUX COMPONENTS AT THE INTERFACE            |
 ! |  H1,H2         | -->|  LEFT AND RIGHT WATER DEPTHS                 |
-! |  PSI1,PSI2     | -->|  LEFT AND RIGHT TRACER DENSITIES             |
 ! |  ROT           | -->|  EXECUTE FINAL ROTATION OR NO                |
 ! |  U1,U2         | -->|  LEFT AND RIGHT VELOCITY X-COMPONENTS        |
 ! |  V1,V2         | -->|  LEFT AND RIGHT VELOCITY Y-COMPONENTS        |
@@ -61,27 +60,27 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: H1,H2,U1,U2,PSI1,PSI2
-      DOUBLE PRECISION, INTENT(IN)    :: XI,V1,V2,XNN,YNN
       LOGICAL, INTENT(IN)             :: ROT
-      DOUBLE PRECISION, INTENT(INOUT) :: HLLCFLX(4)
+      DOUBLE PRECISION, INTENT(IN)    :: H1,H2,U1,U2
+      DOUBLE PRECISION, INTENT(IN)    :: V1,V2,XNN,YNN
+      DOUBLE PRECISION, INTENT(INOUT) :: HLLCFLX(3)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                         :: I,SPY
       DOUBLE PRECISION, PARAMETER     :: G = 9.81D0
-      DOUBLE PRECISION                :: HL,UL,VL,PSI_L
+      DOUBLE PRECISION                :: HL,UL,VL,PSI_L,XI
       DOUBLE PRECISION                :: HR,UR,VR,PSI_R
       DOUBLE PRECISION                :: AL,AR,HSTAR,USTAR
       DOUBLE PRECISION                :: PQL,PQR,SL,SR
-      DOUBLE PRECISION                :: QSTARL(4),QSTARR(4)
-      DOUBLE PRECISION                :: QL(4),QR(4),FL(4),FR(4)
-      DOUBLE PRECISION                :: FSTARL(4),FSTARR(4)
+      DOUBLE PRECISION                :: QSTARL(3),QSTARR(3)
+      DOUBLE PRECISION                :: QL(3),QR(3),FL(3),FR(3)
+      DOUBLE PRECISION                :: FSTARL(3),FSTARR(3)
 !
       DOUBLE PRECISION                :: GSUR2,EPS,DENOM
       DOUBLE PRECISION                :: FLU2X,FLU2Y
       DOUBLE PRECISION                :: U0,POND,SSTAR
-      DOUBLE PRECISION                :: FLX(4)
+      DOUBLE PRECISION                :: FLX(3)
 !
 !-----------------------------------------------------------------------
 !
@@ -94,9 +93,10 @@
       HSTAR = 0.0D0
       AL    = 0.0D0
       AR    = 0.0D0
+      XI    = 0.D0
 !***********************************************************************
 ! INITIALIZATION OF FLX AND HLLCFLX
-      DO I=1,4
+      DO I=1,3
         FLX(I)     = 0.0D0
         HLLCFLX(I) = 0.0D0
       ENDDO
@@ -106,12 +106,10 @@
       HL    = H1
       UL    = U1
       VL    = V1
-      PSI_L = PSI1
 !
       HR    = H2
       UR    = U2
       VR    = V2
-      PSI_R = PSI2
 !
 ! ROTATION
 !
@@ -196,12 +194,10 @@
       QL(1)     = HL
       QL(2)     = HL*UL
       QL(3)     = HL*VL
-      QL(4)     = HL*PSI_L
 !
       QR(1)     = HR
       QR(2)     = HR*UR
       QR(3)     = HR*VR
-      QR(4)     = HR*PSI_R
 
 ! COMPUTE QSTARL AND QSTARR
       IF(ABS(SL-SSTAR).GT.EPS)THEN
@@ -212,7 +208,6 @@
       QSTARL(1) = POND
       QSTARL(2) = POND*SSTAR
       QSTARL(3) = POND*VL
-      QSTARL(4) = POND*PSI_L
 !
       IF(ABS(SR-SSTAR).GT.EPS)THEN
         POND = HR*(SR-UR)/(SR-SSTAR)
@@ -222,54 +217,45 @@
       QSTARR(1) = POND
       QSTARR(2) = POND*SSTAR
       QSTARR(3) = POND*VR
-      QSTARR(4) = POND*PSI_R
 !
 ! COMPUTE FL AND FR
 !
       FL(1)     = HL*UL
       FL(2)     = HL*UL**2 +GSUR2*HL**2
       FL(3)     = HL*UL*VL
-      FL(4)     = HL*UL*PSI_L
 !
       FR(1)     = HR*UR
       FR(2)     = HR*UR**2 +GSUR2*HR**2
       FR(3)     = HR*UR*VR
-      FR(4)     = HR*UR*PSI_R
 !
 ! COMPUTE FSTARL SFTARR
       FSTARL(1) = FL(1) + SL*(QSTARL(1)-QL(1))
       FSTARL(2) = FL(2) + SL*(QSTARL(2)-QL(2))
       FSTARL(3) = FL(3) + SL*(QSTARL(3)-QL(3))
-      FSTARL(4) = FL(4) + SL*(QSTARL(4)-QL(4))
 !
       FSTARR(1) = FR(1) + SR*(QSTARR(1)-QR(1))
       FSTARR(2) = FR(2) + SR*(QSTARR(2)-QR(2))
       FSTARR(3) = FR(3) + SR*(QSTARR(3)-QR(3))
-      FSTARR(4) = FR(4) + SR*(QSTARR(4)-QR(4))
 ! AND FINALLY THE HLLC FLUX (BEFORE ROTATION)
       IF(XI.LT.SL)THEN
         FLX(1) = FL(1)
         FLX(2) = FL(2)
         FLX(3) = FL(3)
-        FLX(4) = FL(4)
         SPY = 1
       ELSEIF(XI.LT.SSTAR.AND.XI.GT.SL) THEN
         FLX(1) = FSTARL(1)
         FLX(2) = FSTARL(2)
         FLX(3) = FSTARL(3)
-        FLX(4) = FSTARL(4)
         SPY = 1
       ELSEIF(XI.GT.SSTAR.AND.XI.LT.SR) THEN
         FLX(1) = FSTARR(1)
         FLX(2) = FSTARR(2)
         FLX(3) = FSTARR(3)
-        FLX(4) = FSTARR(4)
         SPY = 1
       ELSE
         FLX(1) = FR(1)
         FLX(2) = FR(2)
         FLX(3) = FR(3)
-        FLX(4) = FR(4)
         SPY = 1
       ENDIF
       IF(SPY.EQ.0)THEN
@@ -287,7 +273,6 @@
         HLLCFLX(1) = FLX(1)
         HLLCFLX(2) = FLU2X
         HLLCFLX(3) = FLU2Y
-        HLLCFLX(4) = FLX(4)
       ELSE
 ! IN THIS CASE, NO ROTATION
 !
@@ -296,7 +281,6 @@
         HLLCFLX(1) = FLX(1)
         HLLCFLX(2) = FLX(2)
         HLLCFLX(3) = FLX(3)
-        HLLCFLX(4) = FLX(4)
       ENDIF
 !
 !-----------------------------------------------------------------------

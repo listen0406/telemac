@@ -2,7 +2,7 @@
                         SUBROUTINE FLU_ZOKAGOA
 !                       **********************
 
-     &(H1,H2,ZF1,ZF2,ETA1,ETA2,U1,U2,
+     &(H1,H2,ZF1,ZF2,U1,U2,
      & V1,V2,XNN,YNN,FLXI,FLXJ,G)
 !
 !***********************************************************************
@@ -39,7 +39,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: G,H1,H2,ETA1,ETA2,U1,U2
+      DOUBLE PRECISION, INTENT(IN)    :: G,H1,H2,U1,U2
       DOUBLE PRECISION, INTENT(IN)    :: V1,V2,XNN,YNN,ZF1,ZF2
       DOUBLE PRECISION, INTENT(INOUT) :: FLXI(3),FLXJ(3)
 !
@@ -49,7 +49,7 @@
 !
       DOUBLE PRECISION UI,UJ,VI,VJ,UI0,UJ0
       DOUBLE PRECISION HI,HJ,ETAI,ETAJ,ZFI,ZFJ
-      DOUBLE PRECISION GSUR2,ALPHA,EPS
+      DOUBLE PRECISION GSUR2,ALPHA,EPS,ETA1,ETA2
       DOUBLE PRECISION U_IJ,D_IJ,C_IJ,C_I,C_J,DIJS2
       DOUBLE PRECISION FLUIJ_1I,FLUIJ_1J,FLUIJ_1
       DOUBLE PRECISION FLUIJ_2I,FLUIJ_2J,FLUIJ_20
@@ -61,6 +61,8 @@
       ALPHA=0.5D0
       GSUR2=G/2.D0
       CHOICE_D=1
+      ETA1=H1+ZF1
+      ETA2=H2+ZF2
 !
 !-----------------------------------------------------------------------
 !

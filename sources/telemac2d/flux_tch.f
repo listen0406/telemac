@@ -163,8 +163,9 @@
 !           AT LEAST ONE WET CELL
 !
             IF(IDRY.LT.2)THEN
-              CALL FLU_TCHAMEN(H1,H2,ZF1,ZF2,ETA1,ETA2,
-     &              V21,V22,V31,V32,XNN,YNN,FLXI,FLXJ,G)
+              CALL FLUX_CHOICE(2,H1,H2,H1,H2,ZF1,ZF2,V21,V22,V31,V32,
+     &                         ZF1,ZF2,XNN,YNN,FLXI,FLXJ,G,H1,H2,
+     &                         V21,V22,0.D0,0.D0)
 !
 !             FOR PARALLELISM
 !

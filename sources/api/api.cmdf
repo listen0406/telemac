@@ -1139,7 +1139,6 @@ files: friction_def.f
   loiden.f
   loinoy.f
   clsing.f
-  coefro.f
   smoothing_flux.f
   filter_h.f
   flusec_t2d.f
@@ -1285,6 +1284,9 @@ files: friction_def.f
   fluhyd.f
   flusrc.f
   fluxe.f
+  flux_kin.f
+  flux_roe.f
+  flux_choice.f
   fluroe.f
   flusew.f
   fluxzz.f
@@ -1302,6 +1304,7 @@ files: friction_def.f
   volfin.f
   wall_friction.f
   telemac2d.F
+  coefro.f
   grad_zconv.f
 
 [telemac3d]

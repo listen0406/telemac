@@ -184,7 +184,7 @@
 !
             IF(IDRY.LT.2)THEN
 !           AT LEAST ONE WET CELL
-              CALL FLUX_WAF(XI,H1,H2,U1,U2,V1,V2,PSI1,PSI2,
+              CALL FLUX_WAF(H1,H2,U1,U2,V1,V2,
      &                      H1,H2,V1,V2,
      &                      XNN,YNN,DT,DX,FLX)
             ENDIF
@@ -210,7 +210,7 @@
 !
             IF(IDRY.LT.2)THEN
 !           AT LEAST ONE WET CELL
-              CALL FLUX_WAF(XI,H2,H1,U2,U1,V2,V1,PSI2,PSI1,
+              CALL FLUX_WAF(H2,H1,U2,U1,V2,V1,
      &                      H1,H2,V1,V2,
      &                      XNN,YNN,DT,DX,FLX)
             ENDIF

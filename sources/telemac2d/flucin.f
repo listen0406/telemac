@@ -116,7 +116,7 @@
       DOUBLE PRECISION FLU210,A01,A11,A21,A02,A12,A22
       DOUBLE PRECISION HGZI,HGZJ,HDXZ1,HDYZ1,HDXZ2,HDYZ2
       DOUBLE PRECISION SIGMAX,DTL,UNORM,DSZ1,DSZ2,AUX,AUX1
-      DOUBLE PRECISION PROD_SCAL
+      DOUBLE PRECISION PROD_SCAL,FLX(3)
       LOGICAL, ALLOCATABLE ::   YESNO(:)
 !
       DOUBLE PRECISION EXLIM
@@ -555,45 +555,15 @@
             DZIJ = MAX(0.D0,ZF2-ZF1)
             HIJ  = MAX(0.D0, HI- DZIJ)
 !
-!
-            IF(HIJ.LE.0.D0) THEN
-              CIJ  = 0.D0
-              FLU11= 0.D0
-              FLU21= 0.D0
-            ELSE
-              CIJ  = SQRT(HIJ)
-              EXT1 = MIN(RA3,MAX(-RA3,-UAS21/CIJ))
-!
-              A01  = ALP*(RA3-EXT1)
-              A11  = ALP*(RA3**2-EXT1**2)/2.D0
-              A21  = ALP*(RA3**3-EXT1**3)/3.D0
-!
-              FLU11= HIJ*(UAS21*A01+CIJ*A11)
-              FLU21= UAS21*(FLU11+CIJ*HIJ*A11) +A21*HIJ*HIJ
-            ENDIF
-!
-!
             HJ   = UAS12
             HC(2,NSG) = UAS12
 !
             DZJI = MAX(0.D0,ZF1-ZF2)
             HJI  = MAX(0.D0, HJ- DZJI)
-!
-            IF(HJI.LE.0.D0) THEN
-              CJI   = 0.D0
-              FLU12 = 0.D0
-              FLU22 = 0.D0
-            ELSE
-              CJI  = SQRT(HJI)
-              EXT2 = MIN(RA3,MAX(-RA3,-UAS22/CJI))
-!
-              A02  = ALP*(RA3+EXT2)
-              A12  = ALP*(EXT2**2-RA3**2)/2.D0
-              A22  = ALP*(RA3**3+EXT2**3)/3.D0
-!
-              FLU12= HJI*(UAS22*A02+CJI*A12)
-              FLU22= UAS22*(FLU12+CJI*HJI*A12) +A22*HJI*HJI
-            ENDIF
+
+            CALL FLUX_CHOICE(1,HI,HJ,HIJ,HJI,UAS21,UAS22,UAS31,UAS32,
+     &                       ZF1,ZF2,XNN,YNN,FLX,FLX,G,HI,HJ,
+     &                       UAS21,UAS22,0.D0,0.D0)
 !
             HGZI = 0.5D0*RNN*(HIJ+HI)*(HIJ-HI)
             HGZJ = 0.5D0*RNN*(HJI+HJ)*(HJI-HJ)
@@ -602,27 +572,6 @@
               HGZI = HGZI - 0.5D0*RNN*(HI0+HI)*DSZ1
               HGZJ = HGZJ - 0.5D0*RNN*(HJ0+HJ)*DSZ2
             ENDIF
-!
-            FLU11=(FLU11+FLU12)*RNN
-            FLU21=(FLU21+FLU22)*RNN
-!
-            IF(NTRAC.GT.0) THEN
-              DO ITRAC=1,NTRAC
-                FLUXTEMP%ADR(ITRAC)%P%R(NSG)=FLU11
-              ENDDO
-            ENDIF
-!
-            IF(FLU11.GE.0.D0) THEN
-              FLU31 =  UAS31 * FLU11
-            ELSE
-              FLU31 =  UAS32 * FLU11
-            ENDIF
-!
-! OPPOSITE ROTATION
-!
-            FLU210 = FLU21
-            FLU21  = XNN*FLU210-YNN*FLU31
-            FLU31  = YNN*FLU210+XNN*FLU31
 !
 !       TERM DUE TO THE BOTTOM GRADIENT
 !
@@ -636,19 +585,14 @@
 !
             IF(NCSIZE.GT.1)THEN
               IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
-                FLU11= DEMI*FLU11
-                FLU21= DEMI*FLU21
-                FLU31= DEMI*FLU31
+                FLX(1)= DEMI*FLX(1)
+                FLX(2)= DEMI*FLX(2)
+                FLX(3)= DEMI*FLX(3)
 !
                 HDXZ1 = DEMI*HDXZ1
                 HDYZ1 = DEMI*HDYZ1
                 HDXZ2 = DEMI*HDXZ2
                 HDYZ2 = DEMI*HDYZ2
-                IF(NTRAC.GT.0) THEN
-                  DO ITRAC=1,NTRAC
-                    FLUXTEMP%ADR(ITRAC)%P%R(NSG)=FLU11
-                  ENDDO
-                ENDIF
               ENDIF
             ENDIF
 !
@@ -656,13 +600,13 @@
 !       FLUX INCREMENT
 !***********************************************************
 !
-            CE(NUBO1,1) = CE(NUBO1,1) - FLU11
-            CE(NUBO1,2) = CE(NUBO1,2) - FLU21 + HDXZ1
-            CE(NUBO1,3) = CE(NUBO1,3) - FLU31 + HDYZ1
+            CE(NUBO1,1) = CE(NUBO1,1) - FLX(1)*RNN
+            CE(NUBO1,2) = CE(NUBO1,2) - FLX(2)*RNN + HDXZ1
+            CE(NUBO1,3) = CE(NUBO1,3) - FLX(3)*RNN + HDYZ1
 !
-            CE(NUBO2,1) = CE(NUBO2,1) + FLU11
-            CE(NUBO2,2) = CE(NUBO2,2) + FLU21 - HDXZ2
-            CE(NUBO2,3) = CE(NUBO2,3) + FLU31 - HDYZ2
+            CE(NUBO2,1) = CE(NUBO2,1) + FLX(1)*RNN
+            CE(NUBO2,2) = CE(NUBO2,2) + FLX(2)*RNN - HDXZ2
+            CE(NUBO2,3) = CE(NUBO2,3) + FLX(3)*RNN - HDYZ2
 !
             YESNO(NSG)=.TRUE.
           ENDIF

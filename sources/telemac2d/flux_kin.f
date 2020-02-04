@@ -1,0 +1,65 @@
+!                       *******************
+                        SUBROUTINE FLUX_KIN
+!                       *******************
+     &(HIJ,HJI,UAS21,UAS22,UAS31,UAS32,XNN,YNN,G,FLX)
+
+      DOUBLE PRECISION, INTENT(IN) :: HIJ,HJI,UAS21,UAS22,UAS31,UAS32
+      DOUBLE PRECISION, INTENT(IN) :: XNN,YNN,G
+      DOUBLE PRECISION, INTENT(INOUT) :: FLX(3)
+
+      DOUBLE PRECISION :: RA3,ALP,EXT1,CIJ,A01,A11,A21,EXT2
+      DOUBLE PRECISION :: A02,A12,A22,FLU11,FLU12,FLU21,FLU22
+      DOUBLE PRECISION :: FLU31,FLU32
+!
+      RA3 = SQRT(1.5D0*G)
+      ALP = 0.5D0/RA3
+!
+      IF(HIJ.LE.0.D0) THEN
+        CIJ  = 0.D0
+        FLU11= 0.D0
+        FLU21= 0.D0
+      ELSE
+        CIJ  = SQRT(HIJ)
+        EXT1 = MIN(RA3,MAX(-RA3,-UAS21/CIJ))
+!
+        A01  = ALP*(RA3-EXT1)
+        A11  = ALP*(RA3**2-EXT1**2)/2.D0
+        A21  = ALP*(RA3**3-EXT1**3)/3.D0
+!
+        FLU11= HIJ*(UAS21*A01+CIJ*A11)
+        FLU21= UAS21*(FLU11+CIJ*HIJ*A11) +A21*HIJ*HIJ
+      ENDIF
+!
+      IF(HJI.LE.0.D0) THEN
+        CJI   = 0.D0
+        FLU12 = 0.D0
+        FLU22 = 0.D0
+      ELSE
+        CJI  = SQRT(HJI)
+        EXT2 = MIN(RA3,MAX(-RA3,-UAS22/CJI))
+!
+        A02  = ALP*(RA3+EXT2)
+        A12  = ALP*(EXT2**2-RA3**2)/2.D0
+        A22  = ALP*(RA3**3+EXT2**3)/3.D0
+!
+        FLU12= HJI*(UAS22*A02+CJI*A12)
+        FLU22= UAS22*(FLU12+CJI*HJI*A12) +A22*HJI*HJI
+      ENDIF
+!
+      FLU11=FLU11+FLU12
+      FLU21=FLU21+FLU22
+!
+      IF(FLU11.GE.0.D0) THEN
+        FLU31 =  UAS31 * FLU11
+      ELSE
+        FLU31 =  UAS32 * FLU11
+      ENDIF
+!
+! OPPOSITE ROTATION
+!
+      FLX(1)  = FLU11
+      FLX(2)  = XNN*FLU21-YNN*FLU31
+      FLX(3)  = YNN*FLU21+XNN*FLU31
+!
+      RETURN
+      END

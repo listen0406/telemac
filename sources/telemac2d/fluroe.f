@@ -183,7 +183,10 @@
               XN = VNOIN (1,NSG)
               YN = VNOIN (2,NSG)
 !
-              CALL FLUXE(HJ,UJ,VJ,HI,UI,VI,XN,YN,G,FLULOC)
+!              CALL FLUXE(HJ,UJ,VJ,HI,UI,VI,XN,YN,G,FLULOC)
+              CALL FLUX_CHOICE(0,HI,HJ,HI,HJ,UI,UJ,VI,VJ,0.D0,0.D0,
+     &                         XN,YN,FLULOC,FLULOC,G,
+     &                         HI,HJ,UI,UJ,0.D0,0.D0)
               CALL FLUSRC(NUBO1,NUBO2,NSG,VNOIN,W,FLUSCE,X,Y,NPOIN,
      &                 NSEG,ZF,EPS,G)
             ELSE

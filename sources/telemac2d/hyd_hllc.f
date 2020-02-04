@@ -202,8 +202,9 @@
                 STOP
               ENDIF
 !*****************************************************
-              CALL FLUX_HLLC(XI,HIJ,HJI,V21,V22,V31,V32,
-     &                       PSI1,PSI2,XNN,YNN,ROT,FLX)
+            CALL FLUX_CHOICE(4,H1,H2,HIJ,HJI,V21,V22,V31,V32,
+     &                       ZF1,ZF2,XNN,YNN,FLX,FLX,G,H1,H2,
+     &                       V21,V22,0.D0,0.D0)
 !
 !*********************************************************
 !       GEOMETRIC SOURCE TERMS:HYDROSTATIC RECONSTRUCTION

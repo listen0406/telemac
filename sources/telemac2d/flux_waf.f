@@ -2,7 +2,7 @@
                         SUBROUTINE FLUX_WAF
 !                       *******************
 
-     &(XI,H1,H2,U1,U2,V1,V2,PSI1,PSI2,
+     &(H1,H2,U1,U2,V1,V2,
      & HL_UP,HR_UP,VL_UP,VR_UP,
      & XNN,YNN,DT,DX,WAFFLX)
 !
@@ -36,12 +36,10 @@
 ! |  DX            | -->|  CHAACTERISTIC LENGTH (FOR COURANT NUMBER)   |
 ! |  H1,H2         | -->|  LEFT AND RIGHT WATER DEPTHS                 |
 ! |  HL_UP,HR_UP   | -->|  LEFT AND RIGHT NEGHBORS WATER DEPTHS        |
-! |  PSI1,PSI2     | -->|  LEFT AND RIGHT TRACER DENSITIES             |
 ! |  ROT           | -->|  EXECUTE FINAL ROTATION OR NO                |
 ! |  U1,U2         | -->|  LEFT AND RIGHT VELOCITY X-COMPONENTS        |
 ! |  V1,V2         | -->|  LEFT AND RIGHT VELOCITY Y-COMPONENTS        |
 ! |  VL_UP,VR_UP   | -->|  LEFT AND RIGHT NEIGHBOR VELOCITY COMPONENTS |
-! |  XI            | -->|  LOCATION OF THE INTERFACE IN RIEMANN DIAGRAM|
 ! |  XNN,YNN       | -->|  X AND Y COMPONENT OF THE OUTWARD NORMAL     |
 ! |  WAFFLX        | <--|  FLUX COMPONENTS AT THE INTERFACE            |
 ! ______________________________________________________________________
@@ -60,11 +58,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: H1,H2,U1,U2,PSI1,PSI2
-      DOUBLE PRECISION, INTENT(IN)    :: XI,V1,V2,XNN,YNN,DT
+      DOUBLE PRECISION, INTENT(IN)    :: H1,H2,U1,U2
+      DOUBLE PRECISION, INTENT(IN)    :: V1,V2,XNN,YNN,DT
       DOUBLE PRECISION, INTENT(IN)    :: HL_UP,HR_UP,VL_UP,VR_UP
       DOUBLE PRECISION, INTENT(IN)    :: DX
-      DOUBLE PRECISION, INTENT(INOUT) :: WAFFLX(4)
+      DOUBLE PRECISION, INTENT(INOUT) :: WAFFLX(3)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -76,14 +74,14 @@
       DOUBLE PRECISION                :: HR,UR,VR,PSI_R
       DOUBLE PRECISION                :: AL,AR,HSTAR,USTAR
       DOUBLE PRECISION                :: PQL,PQR,SLI,SR
-      DOUBLE PRECISION                :: FL(4),FR(4)
+      DOUBLE PRECISION                :: FL(3),FR(3)
 !
       DOUBLE PRECISION                :: GSUR2,EPS,DTDX
       DOUBLE PRECISION                :: CL,CR,CSTAR,WL,WR
       DOUBLE PRECISION                :: WLR,WLSTAR,WRSTAR
       DOUBLE PRECISION                :: FLU2X,FLU2Y
       DOUBLE PRECISION                :: U0,SSTAR
-      DOUBLE PRECISION                :: FLX(4),HLLCFLX(4)
+      DOUBLE PRECISION                :: FLX(3),HLLCFLX(3)
 !
       DOUBLE PRECISION                :: LIM_RL,LIM_RR,LIM_RSTAR
       DOUBLE PRECISION                :: RL,RR,RSTAR,DELTA
@@ -107,7 +105,7 @@
 !-----------------------------------------------------------------------
 !
 !     INITIALIZATION OF FLX, HLLCFLX AND WAFFLX
-      DO I=1,4
+      DO I=1,3
         FLX(I)     = 0.D0
         HLLCFLX(I) = 0.D0
         WAFFLX(I)  = 0.D0
@@ -120,17 +118,15 @@
       HL    = H1
       UL    = U1
       VL    = V1
-      PSI_L = PSI1
 !
       HR    = H2
       UR    = U2
       VR    = V2
-      PSI_R = PSI2
 !
 ! LET'S START BY COMPUTING GNIHLLC FLUX (WITHOUT INVERSE ROTATION IN THE END)
 !
-      CALL FLUX_HLLC(XI,HL,HR,UL,UR,VL,VR,PSI_L,PSI_R,
-     &               XNN,YNN,ROT,HLLCFLX)
+      CALL FLUX_HLLC(HL,HR,UL,UR,VL,VR,
+     &               XNN,YNN,HLLCFLX,ROT)
 !
 ! ROTATION
 !
@@ -189,12 +185,10 @@
       FL(1)   = HL*UL
       FL(2)   = HL*UL**2 +GSUR2*HL**2
       FL(3)   = HL*UL*VL
-      FL(4)   = HL*UL*PSI_L
 !
       FR(1)   = HR*UR
       FR(2)   = HR*UR**2 +GSUR2*HR**2
       FR(3)   = HR*UR*VR
-      FR(4)   = HR*UR*PSI_R
 !
 !     SLI, SR AND SSTAR  (WE CONSIDER DRY CASES)
 !
@@ -244,7 +238,6 @@
       FLX(1) = WL*FL(1) + WLR*HLLCFLX(1) + WR*FR(1)
       FLX(2) = WL*FL(2) + WLR*HLLCFLX(2) + WR*FR(2)
       FLX(3) = (WLSTAR*VL + WRSTAR*VR)*FLX(1)
-      FLX(4) = (WLSTAR*PSI_L + WRSTAR*PSI_R)*FLX(1)
 !
 !===================================================
 !    TVD WAF SCHEME
@@ -294,7 +287,6 @@
       FLX(1) = WL*FL(1) + WLR*HLLCFLX(1) + WR*FR(1)
       FLX(2) = WL*FL(2) + WLR*HLLCFLX(2) + WR*FR(2)
       FLX(3) = (WLSTAR*VL    + WRSTAR*VR   )*FLX(1)
-      FLX(4) = (WLSTAR*PSI_L + WRSTAR*PSI_R)*FLX(1)
 !
       ENDIF
 !
@@ -308,7 +300,6 @@
       WAFFLX(1) = FLX(1)
       WAFFLX(2) = FLU2X
       WAFFLX(3) = FLU2Y
-      WAFFLX(4) = FLX(4)
 !
 !-----------------------------------------------------------------------
 !

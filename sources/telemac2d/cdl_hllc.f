@@ -165,8 +165,8 @@
 !           U2 = U1 - U10*XNN
 !           V2 = V1 - U10*YNN
 !
-          CALL FLUX_HLLC(XI,H1,H2,U1,U2,V1,V2,PSI1,PSI2,
-     &                   XNN,YNN,ROT,FLX(K,:))
+          CALL FLUX_HLLC(H1,H2,U1,U2,V1,V2,
+     &                   XNN,YNN,FLX(K,:))
 !          GOTO 100
 !
 !**************************************************
@@ -276,8 +276,8 @@
 !         COMPUTE THE FLUX
           IF(IDRY.LT.2)THEN
 !         AT LEAST ONE WET CELL
-            CALL FLUX_HLLC(XI,H1,HG,U1,UG,V1,VG,PSI1,PSI2,
-     &                     XNN,YNN,ROT,FLX(K,:))
+            CALL FLUX_HLLC(H1,HG,U1,UG,V1,VG,
+     &                     XNN,YNN,FLX(K,:))
           ENDIF
 !
         ENDIF
