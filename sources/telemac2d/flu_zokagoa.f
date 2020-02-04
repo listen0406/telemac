@@ -2,7 +2,7 @@
                         SUBROUTINE FLU_ZOKAGOA
 !                       **********************
 
-     &(H1,H2,ZF1,ZF2,U1,U2,
+     &(HI,HJ,ZFI,ZFJ,U1,U2,
      & V1,V2,XNN,YNN,FLXI,FLXJ,G)
 !
 !***********************************************************************
@@ -25,10 +25,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
-!|  ETA1,ETA2     |-->|  LEFT AND RIGHT FREE SURFACES
 !|  FLXI,FLXJ     |<--|  RIGHT AND LEFT CONTRIBUTIONS TO THE FLUX
 !|  G             |-->|  GRAVITY CONSTANT
-!|  H1,H2         |-->|  LEFT AND RIGHT WATER DEPTHS
+!|  HI,HJ         |-->|  LEFT AND RIGHT WATER DEPTHS
 !|  U1,U2         |-->|  LEFT AND RIGHT VELOCITY X-COMPONENTS
 !|  V1,V2         |-->|  LEFT AND RIGHT VELOCITY Y-COMPONENTS
 !|  XNN,YNN       |-->|  X AND Y COMPONENTS OF THE OUTWARD UNIT NORMAL
@@ -39,17 +38,17 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: G,H1,H2,U1,U2
-      DOUBLE PRECISION, INTENT(IN)    :: V1,V2,XNN,YNN,ZF1,ZF2
+      DOUBLE PRECISION, INTENT(IN)    :: G,HI,HJ,U1,U2
+      DOUBLE PRECISION, INTENT(IN)    :: V1,V2,XNN,YNN,ZFI,ZFJ
       DOUBLE PRECISION, INTENT(INOUT) :: FLXI(3),FLXJ(3)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IVAR, CHOICE_D
 !
-      DOUBLE PRECISION UI,UJ,VI,VJ,UI0,UJ0
-      DOUBLE PRECISION HI,HJ,ETAI,ETAJ,ZFI,ZFJ
-      DOUBLE PRECISION GSUR2,ALPHA,EPS,ETA1,ETA2
+      DOUBLE PRECISION UI,UJ,VI,VJ
+      DOUBLE PRECISION ETAI,ETAJ
+      DOUBLE PRECISION GSUR2,ALPHA,EPS
       DOUBLE PRECISION U_IJ,D_IJ,C_IJ,C_I,C_J,DIJS2
       DOUBLE PRECISION FLUIJ_1I,FLUIJ_1J,FLUIJ_1
       DOUBLE PRECISION FLUIJ_2I,FLUIJ_2J,FLUIJ_20
@@ -57,35 +56,21 @@
 !
 !-----------------------------------------------------------------------
 !
-      EPS=1.E-6
       ALPHA=0.5D0
       GSUR2=G/2.D0
       CHOICE_D=1
-      ETA1=H1+ZF1
-      ETA2=H2+ZF2
+      ETAI=HI+ZFI
+      ETAJ=HJ+ZFJ
 !
 !-----------------------------------------------------------------------
 !
-      HI=H1
-      HJ=H2
-      UI=U1
-      VI=V1
-      UJ=U2
-      VJ=V2
-      ETAI=ETA1
-      ETAJ=ETA2
-      ZFI=ZF1
-      ZFJ=ZF2
-!
 !     ROTATION
 !
-      UI0 = UI
-      UI  = XNN*UI0+YNN*VI
-      VI  =-YNN*UI0+XNN*VI
+      UI  = XNN*U1+YNN*V1
+      VI  =-YNN*U1+XNN*V1
 !
-      UJ0 = UJ
-      UJ  = XNN*UJ0+YNN*VJ
-      VJ  =-YNN*UJ0+XNN*VJ
+      UJ  = XNN*U2+YNN*V2
+      VJ  =-YNN*U2+XNN*V2
 !
 !     D_IJ COMPUTATION
 !

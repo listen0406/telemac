@@ -162,7 +162,7 @@
 !
             IF(IDRY.LT.2)THEN
 !           AT LEAST ONE WET CELL
-              CALL FLU_TCHAMEN(H1,H2,ETA1-H1,ETA2-H2,ETA1,ETA2,U1,U2,
+              CALL FLU_TCHAMEN(H1,H2,ETA1-H1,ETA2-H2,U1,U2,
      &                         V1,V2,XNN,YNN,FLXI,FLXJ,G)
             ENDIF
             OUTFLOW    = FLXI(1)*VNL
@@ -190,7 +190,7 @@
 !
             IF(IDRY.LT.2)THEN
 !           AT LEAST ONE WET CELL
-              CALL FLU_TCHAMEN(H2,H1,ETA1-H1,ETA2-H2,ETA2,ETA1,U2,U1,
+              CALL FLU_TCHAMEN(H2,H1,ETA1-H1,ETA2-H2,U2,U1,
      &                         V2,V1,XNN,YNN,FLXI,FLXJ,G)
             ENDIF
             INFLOW     = FLXI(1)*VNL

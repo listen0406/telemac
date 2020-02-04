@@ -64,12 +64,11 @@
       DOUBLE PRECISION ZF1,ZF2,XNN,YNN,RNN
       DOUBLE PRECISION V21,V22,V31,V32,PROD_SCAL
       DOUBLE PRECISION H1,H2,EPS,FLXI(3),FLXJ(3)
-      DOUBLE PRECISION ETA1,ETA2
       DOUBLE PRECISION DEMI
       LOGICAL :: YESNO(NSEG)
 !-----------------------------------------------------------------------
 !**************************************************************
-      EPS=1.E-6
+      EPS=1.E-3
       DEMI = 0.5D0
 !**************************************************************
 ! INITIALIZATION OF CE
@@ -154,7 +153,7 @@
 ! LOCAL FLUX COMPUTATION
 !
 !        AT LEAST ONE WET CELL
-            IF(IDRY.LT.2)THEN
+            IF(IDRY.LT.1)THEN
               CALL FLUX_CHOICE(2,H1,H2,H1,H2,V21,V22,V31,V32,
      &                         ZF1,ZF2,XNN,YNN,FLXI,FLXJ,G,H1,H2,
      &                         V21,V22,0.D0,0.D0)
