@@ -1021,18 +1021,19 @@ def compile_api_files(silent, static=False, hermes_only=False):
     compile_api_f2py('hermes', api_dir, source_hermes, '',
                      ld_flags, f2py_name, fcompiler, compiler, silent)
 
-def update_cmdf(bypass, cleanup):
+def update_cmdf(bypass, cleanup, verbose):
     """
     Update the cmdf file by doing a scan of the sources
 
     @param bypass If True Exception are bypassed
     @param cleanup If True cmdf are removed and rewritten
+    @param verbose If True will print the scanned file
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
     # ~~ Scans all source files to build a relation database ~~~~~~~~~~
     # TODO: parallelistaion of the scan_sources
-    fic, _, _, _, _, top, _, whocallswho = scan_sources(cfgname, cfg, bypass)
+    fic, _, _, _, _, top, _, whocallswho = scan_sources(cfgname, cfg, bypass, verbose)
 
     # ~~ Builds the Call Tree for each tree top ~~~~~~~~~~~~~~~~~~~~~~~
     homeres = {}
