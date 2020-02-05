@@ -4,6 +4,8 @@ Trunk
 TELEMAC 3D: Fix missing PARCOM (volumetric explicit source terms) if LIPS advection
 scheme is used.
 
+ALL: Removing SERAFIN? file format option
+
 TELEMAC 3D: Fix missing term (volumetric sources) in the computation of the balance
 for the tracers. This fixes wrong thermal balance in case of exchanges with atmosphere.
 
