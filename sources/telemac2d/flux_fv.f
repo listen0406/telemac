@@ -73,10 +73,13 @@
 !| X,Y            |-->| COORDINATES FOR MESH NODES
 !| XNEBOR,YNEBOR  |-->| NORMAL TO BOUNDARY POINTS
 !| ZF             |-->| BED TOPOGRAPHY (BATHYMETRY)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY : PTINIG
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL, INTENT(INOUT) :: LEO
       INTEGER, INTENT(IN) :: NPOIN,NPTFR,LIMPRO(NPTFR,6),NBOR(NPTFR)
@@ -103,9 +106,13 @@
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: FLUXTEMP,FLBOR,FLUHBTEMP
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       LOGICAL :: THEEND
       INTEGER :: IS
       DOUBLE PRECISION :: RESTE
+!
+!-----------------------------------------------------------------------
 !
 !     ***********************
       IF(ICIN.EQ.0) THEN
@@ -125,6 +132,7 @@
      &              XNEBOR,YNEBOR,LIMPRO,NBOR,KDIR,KNEU,KDDL,FLBOR,
      &              ELTSEG,IFABOR,MESH)
 !
+!-----------------------------------------------------------------------
 !
 !     ***********************
       ELSEIF(ICIN.EQ.1) THEN
@@ -162,8 +170,7 @@
 !     END OF GRAPHICAL OUTPUT
 !
 !-----------------------------------------------------------------------
-!                     HYDRO UPDATING
-!-----------------------------------------------------------------------
+!
       DT = MIN(DT,TMAX-AT)
 !
 !     ***********************

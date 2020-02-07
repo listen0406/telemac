@@ -266,7 +266,7 @@
             ELSE
 !*******************************************************************
 !             HG SHOULD BE SET TO ZERO (SAME AS CRITICAL OUTFLOW)
-!             HG = 0.D0
+!              HG = 0.D0 ! TODO: REMOVE (SEE CIN)
               UG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
               VG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
 !*******************************************************************
@@ -333,6 +333,7 @@
 !           ---------------------
             ELSE
 !*******************************************************************
+!             HG SHOULD BE SET TO ZERO (SAME AS CRITICAL OUTFLOW)
 !              HG = 0.D0  ! TODO: REMOVE (SEE CIN)
               UG = 0.D0  ! TODO: REMOVE (SEE CIN) OR = UNN
               VG = 0.D0  ! TODO: REMOVE (SEE CIN) OR = UNN
