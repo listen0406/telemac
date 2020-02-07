@@ -387,23 +387,28 @@
 !       **************************************************
 !       AT LEAST ONE WET CELL
         IF(IDRY.LT.2)THEN
+!*******************************************************************
           IF(ICIN.EQ.1) THEN
 !           TODO: TEST KINETIC SCHEME
 !            CALL FLUX_CIN(...)
           ELSEIF(ICIN.EQ.2) THEN
-            CALL FLU_ZOKAGOA(H1,HG,ETA1-H1,ETAG-HG,ETA1,ETAG,U1,UG,
+            CALL FLU_ZOKAGOA(H1,HG,ETA1-H1,ETAG-HG,U1,UG,
      &                       V1,VG,XNN,YNN,FLX(K,:),FLXG(K,:),G)
           ELSEIF(ICIN.EQ.3) THEN
-            CALL FLU_TCHAMEN(H1,HG,ETA1-H1,ETAG-HG,ETA1,ETAG,U1,UG,
+            CALL FLU_TCHAMEN(H1,HG,ETA1-H1,ETAG-HG,U1,UG,
      &                       V1,VG,XNN,YNN,FLX(K,:),FLXG(K,:),G)
           ELSEIF(ICIN.EQ.4) THEN
-            CALL FLUX_HLLC(XI,H1,HG,U1,UG,V1,VG,PSI1,PSIG,
-     &                     XNN,YNN,ROT,FLX(K,:))
+            CALL FLUX_HLLC(H1,HG,U1,UG,V1,VG,XNN,YNN,FLX(K,:),.TRUE.)
           ELSEIF(ICIN.EQ.5) THEN
-            CALL FLUX_WAF(XI,H1,HG,U1,UG,V1,VG,PSI1,PSIG,
-     &                    H1,HG,V1,VG,
+            CALL FLUX_WAF(H1,HG,U1,UG,V1,VG,H1,HG,V1,VG,
      &                    XNN,YNN,DT,DX,FLX(K,:))
           ENDIF
+!*******************************************************************
+!          CALL FLUX_CHOICE(
+!     &      ICIN,H1,HG,H1,HG,U1,UG,V1,VG,ETA1-H1,ETAG-HG,
+!     &      XNN,YNN,FLX(K,:),FLXG(K,:),G,H1,HG,,V1,VG,DT,DX)
+!*******************************************************************
+
         ENDIF
 !
       ENDDO
