@@ -79,8 +79,8 @@
 !
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
-      DOUBLE PRECISION :: FLX(NPTFR,4),H1,U10,U1,V1
-      DOUBLE PRECISION :: H2,U2,V2,UGN,C1
+      DOUBLE PRECISION :: FLX(NPTFR,4)
+      DOUBLE PRECISION :: H1,U10,U1,V1,UGN,C1
       DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP
       DOUBLE PRECISION :: OUTFLOW,REGIME,FOURG
       DOUBLE PRECISION,PARAMETER ::XI=0.0D0
@@ -132,18 +132,15 @@
 
 !       **************************************************
 !       WALL BOUNDARY
-!       **************************************************
-!       ===============================
 !       SLIPPING CONDITION
-!       ===============================
-!
+!       **************************************************
         IF(LIMPRO(K,1).EQ.KNEU) THEN
 
 !         FIRST METHOD: STRONG IMPOSITION
 !         ********************************
 !         CE.n = 0  is done in cdlproj
 !         DEFINITION OF THE GHOST STATE Ue
-          H2 = H1
+          HG = H1
 !
 !         ROTATION
           U10 = U1
@@ -152,30 +149,25 @@
 !
 !         PUT NORMAL COMPONENT = 0
           U1 =  0.D0
-          U2 =  U1
-          V2 =  V1
+          UG =  U1
+          VG =  V1
 !
 !         INVERSE ROTATION
           U10 = U1
           U1  = -YNN*V1
           V1  =  XNN*V1
-!
-          U2  = -YNN*V2
-          V2  =  XNN*V2
+          UG  = -YNN*VG
+          VG  =  XNN*VG
 !
 !         SECOND METHOD: WEAK IMPOSITION
 !         ********************************
 !         DEFINITION OF THE GHOST STATE Ue
-!         H2 = H1
+!         HG = H1
 !         INNER PRODUCT 2V.n
 !         U10 = 2.D0*(U1*XNN + V1*YNN)
-!         WEAK IMPOSITION: PUT Ve = V1-2(V1.n)n
-!         U2 = U1 - U10*XNN
-!         V2 = V1 - U10*YNN
-!
-          CALL FLUX_HLLC(H1,H2,U1,U2,V1,V2,
-     &                   XNN,YNN,FLX(K,:),ROT)
-!          GOTO 100
+!         WEAK IMPOSITION: PUT VG = V1-2(V1.n)n
+!         UG = U1 - U10*XNN
+!         VG = V1 - U10*YNN
 !
 !       **************************************************
 !       LIQUID BOUNDARIES
@@ -247,17 +239,13 @@
 !              GOTO 100
             ENDIF
 !
-          GOTO 90 ! TO COMPUTE THE FLUX
-!
 !         ==================================
 !         IF GIVEN VELOCITY OR DISCHARGE
 !         ==================================
-!
           ELSEIF(LIMPRO(K,2).EQ.KDIR)THEN     !   (LIUBOR%I(K).EQ.KENTU)THEN
 !
             UG = UBOR(K) ! GIVEN BY BORD
             VG = VBOR(K) ! GIVEN BY BORD
-!
             UGN =  XNN*UG + YNN*VG ! TO RETRIEVE NORMAL COMPONENT OF UG
 !           VGN = -YNN*UG + XNN*VG ! AND SO ON
 !
@@ -266,15 +254,6 @@
             IF(HG.LE.EPS)THEN
               IDRY = IDRY + 1
             ENDIF
-!
-            GOTO 90 ! TO COMPUTE THE FLUX
-!
-!         =========================================================
-!         IF GIVEN DISCHARGE :CONSIDERED IN THE PREVIOUS CASES
-!         THANKS TO SUBROUTINE DEBIMP WHICH TRANSFORMS FLOWRATES
-!         TO H (AT TN, WHICH CAN BE IMPROVED) AND VELOCITY
-!         ==========================================================
-!         ELSE IF(LIUBOR%I(K).EQ.KENT)THEN
 !
 !         ===============================
 !         FREE CONDITION
@@ -286,19 +265,21 @@
             VG = 0.D0
             IDRY = IDRY+1
           ENDIF
-!
-90        CONTINUE
-!         COMPUTE THE FLUX
-          IF(IDRY.LT.2)THEN
-!         AT LEAST ONE WET CELL
-            CALL FLUX_HLLC(H1,HG,U1,UG,V1,VG,
-     &                     XNN,YNN,FLX(K,:),ROT)
-          ENDIF
-!
         ENDIF
+!
+!       **************************************************
+!       COMPUTE THE FLUX
+!       **************************************************
+!       AT LEAST ONE WET CELL
+        IF(IDRY.LT.2)THEN
+          CALL FLUX_HLLC(XI,H1,HG,U1,UG,V1,VG,PSI1,PSI2,
+     &                   XNN,YNN,ROT,FLX(K,:))
+        ENDIF
+!
       ENDDO
       ENDIF
 !
+!     FOR PARALLELISM
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM_BORD(FLX(1,1),1,MESH)
         CALL PARCOM_BORD(FLX(1,2),1,MESH)
@@ -307,10 +288,10 @@
 !       CALL PARCOM_BORD(FLX(1,4),1,MESH)
       ENDIF
 
+!     FINAL BALANCE
       IF(NPTFR.GT.0)THEN
       DO K=1,NPTFR
         IS=NBOR(K)
-!       FINAL BALANCE
         IF(NCSIZE.GT.1)THEN
           OUTFLOW  = FLX(K,1)*VNL(K)*MESH%IFAC%I(IS)
         ELSE
@@ -322,8 +303,6 @@
           FLUSORT = FLUSORT + OUTFLOW
         ENDIF
         FLBOR%R(K) = OUTFLOW
-!
-!100     CONTINUE
 !
         CE(IS,1)  = CE(IS,1) - VNL(K)*FLX(K,1)
         CE(IS,2)  = CE(IS,2) - VNL(K)*FLX(K,2)
