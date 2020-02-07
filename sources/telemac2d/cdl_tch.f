@@ -225,19 +225,50 @@
 
 !         LIMPRO(K,1).NE.KDIR
           ELSE
-            H2 = H1
-            U2 = U1
-            V2 = V1
-            ETA2=ETA1
+!*****************************************************************************
+!! OLD VERSION: SHOULD BE REMOVED
+!            H2 = H1
+!            U2 = U1
+!            V2 = V1
+!            ETA2=ETA1
+!!
+!            H1 = WINF(1,K)
+!            ETA1=H1+ZF(IS)
+!            IF(H1.GT.EPS)THEN
+!              U1 = WINF(2,K) / H1
+!              V1 = WINF(3,K) / H1
+!            ELSE
+!              U1 = 0.0D0
+!              V1 = 0.0D0
+!              IDRY = IDRY + 1
+!            ENDIF
+!!
+!            IF(IDRY.LT.2)THEN
+!!             AT LEAST ONE WET CELL
+!!
+!!             FLUX COMPUTATION
+!              IF(ICIN.EQ.3) THEN
+!                CALL FLU_TCHAMEN(H2,H1,ETA1-H1,ETA2-H2,ETA2,ETA1,U2,U1,
+!     &                           V2,V1,XNN,YNN,FLXI,FLXJ,G)
+!              ELSEIF(ICIN.EQ.2) THEN
+!                CALL FLU_ZOKAGOA(H2,H1,ETA1-H1,ETA2-H2,ETA2,ETA1,U2,U1,
+!     &                           V2,V1,XNN,YNN,FLXI,FLXJ,G)
+!              ELSEIF(ICIN.EQ.5) THEN
+!                CALL FLUX_WAF(XI,H2,H1,U2,U1,V2,V1,PSI2,PSI1,
+!     &                        H1,H2,V1,V2,
+!     &                        XNN,YNN,DT,DX,FLXI)
+!              ENDIF
+!*****************************************************************************
 !
-            H1 = WINF(1,K)
-            ETA1=H1+ZF(IS)
-            IF(H1.GT.EPS)THEN
-              U1 = WINF(2,K) / H1
-              V1 = WINF(3,K) / H1
+            H2 = WINF(1,K)
+            ETA2 = H2 + ZF(IS)
+!
+            IF(H2 .GT.EPS)THEN
+              U2 = WINF(2,K) / H2
+              V2 = WINF(3,K) / H2
             ELSE
-              U1 = 0.0D0
-              V1 = 0.0D0
+              U2 = 0.0D0
+              V2 = 0.0D0
               IDRY = IDRY + 1
             ENDIF
 !
@@ -246,13 +277,13 @@
 !
 !             FLUX COMPUTATION
               IF(ICIN.EQ.3) THEN
-                CALL FLU_TCHAMEN(H2,H1,ETA1-H1,ETA2-H2,ETA2,ETA1,U2,U1,
-     &                           V2,V1,XNN,YNN,FLXI,FLXJ,G)
+                CALL FLU_TCHAMEN(H1,H2,ETA1-H1,ETA2-H2,ETA1,ETA2,U1,U2,
+     &                           V1,V2,XNN,YNN,FLXI,FLXJ,G)
               ELSEIF(ICIN.EQ.2) THEN
-                CALL FLU_ZOKAGOA(H2,H1,ETA1-H1,ETA2-H2,ETA2,ETA1,U2,U1,
-     &                           V2,V1,XNN,YNN,FLXI,FLXJ,G)
+                CALL FLU_ZOKAGOA(H1,H2,ETA1-H1,ETA2-H2,ETA1,ETA2,U1,U2,
+     &                           V1,V2,XNN,YNN,FLXI,FLXJ,G)
               ELSEIF(ICIN.EQ.5) THEN
-                CALL FLUX_WAF(XI,H2,H1,U2,U1,V2,V1,PSI2,PSI1,
+                CALL FLUX_WAF(XI,H1,H2,U1,U2,V1,V2,PSI1,PSI2,
      &                        H1,H2,V1,V2,
      &                        XNN,YNN,DT,DX,FLXI)
               ENDIF

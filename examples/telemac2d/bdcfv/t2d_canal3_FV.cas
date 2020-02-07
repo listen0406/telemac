@@ -1,18 +1,18 @@
 /-------------------------------------------------------------------/
 /                        TELEMAC-2D
-/ Fluvial flow in canal:
-/           _____________
-/     Q -> |_____________| -> H
-/ 
+/ Torrential flow in canal:
+/             _____________
+/     H,Q -> |_____________| -> NONE
+/            2             1
 /-------------------------------------------------------------------/
 /
 /----------------------------------------------
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-/FORTRAN FILE                    = 'user_fortran'
+FORTRAN FILE                    = 'user_fortran3'
 GEOMETRY FILE                   = geo_canal.slf
-BOUNDARY CONDITIONS FILE        = geo_canal_QH.cli
+BOUNDARY CONDITIONS FILE        = geo_canal_HQN.cli
 RESULTS FILE                    = r2d_canal.slf
 /
 /----------------------------------------------
@@ -21,10 +21,10 @@ RESULTS FILE                    = r2d_canal.slf
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H'
 /
-GRAPHIC PRINTOUT PERIOD         = 100
-LISTING PRINTOUT PERIOD         = 100
+GRAPHIC PRINTOUT PERIOD         = 1000
+LISTING PRINTOUT PERIOD         = 1000
 /
-DURATION                        = 120
+DURATION                        = 360
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
 MASS-BALANCE                    = YES
@@ -33,15 +33,17 @@ MASS-BALANCE                    = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
-INITIAL ELEVATION               = 0.8
+/INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
+/INITIAL ELEVATION               = 1.0
+/
+INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
-PRESCRIBED FLOWRATES            = 1.5;1.5
-PRESCRIBED ELEVATIONS           = 0.8;0.8
+PRESCRIBED FLOWRATES            = 0.0;10.0
+PRESCRIBED ELEVATIONS           = 0.0;1.0
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS

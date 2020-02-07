@@ -1,18 +1,18 @@
 /-------------------------------------------------------------------/
 /                        TELEMAC-2D
-/ Torrential flow in canal:
-/             _____________
-/     H,Q -> |_____________| -> NONE
-/ 
+/ Fluvial flow in canal:
+/           _____________
+/     H -> |_____________| -> Q
+/          2             1
 /-------------------------------------------------------------------/
 /
 /----------------------------------------------
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-/FORTRAN FILE                    = 'user_fortran'
+FORTRAN FILE                    = 'user_fortran2'
 GEOMETRY FILE                   = geo_canal.slf
-BOUNDARY CONDITIONS FILE        = geo_canal_HQN.cli
+BOUNDARY CONDITIONS FILE        = geo_canal_HQ.cli
 RESULTS FILE                    = r2d_canal.slf
 /
 /----------------------------------------------
@@ -24,7 +24,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H'
 GRAPHIC PRINTOUT PERIOD         = 1000
 LISTING PRINTOUT PERIOD         = 1000
 /
-DURATION                        = 120
+DURATION                        = 360
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
 MASS-BALANCE                    = YES
@@ -33,15 +33,17 @@ MASS-BALANCE                    = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
-INITIAL ELEVATION               = 0.8
+/INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
+/INITIAL ELEVATION               = 1.0
+/
+INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
-PRESCRIBED FLOWRATES            = 1.5;1.5
-PRESCRIBED ELEVATIONS           = 0.8;0.8
+PRESCRIBED FLOWRATES            =-2.0;0.0
+PRESCRIBED ELEVATIONS           = 0.0;1.0
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS

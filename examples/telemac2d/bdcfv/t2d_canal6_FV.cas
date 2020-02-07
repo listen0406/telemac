@@ -3,7 +3,7 @@
 / Torrential to fluvial flow in canal:
 /             _____________
 /     H,Q -> |_____________| -> Q
-/ 
+/            2             1
 /-------------------------------------------------------------------/
 /
 /----------------------------------------------
@@ -24,7 +24,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H'
 GRAPHIC PRINTOUT PERIOD         = 1000
 LISTING PRINTOUT PERIOD         = 1000
 /
-DURATION                        = 120
+DURATION                        = 360
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
 MASS-BALANCE                    = YES

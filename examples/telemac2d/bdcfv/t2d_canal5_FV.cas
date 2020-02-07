@@ -1,9 +1,9 @@
 /-------------------------------------------------------------------/
 /                        TELEMAC-2D
-/ Fluvial flow in canal:
+/ Fluvial to torrential flow in canal:
 /           _____________
-/     H -> |_____________| -> Q
-/ 
+/     H -> |_____________| -> NONE
+/          2             1
 /-------------------------------------------------------------------/
 /
 /----------------------------------------------
@@ -12,7 +12,7 @@
 /
 /FORTRAN FILE                    = 'user_fortran'
 GEOMETRY FILE                   = geo_canal.slf
-BOUNDARY CONDITIONS FILE        = geo_canal_HQ.cli
+BOUNDARY CONDITIONS FILE        = geo_canal_HN.cli
 RESULTS FILE                    = r2d_canal.slf
 /
 /----------------------------------------------
@@ -24,7 +24,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H'
 GRAPHIC PRINTOUT PERIOD         = 1000
 LISTING PRINTOUT PERIOD         = 1000
 /
-DURATION                        = 120
+DURATION                        = 360
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
 MASS-BALANCE                    = YES

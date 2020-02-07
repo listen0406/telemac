@@ -191,29 +191,35 @@
 !         IF H IS IMPOSED
 !         ===============================
           IF(LIMPRO(K,1).EQ.KDIR) THEN
+!           GHOST STATE FOR H DEFINED BY USER
+            HG = HBOR(K)
 !
-!           PREPARE COMPUTATION OF RIEMANN INVARIANTS
-            HG = HBOR(K) ! THIS IS HG (GHOST STATE)
+!           REGIME ASSESSMENT: WE USE REAL H (H1)
             CG = SQRT(G*HG)
             C1 = SQRT(G*H1)
-            LAMBDA1 = UNN + C1 ! WE USE REAL H (H1) TO ASSESS THE REGIME
+            LAMBDA1 = UNN + C1
             LAMBDA2 = UNN - C1
             REGIME  = LAMBDA1*LAMBDA2
 !
-            IF(REGIME.LT.0.D0.OR.UNN.LE.0.D0) THEN ! SUBCRITICAL REGIME OR ENTRY
+!           SUBCRITICAL REGIME OR ENTRY
+            IF(REGIME.LT.0.D0.OR.UNN.LE.0.D0) THEN
               IF(HG.LT.EPS)THEN
                 UG = 0.D0 !  UG (GHOST)
                 VG = 0.D0 !  VG (GHOST)
                 IDRY = IDRY + 1
               ELSE
-                IF(REGIME.LT.0.D0) THEN !SUBCRITICAL
+                IF(REGIME.LT.0.D0) THEN 
+!                 SUBCRITICAL CASE:
+!                 GHOST STATE DEFINED WITH THE CONSERVATION 
+!                 OF SECOND RIEMANN INVARIANT
                   UG = UNN +2.D0*(C1-CG)
                   VG = VNN
 !                 INVERSE ROTATION
                   UGTEMP = UG
                   UG = XNN*UGTEMP - YNN*VG
                   VG = YNN*UGTEMP + XNN*VG
-                ELSE ! SUPERCRITICAL
+                ELSE
+!                 SUPERCRITICAL CASE:
                   IF(LIUBOR%I(K).EQ.KENTU.OR.LIUBOR%I(K).EQ.KENT) THEN
 !                   IMPOSED INFLOW
 !                   OR IMPOSED VELOCITY
@@ -232,7 +238,10 @@
                   ENDIF
                 ENDIF
               ENDIF
-            ELSE !THIS IS A SUPERCRITICAL OUTFLOW (NO NEED FOR GIVEN H)
+!
+!           THIS IS A SUPERCRITICAL OUTFLOW (NO NEED FOR GIVEN H)
+            ELSE
+              HG = 0.D0
               UG = 0.D0
               VG = 0.D0
               IF(.NOT.DEJA.AND.ENTET)THEN
@@ -240,23 +249,62 @@
                 DEJA=.TRUE.
 !               NO CONTRIBUTION
               ENDIF
-!              GOTO 100
             ENDIF
 !
 !         ==================================
 !         IF GIVEN VELOCITY OR DISCHARGE
 !         ==================================
           ELSEIF(LIMPRO(K,2).EQ.KDIR)THEN     !   (LIUBOR%I(K).EQ.KENTU)THEN
-!
+!           GHOST STATE FOR U DEFINED BY USER
             UG = UBOR(K) ! GIVEN BY BORD
             VG = VBOR(K) ! GIVEN BY BORD
             UGN =  XNN*UG + YNN*VG ! TO RETRIEVE NORMAL COMPONENT OF UG
 !           VGN = -YNN*UG + XNN*VG ! AND SO ON
+
+!           REGIME ASSESSMENT: WE USE REAL H (H1)
+            C1 = SQRT(G*H1)
+            LAMBDA1 = UNN + C1
+            LAMBDA2 = UNN - C1
+            REGIME  = LAMBDA1*LAMBDA2
+
+!           SUBCRITICAL REGIME OR ENTRY
+            IF(REGIME.LT.0.D0.OR.UNN.LE.0.D0) THEN
+              IF(REGIME.LT.0.D0) THEN
+!               SUBCRITICAL CASE:
+!               GHOST STATE DEFINED WITH THE CONSERVATION 
+!               OF SECOND RIEMANN INVARIANT
+                HG = (UNN + 2.D0*SQRT(G*H1)-UGN)**2/FOURG
+              ELSE
+!               SUPERCRITICAL CASE:
+                IF(LIUBOR%I(K).EQ.KENTU.OR.LIUBOR%I(K).EQ.KENT) THEN
+!                 IMPOSED INFLOW OR IMPOSED VELOCITY
+!                 FORCING H TO HG AND U TO UG (SUPERCRITICAL)
+                  HG = HBOR(K)
+                ELSE
+                  ! DATA MISSING
+                  ! THIS IS LAKE AT REST (HYPOTHESIS)
+                  HG = H1
+                  IF(.NOT.DEJA.AND.ENTET)THEN
+                    WRITE(LU,31) NUMLIQ%I(K)
+                    DEJA=.TRUE.
+                  ENDIF
+                ENDIF
+                ! DRY CELL
+                IF(HG.LT.EPS)THEN
+                  IDRY = IDRY + 1
+                ENDIF
+              ENDIF
 !
-            HG = (UNN + 2.D0*SQRT(G*H1)-UGN)**2/FOURG
-!
-            IF(HG.LE.EPS)THEN
-              IDRY = IDRY + 1
+!           THIS IS A SUPERCRITICAL OUTFLOW (NO NEED FOR GIVEN Q)
+            ELSE
+              HG = 0.D0
+              UG = 0.D0
+              VG = 0.D0
+              IF(.NOT.DEJA.AND.ENTET)THEN
+                WRITE(LU,61) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
+                DEJA=.TRUE.
+!               NO CONTRIBUTION
+              ENDIF
             ENDIF
 !
 !         ===============================
