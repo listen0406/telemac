@@ -387,25 +387,6 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CDLZZ
-     &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,KDDL,G,
-     & W,CE,FLUENT,FLUSORT,FLBOR,ZF,WINF)
-      USE BIEF_DEF
-      IMPLICIT NONE
-      INTEGER, INTENT(IN)             :: NS,NPTFR,KDIR,KNEU,KDDL
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
-      DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
-      DOUBLE PRECISION, INTENT(IN)    :: W(3,NS)
-      DOUBLE PRECISION, INTENT(IN)    :: G,ZF(NS)
-      DOUBLE PRECISION, INTENT(IN)    :: WINF(3,NPTFR)
-      DOUBLE PRECISION, INTENT(INOUT) :: CE(3,NS),FLUENT,FLUSORT
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
-        END SUBROUTINE
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
         SUBROUTINE CHPCONV(UCONV,VCONV,U,V,UN,VN,TETAU)
       USE BIEF_DEF
       IMPLICIT NONE

@@ -217,8 +217,8 @@
 !
 !             FLUX COMPUTATION
               IF(ICIN.EQ.3) THEN
-                CALL FLU_TCHAMEN(H1,H2,ETA1-H1,ETA2-H2,ETA1,ETA2,U1,U2,
-     &                           V1,V2,XNN,YNN,FLXI,FLXJ,G)
+                CALL FLU_TCHAMEN(H2,H1,ETA1-H1,ETA2-H2,ETA2,ETA1,U2,U1,
+     &                           V2,V1,XNN,YNN,FLXI,FLXJ,G)
               ELSEIF(ICIN.EQ.2) THEN
                 CALL FLU_ZOKAGOA(H2,H1,ZF1,ZF2,ETA2,ETA1,U2,U1,
      &                           V2,V1,XNN,YNN,FLXI,FLXJ,G)
