@@ -1266,15 +1266,12 @@ files: friction_def.f
   valro.f
   bilan_fv.f
   caldt.f
-  flu_zokagoa.f
-  cdlzz.f
   flux_hllc.f
-  cdl_hllc.f
-  flu_tchamen.f
-  cdl_tch.f
   limiter.f
   flux_waf.f
-  cdl_waf.f
+  flu_tchamen.f
+  flu_zokagoa.f
+  cdl_hllc.f
   zerophi.f
   zeropsi.f
   cdl.f
