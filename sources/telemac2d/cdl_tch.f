@@ -2,7 +2,7 @@
                         SUBROUTINE CDL_TCH
 !                       ******************
 !
-     &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,KDDL,G,
+     &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,G,
      & W,CE,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,DT,DTHAUT,ICIN)
 !
 !***********************************************************************
@@ -53,12 +53,15 @@
       USE INTERFACE_TELEMAC2D, EX_CDL_TCH => CDL_TCH
 !
       USE DECLARATIONS_SPECIAL
+!
+      USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU
+!
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: ICIN
-      INTEGER, INTENT(IN)             :: NS,NPTFR,KDIR,KNEU,KDDL
+      INTEGER, INTENT(IN)             :: NS,NPTFR
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NS)
@@ -181,6 +184,7 @@
 !       **************************************************
         ELSEIF((LIMPRO(K,1).EQ.KDIR).OR.(LIMPRO(K,1).EQ.KDDL))THEN
 !
+!         ===============================
 !         IMPOSED H
 !         ===============================
 !
