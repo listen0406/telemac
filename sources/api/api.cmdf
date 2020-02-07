@@ -1267,18 +1267,18 @@ files: friction_def.f
   bilan_fv.f
   caldt.f
   flux_hllc.f
+  flux_kin.f
+  flux_roe.f
   limiter.f
   flux_waf.f
   flu_tchamen.f
   flu_zokagoa.f
-  cdl_hllc.f
+  flux_choice.f
+  cdl_fv.f
   zerophi.f
   zeropsi.f
   cdl.f
   exlim.f
-  flux_kin.f
-  flux_roe.f
-  flux_choice.f
   flucin.f
   gradnod.f
   fluhyd.f
