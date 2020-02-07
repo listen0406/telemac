@@ -235,7 +235,7 @@
 !
       CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
      &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,
-     &              G,HBOR,UBOR,VBOR,MESH)
+     &              G,HBOR,UBOR,VBOR,MESH,ICIN)
 !
 !-----------------------------------------------------------------------
 !

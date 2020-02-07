@@ -4,7 +4,7 @@
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
      & W,CE,FLUENT,FLUSORT,FLBOR,EPS,
-     & G,HBOR,UBOR,VBOR,MESH)
+     & G,HBOR,UBOR,VBOR,MESH,ICIN)
 !
 !***********************************************************************
 ! TELEMAC 2D VERSION 7.1
@@ -51,6 +51,7 @@
 !|  FLBOR         |<--|  IN AND OUT WATER MASS FLUX
 !|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
 !|  HBOR,UBOR,VBOR|-->|  PRESCRIBED H, U AND V GIVEN BY BORD
+!|  ICIN          |-->|  WHICH SCHEME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -63,6 +64,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER, INTENT(IN)             :: ICIN
       INTEGER, INTENT(IN)             :: NS,NPTFR
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
@@ -92,7 +94,9 @@
       ROT = .TRUE.
       FOURG = 4.D0*G
 !
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     LOOP OVER BOUNDARY NODES
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       IF(NPTFR.GT.0)THEN    ! FOR PARALLEL CASES
       DO K=1,NPTFR
         IS=NBOR(K)
@@ -272,13 +276,18 @@
 !       **************************************************
 !       AT LEAST ONE WET CELL
         IF(IDRY.LT.2)THEN
-          CALL FLUX_HLLC(XI,H1,HG,U1,UG,V1,VG,PSI1,PSI2,
-     &                   XNN,YNN,ROT,FLX(K,:))
+          IF(ICIN.EQ.4) THEN
+            CALL FLUX_HLLC(XI,H1,HG,U1,UG,V1,VG,PSI1,PSI2,
+     &                     XNN,YNN,ROT,FLX(K,:))
+          ENDIF
         ENDIF
 !
       ENDDO
       ENDIF
 !
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     FINAL BALANCE
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     FOR PARALLELISM
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM_BORD(FLX(1,1),1,MESH)
@@ -287,8 +296,7 @@
 !       FOR TRACER UNCOMMENT WHEN IMPLEMENTED
 !       CALL PARCOM_BORD(FLX(1,4),1,MESH)
       ENDIF
-
-!     FINAL BALANCE
+!
       IF(NPTFR.GT.0)THEN
       DO K=1,NPTFR
         IS=NBOR(K)

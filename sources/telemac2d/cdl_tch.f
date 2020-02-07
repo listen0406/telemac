@@ -45,8 +45,8 @@
 !|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
 !|  ZF            |-->|  BATHYMETRY
 !|  WINF          |-->|  PRESCRIBED BOUNDARY CONDITIONS
-!|  ICIN          |-->|  WHICH SCHEME
 !|  DTHAUT        |-->|  CHARACTERISTIC LENGTH (DX) FOR CFL
+!|  ICIN          |-->|  WHICH SCHEME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
