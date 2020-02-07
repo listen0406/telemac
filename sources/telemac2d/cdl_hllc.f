@@ -266,10 +266,12 @@
 !           SUPERCRITICAL OUTFLOW
 !           ---------------------
             ELSE
+!*******************************************************************
 !             HG SHOULD BE SET TO ZERO (SAME AS CRITICAL OUTFLOW)
 !             HG = 0.D0
               UG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
               VG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
+!*******************************************************************
               IF(.NOT.DEJA.AND.ENTET)THEN
                 WRITE(LU,91) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
                 DEJA=.TRUE.
@@ -332,9 +334,11 @@
 !           SUPERCRITICAL OUTFLOW
 !           ---------------------
             ELSE
+!*******************************************************************
 !              HG = 0.D0  ! TODO: REMOVE (SEE CIN)
               UG = 0.D0  ! TODO: REMOVE (SEE CIN) OR = UNN
               VG = 0.D0  ! TODO: REMOVE (SEE CIN) OR = UNN
+!*******************************************************************
               IF(.NOT.DEJA.AND.ENTET)THEN
                 WRITE(LU,91) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
                 DEJA=.TRUE.
@@ -347,11 +351,17 @@
 !         FREE CONDITION
 !         ===============================
           ELSE
+!*******************************************************************
 !           NOTHING TO DO
             HG = 0.D0 ! TODO: REMOVE (SEE CIN)
             UG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
             VG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
             IDRY = IDRY+1
+!*******************************************************************
+!            WRITE(*,*) "FREE CONDITION"
+!            UG = XNN*UNN - YNN*VNN ! -> SAME AS UG=0.0 WHEN HG = 0 
+!            VG = YNN*UNN + XNN*VNN ! -> SAME AS VG=0.0 WHEN HG = 0 
+!*******************************************************************
 !
 !*******************************************************************
 !           FREE CONDITION FOR WAF/TCHAMEN/ZOKAGOA
@@ -359,11 +369,21 @@
 !           THE CORRECT CRITICAL OUTFLOW. RMK: THE REAL CRITICAL OUTFLOW 
 !           PRODUCES OSCILLATIONS AT THE BOUNDARY ~
             IF((ICIN.EQ.2).OR.(ICIN.EQ.3).OR.(ICIN.EQ.5)) THEN
-              HG = WINF(1,K)
+!              WRITE(*,*) "=============="
+!              WRITE(*,*) WINF(1,K)
+!              WRITE(*,*) WINF(2,K)/WINF(1,K)
+!              WRITE(*,*) WINF(3,K)/WINF(1,K)
+!              WRITE(*,*) HBOR(1,K)
+!              WRITE(*,*) UBOR(2,K)
+!              WRITE(*,*) VBOR(3,K)
+              HG = WINF(1,K) ! TODO: REMOVE WINF
+!              HG = HBOR(K)
               ETAG = HG + ZF(IS)
               IF(HG.GT.EPS)THEN
-                UG = WINF(2,K) / HG
-                VG = WINF(3,K) / HG
+                UG = WINF(2,K) / HG  ! TODO: REMOVE WINF
+                VG = WINF(3,K) / HG  ! TODO: REMOVE WINF
+!                UG = UBOR(K)
+!                VG = VBOR(K)
               ELSE
                 UG = 0.0D0
                 VG = 0.0D0

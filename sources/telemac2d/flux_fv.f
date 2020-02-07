@@ -107,7 +107,9 @@
       INTEGER :: IS
       DOUBLE PRECISION :: RESTE
 !
+!     ***********************
       IF(ICIN.EQ.0) THEN
+!     ***********************
 !
 !      WINF CONTAINS BORDVALUE AFTER THE USE OF RIEMANN INVARIANTS
 !
@@ -124,7 +126,9 @@
      &              ELTSEG,IFABOR,MESH)
 !
 !
+!     ***********************
       ELSEIF(ICIN.EQ.1) THEN
+!     ***********************
 !
 ! COMPUTE HYDRAULIC FLUXES
 !
@@ -162,47 +166,46 @@
 !-----------------------------------------------------------------------
       DT = MIN(DT,TMAX-AT)
 !
+!     ***********************
       ELSEIF(ICIN.EQ.2) THEN
+!     ***********************
 !
-!INFLOW AND OUTFLOWS
-!
-!      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-!     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)
-!
-!-----------------------------------------------------------------------
-! FLUX COMPUTATION
+!     FLUX COMPUTATION
       CALL FLUXZZ(X,Y,NPOIN,NSEG,NELMAX,NUBO,G,W,ZF,VNOIN,
      &            ELTSEG,FLUX,IFABOR)
-!BOUNDARY CONDITIONS
+!
+!     BOUNDARY CONDITIONS
+      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)
+!
       CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
      &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
      &              G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
 
-! FOR PARALLESM
+!     FOR PARALLESM
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM2(FLUX(:,1),FLUX(:,2),FLUX(:,3),NPOIN,1,2,3,MESH)
       ENDIF
 !
+!-----------------------------------------------------------------------
+!
+!     ***********************
       ELSE IF(ICIN.EQ.3) THEN
 !     ***********************
 !
-!INFLOW AND OUTFLOWS ! USELESS
-!
-!      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-!     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)
-!
-!-----------------------------------------------------------------------
-! FLUX COMPUTATION
-
+!     FLUX COMPUTATION
       CALL FLUX_TCH(X,Y,NPOIN,NSEG,NELMAX,NUBO,G,W,ZF,VNOIN,
      &              ELTSEG,FLUX,IFABOR)
 !
-!BOUNDARY CONDITIONS
+!     BOUNDARY CONDITIONS
+      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)
+!
       CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
      &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
      &              G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
 
-!  FOR PARALLESM
+!     FOR PARALLESM
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM2(FLUX(:,1),FLUX(:,2),FLUX(:,3),NPOIN,1,2,3,MESH)
       ENDIF
@@ -213,25 +216,18 @@
       ELSE IF(ICIN.EQ.4) THEN
 !    *****************************
 !
-! INFLOW AND OUTFLOWS
-!
-!      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-!     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)
-!
-!-----------------------------------------------------------------------
-!  FLUX COMPUTATION
-!
+!     FLUX COMPUTATION
       CALL HYD_HLLC(NPOIN,NELEM,NSEG,NUBO,G,W,ZF,VNOIN,
      &              X,Y,ELTSEG,FLUX,IFABOR,HROPT)
 !
-!  FOR PARALLESM
-!
+!     FOR PARALLESM
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM2(FLUX(1,1),FLUX(1,2),FLUX(1,3),NPOIN,1,2,3,MESH)
       ENDIF
 !
-!
-! BOUNDARY CONDITIONS
+!     BOUNDARY CONDITIONS
+      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)
 !
       CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
      &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
@@ -243,19 +239,15 @@
       ELSEIF(ICIN.EQ.5) THEN
 !    *****************************
 !
-! INFLOW AND OUTFLOWS
-!
-!      CALL FLUSEW
-!     &   (WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-!     &    NPTFR,LIMPRO,NBOR,KDIR,KDDL)
-!
-!-----------------------------------------------------------------------
-!  FLUX COMPUTATION
+!     FLUX COMPUTATION
       CALL HYD_WAF
      &   (NPOIN,NSEG,NELEM,NUBO,G,W,ZF,VNOIN,DT,DTHAUT,
      &    X,Y,FLUX,ELTSEG,NEISEG,HROPT)
 !
-! BOUNDARY CONDITIONS
+!     BOUNDARY CONDITIONS
+      CALL FLUSEW
+     &   (WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+     &    NPTFR,LIMPRO,NBOR,KDIR,KDDL)
 !
       CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
      &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
