@@ -97,7 +97,7 @@
       DO K=1,NPTFR
         IS=NBOR(K)
 !
-!     INITIALIZATION
+!       INITIALIZATION
         FLBOR%R(K) = 0.D0
         FLUENT     = 0.D0
         FLUSORT    = 0.D0
@@ -106,12 +106,15 @@
         FLX(K,2)     = 0.D0
         FLX(K,3)     = 0.D0
         FLX(K,4)     = 0.D0
-!     INDICATOR FOR DRY CELLS
+!
+!       INDICATOR FOR DRY CELLS
         IDRY=0
-!     NORMALIZED NORMAL
+!
+!       NORMALIZED NORMAL
         XNN=XNEBOR(K)
         YNN=YNEBOR(K)
-!     NON NORMALIZED NORMAL
+!
+!       NON NORMALIZED NORMAL
         VNX=XNEBOR(K+NPTFR)
         VNY=YNEBOR(K+NPTFR)
 !
@@ -126,55 +129,60 @@
           V1 = 0.0D0
           IDRY=IDRY+1
         ENDIF
-!**************************************************
-!     WALL BOUNDARY
-!**************************************************
-!===============================
-!     SLIPPING CONDITION
-!===============================
+
+!       **************************************************
+!       WALL BOUNDARY
+!       **************************************************
+!       ===============================
+!       SLIPPING CONDITION
+!       ===============================
 !
         IF(LIMPRO(K,1).EQ.KNEU) THEN
 
-! FIRST METHOD: STRONG IMPOSITION
-!********************************
-!    CE.n = 0  is done in cdlproj
-! DEFINITION OF THE GHOST STATE Ue
-          H2=H1
+!         FIRST METHOD: STRONG IMPOSITION
+!         ********************************
+!         CE.n = 0  is done in cdlproj
+!         DEFINITION OF THE GHOST STATE Ue
+          H2 = H1
+!
 !         ROTATION
           U10 = U1
           U1  = XNN*U10+YNN*V1
           V1  =-YNN*U10+XNN*V1
-! PUT NORMAL COMPONENT = 0
+!
+!         PUT NORMAL COMPONENT = 0
           U1 =  0.D0
           U2 =  U1
           V2 =  V1
-! INVERSE ROTATION
+!
+!         INVERSE ROTATION
           U10 = U1
           U1  = -YNN*V1
           V1  =  XNN*V1
 !
           U2  = -YNN*V2
           V2  =  XNN*V2
-! SECOND METHOD: WEAK IMPOSITION
-!********************************
-!DEFINITION OF THE GHOST STATE Ue
-!           H2 = H1
-! INNER PRODUCT 2V.n
-!           U10 = 2.D0*(U1*XNN + V1*YNN)
-! WEAK IMPOSITION: PUT Ve = V1-2(V1.n)n
-!           U2 = U1 - U10*XNN
-!           V2 = V1 - U10*YNN
+!
+!         SECOND METHOD: WEAK IMPOSITION
+!         ********************************
+!         DEFINITION OF THE GHOST STATE Ue
+!         H2 = H1
+!         INNER PRODUCT 2V.n
+!         U10 = 2.D0*(U1*XNN + V1*YNN)
+!         WEAK IMPOSITION: PUT Ve = V1-2(V1.n)n
+!         U2 = U1 - U10*XNN
+!         V2 = V1 - U10*YNN
 !
           CALL FLUX_HLLC(H1,H2,U1,U2,V1,V2,
      &                   XNN,YNN,FLX(K,:),ROT)
 !          GOTO 100
 !
-!**************************************************
-!         LIQUID BOUNDARIES
-!**************************************************
+!       **************************************************
+!       LIQUID BOUNDARIES
+!       **************************************************
         ELSEIF(LIMPRO(K,1).EQ.KDIR.OR.LIMPRO(K,1).EQ.KDDL)THEN
 
-!         PREPARE COMPUTATION OF RIEMANN INVARIANTS
+!         ROTATION
           IF(H1.LT.EPS)THEN
             UNN = 0.D0
             VNN = 0.D0
@@ -182,12 +190,13 @@
             UNN =  XNN*U1 + YNN*V1
             VNN = -YNN*U1 + XNN*V1
           ENDIF
-!===============================
-!         IF H IS IMPOSED
-!===============================
 !
+!         ===============================
+!         IF H IS IMPOSED
+!         ===============================
           IF(LIMPRO(K,1).EQ.KDIR) THEN
 !
+!           PREPARE COMPUTATION OF RIEMANN INVARIANTS
             HG = HBOR(K) ! THIS IS HG (GHOST STATE)
             CG = SQRT(G*HG)
             C1 = SQRT(G*H1)
@@ -208,13 +217,17 @@
                   UGTEMP = UG
                   UG = XNN*UGTEMP - YNN*VG
                   VG = YNN*UGTEMP + XNN*VG
-                ELSE                            ! SUPERCRITICAL
-                  IF(LIUBOR%I(K).EQ.KENTU.OR.LIUBOR%I(K).EQ.KENT) THEN ! IMPOSED INFLOW
-                                                                   ! OR IMPOSED VELOCITY
-                    UG = UBOR(K)  ! FORCING H TO HG AND U TO UG (SUPERCRITICAL)
+                ELSE ! SUPERCRITICAL
+                  IF(LIUBOR%I(K).EQ.KENTU.OR.LIUBOR%I(K).EQ.KENT) THEN
+!                   IMPOSED INFLOW
+!                   OR IMPOSED VELOCITY
+!                   FORCING H TO HG AND U TO UG (SUPERCRITICAL)
+                    UG = UBOR(K)
                     VG = VBOR(K)
-                  ELSE ! DATA MISSING
-                    UG = 0.D0 !THIS IS LAKE AT REST (HYPOTHESIS)
+                  ELSE
+                    ! DATA MISSING
+                    ! THIS IS LAKE AT REST (HYPOTHESIS)
+                    UG = 0.D0 
                     VG = 0.D0
                     IF(.NOT.DEJA.AND.ENTET)THEN
                       WRITE(LU,31) NUMLIQ%I(K)
@@ -235,9 +248,10 @@
             ENDIF
 !
           GOTO 90 ! TO COMPUTE THE FLUX
-!==================================
-!      IF GIVEN VELOCITY OR DISCHARGE
-!==================================
+!
+!         ==================================
+!         IF GIVEN VELOCITY OR DISCHARGE
+!         ==================================
 !
           ELSEIF(LIMPRO(K,2).EQ.KDIR)THEN     !   (LIUBOR%I(K).EQ.KENTU)THEN
 !
@@ -254,18 +268,19 @@
             ENDIF
 !
             GOTO 90 ! TO COMPUTE THE FLUX
-!=========================================================
-!     IF GIVEN DISCHARGE :CONSIDERED IN THE PREVIOUS CASES
-!     THANKS TO SUBROUTINE DEBIMP WHICH TRANSFORMS FLOWRATES
-!     TO H (AT TN, WHICH CAN BE IMPROVED) AND VELOCITY
-!==========================================================
+!
+!         =========================================================
+!         IF GIVEN DISCHARGE :CONSIDERED IN THE PREVIOUS CASES
+!         THANKS TO SUBROUTINE DEBIMP WHICH TRANSFORMS FLOWRATES
+!         TO H (AT TN, WHICH CAN BE IMPROVED) AND VELOCITY
+!         ==========================================================
 !         ELSE IF(LIUBOR%I(K).EQ.KENT)THEN
 !
-!===============================
-!     FREE CONDITION
-!===============================
+!         ===============================
+!         FREE CONDITION
+!         ===============================
           ELSE
-!         NOTHING TO DO
+!           NOTHING TO DO
             HG = 0.D0
             UG = 0.D0
             VG = 0.D0

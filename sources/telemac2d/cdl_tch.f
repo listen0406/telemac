@@ -3,7 +3,7 @@
 !                       ******************
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,KDDL,G,
-     & W,CE,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF)
+     & W,CE,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,ICIN)
 !
 !***********************************************************************
 ! TELEMAC 2D VERSION 6.2                                     01/07/2013
@@ -45,6 +45,7 @@
 !|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
 !|  ZF            |-->|  BATHYMETRY
 !|  WINF          |-->|  PRESCRIBED BOUNDARY CONDITIONS
+!|  ICIN          |-->|  WHICH SCHEME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -55,6 +56,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER, INTENT(IN)             :: ICIN
       INTEGER, INTENT(IN)             :: NS,NPTFR,KDIR,KNEU,KDDL
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
@@ -70,14 +72,15 @@
 !
       DOUBLE PRECISION VNX,VNY,XNN,YNN,VNL
       DOUBLE PRECISION ::  FLXI(3),FLXJ(3),H1,U10,U1,V1,ETA1
-      DOUBLE PRECISION :: H2,ETA2,U2,V2
+      DOUBLE PRECISION :: H2,ETA2,U2,V2,ZF1,ZF2
       DOUBLE PRECISION :: INFLOW,OUTFLOW
 !
-! LOOP OVER BOUNDARY NODES
+!     LOOP OVER BOUNDARY NODES
       DO K=1,NPTFR
         IS=NBOR(K)
 !
-! INITIALIZATION
+!       INITIALIZATION
+!
         FLUENT  = 0.D0
         FLUSORT = 0.0D0
         INFLOW  = 0.0D0
@@ -88,17 +91,21 @@
         FLXJ(1)  = 0.0D0
         FLXJ(2)  = 0.0D0
         FLXJ(3)  = 0.0D0
-! INDICATOR FOR DRY CELLS
+!
+!       INDICATOR FOR DRY CELLS
         IDRY=0
-!   NORMALIZED NORMAL
+!
+!       NORMALIZED NORMAL
         XNN=XNEBOR(K)
         YNN=YNEBOR(K)
-!   NON NORMALIZED NORMAL
+!
+!       NON NORMALIZED NORMAL
         VNX=XNEBOR(K+NPTFR)
         VNY=YNEBOR(K+NPTFR)
         VNL=SQRT(VNX**2+VNY**2)
 !
         H1   = W(1,IS)
+        ZF1  = ZF(IS)
         ETA1=H1+ZF(IS)
         IF(H1.GT.EPS)THEN
           U1   = W(2,IS)/H1
@@ -120,6 +127,7 @@
 ! DEFINITION OF THE GOST STATE Ue
           H2=H1
           ETA2=ETA1
+          ZF2 = ZF1
 !         ROTATION
           U10 = U1
           U1  = XNN*U10+YNN*V1
@@ -136,8 +144,13 @@
           U2  = -YNN*V2
           V2  =  XNN*V2
 ! not necesary
+!          IF(ICIN.EQ.2) THEN
 !          CALL FLU_TCHAMEN(H2,H1,ETA1-H1,ETA2-H2,ETA2,ETA1,U2,U1,
 !      &                    V2,V1,XNN,YNN,FLXI,FLXJ,G)
+!          ELSEIF(ICIN.EQ.3) THEN
+!         CALL FLU_ZOKAGOA(H1,H2,ZF1,ZF2,ETA1,ETA2,U1,U2,
+!     &                    V1,V2,XNN,YNN,FLXI,FLXJ,G)
+!          ENDIF
 
 !**************************************************
 !        LIQUID BOUNDARY
@@ -151,6 +164,7 @@
 !
             H2 = WINF(1,K)
             ETA2 = H2 + ZF(IS)
+            ZF2 = ZF(IS)
             IF(H2 .GT.EPS)THEN
               U2 = WINF(2,K) / H2
               V2 = WINF(3,K) / H2
@@ -161,9 +175,17 @@
             ENDIF
 !
             IF(IDRY.LT.2)THEN
-!           AT LEAST ONE WET CELL
-              CALL FLU_TCHAMEN(H1,H2,ETA1-H1,ETA2-H2,U1,U2,
-     &                         V1,V2,XNN,YNN,FLXI,FLXJ,G)
+!             AT LEAST ONE WET CELL
+!
+!             FLUX COMPUTATION
+              IF(ICIN.EQ.2) THEN
+                CALL FLU_TCHAMEN(H1,H2,ETA1-H1,ETA2-H2,ETA1,ETA2,U1,U2,
+     &                           V1,V2,XNN,YNN,FLXI,FLXJ,G)
+              ELSEIF(ICIN.EQ.3) THEN
+                CALL FLU_ZOKAGOA(H1,H2,ZF1,ZF2,ETA1,ETA2,U1,U2,
+     &                           V1,V2,XNN,YNN,FLXI,FLXJ,G)
+              ENDIF
+!
             ENDIF
             OUTFLOW    = FLXI(1)*VNL
             FLUSORT    = FLUSORT + OUTFLOW
@@ -175,6 +197,8 @@
             H2 = H1
             U2 = U1
             V2 = V1
+            ZF1= ZF(IS)
+            ZF2= ZF1
             ETA2=ETA1
 !
             H1 = WINF(1,K)
@@ -189,9 +213,17 @@
             ENDIF
 !
             IF(IDRY.LT.2)THEN
-!           AT LEAST ONE WET CELL
-              CALL FLU_TCHAMEN(H2,H1,ETA1-H1,ETA2-H2,U2,U1,
-     &                         V2,V1,XNN,YNN,FLXI,FLXJ,G)
+!             AT LEAST ONE WET CELL
+!
+!             FLUX COMPUTATION
+              IF(ICIN.EQ.2) THEN
+                CALL FLU_TCHAMEN(H1,H2,ETA1-H1,ETA2-H2,ETA1,ETA2,U1,U2,
+     &                           V1,V2,XNN,YNN,FLXI,FLXJ,G)
+              ELSEIF(ICIN.EQ.3) THEN
+                CALL FLU_ZOKAGOA(H2,H1,ZF1,ZF2,ETA2,ETA1,U2,U1,
+     &                           V2,V1,XNN,YNN,FLXI,FLXJ,G)
+              ENDIF
+!
             ENDIF
             INFLOW     = FLXI(1)*VNL
             FLUENT     = FLUENT + INFLOW
