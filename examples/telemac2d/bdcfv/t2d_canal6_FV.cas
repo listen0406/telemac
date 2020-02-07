@@ -10,7 +10,7 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-/FORTRAN FILE                    = 'user_fortran'
+FORTRAN FILE                    = 'user_fortran6'
 GEOMETRY FILE                   = geo_canal.slf
 BOUNDARY CONDITIONS FILE        = geo_canal_HQQ.cli
 RESULTS FILE                    = r2d_canal.slf
@@ -33,8 +33,7 @@ MASS-BALANCE                    = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
-INITIAL ELEVATION               = 1.0
+INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS

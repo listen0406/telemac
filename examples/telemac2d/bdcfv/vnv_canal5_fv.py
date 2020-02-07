@@ -121,7 +121,7 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # PLOT 1D
-        records = [-1]
+        records = [0,-1]
 
         for idx, record in enumerate(records):
             vnv_plot1d_polylines(\
