@@ -99,3 +99,13 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/t2d_balzano_h_{}'.format(record),
                 plot_bottom=True)
 
+            vnv_plot1d_polylines(\
+                'VELOCITY U',
+                res_list,
+                res_labels,
+                record=record,
+                fig_size=(6, 5),
+                y_label='z',
+                x_label='x',
+                fig_name='img/t2d_balzano_u_{}'.format(record))
+
