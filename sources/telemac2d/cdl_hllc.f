@@ -3,7 +3,7 @@
 !                       ********************
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
-     & W,CE,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
+     & W,CE,FLUENT,FLUSORT,FLBOR,EPS,ZF,
      & G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
 !
 !***********************************************************************
@@ -51,7 +51,6 @@
 !|  FLBOR         |<--|  IN AND OUT WATER MASS FLUX
 !|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
 !|  ZF            |-->|  BATHYMETRY
-!|  WINF          |-->|  PRESCRIBED BOUNDARY CONDITIONS
 !|  DT            |-->|  TIME STEP
 !|  DTHAUT        |-->|  CHARACTERISTIC LENGTH (DX) FOR CFL
 !|  HBOR,UBOR,VBOR|-->|  PRESCRIBED H, U AND V GIVEN BY BORD
@@ -75,7 +74,6 @@
       DOUBLE PRECISION, INTENT(IN)    :: UBOR(NPTFR),VBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: HBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NS),ZF(NS),EPS,G
-      DOUBLE PRECISION, INTENT(IN)    :: WINF(3,NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: DT,DTHAUT(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3),FLUENT,FLUSORT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
@@ -358,32 +356,20 @@
             VG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
             IDRY = IDRY+1
 !*******************************************************************
-!            WRITE(*,*) "FREE CONDITION"
 !            UG = XNN*UNN - YNN*VNN ! -> SAME AS UG=0.0 WHEN HG = 0 
 !            VG = YNN*UNN + XNN*VNN ! -> SAME AS VG=0.0 WHEN HG = 0 
 !*******************************************************************
 !
 !*******************************************************************
 !           FREE CONDITION FOR WAF/TCHAMEN/ZOKAGOA
-!           TODO: ~ IS THE SAME AS H IMPOSED, NEEDS TO BE REPLACED BY
-!           THE CORRECT CRITICAL OUTFLOW. RMK: THE REAL CRITICAL OUTFLOW 
-!           PRODUCES OSCILLATIONS AT THE BOUNDARY ~
+!           TODO: NEEDS TO BE REPLACED BY
+!           THE CORRECT CRITICAL OUTFLOW.
             IF((ICIN.EQ.2).OR.(ICIN.EQ.3).OR.(ICIN.EQ.5)) THEN
-!              WRITE(*,*) "=============="
-!              WRITE(*,*) WINF(1,K)
-!              WRITE(*,*) WINF(2,K)/WINF(1,K)
-!              WRITE(*,*) WINF(3,K)/WINF(1,K)
-!              WRITE(*,*) HBOR(1,K)
-!              WRITE(*,*) UBOR(2,K)
-!              WRITE(*,*) VBOR(3,K)
-              HG = WINF(1,K) ! TODO: REMOVE WINF
-!              HG = HBOR(K)
+              HG = H1
               ETAG = HG + ZF(IS)
               IF(HG.GT.EPS)THEN
-                UG = WINF(2,K) / HG  ! TODO: REMOVE WINF
-                VG = WINF(3,K) / HG  ! TODO: REMOVE WINF
-!                UG = UBOR(K)
-!                VG = VBOR(K)
+                UG = U1
+                VG = V1
               ELSE
                 UG = 0.0D0
                 VG = 0.0D0
