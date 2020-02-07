@@ -73,13 +73,10 @@
 !| X,Y            |-->| COORDINATES FOR MESH NODES
 !| XNEBOR,YNEBOR  |-->| NORMAL TO BOUNDARY POINTS
 !| ZF             |-->| BED TOPOGRAPHY (BATHYMETRY)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY : PTINIG
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL, INTENT(INOUT) :: LEO
       INTEGER, INTENT(IN) :: NPOIN,NPTFR,LIMPRO(NPTFR,6),NBOR(NPTFR)
@@ -106,22 +103,19 @@
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: FLUXTEMP,FLBOR,FLUHBTEMP
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
       LOGICAL :: THEEND
       INTEGER :: IS
       DOUBLE PRECISION :: RESTE
 !
-!-----------------------------------------------------------------------
-!
-!     ***********************
       IF(ICIN.EQ.0) THEN
-!     ***********************
 !
-!       WINF CONTAINS BORDVALUE AFTER THE USE OF RIEMANN INVARIANTS
+!      WINF CONTAINS BORDVALUE AFTER THE USE OF RIEMANN INVARIANTS
+!
         CALL FLUSEW
+!
      &     (WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
      &      NPTFR,LIMPRO,NBOR,KDIR,KDDL)
+!
 !
         CALL FLUROE(W,FLUSCE,NUBO,VNOIN,
      &              WINF,FLUX,FLUSORT,FLUENT,NELEM,NSEG,NPTFR,
@@ -129,13 +123,11 @@
      &              XNEBOR,YNEBOR,LIMPRO,NBOR,KDIR,KNEU,KDDL,FLBOR,
      &              ELTSEG,IFABOR,MESH)
 !
-!-----------------------------------------------------------------------
 !
-!     ***********************
       ELSEIF(ICIN.EQ.1) THEN
-!     ***********************
 !
-!       COMPUTE HYDRAULIC FLUXES
+! COMPUTE HYDRAULIC FLUXES
+!
         CALL FLUHYD
      &        (NPOIN,NELMAX,NSEG,NPTFR,NUBO,G,DT,X,Y,AIRS,IKLE,AIRE,
      &         W,ZF,VNOIN,FLUX,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,
@@ -144,116 +136,130 @@
      &         DPX,DPY,IVIS,PROPNU,FLUHBTEMP,BETA,DSZ,AIRST,HC,FLUXTEMP,
      &         NTRAC,ELTSEG,IFABOR,MESH)
 !
-!       GRAPHICAL OUTPUT FOR ORDER 2
-        IF(NORDRE.EQ.2) THEN
-          THEEND =.FALSE.
-          LEO    =.FALSE.
-          IF((TMAX-AT).LE.DTN)THEEND=.TRUE. !LAST TIME STEP
-!         ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
-          IS=CEILING(AT/GPRDTIME)
-          RESTE=IS*GPRDTIME-AT
+!     GRAPHICAL OUTPUT FOR ORDER 2
 !
-          IF(THEEND.OR.
-     &      (RESTE.LE.DTN.AND.
-     &       RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
-!           HERE THERE IS GRAPHICAL OUTPUT
-            LEO = .TRUE.
-            DTN=MIN(RESTE,DTN)
-          ENDIF
+      IF(NORDRE.EQ.2)THEN
+        THEEND =.FALSE.
+        LEO    =.FALSE.
+        IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP
+!       ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
+        IS=CEILING(AT/GPRDTIME)
+        RESTE=IS*GPRDTIME-AT
+!
+        IF(THEEND.OR.
+     &    (RESTE.LE.DT.AND.
+     &     RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
+!         HERE THERE IS GRAPHICAL OUTPUT
+          LEO = .TRUE.
+          DT=MIN(RESTE,DT)
         ENDIF
-        
-!       END OF GRAPHICAL OUTPUT
+      ENDIF
 !
-        DT = MIN(DT,TMAX-AT)
+!     END OF GRAPHICAL OUTPUT
 !
 !-----------------------------------------------------------------------
+!                     HYDRO UPDATING
+!-----------------------------------------------------------------------
+      DT = MIN(DT,TMAX-AT)
 !
-!     ***********************
       ELSEIF(ICIN.EQ.2) THEN
+!
+!INFLOW AND OUTFLOWS
+!
+!      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+!     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)
+!
+!-----------------------------------------------------------------------
+! FLUX COMPUTATION
+      CALL FLUXZZ(X,Y,NPOIN,NSEG,NELMAX,NUBO,G,W,ZF,VNOIN,
+     &            ELTSEG,FLUX,IFABOR)
+!BOUNDARY CONDITIONS
+      CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
+     &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
+     &              G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
+
+! FOR PARALLESM
+      IF(NCSIZE.GT.1)THEN
+        CALL PARCOM2(FLUX(:,1),FLUX(:,2),FLUX(:,3),NPOIN,1,2,3,MESH)
+      ENDIF
+!
+      ELSE IF(ICIN.EQ.3) THEN
 !     ***********************
 !
-!       FLUX COMPUTATION
-        CALL FLUXZZ(X,Y,NPOIN,NSEG,NELMAX,NUBO,G,W,ZF,VNOIN,
+!INFLOW AND OUTFLOWS ! USELESS
+!
+!      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+!     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)
+!
+!-----------------------------------------------------------------------
+! FLUX COMPUTATION
+
+      CALL FLUX_TCH(X,Y,NPOIN,NSEG,NELMAX,NUBO,G,W,ZF,VNOIN,
      &              ELTSEG,FLUX,IFABOR)
 !
-!       FOR PARALLESM
-        IF(NCSIZE.GT.1)THEN
-          CALL PARCOM2(FLUX(:,1),FLUX(:,2),FLUX(:,3),NPOIN,1,2,3,MESH)
-        ENDIF
-!
-!       BOUNDARY CONDITIONS
-        CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-     &              NPTFR,LIMPRO,NBOR,KDIR,KDDL)
-!
-        CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
-     &                W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
-     &                G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
+!BOUNDARY CONDITIONS
+      CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
+     &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
+     &              G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
+
+!  FOR PARALLESM
+      IF(NCSIZE.GT.1)THEN
+        CALL PARCOM2(FLUX(:,1),FLUX(:,2),FLUX(:,3),NPOIN,1,2,3,MESH)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!     ***********************
-      ELSEIF(ICIN.EQ.3) THEN
-!     ***********************
+!    *****************************
+      ELSE IF(ICIN.EQ.4) THEN
+!    *****************************
 !
-!       FLUX COMPUTATION
-        CALL FLUX_TCH(X,Y,NPOIN,NSEG,NELMAX,NUBO,G,W,ZF,VNOIN,
-     &                ELTSEG,FLUX,IFABOR)
+! INFLOW AND OUTFLOWS
 !
-!       FOR PARALLESM
-        IF(NCSIZE.GT.1)THEN
-          CALL PARCOM2(FLUX(:,1),FLUX(:,2),FLUX(:,3),NPOIN,1,2,3,MESH)
-        ENDIF
+!      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+!     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)
 !
-!       BOUNDARY CONDITIONS
-        CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-     &              NPTFR,LIMPRO,NBOR,KDIR,KDDL)
+!-----------------------------------------------------------------------
+!  FLUX COMPUTATION
 !
-        CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
-     &                W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
-     &                G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
+      CALL HYD_HLLC(NPOIN,NELEM,NSEG,NUBO,G,W,ZF,VNOIN,
+     &              X,Y,ELTSEG,FLUX,IFABOR,HROPT)
+!
+!  FOR PARALLESM
+!
+      IF(NCSIZE.GT.1)THEN
+        CALL PARCOM2(FLUX(1,1),FLUX(1,2),FLUX(1,3),NPOIN,1,2,3,MESH)
+      ENDIF
+!
+!
+! BOUNDARY CONDITIONS
+!
+      CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
+     &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
+     &              G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
 !
 !-----------------------------------------------------------------------
 !
-!     ***********************
-      ELSEIF(ICIN.EQ.4) THEN
-!     ***********************
-!
-!       FLUX COMPUTATION
-        CALL HYD_HLLC(NPOIN,NELEM,NSEG,NUBO,G,W,ZF,VNOIN,
-     &                X,Y,ELTSEG,FLUX,IFABOR,HROPT)
-!
-!       FOR PARALLESM
-        IF(NCSIZE.GT.1)THEN
-          CALL PARCOM2(FLUX(1,1),FLUX(1,2),FLUX(1,3),NPOIN,1,2,3,MESH)
-        ENDIF
-!
-!       BOUNDARY CONDITIONS
-        CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-     &              NPTFR,LIMPRO,NBOR,KDIR,KDDL)
-!
-        CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
-     &                W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
-     &                G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
-!
-!-----------------------------------------------------------------------
-!
-!     ***********************
+!    *****************************
       ELSEIF(ICIN.EQ.5) THEN
-!     ***********************
+!    *****************************
 !
-!       FLUX COMPUTATION
-        CALL HYD_WAF
-     &     (NPOIN,NSEG,NELEM,NUBO,G,W,ZF,VNOIN,DT,DTHAUT,
-     &      X,Y,FLUX,ELTSEG,NEISEG,HROPT)
+! INFLOW AND OUTFLOWS
 !
-!       BOUNDARY CONDITIONS
-        CALL FLUSEW
-     &     (WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-     &      NPTFR,LIMPRO,NBOR,KDIR,KDDL)
+!      CALL FLUSEW
+!     &   (WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+!     &    NPTFR,LIMPRO,NBOR,KDIR,KDDL)
 !
-        CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
-     &                W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
-     &                G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
+!-----------------------------------------------------------------------
+!  FLUX COMPUTATION
+      CALL HYD_WAF
+     &   (NPOIN,NSEG,NELEM,NUBO,G,W,ZF,VNOIN,DT,DTHAUT,
+     &    X,Y,FLUX,ELTSEG,NEISEG,HROPT)
+!
+! BOUNDARY CONDITIONS
+!
+      CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
+     &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
+     &              G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
 !
 !-----------------------------------------------------------------------
 !
