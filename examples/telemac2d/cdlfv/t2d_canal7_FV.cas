@@ -1,0 +1,58 @@
+/-------------------------------------------------------------------/
+/                        TELEMAC-2D
+/ Torrential to fluvial flow in canal:
+/             _____________
+/     H,Q -> |_____________| -> H
+/ 
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+/FORTRAN FILE                    = 'user_fortran'
+GEOMETRY FILE                   = geo_canal.slf
+BOUNDARY CONDITIONS FILE        = geo_canal_HQH.cli
+RESULTS FILE                    = r2d_canal.slf
+/
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+/
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H'
+/
+GRAPHIC PRINTOUT PERIOD         = 1000
+LISTING PRINTOUT PERIOD         = 1000
+/
+DURATION                        = 120
+VARIABLE TIME-STEP              = YES
+DESIRED COURANT NUMBER          = 0.9
+MASS-BALANCE                    = YES
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
+INITIAL ELEVATION               = 0.8
+/
+/----------------------------------------------
+/  BOUNDARY CONDITIONS
+/----------------------------------------------
+/
+PRESCRIBED FLOWRATES            = 1.5;1.5
+PRESCRIBED ELEVATIONS           = 0.8;0.8
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+LAW OF BOTTOM FRICTION          = 0
+VELOCITY DIFFUSIVITY            = 0.
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+EQUATIONS                       = 'SAINT-VENANT FV'
+FINITE VOLUME SCHEME            = 5
+H CLIPPING                      = NO
