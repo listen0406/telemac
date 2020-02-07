@@ -4,7 +4,7 @@
 /********************************************************************
 /     FILES
 GEOMETRY FILE : 'manche.geo'
-GEOMETRY FILE FORMAT : 'SERAFIN?'
+GEOMETRY FILE FORMAT : 'SERAFIN'
 FORTRAN FILE : 'user_fortran1'
 
 BOUNDARY CONDITIONS FILE : 'manche.cl'
@@ -12,7 +12,7 @@ FORMATTED FILE 1 : 'manche.lar'
 BINARY WINDS FILE : 'vents.slf'
 WINDS FILE FORMAT : 3
 2D RESULTS FILE : 'manche.slf'
-2D RESULTS FILE FORMAT : 'SERAFIN?'
+2D RESULTS FILE FORMAT : 'SERAFIN'
 PUNCTUAL RESULTS FILE : 'manche.spe'
 
 /------------------------------------------------------------------/
