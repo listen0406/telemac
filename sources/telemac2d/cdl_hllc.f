@@ -192,6 +192,7 @@
 !       **************************************************
 !       LIQUID BOUNDARIES
 !       **************************************************
+!       TODO REPLACE BY: ELSE (AS IN CDL CIN)
         ELSEIF(LIMPRO(K,1).EQ.KDIR.OR.LIMPRO(K,1).EQ.KDDL)THEN
 
 !         ROTATION
@@ -204,9 +205,10 @@
           ENDIF
 !
 !         ===============================
-!         IF H IS IMPOSED
+!         IF H GIVEN
 !         ===============================
           IF(LIMPRO(K,1).EQ.KDIR) THEN
+!
 !           GHOST STATE FOR H DEFINED BY USER
             HG = HBOR(K)
             ETAG = HG + ZF(IS) !FOR ZOKAGOA AND TCHAMEN
@@ -218,52 +220,58 @@
             LAMBDA2 = UNN - C1
             REGIME  = LAMBDA1*LAMBDA2
 !
-!           SUBCRITICAL REGIME OR ENTRY
+!           SUBCRITICAL REGIME OR INFLOW
+!           ----------------------------
             IF(REGIME.LT.0.D0.OR.UNN.LE.0.D0) THEN
+!
               IF(HG.LT.EPS)THEN
-                UG = 0.D0 !  UG (GHOST)
-                VG = 0.D0 !  VG (GHOST)
+                UG = 0.D0
+                VG = 0.D0
                 IDRY = IDRY + 1
               ELSE
-                IF(REGIME.LT.0.D0) THEN 
-!                 SUBCRITICAL CASE:
-!                 GHOST STATE DEFINED WITH THE CONSERVATION 
-!                 OF SECOND RIEMANN INVARIANT
-                  UG = UNN +2.D0*(C1-CG)
+                IF(REGIME.LT.0.D0) THEN
+!
+!                 SUBCRITICAL
+!                 -----------
+                  UG = UNN + 2.D0*(C1-CG)
                   VG = VNN
 !                 INVERSE ROTATION
                   UGTEMP = UG
                   UG = XNN*UGTEMP - YNN*VG
                   VG = YNN*UGTEMP + XNN*VG
+!
                 ELSE
-!                 SUPERCRITICAL CASE:
+!
+!                 SUPERCRITICAL INFLOW
+!                 --------------------
                   IF(LIUBOR%I(K).EQ.KENTU.OR.LIUBOR%I(K).EQ.KENT) THEN
 !                   IMPOSED INFLOW
-!                   OR IMPOSED VELOCITY
-!                   FORCING H TO HG AND U TO UG (SUPERCRITICAL)
                     UG = UBOR(K)
                     VG = VBOR(K)
                   ELSE
                     ! DATA MISSING
-                    ! THIS IS LAKE AT REST (HYPOTHESIS)
+                    ! WE SUPPOSE "THE LAKE AT REST"
                     UG = 0.D0 
                     VG = 0.D0
                     IF(.NOT.DEJA.AND.ENTET)THEN
-                      WRITE(LU,31) NUMLIQ%I(K)
+                      WRITE(LU,61) NUMLIQ%I(K)
                       DEJA=.TRUE.
                     ENDIF
                   ENDIF
+!
                 ENDIF
+!
               ENDIF
 !
-!           THIS IS A SUPERCRITICAL OUTFLOW (NO NEED FOR GIVEN H)
+!           SUPERCRITICAL OUTFLOW
+!           ---------------------
             ELSE
-!!             HG SHOULD BE SET TO ZERO (SAME AS CRITICAL OUTFLOW)
-!              HG = 0.D0
-              UG = 0.D0
-              VG = 0.D0
+!             HG SHOULD BE SET TO ZERO (SAME AS CRITICAL OUTFLOW)
+!             HG = 0.D0
+              UG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
+              VG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
               IF(.NOT.DEJA.AND.ENTET)THEN
-                WRITE(LU,61) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
+                WRITE(LU,91) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
                 DEJA=.TRUE.
 !               NO CONTRIBUTION
               ENDIF
@@ -273,9 +281,10 @@
 !         IF GIVEN VELOCITY OR DISCHARGE
 !         ==================================
           ELSEIF(LIMPRO(K,2).EQ.KDIR)THEN     !   (LIUBOR%I(K).EQ.KENTU)THEN
+!
 !           GHOST STATE FOR U DEFINED BY USER
-            UG = UBOR(K) ! GIVEN BY BORD
-            VG = VBOR(K) ! GIVEN BY BORD
+            UG = UBOR(K)
+            VG = VBOR(K)
             UGN =  XNN*UG + YNN*VG ! TO RETRIEVE NORMAL COMPONENT OF UG
 !           VGN = -YNN*UG + XNN*VG ! AND SO ON
 
@@ -285,43 +294,50 @@
             LAMBDA2 = UNN - C1
             REGIME  = LAMBDA1*LAMBDA2
 
-!           SUBCRITICAL REGIME OR ENTRY
+!           SUBCRITICAL REGIME OR INFLOW
+!           ----------------------------
             IF(REGIME.LT.0.D0.OR.UNN.LE.0.D0) THEN
+!
               IF(REGIME.LT.0.D0) THEN
-!               SUBCRITICAL CASE:
+!
+!               SUBCRITICAL
+!               -----------
 !               GHOST STATE DEFINED WITH THE CONSERVATION 
 !               OF SECOND RIEMANN INVARIANT
                 HG = (UNN + 2.D0*SQRT(G*H1)-UGN)**2/FOURG
+!
               ELSE
-!               SUPERCRITICAL CASE:
+!
+!               SUPERCRITICAL INFLOW
+!               --------------------
                 IF(LIUBOR%I(K).EQ.KENTU.OR.LIUBOR%I(K).EQ.KENT) THEN
-!                 IMPOSED INFLOW OR IMPOSED VELOCITY
-!                 FORCING H TO HG AND U TO UG (SUPERCRITICAL)
+!                 IMPOSED INFLOW
                   HG = HBOR(K)
                 ELSE
                   ! DATA MISSING
-                  ! THIS IS LAKE AT REST (HYPOTHESIS)
                   HG = H1
                   IF(.NOT.DEJA.AND.ENTET)THEN
                     WRITE(LU,31) NUMLIQ%I(K)
                     DEJA=.TRUE.
                   ENDIF
                 ENDIF
+
                 ! DRY CELL
                 IF(HG.LT.EPS)THEN
                   IDRY = IDRY + 1
                 ENDIF
+!
               ENDIF
 !
-!           THIS IS A SUPERCRITICAL OUTFLOW (NO NEED FOR GIVEN Q)
+!           SUPERCRITICAL OUTFLOW
+!           ---------------------
             ELSE
-              HG = 0.D0
-              UG = 0.D0
-              VG = 0.D0
+!              HG = 0.D0  ! TODO: REMOVE (SEE CIN)
+              UG = 0.D0  ! TODO: REMOVE (SEE CIN) OR = UNN
+              VG = 0.D0  ! TODO: REMOVE (SEE CIN) OR = UNN
               IF(.NOT.DEJA.AND.ENTET)THEN
-                WRITE(LU,61) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
+                WRITE(LU,91) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
                 DEJA=.TRUE.
-!               NO CONTRIBUTION
               ENDIF
             ENDIF
 !
@@ -332,9 +348,9 @@
 !         ===============================
           ELSE
 !           NOTHING TO DO
-            HG = 0.D0
-            UG = 0.D0
-            VG = 0.D0
+            HG = 0.D0 ! TODO: REMOVE (SEE CIN)
+            UG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
+            VG = 0.D0 ! TODO: REMOVE (SEE CIN) OR = UNN
             IDRY = IDRY+1
 !
 !*******************************************************************
@@ -408,7 +424,7 @@
         ENDIF
         IF(FLX(K,1).LE.0.D0)THEN ! INLET
           FLUENT = FLUENT + OUTFLOW
-        ELSE                    ! OUTLET
+        ELSE                     ! OUTLET
           FLUSORT = FLUSORT + OUTFLOW
         ENDIF
         FLBOR%R(K) = OUTFLOW
@@ -420,11 +436,18 @@
 !
       ENDIF ! PARALLEL CASES
 !
-31    FORMAT(1X,'CDL_HLLC: WARNING, LIQUID BOUNDARY ',1I6,/,1X,
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     WARNINGS
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+31    FORMAT(1X,'CDL: WARNING, LIQUID BOUNDARY ',1I6,/,1X,
+     & '          SUPERCRITICAL INLET        ',/,1X,
+     & '          AND NO WATER DEPTH PROVIDED',/,1X)
+!
+61    FORMAT(1X,'CDL: WARNING, LIQUID BOUNDARY ',1I6,/,1X,
      & '          SUPERCRITICAL INLET        ',/,1X,
      & '          AND NO DISCHARGE PROVIDED',/,1X)
 !
-61    FORMAT(1X,'CDL_HLLC: WARNING, LIQUID BOUNDARY ',1I6,/,1X,
+91    FORMAT(1X,'CDL: WARNING, LIQUID BOUNDARY ',1I6,/,1X,
      & '          SUPERCRITICAL OUTLET        ',/,1X,
      & '          DESIRED BOUNDARY CONDITION MAY BE UNSATISFIED',/,1X,
      & '          FROUDE AT BOUNDARY IS: ',G16.7)
