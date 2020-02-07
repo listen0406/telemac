@@ -42,7 +42,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_TELEMAC2D, EX_CDLZZ => CDLZZ
+!      USE INTERFACE_TELEMAC2D, EX_CDLZZ => CDLZZ
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
