@@ -1,6 +1,6 @@
-!                       **************
-                        SUBROUTINE CDL
-!                       **************
+!                       ******************
+                        SUBROUTINE CDL_CIN
+!                       ******************
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,G,HBOR,
      & UBOR,VBOR,UA,CE,FLUENT,FLUSORT,FLBOR,
@@ -62,7 +62,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_TELEMAC2D, EX_CDL => CDL
+      USE INTERFACE_TELEMAC2D, EX_CDL_CIN => CDL_CIN
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
       IMPLICIT NONE

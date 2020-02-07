@@ -1171,7 +1171,7 @@ files: friction_def.f
   cdl_fv.f
   zerophi.f
   zeropsi.f
-  cdl.f
+  cdl_cin.f
   exlim.f
   flucin.f
   gradnod.f

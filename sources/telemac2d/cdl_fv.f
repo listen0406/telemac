@@ -61,8 +61,8 @@
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
       DOUBLE PRECISION :: FLX(NPTFR,4), FLXG(NPTFR,4)
-      DOUBLE PRECISION :: H1,U10,U1,V1,UGN,C1,ETA1
-      DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP,ETAG
+      DOUBLE PRECISION :: H1,U10,U1,V1,UGN,C1
+      DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP
       DOUBLE PRECISION :: OUTFLOW,REGIME,DX
       LOGICAL          :: ROT,DEJA
 !
@@ -103,8 +103,6 @@
         VNL(K)=SQRT(VNX**2+VNY**2)
 !
         H1 = W(1,IS)
-        ETA1 = H1+ZF(IS) !FOR ZOKAGOA AND TCHAMEN
-!
         IF(H1.GT.EPS)THEN
           U1 = W(2,IS)/H1
           V1 = W(3,IS)/H1
@@ -128,7 +126,6 @@
 !         CE.n = 0  is done in cdlproj
 !         DEFINITION OF THE GHOST STATE Ue
           HG = H1
-          ETAG = ETA1 !FOR ZOKAGOA AND TCHAMEN
 !
 !         ROTATION
           U10 = U1
@@ -179,7 +176,6 @@
 !
 !           GHOST STATE FOR H DEFINED BY USER
             HG = HBOR(K)
-            ETAG = HG + ZF(IS) !FOR ZOKAGOA AND TCHAMEN
 !
 !           REGIME ASSESSMENT: WE USE REAL H (H1)
             CG = SQRT(G*HG)
@@ -310,8 +306,6 @@
               ENDIF
             ENDIF
 !
-            ETAG = HG + ZF(IS) !FOR ZOKAGOA AND TCHAMEN
-!
 !         ===============================
 !         CRITICAL OUTFLOW
 !         ===============================
@@ -320,7 +314,6 @@
 !           CRITICAL OUTFLOW FOR WAF/TCHAMEN/ZOKAGOA
             IF((ICIN.EQ.2).OR.(ICIN.EQ.3).OR.(ICIN.EQ.5)) THEN
               HG = H1
-              ETAG = HG + ZF(IS)
               IF(HG.GT.EPS)THEN
                 UG = U1
                 VG = V1
@@ -347,7 +340,7 @@
 !       AT LEAST ONE WET CELL
         IF(IDRY.LT.2)THEN
           CALL FLUX_CHOICE(
-     &      ICIN,H1,HG,H1,HG,U1,UG,V1,VG,ETA1-H1,ETAG-HG,
+     &      ICIN,H1,HG,H1,HG,U1,UG,V1,VG,ZF(IS),ZF(IS),
      &      XNN,YNN,FLX(K,:),FLXG(K,:),G,H1,HG,V1,VG,DT,DX)
         ENDIF
 !
