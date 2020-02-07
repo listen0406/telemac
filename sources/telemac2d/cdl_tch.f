@@ -50,7 +50,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_TELEMAC2D, EX_CDL_TCH => CDL_TCH
+!      USE INTERFACE_TELEMAC2D, EX_CDL_TCH => CDL_TCH
 !
       USE DECLARATIONS_SPECIAL
 !

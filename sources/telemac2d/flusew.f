@@ -97,12 +97,10 @@
             R  =  UJ*XN + VJ*YN-2.D0*SQRT(G*HJ)
             R1 =  UJ*XN + VJ*YN+2.D0*SQRT(G*HJ)
 !
-!       IF IN/OUTFLOW IMPOSED
-!
+!           IF IN/OUTFLOW IMPOSED
             IF(LIMPRO(K,2).EQ.KDIR) THEN
 !
-!       Q GIVEN ; COMPUTES H FOR A SUBCRITICAL ENTRY
-!
+!             Q GIVEN ; COMPUTES H FOR A SUBCRITICAL ENTRY
               RLAMB0 = UJ*XN + VJ*YN
               IF ( RLAMB0.LE.0.D0) THEN
                 PI = -R+RLAMB0
@@ -113,12 +111,10 @@
               ENDIF
             ENDIF
 !
-!         IF H IMPOSED
-!
+!           IF H IMPOSED
             IF(LIMPRO(K,1).EQ.KDIR) THEN
 !
-!        H GIVEN ; COMUTES Q FOR A SUBCRITICAL OUTFLOW
-!
+!             H GIVEN ; COMPUTES Q FOR A SUBCRITICAL OUTFLOW
               HI = AMINF(1,K)
 !
               RLAMB0 = UJ*XN + VJ*YN

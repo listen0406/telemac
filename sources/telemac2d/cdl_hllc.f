@@ -3,8 +3,8 @@
 !                       ********************
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
-     & W,CE,FLUENT,FLUSORT,FLBOR,EPS,
-     & G,HBOR,UBOR,VBOR,MESH,ICIN)
+     & W,CE,FLUENT,FLUSORT,FLBOR,EPS,ZF,WINF,
+     & G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
 !
 !***********************************************************************
 ! TELEMAC 2D VERSION 7.1
@@ -50,6 +50,10 @@
 !|  FLUENT,FLUSORT|<--|  IN AND OUT MASS FLUX
 !|  FLBOR         |<--|  IN AND OUT WATER MASS FLUX
 !|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
+!|  ZF            |-->|  BATHYMETRY
+!|  WINF          |-->|  PRESCRIBED BOUNDARY CONDITIONS
+!|  DT            |-->|  TIME STEP
+!|  DTHAUT        |-->|  CHARACTERISTIC LENGTH (DX) FOR CFL
 !|  HBOR,UBOR,VBOR|-->|  PRESCRIBED H, U AND V GIVEN BY BORD
 !|  ICIN          |-->|  WHICH SCHEME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -70,7 +74,9 @@
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: UBOR(NPTFR),VBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: HBOR(NPTFR)
-      DOUBLE PRECISION, INTENT(IN)    :: W(3,NS),EPS,G
+      DOUBLE PRECISION, INTENT(IN)    :: W(3,NS),ZF(NS),EPS,G
+      DOUBLE PRECISION, INTENT(IN)    :: WINF(3,NPTFR)
+      DOUBLE PRECISION, INTENT(IN)    :: DT,DTHAUT(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3),FLUENT,FLUSORT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
@@ -81,14 +87,15 @@
 !
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
-      DOUBLE PRECISION :: FLX(NPTFR,4)
-      DOUBLE PRECISION :: H1,U10,U1,V1,UGN,C1
-      DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP
-      DOUBLE PRECISION :: OUTFLOW,REGIME,FOURG
-      DOUBLE PRECISION,PARAMETER ::XI=0.0D0
+      DOUBLE PRECISION :: FLX(NPTFR,4), FLXG(NPTFR,4)
+      DOUBLE PRECISION :: H1,U10,U1,V1,UGN,C1,ETA1
+      DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP,ETAG
+      DOUBLE PRECISION :: OUTFLOW,REGIME,FOURG,DX
 !     TO CORRECT WHEN CONSIDERING TRACERS
-      DOUBLE PRECISION,PARAMETER ::PSI1=0.0D0,PSI2=0.0D0
+      DOUBLE PRECISION,PARAMETER ::PSI1=0.0D0,PSIG=0.0D0
       LOGICAL                    ::ROT,DEJA
+!     FOR WAF LIMITER
+      DOUBLE PRECISION,PARAMETER ::XI=0.D0
 !
       DEJA =.FALSE.
       ROT = .TRUE.
@@ -106,10 +113,14 @@
         FLUENT     = 0.D0
         FLUSORT    = 0.D0
         OUTFLOW    = 0.D0
-        FLX(K,1)     = 0.D0
-        FLX(K,2)     = 0.D0
-        FLX(K,3)     = 0.D0
-        FLX(K,4)     = 0.D0
+        FLX(K,1)   = 0.D0
+        FLX(K,2)   = 0.D0
+        FLX(K,3)   = 0.D0
+        FLX(K,4)   = 0.D0
+        FLXG(K,1)  = 0.D0
+        FLXG(K,2)  = 0.D0
+        FLXG(K,3)  = 0.D0
+        FLXG(K,4)  = 0.D0
 !
 !       INDICATOR FOR DRY CELLS
         IDRY=0
@@ -121,10 +132,11 @@
 !       NON NORMALIZED NORMAL
         VNX=XNEBOR(K+NPTFR)
         VNY=YNEBOR(K+NPTFR)
-!
         VNL(K)=SQRT(VNX**2+VNY**2)
 !
         H1 = W(1,IS)
+        ETA1 = H1+ZF(IS) !FOR ZOKAGOA AND TCHAMEN
+!
         IF(H1.GT.EPS)THEN
           U1 = W(2,IS)/H1
           V1 = W(3,IS)/H1
@@ -133,7 +145,10 @@
           V1 = 0.0D0
           IDRY=IDRY+1
         ENDIF
-
+!
+!       MEAN DISTANCE, FOR CFL WITH WAF
+        DX = DTHAUT(IS)
+!
 !       **************************************************
 !       WALL BOUNDARY
 !       SLIPPING CONDITION
@@ -145,6 +160,7 @@
 !         CE.n = 0  is done in cdlproj
 !         DEFINITION OF THE GHOST STATE Ue
           HG = H1
+          ETAG = ETA1 !FOR ZOKAGOA AND TCHAMEN
 !
 !         ROTATION
           U10 = U1
@@ -193,6 +209,7 @@
           IF(LIMPRO(K,1).EQ.KDIR) THEN
 !           GHOST STATE FOR H DEFINED BY USER
             HG = HBOR(K)
+            ETAG = HG + ZF(IS) !FOR ZOKAGOA AND TCHAMEN
 !
 !           REGIME ASSESSMENT: WE USE REAL H (H1)
             CG = SQRT(G*HG)
@@ -308,6 +325,8 @@
               ENDIF
             ENDIF
 !
+            ETAG = HG + ZF(IS) !FOR ZOKAGOA AND TCHAMEN
+!
 !         ===============================
 !         FREE CONDITION
 !         ===============================
@@ -317,6 +336,26 @@
             UG = 0.D0
             VG = 0.D0
             IDRY = IDRY+1
+!
+!*******************************************************************
+!           FREE CONDITION FOR WAF/TCHAMEN/ZOKAGOA
+!           TODO: ~ IS THE SAME AS H IMPOSED, NEEDS TO BE REPLACED BY
+!           THE CORRECT CRITICAL OUTFLOW. RMK: THE REAL CRITICAL OUTFLOW 
+!           PRODUCES OSCILLATIONS AT THE BOUNDARY ~
+            IF((ICIN.EQ.2).OR.(ICIN.EQ.3).OR.(ICIN.EQ.5)) THEN
+              HG = WINF(1,K)
+              ETAG = HG + ZF(IS)
+              IF(HG.GT.EPS)THEN
+                UG = WINF(2,K) / HG
+                VG = WINF(3,K) / HG
+              ELSE
+                UG = 0.0D0
+                VG = 0.0D0
+                IDRY = IDRY + 1
+              ENDIF
+            ENDIF
+!*******************************************************************
+!
           ENDIF
         ENDIF
 !
@@ -325,9 +364,22 @@
 !       **************************************************
 !       AT LEAST ONE WET CELL
         IF(IDRY.LT.2)THEN
-          IF(ICIN.EQ.4) THEN
-            CALL FLUX_HLLC(XI,H1,HG,U1,UG,V1,VG,PSI1,PSI2,
+          IF(ICIN.EQ.1) THEN
+!           TODO: TEST KINETIC SCHEME
+!            CALL FLUX_CIN(...)
+          ELSEIF(ICIN.EQ.2) THEN
+            CALL FLU_ZOKAGOA(H1,HG,ETA1-H1,ETAG-HG,ETA1,ETAG,U1,UG,
+     &                       V1,VG,XNN,YNN,FLX(K,:),FLXG(K,:),G)
+          ELSEIF(ICIN.EQ.3) THEN
+            CALL FLU_TCHAMEN(H1,HG,ETA1-H1,ETAG-HG,ETA1,ETAG,U1,UG,
+     &                       V1,VG,XNN,YNN,FLX(K,:),FLXG(K,:),G)
+          ELSEIF(ICIN.EQ.4) THEN
+            CALL FLUX_HLLC(XI,H1,HG,U1,UG,V1,VG,PSI1,PSIG,
      &                     XNN,YNN,ROT,FLX(K,:))
+          ELSEIF(ICIN.EQ.5) THEN
+            CALL FLUX_WAF(XI,H1,HG,U1,UG,V1,VG,PSI1,PSIG,
+     &                    H1,HG,V1,VG,
+     &                    XNN,YNN,DT,DX,FLX(K,:))
           ENDIF
         ENDIF
 !
