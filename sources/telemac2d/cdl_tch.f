@@ -144,10 +144,10 @@
           U2  = -YNN*V2
           V2  =  XNN*V2
 ! not necesary
-!          IF(ICIN.EQ.2) THEN
+!          IF(ICIN.EQ.3) THEN
 !          CALL FLU_TCHAMEN(H2,H1,ETA1-H1,ETA2-H2,ETA2,ETA1,U2,U1,
 !      &                    V2,V1,XNN,YNN,FLXI,FLXJ,G)
-!          ELSEIF(ICIN.EQ.3) THEN
+!          ELSEIF(ICIN.EQ.2) THEN
 !         CALL FLU_ZOKAGOA(H1,H2,ZF1,ZF2,ETA1,ETA2,U1,U2,
 !     &                    V1,V2,XNN,YNN,FLXI,FLXJ,G)
 !          ENDIF
@@ -178,10 +178,10 @@
 !             AT LEAST ONE WET CELL
 !
 !             FLUX COMPUTATION
-              IF(ICIN.EQ.2) THEN
+              IF(ICIN.EQ.3) THEN
                 CALL FLU_TCHAMEN(H1,H2,ETA1-H1,ETA2-H2,ETA1,ETA2,U1,U2,
      &                           V1,V2,XNN,YNN,FLXI,FLXJ,G)
-              ELSEIF(ICIN.EQ.3) THEN
+              ELSEIF(ICIN.EQ.2) THEN
                 CALL FLU_ZOKAGOA(H1,H2,ZF1,ZF2,ETA1,ETA2,U1,U2,
      &                           V1,V2,XNN,YNN,FLXI,FLXJ,G)
               ENDIF
@@ -216,10 +216,10 @@
 !             AT LEAST ONE WET CELL
 !
 !             FLUX COMPUTATION
-              IF(ICIN.EQ.2) THEN
+              IF(ICIN.EQ.3) THEN
                 CALL FLU_TCHAMEN(H1,H2,ETA1-H1,ETA2-H2,ETA1,ETA2,U1,U2,
      &                           V1,V2,XNN,YNN,FLXI,FLXJ,G)
-              ELSEIF(ICIN.EQ.3) THEN
+              ELSEIF(ICIN.EQ.2) THEN
                 CALL FLU_ZOKAGOA(H2,H1,ZF1,ZF2,ETA2,ETA1,U2,U1,
      &                           V2,V1,XNN,YNN,FLXI,FLXJ,G)
               ENDIF
