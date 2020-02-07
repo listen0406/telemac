@@ -34,14 +34,14 @@ MASS-BALANCE                    = YES
 /----------------------------------------------
 /
 INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
-INITIAL ELEVATION               = 0.8
+INITIAL ELEVATION               = 1.0
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
-PRESCRIBED FLOWRATES            = 1.5;1.5
-PRESCRIBED ELEVATIONS           = 0.8;0.8
+PRESCRIBED FLOWRATES            = 0.0;2.0
+PRESCRIBED ELEVATIONS           = 0.0;0.0
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS
