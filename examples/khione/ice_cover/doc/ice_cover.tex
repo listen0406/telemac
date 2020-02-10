@@ -81,22 +81,12 @@ An initial depth of 3.535m is set for all four variations of the test case. The 
 
 \subsection{Boundary definitions}
 There are two solid boundaries and 2 open boundaries.
-
 The solid boundaries are on either side of the length of the flume, considered as solid walls with perfect slip conditions (condition 2 2 2).
 The open boundaries are at (x=0) for the upstream and at (x=10,0000) for the downstream of the flume. A constant discharge of $300m^3/s$ is imposed at the upstream boundary. A constant water level is set at $7.535m$ at the downstream boundary.
 
-\subsection{Coupling}
-The simulation computes the shear stress and the local hydrostatic pressure due to ice cover from within \khione. The simulation is, therefore, coupled with \khione. Additionally, because some of the properties of water (such as density) are set within \waqtel, the simulation is also coupled with \waqtel, although none of its processes are activated.
-\begin{itemize}
-    \item\textit{COUPLING WITH = 'WAQTEL;KHIONE'}
-    \item\textit{WATER QUALITY PROCESS = 1}, no processes activated within \waqtel
-\end{itemize}
-No tracers are necessary for this test case, although \khione will automatically add frazil concentration and temperature to the simulation.
-
 \subsection{Physical parameters}
 %
-Physical properties are set through three steering files, for which \telemac2D is coupled with \waqtel and with \khione.
-In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$ (within the \telemac2D steering file). Within the \waqtel steering file, water and air specific heat are set to $1002J.kg^{-1}.K^{-1}$ and $4180 J.kg^{-1}.K^{-1}$.
+In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$ (within the \telemac2D steering file). 
 
 Note that when ice cover is present, the flow can't be considered as a free surface flow anymore.
 This is a strong limitation that has not been overcome due to the complexity of modifying the shallow water equations to properly model constrained flows. Instead, hydrostatic assumption is still considered

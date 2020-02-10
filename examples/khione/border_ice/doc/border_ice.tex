@@ -33,32 +33,26 @@ The solid boundaries are on either side of the length of the flume, considered a
 A constant discharge of $5.0m^3/s$ is imposed at the upstream and downstream boundaries with a temperature set to $0.05^{\circ} C$.
 A first simulation is carried out with for the hydrodynamics only to get to a steady state equilibrium of a constant and uniform elevation of $2.5m$ and a constant and uniform discharge of $5m^3/s$ along the entire length of the flume.
 
-\subsection{Coupling}
-
-The simulation is coupled with \khione. Additionally, because some of the properties of the water and tracer temperature are computed within \waqtel, the simulation is also coupled with \waqtel, although none of its processes are activated.
-\begin{itemize}
-    \item\textit{COUPLING WITH = 'WAQTEL;KHIONE'}
-    \item\textit{WATER QUALITY PROCESS = 1}, no processes activated within \waqtel
-    \item\textit{ICE PROCESSES = 42 (2x3x7)}, thermal budget, frazil growth (2), ice cover impact on hydrodynamics (3) and static border ice (7) processes are activated within \khione
-\end{itemize}
-
 \subsection{Atmospheric drivers}
 
-For this test case, linear heat exchanges are used i.e. within the \waqtel steering file:
+For this test case, linear heat exchanges are used i.e. within the \khione steering file:
 \begin{itemize}
 	\item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 3}
-\end{itemize}
-Coefficients of calibration for the linear heat exchange model are defined within the \khione steering file:
-\begin{itemize}
 	\item\textit{SOLAR CONSTANT = 0.}
-	\item\textit{WATER-AIR HEAT EXCHANGE CONSTANT = 0.}
+	\item\textit{WATER-AIR HEAT EXCHANGE CONSTANT = -50.}
 	\item\textit{WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.}
 \end{itemize}
 Air temperature is set to a constant of $-10^{\circ}$ during the simulation.
 
 \subsection{Physical parameters}
 
-In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$. Within the \waqtel steering file, water and air specific heat are set to $1002J.kg^{-1}.K^{-1}$ and $4180 J.kg^{-1}.K^{-1}$.
+In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$. 
+
+To activate the simulation of border ice processes, the following keywords are added to the \khione steering file:
+\begin{itemize}
+	\item\textit{BORDER ICE COVER = YES}
+    \item\textit{ICE COVER IMPACT ON HYDRODYNAMIC = YES}
+\end{itemize}
 
 Border ice formation is triggered by three conditions. Water surface temperature $T_{ws}$ must be inferior to  $T_f-T_{cr}$, with $T_f$ the fusion temperature of water and $T_{cr}$ an empirical critical temperature defined by $-1.1^{\circ} C$ by default. Aditionnally, local depth averaged velocity must be inferior to a critical velocity $U_{cr}$ defined by $0.07 m/s$ by default. Finally frazil buoyancy velocity $U_b$ must be superior to the local vertical turbulence velocity $U'_z$. $T_{cr}$ and $U_{cr}$ can be modified in the \khione steering file via the following keywords:
 \begin{itemize}

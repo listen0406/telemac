@@ -46,17 +46,10 @@ The solid boundaries are on either side of the length of the flume, considered a
 The open boundaries are at $(x=0)$ for the upstream and at $(x=10,000)$ for the downstream of the flume. A constant discharge of $300m^3/s$ is imposed at the upstream boundary with a temperature set to $0.05^{\circ} C$. A constant water level is set at $6.6265m$ at the downstream boundary.
 A first simulation is carried out with for the hydrodynamics only to get to a steady state equilibrium of a constant and uniform water depth of $6.6265m$ and a constant and uniform discharge of $300m^3/s$ along the entire length of the flume.
 
-\subsection{Coupling}
-
-The simulation calls on the thermal exchanges between the atmosphere and the water as computed within \khione. The simulation is, therefore, coupled with \khione. Additionally, because some of the properties of the water and tracer temperature are computed within \waqtel, the simulation is also coupled with \waqtel, although none of its processes are activated.
-\begin{itemize}
-    \item\textit{COUPLING WITH = 'WAQTEL;KHIONE'}
-    \item\textit{WATER QUALITY PROCESS = 1}, no processes activated within \waqtel
-\end{itemize}
 
 \subsection{Atmospheric drivers}
 
-For this test case, linear heat exchanges are used i.e. within the \waqtel steering file:
+For this test case, linear heat exchanges are used i.e. within the \khione steering file:
 \begin{itemize}
 	\item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 3}
 \end{itemize}
@@ -81,7 +74,7 @@ Air temperature is set to a constant during the simulation:
 
 \subsection{Physical parameters}
 
-In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$. Within the \waqtel steering file, water and air specific heat are set to $1002J.kg^{-1}.K^{-1}$ and $4180 J.kg^{-1}.K^{-1}$.
+In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$. 
 
 Physical properties related to frazil growth rate are defined in the \khione steering file. Let us recall
 the expression of the frazil thermal growth source term i.e. $S_{GM}$:
@@ -113,7 +106,7 @@ The figures \ref{fig:growth_temp} and \ref{fig:growth_Cf} show the temperature a
     \begin{center}
         \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_T.png}
     \end{center}
-    \caption{Water temperature and frazil growth along the flume}
+    \caption{Water temperature along the flume}
     \label{fig:growth_temp}
 \end{figure}
 
@@ -121,7 +114,7 @@ The figures \ref{fig:growth_temp} and \ref{fig:growth_Cf} show the temperature a
     \begin{center}
         \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_Cf.png}
     \end{center}
-    \caption{Water temperature and frazil growth along the flume}
+    \caption{Frazil ice concentration along the flume}
     \label{fig:growth_Cf}
 \end{figure}
 
@@ -132,7 +125,7 @@ On figures \ref{fig:2d_frazil} and \ref{fig:2d_temperature} the frazil concentra
     \begin{center}
         \includegraphicsmaybe{[width=\textwidth]}{../img/T-2d_scalarmap.png}
     \end{center}
-    \caption{Frazil ice concentration along the flume at final time}
+    \caption{Water temperature along the flume at final time}
     \label{fig:2d_temperature}
 \end{figure}
 

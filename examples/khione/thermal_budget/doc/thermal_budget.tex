@@ -32,13 +32,6 @@ Water temperature is initially set at $1^\circ C$.
 \subsection{Boundary conditions}
 Boundaries are considered as solid walls with perfect slip conditions.
 
-\subsection{Coupling}
-The simulation calls on the thermal exchanges between the atmosphere and the water as computed within \khione. The simulation is, therefore, coupled with \khione. Additionally, because some of the properties of the water and tracer temperature are computed within \waqtel, the simulation is also coupled with \waqtel, although none of its processes are activated.
-\begin{itemize}
-    \item\textit{COUPLING WITH = 'WAQTEL;KHIONE'}
-    \item\textit{WATER QUALITY PROCESS = 1}, no processes activated within \waqtel
-\end{itemize}
-
 \subsection{Atmospheric drivers}
 
 There are no other drivers than the atmospheric exchanges. Temporal variations in air temperature, cloud cover, dew temperature, visibility, snow, rain and wind speed are provided through the ASCII file within the \telemac2D steering file. Also, in order to refer to the angle of the sun, the latitude of the model is provided in the \telemac2d seering file:
