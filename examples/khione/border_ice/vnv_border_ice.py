@@ -56,7 +56,7 @@ class VnvStudy(AbstractVnvStudy):
 #                            eps=[1.])
 #        self.check_epsilons('vnv_par:ICERES',
 #                            'fce_border-ice.slf',
-#                            eps=[1000.])
+#                            eps=[1.])
 
 #        # Comparison between serial and parallel run.
 #        self.check_epsilons('vnv_seq:T2DRES',
@@ -64,7 +64,7 @@ class VnvStudy(AbstractVnvStudy):
 #                            eps=[1.])
 #        self.check_epsilons('vnv_seq:ICERES',
 #                            'vnv_par:ICERES',
-#                            eps=[1000.])
+#                            eps=[1.])
 
     def _post(self):
         """
@@ -109,10 +109,8 @@ class VnvStudy(AbstractVnvStudy):
         # FIRST OBSERVATION:
         #
         fig_size=(15, 3)
-        times = [0., 1800.]
-        minutes = [0, 30]
-        #times = [0., 1800., 3600., 5400., 7200.]
-        #minutes = [0, 30, 60, 90, 120]
+        times = [0., 1800., 3600., 5400., 7200.]
+        minutes = [0, 30, 60, 90, 120]
 
         for idx, time in enumerate(times):
             # Plotting velocity
