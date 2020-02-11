@@ -116,7 +116,7 @@
       U0 = UL
       UL  = XNN*U0+YNN*VL
       VL  =-YNN*U0+XNN*VL
-!
+
       U0 = UR
       UR  = XNN*U0+YNN*VR
       VR  =-YNN*U0+XNN*VR

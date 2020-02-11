@@ -89,11 +89,6 @@
       DOUBLE PRECISION H1,H2,EPS,FLXG(3),FLXD(3),DEMI
       DOUBLE PRECISION DX,HGZ1,HGZ2,HL_UP,HR_UP,VL_UP,VR_UP
       LOGICAL          ROT
-!     XI = X/T, AT THE (X,T) DIAGRAM, WE COMPUTE THE FLUX AT XI = 0
-      DOUBLE PRECISION,PARAMETER :: XI=0.D0
-!     PSI1 AND PSI2 ARE TRACER DENSITIES, MAKE ADAPTATION FOR TELEMAC
-!     NOT ADAPTED YET
-      DOUBLE PRECISION           :: PSI1,PSI2
       LOGICAL   YESNO(NSEG)
 !
 !-----------------------------------------------------------------------
@@ -101,9 +96,6 @@
       EPS=1.E-6
       DEMI=0.5D0
       ROT =.TRUE.
-!     NO TRACER UNTIL NOW ...
-      PSI1 = 0.D0
-      PSI2 = 0.D0
 !
 !-----------------------------------------------------------------------
 !

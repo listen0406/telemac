@@ -125,14 +125,13 @@
      &     (WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
      &      NPTFR,LIMPRO,NBOR,KDIR,KDDL)
 !
-!
         CALL FLUROE(W,FLUSCE,NUBO,VNOIN,
      &              WINF,FLUX,FLUSORT,FLUENT,NELEM,NSEG,NPTFR,
      &              NPOIN,X,Y,ZF,EPS,DMIN,G,
      &              XNEBOR,YNEBOR,LIMPRO,NBOR,KDIR,KNEU,KDDL,FLBOR,
      &              ELTSEG,IFABOR,MESH)
+
 !
-!-----------------------------------------------------------------------
 !        CALL HYD_FV(NPOIN,NELEM,NSEG,NUBO,G,W,ZF,VNOIN,
 !     &              X,Y,ELTSEG,FLUX,IFABOR,HROPT,ICIN,
 !     &              DT,DTHAUT,NEISEG)
@@ -141,15 +140,7 @@
       ELSEIF(ICIN.EQ.1) THEN
 !     ***********************
 !
-!    INITIALISATION
-      FLUX(:,1)=(/(0.D0,IS=1,NS)/)
-      FLUX(:,2)=(/(0.D0,IS=1,NS)/)
-      FLUX(:,3)=(/(0.D0,IS=1,NS)/)
 !
-      IF(NORDRE.EQ.2.OR.IVIS.EQ.1) THEN
-        CALL GRADNOD(NPOIN,NELEM,IKLE,AIRE,AIRS,
-     &               W,DPX,DPY,DJX,DJY,DX,DY,IVIS,CVIS,FLUX,ZF,MESH)
-      ENDIF
 ! COMPUTE HYDRAULIC FLUXES
 !        CALL HYD_FV(NPOIN,NELEM,NSEG,NUBO,G,W,ZF,VNOIN,
 !     &              X,Y,ELTSEG,FLUX,IFABOR,HROPT,ICIN,
