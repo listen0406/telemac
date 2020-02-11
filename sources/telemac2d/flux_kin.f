@@ -15,11 +15,15 @@
 !
 !-----------------------------------------------------------------------
 !
-      UAS21  = XNN*U1+YNN*V1
-      UAS31  =-YNN*U1+XNN*V1
-!
-      UAS22 = XNN*U2+YNN*V2
-      UAS32 =-YNN*U2+XNN*V2
+      UAS21 = U1
+      UAS31 = V1
+      UAS22 = U2
+      UAS32 = V2
+!      UAS21  = XNN*U1+YNN*V1
+!      UAS31  =-YNN*U1+XNN*V1
+!!
+!      UAS22 = XNN*U2+YNN*V2
+!      UAS32 =-YNN*U2+XNN*V2
 !
       RA3 = SQRT(1.5D0*G)
       ALP = 0.5D0/RA3
