@@ -1284,9 +1284,6 @@ files: friction_def.f
   fluhyd.f
   flusrc.f
   fluxe.f
-  flux_kin.f
-  flux_roe.f
-  flux_choice.f
   fluroe.f
   flusew.f
   fluxzz.f
