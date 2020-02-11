@@ -1160,28 +1160,7 @@ files: friction_def.f
   valro.f
   bilan_fv.f
   caldt.f
-<<<<<<< HEAD
   flux_hllc.f
-=======
-  zerophi.f
-  zeropsi.f
-  cdl.f
-  flu_zokagoa.f
-  cdlzz.f
-  flux_hllc.f
-  cdl_hllc.f
-  flu_tchamen.f
-  cdl_tch.f
-  limiter.f
-  flux_waf.f
-  cdl_waf.f
-<<<<<<< HEAD
-  exlim.f
->>>>>>> [src] hyd_fv v2
-=======
-  gradnod.f
-  flusrc.f
->>>>>>> [src] merge hyd_fv for scheme 3 to 6, add reference file for friction
   flux_kin.f
   flux_roe.f
   limiter.f
@@ -1189,8 +1168,6 @@ files: friction_def.f
   flu_tchamen.f
   flu_zokagoa.f
   flux_choice.f
-<<<<<<< HEAD
-<<<<<<< HEAD
   cdl_fv.f
   zerophi.f
   zeropsi.f
@@ -1203,25 +1180,9 @@ files: friction_def.f
   fluxe.f
   fluroe.f
   flusew.f
-  fluxzz.f
-  flux_tch.f
-  hyd_hllc.f
-  hyd_waf.f
-=======
-  flucin.f
-  gradnod.f
-  fluhyd.f
-  flusew.f
-  flusrc.f
+  flusrc_v2.f
   hyd_fv.f
->>>>>>> [src] hyd_fv v2
-=======
-  hyd_fv.f
-  fluhyd.f
-  flusew.f
->>>>>>> [src] merge hyd_fv for scheme 3 to 6, add reference file for friction
   flux_fv.f
-  exlim.f
   gradz.f
   seg_neighbors.f
   init_fv.f

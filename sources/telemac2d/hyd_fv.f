@@ -296,7 +296,7 @@
                   HDYZ2 = G*YNN*HGZJ
                 ENDIF
               ELSEIF(ICIN.EQ.0) THEN
-                CALL FLUSRC(NUBO1,NUBO2,NSG,VNOCL,W,HGZ1,HGZ2,
+                CALL FLUSRC_V2(NUBO1,NUBO2,NSG,VNOCL,W,HGZ1,HGZ2,
      &                      HDXZ1,HDYZ1,HDXZ2,HDYZ2,
      &                      X,Y,NS,NSEG,ZF,EPS,G)
                 HGZ1 = HGZ1*RNN
