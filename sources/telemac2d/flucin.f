@@ -563,7 +563,6 @@
             CALL FLUX_CHOICE(1,HI,HJ,HIJ,HJI,UAS21,UAS22,UAS31,UAS32,
      &                       ZF1,ZF2,XNN,YNN,FLX,DX,G,HI,HJ,
      &                       UAS21,UAS22,0.D0,0.D0)
-
 !
             HGZI = 0.5D0*RNN*(HIJ+HI)*(HIJ-HI)
             HGZJ = 0.5D0*RNN*(HJI+HJ)*(HJI-HJ)
