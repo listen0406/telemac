@@ -2,7 +2,7 @@
                      SUBROUTINE FLUSRC
 !                    *****************
 !
-     &(IEL1,IEL2,ISEGIN,VNOIN,W,HGZ1,HGZ2,HDXZ1,HDYZ1,HDXZ2,HDYZ2,X,Y,
+     &(IEL1,IEL2,ISEGIN,VNOIN,W,HDZ1,HDZ2,HDXZ1,HDYZ1,HDXZ2,HDYZ2,X,Y,
      & NPOIN,NSEG,ZF,EPS,G)
 !
 !***********************************************************************
@@ -253,8 +253,8 @@
         HDYZ1= 0.D0
 !
         HDZ2 = 0.D0
-        FLUSCE (2,IEL2) = 0.D0
-        FLUSCE (3,IEL2) = 0.D0
+        HDXZ2= 0.D0
+        HDYZ2= 0.D0
 !
 !
 !
@@ -268,30 +268,30 @@
 !
           PSA = TS11(1)*GE(1)+TS11(2)*GE(2)+TS11(3)*GE(3)
 !
-          FLUSCE(1,IEL1) = PSA*T11(1)
-          FLUSCE(2,IEL1) = PSA*T11(2)
-          FLUSCE(3,IEL1) = PSA*T11(3)
+          HDZ1 = PSA*T11(1)
+          HDXZ1 = PSA*T11(2)
+          HDYZ1 = PSA*T11(3)
 !
 !
           PSA1= TS12(1)*GE(1)+TS12(2)*GE(2)+TS12(3)*GE(3)
           PSA2= TS22(1)*GE(1)+TS22(2)*GE(2)+TS22(3)*GE(3)
 !
 !
-          FLUSCE(1,IEL2) = (PSA1*T12(1)+PSA2*T22(1))
-          FLUSCE(2,IEL2) = (PSA1*T12(2)+PSA2*T22(2))
-          FLUSCE(3,IEL2) = (PSA1*T12(3)+PSA2*T22(3))
+          HDZ2 = -(PSA1*T12(1)+PSA2*T22(1))
+          HDXZ2 = -(PSA1*T12(2)+PSA2*T22(2))
+          HDYZ2 = -(PSA1*T12(3)+PSA2*T22(3))
 !
         ELSE
 !           -----
 !
 !
-          FLUSCE(1,IEL1) = 0.D0
-          FLUSCE(2,IEL1) = 0.D0
-          FLUSCE(3,IEL1) = 0.D0
+          HDZ1 = 0.D0
+          HDXZ1 = 0.D0
+          HDYZ1 = 0.D0
 !
-          FLUSCE(1,IEL2) = GE(1)*CT2*2.D0
-          FLUSCE(2,IEL2) = GE(2)*CT2*2.D0
-          FLUSCE(3,IEL2) = GE(3)*CT2*2.D0
+          HDZ2 = -GE(1)*CT2*2.D0
+          HDXZ2 = -GE(2)*CT2*2.D0
+          HDYZ2 = -GE(3)*CT2*2.D0
 !
         ENDIF
 !          -----
@@ -318,13 +318,13 @@
 !
 !-----------COMPUTATION OF SOURCE TERMS --------------------------
 !
-        FLUSCE(1,IEL1) = GE(1)*CT2*2.D0
-        FLUSCE(2,IEL1) = GE(2)*CT2*2.D0
-        FLUSCE(3,IEL1) = GE(3)*CT2*2.D0
+        HDZ1 = GE(1)*CT2*2.D0
+        HDXZ1= GE(2)*CT2*2.D0
+        HDYZ1= GE(3)*CT2*2.D0
 !
-        FLUSCE(1,IEL2) = 0.D0
-        FLUSCE(2,IEL2) = 0.D0
-        FLUSCE(3,IEL2) = 0.D0
+        HDZ2 = 0.D0
+        HDXZ2= 0.D0
+        HDYZ2= 0.D0
 !
 !
 !   --->    TEST ON THE SIGN OF LAMBDAP
@@ -336,26 +336,26 @@
 !-----------COMPUTATION OF SOURCE TERMS------------------
 !
 !
-          FLUSCE(1,IEL1) = 0.D0
-          FLUSCE(2,IEL1) = 0.D0
-          FLUSCE(3,IEL1) = 0.D0
+          HDZ1 = 0.D0
+          HDXZ1= 0.D0
+          HDYZ1= 0.D0
 !
-          FLUSCE(1,IEL2) = 0.D0
-          FLUSCE(2,IEL2) = 0.D0
-          FLUSCE(3,IEL2) = 0.D0
+          HDZ2 = 0.D0
+          HDXZ2= 0.D0
+          HDYZ2= 0.D0
           PSA1= TS11(1)*GE(1)+TS11(2)*GE(2)+TS11(3)*GE(3)
           PSA2= TS21(1)*GE(1)+TS21(2)*GE(2)+TS21(3)*GE(3)
 !
 !
-          FLUSCE(1,IEL1) = (PSA1*T11(1)+PSA2*T21(1))
-          FLUSCE(2,IEL1) = (PSA1*T11(2)+PSA2*T21(2))
-          FLUSCE(3,IEL1) = (PSA1*T11(3)+PSA2*T21(3))
+          HDZ1 = (PSA1*T11(1)+PSA2*T21(1))
+          HDXZ1= (PSA1*T11(2)+PSA2*T21(2))
+          HDYZ1= (PSA1*T11(3)+PSA2*T21(3))
 !
           PSA = TS12(1)*GE(1)+TS12(2)*GE(2)+TS12(3)*GE(3)
 !
-          FLUSCE(1,IEL2) = PSA*T12(1)
-          FLUSCE(2,IEL2) = PSA*T12(2)
-          FLUSCE(3,IEL2) = PSA*T12(3)
+          HDZ2 = -PSA*T12(1)
+          HDXZ2= -PSA*T12(2)
+          HDYZ2= -PSA*T12(3)
 !
         ENDIF
 !       -----
@@ -363,12 +363,12 @@
 !       TESTEST
       ENDIF
 !       TESTEST
-      FLUSCE(1,IEL1)=FLUSCE(1,IEL1)*A1/CT2
-      FLUSCE(2,IEL1)=FLUSCE(2,IEL1)*A1/CT2
-      FLUSCE(3,IEL1)=FLUSCE(3,IEL1)*A1/CT2
-      FLUSCE(1,IEL2)=FLUSCE(1,IEL2)*A2/CT2
-      FLUSCE(2,IEL2)=FLUSCE(2,IEL2)*A2/CT2
-      FLUSCE(3,IEL2)=FLUSCE(3,IEL2)*A2/CT2
+      HDZ1 =HDZ1 *A1/CT2
+      HDXZ1=HDXZ1*A1/CT2
+      HDYZ1=HDYZ1*A1/CT2
+      HDZ2 =HDZ2 *A2/CT2
+      HDXZ2=HDXZ2*A2/CT2
+      HDYZ2=HDYZ2*A2/CT2
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
