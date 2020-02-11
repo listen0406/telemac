@@ -119,6 +119,7 @@
         YESNO(I)=.FALSE.
       ENDDO
 !
+!
 !-----------------------------------------------------------------------
 !
 !     LOOP OVER GLOBAL LIST OF EDGES
@@ -247,7 +248,7 @@
 !
             IF(IDRY.LT.2)THEN
 !
-!             HYDROSTATIC RECONSTRUCTION OF AUDUSSE
+!             HYDROSTATIC RECONSTRUCTION OF AUDUSSE ET AL.
               IF(HROPT.EQ.1)THEN
                 DZIJ = MAX(0.D0,ZF2-ZF1 )
                 HIJ  = MAX(0.D0,H1 -DZIJ)
@@ -255,7 +256,7 @@
                 DZJI = MAX(0.D0,ZF1-ZF2 )
                 HJI  = MAX(0.D0,H2 -DZJI)
               ELSEIF(HROPT.EQ.2)THEN
-!             HYDROSTATIC RECONSTRUCTION OF NOELLE ET AL.
+!             HYDROSTATIC RECONSTRUCTION OF CHEN AND NOELLE
                 SL1   = H1+ZF1
                 SL2   = H2+ZF2
                 DZINT = MAX(ZF2,ZF1)
@@ -279,9 +280,9 @@
 !       GEOMETRIC SOURCE TERMS:HYDROSTATIC RECONSTRUCTION
 !*********************************************************
 !
-!             HYDROSTATIC RECONSTRUCTION OF AUDUSSE
               IF(ICIN.NE.2.AND.ICIN.NE.3.AND.ICIN.NE.0) THEN
 !
+!               HYDROSTATIC RECONSTRUCTION OF AUDUSSE ET AL.
                 IF(HROPT.EQ.1)THEN
                   HGZ1 = 0.D0
                   HGZ2 = 0.D0
@@ -291,7 +292,7 @@
                   HDYZ1 = G*YNN*HGZI
                   HDXZ2 = G*XNN*HGZJ
                   HDYZ2 = G*YNN*HGZJ
-!               HYDROSTATIC RECONSTRUCTION OF NOELLE ET AL.
+!               HYDROSTATIC RECONSTRUCTION OF CHEN AND NOELLE
                 ELSEIF(HROPT.EQ.2)THEN
                   HGZ1 = 0.D0
                   HGZ2 = 0.D0
@@ -302,7 +303,6 @@
                   HDXZ2 = G*XNN*HGZJ
                   HDYZ2 = G*YNN*HGZJ
                 ENDIF
-!
               ELSEIF(ICIN.EQ.0) THEN
                 CALL FLUSRC(NUBO1,NUBO2,NSG,VNOCL,W,HGZ1,HGZ2,
      &                      HDXZ1,HDYZ1,HDXZ2,HDYZ2,
