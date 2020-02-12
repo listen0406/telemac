@@ -11,6 +11,7 @@ BINARY WINDS FILE ='vent.slf'
 TIME SHIFT IN WINDS FILE = 482952
 TIME UNIT IN WINDS FILE = 3600
 2D RESULTS FILE = 'results.slf'
+2D RESULTS FILE FORMAT = 'SERAFIND'
 /********************************************************************/
 BINARY CURRENTS FILE = 'courant.slf'
 NAMES OF VARIABLES  = 'VITESSE U       M/S             ';
