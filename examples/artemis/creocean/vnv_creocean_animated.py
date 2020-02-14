@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 2
         self.tags = ['artemis']
-        self.walltime = '03:00:00'
+        self.walltime = '05:00:00'
 
     def _pre(self):
         """
