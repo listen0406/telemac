@@ -1306,7 +1306,7 @@
           LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
           CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_CAS_FILE
-          CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_DICO_FILE          
+          CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_DICO_FILE
 !
         INTEGER :: EXEC_POS
 !
@@ -1537,7 +1537,7 @@
            CALL SET_DOUBLE_ARRAY_T3D_D(
      &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
      &          IERR)
-        END IF        
+        END IF
 !
       END SUBROUTINE SET_DOUBLE_ARRAY_T3D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
