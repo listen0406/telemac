@@ -60,12 +60,28 @@ class VnvStudy(AbstractVnvStudy):
                          'mpiexec -n 4 python3 gouttedo3d.py')
 
         # Telemac3d-Waqtel api run of heat_exchange
-        self.add_command('vnv_t3d',
+        self.add_command('vnv_t3d-waq',
                          'python3 heat_exchange.py')
 
         # Telemac3d-Waqtel api run of heat_exchange in parallel
-        self.add_command('vnv_t3d-par',
+        self.add_command('vnv_t3d-waq-par',
                          'mpiexec -n 4 python3 heat_exchange.py')
+
+        # Telemac2d-gaia api run of heat_exchange
+        self.add_command('vnv_t2d-gai',
+                         'python3 bosse-t2d.py')
+
+        # Telemac2d-gaia api run of heat_exchange in parallel
+        self.add_command('vnv_t2d-gai-par',
+                         'mpiexec -n 4 python3 bosse-t2d.py')
+
+        # Telemac3d-gaia api run of heat_exchange
+        self.add_command('vnv_t2d-gai',
+                         'python3 bosse-t3d.py')
+
+        # Telemac3d-gaia api run of heat_exchange in parallel
+        self.add_command('vnv_t2d-gai-par',
+                         'mpiexec -n 4 python3 bosse-t3d.py')
 
         # Artemis api run of bj78
         self.add_command('vnv_art',

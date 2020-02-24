@@ -31,8 +31,10 @@ def main(recompile=True):
 
     chdir(path.join(root, 'examples', 'waqtel', 'heat_exchange'))
 
-    study = Telemac3d('t3d_heat_exchange_rain_wind.cas', user_fortran='user_fortran',
-                      comm=comm, recompile=recompile,waqfile='waq_steer.cas')
+    study = Telemac3d('t3d_heat_exchange_rain_wind.cas',
+                      user_fortran='user_fortran',
+                      stdout=6,
+                      comm=comm, recompile=recompile)
 
     study.set_case()
     # Initalization

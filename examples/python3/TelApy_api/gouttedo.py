@@ -33,7 +33,7 @@ def main(recompile=True):
 
     # Creation of the instance Telemac3d
     study = Telemac2d('t2d_gouttedo.cas', user_fortran='user_fortran',
-                      comm=comm, stdout=0)
+                      comm=comm, stdout=0, recompile=recompile)
     study.set_case()
     # Initalization
     study.init_state_default()

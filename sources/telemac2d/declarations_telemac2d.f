@@ -2555,6 +2555,10 @@
       INTEGER :: MSG_TAG = 5000
       ! collect_values_trac.f
       INTEGER :: MSG_TAG_TRA = 5000
+      ! prosou
+
+      LOGICAL :: PROSOU_DEJALU = .FALSE.
+      LOGICAL :: PROSOU_FV_DEJALU = .FALSE.
 !
       ! telemac2d.F
       INTEGER LEOPRD_CHARR

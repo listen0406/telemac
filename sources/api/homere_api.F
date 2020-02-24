@@ -26,6 +26,7 @@
         CHARACTER(LEN=PATH_LEN) :: RES_FILE
         CHARACTER(LEN=PATH_LEN) :: DUMMY
         CHARACTER(LEN=PATH_LEN) :: CAS_FILE, DICO_FILE
+        CHARACTER(LEN=PATH_LEN) :: GAI_CAS_FILE, GAI_DICO_FILE
         CHARACTER(LEN=8) :: FFORMAT = 'SERAFIN '
         CHARACTER(LEN=9) :: TEL_MODULE
         CHARACTER(LEN=T2D_VAR_LEN) :: VARNAME
@@ -49,6 +50,8 @@
         READ(12,*) TEL_MODULE
         READ(12,'(A)') DICO_FILE
         READ(12,*) CAS_FILE
+        READ(12,'(A)') GAI_DICO_FILE
+        READ(12,*) GAI_CAS_FILE
         READ(12,*) GEO_FILE
         READ(12,*) CLI_FILE
         READ(12,*) PARALLEL
@@ -94,6 +97,7 @@
 
         IF(TEL_MODULE(1:9).EQ.'TELEMAC2D') THEN
           CALL RUN_T2D
+          CALL RUN_T2D
         ELSE IF (TEL_MODULE(1:9).EQ.'TELEMAC3D') THEN
           CALL RUN_T3D
           CALL RUN_T3D
@@ -103,6 +107,9 @@
           CALL RUN_ART
         ELSE IF (TEL_MODULE(1:7).EQ.'TOMAWAC') THEN
           CALL RUN_WAC
+        ELSE
+          WRITE(LU,*) "UNKBOWN MODULE", TEL_MODULE
+          CALL PLANTE(1)
         ENDIF
 
 #if defined HAVE_MPI
@@ -167,7 +174,8 @@
             CALL RUN_SET_CONFIG_T2D(ID,LU,LNG,COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_T2D')
 
-            CALL RUN_READ_CASE_T2D(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR)
+            CALL RUN_READ_CASE_T2D(ID,CAS_FILE,DICO_FILE,.TRUE.,
+     &                             IERR,GAI_CAS_FILE,GAI_DICO_FILE)
             CALL CHECK_CALL(IERR,'RUN_READ_CASE_T2D')
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'
@@ -200,7 +208,8 @@
             CALL RUN_SET_CONFIG_T3D(ID,LU,LNG,COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_T3D')
 
-            CALL RUN_READ_CASE_T3D(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR)
+            CALL RUN_READ_CASE_T3D(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR,
+     &                  DUMMY,DUMMY,DUMMY,DUMMY)
             CALL CHECK_CALL(IERR,'RUN_READ_CASE_T3D')
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'

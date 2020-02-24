@@ -53,6 +53,7 @@ class Telemac2d(ApiModule):
                                                 "telemac2d.dico")
             else:
                 default_dicofile = 'telemac2d.dico'
+
             dicofile = default_dicofile
         super(Telemac2d, self).__init__("t2d", casfile, user_fortran,
                                         dicofile, lang, stdout,

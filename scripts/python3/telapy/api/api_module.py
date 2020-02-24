@@ -40,12 +40,43 @@ def get_file_format(key, cas):
         # and the word FORMAT (same word in french and english)
         if key in k and ('FORMAT ' in k or ' FORMAT' in k):
             return cas.values[k]
-        else:
-            i = i + 1
+        i = i + 1
     # By default if there is no format keyword the file is SERAFIN
 
     return 'SERAFIN'
 
+def get_dico(name):
+    """
+    Returns path to the dictionary associated with the short_name (t2d,sis...)
+    If HOMETEL is set the full path otherwise just the name
+
+    @parm name (str) Short name of the module
+
+    @returns (str) Path to the dictionary
+    """
+    if name == "t2d":
+        module = "telemac2d"
+    elif name == "t3d":
+        module = "telemac3d"
+    elif name == "waq":
+        module = "waqtel"
+    elif name == "sis":
+        module = "sisyphe"
+    elif name == "gaia":
+        module = "gaia"
+    else:
+        raise TelemacException("Unknow module short name: "+name)
+
+    hometel = os.getenv("HOMETEL")
+    if hometel is not None:
+        dico = os.path.join(os.getenv("HOMETEL"),
+                            "sources",
+                            module,
+                            module+".dico")
+    else:
+        dico = module+'.dico'
+
+    return dico
 
 class ApiModule():
     """The Generic Python class for TELEMAC-MASCARET APIs"""
@@ -58,9 +89,7 @@ class ApiModule():
                  dicofile,
                  lang, stdout,
                  comm, recompile,
-                 code=None, log_lvl='INFO',
-                 waqfile=None,
-                 waqdico=None):
+                 code=None, log_lvl='INFO'):
         """
         Constructor for apiModule
 
@@ -73,8 +102,6 @@ class ApiModule():
         @param comm MPI communicator
         @param recompile If true recompiling the API
         @param code For coupling
-        @param waqfile Name of the waqtel steering file
-        @param waqdico Path to the waqtel dictionary
         """
 
         self.name = name
@@ -197,8 +224,6 @@ class ApiModule():
         self.stdout = stdout
         self.casfile = casfile
         self.dicofile = dicofile
-        self.waqfile = waqfile
-        self.waqdico = waqdico
         if comm is not None:
             self.fcomm = comm.py2f()
             self.ncsize = comm.Get_size()
@@ -213,6 +238,28 @@ class ApiModule():
 
         # Parsing steering file
         self.cas = TelemacCas(self.casfile, self.dicofile)
+        # Looking for coupling steering files
+        # For gaia
+        try:
+            self.gaia_file = self.cas.get("GAIA STEERING FILE")
+        except TelemacException:
+            self.gaia_file = None
+        if self.gaia_file == '':
+            self.gaia_file = None
+        self.gaia_dico = get_dico("gaia")
+        if self.gaia_file is not None:
+            self.gaia_cas = TelemacCas(self.gaia_file, self.gaia_dico)
+
+        # For waqtel
+        try:
+            self.waqfile = self.cas.get("WAQTEL STEERING FILE", None)
+        except TelemacException:
+            self.waqfile = None
+        if self.waqfile == '':
+            self.waqfile = None
+        self.waqdico = get_dico("waq")
+        if self.waqfile is not None:
+            self.waq_cas = TelemacCas(self.waqfile, self.waqdico)
 
         # run_set_config
         self.logger.debug('%d: starting run_set_config', self.rank)
@@ -222,7 +269,25 @@ class ApiModule():
         # Running partitionning step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
-                self.partitionning_step()
+                self.logger.debug("starting partitionning for %s",
+                                  self.cas.file_name)
+                self.partitionning_step(self.cas)
+                self.logger.debug("ending partitionning for %s",
+                                  self.cas.file_name)
+                # Gaia partitioning
+                if self.gaia_file is not None:
+                    self.logger.debug("starting partitionning for %s",
+                                      self.gaia_file)
+                    self.partitionning_step(self.gaia_cas, code="GAI")
+                    self.logger.debug("ending partitionning for %s",
+                                      self.gaia_file)
+                # Waqtel partitioning
+                if self.waqfile is not None:
+                    self.logger.debug("starting partitionning for %s",
+                                      self.waqfile)
+                    self.partitionning_step(self.waq_cas, code="WAQ")
+                    self.logger.debug("ending partitionning for %s",
+                                      self.waqfile)
             self.comm.Barrier()
 
         # Array used for numbering in parallel
@@ -250,54 +315,58 @@ class ApiModule():
             raise SystemExit
         self._error = 0
 
-    def partitionning_step(self):
+    def partitionning_step(self, cas, code=None):
         """
-           Partition function
-           It will run partel for the files that needs to be split
-           and copy the others
+        Partition function
+        It will run partel for the files that needs to be split
+        and copy the others
 
+        @param cas (TelemacCas) Steering file for which to run partitionning
+        @param code (str) Code name for partel (T2D, SIS...)
         """
+        if code is None:
+            code = self.name.upper()
 
         # Get the name of the boundary conditions file
-        cli_file = self.cas.get('BOUNDARY CONDITIONS FILE')
+        cli_file = cas.get('BOUNDARY CONDITIONS FILE')
 
         # Check if we have some of the optionnals file for
 
         # Getting sections file if there is one
-        sec_file = self.cas.get('SECTIONS INPUT FILE', '')
+        sec_file = cas.get('SECTIONS INPUT FILE', '')
 
         # Getting zones file if there is one
-        zone_file = self.cas.get('ZONES FILE', '')
+        zone_file = cas.get('ZONES FILE', '')
 
         # Getting weirs data file if there is one and we have weirs type == 2
-        weirs_file = self.cas.get('WEIRS DATA FILE', '')
+        weirs_file = cas.get('WEIRS DATA FILE', '')
         if weirs_file != '':
-            type_s = self.cas.get('TYPE OF WEIRS')
+            type_s = cas.get('TYPE OF WEIRS')
             if type_s != 2:
                 weirs_file = ' '
 
         # Partionning the geometry file first
-        geo_file = self.cas.get('GEOMETRY FILE')
-        geo_fmt = get_file_format('GEOMETRY FILE', self.cas)
+        geo_file = cas.get('GEOMETRY FILE')
+        geo_fmt = get_file_format('GEOMETRY FILE', cas)
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         self._error = self.api_inter.run_partel(\
-                         self.my_id, geo_file, cli_file,
+                         code, geo_file, cli_file,
                          self.ncsize, 1, geo_fmt,
                          sec_file, zone_file, weirs_file)
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         # Loop on all input files
-        for key in self.cas.in_files:
-            ffile = self.cas.values[key]
+        for key in cas.in_files:
+            ffile = cas.values[key]
             if ffile != '':
-                submit = self.cas.in_files[key].split(';')
+                submit = cas.in_files[key].split(';')
                 if key == 'GEOMETRY FILE':
                     continue
                 elif submit[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, self.cas)
+                    file_fmt = get_file_format(key, cas)
                     self.logger.debug('%d: starting parres for %s',
                                       self.rank, ffile)
                     self._error = self.api_inter.run_parres(\
-                            self.my_id, geo_file, ffile,
+                            code, geo_file, ffile,
                             self.ncsize, geo_fmt, file_fmt)
                     self.logger.debug('%d: endding parres for %s',
                                       self.rank, ffile)
@@ -308,29 +377,35 @@ class ApiModule():
                                         ffile + '{0:05d}-{1:05d}'
                                         .format(self.ncsize-1, i))
 
-    def concatenation_step(self):
+    def concatenation_step(self, cas, code=None):
         """
-           Concatenate function
-           will run gretel for the file where it is necessary
+        Concatenate function
+        will run gretel for the file where it is necessary
+
+        @param cas (TelemacCas) Steering for which we run contatenation
+        @param code (str) Code name for gretel (T2D, SIS...)
         """
 
+        if code is None:
+            code = self.name.upper()
+
         # Get name of the geometry file
-        geo_file = self.cas.get('GEOMETRY FILE')
-        geo_fmt = get_file_format('GEOMETRY FILE', self.cas)
+        geo_file = cas.get('GEOMETRY FILE')
+        geo_fmt = get_file_format('GEOMETRY FILE', cas)
 
         # Get the name of the boundary conditions file
-        cli_file = self.cas.get('BOUNDARY CONDITIONS FILE')
+        cli_file = cas.get('BOUNDARY CONDITIONS FILE')
 
         # Get name of the geometry file
-        nplan = self.cas.get('NUMBER OF HORIZONTAL LEVELS', default=0)
+        nplan = cas.get('NUMBER OF HORIZONTAL LEVELS', default=0)
 
         # Loop on all output files
-        for key in self.cas.out_files:
-            ffile = self.cas.values[key]
+        for key in cas.out_files:
+            ffile = cas.values[key]
             if ffile != '':
-                submit = self.cas.out_files[key].split(';')
+                submit = cas.out_files[key].split(';')
                 if submit[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, self.cas)
+                    file_fmt = get_file_format(key, cas)
                     self.logger.debug('%d: starting gretel for %s',
                                       self.rank, ffile)
                     part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, 0)
@@ -342,7 +417,7 @@ class ApiModule():
                             "to run gretel manually")
                         continue
                     self._error = self.api_inter.run_gretel(\
-                            self.my_id, geo_file, geo_fmt,
+                            code, geo_file, geo_fmt,
                             cli_file, ffile, file_fmt,
                             self.ncsize, nplan)
                     self.logger.debug('%d: endding gretel for %s',
@@ -363,9 +438,23 @@ class ApiModule():
             self._error = self.run_read_case(self.my_id, self.code,
                                              self.casfile, self.dicofile,
                                              init)
-        elif self.name is "t3d" and self.waqfile is not None:
-            self._error = self.run_read_case(self.my_id, self.casfile,
-                                             self.dicofile, init, self.waqfile, self.waqdico)
+        elif self.name == "t3d":
+            waqfile = ' '*250 if self.waqfile is None else self.waqfile
+            waqdico = ' '*250 if self.waqdico is None else self.waqdico
+            gaia_file = ' '*250 if self.gaia_file is None else self.gaia_file
+            gaia_dico = ' '*250 if self.gaia_dico is None else self.gaia_dico
+            self._error = self.run_read_case(\
+                    self.my_id, self.casfile,
+                    self.dicofile, init,
+                    waqfile, waqdico,
+                    gaia_file, gaia_dico)
+        elif self.name == "t2d":
+            self._error = self.run_read_case(\
+                    self.my_id, self.casfile,
+                    self.dicofile, init,
+                    gaia_cas=self.gaia_file,
+                    gaia_dico=self.gaia_dico)
+
         else:
             self._error = self.run_read_case(self.my_id, self.casfile,
                                              self.dicofile, init)
@@ -789,7 +878,8 @@ class ApiModule():
                         % (str(values.shape), str((dim1, dim2))))
             tmp = values.reshape(dim1*dim2)
             if b"DOUBLE_BLOCK" in var_type:
-                self.api_set_double_array(self.my_id, varname, tmp, dim1*dim2, block_index=block_index+1)
+                self.api_set_double_array(self.my_id, varname, tmp, dim1*dim2,
+                                          block_index=block_index+1)
             elif b"DOUBLE" in var_type:
                 self.api_set_double_array(self.my_id, varname, tmp, dim1*dim2)
             else:
@@ -1024,7 +1114,25 @@ class ApiModule():
         # Running merging step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
-                self.concatenation_step()
+                self.logger.debug("starting concatenation for %s",
+                                  self.casfile)
+                self.concatenation_step(self.cas)
+                self.logger.debug("ending concatenation for %s",
+                                  self.casfile)
+                # Gaia concatenation
+                if self.gaia_file is not None:
+                    self.logger.debug("starting concatenation for %s",
+                                      self.gaia_file)
+                    self.concatenation_step(self.gaia_cas, code="GAI")
+                    self.logger.debug("ending concatenation for %s",
+                                      self.gaia_cas)
+                # Waqtel concatenation
+                if self.waqfile is not None:
+                    self.logger.debug("starting concatenation for %s",
+                                      self.waqfile)
+                    self.concatenation_step(self.waq_cas, code="WAQ")
+                    self.logger.debug("ending concatenation for %s",
+                                      self.waqfile)
             self.comm.Barrier()
 
     def generate_var_info(self):

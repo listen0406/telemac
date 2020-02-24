@@ -24,9 +24,11 @@
         CHARACTER(LEN=PATH_LEN) :: RES_FILE_T2D, RES_FILE_SIS
         CHARACTER(LEN=PATH_LEN) :: CAS_FILE_T2D, DICO_FILE_T2D
         CHARACTER(LEN=PATH_LEN) :: CAS_FILE_SIS, DICO_FILE_SIS
+        CHARACTER(LEN=PATH_LEN) :: dummy
         CHARACTER(LEN=SIS_VAR_LEN) :: VARNAME
         INTEGER LU,LNG,NPLAN,PARALLEL,REFFILE,PREFILE
         INTEGER RANK,NCSIZE,PMETHOD,VAR_SIZE,COMM
+        dummy = ' '
         COMM = 0
 
 !     OUTPUT FOR WRITING
@@ -133,7 +135,7 @@
         CALL RUN_SET_CONFIG_T2D(ID_T2D,LU,LNG,COMM,IERR)
 
         CALL RUN_READ_CASE_T2D(ID_T2D,CAS_FILE_T2D,DICO_FILE_T2D,
-     &                         .TRUE.,IERR)
+     &                         .TRUE.,IERR,dummy,dummy)
 
         ! Changing the name of the result file
         VARNAME = 'MODEL.RESULTFILE'

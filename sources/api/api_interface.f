@@ -26,7 +26,7 @@
       USE API_INSTANCE_WAC
       USE API_RUN_WAC
       USE API_COUPLING
-      USE DECLARATIONS_PARTEL
+      USE DECLARATIONS_PARTEL, PAR_CODE => CODE
       USE BIEF_DEF,ONLY:EX_NCSIZE=>NCSIZE
       USE DECLARATIONS_SPECIAL, ONLY: STD_OUTPUT, LU
 
@@ -52,11 +52,11 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_PARTEL(ID,NAMEINP, NAMECLI, NPARTS, PMETHOD,
+      SUBROUTINE RUN_PARTEL(CODE,NAMEINP, NAMECLI, NPARTS, PMETHOD,
      &  FFORMAT,NAMESEC, NAMEZFI,NAMESEU, IERR)
 !
 !
-        INTEGER,            INTENT(IN) :: ID
+        CHARACTER(LEN=3),   INTENT(IN) :: CODE
         INTEGER,            INTENT(OUT):: IERR
         CHARACTER(LEN=250), INTENT(IN) :: NAMEINP
         CHARACTER(LEN=250), INTENT(IN) :: NAMECLI
@@ -70,6 +70,7 @@
         INTEGER :: TMP_LU
 !
         IERR = 0
+        PAR_CODE = CODE
         ! PARTEL might change lu value
         TMP_LU = LU
         ! If ask for writing in a log file
@@ -104,10 +105,10 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_PARRES(ID,NAMEGEO, NAMEINP, NPARTS, GEOFORMAT,
+      SUBROUTINE RUN_PARRES(CODE,NAMEGEO, NAMEINP, NPARTS, GEOFORMAT,
      &     INPFORMAT,IERR)
 !
-        INTEGER,            INTENT(IN) :: ID
+        CHARACTER(LEN=3),   INTENT(IN) :: CODE
         INTEGER,            INTENT(OUT):: IERR
         CHARACTER(LEN=250), INTENT(IN) :: NAMEGEO
         CHARACTER(LEN=250), INTENT(IN) :: NAMEINP
@@ -118,6 +119,7 @@
         INTEGER :: TMP_LU
 !
         IERR = 0
+        PAR_CODE = CODE
         TMP_LU = LU
         IF(.NOT. STD_OUTPUT) THEN
           CALL GET_FREE_ID(LU)
@@ -148,10 +150,10 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_GRETEL(ID,GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,
+      SUBROUTINE RUN_GRETEL(CODE,GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,
      &     NPLAN_RES)
 !
-        INTEGER,           INTENT(IN) :: ID
+        CHARACTER(LEN=3),  INTENT(IN) :: CODE
         CHARACTER(LEN=250), INTENT(IN) :: GEO
         CHARACTER(LEN=250), INTENT(IN) :: RES
         CHARACTER(LEN=250), INTENT(IN) :: BND
@@ -210,7 +212,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'T2D'
         CALL CREATE_INSTANCE_T2D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -270,14 +271,19 @@
       !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
+      !PARAM GAIA_CAS_FILE   [IN]    PATH TO THE GAIA CASE FILE
+      !PARAM GAIA_DICO_FILE  [IN]    PATH TO THE GAIA DICTIONARY FILE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_T2D(ID,CAS_FILE, DICO_FILE, INIT,IERR)
+      SUBROUTINE RUN_READ_CASE_T2D(ID,CAS_FILE, DICO_FILE,INIT,IERR,
+     &                             GAIA_CAS,GAIA_DICO)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
           LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO
 !
         INTEGER :: EXEC_POS
 !
@@ -293,7 +299,9 @@
         INSTANCE_LIST_T2D(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
         CALL RUN_READ_CASE_T2D_D(INSTANCE_LIST_T2D(ID),CAS_FILE,
-     &                           DICO_FILE, INIT, IERR)
+     &                           DICO_FILE, INIT, IERR,
+     &                           GAIA_CAS,
+     &                           GAIA_DICO)
 !
       END SUBROUTINE RUN_READ_CASE_T2D
 !
@@ -1261,7 +1269,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'T3D'
         CALL CREATE_INSTANCE_T3D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -1298,15 +1305,18 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_T3D(ID,CAS_FILE, DICO_FILE, INIT, IERR,
-     &                            WAQ_CAS_FILE, WAQ_DICO_FILE)
+     &                            WAQ_CAS_FILE, WAQ_DICO_FILE,
+     &                            GAIA_CAS_FILE, GAIA_DICO_FILE)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
           LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
-          CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_CAS_FILE
-          CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_DICO_FILE
+          CHARACTER(LEN=250), INTENT(IN) :: WAQ_CAS_FILE
+          CHARACTER(LEN=250), INTENT(IN) :: WAQ_DICO_FILE
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS_FILE
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO_FILE
 !
         INTEGER :: EXEC_POS
 !
@@ -1321,14 +1331,10 @@
 !
         INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
-        IF(PRESENT(WAQ_CAS_FILE).AND.PRESENT(WAQ_DICO_FILE))THEN
-          CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
-     &                             DICO_FILE, INIT, IERR, WAQ_CAS_FILE,
-     &                             WAQ_DICO_FILE)
-        ELSE
-          CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
-     &                             DICO_FILE, INIT, IERR)
-        END IF
+        CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
+     &                           DICO_FILE, INIT, IERR,
+     &                           WAQ_CAS_FILE, WAQ_DICO_FILE,
+     &                           GAIA_CAS_FILE, GAIA_DICO_FILE)
 !
       END SUBROUTINE RUN_READ_CASE_T3D
 !
@@ -2212,7 +2218,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'SIS'
         CALL CREATE_INSTANCE_SIS(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -3232,7 +3237,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'ART'
         CALL CREATE_INSTANCE_ART(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -4171,7 +4175,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'WAC'
         CALL CREATE_INSTANCE_WAC(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
