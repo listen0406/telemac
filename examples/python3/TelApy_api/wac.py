@@ -30,9 +30,9 @@ def main(recompile=True):
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'tomawac', 'dean'))
+    chdir(path.join(root, 'examples', 'tomawac', 'bottom_friction'))
 
-    study = Tomawac('tom_dean.cas', user_fortran='user_fortran',
+    study = Tomawac('tom_friction.cas',
                     comm=comm, stdout=0, recompile=recompile)
     study.set_case()
     # Initalization

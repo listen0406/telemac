@@ -29,11 +29,11 @@ def main(recompile=True):
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'gaia', 'bosse-t3d'))
+    chdir(path.join(root, 'examples', 'gaia', 'hippodrome-t3d'))
 
     # Creation of the instance Telemac3d
-    study = Telemac3d('t3d_bosse-t3d.cas', user_fortran='user_fortran',
-                      comm=comm, stdout=6)
+    study = Telemac3d('t3d_4NCObs.cas', user_fortran='user_fortran',
+                      comm=comm, stdout=0)
     study.set_case()
     # Initalization
     study.init_state_default()

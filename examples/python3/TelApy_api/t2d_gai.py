@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Example of a telapy telemac3d-waqtel run (test case heat_exchange)
+Example of a telapy telemac2d run (test case gouttedo)
 """
 import sys
 from os import path, chdir, environ, getcwd
@@ -10,11 +10,11 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'wrap_api', 'lib', 'api.pyf'))):
     print("  -> telapy not available doing nothing")
     sys.exit(0)
-from telapy.api.t3d import Telemac3d
+
+from telapy.api.t2d import Telemac2d
 from mpi4py import MPI
 import numpy as np
 
-# Creation of the instance Telemac3d
 def main(recompile=True):
     """
     Main function of script
@@ -29,16 +29,13 @@ def main(recompile=True):
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'waqtel', 'heat_exchange'))
+    chdir(path.join(root, 'examples', 'gaia', 'hippodrome-t2d'))
 
-    study = Telemac3d('t3d_heat_exchange_rain_wind.cas',
-                      user_fortran='user_fortran',
-                      stdout=6,
-                      comm=comm, recompile=recompile)
-
+    # Creation of the instance Telemac3d
+    study = Telemac2d('t2d_4NCOb.cas', user_fortran='user_fortran',
+                      comm=comm, stdout=0)
     study.set_case()
     # Initalization
-
     study.init_state_default()
     # Run all time steps
     ntimesteps = study.get("MODEL.NTIMESTEPS")
@@ -61,7 +58,6 @@ def main(recompile=True):
     # Instance delete
     del study
     chdir(pwd)
-
     return tmp2
 
 if __name__ == "__main__":
