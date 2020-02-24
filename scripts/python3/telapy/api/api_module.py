@@ -142,7 +142,7 @@ class ApiModule():
                 cfg = CFGS.configs[CFGS.cfgname]
                 # compile user fortran
                 if self.rank == 0:
-                    self.logger.debug('%d: starting compilation', self.rank)
+                    self.logger.debug('%d: starting compilation: %s', self.rank, user_fortran)
                     incs_flags = get_api_incs_flags()
                     ld_flags = get_api_ld_flags(False)
                     compile_princi_lib(user_fortran,
@@ -1133,7 +1133,26 @@ class ApiModule():
                     self.concatenation_step(self.waq_cas, code="WAQ")
                     self.logger.debug("ending concatenation for %s",
                                       self.waqfile)
+                # This will remove all partionned files
+                self.cleanup()
             self.comm.Barrier()
+
+    def cleanup(self):
+        """
+        Remove temporary files created when running in parallel
+        """
+        import re
+        # We only have temporary files in parallel
+        if self.ncsize <= 1:
+            return
+
+        # Removing all files finishin by a 0000x-0000y pattern
+        self.logger.debug('Clean up of temporary files')
+        prog = re.compile('.*[0-9]{5}-[0-9]{5}$')
+        for ffile in os.listdir('.'):
+            if prog.match(ffile):
+                self.logger.debug(' ~> Removing: %s', ffile)
+                os.remove(ffile)
 
     def generate_var_info(self):
         """
