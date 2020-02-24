@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+TELEMAC3D: COUPLING WITH changing default from 'NOTHING' to ''
+
 TELEMAC 3D: Fix missing PARCOM (volumetric explicit source terms) if LIPS advection
 scheme is used.
 
