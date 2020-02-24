@@ -3441,20 +3441,27 @@
 !  VARIABLE ACCESS FUNCTIONS
 !
       SUBROUTINE GET_DOUBLE_ARRAY_ART
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,          INTENT(IN) :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_ART(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL GET_DOUBLE_ARRAY_ART_D(
-     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
+        IF(PRESENT(BLOCK_INDEX)) THEN
+          CALL GET_DOUBLE_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX=BLOCK_INDEX)
+        ELSE
+          CALL GET_DOUBLE_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ENDIF
 !
       END SUBROUTINE GET_DOUBLE_ARRAY_ART
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -3475,20 +3482,27 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_ART
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,          INTENT(IN) :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_ART(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL SET_DOUBLE_ARRAY_ART_D(
-     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
+        IF(PRESENT(BLOCK_INDEX)) THEN
+          CALL SET_DOUBLE_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX=BLOCK_INDEX)
+        ELSE
+          CALL SET_DOUBLE_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ENDIF
 !
       END SUBROUTINE SET_DOUBLE_ARRAY_ART
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -4379,20 +4393,27 @@
 !  VARIABLE ACCESS FUNCTIONS
 !
       SUBROUTINE GET_DOUBLE_ARRAY_WAC
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,          INTENT(IN) :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_WAC(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL GET_DOUBLE_ARRAY_WAC_D(
-     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
+        IF(PRESENT(BLOCK_INDEX)) THEN
+          CALL GET_DOUBLE_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX=BLOCK_INDEX)
+        ELSE
+          CALL GET_DOUBLE_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ENDIF
 !
       END SUBROUTINE GET_DOUBLE_ARRAY_WAC
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -4413,20 +4434,27 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_WAC
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
+     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
         DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
         INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,          INTENT(IN) :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE_WAC(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
-        CALL SET_DOUBLE_ARRAY_WAC_D(
-     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
+        IF(PRESENT(BLOCK_INDEX)) THEN
+          CALL SET_DOUBLE_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX=BLOCK_INDEX)
+        ELSE
+          CALL SET_DOUBLE_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ENDIF
 !
       END SUBROUTINE SET_DOUBLE_ARRAY_WAC
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
