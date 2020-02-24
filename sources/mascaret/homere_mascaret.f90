@@ -2171,7 +2171,7 @@ end if
       ! PU2016 : Affichage temps courant
       ! write (*,"(a,f15.5,a)") " TEMPS COURANT : ",Temps,CR
       ! write (*,'(a,F15.5,a$)') ' TEMPS COURANT : ',Temps,CR ! le dernier a jour
-      write (*,'(a,F15.5,a)') ' TEMPS COURANT : ',Temps,CR ! le dernier a jour
+      ! write (*,'(a,F15.5,a)') ' TEMPS COURANT : ',Temps,CR ! le dernier a jour
 
       select case( Noyau )
 
