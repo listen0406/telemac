@@ -75,8 +75,6 @@
    void export_uservar_xml_(int *Erreur, int *Identifiant, int *uniteLogique, char *nomUserVar, char *typeVar, char *descVar, char *valeurVar);
    void fermeture_balise_xml_(int *Erreur, int *Identifiant, int *uniteLogique, char *balise);
 
- //Signatures des fonction utilitaires de conversion de chaine Fortran---C
-   void converChaineFversC(char fortran[], int tailleFortran, char **chaineC);
 
    //.................................................................................................................................
    // Initialise les ressources associees a une instance de Mascaret (Modele et Etat)
@@ -178,11 +176,16 @@
    int C_GET_ERREUR_MASCARET(int Identifiant, char **Message)
    {
       char messageFortran[256];
+      char *chaineC;
       int erreurFortran;
 
       get_erreur_mascaret_(&erreurFortran, &Identifiant, messageFortran);
 
-      converChaineFversC(messageFortran, 256, Message);
+      chaineC = (char*)malloc( 256 * sizeof( char ) );
+      memcpy(chaineC, messageFortran, 256 * sizeof(char));
+      memset(&chaineC[256-1], '\0', 1);
+      *Message = chaineC;
+      
 
       return erreurFortran;
    }
@@ -378,10 +381,14 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
   {
      int erreurFortran;
      char messageFortran[30];
+     char *chaineC;
 
      get_nom_condition_limite_mascaret_(&erreurFortran, &Identifiant, &NumCL, messageFortran, NumLoi);
 
-     converChaineFversC(messageFortran, 30, NomCL);
+     chaineC = (char*)malloc( 30 * sizeof( char ) );
+     memcpy(chaineC, messageFortran, 30 * sizeof(char));
+     memset(&chaineC[30-1], '\0', 1);
+     *NomCL = chaineC;
 
      return erreurFortran;
   }
@@ -446,6 +453,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      int i,j;
      char *tabNomFortran;
      char *tabDescFortran;
+     char *chaineC1, *chaineC2;
      char tmpVarFortran[40];
      char tmpDescFortran[110];
 
@@ -457,7 +465,6 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      *TabNom  = (char**)malloc(NbVarMascaret* sizeof( char *) );
      *TabDesc = (char**)malloc(NbVarMascaret* sizeof( char *) );
 
-
      get_desc_var_mascaret_(&erreurFortran, &Identifiant, tabNomFortran, tabDescFortran, &NbVarMascaret);
 
      for (i=0 ; i < NbVarMascaret ; i++)
@@ -466,13 +473,19 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
          {
              tmpVarFortran[j] = tabNomFortran[(40*i)+j];         
          }   
-         converChaineFversC(tmpVarFortran, 40, &(*TabNom)[i]);
+         chaineC1 = (char*)malloc( 40 * sizeof( char ) );
+         memcpy(chaineC1, tmpVarFortran, 40 * sizeof(char));
+         memset(chaineC1+40-1, '\0', 1);
+         (*TabNom)[i] = chaineC1;
 
          for (j=0 ; j < 110 ; j++)
          {
              tmpDescFortran[j] = tabDescFortran[(110*i)+j];
          }
-         converChaineFversC(tmpDescFortran, 110, &(*TabDesc)[i]);
+         chaineC2 = (char*)malloc( 110 * sizeof( char ) );
+         memcpy(chaineC2, tmpDescFortran, 110 * sizeof(char));
+         memset(chaineC2+110-1, '\0', 1);
+         (*TabDesc)[i] = chaineC2;
      }
 
      free(tabNomFortran);
@@ -503,6 +516,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      int erreurFortran, taille;
      char nomVarFortran[40];
      char typeVarFortran[10], categorieFortran[10];
+     char *chaineC1, *chaineC2;
 
      taille = strlen(NomVar);
      strcpy(nomVarFortran, NomVar);
@@ -510,8 +524,14 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
 
      get_type_var_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, typeVarFortran, categorieFortran, Modifiable, dimVar);
 
-     converChaineFversC(typeVarFortran, 10, TypeVar);
-     converChaineFversC(categorieFortran, 10, Categorie);
+     chaineC1 = (char*)malloc( 10 * sizeof( char ) );
+     memcpy(chaineC1, typeVarFortran, 10 * sizeof(char));
+     memset(&chaineC1[10-1], '\0', 1);
+     *TypeVar = chaineC1;
+     chaineC2 = (char*)malloc( 10 * sizeof( char ) );
+     memcpy(chaineC2, categorieFortran, 10 * sizeof(char));
+     memset(&chaineC2[10-1], '\0', 1);
+     *Categorie = chaineC2;
 
      return erreurFortran;
   }
@@ -656,6 +676,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      int erreurFortran, taille;
      char nomVarFortran[40];
      char valeurFortran[256];
+     char *chaineC;
 
      taille = strlen(NomVar);
      strcpy(nomVarFortran, NomVar);
@@ -663,7 +684,10 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
 
      get_string_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeurFortran);
 
-     converChaineFversC(valeurFortran, 256, valeur);
+     chaineC = (char*)malloc( 256 * sizeof( char ) );
+     memcpy(chaineC, valeurFortran, 256 * sizeof(char));
+     memset(&chaineC[256-1], '\0', 1);
+     *valeur = chaineC;
 
      return erreurFortran;
   }
@@ -975,49 +999,5 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
       
       fermeture_balise_xml_(&erreurFortran, &Identifiant, &uniteLogique, baliseFortran);
       return erreurFortran;
-  }
-
-/*************************************************************************************************************************************
- *
- *  2 fonctions internes pour convertir les chaines C en chaines Fortran et inversement
- *
- *************************************************************************************************************************************/
-
-   //----------------------------------------------------------------------------------------------------------------------------------
-   // Conversion d'une chaine Fortran en chaine C
-   // Arguments en entree :
-   //        fortran       : la chaine fortran represente en interne par un tableau de caracteres avec des espaces a droites
-   //        tailleFortran : taille du tableau 'fortran'
-   // Argument en sortie :
-   //        chaineC       : la chaine de caracteres convertie avec un '\0' a la fin de la chaine
-   //-----------------------------------------------------------------------------------------------------------------------------------
-  void converChaineFversC(char fortran[], int tailleFortran, char **chaine)
-  {
-     int iFortran;
-     int iChaineC;
-     int tailleChaine;
-     char *chaineC;
-
-     // Reperer le 1er caractere qui ne soit pas un espace a partir de la fin du tableau
-     tailleChaine = 0;
-     for(iFortran=(tailleFortran -1) ; iFortran >= 0 ; iFortran--)
-     {
-       if (fortran[iFortran]!= ' ')
-       {
-          tailleChaine = iFortran +1;
-          break;
-       }
-     }
-     chaineC = (char*)malloc( (tailleChaine+1) * sizeof( char ) );
-
-     chaineC[tailleChaine]='\0';
-     for(iChaineC=0 ; iChaineC< tailleChaine ; iChaineC++)
-     {
-       chaineC[iChaineC] = fortran[iChaineC];
-     }
-
-     *chaine = chaineC;
-     
-     return;
   }
 

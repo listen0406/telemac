@@ -44,8 +44,10 @@ def main():
     masc.init_tracer_state()
 
     # Set state from a vector
-    # nb_sect, _, _ = masc.get_var_size('Model.X')
-    # nb_trac = masc.get('Model.Tracer.Number')
+    nb_sect, _, _ = masc.get_var_size('Model.X')
+    print(nb_sect)
+    nb_trac = masc.get('Model.Tracer.Number')
+    print(nb_trac)
     # Conc = np.zeros((nb_sect,nb_trac),dtype=np.float64)
     # Conc[:,:] = 0.0
     # masc.init_tracer(Conc)
