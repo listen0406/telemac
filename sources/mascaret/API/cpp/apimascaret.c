@@ -77,7 +77,6 @@
 
  //Signatures des fonction utilitaires de conversion de chaine Fortran---C
    void converChaineFversC(char fortran[], int tailleFortran, char **chaineC);
-   void converChaineCversF(char *chaineC, int malloc, char *fortran, int tailleFortran);
 
    //.................................................................................................................................
    // Initialise les ressources associees a une instance de Mascaret (Modele et Etat)
@@ -203,20 +202,24 @@
   int C_IMPORT_MODELE_MASCARET(int Identifiant, char *TabNomFichier[], char *TypeNomFichier[], int Taille, int Impression)
   {
      int erreurFortran;
-     int i;
+     int i, strsize;
      char *tabNomFichierFortran;
      char *typeNomFichierFortran;
 
      tabNomFichierFortran = (char*)malloc( (Taille*255) * sizeof( char ) );
      for(i=0; i<Taille; i++)
      {
-        converChaineCversF(TabNomFichier[i], 0, &tabNomFichierFortran[i*255], 255);
+        strsize = strlen(TabNomFichier[i]);
+        strcpy(&tabNomFichierFortran[i*255], TabNomFichier[i]);
+        memset(&tabNomFichierFortran[i*255]+strsize, ' ', 255-strsize);
      }
 
      typeNomFichierFortran = (char*)malloc( (Taille*40) * sizeof( char ) );
      for(i=0; i<Taille; i++)
      {
-        converChaineCversF(TypeNomFichier[i], 0, &typeNomFichierFortran[i*40], 40);
+        strsize = strlen(TypeNomFichier[i]);
+        strcpy(&typeNomFichierFortran[i*40], TypeNomFichier[i]);
+        memset(&typeNomFichierFortran[i*40]+strsize, ' ', 40-strsize);
      }
 
      import_modele_mascaret_(&erreurFortran, &Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, &Impression);
@@ -234,10 +237,12 @@
    // .................................................................................................................................
   int C_INIT_ETAT_MASCARET(int Identifiant, char *NomFichier, int Impression)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomFichierFortran[255];
 
-     converChaineCversF(NomFichier, 0, nomFichierFortran, 255);
+     taille = strlen(NomFichier);
+     strcpy(nomFichierFortran, NomFichier);
+     memset(nomFichierFortran + taille, ' ', 255 - taille);
 
      init_etat_mascaret_(&erreurFortran, &Identifiant, nomFichierFortran, &Impression);
      return erreurFortran;
@@ -495,11 +500,13 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    // .................................................................................................................................
    int C_GET_TYPE_VAR_MASCARET(int Identifiant, char *NomVar, char **TypeVar, char **Categorie, int *Modifiable, int *dimVar)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
      char typeVarFortran[10], categorieFortran[10];
 
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
 
      get_type_var_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, typeVarFortran, categorieFortran, Modifiable, dimVar);
 
@@ -523,11 +530,13 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    // .................................................................................................................................
   int C_GET_TAILLE_VAR_MASCARET(int Identifiant, char *NomVar, int index1, int *taille1, int *taille2, int *taille3)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
 
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
-
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
+     
      get_taille_var_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, taille1, taille2, taille3);
 
      return erreurFortran;
@@ -547,11 +556,13 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    int C_SET_TAILLE_VAR_MASCARET(int Identifiant, char *NomVar, int index1,
           int taille1, int taille2, int taille3) 
    {
-       int erreurFortran;
+       int erreurFortran, taille;
        char nomVarFortran[40];
 
-       converChaineCversF(NomVar, 0, nomVarFortran, 40);
-
+       taille = strlen(NomVar);
+       strcpy(nomVarFortran, NomVar);
+       memset(nomVarFortran + taille, ' ', 40 - taille);
+       
        set_taille_var_mascaret_(&erreurFortran, &Identifiant, nomVarFortran,
              &index1, &taille1, &taille2, &taille3);
 
@@ -574,10 +585,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        valeur      : valeur de la variable pour les indexes specifies
   int C_GET_DOUBLE_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, double *valeur)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
 
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
 
      get_double_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeur);
 
@@ -594,10 +607,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        valeur      : valeur de la variable pour les indexes specifies
   int C_GET_INT_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int *valeur)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
 
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
 
      get_int_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeur);
 
@@ -615,10 +630,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        valeur      : valeur de la variable pour les indexes specifies
   int C_GET_BOOL_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int *valeur, int *trueref)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
 
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
 
      get_bool_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeur, trueref);
 
@@ -636,12 +653,13 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        valeur      : valeur de la variable pour les indexes specifies
   int C_GET_STRING_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, char **valeur)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
      char valeurFortran[256];
 
-
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
 
      get_string_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeurFortran);
 
@@ -667,10 +685,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        valeur      : nouvelle valeur de la variable pour les indexes specifies
   int C_SET_DOUBLE_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, double valeur)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
 
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
 
      set_double_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, &valeur);
 
@@ -687,10 +707,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        valeur      : nouvelle valeur de la variable pour les indexes specifies
   int C_SET_INT_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int valeur)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
 
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
 
      set_int_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, &valeur);
 
@@ -707,10 +729,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        valeur      : nouvelle valeur de la variable pour les indexes specifies
   int C_SET_BOOL_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int valeur)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
 
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
 
      set_bool_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, &valeur);
 
@@ -727,12 +751,17 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        valeur      : nouvelle valeur de la variable pour les indexes specifies
   int C_SET_STRING_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, char *valeur)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
      char valeurFortran[256];
 
-     converChaineCversF(NomVar, 0, nomVarFortran, 40);
-     converChaineCversF(valeur, 0, valeurFortran, 256);
+     taille = strlen(NomVar);
+     strcpy(nomVarFortran, NomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
+
+     taille = strlen(valeur);
+     strcpy(valeurFortran, valeur);
+     memset(valeurFortran + taille, ' ', 256 - taille);
 
      set_string_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeurFortran);
 
@@ -772,10 +801,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //.................................................................................................................................
    int C_IMPORT_XML(int Identifiant, char *NomFichier, int importModele)
    {
-      int erreurFortran;
+      int erreurFortran, taille;
       char nomFichierFortran[255];
 
-      converChaineCversF(NomFichier, 0, nomFichierFortran, 255);
+      taille = strlen(NomFichier);
+      strcpy(nomFichierFortran, NomFichier);
+      memset(nomFichierFortran + taille, ' ', 255 - taille);
 
       import_xml_(&erreurFortran, &Identifiant, nomFichierFortran, &importModele);
 
@@ -792,10 +823,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //.................................................................................................................................
    int C_EXPORT_XML(int Identifiant, char *NomFichier, int AvecDesc, int exportModele)
    {
-      int erreurFortran;
+      int erreurFortran, taille;
       char nomFichierFortran[255];
 
-      converChaineCversF(NomFichier, 0, nomFichierFortran, 255);
+      taille = strlen(NomFichier);
+      strcpy(nomFichierFortran, NomFichier);
+      memset(nomFichierFortran + taille, ' ', 255 - taille);
 
       export_xml_(&erreurFortran, &Identifiant, nomFichierFortran, &AvecDesc, &exportModele);
 
@@ -812,10 +845,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //.................................................................................................................................
    int C_EXPORT_XML_SAINT_VENANT(int Identifiant, char *NomFichier)
    {
-      int erreurFortran;
+      int erreurFortran, taille;
       char nomFichierFortran[255];
 
-      converChaineCversF(NomFichier, 0, nomFichierFortran, 255);
+      taille = strlen(NomFichier);
+      strcpy(nomFichierFortran, NomFichier);
+      memset(nomFichierFortran + taille, ' ', 255 - taille);
 
       export_xml_saint_venant_(&erreurFortran, &Identifiant, nomFichierFortran);
 
@@ -834,12 +869,18 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //-------------------------------------------------------------------------------
   int C_OUVERTURE_BALISE_XML(int Identifiant, char *NomFichier, int uniteLogique, char *balise)
   {
-      int erreurFortran;
+      int erreurFortran, taille;
       char nomFichierFortran[255];
       char baliseFortran[255];
 
-      converChaineCversF(NomFichier, 0, nomFichierFortran, 255);
-      converChaineCversF(balise, 0, baliseFortran, 255);
+      taille = strlen(NomFichier);
+      strcpy(nomFichierFortran, NomFichier);
+      memset(nomFichierFortran + taille, ' ', 255 - taille);
+
+      taille = strlen(balise);
+      strcpy(baliseFortran, balise);
+      memset(baliseFortran + taille, ' ', 255 - taille);
+
       ouverture_balise_xml_(&erreurFortran, &Identifiant, nomFichierFortran, &uniteLogique, baliseFortran);
 
       return erreurFortran;
@@ -858,10 +899,13 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //-----------------------------------------------------------------------------------
   int C_EXPORT_VAR_XML(int Identifiant, int uniteLogique, char *nomVar, int avecDesc)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
 
-     converChaineCversF(nomVar, 0, nomVarFortran, 40);
+     taille = strlen(nomVar);
+     strcpy(nomVarFortran, nomVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
+     
      export_var_xml_(&erreurFortran, &Identifiant, &uniteLogique, nomVarFortran, &avecDesc);
 
      return erreurFortran;
@@ -884,16 +928,28 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //-----------------------------------------------------------------------------------
   int C_EXPORT_USERVAR_XML(int Identifiant, int uniteLogique, char *nomUserVar, char *typeVar, char *descVar, char *valeurVar)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char nomVarFortran[40];
      char typeVarFortran[20];
      char descVarFortran[110];
      char valeurVarFortran[20];
 
-     converChaineCversF(nomUserVar, 0, nomVarFortran, 40);
-     converChaineCversF(typeVar, 0, typeVarFortran, 20);
-     converChaineCversF(descVar, 0, descVarFortran, 110);
-     converChaineCversF(valeurVar, 0, valeurVarFortran, 20);
+     taille = strlen(nomUserVar);
+     strcpy(nomVarFortran, nomUserVar);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
+
+     taille = strlen(typeVar);
+     strcpy(typeVarFortran, typeVar);
+     memset(typeVarFortran + taille, ' ', 20 - taille);
+
+     taille = strlen(descVar);
+     strcpy(descVarFortran, descVar);
+     memset(descVarFortran + taille, ' ', 110 - taille);
+
+     taille = strlen(valeurVar);
+     strcpy(valeurVarFortran, valeurVar);
+     memset(valeurVarFortran + taille, ' ', 20 - taille);
+     
      export_uservar_xml_(&erreurFortran, &Identifiant, &uniteLogique, nomVarFortran, typeVarFortran, descVarFortran, valeurVarFortran);
 
      return erreurFortran;
@@ -910,10 +966,13 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //-----------------------------------------------------------------------------------
   int C_FERMETURE_BALISE_XML(int Identifiant, int uniteLogique, char *balise)
   {
-      int erreurFortran;
+      int erreurFortran, taille;
       char baliseFortran[255];
 
-      converChaineCversF(balise, 0, baliseFortran, 255);
+      taille = strlen(balise);
+      strcpy(baliseFortran, balise);
+      memset(baliseFortran + taille, ' ', 255 - taille);
+      
       fermeture_balise_xml_(&erreurFortran, &Identifiant, &uniteLogique, baliseFortran);
       return erreurFortran;
   }
@@ -962,44 +1021,3 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      return;
   }
 
-   //----------------------------------------------------------------------------------------------------------------------------------
-   // Conversion d'une chaine C en chaine Fortran
-   // Integre l'allocation du tableau de char Fortran si malloc vaut 1
-   // Arguments en entree :
-   //        chaineC       : la chaine de caracteres convertie avec un '\0' a la fin de la chaine
-   //        malloc        : si vaut 1, alloue le tableau fortran
-   // Argument en sortie :
-   //        fortran       : la chaine fortran represente en interne par un tableau de caracteres avec des espaces a droites
-   //        tailleFortran : taille du tableau 'fortran'
-   //-----------------------------------------------------------------------------------------------------------------------------------
-  void converChaineCversF(char *chaineC, int malloc, char *fortran, int tailleFortran)
-  {
-     int iFortran;
-     int iChaineC;
-     int tailleChaineC;
-     int tailleCopie;
-
-     // determination de la longueur de la chaine C
-     tailleChaineC = strlen(chaineC);
-
-     // tailleCopie = Min(tailleChaine,tailleFortran)
-     tailleCopie = tailleChaineC;
-     if (tailleFortran < tailleChaineC)
-     {
-       tailleCopie = tailleFortran;
-     }
-
-     // Copie de la chaine C dans la chaine Fortran caractere par caractere
-     for(iChaineC=0 ; iChaineC < tailleCopie ; iChaineC++)
-     {
-       fortran[iChaineC] = chaineC[iChaineC];
-     }
-
-     // Complete la chaine Fortran par des espaces (si necessaire)
-     for(iFortran=tailleCopie ; iFortran< tailleFortran ; iFortran++)
-     {
-       fortran[iFortran] = ' ';
-     }
-
-     return;
-  }
