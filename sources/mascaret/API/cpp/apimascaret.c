@@ -35,45 +35,45 @@
  // Signatures des subroutines fortrans utilisees
  // Elles peuvent dependre legerement du compilateur utilise
  // Dans le cas de gfortran : le nom est en minuscule et un underscore a la fin du nom.
-   void create_mascaret_(int *Erreur, int *Identifiant);
-   void delete_mascaret_(int *Erreur, int *Identifiant);
-   void save_etat_mascaret_(int *Erreur, int *Identifiant, int *IdentifiantEtat);
-   void set_etat_mascaret_(int *Erreur, int *Identifiant, int *IdentifiantEtat, int *AndDelete);
-   void free_all_save_etat_mascaret_(int *Erreur, int *Identifiant);
-   void free_save_etat_mascaret_(int *Erreur, int *IdentifiantEtat);
-   void get_erreur_mascaret_(int *Erreur, int *Identifiant, char *Message);
-   void import_modele_mascaret_(int *Erreur, int *Identifiant, char TabNomFichier[], char TypeNomFichier[], int *Taille, int *Impression);
-   void init_etat_mascaret_(int *Erreur, int *Identifiant, char *NomFichier, int *Impression);
-   void init_ligne_mascaret_(int *Erreur, int *Identifiant, double Q[], double Z[], int *Taille);
-   void init_ligne_tracer_(int *Erreur, int *Identifiant, double C[], int *Taille, int *Nbtrac, int *Impression);
-   void init_etat_tracer_(int *Erreur, int *Identifiant, int *Impression);
-   void get_ligne_(int *Erreur, int *Identifiant, double Q[], double Z[]);
-   void get_ligne_tracer_(int *Erreur, int *Identifiant, double C[]);
-   void calcul_mascaret_(int *Erreur, int *Identifiant, double *TpsInitial, double *TpsFinal, double *PasTps, int *Impression);
-   void get_nb_condition_limite_mascaret_(int *Erreur, int *Identifiant, int *NbCL);
-   void get_nom_condition_limite_mascaret_(int *Erreur, int *Identifiant, int *NumCL, char *NomCL, int *NumLoi);
-   void calcul_mascaret_condition_limite_(int *Erreur, int *Identifiant, double *TpsInitial, double *TpsFinal, double *PasTps, double TpsCl[], int *TailleTpsCL, double *CL1, double *CL2, int *Impression);
-   void get_nb_var_mascaret_(int *NbVarMascaret);
-   void get_desc_var_mascaret_(int *Erreur, int *Identifiant, char TabNom[], char TabDesc[], int *Taille);
-   void get_type_var_mascaret_(int *Erreur, int *Identifiant, char *NomVar, char *TypeVar, char *Categorie, int *Modifiable, int *dimVar);
-   void get_taille_var_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *taille1, int *taille2, int *taille3);
-   void set_taille_var_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *taille1, int *taille2, int *taille3);
-   void get_double_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, double *valeur);
-   void get_int_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, int *valeur);
-   void get_bool_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, int *valeur, int *trueref);
-   void get_string_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, char *valeur);
-   void set_double_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, double *valeur);
-   void set_int_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, int *valeur);
-   void set_bool_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, int *valeur);
-   void set_string_mascaret_(int *Erreur, int *Identifiant, char *NomVar, int *index1, int *index2, int *index3, char *valeur);
-   void version_mascaret_(int *Majeur, int *Mineur, int *Micro);
-   void import_xml_(int *Erreur, int *Identifiant, char *NomFichier, int *importModele);
-   void export_xml_(int *Erreur, int *Identifiant, char *NomFichier, int *AvecDesc, int *exportModele);
-   void export_xml_saint_venant_(int *Erreur, int *Identifiant, char *NomFichier);
-   void ouverture_balise_xml_(int *Erreur, int *Identifiant, char *NomFichier, int *uniteLogique, char *balise);
-   void export_var_xml_(int *Erreur, int *Identifiant, int *uniteLogique, char *nomVar, int *avecDesc);
-   void export_uservar_xml_(int *Erreur, int *Identifiant, int *uniteLogique, char *nomUserVar, char *typeVar, char *descVar, char *valeurVar);
-   void fermeture_balise_xml_(int *Erreur, int *Identifiant, int *uniteLogique, char *balise);
+   void create_mascaret_(int *, int *);
+   void delete_mascaret_(int *, int *);
+   void save_etat_mascaret_(int *, int *, int *);
+   void set_etat_mascaret_(int *, int *, int *, int *);
+   void free_all_save_etat_mascaret_(int *, int *);
+   void free_save_etat_mascaret_(int *, int *);
+   void get_erreur_mascaret_(int *, int *, char *);
+   void import_modele_mascaret_(int *, int *, char [], char [], int *, int *, char *);
+   void init_etat_mascaret_(int *, int *, char *, int *);
+   void init_ligne_mascaret_(int *, int *, double [], double [], int *);
+   void init_ligne_tracer_(int *, int *, double [], int *, int *, int *);
+   void init_etat_tracer_(int *, int *, int *);
+   void get_ligne_(int *, int *, double [], double []);
+   void get_ligne_tracer_(int *, int *, double []);
+   void calcul_mascaret_(int *, int *, double *, double *, double *, int *);
+   void get_nb_condition_limite_mascaret_(int *, int *, int *);
+   void get_nom_condition_limite_mascaret_(int *, int *, int *, char *, int *);
+   void calcul_mascaret_condition_limite_(int *, int *, double *, double *, double *, double [], int *, double *, double *, int *);
+   void get_nb_var_mascaret_(int *);
+   void get_desc_var_mascaret_(int *, int *, char [], char [], int *);
+   void get_type_var_mascaret_(int *, int *, char *, char *, char *, int *, int *);
+   void get_taille_var_mascaret_(int *, int *, char *, int *, int *, int *, int *);
+   void set_taille_var_mascaret_(int *, int *, char *, int *, int *, int *, int *);
+   void get_double_mascaret_(int *, int *, char *, int *, int *, int *, double *);
+   void get_int_mascaret_(int *, int *, char *, int *, int *, int *, int *);
+   void get_bool_mascaret_(int *, int *, char *, int *, int *, int *, int *, int *);
+   void get_string_mascaret_(int *, int *, char *, int *, int *, int *, char *);
+   void set_double_mascaret_(int *, int *, char *, int *, int *, int *, double *);
+   void set_int_mascaret_(int *, int *, char *, int *, int *, int *, int *);
+   void set_bool_mascaret_(int *, int *, char *, int *, int *, int *, int *);
+   void set_string_mascaret_(int *, int *, char *, int *, int *, int *, char *);
+   void version_mascaret_(int *, int *, int *);
+   void import_xml_(int *, int *, char *, int *);
+   void export_xml_(int *, int *, char *, int *, int *);
+   void export_xml_saint_venant_(int *, int *, char *);
+   void ouverture_balise_xml_(int *, int *, char *, int *, char *);
+   void export_var_xml_(int *, int *, int *, char *, int *);
+   void export_uservar_xml_(int *, int *, int *, char *, char *, char *, char *);
+   void fermeture_balise_xml_(int *, int *, int *, char *);
 
 
    //.................................................................................................................................
@@ -201,31 +201,42 @@
    //                        "res_casier", "res_liaison"
    //       Taille         : Taille des 2 tableaux TabNomFichier et TypeNomFichier
    //       Impression     : impression sur les fichiers listing (1-> Vrai 0-> Faux)
+   //       MascFile       : Nom du fichier qui donne la liste des fichiers Mascaret (.xcas, .geo, .loi, etc.)
    // .................................................................................................................................
-  int C_IMPORT_MODELE_MASCARET(int Identifiant, char *TabNomFichier[], char *TypeNomFichier[], int Taille, int Impression)
+  int C_IMPORT_MODELE_MASCARET(int Identifiant, char *TabNomFichier[], char *TypeNomFichier[], int Taille, int Impression, char *MascFile)
   {
      int erreurFortran;
      int i, strsize;
-     char *tabNomFichierFortran;
-     char *typeNomFichierFortran;
+     char *tabNomFichierFortran = NULL;
+     char *typeNomFichierFortran = NULL;
+     char *FichierMascaret;
 
-     tabNomFichierFortran = (char*)malloc( (Taille*255) * sizeof( char ) );
-     for(i=0; i<Taille; i++)
-     {
-        strsize = strlen(TabNomFichier[i]);
-        strcpy(&tabNomFichierFortran[i*255], TabNomFichier[i]);
-        memset(&tabNomFichierFortran[i*255]+strsize, ' ', 255-strsize);
+     if(Taille > 0){
+         tabNomFichierFortran = (char*)malloc( (Taille*255) * sizeof( char ) );
+         for(i=0; i<Taille; i++)
+         {
+            strsize = strlen(TabNomFichier[i]);
+            strcpy(&tabNomFichierFortran[i*255], TabNomFichier[i]);
+            memset(&tabNomFichierFortran[i*255]+strsize, ' ', 255-strsize);
+         }
+
+         typeNomFichierFortran = (char*)malloc( (Taille*40) * sizeof( char ) );
+         for(i=0; i<Taille; i++)
+         {
+            strsize = strlen(TypeNomFichier[i]);
+            strcpy(&typeNomFichierFortran[i*40], TypeNomFichier[i]);
+            memset(&typeNomFichierFortran[i*40]+strsize, ' ', 40-strsize);
+         }
+
+         import_modele_mascaret_(&erreurFortran, &Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, &Impression, NULL);
+     }else{
+         strsize = strlen(MascFile);
+         FichierMascaret = (char*)malloc( 255 * sizeof( char ) );
+         strcpy(FichierMascaret, MascFile);
+         memset(FichierMascaret+strsize, ' ', 255-strsize);
+         import_modele_mascaret_(&erreurFortran, &Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, &Impression, MascFile);
      }
 
-     typeNomFichierFortran = (char*)malloc( (Taille*40) * sizeof( char ) );
-     for(i=0; i<Taille; i++)
-     {
-        strsize = strlen(TypeNomFichier[i]);
-        strcpy(&typeNomFichierFortran[i*40], TypeNomFichier[i]);
-        memset(&typeNomFichierFortran[i*40]+strsize, ' ', 40-strsize);
-     }
-
-     import_modele_mascaret_(&erreurFortran, &Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, &Impression);
 
      return erreurFortran;
   }

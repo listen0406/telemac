@@ -147,6 +147,25 @@ class Mascaret(object):
                          + "-> file_name: {}\n-> file_type: {}."
                          .format(file_name, file_type))
 
+    def import_model_onefile(self, masc_file):
+        """Read model from Mascaret files
+
+        Uses Mascaret Api :meth:`C_IMPORT_MODELE_MASCARET`
+
+        @param str masc_files: file name listing all the Mascaret files
+        """
+        masc_file_c = ctypes.c_char_p(masc_file.encode())
+        self.logger.debug('Importing a model...')
+        file_name_c = ctypes.c_void_p()
+        file_type_c = ctypes.c_void_p()
+        len_file = 0
+        self.error = self.libmascaret.C_IMPORT_MODELE_MASCARET(
+                self.id_masc, file_name_c, file_type_c, len_file,
+                self.iprint, masc_file_c)
+        self.logger.info("Model imported with:\n"
+                         + "-> masc_file: {}\n"
+                         .format(masc_file))
+
     def delete_mascaret(self):
         """Delete a model."""
         self.logger.debug('Deleting instance #{}...'
