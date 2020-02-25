@@ -232,14 +232,17 @@
       ul_lst = FichierListing%Unite
       UL_LST_CAS = FichierListingCasier%Unite
 
-      ! comptage de nombre de fichier de type loi
+      ! comptage de nombre de fichier de type loi/tracer_loi
       compteurLoi = 0
-      DO i=1, Taille
+      compteurLoiTrac = 0
+      do i= 1, Taille
         typeFic = TRIM(TypeNomFichier(i))
-        IF ( typeFic == 'loi') THEN
+        if ( index(typeFic, 'tracer_loi') > 0) then
+           compteurLoiTrac = compteurLoiTrac +1
+        else if ( index(typeFic, 'loi') > 0) then
            compteurLoi = compteurLoi +1
-        END IF
-      END DO
+        endif
+      end do
       ! allocation de FichiersLois
       if(.not.associated(FichiersLois)) then
           allocate(FichiersLois(compteurLoi), STAT = retour)
@@ -249,16 +252,6 @@
             RETURN
           end if
       endif
-
-      ! comptage de nombre de fichier de type tracer_loi
-      compteurLoiTrac = 0
-      DO i=1, Taille
-        typeFic = TRIM(TypeNomFichier(i))
-        IF ( typeFic == 'tracer_loi') THEN
-           compteurLoiTrac = compteurLoiTrac +1
-        END IF
-      END DO
-      ! allocation de FichiersLois
       if(.not.associated(FichiersLoisTracer).and.compteurLoiTrac > 0) then
           allocate(FichiersLoisTracer(compteurLoiTrac), STAT = retour)
           if (retour /= 0) then
@@ -271,77 +264,59 @@
       ! affection des noms des fichiers imposes par l'API
       compteurLoi = 0
       compteurLoiTrac = 0
-      DO i=1, Taille
+      do i = 1, Taille
         nomFic  = TRIM(TabNomFichier(i))
         typeFic = TRIM(TypeNomFichier(i))
-
-        IF ( typeFic == 'xcas') THEN
+        if ( index(typeFic, 'xcas') > 0) then
            FichierMotCle%Nom = nomFic
-        END IF
-        IF ( typeFic == 'geo') THEN
+        else if ( index(typeFic, 'geo') > 0) THEN
            FichierGeom%Nom   = nomFic
-        END IF
-        IF ( typeFic == 'loi') THEN
-           compteurLoi = compteurLoi + 1
-           FichiersLois(compteurLoi)%Nom = nomFic
-           FichiersLois(compteurLoi)%Unite = 21
-        END IF
-        IF ( typeFic == 'casier') THEN
-           FichierGeomCasier%Nom = nomFic
-           Modele%FichierGeomCasier%Nom = nomFic
-        END IF
-        IF ( typeFic == 'listing') THEN
-           FichierListing%Nom = nomFic
-           Modele%FichierListing%Nom = nomFic
-        END IF
-        IF ( typeFic == 'listing_casier') THEN
-           FichierListingCasier%Nom = nomFic
-           Modele%FichierListingCasier%Nom = nomFic
-        END IF
-        IF ( typeFic == 'listing_liaison') THEN
-           FichierListingLiaison%Nom = nomFic
-           Modele%FichierListingLiaison%Nom = nomFic
-        END IF
-        IF ( typeFic == 'res') THEN
-           FichierResultat%Nom = nomFic
-           Modele%FichierResultat%Nom = nomFic
-        END IF
-        IF ( typeFic == 'res_casier') THEN
-           FichierResultatCasier%Nom = nomFic
-           Modele%FichierResuCasier%Nom = nomFic
-        END IF
-        IF ( typeFic == 'res_liaison') THEN
-           FichierResultatLiaison%Nom = nomFic
-           Modele%FichierResuLiaison%Nom = nomFic
-        END IF
-        IF ( typeFic == 'lig') THEN
-           FichierLigne%Nom = nomFic
-        END IF
-        IF ( typeFic == 'tracer_conc') THEN
-           FichierConcInit%Nom = nomFic
-           Modele%Tracer%FichierConcInit%Nom = nomFic
-        END IF
-        IF ( typeFic == 'tracer_loi') THEN
+        else if ( index(typeFic, 'tracer_loi') > 0) THEN
            compteurLoiTrac = compteurLoiTrac + 1
            FichiersLoisTracer(compteurLoiTrac)%Nom = nomFic
            FichiersLoisTracer(compteurLoiTrac)%Unite = 46
-        END IF
-        IF ( typeFic == 'tracer_parphy') THEN
+        else if ( index(typeFic, 'loi') > 0) THEN
+           compteurLoi = compteurLoi + 1
+           FichiersLois(compteurLoi)%Nom = nomFic
+           FichiersLois(compteurLoi)%Unite = 21
+        else if ( index(typeFic, 'casier') > 0) THEN
+           FichierGeomCasier%Nom = nomFic
+           Modele%FichierGeomCasier%Nom = nomFic
+        else if ( index(typeFic, 'listing_casier') > 0) THEN
+           FichierListingCasier%Nom = nomFic
+           Modele%FichierListingCasier%Nom = nomFic
+        else if ( index(typeFic, 'listing_liaison') > 0) THEN
+           FichierListingLiaison%Nom = nomFic
+           Modele%FichierListingLiaison%Nom = nomFic
+        else if ( index(typeFic, 'listing') > 0) THEN
+           FichierListing%Nom = nomFic
+           Modele%FichierListing%Nom = nomFic
+        else if ( index(typeFic, 'res_casier') > 0) THEN
+           FichierResultatCasier%Nom = nomFic
+           Modele%FichierResuCasier%Nom = nomFic
+        else if ( index(typeFic, 'res_liaison') > 0) THEN
+           FichierResultatLiaison%Nom = nomFic
+           Modele%FichierResuLiaison%Nom = nomFic
+        else if ( index(typeFic, 'res') > 0) THEN
+           FichierResultat%Nom = nomFic
+           Modele%FichierResultat%Nom = nomFic
+        else if ( index(typeFic, 'lig') > 0) THEN
+           FichierLigne%Nom = nomFic
+        else if ( index(typeFic, 'tracer_conc') > 0) THEN
+           FichierConcInit%Nom = nomFic
+           Modele%Tracer%FichierConcInit%Nom = nomFic
+        else if ( index(typeFic, 'tracer_parphy') > 0) THEN
            FichierParPhy%Nom = nomFic
-        END IF
-        IF ( typeFic == 'tracer_meteo') THEN
+        else if ( index(typeFic, 'tracer_meteo') > 0) THEN
            FichierMeteo%Nom = nomFic
-        END IF
-        IF ( typeFic == 'tracer_listing') THEN
+        else if ( index(typeFic, 'tracer_listing') > 0) THEN
            FichierListingTracer%Nom = nomFic
            Modele%Tracer%FichierListingTracer%Nom = nomFic
-        END IF
-        IF ( typeFic == 'tracer_res') THEN
+        else if ( index(typeFic, 'tracer_res') > 0) THEN
            FichierResuTracer%Nom = nomFic
            Modele%Tracer%FichierResuTracer%Nom = nomFic
-        END IF
-
-      END DO
+        end if
+      end do
 
       Erreur%Numero = 0
       Erreur%arbredappel = 'IMPORTATION_MODELE'

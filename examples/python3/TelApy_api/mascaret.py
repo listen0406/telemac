@@ -39,7 +39,9 @@ def main():
     masc.compute(0., 1., 1.)
 
     # Get some results
-    _, _ = masc.get_hydro()
+    z, q = masc.get_hydro()
+    print(z)
+    print(q)
 
     # Delete Mascaret
     masc.delete_mascaret()
