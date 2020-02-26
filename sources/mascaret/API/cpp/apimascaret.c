@@ -129,7 +129,7 @@
    // Arguments en entree :
    //      Identifiant     :  Identifiant de l'instance de Mascaret dont l'etat va etre modifie
    //      IdentifiantEtat :  Identifiant de l'etat Mascaret sauvegarde par SAVE_ETAT_MASCARET
-   //      AndDelete       :  Efface (si !=0) ou non (si =0) l'etat sauvegarde apres restauration 
+   //      AndDelete       :  Efface (si !=0) ou non (si =0) l'etat sauvegarde apres restauration
    //.................................................................................................................................
    int C_SET_ETAT_MASCARET(int Identifiant, int IdentifiantEtat, int AndDelete)
    {
@@ -151,7 +151,7 @@
 
       return erreurFortran;
    }
-  
+
    //.................................................................................................................................
    // Desallocation d'un etat sauvegardes
    // Arguments en entree :
@@ -177,15 +177,17 @@
    {
       char messageFortran[256];
       char *chaineC;
-      int erreurFortran;
+      int erreurFortran, taille;
 
       get_erreur_mascaret_(&erreurFortran, &Identifiant, messageFortran);
 
       chaineC = (char*)malloc( 256 * sizeof( char ) );
       memcpy(chaineC, messageFortran, 256 * sizeof(char));
-      memset(&chaineC[256-1], '\0', 1);
+      taille = 256;
+      while(chaineC[taille-1] == ' ') chaineC[--taille] = 0;
+
       *Message = chaineC;
-      
+
 
       return erreurFortran;
    }
@@ -390,7 +392,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //.................................................................................................................................
   int C_GET_NOM_CONDITION_LIMITE_MASCARET(int Identifiant, int NumCL, char **NomCL, int *NumLoi)
   {
-     int erreurFortran;
+     int erreurFortran, taille;
      char messageFortran[30];
      char *chaineC;
 
@@ -398,7 +400,9 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
 
      chaineC = (char*)malloc( 30 * sizeof( char ) );
      memcpy(chaineC, messageFortran, 30 * sizeof(char));
-     memset(&chaineC[30-1], '\0', 1);
+     taille = 30;
+     while(chaineC[taille-1] == ' ') chaineC[--taille] = 0;
+
      *NomCL = chaineC;
 
      return erreurFortran;
@@ -424,7 +428,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      int NbCL, i, j, indexFortran;
 
      get_nb_condition_limite_mascaret_(&erreurFortran, &Identifiant, &NbCL);
-     
+
      Cl1Fortran = (double*)malloc( (NbCL*TailleTpsCL) * sizeof( double ) );
      Cl2Fortran = (double*)malloc( (NbCL*TailleTpsCL) * sizeof( double ) );
      indexFortran = 0;
@@ -435,11 +439,11 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
              indexFortran++;
          }
      }
-         
-     
+
+
      calcul_mascaret_condition_limite_(&erreurFortran, &Identifiant, &TpsInitial, &TpsFinal, &PasTps,
                                        TpsCl, &TailleTpsCL, Cl1Fortran, Cl2Fortran, &Impression);
-     
+
      free(Cl1Fortran);
      free(Cl2Fortran);
 
@@ -469,7 +473,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      char tmpDescFortran[110];
 
      get_nb_var_mascaret_(&NbVarMascaret);
-     
+
      tabNomFortran = (char*)malloc( (NbVarMascaret*40) * sizeof( char ) );
      tabDescFortran = (char*)malloc( (NbVarMascaret*110) * sizeof( char ) );
 
@@ -479,11 +483,11 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      get_desc_var_mascaret_(&erreurFortran, &Identifiant, tabNomFortran, tabDescFortran, &NbVarMascaret);
 
      for (i=0 ; i < NbVarMascaret ; i++)
-     {    
+     {
          for (j=0 ; j < 40 ; j++)
          {
-             tmpVarFortran[j] = tabNomFortran[(40*i)+j];         
-         }   
+             tmpVarFortran[j] = tabNomFortran[(40*i)+j];
+         }
          chaineC1 = (char*)malloc( 40 * sizeof( char ) );
          memcpy(chaineC1, tmpVarFortran, 40 * sizeof(char));
          memset(chaineC1+40-1, '\0', 1);
@@ -537,11 +541,13 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
 
      chaineC1 = (char*)malloc( 10 * sizeof( char ) );
      memcpy(chaineC1, typeVarFortran, 10 * sizeof(char));
-     memset(&chaineC1[10-1], '\0', 1);
+     taille = 10;
+     while(chaineC1[taille-1] == ' ') chaineC1[--taille] = 0;
      *TypeVar = chaineC1;
      chaineC2 = (char*)malloc( 10 * sizeof( char ) );
      memcpy(chaineC2, categorieFortran, 10 * sizeof(char));
-     memset(&chaineC2[10-1], '\0', 1);
+     taille = 10;
+     while(chaineC2[taille-1] == ' ') chaineC2[--taille] = 0;
      *Categorie = chaineC2;
 
      return erreurFortran;
@@ -567,12 +573,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      taille = strlen(NomVar);
      strcpy(nomVarFortran, NomVar);
      memset(nomVarFortran + taille, ' ', 40 - taille);
-     
+
      get_taille_var_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, taille1, taille2, taille3);
 
      return erreurFortran;
   }
-  
+
    // .................................................................................................................................
    // Definit la taille maximum des indexes pour acceder a une variable
    // RQ : Depend de l'instance du modele ou de l'etat
@@ -585,7 +591,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        taille3     : valeur max du 3e  indice
    // .................................................................................................................................
    int C_SET_TAILLE_VAR_MASCARET(int Identifiant, char *NomVar, int index1,
-          int taille1, int taille2, int taille3) 
+          int taille1, int taille2, int taille3)
    {
        int erreurFortran, taille;
        char nomVarFortran[40];
@@ -593,7 +599,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
        taille = strlen(NomVar);
        strcpy(nomVarFortran, NomVar);
        memset(nomVarFortran + taille, ' ', 40 - taille);
-       
+
        set_taille_var_mascaret_(&erreurFortran, &Identifiant, nomVarFortran,
              &index1, &taille1, &taille2, &taille3);
 
@@ -697,7 +703,9 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
 
      chaineC = (char*)malloc( 256 * sizeof( char ) );
      memcpy(chaineC, valeurFortran, 256 * sizeof(char));
-     memset(&chaineC[256-1], '\0', 1);
+     taille = 256;
+     while(chaineC[taille-1] == ' ') chaineC[--taille] = 0;
+
      *valeur = chaineC;
 
      return erreurFortran;
@@ -890,9 +898,9 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
       export_xml_saint_venant_(&erreurFortran, &Identifiant, nomFichierFortran);
 
       return erreurFortran;
-   }   
-   
-   
+   }
+
+
    //-------------------------------------------------------------------------------
    // Ouverture du fichier XML suivi de l'ouverture de la balise XML racine
    // Ce fichier est prevu pour contenir des variables au choix de Mascaret via l'utilisation de C_EXPORT_VAR_XML
@@ -940,13 +948,13 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      taille = strlen(nomVar);
      strcpy(nomVarFortran, nomVar);
      memset(nomVarFortran + taille, ' ', 40 - taille);
-     
+
      export_var_xml_(&erreurFortran, &Identifiant, &uniteLogique, nomVarFortran, &avecDesc);
 
      return erreurFortran;
   }
 
-  
+
  //-----------------------------------------------------------------------------------
    // Exportation d'une variable utilisateur dans un fichier XML
    // par ex: <nomUserVar type="typeVar" description="descVar">valeurVar</nomUserVar>
@@ -984,13 +992,13 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      taille = strlen(valeurVar);
      strcpy(valeurVarFortran, valeurVar);
      memset(valeurVarFortran + taille, ' ', 20 - taille);
-     
+
      export_uservar_xml_(&erreurFortran, &Identifiant, &uniteLogique, nomVarFortran, typeVarFortran, descVarFortran, valeurVarFortran);
 
      return erreurFortran;
   }
 
-  
+
    //------------------------------------------------------------------------------------
    // Fermeture du la balise XML racine puis fermeture du fichier
    // Doit etre utiliser apres OUVERTURE_BALISE_XML et normalement apres C_EXPORT_VAR_XML
@@ -1007,8 +1015,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
       taille = strlen(balise);
       strcpy(baliseFortran, balise);
       memset(baliseFortran + taille, ' ', 255 - taille);
-      
+
       fermeture_balise_xml_(&erreurFortran, &Identifiant, &uniteLogique, baliseFortran);
       return erreurFortran;
   }
-
