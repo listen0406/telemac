@@ -1927,16 +1927,19 @@ if( OptionCourlis) then
       varsed(:) = 2.E-5
     endif
   endif
-
-!  do i = 1, NbPtmax
-!    varsed(:)=varsed(:) + DeltaH(i,:)
-!  end do
-
+  if (suspension_option) then
+    do i = 1, NbPtmax
+      varsed(:)=varsed(:) + DeltaH(i,:)
+    end do
+  else if (bedload_option) then
   ! PU2017 : Changement bornes de la boucle et du calcul de varsed
-
-  do i = 1, NbProfCourlis
-    varsed(i)= varsed(i) + abs(DeltaH(1,i))
-  end do
+  ! MS2019 : probleme sur un cas de calcul avec jamais de planim en suspension
+  ! todo : verifier que le tableau deltaH est identique entre charriage et suspension
+  ! MS2020 : non identique; conservation des 2 mises a jour
+    do i = 1, NbProfCourlis
+      varsed(i)= varsed(i) + abs(DeltaH(1,i))
+    end do
+  end if
 
   ! PU2017
   Do i = 1,size(Profil)
