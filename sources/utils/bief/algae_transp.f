@@ -127,8 +127,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN) :: NP_TOT,IELMH
+      INTEGER         , INTENT(IN) :: NP_TOT
       TYPE(BIEF_MESH) , INTENT(IN) :: MESH
+      DOUBLE PRECISION, INTENT(IN) :: DT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
