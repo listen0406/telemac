@@ -91,7 +91,7 @@
                      SUBROUTINE ALLOC_ALGAE
 !                    **********************
 !
-     &(NP_TOT,IELMH,MESH)
+     &(NP_TOT,MESH,DT)
 !
 !***********************************************************************
 ! TELEMAC 2D VERSION 6.3    MAI 2013                       ANTOINE JOLY
