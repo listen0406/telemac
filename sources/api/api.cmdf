@@ -146,7 +146,7 @@ files: bief_def.f
   config_code.f
   streamline.f
   inpoly.f
-  drogues.f
+  initial_drogues.f
   bief_deallvec.f
   bief_deallmat.f
   deallblo.f

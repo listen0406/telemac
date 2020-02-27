@@ -107,7 +107,7 @@ files: bief_def.f
   mxptel.f
   almesh.f
   inpoly.f
-  drogues.f
+  initial_drogues.f
   streamline.f
   algae_transp.f
   read_dataset.f
