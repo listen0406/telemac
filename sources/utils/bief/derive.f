@@ -145,7 +145,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_ISUM
-      USE DROGUES, ONLY : PARCLSS
+      USE INITIAL_DROGUES, ONLY : PARCLSS
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
