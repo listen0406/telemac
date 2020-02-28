@@ -6870,6 +6870,24 @@ AIDE =
 AIDE1 =
 'Rate of degradation for algae'
 /
+NOM = 'COEFFICIENT DE SECURITE POUR SCARACT'
+NOM1 = 'SECURITY COEFFICIENT FOR SCARACT'
+TYPE = REAL
+INDEX = 79
+TAILLE = 1
+DEFAUT = 1.
+DEFAUT1 = 1.
+MNEMO = 'SECU'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'INITIALISATION';'GLOBAL'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INITIALIZATION';'GLOBAL'
+NIVEAU = 0
+AIDE =
+'Coefficient de sécurité pour l'allocation de mémoire pour SCARACT.'
+AIDE1 =
+'Security coefficient for memory allocation for SCARACT.'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 8.3-OIL SPILL
 ////////////////////////////////////////////////////////////////////////
