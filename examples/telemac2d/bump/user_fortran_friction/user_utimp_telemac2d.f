@@ -275,11 +275,11 @@
         CALL GET_FREE_ID(ID)
         IF(IPID.EQ.0) THEN
           OPEN(UNIT=ID,FILE='../mass_matrix_tf.txt')
+          DO I=1,MESH%NPOIN
+            WRITE(ID,*) MASSM%R(I)
+          ENDDO
+          CLOSE(ID)
         ENDIF
-        DO I=1,MESH%NPOIN
-          WRITE(ID,*) MASSM%R(I)
-        ENDDO
-        CLOSE(ID)
       ENDIF
 !
 !-----------------------------------------------------------------------
