@@ -6884,7 +6884,7 @@ RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'INITIALIZATION';'GLOBAL'
 NIVEAU = 0
 AIDE =
-'Coefficient de sécurité pour l'allocation de mémoire pour SCARACT.'
+'Coefficient de sécurité pour l''allocation de mémoire pour SCARACT.'
 AIDE1 =
 'Security coefficient for memory allocation for SCARACT.'
 /

@@ -289,6 +289,7 @@
         END DO
       END DO
 !
+      NWIN=100
       TWIN=REAL(NWIN)*DT
 !
       IF(ALLOCATED(PSI))DEALLOCATE(PSI)
