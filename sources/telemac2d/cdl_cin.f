@@ -93,8 +93,9 @@
       DOUBLE PRECISION A,A1,A2,A3,ALPHA0,ALPHA1,ALPHA2,C,VP1,VP2 ,VP3
       DOUBLE PRECISION HG ,RHG,HRHG,UG,VG,DEST,RVG,CA1,AM
       DOUBLE PRECISION UIN,VIN,HUIN,HVIN,SIGMAX,DTL,UNORM
-      DOUBLE PRECISION OUTFLOW
+      DOUBLE PRECISION OUTFLOW,EPS
 !
+      EPS   = 1.D-6
       SQ2   = SQRT(2.D0)
       SG    = SQRT(G)
       RA3   = SQRT(1.5D0*G)
@@ -117,9 +118,15 @@
           VNL=SQRT(VNX**2+VNY**2)
 !
           H   = UA(1,IS)
-          RH  = SQRT(H)
-          U   = UA(2,IS)
-          V   = UA(3,IS)
+          IF(H.GT.EPS) THEN
+            U   = UA(2,IS)/H
+            V   = UA(3,IS)/H
+            RH  = SQRT(H)
+          ELSE
+            U = 0.D0
+            V = 0.D0
+            RH = 0.D0
+          ENDIF
 !
 !         SOLID WALLS
 !         **************
@@ -142,7 +149,7 @@
 !
             HRH = RH * H
 !
-            IF(H.LE.0.D0) THEN
+            IF(H.LT.EPS) THEN
               U=0.D0
               V=0.D0
               UNN=0.D0

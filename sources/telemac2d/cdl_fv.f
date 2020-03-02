@@ -215,7 +215,7 @@
                   ELSE
                     ! DATA MISSING
                     ! WE SUPPOSE "THE LAKE AT REST"
-                    UG = 0.D0 
+                    UG = 0.D0
                     VG = 0.D0
                     IF(.NOT.DEJA.AND.ENTET)THEN
                       WRITE(LU,61) NUMLIQ%I(K)
@@ -266,7 +266,7 @@
 !
 !               SUBCRITICAL
 !               -----------
-!               GHOST STATE DEFINED WITH THE CONSERVATION 
+!               GHOST STATE DEFINED WITH THE CONSERVATION
 !               OF SECOND RIEMANN INVARIANT
                 HG = (UNN + 2.D0*SQRT(G*H1)-UGN)**2/(4.D0*G)
 !

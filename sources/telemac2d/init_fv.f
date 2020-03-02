@@ -215,14 +215,9 @@
 !       REWRITE VARIABLES IN W
 !
         DO I=1,NPOIN
-            W(1,I)= HN(I)
-          IF (HN(I).GT.EPS) THEN
-            W(2,I) = QU(I) / HN(I)
-            W(3,I) = QV(I) / HN(I)
-          ELSE
-            W(2,I) = 0.D0
-            W(3,I) = 0.D0
-          ENDIF
+          W(1,I)= HN(I)
+          W(2,I) = QU(I)
+          W(3,I) = QV(I)
         ENDDO
 !
       ELSEIF(ICIN.EQ.5) THEN
