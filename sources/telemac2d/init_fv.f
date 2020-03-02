@@ -168,6 +168,18 @@
 !     LISTING FOR 1ST TIME STEP
 !     ==================================================================
       IF(LT.EQ.1) CALL ENTETE(1,AT,LT,ICIN,NORDRE)
+      DO I=1,NSEG
+        CORR_I(I) = 0.D0
+        CORR_J(I) = 0.D0
+        CORR_HL(I) = 0.D0
+        CORR_HR(I) = 0.D0
+        CORR_UL(I) = 0.D0
+        CORR_UR(I) = 0.D0
+        CORR_VL(I) = 0.D0
+        CORR_VR(I) = 0.D0
+        CORR_ZL(I) = 0.D0
+        CORR_ZR(I) = 0.D0
+      ENDDO
 !
       IF(ICIN.NE.1.AND.ICIN.NE.5) THEN
 !      COPY  VARIABLES INTO W
@@ -224,18 +236,6 @@
           W(1,I)= HN(I)
           W(2,I) = QU(I)
           W(3,I) = QV(I)
-        ENDDO
-        DO I=1,NSEG
-          CORR_I(I) = 0.D0
-          CORR_J(I) = 0.D0
-          CORR_HL(I) = 0.D0
-          CORR_HR(I) = 0.D0
-          CORR_UL(I) = 0.D0
-          CORR_UR(I) = 0.D0
-          CORR_VL(I) = 0.D0
-          CORR_VR(I) = 0.D0
-          CORR_ZL(I) = 0.D0
-          CORR_ZR(I) = 0.D0
         ENDDO
 !
       ELSEIF(ICIN.EQ.5) THEN
