@@ -3,59 +3,8 @@
 !                       *****************
 
      &(NS,NELEM,NSEG,NUBO,G,W,ZF,VNOCL,X,Y,ELTSEG,CE,IFABOR,HROPT,ICIN,
-     & DT,DTHAUT,NEISEG)
-!
-!***********************************************************************
-! TELEMAC 2D                                                 VERSION 7.2
-!***********************************************************************
-!
-!brief
-!+     FUNCTION  : COMPUTE ALL THE FLUXES FOR INTERNAL INTERFACES USING
-!+                 HLLC FLUX.
-!+
-!history  RIADH ATA (EDF R&D-LNHE)
-!+        07/15/2012
-!+        V6P2
-!+
-!+
-!history  R. ATA (EDF-LNHE)
-!+        01/07/2013
-!+        V6P3
-!+      adaptation with the new data structure (common with FEM)
-!+      PARALLELIZATION
-!+
-!history  R. ATA (EDF-LNHE)
-!+        18/01/2015
-!+        V7P0
-!+      optimization (change place of Hydro Reconst)
-!+
-!history  R. ATA (EDF-LNHE)
-!+        18/05/2016
-!+        V7P2
-!+      New option for hydrostatic reconstruction
-!+      introduced by Noelle et al.
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! |  CE            |<-->|  FLUX  INCREMENTS AT INTERNAL FACES          |                          |
-! |  ELTSEG        | -->|  SEGMENT NUMBERS PER ELEMENT                 |
-! |  G             | -->|  GRAVITY                                     |
-! |  HROPT         | -->|  OPTION FOR HYDROSTATIC RECONSTRUCTION:      |
-! !                |    |   1: AUDUSSE, 2: NOELLE                      |
-! |  NELEM         | -->|  NUMBER OF TOTAL ELEMENTS                    |
-! |  NS            | -->|  NUMBER OF TOTAL MESH NODES                  |
-! |  NSEG          | -->|  NUMBER OF TOTAL MESH EDGES                  |
-! |  NUBO          ! -->!  GLOBAL NUMBER OF EDGE EXTREMITIES           |
-! !  VNOCL         | -->|  OUTWARD UNIT NORMALS                        |
-! !                |    |   (2 FIRST COMPONENTS) AND                   |
-! !                |    |   SEGMENT LENGTH  (THIRD COMPONENT)          |
-! |  W             | -->|  W(1,IS) = H,  W(2,IS)=U  ,W(3,IS)=V         |
-! |  X,Y           | -->|  X AND Y COORDINATES                         |
-! |  ZF            | -->|  BATHYMETRIES                                |
-! !________________|____|______________________________________________|
-!
-!  MODE: -->( UNCHANGEABLE INPUT ),<--(OUTPUT),<-->(CHANGEABLE INPUT)
-!-----------------------------------------------------------------------
-!     - CALLING SUBROUTINE(S) : RESOLU
+     & DT,DTHAUT,NEISEG,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,
+     & CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
 !***********************************************************************
 !
@@ -70,8 +19,13 @@
       INTEGER, INTENT(IN)             :: NUBO(2,NSEG),NEISEG(2,NSEG)
       INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NS),VNOCL(3,NSEG)
-      DOUBLE PRECISION, INTENT(IN)    :: X(NS),Y(NS)
+      DOUBLE PRECISION, INTENT(IN)    :: X(NS),Y(NS),CORR_I(NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: G,W(3,NS),DT,DTHAUT(*)
+      DOUBLE PRECISION, INTENT(IN)    :: CORR_J(NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: CORR_HL(NSEG),CORR_HR(NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: CORR_UL(NSEG),CORR_UR(NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: CORR_VL(NSEG),CORR_VR(NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: CORR_ZL(NSEG),CORR_ZR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3)
       INTEGER, INTENT(IN)             :: IFABOR(NELEM,3),ICIN
 !
@@ -170,6 +124,28 @@
               IDRY=IDRY+1
             ENDIF
 !
+!     SECOND ORDER RECONSTRUCTION
+!
+            H1 = H1 + CORR_HL(NSG)
+            H2 = H2 + CORR_HR(NSG)
+            V21 = V21 + CORR_UL(NSG)
+            V22 = V22 + CORR_UR(NSG)
+            V31 = V31 + CORR_VL(NSG)
+            V32 = V32 + CORR_VR(NSG)
+            ZF1 = ZF1 + CORR_ZL(NSG)
+            ZF2 = ZF2 + CORR_ZR(NSG)
+!
+            IF(H1.LE.0.D0) THEN
+              H1 = 0.D0
+              V21 = 0.D0
+              V31 = 0.D0
+            ENDIF
+            IF(H2.LE.0.D0) THEN
+              H2 = 0.D0
+              V22 = 0.D0
+              V32 = 0.D0
+            ENDIF
+!
             IF(ICIN.EQ.5) THEN
 !
               DX    = 0.5D0*(DTHAUT(NUBO1)+DTHAUT(NUBO2))
@@ -264,9 +240,9 @@
                 STOP
               ENDIF
 !*****************************************************
-            CALL FLUX_CHOICE(ICIN,H1,H2,HIJ,HJI,V21,V22,V31,V32,
-     &                       ZF1,ZF2,XNN,YNN,FLXG,FLXD,G,HL_UP,HR_UP,
-     &                       VL_UP,VR_UP,DT,DX)
+              CALL FLUX_CHOICE(ICIN,H1,H2,HIJ,HJI,V21,V22,V31,V32,
+     &                         ZF1,ZF2,XNN,YNN,FLXG,FLXD,G,HL_UP,HR_UP,
+     &                         VL_UP,VR_UP,DT,DX)
 !
 !*********************************************************
 !       GEOMETRIC SOURCE TERMS:HYDROSTATIC RECONSTRUCTION
@@ -278,8 +254,8 @@
                 IF(HROPT.EQ.1)THEN
                   HGZ1 = 0.D0
                   HGZ2 = 0.D0
-                  HGZI = 0.5D0*RNN*(HIJ+H1)*(HIJ-H1)
-                  HGZJ = 0.5D0*RNN*(HJI+H2)*(HJI-H2)
+                  HGZI = 0.5D0*RNN*(HIJ+H1)*(HIJ-H1)+CORR_I(NSG)
+                  HGZJ = 0.5D0*RNN*(HJI+H2)*(HJI-H2)+CORR_J(NSG)
                   HDXZ1 = G*XNN*HGZI
                   HDYZ1 = G*YNN*HGZI
                   HDXZ2 = G*XNN*HGZJ
@@ -288,8 +264,8 @@
                 ELSEIF(HROPT.EQ.2)THEN
                   HGZ1 = 0.D0
                   HGZ2 = 0.D0
-                  HGZI = -0.5D0*RNN*(HIJ+H1)*(ZINT-ZF1)
-                  HGZJ =  0.5D0*RNN*(HJI+H2)*(ZF2-ZINT)
+                  HGZI = -0.5D0*RNN*(HIJ+H1)*(ZINT-ZF1)+CORR_I(NSG)
+                  HGZJ =  0.5D0*RNN*(HJI+H2)*(ZF2-ZINT)+CORR_J(NSG)
                   HDXZ1 = G*XNN*HGZI
                   HDYZ1 = G*YNN*HGZI
                   HDXZ2 = G*XNN*HGZJ
@@ -297,8 +273,8 @@
                 ENDIF
               ELSEIF(ICIN.EQ.0) THEN
                 CALL FLUSRC_V2(NUBO1,NUBO2,NSG,VNOCL,W,HGZ1,HGZ2,
-     &                      HDXZ1,HDYZ1,HDXZ2,HDYZ2,
-     &                      X,Y,NS,NSEG,ZF,EPS,G)
+     &                         HDXZ1,HDYZ1,HDXZ2,HDYZ2,
+     &                         X,Y,NS,NSEG,ZF,EPS,G)
                 HGZ1 = HGZ1*RNN
                 HGZ2 = HGZ2*RNN
                 HDXZ1 =HDXZ1*RNN

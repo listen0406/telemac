@@ -71,9 +71,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IVAR
-      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TIERS,TEMPOR
+      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TIERS,TEMPOR,EPS
 !
       TIERS = 1.0D0/3.0D0
+      EPS = 1.D-6
 !
 !-----------------------------------------------------------------------
 !
@@ -122,9 +123,21 @@
 !
         DO IVAR=2,3
 !
-          UA1=UA(IVAR,NUBO1) ! U OR V
-          UA2=UA(IVAR,NUBO2)
-          UA3=UA(IVAR,NUBO3)
+          IF(UA(1,NUBO1).GE.EPS) THEN
+            UA1=UA(IVAR,NUBO1)/UA(1,NUBO1) ! U OR V
+          ELSE
+            UA1 = 0.D0
+          ENDIF
+          IF(UA(1,NUBO2).GE.EPS) THEN
+            UA2=UA(IVAR,NUBO2)/UA(1,NUBO2) ! U OR V
+          ELSE
+            UA2 = 0.D0
+          ENDIF
+          IF(UA(1,NUBO3).GE.EPS) THEN
+            UA3=UA(IVAR,NUBO3)/UA(1,NUBO3) ! U OR V
+          ELSE
+            UA3 = 0.D0
+          ENDIF
 !
           DJX(IVAR,JT) = UA1*DPX(1,JT)+UA2*DPX(2,JT)+UA3*DPX(3,JT)! GRAD_X(U)|_Tk
           DJY(IVAR,JT) = UA1*DPY(1,JT)+UA2*DPY(2,JT)+UA3*DPY(3,JT)! GRAD_Y(U)|_Tk

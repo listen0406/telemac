@@ -1266,6 +1266,9 @@ files: friction_def.f
   valro.f
   bilan_fv.f
   caldt.f
+  zerophi.f
+  zeropsi.f
+  cdl_cin.f
   flux_hllc.f
   flux_kin.f
   flux_roe.f
@@ -1275,13 +1278,6 @@ files: friction_def.f
   flu_zokagoa.f
   flux_choice.f
   cdl_fv.f
-  zerophi.f
-  zeropsi.f
-  cdl_cin.f
-  exlim.f
-  flucin.f
-  gradnod.f
-  fluhyd.f
   flusrc.f
   fluxe.f
   fluroe.f
@@ -1289,11 +1285,14 @@ files: friction_def.f
   flusrc_v2.f
   hyd_fv.f
   flux_fv.f
+  exlim.f
   gradz.f
   seg_neighbors.f
   init_fv.f
   cdlproj.f
   majzz.f
+  gradnod.f
+  second_order.f
   source_moment.f
   resolu.f
   volfin.f

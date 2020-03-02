@@ -6,7 +6,8 @@
      &  U,V,QU,QV,HN,NPOIN,FLUX_OLD,W,IVIS,DIFVIT,ITURB,NELMAX,NSEG,
      &  IKLE,NUBO,X,Y,AIRE,AIRS,CMI,JMI,ZF,DPX,DPY,DSZ,BETA,AIRST,
      &  T1,T2,T3,T4,T5,MESH,NTRAC,MASSOU,FLUTENT,FLUTSOR,HTN,TN,T,
-     &  LOGFR,NPTFR,LIMPRO,LT,EPS,NEISEG,NVMAX,NELEM,NBOR)
+     &  LOGFR,NPTFR,LIMPRO,LT,EPS,NEISEG,NVMAX,NELEM,NBOR,CORR_I,CORR_J,
+     &  CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -84,9 +85,14 @@
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME,WINF(3,*),DSZ(2,NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX_OLD(NPOIN,3),W(3,NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: BETA,MASSOU(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: BETA,MASSOU(*),CORR_I(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: T1(*),T2(*),T3(*),T4(*),T5(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_J(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_HL(NSEG),CORR_HR(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_UL(NSEG),CORR_UR(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_VL(NSEG),CORR_VR(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_ZL(NSEG),CORR_ZR(NSEG)
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ) , INTENT(IN)     :: TN
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T,HTN
@@ -180,36 +186,36 @@
 !
         IVIS=0
         IF(DIFVIT.AND.ITURB.EQ.1) IVIS=1
-!
-        IF(LT.EQ.1) THEN
-!
-!     COMPUTE GRADIENT OF ZF FOR ORDRE2
-!
-          IF(NORDRE.EQ.2) THEN
-            CALL GRADZ(NPOIN,NELMAX,NSEG,IKLE,NUBO,X,Y,AIRE,AIRS,CMI,
-     &               JMI,ZF,DPX,DPY,DSZ,BETA,AIRST,T1,T2,T3,T4,T5,
-     &               MESH)
-          ENDIF
-!
-!    INITIALIZATION FOR TRACER
-!
-!
-!          DEFINITION OF A REFERENCE TO DISTINGUISH INTERIOR
-!          AND BOUNDARY NODES FOR TRACER ORDRE 2
-!
-          DO IS=1,NPOIN
-            LOGFR(IS)=0
-          ENDDO
-!
-          IF(NPTFR.GT.0)THEN !FOR PARALLLEL CASES
-            DO K=1,NPTFR
-              IS=NBOR(K)
-              IF(LIMPRO(K,2).EQ.KDIR) LOGFR(IS)=1
-              IF(LIMPRO(K,1).EQ.KDIR) LOGFR(IS)=3
-              IF(LIMPRO(K,1).EQ.KNEU) LOGFR(IS)=2
-            ENDDO
-          ENDIF
-        ENDIF
+!!
+!        IF(LT.EQ.1) THEN
+!!
+!!     COMPUTE GRADIENT OF ZF FOR ORDRE2
+!!
+!          IF(NORDRE.EQ.2) THEN
+!            CALL GRADZ(NPOIN,NELMAX,NSEG,IKLE,NUBO,X,Y,AIRE,AIRS,CMI,
+!     &               JMI,ZF,DPX,DPY,DSZ,BETA,AIRST,T1,T2,T3,T4,T5,
+!     &               MESH)
+!          ENDIF
+!!
+!!    INITIALIZATION FOR TRACER
+!!
+!!
+!!          DEFINITION OF A REFERENCE TO DISTINGUISH INTERIOR
+!!          AND BOUNDARY NODES FOR TRACER ORDRE 2
+!!
+!          DO IS=1,NPOIN
+!            LOGFR(IS)=0
+!          ENDDO
+!!
+!          IF(NPTFR.GT.0)THEN !FOR PARALLLEL CASES
+!            DO K=1,NPTFR
+!              IS=NBOR(K)
+!              IF(LIMPRO(K,2).EQ.KDIR) LOGFR(IS)=1
+!              IF(LIMPRO(K,1).EQ.KDIR) LOGFR(IS)=3
+!              IF(LIMPRO(K,1).EQ.KNEU) LOGFR(IS)=2
+!            ENDDO
+!          ENDIF
+!        ENDIF
 !-----------------------------------------------------------------------
 !
 !       REWRITE VARIABLES IN W
@@ -218,6 +224,18 @@
           W(1,I)= HN(I)
           W(2,I) = QU(I)
           W(3,I) = QV(I)
+        ENDDO
+        DO I=1,NSEG
+          CORR_I(I) = 0.D0
+          CORR_J(I) = 0.D0
+          CORR_HL(I) = 0.D0
+          CORR_HR(I) = 0.D0
+          CORR_UL(I) = 0.D0
+          CORR_UR(I) = 0.D0
+          CORR_VL(I) = 0.D0
+          CORR_VR(I) = 0.D0
+          CORR_ZL(I) = 0.D0
+          CORR_ZR(I) = 0.D0
         ENDDO
 !
       ELSEIF(ICIN.EQ.5) THEN
