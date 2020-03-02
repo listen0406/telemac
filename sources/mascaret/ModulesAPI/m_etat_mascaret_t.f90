@@ -375,6 +375,9 @@ contains
       else if ( index(NomVar,'State.SimulPhase') > 0) then
          TypeVar = 'INT'
          dimVar                = 0
+      else if ( index(NomVar,'State.DTRezo') > 0) then
+         TypeVar = 'DOUBLE'
+         dimVar                = 0
       else if ( index(NomVar,'State.DT') > 0) then
          TypeVar = 'DOUBLE'
          dimVar                = 0
@@ -410,9 +413,6 @@ contains
       else if ( index(NomVar,'State.Flow') > 0) then
          TypeVar = 'TABDOUBLE'
          dimVar                = 1
-      else if ( index(NomVar,'State.DTRezo') > 0) then
-         TypeVar = 'DOUBLE'
-         dimVar                = 0
       else if ( INDEX(NomVar,'State.Rezomat.') > 0) then
           GET_TYPE_VAR_ETAT_MASCARET = GET_TYPE_VAR_REZOMAT(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
 
@@ -712,6 +712,10 @@ contains
          taille1 = 0
          taille2 = 0
          taille3 = 0
+      else if ( index(NomVar,'State.DTRezo') > 0) then
+         taille1 = 0
+         taille2 = 0
+         taille3 = 0
       else if ( index(NomVar,'State.DT') > 0) then
          taille1 = 0
          taille2 = 0
@@ -779,10 +783,6 @@ contains
          else
             taille1 = 0
          endif
-         taille2 = 0
-         taille3 = 0
-      else if ( index(NomVar,'State.DTRezo') > 0) then
-         taille1 = 0
          taille2 = 0
          taille3 = 0
       else if ( index(NomVar,'State.NBARAD') > 0) then
@@ -1907,6 +1907,8 @@ contains
          valeur = Instance%VOL(index1)
       else if ( index(NomVar,'State.PreviousTime') > 0) then
          valeur = Instance%tempsPrecedent
+      else if ( index(NomVar,'State.DTRezo') > 0) then
+         valeur = Instance%DTRezo
       else if ( index(NomVar,'State.DT') > 0) then
          valeur = Instance%DT
       else if ( index(NomVar,'State.Q') > 0) then
@@ -1919,8 +1921,6 @@ contains
          valeur = Instance%FLUX(index1, index2)
       else if ( index(NomVar,'State.Flow') > 0) then
          valeur = Instance%DebitFlux(index1)
-      else if ( index(NomVar,'State.DTRezo') > 0) then
-         valeur = Instance%DTRezo
       else if (INDEX(NomVar,'State.Link.') > 0) then
            GET_DOUBLE_ETAT_MASCARET = GET_DOUBLE_ETAT_LIAISON(instance%Liaisons(index1), NomVar, index2,& 
                                          index3, bidon1, valeur, MessageErreur)
@@ -2070,6 +2070,8 @@ contains
          Instance%VOL(index1) = valeur
       else if ( index(NomVar,'State.PreviousTime') > 0) then
          Instance%tempsPrecedent = valeur
+      else if ( index(NomVar,'State.DTRezo') > 0) then
+         Instance%DTRezo = valeur
       else if ( index(NomVar,'State.DT') > 0) then
          Instance%DT = valeur
       else if ( index(NomVar,'State.Q') > 0) then
@@ -2082,8 +2084,6 @@ contains
          Instance%FLUX(index1, index2) = valeur
       else if ( index(NomVar,'State.Flow') > 0) then
          Instance%DebitFlux(index1) = valeur
-      else if ( index(NomVar,'State.DTRezo') > 0) then
-         Instance%DTRezo = valeur
       else if (INDEX(NomVar,'State.Link.') > 0) then
            SET_DOUBLE_ETAT_MASCARET = SET_DOUBLE_ETAT_LIAISON(instance%Liaisons(index1), NomVar, index2,& 
                                          index3, bidon1, valeur, MessageErreur)
