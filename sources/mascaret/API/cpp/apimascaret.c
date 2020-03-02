@@ -203,15 +203,13 @@
    //                        "res_casier", "res_liaison"
    //       Taille         : Taille des 2 tableaux TabNomFichier et TypeNomFichier
    //       Impression     : impression sur les fichiers listing (1-> Vrai 0-> Faux)
-   //       MascFile       : Nom du fichier qui donne la liste des fichiers Mascaret (.xcas, .geo, .loi, etc.)
    // .................................................................................................................................
-  int C_IMPORT_MODELE_MASCARET(int Identifiant, char *TabNomFichier[], char *TypeNomFichier[], int Taille, int Impression, char *MascFile)
+  int C_IMPORT_MODELE_MASCARET(int Identifiant, char *TabNomFichier[], char *TypeNomFichier[], int Taille, int Impression)
   {
      int erreurFortran;
      int i, strsize;
      char *tabNomFichierFortran = NULL;
      char *typeNomFichierFortran = NULL;
-     char *FichierMascaret;
 
      if(Taille > 0){
          tabNomFichierFortran = (char*)malloc( (Taille*255) * sizeof( char ) );
@@ -232,18 +230,49 @@
 
          import_modele_mascaret_(&erreurFortran, &Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, &Impression, NULL);
      }else{
-         strsize = strlen(MascFile);
-         FichierMascaret = (char*)malloc( 255 * sizeof( char ) );
-         strcpy(FichierMascaret, MascFile);
-         memset(FichierMascaret+strsize, ' ', 255-strsize);
-         import_modele_mascaret_(&erreurFortran, &Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, &Impression, MascFile);
+         return -1;
      }
-
 
      return erreurFortran;
   }
 
+  int C_IMPORT_MODELE_MASCARET_ONEFILE(int *Identifiant , int *Impression, char *MascFile)
+  {
+     int erreurFortran;
+     int i, Taille, strsize;
+     char *tabNomFichierFortran = NULL;
+     char *typeNomFichierFortran = NULL;
+     char *FichierMascaret;
 
+     strsize = strlen(MascFile);
+     Taille = 0;
+     FichierMascaret = (char*)malloc( 255 * sizeof( char ) );
+     strcpy(FichierMascaret, MascFile);
+     memset(FichierMascaret+strsize, ' ', 255-strsize);
+
+     import_modele_mascaret_(&erreurFortran, Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, Impression, FichierMascaret);
+
+     return erreurFortran;
+  }
+  
+    int R_C_IMPORT_MODELE_MASCARET_ONEFILE(int *Identifiant , int *Impression, char **MascFile)
+  {
+     int erreurFortran;
+     int i, Taille, strsize;
+     char *tabNomFichierFortran = NULL;
+     char *typeNomFichierFortran = NULL;
+     char *FichierMascaret;
+
+     strsize = strlen(MascFile[0]);
+     Taille = 0;
+     FichierMascaret = (char*)malloc( 255 * sizeof( char ) );
+     strcpy(FichierMascaret, MascFile[0]);
+     memset(FichierMascaret+strsize, ' ', 255-strsize);
+
+     import_modele_mascaret_(&erreurFortran, Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, Impression, FichierMascaret);
+
+     return erreurFortran;
+  }
    //.................................................................................................................................
    // Importation de l'etat Mascaret a partir du fichier natif contenant la ligne d'eau initiale
    // Arguments en entree :
@@ -579,6 +608,20 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      return erreurFortran;
   }
 
+  int R_C_GET_TAILLE_VAR_MASCARET(int *Identifiant, char **NomVar, int *index1, int *taille1, int *taille2, int *taille3)
+  {
+     int erreurFortran, taille;
+     char nomVarFortran[40];
+
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
+
+     get_taille_var_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, taille1, taille2, taille3);
+
+     return erreurFortran;
+  }
+
    // .................................................................................................................................
    // Definit la taille maximum des indexes pour acceder a une variable
    // RQ : Depend de l'instance du modele ou de l'etat
@@ -630,6 +673,19 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      memset(nomVarFortran + taille, ' ', 40 - taille);
 
      get_double_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeur);
+
+     return erreurFortran;
+  }
+  int R_C_GET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, double *valeur)
+  {
+     int erreurFortran, taille;
+     char nomVarFortran[40];
+
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
+
+     get_double_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, index2, index3, valeur);
 
      return erreurFortran;
   }
@@ -740,6 +796,19 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      return erreurFortran;
   }
 
+  int R_C_SET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, double *valeur)
+  {
+     int erreurFortran, taille;
+     char nomVarFortran[40];
+
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
+
+     set_double_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, index2, index3, valeur);
+
+     return erreurFortran;
+  }
    // Modification d'une variable de type entier
    // Arguments en entree :
    //        Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"

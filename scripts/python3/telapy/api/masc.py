@@ -150,18 +150,16 @@ class Mascaret(object):
     def import_model_onefile(self, masc_file):
         """Read model from Mascaret files
 
-        Uses Mascaret Api :meth:`C_IMPORT_MODELE_MASCARET`
+        Uses Mascaret Api :meth:`C_IMPORT_MODELE_MASCARET_ONEFILE`
 
         @param str masc_files: file name listing all the Mascaret files
         """
         masc_file_c = ctypes.c_char_p(masc_file.encode())
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
+        iprint_c = (ctypes.c_int * 1)(self.iprint)
         self.logger.debug('Importing a model...')
-        file_name_c = ctypes.c_void_p()
-        file_type_c = ctypes.c_void_p()
-        len_file = 0
-        self.error = self.libmascaret.C_IMPORT_MODELE_MASCARET(
-                self.id_masc, file_name_c, file_type_c, len_file,
-                self.iprint, masc_file_c)
+        self.error = self.libmascaret.C_IMPORT_MODELE_MASCARET_ONEFILE(
+                id_masc_c, iprint_c, masc_file_c)
         self.logger.info("Model imported with:\n"
                          + "-> masc_file: {}\n"
                          .format(masc_file))

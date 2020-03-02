@@ -82,7 +82,7 @@
    EXTC int C_FREE_ALL_SAVE_ETAT_MASCARET(int );
    // Arguments en entree :
    //      Identifiant     :  Identifiant de l'instance de Mascaret dont les etats sauvegardes vont etre supprimes
-  
+
    //.................................................................................................................................
    // Desallocation d'un etat sauvegarde
    //.................................................................................................................................
@@ -93,7 +93,7 @@
    //.................................................................................................................................
    // Importation d'un modele mascaret a partir des fichiers natifs de Mascaret
    // .................................................................................................................................
-   EXTC int C_IMPORT_MODELE_MASCARET(int , char *[], char *[], int , int , char *);
+   EXTC int C_IMPORT_MODELE_MASCARET(int , char *[], char *[], int , int);
    // Arguments en entree :
    //      Identifiant    : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      TabNomFichier  : Tableau des noms des fichiers natifs Mascaret a importer (un nom de fichier ne doit pas depasser 255 caracteres)
@@ -103,6 +103,15 @@
    //      Taille         : Taille des 2 tableaux TabNomFichier et TypeNomFichier
    //      Impression     : impression sur les fichiers listing (1-> Vrai 0-> Faux)
 
+   //.................................................................................................................................
+   // Importation d'un modele mascaret a partir d'un fichier listant les fichiers natifs de Mascaret
+   // .................................................................................................................................
+   EXTC int C_IMPORT_MODELE_MASCARET_ONEFILE(int *, int *, char *);
+   EXTC int R_C_IMPORT_MODELE_MASCARET_ONEFILE(int *, int *, char **);
+   // Arguments en entree :
+   //      Identifiant    : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //      Impression     : impression sur les fichiers listing (1-> Vrai 0-> Faux)
+   //      MascFile       : Fichier listant les fichiers Mascaret (.xcas, .geo, .loi, etc...)
 
    //.................................................................................................................................
    // Importation de l'etat Mascaret a partir du fichier natif contenant la ligne d'eau initiale
@@ -242,6 +251,7 @@
    // RQ : Depend de l'instance du modele ou de l'etat
    // .................................................................................................................................
    EXTC int C_GET_TAILLE_VAR_MASCARET(int , char *, int , int *, int *, int *);
+   EXTC int R_C_GET_TAILLE_VAR_MASCARET(int *, char **, int *, int *, int *, int *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -255,7 +265,7 @@
    // Definit la taille maximum des indexes pour acceder a une variable
    // RQ : Depend de l'instance du modele ou de l'etat
    // .................................................................................................................................
-   EXTC int C_SET_TAILLE_VAR_MASCARET(int , char *, int ,int , int , int ); 
+   EXTC int C_SET_TAILLE_VAR_MASCARET(int , char *, int ,int , int , int );
    // Arguments en entree :
    //        Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //        NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -263,7 +273,7 @@
    //        taille1     : valeur max du 1er indice
    //        taille2     : valeur max du 2e  indice
    //        taille3     : valeur max du 3e  indice
-  
+
    /*********************************************************************************************************************************
     *
     *  Accesseurs permettant d'acceder aux valeurs des variables d'une instance du modele ou de l'etat
@@ -271,6 +281,7 @@
     *
     *********************************************************************************************************************************/
    EXTC int C_GET_DOUBLE_MASCARET(int , char *, int , int , int , double *);
+   EXTC int R_C_GET_DOUBLE_MASCARET(int *, char **, int *, int *, int *, double *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -318,6 +329,7 @@
     *
     *********************************************************************************************************************************/
    EXTC int C_SET_DOUBLE_MASCARET(int , char *, int , int , int , double );
+   EXTC int R_C_SET_DOUBLE_MASCARET(int *, char **, int *, int *, int *, double *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -400,7 +412,7 @@
    //      Identifiant  : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomFichier   : Nom du fichier XML cree contenant le Modele ou l'etat Mascaret (max 132 caracteres)
 
-   
+
    //-------------------------------------------------------------------------------
    // Ouverture du fichier XML suivi de l'ouverture de la balise XML racine
    // Ce fichier est prevu pour contenir des variables au choix de Mascaret via l'utilisation de C_EXPORT_VAR_XML
@@ -440,8 +452,8 @@
    //      typeVar      : chaine du type de la variable "INT", "DOUBLE", "STRING", ...
    //      descVar      : chaine de description de la variable
    //      valeurVar    : chaine de la valeur a ecrire dans la balise XML
- 
-   
+
+
    //------------------------------------------------------------------------------------
    // Fermeture du la balise XML racine puis fermeture du fichier
    // Doit etre utiliser apres OUVERTURE_BALISE_XML et normalement apres C_EXPORT_VAR_XML
@@ -451,4 +463,3 @@
    //      Identifiant  : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      uniteLogique : Unite logique utilise par le fichier XML - Doit egale a celle de l'ouverture (utilisation de C_OUVERTURE_BALISE_XML)
    //      balise       : balise racine du fichier XML - Doit egale a celle de l'ouverture (utilisation de C_OUVERTURE_BALISE_XML)
-
