@@ -267,8 +267,10 @@ function write_size {
       text+="          DIM1 = INST%$var_inst_name%DIM1\n"
       text+="          DIM2 = INST%$var_inst_name%DIM2"
     else
-      echo "WARNING: Not handled"
-      exit 1
+      text="\        ELSE IF(TRIM(VARNAME).EQ.'$var_name') THEN\n"
+      text+="          TWODIM = SHAPE(INST%$var_inst_name)\n"
+      text+="          DIM1 = TWODIM(1)\n"
+      text+="          DIM2 = TWODIM(2)"
     fi
   elif [[ $var_ndim == '3' ]]; then
     echo "WARNING: Not handled"
