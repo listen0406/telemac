@@ -1278,9 +1278,8 @@ files: friction_def.f
   flu_zokagoa.f
   flux_choice.f
   cdl_fv.f
-  flusrc.f
   fluxe.f
-  fluroe.f
+  cdl_roe.f
   flusew.f
   flusrc_v2.f
   hyd_fv.f

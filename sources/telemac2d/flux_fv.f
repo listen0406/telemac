@@ -130,18 +130,25 @@
      &     (WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
      &      NPTFR,LIMPRO,NBOR,KDIR,KDDL)
 !
-        CALL FLUROE(W,FLUSCE,NUBO,VNOIN,
-     &              WINF,FLUX,FLUSORT,FLUENT,NELEM,NSEG,NPTFR,
-     &              NPOIN,X,Y,ZF,EPS,DMIN,G,
-     &              XNEBOR,YNEBOR,LIMPRO,NBOR,KDIR,KNEU,KDDL,FLBOR,
-     &              ELTSEG,IFABOR,MESH)
-
+!        CALL FLUROE(W,FLUSCE,NUBO,VNOIN,
+!     &              WINF,FLUX,FLUSORT,FLUENT,NELEM,NSEG,NPTFR,
+!     &              NPOIN,X,Y,ZF,EPS,DMIN,G,
+!     &              XNEBOR,YNEBOR,LIMPRO,NBOR,KDIR,KNEU,KDDL,FLBOR,
+!     &              ELTSEG,IFABOR,MESH)
 !
-!        CALL HYD_FV(NPOIN,NELEM,NSEG,NUBO,G,W,ZF,VNOIN,
-!     &              X,Y,ELTSEG,FLUX,IFABOR,HROPT,ICIN,
-!     &              DT,DTHAUT,NEISEG,CORR_I,CORR_J,
-!     &              CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-!     &              CORR_VR,CORR_ZL,CORR_ZR)
+!
+        CALL HYD_FV(NPOIN,NELEM,NSEG,NUBO,G,W,ZF,VNOIN,
+     &              X,Y,ELTSEG,FLUX,IFABOR,HROPT,ICIN,
+     &              DT,DTHAUT,NEISEG,CORR_I,CORR_J,
+     &              CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
+     &              CORR_VR,CORR_ZL,CORR_ZR)
+!
+      CALL CDL_ROE(NPTFR,NBOR,LIMPRO,KDIR,KDDL,KNEU,WINF,XNEBOR,YNEBOR,
+     &             FLUX,W,G,FLBOR,NPOIN)
+!
+      IF(NCSIZE.GT.1)THEN
+        CALL PARCOM2(FLUX(:,1),FLUX(:,2),FLUX(:,3),NPOIN,1,2,3,MESH)
+      ENDIF
 !
 !     ***********************
       ELSEIF(ICIN.EQ.1) THEN

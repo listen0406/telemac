@@ -1,0 +1,164 @@
+!                       ******************
+                        SUBROUTINE CDL_ROE
+!                       ******************
+     &(NPTFR,NBOR,LIMPRO,KDIR,KDDL,KNEU,WINF,XNEBOR,YNEBOR,FLUX,W,G,
+     & FLBOR,NPOIN)
+!
+      USE BIEF
+!
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+!
+      INTEGER, INTENT(IN) :: NPTFR,NBOR(NPTFR),LIMPRO(NPTFR,6),KDIR
+      INTEGER, INTENT(IN) :: KDDL,KNEU,NPOIN
+      DOUBLE PRECISION, INTENT(IN) :: WINF(3,NPTFR),XNEBOR(2*NPTFR)
+      DOUBLE PRECISION, INTENT(IN) :: YNEBOR(2*NPTFR),W(3,NPOIN),G
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3)
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: FLBOR
+!
+      INTEGER :: K,NB,INDIC
+      DOUBLE PRECISION :: EPS,HJ,HI,UI,UJ,VI,VJ,RNORM,CT,PRI,USN
+      DOUBLE PRECISION :: FLULOC(3),FLUENT,FLUSORT,INFLOW,OUTFLOW
+      DOUBLE PRECISION :: XN,YN
+!
+      EPS = 1.D-6
+!
+! 3. COMPUTE FLUXES AT THE BOUNDARIES
+!     START AT ZERO
+      FLUSORT = 0.D0
+      FLUENT  = 0.D0
+!
+! ====>   INLET FLUX
+!
+      DO K = 1 , NPTFR
+!
+        NB = NBOR(K)
+        INDIC = 0
+!
+        IF(LIMPRO(K,1).EQ.KDIR.OR.LIMPRO(K,1).EQ.KDDL) THEN
+!
+!
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!
+!   --->    INTERMEDIATE COMPUTATIONS
+!           -------------------------------
+!
+!         IF H IMPOSED
+          IF(LIMPRO(K,1).EQ.KDIR) THEN
+            HJ = WINF(1,K)
+            IF(HJ.GT.EPS) THEN
+              UJ = WINF(2,K) / HJ
+              VJ = WINF(3,K) / HJ
+            ELSE
+              HJ = 0.D0
+              UJ = 0.D0
+              VJ = 0.D0
+              INDIC = INDIC+1
+            ENDIF
+            HI = W(1,NB)
+            IF(HI.GT.EPS) THEN
+              UI = W(2,NB) / HI
+              VI = W(3,NB) / HI
+            ELSE
+              HI = 0.D0
+              UI = 0.D0
+              VI = 0.D0
+              INDIC = INDIC+1
+            ENDIF
+            XN = XNEBOR(K)
+            YN = YNEBOR(K)
+            RNORM = SQRT( XNEBOR(K+NPTFR)**2 + YNEBOR(K+NPTFR)**2 )
+!
+            IF(INDIC.LT.2) THEN
+              CALL FLUXE(HJ,UJ,VJ,HI,UI,VI,XN,YN,G,FLULOC)
+              OUTFLOW = FLULOC(1)*RNORM
+              FLUSORT = FLUSORT + OUTFLOW
+              FLBOR%R(K)=OUTFLOW
+            ELSE
+              FLULOC(1)= 0.D0
+              FLULOC(2)= 0.D0
+              FLULOC(3)= 0.D0
+              FLBOR%R(K)=0.0D0
+            ENDIF
+!
+! RA: LIMPRO .NE. KDIR
+          ELSE
+            HI = WINF(1,K)
+            IF(HI.GT.EPS) THEN
+             UI = WINF(2,K) / HI
+             VI = WINF(3,K) / HI
+            ELSE
+             HI = 0.D0
+             UI = 0.D0
+             VI = 0.D0
+             INDIC = INDIC+1
+            ENDIF
+            HJ = W(1,NB)
+            IF(HJ.GT.EPS) THEN
+             UJ = W(2,NB) / HJ
+             VJ = W(3,NB) / HJ
+            ELSE
+             HJ = 0.D0
+             UJ = 0.D0
+             VJ = 0.D0
+             INDIC = INDIC+1
+            ENDIF
+            XN = XNEBOR(K)
+            YN = YNEBOR(K)
+            RNORM = SQRT( XNEBOR(K+NPTFR)**2 + YNEBOR(K+NPTFR)**2 )
+!
+            IF(INDIC.LT.2) THEN
+             CALL FLUXE(HI,UI,VI,HJ,UJ,VJ,XN,YN,G,FLULOC)
+! RA
+             INFLOW = FLULOC(1)*RNORM
+             FLUENT = FLUENT + INFLOW
+             FLBOR%R(K)=INFLOW
+!
+            ELSE
+             FLULOC(1)= 0.D0
+             FLULOC(2)= 0.D0
+             FLULOC(3)= 0.D0
+             FLBOR%R(K)=0.0D0
+            ENDIF
+          ENDIF
+!
+          FLUX(NB,1)=FLUX(NB,1)-FLULOC(1)*RNORM
+          FLUX(NB,2)=FLUX(NB,2)-FLULOC(2)*RNORM
+          FLUX(NB,3)=FLUX(NB,3)-FLULOC(3)*RNORM
+!
+!------
+! 5. FLUX AT THE BOUNDARY
+!------
+!
+        ELSEIF(LIMPRO(K,1).EQ.KNEU) THEN
+!
+!
+          IF(W(1,NB).GT.0.) THEN
+            PRI =G*( W(1,NB)*W(1,NB))/2.D0
+            USN = (W(2,NB)*XNEBOR(K)+W(3,NB)*YNEBOR(K))/W(1,NB)
+            CT = SQRT(G*W(1,NB))
+!
+            IF((USN+2.D0*CT).LE.0.D0) THEN
+              PRI =0.D0
+            ELSEIF(((USN+2.D0*CT).GE.0.D0) .AND. (USN.LE.0.D0)) THEN
+              PRI = PRI * (1.D0 +  USN / 2.D0 / CT)
+     &                  * (1.D0 +  USN / 2.D0 / CT)
+     &                  * (1.D0 +  USN / 2.D0 / CT)
+     &                  * (1.D0 +  USN / 2.D0 / CT)
+!
+            ELSEIF(USN.GE.0.D0) THEN
+              PRI = PRI*(1.D0 + 2.D0 * USN / CT)
+            ENDIF
+!
+            FLUX(NB,2) = FLUX(NB,2) - XNEBOR(K+NPTFR) * PRI
+            FLUX(NB,3) = FLUX(NB,3) - YNEBOR(K+NPTFR) * PRI
+          ENDIF
+!
+        ENDIF
+      ENDDO ! K
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END

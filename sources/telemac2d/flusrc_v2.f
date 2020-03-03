@@ -277,9 +277,9 @@
           PSA2= TS22(1)*GE(1)+TS22(2)*GE(2)+TS22(3)*GE(3)
 !
 !
-          HDZ2 = -(PSA1*T12(1)+PSA2*T22(1))
-          HDXZ2 = -(PSA1*T12(2)+PSA2*T22(2))
-          HDYZ2 = -(PSA1*T12(3)+PSA2*T22(3))
+          HDZ2 = (PSA1*T12(1)+PSA2*T22(1))
+          HDXZ2 = (PSA1*T12(2)+PSA2*T22(2))
+          HDYZ2 = (PSA1*T12(3)+PSA2*T22(3))
 !
         ELSE
 !           -----
@@ -289,9 +289,9 @@
           HDXZ1 = 0.D0
           HDYZ1 = 0.D0
 !
-          HDZ2 = -GE(1)*CT2*2.D0
-          HDXZ2 = -GE(2)*CT2*2.D0
-          HDYZ2 = -GE(3)*CT2*2.D0
+          HDZ2 = GE(1)*CT2*2.D0
+          HDXZ2 = GE(2)*CT2*2.D0
+          HDYZ2 = GE(3)*CT2*2.D0
 !
         ENDIF
 !          -----
@@ -353,9 +353,9 @@
 !
           PSA = TS12(1)*GE(1)+TS12(2)*GE(2)+TS12(3)*GE(3)
 !
-          HDZ2 = -PSA*T12(1)
-          HDXZ2= -PSA*T12(2)
-          HDYZ2= -PSA*T12(3)
+          HDZ2 = PSA*T12(1)
+          HDXZ2= PSA*T12(2)
+          HDYZ2= PSA*T12(3)
 !
         ENDIF
 !       -----
