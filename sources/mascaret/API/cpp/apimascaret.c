@@ -712,7 +712,20 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
 
      return erreurFortran;
   }
+  int R_C_GET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
+  {
+     int erreurFortran, taille;
+     char nomVarFortran[40];
 
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
+
+     get_int_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, index2, index3, valeur);
+
+
+     return erreurFortran;
+  }
    // Lecture d'une variable de type booleen
    // Arguments en entree :
    //        Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
@@ -830,7 +843,19 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
 
      return erreurFortran;
   }
+  int R_C_SET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
+  {
+     int erreurFortran, taille;
+     char nomVarFortran[40];
 
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
+     memset(nomVarFortran + taille, ' ', 40 - taille);
+
+     set_int_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, index2, index3, valeur);
+
+     return erreurFortran;
+  }
    // Modification d'une variable de type booleen
    // Arguments en entree :
    //        Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
