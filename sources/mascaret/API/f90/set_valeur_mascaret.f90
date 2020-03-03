@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 ! *********************************************************************
    ! .................................................................................................................................
    ! Mutateurs permettant de modifier une valeur d'une variable d'une instance du modele ou de l'etat

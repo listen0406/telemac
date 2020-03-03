@@ -63,7 +63,7 @@ subroutine SOLVRO(                   &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL      J. SAINTE-MARIE
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !   FONCTION : RESOLUTION DES EQUATIONS DE SAINT VENANT
 !                      PAR UN SCHEMA DE ROE

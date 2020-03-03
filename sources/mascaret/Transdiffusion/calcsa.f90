@@ -29,7 +29,7 @@ subroutine CALCSA( SAD , &  ! Terme Source ajoutee  (kg/m3/s)
 !*****************************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - N.GOUTAL - M.LUCK
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !*****************************************************************************
 !
 !  FONCTION :

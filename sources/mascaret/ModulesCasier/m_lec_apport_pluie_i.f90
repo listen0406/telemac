@@ -20,7 +20,7 @@ module M_LEC_APPORT_PLUIE_I
 !***********************************************************************
 ! PROGICIEL : MASCARET       C. RISSOAN
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
    interface
 

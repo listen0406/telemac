@@ -20,7 +20,7 @@ module M_PRETRAIT_TRACER_INTERFACE_I
 !***********************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - M.LUCK
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 
    Interface

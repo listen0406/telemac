@@ -45,7 +45,7 @@ subroutine LEC_RESEAU    ( &
 ! PROGICIEL : MASCARET       S. MANDELKERN
 !                            F. ZAOUI                         
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 ! *********************************************************************
 !
 !   FONCTION : Lecture du reseau

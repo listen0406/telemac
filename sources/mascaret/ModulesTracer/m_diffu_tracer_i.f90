@@ -20,7 +20,7 @@ Module M_Diffu_tracer_I
 !***********************************************************************
 ! PROGICIEL : TRACER         Ch. BERTIER - M. LUCK
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 
    Interface

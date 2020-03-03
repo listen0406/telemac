@@ -20,7 +20,7 @@ MODULE M_APIMASCARET_STATIC
 !***********************************************************************
 ! PROGICIEL : MASCARET        J.-M. LACOMBE
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
   use M_MASCARET_T
   implicit none

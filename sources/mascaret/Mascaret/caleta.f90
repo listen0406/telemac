@@ -53,7 +53,7 @@ subroutine CALETA( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        F. MAUREL
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION : CALCUL DE L'ETAT DANS UNE CELLULE POUR UN SOLVEUR DE ROE

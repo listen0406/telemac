@@ -29,7 +29,7 @@ subroutine CQINJ( &
 ! *********************************************************************
 ! PROGICIEL : MASCARET        C. RISSOAN      N. GOUTAL
 !
-! VERSION : 8.1.4               EDF-CEREMA
+! VERSION : V8P2R0               EDF-CEREMA
 ! *********************************************************************
 !   FONCTION : CALCUL DU TABLEAU QINJEC DES APPORTS (DEBITS + DEVRESOIRS)
 !   --------

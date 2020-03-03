@@ -20,7 +20,7 @@ module M_TRACER_I
 !***********************************************************************
 ! PROGICIEL : TRACER       S.MANDELKERN - E.LEHMANN - N.GOUTAL - M.LUCK
 !
-! VERSION : 8.1.4            EDF-CEREMA
+! VERSION : V8P2R0            EDF-CEREMA
 !***********************************************************************
 
    interface

@@ -29,7 +29,7 @@ subroutine CFL2D1( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 !   FONCTION : CALCUL DU PAS DE TEMPS DANS LE CONFLUENT

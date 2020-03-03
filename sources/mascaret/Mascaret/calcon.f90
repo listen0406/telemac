@@ -35,7 +35,7 @@ subroutine CALCON( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        F. MAUREL
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !   FONCTION: RESOLUTION DE SAINT VENANT-2D PAR UNE METHODE VOLUME FINI
 !                   (SOLVEUR DE ROE) POUR LE CALCUL DES CONFLUENTS

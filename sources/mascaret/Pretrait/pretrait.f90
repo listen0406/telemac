@@ -74,7 +74,7 @@ subroutine  PRETRAIT                                       ( &
 ! PROGICIEL : MASCARET       S. MANDELKERN - N. GOUTAL
 !                            F. ZAOUI
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 ! *********************************************************************
 !  FONCTION : LECTURE DU FICHIER CAS PAR APPEL DU LOGICIEL DAMOCLES.
 !----------------------------------------------------------------------
@@ -420,7 +420,7 @@ subroutine  PRETRAIT                                       ( &
    call DATE_S(chaine_date)
 
    if( VersionCode == 3 ) then
-      write(UniteListing,10000) ' 8.1.4 ', chaine_date
+      write(UniteListing,10000) ' V8P2R0 ', chaine_date
    endif
 
    if( VersionCode == 2 ) then

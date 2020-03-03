@@ -45,7 +45,7 @@ subroutine  KSING                       ( &
 !                             P. CHERUBINI
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.4               EDF-CEREMA
+! VERSION : V8P2R0               EDF-CEREMA
 ! *********************************************************************
 !   FONCTION :
 !   --------

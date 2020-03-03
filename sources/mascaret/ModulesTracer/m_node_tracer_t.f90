@@ -20,7 +20,7 @@ Module M_NODE_TRACER_T
 !***********************************************************************
 ! PROGICIEL : MASCARET-TRACER     F. ZAOUI
 !
-! VERSION : 8.1.4                   EDF-CEREMA
+! VERSION : V8P2R0                   EDF-CEREMA
 !***********************************************************************
 
    type NODE_TRACER_T

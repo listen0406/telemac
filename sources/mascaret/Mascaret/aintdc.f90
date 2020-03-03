@@ -27,7 +27,7 @@ function AINTDC( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !
 !                     CALCUL DE L'INTEGRALE
 !                     SOMME DE 0 A S DE : 1./S * (DC/DX A S CONST) * DS

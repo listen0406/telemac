@@ -38,7 +38,7 @@ subroutine STOCK_TRACER( X , &
 !*****************************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - M. LUCK
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !*****************************************************************************
 !
 !  FONCTION :

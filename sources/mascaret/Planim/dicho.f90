@@ -26,7 +26,7 @@ subroutine DICHO              ( &
 ! *********************************************************************
 ! PROGICIEL : MASCARET         N. GOUTAL       F. MAUREL
 !
-! VERSION : 8.1.4                EDF-CEREMA
+! VERSION : V8P2R0                EDF-CEREMA
 ! *********************************************************************
 !
 ! FONCTION :        RECHERCHE PAR DICHOTOMIE DES BORNES DE L'INTERVALLE

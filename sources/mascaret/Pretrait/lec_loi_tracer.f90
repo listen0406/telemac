@@ -31,7 +31,7 @@ subroutine LEC_LOI_TRACER( &
 ! PROGICIEL : TRACER         M. LUCK
 !                            F. ZAOUI                        
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !*****************************************************************************
 !  Fonction : Lecture des lois temporelles d'evolution de concentration
 !  --------    (pour CL et apports)

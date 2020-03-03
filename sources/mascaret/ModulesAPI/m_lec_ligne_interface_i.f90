@@ -21,7 +21,7 @@ module M_LEC_LIGNE_INTERFACE_I
 !***********************************************************************
 ! PROGICIEL : MASCARET        J.-M. LACOMBE
 !
-! VERSION : 8.1.4              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 
 interface
@@ -48,7 +48,7 @@ subroutine LEC_LIGNE_INTERFACE( &
 ! *********************************************************************
 ! PROGICIEL : MASCARET       S. MANDELKERN
 !
-! VERSION : 8.1.4                EDF-CEREMA
+! VERSION : V8P2R0                EDF-CEREMA
 ! *********************************************************************
 !
 !

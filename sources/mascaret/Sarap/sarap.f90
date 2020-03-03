@@ -70,7 +70,7 @@ subroutine SARAP ( &
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.4               EDF-CEREMA
+! VERSION : V8P2R0               EDF-CEREMA
 ! *********************************************************************
 ! FONCTION :                                                          .
 ! .          CALCUL EN REGIME PERMANENT A L'AIDE DU CODE SARA         .
