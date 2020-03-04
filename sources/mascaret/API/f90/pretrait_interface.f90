@@ -371,8 +371,12 @@ use Fox_dom                 ! parser XML Fortran
 
   ! FoX XML
   !--------
-  type(Node), pointer :: document,element,champ1,champ2,champ3
-  type(DOMconfiguration), pointer :: config
+  type(Node), pointer :: document => null()
+  type(Node), pointer :: element => null()
+  type(Node), pointer :: champ1 => null()
+  type(Node), pointer :: champ2 => null()
+  type(Node), pointer :: champ3 => null()
+  type(DOMconfiguration), pointer :: config => null()
   type(DOMException) :: ex
   integer :: ios
   integer, allocatable      :: itab(:)
@@ -2342,8 +2346,8 @@ call LEC_DEVER             ( &
   !Erreur%arbredappel = !arbredappel_old
 !     write(12,*)'Fin Pretrait'
 
-   !call destroy(document)
-   !call destroy(config)
+   call destroy(document)
+   call destroy(config)
 
   return
 
