@@ -154,7 +154,7 @@ class Mascaret(object):
 
         @param str masc_files: file name listing all the Mascaret files
         """
-        masc_file_c = ctypes.c_char_p(masc_file.encode())
+        masc_file_c = (ctypes.c_char_p * 1)(masc_file.encode('utf8'))
         id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         iprint_c = (ctypes.c_int * 1)(self.iprint)
         self.logger.debug('Importing a model...')
@@ -542,15 +542,16 @@ class Mascaret(object):
         :return: sizes
         :rtype: int, int, int
         """
-        var_name_c = ctypes.c_char_p(var_name.encode('utf-8'))
-
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         index = ctypes.c_int(index+1)
         size1 = ctypes.c_int()
         size2 = ctypes.c_int()
         size3 = ctypes.c_int()
+
         self.logger.debug('Getting the size of {}...'.format(var_name))
         self.error = self.libmascaret.C_GET_TAILLE_VAR_MASCARET(
-            self.id_masc, var_name_c, index, ctypes.byref(size1),
+            id_masc_c, var_name_c, ctypes.byref(index), ctypes.byref(size1),
             ctypes.byref(size2), ctypes.byref(size3))
         self.logger.debug('size = {} {} {}.'
                           .format(size1.value, size2.value, size3.value))

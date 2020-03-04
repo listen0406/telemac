@@ -236,26 +236,7 @@
      return erreurFortran;
   }
 
-  int C_IMPORT_MODELE_MASCARET_ONEFILE(int *Identifiant , int *Impression, char *MascFile)
-  {
-     int erreurFortran;
-     int i, Taille, strsize;
-     char *tabNomFichierFortran = NULL;
-     char *typeNomFichierFortran = NULL;
-     char *FichierMascaret;
-
-     strsize = strlen(MascFile);
-     Taille = 0;
-     FichierMascaret = (char*)malloc( 255 * sizeof( char ) );
-     strcpy(FichierMascaret, MascFile);
-     memset(FichierMascaret+strsize, ' ', 255-strsize);
-
-     import_modele_mascaret_(&erreurFortran, Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, Impression, FichierMascaret);
-
-     return erreurFortran;
-  }
-  
-    int R_C_IMPORT_MODELE_MASCARET_ONEFILE(int *Identifiant , int *Impression, char **MascFile)
+    int C_IMPORT_MODELE_MASCARET_ONEFILE(int *Identifiant , int *Impression, char **MascFile)
   {
      int erreurFortran;
      int i, Taille, strsize;
@@ -594,21 +575,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        taille2     : valeur max du 2e  indice
    //        taille3     : valeur max du 3e  indice
    // .................................................................................................................................
-  int C_GET_TAILLE_VAR_MASCARET(int Identifiant, char *NomVar, int index1, int *taille1, int *taille2, int *taille3)
-  {
-     int erreurFortran, taille;
-     char nomVarFortran[40];
-
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
-     memset(nomVarFortran + taille, ' ', 40 - taille);
-
-     get_taille_var_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, taille1, taille2, taille3);
-
-     return erreurFortran;
-  }
-
-  int R_C_GET_TAILLE_VAR_MASCARET(int *Identifiant, char **NomVar, int *index1, int *taille1, int *taille2, int *taille3)
+  int C_GET_TAILLE_VAR_MASCARET(int *Identifiant, char **NomVar, int *index1, int *taille1, int *taille2, int *taille3)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];

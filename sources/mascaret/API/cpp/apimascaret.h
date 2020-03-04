@@ -106,8 +106,7 @@
    //.................................................................................................................................
    // Importation d'un modele mascaret a partir d'un fichier listant les fichiers natifs de Mascaret
    // .................................................................................................................................
-   EXTC int C_IMPORT_MODELE_MASCARET_ONEFILE(int *, int *, char *);
-   EXTC int R_C_IMPORT_MODELE_MASCARET_ONEFILE(int *, int *, char **);
+   EXTC int C_IMPORT_MODELE_MASCARET_ONEFILE(int *, int *, char **);
    // Arguments en entree :
    //      Identifiant    : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      Impression     : impression sur les fichiers listing (1-> Vrai 0-> Faux)
@@ -250,8 +249,7 @@
    // Accede a la taille maximum des indexes pour acceder a une variable
    // RQ : Depend de l'instance du modele ou de l'etat
    // .................................................................................................................................
-   EXTC int C_GET_TAILLE_VAR_MASCARET(int , char *, int , int *, int *, int *);
-   EXTC int R_C_GET_TAILLE_VAR_MASCARET(int *, char **, int *, int *, int *, int *);
+   EXTC int C_GET_TAILLE_VAR_MASCARET(int *, char **, int *, int *, int *, int *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
