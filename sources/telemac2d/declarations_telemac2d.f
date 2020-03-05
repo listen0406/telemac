@@ -1366,6 +1366,10 @@
 !
       INTEGER RLEVELS,RLEVEL
 !
+!     CHOICE OF THE NUMERICAL SCHEME FOR FINITE VOLUME
+!
+      INTEGER ICIN,NORDRE
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES

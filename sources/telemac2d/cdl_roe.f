@@ -11,17 +11,65 @@
 !
       INTEGER, INTENT(IN) :: NPTFR,NBOR(NPTFR),LIMPRO(NPTFR,6),KDIR
       INTEGER, INTENT(IN) :: KDDL,KNEU,NPOIN
-      DOUBLE PRECISION, INTENT(IN) :: WINF(3,NPTFR),XNEBOR(2*NPTFR)
+      DOUBLE PRECISION, INTENT(IN) :: XNEBOR(2*NPTFR)
       DOUBLE PRECISION, INTENT(IN) :: YNEBOR(2*NPTFR),W(3,NPOIN),G
-      DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),WINF(3,NPTFR)
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: FLBOR
 !
-      INTEGER :: K,NB,INDIC
+      INTEGER :: K,NB,INDIC,IEL
       DOUBLE PRECISION :: EPS,HJ,HI,UI,UJ,VI,VJ,RNORM,CT,PRI,USN
       DOUBLE PRECISION :: FLULOC(3),FLUENT,FLUSORT,INFLOW,OUTFLOW
-      DOUBLE PRECISION :: XN,YN
+      DOUBLE PRECISION :: XN,YN,PI,R,R1,RLAMB0
 !
       EPS = 1.D-6
+!
+      DO K = 1 , NPTFR
+!
+!       IF H IS FREE OR INFLOW IS FREE
+        IF(LIMPRO(K,1).EQ.KDDL.OR.LIMPRO(K,2).EQ.KDDL) THEN
+          IEL = NBOR(K)
+          XN = XNEBOR(K)
+          YN = YNEBOR(K)
+          HJ = W(1,IEL)
+          IF(HJ.GT.EPS) THEN
+            UJ = W(2,IEL)/HJ
+            VJ = W(3,IEL)/HJ
+            R  =  UJ*XN + VJ*YN-2.D0*SQRT(G*HJ)
+            R1 =  UJ*XN + VJ*YN+2.D0*SQRT(G*HJ)
+!
+!           IF IN/OUTFLOW IMPOSED
+            IF(LIMPRO(K,2).EQ.KDIR) THEN
+!
+!             Q GIVEN ; COMPUTES H FOR A SUBCRITICAL ENTRY
+              RLAMB0 = UJ*XN + VJ*YN
+              IF ( RLAMB0.LE.0.D0) THEN
+                PI = -R+RLAMB0
+                HI = (PI**2/4.D0)/G
+                UI = WINF(2,K)/HI
+                VI = WINF(3,K)/HI
+                WINF(1,K) = HI
+              ENDIF
+            ENDIF
+!
+!           IF H IMPOSED
+            IF(LIMPRO(K,1).EQ.KDIR) THEN
+!
+!             H GIVEN ; COMPUTES Q FOR A SUBCRITICAL OUTFLOW
+              HI = WINF(1,K)
+!
+              RLAMB0 = UJ*XN + VJ*YN
+              IF (RLAMB0.GE.-0.0001D0) THEN
+                UI = (R1-2.D0*SQRT(G*HI))*XN
+                VI = (R1-2.D0*SQRT(G*HI))*YN
+                WINF(2,K) = UI*HI
+                WINF(3,K) = VI*HI
+              ENDIF
+            ENDIF
+          ENDIF
+!
+        ENDIF
+!
+      ENDDO !  K
 !
 ! 3. COMPUTE FLUXES AT THE BOUNDARIES
 !     START AT ZERO

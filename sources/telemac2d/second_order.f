@@ -2,11 +2,80 @@
                      SUBROUTINE SECOND_ORDER
 !                    ***********************
 !
-     &(LT,NPOIN,NELMAX,NSEG,NU,NUBO,X,Y,AIRE,AIRS,CMI,JMI,ZF,
-     & DPX,DPY,DSZ0,BETA,AIRST,T1,T2,T3,T4,T5,MESH,LOGFR,NBOR,NPTFR,
-     & KDIR,KNEU,LIMPRO,NELEM,UA,DJX,DJY,DX,DY,IVIS,CVIS,CE,ELTSEG,
-     & CFL,DT,G,VNOCL,XNEBOR,YNEBOR,IFABOR,CORR_I,CORR_J,
-     & CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
+     &(LT,NPOIN,NELMAX,NSEG,NU,NUBO,X,Y,AIRE,AIRS,CMI,JMI,ZF,DPX,DPY,
+     & DSZ0,BETA,AIRST,T1,T2,T3,T4,T5,MESH,LOGFR,NBOR,NPTFR,KDIR,KNEU,
+     & LIMPRO,NELEM,UA,DJX,DJY,DX,DY,IVIS,CVIS,CE,ELTSEG,CFL,DT,G,VNOCL,
+     & XNEBOR,YNEBOR,IFABOR,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
+     & CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
+!
+!***********************************************************************
+! TELEMAC2D
+!***********************************************************************
+!
+!>@brief  Computes the corrections of water depth, velocity, bottom and
+!!        slope source term for spatial second order computation
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param  [in]      AIRE       ELEMENT AREA
+!>@param  [in]      AIRS       CELL AREA
+!>@param  [in]      AIRST      AREA OF SUB-TRIANGLES
+!>@param  [in,out]  BETA       EXTRAPOLATION COEFFICIENT FOR ORDRE 2
+!>@param  [in,out]  CE         FLUX INCREMENT AT INTERFACES
+!>@param  [in]      CFL        DESIRED COURANT NUMBER
+!>@param  [in]      CMI        COORDINATES OF MIDDLE PONTS OF EDGES
+!>@param  [in,out]  CORR_HL    2ND ORDER CORRECTION FOR WATER DETPH
+!>@param  [in,out]  CORR_HR    2ND ORDER CORRECTION FOR WATER DEPTH
+!>@param  [in,out]  CORR_I     2ND ORDER CORRECTION FOR SLOPE TERM
+!>@param  [in,out]  CORR_J     2ND ORDER CORRECTION FOR SLOPE TERM
+!>@param  [in,out]  CORR_UL    2ND ORDER CORRECTION FOR VELOCITY
+!>@param  [in,out]  CORR_UR    2ND ORDER CORRECTION FOR VELOCITY
+!>@param  [in,out]  CORR_VL    2ND ORDER CORRECTION FOR VELOCITY
+!>@param  [in,out]  CORR_VR    2ND ORDER CORRECTION FOR VELOCITY
+!>@param  [in,out]  CORR_ZL    2ND ORDER CORRECTION FOR BOTTOM
+!>@param  [in,out]  CORR_ZR    2ND ORDER CORRECTION FOR BOTTOM
+!>@param  [in]      CVIS       COEFFICIENT OF TRACER DIFFUSION
+!>@param  [in]      DJX        GRADIENT PER TRIANGLE
+!>@param  [in]      DJY        GRADIENT PER TRIANGLE
+!>@param  [in]      DT         TIME STEP
+!>@param  [in]      DX         GRADIENTS AT NODES
+!>@param  [in]      DY         GRADIENTS AT NODES
+!>@param  [in]      DPX        GRADIENTS OF P1 BASE FUNCTIONS
+!>@param  [in]      DPY        GRADIENTS OF P1 BASE FUNCTIONS
+!>@param  [in,out]  DSZ0       VARIATION OF Z FOR ORDER 2
+!>@param  [in]      ELTSEG     SEGMENT NUMBERS PER ELEMENT
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!>@param  [in]      IVIS       OPTION FOR THE DIFFUSION OF VELOCITIES
+!>@param  [in]      JMI        NUMBER OF THE TRIANGLE IN WHICH IS
+!!                             LOCATED THE MIDPOINT OF THE INTERFACE
+!>@param  [in]      KDIR       CONVENTION FOR DIRICHLET POINTS
+!>@param  [in]      KNEU       CONVENTION NEUMANN POINTS
+!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
+!>@param  [in,out]  LOGFR      REFERENCE OF BOUNDARY NODES
+!>@param  [in]      LT         NUMBER OF TIME STEP
+!>@param  [in]      NBOR       GLOBAL INDICES FOR BORD NODES
+!>@param  [in]      NELMAX     MAXIMUM NUMBER OF ELEMENTS
+!>@param  [in]      NELEM      NUMBER OF ELEMENTS
+!>@param  [in]      NPOIN      TOTAL NUMBER OF NODES
+!>@param  [in]      NPTFR      TOTAL NUMBER OF BOUNDARY NODES
+!>@param  [in]      NSEG       TOTAL NUMBER OF SEGMENTS
+!>@param  [in]      NU         INDICES OF NODES FOR TRIANGLE
+!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
+!>@param  [in,out]  T1         WORKING TABLE
+!>@param  [in,out]  T2         WORKING TABLE
+!>@param  [in,out]  T3         WORKING TABLE
+!>@param  [in,out]  T4         WORKING TABLE
+!>@param  [in,out]  T5         WORKING TABLE
+!>@param  [in,out]  UA         STATES VARIABLE 1:H 2:HU 3:HV
+!>@param  [in]      VNOCL      NORMAL TO THE INTERFACE
+!!                             (2 FIRS COMPOSANTES) AND
+!!                             SEGMENT LENGTH (3RD COMPONENT)
+!>@param  [in]      X          COORDINATES OF MESH NODES
+!>@param  [in]      XNEBOR     NORMAL TO BOUNDARY POINTS
+!>@param  [in]      YNEBOR     NORMAL TO BOUNDARY POINTS
+!>@param  [in]      Y          COORDINATES OF MESH NODES
+!>@param  [in]      ZF         BED TOPOGRAPHY (BATHYMETRY)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D , ONLY : DSH_FC,DSU_FC,DSV_FC,
@@ -16,6 +85,8 @@
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
       USE BIEF_DEF
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IMPLICIT NONE
 !
@@ -54,6 +125,8 @@
 !
       DOUBLE PRECISION EXLIM
       EXTERNAL         EXLIM
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DEMI = 0.5D0
       EPS = 1.D-6
@@ -557,6 +630,7 @@
           DT    =MIN(DT, AUX1*DTLL_FC(IS))
         ENDDO
       ENDIF
+
 !     FOR PARALLELISME
       IF(NCSIZE.GT.1) DT=P_DMIN(DT)
 !
