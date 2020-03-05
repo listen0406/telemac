@@ -333,14 +333,16 @@ class Mascaret(object):
         :return: scalar value
         :rtype: float
         """
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         val_c = ctypes.c_double()
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
-        var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
         self.logger.debug('Getting {}...'.format(var_name))
         self.error = self.libmascaret.C_GET_DOUBLE_MASCARET(
-            self.id_masc, var_name_c, i_c, j_c, k_c, ctypes.byref(val_c))
+            id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
+            ctypes.byref(k_c), ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
         return val_c.value
@@ -357,14 +359,16 @@ class Mascaret(object):
         :return: scalar value
         :rtype: int
         """
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         val_c = ctypes.c_int()
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
-        var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
         self.logger.debug('Getting {}...'.format(var_name))
         self.error = self.libmascaret.C_GET_INT_MASCARET(
-            self.id_masc, var_name_c, i_c, j_c, k_c, ctypes.byref(val_c))
+            id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
+            ctypes.byref(k_c), ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
         return val_c.value
@@ -381,16 +385,17 @@ class Mascaret(object):
         :return: scalar value
         :rtype: bool
         """
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         val_c = ctypes.c_int()
         true_c = ctypes.c_int()
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
-        var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
         self.logger.debug('Getting {}...'.format(var_name))
         self.error = self.libmascaret.C_GET_BOOL_MASCARET(
-            self.id_masc, var_name_c, i_c, j_c, k_c,
-            ctypes.byref(val_c), ctypes.byref(true_c))
+            id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
+            ctypes.byref(k_c), ctypes.byref(val_c), ctypes.byref(true_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
         return val_c.value == true_c.value
@@ -407,14 +412,16 @@ class Mascaret(object):
         :return: scalar value
         :rtype: str
         """
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         val_c = ctypes.POINTER(ctypes.c_char_p)()
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
-        var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
         self.logger.debug('Getting {}...'.format(var_name))
         self.error = self.libmascaret.C_GET_STRING_MASCARET(
-            self.id_masc, var_name_c, i_c, j_c, k_c, ctypes.byref(val_c))
+            id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
+            ctypes.byref(k_c), ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(ctypes.string_at(val_c)))
 
         return str(ctypes.string_at(val_c), 'utf-8')
@@ -430,14 +437,16 @@ class Mascaret(object):
         @param int j: second index of the Mascaret variable
         @param int k: third index of the Mascaret variable
         """
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         val_c = ctypes.c_int(val)
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
-        var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
         self.logger.debug('Setting {}...'.format(var_name))
         self.error = self.libmascaret.C_SET_INT_MASCARET(
-            self.id_masc, var_name_c, i_c, j_c, k_c, val_c)
+            id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
+            ctypes.byref(k_c), ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
     def set_bool(self, var_name, val, i=0, j=0, k=0):
@@ -451,14 +460,16 @@ class Mascaret(object):
         @param int j: second index of the Mascaret variable
         @param int k: third index of the Mascaret variable
         """
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         val_c = ctypes.c_int(val)
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
-        var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
         self.logger.debug('Setting {}...'.format(var_name))
         self.error = self.libmascaret.C_SET_BOOL_MASCARET(
-            self.id_masc, var_name_c, i_c, j_c, k_c, val_c)
+            id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
+            ctypes.byref(k_c), ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
     def set_string(self, var_name, val, i=0, j=0, k=0):
@@ -472,14 +483,16 @@ class Mascaret(object):
         @param int j: second index of the Mascaret variable
         @param int k: third index of the Mascaret variable
         """
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
-        var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
-        val_c = ctypes.c_char_p(val.encode("utf-8"))
+        val_c = (ctypes.c_char_p * 1)(val.encode("utf-8"))
         self.logger.debug('Setting {}...'.format(var_name))
         self.error = self.libmascaret.C_SET_STRING_MASCARET(
-            self.id_masc, var_name_c, i_c, j_c, k_c, val_c)
+            id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
+            ctypes.byref(k_c), val_c)
         self.logger.debug('Value: val={}.'.format(ctypes.string_at(val_c)))
 
     def set_double(self, var_name, val, i=0, j=0, k=0):
@@ -493,14 +506,16 @@ class Mascaret(object):
         @param int j: second index of the Mascaret variable
         @param int k: third index of the Mascaret variable
         """
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         val_c = ctypes.c_double(val)
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
-        var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
         self.logger.debug('Setting {}...'.format(var_name))
         self.error = self.libmascaret.C_SET_DOUBLE_MASCARET(
-            self.id_masc, var_name_c, i_c, j_c, k_c, val_c)
+            id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
+            ctypes.byref(k_c), ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
     def get_type_var(self, var_name):

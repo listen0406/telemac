@@ -278,8 +278,7 @@
     * RQ : Depend de l'instance du modele ou de l'etat
     *
     *********************************************************************************************************************************/
-   EXTC int C_GET_DOUBLE_MASCARET(int , char *, int , int , int , double *);
-   EXTC int R_C_GET_DOUBLE_MASCARET(int *, char **, int *, int *, int *, double *);
+   EXTC int C_GET_DOUBLE_MASCARET(int *, char **, int *, int *, int *, double *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -289,8 +288,7 @@
    // Argument en sortie :
    //      valeur       : valeur du double de la variable pour les indexes specifies
 
-   EXTC int C_GET_INT_MASCARET(int , char *, int , int , int , int *);
-   EXTC int R_C_GET_INT_MASCARET(int *, char **, int *, int *, int *, int *);
+   int C_GET_INT_MASCARET(int *, char **, int *, int *, int *, int *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -300,7 +298,7 @@
    // Argument en sortie :
    //      valeur       : valeur de l'entier de la variable pour les indexes specifies
 
-   EXTC int C_GET_BOOL_MASCARET(int , char *, int , int , int , int *, int *);
+   EXTC int C_GET_BOOL_MASCARET(int *, char **, int *, int *, int *, int *, int *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -311,7 +309,7 @@
    //      valeur       : valeur du boolean (sous la forme d'un entier : 1 ->VRAI, 0 ->FAUX) de la variable pour les indexes specifies
    //      trueref      : valeur du boolean pour true sous la forme d'un entier
 
-   EXTC int C_GET_STRING_MASCARET(int , char *, int , int , int , char **);
+   EXTC int C_GET_STRING_MASCARET(int *, char **, int *, int *, int *, char **);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -327,8 +325,7 @@
     * RQ : Depend de l'instance du modele ou de l'etat
     *
     *********************************************************************************************************************************/
-   EXTC int C_SET_DOUBLE_MASCARET(int , char *, int , int , int , double );
-   EXTC int R_C_SET_DOUBLE_MASCARET(int *, char **, int *, int *, int *, double *);
+   EXTC int C_SET_DOUBLE_MASCARET(int *, char **, int *, int *, int *, double *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -337,8 +334,7 @@
    //      index3      : valeur du 3e indice
    //      valeur      : nouvelle valeur de la variable pour les indexes specifies
 
-   EXTC int C_SET_INT_MASCARET(int , char *, int , int , int , int );
-   EXTC int R_C_SET_INT_MASCARET(int *, char **, int *, int *, int *, int *);
+   EXTC int C_SET_INT_MASCARET(int *, char **, int *, int *, int *, int *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -347,7 +343,7 @@
    //      index3      : valeur du 3e indice
    //      valeur      : nouvelle valeur de la variable pour les indexes specifies
 
-   EXTC int C_SET_BOOL_MASCARET(int , char *, int , int , int , int );
+   EXTC int C_SET_BOOL_MASCARET(int *, char **, int *, int *, int *, int *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
@@ -356,7 +352,7 @@
    //      index3      : valeur du 3e indice
    //      valeur      : nouvelle valeur de la variable pour les indexes specifies (sous la forme d'un entier : 1 ->VRAI, 0 ->FAUX)
 
-   EXTC int C_SET_STRING_MASCARET(int , char *, int , int , int , char *);
+   EXTC int C_SET_STRING_MASCARET(int *, char **, int *, int *, int *, char **);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET

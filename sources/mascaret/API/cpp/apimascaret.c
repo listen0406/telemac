@@ -630,20 +630,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        index2      : valeur du 2e indice
    //        index3      : valeur du 3e indice
    //        valeur      : valeur de la variable pour les indexes specifies
-  int C_GET_DOUBLE_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, double *valeur)
-  {
-     int erreurFortran, taille;
-     char nomVarFortran[40];
-
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
-     memset(nomVarFortran + taille, ' ', 40 - taille);
-
-     get_double_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeur);
-
-     return erreurFortran;
-  }
-  int R_C_GET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, double *valeur)
+  int C_GET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, double *valeur)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];
@@ -665,21 +652,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        index2      : valeur du 2e indice
    //        index3      : valeur du 3e indice
    //        valeur      : valeur de la variable pour les indexes specifies
-  int C_GET_INT_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int *valeur)
-  {
-     int erreurFortran, taille;
-     char nomVarFortran[40];
-
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
-     memset(nomVarFortran + taille, ' ', 40 - taille);
-
-     get_int_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeur);
-
-
-     return erreurFortran;
-  }
-  int R_C_GET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
+  int C_GET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];
@@ -701,16 +674,16 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        index2      : valeur du 2e indice
    //        index3      : valeur du 3e indice
    //        valeur      : valeur de la variable pour les indexes specifies
-  int C_GET_BOOL_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int *valeur, int *trueref)
+  int C_GET_BOOL_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur, int *trueref)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];
 
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
      memset(nomVarFortran + taille, ' ', 40 - taille);
 
-     get_bool_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeur, trueref);
+     get_bool_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, index2, index3, valeur, trueref);
 
 
      return erreurFortran;
@@ -724,24 +697,23 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        index2      : valeur du 2e indice
    //        index3      : valeur du 3e indice
    //        valeur      : valeur de la variable pour les indexes specifies
-  int C_GET_STRING_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, char **valeur)
+  int C_GET_STRING_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, char **valeur)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];
      char valeurFortran[256];
      char *chaineC;
 
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
      memset(nomVarFortran + taille, ' ', 40 - taille);
 
-     get_string_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeurFortran);
+     get_string_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, index2, index3, valeurFortran);
 
      chaineC = (char*)malloc( 256 * sizeof( char ) );
      memcpy(chaineC, valeurFortran, 256 * sizeof(char));
      taille = 256;
      while(chaineC[taille-1] == ' ') chaineC[--taille] = 0;
-
      *valeur = chaineC;
 
      return erreurFortran;
@@ -762,21 +734,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        index2      : valeur du 2e indice
    //        index3      : valeur du 3e indice
    //        valeur      : nouvelle valeur de la variable pour les indexes specifies
-  int C_SET_DOUBLE_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, double valeur)
-  {
-     int erreurFortran, taille;
-     char nomVarFortran[40];
-
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
-     memset(nomVarFortran + taille, ' ', 40 - taille);
-
-     set_double_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, &valeur);
-
-     return erreurFortran;
-  }
-
-  int R_C_SET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, double *valeur)
+  int C_SET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, double *valeur)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];
@@ -797,20 +755,7 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        index2      : valeur du 2e indice
    //        index3      : valeur du 3e indice
    //        valeur      : nouvelle valeur de la variable pour les indexes specifies
-  int C_SET_INT_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int valeur)
-  {
-     int erreurFortran, taille;
-     char nomVarFortran[40];
-
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
-     memset(nomVarFortran + taille, ' ', 40 - taille);
-
-     set_int_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, &valeur);
-
-     return erreurFortran;
-  }
-  int R_C_SET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
+  int C_SET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];
@@ -831,16 +776,16 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        index2      : valeur du 2e indice
    //        index3      : valeur du 3e indice
    //        valeur      : nouvelle valeur de la variable pour les indexes specifies
-  int C_SET_BOOL_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, int valeur)
+  int C_SET_BOOL_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];
 
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
      memset(nomVarFortran + taille, ' ', 40 - taille);
 
-     set_bool_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, &valeur);
+     set_bool_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, index2, index3, valeur);
 
      return erreurFortran;
   }
@@ -853,21 +798,21 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        index2      : valeur du 2e indice
    //        index3      : valeur du 3e indice
    //        valeur      : nouvelle valeur de la variable pour les indexes specifies
-  int C_SET_STRING_MASCARET(int Identifiant, char *NomVar, int index1, int index2, int index3, char *valeur)
+  int C_SET_STRING_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, char **valeur)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];
      char valeurFortran[256];
 
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
      memset(nomVarFortran + taille, ' ', 40 - taille);
 
-     taille = strlen(valeur);
-     strcpy(valeurFortran, valeur);
+     taille = strlen(valeur[0]);
+     strcpy(valeurFortran, valeur[0]);
      memset(valeurFortran + taille, ' ', 256 - taille);
 
-     set_string_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, &index1, &index2, &index3, valeurFortran);
+     set_string_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, index2, index3, valeurFortran);
 
      return erreurFortran;
   }
