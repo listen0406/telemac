@@ -1280,7 +1280,6 @@ files: friction_def.f
   cdl_fv.f
   fluxe.f
   cdl_roe.f
-  flusew.f
   flusrc_v2.f
   hyd_fv.f
   flux_fv.f

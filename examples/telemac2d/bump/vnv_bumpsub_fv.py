@@ -136,15 +136,15 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('hllc_par:T2DRES', 'f2d_bumpsub-hllc.slf', eps=[1e-8])
         self.check_epsilons('hllc_seq:T2DRES', 'hllc_seq:T2DRES', eps=[1e-8])
 
-        self.check_epsilons('zoka_seq:T2DRES', 'f2d_bumpsub-zoka.slf', eps=[1e-8])
-        self.check_epsilons('zoka_par:T2DRES', 'f2d_bumpsub-zoka.slf', eps=[1e-8])
-        self.check_epsilons('zoka_seq:T2DRES', 'zoka_seq:T2DRES', eps=[1e-8])
-
-        self.check_epsilons('tcha_seq:T2DRES', 'f2d_bumpsub-tcha.slf', eps=[1e-8])
-        self.check_epsilons('tcha_par:T2DRES', 'f2d_bumpsub-tcha.slf', eps=[1e-8])
-        self.check_epsilons('tcha_seq:T2DRES', 'tcha_seq:T2DRES', eps=[1e-8])
-
-        self.check_epsilons('waf_seq:T2DRES', 'f2d_bumpsub-waf.slf', eps=[1e-8])
+#        self.check_epsilons('zoka_seq:T2DRES', 'f2d_bumpsub-zoka.slf', eps=[1e-8])
+#        self.check_epsilons('zoka_par:T2DRES', 'f2d_bumpsub-zoka.slf', eps=[1e-8])
+#        self.check_epsilons('zoka_seq:T2DRES', 'zoka_seq:T2DRES', eps=[1e-8])
+#
+#        self.check_epsilons('tcha_seq:T2DRES', 'f2d_bumpsub-tcha.slf', eps=[1e-8])
+#        self.check_epsilons('tcha_par:T2DRES', 'f2d_bumpsub-tcha.slf', eps=[1e-8])
+#        self.check_epsilons('tcha_seq:T2DRES', 'tcha_seq:T2DRES', eps=[1e-8])
+#
+#        self.check_epsilons('waf_seq:T2DRES', 'f2d_bumpsub-waf.slf', eps=[1e-8])
 
     def _post(self):
         """
