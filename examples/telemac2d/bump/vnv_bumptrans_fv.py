@@ -121,31 +121,31 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-#        self.check_epsilons('roe_seq:T2DRES', 'f2d_bumptrans-roe.slf', eps=[1e-8])
-#        self.check_epsilons('roe_par:T2DRES', 'f2d_bumptrans-roe.slf', eps=[1e-8])
-#        self.check_epsilons('roe_seq:T2DRES', 'roe_seq:T2DRES', eps=[1e-8])
+        self.check_epsilons('roe_seq:T2DRES', 'f2d_bumptrans-roe.slf', eps=[1e-8])
+        self.check_epsilons('roe_par:T2DRES', 'f2d_bumptrans-roe.slf', eps=[1e-8])
+        self.check_epsilons('roe_seq:T2DRES', 'roe_seq:T2DRES', eps=[1e-8])
 
-        self.check_epsilons('kin1_seq:T2DRES', 'f2d_bumptrans-kin1.slf', eps=[1e-8])
-        self.check_epsilons('kin1_par:T2DRES', 'f2d_bumptrans-kin1.slf', eps=[1e-8])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES', eps=[1e-8])
+       self.check_epsilons('kin1_seq:T2DRES', 'f2d_bumptrans-kin1.slf', eps=[1e-8])
+       self.check_epsilons('kin1_par:T2DRES', 'f2d_bumptrans-kin1.slf', eps=[1e-8])
+       self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES', eps=[1e-8])
 
-        self.check_epsilons('kin2_seq:T2DRES', 'f2d_bumptrans-kin2.slf', eps=[1.])
-        self.check_epsilons('kin2_par:T2DRES', 'f2d_bumptrans-kin2.slf', eps=[1.])
-        self.check_epsilons('kin2_seq:T2DRES', 'kin2_seq:T2DRES', eps=[1.])
+       self.check_epsilons('kin2_seq:T2DRES', 'f2d_bumptrans-kin2.slf', eps=[1.])
+       self.check_epsilons('kin2_par:T2DRES', 'f2d_bumptrans-kin2.slf', eps=[1.])
+       self.check_epsilons('kin2_seq:T2DRES', 'kin2_seq:T2DRES', eps=[1.])
 
-        self.check_epsilons('hllc_seq:T2DRES', 'f2d_bumptrans-hllc.slf', eps=[1e-8])
-        self.check_epsilons('hllc_par:T2DRES', 'f2d_bumptrans-hllc.slf', eps=[1e-8])
-        self.check_epsilons('hllc_seq:T2DRES', 'hllc_seq:T2DRES', eps=[1e-8])
+       self.check_epsilons('hllc_seq:T2DRES', 'f2d_bumptrans-hllc.slf', eps=[1e-8])
+       self.check_epsilons('hllc_par:T2DRES', 'f2d_bumptrans-hllc.slf', eps=[1e-8])
+       self.check_epsilons('hllc_seq:T2DRES', 'hllc_seq:T2DRES', eps=[1e-8])
 
-#        self.check_epsilons('zoka_seq:T2DRES', 'f2d_bumptrans-zoka.slf', eps=[1e-8])
-#        self.check_epsilons('zoka_par:T2DRES', 'f2d_bumptrans-zoka.slf', eps=[1e-8])
-#        self.check_epsilons('zoka_seq:T2DRES', 'zoka_seq:T2DRES', eps=[1e-8])
+        self.check_epsilons('zoka_seq:T2DRES', 'f2d_bumptrans-zoka.slf', eps=[1e-8])
+        self.check_epsilons('zoka_par:T2DRES', 'f2d_bumptrans-zoka.slf', eps=[1e-8])
+        self.check_epsilons('zoka_seq:T2DRES', 'zoka_seq:T2DRES', eps=[1e-8])
 
-#        self.check_epsilons('tcha_seq:T2DRES', 'f2d_bumptrans-tcha.slf', eps=[1e-8])
-#        self.check_epsilons('tcha_par:T2DRES', 'f2d_bumptrans-tcha.slf', eps=[1e-8])
-#        self.check_epsilons('tcha_seq:T2DRES', 'tcha_seq:T2DRES', eps=[1e-8])
+        self.check_epsilons('tcha_seq:T2DRES', 'f2d_bumptrans-tcha.slf', eps=[1e-8])
+        self.check_epsilons('tcha_par:T2DRES', 'f2d_bumptrans-tcha.slf', eps=[1e-8])
+        self.check_epsilons('tcha_seq:T2DRES', 'tcha_seq:T2DRES', eps=[1e-8])
 
-#        self.check_epsilons('waf_seq:T2DRES', 'f2d_bumptrans-waf.slf', eps=[1e-8])
+        self.check_epsilons('waf_seq:T2DRES', 'f2d_bumptrans-waf.slf', eps=[1e-8])
 
     def _post(self):
         """
