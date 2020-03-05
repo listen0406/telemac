@@ -275,12 +275,12 @@
                 CALL FLUSRC_V2(NUBO1,NUBO2,NSG,VNOCL,W,HGZ1,HGZ2,
      &                         HDXZ1,HDYZ1,HDXZ2,HDYZ2,
      &                         X,Y,NS,NSEG,ZF,EPS,G)
-                HGZ1 = -HGZ1*RNN
-                HGZ2 = HGZ2*RNN
-                HDXZ1 =-HDXZ1*RNN
-                HDYZ1 =-HDYZ1*RNN
-                HDXZ2 =HDXZ2*RNN
-                HDYZ2 =HDYZ2*RNN
+                HGZ1 = -HGZ1
+                HGZ2 = HGZ2
+                HDXZ1 =-HDXZ1
+                HDYZ1 =-HDYZ1
+                HDXZ2 =HDXZ2
+                HDYZ2 =HDYZ2
               ELSE
                 HGZ1 = 0.D0
                 HGZ2 = 0.D0
