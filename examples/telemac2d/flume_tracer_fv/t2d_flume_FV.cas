@@ -1,0 +1,78 @@
+/-------------------------------------------------------------------/
+/                        TELEMAC-2D
+/ Fluvial flow in canal:
+/           _____________
+/     Q -> |_____________| -> H
+/          2             1
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+FORTRAN FILE                    = 'user_fortran'
+GEOMETRY FILE                   = geo_flume.slf
+BOUNDARY CONDITIONS FILE        = geo_flume.cli
+RESULTS FILE                    = r2d_flume.slf
+/
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+/
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N'
+/
+GRAPHIC PRINTOUT PERIOD         = 1000
+LISTING PRINTOUT PERIOD         = 1000
+/
+DURATION                        = 16
+VARIABLE TIME-STEP              = YES
+DESIRED COURANT NUMBER          = 0.9
+MASS-BALANCE                    = YES
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
+INITIAL ELEVATION               = 1.0
+/
+/----------------------------------------------
+/  BOUNDARY CONDITIONS
+/----------------------------------------------
+/
+PRESCRIBED FLOWRATES            = 0.0;2.0
+PRESCRIBED ELEVATIONS           = 1.0;0.0
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+LAW OF BOTTOM FRICTION          = 0
+VELOCITY DIFFUSIVITY            = 0.
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+EQUATIONS                       = 'SAINT-VENANT FV'
+FINITE VOLUME SCHEME            = 5
+H CLIPPING                      = NO
+/
+/----------------------------------------------
+/  TRACER
+/----------------------------------------------
+/
+NUMBER OF PRIVATE ARRAYS = 1
+NAMES OF PRIVATE VARIABLES = 'ANALYTIC SOL T'
+/
+/NUMBER OF TRACERS                        = 0
+/NAMES OF TRACERS                         = 'TRACER 1'
+/
+/INITIAL VALUES OF TRACERS                = 0.
+/
+/SCHEME FOR ADVECTION OF TRACERS          = 1
+/SCHEME OPTION FOR ADVECTION OF TRACERS   = 1
+/
+/COEFFICIENT FOR DIFFUSION OF TRACERS     = 0.
+/SOLVER FOR DIFFUSION OF TRACERS          = 1
+/PRECONDITIONING FOR DIFFUSION OF TRACERS = 2
+/SOLVER OPTION FOR TRACERS DIFFUSION      = 1
