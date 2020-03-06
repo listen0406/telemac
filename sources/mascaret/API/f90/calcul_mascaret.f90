@@ -173,7 +173,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 
  ! Variables Courlis
 
-   real(DOUBLE)    , dimension(:), pointer :: varsed ! Courlis : profil evolution
+   real(DOUBLE)    , dimension(:), pointer :: varsed => null() ! Courlis : profil evolution
 
 !
 ! Instructions
