@@ -208,12 +208,13 @@ class Mascaret(object):
         """
         if self.nb_nodes is None:
             self.nb_nodes, _, _ = self.get_var_size('Model.X')
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         # (Q, Z)
         q_c = (ctypes.c_double * self.nb_nodes)(0.0)
         z_c = (ctypes.c_double * self.nb_nodes)(0.0)
         self.logger.debug('Get hydro (Q,Z) at the current time...')
         self.error = self.libmascaret.C_GET_LIGNE(
-            self.id_masc, ctypes.byref(q_c), ctypes.byref(z_c))
+            id_masc_c, ctypes.byref(q_c), ctypes.byref(z_c))
         self.logger.debug(
             'Getter successfull at the current time.')
         return np.array(z_c), np.array(q_c)

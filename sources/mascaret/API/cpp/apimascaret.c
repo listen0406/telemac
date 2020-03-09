@@ -298,11 +298,11 @@
    //       Q           : Tableau des debits de la ligne d'eau
    //       Z           : Tableau des cotes de la ligne d'eau
    // .................................................................................................................................
-  int C_GET_LIGNE(int Identifiant, double Q[], double Z[])
+  int C_GET_LIGNE(int *Identifiant, double Q[], double Z[])
   {
      int erreurFortran;
 
-     get_ligne_(&erreurFortran, &Identifiant, Q, Z);
+     get_ligne_(&erreurFortran, Identifiant, Q, Z);
 
      return erreurFortran;
   }

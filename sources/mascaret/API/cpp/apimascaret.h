@@ -134,7 +134,7 @@
    //.................................................................................................................................
    // Renvoie la ligne d'eau (debit, cote) du modele a l'instant courant
    // .................................................................................................................................
-   EXTC int C_GET_LIGNE(int , double [], double []);
+   EXTC int C_GET_LIGNE(int *, double [], double []);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      Q           : Tableau des debits de la ligne d'eau
