@@ -783,9 +783,7 @@ program HOMERE_MASCARET
       mySm(:) = 0.0D0
 
    endif
-      Allocate (Vsed(size(X)), STAT=retour)  ! PU2017: Allocation variable globale
       Allocate (myZsl(size(X)), STAT=retour)        ! PU2017: Allocation variable globale
-      Vsed(:) = 0.0D0
       myZsl(:) = 0.0D0
 
    messim = 'Simulation'
