@@ -528,7 +528,8 @@ class Mascaret(object):
         :return: type, category, modifiable, dimension
         :rtype: str, str, int, int
         """
-        var_name_c = ctypes.c_char_p(var_name.encode('utf-8'))
+        var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         var_type_c = ctypes.POINTER(ctypes.c_char_p)()
         category_c = ctypes.POINTER(ctypes.c_char_p)()
         acces_c = ctypes.c_int()
@@ -536,7 +537,7 @@ class Mascaret(object):
 
         self.logger.debug('Getting the type of {}...'.format(var_name))
         self.error = self.libmascaret.C_GET_TYPE_VAR_MASCARET(
-                self.id_masc, var_name_c, ctypes.byref(var_type_c),
+                id_masc_c, var_name_c, ctypes.byref(var_type_c),
                 ctypes.byref(category_c), ctypes.byref(acces_c),
                 ctypes.byref(var_dim_c))
         self.logger.debug('type = {} {} {} {}.'

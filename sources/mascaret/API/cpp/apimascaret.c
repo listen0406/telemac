@@ -536,18 +536,18 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
    //        Modifiable  : Si vrai alors on peut utiliser une fonction SET_XXXX_MASCARET sur la variable
    //        dimVar      : dimension (c'est a dire le nombre d'indexe de 0 a 3)
    // .................................................................................................................................
-   int C_GET_TYPE_VAR_MASCARET(int Identifiant, char *NomVar, char **TypeVar, char **Categorie, int *Modifiable, int *dimVar)
+   int C_GET_TYPE_VAR_MASCARET(int *Identifiant, char **NomVar, char **TypeVar, char **Categorie, int *Modifiable, int *dimVar)
   {
      int erreurFortran, taille;
      char nomVarFortran[40];
      char typeVarFortran[10], categorieFortran[10];
      char *chaineC1, *chaineC2;
 
-     taille = strlen(NomVar);
-     strcpy(nomVarFortran, NomVar);
+     taille = strlen(NomVar[0]);
+     strcpy(nomVarFortran, NomVar[0]);
      memset(nomVarFortran + taille, ' ', 40 - taille);
 
-     get_type_var_mascaret_(&erreurFortran, &Identifiant, nomVarFortran, typeVarFortran, categorieFortran, Modifiable, dimVar);
+     get_type_var_mascaret_(&erreurFortran, Identifiant, nomVarFortran, typeVarFortran, categorieFortran, Modifiable, dimVar);
 
      chaineC1 = (char*)malloc( 10 * sizeof( char ) );
      memcpy(chaineC1, typeVarFortran, 10 * sizeof(char));

@@ -235,7 +235,7 @@
    //   * le nombre d'indexe pour acceder a la variable
    // RQ : Ne depend pas de l'instance du modele ou de l'etat
    // .................................................................................................................................
-   EXTC int C_GET_TYPE_VAR_MASCARET(int , char *, char **, char **, int *, int *);
+   EXTC int C_GET_TYPE_VAR_MASCARET(int *, char **, char **, char **, int *, int *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomVar      : Nom de la variable (notation pointe), la liste des variables est retournee par C_GET_DESC_VAR_MASCARET
