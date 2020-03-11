@@ -2598,7 +2598,7 @@ proper: clean FOX_clean
 		(rm -f ${INSTALL_DIR}/libmascaret.dll) ; \
 	fi
 	if test -e ${INSTALL_DIR}/libmascaret.so ; \
-	then \ entre nous
+	then \
 		(rm -f ${INSTALL_DIR}/libmascaret.so) ; \
 	fi
 	if test -e ${INSTALL_DIR}/libmascaret.dylib ; \
