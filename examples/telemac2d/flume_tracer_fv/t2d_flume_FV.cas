@@ -1,18 +1,16 @@
 /-------------------------------------------------------------------/
 /                        TELEMAC-2D
-/ Fluvial flow in canal:
-/           _____________
-/     Q -> |_____________| -> H
-/          2             1
 /-------------------------------------------------------------------/
 /
 /----------------------------------------------
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
+/DEBUGGER = 1
+/
 FORTRAN FILE                    = 'user_fortran'
 GEOMETRY FILE                   = geo_flume.slf
-BOUNDARY CONDITIONS FILE        = geo_flume.cli
+BOUNDARY CONDITIONS FILE        = geo_flume_dirichlet.cli
 RESULTS FILE                    = r2d_flume.slf
 /
 /----------------------------------------------
@@ -21,13 +19,14 @@ RESULTS FILE                    = r2d_flume.slf
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N'
 /
-GRAPHIC PRINTOUT PERIOD         = 1000
-LISTING PRINTOUT PERIOD         = 1000
+GRAPHIC PRINTOUT PERIOD         = 100
+LISTING PRINTOUT PERIOD         = 100
 /
 DURATION                        = 16
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
-MASS-BALANCE                    = YES
+/
+/MASS-BALANCE                    = YES
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS
@@ -61,13 +60,12 @@ H CLIPPING                      = NO
 /  TRACER
 /----------------------------------------------
 /
-NUMBER OF PRIVATE ARRAYS = 1
-NAMES OF PRIVATE VARIABLES = 'ANALYTIC SOL T'
+EQUATIONS FOR TRACERS                    = 'FV'
+NUMBER OF TRACERS                        = 1
+NAMES OF TRACERS                         = 'TRACER 1'
 /
-/NUMBER OF TRACERS                        = 0
-/NAMES OF TRACERS                         = 'TRACER 1'
-/
-/INITIAL VALUES OF TRACERS                = 0.
+INITIAL VALUES OF TRACERS                = 0.
+PRESCRIBED TRACERS VALUES                = 0.0;0.0 
 /
 /SCHEME FOR ADVECTION OF TRACERS          = 1
 /SCHEME OPTION FOR ADVECTION OF TRACERS   = 1
@@ -76,3 +74,10 @@ NAMES OF PRIVATE VARIABLES = 'ANALYTIC SOL T'
 /SOLVER FOR DIFFUSION OF TRACERS          = 1
 /PRECONDITIONING FOR DIFFUSION OF TRACERS = 2
 /SOLVER OPTION FOR TRACERS DIFFUSION      = 1
+/
+/----------------------------------------------
+/  TRACER ANALYTIC SOLUTION
+/----------------------------------------------
+/
+NUMBER OF PRIVATE ARRAYS = 1
+NAMES OF PRIVATE VARIABLES = 'ANALYTIC SOL T'

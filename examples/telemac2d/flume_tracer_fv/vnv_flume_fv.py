@@ -146,7 +146,7 @@ class VnvStudy(AbstractVnvStudy):
                 plot_bottom=True)
 
             vnv_plot1d_polylines(\
-                'ANALYTIC SOL T',
+                'TRACER 1',
                 res_list,
                 res_labels,
                 record=record,
