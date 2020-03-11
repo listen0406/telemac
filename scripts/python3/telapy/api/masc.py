@@ -272,10 +272,12 @@ class Mascaret(object):
 
         @param str hydro_file: '.lig' Mascaret file
         """
-        init_file_name_c = (ctypes.c_char_p)(hydro_file.encode("utf-8"))
+        init_file_name_c = (ctypes.c_char_p * 1)(hydro_file.encode('utf8'))
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
+        iprint_c = (ctypes.c_int * 1)(self.iprint)
         self.logger.debug('Initializing MASCARET from .lig ...')
         self.error = self.libmascaret.C_INIT_ETAT_MASCARET(
-            self.id_masc, init_file_name_c, self.iprint)
+            id_masc_c, init_file_name_c, iprint_c)
         self.logger.debug('State initialisation successfull from .lig')
 
     def init_tracer_state(self):

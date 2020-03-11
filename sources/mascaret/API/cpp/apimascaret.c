@@ -261,16 +261,16 @@
    //       NomFichier  : Nom du fichier natif contenant la ligne d'eau initiale (max 255 carateres)
    //       Impression  : impression sur les fichiers listing (1-> Vrai 0-> Faux)
    // .................................................................................................................................
-  int C_INIT_ETAT_MASCARET(int Identifiant, char *NomFichier, int Impression)
+  int C_INIT_ETAT_MASCARET(int *Identifiant, char **NomFichier, int *Impression)
   {
      int erreurFortran, taille;
      char nomFichierFortran[255];
 
-     taille = strlen(NomFichier);
-     strcpy(nomFichierFortran, NomFichier);
+     taille = strlen(NomFichier[0]);
+     strcpy(nomFichierFortran, NomFichier[0]);
      memset(nomFichierFortran + taille, ' ', 255 - taille);
 
-     init_etat_mascaret_(&erreurFortran, &Identifiant, nomFichierFortran, &Impression);
+     init_etat_mascaret_(&erreurFortran, Identifiant, nomFichierFortran, Impression);
      return erreurFortran;
   }
 

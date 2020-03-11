@@ -115,7 +115,7 @@
    //.................................................................................................................................
    // Importation de l'etat Mascaret a partir du fichier natif contenant la ligne d'eau initiale
    // .................................................................................................................................
-   EXTC int C_INIT_ETAT_MASCARET(int , char *, int );
+   EXTC int C_INIT_ETAT_MASCARET(int *, char **, int *);
    // Arguments en entree :
    //      Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
    //      NomFichier  : Nom du fichier natif contenant la ligne d'eau initiale (max 255 carateres)
