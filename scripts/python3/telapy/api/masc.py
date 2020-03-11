@@ -701,7 +701,8 @@ class Mascaret(object):
                 ctypes.byref(v_c1), ctypes.byref(v_c2), ctypes.byref(v_c3))
         if error != 0:
             return 'Version number could not be retrieved from MASCARET...'
-        return str(v_c1.value) + '.' + str(v_c2.value) + '.' + str(v_c3.value)
+        return 'v' + str(v_c1.value) + 'p' + str(v_c2.value) + \
+            'r' + str(v_c3.value)
 
     def import_xml(self, file_name, import_model):
         """Import Model or State of Mascaret from xml files
