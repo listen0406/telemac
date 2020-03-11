@@ -19,10 +19,10 @@ RESULTS FILE                    = r2d_flume.slf
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N'
 /
-GRAPHIC PRINTOUT PERIOD         = 100
-LISTING PRINTOUT PERIOD         = 100
+GRAPHIC PRINTOUT PERIOD         = 500
+LISTING PRINTOUT PERIOD         = 500
 /
-DURATION                        = 16
+DURATION                        = 8
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
 /
@@ -60,20 +60,12 @@ H CLIPPING                      = NO
 /  TRACER
 /----------------------------------------------
 /
-EQUATIONS FOR TRACERS                    = 'FV'
-NUMBER OF TRACERS                        = 1
-NAMES OF TRACERS                         = 'TRACER 1'
+EQUATIONS FOR TRACERS           = 'FV'
+NUMBER OF TRACERS               = 1
+NAMES OF TRACERS                = 'TRACER 1'
 /
-INITIAL VALUES OF TRACERS                = 0.
-PRESCRIBED TRACERS VALUES                = 0.0;0.0 
-/
-/SCHEME FOR ADVECTION OF TRACERS          = 1
-/SCHEME OPTION FOR ADVECTION OF TRACERS   = 1
-/
-/COEFFICIENT FOR DIFFUSION OF TRACERS     = 0.
-/SOLVER FOR DIFFUSION OF TRACERS          = 1
-/PRECONDITIONING FOR DIFFUSION OF TRACERS = 2
-/SOLVER OPTION FOR TRACERS DIFFUSION      = 1
+INITIAL VALUES OF TRACERS       = 0.
+PRESCRIBED TRACERS VALUES       = 0.0;0.0 
 /
 /----------------------------------------------
 /  TRACER ANALYTIC SOLUTION

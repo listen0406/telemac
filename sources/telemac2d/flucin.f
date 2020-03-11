@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(NS,NELEM,NSEG,NUBO,G,X,Y,CFL,DT,UA,ZF,VNOCL,CE,NORDRE,CMI,JMI,
-     & DJX,DJY,DX,DY,BETA,DSZ0,AIRS,AIRST,HC,FLUXTEMP,NPTFR,NBOR,
+     & DJX,DJY,DX,DY,BETA,DSZ0,AIRS,AIRST,HC,FLUXT,NPTFR,NBOR,
      & XNEBOR,YNEBOR,NTRAC,ELTSEG,IFABOR,MESH)
 !
 !***********************************************************************
@@ -53,7 +53,7 @@
 !| DSZ0           |-->| VARIATIONS Z (BATHY) FOR ORDRE 2
 !| DT             |<->| TIME STEP (CAN CHANGE IF ORDRE 2)
 !| DX,DY          |-->| GRADIENTS PER NODE
-!| FLUXTEMP       |<--| MASS FLUX OF TRACER
+!| FLUXT          |<--| MASS FLUX OF TRACER
 !| G              |-->| GRAVITY
 !| HC             |<--| REBUILT H (ORDRE 2)
 !| JMI            |-->| NUMBER OF THE TRIANGLE IN WHICH IS LOCATED
@@ -96,7 +96,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: BETA,DT,CE(NS,3),HC(2,*)
       DOUBLE PRECISION, INTENT(IN)    :: DJX(3,*),DJY(3,*)
       DOUBLE PRECISION, INTENT(IN)    :: DX(3,*),DY(3,*)
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXTEMP
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
       INTEGER, INTENT(IN)             :: IFABOR(NELEM,3)
       TYPE(BIEF_MESH),INTENT(INOUT)   :: MESH
 !
@@ -563,7 +563,13 @@
             CALL FLUX_CHOICE(1,HI,HJ,HIJ,HJI,UAS21,UAS22,UAS31,UAS32,
      &                       ZF1,ZF2,XNN,YNN,FLX,DX,G,HI,HJ,
      &                       UAS21,UAS22,0.D0,0.D0)
-
+!
+!           TRACERS
+            IF(NTRAC.GT.0) THEN
+              DO ITRAC=1,NTRAC
+                FLUXT%ADR(ITRAC)%P%R(NSG)=FLX(1)*RNN
+              ENDDO
+            ENDIF
 !
             HGZI = 0.5D0*RNN*(HIJ+HI)*(HIJ-HI)
             HGZJ = 0.5D0*RNN*(HJI+HJ)*(HJI-HJ)
@@ -593,6 +599,14 @@
                 HDYZ1 = DEMI*HDYZ1
                 HDXZ2 = DEMI*HDXZ2
                 HDYZ2 = DEMI*HDYZ2
+!
+!               TRACERS
+                IF(NTRAC.GT.0) THEN
+                  DO ITRAC=1,NTRAC
+                    FLUXT%ADR(ITRAC)%P%R(NSG)=FLX(1)*RNN
+                  ENDDO
+                ENDIF
+!
               ENDIF
             ENDIF
 !

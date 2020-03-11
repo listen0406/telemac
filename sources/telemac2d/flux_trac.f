@@ -1,43 +1,19 @@
-!                    ******************
-                     SUBROUTINE MAJTRAC
-!                    ******************
+!                    ********************
+                     SUBROUTINE FLUX_TRAC
+!                    ********************
 !
      &(NS,NT,DIMT,NSEG,NPTFR,NUBO,
      & X,Y,AIRS,NU,AIRE,HT,HTN,TN,ZF,NBOR,
      & TBOR,FLUTENT,FLUTSOR,SMTR,NORDRE,CMI,JMI,
-     & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,HSTOK,
-     & HCSTOK,FLUXT,FLUHBOR,MASSOU,DTT,MESH,
-     & ELTSEG,IFABOR,VNOCL)
+     & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,H,
+     & HC,FLUXT,FLUHBOR,MASSOU,DT,MESH,
+     & ELTSEG,IFABOR,VNOCL,EPS)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                         27/07/2013
+! TELEMAC2D   V8P1
 !***********************************************************************
 !
-!brief    UPDATES THE TRACER.
-!
-!history  INRIA
-!+
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R.ATA
-!+        27/07/2013
-!+        V6P3
-!+   Adaptation for new data structure of finite volumes
-!+   clean and optimize
-!+   parallelism
+!brief    COMPUTES TRACER FLUXES.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AIRE           |-->| ELEMENT AREA
@@ -50,13 +26,13 @@
 !| DIMT           |-->| DIMENSION OF TRACER
 !| DJXT,DJYT      |---| GRADIENTS PER TRIANGLES
 !| DSZ            |-->| VARIATION OF Z FOR ORDRE 2
-!| DTT            |-->| TIME STEP FOR TRACER
+!| DT             |-->| TIME STEP FOR TRACER
 !| DXT,DYT        |---| GRADIENTS AT THE NODES
 !| FLUHBOR        |-->| MASS FLUX AT THE BOUNDARY
 !| FLUTENT,FLUTSOR|<--| TRACER FLUX AT THE INLET AND OUTLET
 !| FLUXT          |-->| MASS FLUX OF TRACER
-!| HCSTOK         |-->| STOCKED H RECONSTRUCTED FOR ORDRE 2
-!| HSTOK          |-->| STOCKED WATER DEPTH
+!| HC             |-->| STOCKED H RECONSTRUCTED FOR ORDRE 2
+!| H              |-->| STOCKED WATER DEPTH
 !| HT             |<--| HT AT TIME N+1
 !| HTN,TN         |-->| HT AT TIME N
 !| JMI            |-->| NUMBER OF THE TRIANGLE IN WHICH IS LOCATED
@@ -74,9 +50,10 @@
 !| TBOR           |-->| BOUNDARY CONDITIONS FOR T
 !| X,Y            |-->| COORDINATES IF THE NODES
 !| ZF             |-->| BATHYMETRY
+!| EPS            |-->| TOLERENCE FOR WATER DEPTH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE INTERFACE_TELEMAC2D, EX_MAJTRAC => MAJTRAC
+      USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
       USE BIEF_DEF
       USE DECLARATIONS_TELEMAC2D,ONLY: CET_MT,DST_MT,DSP_MT,
      &                                 DSM_MT,CORRT_MT,GRADI_MT,
@@ -103,9 +80,10 @@
       DOUBLE PRECISION, INTENT(IN)    :: CMI(2,*),AIRST(2,*),CVIST
       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(*),DJYT(*),DXT(*),DYT(*)
       DOUBLE PRECISION, INTENT(INOUT) :: BETA
-      DOUBLE PRECISION, INTENT(IN)    :: HSTOK(*),VNOCL(3,NSEG)
-      DOUBLE PRECISION, INTENT(IN)    :: HCSTOK(2,*),FLUXT(*)
-      DOUBLE PRECISION, INTENT(IN)    :: FLUHBOR(*),DTT
+      DOUBLE PRECISION, INTENT(IN)    :: H(*),VNOCL(3,NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: HC(2,*),FLUXT(*)
+      DOUBLE PRECISION, INTENT(IN)    :: FLUHBOR(*),DT
+      DOUBLE PRECISION, INTENT(IN)    :: EPS
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !
@@ -115,7 +93,7 @@
 !
       DOUBLE PRECISION ZF1,ZF2,FLUH,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
       DOUBLE PRECISION FLU11,FLU41,UAS41,UAS42,DSZ1,DSZ2
-      DOUBLE PRECISION DEMI,PROD_SCAL
+      DOUBLE PRECISION DEMI,PROD_SCAL,FACT
 !
 !     DYNAMIC ARRAY ALLOCATION !!!!!!!!
 !
@@ -154,8 +132,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!  INITIALISES
-!
+!     INITIALISES
       CET_MT(:)=(/(0.D0,IS=1,NS)/)
       ALLOCATE(YESNO(NSEG),STAT=ERR)
       IF(ERR.GT.0)THEN
@@ -164,44 +141,47 @@
         STOP
       ENDIF
 !
-! INITIALIZATION OF YESNO
+!     INITIALIZATION OF YESNO
       DO I=1,NSEG
         YESNO(I)=.FALSE.
       ENDDO
 !
-!   COMPUTES THE TRACER GRADIENTS BY TRIANGLE AND BY NODE
-!   COMPUTES THE DIFFUSION TERM
-!
+!     COMPUTES THE TRACER GRADIENTS BY TRIANGLE AND BY NODE
+!     COMPUTES THE DIFFUSION TERM
       IF(DIFT.OR.NORDRE.EQ.2) CALL GRADNODT(NS,NT,NU,AIRE,AIRS,
-     &HSTOK,TN,DPX,DPY,DJXT,DJYT,DXT,DYT,DIFT,CVIST,CET_MT,DTT,MESH)
+     &H,TN,DPX,DPY,DJXT,DJYT,DXT,DYT,DIFT,CVIST,CET_MT,DT,MESH)
 !
+!     *****************************
+!     REBUILDS 2ND ORDER FOR TRACER
+!     *****************************
       IF(NORDRE.EQ.2) THEN
 !
-!  REBUILDS 2ND ORDER FOR TRACER
-!  *************************************
-!
-!    INITIALIZATION
+!     INITIALIZATION
       DSP_MT(:)  =(/(0.D0,IS=1,NS)/)
       DSM_MT(:)  =(/(0.D0,IS=1,NS)/)
       DST_MT(1,:)=(/(0.D0,IS=1,NSEG)/)
       DST_MT(2,:)=(/(0.D0,IS=1,NSEG)/)
-!    INITIALIZATION  OF GRADIENTS
+!
+!     INITIALIZATION  OF GRADIENTS
       GRADI_MT(:) =(/(0.D0,IS=1,NSEG)/)
       GRADJ_MT(:) =(/(0.D0,IS=1,NSEG)/)
       GRADIJ_MT(:)=(/(0.D0,IS=1,NSEG)/)
       GRADJI_MT(:)=(/(0.D0,IS=1,NSEG)/)
 !
-!
+!     LOOP ON ELEMENTS
       DO IEL=1, NT
         DO I = 1,3
           IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
             NSG = ELTSEG(IEL,I)
-!     RECUPERATE JMI
-            J   = JMI(NSG) ! THIS THE TRIANGLE IN WHICH IS LOCATED CMI
-            IF(NCSIZE.GT.1.AND.J.EQ.0) CYCLE  ! THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
+!           RECUPERATE JMI
+!           THIS THE TRIANGLE IN WHICH IS LOCATED CMI
+            J   = JMI(NSG)
 !
-!    RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
-!     WITH RESPECT TO THE NORMAL
+!           THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
+            IF(NCSIZE.GT.1.AND.J.EQ.0) CYCLE
+!
+!           RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
             PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
@@ -222,8 +202,8 @@
               DSZ2 = DSZ(2,NSG)
             ENDIF
 !
-            HI0 = HSTOK(NUBO1)
-            HJ0 = HSTOK(NUBO2)
+            HI0 = H(NUBO1)
+            HJ0 = H(NUBO2)
 !
 !           STICKS TO 1ST ORDER FOR A COVERED EDGE
 !
@@ -251,6 +231,7 @@
           ENDIF
         ENDDO
       ENDDO
+!
       IF(NCSIZE.GT.1)THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=1 VALUE WITH MAX | |
         CALL PARCOM2_SEG(GRADI_MT,GRADJ_MT,GRADI_MT,
      &              NSEG,1,2,2,MESH,1,11)
@@ -258,7 +239,7 @@
      &              NSEG,1,2,2,MESH,1,11)
       ENDIF
 !
-!    EXTRAPOLATES THE GRADIENTS AND SLOPE LIMITOR
+!     EXTRAPOLATES THE GRADIENTS AND SLOPE LIMITOR
 !
       ILIM=2
       BETA=0.3333D0
@@ -267,16 +248,17 @@
         DST_MT(2,NSG)  = EXLIM (ILIM,BETA,GRADJ_MT(NSG),GRADJI_MT(NSG))
       ENDDO
 !
-! INITIALIZATION OF YESNO
+!     INITIALIZATION OF YESNO
       DO I=1,NSEG
         YESNO(I)=.FALSE.
       ENDDO
+!
       DO IEL=1, NT
         DO I = 1,3
           IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
             NSG = ELTSEG(IEL,I)
-!    RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
-!     WITH RESPECT TO THE NORMAL
+!           RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
             PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
@@ -290,39 +272,39 @@
             IF(NCSIZE.GT.1.AND.IFABOR(IEL,I).EQ.-2)THEN ! THIS IS AN INTERFACE EDGE
               IF(DST_MT(1,NSG).GE.0.D0) THEN
                 DSP_MT(NUBO1) = DSP_MT(NUBO1) +
-     &                   DEMI*AIRST(1,NSG)*HCSTOK(1,NSG)*DST_MT(1,NSG) ! WE CONSIDER ONLY
+     &                   DEMI*AIRST(1,NSG)*HC(1,NSG)*DST_MT(1,NSG) ! WE CONSIDER ONLY
               ELSE                                                      ! 0.5 AIRST
                 DSM_MT(NUBO1) = DSM_MT(NUBO1) -
-     &                   DEMI*AIRST(1,NSG)*HCSTOK(1,NSG)*DST_MT(1,NSG) ! PARCOM2 WILL ADD
+     &                   DEMI*AIRST(1,NSG)*HC(1,NSG)*DST_MT(1,NSG) ! PARCOM2 WILL ADD
               ENDIF                                                     ! CONTRIBUTIONS
               IF(DST_MT(2,NSG).GE.0.D0) THEN
                 DSP_MT(NUBO2) = DSP_MT(NUBO2) +
-     &                   DEMI*AIRST(2,NSG)*HCSTOK(2,NSG)*DST_MT(2,NSG)
+     &                   DEMI*AIRST(2,NSG)*HC(2,NSG)*DST_MT(2,NSG)
               ELSE
                 DSM_MT(NUBO2) = DSM_MT(NUBO2) -
-     &                   DEMI*AIRST(2,NSG)*HCSTOK(2,NSG)*DST_MT(2,NSG)
+     &                   DEMI*AIRST(2,NSG)*HC(2,NSG)*DST_MT(2,NSG)
               ENDIF
               IF(DST_MT(2,NSG).GE.0.D0) THEN
                 DSP_MT(NUBO2) = DSP_MT(NUBO2) +
-     &                   DEMI*AIRST(2,NSG)*HCSTOK(2,NSG)*DST_MT(2,NSG)
+     &                   DEMI*AIRST(2,NSG)*HC(2,NSG)*DST_MT(2,NSG)
               ELSE
                 DSM_MT(NUBO2) = DSM_MT(NUBO2) -
-     &                   DEMI*AIRST(2,NSG)*HCSTOK(2,NSG)*DST_MT(2,NSG)
+     &                   DEMI*AIRST(2,NSG)*HC(2,NSG)*DST_MT(2,NSG)
               ENDIF
             ELSE ! NO PARALLELILSM OR NO INTERFACE EDGE
               IF(DST_MT(1,NSG).GE.0.D0) THEN
                 DSP_MT(NUBO1) = DSP_MT(NUBO1) +
-     &          AIRST(1,NSG)* HCSTOK(1,NSG)*DST_MT(1,NSG)
+     &          AIRST(1,NSG)* HC(1,NSG)*DST_MT(1,NSG)
               ELSE
                 DSM_MT(NUBO1) = DSM_MT(NUBO1) -
-     &          AIRST(1,NSG)* HCSTOK(1,NSG)*DST_MT(1,NSG)
+     &          AIRST(1,NSG)* HC(1,NSG)*DST_MT(1,NSG)
               ENDIF
               IF(DST_MT(2,NSG).GE.0.) THEN
                 DSP_MT(NUBO2) = DSP_MT(NUBO2) +
-     &          AIRST(2,NSG)* HCSTOK(2,NSG)*DST_MT(2,NSG)
+     &          AIRST(2,NSG)* HC(2,NSG)*DST_MT(2,NSG)
               ELSE
                 DSM_MT(NUBO2) = DSM_MT(NUBO2) -
-     &          AIRST(2,NSG)* HCSTOK(2,NSG)*DST_MT(2,NSG)
+     &          AIRST(2,NSG)* HC(2,NSG)*DST_MT(2,NSG)
               ENDIF
             ENDIF
 !
@@ -346,25 +328,26 @@
         ENDIF
       ENDDO
 !
-      ENDIF ! ENDIF OF NORDRE.EQ.2
+      ENDIF
+!     ENDIF OF NORDRE.EQ.2
 !
+!     *******************************************
 !     COMPUTES FLUXES FOR THE INTERNAL INTERFACES
+!     *******************************************
 !
-!  REINITIALIZATION OF YESNO
+!     REINITIALIZATION OF YESNO
       DO I=1,NSEG
         YESNO(I)=.FALSE.
       ENDDO
 !
 !     LOOP ON GLOBAL LIST OF EDGES
-!    ******************************
-!
       DO IEL=1, NT
         DO I = 1,3
           IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
             NSG = ELTSEG(IEL,I)
 !
-!    RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
-!     WITH RESPECT TO THE NORMAL
+!           RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
             PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
@@ -407,37 +390,47 @@
         CALL PARCOM2(CET_MT,CET_MT,CET_MT,NS,1,2,1,MESH)
       ENDIF
 !
-!     BOUNDARY FLUX
+!     *********************************
+!     COMPUTES BOUNDARY FLUXES
+!     *********************************
 !
       IF(NPTFR.GT.0)THEN  ! USEFUL FOR PARALLEL CASE
         DO K=1,NPTFR
           IS=NBOR(K)
 !
-          FLUH =FLUHBOR(K)
+          FLUH = FLUHBOR(K)
 !
           IF(FLUH.GE.0.D0) THEN
-            FLUT= TN(IS)*FLUH
-            FLUTSOR = FLUTSOR +FLUT
+            FLUT = TN(IS)*FLUH
+            FLUTSOR = FLUTSOR + FLUT
           ELSE
-            FLUT= TBOR(K)*FLUH
-            FLUTENT = FLUTENT +FLUT
+            FLUT = TBOR(K)*FLUH
+            FLUTENT = FLUTENT + FLUT
           ENDIF
 !
-          CET_MT(IS)  = CET_MT(IS) - FLUT
+          CET_MT(IS) = CET_MT(IS) - FLUT
 !
         ENDDO
       ENDIF
 !
+!     *********************************
 !     UPDATES HT
+!     *********************************
 !
       DO IS =1,NS
 !
-        HT(IS)  = HTN(IS) +  (CET_MT(IS)+SMTR(IS))/AIRS(IS)
-        MASSOU = MASSOU + SMTR(IS)
+        FACT = DT/AIRS(IS)
+        HT(IS)  = HTN(IS) + FACT*(CET_MT(IS)+SMTR(IS))
+        MASSOU = MASSOU + DT*SMTR(IS)
 !
-        IF(HT(IS).LE.1.D-15) HT(IS)=0.D0
+        IF(H(IS).LE.EPS) THEN
+          HT(IS) = 0.D0
+        ELSE
+          HT(IS) = HT(IS)/H(IS)
+        ENDIF
 !
       ENDDO
+!
       IF(NCSIZE.GT.1)MASSOU=P_DSUM(MASSOU)
 !
       DEALLOCATE(YESNO)

@@ -1283,11 +1283,14 @@ files: friction_def.f
   flusrc_v2.f
   hyd_fv.f
   flux_fv.f
+  exlim.f
+  gradnodt.f
+  flux_trac.f
   seg_neighbors.f
   init_fv.f
+  init_trac.f
   cdlproj.f
   majzz.f
-  exlim.f
   gradnod.f
   gradz.f
   second_order.f

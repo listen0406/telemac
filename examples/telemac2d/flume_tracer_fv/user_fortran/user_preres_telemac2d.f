@@ -34,11 +34,11 @@
 !
         DO I = 1,NPOIN
           STATIONNARY_VELOCITY = 1.0D0
-          X0 = 2.0D0 + STATIONNARY_VELOCITY*AT
+          X0 = 5.0D0 + STATIONNARY_VELOCITY*AT
           Y0 = 1.0D0 
 !
           ! Tracer
-          PRIVE1(I) = EXP(-2.D0*((X(I)-X0)**2 + (Y(I)-Y0)**2))
+          PRIVE1(I) = EXP(-0.5D0*((X(I)-X0)**2 + (Y(I)-Y0)**2))
 !
         ENDDO
       ENDIF

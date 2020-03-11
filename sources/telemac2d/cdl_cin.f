@@ -4,7 +4,7 @@
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,G,HBOR,
      & UBOR,VBOR,UA,CE,FLUENT,FLUSORT,FLBOR,
-     & DTHAUT,DT,CFL,FLUHBTEMP,NTRAC,MESH)
+     & DTHAUT,DT,CFL,FLUHBOR,NTRAC,MESH)
 !
 !***********************************************************************
 ! TELEMAC 2D VERSION 6.1                                          INRIA
@@ -57,8 +57,8 @@
 !|  DTHAUT        |-->|  CHARACTERISTIC LENGTH (DX) FOR CFL
 !|  DT            |<->|  TIME STEP
 !|  CFL           |-->|  CFL NUMBER
-!|  FLUHBTEMP     |<--|  BOUNDARY FLUX FOR THE TRACER
-!|  TRAC          |-->|  LOGICAL: TO INDICATE THE PRESENCE OF A TRACER
+!|  FLUHBOR       |<--|  BOUNDARY FLUX FOR THE TRACER
+!|  NTRAC         |-->|  NUMBER OF TRACERS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -77,8 +77,8 @@
       DOUBLE PRECISION, INTENT(IN)    :: G,CFL
       DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3),FLUENT,FLUSORT
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUHBTEMP
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLBOR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBOR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -368,8 +368,7 @@
         CALL PARCOM_BORD(FLUU,1,MESH)
         CALL PARCOM_BORD(FLUV,1,MESH)
       ENDIF
-
-
+!
       IF(NPTFR.GT.0)THEN
         DO K=1,NPTFR
           IS=NBOR(K)
@@ -388,9 +387,10 @@
           CE(IS,2)  = CE(IS,2) - FLUU(K)
           CE(IS,3)  = CE(IS,3) - FLUV(K)
 !
+!         TRACERS
           IF(NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
-              FLUHBTEMP%ADR(ITRAC)%P%R(K)=FLUH(K)
+              FLUHBOR%ADR(ITRAC)%P%R(K) = FLUH(K)
             ENDDO
           ENDIF
 !

@@ -4,7 +4,8 @@
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
      & W,CE,FLUENT,FLUSORT,FLBOR,EPS,ZF,
-     & G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,ICIN)
+     & G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,
+     & FLUHBOR,NTRAC,ICIN)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -30,6 +31,8 @@
 !|  MESH          |-->|  MESH
 !|  DT            |-->|  TIME STEP
 !|  DTHAUT        |-->|  CHARACTERISTIC LENGTH (DX) FOR CFL
+!|  FLUHBOR       |<->|  BOUNDARY FLUX FOR THE TRACER
+!|  NTRAC         |-->|  NUMBER OF TRACERS
 !|  ICIN          |-->|  WHICH SCHEME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -42,7 +45,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: ICIN
+      INTEGER, INTENT(IN)             :: ICIN,NTRAC
       INTEGER, INTENT(IN)             :: NS,NPTFR
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
@@ -51,16 +54,17 @@
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NS),ZF(NS),EPS,G
       DOUBLE PRECISION, INTENT(IN)    :: DT,DTHAUT(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3),FLUENT,FLUSORT
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBOR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,K,IDRY
+      INTEGER IS,K,IDRY,ITRAC
 !
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
-      DOUBLE PRECISION :: FLX(NPTFR,4), FLXG(NPTFR,4)
+      DOUBLE PRECISION :: FLX(NPTFR,3), FLXG(NPTFR,3)
       DOUBLE PRECISION :: H1,U10,U1,V1,UGN,C1
       DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP
       DOUBLE PRECISION :: OUTFLOW,REGIME,DX
@@ -84,11 +88,9 @@
         FLX(K,1)   = 0.D0
         FLX(K,2)   = 0.D0
         FLX(K,3)   = 0.D0
-        FLX(K,4)   = 0.D0
         FLXG(K,1)  = 0.D0
         FLXG(K,2)  = 0.D0
         FLXG(K,3)  = 0.D0
-        FLXG(K,4)  = 0.D0
 !
 !       INDICATOR FOR DRY CELLS
         IDRY=0
@@ -377,6 +379,14 @@
         CE(IS,1)  = CE(IS,1) - VNL(K)*FLX(K,1)
         CE(IS,2)  = CE(IS,2) - VNL(K)*FLX(K,2)
         CE(IS,3)  = CE(IS,3) - VNL(K)*FLX(K,3)
+!
+!       TRACERS
+        IF(NTRAC.GT.0) THEN
+          DO ITRAC=1,NTRAC
+            FLUHBOR%ADR(ITRAC)%P%R(K) = VNL(K)*FLX(K,1)
+          ENDDO
+        ENDIF
+!
       ENDDO
 !
       ENDIF ! PARALLEL CASES

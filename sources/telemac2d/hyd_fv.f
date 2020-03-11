@@ -3,8 +3,8 @@
 !                       *****************
 
      &(NS,NELEM,NSEG,NUBO,G,W,ZF,VNOCL,X,Y,ELTSEG,CE,IFABOR,HROPT,ICIN,
-     & DT,DTHAUT,NEISEG,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,
-     & CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
+     & DT,DTHAUT,FLUXT,NTRAC,NEISEG,CORR_I,CORR_J,CORR_HL,CORR_HR,
+     & CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
 !***********************************************************************
 !
@@ -15,7 +15,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NS,NSEG,NELEM,HROPT
+      INTEGER, INTENT(IN)             :: NS,NSEG,NELEM,HROPT,NTRAC
       INTEGER, INTENT(IN)             :: NUBO(2,NSEG),NEISEG(2,NSEG)
       INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NS),VNOCL(3,NSEG)
@@ -28,10 +28,11 @@
       DOUBLE PRECISION, INTENT(IN)    :: CORR_ZL(NSEG),CORR_ZR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3)
       INTEGER, INTENT(IN)             :: IFABOR(NELEM,3),ICIN
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NSG,NUBO1,NUBO2,IVAR,IS,IDRY,I,IEL,SEG1,SEG2
+      INTEGER NSG,NUBO1,NUBO2,IVAR,IS,IDRY,I,IEL,SEG1,SEG2,ITRAC
       INTEGER NUBOL,NUBOR
 !
       DOUBLE PRECISION ZF1,ZF2,XNN,YNN,RNN
@@ -53,18 +54,17 @@
 !
 !-----------------------------------------------------------------------
 !
-! INITIALIZATION OF CE
-!
+!     INITIALIZATION OF CE
       DO IS=1,3
         DO IVAR=1,NS
           CE(IVAR,IS) = 0.D0
         ENDDO
       ENDDO
-! INITIALIZATION OF YESNO
+!
+!     INITIALIZATION OF YESNO
       DO I=1,NSEG
         YESNO(I)=.FALSE.
       ENDDO
-!
 !
 !-----------------------------------------------------------------------
 !
@@ -74,17 +74,19 @@
         DO I = 1,3
           IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
             NSG = ELTSEG(IEL,I)
-!    INDICATOR FOR DRY CELLS
+!           INDICATOR FOR DRY CELLS
             IDRY=0
-!    INITIALIZATION
+!
+!           INITIALIZATION
             FLXG(1) = 0.D0
             FLXG(2) = 0.D0
             FLXG(3) = 0.D0
             FLXD(1) = 0.D0
             FLXD(2) = 0.D0
             FLXD(3) = 0.D0
-!    RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
-!     WITH RESPECT TO THE NORMAL
+!
+!           RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
             PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
@@ -93,19 +95,21 @@
               NUBO1 = NUBO(2,NSG)
               NUBO2 = NUBO(1,NSG)
             ENDIF
+!
 !           THEIR BATHYMETRIES
             ZF1 = ZF(NUBO1)
             ZF2 = ZF(NUBO2)
-!    NORMAL COORDINATES NX, NY AND SEGMENT LENGTH
+!
+!           NORMAL COORDINATES NX, NY AND SEGMENT LENGTH
             XNN = VNOCL(1,NSG)
             YNN = VNOCL(2,NSG)
             RNN = VNOCL(3,NSG)
-!    WATER DEPTH
+!
+!           WATER DEPTH
             H1=W(1,NUBO1)
             H2=W(1,NUBO2)
 !
-!    VELOCITY COMPONENTS
-!
+!           VELOCITY COMPONENTS
             IF(H1.GT.EPS)THEN
               V21 = W(2,NUBO1)/H1
               V31 = W(3,NUBO1)/H1
@@ -124,8 +128,7 @@
               IDRY=IDRY+1
             ENDIF
 !
-!     SECOND ORDER RECONSTRUCTION
-!
+!           SECOND ORDER RECONSTRUCTION
             H1 = H1 + CORR_HL(NSG)
             H2 = H2 + CORR_HR(NSG)
             V21 = V21 + CORR_UL(NSG)
@@ -151,10 +154,10 @@
               DX    = 0.5D0*(DTHAUT(NUBO1)+DTHAUT(NUBO2))
 !
 !             SEGMENT NEIGHBORS (FOR LIMITER)
-!
               SEG1 = NEISEG(1,NSG)
               SEG2 = NEISEG(2,NSG)
-!               VERIFY THAT WE HAVE THE GOOD NEIGHBORS
+!
+!             VERIFY THAT WE HAVE THE GOOD NEIGHBORS
               IF((SEG1.LE.0.OR.SEG2.LE.0).AND.NCSIZE.LE.1)THEN
                 WRITE(LU,*)'PROBLEM TO FIND SEGMENT NEIGHBORS'
                 WRITE(LU,*)'WE ARE IN HYD_WAF.F'
@@ -177,7 +180,8 @@
               ELSE
                 NUBOR = NUBO(1,SEG2)
               ENDIF
-!               VERIFY THAT WE HAVE THE GOOD NEIGHBORS
+!
+!             VERIFY THAT WE HAVE THE GOOD NEIGHBORS
               IF(NUBOL.LE.0.OR.NUBOR.LE.0) THEN
                 WRITE(LU,*)'PROBLEM TO FIND NEIGHBOR'
                 WRITE(LU,*)'WE ARE IN HYD_WAF.F'
@@ -188,7 +192,6 @@
               ENDIF
 !
 !             WATER DEPTH, VELOCITY, TRACER OF NEIGHBORS
-!
               HL_UP   = W(1,NUBOL)
               HR_UP   = W(1,NUBOR)
               IF(HL_UP.GT.EPS)THEN
@@ -211,9 +214,10 @@
 !
             ENDIF
 !
-!       LOCAL FLUX COMPUTATION
-!       AT LEAST ONE WET CELL
-!
+!           **********************
+!           LOCAL FLUX COMPUTATION
+!           AT LEAST ONE WET CELL
+!           **********************
             IF(IDRY.LT.2)THEN
 !
 !             HYDROSTATIC RECONSTRUCTION OF AUDUSSE ET AL.
@@ -239,14 +243,14 @@
                 CALL PLANTE(1)
                 STOP
               ENDIF
-!*****************************************************
+!
               CALL FLUX_CHOICE(ICIN,H1,H2,HIJ,HJI,V21,V22,V31,V32,
      &                         ZF1,ZF2,XNN,YNN,FLXG,FLXD,G,HL_UP,HR_UP,
      &                         VL_UP,VR_UP,DT,DX)
 !
-!*********************************************************
-!       GEOMETRIC SOURCE TERMS:HYDROSTATIC RECONSTRUCTION
-!*********************************************************
+!             *************************************************
+!             GEOMETRIC SOURCE TERMS:HYDROSTATIC RECONSTRUCTION
+!             *************************************************
 !
               IF(ICIN.NE.2.AND.ICIN.NE.3.AND.ICIN.NE.0) THEN
 !
@@ -291,8 +295,7 @@
               ENDIF
 !
 !
-!FOR PARALLELISM
-!
+!             FOR PARALLELISM
               IF(NCSIZE.GT.1)THEN
                 IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
 !               DEMI=DEMI*SIGN(1.0D0,PROD_SCAL)
@@ -312,10 +315,18 @@
                 ENDIF
               ENDIF
 !
-!***********************************************************
+!             ************************
+!             TRACERS FLUX COMPUTATION
+!             ************************
+              IF(NTRAC.GT.0) THEN
+                DO ITRAC=1,NTRAC
+                  FLUXT%ADR(ITRAC)%P%R(NSG)=RNN*FLXG(1)
+                ENDDO
+              ENDIF
 !
-!       FLUX INCREMENT
-!
+!             **************
+!             FLUX INCREMENT
+!             **************
               CE(NUBO1,1) = CE(NUBO1,1) - RNN*FLXG(1) + HGZ1
               CE(NUBO1,2) = CE(NUBO1,2) - RNN*FLXG(2) + HDXZ1
               CE(NUBO1,3) = CE(NUBO1,3) - RNN*FLXG(3) + HDYZ1
