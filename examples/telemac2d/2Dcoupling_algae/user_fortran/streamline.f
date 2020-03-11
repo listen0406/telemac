@@ -9381,7 +9381,7 @@ cc      REAL, PARAMETER :: SECU=1.
       INTEGER         , INTENT(IN)    :: TAG,NFLOT,NFLOT_MAX,IELM
       INTEGER         , INTENT(INOUT) :: TAGFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
-      INTEGER         , INTENT(INOUT) :: FLAGFLO(NFLOT_MAX)
+      INTEGER         , INTENT(INOUT) :: FLAGFLO(*)
       DOUBLE PRECISION, INTENT(INOUT) :: U_X_AV(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: U_Y_AV(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: U_Z_AV(NFLOT_MAX)
@@ -9416,7 +9416,7 @@ cc      REAL, PARAMETER :: SECU=1.
               IF(IELM.EQ.10) THEN
                 DO I=IFLOT,N_INFO_ALG
                   TAGFLO(I)=TAGFLO(I+1)
-                  FLAGFLO(I)=FLAGFLO(I+1)
+!                  FLAGFLO(I)=FLAGFLO(I+1)
                   V_X(I)=V_X(I+1)
                   V_Y(I)=V_Y(I+1)
                   U_X(I)=U_X(I+1)
@@ -9435,7 +9435,7 @@ cc      REAL, PARAMETER :: SECU=1.
               ELSEIF(IELM.EQ.40) THEN
                 DO I=IFLOT,N_INFO_ALG
                   TAGFLO(I)=TAGFLO(I+1)
-                  FLAGFLO(I)=FLAGFLO(I+1)
+!                  FLAGFLO(I)=FLAGFLO(I+1)
 !
                   V_X(I)=V_X(I+1)
                   V_Y(I)=V_Y(I+1)
