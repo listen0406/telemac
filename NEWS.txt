@@ -1,6 +1,10 @@
 Release V8P1R1 (XX/XX/XXXX)
 ===========================
 
+KHIONE: fix a wrong call of VECTOR in border_icover
+
+WAQTEL: fix an unexpected division by 0 in calcs2d_micropol (OVD)
+
 TELEMAC 3D: Fix missing PARCOM (volumetric explicit source terms) if LIPS advection
 scheme is used.
 
