@@ -1,6 +1,10 @@
 Trunk
 ===========================
 
+KHIONE: fix a wrong call of VECTOR in border_icover
+
+WAQTEL: fix an unexpected division by 0 in calcs2d_micropol (OVD)
+
 MASCARET: Make editable the laws of singularity and add variables in api: 
 ControlSection and MaxcontrolZ
 
