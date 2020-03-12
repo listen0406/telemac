@@ -41,7 +41,7 @@
      real(DOUBLE)       v
      integer ind1,taille1,taille2,taille3
 
-     ind1   = 0
+     ind1   = index1
      Erreur = 0
      valeur = -99999.99999
 

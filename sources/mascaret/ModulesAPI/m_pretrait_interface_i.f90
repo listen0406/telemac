@@ -41,6 +41,7 @@ subroutine  PRETRAIT_INTERFACE                             ( &
   PerteElargissementTrans, Boussinesq, NoConvection ,CQMV  , &
   ProfAbs, HEPS                                            , &
   DT, TempsInitial, CritereArret, NbPasTemps, TempsMaximum , &
+  Section_controle,Cote_max_controle                       , &
   PasTempsVariable, CourantObj                             , &
   FichierGeom, FormatGeom, Profil, PresenceZoneStockage    , &
   X, IDT, XDT                                              , &
@@ -182,6 +183,8 @@ use Fox_dom                 ! parser XML Fortran
   integer     , intent(  out) :: CritereArret
   integer     , intent(  out) :: NbPasTemps
   real(DOUBLE), intent(  out) :: TempsMaximum
+  integer     , intent(  out) :: Section_controle
+  real(DOUBLE), intent(  out) :: Cote_max_controle 
   logical     , intent(  out) :: PasTempsVariable
   real(DOUBLE), intent(  out) :: CourantObj
 

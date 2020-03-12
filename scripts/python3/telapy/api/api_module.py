@@ -215,6 +215,10 @@ class ApiModule():
         self.get_var_size = getattr(self.api_inter, "get_var_size_"+self.name)
         self.mod_handle_var = getattr(ApiModule._api,
                                       "api_handle_var_"+self.name)
+        if self.name =='t2d':
+            self.run_timestep_res = getattr(self.api_inter, "run_timestep_res_"+self.name)
+            self.run_timestep_compute = getattr(self.api_inter, "run_timestep_compute_" + self.name)
+
         self.get_var_info = getattr(self.mod_handle_var,
                                     "get_var_info_{}_d".format(self.name))
 
@@ -755,7 +759,7 @@ class ApiModule():
         # Checking that index are within bound
         # Only doing that for local numbering and sequential runs
         # TODO: See how to hand that so that it works for both
-        if not global_num or not self.parallel_run:
+        if (not global_num or not self.parallel_run) and not b"STRING" in vartype : 
             if ndim >= 1:
                 if not 0 <= i < dim1:
                     raise TelemacException(\

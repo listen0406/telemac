@@ -36,6 +36,8 @@ TAGS = ["telemac2d",
         "waqtel",
         "python2",
         "python3",
+        "apistudy",
+        "coupling",
         "postel3d",
         "stbtel",
         "khione",
@@ -147,6 +149,7 @@ def run_validation_python(cfg, options, report, xcpts):
         # Loop on modules
         for code_name in cfg['VALIDATION']:
             val_root = cfg['val_root']
+
             dirpath, dirnames, _ = next(walk(path.join(val_root, code_name)))
             for ddir in dirnames:
                 _, _, filenames = next(walk(path.join(dirpath, ddir)))
@@ -197,7 +200,6 @@ def run_python(py_file, options, report, xcpts):
     """
     try:
         abs_py_file = path.abspath(py_file)
-
         if not path.isfile(abs_py_file):
             raise TelemacException(\
                '\nNot able to find your Python file:\n{}'\

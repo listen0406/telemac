@@ -2220,8 +2220,10 @@ subroutine  PRETRAIT                                       ( &
       iprof = iprof_inf
       do while( ( X(isect) <  (Profil(iprof)%AbsAbs   - EPS4) ) .or.    &
                 ( X(isect) >= (Profil(iprof+1)%AbsAbs - EPS4) ) )
-         if( ( dabs(X(isect)- Profil(size(Profil(:)))%AbsAbs)) <= 0.0001_DOUBLE ) exit
-
+         if( ( dabs(X(isect)- Profil(size(Profil(:)))%AbsAbs)) <= 0.0001_DOUBLE ) then
+             iprof = size(Profil(:)) - 1
+             exit
+         endif 
          iprof = iprof + 1
       end do
       XDT(isect) = ( X(isect) - Profil(iprof)%AbsAbs ) / ( Profil(iprof + 1)%AbsAbs - Profil(iprof)%AbsAbs )

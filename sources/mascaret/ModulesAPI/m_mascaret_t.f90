@@ -64,7 +64,7 @@ contains
       GET_TYPE_VAR_MASC     = 0
       TypeVar               = ""
       Categorie             = ""
-      Modifiable            = .FALSE.
+      Modifiable            = .TRUE.
       dimVar                = 0
       MessageErreur         = ""
 

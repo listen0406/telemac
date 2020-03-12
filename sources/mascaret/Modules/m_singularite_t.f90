@@ -165,7 +165,7 @@ contains
       GET_TYPE_VAR_SINGULARITE = 0
       TypeVar               = ""
       Categorie             = "MODEL"
-      Modifiable            = .FALSE.
+      Modifiable            = .TRUE.
       dimVar                = 0
       MessageErreur         = ""
 

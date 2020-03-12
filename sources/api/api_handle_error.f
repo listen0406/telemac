@@ -38,16 +38,19 @@
       INTEGER, PARAMETER :: RUN_ALLOCATION_POS=2
       INTEGER, PARAMETER :: RUN_INIT_POS=3
       INTEGER, PARAMETER :: RUN_TIMESTEP_POS=4
-      INTEGER, PARAMETER :: RUN_FINALIZE_POS=5
+      INTEGER, PARAMETER :: RUN_WRITE_POS=5
+      INTEGER, PARAMETER :: RUN_FINALIZE_POS=6
+
 !
-      CHARACTER(LEN=32) :: POS_NAME(6)
+      CHARACTER(LEN=32) :: POS_NAME(7)
       PARAMETER ( POS_NAME = (/
      &            'RUN_SET_CONFIG                  ',
      &            'RUN_READ_CASE                   ',
      &            'RUN_ALLOCATION                  ',
      &            'RUN_INIT                        ',
      &            'RUN_TIMESTEP                    ',
-     &            'RUN_FINALIZE                    ' /) )
+     &            'RUN_WRITE                       ',
+     &            'RUN_FINALIZE                    '/) )
       CHARACTER(LEN=ERROR_MESS_LEN) :: ERR_MESS
 !
       CONTAINS

@@ -63,10 +63,10 @@ Type ETAT_MASCARET_T
     real(DOUBLE), dimension(:), pointer        :: Y        => null() ! Hauteur d'eau
     real(DOUBLE), dimension(:), pointer        :: VOL      => null() ! Volume du lit actif
     real(DOUBLE), dimension(:), pointer        :: VOLS     => null() ! Volume de stockage
-    real(DOUBLE)                               :: tempsPrecedent !
-    integer                                    :: numPasTps ! num_pas : numero de pas de temps
+    real(DOUBLE)                               :: tempsPrecedent = 0.
+    integer                                    :: numPasTps = 0 ! num_pas : numero de pas de temps
     integer                                    :: phaseSimulation !
-    real(DOUBLE)                               :: DT ! pas te temps
+    real(DOUBLE)                               :: DT = 0. ! pas te temps
     real(DOUBLE), dimension(:), pointer        :: Q        => null()
     real(DOUBLE), dimension(:), pointer        :: Z        => null()
     type(ETAT_LIAISON_T),     dimension(:), pointer :: Liaisons => null()
@@ -77,9 +77,9 @@ Type ETAT_MASCARET_T
     integer     , dimension(:), pointer        :: IFIGE     => null() ! indice de planimetrage Fige
     real(DOUBLE), dimension(:,:), pointer      :: FLUX      => null() ! Flux pour le solveur de Roe
     real(DOUBLE), dimension(:)  , pointer      :: DebitFlux => null() ! Flux de masse
-    real(DOUBLE)                               :: DTRezo      ! Pas de temps REZO
+    real(DOUBLE)                               :: DTRezo = 0.     ! Pas de temps REZO
     type(REZOMAT_T)                            :: MatriceRezo ! Matrice du reseau
-    integer                                    :: NBARAD    ! NBARAD
+    integer                                    :: NBARAD   = 0  ! NBARAD
     integer     , dimension(:), pointer        :: IDEB  => null() ! LIMITE DE DEBUT DE LA ZONE DE CALCUL PAR BIEF
     integer     , dimension(:), pointer        :: IFIN  => null() ! LIMITE DE FIN DE LA ZONE DE CALCUL PAR BIEF
     integer     , dimension(:), pointer        :: ITEM0 => null() ! ITEM0

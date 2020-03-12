@@ -45,6 +45,7 @@
       PUBLIC :: RUN_TIMESTEP_COMPUTE_T2D_D
       PUBLIC :: RUN_TIMESTEP_RES_T2D_D
       PUBLIC :: RUN_FINALIZE_T2D_D
+      PUBLIC :: RUN_WRITE_T2D_D
       SAVE
 
 !
@@ -280,6 +281,32 @@
         CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
      &                 CODE='       ',NITERORI=NIT_ORI)
       END SUBROUTINE RUN_TIMESTEP_RES_T2D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF WRITE OUTPUT IN TELEMAC2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (ARTELIA)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_WRITE_T2D_D(INST,IERR)
+!
+        TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        IERR = 0
+!
+        INST%NIT = INST%LT
+        CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
+     &       CODE='       ',NITERORI=NIT_ORI)
+      END SUBROUTINE RUN_WRITE_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF FINALIZE A TELEMAC2D RUN

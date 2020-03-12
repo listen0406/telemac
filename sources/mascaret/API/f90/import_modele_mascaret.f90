@@ -513,6 +513,7 @@
         Modele%ProfAbs, Modele%HEPS                              , &
         Modele%DT, Modele%TempsInitial, Modele%CritereArret      , &
         Modele%NbPasTemps, Modele%TempsMaximum                   , &
+        Modele%Section_controle,Modele%Cote_max_controle         , &
         Modele%PasTempsVariable, Modele%CourantObj               , &
         FichierGeom, Modele%FormatGeom, Modele%Profils           , &
         Modele%PresenceZoneStockage                              , &
