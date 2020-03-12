@@ -38,7 +38,7 @@
           Y0 = 1.0D0 
 !
           ! Tracer
-          PRIVE1(I) = EXP(-0.5D0*((X(I)-X0)**2 + (Y(I)-Y0)**2))
+          PRIVE1(I) = EXP(-0.5D0*((X(I)-X0)**2))
 !
         ENDDO
       ENDIF

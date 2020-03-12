@@ -19,8 +19,8 @@ RESULTS FILE                    = r2d_flume.slf
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N'
 /
-GRAPHIC PRINTOUT PERIOD         = 500
-LISTING PRINTOUT PERIOD         = 500
+GRAPHIC PRINTOUT PERIOD         = 10
+LISTING PRINTOUT PERIOD         = 10
 /
 DURATION                        = 8
 VARIABLE TIME-STEP              = YES
