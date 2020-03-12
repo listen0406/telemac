@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_T2D=72
+        INTEGER, PARAMETER :: NB_VAR_T2D=77
         CHARACTER(LEN=40),ALLOCATABLE,DIMENSION(:) :: VNAME_T2D
         CHARACTER(LEN=200),ALLOCATABLE,DIMENSION(:) :: VINFO_T2D
 !
@@ -576,6 +576,12 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           VALEUR(1:SIZE(INST%LIEBOR%I)) =
      &     INST%LIEBOR%I(1:SIZE(INST%LIEBOR%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          VALEUR(1:SIZE(INST%MARDAT)) =
+     &     INST%MARDAT(1:SIZE(INST%MARDAT))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          VALEUR(1:SIZE(INST%MARTIM)) =
+     &     INST%MARTIM(1:SIZE(INST%MARTIM))
         ! <get_integer_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -649,6 +655,12 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
           INST%LIEBOR%I(1:SIZE(INST%LIEBOR%I)) =
      &     VALEUR(1:SIZE(INST%LIEBOR%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          INST%MARDAT(1:SIZE(INST%MARDAT)) =
+     &     VALEUR(1:SIZE(INST%MARDAT))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          INST%MARTIM(1:SIZE(INST%MARTIM)) =
+     &     VALEUR(1:SIZE(INST%MARTIM))
         ! <set_integer_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -745,6 +757,12 @@
           VALEUR = INST%NSICLA
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NOMBLAY') THEN
           VALEUR = INST%NOMBLAY
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          VALEUR = INST%MARDAT(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          VALEUR = INST%MARTIM(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.START_RECORD') THEN
+          VALEUR = INST%START_RECORD
         ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -822,6 +840,12 @@
           INST%NSICLA = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NOMBLAY') THEN
           INST%NOMBLAY = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          INST%MARDAT(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          INST%MARTIM(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.START_RECORD') THEN
+          INST%START_RECORD = VALEUR
         ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -898,6 +922,10 @@
           DO J = 1,VALUELEN
             VALEUR(J:J) = INST%EQUA(J:J)
           ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.T2DPRE') THEN
+          DO J=1,VALUELEN
+            VALEUR(J:J) = INST%T2D_FILES(INST%T2DPRE)%NAME(J:J)
+          ENDDO
         ! <get_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -964,6 +992,10 @@
           DO J = 1,VALUELEN
             INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.T2DPRE') THEN
+          DO J=1,VALUELEN
+            INST%T2D_FILES(INST%T2DPRE)%NAME(J:J) = VALEUR(J)
+          ENDDO
         ! <set_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1006,6 +1038,12 @@
         VALEUR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           VALEUR = INST%DEBUG
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAZTIM') THEN
+          IF(INST%RAZTIM) THEN
+            VALEUR = 0
+          ELSE
+            VALEUR = 1
+          ENDIF
         ! <get_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1047,6 +1085,8 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           INST%DEBUG = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAZTIM') THEN
+          INST%RAZTIM = VALEUR.EQ.0
         ! <set_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1208,6 +1248,10 @@
           TWODIM = SHAPE(INST%PARTHENIADES)
           DIM1 = TWODIM(1)
           DIM2 = TWODIM(2)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          DIM1 = SIZE(INST%MARDAT)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          DIM1 = SIZE(INST%MARTIM)
         ! <get_var_size>
         ENDIF
 !
@@ -1725,6 +1769,36 @@
           NDIM = 2
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.T2DPRE') THEN
+          VARTYPE = 'STRING'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAZTIM') THEN
+          VARTYPE = 'BOOLEAN'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.START_RECORD') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -2021,6 +2095,21 @@
           VNAME_T2D(I) = 'MODEL.PARTHENIADES'
           VINFO_T2D(I) = 'PARTHENIADES EROSION COEFICIANT FOR EACH '//
      &                   'BED LAYER FOR EADCH CLASS'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.MARDAT'
+          VINFO_T2D(I) = 'A 1 DIMENSIONAL INTEGER ARRAY'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.MARTIM'
+          VINFO_T2D(I) = 'A 1 DIMENSIONAL INTEGER ARRAY'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.T2DPRE'
+          VINFO_T2D(I) = 'A SIMPLE STRING DIM1 IS LENGTH OF STRING'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.RAZTIM'
+          VINFO_T2D(I) = 'A SIMPLE BOOLEAN'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.START_RECORD'
+          VINFO_T2D(I) = 'A SIMPLE INTEGER'
           ! <set_var_list>
           IF(I.NE.NB_VAR_T2D) THEN
             IERR = INCREASE_NB_VAR_T2D_ERROR
