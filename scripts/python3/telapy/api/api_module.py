@@ -191,34 +191,22 @@ class ApiModule():
         self.run_init = getattr(self.api_inter, "run_init_"+self.name)
         self.run_timestep = getattr(self.api_inter, "run_timestep_"+self.name)
         self.run_finalize = getattr(self.api_inter, "run_finalize_"+self.name)
-        self.api_get_integer = getattr(self.api_inter, "get_integer_"
-                                       + self.name)
-        self.api_set_integer = getattr(self.api_inter, "set_integer_"
-                                       + self.name)
-        self.api_get_integer_array = \
-            getattr(self.api_inter, "get_integer_array_" + self.name)
-        self.api_set_integer_array = \
-            getattr(self.api_inter, "set_integer_array_" + self.name)
-        self.api_get_double = getattr(self.api_inter, "get_double_"+self.name)
-        self.api_set_double = getattr(self.api_inter, "set_double_"+self.name)
-        self.api_get_double_array = \
-                getattr(self.api_inter, "get_double_array_"+self.name)
-        self.api_set_double_array = \
-                getattr(self.api_inter, "set_double_array_"+self.name)
-        self.api_get_string = getattr(self.api_inter, "get_string_"+self.name)
-        self.api_set_string = getattr(self.api_inter, "set_string_"+self.name)
-        self.api_get_boolean = getattr(self.api_inter, "get_boolean_"
-                                       + self.name)
-        self.api_set_boolean = getattr(self.api_inter, "set_boolean_"
-                                       + self.name)
-        self.get_var_type = getattr(self.api_inter, "get_var_type_"+self.name)
-        self.get_var_size = getattr(self.api_inter, "get_var_size_"+self.name)
+        self.api_get_integer = self.api_inter.get_integer
+        self.api_set_integer = self.api_inter.set_integer
+        self.api_get_integer_array = self.api_inter.get_integer_array
+        self.api_set_integer_array = self.api_inter.set_integer_array
+        self.api_get_double = self.api_inter.get_double
+        self.api_set_double = self.api_inter.set_double
+        self.api_get_double_array = self.api_inter.get_double_array
+        self.api_set_double_array = self.api_inter.set_double_array
+        self.api_get_string = self.api_inter.get_string
+        self.api_set_string = self.api_inter.set_string
+        self.api_get_boolean = self.api_inter.get_boolean
+        self.api_set_boolean = self.api_inter.set_boolean
+        self.get_var_type = self.api_inter.get_var_type
+        self.get_var_size = self.api_inter.get_var_size
         self.mod_handle_var = getattr(ApiModule._api,
                                       "api_handle_var_"+self.name)
-        if self.name =='t2d':
-            self.run_timestep_res = getattr(self.api_inter, "run_timestep_res_"+self.name)
-            self.run_timestep_compute = getattr(self.api_inter, "run_timestep_compute_" + self.name)
-
         self.get_var_info = getattr(self.mod_handle_var,
                                     "get_var_info_{}_d".format(self.name))
 
@@ -640,7 +628,7 @@ class ApiModule():
 
             for i in range(nb_var):
                 tmp_varname, tmp_varinfo, self._error = \
-                        self.get_var_info(i+1, var_len, info_len)
+                        self.get_var_info(self.name.upper(), i+1, var_len, info_len)
                 varname = b''.join(tmp_varname).decode('utf-8').strip()
                 varinfo = b''.join(tmp_varinfo).decode('utf-8').strip()
                 self._variables[varname] = varinfo
@@ -673,9 +661,9 @@ class ApiModule():
         """
         value = None
         vartype, _, ndim, _, _, _, _, _, self._error = \
-            self.get_var_type(varname.encode('utf-8'))
+            self.get_var_type(self.name.upper(), varname.encode('utf-8'))
         dim1, dim2, dim3, self._error = \
-                self.get_var_size(self.my_id, varname.encode('utf-8'))
+                self.get_var_size(self.my_id, self.name.upper(), varname.encode('utf-8'))
         # If we have a string the first dimension is the size of the string
         if b"STRING" in vartype:
             ndim -= 1
@@ -705,17 +693,18 @@ class ApiModule():
         # Getting value depending on type
         if b"DOUBLE" in vartype:
             value, self._error = \
-                 self.api_get_double(self.my_id, varname, global_num,
+                 self.api_get_double(self.my_id, self.name.upper(), varname, global_num,
                                      i+1, j+1, k+1)
         elif b"INTEGER" in vartype:
-            value, self._error = self.api_get_integer(self.my_id, varname,
+            value, self._error = self.api_get_integer(self.my_id, self.name.upper(), varname,
                                                       i+1, j+1, k+1)
         elif b"STRING" in vartype:
-            tmp_value, self._error = self.api_get_string(self.my_id, varname,
-                                                         dim0, i+1, j+1)
-            value = tmp_value.tostring().strip().decode('utf-8')
+
+            tmp_value, self._error = self.api_get_string(self.my_id, self.name.upper(), varname,
+                                              dim0, i+1, j+1)
+            value = tmp_value.decode('utf-8').strip()
         elif b"BOOLEAN" in vartype:
-            value, self._error = self.api_get_boolean(self.my_id, varname,
+            value, self._error = self.api_get_boolean(self.my_id, self.name.upper(), varname,
                                                       i+1, j+1, k+1)
         else:
             raise TelemacException(\
@@ -738,9 +727,9 @@ class ApiModule():
         @retuns variable value
         """
         vartype, readonly, ndim, _, _, _, _, _, self._error = \
-            self.get_var_type(varname)
+            self.get_var_type(self.name.upper(), varname)
 
-        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, self.name.upper(), varname)
 
         # In case of a string bypassing check on first dimension (it is the
         # size of the string)
@@ -759,7 +748,7 @@ class ApiModule():
         # Checking that index are within bound
         # Only doing that for local numbering and sequential runs
         # TODO: See how to hand that so that it works for both
-        if (not global_num or not self.parallel_run) and not b"STRING" in vartype : 
+        if not global_num or not self.parallel_run:
             if ndim >= 1:
                 if not 0 <= i < dim1:
                     raise TelemacException(\
@@ -778,18 +767,18 @@ class ApiModule():
         # Getting value depending on type
         if b"DOUBLE" in vartype:
             self._error = \
-               self.api_set_double(self.my_id, varname, value, global_num,
+               self.api_set_double(self.my_id, self.name.upper(), varname, value, global_num,
                                    i+1, j+1, k+1)
         elif b"INTEGER" in vartype:
-            self._error = self.api_set_integer(self.my_id, varname, value,
+            self._error = self.api_set_integer(self.my_id, self.name.upper(), varname, value,
                                                i+1, j+1, k+1)
         elif b"STRING" in vartype:
             # Filling value with spaces to reach dim1
             tmp_str = value + ' '*(dim0 - len(value))
-            self._error = self.api_set_string(self.my_id, varname, tmp_str,
+            self._error = self.api_set_string(self.my_id, self.name.upper(), varname, tmp_str,
                                               i+1, j+1)
         elif b"BOOLEAN" in vartype:
-            self._error = self.api_set_boolean(self.my_id, varname, value,
+            self._error = self.api_set_boolean(self.my_id, self.name.upper(), varname, value,
                                                i+1, j+1, k+1)
         else:
             raise TelemacException(\
@@ -805,8 +794,8 @@ class ApiModule():
         @returns A numpy array containing the values
         """
         var_type, _, ndim, _, _, _, _, _, self._error = \
-                self.get_var_type(varname)
-        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+                self.get_var_type(self.name.upper(), varname)
+        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, self.name.upper(), varname)
         if not(b"DOUBLE" in var_type or b"INTEGER" in var_type):
             raise TelemacException(\
                     "get_array only works for integer and double"+\
@@ -816,30 +805,30 @@ class ApiModule():
             # Initialising array
             if b"DOUBLE" in var_type:
                 res = np.zeros((dim1), dtype=np.float64)
-                self.api_get_double_array(self.my_id, varname, res, dim1)
+                self.api_get_double_array(self.my_id, self.name.upper(), varname, res, dim1)
             else:
                 res = np.zeros((dim1), dtype=np.int32)
-                self.api_get_integer_array(self.my_id, varname, res, dim1)
+                self.api_get_integer_array(self.my_id, self.name.upper(), varname, res, dim1)
         elif ndim == 2:
             if b"DOUBLE_BLOCK" in var_type:
                 res = np.zeros(dim2, dtype=np.float64)
-                self.api_get_double_array(self.my_id, varname, res, dim2,
+                self.api_get_double_array(self.my_id, self.name.upper(), varname, res, dim2,
                                           block_index=block_index+1)
             elif b"DOUBLE" in var_type:
                 res = np.zeros((dim1*dim2), dtype=np.float64)
-                self.api_get_double_array(self.my_id, varname, res, dim1*dim2)
+                self.api_get_double_array(self.my_id, self.name.upper(), varname, res, dim1*dim2)
             else:
                 res = np.zeros((dim1*dim2), dtype=np.int32)
-                self.api_get_integer_array(self.my_id, varname, res, dim1*dim2)
+                self.api_get_integer_array(self.my_id, self.name.upper(), varname, res, dim1*dim2)
             res = res.reshape((dim1, dim2))
         elif ndim == 3:
             if b"DOUBLE" in var_type:
                 res = np.zeros((dim1*dim2*dim3), dtype=np.float64)
-                self.api_get_double_array(self.my_id, varname, res,
+                self.api_get_double_array(self.my_id, self.name.upper(), varname, res,
                                           dim1*dim2*dim3)
             else:
                 res = np.zeros((dim1*dim2*dim3), dtype=np.int32)
-                self.api_get_integer_array(self.my_id, varname, res,
+                self.api_get_integer_array(self.my_id, self.name.upper(), varname, res,
                                            dim1*dim2*dim3)
             res = res.reshape((dim1, dim2, dim3))
         else:
@@ -857,8 +846,8 @@ class ApiModule():
         @param values Value for each index of the array
         """
         var_type, _, ndim, _, _, _, _, _, self._error = \
-                self.get_var_type(varname)
-        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+                self.get_var_type(self.name.upper(), varname)
+        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, self.name.upper(), varname)
         if not(b"DOUBLE" in var_type or b"INTEGER" in var_type):
             raise TelemacException(\
                     "set_array only works for integer and double"+\
@@ -871,9 +860,9 @@ class ApiModule():
                         "Error in shape of values is %s should be %s"
                         % (str(values.shape), str((dim1,))))
             if b"DOUBLE" in var_type:
-                self.api_set_double_array(self.my_id, varname, values, dim1)
+                self.api_set_double_array(self.my_id, self.name.upper(), varname, values, dim1)
             else:
-                self.api_set_integer_array(self.my_id, varname, values, dim1)
+                self.api_set_integer_array(self.my_id, self.name.upper(), varname, values, dim1)
         elif ndim == 2:
             # Checking shape
             if values.shape != (dim1, dim2):
@@ -882,12 +871,12 @@ class ApiModule():
                         % (str(values.shape), str((dim1, dim2))))
             tmp = values.reshape(dim1*dim2)
             if b"DOUBLE_BLOCK" in var_type:
-                self.api_set_double_array(self.my_id, varname, tmp, dim1*dim2,
+                self.api_set_double_array(self.my_id, self.name.upper(), varname, tmp, dim1*dim2,
                                           block_index=block_index+1)
             elif b"DOUBLE" in var_type:
-                self.api_set_double_array(self.my_id, varname, tmp, dim1*dim2)
+                self.api_set_double_array(self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
             else:
-                self.api_set_integer_array(self.my_id, varname, tmp, dim1*dim2)
+                self.api_set_integer_array(self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
         elif ndim == 3:
             # Checking shape
             if values.shape != (dim1, dim2, dim3):
@@ -896,10 +885,10 @@ class ApiModule():
                         % (str(values.shape), str((dim1, dim2, dim3))))
             tmp = values.reshape(dim1*dim2*dim3)
             if b"DOUBLE" in var_type:
-                self.api_set_double_array(self.my_id, varname, tmp,
+                self.api_set_double_array(self.my_id, self.name.upper(), varname, tmp,
                                           dim1*dim2*dim3)
             else:
-                self.api_set_integer_array(self.my_id, varname, tmp,
+                self.api_set_integer_array(self.my_id, self.name.upper(), varname, tmp,
                                            dim1*dim2*dim3)
         else:
             raise TelemacException(\
@@ -1171,7 +1160,7 @@ class ApiModule():
 
         for varname, varinfo in zip(vnames, vinfo):
             vartype, _, _, _, _, _, get_pos, set_pos, self._error = \
-                    self.get_var_type(varname)
+                    self.get_var_type(self.name.upper(), varname)
             var_info[varname.rstrip()] = {'get_pos': get_pos,
                                           'set_pos': set_pos,
                                           'info': varinfo.rstrip(),
@@ -1190,9 +1179,9 @@ class ApiModule():
         for varname, _ in zip(vnames, vinfo):
             print("For Variable "+varname.strip())
             vartype, _, ndim, _, _, _, get_pos, set_pos, self._error = \
-                self.get_var_type(varname)
+                self.get_var_type(self.name.upper(), varname)
             dim1, dim2, dim3, self._error = \
-                self.get_var_size(self.my_id, varname)
+                self.get_var_size(self.my_id, self.name.upper(), varname)
 
             if get_pos == -1:
                 print(" - Missing get position")
@@ -1285,9 +1274,9 @@ class ApiModule():
         from mpi4py import MPI
 
         vartype, _, ndim, _, _, _, _, _, self._error = \
-            self.get_var_type(varname.encode('utf-8'))
+            self.get_var_type(self.name.upper(), varname.encode('utf-8'))
         dim1, dim2, dim3, self._error = \
-                self.get_var_size(self.my_id, varname.encode('utf-8'))
+                self.get_var_size(self.my_id, self.name.upper(), varname.encode('utf-8'))
         # If we have a string the first dimension is the size of the string
         if vartype != b'DOUBLE':
             raise TelemacException(\
@@ -1302,7 +1291,7 @@ class ApiModule():
 
         if local_i != -1:
             tmp, self._error = \
-                 self.api_get_double(self.my_id, varname, False,
+                 self.api_get_double(self.my_id, self.name.upper(), varname, False,
                                      local_i+1, 0, 0)
             local_value = np.array(tmp, dtype=np.float64)
         else:
@@ -1339,7 +1328,7 @@ class ApiModule():
         from mpi4py import MPI
 
         vartype, _, ndim, _, _, _, _, _, self._error = \
-            self.get_var_type(varname.encode('utf-8'))
+            self.get_var_type(self.name.upper(), varname.encode('utf-8'))
         # If we have a string the first dimension is the size of the string
         if vartype != b'DOUBLE':
             raise TelemacException(\
@@ -1360,7 +1349,7 @@ class ApiModule():
 
         if local_i != -1:
             self._error = \
-                 self.api_set_double(self.my_id, varname, value, False,
+                 self.api_set_double(self.my_id, self.name.upper(), varname, value, False,
                                      local_i+1, 0, 0)
 
     def mpi_get_npoin(self):

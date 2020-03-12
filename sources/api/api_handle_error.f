@@ -28,7 +28,8 @@
       INTEGER, PARAMETER :: INCREASE_NB_VAR_ART_ERROR=11
       INTEGER, PARAMETER :: INCREASE_NB_VAR_WAC_ERROR=12
       INTEGER, PARAMETER :: INCREASE_NB_VAR_SIS_ERROR=13
-      INTEGER, PARAMETER :: INDEX_BLOCK_MISSING=14      
+      INTEGER, PARAMETER :: INDEX_BLOCK_MISSING=14
+      INTEGER, PARAMETER :: UNKNOWN_MODULE=15
 !     INTEGER, PARAMETER :: UNALLOCATED_ARRAY=5
 !
       ! POSITION FOR A CALL FUNCTION
@@ -38,19 +39,16 @@
       INTEGER, PARAMETER :: RUN_ALLOCATION_POS=2
       INTEGER, PARAMETER :: RUN_INIT_POS=3
       INTEGER, PARAMETER :: RUN_TIMESTEP_POS=4
-      INTEGER, PARAMETER :: RUN_WRITE_POS=5
-      INTEGER, PARAMETER :: RUN_FINALIZE_POS=6
-
+      INTEGER, PARAMETER :: RUN_FINALIZE_POS=5
 !
-      CHARACTER(LEN=32) :: POS_NAME(7)
+      CHARACTER(LEN=32) :: POS_NAME(6)
       PARAMETER ( POS_NAME = (/
      &            'RUN_SET_CONFIG                  ',
      &            'RUN_READ_CASE                   ',
      &            'RUN_ALLOCATION                  ',
      &            'RUN_INIT                        ',
      &            'RUN_TIMESTEP                    ',
-     &            'RUN_WRITE                       ',
-     &            'RUN_FINALIZE                    '/) )
+     &            'RUN_FINALIZE                    ' /) )
       CHARACTER(LEN=ERROR_MESS_LEN) :: ERR_MESS
 !
       CONTAINS
@@ -131,6 +129,8 @@
            MESSAGE = 'ERROR OF TYPE: UNKNOWN_VAR_ERROR'
         ELSE IF(IERR.EQ.INDEX_BLOCK_MISSING) THEN
            MESSAGE = 'ERROR OF TYPE: INDEX_BLOCK_MISSING'
+        ELSE IF(IERR.EQ.UNKNOWN_MODULE) THEN
+           MESSAGE = 'MODULE GIVEN AS ARGUMENT IS UNKNOWN'
         ELSE
           MESSAGE = 'ERROR OF UNKNOWN TYPE'
         ENDIF

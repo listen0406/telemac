@@ -35,6 +35,11 @@ def main(recompile=True):
     study = Telemac2d('t2d_gouttedo.cas', user_fortran='user_fortran',
                       comm=comm, stdout=0, recompile=recompile)
     study.set_case()
+    res_name = study.get('MODEL.RESULTFILE')
+    study.set('MODEL.RESULTFILE', 'test_api.slf')
+    res_name2 = study.get('MODEL.RESULTFILE')
+    assert res_name2 == 'test_api.slf'
+    study.set('MODEL.RESULTFILE', res_name)
     # Initalization
     study.init_state_default()
     # Run all time steps
