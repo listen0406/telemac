@@ -209,6 +209,9 @@ class ApiModule():
                                       "api_handle_var_"+self.name)
         self.get_var_info = getattr(self.mod_handle_var,
                                     "get_var_info_{}_d".format(self.name))
+        if self.name =='t2d':
+            self.run_timestep_res = getattr(self.api_inter, "run_timestep_res_"+self.name)
+            self.run_timestep_compute = getattr(self.api_inter, "run_timestep_compute_" + self.name)
 
         self.api_handle_error = ApiModule._api.api_handle_error
 
@@ -647,7 +650,7 @@ class ApiModule():
 
         return vnames, vinfo
 
-    def get(self, varname, i=-1, j=-1, k=-1, global_num=True):
+    def get(self, varname, i=-1, j=-1, k=-1):
         """
         Get the value of a variable of Telemac 2D
 
@@ -655,7 +658,6 @@ class ApiModule():
         @param i index on first dimension
         @param j index on second dimension
         @param k index on third dimension
-        @param global_num Are the index on local/global numbering
 
         @retuns variable value
         """
@@ -674,7 +676,7 @@ class ApiModule():
         # Checking that index are within bound
         # Only doing that for local numbering and sequential runs
         # TODO: See how to hand that so that it works for both
-        if not global_num or not self.parallel_run:
+        if not self.parallel_run:
             if ndim >= 1:
                 if not 0 <= i < dim1:
                     raise TelemacException(\
@@ -693,7 +695,7 @@ class ApiModule():
         # Getting value depending on type
         if b"DOUBLE" in vartype:
             value, self._error = \
-                 self.api_get_double(self.my_id, self.name.upper(), varname, global_num,
+                 self.api_get_double(self.my_id, self.name.upper(), varname,
                                      i+1, j+1, k+1)
         elif b"INTEGER" in vartype:
             value, self._error = self.api_get_integer(self.my_id, self.name.upper(), varname,
@@ -713,7 +715,7 @@ class ApiModule():
         return value
 
 
-    def set(self, varname, value, i=-1, j=-1, k=-1, global_num=True):
+    def set(self, varname, value, i=-1, j=-1, k=-1):
         """
         Set the value of a variable of the telemac-mascare module
 
@@ -722,7 +724,6 @@ class ApiModule():
         @param i (int) index on first dimension
         @param j (int) index on second dimension
         @param k (int) index on third dimension
-        @param global_num (bool) Are the index on local/global numbering
 
         @retuns variable value
         """
@@ -748,7 +749,7 @@ class ApiModule():
         # Checking that index are within bound
         # Only doing that for local numbering and sequential runs
         # TODO: See how to hand that so that it works for both
-        if not global_num or not self.parallel_run:
+        if not self.parallel_run:
             if ndim >= 1:
                 if not 0 <= i < dim1:
                     raise TelemacException(\
@@ -767,7 +768,7 @@ class ApiModule():
         # Getting value depending on type
         if b"DOUBLE" in vartype:
             self._error = \
-               self.api_set_double(self.my_id, self.name.upper(), varname, value, global_num,
+               self.api_set_double(self.my_id, self.name.upper(), varname, value,
                                    i+1, j+1, k+1)
         elif b"INTEGER" in vartype:
             self._error = self.api_set_integer(self.my_id, self.name.upper(), varname, value,
@@ -871,7 +872,7 @@ class ApiModule():
                         % (str(values.shape), str((dim1, dim2))))
             tmp = values.reshape(dim1*dim2)
             if b"DOUBLE_BLOCK" in var_type:
-                self.api_set_double_array(self.my_id, self.name.upper(), varname, tmp, dim1*dim2,
+                self.api_set_double_array(self.my_id, self.name.upper(), varname, tmp, dim3*dim2,
                                           block_index=block_index+1)
             elif b"DOUBLE" in var_type:
                 self.api_set_double_array(self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
@@ -947,8 +948,7 @@ class ApiModule():
                                  self.coordx,
                                  self.coordy):
             if is_in_polygon(pt_x, pt_y, poly):
-                self.set(varname, value, i=i,
-                         global_num=not self.parallel_run)
+                self.set(varname, value, i=i)
 
     def get_on_range(self, varname, irange, jrange="", krange=""):
         """
