@@ -31,6 +31,11 @@ class VnvStudy(AbstractVnvStudy):
                        'mascaret',
                        'rezodt.xcas')
 
+        # Soni test case supercritical kernel
+        self.add_study('vnv_3',
+                       'mascaret',
+                       'mascaret.xcas')
+
     def _check_results(self):
         """
         Post-treatment processes

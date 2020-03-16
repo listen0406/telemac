@@ -1,8 +1,8 @@
 /-----------------------------------------------------------------------
 /     FICHIER DES PARAMETRES DE GAIA
 /-----------------------------------------------------------------------
-BOUNDARY CONDITIONS FILE = geo_hippodrome.cli
-GEOMETRY FILE            = geo_hippodrome.slf
+BOUNDARY CONDITIONS FILE = geo_hippodrome2.cli
+GEOMETRY FILE            = geo_hippodrome2.slf
 RESULTS FILE             = gai_4NCObs.slf
 /-----------------------------------------------------------------------
 / PARAMETRES DE SORTIE
