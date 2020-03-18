@@ -2,7 +2,27 @@
                         SUBROUTINE FLUX_ROE
 !                       *******************
      &(HI,HJ,UI,UJ,VI,VJ,XN,YN,G,FLX)
-
+!
+!***********************************************************************
+! TELEMAC2D
+!***********************************************************************
+!
+!>@brief  Computes Roe fluxes at the ij interface
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param  [in,out]  FLX        FLUX AT THE INTERFACE
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in]      HI         WATER DEPTH ON THE LEFT CELL
+!>@param  [in]      HJ         WATER DEPTH ON THE RIGHT CELL
+!>@param  [in]      UI         VELOCITY U ON THE LEFT CELL
+!>@param  [in]      UJ         VELOCITY U ON THE RIGHT CELL
+!>@param  [in]      VI         VELOCITY V ON THE LEFT CELL
+!>@param  [in]      VJ         VELOCITY V ON THE RIGHT CELL
+!>@param  [in]      XN         X COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      YN         Y COMPONANT OF THE INTERFACE NORMAL
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
       DOUBLE PRECISION, INTENT(IN) :: HI,HJ,UI,UJ,VI,VJ
       DOUBLE PRECISION, INTENT(IN) :: XN,YN,G
       DOUBLE PRECISION, INTENT(INOUT) :: FLX(3)

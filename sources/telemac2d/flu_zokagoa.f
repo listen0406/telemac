@@ -1,36 +1,39 @@
 !                       **********************
                         SUBROUTINE FLU_ZOKAGOA
 !                       **********************
-
-     &(HI,HJ,ZFI,ZFJ,U1,U2,
-     & V1,V2,XNN,YNN,FLXI,FLXJ,G)
+     &(HI,HJ,ZFI,ZFJ,U1,U2,V1,V2,XNN,YNN,FLXI,FLXJ,G)
 !
 !***********************************************************************
-! TELEMAC 2D VERSION 6.3                                     06/02/2013
+! TELEMAC 2D
 !***********************************************************************
 !
-!brief  COMPUTES ZOKAGOA FLUX AT THE INERNAL INTERFACES
-!       REF.:"MODELING OF WETTING-DRYING TRANSITIONS IN FREE SURFACE FLOWS
-!             OVER COMPLEX TOPOGRAPHIES" CMAME 199(2010) PP 2281-2304
+!>@brief  COMPUTES ZOKAGOA FLUX AT THE INERNAL INTERFACES
+!!   REF.:"MODELING OF WETTING-DRYING TRANSITIONS IN FREE SURFACE FLOWS
+!!             OVER COMPLEX TOPOGRAPHIES" CMAME 199(2010) PP 2281-2304
 !
-!history  R. ATA (EDF-LNHE)
-!+        06/01/2012
-!+        V6P1
-!+
+!>@history  R. ATA (EDF-LNHE)
+!!        06/01/2012
+!!        V6P1
 !
-!history  R. ATA (EDF-LNHE)
-!+        06/02/2013
-!+        V6P3
-!+ remove unused variables
+!>@history  R. ATA (EDF-LNHE)
+!!        06/02/2013
+!!        V6P3
+!! remove unused variables
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
-!|  FLXI,FLXJ     |<--|  RIGHT AND LEFT CONTRIBUTIONS TO THE FLUX
-!|  G             |-->|  GRAVITY CONSTANT
-!|  HI,HJ         |-->|  LEFT AND RIGHT WATER DEPTHS
-!|  U1,U2         |-->|  LEFT AND RIGHT VELOCITY X-COMPONENTS
-!|  V1,V2         |-->|  LEFT AND RIGHT VELOCITY Y-COMPONENTS
-!|  XNN,YNN       |-->|  X AND Y COMPONENTS OF THE OUTWARD UNIT NORMAL
+!>@param  [in,out]  FLXI       LEFT FLUX AT THE INTERFACE
+!>@param  [in,out]  FLXJ       RIGHT FLUX AT THE INTERFACE
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in]      H1         WATER DEPTH ON LEFT CELL
+!>@param  [in]      H2         WATER DEPTH ON RIGHT CELL
+!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
+!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
+!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
+!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
+!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      ZF1        LEFT BOTTOM ELEVATION
+!>@param  [in]      ZF2        RIGHT BOTTOM ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -44,11 +47,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVAR, CHOICE_D
+      INTEGER CHOICE_D
 !
       DOUBLE PRECISION UI,UJ,VI,VJ
       DOUBLE PRECISION ETAI,ETAJ
-      DOUBLE PRECISION GSUR2,ALPHA,EPS
+      DOUBLE PRECISION GSUR2,ALPHA
       DOUBLE PRECISION U_IJ,D_IJ,C_IJ,C_I,C_J,DIJS2
       DOUBLE PRECISION FLUIJ_1I,FLUIJ_1J,FLUIJ_1
       DOUBLE PRECISION FLUIJ_2I,FLUIJ_2J,FLUIJ_20

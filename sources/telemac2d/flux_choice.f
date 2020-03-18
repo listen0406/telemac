@@ -1,14 +1,49 @@
 !                       **********************
                         SUBROUTINE FLUX_CHOICE
 !                       **********************
-     &(SCHEME,HG,HD,HRG,HRD,UG,UD,VG,VD,ZG,ZD,
-     & XNN,YNN,FLXG,FLXD,G,HG_UP,HD_UP,VG_UP,VD_UP,DT,DX)
-
+     &(SCHEME,HG,HD,HRG,HRD,UG,UD,VG,VD,ZG,ZD,XNN,YNN,FLXG,FLXD,G,HG_UP,
+     & HD_UP,VG_UP,VD_UP,DT,DX)
+!
+!
+!***********************************************************************
+! TELEMAC2D
+!***********************************************************************
+!
+!>@brief  Computes the inteface flux depending on the selected scheme
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param  [in]      DT         TIME STEP
+!>@param  [in]      DX         SPACE STEP
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in,out]  FLXD       RIGHT FLUX AT THE INTERFACE
+!>@param  [in,out]  FLXG       LEFT FLUX AT THE INTERFACE
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in]      HG         WATER DEPTH ON THE LEFT CELL
+!>@param  [in]      HG_UP      LEFT WATER DEPTH ON THE NEIGBOR CELL
+!>@param  [in]      HD         WATER DEPTH ON THE RIGHT CELL
+!>@param  [in]      HD_UP      RIGHT WATER DEPTH ON THE NEIGBOR CELL
+!>@param  [in]      HRG        RECONSTRUCTED WATER DEPTH ON LEFT CELL
+!>@param  [in]      HRD        RECONSTRUCTED WATER DEPTH ON RIGHT CELL
+!>@param  [in]      SCHEME     SELECTED NUMERICAL SCHEME
+!>@param  [in]      UD         VELOCITY U ON THE RIGHT CELL
+!>@param  [in]      UG         VELOCITY U ON THE LEFT CELL
+!>@param  [in]      VD         VELOCITY V ON THE RIGHT CELL
+!>@param  [in]      VD_UP      RIGHT VELOCITY ON THE NEIGBOR CELL
+!>@param  [in]      VG         VELOCITY V ON THE LEFT CELL
+!>@param  [in]      VG_UP      LEFT VELOCITY ON THE NEIGBOR CELL
+!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      ZD         BOTTOM ELEVATION ON THE RIGHT CELL
+!>@param  [in]      ZG         BOTTOM ELEVATION ON THE LEFT CELL
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
       INTEGER, INTENT(IN) :: SCHEME
       DOUBLE PRECISION, INTENT(IN) :: HG,HD,UG,UD,VG,VD,ZG,ZD,HRG,HRD
       DOUBLE PRECISION, INTENT(IN) :: XNN,YNN,G,DT,DX
+      DOUBLE PRECISION :: HG_UP,HD_UP,VG_UP,VD_UP
       DOUBLE PRECISION, INTENT(INOUT) :: FLXG(3),FLXD(3)
-
+!
       SELECT CASE (SCHEME)
       CASE(0)
         CALL FLUX_ROE(HG,HD,UG,UD,VG,VD,XNN,YNN,G,FLXG)

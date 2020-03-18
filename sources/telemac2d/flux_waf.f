@@ -1,54 +1,47 @@
 !                       *******************
                         SUBROUTINE FLUX_WAF
 !                       *******************
-
-     &(H1,H2,U1,U2,V1,V2,
-     & HL_UP,HR_UP,VL_UP,VR_UP,
-     & XNN,YNN,DT,DX,WAFFLX)
+     &(H1,H2,U1,U2,V1,V2,HL_UP,HR_UP,VL_UP,VR_UP,XNN,YNN,DT,DX,WAFFLX)
 !
 !***********************************************************************
-! TELEMAC 2D 7.1
+! TELEMAC 2D
 !***********************************************************************
-!brief
 !
-!     FUNCTION  : SUBROUTINE COMPUTES WAF FLUX: THREE HYDRODYNAMICAL
-!                 COMPENENTS + TRACER TRANSPORT
-!      SEE TORO: SHOCK CAPTURING METHODS FOR FREE
-!            SURFACE FLOWS (WILEY 2005)
+!>@brief  FUNCTION  : SUBROUTINE COMPUTES WAF FLUX: THREE HYDRODYNAMICAL
+!                 COMPENENTS
 !
-!history  RIADH ATA (EDF R&D-LNHE)
-!+        07/15/2012
-!+        V6P2
-!+
-!history  RIADH ATA (EDF R&D-LNHE)
-!+        03/20/2013
-!+        V6P3
-!+  OPTIMIZATION OF THE CODE
-!+  AVOID DIVISION BY 0
+!>@history  RIADH ATA (EDF R&D-LNHE)
+!!        07/15/2012
+!!        V6P2
 !
-!history  RIADH ATA (EDF R&D-LNHE)
-!+        12/11/2013
-!+        V6P3
-!+  BUG FIXED IN COMPUTING U*, THANKS TO L. STADLER (BAW)
+!>@history  RIADH ATA (EDF R&D-LNHE)
+!!        03/20/2013
+!!        V6P3
+!!  OPTIMIZATION OF THE CODE
+!!  AVOID DIVISION BY 0
+!
+!>@history  RIADH ATA (EDF R&D-LNHE)
+!!        12/11/2013
+!!        V6P3
+!!  BUG FIXED IN COMPUTING U*, THANKS TO L. STADLER (BAW)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! |  DT            | -->|  TIME STEP                                   |
-! |  DX            | -->|  CHAACTERISTIC LENGTH (FOR COURANT NUMBER)   |
-! |  H1,H2         | -->|  LEFT AND RIGHT WATER DEPTHS                 |
-! |  HL_UP,HR_UP   | -->|  LEFT AND RIGHT NEGHBORS WATER DEPTHS        |
-! |  ROT           | -->|  EXECUTE FINAL ROTATION OR NO                |
-! |  U1,U2         | -->|  LEFT AND RIGHT VELOCITY X-COMPONENTS        |
-! |  V1,V2         | -->|  LEFT AND RIGHT VELOCITY Y-COMPONENTS        |
-! |  VL_UP,VR_UP   | -->|  LEFT AND RIGHT NEIGHBOR VELOCITY COMPONENTS |
-! |  XNN,YNN       | -->|  X AND Y COMPONENT OF THE OUTWARD NORMAL     |
-! |  WAFFLX        | <--|  FLUX COMPONENTS AT THE INTERFACE            |
-! ______________________________________________________________________
-!
-!  MODE: -->(UNCHANGEABLE INPUT),<--(OUTPUT),<-->(CHANGEABLE INPUT)
-!-----------------------------------------------------------------------
-!  CALLING SUBROUTINE FLUX_WAF OR FLUX_HLLC OR FLUXZZ
-!
-!***********************************************************************
+!>@param  [in]      DT         TIME STEP
+!>@param  [in]      DX         SPACE STEP
+!>@param  [in]      H1         RECONSTRUCTED WATER DEPTH ON LEFT CELL
+!>@param  [in]      H2         RECONSTRUCTED WATER DEPTH ON RIGHT CELL
+!>@param  [in]      HL_UP      WATER DEPTH OF LEFT NEIGHBOR
+!>@param  [in]      HR_UP      WATER DEPTH OF RIGHT NEIGHBOR
+!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
+!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
+!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
+!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
+!>@param  [in]      VL_UP      VELOCITY OF LEFT NEIGHBOR
+!>@param  [in]      VR_UP      VELOCITY OF RIGHT NEIGHBOR
+!>@param  [in,out]  WAFFLX     FLUX AT THE INTERFACE
+!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_FLUX_WAF => FLUX_WAF
@@ -70,8 +63,8 @@
       LOGICAL                         :: ROT,TVD
 !
       DOUBLE PRECISION, PARAMETER     :: G = 9.81D0
-      DOUBLE PRECISION                :: HL,UL,VL,PSI_L
-      DOUBLE PRECISION                :: HR,UR,VR,PSI_R
+      DOUBLE PRECISION                :: HL,UL,VL
+      DOUBLE PRECISION                :: HR,UR,VR
       DOUBLE PRECISION                :: AL,AR,HSTAR,USTAR
       DOUBLE PRECISION                :: PQL,PQR,SLI,SR
       DOUBLE PRECISION                :: FL(3),FR(3)

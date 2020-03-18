@@ -2,31 +2,35 @@
                         SUBROUTINE FLU_TCHAMEN
 !                       **********************
 !
-     &(H1,H2,ZF1,ZF2,U1,U2,
-     & V1,V2,XNN,YNN,FLXI,FLXJ,G)
+     &(H1,H2,ZF1,ZF2,U1,U2,V1,V2,XNN,YNN,FLXI,FLXJ,G)
 !
 !***********************************************************************
-! TELEMAC 2D VERSION 6.2                                     03/15/2011
+! TELEMAC 2D
 !***********************************************************************
 !
-!brief  COMPUTES TCHAMEN FLUX AT THE INERNAL INTERFACES
-!       REF.:"MODELING OF WETTING-DRYING TRANSITIONS IN FREE SURFACE FLOWS
-!             OVER COMPLEX TOPOGRAPHIES" CMAME 199(2010) PP 2281-2304
+!>@brief  COMPUTES TCHAMEN FLUX AT THE INERNAL INTERFACES
+!!   REF.:"MODELING OF WETTING-DRYING TRANSITIONS IN FREE SURFACE FLOWS
+!!             OVER COMPLEX TOPOGRAPHIES" CMAME 199(2010) PP 2281-2304
 !
-!history  R. ATA (EDF-LNHE)
-!+
-!+        V6P1
-!+
+!>@history  R. ATA (EDF-LNHE)
+!!
+!!        V6P1
+!!
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  HI,HJ         |-->|  LEFT AND RIGHT WATER DEPTHS
-!|  ETA1,ETA2     |-->|  LEFT AND RIGHT FREE SURFACES
-!|  UI,UJ         |-->|  LEFT AND RIGHT VELOCITY X-COMPONENTS
-!|  VI,VJ         |-->|  LEFT AND RIGHT VELOCITY Y-COMPONENTS
-!|  XNN,YNN       |-->|  X AND Y COMPONENTS OF THE OUTWARD UNIT NORMAL
-!|  FLXI,FLXJ     |<--|  RIGHT AND LEFT CONTRIBUTIONS TO THE FLUX
-!|  G             |-->|  GRAVITY CONSTANT
-!|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
+!>@param  [in,out]  FLXI       LEFT FLUX AT THE INTERFACE
+!>@param  [in,out]  FLXJ       RIGHT FLUX AT THE INTERFACE
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in]      H1         WATER DEPTH ON LEFT CELL
+!>@param  [in]      H2         WATER DEPTH ON RIGHT CELL
+!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
+!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
+!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
+!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
+!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      ZF1        LEFT BOTTOM ELEVATION
+!>@param  [in]      ZF2        RIGHT BOTTOM ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

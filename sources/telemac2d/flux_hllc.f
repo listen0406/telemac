@@ -1,57 +1,53 @@
 !                        ********************
                          SUBROUTINE FLUX_HLLC
 !                        ********************
-     &(H1,H2,U1,U2,V1,V2,
-     & XNN,YNN,HLLCFLX,ROT)
+     &(H1,H2,U1,U2,V1,V2,XNN,YNN,HLLCFLX,ROT)
 !
 !***********************************************************************
-! TELEMAC 2D VERSION 7.0                                         R. ATA
+! TELEMAC 2D
 !***********************************************************************
-!BRIEF
 !
-!     FUNCTION  : SUBROUTINE COMPUTES HLLC FLUX: THREE HYDRODYNAMICAL
-!                 COMPENENTS + TRACER TRANSPORT
-!      SEE TORO: SHOCK CAPTURING METHODS FOR FREE
-!            SURFACE FLOWS (WILEY 2005)
+!>@brief  FUNCTION  : SUBROUTINE COMPUTES HLLC FLUX: THREE HYDRODYNAMICAL
+!!                 COMPENENTS
+!!            SEE TORO: SHOCK CAPTURING METHODS FOR FREE
+!!            SURFACE FLOWS (WILEY 2005)
 !
-!HISTORY  RIADH ATA (EDF R&D-LNHE)
-!+        07/15/2012
-!+        V6P2
-!+
+!>@history  RIADH ATA (EDF R&D-LNHE)
+!!        07/15/2012
+!!        V6P2
+!!
 !
-!HISTORY  RIADH ATA (EDF R&D-LNHE)
-!+        03/20/2013
-!+        V6P3
-!+  OPTIMIZATION OF THE CODE
-!+  AVOID DIVISION BY 0
+!>@history  RIADH ATA (EDF R&D-LNHE)
+!!        03/20/2013
+!!        V6P3
+!!  OPTIMIZATION OF THE CODE
+!!  AVOID DIVISION BY 0
 !
-!HISTORY  RIADH ATA (EDF R&D-LNHE)
-!+        10/6/2013
-!+        V6P3
-!+  BUG FIXED IN COMPUTING U*
-!+  THANKS TO L. STADLER (BAW)
+!>@history  RIADH ATA (EDF R&D-LNHE)
+!!        10/6/2013
+!!        V6P3
+!!  BUG FIXED IN COMPUTING U*
+!!  THANKS TO L. STADLER (BAW)
 !
-!history  RIADH ATA & S. PAVAN (EDF R&D-LNHE)
-!+        10/04/2014
-!+        V7P0
-!+  IMPROVEMENT OF S* COMPUTATION FOR DRY CASES (GOTO ADDED)
-!+  USE OF ANALYTICAL FORMULA FOR THESE CASES
-!+  ADD TEST TO CHECK DIVISION BY ZERO
+!>@history  RIADH ATA & S. PAVAN (EDF R&D-LNHE)
+!!        10/04/2014
+!!        V7P0
+!!  IMPROVEMENT OF S* COMPUTATION FOR DRY CASES (GOTO ADDED)
+!!  USE OF ANALYTICAL FORMULA FOR THESE CASES
+!!  ADD TEST TO CHECK DIVISION BY ZERO
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! |  FLX           | <--|  FLUX COMPONENTS AT THE INTERFACE            |
-! |  H1,H2         | -->|  LEFT AND RIGHT WATER DEPTHS                 |
-! |  ROT           | -->|  EXECUTE FINAL ROTATION OR NO                |
-! |  U1,U2         | -->|  LEFT AND RIGHT VELOCITY X-COMPONENTS        |
-! |  V1,V2         | -->|  LEFT AND RIGHT VELOCITY Y-COMPONENTS        |
-! |  XNN,YNN       | -->|  X AND Y COMPONENT OF THE OUTWARD NORMAL     |
-! ______________________________________________________________________
-!
-!  MODE: -->(UNCHANGEABLE INPUT),<--(OUTPUT),<-->(CHANGEABLE INPUT)
-!-----------------------------------------------------------------------
-!  CALLING SUBROUTINE FLUX_WAF OR FLUX_HLLC OR FLUXZZ
-!
-!***********************************************************************
+!>@param  [in,out]  HLLCFLX    FLUX AT THE INTERFACE
+!>@param  [in]      H1         RECONSTRUCTED WATER DEPTH ON LEFT CELL
+!>@param  [in]      H2         RECONSTRUCTED WATER DEPTH ON RIGHT CELL
+!>@param  [in]      ROT        ROTATION
+!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
+!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
+!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
+!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
+!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
@@ -69,8 +65,8 @@
 !
       INTEGER                         :: I,SPY
       DOUBLE PRECISION, PARAMETER     :: G = 9.81D0
-      DOUBLE PRECISION                :: HL,UL,VL,PSI_L,XI
-      DOUBLE PRECISION                :: HR,UR,VR,PSI_R
+      DOUBLE PRECISION                :: HL,UL,VL,XI
+      DOUBLE PRECISION                :: HR,UR,VR
       DOUBLE PRECISION                :: AL,AR,HSTAR,USTAR
       DOUBLE PRECISION                :: PQL,PQR,SL,SR
       DOUBLE PRECISION                :: QSTARL(3),QSTARR(3)

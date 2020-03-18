@@ -1,17 +1,35 @@
 !                       *******************
                         SUBROUTINE FLUX_KIN
 !                       *******************
-!
      &(HIJ,HJI,U1,U2,V1,V2,XNN,YNN,G,FLX)
 !
+!***********************************************************************
+! TELEMAC2D
+!***********************************************************************
+!
+!>@brief  Computes kinetic fluxes at the ij interface
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param  [in,out]  FLX        FLUX AT THE INTERFACE
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in]      HIJ        RECONSTRUCTED WATER DEPTH ON LEFT CELL
+!>@param  [in]      HJI        RECONSTRUCTED WATER DEPTH ON RIGHT CELL
+!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
+!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
+!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
+!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
+!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
       DOUBLE PRECISION, INTENT(IN) :: HIJ,HJI,U1,U2,V1,V2
       DOUBLE PRECISION, INTENT(IN) :: XNN,YNN,G
       DOUBLE PRECISION, INTENT(INOUT) :: FLX(3)
 !
       DOUBLE PRECISION :: RA3,ALP,EXT1,CIJ,A01,A11,A21,EXT2
       DOUBLE PRECISION :: A02,A12,A22,FLU11,FLU12,FLU21,FLU22
-      DOUBLE PRECISION :: FLU31,FLU32,CJI,UL,VL,UR,VR
-      DOUBLE PRECISION :: UAS21,UAS22,UAS31,UAS32
+      DOUBLE PRECISION :: FLU31,CJI,UAS21,UAS22,UAS31,UAS32
 !
 !-----------------------------------------------------------------------
 !

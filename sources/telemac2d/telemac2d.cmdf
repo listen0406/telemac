@@ -1174,7 +1174,7 @@ files: friction_def.f
   cdl_fv.f
   fluxe.f
   cdl_roe.f
-  flusrc_v2.f
+  flusrc.f
   hyd_fv.f
   flux_fv.f
   exlim.f
