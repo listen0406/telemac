@@ -8,14 +8,14 @@
      & NREG,TNP,PT_IN_POLY)
 !
 !***********************************************************************
-! TELEMAC2D   V8P1
+! TELEMAC2D
 !***********************************************************************
 !
-!brief    INITIALISES TRACERS.
+!>@brief    INITIALISES TRACERS.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FLUHBOR        |<--| TRACER FLUX AT HE BOUNDARY (UPDATED)
-!| FLUXT          |<--| TRACER FLUX (UPDATED)
+!>@param  [in,out]  FLUHBOR    BORD FLUX FOR TRACER
+!>@param  [in,out]  FLUXT      FLUX FOR TRACER
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NS             |-->| TOTAL NUMER OF POINTS IN THE MESH
 !| NSEG           |-->| NUMBER OF EDGES IN THE MESH

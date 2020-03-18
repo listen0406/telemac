@@ -5,10 +5,38 @@
      & (BILMAS,MASSES,MASS_RAIN,YASMH,NPOIN,SMH,RAIN,PLUIE,MESH,DT,H,QU,
      &  QV,FLUX,FLUX_OLD,EPS,W,U,V)
 !
+!***********************************************************************
+! TELEMAC2D
+!***********************************************************************
+!
+!>@brief  Computes mass balance and write state variables
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param  [in]      BILMAS     LOGICAL FOR MASS BALANCE INFORMATION
+!>@param  [in]      DT         TIME STEP
+!>@param  [in]      EPS        TOLERANCE FOR WETTING/DRYING
+!>@param  [in,out]  FLUX       FLUX AT TIME N+1
+!>@param  [in,out]  FLUX_OLD   FLUX AT TIME N
+!>@param  [in,out]  H          WATER DEPTH AT TIME N+1
+!>@param  [in,out]  MASS_RAIN  MASS ADDED BY RAIN OR EVAPORATION
+!>@param  [in,out]  MASSES     ADDED MASS BY SOURCE TERMS
+!>@param  [in]      NPOIN      TOTAL NUMBER OF NODES
+!>@param  [in]      PLUIE      RAIN
+!>@param  [in,out]  QU         FLOW COMPONENTS AT TN THEN AT TN+1
+!>@param  [in,out]  QV         FLOW COMPONENTS AT TN THEN AT TN+1
+!>@param  [in]      RAIN       IF YES TAKE RAIN INTO ACCOUNT
+!>@param  [in,out]  SMH        SOURCE TERMS FOR CONTINUITY EQUATION
+!>@param  [in,out]  U          X-VELOCITY COMPONENTS AT TIME N+1
+!>@param  [in,out]  V          Y-VELOCITY COMPONENTS AT TIME N+1
+!>@param  [in,out]  W          WORKING TABLE (H,HU,HV)
+!>@param  [in]      YASMH      LOGICAL: TO TAKE INTO ACCOUNT SMH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       USE BIEF_DEF
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY:MSK,MASKEL,T6
 !
+      IMPLICIT NONE
       LOGICAL, INTENT(IN) :: BILMAS,YASMH,RAIN
       INTEGER, INTENT(IN) :: NPOIN
       DOUBLE PRECISION, INTENT(IN) :: DT,EPS
@@ -18,6 +46,8 @@
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),U(NPOIN),V(NPOIN)
       TYPE(BIEF_OBJ) , INTENT(IN) :: PLUIE
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+!
+      INTEGER :: I
 !
 !-----------------------------------------------------------------------
 !  COMPUTES VOLUME ADDED BY SOURCES

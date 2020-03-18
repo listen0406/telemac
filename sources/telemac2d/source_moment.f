@@ -2,41 +2,42 @@
                      SUBROUTINE SOURCE_MOMENT
 !                    ************************
 !
-     &(NS,G,DT,UA,H,QU,QV,KFROT,CFN,YACORIOL,CORIOLIS,
-     & SPHERIC,SINLAT,LT,FU,FV,YASMO)
+     &(NS,G,DT,UA,H,QU,QV,KFROT,YACORIOL,CORIOLIS,SPHERIC,SINLAT,LT,FU,
+     & FV,YASMO)
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! TELEMAC2D
 !***********************************************************************
 !
-!brief    COMPUTES SOURCE TERMS FOR MOMENTUM EQUATION (CASE OF FINITE
-!         VOLUMES). ARE CONSIDERED:
-!           - FRICTION TERM.
-!           - CORIOLIS FORCE
-!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU_FV
+!>@brief    COMPUTES SOURCE TERMS FOR MOMENTUM EQUATION (CASE OF FINITE
+!!          VOLUMES). ARE CONSIDERED:
+!!           - FRICTION TERM.
+!!           - CORIOLIS FORCE
+!!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU_FV
 !
-!history  R. ATA (EDF CHATOU LAB)
-!+
-!+        CREATION
-!+
+!>@history  R. ATA (EDF CHATOU LAB)
+!!
+!!        CREATION
+!!
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| THE FRICTION COEFFICIENT
-!| CORIOLIS       |-->| CORIOLIS COEFFICIENT
-!| DT             |-->| TIME STEP
-!|  FU,FV         |-->|  SOURCE TERMS FOR MOMENTUM (ON X AND Y)
-!| G              |-->| GRAVITY
-!| H              |-->| WATER DEPTH AT TN
-!| LT             |-->| NUMBER OF TIME STEP
-!| NS             |-->| TOTAL NUMBER OF NODES
-!| QU             |-->| HU AT TIME TN
-!| QV             |-->| HV AT TIME TN
-!| SINLAT         |-->| SINUS OF LATITUDE (SPHERICAL COORDINATES)
-!| SPHERIC        |-->| IF TRUE : SPHERICAL COORDINATES
-!| UA             |<->| (H,HU,HV) AT TN+1
-!| YACORIOL       |-->| LOGIC: IF YES CONSIDER CORIOLIS FORCE
-!| KFROT          |-->| BED FRICTION LAW
-!| YASMO          |-->| LOGIC: IF YES CONIDER REMAINING FORCES
+!>@param  [in]      CF        THE FRICTION COEFFICIENT
+!>@param  [in]      CORIOLIS  CORIOLIS COEFFICIENT
+!>@param  [in]      DT        TIME STEP
+!>@param  [in]      FU        SOURCE TERMS FOR MOMENTUM (ON X)
+!>@param  [in]      FV        SOURCE TERMS FOR MOMENTUM (ON Y)
+!>@param  [in]      G         GRAVITY
+!>@param  [in]      H         WATER DEPTH AT TN
+!>@param  [in]      LT        NUMBER OF TIME STEP
+!>@param  [in]      NS        TOTAL NUMBER OF NODES
+!>@param  [in]      QU        HU AT TIME TN
+!>@param  [in]      QV        HV AT TIME TN
+!>@param  [in]      SINLAT    SINUS OF LATITUDE (SPHERICAL COORDINATES)
+!>@param  [in]      SPHERIC   IF TRUE : SPHERICAL COORDINATES
+!>@param  [in,out]  UA        (H,HU,HV) AT TN+1
+!>@param  [in]      YACORIOL  LOGIC: IF YES CONSIDER CORIOLIS FORCE
+!>@param  [in]      KFROT     BED FRICTION LAW
+!>@param  [in]      YASMO     LOGIC: IF YES CONIDER REMAINING FORCES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -51,7 +52,6 @@
       LOGICAL, INTENT(IN)             :: SPHERIC,YACORIOL
       LOGICAL, INTENT(IN)             :: YASMO
       DOUBLE PRECISION, INTENT(IN)    :: G,DT,CORIOLIS
-      DOUBLE PRECISION, INTENT(IN)    :: CFN(NS)
       DOUBLE PRECISION, INTENT(IN)    :: H(NS),QU(NS),QV(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: UA(3,NS)
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: SINLAT,FU,FV

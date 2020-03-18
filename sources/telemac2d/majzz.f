@@ -2,64 +2,68 @@
                         SUBROUTINE MAJZZ
 !                       ****************
 !
-     &  (W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,SMH,
-     &   HN,QU,QV,LT,GAMMA,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G,
-     &   RAIN,PLUIE,H,EPS,ICIN)
+     &  (W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,SMH,HN,QU,QV,LT,GAMMA,NPTFR,NBOR,
+     &   LIMPRO,XNEBOR,YNEBOR,KNEU,G,RAIN,PLUIE,H,EPS,ICIN)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2
+! TELEMAC2D
 !***********************************************************************
 !
-!brief      TIME INTEGRATION WITH NEWMARK SCHEME:
-!+           U_(N+1)=U_N + DT*( (1-GAMMA)ACC_N +GAMMA*ACC_(N+1))
-!+       ACC: IS THE ACCELERATION (FLUX BALANCE FOR FV)
-!+       FOR GAMMA=0.5 THE SCHEME IS SECOND ORDER ACCURATE
-!+       FOR GAMMA=1.0 THE SCHEME IS EULER EXPLICIT (FIRST ORDER)
+!>@brief      TIME INTEGRATION WITH NEWMARK SCHEME:
+!!            U_(N+1)=U_N + DT*( (1-GAMMA)ACC_N +GAMMA*ACC_(N+1))
+!!            ACC: IS THE ACCELERATION (FLUX BALANCE FOR FV)
+!!            FOR GAMMA=0.5 THE SCHEME IS SECOND ORDER ACCURATE
+!!            FOR GAMMA=1.0 THE SCHEME IS EULER EXPLICIT (FIRST ORDER)
 !
 !
-!history  R. ATA (EDF-LNHE)
-!+        03/15/2011
-!+        V6P1
-!+    CHANGE EXPLICIT EULER BY NEWMARK SCHEME
-!+    GAMMA FIXES THE SCHEME ACCURACY (SEE BELOW)
+!>@history  R. ATA (EDF-LNHE)
+!!        03/15/2011
+!!        V6P1
+!!    CHANGE EXPLICIT EULER BY NEWMARK SCHEME
+!!    GAMMA FIXES THE SCHEME ACCURACY (SEE BELOW)
 !
-!history  R. ATA (EDF-LNHE)
-!+        01/07/2013
-!+        V6P3
-!+    cleaning
-!+
-!history  R. ATA (EDF-LNHE)
-!+        01/25/2013
-!+        V7p0
-!+    add normal projection of flux for liquid
-!+    boundaries
-!+    warning: its impact on mass balance is not taken into account
-!+             to be considered for next release
+!>@history  R. ATA (EDF-LNHE)
+!!        01/07/2013
+!!        V6P3
+!!    cleaning
 !
-!history  R. ATA
-!+        25/12/2016
-!+        V7P2
-!+    include rain and evaporation
+!>@history  R. ATA (EDF-LNHE)
+!!        01/25/2013
+!!        V7p0
+!!    add normal projection of flux for liquid
+!!    boundaries
+!!    warning: its impact on mass balance is not taken into account
+!!             to be considered for next release
+!
+!>@history  R. ATA
+!!        25/12/2016
+!!        V7P2
+!!    include rain and evaporation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  AIRS          |-->|  CELL AREAS
-!|  DT            |-->|  TIME STEP
-!|  FLUX          |-->|  FLUX AT TN+1
-!|  FLUX_OLD      |-->|  FLUX AT TN
-!|  G             |-->|  GRAVITY
-!|  GAMMA         |-->|  NEWMARK PARAMETER (SEE BELOW)
-!|  HN,QU;QV      |-->|  H, HU AND HV AT TN
-!|  KNEU          |-->|  CONVENTION FOR NEUMANN POINT
-!|  LIMPRO        |-->|  BC TYPE
-!|  LT            |-->|  CURRENT TIME ITERATION
-!|  NBOR          |-->|  GLOBAL INDEX OF BOUNDARY NODES
-!|  NPOIN         |-->|  TOTAL NUMBER OF NODES
-!|  NPTFR         |-->|  TOTAL NUMNER OF BOUNDARY NODES
-!|  PLUIE         |-->|  RAIN
-!|  RAIN          |-->|  IF YES TAKE RAIN INTO ACCOUNT
-!|  SMH           |-->|  MASS SOURCE
-!|  XNEBOR,YNEBOR |-->|  X AND Y COMPONENT OF THE OUTWARD UNIT NORMAL
-!|  W             |<--|  (H,HU,HV)
+!>@param  [in]      AIRS      CELL AREAS
+!>@param  [in]      DT        TIME STEP
+!>@param  [in]      EPS       TOLERANCE FOR WETTING/DRYING
+!>@param  [in,out]  FLUX      FLUX AT TN+1
+!>@param  [in]      FLUX_OLD  FLUX AT TN
+!>@param  [in]      G         GRAVITY
+!>@param  [in]      GAMMA     NEWMARK PARAMETER (SEE BELOW)
+!>@param  [in]      HN        H AT TIME TN
+!>@param  [in]      ICIN      WHICH SCHEME
+!>@param  [in]      KNEU      CONVENTION FOR NEUMANN POINT
+!>@param  [in]      LIMPRO    BC TYPE
+!>@param  [in]      LT        CURRENT TIME ITERATION
+!>@param  [in]      NBOR      GLOBAL INDEX OF BOUNDARY NODES
+!>@param  [in]      NPOIN     TOTAL NUMBER OF NODES
+!>@param  [in]      NPTFR     TOTAL NUMNER OF BOUNDARY NODES
+!>@param  [in]      PLUIE     RAIN
+!>@param  [in,out]  QU        HU AT TIME TN
+!>@param  [in,out]  QV        HV AT TIME TN
+!>@param  [in]      RAIN      IF YES TAKE RAIN INTO ACCOUNT
+!>@param  [in,out]  SMH       MASS SOURCE
+!>@param  [in]      XNEBOR    X COMPONENT OF THE OUTWARD UNIT NORMAL
+!>@param  [in]      YNEBOR    Y COMPONENT OF THE OUTWARD UNIT NORMAL
+!>@param  [in,out]  W         (H,HU,HV)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_MAJZZ => MAJZZ
@@ -84,7 +88,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,K
-      DOUBLE PRECISION FACT,UNMGAMMA,UGN,W1,XNC,F
+      DOUBLE PRECISION FACT,UNMGAMMA,UGN,W1,XNC
 !
 !
 !=======================
