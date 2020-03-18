@@ -6,49 +6,49 @@
      & NPOIN,NSEG,ZF,EPS,G)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D
 !***********************************************************************
 !
-!brief    COMPUTES FLUXES DUE TO NON CENTERED SOURCES TERMS.
+!>@brief    COMPUTES FLUXES DUE TO NON CENTERED SOURCES TERMS.
 !
-!history  N.GOUTAL
-!+        19/08/1994
-!+        V5P2
-!+
+!>@history  N.GOUTAL
+!!        19/08/1994
+!!        V5P2
+!!
 !
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
+!>@history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!!        13/07/2010
+!!        V6P0
+!!   Translation of French comments within the FORTRAN sources into
+!!   English comments
 !
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
+!>@history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!!        21/08/2010
+!!        V6P0
+!!   Creation of DOXYGEN tags for automated documentation and
+!!   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EPS            |-->| TOLERANCE
-!| HDZ1           |<->| SOURCE FLUXES
-!| HDZ2           |<->| SOURCE FLUXES
-!| HDXZ1          |<->| SOURCE FLUXES
-!| HDYZ1          |<->| SOURCE FLUXES
-!| HDXZ2          |<->| SOURCE FLUXES
-!| HDYZ2          |<->| SOURCE FLUXES
-!| G              |-->| GRAVITY
-!| IEL1           |-->| FIRST ELEMENT NUMBER
-!| IEL2           |-->| SECOND ELEMENT NUMBER
-!| ISEGIN         |-->| SEGMENT NUMBER
-!| NPOIN          |-->| TOTAL NUMBER OF NODES
-!| NSEG           |-->| TOTAL NUMBER OF SEGMENTS IN THE MESH
-!| VNOIN          |-->| NORMAL VECTOR TO THE INTERFACE
-!|                |   | (2 FIRST COMPONENTS) AND
-!|                |   | LENGTH OF THE SEGMENT (3RD COMPONENT)
-!| W              |-->| CONSERVATIVE VARIABLE OF THE PROBLEM AT TIME TN
-!| X              |-->| X COORDINATES
-!| Y              |-->| Y COORDINATES
-!| ZF             |-->| BATHYMETRY
+!>@param  [in]      EPS      TOLERANCE
+!>@param  [in,out]  HDZ1     SOURCE FLUXES
+!>@param  [in,out]  HDZ2     SOURCE FLUXES
+!>@param  [in,out]  HDXZ1    SOURCE FLUXES
+!>@param  [in,out]  HDYZ1    SOURCE FLUXES
+!>@param  [in,out]  HDXZ2    SOURCE FLUXES
+!>@param  [in,out]  HDYZ2    SOURCE FLUXES
+!>@param  [in]      G        GRAVITY
+!>@param  [in]      IEL1     FIRST ELEMENT NUMBER
+!>@param  [in]      IEL2     SECOND ELEMENT NUMBER
+!>@param  [in]      ISEGIN   SEGMENT NUMBER
+!>@param  [in]      NPOIN    TOTAL NUMBER OF NODES
+!>@param  [in]      NSEG     TOTAL NUMBER OF SEGMENTS IN THE MESH
+!>@param  [in]      VNOIN    NORMAL VECTOR TO THE INTERFACE
+!!                           (2 FIRST COMPONENTS) AND
+!!                           LENGTH OF THE SEGMENT (3RD COMPONENT)
+!>@param  [in]      W        CONSERVATIVE VARIABLE OF THE PROBLEM AT TIME TN
+!>@param  [in]      X        X COORDINATES
+!>@param  [in]      Y        Y COORDINATES
+!>@param  [in]      ZF       BATHYMETRY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL

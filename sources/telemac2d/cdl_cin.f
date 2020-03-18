@@ -2,63 +2,62 @@
                         SUBROUTINE CDL_CIN
 !                       ******************
 !
-     &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,G,HBOR,
-     & UBOR,VBOR,UA,CE,FLUENT,FLUSORT,FLBOR,
-     & DTHAUT,DT,CFL,FLUHBOR,NTRAC,MESH)
+     &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,G,HBOR,UBOR,VBOR,UA,
+     & CE,FLUENT,FLUSORT,FLBOR,DTHAUT,DT,CFL,FLUHBOR,NTRAC,MESH)
 !
 !***********************************************************************
-! TELEMAC 2D VERSION 6.1                                          INRIA
+! TELEMAC 2D
 !***********************************************************************
 !
-!brief  COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
+!>@brief  COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
+!!    UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
 !
-!    UA(1,IS) = H,  UA(2,IS)=U  ,UA(3,IS)=V
+!>@history  INRIA
+!!
+!!        V5P8
+!!
 !
-!history  INRIA
-!+
-!+        V5P8
-!+
+!>@history  R. ATA (EDF-LNHE) BALANCE OF WATER
+!!        15/03/2010
+!!        V6P1
+!!   Translation of French comments within the FORTRAN sources into
+!!   English comments
 !
-!history  R. ATA (EDF-LNHE) BALANCE OF WATER
-!+        15/03/2010
-!+        V6P1
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
+!>@history  R. ATA (EDF-LNHE)
+!!        30/01/2015
+!!        V7p0
+!!   parallelization
+!!
 !
-!history  R. ATA (EDF-LNHE)
-!+        30/01/2015
-!+        V7p0
-!+   parallelization
-!+
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
+!>@history  J,RIEHME (ADJOINTWARE)
+!!        November 2016
+!!        V7P2
+!!   Replaced EXTERNAL statements to parallel functions / subroutines
+!!   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  NS            |-->|  TOTAL NUMNER OF NODES
-!|  NPTFR         |-->|  TOTAL NUMBER OF BOUNDARY NODES
-!|  NBOR          |-->|  GLOBAL NUMBERS OF BOUNDARY POINTS
-!|  LIMPRO        |-->|  TYPES OF BOUNDARY CONDITION
-!|  XNEBOR        |-->|  UNIT OUTWARD NORMAL COMPONENT AT BOUNDARY POINTS
-!|  YNEBOR        |-->|  UNIT OUTWARD NORMAL COMPONENT AT BOUNDARY POINTS
-!|  KDIR          |-->|  CONVENTION FOR DIRICHLET POINTS
-!|  KNEU          |-->|  CONVENTION FOR NEUMANN POINTS
-!|  G             |-->|  GRAVITY CONSTANT
-!|  HBOR          |-->|  IMPOSED VALUES FOR H
-!|  UBOR          |-->|  IMPOSED VALUES FOR U
-!|  VBOR          |-->|  IMPOSED VALUES FOR V
-!|  UA            |-->|  UA(1,IS) = H,  UA(2,IS)=U  ,UA(3,IS)=V
-!|  CE            |<->|  FLUX
-!|  FLUENT        |<--|  ENTERING MASS FLUX
-!|  FLUSORT       |<--|  EXITING MASS FLUX
-!|  DTHAUT        |-->|  CHARACTERISTIC LENGTH (DX) FOR CFL
-!|  DT            |<->|  TIME STEP
-!|  CFL           |-->|  CFL NUMBER
-!|  FLUHBOR       |<--|  BOUNDARY FLUX FOR THE TRACER
-!|  NTRAC         |-->|  NUMBER OF TRACERS
+!>@param  [in,out]  CE         FLUX
+!>@param  [in]      CFL        CFL NUMBER
+!>@param  [in]      DTHAUT     CHARACTERISTIC LENGTH (DX) FOR CFL
+!>@param  [in,out]  DT         TIME STEP
+!>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
+!>@param  [in,out]  FLUENT     ENTERING MASS FLUX
+!>@param  [in,out]  FLUHBOR    BOUNDARY FLUX FOR THE TRACER
+!>@param  [in,out]  FLUSORT    EXITING MASS FLUX
+!>@param  [in]      KDIR       CONVENTION FOR DIRICHLET POINTS
+!>@param  [in]      KNEU       CONVENTION FOR NEUMANN POINTS
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in]      HBOR       IMPOSED VALUES FOR H
+!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
+!>@param  [in]      NBOR       GLOBAL NUMBERS OF BOUNDARY POINTS
+!>@param  [in]      NPTFR      TOTAL NUMBER OF BOUNDARY NODES
+!>@param  [in]      NS         TOTAL NUMNER OF NODES
+!>@param  [in]      NTRAC      NUMBER OF TRACERS
+!>@param  [in]      UA         UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
+!>@param  [in]      UBOR       IMPOSED VALUES FOR U
+!>@param  [in]      VBOR       IMPOSED VALUES FOR V
+!>@param  [in]      XNEBOR     NORMAL COMPONENT AT BOUNDARY POINTS
+!>@param  [in]      YNEBOR     NORMAL COMPONENT AT BOUNDARY POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

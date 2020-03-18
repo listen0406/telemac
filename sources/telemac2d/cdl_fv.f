@@ -2,38 +2,38 @@
                         SUBROUTINE CDL_FV
 !                       *****************
 !
-     &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
-     & W,CE,FLUENT,FLUSORT,FLBOR,EPS,ZF,
-     & G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,
-     & FLUHBOR,NTRAC,ICIN)
+     &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,W,CE,FLUENT,FLUSORT,FLBOR,EPS,
+     & ZF,G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,FLUHBOR,NTRAC,ICIN)
 !
 !***********************************************************************
-! TELEMAC2D   V8P1
+! TELEMAC2D
 !***********************************************************************
 !
-!brief  COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
-!       FOR FINITE VOLUME SCHEMES
+!>@brief  COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
+!!        FOR FINITE VOLUME SCHEMES
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  NS            |-->|  TOTAL NUMBER OF NODES
-!|  NPTFR         |-->|  TOTAL NUMBER OF BOUNDARY NODES
-!|  NBOR          |-->|  GLOBAL NUMBERS OF BOUNDARY POINTS
-!|  LIMPRO        |-->|  TYPES OF BOUNDARY CONDITION
-!|  XNEBOR,YNEBOR |-->|  UNIT OUTWARD NORMAL COMPONENTS AT BOUNDARY POINTS
-!|  W             |-->|  UA(1,IS) = H,  UA(2,IS)=U  ,UA(3,IS)=V
-!|  CE            |<->|  FLUX
-!|  FLUENT,FLUSORT|<--|  IN AND OUT MASS FLUX
-!|  FLBOR         |<--|  IN AND OUT WATER MASS FLUX
-!|  EPS           |-->|  TOLERANCE FOR WATER DEPTH DIVISION
-!|  ZF            |-->|  BATHYMETRY
-!|  G             |-->|  GRAVITY
-!|  HBOR,UBOR,VBOR|-->|  PRESCRIBED H, U AND V GIVEN BY BORD
-!|  MESH          |-->|  MESH
-!|  DT            |-->|  TIME STEP
-!|  DTHAUT        |-->|  CHARACTERISTIC LENGTH (DX) FOR CFL
-!|  FLUHBOR       |<->|  BOUNDARY FLUX FOR THE TRACER
-!|  NTRAC         |-->|  NUMBER OF TRACERS
-!|  ICIN          |-->|  WHICH SCHEME
+!>@param  [in,out]  CE         FLUX
+!>@param  [in]      DTHAUT     CHARACTERISTIC LENGTH (DX) FOR CFL
+!>@param  [in]      DT         TIME STEP
+!>@param  [in]      EPS        TOLERANCE
+!>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
+!>@param  [in,out]  FLUENT     ENTERING MASS FLUX
+!>@param  [in,out]  FLUHBOR    BOUNDARY FLUX FOR THE TRACER
+!>@param  [in,out]  FLUSORT    EXITING MASS FLUX
+!>@param  [in]      HBOR       IMPOSED VALUES FOR H
+!>@param  [in]      ICIN       WHICH SCHEME
+!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
+!>@param  [in]      NBOR       GLOBAL NUMBERS OF BOUNDARY POINTS
+!>@param  [in]      NPTFR      TOTAL NUMBER OF BOUNDARY NODES
+!>@param  [in]      NS         TOTAL NUMNER OF NODES
+!>@param  [in]      NTRAC      NUMBER OF TRACERS
+!>@param  [in]      UBOR       IMPOSED VALUES FOR U
+!>@param  [in]      VBOR       IMPOSED VALUES FOR V
+!>@param  [in]      W          WORKING TABLE CONTAINING H,HU,HV
+!>@param  [in]      XNEBOR     NORMAL COMPONENT AT BOUNDARY POINTS
+!>@param  [in]      YNEBOR     NORMAL COMPONENT AT BOUNDARY POINTS
+!>@param  [in]      ZF         BOTTOM ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

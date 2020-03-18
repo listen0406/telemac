@@ -4,6 +4,31 @@
      &(NPTFR,NBOR,LIMPRO,KDIR,KDDL,KNEU,WINF,XNEBOR,YNEBOR,FLUX,W,G,
      & FLBOR,NPOIN,FLUHBOR,NTRAC)
 !
+!***********************************************************************
+! TELEMAC2D
+!***********************************************************************
+!
+!>@brief    Compute boundary fluxes for Roe scheme
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param  [in]      FLBOR      IN AND OUT WATER MASS FLUX
+!>@param  [in,out]  FLUHBOR    BORD FLUX FOR TRACER
+!>@param  [in,out]  FLUX       FLUX
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in]      KDDL       CONVENTION FOR FREE POINTS (BC)
+!>@param  [in]      KDIR       CONVENTION FOR DIRICHLET POINTS
+!>@param  [in]      KNEU       CONVENTION NEUMANN POINTS
+!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
+!>@param  [in]      NBOR       GLOBAL INDICES FOR BORD NODES
+!>@param  [in]      NPOIN      TOTAL NUMBER OF NODES
+!>@param  [in]      NPTFR      NUMBER OF BOUNDARY POINT
+!>@param  [in]      NTRAC      NUMBER OF TRACERS
+!>@param  [in]      W          WORKING TABLE CONTAINING H,HU,HV
+!>@param  [in,out]  WINF       BOUNDARY CONDITIONS COMPUTED BY BORD
+!>@param  [in]      XNEBOR     NORMAL TO BOUNDARY POINTS
+!>@param  [in]      YNEBOR     NORMAL TO BOUNDARY POINTS
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL

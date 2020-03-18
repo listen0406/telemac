@@ -7,6 +7,44 @@
      & CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
 !***********************************************************************
+! TELEMAC2D
+!***********************************************************************
+!
+!>@brief    Loop on segment to computes interfaces fluxes
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param  [in,out]  CE         FLUXES AT THE NODE
+!>@param  [in]      CORR_HL    2ND ORDER CORRECTION FOR WATER DETPH
+!>@param  [in]      CORR_HR    2ND ORDER CORRECTION FOR WATER DEPTH
+!>@param  [in]      CORR_I     2ND ORDER CORRECTION FOR SLOPE TERM
+!>@param  [in]      CORR_J     2ND ORDER CORRECTION FOR SLOPE TERM
+!>@param  [in]      CORR_UL    2ND ORDER CORRECTION FOR VELOCITY
+!>@param  [in]      CORR_UR    2ND ORDER CORRECTION FOR VELOCITY
+!>@param  [in]      CORR_VL    2ND ORDER CORRECTION FOR VELOCITY
+!>@param  [in]      CORR_VR    2ND ORDER CORRECTION FOR VELOCITY
+!>@param  [in]      CORR_ZL    2ND ORDER CORRECTION FOR BOTTOM
+!>@param  [in]      CORR_ZR    2ND ORDER CORRECTION FOR BOTTOM
+!>@param  [in]      DT         TIME STEP
+!>@param  [in]      DTHAUT     CHARACTERISTIC LENGTH USED FOR CFL
+!>@param  [in]      ELTSEG     SEGMENT NUMBERS PER ELEMENT
+!>@param  [in,out]  FLUXT      FLUX FOR TRACER
+!>@param  [in]      G          GRAVITY CONSTANT
+!>@param  [in]      HROPT      OPTION FOR HYDROSTATIC RECONSTRUCTION:
+!!                             1:AUDUSSE, 2: CHEN
+!>@param  [in]      ICIN       WHICH SCHEME
+!>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!>@param  [in]      NEISEG     NEIGHBORS OF SEGMENT (FOR LIMITER)
+!>@param  [in]      NELEM      NUMBER OF ELEMENTS
+!>@param  [in]      NS         TOTAL NUMBER OF NODES
+!>@param  [in]      NSEG       NUMBER OF EDGES
+!>@param  [in]      NTRAC      NUMBER OF TRACERS
+!>@param  [in]      NUBO       NUMBER OF EDGES
+!>@param  [in]      VNOCL      NORMAL TO THE INTERFACE
+!>@param  [in]      W          WORKING TABLE CONTAINING H,HU,HV
+!>@param  [in]      X          X-COORDINATES FOR MESH NODES
+!>@param  [in]      Y          Y-COORDINATES FOR MESH NODES
+!>@param  [in]      ZF         BOTTOM ELEVATION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
 !
@@ -18,6 +56,7 @@
       INTEGER, INTENT(IN)             :: NS,NSEG,NELEM,HROPT,NTRAC
       INTEGER, INTENT(IN)             :: NUBO(2,NSEG),NEISEG(2,NSEG)
       INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
+      INTEGER, INTENT(IN)             :: IFABOR(NELEM,3),ICIN
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NS),VNOCL(3,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: X(NS),Y(NS),CORR_I(NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: G,W(3,NS),DT,DTHAUT(*)
@@ -27,7 +66,6 @@
       DOUBLE PRECISION, INTENT(IN)    :: CORR_VL(NSEG),CORR_VR(NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: CORR_ZL(NSEG),CORR_ZR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3)
-      INTEGER, INTENT(IN)             :: IFABOR(NELEM,3),ICIN
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
