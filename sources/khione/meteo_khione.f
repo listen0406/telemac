@@ -243,9 +243,11 @@
 !brief    Memory allocation of structures, aliases, blocks...
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILES      |-->| BIEF_FILES STRUCTURES OF ALL FILES
 !| ATMFILEA   |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
 !| ATMFILEB   |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
+!| FILES      |-->| BIEF_FILES STRUCTURES OF ALL FILES
+!| IELMT      |-->| NUMBER OF ELEMENTS
+!| MESH       |-->| MESH STRUCTURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -560,6 +562,9 @@
 !+        the ASCII or the BINARY file
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN          |-->| NUMBER OF NODES
+!| VALEURS        |<->| VALUES CONTAINED IN THE VARIABLE
+!| WHAT           |-->| VARIABLE TO CONSIDER
 !| WHEN           |-->| CURRENT TIME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -729,9 +734,9 @@
 !+        otherwise.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAME           |-->| MNEMO OF THE VARIABLE
 !| CHOIX          |-->| LIST OF VARIABLES PRESENT IN THE METEO FILE
 !| MAXVALUE       |-->| MAXIMUM SIZE OF THE LIST CHOIX
+!| NAME           |-->| MNEMO OF THE VARIABLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -771,8 +776,8 @@
 !brief    Scan the ASCII file and prepare skeleton for future calls
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILES          |-->| ARRAYS OF ALL FILES
 !| ATMFILEA       |-->| LOGICAL UNIT OF ASCII FILE FOR METEO
+!| FILES          |-->| ARRAYS OF ALL FILES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
@@ -894,8 +899,8 @@
 !brief    Scan the ASCII file and prepare skeleton for future calls
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILES          |-->| ARRAYS OF ALL FILES
 !| ATMFILEA       |-->| LOGICAL UNIT OF ASCII FILE FOR METEO
+!| FILES          |-->| ARRAYS OF ALL FILES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE

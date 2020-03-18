@@ -27,6 +27,9 @@
 !| H              |-->| WATER DEPTH
 !| KARMAN         |-->| VON KARMAN'S CONSTANT
 !| KFROT          |-->| LAW USED FOR THE CALCULATION
+!| NPOIN          |-->| NUMBER OF NODES
+!| U              |-->| X COMPONENT OF THE VELOCITY
+!| V              |-->| Y COMPONENT OF THE VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

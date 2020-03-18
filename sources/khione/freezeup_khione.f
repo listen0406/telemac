@@ -39,15 +39,15 @@
 !brief    Source term for frazil cristals thermal growth/decay
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TWAT    |-->| WATER TEMPERATURE
+!| DT      |-->| TIME STEP
 !| FRZL    |-->| FRAZIL CONCENTRATION OF CLASS K
 !| FRZL_KP1|-->| FRAZIL CONCENTRATION OF CLASS K+1
-!| TFRZ    |-->| FREEZING TEMPERATURE
-!| DT      |-->| TIME STEP
 !| K       |-->| CLASS OF INTEREST
 !| NK      |-->| NUMBER OF CLASS
 !| SRCF    |<->| FRAZIL CONC. PASSING FROM CLASS K TO CLASS K+1
 !| SRCF_CK |<->| EXPLICIT SOURCE OF FRAZIL FOR CLASS
+!| TFRZ    |-->| FREEZING TEMPERATURE
+!| TWAT    |-->| WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : DE,RHO_ICE,LH_ICE,TC_WT,CV0,
@@ -190,18 +190,18 @@
 !         under the ice cover
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FRZL    |-->| FRAZIL CONCENTRATION
-!| SRCF    |<->| EXPLICIT SOURCE OF FRAZIL
-!| THETA0  |-->|
-!| THETA1  |-->|
-!| BETA1   |-->|
-!| VBB     |-->| BUOYANCY VELOCITY OF FRAZIL GRANULES
-!| THIFEMF |-->|
-!| HUN     |-->|
 !| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
-!| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
+!| BETA1   |-->| RATE OF REENTRAINMENT OF SURFACE ICE PER UNIT AREA
 !| DEPTH   |-->| WATER DEPTH
+!| FRZL    |-->| FRAZIL CONCENTRATION
+!| HUN     |-->| UNCOVERED ICE THICKNESS
 !| ISBAR   |-->| WHETHER OR NOT ICE SETTLES AT THE SURFACE OR ON A BAR
+!| SRCF    |<->| EXPLICIT SOURCE OF FRAZIL
+!| THETA0  |-->| PROBABILITY OF DEPOSITION OF FRAZIL - OPEN WATER
+!| THETA1  |-->| PROBABILITY OF DEPOSITION OF FRAZIL - ICE
+!| THIFEMF |-->| FRAZIL ICE THICKNESS
+!| VBB     |-->| BUOYANCY VELOCITY OF FRAZIL GRANULES
+!| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : AF,SURF_EF
@@ -256,15 +256,14 @@
 !         transverse bars.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TWAT    |-->| WATER TEMPERATURE
-!| FRZL    |-->| FRAZIL CONCENTRATION
-!| SRCT    |<->| EXPLCIIT SOURCE OF TEMPERATURE
-!| SRCF    |<->| EXPLICIT SOURCE OF FRAZIL
-!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
-!| DT      |-->| TIME STEP
-!| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
-!| DEPTH   |-->| WATER DEPTH
-!| ISBAR   |-->| WHETHER OR NOT ICE SETTLES AT THE SURFACE OR ON A BAR
+!| ANG1   |-->| ACCUMULATION ANGLE
+!| BAR    |-->| PHYSICAL SIZE OF LENGTHS OF THE BAR
+!| DB     |-->| BAR DIAMETER
+!| FM1    |<->| MASS OF FRAZIL ICE ACCULATED ON ONE BAR
+!| FMT    |<->| TOTAL MASS ACCUMULATED
+!| NBAR   |-->| REPRESENTATIVE NUMBER OF BAR
+!| RFR0   |-->| INITIAL RADIUS BEFORE THE FRAZIL ICE ACCUMULATION
+!| RFR1   |-->| RADIUS OF THE FRAZIL ICE ACCUMULATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : RHO_ICE,CLOG_EF

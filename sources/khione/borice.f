@@ -2,8 +2,7 @@
                       SUBROUTINE BORICE
 !                     *****************
 !
-     &( H,U,V,F, AT,LT,DT, TRA05,TRA06,
-     &  LIUBOR,NPTFR,NUMLIQ,KLOG, MASK,MESH )
+     &( H,U,V,F,AT,LT,DT,TRA05,TRA06,LIUBOR,NPTFR,NUMLIQ,KLOG,MASK,MESH)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -13,10 +12,20 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME OF THE DATASET
+!| DT             |-->| TIME STEP
+!| F              |-->| TRACER VALUES
+!| H              |-->| WATER DEPTH
+!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
+!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITION FOR THE VELOCITY
+!| LT             |-->| NUMBER OF TIME STEPS
+!| MASK           |-->| BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
+!| MESH           |-->| MESH STRUCTURE
+!| NPTFR          |-->| NUMBER OF BOUNDARY POINT
+!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER
 !| TRA05          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
 !| TRA06          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| MESH           |-->| MESH STRUCTURE
-!| MASK           |-->| BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
+!| U              |-->| X-COMPONENT OF THE VELOCITY
+!| V              |-->| Y-COMPONENT OF THE VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

@@ -2,7 +2,7 @@
                        SUBROUTINE BORDER_ICOVER
 !                      ************************
 !
-     &( U,V,TWAT, ROEAU, DT, MESH )
+     &( U,V, MESH )
 !
 !***********************************************************************
 ! KHIONE   V8P0
@@ -23,30 +23,26 @@
 !+    melting down of border ice (in patches if possible)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| CURRENT TIME IN SECONDS
-!| LT             |-->| CURRENT NUMBER OF OF TIME STEP
-!| NPOIN          |-->| NUMBER OF NODES
+!| U              |-->| X-COMPONENT OF THE VELOCITY
+!| V              |-->| Y-COMPONENT OF THE VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY:BD_ICE,ANFEM,THIFEMF,THIFEMS,
      &                              ANFEM0,IT1,IT2,T1,
      &                              ICETYPE,VCRBOR,VCRBOM,TCR,VZ,
-     &                              LH_ICE,LIN_WATAIR,TC,TMELT,ICELOC,
-     &                              ICETYPEP
-      USE METEO_KHIONE       ,ONLY: TAIR
+     &                              TC,TMELT,ICELOC,ICETYPEP
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: U,V,TWAT
-      DOUBLE PRECISION, INTENT(IN)    :: ROEAU,DT
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: U,V
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          I,J,K,N1,N2,IT,NPOIN,NELEM,NELMAX,IL,ITP
-      DOUBLE PRECISION THICK, USTAR,R,DPHI,DW,VMAG,VB
+      DOUBLE PRECISION THICK, USTAR,VMAG,VB
 !
 !-----------------------------------------------------------------------
 !
@@ -133,7 +129,7 @@
 !     > FURTHER GROWING DYNAMIC ICE
 !              R = 14.1 * USTAR ** (-0.93) * ANFEM%R(I) ** 1.08
 !              DPHI = LIN_WATAIR*( TWAT%R(I) - TAIR%R(I) )
-!              DW = DPHI * R / ( ROEAU * LH_ICE ) * DT
+!              DW = DPHI * R / ( ROEAU * LH_ICE )
 !              DWB%R(I) = MIN( 1.D0, DWB%R(I) + DW / SQRT( T1%R(I) ) )
 !
             ENDIF

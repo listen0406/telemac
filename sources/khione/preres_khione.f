@@ -2,7 +2,7 @@
                       SUBROUTINE PRERES_KHIONE
 !                     ************************
 !
-     &(NPOIN,AT,LT,TELSOR)
+     &(NPOIN,LT,TELSOR)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -12,9 +12,9 @@
 !+         THE RESULTS FILE OR TO THE LISTING.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| CURRENT TIME IN SECONDS
 !| LT             |-->| CURRENT NUMBER OF OF TIME STEP
 !| NPOIN          |-->| NUMBER OF NODES
+!| TELSOR         |-->| OUTPUT OF TELEMAC2D
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -25,7 +25,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION,      INTENT(IN) :: AT
       INTEGER,               INTENT(IN) :: LT,NPOIN
       TYPE(BIEF_OBJ),        INTENT(IN) :: TELSOR
 !

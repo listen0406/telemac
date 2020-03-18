@@ -16,9 +16,11 @@
 !+                PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
-!| TEXTE          |<--| SEE ABOVE
-!| TEXTPR         |<--| SEE ABOVE
+!| MNEMO        |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
+!| NADVAR       |-->| NUMBER OF VARIABLES FOR AUTOMATIC DIFFERENTIATION
+!| NAMES_ADVAR  |-->| NAMES OF VARIABLES FOR AUTOMATIC DIFFERENTIATION
+!| TEXTE        |<--| SEE ABOVE
+!| TEXTPR       |<--| SEE ABOVE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL

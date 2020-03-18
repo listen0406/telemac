@@ -5,16 +5,17 @@
      &( NPOIN,H,RECORD,AT,LISTIN )
 !
 !***********************************************************************
-! KHIONE   V7P3
+! KHIONE    V7P3
 !***********************************************************************
 !
 !brief    INITIALISES THE PHYSICAL PARAMETERS FOR ICE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AT             |<->| TIME OF THE DATASET
+!| H              |<->| WATER DEPTH
+!| LISTIN         |-->| IF YES, INFORMATIONS PRINTED ON LISTING
 !| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
 !| RECORD         |-->| TIME STEP OF THE DATASET
-!| AT             |<->| TIME OF THE DATASET
-!| LISTIN         |-->| IF YES, INFORMATIONS PRINTED ON LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

@@ -32,9 +32,9 @@
                      SUBROUTINE THERMAL_FLUXES
 !                    *************************
 !
-     &  ( TAIR,TWAT,TFRZ,SRCT,TDEW,CC,VISB,WIND,PLUIE,
-     &    SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
-     &    CONSTSS,ANFEM,DT,AT,DEPTH, MARDAT,MARTIM, LAMBD0 )
+     &(TAIR,TWAT,TFRZ,SRCT,TDEW,CC,VISB,WIND,PLUIE,SUMPH,PHCL,PHRI,PHPS,
+     & PHIB,PHIE,PHIH,PHIP,CONSTSS,ANFEM,DT,AT,DEPTH,MARDAT,MARTIM,
+     & LAMBD0)
 !
 !***********************************************************************
 ! RICE-2D    V7P2                                          11/11/2016
@@ -43,18 +43,34 @@
 !brief
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
+!| AT      |-->| CURRENT TIME
+!| CONSTSS |-->| MAJORATED RADIATION
+!| CC      |-->| CLOUD COVER
 !| DN      |-->| CURRENT TIME
+!| DT      |-->| TIME STEP
+!| DEPTH   |-->| PROPAGATION DEPTH
+!| LAMBD0  |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| MARDAT  |-->| DATE (YEAR, MONTH,DAY)
 !| MARTIM  |-->| TIME (HOUR, MINUTE,SECOND)
-!| AT      |-->| CURRENT TIME
+!| PHCL    |<->| SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLEAR SKY
+!| PHIB    |<->| EFFECTIVE BACK RADIATION (OPEN WATER OR ICE)
+!| PHIE    |<->| EVAPORATIVE HEAT TRANSFER
+!| PHIH    |<->| CONVECTIVE HEAT TRANSFER
+!| PHIP    |<->| HEAT TRANSFER DUE TO PRECIPITATION
+!| PHPS    |<->| NET SOLAR RADIATION (FLUX) AFTER REFLEXION
+!| PHRI    |<->| SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLOUDY SKY
+!| PLUIE   |-->| RAIN
+!| SRCT    |<->| SOURCE TERM FOR EXCHANGES BETWEEN AIR AND OPEN WATER
+!| SUMPH   |<->| NET SUM OF ALL THERMAL FLUXES
 !| T1      |-->| STARTING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
 !| T2      |-->| ENDING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
-!| PHCL    |-->|
-!| PHRI    |-->|
-!| PHPS    |-->|
-!| PHIB    |-->| EFFECTIVE BACK RADIATION (OPEN WATER OR ICE)
-!| ALBE    |-->|
-!| LAMBD0  |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!| TAIR    |-->| AIR TEMPERATURE
+!| TDEW    |-->| DEWPOINT TEMPERATURE
+!| TFRZ    |-->| FREEZING TEMPERATURE
+!| TWAT    |-->| WATER TEMPERATURE
+!| VISB    |-->| VISIBILITY
+!| WIND    |-->| WIND SPEED EFFECT ON ICE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE,      ONLY: LH_ICE,CP_ICE,
@@ -319,8 +335,7 @@
                      SUBROUTINE ICOVER_GROWTH
 !                    ************************
 !
-     &  ( TAIR,TWAT,TMELT, SUMPH, ANFEM, THIFEMS,
-     &    FHC, DT )
+     &(TAIR,TWAT,TMELT,SUMPH,ANFEM,THIFEMS,FHC,DT)
 !
 !***********************************************************************
 ! RICE-2D    V7P3                                          11/11/2016
@@ -329,12 +344,17 @@
 !brief
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| ANFEM   |<->| CONCENTRATION OF SURFACE ICE PARTICLES
+!| DT      |-->| TIME STEP
+!| FHC     |-->| FRAZIL HEAT COEFFICIENT
 !| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
+!| TAIR    |-->| AIR TEMPERATURE
+!| THIFEMS |<->| SOLID ICE THICKNESS
+!| TMELT   |-->| FREEZING POINT OF WATER
+!| TWAT    |-->| WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_KHIONE,      ONLY: RHO_ICE,
-     &  LH_ICE, SURF_EF, TC_S,TC_BI,
-     &  LIN_ICEAIR
+      USE DECLARATIONS_KHIONE, ONLY: RHO_ICE,LH_ICE,TC_BI,LIN_ICEAIR
 !
       IMPLICIT NONE
 !
@@ -348,7 +368,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      DOUBLE PRECISION B1,B2,B3, DH
+      DOUBLE PRECISION B1,B3, DH
 !
 !-----------------------------------------------------------------------
 !
@@ -409,7 +429,7 @@
 !                      ****************
                        SUBROUTINE SOLAR
 !                      ****************
-     &( DN,T1,T2,CC,PHCL,PHRI,PHPS,CICE,LAMBD0 )
+     &(DN,T1,T2,CC,PHCL,PHRI,PHPS,CICE,LAMBD0)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -419,14 +439,14 @@
 !+        TODO: Combined with SOLAR
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CC      |-->| CLOUD COVER, IN THENTHS, 0-10 (/!\ NOT IN OCTAS)
+!| CICE    |-->| ICE CONDITION, OPEN WATER : 0 ; ICE : 1
 !| DN      |-->| CURRENT TIME (THE NUMBER OF DAYS FROM JAN. 1)
 !| T1      |-->| STARTING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
 !| T2      |-->| ENDING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
-!| PHCL    |-->|
-!| PHRI    |-->|
-!| PHPS    |-->|
-!| CICE    |-->|
-!| CC      |-->| CLOUD COVER, IN THENTHS, 0-10 (/!\ NOT IN OCTAS)
+!| PHCL    |<->| SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLEAR SKY
+!| PHPS    |<->| NET SOLAR RADIATION (FLUX) AFTER REFLEXION
+!| PHRI    |<->| SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLOUDY SKY
 !| LAMBD0  |-->| LATITUDE OF ORIGIN POINT (NORTH +, SOUTH -, DEGREES)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -596,8 +616,8 @@
 !brief    Computes the heat exchange coefficient with the ice cover
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DH      |-->|
-!| U       |-->|
+!| DH      |-->| PROPAGATION DEPTH
+!| U       |-->| VELOCITY MAGNITUDE
 !| TWAT    |-->| WATER TEMPERATURE
 !| TFRZ    |-->| FREEZING POINT FOR WATER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

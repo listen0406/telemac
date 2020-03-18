@@ -1,9 +1,7 @@
 !                    ************************
                      SUBROUTINE SOURCE_ICOVER
 !                    ************************
-     &( NPOIN,FU,FV, H,U,V,ZF,
-     &  T1,T2,T3,S,MESH,MSK,UNSV2D,
-     &  GRAV,KARMAN,CHESTR,PATMOS,DT,AT )
+     &(NPOIN,FU,FV,H,U,V,T1,T2,T3,GRAV,KARMAN,CHESTR,DT,AT)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -13,25 +11,29 @@
 !+        TERMS RESULTING FROM ICE PROCESSES.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN      |-->| NUMBER OF NODES IN THE MESH
+!| AT         |-->| TIME IN SECONDS
+!| CHESTR     |-->| FRICTION COEFFICIENT
+!| DT         |-->| TIME STEP
 !| FU         |<->| SOURCE TERMS ON VELOCITY U
 !| FV         |<->| SOURCE TERMS ON VELOCITY V
 !| GRAV       |-->| GRAVITY
+!| H          |-->| WATER DEPTH
+!| KARMAN     |-->| VON KARMAN'S CONSTANT
+!| NPOIN      |-->| NUMBER OF NODES IN THE MESH
+!| T1         |<->| WORKING ARRAY
+!| T2         |<->| WORKING ARRAY
+!| T3         |<->| WORKING ARRAY
+!| U          |-->| X COMPONENT OF THE VELOCITY
+!| V          |-->| Y COMPONENT OF THE VELOCITY
 !| WINDX      |<->| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY      |<->| SECOND COMPONENT OF WIND VELOCITY
-!| DT         |-->| TIME STEP
-!| AT         |-->| TIME IN SECONDS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_KHIONE, ONLY: ICOVER_IMPACT,BD_ICE,RHO_ICE,
-     &                               RHO_AIR,
-     &                               FICE,FICE_MAX,
-     &                               VZ,IFROT,IFICE,ICESTR,
-     &                               ANFEM,THIE,
-     &                               THIFEMS,THIFEMF,
-     &                               HUN,RO0
+      USE DECLARATIONS_KHIONE, ONLY: ICOVER_IMPACT,BD_ICE,RHO_AIR,FICE,
+     &                               FICE_MAX,VZ,IFROT,IFICE,ICESTR,
+     &                               THIE,THIFEMS,THIFEMF,HUN,RO0
 !
       USE METEO_KHIONE,        ONLY: SYNC_METEO,WINDX,WINDY
 !
@@ -40,19 +42,15 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,          INTENT(IN)    :: NPOIN
-      TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1,T2,T3
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: S, UNSV2D
-      LOGICAL,          INTENT(IN)    :: MSK
       DOUBLE PRECISION, INTENT(IN)    :: DT,AT,GRAV,KARMAN
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: FU,FV, PATMOS
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR, H,U,V, ZF
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: FU,FV
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR, H,U,V
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                     :: I
-      DOUBLE PRECISION            :: SP_ICE,SP_EAU,SP_DWI,DWIX,DWIY
-      DOUBLE PRECISION            :: COEF
+      DOUBLE PRECISION            :: SP_EAU
       DOUBLE PRECISION            :: VMAG,WMAG,CD,CSTAR,CWSTAR,VZ31
       DOUBLE PRECISION            :: VZ32,UNTIER,UNSIX
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3

@@ -15,11 +15,16 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| CURRENT TIME IN SECONDS
-!| LT             |-->| CURRENT NUMBER OF OF TIME STEP
-!| NPOIN          |-->| NUMBER OF NODES
+!| DATE           |-->| START DATE
 !| ISHEAD         !-->| 1: WRITE HEADER; 0: DOES NOT WRITE HEADER
 !| ISMESH         !-->| 1: WRITE MESH; 0: DOES NOT WRITE MESH
 !| ISVARS         !-->| 1: WRITE VARS; 0: DOES NOT WRITE VARS
+!| LT             |-->| CURRENT NUMBER OF OF TIME STEP
+!| MARTIM         |-->| START TIME
+!| MESH           |-->| MESH STRUCTURE
+!| NPOIN          |-->| NUMBER OF NODES
+!| TELSOR         |-->| OUTPUT FOR TELEMAC2D
+!| TITLE          |-->| STUDY TITLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -79,7 +84,7 @@
       IF( ISVARS ) THEN
 !
 !       PREPARES THE RESULTS
-        CALL PRERES_KHIONE(NPOIN,AT,LT,TELSOR)
+        CALL PRERES_KHIONE(NPOIN,LT,TELSOR)
 !
 !       OUTPUTS A STANDARD TIME STEP
         CALL BIEF_DESIMP(

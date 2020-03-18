@@ -13,27 +13,32 @@
 !+        FROM FRAZIL ICE PROCESSES.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN      |-->| NUMBER OF NODES IN THE MESH
-!| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
-!| DT         |-->| TIME STEP
 !| AT         |-->| TIME IN SECONDS
+!| DT         |-->| TIME STEP
+!| HPROP      |-->| PROPAGATION DEPTH
+!| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
+!| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!| MARDAT     |-->| DATE (YEAR,MONTH,DAY)
+!| MARTIM     |-->| TIME (HOUR,MINUTE,SECOND)
+!| MESH       |<->| MESH STRUCTURE
+!| NPOIN      |-->| NUMBER OF NODES IN THE MESH
 !| NTRAC      |-->| NUMBER OF TRACERS
+!| S          |<->| VOID STRUCTURE
+!| T1         |<->| WORKING ARRAY
 !| TEXP       |<--| EXPLICIT SOURCE TERM.
 !| TN         |-->| TRACERS AT TIME N
-!| HPROP      |-->| PROPAGATION DEPTH
-!| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!| U          |-->| X COMPONENT OF THE VELOCITY
+!| V          |-->| Y COMPONENT OF THE VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,
-     &                IND_FRA,IND_T,IND_S,
-     &                NC_FRA,ICETYPE,ICELOC,ICETYPEP,
-     &                SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
-     &                ANFEM,THETA0,THETA1,BETA1,VBB,
-     &                THIFEM,THIFEMS,THIFEMF,HUN,
-     &                TMELT,SURF_EF,TCR,BCH,CP_EAU,RO0,
-     &                RHO_ICE,LH_ICE
+     &                IND_FRA,IND_T,IND_S,NC_FRA,ICETYPE,ICELOC,
+     &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
+     &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
+     &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
+     &                LH_ICE
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -119,13 +124,11 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       ATMOSPHERIC HEAT FLUXES
 !           ~~~~~~~~~~~~~~~~~~~~~~~
-            CALL THERMAL_FLUXES( TAIR%R(I),TN%ADR(IND_T)%P%R(I),
-     &        TMELT%R(I), SRCT,
-     &        TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,PLUIE%R(I),
-     &        SUMPH%R(I), PHCL%R(I),PHRI%R(I),
-     &        PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),
-     &        CONSTSS,ANFEM%R(I),DT,AT,HPROP%R(I),MARDAT,MARTIM,
-     &        LAMBD0 )
+            CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
+     &        TMELT%R(I),SRCT,TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
+     &        PLUIE%R(I),SUMPH%R(I),PHCL%R(I),PHRI%R(I),PHPS%R(I),
+     &        PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),CONSTSS,
+     &        ANFEM%R(I),DT,AT,HPROP%R(I),MARDAT,MARTIM,LAMBD0)
 !
 ! ~~>       SOURCE TERM FOR EXCHANGES BETWEEN AIR AND OPEN WATER
             IF( ICETYPE%I(I).EQ.1) THEN
