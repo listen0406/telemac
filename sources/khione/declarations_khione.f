@@ -684,7 +684,7 @@
 !
 !-----------------------------------------------------------------------
 
-      DOUBLE PRECISION RHOICE,ROI
+      DOUBLE PRECISION ROI
 !  ICE LATENT HEAT
 !      DOUBLE PRECISION XLATEN    !       => MOVED TO KHIONE UNDER LH_ICE
 

@@ -817,10 +817,10 @@ files: hash_table.f
 path: <root>|sources|khione
 files: declarations_khione.f
   nametrac_khione.f
-  meteo_khione.f
   border_icover.f
   freezeup_khione.f
   borice.f
+  meteo_khione.f
   thermal_khione.f
   source_frazil.f
   preres_khione.f
