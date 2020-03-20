@@ -1278,7 +1278,7 @@ class ApiModule():
         dim1, dim2, dim3, self._error = \
                 self.get_var_size(self.my_id, self.name.upper(), varname.encode('utf-8'))
         # If we have a string the first dimension is the size of the string
-        if vartype != b'DOUBLE':
+        if vartype.strip() != b'DOUBLE':
             raise TelemacException(\
                     "mpi_get only works with double")
 
@@ -1291,7 +1291,7 @@ class ApiModule():
 
         if local_i != -1:
             tmp, self._error = \
-                 self.api_get_double(self.my_id, self.name.upper(), varname, False,
+                 self.api_get_double(self.my_id, self.name.upper(), varname,
                                      local_i+1, 0, 0)
             local_value = np.array(tmp, dtype=np.float64)
         else:
