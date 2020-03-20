@@ -44,14 +44,14 @@ class Garonne(Telemac2DTestCase):
         """
         if x_val is None:
             return
-        
+
         i = 0
         # Perturbations on Strickler - friction coeff at each node ############
         coord_x, coord_y, mesh_tri = t2d.get_mesh()
         if len(self.config['Ks']) == 1 and self.config['Ks'][0]:
             val_ks = x_val[i]
             for i_pts in range(t2d.get('MODEL.NPOIN')):
-                t2d.set("MODEL.CHESTR", val_ks, i=i_pts, global_num=False)
+                t2d.set("MODEL.CHESTR", val_ks, i=i_pts)
             i += 1
         elif len(self.config['Ks']) > 1 and sum(self.config['Ks']) > 0:
             for i_pts in range(t2d.get('MODEL.NPOIN')):
@@ -66,7 +66,7 @@ class Garonne(Telemac2DTestCase):
                     num_zone = 0  # lit majeur
                 if self.config['Ks'][num_zone]:
                     val_ks = x_val[sum(self.config['Ks'][0:num_zone + 1]) - 1]
-                    t2d.set("MODEL.CHESTR", val_ks, i=i_pts, global_num=False)
+                    t2d.set("MODEL.CHESTR", val_ks, i=i_pts)
             i += sum(self.config['Ks'])
 
         # Perturbation on upstream flow rate #################################
@@ -109,7 +109,7 @@ class Gironde(Telemac2DTestCase):
         if len(self.config['Ks']) == 1 and self.config['Ks'][0]:
             val_ks = x_val[i]
             for i_pts in range(t2d.get('MODEL.NPOIN')):
-                t2d.set("MODEL.CHESTR", val_ks, i=i_pts, global_num=False)
+                t2d.set("MODEL.CHESTR", val_ks, i=i_pts)
             i += 1
         if len(self.config['Ks']) > 1 and sum(self.config['Ks']) > 0:
             for i_pts in range(t2d.get('MODEL.NPOIN')):
@@ -123,7 +123,7 @@ class Gironde(Telemac2DTestCase):
                     num_zone = 4  # ZONE 4 : fluvial amont
                 if self.config['Ks'][num_zone - 1]:
                     val_ks = x_val[sum(self.config['Ks'][0:num_zone]) - 1]
-                    t2d.set("MODEL.CHESTR", val_ks, i=i_pts, global_num=False)
+                    t2d.set("MODEL.CHESTR", val_ks, i=i_pts)
             i += sum(self.config['Ks'])
         # Perturbation on CDZ (wind influence coefficient) ####################
         if self.config['CDZ']:
