@@ -145,7 +145,8 @@
             RNORM = SQRT( XNEBOR(K+NPTFR)**2 + YNEBOR(K+NPTFR)**2 )
 !
             IF(INDIC.LT.2) THEN
-              CALL FLUXE(HJ,UJ,VJ,HI,UI,VI,XN,YN,G,FLULOC)
+              CALL FLUX_CHOICE(0,HI,HJ,HI,HJ,UI,UJ,VI,VJ,0.D0,0.D0,XN,
+     &                         YN,FLULOC,FLULOC,G,HI,HJ,UI,UJ,0.D0,0.D0)
               OUTFLOW = FLULOC(1)*RNORM
               FLUSORT = FLUSORT + OUTFLOW
               FLBOR%R(K)=OUTFLOW
@@ -183,7 +184,8 @@
             RNORM = SQRT( XNEBOR(K+NPTFR)**2 + YNEBOR(K+NPTFR)**2 )
 !
             IF(INDIC.LT.2) THEN
-             CALL FLUXE(HI,UI,VI,HJ,UJ,VJ,XN,YN,G,FLULOC)
+             CALL FLUX_CHOICE(0,HJ,HI,HJ,HI,UJ,UI,VJ,VI,0.D0,0.D0,XN,YN,
+     &                    FLULOC,FLULOC,G,HI,HJ,UI,UJ,0.D0,0.D0)
 ! RA
              INFLOW = FLULOC(1)*RNORM
              FLUENT = FLUENT + INFLOW

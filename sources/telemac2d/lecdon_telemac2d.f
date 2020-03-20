@@ -1459,9 +1459,7 @@
 !                34 : CALCIUM 2 LIBRARY
 !                35 : CRAY NAME
       EQUA      = MOTCAR( ADRESS(4,36) )(1:20)
-      EQUA_TRAC = MOTCAR( ADRESS(4,4 ) )(1:2 )
       CALL MAJUS(EQUA)
-      CALL MAJUS(EQUA_TRAC)
 !     NOMREF    = MOTCAR( ADRESS(4,37) )
       T2D_FILES(T2DREF)%NAME=MOTCAR( ADRESS(4,37) )
 !     NOMIMP    = MOTCAR( ADRESS(4,38) )

@@ -1238,13 +1238,6 @@
 !
 !       CM1%D%R : HT
 !
-!
-!     ADAPT FRICTION LAWS FOR FINITE VOLUMES
-!      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING COEFRO'
-!      IF(EQUA(14:15).EQ.'VF') CALL COEFRO(CF,H,U,V,KARMAN,KFROT,
-!     &                             CHESTR,GRAV,MESH,T1,.TRUE.)
-!      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM COEFRO'
-!
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN'
         CALL VOLFIN(W1%R,AT,DT,LT,NELEM,NPTFR,MESH%NSEG,
      &       TB,ZF%R,CHESTR%R,NPOIN,HN%R,H%R,U%R,V%R,QU%R,QV%R,
@@ -1404,7 +1397,7 @@
 !
 !=======================================================================
 !
-      IF(NTRAC.GT.0.AND.EQUA_TRAC(1:2).NE.'FV') THEN
+      IF(NTRAC.GT.0.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !
       IF(ENTET) CALL ENTETE(5,AT,LT)
 !

@@ -198,7 +198,7 @@
 !             VERIFY THAT WE HAVE THE GOOD NEIGHBORS
               IF((SEG1.LE.0.OR.SEG2.LE.0).AND.NCSIZE.LE.1)THEN
                 WRITE(LU,*)'PROBLEM TO FIND SEGMENT NEIGHBORS'
-                WRITE(LU,*)'WE ARE IN HYD_WAF.F'
+                WRITE(LU,*)'WE ARE IN HYD_FV.F'
                 WRITE(LU,*)'SEGMENT OF INTEREST  :',NSG
                 WRITE(LU,*)'NEIGHBORS ARE  :',SEG1,SEG2
                 CALL PLANTE(1)
@@ -222,7 +222,7 @@
 !             VERIFY THAT WE HAVE THE GOOD NEIGHBORS
               IF(NUBOL.LE.0.OR.NUBOR.LE.0) THEN
                 WRITE(LU,*)'PROBLEM TO FIND NEIGHBOR'
-                WRITE(LU,*)'WE ARE IN HYD_WAF.F'
+                WRITE(LU,*)'WE ARE IN HYD_FV.F'
                 WRITE(LU,*)'NODES ARE  :',NUBO1,NUBO2
                 WRITE(LU,*)'NEIGHBORS ARE  :', NUBOR,NUBOL
                 CALL PLANTE(1)

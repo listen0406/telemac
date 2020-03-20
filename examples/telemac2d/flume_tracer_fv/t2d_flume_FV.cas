@@ -60,12 +60,11 @@ H CLIPPING                      = NO
 /  TRACER
 /----------------------------------------------
 /
-EQUATIONS FOR TRACERS           = 'FV'
 NUMBER OF TRACERS               = 1
 NAMES OF TRACERS                = 'TRACER 1'
 /
 INITIAL VALUES OF TRACERS       = 0.
-PRESCRIBED TRACERS VALUES       = 0.0;0.0 
+PRESCRIBED TRACERS VALUES       = 0.0;0.0
 /
 /----------------------------------------------
 /  TRACER ANALYTIC SOLUTION
