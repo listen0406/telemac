@@ -20,12 +20,12 @@ def main():
                 'user lib' : os.path.join('workspace', 'libuser_fortran.so'),
                 'workdir prefix' : os.path.join('workspace','test_study_ens')}
 
+    # Better  handling of MPI exceptions
+    sys.excepthook = global_except_hook
+
     study = Telemac2DStudy(settings,
                            comm=MPI.COMM_WORLD,
                            log_lvl = 'INFO')
-
-    # Better  handling of MPI exceptions
-    sys.excepthook = global_except_hook
 
     # Access user defined procedure for mapping perturbations (or increment)
     ks_area = os.path.realpath(os.path.join('input_data', 'ks_area.txt'))

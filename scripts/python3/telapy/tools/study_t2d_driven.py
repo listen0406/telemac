@@ -65,10 +65,10 @@ class Telemac2DStudy(object):
                              [default 'study_wkdir' giving study_wkdir_000 study_wkdir_001 etc]
         """
         # LOGGING
-        self.log_lvl = log_lvl.lower()
-        if self.log_lvl == 'info':
+        self.log_lvl = log_lvl.upper()
+        if self.log_lvl == 'INFO':
             logging.basicConfig(stream=sys.stdout, level=logging.INFO)
-        elif self.log_lvl == 'debug':
+        elif self.log_lvl == 'DEBUG':
             logging.basicConfig(level = logging.DEBUG)
         else:
             logging.basicConfig(stream=sys.stdout, level=logging.CRITICAL)
@@ -205,8 +205,8 @@ class Telemac2DStudy(object):
            for later use in interpolations
         """
 
+        # Bring files to workspace and impose standard naming
         if self.t2d_mast:
-            # Bring files to workspace and impose standar naming
             filecas = os.path.join(self.t2d_wksp, 'T2DCAS')
             shutil.copy2(self.t2d_casf, filecas)
 
@@ -230,44 +230,47 @@ class Telemac2DStudy(object):
                 cas.set('PREVIOUS COMPUTATION FILE', 'T2DPRE')
 
             cas.write(filecas)
+        self.wcomm.Barrier()
 
-            # Recompile the user lib if needed and make it available to all instances
-            if self.wmast:
-                recompile = False
-                if self.t2d_user is not None:
-                    recompile = not os.path.isfile(self.t2d_libu)\
-                                or os.path.getmtime(self.t2d_user) > os.path.getmtime(self.t2d_libu)
-                if recompile:
-                    libdir = os.path.dirname(self.t2d_libu)
-                    if not os.path.exists(libdir):
-                        os.makedirs(libdir)                   
-                    self.logger.info(' Recompiling user lib from user file {}'.format(os.path.basename(self.t2d_user)))
-                    t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user,
-                                    comm=MPI.COMM_SELF, recompile=recompile, stdout=0)
-                    t2d.finalize()
-                    del t2d
-                    shutil.copy2('libuser_fortran.so', self.t2d_libu)
-                else:
-                    self.logger.info(' Reusing provided user lib '.format(self.t2d_libu))
-            self.t2d_mcom.Barrier()
-            if os.path.isfile(self.t2d_libu):
-                shutil.copy2(self.t2d_libu,
-                             os.path.join('.',os.path.basename(self.t2d_libu)))
-            # Preload the mesh triangulation on master only
+        # Recompile the user lib if needed and make it available to all instances
+        if self.wmast:
+            recompile = False
+            if self.t2d_user is not None:
+                recompile = not os.path.isfile(self.t2d_libu)\
+                            or os.path.getmtime(self.t2d_user) > os.path.getmtime(self.t2d_libu)
+            if recompile:
+                libdir = os.path.dirname(self.t2d_libu)
+                if not os.path.exists(libdir):
+                    os.makedirs(libdir)
+                self.logger.info(' Recompiling user lib from user file {}'.format(os.path.basename(self.t2d_user)))
+                t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user,
+                                comm=MPI.COMM_SELF, recompile=recompile, stdout=0)
+                t2d.finalize()
+                del t2d
+                newlib = sorted(glob.glob('libuser_fortran.*'),
+                                key=os.path.getmtime)[-1]
+                shutil.copy2(newlib, self.t2d_libu)
+            else:
+                self.logger.info(' Reusing provided user lib '.format(self.t2d_libu))
+        self.wcomm.Barrier()
+        cdll.LoadLibrary(self.t2d_libu)
+
+        # Preload the mesh triangulation on master only
+        if self.t2d_mast:
             geo_file = TelemacFile('T2DGEO')
             self.t2d_mtri = deepcopy(geo_file.tri)
-            self.t2d_trif = self.t2d_mtri.get_trifinder()
+            # self.t2d_trif = self.t2d_mtri.get_trifinder() # Will be needed for getH
             geo_file.close()
             del geo_file
+        else: # Default empty assignments on non master processes
+            self.t2d_mtri = None
+            # self.t2d_trif = None # Will be needed for getH
 
-            # Exchange buffers for results recollection
+        # Exchange buffers for results recollection
+        if self.t2d_mast:
             self.obs_gath = {}
             self.fld_gath = {}
-
-        else:
-            # Default empty assignments on non master processes
-            self.t2d_mtri = None
-            self.t2d_trif = None
+        else: # Default empty assignments on non master processes
             self.obs_gath = None
             self.fld_gath = None
 
@@ -655,9 +658,8 @@ class Telemac2DStudy(object):
 
         # TELEMAC SET UP
         os.chdir(self.t2d_wksp)
-        cdll.LoadLibrary(os.path.join(os.getcwd(),os.path.basename(self.t2d_libu)))
         self.t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user, comm=self.t2d_comm,
-                             recompile=False, stdout=0)
+                             recompile=False, log_lvl = self.log_lvl, stdout=0)
         self.t2d.set_case()
         self.t2d.init_state_default()
         # Apply the testcase perturbations
@@ -894,7 +896,7 @@ class Telemac2DStudy(object):
         Reorder the observation dictionary to bring time at topmost level
         """
 
-        if self.wmast and self.log_lvl == 'debug':
+        if self.wmast and self.log_lvl == 'DEBUG':
             print('INFO:Telemac2DStudy: Input observation locations')
             for v in self.obs.var_list():
                 print("'{}':".format(v))
@@ -937,7 +939,7 @@ class Telemac2DStudy(object):
                     if not self.obs_srt[t][v]['val']:
                         del self.obs_srt[t][v]['val']
 
-        if self.wmast and self.log_lvl == 'debug':
+        if self.wmast and self.log_lvl == 'DEBUG':
             print('INFO:Telemac2DStudy: Sorted observations locations')
             for t in sorted(self.obs_srt.keys()):
                 print("{:4.0f}:".format(t))
@@ -1028,7 +1030,7 @@ class Telemac2DStudy(object):
                                                       np.array(self.obs[v][t]['val'],
                                                                dtype = np.float64)
 
-        if self.wmast and self.log_lvl == 'debug':
+        if self.wmast and self.log_lvl == 'DEBUG':
             print('INFO:Telemac2DStudy: Output observations')
             for v in self.obs.var_list():
                 print("'{}':".format(v))
