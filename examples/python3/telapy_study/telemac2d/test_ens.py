@@ -36,7 +36,7 @@ def main():
 
     # Generate sample perturbations only on master
     ens_first = 0
-    ens_size = 3
+    ens_size = 6
     ens_pert = [] # Prepared empty on other processors (could be set to None)
     if study.master:
         # On the fly generation
