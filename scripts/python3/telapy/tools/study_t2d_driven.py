@@ -1,419 +1,1171 @@
 # coding: utf-8
 """
-Telemac2DStudy and Telemac2DTestCase classes
-============================================
+Telemac2D classes for perturbed and assimilation parallel runs
+==============================================================
 """
-import io
-import os
-import stat
+import sys
+import logging
 import shutil
+
+from ctypes import cdll
+from mpi4py import MPI
+from copy import deepcopy
+import os
+import glob
 import time
 
 import numpy as np
 
-from telapy.api.t2d import Telemac2d
-from data_manip.extraction.telemac_file import TelemacFile
-from postel.plot2d import *
 import matplotlib
 matplotlib.use('Agg')
-import matplotlib.animation as manimation
 import matplotlib.pyplot as plt
-from telapy.tools.driven_utils import shell_cmd, mpirun_cmd
+import matplotlib.tri as mtri
 
-
-class Telemac2DTestCase(object):
-    """ Class defining a test case for a study with Telemac2D. """
-
-    def __init__(self, steering_file, user_fortran, ks_area="ks_area.txt", path=".", name=None):
-        """ Constructor
-
-        :param str steering_file: steering file
-        :param str user_fortran: user Fortran file
-        :param str name: name of the test case
-        """
-        # Configuration files
-        self.steering_file = os.path.realpath(steering_file)
-        self.user_fortran = os.path.realpath(user_fortran)
-        self.ks_area = os.path.realpath(ks_area)
-        if os.path.isfile(path):
-            self.path = os.path.dirname(os.path.realpath(path))
-        if os.path.isdir(path):
-            self.path = os.path.realpath(path)
-        self.name = name
-
-    def __call__(self, t2d, x_val):
-        """ Change configuration of a Telemac2d instance
-
-        :param Telemac2d t2d: instance of Telemac2d
-        :param list x_val: inputs
-        """
-        pass
+from telapy.api.t2d import Telemac2d
+from telapy.tools.ensemble_utils import EnsFields, EnsObs
+from execution.telemac_cas import TelemacCas
+from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot2d import *
 
 
 class Telemac2DStudy(object):
-    """Telemac2DStudy API."""
+    """
+    Class for handling ensemble or assimilation runs based on
+    a possibly parallel Telemac2D model.
+    Ensemble members can run simultaneously by batches.
+    """
 
-    def __init__(self, points, test_case, results_file, work_dir=".", stdout=6,
-                 nproc=1, mesh_state=False):
-        """ Constructor
-        :param list points: points of interest [[x1, y1], ..., [xN, yN]]
-        :param Telemac2DTestCase test_case: test case for the study
-        :param str results_file: result file (SELAFIN)
-        :param str work_dir: working directory with files specified by test_case
-        :param int stdout: standard output (defaut = 6 [console];
-                           if 666 => file 'fort.666')
-        :param int nproc: number of processors
-        :param bool mesh_state: store the final hydraulic state at each node
+    logger = logging.getLogger('Telemac2DStudy')
+
+    def __init__(self,
+                 settings_dict,
+                 comm=MPI.COMM_SELF,
+                 log_lvl='CRITICAL'):
         """
-        # Working directory
-        self.work_dir = os.path.realpath(work_dir)
-        if not os.path.exists(self.work_dir):
-            os.makedirs(self.work_dir)
+        Constructor of the class.
 
-        # Enter working directory
-        caller_path = os.getcwd()
-        os.chdir(self.work_dir)
-        # Number of processors
-        self.nproc = nproc
-        # Test case
-        self.test_case = test_case
-        # Result_file
-        self.results_file = results_file
-        # Coordinates of interest
-        self.points = points
-        # Standard output
-        self.stdout = stdout
-        # Initialize 'output' at None
-        self.output = None
-        # Store all mesh state
-        self.mesh_state = mesh_state
-        # Back to caller directory
-        os.chdir(caller_path)
+        :param dict   settings_dict dictionary with case defining settings
+        :param mpi4py comm          overall communicator for the ensemble of resources
+        :param str    log_lvl       log_level
 
-    def __call__(self, x_val=None, finalize=False, out_dir="."):
-        """ Run Telemac2D
-
-        :param list x_val: inputs [Ks1, Ks2, Ks3, Ks4, CDZ, Q2, Q3]
-        :param bool finalize: delete the Telemac 2D instance after execution
-        :param str out_dir: relative path of the directory of results
+        Settings dict entries:
+        - 'cas file' : full path of the telemac2d steering file
+                       [default 'T2DCAS' in current directory]
+        - 'mpi procs': number of processors for each telemac instance
+                       [default the number of physical cores of a computing node]
+        - 'res file' : name of the members selafin result file (only the basename is relevant)
+                       [default 't2d_study.slf']
+        - 'user file': full path of the user fortran file
+                       [default 'Princi.f' in current directory]
+        - 'user lib' : full path of the dyn. library containing the compiled fotran file
+                       If not present it will be created, if needed it will be updated
+                       [default 'libuser_fortran.so' in current directory]
+        - 'workdir prefix' : prefix for the working space of each member.
+                             Actual working space name is completed by the member rank.
+                             [default 'study_wkdir' giving study_wkdir_000 study_wkdir_001 etc]
         """
-
-        # Enter working directory
-        caller_path = os.getcwd()
-        os.chdir(self.work_dir)
-
-        out_dir = os.path.realpath(out_dir)
-        if not os.path.exists(out_dir):
-            os.makedirs(out_dir)
-
-        if x_val is not None:
-            with open(os.path.join(out_dir,'inputs.txt'), 'w') as thefile:
-                thefile.write("%s" % x_val)
-
-        self.run_simulation(x_val)
-
-        with open(os.path.join(out_dir,'outputs.txt'), 'w') as thefile:
-            thefile.write("%s" % self.z_node)
-
-        shutil.move(self.results_file, os.path.join(out_dir,self.results_file))
-        if self.stdout == 666:
-            shutil.move("fort.666", os.path.join(out_dir,"log"))
-
-        # Back to caller directory
-        os.chdir(caller_path)
-
-    def run_simulation(self, x_val, filename="run_launcher.py"):
-        """ Run Telemac2D Simulation
-
-        :param list x_val: inputs [Ks1, Ks2, Ks3, Ks4, CDZ, Q2, Q3]
-        :param str filename: Python file for the simulation
-        """
-        t_0 = time.time()
-        self.create_launcher_file(x_val, filename)
-        filename = os.path.join(self.work_dir, filename)
-
-        if self.nproc == 1:
-            print("Sequential Run")
-            shell_cmd(filename)
+        # LOGGING
+        self.log_lvl = log_lvl.lower()
+        if self.log_lvl == 'info':
+            logging.basicConfig(stream=sys.stdout, level=logging.INFO)
+        elif self.log_lvl == 'debug':
+            logging.basicConfig(level = logging.DEBUG)
         else:
-            print("Parallel Run on {} procs".format(self.nproc))
-            self.mpirun(filename)
+            logging.basicConfig(stream=sys.stdout, level=logging.CRITICAL)
 
-        self.get_water_depth()
-        if self.mesh_state:
-            self.get_mesh_water_depth()
+        # Caller directory
+        caller_cwd = os.getcwd()
 
-        t_1 = time.time()
-        self.time = t_1 - t_0
+        # SETTINGS
+        # Default settings
+        self.t2d_casf = 'T2DCAS'
+        self.t2d_proc = 0
+        self.t2d_resf = 't2d_study.slf'
+        self.t2d_user = 'Princi.f'
+        self.t2d_libu = 'libuser_fortran.so'
+        self.t2d_wdir = 'study_wkdir'
+        # Make sure all the processes get the settings
+        settings_dict = comm.bcast(settings_dict, root=0)
+        # Import from dictionary and check
+        if 'cas file' in settings_dict:
+            self.t2d_casf = settings_dict['cas file']
+        self.t2d_casf = os.path.realpath(self.t2d_casf)
+        if not os.path.isfile(self.t2d_casf):
+            raise Exception("\nMISSING CAS FILE {}\n"
+                            "EXECUTION STOPS.\n".format(self.t2d_casf))
+        if 'mpi procs' in settings_dict:
+            self.t2d_proc = settings_dict['mpi procs']
+        if 'res file' in settings_dict:
+            self.t2d_resf = os.path.basename(settings_dict['res file'])
+        if 'user file' in settings_dict:
+            self.t2d_user = settings_dict['user file']
+        self.t2d_user = os.path.realpath(self.t2d_user)
+        if not os.path.isfile(self.t2d_user):
+            self.t2d_user = None
+        if 'user lib' in settings_dict:
+            self.t2d_libu = settings_dict['user lib']
+        self.t2d_libu = os.path.realpath(self.t2d_libu)
+        if 'workdir prefix' in settings_dict:
+            self.t2d_wdir = settings_dict['workdir prefix']
 
-    def create_launcher_file(self, x_val, filename):
-        """ Create the Python file for the execution
+        # PARALLEL SETUP
+        self.parallel_setup(comm)
 
-        :param list x_val: inputs [Ks1, Ks2, Ks3, Ks4, CDZ, Q2, Q3]
-        :param str filename: Python file for the MPI execution
-        """
-        with io.FileIO(filename, "w") as file:
-            file.write(self.cmd2str("header"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("commworld"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("create"))
-            if self.nproc > 1:
-                file.write(self.cmd2str("barrier"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("setcase"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("resultsfile"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("init"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("testcase"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("setX", x_val))
-            if self.nproc > 1:
-                file.write(self.cmd2str("barrier"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("run"))
-            file.write(self.cmd2str("newline"))
-            if self.nproc > 1:
-                file.write(self.cmd2str("barrier"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("finalize"))
-            file.write(self.cmd2str("newline"))
-            file.write(self.cmd2str("del"))
-        file.close()
-        os.chmod(filename, os.stat(filename).st_mode | stat.S_IEXEC)
-
-    def reset(self, l_t=0., a_t=0.):
-        """ Reset the provider
-
-        :param float l_t: current time step
-        :param float a_t: current time
-        """
-        self.provider.set_state(self.initial_state[0][:],
-                                self.initial_state[1][:],
-                                self.initial_state[2][:])
-        self.provider.set("MODEL.LT", l_t)
-        self.provider.set("MODEL.AT", a_t)
-        self.provider.set("MODEL.COMPLEO", l_t)
-        self.provider.set("MODEL.NTIMESTEPS", self.ntimesteps)
-
-    def get_water_depth(self):
-        """ Extract the water depth at the points of interest."""
-        self.output_node = []
-        self.output_points = []
-        results = TelemacFile(self.results_file)
-        if "HAUTEUR D'EAU" in results.varnames:
-            varname = "HAUTEUR D'EAU"
-        if "WATER DEPTH" in results.varnames:
-            varname = "WATER DEPTH"
-        t_val = results.ntimestep - 1
-        self.output_node = [results.get_data_value(varname, t_val)[results.get_closest_node(point)] for point in self.points]
-        self.output_points = results.get_data_on_points(varname,t_val, self.points)
-        del results
-
-    def get_mesh_water_depth(self):
-        """ Extract the water depth at each node."""
-
-        results = TelemacFile(self.results_file)
-        if "HAUTEUR D'EAU" in results.varnames:
-            varname = "HAUTEUR D'EAU"
-        if "WATER DEPTH" in results.varnames:
-            varname = "WATER DEPTH"
-        t_val = results.ntimestep - 1
-
-        self.mesh_water_depth = {'x-coord': results.meshx,
-                                 'y-coord': results.meshy,
-                                 'waterDepth': results.get_data_value(varname, t_val)}
-        del results
-
-    def mpirun(self, filename):
-        """ Launch the Python script 'filename' in parallel
-
-        :param str filename: Python file for the MPI execution
-        """
-        cmd = mpirun_cmd()
-
-        cmd = cmd.replace('<ncsize>', str(self.nproc))
-        cmd = cmd.replace('<exename>', filename)
-        cmd = cmd + ' 1> mpi.out 2> mpi.err'
-
-        _, return_code = shell_cmd(cmd)
-        if return_code != 0:
-            raise Exception("\nERROR IN PARALLEL RUN.\n"
-                            "THE COMMAND IS : {} \n"
-                            " PROGRAM STOP.\n".format(cmd))
-
-    def cmd2str(self, keyword, x_val=None):
-        """ Convert a keyword into Python lines for writing the Python script
-        used by the function 'self.mpirun(filename)'
-
-        :param str command: keyword to convert into Python lines
-        :param list x_val: in@uts [Ks1, Ks2, Ks3, Ks4, CDZ, Q2, Q3]
-        """
-        if keyword == "header":
-            string = ("#!/usr/bin/env python3\n"
-                      "# Class Telemac2d import\n"
-                          "import sys\n"
-                          "sys.path.append('"+self.test_case.path+"')\n"
-                          "from telapy.api.t2d import Telemac2d\n"
-                          "from testcases_t2d_driven import " +
-                          self.test_case.name + "\n")
-        elif keyword == "commworld":
-            string = ("try:\n" +
-                      "    from mpi4py import MPI\n" +
-                      "    comm = MPI.COMM_WORLD\n" +
-                      "except:\n" +
-                      "    comm = None\n")
-        elif keyword == "testcase":
-            string = ("test_case = " + self.test_case.name + "('" +
-                      self.test_case.steering_file + "', " +
-                      "user_fortran='" + self.test_case.user_fortran + "', " +
-                      "ks_area='" + self.test_case.ks_area + "', " +
-                      "name='" + self.test_case.name + "', " +
-                      "config=" + str(self.test_case.config) + ")\n")
-        elif keyword == "create":
-            string = ("t2d = Telemac2d('" + self.test_case.steering_file + "', " +
-                      "user_fortran='" + self.test_case.user_fortran + "', " +
-                      "comm=comm, " +
-                      "stdout=" + str(self.stdout) + ")\n")
-        elif keyword == "barrier":
-            string = "comm.Barrier()\n"
-        elif keyword == "setcase":
-            string = "t2d.set_case()\n"
-        elif keyword == "init":
-            string = "t2d.init_state_default()\n"
-        elif keyword == "setX":
-            string = "test_case(t2d, " + str(x_val) + ")\n"
-        elif keyword == "run":
-            string = "t2d.run_all_time_steps()\n"
-        elif keyword == "finalize":
-            string = "t2d.finalize()\n"
-        elif keyword == "del":
-            string = "del(t2d)\n"
-        elif keyword == "resultsfile":
-            string = "t2d.set('MODEL.RESULTFILE', '" + self.results_file + "')\n"
-        elif keyword == "newline":
-            string = "\n"
-        return string.encode()
-
-    def finalize(self):
-        """ Delete the Telemac 2D instance"""
-        if self.nproc >= 1:
-            self.provider.finalize()
-            del self.provider
-
-    @property
-    def z_node(self):
-        """ Get the output at final time and at points of interest
-
-        Use the method "nearest node"
-        """
-        return self.output_node
-
-    @property
-    def z_points(self):
-        """ Get the output at final time and at points of interest
-
-        Use the method "Triangulation from element"
-        """
-        return self.output_points
-
-    @property
-    def npoints(self):
-        """ Get the number of points of interest """
-        return len(self.points)
-
-    def plot_final_state(self, out_dir=".", filename="water_level.pdf", plot_mesh=False):
-        """
-        Plot the hydraulic state at final time from the .slf output file into
-        an output PDF file.
-
-        :param str filename: output PDF file
-        """
-        # Enter working directory
-        caller_path = os.getcwd()
-        os.chdir(self.work_dir)
-
-        out_dir = os.path.realpath(out_dir)
-        results = TelemacFile(os.path.join(out_dir,self.results_file))
-        final_time = results.ntimestep - 1
-        if "HAUTEUR D'EAU" in results.varnames:
-            varname = "HAUTEUR D'EAU"
-        if "WATER DEPTH" in results.varnames:
-            varname = "WATER DEPTH"
-        values = results.get_data_value(varname, final_time)
-
-        fig, ax = plt.subplots(1,1,figsize=(8,5.8),dpi=300)
-
-        if plot_mesh:
-            # Define wet and dry zones mask
-            mask_wet = mask_triangles(results.tri, values, relation='geq', threshold=0.01)
-            mask_dry = mask_triangles(results.tri, values, relation='leq', threshold=0.01)
-
-            # Plotting mesh only on dry zones
-            results.tri.set_mask(mask_wet)
-            plot2d_triangle_mesh(ax, results.tri, color='k', linewidth=0.01)
-            # Plotting scalar map only on wet zones
-            results.tri.set_mask(mask_dry)
-
-        plot2d_scalar_map(fig, ax, results.tri, values,
-                          shading='gouraud', cmap_name='winter',
-                          data_name='water depth (m)')
-
-        ax.set_xlabel('X (m)')
-        ax.set_ylabel('Y (m)')
-
-        fig.savefig(filename, bbox_inches='tight')
-        plt.close(fig)
-        del results
+        # WORKSPACE AND INPUT SETS
+        # Workspace creation (one per simultaneous instance)
+        self.t2d_wksp = os.path.realpath(self.t2d_wdir+'_'+str(self.t2d_inst).zfill(5))
+        if self.t2d_mast:
+            if not os.path.exists(self.t2d_wksp):
+                os.makedirs(self.t2d_wksp)
+        # All the processors enter at once in the private work directory
+        self.wcomm.Barrier()
+        os.chdir(self.t2d_wksp)
+        # Creation of input files and basic preload
+        self.setup_t2d()
+        if self.t2d_mast:
+            self.logger.debug(' Instance {} on proc {} (world rank {}) in {}'.format(self.t2d_inst,
+                                                                                     self.nname,
+                                                                                     self.wrank,
+                                                                                     os.path.basename(self.t2d_wksp)))
+        self.wcomm.Barrier()
 
         # Back to caller directory
-        os.chdir(caller_path)
+        os.chdir(caller_cwd)
 
-    def film_state(self, fps=15, out_dir=".", filename="water_level.mp4", plot_mesh=False):
+
+    def parallel_setup(self, comm):
         """
-        film_state function
-        :param fps:
-        :param filename:
-        :return:
+        Create the parallel environment for running simultaneous
+        parallel instances of t2d
         """
-        matplotlib.use("Agg")
-        ffmpeg_writer = manimation.writers['ffmpeg']
-        metadata = dict(title='Movie Test', artist='Matplotlib',
-                        comment='Movie support!')
-        writer = ffmpeg_writer(fps=fps, metadata=metadata)
 
-        results = TelemacFile(os.path.join(out_dir,self.results_file))
-        ntimes = results.ntimestep
-        if "HAUTEUR D'EAU" in results.varnames:
-            varname = "HAUTEUR D'EAU"
-        if "WATER DEPTH" in results.varnames:
-            varname = "WATER DEPTH"
-        fig, ax = plt.subplots(1,1,figsize=(8,5.8),dpi=300)
+        # Store the reference overall communicator and its features
+        # Prefix w as in world
+        self.wcomm = comm
+        self.wsize = self.wcomm.Get_size()
+        self.wrank = self.wcomm.Get_rank()
+        self.wmast = self.wrank == 0
+        if self.wmast:
+            self.logger.info(' Defining t2d instances from '+
+                             os.path.basename(self.t2d_casf))
 
-        with writer.saving(fig, filename, ntimes):
-            for idt in range(ntimes):
-                values = results.get_data_value(varname, idt)
-                if plot_mesh:
-                    # Define wet and dry zones mask
-                    mask_wet = mask_triangles(results.tri, values, relation='geq', threshold=0.01)
-                    mask_dry = mask_triangles(results.tri, values, relation='leq', threshold=0.01)
+        # Detect the configuration of the computational nodes
+        # recruted in the overall communicator (no need of storage)
+        # Prefix n as in node
+        ncomm = self.wcomm.Split_type(MPI.COMM_TYPE_SHARED)
+        nsize = ncomm.Get_size()
+        self.nname = MPI.Get_processor_name() # Stored for debug logs
 
-                    # Plotting mesh only on dry zones
-                    results.tri.set_mask(mask_wet)
-                    plot2d_triangle_mesh(ax, results.tri, color='k', linewidth=0.01)
-                    # Plotting scalar map only on wet zones
-                    results.tri.set_mask(mask_dry)
+        # Processes per t2d_instance (defaulting to a full node)
+        ncsize = nsize
+        if self.t2d_proc > 0:
+            ncsize = self.t2d_proc
 
-                plot2d_scalar_map(fig, ax, results.tri, values,
-                                  shading='gouraud', cmap_name='winter',
-                                  data_name='water depth (m)')
+        # Match the node architecture and the user requirements
+        if ncsize > self.wsize:
+            if self.wmast:
+                self.logger.info(' Lowering nr of t2d processes to nr of cores')
+            ncsize = self.wsize
+        self.t2d_size = ncsize
+        if ncsize > nsize and ncsize%nsize != 0:
+            if self.wmast:
+                self.logger.info(' Rounding nr of t2d processes to a multiple of the nr of cores')
+            self.t2d_size = ncsize//nsize * nsize
+        if ncsize < nsize and nsize%ncsize !=0:
+            if self.wmast:
+                self.logger.info(' Rounding nr of t2d processes to a factor of the nr of cores')
+            for self.t2d_size in range(ncsize, 1, -1):
+                if nsize%self.t2d_size == 0:
+                    break
+        self.par_inst = self.wsize//self.t2d_size
+        if self.wmast:
+            self.logger.info(' Number of processes per node is {}'.format(nsize))
+            self.logger.info(' Number of t2d processes per instance is {}'.format(self.t2d_size))
+            self.logger.info(' Number of simultaneous t2d instances is {}'.format(self.par_inst))
 
-                ax.set_xlabel('X (m)')
-                ax.set_ylabel('Y (m)')
-                plt.show()
-                writer.grab_frame()
+        self.wcomm.Barrier()
 
-        plt.close(fig)
-        del results
+        # Instance communicator: par_inst simultaneous intances
+        # t2d_inst point to a single instance with private t2d_comm mpi comm
+        self.t2d_inst = self.wrank//self.t2d_size
+        self.t2d_comm = self.wcomm.Split(self.t2d_inst)
+        self.t2d_rank = self.t2d_comm.Get_rank()
+        self.t2d_mast = self.t2d_rank == 0 # master of a single instance
+        self.t2d_mcom = self.wcomm.Split(0 if self.t2d_mast else MPI.UNDEFINED,
+                                         key=self.wrank) # comm among t2d_mast's
+
+
+    def setup_t2d(self):
+        """
+        Setup the input files for each private instance.
+        Pretreat the cas file to adjust path
+           but for the result file, delaeyed to the run phase.
+        Precompile the user fortran library
+        Recover the mesh triangulation from the geometry file
+           for later use in interpolations
+        """
+
+        if self.t2d_mast:
+            # Bring files to workspace and impose standar naming
+            filecas = os.path.join(self.t2d_wksp, 'T2DCAS')
+            shutil.copy2(self.t2d_casf, filecas)
+
+            root_dir = os.path.expandvars('$HOMETEL')
+            dico_file = os.path.join(root_dir, 'sources', 'telemac2d', 'telemac2d.dico')
+            cas = TelemacCas(filecas, dico_file, check_files=False)
+
+            shutil.copy2(cas.values['GEOMETRY FILE'], 'T2DGEO')
+            cas.set('GEOMETRY FILE', 'T2DGEO')
+            shutil.copy2(cas.values['BOUNDARY CONDITIONS FILE'], 'T2DCLI')
+            cas.set('BOUNDARY CONDITIONS FILE', 'T2DCLI')
+            cas.set('RESULTS FILE', self.t2d_resf)
+            if 'STAGE-DISCHARGE CURVES FILE' in cas.values.keys():
+                shutil.copy2(cas.values['STAGE-DISCHARGE CURVES FILE'], 'T2DMAB')
+                cas.set('STAGE-DISCHARGE CURVES FILE', 'T2DMAB')
+            if 'LIQUID BOUNDARIES FILE' in cas.values.keys():
+                shutil.copy2(cas.values['LIQUID BOUNDARIES FILE'], 'T2DIMP')
+                cas.set('LIQUID BOUNDARIES FILE', 'T2DIMP')
+            if 'PREVIOUS COMPUTATION FILE' in cas.values.keys():
+                shutil.copy2(cas.values['PREVIOUS COMPUTATION FILE'], 'T2DPRE')
+                cas.set('PREVIOUS COMPUTATION FILE', 'T2DPRE')
+
+            cas.write(filecas)
+
+            # Recompile the user lib if needed and make it available to all instances
+            if self.wmast:
+                recompile = False
+                if self.t2d_user is not None:
+                    recompile = not os.path.isfile(self.t2d_libu)\
+                                or os.path.getmtime(self.t2d_user) > os.path.getmtime(self.t2d_libu)
+                if recompile:
+                    libdir = os.path.dirname(self.t2d_libu)
+                    if not os.path.exists(libdir):
+                        os.makedirs(libdir)                   
+                    self.logger.info(' Recompiling user lib from user file {}'.format(os.path.basename(self.t2d_user)))
+                    t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user,
+                                    comm=MPI.COMM_SELF, recompile=recompile, stdout=0)
+                    t2d.finalize()
+                    del t2d
+                    shutil.copy2('libuser_fortran.so', self.t2d_libu)
+                else:
+                    self.logger.info(' Reusing provided user lib '.format(self.t2d_libu))
+            self.t2d_mcom.Barrier()
+            if os.path.isfile(self.t2d_libu):
+                shutil.copy2(self.t2d_libu,
+                             os.path.join('.',os.path.basename(self.t2d_libu)))
+            # Preload the mesh triangulation on master only
+            geo_file = TelemacFile('T2DGEO')
+            self.t2d_mtri = deepcopy(geo_file.tri)
+            self.t2d_trif = self.t2d_mtri.get_trifinder()
+            geo_file.close()
+            del geo_file
+
+            # Exchange buffers for results recollection
+            self.obs_gath = {}
+            self.fld_gath = {}
+
+        else:
+            # Default empty assignments on non master processes
+            self.t2d_mtri = None
+            self.t2d_trif = None
+            self.obs_gath = None
+            self.fld_gath = None
+
+        # Default run mode is for ensembles
+        self.sgl_run = False
+
+    def ensemble_run(self,
+                     settings,
+                     ens_pert=None,
+                     pert_mapper=None,
+                     fields=None,
+                     obs=None):
+        """
+        Perform an ensemble run by splitting it on simultaneous instances
+        :param dict  settings    settings dictionary
+        :param list  ens_pert    list of perturbations. Its len defines the ensemble size
+        :param obj   pert_mapper mapper for applying the perturbations
+        :param dict  fields      fields of interest at given times and settings for plots
+        :param dict  obs         location of the observations
+
+        Settings dict entries:
+        - 'results dir' : path of the results and plot directory
+                          [default 'results']
+        - 'results prefix' : prefix of the directory for the results of each member
+                             Actual directory name is completed by the member rank.
+                             [default is empty using just the rank (zero padded on 3 digits)]
+        - 'first member' : global numbering of the first member in this run counting from 0
+                           [default 0]
+        - 'slf as fields' : output selafin records at the times of the fields of interest
+                            takes priority on the frequency
+                            [default False i.e. use freq]
+        - 'slf freq' : frequency for selafin output
+                       [default use freq from the .cas]
+        - 'png plots' : overall switch for png plots. Fine tuning in fields dictionary
+                        [default False]
+        - 'pdf plots' : overall switch for pdf plots. Fine tuning in fields dictionary
+                        [default False]
+
+
+        Fields dict entries
+
+        Obs dict entries
+        """
+        if self.wmast:
+            if not isinstance(ens_pert, list):
+                self.logger.info(' Ensemble run')
+        # BROADCAST OF THE INPUT
+        # Settings
+        self.t2d_resp = None
+        self.t2d_resd = 'results'
+        self.settings = self.wcomm.bcast(settings, root=0)
+        if 'results prefix' in self.settings:
+            self.t2d_resp = self.settings['results prefix']
+        if 'results dir' in self.settings:
+            self.t2d_resd = self.settings['results dir']
+        self.t2d_resd = os.path.realpath(self.t2d_resd)
+
+        # Fields of interest
+        self.has_fields = False
+        if self.wmast:
+            self.has_fields = fields is not None and len(fields)>0
+        self.has_fields = self.wcomm.bcast(self.has_fields, root=0)
+        if self.has_fields:
+            self.in_fields = self.wcomm.bcast(fields, root=0)
+            if self.wmast:
+                self.out_fields = EnsFields()
+                if self.sgl_run:
+                    self.out_fields['Properties'] = {'Run':'Single'}
+                else:
+                    self.out_fields['Properties'] = {'Run':'Ensemble'}
+                for v in self.in_fields:
+                    self.out_fields[v] = {}
+
+        # Observations
+        self.has_obs = False
+        if self.wmast:
+            self.has_obs = obs is not None and len(obs)>0
+            for v in obs:
+                for t in obs[v]:
+                    if 'val' in obs[v][t]:
+                        if not isinstance(obs[v][t]['val'], np.ndarray):
+                            obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
+        self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
+        if self.has_obs:
+            self.obs = self.wcomm.bcast(EnsObs(obs), root=0)
+            if self.wmast:
+                if self.sgl_run:
+                    self.obs['Properties'] = {'Run':'Single'}
+                else:
+                    self.obs['Properties'] = {'Run':'Ensemble'}
+
+        # Selafin output
+        self.cust_slf = False
+        self.slf_as_fld = False
+        self.slf_end_only = False
+        if 'slf freq' in self.settings:
+            self.slf_freq = self.settings['slf freq']
+            self.slf_end_only = self.slf_freq <= 0
+            self.cust_slf = True
+        if self.has_fields:
+            if 'slf as fields' in self.settings:
+                self.slf_as_fld = self.settings['slf as fields']
+                self.cust_slf = self.cust_slf or self.slf_as_fld
+                if self.slf_as_fld :
+                    self.slf_freq = 1
+
+        # Perturbations
+        self.unperturbed = True
+        if self.wmast:
+            self.unperturbed = ens_pert is None or len(ens_pert)<=0
+        self.unperturbed = self.wcomm.bcast(self.unperturbed, root=0)
+        if not self.unperturbed:
+            self.ens_pert = self.wcomm.bcast(ens_pert, root=0)
+            self.ens_size = len(self.ens_pert)
+            self.idx_ori = 0
+            if not self.sgl_run:
+                if 'first member' in self.settings:
+                    self.idx_ori = self.settings['first member']
+                if self.wmast:
+                    self.logger.info(' Members from {} to {}'.format(self.idx_ori,
+                                                                     self.idx_ori+self.ens_size-1))
+            self.pert_mapper = pert_mapper
+
+            if self.wmast and self.has_fields:
+                self.out_fields['Properties']['Members'] = np.array([s for s in range(self.idx_ori,
+                                                                                      self.idx_ori+self.ens_size)],
+                                                                    dtype=np.int32)
+                self.out_fields['Properties'].update({'Pert':np.array(ens_pert,dtype=np.float64),
+                                                      'Mapper':pert_mapper.name,
+                                                      'Map config':pert_mapper.config})
+
+
+            if self.wmast and self.has_obs:
+                self.obs['Properties']['Members'] = np.array([s for s in range(self.idx_ori,
+                                                                               self.idx_ori+self.ens_size)],
+                                                             dtype=np.int32)
+                self.obs['Properties'].update({'Pert':np.array(ens_pert,dtype=np.float64),
+                                               'Mapper':pert_mapper.name,
+                                               'Map config':pert_mapper.config})
+
+
+        else:
+            self.pert_mapper = None
+            retcode = self.unperturbed_run(settings, self.obs)
+            return retcode
+
+        # SPLIT THE WORK IN BATCHES
+        self.pcount = list(range(self.ens_size))
+        self.pidxsp = [self.pcount[i*self.par_inst:(i+1)*self.par_inst]\
+                       for i in range((self.ens_size+self.par_inst-1)//self.par_inst)]
+        self.psplit = [self.ens_pert[i*self.par_inst:(i+1)*self.par_inst]\
+                       for i in range((self.ens_size+self.par_inst-1)//self.par_inst)]
+        if self.wmast and not self.sgl_run:
+            self.logger.info(' Dealing with {} samples in {} batches'.format(self.ens_size,
+                                                                             len(self.psplit)))
+
+        # Creation of the result directory and storage of the results
+        if self.wmast:
+            if not os.path.exists(os.path.realpath(self.t2d_resd)):
+                os.makedirs(os.path.realpath(self.t2d_resd))
+        self.wcomm.Barrier()
+
+        # Caller directory
+        caller_cwd = os.getcwd()
+
+        # RUN THE SAMPLE BY BATCHES
+        for batch, pert in enumerate(self.psplit):
+            if self.wmast:
+                start_ti = time.time()
+            if self.t2d_mast:
+                self.obs_gath = {}
+                self.fld_gath = {}
+            if self.t2d_inst < len(pert):
+                # Creation of the result directory
+                if not self.sgl_run:
+                    self.pidx = self.pidxsp[batch]
+                    resdir = self.t2d_resp+'_'+ str(self.pidx[self.t2d_inst]+self.idx_ori).zfill(5) \
+                             if self.t2d_resp is not None \
+                                else str(self.pidx[self.t2d_inst]+self.idx_ori).zfill(5)
+                    self.t2d_ress = os.path.realpath(os.path.join(self.t2d_resd, resdir))
+                else:
+                    self.t2d_ress = os.path.realpath(self.t2d_resd)
+                if self.t2d_mast and not os.path.exists(self.t2d_ress):
+                    os.makedirs(self.t2d_ress)
+
+                # All the processes in the communicator instance execute their own t2d
+                self.t2d_comm.Barrier()
+                self.run_t2d(pert[self.t2d_inst])
+                self.t2d_comm.Barrier()
+
+                # Order the fields in a dictionary for gathering
+                if self.has_fields and self.t2d_mast and not self.sgl_run:
+                    self.fld_gath[self.pidx[self.t2d_inst]] = self.fld_inst
+
+                # Order the observations in a dictionary for gathering
+                if self.has_obs and self.t2d_mast and not self.sgl_run:
+                    self.obs_gath[self.pidx[self.t2d_inst]] = self.Hx_inst
+
+                # Storage of the results
+                self.store_output()
+
+            # Synchro the ressources upon termination of a batch
+            self.wcomm.Barrier()
+            # Collect and update the fields of interest on the overall master
+            if self.has_fields:
+                self.gather_fld()
+            # Collect and update the observed values on the overall master
+            if self.has_obs:
+                self.gather_obs()
+
+            # End of batch iterate
+            if self.wmast and not self.sgl_run:
+                self.logger.info(' Completed batch {} up to sample {} in {:.3f} sec.'\
+                                 .format(batch,self.pidx[-1],time.time()-start_ti))
+
+        # Write out the statistics Selafin file
+        if self.has_fields:
+            self.write_stat_file()
+
+        # Reset default run mode is for ensembles
+        self.sgl_run = False
+
+        # Upon termination go back to the caller directory
+        os.chdir(caller_cwd)
+
+    def single_run(self,
+                   settings,
+                   pert=None,
+                   pert_mapper=None,
+                   fields=None,
+                   obs=None):
+        """
+        Perform a single run with application of an increment or pert
+        :param dict settings    settings dictionary
+        :param list ens_pert    list perturbations. Its len defines the size
+        :param obj  pert_mapper mapper for applying the perturbations
+        :param dict fields      fields of interest at given times and settings for plots
+        :param dict obs         location of the observations
+        """
+        if self.wmast:
+            self.logger.info(' Single run')
+            if pert is not None:
+                if pert.ndim > 1:
+                    pert = [pert[0]]
+                else:
+                    pert = [pert]
+        self.sgl_run = True
+        self.ensemble_run(settings, pert, pert_mapper, fields, obs)
+
+    def unperturbed_run(self,
+                        settings,
+                        fields=None,
+                        obs=None):
+        """
+        Perform a single run without perturbations
+        :param dict settings settings dictionary
+        :param dict fields   fields of interest at given times and settings for plots
+        :param dict obs      location of the observations
+        """
+        if self.wmast:
+            self.logger.info(' Single unperturbed run')
+        # BROADCAST OF THE INPUT
+        # Settings
+        self.sgl_run = True
+        self.t2d_resd = '.'
+        self.settings = self.wcomm.bcast(settings, root=0)
+        if 'results dir' in self.settings:
+            self.t2d_resd = self.settings['results dir']
+        self.t2d_resd = os.path.realpath(self.t2d_resd)
+        self.ens_size = 1
+        self.pert_mapper = None
+
+        # Fields of interest
+        self.has_fields = False
+        if self.wmast:
+            self.has_fields = fields is not None and len(fields)>0
+        self.has_fields = self.wcomm.bcast(self.has_fields, root=0)
+        if self.has_fields:
+            self.in_fields = self.wcomm.bcast(fields, root=0)
+            self.in_fields = self.wcomm.bcast(fields, root=0)
+            if self.wmast:
+                self.out_fields = EnsFields()
+                self.out_fields['Properties'] = {'Run':'Unperturbed'}
+                for v in self.in_fields:
+                    self.out_fields[v] = {}
+        # Observations
+        self.has_obs = False
+        if self.wmast:
+            self.has_obs = obs is not None and len(obs)>0
+        self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
+        if self.has_obs:
+            self.obs = self.wcomm.bcast(EnsObs(obs), root=0)
+            if self.wmast:
+                self.obs['Properties'] = {'Run':'Unperturbed'}
+
+        # Selafin output
+        self.cust_slf = False
+        self.slf_as_fld = False
+        self.slf_end_only = False
+        if 'slf freq' in self.settings:
+            self.slf_freq = self.settings['slf freq']
+            self.slf_end_only = self.slf_freq <= 0
+            self.cust_slf = True
+        if self.has_fields:
+            if 'slf as fields' in self.settings:
+                self.slf_as_fld = self.settings['slf as fields']
+                self.cust_slf = self.cust_slf or self.slf_as_fld
+                if self.slf_as_fld:
+                    self.slf_freq = 1
+
+        # Creation of the result directory and storage of the results
+        if self.wmast:
+            if not os.path.exists(os.path.realpath(self.t2d_resd)):
+                os.makedirs(os.path.realpath(self.t2d_resd))
+        self.wcomm.Barrier()
+
+        # Caller directory
+        caller_cwd = os.getcwd()
+
+        # Single instance for single run
+        if self.t2d_inst == 0:
+            # Creation of the result directory
+            self.t2d_ress = os.path.realpath(self.t2d_resd)
+            if self.t2d_mast and not os.path.exists(self.t2d_ress):
+                os.makedirs(self.t2d_ress)
+
+            # Execute telemac
+            self.t2d_comm.Barrier()
+            self.run_t2d(pert=None)
+            self.t2d_comm.Barrier()
+
+            # Storage of the results
+            self.store_output()
+
+        # Collect and update the fields of interest on the overall master
+        if self.has_fields:
+            self.gather_fld()
+
+        # Collect and update the observed values on the overall master
+        if self.has_obs:
+            self.gather_obs()
+
+        # Reset default run mode is for ensembles
+        self.sgl_run = False
+
+        # Upon termination go back to the caller directory
+        os.chdir(caller_cwd)
+
+    @property
+    def master(self):
+        """
+        Getter of the overall process switch from the caller
+        """
+        return self.wmast # For access from the caller
+
+    @property
+    def fields(self):
+        return self.get_fields()
+    def get_fields(self):
+        """
+        Getter of the current fields of interest dictionary on overall master only
+        """
+        if self.wmast:
+            return self.out_fields
+        else:
+            return None
+
+    @property
+    def Hx(self):
+        return self.get_obs()
+    def get_obs(self):
+        """
+        Getter of the current obs dictionary on overall master only
+        """
+        if self.wmast:
+            return self.obs
+        else:
+            return None
+
+    def run_t2d(self, pert):
+        """
+        Driver of single telemac2d parallel applications
+        :param array pert current perturbation
+        """
+
+        # TELEMAC SET UP
+        os.chdir(self.t2d_wksp)
+        cdll.LoadLibrary(os.path.join(os.getcwd(),os.path.basename(self.t2d_libu)))
+        self.t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user, comm=self.t2d_comm,
+                             recompile=False, stdout=0)
+        self.t2d.set_case()
+        self.t2d.init_state_default()
+        # Apply the testcase perturbations
+        if self.pert_mapper is not None and pert is not None:
+            self.pert_mapper(self.t2d, pert)
+        self.t2d_comm.Barrier()
+        self.dt = self.t2d.get('MODEL.DT')
+
+        # Selafin output settings
+        if self.cust_slf:
+            if self.slf_as_fld:
+                self.t2d.set('MODEL.GRAPH_PERIOD', 1)
+            else:
+                if self.slf_freq>0:
+                    self.t2d.set('MODEL.GRAPH_PERIOD', int(float(self.slf_freq)/self.dt))
+
+        # Pretreat the fields of interest if needed
+        if self.has_fields:
+            if self.t2d_size > 1:
+                self.npoin = self.t2d.mpi_get_npoin()
+            else:
+                self.npoin = self.t2d.get('MODEL.NPOIN')
+            self.pretreat_fields()
+
+        # Pretreat the observations if needed
+        if self.has_obs:
+            self.pretreat_obs()
+
+        # Main integration loop
+        ntstp = self.t2d.get('MODEL.NTIMESTEPS')
+        for tstp in range(ntstp):
+            if not (self.slf_as_fld or self.slf_end_only):
+                self.t2d.run_one_time_step()
+                curr_time = self.t2d.get('MODEL.AT')
+            else:
+                self.t2d.compute_one_time_step()
+                curr_time = self.t2d.get('MODEL.AT')
+                if self.slf_as_fld:
+                    # Write slf record
+                    store = curr_time in self.slf_fld_tlist
+                    for f in self.slf_fld_freq:
+                        store = store or curr_time%f == 0
+                    if store:
+                        self.slf_times.append(curr_time)
+                        self.t2d.write_one_time_step()
+            # Collect and plot fields:
+            if self.has_fields:
+                self.store_field(curr_time)
+            # Collect observations
+            if self.has_obs and curr_time in self.obs_srt:
+                self.apply_H(curr_time)
+
+        # Final field treatment
+        if self.has_fields:
+            self.store_field(curr_time, final=True)
+        if (self.slf_as_fld or self.slf_end_only):
+            if curr_time not in self.slf_times:
+                self.t2d.write_one_time_step()
+
+        # End of the execution
+        self.t2d.finalize()
+        # Wait for all the processes of the instance
+        self.t2d_comm.Barrier()
+        # Cleaning
+        del self.t2d
+
+    def pretreat_fields(self):
+        """
+        Prepare the field dictionary to make it compliant with timestepping
+        """
+        for v in self.in_fields:
+            if 'timelist' in self.in_fields[v]:
+                if 'timefreq' in self.in_fields[v]:
+                    for t in self.in_fields[v]['timelist']:
+                        if t%self.in_fields[v]['timefreq'] == 0:
+                            self.in_fields[v]['timelist'].remove(t)
+                self.in_fields[v]['tlistmod'] = [self.dt*round(t/self.dt) \
+                                                 for t in self.in_fields[v]['timelist']]
+            else:
+                self.in_fields[v]['tlistmod'] = []
+            if 'final' not in self.in_fields[v]:
+                self.in_fields[v]['final'] = False
+
+        # Prepare dictionary for results storage
+        if self.t2d_mast:
+            self.fld_inst = {}
+
+        # Prepare decision times for selafin output
+        self.slf_times = []
+        if self.slf_as_fld:
+            self.slf_fld_freq = []
+            self.slf_fld_tlist = []
+            for v in self.in_fields:
+                if 'timefreq' in self.in_fields[v]:
+                    if self.in_fields[v]['timefreq'] not in self.slf_fld_freq:
+                        self.slf_fld_freq.append(self.in_fields[v]['timefreq'])
+                for t in self.in_fields[v]['tlistmod']:
+                    if t not in self.slf_fld_tlist:
+                        self.slf_fld_tlist.append(t)
+
+    def store_field(self, curr_time, final=False):
+        """
+        Store a field of interest at given times
+        :param float curr_time current simulation time
+        :param bool  final     extra call for final state
+        """
+        store = False
+        store_v = {}
+        #Scan the variables
+        for v in self.in_fields:
+            fld = self.in_fields[v]
+            # Detect storage
+            if 'timefreq' in fld:
+                curr_freq = curr_time%fld['timefreq'] == 0
+            else:
+                curr_freq = False
+            store_v[v] = curr_time in fld['tlistmod'] or curr_freq\
+                         or (final and fld['final'] and curr_time not in fld['tlistmod']\
+                             and not curr_freq)
+            store = store or store_v[v]
+
+        if not store:
+            return
+
+        if self.t2d_mast:
+            self.fld_inst[curr_time] = {}
+        #Scan the variables
+        for v in self.in_fields:
+            if store_v[v]:
+                if v.upper() == 'H':
+                    field = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
+                if v.upper() == 'Z':
+                    fieldh = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
+                    field  = self.t2d.mpi_get_array('MODEL.BOTTOMELEVATION', root=0)
+                    if self.t2d_mast:
+                        field = field + fieldh
+                if self.t2d_mast:
+                    self.fld_inst[curr_time][v] = field
+                    # Plot results
+                    self.plot_field(v, field, curr_time)
+
+    def gather_fld(self):
+        """
+        Collect all the extracted fields on the overall master
+        and perfom some statistics
+        """
+        if not self.sgl_run:
+            if self.t2d_mast and not self.wmast:
+                ldict = len(self.fld_gath)
+                self.t2d_mcom.send(ldict, dest=0, tag=140871)
+                if ldict > 0:
+                    for tag, s in enumerate(self.fld_gath.keys()):
+                        buff = {s:self.fld_gath[s]}
+                        self.t2d_mcom.send(buff, dest=0, tag=tag)
+            if self.wmast:
+                fld_samples = deepcopy(self.fld_gath)
+                for src in range(1,self.par_inst):
+                    ldict = self.t2d_mcom.recv(source=src, tag=140871)
+                    for tag in range(ldict):
+                        buff = self.t2d_mcom.recv(source=src, tag=tag)
+                        fld_samples.update(buff)
+                for s in fld_samples:
+                    for t in fld_samples[s]:
+                        for v in fld_samples[s][t]:
+                            if t not in self.out_fields[v]:
+                                self.out_fields[v][t] = {}
+                            if 'Ensemble' not in self.out_fields[v][t]:
+                                shape = [self.ens_size, self.npoin]
+                                self.out_fields[v][t]['Ensemble'] =  np.zeros(shape,
+                                                                              dtype=np.float64)
+                            self.out_fields[v][t]['Ensemble'][s,:] = deepcopy(fld_samples[s][t][v])
+
+                for v in self.out_fields.var_list():
+                    for t in self.out_fields[v]:
+                        self.out_fields[v][t]['Ens mean'] = self.out_fields[v][t]['Ensemble'].mean(0)
+                        self.out_fields[v][t]['Ens std'] = self.out_fields[v][t]['Ensemble'].std(0)
+                        self.plot_field(v, self.out_fields[v][t]['Ens mean'], t, mean_plot=True)
+                        self.plot_field(v, self.out_fields[v][t]['Ens std'], t, std_plot=True)
+
+        else:
+            if self.wmast:
+                for t in self.fld_inst:
+                    for v in self.fld_inst[t]:
+                        if t not in self.out_fields[v]:
+                            self.out_fields[v][t] = {}
+                            self.out_fields[v][t]['Values'] = deepcopy(self.fld_inst[t][v])
+
+    def write_stat_file(self):
+        """
+        Write the statistics of the ensemble in a selafin file.
+        Recover the selafin definitions from the geometry file.
+        """
+        if self.sgl_run:
+            self.logger.debug( 'Skipping statistics file writing for single runs')
+            return
+
+        if self.wmast:
+            geo_file = TelemacFile('T2DGEO')
+            self.stat_file = {}
+            for v in self.out_fields.var_list():
+                filename = os.path.join(self.t2d_resd,
+                                        v+'_ens_stats_{:05d}_{:05d}.slf'.format(self.idx_ori, self.idx_ori+self.ens_size-1))
+                if os.path.isfile(filename):
+                    os.remove(filename)
+                self.stat_file[v] = TelemacFile(filename, access = 'w')
+                # Import file structure
+                self.stat_file[v].read(geo_file)
+                # New settings
+                self.stat_file[v].title = 'Statistics for {} on {} members'.format(v, self.ens_size)
+
+                self.stat_file[v].nvar = 2
+                self.stat_file[v].varnames = [v+'_MEAN', v+'_STD']
+                self.stat_file[v].varunits = ['M', 'M']
+                timelist = sorted(self.out_fields[v].keys())
+                self.stat_file[v]._ntimestep = len(timelist)
+                self.stat_file[v]._times = np.array(timelist)
+                self.stat_file[v]._values = np.zeros((self.stat_file[v]._ntimestep, self.stat_file[v]._nvar,
+                                                      self.stat_file[v].npoin2),
+                                                     dtype = np.float64)
+                for rec, t in enumerate(timelist):
+                    self.stat_file[v]._values[rec,0,:] = \
+                                deepcopy(self.out_fields[v][t]['Ens mean'])
+                    self.stat_file[v]._values[rec,1,:] = \
+                                deepcopy(self.out_fields[v][t]['Ens std'])
+                # Write and close the files
+                self.stat_file[v].write()
+                self.stat_file[v].close()
+            # Close and clean the template file
+            geo_file.close()
+            del geo_file
+
+    def pretreat_obs(self):
+        """
+        Reorder the observation dictionary to bring time at topmost level
+        """
+
+        if self.wmast and self.log_lvl == 'debug':
+            print('INFO:Telemac2DStudy: Input observation locations')
+            for v in self.obs.var_list():
+                print("'{}':".format(v))
+                for t in sorted(self.obs[v].keys()):
+                    print("   {:4.0f}:".format(t))
+                    for f in self.obs[v][t]:
+                        print("          {}:".format(f),self.obs[v][t][f])
+
+        # Next neighbour time interpolation : cluster the observations to the
+        # closest model timestep and keep track of the original time
+        self.tobs = {}
+        for v in self.obs.var_list():
+            self.tobs[v] = {}
+            for t in sorted(self.obs[v]):
+                nobs = self.obs[v][t]['pos']
+                trnd = self.dt*round(t/self.dt)
+                if trnd not in self.tobs[v]:
+                    self.tobs[v][trnd] = {'pos':[], 'val':[], 'time':[]}
+                self.tobs[v][trnd]['pos'].extend(self.obs[v][t]['pos'])
+                if 'val' in self.obs[v][t]:
+                    self.tobs[v][trnd]['val'].extend(self.obs[v][t]['val'])
+                self.tobs[v][trnd]['time'].extend([t for p in nobs])
+                if 'Hx' not in self.obs[v][t]:
+                    shape = [self.ens_size,len(nobs)] if not self.sgl_run else [len(nobs)]
+                    self.obs[v][t]['Hx'] = np.zeros(shape,dtype=np.float64)
+
+        # Store the observations in a time based dictionary
+        tset = []
+        for v in self.tobs:
+            for t in self.tobs[v]:
+                if t not in tset:
+                    tset.append(t)
+        tset = sorted(tset)
+
+        self.obs_srt = {t:{} for t in tset}
+        for t in tset:
+            for v in self.tobs:
+                if t in self.tobs[v]:
+                    self.obs_srt[t][v] = deepcopy(self.tobs[v][t])
+                    if not self.obs_srt[t][v]['val']:
+                        del self.obs_srt[t][v]['val']
+
+        if self.wmast and self.log_lvl == 'debug':
+            print('INFO:Telemac2DStudy: Sorted observations locations')
+            for t in sorted(self.obs_srt.keys()):
+                print("{:4.0f}:".format(t))
+                for v in sorted(self.obs_srt[t].keys()):
+                    print("    '{}':".format(v),self.obs_srt[t][v])
+
+        # Prepare dictionary for results storage
+        if self.t2d_mast:
+            self.Hx_inst = {}
+
+    def apply_H(self, curr_time):
+        """
+        Extract the observed fields value interpolated at the obs locations
+        at a given time
+        :param float curr_time current simulation time
+        """
+        if curr_time in self.obs_srt:
+            slot = self.obs_srt[curr_time]
+            if self.t2d_mast:
+                self.Hx_inst[curr_time] = {}
+            for var in slot:
+                if var.upper() == 'H':
+                    field = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
+                if var.upper() == 'Z':
+                    fieldh = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
+                    field  = self.t2d.mpi_get_array('MODEL.BOTTOMELEVATION', root=0)
+                    if self.t2d_mast:
+                        field = field + fieldh
+                if self.t2d_mast:
+                    points = slot[var]['pos']
+                    fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
+                    self.Hx_inst[curr_time][var] = \
+                        deepcopy(np.array(fld_interp([pt[0] for pt in points],
+                                                     [pt[1] for pt in points]).tolist(),
+                                          dtype=np.float64))
+                    del fld_interp
+
+    def gather_obs(self):
+        """
+        Collect all the observed values on the overall master
+        and update the observation input structure
+        """
+        if not self.sgl_run:
+            if self.t2d_mast and not self.wmast:
+                ldict = len(self.obs_gath)
+                self.t2d_mcom.send(ldict, dest=0, tag=140871)
+                if ldict > 0:
+                    for tag, s in enumerate(self.obs_gath.keys()):
+                        buff = {s:self.obs_gath[s]}
+                        self.t2d_mcom.send(buff, dest=0, tag=tag)
+            if self.wmast:
+                obs_samples = deepcopy(self.obs_gath)
+                for src in range(1,self.par_inst):
+                    ldict = self.t2d_mcom.recv(source=src, tag=140871)
+                    for tag in range(ldict):
+                        buff = self.t2d_mcom.recv(source=src, tag=tag)
+                        obs_samples.update(buff)
+                for s in obs_samples:
+                    for t in obs_samples[s]:
+                        for v in obs_samples[s][t]:
+                            yval = obs_samples[s][t][v]
+                            tima = np.array(self.obs_srt[t][v]['time'])
+                            for time in self.obs_srt[t][v]['time']:
+                                self.obs[v][time]['Hx'][s,:] = deepcopy(yval[tima==time])
+                for v in self.obs.var_list():
+                    for t in self.obs[v]:
+                        self.obs[v][t]['Hx mean']=self.obs[v][t]['Hx'].mean(0)
+                        self.obs[v][t]['Hx std']=self.obs[v][t]['Hx'].std(0)
+                        if 'val' in self.obs[v][t]:
+                            self.obs[v][t]['Misfit']=np.zeros(self.obs[v][t]['Hx'].shape,
+                                                              dtype = np.float64)
+                            for s in range(self.obs[v][t]['Hx'].shape[0]):
+                                self.obs[v][t]['Misfit'][s,:] = self.obs[v][t]['Hx'][s,:] - \
+                                                                np.array(self.obs[v][t]['val'],
+                                                                         dtype = np.float64)
+        else:
+            if self.wmast:
+                for t in self.Hx_inst:
+                    for v in self.Hx_inst[t]:
+                        yval = self.Hx_inst[t][v]
+                        tima = np.array(self.obs_srt[t][v]['time'])
+                        for time in self.obs_srt[t][v]['time']:
+                            self.obs[v][time]['Hx'][:] = deepcopy(yval[tima==time])
+                for v in self.obs.var_list():
+                    for t in self.obs[v]:
+                        if 'val' in self.obs[v][t]:
+                            self.obs[v][t]['Misfit']= self.obs[v][t]['Hx'] - \
+                                                      np.array(self.obs[v][t]['val'],
+                                                               dtype = np.float64)
+
+        if self.wmast and self.log_lvl == 'debug':
+            print('INFO:Telemac2DStudy: Output observations')
+            for v in self.obs.var_list():
+                print("'{}':".format(v))
+                for t in sorted(self.obs[v].keys()):
+                    print("   {:4.0f}:".format(t))
+                    for f in self.obs[v][t]:
+                        print("          {}:".format(f),self.obs[v][t][f])
+
+    def store_output(self):
+        """
+        Move the selafin and listing files to the results storage directory
+        """
+        if self.t2d_mast:
+            # Move the selafin and standard output
+            shutil.move(self.t2d_resf, os.path.join(self.t2d_ress, self.t2d_resf))
+            for f_log in glob.iglob('PE*-00000.LOG'):
+                shutil.move(f_log, os.path.join(self.t2d_ress, f_log))
+
+
+    def plot_field(self, v, field, curr_time, mean_plot=False, std_plot=False):
+        """
+        Plot the final state of the required variable in a pdf file
+        :param str   v         field identifier
+        :param array field     values of the field to be plotted
+        :param float curr_time time stamp (current simulation time)
+        :param bool  mean_plot switch for ensemble mean plots
+        :param bool  mean_std  switch for ensemble st dev plots
+        """
+        if self.t2d_mast:
+            for fmt in ('pdf', 'png'):
+                keyplot = fmt+' plots'
+                plot_switch = keyplot in self.settings
+                if plot_switch:
+                    plot_switch = self.settings[keyplot]
+                plot_switch = plot_switch and keyplot in self.in_fields[v]
+                if plot_switch:
+                    if mean_plot:
+                        mean_switch = 'plot mean' in self.in_fields[v][keyplot]
+                        if mean_switch:
+                           mean_switch = self.in_fields[v][keyplot]['plot mean']
+                        plot_switch = mean_switch
+                    if std_plot:
+                        std_switch = 'plot std' in self.in_fields[v][keyplot]
+                        if std_switch:
+                           std_switch = self.in_fields[v][keyplot]['plot std']
+                        plot_switch = std_switch
+                if plot_switch:
+                    if fmt == 'pdf':
+                        fig, ax = plt.subplots(1,1,figsize=(8,5.8),dpi=300)
+                    if fmt == 'png':
+                        fig, ax = plt.subplots(1,1,figsize=(8,5.8),dpi=144)
+
+                    if 'vmin' in self.in_fields[v][keyplot]:
+                        vmin = self.in_fields[v][keyplot]['vmin']
+                    else:
+                        vmin = None
+                    if std_plot:
+                        if 'vmin std' in self.in_fields[v][keyplot]:
+                            vmin = self.in_fields[v][keyplot]['vmin std']
+                        else:
+                            vmin = None
+                    if 'vmax' in self.in_fields[v][keyplot]:
+                        vmax = self.in_fields[v][keyplot]['vmax']
+                    else:
+                        vmax = None
+                    if std_plot:
+                        if 'vmax std' in self.in_fields[v][keyplot]:
+                            vmax = self.in_fields[v][keyplot]['vmax std']
+                        else:
+                            vmax = None
+
+                    plot_mesh = 'plot mesh' in self.in_fields[v][keyplot]\
+                                and not std_plot
+                    if plot_mesh:
+                        plot_mesh = self.in_fields[v][keyplot]['plot mesh']
+                    if plot_mesh:
+                        # Define wet and dry zones mask
+                        mask_wet = mask_triangles(self.t2d_mtri, field, relation='geq',
+                                                  threshold=0.01)
+                        mask_dry = mask_triangles(self.t2d_mtri, field, relation='leq',
+                                                  threshold=0.01)
+                        # Plotting mesh only on dry zones
+                        self.t2d_mtri.set_mask(mask_wet)
+                        plot2d_triangle_mesh(ax, self.t2d_mtri, color='k', linewidth=0.01)
+                        # Plotting scalar map only on wet zones
+                        self.t2d_mtri.set_mask(mask_dry)
+
+                    if v.upper() == 'H':
+                        fldname = 'depth'
+                        basefile = 'water_level'
+                    if v.upper() == 'Z':
+                        fldname = 'elevation'
+                        basefile = 'water_elevation'
+                    if mean_plot:
+                        cmap_name='winter'
+                        basefile = basefile+'_mean'
+                        data_name = 'water {} (m) mean of {} members t {}'.\
+                                    format(fldname,self.ens_size,curr_time)
+                    elif std_plot:
+                        cmap_name='jet'
+                        basefile = basefile+'_std'
+                        data_name = 'water {} (m) std over {} members t {}'.\
+                                    format(fldname,self.ens_size,curr_time)
+                    else:
+                        cmap_name='winter'
+                        if not self.sgl_run:
+                            if self.idx_ori == 0:
+                                data_name = 'water {} (m) member {}/{} t {}'.\
+                                            format(fldname, self.pidx[self.t2d_inst],
+                                                   self.ens_size, curr_time)
+                            else:
+                                data_name = 'water {} (m) member {} t {}'.\
+                                            format(fldname, self.pidx[self.t2d_inst]+self.idx_ori,
+                                                   curr_time)
+                        else:
+                            data_name = 'water {} (m) t {}'.format(fldname, curr_time)
+
+                    plot2d_scalar_map(fig, ax, self.t2d_mtri, field,
+                                      shading='gouraud', cmap_name=cmap_name,
+                                      vmin = vmin, vmax = vmax,
+                                      data_name=data_name)
+
+                    if mean_plot:
+                        filedir = os.path.join(os.path.realpath(self.t2d_resd), v+'_stats_plots',
+                                               'mean_{:05d}_{:05d}'.format(self.idx_ori, self.idx_ori+self.ens_size-1))
+                    elif std_plot:
+                        filedir = os.path.join(os.path.realpath(self.t2d_resd), v+'_stats_plots',
+                                               'std_{:05d}_{:05d}'.format(self.idx_ori, self.idx_ori+self.ens_size-1))
+                    else:
+                        filedir = self.t2d_ress
+                    if not os.path.exists(filedir):
+                        os.makedirs(filedir)
+
+                    filename = os.path.join(filedir, basefile)
+                    filename = '{}_{:07d}.{}'.format(filename,int(curr_time),fmt)
+                    ax.set_xlabel('X (m)')
+                    ax.set_ylabel('Y (m)')
+                    fig.savefig(filename, bbox_inches='tight')
+                    self.t2d_mtri.set_mask(None)
+                    plt.close(fig)

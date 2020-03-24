@@ -49,15 +49,24 @@ class VnvStudy(AbstractVnvStudy):
         self.add_command('vnv_mascaret_ens',
                          'cd mascaret; python3 test_ens.py')
 
-        # Telemac2d api run of Test1: Two runs, the second with  modified settings in python dico
-        # Ks and Q perturbed with values in dico
-        self.add_command('vnv_t2d_run',
-                         'cd telemac2d; python3 test_run.py')
+        # # Telemac2d api run of Test1: Two runs, the second with  modified settings in python dico
+        # # Ks and Q perturbed with values in dico
+        # self.add_command('vnv_t2d_run',
+        #                  'cd telemac2d; python3 test_run.py')
 
-        # Telemac2d api run of Test2: Ensemble run with modified settings in python dico
-        # Ks and Q perturbed with sampling in U and BetaMuSigma pdfs in dico
-        self.add_command('vnv_t2d_ens',
-                         'cd telemac2d; python3 test_ens.py')
+        # # Telemac2d api run of Test2: Ensemble run with modified settings in python dico
+        # # Ks and Q perturbed with sampling in U and BetaMuSigma pdfs in dico
+        # self.add_command('vnv_t2d_ens',
+        #                  'cd telemac2d; python3 test_ens.py')
+
+        # Telemac2d ensemble utils
+        # Ensemble fields
+        self.add_command('vnv_ens_fld',
+                         'cd telemac2d; python3 test_fld_dict.py')
+
+        # Ensemble observations
+        self.add_command('vnv_ens_obs',
+                         'cd telemac2d; python3 test_obs_dict.py')
 
     def _check_results(self):
         """
