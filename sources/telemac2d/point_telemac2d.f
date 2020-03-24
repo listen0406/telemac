@@ -1,4 +1,4 @@
-!                    **************************
+!,POTMAXRET,IABST                    **************************
                      SUBROUTINE POINT_TELEMAC2D
 !                    **************************
 !
@@ -972,13 +972,19 @@
         CALL BIEF_ALLVEC(1,PLUIE ,'PLUIE ',IELMH,1,1,MESH)
 !     RUNOFF-RAINFALL
         CALL BIEF_ALLVEC(1,ACCROF,'ACCROF',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,ACCR  ,'ACCR  ',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,POTMAXRET,'POTMAX',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,IABST ,'IABST ',IELMH,1,1,MESH)
         CALL BIEF_ALLVEC(1,CN    ,'CN    ',IELMH,1,1,MESH)
         CALL BIEF_ALLVEC(1,ZFSLOP,'ZFSLOP',IELMH,1,1,MESH)
       ELSE
         CALL BIEF_ALLVEC(1,PLUIE ,'PLUIE ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,ACCROF,'ACCROF',0    ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,ACCR  ,'ACCR  ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,CN    ,'CN    ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,ZFSLOP,'ZFSLOP',0    ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,POTMAXRET,'POTMAX',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,IABST ,'IABST ',0,1,0,MESH)
       ENDIF
 !
 !     VARIABLES TRANSMITTED FROM TOMAWAC TO SISYPHE
@@ -1505,8 +1511,8 @@
         CALL BIEF_ALLVEC_IN_BLOCK(PHAS,NPERIAF,1,'PHAS  ',
      &                            IELM1,1,2,MESH)
       ENDIF
-      
-      
+
+
 !-----------------------------------------------------------------------
 !
 ! NEW TELEMAC TO TOMAWAC COUPLING
