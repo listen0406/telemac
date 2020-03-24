@@ -1,0 +1,599 @@
+# coding: utf-8
+"""
+Dictionaries for ensemble results and their tools
+=================================================
+"""
+import os
+import bz2
+import pickle
+from copy import deepcopy
+import numpy as np
+
+class EnsDict(dict):
+    """
+    Overloading of dictionaries with save/read/merge functions for storing an
+    ensemble of objects. Will be further specialized into fields and obs dicts.
+    """
+    def save(self, pathfile='EnsDict.pkl', var=None, time=None, compress=False):
+        """
+        Store the contents of the ensemble object dict in a pickle binary file
+        :param str  pathfile path of the binary file
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        :param bool compress toggle bzip2 compression
+        """
+        compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
+        outd = self.select(var, time)
+        if compress:
+            with bz2.BZ2File(pathfile, 'w') as sf:
+                pickle.dump(outd,sf)
+        else:
+            with open(pathfile, 'wb') as f:
+                pickle.dump(outd,f)
+
+    def read(self, pathfile='EnsDict.pkl', var=None, time=None, compress=False):
+        """
+        Fill an existing ensemble object dict with the contents of a pickle binary file
+        :param str  pathfile path of the binary file
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        :param bool compress toggle bzip2 compression
+        """
+        compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
+        if compress:
+            try:
+                with bz2.BZ2File(pathfile, 'r') as sf:
+                    d_in = pickle.load(sf)
+                    self.__init__(d_in.select(var, time))
+            except:
+                with open(pathfile, 'rb') as f:
+                    d_in = pickle.load(f)
+                    self.__init__(d_in.select(var, time))
+        else:
+            with open(pathfile, 'rb') as f:
+                d_in = pickle.load(f)
+                self.__init__(d_in.select(var, time))
+
+    def load(pathfile='EnsDict.pkl', var=None, time=None, compress=False):
+        """
+        Create an ensemble object dict from the contents of a pickle binary file
+        :param str  pathfile path of the binary file
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        :param bool compress toggle bzip2 compression
+        """
+        ens_dict = EnsDict()
+        ens_dict.read(pathfile, var, time, compress)
+        return ens_dict
+
+    def select(self, var=None, time=None):
+        """
+        Select a variable and or a time stamp from an ensemble dict
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        """
+        if var is None and time is None:
+            return self
+
+        if var is not None:
+            try:
+                outd = EnsDict({var:self[var],'Properties':self['Properties']})
+            except:
+                raise ValueError(" Error var {} not in dictionary".format(var))
+        if time is not None:
+            if var is not None:
+                try:
+                    outd = EnsDict({var:{time:self[var][time]},
+                                    'Properties':self['Properties']})
+                except:
+                    raise ValueError(" Error time {} not in dictionary".format(time))
+            else:
+                outd = EnsDict({'Properties':self['Properties']})
+                for v in self.var_list():
+                    if time in self[v]:
+                        outd[v] = {}
+                        outd[v][time] = self[v][time]
+                if not outd.vars:
+                    raise ValueError(" Error time {} not in dictionary".format(time))
+
+        return outd
+
+    def check_concat(self, dict):
+        """
+        Check if two dictionaries have the same layout so that they can be concatenated
+        :param EnsDict dict
+        """
+        if self['Properties']['Run'] != 'Ensemble' or dict['Properties']['Run'] != 'Ensemble':
+            return False
+        if 'Mapper' in self['Properties']:
+            if 'Mapper' not in dict['Properties']:
+                return False
+            if self['Properties']['Mapper'] != dict['Properties']['Mapper']:
+                return False
+        else:
+            if 'Mapper' in dict['Properties']:
+                return False
+        if 'Map config' in self['Properties']:
+            if 'Map config' not in dict['Properties']:
+                return False
+            if self['Properties']['Map config'] != dict['Properties']['Map config']:
+                return False
+        else:
+            if 'Map config' in dict['Properties']:
+                return False
+        if np.isin(dict['Properties']['Members'],
+                   self['Properties']['Members'],
+                           assume_unique=True).any():
+            return False
+        for v in self.var_list():
+            if v not in dict.var_list():
+                return False
+        for v in self.var_list():
+            for t in self[v]:
+                if t not in dict[v]:
+                    return False
+        return True
+
+    def check_merge(self, dict):
+        """
+        Check if two dictionaries have disjoint layouts so that they can be merged
+        :param EnsDict dict
+        """
+        if self['Properties']['Run'] != dict['Properties']['Run']:
+            return False
+        if 'Mapper' in self['Properties']:
+            if 'Mapper' not in dict['Properties']:
+                return False
+            if self['Properties']['Mapper'] != dict['Properties']['Mapper']:
+                return False
+        else:
+            if 'Mapper' in dict['Properties']:
+                return False
+        if 'Map config' in self['Properties']:
+            if 'Map config' not in dict['Properties']:
+                return False
+            if self['Properties']['Map config'] != dict['Properties']['Map config']:
+                return False
+        else:
+            if 'Mapper' in dict['Properties']:
+                return False
+        compat = True
+        for v in dict.var_list():
+            compat = compat and v not in self.var_list()
+        if compat:
+            return True
+        compat = True
+        for v in dict.var_list():
+            if v in self.var_list():
+                compat_v = True
+                for t in dict[v]:
+                    compat_v = compat_v and t not in self[v]
+            compat = compat and compat_v
+        return compat
+
+    def merge(self, dict, var=None, time=None):
+        """
+        Merge contents from another dict optionally selected by var and time
+        into the current dict.
+        Note: this action add entries for the same set of members
+        :param EnsDict input dict
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        """
+        dict = dict.select(var, time)
+        if not self.check_merge(dict):
+            raise ValueError('Merge error: input dict not compliant')
+
+        d_out = deepcopy(self)
+        for v in dict.var_list():
+            if v not in d_out.var_list():
+                d_out[v] = dict[v]
+            else:
+                for t in dict[v]:
+                    d_out[v][t] = dict[v][t]
+
+        self.__init__(d_out)
+
+    def update(self, dict):
+        """
+        Overload update with a full merge to avoid false manipulations
+        :param EnsDict input dict
+        """
+        self.merge(dict)
+
+    def merge_from(self, pathfile='EnsDict.pkl', var=None, time=None):
+        """
+        Merge directly from file
+        :param path pathfile input file
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        """
+        dict = EnsDict.load(pathfile, var, time)
+        self.merge(dict)
+
+    def concatenate(self, dict, var=None, time=None, sort=False):
+        """
+        Update the current dict contents with new members information
+        from another dict optionally selected by var and time
+        Note: this action add new members to the existing set of entries
+        :param EnsDict input dict
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        :param bool sort wheter the members should be sorted
+        """
+        dict = dict.select(var, time)
+        if not self.check_concat(dict):
+            raise ValueError('Concatenate error: input dict not compliant')
+
+        d_out = deepcopy(self)
+        d_out['Properties']['Members'] = np.concatenate((d_out['Properties']['Members'],
+                                                         dict['Properties']['Members']))
+        if sort:
+            perm = np.argsort(d_out['Properties']['Members'])
+            d_out['Properties']['Members'] = d_out['Properties']['Members'][perm]
+
+        d_out['Properties']['Pert'] = np.concatenate((d_out['Properties']['Pert'],
+                                                      dict['Properties']['Pert']))
+        if sort:
+            d_out['Properties']['Pert'] = d_out['Properties']['Pert'][perm,:]
+        for v in dict.var_list():
+            for t in dict[v]:
+                if 'Ensemble' in d_out[v][t]:
+                    d_out[v][t]['Ensemble'] = np.concatenate((d_out[v][t]['Ensemble'],
+                                                              dict[v][t]['Ensemble']))
+                    if sort:
+                        d_out[v][t]['Ensemble'] = d_out[v][t]['Ensemble'][perm,:]
+                    d_out[v][t]['Ens mean'] = d_out[v][t]['Ensemble'].mean(0)
+                    d_out[v][t]['Ens std'] = d_out[v][t]['Ensemble'].std(0)
+                if 'Hx' in d_out[v][t]:
+                    d_out[v][t]['Hx'] = np.concatenate((d_out[v][t]['Hx'],
+                                                        dict[v][t]['Hx']))
+                    if sort:
+                        d_out[v][t]['Hx'] = d_out[v][t]['Hx'][perm,:]
+                    d_out[v][t]['Hx mean'] = d_out[v][t]['Hx'].mean(0)
+                    d_out[v][t]['Hx std'] = d_out[v][t]['Hx'].std(0)
+                if 'Misfit' in d_out[v][t]:
+                    d_out[v][t]['Misfit'] = np.concatenate((d_out[v][t]['Misfit'],
+                                                            dict[v][t]['Misfit']))
+                    if sort:
+                        d_out[v][t]['Misfit'] = d_out[v][t]['Misfit'][perm,:]
+
+        self.__init__(d_out)
+
+    def concatenate_from(self, pathfile='EnsDict.pkl', var=None, time=None, sort=False):
+        """
+        Concatenate directly from file
+        :param path pathfile input file
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        :param bool sort wheter the members should be sorted
+        """
+        dict = EnsDict.load(pathfile, var, time)
+        self.concatenate(dict)
+
+    @property
+    def vars(self):
+        return self.var_list()
+    def var_list(self):
+        """
+        Accessor to an iterable list of variables in an EnsDict
+        """
+        vars = list(self.keys())
+        if 'Properties' in vars:
+            vars.remove('Properties')
+        return sorted(vars)
+
+    def times_list(self,var):
+        """
+        Accessor to an iterable list of time stamps for a given variable
+        in an EnsDict
+        :param str var identifier of a variable
+        """
+        return sorted(self[var].keys())
+
+    @property
+    def members(self):
+        return self.members_list()
+    def members_list(self):
+        """
+        Accessor to an iterable list of members idenfitiers in an EnsDict
+        """
+        if 'Members' in self['Properties']:
+            return self['Properties']['Members'].tolist()
+        else:
+            return None
+
+    def mapper_name(self):
+        """
+        Accessor to the mapper name in an EnsDict
+        """
+        if 'Mapper' in self['Properties']:
+            return self['Properties']['Mapper']
+        else:
+            return None
+
+    def mapper_config(self):
+        """
+        Accessor to the mapper config in an EnsDict
+        """
+        if 'Map config' in self['Properties']:
+            return self['Properties']['Map config']
+        else:
+            return None
+
+    def get_perturbation(self,p=None):
+        """
+        Accessor to the mapper config in an EnsDict
+        """
+        if 'Pert' in self['Properties']:
+            if p is None:
+                return self['Properties']['Pert']
+            else:
+                return self['Properties']['Pert'][p,:]
+        else:
+            return None
+
+    def summary(self, label='', kind='Ensemble obj', shapes=False, minmax=False):
+        """
+        Print basic informations about and EnsDict
+        :param str  label identifier to be output
+        :param str  kind class identifier to be output
+        :param bool shapes whether to print sizing
+        :param bool minmax whether to print statistics on field values
+        """
+        print(kind+":", label)
+        prop = self['Properties']
+        print(' Run is {}'.format(prop['Run']))
+        if 'Mapper' in prop and 'Map config' in prop:
+            print( ' Perturbation mapper is {} with config'.format(prop['Mapper']),
+                   prop['Map config'])
+            if 'Pert' in prop and shapes and minmax:
+                print(" Perturbations:  shape {} Min {} Max {}".format(prop['Pert'].shape,
+                                                                       np.amin(prop['Pert']),
+                                                                       np.amax(prop['Pert'])))
+            elif 'Pert' in prop and shapes:
+                print(" Perturbations:  shape {}".format(prop['Pert'].shape))
+            elif 'Pert' in prop and minmax:
+                print(" Perturbations:  Min {} Max {}".format(np.amin(prop['Pert']),
+                                                              np.amax(prop['Pert'])))
+
+        if 'Members' in prop and prop['Run'] == 'Ensemble':
+            memb = prop['Members']
+            lmem = len(memb)
+            memmin = np.amin(memb)
+            memmax = np.amax(memb)
+            if (memmax - memmin + 1) == lmem:
+                print (' {} members from {} to {}'.format(lmem, memmin, memmax))
+            else:
+                print(' Members:',memb)
+            if memmin == memb[0] and memmax == memb[-1]:
+                print(' Members are sorted')
+            else:
+                print(' Members are not sorted')
+        print(' Variables:',self.var_list())
+        if len(self) == 1:
+            print(' Times:',sorted(next(iter(self.values())).keys()))
+        else:
+            print(' Times:')
+            for v in self.var_list():
+                print("  '{}':".format(v),sorted(self[v].keys()))
+        if shapes or minmax:
+            print(' Values:')
+            for v in self.var_list():
+                print("  '{}':".format(v))
+                for t in sorted(self[v].keys()):
+                    print("   {:6.0f}:".format(t))
+                    if 'pos' in self[v][t]:
+                        px = np.array([p[0] for p in self[v][t]['pos']],dtype=np.float32)
+                        py = np.array([p[1] for p in self[v][t]['pos']],dtype=np.float32)
+                        print("        Positions: inside E: {} W: {} S: {} N: {}".format(\
+                              np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
+                    for f in self[v][t]:
+                        if f == 'Members' or f == 'pos' or not isinstance(self[v][t][f],
+                                                                          np.ndarray):
+                            continue
+                        if shapes and minmax:
+                            print("        {}:  shape {} Min {} Max {}".format(f,self[v][t][f].shape,
+                                                                                 np.amin(self[v][t][f]),
+                                                                                 np.amax(self[v][t][f])))
+                        elif shapes:
+                            print("        {}:  shape {}".format(f,self[v][t][f].shape))
+                        elif minmax:
+                            print("        {}:  Min {} Max {}".format(f,
+                                                                        np.amin(self[v][t][f]),
+                                                                        np.amax(self[v][t][f])))
+        print('')
+
+class EnsFields(EnsDict):
+    """
+    Overloading of dictionaries with save/read/merge functions for storing an
+    ensemble of fields of interest
+    """
+    def save(self, pathfile='EnsFields.pkl', var=None, time=None, compress=False):
+        """
+        Store the contents of the fields of interest dict in a pickle binary file
+        :param str  pathfile path of the binary file
+        :var   str  variable for selection
+        :time  float or int time stamp for selection
+        :param bool compress toggle bzip2 compression
+        """
+        compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
+        EnsDict.save(self, pathfile, var, time, compress)
+
+    def read(self, pathfile='EnsFields.pkl', var=None, time=None, compress=False):
+        """
+        Fill a fields of interest dict with the contents of a pickle binary file
+        :param str pathfile path of the binary file
+        :var   str  variable for selection
+        :time  float or int time stamp for selection
+        :param bool compress toggle bzip2 compression
+        """
+        compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
+        EnsDict.read(self, pathfile, var, time, compress)
+
+    def load(pathfile='EnsFields.pkl', var=None, time=None, compress=False):
+        """
+        Create a fields of interest dict from the contents of a pickle binary file
+        :param str pathfile path of the binary file
+        :var   str  variable for selection
+        :time  float or int time stamp for selection
+        :param bool compress toggle bzip2 compression
+        """
+        return EnsFields(EnsDict.load(pathfile, var, time, compress))
+
+    def select(self, var=None, time=None):
+        """
+        Select a variable and or a time stamp from a fields of interest dict
+        :var   str  variable for selection
+        :time  float or int time stamp for selection
+        """
+        return EnsFields(EnsDict.select(self, var, time))
+
+    def merge(self, dict, var=None, time=None):
+        """
+        Merge contents from another dict optionally selected by var and time
+        into the current dict.
+        Note: this action add entries for the same set of members
+        :param EnsFields input dict
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        """
+        EnsDict.merge(self, dict, var, time)
+
+    def update(self, dict):
+        """
+        Overload update with a full merge to avoid false manipulations
+        :param EnsDict input dict
+        """
+        EnsDict.merge(self, dict)
+
+    def merge_from(self, pathfile='EnsFields.pkl', var=None, time=None):
+        """
+        Merge directly from file
+        :param path pathfile input file
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        """
+        EnsDict.merge_from(self, pathfile, var, time)
+
+    def concatenate(self, dict, var=None, time=None, sort=False):
+        """
+        Update the current dict contents with new members information
+        from another dict optionally selected by var and time
+        Note: this action add new members to the existing set of entries
+        :param EnsFields input dict
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        :param bool sort wheter the members should be sorted
+        """
+        EnsDict.concatenate(self, dict, var, time, sort)
+
+    def concatenate_from(self, pathfile='EnsFields.pkl', var=None, time=None, sort=False):
+        """
+        Concatenate directly from file
+        :param path pathfile input file
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        :param bool sort wheter the members should be sorted
+        """
+        EnsDict.concatenate_from(self, pathfile, var, time, sort)
+
+    def summary(self, label='', shapes=False, minmax=False):
+        """
+        Print out a minimal information on the fields of interest values
+        """
+        EnsDict.summary(self, label, 'Ensemble fields', shapes, minmax)
+
+class EnsObs(EnsDict):
+    """
+    Overloading of dictionaries with save/read/merge functions for storing an
+    ensemble of observed values
+    """
+    def save(self, pathfile='EnsObs.pkl', var=None, time=None, compress=False):
+        """
+        Store the contents of the observations dict in a pickle binary file
+        :param str pathfile path of the binary file
+        :param bool compress toggle bzip2 compression
+        """
+        compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
+        EnsDict.save(self, pathfile, var, time, compress)
+
+    def read(self, pathfile='EnsObs.pkl', var=None, time=None, compress=False):
+        """
+        Fill an observations dict with the contents of a pickle binary file
+        :param str pathfile path of the binary file
+        :param bool compress toggle bzip2 compression
+        """
+        compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
+        EnsDict.read(self, pathfile, var, time, compress)
+
+    def load(pathfile='EnsObs.pkl', var=None, time=None, compress=False):
+        """
+        Create an observations dict from the contents of a pickle binary file
+        :param str pathfile path of the binary file
+        :param bool compress toggle bzip2 compression
+        """
+        return EnsObs(EnsDict.load(pathfile, var, time, compress))
+
+    def select(self, var=None, time=None):
+        """
+        Select a variable and or a time stamp from an observations dict
+        :var   str  variable for selection
+        :time  float or int time stamp for selection
+        """
+        return EnsObs(EnsDict.select(self, var, time))
+
+    def merge(self, dict, var=None, time=None):
+        """
+        Merge contents from another dict optionally selected by var and time
+        into the current dict.
+        Note: this action add entries for the same set of members
+        :param EnsObs input dict
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        """
+        EnsDict.merge(self, dict, var, time)
+
+    def update(self, dict):
+        """
+        Overload update with a full merge to avoid false manipulations
+        :param EnsDict input dict
+        """
+        EnsDict.merge(self, dict)
+
+    def merge_from(self, pathfile='EnsObs.pkl', var=None, time=None):
+        """
+        Merge directly from file
+        :param path pathfile input file
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        """
+        EnsDict.merge_from(self, pathfile, var, time)
+
+    def concatenate(self, dict, var=None, time=None, sort=False):
+        """
+        Update the current dict contents with new members information
+        from another dict optionally selected by var and time
+        Note: this action add new members to the existing set of entries
+        :param EnsObs input dict
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        :param bool sort wheter the members should be sorted
+        """
+        EnsDict.concatenate(self, dict, var, time, sort)
+
+    def concatenate_from(self, pathfile='EnsObs.pkl', var=None, time=None, sort=False):
+        """
+        Concatenate directly from file
+        :param path pathfile input file
+        :param str  var variable for selection
+        :param int  time  time stamp for selection (int or float)
+        :param bool sort wheter the members should be sorted
+        """
+        EnsDict.concatenate_from(self, pathfile, var, time, sort)
+
+    def summary(self, label='', shapes=False, minmax=False):
+        """
+        Print out a minimal information on the fields of interest values
+        """
+        EnsDict.summary(self, label, 'Ensemble observations', shapes, minmax)
