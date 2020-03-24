@@ -4,10 +4,22 @@ Tools for driven studies parallel run and cmd executions
 ========================================================
 """
 import os
+import shlex
 import subprocess
 from configuration.cfg import Config
 from execution.get import get_mpi_cmd
 import re
+
+def run_shell_cmd(cmd,msg='',filename=''):
+    """
+    execute the command cmd, trapping the possible errors
+    standard output and error from cmd displayed in realtime
+    """
+    abort = False
+    p = subprocess.Popen(shlex.split(cmd))
+
+    p.wait()
+    return p.returncode
 
 def shell_cmd(cmd):
     """
