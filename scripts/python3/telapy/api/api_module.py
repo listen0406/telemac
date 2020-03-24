@@ -160,10 +160,8 @@ class ApiModule():
         # Load api
         try:
             if ApiModule._api is None:
-                print('AP importing _api')
                 import _api
             else:
-                print('AP reloading _api')
                 reload(ApiModule._api)
         except Exception as execpt:
             if sys.platform.startswith('linux'):
