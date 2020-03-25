@@ -70,9 +70,9 @@ At each source (single point or region), the user must indicate the discharge
 The discharge is specified in m${}^{3}$/s using
 the keyword \telkey{WATER DISCHARGE OF SOURCES} (and the value of the tracer by
 the keyword \telkey{VALUES OF THE TRACERS AT THE SOURCES}). However, if these
-two variables are time-dependent, the user can then program the two functions
-\telfile{DEBSCE} (source discharge) and \telfile{TRSCE} (value of tracer at
-source). It is also possible to use a specific file to define the time
+two variables are time-dependent, the user can then program the two subroutines
+\telfile{USER\_DEBSCE} (source discharge) and \telfile{USER\_TRSCE} (value of
+tracer at source). It is also possible to use a specific file to define the time
 evolution of the sources:
 the source file (keyword \telkey{SOURCES FILE}). This file has exactly the same
 structure as the one of the liquid boundary file. An example is presented here
@@ -106,8 +106,9 @@ user must prescribe a particular velocity, which will be considered in the
 momentum equations.  If this is constant throughout the simulation, the value
 may be given with the keywords \telkey{VELOCITIES OF THE SOURCES ALONG X} and
 \telkey{VELOCITIES OF THE SOURCES ALONG Y.} If not, the user must program the
-two functions \telfile{VUSCE} (for the velocity along X) and \telfile{VVSCE}
-(for the velocity along Y). In both functions, the time, source number and
+two subroutines \telfile{USER\_VUSCE} (for the velocity along X) and
+\telfile{USER\_VVSCE} (for the velocity along Y).
+In both functions, the time, source number and
 depth of water are available to the user.
 
 When the sources are located through the keywords \telkey{ABSCISSAE OF SOURCES}
@@ -121,8 +122,9 @@ of the region.
 
 Although it is possible, in a practical point of view, it is not recommended
 to use source point at the boundaries of the domain. In these cases, the
-velocity field could not be as expected by the user even though \telfile{VUSCE}
-and \telfile{VVSCE} functions are used. The imposition of hydrodynamics
+velocity field could not be as expected by the user even though
+\telfile{USER\_VUSCE} and \telfile{USER\_VVSCE} functions are used.
+The imposition of hydrodynamics
 boundary conditions could modify the prescribed components of the velocity of
 the source.
 

@@ -4,7 +4,7 @@
 
 \section{ Weirs}
 \label{sec:weirs}
- Weirs are considered as linear singularities. Their use is possible in parallel computing (since release 6.2). The number of weirs is specified by the keyword \textit{NUMBER OF WEIRS} (default value 0). Information about weirs is given in the \textit{WEIRS DATA FILE}.
+ Weirs are considered as linear singularities. Their use is possible in parallel computing (since release 6.2). The number of weirs is specified by the keyword \telkey{NUMBER OF WEIRS} (default value 0). Information about weirs is given in the \telkey{WEIRS DATA FILE}.
 
  A weir must be prepared in the mesh and consists of two boundary lines which are actually linked by the weir. In principle, these boundaries should be sufficiently far apart, upstream and downstream of the weir. The upstream and 
 downstream boundary points should correspond 1 to 1, and the distance between two points should be the same on both sides. The following file gives an example of two weirs (the comments are part of the file):
@@ -64,9 +64,9 @@ Depending on the shape and roughness of the weir, the value of ${\kern 1pt} \mu 
 
 \section{ Culverts}
 \label{sec:culverts}
- As for weirs, the keyword \textit{NUMBER OF CULVERTS} specifies the number of culverts to be treated. Culverts are described as couples of points between which flow may occur, as a function of the respective water level at these points. Since release 6.2 of \telemac{2d}, it is no longer necessary to describe each culvert inflow and outflow as a source point.
+ As for weirs, the keyword \telkey{NUMBER OF CULVERTS} specifies the number of culverts to be treated. Culverts are described as couples of points between which flow may occur, as a function of the respective water level at these points. Since release 6.2 of \telemac{2d}, it is no longer necessary to describe each culvert inflow and outflow as a source point.
 
- Information about culvert characteristics is stored in the \textit{CULVERTS DATA FILE}.
+ Information about culvert characteristics is stored in the \telkey{CULVERTS DATA FILE}.
 
  The following file gives an example of a culvert:
 \begin{lstlisting}[language=bash]
@@ -108,7 +108,7 @@ or whether the data file values are used to set these angles: AA=1 -- automatic 
 
 \section{ Dykes breaches}
 \label{sec:dykes}
- \telemac{2d} allows simulating dykes breaching by suddenly or gradually lowering the altitude of some points. This feature is enabled using the logical keyword \textit{BREACH}. The description of the breaching process is provided in the file specified by the keyword \textit{BREACHES DATA FILE}.
+ \telemac{2d} allows simulating dykes breaching by suddenly or gradually lowering the altitude of some points. This feature is enabled using the logical keyword \telkey{BREACH}. The description of the breaching process is provided in the file specified by the keyword \telkey{BREACHES DATA FILE}.
 
  In the current release, 3 types of breaching process are available:
 
