@@ -364,13 +364,25 @@ This section only concerns finite elements method.
  When solving the linear system, C-U preconditioning consists in replacing the unknown depth by the celerity. This technique was used automatically in the previous versions of the software and is now configurable as an option with the keyword \telkey{C-U PRECONDITIONING}. The default value is YES. This technique is very useful in sea modelling but not in river modelling. It is not activated with the wave equation.
 
 
-\section{ Courant number management}
+\section{Courant number management}
 
- During a model simulation, the Courant number value (number of grid cells crossed by a water particle during a time step) considerably influences the quality of the results. Irrespective of numerical schemes with a stability condition on the Courant number, experience shows that result quality decreases if the Courant number is above 7 or 8. Yet it is not so easy to estimate the value of the Courant number - especially in sea models with a large tidal range. To help, \telemac{2D} allows the user to check the Courant number during computation: the software automatically executes intermediate time steps so that the Courant number keeps below a given value.
+During a model simulation, the Courant number value (number of grid cells crossed
+by a water particle during a time step) considerably influences the quality of the results.
+Irrespective of numerical schemes with a stability condition on the Courant number,
+experience shows that result quality decreases if the Courant number is above 7 or 8.
+Yet it is not so easy to estimate the value of the Courant number
+- especially in sea models with a large tidal range.
+To help, \telemac{2D} allows the user to check the Courant number during computation:
+the software automatically executes intermediate time steps
+so that the Courant number keeps below a given value.
 
- This function is activated using the keyword \telkey{VARIABLE TIME STEPS} (Default value NO) and the maximum Courant number value can be specified using the keyword \telkey{DESIRED COURANT NUMBER} (default value: 1).
+This function is activated using the keyword \telkey{VARIABLE TIME-STEP} (Default value = NO)
+and the maximum Courant number value can be specified using the keyword
+\telkey{DESIRED COURANT NUMBER} (default value = 1).
 
- It should be stressed that when a variable time step is used, sampling from the results file and control listing is no longer regular in time, as it depends directly on the time step value.
+It should be stressed that when a variable time step is used,
+sampling from the results file and control listing is no longer regular in time,
+as it depends directly on the time step value.
 
 
 \section{ Tidal flats}
@@ -395,7 +407,11 @@ To model tidal flats, the main keywords involved are:
 
 \item  [\nonumber] 2 : The tidal flat areas are removed from the computation. Exposed elements still form part of the mesh but any contributions they make to the computations are cancelled by a so-called "masking" table. The data structure and the computations are thus formally the same to within the value of the masking coefficient. However, in this case, mass-conservation may be slightly altered,
 
-\item [\nonumber] 3 : Processing is done in the same way as in the first case, but a porosity term is added to half-dry elements. Consequently, the quantity of water is changed and is no longer equal to the depth integral over the entire domain but to the depth integral multiplied by the porosity. The user can modify the porosity value determined by the processing in the CORPOR subroutine.
+\item [\nonumber] 3 : Processing is done in the same way as in the first case,
+but a porosity term is added to half-dry elements.
+Consequently, the quantity of water is changed and is no longer equal to the depth integral
+over the entire domain but to the depth integral multiplied by the porosity.
+The user can modify the porosity value determined by the processing in the \telfile{USER\_CORPOR} subroutine.
 \end{enumerate}
 
 

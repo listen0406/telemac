@@ -1,5 +1,4 @@
-
-\chapter{  INPUTS AND OUTPUTS}
+\chapter{Inputs and outputs}
 \label{ch:inp:outp}
 
 \section{Preliminary remarks}
@@ -21,13 +20,16 @@
 
 \item  The reference file, which contains the ``reference'' results and is used in the frame of a validation procedure,
 
-\item  The liquid boundary file, containing information about the prescribed values at the open boundaries (elevation, flowrate {\dots}),
+\item  The liquid boundaries file, containing information about the prescribed values
+at the open boundaries (elevation, flowrate\dots),
 
 \item  The FORTRAN file, containing the specific programming,
 
-\item  The friction data file, which contains information about the configuration of the bottom friction when this configuration is complex,
+\item  The friction data file, which contains information about the configuration of the bottom friction
+when this configuration is complex,
 
-\item  The stage-discharge curves file, which gives information on the open boundaries where the characteristics are prescribed according to specific elevation/flowrate laws,
+\item  The stage-discharge curves file, which contains information on the liquid boundaries
+where the characteristics are prescribed according to specific elevation/flowrate laws,
 
 \item  The sources file, containing information about the sources,
 
@@ -51,11 +53,11 @@
 
 \item  The drogues file, which contains the parameters for drogues creation and release. See section \ref{sec:drog:displ}
 
-\item  The zones file which contains the description of friction zones, or any other zone
+\item  The zones file which contains the description of friction zones, or any other zone.
 
-\item  The water quality steering file which contains the parameters used by the newly added water quality module of \telemac{2D}. This feature is completely independent of the water quality handled by DELWAQ. See Chapter \ref{ch:wat:qual}
+%\item  The water quality steering file which contains the parameters used by the newly added water quality module of \telemac{2D}. This feature is completely independent of the water quality handled by DELWAQ. See Chapter \ref{ch:wat:qual}
 
-\item  Water quality dictionary which contains all the key-words dedicated exclusively to the water quality module.
+%\item  Water quality dictionary which contains all the key-words dedicated exclusively to the water quality module.
 \end{enumerate}
 
 
@@ -65,7 +67,12 @@
 \begin{enumerate}
 \item  The results file, containing the graphical results,
 
-\item  The listing printout, which is the ``log file'' of the computation. If necessary, the user can get additional information in this file by activating the integer keyword \telkey{DEBUGGER} in the steering file. \telkey{DEBUGGER} = 1 will show the sequence of calls to subroutines in the main program telemac2d.f. This is useful in case of crash, to locate the guilty subroutine,
+\item  The listing printout, which is the ``log file'' of the computation.
+If necessary, the user can get additional information in this file by activating
+the integer keyword \telkey{DEBUGGER} (default value = 0) in the \telkey{STEERING FILE}.
+\telkey{DEBUGGER} = 1 will show the sequence of calls to subroutines in the main program
+\telfile{TELEMAC2D}.
+This is useful in case of crash, to locate the guilty subroutine,
 
 \item  The sections output file, which contains the results of the ``control sections'' computation.
 \end{enumerate}
@@ -73,13 +80,13 @@
  In addition, the user can manage additional files:
 
 \begin{enumerate}
-\item  2 binary data files,
+\item  2 binary data files (input),
 
-\item  2 formatted data files,
+\item  2 formatted data files (input),
 
-\item  1 binary results file,
+\item  1 binary results file (output),
 
-\item  1 formatted results file.
+\item  1 formatted results file (output).
 \end{enumerate}
 
  Some of these files are used by \telemac{2D} for specific applications.
@@ -87,13 +94,53 @@
  Some others files are also required when coupling \telemac{2D} with the water quality software DELWAQ. These files are described in appendix 4.
 
 
-\subsection{ Binary file format}
+\subsection{Binary files format}
+\label{subs:binfile}
 
- The binary files managed inside the TELEMAC system can have various formats. The most commonly used format is the Serafin format (also called Selafin), the TELEMAC system internal standard format (described in appendix 3). This Serafin format can be configured in order to store real data as single or double precision. The other possible format is the MED format which is compatible with the SALOME platform developed by EDF and CEA. The full description of the MED format is available on the SALOME website http://www.salome-platform.org.
+The binary files managed inside the TELEMAC system can have various formats.
+The most commonly used format is the SERAFIN format (also known as SELAFIN),
+the TELEMAC system internal standard format (described in appendix 3).
+This SERAFIN format can be configured in order to store real data
+as single or double precision.
+The other available format is the MED format which is compatible with
+the SALOME platform jointly developed by EDF and CEA.
+The full description of the MED format is available on the SALOME website
+http://www.salome-platform.org.
 
- Depending on the selected format, the binary file can be read by different tools. FUDAA-PREPRO and BLUEKENUE can read also double precision.
+Depending on the specified format, the binary file can be read by different tools.
+FUDAA-PREPRO and BLUEKENUE can read also double precision.
 
- The selection of the appropriate format is made using the corresponding key-word. For example, the keyword \telkey{GEOMETRY FILE FORMAT }manages the format of the geometry file. Each keyword can take 3 different values (8 characters string): `SERAFIN ' means the single precision Serafin format and is the default (and recommended) value (do not forget the space at the end), `SERAFIND' is the double precision Serafin format which can be used for more accurate ``computation continued'' or more accurate validation, and `MED     ' means the MED hdf5 format.
+The selection of the appropriate format is done using the corresponding keyword.
+For example, the keyword \telkey{GEOMETRY FILE FORMAT} manages the format
+of the geometry file.
+Each keyword can take 3 different values (8 characters string): 'SERAFIN ' means
+the single precision SERAFIN format and is the default (and recommended)
+value (do not forget the space at the end),
+'SERAFIND' is the double precision SERAFIN format which can be used
+for more accurate ''computation continued'' or more accurate validation,
+and `MED     ' means the MED HDF5 format.
+
+The keywords involved are:
+
+\begin{itemize}
+\item \telkey{BINARY ATMOSPHERIC DATA FILE FORMAT},
+
+\item \telkey{BINARY DATA FILE 1 FORMAT},
+
+\item \telkey{BINARY DATA FILE 2 FORMAT},
+
+\item \telkey{BINARY RESULTS FILE FORMAT},
+
+\item \telkey{GEOMETRY FILE FORMAT},
+
+\item \telkey{PREVIOUS COMPUTATION FILE FORMAT},
+
+\item \telkey{REFERENCE FILE FORMAT},
+
+\item \telkey{RESULTS FILE FORMAT},
+
+\item \telkey{TIDAL MODEL FILE FORMAT}.
+\end{itemize}
 
 
 \section{The files}
@@ -218,13 +265,14 @@ or again
  The name of this file is given with the keyword: \telkey{FORTRAN FILE}.
 
 
-\subsection{ The liquid boundaries file}
+\subsection{The liquid boundaries file}
 
- This text file enables the user to specify values for time-dependent boundary conditions (tracer flow rate, depth, velocity, and tracers' concentration).
+This text file enables the user to specify values for time-dependent boundary conditions
+(flow rate, depth, velocity, and tracers' concentration).
 
- See section \ref{subs:val:funct:bf} for a complete description of this file.
+See section \ref{subs:val:funct:bf} for a complete description of this file.
 
- The file name is specified with the keyword: \telkey{LIQUID BOUNDARIES FILE}.
+The file name is specified with the keyword \telkey{LIQUID BOUNDARIES FILE}.
 
 
 \subsection{  The source file}
@@ -236,24 +284,30 @@ or again
  The file name is specified with the keyword: \telkey{SOURCES FILE}.
 
 
-\subsection{ The friction data file}
+\subsection{The friction data file}
 
- This text file enables the user to configure the bottom friction (used law and associated friction coefficient) in the domain. These information car vary from one zone to another.
+This text file enables the user to configure the bottom friction
+(used law and associated friction coefficient) in the domain.
+These information can vary from one zone to another.
 
- The file name is specified with the keyword: \telkey{FRICTION DATA FILE} but is used only if the logical keyword \telkey{FRICTION DATA} is activated.
+The file name is specified with the keyword: \telkey{FRICTION DATA FILE}
+but is used only if the logical keyword \telkey{FRICTION DATA} is activated (default = NO).
 
- By default, the number of friction domains is limited to 10 but can be modified using the keyword \telkey{MAXIMIM NUMBER OF FRICTION DOMAINS}.
+By default, the number of friction domains is limited to 10
+but can be modified using the keyword \telkey{MAXIMIM NUMBER OF FRICTION DOMAINS}.
 
- See Appendix \ref{tel2d:app5} for a complete description of this file.
+See Appendix \ref{tel2d:app5} for a complete description of this file.
 
 
-\subsection{ The stage-discharge or elevation-discharge curves file}
+\subsection{The stage-discharge or elevation-discharge curves file}
 
- This text file enables the user to configure the evolution of the prescribed value on specific open boundaries. This file is used when the prescribed elevation is determined by a elevation/discharge elevation law. The descriptions of the appropriate laws are given through this file.
+This text file enables the user to configure the evolution of the prescribed value
+on specific open boundaries.
+This file is used when the prescribed elevation is determined by a elevation/discharge law.
+The descriptions of the appropriate laws are given through this file.
+See section \ref{subs:stage:dis:curve} for a complete description of this file.
 
- See section \ref{subs:stage:dis:curve} for a complete description of this file.
-
- The file name is specified with the keyword: \telkey{STAGE-DISCHARGE CURVES FILE}.
+The file name is specified with the keyword: \telkey{STAGE-DISCHARGE CURVES FILE}.
 
 
 \subsection{ The sections input file}
@@ -282,9 +336,15 @@ or again
 
 \subsection{ The reference file}
 
- When a calculation is being validated, this file contains the reference result. At the end of the calculation, the result of the simulation is compared to the last time step stored in this file. The result of the comparison is given in the control printout in the form of a maximum difference in depth, the two velocity components and other variables such as k, $\epsilon$ and tracers.
+During the validation step of a calculation, this file contains the reference
+result.
+At the end of the calculation, the result of the simulation is compared to the
+last time step stored in this file. The result of the comparison is given in
+the control printout in the form of a maximum difference in depth, the two velocity components and other variables such as $k$, $\epsilon$ and tracers.
 
- The name of this file is given with the keyword: \telkey{REFERENCE FILE} and its format is specified by \telkey{REFERENCE FILE FORMAT.}
+The name of this file is given by the keyword: \telkey{REFERENCE FILE} and its
+format is specified by the keyword: \telkey{REFERENCE FILE FORMAT} (default
+value: 'SERAFIN '), see subsection \ref{subs:binfile}.
 
 
 \subsection{ The results file}
@@ -295,11 +355,14 @@ or again
 
  \telkey{NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS}: this is used to determine at what time step information is first to be stored, so as to avoid having excessively large files, especially when a period of stabilization precedes a transient simulation.
 
- \telkey{GRAPHIC PRINTOUT PERIOD}: fixes the period for outputs so as to avoid having an excessively large file. In addition, whatever the output period indicated by the user, the last time step is systematically saved.
+\telkey{GRAPHIC PRINTOUT PERIOD}: fixes the period for outputs so as to avoid having an excessively large file.
+Default value is 1 (writing at every time step).
+In addition, whatever the output period indicated by the user,
+the last time step is systematically saved.
 
  \telkey{VARIABLES FOR GRAPHIC PRINTOUTS}: this is used to specify the list of variables to be stored in the results file. Each variable is identified by a symbol (capital letter of the alphabet or mnemonic of no more than 8 characters); these are listed in the description of this keyword in the Reference Manual.
 
- \telkey{OUTPUT OF INITIAL CONDITIONS} : this is used to specify whether the initial conditions for the calculation (time step 0) should be written in the results file. The default value for this keyword is YES.
+% \telkey{OUTPUT OF INITIAL CONDITIONS} : this is used to specify whether the initial conditions for the calculation (time step 0) should be written in the results file. The default value for this keyword is YES.
 
  The name of this file is given with the keyword: \telkey{RESULTS FILE} and its format is given with \telkey{RESULTS FILE FORMAT}.
 
@@ -308,70 +371,143 @@ can also be written with the coordinates in longitude-latitude
 by setting the keyword \telkey{RESULT FILE IN LONGITUDE-LATITUDE}
 at YES (default value).
 
-\subsection{ The listing printout}
+\subsection{The listing printout}
 
- This is a formatted file created by \telemac{2D} during the computation. It contains an account of the running of \telemac{2D}. Its contents vary in accordance with the values of the following keywords:
+This is a formatted file created by \telemac{2D} during the computation.
+It contains the report of a \telemac{2D} running.
+Its contents vary according to the values of the following keywords:
 
- \telkey{NUMBER OF FIRST TIME STEP FOR LISTING PRINTOUTS}: this is used to indicate at what time step to begin editing information, so as to avoid having excessively large files, in particular when a stabilisation period precedes a transient simulation.
+\begin{itemize}
 
- \telkey{LISTING PRINTOUT PERIOD }: this fixes the period between time step editions. The value is given in numbers of time steps. For example, the following sequence:
+\item \telkey{NUMBER OF FIRST TIME STEP FOR LISTING PRINTOUTS}:
+this is used to indicate at what time step to begin printing information,
+so as to avoid having excessively large files,
+in particular when a stabilisation period precedes a transient simulation.
+The default value is 0 (writing of the listing printouts at the
+beginning of the simulation),
 
-    \telkey{TIME STEP = 30}.
+\item \telkey{LISTING PRINTOUT PERIOD}:
+this sets the period between two time step printings.
+The value is given in numbers of time steps.
+By default, it is equal to 1, i.e. every time step.
+For instance, the following sequence:
 
-    \telkey{LISTING PRINTOUT PERIOD = 2}
+\begin{lstlisting}[language=TelemacCas]
+\telkey{TIME STEP = 30}.
+\telkey{LISTING PRINTOUT PERIOD = 2}
+\end{lstlisting}
 
- will produce a listing printout every minute of simulation. Moreover, irrespective of the period indicated by the user, the last time step is systematically printed.
+Prints the output listing every minute of simulation.
+Moreover, irrespective of the period indicated by the user,
+the last time step is systematically printed,
 
- \telkey{LISTING PRINTOUT}: this cancels the listing printout if the value is NO (the listing printout then only contains the program heading and normal end indication). However, this is not advisable in any circumstances.
+\item \telkey{LISTING PRINTOUT}:
+this cancels the listing printout if the value is NO
+(the listing printout then only contains the program heading and normal end indication).
+However, this is not advisable in any circumstances.
 
- \telkey{VARIABLES TO BE PRINTED }: this is used to specify the list of variables for which all values will be printed at each mesh point. This is a debugging option offered by \telemac{2D} that should be handled with caution so as to avoid creating an excessively large listing printout.
+\item \telkey{VARIABLES TO BE PRINTED }:
+this is used to specify the list of variables for which all values
+will be printed at each mesh point.
+This is a debugging option offered by \telemac{2D} that should be handled
+with caution so as to avoid creating an excessively large listing printout,
 
- \telkey{MASS-BALANCE}: if this is required, the user will have information on the mass fluxes (or rather volumes) in the domain at each printed time step.
+\item \telkey{MASS-BALANCE}:
+if this is required, the user will get information on the mass fluxes
+(or rather volumes) in the domain at each printed time step.
+This is not done by default,
 
- \telkey{INFORMATION ABOUT SOLVER}: if this is required, at each printed time step the user will have the number of iterations necessary to achieve the accuracy required during solving of the discretized equations, or by default that reached at the end of the maximum number of iterations authorized.
+\item \telkey{INFORMATION ABOUT SOLVER}:
+if this is required, at each printed time step, the user will have the number
+of iterations necessary to achieve the accuracy required during
+solving of the discretized equations, or by default that reached at the end
+of the maximum number of iterations authorized,
 
- \telkey{INFORMATION ABOUT K-EPSILON MODEL}: if this is required, at each printed time step the user will have the number of iterations necessary to achieve the accuracy required during computation of the diffusion and source terms of the k-Epsilon transport equations, or by default that reached at the end of the maximum number of iterations authorized.
+\item \telkey{INFORMATION ABOUT K-EPSILON MODEL}:
+if this is required, at each printed time step, the user will have
+the number of iterations necessary to achieve the accuracy required
+during computation of the diffusion and source terms of the $k$-$\epsilon$
+transport equations,
+or by default that reached at the end of the maximum number of iterations authorized.
 
- The name of this file is managed directly by the \telemac{2D} start-up procedure. In general, it has the name of the steering file and number of the process that ran the calculation, associated with the suffix .sortie.
+The name of this file is directly managed by the \telemac{2D} start-up procedure.
+In general, it has the name of the steering file and number of the processors
+that ran the calculation, associated with the suffix .sortie.
+
+\end{itemize}
+
+\subsection{The auxiliary files}
+
+Other files may be used by \telemac{2D}.
+Using these files will most often require an implementation in FORTRAN.
+Details on their logical units in FORTRAN are given below.
+
+\subparagraph{Auxiliary files}
+
+Other files may be used by \telemac{2D}:
+\begin{itemize}
+\item One or two binary data files, specified by the keywords \telkey{BINARY DATA FILE 1}
+and \telkey{BINARY DATA FILE 2}.
+These files can be used to provide data to the program, with the user
+of course managing reading within the FORTRAN program using
+the \telfile{GET\_FREE\_ID} subroutine,
+the \telfile{T2DBI1} logic unit for binary data file 1 and the \telfile{T2DBI2}
+logic unit for binary data file 2.
+%(logical units gotten with 24 and 25).
+
+\item One or two formatted data files, specified by the keywords \telkey{FORMATTED DATA FILE 1}
+and \telkey{FORMATTED DATA FILE 2}.
+These files can be used to provide data to the program, with the user
+of course managing reading within the FORTRAN program using
+the \telfile{GET\_FREE\_ID} subroutine,
+the \telfile{T2DFO1} logic unit for formatted data file 1 and the \telfile{T2DFO2}
+logic unit for formatted data file 2.
+%(logical units 26 and 27).
+
+\item A binary results file specified by the keyword \telkey{BINARY RESULTS FILE}.
+This file can be used to store additional results (for example the trajectories
+followed by floats when these are required).
+Write operations on the file are managed by the user in the FORTRAN program
+using the \telfile{GET\_FREE\_ID} subroutine and
+the \telfile{T2DRBI} logic unit.
+%(logical unit 28).
+
+\item A formatted results file specified by the keyword \telkey{FORMATTED RESULTS FILE}.
+This file can be used to store additional results
+(for example results that can be used by a 1D simulation code when two models are linked).
+Write operations on the file are managed by the user in the FORTRAN program
+using the \telfile{GET\_FREE\_ID} subroutine and
+the \telfile{T2DRFO} logic unit.
+%(logical unit 29).
+\end{itemize}
+
+Read and write operations on these files must be managed completely by the user.
+That management can be done from any point accessible to the user.
+For example, using a file to provide the initial conditions will mean managing it
+with the \telfile{CONDIN} subroutine or the subroutines called by it
+(e.g.: \telfile{USER\_CONDIN\_H}).
+Similarly, using a file to introduce boundary conditions can be done
+in the \telfile{USER\_BORD} subroutine.
+
+\telemac{2D} can also use other files when using harmonic constants databases.
+These files are described in detail in Section \ref{subs:tidal:harm:datab}.
 
 
-\subsection{ The ancillary files}
+%\subparagraph{ Logical units}
 
- Other files may be used by \telemac{2D}. Using these files will most often require an implementation in Fortran. Details on their logical units in Fortran are given below.
+% Logical units have been parameterized because they may change in case of code coupling (for example two coupled programs may require the logical unit 1 and this would generate a conflict). All files have a number which is parameterized and constant :
 
+%\begin{enumerate}
+%\item  BINARY DATA FILE 1: T2DBI1 = 24
+%\item  BINARY DATA FILE 2: T2DBI2 = 25
+%\item  FORMATTED DATA FILE: T2DFO1 = 26
+%\item  FORMATTED DATA FILE: T2DFO2 = 27
+%\item  FORMATTED RESULT FILE: T2DRFO = 29
+%\end{enumerate}
 
-\subparagraph{ Ancillary files}
-
- One or two binary data files, specified by the keywords \telkey{BINARY DATA FILE 1 } and  \telkey{BINARY DATA FILE 2 }. These files can be used to provide data to the program, with the user of course managing reading within the FORTRAN program (logical units 24 and 25).
-
- One or two formatted data files, specified by the keywords \telkey{FORMATTED DATA FILE 1} and \telkey{FORMATTED DATA FILE 2}.  These files can be used to provide data to the program, with the user of course managing reading within the FORTRAN program (logical units 26 and 27).
-
- A binary results file specified by the keyword \telkey{BINARY RESULTS FILE}. This file can be used to store additional results (for example the trajectories followed by floats when these are required). Write operations on the file are managed by the user in the FORTRAN program (logical unit 28).
-
- A formatted results file specified by the keyword \telkey{FORMATTED RESULTS FILE}. This file can be used to store additional results (for example results that can be used by a 1D simulation code when two models are linked). Write operations on the file are managed by the user in the FORTRAN program (logical unit 29).
-
- Read and write operations on these files must be managed completely by the user. Management can be done from any point accessible to the user. For example, using a file to provide the initial conditions will mean managing it with the CONDIN subroutine. Similarly, using a file to introduce boundary conditions can be done in the BORD subroutine.
-
- \telemac{2D} can also use other files when using harmonic constants databases. These files are described in detail in Section \ref{subs:tidal:harm:datab}.
-
-
-\subparagraph{ Logical units}
-
- Logical units have been parameterized because they may change in case of code coupling (for example two coupled programs may require the logical unit 1 and this would generate a conflict). All files have a number which is parameterized and constant :
-
-\begin{enumerate}
-\item  BINARY DATA FILE 1: T2DBI1 = 24
-
-\item  BINARY DATA FILE 2: T2DBI2 = 25
-
-\item  FORMATTED DATA FILE: T2DFO1 = 26
-
-\item  FORMATTED DATA FILE: T2DFO2 = 27
-
-\item  FORMATTED RESULT FILE: T2DRFO = 29
-\end{enumerate}
-
- All the logical units are stored in a structure called T2D\_FILES. The logical unit of BINARY DATA FILE 1, for instance, will be T2D\_FILES(T2DBI1)\%LU.
+All the logical units are stored in a structure called \telfile{T2D\_FILES}.
+The logical unit of \telkey{BINARY DATA FILE 1}, for instance,
+will be \telfile{T2D\_FILES(T2DBI1)\%LU}.
 
 \begin{WarningBlock}{Note:}
  In some subroutines, it will be necessary to add
@@ -395,10 +531,18 @@ at YES (default value).
 
 \item  Or in the form of a cluster of points with elevations that have no relation with the mesh nodes, during the \telemac{2D} computation. \telemac{2D} then makes the interpolation directly with the same algorithm as STBTEL. The file name is provided by the keyword \telkey{BOTTOM TOPOGRAPHY FILE}. In contrast to STBTEL, \telemac{2D} only manages one bottom topography file. This file consists of three columns X, Y, Z.
 
-\item  Or using the CORFON subroutine (see section \ref{sec:mod:bott:topo}). This is usually used for schematic test cases.
+\item  Or using the \telfile{USER\_CORFON} subroutine (see section \ref{sec:mod:bott:topo}).
+This is usually done for schematic test cases.
 \end{enumerate}
 
- In all cases, \telemac{2D} offers the possibility of smoothing the bottom topography in order to obtain a more regular geometry. The smoothing algorithm can be iterated several times depending on the degree of smoothing required. The keyword \telkey{BOTTOM SMOOTHINGS} then defines the number of iterations carried out in the CORFON subroutine. The default value of this keyword is 0 (see also programming of the CORFON subroutine in section 14.1). This smoothing preserves volumes.
+In all cases, \telemac{2D} offers the possibility of smoothing the bottom topography
+in order to obtain a more regular geometry.
+The smoothing algorithm can be iterated several times depending on the degree of smoothing required.
+The keyword \telkey{BOTTOM SMOOTHINGS} then defines the number of iterations carried out
+in the \telfile{CORFON} subroutine.
+The default value of this keyword is 0 (see also programming of the \telfile{CORFON} subroutine
+in section \ref{sec:mod:bott:topo}).
+This smoothing preserves volumes.
 
 
 \subparagraph{ Dykes modelling}
