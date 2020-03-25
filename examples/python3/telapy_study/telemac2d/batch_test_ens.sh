@@ -3,7 +3,6 @@
 #SBATCH -N 13
 #SBATCH --ntasks-per-node 24
 #SBATCH -p prod
-#SBATCH --mem=16gb                    # Job memory request
 #SBATCH --time=02:00:00               # Time limit hrs:min:sec
 #SBATCH -o ens100.out
 
