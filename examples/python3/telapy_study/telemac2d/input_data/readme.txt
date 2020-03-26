@@ -8,6 +8,8 @@ The input files are the following :
   type of each boundary, here "t2d_garonne.cli"
 - the previous computation file, which can give the initial state of the
   computation. This is an optional file. Here "r2d_garonne_reprise_zonal.slf"
-- The FORTRAN file, containing the specific programming, here "Princi.f"
- 
+
+The user defined procedure in "Princi.f" has been kept for backward compatibility
+but it is now superseeded by the Qramp tuning procedure in the "Garonne.py"
+python file. 
 

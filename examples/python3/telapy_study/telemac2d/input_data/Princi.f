@@ -370,7 +370,8 @@
 ! pas de temps  = 5 s, donc rampe jusqu'a
 ! iteration 17280
                 IF(LT.LE.17280)THEN
-                   QIMP=((Q(IFRLIQ)-1500.D0)/17280.D0)*DBLE(LT)+1500.D0
+                   QIMP=((Q(IFRLIQ)-1500.D0)/17280.D0)*DBLE(LT-1)
+     &                  +1500.D0
                 ELSE
                    QIMP=Q(IFRLIQ)
                 END IF
