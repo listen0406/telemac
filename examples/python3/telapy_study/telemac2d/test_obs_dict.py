@@ -105,21 +105,21 @@ b.summary('Merged Z back in')
 del b
 
 b = a.select('H', 898.)
-b.summary('Selected only H at 900',True,True)
+b.summary('Selected only H at 898',True,True)
 b.merge_from(filesel)
-b.summary('Merged H at 1800 in from selected file')
+b.summary('Merged H at 1202 in from selected file')
 del b
 
 b = a.select('H', 898.)
 c = EnsObs.load(filesel)
 b.update(c)
-b.summary('Updated H at 1800 in from selected file')
+b.summary('Updated H at 1202 in from selected file')
 del b
 del c
 
 b = a.select('H', 898.)
 b.merge_from(os.path.join(datadir, file1),'Z', 1199.)
-b.summary('Merged Z at 1800 in from full file')
+b.summary('Merged Z at 1199 in from full file')
 del b
 del a
 
@@ -168,10 +168,8 @@ a = EnsObs.load(os.path.join(datadir, file1))
 print('Variables in {}:'.format(file1), a.vars)
 for v in a.var_list():
     print('Times for var {}'.format(v), a.times_list(v))
-if a.mapper_name() is not None:
-    print('Mapper in {}: {}'.format(file1, a.mapper_name()))
-if a.mapper_config() is not None:
-    print('Mapper config in {}:'.format(file1), a.mapper_config())
+if a.mapper_descr() is not None:
+    print('Mapper in {}: {}'.format(file1, a.mapper_descr()))
 if a.members_list() is not None:
     print('Members in {}:'.format(file1), a.members)
     print('Perturbation for member 1:',a.get_perturbation(1))

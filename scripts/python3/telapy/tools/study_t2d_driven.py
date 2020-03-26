@@ -49,17 +49,19 @@ class Telemac2DStudy(object):
         :param str    log_lvl       log_level
 
         Settings dict entries:
-        - 'cas file' : full path of the telemac2d steering file
-                       [default 'T2DCAS' in current directory]
-        - 'mpi procs': number of processors for each telemac instance
-                       [default the number of physical cores of a computing node]
-        - 'res file' : name of the members selafin result file (only the basename is relevant)
-                       [default 't2d_study.slf']
-        - 'user file': full path of the user fortran file
-                       [default 'Princi.f' in current directory]
-        - 'user lib' : full path of the dyn. library containing the compiled fotran file
-                       If not present it will be created, if needed it will be updated
-                       [default 'libuser_fortran.so' in current directory]
+        - 'cas file'       : full path of the telemac2d steering file
+                             [default 'T2DCAS' in current directory]
+        - 'mpi procs'      : number of processors for each telemac instance
+                             [default the number of physical cores of a computing node]
+        - 'res file'       : name of the members selafin result file (only the basename is relevant)
+                             [default 't2d_study.slf']
+        - 'user procedure' : python procedure applied to a t2d instance before every timestep
+                             [default None = no user action]
+        - 'user file'      : full path of the user fortran file
+                             [default None = no user fortran file]
+        - 'user lib'       : full path of the dyn. library containing the compiled fotran file
+                             If not present it will be created, if needed it will be updated
+                             [default 'libuser_fortran.so' in current directory]
         - 'workdir prefix' : prefix for the working space of each member.
                              Actual working space name is completed by the member rank.
                              [default 'study_wkdir' giving study_wkdir_000 study_wkdir_001 etc]
@@ -81,7 +83,8 @@ class Telemac2DStudy(object):
         self.t2d_casf = 'T2DCAS'
         self.t2d_proc = 0
         self.t2d_resf = 't2d_study.slf'
-        self.t2d_user = 'Princi.f'
+        self.t2d_tune = None
+        self.t2d_user = None
         self.t2d_libu = 'libuser_fortran.so'
         self.t2d_wdir = 'study_wkdir'
         # Make sure all the processes get the settings
@@ -97,14 +100,22 @@ class Telemac2DStudy(object):
             self.t2d_proc = settings_dict['mpi procs']
         if 'res file' in settings_dict:
             self.t2d_resf = os.path.basename(settings_dict['res file'])
+        if 'user procedure' in settings_dict:
+            self.t2d_tune = settings_dict['user procedure']
+            if settings_dict['user procedure'] == 'None':
+                self.t2d_tune = None
         if 'user file' in settings_dict:
             self.t2d_user = settings_dict['user file']
-        self.t2d_user = os.path.realpath(self.t2d_user)
-        if not os.path.isfile(self.t2d_user):
-            self.t2d_user = None
+            if settings_dict['user file'] == 'None':
+                self.t2d_user = None
+        if self.t2d_user is not None:
+            self.t2d_user = os.path.realpath(self.t2d_user)
+            if not os.path.isfile(self.t2d_user):
+                self.t2d_user = None
         if 'user lib' in settings_dict:
             self.t2d_libu = settings_dict['user lib']
-        self.t2d_libu = os.path.realpath(self.t2d_libu)
+        if self.t2d_libu is not None:
+            self.t2d_libu = os.path.realpath(self.t2d_libu)
         if 'workdir prefix' in settings_dict:
             self.t2d_wdir = settings_dict['workdir prefix']
 
@@ -238,26 +249,27 @@ class Telemac2DStudy(object):
             if self.t2d_user is not None:
                 recompile = not os.path.isfile(self.t2d_libu)\
                             or os.path.getmtime(self.t2d_user) > os.path.getmtime(self.t2d_libu)
-            if recompile:
-                libdir = os.path.dirname(self.t2d_libu)
-                if not os.path.exists(libdir):
-                    os.makedirs(libdir)
-                self.logger.info(' Recompiling user lib from user file {}'.format(os.path.basename(self.t2d_user)))
-                t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user,
-                                comm=MPI.COMM_SELF, recompile=recompile, stdout=0)
-                t2d.finalize()
-                del t2d
-                newlib = sorted(glob.glob('libuser_fortran.*'),
-                                key=os.path.getmtime)[-1]
-                shutil.copy2(newlib, self.t2d_libu)
-            else:
-                self.logger.info(' Reusing provided user lib '.format(self.t2d_libu))
+                if recompile:
+                    libdir = os.path.dirname(self.t2d_libu)
+                    if not os.path.exists(libdir):
+                        os.makedirs(libdir)
+                    self.logger.info(' Recompiling user lib from user file {}'.format(os.path.basename(self.t2d_user)))
+                    t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user,
+                                    comm=MPI.COMM_SELF, recompile=recompile, stdout=0)
+                    t2d.finalize()
+                    del t2d
+                    newlib = sorted(glob.glob('libuser_fortran.*'),
+                                    key=os.path.getmtime)[-1]
+                    shutil.copy2(newlib, self.t2d_libu)
+                else:
+                    self.logger.info(' Reusing provided user lib '.format(self.t2d_libu))
         self.wcomm.Barrier()
-        cdll.LoadLibrary(self.t2d_libu)
+        if self.t2d_user is not None:
+            cdll.LoadLibrary(self.t2d_libu)
 
         # Preload the mesh triangulation on master only
         if self.t2d_mast:
-            geo_file = TelemacFile('T2DGEO')
+            geo_file = TelemacFile('T2DGEO', log_lvl = self.log_lvl)
             self.t2d_mtri = deepcopy(geo_file.tri)
             # self.t2d_trif = self.t2d_mtri.get_trifinder() # Will be needed for getH
             geo_file.close()
@@ -287,7 +299,7 @@ class Telemac2DStudy(object):
         Perform an ensemble run by splitting it on simultaneous instances
         :param dict  settings    settings dictionary
         :param list  ens_pert    list of perturbations. Its len defines the ensemble size
-        :param obj   pert_mapper mapper for applying the perturbations
+        :param func  pert_mapper mapper for applying the perturbations
         :param dict  fields      fields of interest at given times and settings for plots
         :param dict  obs         location of the observations
 
@@ -342,25 +354,31 @@ class Telemac2DStudy(object):
                 else:
                     self.out_fields['Properties'] = {'Run':'Ensemble'}
                 for v in self.in_fields:
-                    self.out_fields[v] = {}
+                    if v != 'Properties':
+                        self.out_fields[v] = {}
 
         # Observations
         self.has_obs = False
         if self.wmast:
             self.has_obs = obs is not None and len(obs)>0
             for v in obs:
-                for t in obs[v]:
-                    if 'val' in obs[v][t]:
-                        if not isinstance(obs[v][t]['val'], np.ndarray):
-                            obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
+                if v is not 'Properties':
+                    for t in obs[v]:
+                        if 'val' in obs[v][t]:
+                            if not isinstance(obs[v][t]['val'], np.ndarray):
+                                obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
         if self.has_obs:
             self.obs = self.wcomm.bcast(EnsObs(obs), root=0)
             if self.wmast:
                 if self.sgl_run:
-                    self.obs['Properties'] = {'Run':'Single'}
+                    prun = {'Run':'Single'}
                 else:
-                    self.obs['Properties'] = {'Run':'Ensemble'}
+                    prun = {'Run':'Ensemble'}
+                if 'Properties' in self.obs:
+                    self.obs['Properties'].update(prun)
+                else:
+                    self.obs['Properties'] = prun
 
         # Selafin output
         self.cust_slf = False
@@ -399,8 +417,7 @@ class Telemac2DStudy(object):
                                                                                       self.idx_ori+self.ens_size)],
                                                                     dtype=np.int32)
                 self.out_fields['Properties'].update({'Pert':np.array(ens_pert,dtype=np.float64),
-                                                      'Mapper':pert_mapper.name,
-                                                      'Map config':pert_mapper.config})
+                                                      'Mapper':pert_mapper(None,None,descr=True)})
 
 
             if self.wmast and self.has_obs:
@@ -408,8 +425,7 @@ class Telemac2DStudy(object):
                                                                                self.idx_ori+self.ens_size)],
                                                              dtype=np.int32)
                 self.obs['Properties'].update({'Pert':np.array(ens_pert,dtype=np.float64),
-                                               'Mapper':pert_mapper.name,
-                                               'Map config':pert_mapper.config})
+                                               'Mapper':pert_mapper(None,None,descr=True)})
 
 
         else:
@@ -506,7 +522,7 @@ class Telemac2DStudy(object):
         Perform a single run with application of an increment or pert
         :param dict settings    settings dictionary
         :param list ens_pert    list perturbations. Its len defines the size
-        :param obj  pert_mapper mapper for applying the perturbations
+        :param func pert_mapper mapper for applying the perturbations
         :param dict fields      fields of interest at given times and settings for plots
         :param dict obs         location of the observations
         """
@@ -555,7 +571,8 @@ class Telemac2DStudy(object):
                 self.out_fields = EnsFields()
                 self.out_fields['Properties'] = {'Run':'Unperturbed'}
                 for v in self.in_fields:
-                    self.out_fields[v] = {}
+                    if v != 'Properties':
+                        self.out_fields[v] = {}
         # Observations
         self.has_obs = False
         if self.wmast:
@@ -564,7 +581,10 @@ class Telemac2DStudy(object):
         if self.has_obs:
             self.obs = self.wcomm.bcast(EnsObs(obs), root=0)
             if self.wmast:
-                self.obs['Properties'] = {'Run':'Unperturbed'}
+                if 'Properties' in self.obs:
+                    self.obs['Properties'].update({'Run':'Unperturbed'})
+                else:
+                    self.obs['Properties'] = {'Run':'Unperturbed'}
 
         # Selafin output
         self.cust_slf = False
@@ -662,11 +682,11 @@ class Telemac2DStudy(object):
                              recompile=False, log_lvl = self.log_lvl, stdout=0)
         self.t2d.set_case()
         self.t2d.init_state_default()
-        # Apply the testcase perturbations
-        if self.pert_mapper is not None and pert is not None:
-            self.pert_mapper(self.t2d, pert)
-        self.t2d_comm.Barrier()
-        self.dt = self.t2d.get('MODEL.DT')
+        self.dt  = self.t2d.get('MODEL.DT')
+        self.at0 = self.t2d.get('MODEL.AT')
+        if self.t2d_tune is not None and self.log_lvl.upper() == 'DEBUG' and self.wmast:
+            print('DEBUG:Telemac2DStudy: User defined telemac procedure\n   {}'\
+                  .format(self.t2d_tune(None,descr=True)))
 
         # Selafin output settings
         if self.cust_slf:
@@ -691,6 +711,14 @@ class Telemac2DStudy(object):
         # Main integration loop
         ntstp = self.t2d.get('MODEL.NTIMESTEPS')
         for tstp in range(ntstp):
+            # Apply the testcase perturbations
+            if self.pert_mapper is not None and pert is not None:
+                self.pert_mapper(self.t2d, pert)
+            # Apply the user defined model tunings
+            if self.t2d_tune is not None:
+                self.t2d_tune(self.t2d)
+            # Compute one time step
+            self.t2d_comm.Barrier()
             if not (self.slf_as_fld or self.slf_end_only):
                 self.t2d.run_one_time_step()
                 curr_time = self.t2d.get('MODEL.AT')
@@ -701,7 +729,7 @@ class Telemac2DStudy(object):
                     # Write slf record
                     store = curr_time in self.slf_fld_tlist
                     for f in self.slf_fld_freq:
-                        store = store or curr_time%f == 0
+                        store = store or (curr_time-self.at0)%f == 0
                     if store:
                         self.slf_times.append(curr_time)
                         self.t2d.write_one_time_step()
@@ -730,11 +758,26 @@ class Telemac2DStudy(object):
         """
         Prepare the field dictionary to make it compliant with timestepping
         """
+        self.fld_tori = 0
+        if 'Properties' in self.in_fields:
+            if 'time origin' in self.in_fields['Properties']:
+                self.fld_tori = self.in_fields['Properties']['time origin']
+                if self.fld_tori is None:
+                    self.fld_tori = 0
+                elif isinstance(self.fld_tori, str):
+                    if self.fld_tori.lower() == 'absolute':
+                        self.fld_tori = 0
+                    else:
+                        self.fld_tori = self.at0
+            del self.in_fields['Properties']
+        for v in self.in_fields:
+            if 'timelist' in self.in_fields[v]:
+                self.in_fields[v]['timelist'] = [t+self.fld_tori for t in self.in_fields[v]['timelist']]
         for v in self.in_fields:
             if 'timelist' in self.in_fields[v]:
                 if 'timefreq' in self.in_fields[v]:
                     for t in self.in_fields[v]['timelist']:
-                        if t%self.in_fields[v]['timefreq'] == 0:
+                        if (t-self.at0)%self.in_fields[v]['timefreq'] == 0:
                             self.in_fields[v]['timelist'].remove(t)
                 self.in_fields[v]['tlistmod'] = [self.dt*round(t/self.dt) \
                                                  for t in self.in_fields[v]['timelist']]
@@ -773,7 +816,7 @@ class Telemac2DStudy(object):
             fld = self.in_fields[v]
             # Detect storage
             if 'timefreq' in fld:
-                curr_freq = curr_time%fld['timefreq'] == 0
+                curr_freq = (curr_time-self.at0)%fld['timefreq'] == 0
             else:
                 curr_freq = False
             store_v[v] = curr_time in fld['tlistmod'] or curr_freq\
@@ -857,14 +900,14 @@ class Telemac2DStudy(object):
             return
 
         if self.wmast:
-            geo_file = TelemacFile('T2DGEO')
+            geo_file = TelemacFile('T2DGEO', log_lvl = self.log_lvl)
             self.stat_file = {}
             for v in self.out_fields.var_list():
                 filename = os.path.join(self.t2d_resd,
                                         v+'_ens_stats_{:05d}_{:05d}.slf'.format(self.idx_ori, self.idx_ori+self.ens_size-1))
                 if os.path.isfile(filename):
                     os.remove(filename)
-                self.stat_file[v] = TelemacFile(filename, access = 'w')
+                self.stat_file[v] = TelemacFile(filename, access = 'w', log_lvl = self.log_lvl)
                 # Import file structure
                 self.stat_file[v].read(geo_file)
                 # New settings
@@ -897,7 +940,7 @@ class Telemac2DStudy(object):
         """
 
         if self.wmast and self.log_lvl == 'DEBUG':
-            print('INFO:Telemac2DStudy: Input observation locations')
+            print('DEBUG:Telemac2DStudy: Input observation locations')
             for v in self.obs.var_list():
                 print("'{}':".format(v))
                 for t in sorted(self.obs[v].keys()):
@@ -907,21 +950,34 @@ class Telemac2DStudy(object):
 
         # Next neighbour time interpolation : cluster the observations to the
         # closest model timestep and keep track of the original time
+        self.obs_tori = 0
+        if 'Properties' in self.obs:
+            if 'time origin' in self.obs['Properties']:
+                self.obs_tori = self.obs['Properties']['time origin']
+                if self.obs_tori is None:
+                    self.obs_tori = 0
+                elif isinstance(self.obs_tori, str):
+                    if self.obs_tori.lower() == 'absolute':
+                        self.obs_tori = 0
+                    else:
+                        self.obs_tori = self.at0
+
         self.tobs = {}
         for v in self.obs.var_list():
             self.tobs[v] = {}
-            for t in sorted(self.obs[v]):
-                nobs = self.obs[v][t]['pos']
+            for t_in in sorted(self.obs[v]):
+                t = t_in + self.obs_tori
+                nobs = self.obs[v][t_in]['pos']
                 trnd = self.dt*round(t/self.dt)
                 if trnd not in self.tobs[v]:
                     self.tobs[v][trnd] = {'pos':[], 'val':[], 'time':[]}
-                self.tobs[v][trnd]['pos'].extend(self.obs[v][t]['pos'])
-                if 'val' in self.obs[v][t]:
-                    self.tobs[v][trnd]['val'].extend(self.obs[v][t]['val'])
-                self.tobs[v][trnd]['time'].extend([t for p in nobs])
-                if 'Hx' not in self.obs[v][t]:
+                self.tobs[v][trnd]['pos'].extend(self.obs[v][t_in]['pos'])
+                if 'val' in self.obs[v][t_in]:
+                    self.tobs[v][trnd]['val'].extend(self.obs[v][t_in]['val'])
+                self.tobs[v][trnd]['time'].extend([t_in for p in nobs])
+                if 'Hx' not in self.obs[v][t_in]:
                     shape = [self.ens_size,len(nobs)] if not self.sgl_run else [len(nobs)]
-                    self.obs[v][t]['Hx'] = np.zeros(shape,dtype=np.float64)
+                    self.obs[v][t_in]['Hx'] = np.zeros(shape,dtype=np.float64)
 
         # Store the observations in a time based dictionary
         tset = []
@@ -940,7 +996,7 @@ class Telemac2DStudy(object):
                         del self.obs_srt[t][v]['val']
 
         if self.wmast and self.log_lvl == 'DEBUG':
-            print('INFO:Telemac2DStudy: Sorted observations locations')
+            print('DEBUG:Telemac2DStudy: Sorted observations locations')
             for t in sorted(self.obs_srt.keys()):
                 print("{:4.0f}:".format(t))
                 for v in sorted(self.obs_srt[t].keys()):
@@ -1031,7 +1087,7 @@ class Telemac2DStudy(object):
                                                                dtype = np.float64)
 
         if self.wmast and self.log_lvl == 'DEBUG':
-            print('INFO:Telemac2DStudy: Output observations')
+            print('DEBUG:Telemac2DStudy: Output observations')
             for v in self.obs.var_list():
                 print("'{}':".format(v))
                 for t in sorted(self.obs[v].keys()):

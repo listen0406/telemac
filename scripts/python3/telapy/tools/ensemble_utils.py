@@ -113,14 +113,6 @@ class EnsDict(dict):
         else:
             if 'Mapper' in dict['Properties']:
                 return False
-        if 'Map config' in self['Properties']:
-            if 'Map config' not in dict['Properties']:
-                return False
-            if self['Properties']['Map config'] != dict['Properties']['Map config']:
-                return False
-        else:
-            if 'Map config' in dict['Properties']:
-                return False
         if np.isin(dict['Properties']['Members'],
                    self['Properties']['Members'],
                            assume_unique=True).any():
@@ -145,14 +137,6 @@ class EnsDict(dict):
             if 'Mapper' not in dict['Properties']:
                 return False
             if self['Properties']['Mapper'] != dict['Properties']['Mapper']:
-                return False
-        else:
-            if 'Mapper' in dict['Properties']:
-                return False
-        if 'Map config' in self['Properties']:
-            if 'Map config' not in dict['Properties']:
-                return False
-            if self['Properties']['Map config'] != dict['Properties']['Map config']:
                 return False
         else:
             if 'Mapper' in dict['Properties']:
@@ -303,21 +287,12 @@ class EnsDict(dict):
         else:
             return None
 
-    def mapper_name(self):
+    def mapper_descr(self):
         """
         Accessor to the mapper name in an EnsDict
         """
         if 'Mapper' in self['Properties']:
             return self['Properties']['Mapper']
-        else:
-            return None
-
-    def mapper_config(self):
-        """
-        Accessor to the mapper config in an EnsDict
-        """
-        if 'Map config' in self['Properties']:
-            return self['Properties']['Map config']
         else:
             return None
 
@@ -344,9 +319,8 @@ class EnsDict(dict):
         print(kind+":", label)
         prop = self['Properties']
         print(' Run is {}'.format(prop['Run']))
-        if 'Mapper' in prop and 'Map config' in prop:
-            print( ' Perturbation mapper is {} with config'.format(prop['Mapper']),
-                   prop['Map config'])
+        if 'Mapper' in prop:
+            print( ' Perturbation mapper is',prop['Mapper'])
             if 'Pert' in prop and shapes and minmax:
                 print(" Perturbations:  shape {} Min {} Max {}".format(prop['Pert'].shape,
                                                                        np.amin(prop['Pert']),
@@ -376,7 +350,11 @@ class EnsDict(dict):
         else:
             print(' Times:')
             for v in self.var_list():
-                print("  '{}':".format(v),sorted(self[v].keys()))
+                tori = prop.get('time origin',None)
+                if tori:
+                    print("  '{}':".format(v),sorted(self[v].keys()),'time origin: {}'.format(tori))
+                else:
+                    print("  '{}':".format(v),sorted(self[v].keys()))
         if shapes or minmax:
             print(' Values:')
             for v in self.var_list():

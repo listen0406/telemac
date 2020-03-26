@@ -33,7 +33,7 @@ a.read(os.path.join(datadir, file2))
 a.summary('Re-read from bzip2 file', shapes=True, minmax=True)
 
 var = 'H'
-time = 1800
+time = 375000 + 1800
 # Select only a variable from another dict
 b = a.select(var)
 b.summary('Selected {} from existing dict'.format(var))
@@ -53,8 +53,8 @@ filesel = 'ens_fields_{}_{}_{:05d}_{:05d}.bz2'.format(var, int(time), ens_first,
 a.save(filesel, var, time)
 
 # Thin a dictionary in place
-a = a.select('H', 900.)
-a.summary('Thinned H at time 900 from existing dict')
+a = a.select('H', 375900.)
+a.summary('Thinned H at time 375900 from existing dict')
 del a
 
 # Import the selection dict straight from the file
@@ -71,7 +71,7 @@ ens_size = 3
 ens_first = 0
 file1 = 'ens_fields_{:05d}_{:05d}.pkl'.format(ens_first, ens_first+ens_size-1)
 a = EnsFields.load(os.path.join(datadir, file1))
-c = a.select(time = 1800)
+c = a.select(time = 376800)
 
 ens_first = 3
 file2 = 'ens_fields_{:05d}_{:05d}.bz2'.format(ens_first, ens_first+ens_size-1)
@@ -90,9 +90,9 @@ print('  file1 and itself can be merged',a.check_merge(a))
 print('  disjoint var selections can be merged',
       a.select('H').check_merge(a.select('Z')))
 print('  disjoint time selections can be merged',
-      a.select(time=900).check_merge(a.select(time=1800)))
+      a.select(time=375900).check_merge(a.select(time=376800)))
 print('  disjoint vartime selections can be merged',
-      a.select('H',time=900).check_merge(a.select('Z',time=1800)))
+      a.select('H',time=375900).check_merge(a.select('Z',time=376800)))
 print('')
 
 # MERGING
@@ -104,22 +104,22 @@ b.merge(a,'Z')
 b.summary('Merged Z back in')
 del b
 
-b = a.select('H', 900.)
-b.summary('Selected only H at 900')
+b = a.select('H', 375900.)
+b.summary('Selected only H at 375900')
 b.merge_from(filesel)
-b.summary('Merged H at 1800 in from selected file')
+b.summary('Merged H at 376800 in from selected file')
 del b
 
-b = a.select('H', 900.)
+b = a.select('H', 375900.)
 c = EnsFields.load(filesel)
 b.update(c)
-b.summary('Updated H at 1800 in from selected file')
+b.summary('Updated H at 376800 in from selected file')
 del b
 del c
 
-b = a.select('H', 900.)
-b.merge_from(os.path.join(datadir, file1),'Z', 1800.)
-b.summary('Merged Z at 1800 in from full file')
+b = a.select('H', 375900.)
+b.merge_from(os.path.join(datadir, file1),'Z', 376800.)
+b.summary('Merged Z at 376800 in from full file')
 del b
 del a
 
@@ -157,10 +157,10 @@ b.summary('After concatenating 0-2+6-8 with sorting')
 del a, b
 
 
-a = EnsFields.load(os.path.join(datadir, file1), time = 1800)
+a = EnsFields.load(os.path.join(datadir, file1), time = 376800)
 a.summary('Small file from selection')
 c.summary('Larger dict from '+file3)
-a.concatenate(c, time = 1800)
+a.concatenate(c, time = 376800)
 a.summary('after selective concatenations')
 
 # Information access
@@ -168,10 +168,8 @@ a = EnsFields.load(os.path.join(datadir, file1))
 print('Variables in {}:'.format(file1), a.var_list())
 for v in a.var_list():
     print('Times for var {}:'.format(v), a.times_list(v))
-if a.mapper_name() is not None:
-    print('Mapper in {}: {}'.format(file1, a.mapper_name()))
-if a.mapper_config() is not None:
-    print('Mapper config in {}:'.format(file1), a.mapper_config())
+if a.mapper_descr() is not None:
+    print('Mapper in {}: {}'.format(file1, a.mapper_descr()))
 if a.members_list() is not None:
     print('Members in {}:'.format(file1), a.members_list())
     print('Perturbation for member 1:',a.get_perturbation(1))
@@ -179,7 +177,7 @@ if a.members_list() is not None:
 # Example of plotting
 a = EnsFields.load(os.path.join(datadir, file1))
 v = 'H'
-t = 1800
+t = 376800
 p = 1
 ens_size = len(a['Properties']['Members'])
 field = a[v][t]['Ensemble'][p,:]
