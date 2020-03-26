@@ -758,12 +758,12 @@ class Telemac2DStudy(object):
         """
         Prepare the field dictionary to make it compliant with timestepping
         """
-        self.fld_tori = 0
+        self.fld_tori = self.at0
         if 'Properties' in self.in_fields:
             if 'time origin' in self.in_fields['Properties']:
                 self.fld_tori = self.in_fields['Properties']['time origin']
                 if self.fld_tori is None:
-                    self.fld_tori = 0
+                    self.fld_tori = self.at0
                 elif isinstance(self.fld_tori, str):
                     if self.fld_tori.lower() == 'absolute':
                         self.fld_tori = 0
@@ -950,12 +950,12 @@ class Telemac2DStudy(object):
 
         # Next neighbour time interpolation : cluster the observations to the
         # closest model timestep and keep track of the original time
-        self.obs_tori = 0
+        self.obs_tori = self.at0
         if 'Properties' in self.obs:
             if 'time origin' in self.obs['Properties']:
                 self.obs_tori = self.obs['Properties']['time origin']
                 if self.obs_tori is None:
-                    self.obs_tori = 0
+                    self.obs_tori = self.at0
                 elif isinstance(self.obs_tori, str):
                     if self.obs_tori.lower() == 'absolute':
                         self.obs_tori = 0
