@@ -1,6 +1,8 @@
 Release V8P1R1 (XX/XX/XXXX)
 ===========================
 
+Python3: fix in plot.py: syntax error
+
 Python3: fix PROCESSOR PARALLEL was not read anymore by runcode.py
 
 KHIONE: fix a wrong call of VECTOR in border_icover
