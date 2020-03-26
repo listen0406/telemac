@@ -22,6 +22,7 @@ class AbstractVnvStudy(ABC):
         """
         Init function
 
+        @param name (str) Name of the study
         @param case_dir (str) Path to the validation folder
         @param options (ArgumentParser) script options (from
         validate_telemac.py)
@@ -148,6 +149,7 @@ class AbstractVnvStudy(ABC):
         Running a case
 
         @param name (str) name of the vnv study
+        @param study (study) study to run
         """
         #TODO: Add a silent option to the run of a case (at least for the
         # listing of telemac)
@@ -355,7 +357,6 @@ class AbstractVnvStudy(ABC):
 
         @param res1 (TelemacFile) first telemac-mascaret file
         @param res2 (TelemacFile) second telemac-mascaret file
-        @param eps (list) List of epsilon for each (if seq_and_par is True eps
         @param record (int) Record to read data from
         @param var1 (str) Variable name of the first telemac-mascaret file
         @param var2 (str) Variable name of the second telemac-mascaret file

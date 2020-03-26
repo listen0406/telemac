@@ -44,7 +44,7 @@ class TelemacCas(object):
 
         @param file_name (string) Name of the steering file
         @param dico_file (string) Name of the dictionary to use
-        @param acces (string) r (read) or w (write)
+        @param access (string) r (read) or w (write)
         @param check_files (bool) If true checking that input files exist
         """
         self.file_name = file_name
@@ -218,11 +218,6 @@ class TelemacCas(object):
     def _convert_values(self):
         """
         Convert string value to its Python type and replace key by english key
-
-        @param keyword (string) Name of the dico keyword
-        @param value (string) Value given in the case file
-
-        @return Value in its proper type (int/float/boolean/string)
         """
 
 

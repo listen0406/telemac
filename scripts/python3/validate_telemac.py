@@ -133,7 +133,7 @@ def run_validation_python(cfg, options, report, xcpts):
     Run validation for vnv Python scripts
 
     @param cfg (Dict) Configuration information
-    @parma options (ArgumentParser) List of arguments
+    @param options (ArgumentParser) List of arguments
     @param report (Report) Time of actions
     @param xcpts () Error handler
     """
@@ -176,7 +176,7 @@ def clean_vnv_working_dir(py_file, full=False):
     Clean the working directory
 
     @param py_file (str) Path of the vnv_study file
-    @param full(boolean) If True just delete the entire folder
+    @param full (boolean) If True just delete the entire folder
     """
 
     vnv_study_dir, _ = path.splitext(py_file)
