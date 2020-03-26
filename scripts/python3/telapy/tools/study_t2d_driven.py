@@ -267,17 +267,9 @@ class Telemac2DStudy(object):
         if self.t2d_user is not None:
             cdll.LoadLibrary(self.t2d_libu)
 
-        # Preload the mesh triangulation on master only
-        if self.t2d_mast:
-            geo_file = TelemacFile('T2DGEO', log_lvl = self.log_lvl)
-            self.t2d_mtri = deepcopy(geo_file.tri)
-            # self.t2d_trif = self.t2d_mtri.get_trifinder() # Will be needed for getH
-            geo_file.close()
-            del geo_file
-        else: # Default empty assignments on non master processes
-            self.t2d_mtri = None
-            # self.t2d_trif = None # Will be needed for getH
-
+        # Prepare the mesh triangulation storage
+        self.t2d_mtri = None
+        
         # Exchange buffers for results recollection
         if self.t2d_mast:
             self.obs_gath = {}
@@ -688,6 +680,21 @@ class Telemac2DStudy(object):
             print('DEBUG:Telemac2DStudy: User defined telemac procedure\n   {}'\
                   .format(self.t2d_tune(None,descr=True)))
 
+        # Preload the mesh triangulation on master only
+        if self.t2d_mtri is None:
+            self.t2d._set_parallel_array()
+            _,_,_ = self.t2d.get_mesh()
+            v_l2g = np.vectorize(lambda i : self.t2d._knolg[i])
+            tri_list    = self.t2d_comm.gather(v_l2g(self.t2d.tri), root = 0)
+            self.mesh_x = self.t2d.mpi_get_array('MODEL.X')
+            self.mesh_y = self.t2d.mpi_get_array('MODEL.Y')
+            if self.t2d_mast:
+                self.mesh_tri = np.concatenate([ik for ik in tri_list], axis = 0)
+                self.t2d_mtri = mtri.Triangulation(self.mesh_x, self.mesh_y, self.mesh_tri)
+            else:
+                self.mesh_tri = None
+                self.t2d_mtri = -1
+           
         # Selafin output settings
         if self.cust_slf:
             if self.slf_as_fld:
@@ -849,6 +856,11 @@ class Telemac2DStudy(object):
         Collect all the extracted fields on the overall master
         and perfom some statistics
         """
+        if self.wmast and 'Mesh x' not in self.out_fields['Properties']:
+            self.out_fields['Properties']['Mesh x'] = self.mesh_x
+            self.out_fields['Properties']['Mesh y'] = self.mesh_y
+            self.out_fields['Properties']['Mesh tri'] = self.mesh_tri
+        
         if not self.sgl_run:
             if self.t2d_mast and not self.wmast:
                 ldict = len(self.fld_gath)
@@ -1038,6 +1050,11 @@ class Telemac2DStudy(object):
         Collect all the observed values on the overall master
         and update the observation input structure
         """
+        if self.wmast and 'Mesh x' not in self.obs['Properties']:
+            self.obs['Properties']['Mesh x'] = self.mesh_x
+            self.obs['Properties']['Mesh y'] = self.mesh_y
+            self.obs['Properties']['Mesh tri'] = self.mesh_tri
+        
         if not self.sgl_run:
             if self.t2d_mast and not self.wmast:
                 ldict = len(self.obs_gath)

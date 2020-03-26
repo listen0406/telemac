@@ -10,7 +10,7 @@ from copy import deepcopy
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from data_manip.extraction.telemac_file import TelemacFile
+import matplotlib.tri as mtri
 from postel.plot2d import *
 
 
@@ -181,10 +181,9 @@ t = 376800
 p = 1
 ens_size = len(a['Properties']['Members'])
 field = a[v][t]['Ensemble'][p,:]
-geo_file = TelemacFile(os.path.join(datadir,'t2d_garonne.geo'))
-t2d_mtri = deepcopy(geo_file.tri)
-geo_file.close()
-del geo_file
+t2d_mtri = mtri.Triangulation(a['Properties']['Mesh x'],
+                              a['Properties']['Mesh y'],
+                              a['Properties']['Mesh tri'])
 
 fig, ax = plt.subplots(1,1,figsize=(8,5.8),dpi=300)
 cmap_name='winter'
