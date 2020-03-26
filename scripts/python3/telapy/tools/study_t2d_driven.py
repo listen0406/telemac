@@ -269,7 +269,7 @@ class Telemac2DStudy(object):
 
         # Prepare the mesh triangulation storage
         self.t2d_mtri = None
-        
+
         # Exchange buffers for results recollection
         if self.t2d_mast:
             self.obs_gath = {}
@@ -314,18 +314,33 @@ class Telemac2DStudy(object):
                         [default False]
 
 
-        Fields dict entries: 
+        Fields dict entries:
         - Vars ('H' or 'Z') : one dictionary per variable
         - 'Properties' : an optional dictionary of settings
 
           Var in fields dict entries:
+          - 'timelist' : a list of specific time of interest for stored or plotted fields
+          - 'timefreq' : frequency of storage or plot of fields of interest
+          - 'final'    : boolean to store or plot the final state if it is not in the list
+          - 'png plots': settings for png plots. If the entry is missing plots are disabled.
+          - 'pdf plots': settings for pdf plots. If the entry is missing plots are disabled.
+
+            Plot setting entries:
+            - 'plot mesh' : (boolean) toggles the overlay of the mesh [Defaults are False]
+            - 'plot mean' : (boolean) toggle the plot of the mean of the ensemble
+            - 'plot std'  : (boolean) toggle the plot of the st. dev. of the ensemble
+            - 'vmin'      : (float)   fixed colorbar min (for animations)
+            - 'vmax'      : (float)   fixed colorbar max (for animations)
+            - 'vmin std'  : (float)   fixed colorbar min for std plots (for animations)
+            - 'vmax std'  : (float)   fixed colorbar max for std plots (for animations)
+
 
           Properties in fields dict entries:
           - 'time origin' : only applies to 'timelist'
                             can be 'absolute'   i.e. times are taken as they are
                                    'model'      i.e. times are relative to the beginning of
                                                      the simulation [the default]
-                                   int or float i.e. times are shifted of the given amount 
+                                   int or float i.e. times are shifted of the given amount
                                                      of seconds
 
         Obs dict entries:
@@ -343,7 +358,7 @@ class Telemac2DStudy(object):
           - 'time origin' : can be 'absolute'   i.e. times are taken as they are
                                    'model'      i.e. times are relative to the beginning of
                                                      the simulation [the default]
-                                   int or float i.e. times are shifted of the given amount 
+                                   int or float i.e. times are shifted of the given amount
                                                      of seconds
 
         """
@@ -723,7 +738,7 @@ class Telemac2DStudy(object):
             else:
                 self.mesh_tri = None
                 self.t2d_mtri = -1
-           
+
         # Selafin output settings
         if self.cust_slf:
             if self.slf_as_fld:
@@ -889,7 +904,7 @@ class Telemac2DStudy(object):
             self.out_fields['Properties']['Mesh x'] = self.mesh_x
             self.out_fields['Properties']['Mesh y'] = self.mesh_y
             self.out_fields['Properties']['Mesh tri'] = self.mesh_tri
-        
+
         if not self.sgl_run:
             if self.t2d_mast and not self.wmast:
                 ldict = len(self.fld_gath)
@@ -1083,7 +1098,7 @@ class Telemac2DStudy(object):
             self.obs['Properties']['Mesh x'] = self.mesh_x
             self.obs['Properties']['Mesh y'] = self.mesh_y
             self.obs['Properties']['Mesh tri'] = self.mesh_tri
-        
+
         if not self.sgl_run:
             if self.t2d_mast and not self.wmast:
                 ldict = len(self.obs_gath)
