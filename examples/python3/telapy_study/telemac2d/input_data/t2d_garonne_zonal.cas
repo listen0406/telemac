@@ -13,7 +13,7 @@ FICHIER DES RESULTATS               : sortie_gar.slf
 TITRE = 'CAS GARONNE'     
 /         
 SUITE DE CALCUL : OUI
-REMISE A ZERO DU TEMPS : OUI
+REMISE A ZERO DU TEMPS : NON
 FICHIER DU CALCUL PRECEDENT :
 '../../input_data/r2d_garonne_reprise_zonal.slf'
 /                          
