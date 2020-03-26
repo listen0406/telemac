@@ -29,8 +29,6 @@ def get_file_format(key, cas):
 
     @param key Name of the keyword
     @param cas Steering file structure
-    @param dico Dictionary structure
-    @param frgb Language used
     """
 
     i = 0
@@ -50,7 +48,7 @@ def get_dico(name):
     Returns path to the dictionary associated with the short_name (t2d,sis...)
     If HOMETEL is set the full path otherwise just the name
 
-    @parm name (str) Short name of the module
+    @param name (str) Short name of the module
 
     @returns (str) Path to the dictionary
     """
@@ -93,15 +91,16 @@ class ApiModule():
         """
         Constructor for apiModule
 
-        @param name Name of the code (t2d, sis, ...)
-        @param casFile Name of the steering file
-        @param user_fortran Name of the user Fortran
-        @param dicofile Path to the dictionary
-        @param lang Language for ouput (1: French, 2:English)
-        @param stdout Where to put the listing
-        @param comm MPI communicator
-        @param recompile If true recompiling the API
-        @param code For coupling
+        @param name (string) Name of the code (t2d, sis, ...)
+        @param casfile (string) Name of the steering file
+        @param user_fortran (string) Name of the user Fortran
+        @param dicofile (string) Path to the dictionary
+        @param lang (int) Language for ouput (1: French, 2:English)
+        @param stdout (int) Where to put the listing
+        @param comm (MPI.Comm) MPI communicator
+        @param recompile (boolean) If true recompiling the API
+        @param code (string) For coupling
+        @param log_lvl (string) Logger level
         """
 
         self.name = name
@@ -491,7 +490,7 @@ class ApiModule():
         """
         Run all the time steps
 
-        @retuns the number of computed time steps
+        @return the number of computed time steps
         """
 
         ntimesteps = self.get("MODEL.NTIMESTEPS")
@@ -590,7 +589,7 @@ class ApiModule():
         @param show Display the graph (Default True)
         @param visu2d 2d display (Default True)
 
-        @retuns the figure object
+        @return the figure object
         """
         #@todo replace using new plots
         import matplotlib.pyplot as plt
@@ -643,7 +642,7 @@ class ApiModule():
         """
         List the names and the meaning of available variables and parameters
 
-        @retuns two lists of strings (name and meaning)
+        @return two lists of strings (name and meaning)
         """
         vnames = self.variables.keys()
         vinfo = self.variables.values()
@@ -659,7 +658,7 @@ class ApiModule():
         @param j index on second dimension
         @param k index on third dimension
 
-        @retuns variable value
+        @return variable value
         """
         value = None
         vartype, _, ndim, _, _, _, _, _, self._error = \
@@ -725,7 +724,7 @@ class ApiModule():
         @param j (int) index on second dimension
         @param k (int) index on third dimension
 
-        @retuns variable value
+        @return variable value
         """
         vartype, readonly, ndim, _, _, _, _, _, self._error = \
             self.get_var_type(self.name.upper(), varname)
@@ -843,8 +842,9 @@ class ApiModule():
         """
         Retrieves all the values from a variable into a numpy array
 
-        @param varname Name of the variable
-        @param values Value for each index of the array
+        @param varname (string) Name of the variable
+        @param values (np.array) Value for each index of the array
+        @param block_index (int) Get block index in block variable
         """
         var_type, _, ndim, _, _, _, _, _, self._error = \
                 self.get_var_type(self.name.upper(), varname)
@@ -905,7 +905,7 @@ class ApiModule():
         @param poly List of tuple containing the x and y
                     on the points of the polygon
 
-        @retuns A numpy array containing all the values
+        @return A numpy array containing all the values
         """
         if self.coordx is None:
             _, _, _ = self.get_mesh()
@@ -954,12 +954,12 @@ class ApiModule():
         """
         Retrieves the values of the variable on the range given as argument
 
-        @param varname Name of the variable
-        @param irange Range for index i (first dimension)
-        @param jrange Range for index j (second dimension)
-        @param krange Range for index k (third dimension)
+        @param varname (str) Name of the variable
+        @param irange (int) Range for index i (first dimension)
+        @param jrange (int) Range for index j (second dimension)
+        @param krange (int) Range for index k (third dimension)
 
-        @retruns A numpy array containing the values
+        @return (np.array) A numpy array containing the values
         """
         _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
 
@@ -1090,7 +1090,7 @@ class ApiModule():
         """
         Get the error message from the Fortran sources of Telemac 2D
 
-        @retuns character string of the error message
+        @return character string of the error message
         """
         return self.api_handle_error.err_mess.tostring().strip()
 
@@ -1098,7 +1098,7 @@ class ApiModule():
         """
         Delete the Telemac 2D instance
 
-        @retuns error code
+        @return error code
         """
         self.logger.debug('%d: beginning run_finalize', self.rank)
         self._error = self.run_finalize(self.my_id)
@@ -1224,7 +1224,7 @@ class ApiModule():
 
         @param i (int) Local index
 
-        @retuns The global index associated
+        @return The global index associated
         """
         self._set_parallel_array()
 
@@ -1242,7 +1242,7 @@ class ApiModule():
 
         @param i (int) Global index
 
-        @retuns The local index if it is on the partition -1 otherwise
+        @return The local index if it is on the partition -1 otherwise
         """
         self._set_parallel_array()
 
@@ -1265,7 +1265,7 @@ class ApiModule():
         @param i (int) Global index on first dimension
         @param root (int) If given only root will have value
 
-        @retuns (double) variable value
+        @return (double) variable value
         """
 
         if not self.parallel_run:
@@ -1432,7 +1432,7 @@ class ApiModule():
         Set the global arary given as argument over all the processors
 
         @param varname (str) Name of the variable
-        @param value (np.array) Array of size npoin_global contain the values
+        @param values (np.array) Array of size npoin_global contain the values
         to set
         @param block_index (int) Get block index in block variable
         @param root (int) If given only root wil have the full array

@@ -111,6 +111,7 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
     @param colors (list) colors associated to boundary conditions
     (default plt.rcParams['axes.prop_cycle'].by_key()['color'])
     @param bnd_info (tuple) boundary conditions information (default None)
+    @param kwargs (dict) rest of optional arguments given to plot
     """
     x, y = tri.x, tri.y
     nbor, lihbor, liubor, livbor, _ = bnd_info
@@ -159,6 +160,7 @@ def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
     @param colors (list) colors associated to boundary conditions
     (default plt.rcParams['axes.prop_cycle'].by_key()['color'])
     @param liq_bnd_info (tuple) boundary conditions information (default None)
+    @param kwargs (dict) rest of optional arguments given to plot
     """
     x, y = tri.x, tri.y
     nbor, numliq = liq_bnd_info
@@ -223,6 +225,7 @@ def plot2d_image(axe, x_label='', y_label='',
     @param y_label (string) Name of the y_label (default '')
     @param image (array) image to plot (default: None)
     @param image_file (str) image file to plot (default: None)
+    @param kwargs (dict) rest of optional arguments given to imshow
     """
     assert image is not None or image_file is not None
 
@@ -256,7 +259,7 @@ def plot2d_scalar_map(fig, axe, mesh, data,\
     @param nv (integer) Number of sample for colorbar range
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -332,7 +335,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
     @param levels (np.array) levels used for contours (default None)
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -416,7 +419,7 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
     @param levels (np.array) levels used for contours (default None)
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -516,7 +519,7 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
     @param nv (integer) Number of sample for colorbar range (default 10)
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -629,7 +632,7 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
     @param nv (integer) Number of sample for colorbar range (default 10)
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -717,13 +720,13 @@ def custom_cbar(fig, img, cbar_ax,
     Adding custom cbar to a figure
 
     @param fig (matplotlib.figure) matplotlib figure structure
-    @param img (matplotlib object) matplotlib mappable object 
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param img (matplotlib object) matplotlib mappable object
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
     @param cbar_properties (dict) list additional properties of the colorbar
-    @param cbar_ticks (list) list of values where to show color bar ticks 
+    @param cbar_ticks (list) list of values where to show color bar ticks
     (will overwrite ticks contained in cbar_properties)
 
     @return colorbar (matplotlib.pyplot.colorbar)
