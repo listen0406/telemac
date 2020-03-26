@@ -121,10 +121,12 @@ def create_case_list_file(doc_dir, val_dir, cfg_val, cleanup):
     @brief Creates the CASELIST.tex which includes
           all the test cases tex file
 
-    @param doc_dir Path to directry containing the main LaTeX file
+    @param doc_dir Path to directory containing the main LaTeX file
+    @param val_dir Path to directory containing validation test cases
     @param cfg_val list of path for the examples
     @param cleanup If yes clean up the temporay files instead
                    of creating the CASELIST.Tex file
+
     @return the list of cases that where missing the .tex file
     """
     case_list_file = path.join(doc_dir, 'latex', 'CASELIST.tex')
@@ -162,14 +164,15 @@ def generate_ref_from_dict(exe_path, dictionary, latex_file, lng,
     @brief Generate the Latex file for the
             reference manual from the dictionary
 
-    @param exe_path Path to homere_damocles executable
-    @param dictionary Path to the dictionary to read
-    @param latex_file Name of the outpu latex file that will
+    @param exe_path (string) Path to homere_damocles executable
+    @param dictionary (string) Path to the dictionary to read
+    @param latex_file (string) Name of the outpu latex file that will
                          contain the reference manual
-    @param lng Language for the reference manual
+    @param lng (int) Language for the reference manual
                  1: French
                  2: English
-    @param verbose If True display command
+    @param cleanup (boolean) If True removing genrated files
+    @param verbose (boolean) If True display command
     """
     # Building input parameter file
     latex_dir = path.dirname(latex_file)
