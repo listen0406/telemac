@@ -1,6 +1,8 @@
 Release V8P1R1 (XX/XX/XXXX)
 ===========================
 
+Documentation: fix inconsistencies in user guides for TELEMAC-2D and TELEMAC-3D
+
 Python3: fix in plot.py: syntax error
 
 Python3: fix PROCESSOR PARALLEL was not read anymore by runcode.py
