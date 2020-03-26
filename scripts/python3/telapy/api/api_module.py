@@ -1356,6 +1356,10 @@ class ApiModule():
         """
         Return the number of global point
         """
+
+        if not self.parallel_run:
+            return self.get("MODEL.NPOIN")
+
         from mpi4py import MPI
         self._set_parallel_array()
 

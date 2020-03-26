@@ -632,7 +632,10 @@ class HermesFile():
         @param var_name Name for each variable
         @param var_unit Unit for each variable
         """
-        tmp_title = title.encode('utf-8') + b' '*(80-len(title))
+        if len(title) > 80:
+            tmp_title = title[:80].encode('utf-8')
+        else:
+            tmp_title = title.encode('utf-8') + b' '*(80-len(title))
         tmp_var_name = [b' ']*32*nvar
         for i, (var, unit) in enumerate(zip(var_name, var_unit)):
             for j, varj in enumerate(var):
