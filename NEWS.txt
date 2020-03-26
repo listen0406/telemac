@@ -1,4 +1,4 @@
-Release V8P1R1 (XX/XX/XXXX)
+Release V8P1R1 (26/03/2020)
 ===========================
 
 Documentation: fix inconsistencies in user guides for TELEMAC-2D and TELEMAC-3D
