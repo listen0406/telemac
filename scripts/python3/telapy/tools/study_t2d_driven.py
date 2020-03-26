@@ -44,9 +44,9 @@ class Telemac2DStudy(object):
         """
         Constructor of the class.
 
-        :param dict   settings_dict dictionary with case defining settings
-        :param mpi4py comm          overall communicator for the ensemble of resources
-        :param str    log_lvl       log_level
+        @param settings_dict (dict)   dictionary with case defining settings
+        @param comm          (mpi4py) overall communicator for the ensemble of resources
+        @param log_lvl       (str)    log_level
 
         Settings dict entries:
         - 'cas file'       : full path of the telemac2d steering file
@@ -289,11 +289,11 @@ class Telemac2DStudy(object):
                      obs=None):
         """
         Perform an ensemble run by splitting it on simultaneous instances
-        :param dict  settings    settings dictionary
-        :param list  ens_pert    list of perturbations. Its len defines the ensemble size
-        :param func  pert_mapper mapper for applying the perturbations
-        :param dict  fields      fields of interest at given times and settings for plots
-        :param dict  obs         location of the observations
+        @param settings    (dict) settings dictionary
+        @param ens_pert    (list) list of perturbations. Its len defines the ensemble size
+        @param pert_mapper (func) mapper for applying the perturbations
+        @param fields      (dict) fields of interest at given times and settings for plots
+        @param obs         (dict) location of the observations
 
         Settings dict entries:
         - 'results dir' : path of the results and plot directory
@@ -314,9 +314,38 @@ class Telemac2DStudy(object):
                         [default False]
 
 
-        Fields dict entries
+        Fields dict entries: 
+        - Vars ('H' or 'Z') : one dictionary per variable
+        - 'Properties' : an optional dictionary of settings
 
-        Obs dict entries
+          Var in fields dict entries:
+
+          Properties in fields dict entries:
+          - 'time origin' : only applies to 'timelist'
+                            can be 'absolute'   i.e. times are taken as they are
+                                   'model'      i.e. times are relative to the beginning of
+                                                     the simulation [the default]
+                                   int or float i.e. times are shifted of the given amount 
+                                                     of seconds
+
+        Obs dict entries:
+        - Vars ('H' or 'Z') : one dictionary per variable
+        - 'Properties' : an optional dictionary of settings
+
+          Var in obs dict entries:
+          - Times (int or float) : one dictionary per observation time
+
+            Time entry in obs.var:
+            - 'pos' : list of 2-tuples of spatial coordinates (x, y)
+            - 'val' : optional list of observation values at positions
+
+          Properties in obs dict entries:
+          - 'time origin' : can be 'absolute'   i.e. times are taken as they are
+                                   'model'      i.e. times are relative to the beginning of
+                                                     the simulation [the default]
+                                   int or float i.e. times are shifted of the given amount 
+                                                     of seconds
+
         """
         if self.wmast:
             if not isinstance(ens_pert, list):
@@ -512,11 +541,11 @@ class Telemac2DStudy(object):
                    obs=None):
         """
         Perform a single run with application of an increment or pert
-        :param dict settings    settings dictionary
-        :param list ens_pert    list perturbations. Its len defines the size
-        :param func pert_mapper mapper for applying the perturbations
-        :param dict fields      fields of interest at given times and settings for plots
-        :param dict obs         location of the observations
+        @param settings    (dict) settings dictionary
+        @param ens_pert    (list) list perturbations. Its len defines the size
+        @param pert_mapper (func) mapper for applying the perturbations
+        @param fields      (dict) fields of interest at given times and settings for plots
+        @param obs         (dict) location of the observations
         """
         if self.wmast:
             self.logger.info(' Single run')
@@ -534,9 +563,9 @@ class Telemac2DStudy(object):
                         obs=None):
         """
         Perform a single run without perturbations
-        :param dict settings settings dictionary
-        :param dict fields   fields of interest at given times and settings for plots
-        :param dict obs      location of the observations
+        @param settings (dict) settings dictionary
+        @param fields   (dict) fields of interest at given times and settings for plots
+        @param obs      (dict) location of the observations
         """
         if self.wmast:
             self.logger.info(' Single unperturbed run')
@@ -665,7 +694,7 @@ class Telemac2DStudy(object):
     def run_t2d(self, pert):
         """
         Driver of single telemac2d parallel applications
-        :param array pert current perturbation
+        @param pert (array) current perturbation
         """
 
         # TELEMAC SET UP
@@ -813,8 +842,8 @@ class Telemac2DStudy(object):
     def store_field(self, curr_time, final=False):
         """
         Store a field of interest at given times
-        :param float curr_time current simulation time
-        :param bool  final     extra call for final state
+        @param curr_time (float) current simulation time
+        @param final     (bool)  extra call for final state
         """
         store = False
         store_v = {}
@@ -1022,7 +1051,7 @@ class Telemac2DStudy(object):
         """
         Extract the observed fields value interpolated at the obs locations
         at a given time
-        :param float curr_time current simulation time
+        @param curr_time (float) current simulation time
         """
         if curr_time in self.obs_srt:
             slot = self.obs_srt[curr_time]
@@ -1126,11 +1155,11 @@ class Telemac2DStudy(object):
     def plot_field(self, v, field, curr_time, mean_plot=False, std_plot=False):
         """
         Plot the final state of the required variable in a pdf file
-        :param str   v         field identifier
-        :param array field     values of the field to be plotted
-        :param float curr_time time stamp (current simulation time)
-        :param bool  mean_plot switch for ensemble mean plots
-        :param bool  mean_std  switch for ensemble st dev plots
+        @param v         (str)   field identifier
+        @param field     (array) values of the field to be plotted
+        @param curr_time (float) time stamp (current simulation time)
+        @param mean_plot (bool)  switch for ensemble mean plots
+        @param std_plot  (bool)  switch for ensemble st dev plots
         """
         if self.t2d_mast:
             for fmt in ('pdf', 'png'):

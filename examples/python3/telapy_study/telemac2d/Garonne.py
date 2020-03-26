@@ -11,11 +11,10 @@ class Garonne():
     User defined procedures for a specific modelled case
     """
 
-    def __init__(self,
-                 **kwargs):
+    def __init__(self, **kwargs):
         """
         Constructor
-        :param dict kwargs dynamic keyworded arguments
+        @param kwargs (dict) dynamic keyworded arguments
         """
         # Transform all the keyword pairs into object attributes
         self.__dict__.update(kwargs)
@@ -38,8 +37,8 @@ class Garonne():
     def Qramp(self, t2d, descr=False):
         """
         Imposes a linearly increasing initial discharge
-        :param  Telemac2d t2d: instance of Telemac2
-        :param bool descr: if True returns a description string and returns
+        @param t2d (Telemac2d) instance of Telemac2
+        @param descr (boolean) if True returns a description string and returns
         """
         if descr:
             return "Garonne.Qramp linear discharge increase from {} in {} sec.".\
@@ -62,9 +61,10 @@ class Garonne():
         """
         Mapper of perturbations of Ks and Q for the Garonne basin
         without time dependency
-        :param Telemac2d t2d: instance of Telemac2
-        :param list x_val: inputs
-        :param bool descr: if True returns a description string and returns
+        @param t2d (Telemac2d) instance of Telemac2
+        @param x_val (list) inputs
+        @param descr (boolean) if True returns a description string and returns
+        @param validate (boolean) if True validate x_val and returns
         """
 
         if descr:
@@ -73,7 +73,7 @@ class Garonne():
         def validate_pert(self, pert):
             """
             Validate the contents of a sample perturbation vs the config list
-            :param pert list or array for a single perturbation
+            @param pert (list or array) for a single perturbation
             """
             pcount = 0
             for v in self.map_switch:

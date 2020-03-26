@@ -42,18 +42,7 @@ def main():
     ens_size = 6
     ens_pert = [] # Prepared empty on other processors (could be set to None)
     if study.master:
-        # On the fly generation
-        # import openturns as ot
-        # dists_ot = [ot.Uniform(13., 19.),
-        #             ot.Uniform(35., 55.),
-        #             ot.Uniform(28., 48.),
-        #             ot.Uniform(30., 50.),
-        #             ot.Normal(8490., 700.)]
-        # ot_pert = ot.LHSExperiment(ot.ComposedDistribution(dists_ot),
-        #                            ens_size, True, True).generate()
-        # ens_pert = np.array(ot_pert)
-        #
-        # Read in from precomputed base
+        # Read in perturbations from precomputed base
         db_file = os.path.join('input_data', 'x_train.npy')
         pert_db = np.load(os.path.realpath(db_file))
         if pert_db.shape[0] < ens_first+ens_size-1:

@@ -17,10 +17,10 @@ class EnsDict(dict):
     def save(self, pathfile='EnsDict.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the ensemble object dict in a pickle binary file
-        :param str  pathfile path of the binary file
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
-        :param bool compress toggle bzip2 compression
+        @param pathfile (str)  path of the binary file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param compress (bool) toggle bzip2 compression
         """
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         outd = self.select(var, time)
@@ -34,10 +34,10 @@ class EnsDict(dict):
     def read(self, pathfile='EnsDict.pkl', var=None, time=None, compress=False):
         """
         Fill an existing ensemble object dict with the contents of a pickle binary file
-        :param str  pathfile path of the binary file
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
-        :param bool compress toggle bzip2 compression
+        @param pathfile (str)  path of the binary file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param compress (bool) toggle bzip2 compression
         """
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         if compress:
@@ -57,10 +57,10 @@ class EnsDict(dict):
     def load(pathfile='EnsDict.pkl', var=None, time=None, compress=False):
         """
         Create an ensemble object dict from the contents of a pickle binary file
-        :param str  pathfile path of the binary file
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
-        :param bool compress toggle bzip2 compression
+        @param pathfile (str)  path of the binary file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param compress (bool) toggle bzip2 compression
         """
         ens_dict = EnsDict()
         ens_dict.read(pathfile, var, time, compress)
@@ -69,8 +69,8 @@ class EnsDict(dict):
     def select(self, var=None, time=None):
         """
         Select a variable and or a time stamp from an ensemble dict
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
+        @param var  (str) variable for selection
+        @param time (int) time stamp for selection (int or float)
         """
         if var is None and time is None:
             return self
@@ -101,7 +101,7 @@ class EnsDict(dict):
     def check_concat(self, dict):
         """
         Check if two dictionaries have the same layout so that they can be concatenated
-        :param EnsDict dict
+        @param dict (EnsDict) input dict
         """
         if self['Properties']['Run'] != 'Ensemble' or dict['Properties']['Run'] != 'Ensemble':
             return False
@@ -129,7 +129,7 @@ class EnsDict(dict):
     def check_merge(self, dict):
         """
         Check if two dictionaries have disjoint layouts so that they can be merged
-        :param EnsDict dict
+        @param dict (EnsDict)
         """
         if self['Properties']['Run'] != dict['Properties']['Run']:
             return False
@@ -160,9 +160,9 @@ class EnsDict(dict):
         Merge contents from another dict optionally selected by var and time
         into the current dict.
         Note: this action add entries for the same set of members
-        :param EnsDict input dict
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
+        @param dict (EnsDict) input dict
+        @param var  (str) variable for selection
+        @param time (int) time stamp for selection (int or float)
         """
         dict = dict.select(var, time)
         if not self.check_merge(dict):
@@ -181,16 +181,16 @@ class EnsDict(dict):
     def update(self, dict):
         """
         Overload update with a full merge to avoid false manipulations
-        :param EnsDict input dict
+        @param dict (EnsDict) input dict
         """
         self.merge(dict)
 
     def merge_from(self, pathfile='EnsDict.pkl', var=None, time=None):
         """
         Merge directly from file
-        :param path pathfile input file
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
+        @param pathfile (path) input file
+        @param var      (str) variable for selection
+        @param time     (int) time stamp for selection (int or float)
         """
         dict = EnsDict.load(pathfile, var, time)
         self.merge(dict)
@@ -200,10 +200,10 @@ class EnsDict(dict):
         Update the current dict contents with new members information
         from another dict optionally selected by var and time
         Note: this action add new members to the existing set of entries
-        :param EnsDict input dict
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
-        :param bool sort wheter the members should be sorted
+        @param dict (EnsDict) input dict
+        @param var  (str)     variable for selection
+        @param time (int)     time stamp for selection (int or float)
+        @param sort (bool)    wheter the members should be sorted
         """
         dict = dict.select(var, time)
         if not self.check_concat(dict):
@@ -247,10 +247,10 @@ class EnsDict(dict):
     def concatenate_from(self, pathfile='EnsDict.pkl', var=None, time=None, sort=False):
         """
         Concatenate directly from file
-        :param path pathfile input file
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
-        :param bool sort wheter the members should be sorted
+        @param pathfile (path) input file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param sort     (bool) wheter the members should be sorted
         """
         dict = EnsDict.load(pathfile, var, time)
         self.concatenate(dict)
@@ -271,7 +271,7 @@ class EnsDict(dict):
         """
         Accessor to an iterable list of time stamps for a given variable
         in an EnsDict
-        :param str var identifier of a variable
+        @param var (str) identifier of a variable
         """
         return sorted(self[var].keys())
 
@@ -311,10 +311,10 @@ class EnsDict(dict):
     def summary(self, label='', kind='Ensemble obj', shapes=False, minmax=False):
         """
         Print basic informations about and EnsDict
-        :param str  label identifier to be output
-        :param str  kind class identifier to be output
-        :param bool shapes whether to print sizing
-        :param bool minmax whether to print statistics on field values
+        @param label  (str)  identifier to be output
+        @param kind   (str)  class identifier to be output
+        @param shapes (bool) whether to print sizing
+        @param minmax (bool) whether to print statistics on field values
         """
         print(kind+":", label)
         prop = self['Properties']
@@ -390,10 +390,10 @@ class EnsFields(EnsDict):
     def save(self, pathfile='EnsFields.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the fields of interest dict in a pickle binary file
-        :param str  pathfile path of the binary file
-        :var   str  variable for selection
-        :time  float or int time stamp for selection
-        :param bool compress toggle bzip2 compression
+        @param pathfile (str)  path of the binary file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param compress (bool) toggle bzip2 compression
         """
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         EnsDict.save(self, pathfile, var, time, compress)
@@ -401,10 +401,10 @@ class EnsFields(EnsDict):
     def read(self, pathfile='EnsFields.pkl', var=None, time=None, compress=False):
         """
         Fill a fields of interest dict with the contents of a pickle binary file
-        :param str pathfile path of the binary file
-        :var   str  variable for selection
-        :time  float or int time stamp for selection
-        :param bool compress toggle bzip2 compression
+        @param pathfile (str)  path of the binary file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param compress (bool) toggle bzip2 compression
         """
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         EnsDict.read(self, pathfile, var, time, compress)
@@ -412,18 +412,18 @@ class EnsFields(EnsDict):
     def load(pathfile='EnsFields.pkl', var=None, time=None, compress=False):
         """
         Create a fields of interest dict from the contents of a pickle binary file
-        :param str pathfile path of the binary file
-        :var   str  variable for selection
-        :time  float or int time stamp for selection
-        :param bool compress toggle bzip2 compression
+        @param pathfile (str)  path of the binary file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param compress (bool) toggle bzip2 compression
         """
         return EnsFields(EnsDict.load(pathfile, var, time, compress))
 
     def select(self, var=None, time=None):
         """
         Select a variable and or a time stamp from a fields of interest dict
-        :var   str  variable for selection
-        :time  float or int time stamp for selection
+        @param var  (str) variable for selection
+        @param time (int) time stamp for selection (int or float)
         """
         return EnsFields(EnsDict.select(self, var, time))
 
@@ -432,25 +432,25 @@ class EnsFields(EnsDict):
         Merge contents from another dict optionally selected by var and time
         into the current dict.
         Note: this action add entries for the same set of members
-        :param EnsFields input dict
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
+        @param dict (EnsFields) input dict
+        @param var  (str) variable for selection
+        @param time (int) time stamp for selection (int or float)
         """
         EnsDict.merge(self, dict, var, time)
 
     def update(self, dict):
         """
         Overload update with a full merge to avoid false manipulations
-        :param EnsDict input dict
+        @param dict (EnsFields) input dict
         """
         EnsDict.merge(self, dict)
 
     def merge_from(self, pathfile='EnsFields.pkl', var=None, time=None):
         """
         Merge directly from file
-        :param path pathfile input file
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
+        @param pathfile (path) input file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
         """
         EnsDict.merge_from(self, pathfile, var, time)
 
@@ -459,26 +459,29 @@ class EnsFields(EnsDict):
         Update the current dict contents with new members information
         from another dict optionally selected by var and time
         Note: this action add new members to the existing set of entries
-        :param EnsFields input dict
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
-        :param bool sort wheter the members should be sorted
+        @param dict (EnsFields) input dict
+        @param var  (str)       variable for selection
+        @param time (int)       time stamp for selection (int or float)
+        @param sort (bool)      wheter the members should be sorted
         """
         EnsDict.concatenate(self, dict, var, time, sort)
 
     def concatenate_from(self, pathfile='EnsFields.pkl', var=None, time=None, sort=False):
         """
         Concatenate directly from file
-        :param path pathfile input file
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
-        :param bool sort wheter the members should be sorted
+        @param pathfile (path) input file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param sort     (bool) wheter the members should be sorted
         """
         EnsDict.concatenate_from(self, pathfile, var, time, sort)
 
     def summary(self, label='', shapes=False, minmax=False):
         """
         Print out a minimal information on the fields of interest values
+        @param label  (str)  identifier to be output
+        @param shapes (bool) whether to print sizing
+        @param minmax (bool) whether to print statistics on field values
         """
         EnsDict.summary(self, label, 'Ensemble fields', shapes, minmax)
 
@@ -490,8 +493,10 @@ class EnsObs(EnsDict):
     def save(self, pathfile='EnsObs.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the observations dict in a pickle binary file
-        :param str pathfile path of the binary file
-        :param bool compress toggle bzip2 compression
+        @param pathfile (str)  path of the binary file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param compress (bool) toggle bzip2 compression
         """
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         EnsDict.save(self, pathfile, var, time, compress)
@@ -499,8 +504,10 @@ class EnsObs(EnsDict):
     def read(self, pathfile='EnsObs.pkl', var=None, time=None, compress=False):
         """
         Fill an observations dict with the contents of a pickle binary file
-        :param str pathfile path of the binary file
-        :param bool compress toggle bzip2 compression
+        @param pathfile (str)  path of the binary file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param compress (bool) toggle bzip2 compression
         """
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         EnsDict.read(self, pathfile, var, time, compress)
@@ -508,16 +515,18 @@ class EnsObs(EnsDict):
     def load(pathfile='EnsObs.pkl', var=None, time=None, compress=False):
         """
         Create an observations dict from the contents of a pickle binary file
-        :param str pathfile path of the binary file
-        :param bool compress toggle bzip2 compression
+        @param pathfile (str)  path of the binary file
+        @param var      (str)  variable for selection
+        @param time     (int)  time stamp for selection (int or float)
+        @param compress (bool) toggle bzip2 compression
         """
         return EnsObs(EnsDict.load(pathfile, var, time, compress))
 
     def select(self, var=None, time=None):
         """
         Select a variable and or a time stamp from an observations dict
-        :var   str  variable for selection
-        :time  float or int time stamp for selection
+        @param var  (str) variable for selection
+        @param time (int) time stamp for selection (int or float)
         """
         return EnsObs(EnsDict.select(self, var, time))
 
@@ -526,25 +535,25 @@ class EnsObs(EnsDict):
         Merge contents from another dict optionally selected by var and time
         into the current dict.
         Note: this action add entries for the same set of members
-        :param EnsObs input dict
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
+        @param dict (EnsObs) input dict
+        @param var  (str) variable for selection
+        @param time (int) time stamp for selection (int or float)
         """
         EnsDict.merge(self, dict, var, time)
 
     def update(self, dict):
         """
         Overload update with a full merge to avoid false manipulations
-        :param EnsDict input dict
+        @param dict (EnsObs) input dict
         """
         EnsDict.merge(self, dict)
 
     def merge_from(self, pathfile='EnsObs.pkl', var=None, time=None):
         """
         Merge directly from file
-        :param path pathfile input file
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
+        @param pathfile (path) input file
+        @param var      (str) variable for selection
+        @param time     (int) time stamp for selection (int or float)
         """
         EnsDict.merge_from(self, pathfile, var, time)
 
@@ -553,25 +562,28 @@ class EnsObs(EnsDict):
         Update the current dict contents with new members information
         from another dict optionally selected by var and time
         Note: this action add new members to the existing set of entries
-        :param EnsObs input dict
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
-        :param bool sort wheter the members should be sorted
+        @param dict (EnsObs) input dict
+        @param var  (str)     variable for selection
+        @param time (int)     time stamp for selection (int or float)
+        @param sort (bool)    wheter the members should be sorted
         """
         EnsDict.concatenate(self, dict, var, time, sort)
 
     def concatenate_from(self, pathfile='EnsObs.pkl', var=None, time=None, sort=False):
         """
         Concatenate directly from file
-        :param path pathfile input file
-        :param str  var variable for selection
-        :param int  time  time stamp for selection (int or float)
-        :param bool sort wheter the members should be sorted
+        @param dict (EnsDict) input dict
+        @param var  (str)     variable for selection
+        @param time (int)     time stamp for selection (int or float)
+        @param sort (bool)    wheter the members should be sorted
         """
         EnsDict.concatenate_from(self, pathfile, var, time, sort)
 
     def summary(self, label='', shapes=False, minmax=False):
         """
         Print out a minimal information on the fields of interest values
+        @param label  (str)  identifier to be output
+        @param shapes (bool) whether to print sizing
+        @param minmax (bool) whether to print statistics on field values
         """
         EnsDict.summary(self, label, 'Ensemble observations', shapes, minmax)
