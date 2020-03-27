@@ -10,7 +10,8 @@ from configuration.cfg import Config
 from execution.get import get_mpi_cmd, get_hpc_cmd
 import re
 
-def run_shell_cmd(cmd,msg='',filename=''):
+
+def run_shell_cmd(cmd, msg='', filename=''):
     """
     execute the command cmd, trapping the possible errors
     standard output and error from cmd displayed in realtime
@@ -20,6 +21,7 @@ def run_shell_cmd(cmd,msg='',filename=''):
 
     p.wait()
     return p.returncode
+
 
 def shell_cmd(cmd):
     """
@@ -33,30 +35,31 @@ def shell_cmd(cmd):
     del stderr
     return stdout, process.returncode
 
+
 def mpirun_cmd():
     """
     returns the mpirun command to be launched in a shell
     """
-    CFGS = Config()
+    cfgs = Config()
     python_dir = os.path.dirname(os.path.realpath(__file__))
     root_dir = os.environ.get('HOMETEL')
     cfg_name = os.environ.get('USETELCFG')
     cfg_file = os.environ.get('SYSTELCFG')
     try:
-        CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
-        CFGS.compute_execution_info()
-        cfgmpi = CFGS.configs[CFGS.cfgname]['MPI']
-    except:
+        cfgs.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
+        cfgs.compute_execution_info()
+        cfgmpi = cfgs.configs[cfgs.cfgname]['MPI']
+    except Exception:
         cfgmpi = {}
-        
+
     if cfgmpi != {}:
         cmd = get_mpi_cmd(cfgmpi)
     else:
         try:
             shcmd = "ompi_info -V -parsable 2>/dev/null"
-            shout, _  = shell_cmd(shcmd)
+            shout, _ = shell_cmd(shcmd)
             openmpi_series = int(re.sub(r'^.*Open MPI v([0-9]+).*$', r'\1', str(shout)))
-        
+
             if openmpi_series == 1:
                 cmd = "mpirun -np <ncsize> <exename>"
             elif openmpi_series == 4:
@@ -78,29 +81,31 @@ def mpirun_cmd():
 
     return cmd
 
+
 def hpc_cmd():
     """
     returns the batch command and job skeleton
     """
-    CFGS = Config()
+    cfgs = Config()
     python_dir = os.path.dirname(os.path.realpath(__file__))
     root_dir = os.environ.get('HOMETEL')
     cfg_name = os.environ.get('USETELCFG')
     cfg_file = os.environ.get('SYSTELCFG')
     try:
-        CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
-        CFGS.compute_execution_info()
-        cfghpc = CFGS.configs[CFGS.cfgname]['HPC']
-    except:
+        cfgs.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
+        cfgs.compute_execution_info()
+        cfghpc = cfgs.configs[cfgs.cfgname]['HPC']
+    except Exception:
         cfghpc = {}
-        
+
     if cfghpc != {}:
-        cmd =  get_hpc_cmd(CFGS.configs[CFGS.cfgname]['HPC'])
-        jobfile = CFGS.configs[CFGS.cfgname]['HPC']['STDIN'][0]
-        stdin =  CFGS.configs[CFGS.cfgname]['HPC']['STDIN'][1]
+        cmd = get_hpc_cmd(cfgs.configs[cfgs.cfgname]['HPC'])
+        jobfile = cfgs.configs[cfgs.cfgname]['HPC']['STDIN'][0]
+        stdin = cfgs.configs[cfgs.cfgname]['HPC']['STDIN'][1]
     else:
         raise Exception("ERROR: hpc section not found in config file")
     return cmd, jobfile, stdin
+
 
 # Global error handler
 def global_except_hook(exctype, value, traceback):
@@ -110,9 +115,9 @@ def global_except_hook(exctype, value, traceback):
     import sys
     try:
         import mpi4py.MPI
-        sys.stderr.write("\n*****************************************************\n"+
+        sys.stderr.write("\n*****************************************************\n" +
                          "Uncaught exception was detected on rank {}. \n".format(
-            mpi4py.MPI.COMM_WORLD.Get_rank()))
+                             mpi4py.MPI.COMM_WORLD.Get_rank()))
         from traceback import print_exception
         print_exception(exctype, value, traceback)
         sys.stderr.flush()
@@ -126,4 +131,3 @@ def global_except_hook(exctype, value, traceback):
             sys.stderr.write("*****************************************************\n")
             sys.stderr.flush()
             raise e
-

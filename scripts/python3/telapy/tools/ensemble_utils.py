@@ -9,11 +9,13 @@ import pickle
 from copy import deepcopy
 import numpy as np
 
+
 class EnsDict(dict):
     """
     Overloading of dictionaries with save/read/merge functions for storing an
     ensemble of objects. Will be further specialized into fields and obs dicts.
     """
+
     def save(self, pathfile='EnsDict.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the ensemble object dict in a pickle binary file
@@ -26,10 +28,10 @@ class EnsDict(dict):
         outd = self.select(var, time)
         if compress:
             with bz2.BZ2File(pathfile, 'w') as sf:
-                pickle.dump(outd,sf)
+                pickle.dump(outd, sf)
         else:
             with open(pathfile, 'wb') as f:
-                pickle.dump(outd,f)
+                pickle.dump(outd, f)
 
     def read(self, pathfile='EnsDict.pkl', var=None, time=None, compress=False):
         """
@@ -45,7 +47,7 @@ class EnsDict(dict):
                 with bz2.BZ2File(pathfile, 'r') as sf:
                     d_in = pickle.load(sf)
                     self.__init__(d_in.select(var, time))
-            except:
+            except Exception:
                 with open(pathfile, 'rb') as f:
                     d_in = pickle.load(f)
                     self.__init__(d_in.select(var, time))
@@ -77,18 +79,18 @@ class EnsDict(dict):
 
         if var is not None:
             try:
-                outd = EnsDict({var:self[var],'Properties':self['Properties']})
-            except:
+                outd = EnsDict({var: self[var], 'Properties': self['Properties']})
+            except Exception:
                 raise ValueError(" Error var {} not in dictionary".format(var))
         if time is not None:
             if var is not None:
                 try:
-                    outd = EnsDict({var:{time:self[var][time]},
-                                    'Properties':self['Properties']})
-                except:
+                    outd = EnsDict({var: {time: self[var][time]},
+                                    'Properties': self['Properties']})
+                except Exception:
                     raise ValueError(" Error time {} not in dictionary".format(time))
             else:
-                outd = EnsDict({'Properties':self['Properties']})
+                outd = EnsDict({'Properties': self['Properties']})
                 for v in self.var_list():
                     if time in self[v]:
                         outd[v] = {}
@@ -115,7 +117,7 @@ class EnsDict(dict):
                 return False
         if np.isin(dict['Properties']['Members'],
                    self['Properties']['Members'],
-                           assume_unique=True).any():
+                   assume_unique=True).any():
             return False
         for v in self.var_list():
             if v not in dict.var_list():
@@ -219,28 +221,28 @@ class EnsDict(dict):
         d_out['Properties']['Pert'] = np.concatenate((d_out['Properties']['Pert'],
                                                       dict['Properties']['Pert']))
         if sort:
-            d_out['Properties']['Pert'] = d_out['Properties']['Pert'][perm,:]
+            d_out['Properties']['Pert'] = d_out['Properties']['Pert'][perm, :]
         for v in dict.var_list():
             for t in dict[v]:
                 if 'Ensemble' in d_out[v][t]:
                     d_out[v][t]['Ensemble'] = np.concatenate((d_out[v][t]['Ensemble'],
                                                               dict[v][t]['Ensemble']))
                     if sort:
-                        d_out[v][t]['Ensemble'] = d_out[v][t]['Ensemble'][perm,:]
+                        d_out[v][t]['Ensemble'] = d_out[v][t]['Ensemble'][perm, :]
                     d_out[v][t]['Ens mean'] = d_out[v][t]['Ensemble'].mean(0)
                     d_out[v][t]['Ens std'] = d_out[v][t]['Ensemble'].std(0)
                 if 'Hx' in d_out[v][t]:
                     d_out[v][t]['Hx'] = np.concatenate((d_out[v][t]['Hx'],
                                                         dict[v][t]['Hx']))
                     if sort:
-                        d_out[v][t]['Hx'] = d_out[v][t]['Hx'][perm,:]
+                        d_out[v][t]['Hx'] = d_out[v][t]['Hx'][perm, :]
                     d_out[v][t]['Hx mean'] = d_out[v][t]['Hx'].mean(0)
                     d_out[v][t]['Hx std'] = d_out[v][t]['Hx'].std(0)
                 if 'Misfit' in d_out[v][t]:
                     d_out[v][t]['Misfit'] = np.concatenate((d_out[v][t]['Misfit'],
                                                             dict[v][t]['Misfit']))
                     if sort:
-                        d_out[v][t]['Misfit'] = d_out[v][t]['Misfit'][perm,:]
+                        d_out[v][t]['Misfit'] = d_out[v][t]['Misfit'][perm, :]
 
         self.__init__(d_out)
 
@@ -258,6 +260,7 @@ class EnsDict(dict):
     @property
     def vars(self):
         return self.var_list()
+
     def var_list(self):
         """
         Accessor to an iterable list of variables in an EnsDict
@@ -267,7 +270,7 @@ class EnsDict(dict):
             vars.remove('Properties')
         return sorted(vars)
 
-    def times_list(self,var):
+    def times_list(self, var):
         """
         Accessor to an iterable list of time stamps for a given variable
         in an EnsDict
@@ -278,6 +281,7 @@ class EnsDict(dict):
     @property
     def members(self):
         return self.members_list()
+
     def members_list(self):
         """
         Accessor to an iterable list of members idenfitiers in an EnsDict
@@ -296,7 +300,7 @@ class EnsDict(dict):
         else:
             return None
 
-    def get_perturbation(self,p=None):
+    def get_perturbation(self, p=None):
         """
         Accessor to the mapper config in an EnsDict
         """
@@ -304,7 +308,7 @@ class EnsDict(dict):
             if p is None:
                 return self['Properties']['Pert']
             else:
-                return self['Properties']['Pert'][p,:]
+                return self['Properties']['Pert'][p, :]
         else:
             return None
 
@@ -316,11 +320,11 @@ class EnsDict(dict):
         @param shapes (bool) whether to print sizing
         @param minmax (bool) whether to print statistics on field values
         """
-        print(kind+":", label)
+        print(kind + ":", label)
         prop = self['Properties']
         print(' Run is {}'.format(prop['Run']))
         if 'Mapper' in prop:
-            print( ' Perturbation mapper is',prop['Mapper'])
+            print(' Perturbation mapper is', prop['Mapper'])
             if 'Pert' in prop and shapes and minmax:
                 print(" Perturbations:  shape {} Min {} Max {}".format(prop['Pert'].shape,
                                                                        np.amin(prop['Pert']),
@@ -337,24 +341,24 @@ class EnsDict(dict):
             memmin = np.amin(memb)
             memmax = np.amax(memb)
             if (memmax - memmin + 1) == lmem:
-                print (' {} members from {} to {}'.format(lmem, memmin, memmax))
+                print(' {} members from {} to {}'.format(lmem, memmin, memmax))
             else:
-                print(' Members:',memb)
+                print(' Members:', memb)
             if memmin == memb[0] and memmax == memb[-1]:
                 print(' Members are sorted')
             else:
                 print(' Members are not sorted')
-        print(' Variables:',self.var_list())
+        print(' Variables:', self.var_list())
         if len(self) == 1:
-            print(' Times:',sorted(next(iter(self.values())).keys()))
+            print(' Times:', sorted(next(iter(self.values())).keys()))
         else:
             print(' Times:')
             for v in self.var_list():
-                tori = prop.get('time origin',None)
+                tori = prop.get('time origin', None)
                 if tori:
-                    print("  '{}':".format(v),sorted(self[v].keys()),'time origin: {}'.format(tori))
+                    print("  '{}':".format(v), sorted(self[v].keys()), 'time origin: {}'.format(tori))
                 else:
-                    print("  '{}':".format(v),sorted(self[v].keys()))
+                    print("  '{}':".format(v), sorted(self[v].keys()))
         if shapes or minmax:
             print(' Values:')
             for v in self.var_list():
@@ -362,31 +366,33 @@ class EnsDict(dict):
                 for t in sorted(self[v].keys()):
                     print("   {:6.0f}:".format(t))
                     if 'pos' in self[v][t]:
-                        px = np.array([p[0] for p in self[v][t]['pos']],dtype=np.float32)
-                        py = np.array([p[1] for p in self[v][t]['pos']],dtype=np.float32)
-                        print("        Positions: inside E: {} W: {} S: {} N: {}".format(\
-                              np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
+                        px = np.array([p[0] for p in self[v][t]['pos']], dtype=np.float32)
+                        py = np.array([p[1] for p in self[v][t]['pos']], dtype=np.float32)
+                        print("        Positions: inside E: {} W: {} S: {} N: {}".format(
+                            np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
                     for f in self[v][t]:
                         if f == 'Members' or f == 'pos' or not isinstance(self[v][t][f],
                                                                           np.ndarray):
                             continue
                         if shapes and minmax:
-                            print("        {}:  shape {} Min {} Max {}".format(f,self[v][t][f].shape,
-                                                                                 np.amin(self[v][t][f]),
-                                                                                 np.amax(self[v][t][f])))
+                            print("        {}:  shape {} Min {} Max {}".format(f, self[v][t][f].shape,
+                                                                               np.amin(self[v][t][f]),
+                                                                               np.amax(self[v][t][f])))
                         elif shapes:
-                            print("        {}:  shape {}".format(f,self[v][t][f].shape))
+                            print("        {}:  shape {}".format(f, self[v][t][f].shape))
                         elif minmax:
                             print("        {}:  Min {} Max {}".format(f,
-                                                                        np.amin(self[v][t][f]),
-                                                                        np.amax(self[v][t][f])))
+                                                                      np.amin(self[v][t][f]),
+                                                                      np.amax(self[v][t][f])))
         print('')
+
 
 class EnsFields(EnsDict):
     """
     Overloading of dictionaries with save/read/merge functions for storing an
     ensemble of fields of interest
     """
+
     def save(self, pathfile='EnsFields.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the fields of interest dict in a pickle binary file
@@ -485,11 +491,13 @@ class EnsFields(EnsDict):
         """
         EnsDict.summary(self, label, 'Ensemble fields', shapes, minmax)
 
+
 class EnsObs(EnsDict):
     """
     Overloading of dictionaries with save/read/merge functions for storing an
     ensemble of observed values
     """
+
     def save(self, pathfile='EnsObs.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the observations dict in a pickle binary file
@@ -572,10 +580,10 @@ class EnsObs(EnsDict):
     def concatenate_from(self, pathfile='EnsObs.pkl', var=None, time=None, sort=False):
         """
         Concatenate directly from file
-        @param dict (EnsDict) input dict
-        @param var  (str)     variable for selection
-        @param time (int)     time stamp for selection (int or float)
-        @param sort (bool)    wheter the members should be sorted
+        @param pathfile (path)    input file path
+        @param var      (str)     variable for selection
+        @param time     (int)     time stamp for selection (int or float)
+        @param sort     (bool)    whether the members should be sorted
         """
         EnsDict.concatenate_from(self, pathfile, var, time, sort)
 

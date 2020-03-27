@@ -10,6 +10,6 @@ The input files are the following :
   computation. This is an optional file. Here "r2d_garonne_reprise_zonal.slf"
 
 The user defined procedure in "Princi.f" has been kept for backward compatibility
-but it is now superseeded by the Qramp tuning procedure in the "Garonne.py"
+but it is now superseeded by the q_ramp tuning procedure in the "Garonne.py"
 python file. 
 

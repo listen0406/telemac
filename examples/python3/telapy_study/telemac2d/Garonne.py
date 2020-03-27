@@ -6,7 +6,8 @@ import os
 import numpy as np
 from shapely.geometry import Point, Polygon
 
-class Garonne():
+
+class Garonne:
     """
     User defined procedures for a specific modelled case
     """
@@ -33,15 +34,14 @@ class Garonne():
             z_3 = [[x_3[i], y_3[i]] for i, _ in enumerate(x_3)]
             self.ks_zones = [Polygon(z_1), Polygon(z_2), Polygon(z_3)]
 
-
-    def Qramp(self, t2d, descr=False):
+    def q_ramp(self, t2d, descr=False):
         """
         Imposes a linearly increasing initial discharge
         @param t2d (Telemac2d) instance of Telemac2
         @param descr (boolean) if True returns a description string and returns
         """
         if descr:
-            return "Garonne.Qramp linear discharge increase from {} in {} sec.".\
+            return "Garonne.q_ramp linear discharge increase from {} in {} sec.". \
                 format(self.qramp_ini, self.qramp_len)
 
         lt = t2d.get('MODEL.LT')
@@ -52,12 +52,12 @@ class Garonne():
         if rt > self.qramp_len:
             return
         if rt < self.qramp_len:
-            qpre = self.qramp_ini+((self.qimp-self.qramp_ini)*rt/self.qramp_len)
+            qpre = self.qramp_ini + ((self.qimp - self.qramp_ini) * rt / self.qramp_len)
         elif rt == self.qramp_len:
             qpre = self.qimp
         t2d.set('MODEL.DEBIT', qpre, i=0)
 
-    def Static_Ks_Q(self, t2d, x_val, descr=False, validate=False):
+    def static_ks_q(self, t2d, x_val, descr=False, validate=False):
         """
         Mapper of perturbations of Ks and Q for the Garonne basin
         without time dependency
@@ -68,16 +68,17 @@ class Garonne():
         """
 
         if descr:
-            return "Garonne.Static_Ks_Q mapper with switches {}".format(str(self.map_switch))
+            return "Garonne.static_ks_q mapper with switches {}".format(str(self.map_switch))
 
         def validate_pert(self, pert):
             """
             Validate the contents of a sample perturbation vs the config list
+            @param self (mapper) reference to the outer fct in inner fct
             @param pert (list or array) for a single perturbation
             """
             pcount = 0
             for v in self.map_switch:
-                pcount += np.count_nonzero(np.array(self.map_switch[v],dtype=np.bool))
+                pcount += np.count_nonzero(np.array(self.map_switch[v], dtype=np.bool))
             return len(pert) == pcount
 
         if validate:
@@ -88,11 +89,11 @@ class Garonne():
 
         # Time coordinates for time dependent perturbations
         if t2d.get('MODEL.LT') == 0:
-            self.at0 = t2d.get('MODEL.AT') # Absolute time origin
-            self.dt  = t2d.get('MODEL.DT') # Time step duration
-        lt = t2d.get('MODEL.LT')           # Current time step
-        at = t2d.get('MODEL.AT')           # Current absolute time
-        rt = at - self.at0                 # Current relative time
+            self.at0 = t2d.get('MODEL.AT')  # Absolute time origin
+            self.dt = t2d.get('MODEL.DT')  # Time step duration
+        lt = t2d.get('MODEL.LT')  # Current time step
+        at = t2d.get('MODEL.AT')  # Current absolute time
+        rt = at - self.at0  # Current relative time
 
         # Time independent perturbations
         if lt == 0:
@@ -124,6 +125,7 @@ class Garonne():
             if self.map_switch['Q']:
                 val_q = x_val[i]
                 t2d.set("MODEL.DEBIT", val_q, i=0)
+
 
 ##############################################
 

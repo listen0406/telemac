@@ -3,10 +3,10 @@
 This script is used to run N simulations of Telemac2d code.
 """
 import os
-import sys
+from argparse import ArgumentParser, RawDescriptionHelpFormatter
+
 from telapy.tools.driven_utils import run_shell_cmd, mpirun_cmd, hpc_cmd
 from utils.files import put_file_content
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
 
 parser = ArgumentParser(
     formatter_class=RawDescriptionHelpFormatter,
@@ -44,24 +44,24 @@ parser.add_argument(
 opt = parser.parse_args()
 
 workdir = os.path.join(os.path.expandvars('$HOMETEL'),
-                      'examples','python3','telapy_study','telemac2d')
+                       'examples', 'python3', 'telapy_study', 'telemac2d')
 
 os.chdir(workdir)
 
 filename = os.path.join(os.path.expandvars('$HOMETEL'),
-                        'examples','python3','telapy_study','telemac2d',
+                        'examples', 'python3', 'telapy_study', 'telemac2d',
                         'test_ens.py')
 mpicmd = mpirun_cmd()
 
 try:
     from cpu_cores import CPUCoresCounter
+
     instance = CPUCoresCounter.factory()
     ncores = instance.get_physical_cores_count()
-except:
+except Exception:
     ncores = os.cpu_count()
 
-
-if not(opt.hpc_nodes):
+if not opt.hpc_nodes:
     if opt.nproc:
         nproc = opt.nproc
     else:
@@ -70,8 +70,8 @@ if not(opt.hpc_nodes):
     cmd = mpicmd.replace('<ncsize>', str(nproc))
     cmd = cmd.replace('<exename>', filename)
 
-    print('Running in ',os.getcwd())
-    print('Launching ',cmd)
+    print('Running in ', os.getcwd())
+    print('Launching ', cmd)
     return_code = run_shell_cmd(cmd)
     if return_code != 0:
         raise Exception("\nERROR IN PARALLEL RUN.\n"
@@ -79,13 +79,13 @@ if not(opt.hpc_nodes):
                         " PROGRAM STOP.\n".format(cmd))
 
 else:
-    if (opt.nproc):
+    if opt.nproc:
         print('ERROR: -N (--nodes) and -np (--nproc) cannot be both present')
         exit()
 
-    if not(opt.hpc_out):
-        opt.hpc_out = os.path.splitext(opt.hpc_job)[0]+'.out'
-        
+    if not opt.hpc_out:
+        opt.hpc_out = os.path.splitext(opt.hpc_job)[0] + '.out'
+
     cmds, jobfile, stdin = hpc_cmd()
 
     stdin = stdin.replace('\n ', '\n')
@@ -117,7 +117,7 @@ else:
         if '<sortiefile>' in li:
             stdls[pos] = li.replace('<sortiefile>', opt.hpc_out)
         if '<errname>' in li:
-            stdls[pos] = li.replace('<errname>', os.path.splitext(opt.hpc_out)[0]+'.err')
+            stdls[pos] = li.replace('<errname>', os.path.splitext(opt.hpc_out)[0] + '.err')
 
     stdls = [x for x in stdls if x != '']
     stdin = '\n'.join(stdls)
@@ -127,7 +127,7 @@ else:
     stdin = stdin.replace('<ncsize>', nproc)
 
     put_file_content(jobfile, stdin.split('\n'))
-    print('Running in ',os.getcwd())
+    print('Running in ', os.getcwd())
     for cmd in cmds.split(';'):
-        print('Launching ',cmd)
+        print('Launching ', cmd)
         run_shell_cmd(cmd)
