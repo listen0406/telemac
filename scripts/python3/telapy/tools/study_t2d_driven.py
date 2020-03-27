@@ -381,6 +381,7 @@ class Telemac2DStudy(object):
             self.has_fields = fields is not None and len(fields) > 0
         self.has_fields = self.wcomm.bcast(self.has_fields, root=0)
         if self.has_fields:
+            self.fld_t_init = False
             self.in_fields = self.wcomm.bcast(fields, root=0)
             if self.wmast:
                 self.out_fields = EnsFields()
@@ -404,6 +405,7 @@ class Telemac2DStudy(object):
                                 obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
         if self.has_obs:
+            self.obs_t_init = False
             self.obs = self.wcomm.bcast(EnsObs(obs), root=0)
             if self.wmast:
                 if self.sgl_run:
@@ -598,6 +600,7 @@ class Telemac2DStudy(object):
             self.has_fields = fields is not None and len(fields) > 0
         self.has_fields = self.wcomm.bcast(self.has_fields, root=0)
         if self.has_fields:
+            self.fld_t_init = False
             self.in_fields = self.wcomm.bcast(fields, root=0)
             self.in_fields = self.wcomm.bcast(fields, root=0)
             if self.wmast:
@@ -612,6 +615,7 @@ class Telemac2DStudy(object):
             self.has_obs = obs is not None and len(obs) > 0
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
         if self.has_obs:
+            self.obs_t_init = False
             self.obs = self.wcomm.bcast(EnsObs(obs), root=0)
             if self.wmast:
                 if 'Properties' in self.obs:
@@ -793,7 +797,7 @@ class Telemac2DStudy(object):
         # Final field treatment
         if self.has_fields:
             self.store_field(curr_time, final=True)
-        if (self.slf_as_fld or self.slf_end_only):
+        if self.slf_as_fld or self.slf_end_only:
             if curr_time not in self.slf_times:
                 self.t2d.write_one_time_step()
 
@@ -808,50 +812,54 @@ class Telemac2DStudy(object):
         """
         Prepare the field dictionary to make it compliant with timestepping
         """
-        self.fld_tori = self.at0
-        if 'Properties' in self.in_fields:
-            if 'time origin' in self.in_fields['Properties']:
-                self.fld_tori = self.in_fields['Properties']['time origin']
-                if self.fld_tori is None:
-                    self.fld_tori = self.at0
-                elif isinstance(self.fld_tori, str):
-                    if self.fld_tori.lower() == 'absolute':
-                        self.fld_tori = 0
-                    else:
+        # Prepare the time fields only once
+        if not self.fld_t_init:
+            self.fld_t_init = True
+            self.fld_tori = self.at0
+            if 'Properties' in self.in_fields:
+                if 'time origin' in self.in_fields['Properties']:
+                    self.fld_tori = self.in_fields['Properties']['time origin']
+                    if self.fld_tori is None:
                         self.fld_tori = self.at0
-            del self.in_fields['Properties']
-        for v in self.in_fields:
-            if 'timelist' in self.in_fields[v]:
-                self.in_fields[v]['timelist'] = [t + self.fld_tori for t in self.in_fields[v]['timelist']]
-        for v in self.in_fields:
-            if 'timelist' in self.in_fields[v]:
-                if 'timefreq' in self.in_fields[v]:
-                    for t in self.in_fields[v]['timelist']:
-                        if (t - self.at0) % self.in_fields[v]['timefreq'] == 0:
-                            self.in_fields[v]['timelist'].remove(t)
-                self.in_fields[v]['tlistmod'] = [self.dt * round(t / self.dt)
-                                                 for t in self.in_fields[v]['timelist']]
-            else:
-                self.in_fields[v]['tlistmod'] = []
-            if 'final' not in self.in_fields[v]:
-                self.in_fields[v]['final'] = False
+                    elif isinstance(self.fld_tori, str):
+                        if self.fld_tori.lower() == 'absolute':
+                            self.fld_tori = 0
+                        else:
+                            self.fld_tori = self.at0
+                del self.in_fields['Properties']
+            for v in self.in_fields:
+                if 'timelist' in self.in_fields[v]:
+                    self.in_fields[v]['timelist'] = [t + self.fld_tori
+                                                     for t in self.in_fields[v]['timelist']]
+            for v in self.in_fields:
+                if 'timelist' in self.in_fields[v]:
+                    if 'timefreq' in self.in_fields[v]:
+                        for t in self.in_fields[v]['timelist']:
+                            if (t - self.at0) % self.in_fields[v]['timefreq'] == 0:
+                                self.in_fields[v]['timelist'].remove(t)
+                    self.in_fields[v]['tlistmod'] = [self.dt * round(t / self.dt)
+                                                     for t in self.in_fields[v]['timelist']]
+                else:
+                    self.in_fields[v]['tlistmod'] = []
+                if 'final' not in self.in_fields[v]:
+                    self.in_fields[v]['final'] = False
+
+            # Prepare decision times for selafin output
+            self.slf_times = []
+            if self.slf_as_fld:
+                self.slf_fld_freq = []
+                self.slf_fld_tlist = []
+                for v in self.in_fields:
+                    if 'timefreq' in self.in_fields[v]:
+                        if self.in_fields[v]['timefreq'] not in self.slf_fld_freq:
+                            self.slf_fld_freq.append(self.in_fields[v]['timefreq'])
+                    for t in self.in_fields[v]['tlistmod']:
+                        if t not in self.slf_fld_tlist:
+                            self.slf_fld_tlist.append(t)
 
         # Prepare dictionary for results storage
         if self.t2d_mast:
             self.fld_inst = {}
-
-        # Prepare decision times for selafin output
-        self.slf_times = []
-        if self.slf_as_fld:
-            self.slf_fld_freq = []
-            self.slf_fld_tlist = []
-            for v in self.in_fields:
-                if 'timefreq' in self.in_fields[v]:
-                    if self.in_fields[v]['timefreq'] not in self.slf_fld_freq:
-                        self.slf_fld_freq.append(self.in_fields[v]['timefreq'])
-                for t in self.in_fields[v]['tlistmod']:
-                    if t not in self.slf_fld_tlist:
-                        self.slf_fld_tlist.append(t)
 
     def store_field(self, curr_time, final=False):
         """
@@ -995,68 +1003,70 @@ class Telemac2DStudy(object):
         Reorder the observation dictionary to bring time at topmost level
         """
 
-        if self.wmast and self.log_lvl == 'DEBUG':
-            print('DEBUG:Telemac2DStudy: Input observation locations')
-            for v in self.obs.var_list():
-                print("'{}':".format(v))
-                for t in sorted(self.obs[v].keys()):
-                    print("   {:4.0f}:".format(t))
-                    for f in self.obs[v][t]:
-                        print("          {}:".format(f), self.obs[v][t][f])
-
-        # Next neighbour time interpolation : cluster the observations to the
-        # closest model timestep and keep track of the original time
-        self.obs_tori = self.at0
-        if 'Properties' in self.obs:
-            if 'time origin' in self.obs['Properties']:
-                self.obs_tori = self.obs['Properties']['time origin']
-                if self.obs_tori is None:
-                    self.obs_tori = self.at0
-                elif isinstance(self.obs_tori, str):
-                    if self.obs_tori.lower() == 'absolute':
-                        self.obs_tori = 0
-                    else:
+        # Prepare the time fields only once
+        if not self.obs_t_init:
+            if self.wmast and self.log_lvl == 'DEBUG':
+                print('DEBUG:Telemac2DStudy: Input observation locations')
+                for v in self.obs.var_list():
+                    print("'{}':".format(v))
+                    for t in sorted(self.obs[v].keys()):
+                        print("   {:4.0f}:".format(t))
+                        for f in self.obs[v][t]:
+                            print("          {}:".format(f), self.obs[v][t][f])
+            
+            # Next neighbour time interpolation : cluster the observations to the
+            # closest model timestep and keep track of the original time
+            self.obs_tori = self.at0
+            if 'Properties' in self.obs:
+                if 'time origin' in self.obs['Properties']:
+                    self.obs_tori = self.obs['Properties']['time origin']
+                    if self.obs_tori is None:
                         self.obs_tori = self.at0
-
-        self.tobs = {}
-        for v in self.obs.var_list():
-            self.tobs[v] = {}
-            for t_in in sorted(self.obs[v]):
-                t = t_in + self.obs_tori
-                nobs = self.obs[v][t_in]['pos']
-                trnd = self.dt * round(t / self.dt)
-                if trnd not in self.tobs[v]:
-                    self.tobs[v][trnd] = {'pos': [], 'val': [], 'time': []}
-                self.tobs[v][trnd]['pos'].extend(self.obs[v][t_in]['pos'])
-                if 'val' in self.obs[v][t_in]:
-                    self.tobs[v][trnd]['val'].extend(self.obs[v][t_in]['val'])
-                self.tobs[v][trnd]['time'].extend([t_in for p in nobs])
-                if 'Hx' not in self.obs[v][t_in]:
-                    shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
-                    self.obs[v][t_in]['Hx'] = np.zeros(shape, dtype=np.float64)
-
-        # Store the observations in a time based dictionary
-        tset = []
-        for v in self.tobs:
-            for t in self.tobs[v]:
-                if t not in tset:
-                    tset.append(t)
-        tset = sorted(tset)
-
-        self.obs_srt = {t: {} for t in tset}
-        for t in tset:
+                    elif isinstance(self.obs_tori, str):
+                        if self.obs_tori.lower() == 'absolute':
+                            self.obs_tori = 0
+                        else:
+                            self.obs_tori = self.at0
+            
+            self.tobs = {}
+            for v in self.obs.var_list():
+                self.tobs[v] = {}
+                for t_in in sorted(self.obs[v]):
+                    t = t_in + self.obs_tori
+                    nobs = self.obs[v][t_in]['pos']
+                    trnd = self.dt * round(t / self.dt)
+                    if trnd not in self.tobs[v]:
+                        self.tobs[v][trnd] = {'pos': [], 'val': [], 'time': []}
+                    self.tobs[v][trnd]['pos'].extend(self.obs[v][t_in]['pos'])
+                    if 'val' in self.obs[v][t_in]:
+                        self.tobs[v][trnd]['val'].extend(self.obs[v][t_in]['val'])
+                    self.tobs[v][trnd]['time'].extend([t_in for p in nobs])
+                    if 'Hx' not in self.obs[v][t_in]:
+                        shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                        self.obs[v][t_in]['Hx'] = np.zeros(shape, dtype=np.float64)
+            
+            # Store the observations in a time based dictionary
+            tset = []
             for v in self.tobs:
-                if t in self.tobs[v]:
-                    self.obs_srt[t][v] = deepcopy(self.tobs[v][t])
-                    if not self.obs_srt[t][v]['val']:
-                        del self.obs_srt[t][v]['val']
-
-        if self.wmast and self.log_lvl == 'DEBUG':
-            print('DEBUG:Telemac2DStudy: Sorted observations locations')
-            for t in sorted(self.obs_srt.keys()):
-                print("{:4.0f}:".format(t))
-                for v in sorted(self.obs_srt[t].keys()):
-                    print("    '{}':".format(v), self.obs_srt[t][v])
+                for t in self.tobs[v]:
+                    if t not in tset:
+                        tset.append(t)
+            tset = sorted(tset)
+            
+            self.obs_srt = {t: {} for t in tset}
+            for t in tset:
+                for v in self.tobs:
+                    if t in self.tobs[v]:
+                        self.obs_srt[t][v] = deepcopy(self.tobs[v][t])
+                        if not self.obs_srt[t][v]['val']:
+                            del self.obs_srt[t][v]['val']
+            
+            if self.wmast and self.log_lvl == 'DEBUG':
+                print('DEBUG:Telemac2DStudy: Sorted observations locations')
+                for t in sorted(self.obs_srt.keys()):
+                    print("{:4.0f}:".format(t))
+                    for v in sorted(self.obs_srt[t].keys()):
+                        print("    '{}':".format(v), self.obs_srt[t][v])
 
         # Prepare dictionary for results storage
         if self.t2d_mast:
