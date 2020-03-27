@@ -57,15 +57,14 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      integer nflot_all, newtag
+      integer newtag
 !
 !-----------------------------------------------------------------------
 !
       IF(LT.EQ.0) THEN
-        nflot_all = nflot
-        if (ncsize.gt.1) nflot_all = P_ISUM(NFLOT)
         DO I=1,500
-          newtag = nflot_all+i
+          newtag = TAGFLO(NFLOT)+1
+          if (ncsize.gt.1) newtag = P_IMAX(newtag)
           CALL ADD_PARTICLE(0.175D0,0.85D0,0.D0,newtag,1,NFLOT,
      &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,CLSFLO,
      &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,

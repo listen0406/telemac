@@ -52,7 +52,7 @@ files: bief_def.f
   bief_init.f
   bief_open_files.f
   config_code.f
-  initial_drogues.f
+  drogues.f
   streamline.f
   bief_nbmpts.f
   bief_nbpts.f

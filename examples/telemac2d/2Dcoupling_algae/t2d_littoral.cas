@@ -1,4 +1,5 @@
 /-----------------------------------------------------------------------/
+FORTRAN FILE                     : './user_fortran'
 BOUNDARY CONDITIONS FILE         : './geoT3D_littoral.cli'
 GEOMETRY FILE                    : './geo_littoral.slf'
 RESULTS FILE                     : './res_littoral.slf'
@@ -31,7 +32,6 @@ ALGAE RELEASE TYPE = 2; 2; 2
 WAVE ORBITAL VELOCITY THRESHOLD FOR ALGAE 1 = 0.5; 0.7; 0.4
 WAVE ORBITAL VELOCITY THRESHOLD FOR ALGAE 2 = 0.0; 0.0; 0.0
 RATE OF DEGRADATION FOR ALGAE = 0.005; 0.005; 0.01
-SECURITY COEFFICIENT FOR SCARACT = 10.0
 /----------------------------------------------------------------------/
 INITIAL CONDITIONS                : 'CONSTANT ELEVATION'
 INITIAL ELEVATION                 : 0.0
