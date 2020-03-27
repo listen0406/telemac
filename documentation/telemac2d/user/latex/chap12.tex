@@ -38,34 +38,9 @@
 The initial drogue locations can be specified in three ways.  Any combination of these three ways can be used.
 
 \begin{enumerate}
-\item  The geometry file.  An extra variable can be included in the geometry file, called DROGUES CLASSES.  An extra variable can be added to the geometry file using BlueKenue.  This variable specifies the drogue class.  The number of drogues per unit area for each class is specified by the keyword \textit{INITIAL DROGUES SAMPLING DENSITY}.
-\textit{ \subparagraph*{Detailed BlueKenue steps:}
-\begin{itemize}
-	\item Load existing geometry file (File, Open …)
-	\item Create new Selafin file (File, New > SELAFIN Object …)
-	\item Drag bathymetry variable from existing geometry to new Selafin object
-	\item Select the bathymetry variable, then start the Calculator (Tools, Calculator …)
-	\item Select the bathymetry variable as A
-	\item Type a*0 in the Expression box (this defines a variable everywhere equal to 0)
-	\item Give the Result Name as DROGUES CLASSES
-	\item Create a Polygon (see item 2) covering the area of the drogues, with the value equal to the class number
-	\item Select the DROGUES CLASSES variable, then select Tools, Map Object …
-	\item Select the Polygon in Available Objects, then select Yes
-	\item Drag DROGUES CLASSES into the new Selafin object
-	\item Save the new Selafin object (File, Save)
-\end{itemize}	}
+\item  The geometry file.  An extra variable can be included in the geometry file, called DROGUES CLASSES.  This variable specifies the drogue class.  The number of drogues per unit area for each class is specified by the keyword \textit{INITIAL DROGUES SAMPLING DENSITY}.
 
-\item  A polygon file.  The polygon file name is given by the keyword DROGUES INITIAL POSITIONING DATA FILE.  Each polygon defines an area and a drogue class.  The polygon file can be created using BlueKenue.  The z coordinate sets the class of each particle.  The number of drogues per unit area for each class is specified by the keyword \textit{INITIAL DROGUES SAMPLING DENSITY}.
-\textit{ \subparagraph*{Detailed BlueKenue steps:}
-\begin{itemize}
-	\item Select New, Closed Line …
-	\item Use the mouse to click on the position of each polygon point
-	\item Select New, Closed Line … again
-	\item Type the name of the polygon in the Name box
-	\item Type the class value in the Value box
-	\item Click OK
-	\item Save the polygon in i2s format (File, Save)
-\end{itemize}	}
+\item  A polygon file.  Each polygon sets defines an area and a drogue class.  The number of drogues per unit area for each class is specified by the keyword \textit{INITIAL DROGUES SAMPLING DENSITY}.
 
 \item  The Fortran user subroutine USER\_FLOT.  Commented out examples are included in USER\_FLOT.  Within USER\_FLOT, the subroutine ADD\_PARTICLE can be called.  Each call of ADD\_PARTICLE will add a drogue with a specified x, y, tag and class.  Each particle should be defined with a unique tag number.
 \end{enumerate}
@@ -83,7 +58,7 @@ The initial drogue locations can be specified in three ways.  Any combination of
 \begin{WarningBlock}{Warning:}
  In order to add the Tecplot DROGUE FILE to Telemac result data that was already loaded, select ``Add to current data'' set in the \textbf{Load Data File Warning dialogue} (cf. Figure \ref{fig:load:df}). The Load Data File Warning dialogue will appear after you have selected the file and zones and/or variables to load.
 \end{WarningBlock}
-\begin{figure}[!htbp]
+\begin{figure}
 \centering
  \includegraphics[width=2.77in, height=1.70in, keepaspectratio=false]{./graphics/warning1.png}
  \caption{Warning dialogue box}%
@@ -155,13 +130,7 @@ The initial algae particles are specified in the same way as for drogues (see \r
 \subsection{Dislodgement}
 \label{subs:alg:disl}
 
-If \textit{ALGAE RELEASE TYPE} equals 2, then an algae particle does not start to move until the wave orbital velocity at the bed exceeds a threshold value.  This option only works if the \telemac{2d} run is coupled with \tomawac.  The \tomawac run supplies the wave orbital velocity to the \telemac{2d} run.  \tomawac calculates the wave orbital velocity by integrating the following equation, frequency by frequency, through the spectrum of waves set by the user in the \tomawac calculation. (This approximates to the orbital wave velocity associated with a random wave - see for instance Soulsby (1997) \cite{Soulsby1997}.)
-
-\begin{equation}
-U_w=\dfrac{{\pi}H}{Tsinh(kh)}
-\end{equation}
-
-where $U_w$ is the orbital wave velocity amplitude; $H$ is the wave height; $h$ is the water depth; $T$ is the wave period and $k$ is the wave number.
+If \textit{ALGAE RELEASE TYPE} equals 2, then an algae particle does not start to move until the wave orbital velocity at the bed exceeds a threshold value.  This option only works if the \telemac{2d} run is coupled with \tomawac.  The \tomawac run supplies the wave orbital velocity to the \telemac{2d} run.
 
 The threshold value of the wave orbital velocity varies with time, according to the equation:
 \begin{equation}
