@@ -20,7 +20,7 @@ parser.add_argument(
 parser.add_argument(
     "-np", "--nproc",
     default=None,
-    help="Number of processors for interactive submission. Default is number of physical cores")
+    help="Number of processors for interactive execution. Default is number of physical cores")
 parser.add_argument(
     "-ppn", "--ntasks-per-node", dest="hpc_ppn",
     default=None,
