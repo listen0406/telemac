@@ -7,7 +7,7 @@ import os
 import shlex
 import subprocess
 from configuration.cfg import Config
-from execution.get import get_mpi_cmd
+from execution.get import get_mpi_cmd, get_hpc_cmd
 import re
 
 def run_shell_cmd(cmd,msg='',filename=''):
@@ -77,6 +77,30 @@ def mpirun_cmd():
                 cmd = "mpirun -n <ncsize> <exename>"
 
     return cmd
+
+def hpc_cmd():
+    """
+    returns the batch command and job skeleton
+    """
+    CFGS = Config()
+    python_dir = os.path.dirname(os.path.realpath(__file__))
+    root_dir = os.environ.get('HOMETEL')
+    cfg_name = os.environ.get('USETELCFG')
+    cfg_file = os.environ.get('SYSTELCFG')
+    try:
+        CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
+        CFGS.compute_execution_info()
+        cfghpc = CFGS.configs[CFGS.cfgname]['HPC']
+    except:
+        cfghpc = {}
+        
+    if cfghpc != {}:
+        cmd =  get_hpc_cmd(CFGS.configs[CFGS.cfgname]['HPC'])
+        jobfile = CFGS.configs[CFGS.cfgname]['HPC']['STDIN'][0]
+        stdin =  CFGS.configs[CFGS.cfgname]['HPC']['STDIN'][1]
+    else:
+        raise Exception("ERROR: hpc section not found in config file")
+    return cmd, jobfile, stdin
 
 # Global error handler
 def global_except_hook(exctype, value, traceback):
