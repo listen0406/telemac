@@ -3,17 +3,19 @@
 
 \section{Prescribing initial conditions}
 
-The purpose of the initial conditions is to describe the state of the model at the start of the simulation.
+The purpose of the initial conditions is to describe the state of the model
+at the start of the simulation.
 
-In the case of a continued computation, this state is provided by the last time step
-of the results file of the previous computation.
+In the case of a continued computation, this state is provided by the last time
+step of the results file of the previous computation.
 The tables of variables that are essential for continuing the computation
 must therefore be stored in a file used for this purpose.
 This case is described in section \ref{subs:cont:comput}.
 
 In other cases, the initial state must be defined by the user.
 In simple cases, this can be done using keywords, or by programming in more
-complex ones. It is also possible to define the initial state using FUDAA-PREPRO.
+complex ones.
+It is also possible to define the initial state using FUDAA-PREPRO.
 
 % Option OUTPUT OF INITIAL CONDITIONS deleted in V7P1
 % If the user wants to store the initial state in the results file,
@@ -121,8 +123,8 @@ variables from others provided
 
 If some variables are missing from the continuation file,
 they are then fixed automatically at zero.
-However, it is possible, in this case, to provide initial values in a standard way
-(e.g. using a keyword).
+However, it is possible, in this case, to provide initial values in a standard
+way (e.g. using a keyword).
 A frequent application is to use the result of a hydrodynamic computation
 to compute the transport of a tracer.
 The continuation file does not normally contain any result for the tracer.
@@ -157,8 +159,8 @@ By default, the initial time of the second computation is equal to the value
 of the time step in the previous computation file used for continuation.
 This can be modified using the keyword \telkey{INITIAL TIME SET TO ZERO}
 (default = 0)
-if the user wants to reset the time value (possibly with respect to a basic value
-set in the preceding calculation.
+if the user wants to reset the time value (possibly with respect to a basic
+value set in the preceding calculation.
 See Chapter \ref{ch:gen:par:def:comp}).
 
 At the beginning of a simulation, the launcher creates a temporary directory
@@ -194,9 +196,10 @@ However, some combinations are not physical.
 
 Some boundary conditions apply to segments, such as friction at the walls,
 no flux condition or incident wave conditions.
-However, wall definition is ambiguous if boundary conditions are to be defined by points.
-The following convention is used in such cases to determine the nature of a segment
-located between two points of different type.
+However, wall definition is ambiguous if boundary conditions are to be defined
+by points.
+The following convention is used in such cases to determine the nature of a
+segment located between two points of different type.
 A liquid segment is one between two points of liquid type.
 In a similar way, when a condition is being prescribed for a segment,
 the point must be configured at the start of the segment.
@@ -207,7 +210,8 @@ Five types of condition may be distinguished:
 
 \begin{enumerate}
 \item  The condition is constant at the boundary and constant in time.
-The simplest solution is then to prescribe the condition by means of a keyword in the steering file,
+The simplest solution is then to prescribe the condition by means of a keyword
+in the steering file,
 
 \item  The condition is constant at the boundary and variable in time.
 It will then be prescribed by programming the subroutines \telfile{USER\_Q},
@@ -223,24 +227,25 @@ In some cases, the velocity profile can be specified using the keyword
 Direct programming via the \telfile{USER\_BORD} subroutine is then necessary,
 
 \item  The boundary condition type is variable in time.
-Direct programming in the \telfile{PROPIN\_TELEMAC2D} subroutine is then necessary
-(see \ref{sec:chang:type:bc:propin}).
+Direct programming in the \telfile{PROPIN\_TELEMAC2D} subroutine is then
+necessary (see \ref{sec:chang:type:bc:propin}).
 \end{enumerate}
 
 The type of boundary condition, if constant in time, is read from
 \telkey{BOUNDARY CONDITIONS FILE}.
-In contrast, the prescribed value (if one exists) may be given at four different levels,
-namely (in the order in which they are processed during the computation) the boundary conditions file
-(not frequently used), the steering file, the open boundaries file
-and the FORTRAN file (programming of subroutines \telfile{USER\_Q}, \telfile{USER\_SL},
-\telfile{USER\_VIT}, \telfile{TR} or \telfile{USER\_BORD}).
+In contrast, the prescribed value (if one exists) may be given at four different
+levels, namely (in the order in which they are processed during the computation)
+the boundary conditions file (not frequently used), the steering file,
+the open boundaries file and the FORTRAN file (programming of subroutines
+\telfile{USER\_Q}, \telfile{USER\_SL}, \telfile{USER\_VIT}, \telfile{TR}
+or \telfile{USER\_BORD}).
 
 Boundary types may be connected in any way along a contour.
 However, two liquid boundaries must be separated by at least a solid segment
 (for example, there cannot be an open boundary with a prescribed depth directly
 followed by an open boundary with a prescribed velocity).
-Moreover, another limitation is that a boundary must consist of at least two points
-(a minimum of four points is strongly advised).
+Moreover, another limitation is that a boundary must consist of at least two
+points (a minimum of four points is strongly advised).
 
 
 \subsection{Description of various types of boundary conditions}
@@ -268,13 +273,16 @@ The possible choices are as follows:
 
 \begin{itemize}
 
-\item Open boundary with prescribed flowrate: \telfile{LIUBOR}/\telfile{LIVBOR} = 5,
+\item Open boundary with prescribed flowrate: \telfile{LIUBOR}/\telfile{LIVBOR}
+= 5,
 
-\item Open boundary with prescribed velocity: \telfile{LIUBOR}/\telfile{LIVBOR} = 6,
+\item Open boundary with prescribed velocity: \telfile{LIUBOR}/\telfile{LIVBOR}
+= 6,
 
 \item Open boundary with free velocity: \telfile{LIUBOR}/\telfile{LIVBOR} = 4,
 
-\item Closed boundary with slip or friction: \telfile{LIUBOR}/\telfile{LIVBOR} = 2,
+\item Closed boundary with slip or friction: \telfile{LIUBOR}/\telfile{LIVBOR}
+= 2,
 
 \item Closed boundary with one or two null velocity components: \telfile{LIUBOR}
 and/or \telfile{LIVBOR} = 0,
@@ -295,11 +303,12 @@ and/or \telfile{LIVBOR} = 0,
  \underbar{Remarks:}
 
 \begin{itemize}
-\item It is possible to change the type of boundary condition within an open boundary.
+\item It is possible to change the type of boundary condition within an open
+boundary.
 In that case, a new open boundary will be detected in the output control listing,
 
-\item  The type of boundary condition during the simulation may be modified with the
-\telfile{PROPIN\_TELEMAC2D} subroutine (see \ref{sec:chang:type:bc:propin}).
+\item  The type of boundary condition during the simulation may be modified with
+the \telfile{PROPIN\_TELEMAC2D} subroutine (see \ref{sec:chang:type:bc:propin}).
 \end{itemize}
 
 
@@ -308,7 +317,8 @@ In that case, a new open boundary will be detected in the output control listing
 The file is normally supplied by FUDAA-PREPRO, BLUEKENUE or STBTEL,
 but may be created and modified using a text editor.
 Each line of this file is dedicated to one point of the mesh boundary.
-The numbering of the boundary points is the same as that of the lines of the file.
+The numbering of the boundary points is the same as that of the lines of the
+file.
 It describes first of all the contour of the domain in a trigonometric direction,
 and then the islands in the opposite direction.
 
@@ -321,32 +331,37 @@ The following values are given for each point
 \telfile{LIHBOR, LIUBOR, LIVBOR, HBOR, UBOR, VBOR, AUBOR, LITBOR, TBOR, ATBOR, BTBOR, N, K}.
 
 \begin{itemize}
-\item \telfile{LIHBOR, LIUBOR, LIVBOR} and \telfile{LITBOR} are the boundary type integers
-for each of the variables.
+\item \telfile{LIHBOR, LIUBOR, LIVBOR} and \telfile{LITBOR} are
+the boundary type integers for each of the variables.
 They are described in section \ref{subs:desc:bc},
 
-\item \telfile{HBOR} (real) represents the prescribed depth if \telfile{LIHBOR} = 5,
+\item \telfile{HBOR} (real) represents the prescribed depth if \telfile{LIHBOR}
+= 5,
 
-\item \telfile{UBOR} (real) represents the prescribed velocity $U$ if \telfile{LIUBOR} = 6,
+\item \telfile{UBOR} (real) represents the prescribed velocity $U$
+if \telfile{LIUBOR} = 6,
 
-\item \telfile{VBOR} (real) represents the prescribed velocity $V$ if \telfile{LIVBOR} = 6,
+\item \telfile{VBOR} (real) represents the prescribed velocity $V$
+if \telfile{LIVBOR} = 6,
 
-\item \telfile{AUBOR} represents the friction coefficient at the boundary if \telfile{LIUBOR}
-or \telfile{LIVBOR} = 2.
+\item \telfile{AUBOR} represents the friction coefficient at the boundary
+if \telfile{LIUBOR} or \telfile{LIVBOR} = 2.
 \end{itemize}
 The friction law is then written as follows:
 \[\nu _{t} \frac{dU}{dn} {\kern 1pt} {\kern 1pt} {\kern 1pt} ={\kern 1pt} {\kern 1pt} {\kern 1pt} AUBOR{\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} \times{\kern 1pt} {\kern 1pt} U{\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\rm ~~~~and/or~~~~ } {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} \nu _{t} {\kern 1pt} {\kern 1pt} \frac{dV}{dn} {\kern 1pt} {\kern 1pt} {\kern 1pt} ={\kern 1pt} {\kern 1pt} {\kern 1pt} AUBOR{\kern 1pt} {\kern 1pt} {\kern 1pt} \times {\kern 1pt} {\kern 1pt} {\kern 1pt} V\]
 The \telfile{AUBOR} coefficient applies to the segment included between
 the boundary point considered and the following point
-(in the counter clockwise
-direction for the outside outline and in the clockwise direction for the islands).
+(in the counter clockwise direction for the outside outline
+and in the clockwise direction for the islands).
 The default value is \telfile{AUBOR} = 0.
 Friction corresponds to a negative value.
-With the $k$-$\epsilon$ model, the value of \telfile{AUBOR} is computed by \telemac{2D}
-and the indications in the boundary conditions file are then ignored.
+With the $k$-$\epsilon$ model, the value of \telfile{AUBOR} is computed by
+\telemac{2D} and the indications in the boundary conditions file are then
+ignored.
 
 \begin{itemize}
-\item \telfile{TBOR} (real) represents the prescribed value of the tracer when \telfile{LITBOR} = 5.
+\item \telfile{TBOR} (real) represents the prescribed value of the tracer when
+\telfile{LITBOR} = 5.
 
 \item \telfile{ATBOR} and \telfile{BTBOR} represent the coefficients of the
 flux law which is written as:
@@ -360,12 +375,14 @@ clockwise direction for the islands).
 \begin{itemize}
 \item \telfile{N} represents the global number of boundary points.
 
-\item \telfile{K} represents initially the point number in the boundary point numbering.
+\item \telfile{K} represents initially the point number in the boundary point
+numbering.
 But this number can also represent a node colour modified manually by the user
 (it can be any integer).
 This number, called \telfile{BOUNDARY\_COLOUR}, can be used in parallelism
 to simplify implementation of specific cases.
-Without any manual modification, this variable represents the global boundary node number.
+Without any manual modification, this variable represents the global boundary
+node number.
 For example a test like :
 
 \telfile{IF (I.EQ.144) THEN} can be replaced by
@@ -380,14 +397,15 @@ when using tidal harmonic constants databases (cf. [2]).
 \label{subs:val:key}
 In most simple cases, boundary conditions are prescribed using keywords.
 However, if the values to be prescribed vary in time, it is necessary to program
-the appropriate functions or use the open boundaries file (see \ref{subs:val:funct:bf}).
+the appropriate functions or use the open boundaries file
+(see \ref{subs:val:funct:bf}).
 
 The keywords used for prescribing boundary conditions are the following:
 
 \begin{enumerate}
 \item  \telkey{PRESCRIBED ELEVATIONS}:
-This is used to define the elevation of an open boundary with prescribed elevation
-(free surface).
+This is used to define the elevation of an open boundary with prescribed
+elevation (free surface).
 It is a table that contains up to \telfile{MAXFRO}
 (set to 300 and can be changed by user) real numbers for managing up to
 \telfile{MAXFRO} boundaries of this type.
@@ -400,22 +418,25 @@ in the \telkey{BOUNDARY CONDITIONS FILE} is the water depth.
 
 \begin{enumerate}
 \item  \telkey{PRESCRIBED FLOWRATES}:
-This is used to set the flowrate value of an open boundary with prescribed flowrate.
-It is a table that contains up to \telfile{MAXFRO} real numbers for managing up to
-\telfile{MAXFRO} boundaries of this type.
-A positive value corresponds to an inflow into the domain, whereas a negative value
-corresponds to an outflow.
+This is used to set the flowrate value of an open boundary with prescribed
+flowrate.
+It is a table that contains up to \telfile{MAXFRO} real numbers for managing up
+to \telfile{MAXFRO} boundaries of this type.
+A positive value corresponds to an inflow into the domain, whereas a negative
+value corresponds to an outflow.
 The values provided with this keyword cancel the flowrate values read
 from the \telkey{BOUNDARY CONDITIONS FILE}.
 In this case, the technique used by \telemac{2D} to compute the velocity profile
 is that described in section \ref{subs:presc:vel:prof}.
 
 \item  \telkey{PRESCRIBED VELOCITIES}:
-This is used to set the velocity value of an open boundary with prescribed velocity.
-The scalar value provided is the intensity of the velocity perpendicular to the wall.
+This is used to set the velocity value of an open boundary with prescribed
+velocity.
+The scalar value provided is the intensity of the velocity perpendicular
+to the wall.
 A positive value corresponds to an inflow into the domain.
-It is a table that contains up to \telfile{MAXFRO} real numbers for managing up to
-\telfile{MAXFRO} boundaries of this type.
+It is a table that contains up to \telfile{MAXFRO} real numbers for managing up
+to \telfile{MAXFRO} boundaries of this type.
 The values provided with this keyword cancel the values read
 from the boundary conditions file.
 \end{enumerate}
@@ -425,8 +446,8 @@ Some simple rules must also be complied with:
 \begin{enumerate}
 \item  There must of course be agreement between the type of boundary specified
 in the boundary conditions file and the keywords of the steering file
-(do not use the keyword \telkey{PRESCRIBED FLOWRATES} if there are no boundary points
-with the \telfile{LIUBOR} and \telfile{LIVBOR} values set at 5),
+(do not use the keyword \telkey{PRESCRIBED FLOWRATES} if there are no boundary
+points with the \telfile{LIUBOR} and \telfile{LIVBOR} values set at 5),
 
 \item  If a boundary type is defined in the boundary conditions file,
 the corresponding keyword must be defined in the steering file,
@@ -436,10 +457,11 @@ supersede the data read in the boundary conditions file,
 
 \item  For each keyword, the number of specified values must be equal
 to the total number of open boundaries.
-If a boundary does not correspond to the specified keyword, the value will be ignored
-(for example, the user can specify 0.0 in all cases).
+If a boundary does not correspond to the specified keyword, the value will be
+ignored (for example, the user can specify 0.0 in all cases).
 In the examples in the introductory manual, the first boundary (downstream)
-is with prescribed elevation, and the second one (upstream) is with prescribed flowrate.
+is with prescribed elevation, and the second one (upstream) is with prescribed
+flowrate.
 It is therefore necessary to specify in the steering file:
 \end{enumerate}
 \begin{lstlisting}[language=bash]
@@ -450,8 +472,8 @@ It is therefore necessary to specify in the steering file:
 \subsection{Prescribing values by programming subroutines or using the open boundaries file}
 \label{subs:val:funct:bf}
 Values that vary in time but are constant along the open boundary in question
-are prescribed by using the open boundaries file or by programming a particular subroutine,
-which may be:
+are prescribed by using the open boundaries file or by programming a particular
+subroutine, which may be:
 
 \begin{itemize}
 \item  Subroutine \telfile{USER\_VIT} to prescribe a velocity,
@@ -464,18 +486,20 @@ which may be:
 (see Chapter \ref{ch:tra:trans})
 \end{itemize}
 
-Subroutines \telfile{USER\_Q}, \telfile{USER\_VIT} and \telfile{USER\_SL} are programmed
-in the same way.
-In each case, the user has the time, the boundary rank (for determining, for example,
-whether the first or second boundary with a prescribed flowrate is being processed),
+Subroutines \telfile{USER\_Q}, \telfile{USER\_VIT} and \telfile{USER\_SL} are
+programmed in the same way.
+In each case, the user has the time, the boundary rank (for determining,
+for example, whether the first or second boundary with a prescribed flowrate
+is being processed),
 the global number of the boundary point (useful in case of parallel computing)
 and in the case of \telfile{USER\_Q}, information on the depth of water
 at the previous time step.
 By default the functions prescribe the value read from
 the \telkey{BOUNDARY CONDITIONS FILE} or supplied by keywords.
 
-For example, the body of subroutine \telfile{USER\_Q} for prescribing a flowrate ramp
-lasting 1,000~seconds and reaching a value of 400 m$^3$/s could take a form similar to:
+For example, the body of subroutine \telfile{USER\_Q} for prescribing a flowrate
+ramp lasting 1,000~seconds and reaching a value of 400 m$^3$/s could take
+a form similar to:
 \begin{lstlisting}[language=TelFortran]
  IF (AT.LT.1000.D0) THEN
     Q = 400.D0 * AT/1000.D0
@@ -485,32 +509,34 @@ lasting 1,000~seconds and reaching a value of 400 m$^3$/s could take a form simi
 \end{lstlisting}
 Using the liquid boundaries file is an alternative to programming the subroutines
 mentioned above.
-This is a text file edited by the user, the name of which is given with the keyword
-\telkey{LIQUID BOUNDARIES FILE}.
+This is a text file edited by the user, the name of which is given with the
+keyword \telkey{LIQUID BOUNDARIES FILE}.
 This file has the following format:
 
 \begin{enumerate}
 \item  A line beginning with the sign \# is a line of comments,
 
-\item  It must contain a line beginning with \telfile{T} (\telfile{T} meaning time)
-to identify the value provided in this file.
+\item  It must contain a line beginning with \telfile{T} (\telfile{T} meaning
+time) to identify the value provided in this file.
 Identification is by a mnemonic identical to the name of the variables:
-\telfile{Q} for flow rate, \telfile{SL} for water level, \telfile{U} and \telfile{V}
-for velocities and \telfile{TR} for tracer.
+\telfile{Q} for flow rate, \telfile{SL} for water level, \telfile{U} and
+\telfile{V} for velocities and \telfile{TR} for tracer.
 An integer between brackets specifies the rank of the boundary in question.
-In the case of tracers, the identification, uses a 2-index mnemonic \telfile{TR}(b,t)
-with b providing the rank of the boundary and t the number of the tracer.
+In the case of tracers, the identification, uses a 2-index mnemonic
+\telfile{TR}(b,t) with b providing the rank of the boundary and t the number of
+the tracer.
 This line is followed by another indicating the unit of the variables.
 
 \item  The values to be prescribed are provided by a succession of lines
 that must have a format consistent with the identification line.
 The time value must increase, and the last time value provided must be the same
-as or greater than the corresponding value at the last time step of the simulation.
+as or greater than the corresponding value at the last time step of the
+simulation.
 If not, the calculation will stop.
 \end{enumerate}
 
-When \telemac{2D} reads this file, it makes a linear interpolation in order to calculate
-the value to be prescribed at a particular time step.
+When \telemac{2D} reads this file, it makes a linear interpolation in order to
+calculate the value to be prescribed at a particular time step.
 The value actually prescribed by the code is printed in the control printout.
 
  An example of an open boundaries file is given below:
@@ -538,7 +564,8 @@ This is particularly useful for river application.
 In the model, these boundaries must be defined as prescribed elevation boundaries.
 
 First, it is necessary to define which boundary will use this type of condition
-using the keyword \telkey{STAGE-DISCHARGE CURVES} which supply one integer per liquid boundary.
+using the keyword \telkey{STAGE-DISCHARGE CURVES} which supply one integer per
+liquid boundary.
 This integer can be:
 
 \begin{enumerate}
@@ -549,8 +576,8 @@ This integer can be:
 \item [\nonumber] 2: discharge as function elevation.
 \end{enumerate}
 
-The keyword \telkey{STAGE-DISCHARGE CURVES FILE} supplies the name of the ASCII file
-containing the curves.
+The keyword \telkey{STAGE-DISCHARGE CURVES FILE} supplies the name of the ASCII
+file containing the curves.
 One example is shown hereafter:
 \begin{lstlisting}[language=bash]
 #
@@ -576,14 +603,16 @@ The order of curves is not important.
 The columns order may be swapped like in the example for boundary 2.
 Lines beginning with \# are comments.
 Lines with units are mandatory but units are not checked so far.
-The number of points given is free and is not necessarily the same for different curves.
+The number of points given is free and is not necessarily the same for different
+curves.
 
 N.B.: at initial conditions the discharge at exits may be null.
 The initial elevation must correspond to what is in the stage-discharge curve,
 otherwise a sudden variation will be imposed.
 To avoid extreme situations the curve may be limited to a range of discharges.
 In the example above for boundary 1, discharges below 61 m$^3$/s will all give
-an elevation of 0.~m, discharges above 63 m$^3$/s will give an elevation of 0.2~m.
+an elevation of 0.~m, discharges above 63 m$^3$/s will give an elevation of
+0.2~m.
 
 
 \subsection{ Prescribing complex values}
@@ -593,13 +622,14 @@ to program the \telfile{USER\_BORD} subroutine as this enables values
 to be prescribed on a node-by-node basis.
 
 This subroutine describes all the open boundaries (loop on \telfile{NPTFR}).
-For each boundary point, it determines the type of boundary in order to prescribe
-the appropriate value (velocity, elevation or flowrate).
-However, there is little sense in programming \telfile{USER\_BORD} to prescribe a flowrate,
-as this value is usually known for the entire boundary and not for each segment of it.
+For each boundary point, it determines the type of boundary in order
+to prescribe the appropriate value (velocity, elevation or flowrate).
+However, there is little sense in programming \telfile{USER\_BORD} to prescribe
+a flowrate, as this value is usually known for the entire boundary and not for
+each segment of it.
 
-In the case of a prescribed flowrate boundary located between two solid boundaries
-with no velocities, the velocities on the angle points are cancelled.
+In the case of a prescribed flowrate boundary located between two solid
+boundaries with no velocities, the velocities on the angle points are cancelled.
 
 N.B.: The \telfile{USER\_BORD} subroutine also enables the tracer limit values
 to be prescribed (see \ref{sec:tr:prescr:bc}).
@@ -607,8 +637,9 @@ to be prescribed (see \ref{sec:tr:prescr:bc}).
 
 \subsection{Prescribing velocity profiles}
 \label{subs:presc:vel:prof}
-In the case of a flowrate or velocity conditions, the user can specify the velocity profile
-computed by \telemac{2D}, using the keyword \telkey{VELOCITY PROFILES}.
+In the case of a flowrate or velocity conditions, the user can specify the
+velocity profile computed by \telemac{2D}, using the keyword
+\telkey{VELOCITY PROFILES}.
 The user must supply one value for each open boundary.
 The following options are available:
 
@@ -632,7 +663,8 @@ In the case of a prescribed flowrate, these values are multiplied by a constant
 in order to reach the prescribed flowrate,
 
 \item [\nonumber] 3: The velocity vector is imposed normal to the boundary.
-Its value is read from the \telkey{BOUNDARY CONDITIONS FILE} (\telfile{UBOR} value).
+Its value is read from the \telkey{BOUNDARY CONDITIONS FILE} (\telfile{UBOR}
+value).
 In the case of a prescribed flowrate this value is then multiplied by a constant
 in order to obtain the appropriate flowrate,
 
@@ -668,18 +700,22 @@ of the boundary, as shown on Figure \ref{good:presc:vel:prof}.
 
 \subsection{Thompson boundary conditions}
 
-In some cases, not all the necessary information concerning the boundary conditions is available.
-This is usual for coastal domains where only the values of the sea level on several points are known.
+In some cases, not all the necessary information concerning the boundary
+conditions is available.
+This is usual for coastal domains where only the values of the sea level on
+several points are known.
 This kind of model is referred to as an ``under-constrained'' model.
 
 To solve this problem, the Thompson method uses the theory of characteristics
 to calculate the missing values.
-For example, \telemac{2D} will compute the velocity at the boundary in the case of a prescribed elevation.
+For example, \telemac{2D} will compute the velocity at the boundary in the case
+of a prescribed elevation.
 
 This method can also be used for ``over-constrained'' models.
 In this case, the user specifies too much information at the boundary.
-If the velocity information and the level information are not consistent, the Thompson technique
-computes new values that will comply with the theory of characteristics.
+If the velocity information and the level information are not consistent,
+the Thompson technique computes new values that will comply
+with the theory of characteristics.
 
 For this, the user can use the keyword \telkey{OPTION FOR LIQUID BOUNDARIES},
 which offers two values (the user must specify one value for each open boundary):
@@ -691,13 +727,16 @@ which offers two values (the user must specify one value for each open boundary)
 \end{itemize}
 
 Taking a simplified view, it may be said that, in the case of the first option,
-the values are ``imposed'', in the case of the second option, the values are ``suggested''.
+the values are ``imposed'', in the case of the second option, the values are
+``suggested''.
 
 \begin{WarningBlock}{Note:}
 \begin{enumerate}
-\item This keyword should be given for ALL liquid boundaries like given in the following example: \newline
+\item This keyword should be given for ALL liquid boundaries like given in the
+following example: \newline
     \telkey{OPTION FOR LIQUID BOUNDARIES}= 2;1;2;2 \newline
-which means that you are asking Telemac to apply Thompson boundary condition to boundaries number 1,3 and 4;
+which means that you are asking Telemac to apply Thompson boundary condition to
+boundaries number 1,3 and 4;
 unlike boundary number 2, where \telemac{2d} will use a strong prescription.
 \item This option will trigger the computation of characteristics' trajectories
 in order to get informations from inside the domain.
@@ -708,10 +747,11 @@ in order to get informations from inside the domain.
 
 \telemac{2D} offers the possibility of masking some elements.
 This means, for example, that islands can be created in an existing mesh.
-The boundaries created in this way are processed as solid walls with a slip condition.
+The boundaries created in this way are processed as solid walls with a slip
+condition.
 
-This option is activated with the logical keyword \telkey{ELEMENTS MASKED BY USER}
-(default value: NO).
+This option is activated with the logical keyword
+\telkey{ELEMENTS MASKED BY USER} (default value: NO).
 In this case, the user must indicate the number of elements masked
 by programming the \telfile{USER\_MASKOB} subroutine.
 This manages an array of real values \telfile{MASKEL}, the size of which
@@ -723,14 +763,16 @@ N.B.: This option is not compatible with perfectly conservative advection scheme
 
 \subsection{Definition of types of boundary condition when preparing the mesh}
 
-When using BLUEKENUE, the boundary condition type is prescribed during the last step of mesh generation.
+When using BLUEKENUE, the boundary condition type is prescribed during the last
+step of mesh generation.
 
 When using the other mesh generators, it is generally possible to define
-the type of boundary condition during the mesh generation session, by prescribing a colour code.
+the type of boundary condition during the mesh generation session, by prescribing
+a colour code.
 Each colour code corresponds to a particular type of boundary
 (wall, open boundary with prescribed velocity, etc.).
-The table showing colour codes of some meshers and corresponding types of boundary
-is given in Appendix \ref{tel2d:app5}.
+The table showing colour codes of some meshers and corresponding types of
+boundary is given in Appendix \ref{tel2d:app5}.
 
 
 \subsection{Tidal harmonic constituents databases}
@@ -738,16 +780,20 @@ is given in Appendix \ref{tel2d:app5}.
 
 \subparagraph{General parameters}
 
-To prescribe the boundary conditions of a coastal boundary subject to tidal evolution,
-it is generally necessary to have the information characterizing this phenomenon (harmonic constants).
-One of the most common cases is to use the information provided by large scale models.
+To prescribe the boundary conditions of a coastal boundary subject to tidal
+evolution, it is generally necessary to have the information characterizing
+this phenomenon (harmonic constants).
+One of the most common cases is to use the information provided by large scale
+models.
 
 4 databases of harmonic constants are interfaced with \telemac{2D}:
 
 \begin{enumerate}
-\item  the JMJ database resulting from the LNHE Atlantic coast TELEMAC model by Jean-Marc JANIN,
+\item  the JMJ database resulting from the LNHE Atlantic coast TELEMAC model by
+Jean-Marc JANIN,
 
-\item  the global TPXO database and its regional and local variants from the OSU (Oregon State University),
+\item  the global TPXO database and its regional and local variants from the OSU
+(Oregon State University),
 
 \item  the regional North-East Atlantic atlas (NEA) and the global atlas FES
 (e.g. FES2004 or FES2012) coming from the works of LEGOS
@@ -756,8 +802,9 @@ One of the most common cases is to use the information provided by large scale m
 \item  The PREVIMER atlases.
 \end{enumerate}
 
-However it is important to note that, in the current version of the code, the latter 2 databases
-are not completely interfaced with \telemac{2D} and their use is recommended only for advanced users.
+However it is important to note that, in the current version of the code,
+the latter 2 databases are not completely interfaced with \telemac{2D}
+and their use is recommended only for advanced users.
 
 The keyword \telkey{OPTION FOR TIDAL BOUNDARY CONDITIONS} activates the use of
 one of the available database when set to a value different from 0
@@ -771,7 +818,8 @@ prescribed water depths or velocities, with the same option for tidal boundary
 conditions (the values not equal to 0 have to be the same),
 except the boundaries with prescribed flowrate.
 
-The database used is specified using the keyword \telkey{TIDAL DATA BASE }which can take the values:
+The database used is specified using the keyword \telkey{TIDAL DATA BASE}
+which can take the values:
 
 \begin{itemize}
 \item [\nonumber] 1: JMJ,
@@ -785,40 +833,46 @@ Depending on the database used, some keywords have to be specified:
 
 \begin{itemize}
 \item  if using the JMJ database, the name of the database (typically bdd\_jmj)
-is given by the keyword \telkey{ASCII DATABASE FOR TIDE} and the corresponding mesh file
-is specified using the keyword \telkey{TIDAL MODEL FILE},
+is given by the keyword \telkey{ASCII DATABASE FOR TIDE} and the corresponding
+mesh file is specified using the keyword \telkey{TIDAL MODEL FILE},
 
 \item  if using TPXO database, the name of the water level database is given
 by the keyword \telkey{BINARY DATABASE 1 FOR TIDE} (for example h\_tpxo7.2)
-and the name of the velocity database is given by the keyword \telkey{BINARY DATABASE 2 FOR TIDE}
-(for example u\_tpxo7.2).
-Moreover, it is possible to activate an interpolation algorithm of minor constituents
-from data read in the database using the logical keyword \telkey{MINOR CONSTITUENTS INFERENCE},
-activation not done by default.
+and the name of the velocity database is given by the keyword
+\telkey{BINARY DATABASE 2 FOR TIDE} (for example u\_tpxo7.2).
+Moreover, it is possible to activate an interpolation algorithm of minor
+constituents from data read in the database using the logical keyword
+\telkey{MINOR CONSTITUENTS INFERENCE}, activation not done by default.
 \end{itemize}
 
 The keyword \telkey{OPTION FOR TIDAL BOUNDARY CONDITIONS} allows specifying
 the type of tide to prescribe.
-Default value 0 means no prescribed tide or that the tide is not treated by standard algorithms.
-Value 1 corresponds to prescribing a real tide considering the time calibration given
-by the keywords \telkey{ORIGINAL DATE OF TIME} (YYYY~; MM~; DD format) and
+Default value 0 means no prescribed tide or that the tide is not treated by
+standard algorithms.
+Value 1 corresponds to prescribing a real tide considering the time calibration
+given by the keywords \telkey{ORIGINAL DATE OF TIME} (YYYY~; MM~; DD format) and
 \telkey{ORIGINAL HOUR OF TIME} (HH~; MM~; SS format).
 Other options are the following, available for every tidal database (JMJ,
 TPXO-type from OSU, LEGOS-NEA, FES, PREVIMER \ldots).
 They are called “schematic tide” for values from 2 to 6:
 
 \begin{itemize}
-\item [\nonumber] 2: exceptional spring tide (French tidal coefficient approximately equal 110),
+\item [\nonumber] 2: exceptional spring tide (French tidal coefficient
+ approximately equal 110),
 
-\item [\nonumber] 3: mean spring tide (French tidal coefficient approximately equal 95),
+\item [\nonumber] 3: mean spring tide (French tidal coefficient approximately
+ equal 95),
 
 \item [\nonumber] 4: mean tide (French tidal coefficient approximately equal 70),
 
-\item [\nonumber] 5: mean neap tide (French tidal coefficient approximately equal to 45),
+\item [\nonumber] 5: mean neap tide (French tidal coefficient approximately
+equal to 45),
 
-\item [\nonumber] 6: exceptional neap tide (French tidal coefficient approximately equal to 30),
+\item [\nonumber] 6: exceptional neap tide (French tidal coefficient
+approximately equal to 30),
 
-\item [\nonumber] 7: real tide (before 2010 methodology, only available with JMJ).
+\item [\nonumber] 7: real tide (before 2010 methodology, only available
+with JMJ).
 \end{itemize}
 
 In the case of options 2 to 6 (schematic tides), the boundary conditions are
@@ -838,31 +892,36 @@ with the local number between 1 and the number of tidal boundary points of the
 is then automatically calculated.
 However, it is usually necessary to wait for the second or third modelled tide
 in order to overcome the transitional phase of start-up of the model.
-It is also necessary to warn the user that the French tidal coefficients shown are approximate.
+It is also necessary to warn the user that the French tidal coefficients shown
+are approximate.
 
-During a simulation, data contained in the tidal database are interpolated on boundary points.
+During a simulation, data contained in the tidal database are interpolated
+on boundary points.
 When using the JMJ database, this spatial interpolation can be time consuming
-if the number of boundary points is important, and is not yet available in case of parallel computing.
-It is therefore possible to generate a file containing harmonic constituents specific to the model treated.
+if the number of boundary points is important, and is not yet available in case
+of parallel computing.
+It is therefore possible to generate a file containing harmonic constituents
+specific to the model treated.
 The principle is at a first step, to perform a calculation on a single time step
 whose only goal is to extract the necessary information and to generate a file
-containing for each boundary point of the model, the harmonic decomposition of the tidal signal.
-Subsequent calculations directly use that specific file rather than directly addressing
-to the global database.
+containing for each boundary point of the model, the harmonic decomposition of
+the tidal signal.
+Subsequent calculations directly use that specific file rather than directly
+addressing to the global database.
 The harmonic constants specific file is specified using the keyword
-\telkey{HARMONIC CONSTANTS FILE}, this file is an output file in the first calculation,
-and an input file in subsequent calculations.
+\telkey{HARMONIC CONSTANTS FILE}, this file is an output file in the first
+calculation, and an input file in subsequent calculations.
 
 
 \subparagraph{Horizontal spatial calibration}
 
 In order to perform the spatial interpolation of the tidal data,
-it is imperative to provide to \telemac{2D} information on the spatial positioning
-of the mesh model relative to the grid of the tidal database.
+it is imperative to provide to \telemac{2D} information on the spatial
+positioning of the mesh model relative to the grid of the tidal database.
 To do this, the user has two keywords:
 
-The first keyword specifies the geographic system used to establish the coordinates
-of the 2D mesh of \telemac{2D}.
+The first keyword specifies the geographic system used to establish the
+coordinates of the 2D mesh of \telemac{2D}.
 This keyword \telkey{GEOGRAPHIC SYSTEM}, which has no default value,
 may take the following values:
 
@@ -882,8 +941,8 @@ may take the following values:
 
 The second keyword is used to specify the area of the geographic system used
 to establish the coordinates of the 2D mesh of \telemac{2D}.
-This keyword \telkey{ZONE NUMBER IN GEOGRAPHIC SYSTEM} which has no default value,
-may take the following values:
+This keyword \telkey{ZONE NUMBER IN GEOGRAPHIC SYSTEM} which has no default
+value, may take the following values:
 
 \begin{enumerate}
 \item [\nonumber] 1: Lambert 1 North,
@@ -898,7 +957,8 @@ may take the following values:
 
 \item [\nonumber] 93: Lambert 93,
 
-\item [\nonumber] \telkey{X}: UTM zone value of the WGS84 (\telkey{X} is the number of the zone).
+\item [\nonumber] \telkey{X}: UTM zone value of the WGS84 (\telkey{X}
+is the number of the zone).
 \end{enumerate}
 
 
@@ -916,22 +976,24 @@ a more local model generally requires calibration.
 To do this, the user has three keywords:
 
 \begin{enumerate}
-\item  the keyword \telkey{COEFFICIENT TO CALIBRATE SEA LEVEL} (default real value 0.)
-allows to calibrate the mean tide level (the harmonic decomposition of information
-provided by the various databases are used to generate the tidal signal oscillating
-around mean tide level).
+\item  the keyword \telkey{COEFFICIENT TO CALIBRATE SEA LEVEL} (default real
+value 0.) allows to calibrate the mean tide level (the harmonic decomposition
+of information provided by the various databases are used to generate the tidal
+signal oscillating around mean tide level).
 The calibration of the mean tide level must obviously be made depending on the
 altimetric reference used in the model,
 
-\item  the keyword \telkey{COEFFICIENT TO CALIBRATE TIDAL RANGE} (default real value 1.)
-allows to specify a calibration coefficient applied on the amplitude of the tidal wave.
-This coefficient is applied to the amplitude of the overall signal, and not on the amplitude
-of each of the elementary waves,
+\item  the keyword \telkey{COEFFICIENT TO CALIBRATE TIDAL RANGE} (default real
+value 1.) allows to specify a calibration coefficient applied on the amplitude
+of the tidal wave.
+This coefficient is applied to the amplitude of the overall signal, and not on
+the amplitude of each of the elementary waves,
 
 \item  the keyword \telkey{COEFFICIENT TO CALIBRATE TIDAL VELOCITIES}
-(default real value 999,999.0) allows to specify the coefficient applied on velocities.
-The default value (999,999.0) means that the square root of the value
-specified by the keyword \telkey{COEFFICIENT TO CALIBRATE TIDAL RANGE} tidal is used.
+(default real value 999,999.0) allows to specify the coefficient applied on
+velocities.
+The default value (999,999.0) means that the square root of the value specified
+by the keyword \telkey{COEFFICIENT TO CALIBRATE TIDAL RANGE} tidal is used.
 \end{enumerate}
 
 For more information, the reader may refer to the methodological guide
