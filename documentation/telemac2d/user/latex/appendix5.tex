@@ -1,10 +1,10 @@
 \chapter{Defining friction by domains}
 \label{tel2d:app5}
-When a complex definition of the friction has to be used for a computation,
-this option can be chosen, which divides the domain in sub-domains (domains of friction)
+When a complex definition of the friction has to be used for a computation, this
+option can be chosen, which divides the domain in sub-domains (domains of friction)
 where different parameters of friction can be defined and easily modified.
-The procedure is triggered by the keyword \telkey{FRICTION DATA} = YES (default = NO)
-and the data are contained in a file \telkey{FRICTION DATA FILE}.
+The procedure is triggered by the keyword \telkey{FRICTION DATA} = YES
+(default = NO) and the data are contained in a file \telkey{FRICTION DATA FILE}.
 
 The user has to:
 
@@ -20,16 +20,18 @@ in order to use this option.
 \textbf{I -- Friction domains}
 
 In order to make a computation with variable coefficients of friction,
-the user has to describe, in the computational domain, the zones where the friction parameters
-will be the same.
-For that, a code number, which represents a friction domain, has to be given to each node.
+the user has to describe, in the computational domain, the zones where the
+friction parameters will be the same.
+For that, a code number, which represents a friction domain, has to be given to
+each node.
 The nodes with the same code number will use the same friction parameters.
 
 This allocation is done thanks to the \telfile{FRICTION\_USER} user subroutine.
-All nodes can be defined ''manually'' in this subroutine, or this subroutine can be used
-in order to read a file where the link between nodes and code numbers is already generated
-(for example with the software JANET from the SmileConsult).
-This file is called \telkey{ZONES FILE} and will be partitioned in case of parallelism.
+All nodes can be defined ''manually'' in this subroutine, or this subroutine can
+be used in order to read a file where the link between nodes and code numbers is
+already generated (for example with the software JANET from the SmileConsult).
+This file is called \telkey{ZONES FILE} and will be partitioned in case of
+parallelism.
 
 \textbf{II -- Friction parameters}
 
@@ -65,12 +67,12 @@ END &  &  &  &  &  &  &  &  \\ \hline
 Here, there are 3 lines with the code numbers: 4 to 6, 20, 27,
 
 \item The columns from 2 to 4 are used in order to define the bottom law:
-the name of the law used (\telkey{NFRO}, \telkey{NIKU} or \telkey{COWH} for this example,
-see below for the name of the laws),
+the name of the law used (\telkey{NFRO}, \telkey{NIKU} or \telkey{COWH} for this
+example, see below for the name of the laws),
 the roughness parameter used and the Manning's default value
 (used only with the Colebrook-White law).
-If the friction parameter (when there is no friction) or the Manning's default are useless,
-nothing has to be written in the column,
+If the friction parameter (when there is no friction) or the Manning's default
+are useless, nothing has to be written in the column,
 
 \item The columns from 5 to 7 are used to describe the boundary conditions laws:
 name of the law, roughness parameter, Manning's default.
@@ -107,7 +109,8 @@ Colebrook-White & 7 & COWH & Roughness coefficient\newline Manning coefficient \
 
 \textbf{III -- Steering file}
 
-In order to use a friction computation by domains, the next keywords have to be added:
+In order to use a friction computation by domains, the next keywords have to be
+added:
 
 For the friction data file:
 
@@ -131,11 +134,13 @@ Link between nodes and code numbers of friction domains is achieved with:
 
 If some friction domains with identical parameters have to be defined,
 it is possible to define them only with one line thanks to the keyword:
-from... to... (it is also possible to use French de... a... or German von... bis...).
+from... to... (it is also possible to use French de... a...
+or German von... bis...).
 
-The first code number of the domains and the last code number of the domains have to be set.
-All domains of friction with a code number between these two values will be allocated
-with the same parameters, except:
+The first code number of the domains and the last code number of the domains
+have to be set.
+All domains of friction with a code number between these two values will be
+allocated with the same parameters, except:
 \begin{itemize}
 \item If a friction domain is defined in two different groups,
 the priority is given to the last group defined,
@@ -143,13 +148,14 @@ the priority is given to the last group defined,
 \item A single friction domain has ever the priority on a group even
 if a group with this domain is defined afterwards,
 
-\item If a single friction domain is defined twice, the priority is given to the last definition.
+\item If a single friction domain is defined twice, the priority is given to the
+last definition.
 \end{itemize}
 
 \textbf{V -- Programming}
 
-A new module, \telfile{FRICTION\_DEF}, has been created in order to save the data
-read in the friction file.
+A new module, \telfile{FRICTION\_DEF}, has been created in order to save the
+data read in the friction file.
 This module is built on the structure of the \telfile{BIEF} objects.
 The domain of friction ''I'' is used as follows:
 \begin{lstlisting}[language=TelFortran]
@@ -186,19 +192,20 @@ have the same value if a single friction domain is defined.
 
 The link between \telemac{2d} and the computation of the friction is done
 with the \telfile{FRICTION\_CHOICE} subroutine.
-It is used in order to initialize the variables for the option \telkey{FRICTION DATA}
-at the beginning of the program and/or in order to call the right friction subroutine
-for the computation at each iteration.
+It is used in order to initialize the variables for the option
+\telkey{FRICTION DATA} at the beginning of the program and/or in order to call
+the right friction subroutine for the computation at each iteration.
 
 \textbf{\underbar{Initializing:}}
 
 During the initialization, the parameters of the friction domains are saved
 thanks to the \telfile{FRICTION\_READ} subroutine and the code number of each nodes
 are saved thanks to \telfile{FRICTION\_USER} in the array \telfile{KFROPT\%I}.
-With the subroutine \telfile{FRICTION\_INIT}, the code numbers for all nodes are checked
-and the arrays \telfile{CHESTR\%R} and \telfile{NKFROT\%I}
+With the subroutine \telfile{FRICTION\_INIT}, the code numbers for all nodes are
+checked and the arrays \telfile{CHESTR\%R} and \telfile{NKFROT\%I}
 (\telfile{KFROT} for each node) are built.
-\telfile{KFROT} is used in order to know if all friction parameters are null or not.
+\telfile{KFROT} is used in order to know if all friction parameters are null or
+not.
 This information is used during the computation.
 
 \textbf{\underbar{Computing:}}
@@ -206,13 +213,16 @@ This information is used during the computation.
 For the optimization, the computation of the friction coefficient is done
 in the \telfile{FRICTION\_CALC} subroutine for each node thanks to the loop
 \telfile{I = N\_START, N\_END}.
-When the option \telkey{FRICTION DATA} is not used, \telfile{N\_START} and \telfile{N\_END}
-are initialized to 1 and \telfile{NPOIN} in the subroutine \telfile{FRICTION\_UNIF}.
+When the option \telkey{FRICTION DATA} is not used, \telfile{N\_START} and
+\telfile{N\_END} are initialized to 1 and \telfile{NPOIN} in the subroutine
+\telfile{FRICTION\_UNIF}.
 Else, they take the same value and the loop on the node is done in the
-\telfile{FRICTION\_ZONES} subroutine (the parameters used for each node can be different).
+\telfile{FRICTION\_ZONES} subroutine (the parameters used for each node can be
+different).
 
 With this choice, the subroutine \telfile{FRICTION\_UNIF} is not optimized
-when the option \telkey{NON-SUBMERGED VEGETATION} is called (\telfile{FRICTION\_LINDNER}).
+when the option \telkey{NON-SUBMERGED VEGETATION} is called
+(\telfile{FRICTION\_LINDNER}).
 This option aims to correct the value of the bottom friction coefficient
 when there is partial submerged vegetation.
 
@@ -230,5 +240,3 @@ are stored in double precision.
 
 Then when a comparison is done between both methods, the difference may come
 from the difference between single and double precision.
-
-

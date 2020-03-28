@@ -22,13 +22,14 @@ number of values given to these keywords.
 
 Another option consists in associating the source(s) to a spatial area(s) of the
 domain and not to a single point.
-To use this option the user must create an external file which contains the coordinates
-of every source region (polygons).
+To use this option the user must create an external file which contains the
+coordinates of every source region (polygons).
 In this case the source will be placed at every point contained in the
 region (the region must contain at least one node). The advantage of this option
 is that the user can control the surface of the source. However, it is worth to
-notice that the surface computed by the program will not correspond exactly to the
-surface of the polygon indicated by the user. Indeed, the surface will be computed as
+notice that the surface computed by the program will not correspond exactly to
+the surface of the polygon indicated by the user.
+Indeed, the surface will be computed as
 the sum of the surfaces of every point (integral of basis functions).
 An example of file is given here: it indicates three source regions, defined
 through 4 pair of coordinates.
@@ -108,10 +109,12 @@ may be given with the keywords \telkey{VELOCITIES OF THE SOURCES ALONG X} and
 \telkey{VELOCITIES OF THE SOURCES ALONG Y.} If not, the user must program the
 two subroutines \telfile{USER\_VUSCE} (for the velocity along $x$) and
 \telfile{USER\_VVSCE} (for the velocity along $y$).
-In both subroutines, time, source number and water depth are available to the user.
+In both subroutines, time, source number and water depth are available to the
+user.
 
 When the sources are located through the keywords \telkey{ABSCISSAE OF SOURCES}
-or \telkey{GLOBAL NUMBERS OF SOURCE NODES}, the \telkey{WATER DISCHARGE OF SOURCES}
+or \telkey{GLOBAL NUMBERS OF SOURCE NODES}, the
+\telkey{WATER DISCHARGE OF SOURCES}
 is mandatory to take into account the velocity of the sources.
 On the contrary, if the source is located in a region (through
 \telkey{ASCII SOURCE DATA FILE}), the user can choose
@@ -138,5 +141,3 @@ value) or 2 (Dirac function). It should be noted that in the second case, the
 solutions are of course less smoothed.
 
 It is possible to manage sources without simulating tracer transport.
-
-
