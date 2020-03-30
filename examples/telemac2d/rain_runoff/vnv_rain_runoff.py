@@ -145,3 +145,85 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        import numpy as np
+        from data_manip.computation.polyline_integrals import flux_2d
+        from postel.plot1d import plot1d
+        import matplotlib.pyplot as plt
+
+        liste = ['1','3','5','7','8','9']
+        flux = []
+
+        for i in liste:
+
+            #Get T2D results file
+            res, _ = self.get_study_res('vnv_'+i+':T2DRES')
+
+            #Extract discharge at the outlet for each slope
+            line = [np.array([4.9,0.0]),np.array([4.9,1.])]
+            line_num = [20]
+
+            l, _, h = res.get_timeseries_on_polyline('WATER DEPTH',line,line_num)
+            l, _, u = res.get_timeseries_on_polyline('VELOCITY U',line,line_num)
+            l, _, v = res.get_timeseries_on_polyline('VELOCITY V',line,line_num)
+
+            #Compute the output discharges
+            flux_x = np.multiply(h,u)
+            flux_y = np.multiply(h,v)
+            flux.append(flux_2d(l,flux_x,flux_y))
+
+        #Extract data from csv
+        csv_file = './data/qoutex2.d'
+        qoutex = np.loadtxt(csv_file, delimiter=";", comments='#')
+
+        #Initialising figure
+        fig, ax = plt.subplots(figsize=(10,5))
+
+        #Plot for slope = 2%
+        plot1d(ax,res.times,flux[0],plot_label='Chen reco')
+        plot1d(ax,res.times,flux[3],plot_label='Classical reco')
+        plot1d(ax,qoutex[:,0],qoutex[:,1],plot_label='Analytical sol',\
+                x_label='Time (s)',y_label='Outlet discharges m\u00B3/s')
+
+        ax.legend()
+        fig_name = 'img/qout_2p'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+        plt.close()
+
+        #Extract data from csv
+        csv_file = './data/qoutex5.d'
+        qoutex = np.loadtxt(csv_file, delimiter=";", comments='#')
+
+        #Initialising figure
+        fig, ax = plt.subplots(figsize=(10,5))
+
+        #Plot for slope = 5%
+        plot1d(ax,res.times,flux[1],plot_label='Chen reco')
+        plot1d(ax,res.times,flux[4],plot_label='Classical reco')
+        plot1d(ax,qoutex[:,0],qoutex[:,1],plot_label='Analytical sol',\
+                x_label='Time (s)',y_label='Outlet discharges m\u00B3/s')
+
+        ax.legend()
+        fig_name = 'img/qout_5p'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+        plt.clf()
+
+        #Extract data from csv
+        csv_file = './data/qoutex25.d'
+        qoutex = np.loadtxt(csv_file, delimiter=";", comments='#')
+
+        #Initialising figure
+        fig, ax = plt.subplots(figsize=(10,5))
+
+        #Plot for slope = 5%
+        plot1d(ax,res.times,flux[2],plot_label='Chen reco')
+        plot1d(ax,res.times,flux[5],plot_label='Classical reco')
+        plot1d(ax,qoutex[:,0],qoutex[:,1],plot_label='Analytical sol',\
+                x_label='Time (s)',y_label='Outlet discharges m\u00B3/s')
+
+        ax.legend()
+        fig_name = 'img/qout_25p'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+        plt.clf()
