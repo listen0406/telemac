@@ -396,6 +396,8 @@
         ENDIF
       ENDIF
 !
+      CALL USER_RAIN(PLUIE)
+!
 !     SOURCES
 !
       IF(NREJET.GT.0) THEN

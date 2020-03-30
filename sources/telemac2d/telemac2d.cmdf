@@ -1111,6 +1111,7 @@ files: friction_def.f
   user_vvsce.f
   vvsce.f
   prosou.f
+  user_rain.f
   prosou_fv.f
   smagor.f
   spalallcl.f

@@ -3248,6 +3248,14 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE USER_RAIN
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE USER_SL
      &(I , N, SL)
       INTEGER, INTENT(IN) :: I,N
