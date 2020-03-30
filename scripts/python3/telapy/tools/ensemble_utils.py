@@ -56,6 +56,7 @@ class EnsDict(dict):
                 d_in = pickle.load(f)
                 self.__init__(d_in.select(var, time))
 
+    @staticmethod
     def load(pathfile='EnsDict.pkl', var=None, time=None, compress=False):
         """
         Create an ensemble object dict from the contents of a pickle binary file
@@ -77,6 +78,7 @@ class EnsDict(dict):
         if var is None and time is None:
             return self
 
+        outd = None
         if var is not None:
             try:
                 outd = EnsDict({var: self[var], 'Properties': self['Properties']})
@@ -154,7 +156,7 @@ class EnsDict(dict):
                 compat_v = True
                 for t in dict[v]:
                     compat_v = compat_v and t not in self[v]
-            compat = compat and compat_v
+                compat = compat and compat_v
         return compat
 
     def merge(self, dict, var=None, time=None):
@@ -214,6 +216,7 @@ class EnsDict(dict):
         d_out = deepcopy(self)
         d_out['Properties']['Members'] = np.concatenate((d_out['Properties']['Members'],
                                                          dict['Properties']['Members']))
+        perm = None
         if sort:
             perm = np.argsort(d_out['Properties']['Members'])
             d_out['Properties']['Members'] = d_out['Properties']['Members'][perm]
@@ -415,6 +418,7 @@ class EnsFields(EnsDict):
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         EnsDict.read(self, pathfile, var, time, compress)
 
+    @staticmethod
     def load(pathfile='EnsFields.pkl', var=None, time=None, compress=False):
         """
         Create a fields of interest dict from the contents of a pickle binary file
@@ -520,6 +524,7 @@ class EnsObs(EnsDict):
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         EnsDict.read(self, pathfile, var, time, compress)
 
+    @staticmethod
     def load(pathfile='EnsObs.pkl', var=None, time=None, compress=False):
         """
         Create an observations dict from the contents of a pickle binary file
