@@ -124,7 +124,14 @@ class VnvStudy(AbstractVnvStudy):
                 depth,
                 res.tri.x,
                 res.tri.y)
-        error = abs(250.-volume[0])
+
+        cas = TelemacCas('t2d_pluie_fv.cas', get_dico('telemac2d'))
+        rain = cas.get('RAIN OR EVAPORATION IN MM PER DAY')
+        duration = cas.get('DURATION OF RAIN OR EVAPORATION IN HOURS')
+        rain_mph = rain / 24000.
+        area = 10000.
+        total = rain_mph * duration * area
+        error = abs(total-volume[0])
 
         vnv_plot2d(\
             'WATER DEPTH',
