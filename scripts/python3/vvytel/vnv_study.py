@@ -45,6 +45,7 @@ class AbstractVnvStudy(ABC):
         self.action_time = OrderedDict()
         # Walltime for cluster run (default the one from options)
         self.walltime = options.walltime
+        self.listing = False
 
         self._init()
 
@@ -205,6 +206,8 @@ class AbstractVnvStudy(ABC):
 
         if run:
             print("  ~> {}: running on {} cores".format(name, study.ncsize))
+            if self.listing:
+                self.options.sortie_file = True
             # Forcing ncsize
             self.options.ncsize = study.ncsize
             self.options.walltime = self.walltime
