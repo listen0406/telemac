@@ -396,7 +396,7 @@
         ENDIF
       ENDIF
 !
-      CALL USER_RAIN(PLUIE)
+      CALL USER_RAIN
 !
 !     SOURCES
 !
