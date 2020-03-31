@@ -3,7 +3,8 @@
 !                       ****************
 !
      &  (W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,SMH,HN,QU,QV,LT,GAMMA,NPTFR,NBOR,
-     &   LIMPRO,XNEBOR,YNEBOR,KNEU,G,RAIN,PLUIE,H,EPS,ICIN)
+     &   LIMPRO,XNEBOR,YNEBOR,KNEU,G,RAIN,PLUIE,H,EPS,ICIN,
+     &   NTRAC,HT,HTN,FLUXT,FLUXT_OLD,SMTR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -66,6 +67,8 @@
 !>@param  [in,out]  W         (H,HU,HV)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE BIEF_DEF
+      USE BIEF
       USE INTERFACE_TELEMAC2D, EX_MAJZZ => MAJZZ
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -73,7 +76,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN,LT,NPTFR,KNEU,ICIN
+      INTEGER, INTENT(IN)             :: NPOIN,LT,NPTFR,KNEU,ICIN,NTRAC
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
       LOGICAL, INTENT(IN)             :: RAIN
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
@@ -84,10 +87,13 @@
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: G,PLUIE(*),H(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
+      TYPE(BIEF_OBJ), INTENT(IN)      :: HTN
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUXT_OLD
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,K
+      INTEGER I,K,ITRAC
       DOUBLE PRECISION FACT,UNMGAMMA,UGN,W1,XNC
 !
 !
@@ -133,10 +139,22 @@
 !
         DO I=1,NPOIN
           FACT=DT/AIRS(I)
+!
+!         HYDRO UPDATE
           W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I))
           IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
           W(2,I) = QU(I) + FACT*FLUX(I,2)
           W(3,I) = QV(I) + FACT*FLUX(I,3)
+
+!         TRACER UPDATE
+          IF (NTRAC.GE.0) THEN
+            DO ITRAC=1,NTRAC
+              HT%ADR(ITRAC)%P%R(I) = HTN%ADR(ITRAC)%P%R(I)
+     &            + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
+     &                   +SMTR%ADR(ITRAC)%P%R(I))
+            ENDDO
+          ENDIF
+!
         ENDDO
 !
       ELSEIF(GAMMA.GE.0.D0.AND.GAMMA.LT.1.D0) THEN
@@ -153,13 +171,28 @@
 !         YOU HAVE TO PUT GAMMA=1
         DO I=1,NPOIN
           FACT=DT/AIRS(I)
-          !--- FIRST TIME STEP
+!
+!         FIRST TIME STEP
+!         ---------------
           IF(LT.EQ.1)THEN
+!           HYDRO UPDATE
             W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I) )
             IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
             W(2,I) = QU(I) + FACT* FLUX(I,2)
             W(3,I) = QV(I) + FACT* FLUX(I,3)
+!
+!           TRACER UPDATE
+            IF (NTRAC.GE.0) THEN
+              DO ITRAC=1,NTRAC
+                HT%ADR(ITRAC)%P%R(I) = HTN%ADR(ITRAC)%P%R(I)
+     &              + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
+     &                     +SMTR%ADR(ITRAC)%P%R(I))
+              ENDDO
+            ENDIF
+!
+!         ----------------
           ELSE
+!           HYDRO UPDATE
             W(1,I) = HN(I) + FACT*(UNMGAMMA*FLUX_OLD(I,1) +
      &                             GAMMA*FLUX(I,1)+SMH(I))
             IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
@@ -167,6 +200,17 @@
      &                       GAMMA*FLUX(I,2))
             W(3,I) = QV(I) + FACT*(UNMGAMMA*FLUX_OLD(I,3) +
      &                       GAMMA*FLUX(I,3))
+!
+!           TRACER UPDATE
+            IF (NTRAC.GE.0) THEN
+              DO ITRAC=1,NTRAC
+                HT%ADR(ITRAC)%P%R(I) = HTN%ADR(ITRAC)%P%R(I) 
+     &              + FACT*(UNMGAMMA*FLUXT_OLD%ADR(ITRAC)%P%R(I)
+     &                     +GAMMA*FLUXT%ADR(ITRAC)%P%R(I)
+     &                     +SMTR%ADR(ITRAC)%P%R(I))
+              ENDDO
+            ENDIF
+!
           ENDIF
         ENDDO
 !

@@ -3,7 +3,7 @@
 !                       *******************
 !
      & (BILMAS,MASSES,MASS_RAIN,YASMH,NPOIN,SMH,RAIN,PLUIE,MESH,DT,H,QU,
-     &  QV,FLUX,FLUX_OLD,EPS,W,U,V)
+     &  QV,FLUX,FLUX_OLD,EPS,W,U,V,NTRAC,T,FLUXT,FLUXT_OLD,SMTR,MASSOU)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -38,16 +38,21 @@
 !
       IMPLICIT NONE
       LOGICAL, INTENT(IN) :: BILMAS,YASMH,RAIN
-      INTEGER, INTENT(IN) :: NPOIN
+      INTEGER, INTENT(IN) :: NPOIN,NTRAC
       DOUBLE PRECISION, INTENT(IN) :: DT,EPS
       DOUBLE PRECISION, INTENT(INOUT) :: MASSES,MASS_RAIN,SMH(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN),QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),FLUX_OLD(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),U(NPOIN),V(NPOIN)
-      TYPE(BIEF_OBJ) , INTENT(IN) :: PLUIE
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+      DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
+      TYPE(BIEF_OBJ) , INTENT(IN)     :: PLUIE
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
+      TYPE(BIEF_OBJ) , INTENT(IN)     :: SMTR, FLUXT
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T, FLUXT_OLD
 !
-      INTEGER :: I
+      INTEGER :: I, ITRAC
+      DOUBLE PRECISION P_DSUM
+      EXTERNAL         P_DSUM
 !
 !-----------------------------------------------------------------------
 !  COMPUTES VOLUME ADDED BY SOURCES
@@ -72,7 +77,7 @@
       ENDIF
 !
 !---------------------------------------------------------------------
-!     REPARE VARIABLES FOR OUTPUT AND FOR NEXT TIME STEP
+!     REPARE HYDRO VARIABLES FOR OUTPUT AND FOR NEXT TIME STEP
 !---------------------------------------------------------------------
 !
       DO I=1,NPOIN
@@ -86,7 +91,6 @@
         FLUX_OLD(I,3) = FLUX(I,3)
 !
 !       COMPUTE U AND V
-!
         IF (H(I).GT.EPS) THEN
           U(I)  = W(2,I) / H(I)
           V(I)  = W(3,I) / H(I)
@@ -94,7 +98,31 @@
           U(I) = 0.D0
           V(I) = 0.D0
         ENDIF
+!
+!---------------------------------------------------------------------
+!     REPARE TRACERS FOR OUTPUT AND FOR NEXT TIME STEP
+!---------------------------------------------------------------------
+!
+        IF (NTRAC.GE.0) THEN
+          DO ITRAC=1,NTRAC 
+!           SAVE TRACER FLUXES FOR NEXT TIME STEP
+            FLUXT_OLD%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I)
+!
+!           COMPUTE T
+            IF (H(I).GT.EPS) THEN
+              T%ADR(ITRAC)%P%R(I) = T%ADR(ITRAC)%P%R(I) / H(I)
+            ELSE
+              T%ADR(ITRAC)%P%R(I) = 0.D0
+            ENDIF
+!
+!           FINAL BALANCE OF TRACER
+            MASSOU(ITRAC) = MASSOU(ITRAC) + DT*SMTR%ADR(ITRAC)%P%R(I)
+          ENDDO
+        ENDIF
+!
       ENDDO
+!
+      IF(NCSIZE.GT.1)MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
 !
 !-----------------------------------------------------------------------
 !

@@ -360,7 +360,6 @@
 !
 !     MAJTRAC
       IF(DEJA_MT) THEN
-        DEALLOCATE(CET_MT)
         DEALLOCATE(DST_MT)
         DEALLOCATE(DSP_MT)
         DEALLOCATE(DSM_MT)

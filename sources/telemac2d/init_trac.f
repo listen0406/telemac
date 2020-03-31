@@ -2,8 +2,8 @@
                      SUBROUTINE INIT_TRAC
 !                    ********************
 !
-     &(T,TN,HN,HTN,NS,NTRAC,NSEG,NPTFR,SMTR,FLUHTEMP,FLUHBTEMP,
-     & MASSOU,FLUTENT,FLUTSOR,
+     &(T,TN,HN,HTN,NS,NTRAC,NSEG,NPTFR,SMTR,FLUXT,
+     & FLUHTEMP,FLUHBTEMP,MASSOU,FLUTENT,FLUTSOR,
      & SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,DIMT,
      & NREG,TNP,PT_IN_POLY)
 !
@@ -53,7 +53,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: HN(NS)
       TYPE(BIEF_OBJ), INTENT(IN)      :: TN
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T,HTN
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUHTEMP,FLUHBTEMP
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHTEMP,FLUHBTEMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -96,6 +96,7 @@
 !
 !       INIT FLUXES
         DO NSG=1,NSEG
+          FLUXT%ADR(ITRAC)%P%R(NSG)=0.D0
           FLUHTEMP%ADR(ITRAC)%P%R(NSG)=0.D0
         ENDDO
 !

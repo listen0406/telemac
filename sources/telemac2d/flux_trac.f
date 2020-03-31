@@ -6,7 +6,7 @@
      & X,Y,AIRS,NU,AIRE,HT,HTN,TN,ZF,NBOR,
      & TBOR,FLUTENT,FLUTSOR,SMTR,NORDRE,CMI,JMI,
      & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,H,
-     & HC,FLUHTEMP,FLUHBTEMP,MASSOU,DT,MESH,
+     & HC,FLUXT,FLUHTEMP,FLUHBTEMP,MASSOU,DT,MESH,
      & ELTSEG,IFABOR,VNOCL,EPS)
 !
 !***********************************************************************
@@ -55,7 +55,7 @@
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
       USE BIEF_DEF
-      USE DECLARATIONS_TELEMAC2D,ONLY: CET_MT,DST_MT,DSP_MT,
+      USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,
      &                                 DSM_MT,CORRT_MT,GRADI_MT,
      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
      &                                 DEJA_MT
@@ -85,7 +85,7 @@
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)      :: TN,HTN,TBOR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUHTEMP,FLUHBTEMP
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHTEMP,FLUHBTEMP
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -109,8 +109,6 @@
 !-----------------------------------------------------------------------
 !
       IF(.NOT.DEJA_MT) THEN
-        ALLOCATE(CET_MT(NS),STAT=ERR)
-        IF(ERR.NE.0) GO TO 1001
         ALLOCATE(DST_MT(2,NSEG),STAT=ERR)
         IF(ERR.NE.0) GO TO 1001
         ALLOCATE(DSP_MT(NS),STAT=ERR)
@@ -138,7 +136,6 @@
 !-----------------------------------------------------------------------
 !
 !     INITIALISES
-      CET_MT(:)=(/(0.D0,IS=1,NS)/)
       ALLOCATE(YESNO(NSEG),STAT=ERR)
       IF(ERR.GT.0)THEN
         WRITE(LU,2000) ERR
@@ -155,7 +152,7 @@
 !     COMPUTES THE DIFFUSION TERM
       IF(DIFT.OR.NORDRE.EQ.2) CALL GRADNODT(NS,NT,NU,AIRE,AIRS,
      &H,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,DXT,DYT,DIFT,
-     &CVIST,CET_MT,DT,MESH)
+     &CVIST,FLUXT%ADR(ITRAC)%P%R,DT,MESH)
 !
 !     *****************************
 !     REBUILDS 2ND ORDER FOR TRACER
@@ -384,8 +381,10 @@
               FLU41 =  UAS42 * FLU11
             ENDIF
 !
-            CET_MT(NUBO1) = CET_MT(NUBO1) - FLU41
-            CET_MT(NUBO2) = CET_MT(NUBO2) + FLU41
+            FLUXT%ADR(ITRAC)%P%R(NUBO1) = FLUXT%ADR(ITRAC)%P%R(NUBO1)
+     &                                  - FLU41
+            FLUXT%ADR(ITRAC)%P%R(NUBO2) = FLUXT%ADR(ITRAC)%P%R(NUBO2)
+     &                                  + FLU41
 !
             YESNO(NSG)=.TRUE.
           ENDIF
@@ -393,7 +392,9 @@
       ENDDO
       !  FOR PARALLELILSM
       IF(NCSIZE.GT.1)THEN
-        CALL PARCOM2(CET_MT,CET_MT,CET_MT,NS,1,2,1,MESH)
+        CALL PARCOM2(FLUXT%ADR(ITRAC)%P%R,
+     &               FLUXT%ADR(ITRAC)%P%R,
+     &               FLUXT%ADR(ITRAC)%P%R,NS,1,2,1,MESH)
       ENDIF
 !
 !     *********************************
@@ -414,34 +415,10 @@
             FLUTENT(ITRAC) = FLUTENT(ITRAC) + FLUT
           ENDIF
 !
-          CET_MT(IS) = CET_MT(IS) - FLUT
+          FLUXT%ADR(ITRAC)%P%R(IS) = FLUXT%ADR(ITRAC)%P%R(IS) - FLUT
 !
         ENDDO
       ENDIF
-!
-!     *********************************
-!     UPDATES HT
-!     *********************************
-!
-      DO IS =1,NS
-!
-!       UPDATE OF TRACER
-        FACT = DT/AIRS(IS)
-        HT%ADR(ITRAC)%P%R(IS) = HTN%ADR(ITRAC)%P%R(IS) 
-     &       + FACT*(CET_MT(IS) + SMTR%ADR(ITRAC)%P%R(IS))
-!
-        MASSOU(ITRAC) = MASSOU(ITRAC) + DT*SMTR%ADR(ITRAC)%P%R(IS)
-!
-!       TREATMENT OF DRY ZONES
-        IF(H(IS).LE.EPS) THEN
-          HT%ADR(ITRAC)%P%R(IS) = 0.D0
-        ELSE
-          HT%ADR(ITRAC)%P%R(IS) = HT%ADR(ITRAC)%P%R(IS)/H(IS)
-        ENDIF
-!
-      ENDDO
-!
-      IF(NCSIZE.GT.1)MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
 !
       DEALLOCATE(YESNO)
 !

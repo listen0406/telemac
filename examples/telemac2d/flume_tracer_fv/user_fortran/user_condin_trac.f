@@ -28,7 +28,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPOIN,ITRAC
+      INTEGER IPOIN
 !
       DOUBLE PRECISION EIKON, X1, X2
 !

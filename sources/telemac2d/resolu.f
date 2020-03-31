@@ -292,7 +292,7 @@
 !
       IF(NTRAC.GT.0) THEN
         CALL INIT_TRAC(T,TN,HN,HTN,NPOIN,NTRAC,NSEG,NPTFR,SMTR,
-     &                 FLUHTEMP,FLUHBTEMP,MASSOU,FLUTENT,FLUTSOR,
+     &                 FLUXT,FLUHTEMP,FLUHBTEMP,MASSOU,FLUTENT,FLUTSOR,
      &                 SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,DIMT,
      &                 NREG,TNP,PT_IN_POLY)
       ENDIF
@@ -323,19 +323,20 @@
      &                 X,Y,AIRS,IKLE,AIRE,T,HTN,TN,ZF,NBOR,
      &                 TBOR,FLUTENT,FLUTSOR,SMTR,NORDRE,CMI,JMI,
      &                 DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,DIFNU,BETA,DSZ,
-     &                 AIRST,H,HC,FLUHTEMP,FLUHBTEMP,MASSOU,DT,MESH,
-     &                 ELTSEG,IFABOR,VNOIN,EPS)
+     &                 AIRST,H,HC,FLUXT,FLUHTEMP,FLUHBTEMP,MASSOU,DT,
+     &                 MESH,ELTSEG,IFABOR,VNOIN,EPS)
       ENDIF
 !
       CALL MAJZZ(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,SMH,HN,QU,QV,LT,GAMMA,
      &           NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G,RAIN,PLUIE%R,
-     &           H,EPS,ICIN)
+     &           H,EPS,ICIN,NTRAC,T,HTN,FLUXT,FLUXT_OLD,SMTR)
 !
       CALL SOURCE_MOMENT(NPOIN,G,DT,W,HN,QU,QV,KFROT,YACORIOL,
      &                   CORIOLIS,SPHERIC,SINLAT,LT,FU,FV,YASMO)
 !
       CALL BILAN_FV(BILMAS,MASSES,MASS_RAIN,YASMH,NPOIN,SMH,RAIN,PLUIE,
-     &              MESH,DT,H,QU,QV,FLUX,FLUX_OLD,EPS,W,U,V)
+     &              MESH,DT,H,QU,QV,FLUX,FLUX_OLD,EPS,W,U,V,
+     &              NTRAC,T,FLUXT,FLUXT_OLD,SMTR,MASSOU)
 !
 !-----------------------------------------------------------------------
 !
