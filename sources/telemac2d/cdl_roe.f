@@ -2,7 +2,7 @@
                         SUBROUTINE CDL_ROE
 !                       ******************
      &(NPTFR,NBOR,LIMPRO,KDIR,KDDL,KNEU,WINF,XNEBOR,YNEBOR,FLUX,W,G,
-     & FLBOR,NPOIN,FLUHBOR,NTRAC)
+     & FLBOR,NPOIN,FLUHBTEMP,NTRAC)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -12,7 +12,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in]      FLBOR      IN AND OUT WATER MASS FLUX
-!>@param  [in,out]  FLUHBOR    BORD FLUX FOR TRACER
+!>@param  [in,out]  FLUHBTEMP  BORD FLUX FOR TRACER
 !>@param  [in,out]  FLUX       FLUX
 !>@param  [in]      G          GRAVITY CONSTANT
 !>@param  [in]      KDDL       CONVENTION FOR FREE POINTS (BC)
@@ -39,7 +39,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: YNEBOR(2*NPTFR),W(3,NPOIN),G
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),WINF(3,NPTFR)
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBOR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLBOR
 !
       INTEGER :: K,NB,INDIC,IEL,ITRAC
@@ -206,7 +206,7 @@
 !         TRACERS
           IF(NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
-              FLUHBOR%ADR(ITRAC)%P%R(K) = FLULOC(1)*RNORM
+              FLUHBTEMP%ADR(ITRAC)%P%R(K) = FLULOC(1)*RNORM
             ENDDO
           ENDIF
 !

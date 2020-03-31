@@ -2,7 +2,7 @@
                      SUBROUTINE INIT_TRAC
 !                    ********************
 !
-     &(T,TN,HN,HTN,NS,NTRAC,NSEG,NPTFR,SMTR,FLUXT,FLUHBOR,
+     &(T,TN,HN,HTN,NS,NTRAC,NSEG,NPTFR,SMTR,FLUHTEMP,FLUHBTEMP,
      & MASSOU,FLUTENT,FLUTSOR,
      & SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,DIMT,
      & NREG,TNP,PT_IN_POLY)
@@ -14,8 +14,8 @@
 !>@brief    INITIALISES TRACERS.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  FLUHBOR    BORD FLUX FOR TRACER
-!>@param  [in,out]  FLUXT      FLUX FOR TRACER
+!>@param  [in,out]  FLUHBTEMP    BORD FLUX FOR TRACER
+!>@param  [in,out]  FLUHTEMP      FLUX FOR TRACER
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NS             |-->| TOTAL NUMER OF POINTS IN THE MESH
 !| NSEG           |-->| NUMBER OF EDGES IN THE MESH
@@ -53,7 +53,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: HN(NS)
       TYPE(BIEF_OBJ), INTENT(IN)      :: TN
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T,HTN
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHBOR
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUHTEMP,FLUHBTEMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -96,12 +96,12 @@
 !
 !       INIT FLUXES
         DO NSG=1,NSEG
-          FLUXT%ADR(ITRAC)%P%R(NSG)=0.D0
+          FLUHTEMP%ADR(ITRAC)%P%R(NSG)=0.D0
         ENDDO
 !
 !       INIT BOUNDARY FLUXES
         DO IS=1,NPTFR
-          FLUHBOR%ADR(ITRAC)%P%R(IS)=0.D0
+          FLUHBTEMP%ADR(ITRAC)%P%R(IS)=0.D0
         ENDDO
 !
         CALL OS('X=Y     ',X=T%ADR(ITRAC)%P,Y=TN%ADR(ITRAC)%P)

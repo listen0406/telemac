@@ -3,7 +3,7 @@
 !                       *****************
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,W,CE,FLUENT,FLUSORT,FLBOR,EPS,
-     & ZF,G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,FLUHBOR,NTRAC,ICIN)
+     & ZF,G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,FLUHBTEMP,NTRAC,ICIN)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -19,7 +19,7 @@
 !>@param  [in]      EPS        TOLERANCE
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUENT     ENTERING MASS FLUX
-!>@param  [in,out]  FLUHBOR    BOUNDARY FLUX FOR THE TRACER
+!>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR THE TRACER
 !>@param  [in,out]  FLUSORT    EXITING MASS FLUX
 !>@param  [in]      HBOR       IMPOSED VALUES FOR H
 !>@param  [in]      ICIN       WHICH SCHEME
@@ -54,7 +54,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NS),ZF(NS),EPS,G
       DOUBLE PRECISION, INTENT(IN)    :: DT,DTHAUT(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3),FLUENT,FLUSORT
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBOR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
@@ -383,7 +383,7 @@
 !       TRACERS
         IF(NTRAC.GT.0) THEN
           DO ITRAC=1,NTRAC
-            FLUHBOR%ADR(ITRAC)%P%R(K) = VNL(K)*FLX(K,1)
+            FLUHBTEMP%ADR(ITRAC)%P%R(K) = VNL(K)*FLX(K,1)
           ENDDO
         ENDIF
 !

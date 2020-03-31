@@ -3,7 +3,7 @@
 !                       ******************
 !
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,G,HBOR,UBOR,VBOR,UA,
-     & CE,FLUENT,FLUSORT,FLBOR,DTHAUT,DT,CFL,FLUHBOR,NTRAC,MESH)
+     & CE,FLUENT,FLUSORT,FLBOR,DTHAUT,DT,CFL,FLUHBTEMP,NTRAC,MESH)
 !
 !***********************************************************************
 ! TELEMAC 2D
@@ -42,7 +42,7 @@
 !>@param  [in,out]  DT         TIME STEP
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUENT     ENTERING MASS FLUX
-!>@param  [in,out]  FLUHBOR    BOUNDARY FLUX FOR THE TRACER
+!>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR THE TRACER
 !>@param  [in,out]  FLUSORT    EXITING MASS FLUX
 !>@param  [in]      KDIR       CONVENTION FOR DIRICHLET POINTS
 !>@param  [in]      KNEU       CONVENTION FOR NEUMANN POINTS
@@ -76,7 +76,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: G,CFL
       DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3),FLUENT,FLUSORT
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBOR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
@@ -389,7 +389,7 @@
 !         TRACERS
           IF(NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
-              FLUHBOR%ADR(ITRAC)%P%R(K) = FLUH(K)
+              FLUHBTEMP%ADR(ITRAC)%P%R(K) = FLUH(K)
             ENDDO
           ENDIF
 !

@@ -3,7 +3,7 @@
 !                       *****************
 
      &(NS,NELEM,NSEG,NUBO,G,W,ZF,VNOCL,X,Y,ELTSEG,CE,IFABOR,HROPT,ICIN,
-     & DT,DTHAUT,FLUXT,NTRAC,NEISEG,CORR_I,CORR_J,CORR_HL,CORR_HR,
+     & DT,DTHAUT,FLUHTEMP,NTRAC,NEISEG,CORR_I,CORR_J,CORR_HL,CORR_HR,
      & CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
 !***********************************************************************
@@ -27,7 +27,7 @@
 !>@param  [in]      DT         TIME STEP
 !>@param  [in]      DTHAUT     CHARACTERISTIC LENGTH USED FOR CFL
 !>@param  [in]      ELTSEG     SEGMENT NUMBERS PER ELEMENT
-!>@param  [in,out]  FLUXT      FLUX FOR TRACER
+!>@param  [in,out]  FLUHTEMP   FLUX FOR TRACER
 !>@param  [in]      G          GRAVITY CONSTANT
 !>@param  [in]      HROPT      OPTION FOR HYDROSTATIC RECONSTRUCTION:
 !!                             1:AUDUSSE, 2: CHEN
@@ -66,7 +66,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: CORR_VL(NSEG),CORR_VR(NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: CORR_ZL(NSEG),CORR_ZR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3)
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUHTEMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -358,7 +358,7 @@
 !             ************************
               IF(NTRAC.GT.0) THEN
                 DO ITRAC=1,NTRAC
-                  FLUXT%ADR(ITRAC)%P%R(NSG)=RNN*FLXG(1)
+                  FLUHTEMP%ADR(ITRAC)%P%R(NSG)=RNN*FLXG(1)
                 ENDDO
               ENDIF
 !

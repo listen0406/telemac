@@ -6,7 +6,7 @@
      & X,Y,AIRS,NU,AIRE,HT,HTN,TN,ZF,NBOR,
      & TBOR,FLUTENT,FLUTSOR,SMTR,NORDRE,CMI,JMI,
      & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,H,
-     & HC,FLUXT,FLUHBOR,MASSOU,DT,MESH,
+     & HC,FLUHTEMP,FLUHBTEMP,MASSOU,DT,MESH,
      & ELTSEG,IFABOR,VNOCL,EPS)
 !
 !***********************************************************************
@@ -28,9 +28,9 @@
 !| DSZ            |-->| VARIATION OF Z FOR ORDRE 2
 !| DT             |-->| TIME STEP FOR TRACER
 !| DXT,DYT        |---| GRADIENTS AT THE NODES
-!| FLUHBOR        |-->| MASS FLUX AT THE BOUNDARY
+!| FLUHBTEMP      |-->| MASS FLUX AT THE BOUNDARY
 !| FLUTENT,FLUTSOR|<--| TRACER FLUX AT THE INLET AND OUTLET
-!| FLUXT          |-->| MASS FLUX OF TRACER
+!| FLUHTEMP       |-->| MASS FLUX OF TRACER
 !| HC             |-->| STOCKED H RECONSTRUCTED FOR ORDRE 2
 !| H              |-->| STOCKED WATER DEPTH
 !| HT             |<--| HT AT TIME N+1
@@ -85,7 +85,7 @@
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)      :: TN,HTN,TBOR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHBOR
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUHTEMP,FLUHBTEMP
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -105,20 +105,6 @@
 !-----------------------------------------------------------------------
 !     LOOP ON TRACERS
       DO ITRAC=1,NTRAC
-! 
-! HT:       HT%ADR(ITRAC)%P%R 
-! HTN:      HTN%ADR(ITRAC)%P%R
-! TN:       TN%ADR(ITRAC)%P%R
-! 
-! FLUXT:    FLUXT%ADR(ITRAC)%P%R
-! FLUHBOR:  FLUHBOR%ADR(ITRAC)%P%R
-! SMTR:     SMTR%ADR(ITRAC)%P%R
-! 
-! TBOR:     TBOR%ADR(ITRAC)%P%R
-! 
-! FLUTENT:  FLUTENT(ITRAC)
-! FLUTSOR:  FLUTSOR(ITRAC)
-! MASSOU:   MASSOU(ITRAC)
 ! 
 !-----------------------------------------------------------------------
 !
@@ -380,7 +366,7 @@
             UAS41 = TN%ADR(ITRAC)%P%R(NUBO1)
             UAS42 = TN%ADR(ITRAC)%P%R(NUBO2)
 !
-            FLU11 = FLUXT%ADR(ITRAC)%P%R(NSG)
+            FLU11 = FLUHTEMP%ADR(ITRAC)%P%R(NSG)
 !
             IF (FLU11.GE.0.) THEN
               IF(NORDRE.EQ.2) THEN
@@ -418,7 +404,7 @@
         DO K=1,NPTFR
           IS=NBOR(K)
 !
-          FLUH = FLUHBOR%ADR(ITRAC)%P%R(K)
+          FLUH = FLUHBTEMP%ADR(ITRAC)%P%R(K)
 !
           IF(FLUH.GE.0.D0) THEN
             FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
