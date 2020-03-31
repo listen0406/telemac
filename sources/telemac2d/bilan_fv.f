@@ -98,13 +98,15 @@
           U(I) = 0.D0
           V(I) = 0.D0
         ENDIF
+      ENDDO
 !
 !---------------------------------------------------------------------
 !     REPARE TRACERS FOR OUTPUT AND FOR NEXT TIME STEP
 !---------------------------------------------------------------------
 !
-        IF (NTRAC.GE.0) THEN
-          DO ITRAC=1,NTRAC 
+      IF (NTRAC.GE.0) THEN
+        DO ITRAC=1,NTRAC
+          DO I=1,NPOIN
 !           SAVE TRACER FLUXES FOR NEXT TIME STEP
             FLUXT_OLD%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I)
 !
@@ -118,14 +120,13 @@
 !           FINAL BALANCE OF TRACER
             MASSOU(ITRAC) = MASSOU(ITRAC) + DT*SMTR%ADR(ITRAC)%P%R(I)
           ENDDO
-        ENDIF
 !
-      ENDDO
+          IF(NCSIZE.GT.1)MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
 !
-      IF(NCSIZE.GT.1)MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
+        ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
-!
 !
       RETURN
       END
