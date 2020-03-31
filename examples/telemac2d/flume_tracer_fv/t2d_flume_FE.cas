@@ -17,7 +17,7 @@ RESULTS FILE                    = r2d_flume.slf
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N,O'
 /
 GRAPHIC PRINTOUT PERIOD         = 10
 LISTING PRINTOUT PERIOD         = 10
@@ -76,10 +76,10 @@ H CLIPPING     : NO
 /----------------------------------------------
 /
 NUMBER OF TRACERS               = 1
-NAMES OF TRACERS                = 'TRACER 1'
+NAMES OF TRACERS                = 'TRACER 1'; 'TRACER 2'
 /
-INITIAL VALUES OF TRACERS       = 0.
-PRESCRIBED TRACERS VALUES       = 0.0;0.0 
+INITIAL VALUES OF TRACERS       = 0.; 0.
+PRESCRIBED TRACERS VALUES       = 0.0;0.0 ; 0.0;0.0
 /
 SCHEME FOR ADVECTION OF TRACERS          = 1 
 SCHEME OPTION FOR ADVECTION OF TRACERS   = 1 
@@ -94,4 +94,4 @@ COEFFICIENT FOR DIFFUSION OF TRACERS     = 0.
 /----------------------------------------------
 /
 NUMBER OF PRIVATE ARRAYS = 1
-NAMES OF PRIVATE VARIABLES = 'ANALYTIC SOL T'
+NAMES OF PRIVATE VARIABLES = 'SOL T1' ;  'SOL T2'

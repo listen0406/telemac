@@ -128,12 +128,25 @@ class VnvStudy(AbstractVnvStudy):
                 res_list,
                 res_labels,
                 record=record,
-                ref_name='ANALYTIC SOL T',
+                ref_name='SOL T1',
                 fig_size=(8, 4),
                 y_label='tracer',
                 x_label='x',
-                fig_name='img/t2d_flume_ef_T_{}'.format(record),
+                fig_name='img/t2d_flume_ef_T1_{}'.format(record),
                 plot_bottom=True,
                 markers=True,
                 markevery=15)
 
+            vnv_plot1d_polylines(\
+                'TRACER 2',
+                res_list,
+                res_labels,
+                record=record,
+                ref_name='SOL T2',
+                fig_size=(8, 4),
+                y_label='tracer',
+                x_label='x',
+                fig_name='img/t2d_flume_ef_T2_{}'.format(record),
+                plot_bottom=True,
+                markers=True,
+                markevery=15)

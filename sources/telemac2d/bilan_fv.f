@@ -79,6 +79,7 @@
         H(I)  = W(1,I)
         QU(I) = W(2,I)
         QV(I) = W(3,I)
+!
 !       SAVE FLUXES FOR NEXT TIME STEP
         FLUX_OLD(I,1) = FLUX(I,1)
         FLUX_OLD(I,2) = FLUX(I,2)

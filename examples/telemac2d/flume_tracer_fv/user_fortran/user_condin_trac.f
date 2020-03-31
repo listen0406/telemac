@@ -30,18 +30,29 @@
 !
       INTEGER IPOIN,ITRAC
 !
-      DOUBLE PRECISION EIKON
+      DOUBLE PRECISION EIKON, X1, X2
 !
       INTRINSIC EXP
 !
 !-----------------------------------------------------------------------
 !
       IF(NTRAC.GT.0) THEN
-        DO ITRAC=1,NTRAC
-          DO IPOIN=1,NPOIN
-            EIKON=((X(IPOIN)-5.0D0)**2)
-            T%ADR(ITRAC)%P%R(IPOIN) = EXP(-0.5D0*EIKON)
-          ENDDO
+        DO IPOIN=1,NPOIN
+!
+          EIKON=((X(IPOIN)-5.0D0)**2)
+!
+!         Tracer 1:
+          T%ADR(1)%P%R(IPOIN) = EXP(-0.5D0*EIKON)
+!
+!         Tracer 2:
+          X1 = 2.50D0
+          X2 = 7.50D0
+          IF (X(IPOIN).GE.X1 .AND. X(IPOIN).LE.X2) THEN
+            T%ADR(2)%P%R(IPOIN) = 1.D0
+          ELSE
+            T%ADR(2)%P%R(IPOIN) = 0.D0
+          ENDIF
+!
         ENDDO
       ENDIF
 !

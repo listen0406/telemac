@@ -316,19 +316,12 @@
      &             CORR_ZL,CORR_ZR)
 !
       IF(NTRAC.GT.0) THEN
-        DO ITRAC=1,NTRAC
-          CALL FLUX_TRAC(NPOIN,NELMAX,DIMT,NSEG,NPTFR,NUBO,
-     &                   X,Y,AIRS,IKLE,AIRE,T%ADR(ITRAC)%P%R,
-     &                   HTN%ADR(ITRAC)%P%R,TN%ADR(ITRAC)%P%R,ZF,NBOR,
-     &                   TBOR%ADR(ITRAC)%P%R,FLUTENT(ITRAC),
-     &                   FLUTSOR(ITRAC),
-     &                   SMTR%ADR(ITRAC)%P%R,NORDRE,CMI,JMI,
-     &                   DJXT,DJYT,DXT,DYT,
-     &                   DPX,DPY,DIFT,DIFNU,BETA,DSZ,AIRST,H,
-     &                   HC,FLUXT%ADR(ITRAC)%P%R,FLUHBOR%ADR(ITRAC)%P%R,
-     &                   MASSOU(ITRAC),DT,MESH,ELTSEG,IFABOR,VNOIN,EPS)
-!
-        ENDDO
+        CALL FLUX_TRAC(NPOIN,NELMAX,NTRAC,DIMT,NSEG,NPTFR,NUBO,
+     &                 X,Y,AIRS,IKLE,AIRE,T,HTN,TN,ZF,NBOR,
+     &                 TBOR,FLUTENT,FLUTSOR,SMTR,NORDRE,CMI,JMI,
+     &                 DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,DIFNU,BETA,DSZ,
+     &                 AIRST,H,HC,FLUXT,FLUHBOR,MASSOU,DT,MESH,
+     &                 ELTSEG,IFABOR,VNOIN,EPS)
       ENDIF
 !
       CALL MAJZZ(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,SMH,HN,QU,QV,LT,GAMMA,

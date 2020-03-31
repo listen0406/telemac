@@ -17,12 +17,12 @@ RESULTS FILE                    = r2d_flume.slf
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N,O'
 /
 GRAPHIC PRINTOUT PERIOD         = 10
 LISTING PRINTOUT PERIOD         = 10
 /
-DURATION                        = 8
+DURATION                        = 7.5
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
 /
@@ -60,15 +60,15 @@ H CLIPPING                      = NO
 /  TRACER
 /----------------------------------------------
 /
-NUMBER OF TRACERS               = 1
-NAMES OF TRACERS                = 'TRACER 1'
+NUMBER OF TRACERS               = 2
+NAMES OF TRACERS                = 'TRACER 1'; 'TRACER 2'
 /
-INITIAL VALUES OF TRACERS       = 0.
-PRESCRIBED TRACERS VALUES       = 0.0;0.0
+INITIAL VALUES OF TRACERS       = 0.; 0.
+PRESCRIBED TRACERS VALUES       = 0.0;0.0 ; 0.0;0.0
 /
 /----------------------------------------------
 /  TRACER ANALYTIC SOLUTION
 /----------------------------------------------
 /
-NUMBER OF PRIVATE ARRAYS = 1
-NAMES OF PRIVATE VARIABLES = 'ANALYTIC SOL T'
+NUMBER OF PRIVATE ARRAYS = 2
+NAMES OF PRIVATE VARIABLES = 'SOL T1'; 'SOL T2'

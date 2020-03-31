@@ -25,7 +25,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION X0, Y0, STATIONNARY_VELOCITY
+      DOUBLE PRECISION X0, Y0, X1, X2, STATIONNARY_VELOCITY
       INTEGER I
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -35,10 +35,19 @@
         DO I = 1,NPOIN
           STATIONNARY_VELOCITY = 1.0D0
           X0 = 5.0D0 + STATIONNARY_VELOCITY*AT
-          Y0 = 1.0D0 
+          Y0 = 1.0D0
 !
-          ! Tracer
+!         Tracer 1:
           PRIVE1(I) = EXP(-0.5D0*((X(I)-X0)**2))
+!
+!         Tracer 2:
+          X1 = 2.50D0 + STATIONNARY_VELOCITY*AT
+          X2 = 7.50D0 + STATIONNARY_VELOCITY*AT
+          IF (X(I).GE.X1 .AND. X(I).LE.X2) THEN
+            PRIVE2(I) = 1.D0
+          ELSE
+            PRIVE2(I) = 0.D0
+          ENDIF
 !
         ENDDO
       ENDIF

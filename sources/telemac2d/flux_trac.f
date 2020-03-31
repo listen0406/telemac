@@ -2,7 +2,7 @@
                      SUBROUTINE FLUX_TRAC
 !                    ********************
 !
-     &(NS,NT,DIMT,NSEG,NPTFR,NUBO,
+     &(NS,NT,NTRAC,DIMT,NSEG,NPTFR,NUBO,
      & X,Y,AIRS,NU,AIRE,HT,HTN,TN,ZF,NBOR,
      & TBOR,FLUTENT,FLUTSOR,SMTR,NORDRE,CMI,JMI,
      & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,H,
@@ -66,30 +66,31 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL, INTENT(IN) :: DIFT
-      INTEGER, INTENT(IN) :: NSEG,NPTFR,NORDRE,DIMT,NS,NT
+      INTEGER, INTENT(IN) :: NSEG,NPTFR,NORDRE,DIMT,NS,NT,NTRAC
       INTEGER, INTENT(IN) :: NUBO(2,NSEG),NU(NT,3)
       INTEGER, INTENT(IN) :: NBOR(NPTFR),JMI(*)
       INTEGER, INTENT(IN)             :: ELTSEG(NT,3)
       INTEGER, INTENT(IN)             :: IFABOR(NT,3)
-      DOUBLE PRECISION, INTENT(INOUT) :: HT(DIMT),FLUTENT,FLUTSOR
-      DOUBLE PRECISION, INTENT(INOUT) :: MASSOU
-      DOUBLE PRECISION, INTENT(IN)    :: TBOR(*),DSZ(2,*)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
+      DOUBLE PRECISION, INTENT(IN)    :: DSZ(2,*)
       DOUBLE PRECISION, INTENT(IN)    :: X(NS),Y(NS),AIRS(NS),AIRE(NT)
-      DOUBLE PRECISION, INTENT(IN)    :: HTN(DIMT),TN(DIMT),ZF(*)
-      DOUBLE PRECISION, INTENT(IN)    :: SMTR(DIMT),DPX(3,NT),DPY(3,NT)
+      DOUBLE PRECISION, INTENT(IN)    :: ZF(*)
+      DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NT),DPY(3,NT)
       DOUBLE PRECISION, INTENT(IN)    :: CMI(2,*),AIRST(2,*),CVIST
       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(*),DJYT(*),DXT(*),DYT(*)
       DOUBLE PRECISION, INTENT(INOUT) :: BETA
-      DOUBLE PRECISION, INTENT(IN)    :: H(*),VNOCL(3,NSEG)
-      DOUBLE PRECISION, INTENT(IN)    :: HC(2,*),FLUXT(*)
-      DOUBLE PRECISION, INTENT(IN)    :: FLUHBOR(*),DT
-      DOUBLE PRECISION, INTENT(IN)    :: EPS
+      DOUBLE PRECISION, INTENT(IN)    :: H(*),VNOCL(3,NSEG),HC(2,*)
+      DOUBLE PRECISION, INTENT(IN)    :: DT,EPS
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
+      TYPE(BIEF_OBJ), INTENT(IN)      :: TN,HTN,TBOR
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHBOR
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,K,NSG,NUBO1,NUBO2,J,ILIM,ERR,I,IEL
+      INTEGER IS,K,NSG,NUBO1,NUBO2,J,ILIM,ERR,I,IEL,ITRAC
 !
       DOUBLE PRECISION ZF1,ZF2,FLUH,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
       DOUBLE PRECISION FLU11,FLU41,UAS41,UAS42,DSZ1,DSZ2
@@ -101,6 +102,24 @@
       DOUBLE PRECISION P_DSUM
       EXTERNAL         P_DSUM
 !
+!-----------------------------------------------------------------------
+!     LOOP ON TRACERS
+      DO ITRAC=1,NTRAC
+! 
+! HT:       HT%ADR(ITRAC)%P%R 
+! HTN:      HTN%ADR(ITRAC)%P%R
+! TN:       TN%ADR(ITRAC)%P%R
+! 
+! FLUXT:    FLUXT%ADR(ITRAC)%P%R
+! FLUHBOR:  FLUHBOR%ADR(ITRAC)%P%R
+! SMTR:     SMTR%ADR(ITRAC)%P%R
+! 
+! TBOR:     TBOR%ADR(ITRAC)%P%R
+! 
+! FLUTENT:  FLUTENT(ITRAC)
+! FLUTSOR:  FLUTSOR(ITRAC)
+! MASSOU:   MASSOU(ITRAC)
+! 
 !-----------------------------------------------------------------------
 !
       IF(.NOT.DEJA_MT) THEN
@@ -149,7 +168,8 @@
 !     COMPUTES THE TRACER GRADIENTS BY TRIANGLE AND BY NODE
 !     COMPUTES THE DIFFUSION TERM
       IF(DIFT.OR.NORDRE.EQ.2) CALL GRADNODT(NS,NT,NU,AIRE,AIRS,
-     &H,TN,DPX,DPY,DJXT,DJYT,DXT,DYT,DIFT,CVIST,CET_MT,DT,MESH)
+     &H,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,DXT,DYT,DIFT,
+     &CVIST,CET_MT,DT,MESH)
 !
 !     *****************************
 !     REBUILDS 2ND ORDER FOR TRACER
@@ -357,10 +377,10 @@
               NUBO2 = NUBO(1,NSG)
             ENDIF
 !
-            UAS41     = TN(NUBO1)
-            UAS42     = TN(NUBO2)
+            UAS41 = TN%ADR(ITRAC)%P%R(NUBO1)
+            UAS42 = TN%ADR(ITRAC)%P%R(NUBO2)
 !
-            FLU11=FLUXT(NSG)
+            FLU11 = FLUXT%ADR(ITRAC)%P%R(NSG)
 !
             IF (FLU11.GE.0.) THEN
               IF(NORDRE.EQ.2) THEN
@@ -398,14 +418,14 @@
         DO K=1,NPTFR
           IS=NBOR(K)
 !
-          FLUH = FLUHBOR(K)
+          FLUH = FLUHBOR%ADR(ITRAC)%P%R(K)
 !
           IF(FLUH.GE.0.D0) THEN
-            FLUT = TN(IS)*FLUH
-            FLUTSOR = FLUTSOR + FLUT
+            FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
+            FLUTSOR(ITRAC) = FLUTSOR(ITRAC) + FLUT
           ELSE
-            FLUT = TBOR(K)*FLUH
-            FLUTENT = FLUTENT + FLUT
+            FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLUH
+            FLUTENT(ITRAC) = FLUTENT(ITRAC) + FLUT
           ENDIF
 !
           CET_MT(IS) = CET_MT(IS) - FLUT
@@ -419,22 +439,29 @@
 !
       DO IS =1,NS
 !
+!       UPDATE OF TRACER
         FACT = DT/AIRS(IS)
-        HT(IS)  = HTN(IS) + FACT*(CET_MT(IS)+SMTR(IS))
-        MASSOU = MASSOU + DT*SMTR(IS)
+        HT%ADR(ITRAC)%P%R(IS) = HTN%ADR(ITRAC)%P%R(IS) 
+     &       + FACT*(CET_MT(IS) + SMTR%ADR(ITRAC)%P%R(IS))
 !
+        MASSOU(ITRAC) = MASSOU(ITRAC) + DT*SMTR%ADR(ITRAC)%P%R(IS)
+!
+!       TREATMENT OF DRY ZONES
         IF(H(IS).LE.EPS) THEN
-          HT(IS) = 0.D0
+          HT%ADR(ITRAC)%P%R(IS) = 0.D0
         ELSE
-          HT(IS) = HT(IS)/H(IS)
+          HT%ADR(ITRAC)%P%R(IS) = HT%ADR(ITRAC)%P%R(IS)/H(IS)
         ENDIF
 !
       ENDDO
 !
-      IF(NCSIZE.GT.1)MASSOU=P_DSUM(MASSOU)
+      IF(NCSIZE.GT.1)MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
 !
       DEALLOCATE(YESNO)
 !
+!-----------------------------------------------------------------------
+!     END OF LOOP ON TRACERS
+      ENDDO
 !-----------------------------------------------------------------------
 !
       RETURN
