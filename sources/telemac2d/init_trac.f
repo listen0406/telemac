@@ -4,7 +4,7 @@
 !
      &(T,TN,HN,HTN,NS,NTRAC,NSEG,NPTFR,SMTR,FLUXT,
      & FLUHTEMP,FLUHBTEMP,MASSOU,FLUTENT,FLUTSOR,
-     & SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,DIMT,
+     & SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,
      & NREG,TNP,PT_IN_POLY)
 !
 !***********************************************************************
@@ -14,24 +14,29 @@
 !>@brief    INITIALISES TRACERS.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  FLUHBTEMP    BORD FLUX FOR TRACER
+!>@param  [in,out]  FLUXT         FLUX FOR TRACER AT TIME N
+!>@param  [in,out]  FLUHBTEMP     BORD FLUX FOR TRACER
 !>@param  [in,out]  FLUHTEMP      FLUX FOR TRACER
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NS             |-->| TOTAL NUMER OF POINTS IN THE MESH
-!| NSEG           |-->| NUMBER OF EDGES IN THE MESH
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| SMH            |-->| SOURCE TERMS FOR CONTINUITY EQUATION
-!| SMTR           |<--| TRACER SOURCE TERMS
-!| ISCE           |-->| GLOBAL INDICES OF SOURCE POINTS
-!| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
-!| MAXTRA         |-->| MAXIMUM NUMER OF TRACERS
-!| DIMT           |-->| DIMENSION OF THE TRACER
-!| NREG           |-->| NUMBER OF SOURCE REGIONS
-!| NREJET         |-->| NUMBER OF SOURCE/SINK
-!| PT_IN_POLY     |-->| NUMBERS OF NODES CONTAINED IN THE SOURCE REGIONS
-!| SMH            |-->| SOURCE TERMS FOR CONTINUITY EQUATION
-!| TNP            |-->| NUMBER OF MESH POINTS CONTAINED IN SOURCE REGIONS
-!| TSCE2          |-->| VALUES OF TRACERS AT SOURCES
+!>@param  [in]      HN            WATER DEPTH AT TIME N
+!>@param  [in,out]  HTN           TRACER*DEPTH AT TIME N
+!>@param  [in]      NPTFR         NUMBER OF BOUNDARY POINTS
+!>@param  [in]      NS            TOTAL NUMER OF POINTS IN THE MESH
+!>@param  [in]      NSEG          NUMBER OF EDGES IN THE MESH
+!>@param  [in]      NTRAC         NUMBER OF TRACERS
+!>@param  [in]      ISCE          GLOBAL INDICES OF SOURCE POINTS
+!>@param  [in]      MAXSCE        MAXIMUM NUMBER OF SOURCES
+!>@param  [in]      MAXTRA        MAXIMUM NUMER OF TRACERS
+!>@param  [in]      NREG          NUMBER OF SOURCE REGIONS
+!>@param  [in]      NREJET        NUMBER OF SOURCE/SINK
+!>@param  [in]      PT_IN_POLY    NUMBERS OF NODES CONTAINED IN THE
+!                                 SOURCE REGIONS
+!>@param  [in]      SMH           SOURCE TERMS FOR CONTINUITY EQUATION
+!>@param  [in,out]  SMTR          SOURCE TERMS FOR TRACEUR
+!>@param  [in]      TNP           NUMBER OF MESH POINTS CONTAINED IN
+!                                 SOURCE REGIONS
+!>@param  [in]      TSCE2         VALUES OF TRACERS AT SOURCES
+!>@param  [in,out]  T             TRACER
+!>@param  [in]      TN            TRACER AT TIME N
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -41,7 +46,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: NS,NSEG,NPTFR,NTRAC
-      INTEGER         , INTENT(IN)    :: NREJET,ISCE(*),DIMT
+      INTEGER         , INTENT(IN)    :: NREJET,ISCE(*)
       INTEGER         , INTENT(IN)    :: MAXSCE,MAXTRA
       INTEGER         , INTENT(IN)    :: NREG
       INTEGER         , INTENT(IN)    :: TNP(NREG)

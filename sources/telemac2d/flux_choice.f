@@ -41,8 +41,13 @@
       INTEGER, INTENT(IN) :: SCHEME
       DOUBLE PRECISION, INTENT(IN) :: HG,HD,UG,UD,VG,VD,ZG,ZD,HRG,HRD
       DOUBLE PRECISION, INTENT(IN) :: XNN,YNN,G,DT,DX
-      DOUBLE PRECISION :: HG_UP,HD_UP,VG_UP,VD_UP
       DOUBLE PRECISION, INTENT(INOUT) :: FLXG(3),FLXD(3)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION :: HG_UP,HD_UP,VG_UP,VD_UP
+!
+!-----------------------------------------------------------------------
 !
       SELECT CASE (SCHEME)
       CASE(0)
@@ -71,6 +76,8 @@
         FLXD(2) = FLXG(2)
         FLXD(3) = FLXG(3)
       END SELECT
+!
+!-----------------------------------------------------------------------
 !
       RETURN
       END

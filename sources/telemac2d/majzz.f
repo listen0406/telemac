@@ -45,11 +45,15 @@
 !>@param  [in]      AIRS      CELL AREAS
 !>@param  [in]      DT        TIME STEP
 !>@param  [in]      EPS       TOLERANCE FOR WETTING/DRYING
-!>@param  [in,out]  FLUX      FLUX AT TN+1
-!>@param  [in]      FLUX_OLD  FLUX AT TN
+!>@param  [in,out]  FLUX      FLUX AT TIME N
+!>@param  [in]      FLUX_OLD  FLUX AT TIME N-1
+!>@param  [in,out]  FLUXT     FLUX FOR TRACER AT TIME N
+!>@param  [in]      FLUXT_OLD FLUX FOR TRACER AT TIME N-1
 !>@param  [in]      G         GRAVITY
 !>@param  [in]      GAMMA     NEWMARK PARAMETER (SEE BELOW)
 !>@param  [in]      HN        H AT TIME TN
+!>@param  [in]      HTN       TRACER AT TIME N
+!>@param  [in,out]  HT        TRACER AT TIME N+1
 !>@param  [in]      ICIN      WHICH SCHEME
 !>@param  [in]      KNEU      CONVENTION FOR NEUMANN POINT
 !>@param  [in]      LIMPRO    BC TYPE
@@ -57,11 +61,13 @@
 !>@param  [in]      NBOR      GLOBAL INDEX OF BOUNDARY NODES
 !>@param  [in]      NPOIN     TOTAL NUMBER OF NODES
 !>@param  [in]      NPTFR     TOTAL NUMNER OF BOUNDARY NODES
+!>@param  [in]      NTRAC     NUMBER OF TRACERS
 !>@param  [in]      PLUIE     RAIN
 !>@param  [in,out]  QU        HU AT TIME TN
 !>@param  [in,out]  QV        HV AT TIME TN
 !>@param  [in]      RAIN      IF YES TAKE RAIN INTO ACCOUNT
 !>@param  [in,out]  SMH       MASS SOURCE
+!>@param  [in,out]  SMTR      SOURCE TERMS FOR TRACEUR
 !>@param  [in]      XNEBOR    X COMPONENT OF THE OUTWARD UNIT NORMAL
 !>@param  [in]      YNEBOR    Y COMPONENT OF THE OUTWARD UNIT NORMAL
 !>@param  [in,out]  W         (H,HU,HV)
@@ -87,9 +93,9 @@
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: G,PLUIE(*),H(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
-      TYPE(BIEF_OBJ), INTENT(IN)      :: HTN
+      TYPE(BIEF_OBJ), INTENT(IN)      :: HTN,FLUXT_OLD
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUXT_OLD
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -249,7 +255,6 @@
         ENDDO
 !
       ENDIF
-!
 !
 !-----------------------------------------------------------------------
 !

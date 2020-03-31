@@ -2,12 +2,11 @@
                      SUBROUTINE FLUX_TRAC
 !                    ********************
 !
-     &(NS,NT,NTRAC,DIMT,NSEG,NPTFR,NUBO,
-     & X,Y,AIRS,NU,AIRE,HT,HTN,TN,ZF,NBOR,
-     & TBOR,FLUTENT,FLUTSOR,SMTR,NORDRE,CMI,JMI,
+     &(NS,NT,NTRAC,NSEG,NPTFR,NUBO,
+     & X,Y,AIRS,NU,AIRE,TN,ZF,NBOR,
+     & TBOR,FLUTENT,FLUTSOR,NORDRE,CMI,JMI,
      & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,H,
-     & HC,FLUXT,FLUHTEMP,FLUHBTEMP,MASSOU,DT,MESH,
-     & ELTSEG,IFABOR,VNOCL,EPS)
+     & HC,FLUXT,FLUHTEMP,FLUHBTEMP,DT,MESH,ELTSEG,IFABOR,VNOCL)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -16,41 +15,39 @@
 !brief    COMPUTES TRACER FLUXES.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AIRE           |-->| ELEMENT AREA
-!| AIRS           |-->| CELL AREA
-!| AIRST          |-->| AREA OF SUB-TRIANGLES (SECOND ORDER)
-!| BETA           |---| COEFFICIENT OF EXTRAPOLATION FOR ORDRE 2
-!| CMI            |-->| COORDINATES OF MIDDLE PONTS OF EDGES
-!| CVIST          |-->| COEFFICIENT OF DIFFUSION FOR TRACER
-!| DIFT           |-->| LOGICAL TELLING IF THERE IS DIFFUSION FOR TRACER OR NOT
-!| DIMT           |-->| DIMENSION OF TRACER
-!| DJXT,DJYT      |---| GRADIENTS PER TRIANGLES
-!| DSZ            |-->| VARIATION OF Z FOR ORDRE 2
-!| DT             |-->| TIME STEP FOR TRACER
-!| DXT,DYT        |---| GRADIENTS AT THE NODES
-!| FLUHBTEMP      |-->| MASS FLUX AT THE BOUNDARY
-!| FLUTENT,FLUTSOR|<--| TRACER FLUX AT THE INLET AND OUTLET
-!| FLUHTEMP       |-->| MASS FLUX OF TRACER
-!| HC             |-->| STOCKED H RECONSTRUCTED FOR ORDRE 2
-!| H              |-->| STOCKED WATER DEPTH
-!| HT             |<--| HT AT TIME N+1
-!| HTN,TN         |-->| HT AT TIME N
-!| JMI            |-->| NUMBER OF THE TRIANGLE IN WHICH IS LOCATED
-!|                |   | THE MIDPOINT OF THE INTERFACE
-!| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
-!| NBOR           |-->| GLOBAL NUMBERING OF BOUNDARY POINTS
-!| NORDRE         |-->| ORDRE OF THE SCHEME
-!| NPTFR          |-->| TOTAL NUMBER OF BOUNDARY NODES
-!| NS             |-->| TOTAL NUMBER OF NODES IN THE MESH
-!| NSEG           |-->| TOTAL NUMBER OF EDGES
-!| NT             |-->| TOTAL NUMBER OF ELEMENTS
-!| NU             |-->| NUMBERING OF NODES IN THE TRIANGLES
-!| NUBO           |-->| GLOBAL INDICES OF EDGE EXTREMITIES
-!| SMTR           |-->| TRACER SOURCE TERMS
-!| TBOR           |-->| BOUNDARY CONDITIONS FOR T
-!| X,Y            |-->| COORDINATES IF THE NODES
-!| ZF             |-->| BATHYMETRY
-!| EPS            |-->| TOLERENCE FOR WATER DEPTH
+!>@param  [in]      AIRE        ELEMENT AREA
+!>@param  [in]      AIRS        CELL AREA
+!>@param  [in]      AIRST       AREA OF SUB-TRIANGLES (SECOND ORDER)
+!>@param  [in]      BETA        COEFFICIENT OF EXTRAPOLATION FOR ORDRE2
+!>@param  [in]      CMI         COORDINATES OF MIDDLE PONTS OF EDGES
+!>@param  [in]      CVIST       COEFFICIENT OF DIFFUSION FOR TRACER
+!>@param  [in]      DIFT        LOGICAL TELLING IF THERE IS DIFFUSION
+!                               FOR TRACER OR NOT
+!>@param  [in]      DJXT,DJYT   GRADIENTS PER TRIANGLES
+!>@param  [in]      DSZ         VARIATION OF Z FOR ORDRE 2
+!>@param  [in]      DT          TIME STEP FOR TRACER
+!>@param  [in]      DXT,DYT     GRADIENTS AT THE NODES
+!>@param  [in,out]  FLUXT       FLUX FOR TRACER AT TIME N
+!>@param  [in]      FLUHTEMP    MASS FLUX OF TRACER
+!>@param  [in]      FLUHBTEMP   MASS FLUX AT THE BOUNDARY
+!>@param  [in,out]  FLUTENT     TRACER FLUX AT THE INLET
+!>@param  [in,out]  FLUTSOR     TRACER FLUX AT THE OUTLET
+!>@param  [in]      HC          STOCKED H RECONSTRUCTED FOR ORDRE 2
+!>@param  [in]      H           STOCKED WATER DEPTH
+!>@param  [in]      JMI         NUMBER OF THE TRIANGLE
+!                               THE MIDPOINT OF THE INTERFACE
+!>@param  [in]      NBOR        GLOBAL NUMBERING OF BOUNDARY POINTS
+!>@param  [in]      NORDRE      ORDRE OF THE SCHEME
+!>@param  [in]      NPTFR       TOTAL NUMBER OF BOUNDARY NODES
+!>@param  [in]      NS          TOTAL NUMBER OF NODES IN THE MESH
+!>@param  [in]      NSEG        TOTAL NUMBER OF EDGES
+!>@param  [in]      NT          TOTAL NUMBER OF ELEMENTS
+!>@param  [in]      NU          NUMBERING OF NODES IN THE TRIANGLES
+!>@param  [in]      NUBO        GLOBAL INDICES OF EDGE EXTREMITIES
+!>@param  [in]      TN          TRACER AT TIME N
+!>@param  [in]      TBOR        BOUNDARY CONDITIONS FOR T
+!>@param  [in]      X,Y         COORDINATES IF THE NODES
+!>@param  [in]      ZF          BATHYMETRY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
@@ -66,13 +63,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL, INTENT(IN) :: DIFT
-      INTEGER, INTENT(IN) :: NSEG,NPTFR,NORDRE,DIMT,NS,NT,NTRAC
+      INTEGER, INTENT(IN) :: NSEG,NPTFR,NORDRE,NS,NT,NTRAC
       INTEGER, INTENT(IN) :: NUBO(2,NSEG),NU(NT,3)
       INTEGER, INTENT(IN) :: NBOR(NPTFR),JMI(*)
       INTEGER, INTENT(IN)             :: ELTSEG(NT,3)
       INTEGER, INTENT(IN)             :: IFABOR(NT,3)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
       DOUBLE PRECISION, INTENT(IN)    :: DSZ(2,*)
       DOUBLE PRECISION, INTENT(IN)    :: X(NS),Y(NS),AIRS(NS),AIRE(NT)
       DOUBLE PRECISION, INTENT(IN)    :: ZF(*)
@@ -81,11 +77,10 @@
       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(*),DJYT(*),DXT(*),DYT(*)
       DOUBLE PRECISION, INTENT(INOUT) :: BETA
       DOUBLE PRECISION, INTENT(IN)    :: H(*),VNOCL(3,NSEG),HC(2,*)
-      DOUBLE PRECISION, INTENT(IN)    :: DT,EPS
+      DOUBLE PRECISION, INTENT(IN)    :: DT
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      TYPE(BIEF_OBJ), INTENT(IN)      :: TN,HTN,TBOR
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHTEMP,FLUHBTEMP
+      TYPE(BIEF_OBJ), INTENT(IN)      :: TN,TBOR,FLUHTEMP,FLUHBTEMP
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -94,7 +89,7 @@
 !
       DOUBLE PRECISION ZF1,ZF2,FLUH,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
       DOUBLE PRECISION FLU11,FLU41,UAS41,UAS42,DSZ1,DSZ2
-      DOUBLE PRECISION DEMI,PROD_SCAL,FACT
+      DOUBLE PRECISION DEMI,PROD_SCAL
 !
 !     DYNAMIC ARRAY ALLOCATION !!!!!!!!
 !

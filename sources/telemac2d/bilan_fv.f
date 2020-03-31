@@ -15,17 +15,23 @@
 !>@param  [in]      BILMAS     LOGICAL FOR MASS BALANCE INFORMATION
 !>@param  [in]      DT         TIME STEP
 !>@param  [in]      EPS        TOLERANCE FOR WETTING/DRYING
-!>@param  [in,out]  FLUX       FLUX AT TIME N+1
-!>@param  [in,out]  FLUX_OLD   FLUX AT TIME N
+!>@param  [in,out]  FLUX       FLUX AT TIME N
+!>@param  [in,out]  FLUX_OLD   FLUX AT TIME N-1
+!>@param  [in]      FLUXT      FLUX FOR TRACER AT TIME N
+!>@param  [in,out]  FLUXT_OLD  FLUX FOR TRACER AT TIME N-1
 !>@param  [in,out]  H          WATER DEPTH AT TIME N+1
 !>@param  [in,out]  MASS_RAIN  MASS ADDED BY RAIN OR EVAPORATION
 !>@param  [in,out]  MASSES     ADDED MASS BY SOURCE TERMS
+!>@param  [in,out]  MASSOU     ADDED TRACER MASS BY SOURCE TERM
 !>@param  [in]      NPOIN      TOTAL NUMBER OF NODES
+!>@param  [in]      NTRAC      NUMBER OF TRACERS
+!>@param  [in,out]  T          TRACER
 !>@param  [in]      PLUIE      RAIN
 !>@param  [in,out]  QU         FLOW COMPONENTS AT TN THEN AT TN+1
 !>@param  [in,out]  QV         FLOW COMPONENTS AT TN THEN AT TN+1
 !>@param  [in]      RAIN       IF YES TAKE RAIN INTO ACCOUNT
 !>@param  [in,out]  SMH        SOURCE TERMS FOR CONTINUITY EQUATION
+!>@param  [in]      SMTR       SOURCE TERMS FOR TRACEUR
 !>@param  [in,out]  U          X-VELOCITY COMPONENTS AT TIME N+1
 !>@param  [in,out]  V          Y-VELOCITY COMPONENTS AT TIME N+1
 !>@param  [in,out]  W          WORKING TABLE (H,HU,HV)
