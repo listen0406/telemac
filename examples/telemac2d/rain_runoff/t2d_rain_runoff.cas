@@ -35,7 +35,7 @@ TITLE = 'Test hydrostatic reconstruction'
 / NUMERICAL PARAMETERS
 /---------------------------------------------------------------------
 EQUATIONS                           = 'SAINT-VENANT FV'
-FINITE VOLUME SCHEME                = 5
+FINITE VOLUME SCHEME                = 1
 TIME STEP                           = 1
 DURATION                            = 1000.
 VARIABLE TIME-STEP                  = YES

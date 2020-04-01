@@ -149,6 +149,7 @@ class VnvStudy(AbstractVnvStudy):
         import numpy as np
         from data_manip.computation.polyline_integrals import flux_2d
         from postel.plot1d import plot1d
+        from postel.plot_vnv import vnv_plot2d
         import matplotlib.pyplot as plt
         from postel.parser_output import get_latest_output_files
         from postel.parser_output import OutputFileData
@@ -195,9 +196,60 @@ class VnvStudy(AbstractVnvStudy):
             flux_y = np.multiply(h,v)
             flux.append(flux_2d(l,flux_x,flux_y))
 
+            #Plot the bottom
+            if i=='1':
+                vnv_plot2d(\
+                        'BOTTOM',
+                        res,
+                        fig_name='img/bottom_2p',
+                        fig_size=(10,4),
+                        cbar_label='Bottom elevation (m)',
+                        filled_contours=True,
+                        x_label='x (m)',y_label='y (m)')
+            if i=='3':
+                vnv_plot2d(\
+                        'BOTTOM',
+                        res,
+                        fig_name='img/bottom_5p',
+                        fig_size=(10,4),
+                        cbar_label='Bottom elevation (m)',
+                        filled_contours=True,
+                        x_label='x (m)',y_label='y (m)')
+            if i=='5':
+                vnv_plot2d(\
+                        'BOTTOM',
+                        res,
+                        fig_name='img/bottom_25p',
+                        fig_size=(10,4),
+                        cbar_label='Bottom elevation (m)',
+                        filled_contours=True,
+                        x_label='x (m)',y_label='y (m)')
+
+
+
+        #Plot the mesh
+        vnv_plot2d(\
+                '',res,
+                plot_mesh=True,
+                fig_name='img/mesh',
+                fig_size=(10,4),
+                x_label='x (m)',y_label='y (m)')
+
+        #Plot the boundary conditions
+        geom, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        vnv_plot2d(\
+                '',geom,
+                plot_mesh=True,
+                fig_name='img/bcd',
+                fig_size=(10,4),
+                x_label='x (m)',y_label='y (m)',
+                annotate_bnd=True)
+
         #Extract data from csv
-        csv_file = './data/qoutex2.d'
-        qoutex = np.loadtxt(csv_file, delimiter=";", comments='#')
+        csv_file = './data/qouta2.d'
+        qouta = np.loadtxt(csv_file, delimiter=";", comments='#')
+        csv_exp = './data/q2.out'
+        qoutexp = np.loadtxt(csv_exp, delimiter=";", comments='#')
 
         #Initialising figure
         fig, ax = plt.subplots(figsize=(10,5))
@@ -207,7 +259,8 @@ class VnvStudy(AbstractVnvStudy):
         plot1d(ax,res.times,flux[3],plot_label='Classical reco hu')
         plot1d(ax,times[0],mass[0],plot_label='Chen mass fluxes')
         plot1d(ax,times[3],mass[3],plot_label='Classical mass fluxes')
-        plot1d(ax,qoutex[:,0],qoutex[:,1],plot_label='Analytical sol',\
+        plot1d(ax,qouta[:,0],qouta[:,1],plot_label='Analytical sol')
+        plot1d(ax,qoutexp[:,0],qoutexp[:,1]*1e-6/0.115,plot_label='Experimental data',\
                 x_label='Time (s)',y_label='Outlet discharges m\u00B3/s')
 
         ax.legend()
@@ -217,8 +270,10 @@ class VnvStudy(AbstractVnvStudy):
         plt.close()
 
         #Extract data from csv
-        csv_file = './data/qoutex5.d'
-        qoutex = np.loadtxt(csv_file, delimiter=";", comments='#')
+        csv_file = './data/qouta5.d'
+        qouta = np.loadtxt(csv_file, delimiter=";", comments='#')
+        csv_exp = './data/q5.out'
+        qoutexp = np.loadtxt(csv_exp, delimiter=";", comments='#')
 
         #Initialising figure
         fig, ax = plt.subplots(figsize=(10,5))
@@ -228,7 +283,8 @@ class VnvStudy(AbstractVnvStudy):
         plot1d(ax,res.times,flux[4],plot_label='Classical reco')
         plot1d(ax,times[1],mass[1],plot_label='Chen mass fluxes')
         plot1d(ax,times[4],mass[4],plot_label='Classical mass fluxes')
-        plot1d(ax,qoutex[:,0],qoutex[:,1],plot_label='Analytical sol',\
+        plot1d(ax,qouta[:,0],qouta[:,1],plot_label='Analytical sol')
+        plot1d(ax,qoutexp[:,0],qoutexp[:,1]*1e-6/0.115,plot_label='Experimental data',\
                 x_label='Time (s)',y_label='Outlet discharges m\u00B3/s')
 
         ax.legend()
@@ -238,18 +294,21 @@ class VnvStudy(AbstractVnvStudy):
         plt.clf()
 
         #Extract data from csv
-        csv_file = './data/qoutex25.d'
-        qoutex = np.loadtxt(csv_file, delimiter=";", comments='#')
+        csv_file = './data/qouta25.d'
+        qouta = np.loadtxt(csv_file, delimiter=";", comments='#')
+        csv_exp = './data/q25.out'
+        qoutexp = np.loadtxt(csv_exp, delimiter=";", comments='#')
 
         #Initialising figure
         fig, ax = plt.subplots(figsize=(10,5))
 
-        #Plot for slope = 5%
+        #Plot for slope = 25%
         plot1d(ax,res.times,flux[2],plot_label='Chen reco')
         plot1d(ax,res.times,flux[5],plot_label='Classical reco')
         plot1d(ax,times[2],mass[2],plot_label='Chen mass fluxes')
         plot1d(ax,times[5],mass[5],plot_label='Classical mass fluxes')
-        plot1d(ax,qoutex[:,0],qoutex[:,1],plot_label='Analytical sol',\
+        plot1d(ax,qouta[:,0],qouta[:,1],plot_label='Analytical sol')
+        plot1d(ax,qoutexp[:,0],qoutexp[:,1]*1e-6/0.115,plot_label='Experimental data',\
                 x_label='Time (s)',y_label='Outlet discharges m\u00B3/s')
 
         ax.legend()
