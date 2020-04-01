@@ -20,16 +20,14 @@ Initially, the user must specify the number of processors used by means of the
 keyword \telkey{PARALLEL PROCESSORS}.
 The keyword may have the following values:
 
-\begin{enumerate}
-\item [\nonumber] 0: Use of the classical version of \telemac{2d},
+\begin{itemize}
+\item 0: Use of the classical version of \telemac{2d},
 
-\item [\nonumber] 1: Use of the parallel version of \telemac{2d} with one
-processor,
+\item 1: Use of the parallel version of \telemac{2d} with one processor,
 
-\item [\nonumber] N: Use of the parallel version of \telemac{2d} with the
-specified number of processors, here N (it can work also just for testing on a
-single processor!).
-\end{enumerate}
+\item N: Use of the parallel version of \telemac{2d} with the specified number
+of processors, here N (it can work also just for testing on a single processor!).
+\end{itemize}
 
 Domain decomposition and results file combination operations are now automatic
 and handled completely by the start-up procedure.

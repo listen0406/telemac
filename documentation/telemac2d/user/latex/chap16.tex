@@ -8,20 +8,20 @@ Some precautions need to be taken when building the mesh.
 The following list should help, but it is not exhaustive of course.
 
 \begin{itemize}
-\item  A liquid boundary should consist of at least 5 points, with 10 being
+\item A liquid boundary should consist of at least 5 points, with 10 being
 preferable,
 
-\item  In the case of a river mesh, and in particular for simulations of
+\item In the case of a river mesh, and in particular for simulations of
 low-flow periods, it is essential to refine the elements in the low-water bed
 so as to ensure at least 3-4 points for conveying the flow.
 If this rule is not followed, the results will be of poor quality.
 In this case, it is possible to build the mesh of the low-water bed using
 regular gridding available in most of mesh generators,
 
-\item  In domains with steep gradients in the topography or bathymetry,
+\item In domains with steep gradients in the topography or bathymetry,
 the slope mesh must be refined if the current is not tangential to it,
 
-\item  It is preferable for triangles to be as nearly equilateral as possible,
+\item It is preferable for triangles to be as nearly equilateral as possible,
 as this type of element often gives the best results.
 However, in the case of river meshes, it is sometimes interesting to elongate
 the grid cells in the direction of the current, in order to reduce
@@ -184,15 +184,15 @@ the negative depths by selecting the appropriate value for the keyword
 \telkey{TREATMENT OF NEGATIVE DEPTHS}.
 The possibilities are:
 
-\begin{enumerate}
-\item [\nonumber] 0: no treatment. The negative depths are left unchanged,
+\begin{itemize}
+\item 0: no treatment. The negative depths are left unchanged,
 
-\item [\nonumber] 1: smoothing of negative depth (default value),
+\item 1: smoothing of negative depth (default value),
 
-\item [\nonumber] 2: ``Flux control''.
+\item 2: ''Flux control''.
 This treatment means that some fluxes between points may be limited to avoid
 negative depths.
-\end{enumerate}
+\end{itemize}
 
 When using option 1, it is possible to set the limit value for the smoothing
 using the keyword \telkey{THRESHOLD FOR NEGATIVE DEPTHS} which default value is 0.
@@ -200,12 +200,12 @@ using the keyword \telkey{THRESHOLD FOR NEGATIVE DEPTHS} which default value is 
 Hereafter are general recommendations when there are tidal flats in your domain:
 
 \begin{itemize}
-\item  of course, use the keyword \telkey{TIDAL FLATS} = YES,
+\item of course, use the keyword \telkey{TIDAL FLATS} = YES,
 
-\item  avoid tidal flats every time it is possible,
+\item avoid tidal flats every time it is possible,
 e.g. very steep banks can sometimes be replaced by a vertical wall,
 
-\item  refine the mesh on dykes or other features that will be submerged
+\item refine the mesh on dykes or other features that will be submerged
 and that have a critical effect on flooding. Preferably use the wave equation.
 \end{itemize}
 

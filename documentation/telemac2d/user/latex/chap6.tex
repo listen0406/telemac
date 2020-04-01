@@ -26,23 +26,23 @@ The friction law used to model friction on the bed is defined by the keyword
 \telkey{LAW OF BOTTOM FRICTION}.
 This may have the following values:
 
-\begin{enumerate}
-\item[\nonumber]  0: No friction,
+\begin{itemize}
+\item 0: No friction,
 
-\item [\nonumber] 1: Haaland's law,
+\item 1: Haaland's law,
 
-\item [\nonumber] 2: Ch\'{e}zy's law,
+\item 2: Ch\'{e}zy's law,
 
-\item[\nonumber]  3: Strickler's law,
+\item 3: Strickler's law,
 
-\item[\nonumber]  4: Manning's law,
+\item 4: Manning's law,
 
-\item [\nonumber] 5: Nikuradse law,
+\item 5: Nikuradse law,
 
-\item [\nonumber] 6: Log law of the wall (only for boundary conditions),
+\item 6: Log law of the wall (only for boundary conditions),
 
-\item [\nonumber] 7: Colebrooke-White law.
-\end{enumerate}
+\item 7: Colebrooke-White law.
+\end{itemize}
 
 Option 6 can only be used in the \telkey{FRICTION DATA FILE}
 (see Appendix \ref{tel2d:app5}).
@@ -287,20 +287,20 @@ Since V7P0 release, wind effect is managed using a new keyword,
 values:
 
 \begin{itemize}
-\item [\nonumber] 0: this means no wind effect (this is equivalent to put the
+\item 0: this means no wind effect (this is equivalent to put the
  keyword \telkey{WIND} to FALSE),
 
-\item [\nonumber]1: wind is constant in time and space, wind speed in directions
+\item 1: wind is constant in time and space, wind speed in directions
 $x$ and $y$ are supplied with the keywords \telkey{WIND VELOCITY ALONG X} and
 \telkey{WIND VELOCITY ALONG Y} (default values = 0.),
 or through the keyword \telkey{SPEED AND DIRECTION OF WIND} (default = 0.;0.)
 which gives the speed (in m/s) and the direction (in degrees from 0 to 360) of
 the wind,
 
-\item [\nonumber] 2: wind variable in time, constant is space,
+\item 2: wind variable in time, constant is space,
 it is given through the formatted file \telkey{ASCII ATMOSPHERIC DATA FILE},
 
-\item [\nonumber] 3: wind is variable in time and space, this option is not
+\item 3: wind is variable in time and space, this option is not
 implemented as there are multiple choices of implementation.
 In this case, the user must program him/herself the \telfile{METEO} subroutine.
 An example of implementation is given in validation test case ``wind\_txy''
@@ -442,11 +442,11 @@ conditions.
 Other options can be activated manually in the \telfile{RUNOFF\_SCS\_CN}
 subroutine (in folder sources/telemac2d):
 \begin{itemize}
-\item[*] Correction of CN values to account for steep slopes,
-\item[*] Rainfall defined as a so-called CDS-type hyetograph (Chicago Design
+\item Correction of CN values to account for steep slopes,
+\item Rainfall defined as a so-called CDS-type hyetograph (Chicago Design
 Storm) based on a three-parameter Intensity-Duration-Frequency equation
 (constant in space),
-\item[*] Rainfall defined as a block-type hyetograph giving the rainfall depth
+\item Rainfall defined as a block-type hyetograph giving the rainfall depth
 in mm between two consecutive times provided in a formatted data file (constant
 in space).
 \end{itemize}
@@ -488,21 +488,21 @@ In the present state of the system, only a steady state can be taken into
 account.
 The procedure is as follows:
 
-\begin{enumerate}
-\item  Run a wave propagation calculation on the same mesh as the \telemac{2D}
+\begin{itemize}
+\item Run a wave propagation calculation on the same mesh as the \telemac{2D}
 calculation, asking for the driving forces to be stored.
 In the case of \tomawac, these are the variables \telfile{FX} and \telfile{FY},
 
-\item  Recover the wave results file and specify its name using the keyword
+\item Recover the wave results file and specify its name using the keyword
 \telkey{BINARY DATA FILE 1},
 
-\item  Activate the keyword \telkey{WAVE DRIVEN CURRENTS} (default value = NO),
+\item Activate the keyword \telkey{WAVE DRIVEN CURRENTS} (default value = NO),
 
-\item  Complete the keyword \telkey{RECORD NUMBER IN WAVE FILE}
+\item Complete the keyword \telkey{RECORD NUMBER IN WAVE FILE}
 (default value = 1).
 This value corresponds to the iteration number stored in the wave file that must
 be taken into account by \telemac{2D}. This is usually the last iteration stored.
-\end{enumerate}
+\end{itemize}
 
 If the user wishes to take into account several results from the wave
 propagation module again (e.g. in order to take into account changes in sea

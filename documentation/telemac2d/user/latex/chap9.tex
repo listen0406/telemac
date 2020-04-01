@@ -76,7 +76,7 @@ In the case of an inflowing open boundary with one or several prescribed tracer(
 (\telfile{LITBOR} = 5), the value of the tracer may be given in various ways:
 
 \begin{itemize}
-\item  If the value is constant along the boundary and in time, it is provided
+\item If the value is constant along the boundary and in time, it is provided
 in the steering file by the keyword \telkey{PRESCRIBED TRACERS VALUES}.
 This is a table of real numbers for managing several boundaries and several
 tracers (100 at most, this number can be changed by changing the keyword
@@ -90,17 +90,17 @@ second tracer at the first open boundary\ldots,
 first tracer at the second open boundary,
 second tracer at second open boundary, etc.,
 
-\item  If the value is constant in time but varies along the boundary,
+\item If the value is constant in time but varies along the boundary,
 it will be directly set by the \telfile{TBOR} variable
 in the \telkey{BOUNDARY CONDITIONS FILE}.
 
-\item  If the value is constant along the boundary but varies in time,
+\item If the value is constant along the boundary but varies in time,
 the user must specify this with the function \telfile{TR} or with the
 \telkey{LIQUID BOUNDARIES FILE}.
 Programming is done in the same way as for the functions \telfile{USER\_VIT},
 \telfile{USER\_Q} and \telfile{USER\_SL} (see \ref{subs:val:funct:bf}).
 
-\item  If the variable is time- and space-dependent, the user must specify
+\item If the variable is time- and space-dependent, the user must specify
 this directly in the \telfile{BORD} subroutine,
 in the part concerning the tracer (see \ref{subs:pres:compl:val}).
 \end{itemize}
@@ -153,11 +153,15 @@ the type of solution he requires for the diffusion term.
 To do this, he should use the real keyword
 \telkey{OPTION FOR THE DIFFUSION OF TRACERS} with the following values:
 
-\begin{enumerate}
-\item[\nonumber]  1: treatment of the term of type: $div\left(\nu \overrightarrow{grad}\left(T\right)\right)$ (default value),
+\begin{itemize}
+\item 1: treatment of the term of type:
+$div\left(\nu \overrightarrow{grad}\left(T\right)\right)$
+(default value),
 
-\item[\nonumber]  2: treatment of the term of type: $\frac{1}{h}div\left(h \nu \overrightarrow{grad}\left(T\right)\right)$ (good tracer mass conservation but critical in the case of tidal flats).
-\end{enumerate}
+\item 2: treatment of the term of type:
+$\frac{1}{h}div\left(h \nu \overrightarrow{grad}\left(T\right)\right)$
+(good tracer mass conservation but critical in the case of tidal flats).
+\end{itemize}
 
 
 \section{Law of tracer degradation}
