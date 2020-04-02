@@ -47,12 +47,12 @@ Flowrate coefficient
 Line 2 indicates the number of weirs and then an option for the treatment
 of tangential velocities on the weir, with the following meaning:
 
-\begin{enumerate}
-\item [\nonumber] 0: the velocities are null (recommended option),
+\begin{itemize}
+\item 0: the velocities are null (recommended option),
 
-\item [\nonumber] 1: the velocities will be calculated with the Ch\'{e}zy
+\item 1: the velocities will be calculated with the Ch\'{e}zy
 formula (as a function of the local free surface slope).
-\end{enumerate}
+\end{itemize}
 
 For each weir, it is then necessary to indicate:
 the number of points for the first side of the weir (line 5 for the first weir)
@@ -71,16 +71,16 @@ All these data are repeated for all weirs.
 
 The formulae used to calculate the discharge for each point are the following:
 
-\begin{enumerate}
-\item  Unsubmerged weir: $Q=\mu \sqrt{2g}\ {\left(upstream-weir\right)}^{\frac{3}{2}}$,
+\begin{itemize}
+\item unsubmerged weir: $Q=\mu \sqrt{2g}\ {\left(upstream-weir\right)}^{\frac{3}{2}}$,
 
-\item  Submerged weir:
+\item submerged weir:
 \[Q=\ {\left(\frac{2}{3}\sqrt{\frac{1}{3}}\right)}^{-1}\mu \sqrt{2g}
 \left(downstream-weir\right)\sqrt{\left(upstream-weir\right)},\]
 
-\item  The weir is not submerged if:
+\item the weir is not submerged if:
 \[upstream\ level<\frac{weir\ level+2 \times upstream\ level}{3}.\]
-\end{enumerate}
+\end{itemize}
 Depending on the shape and roughness of the weir, the value of $\mu$
 is between 0.4 and 0.5.
 However, the above formulae neglect the velocity of the upstream head in the
@@ -170,11 +170,11 @@ by the keyword \telkey{BREACHES DATA FILE}.
 In the current release, 3 types of breaching process are available:
 
 \begin{itemize}
-\item  at a given time,
+\item at a given time,
 
-\item  when the water level above the dyke reaches a given value,
+\item when the water level above the dyke reaches a given value,
 
-\item  when the water level at a given point reaches a certain value.
+\item when the water level at a given point reaches a certain value.
 \end{itemize}
 
 The breaching zone is defined by a polyline of several points associated to a
@@ -190,16 +190,16 @@ Old breaching processes are not affected by this new feature.
 However, the \telkey{BREACHES DATA FILE} is modified as follows:
 
 \begin{itemize}
-\item  addition of two new lines for selecting breach opening option.
+\item addition of two new lines for selecting breach opening option.
 These two lines -- comment line and the value for the option -- come after
 the breach duration. The options are selected using:
-\begin{enumerate}
-\item [\nonumber] 1: for dyke opening by bottom lowering (the old implementation),
+\begin{itemize}
+\item 1: for dyke opening by bottom lowering (the old implementation),
 
-\item [\nonumber] 2: for dyke opening by widening (the newly added option).
+\item 2: for dyke opening by widening (the newly added option),
 
-\end{enumerate}
-\item  the width of polygon defining breach is given for each breach.
+\end{itemize}
+\item the width of polygon defining breach is given for each breach.
 \end{itemize}
 
 A commented example of \telkey{BREACHES DATA FILE} is provided below.

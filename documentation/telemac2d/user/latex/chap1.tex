@@ -12,29 +12,29 @@ The main application of \telemac{2D} is in free-surface maritime
 or river hydraulics and the program is able to take into account the following
 phenomena:
 
-\begin{enumerate}
-\item  Propagation of long waves, including non-linear effects,
-\item  Friction on the bed,
-\item  The effect of the Coriolis force,
-\item  The effects of meteorological phenomena such as atmospheric pressure, rain
+\begin{itemize}
+\item Propagation of long waves, including non-linear effects,
+\item Friction on the bed,
+\item The effect of the Coriolis force,
+\item The effects of meteorological phenomena such as atmospheric pressure, rain
  or evaporation and wind,
-\item  Turbulence,
-\item  Supercritical and subcritical flows,
-\item  Influence of horizontal temperature and salinity gradients on density,
-\item  Cartesian or spherical coordinates for large domains,
-\item  Dry areas in the computational field: tidal flats and flood-plains,
-\item  Entrainment and diffusion of a tracer by currents, including creation
+\item Turbulence,
+\item Supercritical and subcritical flows,
+\item Influence of horizontal temperature and salinity gradients on density,
+\item Cartesian or spherical coordinates for large domains,
+\item Dry areas in the computational field: tidal flats and flood-plains,
+\item Entrainment and diffusion of a tracer by currents, including creation
 and decay terms,
-\item  Particle tracking and computation of Lagrangian drifts,
-\item  Treatment of singularities: weirs, dikes, culverts, etc.,
-\item  Dyke breaching,
-\item  Drag forces created by vertical structures,
-\item  Porosity phenomena,
-\item  Wave-induced currents (by coupling or chaining with the \artemis and
+\item Particle tracking and computation of Lagrangian drifts,
+\item Treatment of singularities: weirs, dikes, culverts, etc.,
+\item Dyke breaching,
+\item Drag forces created by vertical structures,
+\item Porosity phenomena,
+\item Wave-induced currents (by coupling or chaining with the \artemis and
 \tomawac modules),
-\item  Coupling with sediment transport,
-\item  Coupling with water quality tools.
-\end{enumerate}
+\item Coupling with sediment transport,
+\item Coupling with water quality tools.
+\end{itemize}
 
 The software has many fields of application.
 In the maritime sphere, particular mention may be made of the sizing of port
@@ -78,16 +78,16 @@ of the guide for programming in the TELEMAC system).
 
 The following procedure should be followed:
 
-\begin{enumerate}
-\item  Recover the standard version of the subroutines provided with the system,
+\begin{itemize}
+\item Recover the standard version of the subroutines provided with the system,
 and copy them into a file that will be the specific \telkey{FORTRAN FILE} of
 the given case, see section \ref{subs:FORT:user:file} for more details,
 
-\item  Modify the subroutines according to the model you wish to build,
+\item Modify the subroutines according to the model you wish to build,
 
-\item  Link up the set of subroutines into a single \telkey{FORTRAN FILE}
+\item Link up the set of subroutines into a single \telkey{FORTRAN FILE}
 or in a directory that will be compiled during the \telemac{2D} start procedure.
-\end{enumerate}
+\end{itemize}
 
 During this programming phase, users must access the various software variables.
 By using the structures of FORTRAN 90 gathered into a "module" type component,

@@ -2,6 +2,7 @@
 """
 Contains functions to plot scalar and vectors in 2d
 """
+from collections import OrderedDict
 from data_manip.formats.regular_grid import interpolate_on_grid
 from postel.deco_cbar import deco_cbar
 import numpy as np
@@ -119,7 +120,6 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
 
     if colors is None:
         colors = mpl.pyplot.rcParams['axes.prop_cycle'].by_key()['color']
-    label_bool = [False for i in range(len(colors))]
 
     bnd_types_dict = {'Closed boundaries/walls (2,2,2)': [2, 2, 2],
                       'Prescribed H (5,4,4)':            [5, 4, 4],
@@ -129,22 +129,31 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
                       'Prescribed UV and H (5,6,6)':     [5, 6, 6],
                       'Incident waves (1,1,1)':          [1, 1, 1],
                       'Custom (0,0,0)':                  [0, 0, 0],
-                      'Free boundaries (4,4,4)':          [4, 4, 4]}
+                      'Free boundaries (4,4,4)':         [4, 4, 4]}
+    label_bool = [False for i in range(len(bnd_types_dict))]
+
     labels = []
     handles = []
     for i in range(nbnd_poin):
         idx = 0
         bc_type = [lihbor[i], liubor[i], livbor[i]]
         colori = 'k'
-        for key, item in bnd_types_dict.items():
+        found = False
+        for key in sorted(bnd_types_dict.keys()):
+            item = bnd_types_dict[key]
             if bc_type == item:
                 colori = colors[idx]
+                # Adding to legends if never added
                 if not label_bool[idx]:
                     label_bool[idx] = True
                     labels.append(key)
                     handles.append(mpl.lines.Line2D([0], [0],\
                         lw=0., marker='o', color=colori))
+                found = True
+                break
             idx += 1
+        if not found:
+            print(" ~> Could not find name for boundary type {}".format(bc_type))
 
         xi, yi = x[nbor[i]], y[nbor[i]]
         axe.plot(xi, yi, color=colori, **kwargs)

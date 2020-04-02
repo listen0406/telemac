@@ -124,14 +124,14 @@ The user can also access the tables via the aliases
 An example of programming using the second \telfile{PRIVE} table is given below.
 It is being initialized with the value 10.
 \begin{lstlisting}[language=TelFortran]
- DO I=1,NPOIN   
+ DO I=1,NPOIN
    PRIVE%ADR(2)%P%R(I) = 10.D0
  ENDDO
 \end{lstlisting}
 New variables are programmed in two stages:
 
-\begin{enumerate}
-\item  Firstly, it is necessary to define the name of these new variables
+\begin{itemize}
+\item Firstly, it is necessary to define the name of these new variables
 by filling in the \telfile{USER\_NOMVAR\_TELEMAC2D} subroutine.
 This consists of two equivalent structures, one for English and the other for
 French.
@@ -143,12 +143,12 @@ the English version of \telemac{2d} is to be continued with the French version.
 In this case, the \telfile{TEXTPR} table of the French part of the subroutine
 must contain the English names of the variables,
 
-\item  Secondly, it is necessary to modify the \telfile{USER\_PRERES\_TELEMAC2D}
+\item Secondly, it is necessary to modify the \telfile{USER\_PRERES\_TELEMAC2D}
 subroutine in order to introduce the computation of the new variable(s).
 The variables \telfile{LEO, SORLEO, IMP, SORIMP} are also used to determine
 whether the variable is to be printed in the printout file
 or in the results file at the time step in question.
-\end{enumerate}
+\end{itemize}
 
 
 \section{Array modification or initialization}
@@ -212,14 +212,14 @@ For example, the following principle is used to link a hydrodynamic module
 and a sediment transport module:
 
 \begin{itemize}
-\item  The two codes perform the calculation at the initial instant
+\item The two codes perform the calculation at the initial instant
 with the same information (in particular the mesh and bottom topography),
 
-\item  The hydrodynamic code runs a time step and calculates the water depth
+\item The hydrodynamic code runs a time step and calculates the water depth
 and velocity components.
 It provides this information to the sediment transport code,
 
-\item  The sediment transport code uses this information to run the solid
+\item The sediment transport code uses this information to run the solid
 transport calculation over a time step and thus calculates a change in the
 bottom,
 
@@ -243,19 +243,19 @@ The keyword \telkey{COUPLING WITH} indicates which simulation code is to be
 coupled with \telemac{2d}.
 The value of this keyword can be:
 
-\begin{enumerate}
-\item  \telkey{COUPLING WITH} = `GAIA' for coupling with the \gaia module,
+\begin{itemize}
+\item \telkey{COUPLING WITH} = `GAIA' for coupling with the \gaia module,
 
-\item  \telkey{COUPLING WITH} = `SISYPHE' for coupling with the \sisyphe module,
+\item \telkey{COUPLING WITH} = `SISYPHE' for coupling with the \sisyphe module,
 
-\item  \telkey{COUPLING WITH} = `TOMAWAC' for coupling with the \tomawac module,
+\item \telkey{COUPLING WITH} = `TOMAWAC' for coupling with the \tomawac module,
 
-\item  \telkey{COUPLING WITH} = `WAQTEL' for coupling with the \waqtel module.
+\item \telkey{COUPLING WITH} = `WAQTEL' for coupling with the \waqtel module,
 
-\item  \telkey{COUPLING WITH} = `KHIONE' for coupling with the \khione module.
+\item \telkey{COUPLING WITH} = `KHIONE' for coupling with the \khione module.
 
-%\item  \telkey{COUPLING WITH} = `SISYPHE, TOMAWAC' for coupling with both.
-\end{enumerate}
+%\item \telkey{COUPLING WITH} = `SISYPHE, TOMAWAC' for coupling with both.
+\end{itemize}
 
 If wanting to couple with 2 modules or more, the differents modules are to
 be written in the \telkey{COUPLING WITH} separated with semicolon.

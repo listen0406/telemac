@@ -3,20 +3,20 @@
 \telemac{2D} offers the possibility of placing water sources (with or without
 tracer discharge) at any point of the domain.
 
-The user has three options to place the various sources at differents points
+The user has a few options to place the various sources at differents points
 of the domain:
-\begin{enumerate}
+\begin{itemize}
 \item with the keywords \telkey{ABSCISSAE OF SOURCES} and
 \telkey{ORDINATES OF SOURCES}.
 These are arrays of real numbers,
 giving the source coordinates in meters. Actually, \telemac{2D} will position a
 source at the closest mesh point to that specified by these keywords.
 In parallel mode, the sources must coincide exactly with one point of the mesh,
-so this is recommended in all cases;
+so this is recommended in all cases,
 \item with the keyword \telkey{GLOBAL NUMBERS OF SOURCE NODES}. This is an
 array of integers which contains the global numbers of nodes that correspond
  to source point locations.
-\end{enumerate}
+\end{itemize}
 The program itself will determine the number of sources as a function of the
 number of values given to these keywords.
 
@@ -104,7 +104,7 @@ equal to the velocity of the flow.
 
 To take into account a momentum flux from the sources with \telemac{2D}, the
 user must prescribe a particular velocity, which will be considered in the
-momentum equations.  If this is constant throughout the simulation, the value
+momentum equations. If this is constant throughout the simulation, the value
 may be given with the keywords \telkey{VELOCITIES OF THE SOURCES ALONG X} and
 \telkey{VELOCITIES OF THE SOURCES ALONG Y.} If not, the user must program the
 two subroutines \telfile{USER\_VUSCE} (for the velocity along $x$) and

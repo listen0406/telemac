@@ -41,7 +41,7 @@ value), \telemac{2D} offers two possibilities for conditionally stopping the
 computation:
 
 \begin{itemize}
-\item  \underbar{Stopping when reaching a steady state}:
+\item \underbar{Stopping when reaching a steady state}:
 With this function, it is possible to start a computation, simulate a transient
 flow and stop the computation when a steady state is reached.
 The last time step in the results file created in this way can be used as an
@@ -60,7 +60,7 @@ It should be stressed, however, that this function is inoperative
 in the case of fundamentally non-stationary flows
 such as Karman eddies behind bridge piers,
 
-\item  \underbar{Stopping in cases of divergence}:
+\item \underbar{Stopping in cases of divergence}:
 This function is used to stop a computation if there is divergence.
 The principle is the same as in the previous case.
 The option is activated with the keyword \telkey{CONTROL OF LIMITS}
@@ -68,21 +68,21 @@ The option is activated with the keyword \telkey{CONTROL OF LIMITS}
 The extreme values are indicated with the keyword \telkey{LIMIT VALUES}.
 This is a table of 8 real numbers corresponding successively to:
 \begin{itemize}
-\item  The minimum depth value for $H$ (by default -1,000~m),
+\item The minimum depth value for $H$ (by default -1,000~m),
 
-\item  The maximum depth value for $H$ (by default +9,000~m),
+\item The maximum depth value for $H$ (by default +9,000~m),
 
-\item  The minimum velocity value for $U$ (by default -1,000~m/s),
+\item The minimum velocity value for $U$ (by default -1,000~m/s),
 
-\item  The maximum velocity value for $U$ (by default +1,000~m/s),
+\item The maximum velocity value for $U$ (by default +1,000~m/s),
 
-\item  The minimum velocity value for $V$ (by default -1,000~m/s),
+\item The minimum velocity value for $V$ (by default -1,000~m/s),
 
-\item  The maximum velocity value for $V$ (by default +1,000~m/s),
+\item The maximum velocity value for $V$ (by default +1,000~m/s),
 
-\item  The minimum tracer value (by default -1,000),
+\item The minimum tracer value (by default -1,000),
 
-\item  The maximum tracer value (by default +1,000).
+\item The maximum tracer value (by default +1,000).
 \end{itemize}
 \end{itemize}
 
@@ -149,18 +149,18 @@ so that it corresponds locally to every sub-domain.
 The file format is the following:
 
 \begin{itemize}
-\item  one comment line (free but must be here),
+\item one comment line (free but must be here),
 
-\item  two integers: number of sections, steering integer
+\item two integers: number of sections, steering integer
 (if negative: node numbers are given, if positive: coordinates are given),
 
-\item  two lines per section:
+\item two lines per section:
 
 \begin{itemize}
 
-\item  24 characters for a section name, followed by:
+\item 24 characters for a section name, followed by:
 
-\item  begin and end node number or begin and end coordinates.
+\item begin and end node number or begin and end coordinates.
 
 \end{itemize}
 \end{itemize}
