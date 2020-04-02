@@ -777,7 +777,7 @@ class Telemac2DStudy(object):
                 self.t2d.run_one_time_step()
                 curr_time = self.t2d.get('MODEL.AT')
             else:
-                self.t2d.compute_one_time_step()
+                self.t2d.run_one_time_step_compute()
                 curr_time = self.t2d.get('MODEL.AT')
                 if self.slf_as_fld:
                     # Write slf record
@@ -786,7 +786,7 @@ class Telemac2DStudy(object):
                         store = store or (curr_time - self.at0) % f == 0
                     if store:
                         self.slf_times.append(curr_time)
-                        self.t2d.write_one_time_step()
+                        self.t2d.run_one_time_step_res()
             # Collect and plot fields:
             if self.has_fields:
                 self.store_field(curr_time)
@@ -799,7 +799,7 @@ class Telemac2DStudy(object):
             self.store_field(curr_time, final=True)
         if self.slf_as_fld or self.slf_end_only:
             if curr_time not in self.slf_times:
-                self.t2d.write_one_time_step()
+                self.t2d.run_one_time_step_res()
 
         # End of the execution
         self.t2d.finalize()
