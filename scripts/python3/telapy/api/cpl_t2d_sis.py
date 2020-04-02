@@ -100,8 +100,8 @@ class CplT2dSis(object):
 
         @return error code
         """
-        self.sis.run_finalize(self.sis.my_id)
-        self.t2d.run_finalize(self.t2d.my_id)
+        self.sis.api_inter.run_finalize_sis(self.sis.my_id)
+        self.t2d.api_inter.run_finalize_t2d(self.t2d.my_id)
 
     def __del__(self):
         del self.sis

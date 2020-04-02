@@ -180,22 +180,6 @@ class Telemac2d(ApiModule):
 
         return
 
-    def write_one_time_step(self):
-        """
-        Write only output
-        """
-        self._error = self.run_timestep_res(self.my_id)
-
-    def compute_one_time_step(self):
-        """
-        Run one time step, no write output
-        """
-        if self._initstate != 2:
-            raise TelemacException('Error: the initial conditions are not set\n\
-                       Use init_state_default first')
-        else:
-            self._error = self.run_timestep_compute(self.my_id)
-
     def __del__(self):
         """
         Destructor
