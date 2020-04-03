@@ -54,6 +54,8 @@ VELOCITY DIFFUSIVITY            = 0.
 /----------------------------------------------
 EQUATIONS                       = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME            = 5
+FINITE VOLUME SCHEME SPACE ORDER= 1
+FINITE VOLUME SCHEME TIME ORDER = 1
 H CLIPPING                      = NO
 /
 /----------------------------------------------

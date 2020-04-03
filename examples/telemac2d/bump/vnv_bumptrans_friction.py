@@ -103,6 +103,7 @@ class VnvStudy(AbstractVnvStudy):
         # KIN1 run
         cas = TelemacCas('t2d_bumptrans_friction_FV.cas', get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
+        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
         self.add_study('kin1_seq', 'telemac2d',\
             't2d_bumptrans_friction_FV.cas', cas=cas)
         del cas

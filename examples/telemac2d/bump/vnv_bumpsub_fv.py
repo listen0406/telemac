@@ -63,7 +63,8 @@ class VnvStudy(AbstractVnvStudy):
         # KIN2 run
         cas = TelemacCas('t2d_bump_FV.cas', get_dico('telemac2d'))
         self.set_bumpsub_values(cas)
-        cas.set('FINITE VOLUME SCHEME', 2)
+        cas.set('FINITE VOLUME SCHEME', 1)
+        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
         self.add_study('kin2_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
         # KIN2 parallel mode
         cas.set('PARALLEL PROCESSORS', 4)
@@ -93,14 +94,26 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
-        # HLLC run
+        # HLLC1 run
         cas = TelemacCas('t2d_bump_FV.cas', get_dico('telemac2d'))
         self.set_bumpsub_values(cas)
         cas.set('FINITE VOLUME SCHEME', 5)
-        self.add_study('hllc_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
-        # HLLC parallel mode
+        self.add_study('hllc1_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
+        # HLLC1 parallel mode
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('hllc_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
+        self.add_study('hllc1_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
+        del cas
+
+        #======================================================================
+        # HLLC2 run
+        cas = TelemacCas('t2d_bump_FV.cas', get_dico('telemac2d'))
+        self.set_bumpsub_values(cas)
+        cas.set('FINITE VOLUME SCHEME', 5)
+        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
+        self.add_study('hllc2_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
+        # HLLC2 parallel mode
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('hllc2_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
         del cas
 
         #======================================================================
@@ -132,9 +145,9 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('kin2_par:T2DRES', 'f2d_bumpsub-kin2.slf', eps=[1.])
         self.check_epsilons('kin2_seq:T2DRES', 'kin2_seq:T2DRES', eps=[1.])
 
-        self.check_epsilons('hllc_seq:T2DRES', 'f2d_bumpsub-hllc.slf', eps=[1e-8])
-        self.check_epsilons('hllc_par:T2DRES', 'f2d_bumpsub-hllc.slf', eps=[1e-8])
-        self.check_epsilons('hllc_seq:T2DRES', 'hllc_seq:T2DRES', eps=[1e-8])
+        self.check_epsilons('hllc1_seq:T2DRES', 'f2d_bumpsub-hllc.slf', eps=[1e-8])
+        self.check_epsilons('hllc1_par:T2DRES', 'f2d_bumpsub-hllc.slf', eps=[1e-8])
+        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_seq:T2DRES', eps=[1e-8])
 
 #        self.check_epsilons('zoka_seq:T2DRES', 'f2d_bumpsub-zoka.slf', eps=[1e-8])
 #        self.check_epsilons('zoka_par:T2DRES', 'f2d_bumpsub-zoka.slf', eps=[1e-8])

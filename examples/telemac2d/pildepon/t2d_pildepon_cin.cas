@@ -44,7 +44,8 @@ INITIAL CONDITIONS     = 'ZERO ELEVATION'
 /   NUMERICAL OPTIONS
 /--------------------------------------------------------------------/
 EQUATIONS              = 'SAINT-VENANT FV'
-FINITE VOLUME SCHEME   = 2
+FINITE VOLUME SCHEME   = 1
+FINITE VOLUME SCHEME SPACE ORDER = 2
 VARIABLE TIME-STEP     = YES
 DURATION               = 1200.
 TIME STEP              = 0.1

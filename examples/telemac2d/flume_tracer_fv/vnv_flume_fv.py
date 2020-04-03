@@ -45,7 +45,8 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # KIN2 run
         cas = TelemacCas(casname, get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 2)
+        cas.set('FINITE VOLUME SCHEME', 1)
+        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
         self.add_study('kin2_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('kin2_par', 'telemac2d', casname, cas=cas)

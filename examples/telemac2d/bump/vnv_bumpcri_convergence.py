@@ -94,7 +94,8 @@ class VnvStudy(AbstractVnvStudy):
         elif scheme == 'KIN1':
             cas.set('FINITE VOLUME SCHEME', 1)
         elif scheme == 'KIN2':
-            cas.set('FINITE VOLUME SCHEME', 2)
+            cas.set('FINITE VOLUME SCHEME', 1)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
         elif scheme == 'HLLC':
             cas.set('FINITE VOLUME SCHEME', 5)
 
