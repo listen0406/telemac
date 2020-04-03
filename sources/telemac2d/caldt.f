@@ -111,6 +111,7 @@
       EPSL = 0.01D0
 !
 !     KINETIC SCHEME
+!     ==============
       IF(ICIN.EQ.1)THEN
 !
         RA3 = SQRT(1.5D0*G)
@@ -129,18 +130,8 @@
           ENDIF
         ENDDO
 !
-!       FOR NEWMARK SCHEME
-        IF (TORDER.EQ.2) THEN
-          IF (LT.EQ.1) THEN
-            DTN = DT
-          ELSE
-            DT2 = MIN(DT, DTN)
-            DTN = DT
-            DT = DT2
-          ENDIF
-        ENDIF
-!
 !     SCHEMES OF ROE, ZOKAGOA, TCHAMEN, HLLC AND WAF
+!     ==============================================
       ELSEIF(ICIN.EQ.0.OR.ICIN.EQ.2.OR.ICIN.EQ.3.OR.
      &       ICIN.EQ.4.OR.ICIN.EQ.5) THEN
 !
@@ -159,24 +150,28 @@
           ENDIF
         ENDDO
 !
-!       FOR NEWMARK SCHEME
-        IF (TORDER.EQ.2) THEN
-          IF (LT.EQ.1) THEN
-            DTN = DT
-          ELSE
-            DT2 = MIN(DT, DTN)
-            DTN = DT
-            DT = DT2
-          ENDIF
-        ENDIF
-!
       ELSE
         WRITE(LU,4020) ICIN
-4020    FORMAT(1X,'CALDT: ERROR IN THE CHOICE OF ICIN: ',1I6)
+4020    FORMAT(1X,'CALDT: ERROR IN THE CHOICE OF OPTFV: ',1I6)
         CALL PLANTE(1)
         STOP
       ENDIF
+
+!     FOR NEWMARK SCHEME
+!     ==================
+      IF (TORDER.EQ.2) THEN
+        IF (LT.EQ.1) THEN
+          DTN = DT
+        ELSE
+          DT2 = 0.5D0*MIN(DT, DTN)
+          DTN = DT
+          DT = DT2
+        ENDIF
       ENDIF
+!
+!   +++++++++++++++++++++++++
+      ENDIF
+!   +++++++++++++++++++++++++
 !
 !     FOR PARALLELISM
       IF(NCSIZE.GT.1) DT=P_DMIN(DT)
