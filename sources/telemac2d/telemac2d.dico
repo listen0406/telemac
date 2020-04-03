@@ -3398,6 +3398,61 @@ AIDE =
 AIDE1 =
 '1 : first order in time  2 : second order in time'
 /
+NOM = 'LIMITEUR DE FLUX POUR H+Z'
+NOM1 = 'FLUX LIMITOR FOR H+Z'
+TYPE = INTEGER
+INDEX = 116
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'ILIMHZ'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+AIDE1 =
+'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+/
+NOM = 'LIMITEUR DE FLUX POUR U ET V'
+NOM1 = 'FLUX LIMITOR FOR U AND V'
+TYPE = INTEGER
+INDEX = 117
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'ILIMUV'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+AIDE1 =
+'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+/
+NOM = 'LIMITEUR DE FLUX POUR LES TRACEURS'
+NOM1 = 'FLUX LIMITOR FOR TRACERS'
+TYPE = INTEGER
+INDEX = 118
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'ILIMT'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+AIDE1 =
+'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+/
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 2.5-FLUID
 ////////////////////////////////////////////////////////////////////////

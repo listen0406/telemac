@@ -92,27 +92,21 @@ class VnvStudy(AbstractVnvStudy):
         elif scheme == 'ROE':
             cas.set('FINITE VOLUME SCHEME', 0)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
-            cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
         elif scheme == 'KIN1':
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
-            cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
         elif scheme == 'KIN2':
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-            cas.set('FINITE VOLUME SCHEME TIME ORDER', 2)
         elif scheme == 'HLLC1':
             cas.set('FINITE VOLUME SCHEME', 5)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
-            cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
         elif scheme == 'HLLC2':
             cas.set('FINITE VOLUME SCHEME', 5)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-            cas.set('FINITE VOLUME SCHEME TIME ORDER', 2)
         elif scheme == 'WAF':
             cas.set('FINITE VOLUME SCHEME', 6)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
-            cas.set('FINITE VOLUME SCHEME TIME ORDER', 2)
 
 
     def _pre(self):

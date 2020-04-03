@@ -1378,6 +1378,10 @@
 !
       INTEGER SORDER, TORDER
 !
+!     CHOICE OF FLUX LIMITOR FOR SECOND ORDER IN SPACE
+!
+      INTEGER ILIMHZ, ILIMUV, ILIMT
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES

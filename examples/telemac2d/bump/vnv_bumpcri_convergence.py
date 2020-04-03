@@ -58,7 +58,7 @@ class VnvStudy(AbstractVnvStudy):
         # Numerical schemes tested:
         self.treatment_of_the_linear_system = 2
         self.FE_schemes = ['CHARAC', 'N', 'PSI', 'LIPS', 'NERD', 'ERIA']
-        self.FV_schemes = ['WAF', 'KIN1', 'KIN2', 'HLLC']
+        self.FV_schemes = ['ROE', 'KIN1', 'KIN2', 'HLLC1', 'HLLC2', 'WAF']
         self.schemes = self.FE_schemes + self.FV_schemes
 
     def set_bumpcri_values(self, cas, scheme):
@@ -89,15 +89,25 @@ class VnvStudy(AbstractVnvStudy):
             cas.set('OPTION FOR THE TREATMENT OF TIDAL FLATS', 1)
             cas.set('MASS-LUMPING ON H', 1.)
             cas.set('SUPG OPTION', [2, 0])
-        elif scheme == 'WAF':
-            cas.set('FINITE VOLUME SCHEME', 6)
+        elif scheme == 'ROE':
+            cas.set('FINITE VOLUME SCHEME', 0)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
         elif scheme == 'KIN1':
             cas.set('FINITE VOLUME SCHEME', 1)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
         elif scheme == 'KIN2':
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-        elif scheme == 'HLLC':
+        elif scheme == 'HLLC1':
             cas.set('FINITE VOLUME SCHEME', 5)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
+        elif scheme == 'HLLC2':
+            cas.set('FINITE VOLUME SCHEME', 5)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
+        elif scheme == 'WAF':
+            cas.set('FINITE VOLUME SCHEME', 6)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
+
 
     def _pre(self):
         """

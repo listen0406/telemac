@@ -153,7 +153,7 @@
       ENDIF
       ENDIF
 !
-!       FOR PARALLELISM
+!     FOR PARALLELISM
 !
       IF(NCSIZE.GT.1) DT=P_DMIN(DT)
 !
