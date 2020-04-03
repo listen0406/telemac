@@ -2,7 +2,8 @@
                        SUBROUTINE CALDT
 !                      ****************
 !
-     &(NS,G,H,U,V,DTHAUT,DT,AT,TMAX,CFL,ICIN,DTVARI,LISTIN,LEO,SORDER)
+     &(NS,G,H,U,V,DTHAUT,DT,DTN,LT,AT,TMAX,CFL,ICIN,DTVARI,LISTIN,
+     & LEO,SORDER,TORDER)
 !
 !***********************************************************************
 ! TELEMAC-2D
@@ -58,9 +59,11 @@
 !>@param  [in]      V       Y-COMPONENT OF VELOCITY
 !>@param  [in]      DTHAUT  CHARACTERISTIC LENTH FOR CFL (DX)
 !>@param  [in,out]  DT      TIME STEP
+!>@param  [in]      DTN     TIME STEP AT PREVIOUS ITERATION
 !>@param  [in]      AT      CURRENT TIME
 !>@param  [in]      TMAX    MAX SIMULATION TIME
 !>@param  [in]      CFL     CFL
+!>@param  [in]      LT        CURRENT TIME ITERATION
 !>@param  [in]      ICIN    WHICH SCHEME (SEE LIST BELOW)
 !>@param  [in]      DTVARI  LOGICAL: VARIABLE TIME STEP
 !>@param  [in]      LISTIN  LOGICAL: OUTPUT LISTING
@@ -68,7 +71,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY:NCSIZE
-      USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD,PTINIG,LT,
+      USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD,PTINIG,
      &                                LEO_TRAC
       USE INTERFACE_TELEMAC2D, EX_CALDT => CALDT
       USE DECLARATIONS_SPECIAL
@@ -77,8 +80,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: NS,ICIN,SORDER
-      DOUBLE PRECISION, INTENT(INOUT) :: DT
+      INTEGER         , INTENT(IN)    :: NS,ICIN,SORDER,TORDER,LT
+      DOUBLE PRECISION, INTENT(INOUT) :: DT,DTN
       DOUBLE PRECISION, INTENT(IN)    :: H(NS),U(NS),V(NS),DTHAUT(NS)
       DOUBLE PRECISION, INTENT(IN)    :: G,CFL,AT,TMAX
       LOGICAL        ,  INTENT(IN)    :: DTVARI,LISTIN
@@ -89,7 +92,7 @@
       INTEGER IS
       LOGICAL DEJA,THEEND
       DOUBLE PRECISION RA3,EPSL,SIGMAX,UA2,UA3,UNORM,DTT
-      DOUBLE PRECISION RESTE, GPRDTIME
+      DOUBLE PRECISION RESTE,GPRDTIME,DT2
 !
       INTRINSIC MIN,CEILING
 !
@@ -107,8 +110,8 @@
       DT = 1.E+12
       EPSL = 0.01D0
 !
+!     KINETIC SCHEME
       IF(ICIN.EQ.1)THEN
-!       KINETIC SCHEME
 !
         RA3 = SQRT(1.5D0*G)
         DO IS=1,NS
@@ -126,9 +129,20 @@
           ENDIF
         ENDDO
 !
+!       FOR NEWMARK SCHEME
+        IF (TORDER.EQ.2) THEN
+          IF (LT.EQ.1) THEN
+            DTN = DT
+          ELSE
+            DT2 = MIN(DT, DTN)
+            DTN = DT
+            DT = DT2
+          ENDIF
+        ENDIF
+!
+!     SCHEMES OF ROE, ZOKAGOA, TCHAMEN, HLLC AND WAF
       ELSEIF(ICIN.EQ.0.OR.ICIN.EQ.2.OR.ICIN.EQ.3.OR.
      &       ICIN.EQ.4.OR.ICIN.EQ.5) THEN
-!     SCHEMES OF ROE, ZOKAGOA, TCHAMEN, HLLC AND WAF
 !
         DO IS=1,NS
           IF(H(IS).LT.0.D0.AND.LISTIN.AND..NOT.DEJA)THEN
@@ -141,9 +155,20 @@
             UNORM=SQRT(UA2*UA2 + UA3*UA3)
             SIGMAX= MAX(EPSL,SQRT(G*ABS(H(IS)))+UNORM)
 !           DTHAUT=|Ci|/Sum(Lij)
-            DT = MIN(DT, CFL*DTHAUT(IS)/SIGMAX)
+            DT  = MIN(DT, CFL*DTHAUT(IS)/SIGMAX)
           ENDIF
         ENDDO
+!
+!       FOR NEWMARK SCHEME
+        IF (TORDER.EQ.2) THEN
+          IF (LT.EQ.1) THEN
+            DTN = DT
+          ELSE
+            DT2 = MIN(DT, DTN)
+            DTN = DT
+            DT = DT2
+          ENDIF
+        ENDIF
 !
       ELSE
         WRITE(LU,4020) ICIN
@@ -154,7 +179,6 @@
       ENDIF
 !
 !     FOR PARALLELISM
-!
       IF(NCSIZE.GT.1) DT=P_DMIN(DT)
 !
       IF(DTVARI) THEN
@@ -177,7 +201,6 @@
       ELSE
 !
 !       DT NOT VARIABLE
-!
         WRITE(LU,*) 'ERROR: FIXED TIME-STEP AND CFL NOT GIVEN!...! '
         WRITE(LU,*) 'TIME-STEP MAY NOT SATISFY CFL CONDITION '
         WRITE(LU,*) 'THIS OPTION IS NOT ACCEPTED WITH FINITE VOLUMES '
