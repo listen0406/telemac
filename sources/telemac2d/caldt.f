@@ -2,7 +2,7 @@
                        SUBROUTINE CALDT
 !                      ****************
 !
-     &(NS,G,H,U,V,DTHAUT,DT,AT,TMAX,CFL,ICIN,DTVARI,LISTIN,LEO,NORDRE)
+     &(NS,G,H,U,V,DTHAUT,DT,AT,TMAX,CFL,ICIN,DTVARI,LISTIN,LEO,SORDER)
 !
 !***********************************************************************
 ! TELEMAC-2D
@@ -64,7 +64,7 @@
 !>@param  [in]      ICIN    WHICH SCHEME (SEE LIST BELOW)
 !>@param  [in]      DTVARI  LOGICAL: VARIABLE TIME STEP
 !>@param  [in]      LISTIN  LOGICAL: OUTPUT LISTING
-!>@param  [in]      NORDRE  ORDER IN SPACE
+!>@param  [in]      SORDER  ORDER IN SPACE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY:NCSIZE
@@ -77,7 +77,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: NS,ICIN,NORDRE
+      INTEGER         , INTENT(IN)    :: NS,ICIN,SORDER
       DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(IN)    :: H(NS),U(NS),V(NS),DTHAUT(NS)
       DOUBLE PRECISION, INTENT(IN)    :: G,CFL,AT,TMAX
@@ -165,7 +165,7 @@
         IF(DTT.LE.DT.AND.DTT.GT.0.D0) THEN !LAST TIME STEP
           DT=DTT
 !         END OF COMUTATION WILL BE DETECTED IN RESOLU FOR ORDER 2
-          IF(NORDRE.EQ.1)THEEND=.TRUE.
+          IF(SORDER.EQ.1)THEEND=.TRUE.
         ENDIF
         IF(AT.GT.TMAX) THEN
           WRITE(LU,*)'CALDT: BAD TIME PARAMETERS'
@@ -208,7 +208,7 @@
         ENDIF
 !       ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
 !       ONLY FOR ORDER 1, ORDER 2 WILL BE DONE IN RESOLU
-        IF(NORDRE.EQ.1)THEN
+        IF(SORDER.EQ.1)THEN
           IS=CEILING(AT/GPRDTIME)
           RESTE=IS*GPRDTIME-AT
 !

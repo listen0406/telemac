@@ -3336,33 +3336,67 @@ DEFAUT1 = 1
 MNEMO = 'OPTVF'
 CHOIX =
 '0="schema de Roe"';
-'1="schema cinetique ordre 1"';
-'2="schema cinetique ordre 2"';
-'3="schema Zokagoa ordre 1"';
-'4="schema Tchamen ordre 1"';
-'5="schema HLLC ordre 1"';
-'6="schema WAF ordre 2"'
+'1="schema cinetique"';
+'3="schema Zokagoa"';
+'4="schema Tchamen"';
+'5="schema HLLC"';
+'6="schema WAF"'
 CHOIX1 =
 '0="Roe scheme"';
-'1="kinetic order 1"';
-'2="kinetic order 2"';
-'3="Zokagoa scheme order 1"';
-'4="Tchamen scheme order 1"';
-'5="HLLC scheme order 1"';
-'6="WAF scheme order 2"'
+'1="kinetic"';
+'3="Zokagoa scheme"';
+'4="Tchamen scheme"';
+'5="HLLC scheme"';
+'6="WAF scheme"'
 RUBRIQUE =
 'HYDRO';'PARAMETRES NUMERIQUES HYDRO';''
 RUBRIQUE1 =
 'HYDRO';'NUMERICAL PARAMETERS HYDRO';''
 NIVEAU = 0
 AIDE =
-'0 : schema de Roe 1 : cinetique ordre 1  2 : cinetique ordre 2
-3 : schema de Zokagoa 4 : schema de Tchamen 5 : HLLC ordre 1
-6 : WAF ordre 2'
+'0 : schema de Roe  1 : cinetique  
+3 : schema de Zokagoa  4 : schema de Tchamen  5 : HLLC 
+6 : WAF'
 AIDE1 =
-'0: Roe scheme     1: kinetic order 1     2: kinetic order 2
-3 : Zokagoa scheme 4 : Tchamen scheme 5 : HLLC order 1
-6 : WAF order 2'
+'0: Roe scheme  1: kinetic
+3 : Zokagoa scheme  4 : Tchamen scheme  5 : HLLC
+6 : WAF'
+/
+NOM = 'ORDRE EN ESPACE DU SCHEMA VOLUME FINIS'
+NOM1 = 'FINITE VOLUME SCHEME SPACE ORDER'
+TYPE = INTEGER
+INDEX = 114
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'SORDER'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'1 : Order 1 en espace  2 : Order 2 en espace'
+AIDE1 =
+'1 : first order in space  2 : second order in space'
+/
+NOM = 'ORDRE EN TEMPS DU SCHEMA VOLUME FINIS'
+NOM1 = 'FINITE VOLUME SCHEME TIME ORDER'
+TYPE = INTEGER
+INDEX = 115
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'TORDER'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'1 : ordre 1 en temps  2 : ordre 2 en temps'
+AIDE1 =
+'1 : first order in time  2 : second order in time'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 2.5-FLUID
@@ -5126,8 +5160,8 @@ NOM1 = 'NEWMARK TIME INTEGRATION COEFFICIENT'
 TYPE = REAL
 INDEX = 60
 TAILLE = 1
-DEFAUT = 1.
-DEFAUT1 = 1.
+DEFAUT = 0.5
+DEFAUT1 = 0.5
 MNEMO = 'GAMMA'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'AVANCEE';''

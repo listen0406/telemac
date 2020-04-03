@@ -4,7 +4,7 @@
 !
      &  (W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,SMH,HN,QU,QV,LT,GAMMA,NPTFR,NBOR,
      &   LIMPRO,XNEBOR,YNEBOR,KNEU,G,RAIN,PLUIE,H,EPS,ICIN,
-     &   NTRAC,HT,HTN,FLUXT,FLUXT_OLD,SMTR)
+     &   NTRAC,HT,HTN,FLUXT,FLUXT_OLD,SMTR,TORDER)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -82,7 +82,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN,LT,NPTFR,KNEU,ICIN,NTRAC
+      INTEGER, INTENT(IN)             :: NPOIN,LT,NPTFR,KNEU,NTRAC
+      INTEGER, INTENT(IN)             :: ICIN,TORDER
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
       LOGICAL, INTENT(IN)             :: RAIN
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
@@ -137,7 +138,7 @@
 ! TIME INTEGRATION
 !++++++++++++++++++++++++++++++++++++
 !
-      IF(GAMMA.EQ.1.D0) THEN
+      IF(TORDER.EQ.1) THEN
 !
 !==========================
 !---- EULER EXPLICIT SCHEME
@@ -163,11 +164,18 @@
 !
         ENDDO
 !
-      ELSEIF(GAMMA.GE.0.D0.AND.GAMMA.LT.1.D0) THEN
+      ELSEIF(TORDER.EQ.2) THEN
 !
 !==========================
 !---- NEWMARK SCHEME
 !==========================
+!
+        IF (GAMMA.LE.0.D0.OR.GAMMA.GE.1.D0) THEN
+          WRITE(LU,*) 'MAJZZ: ERROR:NEWMARK COEFFICIENT MUST...'
+          WRITE(LU,*) '... BE BETWEEN 0 AND 1: ',GAMMA
+          CALL PLANTE(1)
+          STOP
+        ENDIF
 !
         UNMGAMMA = 1.D0-GAMMA
 !
@@ -219,12 +227,6 @@
 !
           ENDIF
         ENDDO
-!
-      ELSE
-        WRITE(LU,*) 'MAJZZ: ERROR:NEWMARK COEFFICIENT MUST...'
-        WRITE(LU,*) '... BE BETWEEN 0 AND 1: ',GAMMA
-        CALL PLANTE(1)
-        STOP
       ENDIF
 !
 !     PROJECTION ON THE SLIPPING BOUNDARY CONDITIONS

@@ -4,7 +4,7 @@
 !
      &(NS,NT,NTRAC,NSEG,NPTFR,NUBO,
      & X,Y,AIRS,NU,AIRE,TN,ZF,NBOR,
-     & TBOR,FLUTENT,FLUTSOR,NORDRE,CMI,JMI,
+     & TBOR,FLUTENT,FLUTSOR,SORDER,CMI,JMI,
      & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,H,
      & HC,FLUXT,FLUHTEMP,FLUHBTEMP,DT,MESH,ELTSEG,IFABOR,VNOCL)
 !
@@ -37,7 +37,7 @@
 !>@param  [in]      JMI         NUMBER OF THE TRIANGLE
 !                               THE MIDPOINT OF THE INTERFACE
 !>@param  [in]      NBOR        GLOBAL NUMBERING OF BOUNDARY POINTS
-!>@param  [in]      NORDRE      ORDRE OF THE SCHEME
+!>@param  [in]      SORDER      ORDRE OF THE SCHEME
 !>@param  [in]      NPTFR       TOTAL NUMBER OF BOUNDARY NODES
 !>@param  [in]      NS          TOTAL NUMBER OF NODES IN THE MESH
 !>@param  [in]      NSEG        TOTAL NUMBER OF EDGES
@@ -63,7 +63,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL, INTENT(IN) :: DIFT
-      INTEGER, INTENT(IN) :: NSEG,NPTFR,NORDRE,NS,NT,NTRAC
+      INTEGER, INTENT(IN) :: NSEG,NPTFR,SORDER,NS,NT,NTRAC
       INTEGER, INTENT(IN) :: NUBO(2,NSEG),NU(NT,3)
       INTEGER, INTENT(IN) :: NBOR(NPTFR),JMI(*)
       INTEGER, INTENT(IN)             :: ELTSEG(NT,3)
@@ -145,14 +145,14 @@
 !
 !     COMPUTES THE TRACER GRADIENTS BY TRIANGLE AND BY NODE
 !     COMPUTES THE DIFFUSION TERM
-      IF(DIFT.OR.NORDRE.EQ.2) CALL GRADNODT(NS,NT,NU,AIRE,AIRS,
+      IF(DIFT.OR.SORDER.EQ.2) CALL GRADNODT(NS,NT,NU,AIRE,AIRS,
      &H,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,DXT,DYT,DIFT,
      &CVIST,FLUXT%ADR(ITRAC)%P%R,DT,MESH)
 !
 !     *****************************
 !     REBUILDS 2ND ORDER FOR TRACER
 !     *****************************
-      IF(NORDRE.EQ.2) THEN
+      IF(SORDER.EQ.2) THEN
 !
 !     INITIALIZATION
       DSP_MT(:)  =(/(0.D0,IS=1,NS)/)
@@ -327,7 +327,7 @@
       ENDDO
 !
       ENDIF
-!     ENDIF OF NORDRE.EQ.2
+!     ENDIF OF SORDER.EQ.2
 !
 !     *******************************************
 !     COMPUTES FLUXES FOR THE INTERNAL INTERFACES
@@ -361,14 +361,14 @@
             FLU11 = FLUHTEMP%ADR(ITRAC)%P%R(NSG)
 !
             IF (FLU11.GE.0.) THEN
-              IF(NORDRE.EQ.2) THEN
+              IF(SORDER.EQ.2) THEN
                 UAS41 = UAS41  + DST_MT(1,NSG) +
      &          MIN(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,DST_MT(1,NSG))+
      &          MAX(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,-DST_MT(1,NSG))
               ENDIF
               FLU41 =  UAS41 * FLU11
             ELSE
-              IF(NORDRE.EQ.2) THEN
+              IF(SORDER.EQ.2) THEN
                 UAS42 = UAS42 + DST_MT(2,NSG) +
      &          MIN(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,DST_MT(2,NSG))+
      &          MAX(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,-DST_MT(2,NSG))

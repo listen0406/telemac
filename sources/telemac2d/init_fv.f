@@ -2,7 +2,7 @@
                         SUBROUTINE INIT_FV
 !                       ******************
 !
-     & (AT,GPRDTIME,LEOPRD,DTINI,OPTVF,ICIN,NORDRE,WINF,H,U,V,QU,QV,HN,
+     & (AT,GPRDTIME,LEOPRD,DTINI,OPTVF,ICIN,SORDER,WINF,H,U,V,QU,QV,HN,
      &  NPOIN,FLUX_OLD,W,IVIS,DIFVIT,ITURB,NELMAX,NSEG,IKLE,X,Y,NPTFR,
      &  LT,NEISEG,NVMAX,NELEM,NBOR,CORR_I,CORR_J,CORR_HL,CORR_HR,
      &  CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
@@ -41,7 +41,7 @@
 !>@param  [in]      NEISEG    NEIGHBORS OF SEGMENT (FOR LIMITER)
 !>@param  [in]      NELEM     NUMBER OF ELEMENTS
 !>@param  [in]      NELMAX    MAXIMUM NUMBER OF ELEMENTS
-!>@param  [in]      NORDRE    SCHEME ORDER
+!>@param  [in]      SORDER    SCHEME ORDER
 !>@param  [in]      NPOIN     TOTAL NUMBER OF NODES
 !>@param  [in]      NPTFR     TOTAL NUMBER OF BOUNDARY NODES
 !>@param  [in]      NSEG      NUMBER OF EDGES
@@ -67,7 +67,7 @@
       INTEGER, INTENT(IN) :: IKLE(NELMAX,3),NELEM
       INTEGER, INTENT(IN) :: NPTFR,LT,NVMAX
       INTEGER, INTENT(IN) :: NBOR(NPTFR)
-      INTEGER, INTENT(INOUT) :: ICIN,NORDRE,IVIS,NEISEG(2,NSEG)
+      INTEGER, INTENT(INOUT) :: ICIN,SORDER,IVIS,NEISEG(2,NSEG)
       DOUBLE PRECISION, INTENT(IN) :: DTINI,H(NPOIN),U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(IN) :: HN(NPOIN),X(NPOIN),Y(NPOIN),AT
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME,WINF(3,*)
@@ -80,39 +80,43 @@
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_VL(NSEG),CORR_VR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_ZL(NSEG),CORR_ZR(NSEG)
 !
-      INTEGER :: I,K,ITRAC
+      INTEGER :: I,K
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       GPRDTIME=LEOPRD*DTINI
 !
       IF(LT.EQ.1) THEN
+
         IF(OPTVF.EQ.0) THEN
           ICIN = 0
-          NORDRE = 1
         ELSEIF(OPTVF.EQ.1) THEN
           ICIN = 1
-          NORDRE = 1
         ELSEIF(OPTVF.EQ.2) THEN
           ICIN = 1
-          NORDRE = 2
         ELSEIF(OPTVF.EQ.3) THEN
           ICIN = 2
-          NORDRE=1
         ELSEIF(OPTVF.EQ.4) THEN
           ICIN = 3
-          NORDRE = 1
         ELSEIF(OPTVF.EQ.5) THEN
           ICIN = 4
-          NORDRE = 1
         ELSEIF(OPTVF.EQ.6) THEN
           ICIN = 5
-          NORDRE = 1
         ELSE
           WRITE(LU,*) 'UNKNOWN SCHEME: ',OPTVF
           CALL PLANTE(1)
           STOP
         ENDIF
+
+        IF (ICIN.EQ.0.OR.ICIN.EQ.2..OR.ICIN.EQ.3..OR.ICIN.EQ.5.) THEN
+          IF (SORDER.EQ.2) THEN 
+            WRITE(LU,*) 'SECOND ORDER IN SPACE NOT AVAILABLE ...'
+            WRITE(LU,*) '... FOR SCHEME ',OPTVF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
+
       ENDIF
 !
 !     ==================================================================
@@ -143,7 +147,7 @@
 !     LISTING FOR 1ST TIME STEP
 !     ==================================================================
 !
-      IF(LT.EQ.1) CALL ENTETE(1,AT,LT,ICIN,NORDRE)
+      IF(LT.EQ.1) CALL ENTETE(1,AT,LT,ICIN,SORDER)
 !
 !     ==================================================================
 !     CORRECTION FOR SECOND ORDER
@@ -179,17 +183,11 @@
       IVIS=0
       IF(DIFVIT.AND.ITURB.EQ.1) IVIS=1
 !
-      IF(ICIN.EQ.5) THEN
-!
-!     ==================================================================
-!     INITIALIZATION FOR TRACERS
-!     ==================================================================
-!     TODO
-!
 !     ==================================================================
 !     WAF SCHEME - INIT FOR NEISEG
 !     ==================================================================
 !
+      IF(ICIN.EQ.5) THEN
         IF(LT.EQ.1) THEN
 !
           DO I=1,NSEG
@@ -199,7 +197,6 @@
           CALL SEG_NEIGHBORS
      &        (X,Y,IKLE,NPOIN,NVMAX,NELEM,NELMAX,NSEG,NEISEG)
         ENDIF
-!
       ENDIF
 !
 !-----------------------------------------------------------------------

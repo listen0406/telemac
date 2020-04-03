@@ -1372,7 +1372,11 @@
 !
 !     CHOICE OF THE NUMERICAL SCHEME FOR FINITE VOLUME
 !
-      INTEGER ICIN,NORDRE
+      INTEGER ICIN
+!
+!     CHOICE OF SPACE AND TIME ORDER FOR FINITE VOLUME
+!
+      INTEGER SORDER, TORDER
 !
 !-----------------------------------------------------------------------
 !
