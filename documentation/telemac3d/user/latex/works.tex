@@ -3,8 +3,8 @@
 
 \section{Culverts}
 \label{sec:culverts}
-The keyword \telkey{NUMBER OF CULVERTS} specifies the number of culverts to be treated
-as source terms.
+The keyword \telkey{NUMBER OF CULVERTS} (default value = 0) specifies
+the number of culverts to be treated as source terms.
 Culverts are described as couples of points between which flow may occur,
 as a function of the respective water level at these points.
 They must be described as sources in the domain.
@@ -52,15 +52,16 @@ C5 and CV5 represent correction coefficients to C1 and to CV coefficients
 due to the occurrence of the type 5 flow in the Bodhaine formulation.
 CT is the loss coefficient due to the presence of trash screens.
 FRIC is the Manning Strikler coefficient.
-LENGTH is the length of the culvert, and the culvert's shape can be specified through the parameter CIRC (equal to 1 in 
+LENGTH is the length of the culvert, and the culvert's shape can be specified
+through the parameter CIRC (equal to 1 in 
 case of a circular section, 0 for a rectangular section).
 A1 and A2 are the angles with respect to the $x$ axis. 
 D1 and D2 are the angles that the pipe makes with respect to the bottom, in degrees. 
-For a vertical intake, the angle with the bottom will therefore be 90${}^\circ$.
+For a vertical intake, the angle with the bottom will therefore be 90$^\circ$.
 They are used to account for the current direction at source or sink point.
 AA is a parameter which allows the user to choose whether A1 and A2 are automatically
 computed by \telemac{3d}
-or whether the data file values are used to set these angles: AA=1 -- automatic angle; AA=0 -- user-set angle.\\
+or whether the data file values are used to set these angles: AA=1 -- automatic angle; AA=0 -- user-set angle.
 
 There are two options in \telemac{3d} to treat culverts.
 It can be chosen with the \telkey{OPTION FOR CULVERTS} keyword

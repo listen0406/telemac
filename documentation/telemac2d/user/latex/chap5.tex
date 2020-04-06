@@ -1,12 +1,13 @@
 \chapter{General parameter definition for the computation}
 \label{ch:gen:par:def:comp}
-General parameter definition for the computation is only done in the steering file.
+General parameter definition for the computation is only done in the steering
+file.
 
 Time information is supplied by the three keywords:
 \telkey{TIME STEP} (real set at 1. by default), \telkey{NUMBER OF TIME STEPS}
 (integer set at 1 by default) and \telkey{DURATION} (real set at 0. by default).
-The first one defines the time separating two consecutive instants of the computation
-(but not necessarily two withdrawals from the results file).
+The first one defines the time separating two consecutive instants of the
+computation (but not necessarily two withdrawals from the results file).
 The total duration of the computation may be supplied by means
 of a number of time steps (keyword \telkey{NUMBER OF TIME STEPS})
 or in the form of a total simulation period expressed in seconds
@@ -18,7 +19,8 @@ If a steering file contains both keywords \telkey{DURATION}
 and \telkey{NUMBER OF TIME STEPS}, \telemac{2D} uses the one that produces
 the longer simulation.
 In addition, if the keyword \telkey{DURATION} is used and does not correspond
-to a whole number of time steps, \telemac{2D} will take the integer immediately higher.
+to a whole number of time steps, \telemac{2D} will take the integer immediately
+higher.
 
 The date and hour corresponding to the initial state of the computation
 are supplied by the keywords \telkey{ORIGINAL DATE OF TIME} (YYYY~;MM~;DD)
@@ -34,22 +36,23 @@ The title of the computation is specified by the keyword \telkey{TITLE}.
 
 \section{Criteria for stopping a computation}
 
-Independently of normal time indications (number of time steps and time step value),
-\telemac{2D} offers two possibilities for conditionally stopping the computation:
+Independently of normal time indications (number of time steps and time step
+value), \telemac{2D} offers two possibilities for conditionally stopping the
+computation:
 
 \begin{itemize}
-\item  \underbar{Stopping when reaching a steady state}:
-With this function, it is possible to start a computation,
-simulate a transient flow and stop the computation when a steady state is reached.
-The last time step in the results file created in this way can be used as an initial state
-for other computations (e.g. tracer transport).
+\item \underbar{Stopping when reaching a steady state}:
+With this function, it is possible to start a computation, simulate a transient
+flow and stop the computation when a steady state is reached.
+The last time step in the results file created in this way can be used as an
+initial state for other computations (e.g. tracer transport).
 The test is triggered by indicating YES for the logical keyword
 \telkey{STOP IF A STEADY STATE IS REACHED} (default = NO).
 It is then possible to define the permissible area of tolerance
 using the keyword \telkey{STOP CRITERIA}
 (default value = (1.E-4 ; 1.E-4 ; 1.E-4)).
-This keyword is an array of three real numbers, representing the tolerance assigned
-to the velocity, water depth and tracer.
+This keyword is an array of three real numbers, representing the tolerance
+assigned to the velocity, water depth and tracer.
 The computation is stopped when the absolute increment values of these variables
 between two time steps at all nodes are below the limits indicated.
 Assessing the right criterion depends on the case under study.
@@ -57,28 +60,29 @@ It should be stressed, however, that this function is inoperative
 in the case of fundamentally non-stationary flows
 such as Karman eddies behind bridge piers,
 
-\item  \underbar{Stopping in cases of divergence}:
+\item \underbar{Stopping in cases of divergence}:
 This function is used to stop a computation if there is divergence.
 The principle is the same as in the previous case.
-The option is activated with the keyword \telkey{CONTROL OF LIMITS} (default = NO).
+The option is activated with the keyword \telkey{CONTROL OF LIMITS}
+(default = NO).
 The extreme values are indicated with the keyword \telkey{LIMIT VALUES}.
 This is a table of 8 real numbers corresponding successively to:
 \begin{itemize}
-\item  The minimum depth value for $H$ (by default -1,000~m),
+\item The minimum depth value for $H$ (by default -1,000~m),
 
-\item  The maximum depth value for $H$ (by default +9,000~m),
+\item The maximum depth value for $H$ (by default +9,000~m),
 
-\item  The minimum velocity value for $U$ (by default -1,000~m/s),
+\item The minimum velocity value for $U$ (by default -1,000~m/s),
 
-\item  The maximum velocity value for $U$ (by default +1,000~m/s),
+\item The maximum velocity value for $U$ (by default +1,000~m/s),
 
-\item  The minimum velocity value for $V$ (by default -1,000~m/s),
+\item The minimum velocity value for $V$ (by default -1,000~m/s),
 
-\item  The maximum velocity value for $V$ (by default +1,000~m/s),
+\item The maximum velocity value for $V$ (by default +1,000~m/s),
 
-\item  The minimum tracer value (by default -1,000),
+\item The minimum tracer value (by default -1,000),
 
-\item  The maximum tracer value (by default +1,000).
+\item The maximum tracer value (by default +1,000).
 \end{itemize}
 \end{itemize}
 
@@ -98,8 +102,9 @@ The difference may reach a few percents.
 It is also possible to obtain the cumulated flow rates for each control section
 by activating the logical keyword \telkey{PRINTING CUMULATED FLOWRATES}
 (default value = NO).
-In that case, to improve the quality of results, the treatment of the control section
-is done at each time step and not only at each time step concerned by a printing on output listing.
+In that case, to improve the quality of results, the treatment of the control
+section is done at each time step and not only at each time step concerned
+by a printing on output listing.
 
 The control sections can be managed using 2 different procedures.
 The first one uses only a keyword and is not valid when running in parallel mode.
@@ -123,7 +128,8 @@ The results concerning the flow rates are written by \telemac{2D}
 on the output control listing.
 This information is the value of the instantaneous flow rate
 and the cumulated positive and negative flow rates
-(volume going through the section calculated from the beginning of the simulation).
+(volume going through the section calculated from the beginning of the
+simulation).
 The sign is determined with the following rule:
 going from the beginning to the ending point of the section,
 the flow is positive when going from right to left.
@@ -143,18 +149,18 @@ so that it corresponds locally to every sub-domain.
 The file format is the following:
 
 \begin{itemize}
-\item  one comment line (free but must be here),
+\item one comment line (free but must be here),
 
-\item  two integers: number of sections, steering integer
+\item two integers: number of sections, steering integer
 (if negative: node numbers are given, if positive: coordinates are given),
 
-\item  two lines per section:
+\item two lines per section:
 
 \begin{itemize}
 
-\item  24 characters for a section name, followed by:
+\item 24 characters for a section name, followed by:
 
-\item  begin and end node number or begin and end coordinates.
+\item begin and end node number or begin and end coordinates.
 
 \end{itemize}
 \end{itemize}

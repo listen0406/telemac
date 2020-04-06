@@ -2,10 +2,10 @@
 """
 Validation script for steering_file
 """
+from os import path
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas
 from utils.exceptions import TelemacException
-from os import path
 
 
 class VnvStudy(AbstractVnvStudy):
@@ -107,6 +107,9 @@ class VnvStudy(AbstractVnvStudy):
 
         chdir(pwd)
 
+        # Convertion from Serafin to Med geometry + boundary
+        self.add_command('vnv_manip_cas',
+                         'manip_cas.py telemac2d t2d_gouttedo.cas --translate --sort')
 
     def _check_results(self):
         """

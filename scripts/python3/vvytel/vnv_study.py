@@ -43,8 +43,9 @@ class AbstractVnvStudy(ABC):
         self.commands = OrderedDict()
         self.options = options
         self.action_time = OrderedDict()
-        # Walltime for cluster run (default one hour)
-        self.walltime = "01:00:00"
+        # Walltime for cluster run (default the one from options)
+        self.walltime = options.walltime
+        self.listing = False
 
         self._init()
 
@@ -205,9 +206,12 @@ class AbstractVnvStudy(ABC):
 
         if run:
             print("  ~> {}: running on {} cores".format(name, study.ncsize))
+            if self.listing:
+                self.options.sortie_file = True
             # Forcing ncsize
             self.options.ncsize = study.ncsize
             self.options.walltime = self.walltime
+            self.options.jobname = "{}__{}".format(path.basename(self.name), name)
             if study.cfg['HPC'] == {} or self.options.mpi:
                 run_local_cas(study, self.options)
             else:
