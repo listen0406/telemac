@@ -161,7 +161,7 @@
 !       **************************************************
 !       TODO REPLACE BY: ELSE
         ELSEIF(LIMPRO(K,1).EQ.KDIR.OR.LIMPRO(K,1).EQ.KDDL)THEN
-
+!
 !         ROTATION
           IF(H1.LT.EPS)THEN
             UNN = 0.D0

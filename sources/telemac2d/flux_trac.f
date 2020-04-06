@@ -3,8 +3,8 @@
 !                    ********************
 !
      &(NS,NT,NTRAC,NSEG,NPTFR,NUBO,
-     & X,Y,AIRS,NU,AIRE,TN,ZF,NBOR,
-     & TBOR,FLUTENT,FLUTSOR,SORDER,CMI,JMI,
+     & X,Y,AIRS,NU,AIRE,TN,ZF,NBOR,TBOR,KDIR,KNEU,KDDL,
+     & LIMTRA,FLUTENT,FLUTSOR,SORDER,CMI,JMI,
      & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,H,
      & HC,FLUXT,FLUHTEMP,FLUHBTEMP,DT,MESH,ELTSEG,IFABOR,VNOCL,ILIMT)
 !
@@ -36,6 +36,10 @@
 !>@param  [in]      H           STOCKED WATER DEPTH
 !>@param  [in]      JMI         NUMBER OF THE TRIANGLE
 !                               THE MIDPOINT OF THE INTERFACE
+!>@param  [in]      KDDL        CONVENTION FOR FREE POINTS (BC)
+!>@param  [in]      KDIR        CONVENTION FOR DIRICHLET POINTS
+!>@param  [in]      KNEU        CONVENTION NEUMANN POINTS
+!>@param  [in]      LIMTRA      TYPES OF BOUNDARY CONDITION FOR TRACER
 !>@param  [in]      NBOR        GLOBAL NUMBERING OF BOUNDARY POINTS
 !>@param  [in]      SORDER      ORDRE OF THE SCHEME
 !>@param  [in]      NPTFR       TOTAL NUMBER OF BOUNDARY NODES
@@ -64,7 +68,9 @@
 !
       LOGICAL, INTENT(IN) :: DIFT
       INTEGER, INTENT(IN) :: NSEG,NPTFR,SORDER,NS,NT,NTRAC,ILIMT
+      INTEGER, INTENT(IN) :: KDIR,KNEU,KDDL
       INTEGER, INTENT(IN) :: NUBO(2,NSEG),NU(NT,3)
+      INTEGER, INTENT(IN) :: LIMTRA(NPTFR,6)
       INTEGER, INTENT(IN) :: NBOR(NPTFR),JMI(*)
       INTEGER, INTENT(IN)             :: ELTSEG(NT,3)
       INTEGER, INTENT(IN)             :: IFABOR(NT,3)
@@ -385,7 +391,8 @@
           ENDIF
         ENDDO
       ENDDO
-      !  FOR PARALLELILSM
+!
+!     FOR PARALLELILSM
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM2(FLUXT%ADR(ITRAC)%P%R,
      &               FLUXT%ADR(ITRAC)%P%R,
@@ -406,7 +413,11 @@
             FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
             FLUTSOR(ITRAC) = FLUTSOR(ITRAC) + FLUT
           ELSE
-            FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLUH
+            IF (LIMTRA(K,1).EQ.KDIR) THEN
+              FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLUH
+            ELSE !IF (LIMTRA(K,1).EQ.KNEU) THEN
+              FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
+            ENDIF
             FLUTENT(ITRAC) = FLUTENT(ITRAC) + FLUT
           ENDIF
 !
