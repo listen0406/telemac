@@ -24,14 +24,14 @@ class VnvStudy(AbstractVnvStudy):
         """
         casname='t2d_flume_FV.cas'
 
-#        #======================================================================
-#        # ROE run
-#        cas = TelemacCas(casname, get_dico('telemac2d'))
-#        cas.set('FINITE VOLUME SCHEME', 0)
-#        self.add_study('roe_seq', 'telemac2d', casname, cas=cas)
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('roe_par', 'telemac2d', casname, cas=cas)
-#        del cas
+        #======================================================================
+        # ROE run
+        cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('FINITE VOLUME SCHEME', 0)
+        self.add_study('roe_seq', 'telemac2d', casname, cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('roe_par', 'telemac2d', casname, cas=cas)
+        del cas
 
 #        #======================================================================
 #        # ZOKAGOA run
@@ -49,6 +49,13 @@ class VnvStudy(AbstractVnvStudy):
 #        self.add_study('tcha_seq', 'telemac2d', casname, cas=cas)
 #        cas.set('PARALLEL PROCESSORS', 4)
 #        self.add_study('tcha_par', 'telemac2d', casname, cas=cas)
+#        del cas
+
+#        #======================================================================
+#        # WAF run
+#        cas = TelemacCas(casname, get_dico('telemac2d'))
+#        cas.set('FINITE VOLUME SCHEME', 6)
+#        self.add_study('waf_seq', 'telemac2d', casname, cas=cas)
 #        del cas
 
         #======================================================================
@@ -70,18 +77,11 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
-        # WAF run
-        cas = TelemacCas(casname, get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 6)
-        self.add_study('waf_seq', 'telemac2d', casname, cas=cas)
-        del cas
-
-        #======================================================================
         # KIN2 MINMOD limitor run
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-        cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+        cas.set('FINITE VOLUME SCHEME TIME ORDER', 2)
         cas.set('FLUX LIMITOR FOR TRACERS', 1)
         self.add_study('kin2-mm_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
@@ -93,7 +93,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-        cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+        cas.set('FINITE VOLUME SCHEME TIME ORDER', 2)
         cas.set('FLUX LIMITOR FOR TRACERS', 2)
         self.add_study('kin2-va_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
@@ -105,7 +105,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-        cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+        cas.set('FINITE VOLUME SCHEME TIME ORDER', 2)
         cas.set('FLUX LIMITOR FOR TRACERS', 4)
         self.add_study('kin2-gmm_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
@@ -117,7 +117,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 5)
         cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-        cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+        cas.set('FINITE VOLUME SCHEME TIME ORDER', 2)
         cas.set('FLUX LIMITOR FOR TRACERS', 4)
         self.add_study('hllc2-gmm_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)

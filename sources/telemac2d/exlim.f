@@ -44,7 +44,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION GRI1,GRI2,GRIJ2,AUX1,E2,THETA
+      DOUBLE PRECISION GRI1,GRI2,GRIJ2,AUX1,AUX2,E2,THETA
 !
 !-----------------------------------------------------------------------
 !
@@ -72,18 +72,20 @@
 !     MONOTONIZED CENTRAL
 !     =======================
       ELSEIF (ILIM.EQ.3) THEN
-        AUX1 = DMIN1(2.D0*GRI1/GRIJ,
-     &         DMIN1(0.5D0*(1.D0+GRI1/GRIJ),2.D0))
-        EXLIM = GRIJ*DMAX1(0.D0, AUX1)
+        AUX1 = SIGN(1.D0, GRIJ)
+        AUX2 = DMIN1(2.D0*GRI1*AUX1,
+     &         DMIN1(0.5D0*(ABS(GRIJ)+GRI1*AUX1), 2.D0*ABS(GRIJ)))
+        EXLIM = AUX1*DMAX1(0.D0, AUX2)
 !
 !     =======================
 !     GENERALIZED MINMOD
 !     =======================
       ELSEIF (ILIM.EQ.4) THEN
-        THETA = 2.D0
-        AUX1 = DMIN1(THETA*GRI1/GRIJ, 
-     &         DMIN1(0.5D0*(1.D0+GRI1/GRIJ), THETA))
-        EXLIM = GRIJ*DMAX1(0.D0, AUX1)
+        THETA = 2.D0 ! BETWEEN 1 AND 2
+        AUX1 = SIGN(1.D0, GRIJ)
+        AUX2 = DMIN1(THETA*GRI1*AUX1,
+     &         DMIN1(0.5D0*(ABS(GRIJ)+GRI1*AUX1), THETA*ABS(GRIJ)))
+        EXLIM = AUX1*DMAX1(0.D0, AUX2)
 !
       ENDIF
 !
