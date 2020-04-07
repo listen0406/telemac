@@ -5,7 +5,7 @@
      &(T,TN,HN,HTN,NS,NTRAC,NSEG,NPTFR,SMTR,FLUXT,
      & FLUHTEMP,FLUHBTEMP,MASSOU,FLUTENT,FLUTSOR,
      & SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,
-     & NREG,TNP,PT_IN_POLY)
+     & NREG,TNP,PT_IN_POLY,TBOR,U,V,FLBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -36,10 +36,16 @@
 !                                 SOURCE REGIONS
 !>@param  [in]      TSCE2         VALUES OF TRACERS AT SOURCES
 !>@param  [in,out]  T             TRACER
+!>@param  [in]      TBOR          BC FOR T
 !>@param  [in]      TN            TRACER AT TIME N
+!>@param  [in]      U             X-VELOCITY COMPONENTS AT TIME N
+!>@param  [in]      V             Y-VELOCITY COMPONENTS AT TIME N
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_GAIA, ONLY: FLUER_ADV,FLUDPT_ADV,NSUSP_TEL
+      USE DECLARATIONS_TELEMAC2D, ONLY: IND_SED,LITBOR
+      USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
 !
       IMPLICIT NONE
 !
@@ -52,17 +58,18 @@
       INTEGER         , INTENT(IN)    :: TNP(NREG)
       INTEGER         , INTENT(IN)    :: PT_IN_POLY(MAXSCE,*)
       DOUBLE PRECISION, INTENT(IN)    :: TSCE2(MAXSCE,MAXTRA)
-      DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*),U(NS),V(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
       DOUBLE PRECISION, INTENT(IN)    :: SMH(NS)
       DOUBLE PRECISION, INTENT(IN)    :: HN(NS)
-      TYPE(BIEF_OBJ), INTENT(IN)      :: TN
+      TYPE(BIEF_OBJ), INTENT(IN)      :: TN,TBOR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T,HTN
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHTEMP,FLUHBTEMP
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,I,II,TTL,IREG,NSG,ITRAC
+      INTEGER IS,I,II,TTL,IREG,NSG,ITRAC,ISUSP
 !
       DO ITRAC=1,NTRAC
 !
@@ -96,6 +103,18 @@
                 SMTR%ADR(ITRAC)%P%R(II)=SMH(II)*TSCE2(IREG,ITRAC)
               ENDDO
             ENDIF
+          ENDDO
+        ENDIF
+!
+        IF(INCLUS(COUPLING,'GAIA').AND.
+     &    (ITRAC.GE.IND_SED.AND.ITRAC.LT.IND_SED+NSUSP_TEL)) THEN
+          ISUSP=ITRAC-IND_SED+1
+          CALL PREP_ADVECTION_GAIA(U,V,0,1,
+     &         ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
+     &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN)
+          MASSOU(ITRAC)=0.D0
+          DO IS=1,NS
+            SMTR%ADR(ITRAC)%P%R(IS)=FLUER_ADV%R(I)-FLUDPT_ADV%R(I)
           ENDDO
         ENDIF
 !

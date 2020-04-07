@@ -1534,27 +1534,6 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CVDFTR'
       ENDIF
 !
-      IF(INCLUS(COUPLING,'GAIA').AND.SUSP1) THEN
-!
-        CALL CONFIG_CODE(6)
-!
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
-!
-        CALL GAIA_STEP(
-     &       LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
-     &       CF,CF,CF,CHESTR,CODE1,
-     &       U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
-     &       ROEAU,GRAV,
-     &       DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
-!
-        UCONV_GAI%R=>SAVE_UCONV
-        VCONV_GAI%R=>SAVE_VCONV
-!
-        CALL CONFIG_CODE(1)
-!
-      ENDIF
-!
       IF(BILMAS) THEN
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BILANT'
       CALL BILANT(H,T2,T3,DT,LT,TOTAL_ITER,ENTET,
@@ -1575,6 +1554,27 @@
 !=======================================================================
 !
 !
+!
+      IF(INCLUS(COUPLING,'GAIA').AND.SUSP1) THEN
+!
+        CALL CONFIG_CODE(6)
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
+!
+        CALL GAIA_STEP(
+     &       LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
+     &       CF,CF,CF,CHESTR,CODE1,
+     &       U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &       ROEAU,GRAV,
+     &       DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
+!
+        UCONV_GAI%R=>SAVE_UCONV
+        VCONV_GAI%R=>SAVE_VCONV
+!
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
 !
 !
 !=======================================================================
