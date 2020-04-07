@@ -159,7 +159,6 @@
 !       **************************************************
 !       LIQUID BOUNDARIES
 !       **************************************************
-!       TODO REPLACE BY: ELSE
         ELSEIF(LIMPRO(K,1).EQ.KDIR.OR.LIMPRO(K,1).EQ.KDDL)THEN
 !
 !         ROTATION
@@ -253,7 +252,14 @@
             VG = VBOR(K)
             UGN =  XNN*UG + YNN*VG ! TO RETRIEVE NORMAL COMPONENT OF UG
 !           VGN = -YNN*UG + XNN*VG ! AND SO ON
-
+!
+!           IN CASE OF ROE: IMPOSSIBLE TO IMPOSE NEGATIVE DISCHARGE
+            IF ((ICIN.EQ.0).AND.(UGN.GE.0.D0)) THEN
+              WRITE(LU,21) NUMLIQ%I(K)
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+!
 !           REGIME ASSESSMENT: WE USE REAL H (H1)
             C1 = SQRT(G*H1)
             LAMBDA1 = UNN + C1
@@ -394,6 +400,10 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     WARNINGS
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+21    FORMAT(1X,'CDL_FV: WARNING, LIQUID BOUNDARY ',1I6,/,1X,
+     & '          SUBRITICAL OUTLET WITH IMPOSED  ',/,1X,
+     & '          DISCHARGE INCOMPATIBLE WITH ROE SCHEME')
+!
 31    FORMAT(1X,'CDL_FV: WARNING, LIQUID BOUNDARY ',1I6,/,1X,
      & '          SUPERCRITICAL INLET        ',/,1X,
      & '          AND NO WATER DEPTH PROVIDED',/,1X)

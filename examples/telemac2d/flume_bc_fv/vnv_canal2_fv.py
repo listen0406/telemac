@@ -25,15 +25,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         casname='t2d_'+self.canal+'_FV.cas'
 
-#        #======================================================================
-#        # ROE run -> TODO: fix Roe cdl when q imposed < 0
-#        cas = TelemacCas(casname, get_dico('telemac2d'))
-#        cas.set('FINITE VOLUME SCHEME', 0)
-#        self.add_study('roe_seq', 'telemac2d', casname, cas=cas)
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('roe_par', 'telemac2d', casname, cas=cas)
-#        del cas
-
         #======================================================================
         # KIN1 run
         cas = TelemacCas(casname, get_dico('telemac2d'))
@@ -82,13 +73,9 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-#        self.check_epsilons('roe_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1.])
-#        self.check_epsilons('roe_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1.])
-#        self.check_epsilons('roe_seq:T2DRES', 'roe_seq:T2DRES', eps=[1.])
-
-#        self.check_epsilons('kin1_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('kin1_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES', eps=[1e-8])
+        self.check_epsilons('kin1_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
+        self.check_epsilons('kin1_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES', eps=[1e-8])
 
         self.check_epsilons('zoka_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
         self.check_epsilons('zoka_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])

@@ -82,10 +82,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-#        self.check_epsilons('roe_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1.])
-#        self.check_epsilons('roe_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1.])
-#        self.check_epsilons('roe_seq:T2DRES', 'roe_seq:T2DRES', eps=[1.])
-
         self.check_epsilons('kin1_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
         self.check_epsilons('kin1_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
         self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES', eps=[1e-8])
