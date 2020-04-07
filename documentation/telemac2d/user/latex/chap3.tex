@@ -339,7 +339,7 @@ The file name is given with the keyword \telkey{BOUNDARY CONDITIONS FILE}.
 
 \subsection{The FORTRAN user file}
 \label{subs:FORT:user:file}
-Since version 5.0 of the software (the first version to be written in
+Since release 5.0 of the software (the first release to be written in
 FORTRAN 90), this file has become optional, as \telemac{2D} uses
 a dynamic memory allocation process and it is therefore no longer necessary
 to set the size of the various arrays in the memory.
@@ -687,39 +687,39 @@ The default value of this keyword is 0 (see also programming of the
 This smoothing preserves volumes.
 
 
-\subparagraph{Dikes modelling}
+\subparagraph{Dykes modelling}
 
-Dikes representation requires special attention from the modeler.
-To properly handle the flow behavior at the dikes level
+Dykes representation requires special attention from the modeler.
+To properly handle the flow behavior at the dykes level
 (including the apparition of overflow phenomena), it is necessary to provide
-a minimum discretization of the cross sections of these dikes.
+a minimum discretization of the cross sections of these dykes.
 As shown in the figure below, this discretization should be based on
 a minimum of 5 points (generally corresponding to 5 constraints lines in the
 mesh generation tool):
 
 \includegraphics*[width=2.91in, height=1.39in, keepaspectratio=false]{./graphics/dyke.png}
 
-2 points representing the base of the dike, 2 points representing the ends of
-the upper level of the dike and an extra point, slightly above the middle of the dike.
+2 points representing the base of the dyke, 2 points representing the ends of
+the upper level of the dyke and an extra point, slightly above the middle of the dyke.
 
 
-This latter point allows, when the sides of the dike are half wet,
-to avoid the apparition of a parasitic flow over the dike if the water level at
+This latter point allows, when the sides of the dyke are half wet,
+to avoid the apparition of a parasitic flow over the dyke if the water level at
 the highest point, calculated by the tidal flat algorithms, is not strictly zero.
 
 Despite the care taken in meshing and the quality of the algorithms developed
-within \telemac{2D}, there are sometimes parasitic overflows over some dikes
-(the presence of water on the crest of the dike whereas the surrounding free
+within \telemac{2D}, there are sometimes parasitic overflows over some dykes
+(the presence of water on the crest of the dyke whereas the surrounding free
 surface is located below that level).
-This is sometimes due to insufficient spatial discretization around dikes,
+This is sometimes due to insufficient spatial discretization around dykes,
 or because of the influence of inertia phenomena overvalued by the code
-given that the dikes slopes could be too low compared to reality
+given that the dykes slopes could be too low compared to reality
 (the size of the elements generally prevents to respect these slopes).
 To handle this type of situation, a specific treatment algorithm has been
 implemented in \telemac{2D}.
 This allows to automatically perform a receding procedure when the water level
-on the crest of the dike is less than a threshold set by the user
-and that the slope of the free surface at the dike is too high.
+on the crest of the dyke is less than a threshold set by the user
+and that the slope of the free surface at the dyke is too high.
 This threshold, typically of a few millimeters to a few centimeters
 is set using the keyword \telkey{THRESHOLD DEPTH FOR RECEDING PROCEDURE}
 (expressed in meters and whose default value is 0~m).
@@ -729,5 +729,5 @@ It is also compatible with a correct treatment of the convection of tracers.
 If necessary, the user can refer to the subroutine \telfile{RECEDING}.
 
 Note that release 7.0 of \telemac{2D} allows taking into account the phenomena
-of dike failure.
+of dyke failure.
 This function is described in detail in Section \ref{sec:dykes}.

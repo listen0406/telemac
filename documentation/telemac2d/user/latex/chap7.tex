@@ -150,7 +150,7 @@ possibilities:
 \item 2: Centred semi implicit scheme + SUPG,
 
 \item 3: Upwind explicit finite volume
-(referenced as 8 in before release 6.0),
+(referenced as 8 before release 6.0),
 
 \item 4: N distributive scheme, mass-conservative,
 
@@ -182,7 +182,7 @@ However, if the number of sub-iterations reaches 200, \telemac{2D} will consider
 that solving the advection term is no longer possible and the computation is
 stopped with an appropriate error message printed in the output listing.
 
-The distributive schemes N and PSI have been improved from version 7.0 to deal
+The distributive schemes N and PSI have been improved from release 7.0 to deal
 with time dependent problems. Several options are offered to the user through
 the keyword \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES}, which can be set to:
 \begin{itemize}
@@ -246,7 +246,7 @@ The default value for \telkey{TYPE OF ADVECTION} is 1;5;1;1, which corresponds
 to the use of the method of characteristics in all cases, except for the depth
 for which the appropriate conservative scheme is selected by the code.
 Note that the value 5 in second position does not mean
-``PSI distributive scheme' but is the value used by the previous version
+``PSI distributive scheme' but is the value used by the previous release
 of \telemac{2D} to select the conservative scheme for depth.
 
 The default value is kept for compatibility of old studies,
@@ -288,27 +288,27 @@ and in the case of computing tracer transport,
 (corresponding to the \telfile{TETAT} FORTRAN variable, default = 0.6).
 The default values are generally adequate.
 
-The reader's attention is drawn to the fact that in earlier versions of
+The reader's attention is drawn to the fact that in earlier releases of
 \telemac{2D} and under certain conditions,
 the value of some parameters could be arbitrarily set in the code regardless
 of the specified keywords value.
 Thus, when using the wave equation (2 value of the keyword
 \telkey{TREATMENT OF THE LINEAR SYSTEM}), the implicitation of the depth and
-velocity was imposed to 1 version 6.0.
-In version 6.1, only \telkey{IMPLICITATION FOR DEPTH} was still imposed to 1.
-As a result, the transition from one version to another can provide
+velocity was imposed to 1 in release 6.0.
+In release 6.1, only \telkey{IMPLICITATION FOR DEPTH} was still imposed to 1.
+As a result, the transition from one release to another can provide
 different results if the \telkey{STEERING FILE} has not been updated.
-%For example, if a calculation has been performed in version 6.0
+%For example, if a calculation has been performed in release 6.0
 %using the wave equation, the \telkey{STEERING FILE} must be adapted
 %in the following way to get the same results:
 
 %\begin{itemize}
-%\item In version 6.1:
+%\item In release 6.1:
 %\begin{lstlisting}[language=bash]
 %TREATMENT OF THE LINEAR SYSTEM = 2
 %IMPLICITATION FOR VELOCITY = 1.0
 %\end{lstlisting}
-%\item From version 6.2 on:
+%\item From release 6.2 on:
 %\begin{lstlisting}[language=bash]
 %TREATMENT OF THE LINEAR SYSTEM = 2
 %IMPLICITATION FOR VELOCITY = 1.0

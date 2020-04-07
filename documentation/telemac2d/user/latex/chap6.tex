@@ -378,7 +378,7 @@ Be careful if the model includes shallow waters, lower than this value.
 
 Atmospheric pressure is taken into account by setting the keyword
 \telkey{AIR PRESSURE} to YES (the default value is NO).
-Since release version 7.0, the pressure value is set in the \telfile{METEO}
+Since release 7.0, the pressure value is set in the \telfile{METEO}
 subroutine by the keyword \telkey{VALUE OF ATMOSPHERIC PRESSURE}
 (default 10$^5$ Pa).
 By default, the latter initializes a pressure of $10^5$ Pa ($\approx$ 1 atm)
@@ -636,7 +636,7 @@ Default values for this keyword are:
 
 \telemac{2D} contains a function for automatically determining an unknown
 physical parameter.
-In the current version of the software, it is only possible to determine the
+In the current release of the software, it is only possible to determine the
 friction coefficient when using the Strickler or Ch\'{e}zy laws (keyword
 \telkey{LAW OF BOTTOM FRICTION} with value of 2 or 3).
 
@@ -652,7 +652,7 @@ determined.
 The user can specify `FRICTION' or `FRICTION, STEADY'.
 In the second configuration, only the last time step of the simulation is
 checked.
-In the current version of the software, it is strongly recommended to work only
+In the current release of the software, it is strongly recommended to work only
 in permanent mode.
 
 Measurement data are supplied via the \telfile{USER\_MESURES} user subroutine
