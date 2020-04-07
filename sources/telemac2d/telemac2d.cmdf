@@ -191,8 +191,6 @@ files: bief_def.f
   dot.f
   dots.f
   bilant.f
-  ovbd.f
-  osbd.f
   paracoi.f
   parcom2i.f
   cflp11.f
@@ -462,6 +460,8 @@ files: bief_def.f
   user_corrxy.f
   corrxy.f
   write_mesh.f
+  ovbd.f
+  osbd.f
   bief_gammln.f
   bief_gcf.f
   bief_gser.f
@@ -1007,7 +1007,6 @@ files: friction_def.f
   m_coupling_estel3d.f
   entete.f
   bilan.f
-  bilant1.f
   debimp.f
   dis_sta_cur.f
   read_fic_frliq.f
@@ -1122,6 +1121,7 @@ files: friction_def.f
   ad_set_telemac2d.F
   akepin.f
   aksain.f
+  bilant1.f
   cltrac.f
   complim.f
   okada.f

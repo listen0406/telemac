@@ -1234,6 +1234,30 @@
 !
       ELSEIF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
 !
+        IF(INCLUS(COUPLING,'GAIA')) THEN
+!
+          CALL CONFIG_CODE(6)
+!
+          SUSP1=GAI_CPL%SUSP
+!
+          IF(SUSP1) THEN
+!
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
+!
+            CALL GAIA_STEP(
+     &           LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
+     &           CF,CF,CF,CHESTR,CODE1,
+     &           U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &           ROEAU,GRAV,
+     &           DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
+!
+          ENDIF
+!
+          CALL CONFIG_CODE(1)
+!
+        ENDIF
+!
 !       VOLFIN MAY CHANGE DT
 !
 !       CM1%D%R : HT
@@ -1361,7 +1385,7 @@
 !
         YAGAI = .TRUE.
 !
-        IF(SUSP1) THEN
+        IF(SUSP1.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !
@@ -1459,9 +1483,10 @@
 !     CASE OF COUPLING WITH GAIA
 !
         ISUSP=ITRAC-IND_SED+1
-        CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVF(ITRAC),SOLSYS,
-     &       ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
-     &       TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN)
+        CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVF(ITRAC),
+     &                           SOLSYS,ISUSP,LITBOR%ADR(ITRAC)%P%I,
+     &                           TBOR%ADR(ITRAC)%P%R,TN%ADR(ITRAC)%P%R,
+     &                           KENT,FLBOR,HN)
         MASSOU(ITRAC)=0.D0
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CVDFTR SOLSYS=',SOLSYS_GAI
@@ -1641,19 +1666,19 @@
 !
 !       ADDED FOR THE KINETIC SCHEMES (TO BE CHECKED)
 !
-        IF(NTRAC.GT.0) THEN
-          IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-!
-            DO ITRAC=1,NTRAC
-            CALL BILANT1(HSTOK,UCONV,VCONV,HPROP,T3,T4,T5,T6,
-     &                   LT,TOTAL_ITER,ENTET,MASKTR,
-     &                   T%ADR(1)%P,TN%ADR(1)%P,TETAT,
-     &                   MASSOU(ITRAC),MSK,MASKEL,MESH,
-     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,ITRAC)
-            ENDDO
-!
-          ENDIF
-        ENDIF
+!        IF(NTRAC.GT.0) THEN
+!          IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+!!
+!            DO ITRAC=1,NTRAC
+!            CALL BILANT1(HSTOK,UCONV,VCONV,HPROP,T3,T4,T5,T6,
+!     &                   LT,TOTAL_ITER,ENTET,MASKTR,
+!     &                   T%ADR(1)%P,TN%ADR(1)%P,TETAT,
+!     &                   MASSOU(ITRAC),MSK,MASKEL,MESH,
+!     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,ITRAC)
+!            ENDDO
+!!
+!          ENDIF
+!        ENDIF
 !
       ENDIF
 !
