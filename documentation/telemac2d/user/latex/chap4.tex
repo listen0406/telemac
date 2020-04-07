@@ -97,7 +97,7 @@ The user may also change initial velocities with the help of the
 \telfile{USER\_CONDIN\_UV} subroutine in addition to or without
 any treatment for initial water depth.
 
-\subsection{ Continuing a computation}
+\subsection{Continuing a computation}
 \label{subs:cont:comput}
 \telemac{2D} enables the user to resume a computation taking a time step
 of a previous computation on the same mesh as initial state.
@@ -179,7 +179,7 @@ by the user with the keyword \telkey{MAXIMUM NUMBER OF BOUNDARIES}.
 This avoids changing the previously hardcoded values (until version 7.0),
 which required recompiling the whole package.
 
-\subsection{ Possible choices}
+\subsection{Possible choices}
 
 Boundary conditions are given for each of the boundary points.
 They concern the main variables of \telemac{2D} or the values deduced from them:
@@ -615,7 +615,7 @@ an elevation of 0.~m, discharges above 63 m$^3$/s will give an elevation of
 0.2~m.
 
 
-\subsection{ Prescribing complex values}
+\subsection{Prescribing complex values}
 \label{subs:pres:compl:val}
 If the values to be prescribed vary in both time and space, it is necessary
 to program the \telfile{USER\_BORD} subroutine as this enables values

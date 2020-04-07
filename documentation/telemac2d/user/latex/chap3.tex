@@ -513,6 +513,13 @@ Prints the output listing every minute of simulation.
 Moreover, irrespective of the period indicated by the user,
 the last time step is systematically printed,
 
+\item \telkey{LISTING FOR PRINTOUT PERIOD}:
+this sets the period between two time step printings.
+The value is given in numbers of time steps.
+By default, it is equal to 1, i.e. every time step.
+If this keyword is present in the steering file,
+its value has priority to \telkey{LISTING PRINTOUT PERIOD}.
+
 \item \telkey{LISTING PRINTOUT}:
 this cancels the listing printout if the value is NO
 (the listing printout then only contains the program heading and normal end

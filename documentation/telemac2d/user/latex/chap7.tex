@@ -32,7 +32,8 @@ In addition, it is necessary to specify the type of discretization to be used:
 \end{itemize}
 The choice is done with the keyword \telkey{DISCRETIZATIONS IN SPACE}.
 This keyword is an array of five integers that are related successively
-to the velocity, depth, possible tracer(s), $k$, $\epsilon$ or $\nu$ variables.
+to the velocity, depth, possible tracer(s), $k$/$\epsilon$
+or $\tilde{\nu}$ variables.
 For each of these variables,
 the value 11 means linear triangle space discretization,
 the value 12 means quasi-bubble triangle space discretization
@@ -59,7 +60,13 @@ yet every option of computations with \telemac{2d} is not available).
 The second one is recommended when observing free surface wiggles
 (in particular in case of strong bathymetry gradients).
 But in that situation, the recommended configuration is to use the wave equation
-associated with the keyword \telkey{FREE SURFACE GRADIENT COMPATIBILITY} = 0.9.
+associated with the keyword \telkey{FREE SURFACE GRADIENT COMPATIBILITY} = 0.9.\\
+
+Wave equation (\telkey{TREATMENT OF THE LINEAR SYSTEM} = 2) has not been
+implemented for quadratic elements (13).
+
+Weak characteristics and distributive schemes have not been implemented
+for quasi-bubble and quadratic elements (12 or 13) either.\\
 
 During computation, \telemac{2D} solves different steps using, if necessary,
 the fractional step method (the advection equations and propagation-diffusion
@@ -78,7 +85,8 @@ to deactivate certain advection terms using the following logical keywords:
 \item \telkey{ADVECTION OF U AND V}: for the advection of velocity components,
 
 \item \telkey{ADVECTION OF K AND EPSILON}: for the advection of turbulent energy
-and turbulent dissipation,
+and turbulent dissipation ($k-\epsilon$ model)
+or the advection of $\tilde{\nu}$ (Spalart-Allmaras model),
 
 \item \telkey{ADVECTION OF TRACERS}: for the advection of tracer(s).
 \end{itemize}
@@ -125,7 +133,7 @@ Another choice concerns the scheme used for solving the advection step.
 To do this, the user has to update the keyword \telkey{TYPE OF ADVECTION}.
 This keyword is an array of four integers that are related successively
 to the scheme used for advection of the velocity ($U$ and $V$), depth ($H$),
-tracer and turbulent value ($k$ and $\epsilon$).
+tracer and turbulent values ($k$ and $\epsilon$, or $\tilde{\nu}$).
 If the model does not include any tracer or turbulence model,
 the user may simply give the first two values.
 
@@ -197,6 +205,8 @@ On the other hand, for unsteady flows, it is suggested to set the keyword
 which is a good compromise between accuracy and computational time.
 Indeed, increasing the number of corrections the scheme is more accurate
 but the CPU time rapidly increases.
+The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} can be used
+with advection schemes of type (3, 4, 5 and ERIA).
 
 The keyword \telkey{MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES}
 enables to limit the number of solver iterations for the advection schemes
@@ -204,7 +214,9 @@ of type NERD or ERIA (\telkey{SCHEME FOR ADVECTION OF}... = 13, 14 or 15).
 The default value is 10.
 
 The keyword \telkey{NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES}
-can only be activated for locally semi-implicit predictor-corrector schemes.
+can only be activated for locally semi-implicit predictor-corrector schemes
+(\telkey{SCHEME FOR ADVECTION OF...} = 3, 4 or 5
++ \telkey{SCHEME OPTION FOR ADVECTION OF...} = 4).
 As the keyword mentions, it allows to subdivide the time step given by the user
 in the steering file, into several sub-steps.
 Again, it produces an effect on the precision of the scheme
@@ -218,10 +230,15 @@ not too large (around 1).
 replaces and has priority over the following keywords:
 \telkey{OPTION FOR CHARACTERISTICS} and \telkey{SUPG OPTION}.
 
-\item The same remark are valid for advection of tracer, $k$ and $\epsilon$.
+\item The same remark are valid for advection of tracer, $k$, $\epsilon$ and
+$\tilde{\nu}$.
 However there are dedicated keywords: \telkey{SCHEME FOR ADVECTION OF TRACERS}
 and \telkey{SCHEME FOR ADVECTION OF K-EPSILON}
-(see sections \ref{sec:num:spec} and \ref{sec:mod:turbul}).
+(see sections \ref{sec:num:spec} and \ref{sec:mod:turbul}),
+
+\item \telkey{MATRIX STORAGE} = 3 and \telkey{SUPG OPTION} for water depth = 0.
+(i.e. no upwinding) are mandatory with a distributive scheme
+for advection (= 3, 4, 5, 13, 14 or 15).
 \end{itemize}
 \end{WarningBlock}
 
@@ -261,14 +278,14 @@ like dam-break studies.
 In \telemac{2D} time discretization is semi-implicit.
 The various implicitation coefficients are given with the keywords
 \telkey{IMPLICITATION FOR DEPTH}
-(corresponding to the \telfile{TETAC} FORTRAN variable),
+(corresponding to the \telfile{TETAC} FORTRAN variable, default = 0.55),
 \telkey{IMPLICITATION FOR VELOCITY}
-(corresponding to the \telfile{TETAU} FORTRAN variable),
+(corresponding to the \telfile{TETAU} FORTRAN variable, default = 0.55),
 \telkey{IMPLICITATION FOR DIFFUSION OF VELOCITY}
-(corresponding to the \telfile{TETAD} FORTRAN variable),
+(corresponding to the \telfile{TETAD} FORTRAN variable, default = 1.),
 and in the case of computing tracer transport,
 \telkey{IMPLICITATION COEFFICIENT OF TRACERS}
-(corresponding to the \telfile{TETAT} FORTRAN variable).
+(corresponding to the \telfile{TETAT} FORTRAN variable, default = 0.6).
 The default values are generally adequate.
 
 The reader's attention is drawn to the fact that in earlier versions of
@@ -278,7 +295,7 @@ of the specified keywords value.
 Thus, when using the wave equation (2 value of the keyword
 \telkey{TREATMENT OF THE LINEAR SYSTEM}), the implicitation of the depth and
 velocity was imposed to 1 version 6.0.
-In version 6.1, only implicitation for depth was still imposed to 1.
+In version 6.1, only \telkey{IMPLICITATION FOR DEPTH} was still imposed to 1.
 As a result, the transition from one version to another can provide
 different results if the \telkey{STEERING FILE} has not been updated.
 %For example, if a calculation has been performed in version 6.0
@@ -308,20 +325,34 @@ This technique means bringing some or all of the matrix on to the diagonal,
 and enables computation times to be shortened considerably.
 However, the solution obtained is more smoothed.
 The rate of mass-lumping is fixed with the keywords \telkey{MASS-LUMPING ON H},
-\telkey{MASS-LUMPING ON VELOCITY}.
+\telkey{MASS-LUMPING ON VELOCITY} and
+\telkey{MASS-LUMPING FOR WEAK CHARACTERISTICS}.
 The value 1. indicates maximum mass-lumping (the mass matrices are diagonal)
 and the value 0. (default value) corresponds to normal processing
 without mass-lumping.
 
 As the mass-lumping is applied only on time derivatives,
-it does not change steady state results.
+it does not change steady state results.\\
+
+If using \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default value)
+and \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 (flux control),
+the keyword \telkey{MASS-LUMPING ON H} must be equal to 1.
+
+The keyword \telkey{MASS-LUMPING ON TRACERS} is read but automatically replaced
+by the value of \telkey{MASS-LUMPING ON H} to ensure tracer mass conservation.
+
+As told at the beginning of this subsection, if using
+\telkey{TREATMENT OF THE LINEAR SYSTEM} = 2 (wave equation) automatically
+changes \telkey{MASS-LUMPING ON VELOCITY} to value 1.
+
 
 \subsubsection{Configuration of SUPG scheme}
 
 When the SUPG method is being used, the user has to fix the type of upwind
 scheme required with the keyword \telkey{SUPG OPTION} which, like the keyword
 \telkey{TYPE OF ADVECTION}, is an array of 4 integers relating, in order,
-to the velocities, water depth, tracer(s) and $k-\epsilon$ model.
+to the velocities, water depth, tracer(s) and $k-\epsilon$ model
+(or Spalart-Allmaras model).
 
 The possible values are the following:
 
@@ -368,7 +399,14 @@ keyword \telkey{OPTION FOR CHARACTERISTICS}:
 \item 2: the weak form.
 \end{itemize}
 
-None of them are recommended for the advection of tracers because they are not
+If one component of array \telkey{TYPE OF ADVECTION} = 1 or
+\telkey{SCHEME FOR ADVECTION OF...} = 1,
+and also the corresponding keyword
+\telkey{SCHEME OPTION FOR ADVECTION OF...} =~2,
+\telkey{OPTION FOR CHARACTERISTICS} is automatically set to 2.\\
+
+None of the two choices for \telkey{OPTION FOR CHARACTERISTICS}
+are recommended for the advection of tracers because they are not
 mass conservative. The weak form will decrease the diffusion. If the keyword
 \telkey{MASS-LUMPING FOR WEAK CHARACTERISTICS} = 1. (default value = 0. i.e. no
 mass-lumping), monotonicity of the scheme appears. This weak form should be
@@ -428,6 +466,15 @@ The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 1.) gives
 the possibility to improve time integration in order to reach second order.
 This is obtained by setting the value of this keyword to 0.5.
 
+The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
+enables to choose the option for hydrostatic reconstruction for the
+HLLC and WAF schemes.
+The 2 possible choices are:
+\begin{itemize}
+\item 1: Audusse option (default),
+\item 2: Noelle et al. option.
+\end{itemize}
+
 
 \section{Solving the linear system}
 
@@ -443,7 +490,7 @@ may be selected by means of the following keywords:
 \item \telkey{SOLVER FOR DIFFUSION OF TRACERS}: for the tracers diffusion step,
 
 \item \telkey{SOLVER FOR K-EPSILON MODEL}:
-for solving the $k-\epsilon$ model system.
+for solving the $k-\epsilon$ model system or Spalart-Allmaras model system.
 \end{itemize}
 
 Each keyword may have a value between 1 and 9.
@@ -481,13 +528,13 @@ specified with the appropriate keyword, i.e.:
 \item \telkey{SOLVER OPTION FOR TRACERS DIFFUSION}: for tracer(s) diffusion,
 
 \item \telkey{OPTION FOR THE SOLVER FOR K-EPSILON MODEL}:
-for the $k-\epsilon$ model.
+for the $k-\epsilon$ model or Spalart-Allmaras model.
 \end{itemize}
 
 By default, \telemac{2D} uses the conjugate gradient on normal equation method
 (option 3) for solving the propagation step
 and the conjugate gradient method (option 1) for solving tracer diffusion and
-the $k-\epsilon$ model.
+the $k-\epsilon$ model or the Spalart-Allmaras model.
 If the wave equation is used (\telkey{TREATMENT OF THE LINEAR SYSTEM} = 2),
 \telkey{SOLVER} = 1 is recommended.
 
@@ -542,7 +589,7 @@ when solving the tracers diffusion step (default value = 60),
 \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR K AND EPSILON}:
 defines the maximum permissible number of iterations when solving the diffusion
 and source terms step of the $k-\epsilon$ transport equations
-(default value = 50).
+or the Spalart-Allmaras equation (default value = 50).
 \end{itemize}
 
 The user may obtain information on the solvers by activating the keywords
@@ -577,6 +624,9 @@ at these points so that the overall continuity is verified.
 This correction has enabled the error to be divided by as much as 1,000.
 The default value is NO.
 
+When using \telkey{TREATMENT OF NEGATIVE DEPTH} = 2 or 3 with tidal flats,
+it is mandatory to activate \telkey{CONTINUITY CORRECTION} = YES.
+
 
 \subsection{Preconditioning}
 
@@ -586,7 +636,8 @@ convergence can often be hastened by means of preconditioning.
 \telemac{2D} offers several possibilities for preconditioning.
 These are selected with the keywords \telkey{PRECONDITIONING},
 \telkey{PRECONDITIONING FOR DIFFUSION OF TRACERS},
-and \telkey{PRECONDITIONING FOR K-EPSILON MODEL}.
+and \telkey{PRECONDITIONING FOR K-EPSILON MODEL}
+(the last one, common to the $k-\epsilon$ and Spalart-Allmaras models).
 
 The possibilities may be different depending on the keywords.
 
@@ -602,10 +653,12 @@ and can have the following values:
 
 \item 5: Diagonal preconditioning with absolute value,
 
-\item 7: Crout preconditioning per element,
+\item 7: Crout preconditioning per element (does not work in parallel),
 
 \item 11: Gauss-Seidel EBE preconditioning
-(not convenient for parallelism).
+(not convenient for parallelism),
+
+\item 13: preconditioning supplied by the user.
 \end{itemize}
 
 The keyword \telkey{PRECONDITIONING FOR DIFFUSION OF TRACERS}
@@ -616,15 +669,21 @@ concerns the tracer diffusion solution step, and can have the following values:
 
 \item 2: Diagonal preconditioning (default value),
 
+%\item 3: Block diagonal preconditioning, ???
+
 \item 5: Diagonal preconditioning with absolute value,
 
-\item 7: Crout preconditioning per element,
+\item 7: Crout preconditioning per element (does not work in parallel),
 
-\item 11: Gauss-Seidel EBE preconditioning.
+\item 11: Gauss-Seidel EBE preconditioning
+(not convenient for parallelism),
+
+\item 13: preconditioning supplied by the user.
 \end{itemize}
 
 The keyword \telkey{PRECONDITIONING FOR K-EPSILON MODEL} concerns
-the turbulence model solution step, and can have only the following values:
+the turbulence model solution step (for both $k-\epsilon$ and Spalart-Allmaras
+models), and can have only the following values:
 
 \begin{itemize}
 \item 0: No preconditioning,
@@ -635,9 +694,12 @@ the turbulence model solution step, and can have only the following values:
 
 \item 5: Diagonal preconditioning with absolute value,
 
-\item 7: Crout preconditioning per element,
+\item 7: Crout preconditioning per element (does not work in parallel),
 
-\item 11: Gauss-Seidel EBE preconditioning.
+\item 11: Gauss-Seidel EBE preconditioning
+(not convenient for parallelism),
+
+\item 13: preconditioning supplied by the user.
 \end{itemize}
 
 Some options of preconditioning can be cumulated,
@@ -764,8 +826,11 @@ Value 1 (default value) is the previously only option consisting in smoothing
 the negative depths in a conservative way.
 The option 2 (since release 6.0) is a flux limitation
 that ensures strictly positive depths.
+So is option 3 for ERIA advection scheme.
 This must be preferably coupled with the advection schemes able to cope
-with tidal flats.
+with tidal flats (+ \telkey{MASS-LUMPING ON H} = 1.
++ \telkey{CONTINUITY CORRECTION} = YES
++ \telkey{SUPG OPTION} for water depth = 0, i.e. no SUPG upwinding on depth).
 This option is however recommended when conservative tracers are modelled
 using distributive schemes (\telkey{SCHEME FOR ADVECTION OF TRACERS} = 4 or 5):
 it allows to obtain a perfect mass balance. Value 0 means no treatment.
@@ -780,9 +845,15 @@ LIPS scheme,
 \end{itemize}
 
 \begin{WarningBlock}{Note:}
-NERD scheme and LIPS also need the keyword \telkey{TREATMENT OF NEGATIVE DEPTHS}
-= 2 while ERIA scheme and LIPS need \telkey{TREATMENT OF NEGATIVE DEPTHS} = 3
-(LIPS allows the two types of treatment).
+NERD schemes (13 and 14) and LIPS require the keywords
+  \telkey{TIDAL FLATS} = YES
++ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1
++ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2,
+while ERIA scheme (= 15) and LIPS require the keywords
+  \telkey{TIDAL FLATS} = YES
++ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1
++ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 3.
+LIPS allows the two types of treatment.
 Note also that NERD and ERIA cannot be used simultaneously.
 \end{WarningBlock}
 
@@ -817,6 +888,10 @@ The choice between the two storage methods can be done using the keyword
 \item 3: edge-based storage method (default and recommended value).
 \end{itemize}
 
+\telkey{MATRIX STORAGE} = 3 is mandatory with a distributive scheme
+for advection (= 3, 4, 5, 13, 14 or 15).
+It is also mandatory when using a direct system solver (\telkey{SOLVER...} = 8).
+
 
 \subsection{Matrix-vector product}
 
@@ -834,3 +909,43 @@ The keyword \telkey{MATRIX-VECTOR PRODUCT} switches between the two methods:
 
 When using the frontal matrix-vector product,
 the number of neighbors of the points in the mesh is limited to 10 so far.
+
+Option 2 is not implemented in parallel and is then automatically changed to 1
+(with a warning message).
+Moreover, option 2 is not implemented for quasi-bubble elements.
+
+
+\subsection{Finite Element assembly mode in parallel}
+
+When assembling Finite Elements in parallel, \telemac{2d} has several options
+to do it since some works on reproducibility for \tel
+(see Rafife Nheili's PhD thesis).
+It can be done directly with double precision values
+(option 1 = default value)
+or with integers to avoid truncation errors in parallel, due to different
+order of additions of more than 2 numbers.
+The choice can be done with the keyword \telkey{FINITE ELEMENT ASSEMBLY}
+which can get the following values:
+\begin{itemize}
+\item 1: normal (default value),
+\item 2: with I8 integers,
+\item 3: compensation (for reproducibility).
+\end{itemize}
+Caution: only some parts of \telemac{2d} have been implemented
+with \telkey{FINITE ELEMENT ASSEMBLY} different from 1
+(e.g. propagation step) and the whole code is not fully available
+in compensated mode.
+
+
+\section{Convergence study}
+
+To assess the accuracy of numerical schemes, the computation of errors
+on several meshes is needed.
+\telemac{2d} offers the possibility to carry out a mesh convergence
+by activating the keyword \telkey{CONVERGENCE STUDY} (default = NO).
+The resulting solutions are then compared to an analytical solution
+on a fine mesh.
+
+The user has to give the number of refinement levels with the keyword
+\telkey{REFINEMENT LEVELS} (default = 0).
+Each level multiplies the number of triangular elements by 4 with \stbtel.
