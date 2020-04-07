@@ -3452,6 +3452,23 @@ AIDE =
 AIDE1 =
 '1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
 /
+NOM = 'TYPE DE CONDITION A LA LIMITE POUR LE SCHEMA CINETIQUE'
+NOM1 = 'TYPE OF BOUNDARY CONDITION FOR KINETIC SCHEME'
+TYPE = INTEGER
+INDEX = 119
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'BNDCIN'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'1 : Weak imposition  2 : Strong imposition'
+AIDE1 =
+'1 : Weak imposition  2 : Strong imposition'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 2.5-FLUID

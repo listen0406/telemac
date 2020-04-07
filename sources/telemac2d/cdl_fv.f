@@ -214,8 +214,8 @@
                     UG = UBOR(K)
                     VG = VBOR(K)
                   ELSE
-                    ! DATA MISSING
-                    ! WE SUPPOSE "THE LAKE AT REST"
+!                   DATA MISSING
+!                   WE SUPPOSE "THE LAKE AT REST"
                     UG = 0.D0
                     VG = 0.D0
                     IF(.NOT.DEJA.AND.ENTET)THEN

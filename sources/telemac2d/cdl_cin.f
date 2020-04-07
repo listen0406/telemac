@@ -107,9 +107,14 @@
       FLUENT=0.D0
       FLUSORT=0.D0
 !
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     LOOP OVER BOUNDARY NODES
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       IF(NPTFR.GT.0)THEN ! USEFUL FOR PARALLEL
         DO K=1,NPTFR
           IS=NBOR(K)
+!
+!         INITIALIZATION
           VNX1=XNEBOR(K)
           VNY1=YNEBOR(K)
           VNX=XNEBOR(K+NPTFR)
@@ -127,27 +132,23 @@
             RH = 0.D0
           ENDIF
 !
-!         SOLID WALLS
-!         **************
-
-!     PERFECT SLIPPING CONDITION
-!     **************************
-!
+!         **************************************************
+!         WALL BOUNDARY
+!         SLIPPING CONDITION
+!         **************************************************
           IF(LIMPRO(K,1).EQ.KNEU) THEN
-!
             AUX=0.5D0*G*H**2
             FLUH(K) = 0.D0
             FLUU(K) = AUX*VNX
             FLUV(K) = AUX*VNY
+!
+!         **************************************************
+!         LIQUID BOUNDARIES
+!         **************************************************
           ELSE
 !
-!        LIQUID BOUNDARY
-!        *******************
-!
-!    CALCULATION OF F+(H,U,V)
-!
+!           CALCULATION OF F+(H,U,V)
             HRH = RH * H
-!
             IF(H.LT.EPS) THEN
               U=0.D0
               V=0.D0
@@ -158,25 +159,21 @@
             ELSE
               UNN= +VNX1*U+VNY1*V
               VNN= -VNY1*U+VNX1*V
-!
               A=MIN(RA3,MAX(-RA3,-UNN/RH))
               A2 =A * A
               A3 =A2 * A
               ALPHA0=ALP*(RA3-A)
               ALPHA1=ALP2*(RA32-A2)
               ALPHA2=ALP3*(RA33-A3)
-!
               FHPLUS = H*UNN*ALPHA0 + HRH*ALPHA1
               FUPLUS = UNN*(FHPLUS+HRH*ALPHA1) + H*H*ALPHA2
             ENDIF
 !
+!           CALCULATION OF FICTIVE STATE (HG,UG,VG)
 !
-!    CALCULATION OF FICTIVE STATE (HG,UG,VG)
-!
-!
-!    H GIVEN
-!    ########
-!
+!           ===============================
+!           IF H GIVEN
+!           ===============================
             IF(LIMPRO(K,1).EQ.KDIR) THEN
 !
               C   = SG*RH
@@ -188,6 +185,8 @@
               RHG    =SQRT (HG)
               HRHG   =RHG*HG
 !
+!             SUBCRITICAL REGIME OR INFLOW
+!             ----------------------------
               IF (VP2*VP3.LE.0.D0.OR. VP1.LE.0.D0) THEN
 !
                 IF(HG.EQ.0.D0) THEN
@@ -195,33 +194,28 @@
                   VG=0.D0
                   FHMOINS = 0.D0
                   FUMOINS = 0.D0
-                  SIGMAX=1.D-2
+                  SIGMAX = 1.D-2
                 ELSE
-!
-!   FLUVIAL REGIME
-!   --------------
-!
                   IF (VP2*VP3.LE.0.D0) THEN
 !
-                    UG=UNN+2.D0*SG*(RH-RHG)
-                    VG=VNN
-!
-!   TORRENTIAL REGIME
-!   -----------------
+!                   SUBCRITICAL
+!                   -----------
+                    UG = UNN + 2.D0*SG*(RH-RHG)
+                    VG = VNN
 !
                   ELSE
 !
-!  IMPOSED FLUX
-!  -----------
+!                   SUPERCRITICAL INFLOW
+!                   --------------------
                     IF(LIMPRO(K,2).EQ.KDIR) THEN
-!
+!                     IMPOSED INFLOW
                       UIN = UBOR(K)
                       VIN = VBOR(K)
                       HUIN = H*UIN
                       HVIN = H*VIN
 !
-                      DEST=HUIN*VNX1+HVIN*VNY1
-                      RVG =-HUIN*VNY1+HVIN*VNX1
+                      DEST = HUIN*VNX1+HVIN*VNY1
+                      RVG  =-HUIN*VNY1+HVIN*VNX1
 !
                       A1 = DEST-FHPLUS
                       CA1= SQ2*A1/(SG*HG*RHG)
@@ -231,9 +225,8 @@
                       VG=RVG/HG
 !
                     ELSE
-!
-!  ONE DATUM IS MISSING, WE SUPPOSE "THE LAKE AT REST"
-
+!                     ONE DATUM IS MISSING
+!                     WE SUPPOSE "THE LAKE AT REST"
                       UG= 0.D0
                       VG= 0.D0
 !
@@ -245,16 +238,16 @@
                 ENDIF
                 GOTO 200
 !
-! THE OUTFLOW IS TORRENTIAL SO WE HAVE NO NEED FOR THE GIVEN H
-!
+!             SUPERCRITICAL OUTFLOW
+!             ---------------------
+!             THE OUTFLOW IS TORRENTIAL SO WE HAVE NO NEED FOR THE GIVEN H
               ELSE
                 GOTO 100
               ENDIF
 !
-!
-!    GIVEN VELOCITY
-!    ################
-!
+!           ==================================
+!           IF GIVEN VELOCITY OR DISCHARGE
+!           ==================================
             ELSE IF(LIMPRO(K,2).EQ.KDIR) THEN
 !
               UIN = UBOR(K)
@@ -298,8 +291,9 @@
               ENDIF
               GOTO 200
 !
-! NO CONDITION
-!
+!           ===============================
+!           CRITICAL OUTFLOW
+!           ===============================
             ELSE
 !
               GOTO 100
@@ -308,7 +302,7 @@
             GOTO 1000
 !
 !
-!   CALCULATION OF F-(HG,UG,VG)
+!           CALCULATION OF F-(HG,UG,VG)
 !
  220        CONTINUE
 !

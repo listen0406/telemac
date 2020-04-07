@@ -1382,6 +1382,10 @@
 !
       INTEGER ILIMHZ, ILIMUV, ILIMT
 !
+!     WEAK OR STRONG IMPOSITION OF KINETIC SCHEME BND CONDITION
+!
+      INTEGER BNDCIN
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES

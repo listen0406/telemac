@@ -2,9 +2,9 @@
                         SUBROUTINE INIT_FV
 !                       ******************
 !
-     & (AT,GPRDTIME,LEOPRD,DTINI,OPTVF,ICIN,SORDER,WINF,H,U,V,QU,QV,HN,
-     &  NPOIN,FLUX_OLD,W,IVIS,DIFVIT,ITURB,NELMAX,NSEG,IKLE,X,Y,NPTFR,
-     &  LT,NEISEG,NVMAX,NELEM,NBOR,CORR_I,CORR_J,CORR_HL,CORR_HR,
+     & (AT,GPRDTIME,LEOPRD,DTINI,OPTVF,ICIN,SORDER,H,U,V,QU,QV,HN,
+     &  NPOIN,FLUX_OLD,W,IVIS,DIFVIT,ITURB,NELMAX,NSEG,IKLE,X,Y,
+     &  LT,NEISEG,NVMAX,NELEM,CORR_I,CORR_J,CORR_HL,CORR_HR,
      &  CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
 !***********************************************************************
@@ -37,13 +37,11 @@
 !>@param  [in]      IVIS      OPTION FOR THE DIFFUSION OF VELOCITIES
 !>@param  [in]      LEOPRD    GRAPHIC PRINTOUT PERIOD
 !>@param  [in]      LT        NUMBER OF TIME STEP
-!>@param  [in]      NBOR      GLOBAL INDICES FOR BORD NODES
 !>@param  [in]      NEISEG    NEIGHBORS OF SEGMENT (FOR LIMITER)
 !>@param  [in]      NELEM     NUMBER OF ELEMENTS
 !>@param  [in]      NELMAX    MAXIMUM NUMBER OF ELEMENTS
 !>@param  [in]      SORDER    SCHEME ORDER
 !>@param  [in]      NPOIN     TOTAL NUMBER OF NODES
-!>@param  [in]      NPTFR     TOTAL NUMBER OF BOUNDARY NODES
 !>@param  [in]      NSEG      NUMBER OF EDGES
 !>@param  [in]      NVMAX     MAX NUMBER OF NEIGHBOR FOR A NODE
 !>@param  [in]      OPTVF     OPTION OF THE SCHEME
@@ -52,7 +50,6 @@
 !>@param  [in]      U         VELOCITY COMPONENTS AT TIME N
 !>@param  [in]      V         VELOCITY COMPONENTS AT TIME N
 !>@param  [in,out]  W         WORKING TABLE
-!>@param  [in]      WINF      BOUNDARY CONDITIONS COMPUTED BY BORD
 !>@param  [in]      X         COORDINATES FOR MESH NODES
 !>@param  [in]      Y         COORDINATES FOR MESH NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -65,12 +62,11 @@
       LOGICAL, INTENT(IN) :: DIFVIT
       INTEGER, INTENT(IN) :: LEOPRD,OPTVF,NPOIN,ITURB,NELMAX,NSEG
       INTEGER, INTENT(IN) :: IKLE(NELMAX,3),NELEM
-      INTEGER, INTENT(IN) :: NPTFR,LT,NVMAX
-      INTEGER, INTENT(IN) :: NBOR(NPTFR)
+      INTEGER, INTENT(IN) :: LT,NVMAX
       INTEGER, INTENT(INOUT) :: ICIN,SORDER,IVIS,NEISEG(2,NSEG)
       DOUBLE PRECISION, INTENT(IN) :: DTINI,H(NPOIN),U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(IN) :: HN(NPOIN),X(NPOIN),Y(NPOIN),AT
-      DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME,WINF(3,*)
+      DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX_OLD(NPOIN,3),W(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_I(NSEG)
@@ -80,7 +76,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_VL(NSEG),CORR_VR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_ZL(NSEG),CORR_ZR(NSEG)
 !
-      INTEGER :: I,K
+      INTEGER :: I
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -118,16 +114,6 @@
         ENDIF
 
       ENDIF
-!
-!     ==================================================================
-!     VALUES COMPUTED BY BORD
-!     ==================================================================
-!
-      DO K=1,NPTFR
-        WINF(1,K) =  H(NBOR(K))
-        WINF(2,K) =  H(NBOR(K))*U(NBOR(K))
-        WINF(3,K) =  H(NBOR(K))*V(NBOR(K))
-      ENDDO
 !
 !     ==================================================================
 !     INITIALIZE QU AND QV AND FLUX_OLD
