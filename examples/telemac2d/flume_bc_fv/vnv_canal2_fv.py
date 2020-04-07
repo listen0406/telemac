@@ -29,6 +29,7 @@ class VnvStudy(AbstractVnvStudy):
         # KIN1 run
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
+        cas.set('TYPE OF BOUNDARY CONDITION FOR KINETIC SCHEME', 2)
         self.add_study('kin1_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('kin1_par', 'telemac2d', casname, cas=cas)

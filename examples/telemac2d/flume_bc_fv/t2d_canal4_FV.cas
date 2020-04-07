@@ -40,7 +40,7 @@ INITIAL CONDITIONS              = 'PARTICULAR'
 /----------------------------------------------
 /
 PRESCRIBED FLOWRATES            = 0.0;2.0
-PRESCRIBED ELEVATIONS           = 0.0;0.56
+PRESCRIBED ELEVATIONS           = 0.0;1.2
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS

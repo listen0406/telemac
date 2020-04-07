@@ -35,9 +35,10 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
-        # KIN1 run -> TODO: debug critical outflow
+        # KIN1 run
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
+        cas.set('TYPE OF BOUNDARY CONDITION FOR KINETIC SCHEME', 2)
         self.add_study('kin1_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('kin1_par', 'telemac2d', casname, cas=cas)
@@ -82,27 +83,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-#        self.check_epsilons('roe_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1.])
-#        self.check_epsilons('roe_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1.])
-#        self.check_epsilons('roe_seq:T2DRES', 'roe_seq:T2DRES', eps=[1.])
-
-#        self.check_epsilons('kin1_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('kin1_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES', eps=[1e-8])
-
-#        self.check_epsilons('zoka_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('zoka_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('zoka_seq:T2DRES', 'zoka_seq:T2DRES', eps=[1e-8])
-
-#        self.check_epsilons('tcha_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('tcha_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('tcha_seq:T2DRES', 'tcha_seq:T2DRES', eps=[1e-8])
-
-#        self.check_epsilons('hllc_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('hllc_par:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
-#        self.check_epsilons('hllc_seq:T2DRES', 'hllc_seq:T2DRES', eps=[1e-8])
-
-#        self.check_epsilons('waf_seq:T2DRES', 'f2d_'+self.canal+'.slf', eps=[1e-8])
 
 
     def _post(self):
