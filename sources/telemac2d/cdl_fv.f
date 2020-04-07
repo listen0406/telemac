@@ -231,8 +231,7 @@
 !           SUPERCRITICAL OUTFLOW
 !           ---------------------
             ELSE
-!             TODO: HG SHOULD BE SET TO ZERO (SAME AS CRITICAL OUTFLOW)
-!              HG = 0.D0
+              HG = 0.D0
               UG = 0.D0
               VG = 0.D0
               IF(.NOT.DEJA.AND.ENTET)THEN
@@ -304,8 +303,7 @@
 !           SUPERCRITICAL OUTFLOW
 !           ---------------------
             ELSE
-!             TODO: HG SHOULD BE SET TO ZERO (SAME AS CRITICAL OUTFLOW)
-!              HG = 0.D0
+              HG = 0.D0
               UG = 0.D0
               VG = 0.D0
               IF(.NOT.DEJA.AND.ENTET)THEN
