@@ -3354,8 +3354,8 @@ RUBRIQUE1 =
 'HYDRO';'NUMERICAL PARAMETERS HYDRO';''
 NIVEAU = 0
 AIDE =
-'0 : schema de Roe  1 : cinetique  
-3 : schema de Zokagoa  4 : schema de Tchamen  5 : HLLC 
+'0 : schema de Roe  1 : cinetique
+3 : schema de Zokagoa  4 : schema de Tchamen  5 : HLLC
 6 : WAF'
 AIDE1 =
 '0: Roe scheme  1: kinetic
@@ -5296,11 +5296,13 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'donne l option de la reconstruction hydrostatique
-(option utile uniquement pour les volumes finis):
+(option utile uniquement pour les volumes finis
+pour les schemas cinetique, hllc et waf)
 1: option d Audusse, 2: option de Noelle'
 AIDE1 =
 'gives the option for hydrostatic reconstruction
-(used only for finite volumes):
+(used only for finite volumes with kinetic, hllc
+and waf schemes):
 1: option of Audusse, 2: option of Noelle'
 /
 NOM = 'ETUDE DE CONVERGENCE'

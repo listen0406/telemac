@@ -64,7 +64,7 @@
 !
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
-      DOUBLE PRECISION :: FLX(NPTFR,3), FLXG(NPTFR,3)
+      DOUBLE PRECISION :: FLX(NPTFR,3), FLXG(3)
       DOUBLE PRECISION :: H1,U10,U1,V1,UGN,C1
       DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP
       DOUBLE PRECISION :: OUTFLOW,REGIME,DX
@@ -88,9 +88,9 @@
         FLX(K,1)   = 0.D0
         FLX(K,2)   = 0.D0
         FLX(K,3)   = 0.D0
-        FLXG(K,1)  = 0.D0
-        FLXG(K,2)  = 0.D0
-        FLXG(K,3)  = 0.D0
+        FLXG(1)  = 0.D0
+        FLXG(2)  = 0.D0
+        FLXG(3)  = 0.D0
 !
 !       INDICATOR FOR DRY CELLS
         IDRY=0
@@ -347,8 +347,11 @@
         IF(IDRY.LT.2)THEN
           CALL FLUX_CHOICE(
      &      ICIN,H1,HG,H1,HG,U1,UG,V1,VG,ZF(IS),ZF(IS),
-     &      XNN,YNN,FLX(K,:),FLXG(K,:),G,H1,HG,V1,VG,DT,DX)
+     &      XNN,YNN,FLXG,FLXG,G,H1,HG,V1,VG,DT,DX)
         ENDIF
+        FLX(K,1) = FLXG(1)
+        FLX(K,2) = FLXG(2)
+        FLX(K,3) = FLXG(3)
 !
       ENDDO
       ENDIF
@@ -358,11 +361,9 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     FOR PARALLELISM
       IF(NCSIZE.GT.1)THEN
-        CALL PARCOM_BORD(FLX(1,1),1,MESH)
-        CALL PARCOM_BORD(FLX(1,2),1,MESH)
-        CALL PARCOM_BORD(FLX(1,3),1,MESH)
-!       FOR TRACER UNCOMMENT WHEN IMPLEMENTED
-!       CALL PARCOM_BORD(FLX(1,4),1,MESH)
+        CALL PARCOM_BORD(FLX(:,1),1,MESH)
+        CALL PARCOM_BORD(FLX(:,2),1,MESH)
+        CALL PARCOM_BORD(FLX(:,3),1,MESH)
       ENDIF
 !
       IF(NPTFR.GT.0)THEN

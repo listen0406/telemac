@@ -1664,21 +1664,6 @@
      &             MESH%NPTFR,FLBOR,
      &             FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
 !
-!       ADDED FOR THE KINETIC SCHEMES (TO BE CHECKED)
-!
-!        IF(NTRAC.GT.0) THEN
-!          IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-!!
-!            DO ITRAC=1,NTRAC
-!            CALL BILANT1(HSTOK,UCONV,VCONV,HPROP,T3,T4,T5,T6,
-!     &                   LT,TOTAL_ITER,ENTET,MASKTR,
-!     &                   T%ADR(1)%P,TN%ADR(1)%P,TETAT,
-!     &                   MASSOU(ITRAC),MSK,MASKEL,MESH,
-!     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,ITRAC)
-!            ENDDO
-!!
-!          ENDIF
-!        ENDIF
 !
       ENDIF
 !
