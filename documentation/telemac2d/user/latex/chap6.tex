@@ -120,16 +120,20 @@ interpretation depends on the chosen friction law.
 
 \section{Modelling of turbulence}
 \label{sec:mod:turbul}
+Whether or not the diffusion of velocity is taken into account is determined
+by the logical keyword \telkey{DIFFUSION OF VELOCITY} (default value = YES).
+
 The modelling of turbulence is a delicate problem.
-\telemac{2D} offers the user four options of different complexity:
+\telemac{2D} offers the user six options of different complexity by setting
+the keyword \telkey{TURBULENCE MODEL}:
 \begin{itemize}
-\item The first involves using a constant viscosity coefficient.
+\item 1: a constant viscosity coefficient.
 In this case, the coefficient represents the molecular viscosity,
-turbulent viscosity and dispersion.
+turbulent viscosity and dispersion,
 
-\item The second option involves an Elder model,
+\item 2: an Elder model,
 
-\item The third option involves using a $k$-$\epsilon$ model.
+\item 3: a $k$-$\epsilon$ model.
 This is a 2D model that solves the transport equations for $k$ (turbulent energy)
 and $\epsilon$ (turbulent dissipation).
 The model equations are solved by a fractional step method, with convection of
@@ -139,12 +143,20 @@ production/dissipation of turbulent values being processed in a single step.
 The use of the $k$-$\epsilon$ model also often requires a finer mesh
 than the constant viscosity model and in this way increases computational time,
 
-\item The fourth involves a Smagorinski model, generally used for maritime
-domains with large-scale eddy phenomena.
+\item 4: a Smagorinski model, generally used for maritime
+domains with large-scale eddy phenomena,
+
+\item 5: a mixing length model,
+
+\item 6: a Spalart-Allmaras model.
+This is a 2D model that solves a transport equation for $\tilde{\nu}$
+(a derivated turbulent viscosity).
+
 \end{itemize}
 
 More detailed information on the formulation of the $k$-$\epsilon$ model,
-the Elder model and the Smagorinski model can be found in the literature.
+the Elder model, the Smagorinski model, the mixing length model and the
+Spalart-Allmaras model can be found in the literature.
 
 In addition, \telemac{2D} offers two possibilities for processing the diffusion
 term.
@@ -255,6 +267,25 @@ Same remark as the $k$-$\epsilon$ model, it does not take into account the
 dispersion terms (see \cite{Smagorinsky1963} for more details).
 
 
+\subsection{Mixing length model}
+
+The use of this model is activated by giving the value 5 to keyword
+\telkey{TURBULENCE MODEL}.
+
+
+\subsection{Spalart-Allmaras model}
+
+The use of this model is activated by giving the value 6 to keyword
+\telkey{TURBULENCE MODEL}.
+If a Spalart-Allmaras model is used, the information concerning
+the solution phase can be obtained by activating the keyword
+\telkey{INFORMATION ABOUT SPALART-ALLMARAS MODEL} (default = YES).
+
+Parameter definition for the Spalart-Allmaras model is described in Chapter
+\ref{ch:num:par:def}.
+Some parameters are common with the $k-\epsilon$ model's ones.
+
+
 \section{Setting up of meteorological phenomena}
 \label{sec:param:met:phen}
 
@@ -347,7 +378,7 @@ Be careful if the model includes shallow waters, lower than this value.
 
 Atmospheric pressure is taken into account by setting the keyword
 \telkey{AIR PRESSURE} to YES (the default value is NO).
-Since release version 7.0, the pressure value is set in the \telfile{METEO}
+Since release 7.0, the pressure value is set in the \telfile{METEO}
 subroutine by the keyword \telkey{VALUE OF ATMOSPHERIC PRESSURE}
 (default 10$^5$ Pa).
 By default, the latter initializes a pressure of $10^5$ Pa ($\approx$ 1 atm)
@@ -464,6 +495,8 @@ For this, the user has several keywords at his disposal.
 
 First of all, the logical keyword \telkey{TIDE GENERATING FORCE}
 (default value = NO) allows these phenomena to be taken into account.
+If YES, the keyword \telkey{SPHERICAL COORDINATES} has to be activated,
+it is impossible to account tide generating force in cartesian coordinates.
 
 The keyword \telkey{LONGITUDE OF ORIGIN POINT} must be positioned at the right
 value (default = 0 degree).
@@ -506,7 +539,14 @@ be taken into account by \telemac{2D}. This is usually the last iteration stored
 
 If the user wishes to take into account several results from the wave
 propagation module again (e.g. in order to take into account changes in sea
-level), FORTRAN programming is required.
+level), FORTRAN programming is required.\\
+
+The user can also have variables stored, not used by \telemac{2d} but used
+when coupling \telemac{2d} with another code.
+Thus the stored variables belong to the other code and are given back
+in the \telkey{RESULTS FILE}.
+To do this, the user can set the \telkey{NAMES OF CLANDESTINE VARIABLES}
+keyword and implement what he/she wants to do.
 
 
 \section{Vertical structures}
@@ -558,11 +598,45 @@ Gravity acceleration can be changed with the keyword \telkey{GRAVITY ACCELERATIO
 whose default value is set at 9.81 m/s$^2$.
 
 
+\section{Tsunami generation}
+
+\telemac{2d} can model tsunami generation by computing the free surface
+displacement according to Okada model (1992), assuming it is similar to that
+of the seabed.
+It is treated as an initial condition on water depth, depending on the
+location given by the keywords
+\telkey{LONGITUDE OF ORIGIN POINT} and \telkey{LATITUDE OF ORIGIN POINT}.
+Tsunami generation can be activated with the keyword
+\telkey{OPTION FOR TSUNAMI GENERATION}:
+\begin{itemize}
+\item 1: no tsunami (default value),
+\item 2: tsunami generated on the basis of the Okada model (1992).
+\end{itemize}
+
+The main physical characteristics of the tsunami can be set by the keyword
+\telkey{PHYSICAL CHARACTERISTICS OF THE TSUNAMI} which is an array of
+10 values (in the order):
+\begin{itemize}
+\item $HH$ focal depth (in m),
+\item $L$ fault length (in m),
+\item $W$ fault width (in m),
+\item $D$ dislocation (in m),
+\item $TH$ strike direction (in decimal degrees),
+\item $DL$ dip angle (in decimal degrees),
+\item $RD$ slip angle (in decimal degrees),
+\item $Y0$ epicentre latitude (in decimal degrees),
+\item $X0$ epicentre longitude (in decimal degrees),
+\item $C0$ size of the ellipse of influence ($L$ $\times$ $W$).
+\end{itemize}
+Default values for this keyword are:
+(100.;210000.;75000.;13.6;81.;41.;110.;0.;0.;3.).
+
+
 \section{Parameter estimation}
 
 \telemac{2D} contains a function for automatically determining an unknown
 physical parameter.
-In the current version of the software, it is only possible to determine the
+In the current release of the software, it is only possible to determine the
 friction coefficient when using the Strickler or Ch\'{e}zy laws (keyword
 \telkey{LAW OF BOTTOM FRICTION} with value of 2 or 3).
 
@@ -578,7 +652,7 @@ determined.
 The user can specify `FRICTION' or `FRICTION, STEADY'.
 In the second configuration, only the last time step of the simulation is
 checked.
-In the current version of the software, it is strongly recommended to work only
+In the current release of the software, it is strongly recommended to work only
 in permanent mode.
 
 Measurement data are supplied via the \telfile{USER\_MESURES} user subroutine
@@ -618,6 +692,7 @@ The cost function used must be indicated with the integer keyword
 difference between depths and velocities, which is the default value)
 or 2 (cost function based on the difference between celerities and velocities).
 2 seems to be preferable, even though the effect of this parameter is slight.
+Anyway, \telkey{COST FUNCTION} must be 1 with tidal flats.
 
 The integer keyword \telkey{IDENTIFICATION METHOD} is used to specify
 the technique used for minimizing the cost function.

@@ -97,7 +97,7 @@ The user may also change initial velocities with the help of the
 \telfile{USER\_CONDIN\_UV} subroutine in addition to or without
 any treatment for initial water depth.
 
-\subsection{ Continuing a computation}
+\subsection{Continuing a computation}
 \label{subs:cont:comput}
 \telemac{2D} enables the user to resume a computation taking a time step
 of a previous computation on the same mesh as initial state.
@@ -176,10 +176,10 @@ it is recommended to extract the time step used for the continuation
 
 The maximum number of boundaries is set to 30 by default but it can be changed
 by the user with the keyword \telkey{MAXIMUM NUMBER OF BOUNDARIES}.
-This avoids changing the previously hardcoded values (until version 7.0),
+This avoids changing the previously hardcoded values (until release 7.0),
 which required recompiling the whole package.
 
-\subsection{ Possible choices}
+\subsection{Possible choices}
 
 Boundary conditions are given for each of the boundary points.
 They concern the main variables of \telemac{2D} or the values deduced from them:
@@ -552,7 +552,7 @@ s  m3/s m
 500. 20. 136.
 \end{lstlisting}
 \begin{WarningBlock}{Note:}
-Up to version 7.0, it is necessary to have the corresponding keywords
+Up to release 7.0, it is necessary to have the corresponding keywords
 \telkey{PRESCRIBED {\dots}} to trigger the use of the liquid boundary file.
 \end{WarningBlock}
 
@@ -615,7 +615,7 @@ an elevation of 0.~m, discharges above 63 m$^3$/s will give an elevation of
 0.2~m.
 
 
-\subsection{ Prescribing complex values}
+\subsection{Prescribing complex values}
 \label{subs:pres:compl:val}
 If the values to be prescribed vary in both time and space, it is necessary
 to program the \telfile{USER\_BORD} subroutine as this enables values
@@ -802,14 +802,14 @@ Jean-Marc JANIN,
 \item the PREVIMER atlases.
 \end{itemize}
 
-However it is important to note that, in the current version of the code,
+However it is important to note that, in the current release of the code,
 the latter 2 databases are not completely interfaced with \telemac{2D}
 and their use is recommended only for advanced users.
 
 The keyword \telkey{OPTION FOR TIDAL BOUNDARY CONDITIONS} activates the use of
 one of the available database when set to a value different from 0
 (the default value 0 means that this function is not activated). 
-Since version 7.1, this keyword is an array of integers separated by semicolons
+Since release 7.1, this keyword is an array of integers separated by semicolons
 (one per liquid boundary) so that the user can describe whether tidal boundary
 conditions should be computed or not (e.g. a weir) on a liquid boundary. 
 When this keyword is activated, every tidal

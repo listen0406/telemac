@@ -186,3 +186,16 @@ Headers and printouts on control sections may be modified in
 
 The printouts will be in the file named by the keyword
 \telkey{SECTIONS OUTPUT FILE}.
+
+
+\section{Computation of fluxes over lines (FLUXLINE)}
+
+It is possible to compute fluxes over lines by using
+\telkey{FLUXLINE} = YES (default = NO).
+The input file with data on cross-sections has to be given
+with the keyword \telkey{FLUXLINE INPUT FILE}.
+The format of this ASCII file is:
+\begin{itemize}
+\item the first line contains the number of lines to be read $n$,
+\item and then $n$ lines of 9 floating numbers describing each fluxline.
+\end{itemize}
