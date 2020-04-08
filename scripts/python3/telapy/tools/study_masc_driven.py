@@ -644,7 +644,7 @@ class MascaretStudy():
             if 'boundary_conditions' in x_val:
                 boundary_conditions = x_val['boundary_conditions']
                 for boundary_condition in boundary_conditions:
-                    self.change_boundary_condition(boundary_condition)
+                    self.change_boundary_condition(boundary_condition, tstart=tstart, tend=tend)
 
             if 'bathymetry' in x_val:
                 print('bathymetry', x_val['bathymetry'])
@@ -943,7 +943,7 @@ class MascaretStudy():
         # self.BC[].typeBC,self.BC[].idxloi)
         # self.logger.info(info)
 
-    def change_boundary_condition(self, b_c, keep=True):
+    def change_boundary_condition(self, b_c, keep=True, tstart=None, tend=None):
         """Set boundary condition Q(t) or Z(t).
         Use :meth:`Mascaret.get_var_size` and :meth:`Mascaret.set`.
         :param dict b_c: Boundary Condition Q(t) or Z(t)
@@ -963,23 +963,31 @@ class MascaretStudy():
             return
 
         try:
-            for t in range(x_val.size_bc):
-                # Imposed values perturbations take priority
-                if 'value' in b_c:
-                    b_c['value'] = np.atleast_1d(b_c['value'])
+            titer = range(x_val.size_bc)
+            if tstart is not None and (x_val.typecode == 1 or x_val.typecode == 2):
+                titer = [t for t in titer if x_val.taxis[t] >= tstart]
+            if tend is not None and (x_val.typecode == 1 or x_val.typecode == 2):
+                titer = [t for t in titer if x_val.taxis[t] <= tend]
+            # Imposed values perturbations take priority
+            if 'value' in b_c:
+                b_c['value'] = np.atleast_1d(b_c['value'])
+                for t in titer:
                     x_val.value[t] = b_c['value'][min(t, len(b_c['value']) - 1)]
-                # Followed by multiplicative coefficients
-                if 'multcoeff' in b_c:
-                    b_c['multcoeff'] = np.atleast_1d(b_c['multcoeff'])
+            # Followed by multiplicative coefficients
+            if 'multcoeff' in b_c:
+                b_c['multcoeff'] = np.atleast_1d(b_c['multcoeff'])
+                for t in titer:
                     x_val.value[t] *= b_c['multcoeff'][min(t, len(b_c['multcoeff']) - 1)]
-                # And finally by additive perturbations
-                if 'addperturb' in b_c:
+            # And finally by additive perturbations
+            if 'addperturb' in b_c:
+                for t in titer:
                     x_val.value[t] += b_c['addperturb'][min(t, len(b_c['addperturb']) - 1)]
 
             if 'shift_chronicle' in b_c:
                 if x_val.typecode == 1 or x_val.typecode == 2:
                     x_shift = copy.deepcopy(x_val.value)
                     for t in range(x_val.size_bc):
+#AP                    for t in titer:
                         t_shift = x_val.taxis[t] + b_c['shift_chronicle']
                         if b_c['shift_chronicle'] < 0.:
                             if t_shift < 0:
@@ -1005,7 +1013,7 @@ class MascaretStudy():
                 else:
                     self.logger.warning('Shift chronicle only applies on Q(t) or Z(t)')
 
-            for t in range(x_val.size_bc):
+            for t in titer:
                 self.masc.set('Model.Graph.' + x_val.var_bc, x_val.value[t], x_val.idxloi, t)
 
             self.logger.debug(' BC ' + x_val.name + ' ' + x_val.type_bc +
