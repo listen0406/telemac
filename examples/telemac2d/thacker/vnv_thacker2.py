@@ -21,6 +21,26 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
         #======================================================================
+        # kin1 run
+        cas = TelemacCas('t2d_thacker2-fv.cas', get_dico('telemac2d'))
+        cas.set('FINITE VOLUME SCHEME', 1)
+        self.add_study('kin1_seq', 'telemac2d', 't2d_thacker2-fv.cas')
+        # kin1 run in parallel
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('kin1_par', 'telemac2d', 't2d_thacker2-fv_par.cas', cas=cas)
+        del cas
+
+        #======================================================================
+        # hllc1 run
+        cas = TelemacCas('t2d_thacker2-fv.cas', get_dico('telemac2d'))
+        cas.set('FINITE VOLUME SCHEME', 5)
+        self.add_study('hllc1_seq', 'telemac2d', 't2d_thacker2-fv.cas')
+        # hllc1 run in parallel
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('hllc1_par', 'telemac2d', 't2d_thacker2-fv_par.cas', cas=cas)
+        del cas
+
+        #======================================================================
         # charac run
         self.add_study('char_seq', 'telemac2d', 't2d_thacker2-charac.cas')
         # charac run in parallel
@@ -47,27 +67,6 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('eria_par', 'telemac2d', 't2d_thacker2-eria_par.cas', cas=cas)
         del cas
 
-        #======================================================================
-        # waf run
-        self.add_study('waf_seq', 'telemac2d', 't2d_thacker2-waf.cas')
-
-        #======================================================================
-        # kin1 run
-        self.add_study('kin1_seq', 'telemac2d', 't2d_thacker2-kin1.cas')
-        # kin1 run in parallel
-        cas = TelemacCas('t2d_thacker2-kin1.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('kin1_par', 'telemac2d', 't2d_thackerv-kin1_par.cas', cas=cas)
-        del cas
-
-        #======================================================================
-        # hllc run
-        self.add_study('hllc_seq', 'telemac2d', 't2d_thacker2-hllc.cas')
-        # hllc run in parallel
-        cas = TelemacCas('t2d_thacker2-hllc.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('hllc_par', 'telemac2d', 't2d_thacker2-hllc_par.cas', cas=cas)
-        del cas
 
     def _check_results(self):
         """

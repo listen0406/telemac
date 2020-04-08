@@ -98,12 +98,18 @@ class VnvStudy(AbstractVnvStudy):
         elif scheme == 'KIN2':
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
+            cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+            cas.set('LIMITEUR DE FLUX POUR H+Z', 1)
+            cas.set('LIMITEUR DE FLUX POUR U ET V', 2)
         elif scheme == 'HLLC1':
             cas.set('FINITE VOLUME SCHEME', 5)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
         elif scheme == 'HLLC2':
             cas.set('FINITE VOLUME SCHEME', 5)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
+            cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+            cas.set('LIMITEUR DE FLUX POUR H+Z', 1)
+            cas.set('LIMITEUR DE FLUX POUR U ET V', 2)
         elif scheme == 'WAF':
             cas.set('FINITE VOLUME SCHEME', 6)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
