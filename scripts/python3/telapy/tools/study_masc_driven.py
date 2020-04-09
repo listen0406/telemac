@@ -202,7 +202,7 @@ class MascaretStudy():
         if isinstance(settings_args, str):
             try:
                 settings = import_study_settings_from_py(settings_args)
-            except IOError:
+            except ModuleNotFoundError:
                 try:
                     settings = import_study_settings_from_json(settings_args)
                 except IOError:
