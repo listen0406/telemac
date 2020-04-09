@@ -1037,7 +1037,7 @@ class MascaretStudy():
         zone_end = self.masc.get('Model.FrictionZone.LastNode', index) - 1
         return zone_start, zone_end
 
-    def get_zone_friction_minor(self, index):
+    def get_zone_friction_minor(self, index, section=None):
         """Get minor friction coefficient at a given zone.
 
         Uses :meth:`get_friction_zone` and :meth:`get_friction_minor`.
@@ -1047,12 +1047,15 @@ class MascaretStudy():
         :rtype: list(float)
         """
         zone_start, zone_end = self.get_friction_zone(index)
-        zone_friction = self.get_friction_minor()
-        zone_friction = zone_friction[zone_start:zone_end]
+        if section is None:
+            zone_friction = self.get_friction_minor()
+            zone_friction = zone_friction[zone_start:zone_end]
+        else:
+            zone_friction = self.get_friction_minor(index = zone_start+section)
         self.logger.debug('Zone Ks minor get.')
         return zone_friction
 
-    def get_zone_friction_major(self, index):
+    def get_zone_friction_major(self, index, section=None):
         """Get major friction coefficient at a given zone.
 
         Uses :meth:`get_friction_zone` and :meth:`get_friction_major`.
@@ -1062,8 +1065,11 @@ class MascaretStudy():
         :rtype: list(float)
         """
         zone_start, zone_end = self.get_friction_zone(index)
-        zone_friction = self.get_friction_major()
-        zone_friction = zone_friction[zone_start:zone_end]
+        if section is None:
+            zone_friction = self.get_friction_major()
+            zone_friction = zone_friction[zone_start:zone_end]
+        else:
+            zone_friction = self.get_friction_major(index = zone_start+section)
         self.logger.debug('Zone Ks major get.')
         return zone_friction
 
@@ -1107,10 +1113,12 @@ class MascaretStudy():
         :return: Minor friction coefficient
         :rtype: [list(]float[)]
         """
-        k_s = [self.masc.get('Model.FricCoefMainCh', i)
-               for i in range(self.model_size)]
         if index is not None:
-            k_s = k_s[index]
+            k_s = self.masc.get('Model.FricCoefMainCh', index)
+        else:
+            k_s = [self.masc.get('Model.FricCoefMainCh', i)
+                   for i in range(self.model_size)]
+
         self.logger.debug('Ks minor value= {}.'.format(k_s))
         return k_s
 
@@ -1123,10 +1131,11 @@ class MascaretStudy():
         :return: Major friction coefficient
         :rtype: [list(]float[)]
         """
-        k_s = [self.masc.get('Model.FricCoefFP', i)
-               for i in range(self.model_size)]
         if index is not None:
-            k_s = k_s[index]
+            k_s = self.masc.get('Model.FricCoefFP', index)
+        else:
+            k_s = [self.masc.get('Model.FricCoefFP', i)
+                   for i in range(self.model_size)]
         self.logger.debug('Ks major value= {}.'.format(k_s))
         return k_s
 
