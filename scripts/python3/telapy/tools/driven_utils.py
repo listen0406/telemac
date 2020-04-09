@@ -29,7 +29,8 @@ def shell_cmd(cmd):
     @param cmd (str) the command
     """
     # abort = False
-    process = subprocess.Popen(cmd, shell=True, stdin=None, stdout=subprocess.PIPE)
+    process = subprocess.Popen(cmd, shell=True, stdin=None,
+                               stdout=subprocess.PIPE)
 
     (stdout, stderr) = process.communicate()
     del stderr
@@ -40,16 +41,16 @@ def mpirun_cmd():
     """
     returns the mpirun command to be launched in a shell
     """
-    cfgs = Config()
+    CFGS = Config()
     python_dir = os.path.dirname(os.path.realpath(__file__))
     root_dir = os.environ.get('HOMETEL')
     cfg_name = os.environ.get('USETELCFG')
     cfg_file = os.environ.get('SYSTELCFG')
     try:
-        cfgs.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
-        cfgs.compute_execution_info()
-        cfgmpi = cfgs.configs[cfgs.cfgname]['MPI']
-    except Exception:
+        CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
+        CFGS.compute_execution_info()
+        cfgmpi = CFGS.configs[CFGS.cfgname]['MPI']
+    except RuntimeError:
         cfgmpi = {}
 
     if cfgmpi != {}:
@@ -58,7 +59,8 @@ def mpirun_cmd():
         try:
             shcmd = "ompi_info -V -parsable 2>/dev/null"
             shout, _ = shell_cmd(shcmd)
-            openmpi_series = int(re.sub(r'^.*Open MPI v([0-9]+).*$', r'\1', str(shout)))
+            openmpi_series = int(re.sub(r'^.*Open MPI v([0-9]+).*$', r'\1',
+                                 str(shout)))
 
             if openmpi_series == 1:
                 cmd = "mpirun -np <ncsize> <exename>"
@@ -86,22 +88,22 @@ def hpc_cmd():
     """
     returns the batch command and job skeleton
     """
-    cfgs = Config()
+    CFGS = Config()
     python_dir = os.path.dirname(os.path.realpath(__file__))
     root_dir = os.environ.get('HOMETEL')
     cfg_name = os.environ.get('USETELCFG')
     cfg_file = os.environ.get('SYSTELCFG')
     try:
-        cfgs.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
-        cfgs.compute_execution_info()
-        cfghpc = cfgs.configs[cfgs.cfgname]['HPC']
+        CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
+        CFGS.compute_execution_info()
+        cfghpc = CFGS.configs[CFGS.cfgname]['HPC']
     except Exception:
         cfghpc = {}
 
     if cfghpc != {}:
-        cmd = get_hpc_cmd(cfgs.configs[cfgs.cfgname]['HPC'])
-        jobfile = cfgs.configs[cfgs.cfgname]['HPC']['STDIN'][0]
-        stdin = cfgs.configs[cfgs.cfgname]['HPC']['STDIN'][1]
+        cmd = get_hpc_cmd(CFGS.configs[CFGS.cfgname]['HPC'])
+        jobfile = CFGS.configs[CFGS.cfgname]['HPC']['STDIN'][0]
+        stdin = CFGS.configs[CFGS.cfgname]['HPC']['STDIN'][1]
     else:
         raise Exception("ERROR: hpc section not found in config file")
     return cmd, jobfile, stdin
