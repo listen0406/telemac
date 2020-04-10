@@ -1159,7 +1159,7 @@ class MascaretStudy():
         zone_index, zone_value = ks['index'], ks['value']
         zone_start, zone_end = self.get_friction_zone(zone_index)
         for node_index in range(zone_start, zone_end + 1):
-            self.set_friction_minor({'index': node_index, 'value': zone_value})
+            self.masc.set('Model.FricCoefMainCh', zone_value, node_index)
         self.logger.debug('Zone Ks minor set.')
 
     def set_zone_friction_major(self, ks):
@@ -1174,7 +1174,7 @@ class MascaretStudy():
         zone_index, zone_value = ks['index'], ks['value']
         zone_start, zone_end = self.get_friction_zone(zone_index)
         for node_index in range(zone_start, zone_end + 1):
-            self.set_friction_major({'index': node_index, 'value': zone_value})
+            self.masc.set('Model.FricCoefFP', zone_value, node_index)
         self.logger.debug('Zone Ks major set.')
 
     def get_friction_minor(self, index=None):
