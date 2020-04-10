@@ -70,7 +70,7 @@
       INTEGER, INTENT(IN) :: NSEG,NPTFR,SORDER,NS,NT,NTRAC,ILIMT
       INTEGER, INTENT(IN) :: KDIR,KNEU,KDDL
       INTEGER, INTENT(IN) :: NUBO(2,NSEG),NU(NT,3)
-      INTEGER, INTENT(IN) :: LIMTRA(NPTFR,6)
+      INTEGER, INTENT(IN) :: LIMTRA(NPTFR)
       INTEGER, INTENT(IN) :: NBOR(NPTFR),JMI(*)
       INTEGER, INTENT(IN)             :: ELTSEG(NT,3)
       INTEGER, INTENT(IN)             :: IFABOR(NT,3)
@@ -106,7 +106,7 @@
 !-----------------------------------------------------------------------
 !     LOOP ON TRACERS
       DO ITRAC=1,NTRAC
-! 
+!
 !-----------------------------------------------------------------------
 !
       IF(.NOT.DEJA_MT) THEN
@@ -413,7 +413,7 @@
             FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
             FLUTSOR(ITRAC) = FLUTSOR(ITRAC) + FLUT
           ELSE
-            IF (LIMTRA(K,1).EQ.KDIR) THEN
+            IF (LIMTRA(K).EQ.KDIR) THEN
               FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLUH
             ELSE !IF (LIMTRA(K,1).EQ.KNEU) THEN
               FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH

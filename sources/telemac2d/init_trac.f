@@ -5,7 +5,7 @@
      &(T,TN,H,HTN,NS,NTRAC,NSEG,NPTFR,SMTR,FLUXT,
      & FLUHTEMP,FLUHBTEMP,MASSOU,FLUTENT,FLUTSOR,
      & SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,
-     & NREG,TNP,PT_IN_POLY,TBOR,FLBOR)
+     & NREG,TNP,PT_IN_POLY,TBOR,FLBOR,DT,AT,MESH,AIRS)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -42,8 +42,12 @@
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: FLUER_ADV,FLUDPT_ADV,NSUSP_TEL
-      USE DECLARATIONS_TELEMAC2D, ONLY: IND_SED,LITBOR,HN,U,V
+      USE DECLARATIONS_TELEMAC2D, ONLY: IND_SED,LITBOR,HN,U,V,TEXP,T1,S,
+     &                                  MARTIM,MARDAT,LAMBD0,TIMP,CF,T1,
+     &                                  T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
+     &                                  T12,PATMOS,PHI0
       USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
+      USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_F
 !
       IMPLICIT NONE
 !
@@ -59,11 +63,12 @@
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
       DOUBLE PRECISION, INTENT(IN)    :: SMH(NS)
-      DOUBLE PRECISION, INTENT(IN)    :: H(NS)
+      DOUBLE PRECISION, INTENT(IN)    :: H(NS),DT,AT,AIRS(NS)
       TYPE(BIEF_OBJ), INTENT(IN)      :: TN,TBOR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T,HTN
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHTEMP,FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -75,6 +80,8 @@
         MASSOU(ITRAC) = 0.D0
         FLUTENT(ITRAC)= 0.D0
         FLUTSOR(ITRAC)= 0.D0
+        CALL OS('X=0     ',X=TEXP%ADR(ITRAC)%P)
+        CALL OS('X=0     ',X=TIMP%ADR(ITRAC)%P)
 !
         DO IS=1,NS
 !         INIT CONSERVATIVE VAR FOR TRACER
@@ -110,11 +117,36 @@
           CALL PREP_ADVECTION_GAIA(U,V,0,1,
      &         ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
      &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN)
-          MASSOU(ITRAC)=0.D0
           DO IS=1,NS
-            SMTR%ADR(ITRAC)%P%R(IS)=FLUER_ADV%R(IS)-FLUDPT_ADV%R(IS)
+            SMTR%ADR(ITRAC)%P%R(IS)=(FLUER_ADV%R(IS)-FLUDPT_ADV%R(IS))*
+     &                              H(IS)
           ENDDO
         ENDIF
+!
+      IF(INCLUS(COUPLING,'WAQTEL')) THEN
+        CALL SOURCE_WAQ
+     & (NS,NS,TEXP,TIMP,TN,HN,U,V,CF,
+     &  T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T1,T2,T3,
+     &  PATMOS,2,1,
+     &  LAMBD0,PHI0,AT,MARDAT,MARTIM,MESH%X)
+      ENDIF
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+!
+        CALL SOURCE_FRAZIL
+     &    ( NS,TEXP,TN,HN,U,V,T1,S,MESH,
+     &      DT,AT,MARDAT,MARTIM,LAMBD0 )
+!
+        IF(ITRAC.EQ.IND_T.OR.
+     &     ITRAC.EQ.IND_F) THEN
+!          (ITRAC.GE.IND_FRA.AND.ITRAC.LE.IND_FRA-NC_FRA)) THEN
+          DO IS=1,NS
+            SMTR%ADR(ITRAC)%P%R(IS)=SMTR%ADR(ITRAC)%P%R(IS)+
+     &                        TEXP%ADR(ITRAC)%P%R(IS)*H(IS)*AIRS(IS)
+          ENDDO
+        ENDIF
+      ENDIF
+
 !
 !       INIT FLUXES
         DO NSG=1,NSEG

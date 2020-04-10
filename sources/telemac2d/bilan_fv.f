@@ -3,7 +3,8 @@
 !                       *******************
 !
      & (BILMAS,MASSES,MASS_RAIN,YASMH,NPOIN,SMH,RAIN,PLUIE,MESH,DT,H,QU,
-     &  QV,FLUX,FLUX_OLD,EPS,W,U,V,NTRAC,T,FLUXT,FLUXT_OLD,SMTR,MASSOU)
+     & QV,FLUX,FLUX_OLD,EPS,W,U,V,NTRAC,T,FLUXT,FLUXT_OLD,SMTR,MASSOU,
+     & TN)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -56,7 +57,7 @@
       TYPE(BIEF_OBJ) , INTENT(IN)     :: PLUIE
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ) , INTENT(IN)     :: SMTR, FLUXT
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T, FLUXT_OLD
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T,FLUXT_OLD,TN
 !
       INTEGER :: I, ITRAC, ISUSP
       DOUBLE PRECISION P_DSUM

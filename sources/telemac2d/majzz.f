@@ -218,7 +218,7 @@
 !           TRACER UPDATE
             IF (NTRAC.GE.0) THEN
               DO ITRAC=1,NTRAC
-                HT%ADR(ITRAC)%P%R(I) = HTN%ADR(ITRAC)%P%R(I) 
+                HT%ADR(ITRAC)%P%R(I) = HTN%ADR(ITRAC)%P%R(I)
      &              + FACT*(UNMGAMMA*FLUXT_OLD%ADR(ITRAC)%P%R(I)
      &                     +GAMMA*FLUXT%ADR(ITRAC)%P%R(I)
      &                     +SMTR%ADR(ITRAC)%P%R(I))

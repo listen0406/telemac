@@ -1270,7 +1270,7 @@
      &       MASSES,FLUENT,FLUSOR,CFLWTD,DTVARI,KFROT,
      &       NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,YASMH,SMH%R,
      &       NTRAC,T,HT,TN,TBOR,
-     &       LIMPRO%I,MASSOU,FLUTENT,FLUTSOR,MESH%DTHAUT%R,
+     &       LIMTRA%I,MASSOU,FLUTENT,FLUTSOR,MESH%DTHAUT%R,
      &       MESH%DPX%R,MESH%DPY%R,CM1%X%R,CM2%X%R,
      &       MESH%CMI%R,MESH%JMI%I,TE1%R,TE2%R,
      &       DIFVIT,ITURB,PROPNU,DIFT,DIFNU,
@@ -1397,7 +1397,9 @@
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
 !
-        ELSEIF(GAI_CPL%CHARR.AND.YAGAI) THEN
+        ENDIF
+!
+        IF(GAI_CPL%CHARR.AND.YAGAI) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(
@@ -1664,6 +1666,17 @@
      &             MESH%NPTFR,FLBOR,
      &             FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
 !
+        IF(NTRAC.GT.0) THEN
+          IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+            DO ITRAC=1,NTRAC
+              CALL BILANT1(H,U,V,H,T3,T4,T5,T6,
+     &                     LT,TOTAL_ITER,ENTET,MASKTR,
+     &                     T%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,TETAT,
+     &                     MASSOU(ITRAC),MSK,MASKEL,MESH,FLUTSOR(ITRAC),
+     &                     FLUTENT(ITRAC),EQUA,ITRAC)
+            ENDDO
+          ENDIF
+        ENDIF
 !
       ENDIF
 !
