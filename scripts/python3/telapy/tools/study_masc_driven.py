@@ -122,7 +122,9 @@ class MascaretStudy():
     def __init__(self, settings_args, xcas=None, lig=None,
                  log_lvl='CRITICAL', iprint=1,
                  working_directory='study',
-                 sub_directories=None):
+                 sub_directories=None,
+                 asacopy=False,
+                 storage={}):
         """Constructor.
 
         1. Create an instance of the class :meth:`Mascaret`
@@ -218,6 +220,8 @@ class MascaretStudy():
         os.chdir(self.paths['data'])
 
         # Read model files and configuration parameters from a dictionary
+        self.asacopy = asacopy
+        self.storage = storage
         self.import_model_from_dict(settings, xcas)
 
         # Move to the output directory
@@ -309,7 +313,6 @@ class MascaretStudy():
                                os.path.join(self.paths['data'],
                                os.path.basename(file_names[-1])))
                     file_names[-1] = os.path.basename(file_names[-1])
-                    print('InExcept', file_names[-1])
 
         # Modify the xcas file using a dictionary.
         if xcas is not None:
@@ -372,7 +375,10 @@ class MascaretStudy():
 
         Uses :meth:`Mascaret.get_var_size`.
         """
-        self.model_size, _, _ = self.masc.get_var_size('Model.X')
+        if self.asacopy:
+            self.model_size = self.storage['size']['model_size']
+        else:
+            self.model_size, _, _ = self.masc.get_var_size('Model.X')
 
     def store_curvilinear_abscissa(self):
         """Store the curvilinear abscissa of the different nodes.
@@ -380,8 +386,11 @@ class MascaretStudy():
         Use :meth:`Mascaret.get_var_size` and :meth:`Mascaret.get`.
         """
         self.logger.debug('Getting the value of all Model.X...')
-        self.curvilinear_abscissa = [self.masc.get('Model.X', i)
-                                     for i in range(self.model_size)]
+        if self.asacopy:
+            self.curvilinear_abscissa = self.storage['coords']['curvilinear_abscissa']
+        else:
+            self.curvilinear_abscissa = [self.masc.get('Model.X', i)
+                                         for i in range(self.model_size)]
         self.logger.debug('All Model.X get.')
 
     def store_simulation_times(self):
@@ -389,9 +398,14 @@ class MascaretStudy():
 
         Uses Mascaret Api :meth:`Mascaret.get`.
         """
-        self.time_step = self.masc.get('Model.DT')
-        self.initial_time = self.masc.get('Model.InitTime')
-        self.final_time = self.masc.get('Model.MaxCompTime')
+        if self.asacopy:
+            self.time_step = self.storage['times']['time_step']
+            self.initial_time = self.storage['times']['initial_time']
+            self.final_time = self.storage['times']['final_time']
+        else:
+            self.time_step = self.masc.get('Model.DT')
+            self.initial_time = self.masc.get('Model.InitTime')
+            self.final_time = self.masc.get('Model.MaxCompTime')
 
     def store_cross_sections(self):
         """Store the different cross sections.
@@ -405,38 +419,41 @@ class MascaretStudy():
         # bot_x: curvilinear abscissa for cross sections
         # (1D array, size nb_secs)
         # bot_z: bottom level for cross sections (1D array, size nb_secs)
-        nb_secs, _, _ = self.masc.get_var_size('Model.CrossSection.RelAbs')
-        nb_pts = []
-        for sec in range(nb_secs):
-            _, idx_nb_pts, _ = self.masc.get_var_size('Model.CrossSection.X',
-                                                      sec)
-            nb_pts.append(idx_nb_pts)
-        bot_z = [self.masc.get('Model.CrossSection.Zbot', sec)
-                 for sec in range(nb_secs)]
-        bot_s = [self.masc.get('Model.CrossSection.RelAbs', sec, 0)
-                 for sec in range(nb_secs)]
-        s_val = np.repeat(bot_s, nb_pts, axis=0)
-        # Model.CrossSection.Y z-coordinate on the cross sections
-        # z: z-coordinate for points on the cross section
-        # list_z: z-coordinate for points on all the cross sections
-        #         list of lists by section)
-        list_z = []
-        for sec in range(nb_secs):
-            list_sec_z = []
-            for idpt in range(nb_pts[sec]):
-                z_val = self.masc.get('Model.CrossSection.Y', sec, idpt)
-                list_sec_z.append(z_val)
-            list_z.append(list_sec_z)
+        if self.asacopy:
+            self.cross_sections = self.storage['coords']['cross_sections']
+        else:
+            nb_secs, _, _ = self.masc.get_var_size('Model.CrossSection.RelAbs')
+            nb_pts = []
+            for sec in range(nb_secs):
+                _, idx_nb_pts, _ = self.masc.get_var_size('Model.CrossSection.X',
+                                                          sec)
+                nb_pts.append(idx_nb_pts)
+            bot_z = [self.masc.get('Model.CrossSection.Zbot', sec)
+                     for sec in range(nb_secs)]
+            bot_s = [self.masc.get('Model.CrossSection.RelAbs', sec, 0)
+                     for sec in range(nb_secs)]
+            s_val = np.repeat(bot_s, nb_pts, axis=0)
+            # Model.CrossSection.Y z-coordinate on the cross sections
+            # z: z-coordinate for points on the cross section
+            # list_z: z-coordinate for points on all the cross sections
+            #         list of lists by section)
+            list_z = []
+            for sec in range(nb_secs):
+                list_sec_z = []
+                for idpt in range(nb_pts[sec]):
+                    z_val = self.masc.get('Model.CrossSection.Y', sec, idpt)
+                    list_sec_z.append(z_val)
+                list_z.append(list_sec_z)
 
-        info = ("Getter Cross Section summary:\n"
-                "table X: {}\n"
-                "table X bot: {}\n"
-                "table Z bot: {}").format(s_val, bot_s, bot_z)
+            info = ("Getter Cross Section summary:\n"
+                    "table X: {}\n"
+                    "table X bot: {}\n"
+                    "table Z bot: {}").format(s_val, bot_s, bot_z)
 
-        self.cross_sections = {'bottom': {'abscissa': bot_s, 'level': bot_z},
-                               'all': {'abscissa': s_val, 'level': list_z}}
+            self.cross_sections = {'bottom': {'abscissa': bot_s, 'level': bot_z},
+                                       'all': {'abscissa': s_val, 'level': list_z}}
 
-        self.logger.info(info)
+            self.logger.info(info)
 
     def initialize_model(self, z_init=None, q_init=None, lig=None):
         """Initialize the model:
@@ -522,8 +539,9 @@ class MascaretStudy():
         string += " -- listing: {}\n"
         values.append(self.settings['files']['listing'])
 
-        string += " -- damocle: {}\n"
-        values.append(self.settings['files']['damocle'])
+        if 'damocle' in self.settings['files']:
+            string += " -- damocle: {}\n"
+            values.append(self.settings['files']['damocle'])
 
         string += " -- lig: {}\n"
         values.append(self.settings['files']['lig'])
@@ -937,38 +955,42 @@ class MascaretStudy():
         :return: number of BC, names of BC, indices of BC
         :rtype: int, list(str), list(int)
         """
-        number, _, _ = self.masc.get_var_size('Model.Graph.Name')
-        # Create a boundary condition dictionary
-        self.bc = {}
+        if self.asacopy:
+            self.bc = self.storage['boundary_conditions']['bc']
+        else:
+            number, _, _ = self.masc.get_var_size('Model.Graph.Name')
+            # Create a boundary condition dictionary
+            self.bc = {}
 
-        for k in range(number):
-            my_bc = BoundaryCondition()
-            my_bc.idxloi = k
-            # AP my_bc.idxloi = indices_names[0][k]-1
-            my_bc.typecode = self.masc.get('Model.Graph.Type', my_bc.idxloi)
-            if my_bc.typecode not in self.dico_bc_type:
-                continue
-            my_bc.name = self.masc.get('Model.Graph.Name', my_bc.idxloi)
-            my_bc.type_bc = self.dico_bc_type[my_bc.typecode]
-            # self.masc.get('Model.Graph.Type', my_bc.idxloi)]
-            my_bc.var_bc = self.dico_bc_var[my_bc.typecode]
-            # self.masc.get('Model.Graph.Type', my_bc.idxloi)]
+            for k in range(number):
+                my_bc = BoundaryCondition()
+                my_bc.idxloi = k
+                # AP my_bc.idxloi = indices_names[0][k]-1
+                my_bc.typecode = self.masc.get('Model.Graph.Type', my_bc.idxloi)
+                if my_bc.typecode not in self.dico_bc_type:
+                    continue
+                my_bc.name = self.masc.get('Model.Graph.Name', my_bc.idxloi)
+                my_bc.type_bc = self.dico_bc_type[my_bc.typecode]
+                # self.masc.get('Model.Graph.Type', my_bc.idxloi)]
+                my_bc.var_bc = self.dico_bc_var[my_bc.typecode]
+                # self.masc.get('Model.Graph.Type', my_bc.idxloi)]
 
-            _, my_bc.size_bc, _ = self.masc.get_var_size('Model.Graph.'
-                                                         + my_bc.var_bc,
-                                                         my_bc.idxloi)
-            my_bc.value = np.ones(my_bc.size_bc, float)
-            if my_bc.typecode == 1 or my_bc.typecode == 2:
-                my_bc.taxis = np.ones(my_bc.size_bc, float)
-            for t in range(my_bc.size_bc):
-                my_bc.value[t] = self.masc.get('Model.Graph.' +
-                                               my_bc.var_bc, my_bc.idxloi, t)
+                _, my_bc.size_bc, _ = self.masc.get_var_size('Model.Graph.'
+                                                             + my_bc.var_bc,
+                                                             my_bc.idxloi)
+                my_bc.value = np.ones(my_bc.size_bc, float)
                 if my_bc.typecode == 1 or my_bc.typecode == 2:
-                    my_bc.taxis[t] = self.masc.get('Model.Graph.Time',
-                                                   my_bc.idxloi, t)
+                    my_bc.taxis = np.ones(my_bc.size_bc, float)
+                for t in range(my_bc.size_bc):
+                    my_bc.value[t] = self.masc.get('Model.Graph.' +
+                                                   my_bc.var_bc, my_bc.idxloi, t)
+                    if my_bc.typecode == 1 or my_bc.typecode == 2:
+                        my_bc.taxis[t] = self.masc.get('Model.Graph.Time',
+                                                       my_bc.idxloi, t)
 
-            self.bc[my_bc.name] = my_bc
-            self.bc_keep = copy.deepcopy(self.bc)
+                self.bc[my_bc.name] = my_bc
+        # Permanent private stored copy
+        self.bc_keep = copy.deepcopy(self.bc)
 
         # self.logger.info(' AVAILABLE CONDITIONS FOR PERTURBATIONS')
         # for x in self.BC:
@@ -1507,28 +1529,31 @@ class MascaretStudy():
         Compute the local relative abscissa as used in lig restart files
         """
         # Size informations
-        imax = self.model_size
-        nbbf = self.masc.get_var_size('Model.Connect.FirstNdNum')[0]
-        # Local abscissa
-        oribf = [self.masc.get('Model.Connect.FirstNdNum', i) - 1
-                 for i in range(nbbf)]
-        endbf = [self.masc.get('Model.Connect.LastNdNum', i)
-                 for i in range(nbbf)]
-        # Assign the bief number to each section (piecewise constant list)
-        ibief = [ib + 0 * i for ib in range(nbbf) for i in range(oribf[ib],
-                                                                 endbf[ib])]
+        if self.asacopy:
+            self.xcoord = self.storage['coords']['xcoord']
+        else:
+            imax = self.model_size
+            nbbf = self.masc.get_var_size('Model.Connect.FirstNdNum')[0]
+            # Local abscissa
+            oribf = [self.masc.get('Model.Connect.FirstNdNum', i) - 1
+                     for i in range(nbbf)]
+            endbf = [self.masc.get('Model.Connect.LastNdNum', i)
+                     for i in range(nbbf)]
+            # Assign the bief number to each section (piecewise constant list)
+            ibief = [ib + 0 * i for ib in range(nbbf) for i in range(oribf[ib],
+                                                                     endbf[ib])]
 
-        self.xcoord = []
-        for i in range(imax):
-            self.xcoord.append(
-                self.masc.get('Model.X', i) -
-                self.masc.get('Model.X', oribf[ibief[i]]) +
-                self.masc.get('Model.CrossSection.RelAbs',
-                              self.masc.get('Model.IDT', oribf[ibief[i]]) - 1))
+            self.xcoord = []
+            for i in range(imax):
+                self.xcoord.append(
+                    self.masc.get('Model.X', i) -
+                    self.masc.get('Model.X', oribf[ibief[i]]) +
+                    self.masc.get('Model.CrossSection.RelAbs',
+                                  self.masc.get('Model.IDT', oribf[ibief[i]]) - 1))
 
-        del ibief
-        del oribf
-        del endbf
+            del ibief
+            del oribf
+            del endbf
 
     def save_lig_restart(self, out_file='RestartLigneEau.lig', k_s=None):
         """
