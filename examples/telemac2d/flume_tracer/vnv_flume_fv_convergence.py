@@ -30,7 +30,7 @@ class VnvStudy(AbstractVnvStudy):
         self.FE_schemes = []
         self.FV_schemes = ['ROE', 'KIN1', 'HLLC1',
                            'KIN2-MM', 'KIN2-VA',
-                           'KIN2-GMM', 'HLLC2-GMM']
+                           'KIN2-MC', 'HLLC2-MC']
 
         self.schemes = self.FE_schemes + self.FV_schemes
 
@@ -54,16 +54,16 @@ class VnvStudy(AbstractVnvStudy):
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
             cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
             cas.set('FLUX LIMITOR FOR TRACERS', 2)
-        elif scheme == 'KIN2-GMM':
+        elif scheme == 'KIN2-MC':
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
             cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
-            cas.set('FLUX LIMITOR FOR TRACERS', 4)
-        elif scheme == 'HLLC2-GMM':
+            cas.set('FLUX LIMITOR FOR TRACERS', 3)
+        elif scheme == 'HLLC2-MC':
             cas.set('FINITE VOLUME SCHEME', 5)
             cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
             cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
-            cas.set('FLUX LIMITOR FOR TRACERS', 4)
+            cas.set('FLUX LIMITOR FOR TRACERS', 3)
 
 
     def _pre(self):
