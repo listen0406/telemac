@@ -19,7 +19,7 @@ $\dfrac{\partial \, T}{\partial \, t} +\vec{u}\, \cdot \, \vec{\nabla }(T)=S_{T}
 in which:
 
 \begin{itemize}
-\item $h$ (m)  depth of water,
+\item $h$ (m)  water depth,
 \item $u,v$ (m/s)  velocity components,
 \item $T$ (g/l or $^\circ$C) passive (non-buoyant) tracer,
 \item $g$ (m/s$^2$)  gravity acceleration,
@@ -58,20 +58,20 @@ and diffusion equation using a fixed advecting velocity field.
 Turbulent viscosity may be given by the user or determined by a model simulating
 the transport of turbulent quantities $k$ (turbulent kinetic energy) and
 $\epsilon$ (turbulent dissipation), for which the equations are the following:
-\[\frac{\partial \, k}{\partial \, t} +\vec{u}\, \cdot \, \vec{\nabla }(k)=\frac{1}{h} div(h\frac{\nu _{t} }{\sigma _{k} } \vec{\nabla }k)+P-\varepsilon +P_{kv} \],
-\[\frac{\partial \, \varepsilon }{\partial \, t} +\vec{u}\, \cdot \, \vec{\nabla }(\varepsilon )=\frac{1}{h} div(h\frac{\nu _{t} }{\sigma _{\varepsilon } } \vec{\nabla }\varepsilon )+\frac{\varepsilon }{k} (c_{1\varepsilon } P-c_{2\varepsilon } \varepsilon )+P_{\varepsilon v} \].
+\[\frac{\partial \, k}{\partial \, t} +\vec{u}\, \cdot \, \vec{\nabla }(k)=\frac{1}{h} div(h\frac{\nu _{t} }{\sigma _{k} } \vec{\nabla }k)+P-\varepsilon +P_{kv}, \]
+\[\frac{\partial \, \varepsilon }{\partial \, t} +\vec{u}\, \cdot \, \vec{\nabla }(\varepsilon )=\frac{1}{h} div(h\frac{\nu _{t} }{\sigma _{\varepsilon } } \vec{\nabla }\varepsilon )+\frac{\varepsilon }{k} (c_{1\varepsilon } P-c_{2\varepsilon } \varepsilon )+P_{\varepsilon v}. \]
 
 
 The right-hand side terms of these equations represent the production and
 destruction of turbulent quantities (energy and dissipation).
 
-When non hydrostatic effects are not negligible, Saint Venant equations can be
+When non hydrostatic effects are not negligible, Saint-Venant equations can be
 improved by adding extra terms.
 Several trials can be found in the literature (Serre, Boussinesq, Korteweg
 and De Vries).
 To use Boussinesq assumptions, the following terms are added to the right-hand
-side of Saint Venant equations (thus called Boussinesq equations):
-\[-\frac{H^2_0}{6}\overrightarrow{grad}\left[div\left(\frac{\partial \overrightarrow{u}}{\partial t}\right)\right]+\ \frac{H_0}{2}\overrightarrow{grad}\left[div\left(H_0\frac{\partial \overrightarrow{u}}{\partial t}\right)\right]\]
+side of Saint-Venant equations (thus called Boussinesq equations):
+\[-\frac{H^2_0}{6}\overrightarrow{grad}\left[div\left(\frac{\partial \overrightarrow{u}}{\partial t}\right)\right]+\ \frac{H_0}{2}\overrightarrow{grad}\left[div\left(H_0\frac{\partial \overrightarrow{u}}{\partial t}\right)\right].\]
 A complete description of the theory is given in the following book
 ``Hydrodynamics of free surface flows'', by Jean-Michel Hervouet
 \cite{Hervouet2007}.

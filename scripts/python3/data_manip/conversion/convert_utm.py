@@ -93,6 +93,7 @@ P4 = (151 * _E3 / 96)
 # ____/ Conversion LatLong /_______________________________________/
 #
 
+
 def to_lat_long(easting, northing, zone):
 
     # ~~> easting
@@ -100,7 +101,7 @@ def to_lat_long(easting, northing, zone):
     mineast = np.min(easting)
     maxeast = np.max(easting)
     if mineast < -1000000 or maxeast > 1000000:
-        raise TelemacException(\
+        raise TelemacException(
                 '... Easting out of range '
                 '(must be between 100 km and 1000 km)')
 
@@ -110,13 +111,13 @@ def to_lat_long(easting, northing, zone):
     minnord = np.min(northing)
     maxnord = np.max(northing)
     if minnord < 0 or maxnord > 10000000:
-        raise TelemacException(\
+        raise TelemacException(
                 '... Northing out of range '
                 '(must be between 0 m and 10.000.000 m)')
 
     # ~~> zoning
     if zone < 1 or zone > 60:
-        raise TelemacException(\
+        raise TelemacException(
                 '... Zone number out of range '
                 '(must be between 1 and 60)')
 
@@ -150,14 +151,14 @@ def to_lat_long(easting, northing, zone):
     d_5 = np.power(d_1, 5)
     d_6 = np.power(d_1, 6)
 
-    latitude = (p_rad - np.multiply(\
-              np.multiply(p_tan, tmp), \
-              (d_2/2 - d_4/24 * (5+3*p_tan2+10*c_1-4*c_2-9*E_P2))) + \
+    latitude = (p_rad - np.multiply(
+              np.multiply(p_tan, tmp),
+              (d_2/2 - d_4/24 * (5+3*p_tan2+10*c_1-4*c_2-9*E_P2))) +
         d_6/720 * (61+90*p_tan2+298*c_1+45*p_tan4-252*E_P2-3*c_2))
     latitude = np.degrees(latitude)
 
-    longitude = np.divide(\
-            (d_1 - np.multiply(d_3, (1+2*p_tan2+c_1))/6 + \
+    longitude = np.divide(
+            (d_1 - np.multiply(d_3, (1+2*p_tan2+c_1))/6 +
              np.multiply(d_5, (5-2*c_1+28*p_tan2-3*c_2+8*E_P2+24*p_tan4))/120),
             p_cos)
     longitude = np.degrees(longitude) + ((zone-1)*6 - 180 + 3)
@@ -171,7 +172,7 @@ def from_lat_long(longitude, latitude, zone):
     minlat = np.min(latitude)
     maxlat = np.max(latitude)
     if minlat < -84 or maxlat > 84:
-        raise TelemacException(\
+        raise TelemacException(
                 '... Latitude out of range '
                 '(must be between 84 deg S and 84 deg N)')
     lat_rad = np.radians(latitude)
@@ -185,7 +186,7 @@ def from_lat_long(longitude, latitude, zone):
     minlon = np.min(longitude)
     maxlon = np.max(longitude)
     if minlon < -180 or maxlon > 180:
-        raise TelemacException(\
+        raise TelemacException(
                 '... Longitude out of range (must be between 180 deg W '
                 'and 180 deg E)')
     lon_rad = np.radians(longitude)
@@ -223,15 +224,15 @@ def from_lat_long(longitude, latitude, zone):
     a_5 = np.power(a_1, 5)
     a_6 = np.power(a_1, 6)
 
-    m = R*(M1*lat_rad - M2*np.sin(2*lat_rad) + M3*np.sin(4*lat_rad) - \
-             M4*np.sin(6*lat_rad))
+    m = R*(M1*lat_rad - M2*np.sin(2*lat_rad) + M3*np.sin(4*lat_rad) -
+           M4*np.sin(6*lat_rad))
 
     easting = 500000 + K0 * \
-        np.multiply(n, (a_1 + a_3/6 * (1-lat_tan2+c_1) + \
-                             a_5/120 * (5-18*lat_tan2+lat_tan4+72*c_1-58*E_P2)))
+        np.multiply(n, (a_1 + a_3/6 * (1-lat_tan2+c_1) +
+                        a_5/120 * (5-18*lat_tan2+lat_tan4+72*c_1-58*E_P2)))
 
-    northing = K0 * (m + np.multiply(np.multiply(n, lat_tan), ( \
-        a_2/2 + a_4/24 * (5-lat_tan2+9*c_1+4*np.power(c_1, 2)) + \
+    northing = K0 * (m + np.multiply(np.multiply(n, lat_tan), (
+        a_2/2 + a_4/24 * (5-lat_tan2+9*c_1+4*np.power(c_1, 2)) +
         a_6/720*(61-58*lat_tan2+lat_tan4+600*c_1-330*E_P2))))
 
     if midlat < 0:

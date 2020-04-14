@@ -27,7 +27,7 @@ Points side 1
 71 72 73 74 75 76 77 78 79 80 41
 Points side 2
 21 20 19 18 17 16 15 14 13 12 11
-Level of the dike
+Level of the dyke
 1.8 1.8 1.8 1.8 1.8 1.8 1.8 1.8 1.8 1.8 1.8
 Flowrate coefficients
  .4  .4  .4  .4  .4  .4  .4  .4  .4  .4  .4
@@ -38,7 +38,7 @@ Points side 1
 111 112 113 114 115 116 117 118 119 120 81
 Points side 2
 61 60 59 58 57 56 55 54 53 52 51
-Level of the dike
+Level of the dyke
 1.6 1.6 1.6 1.6 1.6 1.6 1.6 1.6 1.6 1.6 1.6
 Flowrate coefficient
  .4  .4  .4  .4  .4  .4  .4  .4  .4  .4  .4
@@ -88,7 +88,17 @@ computation.
 If this is not the case, the value of $\mu$ may be higher.
 
 If the user wants to modify the different laws, it is possible to modify the
-appropriate subroutines (\telfile{LOIDEN} and \telfile{LOINOY}).
+appropriate subroutines (\telfile{LOIDEN} and \telfile{LOINOY}).\\
+
+The keyword \telkey{TYPE OF WEIRS} gives the method to treat weirs.
+2 options are available:
+\begin{itemize}
+\item horizontal with same number of nodes upstream/downstream
+(Historical solution with the \telfile{BORD} subroutine,
+which is the default value),
+\item general (new solution with sources points).
+\end{itemize}
+
 
 \section{Culverts}
 \label{sec:culverts}
@@ -98,6 +108,12 @@ Culverts are described as couples of points between which flow may occur,
 as a function of the respective water level at these points.
 Since release 6.2 of \telemac{2d}, it is no longer necessary to describe
 each culvert inflow and outflow as a source point.
+
+There are two options to treat culverts in \telemac{2d}.
+The choice can be done with \telkey{OPTION FOR CULVERTS}
+(default value = 1).
+For more information about this choice, the reader is invited to refer to the
+\telemac{3d} theory guide.\\
 
 Information about culvert characteristics is stored in the
 \telkey{CULVERTS DATA FILE}.
@@ -123,9 +139,9 @@ numbering system.
 The culvert discharge is calculated based on the formulae given
 in the \telemac{3d} theory guide and in the release notes of \telemac{2d}:
 CE1 and CE2 are the head loss coefficients of 1 and 2 when they are operating as
-inlets. 
+inlets.
 CS1 and CS2 are the head loss coefficients of 1 and 2 when they are operating as
-outlets. 
+outlets.
 LRG is the width of the culvert.
 HAUT1 and HAUT2 are the heights of the construction work (in meters)
 at the inlet and outlet.
@@ -151,13 +167,14 @@ through the parameter CIRC (equal to 1 in
 case of a circular section, 0 for a rectangular section).
 A1 and A2 are the angles with respect to the $x$ axis. 
 D1 and D2 are the angles that the pipe makes with respect to the bottom,
-in degrees. 
+in degrees.
 For a vertical intake, the angle with the bottom will therefore be 90$^\circ$.
 They are used to account for the current direction at source or sink point.
 AA is a parameter which allows the user to choose whether A1 and A2 are
 automatically computed by \telemac{2d}
 or whether the data file values are used to set these angles:
 AA=1 -- automatic angle; AA=0 -- user-set angle.
+
 
 \section{Dykes breaches}
 \label{sec:dykes}

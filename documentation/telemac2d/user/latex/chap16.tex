@@ -189,13 +189,23 @@ The possibilities are:
 
 \item 1: smoothing of negative depth (default value),
 
-\item 2: ''Flux control''.
-This treatment means that some fluxes between points may be limited to avoid
-negative depths.
+\item 2: ''Flux control'', by segment,
+
+\item 3: ''Flux control'' ERIA, by triangular element.
+\end{itemize}
+The last two treatments mean that some fluxes between points or elements
+may be limited to avoid negative depths.
+If using options 2 or 3 with tidal flats, it is mandatory to set the following
+keywords:
+\begin{itemize}
+\item \telkey{MASS-LUMPING ON H} = 1.,
+\item \telkey{CONTINUITY CORRECTION} = YES,
+\item \telkey{SUPG OPTION} for water depth = 0 (no SUPG upwinding on depth).
 \end{itemize}
 
 When using option 1, it is possible to set the limit value for the smoothing
-using the keyword \telkey{THRESHOLD FOR NEGATIVE DEPTHS} which default value is 0.
+using the keyword \telkey{THRESHOLD FOR NEGATIVE DEPTHS}
+which default value is 0.\\
 
 Hereafter are general recommendations when there are tidal flats in your domain:
 

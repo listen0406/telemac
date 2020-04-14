@@ -39,12 +39,13 @@ It is possible to use the character * as wildcards (replace any character).
 T* stands for T1 to T9, and T** stands for T10 to T99.
 
 N.B.: \telemac{2D} offers the possibility of taking into account density effects
-when the tracer used is the salinity expressed in kg/m$^3$.
+when the 1$^{\rm{st}}$ tracer used is the salinity expressed in kg/m$^3$.
 In this case, it is necessary to set the keyword \telkey{DENSITY EFFECTS}
 at YES (default value = NO) and indicate the mean temperature of the water
 in degrees Celsius using the keyword \telkey{MEAN TEMPERATURE},
 which has a default value of 20.
-In that case, the first tracer must be the salinity.
+In that case, the first tracer must be the salinity
+and $\rho_{\rm{water}} = 999.972.(1-7.10^{-6}(T_{\rm{mean}}-4)^2)$.
 
 \section{Prescribing initial conditions}
 
@@ -125,7 +126,7 @@ sources.
 See chapter \ref{ch:manag:ws} for more details.
 
 
-\section{ Numerical specifications}
+\section{Numerical specifications}
 \label{sec:num:spec}
 The way of treating advection od tracers is specified in the third value
 of the keyword \telkey{TYPE OF ADVECTION}.
@@ -134,6 +135,9 @@ The possibilities are the same as for velocity.
 The user can also use the real keyword
 \telkey{IMPLICITATION COEFFICIENT OF TRACERS} (default value = 0.6) in order to
 configure the implicitation values in the cases of semi-implicit schemes.
+If an advection scheme for tracers is a distributive scheme
+(e.g.: 3, N = 4, PSI = 5, NERD = 13, 14 or ERIA = 15),
+\telkey{IMPLICITATION COEFFICIENT OF TRACERS} is prescribed at 0. (explicit).
 
 When solving the tracer transport equations, the user can choose
 whether or not to take into account diffusion phenomena,

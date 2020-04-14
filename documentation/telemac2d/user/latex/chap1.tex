@@ -2,10 +2,11 @@
 \label{ch:intro}
 
 
-\section{Presentation of \telemac{2D} software}
+\section{Presentation of the \telemac{2D} software}
 
 The \telemac{2D} code solves depth-averaged free surface flow equations
-as derived first by Barr\'{e} de Saint-Venant in 1871.
+as derived first by Barr\'{e} de Saint-Venant in 1871
+(also known as Shallow Water Equations).
 The main results at each node of the computational mesh are the water depth
 and the depth-averaged velocity components.
 The main application of \telemac{2D} is in free-surface maritime
@@ -23,10 +24,10 @@ phenomena:
 \item Influence of horizontal temperature and salinity gradients on density,
 \item Cartesian or spherical coordinates for large domains,
 \item Dry areas in the computational field: tidal flats and flood-plains,
-\item Entrainment and diffusion of a tracer by currents, including creation
+\item Transport and diffusion of a tracer by currents, including creation
 and decay terms,
 \item Particle tracking and computation of Lagrangian drifts,
-\item Treatment of singularities: weirs, dikes, culverts, etc.,
+\item Treatment of singularities: weirs, dykes, culverts, etc.,
 \item Dyke breaching,
 \item Drag forces created by vertical structures,
 \item Porosity phenomena,
@@ -37,11 +38,11 @@ and decay terms,
 \end{itemize}
 
 The software has many fields of application.
-In the maritime sphere, particular mention may be made of the sizing of port
-structures, the study of the effects of building submersible dikes or dredging,
+In the maritime sphere, particular mention may be given of the sizing of port
+structures, the study of the effects of building submersible dykes or dredging,
 the impact of waste discharged from a coastal outfall or the study of thermal
 plumes.
-In river applications, mention may also be made of studies relating to the impact
+In river applications, mention may also be given of studies relating to the impact
 of construction works (bridges, weirs, tubes), dam breaks,
 flooding or the transport of decaying or non-decaying tracers.
 \telemac{2D} has also been used for a number of special applications,
@@ -54,7 +55,7 @@ of the Research and Development Directorate of the French Electricity Board
 (EDF R\&D), and is now managed by a consortium
 of other consultants and research institutes, more informations can be found
 on the website www.opentelemac.org.
-Like previous versions of the program, version 8.1 complies with EDF-R\&D's
+Like previous releases of the program, release 8.1 complies with EDF-R\&D's
 Quality Assurance procedures for scientific and technical programs.
 This sets out rules for developing and checking product quality at all stages.
 In particular, a program covered by Quality Assurance procedures is accompanied
@@ -63,30 +64,32 @@ and a set of test cases.
 This document can be used to determine the performance and limitations of the
 software and define its field of application.
 The test cases are also used for developing the software
-and are checked each time new versions are produced.
+and are checked at least each time new releases are produced.
 
 
 \section{Programming by the user}
 
 Users may wish to program particular functions of a simulation module
-that are not provided for in the standard version of the TELEMAC system.
+that are not provided for in the standard version of the \tel system.
 This can be done in particular by modifying specific subroutines called user
 subroutines.
 These subroutines offer an implementation that can be modified
 (provided that the user has a minimum knowledge of FORTRAN and with the help
-of the guide for programming in the TELEMAC system).
+of the guide for programming in the \tel system).
 
 The following procedure should be followed:
 
 \begin{itemize}
 \item Recover the standard version of the subroutines provided with the system,
-and copy them into a file that will be the specific \telkey{FORTRAN FILE} of
-the given case, see section \ref{subs:FORT:user:file} for more details,
+and copy them into a single file or in a directory that will be the specific
+\telkey{FORTRAN FILE} of the given case, see section \ref{subs:FORT:user:file}
+for more details,
 
 \item Modify the subroutines according to the model you wish to build,
 
-\item Link up the set of subroutines into a single \telkey{FORTRAN FILE}
-or in a directory that will be compiled during the \telemac{2D} start procedure.
+\item Link up the set of subroutines into a single file or in a single directory
+that will be compiled during the \telemac{2D} start procedure.
+The name for the file or directory is given by the \telkey{FORTRAN FILE} keyword.
 \end{itemize}
 
 During this programming phase, users must access the various software variables.
@@ -98,7 +101,7 @@ In the case of \telemac{2D}, the file is called \telfile{DECLARATION\_TELEMAC2D}
 and is provided with the software.
 To access \telemac{2D} data, simply insert the command
 \telfile{USE DECLARATIONS\_TELEMAC2D} at the beginning of the subroutine.
-It is also necessary to add the command \telfile{USE BIEF}.
+It may also be necessary to add the command \telfile{USE BIEF}.
 
 
 Almost all the arrays used by \telemac{2D} are declared in the form of
