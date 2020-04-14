@@ -8,7 +8,7 @@ def check_job_slurm(job_id, call_count=0):
     Return a job status
 
     @param job_id (str) Job id of the job to check
-    @parma call_count (int) Recursive number of call if 5 is reached returns -1
+    @param call_count (int) Recursive number of call if 5 is reached returns -1
 
     @returns (int) 'success' if completed
                    'failed' if job crashed
@@ -21,7 +21,7 @@ def check_job_slurm(job_id, call_count=0):
     # TODO: Extract more than just the path ? We could get the listing...
     try:
         tmp = subprocess.check_output(cmd, shell=True)
-    except:
+    except Exception as e:
         time.sleep(1)
         tmp = subprocess.check_output(cmd, shell=True)
     output = tmp.decode('utf-8')
@@ -53,7 +53,7 @@ def get_job_time_slurm(job_id):
 
     @param job_id (str) Job id of the job to check
 
-    @returns (int) time in seconds
+    @returns (float) time in seconds
     """
     cmd = "sacct -j {} -o ElapsedRaw -P".format(job_id)
     try:
