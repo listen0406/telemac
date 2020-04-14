@@ -49,6 +49,9 @@ class TelemacCas():
         @param check_files (bool) If true checking that input files exist
         """
         self.file_name = file_name
+        if access == 'r':
+            if not path.exists(file_name):
+                raise TelemacException("File does not exists:\n{}".format(file_name))
         #TODO: Add identification of the module
         self.values = {}
         self.lang = ''

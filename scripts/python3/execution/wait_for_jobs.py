@@ -46,3 +46,26 @@ def check_job_slurm(job_id, call_count=0):
         return 'timeout'
 
     return 'running'
+
+def get_job_time_slurm(job_id):
+    """
+    Return the time that took a job
+
+    @param job_id (str) Job id of the job to check
+
+    @returns (int) time in seconds
+    """
+    cmd = "sacct -j {} -o ElapsedRaw -P".format(job_id)
+    try:
+        tmp = subprocess.check_output(cmd, shell=True)
+    except:
+        time.sleep(1)
+        tmp = subprocess.check_output(cmd, shell=True)
+    output = tmp.decode('utf-8')
+
+    # Extract line containing status (second one)
+    line = output.split('\n')[1]
+    # Line should be something like that: 666
+    run_time = float(line)
+
+    return run_time
