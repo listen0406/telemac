@@ -349,7 +349,7 @@ class Selafin(object):
         endian = self.fole['endian']
         ftype, fsize = self.fole['float']
         # Print time record
-        if isistance(time, 0.0):
+        if isinstance(time, type(0.0)):
             f.write(pack(endian+'i'+ftype+'i', fsize, time, fsize))
         else:
             f.write(pack(endian+'i'+ftype+'i', fsize, self.tags['times'][time],

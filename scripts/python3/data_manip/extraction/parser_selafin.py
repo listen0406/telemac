@@ -159,9 +159,8 @@ def get_value_history_slf(hook, tags, time, support, nvar, npoin3, nplan,
                 ipt = 0
                 for x_y, zep in support:
                     # xp is a pair (x,y) and you need interpolation
-                    t1 = type(x_y)
                     t2 = type(())
-                    if isinstance(t1, t2):
+                    if isinstance(x_y, t2):
                         # /!\ only list of plans is allowed for now
                         for plan in zep:
                             z[jvar][ipt][itime] = 0.
