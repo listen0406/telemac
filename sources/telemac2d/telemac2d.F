@@ -636,7 +636,8 @@
         ENDIF
       ENDIF
 !
-      IF((LISPRD*(LT/LISPRD).EQ.LT.AND.LT.GE.PTINIL).OR.LT.EQ.NIT) THEN
+      IF((LISPRD*(LT/LISPRD).EQ.LT.AND.LT.GE.PTINIL).OR.
+     &   LT.EQ.TOTAL_ITER) THEN
         ENTET=LISTIN
       ELSE
         ENTET=.FALSE.
@@ -729,9 +730,9 @@
 ! NOTE THAT U = UN, V = VN AND H = HN AT THIS STAGE
 !
       IF(CONV) THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CHPCONV'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CHPCONV 1'
         CALL CHPCONV(UCONV,VCONV,U,V,UN,VN,TETAU)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CHPCONV'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CHPCONV 1'
       ENDIF
 !
 !     COMPUTATION OF THE NEW PROPAGATION TERM
@@ -1349,9 +1350,9 @@
 !
 !     COMPUTES THE NEW ADVECTION FIELD (IF ADVECTION)
       IF(CONV) THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CHPCONV'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CHPCONV 2'
         CALL CHPCONV(UCONV,VCONV,U,V,UN,VN,TETAU)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CHPCONV'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CHPCONV 2'
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1390,7 +1391,7 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !
           CALL GAIA_STEP(
-     &         LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
+     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &         CF,CF,CF,CHESTR,CODE1,
      &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
      &         ROEAU,GRAV,
@@ -1403,7 +1404,7 @@
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(
-     &         LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
+     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &         CF,CF,CF,CHESTR,CODE1,
      &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
      &         ROEAU,GRAV,
@@ -1489,6 +1490,7 @@
      &                           SOLSYS,ISUSP,LITBOR%ADR(ITRAC)%P%I,
      &                           TBOR%ADR(ITRAC)%P%R,TN%ADR(ITRAC)%P%R,
      &                           KENT,FLBOR,HN)
+
         MASSOU(ITRAC)=0.D0
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CVDFTR SOLSYS=',SOLSYS_GAI
@@ -1589,7 +1591,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
 !
         CALL GAIA_STEP(
-     &       LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
+     &       LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &       CF,CF,CF,CHESTR,CODE1,
      &       U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
      &       ROEAU,GRAV,
@@ -1891,7 +1893,7 @@
 !
         IF(T2D_FILES(T2DRBI)%NAME.NE.' '.AND.
      &     INCLU2(ESTIME,'DEBUG')) THEN
-          CALL BIEF_DESIMP('SERAFIN?',VARSORA,
+          CALL BIEF_DESIMP(T2D_FILES(T2DRBI)%FMT,VARSORA,
      &                     NPOIN,T2D_FILES(T2DRBI)%LU,
      &                     -AT,LT,LISPRD,1,
      &                     SORLEOA,SORIMPA,MAXVAR,TEXTE,PTINIG,PTINIL)

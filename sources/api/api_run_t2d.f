@@ -1,11 +1,5 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!brief $function to control telemac2d execution
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!history Y AUDOUIN (EDF R&D, LNHE)
-!+       21/08/2013
-!+       V6P3
-!+       Creation of the file
+!>@brief $function to control telemac2d execution
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       MODULE API_RUN_T2D
@@ -30,8 +24,10 @@
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
       CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
       CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
+      CHARACTER(LEN=24), PARAMETER :: CODE6='GAIA                    '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
+      LOGICAL CPL_GAIA
 
 !
 ! List the public subroutines
@@ -43,6 +39,7 @@
       PUBLIC :: RUN_TIMESTEP_COMPUTE_T2D_D
       PUBLIC :: RUN_TIMESTEP_RES_T2D_D
       PUBLIC :: RUN_FINALIZE_T2D_D
+      PUBLIC :: RUN_WRITE_T2D_D
       SAVE
 
 !
@@ -50,21 +47,15 @@
       !
       ! SET THE LU AND LNG VALUES
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE INSTANCE AND SET THE OUTPUT
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
+      !>@brief Initialise the instance and set the output
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST [IN,OUT]    THE INSTANCE
-      !PARAM LU       [IN]    OUTPUT STREAM ID
-      !PARAM LNG      [IN]    OUTPUT KANGUAGE 2 ENGLISH 1 FRENCH
-      !PARAM COMM     [IN]    THE MPI COMMUNICATOR (-1 IF NONE)
-      !PARAM STD_OUTPUT[IN]    IF false listing in file
-      !PARAM IERR    [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                      ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] U_LU Output stream id
+      !>@param[in] U_LNG Output kanguage 2 english 1 french
+      !>@param[in] U_COMM The mpi communicator (-1 if none)
+      !>@param[in] U_STD_OUTPUT If false listing in file
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                      error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_SET_CONFIG_T2D_D(INST, U_LU, U_LNG, U_COMM,
      &                                U_STD_OUTPUT, IERR)
@@ -85,28 +76,27 @@
 !!!!!!! FUNCTION HANDLING THE EXECUTION OF THE SIMULATION
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF READS THE CASE FILE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
+      !>@brief Reads the case file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
-      !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] CAS_FILE Path to the case file
+      !>@param[in] DICO_FILE Path to the dictionary file
+      !>@param[in] INIT If true p_init is called
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !>@param[in] GAIA_CAS Path to the gaia case file
+      !>@param[in] GAIA_DICO Path to the gaia dictionary file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_T2D_D(INST,CAS_FILE, DICO_FILE,INIT,IERR)
+      SUBROUTINE RUN_READ_CASE_T2D_D(INST,CAS_FILE, DICO_FILE,INIT,
+     &                               IERR,GAIA_CAS,GAIA_DICO)
 !
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
         CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
         LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
+        CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO
 !
         CHARACTER(LEN=250) MOTCAR(INST%MAXKEYWORD)
         CHARACTER(LEN=250) FILE_DESC(4,INST%MAXKEYWORD)
@@ -115,53 +105,48 @@
 !
         CALL BIEF_INIT(PATH,NCAR,INIT)
 !
-!     INITIAL TIME FOR COMPUTATION DURATION
+!       INITIAL TIME FOR COMPUTATION DURATION
 !
         CALL DATE_AND_TIME(VALUES=TDEB)
 !
-!     PRINTS BANNER TO LISTING
+!       PRINTS BANNER TO LISTING
 !
-      CALL PRINT_HEADER(CODE1,'                        ')
+        CALL PRINT_HEADER(CODE1,'                        ')
 !
 !-----------------------------------------------------------------------
 !
-!     READS THE STEERING FILE
+!       READS THE STEERING FILE
         CALL LECDON_TELEMAC2D(MOTCAR,FILE_DESC,
-     &                        PATH,NCAR,CAS_FILE,DICO_FILE)
+     &                        PATH,NCAR,CAS_FILE,DICO_FILE,
+     &                        CAS_FILE_GAIA=GAIA_CAS,
+     &                        DICO_FILE_GAIA=GAIA_DICO)
 !
 !-----------------------------------------------------------------------
 !
-!     OPENS THE FILES FOR TELEMAC2D
+        CPL_GAIA = INCLUS(INST%COUPLING, 'GAIA')
+
+        IF(CPL_GAIA) THEN
 !
+          CALL PRINT_HEADER(CODE6,CODE1)
+!
+          CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,CODE1,
+     &                     GAIA_CAS,GAIA_DICO)
+        ENDIF
       END SUBROUTINE RUN_READ_CASE_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF ALLOCATE ALL OF TELEMAC2D VARIABLES
+      !>@brief Allocate all of telemac2d variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_ALLOCATION_T2D_D(INST,IERR)
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
 !
-        INTEGER :: IFLOT
-        LOGICAL :: IS_COUPLED
-!
         IERR = 0
 !
-        IFLOT = 0
-        IS_COUPLED = INCLUS(INST%COUPLING,'SISYPHE')
-     &           .OR. INCLUS(INST%COUPLING,'TOMAWAC')
-
         CALL BIEF_OPEN_FILES(CODE1,INST%T2D_FILES,
      &                       INST%MAXLU_T2D,
      &                       PATH,NCAR,
@@ -169,28 +154,36 @@
 !
 !-----------------------------------------------------------------------
 !
-!     ALLOCATES MEMORY
+!       ALLOCATES MEMORY
 !
         CALL POINT_TELEMAC2D
 !
 !-----------------------------------------------------------------------
 !
+        IF(CPL_GAIA) THEN
+          CALL BIEF_OPEN_FILES(CODE6,INST%GAI_FILES,
+     &                         INST%MAXLU_GAI,
+     &                         PATH,NCAR,
+     &                         2,.TRUE.)
+!
+!         RESETS TELEMAC2D CONFIGURATION
+!
+          CALL CONFIG_CODE(1)
+!
+!         MEMORY ORGANISATION
+!
+          CALL POINT_GAIA
+!
+        ENDIF
 !
       END SUBROUTINE RUN_ALLOCATION_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE TELEMAC2D VARIABLES
+      !>@brief Initialise the telemac2d variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_INIT_T2D_D(INST,IERR)
 !
@@ -208,18 +201,11 @@
       END SUBROUTINE RUN_INIT_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN TELEMAC2D no writting results
+      !>@brief Run a timestep in telemac2d no writting results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D_D(INST,IERR)
 !
@@ -233,18 +219,11 @@
      &                 CODE='       ',NITERORI=NIT_ORI)
       END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D_D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN TELEMAC2D only writting results
+      !>@brief Run a timestep in telemac2d only writting results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_RES_T2D_D(INST,IERR)
 !
@@ -258,18 +237,30 @@
       END SUBROUTINE RUN_TIMESTEP_RES_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF FINALIZE A TELEMAC2D RUN
+      !>@brief Write output in telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
+      !>@param[in,out] INST The instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      SUBROUTINE RUN_WRITE_T2D_D(INST,IERR)
+!
+        TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        IERR = 0
+!
+        INST%NIT = INST%LT
+        CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
+     &       CODE='       ',NITERORI=NIT_ORI)
+      END SUBROUTINE RUN_WRITE_T2D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Finalize a telemac2d run
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in,out] INST The instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       SUBROUTINE RUN_FINALIZE_T2D_D(INST,IERR)
@@ -282,6 +273,12 @@
         CALL BIEF_CLOSE_FILES(INST%T2D_FILES,
      &                        INST%MAXLU_T2D,.FALSE.)
 !
+        IF(CPL_GAIA) THEN
+          CALL CONFIG_CODE(6)
+          CALL BIEF_CLOSE_FILES(INST%GAI_FILES,INST%MAXLU_GAI,.FALSE.)
+          CALL DEALL_GAIA
+        ENDIF
+
 !       DEALLOCATE ALL OF BIEF AND TELEMAC2D ARRAYS
         CALL DEALL_TELEMAC2D(.TRUE.)
         CALL DEALL_BIEF()

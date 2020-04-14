@@ -32,6 +32,7 @@ BOUNDARY CONDITIONS FILE                     : geo_donau.cli
 GEOMETRY FILE                                : geo_donau.slf
 FORTRAN FILE                                 : 'user_fortran'
 RESULTS FILE                                 : r2d_donau.slf
+CHECKING THE MESH = YES
 /
 /----------------------------------------------------------------------
 /                        GENERAL OPTIONS

@@ -82,6 +82,8 @@
 !
       DOUBLE PRECISION EPTOT, ECTOT,ETOT
       DOUBLE PRECISION MASSBALANCE, MASSTOT
+
+      INTEGER ID
 !
 !-----------------------------------------------------------------------
 !
@@ -270,20 +272,13 @@
 !
 !     WRITE MASS AT FINAL TIME
       IF(LT.EQ.NIT) THEN
-        IF(NCSIZE.GT.1) THEN
-          IF(IPID.EQ.0) THEN
-            OPEN(UNIT=561456,FILE='../mass_matrix_tf.txt')
-          ENDIF
+        CALL GET_FREE_ID(ID)
+        IF(IPID.EQ.0) THEN
+          OPEN(UNIT=ID,FILE='../mass_matrix_tf.txt')
           DO I=1,MESH%NPOIN
-            WRITE(561456,*) MASSM%R(I)
+            WRITE(ID,*) MASSM%R(I)
           ENDDO
-          CLOSE(561456)
-        ELSE
-          OPEN(UNIT=561456,FILE='../mass_matrix_tf.txt')
-          DO I=1,MESH%NPOIN
-            WRITE(561456,*) MASSM%R(I)
-          ENDDO
-          CLOSE(561456)
+          CLOSE(ID)
         ENDIF
       ENDIF
 !

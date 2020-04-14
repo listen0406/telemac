@@ -670,6 +670,12 @@ files: majus.f
 [gaia]
 path: <root>|sources|gaia
 files: declarations_gaia.f
+  deall_gaia.f
+  nomvar_gaia.f
+  lecdon_gaia.f
+  ad_get_gaia.F
+  read_sections_gaia.f
+  point_gaia.f
   interface_gaia_bedload.f
   interface_gaia_suspension.f
   interface_gaia.f

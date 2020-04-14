@@ -235,15 +235,15 @@ NOM1 = 'GEOMETRY FILE FORMAT'
 TYPE = STRING
 INDEX = 29
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DGEO)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -316,15 +316,15 @@ NOM1 = 'BINARY BOUNDARY DATA FILE FORMAT'
 TYPE = STRING
 INDEX = 23
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DBND)%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -487,15 +487,15 @@ NOM1 = 'BINARY DATA FILE 1 FORMAT'
 TYPE = STRING
 INDEX = 79
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DBI1)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -593,15 +593,15 @@ NOM1 = 'REFERENCE FILE FORMAT'
 TYPE = STRING
 INDEX = 78
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DREF)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -660,15 +660,15 @@ NOM1 = '3D RESULT FILE FORMAT'
 TYPE = STRING
 INDEX = 30
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DRES)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -720,15 +720,15 @@ NOM1 = '2D RESULT FILE FORMAT'
 TYPE = STRING
 INDEX = 28
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DHYD)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -1022,16 +1022,16 @@ Les possibilites offertes sont les suivantes :
 \item W : coefficient de frottement ;
 \item RB : cote des fonds non erodables (m) ;
 \item HD : epaisseur des depots frais (m) ;
-\item EF : flux d''erosion (kg/m$2^$/s) ;
-\item DF : probabilite de depot (kg/m$2^$/s) ;
+\item EF : flux d''erosion (kg/m$^2$/s) ;
+\item DF : probabilite de depot (kg/m$^2$/s) ;
 \item DZF : evolution du lit ;
 \item PRIVE1 : tableau de travail PRIVE 1 ;
 \item PRIVE2 : tableau de travail PRIVE 2 ;
 \item PRIVE3 : tableau de travail PRIVE 3 ;
 \item PRIVE4 : tableau de travail PRIVE 4 ;
-\item QS : debit solide (m$2^$/s) ;
-\item QSX : debit solide suivant x (m$2^$/s) ;
-\item QSY : debit solide suivant y (m$2^$/s) ;
+\item QS : debit solide (m$^2$/s) ;
+\item QSX : debit solide suivant x (m$^2$/s) ;
+\item QSY : debit solide suivant y (m$^2$/s) ;
 \item US : vitesse de frottement (m/s) ;
 \item MAXZ : valeur maximum de la cote de l eau au cours du calcul (m) ;
 \item TMXZ : temps correspondant a ce niveau maximum (s) ;
@@ -1554,15 +1554,15 @@ NOM1 = 'PREVIOUS COMPUTATION FILE FORMAT'
 TYPE = STRING
 INDEX = 31
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DPRE)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -1689,15 +1689,15 @@ NOM1 = 'RESTART FILE FORMAT'
 TYPE = STRING
 INDEX = 84
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DRST)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -1772,15 +1772,15 @@ NOM1 = 'FILE FOR 2D CONTINUATION FORMAT'
 TYPE = STRING
 INDEX = 93
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DS2D)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -3027,15 +3027,15 @@ NOM1 = 'BINARY ATMOSPHERIC DATA FILE FORMAT'
 TYPE = STRING
 INDEX = 41
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3ATMB)%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -3663,9 +3663,11 @@ NIVEAU = 0
 AIDE =
 'Specifie le type de conditions aux limites au fond.
 Les choix possibles sont :
+\begin{itemize}
 \item 1 : conditions de Neumann pour les vitesses au fond;
 \item 2 : vitesses nulles au fond. Va de pair logiquement avec
- un bon raffinement du maillage au fond'
+ un bon raffinement du maillage au fond.
+\end{itemize}'
 AIDE1 =
 'Specifies the type of boundary conditions on the bottom
 layer. Possible choices are:
@@ -5693,7 +5695,7 @@ automatique des conditions aux limites. Les choix possibles sont :
 \end{itemize}
 Pour JMJ, renseigner la localisation du fichier bdd\_jmj et
 geofin dans les mots-cles \telkey{BASE ASCII DE DONNEES DE MAREE} et
-\telkey{FICHIER DU MODELE DE MAREE.
+\telkey{FICHIER DU MODELE DE MAREE}.
 Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur
 doit telecharger les fichiers de constantes harmoniques sur internet.'
 AIDE1 =
@@ -5758,15 +5760,15 @@ NOM1 = 'TIDAL MODEL FILE FORMAT'
 TYPE = STRING
 INDEX = 17
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T3D\_FILES(T3DTID)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -5900,7 +5902,7 @@ INDEX = 5
 TAILLE = 1
 DEFAUT = 0
 DEFAUT1 = 0
-MNEMO = 'NFLOT_MAX'
+MNEMO = 'NFLOT\_MAX'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'TRANSPORT DE PARTICULES';'FLOTTEURS'
 RUBRIQUE1 =
@@ -5908,13 +5910,17 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Permet d''effectuer un suivi de flotteurs.
-Fixe le nombre de flotteurs a traiter lors du calcul.
+Fixe le nombre maximum de flotteurs a traiter lors du calcul.
 Il est alors necessaire de mettre a jour le sous-programme
-\telfile{FLOT3D} afin de fournir les informations sur les
-positions de largage et les temps de suivi des flotteurs.'
+\telfile{USER\_FLOT3D} afin de fournir les informations sur les
+positions de largage et les temps de suivi des flotteurs.
+La trajectoire des flotteurs est enregistree dans le
+\telkey{FICHIER ASCII DES FLOTTEURS} ou le
+\telkey{FICHIER BINAIRE DES FLOTTEURS}
+qui doivent etre donnes dans le fichier des parametres.'
 AIDE1 =
 'Maximum number of drogues in the computation.
-The user must then fill the subroutine \telfile{USER_FLOT3D}
+The user must then fill the subroutine \telfile{USER\_FLOT3D}
 specifying the coordinates of the starting points,
 their departure and arrival times.
 The trajectory of drogues is recorded in the
@@ -5938,7 +5944,7 @@ NIVEAU = 0
 AIDE =
 'Fichier de resultat ASCII avec les positions des flotteurs.'
 AIDE1 =
-'ASCII Results file with positions of drogues.'
+'ASCII results file with positions of drogues.'
 /
 NOM = 'FICHIER BINAIRE DES FLOTTEURS'
 NOM1 = 'BINARY DROGUES FILE'
@@ -5948,16 +5954,16 @@ TAILLE = 1
 SUBMIT = 'T3DBLO-WRITE;T3DBLO;FACUL;BIN;ECR;SCAL'
 DEFAUT = ''
 DEFAUT1 = ''
-MNEMO = 'T3D\_FILES(T3DBLO)%NAME'
+MNEMO = 'T3D\_FILES(T3DBLO)\%NAME'
 RUBRIQUE =
-'TRANSPORT DE PARTICULE';'FLOTTEURS';''
+'HYDRODYNAMIQUE';'TRANSPORT DE PARTICULES';'FLOTTEURS'
 RUBRIQUE1 =
-'PARTICLE TRANSPORT';'DROGUES';''
+'HYDRODYNAMICS';'PARTICLES TRANSPORT';'DROGUES'
 NIVEAU = 0
 AIDE =
-'Fichier de resultat bianaire avec les positions des flotteurs'
+'Fichier de resultat binaire avec les positions des flotteurs.'
 AIDE1 =
-'Binary results file with positions of drogues'
+'Binary results file with positions of drogues.'
 /
 NOM = 'FORMAT DU FICHIER DES FLOTTEURS'
 NOM1 = 'DROGUES FILE FORMAT'
@@ -5970,23 +5976,23 @@ MNEMO = 'T3D\_FILES(T3DBLO)\%FMT'
 CHOIX = 'BKBINPCL'; 'TECPLOT'
 CHOIX1 = 'BKBINPCL'; 'TECPLOT'
 RUBRIQUE =
-'TRANSPORT DE PARTICULE';'FLOTTEURS';''
+'HYDRODYNAMIQUE';'TRANSPORT DE PARTICULES';'FLOTTEURS'
 RUBRIQUE1 =
-'PARTICLE TRANSPORT';'DROGUES';''
+'HYDRODYNAMICS';'PARTICLES TRANSPORT';'DROGUES'
 NIVEAU = 1
 AIDE =
 'Format du \telkey{FICHIER BINAIRE DES FLOTTEURS}.
 Les valeurs possibles sont :
 \begin{itemize}
-\item BKBINPCL: format PCL binaire natif de Blue Kenue;
-\item TECPLOT: format TecPlot original (ASCII).
+\item BKBINPCL : format PCL binaire natif de Blue Kenue ;
+\item TECPLOT : format TecPlot original (ASCII).
 \end{itemize}'
 AIDE1 =
 'Format of the \telkey{BINARY DROGUES FILE}.
 Possible choices are:
 \begin{itemize}
-\item BKBINPCL: format binary PCL native to Blue Kenue;
-\item TECPLOT: format TecPlot original (ASCII).
+\item BKBINPCL: binary PCL format native to Blue Kenue,
+\item TECPLOT: original TecPlot format (ASCII).
 \end{itemize}'
 /
 NOM = 'PERIODE POUR LES SORTIES DE FLOTTEURS'
@@ -6617,7 +6623,7 @@ Possible choices are:
   \item 3: 2nd order predictor-corrector;
   \item 4: implicit scheme compatible with tidal flats;
   \end{itemize}
-  \item NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES:
+  \item \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}:
   sets the number of sub-iterations for the 1st and 2nd order predictor-corrector
   schemes (a value around 4 is recommended);
   \end{itemize}
@@ -6630,7 +6636,7 @@ Possible choices are:
   \item 3: 2nd order predictor-corrector;
   \item 4: implicit scheme compatible with tidal flats;
   \end{itemize}
-  \item NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES:
+  \item \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}:
   sets the number of sub-iterations for the 1st and 2nd order predictor-corrector
   schemes (a value around 4 is recommended);
   \end{itemize}
@@ -8893,10 +8899,10 @@ TYPE = STRING
 INDEX = 62
 TAILLE = 1
 DEFAUT = 'RIEN'
-DEFAUT1 = 'NOTHING'
+DEFAUT1 = ''
 MNEMO = 'COUPLING, IN BIEF'
 CHOIX =
-'RIEN';
+'';
 'SISYPHE';
 'TOMAWAC';
 'TOMAWACT3D';
@@ -8904,7 +8910,7 @@ CHOIX =
 'DELWAQ';
 'GAIA'
 CHOIX1 =
-'NOTHING';
+'';
 'SISYPHE';
 'TOMAWAC';
 'TOMAWACT3D';
@@ -9677,8 +9683,10 @@ TAILLE = 1
 DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'CONCAT\_PARTEL'
-RUBRIQUE = ''
-RUBRIQUE1 = ''
+RUBRIQUE =
+'INTERNE';'';''
+RUBRIQUE1 =
+'INTERNAL';'';''
 NIVEAU = 0
 AIDE =
 'Avec cette option partel ne generera non plus un fichier (GEO/CLI/PAR)

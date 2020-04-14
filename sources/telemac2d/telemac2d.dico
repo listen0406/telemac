@@ -345,15 +345,15 @@ NOM1 = 'GEOMETRY FILE FORMAT'
 TYPE = STRING
 INDEX = 27
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T2D\_FILES(T2DGEO)%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -514,15 +514,15 @@ NOM1 = 'REFERENCE FILE FORMAT'
 TYPE = STRING
 INDEX = 78
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T2D\_FILES(T2DREF)%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -743,15 +743,15 @@ NOM1 = 'PREVIOUS COMPUTATION FILE FORMAT'
 TYPE = STRING
 INDEX = 29
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T2D\_FILES(T2DPRE)%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -1122,15 +1122,15 @@ NOM1 = 'RESULTS FILE FORMAT'
 TYPE = STRING
 INDEX = 28
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T2D\_FILES(T2DRES)%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -2710,15 +2710,15 @@ NOM1 = 'BINARY ATMOSPHERIC DATA FILE FORMAT'
 TYPE = STRING
 INDEX = 41
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T2D\_FILES(T2ATMB)%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -2727,7 +2727,7 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
 NIVEAU = 2
 AIDE =
-'Format du fichier binaire de donn\E9es atmospheriques.
+'Format du fichier binaire de donnees atmospheriques.
 Les valeurs possibles sont :
 - SERAFIN : format standard simple precision pour Telemac;
 - SERAFIND: format standard double precision pour Telemac;
@@ -7656,15 +7656,15 @@ NOM1 = 'TIDAL MODEL FILE FORMAT'
 TYPE = STRING
 INDEX = 16
 TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
 MNEMO = 'T2D\_FILES(T2DTID)\%FMT'
 CHOIX =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN?';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -8544,13 +8544,15 @@ TAILLE = 1
 DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'CONCAT\_PARTEL'
-RUBRIQUE = ''
-RUBRIQUE1 = ''
+RUBRIQUE =
+'INTERNAL';'';''
+RUBRIQUE1 =
+'INTERNAL';'';''
 NIVEAU = 0
 AIDE =
-'Avec cette option partel ne genereras non plus un fichier (GEO/CLI/PAR)
-par processeur mais une concaténation de ceux-ci, ainsi qu''un fichier
-d''index associé. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
+'Avec cette option partel ne generera non plus un fichier (GEO/CLI/PAR)
+par processeur mais une concatenation de ceux-ci, ainsi qu''un fichier
+d''index associe. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
 plus que 6.'
 AIDE1 =
 'With this option partel no more generates a file (GEO/CLI/PAR) per

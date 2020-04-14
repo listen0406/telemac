@@ -9,18 +9,19 @@
 import sys
 import logging
 import shutil
-#
-from telapy.tools.polygon import is_in_polygon
-from telapy.tools.decode_range import decode_range
 from ctypes import cdll
 from collections import OrderedDict
 import os
 from os import path
-from execution.telemac_cas import TelemacCas
-from utils.exceptions import TelemacException
 from importlib import reload
 from argparse import Namespace
+#
 import numpy as np
+#
+from telapy.tools.polygon import is_in_polygon
+from telapy.tools.decode_range import decode_range
+from execution.telemac_cas import TelemacCas
+from utils.exceptions import TelemacException
 
 
 def get_file_format(key, cas):
@@ -29,8 +30,6 @@ def get_file_format(key, cas):
 
     @param key Name of the keyword
     @param cas Steering file structure
-    @param dico Dictionary structure
-    @param frgb Language used
     """
 
     i = 0
@@ -40,12 +39,43 @@ def get_file_format(key, cas):
         # and the word FORMAT (same word in french and english)
         if key in k and ('FORMAT ' in k or ' FORMAT' in k):
             return cas.values[k]
-        else:
-            i = i + 1
+        i = i + 1
     # By default if there is no format keyword the file is SERAFIN
 
     return 'SERAFIN'
 
+def get_dico(name):
+    """
+    Returns path to the dictionary associated with the short_name (t2d,sis...)
+    If HOMETEL is set the full path otherwise just the name
+
+    @param name (str) Short name of the module
+
+    @returns (str) Path to the dictionary
+    """
+    if name == "t2d":
+        module = "telemac2d"
+    elif name == "t3d":
+        module = "telemac3d"
+    elif name == "waq":
+        module = "waqtel"
+    elif name == "sis":
+        module = "sisyphe"
+    elif name == "gaia":
+        module = "gaia"
+    else:
+        raise TelemacException("Unknow module short name: "+name)
+
+    hometel = os.getenv("HOMETEL")
+    if hometel is not None:
+        dico = os.path.join(os.getenv("HOMETEL"),
+                            "sources",
+                            module,
+                            module+".dico")
+    else:
+        dico = module+'.dico'
+
+    return dico
 
 class ApiModule():
     """The Generic Python class for TELEMAC-MASCARET APIs"""
@@ -58,23 +88,20 @@ class ApiModule():
                  dicofile,
                  lang, stdout,
                  comm, recompile,
-                 code=None, log_lvl='INFO',
-                 waqfile=None,
-                 waqdico=None):
+                 code=None, log_lvl='INFO'):
         """
         Constructor for apiModule
 
-        @param name Name of the code (t2d, sis, ...)
-        @param casFile Name of the steering file
-        @param user_fortran Name of the user Fortran
-        @param dicofile Path to the dictionary
-        @param lang Language for ouput (1: French, 2:English)
-        @param stdout Where to put the listing
-        @param comm MPI communicator
-        @param recompile If true recompiling the API
-        @param code For coupling
-        @param waqfile Name of the waqtel steering file
-        @param waqdico Path to the waqtel dictionary
+        @param name (string) Name of the code (t2d, sis, ...)
+        @param casfile (string) Name of the steering file
+        @param user_fortran (string) Name of the user Fortran
+        @param dicofile (string) Path to the dictionary
+        @param lang (int) Language for ouput (1: French, 2:English)
+        @param stdout (int) Where to put the listing
+        @param comm (MPI.Comm) MPI communicator
+        @param recompile (boolean) If true recompiling the API
+        @param code (string) For coupling
+        @param log_lvl (string) Logger level
         """
 
         self.name = name
@@ -103,8 +130,9 @@ class ApiModule():
         if recompile:
             # Compiling API with user_fortran
             if user_fortran is not None:
-                from compilation.compil_tools import get_api_ld_flags, get_api_incs_flags,\
-                                       compile_princi_lib
+                from compilation.compil_tools import \
+                        get_api_ld_flags, get_api_incs_flags,\
+                        compile_princi_lib
                 from config import update_config, CFGS
                 # Get configuration information
                 options = Namespace()
@@ -115,7 +143,8 @@ class ApiModule():
                 cfg = CFGS.configs[CFGS.cfgname]
                 # compile user fortran
                 if self.rank == 0:
-                    self.logger.debug('%d: starting compilation', self.rank)
+                    self.logger.debug('%d: starting compilation: %s',
+                                      self.rank, user_fortran)
                     incs_flags = get_api_incs_flags()
                     ld_flags = get_api_ld_flags(False)
                     compile_princi_lib(user_fortran,
@@ -155,41 +184,25 @@ class ApiModule():
         self.api_inter = ApiModule._api.api_interface
 
         # Making links to all the functions
-        self.run_set_config = getattr(self.api_inter,
+        self._run_set_config = getattr(self.api_inter,
                                       "run_set_config_"+self.name)
-        self.run_read_case = getattr(self.api_inter, "run_read_case_"
+        self._run_read_case = getattr(self.api_inter, "run_read_case_"
                                      + self.name)
-        self.run_allocation = getattr(self.api_inter,
+        self._run_allocation = getattr(self.api_inter,
                                       "run_allocation_"+self.name)
-        self.run_init = getattr(self.api_inter, "run_init_"+self.name)
-        self.run_timestep = getattr(self.api_inter, "run_timestep_"+self.name)
-        self.run_finalize = getattr(self.api_inter, "run_finalize_"+self.name)
-        self.api_get_integer = getattr(self.api_inter, "get_integer_"
-                                       + self.name)
-        self.api_set_integer = getattr(self.api_inter, "set_integer_"
-                                       + self.name)
-        self.api_get_integer_array = \
-            getattr(self.api_inter, "get_integer_array_" + self.name)
-        self.api_set_integer_array = \
-            getattr(self.api_inter, "set_integer_array_" + self.name)
-        self.api_get_double = getattr(self.api_inter, "get_double_"+self.name)
-        self.api_set_double = getattr(self.api_inter, "set_double_"+self.name)
-        self.api_get_double_array = \
-                getattr(self.api_inter, "get_double_array_"+self.name)
-        self.api_set_double_array = \
-                getattr(self.api_inter, "set_double_array_"+self.name)
-        self.api_get_string = getattr(self.api_inter, "get_string_"+self.name)
-        self.api_set_string = getattr(self.api_inter, "set_string_"+self.name)
-        self.api_get_boolean = getattr(self.api_inter, "get_boolean_"
-                                       + self.name)
-        self.api_set_boolean = getattr(self.api_inter, "set_boolean_"
-                                       + self.name)
-        self.get_var_type = getattr(self.api_inter, "get_var_type_"+self.name)
-        self.get_var_size = getattr(self.api_inter, "get_var_size_"+self.name)
-        self.mod_handle_var = getattr(ApiModule._api,
+        self._run_init = getattr(self.api_inter, "run_init_"+self.name)
+        self._run_timestep = getattr(self.api_inter, "run_timestep_"+self.name)
+        self._run_finalize = getattr(self.api_inter, "run_finalize_"+self.name)
+        self._mod_handle_var = getattr(ApiModule._api,
                                       "api_handle_var_"+self.name)
-        self.get_var_info = getattr(self.mod_handle_var,
+        self._get_var_info = getattr(self._mod_handle_var,
                                     "get_var_info_{}_d".format(self.name))
+        if self.name == 't2d':
+            self._run_timestep_res = getattr(self.api_inter, "run_timestep_res_"+self.name)
+            self._run_timestep_compute = getattr(self.api_inter, "run_timestep_compute_" + self.name)
+        else:
+            self._run_timestep_res = None
+            self._run_timestep_compute = None
 
         self.api_handle_error = ApiModule._api.api_handle_error
 
@@ -197,8 +210,6 @@ class ApiModule():
         self.stdout = stdout
         self.casfile = casfile
         self.dicofile = dicofile
-        self.waqfile = waqfile
-        self.waqdico = waqdico
         if comm is not None:
             self.fcomm = comm.py2f()
             self.ncsize = comm.Get_size()
@@ -213,16 +224,56 @@ class ApiModule():
 
         # Parsing steering file
         self.cas = TelemacCas(self.casfile, self.dicofile)
+        # Looking for coupling steering files
+        # For gaia
+        try:
+            self.gaia_file = self.cas.get("GAIA STEERING FILE")
+        except TelemacException:
+            self.gaia_file = None
+        if self.gaia_file == '':
+            self.gaia_file = None
+        self.gaia_dico = get_dico("gaia")
+        if self.gaia_file is not None:
+            self.gaia_cas = TelemacCas(self.gaia_file, self.gaia_dico)
+
+        # For waqtel
+        try:
+            self.waqfile = self.cas.get("WAQTEL STEERING FILE", None)
+        except TelemacException:
+            self.waqfile = None
+        if self.waqfile == '':
+            self.waqfile = None
+        self.waqdico = get_dico("waq")
+        if self.waqfile is not None:
+            self.waq_cas = TelemacCas(self.waqfile, self.waqdico)
 
         # run_set_config
         self.logger.debug('%d: starting run_set_config', self.rank)
-        self.my_id, self._error = self.run_set_config(self.stdout,
+        self.my_id, self._error = self._run_set_config(self.stdout,
                                                       self.lang, self.fcomm)
         self.logger.debug('%d: ending run_set_config', self.rank)
         # Running partitionning step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
-                self.partitionning_step()
+                self.logger.debug("starting partitionning for %s",
+                                  self.cas.file_name)
+                self.partitionning_step(self.cas)
+                self.logger.debug("ending partitionning for %s",
+                                  self.cas.file_name)
+                # Gaia partitioning
+                if self.gaia_file is not None:
+                    self.logger.debug("starting partitionning for %s",
+                                      self.gaia_file)
+                    self.partitionning_step(self.gaia_cas, code="GAI")
+                    self.logger.debug("ending partitionning for %s",
+                                      self.gaia_file)
+                # Waqtel partitioning
+                if self.waqfile is not None:
+                    self.logger.debug("starting partitionning for %s",
+                                      self.waqfile)
+                    self.partitionning_step(self.waq_cas, code="WAQ")
+                    self.logger.debug("ending partitionning for %s",
+                                      self.waqfile)
             self.comm.Barrier()
 
         # Array used for numbering in parallel
@@ -250,54 +301,58 @@ class ApiModule():
             raise SystemExit
         self._error = 0
 
-    def partitionning_step(self):
+    def partitionning_step(self, cas, code=None):
         """
-           Partition function
-           It will run partel for the files that needs to be split
-           and copy the others
+        Partition function
+        It will run partel for the files that needs to be split
+        and copy the others
 
+        @param cas (TelemacCas) Steering file for which to run partitionning
+        @param code (str) Code name for partel (T2D, SIS...)
         """
+        if code is None:
+            code = self.name.upper()
 
         # Get the name of the boundary conditions file
-        cli_file = self.cas.get('BOUNDARY CONDITIONS FILE')
+        cli_file = cas.get('BOUNDARY CONDITIONS FILE')
 
         # Check if we have some of the optionnals file for
 
         # Getting sections file if there is one
-        sec_file = self.cas.get('SECTIONS INPUT FILE', '')
+        sec_file = cas.get('SECTIONS INPUT FILE', '')
 
         # Getting zones file if there is one
-        zone_file = self.cas.get('ZONES FILE', '')
+        zone_file = cas.get('ZONES FILE', '')
 
         # Getting weirs data file if there is one and we have weirs type == 2
-        weirs_file = self.cas.get('WEIRS DATA FILE', '')
+        weirs_file = cas.get('WEIRS DATA FILE', '')
         if weirs_file != '':
-            type_s = self.cas.get('TYPE OF WEIRS')
+            type_s = cas.get('TYPE OF WEIRS')
             if type_s != 2:
                 weirs_file = ' '
 
         # Partionning the geometry file first
-        geo_file = self.cas.get('GEOMETRY FILE')
-        geo_fmt = get_file_format('GEOMETRY FILE', self.cas)
+        geo_file = cas.get('GEOMETRY FILE')
+        geo_fmt = get_file_format('GEOMETRY FILE', cas)
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         self._error = self.api_inter.run_partel(\
-                         self.my_id, geo_file, cli_file,
+                         code, geo_file, cli_file,
                          self.ncsize, 1, geo_fmt,
                          sec_file, zone_file, weirs_file)
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         # Loop on all input files
-        for key in self.cas.in_files:
-            ffile = self.cas.values[key]
+        for key in cas.in_files:
+            ffile = cas.values[key]
             if ffile != '':
-                submit = self.cas.in_files[key].split(';')
+                submit = cas.in_files[key].split(';')
                 if key == 'GEOMETRY FILE':
                     continue
                 elif submit[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, self.cas)
+                    file_fmt = get_file_format(key, cas)
                     self.logger.debug('%d: starting parres for %s',
                                       self.rank, ffile)
                     self._error = self.api_inter.run_parres(\
-                            self.my_id, geo_file, ffile,
+                            code, geo_file, ffile,
                             self.ncsize, geo_fmt, file_fmt)
                     self.logger.debug('%d: endding parres for %s',
                                       self.rank, ffile)
@@ -308,29 +363,35 @@ class ApiModule():
                                         ffile + '{0:05d}-{1:05d}'
                                         .format(self.ncsize-1, i))
 
-    def concatenation_step(self):
+    def concatenation_step(self, cas, code=None):
         """
-           Concatenate function
-           will run gretel for the file where it is necessary
+        Concatenate function
+        will run gretel for the file where it is necessary
+
+        @param cas (TelemacCas) Steering for which we run contatenation
+        @param code (str) Code name for gretel (T2D, SIS...)
         """
 
+        if code is None:
+            code = self.name.upper()
+
         # Get name of the geometry file
-        geo_file = self.cas.get('GEOMETRY FILE')
-        geo_fmt = get_file_format('GEOMETRY FILE', self.cas)
+        geo_file = cas.get('GEOMETRY FILE')
+        geo_fmt = get_file_format('GEOMETRY FILE', cas)
 
         # Get the name of the boundary conditions file
-        cli_file = self.cas.get('BOUNDARY CONDITIONS FILE')
+        cli_file = cas.get('BOUNDARY CONDITIONS FILE')
 
         # Get name of the geometry file
-        nplan = self.cas.get('NUMBER OF HORIZONTAL LEVELS', default=0)
+        nplan = cas.get('NUMBER OF HORIZONTAL LEVELS', default=0)
 
         # Loop on all output files
-        for key in self.cas.out_files:
-            ffile = self.cas.values[key]
+        for key in cas.out_files:
+            ffile = cas.values[key]
             if ffile != '':
-                submit = self.cas.out_files[key].split(';')
+                submit = cas.out_files[key].split(';')
                 if submit[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, self.cas)
+                    file_fmt = get_file_format(key, cas)
                     self.logger.debug('%d: starting gretel for %s',
                                       self.rank, ffile)
                     part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, 0)
@@ -342,7 +403,7 @@ class ApiModule():
                             "to run gretel manually")
                         continue
                     self._error = self.api_inter.run_gretel(\
-                            self.my_id, geo_file, geo_fmt,
+                            code, geo_file, geo_fmt,
                             cli_file, ffile, file_fmt,
                             self.ncsize, nplan)
                     self.logger.debug('%d: endding gretel for %s',
@@ -360,14 +421,28 @@ class ApiModule():
         # run_read_case
         self.logger.debug('%d: beginning run_read_case', self.rank)
         if self.name == "sis":
-            self._error = self.run_read_case(self.my_id, self.code,
+            self._error = self._run_read_case(self.my_id, self.code,
                                              self.casfile, self.dicofile,
                                              init)
-        elif self.name is "t3d" and self.waqfile is not None:
-            self._error = self.run_read_case(self.my_id, self.casfile,
-                                             self.dicofile, init, self.waqfile, self.waqdico)
+        elif self.name == "t3d":
+            waqfile = ' '*250 if self.waqfile is None else self.waqfile
+            waqdico = ' '*250 if self.waqdico is None else self.waqdico
+            gaia_file = ' '*250 if self.gaia_file is None else self.gaia_file
+            gaia_dico = ' '*250 if self.gaia_dico is None else self.gaia_dico
+            self._error = self._run_read_case(\
+                    self.my_id, self.casfile,
+                    self.dicofile, init,
+                    waqfile, waqdico,
+                    gaia_file, gaia_dico)
+        elif self.name == "t2d":
+            self._error = self._run_read_case(\
+                    self.my_id, self.casfile,
+                    self.dicofile, init,
+                    gaia_cas=self.gaia_file,
+                    gaia_dico=self.gaia_dico)
+
         else:
-            self._error = self.run_read_case(self.my_id, self.casfile,
+            self._error = self._run_read_case(self.my_id, self.casfile,
                                              self.dicofile, init)
         self.logger.debug('%d: ending run_read_case', self.rank)
         self._initstate = 1
@@ -385,13 +460,41 @@ class ApiModule():
         else:
             # run_allocation
             self.logger.debug('%d: beginning run_allocation', self.rank)
-            self._error = self.run_allocation(self.my_id)
+            self._error = self._run_allocation(self.my_id)
             self.logger.debug('%d: ending run_allocation', self.rank)
             self.logger.debug('%d: beginning run_init', self.rank)
-            self._error = self.run_init(self.my_id)
+            self._error = self._run_init(self.my_id)
             self.logger.debug('%d: ending run_init', self.rank)
             if self._error == 0:
                 self._initstate = 2
+
+    def run_one_time_step_compute(self):
+        """
+        Run one time step only computation part
+        """
+        if self.name != 't2d':
+            raise TelemacException("Function run_one_time_step_compute only "
+                                   "available for t2d")
+
+        if self._initstate != 2:
+            raise TelemacException('Error: the initial conditions are not set\n\
+                       Use init_state_default first')
+
+        self._error = self._run_timestep_compute(self.my_id)
+
+    def run_one_time_step_res(self):
+        """
+        Run one time step only writing in result part
+        """
+        if self.name != 't2d':
+            raise TelemacException("Function run_one_time_step_res only "
+                                   "available for t2d")
+
+        if self._initstate != 2:
+            raise TelemacException('Error: the initial conditions are not set\n\
+                       Use init_state_default first')
+
+        self._error = self._run_timestep_res(self.my_id)
 
     def run_one_time_step(self):
         """
@@ -400,14 +503,14 @@ class ApiModule():
         if self._initstate != 2:
             raise TelemacException('Error: the initial conditions are not set\n\
                        Use init_state_default first')
-        else:
-            self._error = self.run_timestep(self.my_id)
+
+        self._error = self._run_timestep(self.my_id)
 
     def run_all_time_steps(self):
         """
         Run all the time steps
 
-        @retuns the number of computed time steps
+        @return the number of computed time steps
         """
 
         ntimesteps = self.get("MODEL.NTIMESTEPS")
@@ -424,16 +527,16 @@ class ApiModule():
             pass
 
         for itime in range(ntimesteps):
-            self.logger.debug('%d: beginning run_timestep %d', self.rank,
+            self.logger.debug('%d: beginning run_one_time_step %d', self.rank,
                               itime)
             self.run_one_time_step()
-            self.logger.debug('%d: ending run_timestep %d', self.rank, itime)
+            self.logger.debug('%d: ending run_one_time_step %d', self.rank, itime)
 
         return ntimesteps
 
     def get_mesh(self):
         """
-        Get the 2D mesh of triangular cells
+        Get the local 2D mesh of triangular cells
 
         @returns X, Y coordinates and connectivity
         """
@@ -448,6 +551,7 @@ class ApiModule():
     def get_node(self, xval, yval):
         """
         Get the nearest node number for the coordinates (xval, yval).
+        On local mesh
 
         @param xval X coordinate.
         @param yval Y coordinate.
@@ -464,7 +568,7 @@ class ApiModule():
 
     def get_elem(self, xval, yval):
         """
-        Get the triangle where the point (xval, yval) is
+        Get the triangle where the point (xval, yval) is on the local mesh
 
         @param xval X coordinate
         @param yval Y coordinate
@@ -501,12 +605,12 @@ class ApiModule():
 
     def show_mesh(self, show=True, visu2d=True):
         """
-        Show the 2D mesh with topography
+        Show the local 2D mesh with topography
 
         @param show Display the graph (Default True)
         @param visu2d 2d display (Default True)
 
-        @retuns the figure object
+        @return the figure object
         """
         #@todo replace using new plots
         import matplotlib.pyplot as plt
@@ -539,15 +643,15 @@ class ApiModule():
         Builds self.variables
         """
         if self._variables is None:
-            nb_var = getattr(self.mod_handle_var, "nb_var_"+self.name)
-            var_len = getattr(self.mod_handle_var, self.name+"_var_len")
-            info_len = getattr(self.mod_handle_var, self.name+"_info_len")
+            nb_var = getattr(self._mod_handle_var, "nb_var_"+self.name)
+            var_len = getattr(self._mod_handle_var, self.name+"_var_len")
+            info_len = getattr(self._mod_handle_var, self.name+"_info_len")
 
             self._variables = OrderedDict()
 
             for i in range(nb_var):
                 tmp_varname, tmp_varinfo, self._error = \
-                        self.get_var_info(i+1, var_len, info_len)
+                        self._get_var_info(i+1, var_len, info_len)
                 varname = b''.join(tmp_varname).decode('utf-8').strip()
                 varinfo = b''.join(tmp_varinfo).decode('utf-8').strip()
                 self._variables[varname] = varinfo
@@ -559,14 +663,88 @@ class ApiModule():
         """
         List the names and the meaning of available variables and parameters
 
-        @retuns two lists of strings (name and meaning)
+        @return two lists of strings (name and meaning)
         """
         vnames = self.variables.keys()
         vinfo = self.variables.values()
 
         return vnames, vinfo
 
-    def get(self, varname, i=-1, j=-1, k=-1, global_num=True):
+    def get_var_type(self, varname):
+        """
+        Returns type of a variable
+
+        @param varname (str) Name of the variable
+
+        @returns (str) type of the variable
+        """
+
+        vartype, _, _, _, _, _, _, _, self._error = \
+            self.api_inter.get_var_type(\
+                self.name.upper(), varname.encode('utf-8'))
+
+        return vartype
+
+    def get_var_pos(self, varname):
+        """
+        Returns positions of a variable
+
+        @param varname (str) Name of the variable
+
+        @returns (int, int) get, set positions
+        """
+
+        _, _, _, _, _, _, get_pos, set_pos, self._error = \
+            self.api_inter.get_var_type(\
+                self.name.upper(), varname.encode('utf-8'))
+
+        return get_pos, set_pos
+
+    def get_var_readonly(self, varname):
+        """
+        Returns if a variable is readonly
+
+        @param varname (str) Name of the variable
+
+        @returns (bool) is read only
+        """
+        _, readonly, _, _, _, _, _, _, self._error = \
+            self.api_inter.get_var_type(\
+                self.name.upper(), varname.encode('utf-8'))
+
+        return readonly
+
+    def get_var_ndim(self, varname):
+        """
+        Returns the number of dimension of a variable
+
+        @param varname (str) Name of the variable
+
+        @returns (int) the number of dimension
+        """
+        _, _, ndim, _, _, _, _, _, self._error = \
+            self.api_inter.get_var_type(\
+                self.name.upper(), varname.encode('utf-8'))
+
+        return ndim
+
+    def get_var_size(self, varname):
+        """
+        Returns size of variable
+
+        @param varname (str) Name of the variable from which to get the size
+
+        @returns (int, int, int) Size of each dimension (0) if dimension not
+        used
+        """
+
+        dim1, dim2, dim3, self._error = \
+                self.api_inter.get_var_size(\
+                    self.my_id, self.name.upper(), varname.encode('utf-8'))
+
+        return dim1, dim2, dim3
+
+    def get(self, varname, i=-1, j=-1, k=-1):
         """
         Get the value of a variable of Telemac 2D
 
@@ -574,15 +752,13 @@ class ApiModule():
         @param i index on first dimension
         @param j index on second dimension
         @param k index on third dimension
-        @param global_num Are the index on local/global numbering
 
-        @retuns variable value
+        @return variable value
         """
         value = None
-        vartype, _, ndim, _, _, _, _, _, self._error = \
-            self.get_var_type(varname.encode('utf-8'))
-        dim1, dim2, dim3, self._error = \
-                self.get_var_size(self.my_id, varname.encode('utf-8'))
+        vartype = self.get_var_type(varname)
+        ndim = self.get_var_ndim(varname)
+        dim1, dim2, dim3, = self.get_var_size(varname)
         # If we have a string the first dimension is the size of the string
         if b"STRING" in vartype:
             ndim -= 1
@@ -591,39 +767,41 @@ class ApiModule():
             dim2 = dim3
 
         # Checking that index are within bound
-        # Only doing that for local numbering and sequential runs
-        # TODO: See how to hand that so that it works for both
-        if not global_num or not self.parallel_run:
-            if ndim >= 1:
-                if not 0 <= i < dim1:
-                    raise TelemacException(\
-                            "i=%i is not within [0,%i]" % (i, dim1))
+        if ndim >= 1:
+            if not 0 <= i < dim1:
+                raise TelemacException(\
+                        "i=%i is not within [0,%i]" % (i, dim1))
 
-            if ndim >= 2:
-                if not 0 <= j < dim2:
-                    raise TelemacException(\
-                            "j=%i is not within [0,%i]" % (j, dim2))
+        if ndim >= 2:
+            if not 0 <= j < dim2:
+                raise TelemacException(\
+                        "j=%i is not within [0,%i]" % (j, dim2))
 
-            if ndim == 3:
-                if not 0 <= k < dim3:
-                    raise TelemacException(\
-                            "k=%i is not within [0,%i]" % (k, dim3))
+        if ndim == 3:
+            if not 0 <= k < dim3:
+                raise TelemacException(\
+                        "k=%i is not within [0,%i]" % (k, dim3))
 
         # Getting value depending on type
         if b"DOUBLE" in vartype:
             value, self._error = \
-                 self.api_get_double(self.my_id, varname, global_num,
-                                     i+1, j+1, k+1)
+                 self.api_inter.get_double(\
+                 self.my_id, self.name.upper(), varname,
+                 i+1, j+1, k+1)
         elif b"INTEGER" in vartype:
-            value, self._error = self.api_get_integer(self.my_id, varname,
-                                                      i+1, j+1, k+1)
+            value, self._error = self.api_inter.get_integer(\
+                    self.my_id, self.name.upper(), varname,
+                    i+1, j+1, k+1)
         elif b"STRING" in vartype:
-            tmp_value, self._error = self.api_get_string(self.my_id, varname,
-                                                         dim0, i+1, j+1)
-            value = tmp_value.tostring().strip().decode('utf-8')
+
+            tmp_value, self._error = self.api_inter.get_string(\
+                    self.my_id, self.name.upper(), varname,
+                    dim0, i+1, j+1)
+            value = tmp_value.decode('utf-8').strip()
         elif b"BOOLEAN" in vartype:
-            value, self._error = self.api_get_boolean(self.my_id, varname,
-                                                      i+1, j+1, k+1)
+            value, self._error = self.api_inter.get_boolean(\
+                    self.my_id, self.name.upper(), varname,
+                    i+1, j+1, k+1)
         else:
             raise TelemacException(\
                     "Unknown data type %s for %s" % (vartype, varname))
@@ -631,7 +809,7 @@ class ApiModule():
         return value
 
 
-    def set(self, varname, value, i=-1, j=-1, k=-1, global_num=True):
+    def set(self, varname, value, i=-1, j=-1, k=-1):
         """
         Set the value of a variable of the telemac-mascare module
 
@@ -640,14 +818,13 @@ class ApiModule():
         @param i (int) index on first dimension
         @param j (int) index on second dimension
         @param k (int) index on third dimension
-        @param global_num (bool) Are the index on local/global numbering
 
-        @retuns variable value
+        @return variable value
         """
-        vartype, readonly, ndim, _, _, _, _, _, self._error = \
-            self.get_var_type(varname)
-
-        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        vartype = self.get_var_type(varname)
+        readonly = self.get_var_readonly(varname)
+        ndim = self.get_var_ndim(varname)
+        dim1, dim2, dim3 = self.get_var_size(varname)
 
         # In case of a string bypassing check on first dimension (it is the
         # size of the string)
@@ -664,40 +841,41 @@ class ApiModule():
                     "Variable %s is readonly" % varname)
 
         # Checking that index are within bound
-        # Only doing that for local numbering and sequential runs
-        # TODO: See how to hand that so that it works for both
-        if not global_num or not self.parallel_run:
-            if ndim >= 1:
-                if not 0 <= i < dim1:
-                    raise TelemacException(\
-                            "i=%i is not within [0,%i]" % (i, dim1))
+        if ndim >= 1:
+            if not 0 <= i < dim1:
+                raise TelemacException(\
+                        "i=%i is not within [0,%i]" % (i, dim1))
 
-            if ndim >= 2:
-                if not 0 <= j < dim2:
-                    raise TelemacException(\
-                            "j=%i is not within [0,%i]" % (j, dim2))
+        if ndim >= 2:
+            if not 0 <= j < dim2:
+                raise TelemacException(\
+                        "j=%i is not within [0,%i]" % (j, dim2))
 
-            if ndim == 3:
-                if not 0 <= k < dim3:
-                    raise TelemacException(\
-                            "k=%i is not within [0,%i]" % (k, dim3))
+        if ndim == 3:
+            if not 0 <= k < dim3:
+                raise TelemacException(\
+                        "k=%i is not within [0,%i]" % (k, dim3))
 
         # Getting value depending on type
         if b"DOUBLE" in vartype:
             self._error = \
-               self.api_set_double(self.my_id, varname, value, global_num,
-                                   i+1, j+1, k+1)
+               self.api_inter.set_double(\
+                   self.my_id, self.name.upper(), varname, value,
+                   i+1, j+1, k+1)
         elif b"INTEGER" in vartype:
-            self._error = self.api_set_integer(self.my_id, varname, value,
-                                               i+1, j+1, k+1)
+            self._error = self.api_inter.set_integer(\
+                    self.my_id, self.name.upper(), varname, value,
+                    i+1, j+1, k+1)
         elif b"STRING" in vartype:
             # Filling value with spaces to reach dim1
             tmp_str = value + ' '*(dim0 - len(value))
-            self._error = self.api_set_string(self.my_id, varname, tmp_str,
-                                              i+1, j+1)
+            self._error = self.api_inter.set_string(\
+                    self.my_id, self.name.upper(), varname, tmp_str,
+                    i+1, j+1)
         elif b"BOOLEAN" in vartype:
-            self._error = self.api_set_boolean(self.my_id, varname, value,
-                                               i+1, j+1, k+1)
+            self._error = self.api_inter.set_boolean(\
+                    self.my_id, self.name.upper(), varname, value,
+                    i+1, j+1, k+1)
         else:
             raise TelemacException(\
                     "Unknown data type %s for %s" % (vartype, varname))
@@ -711,9 +889,9 @@ class ApiModule():
 
         @returns A numpy array containing the values
         """
-        var_type, _, ndim, _, _, _, _, _, self._error = \
-                self.get_var_type(varname)
-        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        var_type = self.get_var_type(varname)
+        ndim = self.get_var_ndim(varname)
+        dim1, dim2, dim3 = self.get_var_size(varname)
         if not(b"DOUBLE" in var_type or b"INTEGER" in var_type):
             raise TelemacException(\
                     "get_array only works for integer and double"+\
@@ -723,31 +901,38 @@ class ApiModule():
             # Initialising array
             if b"DOUBLE" in var_type:
                 res = np.zeros((dim1), dtype=np.float64)
-                self.api_get_double_array(self.my_id, varname, res, dim1)
+                self.api_inter.get_double_array(\
+                        self.my_id, self.name.upper(), varname, res, dim1)
             else:
                 res = np.zeros((dim1), dtype=np.int32)
-                self.api_get_integer_array(self.my_id, varname, res, dim1)
+                self.api_inter.get_integer_array(\
+                        self.my_id, self.name.upper(), varname, res, dim1)
         elif ndim == 2:
             if b"DOUBLE_BLOCK" in var_type:
                 res = np.zeros(dim2, dtype=np.float64)
-                self.api_get_double_array(self.my_id, varname, res, dim2,
-                                          block_index=block_index+1)
+                self.api_inter.get_double_array(\
+                        self.my_id, self.name.upper(), varname, res, dim2,
+                        block_index=block_index+1)
             elif b"DOUBLE" in var_type:
                 res = np.zeros((dim1*dim2), dtype=np.float64)
-                self.api_get_double_array(self.my_id, varname, res, dim1*dim2)
+                self.api_inter.get_double_array(\
+                        self.my_id, self.name.upper(), varname, res, dim1*dim2)
             else:
                 res = np.zeros((dim1*dim2), dtype=np.int32)
-                self.api_get_integer_array(self.my_id, varname, res, dim1*dim2)
+                self.api_inter.get_integer_array(\
+                        self.my_id, self.name.upper(), varname, res, dim1*dim2)
             res = res.reshape((dim1, dim2))
         elif ndim == 3:
             if b"DOUBLE" in var_type:
                 res = np.zeros((dim1*dim2*dim3), dtype=np.float64)
-                self.api_get_double_array(self.my_id, varname, res,
-                                          dim1*dim2*dim3)
+                self.api_inter.get_double_array(\
+                        self.my_id, self.name.upper(), varname, res,
+                        dim1*dim2*dim3)
             else:
                 res = np.zeros((dim1*dim2*dim3), dtype=np.int32)
-                self.api_get_integer_array(self.my_id, varname, res,
-                                           dim1*dim2*dim3)
+                self.api_inter.get_integer_array(\
+                        self.my_id, self.name.upper(), varname, res,
+                        dim1*dim2*dim3)
             res = res.reshape((dim1, dim2, dim3))
         else:
             raise TelemacException(\
@@ -760,12 +945,13 @@ class ApiModule():
         """
         Retrieves all the values from a variable into a numpy array
 
-        @param varname Name of the variable
-        @param values Value for each index of the array
+        @param varname (string) Name of the variable
+        @param values (np.array) Value for each index of the array
+        @param block_index (int) Get block index in block variable
         """
-        var_type, _, ndim, _, _, _, _, _, self._error = \
-                self.get_var_type(varname)
-        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        var_type = self.get_var_type(varname)
+        ndim = self.get_var_ndim(varname)
+        dim1, dim2, dim3 = self.get_var_size(varname)
         if not(b"DOUBLE" in var_type or b"INTEGER" in var_type):
             raise TelemacException(\
                     "set_array only works for integer and double"+\
@@ -778,9 +964,11 @@ class ApiModule():
                         "Error in shape of values is %s should be %s"
                         % (str(values.shape), str((dim1,))))
             if b"DOUBLE" in var_type:
-                self.api_set_double_array(self.my_id, varname, values, dim1)
+                self.api_inter.set_double_array(\
+                        self.my_id, self.name.upper(), varname, values, dim1)
             else:
-                self.api_set_integer_array(self.my_id, varname, values, dim1)
+                self.api_inter.set_integer_array(\
+                        self.my_id, self.name.upper(), varname, values, dim1)
         elif ndim == 2:
             # Checking shape
             if values.shape != (dim1, dim2):
@@ -789,11 +977,15 @@ class ApiModule():
                         % (str(values.shape), str((dim1, dim2))))
             tmp = values.reshape(dim1*dim2)
             if b"DOUBLE_BLOCK" in var_type:
-                self.api_set_double_array(self.my_id, varname, tmp, dim1*dim2, block_index=block_index+1)
+                self.api_inter.set_double_array(\
+                        self.my_id, self.name.upper(), varname, tmp, dim3*dim2,
+                        block_index=block_index+1)
             elif b"DOUBLE" in var_type:
-                self.api_set_double_array(self.my_id, varname, tmp, dim1*dim2)
+                self.api_inter.set_double_array(\
+                        self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
             else:
-                self.api_set_integer_array(self.my_id, varname, tmp, dim1*dim2)
+                self.api_inter.set_integer_array(\
+                        self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
         elif ndim == 3:
             # Checking shape
             if values.shape != (dim1, dim2, dim3):
@@ -802,10 +994,12 @@ class ApiModule():
                         % (str(values.shape), str((dim1, dim2, dim3))))
             tmp = values.reshape(dim1*dim2*dim3)
             if b"DOUBLE" in var_type:
-                self.api_set_double_array(self.my_id, varname, tmp,
-                                          dim1*dim2*dim3)
+                self.api_inter.set_double_array(\
+                        self.my_id, self.name.upper(), varname, tmp,
+                        dim1*dim2*dim3)
             else:
-                self.api_set_integer_array(self.my_id, varname, tmp,
+                self.api_inter.set_integer_array(\
+                        self.my_id, self.name.upper(), varname, tmp,
                                            dim1*dim2*dim3)
         else:
             raise TelemacException(\
@@ -821,7 +1015,7 @@ class ApiModule():
         @param poly List of tuple containing the x and y
                     on the points of the polygon
 
-        @retuns A numpy array containing all the values
+        @return A numpy array containing all the values
         """
         if self.coordx is None:
             _, _, _ = self.get_mesh()
@@ -864,21 +1058,20 @@ class ApiModule():
                                  self.coordx,
                                  self.coordy):
             if is_in_polygon(pt_x, pt_y, poly):
-                self.set(varname, value, i=i,
-                         global_num=not self.parallel_run)
+                self.set(varname, value, i=i)
 
     def get_on_range(self, varname, irange, jrange="", krange=""):
         """
         Retrieves the values of the variable on the range given as argument
 
-        @param varname Name of the variable
-        @param irange Range for index i (first dimension)
-        @param jrange Range for index j (second dimension)
-        @param krange Range for index k (third dimension)
+        @param varname (str) Name of the variable
+        @param irange (int) Range for index i (first dimension)
+        @param jrange (int) Range for index j (second dimension)
+        @param krange (int) Range for index k (third dimension)
 
-        @retruns A numpy array containing the values
+        @return (np.array) A numpy array containing the values
         """
-        _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
+        ndim = self.get_var_ndim(varname)
 
         if ndim == 1:
             # Checking range
@@ -952,7 +1145,7 @@ class ApiModule():
         @param jrange Range for index j (second dimension)
         @param krange Range for index k (third dimension)
         """
-        _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
+        ndim = self.get_var_ndim(varname)
 
         if ndim == 1:
             # Checking range
@@ -1007,7 +1200,7 @@ class ApiModule():
         """
         Get the error message from the Fortran sources of Telemac 2D
 
-        @retuns character string of the error message
+        @return character string of the error message
         """
         return self.api_handle_error.err_mess.tostring().strip()
 
@@ -1015,17 +1208,54 @@ class ApiModule():
         """
         Delete the Telemac 2D instance
 
-        @retuns error code
+        @return error code
         """
         self.logger.debug('%d: beginning run_finalize', self.rank)
-        self._error = self.run_finalize(self.my_id)
+        self._error = self._run_finalize(self.my_id)
         self.logger.debug('%d: ending run_finalize', self.rank)
 
         # Running merging step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
-                self.concatenation_step()
+                self.logger.debug("starting concatenation for %s",
+                                  self.casfile)
+                self.concatenation_step(self.cas)
+                self.logger.debug("ending concatenation for %s",
+                                  self.casfile)
+                # Gaia concatenation
+                if self.gaia_file is not None:
+                    self.logger.debug("starting concatenation for %s",
+                                      self.gaia_file)
+                    self.concatenation_step(self.gaia_cas, code="GAI")
+                    self.logger.debug("ending concatenation for %s",
+                                      self.gaia_cas)
+                # Waqtel concatenation
+                if self.waqfile is not None:
+                    self.logger.debug("starting concatenation for %s",
+                                      self.waqfile)
+                    self.concatenation_step(self.waq_cas, code="WAQ")
+                    self.logger.debug("ending concatenation for %s",
+                                      self.waqfile)
+                # This will remove all partionned files
+                self.cleanup()
             self.comm.Barrier()
+
+    def cleanup(self):
+        """
+        Remove temporary files created when running in parallel
+        """
+        import re
+        # We only have temporary files in parallel
+        if self.ncsize <= 1:
+            return
+
+        # Removing all files finishin by a 0000x-0000y pattern
+        self.logger.debug('Clean up of temporary files')
+        prog = re.compile('.*[0-9]{5}-[0-9]{5}$')
+        for ffile in os.listdir('.'):
+            if prog.match(ffile):
+                self.logger.debug(' ~> Removing: %s', ffile)
+                os.remove(ffile)
 
     def generate_var_info(self):
         """
@@ -1039,8 +1269,8 @@ class ApiModule():
         vnames, vinfo = self.list_variables()
 
         for varname, varinfo in zip(vnames, vinfo):
-            vartype, _, _, _, _, _, get_pos, set_pos, self._error = \
-                    self.get_var_type(varname)
+            vartype = self.get_var_type(varname)
+            get_pos, set_pos = self.get_var_pos(varname)
             var_info[varname.rstrip()] = {'get_pos': get_pos,
                                           'set_pos': set_pos,
                                           'info': varinfo.rstrip(),
@@ -1058,10 +1288,10 @@ class ApiModule():
 
         for varname, _ in zip(vnames, vinfo):
             print("For Variable "+varname.strip())
-            vartype, _, ndim, _, _, _, get_pos, set_pos, self._error = \
-                self.get_var_type(varname)
-            dim1, dim2, dim3, self._error = \
-                self.get_var_size(self.my_id, varname)
+            vartype = self.get_var_type(varname)
+            ndim = self.get_var_ndim(varname)
+            get_pos, set_pos = self.get_var_pos(varname)
+            dim1, dim2, dim3 = self.get_var_size(varname)
 
             if get_pos == -1:
                 print(" - Missing get position")
@@ -1104,7 +1334,7 @@ class ApiModule():
 
         @param i (int) Local index
 
-        @retuns The global index associated
+        @return The global index associated
         """
         self._set_parallel_array()
 
@@ -1122,7 +1352,7 @@ class ApiModule():
 
         @param i (int) Global index
 
-        @retuns The local index if it is on the partition -1 otherwise
+        @return The local index if it is on the partition -1 otherwise
         """
         self._set_parallel_array()
 
@@ -1145,7 +1375,7 @@ class ApiModule():
         @param i (int) Global index on first dimension
         @param root (int) If given only root will have value
 
-        @retuns (double) variable value
+        @return (double) variable value
         """
 
         if not self.parallel_run:
@@ -1153,12 +1383,11 @@ class ApiModule():
 
         from mpi4py import MPI
 
-        vartype, _, ndim, _, _, _, _, _, self._error = \
-            self.get_var_type(varname.encode('utf-8'))
-        dim1, dim2, dim3, self._error = \
-                self.get_var_size(self.my_id, varname.encode('utf-8'))
+        vartype = self.get_var_type(varname)
+        ndim = self.get_var_ndim(varname)
+        dim1, dim2, dim3, = self.get_var_size(varname)
         # If we have a string the first dimension is the size of the string
-        if vartype != b'DOUBLE':
+        if vartype.strip() != b'DOUBLE':
             raise TelemacException(\
                     "mpi_get only works with double")
 
@@ -1171,8 +1400,9 @@ class ApiModule():
 
         if local_i != -1:
             tmp, self._error = \
-                 self.api_get_double(self.my_id, varname, False,
-                                     local_i+1, 0, 0)
+                 self.api_inter.get_double(\
+                     self.my_id, self.name.upper(), varname,
+                     local_i+1, 0, 0)
             local_value = np.array(tmp, dtype=np.float64)
         else:
             local_value = np.zeros(1, dtype=np.float64)
@@ -1200,15 +1430,18 @@ class ApiModule():
         @param i (int) Global index on first dimension
         @param value (double) variable value
         @param root (int) If given only root has the value
+
+        @returns (..) variable gloval value
         """
 
         if not self.parallel_run:
-            return self.set(varname, i)
+            self.set(varname, i)
+            return
 
         from mpi4py import MPI
 
-        vartype, _, ndim, _, _, _, _, _, self._error = \
-            self.get_var_type(varname.encode('utf-8'))
+        vartype = self.get_var_type(varname)
+        ndim = self.get_var_ndim(varname)
         # If we have a string the first dimension is the size of the string
         if vartype != b'DOUBLE':
             raise TelemacException(\
@@ -1229,13 +1462,18 @@ class ApiModule():
 
         if local_i != -1:
             self._error = \
-                 self.api_set_double(self.my_id, varname, value, False,
-                                     local_i+1, 0, 0)
+                 self.api_inter.set_double(\
+                     self.my_id, self.name.upper(), varname, value, False,
+                     local_i+1, 0, 0)
 
     def mpi_get_npoin(self):
         """
         Return the number of global point
         """
+
+        if not self.parallel_run:
+            return self.get("MODEL.NPOIN")
+
         from mpi4py import MPI
         self._set_parallel_array()
 
@@ -1308,7 +1546,7 @@ class ApiModule():
         Set the global arary given as argument over all the processors
 
         @param varname (str) Name of the variable
-        @param value (np.array) Array of size npoin_global contain the values
+        @param values (np.array) Array of size npoin_global contain the values
         to set
         @param block_index (int) Get block index in block variable
         @param root (int) If given only root wil have the full array

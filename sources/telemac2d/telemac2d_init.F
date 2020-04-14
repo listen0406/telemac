@@ -841,7 +841,11 @@
               IF(INPOLY(X(I),Y(I),XCOO(1:PTS_REG(IREG),IREG),
      &           YCOO(1:PTS_REG(IREG),IREG),PTS_REG(IREG))) THEN
 !               WRITING SOURCE POINTS IN THE LISTING
-                IF(NCSIZE.GT.1) II=MESH%KNOLG%I(I)
+                IF(NCSIZE.GT.1) THEN
+                  II=MESH%KNOLG%I(I)
+                ELSE
+                  II = I
+                ENDIF
                 WRITE(LU,26)IREG,II
 !
                 TNP(IREG)=TNP(IREG)+1
@@ -1273,6 +1277,8 @@
 !
           WRITE (LU,*) 'TELEMAC-2D: INTERNAL COUPLING WITH GAIA'
           CALL CONFIG_CODE(6)
+          GAI_CPL%CHARR = .FALSE.
+          GAI_CPL%SUSP = .FALSE.
           IF(DEBUG.GT.0) WRITE(LU,*) 'FIRST CALL TO GAIA_INIT'
           CALL GAIA_INIT(
      &      LEOPRD,LISPRD,NIT,U,V,H,ZF,CF,CF,CF,CHESTR,CODE1,

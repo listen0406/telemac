@@ -1,11 +1,5 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!brief module handling all the instance function
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!history Y AUDOUIN (EDF R&D, LNHE)
-!+       21/08/2013
-!+       V6P3
-!+       Creation of the file
+!>@brief Module handling all the instance function
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       MODULE API_INSTANCE_T2D
@@ -16,6 +10,8 @@
       USE DECLARATIONS_SPECIAL, ONLY : MAXKEYWORD
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
+      USE DECLARATIONS_GAIA, ONLY : GAI_FILES,MAXLU_GAI,Q,DCLA,AC,XWC,
+     &           Z,TOB,LIQBOR,LIEBOR,NSICLA,CS,E,PARTHENIADES,NOMBLAY
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
       IMPLICIT NONE
 
@@ -90,6 +86,7 @@
         INTEGER, POINTER :: T2ATMB
         INTEGER, POINTER :: T2DFO2
         INTEGER, POINTER :: T2DIMP
+        INTEGER, POINTER :: T2DPRE
 
 !
         CHARACTER(LEN=PATH_LEN), POINTER :: COUPLING
@@ -109,6 +106,10 @@
         DOUBLE PRECISION, POINTER :: CTIDEV
         DOUBLE PRECISION, POINTER :: MSL
 !
+        TYPE(BIEF_OBJ), POINTER :: AK
+        TYPE(BIEF_OBJ), POINTER :: EP
+        INTEGER,        POINTER :: PTINIG
+        INTEGER, POINTER :: ITURB
 
         !VARIABLES FOR SISYPHE CALL, NECESSARY FOR THE COUPLING
         TYPE(SISYPHE_CPL) :: SIS
@@ -121,6 +122,34 @@
         TYPE(BIEF_OBJ), POINTER :: H0
         TYPE(BIEF_OBJ), POINTER :: T
         INTEGER, POINTER :: NTRAC
+
+        !
+        ! Gaia parameters
+        !
+        TYPE(BIEF_FILE), POINTER :: GAI_FILES(:)
+        INTEGER :: MAXLU_GAI
+        TYPE(BIEF_OBJ), POINTER :: Q
+        DOUBLE PRECISION, POINTER :: DCLA(:)
+        DOUBLE PRECISION, POINTER :: AC(:)
+        DOUBLE PRECISION, POINTER :: XWC(:)
+        TYPE(BIEF_OBJ), POINTER :: Z
+        TYPE(BIEF_OBJ), POINTER :: QBOR
+        TYPE(BIEF_OBJ), POINTER :: EBOR
+        TYPE(BIEF_OBJ), POINTER :: FLBOR
+        TYPE(BIEF_OBJ), POINTER :: TOB
+        TYPE(BIEF_OBJ), POINTER :: CLU
+        TYPE(BIEF_OBJ), POINTER :: CLV
+        TYPE(BIEF_OBJ), POINTER :: LIQBOR
+        TYPE(BIEF_OBJ), POINTER :: LIEBOR
+        INTEGER, POINTER :: NSICLA
+        INTEGER, POINTER :: NOMBLAY
+        TYPE(BIEF_OBJ), POINTER :: CS
+        TYPE(BIEF_OBJ), POINTER :: E
+        DOUBLE PRECISION, POINTER :: PARTHENIADES(:,:)
+        INTEGER, POINTER :: MARDAT(:)
+        INTEGER, POINTER :: MARTIM(:)
+        LOGICAL, POINTER :: RAZTIM
+        INTEGER, POINTER :: START_RECORD
         ! <new_var>
       END TYPE ! MODEL_T2D
 !
@@ -131,18 +160,11 @@
       CONTAINS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief creates a telemac2d instance
+      !>@brief Creates a telemac2d instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id   [out]    id of the new instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[out] ID Id of the new instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE CREATE_INSTANCE_T2D(ID,IERR)
       ! initialise instance for telemac2d
@@ -189,18 +211,11 @@
       END SUBROUTINE CREATE_INSTANCE_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief updates a telemac2d instance
+      !>@brief Updates a telemac2d instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history c goeury & y audouin (edf r&d, lnhe)
-      !+       17/06/2016
-      !+       V7P1
-      !+       update the api instance
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id   [out]    id of the new instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[out] ID Id of the new instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE UPDATE_INSTANCE_T2D(ID,IERR)
       ! initialise instance for telemac2d
@@ -255,11 +270,19 @@
         INSTANCE_LIST_T2D(ID)%T2ATMB => T2ATMB
         INSTANCE_LIST_T2D(ID)%T2DFO2 => T2DFO2
         INSTANCE_LIST_T2D(ID)%T2DIMP => T2DIMP
+        INSTANCE_LIST_T2D(ID)%T2DPRE => T2DPRE
         INSTANCE_LIST_T2D(ID)%MAXLU_T2D = MAXLU_T2D
         INSTANCE_LIST_T2D(ID)%MAXKEYWORD = MAXKEYWORD
 !
         INSTANCE_LIST_T2D(ID)%COUPLING => COUPLING
         INSTANCE_LIST_T2D(ID)%EQUA => EQUA
+!
+        INSTANCE_LIST_T2D(ID)%AK => AK
+        INSTANCE_LIST_T2D(ID)%EP => EP
+        INSTANCE_LIST_T2D(ID)%ITURB  => ITURB
+        INSTANCE_LIST_T2D(ID)%PTINIG  => PTINIG
+        INSTANCE_LIST_T2D(ID)%T => T
+        INSTANCE_LIST_T2D(ID)%NTRAC  => NTRAC
 !
         INSTANCE_LIST_T2D(ID)%TE5    => TE5
         INSTANCE_LIST_T2D(ID)%ZF     => ZF
@@ -310,23 +333,42 @@
         INSTANCE_LIST_T2D(ID)%H0 => H0
         INSTANCE_LIST_T2D(ID)%T => T
         INSTANCE_LIST_T2D(ID)%NTRAC => NTRAC
+        ! GAIA
+        INSTANCE_LIST_T2D(ID)%GAI_FILES => GAI_FILES
+        INSTANCE_LIST_T2D(ID)%MAXLU_GAI = MAXLU_GAI
+        INSTANCE_LIST_T2D(ID)%Q => Q
+        INSTANCE_LIST_T2D(ID)%DCLA => DCLA
+        INSTANCE_LIST_T2D(ID)%AC => AC
+        INSTANCE_LIST_T2D(ID)%XWC => XWC
+        INSTANCE_LIST_T2D(ID)%Z => Z
+        INSTANCE_LIST_T2D(ID)%QBOR => QBOR
+        INSTANCE_LIST_T2D(ID)%EBOR => EBOR
+        INSTANCE_LIST_T2D(ID)%FLBOR => FLBOR
+        INSTANCE_LIST_T2D(ID)%TOB => TOB
+        INSTANCE_LIST_T2D(ID)%CLU => CLU
+        INSTANCE_LIST_T2D(ID)%CLV => CLV
+        INSTANCE_LIST_T2D(ID)%LIQBOR => LIQBOR
+        INSTANCE_LIST_T2D(ID)%LIEBOR => LIEBOR
+        INSTANCE_LIST_T2D(ID)%NSICLA => NSICLA
+        INSTANCE_LIST_T2D(ID)%NOMBLAY => NOMBLAY
+        INSTANCE_LIST_T2D(ID)%CS => CS
+        INSTANCE_LIST_T2D(ID)%E => E
+        INSTANCE_LIST_T2D(ID)%PARTHENIADES => PARTHENIADES
+        INSTANCE_LIST_T2D(ID)%MARDAT => MARDAT
+        INSTANCE_LIST_T2D(ID)%MARTIM => MARTIM
+        INSTANCE_LIST_T2D(ID)%RAZTIM => RAZTIM
+        INSTANCE_LIST_T2D(ID)%START_RECORD => START_RECORD
         ! <new_link>
 
       END SUBROUTINE UPDATE_INSTANCE_T2D
 !
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief initializes variables for TELEMAC2D in case of coupling
+      !>@brief Initializes variables for TELEMAC2D in case of coupling
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param ID             [IN]     ID FOR TELEMAC2D INSTANCE
-      !PARAM IERR           [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                             ERROR ID OTHERWISE
+      !>@param[in] ID Id for telemac2d instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                             ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE CPL_INIT_T2D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
@@ -343,18 +385,11 @@
       END SUBROUTINE CPL_INIT_T2D
 
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief deletes a telemac2d instance
+      !>@brief Deletes a telemac2d instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE DELETE_INSTANCE_T2D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
@@ -368,18 +403,11 @@
       END SUBROUTINE DELETE_INSTANCE_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief check if the id is following convention
+      !>@brief Check if the id is following convention
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE CHECK_INSTANCE_T2D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
@@ -400,17 +428,10 @@
       END SUBROUTINE CHECK_INSTANCE_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief Returns the error message of the instance
+      !>@brief Returns the error message of the instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param mess  [out]   The erro message
+      !>@param[in] ID Id of the instance
+      !>@param[out] MESS The error message
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_INSTANCE_ERROR_T2D(ID,MESS)
         INTEGER, INTENT(IN) :: ID

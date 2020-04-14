@@ -179,7 +179,7 @@
       </impression>
       <pasStockage>
         <premPasTpsStock>1</premPasTpsStock>
-        <pasStock>5000</pasStock>
+        <pasStock>500</pasStock>
         <pasImpression>20000</pasImpression>
       </pasStockage>
       <resultats>
