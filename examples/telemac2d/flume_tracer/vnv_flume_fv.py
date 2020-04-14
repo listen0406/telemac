@@ -129,21 +129,21 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        self.check_epsilons('kin1_seq:T2DRES', 'f2d_flume_kin1.slf', eps=[1e-8])
-        self.check_epsilons('kin1_par:T2DRES', 'f2d_flume_kin1.slf', eps=[1e-7])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1e-7])
+        self.check_epsilons('kin1_seq:T2DRES', 'f2d_flume_kin1.slf', eps=[1.])
+        self.check_epsilons('kin1_par:T2DRES', 'f2d_flume_kin1.slf', eps=[1.])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.])
 
-        self.check_epsilons('hllc1_seq:T2DRES', 'f2d_flume_hllc1.slf', eps=[1e-8])
-        self.check_epsilons('hllc1_par:T2DRES', 'f2d_flume_hllc1.slf', eps=[1e-7])
-        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES', eps=[1e-7])
+        self.check_epsilons('hllc1_seq:T2DRES', 'f2d_flume_hllc1.slf', eps=[1.])
+        self.check_epsilons('hllc1_par:T2DRES', 'f2d_flume_hllc1.slf', eps=[1.])
+        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES', eps=[1.])
 
-        self.check_epsilons('kin2-mc_seq:T2DRES', 'f2d_flume_kin2-mc.slf', eps=[1e-8])
-        self.check_epsilons('kin2-mc_par:T2DRES', 'f2d_flume_kin2-mc.slf', eps=[1e-1])
-        self.check_epsilons('kin2-mc_seq:T2DRES', 'kin2-mc_par:T2DRES', eps=[1e-1])
+        self.check_epsilons('kin2-mc_seq:T2DRES', 'f2d_flume_kin2-mc.slf', eps=[1.])
+        self.check_epsilons('kin2-mc_par:T2DRES', 'f2d_flume_kin2-mc.slf', eps=[1.])
+        self.check_epsilons('kin2-mc_seq:T2DRES', 'kin2-mc_par:T2DRES', eps=[1.])
 
-        self.check_epsilons('hllc2-mc_seq:T2DRES', 'f2d_flume_hllc2-mc.slf', eps=[1e-8])
-        self.check_epsilons('hllc2-mc_par:T2DRES', 'f2d_flume_hllc2-mc.slf', eps=[1e-1])
-        self.check_epsilons('hllc2-mc_seq:T2DRES', 'hllc2-mc_par:T2DRES', eps=[1e-1])
+        self.check_epsilons('hllc2-mc_seq:T2DRES', 'f2d_flume_hllc2-mc.slf', eps=[1.])
+        self.check_epsilons('hllc2-mc_par:T2DRES', 'f2d_flume_hllc2-mc.slf', eps=[1.])
+        self.check_epsilons('hllc2-mc_seq:T2DRES', 'hllc2-mc_par:T2DRES', eps=[1.])
 
 
     def _post(self):
