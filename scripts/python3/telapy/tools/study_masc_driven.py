@@ -1024,9 +1024,11 @@ class MascaretStudy():
         try:
             titer = range(x_val.size_bc)
             if tstart is not None and (x_val.typecode == 1 or x_val.typecode == 2):
-                titer = [t for t in titer if x_val.taxis[t] >= tstart]
+                titer = [t for t in titer if x_val.taxis[t] >= tstart or
+                         (x_val.taxis[t] < tstart and x_val.taxis[min(t+1, x_val.size_bc)] > tstart)]
             if tend is not None and (x_val.typecode == 1 or x_val.typecode == 2):
-                titer = [t for t in titer if x_val.taxis[t] <= tend]
+                titer = [t for t in titer if x_val.taxis[t] <= tend or
+                         (x_val.taxis[t] > tend and  x_val.taxis[max(t-1,0)] < tend)]
             # Imposed values perturbations take priority
             if 'value' in b_c:
                 b_c['value'] = np.atleast_1d(b_c['value'])
@@ -1050,8 +1052,7 @@ class MascaretStudy():
             if 'shift_chronicle' in b_c:
                 if x_val.typecode == 1 or x_val.typecode == 2:
                     x_shift = copy.deepcopy(x_val.value)
-                    for t in range(x_val.size_bc):
-#AP                    for t in titer:
+                    for t in titer:
                         t_shift = x_val.taxis[t] + b_c['shift_chronicle']
                         if b_c['shift_chronicle'] < 0.:
                             if t_shift < 0:
