@@ -357,6 +357,13 @@ def generate_doxygen(doxydoc, verbose):
                          doxydoc)
     doxy_file = path.join(doxy_dir, 'Doxyfile')
 
+    if doxydoc == "doxypydocs":
+        try:
+            import doxypypy
+        except ImportError:
+            raise TelemacException("doxypypy is mandatory to compile doxygen "
+                                   "for Telemac scripts")
+
     compile_doxygen(doxy_file, verbose)
 
 def main():

@@ -1591,24 +1591,25 @@ class MascaretStudy():
                 np.savetxt(lig,
                            np.asarray(self.xcoord[nbfmt:]).reshape(1, nbmod),
                            fmt=(nbmod * '%13.2f'))
+            global_elevation, global_discharge = self.masc.get_hydro()
             #  Z
             np.savetxt(lig,
-                       np.asarray(self.global_elevation[0:nbfmt]).reshape(
+                       np.asarray(global_elevation[0:nbfmt]).reshape(
                             nblin, nbcol),
                        fmt=(nbcol * '%13.3f'), header='Z', comments=' ')
             if nbmod != 0:
                 np.savetxt(lig,
-                           np.asarray(self.global_elevation[nbfmt:]).
+                           np.asarray(global_elevation[nbfmt:]).
                            reshape(1, nbmod),
                            fmt=(nbmod * '%13.3f'))
             # Q
             np.savetxt(lig,
-                       np.asarray(self.global_discharge[0:nbfmt]).
+                       np.asarray(global_discharge[0:nbfmt]).
                        reshape(nblin, nbcol),
                        fmt=(nbcol * '%13.3f'), header='Q', comments=' ')
             if nbmod != 0:
                 np.savetxt(lig,
-                           np.asarray(self.global_discharge[nbfmt:]).
+                           np.asarray(global_discharge[nbfmt:]).
                            reshape(1, nbmod),
                            fmt=(nbmod * '%13.3f'))
 
