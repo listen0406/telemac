@@ -35,8 +35,8 @@ class StudyException(TelemacException):
         @param message (String) The error message
         """
         string = "\n{} Study of {}:\n".format(
-                study.code_name,
-                study.steering_file)
+            study.code_name,
+            study.steering_file)
         super().__init__(string+message)
 
 
@@ -56,7 +56,7 @@ class Study():
         """
         if not path.exists(steering_file):
             raise TelemacException(
-              "Could not find your steering file :\n{}".format(steering_file))
+                "Could not find your steering file :\n{}".format(steering_file))
         self.steering_file = steering_file
         self.case_dir = path.dirname(path.realpath(self.steering_file))
         self.working_dir = ''
@@ -115,10 +115,8 @@ class Study():
 
         for code in cpl_codes:
             # ~~~~ Extract the CAS File name ~~~~~~~~~~~~~~~~~~~~~~~
-            cas_name_cpl = self.cas.get(
-                      code.upper()+' STEERING FILE')
-            cas_name_cpl = path.join(self.case_dir,
-                                     cas_name_cpl)
+            cas_name_cpl = self.cas.get(code.upper()+' STEERING FILE')
+            cas_name_cpl = path.join(self.case_dir, cas_name_cpl)
 
             if not path.isfile(cas_name_cpl):
                 raise StudyException(self,
@@ -137,8 +135,8 @@ class Study():
         self.bin_path = path.join(self.cfg['root'], 'builds',
                                   self.cfgname, 'bin')
         self.obj_path = self.cfg['MODULES'][self.code_name]['path'].replace(
-               path.join(self.cfg['root'], 'sources'),
-               path.join(self.cfg['root'], 'builds', self.cfgname, 'obj'))
+            path.join(self.cfg['root'], 'sources'),
+            path.join(self.cfg['root'], 'builds', self.cfgname, 'obj'))
         self.lib_path = path.join(self.cfg['root'], 'builds',
                                   self.cfgname, 'lib')
 
@@ -454,6 +452,10 @@ class Study():
         hpccmd = get_hpc_cmd(self.cfg['HPC']).replace('<root>',
                                                       self.cfg['root'])
         hpccmd = hpccmd.replace('<wdir>', self.working_dir)
+        if 'id_log' in options:
+            hpccmd = hpccmd.replace('<id_log>', options.id_log)
+        else:
+            hpccmd = hpccmd.replace('<id_log>', 'id.log')
         # ~~> HPC dependency between jobs
         hpcjob = get_hpc_depend(self.cfg['HPC'])
         if hpcjob != '' and job_id != '':
@@ -528,6 +530,10 @@ class Study():
         hpccmd = get_hpc_cmd(self.cfg['HPC']).replace('<root>',
                                                       self.cfg['root'])
         hpccmd = hpccmd.replace('<wdir>', self.working_dir)
+        if 'id_log' in options:
+            hpccmd = hpccmd.replace('<id_log>', options.id_log)
+        else:
+            hpccmd = hpccmd.replace('<id_log>', 'id.log')
 
         # ~~> HPC dependency between jobs
         hpcjob = get_hpc_depend(self.cfg['HPC'])
@@ -645,15 +651,15 @@ class Study():
         cas = self.cas
         g_geo, g_fmt_geo, g_bnd = get_glogeo(cas)
         run_recollection(
-                execmd, cas, g_geo, g_fmt_geo, g_bnd,
-                self.ncsize)
+            execmd, cas, g_geo, g_fmt_geo, g_bnd,
+            self.ncsize)
 
         # Running it for coupled steering files
         for cas_cpl in self.cpl_cases.values():
             g_geo, g_fmt_geo, g_bnd = get_glogeo(cas_cpl)
             run_recollection(
-                    execmd, cas_cpl, g_geo, g_fmt_geo, g_bnd,
-                    self.ncsize)
+                execmd, cas_cpl, g_geo, g_fmt_geo, g_bnd,
+                self.ncsize)
 
     def gather(self, sortie_file, nozip):
         """
