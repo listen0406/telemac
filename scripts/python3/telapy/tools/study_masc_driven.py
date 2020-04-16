@@ -956,7 +956,7 @@ class MascaretStudy():
         :rtype: int, list(str), list(int)
         """
         if self.asacopy:
-            self.bc = self.storage['boundary_conditions']['bc']
+            self.bc = copy.deepcopy(self.storage['boundary_conditions']['bc'])
         else:
             number, _, _ = self.masc.get_var_size('Model.Graph.Name')
             # Create a boundary condition dictionary
