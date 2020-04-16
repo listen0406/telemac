@@ -8,7 +8,7 @@
 # ~~> dependencies towards standard python
 import sys
 import time
-from os import path, walk, chdir, remove, environ, sep, listdir
+from os import path, walk, chdir, remove, sep, listdir, getcwd
 from argparse import ArgumentParser
 from shutil import rmtree
 # ~~> dependencies towards other pytel/modules
@@ -210,8 +210,7 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
         return
 
     # Making sure that the file is not there before first run
-    jobid_file = path.join(environ['HOME'],
-                           "valid_run_{}.log".format(CFGS.cfgname))
+    jobid_file = options.id_log
     if path.exists(jobid_file):
         remove(jobid_file)
 
@@ -590,6 +589,9 @@ a certain rank, and a certain tag'''))
            --vnv-run to submit all the jobs to the scheduler.
          Then we will wait for them to be finished.
          Then we run the second validation with --vnv-check and --vnv-post.""")
+    parser.add_argument(
+        "--id-log", dest="id_log", default=None,
+        help="File containing id of submitted jobs (--vnv-mode=slurm)")
     parser.add_argument( \
         "--vnv-pre", action="store_true", dest="vnv_pre", default=False,
         help="Only do pre-treatment")
@@ -644,6 +646,9 @@ a certain rank, and a certain tag'''))
 
     parser.add_argument("args", metavar='Python file(s)', nargs='*')
     options = parser.parse_args()
+
+    if options.id_log is None:
+        options.id_log = path.join(getcwd(), 'id.log')
 
     # Conversion of options.tags (replacing all by list) and checking that the
     # value is valid

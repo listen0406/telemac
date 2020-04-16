@@ -53,6 +53,8 @@
       DOUBLE PRECISION X1_2D,Y1_2D,X2_2D,Y2_2D,X3_2D,Y3_2D
       DOUBLE PRECISION DETM
 
+      INTEGER ID
+
       SAVE MASS_T_0
 !
 !-----------------------------------------------------------------------
@@ -78,59 +80,39 @@
         WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
       ENDIF
 
-      IF(NCSIZE.GT.1) THEN
-        IF(IPID.EQ.0) THEN
-          IF(LT.EQ.1) THEN
-            OPEN(UNIT=1846986,FILE='../tracer.txt')
-            WRITE(1846986,*) 'MASS'
-            MASS_T_0 = MASSE%R(6) ! NOT MASINI%R(6)=0...
-            WRITE(1846986,1003) 'TIME',INT(0),'  CREATED ',
-     &            DT*FLUCUM%R(6),' S = ',MASS_T_0,' M3'
-            CLOSE(1846986)
-          ELSEIF(MOD(LT,GRAPRD).EQ.0) THEN
-            OPEN(UNIT=1846986,FILE='../tracer.txt',
-     &           POSITION='append')
-            WRITE(1846986,1003) 'TIME',INT(AT),'  CREATED ',
-     &            DT*FLUCUM%R(6),' S = ',MASSE%R(6),' M3'
-            CLOSE(1846986)
-          ENDIF
-          IF(LT.EQ.NIT) THEN
-            OPEN(UNIT=1846986,FILE='../tracer.txt',
-     &           POSITION='append')
-            PERDUE_T = MASS_T_0-MASSE%R(6)-DT*FLUCUM%R(6)
-            WRITE(1846986,*) "MASS LOST = ", PERDUE_T
-            !RELATI_T = PERDUE_T/(MASS_T_0)
-            !WRITE(1846986,*) "RELATIVE ERROR = ", RELATI_T
-          ENDIF
-        ENDIF
-      ELSE
+      IF(IPID.EQ.0) THEN
         IF(LT.EQ.1) THEN
-          OPEN(UNIT=1846986,FILE='../tracer.txt')
-          WRITE(1846986,*) "MASS"
+          CALL GET_FREE_ID(ID)
+          OPEN(UNIT=ID,FILE='../tracer.txt')
+          WRITE(ID,*) 'MASS'
           MASS_T_0 = MASSE%R(6) ! NOT MASINI%R(6)=0...
-          WRITE(1846986,1003) 'TIME',INT(0),'  CREATED ',
+          WRITE(ID,1003) 'TIME',INT(0),'  CREATED ',
      &          DT*FLUCUM%R(6),' S = ',MASS_T_0,' M3'
-          CLOSE(1846986)
+          CLOSE(ID)
         ELSEIF(MOD(LT,GRAPRD).EQ.0) THEN
-          OPEN(UNIT=1846986,FILE='../tracer.txt',
+          CALL GET_FREE_ID(ID)
+          OPEN(UNIT=ID,FILE='../tracer.txt',
      &         POSITION='append')
-          WRITE(1846986,1003) 'TIME',INT(AT),'  CREATED ',
+          WRITE(ID,1003) 'TIME',INT(AT),'  CREATED ',
      &          DT*FLUCUM%R(6),' S = ',MASSE%R(6),' M3'
-          CLOSE(1846986)
+          CLOSE(ID)
         ENDIF
         IF(LT.EQ.NIT) THEN
-          OPEN(UNIT=1846986,FILE='../tracer.txt',
+          CALL GET_FREE_ID(ID)
+          OPEN(UNIT=ID,FILE='../tracer.txt',
      &         POSITION='append')
           PERDUE_T = MASS_T_0-MASSE%R(6)-DT*FLUCUM%R(6)
-          WRITE(1846986,*) "MASS LOST = ", PERDUE_T
+          WRITE(ID,*) "MASS LOST = ", PERDUE_T
           !RELATI_T = PERDUE_T/(MASS_T_0)
           !WRITE(1846986,*) "RELATIVE ERROR = ", RELATI_T
+          CLOSE(ID)
         ENDIF
       ENDIF
 
       IF(LT.EQ.NIT) THEN
 !     MASS FILE
-        OPEN(UNIT=561456,FILE="../mass.txt")
+        CALL GET_FREE_ID(ID)
+        OPEN(UNIT=ID,FILE="../mass.txt")
         !MASS MATRIX CALCULATION
         DO I=1,MESH2D%NPOIN
           MESH2D%M%D%R(I)=0.D0
@@ -153,9 +135,9 @@
           MESH2D%M%D%R(I3)=MESH2D%M%D%R(I3)+DETM
         ENDDO
         DO I=1,MESH2D%NPOIN
-          WRITE(561456,*) MESH2D%M%D%R(I)
+          WRITE(ID,*) MESH2D%M%D%R(I)
         ENDDO
-        CLOSE(561456)
+        CLOSE(ID)
       ENDIF
 !
  1003 FORMAT((A,I7,A,E25.17,A,E25.17,A))
