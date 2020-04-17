@@ -356,6 +356,7 @@ class MascaretStudy():
             friction_coefficients = self.settings['friction_coefficients']
             for k_s in friction_coefficients:
                 if k_s['type'] == 'zone':
+                    k_s['inc'] = False
                     self.set_zone_friction_minor(k_s)
                 else:
                     self.set_friction_minor(k_s)
@@ -364,6 +365,7 @@ class MascaretStudy():
                 self.settings['friction_coefficients_major']
             for k_s in friction_coefficients_major:
                 if k_s['type'] == 'zone':
+                    k_s['inc'] = False
                     self.set_zone_friction_major(k_s)
                 else:
                     self.set_friction_major(k_s)
@@ -672,7 +674,8 @@ class MascaretStudy():
                     if friction_coefficient['type'] == 'zone':
                         index = friction_coefficient['index']
                         self.set_zone_friction_minor({'index': index,
-                                                      'value': value})
+                                                      'value': value,
+                                                      'inc': False})
                     else:
                         index = friction_coefficient['index']
                         self.set_friction_minor({'index': index,
@@ -684,7 +687,8 @@ class MascaretStudy():
                     if friction_coefficient_major['type'] == 'zone':
                         index = friction_coefficient_major['index']
                         self.set_zone_friction_major({'index': index,
-                                                      'value': value})
+                                                      'value': value,
+                                                      'inc': False})
                     else:
                         index = friction_coefficient_major['index']
                         self.set_friction_major({'index': index,
@@ -1158,8 +1162,9 @@ class MascaretStudy():
         :param dict ks: Friction coefficient at zone ``{'index','value'}``
         """
         zone_index, zone_value = ks['index'], ks['value']
+        zone_mult = 1. if ks['inc'] else 0.
         minmaj = 1
-        self.masc.set_friccoef(zone_index, minmaj, const = zone_value)
+        self.masc.set_friccoef(zone_index, minmaj, mult = zone_mult, const = zone_value)
 
     def set_zone_friction_major(self, ks):
         """Change major friction coefficient at zone.
@@ -1171,8 +1176,9 @@ class MascaretStudy():
         :param dict ks: Friction coefficient at zone ``{'index','value'}``
         """
         zone_index, zone_value = ks['index'], ks['value']
+        zone_mult = 1. if ks['inc'] else 0.
         minmaj = 2
-        self.masc.set_friccoef(zone_index, minmaj, const = zone_value)
+        self.masc.set_friccoef(zone_index, minmaj, mult = zone_mult, const = zone_value)
 
     def get_friction_minor(self, index=None):
         """

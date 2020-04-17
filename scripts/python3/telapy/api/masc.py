@@ -519,6 +519,9 @@ class Mascaret():
         @param const  (float) Const coedd in Ks = Mult * Ks + Const
         """
         id_masc_c = (ctypes.c_int * 1)(self.id_masc)
+        nb_zones, _, _ = self.get_var_size('Model.FrictionZone.FirstNode')
+        if not 0 <= zone < nb_zones:
+                raise TelemacException("zone={} is not within [0,{}]".format(zone, nb_zones))
         zone = zone + 1 # shift to fortran numbering
         zone_c = ctypes.c_int(zone)
         minmaj_c = ctypes.c_int(minmaj)
