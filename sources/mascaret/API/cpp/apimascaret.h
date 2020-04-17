@@ -361,6 +361,14 @@
    //      index3      : valeur du 3e indice
    //      valeur      : nouvelle valeur de la variable pour les indexes specifies
 
+   EXTC int C_SET_FROT_ZONE(int *Identifiant, int *Zone, int *MinMaj, double *Mult, double *Const);
+   // Arguments en entree :
+   //       Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //       Zone        : Identifiant de la Zone Ks
+   //       MinMaj      : Selecteur lit mineur (1) ou lit majeur (2)
+   //       Mult        : Coefficient multiplicatif de Ks = Mult * Ks + Const
+   //       Const       : Coefficient additif de Ks = Mult * Ks + Const
+
 /*************************************************************************************************************************************
  *
  *  Une fonction utilitaire

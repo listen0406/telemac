@@ -66,6 +66,7 @@
    void set_int_mascaret_(int *, int *, char *, int *, int *, int *, int *);
    void set_bool_mascaret_(int *, int *, char *, int *, int *, int *, int *);
    void set_string_mascaret_(int *, int *, char *, int *, int *, int *, char *);
+   void set_frot_zone_(int *, int *, int*, int*, double *, double *);
    void version_mascaret_(int *, int *, int *);
    void import_xml_(int *, int *, char *, int *);
    void export_xml_(int *, int *, char *, int *, int *);
@@ -812,6 +813,23 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
 
      return erreurFortran;
   }
+
+   // Modification de la valeur de Ks sur une zone par Ks = Mult * Ks + Add
+   // Arguments en entree :
+   //       Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+   //       Zone        : Identifiant de la Zone Ks
+   //       MinMaj      : Selecteur lit mineur (1) ou lit majeur (2)
+   //       Mult        : Coefficient multiplicatif de Ks = Mult * Ks + Add
+   //       Add         : Coefficient additif de Ks = Mult * Ks + Add
+  int C_SET_FROT_ZONE(int *Identifiant, int *Zone, int *MinMaj, double *Mult, double *Const)
+  {
+     int erreurFortran;
+
+     set_frot_zone_(&erreurFortran, Identifiant, Zone, MinMaj, Mult, Const);
+
+     return erreurFortran;
+  }
+
 
 /*************************************************************************************************************************************
  *

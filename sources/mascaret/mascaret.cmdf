@@ -707,6 +707,7 @@ files:
   API|f90|duplicate_etat.f90
   API|f90|save_etat_mascaret.f90
   API|f90|set_etat_mascaret.f90
+  API|f90|set_frot_zone.f90
   API|f90|set_taille_var_mascaret.f90
   API|f90|set_valeur_mascaret.f90
   API|f90|version_mascaret.f90

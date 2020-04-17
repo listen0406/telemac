@@ -508,6 +508,28 @@ class Mascaret():
             ctypes.byref(k_c), ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
+    def set_friccoef(self, zone, minmaj, mult=0, const=0):
+        """Set or increment the Friction Ceofficient on a whole zone
+
+        Mascaret Api :meth:`C_SET_FROT_ZONE`
+
+        @param zone   (int) zone index
+        @param minmaj (int) selector for MainChannel (1) or FloodPlain (2)
+        @param mult   (float) Mult coeff in Ks = Mult * Ks + Const
+        @param const  (float) Const coedd in Ks = Mult * Ks + Const
+        """
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
+        zone = zone + 1 # shift to fortran numbering
+        zone_c = ctypes.c_int(zone)
+        minmaj_c = ctypes.c_int(minmaj)
+        mult_c = ctypes.c_double(mult)
+        const_c = ctypes.c_double(const)
+        self.logger.debug('Setting Fric Coef on zone{}...'.format(zone))
+        self.error = self.libmascaret.C_SET_FROT_ZONE(
+            id_masc_c, ctypes.byref(zone_c), ctypes.byref(minmaj_c),
+            ctypes.byref(mult_c), ctypes.byref(const_c))
+        self.logger.debug('Values: mult={} const={}.'.format(mult_c.value, const_c.value))
+
     def get_type_var(self, var_name):
         """Get the type of a Mascaret variable
 
