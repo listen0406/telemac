@@ -36,6 +36,8 @@ def main(recompile=True):
                       stdout=0,
                       comm=comm, recompile=recompile)
 
+    # Testing construction of variable list
+    _ = study.variables
     study.set_case()
     # Initalization
 

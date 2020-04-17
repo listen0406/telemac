@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: WAC_INFO_LEN=200
         !> The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_WAC=15
+        INTEGER, PARAMETER :: NB_VAR_WAC=16
         !> List of variable names
         CHARACTER(LEN=WAC_VAR_LEN),ALLOCATABLE :: VNAME_WAC(:)
         !> List of variable info
@@ -561,12 +561,6 @@
           NDIM = 0
           GETPOS = RUN_SET_CONFIG_POS
           SETPOS = RUN_SET_CONFIG_POS
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NUMLIQ') THEN
-          VARTYPE = 'INTEGER'
-          READONLY = .FALSE.
-          NDIM = 1
-          GETPOS = RUN_ALLOCATION_POS
-          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VARTYPE = 'INTEGER'
           READONLY = .TRUE.
@@ -606,12 +600,6 @@
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
-          VARTYPE = 'STRING'
-          READONLY = .FALSE.
-          NDIM = 1
-          GETPOS = RUN_ALLOCATION_POS
-          SETPOS = RUN_ALLOCATION_POS
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.METEOFILE') THEN
           VARTYPE = 'STRING'
           READONLY = .FALSE.
           NDIM = 1
@@ -755,7 +743,13 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.Y'
           VINFO_WAC(I) = 'Y COORDINATES FOR EACH POINT OF THE MESH'
-          ! <get_var_list>
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.BOTTOM'
+          VINFO_WAC(I) = 'BOTTOM'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.EQUATION'
+          VINFO_WAC(I) = 'NAME OF THE EQUATION USED IN THE CODE'
+          ! <set_var_list>
           IF(I.NE.NB_VAR_WAC) THEN
             IERR = INCREASE_NB_VAR_WAC_ERROR
             RETURN

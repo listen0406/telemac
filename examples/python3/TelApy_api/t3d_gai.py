@@ -34,6 +34,8 @@ def main(recompile=True):
     # Creation of the instance Telemac3d
     study = Telemac3d('t3d_4NCObs.cas', user_fortran='user_fortran',
                       comm=comm, stdout=0)
+    # Testing construction of variable list
+    _ = study.variables
     study.set_case()
     # Initalization
     study.init_state_default()

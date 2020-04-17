@@ -34,8 +34,10 @@ def main(recompile=True):
     # Creation of the instance Telemac3d
     study = Telemac2d('t2d_gouttedo.cas', user_fortran='user_fortran',
                       comm=comm, stdout=0, recompile=recompile)
+    # Testing construction of variable list
+    _ = study.variables
+
     study.set_case()
-    study.list_variables()
     res_name = study.get('MODEL.RESULTFILE')
     study.set('MODEL.RESULTFILE', 'test_api.slf')
     res_name2 = study.get('MODEL.RESULTFILE')

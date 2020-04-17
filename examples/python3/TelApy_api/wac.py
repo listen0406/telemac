@@ -34,6 +34,8 @@ def main(recompile=True):
 
     study = Tomawac('tom_friction.cas',
                     comm=comm, stdout=0, recompile=recompile)
+    # Testing construction of variable list
+    _ = study.variables
     study.set_case()
     # Initalization
     study.init_state_default()
