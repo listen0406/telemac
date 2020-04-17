@@ -14,6 +14,7 @@ from telapy.api.hermes import HermesFile
 from data_manip.extraction.linspace import \
         linspace_poly, curvilinear_abscissa
 
+SPE_NAME = re.compile(r'F(?P<spe>.[0-9]{1,4})[ ]?PT2D(?P<point>[0-9]{6})')
 
 class TelemacFile(HermesFile):
     """
@@ -1034,9 +1035,8 @@ class TelemacFile(HermesFile):
 
         is_spectrum = self.ndp3 == 4
         #
-        regex = re.compile(r'F.[0-9]{1,4} PT2D[0-9]{6}')
         is_spectrum = is_spectrum and \
-            all([regex.match(var) is not None for var in self.varnames])
+            all([SPE_NAME.match(var) is not None for var in self.varnames])
 
         return is_spectrum
 
@@ -1092,7 +1092,8 @@ class TelemacFile(HermesFile):
 
         points = []
         for var in self.varnames:
-            number = var.split()[-1][5:].lstrip('0')
+            proc = SPE_NAME.match(var)
+            number = proc.group('point').lstrip('0')
             points.append(int(number))
 
         return points
