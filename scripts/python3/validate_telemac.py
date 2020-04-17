@@ -306,7 +306,7 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
         tmp = py_file.split(sep)
         # Mascaret does not have a temporary folder
         # So not splitting at the same index
-        if 'mascaret' in tmp:
+        if 'mascaret' in tmp or 'courlis' in tmp:
             abs_py_file = sep.join(tmp[:-1])+".py"
             action = tmp[-1]
         else:

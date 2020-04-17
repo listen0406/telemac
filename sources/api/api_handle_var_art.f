@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: ART_INFO_LEN=200
         !> The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_ART=18
+        INTEGER, PARAMETER :: NB_VAR_ART=20
         !> List of variable names
         CHARACTER(LEN=ART_VAR_LEN),ALLOCATABLE :: VNAME_ART(:)
         !> List of variable info
@@ -604,12 +604,6 @@
           NDIM = 1
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NUMLIQ') THEN
-          VARTYPE = 'INTEGER'
-          READONLY = .FALSE.
-          NDIM = 1
-          GETPOS = RUN_ALLOCATION_POS
-          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIUBOR') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
@@ -661,12 +655,6 @@
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
-          VARTYPE = 'STRING'
-          READONLY = .FALSE.
-          NDIM = 1
-          GETPOS = RUN_ALLOCATION_POS
-          SETPOS = RUN_ALLOCATION_POS
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.METEOFILE') THEN
           VARTYPE = 'STRING'
           READONLY = .FALSE.
           NDIM = 1
@@ -819,7 +807,16 @@
           I = I + 1
           VNAME_ART(I) = 'MODEL.Y'
           VINFO_ART(I) = 'Y COORDINATES FOR EACH POINT OF THE MESH'
-          ! <get_var_list>
+          I = I + 1
+          VNAME_ART(I) = 'MODEL.EQUATION'
+          VINFO_ART(I) = 'NAME OF THE EQUATION USED'
+          I = I + 1
+          VNAME_ART(I) = 'MODEL.KP1BOR'
+          VINFO_ART(I) = 'ARRAY OF NEIGHBOORS FOR EACH ELEMENT'
+          I = I + 1
+          VNAME_ART(I) = 'MODEL.WAVEPHASE'
+          VINFO_ART(I) = 'PHASE OF THE WAVE'
+          ! <set_var_list>
           IF(I.NE.NB_VAR_ART) THEN
             IERR = INCREASE_NB_VAR_ART_ERROR
             RETURN
