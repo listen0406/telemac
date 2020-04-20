@@ -48,14 +48,14 @@ class Mascaret():
 
         @return (str) Error message
         """
-        err_mess_c = ctypes.POINTER(ctypes.c_char_p)()
+        err_mess_c = (ctypes.c_char_p * 1)((" " * 256).encode('utf8'))
         id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         error = \
             self.libmascaret.C_GET_ERREUR_MASCARET(id_masc_c,
                                                    ctypes.byref(err_mess_c))
         if error != 0:
             return 'Error could not be retrieved from MASCARET...'
-        return ctypes.string_at(err_mess_c)
+        return err_mess_c[0]
 
     def load_mascaret(self, libmascaret):
         """Load Mascaret library

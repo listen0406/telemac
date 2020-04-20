@@ -176,21 +176,16 @@
    // .................................................................................................................................
    int C_GET_ERREUR_MASCARET(int *Identifiant, char **Message)
    {
-      char messageFortran[256];
-      char *chaineC;
-      int erreurFortran, taille;
+     char messageFortran[256];
+     int erreurFortran, taille;
 
-      get_erreur_mascaret_(&erreurFortran, Identifiant, messageFortran);
+     get_erreur_mascaret_(&erreurFortran, Identifiant, messageFortran);
 
-      chaineC = (char*)malloc( 256 * sizeof( char ) );
-      memcpy(chaineC, messageFortran, 256 * sizeof(char));
-      taille = 256;
-      while(chaineC[taille-1] == ' ') chaineC[--taille] = 0;
+     memcpy(Message[0], messageFortran, 256 * sizeof(char));
+     taille = 256;
+     while(Message[0][taille-1] == ' ') Message[0][--taille] = 0;
 
-      *Message = chaineC;
-
-
-      return erreurFortran;
+     return erreurFortran;
    }
 
 
