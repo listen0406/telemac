@@ -37,14 +37,15 @@ LIST_LIBS = ['api', \
     'artemis', \
     'khione', \
     'waqtel', \
-    'mascaret', \
     'utils|gretel', \
     'utils|partel', \
     'utils|bief', \
     'utils|parallel', \
     'utils|hermes', \
     'utils|damocles', \
-    'utils|special']
+    'utils|special', \
+    'mascaret', \
+            ]
 
 
 
@@ -109,7 +110,7 @@ def create_obj_files(oname, oprog, odict, mes, tasks, bypass, homeres, verbose):
 
     @param oname (string) Name of the file to compile
     @param oprog (string) Name of the main program
-    @param odcit (dict) Information on file (path, type, libname)
+    @param odict (dict) Information on file (path, type, libname)
     @param mes (Messages) Structure for execution
     @param tasks (list) Pool of process to run
     @param bypass (boolean) If True bypass errors
@@ -230,13 +231,28 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
     create_directories(lib_dir)
 
     # ~~ Lists all dependent libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    lib_files = ''
-    for lib in homeres[lprog]['deps'][:homeres[lprog]['deps'].index(lname)]:
-        l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-            lib+'4'+mprog+cfg['SYSTEM']['sfx_lib'])
-        if not path.exists(l):
-            raise TelemacException('\nLibrary missing:\n        '+l)
-        lib_files = l + ' ' + lib_files
+    # Dynamic linking
+    if 'dyn' in cfg['options']:
+        #Path containing all the libraries
+        lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
+        lib_ext = cfg['SYSTEM']['sfx_lib']
+
+        lib_files = ' -L'+lib_dir+' '
+        for lib in homeres[lprog]['deps'][:homeres[lprog]['deps'].index(lname)]:
+            l = lib+'4'+mprog
+            if not path.exists(path.join(lib_dir, 'lib'+l+lib_ext)):
+                raise TelemacException('\nLibrary missing:\n        '+l)
+            lib_files += '-l' + l + ' '
+
+    #Static linking
+    else:
+        lib_files = ''
+        for lib in homeres[lprog]['deps'][:homeres[lprog]['deps'].index(lname)]:
+            l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
+                'lib'+lib+'4'+mprog+cfg['SYSTEM']['sfx_lib'])
+            if not path.exists(l):
+                raise TelemacException('\nLibrary missing:\n        '+l)
+            lib_files = l + ' ' + lib_files
 
     # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'libs' in cfg['MODULES'][lmdul]:
@@ -246,10 +262,10 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
     # - /!\ hopefuly, the directory exists
     if lmdul == lib_name:
         lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-            mprog + cfg['SYSTEM']['sfx_lib'])
+            'lib'+mprog + cfg['SYSTEM']['sfx_lib'])
     else:
         lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-            lib_name+'4'+mprog + cfg['SYSTEM']['sfx_lib'])
+            'lib'+lib_name+'4'+mprog + cfg['SYSTEM']['sfx_lib'])
 
     # ~~ Lists all objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     obj_files = ''
@@ -344,12 +360,28 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
     # ~~ Lists all system libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     lib_files = ''
     # /!\ [1:] to create the exe from local objs.
-    for lib in homeres[ename]['deps'][:len(homeres[ename]['deps'])-1]:
-        l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-            lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
-        if not path.exists(l):
-            raise TelemacException('\nLibrary missing:\n        '+l)
-        lib_files = l + ' ' + lib_files
+    if 'dyn' in cfg['options']:
+        #Path containing all the libraries
+        lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
+        lib_ext = cfg['SYSTEM']['sfx_lib']
+
+        lib_files = ' -L'+lib_dir+' '
+        for lib in homeres[ename]['deps'][:-1]:
+            l = lib+'4'+eprog
+            if not path.exists(path.join(lib_dir, 'lib'+l+lib_ext)):
+                raise TelemacException('\nLibrary missing:\n        '+l)
+            lib_files += '-l' + l + ' '
+
+    #Static linking
+    else:
+        lib_files = ''
+        for lib in homeres[ename]['deps'][:-1]:
+            l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
+                'lib'+lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
+            if not path.exists(l):
+                raise TelemacException('\nLibrary missing:\n        '+l)
+            lib_files = l + ' ' + lib_files
+
     for lib in cfg['ADDONES']:
         for fli in cfg['ADDONES'][lib]:
             ones = lib+'.'+path.splitext(fli)[0]
@@ -373,10 +405,10 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
     lib = homeres[ename]['deps'][len(homeres[ename]['deps'])-1]
     if lib == emdul:
         lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-            eprog+cfg['SYSTEM']['sfx_lib'])
+            'lib'+eprog+cfg['SYSTEM']['sfx_lib'])
     else:
         lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-            lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
+            'lib'+lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
     if not path.exists(lib_file):
         raise TelemacException('\nLibrary missing:\n        '+lib_file)
 
@@ -640,9 +672,6 @@ def get_api_incs_flags():
     """
     Retuns the string for incs_flags for api
 
-    @param cfgs Configuration structure
-    @param cfgname Name of the configuration
-
     @returns the string
     """
     cfgname = CFGS.cfgname
@@ -660,8 +689,6 @@ def get_api_ld_flags(static):
     """
     Retuns the string for ld_flags for api
 
-    @param cfgs Configuration structure
-    @param cfgname Name of the configuration
     @param static If true libraries are considered static
 
     @returns the string
@@ -669,11 +696,13 @@ def get_api_ld_flags(static):
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
     api_dir = path.join(cfg['root'], 'builds', cfgname, 'wrap_api')
+    lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
+    lib_api_dir = path.join(api_dir, 'lib')
 
     ld_flags = ''
     # Adding library path
     if not static:
-        ld_flags += ' -L'+api_dir+sep+'lib '
+        ld_flags += ' -L'+lib_api_dir + ' '
     else:
         ld_flags += ' '
 
@@ -681,11 +710,17 @@ def get_api_ld_flags(static):
     # Adding list of libraries
     for lib_name in LIST_LIBS:
         if lib_name == 'mascaret':
-            if not path.exists(path.join(api_dir, 'libmascaret'+lib_ext)):
+            if not path.exists(path.join(lib_dir, 'libmascaret'+lib_ext)):
                 continue
-        lib = lib_name.split('|')[-1]
+
+        if lib_name in ['mascaret', 'api']:
+            # Not adding 4api
+            lib = lib_name.split('|')[-1]
+        else:
+            lib = lib_name.split('|')[-1]+'4api'
+
         if static:
-            ld_flags += api_dir+sep+'lib'+sep+'lib'+lib+lib_ext+" "
+            ld_flags += lib_dir+sep+'lib'+lib+lib_ext+" "
         else:
             ld_flags += "-l"+lib+" "
 
@@ -699,9 +734,7 @@ def compile_princi_lib(princi_file, incs_flags, ld_flags):
     """
     Compiling user fortran as a library
 
-    @param user_fortran Name of the user_fortran
-    @param cfgname Name of the configuration
-    @param cfgs Configuration structure
+    @param princi_file (string) Path of user fortran
     @param incs_flags Include flags for compilation
     @param ld_flags Linking flags for compilation
     """
@@ -729,7 +762,8 @@ def compile_princi_lib(princi_file, incs_flags, ld_flags):
     # Building linking commands
     command = cfg['cmd_lib'] \
         .replace('<libname>', "libuser_fortran" + cfg['sfx_lib']) \
-        .replace('<objs>', ' '.join(user_fortran))
+        .replace('<objs>', ' '.join(user_fortran)) \
+        .replace('<libs>', '')
     command += ' ' + incs_flags + ' ' + ld_flags
 
     mes = Messages(size=10)
@@ -751,6 +785,10 @@ def copy_src_api(api_dir, src_list, src_dir):
     @returns String containing list of new names for f2py
     """
 
+    cfgname = CFGS.cfgname
+    cfg = CFGS.configs[cfgname]
+    lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
+
     source = ''
     for src in src_list:
         root, _ = path.splitext(src)
@@ -761,14 +799,26 @@ def copy_src_api(api_dir, src_list, src_dir):
         # Building list of sources
         source += path.join(api_dir, 'src', root+'.f90') + ' '
 
+    # Copying libraries
+    dyn_ext = cfg['sfx_lib']
+    for lib in LIST_LIBS:
+        lib_name = lib.split('|')[-1]
+        lib_name_tel = 'lib'+lib_name+'4api'+dyn_ext
+        # Mascaret is not named the same
+        if lib == 'mascaret':
+            lib_name_tel = 'lib'+lib_name+dyn_ext
+            if not path.exists(path.join(lib_dir, lib_name_tel)):
+                continue
+        if lib == 'api':
+            lib_name_tel = 'libapi'+dyn_ext
+        mycopy(path.join(lib_dir, lib_name_tel), \
+            path.join(api_dir, 'lib', lib_name_tel))
+
     return source
 
 def generate_api():
     """
     Builds the structure for an Python API
-
-    @param cfgs List of configurations info
-    @param cfgname Name of the configuration for which we compile the API
 
     @returns source list for api and for hermes
     """
@@ -776,27 +826,12 @@ def generate_api():
     cfg = CFGS.configs[cfgname]
 
     api_dir = path.join(cfg['root'], 'builds', cfgname, 'wrap_api')
-    lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
     obj_dir = path.join(cfg['root'], 'builds', cfgname, 'obj')
     if not path.exists(api_dir):
         mkdir(api_dir)
         mkdir(api_dir+sep+'lib')
         mkdir(api_dir+sep+'src')
         mkdir(api_dir+sep+'include')
-    # Copying libraries
-    dyn_ext = cfg['sfx_lib']
-    for lib in LIST_LIBS:
-        lib_name = lib.split('|')[-1]
-        lib_name_tel = lib_name+'4api'+dyn_ext
-        # Mascaret is not named the same
-        if lib == 'mascaret':
-            lib_name_tel = lib_name+dyn_ext
-            if not path.exists(path.join(lib_dir, lib_name_tel)):
-                continue
-        if lib == 'api':
-            lib_name_tel = 'api'+dyn_ext
-        mycopy(path.join(lib_dir, lib_name_tel), \
-            path.join(api_dir, 'lib', 'lib'+lib_name+dyn_ext))
 
     # Copying Modules
     for root, _, files in walk(obj_dir):
@@ -869,7 +904,8 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     @param f2py_name Name of the f2py executable (f2py by default)
     @param fcompiler Name of the fortran compiler
     @param compiler Name of the c compiler
-    @param silent If True f2py is run in silent mode and commad are not displayed
+    @param silent If True f2py is run in silent mode and commad are not
+    displayed
     @param f2py_opt Addtional options passed to f2py (option --opt)
     """
 
@@ -879,9 +915,16 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
         remove(pyf_file)
     if skip_source != '':
         skip_source = 'skip: ' + skip_source + ' :'
+    quiet = '--quiet' if silent else ''
     # First step of call to f2py
-    cmd = '{} --quiet -h {} -m _{} {} {}' \
-        .format(f2py_name, pyf_file, name, source_list, skip_source)
+    cmd = '{f2py_name} {quiet} -h {pyf_file} -m _{name} '\
+          '{source_list} {skip_source}' \
+        .format(f2py_name=f2py_name,
+                quiet=quiet,
+                pyf_file=pyf_file,
+                name=name,
+                source_list=source_list,
+                skip_source=skip_source)
     if not silent:
         print(cmd)
     try:
@@ -903,10 +946,11 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
         compile_cmd = ''
 
     # Second step of call to f2py
-    cmd = '{f2py_name} --quiet -c {pyf_file} --fcompiler={fcompiler} '\
+    cmd = '{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
           '{compile_cmd} --opt="{f2py_opt}" -I{include} {ld_flags} ' \
         .format(f2py_name=f2py_name,
                 pyf_file=pyf_file,
+                quiet=quiet,
                 fcompiler=fcompiler,
                 compile_cmd=compile_cmd,
                 include=path.join(api_dir, 'include'),
@@ -930,8 +974,7 @@ def compile_api_files(silent, static=False, hermes_only=False):
     """
     Compiling the APIs for Telemac-Mascaret
 
-    @param cfgs List of configurations info
-    @param cfgname Name of the configuration for which we compile the API
+    @param silent (boolean) If True does display commands
     @param static If true libraries are considered static
     @param hermes_only If true only the hermes api will be compiled
     """
@@ -975,18 +1018,20 @@ def compile_api_files(silent, static=False, hermes_only=False):
     compile_api_f2py('hermes', api_dir, source_hermes, '',
                      ld_flags, f2py_name, fcompiler, compiler, silent)
 
-def update_cmdf(bypass, cleanup):
+def update_cmdf(bypass, cleanup, verbose):
     """
     Update the cmdf file by doing a scan of the sources
 
     @param bypass If True Exception are bypassed
     @param cleanup If True cmdf are removed and rewritten
+    @param verbose If True will print the scanned file
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
     # ~~ Scans all source files to build a relation database ~~~~~~~~~~
     # TODO: parallelistaion of the scan_sources
-    fic, _, _, _, _, top, _, whocallswho = scan_sources(cfgname, cfg, bypass)
+    fic, _, _, _, _, top, _, whocallswho = \
+            scan_sources(cfgname, cfg, bypass, verbose)
 
     # ~~ Builds the Call Tree for each tree top ~~~~~~~~~~~~~~~~~~~~~~~
     homeres = {}
@@ -1116,8 +1161,9 @@ def compile_cmdf(ncsize, modules, verbose):
     @param ncsize (integer) Number of processor for parallel compilation
     @param modules (list) If modules is not empty compiling only
                           the modules given in the list
+    @param verbose (boolean) If True display compilation command
     """
-    # TODO: remove bypass
+    # TODO: remove bypass ?
     bypass = False
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]

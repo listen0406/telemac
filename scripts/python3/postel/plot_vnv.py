@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 # ____/ BAR PLOTS  /_______________________________________________/
 #
 
+
 def get_data(res, var_name, record,
              zslice=None, poly=None, poly_number=None, plane=0):
     """
@@ -50,10 +51,10 @@ def get_data(res, var_name, record,
         if poly_number is None:
             poly_number = res.discretize_polyline(poly)
         _, abs_curv, values_z = \
-            res.get_data_on_vertical_plane(\
+            res.get_data_on_vertical_plane(
                            namez, record, poly, poly_number)
         _, _, scalar = \
-            res.get_data_on_vertical_plane(\
+            res.get_data_on_vertical_plane(
                            var_name, record, poly, poly_number)
         mesh = triangulation_from_data(abs_curv, values_z)
         return mesh, scalar.flatten()
@@ -69,10 +70,11 @@ def get_data(res, var_name, record,
         return res.tri, scalar
 
     else:
-        raise TelemacException("Cannot extract from both horizontal and " + \
+        raise TelemacException("Cannot extract from both horizontal and " +
                                "vertical slice planes")
 
-def vnv_plotbar(\
+
+def vnv_plotbar(
          data, fig_size=None,
          fig_name='', fig_title=None,
          x_labels='', y_label='', ylim=None,
@@ -89,14 +91,18 @@ def vnv_plotbar(\
     @param data (list) list of data to plot
     @param fig_size (list) figure size
     @param fig_name (str) file name of the figure saved
+    @param fig_title (str) figure title
     @param x_labels (list) list of ticks labels on x axis
     @param y_label (str) label of y axis
+    @param ylim (list) y limits
     @param legend_labels (list) list of legends labels
+    @param bar_width (float) bar width
     @param split_bars (bool) if False, bars are overlapped
     @param y_scale (str) y scaling method (default: 'linear')
     @param annotate (bool) if True annotate values on top of bars
     @param annotate_format (str) format of annotation (default: 'e')
     @param annotate_threshold (float) threshold for annotation (default: None)
+    @param kwargs (dict) Arguments passed to plt.bar
     """
     # plot initialization
     plt.style.use('default')
@@ -119,7 +125,7 @@ def vnv_plotbar(\
         # split bars on position
         if split_bars:
             d_x = bar_width/nbar
-            if nbar%2 == 0:
+            if nbar % 2 == 0:
                 posn = pos + float(n - nbar//2)*d_x + d_x/2
             else:
                 posn = pos + float(n - nbar//2)*d_x
@@ -144,11 +150,11 @@ def vnv_plotbar(\
                     label = "{:.0f}".format(y)
                 if annotate_threshold is not None:
                     if y <= annotate_threshold:
-                        plt.annotate(\
+                        plt.annotate(
                             label, (x, y), textcoords="offset points",
                             fontsize=10, xytext=(0, 5), ha='center')
                 else:
-                    plt.annotate(\
+                    plt.annotate(
                         label, (x, y), textcoords="offset points",
                         fontsize=10, xytext=(0, 5), ha='center')
 
@@ -185,7 +191,7 @@ def vnv_plotbar(\
     plt.close()
 
 
-def vnv_plotbar_cpu_times(\
+def vnv_plotbar_cpu_times(
          action_time, fig_size=None,
          fig_name='',
          **kwargs):
@@ -195,6 +201,7 @@ def vnv_plotbar_cpu_times(\
     @param action_time (dict) vnv_study cases action times
     @param fig_size (list) figure size
     @param fig_name (str) file name of the figure saved
+    @param kwargs (dict) Argument passed to plt.bar
     """
     # plot initialization
     plt.style.use('default')
@@ -224,7 +231,7 @@ def vnv_plotbar_cpu_times(\
                 idx = par_cases.index(name)
                 par_times[idx] = item[1]
 
-    if len(seq_cases) == 0 or len(par_cases) ==0:
+    if len(seq_cases) == 0 or len(par_cases) == 0:
         print("Doing nothing did not found any times")
         return
 
@@ -253,7 +260,8 @@ def vnv_plotbar_cpu_times(\
 # ____/ 1D PLOTS  /________________________________________________/
 #
 
-def vnv_plot1d(\
+
+def vnv_plot1d(
         times, data, legend_labels, fig_size=(10, 4),
         fig_name='', fig_title=None,
         ref=None, ref_label=None,
@@ -271,6 +279,7 @@ def vnv_plot1d(\
     @param legend_labels (str or list) label of each result
     @param fig_size (list) figure size
     @param fig_name (str) file name of the figure saved
+    @param fig_title (str) Title of the figure
     @param ref (str) reference variables to plot
     @param ref_label (str) label of the reference
     @param xlim (list) x axis limits
@@ -281,6 +290,7 @@ def vnv_plot1d(\
     @param y_label (str) y axis label
     @param relative (bool) plot data(t)/data(t=0)
     @param markers (bool) plot markers
+    @param kwargs (dict) Argument passed to plot
     """
     # plot initialization
     plt.style.use('default')
@@ -347,7 +357,8 @@ def vnv_plot1d(\
     fig.clf()
     plt.close()
 
-def vnv_plot1d_history(\
+
+def vnv_plot1d_history(
         var_name, res,
         legend_labels='', fig_size=None, fig_title=None,
         points=None, nodes=None,
@@ -366,6 +377,7 @@ def vnv_plot1d_history(\
     @param res (TelemacFile of list of TelemacFile) telemac result
     @param legend_labels (str or list) label of each result
     @param fig_size (list) figure size
+    @param fig_title (string) Title of the figure
     @param points (list) list of numpy.array containing points of extraction
     @param points_labels (list) legend labels of points
     @param nodes (list) list of nodes to extract
@@ -381,6 +393,7 @@ def vnv_plot1d_history(\
     @param x_label (str) x axis label
     @param y_label (str) y axis label
     @param markers (bool) plot markers
+    @param kwargs (dict) Arguments passed to plot
     """
     if nodes is None and points is None:
         raise TelemacException("Either points or nodes must be given")
@@ -485,7 +498,8 @@ def vnv_plot1d_history(\
     fig.clf()
     plt.close()
 
-def vnv_plot1d_polylines(\
+
+def vnv_plot1d_polylines(
         var_name, res,
         legend_labels='', fig_size=None, fig_title=None,
         ref_name=None, ref_file=None, ref_data=None,
@@ -506,6 +520,7 @@ def vnv_plot1d_polylines(\
     @param res (TelemacFile of list of TelemacFile) telemac result
     @param legend_labels (str or list) label of each result *
     @param fig_size (list) figure size
+    @param fig_title (list) figure title
     @param ref_name (str) name of the reference variable (in first res)
     @param ref_data (np.array) numpy array containing reference values
     @param ref_file (str) name of the file containing reference values
@@ -514,6 +529,7 @@ def vnv_plot1d_polylines(\
     @param poly_number (list) list of number of discretized points
     @param time (str) If >= 0.0 will get nearest record to that time (This
     overwrites record)
+    @param record (int) record to plot
     @param time (float) time to plot
     @param fig_name (str) file name of the figure saved
     @param xlim (list) x axis limits
@@ -525,6 +541,7 @@ def vnv_plot1d_polylines(\
     @param plot_bottom (bool) plot filled bathymetrie
     @param bottom_label (str) legend name of the bottom
     @param markers (bool) plot markers
+    @param kwargs (dict) Arguments passed to plot
     """
     # plot initialization
     plt.style.use('default')
@@ -554,7 +571,8 @@ def vnv_plot1d_polylines(\
     # Set record/time
     if time is not None:
         if isinstance(time, list):
-            record = [res0.get_closest_record(time[i]) for i in range(len(time))]
+            record = [res0.get_closest_record(time[i])
+                      for i in range(len(time))]
         else:
             record = res0.get_closest_record(time)
     else:
@@ -566,7 +584,7 @@ def vnv_plot1d_polylines(\
     # check record
     if isinstance(record, list):
         if isinstance(res, list):
-            raise TelemacException("select only one result file" \
+            raise TelemacException("select only one result file"
                                    + "to plot multiple records")
 
     # plot initialization
@@ -624,14 +642,14 @@ def vnv_plot1d_polylines(\
         for idx, res_item in enumerate(res):
             if isinstance(var_name, list):
                 _, abs_curv, char_polylines = \
-                        res_item.get_timeseries_on_polyline(\
-                    var_name[idx], poly, poly_number)
+                        res_item.get_timeseries_on_polyline(var_name[idx],
+                                                            poly, poly_number)
                 ax.plot(abs_curv*x_factor, char_polylines[:, record]*y_factor,
                         label=legend_labels[idx], **kwargs)
             else:
                 _, abs_curv, char_polylines = \
-                        res_item.get_timeseries_on_polyline(\
-                    var_name, poly, poly_number)
+                        res_item.get_timeseries_on_polyline(var_name, poly,
+                                                            poly_number)
                 ax.plot(abs_curv*x_factor, char_polylines[:, record]*y_factor,
                         label=legend_labels[idx], **kwargs)
 
@@ -644,8 +662,7 @@ def vnv_plot1d_polylines(\
                     label=legend_label, **kwargs)
     else:
         _, abs_curv, char_polylines = \
-                res.get_timeseries_on_polyline(\
-            var_name, poly, poly_number)
+                res.get_timeseries_on_polyline(var_name, poly, poly_number)
         ax.plot(abs_curv*x_factor, char_polylines[:, record]*y_factor,
                 label=legend_labels, **kwargs)
 
@@ -674,7 +691,8 @@ def vnv_plot1d_polylines(\
     fig.clf()
     plt.close()
 
-def vnv_plot1d_convergence(\
+
+def vnv_plot1d_convergence(
          abscissa, data, fig_size=None,
          fig_name='', fig_title=None, legend_labels=None,
          x_label='', y_label='',
@@ -694,8 +712,9 @@ def vnv_plot1d_convergence(\
     @param data (list) list of array data to plot (errors)
     @param fig_size (list) figure size
     @param fig_name (str) file name of the figure saved
+    @param fig_title (str) Title of the figure
     @param legend_labels (list) list of legends labels
-    @param x_labels (list) list of ticks labels on x axis
+    @param x_label (str) label of x axis
     @param y_label (str) label of y axis
     @param x_scale (str) x scaling method (default: 'log')
     @param y_scale (str) y scaling method (default: 'log')
@@ -703,6 +722,11 @@ def vnv_plot1d_convergence(\
     @param y_relative (bool) divide y by y[0] (default: True)
     @param plot_firstorder_slope (bool) plot 1st order slope (default: True)
     @param plot_secondorder_slope (bool) plot 2nd order slope (default: False)
+    @param markers (bool) Display markers
+    @param fancy_grid (bool) Display fancy grid
+    @param reference_data (list/np.array) data of reference solution
+    @param reference_labels (list) Labels for reference data
+    @param reference_colors (list) Colors for reference data
     """
     # plot initialization
     plt.style.use('default')
@@ -733,7 +757,7 @@ def vnv_plot1d_convergence(\
         if isinstance(reference_data, list):
             for idx, values in enumerate(reference_data):
                 if y_relative:
-                    values = [values[i]/values[0]\
+                    values = [values[i]/values[0]
                               for i in range(nvs)]
                 ax.plot(abscissa, values,
                         label=reference_labels[idx],
@@ -741,7 +765,7 @@ def vnv_plot1d_convergence(\
                         ls='--', lw=0.5, marker='')
         else:
             if y_relative:
-                reference_data = [reference_data[i]/reference_data[0]\
+                reference_data = [reference_data[i]/reference_data[0]
                                   for i in range(nvs)]
             ax.plot(abscissa, reference_data,
                     label=reference_labels,
@@ -795,7 +819,8 @@ def vnv_plot1d_convergence(\
 # ____/ 2D PLOTS  /________________________________________________/
 #
 
-def vnv_plot2d(\
+
+def vnv_plot2d(
         var_name, res, record=0, time=None, adim_factor=1.0,
         fig_name='', fig_size=None, fig_title=None,
         poly=None, poly_number=None, zslice=None, plane=0,
@@ -827,14 +852,16 @@ def vnv_plot2d(\
 
     @param var_name (str) name of the variable to plot
     @param res (TelemacFile) telemac result
-    @param time (str) If >= 0.0 will get nearest record to that time (This
+    @param time (float) If given will get nearest record to that time (This
     overwrites record)
-    @param time (float) time to plot
+    @param record (int) record to plot
+    @param adim_factor (float) Adimensional factor by which data is multiplied
     @param fig_name (str) file name of the figure saved
     @param fig_size (list) figure size
     @param fig_title (list) title of the figure
     @param poly (list) list of points defining the polyline
     @param poly_number (list) list of number of discretized points
+    @param zslice (float) Horzontal slice value
     @param plane (int) index of the plane to plot for 3D results
     @param var_type (str) type of the variable: scalar, vector or vector_3d
     (default: 'scalar') if var_type is 'vector' or 'vector_2d' plots the
@@ -847,6 +874,7 @@ def vnv_plot2d(\
     @param y_factor (float) y axis adim factor (default: 1.0)
     @param xlim (list) x axis limits
     @param ylim (list) y axis limits
+    @param aspect_ratio (string) matplotlib aspect_ratio
     @param x_label (str) x axis label
     @param y_label (str) y axis label
     @param vmin (float) Minimal value of data to plot
@@ -855,7 +883,7 @@ def vnv_plot2d(\
     @param cmap_name (str) name of the scalar map
     @param cbar (bool) trigger for colorbar plot
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -863,6 +891,8 @@ def vnv_plot2d(\
     @param cbar_label (str) name to show on scalar colorbar
     @param cbar_priority (str) defines which cbar to plot ('scalar', 'vector'
     or 'contours')
+    @param cbar_autoextend (bool) Extend bar in auto
+    @param cbar_extend (string) matplotlib cbar extend method
     @param plot_mesh (bool) plot mesh
     @param plot_only_dry_mesh (bool) plot mesh only on dry zones
     @param mask_tidal_flats (bool) mask scalar on dry zones
@@ -882,7 +912,7 @@ def vnv_plot2d(\
     (mutualy exclusive with colored streamlines)
     @param colored_streamlines (bool) plot colored velocity streamlines
     (mutualy exclusive with streamlines)
-    @param strealines_density (int) density of streamlines
+    @param streamlines_density (int) density of streamlines
     @param vectors (bool) plot velocity vectors (mutualy exclusive with colored
     vectors)
     @param colored_vectors (bool) plot colored velocity vectors
@@ -892,19 +922,14 @@ def vnv_plot2d(\
     @param grid_resolution (list) grid resolution for vectors and streamlines
     plots
     @param bathy_contours (bool) plot bathymetry contours
+    @param kwargs (dict) Argument passed to the plotting function
     """
-    #TODO: add grid compatibility
+    # TODO: add grid compatibility
 
     # Set default var type if var_name is VELOCITY:
     if (var_name == 'VELOCITY' or var_name == 'VITESSE') \
             and var_type is 'scalar':
         var_type = 'vector'
-
-    # If time is positive searched for record
-    if time is not None:
-        record = res.get_closest_record(time)
-    else:
-        time = res.times[record]
 
     # default variables
     mesh = res.tri
@@ -912,6 +937,12 @@ def vnv_plot2d(\
 
     # Get scalar data for 2d maps and contours
     if var_name != '':
+        # If time is positive searched for record
+        if time is not None:
+            record = res.get_closest_record(time)
+        else:
+            time = res.times[record]
+
         if var_type == 'scalar':
             mesh, scalar = get_data(res, var_name, record, zslice,
                                     poly, poly_number, plane)
@@ -921,11 +952,11 @@ def vnv_plot2d(\
                 vectx_name = var_name+' U'
                 vecty_name = var_name+' V'
             elif var_name+' X' in res.varnames and \
-                 var_name+' Y' in res.varnames:
+                    var_name+' Y' in res.varnames:
                 vectx_name = var_name+' X'
                 vecty_name = var_name+' Y'
             else:
-                raise TelemacException(\
+                raise TelemacException(
                         "Vector components not found in result file")
 
             mesh, vectx = get_data(res, vectx_name, record, zslice,
@@ -937,19 +968,19 @@ def vnv_plot2d(\
 
         elif var_type == 'vector_3d':
             assert ndim == 3
-            if var_name+' U' in res.varnames and var_name+' V' in res.varnames \
+            if var_name+' U' in res.varnames and var_name+' V' in res.varnames\
                     and var_name+' W' in res.varnames:
                 vectx_name = var_name+' U'
                 vecty_name = var_name+' V'
                 vectz_name = var_name+' W'
             elif var_name+' X' in res.varnames and \
-                 var_name+' Y' in res.varnames and \
-                 var_name+' Z' in res.varnames:
+                    var_name+' Y' in res.varnames and \
+                    var_name+' Z' in res.varnames:
                 vectx_name = var_name+' X'
                 vecty_name = var_name+' Y'
                 vectz_name = var_name+' Z'
             else:
-                raise TelemacException(\
+                raise TelemacException(
                         "Vector components not found in result file")
 
             mesh, vectx = get_data(res, vectx_name, record, zslice,
@@ -1053,7 +1084,8 @@ def vnv_plot2d(\
     # annotate boundaries
     if annotate_liq_bnd:
         liq_bnd_info = res.get_liq_bnd_info()
-        plot2d_annotate_liq_bnd(ax, mesh, liq_bnd_info, markersize=1.5, marker='o')
+        plot2d_annotate_liq_bnd(ax, mesh, liq_bnd_info, markersize=1.5,
+                                marker='o')
 
     # colorbar settings
     if cbar_priority == 'scalar':
@@ -1107,7 +1139,7 @@ def vnv_plot2d(\
     # filled contours layer
     if filled_contours:
         if nv is None:
-            nv=11
+            nv = 11
         assert scalar_map is False
         plot2d_scalar_filled_contour(
             fig, ax, mesh, scalar, data_name=cbar_label,
@@ -1119,7 +1151,7 @@ def vnv_plot2d(\
     # contours layer
     if contours:
         if nv is None:
-            nv=11
+            nv = 11
         assert colored_contours is False
         plot2d_scalar_contour(
             fig, ax, mesh, scalar, vmin=vmin, vmax=vmax, nv=nv,
@@ -1130,7 +1162,7 @@ def vnv_plot2d(\
     # colored contours layer
     if colored_contours:
         if nv is None:
-            nv=11
+            nv = 11
         assert contours is False
         plot2d_scalar_contour(
             fig, ax, mesh, scalar, vmin=vmin, vmax=vmax, nv=nv,
@@ -1145,7 +1177,7 @@ def vnv_plot2d(\
     # streamlines layer
     if streamlines:
         assert colored_streamlines is False
-        plot2d_streamlines(\
+        plot2d_streamlines(
             fig, ax, mesh, velx, vely,
             grid_resolution=grid_resolution, grid_xlim=xlim, grid_ylim=ylim,
             color='k', colorbar=vector_colorbar, data_name=cbar_label,
@@ -1156,7 +1188,7 @@ def vnv_plot2d(\
     # colored streamlines layer
     if colored_streamlines:
         assert streamlines is False
-        plot2d_streamlines(\
+        plot2d_streamlines(
             fig, ax, mesh, velx, vely,
             grid_resolution=grid_resolution, grid_xlim=xlim, grid_ylim=ylim,
             cmap_name='jet', colorbar=vector_colorbar, data_name=cbar_label,
@@ -1167,7 +1199,7 @@ def vnv_plot2d(\
     # vectors layer
     if vectors:
         assert colored_vectors is False
-        plot2d_vectors(\
+        plot2d_vectors(
             fig, ax, mesh, velx, vely, normalize=vectors_normalize,
             scale=vectors_scale, headwidth=3, headlength=5,
             grid_resolution=grid_resolution, grid_xlim=xlim, grid_ylim=ylim,
@@ -1179,7 +1211,7 @@ def vnv_plot2d(\
     # colored vectors layer
     if colored_vectors:
         assert vectors is False
-        plot2d_vectors(\
+        plot2d_vectors(
             fig, ax, mesh, velx, vely, normalize=vectors_normalize,
             scale=vectors_scale, headwidth=3, headlength=5,
             grid_resolution=grid_resolution, grid_xlim=xlim, grid_ylim=ylim,
@@ -1198,9 +1230,10 @@ def vnv_plot2d(\
         else:
             raise TelemacException("Need BOTTOM to plot bottom contours")
         mesh.set_mask(mask_wet)
-        plot2d_scalar_contour(\
+        plot2d_scalar_contour(
             fig, ax, mesh, bottom,
-            data_name='bottom (m)', colors='k', linewidths=0.25, colorbar=False)
+            data_name='bottom (m)', colors='k', linewidths=0.25,
+            colorbar=False)
 
     # plot options
     if xlim is not None:
@@ -1240,6 +1273,7 @@ def vnv_plot2d(\
 # ____/ 3D PLOTS  /________________________________________________/
 #
 
+
 def vnv_plot3d(varname, res, record=-1, time=None,
                fig_size=None, fig_name='', fig_title=None,
                vmin=None, vmax=None, nv=10,
@@ -1255,11 +1289,12 @@ def vnv_plot3d(varname, res, record=-1, time=None,
     @param res (TelemacFile) Struct to file from which data will be read
     @param varname (str) Name of the variable to plot
     @param record (str) Record to plot
-    @param time (str) If >= 0.0 will get nearest record to that time (This
+    @param time (float) If given will get nearest record to that time (This
+    overwrites record)
     @param fig_size (2-uple) Size of figure
     @param fig_name (str) If not empty save the plot in that file instead of
     showing it
-    overwrites record)
+    @param fig_title (str) Figure title
     @param vmin (float) Minimal value of data to plot
     @param vmax (float) Maximal value of data to plot
     @param nv (integer) Number of sample for colorbar range
@@ -1271,13 +1306,15 @@ def vnv_plot3d(varname, res, record=-1, time=None,
     @param z_label (str) z axis label
     @param cmap_name (str) name of the scalar map
     @param cbar (bool) trigger for colorbar plot
+    @param annotate_time (bool) Set time as title
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
     @param cbar_properties (dict) list additional properties of the colorbar
     @param cbar_label (str) name to show on scalar colorbar
+    @param kwargs (dict) Argument given to the scalar_map
 
     """
     # If time is positive searched for record
@@ -1295,7 +1332,7 @@ def vnv_plot3d(varname, res, record=-1, time=None,
     fig = plt.figure(figsize=fig_size)
     ax = fig.add_subplot(111, projection='3d')
 
-    #Plotting mesh
+    # Plotting mesh
     plot3d_scalar_map(fig, ax, res.tri, data,
                       x_label=x_label, y_label=y_label,
                       vmin=vmin, vmax=vmax, nv=nv,

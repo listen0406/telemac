@@ -8,6 +8,11 @@
 !
 !brief    DECLARATION OF PRINCIPAL KHIONE VARIABLES
 !
+!history  F.SOUILLE (EDF)
+!+        30/09/2019
+!+        V8P0
+!+        Added new variables
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -732,6 +737,9 @@
 !
 !     CRITICAL WATER SURFACE TEMPERATURE FOR BORDER ICE FORMATION
       DOUBLE PRECISION TC
+!
+!     CHANNEL WIDTH FOR THE COMPUTATION OF SURFACE WATER TEMPERATURE
+      DOUBLE PRECISION BCH
 !
 !     CHANNEL WIDTH FOR THE COMPUTATION OF SURFACE WATER TEMPERATURE
       DOUBLE PRECISION BCH

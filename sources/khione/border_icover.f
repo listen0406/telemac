@@ -65,7 +65,7 @@
 !     TODO: T1 CAN BE REPLACED BY VOLUPAR (ALREADY COMPUTED)
 !
         CALL VECTOR(T1,'=','MASBAS          ',U%ELM,1.D0,
-     &               T1,T1,T1,T1,T1,T1,MESH,.FALSE.,T1)
+     &              T2,T2,T2,T2,T2,T2,MESH,.FALSE.,T2)
 !       ASSEMBLING THE SUM OF ALL VALUES
         IF( NCSIZE.GT.1 ) CALL PARCOM( T1,2,MESH )
 !

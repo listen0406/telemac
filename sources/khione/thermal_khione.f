@@ -10,6 +10,12 @@
 !+        of thermal exchanges, at a node level.
 !+        To be joined up with THERMAL_WAQTEL.
 !
+!history  F. SOUILLE (EDF)
+!+        30/09/2019
+!+        V8P0
+!+        Added coefficients for full heat budget
+!+        Added freezing temperature
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -377,7 +383,7 @@
 !     SUMPH = PHPS + CST_ICEAIR + ( TAIR-TFRZ )*LIN_ICEAIR
 !     GROWTH OF ICE COVER DUE TO COLD SURFACE AIR TEMPERATURE
 !
-      IF( TAIR.LT.TMELT ) THEN
+      IF( TAIR.LT.TFRZ ) THEN
 !
         DH = MAX( 0.D0, - SUMPH * ( DT/RHO_ICE/LH_ICE ) /
      &    ( THIFEMS*LIN_ICEAIR/TC_BI + 1.D0  ) )
@@ -388,7 +394,7 @@
 !
 !     MELTING OF ICE COVER DUE TO WARM SURFACE AIR TEMPERATURE
 !
-      IF( TAIR.GT.TMELT ) THEN
+      IF( TAIR.GT.TFRZ ) THEN
         DH = MIN( 0.D0, - SUMPH * DT /( RHO_ICE*LH_ICE ) )
         B1 = THIFEMS
         IF( B1.GT.ABS(DH) ) THEN
@@ -402,8 +408,8 @@
 !
 !     MELTING OF ICE COVER DUE TO WARM UNDER WATER TEMPERATURE
 !
-      IF( TWAT.GT.TMELT ) THEN
-        DH = FHC * ( TWAT-TMELT ) * DT / ( RHO_ICE * LH_ICE )
+      IF( TWAT.GT.TFRZ ) THEN
+        DH = FHC * ( TWAT-TFRZ ) * DT / ( RHO_ICE * LH_ICE )
         B3 = THIFEMS
         IF( DH.LT.B3 ) THEN
           THIFEMS = THIFEMS - DH

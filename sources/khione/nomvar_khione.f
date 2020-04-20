@@ -15,6 +15,11 @@
 !+                TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
 !+                PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
 !
+!history  F.SOUILLE (EDF)
+!+        30/09/2019
+!+        V8P0
+!+   Added new outputs
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MNEMO        |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
 !| NADVAR       |-->| NUMBER OF VARIABLES FOR AUTOMATIC DIFFERENTIATION
@@ -64,6 +69,7 @@
         TEXTE (18) = 'TOTAL ICE THICK.M               '
         TEXTE (19) = 'CHARACTERISTICS                 '      !   ICETYPE
         TEXTE (20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTE (23) = 'PRECIP HEAT FLUX[SI]            '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -90,6 +96,7 @@
         TEXTPR(18) = 'TOTAL ICE THICK.M               '
         TEXTPR(19) = 'CHARACTERISTICS                 '
         TEXTPR(20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTE (23) = 'PRECIP HEAT FLUX[SI]            '
 !
 !-----------------------------------------------------------------------
 !
@@ -117,6 +124,7 @@
         TEXTE (18) = 'TOTAL ICE THICK.M               '
         TEXTE (19) = 'CARACTERISTIQUES                '
         TEXTE (20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTE (23) = 'PRECIP HEAT FLUX[SI]            '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -142,6 +150,7 @@
         TEXTPR(18) = 'TOTAL ICE THICK.M               '
         TEXTPR(19) = 'CARACTERISTIQUES                '
         TEXTPR(20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTE (23) = 'PRECIP HEAT FLUX[SI]            '
 !
       ENDIF
 !
@@ -192,6 +201,8 @@
       MNEMO(19)  = 'ICETYPE '
 !
       MNEMO(20)   = 'PHIP    '
+!
+      MNEMO(23)   = 'PHIP    '
 !
 !     THE LAST RANK
 !

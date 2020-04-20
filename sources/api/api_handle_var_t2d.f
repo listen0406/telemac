@@ -1,11 +1,5 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!brief GETTER/SETTER OF TELEMAC2D VARIABLES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!history Y AUDOUIN (EDF R&D, LNHE)
-!+       21/08/2013
-!+       V6P3
-!+       Creation of the file
+!>@brief Getter/setter of telemac2d variables
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       MODULE API_HANDLE_VAR_T2D
@@ -13,37 +7,32 @@
         USE API_HANDLE_ERROR
         USE API_INSTANCE_T2D
         IMPLICIT NONE
-        ! Size of the string containing the name of a variable
+        !> Size of the string containing the name of a variable
         INTEGER, PARAMETER :: T2D_VAR_LEN=40
-        ! Size of the string containing the type of a variable
+        !> Size of the string containing the type of a variable
         INTEGER, PARAMETER :: T2D_TYPE_LEN=12
-        ! Size of the string containing the information about a variable
+        !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
-        ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_T2D=54
+        !> The maximum number of variables
+        INTEGER, PARAMETER :: NB_VAR_T2D=82
+        !> List of variable names
         CHARACTER(LEN=40),ALLOCATABLE,DIMENSION(:) :: VNAME_T2D
+        !> List of variable info
         CHARACTER(LEN=200),ALLOCATABLE,DIMENSION(:) :: VINFO_T2D
 !
       CONTAINS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DOUBLE VARIABLE FROM TELEMAC2D
+      !>@brief Get a double variable from telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[out] VALEUR Contains the read value
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE_T2D_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
@@ -93,6 +82,8 @@
           VALEUR = INST%CHESTR%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
           VALEUR = INST%AT
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
+          VALEUR = INST%DT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TMAX') THEN
           VALEUR = INST%TMAX
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
@@ -105,10 +96,38 @@
           VALEUR = INST%MSL
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FAIR') THEN
           VALEUR = INST%FAIR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AK') THEN
+          VALEUR =  INST%AK%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
+          VALEUR = INST%EP%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
           VALEUR = INST%H0%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
           VALEUR = INST%T%ADR(INDEX1)%P%R(INDEX2)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
+          VALEUR = INST%Q%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DCLA') THEN
+          VALEUR = INST%DCLA(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
+          VALEUR = INST%AC(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+          VALEUR = INST%XWC(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Z') THEN
+          VALEUR = INST%Z%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.QBOR') THEN
+          VALEUR = INST%QBOR%ADR(INDEX1)%P%R(INDEX2)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EBOR') THEN
+          VALEUR = INST%EBOR%ADR(INDEX1)%P%R(INDEX2)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
+          VALEUR = INST%FLBOR%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
+          VALEUR = INST%TOB%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          VALEUR = INST%CS%ADR(INDEX1)%P%R(INDEX2)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
+          VALEUR = INST%E%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PARTHENIADES') THEN
+          VALEUR = INST%PARTHENIADES(INDEX1,INDEX2)
         ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -117,21 +136,16 @@
 !
       END SUBROUTINE GET_DOUBLE_T2D_D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF TELEMAC2D
+      !>@brief Defines the value of a double variable of telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] VARNAME Name of the variable to write
+      !>@param[in] VALEUR The value to write in the variable
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_T2D_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
@@ -173,6 +187,8 @@
           INST%CHESTR%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
           INST%AT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
+          INST%DT = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIDALRANGE') THEN
           INST%CTIDE = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIDALVELOCITY') THEN
@@ -181,10 +197,38 @@
           INST%MSL = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FAIR') THEN
           INST%FAIR = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AK') THEN
+          INST%AK%R(INDEX1)=VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
+          INST%EP%R(INDEX1)=VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
           INST%H0%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
           INST%T%ADR(INDEX1)%P%R(INDEX2) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
+          INST%Q%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DCLA') THEN
+          INST%DCLA(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
+          INST%AC(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+          INST%XWC(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Z') THEN
+          INST%Z%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.QBOR') THEN
+          INST%QBOR%ADR(INDEX1)%P%R(INDEX2) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EBOR') THEN
+          INST%EBOR%ADR(INDEX1)%P%R(INDEX2) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
+          INST%FLBOR%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
+          INST%TOB%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          INST%CS%ADR(INDEX1)%P%R(INDEX2) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
+          INST%E%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PARTHENIADES') THEN
+          INST%PARTHENIADES(INDEX1,INDEX2) = VALEUR
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -194,21 +238,8 @@
       END SUBROUTINE SET_DOUBLE_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DOUBLE ARRAY FROM TELEMAC2D
+      !>@brief Get a double array from telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    Array that will contain the value
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE_ARRAY_T2D_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
@@ -217,7 +248,7 @@
         INTEGER,                    INTENT(IN) :: DIM1
         DOUBLE PRECISION,           INTENT(INOUT):: VALEUR(*)
         INTEGER,                    INTENT(OUT):: IERR
-        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
+        INTEGER, OPTIONAL,          INTENT(IN) :: BLOCK_INDEX
 !
         IERR = 0
 !
@@ -269,6 +300,57 @@
              IERR = INDEX_BLOCK_MISSING
              ERR_MESS = 'THE BOCK NUMBER IS MISSING FOR'//TRIM(VARNAME)
           END IF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
+          VALEUR(1:SIZE(INST%Q%R)) =
+     &     INST%Q%R(1:SIZE(INST%Q%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DCLA') THEN
+          VALEUR(1:SIZE(INST%DCLA)) =
+     &     INST%DCLA(1:SIZE(INST%DCLA))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
+          VALEUR(1:SIZE(INST%AC)) =
+     &     INST%AC(1:SIZE(INST%AC))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+          VALEUR(1:SIZE(INST%XWC)) =
+     &     INST%XWC(1:SIZE(INST%XWC))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Z') THEN
+          VALEUR(1:SIZE(INST%Z%R)) =
+     &     INST%Z%R(1:SIZE(INST%Z%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.QBOR') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+            VALEUR(1:SIZE(INST%QBOR%ADR(BLOCK_INDEX)%P%R)) =
+     &       INST%QBOR%ADR(BLOCK_INDEX)%P%R
+     &       (1:SIZE(INST%QBOR%ADR(BLOCK_INDEX)%P%R))
+          ELSE
+            IERR = INDEX_BLOCK_MISSING
+            ERR_MESS = 'THE BLOCK INDEX IS MISSING FOR'//TRIM(VARNAME)
+          ENDIF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EBOR') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+            VALEUR(1:SIZE(INST%EBOR%ADR(BLOCK_INDEX)%P%R)) =
+     &       INST%EBOR%ADR(BLOCK_INDEX)%P%R
+     &       (1:SIZE(INST%EBOR%ADR(BLOCK_INDEX)%P%R))
+          ELSE
+            IERR = INDEX_BLOCK_MISSING
+            ERR_MESS = 'THE BLOCK INDEX IS MISSING FOR'//TRIM(VARNAME)
+          ENDIF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
+          VALEUR(1:SIZE(INST%FLBOR%R)) =
+     &     INST%FLBOR%R(1:SIZE(INST%FLBOR%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
+          VALEUR(1:SIZE(INST%TOB%R)) =
+     &     INST%TOB%R(1:SIZE(INST%TOB%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+            VALEUR(1:SIZE(INST%CS%ADR(BLOCK_INDEX)%P%R)) =
+     &       INST%CS%ADR(BLOCK_INDEX)%P%R
+     &       (1:SIZE(INST%CS%ADR(BLOCK_INDEX)%P%R))
+          ELSE
+            IERR = INDEX_BLOCK_MISSING
+            ERR_MESS = 'THE BLOCK INDEX IS MISSING FOR'//TRIM(VARNAME)
+          ENDIF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
+          VALEUR(1:SIZE(INST%E%R)) =
+     &     INST%E%R(1:SIZE(INST%E%R))
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -278,21 +360,8 @@
       END SUBROUTINE GET_DOUBLE_ARRAY_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A DOUBLE ARRAY FROM TELEMAC2D
+      !>@brief Set a double array from telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    Array that will contain the value
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_T2D_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
@@ -353,6 +422,57 @@
              IERR = INDEX_BLOCK_MISSING
              ERR_MESS = 'THE BOCK NUMBER IS MISSING FOR'//TRIM(VARNAME)
           END IF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
+          INST%Q%R(1:SIZE(INST%Q%R)) =
+     &     VALEUR(1:SIZE(INST%Q%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DCLA') THEN
+          INST%DCLA(1:SIZE(INST%DCLA)) =
+     &     VALEUR(1:SIZE(INST%DCLA))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
+          INST%AC(1:SIZE(INST%AC)) =
+     &     VALEUR(1:SIZE(INST%AC))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+          INST%XWC(1:SIZE(INST%XWC)) =
+     &     VALEUR(1:SIZE(INST%XWC))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Z') THEN
+          INST%Z%R(1:SIZE(INST%Z%R)) =
+     &     VALEUR(1:SIZE(INST%Z%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.QBOR') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+            INST%QBOR%ADR(BLOCK_INDEX)%P%R
+     &       (1:SIZE(INST%QBOR%ADR(BLOCK_INDEX)%P%R))=
+     &       VALEUR(1:SIZE(INST%QBOR%ADR(BLOCK_INDEX)%P%R))
+          ELSE
+            IERR = INDEX_BLOCK_MISSING
+            ERR_MESS = 'THE BLOCK INDEX IS MISSING FOR'//TRIM(VARNAME)
+          ENDIF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EBOR') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+            INST%EBOR%ADR(BLOCK_INDEX)%P%R
+     &       (1:SIZE(INST%EBOR%ADR(BLOCK_INDEX)%P%R))=
+     &       VALEUR(1:SIZE(INST%EBOR%ADR(BLOCK_INDEX)%P%R))
+          ELSE
+            IERR = INDEX_BLOCK_MISSING
+            ERR_MESS = 'THE BLOCK INDEX IS MISSING FOR'//TRIM(VARNAME)
+          ENDIF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
+          INST%FLBOR%R(1:SIZE(INST%FLBOR%R)) =
+     &     VALEUR(1:SIZE(INST%FLBOR%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
+          INST%TOB%R(1:SIZE(INST%TOB%R)) =
+     &     VALEUR(1:SIZE(INST%TOB%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+            INST%CS%ADR(BLOCK_INDEX)%P%R
+     &       (1:SIZE(INST%CS%ADR(BLOCK_INDEX)%P%R))=
+     &       VALEUR(1:SIZE(INST%CS%ADR(BLOCK_INDEX)%P%R))
+          ELSE
+            IERR = INDEX_BLOCK_MISSING
+            ERR_MESS = 'THE BLOCK INDEX IS MISSING FOR'//TRIM(VARNAME)
+          ENDIF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
+          INST%E%R(1:SIZE(INST%E%R)) =
+     &     VALEUR(1:SIZE(INST%E%R))
         ! <set_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -362,21 +482,14 @@
       END SUBROUTINE SET_DOUBLE_ARRAY_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET AN INTEGER ARRAY FROM TELEMAC2D
+      !>@brief Get an integer array from telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Size of VALEUR
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[out] VALEUR Contains the read value
+      !>@param[in] DIM1 Size of valeur
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_INTEGER_ARRAY_T2D_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR)
@@ -414,6 +527,24 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           VALEUR(1:SIZE(INST%BND_TIDE)) =
      &         INST%BND_TIDE(1:SIZE(INST%BND_TIDE))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLU') THEN
+          VALEUR(1:SIZE(INST%CLU%I)) =
+     &     INST%CLU%I(1:SIZE(INST%CLU%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLV') THEN
+          VALEUR(1:SIZE(INST%CLV%I)) =
+     &     INST%CLV%I(1:SIZE(INST%CLV%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
+          VALEUR(1:SIZE(INST%LIQBOR%I)) =
+     &     INST%LIQBOR%I(1:SIZE(INST%LIQBOR%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
+          VALEUR(1:SIZE(INST%LIEBOR%I)) =
+     &     INST%LIEBOR%I(1:SIZE(INST%LIEBOR%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          VALEUR(1:SIZE(INST%MARDAT)) =
+     &     INST%MARDAT(1:SIZE(INST%MARDAT))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          VALEUR(1:SIZE(INST%MARTIM)) =
+     &     INST%MARTIM(1:SIZE(INST%MARTIM))
         ! <get_integer_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -423,21 +554,14 @@
       END SUBROUTINE GET_INTEGER_ARRAY_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET AN INTEGER ARRAY FROM TELEMAC2D
+      !>@brief Set an integer array from telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Size of VALEUR
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[out] VALEUR Containis the read value
+      !>@param[in] DIM1 Size of valeur
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_INTEGER_ARRAY_T2D_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR)
@@ -475,6 +599,24 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           INST%BND_TIDE(1:SIZE(INST%BND_TIDE)) =
      &    VALEUR(1:SIZE(INST%BND_TIDE))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLU') THEN
+          INST%CLU%I(1:SIZE(INST%CLU%I)) =
+     &     VALEUR(1:SIZE(INST%CLU%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLV') THEN
+          INST%CLV%I(1:SIZE(INST%CLV%I)) =
+     &     VALEUR(1:SIZE(INST%CLV%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
+          INST%LIQBOR%I(1:SIZE(INST%LIQBOR%I)) =
+     &     VALEUR(1:SIZE(INST%LIQBOR%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
+          INST%LIEBOR%I(1:SIZE(INST%LIEBOR%I)) =
+     &     VALEUR(1:SIZE(INST%LIEBOR%I))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          INST%MARDAT(1:SIZE(INST%MARDAT)) =
+     &     VALEUR(1:SIZE(INST%MARDAT))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          INST%MARTIM(1:SIZE(INST%MARTIM)) =
+     &     VALEUR(1:SIZE(INST%MARTIM))
         ! <set_integer_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -484,23 +626,16 @@
       END SUBROUTINE SET_INTEGER_ARRAY_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET AN INTEGER VARIABLE FROM TELEMAC2D
+      !>@brief Get an integer variable from telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] inst the instance
+      !>@param[in] varname name of the variable to read
+      !>@param[out] valeur containis the read value
+      !>@param[in] index1 index on the first dimension
+      !>@param[in] index2 index on the second dimension
+      !>@param[in] index3 index on the third dimension
+      !>@param[out] ierr 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_INTEGER_T2D_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
@@ -541,6 +676,8 @@
           VALEUR = INST%NBMAXNSHARE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.COMPLEO') THEN
            VALEUR = INST%COMPLEO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PTINIG') THEN
+           VALEUR = INST%PTINIG
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPTIR') THEN
           VALEUR = INST%NPTIR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELMAX') THEN
@@ -557,8 +694,28 @@
           VALEUR = INST%SIS%PERCOU
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           VALEUR = INST%BND_TIDE(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ITURB') THEN
+          VALEUR = INST%ITURB
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTRAC') THEN
           VALEUR = INST%NTRAC
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLU') THEN
+          VALEUR = INST%CLU%I(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLV') THEN
+          VALEUR = INST%CLV%I(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
+          VALEUR = INST%LIQBOR%I(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
+          VALEUR = INST%LIEBOR%I(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NSICLA') THEN
+          VALEUR = INST%NSICLA
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NOMBLAY') THEN
+          VALEUR = INST%NOMBLAY
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          VALEUR = INST%MARDAT(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          VALEUR = INST%MARTIM(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.START_RECORD') THEN
+          VALEUR = INST%START_RECORD
         ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -568,23 +725,16 @@
       END SUBROUTINE GET_INTEGER_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF TELEMAC2D
+      !>@brief Defines the value of an integer variable of telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] VARNAME Name of the variable to write
+      !>@param[in] VALEUR The value to write in the variable
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_INTEGER_T2D_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
@@ -618,12 +768,34 @@
           INST%NBMAXNSHARE = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.COMPLEO') THEN
            INST%COMPLEO = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PTINIG') THEN
+           INST%PTINIG = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPTIR') THEN
           INST%NPTIR = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           INST%BND_TIDE(INDEX1)=VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ITURB') THEN
+          INST%ITURB = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTRAC') THEN
           INST%NTRAC = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLU') THEN
+          INST%CLU%I(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLV') THEN
+          INST%CLV%I(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
+          INST%LIQBOR%I(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
+          INST%LIEBOR%I(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NSICLA') THEN
+          INST%NSICLA = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NOMBLAY') THEN
+          INST%NOMBLAY = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          INST%MARDAT(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          INST%MARTIM(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.START_RECORD') THEN
+          INST%START_RECORD = VALEUR
         ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -633,23 +805,16 @@
       END SUBROUTINE SET_INTEGER_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A STRING VARIABLE FROM TELEMAC2D
+      !>@brief Get a string variable from telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM VALUELEN   [IN]    Length of the string
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[out] VALEUR Containis the read value
+      !>@param[in] VALUELEN Length of the string
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_STRING_T2D_D
      &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
@@ -700,6 +865,10 @@
           DO J = 1,VALUELEN
             VALEUR(J:J) = INST%EQUA(J:J)
           ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.T2DPRE') THEN
+          DO J=1,VALUELEN
+            VALEUR(J:J) = INST%T2D_FILES(INST%T2DPRE)%NAME(J:J)
+          ENDDO
         ! <get_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -709,23 +878,16 @@
       END SUBROUTINE GET_STRING_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A STRING VARIABLE OF TELEMAC2D
+      !>@brief Defines the value of a string variable of telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] VARNAME Name of the variable to write
+      !>@param[in] VALEUR The value to write in the variable
+      !>@param[in] VALUELEN Length of the string
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_STRING_T2D_D
      &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
@@ -766,6 +928,10 @@
           DO J = 1,VALUELEN
             INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.T2DPRE') THEN
+          DO J=1,VALUELEN
+            INST%T2D_FILES(INST%T2DPRE)%NAME(J:J) = VALEUR(J)
+          ENDDO
         ! <set_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -775,23 +941,16 @@
       END SUBROUTINE SET_STRING_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A BOOLEAN VARIABLE FROM TELEMAC2D
+      !>@brief Get a boolean variable from telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[out] VALEUR Containis the read value
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_BOOLEAN_T2D_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
@@ -808,6 +967,12 @@
         VALEUR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           VALEUR = INST%DEBUG
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAZTIM') THEN
+          IF(INST%RAZTIM) THEN
+            VALEUR = 0
+          ELSE
+            VALEUR = 1
+          ENDIF
         ! <get_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -817,23 +982,16 @@
       END SUBROUTINE GET_BOOLEAN_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A BOOLEAN VARIABLE OF TELEMAC2D
+      !>@brief Defines the value of a boolean variable of telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in,out] INST The instance
+      !>@param[in] VARNAME Name of the variable to write
+      !>@param[in] VALEUR The value to write in the variable
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_BOOLEAN_T2D_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
@@ -849,6 +1007,8 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           INST%DEBUG = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAZTIM') THEN
+          INST%RAZTIM = VALEUR.EQ.0
         ! <set_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -858,29 +1018,15 @@
       END SUBROUTINE SET_BOOLEAN_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET INFORMATIONS ON A VARIABLE OF TELEMAC2D
+      !>@brief Get informations on a variable of telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !+HISTORY C. GOEURY (EDF R&D LNHE)
-      !+        04/09/2016
-      !+        V7P1
-      !++=
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE
-      !PARAM VARTYPE   [OUT]    TYPE OF THE VARIABLE
-      !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
-      !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
-      !+                        1 IF IT IS WRITTABLE
-      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
-      !+                        (0 IF IT IS NOT AN ARRAY)
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] INST Instance
+      !>@param[in] VARNAME Name of the variable
+      !>@param[out] DIM1 Size of the first dimension 0 if ndim=0
+      !>@param[out] DIM2 Size of the second dimension 0 if ndim<1
+      !>@param[out] DIM3 Size of the third dimension 0 if ndim<2
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_SIZE_T2D_D
      &         (INST, VARNAME, DIM1, DIM2, DIM3, IERR)
@@ -892,6 +1038,8 @@
         INTEGER,               INTENT(OUT) :: DIM3
         INTEGER,               INTENT(OUT) :: IERR
 !
+        INTEGER :: TWODIM(2)
+
         IERR = 0
         DIM1 = 0
         DIM2 = 0
@@ -966,45 +1114,78 @@
           DIM2 = INST%NBMAXNSHARE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.KNOLG') THEN
           DIM1 = INST%MESH%KNOLG%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AK') THEN
+          DIM1 = INST%AK%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
+          DIM1 = INST%EP%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
           DIM1 = INST%H0%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TRACER') THEN
           DIM1 = INST%T%N
           DIM2 = INST%T%ADR(1)%P%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
+          DIM1 = INST%Q%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DCLA') THEN
+          DIM1 = SIZE(INST%DCLA)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
+          DIM1 = SIZE(INST%AC)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+          DIM1 = SIZE(INST%XWC)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Z') THEN
+          DIM1 = INST%Z%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.QBOR') THEN
+          DIM1 = INST%QBOR%N
+          DIM2 = INST%QBOR%ADR(1)%P%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EBOR') THEN
+          DIM1 = INST%EBOR%N
+          DIM2 = INST%EBOR%ADR(1)%P%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
+          DIM1 = INST%FLBOR%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
+          DIM1 = INST%TOB%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLU') THEN
+          DIM1 = INST%CLU%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLV') THEN
+          DIM1 = INST%CLV%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
+          DIM1 = INST%LIQBOR%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
+          DIM1 = INST%LIEBOR%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          DIM1 = INST%CS%N
+          DIM2 = INST%CS%ADR(1)%P%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
+          DIM1 = INST%E%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PARTHENIADES') THEN
+          TWODIM = SHAPE(INST%PARTHENIADES)
+          DIM1 = TWODIM(1)
+          DIM2 = TWODIM(2)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          DIM1 = SIZE(INST%MARDAT)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          DIM1 = SIZE(INST%MARTIM)
         ! <get_var_size>
         ENDIF
 !
       END SUBROUTINE GET_VAR_SIZE_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET THE SIZE OF EACH DIMENSION OF A VARAIBLE
+      !>@brief Get type information of a varaible
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !HISTORY C GOEURY (EDF R&D, LNHE)
-      !+       01/09/2016
-      !+       V7P1
-      !+       IENT,JENT AND KENT ADDED FOR MPI CONTROL IN GET AND SET
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM INST   [IN,OUT]    THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
-      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
-      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
-      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
-      !PARAM IENT      [OUT]    1 if the numbering is on point
-      !PARAM JENT      [OUT]    1 if the numbering is on point
-      !PARAM KENT      [OUT]    1 if the numbering is on point
-      !PARAM GETPOS    [OUT]    Postion after which the get is posible
-      !+                        on the variable
-      !PARAM SETPOS    [OUT]    Postion after which the Set is posible
-      !+                        on the variable
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] VARNAME Name of the variable
+      !>@param[out] VARTYPE Type of the variable (INTEGER, STRING,
+      !!                    DOUBLE, BOOLEAN)
+      !>@param[out] NDIM Number of dimension
+      !>@param[out] READONLY True if the variable cannot be modified
+      !>@param[out] IENT 1 if the numbering is on point
+      !>@param[out] JENT 1 if the numbering is on point
+      !>@param[out] KENT 1 if the numbering is on point
+      !>@param[out] GETPOS Postion after which the get is posible
+      !!                        on the variable
+      !>@param[out] SETPOS Postion after which the set is posible
+      !!                        on the variable
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_TYPE_T2D_D
      &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
@@ -1032,6 +1213,12 @@
         SETPOS = NO_POSITION
 !
         IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 0
@@ -1169,6 +1356,12 @@
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.COMPLEO') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PTINIG') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           NDIM = 0
@@ -1362,6 +1555,26 @@
           NDIM = 1
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AK') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          IENT = 1
+          GETPOS = RUN_TIMESTEP_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EP') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          IENT = 1
+          GETPOS = RUN_TIMESTEP_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ITURB') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INIT_DEPTH') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -1380,6 +1593,144 @@
           NDIM = 0
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DCLA') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XWC') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Z') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.QBOR') THEN
+          VARTYPE = ''
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EBOR') THEN
+          VARTYPE = ''
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLU') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLV') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NSICLA') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NOMBLAY') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CONCENTRATION') THEN
+          VARTYPE = ''
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PARTHENIADES') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 2
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARDAT') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.T2DPRE') THEN
+          VARTYPE = 'STRING'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAZTIM') THEN
+          VARTYPE = 'BOOLEAN'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.START_RECORD') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1389,22 +1740,15 @@
       END SUBROUTINE GET_VAR_TYPE_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET THE DESCRIPTION OF THE ITH VARIABLE
+      !>@brief Get the description of the ith variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM IERR      [IN]     Integer
-      !PARAM VAR_LEN   [IN]     Size of varname
-      !PARAM INFO_LEN  [IN]     Size of varinfo
-      !PARAM VARNAME   [OUT]    Name of the variable
-      !PARAM VARINFO   [OUT]    Description of the variable
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] I Number of the variable
+      !>@param[in] VAR_LEN Size of varname
+      !>@param[in] INFO_LEN Size of varinfo
+      !>@param[out] VARNAME Name of the variable
+      !>@param[out] VARINFO Description of the variable
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_INFO_T2D_D(I, VAR_LEN, INFO_LEN,
      &                              VARNAME, VARINFO, IERR)
@@ -1431,17 +1775,10 @@
       END SUBROUTINE GET_VAR_INFO_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET THE DESCRIPTION OF EACH VARIABLE
+      !>@brief Build the description of each variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_VAR_LIST_T2D_D(IERR)
 !
@@ -1460,6 +1797,9 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.AT'
           VINFO_T2D(I) = 'CURRENT TIME'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.DT'
+          VINFO_T2D(I) = 'TIME STEP'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.BCFILE'
           VINFO_T2D(I) = 'BOUNDARY CONDITION FILE NAME'
@@ -1547,6 +1887,10 @@
           VNAME_T2D(I) = 'MODEL.COMPLEO'
           VINFO_T2D(I) = 'GRAPHIC OUTPUT COUNTER'
           I = I + 1
+          VNAME_T2D(I) = 'MODEL.PTINIG'
+          VINFO_T2D(I) =
+     &      'NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS'
+          I = I + 1
           VNAME_T2D(I) = 'MODEL.NPTIR'
           VINFO_T2D(I) = 'NUMBER OF INTERFACE POINTS OF THE SUB-DOMAIN'
           I = I + 1
@@ -1613,6 +1957,15 @@
           VNAME_T2D(I) = 'MODEL.EQUATION'
           VINFO_T2D(I) = 'NAME OF THE EQUATION USED'
           I = I + 1
+          VNAME_T2D(I) = 'MODEL.AK'
+          VINFO_T2D(I) = 'K '
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.EP'
+          VINFO_T2D(I) = 'EPSILON '
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.ITURB'
+          VINFO_T2D(I) = 'TURBULENCE MODEL '
+          I = I + 1
           VNAME_T2D(I) = 'MODEL.INIT_DEPTH'
           VINFO_T2D(I) = 'INITIAL DEPTH'
           I = I + 1
@@ -1621,6 +1974,76 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.NTRAC'
           VINFO_T2D(I) = 'NUMBER OF TRACERS'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.FLOWRATEQ'
+          VINFO_T2D(I) = 'SOLID TRANSPORT FLOWRATE'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.DCLA'
+          VINFO_T2D(I) = 'MEDIAN GRAIN SIZE'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.SHIELDS'
+          VINFO_T2D(I) = 'CRITICAL SHIELDS PARAMETER'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.XWC'
+          VINFO_T2D(I) = 'SETTLING VELOCITY'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.Z'
+          VINFO_T2D(I) = 'FREE SURFACE ELEVATION'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.QBOR'
+          VINFO_T2D(I) = 'BOUNDARY VALUE ON Q FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.EBOR'
+          VINFO_T2D(I) = 'BOUNDARY VALUE ON E FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.FLBOR'
+          VINFO_T2D(I) = 'BOUNDARY VALUE ON ZF FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.TOB'
+          VINFO_T2D(I) = 'SHEAR STRESS'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CLU'
+          VINFO_T2D(I) = 'BOUNDARY TYPE ON U FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CLV'
+          VINFO_T2D(I) = 'BOUNDARY TYPE ON V FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.LIQBOR'
+          VINFO_T2D(I) = 'BOUNDARY TYPE ON Q FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.LIEBOR'
+          VINFO_T2D(I) = 'BOUNDARY TYPE ON E FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.NSICLA'
+          VINFO_T2D(I) = 'NUMBER OF SIZE-CLASSES OF BED MATERIAL'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.NOMBLAY'
+          VINFO_T2D(I) = 'NUMBER OF LAYER IN THE BED'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CONCENTRATION'
+          VINFO_T2D(I) = 'CONCENTRATION AT TIME N'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.EVOLUTION'
+          VINFO_T2D(I) = 'EVOLUTION OF BED'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.PARTHENIADES'
+          VINFO_T2D(I) = 'PARTHENIADES EROSION COEFICIANT FOR EACH '//
+     &                   'BED LAYER FOR EADCH CLASS'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.MARDAT'
+          VINFO_T2D(I) = 'A 1 DIMENSIONAL INTEGER ARRAY'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.MARTIM'
+          VINFO_T2D(I) = 'A 1 DIMENSIONAL INTEGER ARRAY'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.T2DPRE'
+          VINFO_T2D(I) = 'A SIMPLE STRING DIM1 IS LENGTH OF STRING'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.RAZTIM'
+          VINFO_T2D(I) = 'A SIMPLE BOOLEAN'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.START_RECORD'
+          VINFO_T2D(I) = 'A SIMPLE INTEGER'
           ! <set_var_list>
           IF(I.NE.NB_VAR_T2D) THEN
             IERR = INCREASE_NB_VAR_T2D_ERROR

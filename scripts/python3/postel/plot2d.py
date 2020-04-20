@@ -2,6 +2,7 @@
 """
 Contains functions to plot scalar and vectors in 2d
 """
+from collections import OrderedDict
 from data_manip.formats.regular_grid import interpolate_on_grid
 from postel.deco_cbar import deco_cbar
 import numpy as np
@@ -9,6 +10,7 @@ import matplotlib.cm as cm
 import matplotlib.tri as mtri
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+
 
 def set_frame_limits(mesh, margin=0.02):
     """
@@ -32,6 +34,7 @@ def set_frame_limits(mesh, margin=0.02):
 
     return xlim, ylim
 
+
 def set_extrema(data, vmin, vmax, eps=0.):
     """
     Set default min and max values for display range
@@ -46,6 +49,7 @@ def set_extrema(data, vmin, vmax, eps=0.):
     if vmax is None:
         vmax = np.max(data) + eps
     return vmin, vmax
+
 
 def mask_triangles(tri, data, relation='leq', threshold=0.001):
     """
@@ -86,6 +90,7 @@ def mask_triangles(tri, data, relation='leq', threshold=0.001):
             raise ValueError("Unknown relation, try 'leq', 'geq' or other")
     return out
 
+
 def rotate(x, y, angle=0., center=[0., 0.]):
     """
     Clockwise rotation of a field (x,y)
@@ -101,6 +106,7 @@ def rotate(x, y, angle=0., center=[0., 0.]):
     ynew = -rot01*(x - center[0]) + rot00*(y - center[1])
     return xnew + center[0], ynew + center[1]
 
+
 def plot2d_annotate_bnd(axe, tri, bnd_info,
                         colors=None, **kwargs):
     """
@@ -111,6 +117,7 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
     @param colors (list) colors associated to boundary conditions
     (default plt.rcParams['axes.prop_cycle'].by_key()['color'])
     @param bnd_info (tuple) boundary conditions information (default None)
+    @param kwargs (dict) rest of optional arguments given to plot
     """
     x, y = tri.x, tri.y
     nbor, lihbor, liubor, livbor, _ = bnd_info
@@ -118,7 +125,6 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
 
     if colors is None:
         colors = mpl.pyplot.rcParams['axes.prop_cycle'].by_key()['color']
-    label_bool = [False for i in range(len(colors))]
 
     bnd_types_dict = {'Closed boundaries/walls (2,2,2)': [2, 2, 2],
                       'Prescribed H (5,4,4)':            [5, 4, 4],
@@ -128,27 +134,38 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
                       'Prescribed UV and H (5,6,6)':     [5, 6, 6],
                       'Incident waves (1,1,1)':          [1, 1, 1],
                       'Custom (0,0,0)':                  [0, 0, 0],
-                      'Free boundaries (4,4,4)':          [4, 4, 4]}
+                      'Free boundaries (4,4,4)':         [4, 4, 4]}
+    label_bool = [False for i in range(len(bnd_types_dict))]
+
     labels = []
     handles = []
     for i in range(nbnd_poin):
         idx = 0
         bc_type = [lihbor[i], liubor[i], livbor[i]]
         colori = 'k'
-        for key, item in bnd_types_dict.items():
+        found = False
+        for key in sorted(bnd_types_dict.keys()):
+            item = bnd_types_dict[key]
             if bc_type == item:
                 colori = colors[idx]
+                # Adding to legends if never added
                 if not label_bool[idx]:
                     label_bool[idx] = True
                     labels.append(key)
-                    handles.append(mpl.lines.Line2D([0], [0],\
-                        lw=0., marker='o', color=colori))
+                    handles.append(mpl.lines.Line2D([0], [0],
+                                   lw=0., marker='o', color=colori))
+                found = True
+                break
             idx += 1
+        if not found:
+            print(" ~> Could not find name for boundary type {}"
+                  .format(bc_type))
 
         xi, yi = x[nbor[i]], y[nbor[i]]
         axe.plot(xi, yi, color=colori, **kwargs)
 
     axe.legend(handles, labels)
+
 
 def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
     """
@@ -159,6 +176,7 @@ def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
     @param colors (list) colors associated to boundary conditions
     (default plt.rcParams['axes.prop_cycle'].by_key()['color'])
     @param liq_bnd_info (tuple) boundary conditions information (default None)
+    @param kwargs (dict) rest of optional arguments given to plot
     """
     x, y = tri.x, tri.y
     nbor, numliq = liq_bnd_info
@@ -171,10 +189,10 @@ def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
 
     # If we have at least one solid boundary
     if np.min(numliq) == 0:
-    # Initialise labels with the solid boundary
+        # Initialise labels with the solid boundary
         labels = ['Solid Boundary']
-        handles = [mpl.lines.Line2D([0], [0], lw=0.,\
-                        marker='o', color=colors[0])]
+        handles = [mpl.lines.Line2D([0], [0], lw=0.,
+                   marker='o', color=colors[0])]
     else:
         labels = []
         handles = []
@@ -182,7 +200,7 @@ def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
     # Creating labels/handles for each liquid boundary (They are number from 1)
     for i in range(1, nliq_bnd+1):
         labels.append('Liquid boundary {}'.format(i))
-        handles.append(mpl.lines.Line2D([0], [0],\
+        handles.append(mpl.lines.Line2D([0], [0],
                        lw=0., marker='o', color=colors[i]))
 
     # Plotting each boundary mapping it with its
@@ -191,6 +209,7 @@ def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
         axe.plot(x_i, y_i, color=colors[numliq[i]], **kwargs)
 
     axe.legend(handles, labels)
+
 
 def plot2d_triangle_mesh(axe, tri, x_label='', y_label='',
                          color='k', linewidth=0.1,
@@ -213,6 +232,7 @@ def plot2d_triangle_mesh(axe, tri, x_label='', y_label='',
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
 
+
 def plot2d_image(axe, x_label='', y_label='',
                  image=None, image_file=None, **kwargs):
     """
@@ -223,6 +243,7 @@ def plot2d_image(axe, x_label='', y_label='',
     @param y_label (string) Name of the y_label (default '')
     @param image (array) image to plot (default: None)
     @param image_file (str) image file to plot (default: None)
+    @param kwargs (dict) rest of optional arguments given to imshow
     """
     assert image is not None or image_file is not None
 
@@ -233,12 +254,13 @@ def plot2d_image(axe, x_label='', y_label='',
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
 
-def plot2d_scalar_map(fig, axe, mesh, data,\
-        x_label='', y_label='', data_name='data',\
-        vmin=None, vmax=None, nv=None,\
-        colorbar=True, cbar_properties=None, cbar_ticks=None,\
-        cbar_ax=None, cbar_cax=None,\
-        shading='gouraud', cmap_name='jet', **kwargs):
+
+def plot2d_scalar_map(fig, axe, mesh, data,
+                      x_label='', y_label='', data_name='data',
+                      vmin=None, vmax=None, nv=None,
+                      colorbar=True, cbar_properties=None, cbar_ticks=None,
+                      cbar_ax=None, cbar_cax=None,
+                      shading='gouraud', cmap_name='jet', **kwargs):
     """
     Plot the 2d map of scalar data on triangulation
     (matplotlib tripcolor)
@@ -256,7 +278,7 @@ def plot2d_scalar_map(fig, axe, mesh, data,\
     @param nv (integer) Number of sample for colorbar range
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -308,12 +330,14 @@ def plot2d_scalar_map(fig, axe, mesh, data,\
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
 
-def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
-         x_label='', y_label='', data_name='data',\
-         vmin=None, vmax=None, nv=11, levels=None, \
-         colorbar=True, cbar_properties=None, cbar_ticks=None, \
-         cbar_ax=None, cbar_cax=None,\
-         cmap_name='jet', **kwargs):
+
+def plot2d_scalar_filled_contour(fig, axe, mesh, data,
+                                 x_label='', y_label='', data_name='data',
+                                 vmin=None, vmax=None, nv=11, levels=None,
+                                 colorbar=True, cbar_properties=None,
+                                 cbar_ticks=None,
+                                 cbar_ax=None, cbar_cax=None,
+                                 cmap_name='jet', **kwargs):
     """
     Plot a 2d filled contour of scalar data on triangulation
     (matplotlib tricontourf)
@@ -332,7 +356,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
     @param levels (np.array) levels used for contours (default None)
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -392,12 +416,13 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,\
 
     return img
 
-def plot2d_scalar_contour(fig, axe, mesh, data,\
-        x_label='', y_label='', data_name='data',\
-        vmin=None, vmax=None, nv=11, levels=None,\
-        colorbar=True, cbar_properties=None, cbar_ticks=None,\
-        cbar_ax=None, cbar_cax=None,\
-        colors=None, cmap_name='jet', **kwargs):
+
+def plot2d_scalar_contour(fig, axe, mesh, data,
+                          x_label='', y_label='', data_name='data',
+                          vmin=None, vmax=None, nv=11, levels=None,
+                          colorbar=True, cbar_properties=None, cbar_ticks=None,
+                          cbar_ax=None, cbar_cax=None,
+                          colors=None, cmap_name='jet', **kwargs):
     """
     Plot a 2d contour of scalar data on triangulation
     (matplotlib tricontour)
@@ -416,7 +441,7 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
     @param levels (np.array) levels used for contours (default None)
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -429,7 +454,7 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
     cmap = cm.get_cmap(name=cmap_name, lut=None)
 
     # Setting levels with min, max and nv values if levels is not prescribed
-    if vmax is not None or vmin is not None or nv!=11:
+    if vmax is not None or vmin is not None or nv != 11:
         assert levels is None
         vmin, vmax = set_extrema(data, vmin, vmax)
         levels = np.linspace(vmin, vmax, nv)
@@ -488,13 +513,14 @@ def plot2d_scalar_contour(fig, axe, mesh, data,\
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
 
+
 def plot2d_vectors(fig, axe, mesh, data_x, data_y,
-                   x_label='', y_label='', data_name='data',\
-                   normalize=True, scale=50, \
-                   vmin=None, vmax=None, nv=None,\
-                   colorbar=True, cbar_properties=None, cbar_ticks=None,\
-                   cbar_ax=None, cbar_cax=None,\
-                   grid_xlim=None, grid_ylim=None, grid_resolution=None,\
+                   x_label='', y_label='', data_name='data',
+                   normalize=True, scale=50,
+                   vmin=None, vmax=None, nv=None,
+                   colorbar=True, cbar_properties=None, cbar_ticks=None,
+                   cbar_ax=None, cbar_cax=None,
+                   grid_xlim=None, grid_ylim=None, grid_resolution=None,
                    color=None, cmap_name='jet', **kwargs):
     """
     Plot 2d vectors (data_x, data_y) on triangulation
@@ -516,7 +542,7 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
     @param nv (integer) Number of sample for colorbar range (default 10)
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -601,14 +627,16 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
 
-def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
-               x_label='', y_label='', data_name='data',\
-               density=1.5, arrowsize=1.5,\
-               vmin=None, vmax=None, nv=None,\
-               colorbar=True, cbar_properties=None, cbar_ticks=None,\
-               cbar_ax=None, cbar_cax=None,\
-               grid_xlim=None, grid_ylim=None, grid_resolution=[500, 500],\
-               color=None, cmap_name='jet', linewidth=0.5, **kwargs):
+
+def plot2d_streamlines(fig, axe, mesh, data_x, data_y,
+                       x_label='', y_label='', data_name='data',
+                       density=1.5, arrowsize=1.5,
+                       vmin=None, vmax=None, nv=None,
+                       colorbar=True, cbar_properties=None, cbar_ticks=None,
+                       cbar_ax=None, cbar_cax=None,
+                       grid_xlim=None, grid_ylim=None,
+                       grid_resolution=[500, 500],
+                       color=None, cmap_name='jet', linewidth=0.5, **kwargs):
     """
     Plot 2d streamlines based on vectorial data (data_x, data_y)
     (matplotlib streamplot on cartesian subgrid)
@@ -629,7 +657,7 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
     @param nv (integer) Number of sample for colorbar range (default 10)
     @param colorbar (bool) show colorbar (default: True)
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
@@ -685,7 +713,8 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
 
             if cbar_properties is not None:
                 cbar = custom_cbar(
-                    fig, img.lines, cbar_ax, cbar_cax, cbar_ticks, cbar_properties)
+                    fig, img.lines, cbar_ax, cbar_cax, cbar_ticks,
+                    cbar_properties)
             else:
                 cbar = fig.colorbar(
                     img.lines, ax=cbar_ax, cax=cbar_cax, ticks=cbar_ticks)
@@ -711,19 +740,20 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,\
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
 
+
 def custom_cbar(fig, img, cbar_ax,
-        cbar_cax, cbar_ticks, cbar_properties):
+                cbar_cax, cbar_ticks, cbar_properties):
     """
     Adding custom cbar to a figure
 
     @param fig (matplotlib.figure) matplotlib figure structure
-    @param img (matplotlib object) matplotlib mappable object 
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar 
+    @param img (matplotlib object) matplotlib mappable object
+    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
     axes will be stolen. If a list of axes is given they will all be resized
     to make room for the colorbar axes.
     @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
     @param cbar_properties (dict) list additional properties of the colorbar
-    @param cbar_ticks (list) list of values where to show color bar ticks 
+    @param cbar_ticks (list) list of values where to show color bar ticks
     (will overwrite ticks contained in cbar_properties)
 
     @return colorbar (matplotlib.pyplot.colorbar)
@@ -755,6 +785,7 @@ def custom_cbar(fig, img, cbar_ax,
         format=deco_cbar['format'],
         drawedges=deco_cbar['drawedges'])
 
+
 def plot2d_quadrangle_mesh(fig, axe, x, y, ikle, **kwargs):
     """
     Plotting a 2d spectrum data
@@ -776,6 +807,7 @@ def plot2d_quadrangle_mesh(fig, axe, x, y, ikle, **kwargs):
     # Adding that to the axe
     axe.add_collection(p_c)
 
+
 def plot2d_spectrum(fig, axe, x, y, ikle, data, **kwargs):
     """
     Plotting a 2d spectrum data
@@ -789,7 +821,7 @@ def plot2d_spectrum(fig, axe, x, y, ikle, data, **kwargs):
     @param kwargs (dict) rest of optional arguments given to scalar_map
     """
 
-    #@todo add plot2d_scalar_map arguments
+    # @todo add plot2d_scalar_map arguments
     # Building bogus triangulation by splitting quadrangles in two
     nelem, _ = ikle.shape
     triangles = np.zeros((nelem*2, 3))

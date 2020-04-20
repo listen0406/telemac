@@ -14,8 +14,10 @@ from utils.exceptions import TelemacException
 from execution.process import print_twice
 from execution.get import get_file_format
 
+
 def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
-                  section_name, zone_name, weir_name, use_link, i_part, concat):
+                  section_name, zone_name, weir_name,
+                  use_link, i_part, concat):
 
     """
     @brief copies the partitions
@@ -25,10 +27,7 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
     @param geom (string): name of the geometry file
     @param fmtgeom (string): format of the geometry file
     @param conlim (string): the name of the *.cli file
-    @param i_files (list): list of input files for the CAS
     @param ncsize (int): number of processors
-    @param bypass (boolean): continue execution after exception was
-      raised if True, kill the execution otherwise
     @param section_name (string): path to the section ascii input file. This
         file has to be split by partel at the same time as the geometry file.
         To do so, partel needs to know its name, which is why it is returned
@@ -48,8 +47,8 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
     if ncsize < 2:
         return True
     # ~~ split GEO, g_conlim, SECTIONS, ZONES and WEIR file ~~~~~~~~~~~~~~~~~
-    print('\n... partitioning base files '\
-            '(geo, conlim, sections, zones and weirs)')
+    print('\n... partitioning base files '
+          '(geo, conlim, sections, zones and weirs)')
     run_partel(partel, geom, fmtgeom, conlim, ncsize, False,
                section_name, zone_name, weir_name, geom, fmtgeom, i_part,
                concat)
@@ -62,25 +61,27 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
         if submit[5][-4:] == 'GEOM':
             continue
         elif submit[5][0:7] == 'SELAFIN':
-            print('  partitioning: '+ path.basename(file_name))
+            print('  partitioning: ' + path.basename(file_name))
             file_format = get_file_format(cas, k)
             run_partel(partel, file_name, file_format, conlim, ncsize,
                        False, section_name, zone_name, weir_name, geom,
                        fmtgeom, i_part, concat)
         elif submit[5][0:5] == 'PARAL' or \
-             (submit[5][0:5] == 'WEIRS' and weir_name == ''):
+                (submit[5][0:5] == 'WEIRS' and weir_name == ''):
             if use_link:
-                print('  duplilinking: '+ path.basename(file_name))
+                print('  duplilinking: ' + path.basename(file_name))
                 for n in range(ncsize):
                     symlink_file(file_name,
-                                 file_name+('00000'+str(ncsize-1))[-5:]+\
+                                 file_name+('00000'+str(ncsize-1))[-5:] +
                                  '-'+('00000'+str(n))[-5:])
             else:
-                print('    duplicating: '+ path.basename(file_name))
+                print('    duplicating: ' + path.basename(file_name))
                 for n in range(ncsize):
                     shutil.copy2(file_name,
-                                 file_name+('00000'+str(ncsize-1))[-5:]+\
+                                 file_name+('00000'+str(ncsize-1))[-5:] +
                                  '-'+('00000'+str(n))[-5:])
+
+    return True
 
 
 def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
@@ -105,19 +106,18 @@ def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
         has the same treatment as the one above.
     @param weir_name (string): path to the weir ascii input file. This file
         has the same treatment as the one above.
+    @param geom (string): path to the geometry file
     @param fmtgeom (string): format of the geometry file (serafin, serafind,
         med)
     @param i_part (int): type of partitionner, 1:metis; 2: scotch
     @param concat (boolean): If output is concatenate
-
-    @return void
     """
     partel_input = 'partel_'+par_file+'.par'
     partel_log = 'partel_'+par_file+'.log'
     put_file_content(partel_input,
                      [par_file, file_format, conlim, str(ncsize), str(i_part),
-                      section_name, zone_name, weir_name, geom, fmtgeom, concat,
-                      ''])
+                      section_name, zone_name, weir_name, geom, fmtgeom,
+                      concat, ''])
     par_cmd = partel.replace('<partel.log>', partel_log)\
                     .replace('<partel.par>', partel_input).split(';')
 
@@ -127,15 +127,16 @@ def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
         tail, code = mes.run_cmd(par, bypass)
         if code != 0:
             if path.exists(partel_log):
-                log = "Here is the log:\n"+ \
+                log = "Here is the log:\n" + \
                       '\n'.join(get_file_content(partel_log))
             else:
                 log = "No log available check command:\n"+par_cmd
-            raise TelemacException(\
-                     'Could not split your file '+par_file\
-                     +' with the error as follows:'\
-                     +'\n        '+tail\
-                     +'\n\n'+log)
+            raise TelemacException(
+                                   'Could not split your file '+par_file
+                                   + ' with the error as follows:'
+                                   + '\n        '+tail
+                                   + '\n\n'+log)
+
 
 def run_code(exe, sortiefile):
 
@@ -152,7 +153,7 @@ def run_code(exe, sortiefile):
     lasterr = []
     lastout = []
     # If sortiefile is required, open it
-    if sortiefile != None:
+    if sortiefile is not None:
         ofile = open(sortiefile, "w")
     # Start process with command 'exe', and direct standard output and
     # standard error into PIPE (part of the Popen object called proc)
@@ -181,6 +182,7 @@ def run_code(exe, sortiefile):
     if proc.returncode != 0:
         raise TelemacException('Fail to run\n'+exe)
 
+
 def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
                      ncsize):
 
@@ -193,10 +195,7 @@ def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
     @param fmtgeo (string): format of the global geometry file
         (serafin, serafind, med)
     @param globnd (string): global boundary file (.cli)
-    @param o_files (list): list of the output files
     @param ncsize (int): the number of processors
-    @param bypass (boolean): continue execution after exception was
-        raised if True, kill the execution otherwise
 
     @return True if there is only one processor or no exception was
         raised or bypass is True
@@ -210,7 +209,7 @@ def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
         file_name = submit[1]
         tpe = submit[5]
         if tpe[0:7] == 'SELAFIN':
-            print('     collecting: '+ path.basename(file_name))
+            print('     collecting: ' + path.basename(file_name))
             file_format = get_file_format(cas, k)
             # We need nplan for gretel in med format
             try:
@@ -220,8 +219,9 @@ def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
             run_gretel(gretel, file_name, file_format, glogeo, fmtgeo,
                        globnd, ncsize, nplan, False)
         if tpe[0:6] == 'DELWAQ':
-            print('     collecting: '+ path.basename(file_name))
+            print('     collecting: ' + path.basename(file_name))
             run_gredel(gretel, file_name, glogeo, tpe[6:], ncsize, False)
+
 
 def run_gretel(gretel, gre_file, file_format, geom, geo_format, bnd,
                ncsize, nplan, bypass):
@@ -254,15 +254,15 @@ def run_gretel(gretel, gre_file, file_format, geom, geo_format, bnd,
     tail, code = mes.run_cmd(cmd, bypass)
     if code != 0:
         if path.exists(gretel_log):
-            log = "Here is the log:\n"+ \
+            log = "Here is the log:\n" + \
                   '\n'.join(get_file_content(gretel_log))
         else:
             log = "No log available check command:\n"+cmd
-        raise TelemacException(\
-                 'Could not split your file '+gre_file\
-                 +' (runcode='+str(code)+') with the error as follows:'\
-                 +'\n        '+tail+'\n\n'+log)
-    return
+        raise TelemacException(
+            'Could not split your file '+gre_file
+            + ' (runcode='+str(code)+') with the error as follows:'
+            + '\n        '+tail+'\n\n'+log)
+
 
 def run_gredel(gredel, gredel_file, geom, gredel_type, ncsize, bypass):
 
@@ -295,7 +295,6 @@ def run_gredel(gredel, gredel_file, geom, gredel_type, ncsize, bypass):
 
     tail, code = mes.run_cmd(cmd, bypass)
     if code != 0:
-        raise TelemacException(\
-           'Could not split your file (runcode='+str(code)+\
+        raise TelemacException(
+           'Could not split your file (runcode='+str(code) +
            ').\n      '+gredel_file+'\n        '+tail)
-    return

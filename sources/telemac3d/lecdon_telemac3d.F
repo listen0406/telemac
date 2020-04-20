@@ -3,7 +3,8 @@
 !                    ***************************
 !
      &(MOTCAR,FILE_DESC,PATH,NCAR,
-     & CAS_FILE,DICO_FILE)
+     & CAS_FILE,DICO_FILE,
+     & GAIA_CAS_FILE,GAIA_DICO_FILE)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -97,7 +98,7 @@
 !+        V7P2
 !+  Scheme for advection of tracers (SCHCTA) completed when there are
 !+  several tracers and not the corresponding number of values given.
-!+  Previously the default value 5 was given. Exit of S3D_PVSCOand S3D_PVSNCO
+!+  Previously the default value 5 was given. Exit of S3D_PVSCO and S3D_PVSNCO
 !+  precluded when no sediment. A section reading sediment parameters
 !+  is now executed also IF(S3D_MIXTE)...
 !
@@ -158,8 +159,11 @@
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
       INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
+      !API
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
+      CHARACTER(LEN=PATH_LEN), OPTIONAL, INTENT(IN)    :: GAIA_CAS_FILE
+      CHARACTER(LEN=PATH_LEN), OPTIONAL, INTENT(IN)    :: GAIA_DICO_FILE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -183,7 +187,7 @@
       DOUBLE PRECISION   MOTREA(MAXKEYWORD)
       LOGICAL            MOTLOG(MAXKEYWORD)
       CHARACTER(LEN=72)  MOTCLE(4,MAXKEYWORD,2)
-      CHARACTER(LEN=PATH_LEN) DUMMY
+      CHARACTER(LEN=PATH_LEN) DUMMY, DUMMY2
       LOGICAL DOC
       INTEGER :: ID_DICO, ID_CAS
 !
@@ -355,6 +359,8 @@
           T3DBB2=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DFLO') THEN
           T3DFLO=I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DBLO') THEN
+          T3DBLO=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DS2D') THEN
           T3DS2D=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DBUS') THEN
@@ -544,11 +550,16 @@
       IND_SED = 0
       IF( INCLUS(COUPLING,'GAIA') ) THEN
         DUMMY = ' '
+        DUMMY2 = ' '
+        IF(PRESENT(GAIA_CAS_FILE)) THEN
+          DUMMY = GAIA_CAS_FILE
+          DUMMY2 = GAIA_DICO_FILE
+        ENDIF
         ! This will increase ntrac by adding the tracer from gaia
         ! It will also set ind_sed (which points to the first gaia
         ! tracer)
         CALL LECDON_TELEMAC3D_GAIA(MOTCAR_GAIA,FILE_DESC_GAIA,PATH,
-     &                             NCAR,DUMMY,DUMMY)
+     &                             NCAR,DUMMY,DUMMY2)
       ENDIF
 !
 !     LOCATING TRACERS OF IMPORTANCE TO TELEMAC-3D
@@ -1386,7 +1397,7 @@
       S3D_FLOC=  MOTLOG( ADRESS(3,91))
 !     MIXED SEDIMENT
       S3D_MIXTE=  MOTLOG( ADRESS(3,92))
-!     LOGICAL S3D_SEDNCOIS DEDUCED FROM S3D_MIXTEAND S3D_SEDCO
+!     LOGICAL S3D_SEDNCO IS DEDUCED FROM S3D_MIXTE AND S3D_SEDCO
       S3D_SEDNCO=S3D_MIXTE.EQV.S3D_SEDCO
 !     CONTINUITY CORRECTION ON OPEN BOUNDARIES
       CONCOR=  MOTLOG( ADRESS(3,93))
@@ -1543,8 +1554,12 @@
       T3D_FILES(T3DRST)%NAME=MOTCAR( ADRESS(4,85) )
 !     RESTART FILE FORMAT
       T3D_FILES(T3DRST)%FMT = MOTCAR( ADRESS(4,84) )(1:8)
-!     DROGUES FILE
+!     ASCII DROGUES FILE
       T3D_FILES(T3DFLO)%NAME=MOTCAR( ADRESS(4,91) )
+!     BINARY DROGUES FILE
+      T3D_FILES(T3DBLO)%NAME=MOTCAR( ADRESS(4,102) )
+!     BINARY DROGUES FILE FORMAT
+      T3D_FILES(T3DBLO)%FMT = MOTCAR( ADRESS(4,103) )(1:8)
 !     2D CONTINUATION FILE
       T3D_FILES(T3DS2D)%NAME=MOTCAR( ADRESS(4,92) )
 !     FORMAT OF THE 2D CONTINUATION FILE
@@ -1631,7 +1646,7 @@
         ENDIF
       ENDIF
 !
-! S3D_CFDEPno longer used, replaced by S3D_CONC(1)
+! S3D_CFDEP no longer used, replaced by S3D_CONC(1)
 !
 !        IF(S3D_SEDCO) THEN
 !          S3D_CFDEP=S3D_CONC_LAYER(S3D_NCOUCH)

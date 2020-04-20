@@ -1,11 +1,5 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!brief USER API FUNCTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!history Y AUDOUIN (EDF R&D, LNHE)
-!+       21/08/2013
-!+       V6P3
-!+       Creation of the file
+!>@brief USER API FUNCTIONS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       MODULE API_INTERFACE
@@ -26,12 +20,13 @@
       USE API_INSTANCE_WAC
       USE API_RUN_WAC
       USE API_COUPLING
-      USE DECLARATIONS_PARTEL
+      USE DECLARATIONS_PARTEL, PAR_CODE => CODE
       USE BIEF_DEF,ONLY:EX_NCSIZE=>NCSIZE
-      USE DECLARATIONS_SPECIAL, ONLY: STD_OUTPUT, LU
+      USE DECLARATIONS_SPECIAL, ONLY: STD_OUTPUT, LU, PARTEL_CONCAT
 
       IMPLICIT NONE
       INTEGER, EXTERNAL :: GLOBAL_TO_LOCAL_POINT
+      INTEGER, PARAMETER :: STR_LEN = 250
 !
       CONTAINS
 !
@@ -40,23 +35,26 @@
 !***********************************************************************
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE TELEMAC2D VARIABLES
+      !>@brief Run partel
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN & C. GOEURY (EDF R&D, LNHE)
-      !+       24/08/2016
-      !+       V6P3
-      !+       PARTITIONNING TREATMENT
-      !
+      !>@param[in] CODE Short name of code for wich running partel
+      !!               (T2D, T3D...)
+      !>@param[in] NAMEINP Name of the geometry file
+      !>@param[in] NAMECLI Name of the boundary conditions file
+      !>@param[in] NPARTS  Number of partitions
+      !>@param[in] PMETHOD 1: for metis 2: for scotch
+      !>@param[in] FFORMAT Format of the geometry file
+      !>@param[in] NAMESEC Name of the section file ' ' if there are none
+      !>@param[in] NAMEZFI Name of the friction zone file ' ' if there are none
+      !>@param[in] NAMESEU Name of the weir file ' ' if there are none
+      !>@param[out] ierr 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_PARTEL(ID,NAMEINP, NAMECLI, NPARTS, PMETHOD,
+      SUBROUTINE RUN_PARTEL(CODE,NAMEINP, NAMECLI, NPARTS, PMETHOD,
      &  FFORMAT,NAMESEC, NAMEZFI,NAMESEU, IERR)
 !
 !
-        INTEGER,            INTENT(IN) :: ID
+        CHARACTER(LEN=3),   INTENT(IN) :: CODE
         INTEGER,            INTENT(OUT):: IERR
         CHARACTER(LEN=250), INTENT(IN) :: NAMEINP
         CHARACTER(LEN=250), INTENT(IN) :: NAMECLI
@@ -70,6 +68,7 @@
         INTEGER :: TMP_LU
 !
         IERR = 0
+        PAR_CODE = CODE
         ! PARTEL might change lu value
         TMP_LU = LU
         ! If ask for writing in a log file
@@ -82,6 +81,11 @@
         ! PARITIONING THE GEOMETRY FILE
         CALL PARTEL(NAMEINP, NAMECLI, NPARTS, PMETHOD, FFORMAT,
      &  NAMESEC, NAMEZFI, NAMESEU)
+        IF(PARTEL_CONCAT) THEN
+          WRITE(LU,*) 'PARTEL-CONCAT NOT HANDLED BY API'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         IF(.NOT. STD_OUTPUT) THEN
           CLOSE(LU)
         ENDIF
@@ -92,22 +96,22 @@
 !
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE TELEMAC2D VARIABLES
+      !>@brief Run parres
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY C. GOEURY (EDF R&D, LNHE)
-      !+       31/08/2016
-      !+       V7p1
-      !+       PARTITIONNING TREATMENT
-      !
+      !>@param[in] CODE Short name of code for wich running partel
+      !!               (T2D, T3D...)
+      !>@param[in] NAMEGEO Name of the geometry file
+      !>@param[in] NAMEINP Name of the file to be partitionned
+      !>@param[in] NPARTS Number of partitions
+      !>@param[in] GEOFORMAT Format of the geometry file
+      !>@param[in] INPFORMAT Format of the file to be partitioned
+      !>@param[out] ierr 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_PARRES(ID,NAMEGEO, NAMEINP, NPARTS, GEOFORMAT,
+      SUBROUTINE RUN_PARRES(CODE,NAMEGEO, NAMEINP, NPARTS, GEOFORMAT,
      &     INPFORMAT,IERR)
 !
-        INTEGER,            INTENT(IN) :: ID
+        CHARACTER(LEN=3),   INTENT(IN) :: CODE
         INTEGER,            INTENT(OUT):: IERR
         CHARACTER(LEN=250), INTENT(IN) :: NAMEGEO
         CHARACTER(LEN=250), INTENT(IN) :: NAMEINP
@@ -118,6 +122,7 @@
         INTEGER :: TMP_LU
 !
         IERR = 0
+        PAR_CODE = CODE
         TMP_LU = LU
         IF(.NOT. STD_OUTPUT) THEN
           CALL GET_FREE_ID(LU)
@@ -136,22 +141,22 @@
 !
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE TELEMAC2D VARIABLES
+      !>@brief Running gretel
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY C. GOEURY (EDF R&D, LNHE)
-      !+       24/08/2016
-      !+       V6P3
-      !+       PARTITIONNING TREATMENT
-      !
+      !>@param[in] CODE Short name of code for wich running partel
+      !!               (T2D, T3D...)
+      !>@param[in] GEO Name of the geometry file
+      !>@param[in,out] GEOFORMAT Format of the geometry file
+      !>@param[in] BND Name of the boudnary file
+      !>@param[in] RES Name of the result file
+      !>@param[in,out] RESFORMAT Format of the result file
+      !>@param[in] NPROC Number of processors
+      !>@param[in] NPLAN_RES Number of planes for the result file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_GRETEL(ID,GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,
+      SUBROUTINE RUN_GRETEL(CODE,GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,
      &     NPLAN_RES)
 !
-        INTEGER,           INTENT(IN) :: ID
+        CHARACTER(LEN=3),  INTENT(IN) :: CODE
         CHARACTER(LEN=250), INTENT(IN) :: GEO
         CHARACTER(LEN=250), INTENT(IN) :: RES
         CHARACTER(LEN=250), INTENT(IN) :: BND
@@ -177,6 +182,916 @@
         LU = TMP_LU
 
       END SUBROUTINE RUN_GRETEL
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Check that the instance exist
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE CHECK_INSTANCE(ID, TAG, IERR)
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        IF (TAG == 'T2D') THEN
+          CALL CHECK_INSTANCE_T2D(ID,IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL CHECK_INSTANCE_T3D(ID,IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL CHECK_INSTANCE_SIS(ID,IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL CHECK_INSTANCE_ART(ID,IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL CHECK_INSTANCE_WAC(ID,IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+        ENDIF
+!
+        END SUBROUTINE
+!
+!***********************************************************************
+! Get/set
+!***********************************************************************
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Get a double array
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[in,out] VALEUR Contaings the read value
+      !>@param[in] DIM1 Dimension of the array
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !>@param[in] BLOCK_INDEX Used for bief bloc represent index of the
+      !!                      array in the bloc to extract
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_DOUBLE_ARRAY
+     &   (ID, TAG, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+
+        IF (TAG == 'T2D') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL GET_DOUBLE_ARRAY_T2D_D(
+     &            INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL GET_DOUBLE_ARRAY_T2D_D(
+     &            INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          ENDIF
+        ELSE IF (TAG == 'T3D') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL GET_DOUBLE_ARRAY_T3D_D(
+     &            INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL GET_DOUBLE_ARRAY_T3D_D(
+     &            INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          ENDIF
+        ELSE IF (TAG == 'SIS') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL GET_DOUBLE_ARRAY_SIS_D(
+     &            INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL GET_DOUBLE_ARRAY_SIS_D(
+     &            INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          ENDIF
+        ELSE IF (TAG == 'ART') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL GET_DOUBLE_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL GET_DOUBLE_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          ENDIF
+        ELSE IF (TAG == 'WAC') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL GET_DOUBLE_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL GET_DOUBLE_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          ENDIF
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE GET_DOUBLE_ARRAY
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Set a double array
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[in,out] VALEUR Containis the read value
+      !>@param[in] DIM1 Dimension of the array
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !>@param[in] BLOCK_INDEX Used for bief bloc represent index of the
+      !!                      array in the bloc to extract
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ARRAY
+     &   (ID, TAG, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,          INTENT(IN)    :: BLOCK_INDEX
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL SET_DOUBLE_ARRAY_T2D_D(
+     &            INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL SET_DOUBLE_ARRAY_T2D_D(
+     &            INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          END IF
+        ELSE IF (TAG == 'T3D') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL SET_DOUBLE_ARRAY_T3D_D(
+     &            INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL SET_DOUBLE_ARRAY_T3D_D(
+     &            INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          END IF
+        ELSE IF (TAG == 'SIS') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL SET_DOUBLE_ARRAY_SIS_D(
+     &            INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL SET_DOUBLE_ARRAY_SIS_D(
+     &            INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          END IF
+        ELSE IF (TAG == 'ART') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL SET_DOUBLE_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL SET_DOUBLE_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          END IF
+        ELSE IF (TAG == 'WAC') THEN
+          IF(PRESENT(BLOCK_INDEX))THEN
+             CALL SET_DOUBLE_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR, BLOCK_INDEX)
+          ELSE
+             CALL SET_DOUBLE_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+          END IF
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE SET_DOUBLE_ARRAY
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Get a integer array
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[in,out] VALEUR Containis the read value
+      !>@param[in] DIM1 Dimension of the array
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ARRAY
+     &   (ID, TAG, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          CALL GET_INTEGER_ARRAY_T2D_D(
+     &            INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL GET_INTEGER_ARRAY_T3D_D(
+     &            INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL GET_INTEGER_ARRAY_SIS_D(
+     &            INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL GET_INTEGER_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL GET_INTEGER_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE GET_INTEGER_ARRAY
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Set a integer array
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[in,out] VALEUR Containis the read value
+      !>@param[in] DIM1 Dimension of the array
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ARRAY
+     &   (ID, TAG, VARNAME, VALEUR, DIM1, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        INTEGER,                    INTENT(IN)    :: DIM1
+        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          CALL SET_INTEGER_ARRAY_T2D_D(
+     &            INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL SET_INTEGER_ARRAY_T3D_D(
+     &            INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL SET_INTEGER_ARRAY_SIS_D(
+     &            INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL SET_INTEGER_ARRAY_ART_D(
+     &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL SET_INTEGER_ARRAY_WAC_D(
+     &            INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
+     &            IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE SET_INTEGER_ARRAY
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Get a double variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[out] VALEUR Containis the read value
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_DOUBLE
+     &   (ID, TAG, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        DOUBLE PRECISION,           INTENT(OUT)   :: VALEUR
+        INTEGER,                    INTENT(INOUT) :: INDEX1
+        INTEGER,                    INTENT(INOUT) :: INDEX2
+        INTEGER,                    INTENT(INOUT) :: INDEX3
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        VALEUR = 0.D0
+        IF (TAG == 'T2D') THEN
+          CALL GET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
+     &                         INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL GET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                         INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL GET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
+     &                         INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL GET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                         INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL GET_DOUBLE_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
+     &                         INDEX1, INDEX2, INDEX3, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE GET_DOUBLE
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Defines the value of a double variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to write
+      !>@param[in] VALEUR The value to write in the variable
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE
+     &   (ID, TAG, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
+        DOUBLE PRECISION,           INTENT(IN)    :: VALEUR
+        INTEGER,                    INTENT(IN) :: INDEX1
+        INTEGER,                    INTENT(IN) :: INDEX2
+        INTEGER,                    INTENT(IN) :: INDEX3
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          CALL SET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
+     &                         INDEX1,INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL SET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                         INDEX1,INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL SET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
+     &                         INDEX1,INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL SET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                         INDEX1,INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL SET_DOUBLE_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
+     &                         INDEX1,INDEX2, INDEX3, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE SET_DOUBLE
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Get an integer variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[out] VALEUR Containis the read value
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER(ID, TAG, VARNAME, VALEUR,
+     &             INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          CALL GET_INTEGER_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
+     &                       INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL GET_INTEGER_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                       INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL GET_INTEGER_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
+     &                       INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL GET_INTEGER_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                       INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL GET_INTEGER_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
+     &                       INDEX1, INDEX2, INDEX3, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE GET_INTEGER
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Defines the value of an integer variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to write
+      !>@param[in] VALEUR The value to write in the variable
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER(ID, TAG, VARNAME, VALEUR,
+     &             INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          CALL SET_INTEGER_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL SET_INTEGER_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL SET_INTEGER_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL SET_INTEGER_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL SET_INTEGER_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE SET_INTEGER
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Get a string variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[out] VALEUR Containis the read value
+      !>@param[in] VALUELEN Length of the string
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_STRING(ID, TAG, VARNAME, VALEUR,
+     &             VALUELEN, INDEX1, INDEX2, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(len=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        ! Harcoded 250 forced by intel (otherwise get string does not
+        ! work...)
+        CHARACTER(len=250), INTENT(OUT) :: VALEUR
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        ! Temporary array with a good length
+        CHARACTER :: TMP(VALUELEN)
+        INTEGER I
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        VALEUR = REPEAT(' ', 250)
+
+        IF (TAG == 'T2D') THEN
+          CALL GET_STRING_T2D_D(INSTANCE_LIST_T2D(ID),VARNAME, TMP,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL GET_STRING_T3D_D(INSTANCE_LIST_T3D(ID),VARNAME, TMP,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL GET_STRING_SIS_D(INSTANCE_LIST_SIS(ID),VARNAME, TMP,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL GET_STRING_ART_D(INSTANCE_LIST_ART(ID),VARNAME, TMP,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL GET_STRING_WAC_D(INSTANCE_LIST_WAC(ID),VARNAME, TMP,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+        DO I=1,VALUELEN
+          VALEUR(I:I) = TMP(I)
+        ENDDO
+!
+      END SUBROUTINE GET_STRING
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Defines the value of a string variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to write
+      !>@param[in] VALEUR The value to write in the variable
+      !>@param[in] VALUELEN Length of the string
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_STRING(ID, TAG, VARNAME, VALEUR,
+     &             VALUELEN, INDEX1, INDEX2, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          CALL SET_STRING_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL SET_STRING_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL SET_STRING_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL SET_STRING_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL SET_STRING_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
+     &                          VALUELEN, INDEX1, INDEX2, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE SET_STRING
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Get a boolean variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to read
+      !>@param[out] VALEUR Containis the read value
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_BOOLEAN
+     &     (ID, TAG, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          CALL GET_BOOLEAN_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL GET_BOOLEAN_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL GET_BOOLEAN_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL GET_BOOLEAN_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL GET_BOOLEAN_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE GET_BOOLEAN
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Defines the value of a boolean variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable to write
+      !>@param[in] VALEUR The value to write in the variable
+      !>@param[in] INDEX1 Index on the first dimension
+      !>@param[in] INDEX2 Index on the second dimension
+      !>@param[in] INDEX3 Index on the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_BOOLEAN
+     &     (ID, TAG, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          CALL SET_BOOLEAN_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL SET_BOOLEAN_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL SET_BOOLEAN_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL SET_BOOLEAN_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL SET_BOOLEAN_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
+     &                        INDEX1, INDEX2, INDEX3, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE SET_BOOLEAN
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Get informations on a variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the variable
+      !>@param[out] VARTYPE Type of the variable
+      !!                        (INTEGER, DOUBLE, STRING, BOOLEAN)
+      !>@param[out] READONLY 0 if the variable is read only
+      !!                        1 IF IT IS WRITTABLE
+      !>@param[out] NDIM Number of dimension
+      !!                        (0 IF IT IS NOT AN ARRAY)
+      !>@param[out] IENT 1 if the numbering is on point
+      !>@param[out] JENT 1 if the numbering is on point
+      !>@param[out] KENT 1 if the numbering is on point
+      !>@param[out] GETPOS 1 if the numbering is on point
+      !>@param[out] SETPOS 1 if the numbering is on point
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_TYPE
+     &        (TAG, VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &         GETPOS,SETPOS,IERR)
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_TYPE_LEN),     INTENT(OUT) :: VARTYPE
+        LOGICAL,               INTENT(OUT) :: READONLY
+        INTEGER,               INTENT(OUT) :: NDIM
+        INTEGER,               INTENT(OUT) :: IERR
+        INTEGER,               INTENT(OUT) :: IENT
+        INTEGER,               INTENT(OUT) :: JENT
+        INTEGER,               INTENT(OUT) :: KENT
+        INTEGER,               INTENT(OUT) :: GETPOS
+        INTEGER,               INTENT(OUT) :: SETPOS
+!
+        IF (TAG == 'T2D') THEN
+          CALL GET_VAR_TYPE_T2D_D
+     &          (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &           GETPOS, SETPOS, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL GET_VAR_TYPE_T3D_D
+     &          (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &           GETPOS, SETPOS, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL GET_VAR_TYPE_SIS_D
+     &          (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &           GETPOS, SETPOS, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL GET_VAR_TYPE_ART_D
+     &          (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &           GETPOS, SETPOS, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL GET_VAR_TYPE_WAC_D
+     &          (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &           GETPOS, SETPOS, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+      END SUBROUTINE GET_VAR_TYPE
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Get the size of each dimension of a varaible
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] VARNAME Name of the varaible
+      !>@param[out] DIM1 Size of the first dimension
+      !>@param[out] DIM2 Size of the second dimension
+      !>@param[out] DIM3 Size of the third dimension
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_SIZE(ID, TAG, VARNAME, DIM1, DIM2, DIM3, IERR)
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: DIM1
+        INTEGER,               INTENT(OUT) :: DIM2
+        INTEGER,               INTENT(OUT) :: DIM3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF (TAG == 'T2D') THEN
+          CALL GET_VAR_SIZE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME,
+     &                            DIM1, DIM2, DIM3, IERR)
+        ELSE IF (TAG == 'T3D') THEN
+          CALL GET_VAR_SIZE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME,
+     &                            DIM1, DIM2, DIM3, IERR)
+        ELSE IF (TAG == 'SIS') THEN
+          CALL GET_VAR_SIZE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME,
+     &                            DIM1, DIM2, DIM3, IERR)
+        ELSE IF (TAG == 'ART') THEN
+          CALL GET_VAR_SIZE_ART_D(INSTANCE_LIST_ART(ID), VARNAME,
+     &                            DIM1, DIM2, DIM3, IERR)
+        ELSE IF (TAG == 'WAC') THEN
+          CALL GET_VAR_SIZE_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME,
+     &                            DIM1, DIM2, DIM3, IERR)
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE GET_VAR_SIZE
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Get a description of each variable
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[out] VARNAME List of all the variables
+      !>@param[out] VARINFO List of all the descriptions
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_LIST(TAG, VARNAME, VARINFO, IERR)
+!
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN),  INTENT(INOUT) :: VARNAME(*)
+        CHARACTER(LEN=T2D_INFO_LEN), INTENT(INOUT) :: VARINFO(*)
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER I
+
+        IERR = 0
+        IF (TAG == 'T2D') THEN
+          DO I=1,NB_VAR_T2D
+            VARNAME(I) = VNAME_T2D(I)
+            VARINFO(I) = VINFO_T2D(I)
+          ENDDO
+        ELSE IF (TAG == 'T3D') THEN
+          DO I=1,NB_VAR_T3D
+            VARNAME(I) = VNAME_T3D(I)
+            VARINFO(I) = VINFO_T3D(I)
+          ENDDO
+        ELSE IF (TAG == 'SIS') THEN
+          DO I=1,NB_VAR_SIS
+            VARNAME(I) = VNAME_SIS(I)
+            VARINFO(I) = VINFO_SIS(I)
+          ENDDO
+        ELSE IF (TAG == 'ART') THEN
+          DO I=1,NB_VAR_ART
+            VARNAME(I) = VNAME_ART(I)
+            VARINFO(I) = VINFO_ART(I)
+          ENDDO
+        ELSE IF (TAG == 'WAC') THEN
+          DO I=1,NB_VAR_WAC
+            VARNAME(I) = VNAME_WAC(I)
+            VARINFO(I) = VINFO_WAC(I)
+          ENDDO
+        ELSE
+          IERR = UNKNOWN_MODULE
+          RETURN
+        ENDIF
+!
+      END SUBROUTINE
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Returns the error message of the instance
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] IERR Error code
+      !>@param[out] MESS The error message
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_ERROR_MESSAGE(ID,TAG,IERR,MESS)
+        INTEGER, INTENT(IN) :: ID
+        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        INTEGER, INTENT(IN) :: IERR
+        CHARACTER(LEN=ERROR_MESS_LEN), INTENT(OUT) :: MESS
+!
+        CHARACTER(LEN=T2D_INFO_LEN) :: INST_MESS
+        CHARACTER(LEN=50) :: ERR_TYPE
+        INTEGER :: IERR2
+!
+        CALL CHECK_INSTANCE(ID,TAG,IERR2)
+        IF(IERR2.NE.0) THEN
+          MESS = TRIM(ERR_MESS)
+        ELSE
+          IF (TAG == 'T2D') THEN
+            CALL GET_INSTANCE_ERROR_T2D(ID,INST_MESS)
+          ELSE IF (TAG == 'T3D') THEN
+            CALL GET_INSTANCE_ERROR_T3D(ID,INST_MESS)
+          ELSE IF (TAG == 'SIS') THEN
+            CALL GET_INSTANCE_ERROR_SIS(ID,INST_MESS)
+          ELSE IF (TAG == 'ART') THEN
+            CALL GET_INSTANCE_ERROR_ART(ID,INST_MESS)
+          ELSE IF (TAG == 'WAC') THEN
+            CALL GET_INSTANCE_ERROR_WAC(ID,INST_MESS)
+          ELSE
+            RETURN
+          ENDIF
+          CALL GET_ERROR_TYPE(IERR,ERR_TYPE)
+          MESS = TRIM(ERR_TYPE) // '\n' // INST_MESS
+        ENDIF
+!
+      END SUBROUTINE GET_ERROR_MESSAGE
+
 !
 !***********************************************************************
 !     TELEMAC2D
@@ -186,21 +1101,14 @@
 ! EXECUTION FUNCTIONS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE INSTANCE AND SET THE OUTPUT
+      !>@brief Initialise the instance and set the output
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID   [OUT]    ID OF THE INSTANCE
-      !PARAM LU    [IN]    OUTPUT STREAM ID
-      !PARAM LNG   [IN]    OUTPUT LANGUAGE 2 ENGLISH 1 FRENCH
-      !PARAM COMM  [IN]    MPI COMMUNICATOR
-      !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                   ERROR ID OTHERWISE
+      !>@param[out] ID Id of the instance
+      !>@param[in] LU Output stream id
+      !>@param[in] LNG Output language 2 english 1 french
+      !>@param[in] COMM Mpi communicator
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_SET_CONFIG_T2D(ID,LU,LNG,COMM,IERR)
 !
@@ -210,7 +1118,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'T2D'
         CALL CREATE_INSTANCE_T2D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -230,17 +1137,11 @@
       END SUBROUTINE RUN_SET_CONFIG_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief initializes variables for TELEMAC2D in case of coupling
+      !>@brief Initializes variables for TELEMAC2D in case of coupling
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID    [IN]    ID OF THE TELEMAC2D INSTANCE
-      !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                   ERROR ID OTHERWISE
+      !>@param[in] ID Id of the telemac2d instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE CPL_INIT(ID,IERR)
 !
@@ -255,29 +1156,27 @@
 
       END SUBROUTINE CPL_INIT
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF READS THE CASE FILE
+      !>@brief Reads the case file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
+      !>@param[in] ID Id of the instance
+      !>@param[in] CAS_FILE Path to the case file
+      !>@param[in] DICO_FILE Path to the dictionary file
+      !>@param[in] INIT If true p_init is called
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !>@param[in] GAIA_CAS Path to the gaia case file
+      !>@param[in] GAIA_DICO Path to the gaia dictionary file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
-      !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
-      !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_T2D(ID,CAS_FILE, DICO_FILE, INIT,IERR)
+      SUBROUTINE RUN_READ_CASE_T2D(ID,CAS_FILE, DICO_FILE,INIT,IERR,
+     &                             GAIA_CAS,GAIA_DICO)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
           LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO
 !
         INTEGER :: EXEC_POS
 !
@@ -293,23 +1192,18 @@
         INSTANCE_LIST_T2D(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
         CALL RUN_READ_CASE_T2D_D(INSTANCE_LIST_T2D(ID),CAS_FILE,
-     &                           DICO_FILE, INIT, IERR)
+     &                           DICO_FILE, INIT, IERR,
+     &                           GAIA_CAS,
+     &                           GAIA_DICO)
 !
       END SUBROUTINE RUN_READ_CASE_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF ALLOCATE ALL OF TELEMAC2D VARIABLES
+      !>@brief Allocate all of telemac2d variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_ALLOCATION_T2D(ID,IERR)
 !
@@ -333,18 +1227,11 @@
       END SUBROUTINE RUN_ALLOCATION_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE TELEMAC2D VARIABLES
+      !>@brief Initialise the telemac2d variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_INIT_T2D(ID,IERR)
 !
@@ -366,18 +1253,11 @@
       END SUBROUTINE RUN_INIT_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN TELEMAC2D
+      !>@brief Run a timestep in telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_T2D(ID,IERR)
 !
@@ -390,18 +1270,11 @@
       END SUBROUTINE RUN_TIMESTEP_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN TELEMAC2D without writing results
+      !>@brief Run a timestep in telemac2d without writing results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D(ID,IERR)
 !
@@ -423,18 +1296,11 @@
       END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN TELEMAC2D only writing results
+      !>@brief Run a timestep in telemac2d only writing results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_RES_T2D(ID,IERR)
 !
@@ -456,22 +1322,16 @@
 !
       END SUBROUTINE RUN_TIMESTEP_RES_T2D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF FINALIZE A TELEMAC2D RUN
+      !>@brief Finalize a telemac2d run
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_FINALIZE_T2D(ID,IERR)
 !
         INTEGER :: EXEC_POS
+        INTEGER, OPTIONAL,          INTENT(IN)    :: BLOCK_INDEX
 !
         INTEGER,            INTENT(IN) :: ID
         INTEGER,            INTENT(OUT) :: IERR
@@ -484,6 +1344,7 @@
      &        RUN_TIMESTEP_POS,NO_POSITION,IERR)
         IF(IERR.NE.0) RETURN
         INSTANCE_LIST_T2D(ID)%MYPOSITION = RUN_FINALIZE_POS
+        END IF        
 !
         CALL RUN_FINALIZE_T2D_D(INSTANCE_LIST_T2D(ID),IERR)
         IF(IERR.NE.0) RETURN
@@ -493,742 +1354,6 @@
 !
       END SUBROUTINE RUN_FINALIZE_T2D
 !
-!  VARIABLE ACCESS FUNCTIONS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DOUBLE VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_DOUBLE_ARRAY_T2D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(PRESENT(BLOCK_INDEX))THEN
-           CALL GET_DOUBLE_ARRAY_T2D_D(
-     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR, BLOCK_INDEX)
-        ELSE
-           CALL GET_DOUBLE_ARRAY_T2D_D(
-     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-        ENDIF
-!
-      END SUBROUTINE GET_DOUBLE_ARRAY_T2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_ARRAY_T2D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-        INTEGER, OPTIONAL,          INTENT(IN)    :: BLOCK_INDEX
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(PRESENT(BLOCK_INDEX))THEN
-           CALL SET_DOUBLE_ARRAY_T2D_D(
-     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR, BLOCK_INDEX)
-        ELSE
-           CALL SET_DOUBLE_ARRAY_T2D_D(
-     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-        END IF
-!
-      END SUBROUTINE SET_DOUBLE_ARRAY_T2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_ARRAY_T2D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_ARRAY_T2D_D(
-     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE GET_INTEGER_ARRAY_T2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_ARRAY_T2D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_ARRAY_T2D_D(
-     &          INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE SET_INTEGER_ARRAY_T2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DOUBLE VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !HISTORY C GOEURY (EDF R&D, LNHE)
-      !+       01/09/2016
-      !+       V7P1
-      !+       TREATMENT OF PARTITIONNING
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_DOUBLE_T2D
-     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
-!
-        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
-        DOUBLE PRECISION,           INTENT(OUT)   :: VALEUR
-        INTEGER,                    INTENT(INOUT) :: INDEX1
-        INTEGER,                    INTENT(INOUT) :: INDEX2
-        INTEGER,                    INTENT(INOUT) :: INDEX3
-        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CHARACTER(LEN=T2D_TYPE_LEN)               :: VARTYPE
-        LOGICAL                                   :: READONLY
-        INTEGER                                   :: NDIM
-        INTEGER                                   :: IENT
-        INTEGER                                   :: JENT
-        INTEGER                                   :: KENT
-        INTEGER                                   :: ID1
-        INTEGER                                   :: ID2
-        INTEGER                                   :: ID3
-        INTEGER :: GETPOS, SETPOS
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        VALEUR = 0
-        IF(GLOBAL_NUM)THEN
-
-          CALL GET_VAR_TYPE_T2D(VARNAME, VARTYPE, READONLY,
-     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
-          IF(IENT.EQ.1)THEN
-             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                   INSTANCE_LIST_T2D(ID)%MESH)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                   INSTANCE_LIST_T2D(ID)%MESH)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                   INSTANCE_LIST_T2D(ID)%MESH)
-          ELSE
-             ID3=INDEX3
-          END IF
-!
-          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
-     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
-             CALL GET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME,
-     &                             VALEUR,ID1,ID2, ID3, IERR)
-          END IF
-          IF(EX_NCSIZE.GT.1.AND.
-     &       ((IENT.EQ.1).OR.(JENT.EQ.1).OR.(KENT.EQ.1))) THEN
-             VALEUR=P_DMAX(VALEUR)+P_DMIN(VALEUR)
-          END IF
-        ELSE
-          IF(IENT.EQ.1)THEN
-             ID1 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX1)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX2)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX3)
-          ELSE
-             ID3=INDEX3
-          END IF
-          CALL GET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                         ID1, ID2, ID3, IERR)
-        END IF
-!
-      END SUBROUTINE GET_DOUBLE_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !HISTORY C GOEURY (EDF R&D, LNHE)
-      !+       01/09/2016
-      !+       V7P1
-      !+       TREATMENT OF PARTITIONNING
-      !!
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_T2D
-     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
-        DOUBLE PRECISION,           INTENT(IN)    :: VALEUR
-        INTEGER,                    INTENT(IN) :: INDEX1
-        INTEGER,                    INTENT(IN) :: INDEX2
-        INTEGER,                    INTENT(IN) :: INDEX3
-        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CHARACTER(LEN=T2D_TYPE_LEN)               :: VARTYPE
-        LOGICAL                                   :: READONLY
-        INTEGER                                   :: NDIM
-        INTEGER                                   :: IENT
-        INTEGER                                   :: JENT
-        INTEGER                                   :: KENT
-        INTEGER                                   :: ID1
-        INTEGER                                   :: ID2
-        INTEGER                                   :: ID3
-        INTEGER :: GETPOS,SETPOS
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(GLOBAL_NUM)THEN
-          CALL GET_VAR_TYPE_T2D(VARNAME, VARTYPE, READONLY,
-     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
-          ! TODO: Create dedcaced error message
-
-          IF ((IENT.EQ.1).AND.(ID1.LE.0).OR.
-     &        (JENT.EQ.1).AND.(ID2.LE.0).OR.
-     &        (KENT.EQ.1).AND.(ID3.LE.0)) THEN
-            IERR = -1
-          ENDIF
-          IF(IENT.EQ.1)THEN
-             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                   INSTANCE_LIST_T2D(ID)%MESH)
-          ELSE
-             ID1 = INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                   INSTANCE_LIST_T2D(ID)%MESH)
-          ELSE
-             ID2 = INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                   INSTANCE_LIST_T2D(ID)%MESH)
-          ELSE
-             ID3=INDEX3
-          END IF
-!
-          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
-     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
-             CALL SET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME,
-     &                            VALEUR, ID1,ID2, ID3, IERR)
-          END IF
-        ELSE
-          IF(IENT.EQ.1)THEN
-             ID1 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX1)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX2)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX3)
-          ELSE
-             ID3=INDEX3
-          END IF
-          CALL SET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                         ID1,ID2, ID3, IERR)
-        END IF
-!
-      END SUBROUTINE SET_DOUBLE_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET AN INTEGER VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_T2D(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                     INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_INTEGER_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_T2D(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_INTEGER_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A STRING VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM VALUELEN   [IN]    Length of the string
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_STRING_T2D(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_STRING_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE GET_STRING_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A STRING VARIABLE OF TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_STRING_T2D(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_STRING_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE SET_STRING_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A BOOLEAN VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_BOOLEAN_T2D
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(OUT) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_BOOLEAN_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_BOOLEAN_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A BOOLEAN VARIABLE OF TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_BOOLEAN_T2D
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(IN) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_BOOLEAN_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_BOOLEAN_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET INFORMATIONS ON A VARIABLE OF TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE
-      !PARAM VARTYPE   [OUT]    TYPE OF THE VARIABLE
-      !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
-      !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
-      !+                        1 IF IT IS WRITTABLE
-      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
-      !+                        (0 IF IT IS NOT AN ARRAY)
-      !PARAM IENT      [OUT]    1 if the numbering is on point
-      !PARAM JENT      [OUT]    1 if the numbering is on point
-      !PARAM KENT      [OUT]    1 if the numbering is on point
-      !PARAM GETPOS    [OUT]    1 if the numbering is on point
-      !PARAM SETPOS    [OUT]    1 if the numbering is on point
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_TYPE_T2D
-     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
-     &         GETPOS,SETPOS,IERR)
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-        CHARACTER(LEN=T2D_TYPE_LEN),     INTENT(OUT) :: VARTYPE
-        LOGICAL,               INTENT(OUT) :: READONLY
-        INTEGER,               INTENT(OUT) :: NDIM
-        INTEGER,               INTENT(OUT) :: IERR
-        INTEGER,               INTENT(OUT) :: IENT
-        INTEGER,               INTENT(OUT) :: JENT
-        INTEGER,               INTENT(OUT) :: KENT
-        INTEGER,               INTENT(OUT) :: GETPOS
-        INTEGER,               INTENT(OUT) :: SETPOS
-!
-        CALL GET_VAR_TYPE_T2D_D
-     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
-     &         GETPOS, SETPOS, IERR)
-      END SUBROUTINE GET_VAR_TYPE_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET THE SIZE OF EACH DIMENSION OF A VARAIBLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
-      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
-      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
-      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_SIZE_T2D(ID, VARNAME, DIM1, DIM2, DIM3, IERR)
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: DIM1
-        INTEGER,               INTENT(OUT) :: DIM2
-        INTEGER,               INTENT(OUT) :: DIM3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_VAR_SIZE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME,
-     &                          DIM1, DIM2, DIM3, IERR)
-!
-      END SUBROUTINE GET_VAR_SIZE_T2D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DESCRIPTION OF EACH VARIABLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME   [OUT]    LIST OF ALL THE VARIABLES
-      !PARAM VARINFO   [OUT]    LIST OF ALL THE DESCRIPTIONS
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_LIST_T2D(VARNAME, VARINFO, IERR)
-!
-        CHARACTER(LEN=T2D_VAR_LEN),  INTENT(INOUT) :: VARNAME(*)
-        CHARACTER(LEN=T2D_INFO_LEN), INTENT(INOUT) :: VARINFO(*)
-        INTEGER, INTENT(OUT) :: IERR
-!
-        INTEGER I
-
-        IERR = 0
-        DO I=1,NB_VAR_T2D
-          VARNAME(I) = VNAME_T2D(I)
-          VARINFO(I) = VINFO_T2D(I)
-        ENDDO
-!
-      END SUBROUTINE
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr  [in]    Error code
-      !param mess  [out]   The erro message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_ERROR_MESSAGE_T2D(ID,IERR,MESS)
-        INTEGER, INTENT(IN) :: ID
-        INTEGER, INTENT(IN) :: IERR
-        CHARACTER(LEN=ERROR_MESS_LEN), INTENT(OUT) :: MESS
-!
-        CHARACTER(LEN=T2D_INFO_LEN) :: INST_MESS
-        CHARACTER(LEN=50) :: ERR_TYPE
-        INTEGER :: IERR2
-!
-        CALL CHECK_INSTANCE_T2D(ID,IERR2)
-        IF(IERR2.NE.0) THEN
-          MESS = TRIM(ERR_MESS)
-        ELSE
-          CALL GET_INSTANCE_ERROR_T2D(ID,INST_MESS)
-          CALL GET_ERROR_TYPE(IERR,ERR_TYPE)
-          MESS = TRIM(ERR_TYPE) // '\n' // INST_MESS
-        ENDIF
-!
-      END SUBROUTINE GET_ERROR_MESSAGE_T2D
-!
 !***********************************************************************
 !     TELEMAC3D
 !***********************************************************************
@@ -1237,21 +1362,14 @@
 ! EXECUTION FUNCTIONS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE INSTANCE AND SET THE OUTPUT
+      !>@brief Initialise the instance and set the output
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID   [OUT]    ID OF THE INSTANCE
-      !PARAM LU    [IN]    OUTPUT STREAM ID
-      !PARAM LNG   [IN]    OUTPUT LANGUAGE 2 ENGLISH 1 FRENCH
-      !PARAM COMM  [IN]    MPI COMMUNICATOR
-      !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                   ERROR ID OTHERWISE
+      !>@param[out] ID Id of the instance
+      !>@param[in] LU Output stream id
+      !>@param[in] LNG Output language 2 english 1 french
+      !>@param[in] COMM Mpi communicator
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_SET_CONFIG_T3D(ID,LU,LNG,COMM,IERR)
 !
@@ -1261,7 +1379,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'T3D'
         CALL CREATE_INSTANCE_T3D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -1281,32 +1398,32 @@
       END SUBROUTINE RUN_SET_CONFIG_T3D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF READS THE CASE FILE
+      !>@brief Reads the case file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
-      !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
-      !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[in] CAS_FILE Path to the case file
+      !>@param[in] DICO_FILE Path to the dictionary file
+      !>@param[in] INIT If true p_init is called
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !>@param[in] WAQ_CAS_FILE Path to the gaia case file
+      !>@param[in] WAQ_DICO_FILE Path to the gaia dictionary file
+      !>@param[in] GAIA_CAS_FILE Path to the gaia case file
+      !>@param[in] GAIA_DICO_FILE Path to the gaia dictionary file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_T3D(ID,CAS_FILE, DICO_FILE, INIT, IERR,
-     &                            WAQ_CAS_FILE, WAQ_DICO_FILE)
+     &                             WAQ_CAS_FILE, WAQ_DICO_FILE,
+     &                             GAIA_CAS_FILE, GAIA_DICO_FILE)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
           LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
-          CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_CAS_FILE
-          CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_DICO_FILE          
+          CHARACTER(LEN=250), INTENT(IN) :: WAQ_CAS_FILE
+          CHARACTER(LEN=250), INTENT(IN) :: WAQ_DICO_FILE
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS_FILE
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO_FILE
 !
         INTEGER :: EXEC_POS
 !
@@ -1321,30 +1438,19 @@
 !
         INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_READ_CASE_POS
 !
-        IF(PRESENT(WAQ_CAS_FILE).AND.PRESENT(WAQ_DICO_FILE))THEN
-          CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
-     &                             DICO_FILE, INIT, IERR, WAQ_CAS_FILE,
-     &                             WAQ_DICO_FILE)
-        ELSE
-          CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
-     &                             DICO_FILE, INIT, IERR)
-        END IF
+        CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
+     &                           DICO_FILE, INIT, IERR,
+     &                           WAQ_CAS_FILE, WAQ_DICO_FILE,
+     &                           GAIA_CAS_FILE, GAIA_DICO_FILE)
 !
       END SUBROUTINE RUN_READ_CASE_T3D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF ALLOCATE ALL OF TELEMAC3D VARIABLES
+      !>@brief Allocate all of telemac3d variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_ALLOCATION_T3D(ID,IERR)
 !
@@ -1368,18 +1474,11 @@
       END SUBROUTINE RUN_ALLOCATION_T3D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE TELEMAC3D VARIABLES
+      !>@brief Initialise the telemac3d variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_INIT_T3D(ID,IERR)
 !
@@ -1401,18 +1500,11 @@
       END SUBROUTINE RUN_INIT_T3D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN TELEMAC3D
+      !>@brief Run a timestep in telemac3d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_T3D(ID,IERR)
 !
@@ -1435,18 +1527,11 @@
       END SUBROUTINE RUN_TIMESTEP_T3D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF FINALIZE A TELEMAC3D RUN
+      !>@brief Finalize a telemac3d run
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_FINALIZE_T3D(ID,IERR)
 !
@@ -1472,715 +1557,6 @@
 !
       END SUBROUTINE RUN_FINALIZE_T3D
 !
-!  VARIABLE ACCESS FUNCTIONS
-!
-      SUBROUTINE GET_DOUBLE_ARRAY_T3D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-        INTEGER, OPTIONAL,          INTENT(IN)    :: BLOCK_INDEX
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(PRESENT(BLOCK_INDEX))THEN
-           CALL GET_DOUBLE_ARRAY_T3D_D(
-     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR, BLOCK_INDEX)
-        ELSE
-           CALL GET_DOUBLE_ARRAY_T3D_D(
-     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-        END IF
-!
-      END SUBROUTINE GET_DOUBLE_ARRAY_T3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_ARRAY_T3D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-        INTEGER, OPTIONAL,          INTENT(IN)    :: BLOCK_INDEX
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(PRESENT(BLOCK_INDEX))THEN
-           CALL SET_DOUBLE_ARRAY_T3D_D(
-     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR, BLOCK_INDEX)
-        ELSE
-           CALL SET_DOUBLE_ARRAY_T3D_D(
-     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-        END IF        
-!
-      END SUBROUTINE SET_DOUBLE_ARRAY_T3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_ARRAY_T3D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_ARRAY_T3D_D(
-     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE GET_INTEGER_ARRAY_T3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_ARRAY_T3D
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_ARRAY_T3D_D(
-     &          INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE SET_INTEGER_ARRAY_T3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DOUBLE VARIABLE FROM TELEMAC3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_DOUBLE_T3D
-     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
-!
-        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
-        DOUBLE PRECISION,           INTENT(OUT)   :: VALEUR
-        INTEGER,                    INTENT(INOUT) :: INDEX1
-        INTEGER,                    INTENT(INOUT) :: INDEX2
-        INTEGER,                    INTENT(INOUT) :: INDEX3
-        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CHARACTER(LEN=T3D_TYPE_LEN)               :: VARTYPE
-        LOGICAL                                   :: READONLY
-        INTEGER                                   :: NDIM
-        INTEGER                                   :: IENT
-        INTEGER                                   :: JENT
-        INTEGER                                   :: KENT
-        INTEGER                                   :: ID1
-        INTEGER                                   :: ID2
-        INTEGER                                   :: ID3
-        INTEGER :: GETPOS, SETPOS
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        VALEUR = 0
-        IF(GLOBAL_NUM)THEN
-
-          CALL GET_VAR_TYPE_T3D(VARNAME, VARTYPE, READONLY,
-     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
-          IF(IENT.EQ.1)THEN
-             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
-          ELSE
-             ID3=INDEX3
-          END IF
-!
-          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
-     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
-             CALL GET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME,
-     &                             VALEUR,ID1,ID2, ID3, IERR)
-          END IF
-          IF(EX_NCSIZE.GT.1.AND.
-     &       ((IENT.EQ.1).OR.(JENT.EQ.1).OR.(KENT.EQ.1))) THEN
-             VALEUR=P_DMAX(VALEUR)+P_DMIN(VALEUR)
-          END IF
-        ELSE
-          IF(IENT.EQ.1)THEN
-             ID1 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX1)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX2)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX3)
-          ELSE
-             ID3=INDEX3
-          END IF
-          CALL GET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
-     &                         ID1, ID2, ID3, IERR)
-        END IF
-!
-      END SUBROUTINE GET_DOUBLE_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF TELEMAC3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_T3D
-     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
-        DOUBLE PRECISION,           INTENT(IN)    :: VALEUR
-        INTEGER,                    INTENT(IN) :: INDEX1
-        INTEGER,                    INTENT(IN) :: INDEX2
-        INTEGER,                    INTENT(IN) :: INDEX3
-        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CHARACTER(LEN=T3D_TYPE_LEN)               :: VARTYPE
-        LOGICAL                                   :: READONLY
-        INTEGER                                   :: NDIM
-        INTEGER                                   :: IENT
-        INTEGER                                   :: JENT
-        INTEGER                                   :: KENT
-        INTEGER                                   :: ID1
-        INTEGER                                   :: ID2
-        INTEGER                                   :: ID3
-        INTEGER :: GETPOS,SETPOS
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(GLOBAL_NUM)THEN
-          CALL GET_VAR_TYPE_T3D(VARNAME, VARTYPE, READONLY,
-     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
-          ! TODO: Create dedcaced error message
-
-          IF ((IENT.EQ.1).AND.(ID1.LE.0).OR.
-     &        (JENT.EQ.1).AND.(ID2.LE.0).OR.
-     &        (KENT.EQ.1).AND.(ID3.LE.0)) THEN
-            IERR = -1
-          ENDIF
-          IF(IENT.EQ.1)THEN
-             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
-          ELSE
-             ID1 = INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
-          ELSE
-             ID2 = INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
-          ELSE
-             ID3=INDEX3
-          END IF
-!
-          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
-     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
-             CALL SET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME,
-     &                            VALEUR, ID1,ID2, ID3, IERR)
-          END IF
-        ELSE
-          IF(IENT.EQ.1)THEN
-             ID1 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX1)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX2)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX3)
-          ELSE
-             ID3=INDEX3
-          END IF
-          CALL SET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
-     &                         ID1,ID2, ID3, IERR)
-        END IF
-!
-      END SUBROUTINE SET_DOUBLE_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET AN INTEGER VARIABLE FROM TELEMAC3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_T3D(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
-     &                     INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_INTEGER_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF TELEMAC3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_T3D(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_INTEGER_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A STRING VARIABLE FROM TELEMAC3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM VALUELEN   [IN]    Length of the string
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_STRING_T3D(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_STRING_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE GET_STRING_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A STRING VARIABLE OF TELEMAC3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_STRING_T3D(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_STRING_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE SET_STRING_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A BOOLEAN VARIABLE FROM TELEMAC3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_BOOLEAN_T3D
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(OUT) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_BOOLEAN_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_BOOLEAN_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A BOOLEAN VARIABLE OF TELEMAC3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_BOOLEAN_T3D
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(IN) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_BOOLEAN_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_BOOLEAN_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET INFORMATIONS ON A VARIABLE OF TELEMAC3D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE
-      !PARAM VARTYPE   [OUT]    TYPE OF THE VARIABLE
-      !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
-      !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
-      !+                        1 IF IT IS WRITTABLE
-      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
-      !+                        (0 IF IT IS NOT AN ARRAY)
-      !PARAM IENT      [OUT]    1 if the numbering is on point
-      !PARAM JENT      [OUT]    1 if the numbering is on point
-      !PARAM KENT      [OUT]    1 if the numbering is on point
-      !PARAM GETPOS    [OUT]    1 if the numbering is on point
-      !PARAM SETPOS    [OUT]    1 if the numbering is on point
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_TYPE_T3D
-     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
-     &         GETPOS,SETPOS,IERR)
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
-        CHARACTER(LEN=T3D_TYPE_LEN),     INTENT(OUT) :: VARTYPE
-        LOGICAL,               INTENT(OUT) :: READONLY
-        INTEGER,               INTENT(OUT) :: NDIM
-        INTEGER,               INTENT(OUT) :: IERR
-        INTEGER,               INTENT(OUT) :: IENT
-        INTEGER,               INTENT(OUT) :: JENT
-        INTEGER,               INTENT(OUT) :: KENT
-        INTEGER,               INTENT(OUT) :: GETPOS
-        INTEGER,               INTENT(OUT) :: SETPOS
-!
-        CALL GET_VAR_TYPE_T3D_D
-     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
-     &         GETPOS, SETPOS, IERR)
-      END SUBROUTINE GET_VAR_TYPE_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET THE SIZE OF EACH DIMENSION OF A VARAIBLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
-      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
-      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
-      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_SIZE_T3D(ID, VARNAME, DIM1, DIM2, DIM3, IERR)
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: DIM1
-        INTEGER,               INTENT(OUT) :: DIM2
-        INTEGER,               INTENT(OUT) :: DIM3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_VAR_SIZE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME,
-     &                          DIM1, DIM2, DIM3, IERR)
-!
-      END SUBROUTINE GET_VAR_SIZE_T3D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DESCRIPTION OF EACH VARIABLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME   [OUT]    LIST OF ALL THE VARIABLES
-      !PARAM VARINFO   [OUT]    LIST OF ALL THE DESCRIPTIONS
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_LIST_T3D(VARNAME, VARINFO, IERR)
-!
-        CHARACTER(LEN=T3D_VAR_LEN),  INTENT(INOUT) :: VARNAME(*)
-        CHARACTER(LEN=T3D_INFO_LEN), INTENT(INOUT) :: VARINFO(*)
-        INTEGER, INTENT(OUT) :: IERR
-!
-        INTEGER I
-
-        IERR = 0
-        DO I=1,NB_VAR_T3D
-          VARNAME(I) = VNAME_T3D(I)
-          VARINFO(I) = VINFO_T3D(I)
-        ENDDO
-!
-      END SUBROUTINE
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE TELEMAC3D INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr  [in]    Error code
-      !param mess  [out]   The erro message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_ERROR_MESSAGE_T3D(ID,IERR,MESS)
-        INTEGER, INTENT(IN) :: ID
-        INTEGER, INTENT(IN) :: IERR
-        CHARACTER(LEN=ERROR_MESS_LEN), INTENT(OUT) :: MESS
-!
-        CHARACTER(LEN=T3D_INFO_LEN) :: INST_MESS
-        CHARACTER(LEN=50) :: ERR_TYPE
-        INTEGER :: IERR2
-!
-        CALL CHECK_INSTANCE_T3D(ID,IERR2)
-        IF(IERR2.NE.0) THEN
-          MESS = TRIM(ERR_MESS)
-        ELSE
-          CALL GET_INSTANCE_ERROR_T3D(ID,INST_MESS)
-          CALL GET_ERROR_TYPE(IERR,ERR_TYPE)
-          MESS = TRIM(ERR_TYPE) // '\n' // INST_MESS
-        ENDIF
-!
-      END SUBROUTINE GET_ERROR_MESSAGE_T3D
-!
 !***********************************************************************
 !     SISYPHE
 !***********************************************************************
@@ -2188,21 +1564,14 @@
 ! EXECUTION FUNCTIONS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE INSTANCE AND SET THE OUTPUT
+      !>@brief Initialise the instance and set the output
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID   [OUT]    ID OF THE INSTANCE
-      !PARAM LU    [IN]    OUTPUT STREAM ID
-      !PARAM LNG   [IN]    OUTPUT LANGUAGE 2 ENGLISH 1 FRENCH
-      !PARAM COMM  [IN]    MPI COMMUNICATOR
-      !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                   ERROR ID OTHERWISE
+      !>@param[out] ID Id of the instance
+      !>@param[in] LU Output stream id
+      !>@param[in] LNG Output language 2 english 1 french
+      !>@param[in] COMM Mpi communicator
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_SET_CONFIG_SIS(ID,LU,LNG,COMM,IERR)
 !
@@ -2212,7 +1581,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'SIS'
         CALL CREATE_INSTANCE_SIS(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -2231,21 +1599,15 @@
       END SUBROUTINE RUN_SET_CONFIG_SIS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF READS THE CASE FILE
+      !>@brief Reads the case file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM CODE       [IN]    CODE FOR COUPLED CALL
-      !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
-      !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[in] CODE Code for coupled call
+      !>@param[in] CAS_FILE Path to the case file
+      !>@param[in] DICO_FILE Path to the dictionary file
+      !>@param[in] INIT If true p_init is called
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_SIS(ID,CODE,CAS_FILE, DICO_FILE, INIT,
      &                             IERR)
@@ -2276,18 +1638,11 @@
       END SUBROUTINE RUN_READ_CASE_SIS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF ALLOCATE ALL OF SISYPHE VARIABLES
+      !>@brief Allocate all of sisyphe variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI(EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_ALLOCATION_SIS(ID,IERR)
 !
@@ -2311,18 +1666,11 @@
       END SUBROUTINE RUN_ALLOCATION_SIS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE SISYPHE VARIABLES
+      !>@brief Initialise the sisyphe variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_INIT_SIS(ID,IERR)
 !
@@ -2344,18 +1692,11 @@
       END SUBROUTINE RUN_INIT_SIS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN SISYPHE
+      !>@brief Run a timestep in sisyphe
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_SIS(ID,IERR)
 !
@@ -2378,18 +1719,11 @@
       END SUBROUTINE RUN_TIMESTEP_SIS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF FINALIZE A SISYPHE RUN
+      !>@brief Finalize a sisyphe run
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_FINALIZE_SIS(ID,IERR)
 !
@@ -2413,666 +1747,17 @@
 !
       END SUBROUTINE RUN_FINALIZE_SIS
 !
-!  VARIABLE ACCESS FUNCTIONS
-!
-      SUBROUTINE GET_DOUBLE_ARRAY_SIS
-     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-        INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(PRESENT(BLOCK_INDEX))THEN
-           CALL GET_DOUBLE_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &          IERR, BLOCK_INDEX)
-        ELSE
-           CALL GET_DOUBLE_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-        END IF
-!
-      END SUBROUTINE GET_DOUBLE_ARRAY_SIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_ARRAY_SIS
-     &   (ID, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-        INTEGER, OPTIONAL,           INTENT(IN)   :: BLOCK_INDEX
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(PRESENT(BLOCK_INDEX))THEN
-           CALL SET_DOUBLE_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &          IERR, BLOCK_INDEX)
-        ELSE
-           CALL SET_DOUBLE_ARRAY_SIS_D(
-     &          INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-        END IF
-!
-      END SUBROUTINE SET_DOUBLE_ARRAY_SIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_ARRAY_SIS
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_ARRAY_SIS_D(
-     &       INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &       IERR)
-!
-      END SUBROUTINE GET_INTEGER_ARRAY_SIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_ARRAY_SIS
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_ARRAY_SIS_D(
-     &       INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &       IERR)
-!
-      END SUBROUTINE SET_INTEGER_ARRAY_SIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DOUBLE VARIABLE FROM SISYPHE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_DOUBLE_SIS
-     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
-!
-        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-        DOUBLE PRECISION,      INTENT(OUT) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        LOGICAL,               INTENT(IN) :: GLOBAL_NUM
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CHARACTER(LEN=SIS_TYPE_LEN)               :: VARTYPE
-        LOGICAL                                   :: READONLY
-        INTEGER                                   :: NDIM
-        INTEGER                                   :: IENT
-        INTEGER                                   :: JENT
-        INTEGER                                   :: KENT
-        INTEGER                                   :: ID1
-        INTEGER                                   :: ID2
-        INTEGER                                   :: ID3
-        INTEGER :: GETPOS, SETPOS
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        VALEUR = 0
-        IF(GLOBAL_NUM)THEN
-
-          CALL GET_VAR_TYPE_SIS(VARNAME, VARTYPE, READONLY,
-     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
-          IF(IENT.EQ.1)THEN
-             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                   INSTANCE_LIST_SIS(ID)%MESH)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                   INSTANCE_LIST_SIS(ID)%MESH)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                   INSTANCE_LIST_SIS(ID)%MESH)
-          ELSE
-             ID3=INDEX3
-          END IF
-!
-          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
-     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
-             CALL GET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME,
-     &                             VALEUR,ID1,ID2, ID3, IERR)
-          END IF
-          IF(EX_NCSIZE.GT.1.AND.
-     &       ((IENT.EQ.1).OR.(JENT.EQ.1).OR.(KENT.EQ.1))) THEN
-             VALEUR=P_DMAX(VALEUR)+P_DMIN(VALEUR)
-          END IF
-        ELSE
-          IF(IENT.EQ.1)THEN
-             ID1 = INSTANCE_LIST_SIS(ID)%MESH%KNOLG%I(INDEX1)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = INSTANCE_LIST_SIS(ID)%MESH%KNOLG%I(INDEX2)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = INSTANCE_LIST_SIS(ID)%MESH%KNOLG%I(INDEX3)
-          ELSE
-             ID3=INDEX3
-          END IF
-          CALL GET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                         ID1, ID2, ID3, IERR)
-        END IF
-!
-        CALL GET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                        INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_DOUBLE_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF SISYPHE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_SIS
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-        DOUBLE PRECISION,      INTENT(IN) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                        INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_DOUBLE_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET AN INTEGER VARIABLE FROM SISYPHE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_SIS(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                     INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_INTEGER_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF SISYPHE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_SIS(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_INTEGER_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A STRING VARIABLE FROM SISYPHE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_STRING_SIS(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_STRING_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE GET_STRING_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A STRING VARIABLE OF SISYPHE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_STRING_SIS(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_STRING_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE SET_STRING_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A BOOLEAN VARIABLE FROM SISYPHE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_BOOLEAN_SIS
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(OUT) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_BOOLEAN_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_BOOLEAN_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A BOOLEAN VARIABLE OF SISYPHE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_BOOLEAN_SIS
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(IN) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_BOOLEAN_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_BOOLEAN_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET INFORMATIONS ON A VARIABLE OF SISYPHE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE
-      !PARAM VARTYPE   [OUT]    TYPE OF THE VARIABLE
-      !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
-      !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
-      !+                        1 IF IT IS WRITTABLE
-      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
-      !+                        (0 IF IT IS NOT AN ARRAY)
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_TYPE_SIS
-     &        (VARNAME, VARTYPE, READONLY, NDIM, IENT, JENT, KENT,
-     &         GETPOS, SETPOS, IERR)
-          CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-          CHARACTER(LEN=SIS_TYPE_LEN),     INTENT(OUT) :: VARTYPE
-          LOGICAL,               INTENT(OUT) :: READONLY
-          INTEGER,               INTENT(OUT) :: NDIM
-          INTEGER,               INTENT(OUT) :: IENT
-          INTEGER,               INTENT(OUT) :: JENT
-          INTEGER,               INTENT(OUT) :: KENT
-          INTEGER,               INTENT(OUT) :: GETPOS
-          INTEGER,               INTENT(OUT) :: SETPOS
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL GET_VAR_TYPE_SIS_D
-     &        (VARNAME, VARTYPE, READONLY, NDIM, IENT, JENT, KENT,
-     &         GETPOS, SETPOS, IERR)
-      END SUBROUTINE GET_VAR_TYPE_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET THE SIZE OF EACH DIMENSION OF A VARAIBLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
-      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
-      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
-      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_SIZE_SIS(ID, VARNAME, DIM1, DIM2, DIM3, IERR)
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: DIM1
-        INTEGER,               INTENT(OUT) :: DIM2
-        INTEGER,               INTENT(OUT) :: DIM3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_VAR_SIZE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME,
-     &                          DIM1, DIM2, DIM3, IERR)
-!
-      END SUBROUTINE GET_VAR_SIZE_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DESCRIPTION OF EACH VARIABLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       17/03/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME   [OUT]    LIST OF ALL THE VARIABLES
-      !PARAM DICO_FILE [OUT]    LIST OF ALL THE DESCRIPTIONS
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_LIST_SIS(VARNAME, VARINFO, IERR)
-!
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(OUT) :: VARNAME(NB_VAR_SIS)
-        CHARACTER(LEN=SIS_INFO_LEN), INTENT(OUT) :: VARINFO(NB_VAR_SIS)
-        INTEGER, INTENT(OUT) :: IERR
-!
-        INTEGER I
-
-        IERR = 0
-        DO I=1,NB_VAR_SIS
-          VARNAME(I) = VNAME_SIS(I)
-          VARINFO(I) = VINFO_SIS(I)
-        ENDDO
-!
-      END SUBROUTINE
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (edf r&d, lnhe)
-      !+       17/03/2016
-      !+       V7P1
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr  [in]    Error code
-      !param mess  [out]   The erro message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_ERROR_MESSAGE_SIS(ID,IERR,MESS)
-        INTEGER, INTENT(IN) :: ID
-        INTEGER, INTENT(IN) :: IERR
-        CHARACTER(LEN=ERROR_MESS_LEN), INTENT(OUT) :: MESS
-!
-        CHARACTER(LEN=SIS_INFO_LEN) :: INST_MESS
-        CHARACTER(LEN=50) :: ERR_TYPE
-        INTEGER :: IERR2
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR2)
-        IF(IERR2.NE.0) THEN
-          MESS = TRIM(ERR_MESS)
-        ELSE
-          CALL GET_INSTANCE_ERROR_SIS(ID,INST_MESS)
-          CALL GET_ERROR_TYPE(IERR,ERR_TYPE)
-          MESS = TRIM(ERR_TYPE) // '\n' // INST_MESS
-        ENDIF
-!
-      END SUBROUTINE GET_ERROR_MESSAGE_SIS
-!
 !***********************************************************************
 !     COUPLING T2D_SIS
 !***********************************************************************
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief saves original charr and susp values after first sisyphe call
+      !>@brief Saves original charr and susp values after first sisyphe call
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID_T2D    [IN]    ID OF THE TELEMAC2D INSTANCE
-      !PARAM ID_SIS    [IN]    ID OF THE SISYPHE INSTANCE
-      !PARAM IERR     [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                   ERROR ID OTHERWISE
+      !>@param[in] ID_T2D Id of the telemac2d instance
+      !>@param[in] ID_SIS Id of the sisyphe instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       SUBROUTINE SAVE_CHARR_SUSP(ID_T2D, ID_SIS,IERR)
@@ -3094,22 +1779,16 @@
 
 
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief deals with cases : BEDLOAD OF SUSPENSION
+      !>@brief Deals with cases : BEDLOAD OF SUSPENSION
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID_T2D    [IN]    ID OF THE TELEMAC2D INSTANCE
-      !PARAM ID_SIS    [IN]    ID OF THE SISYPHE INSTANCE
-      !param CHARR_SUSP     [OUT]    DEFINES WHICH SISYPHE CALL
-      !                              = 1 Means Bedload
-      !                              = 2 Means Suspension
-      !                              = 3 Means Both
-      !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                   ERROR ID OTHERWISE
+      !>@param[in] ID_T2D Id of the telemac2d instance
+      !>@param[in] ID_SIS Id of the sisyphe instance
+      !>@param[out] CHARR_SUSP Defines which sisyphe call
+      !!                             = 1 Means Bedload
+      !!                             = 2 Means Suspension
+      !!                             = 3 Means Both
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       SUBROUTINE CHARR_OR_SUSP(ID_T2D, ID_SIS, CHARR_SUSP, IERR)
@@ -3134,22 +1813,16 @@
 
 
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief sets loop variables for sisyphe in case of coupling
+      !>@brief Sets loop variables for sisyphe in case of coupling
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID_T2D              [IN]    ID OF THE TELEMAC2D INSTANCE
-      !PARAM ID_SIS              [IN]    ID OF THE SISYPHE INSTANCE
-      !param CALL_TYPE       [IN]    DEFINES WHICH SISYPHE CALL
-      !                              = 0 Means Initializing
-      !                              = 1 Means Bedload CALL
-      !                              = 2 Means Suspension CALL
-      !PARAM IERR           [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                             ERROR ID OTHERWISE
+      !>@param[in] ID_T2D Id of the telemac2d instance
+      !>@param[in] ID_SIS Id of the sisyphe instance
+      !>@param[in] CALL_TYPE Defines which sisyphe call
+      !!                             = 0 Means Initializing
+      !!                             = 1 Means Bedload CALL
+      !!                             = 2 Means Suspension CALL
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                             error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_VAR_SIS(ID_T2D,ID_SIS, CALL_TYPE,IERR)
 !
@@ -3170,18 +1843,12 @@
       END SUBROUTINE SET_VAR_SIS
 
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief sends variables to telemac2d after sisyphe call
+      !>@brief Sends variables to telemac2d after sisyphe call
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID_T2D              [IN]    ID OF THE TELEMAC2D INSTANCE
-      !PARAM ID_SIS              [IN]    ID OF THE SISYPHE INSTANCE
-      !PARAM IERR           [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                             ERROR ID OTHERWISE
+      !>@param[in] ID_T2D Id of the telemac2d instance
+      !>@param[in] ID_SIS Id of the sisyphe instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                             error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_VAR_T2D(ID_T2D, ID_SIS, IERR)
 !
@@ -3208,21 +1875,14 @@
 ! EXECUTION FUNCTIONS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE INSTANCE AND SET THE OUTPUT
+      !>@brief Initialise the instance and set the output
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID   [OUT]    ID OF THE INSTANCE
-      !PARAM LU    [IN]    OUTPUT STREAM ID
-      !PARAM LNG   [IN]    OUTPUT LANGUAGE 2 ENGLISH 1 FRENCH
-      !PARAM COMM  [IN]    MPI COMMUNICATOR
-      !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                   ERROR ID OTHERWISE
+      !>@param[out] ID Id of the instance
+      !>@param[in] LU Output stream id
+      !>@param[in] LNG Output language 2 english 1 french
+      !>@param[in] COMM Mpi communicator
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_SET_CONFIG_ART(ID,LU,LNG,COMM,IERR)
 !
@@ -3232,7 +1892,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'ART'
         CALL CREATE_INSTANCE_ART(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -3252,21 +1911,14 @@
       END SUBROUTINE RUN_SET_CONFIG_ART
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF READS THE CASE FILE
+      !>@brief Reads the case file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
-      !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
-      !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[in] CAS_FILE Path to the case file
+      !>@param[in] DICO_FILE Path to the dictionary file
+      !>@param[in] INIT If true p_init is called
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_ART(ID,CAS_FILE, DICO_FILE, INIT,IERR)
 !
@@ -3295,18 +1947,11 @@
       END SUBROUTINE RUN_READ_CASE_ART
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF ALLOCATE ALL OF ARTEMIS VARIABLES
+      !>@brief Allocate all of artemis variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_ALLOCATION_ART(ID,IERR)
 !
@@ -3330,18 +1975,11 @@
       END SUBROUTINE RUN_ALLOCATION_ART
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE ARTEMIS VARIABLES
+      !>@brief Initialise the artemis variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_INIT_ART(ID,IERR)
 !
@@ -3363,18 +2001,11 @@
       END SUBROUTINE RUN_INIT_ART
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN ARTEMIS
+      !>@brief RUN A TIMESTEP IN ARTEMIS
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_ART(ID,IERR)
 !
@@ -3397,18 +2028,11 @@
       END SUBROUTINE RUN_TIMESTEP_ART
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF FINALIZE A ARTEMIS RUN
+      !>@brief Finalize a artemis run
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_FINALIZE_ART(ID,IERR)
 !
@@ -3434,711 +2058,6 @@
 !
       END SUBROUTINE RUN_FINALIZE_ART
 !
-!  VARIABLE ACCESS FUNCTIONS
-!
-      SUBROUTINE GET_DOUBLE_ARRAY_ART
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_DOUBLE_ARRAY_ART_D(
-     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE GET_DOUBLE_ARRAY_ART
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_ARRAY_ART
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_DOUBLE_ARRAY_ART_D(
-     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE SET_DOUBLE_ARRAY_ART
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_ARRAY_ART
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_ARRAY_ART_D(
-     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE GET_INTEGER_ARRAY_ART
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_ARRAY_ART
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_ARRAY_ART_D(
-     &          INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE SET_INTEGER_ARRAY_ART
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DOUBLE VARIABLE FROM ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !HISTORY C GOEURY (EDF R&D, LNHE)
-      !+       01/09/2016
-      !+       V7P1
-      !+       TREATMENT OF PARTITIONNING
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_DOUBLE_ART
-     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
-!
-        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
-        DOUBLE PRECISION,           INTENT(OUT)   :: VALEUR
-        INTEGER,                    INTENT(INOUT) :: INDEX1
-        INTEGER,                    INTENT(INOUT) :: INDEX2
-        INTEGER,                    INTENT(INOUT) :: INDEX3
-        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CHARACTER(LEN=ART_TYPE_LEN)               :: VARTYPE
-        LOGICAL                                   :: READONLY
-        INTEGER                                   :: NDIM
-        INTEGER                                   :: IENT
-        INTEGER                                   :: JENT
-        INTEGER                                   :: KENT
-        INTEGER                                   :: ID1
-        INTEGER                                   :: ID2
-        INTEGER                                   :: ID3
-        INTEGER :: GETPOS, SETPOS
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        VALEUR = 0
-        IF(GLOBAL_NUM)THEN
-
-          CALL GET_VAR_TYPE_ART(VARNAME, VARTYPE, READONLY,
-     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
-          IF(IENT.EQ.1)THEN
-             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                   INSTANCE_LIST_ART(ID)%MESH)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                   INSTANCE_LIST_ART(ID)%MESH)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                   INSTANCE_LIST_ART(ID)%MESH)
-          ELSE
-             ID3=INDEX3
-          END IF
-!
-          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
-     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
-             CALL GET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME,
-     &                             VALEUR,ID1,ID2, ID3, IERR)
-          END IF
-          IF(EX_NCSIZE.GT.1.AND.
-     &       ((IENT.EQ.1).OR.(JENT.EQ.1).OR.(KENT.EQ.1))) THEN
-             VALEUR=P_DMAX(VALEUR)+P_DMIN(VALEUR)
-          END IF
-        ELSE
-          IF(IENT.EQ.1)THEN
-             ID1 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX1)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX2)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX3)
-          ELSE
-             ID3=INDEX3
-          END IF
-          CALL GET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
-     &                         ID1, ID2, ID3, IERR)
-        END IF
-!
-      END SUBROUTINE GET_DOUBLE_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !HISTORY C GOEURY (EDF R&D, LNHE)
-      !+       01/09/2016
-      !+       V7P1
-      !+       TREATMENT OF PARTITIONNING
-      !!
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_ART
-     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
-        DOUBLE PRECISION,           INTENT(IN)    :: VALEUR
-        INTEGER,                    INTENT(IN) :: INDEX1
-        INTEGER,                    INTENT(IN) :: INDEX2
-        INTEGER,                    INTENT(IN) :: INDEX3
-        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CHARACTER(LEN=ART_TYPE_LEN)               :: VARTYPE
-        LOGICAL                                   :: READONLY
-        INTEGER                                   :: NDIM
-        INTEGER                                   :: IENT
-        INTEGER                                   :: JENT
-        INTEGER                                   :: KENT
-        INTEGER                                   :: ID1
-        INTEGER                                   :: ID2
-        INTEGER                                   :: ID3
-        INTEGER :: GETPOS,SETPOS
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(GLOBAL_NUM)THEN
-          CALL GET_VAR_TYPE_ART(VARNAME, VARTYPE, READONLY,
-     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
-          ! TODO: Create dedcaced error message
-
-          IF ((IENT.EQ.1).AND.(ID1.LE.0).OR.
-     &        (JENT.EQ.1).AND.(ID2.LE.0).OR.
-     &        (KENT.EQ.1).AND.(ID3.LE.0)) THEN
-            IERR = -1
-          ENDIF
-          IF(IENT.EQ.1)THEN
-             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                   INSTANCE_LIST_ART(ID)%MESH)
-          ELSE
-             ID1 = INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                   INSTANCE_LIST_ART(ID)%MESH)
-          ELSE
-             ID2 = INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                   INSTANCE_LIST_ART(ID)%MESH)
-          ELSE
-             ID3=INDEX3
-          END IF
-!
-          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
-     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
-             CALL SET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME,
-     &                            VALEUR, ID1,ID2, ID3, IERR)
-          END IF
-        ELSE
-          IF(IENT.EQ.1)THEN
-             ID1 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX1)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX2)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX3)
-          ELSE
-             ID3=INDEX3
-          END IF
-          CALL SET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
-     &                         ID1,ID2, ID3, IERR)
-        END IF
-!
-      END SUBROUTINE SET_DOUBLE_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET AN INTEGER VARIABLE FROM ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_ART(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
-     &                     INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_INTEGER_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_ART(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_INTEGER_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A STRING VARIABLE FROM ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM VALUELEN   [IN]    Length of the string
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_STRING_ART(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_STRING_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE GET_STRING_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A STRING VARIABLE OF ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_STRING_ART(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_STRING_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE SET_STRING_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A BOOLEAN VARIABLE FROM ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_BOOLEAN_ART
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(OUT) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_BOOLEAN_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_BOOLEAN_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A BOOLEAN VARIABLE OF ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_BOOLEAN_ART
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(IN) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_BOOLEAN_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_BOOLEAN_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET INFORMATIONS ON A VARIABLE OF ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE
-      !PARAM VARTYPE   [OUT]    TYPE OF THE VARIABLE
-      !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
-      !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
-      !+                        1 IF IT IS WRITTABLE
-      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
-      !+                        (0 IF IT IS NOT AN ARRAY)
-      !PARAM IENT      [OUT]    1 if the numbering is on point
-      !PARAM JENT      [OUT]    1 if the numbering is on point
-      !PARAM KENT      [OUT]    1 if the numbering is on point
-      !PARAM GETPOS    [OUT]    1 if the numbering is on point
-      !PARAM SETPOS    [OUT]    1 if the numbering is on point
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_TYPE_ART
-     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
-     &         GETPOS,SETPOS,IERR)
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
-        CHARACTER(LEN=ART_TYPE_LEN),     INTENT(OUT) :: VARTYPE
-        LOGICAL,               INTENT(OUT) :: READONLY
-        INTEGER,               INTENT(OUT) :: NDIM
-        INTEGER,               INTENT(OUT) :: IERR
-        INTEGER,               INTENT(OUT) :: IENT
-        INTEGER,               INTENT(OUT) :: JENT
-        INTEGER,               INTENT(OUT) :: KENT
-        INTEGER,               INTENT(OUT) :: GETPOS
-        INTEGER,               INTENT(OUT) :: SETPOS
-!
-        CALL GET_VAR_TYPE_ART_D
-     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
-     &         GETPOS, SETPOS, IERR)
-      END SUBROUTINE GET_VAR_TYPE_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET THE SIZE OF EACH DIMENSION OF A VARAIBLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
-      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
-      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
-      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_SIZE_ART(ID, VARNAME, DIM1, DIM2, DIM3, IERR)
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: DIM1
-        INTEGER,               INTENT(OUT) :: DIM2
-        INTEGER,               INTENT(OUT) :: DIM3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_VAR_SIZE_ART_D(INSTANCE_LIST_ART(ID), VARNAME,
-     &                          DIM1, DIM2, DIM3, IERR)
-!
-      END SUBROUTINE GET_VAR_SIZE_ART
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DESCRIPTION OF EACH VARIABLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME   [OUT]    LIST OF ALL THE VARIABLES
-      !PARAM VARINFO   [OUT]    LIST OF ALL THE DESCRIPTIONS
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_LIST_ART(VARNAME, VARINFO, IERR)
-!
-        CHARACTER(LEN=ART_VAR_LEN),  INTENT(INOUT) :: VARNAME(*)
-        CHARACTER(LEN=ART_INFO_LEN), INTENT(INOUT) :: VARINFO(*)
-        INTEGER, INTENT(OUT) :: IERR
-!
-        INTEGER I
-
-        IERR = 0
-        DO I=1,NB_VAR_ART
-          VARNAME(I) = VNAME_ART(I)
-          VARINFO(I) = VINFO_ART(I)
-        ENDDO
-!
-      END SUBROUTINE
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr  [in]    Error code
-      !param mess  [out]   The erro message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_ERROR_MESSAGE_ART(ID,IERR,MESS)
-        INTEGER, INTENT(IN) :: ID
-        INTEGER, INTENT(IN) :: IERR
-        CHARACTER(LEN=ERROR_MESS_LEN), INTENT(OUT) :: MESS
-!
-        CHARACTER(LEN=ART_INFO_LEN) :: INST_MESS
-        CHARACTER(LEN=50) :: ERR_TYPE
-        INTEGER :: IERR2
-!
-        CALL CHECK_INSTANCE_ART(ID,IERR2)
-        IF(IERR2.NE.0) THEN
-          MESS = TRIM(ERR_MESS)
-        ELSE
-          CALL GET_INSTANCE_ERROR_ART(ID,INST_MESS)
-          CALL GET_ERROR_TYPE(IERR,ERR_TYPE)
-          MESS = TRIM(ERR_TYPE) // '\n' // INST_MESS
-        ENDIF
-!
-      END SUBROUTINE GET_ERROR_MESSAGE_ART
-!
 !***********************************************************************
 !     tomawac
 !***********************************************************************
@@ -4147,21 +2066,14 @@
 ! EXECUTION FUNCTIONS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE INSTANCE AND SET THE OUTPUT
+      !>@brief Initialise the instance and set the output
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID   [OUT]    ID OF THE INSTANCE
-      !PARAM LU    [IN]    OUTPUT STREAM ID
-      !PARAM LNG   [IN]    OUTPUT LANGUAGE 2 ENGLISH 1 FRENCH
-      !PARAM COMM  [IN]    MPI COMMUNICATOR
-      !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                   ERROR ID OTHERWISE
+      !>@param[out] ID Id of the instance
+      !>@param[in] LU Output stream id
+      !>@param[in] LNG Output language 2 english 1 french
+      !>@param[in] COMM Mpi communicator
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_SET_CONFIG_WAC(ID,LU,LNG,COMM,IERR)
 !
@@ -4171,7 +2083,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'WAC'
         CALL CREATE_INSTANCE_WAC(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -4191,21 +2102,14 @@
       END SUBROUTINE RUN_SET_CONFIG_WAC
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF READS THE CASE FILE
+      !>@brief Reads the case file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
-      !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
-      !PARAM INIT       [IN]    IF TRUE P_INIT IS CALLED
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[in] CAS_FILE Path to the case file
+      !>@param[in] DICO_FILE Path to the dictionary file
+      !>@param[in] INIT If true p_init is called
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_WAC(ID,CAS_FILE, DICO_FILE, INIT,IERR)
 !
@@ -4234,18 +2138,11 @@
       END SUBROUTINE RUN_READ_CASE_WAC
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF ALLOCATE ALL OF tomawac VARIABLES
+      !>@brief Allocate all of tomawac variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_ALLOCATION_WAC(ID,IERR)
 !
@@ -4269,18 +2166,11 @@
       END SUBROUTINE RUN_ALLOCATION_WAC
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF INITIALISE THE tomawac VARIABLES
+      !>@brief Initialise the tomawac variables
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_INIT_WAC(ID,IERR)
 !
@@ -4302,18 +2192,11 @@
       END SUBROUTINE RUN_INIT_WAC
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN A TIMESTEP IN tomawac
+      !>@brief Run a timestep in tomawac
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_WAC(ID,IERR)
 !
@@ -4336,18 +2219,11 @@
       END SUBROUTINE RUN_TIMESTEP_WAC
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF FINALIZE A tomawac RUN
+      !>@brief Finalize a tomawac run
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_FINALIZE_WAC(ID,IERR)
 !
@@ -4373,718 +2249,17 @@
 !
       END SUBROUTINE RUN_FINALIZE_WAC
 !
-!  VARIABLE ACCESS FUNCTIONS
-!
-      SUBROUTINE GET_DOUBLE_ARRAY_WAC
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_DOUBLE_ARRAY_WAC_D(
-     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE GET_DOUBLE_ARRAY_WAC
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A DOUBLE VARIABLE FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_ARRAY_WAC
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_DOUBLE_ARRAY_WAC_D(
-     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE SET_DOUBLE_ARRAY_WAC
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_ARRAY_WAC
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_ARRAY_WAC_D(
-     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE GET_INTEGER_ARRAY_WAC
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF SET A INTEGER ARRAY FROM TELEMAC2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
-      !+       21/08/2013
-      !+       V6P3
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR [IN,OUT]    CONTAINIS THE READ VALUE
-      !PARAM DIM1       [IN]    Dimension of the array
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_ARRAY_WAC
-     &   (ID, VARNAME, VALEUR, DIM1, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        INTEGER, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_ARRAY_WAC_D(
-     &          INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
-     &          IERR)
-!
-      END SUBROUTINE SET_INTEGER_ARRAY_WAC
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DOUBLE VARIABLE FROM tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_DOUBLE_WAC
-     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
-!
-        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
-        DOUBLE PRECISION,           INTENT(OUT)   :: VALEUR
-        INTEGER,                    INTENT(INOUT) :: INDEX1
-        INTEGER,                    INTENT(INOUT) :: INDEX2
-        INTEGER,                    INTENT(INOUT) :: INDEX3
-        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CHARACTER(LEN=WAC_TYPE_LEN)               :: VARTYPE
-        LOGICAL                                   :: READONLY
-        INTEGER                                   :: NDIM
-        INTEGER                                   :: IENT
-        INTEGER                                   :: JENT
-        INTEGER                                   :: KENT
-        INTEGER                                   :: ID1
-        INTEGER                                   :: ID2
-        INTEGER                                   :: ID3
-        INTEGER :: GETPOS, SETPOS
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        VALEUR = 0
-        IF(GLOBAL_NUM)THEN
-
-          CALL GET_VAR_TYPE_WAC(VARNAME, VARTYPE, READONLY,
-     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
-          IF(IENT.EQ.1)THEN
-             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                   INSTANCE_LIST_WAC(ID)%MESH)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                   INSTANCE_LIST_WAC(ID)%MESH)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                   INSTANCE_LIST_WAC(ID)%MESH)
-          ELSE
-             ID3=INDEX3
-          END IF
-!
-          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
-     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
-             CALL GET_DOUBLE_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME,
-     &                             VALEUR,ID1,ID2, ID3, IERR)
-          END IF
-          IF(EX_NCSIZE.GT.1.AND.
-     &       ((IENT.EQ.1).OR.(JENT.EQ.1).OR.(KENT.EQ.1))) THEN
-             VALEUR=P_DMAX(VALEUR)+P_DMIN(VALEUR)
-          END IF
-        ELSE
-          IF(IENT.EQ.1)THEN
-             ID1 = INSTANCE_LIST_WAC(ID)%MESH%KNOLG%I(INDEX1)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = INSTANCE_LIST_WAC(ID)%MESH%KNOLG%I(INDEX2)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = INSTANCE_LIST_WAC(ID)%MESH%KNOLG%I(INDEX3)
-          ELSE
-             ID3=INDEX3
-          END IF
-          CALL GET_DOUBLE_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
-     &                         ID1, ID2, ID3, IERR)
-        END IF
-!
-      END SUBROUTINE GET_DOUBLE_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_DOUBLE_WAC
-     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)    :: VARNAME
-        DOUBLE PRECISION,           INTENT(IN)    :: VALEUR
-        INTEGER,                    INTENT(IN) :: INDEX1
-        INTEGER,                    INTENT(IN) :: INDEX2
-        INTEGER,                    INTENT(IN) :: INDEX3
-        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
-        INTEGER,                    INTENT(OUT)   :: IERR
-!
-        CHARACTER(LEN=WAC_TYPE_LEN)               :: VARTYPE
-        LOGICAL                                   :: READONLY
-        INTEGER                                   :: NDIM
-        INTEGER                                   :: IENT
-        INTEGER                                   :: JENT
-        INTEGER                                   :: KENT
-        INTEGER                                   :: ID1
-        INTEGER                                   :: ID2
-        INTEGER                                   :: ID3
-        INTEGER :: GETPOS,SETPOS
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        IF(GLOBAL_NUM)THEN
-          CALL GET_VAR_TYPE_WAC(VARNAME, VARTYPE, READONLY,
-     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
-          ! TODO: Create dedcaced error message
-
-          IF ((IENT.EQ.1).AND.(ID1.LE.0).OR.
-     &        (JENT.EQ.1).AND.(ID2.LE.0).OR.
-     &        (KENT.EQ.1).AND.(ID3.LE.0)) THEN
-            IERR = -1
-          ENDIF
-          IF(IENT.EQ.1)THEN
-             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                   INSTANCE_LIST_WAC(ID)%MESH)
-          ELSE
-             ID1 = INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                   INSTANCE_LIST_WAC(ID)%MESH)
-          ELSE
-             ID2 = INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                   INSTANCE_LIST_WAC(ID)%MESH)
-          ELSE
-             ID3=INDEX3
-          END IF
-!
-          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
-     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
-             CALL SET_DOUBLE_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME,
-     &                            VALEUR, ID1,ID2, ID3, IERR)
-          END IF
-        ELSE
-          IF(IENT.EQ.1)THEN
-             ID1 = INSTANCE_LIST_WAC(ID)%MESH%KNOLG%I(INDEX1)
-          ELSE
-             ID1=INDEX1
-          END IF
-          IF(JENT.EQ.1)THEN
-             ID2 = INSTANCE_LIST_WAC(ID)%MESH%KNOLG%I(INDEX2)
-          ELSE
-             ID2=INDEX2
-          END IF
-          IF(KENT.EQ.1)THEN
-             ID3 = INSTANCE_LIST_WAC(ID)%MESH%KNOLG%I(INDEX3)
-          ELSE
-             ID3=INDEX3
-          END IF
-          CALL SET_DOUBLE_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
-     &                         ID1,ID2, ID3, IERR)
-        END IF
-!
-      END SUBROUTINE SET_DOUBLE_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET AN INTEGER VARIABLE FROM tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_INTEGER_WAC(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_INTEGER_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
-     &                     INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_INTEGER_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_INTEGER_WAC(ID, VARNAME, VALEUR,
-     &             INDEX1, INDEX2, INDEX3, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALEUR
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        INTEGER,               INTENT(IN) :: INDEX3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_INTEGER_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_INTEGER_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A STRING VARIABLE FROM tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM VALUELEN   [IN]    Length of the string
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_STRING_WAC(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_STRING_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE GET_STRING_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A STRING VARIABLE OF tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_STRING_WAC(ID, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
-!
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
-        INTEGER,               INTENT(IN) :: INDEX1
-        INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_STRING_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
-     &                        VALUELEN, INDEX1, INDEX2, IERR)
-!
-      END SUBROUTINE SET_STRING_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A BOOLEAN VARIABLE FROM tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_BOOLEAN_WAC
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(OUT) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_BOOLEAN_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE GET_BOOLEAN_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF DEFINES THE VALUE OF A BOOLEAN VARIABLE OF tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
-      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
-      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
-      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_BOOLEAN_WAC
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
-!
-          INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
-          INTEGER,               INTENT(IN) :: VALEUR
-          INTEGER,               INTENT(IN) :: INDEX1
-          INTEGER,               INTENT(IN) :: INDEX2
-          INTEGER,               INTENT(IN) :: INDEX3
-          INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL SET_BOOLEAN_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME, VALEUR,
-     &                      INDEX1, INDEX2, INDEX3, IERR)
-!
-      END SUBROUTINE SET_BOOLEAN_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET INFORMATIONS ON A VARIABLE OF tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE
-      !PARAM VARTYPE   [OUT]    TYPE OF THE VARIABLE
-      !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
-      !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
-      !+                        1 IF IT IS WRITTABLE
-      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
-      !+                        (0 IF IT IS NOT AN ARRAY)
-      !PARAM IENT      [OUT]    1 if the numbering is on point
-      !PARAM JENT      [OUT]    1 if the numbering is on point
-      !PARAM KENT      [OUT]    1 if the numbering is on point
-      !PARAM GETPOS    [OUT]    1 if the numbering is on point
-      !PARAM SETPOS    [OUT]    1 if the numbering is on point
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_TYPE_WAC
-     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
-     &         GETPOS,SETPOS,IERR)
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
-        CHARACTER(LEN=WAC_TYPE_LEN),     INTENT(OUT) :: VARTYPE
-        LOGICAL,               INTENT(OUT) :: READONLY
-        INTEGER,               INTENT(OUT) :: NDIM
-        INTEGER,               INTENT(OUT) :: IERR
-        INTEGER,               INTENT(OUT) :: IENT
-        INTEGER,               INTENT(OUT) :: JENT
-        INTEGER,               INTENT(OUT) :: KENT
-        INTEGER,               INTENT(OUT) :: GETPOS
-        INTEGER,               INTENT(OUT) :: SETPOS
-!
-        CALL GET_VAR_TYPE_WAC_D
-     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
-     &         GETPOS, SETPOS, IERR)
-      END SUBROUTINE GET_VAR_TYPE_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET THE SIZE OF EACH DIMENSION OF A VARAIBLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID         [IN]    ID OF THE INSTANCE
-      !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
-      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
-      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
-      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_SIZE_WAC(ID, VARNAME, DIM1, DIM2, DIM3, IERR)
-        INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(OUT) :: DIM1
-        INTEGER,               INTENT(OUT) :: DIM2
-        INTEGER,               INTENT(OUT) :: DIM3
-        INTEGER,               INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        CALL GET_VAR_SIZE_WAC_D(INSTANCE_LIST_WAC(ID), VARNAME,
-     &                          DIM1, DIM2, DIM3, IERR)
-!
-      END SUBROUTINE GET_VAR_SIZE_WAC
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF GET A DESCRIPTION OF EACH VARIABLE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME   [OUT]    LIST OF ALL THE VARIABLES
-      !PARAM VARINFO   [OUT]    LIST OF ALL THE DESCRIPTIONS
-      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                        ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_LIST_WAC(VARNAME, VARINFO, IERR)
-!
-        CHARACTER(LEN=WAC_VAR_LEN),  INTENT(INOUT) :: VARNAME(*)
-        CHARACTER(LEN=WAC_INFO_LEN), INTENT(INOUT) :: VARINFO(*)
-        INTEGER, INTENT(OUT) :: IERR
-!
-        INTEGER I
-
-        IERR = 0
-        DO I=1,NB_VAR_WAC
-          VARNAME(I) = VNAME_WAC(I)
-          VARINFO(I) = VINFO_WAC(I)
-        ENDDO
-!
-      END SUBROUTINE
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY MP DAOU (AEE HNUM)
-      !+       19/07/2017
-      !+       V7P2
-      !+       CREATION OF THE tomawac INTERFACE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr  [in]    Error code
-      !param mess  [out]   The erro message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_ERROR_MESSAGE_WAC(ID,IERR,MESS)
-        INTEGER, INTENT(IN) :: ID
-        INTEGER, INTENT(IN) :: IERR
-        CHARACTER(LEN=ERROR_MESS_LEN), INTENT(OUT) :: MESS
-!
-        CHARACTER(LEN=WAC_INFO_LEN) :: INST_MESS
-        CHARACTER(LEN=50) :: ERR_TYPE
-        INTEGER :: IERR2
-!
-        CALL CHECK_INSTANCE_WAC(ID,IERR2)
-        IF(IERR2.NE.0) THEN
-          MESS = TRIM(ERR_MESS)
-        ELSE
-          CALL GET_INSTANCE_ERROR_WAC(ID,INST_MESS)
-          CALL GET_ERROR_TYPE(IERR,ERR_TYPE)
-          MESS = TRIM(ERR_TYPE) // '\n' // INST_MESS
-        ENDIF
-!
-      END SUBROUTINE GET_ERROR_MESSAGE_WAC
-!
 !***********************************************************************
 !     T2D/SIS
 !***********************************************************************
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF RUN SISYPHE IN CASE OF COUPLING : BEDLOAD VS SUSPENSION
+      !>@brief Run sisyphe in case of coupling : bedload vs suspension
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !HISTORY R-S MOURADI (EDF R&D, LNHE)
-      !+       12/05/2016
-      !+       V7P1
-      !+       CREATION OF THE FILE
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM ID_T2D   [IN]    THE INSTANCE
-      !PARAM ID_SIS   [IN]    THE INSTANCE
-      !PARAM IERR    [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                      ERROR ID OTHERWISE
+      !>@param[in] ID_T2D The instance
+      !>@param[in] ID_SIS The instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                      error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_TIMESTEP_SIS_CPL(ID_T2D, ID_SIS, IERR)
         INTEGER,             INTENT(IN) :: ID_T2D, ID_SIS
@@ -5125,25 +2300,21 @@
 !***********************************************************************
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !BRIEF Identify the liquid boundaries
+      !>@brief Identify the liquid boundaries
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM IKLE     [OUT]    Connectivity array
-      !PARAM IKLES    [IN]     Connectivity array 1D form
-      !PARAM KP1BOR   [OUT]    Neigbouring boundary nodes array
-      !PARAM NUMLIQ   [OUT]    Array for liquid boundaries
-      !PARAM DIM_MESH [IN]     Dimension of the mesh
-      !PARAM NPOIN2   [IN]     Number of 2D points
-      !PARAM NPTFR    [IN,OUT] Number of boundary points
-      !PARAM NPOIN    [IN]     Number of points
-      !PARAM NELEM2   [IN,OUT] Number of 2D elements
-      !PARAM NELBOR   [OUT]    Number of boundary elements
-      !PARAM LIUBOR   [IN]     Boundary value for velocity
-      !PARAM LIHBOR   [IN]     Boundary value for height
-      !PARAM NBOR     [IN,OUT] Boundary numbering array
-      !PARAM IFABOR   [OUT]    Array for boundaries
-      !PARAM F        [IN]     Coordinates
+      !>@param[in] IKLES Connectivity array 1d form
+      !>@param[in] DIM_MESH Dimension of the mesh
+      !>@param[in] NPTFR Number of boundary points
+      !>@param[in] NPOIN Number of points
+      !>@param[in,out] NELEM2 Number of 2d elements
+      !>@param[in] LIUBOR Boundary value for velocity
+      !>@param[in] LIHBOR Boundary value for height
+      !>@param[in,out] NBOR Boundary numbering array
+      !>@param[in] COORD Coordinates
+      !>@param[out] NELBOR Number of boundary elements
+      !>@param[out] IFABOR Array for boundaries
+      !>@param[out] KP1BOR Neigbouring boundary nodes array
+      !>@param[out] NUMLIQ Array for liquid boundaries
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE IDENTIFY_LIQ_BND(
      &  IKLES, DIM_MESH, NPTFR, NPOIN, NELEM2,

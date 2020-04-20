@@ -10,6 +10,11 @@
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
 !
+!history  F. SOUILLE (EDF)
+!+        30/09/2019
+!+        V8P0
+!+        Updated variables and sections
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
 !|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.

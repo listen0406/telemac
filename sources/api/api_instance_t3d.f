@@ -1,11 +1,5 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!brief module handling all the instance function
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!history Y AUDOUIN (EDF R&D, LNHE)
-!+       21/08/2013
-!+       V6P3
-!+       Creation of the file
+!>@brief module handling all the instance function
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       MODULE API_INSTANCE_T3D
@@ -17,8 +11,11 @@
       USE DECLARATIONS_TELEMAC3D
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
-      USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ
-      USE DECLARATIONS_WAQTEL,  ONLY : TAIR,CP_EAU,C_ATMOS
+      USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ,
+     &                                 TAIR,CP_EAU,C_ATMOS
+      USE DECLARATIONS_GAIA, ONLY : GAI_FILES,MAXLU_GAI,E,Q,DCLA,AC,
+     &             XWC,QBOR,EBOR,TOB,CLU,CLV,LIQBOR,CS,
+     &             NSICLA,NOMBLAY,PARTHENIADES,LIEBOR
       IMPLICIT NONE
 
       PRIVATE
@@ -80,6 +77,7 @@
 !
         DOUBLE PRECISION, POINTER :: BETAC(:)
         DOUBLE PRECISION, POINTER :: T0AC(:)
+        DOUBLE PRECISION, POINTER :: TRACER(:)
         DOUBLE PRECISION, POINTER :: TRAC0(:)
 !
         TYPE(BIEF_MESH), POINTER :: MESH2D
@@ -113,11 +111,20 @@
         TYPE(BIEF_FILE), POINTER :: T3D_FILES(:)
         TYPE(BIEF_FILE), POINTER :: WAQ_FILES(:)
         INTEGER :: MAXLU_T3D
+!
+!       WAQTEL VARIABLES
+!
+        TYPE(BIEF_FILE), POINTER :: WAQ_FILES(:)
         INTEGER :: MAXLU_WAQ
         DOUBLE PRECISION, POINTER :: C_ATMOS
         TYPE(BIEF_OBJ), POINTER   :: TAIR
         DOUBLE PRECISION, POINTER :: CP_EAU
-!        
+!
+!       GAIA VARIABLES
+!
+        TYPE(BIEF_FILE), POINTER :: GAI_FILES(:)
+        INTEGER :: MAXLU_GAI
+!
         INTEGER :: MAXKEYWORD
         INTEGER, POINTER :: T3DRES
         INTEGER, POINTER :: T3DHYD
@@ -148,6 +155,23 @@
         INTEGER,        POINTER :: NTRAC
         INTEGER,        POINTER :: MAXTRA
         INTEGER,        POINTER :: MAXSCE
+        TYPE(BIEF_OBJ), POINTER :: E
+        TYPE(BIEF_OBJ), POINTER :: ZF
+        TYPE(BIEF_OBJ), POINTER :: Q
+        DOUBLE PRECISION, POINTER :: DCLA(:)
+        DOUBLE PRECISION, POINTER :: AC(:)
+        DOUBLE PRECISION, POINTER :: XWC(:)
+        TYPE(BIEF_OBJ), POINTER :: QBOR
+        TYPE(BIEF_OBJ), POINTER :: EBOR
+        TYPE(BIEF_OBJ), POINTER :: FLBOR
+        TYPE(BIEF_OBJ), POINTER :: TOB
+        TYPE(BIEF_OBJ), POINTER :: CLU
+        TYPE(BIEF_OBJ), POINTER :: CLV
+        TYPE(BIEF_OBJ), POINTER :: LIQBOR
+        TYPE(BIEF_OBJ), POINTER :: LIEBOR
+        INTEGER, POINTER :: NSICLA
+        TYPE(BIEF_OBJ), POINTER :: CS
+        DOUBLE PRECISION, POINTER :: PARTHENIADES(:,:)
         !<new_var>
 !
 
@@ -160,18 +184,11 @@
       CONTAINS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief creates a TELEMAC3D instance
+      !>@brief Creates a TELEMAC3D instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id   [out]    id of the new instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[out] ID Id of the new instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE CREATE_INSTANCE_T3D(ID,IERR)
       ! initialise instance for TELEMAC3D
@@ -218,18 +235,11 @@
       END SUBROUTINE CREATE_INSTANCE_T3D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief updates a TELEMAC3D instance
+      !>@brief Updates a TELEMAC3D instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history c goeury & y audouin (edf r&d, lnhe)
-      !+       17/06/2016
-      !+       V7P1
-      !+       update the api instance
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id   [out]    id of the new instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[out] ID Id of the new instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE UPDATE_INSTANCE_T3D(ID,IERR)
       ! initialise instance for TELEMAC3D
@@ -304,10 +314,18 @@
         IF(ALLOCATED(T0AC)) THEN
           INSTANCE_LIST_T3D(ID)%T0AC => T0AC
         ENDIF
+        IF(ALLOCATED(TRACER)) THEN
+          INSTANCE_LIST_T3D(ID)%TRACER => TRACER
+        ENDIF
         IF(ALLOCATED(TRAC0)) THEN
           INSTANCE_LIST_T3D(ID)%TRAC0 => TRAC0
-        ENDIF  
+        ENDIF
 !
+        INSTANCE_LIST_T3D(ID)%GAI_FILES => GAI_FILES
+        INSTANCE_LIST_T3D(ID)%MAXLU_GAI = MAXLU_GAI
+!
+        INSTANCE_LIST_T3D(ID)%WAQ_FILES => WAQ_FILES
+        INSTANCE_LIST_T3D(ID)%MAXLU_WAQ = MAXLU_WAQ
         INSTANCE_LIST_T3D(ID)%C_ATMOS => C_ATMOS
         INSTANCE_LIST_T3D(ID)%TAIR => TAIR
         INSTANCE_LIST_T3D(ID)%CP_EAU => CP_EAU
@@ -365,24 +383,34 @@
         INSTANCE_LIST_T3D(ID)%MAXSCE => MAXSCE
 
         INSTANCE_LIST_T3D(ID)%COUPLING => COUPLING
+        INSTANCE_LIST_T3D(ID)%E => E
+        INSTANCE_LIST_T3D(ID)%ZF => ZF
+        INSTANCE_LIST_T3D(ID)%Q => Q
+        INSTANCE_LIST_T3D(ID)%DCLA => DCLA
+        INSTANCE_LIST_T3D(ID)%AC => AC
+        INSTANCE_LIST_T3D(ID)%XWC => XWC
+        INSTANCE_LIST_T3D(ID)%QBOR => QBOR
+        INSTANCE_LIST_T3D(ID)%EBOR => EBOR
+        INSTANCE_LIST_T3D(ID)%FLBOR => FLBOR
+        INSTANCE_LIST_T3D(ID)%TOB => TOB
+        INSTANCE_LIST_T3D(ID)%CLU => CLU
+        INSTANCE_LIST_T3D(ID)%CLV => CLV
+        INSTANCE_LIST_T3D(ID)%LIQBOR => LIQBOR
+        INSTANCE_LIST_T3D(ID)%LIEBOR => LIEBOR
+        INSTANCE_LIST_T3D(ID)%NSICLA => NSICLA
+        INSTANCE_LIST_T3D(ID)%CS => CS
+        INSTANCE_LIST_T3D(ID)%PARTHENIADES => PARTHENIADES
         ! <new_link>
 !
       END SUBROUTINE UPDATE_INSTANCE_T3D
 !
 
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief deletes a TELEMAC3D instance
+      !>@brief Deletes a TELEMAC3D instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE DELETE_INSTANCE_T3D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
@@ -396,18 +424,11 @@
       END SUBROUTINE DELETE_INSTANCE_T3D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief check if the id is following convention
+      !>@brief Check if the id is following convention
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE CHECK_INSTANCE_T3D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
@@ -428,17 +449,10 @@
       END SUBROUTINE CHECK_INSTANCE_T3D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief Returns the error message of the instance
+      !>@brief Returns the error message of the instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param mess  [out]   The erro message
+      !>@param[in] ID Id of the instance
+      !>@param[out] MESS The error message
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_INSTANCE_ERROR_T3D(ID,MESS)
         INTEGER, INTENT(IN) :: ID

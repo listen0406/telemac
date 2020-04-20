@@ -52,6 +52,7 @@ files: bief_def.f
   bief_init.f
   bief_open_files.f
   config_code.f
+  drogues.f
   streamline.f
   bief_nbmpts.f
   bief_nbpts.f
@@ -529,6 +530,7 @@ files: bief_def.f
   walldist.f
   dmo.f
   tsloc.f
+  utimp_drogues.f
   gettriebe.f
   gettriseg.f
   gettri.f
@@ -754,14 +756,14 @@ files: declarations_parallel.F
   p_init.F
   p_sync.F
   interface_parallel.f
+  p_imax.F
+  p_isum.F
   p_mpi_type_commit.F
   p_mpi_type_create_struct.F
   p_mpi_type_get_extent.F
   oil_org_charac_type.F
   org_charac_type1.F
   org_charac_type_alg.F
-  p_imax.F
-  p_isum.F
   p_mpi_alltoall.F
   p_mpi_alltoallv.F
   p_mpi_alltoallv_alg.F
@@ -1275,6 +1277,7 @@ files: declarations_tomawac.f
 path: <root>|sources|waqtel
 files: declarations_waqtel.f
   interface_waqtel.f
+  deall_waqtel.f
   fv_aed2_csv_reader.F90
   fv_zones.F90
   t3d_aed2.F90

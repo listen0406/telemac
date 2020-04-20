@@ -8,7 +8,7 @@
 # ~~> dependencies towards standard python
 import sys
 import time
-from os import path, walk, chdir, remove
+from os import path, walk, chdir, remove, sep, listdir, getcwd
 from argparse import ArgumentParser
 from shutil import rmtree
 # ~~> dependencies towards other pytel/modules
@@ -16,9 +16,11 @@ from utils.messages import Messages, svn_banner
 from utils.files import check_sym_link
 from utils.exceptions import TelemacException
 from vvytel.run_notebook import run_notebook
+from vvytel.vnv_api import check_api, pre_api
 from vvytel.report_class import Report
 from config import update_config, CFGS
 from runcode import add_runcode_argument
+from execution.wait_for_jobs import check_job_slurm, get_job_time_slurm
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -35,6 +37,8 @@ TAGS = ["telemac2d",
         "waqtel",
         "python2",
         "python3",
+        "apistudy",
+        "coupling",
         "postel3d",
         "stbtel",
         "khione",
@@ -57,7 +61,6 @@ def check_python_rank_tags(py_file, options):
     try:
         # Code foor Python 3.5+
         import importlib.util
-        import sys
         # This allow Python script decalared in the example folder to be loaded
         sys.path.append(val_dir)
         spec = importlib.util.spec_from_file_location("vnv_module", py_file)
@@ -125,28 +128,27 @@ def check_python_rank_tags(py_file, options):
 
     return tags_ok and rank_ok
 
-
-def run_validation_python(cfg, options, report, xcpts):
+def get_list_python_files(cfg, options):
     """
-    Run validation for vnv Python scripts
+    Get the list of files to run.
+    Checking list given, rank, tags...
 
     @param cfg (Dict) Configuration information
-    @parma options (ArgumentParser) List of arguments
-    @param report (Report) Time of actions
-    @param xcpts () Error handler
-    """
-    # Building list of files to run
+    @param options (ArgumentParser) List of arguments
 
+    @returns list_files (list) List of the files to run (full path)
+    """
+
+    list_files = []
     if options.args != []:
-        list_files = []
         for ffile in options.args:
-            list_files.append(path.abspath(ffile))
+            list_files.append(path.realpath(ffile))
     else:
         # Looping on all folders to find the scripts to execute
-        list_files = []
         # Loop on modules
         for code_name in cfg['VALIDATION']:
             val_root = cfg['val_root']
+
             dirpath, dirnames, _ = next(walk(path.join(val_root, code_name)))
             for ddir in dirnames:
                 _, _, filenames = next(walk(path.join(dirpath, ddir)))
@@ -156,7 +158,21 @@ def run_validation_python(cfg, options, report, xcpts):
                         # check rank and tag
                         file_name = path.join(dirpath, ddir, fle)
                         if check_python_rank_tags(file_name, options):
-                            list_files.append(file_name)
+                            list_files.append(path.realpath(file_name))
+
+    return list_files
+
+def run_validation_python_mpi(cfg, options, report, xcpts):
+    """
+    Run validation for vnv Python scripts Normale mode
+
+    @param cfg (Dict) Configuration information
+    @param options (ArgumentParser) List of arguments
+    @param report (Report) Time of actions
+    @param xcpts () Error handler
+    """
+    # Building list of files to run
+    list_files = get_list_python_files(cfg, options)
 
     n_files = len(list_files)
     root = CFGS.get_root()
@@ -168,12 +184,208 @@ def run_validation_python(cfg, options, report, xcpts):
                   .format(ifile+1, n_files, py_file.replace(root, '<root>')))
             run_python(py_file, options, report, xcpts)
 
+def run_validation_python_slurm(cfg, options, report, xcpts):
+    """
+    Run validation for vnv Python scripts slurm mode
+
+    @param cfg (Dict) Configuration information
+    @param options (ArgumentParser) List of arguments
+    @param report (Report) Time of actions
+    @param xcpts () Error handler
+    """
+    # Building list of files to run
+    list_files = get_list_python_files(cfg, options)
+
+    if list_files == []:
+        print("Nothing to run (check tags and rank)")
+        return
+
+    n_files = len(list_files)
+    root = CFGS.get_root()
+
+    if options.cleanup or options.full_cleanup:
+        for ifile, py_file in enumerate(sorted(list_files)):
+            clean_vnv_working_dir(py_file, full=options.full_cleanup)
+
+        return
+
+    # Making sure that the file is not there before first run
+    jobid_file = options.id_log
+    if path.exists(jobid_file):
+        remove(jobid_file)
+
+    # ~> First submission run
+    options.vnv_pre = True
+    options.vnv_run = True
+    options.vnv_post = False
+    options.vnv_check = False
+    options.bypass = True
+
+    if options.hpc_queue == '':
+        raise TelemacException(
+            "Option --queue is mandatary with --vnv-mode=slurm")
+
+    for ifile, py_file in enumerate(sorted(list_files)):
+        print('\n\nValidation < {}/{} > of {}'\
+              .format(ifile+1, n_files, py_file.replace(root, '<root>')))
+        run_python(py_file, options, report, xcpts)
+
+    # Removing from list files all the ones that crashed in the first
+    # submission run
+    run_list_files = list_files.copy()
+    for error in xcpts.messages:
+        if error['name'] in run_list_files:
+            run_list_files.remove(error['name'])
+
+    # ~> Waiting for jobs to finish
+
+    jobs = {}
+    jobs_ini = {}
+    run_times = {}
+    crashed = {'failed':[], 'timeout':[]}
+
+    # File is generated by the first run
+    # In case no run was launched in the previous command
+    if not path.exists(jobid_file):
+        actual_len = 0
+    else:
+        # Building dictionary of jobs:
+        with open(jobid_file, 'r') as f:
+            for line in f.readlines():
+                job_id, action_path = line.split(';')
+                if job_id == '':
+                    raise TelemacException(\
+                       "Error in the job id file. "\
+                       "Generated by hpc_runcode in systel.cfg:\n{}"
+                       .format(jobid_file))
+                jobs[job_id] = action_path.strip('\n')
+
+        jobs_ini.update(jobs)
+
+        # Check job status
+        print("  ~> Waiting for completion")
+        prev_len = 0
+        actual_len = len(jobs)
+        # Waiting time between each check in second
+        wait_time = 10
+
+        time.sleep(60)
+
+    while actual_len != 0:
+        # Only printing remaining jobs if there was some changes
+        if prev_len != actual_len:
+            print("Remaining jobs: ", len(jobs))
+        t1 = time.time()
+        for job_id in list(jobs.keys()):
+            state = check_job_slurm(job_id)
+            # Job crashed
+            if state == 'failed':
+                crashed['failed'].append(jobs[job_id])
+                del jobs[job_id]
+            # job timed out
+            elif state == 'timeout':
+                crashed['timeout'].append(jobs[job_id])
+                del jobs[job_id]
+            # Job is done
+            elif state == 'success':
+                run_time = get_job_time_slurm(job_id)
+                run_times[jobs[job_id]] = run_time
+                del jobs[job_id]
+            # Otherwise job is still running
+        t2 = time.time()
+        # Only wait if the loop was done in less than wait_time
+        if (t2 - t1) < wait_time:
+            time.sleep(wait_time)
+        # Update info on len
+        prev_len = actual_len
+        actual_len = len(jobs)
+
+    # Adding run times to the report
+    for py_file, run_time in run_times.items():
+        # Getting absolute name but same as in jobs
+        tmp = py_file.split(sep)
+        # Mascaret does not have a temporary folder
+        # So not splitting at the same index
+        if 'mascaret' in tmp or 'courlis' in tmp:
+            abs_py_file = sep.join(tmp[:-1])+".py"
+            action = tmp[-1]
+        else:
+            abs_py_file = sep.join(tmp[:-2])+".py"
+            action = tmp[-2]
+
+        rank = report.values[abs_py_file]['pre']['rank']
+
+        report.add_action(abs_py_file, rank,
+                          action, run_time, True)
+
+    # Building new list of files (without the ones that crashed)
+    new_list_files = []
+    for py_file in run_list_files:
+        failed = crashed['timeout'] + crashed['failed']
+
+        if py_file in failed:
+            continue
+
+        new_list_files.append(py_file)
+
+    # Adding exception for all the run that crashed
+    for crash_type, failed in crashed.items():
+        if failed != []:
+            for fail in failed:
+                xcpts.add_messages([{'name':fail,
+                                     'msg':'The job {}'.format(crash_type)}])
+
+    # If we are in hpc_cmdexec configuration (only out_telemac is in the batch
+    # job)
+    # Running on more pass to do the merge step
+    # Second run
+    if 'hpc_cmdexec' in cfg['HPC']:
+        options.vnv_pre = True
+        options.vnv_run = True
+        options.vnv_post = False
+        options.vnv_check = False
+        options.bypass = True
+        options.merge = True
+        options.split = False
+        options.run = False
+        options.compileonly = False
+        # Running only on jobs that finished
+        for ifile, py_file in enumerate(sorted(new_list_files)):
+            print('\n\nValidation < {}/{} > of {}'\
+                  .format(ifile+1, n_files, py_file.replace(root, '<root>')))
+            run_python(py_file, options, report, xcpts)
+
+
+    # Displaying listings
+    for ddir in jobs_ini.values():
+        run_dir = ddir.replace('\n', '')
+        print('\n\nListing for {}:'\
+              .format(run_dir.replace(root, '<root>')))
+        for ffile in listdir(run_dir):
+            if ffile.endswith(".out"):
+                with open(path.join(run_dir, ffile), 'r',
+                          encoding='utf-8') as f:
+                    print(f.read())
+
+    # Second run
+    options.vnv_pre = True
+    options.vnv_run = False
+    options.vnv_post = True
+    options.vnv_check = True
+    options.bypass = True
+    # Running only on jobs that finished
+    for ifile, py_file in enumerate(sorted(new_list_files)):
+        print('\n\nValidation < {}/{} > of {}'\
+              .format(ifile+1, n_files, py_file.replace(root, '<root>')))
+        run_python(py_file, options, report, xcpts, time_from_report=True)
+
+
 def clean_vnv_working_dir(py_file, full=False):
     """
     Clean the working directory
 
     @param py_file (str) Path of the vnv_study file
-    @param full(boolean) If True just delete the entire folder
+    @param full (boolean) If True just delete the entire folder
     """
 
     vnv_study_dir, _ = path.splitext(py_file)
@@ -186,7 +398,7 @@ def clean_vnv_working_dir(py_file, full=False):
                     rmtree(path.join(dirpath, dirname))
 
 
-def run_python(py_file, options, report, xcpts):
+def run_python(py_file, options, report, xcpts, time_from_report=False):
     """
     Run a vnv Python script
 
@@ -194,10 +406,11 @@ def run_python(py_file, options, report, xcpts):
     @param options (ArgumentParser) Options of the script
     @param report (Report) Contains execution time
     @param xcpts () Error Handler
+    @param time_from_report (bool) If true update vnv_study time array by what
+    is in the report before running post
     """
     try:
         abs_py_file = path.abspath(py_file)
-
         if not path.isfile(abs_py_file):
             raise TelemacException(\
                '\nNot able to find your Python file:\n{}'\
@@ -210,8 +423,8 @@ def run_python(py_file, options, report, xcpts):
         try:
             # Code foor Python 3.5+
             import importlib.util
-            # This allow Python script decalared in the example folder to be loaded
-            import sys
+            # This allow Python script decalared in the example folder to be
+            # loaded
             sys.path.append(val_dir)
             spec = importlib.util.spec_from_file_location("vnv_module", py_file)
             vnv_stuff = importlib.util.module_from_spec(spec)
@@ -227,6 +440,9 @@ def run_python(py_file, options, report, xcpts):
         # Pre-treatment part
         # It is always done
         my_vnv_study.pre()
+
+        if options.api:
+            pre_api(my_vnv_study)
 
         # Cleaning ?
         if options.cleanup or options.full_cleanup:
@@ -247,9 +463,16 @@ def run_python(py_file, options, report, xcpts):
         if options.vnv_check:
             chdir(val_dir)
             my_vnv_study.check_results()
+            if options.api:
+                check_api(my_vnv_study)
 
         # Post_treatment part
         if options.vnv_post:
+            # Update time from what if in the report
+            if time_from_report:
+                for action, val in report.values[abs_py_file].items():
+                    my_vnv_study.action_time[action] = \
+                            [val['passed'], val['time']]
             chdir(val_dir)
             my_vnv_study.post()
 
@@ -278,11 +501,8 @@ def run_validation_notebooks(options, report, xcpts):
     """
     Run validation of the notebooks
 
-    @param bypass (boolean) If True exception are bypassed
-    @param timeout (int) Timeout of the notebook (time after which it will stop
-    if still running)
-    @param update (boolean) If update is true the result of the run will be
-    written in the notebook
+    @param options (ArgumentParser) Options of the script
+    @param report (Report) Contains execution time
     @param xcpts (Message) Error handler
     """
     root = CFGS.get_root()
@@ -357,6 +577,21 @@ a certain rank, and a certain tag'''))
         "--valrootdir", dest="val_root", default='',
         help="specify the directory in which to search the validation cases, "\
               "default is taken from config file")
+    ### vnv options
+    parser.add_argument( \
+        "--vnv-mode", dest="vnv_mode", default='mpi',
+        choices=['mpi', 'slurm'],
+        help=\
+""" Defines validation execution mode (does not work for notebooks):
+- mpi: Normal sequential run of all the validation Python files.
+- slurm: Will run validation in 'cluster' mode.
+         This means that first valdiation will be run with
+           --vnv-run to submit all the jobs to the scheduler.
+         Then we will wait for them to be finished.
+         Then we run the second validation with --vnv-check and --vnv-post.""")
+    parser.add_argument(
+        "--id-log", dest="id_log", default=None,
+        help="File containing id of submitted jobs (--vnv-mode=slurm)")
     parser.add_argument( \
         "--vnv-pre", action="store_true", dest="vnv_pre", default=False,
         help="Only do pre-treatment")
@@ -402,8 +637,18 @@ a certain rank, and a certain tag'''))
         action="store_true", default=False,
         help="More verbose validation")
 
+    # Options for api
+    parser.add_argument(
+        "--api",
+        dest="api",
+        action="store_true", default=False,
+        help="Run validation of api")
+
     parser.add_argument("args", metavar='Python file(s)', nargs='*')
     options = parser.parse_args()
+
+    if options.id_log is None:
+        options.id_log = path.join(getcwd(), 'id.log')
 
     # Conversion of options.tags (replacing all by list) and checking that the
     # value is valid
@@ -516,7 +761,10 @@ def main():
     if options.notebook:
         run_validation_notebooks(options, report, xcpts)
     else:
-        run_validation_python(cfg, options, report, xcpts)
+        if options.vnv_mode == 'slurm':
+            run_validation_python_slurm(cfg, options, report, xcpts)
+        else:
+            run_validation_python_mpi(cfg, options, report, xcpts)
 
     # Writting report
     if options.report_name != '':

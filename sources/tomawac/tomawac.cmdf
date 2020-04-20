@@ -26,6 +26,7 @@ files: bief_def.f
   read_config.f
   bief_init.f
   bief_open_files.f
+  drogues.f
   streamline.f
   bief_nbmpts.f
   bief_nbpts.f
@@ -511,14 +512,14 @@ files: declarations_parallel.F
   p_init.F
   p_sync.F
   interface_parallel.f
+  p_imax.F
+  p_isum.F
   p_mpi_type_commit.F
   p_mpi_type_create_struct.F
   p_mpi_type_get_extent.F
   oil_org_charac_type.F
   org_charac_type1.F
   org_charac_type_alg.F
-  p_imax.F
-  p_isum.F
   p_mpi_alltoall.F
   p_mpi_alltoallv.F
   p_mpi_alltoallv_alg.F
