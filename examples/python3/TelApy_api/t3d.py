@@ -34,6 +34,8 @@ def main(recompile=True):
     study = Telemac3d('t3d_gouttedo.cas', user_fortran='user_fortran',
                       comm=comm, stdout=0, recompile=recompile)
 
+    # Testing construction of variable list
+    _ = study.variables
     study.set_case()
     # Initalization
 

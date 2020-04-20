@@ -2472,7 +2472,59 @@
           I = I + 1
           VNAME_T3D(I) = 'MODEL.EQUATION'
           VINFO_T3D(I) = 'NAME OF THE EQUATION USED'
-          ! <get_var_list>
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.BOTTOMELEVATION'
+          VINFO_T3D(I) = 'BOTTOM ELEVATION'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.QBOR'
+          VINFO_T3D(I) = 'BOUNDARY VALUE ON Q FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.EBOR'
+          VINFO_T3D(I) = 'BOUNDARY VALUE ON E FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.FLBOR'
+          VINFO_T3D(I) = 'BOUNDARY VALUE ON ZF FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.TOB'
+          VINFO_T3D(I) = 'SHEAR STRESS'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.CLU'
+          VINFO_T3D(I) = 'BOUNDARY TYPE ON U FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.CLV'
+          VINFO_T3D(I) = 'BOUNDARY TYPE ON V FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.LIQBOR'
+          VINFO_T3D(I) = 'BOUNDARY TYPE ON Q FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.LIEBOR'
+          VINFO_T3D(I) = 'BOUNDARY TYPE ON E FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.NSICLA'
+          VINFO_T3D(I) = 'NUMBER OF SIZE-CLASSES OF BED MATERIAL'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.NOMBLAY'
+          VINFO_T3D(I) = 'NUMBER OF LAYER IN THE BED'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.CONCENTRATION'
+          VINFO_T3D(I) = 'CONCENTRATION AT TIME N'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.EVOLUTION'
+          VINFO_T3D(I) = 'EVOLUTION OF BED'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.PARTHENIADES'
+          VINFO_T3D(I) = 'PARTHENIADES EROSION COEFICIANT FOR EACH '//
+     &                   'BED LAYER FOR EADCH CLASS'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.DCLA'
+          VINFO_T3D(I) = 'MEDIAN GRAIN SIZE'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.SHIELDS'
+          VINFO_T3D(I) = 'CRITICAL SHIELDS PARAMETER'
+          I = I + 1
+          VNAME_T3D(I) = 'MODEL.XWC'
+          VINFO_T3D(I) = 'SETTLING VELOCITY'
+          ! <set_var_list>
           IF(I.NE.NB_VAR_T3D) THEN
             IERR = INCREASE_NB_VAR_T3D_ERROR
             RETURN

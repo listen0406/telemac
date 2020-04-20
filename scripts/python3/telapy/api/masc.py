@@ -48,14 +48,14 @@ class Mascaret():
 
         @return (str) Error message
         """
-        err_mess_c = ctypes.POINTER(ctypes.c_char_p)()
+        err_mess_c = (ctypes.c_char_p * 1)((" " * 256).encode('utf8'))
         id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         error = \
             self.libmascaret.C_GET_ERREUR_MASCARET(id_masc_c,
                                                    ctypes.byref(err_mess_c))
         if error != 0:
             return 'Error could not be retrieved from MASCARET...'
-        return ctypes.string_at(err_mess_c)
+        return err_mess_c[0]
 
     def load_mascaret(self, libmascaret):
         """Load Mascaret library
@@ -518,22 +518,24 @@ class Mascaret():
         """
         var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
         id_masc_c = (ctypes.c_int * 1)(self.id_masc)
-        var_type_c = ctypes.POINTER(ctypes.c_char_p)()
-        category_c = ctypes.POINTER(ctypes.c_char_p)()
+        var_type_c = (ctypes.c_char_p * 1)((" " * 10).encode('utf8'))
+        category_c = (ctypes.c_char_p * 1)((" " * 10).encode('utf8'))
         acces_c = ctypes.c_int()
         var_dim_c = ctypes.c_int()
 
         self.logger.debug('Getting the type of {}...'.format(var_name))
+
         self.error = self.libmascaret.C_GET_TYPE_VAR_MASCARET(
                 id_masc_c, var_name_c, ctypes.byref(var_type_c),
                 ctypes.byref(category_c), ctypes.byref(acces_c),
                 ctypes.byref(var_dim_c))
+
         self.logger.debug('type = {} {} {} {}.'
-                          .format(ctypes.string_at(var_type_c),
-                                  ctypes.string_at(category_c),
+                          .format(var_type_c[0],
+                                  category_c[0],
                                   acces_c.value,
                                   var_dim_c.value))
-        return ctypes.string_at(var_type_c), ctypes.string_at(category_c),\
+        return var_type_c[0], category_c[0],\
             acces_c.value, var_dim_c.value
 
     def get_var_size(self, var_name, index=0):
