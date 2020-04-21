@@ -97,8 +97,6 @@
         TYPE(INSTANCE_T3D), INTENT(INOUT) :: INST
         CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
         CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
-        CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_CAS_FILE
-        CHARACTER(LEN=250), OPTIONAL, INTENT(IN) :: WAQ_DICO_FILE
         LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
         CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS_FILE
@@ -187,17 +185,12 @@
         INTEGER,            INTENT(OUT) :: IERR
 !
         INTEGER :: IFLOT
-        LOGICAL :: IS_COUPLED
-        CHARACTER(LEN=250) MOTCAR(INST%MAXKEYWORD)
-        CHARACTER(LEN=250) FILE_DESC(4,INST%MAXKEYWORD)
 !
 !       OPENS THE FILES FOR TELEMAC3D
 !
         IERR = 0
 !
         IFLOT = 0
-
-        IS_COUPLED = INCLUS(INST%COUPLING,'WAQTEL')
 !
         CALL BIEF_OPEN_FILES(CODE1,INST%T3D_FILES,
      &                       INST%MAXLU_T3D,
@@ -209,23 +202,6 @@
 !       ALLOCATES MEMORY
 !
         CALL POINT_TELEMAC3D
-!-----------------------------------------------------------------------
-!
-!     INITIALISES WAQTEL
-!
-      IF(IS_COUPLED) THEN
-!
-        CALL BIEF_OPEN_FILES(CODE4,INST%WAQ_FILES,INST%MAXLU_WAQ,PATH,
-     &                       NCAR,4,.TRUE.)
-!
-        CALL CONFIG_CODE(1)
-!
-!     MEMORY ORGANISATION
-!
-        CALL POINT_WAQTEL(MESH2D,IELM2H,VENT,WINDX,WINDY,
-     &                    ATMOS,PATMOS,MESH3D,IELM3)
-!
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !
