@@ -227,6 +227,8 @@
      }else{
          return -1;
      }
+     free(tabNomFichierFortran);
+     free(typeNomFichierFortran);
 
      return erreurFortran;
   }
@@ -246,6 +248,8 @@
      memset(FichierMascaret+strsize, ' ', 255-strsize);
 
      import_modele_mascaret_(&erreurFortran, Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, Impression, FichierMascaret);
+
+     free(FichierMascaret);
 
      return erreurFortran;
   }
