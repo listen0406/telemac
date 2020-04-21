@@ -207,11 +207,11 @@ and must be done with great care!
 \section{Coupling}
 \label{sec:coupling}
 
-The principle of coupling two (or in theory more) simulation modules involves
+The principle of coupling two or several simulation modules involves
 running the two calculations simultaneously and exchanging the various results
 at each time step.
-For example, the following principle is used to couple a hydrodynamic module
-and a sediment transport module:
+For example, the following principle is used to couple the hydrodynamic module
+and the sediment transport module:
 
 \begin{itemize}
 \item The two codes perform the calculation at the initial instant
@@ -236,7 +236,7 @@ the water quality module \waqtel (and even DELWAQ)
 and the ice module \khione.
 The time step used for the two calculations is not necessarily the same and is
 managed automatically by the coupling algorithms
-and the keyword \telkey{COUPLING PERIOD FOR SISYPHE} and
+and the keyword \telkey{COUPLING PERIOD FOR SISYPHE} (or \telkey{COUPLING PERIOD FOR GAIA}) and
 \telkey{COUPLING PERIOD FOR TOMAWAC} with default values 1
 (coupling at every iteration).
 
@@ -260,7 +260,8 @@ The values of this keyword can be:
 \end{itemize}
 
 If wanting to couple with 2 modules or more, the differents modules are to
-be written in the \telkey{COUPLING WITH} separated with semicolon.
+be written in the \telkey{COUPLING WITH} separated with semicolon, for example:
+\telkey{COUPLING WITH} = `GAIA, TOMAWAC'.
 
 Depending on the module(s) used, the keywords
 \telkey{GAIA STEERING FILE}, \telkey{SISYPHE STEERING FILE},
