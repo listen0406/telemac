@@ -236,7 +236,7 @@ the water quality module \waqtel (and even DELWAQ)
 and the ice module \khione.
 The time step used for the two calculations is not necessarily the same and is
 managed automatically by the coupling algorithms
-and the keyword \telkey{COUPLING PERIOD FOR SISYPHE} (or \telkey{COUPLING PERIOD FOR GAIA}) and
+and the keyword \telkey{COUPLING PERIOD FOR SISYPHE} and
 \telkey{COUPLING PERIOD FOR TOMAWAC} with default values 1
 (coupling at every iteration).
 
@@ -325,7 +325,8 @@ communications with DELWAQ.\\
 In the case of coupling \telemac{2d} and \sisyphe, the bed roughness can be
 determined directly by \sisyphe if the keyword
 \telkey{BED ROUGHNESS PREDICTION} is enabled in the settings file
-sediment transport model.
+sediment transport model. This option can be useful for applications
+accounting for rippled or mega-rippled bed or dunes.
 If this option is used, the friction law on the bottom used
 in the hydrodynamic calculation of \telemac{2d} must necessarily be
 the law of Nikuradse (\telkey{LAW OF BOTTOM FRICTION} = 5).
