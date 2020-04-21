@@ -380,7 +380,6 @@ class TelemacFile(HermesFile):
 
         return self._meshy
 
-
     @property
     def nptir(self):
         """
@@ -1038,14 +1037,6 @@ class TelemacFile(HermesFile):
         #
         is_spectrum = is_spectrum and \
             all([SPE_NAME.match(var) is not None for var in self.varnames])
-
-        return is_spectrum
-
-        is_spectrum = self.ndp3 == 4
-        regex = re.compile(r'F[0-9]{2} PT2D[0-9]{6}')
-        is_spectrum = is_spectrum and \
-                      all([regex.match(var) is not None\
-                               for var in self.varnames])
 
         return is_spectrum
 

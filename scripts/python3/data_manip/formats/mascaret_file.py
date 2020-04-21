@@ -781,6 +781,7 @@ class Opthyca(MascaretFileParent):
                     pos = self._file.tell()
                     line = self.read_line()
 
+
 class Rubens(MascaretFileParent):
 
     def __init__(self, file_name, access='r', log_lvl='INFO'):
@@ -1076,8 +1077,6 @@ class Rubens(MascaretFileParent):
 
         self._file.seek(pos_init)
 
-#Question Yoann: est-il possible de sortir cette classe pour la mettre dans un fichier courlis_file.py?
-class ListingCourlis(MascaretFileParent):
 
 #  Question : est-il possible de sortir cette classe pour la mettre
 #  dans un fichier courlis_file.py?
@@ -1965,7 +1964,7 @@ def MascaretFile(file_name, fformat=None, access='r', log_lvl='INFO'):
         raise NotImplementedError('Write access is not supported yet!')
     if fformat == 'opt':
         return Opthyca(file_name, access=access, log_lvl=log_lvl)
-    elif fformat == 'rub':
+    if fformat == 'rub':
         return Rubens(file_name, access=access, log_lvl=log_lvl)
     if fformat == 'listingcourlis':
         return ListingCourlis(file_name, access=access, log_lvl=log_lvl)
@@ -1994,8 +1993,6 @@ if __name__ == '__main__':
                                   'examples', 'courlis'), '*.listingcourlis')
         PT_files = recursive_glob(os.path.join(os.environ['HOMETEL'],
                                   'examples', 'courlis'), '*.ptravers')
-        LC_files = recursive_glob(os.path.join(os.environ['HOMETEL'], 'examples', 'courlis'), '*.listingcourlis')
-        PT_files = recursive_glob(os.path.join(os.environ['HOMETEL'], 'examples', 'courlis'), '*.ptravers')
 
         for file_name in sorted(rub_files + opt_files + LC_files + PT_files):
             if 'sarap.rub' not in file_name:

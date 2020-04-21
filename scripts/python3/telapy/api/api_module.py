@@ -88,9 +88,7 @@ class ApiModule():
                  dicofile,
                  lang, stdout,
                  comm, recompile,
-                 code=None, log_lvl='INFO',
-                 waqfile=None,
-                 waqdico=None):
+                 code=None, log_lvl='INFO'):
         """
         Constructor for apiModule
 
@@ -104,8 +102,6 @@ class ApiModule():
         @param recompile (boolean) If true recompiling the API
         @param code (string) For coupling
         @param log_lvl (string) Logger level
-        @param waqfile Name of the waqtel steering file
-        @param waqdico Path to the waqtel dictionary
         """
 
         self.name = name
@@ -214,8 +210,6 @@ class ApiModule():
         self.stdout = stdout
         self.casfile = casfile
         self.dicofile = dicofile
-        self.waqfile = waqfile
-        self.waqdico = waqdico
         if comm is not None:
             self.fcomm = comm.py2f()
             self.ncsize = comm.Get_size()

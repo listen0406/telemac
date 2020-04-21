@@ -42,8 +42,6 @@ class Telemac3d(ApiModule):
         @param comm (MPI.Comm) MPI communicator
         @param recompile (boolean) If true recompiling the API
         @param log_lvl (string) Logger level
-        @param waqfile Name of the steering file waqtel
-        @param waqdico Path to the dictionary waqtel (default=None)
         """
         if dicofile is None:
             hometel = os.getenv("HOMETEL")
