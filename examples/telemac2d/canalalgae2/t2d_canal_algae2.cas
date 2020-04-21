@@ -54,6 +54,7 @@ DIAMETER OF ALGAE = 0.006; 0.006
 DENSITY OF ALGAE = 2200.0; 2200.0
 ALGAE TYPE = 1; 1
 NUMBER OF ALGAE CLASSES = 2
+SECURITY COEFFICIENT FOR SCARACT = 10.0
 /
 /----------------------------------------------------------------------/
 /                     GENERAL OPTIONS
