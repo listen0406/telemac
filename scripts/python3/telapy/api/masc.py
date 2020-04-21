@@ -844,7 +844,7 @@ class Mascaret():
         @return (int, str) the number of BC and name of type 1,2,3,7
         """
         num_cl_c = ctypes.c_int(num_cl)
-        name_all_bc = ctypes.POINTER(ctypes.c_char_p)()
+        name_all_bc = (ctypes.c_char_p * 1)((" " * 30).encode('utf8'))
         n_law = ctypes.c_int()
         self.logger.debug('Getting names of boundary condition #{}'.
                           format(num_cl_c.value))
@@ -852,7 +852,7 @@ class Mascaret():
             self.id_masc, num_cl_c, ctypes.byref(name_all_bc),
             ctypes.byref(n_law))
 
-        return n_law.value, ctypes.string_at(name_all_bc)
+        return n_law.value, name_all_bc[0]
 
     def get(self, varname, i=0, j=0, k=0):
         """
