@@ -1,16 +1,20 @@
 """
 Contains the class TelemacFile
 """
-from utils.exceptions import TelemacException
-from telapy.api.hermes import HermesFile
-from data_manip.extraction.linspace import \
-        linspace_poly, curvilinear_abscissa
 from os import path
 import math
+import re
+
 import numpy as np
 from scipy.spatial import cKDTree
 import matplotlib.tri as mtri
 
+from utils.exceptions import TelemacException
+from telapy.api.hermes import HermesFile
+from data_manip.extraction.linspace import \
+        linspace_poly, curvilinear_abscissa
+
+SPE_NAME = re.compile(r'F(?P<spe>.[0-9]{1,4})[ ]?PT2D(?P<point>[0-9]{6})')
 
 class TelemacFile(HermesFile):
     """
@@ -299,7 +303,7 @@ class TelemacFile(HermesFile):
                 self._nelebd = self.get_bnd_npoin()
             else:
                 raise TelemacException(
-                        "Can not read nelebd no boundary file was given")
+                    "Can not read nelebd no boundary file was given")
 
         return self._nelebd
 
@@ -313,7 +317,7 @@ class TelemacFile(HermesFile):
                 self._ikle_bnd = self.get_bnd_connectivity()
             else:
                 raise TelemacException(
-                        "Can not read ikle_bnd no boundary file was given")
+                    "Can not read ikle_bnd no boundary file was given")
 
         return self._ikle_bnd
 
@@ -546,13 +550,13 @@ class TelemacFile(HermesFile):
         discret = []
         # ~~> Calculate the minimum mesh resolution
         dxy = math.sqrt(min(np.square(np.sum(np.fabs(
-                              self.meshx[self.ikle2] -
-                              self.meshx[np.roll(self.ikle2, 1)]),
+            self.meshx[self.ikle2] -
+            self.meshx[np.roll(self.ikle2, 1)]),
                                              axis=1)/3.0) +
                             np.square(np.sum(np.fabs(
-                              self.meshy[self.ikle2] -
-                              self.meshy[np.roll(self.ikle2, 1)]),
-                                              axis=1)/3.0)))
+                                self.meshy[self.ikle2] -
+                                self.meshy[np.roll(self.ikle2, 1)]),
+                                             axis=1)/3.0)))
         for i in range(len(polyline)-1):
             dio = math.sqrt(sum(np.square(np.array(polyline[i])
                                           - np.array(polyline[i+1]))))
@@ -575,7 +579,7 @@ class TelemacFile(HermesFile):
                 self._nbor = self.get_bnd_numbering()
             else:
                 raise TelemacException(
-                        "Can not read nbor no boundary file was given")
+                    "Can not read nbor no boundary file was given")
 
         return self._nbor
 
@@ -589,7 +593,7 @@ class TelemacFile(HermesFile):
                 self._bnd_info = self.get_bnd_value()
             else:
                 raise TelemacException(
-                        "Can not read bnd_info no boundary file was given")
+                    "Can not read bnd_info no boundary file was given")
 
         return self._bnd_info
 
@@ -630,8 +634,8 @@ class TelemacFile(HermesFile):
 
         # Not using nelbor, ifabor, kp1bor (for now)
         _, _, _, numliq = identify_liq_bnd(
-                ikles, ndim, liubor, lihbor, nbor,
-                coord)
+            ikles, ndim, liubor, lihbor, nbor,
+            coord)
 
         nbor -= 1
 
@@ -714,9 +718,9 @@ class TelemacFile(HermesFile):
         res = float('nan')*np.ones((len(points)), dtype=np.float64)
         for i, point in enumerate(points):
             elev = self.get_data_on_vertical_segment(
-                    'ELEVATION Z', record, point[:-1])
+                'ELEVATION Z', record, point[:-1])
             values = self.get_data_on_vertical_segment(
-                    varname, record, point[:-1])
+                varname, record, point[:-1])
             for plan in range(self.nplan-1):
                 if elev[plan] <= point[-1] and point[-1] <= elev[plan+1]:
                     shz = (point[-1]-elev[plan])/max((elev[plan+1]
@@ -756,9 +760,9 @@ class TelemacFile(HermesFile):
             polygone_discretized_points = linspace_poly(polyline_points,
                                                         discretized_number)
             values_polylines = self.get_data_on_points(
-                                  varname,
-                                  record,
-                                  polygone_discretized_points)
+                varname,
+                record,
+                polygone_discretized_points)
             abs_curv = curvilinear_abscissa(polygone_discretized_points)
         else:
             raise TelemacException('Warning the extraction on a polyline'
@@ -783,8 +787,8 @@ class TelemacFile(HermesFile):
         values = self.get_data_value(varname, record)
         if plane_number < 0 or plane_number >= self.nplan:
             raise TelemacException(
-                    'Wrong plane number {} should be in [0, {}]'
-                    .format(plane_number, self.nplan-1))
+                'Wrong plane number {} should be in [0, {}]'
+                .format(plane_number, self.nplan-1))
         start = plane_number*self.npoin2
         end = (plane_number+1)*self.npoin2
         extracted_values = values[start:end]
@@ -806,7 +810,7 @@ class TelemacFile(HermesFile):
         if self.get_mesh_dimension() != 3:
             raise TelemacException("Action possible only on 3d mesh")
 
-        if isinstance(zslices, list) or isinstance(zslices, np.ndarray):
+        if isinstance(zslices, (list, np.ndarray)):
             if zslices.ndim > 1:
                 raise TelemacException('Warning the slice coordinate'
                                        'must be 1d')
@@ -823,7 +827,7 @@ class TelemacFile(HermesFile):
         if 'ELEVATION Z' in self.varnames:
             if nplanref is not None:
                 zref = self.get_data_on_horizontal_plane(
-                                'ELEVATION Z', record, nplanref)
+                    'ELEVATION Z', record, nplanref)
             values_elevation = self.get_data_value('ELEVATION Z', record)
             values_elevation = values_elevation.reshape(self.nplan,
                                                         self.npoin2)
@@ -847,10 +851,12 @@ class TelemacFile(HermesFile):
             raise TelemacException('Warning the dimension of the result '
                                    'file is not 3 ELEVATION Z is missing')
 
-        if isinstance(zslices, list) or isinstance(zslices, np.ndarray):
+        if isinstance(zslices, (list, np.ndarray)):
             return res
-        elif isinstance(zslices, int):
+        if isinstance(zslices, int):
             return res[:, 0]
+
+        return None
 
     def get_data_on_vertical_plane(self, varname, record, polyline_points,
                                    discretized_number=None):
@@ -880,13 +886,13 @@ class TelemacFile(HermesFile):
         if dim == 2:
             nplan = self.nplan
             polygone_discretized_points = linspace_poly(
-                                        polyline_points, discretized_number)
+                polyline_points, discretized_number)
             npoly = len(polygone_discretized_points)
             values_polylines = np.zeros((npoly, nplan), dtype=np.float64)
             abs_curv = curvilinear_abscissa(polygone_discretized_points)
             for plan in range(self.nplan):
                 values = self.get_data_on_horizontal_plane(
-                                                varname, record, plan)
+                    varname, record, plan)
                 data_interp = mtri.LinearTriInterpolator(self.tri, values)
                 pt_x = [pt[0] for pt in polygone_discretized_points]
                 pt_y = [pt[1] for pt in polygone_discretized_points]
@@ -918,7 +924,7 @@ class TelemacFile(HermesFile):
         res = np.zeros(nplan)
         for plan in range(self.nplan):
             values = self.get_data_on_horizontal_plane(
-                               var_name, record, plan)
+                var_name, record, plan)
             data_interp = mtri.LinearTriInterpolator(self.tri, values)
             res[plan] = data_interp(point[0], point[1])
         return res
@@ -988,7 +994,7 @@ class TelemacFile(HermesFile):
             polygone_discretized_points = linspace_poly(polyline_points,
                                                         discretized_number)
             values_polylines = self.get_timeseries_on_points(
-                                 varname, polygone_discretized_points)
+                varname, polygone_discretized_points)
             abs_curv = curvilinear_abscissa(polygone_discretized_points)
         else:
             raise TelemacException('Warning the extraction on a polyline'
@@ -1011,7 +1017,7 @@ class TelemacFile(HermesFile):
         res = np.zeros((self.nplan, self.ntimestep), dtype=np.float64)
         for record in range(self.ntimestep):
             res[:, record] = self.get_data_on_vertical_segment(
-                                    varname, record, point)
+                varname, record, point)
         return res
 
     #############################################
@@ -1026,12 +1032,11 @@ class TelemacFile(HermesFile):
         - Quadrangles
         - All variables start with FPTS
         """
-        import re
 
         is_spectrum = self.ndp3 == 4
-        regex = re.compile(r'F[0-9]{2} PT2D[0-9]{6}')
+        #
         is_spectrum = is_spectrum and \
-            all([regex.match(var) is not None for var in self.varnames])
+            all([SPE_NAME.match(var) is not None for var in self.varnames])
 
         return is_spectrum
 
@@ -1045,7 +1050,7 @@ class TelemacFile(HermesFile):
         """
         if not self.is_a_spectrum_file():
             raise TelemacException(
-                    "This file does not seem to be a spectrum file")
+                "This file does not seem to be a spectrum file")
 
         nfreq = 0
         eps = 1e-6
@@ -1083,11 +1088,12 @@ class TelemacFile(HermesFile):
         """
         if not self.is_a_spectrum_file():
             raise TelemacException(
-                    "This file does not seem to be a spectrum file")
+                "This file does not seem to be a spectrum file")
 
         points = []
         for var in self.varnames:
-            number = var.split()[-1][5:].lstrip('0')
+            proc = SPE_NAME.match(var)
+            number = proc.group('point').lstrip('0')
             points.append(int(number))
 
         return points
@@ -1102,7 +1108,7 @@ class TelemacFile(HermesFile):
         """
         if not self.is_a_spectrum_file():
             raise TelemacException(
-                    "This file does not seem to be a spectrum file")
+                "This file does not seem to be a spectrum file")
 
         spectrum_var = None
         # Getting the variable for point point
@@ -1132,7 +1138,7 @@ class TelemacFile(HermesFile):
         """
         if not self.is_a_spectrum_file():
             raise TelemacException(
-                    "This file does not seem to be a spectrum file")
+                "This file does not seem to be a spectrum file")
 
         spectrum_var = self.get_spectrum_varname(point)
 
@@ -1176,7 +1182,7 @@ class TelemacFile(HermesFile):
         """
         if not self.is_a_spectrum_file():
             raise TelemacException(
-                    "This file does not seem to be a spectrum file")
+                "This file does not seem to be a spectrum file")
 
         spectrum_var = self.get_spectrum_varname(point)
 
@@ -1294,14 +1300,14 @@ class TelemacFile(HermesFile):
         # Checking dimensions of varnames and varunits
         if len(self._varnames) != self._nvar:
             raise TelemacException(
-                    "Error in varnames we have {} variables and {} names"
-                    "\n varnames: {}"
-                    .format(self._nvar, len(self._varnames), self._varnames))
+                "Error in varnames we have {} variables and {} names"
+                "\n varnames: {}"
+                .format(self._nvar, len(self._varnames), self._varnames))
         if len(self._varunits) != self._nvar:
             raise TelemacException(
-                    "Error in varnames we have {} variables and {} units"
-                    "\n varunits: {}"
-                    .format(self._nvar, len(self._varunits), self._varunits))
+                "Error in varnames we have {} variables and {} units"
+                "\n varunits: {}"
+                .format(self._nvar, len(self._varunits), self._varunits))
 
         self.set_header(self._title, self._nvar, self._varnames,
                         self._varunits)
@@ -1339,7 +1345,7 @@ class TelemacFile(HermesFile):
             for variable in ['nelebd', 'ikle_bnd', 'bnd_info', 'nbor']:
                 if getattr(self, "_"+variable) is None:
                     raise TelemacException(
-                            "Missing {} in class".format(variable))
+                        "Missing {} in class".format(variable))
 
             lihbor, liubor, livbor, hbor, ubor, vbor, chbord, \
                 litbor, tbor, atbor, btbor, color = self._bnd_info

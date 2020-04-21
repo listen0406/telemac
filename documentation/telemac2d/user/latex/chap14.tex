@@ -294,6 +294,22 @@ Note that AED2 is currently not coupled with \telemac{2d} contrary to
 Please refer to the \waqtel documentation for additional informations for
 \waqtel.\\
 
+If coupling with the ice module \khione, the integer keyword
+\telkey{ICE PROCESSES} must be set to a value different from 1
+(default = 1) in the \telemac{2d} steering file.
+This keyword provides the ice process number with the number being defined on
+the basis of a multiplication of primary numbers (2, 3, 5, 7, 11, 13\ldots).
+For instance, 14 (= 2 $\times$ 7) activates processes 2 and 7.
+The possible choices are:
+\begin{itemize}
+\item 0: all available processes are included,
+\item 1: no ice process included (default value),
+\item 2: thermal budget+frazil growth,
+\item 3: ice cover impact on hydrodynamics,
+\item 5: clogging on racks,
+\item 7: static border ice growth.
+\end{itemize}
+
 The FORTRAN files of the different modules can be used and are compiled
 independently (check that the FORTRAN files of \gaia, \sisyphe and \tomawac
 do not contain a main program).\\
