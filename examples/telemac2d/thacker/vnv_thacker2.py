@@ -82,7 +82,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[1.])
         self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.])
         self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.])
-        self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES', eps=[1.])
+        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES', eps=[1.])
 
         # verification of epsilon with analytic solution
         for name, study in self.studies.items():

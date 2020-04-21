@@ -473,6 +473,7 @@ files: bief_def.f
   front2.f
   bief_allvec.f
   centre_mass_seg.f
+  checkmesh.f
   comp_fac.f
   cpik12.f
   cpik13.f
@@ -543,7 +544,6 @@ files: bief_def.f
   bief_ininds.f
   bief_nbfel.f
   bief_nbsegel.f
-  checkmesh.f
   cpikle2.f
   cpikle3.f
   ielbor.f
@@ -606,12 +606,12 @@ files: bief_def.f
   cflp12.f
   cflpsi.f
   time_in_seconds.f
+  config_code.f
   gregtim.f
   jultim.f
   addtracer.f
   couple_mod.F
   bilant.f
-  config_code.f
   derive.f
   derlag.f
   diffcl.f
@@ -749,7 +749,6 @@ files: declarations_gaia.f
   suspension_compute_cae.f
   bed1_suspension_erode.f
   gaia_suspension_erode.f
-  ad_get_gaia.F
   predes_gaia.f
   gaia_write_results.f
   gaia_step.F
@@ -899,12 +898,12 @@ files: declarations_parallel.F
   p_dsum.F
   p_dsumerr.F
   p_imax.F
+  p_isum.F
   p_ireadi.F
   p_iwriti.F
   p_exit.F
   p_init.F
   p_sync.F
-  p_isum.F
   p_mpi_type_commit.F
   p_mpi_type_create_struct.F
   p_mpi_type_get_extent.F
@@ -1111,6 +1110,7 @@ files: friction_def.f
   m_coupling_estel3d.f
   entete.f
   bilan.f
+  bilant1.f
   debimp.f
   dis_sta_cur.f
   read_fic_frliq.f
@@ -1230,7 +1230,6 @@ files: friction_def.f
   akepin.f
   aksain.f
   assignstr.f
-  bilant1.f
   cltrac.f
   complim.f
   okada.f
@@ -1637,6 +1636,7 @@ files: declarations_waqtel.f
   calcs3d_o2.f
   calcs3d_thermicv.f
   source_waq.F
+  deall_waqtel.f
   lecdon_waqtel.f
   point_waqtel.f
   calcs3d_thermics.f

@@ -1235,29 +1235,51 @@
 !
       ELSEIF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
 !
-        IF(INCLUS(COUPLING,'GAIA')) THEN
+      IF(INCLUS(COUPLING,'GAIA')) THEN
 !
-          CALL CONFIG_CODE(6)
+        CALL CONFIG_CODE(6)
 !
-          SUSP1=GAI_CPL%SUSP
+        SUSP1=GAI_CPL%SUSP
 !
-          IF(SUSP1) THEN
+!=======================================================================
+!       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
+        CALL PRERES_TELEMAC2D()
+!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
+        IF(LEO)COMPLEO=COMPLEO-1
 !
-            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
+!       MANAGE COUPLING PERIOD CALLS
 !
-            CALL GAIA_STEP(
-     &           LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,ZF,
-     &           CF,CF,CF,CHESTR,CODE1,
-     &           U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
-     &           ROEAU,GRAV,
-     &           DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
-            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
+        YAGAI = .TRUE.
 !
-          ENDIF
+        IF(SUSP1) THEN
 !
-          CALL CONFIG_CODE(1)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !
+          CALL GAIA_STEP(
+     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
+     &         CF,CF,CF,CHESTR,CODE1,
+     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         ROEAU,GRAV,
+     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
+!
+        ELSEIF(GAI_CPL%CHARR.AND.YAGAI) THEN
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
+          CALL GAIA_STEP(
+     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
+     &         CF,CF,CF,CHESTR,CODE1,
+     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         ROEAU,GRAV,
+     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, BEDLOAD'
         ENDIF
+!
+!
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
 !
 !       VOLFIN MAY CHANGE DT
 !
@@ -1370,7 +1392,8 @@
 !     COUPLING WITH GAIA
 !=======================================================================
 !
-      IF(INCLUS(COUPLING,'GAIA')) THEN
+      IF(INCLUS(COUPLING,'GAIA').AND.
+     &   EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !
         CALL CONFIG_CODE(6)
 !
@@ -1386,7 +1409,7 @@
 !
         YAGAI = .TRUE.
 !
-        IF(SUSP1.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+        IF(SUSP1) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !
@@ -1398,9 +1421,7 @@
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
 !
-        ENDIF
-!
-        IF(GAI_CPL%CHARR.AND.YAGAI) THEN
+        ELSEIF(GAI_CPL%CHARR.AND.YAGAI) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(

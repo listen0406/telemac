@@ -36,6 +36,7 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('hllc_seq', 'telemac2d', 't2d_balzano-hllc.cas')
         # hllc run in parallel
         cas = TelemacCas('t2d_balzano-hllc.cas', get_dico('telemac2d'))
+        cas.set('FINITE VOLUME SCHEME', 5)
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('hllc_par', 'telemac2d', 't2d_balzano-hllc_par.cas', cas=cas)
         del cas
