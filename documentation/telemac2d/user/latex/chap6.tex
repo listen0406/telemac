@@ -474,11 +474,12 @@ temperature.
 \subsection{Rainfall-runoff Modelling}
 
 Rainfall-runoff can be modelled with the Curve Number runoff model developed
-by USA Soil Conservation Service (from 1954).
+by USA Soil Conservation Service \cite{soil1972national}. It takes into 
+account infiltration processes to compute the effective rain induced runoff.
 Runoff potential is defined by a unique parameter called the Curve Number (CN)
 which is function of hydrological soil groups, land use, hydrologic surface
 condition of native pasture and antecedent moisture conditions.
-See for example Applied Hydrology (Chow, Maidment, Mays, 1988)
+See Applied Hydrology \citep{chow1988mays} 
 for more details and typical CN values. 
 
 The Curve Number runoff model is activated when the keyword
@@ -499,7 +500,8 @@ and can be set with the keyword \telkey{OPTION FOR INITIAL ABSTRACTION RATIO}
  2: revised method with $\lambda$ = 0.05 and automatic conversion of CN values).
 CN values to be given in input must correspond to the original method
 (initial abstraction ratio $\lambda$ = 0.2) and to normal antecedent moisture
-conditions.
+conditions. See \cite{woodward2003runoff} for more details about the initial
+abstraction ratio.
 
 Other options can be activated manually in the \telfile{RUNOFF\_SCS\_CN}
 subroutine (in folder sources/telemac2d):
