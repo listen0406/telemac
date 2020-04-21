@@ -228,6 +228,8 @@
      }else{
          return -1;
      }
+     free(tabNomFichierFortran);
+     free(typeNomFichierFortran);
 
      return erreurFortran;
   }
@@ -247,6 +249,8 @@
      memset(FichierMascaret+strsize, ' ', 255-strsize);
 
      import_modele_mascaret_(&erreurFortran, Identifiant, tabNomFichierFortran, typeNomFichierFortran, &Taille, Impression, FichierMascaret);
+
+     free(FichierMascaret);
 
      return erreurFortran;
   }
@@ -400,16 +404,12 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
   {
      int erreurFortran, taille;
      char messageFortran[30];
-     char *chaineC;
 
      get_nom_condition_limite_mascaret_(&erreurFortran, &Identifiant, &NumCL, messageFortran, NumLoi);
 
-     chaineC = (char*)malloc( 30 * sizeof( char ) );
-     memcpy(chaineC, messageFortran, 30 * sizeof(char));
+     memcpy(NomCL[0], messageFortran, 30 * sizeof(char));
      taille = 30;
-     while(chaineC[taille-1] == ' ') chaineC[--taille] = 0;
-
-     *NomCL = chaineC;
+     while(NomCL[0][taille-1] == ' ') NomCL[0][--taille] = 0;
 
      return erreurFortran;
   }
