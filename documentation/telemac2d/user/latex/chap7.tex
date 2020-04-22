@@ -434,37 +434,41 @@ The keyword \telkey{FINITE VOLUME SCHEME} specifies the type of scheme used.
 The available possibilities are:
 
 \begin{itemize}
-\item 0: Roe scheme,
+\item 0: Roe scheme. See \cite{roe1981approximate} for more details.
 
-\item 1: Kinetic scheme (default value),
+\item 1: Kinetic scheme (default value). See \cite{audusse2000kinetic}.
 
-\item 3: Zokagoa scheme,
+\item 3: Zokagoa scheme (implementation not compatible with tidal flats).
+See \cite{zokagoa2010modeling}.
 
-\item 4: Tchamen scheme,
+\item 4: Tchamen scheme, 
 
-\item 5: HLLC (Harten Lax Leer-Contact) scheme.
-It is one the most frequently used scheme in the literature.
+\item 5: HLLC (Harten Lax Leer-Contact) scheme,
+which is one the most frequently used scheme in the literature 
+\cite{toro2009hll}.
 
-\item 6: WAF (Weighted Average Flux) scheme.
+\item 6: WAF (Weighted Average Flux) scheme (not working in parallel).
 For more details about this scheme, see \cite{Ata2012}.
 \end{itemize}
 
 The algorithm of finite volume schemes is explicit and means that
-the Courant number must be inferior or equal to 1.
+the Courant number must be inferior or equal to 1 to ensure stability.
 It is however recommended to set the keyword \telkey{DESIRED COURANT NUMBER}
-to 0.9.
-The variable time step option is then automatically used.
+to 0.9. This should be combined with the keyword \telkey{VARIABLE TIME-STEP}
+set to YES (default: NO).
 \telemac{2D} then adjusts the calculation time step so as to satisfy
 this Courant number criterion.
+The graphic printout is handled with the time step given in the steering file.
 However, it should be noted that this leads to irregular sampling
-from the graphic printout file and control listing.
+from the control listing. 
 
-The keyword \telkey{FINITE VOLUME SCHEME SPACE ORDER} (default = 1) allow the
-use of second order reconstructions with gives second order accuracy for spatial 
-schemes. The 2 possible choices are:
+The keyword \telkey{FINITE VOLUME SCHEME SPACE ORDER} (default = 1) allows the
+use of second order reconstructions with gives second order accuracy for 
+spatial schemes. The 2 possible choices are:
 \begin{itemize}
 \item 1: First order (default value),
-\item 2: Second order MUSCL scheme (only compatible with Kinetic and HLLC schemes).
+\item 2: Second order MUSCL scheme (only compatible with 
+Kinetic and HLLC schemes).
 \end{itemize}
 
 Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1) 
@@ -476,15 +480,18 @@ gives the possiblity to use second order accurate temporal scheme.
 \end{itemize}
 The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5) 
 gives the possibility to change the Newmark scheme integration parameter.
-When set to 1 the Newmark scheme is equivalent to the Euler explicit time scheme.
+When set to 1 the Newmark scheme is equivalent to the Euler 
+explicit time scheme.
 
 The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
 enables to choose the option for hydrostatic reconstruction for the
-HLLC and WAF schemes.
+Kinetic, HLLC and WAF schemes.
 The 2 possible choices are:
 \begin{itemize}
-\item 1: Audusse option (default),
-\item 2: Noelle et al. option.
+\item 1: Audusse \textit{et al.} \cite{audusse2004fast} (default),
+\item 2: Chen and Noelle improvement \cite{Chen2017}, 
+which is useful for rain induced runoff (work only with first 
+order in space schemes).
 \end{itemize}
 
 
