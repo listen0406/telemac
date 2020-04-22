@@ -207,11 +207,11 @@ and must be done with great care!
 \section{Coupling}
 \label{sec:coupling}
 
-The principle of coupling two (or in theory more) simulation modules involves
+The principle of coupling two or several simulation modules involves
 running the two calculations simultaneously and exchanging the various results
 at each time step.
-For example, the following principle is used to couple a hydrodynamic module
-and a sediment transport module:
+For example, the following principle is used to couple the hydrodynamic module
+and the sediment transport module:
 
 \begin{itemize}
 \item The two codes perform the calculation at the initial instant
@@ -260,7 +260,8 @@ The values of this keyword can be:
 \end{itemize}
 
 If wanting to couple with 2 modules or more, the differents modules are to
-be written in the \telkey{COUPLING WITH} separated with semicolon.
+be written in the \telkey{COUPLING WITH} separated with semicolon, for example:
+\telkey{COUPLING WITH} = `GAIA, TOMAWAC'.
 
 Depending on the module(s) used, the keywords
 \telkey{GAIA STEERING FILE}, \telkey{SISYPHE STEERING FILE},
@@ -324,7 +325,8 @@ communications with DELWAQ.\\
 In the case of coupling \telemac{2d} and \sisyphe, the bed roughness can be
 determined directly by \sisyphe if the keyword
 \telkey{BED ROUGHNESS PREDICTION} is enabled in the settings file
-sediment transport model.
+sediment transport model. This option can be useful for applications
+accounting for rippled or mega-rippled bed or dunes.
 If this option is used, the friction law on the bottom used
 in the hydrodynamic calculation of \telemac{2d} must necessarily be
 the law of Nikuradse (\telkey{LAW OF BOTTOM FRICTION} = 5).
