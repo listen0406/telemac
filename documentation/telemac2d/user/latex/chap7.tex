@@ -447,7 +447,7 @@ See \cite{zokagoa2010modeling}.
 which is one the most frequently used scheme in the literature 
 \cite{toro2009hll}.
 
-\item 6: WAF (Weighted Average Flux) scheme (not working in parallel).
+\item 6: WAF (Weighted Average Flux) scheme (parallel not implemented).
 For more details about this scheme, see \cite{Ata2012}.
 \end{itemize}
 
@@ -463,11 +463,12 @@ However, it should be noted that this leads to irregular sampling
 from the control listing. 
 
 The keyword \telkey{FINITE VOLUME SCHEME SPACE ORDER} (default = 1) allows the
-use of second order reconstructions with gives second order accuracy for 
-spatial schemes. The 2 possible choices are:
+use of second order reconstructions which gives second order accuracy for 
+spatial schemes.
+The 2 possible choices are:
 \begin{itemize}
 \item 1: First order (default value),
-\item 2: Second order MUSCL scheme (only compatible with 
+\item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with 
 Kinetic and HLLC schemes).
 \end{itemize}
 
@@ -494,6 +495,17 @@ which is useful for rain induced runoff (work only with first
 order in space schemes).
 \end{itemize}
 
+When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H+Z},
+\telkey{FLUX LIMITOR FOR U AND V} and \telkey{FLUX LIMITOR FOR TRACERS}
+allow user to switch between several second order TVD flux limitors for
+the reconstructions of free surface, velocities and tracers.
+The available choices are:
+\begin{itemize}
+\item 1:  Minmod (default value for H+Z),
+\item 2:  Van Albala (default value for U, V and tracers),
+\item 3:  MC (Monotonized Central)
+\item 4:  Generalized minmod 
+\end{itemize}
 
 \section{Solving the linear system}
 
