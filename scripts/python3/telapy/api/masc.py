@@ -404,7 +404,7 @@ class Mascaret():
         """
         var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
         id_masc_c = (ctypes.c_int * 1)(self.id_masc)
-        val_c = ctypes.POINTER(ctypes.c_char_p)()
+        val_c = (ctypes.c_char_p * 1)((" " * 256).encode('utf8'))
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
@@ -412,9 +412,9 @@ class Mascaret():
         self.error = self.libmascaret.C_GET_STRING_MASCARET(
             id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
             ctypes.byref(k_c), ctypes.byref(val_c))
-        self.logger.debug('Value: val={}.'.format(ctypes.string_at(val_c)))
+        self.logger.debug('Value: val={}.'.format(val_c[0]))
 
-        return str(ctypes.string_at(val_c), 'utf-8')
+        return str(val_c[0], 'utf-8')
 
     def set_int(self, var_name, val, i=0, j=0, k=0):
         """Set the integer value of a Mascaret variable
