@@ -693,7 +693,6 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
      int erreurFortran, taille;
      char nomVarFortran[40];
      char valeurFortran[256];
-     char *chaineC;
 
      taille = strlen(NomVar[0]);
      strcpy(nomVarFortran, NomVar[0]);
@@ -701,11 +700,9 @@ int C_INIT_LIGNE_TRACER(int Identifiant, double C[], int Taille, int NbTrac, int
 
      get_string_mascaret_(&erreurFortran, Identifiant, nomVarFortran, index1, index2, index3, valeurFortran);
 
-     chaineC = (char*)malloc( 256 * sizeof( char ) );
-     memcpy(chaineC, valeurFortran, 256 * sizeof(char));
+     memcpy(valeur[0], valeurFortran, 256 * sizeof(char));
      taille = 256;
-     while(chaineC[taille-1] == ' ') chaineC[--taille] = 0;
-     *valeur = chaineC;
+     while(valeur[0][taille-1] == ' ') valeur[0][--taille] = 0;
 
      return erreurFortran;
   }
