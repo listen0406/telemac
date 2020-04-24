@@ -259,7 +259,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_9:GAIRES',
                             'gai_ref_4NCOb_strat_vf.slf',
-                            eps=[2.e-1])
+                            eps=[7.e-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_10:GAIRES',
