@@ -3354,13 +3354,25 @@ RUBRIQUE1 =
 'HYDRO';'NUMERICAL PARAMETERS HYDRO';''
 NIVEAU = 0
 AIDE =
-'0 : schema de Roe  1 : cinetique
-3 : schema de Zokagoa  4 : schema de Tchamen  5 : HLLC
-6 : WAF'
+'Choix possibles :
+\begin{itemize}
+\item 0 : schema de Roe ;
+\item 1 : cinetique ;
+\item 3 : schema de Zokagoa ;
+\item 4 : schema de Tchamen ;
+\item 5 : HLLC ;
+\item 6 : WAF.
+\end{itemize}'
 AIDE1 =
-'0: Roe scheme  1: kinetic
-3 : Zokagoa scheme  4 : Tchamen scheme  5 : HLLC
-6 : WAF'
+'Possible choices:
+\begin{itemize}
+\item 0: Roe scheme,
+\item 1: kinetic,
+\item 3: Zokagoa scheme,
+\item 4: Tchamen scheme,
+\item 5: HLLC,
+\item 6: WAF.
+\end{itemize}'
 /
 NOM = 'ORDRE EN ESPACE DU SCHEMA VOLUME FINIS'
 NOM1 = 'FINITE VOLUME SCHEME SPACE ORDER'
@@ -3376,9 +3388,17 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'ADVANCED';''
 NIVEAU = 0
 AIDE =
-'1 : Order 1 en espace  2 : Order 2 en espace'
+'Choix possibles :
+\begin{itemize}
+\item 1 : ordre 1 en espace ;
+\item 2 : ordre 2 en espace.
+\end{itemize}'
 AIDE1 =
-'1 : first order in space  2 : second order in space'
+'Possible choices:
+\begin{itemize}
+\item 1: first order in space,
+\item 2: second order in space.
+\end{itemize}'
 /
 NOM = 'ORDRE EN TEMPS DU SCHEMA VOLUME FINIS'
 NOM1 = 'FINITE VOLUME SCHEME TIME ORDER'
@@ -3394,9 +3414,17 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'ADVANCED';''
 NIVEAU = 0
 AIDE =
-'1 : ordre 1 en temps  2 : ordre 2 en temps'
+'Choix possibles :
+\begin{itemize}
+\item 1 : ordre 1 en temps ;
+\item 2 : ordre 2 en temps.
+\end{itemize}'
 AIDE1 =
-'1 : first order in time  2 : second order in time'
+'Possible choices:
+\begin{itemize}
+\item 1: first order in time,
+\item 2: second order in time.
+\end{itemize}'
 /
 NOM = 'LIMITEUR DE FLUX POUR H+Z'
 NOM1 = 'FLUX LIMITOR FOR H+Z'
@@ -3412,9 +3440,21 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'ADVANCED';''
 NIVEAU = 0
 AIDE =
-'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+'Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}'
 AIDE1 =
-'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+'Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}'
 /
 NOM = 'LIMITEUR DE FLUX POUR U ET V'
 NOM1 = 'FLUX LIMITOR FOR U AND V'
@@ -3430,9 +3470,21 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'ADVANCED';''
 NIVEAU = 0
 AIDE =
-'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+'Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}'
 AIDE1 =
-'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+'Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}'
 /
 NOM = 'LIMITEUR DE FLUX POUR LES TRACEURS'
 NOM1 = 'FLUX LIMITOR FOR TRACERS'
@@ -3448,9 +3500,21 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'ADVANCED';''
 NIVEAU = 0
 AIDE =
-'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+'Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}'
 AIDE1 =
-'1 : Minmod  2 : Val Albala  3 : MC  4 : GenMinmod'
+'Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}'
 /
 NOM = 'TYPE DE CONDITION A LA LIMITE POUR LE SCHEMA CINETIQUE'
 NOM1 = 'TYPE OF BOUNDARY CONDITION FOR KINETIC SCHEME'
@@ -3466,9 +3530,17 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'ADVANCED';''
 NIVEAU = 0
 AIDE =
-'1 : Weak imposition  2 : Strong imposition'
+'Choix possibles :
+\begin{itemize}
+\item 1 : Imposition faible ;
+\item 2 : Imposition forte.
+\end{itemize}'
 AIDE1 =
-'1 : Weak imposition  2 : Strong imposition'
+'Possible choices:
+\begin{itemize}
+\item 1: Weak imposition,
+\item 2: Strong imposition.
+\end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 2.5-FLUID
@@ -5241,9 +5313,19 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'ADVANCED';''
 NIVEAU = 0
 AIDE =
-'1. : Euler explicite 0.5 : ordre 2 en temps'
+'Choix possibles :
+\begin{itemize}
+\item 1. : Euler explicite ;
+\item 0.5 : ordre 2 en temps.
+\end{itemize}
+Seulement pour Volumes Finis.'
 AIDE1 =
-'1. : Euler explicit 0.5 : order 2 in time'
+'Possible choices are:
+\begin{itemize}
+\item 1.: Euler explicit,
+\item 0.5: order 2 in time.
+\end{itemize}
+Only for Finite Volumes.'
 /
 NOM = 'ZERO'
 NOM1 = 'ZERO'
@@ -5281,7 +5363,7 @@ AIDE =
 AIDE1 =
 'Not yet implemented.'
 /
-NOM = 'OPTION DE LA RECONSTRUCION HYDROSTATIQUE'
+NOM = 'OPTION DE LA RECONSTRUCTION HYDROSTATIQUE'
 NOM1 = 'OPTION OF THE HYDROSTATIC RECONSTRUCTION'
 TYPE = INTEGER
 INDEX = 101
@@ -5295,15 +5377,20 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'ADVANCED';''
 NIVEAU = 1
 AIDE =
-'donne l option de la reconstruction hydrostatique
-(option utile uniquement pour les volumes finis
-pour les schemas cinetique, hllc et waf)
-1: option d Audusse, 2: option de Noelle'
+'Donne l option de la reconstruction hydrostatique
+(option utile uniquement pour les Volumes Finis,
+pour les schemas cinetique, HLLC et WAF) :
+\begin{itemize}
+\item 1 : option d Audusse ;
+\item 2 : option de Noelle et al.
+\end{itemize}'
 AIDE1 =
-'gives the option for hydrostatic reconstruction
-(used only for finite volumes with kinetic, hllc
-and waf schemes):
-1: option of Audusse, 2: option of Noelle'
+'Gives the option for hydrostatic reconstruction
+(only used for Finite Volumes with kinetic, HLLC and WAF schemes):
+\begin{itemize}
+\item 1: Audusse option,
+\item 2: Noelle et al. option.
+\end{itemize}'
 /
 NOM = 'ETUDE DE CONVERGENCE'
 NOM1 = 'CONVERGENCE STUDY'
