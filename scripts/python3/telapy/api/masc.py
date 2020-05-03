@@ -62,7 +62,7 @@ class Mascaret():
 
         :param str libmascaret: path to the library
         """
-        ld_library = os.environ['LD_LIBRARY_PATH']
+        ld_library = os.getenv('LD_LIBRARY_PATH')
         self.logger.debug('LD_LIBRARY_PATH: {}'.format(ld_library))
         self.logger.info('Loading {}...'.format(libmascaret))
         if sys.platform.startswith('linux') \
