@@ -1,6 +1,13 @@
 Trunk
 ===========================
 
+TELEMAC-2D: Deleted keywords
+  - PSI SCHEME OPTION
+  - PROPAGATION OPTION
+  - UPWIND COEFFICIENTS
+  - TIME STEP REDUCTION FOR K-EPSILON MODEL
+  - COUPLING DIRECTORY
+
 TOMAWAC: Changing name of variables in spectrum file now FXXXXXPT2DXXXXXX (for
 exmaple F00001PT2D000303)
 
