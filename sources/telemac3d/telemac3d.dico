@@ -31,7 +31,7 @@
 /  - LOGICAL (LOGIQUE):
 /       1-2,5-22,31-34,51-51,61-61,69-72,75-87,90-93,118-119 OUT OF  49
 /  - CHARACTER (CARACTERE):
-/       1-3,6-11,13-14,16-23,25-25,27-35,41-41,50-53,55-79,83-95,98-98,100-103 OUT OF  77
+/       1-3,6-11,13-14,16-23,28-35,41-41,50-53,55-79,83-95,98-98,100-103 OUT OF  75
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -1125,94 +1125,6 @@ ou \telkey{3D}''.'
 AIDE1 =
 'Determines the number of time steps after which the results
 are first written into the \telkey{2D} or \telkey{3D RESULT FILE}.'
-/
-NOM = 'BINAIRE DU FICHIER DES RESULTATS 3D'
-NOM1 = '3D RESULT FILE BINARY'
-TYPE = STRING
-INDEX = 25
-TAILLE = 1
-DEFAUT = 'STD'
-DEFAUT1 = 'STD'
-MNEMO = 'BINRES'
-CHOIX =
-'STD';
-'IBM';
-'I3E'
-CHOIX1 =
-'STD';
-'IBM';
-'I3E'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
-NIVEAU = 3
-AIDE =
-'Type du binaire utilise pour l''ecriture du
-\telkey{FICHIER DES RESULTATS 3D}.
-Ce type depend de la machine sur laquelle le fichier a ete genere.
-Les valeurs possibles sont :
-\begin{itemize}
-\item IBM pour un fichier cree sur IBM ;
-\item I3E pour un fichier cree sur HP ;
-\item STD.
-\end{itemize}
-Il s''agit alors d''ordres READ et WRITE normaux.'
-AIDE1 =
-'Binary file type used for writing the
-\telkey{3D RESULT FILE}.
-This type depends on the machine on which the file was generated.
-The possible values are as follows:
-\begin{itemize}
-\item IBM, for a file on an IBM (from a CRAY),
-\item I3E, for a file on an HP (from a CRAY),
-\item STD, binary type of the machine on which the user is working.
-\end{itemize}
-In that case, normal READ and WRITE commands are used.'
-/
-NOM = 'BINAIRE DU FICHIER DES RESULTATS 2D'
-NOM1 = '2D RESULT FILE BINARY'
-TYPE = STRING
-INDEX = 27
-TAILLE = 1
-DEFAUT = 'STD'
-DEFAUT1 = 'STD'
-MNEMO = 'BINHYD'
-CHOIX =
-'STD';
-'IBM';
-'I3E'
-CHOIX1 =
-'STD';
-'IBM';
-'I3E'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
-NIVEAU = 3
-AIDE =
-'Type du binaire utilise pour l''ecriture du
-\telkey{FICHIER DES RESULTATS 2D}.
-Ce type depend de la machine sur laquelle le fichier a ete genere.
-Les valeurs possibles sont :
-\begin{itemize}
-\item IBM pour un fichier cree sur IBM ;
-\item I3E pour un fichier cree sur HP ;
-\item STD.
-\end{itemize}
-Il s''agit alors d''ordres READ et WRITE normaux.'
-AIDE1 =
-'Binary file type used for writing the
-\telkey{2D RESULT FILE}.
-This type depends on the machine on which the file was generated.
-The possible values are as follows:
-\begin{itemize}
-\item IBM, for a file on an IBM (from a CRAY),
-\item I3E, for a file on an HP (from a CRAY),
-\item STD, binary type of the machine on which the user is working.
-\end{itemize}
-In that case, normal READ and WRITE commands are used.'
 /
 NOM = 'NOMBRE DE TABLEAUX PRIVES'
 NOM1 = 'NUMBER OF PRIVATE ARRAYS'

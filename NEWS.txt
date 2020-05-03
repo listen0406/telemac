@@ -1,6 +1,10 @@
 Trunk
 ===========================
 
+TELEMAC-3D: Deleted keywords
+  - 3D RESULT FILE BINARY
+  - 2D RESULT FILE BINARY
+
 TELEMAC-2D: Deleted keywords
   - PSI SCHEME OPTION
   - PROPAGATION OPTION
