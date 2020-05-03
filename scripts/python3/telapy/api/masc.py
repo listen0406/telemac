@@ -825,14 +825,15 @@ class Mascaret():
 
         @return (int) the number of BC of type 1,2,3,7
         """
-        nb_bc_c = ctypes.c_int()
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
+        nb_bc_c = (ctypes.c_int * 1)()
         self.logger.debug('Getting the number of boundary conditions...')
         self.error = self.libmascaret.C_GET_NB_CONDITION_LIMITE_MASCARET(
-            self.id_masc, ctypes.byref(nb_bc_c))
+            id_masc_c, nb_bc_c)
         self.logger.debug('Number of boundary conditions: {}.'
-                          .format(nb_bc_c.value))
+                          .format(nb_bc_c[0]))
 
-        return nb_bc_c.value
+        return nb_bc_c[0]
 
     def get_name_cl(self, num_cl):
         """Get the names of boundary conditions
@@ -843,13 +844,14 @@ class Mascaret():
 
         @return (int, str) the number of BC and name of type 1,2,3,7
         """
-        num_cl_c = ctypes.c_int(num_cl)
+        id_masc_c = (ctypes.c_int * 1)(self.id_masc)
+        num_cl_c = (ctypes.c_int * 1)(num_cl)
         name_all_bc = (ctypes.c_char_p * 1)((" " * 30).encode('utf8'))
         n_law = ctypes.c_int()
         self.logger.debug('Getting names of boundary condition #{}'.
-                          format(num_cl_c.value))
+                          format(num_cl_c))
         self.error = self.libmascaret.C_GET_NOM_CONDITION_LIMITE_MASCARET(
-            self.id_masc, num_cl_c, ctypes.byref(name_all_bc),
+            id_masc_c, num_cl_c, ctypes.byref(name_all_bc),
             ctypes.byref(n_law))
 
         return n_law.value, name_all_bc[0]
