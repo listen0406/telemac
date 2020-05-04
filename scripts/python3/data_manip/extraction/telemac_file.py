@@ -80,7 +80,6 @@ class TelemacFile(HermesFile):
         self._nvar = None
         self._varnames = None
         self._varunits = None
-        self._times = None
         self._values = None
         self._times = None
 

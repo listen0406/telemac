@@ -2215,7 +2215,7 @@
 !
 !
 !
-      CHARACTER(LEN=3)  BINRES
+!     CHARACTER(LEN=3)  BINRES
 !
 !
 !
@@ -2223,7 +2223,7 @@
 !
 !
 !
-      CHARACTER(LEN=3)  BINHYD
+!     CHARACTER(LEN=3)  BINHYD
 !
 !     CHOICE OF EQUATIONS TO SOLVE
 !
