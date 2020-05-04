@@ -5381,15 +5381,15 @@ AIDE =
 (option utile uniquement pour les Volumes Finis,
 pour les schemas cinetique, HLLC et WAF) :
 \begin{itemize}
-\item 1 : option d Audusse ;
-\item 2 : option de Noelle et al.
+\item 1 : option d Audusse et al. ;
+\item 2 : option de Chen et Noelle
 \end{itemize}'
 AIDE1 =
 'Gives the option for hydrostatic reconstruction
 (only used for Finite Volumes with kinetic, HLLC and WAF schemes):
 \begin{itemize}
-\item 1: Audusse option,
-\item 2: Noelle et al. option.
+\item 1: Audusse et al. option ;
+\item 2: Chen and Noelle option.
 \end{itemize}'
 /
 NOM = 'ETUDE DE CONVERGENCE'
