@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-3D: fix the reading of BINARY BOUNDARY DATA FILE and the computation
+of HBOR using it in BORD3D
+
 TELEMAC-3D: fix the bad initialisation of wave variables transmitted to GAIA
 in case of triple coupling TELEMAC-3D+TOMAWAC+GAIA
 
