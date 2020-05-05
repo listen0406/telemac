@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-3D: fix the bad initialisation of wave variables transmitted to GAIA
+in case of triple coupling TELEMAC-3D+TOMAWAC+GAIA
+
 TELEMAC-3D: fix of wrong argument when calling CVDF3D with Spalart-Allmaras or
 DES turbulence models, now connected to a k-epsilon model parameter
 
