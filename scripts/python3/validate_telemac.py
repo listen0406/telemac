@@ -523,6 +523,14 @@ def run_validation_notebooks(options, report, xcpts):
                 if '.ipynb' in ffile:
                     nb_files.append(path.join(dirpath, ffile))
 
+    # Removing exlcuded notebooks
+    if options.nb_exclude is not None:
+        for nb_file in list(nb_files):
+            for exclude in options.nb_exclude.split(','):
+                if nb_file.endswith(exclude+".ipynb"):
+                    print("  ~> Excluding: ", nb_file)
+                    nb_files.remove(nb_file)
+
     # Run notebook validation
     n_nb = len(nb_files)
     for i, nb_file in enumerate(sorted(nb_files)):
@@ -631,6 +639,13 @@ a certain rank, and a certain tag'''))
         dest="nb_update",
         action="store_true", default=False,
         help="Update notebook file with the runned one")
+    parser.add_argument(
+        "--notebook-exclude",
+        dest="nb_exclude",
+        default=None,
+        help=",separated list of notebook (name without extension for example index,) to exclude")
+
+
     parser.add_argument(
         "--verbose",
         dest="verbose",
