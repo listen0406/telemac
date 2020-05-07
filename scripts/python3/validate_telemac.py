@@ -701,6 +701,12 @@ a certain rank, and a certain tag'''))
         options.vnv_run = True
         options.vnv_check = True
         options.vnv_post = True
+    else:
+        # Options not available in this mode
+        if options.vnv_mode == 'slurm':
+            raise TelemacException(
+                "option vnv-pre, vnv-run, vnv-check, "
+                "vnv-post not available in this vnv-mode")
 
     return options
 
