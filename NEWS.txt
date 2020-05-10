@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-3D: new default value for keyword COEFFICIENT OF WIND INFLUENCE VARYING
+WITH WIND SPEED = YES (old = NO)
+
 TELEMAC-3D: new keywords
   - MINIMUM VOLUME OF 3D ELEMENTS
   - MINIMUM DISTANCE BETWEEN PLANES CLOSE TO THE BOTTOM
