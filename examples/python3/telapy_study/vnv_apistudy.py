@@ -15,13 +15,13 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 0
-        self.tags = ['apistudy', 'mascaret', 'telemac2d']
+        self.tags = ['python3', 'apistudy', 'mascaret', 'telemac2d']
 
     def _pre(self):
         """
         Defining the studies
         """
-        
+
         # Mascaret api run of Test1: run from input files
         # Q in .loi varies from 1837 to 7000
         # Ks in .xcas = 40, 32, 33
@@ -40,7 +40,7 @@ class VnvStudy(AbstractVnvStudy):
                          'cd mascaret; python3 test_runchange_ks_q.py')
 
         # Mascaret api run of Test4: run with modified settings in python dico
-        # Q perturbed with Gaussian process 
+        # Q perturbed with Gaussian process
         self.add_command('vnv_mascaret_Gp',
                          'cd mascaret; python3 test_run_gp_sampler.py')
 
