@@ -98,16 +98,6 @@ class VnvStudy(AbstractVnvStudy):
         self.add_command('vnv_t2d-sis',
                          'python3 t2d_sis_cpl.py')
 
-        # Mascaret api run of Test1
-        self.add_command('vnv_mascaret',
-                         'python3 mascaret.py')
-
-
-        # Mascaret api run of Test_Tracer
-        self.add_command('vnv_mascaret_tracer',
-                         'python3 mascaret_tracer.py')
-
-
 
     def _check_results(self):
         """
