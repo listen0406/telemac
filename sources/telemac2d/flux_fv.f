@@ -18,7 +18,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in]      AT         TIME
 !>@param  [in]      CFLWTD     WANTED CFL NUMBER
-!>@param  [in]      CORR_HL    2ND ORDER CORRECTION FOR WATER DETPH
+!>@param  [in]      CORR_HL    2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in]      CORR_HR    2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in]      CORR_I     2ND ORDER CORRECTION FOR SLOPE TERM
 !>@param  [in]      CORR_J     2ND ORDER CORRECTION FOR SLOPE TERM
@@ -74,6 +74,7 @@
       USE BIEF_DEF
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY : PTINIG,BNDCIN
+      IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -105,9 +106,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL :: THEEND
-      INTEGER :: IS
-      DOUBLE PRECISION :: RESTE
+      LOGICAL THEEND
+      INTEGER IS
+      DOUBLE PRECISION RESTE
 !
 !-----------------------------------------------------------------------
 !
