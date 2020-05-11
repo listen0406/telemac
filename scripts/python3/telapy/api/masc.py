@@ -379,14 +379,13 @@ class Mascaret():
         var_name_c = (ctypes.c_char_p * 1)(var_name.encode('utf8'))
         id_masc_c = (ctypes.c_int * 1)(self.id_masc)
         val_c = ctypes.c_int()
-        true_c = ctypes.c_int()
         i_c = ctypes.c_int(i)
         j_c = ctypes.c_int(j)
         k_c = ctypes.c_int(k)
         self.logger.debug('Getting {}...'.format(var_name))
         self.error = self.libmascaret.C_GET_BOOL_MASCARET(
             id_masc_c, var_name_c, ctypes.byref(i_c), ctypes.byref(j_c),
-            ctypes.byref(k_c), ctypes.byref(val_c), ctypes.byref(true_c))
+            ctypes.byref(k_c), ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
         return val_c.value == true_c.value
