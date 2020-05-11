@@ -690,7 +690,7 @@ subroutine EXPORT_DIM2(Erreur, Identifiant, NomVar, TypeVar, UniteLogique)
 
       write(UniteLogique,"(3x,'<',A,' dim=""1"" taille=""',A,'"">')") TRIM(TypeVar), TRIM(adjustl(tailleString))
       do j=1, taille2
-         call getValeurString(Erreur, Identifiant, NomVar, TypeVar, i, j, 1, valeur)
+         call getValeurString(Erreur, Identifiant, NomVar, TypeVar, i, j, 0, valeur)
          if (Erreur /= 0) then
            return
          end if
@@ -849,5 +849,3 @@ subroutine FERMETURE_BALISE_XML(erreur, Identifiant, uniteLogique, balise)
    write(uniteLogique,"('</',A,'>')") TRIM(balise)
    close(uniteLogique)
 end subroutine FERMETURE_BALISE_XML
-
-
