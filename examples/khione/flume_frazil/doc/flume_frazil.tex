@@ -85,15 +85,20 @@ where $a_0$ is the surface area of frazil particles normal to the a-axis, $N_f$ 
 per unit volume, $\rho_i$ the density of ice, $L_i$ the latent heat of fusion and $q$ the heat transfert rate
 defined by:
 \begin{equation}
-q = \dfrac{\lambda N_u}{d_e} (T_f-T_w)
+q = \dfrac{\lambda N_u}{e} (T_f-T_w)
 \end{equation}
-with $N_u$ the Nusselt number, $d_e$ the thickness of frazil ice particules, $\lambda$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = \pi d_f d_e$ with $d_f$ the diameter of frazil ice granules. The number of particule per unit volume is defined by $N_f=C_f/V_0$ with $V_0=\pi d_e d_f^2/4$ and $C_f$ the volume fraction of frazil ice. Note that nucleation and secondary nucleation are not simulated in \khione. As a consequence, if initial frazil ice concetration is set to zero, no frazil ice will be produced no matter the supecooling.
-To emulate nucleation, frazil particule per unit volume is defined as $N_f=C^0_f/V_0$ if $C_f<C^0_f$, where
-$C^0_f$ is a parameter. By default $C^0_f$ is equal to $10^{-16}$. In this test case, $N_u$, $d_f$, $d_e$ and $C^0_f$ are defined as:
+with $N_u$ the Nusselt number, $e$ the thickness of frazil ice particules, $\lambda$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = 2 \pi r_f e$ with $r_f$ the radius of frazil ice granules. In \khione $e$ is defined such that $2 r_f/e = R$ where $R$ is a user defined ratio (set to $8$ by default). The number of particule per unit volume is defined by $N_f=C_f/V_0$ with $V_0=\pi e r_f^2$ and $C_f$ the volume fraction of frazil ice. 
+In this test case, $N_u$, $r_f$, $R$ are defined as:
 \begin{itemize}
 	\item\textit{NUSSELT NUMBER = 4.}
-	\item\textit{REPRESENTATIVE FRAZIL CRYSTAL LENGTH = 2.0E-3}
-	\item\textit{REPRESENATTIVE FRAZIL CRYSTAL THICKNESS = 3.0E-4}
+	\item\textit{FRAZIL CRYSTALS RADIUS = 1.0E-3}
+	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO  = 6.666666667}
+\end{itemize}
+
+Note that nucleation and secondary nucleation are not simulated in \khione. As a consequence, if initial frazil ice concetration is set to zero, no frazil ice will be produced no matter the supecooling.
+To emulate nucleation, frazil particule per unit volume is defined as $N_f=C^0_f/V_0$ if $C_f<C^0_f$, where
+$C^0_f$ is a parameter. By default $C^0_f$ is equal to $10^{-16}$:
+\begin{itemize}
 	\item\textit{THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH = 1.0E-16}
 \end{itemize}
 
@@ -101,7 +106,10 @@ $C^0_f$ is a parameter. By default $C^0_f$ is equal to $10^{-16}$. In this test 
 The time step is set to $2s$ and the number of timestep is set to $18000$ which leads to a simulation time of $24h$.
 
 \section{Results}
-The figures \ref{fig:growth_temp} and \ref{fig:growth_Cf} show the temperature and the frazil concentration along the flulme at different times. Steady state is reached after only several hours of simulation. Note that the maximum supercooling observed in the channel depends on thermal growth parameters such as Nusselt number $N_u$, frazil representative cristal size: $d_f$, $d_e$.
+The figures \ref{fig:growth_temp} and \ref{fig:growth_Cf} show the temperature and the frazil concentration along the flulme at different times. Steady state is reached after only several hours of simulation. 
+
+%Note that the maximum supercooling observed in the channel depends on thermal growth parameters such as Nusselt number $N_u$, frazil cristal size: $r_f$, $R$.
+
 \begin{figure}[H]
     \begin{center}
         \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_T.png}

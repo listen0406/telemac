@@ -51,7 +51,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : DE,RHO_ICE,LH_ICE,TC_WT,CV0,
-     &  RK_FRZL,VK_FRZL,NUSST
+     &  RK_FRZL,EK_FRZL,VK_FRZL,NUSST
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -63,7 +63,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION CK,QK,SRCF0,FACT,RKSQ,RKSQ_M1,RKSQ_P1
-      DOUBLE PRECISION, PARAMETER :: AUX = 1.E8
+      DOUBLE PRECISION, PARAMETER :: AUX = 1.E10
 !
 !-----------------------------------------------------------------------
 !
@@ -72,13 +72,13 @@
 !
 ! ~~> COMPUTING MINIMUM FRAZIL CONC.
       CK = MAX(CV0, FRZL)
-      CK = MAX(CK, VK_FRZL(K)) ! TODO: FIX THIS TEST
+      CK = MAX(CK, VK_FRZL(K))
 !
 ! ~~> COMPUTING THERMAL GROWTH / DECAY
       IF( TWAT.GE.TFRZ .AND. FRZL.LE.CV0 ) THEN
         SRCF = 0.D0
       ELSE
-        QK = NUSST(K)*TC_WT*(TFRZ-TWAT)/DE
+        QK = NUSST(K)*TC_WT*(TFRZ-TWAT)/EK_FRZL(K)
         SRCF = 2.D0*QK*CK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
       ENDIF
 !
@@ -90,9 +90,9 @@
 ! ~~> COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
       ELSE
 !       DIFFERENTIAL SQUARRED RADIUS
-        RKSQ = AUX*RK_FRZL(K)**2
-        RKSQ_M1 = AUX*RK_FRZL(MAX(K-1, 1))**2
-        RKSQ_P1 = AUX*RK_FRZL(MIN(K+1,NK))**2
+        RKSQ = AUX*EK_FRZL(K)*RK_FRZL(K)**2
+        RKSQ_M1 = AUX*EK_FRZL(MAX(K-1, 1))*RK_FRZL(MAX(K-1, 1))**2
+        RKSQ_P1 = AUX*EK_FRZL(MIN(K+1,NK))*RK_FRZL(MIN(K+1,NK))**2
 !
 !       MAXIMAL MASS EXCHANGES
         IF(K.NE.NK) THEN
