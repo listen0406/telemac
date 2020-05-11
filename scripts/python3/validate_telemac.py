@@ -38,6 +38,7 @@ TAGS = ["telemac2d",
         "python2",
         "python3",
         "apistudy",
+        "api_mascaret"
         "coupling",
         "postel3d",
         "stbtel",
