@@ -30,8 +30,8 @@
 !>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
 !>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
 !>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
 !>@param  [in]      ZF1        LEFT BOTTOM ELEVATION
 !>@param  [in]      ZF2        RIGHT BOTTOM ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

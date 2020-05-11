@@ -45,8 +45,8 @@
 !>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
 !>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
 !>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -63,20 +63,20 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                         :: I,SPY
-      DOUBLE PRECISION, PARAMETER     :: G = 9.81D0
-      DOUBLE PRECISION                :: HL,UL,VL,XI
-      DOUBLE PRECISION                :: HR,UR,VR
-      DOUBLE PRECISION                :: AL,AR,HSTAR,USTAR
-      DOUBLE PRECISION                :: PQL,PQR,SL,SR
-      DOUBLE PRECISION                :: QSTARL(3),QSTARR(3)
-      DOUBLE PRECISION                :: QL(3),QR(3),FL(3),FR(3)
-      DOUBLE PRECISION                :: FSTARL(3),FSTARR(3)
+      INTEGER I,SPY
+      DOUBLE PRECISION, PARAMETER :: G = 9.81D0
+      DOUBLE PRECISION HL,UL,VL,XI
+      DOUBLE PRECISION HR,UR,VR
+      DOUBLE PRECISION AL,AR,HSTAR,USTAR
+      DOUBLE PRECISION PQL,PQR,SL,SR
+      DOUBLE PRECISION QSTARL(3),QSTARR(3)
+      DOUBLE PRECISION QL(3),QR(3),FL(3),FR(3)
+      DOUBLE PRECISION FSTARL(3),FSTARR(3)
 !
-      DOUBLE PRECISION                :: GSUR2,EPS,DENOM
-      DOUBLE PRECISION                :: FLU2X,FLU2Y
-      DOUBLE PRECISION                :: U0,POND,SSTAR
-      DOUBLE PRECISION                :: FLX(3)
+      DOUBLE PRECISION GSUR2,EPS,DENOM
+      DOUBLE PRECISION FLU2X,FLU2Y
+      DOUBLE PRECISION U0,POND,SSTAR
+      DOUBLE PRECISION FLX(3)
 !
 !-----------------------------------------------------------------------
 !

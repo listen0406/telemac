@@ -31,8 +31,8 @@
 !>@param  [in]      VD_UP      RIGHT VELOCITY ON THE NEIGBOR CELL
 !>@param  [in]      VG         VELOCITY V ON THE LEFT CELL
 !>@param  [in]      VG_UP      LEFT VELOCITY ON THE NEIGBOR CELL
-!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
 !>@param  [in]      ZD         BOTTOM ELEVATION ON THE RIGHT CELL
 !>@param  [in]      ZG         BOTTOM ELEVATION ON THE LEFT CELL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -45,7 +45,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION :: HG_UP,HD_UP,VG_UP,VD_UP
+      DOUBLE PRECISION HG_UP,HD_UP,VG_UP,VD_UP
 !
 !-----------------------------------------------------------------------
 !

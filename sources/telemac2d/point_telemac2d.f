@@ -1,4 +1,4 @@
-!,POTMAXRET,IABST                    **************************
+!                    **************************
                      SUBROUTINE POINT_TELEMAC2D
 !                    **************************
 !
@@ -986,8 +986,8 @@
         CALL BIEF_ALLVEC(1,ACCR  ,'ACCR  ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,CN    ,'CN    ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,ZFSLOP,'ZFSLOP',0    ,1,0,MESH)
-        CALL BIEF_ALLVEC(1,POTMAXRET,'POTMAX',0,1,0,MESH)
-        CALL BIEF_ALLVEC(1,IABST ,'IABST ',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,POTMAXRET,'POTMAX',0 ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,IABST ,'IABST ',0    ,1,0,MESH)
       ENDIF
 !
 !     VARIABLES TRANSMITTED FROM TOMAWAC TO SISYPHE

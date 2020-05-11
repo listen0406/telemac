@@ -14,7 +14,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  CE         FLUXES AT THE NODE
-!>@param  [in]      CORR_HL    2ND ORDER CORRECTION FOR WATER DETPH
+!>@param  [in]      CORR_HL    2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in]      CORR_HR    2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in]      CORR_I     2ND ORDER CORRECTION FOR SLOPE TERM
 !>@param  [in]      CORR_J     2ND ORDER CORRECTION FOR SLOPE TERM

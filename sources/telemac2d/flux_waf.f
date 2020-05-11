@@ -39,8 +39,8 @@
 !>@param  [in]      VL_UP      VELOCITY OF LEFT NEIGHBOR
 !>@param  [in]      VR_UP      VELOCITY OF RIGHT NEIGHBOR
 !>@param  [in,out]  WAFFLX     FLUX AT THE INTERFACE
-!>@param  [in]      XNN        X COMPONANT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
+!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -59,25 +59,25 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                         :: I,ILIM
-      LOGICAL                         :: ROT,TVD
+      INTEGER I,ILIM
+      LOGICAL ROT,TVD
 !
-      DOUBLE PRECISION, PARAMETER     :: G = 9.81D0
-      DOUBLE PRECISION                :: HL,UL,VL
-      DOUBLE PRECISION                :: HR,UR,VR
-      DOUBLE PRECISION                :: AL,AR,HSTAR,USTAR
-      DOUBLE PRECISION                :: PQL,PQR,SLI,SR
-      DOUBLE PRECISION                :: FL(3),FR(3)
+      DOUBLE PRECISION, PARAMETER :: G = 9.81D0
+      DOUBLE PRECISION HL,UL,VL
+      DOUBLE PRECISION HR,UR,VR
+      DOUBLE PRECISION AL,AR,HSTAR,USTAR
+      DOUBLE PRECISION PQL,PQR,SLI,SR
+      DOUBLE PRECISION FL(3),FR(3)
 !
-      DOUBLE PRECISION                :: GSUR2,EPS,DTDX
-      DOUBLE PRECISION                :: CL,CR,CSTAR,WL,WR
-      DOUBLE PRECISION                :: WLR,WLSTAR,WRSTAR
-      DOUBLE PRECISION                :: FLU2X,FLU2Y
-      DOUBLE PRECISION                :: U0,SSTAR
-      DOUBLE PRECISION                :: FLX(3),HLLCFLX(3)
+      DOUBLE PRECISION GSUR2,EPS,DTDX
+      DOUBLE PRECISION CL,CR,CSTAR,WL,WR
+      DOUBLE PRECISION WLR,WLSTAR,WRSTAR
+      DOUBLE PRECISION FLU2X,FLU2Y
+      DOUBLE PRECISION U0,SSTAR
+      DOUBLE PRECISION FLX(3),HLLCFLX(3)
 !
-      DOUBLE PRECISION                :: LIM_RL,LIM_RR,LIM_RSTAR
-      DOUBLE PRECISION                :: RL,RR,RSTAR,DELTA
+      DOUBLE PRECISION LIM_RL,LIM_RR,LIM_RSTAR
+      DOUBLE PRECISION RL,RR,RSTAR,DELTA
 !
       INTRINSIC SIGN
 !
