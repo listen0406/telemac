@@ -18,8 +18,8 @@
 !>@param  [in]      UJ         VELOCITY U ON THE RIGHT CELL
 !>@param  [in]      VI         VELOCITY V ON THE LEFT CELL
 !>@param  [in]      VJ         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      XN         X COMPONANT OF THE INTERFACE NORMAL
-!>@param  [in]      YN         Y COMPONANT OF THE INTERFACE NORMAL
+!>@param  [in]      XN         X COMPONENT OF THE INTERFACE NORMAL
+!>@param  [in]      YN         Y COMPONENT OF THE INTERFACE NORMAL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -27,10 +27,10 @@
       DOUBLE PRECISION, INTENT(IN) :: XN,YN,G
       DOUBLE PRECISION, INTENT(INOUT) :: FLX(3)
 
-      DOUBLE PRECISION :: RI,RJ,CT2,UT,VT,RLAMB0
-      DOUBLE PRECISION :: CT,PRII,PRIJ,ALPHA
-      DOUBLE PRECISION :: RLAMBM,PS,SA,RLAMBP,TW(3)
-      DOUBLE PRECISION :: TR(3),T(3),CI2,CI,CJ,CJ2,RLAMBI,RLAMBJ
+      DOUBLE PRECISION RI,RJ,CT2,UT,VT,RLAMB0
+      DOUBLE PRECISION CT,PRII,PRIJ,ALPHA
+      DOUBLE PRECISION RLAMBM,PS,SA,RLAMBP,TW(3)
+      DOUBLE PRECISION TR(3),T(3),CI2,CI,CJ,CJ2,RLAMBI,RLAMBJ
 !
 !-----------------------------------------------------------------------
 !
@@ -175,7 +175,7 @@
         RLAMBJ = ALPHA + CJ
 !
         IF ( RLAMBI .LT. 0. .AND. RLAMBJ .GT. 0.) THEN
-          RLAMBP = MAX(0.D0,RLAMBP) + ABS(RLAMBI - RLAMBJ) / 4.
+          RLAMBP = MAX(0.D0,RLAMBP) + ABS(RLAMBI - RLAMBJ) / 4.D0
         ENDIF
 !
 !   --->    COMPUTES FLUX 1

@@ -104,7 +104,7 @@
         ELSE
           IF(KFROT.GE.1.AND.KFROT.LE.5) THEN
           AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU(IS)**2+QV(IS)**2)/
-     &           (2*H(IS)*UA(1,IS))
+     &           (2.D0*H(IS)*UA(1,IS))
           ELSEIF(KFROT.EQ.0) THEN
             AKAP = 1.D0
             CF%R(IS) = 0.D0
