@@ -2,7 +2,7 @@
                      SUBROUTINE SOURCE_FRAZIL
 !                    ************************
 !
-     &( NPOIN,TEXP,TN,HPROP,U,V,T1,S,MESH,
+     &( NPOIN,TEXP,TIMP,TN,HPROP,U,V,T1,S,MESH,
      &  DT,AT,MARDAT,MARTIM,LAMBD0 )
 !
 !***********************************************************************
@@ -56,7 +56,7 @@
       DOUBLE PRECISION,INTENT(IN)    :: DT,AT
 !
       TYPE(BIEF_OBJ), INTENT(IN)     :: TN
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)     :: HPROP,U,V

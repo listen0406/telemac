@@ -50,7 +50,7 @@
 !| TWAT    |-->| WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_KHIONE, ONLY : DE,RHO_ICE,LH_ICE,TC_WT,CV0,
+      USE DECLARATIONS_KHIONE, ONLY : RHO_ICE,LH_ICE,TC_WT,CV0,
      &  RK_FRZL,EK_FRZL,VK_FRZL,NUSST
       IMPLICIT NONE
 !
