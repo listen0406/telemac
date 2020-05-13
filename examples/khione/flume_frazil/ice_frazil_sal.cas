@@ -47,5 +47,7 @@
 /
  SALINITY = TRUE
 /
+ EXPLICIT FRAZIL THERMAL GROWTH = TRUE
+/
 /----------------------------------------------------------------------
 /

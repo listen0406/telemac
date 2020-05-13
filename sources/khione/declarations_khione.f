@@ -686,6 +686,10 @@
 
       LOGICAL SALINITY
 !
+!     EXPLICIT THERMAL GROWTH
+
+      LOGICAL EXPLICIT_TGM
+!
 !-----------------------------------------------------------------------
 !
 !       4) REALS

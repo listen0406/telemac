@@ -730,6 +730,7 @@ files: declarations_khione.f
   nametrac_khione.f
   ad_get_khione.F
   point_khione.f
+  yasmi_khione.f
 
 [nestor]
 path: <root>|sources|nestor

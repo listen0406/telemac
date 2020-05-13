@@ -30,8 +30,7 @@
                      SUBROUTINE THERMAL_GROWTH
 !                    *************************
 !
-     &  ( TWAT,FRZL,FRZL_KP1,TFRZ,DT,K,NK,SRCF,SRCFK_EXP,
-     &    SRCFK_IMP,IMPLICIT_TGM )
+     &  ( TWAT,FRZL,FRZL_KP1,TFRZ,DT,K,NK,SRCF,SRCFK_EXP,SRCFK_IMP )
 !
 !***********************************************************************
 ! KHIONE   V7P2
@@ -53,7 +52,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : RHO_ICE,LH_ICE,TC_WT,CV0,
-     &  RK_FRZL,EK_FRZL,VK_FRZL,NUSST
+     &  RK_FRZL,EK_FRZL,VK_FRZL,NUSST,EXPLICIT_TGM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -61,7 +60,6 @@
       INTEGER, INTENT(IN)              :: K,NK
       DOUBLE PRECISION, INTENT(IN)     :: TWAT,FRZL,FRZL_KP1,TFRZ,DT
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCF,SRCFK_EXP,SRCFK_IMP
-      LOGICAL, INTENT(IN)              :: IMPLICIT_TGM
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -88,7 +86,7 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~
 !     EXPLICIT IMPLEMENTATION
 !     ~~~~~~~~~~~~~~~~~~~~~~~
-      IF(IMPLICIT_TGM.EQV..FALSE.) THEN
+      IF(EXPLICIT_TGM.EQV..TRUE.) THEN
         SRCF = SRCF*(TFRZ-TWAT)*CK
 !
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
@@ -135,14 +133,14 @@
       ELSE
 !
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
-!       TODO:
+!       TODO: DEBUG
         IF(NK.EQ.1) THEN
           SRCFK_EXP = 0.D0
           SRCFK_IMP = SRCF*(TFRZ-TWAT)
           SRCF = SRCF*CK
 !
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
-!       TODO:
+!       TODO: IMPLEMENT
         ELSE
           WRITE(*,*) "IMPLICIT MULTICLASS NOT IMPLEMENTED YET"
           CALL PLANTE(1)

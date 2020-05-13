@@ -26,6 +26,7 @@
 !| S          |<->| VOID STRUCTURE
 !| T1         |<->| WORKING ARRAY
 !| TEXP       |<--| EXPLICIT SOURCE TERM.
+!| TIMP       |<--| IMPLICIT SOURCE TERM.
 !| TN         |-->| TRACERS AT TIME N
 !| U          |-->| X COMPONENT OF THE VELOCITY
 !| V          |-->| Y COMPONENT OF THE VELOCITY
@@ -38,7 +39,7 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE
+     &                LH_ICE,EXPLICIT_TGM
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -67,7 +68,6 @@
       INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       INTEGER, PARAMETER          :: ENERGY_BALANCE_VERSION=0
-      LOGICAL, PARAMETER          :: IMPLICIT_TGM=.TRUE.
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
       DOUBLE PRECISION            :: SRCT,SRCF,SRCFK_EXP, SRCFK_IMP
@@ -155,10 +155,10 @@
      &          TN%ADR(IND_T)%P%R(I),TN%ADR(J)%P%R(I),
      &          TN%ADR(MIN(J,IND_FRA+NC_FRA-1))%P%R(I),
      &          TMELT%R(I),DT,K,NC_FRA,SRCF,
-     &          SRCFK_EXP,SRCFK_IMP,IMPLICIT_TGM)
+     &          SRCFK_EXP,SRCFK_IMP)
 !
 !             EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
-              IF(IMPLICIT_TGM.EQV..FALSE.) THEN
+              IF(EXPLICIT_TGM.EQV..TRUE.) THEN
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP
               ELSE
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP
@@ -180,7 +180,7 @@
             ENDIF
 !
 !           EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
-            IF(IMPLICIT_TGM.EQV..FALSE.) THEN
+            IF(EXPLICIT_TGM.EQV..TRUE.) THEN
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
             ELSE
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I)

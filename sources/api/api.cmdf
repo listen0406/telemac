@@ -825,6 +825,7 @@ files: hash_table.f
 path: <root>|sources|khione
 files: declarations_khione.f
   nametrac_khione.f
+  yasmi_khione.f
   border_icover.f
   freezeup_khione.f
   borice.f
