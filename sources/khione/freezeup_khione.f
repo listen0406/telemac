@@ -133,19 +133,32 @@
       ELSE
 !
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
-!       TODO: DEBUG
         IF(NK.EQ.1) THEN
           SRCFK_EXP = 0.D0
           SRCFK_IMP = SRCF*(TFRZ-TWAT)
           SRCF = SRCF*CK
 !
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
-!       TODO: IMPLEMENT
         ELSE
-          WRITE(*,*) "IMPLICIT MULTICLASS NOT IMPLEMENTED YET"
-          CALL PLANTE(1)
+          RM1 = (RK_FRZL(MAX(K-1, 1))/RK_FRZL(K))**3
+          RP1 = (RK_FRZL(MIN(K+1,NK))/RK_FRZL(K))**3
+!
+!         SOURCE TERM FOR CLASS K
+          IF(K.EQ.1) THEN
+            SRCFK_EXP = 0.D0
+            SRCFK_IMP = -SRCF*(TFRZ-TWAT)/(RP1-1.D0)
+          ELSEIF(K.EQ.NK) THEN
+            SRCFK_EXP = SRCF0*(TFRZ-TWAT)/(1.D0-RM1)
+            SRCFK_IMP = 0.D0
+          ELSE
+            SRCFK_EXP = SRCF0*(TFRZ-TWAT)/(1.D0-RM1)
+            SRCFK_IMP = -SRCF*(TFRZ-TWAT)/(RP1-1.D0)
+          ENDIF
+!
+          SRCF = SRCF*CK
+!
         ENDIF
-
+!
       ENDIF
 !
       RETURN
