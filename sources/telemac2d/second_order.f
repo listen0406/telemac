@@ -2,11 +2,9 @@
                      SUBROUTINE SECOND_ORDER
 !                    ***********************
 !
-     &(LT,NPOIN,NELMAX,NSEG,NU,NUBO,X,Y,AIRE,AIRS,CMI,JMI,ZF,DPX,DPY,
-     & DSZ0,BETA,AIRST,T1,T2,T3,T4,T5,MESH,LOGFR,NBOR,NPTFR,KDIR,KNEU,
-     & LIMPRO,NELEM,UA,DJX,DJY,DX,DY,IVIS,CVIS,CE,ELTSEG,CFL,DT,G,VNOCL,
-     & XNEBOR,YNEBOR,IFABOR,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
-     & CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,ILIMHZ,ILIMUV)
+     &(DSZ0,BETA,T1,T2,T3,T4,T5,LOGFR,UA,DJX,DJY,DX,DY,CE,DT,CORR_I,
+     & CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,
+     & CORR_ZR,IVIS,AIRST,VNOIN,ELTSEG,IFABOR,NUBO,CMI,LIMPRO)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -16,13 +14,8 @@
 !!        slope source term for spatial second order computation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      AIRE       ELEMENT AREA
-!>@param  [in]      AIRS       CELL AREA
-!>@param  [in]      AIRST      AREA OF SUB-TRIANGLES
 !>@param  [in,out]  BETA       EXTRAPOLATION COEFFICIENT FOR ORDRE 2
 !>@param  [in,out]  CE         FLUX INCREMENT AT INTERFACES
-!>@param  [in]      CFL        DESIRED COURANT NUMBER
-!>@param  [in]      CMI        COORDINATES OF MIDDLE PONTS OF EDGES
 !>@param  [in,out]  CORR_HL    2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in,out]  CORR_HR    2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in,out]  CORR_I     2ND ORDER CORRECTION FOR SLOPE TERM
@@ -33,55 +26,29 @@
 !>@param  [in,out]  CORR_VR    2ND ORDER CORRECTION FOR VELOCITY
 !>@param  [in,out]  CORR_ZL    2ND ORDER CORRECTION FOR BOTTOM
 !>@param  [in,out]  CORR_ZR    2ND ORDER CORRECTION FOR BOTTOM
-!>@param  [in]      CVIS       COEFFICIENT OF TRACER DIFFUSION
 !>@param  [in,out]  DJX        GRADIENT PER TRIANGLE
 !>@param  [in,out]  DJY        GRADIENT PER TRIANGLE
-!>@param  [in]      DT         TIME STEP
 !>@param  [in,out]  DX         GRADIENTS AT NODES
 !>@param  [in,out]  DY         GRADIENTS AT NODES
-!>@param  [in]      DPX        GRADIENTS OF P1 BASE FUNCTIONS
-!>@param  [in]      DPY        GRADIENTS OF P1 BASE FUNCTIONS
 !>@param  [in,out]  DSZ0       VARIATION OF Z FOR ORDER 2
-!>@param  [in]      ELTSEG     SEGMENT NUMBERS PER ELEMENT
-!>@param  [in]      G          GRAVITY CONSTANT
-!>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!>@param  [in]      IVIS       OPTION FOR THE DIFFUSION OF VELOCITIES
-!>@param  [in]      JMI        NUMBER OF THE TRIANGLE IN WHICH IS
-!!                             LOCATED THE MIDPOINT OF THE INTERFACE
-!>@param  [in]      KDIR       CONVENTION FOR DIRICHLET POINTS
-!>@param  [in]      KNEU       CONVENTION NEUMANN POINTS
-!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
 !>@param  [in,out]  LOGFR      REFERENCE OF BOUNDARY NODES
-!>@param  [in]      LT         NUMBER OF TIME STEP
-!>@param  [in]      NBOR       GLOBAL INDICES FOR BORD NODES
-!>@param  [in]      NELMAX     MAXIMUM NUMBER OF ELEMENTS
-!>@param  [in]      NELEM      NUMBER OF ELEMENTS
-!>@param  [in]      NPOIN      TOTAL NUMBER OF NODES
-!>@param  [in]      NPTFR      TOTAL NUMBER OF BOUNDARY NODES
-!>@param  [in]      NSEG       TOTAL NUMBER OF SEGMENTS
-!>@param  [in]      NU         INDICES OF NODES FOR TRIANGLE
-!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
 !>@param  [in,out]  T1         WORKING TABLE
 !>@param  [in,out]  T2         WORKING TABLE
 !>@param  [in,out]  T3         WORKING TABLE
 !>@param  [in,out]  T4         WORKING TABLE
 !>@param  [in,out]  T5         WORKING TABLE
 !>@param  [in,out]  UA         STATES VARIABLE 1:H 2:HU 3:HV
-!>@param  [in]      VNOCL      NORMAL TO THE INTERFACE
-!!                             (2 FIRS COMPOSANTES) AND
-!!                             SEGMENT LENGTH (3RD COMPONENT)
-!>@param  [in]      X          COORDINATES OF MESH NODES
-!>@param  [in]      XNEBOR     NORMAL TO BOUNDARY POINTS
-!>@param  [in]      YNEBOR     NORMAL TO BOUNDARY POINTS
-!>@param  [in]      Y          COORDINATES OF MESH NODES
-!>@param  [in]      ZF         BED TOPOGRAPHY (BATHYMETRY)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D , ONLY : DSH_FC,DSU_FC,DSV_FC,
-     &                                    DSP_FC,DSM_FC,DSZ_FC,CORR_FC,
-     &                                    DTLL_FC,GRADI_FC,GRADJ_FC,
-     &                                    GRADIJ_FC,GRADJI_FC,DEJA_FC
+      USE DECLARATIONS_TELEMAC2D, ONLY: DSH_FC,DSU_FC,DSV_FC,LT,NPOIN,
+     &                            DSP_FC,DSM_FC,DSZ_FC,CORR_FC,NELMAX,
+     &                            DTLL_FC,GRADI_FC,GRADJ_FC,NELEM,NSEG,
+     &                            GRADIJ_FC,GRADJI_FC,DEJA_FC,IKLE,
+     &                            NPTFR,ILIMHZ,
+     &                            ILIMUV,X,Y,V2DPAR,ZF,PROPNU,GRAV,
+     &                            CFLWTD,MESH
+      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
       USE INTERFACE_TELEMAC2D, EX_SECOND_ORDER => SECOND_ORDER
@@ -91,20 +58,12 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: LT,NPOIN,NELMAX,NELEM,NSEG,NU(NELMAX,3)
-      INTEGER, INTENT(IN) :: NUBO(2,NSEG),NBOR(NPTFR),NPTFR,KDIR,KNEU
-      INTEGER, INTENT(IN) :: LIMPRO(NPTFR,6),IVIS,JMI(*)
-      INTEGER, INTENT(IN) :: IFABOR(NELEM,3),ELTSEG(NELEM,3)
-      INTEGER, INTENT(IN) :: ILIMHZ,ILIMUV
+      INTEGER, INTENT(IN) :: IVIS,ELTSEG(NELEM,3),IFABOR(NELEM,3)
+      INTEGER, INTENT(IN) :: NUBO(2,NSEG),LIMPRO(NPTFR,6)
       INTEGER, INTENT(INOUT) :: LOGFR(*)
 !
-      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),AIRE(NELEM)
-      DOUBLE PRECISION, INTENT(IN) :: AIRS(NPOIN),CMI(2,NSEG)
-      DOUBLE PRECISION, INTENT(IN) :: ZF(NPOIN),DPX(3,NELMAX)
-      DOUBLE PRECISION, INTENT(IN) :: DPY(3,NELMAX),AIRST(2,NSEG)
-      DOUBLE PRECISION, INTENT(IN) :: CVIS,G
-      DOUBLE PRECISION, INTENT(IN) :: VNOCL(3,NSEG),CFL
-      DOUBLE PRECISION, INTENT(IN) :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
+      DOUBLE PRECISION, INTENT(IN) :: AIRST(2,NSEG),VNOIN(3,NSEG)
+      DOUBLE PRECISION, INTENT(IN) :: CMI(2,NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: DSZ0(2,NSEG),BETA,UA(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: T1(*),T2(*),T3(*),T4(*),T5(*)
       DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,*),DJY(3,*)
@@ -114,7 +73,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_UL(NSEG),CORR_UR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_VL(NSEG),CORR_VR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_ZL(NSEG),CORR_ZR(NSEG)
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
       INTEGER ERR,I,IEL,IS,IVAR,J,K,NSG,NUBO1,NUBO2
       DOUBLE PRECISION AIX,AJX,AIY,AJY,DEMI,DSZ1,DSZ2,DTL,GRADI2
@@ -134,9 +92,10 @@
       EPS = 1.D-6
 !
       IF(LT.EQ.1) THEN
-        CALL GRADZ(NPOIN,NELMAX,NSEG,NU,NUBO,X,Y,AIRE,AIRS,CMI,
-     &             JMI,ZF,DPX,DPY,DSZ0,BETA,AIRST,T1,T2,T3,T4,T5,
-     &             MESH)
+        CALL GRADZ(NPOIN,NELMAX,NSEG,IKLE%I,NUBO,X,Y,
+     &             MESH%SURFAC%R,V2DPAR%R,CMI,MESH%JMI%I,ZF%R,
+     &             MESH%DPX%R,MESH%DPY%R,DSZ0,BETA,AIRST,T1,T2,
+     &             T3,T4,T5,MESH)
 !        DEFINITION OF A REFERENCE TO DISTINGUISH INTERIOR
 !        AND BOUNDARY NODES FOR TRACER ORDRE 2
 !
@@ -146,7 +105,7 @@
 !
         IF(NPTFR.GT.0)THEN !FOR PARALLLEL CASES
           DO K=1,NPTFR
-            IS=NBOR(K)
+            IS=MESH%NBOR%I(K)
             IF(LIMPRO(K,2).EQ.KDIR) LOGFR(IS)=1
             IF(LIMPRO(K,1).EQ.KDIR) LOGFR(IS)=3
             IF(LIMPRO(K,1).EQ.KNEU) LOGFR(IS)=2
@@ -160,8 +119,9 @@
       CE(:,2)=(/(0.D0,IS=1,NPOIN)/)
       CE(:,3)=(/(0.D0,IS=1,NPOIN)/)
 !
-      CALL GRADNOD(NPOIN,NELEM,NU,AIRE,AIRS,
-     &             UA,DPX,DPY,DJX,DJY,DX,DY,IVIS,CVIS,CE,ZF,MESH)
+      CALL GRADNOD(NPOIN,NELEM,IKLE%I,MESH%SURFAC%R,V2DPAR%R,UA,
+     &             MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY,IVIS,PROPNU,CE,
+     &             ZF%R,MESH)
 !
 !-----------------------------------------------------------------------
 !
@@ -199,7 +159,7 @@
 !
 !
       ALLOCATE(YESNO(NSEG),STAT=ERR)
-      RA3 = SQRT(1.5D0*G)
+      RA3 = SQRT(1.5D0*GRAV)
       IF(ERR.NE.0)THEN
         WRITE(LU,2000) ERR
         CALL PLANTE(1)
@@ -251,22 +211,22 @@
           IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
             NSG = ELTSEG(IEL,I)
 !     RECUPERATE JMI
-            J   = JMI(NSG) ! THIS THE TRIANGLE IN WHICH IS LOCATED CMI
+            J   = MESH%JMI%I(NSG) ! THIS THE TRIANGLE IN WHICH IS LOCATED CMI
             IF(NCSIZE.GT.1.AND.J.EQ.0)CYCLE  ! THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
 !
 !    RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
 !     WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
+            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOIN(1,NSG)+
+     &                  (Y(NUBO2)-Y(NUBO1))*VNOIN(2,NSG))
             IF(PROD_SCAL.LT.0.D0)THEN
               NUBO1 = NUBO(2,NSG)
               NUBO2 = NUBO(1,NSG)
             ENDIF
 !
-            ZF1        = ZF(NUBO1)
-            ZF2        = ZF(NUBO2)
+            ZF1        = ZF%R(NUBO1)
+            ZF2        = ZF%R(NUBO2)
             IF(PROD_SCAL.LT.0.D0)THEN
               DSZ_FC(1,NSG) = DSZ0(2,NSG)
               DSZ_FC(2,NSG) = DSZ0(1,NSG)
@@ -334,15 +294,15 @@
 !     WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
+            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOIN(1,NSG)+
+     &                  (Y(NUBO2)-Y(NUBO1))*VNOIN(2,NSG))
             IF(PROD_SCAL.LT.0.D0)THEN
               NUBO1 = NUBO(2,NSG)
               NUBO2 = NUBO(1,NSG)
             ENDIF
 !
-            ZF1        = ZF(NUBO1)
-            ZF2        = ZF(NUBO2)
+            ZF1        = ZF%R(NUBO1)
+            ZF2        = ZF%R(NUBO2)
             IF(PROD_SCAL.LT.0.D0)THEN
               DSZ_FC(1,NSG) = DSZ0(2,NSG)
               DSZ_FC(2,NSG) = DSZ0(1,NSG)
@@ -366,11 +326,11 @@
               CYCLE
             ELSE
 !
-!     NORMALIZED UNIT NORMAL (VNOCL), RNN LENGTH OF LIJ
+!     NORMALIZED UNIT NORMAL (VNOIN), RNN LENGTH OF LIJ
 !
-              XNN = VNOCL(1,NSG)
-              YNN = VNOCL(2,NSG)
-              RNN = VNOCL(3,NSG)
+              XNN = VNOIN(1,NSG)
+              YNN = VNOIN(2,NSG)
+              RNN = VNOIN(3,NSG)
 ! ROTATION OF THE GRADIENTS
 !
               GRADI2       = GRADI_FC(2,NSG)
@@ -402,17 +362,17 @@
               IF(NCSIZE.GT.1.AND.IFABOR(IEL,I).EQ.-2)THEN ! THIS IS AN INTERFACE EDGE
                 IF(DSH_FC(1,NSG).GE.0.D0) THEN
                   DSP_FC(NUBO1) =
-     &                DSP_FC(NUBO1)+DEMI*AIRST(1,NSG)*DSH_FC(1,NSG) ! WE CONSIDER ONLY
+     &            DSP_FC(NUBO1)+DEMI*AIRST(1,NSG)*DSH_FC(1,NSG) ! WE CONSIDER ONLY
                 ELSE                                                  ! 0.5 AIRST
                   DSM_FC(NUBO1) = DSM_FC(NUBO1)
-     &                            -DEMI*AIRST(1,NSG)*DSH_FC(1,NSG) ! PARCOM2 WILL ADD
+     &                          -DEMI*AIRST(1,NSG)*DSH_FC(1,NSG) ! PARCOM2 WILL ADD
                 ENDIF                                                 ! CONTRIBUTIONS
                 IF(DSH_FC(2,NSG).GE.0.D0) THEN
                   DSP_FC(NUBO2) =
-     &                DSP_FC(NUBO2)+DEMI*AIRST(2,NSG)*DSH_FC(2,NSG)
+     &              DSP_FC(NUBO2)+DEMI*AIRST(2,NSG)*DSH_FC(2,NSG)
                 ELSE
                   DSM_FC(NUBO2) =
-     &                DSM_FC(NUBO2)-DEMI*AIRST(2,NSG)*DSH_FC(2,NSG)
+     &              DSM_FC(NUBO2)-DEMI*AIRST(2,NSG)*DSH_FC(2,NSG)
                 ENDIF
               ELSE ! NO PARALLELILSM OR NO INTERFACE EDGE
                 IF(DSH_FC(1,NSG).GE.0.D0) THEN
@@ -477,21 +437,21 @@
 !     WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
+            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOIN(1,NSG)+
+     &                  (Y(NUBO2)-Y(NUBO1))*VNOIN(2,NSG))
             IF(PROD_SCAL.LT.0.D0)THEN
              NUBO1 = NUBO(2,NSG)
              NUBO2 = NUBO(1,NSG)
             ENDIF
 !
-            ZF1  = ZF(NUBO1)
-            ZF2  = ZF(NUBO2)
+            ZF1  = ZF%R(NUBO1)
+            ZF2  = ZF%R(NUBO2)
             DSZ1 = 0.D0
             DSZ2 = 0.D0
 !
-            XNN  = VNOCL(1,NSG)
-            YNN  = VNOCL(2,NSG)
-            RNN  = VNOCL(3,NSG)
+            XNN  = VNOIN(1,NSG)
+            YNN  = VNOIN(2,NSG)
+            RNN  = VNOIN(3,NSG)
 !
             UAS11 = UA(1,NUBO1)
             UAS12 = UA(1,NUBO2)
@@ -587,12 +547,12 @@
 !
 !
             SIGMAX=MAX( 1.D-2, RA3* SQRT(UAS11) + ABS(UAS21) )
-            DTL    = CFL*AIRST(1,NSG)/(RNN*SIGMAX)
+            DTL    = CFLWTD*AIRST(1,NSG)/(RNN*SIGMAX)
             DTLL_FC(NUBO1) = MIN (DTL,DTLL_FC(NUBO1))
             DT          = MIN(DT, DTL)
 !
             SIGMAX=MAX( 1.D-2, RA3* SQRT(UAS12) + ABS(UAS22) )
-            DTL    = CFL*AIRST(2,NSG)/(RNN*SIGMAX)
+            DTL    = CFLWTD*AIRST(2,NSG)/(RNN*SIGMAX)
             DTLL_FC(NUBO2) = MIN (DTL,DTLL_FC(NUBO2))
             DT          = MIN(DT, DTL)
 ! PARALLEL: TAKE MIN DT OF ALL SUBDOMAINS
@@ -611,9 +571,9 @@
 
       IF(NPTFR.GT.0)THEN  ! USEFUL FOR PARALLEL CASE
         DO K=1,NPTFR
-          IS = NBOR(K)
-          VNX= XNEBOR(K+NPTFR)
-          VNY= YNEBOR(K+NPTFR)
+          IS = MESH%NBOR%I(K)
+          VNX= MESH%XNEBOR%R(K+NPTFR)
+          VNY= MESH%YNEBOR%R(K+NPTFR)
           VNL= SQRT(VNX**2+VNY**2)
           IF(UA(1,IS).GE.EPS) THEN
             U = UA(2,IS)/UA(1,IS)
@@ -625,7 +585,7 @@
           SIGMAX= SQRT(UA(1,IS))
           UNORM=SQRT(U*U + V*V)
           SIGMAX=MAX( 1.D-2, RA3*SIGMAX +UNORM )
-          DTL   = CFL*AIRS(IS)/(VNL*SIGMAX)
+          DTL   = CFLWTD*V2DPAR%R(IS)/(VNL*SIGMAX)
           AUX   = DTL/DTLL_FC(IS)
           AUX1  =AUX/(1.D0+AUX)
           DT    =MIN(DT, AUX1*DTLL_FC(IS))

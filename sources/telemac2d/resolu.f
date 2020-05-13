@@ -203,18 +203,12 @@
       CALL CALDT(DT,DTN,LEO)
 !
       IF(SORDER.EQ.2) THEN
-        CALL SECOND_ORDER(LT,NPOIN,NELMAX,NSEG,IKLE%I,
-     &                    MESH%NUBO%I,X,Y,
-     &                    MESH%SURFAC%R,V2DPAR%R,
-     &                    MESH%CMI%R,MESH%JMI%I,ZF%R,MESH%DPX%R,
-     &                    MESH%DPY%R,DSZ,BETA,MESH%AIRST%R,T1,T2,T3,T4,
-     &                    T5,MESH,LOGFR,MESH%NBOR%I,NPTFR,KDIR,KNEU,
-     &                    LIMPRO%I,
-     &                    NELEM,W,DJX,DJY,DX,DY,IVIS,PROPNU,FLUX,
-     &                    MESH%ELTSEG%I,CFLWTD,DT,GRAV,MESH%VNOIN%R,
-     &                    MESH%XNEBOR%R,MESH%YNEBOR%R,MESH%IFABOR%I,
-     &                    CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,
-     &                    CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,ILIMHZ,ILIMUV)
+        CALL SECOND_ORDER(DSZ,BETA,T1,T2,T3,T4,T5,LOGFR,W,DJX,DJY,DX,DY,
+     &                    FLUX,DT,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
+     &                    CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,IVIS,
+     &                    MESH%AIRST%R,MESH%VNOIN%R,MESH%ELTSEG%I,
+     &                    MESH%IFABOR%I,MESH%NUBO%I,MESH%CMI%R,
+     &                    LIMPRO%I)
       ENDIF
 !
       CALL FLUX_FV(NPOIN,EPS,GRAV,W,MESH%XNEBOR%R,MESH%YNEBOR%R,NPTFR,
