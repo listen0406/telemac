@@ -2,10 +2,8 @@
                         SUBROUTINE INIT_FV
 !                       ******************
 !
-     & (AT,GPRDTIME,LEOPRD,DTINI,OPTVF,ICIN,SORDER,H,U,V,QU,QV,HN,
-     &  NPOIN,FLUX_OLD,W,IVIS,DIFVIT,ITURB,NELMAX,NSEG,IKLE,X,Y,
-     &  LT,NEISEG,NVMAX,NELEM,CORR_I,CORR_J,CORR_HL,CORR_HR,
-     &  CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
+     & (GPRDTIME,ICIN,QU,QV,FLUX_OLD,W,IVIS,NEISEG,CORR_I,CORR_J,
+     &  CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -14,7 +12,6 @@
 !>@brief    Initializes variables for finite volume computation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      AT        ACTUAL TIME
 !>@param  [in,out]  CORR_HL   2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in,out]  CORR_HR   2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in,out]  CORR_I    2ND ORDER CORRECTION FOR SLOPE SOURCE TERM
@@ -25,57 +22,39 @@
 !>@param  [in,out]  CORR_VR   2ND ORDER CORRECTION FOR VELOCITY
 !>@param  [in,out]  CORR_ZL   2ND ORDER CORRECTION FOR BOTTOM
 !>@param  [in,out]  CORR_ZR   2ND ORDER CORRECTION FOR BOTTOM
-!>@param  [in]      DIFVIT    LOGICAL: DIFFUSION FOR VELOCITY OR NOT
-!>@param  [in]      DTINI     INITIAL TIME STEP
-!>@param  [in]      FLUX_OLD  FLUX AT TN
-!>@param  [in]      GPRDTIME  TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
-!>@param  [in]      H         WATER DEPTH AT TIME N+1
-!>@param  [in]      HN        WATER DEPTH AT TIME N
+!>@param  [in,out]  FLUX_OLD  FLUX AT TN
+!>@param  [in,out]  GPRDTIME  TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in,out]  ICIN      WHICH SCHEME
-!>@param  [in]      IKLE      INDICES OF NODES FOR TRIANGLE
-!>@param  [in]      ITURB     MODEL OF TURBULENCE  1 : LAMINAIRE
-!>@param  [in]      IVIS      OPTION FOR THE DIFFUSION OF VELOCITIES
-!>@param  [in]      LEOPRD    GRAPHIC PRINTOUT PERIOD
-!>@param  [in]      LT        NUMBER OF TIME STEP
-!>@param  [in]      NEISEG    NEIGHBORS OF SEGMENT (FOR LIMITER)
-!>@param  [in]      NELEM     NUMBER OF ELEMENTS
-!>@param  [in]      NELMAX    MAXIMUM NUMBER OF ELEMENTS
-!>@param  [in]      SORDER    SCHEME ORDER
-!>@param  [in]      NPOIN     TOTAL NUMBER OF NODES
-!>@param  [in]      NSEG      NUMBER OF EDGES
-!>@param  [in]      NVMAX     MAX NUMBER OF NEIGHBOR FOR A NODE
-!>@param  [in]      OPTVF     OPTION OF THE SCHEME
-!>@param  [in]      QU        FLOW COMPONENTS AT TIME N
-!>@param  [in]      QV        FLOW COMPONENTS AT TIME N
-!>@param  [in]      U         VELOCITY COMPONENTS AT TIME N
-!>@param  [in]      V         VELOCITY COMPONENTS AT TIME N
+!>@param  [in,out]  IVIS      OPTION FOR THE DIFFUSION OF VELOCITIES
+!>@param  [in,out]  NEISEG    NEIGHBORS OF SEGMENT (FOR LIMITER)
+!>@param  [in,out]  QU        FLOW COMPONENTS AT TIME N
+!>@param  [in,out]  QV        FLOW COMPONENTS AT TIME N
 !>@param  [in,out]  W         WORKING TABLE
-!>@param  [in]      X         COORDINATES FOR MESH NODES
-!>@param  [in]      Y         COORDINATES FOR MESH NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_INIT_FV => INIT_FV
+      USE DECLARATIONS_TELEMAC2D, ONLY: DIFVIT,LEOPRD,OPTVF,NPOIN,ITURB,
+     &                            NELMAX,IKLE,NELEM,DTINI,U,V,HN,X,Y,
+     &                            AT,LT,SORDER,MXPTVS,NSEG
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IMPLICIT NONE
-      LOGICAL, INTENT(IN) :: DIFVIT
-      INTEGER, INTENT(IN) :: LEOPRD,OPTVF,NPOIN,ITURB,NELMAX,NSEG
-      INTEGER, INTENT(IN) :: IKLE(NELMAX,3),NELEM
-      INTEGER, INTENT(IN) :: LT,NVMAX
-      INTEGER, INTENT(INOUT) :: ICIN,SORDER,IVIS,NEISEG(2,NSEG)
-      DOUBLE PRECISION, INTENT(IN) :: DTINI,H(NPOIN),U(NPOIN),V(NPOIN)
-      DOUBLE PRECISION, INTENT(IN) :: HN(NPOIN),X(NPOIN),Y(NPOIN),AT
+      INTEGER, INTENT(INOUT) :: ICIN,IVIS,NEISEG(2,NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX_OLD(NPOIN,3),W(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_I(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CORR_J(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_HL(NSEG),CORR_HR(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_UL(NSEG),CORR_UR(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_VL(NSEG),CORR_VR(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_ZL(NSEG),CORR_ZR(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_HL(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_HR(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_UL(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_UR(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_VL(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_VR(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_ZL(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CORR_ZR(NSEG)
 !
       INTEGER I
 !
@@ -121,8 +100,8 @@
 !     ==================================================================
 !
       IF(LT.EQ.1) THEN
-        CALL OV('X=YZ    ', X=QU, Y=HN, Z=U, DIM1=NPOIN)
-        CALL OV('X=YZ    ', X=QV, Y=HN, Z=V, DIM1=NPOIN)
+        CALL OV('X=YZ    ', X=QU, Y=HN%R, Z=U%R, DIM1=NPOIN)
+        CALL OV('X=YZ    ', X=QV, Y=HN%R, Z=V%R, DIM1=NPOIN)
         DO I=1,NPOIN
           FLUX_OLD(I,1) = 0.0D0
           FLUX_OLD(I,2) = 0.0D0
@@ -158,7 +137,7 @@
 !     ==================================================================
 !
       DO I=1,NPOIN
-        W(1,I)= HN(I)
+        W(1,I)= HN%R(I)
         W(2,I)= QU(I)
         W(3,I)= QV(I)
       ENDDO ! I
@@ -182,7 +161,7 @@
             NEISEG(2,I) = 0
           ENDDO
           CALL SEG_NEIGHBORS
-     &        (X,Y,IKLE,NPOIN,NVMAX,NELEM,NELMAX,NSEG,NEISEG)
+     &        (X,Y,IKLE%I,NPOIN,MXPTVS,NELEM,NELMAX,NSEG,NEISEG)
         ENDIF
       ENDIF
 !

@@ -305,6 +305,7 @@
       MXPTVS=> MESH%MXPTVS
       MXELVS=> MESH%MXELVS
       LV    => MESH%LV
+      NSEG  => MESH%NSEG
 !
 !=======================================================================
 !

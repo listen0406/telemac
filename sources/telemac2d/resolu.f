@@ -136,12 +136,13 @@
      &                            HBOR,HN,HROPT,ITURB,KFROT,
      &                            LIMPRO,LIMTRA,ENTET,MAXSCE,
      &                            MAXTRA,NPOIN,NPTFR,NREJET,ISCE,NTRAC,
-     &                            OPTVF,PLUIE,PROPNU,RAIN,
+     &                            OPTVF,PLUIE,PROPNU,RAIN,NSEG,
      &                            SPHERI,TBOR,TMAX,UBOR,VBOR,CORIOL,
      &                            ZF,NREG,TNP,PT_IN_POLY,MXPTVS,
      &                            DIFT,GAMMA,TSCE2,DIFNU,HC,NEISEG,
      &                            V2DPAR,ICIN,ILIMHZ,ILIMT,ILIMUV,
-     &                            SORDER,TORDER,DTINI,LEOPRD,NELEM
+     &                            SORDER,TORDER,DTINI,LEOPRD,NELEM,
+     &                            NELMAX,IKLE,X,Y
       USE DECLARATIONS_TELEMAC, ONLY : KDDL,KDIR,KNEU
 !
       USE DECLARATIONS_SPECIAL
@@ -180,25 +181,22 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IVIS
-      DOUBLE PRECISION BETA,GPRDTIME,CORR_I(MESH%NSEG),CORR_J(MESH%NSEG)
-      DOUBLE PRECISION CORR_HL(MESH%NSEG),CORR_HR(MESH%NSEG)
-      DOUBLE PRECISION CORR_UL(MESH%NSEG),CORR_VR(MESH%NSEG)
-      DOUBLE PRECISION CORR_UR(MESH%NSEG),CORR_VL(MESH%NSEG)
-      DOUBLE PRECISION CORR_ZL(MESH%NSEG),CORR_ZR(MESH%NSEG)
+      DOUBLE PRECISION BETA,GPRDTIME,CORR_I(NSEG),CORR_J(NSEG)
+      DOUBLE PRECISION CORR_HL(NSEG),CORR_HR(NSEG)
+      DOUBLE PRECISION CORR_UL(NSEG),CORR_VR(NSEG)
+      DOUBLE PRECISION CORR_UR(NSEG),CORR_VL(NSEG)
+      DOUBLE PRECISION CORR_ZL(NSEG),CORR_ZR(NSEG)
 !
       DOUBLE PRECISION,PARAMETER:: EPS =  1.D-6
 !
 !-----------------------------------------------------------------------
 !
-      CALL INIT_FV(AT,GPRDTIME,LEOPRD,DTINI,OPTVF,ICIN,SORDER,H,U,
-     &             V,QU,QV,HN%R,NPOIN,FLUX_OLD,W,IVIS,DIFVIT,ITURB,
-     &             MESH%NELMAX,MESH%NSEG,MESH%IKLE%I,MESH%X%R,MESH%Y%R,
-     &             LT,NEISEG%I,MXPTVS,NELEM,
-     &             CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,
-     &             CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
+      CALL INIT_FV(GPRDTIME,ICIN,QU,QV,FLUX_OLD,W,IVIS,NEISEG%I,CORR_I,
+     &             CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
+     &             CORR_VR,CORR_ZL,CORR_ZR)
 !
       IF(NTRAC.GT.0) THEN
-        CALL INIT_TRAC(T,TN,HN%R,HTN,NPOIN,NTRAC,MESH%NSEG,NPTFR,SMTR,
+        CALL INIT_TRAC(T,TN,HN%R,HTN,NPOIN,NTRAC,NSEG,NPTFR,SMTR,
      &                 FLUXT,FLUHTEMP,FLUHBTEMP,MASSOU,FLUTENT,FLUTSOR,
      &                 SMH,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,
      &                 NREG,TNP,PT_IN_POLY,TBOR,FLBOR,DT,AT,MESH,
@@ -209,8 +207,8 @@
      &           CFLWTD,ICIN,DTVARI,ENTET,LEO,SORDER,TORDER)
 !
       IF(SORDER.EQ.2) THEN
-        CALL SECOND_ORDER(LT,NPOIN,MESH%NELMAX,MESH%NSEG,MESH%IKLE%I,
-     &                    MESH%NUBO%I,MESH%X%R,MESH%Y%R,
+        CALL SECOND_ORDER(LT,NPOIN,NELMAX,NSEG,IKLE%I,
+     &                    MESH%NUBO%I,X,Y,
      &                    MESH%SURFAC%R,V2DPAR%R,
      &                    MESH%CMI%R,MESH%JMI%I,ZF%R,MESH%DPX%R,
      &                    MESH%DPY%R,DSZ,BETA,MESH%AIRST%R,T1,T2,T3,T4,
@@ -226,8 +224,8 @@
       CALL FLUX_FV(NPOIN,EPS,GRAV,W,MESH%XNEBOR%R,MESH%YNEBOR%R,NPTFR,
      &             LIMPRO%I,MESH%NBOR%I,
      &             KDIR,MESH%NUBO%I,MESH%VNOIN%R,FLUX,FLUSORT,FLUENT,
-     &             NELEM,MESH%NSEG,
-     &             MESH%X%R,MESH%Y%R,ZF%R,KNEU,FLBOR,MESH%ELTSEG%I,
+     &             NELEM,NSEG,
+     &             X,Y,ZF%R,KNEU,FLBOR,MESH%ELTSEG%I,
      &             MESH%IFABOR%I,MESH,DT,HBOR%R,UBOR%R,
      &             VBOR%R,SORDER,MESH%DTHAUT%R,CFLWTD,FLUHBTEMP,
      &             FLUHTEMP,NTRAC,
@@ -236,9 +234,9 @@
      &             CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
       IF(NTRAC.GT.0) THEN
-        CALL FLUX_TRAC(NPOIN,MESH%NELMAX,NTRAC,MESH%NSEG,NPTFR,
+        CALL FLUX_TRAC(NPOIN,NELMAX,NTRAC,NSEG,NPTFR,
      &                 MESH%NUBO%I,
-     &                 MESH%X%R,MESH%Y%R,V2DPAR%R,MESH%IKLE%I,
+     &                 X,Y,V2DPAR%R,IKLE%I,
      &                 MESH%SURFAC%R,TN,ZF%R,MESH%NBOR%I,TBOR,KDIR,
      &                 KNEU,
      &                 KDDL,LIMTRA%I,FLUTENT,FLUTSOR,SORDER,MESH%CMI%R,

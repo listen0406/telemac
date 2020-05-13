@@ -2144,6 +2144,10 @@
 !
       INTEGER, POINTER:: LV
 !
+!     NUMBER OF SEGMENT IN A MESH
+!
+      INTEGER, POINTER:: NSEG
+!
 !=======================================================================
 !
 !       ADDED DECLARATIONS FOR THE IDENTIFICATION OF PARAMETERS
