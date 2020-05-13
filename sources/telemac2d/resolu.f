@@ -59,7 +59,7 @@
 !!        28/01/2014
 !!        V7P0
 !!    change diemensions of CMI
-!!    from (2,MESH%NSEG) to (MESH%NSEG,2)
+!!    from (2,NSEG) to (NSEG,2)
 !
 !>@history S.PAVAN
 !!        02/05/2014

@@ -251,7 +251,7 @@
      &            DJX,DJY,DX,
      &            DY,DSZ,FLBOR,LOGFR,
      &            FLUXT,FLUXT_OLD,FLUHTEMP,FLUHBTEMP,SMTR,
-     &            TB%ADR(3)%P%R,TB%ADR(4)%P%R,DJXT,DJYT,TB%ADR(7)%P%R,
+     &            TB%ADR(3)%P%R,TB%ADR(4)%P%R,DJXT,DJYT,TB%ADR(6)%P%R,
      &            TB%ADR(7)%P%R,TB%ADR(8)%P%R,
      &            TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,
      &            MESH,
