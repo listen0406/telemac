@@ -62,6 +62,7 @@
      &                                 DEJA_MT
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

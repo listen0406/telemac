@@ -74,10 +74,11 @@
       USE BIEF_DEF
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY : PTINIG,BNDCIN
-      IMPLICIT NONE
+      USE INTERFACE_TELEMAC2D, EX_FLUX_FV => FLUX_FV
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      IMPLICIT NONE
       LOGICAL, INTENT(INOUT) :: LEO
       INTEGER, INTENT(IN) :: NPOIN,NPTFR,LIMPRO(NPTFR,6),NBOR(NPTFR)
       INTEGER, INTENT(IN) :: KDIR,NUBO(2,*),NELEM,NSEG,KNEU

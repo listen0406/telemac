@@ -22,6 +22,7 @@
 !>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_TELEMAC2D, EX_FLUX_KIN => FLUX_KIN
       IMPLICIT NONE
       DOUBLE PRECISION, INTENT(IN) :: HIJ,HJI,U1,U2,V1,V2
       DOUBLE PRECISION, INTENT(IN) :: XNN,YNN,G

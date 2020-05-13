@@ -47,6 +47,7 @@
       USE INTERFACE_TELEMAC2D, EX_FLUX_WAF => FLUX_WAF
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TELEMAC2D, EX_FLUX_WAF => FLUX_WAF
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

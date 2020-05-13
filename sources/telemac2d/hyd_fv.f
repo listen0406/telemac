@@ -47,6 +47,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
+      USE INTERFACE_TELEMAC2D, EX_HYD_FV => HYD_FV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

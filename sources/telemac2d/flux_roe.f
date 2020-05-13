@@ -22,6 +22,7 @@
 !>@param  [in]      YN         Y COMPONENT OF THE INTERFACE NORMAL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_TELEMAC2D, EX_FLUX_ROE => FLUX_ROE
       IMPLICIT NONE
       DOUBLE PRECISION, INTENT(IN) :: HI,HJ,UI,UJ,VI,VJ
       DOUBLE PRECISION, INTENT(IN) :: XN,YN,G
@@ -123,15 +124,15 @@
           T (2) = UT - CT * XN
           T (3) = VT - CT * YN
 !
-          TR(1) = HJ-HI
-          TR(2) = HJ*UJ-HI*UI
-          TR(3) = HJ*VJ-HI*VI
+          TTR(1) = HJ-HI
+          TTR(2) = HJ*UJ-HI*UI
+          TTR(3) = HJ*VJ-HI*VI
 !
           TW(1) = (UT*XN + VT*YN)*CT + CT2
           TW(2) = -XN*CT
           TW(3) = -YN*CT
 !
-          PS = TR(1)*TW(1)+TR(2)*TW(2)+TR(3)*TW(3)
+          PS = TTR(1)*TW(1)+TTR(2)*TW(2)+TTR(3)*TW(3)
 !
 !   --->    COMPUTES TOTAL LOCAL FLUX
 !           --------------------------
@@ -198,15 +199,15 @@
           T(2) = UT + CT * XN
           T(3) = VT + CT * YN
 !
-          TR(1) = HJ-HI
-          TR(2) = HJ*UJ-HI*UI
-          TR(3) = HJ*VJ-HI*VI
+          TTR(1) = HJ-HI
+          TTR(2) = HJ*UJ-HI*UI
+          TTR(3) = HJ*VJ-HI*VI
 !
           TW(1) = (-UT*XN - VT*YN)*CT +CT2
           TW(2) = CT*XN
           TW(3) = CT*YN
 !
-          PS = TR(1)*TW(1)+TR(2)*TW(2)+TR(3)*TW(3)
+          PS = TTR(1)*TW(1)+TTR(2)*TW(2)+TTR(3)*TW(3)
 !
 !   --->    COMPUTES TOTAL LOCAL FLUX
 !           --------------------------

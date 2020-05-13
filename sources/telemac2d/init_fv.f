@@ -55,6 +55,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC2D, EX_INIT_FV => INIT_FV
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -105,7 +106,7 @@
         ENDIF
 
         IF (ICIN.EQ.0.OR.ICIN.EQ.2..OR.ICIN.EQ.3..OR.ICIN.EQ.5.) THEN
-          IF (SORDER.EQ.2) THEN 
+          IF (SORDER.EQ.2) THEN
             WRITE(LU,*) 'SECOND ORDER IN SPACE NOT AVAILABLE ...'
             WRITE(LU,*) '... FOR SCHEME ',OPTVF
             CALL PLANTE(1)

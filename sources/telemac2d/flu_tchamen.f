@@ -36,6 +36,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TELEMAC2D, EX_FLU_TCHAMEN => FLU_TCHAMEN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

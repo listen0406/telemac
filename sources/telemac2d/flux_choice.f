@@ -37,6 +37,7 @@
 !>@param  [in]      ZG         BOTTOM ELEVATION ON THE LEFT CELL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_TELEMAC2D, EX_FLUX_CHOICE => FLUX_CHOICE
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: SCHEME
       DOUBLE PRECISION, INTENT(IN) :: HG,HD,UG,UD,VG,VD,ZG,ZD,HRG,HRD

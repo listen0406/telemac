@@ -52,6 +52,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TELEMAC2D, EX_FLUX_HLLC => FLUX_HLLC
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -156,21 +157,21 @@
 !
 20    CONTINUE
 !
-! COMPUTE SL, SR AND SSTAR  (WE CONSIDER DRY CASES)
+! COMPUTE SSL, SR AND SSTAR  (WE CONSIDER DRY CASES)
       IF(HL.GT.EPS)THEN
-        SL = UL-AL*PQL
+        SSL = UL-AL*PQL
       ELSE
-        SL = UR - 2.0D0*AR
+        SSL = UR - 2.0D0*AR
         SR = UR + AR
 ! RA+SP: USE OF ANALYTICAL FORMULA FOR SSTAR
-!       SSTAR = SL
+!       SSTAR = SSL
         GOTO 35
       ENDIF
 !
       IF(HR.GT.EPS)THEN
         SR = UR + AR*PQR
       ELSE
-        SL = UL - AL
+        SSL = UL - AL
         SR = UL + 2.0D0*AL
 ! RA+SP: USE OF ANALYTICAL FORMULA FOR SSTAR
 !       SSTAR = SR
@@ -178,11 +179,11 @@
       ENDIF
 !RA      SSTAR = USTAR
 35    CONTINUE
-      DENOM = HR*(UR-SR)-HL*(UL-SL)
+      DENOM = HR*(UR-SR)-HL*(UL-SSL)
       IF(ABS(DENOM).LT.EPS)THEN
         SSTAR = USTAR
       ELSE
-        SSTAR = (SL*HR*(UR-SR)-SR*HL*(UL-SL))/DENOM
+        SSTAR = (SSL*HR*(UR-SR)-SR*HL*(UL-SSL))/DENOM
       ENDIF
 !END RA
 !
@@ -196,8 +197,8 @@
       QR(3)     = HR*VR
 
 ! COMPUTE QSTARL AND QSTARR
-      IF(ABS(SL-SSTAR).GT.EPS)THEN
-        POND = HL*(SL-UL)/(SL-SSTAR)
+      IF(ABS(SSL-SSTAR).GT.EPS)THEN
+        POND = HL*(SSL-UL)/(SSL-SSTAR)
       ELSE
         POND = 0.0D0
       ENDIF
@@ -225,20 +226,20 @@
       FR(3)     = HR*UR*VR
 !
 ! COMPUTE FSTARL SFTARR
-      FSTARL(1) = FL(1) + SL*(QSTARL(1)-QL(1))
-      FSTARL(2) = FL(2) + SL*(QSTARL(2)-QL(2))
-      FSTARL(3) = FL(3) + SL*(QSTARL(3)-QL(3))
+      FSTARL(1) = FL(1) + SSL*(QSTARL(1)-QL(1))
+      FSTARL(2) = FL(2) + SSL*(QSTARL(2)-QL(2))
+      FSTARL(3) = FL(3) + SSL*(QSTARL(3)-QL(3))
 !
       FSTARR(1) = FR(1) + SR*(QSTARR(1)-QR(1))
       FSTARR(2) = FR(2) + SR*(QSTARR(2)-QR(2))
       FSTARR(3) = FR(3) + SR*(QSTARR(3)-QR(3))
 ! AND FINALLY THE HLLC FLUX (BEFORE ROTATION)
-      IF(XI.LT.SL)THEN
+      IF(XI.LT.SSL)THEN
         FLX(1) = FL(1)
         FLX(2) = FL(2)
         FLX(3) = FL(3)
         SPY = 1
-      ELSEIF(XI.LT.SSTAR.AND.XI.GT.SL) THEN
+      ELSEIF(XI.LT.SSTAR.AND.XI.GT.SSL) THEN
         FLX(1) = FSTARL(1)
         FLX(2) = FSTARL(2)
         FLX(3) = FSTARL(3)
