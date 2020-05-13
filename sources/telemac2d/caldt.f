@@ -1,9 +1,8 @@
-!                      ****************
+!                     *****************
                        SUBROUTINE CALDT
 !                      ****************
 !
-     &(NS,G,H,U,V,DTHAUT,DT,DTN,LT,AT,TMAX,CFL,ICIN,DTVARI,LISTIN,
-     & LEO,SORDER,TORDER)
+     &(DT,DTN,LEO)
 !
 !***********************************************************************
 ! TELEMAC-2D
@@ -52,27 +51,15 @@
 !!   COMPLEO is now incremented only by preres_telemac (like FE)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      NS      TOTAL NUMBER OF NODES
-!>@param  [in]      G       GRAVITY
-!>@param  [in]      H       WATER DEPTHS
-!>@param  [in]      U       X-COMPONENT OF VELOCITY
-!>@param  [in]      V       Y-COMPONENT OF VELOCITY
-!>@param  [in]      DTHAUT  CHARACTERISTIC LENTH FOR CFL (DX)
 !>@param  [in,out]  DT      TIME STEP
-!>@param  [in]      DTN     TIME STEP AT PREVIOUS ITERATION
-!>@param  [in]      AT      CURRENT TIME
-!>@param  [in]      TMAX    MAX SIMULATION TIME
-!>@param  [in]      CFL     CFL
-!>@param  [in]      LT        CURRENT TIME ITERATION
-!>@param  [in]      ICIN    WHICH SCHEME (SEE LIST BELOW)
-!>@param  [in]      DTVARI  LOGICAL: VARIABLE TIME STEP
-!>@param  [in]      LISTIN  LOGICAL: OUTPUT LISTING
-!>@param  [in]      SORDER  ORDER IN SPACE
+!>@param  [in,out]  DTN     TIME STEP AT PREVIOUS ITERATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY:NCSIZE
-      USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD,PTINIG,
-     &                                LEO_TRAC
+      USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD,PTINIG,GRAV,TORDER,
+     &                                LEO_TRAC,NPOIN,ICIN,SORDER,LT,HN,
+     &                                U,V,CFLWTD,AT,TMAX,MESH,DTVARI,
+     &                                ENTET
       USE INTERFACE_TELEMAC2D, EX_CALDT => CALDT
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
@@ -80,11 +67,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: NS,ICIN,SORDER,TORDER,LT
       DOUBLE PRECISION, INTENT(INOUT) :: DT,DTN
-      DOUBLE PRECISION, INTENT(IN)    :: H(NS),U(NS),V(NS),DTHAUT(NS)
-      DOUBLE PRECISION, INTENT(IN)    :: G,CFL,AT,TMAX
-      LOGICAL        ,  INTENT(IN)    :: DTVARI,LISTIN
       LOGICAL        ,  INTENT(INOUT) :: LEO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -114,19 +97,19 @@
 !     ==============
       IF(ICIN.EQ.1)THEN
 !
-        RA3 = SQRT(1.5D0*G)
-        DO IS=1,NS
-          IF(H(IS).LT.0.D0.AND.LISTIN.AND..NOT.DEJA)THEN
+        RA3 = SQRT(1.5D0*GRAV)
+        DO IS=1,NPOIN
+          IF(HN%R(IS).LT.0.D0.AND.ENTET.AND..NOT.DEJA)THEN
             WRITE(LU,*) 'CALDT WARNING : NEGATIVE WATER DEPTH'
             WRITE(LU,*) ' SEE NODE:',IS,' FOR EXAMPLE'
             DEJA = .TRUE.
           ELSE
-            SIGMAX = ABS(H(IS))
-            UA2    = U(IS)
-            UA3    = V(IS)
+            SIGMAX = ABS(HN%R(IS))
+            UA2    = U%R(IS)
+            UA3    = V%R(IS)
             UNORM=SQRT(UA2*UA2 + UA3*UA3)
             SIGMAX= MAX(EPSL, RA3*SQRT(SIGMAX) +UNORM )
-            DT = MIN(DT, CFL*DTHAUT(IS)/SIGMAX)
+            DT = MIN(DT, CFLWTD*MESH%DTHAUT%R(IS)/SIGMAX)
           ENDIF
         ENDDO
 !
@@ -135,18 +118,18 @@
       ELSEIF(ICIN.EQ.0.OR.ICIN.EQ.2.OR.ICIN.EQ.3.OR.
      &       ICIN.EQ.4.OR.ICIN.EQ.5) THEN
 !
-        DO IS=1,NS
-          IF(H(IS).LT.0.D0.AND.LISTIN.AND..NOT.DEJA)THEN
+        DO IS=1,NPOIN
+          IF(HN%R(IS).LT.0.D0.AND.ENTET.AND..NOT.DEJA)THEN
             WRITE(LU,*) 'CALDT WARNING : NEGATIVE WATER DEPTH'
             WRITE(LU,*) ' SEE NODE:',IS,' FOR EXAMPLE'
             DEJA = .TRUE.
           ELSE
-            UA2    = U(IS)
-            UA3    = V(IS)
+            UA2    = U%R(IS)
+            UA3    = V%R(IS)
             UNORM=SQRT(UA2*UA2 + UA3*UA3)
-            SIGMAX= MAX(EPSL,SQRT(G*ABS(H(IS)))+UNORM)
+            SIGMAX= MAX(EPSL,SQRT(GRAV*ABS(HN%R(IS)))+UNORM)
 !           DTHAUT=|Ci|/Sum(Lij)
-            DT  = MIN(DT, CFL*DTHAUT(IS)/SIGMAX)
+            DT  = MIN(DT, CFLWTD*MESH%DTHAUT%R(IS)/SIGMAX)
           ENDIF
         ENDDO
 !
@@ -180,7 +163,7 @@
 !
         IF(TMAX.LT.DT)DT=TMAX !REALLY CRAZY CASES
         DTT=TMAX-AT
-        IF(CFL.GE.1.D0) DT=0.9D0*DT/CFL
+        IF(CFLWTD.GE.1.D0) DT=0.9D0*DT/CFLWTD
         IF(DTT.LE.DT.AND.DTT.GT.0.D0) THEN !LAST TIME STEP
           DT=DTT
 !         END OF COMUTATION WILL BE DETECTED IN RESOLU FOR ORDER 2
@@ -216,7 +199,7 @@
 !       CASE WHERE TIME STEP IS BIGGER THEN GRAPHIC OUTPUT (GPRDTIME)
         ELSEIF(GPRDTIME.LT.DT)THEN
           DT=DTINI
-          IF(LISTIN)THEN
+          IF(ENTET)THEN
             WRITE(LU,*) 'WARNING: GRAPHICAL OUTPUT NOT OPTIMIZED: '
             WRITE(LU,*) '   - INITIAL TIME STEP TOO SMALL '
             WRITE(LU,*) '   - AND/OR PERIOD OF GRAPHIC OUTPUT TOO SMALL'
@@ -253,9 +236,9 @@
         STOP
       ENDIF
 !
-      IF(LISTIN) WRITE(LU,*) 'TIME-STEP: ',DT
-      IF(CFL.GE.1.D0) THEN
-        IF(LISTIN) THEN
+      IF(ENTET) WRITE(LU,*) 'TIME-STEP: ',DT
+      IF(CFLWTD.GE.1.D0) THEN
+        IF(ENTET) THEN
           WRITE(LU,*) 'WARNING: CFL NOT GIVEN OR >1 !...! '
           WRITE(LU,*) 'TIME-STEP (WITH CFL = 0.9): ',DT
         ENDIF

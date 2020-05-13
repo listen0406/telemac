@@ -24,7 +24,6 @@
 !>@param  [in,out]  CORR_ZR   2ND ORDER CORRECTION FOR BOTTOM
 !>@param  [in,out]  FLUX_OLD  FLUX AT TN
 !>@param  [in,out]  GPRDTIME  TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
-!>@param  [in,out]  ICIN      WHICH SCHEME
 !>@param  [in,out]  IVIS      OPTION FOR THE DIFFUSION OF VELOCITIES
 !>@param  [in,out]  NEISEG    NEIGHBORS OF SEGMENT (FOR LIMITER)
 !>@param  [in,out]  QU        FLOW COMPONENTS AT TIME N
