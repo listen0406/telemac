@@ -74,7 +74,7 @@
       SRCF0 = SRCF
 !
 ! ~~> COMPUTING MINIMUM FRAZIL CONC.
-      CK = MAX(CV0, FRZL)
+      CK = MAX(CV0, FRZL) ! TODO: ONLY FOR MONOCLASS
       CK = MAX(CK, VK_FRZL(K))
 !
 ! ~~> COMPUTING THERMAL GROWTH / DECAY
@@ -89,7 +89,7 @@
 !     EXPLICIT IMPLEMENTATION
 !     ~~~~~~~~~~~~~~~~~~~~~~~
       IF(IMPLICIT_TGM.EQV..FALSE.) THEN
-        SRCF = SRCF*CK*(TFRZ-TWAT)
+        SRCF = SRCF*(TFRZ-TWAT)*CK
 !
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
         IF(NK.EQ.1) THEN
@@ -133,6 +133,7 @@
 !     IMPLICIT IMPLEMENTATION
 !     ~~~~~~~~~~~~~~~~~~~~~~~
       ELSE
+!
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
 !       TODO:
         IF(NK.EQ.1) THEN

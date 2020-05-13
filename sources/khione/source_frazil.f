@@ -67,7 +67,7 @@
       INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       INTEGER, PARAMETER          :: ENERGY_BALANCE_VERSION=0
-      LOGICAL, PARAMETER          :: IMPLICIT_TGM=.FALSE.
+      LOGICAL, PARAMETER          :: IMPLICIT_TGM=.TRUE.
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
       DOUBLE PRECISION            :: SRCT,SRCF,SRCFK_EXP, SRCFK_IMP
@@ -143,6 +143,8 @@
             SRCF = 0.D0
             SUM_SRCF = 0.D0
             SUM_FRZL = 0.D0
+
+! ~~>       TODO: COMPUTE TURBULENT NUSSELT
 !
 ! ~~>       LOOP ON ALL CLASS OF FRAZIL CRISTALS
             DO K=1,NC_FRA
@@ -161,7 +163,7 @@
               ELSE
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP
                 TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
-     &                             + SRCFK_IMP/HPROP%R(I)
+     &                             + SRCFK_IMP*HPROP%R(I)
               ENDIF
 !
 !             SUMMING SRCF AND FRAZIL CONC.
@@ -184,7 +186,7 @@
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I)
      &                               + SRCT*TMELT%R(I)
               TIMP%ADR(IND_T)%P%R(I) = TIMP%ADR(IND_T)%P%R(I)
-     &                               - SRCT/HPROP%R(I)
+     &                               - SRCT*HPROP%R(I)
             ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
