@@ -67,9 +67,10 @@
       INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       INTEGER, PARAMETER          :: ENERGY_BALANCE_VERSION=0
+      LOGICAL, PARAMETER          :: IMPLICIT_TGM=.FALSE.
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
-      DOUBLE PRECISION            :: SRCT,SRCF,SRCF_CK
+      DOUBLE PRECISION            :: SRCT,SRCF,SRCFK_EXP, SRCFK_IMP
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCF
       DOUBLE PRECISION            :: B2,B3,FHC,HIN
 !
@@ -146,19 +147,29 @@
 ! ~~>       LOOP ON ALL CLASS OF FRAZIL CRISTALS
             DO K=1,NC_FRA
               J = IND_FRA+K-1
+!
 !             COMPUTE THERMAL GROWTH OF FRAZIL CLASS K
               CALL THERMAL_GROWTH(
      &          TN%ADR(IND_T)%P%R(I),TN%ADR(J)%P%R(I),
      &          TN%ADR(MIN(J,IND_FRA+NC_FRA-1))%P%R(I),
-     &          TMELT%R(I),DT,K,NC_FRA,SRCF,SRCF_CK)
-!             SOURCE TERM FOR FRAZIL CONC. K
-              TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF_CK
+     &          TMELT%R(I),DT,K,NC_FRA,SRCF,
+     &          SRCFK_EXP,SRCFK_IMP,IMPLICIT_TGM)
+!
+!             EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
+              IF(IMPLICIT_TGM.EQV..FALSE.) THEN
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP
+              ELSE
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP
+                TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
+     &                             + SRCFK_IMP/HPROP%R(I)
+              ENDIF
+!
 !             SUMMING SRCF AND FRAZIL CONC.
               SUM_SRCF = SUM_SRCF + SRCF
               SUM_FRZL = SUM_FRZL + TN%ADR(J)%P%R(I)
             ENDDO
 !
-! ~~>       SOURCE TERM FOR TEMPERATURE (DUE TO FRAZIL GROWTH/DECAY)
+! ~~>       COMPUTE THERMAL VARIATION DUE TO FRAZIL GROWTH/DECAY
             IF (ENERGY_BALANCE_VERSION.EQ.0) THEN
               SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS
             ELSE IF(ENERGY_BALANCE_VERSION.EQ.1) THEN
@@ -166,7 +177,15 @@
      &             + SUM_SRCF*TN%ADR(IND_T)%P%R(I)/(1-SUM_FRZL)
             ENDIF
 !
-            TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
+!           EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
+            IF(IMPLICIT_TGM.EQV..FALSE.) THEN
+              TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
+            ELSE
+              TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I)
+     &                               + SRCT*TMELT%R(I)
+              TIMP%ADR(IND_T)%P%R(I) = TIMP%ADR(IND_T)%P%R(I)
+     &                               - SRCT/HPROP%R(I)
+            ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       BUOYANCY VELOCITY OF FRAZIL GRANULES

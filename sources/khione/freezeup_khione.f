@@ -30,7 +30,8 @@
                      SUBROUTINE THERMAL_GROWTH
 !                    *************************
 !
-     &  ( TWAT,FRZL,FRZL_KP1,TFRZ,DT,K,NK,SRCF,SRCF_CK )
+     &  ( TWAT,FRZL,FRZL_KP1,TFRZ,DT,K,NK,SRCF,SRCFK_EXP,
+     &    SRCFK_IMP,IMPLICIT_TGM )
 !
 !***********************************************************************
 ! KHIONE   V7P2
@@ -39,15 +40,16 @@
 !brief    Source term for frazil cristals thermal growth/decay
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT      |-->| TIME STEP
-!| FRZL    |-->| FRAZIL CONCENTRATION OF CLASS K
-!| FRZL_KP1|-->| FRAZIL CONCENTRATION OF CLASS K+1
-!| K       |-->| CLASS OF INTEREST
-!| NK      |-->| NUMBER OF CLASS
-!| SRCF    |<->| FRAZIL CONC. PASSING FROM CLASS K TO CLASS K+1
-!| SRCF_CK |<->| EXPLICIT SOURCE OF FRAZIL FOR CLASS
-!| TFRZ    |-->| FREEZING TEMPERATURE
-!| TWAT    |-->| WATER TEMPERATURE
+!| DT        |-->| TIME STEP
+!| FRZL      |-->| FRAZIL CONCENTRATION OF CLASS K
+!| FRZL_KP1  |-->| FRAZIL CONCENTRATION OF CLASS K+1
+!| K         |-->| CLASS OF INTEREST
+!| NK        |-->| NUMBER OF CLASS
+!| SRCF      |<->| FRAZIL CONC. PASSING FROM CLASS K TO CLASS K+1
+!| SRCFK_EXP |<->| EXPLICIT SOURCE OF FRAZIL FOR EACH CLASS
+!| SRCFK_IMP |<->| IMPLICIT SOURCE OF FRAZIL FOR EACH CLASS
+!| TFRZ      |-->| FREEZING TEMPERATURE
+!| TWAT      |-->| WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : RHO_ICE,LH_ICE,TC_WT,CV0,
@@ -58,7 +60,8 @@
 !
       INTEGER, INTENT(IN)              :: K,NK
       DOUBLE PRECISION, INTENT(IN)     :: TWAT,FRZL,FRZL_KP1,TFRZ,DT
-      DOUBLE PRECISION, INTENT(INOUT)  :: SRCF,SRCF_CK
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCF,SRCFK_EXP,SRCFK_IMP
+      LOGICAL, INTENT(IN)              :: IMPLICIT_TGM
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -78,47 +81,72 @@
       IF( TWAT.GE.TFRZ .AND. FRZL.LE.CV0 ) THEN
         SRCF = 0.D0
       ELSE
-        QK = NUSST(K)*TC_WT*(TFRZ-TWAT)/EK_FRZL(K)
-        SRCF = 2.D0*QK*CK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
+        QK = NUSST(K)*TC_WT/EK_FRZL(K)
+        SRCF = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
       ENDIF
 !
-! ~~> COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
-      IF(NK.EQ.1) THEN
-!       MAXIMAL DECAY = -FRZL/DT
-        SRCF_CK = MAX(-FRZL/DT, SRCF)
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+!     EXPLICIT IMPLEMENTATION
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+      IF(IMPLICIT_TGM.EQV..FALSE.) THEN
+        SRCF = SRCF*CK*(TFRZ-TWAT)
 !
-! ~~> COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
-      ELSE
-        RM1 = (RK_FRZL(MAX(K-1, 1))/RK_FRZL(K))**3
-        RP1 = (RK_FRZL(MIN(K+1,NK))/RK_FRZL(K))**3
+! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
+        IF(NK.EQ.1) THEN
+!         MAXIMAL DECAY = -FRZL/DT
+          SRCFK_EXP = MAX(-FRZL/DT, SRCF)
 !
-!       MAXIMAL MASS EXCHANGES
-        IF(K.NE.NK) THEN
-          IF(TWAT.LT.TFRZ) THEN
-            FACT = 1.D0/(RP1-1.D0)
-            IF(FACT*SRCF.GE.FRZL/DT) THEN
-              SRCF = FRZL/(DT*FACT)
+! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
+        ELSE
+          RM1 = (RK_FRZL(MAX(K-1, 1))/RK_FRZL(K))**3
+          RP1 = (RK_FRZL(MIN(K+1,NK))/RK_FRZL(K))**3
+!
+!         MAXIMAL MASS EXCHANGES
+          IF(K.NE.NK) THEN
+            IF(TWAT.LT.TFRZ) THEN
+              FACT = 1.D0/(RP1-1.D0)
+              IF(FACT*SRCF.GE.FRZL/DT) THEN
+                SRCF = FRZL/(DT*FACT)
+              ENDIF
+            ELSEIF(TWAT.GT.TFRZ) THEN
+              FACT = 1.D0/(1.D0-(1.D0/RP1))
+              IF(FACT*SRCF.GE.FRZL_KP1/DT) THEN
+                SRCF = FRZL_KP1/(DT*FACT)
+              ENDIF
             ENDIF
-          ELSEIF(TWAT.GT.TFRZ) THEN
-            FACT = 1.D0/(1.D0-(1.D0/RP1))
-            IF(FACT*SRCF.GE.FRZL_KP1/DT) THEN
-              SRCF = FRZL_KP1/(DT*FACT)
-            ENDIF
+          ENDIF
+!
+!         SOURCE TERM FOR CLASS K
+          IF(K.EQ.1) THEN
+!           SMALLEST CRISTAL: DOESN'T EXCHANGE WITH LOWER CLASS
+            SRCFK_EXP = -SRCF/(RP1-1.D0)
+          ELSEIF(K.EQ.NK) THEN
+!           BIGGEST CRISTAL: DOESN'T EXCHANGE WITH HIGHER CLASS
+            SRCFK_EXP = SRCF0/(1.D0-RM1)
+          ELSE
+!           MEDIUM CRISTAL
+            SRCFK_EXP = SRCF0/(1.D0-RM1) - SRCF/(RP1-1.D0)
           ENDIF
         ENDIF
 !
-!       SOURCE TERM FOR CLASS K
-        IF(K.EQ.1) THEN
-!         SMALLEST CRISTAL: DOESN'T EXCHANGE WITH LOWER CLASS
-          SRCF_CK = -SRCF/(RP1-1.D0)
-        ELSEIF(K.EQ.NK) THEN
-!         BIGGEST CRISTAL: DOESN'T EXCHANGE WITH HIGHER CLASS
-          SRCF_CK = SRCF0/(1.D0-RM1)
-        ELSE
-!         MEDIUM CRISTAL
-          SRCF_CK = SRCF0/(1.D0-RM1) - SRCF/(RP1-1.D0)
-        ENDIF
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+!     IMPLICIT IMPLEMENTATION
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE
+! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
+!       TODO:
+        IF(NK.EQ.1) THEN
+          SRCFK_EXP = 0.D0
+          SRCFK_IMP = SRCF*(TFRZ-TWAT)
+          SRCF = SRCF*CK
 !
+! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
+!       TODO:
+        ELSE
+          WRITE(*,*) "IMPLICIT MULTICLASS NOT IMPLEMENTED YET"
+          CALL PLANTE(1)
+        ENDIF
+
       ENDIF
 !
       RETURN
