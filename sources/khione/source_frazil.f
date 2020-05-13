@@ -66,6 +66,7 @@
 !
       INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
+      INTEGER, PARAMETER          :: ENERGY_BALANCE_VERSION=0
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
       DOUBLE PRECISION            :: SRCT,SRCF,SRCF_CK
@@ -158,10 +159,13 @@
             ENDDO
 !
 ! ~~>       SOURCE TERM FOR TEMPERATURE (DUE TO FRAZIL GROWTH/DECAY)
-            SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
-     &        + SUM_SRCF*(TMELT%R(I)-TN%ADR(IND_T)%P%R(I))/(1-SUM_FRZL)
-!           TODO FIX SECOND TERM:
-!     &       + SUM_SRCF*TN%ADR(IND_T)%P%R(I)/(1-SUM_FRZL)
+            IF (ENERGY_BALANCE_VERSION.EQ.0) THEN
+              SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS
+            ELSE IF(ENERGY_BALANCE_VERSION.EQ.1) THEN
+              SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
+     &             + SUM_SRCF*TN%ADR(IND_T)%P%R(I)/(1-SUM_FRZL)
+            ENDIF
+!
             TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
