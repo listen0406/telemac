@@ -88,7 +88,6 @@
 !+    include rain and evaporation
 !+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AIRE           |-->| ELEMENT AREA
 !| AIRS           |-->| CELL AREA
 !| AIRST          |-->| AREA OF SUB-TRIANGLES (SECOND ORDER)
 !| AT,DT,LT       |-->| TIME, TIME STEP AND NUMBER OF THE STEP
@@ -210,6 +209,7 @@
       LOGICAL, INTENT(INOUT) :: YASMO,LEO
 
       DOUBLE PRECISION, INTENT(IN) :: PROPNU,DIFNU,GAMMA
+      DOUBLE PRECISION, INTENT(IN)    :: AIRST(2,*)
       DOUBLE PRECISION, INTENT(INOUT) :: AT,DT,DTN,MASSES,MASS_RAIN
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN),QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: W1(*)
@@ -221,7 +221,6 @@
       DOUBLE PRECISION, INTENT(IN)    :: HBOR(NPTFR),UBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: VBOR(NPTFR),CORIOLIS
       DOUBLE PRECISION, INTENT(INOUT) :: DX(3,*),DY(3,*)
-      DOUBLE PRECISION, INTENT(IN)    :: AIRST(2,*)
       DOUBLE PRECISION, INTENT(INOUT) :: DPX(3,*),DPY(3,*)
       DOUBLE PRECISION, INTENT(INOUT) :: CMI(NSEG,2),DJX(3,*),DJY(3,*)
       DOUBLE PRECISION, INTENT(IN)    :: CFLWTD,DTHAUT(NPOIN),TMAX
@@ -244,24 +243,20 @@
 !
       MASSES = 0.D0
 !
-      CALL RESOLU(W1,MESH%NUBO%I,MESH%VNOIN%R,
-     &            AT,DT,DTN,LT,NELEM,MESH%NSEG,NPTFR,
-     &            W1(1+6*NPOIN),V2DPAR%R,MESH%SURFAC%R,MESH%X%R,
-     &            MESH%Y%R,MESH%IKLE%I,ZF,NPOIN,HN,H,U,V,QU,QV,G,
-     &            LISTIN,MESH%XNEBOR%R,MESH%YNEBOR%R,LIMPRO,NBOR,KDIR,
-     &            KNEU,KDDL,HBOR,UBOR,VBOR,FLUSOR,FLUENT,CFLWTD,DTVARI,
-     &            MESH%NELMAX,KFROT,NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,
-     &            YASMH,SMH,MASSES,NTRAC,T,HT,TN,TBOR,LIMTRA,MASSOU,
-     &            FLUTENT,FLUTSOR,DTHAUT,DPX,DPY,DIFT,DIFNU,
-     &            DJX,DJY,CMI,JMI,DIFVIT,ITURB,PROPNU,DX,
-     &            DY,OPTVF,DSZ,AIRST,FLBOR,LOGFR,
+      CALL RESOLU(W1,DTN,
+     &            W1(1+6*NPOIN),H,U,V,QU,QV,
+     &            FLUSOR,FLUENT,
+     &            SMH,MASSES,T,HT,TN,MASSOU,
+     &            FLUTENT,FLUTSOR,
+     &            DJX,DJY,DX,
+     &            DY,DSZ,FLBOR,LOGFR,
      &            FLUXT,FLUXT_OLD,FLUHTEMP,FLUHBTEMP,SMTR,
-     &            HC,TMAX,TB%ADR(3)%P%R,TB%ADR(4)%P%R,DJXT,DJYT,
-     &            TB%ADR(6)%P%R,TB%ADR(7)%P%R,TB%ADR(8)%P%R,
-     &            TB%ADR(9)%P%R,TB%ADR(10)%P%R,GAMMA,FLUX_OLD%R,MXPTVS,
-     &            NEISEG,MESH%ELTSEG%I,MESH%IFABOR%I,HROPT,MESH,RAIN,
-     &            PLUIE,MASS_RAIN,BILMAS,FU,FV,YACORIOL,CORIOLIS,YASMO,
-     &            SPHERIC,SINLAT,LEO,NREG,TNP,PT_IN_POLY)
+     &            TB%ADR(3)%P%R,TB%ADR(4)%P%R,DJXT,DJYT,TB%ADR(7)%P%R,
+     &            TB%ADR(7)%P%R,TB%ADR(8)%P%R,
+     &            TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,
+     &            MESH,
+     &            MASS_RAIN,
+     &            LEO,YASMO,DT,YASMH)
 !
 !-----------------------------------------------------------------------
 !
