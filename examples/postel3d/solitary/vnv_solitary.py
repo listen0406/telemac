@@ -33,6 +33,18 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from os import path
+        # Checking that all the horizontal slice where copied back
+        for i in range(3):
+            file_name = 'hor_{0:03d}'.format(i+1)
+            print ("  ~> Checking that {} is there".format(file_name))
+            assert(path.exists(path.join(self.get_vnv_working_dir('vnv_1'), file_name)))
+        # Checking that all the vertical slice where copied back
+        for i in range(2):
+            for j in range(7):
+                file_name = 'ver_{0:03d}-{0:03d}'.format(i+1, j+1)
+                print ("  ~> Checking that {} is there".format(file_name))
+                assert(path.exists(path.join(self.get_vnv_working_dir('vnv_1'), file_name)))
 
 
     def _post(self):
