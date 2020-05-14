@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-2D: new keyword to calibrate the 2D mixing length turbulence model
+  - MIXING LENGTH MODEL COEFFICIENTS
+
 TELEMAC-3D: new default value for keyword COEFFICIENT OF WIND INFLUENCE VARYING
 WITH WIND SPEED = YES (old = NO)
 
