@@ -1957,6 +1957,10 @@
       DOUBLE PRECISION :: NUMIN = 1.D-8
       DOUBLE PRECISION :: NUMAX = 1.D10
 !
+!     CALIBRATION COEFFICIENTS FOR THE 2D MIXING LENGTH TURBULENCE MODEL
+!
+      DOUBLE PRECISION CALMIXLENGTH(2)
+!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS
