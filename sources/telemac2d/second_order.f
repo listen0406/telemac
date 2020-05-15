@@ -92,9 +92,8 @@
       EPS = 1.D-6
 !
       IF(LT.EQ.1) THEN
-        CALL GRADZ(IKLE%I,NUBO,CMI,
-     &             MESH%DPX%R,MESH%DPY%R,DSZ0,BETA,AIRST,T1,T2,
-     &             T3,T4,T5)
+        CALL GRADZ(IKLE%I,NUBO,CMI,MESH%DPX%R,MESH%DPY%R,DSZ0,BETA,
+     &             AIRST,T1,T2,T3,T4,T5)
 !        DEFINITION OF A REFERENCE TO DISTINGUISH INTERIOR
 !        AND BOUNDARY NODES FOR TRACER ORDRE 2
 !
@@ -118,9 +117,8 @@
       CE(:,2)=(/(0.D0,IS=1,NPOIN)/)
       CE(:,3)=(/(0.D0,IS=1,NPOIN)/)
 !
-      CALL GRADNOD(NPOIN,NELEM,IKLE%I,MESH%SURFAC%R,V2DPAR%R,UA,
-     &             MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY,IVIS,PROPNU,CE,
-     &             ZF%R,MESH)
+      CALL GRADNOD(IKLE%I,UA,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY,IVIS,
+     &             CE)
 !
 !-----------------------------------------------------------------------
 !
