@@ -303,8 +303,7 @@
                 ENDIF
               ELSEIF(ICIN.EQ.0) THEN
                 CALL FLUSRC(NUBO1,NUBO2,NSG,VNOCL,W,HGZ1,HGZ2,
-     &                         HDXZ1,HDYZ1,HDXZ2,HDYZ2,
-     &                         X,Y,NPOIN,NSEG,ZF%R,EPS,GRAV)
+     &                         HDXZ1,HDYZ1,HDXZ2,HDYZ2,EPS)
                 HGZ1 = -HGZ1
                 HGZ2 = HGZ2
                 HDXZ1 =-HDXZ1
