@@ -1,7 +1,7 @@
 !                       *******************
                         SUBROUTINE FLUX_KIN
 !                       *******************
-     &(HIJ,HJI,U1,U2,V1,V2,XNN,YNN,G,FLX)
+     &(HIJ,HJI,U1,U2,V1,V2,XNN,YNN,FLX)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -11,7 +11,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  FLX        FLUX AT THE INTERFACE
-!>@param  [in]      G          GRAVITY CONSTANT
 !>@param  [in]      HIJ        RECONSTRUCTED WATER DEPTH ON LEFT CELL
 !>@param  [in]      HJI        RECONSTRUCTED WATER DEPTH ON RIGHT CELL
 !>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
@@ -23,9 +22,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_KIN => FLUX_KIN
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
       DOUBLE PRECISION, INTENT(IN) :: HIJ,HJI,U1,U2,V1,V2
-      DOUBLE PRECISION, INTENT(IN) :: XNN,YNN,G
+      DOUBLE PRECISION, INTENT(IN) :: XNN,YNN
       DOUBLE PRECISION, INTENT(INOUT) :: FLX(3)
 !
       DOUBLE PRECISION RA3,ALP,EXT1,CIJ,A01,A11,A21,EXT2
@@ -40,7 +40,7 @@
       UAS22 = XNN*U2+YNN*V2
       UAS32 =-YNN*U2+XNN*V2
 !
-      RA3 = SQRT(1.5D0*G)
+      RA3 = SQRT(1.5D0*GRAV)
       ALP = 0.5D0/RA3
 !
       IF(HIJ.LE.0.D0) THEN

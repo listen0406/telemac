@@ -53,6 +53,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_FLUX_HLLC => FLUX_HLLC
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -65,7 +66,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,SPY
-      DOUBLE PRECISION, PARAMETER :: G = 9.81D0
       DOUBLE PRECISION HL,UL,VL,XI
       DOUBLE PRECISION HR,UR,VR
       DOUBLE PRECISION AL,AR,HSTAR,USTAR
@@ -82,7 +82,7 @@
 !-----------------------------------------------------------------------
 !
       EPS   = 1.E-6
-      GSUR2 = G/2.0D0
+      GSUR2 = GRAV/2.0D0
       SPY   = 0
       PQL   = 0.0D0
       PQR   = 0.0D0
@@ -123,8 +123,8 @@
 !
 ! CELERITIES
 !
-      AL = SQRT(G*HL)
-      AR = SQRT(G*HR)
+      AL = SQRT(GRAV*HL)
+      AR = SQRT(GRAV*HR)
 ! STAR VARIABLES
       HSTAR = 0.5D0*(HL+HR)-0.25D0*(UR-UL)*(HL+HR)/(AL+AR)
 !RA BUG FIXED WHEN COMPUTING U STAR

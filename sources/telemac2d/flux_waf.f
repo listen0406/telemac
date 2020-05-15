@@ -1,7 +1,7 @@
 !                       *******************
                         SUBROUTINE FLUX_WAF
 !                       *******************
-     &(H1,H2,U1,U2,V1,V2,HL_UP,HR_UP,VL_UP,VR_UP,XNN,YNN,DT,DX,WAFFLX)
+     &(H1,H2,U1,U2,V1,V2,HL_UP,HR_UP,VL_UP,VR_UP,XNN,YNN,DX,WAFFLX)
 !
 !***********************************************************************
 ! TELEMAC 2D
@@ -45,15 +45,15 @@
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_FLUX_WAF => FLUX_WAF
+      USE DECLARATIONS_TELEMAC2D, ONLY:DT,GRAV
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_TELEMAC2D, EX_FLUX_WAF => FLUX_WAF
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)    :: H1,H2,U1,U2
-      DOUBLE PRECISION, INTENT(IN)    :: V1,V2,XNN,YNN,DT
+      DOUBLE PRECISION, INTENT(IN)    :: V1,V2,XNN,YNN
       DOUBLE PRECISION, INTENT(IN)    :: HL_UP,HR_UP,VL_UP,VR_UP
       DOUBLE PRECISION, INTENT(IN)    :: DX
       DOUBLE PRECISION, INTENT(INOUT) :: WAFFLX(3)
@@ -63,7 +63,6 @@
       INTEGER I,ILIM
       LOGICAL ROT,TVD
 !
-      DOUBLE PRECISION, PARAMETER :: G = 9.81D0
       DOUBLE PRECISION HL,UL,VL
       DOUBLE PRECISION HR,UR,VR
       DOUBLE PRECISION AL,AR,HSTAR,USTAR
@@ -85,7 +84,7 @@
 !-----------------------------------------------------------------------
 !
       EPS   = 1.E-6
-      GSUR2 = G/2.0D0
+      GSUR2 = GRAV/2.0D0
       ROT   = .FALSE.
       TVD   = .TRUE.
       ILIM  = 4
@@ -137,8 +136,8 @@
 !
 ! CELERITIES
 !
-      AL = SQRT(G*HL)
-      AR = SQRT(G*HR)
+      AL = SQRT(GRAV*HL)
+      AR = SQRT(GRAV*HR)
 !
 ! STAR VARIABLES
 !

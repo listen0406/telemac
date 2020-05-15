@@ -1,7 +1,7 @@
 !                       *******************
                         SUBROUTINE FLUX_ROE
 !                       *******************
-     &(HI,HJ,UI,UJ,VI,VJ,XN,YN,G,FLX)
+     &(HI,HJ,UI,UJ,VI,VJ,XN,YN,FLX)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -11,7 +11,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  FLX        FLUX AT THE INTERFACE
-!>@param  [in]      G          GRAVITY CONSTANT
 !>@param  [in]      HI         WATER DEPTH ON THE LEFT CELL
 !>@param  [in]      HJ         WATER DEPTH ON THE RIGHT CELL
 !>@param  [in]      UI         VELOCITY U ON THE LEFT CELL
@@ -23,9 +22,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_ROE => FLUX_ROE
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
       DOUBLE PRECISION, INTENT(IN) :: HI,HJ,UI,UJ,VI,VJ
-      DOUBLE PRECISION, INTENT(IN) :: XN,YN,G
+      DOUBLE PRECISION, INTENT(IN) :: XN,YN
       DOUBLE PRECISION, INTENT(INOUT) :: FLX(3)
 
       DOUBLE PRECISION RI,RJ,CT2,UT,VT,RLAMB0
@@ -54,7 +54,7 @@
       IF (HI+HJ.LE.0.D0)  THEN
         CT2= 0.D0
       ELSE
-      CT2 = G*(HI+HJ)/2.D0
+      CT2 = GRAV*(HI+HJ)/2.D0
       ENDIF
       CT = SQRT ( CT2 )
 !
@@ -77,8 +77,8 @@
 !
         RLAMBM = RLAMB0 - CT
 !
-        PRII = G*(HI**2)/2.D0
-        PRIJ = G*(HJ**2)/2.D0
+        PRII = GRAV*(HI**2)/2.D0
+        PRIJ = GRAV*(HJ**2)/2.D0
         ALPHA = UI * XN + VI * YN
 !
 !TBTB BEGINNING : MODIFICATION OF RLAMBM IF RLAMBM
@@ -161,15 +161,15 @@
         IF (HI.LE.0.D0) THEN
           CI2 = 0.D0
         ELSE
-          CI2 = G*HI
+          CI2 = GRAV*HI
         ENDIF
         CI = SQRT (CI2)
         IF (HJ.LE.0.D0) THEN
         CJ2 = 0.D0
         PRIJ = 0.D0
         ELSE
-        CJ2 = G*HJ
-        PRIJ = G*(HJ**2)/2.D0
+        CJ2 = GRAV*HJ
+        PRIJ = GRAV*(HJ**2)/2.D0
         ENDIF
         CJ = SQRT (CJ2)
         RLAMBI = UI * XN + VI * YN + CI

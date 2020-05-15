@@ -1,7 +1,7 @@
 !                       **********************
                         SUBROUTINE FLU_ZOKAGOA
 !                       **********************
-     &(HI,HJ,ZFI,ZFJ,U1,U2,V1,V2,XNN,YNN,FLXI,FLXJ,G)
+     &(HI,HJ,ZFI,ZFJ,U1,U2,V1,V2,XNN,YNN,FLXI,FLXJ)
 !
 !***********************************************************************
 ! TELEMAC 2D
@@ -23,7 +23,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  FLXI       LEFT FLUX AT THE INTERFACE
 !>@param  [in,out]  FLXJ       RIGHT FLUX AT THE INTERFACE
-!>@param  [in]      G          GRAVITY CONSTANT
 !>@param  [in]      H1         WATER DEPTH ON LEFT CELL
 !>@param  [in]      H2         WATER DEPTH ON RIGHT CELL
 !>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
@@ -38,11 +37,12 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_FLU_ZOKAGOA => FLU_ZOKAGOA
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: G,HI,HJ,U1,U2
+      DOUBLE PRECISION, INTENT(IN)    :: HI,HJ,U1,U2
       DOUBLE PRECISION, INTENT(IN)    :: V1,V2,XNN,YNN,ZFI,ZFJ
       DOUBLE PRECISION, INTENT(INOUT) :: FLXI(3),FLXJ(3)
 !
@@ -61,7 +61,7 @@
 !-----------------------------------------------------------------------
 !
       ALPHA=0.5D0
-      GSUR2=G/2.D0
+      GSUR2=GRAV/2.D0
       CHOICE_D=1
       ETAI=HI+ZFI
       ETAJ=HJ+ZFJ
@@ -86,8 +86,8 @@
 !
       ELSEIF(CHOICE_D.EQ.2) THEN
 !       TORO'S CHOICE (VIOLATE MASS CONSERVATION)
-        C_I=SQRT(G*HI)
-        C_J=SQRT(G*HJ)
+        C_I=SQRT(GRAV*HI)
+        C_J=SQRT(GRAV*HJ)
         D_IJ=MAX(ABS(UI)+C_I,ABS(UJ)+C_J)
 !
       ELSE
@@ -105,10 +105,10 @@
       FLUIJ_1 = 0.5D0*(HI*UI+HJ*UJ)
       FLUIJ_2I= 0.5D0*(HI*(UI*UI)+HJ*(UJ*UJ) +
      &          GSUR2*((ETAI*ETAI)+(ETAJ*ETAJ))-
-     &          G*ZFI*(ETAI+ETAJ) )
+     &          GRAV*ZFI*(ETAI+ETAJ) )
       FLUIJ_2J= 0.5D0*(HI*(UI*UI)+HJ*(UJ*UJ) +
      &          GSUR2*((ETAI*ETAI)+(ETAJ*ETAJ))-
-     &          G*ZFJ*(ETAI+ETAJ) )
+     &          GRAV*ZFJ*(ETAI+ETAJ) )
       FLUIJ_3 = 0.5D0*(HI*UI*VI+HJ*UJ*VJ)
 !
 !     UPWINDING
