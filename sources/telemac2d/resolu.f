@@ -218,18 +218,10 @@
      &             CORR_VR,CORR_ZL,CORR_ZR,EPS)
 !
       IF(NTRAC.GT.0) THEN
-        CALL FLUX_TRAC(NPOIN,NELMAX,NTRAC,NSEG,NPTFR,
-     &                 MESH%NUBO%I,
-     &                 X,Y,V2DPAR%R,IKLE%I,
-     &                 MESH%SURFAC%R,TN,ZF%R,MESH%NBOR%I,TBOR,KDIR,
-     &                 KNEU,
-     &                 KDDL,LIMTRA%I,FLUTENT,FLUTSOR,SORDER,MESH%CMI%R,
-     &                 MESH%JMI%I,
-     &                 DJXT,DJYT,DXT,DYT,MESH%DPX%R,MESH%DPY%R,DIFT,
-     &                 DIFNU,BETA,DSZ,
-     &                 MESH%AIRST%R,H,HC%R,FLUXT,FLUHTEMP,FLUHBTEMP,DT,
-     &                 MESH,MESH%ELTSEG%I,MESH%IFABOR%I,MESH%VNOIN%R,
-     &                 ILIMT)
+        CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,FLUTENT,FLUTSOR,
+     &                 MESH%CMI%R,DJXT,DJYT,DXT,DYT,MESH%DPX%R,
+     &                 MESH%DPY%R,BETA,DSZ,MESH%AIRST%R,HC%R,FLUXT,
+     &                 MESH%ELTSEG%I,MESH%IFABOR%I,MESH%VNOIN%R)
       ENDIF
 !
       CALL MAJZZ(W,FLUX,FLUX_OLD,V2DPAR%R,DT,NPOIN,SMH,HN%R,QU,QV,LT,

@@ -2,11 +2,8 @@
                      SUBROUTINE FLUX_TRAC
 !                    ********************
 !
-     &(NS,NT,NTRAC,NSEG,NPTFR,NUBO,
-     & X,Y,AIRS,NU,AIRE,TN,ZF,NBOR,TBOR,KDIR,KNEU,KDDL,
-     & LIMTRA,FLUTENT,FLUTSOR,SORDER,CMI,JMI,
-     & DJXT,DJYT,DXT,DYT,DPX,DPY,DIFT,CVIST,BETA,DSZ,AIRST,H,
-     & HC,FLUXT,FLUHTEMP,FLUHBTEMP,DT,MESH,ELTSEG,IFABOR,VNOCL,ILIMT)
+     &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,
+     & BETA,DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -15,51 +12,31 @@
 !brief    COMPUTES TRACER FLUXES.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      AIRE        ELEMENT AREA
-!>@param  [in]      AIRS        CELL AREA
 !>@param  [in]      AIRST       AREA OF SUB-TRIANGLES (SECOND ORDER)
-!>@param  [in]      BETA        COEFFICIENT OF EXTRAPOLATION FOR ORDRE2
+!>@param  [in,out]  BETA        COEFFICIENT OF EXTRAPOLATION FOR ORDRE2
 !>@param  [in]      CMI         COORDINATES OF MIDDLE PONTS OF EDGES
-!>@param  [in]      CVIST       COEFFICIENT OF DIFFUSION FOR TRACER
 !>@param  [in]      DIFT        LOGICAL TELLING IF THERE IS DIFFUSION
 !                               FOR TRACER OR NOT
 !>@param  [in]      DJXT,DJYT   GRADIENTS PER TRIANGLES
 !>@param  [in]      DSZ         VARIATION OF Z FOR ORDRE 2
-!>@param  [in]      DT          TIME STEP FOR TRACER
 !>@param  [in]      DXT,DYT     GRADIENTS AT THE NODES
 !>@param  [in,out]  FLUXT       FLUX FOR TRACER AT TIME N
-!>@param  [in]      FLUHTEMP    MASS FLUX OF TRACER
-!>@param  [in]      FLUHBTEMP   MASS FLUX AT THE BOUNDARY
 !>@param  [in,out]  FLUTENT     TRACER FLUX AT THE INLET
 !>@param  [in,out]  FLUTSOR     TRACER FLUX AT THE OUTLET
 !>@param  [in]      HC          STOCKED H RECONSTRUCTED FOR ORDRE 2
-!>@param  [in]      H           STOCKED WATER DEPTH
-!>@param  [in]      JMI         NUMBER OF THE TRIANGLE
-!                               THE MIDPOINT OF THE INTERFACE
-!>@param  [in]      KDDL        CONVENTION FOR FREE POINTS (BC)
-!>@param  [in]      KDIR        CONVENTION FOR DIRICHLET POINTS
-!>@param  [in]      KNEU        CONVENTION NEUMANN POINTS
-!>@param  [in]      LIMTRA      TYPES OF BOUNDARY CONDITION FOR TRACER
-!>@param  [in]      NBOR        GLOBAL NUMBERING OF BOUNDARY POINTS
-!>@param  [in]      SORDER      ORDRE OF THE SCHEME
-!>@param  [in]      NPTFR       TOTAL NUMBER OF BOUNDARY NODES
-!>@param  [in]      NS          TOTAL NUMBER OF NODES IN THE MESH
-!>@param  [in]      NSEG        TOTAL NUMBER OF EDGES
-!>@param  [in]      NT          TOTAL NUMBER OF ELEMENTS
-!>@param  [in]      NU          NUMBERING OF NODES IN THE TRIANGLES
+!>@param  [in]      IKLE        NUMBERING OF NODES IN THE TRIANGLES
 !>@param  [in]      NUBO        GLOBAL INDICES OF EDGE EXTREMITIES
-!>@param  [in]      TN          TRACER AT TIME N
-!>@param  [in]      TBOR        BOUNDARY CONDITIONS FOR T
-!>@param  [in]      X,Y         COORDINATES IF THE NODES
-!>@param  [in]      ZF          BATHYMETRY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
       USE BIEF_DEF
-      USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,
-     &                                 DSM_MT,CORRT_MT,GRADI_MT,
+      USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,DIFT,NSEG,NPTFR,
+     &                                 DSM_MT,CORRT_MT,GRADI_MT,SORDER,
      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
-     &                                 DEJA_MT
+     &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
+     &                                 LIMTRA,X,Y,V2DPAR,MESH,ZF,DIFNU,
+     &                                 H,DT,TN,TBOR,FLUHTEMP,FLUHBTEMP
+      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
@@ -67,26 +44,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL, INTENT(IN) :: DIFT
-      INTEGER, INTENT(IN) :: NSEG,NPTFR,SORDER,NS,NT,NTRAC,ILIMT
-      INTEGER, INTENT(IN) :: KDIR,KNEU,KDDL
-      INTEGER, INTENT(IN) :: NUBO(2,NSEG),NU(NT,3)
-      INTEGER, INTENT(IN) :: LIMTRA(NPTFR)
-      INTEGER, INTENT(IN) :: NBOR(NPTFR),JMI(*)
-      INTEGER, INTENT(IN)             :: ELTSEG(NT,3)
-      INTEGER, INTENT(IN)             :: IFABOR(NT,3)
+      INTEGER, INTENT(IN) :: NUBO(2,NSEG),IKLE(NELMAX,3)
+      INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,3)
+      INTEGER, INTENT(IN)             :: IFABOR(NELMAX,3)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
       DOUBLE PRECISION, INTENT(IN)    :: DSZ(2,*)
-      DOUBLE PRECISION, INTENT(IN)    :: X(NS),Y(NS),AIRS(NS),AIRE(NT)
-      DOUBLE PRECISION, INTENT(IN)    :: ZF(*)
-      DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NT),DPY(3,NT)
-      DOUBLE PRECISION, INTENT(IN)    :: CMI(2,*),AIRST(2,*),CVIST
+      DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELMAX),DPY(3,NELMAX)
+      DOUBLE PRECISION, INTENT(IN)    :: CMI(2,*),AIRST(2,*)
       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(*),DJYT(*),DXT(*),DYT(*)
       DOUBLE PRECISION, INTENT(INOUT) :: BETA
-      DOUBLE PRECISION, INTENT(IN)    :: H(*),VNOCL(3,NSEG),HC(2,*)
-      DOUBLE PRECISION, INTENT(IN)    :: DT
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      TYPE(BIEF_OBJ), INTENT(IN)      :: TN,TBOR,FLUHTEMP,FLUHBTEMP
+      DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG),HC(2,*)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
 !
 !
@@ -113,11 +80,11 @@
       IF(.NOT.DEJA_MT) THEN
         ALLOCATE(DST_MT(2,NSEG),STAT=ERR)
         IF(ERR.NE.0) GO TO 1001
-        ALLOCATE(DSP_MT(NS),STAT=ERR)
+        ALLOCATE(DSP_MT(NPOIN),STAT=ERR)
         IF(ERR.NE.0) GO TO 1001
-        ALLOCATE(DSM_MT(NS)    ,STAT=ERR)
+        ALLOCATE(DSM_MT(NPOIN)    ,STAT=ERR)
         IF(ERR.NE.0) GO TO 1001
-        ALLOCATE(CORRT_MT(NS)   ,STAT=ERR)
+        ALLOCATE(CORRT_MT(NPOIN)   ,STAT=ERR)
         IF(ERR.NE.0) GO TO 1001
         ALLOCATE(GRADI_MT(NSEG),GRADJ_MT(NSEG),STAT=ERR)
         IF(ERR.NE.0) GO TO 1001
@@ -152,9 +119,10 @@
 !
 !     COMPUTES THE TRACER GRADIENTS BY TRIANGLE AND BY NODE
 !     COMPUTES THE DIFFUSION TERM
-      IF(DIFT.OR.SORDER.EQ.2) CALL GRADNODT(NS,NT,NU,AIRE,AIRS,
-     &H,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,DXT,DYT,DIFT,
-     &CVIST,FLUXT%ADR(ITRAC)%P%R,DT,MESH)
+      IF(DIFT.OR.SORDER.EQ.2) CALL GRADNODT(NPOIN,NELMAX,IKLE,
+     &MESH%SURFAC%R,V2DPAR%R,H%R,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,
+     & DXT,
+     &DYT,DIFT,DIFNU,FLUXT%ADR(ITRAC)%P%R,DT,MESH)
 !
 !     *****************************
 !     REBUILDS 2ND ORDER FOR TRACER
@@ -162,8 +130,8 @@
       IF(SORDER.EQ.2) THEN
 !
 !     INITIALIZATION
-      DSP_MT(:)  =(/(0.D0,IS=1,NS)/)
-      DSM_MT(:)  =(/(0.D0,IS=1,NS)/)
+      DSP_MT(:)  =(/(0.D0,IS=1,NPOIN)/)
+      DSM_MT(:)  =(/(0.D0,IS=1,NPOIN)/)
       DST_MT(1,:)=(/(0.D0,IS=1,NSEG)/)
       DST_MT(2,:)=(/(0.D0,IS=1,NSEG)/)
 !
@@ -174,13 +142,13 @@
       GRADJI_MT(:)=(/(0.D0,IS=1,NSEG)/)
 !
 !     LOOP ON ELEMENTS
-      DO IEL=1, NT
+      DO IEL=1, NELMAX
         DO I = 1,3
           IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
             NSG = ELTSEG(IEL,I)
 !           RECUPERATE JMI
 !           THIS THE TRIANGLE IN WHICH IS LOCATED CMI
-            J   = JMI(NSG)
+            J   = MESH%JMI%I(NSG)
 !
 !           THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
             IF(NCSIZE.GT.1.AND.J.EQ.0) CYCLE
@@ -196,8 +164,8 @@
               NUBO2 = NUBO(1,NSG)
             ENDIF
 !
-            ZF1 = ZF(NUBO1)
-            ZF2 = ZF(NUBO2)
+            ZF1 = ZF%R(NUBO1)
+            ZF2 = ZF%R(NUBO2)
 !
             IF(PROD_SCAL.LT.0.D0)THEN
               DSZ1 = DSZ(2,NSG)
@@ -207,8 +175,8 @@
               DSZ2 = DSZ(2,NSG)
             ENDIF
 !
-            HI0 = H(NUBO1)
-            HJ0 = H(NUBO2)
+            HI0 = H%R(NUBO1)
+            HJ0 = H%R(NUBO2)
 !
 !           STICKS TO 1ST ORDER FOR A COVERED EDGE
 !
@@ -258,7 +226,7 @@
         YESNO(I)=.FALSE.
       ENDDO
 !
-      DO IEL=1, NT
+      DO IEL=1, NELMAX
         DO I = 1,3
           IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
             NSG = ELTSEG(IEL,I)
@@ -319,13 +287,13 @@
       ENDDO
       !  FOR PARALLELILSM
       IF(NCSIZE.GT.1)THEN
-        CALL PARCOM2(DSP_MT,DSM_MT,DSM_MT,NS,1,2,2,MESH)
+        CALL PARCOM2(DSP_MT,DSM_MT,DSM_MT,NPOIN,1,2,2,MESH)
       ENDIF
 !
 !     COMPUTES THE CORRECTIONS TO ENSURE CONSERVATION OF HT
 !                  ***********           ******************
 !
-      DO IS=1,NS
+      DO IS=1,NPOIN
         CORRT_MT(IS) =  DSM_MT(IS) - DSP_MT(IS)
         AMDS =MAX(DSP_MT(IS),DSM_MT(IS))
         IF(AMDS.GT.0.D0) THEN
@@ -346,7 +314,7 @@
       ENDDO
 !
 !     LOOP ON GLOBAL LIST OF EDGES
-      DO IEL=1, NT
+      DO IEL=1, NELMAX
         DO I = 1,3
           IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
             NSG = ELTSEG(IEL,I)
@@ -397,7 +365,7 @@
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM2(FLUXT%ADR(ITRAC)%P%R,
      &               FLUXT%ADR(ITRAC)%P%R,
-     &               FLUXT%ADR(ITRAC)%P%R,NS,1,2,1,MESH)
+     &               FLUXT%ADR(ITRAC)%P%R,NPOIN,1,2,1,MESH)
       ENDIF
 !
 !     *********************************
@@ -406,7 +374,7 @@
 !
       IF(NPTFR.GT.0)THEN  ! USEFUL FOR PARALLEL CASE
         DO K=1,NPTFR
-          IS=NBOR(K)
+          IS=MESH%NBOR%I(K)
 !
           FLUH = FLUHBTEMP%ADR(ITRAC)%P%R(K)
 !
@@ -414,7 +382,7 @@
             FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
             FLUTSOR(ITRAC) = FLUTSOR(ITRAC) + FLUT
           ELSE
-            IF (LIMTRA(K).EQ.KDIR) THEN
+            IF (LIMTRA%I(K).EQ.KDIR) THEN
               FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLUH
             ELSE !IF (LIMTRA(K,1).EQ.KNEU) THEN
               FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
