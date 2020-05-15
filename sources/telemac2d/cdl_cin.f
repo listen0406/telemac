@@ -2,8 +2,7 @@
                         SUBROUTINE CDL_CIN
 !                       ******************
 !
-     &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,G,HBOR,UBOR,VBOR,UA,
-     & CE,FLUENT,FLUSORT,FLBOR,DTHAUT,DT,CFL,FLUHBTEMP,NTRAC,MESH)
+     &(LIMPRO,UA,CE,FLUENT,FLUSORT,FLBOR,DT,FLUHBTEMP)
 !
 !***********************************************************************
 ! TELEMAC 2D
@@ -37,48 +36,32 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  CE         FLUX
-!>@param  [in]      CFL        CFL NUMBER
-!>@param  [in]      DTHAUT     CHARACTERISTIC LENGTH (DX) FOR CFL
 !>@param  [in,out]  DT         TIME STEP
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUENT     ENTERING MASS FLUX
 !>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR THE TRACER
 !>@param  [in,out]  FLUSORT    EXITING MASS FLUX
-!>@param  [in]      KDIR       CONVENTION FOR DIRICHLET POINTS
-!>@param  [in]      KNEU       CONVENTION FOR NEUMANN POINTS
-!>@param  [in]      G          GRAVITY CONSTANT
-!>@param  [in]      HBOR       IMPOSED VALUES FOR H
 !>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
-!>@param  [in]      NBOR       GLOBAL NUMBERS OF BOUNDARY POINTS
-!>@param  [in]      NPTFR      TOTAL NUMBER OF BOUNDARY NODES
-!>@param  [in]      NS         TOTAL NUMNER OF NODES
-!>@param  [in]      NTRAC      NUMBER OF TRACERS
 !>@param  [in]      UA         UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
-!>@param  [in]      UBOR       IMPOSED VALUES FOR U
-!>@param  [in]      VBOR       IMPOSED VALUES FOR V
-!>@param  [in]      XNEBOR     NORMAL COMPONENT AT BOUNDARY POINTS
-!>@param  [in]      YNEBOR     NORMAL COMPONENT AT BOUNDARY POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_CDL_CIN => CDL_CIN
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR,HBOR,UBOR,VBOR,GRAV,
+     &                            CFLWTD,MESH,NTRAC
+      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NS,NPTFR,KDIR,KNEU,NTRAC
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
-      DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
-      DOUBLE PRECISION, INTENT(IN)    :: HBOR(NPTFR),UA(3,NS),DTHAUT(*)
-      DOUBLE PRECISION, INTENT(IN)    :: UBOR(NPTFR),VBOR(NPTFR)
-      DOUBLE PRECISION, INTENT(IN)    :: G,CFL
+      INTEGER, INTENT(IN)             :: LIMPRO(NPTFR,6)
+      DOUBLE PRECISION, INTENT(IN)    :: UA(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: DT
-      DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3),FLUENT,FLUSORT
+      DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUENT,FLUSORT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -96,8 +79,8 @@
 !
       EPS   = 1.D-6
       SQ2   = SQRT(2.D0)
-      SG    = SQRT(G)
-      RA3   = SQRT(1.5D0*G)
+      SG    = SQRT(GRAV)
+      RA3   = SQRT(1.5D0*GRAV)
       RA32  = RA3**2
       RA33  = RA3*RA32
       ALP   = 0.5D0/RA3
@@ -112,13 +95,13 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       IF(NPTFR.GT.0)THEN ! USEFUL FOR PARALLEL
         DO K=1,NPTFR
-          IS=NBOR(K)
+          IS=MESH%NBOR%I(K)
 !
 !         INITIALIZATION
-          VNX1=XNEBOR(K)
-          VNY1=YNEBOR(K)
-          VNX=XNEBOR(K+NPTFR)
-          VNY=YNEBOR(K+NPTFR)
+          VNX1=MESH%XNEBOR%R(K)
+          VNY1=MESH%YNEBOR%R(K)
+          VNX=MESH%XNEBOR%R(K+NPTFR)
+          VNY=MESH%YNEBOR%R(K+NPTFR)
           VNL=SQRT(VNX**2+VNY**2)
 !
           H   = UA(1,IS)
@@ -137,7 +120,7 @@
 !         SLIPPING CONDITION
 !         **************************************************
           IF(LIMPRO(K,1).EQ.KNEU) THEN
-            AUX=0.5D0*G*H**2
+            AUX=0.5D0*GRAV*H**2
             FLUH(K) = 0.D0
             FLUU(K) = AUX*VNX
             FLUV(K) = AUX*VNY
@@ -181,7 +164,7 @@
               VP2 = VP1  + C
               VP3 = VP1  - C
 !
-              HG     =HBOR(K)
+              HG     =HBOR%R(K)
               RHG    =SQRT (HG)
               HRHG   =RHG*HG
 !
@@ -209,8 +192,8 @@
 !                   --------------------
                     IF(LIMPRO(K,2).EQ.KDIR) THEN
 !                     IMPOSED INFLOW
-                      UIN = UBOR(K)
-                      VIN = VBOR(K)
+                      UIN = UBOR%R(K)
+                      VIN = VBOR%R(K)
                       HUIN = H*UIN
                       HVIN = H*VIN
 !
@@ -250,8 +233,8 @@
 !           ==================================
             ELSE IF(LIMPRO(K,2).EQ.KDIR) THEN
 !
-              UIN = UBOR(K)
-              VIN = VBOR(K)
+              UIN = UBOR%R(K)
+              VIN = VBOR%R(K)
               HUIN = H*UIN
               HVIN = H*VIN
 !
@@ -270,7 +253,7 @@
                 VG=0.D0
                 SIGMAX=1.E-2
               ELSE
-                CA1= 1.D0/(G*SQ2*A1)**(1.D0/3.D0)
+                CA1= 1.D0/(GRAV*SQ2*A1)**(1.D0/3.D0)
                 CALL ZEROPSI(-0.5D0,AM,NIT,CA1,A2)
 !
                 RHG =A2/(SG*(AM-2.D0))
@@ -339,7 +322,7 @@
 !
 !           CORRECTION OF THE TIME STEP
 !
-            DTL = CFL*DTHAUT(IS)/SIGMAX
+            DTL = CFLWTD*MESH%DTHAUT%R(IS)/SIGMAX
             DT  = MIN(DT, DTL)
 !
             GOTO 1000
@@ -347,8 +330,8 @@
             RUN     = H*UNN
 !
             FLUH(K) =  RUN* VNL
-            FLUU(K) =  (U *RUN + 0.5D0*G*H**2* VNX)*VNL
-            FLUV(K) =  (V *RUN + 0.5D0*G*H**2* VNY)*VNL
+            FLUU(K) =  (U *RUN + 0.5D0*GRAV*H**2* VNX)*VNL
+            FLUV(K) =  (V *RUN + 0.5D0*GRAV*H**2* VNY)*VNL
 !
 1000        CONTINUE
           ENDIF
@@ -364,7 +347,7 @@
 !
       IF(NPTFR.GT.0)THEN
         DO K=1,NPTFR
-          IS=NBOR(K)
+          IS=MESH%NBOR%I(K)
 !
           IF(NCSIZE.GT.1)THEN
             OUTFLOW  = FLUH(K)*MESH%IFAC%I(IS)

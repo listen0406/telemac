@@ -2,8 +2,7 @@
                         SUBROUTINE CDL_FV
 !                       *****************
 !
-     &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,W,CE,FLUENT,FLUSORT,FLBOR,EPS,
-     & ZF,G,HBOR,UBOR,VBOR,MESH,DT,DTHAUT,FLUHBTEMP,NTRAC,ICIN)
+     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,EPS,FLUHBTEMP)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -14,49 +13,31 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  CE         FLUX
-!>@param  [in]      DTHAUT     CHARACTERISTIC LENGTH (DX) FOR CFL
-!>@param  [in]      DT         TIME STEP
 !>@param  [in]      EPS        TOLERANCE
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUENT     ENTERING MASS FLUX
 !>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR THE TRACER
 !>@param  [in,out]  FLUSORT    EXITING MASS FLUX
-!>@param  [in]      HBOR       IMPOSED VALUES FOR H
-!>@param  [in]      ICIN       WHICH SCHEME
 !>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
-!>@param  [in]      NBOR       GLOBAL NUMBERS OF BOUNDARY POINTS
-!>@param  [in]      NPTFR      TOTAL NUMBER OF BOUNDARY NODES
-!>@param  [in]      NS         TOTAL NUMNER OF NODES
-!>@param  [in]      NTRAC      NUMBER OF TRACERS
-!>@param  [in]      UBOR       IMPOSED VALUES FOR U
-!>@param  [in]      VBOR       IMPOSED VALUES FOR V
 !>@param  [in]      W          WORKING TABLE CONTAINING H,HU,HV
-!>@param  [in]      XNEBOR     NORMAL COMPONENT AT BOUNDARY POINTS
-!>@param  [in]      YNEBOR     NORMAL COMPONENT AT BOUNDARY POINTS
-!>@param  [in]      ZF         BOTTOM ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU
-      USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET
+      USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET,ICIN,NTRAC,
+     &                           NPOIN,MESH,UBOR,VBOR,HBOR,ZF,GRAV,DT,
+     &                           NPTFR
       USE INTERFACE_TELEMAC2D, EX_CDL_FV => CDL_FV
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: ICIN,NTRAC
-      INTEGER, INTENT(IN)             :: NS,NPTFR
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
-      DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
-      DOUBLE PRECISION, INTENT(IN)    :: UBOR(NPTFR),VBOR(NPTFR)
-      DOUBLE PRECISION, INTENT(IN)    :: HBOR(NPTFR)
-      DOUBLE PRECISION, INTENT(IN)    :: W(3,NS),ZF(NS),EPS,G
-      DOUBLE PRECISION, INTENT(IN)    :: DT,DTHAUT(NS)
-      DOUBLE PRECISION, INTENT(INOUT) :: CE(NS,3),FLUENT,FLUSORT
+      INTEGER, INTENT(IN)             :: LIMPRO(NPTFR,6)
+      DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN),EPS
+      DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUENT,FLUSORT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -78,7 +59,7 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       IF(NPTFR.GT.0)THEN    ! FOR PARALLEL CASES
       DO K=1,NPTFR
-        IS=NBOR(K)
+        IS=MESH%NBOR%I(K)
 !
 !       INITIALIZATION
         FLBOR%R(K) = 0.D0
@@ -96,12 +77,12 @@
         IDRY=0
 !
 !       NORMALIZED NORMAL
-        XNN=XNEBOR(K)
-        YNN=YNEBOR(K)
+        XNN=MESH%XNEBOR%R(K)
+        YNN=MESH%YNEBOR%R(K)
 !
 !       NON NORMALIZED NORMAL
-        VNX=XNEBOR(K+NPTFR)
-        VNY=YNEBOR(K+NPTFR)
+        VNX=MESH%XNEBOR%R(K+NPTFR)
+        VNY=MESH%YNEBOR%R(K+NPTFR)
         VNL(K)=SQRT(VNX**2+VNY**2)
 !
         H1 = W(1,IS)
@@ -115,7 +96,7 @@
         ENDIF
 !
 !       MEAN DISTANCE, FOR CFL WITH WAF
-        DX = DTHAUT(IS)
+        DX = MESH%DTHAUT%R(IS)
 !
 !       **************************************************
 !       WALL BOUNDARY
@@ -176,11 +157,11 @@
           IF(LIMPRO(K,1).EQ.KDIR) THEN
 !
 !           GHOST STATE FOR H DEFINED BY USER
-            HG = HBOR(K)
+            HG = HBOR%R(K)
 !
 !           REGIME ASSESSMENT: WE USE REAL H (H1)
-            CG = SQRT(G*HG)
-            C1 = SQRT(G*H1)
+            CG = SQRT(GRAV*HG)
+            C1 = SQRT(GRAV*H1)
             LAMBDA1 = UNN + C1
             LAMBDA2 = UNN - C1
             REGIME  = LAMBDA1*LAMBDA2
@@ -211,8 +192,8 @@
 !                 --------------------
                   IF(LIUBOR%I(K).EQ.KENTU.OR.LIUBOR%I(K).EQ.KENT) THEN
 !                   IMPOSED INFLOW
-                    UG = UBOR(K)
-                    VG = VBOR(K)
+                    UG = UBOR%R(K)
+                    VG = VBOR%R(K)
                   ELSE
 !                   DATA MISSING
 !                   WE SUPPOSE "THE LAKE AT REST"
@@ -247,8 +228,8 @@
           ELSEIF(LIMPRO(K,2).EQ.KDIR)THEN     !   (LIUBOR%I(K).EQ.KENTU)THEN
 !
 !           GHOST STATE FOR U DEFINED BY USER
-            UG = UBOR(K)
-            VG = VBOR(K)
+            UG = UBOR%R(K)
+            VG = VBOR%R(K)
             UGN =  XNN*UG + YNN*VG ! TO RETRIEVE NORMAL COMPONENT OF UG
 !           VGN = -YNN*UG + XNN*VG ! AND SO ON
 !
@@ -260,7 +241,7 @@
             ENDIF
 !
 !           REGIME ASSESSMENT: WE USE REAL H (H1)
-            C1 = SQRT(G*H1)
+            C1 = SQRT(GRAV*H1)
             LAMBDA1 = UNN + C1
             LAMBDA2 = UNN - C1
             REGIME  = LAMBDA1*LAMBDA2
@@ -275,7 +256,7 @@
 !               -----------
 !               GHOST STATE DEFINED WITH THE CONSERVATION
 !               OF SECOND RIEMANN INVARIANT
-                HG = (UNN + 2.D0*SQRT(G*H1)-UGN)**2/(4.D0*G)
+                HG = (UNN + 2.D0*SQRT(GRAV*H1)-UGN)**2/(4.D0*GRAV)
 !
               ELSE
 !
@@ -283,7 +264,7 @@
 !               --------------------
                 IF(LIUBOR%I(K).EQ.KENTU.OR.LIUBOR%I(K).EQ.KENT) THEN
 !                 IMPOSED INFLOW
-                  HG = HBOR(K)
+                  HG = HBOR%R(K)
                 ELSE
                   ! DATA MISSING
                   HG = H1
@@ -345,7 +326,7 @@
 !       **************************************************
 !       AT LEAST ONE WET CELL
         IF(IDRY.LT.2)THEN
-          CALL FLUX_CHOICE(H1,HG,H1,HG,U1,UG,V1,VG,ZF(IS),ZF(IS),
+          CALL FLUX_CHOICE(H1,HG,H1,HG,U1,UG,V1,VG,ZF%R(IS),ZF%R(IS),
      &                     XNN,YNN,FLXG,FLXG,H1,HG,V1,VG,DX)
         ENDIF
         FLX(K,1) = FLXG(1)
@@ -367,7 +348,7 @@
 !
       IF(NPTFR.GT.0)THEN
       DO K=1,NPTFR
-        IS=NBOR(K)
+        IS=MESH%NBOR%I(K)
         IF(NCSIZE.GT.1)THEN
           OUTFLOW  = FLX(K,1)*VNL(K)*MESH%IFAC%I(IS)
         ELSE
