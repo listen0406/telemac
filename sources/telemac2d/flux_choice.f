@@ -1,8 +1,8 @@
 !                       **********************
                         SUBROUTINE FLUX_CHOICE
 !                       **********************
-     &(SCHEME,HG,HD,HRG,HRD,UG,UD,VG,VD,ZG,ZD,XNN,YNN,FLXG,FLXD,G,HG_UP,
-     & HD_UP,VG_UP,VD_UP,DT,DX)
+     &(HG,HD,HRG,HRD,UG,UD,VG,VD,ZG,ZD,XNN,YNN,FLXG,FLXD,HG_UP,HD_UP,
+     & VG_UP,VD_UP,DX)
 !
 !
 !***********************************************************************
@@ -12,9 +12,7 @@
 !>@brief  Computes the inteface flux depending on the selected scheme
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      DT         TIME STEP
 !>@param  [in]      DX         SPACE STEP
-!>@param  [in]      G          GRAVITY CONSTANT
 !>@param  [in,out]  FLXD       RIGHT FLUX AT THE INTERFACE
 !>@param  [in,out]  FLXG       LEFT FLUX AT THE INTERFACE
 !>@param  [in]      G          GRAVITY CONSTANT
@@ -24,7 +22,6 @@
 !>@param  [in]      HD_UP      RIGHT WATER DEPTH ON THE NEIGBOR CELL
 !>@param  [in]      HRG        RECONSTRUCTED WATER DEPTH ON LEFT CELL
 !>@param  [in]      HRD        RECONSTRUCTED WATER DEPTH ON RIGHT CELL
-!>@param  [in]      SCHEME     SELECTED NUMERICAL SCHEME
 !>@param  [in]      UD         VELOCITY U ON THE RIGHT CELL
 !>@param  [in]      UG         VELOCITY U ON THE LEFT CELL
 !>@param  [in]      VD         VELOCITY V ON THE RIGHT CELL
@@ -38,33 +35,29 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_CHOICE => FLUX_CHOICE
+      USE DECLARATIONS_TELEMAC2D, ONLY: ICIN,DT,GRAV
       IMPLICIT NONE
-      INTEGER, INTENT(IN) :: SCHEME
       DOUBLE PRECISION, INTENT(IN) :: HG,HD,UG,UD,VG,VD,ZG,ZD,HRG,HRD
-      DOUBLE PRECISION, INTENT(IN) :: XNN,YNN,G,DT,DX
+      DOUBLE PRECISION, INTENT(IN) :: XNN,YNN,DX,HG_UP,HD_UP,VG_UP,VD_UP
       DOUBLE PRECISION, INTENT(INOUT) :: FLXG(3),FLXD(3)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION HG_UP,HD_UP,VG_UP,VD_UP
-!
-!-----------------------------------------------------------------------
-!
-      SELECT CASE (SCHEME)
+      SELECT CASE (ICIN)
       CASE(0)
-        CALL FLUX_ROE(HG,HD,UG,UD,VG,VD,XNN,YNN,G,FLXG)
+        CALL FLUX_ROE(HG,HD,UG,UD,VG,VD,XNN,YNN,GRAV,FLXG)
         FLXD(1) = FLXG(1)
         FLXD(2) = FLXG(2)
         FLXD(3) = FLXG(3)
       CASE(1)
-        CALL FLUX_KIN(HRG,HRD,UG,UD,VG,VD,XNN,YNN,G,FLXG)
+        CALL FLUX_KIN(HRG,HRD,UG,UD,VG,VD,XNN,YNN,GRAV,FLXG)
         FLXD(1) = FLXG(1)
         FLXD(2) = FLXG(2)
         FLXD(3) = FLXG(3)
       CASE(2)
-        CALL FLU_ZOKAGOA(HG,HD,ZG,ZD,UG,UD,VG,VD,XNN,YNN,FLXG,FLXD,G)
+        CALL FLU_ZOKAGOA(HG,HD,ZG,ZD,UG,UD,VG,VD,XNN,YNN,FLXG,FLXD,GRAV)
       CASE(3)
-        CALL FLU_TCHAMEN(HG,HD,ZG,ZD,UG,UD,VG,VD,XNN,YNN,FLXG,FLXD,G)
+        CALL FLU_TCHAMEN(HG,HD,ZG,ZD,UG,UD,VG,VD,XNN,YNN,FLXG,FLXD,GRAV)
       CASE(4)
         CALL FLUX_HLLC(HRG,HRD,UG,UD,VG,VD,XNN,YNN,FLXG,.TRUE.)
         FLXD(1) = FLXG(1)

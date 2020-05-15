@@ -345,9 +345,8 @@
 !       **************************************************
 !       AT LEAST ONE WET CELL
         IF(IDRY.LT.2)THEN
-          CALL FLUX_CHOICE(
-     &      ICIN,H1,HG,H1,HG,U1,UG,V1,VG,ZF(IS),ZF(IS),
-     &      XNN,YNN,FLXG,FLXG,G,H1,HG,V1,VG,DT,DX)
+          CALL FLUX_CHOICE(H1,HG,H1,HG,U1,UG,V1,VG,ZF(IS),ZF(IS),
+     &                     XNN,YNN,FLXG,FLXG,H1,HG,V1,VG,DX)
         ENDIF
         FLX(K,1) = FLXG(1)
         FLX(K,2) = FLXG(2)
