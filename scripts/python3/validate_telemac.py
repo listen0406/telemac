@@ -38,6 +38,7 @@ TAGS = ["telemac2d",
         "python2",
         "python3",
         "apistudy",
+        "api_mascaret",
         "coupling",
         "postel3d",
         "stbtel",
@@ -90,7 +91,7 @@ def check_python_rank_tags(py_file, options):
     tags = my_vnv_study.tags
     if tags != []:
         tags_ok = False
-        opt_tags = options.tags.split(';')
+        opt_tags = options.tags.split(',')
 
         if '+' in options.tags:
             for opt_tag in opt_tags:
@@ -120,7 +121,7 @@ def check_python_rank_tags(py_file, options):
     if not tags_ok and options.verbose:
         print('\n ~> '+py_file)
         print('     > nothing to do here (tag):')
-        print('       File tags: {}'.format(';'.join(tags)))
+        print('       File tags: {}'.format(','.join(tags)))
         print('       Options tags: {}'.format(options.tags))
 
     # Cleaning up sys.path
@@ -525,6 +526,7 @@ def run_validation_notebooks(options, report, xcpts):
 
     # Removing exlcuded notebooks
     if options.nb_exclude is not None:
+        options.nb_exclude = options.nb_exclude.strip("'")
         for nb_file in list(nb_files):
             for exclude in options.nb_exclude.split(','):
                 if nb_file.endswith(exclude+".ipynb"):
@@ -577,7 +579,7 @@ a certain rank, and a certain tag'''))
     parser.add_argument( \
         "--tags", dest="tags", default='all',
         help=\
-         "specify tags (; separated) to run "\
+         "specify tags (, separated) to run "\
          "  '-tag' will do the opposite and "\
          "tag1+tag2 will run cases that has both tag1 and tag2), "\
          "default is all of them")
@@ -668,10 +670,10 @@ a certain rank, and a certain tag'''))
     # Conversion of options.tags (replacing all by list) and checking that the
     # value is valid
     # Removing quotes
-    tmp_tag = options.tags.strip("'\"")
+    tmp_tag = options.tags.strip("'\"").replace(';', ',')
     options.tags = tmp_tag
     # Checking that tags are valid
-    for tag in options.tags.split(';'):
+    for tag in options.tags.split(','):
         if '+' in tag:
             for and_tag in tag.split('+'):
                 # Removing - if in tag
@@ -679,7 +681,7 @@ a certain rank, and a certain tag'''))
                 if ttag not in TAGS:
                     raise TelemacException(\
                        "Unknow tag: {tag}\nTags available: {tags}"\
-                       .format(tag=ttag, tags=';'.join(TAGS)))
+                       .format(tag=ttag, tags=','.join(TAGS)))
         else:
             if tag == 'all':
                 continue
@@ -688,11 +690,11 @@ a certain rank, and a certain tag'''))
             if ttag not in TAGS:
                 raise TelemacException(\
                    "Unknow tag: {tag}\nTags available: {tags}"\
-                   .format(tag=ttag, tags=';'.join(TAGS)))
+                   .format(tag=ttag, tags=','.join(TAGS)))
 
     # Replacing all by list of tags
-    if 'all' in options.tags.split(';'):
-        options.tags = options.tags.replace('all', ';'.join(TAGS))
+    if 'all' in options.tags.split(','):
+        options.tags = options.tags.replace('all', ','.join(TAGS))
 
     # If pre, run, post are all false switching them to true
     if not(options.vnv_pre or options.vnv_run or

@@ -1101,6 +1101,10 @@
 !         COSUPG(K) = MOTREA( ADRESS(2,40) + K-1 )
 !       ENDDO
 !     ENDIF
+!
+      CALMIXLENGTH(1) = MOTREA( ADRESS(2,40)     )
+      CALMIXLENGTH(2) = MOTREA( ADRESS(2,40) + 1 )
+!
       NCRITE = DIMEN(2,41)
       IF(NCRITE.NE.0) THEN
         DO K=1,NCRITE

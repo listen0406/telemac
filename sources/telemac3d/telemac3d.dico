@@ -2884,8 +2884,8 @@ NOM1 = 'COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED'
 TYPE = LOGICAL
 INDEX = 22
 TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
+DEFAUT = OUI
+DEFAUT1 = YES
 MNEMO = 'FAIRACCU'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
@@ -2898,11 +2898,13 @@ NIVEAU = 0
 AIDE =
 'Si OUI, la valeur du coefficient d''entrainement du vent est
 calculee en fonction de la vitesse du vent.
-La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.'
+La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.
+Ancienne valeur par defaut = NON jusqu a la version V8P1.'
 AIDE1 =
 'If YES, the value of the wind driving coefficient is computed
 with respect to the wind velocity.
-The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.'
+The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.
+Old default value = NO until V8P1.'
 /
 NOM = 'PROFONDEUR LIMITE POUR LE VENT'
 NOM1 = 'THRESHOLD DEPTH FOR WIND'

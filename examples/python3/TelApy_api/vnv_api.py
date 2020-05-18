@@ -14,7 +14,14 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 0
-        self.tags = ['python3']
+        self.tags = ['python3',
+                     'telemac2d',
+                     'telemac3d',
+                     'sisyphe',
+                     'gaia',
+                     'waqtel',
+                     'tomawac',
+                     'artemis']
 
     def _pre(self):
         """
@@ -90,16 +97,6 @@ class VnvStudy(AbstractVnvStudy):
         # Telemac2d-sisyphe api run of conservation
         self.add_command('vnv_t2d-sis',
                          'python3 t2d_sis_cpl.py')
-
-        # Mascaret api run of Test1
-        self.add_command('vnv_mascaret',
-                         'python3 mascaret.py')
-
-
-        # Mascaret api run of Test_Tracer
-        self.add_command('vnv_mascaret_tracer',
-                         'python3 mascaret_tracer.py')
-
 
 
     def _check_results(self):

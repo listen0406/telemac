@@ -25,13 +25,13 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-3,5-11,13-19,21-45,47-108,110-113 OUT OF 110
+/       1-3,5-11,13-19,21-45,47-108,110-113 OUT OF 108
 /  - REAL (REEL):
-/       1-22,24-39,41-82 OUT OF  82
+/       1-22,24-82 OUT OF  81
 /  - LOGICAL (LOGIQUE):
 /       1-59 OUT OF  59
 /  - CHARACTER (CARACTERE):
-/       1-3,6-11,13-13,15-20,23-29,33-38,40-41,48-56,59-98,100-103,162 OUT OF  86
+/       1-3,6-11,13-13,15-20,23-29,33-38,40-41,48-56,59-98,100-103,162 OUT OF  85
 /
 /-------------------------------------------------------------------------------
 /
@@ -5805,7 +5805,7 @@ CHOIX =
 '2="ELDER"';
 '3="MODELE K-EPSILON"';
 '4="SMAGORINSKI"';
-'5="MIXING LENGTH"';
+'5="LONGUEUR DE MELANGE"';
 '6="SPALART-ALLMARAS"'
 CHOIX1 =
 '1="CONSTANT VISCOSITY"';
@@ -6234,6 +6234,27 @@ If N or PSI scheme:
 \end{itemize}
 Common keyword for variables $k$, $\epsilon$ (for $k-\epsilon$ model)
 and $\tilde{\nu}$ (for Spalart-Allmaras model).'
+/
+NOM = 'COEFFICIENTS DU MODELE DE LONGUEUR DE MELANGE'
+NOM1 = 'MIXING LENGTH MODEL COEFFICIENTS'
+TYPE = REAL
+INDEX = 40
+MNEMO = 'CALMIXLENGTH'
+TAILLE = 2
+DEFAUT = 0.1066667 ; 0.0666667
+DEFAUT1= 0.1066667 ; 0.0666667
+RUBRIQUE =
+'TURBULENCE';'AVANCEE';''
+RUBRIQUE1 =
+'TURBULENCE';'ADVANCED';''
+NIVEAU = 2
+AIDE =
+'Coefficients de calage $C_l$ et $\alpha_t$ dans la formule de longueur
+de melange.
+Utilises uniquement avec \telkey{MODELE DE TURBULENCE} = 5.'
+AIDE1 =
+'Calibration coefficients $C_l$ and $\alpha_t$ in mixing length formula.
+Only used with \telkey{TURBULENCE MODEL} = 5.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 5.3-ACCURACY
