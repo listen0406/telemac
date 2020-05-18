@@ -28,7 +28,7 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_SOUMOM => SOURCE_MOMENT
       USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,KFROT,SPHERI,
-     &                            CORIOL,GRAV,DT,FCOR,H,QU,QV,
+     &                            CORIOL,GRAV,DT,FCOR,HN,QU,QV,
      &                            MESH,FU,FV
       IMPLICIT NONE
 !
@@ -78,14 +78,14 @@
 !
 !       1-  FRICTION
 !
-        IF((H%R(IS).LE.1.D-12).OR.
+        IF((HN%R(IS).LE.1.D-12).OR.
      &     (UA(1,IS).LE.1.D-12).OR.
      &     (CF%R(IS).LE.1.D-12)) THEN
           AKAP = 1.D0
         ELSE
           IF(KFROT.GE.1.AND.KFROT.LE.5) THEN
           AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU%R(IS)**2+QV%R(IS)**2)/
-     &           (2.D0*H%R(IS)*UA(1,IS))
+     &           (2.D0*HN%R(IS)*UA(1,IS))
           ELSEIF(KFROT.EQ.0) THEN
             AKAP = 1.D0
             CF%R(IS) = 0.D0
@@ -114,8 +114,8 @@
 !       warning: not consistant with semi implicit in time
 !                to adapt if not satisfactory
         IF(YASMO)THEN
-          SM1 = SM1 + 0.5D0*DT*(H%R(IS)+UA(1,IS))*FU%R(IS)
-          SM2 = SM2 + 0.5D0*DT*(H%R(IS)+UA(1,IS))*FV%R(IS)
+          SM1 = SM1 + 0.5D0*DT*(HN%R(IS)+UA(1,IS))*FU%R(IS)
+          SM2 = SM2 + 0.5D0*DT*(HN%R(IS)+UA(1,IS))*FV%R(IS)
         ENDIF
 !
 !       DETERMINANT OF THE CRAMER SYSTEM
