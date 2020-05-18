@@ -526,6 +526,7 @@ def run_validation_notebooks(options, report, xcpts):
 
     # Removing exlcuded notebooks
     if options.nb_exclude is not None:
+        options.nb_exclude = options.nb_exclude.strip("'")
         for nb_file in list(nb_files):
             for exclude in options.nb_exclude.split(','):
                 if nb_file.endswith(exclude+".ipynb"):

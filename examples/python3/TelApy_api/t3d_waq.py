@@ -3,7 +3,7 @@
 Example of a telapy telemac3d-waqtel run (test case heat_exchange)
 """
 import sys
-from os import path, chdir, environ, getcwd
+from os import path, chdir, environ, getcwd, makedirs
 if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
@@ -11,8 +11,55 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
     print("  -> telapy not available doing nothing")
     sys.exit(0)
 from telapy.api.t3d import Telemac3d
+from execution.telemac_cas import TelemacCas
 from mpi4py import MPI
 import numpy as np
+
+def vnv_copy_files(module, cas_file, cpl_mod=None, cpl_cas=None):
+    """
+    Copying input files into validation folder if HOMETEL and USETEL other wise
+    running in cas folder
+
+    @param module (str) Name of the module
+    @param cas_file (str) steering file
+    @param dist (str) Folder in which to copy (creates it if it does not exist)
+    """
+
+    if 'USETELCFG' in environ and 'HOMETEL' in environ:
+        vnv_working_dir = path.join(getcwd(),
+                                    'vnv_api',
+                                    path.basename(__file__[:-3]),
+                                    environ['USETELCFG'])
+
+        # Creating folders if they do not exists
+        if MPI.COMM_WORLD.Get_rank() == 0:
+            if not path.exists(vnv_working_dir):
+                print("  ~> Creating: ", vnv_working_dir)
+                makedirs(vnv_working_dir)
+            chdir(path.dirname(cas_file))
+            dico_file = path.join(environ['HOMETEL'], 'sources', module,
+                                  module+'.dico')
+            cas = TelemacCas(cas_file, dico_file)
+
+            cas.copy_cas_files(vnv_working_dir, copy_cas_file=True)
+
+            del cas
+
+            if cpl_cas is not None:
+                chdir(path.dirname(cpl_cas))
+                dico_file = path.join(environ['HOMETEL'], 'sources', cpl_mod,
+                                      cpl_mod+'.dico')
+                cas = TelemacCas(cpl_cas, dico_file)
+
+                cas.copy_cas_files(vnv_working_dir, copy_cas_file=True)
+                del cas
+        MPI.COMM_WORLD.barrier()
+
+    else:
+        vnv_working_dir = path.dirname(cas_file)
+
+    return vnv_working_dir
+
 
 # Creation of the instance Telemac3d
 def main(recompile=True):
@@ -29,7 +76,17 @@ def main(recompile=True):
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'waqtel', 'heat_exchange'))
+    cas_file = path.join(root, 'examples', 'waqtel', 'heat_exchange',
+                         't3d_heat_exchange_rain_wind.cas')
+    cpl_cas_file = path.join(root, 'examples', 'waqtel', 'heat_exchange',
+                             'waq_steer.cas')
+
+    vnv_working_dir = vnv_copy_files('telemac3d', cas_file,
+                                     cpl_mod='waqtel',
+                                     cpl_cas=cpl_cas_file)
+
+    chdir(vnv_working_dir)
+
 
     study = Telemac3d('t3d_heat_exchange_rain_wind.cas',
                       user_fortran='user_fortran',
