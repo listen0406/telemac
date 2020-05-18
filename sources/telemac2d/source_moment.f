@@ -2,8 +2,7 @@
                      SUBROUTINE SOURCE_MOMENT
 !                    ************************
 !
-     &(NS,G,DT,UA,H,QU,QV,KFROT,YACORIOL,CORIOLIS,SPHERIC,SINLAT,LT,FU,
-     & FV,YASMO)
+     &(UA,YASMO)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -21,40 +20,22 @@
 !!
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      CF        THE FRICTION COEFFICIENT
-!>@param  [in]      CORIOLIS  CORIOLIS COEFFICIENT
-!>@param  [in]      DT        TIME STEP
-!>@param  [in]      FU        SOURCE TERMS FOR MOMENTUM (ON X)
-!>@param  [in]      FV        SOURCE TERMS FOR MOMENTUM (ON Y)
-!>@param  [in]      G         GRAVITY
-!>@param  [in]      H         WATER DEPTH AT TN
-!>@param  [in]      LT        NUMBER OF TIME STEP
-!>@param  [in]      NS        TOTAL NUMBER OF NODES
-!>@param  [in]      QU        HU AT TIME TN
-!>@param  [in]      QV        HV AT TIME TN
-!>@param  [in]      SINLAT    SINUS OF LATITUDE (SPHERICAL COORDINATES)
-!>@param  [in]      SPHERIC   IF TRUE : SPHERICAL COORDINATES
 !>@param  [in,out]  UA        (H,HU,HV) AT TN+1
-!>@param  [in]      YACORIOL  LOGIC: IF YES CONSIDER CORIOLIS FORCE
-!>@param  [in]      KFROT     BED FRICTION LAW
 !>@param  [in]      YASMO     LOGIC: IF YES CONIDER REMAINING FORCES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_SOUMOM => SOURCE_MOMENT
-      USE DECLARATIONS_TELEMAC2D, ONLY: CF
+      USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,KFROT,SPHERI,
+     &                            CORIOL,GRAV,DT,FCOR,H,QU,QV,
+     &                            MESH,FU,FV
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NS,LT,KFROT
-      LOGICAL, INTENT(IN)             :: SPHERIC,YACORIOL
       LOGICAL, INTENT(IN)             :: YASMO
-      DOUBLE PRECISION, INTENT(IN)    :: G,DT,CORIOLIS
-      DOUBLE PRECISION, INTENT(IN)    :: H(NS),QU(NS),QV(NS)
-      DOUBLE PRECISION, INTENT(INOUT) :: UA(3,NS)
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: SINLAT,FU,FV
+      DOUBLE PRECISION, INTENT(INOUT) :: UA(3,NPOIN)
 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -70,10 +51,10 @@
       A    = 0.D0
       AKAP = 1.D0
 !
-      IF(YACORIOL)THEN
-        A  = CORIOLIS*DT
+      IF(CORIOL)THEN
+        A  = FCOR*DT
         PI = 4.D0 * ATAN(1.D0)
-        IF(SPHERIC)THEN
+        IF(SPHERI)THEN
           WROT = 2.D0*PI/86164.D0
           A    = 2.D0*WROT*DT
           IF(LT.EQ.1) THEN
@@ -88,23 +69,23 @@
       ENDIF
       A2SUR4    = 0.25D0*(A**2)
       ASUR2     = 0.5D0 *A
-      GDT       = G*DT
+      GDT       = GRAV*DT
       FOURSUR3  = 4.D0/3.D0
-      DO IS =1,NS
+      DO IS =1,NPOIN
 !       INITIALIZE SM1 AND SM2
         SM1 = UA(2,IS)
         SM2 = UA(3,IS)
 !
 !       1-  FRICTION
 !
-        IF((H(IS).LE.1.D-12).OR.
+        IF((H%R(IS).LE.1.D-12).OR.
      &     (UA(1,IS).LE.1.D-12).OR.
      &     (CF%R(IS).LE.1.D-12)) THEN
           AKAP = 1.D0
         ELSE
           IF(KFROT.GE.1.AND.KFROT.LE.5) THEN
-          AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU(IS)**2+QV(IS)**2)/
-     &           (2.D0*H(IS)*UA(1,IS))
+          AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU%R(IS)**2+QV%R(IS)**2)/
+     &           (2.D0*H%R(IS)*UA(1,IS))
           ELSEIF(KFROT.EQ.0) THEN
             AKAP = 1.D0
             CF%R(IS) = 0.D0
@@ -118,13 +99,13 @@
 !
 !       2- CORIOLIS
 !
-        IF(YACORIOL)THEN
-          IF(SPHERIC)THEN
-            SM1 = UA(2,IS) + A*SINLAT%R(IS)*QV(IS)
-            SM2 = UA(3,IS) - A*SINLAT%R(IS)*QU(IS)
+        IF(CORIOL)THEN
+          IF(SPHERI)THEN
+            SM1 = UA(2,IS) + A*MESH%SINLAT%R(IS)*QV%R(IS)
+            SM2 = UA(3,IS) - A*MESH%SINLAT%R(IS)*QU%R(IS)
           ELSE
-            SM1 = UA(2,IS) + A*QV(IS)
-            SM2 = UA(3,IS) - A*QU(IS)
+            SM1 = UA(2,IS) + A*QV%R(IS)
+            SM2 = UA(3,IS) - A*QU%R(IS)
           ENDIF
         ENDIF
 !
@@ -133,8 +114,8 @@
 !       warning: not consistant with semi implicit in time
 !                to adapt if not satisfactory
         IF(YASMO)THEN
-          SM1 = SM1 + 0.5D0*DT*(H(IS)+UA(1,IS))*FU%R(IS)
-          SM2 = SM2 + 0.5D0*DT*(H(IS)+UA(1,IS))*FV%R(IS)
+          SM1 = SM1 + 0.5D0*DT*(H%R(IS)+UA(1,IS))*FU%R(IS)
+          SM2 = SM2 + 0.5D0*DT*(H%R(IS)+UA(1,IS))*FV%R(IS)
         ENDIF
 !
 !       DETERMINANT OF THE CRAMER SYSTEM
