@@ -2,9 +2,8 @@
                         SUBROUTINE BILAN_FV
 !                       *******************
 !
-     & (BILMAS,MASSES,MASS_RAIN,YASMH,NPOIN,SMH,RAIN,PLUIE,MESH,DT,H,QU,
-     & QV,FLUX,FLUX_OLD,EPS,W,U,V,NTRAC,T,FLUXT,FLUXT_OLD,SMTR,MASSOU,
-     & TN)
+     & (MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,EPS,W,U,V,T,
+     &  FLUXT_OLD,MASSOU,TN)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -13,26 +12,18 @@
 !>@brief  Computes mass balance and write state variables
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      BILMAS     LOGICAL FOR MASS BALANCE INFORMATION
-!>@param  [in]      DT         TIME STEP
 !>@param  [in]      EPS        TOLERANCE FOR WETTING/DRYING
 !>@param  [in,out]  FLUX       FLUX AT TIME N
 !>@param  [in,out]  FLUX_OLD   FLUX AT TIME N-1
-!>@param  [in]      FLUXT      FLUX FOR TRACER AT TIME N
 !>@param  [in,out]  FLUXT_OLD  FLUX FOR TRACER AT TIME N-1
 !>@param  [in,out]  H          WATER DEPTH AT TIME N+1
 !>@param  [in,out]  MASS_RAIN  MASS ADDED BY RAIN OR EVAPORATION
 !>@param  [in,out]  MASSES     ADDED MASS BY SOURCE TERMS
 !>@param  [in,out]  MASSOU     ADDED TRACER MASS BY SOURCE TERM
-!>@param  [in]      NPOIN      TOTAL NUMBER OF NODES
-!>@param  [in]      NTRAC      NUMBER OF TRACERS
 !>@param  [in,out]  T          TRACER
-!>@param  [in]      PLUIE      RAIN
 !>@param  [in,out]  QU         FLOW COMPONENTS AT TN THEN AT TN+1
 !>@param  [in,out]  QV         FLOW COMPONENTS AT TN THEN AT TN+1
-!>@param  [in]      RAIN       IF YES TAKE RAIN INTO ACCOUNT
 !>@param  [in,out]  SMH        SOURCE TERMS FOR CONTINUITY EQUATION
-!>@param  [in]      SMTR       SOURCE TERMS FOR TRACEUR
 !>@param  [in,out]  U          X-VELOCITY COMPONENTS AT TIME N+1
 !>@param  [in,out]  V          Y-VELOCITY COMPONENTS AT TIME N+1
 !>@param  [in,out]  W          WORKING TABLE (H,HU,HV)
@@ -41,23 +32,21 @@
 !
       USE BIEF_DEF
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY:MSK,MASKEL,T6,IND_SED
+      USE DECLARATIONS_TELEMAC2D, ONLY:MSK,MASKEL,T6,IND_SED,BILMAS,
+     &                            RAIN,NPOIN,NTRAC,DT,PLUIE,SMTR,FLUXT,
+     &                            MESH
       USE DECLARATIONS_TELEMAC, ONLY:COUPLING
       USE DECLARATIONS_GAIA, ONLY:FLUDPT,FLUDP,NSUSP_TEL
       USE INTERFACE_TELEMAC2D, EX_BILAN_FV => BILAN_FV
 !
       IMPLICIT NONE
-      LOGICAL, INTENT(IN) :: BILMAS,YASMH,RAIN
-      INTEGER, INTENT(IN) :: NPOIN,NTRAC
-      DOUBLE PRECISION, INTENT(IN) :: DT,EPS
+      LOGICAL, INTENT(IN) :: YASMH
+      DOUBLE PRECISION, INTENT(IN) :: EPS
       DOUBLE PRECISION, INTENT(INOUT) :: MASSES,MASS_RAIN,SMH(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN),QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),FLUX_OLD(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
-      TYPE(BIEF_OBJ) , INTENT(IN)     :: PLUIE
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      TYPE(BIEF_OBJ) , INTENT(IN)     :: SMTR, FLUXT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T,FLUXT_OLD,TN
 !
       INTEGER :: I, ITRAC, ISUSP

@@ -228,9 +228,8 @@
 !
       CALL SOURCE_MOMENT(W,YASMO)
 !
-      CALL BILAN_FV(BILMAS,MASSES,MASS_RAIN,YASMH,NPOIN,SMH,RAIN,PLUIE,
-     &              MESH,DT,H,QU,QV,FLUX,FLUX_OLD,EPS,W,U,V,
-     &              NTRAC,T,FLUXT,FLUXT_OLD,SMTR,MASSOU,TN)
+      CALL BILAN_FV(MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,
+     &              EPS,W,U,V,T,FLUXT_OLD,MASSOU,TN)
 !
 !-----------------------------------------------------------------------
 !
