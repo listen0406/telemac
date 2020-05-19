@@ -1,6 +1,6 @@
-!                       **********************
-                        SUBROUTINE FLU_ZOKAGOA
-!                       **********************
+!                       ***********************
+                        SUBROUTINE FLUX_ZOKAGOA
+!                       ***********************
      &(HI,HJ,ZFI,ZFJ,U1,U2,V1,V2,XNN,YNN,FLXI,FLXJ)
 !
 !***********************************************************************
@@ -36,7 +36,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_TELEMAC2D, EX_FLU_ZOKAGOA => FLU_ZOKAGOA
+      USE INTERFACE_TELEMAC2D, EX_FLUX_ZOKAGOA => FLUX_ZOKAGOA
       USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
 !

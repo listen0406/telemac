@@ -889,7 +889,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE FLU_TCHAMEN
+        SUBROUTINE FLUX_TCHAMEN
      &(H1,H2,ZF1,ZF2,U1,U2,V1,V2,XNN,YNN,FLXI,FLXJ)
       USE BIEF_DEF
       IMPLICIT NONE
@@ -902,7 +902,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE FLU_ZOKAGOA
+        SUBROUTINE FLUX_ZOKAGOA
      &(H1,H2,ZF1,ZF2,U1,U2,
      & V1,V2,XNN,YNN,FLXI,FLXJ)
       IMPLICIT NONE

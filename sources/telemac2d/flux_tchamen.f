@@ -1,6 +1,6 @@
-!                       **********************
-                        SUBROUTINE FLU_TCHAMEN
-!                       **********************
+!                       ***********************
+                        SUBROUTINE FLUX_TCHAMEN
+!                       ***********************
 !
      &(H1,H2,ZF1,ZF2,U1,U2,V1,V2,XNN,YNN,FLXI,FLXJ)
 !
@@ -35,7 +35,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_TELEMAC2D, EX_FLU_TCHAMEN => FLU_TCHAMEN
+      USE INTERFACE_TELEMAC2D, EX_FLUX_TCHAMEN => FLUX_TCHAMEN
       USE DECLARATIONS_TELEMAC2D, ONLY: GRAV,EPS_FV
       IMPLICIT NONE
 !

@@ -1278,10 +1278,10 @@ files: friction_def.f
   flux_hllc.f
   flux_kin.f
   flux_roe.f
+  flux_tchamen.f
   limiter.f
   flux_waf.f
-  flu_tchamen.f
-  flu_zokagoa.f
+  flux_zokagoa.f
   flux_choice.f
   cdl_fv.f
   flusrc.f
