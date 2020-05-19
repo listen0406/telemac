@@ -36,11 +36,11 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL, ONLY : RO0,CP_EAU
       USE DECLARATIONS_KHIONE, ONLY : ICEPROCESS,IND_F,IND_T,IND_S,
-     &                ICETYPE,
-     &                SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
+     &                ICETYPE,SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,
      &                THIFEM,THIFEMS,THIFEMF,HUN,
      &                TMELT,SURF_EF,TCR,BCH
+      USE DECLARATIONS_TELEMAC2D, ONLY: EQUA
       USE METEO_KHIONE,        ONLY : SYNC_METEO,
      &                            WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE,      ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -92,7 +92,7 @@
 !-----------------------------------------------------------------------
 !
 !     NOTE THAT "AT" FROM DIFSOU IS AREADY TOO FAR GONE
-      CALL SYNC_METEO(AT-DT)
+      IF(EQUA(14:15).NE.'FV') CALL SYNC_METEO(AT-DT)
 !
 !=======================================================================
 !
