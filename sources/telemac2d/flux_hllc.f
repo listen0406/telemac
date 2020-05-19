@@ -66,7 +66,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,SPY
-      DOUBLE PRECISION HL,UL,VL,XI
+      DOUBLE PRECISION HL,UL,VL
       DOUBLE PRECISION HR,UR,VR
       DOUBLE PRECISION AL,AR,HSTAR,USTAR
       DOUBLE PRECISION PQL,PQR,SSL,SR
@@ -89,7 +89,6 @@
       HSTAR = 0.0D0
       AL    = 0.0D0
       AR    = 0.0D0
-      XI    = 0.D0
 !***********************************************************************
 ! INITIALIZATION OF FLX AND HLLCFLX
       DO I=1,3
@@ -233,17 +232,17 @@
       FSTARR(2) = FR(2) + SR*(QSTARR(2)-QR(2))
       FSTARR(3) = FR(3) + SR*(QSTARR(3)-QR(3))
 ! AND FINALLY THE HLLC FLUX (BEFORE ROTATION)
-      IF(XI.LT.SSL)THEN
+      IF(SSL.GT.0.D0)THEN
         FLX(1) = FL(1)
         FLX(2) = FL(2)
         FLX(3) = FL(3)
         SPY = 1
-      ELSEIF(XI.LT.SSTAR.AND.XI.GT.SSL) THEN
+      ELSEIF(SSTAR.GT.0.D0.AND.SSL.LT.0.D0) THEN
         FLX(1) = FSTARL(1)
         FLX(2) = FSTARL(2)
         FLX(3) = FSTARL(3)
         SPY = 1
-      ELSEIF(XI.GT.SSTAR.AND.XI.LT.SR) THEN
+      ELSEIF(SSTAR.LT.0.D0.AND.SR.GT.0.D0) THEN
         FLX(1) = FSTARR(1)
         FLX(2) = FSTARR(2)
         FLX(3) = FSTARR(3)
