@@ -40,7 +40,6 @@
      &                ANFEM,THETA0,THETA1,BETA1,VBB,
      &                THIFEM,THIFEMS,THIFEMF,HUN,
      &                TMELT,SURF_EF,TCR,BCH
-      USE DECLARATIONS_TELEMAC2D, ONLY: EQUA
       USE METEO_KHIONE,        ONLY : SYNC_METEO,
      &                            WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE,      ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -92,7 +91,7 @@
 !-----------------------------------------------------------------------
 !
 !     NOTE THAT "AT" FROM DIFSOU IS AREADY TOO FAR GONE
-      IF(EQUA(14:15).NE.'FV') CALL SYNC_METEO(AT-DT)
+      CALL SYNC_METEO(AT-DT)
 !
 !=======================================================================
 !
