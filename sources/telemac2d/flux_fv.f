@@ -12,15 +12,19 @@
 !>@brief    Compute fluxes for finite volume numerical schemes
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param  [in,out]  DT         TIME STEP
 !>@param  [in]      ELTSEG     SEGMENT NUMBERS PER ELEMENT
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUHBOR    BORD FLUX FOR TRACER
+!>@param  [in,out]  FLUHTEMP   FLUX FOR TRACER
+!>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR TRACER
 !>@param  [in,out]  FLUXT      FLUX FOR TRACER
-!>@param  [in,out]  FLUTENT    TRACER FLUX AT THE INLET AND OUTLET
-!>@param  [in,out]  FLUTSOR    TRACER FLUX AT THE INLET AND OUTLET
+!>@param  [in,out]  FLUENT     MASS FLUX INLET FROM TN TO TN+1
+!>@param  [in,out]  FLUSORT    MASS FLUX OUTLET FROM TN TO TN+1
 !>@param  [in,out]  FLUX       FLUX
 !>@param  [in]      GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
 !>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
 !>@param  [in]      NEISEG     NEIGHBORS OF SEGMENT (FOR LIMITER)
 !>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES

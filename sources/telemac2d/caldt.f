@@ -53,6 +53,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  DT      TIME STEP
 !>@param  [in,out]  DTN     TIME STEP AT PREVIOUS ITERATION
+!>@param  [in,out]  LEO     LOGICAL FOR GRAPHICAL OUTPUT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY:NCSIZE

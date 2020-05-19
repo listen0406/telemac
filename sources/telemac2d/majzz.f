@@ -42,7 +42,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in]      FLUX      FLUX AT TIME N
 !>@param  [in]      FLUX_OLD  FLUX AT TIME N-1
-!>@param  [in,out]  T        TRACER AT TIME N+1
+!>@param  [in,out]  T         TRACER AT TIME N+1
 !>@param  [in]      LIMPRO    BC TYPE
 !>@param  [in,out]  QU        HU AT TIME TN
 !>@param  [in,out]  QV        HV AT TIME TN

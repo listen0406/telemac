@@ -16,16 +16,23 @@
 !>@param  [in,out]  BETA        COEFFICIENT OF EXTRAPOLATION FOR ORDRE2
 !>@param  [in]      CMI         COORDINATES OF MIDDLE PONTS OF EDGES
 !>@param  [in]      DIFT        LOGICAL TELLING IF THERE IS DIFFUSION
-!                               FOR TRACER OR NOT
-!>@param  [in]      DJXT,DJYT   GRADIENTS PER TRIANGLES
+!+                              FOR TRACER OR NOT
+!>@param  [in]      DJXT        GRADIENTS PER TRIANGLES
+!>@param  [in]      DJYT        GRADIENTS PER TRIANGLES
+!>@param  [in]      DPX         GRADIENTS OF P1 BASE FUNCTIONS
+!>@param  [in]      DPY         GRADIENTS OF P1 BASE FUNCTIONS
 !>@param  [in]      DSZ         VARIATION OF Z FOR ORDRE 2
-!>@param  [in]      DXT,DYT     GRADIENTS AT THE NODES
+!>@param  [in]      DXT         GRADIENTS AT THE NODES
+!>@param  [in]      DYT         GRADIENTS AT THE NODES
+!>@param  [in]      ELTSEG      SEGMENT CONPOSING AN ELEMENT
 !>@param  [in,out]  FLUXT       FLUX FOR TRACER AT TIME N
 !>@param  [in,out]  FLUTENT     TRACER FLUX AT THE INLET
 !>@param  [in,out]  FLUTSOR     TRACER FLUX AT THE OUTLET
 !>@param  [in]      HC          STOCKED H RECONSTRUCTED FOR ORDRE 2
+!>@param  [in]      IFABOR      ELEMENTS BEHIND THE EDGES OF A TRIANGLE
 !>@param  [in]      IKLE        NUMBERING OF NODES IN THE TRIANGLES
 !>@param  [in]      NUBO        GLOBAL INDICES OF EDGE EXTREMITIES
+!>@param  [in]      VNOCL       NORMAL VECTOR TO THE INTERFACE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC

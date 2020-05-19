@@ -12,18 +12,19 @@
 !>@brief    Initializes variables for finite volume computation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  CORR_HL   2ND ORDER CORRECTION FOR WATER DEPTH
-!>@param  [in,out]  CORR_HR   2ND ORDER CORRECTION FOR WATER DEPTH
-!>@param  [in,out]  CORR_I    2ND ORDER CORRECTION FOR SLOPE SOURCE TERM
-!>@param  [in,out]  CORR_J    2ND ORDER CORRECTION FOR SLOPE SOURCE TERM
-!>@param  [in,out]  CORR_UL   2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in,out]  CORR_UR   2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in,out]  CORR_VL   2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in,out]  CORR_VR   2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in,out]  CORR_ZL   2ND ORDER CORRECTION FOR BOTTOM
-!>@param  [in,out]  CORR_ZR   2ND ORDER CORRECTION FOR BOTTOM
+!>@param  [in,out]  CORR_I    SECOND ORDER CORRECTION FOR SLOPE ALONG X
+!>@param  [in,out]  CORR_J    SECOND ORDER CORRECTION FOR SLOPE ALONG Y
+!>@param  [in,out]  CORR_HL   SECOND ORDER CORRECTION FOR LEFT DEPTH
+!>@param  [in,out]  CORR_HR   SECOND ORDER CORRECTION FOR RIGHT DEPTH
+!>@param  [in,out]  CORR_UL   SECOND ORDER CORRECTION FOR LEFT X-VEL
+!>@param  [in,out]  CORR_UR   SECOND ORDER CORRECTION FOR RIGHT X-VEL
+!>@param  [in,out]  CORR_VL   SECOND ORDER CORRECTION FOR LEFT Y-VEL
+!>@param  [in,out]  CORR_VR   SECOND ORDER CORRECTION FOR RIGHT Y-VEL
+!>@param  [in,out]  CORR_ZL   SECOND ORDER CORRECTION FOR LEFT BOTTOM
+!>@param  [in,out]  CORR_ZR   SECOND ORDER CORRECTION FOR RIGHT BOTTOM
 !>@param  [in,out]  FLUX_OLD  FLUX AT TN
 !>@param  [in,out]  GPRDTIME  TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
+!>@param  [in,out]  ICIN      WHICH SCHEME
 !>@param  [in,out]  IVIS      OPTION FOR THE DIFFUSION OF VELOCITIES
 !>@param  [in,out]  NEISEG    NEIGHBORS OF SEGMENT (FOR LIMITER)
 !>@param  [in,out]  QU        FLOW COMPONENTS AT TIME N

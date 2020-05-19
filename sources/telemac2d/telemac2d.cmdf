@@ -1188,7 +1188,6 @@ files: friction_def.f
   gradz.f
   second_order.f
   source_moment.f
-  resolu.f
   volfin.f
   wall_friction.f
   telemac2d.F
