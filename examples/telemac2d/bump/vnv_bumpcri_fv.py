@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 1
+        self.rank = 0
         self.tags = ['telemac2d', 'fv']
 
         # Boundary conditions:
