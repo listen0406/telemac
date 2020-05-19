@@ -135,7 +135,7 @@ class VnvStudy(AbstractVnvStudy):
 # Read in polygons
 
         lines = f_poly.readlines()
-        
+
         # Ignore first 14 lines
         lines = lines[14:]
 

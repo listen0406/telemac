@@ -861,8 +861,7 @@
 !
       ELSEIF(ITURB.EQ.5) THEN
 !
-        CALL MIXLENGTH(VISC,CF,U,V,H,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU,
-     &                 UNSV2D,IELMU,NPTFR)
+        CALL MIXLENGTH(VISC,MESH,T1,T2,T3,T4)
 !
       ELSEIF(ITURB.EQ.6) THEN
 !
@@ -1735,7 +1734,7 @@
      &              IT1%I,T1%R,T2%R,T2%R,IT2%I,W1%R,W1%R,NPOIN,STOCHA,
      &              VISC,1,SVOID,0,
      &              AALGAE=ALGAE,DALGAE=DALGAE,RALGAE=RALGAE,
-     &              EALGAE=EALGAE,TALGAE=TALGAE,MALGAE=MALGAE,
+     &              EALGAE=EALGAE,TALGAE=TALGAE,
      &              YALGAE=YALGAE,
      &              REL_ALGAE=REL_ALGAE,TW1_ALGAE=TW1_ALGAE,
      &              TW2_ALGAE=TW2_ALGAE,A_ALGAE=A_ALGAE,
