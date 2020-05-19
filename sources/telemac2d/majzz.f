@@ -125,7 +125,7 @@
           W(3,I) = QV(I) + FACT*FLUX(I,3)
 
 !         TRACER UPDATE
-          IF (NTRAC.GE.0) THEN
+          IF (NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
               T%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
      &            + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
@@ -167,7 +167,7 @@
             W(3,I) = QV(I) + FACT* FLUX(I,3)
 !
 !           TRACER UPDATE
-            IF (NTRAC.GE.0) THEN
+            IF (NTRAC.GT.0) THEN
               DO ITRAC=1,NTRAC
                 T%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
      &              + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
@@ -187,7 +187,7 @@
      &                       GAMMA*FLUX(I,3))
 !
 !           TRACER UPDATE
-            IF (NTRAC.GE.0) THEN
+            IF (NTRAC.GT.0) THEN
               DO ITRAC=1,NTRAC
                 T%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
      &              + FACT*(UNMGAMMA*FLUXT_OLD%ADR(ITRAC)%P%R(I)
