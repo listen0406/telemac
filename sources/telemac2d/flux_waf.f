@@ -45,7 +45,7 @@
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_FLUX_WAF => FLUX_WAF
-      USE DECLARATIONS_TELEMAC2D, ONLY:DT,GRAV
+      USE DECLARATIONS_TELEMAC2D, ONLY:DT,GRAV,EPS_FV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -69,7 +69,7 @@
       DOUBLE PRECISION PQL,PQR,SLI,SR
       DOUBLE PRECISION FL(3),FR(3)
 !
-      DOUBLE PRECISION GSUR2,EPS,DTDX
+      DOUBLE PRECISION GSUR2,DTDX
       DOUBLE PRECISION CL,CR,CSTAR,WL,WR
       DOUBLE PRECISION WLR,WLSTAR,WRSTAR
       DOUBLE PRECISION FLU2X,FLU2Y
@@ -83,7 +83,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      EPS   = 1.E-6
       GSUR2 = GRAV/2.0D0
       ROT   = .FALSE.
       TVD   = .TRUE.
@@ -132,7 +131,7 @@
       VR  =-YNN*U0+XNN*VR
 !
 ! CASE WITH DRY LEFT AND RIGHT
-      IF(HL.LT.EPS.AND.HR.LT.EPS) GOTO 20
+      IF(HL.LT.EPS_FV.AND.HR.LT.EPS_FV) GOTO 20
 !
 ! CELERITIES
 !
@@ -153,7 +152,7 @@
         PQL = 1.0D0
       ELSE
 !       SHOCK
-        IF(HL.GT.EPS)THEN
+        IF(HL.GT.EPS_FV)THEN
           PQL = SQRT(0.5D0*(HSTAR+HL)*HSTAR/HL**2)
         ELSE
           PQL = 0.0D0
@@ -164,7 +163,7 @@
         PQR = 1.0D0
       ELSE
 !       SHOCK
-        IF(HR.GT.EPS)THEN
+        IF(HR.GT.EPS_FV)THEN
           PQR = SQRT(0.5D0*(HSTAR+HR)*HSTAR/HR**2)
         ELSE
           PQR = 0.0D0
@@ -185,7 +184,7 @@
 !
 !     SLI, SR AND SSTAR  (WE CONSIDER DRY CASES)
 !
-      IF(HL.GT.EPS) THEN
+      IF(HL.GT.EPS_FV) THEN
         SLI   = UL-AL*PQL
       ELSE
         SLI   = UR - 2.D0*AR
@@ -193,7 +192,7 @@
         SSTAR = SLI
       ENDIF
 !
-      IF(HR.GT.EPS)THEN
+      IF(HR.GT.EPS_FV)THEN
         SR    = UR + AR*PQR
       ELSE
         SLI   = UL - AL
@@ -247,21 +246,21 @@
         ELSE
           DELTA = HR_UP-HR
         ENDIF
-        RL = DELTA/(HR-HL + EPS)
+        RL = DELTA/(HR-HL + EPS_FV)
 !       RR
         IF(SR.GT.0.0D0)THEN
           DELTA = HL-HL_UP
         ELSE
           DELTA = HR_UP-HR
         ENDIF
-        RR = DELTA/(HR-HL + EPS)
+        RR = DELTA/(HR-HL + EPS_FV)
 !       r*
         IF(SSTAR.GT.0.D0)THEN
           DELTA = VL-VL_UP
         ELSE
           DELTA = VR_UP-VR
         ENDIF
-        RSTAR = DELTA/(VR-VL+EPS)
+        RSTAR = DELTA/(VR-VL+EPS_FV)
 !
         LIM_RL    = LIMITER(ILIM,RL,CL)
         LIM_RR    = LIMITER(ILIM,RR,CR)

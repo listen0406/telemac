@@ -47,7 +47,7 @@
      &                            GRADIJ_FC,GRADJI_FC,DEJA_FC,IKLE,
      &                            NPTFR,ILIMHZ,
      &                            ILIMUV,X,Y,V2DPAR,ZF,PROPNU,GRAV,
-     &                            CFLWTD,MESH
+     &                            CFLWTD,MESH,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
@@ -79,7 +79,7 @@
       DOUBLE PRECISION GRADIJ2,GRADJ2,GRADJI2,HI0,HJ0,PROD_SCAL
       DOUBLE PRECISION RA3,RNN,SIGMAX,UAS11,UAS12,UAS21,UAS22
       DOUBLE PRECISION UAS31,UAS32,UAS210,UAS220,UNORM,VNL,VNX
-      DOUBLE PRECISION VNY,XNN,YNN,ZF1,ZF2,AMDS,AUX,AUX1,EPS,U,V
+      DOUBLE PRECISION VNY,XNN,YNN,ZF1,ZF2,AMDS,AUX,AUX1,U,V
       DOUBLE PRECISION CORR_TMP
       LOGICAL, ALLOCATABLE ::   YESNO(:)
 !
@@ -89,7 +89,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DEMI = 0.5D0
-      EPS = 1.D-6
 !
       IF(LT.EQ.1) THEN
         CALL GRADZ(IKLE%I,NUBO,CMI,MESH%DPX%R,MESH%DPY%R,DSZ0,BETA,
@@ -452,14 +451,14 @@
 !
             UAS11 = UA(1,NUBO1)
             UAS12 = UA(1,NUBO2)
-            IF (UAS11.GE.EPS) THEN
+            IF (UAS11.GE.EPS_FV) THEN
               UAS21 = UA(2,NUBO1)/UAS11
               UAS31 = UA(3,NUBO1)/UAS11
             ELSE
               UAS21 = 0.D0
               UAS31 = 0.D0
             ENDIF
-            IF (UAS12.GE.EPS) THEN
+            IF (UAS12.GE.EPS_FV) THEN
               UAS22 = UA(2,NUBO2)/UAS12
               UAS32 = UA(3,NUBO2)/UAS12
             ELSE
@@ -572,7 +571,7 @@
           VNX= MESH%XNEBOR%R(K+NPTFR)
           VNY= MESH%YNEBOR%R(K+NPTFR)
           VNL= SQRT(VNX**2+VNY**2)
-          IF(UA(1,IS).GE.EPS) THEN
+          IF(UA(1,IS).GE.EPS_FV) THEN
             U = UA(2,IS)/UA(1,IS)
             V = UA(3,IS)/UA(1,IS)
           ELSE

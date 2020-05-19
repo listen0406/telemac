@@ -47,7 +47,7 @@
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,ZF,
-     &                                 PROPNU
+     &                                 PROPNU,EPS_FV
       USE INTERFACE_TELEMAC2D, EX_GRADNOD => GRADNOD
       IMPLICIT NONE
 !
@@ -64,11 +64,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IVAR
-      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TIERS,TEMPOR,EPS
+      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TIERS,TEMPOR
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
       TIERS = 1.0D0/3.0D0
-      EPS = 1.D-6
 !
 !-----------------------------------------------------------------------
 !
@@ -117,17 +116,17 @@
 !
         DO IVAR=2,3
 !
-          IF(UA(1,NUBO1).GE.EPS) THEN
+          IF(UA(1,NUBO1).GE.EPS_FV) THEN
             UA1=UA(IVAR,NUBO1)/UA(1,NUBO1) ! U OR V
           ELSE
             UA1 = 0.D0
           ENDIF
-          IF(UA(1,NUBO2).GE.EPS) THEN
+          IF(UA(1,NUBO2).GE.EPS_FV) THEN
             UA2=UA(IVAR,NUBO2)/UA(1,NUBO2) ! U OR V
           ELSE
             UA2 = 0.D0
           ENDIF
-          IF(UA(1,NUBO3).GE.EPS) THEN
+          IF(UA(1,NUBO3).GE.EPS_FV) THEN
             UA3=UA(IVAR,NUBO3)/UA(1,NUBO3) ! U OR V
           ELSE
             UA3 = 0.D0

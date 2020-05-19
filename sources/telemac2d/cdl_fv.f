@@ -2,7 +2,7 @@
                         SUBROUTINE CDL_FV
 !                       *****************
 !
-     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,EPS,FLUHBTEMP)
+     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,FLUHBTEMP)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -13,7 +13,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  CE         FLUX
-!>@param  [in]      EPS        TOLERANCE
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUENT     ENTERING MASS FLUX
 !>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR THE TRACER
@@ -26,7 +25,7 @@
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU
       USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET,ICIN,NTRAC,
      &                           NPOIN,MESH,UBOR,VBOR,HBOR,ZF,GRAV,DT,
-     &                           NPTFR
+     &                           NPTFR,EPS_FV
       USE INTERFACE_TELEMAC2D, EX_CDL_FV => CDL_FV
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -34,7 +33,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: LIMPRO(NPTFR,6)
-      DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN),EPS
+      DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUENT,FLUSORT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
@@ -86,7 +85,7 @@
         VNL(K)=SQRT(VNX**2+VNY**2)
 !
         H1 = W(1,IS)
-        IF(H1.GT.EPS)THEN
+        IF(H1.GT.EPS_FV)THEN
           U1 = W(2,IS)/H1
           V1 = W(3,IS)/H1
         ELSE
@@ -143,7 +142,7 @@
         ELSEIF(LIMPRO(K,1).EQ.KDIR.OR.LIMPRO(K,1).EQ.KDDL)THEN
 !
 !         ROTATION
-          IF(H1.LT.EPS)THEN
+          IF(H1.LT.EPS_FV)THEN
             UNN = 0.D0
             VNN = 0.D0
           ELSE
@@ -170,7 +169,7 @@
 !           ----------------------------
             IF(REGIME.LT.0.D0.OR.UNN.LE.0.D0) THEN
 !
-              IF(HG.LT.EPS)THEN
+              IF(HG.LT.EPS_FV)THEN
                 UG = 0.D0
                 VG = 0.D0
                 IDRY = IDRY + 1
@@ -216,7 +215,7 @@
               UG = 0.D0
               VG = 0.D0
               IF(.NOT.DEJA.AND.ENTET)THEN
-                WRITE(LU,91) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
+                WRITE(LU,91) NUMLIQ%I(K),ABS(UNN)/MAX(EPS_FV,C1)
                 DEJA=.TRUE.
 !               NO CONTRIBUTION
               ENDIF
@@ -275,7 +274,7 @@
                 ENDIF
 
                 ! DRY CELL
-                IF(HG.LT.EPS)THEN
+                IF(HG.LT.EPS_FV)THEN
                   IDRY = IDRY + 1
                 ENDIF
 !
@@ -288,7 +287,7 @@
               UG = 0.D0
               VG = 0.D0
               IF(.NOT.DEJA.AND.ENTET)THEN
-                WRITE(LU,91) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
+                WRITE(LU,91) NUMLIQ%I(K),ABS(UNN)/MAX(EPS_FV,C1)
                 DEJA=.TRUE.
               ENDIF
             ENDIF
@@ -301,7 +300,7 @@
 !           CRITICAL OUTFLOW FOR WAF/TCHAMEN/ZOKAGOA
             IF((ICIN.EQ.2).OR.(ICIN.EQ.3).OR.(ICIN.EQ.5)) THEN
               HG = H1
-              IF(HG.GT.EPS)THEN
+              IF(HG.GT.EPS_FV)THEN
                 UG = U1
                 VG = V1
               ELSE

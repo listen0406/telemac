@@ -579,6 +579,7 @@
 !
         TMAX =DUREE+AT0
         DTINI=DT
+        EPS_FV=1.D-6
 !
       ENDIF
 !

@@ -2,7 +2,7 @@
                         SUBROUTINE MAJZZ
 !                       ****************
 !
-     &  (W,FLUX,FLUX_OLD,QU,QV,LIMPRO,EPS,T)
+     &  (W,FLUX,FLUX_OLD,QU,QV,LIMPRO,T)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -40,7 +40,6 @@
 !!    include rain and evaporation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      EPS       TOLERANCE FOR WETTING/DRYING
 !>@param  [in]      FLUX      FLUX AT TIME N
 !>@param  [in]      FLUX_OLD  FLUX AT TIME N-1
 !>@param  [in,out]  T        TRACER AT TIME N+1
@@ -56,7 +55,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,LT,NPTFR,NTRAC,ICIN,
      &                            TORDER,MESH,RAIN,DT,GAMMA,V2DPAR,HN,
      &                            GRAV,PLUIE,H,FLUXT_OLD,SMTR,FLUXT,
-     &                            SMH,HT
+     &                            SMH,HT,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY: KNEU
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -66,7 +65,6 @@
 !
       INTEGER, INTENT(IN)             :: LIMPRO(NPTFR,6)
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),FLUX(NPOIN,3)
-      DOUBLE PRECISION, INTENT(IN)    :: EPS
       DOUBLE PRECISION, INTENT(IN)    :: FLUX_OLD(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T
@@ -220,7 +218,7 @@
 !
         XNC = 0.D0
         DO I=1,NPOIN
-          IF(H%R(I).GT.EPS) THEN
+          IF(H%R(I).GT.EPS_FV) THEN
            W1=SQRT((QU(I)/H%R(I))**2+(QV(I)/H%R(I))**2)+
      &        SQRT(GRAV*H%R(I))
            IF(W1.GE.XNC) XNC = W1

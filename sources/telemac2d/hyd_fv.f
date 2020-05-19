@@ -35,7 +35,7 @@
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_HYD_FV => HYD_FV
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NSEG,NELEM,HROPT,NTRAC,
-     &                            ICIN,ZF,X,Y,GRAV,DT,MESH
+     &                            ICIN,ZF,X,Y,GRAV,DT,MESH,EPS_FV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -67,14 +67,13 @@
       DOUBLE PRECISION HJI,DZIJ,DZJI,ZINT,DZINT
       DOUBLE PRECISION HGZI,HGZJ,HDXZ1,HDYZ1,HDXZ2,HDYZ2
 !
-      DOUBLE PRECISION H1,H2,EPS,FLXG(3),FLXD(3),DEMI
+      DOUBLE PRECISION H1,H2,FLXG(3),FLXD(3),DEMI
       DOUBLE PRECISION DX,HGZ1,HGZ2,HL_UP,HR_UP,VL_UP,VR_UP
       LOGICAL          ROT
       LOGICAL   YESNO(NSEG)
 !
 !-----------------------------------------------------------------------
 !
-      EPS=1.E-6
       DEMI=0.5D0
       ROT =.TRUE.
 !
@@ -136,7 +135,7 @@
             H2=W(1,NUBO2)
 !
 !           VELOCITY COMPONENTS
-            IF(H1.GT.EPS)THEN
+            IF(H1.GT.EPS_FV)THEN
               V21 = W(2,NUBO1)/H1
               V31 = W(3,NUBO1)/H1
             ELSE
@@ -145,7 +144,7 @@
               IDRY=IDRY+1
             ENDIF
 !
-            IF(H2.GT.EPS)THEN
+            IF(H2.GT.EPS_FV)THEN
               V22 = W(2,NUBO2)/H2
               V32 = W(3,NUBO2)/H2
             ELSE
@@ -220,12 +219,12 @@
 !             WATER DEPTH, VELOCITY, TRACER OF NEIGHBORS
               HL_UP   = W(1,NUBOL)
               HR_UP   = W(1,NUBOR)
-              IF(HL_UP.GT.EPS)THEN
+              IF(HL_UP.GT.EPS_FV)THEN
                 VL_UP =  W(3,NUBOL)/HL_UP
               ELSE
                 VL_UP = 0.0D0
               ENDIF
-              IF(HR_UP.GT.EPS)THEN
+              IF(HR_UP.GT.EPS_FV)THEN
                 VR_UP = W(3,NUBOR)/HR_UP
               ELSE
                 VR_UP = 0.0D0
@@ -303,7 +302,7 @@
                 ENDIF
               ELSEIF(ICIN.EQ.0) THEN
                 CALL FLUSRC(NUBO1,NUBO2,NSG,VNOCL,W,HGZ1,HGZ2,
-     &                         HDXZ1,HDYZ1,HDXZ2,HDYZ2,EPS)
+     &                         HDXZ1,HDYZ1,HDXZ2,HDYZ2,EPS_FV)
                 HGZ1 = -HGZ1
                 HGZ2 = HGZ2
                 HDXZ1 =-HDXZ1

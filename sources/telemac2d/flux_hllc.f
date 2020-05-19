@@ -53,7 +53,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_FLUX_HLLC => FLUX_HLLC
-      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV,EPS_FV
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -74,14 +74,13 @@
       DOUBLE PRECISION QL(3),QR(3),FL(3),FR(3)
       DOUBLE PRECISION FSTARL(3),FSTARR(3)
 !
-      DOUBLE PRECISION GSUR2,EPS,DENOM
+      DOUBLE PRECISION GSUR2,DENOM
       DOUBLE PRECISION FLU2X,FLU2Y
       DOUBLE PRECISION U0,POND,SSTAR
       DOUBLE PRECISION FLX(3)
 !
 !-----------------------------------------------------------------------
 !
-      EPS   = 1.E-6
       GSUR2 = GRAV/2.0D0
       SPY   = 0
       PQL   = 0.0D0
@@ -119,7 +118,7 @@
       VR  =-YNN*U0+XNN*VR
 !
 ! CASE WITH DRY LEFT AND RIGHT
-      IF(HL.LT.EPS.AND.HR.LT.EPS)GOTO 20
+      IF(HL.LT.EPS_FV.AND.HR.LT.EPS_FV)GOTO 20
 !
 ! CELERITIES
 !
@@ -137,7 +136,7 @@
         PQL = 1.0D0
       ELSE
 !       SHOCK
-        IF(HL.GT.EPS)THEN
+        IF(HL.GT.EPS_FV)THEN
           PQL = SQRT(0.5D0*(HSTAR+HL)*HSTAR/HL**2)
         ELSE
           PQL = 0.0D0
@@ -148,7 +147,7 @@
         PQR = 1.0D0
       ELSE
 !       SHOCK
-        IF(HR.GT.EPS)THEN
+        IF(HR.GT.EPS_FV)THEN
           PQR = SQRT(0.5D0*(HSTAR+HR)*HSTAR/HR**2)
         ELSE
           PQR = 0.0D0
@@ -158,7 +157,7 @@
 20    CONTINUE
 !
 ! COMPUTE SSL, SR AND SSTAR  (WE CONSIDER DRY CASES)
-      IF(HL.GT.EPS)THEN
+      IF(HL.GT.EPS_FV)THEN
         SSL = UL-AL*PQL
       ELSE
         SSL = UR - 2.0D0*AR
@@ -168,7 +167,7 @@
         GOTO 35
       ENDIF
 !
-      IF(HR.GT.EPS)THEN
+      IF(HR.GT.EPS_FV)THEN
         SR = UR + AR*PQR
       ELSE
         SSL = UL - AL
@@ -180,7 +179,7 @@
 !RA      SSTAR = USTAR
 35    CONTINUE
       DENOM = HR*(UR-SR)-HL*(UL-SSL)
-      IF(ABS(DENOM).LT.EPS)THEN
+      IF(ABS(DENOM).LT.EPS_FV)THEN
         SSTAR = USTAR
       ELSE
         SSTAR = (SSL*HR*(UR-SR)-SR*HL*(UL-SSL))/DENOM
@@ -197,7 +196,7 @@
       QR(3)     = HR*VR
 
 ! COMPUTE QSTARL AND QSTARR
-      IF(ABS(SSL-SSTAR).GT.EPS)THEN
+      IF(ABS(SSL-SSTAR).GT.EPS_FV)THEN
         POND = HL*(SSL-UL)/(SSL-SSTAR)
       ELSE
         POND = 0.0D0
@@ -206,7 +205,7 @@
       QSTARL(2) = POND*SSTAR
       QSTARL(3) = POND*VL
 !
-      IF(ABS(SR-SSTAR).GT.EPS)THEN
+      IF(ABS(SR-SSTAR).GT.EPS_FV)THEN
         POND = HR*(SR-UR)/(SR-SSTAR)
       ELSE
         POND = 0.0D0

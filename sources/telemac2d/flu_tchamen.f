@@ -36,7 +36,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_FLU_TCHAMEN => FLU_TCHAMEN
-      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV,EPS_FV
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -51,7 +51,7 @@
 !
       DOUBLE PRECISION UI,UJ,VI,VJ,UI0,UJ0
       DOUBLE PRECISION HI,HJ,ETAI,ETAJ,ZFI,ZFJ
-      DOUBLE PRECISION GSUR2,ALPHA,EPS,ETA1,ETA2
+      DOUBLE PRECISION GSUR2,ALPHA,ETA1,ETA2
       DOUBLE PRECISION U_IJ,D_IJ,C_IJ,C_I,C_J,DIJS2
       DOUBLE PRECISION FLUIJ_1I,FLUIJ_1J,FLUIJ_1
       DOUBLE PRECISION FLUIJ_2I,FLUIJ_2J,FLUIJ_20
@@ -59,7 +59,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      EPS=1.E-6
       ALPHA=1.D0
       GSUR2=GRAV/2.D0
       CHOICE_D=1
@@ -100,15 +99,15 @@
 !
 !     WET/DRY TREATMENT
 !
-      IF(ETAI.LT.ZFJ.AND.HJ.LE.EPS
-     &   .AND.UI.GE.0.D0.AND.HI.GT.EPS) THEN
+      IF(ETAI.LT.ZFJ.AND.HJ.LE.EPS_FV
+     &   .AND.UI.GE.0.D0.AND.HI.GT.EPS_FV) THEN
         ETAJ = ETAI
         ZFJ = ETAI
         HJ = 0.D0
         UJ = 0.D0
         VJ = 0.D0
-      ELSEIF(ETAJ.LT.ZFI.AND.HI.LE.EPS
-     &       .AND.UJ.LE.0.D0.AND.HJ.GT.EPS) THEN
+      ELSEIF(ETAJ.LT.ZFI.AND.HI.LE.EPS_FV
+     &       .AND.UJ.LE.0.D0.AND.HJ.GT.EPS_FV) THEN
         ETAI = ETAJ
         ZFI = ETAJ
         HI = 0.D0

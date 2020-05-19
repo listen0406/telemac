@@ -2,7 +2,7 @@
                         SUBROUTINE BILAN_FV
 !                       *******************
 !
-     & (MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,EPS,W,U,V,T,
+     & (MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,W,U,V,T,
      &  FLUXT_OLD,MASSOU,TN)
 !
 !***********************************************************************
@@ -12,7 +12,6 @@
 !>@brief  Computes mass balance and write state variables
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      EPS        TOLERANCE FOR WETTING/DRYING
 !>@param  [in,out]  FLUX       FLUX AT TIME N
 !>@param  [in,out]  FLUX_OLD   FLUX AT TIME N-1
 !>@param  [in,out]  FLUXT_OLD  FLUX FOR TRACER AT TIME N-1
@@ -34,14 +33,13 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY:MSK,MASKEL,T6,IND_SED,BILMAS,
      &                            RAIN,NPOIN,NTRAC,DT,PLUIE,SMTR,FLUXT,
-     &                            MESH
+     &                            MESH,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY:COUPLING
       USE DECLARATIONS_GAIA, ONLY:FLUDPT,FLUDP,NSUSP_TEL
       USE INTERFACE_TELEMAC2D, EX_BILAN_FV => BILAN_FV
 !
       IMPLICIT NONE
       LOGICAL, INTENT(IN) :: YASMH
-      DOUBLE PRECISION, INTENT(IN) :: EPS
       DOUBLE PRECISION, INTENT(INOUT) :: MASSES,MASS_RAIN,SMH(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN),QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),FLUX_OLD(NPOIN,3)
@@ -90,7 +88,7 @@
         FLUX_OLD(I,3) = FLUX(I,3)
 !
 !       COMPUTE U AND V
-        IF (H(I).GT.EPS) THEN
+        IF (H(I).GT.EPS_FV) THEN
           U(I)  = W(2,I) / H(I)
           V(I)  = W(3,I) / H(I)
         ELSE
@@ -110,7 +108,7 @@
             FLUXT_OLD%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I)
 !
 !           COMPUTE T
-            IF (H(I).GT.EPS) THEN
+            IF (H(I).GT.EPS_FV) THEN
               T%ADR(ITRAC)%P%R(I) = T%ADR(ITRAC)%P%R(I) / H(I)
             ELSE
               T%ADR(ITRAC)%P%R(I) = 0.D0

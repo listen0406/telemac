@@ -49,7 +49,7 @@
       USE INTERFACE_TELEMAC2D, EX_CDL_CIN => CDL_CIN
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR,HBOR,UBOR,VBOR,GRAV,
-     &                            CFLWTD,MESH,NTRAC
+     &                            CFLWTD,MESH,NTRAC,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
       IMPLICIT NONE
@@ -75,9 +75,8 @@
       DOUBLE PRECISION A,A1,A2,A3,ALPHA0,ALPHA1,ALPHA2,C,VP1,VP2 ,VP3
       DOUBLE PRECISION HG ,RHG,HRHG,UG,VG,DEST,RVG,CA1,AM
       DOUBLE PRECISION UIN,VIN,HUIN,HVIN,SIGMAX,DTL,UNORM
-      DOUBLE PRECISION OUTFLOW,EPS
+      DOUBLE PRECISION OUTFLOW
 !
-      EPS   = 1.D-6
       SQ2   = SQRT(2.D0)
       SG    = SQRT(GRAV)
       RA3   = SQRT(1.5D0*GRAV)
@@ -105,7 +104,7 @@
           VNL=SQRT(VNX**2+VNY**2)
 !
           H   = UA(1,IS)
-          IF(H.GT.EPS) THEN
+          IF(H.GT.EPS_FV) THEN
             U   = UA(2,IS)/H
             V   = UA(3,IS)/H
             RH  = SQRT(H)
@@ -132,7 +131,7 @@
 !
 !           CALCULATION OF F+(H,U,V)
             HRH = RH * H
-            IF(H.LT.EPS) THEN
+            IF(H.LT.EPS_FV) THEN
               U=0.D0
               V=0.D0
               UNN=0.D0

@@ -142,7 +142,7 @@
      &                            DIFT,GAMMA,TSCE2,DIFNU,HC,NEISEG,
      &                            V2DPAR,ICIN,ILIMHZ,ILIMT,ILIMUV,
      &                            SORDER,TORDER,DTINI,LEOPRD,NELEM,
-     &                            NELMAX,IKLE,X,Y
+     &                            NELMAX,IKLE,X,Y,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY : KDDL,KDIR,KNEU
 !
       USE DECLARATIONS_SPECIAL
@@ -187,8 +187,6 @@
       DOUBLE PRECISION CORR_UR(NSEG),CORR_VL(NSEG)
       DOUBLE PRECISION CORR_ZL(NSEG),CORR_ZR(NSEG)
 !
-      DOUBLE PRECISION,PARAMETER:: EPS =  1.D-6
-!
 !-----------------------------------------------------------------------
 !
       CALL INIT_FV(GPRDTIME,ICIN,QU,QV,FLUX_OLD,W,IVIS,NEISEG%I,CORR_I,
@@ -215,7 +213,7 @@
      &             FLUENT,FLBOR,MESH%ELTSEG%I,MESH%IFABOR%I,DT,
      &             FLUHBTEMP,FLUHTEMP,LEO,GPRDTIME,NEISEG%I,CORR_I,
      &             CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &             CORR_VR,CORR_ZL,CORR_ZR,EPS)
+     &             CORR_VR,CORR_ZL,CORR_ZR)
 !
       IF(NTRAC.GT.0) THEN
         CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,FLUTENT,FLUTSOR,
@@ -224,12 +222,12 @@
      &                 MESH%ELTSEG%I,MESH%IFABOR%I,MESH%VNOIN%R)
       ENDIF
 !
-      CALL MAJZZ(W,FLUX,FLUX_OLD,QU,QV,LIMPRO%I,EPS,T)
+      CALL MAJZZ(W,FLUX,FLUX_OLD,QU,QV,LIMPRO%I,T)
 !
       CALL SOURCE_MOMENT(W,YASMO)
 !
       CALL BILAN_FV(MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,
-     &              EPS,W,U,V,T,FLUXT_OLD,MASSOU,TN)
+     &              W,U,V,T,FLUXT_OLD,MASSOU,TN)
 !
 !-----------------------------------------------------------------------
 !
