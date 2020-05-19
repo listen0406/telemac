@@ -54,7 +54,7 @@
       IF (HI+HJ.LE.0.D0)  THEN
         CT2= 0.D0
       ELSE
-      CT2 = GRAV*(HI+HJ)/2.D0
+      CT2 = GRAV*(HI+HJ)*0.5D0
       ENDIF
       CT = SQRT ( CT2 )
 !
@@ -77,8 +77,8 @@
 !
         RLAMBM = RLAMB0 - CT
 !
-        PRII = GRAV*(HI**2)/2.D0
-        PRIJ = GRAV*(HJ**2)/2.D0
+        PRII = GRAV*(HI**2)*0.5D0
+        PRIJ = GRAV*(HJ**2)*0.5D0
         ALPHA = UI * XN + VI * YN
 !
 !TBTB BEGINNING : MODIFICATION OF RLAMBM IF RLAMBM
@@ -101,7 +101,7 @@
         RLAMBJ = UJ * XN + VJ * YN - CJ
 !
         IF ( RLAMBI .LT. 0.D0 .AND. RLAMBJ .GT. 0.D0) THEN
-          RLAMBM = MIN(0.D0,RLAMBM) - ABS(RLAMBI - RLAMBJ) / 4.D0
+          RLAMBM = MIN(0.D0,RLAMBM) - ABS(RLAMBI - RLAMBJ) * 0.25D0
         ENDIF
 !     END
 !
@@ -169,14 +169,14 @@
         PRIJ = 0.D0
         ELSE
         CJ2 = GRAV*HJ
-        PRIJ = GRAV*(HJ**2)/2.D0
+        PRIJ = GRAV*(HJ**2)*0.5D0
         ENDIF
         CJ = SQRT (CJ2)
         RLAMBI = UI * XN + VI * YN + CI
         RLAMBJ = ALPHA + CJ
 !
-        IF ( RLAMBI .LT. 0. .AND. RLAMBJ .GT. 0.) THEN
-          RLAMBP = MAX(0.D0,RLAMBP) + ABS(RLAMBI - RLAMBJ) / 4.D0
+        IF ( RLAMBI .LT. 0.D0.AND. RLAMBJ .GT. 0.D0) THEN
+          RLAMBP = MAX(0.D0,RLAMBP) + ABS(RLAMBI - RLAMBJ) * 0.25D0
         ENDIF
 !
 !   --->    COMPUTES FLUX 1
