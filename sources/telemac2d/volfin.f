@@ -15,7 +15,8 @@
      &  FLBOR,HC,AIRST,TMAX,GAMMA,FLUX_OLD,
      &  MXPTVS,NEISEG,V2DPAR,UDEL,VDEL,HROPT,RAIN,PLUIE,MASS_RAIN,
      &  BILMAS,FU,FV,YASMO,YACORIOL,CORIOLIS,SPHERIC,SINLAT,LEO,
-     &  NREG,TNP,PT_IN_POLY)
+     &  NREG,TNP,PT_IN_POLY,CORR_I,CORR_J,CORR_ZL,CORR_ZR,CORR_HL,
+     &  CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P3                                   15/06/2013
@@ -236,6 +237,9 @@
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUXT,FLUXT_OLD
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHTEMP,FLUHBTEMP,SMTR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR,FLUX_OLD
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_I,CORR_J,CORR_ZL,CORR_ZR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_HL,CORR_HR,CORR_UL,CORR_UR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_VL,CORR_VR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -256,7 +260,8 @@
      &            TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,
      &            MESH,
      &            MASS_RAIN,
-     &            LEO,YASMO,DT,YASMH)
+     &            LEO,YASMO,DT,YASMH,CORR_I,CORR_J,CORR_ZL,CORR_ZR,
+     &            CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR)
 !
 !-----------------------------------------------------------------------
 !

@@ -2,8 +2,7 @@
                         SUBROUTINE HYD_FV
 !                       *****************
 
-     &(NUBO,W,VNOCL,ELTSEG,CE,IFABOR,FLUHTEMP,NEISEG,CORR_I,CORR_J,
-     & CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
+     &(NUBO,W,VNOCL,ELTSEG,CE,IFABOR,FLUHTEMP,NEISEG)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -13,16 +12,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  CE         FLUXES AT THE NODE
-!>@param  [in]      CORR_HL    2ND ORDER CORRECTION FOR WATER DEPTH
-!>@param  [in]      CORR_HR    2ND ORDER CORRECTION FOR WATER DEPTH
-!>@param  [in]      CORR_I     2ND ORDER CORRECTION FOR SLOPE TERM
-!>@param  [in]      CORR_J     2ND ORDER CORRECTION FOR SLOPE TERM
-!>@param  [in]      CORR_UL    2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in]      CORR_UR    2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in]      CORR_VL    2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in]      CORR_VR    2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in]      CORR_ZL    2ND ORDER CORRECTION FOR BOTTOM
-!>@param  [in]      CORR_ZR    2ND ORDER CORRECTION FOR BOTTOM
 !>@param  [in]      ELTSEG     SEGMENT NUMBERS PER ELEMENT
 !>@param  [in,out]  FLUHTEMP   FLUX FOR TRACER
 !>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
@@ -35,7 +24,10 @@
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_HYD_FV => HYD_FV
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NSEG,NELEM,HROPT,NTRAC,
-     &                            ICIN,ZF,X,Y,GRAV,DT,MESH,EPS_FV
+     &                            ICIN,ZF,X,Y,GRAV,DT,MESH,EPS_FV,
+     &                            CORR_I,CORR_J,CORR_ZL,CORR_ZR,CORR_UL,
+     &                            CORR_UR,CORR_VL,CORR_VR,CORR_HL,
+     &                            CORR_HR
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -46,13 +38,7 @@
       INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
       INTEGER, INTENT(IN)             :: IFABOR(NELEM,3)
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG)
-      DOUBLE PRECISION, INTENT(IN)    :: CORR_I(NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: CORR_J(NSEG)
-      DOUBLE PRECISION, INTENT(IN)    :: CORR_HL(NSEG),CORR_HR(NSEG)
-      DOUBLE PRECISION, INTENT(IN)    :: CORR_UL(NSEG),CORR_UR(NSEG)
-      DOUBLE PRECISION, INTENT(IN)    :: CORR_VL(NSEG),CORR_VR(NSEG)
-      DOUBLE PRECISION, INTENT(IN)    :: CORR_ZL(NSEG),CORR_ZR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUHTEMP
 !
@@ -154,14 +140,14 @@
             ENDIF
 !
 !           SECOND ORDER RECONSTRUCTION
-            H1 = H1 + CORR_HL(NSG)
-            H2 = H2 + CORR_HR(NSG)
-            V21 = V21 + CORR_UL(NSG)
-            V22 = V22 + CORR_UR(NSG)
-            V31 = V31 + CORR_VL(NSG)
-            V32 = V32 + CORR_VR(NSG)
-            ZF1 = ZF1 + CORR_ZL(NSG)
-            ZF2 = ZF2 + CORR_ZR(NSG)
+            H1 = H1 + CORR_HL%R(NSG)
+            H2 = H2 + CORR_HR%R(NSG)
+            V21 = V21 + CORR_UL%R(NSG)
+            V22 = V22 + CORR_UR%R(NSG)
+            V31 = V31 + CORR_VL%R(NSG)
+            V32 = V32 + CORR_VR%R(NSG)
+            ZF1 = ZF1 + CORR_ZL%R(NSG)
+            ZF2 = ZF2 + CORR_ZR%R(NSG)
 !
             IF(H1.LE.0.D0) THEN
               H1 = 0.D0
@@ -283,8 +269,8 @@
                 IF(HROPT.EQ.1)THEN
                   HGZ1 = 0.D0
                   HGZ2 = 0.D0
-                  HGZI = 0.5D0*RNN*(HIJ+H1)*(HIJ-H1)+CORR_I(NSG)
-                  HGZJ = 0.5D0*RNN*(HJI+H2)*(HJI-H2)+CORR_J(NSG)
+                  HGZI = 0.5D0*RNN*(HIJ+H1)*(HIJ-H1)+CORR_I%R(NSG)
+                  HGZJ = 0.5D0*RNN*(HJI+H2)*(HJI-H2)+CORR_J%R(NSG)
                   HDXZ1 = GRAV*XNN*HGZI
                   HDYZ1 = GRAV*YNN*HGZI
                   HDXZ2 = GRAV*XNN*HGZJ
@@ -293,8 +279,8 @@
                 ELSEIF(HROPT.EQ.2)THEN
                   HGZ1 = 0.D0
                   HGZ2 = 0.D0
-                  HGZI = -0.5D0*RNN*(HIJ+H1)*(ZINT-ZF1)+CORR_I(NSG)
-                  HGZJ =  0.5D0*RNN*(HJI+H2)*(ZF2-ZINT)+CORR_J(NSG)
+                  HGZI = -0.5D0*RNN*(HIJ+H1)*(ZINT-ZF1)+CORR_I%R(NSG)
+                  HGZJ =  0.5D0*RNN*(HJI+H2)*(ZF2-ZINT)+CORR_J%R(NSG)
                   HDXZ1 = GRAV*XNN*HGZI
                   HDYZ1 = GRAV*YNN*HGZI
                   HDXZ2 = GRAV*XNN*HGZJ

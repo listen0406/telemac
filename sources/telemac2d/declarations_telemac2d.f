@@ -589,7 +589,13 @@
 !     REFERENCE LEVEL FOR NESTOR
 !
       TYPE(BIEF_OBJ),TARGET :: ZRL
-
+!
+!     CORRECTION FOR SECOND ORDER IN FV
+!
+      TYPE(BIEF_OBJ),TARGET :: CORR_I,CORR_J,CORR_ZL,CORR_ZR
+      TYPE(BIEF_OBJ),TARGET :: CORR_HL,CORR_HR,CORR_UL,CORR_UR
+      TYPE(BIEF_OBJ),TARGET :: CORR_VL,CORR_VR
+!
 !-----------------------------------------------------------------------
 !
 !       2) MATRICES

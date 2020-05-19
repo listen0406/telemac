@@ -44,16 +44,16 @@
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX_OLD(NPOIN,3),W(3,NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_I(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_J(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_HL(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_HR(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_UL(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_UR(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_VL(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_VR(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_ZL(NSEG)
-      DOUBLE PRECISION, INTENT(INOUT) :: CORR_ZR(NSEG)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_I
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_J
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_HL
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_HR
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_UL
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_UR
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_VL
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_VR
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_ZL
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_ZR
 !
       INTEGER I
 !
@@ -119,16 +119,16 @@
 !     ==================================================================
 !
       DO I=1,NSEG
-        CORR_I(I) = 0.D0
-        CORR_J(I) = 0.D0
-        CORR_HL(I) = 0.D0
-        CORR_HR(I) = 0.D0
-        CORR_UL(I) = 0.D0
-        CORR_UR(I) = 0.D0
-        CORR_VL(I) = 0.D0
-        CORR_VR(I) = 0.D0
-        CORR_ZL(I) = 0.D0
-        CORR_ZR(I) = 0.D0
+        CORR_I%R(I) = 0.D0
+        CORR_J%R(I) = 0.D0
+        CORR_HL%R(I) = 0.D0
+        CORR_HR%R(I) = 0.D0
+        CORR_UL%R(I) = 0.D0
+        CORR_UR%R(I) = 0.D0
+        CORR_VL%R(I) = 0.D0
+        CORR_VR%R(I) = 0.D0
+        CORR_ZL%R(I) = 0.D0
+        CORR_ZR%R(I) = 0.D0
       ENDDO
 !
 !     ==================================================================
