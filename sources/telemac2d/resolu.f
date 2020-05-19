@@ -224,7 +224,7 @@
 !
       CALL SOURCE_MOMENT(W,YASMO)
 !
-      CALL BILAN_FV(MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,
+      CALL FV_BALANCE(MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,
      &              W,U,V,T,FLUXT_OLD,MASSOU,TN)
 !
 !-----------------------------------------------------------------------

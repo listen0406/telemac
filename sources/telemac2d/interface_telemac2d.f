@@ -106,7 +106,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE BILAN_FV
+        SUBROUTINE FV_BALANCE
      & (MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,W,U,V,T,
      &  FLUXT_OLD,MASSOU,TN)
       USE BIEF_DEF

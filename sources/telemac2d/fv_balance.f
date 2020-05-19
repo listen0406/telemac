@@ -1,6 +1,6 @@
-!                       *******************
-                        SUBROUTINE BILAN_FV
-!                       *******************
+!                       *********************
+                        SUBROUTINE FV_BALANCE
+!                       *********************
 !
      & (MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,W,U,V,T,
      &  FLUXT_OLD,MASSOU,TN)
@@ -36,7 +36,7 @@
      &                            MESH,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY:COUPLING
       USE DECLARATIONS_GAIA, ONLY:FLUDPT,FLUDP,NSUSP_TEL
-      USE INTERFACE_TELEMAC2D, EX_BILAN_FV => BILAN_FV
+      USE INTERFACE_TELEMAC2D, EX_FV_BALANCE => FV_BALANCE
 !
       IMPLICIT NONE
       LOGICAL, INTENT(IN) :: YASMH
