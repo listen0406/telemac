@@ -33,10 +33,8 @@ MASS-BALANCE                    = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-/INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
-/INITIAL ELEVATION               = 1.0
-/
-INITIAL CONDITIONS              = 'PARTICULAR'
+INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
+INITIAL ELEVATION               = 1.0
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
