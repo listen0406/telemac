@@ -3,7 +3,6 @@
 Validation script for api
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -31,57 +30,73 @@ class VnvStudy(AbstractVnvStudy):
 
         # Telemac2d api run of gouttedo
         self.add_command('vnv_t2d',
-                         'python3 gouttedo.py')
+                         'python3 t2d.py')
 
 
         # Telemac2d api run of gouttedo in parallel
         self.add_command('vnv_t2d-par',
-                         'mpiexec -n 4 python3 gouttedo.py')
+                         'mpiexec -n 4 python3 t2d.py')
 
         # Telemac2d api run of gouttedo Finite Volume
         self.add_command('vnv_t2d_fv',
-                         'python3 gouttedo_cin.py')
+                         'python3 t2d_cin.py')
 
 
         # Telemac2d api run of gouttedo Finite Volume in parallel
         self.add_command('vnv_t2d_fv-par',
-                         'mpiexec -n 4 python3 gouttedo_cin.py')
+                         'mpiexec -n 4 python3 t2d_cin.py')
 
 
         # Tomawac api run of dean
         self.add_command('vnv_wac',
-                         'python3 dean.py')
+                         'python3 wac.py')
 
 
         # Tomawac api run of dean in parallel
         self.add_command('vnv_wac-par',
-                         'mpiexec -n 4 python3 dean.py')
+                         'mpiexec -n 4 python3 wac.py')
 
 
         # Telemac3d api run of gouttedo3d
         self.add_command('vnv_t3d',
-                         'python3 gouttedo3d.py')
+                         'python3 t3d.py')
 
         # Telemac3d api run of gouttedo3d in parallel
         self.add_command('vnv_t3d-par',
-                         'mpiexec -n 4 python3 gouttedo3d.py')
+                         'mpiexec -n 4 python3 t3d.py')
 
         # Telemac3d-Waqtel api run of heat_exchange
-        self.add_command('vnv_t3d',
-                         'python3 heat_exchange.py')
+        self.add_command('vnv_t3d-waq',
+                         'python3 t3d_waq.py')
 
         # Telemac3d-Waqtel api run of heat_exchange in parallel
-        self.add_command('vnv_t3d-par',
-                         'mpiexec -n 4 python3 heat_exchange.py')
+        self.add_command('vnv_t3d-waq-par',
+                         'mpiexec -n 4 python3 t3d_waq.py')
+
+        # Telemac2d-gaia api run of hippodrome-t2d
+        self.add_command('vnv_t2d-gai',
+                         'python3 t2d_gai.py')
+
+        # Telemac2d-gaia api run of hippodrome-t2d in parallel
+        self.add_command('vnv_t2d-gai-par',
+                         'mpiexec -n 4 python3 t2d_gai.py')
+
+        # Telemac3d-gaia api run of hippodrome-t3d
+        self.add_command('vnv_t3d-gai',
+                         'python3 t3d_gai.py')
+
+        # Telemac3d-gaia api run of hippodrome-t3d in parallel
+        self.add_command('vnv_t3d-gai-par',
+                         'mpiexec -n 4 python3 t3d_gai.py')
 
         # Artemis api run of bj78
         self.add_command('vnv_art',
-                         'python3 bj78.py')
+                         'python3 art.py')
 
 
         # Telemac2d-sisyphe api run of conservation
         self.add_command('vnv_t2d-sis',
-                         'python3 conservation.py')
+                         'python3 t2d_sis_cpl.py')
 
 
     def _check_results(self):
@@ -94,4 +109,3 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-

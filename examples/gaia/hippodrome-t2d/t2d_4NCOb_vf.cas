@@ -10,7 +10,6 @@ COUPLING PERIOD FOR SISYPHE = 1
 BOUNDARY CONDITIONS FILE : geo_hippodrome.cli
 GEOMETRY FILE            : geo_hippodrome.slf
 RESULTS FILE             : r2d_4NCOb_vf.slf
-FORTRAN FILE             : user_fortran
 /----------------------------------------------------------------------
 /                        GENERAL OPTION
 /----------------------------------------------------------------------

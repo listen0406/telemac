@@ -22,7 +22,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_ROE => FLUX_ROE
-      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV,EPS_FV
       IMPLICIT NONE
       DOUBLE PRECISION, INTENT(IN) :: HI,HJ,UI,UJ,VI,VJ
       DOUBLE PRECISION, INTENT(IN) :: XN,YN
@@ -49,8 +49,8 @@
         RJ = SQRT ( HJ )
       ENDIF
 !
-      UT = ( RI * UI + RJ * UJ ) /(RI + RJ)
-      VT = ( RI * VI + RJ * VJ ) /(RI + RJ)
+      UT = ( RI * UI + RJ * UJ ) /MAX((RI + RJ),EPS_FV)
+      VT = ( RI * VI + RJ * VJ ) /MAX((RI + RJ),EPS_FV)
       IF (HI+HJ.LE.0.D0)  THEN
         CT2= 0.D0
       ELSE
