@@ -46,7 +46,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_tide-jmj_type_fv.slf',
-                            eps=[1.E-15])
+                            eps=[1.E-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
