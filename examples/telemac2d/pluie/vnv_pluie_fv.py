@@ -98,12 +98,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T2DRES',
                             'f2d_rain_CN_hyetograph_fv.slf',
-                            eps=[1.E-12])
+                            eps=[1.E-11])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_5:T2DRES',
                             'vnv_6:T2DRES',
-                            eps=[1.E-12])
+                            eps=[1.E-11])
 
     def _post(self):
         """
