@@ -226,6 +226,7 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
         raise TelemacException(
             "Option --queue is mandatary with --vnv-mode=slurm")
 
+    print("  ~> Submission part")
     for ifile, py_file in enumerate(sorted(list_files)):
         print('\n\nValidation < {}/{} > of {}'\
               .format(ifile+1, n_files, py_file.replace(root, '<root>')))
@@ -336,11 +337,32 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
                 xcpts.add_messages([{'name':fail,
                                      'msg':'The job {}'.format(crash_type)}])
 
+    print("  ~> Displaying listing of all runs")
+    # Displaying listings (before merging because merging will remove temporary folder)
+    for ddir in jobs_ini.values():
+        run_dir = ddir.replace('\n', '')
+        print('\n\nListing for {}:'\
+              .format(run_dir.replace(path.realpath(root), '<root>')))
+        # If cmdexec hpc mode listing is in the temporary folder
+        if 'hpc_cmdexec' in cfg:
+            for ffile in listdir(run_dir):
+                if ffile[:4] == 'tmp_' and \
+                   path.isdir(path.join(run_dir, ffile)):
+                    run_dir = path.join(run_dir, ffile)
+                    break
+
+        for ffile in listdir(run_dir):
+            if ffile.endswith(".out"):
+                with open(path.join(run_dir, ffile), 'r',
+                          encoding='utf-8') as f:
+                    print(f.read())
+
     # If we are in hpc_cmdexec configuration (only out_telemac is in the batch
     # job)
     # Running on more pass to do the merge step
     # Second run
-    if 'hpc_cmdexec' in cfg['HPC']:
+    if 'hpc_cmdexec' in cfg:
+        print("  ~> Merging part")
         options.vnv_pre = True
         options.vnv_run = True
         options.vnv_post = False
@@ -357,16 +379,6 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
             run_python(py_file, options, report, xcpts)
 
 
-    # Displaying listings
-    for ddir in jobs_ini.values():
-        run_dir = ddir.replace('\n', '')
-        print('\n\nListing for {}:'\
-              .format(run_dir.replace(root, '<root>')))
-        for ffile in listdir(run_dir):
-            if ffile.endswith(".out"):
-                with open(path.join(run_dir, ffile), 'r',
-                          encoding='utf-8') as f:
-                    print(f.read())
 
     # Second run
     options.vnv_pre = True
@@ -374,6 +386,7 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
     options.vnv_post = True
     options.vnv_check = True
     options.bypass = True
+    print("  ~> Check + Post-traitment")
     # Running only on jobs that finished
     for ifile, py_file in enumerate(sorted(new_list_files)):
         print('\n\nValidation < {}/{} > of {}'\
