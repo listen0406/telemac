@@ -230,7 +230,7 @@
      &                    CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,IVIS,
      &                    MESH%AIRST%R,MESH%VNOIN%R,MESH%ELTSEG%I,
      &                    MESH%IFABOR%I,MESH%NUBO%I,MESH%CMI%R,
-     &                    LIMPRO%I)
+     &                    LIMPRO%I,HC%R)
       ENDIF
 !
       CALL FLUX_FV(W,LIMPRO%I,MESH%NUBO%I,MESH%VNOIN%R,FLUX,FLUSORT,

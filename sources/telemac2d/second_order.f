@@ -4,7 +4,7 @@
 !
      &(DSZ0,BETA,T1,T2,T3,T4,T5,LOGFR,UA,DJX,DJY,DX,DY,CE,DT,CORR_I,
      & CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,
-     & CORR_ZR,IVIS,AIRST,VNOIN,ELTSEG,IFABOR,NUBO,CMI,LIMPRO)
+     & CORR_ZR,IVIS,AIRST,VNOIN,ELTSEG,IFABOR,NUBO,CMI,LIMPRO,HC)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -38,6 +38,7 @@
 !>@param  [in,out]  T4         WORKING TABLE
 !>@param  [in,out]  T5         WORKING TABLE
 !>@param  [in,out]  UA         STATES VARIABLE 1:H 2:HU 3:HV
+!>@param  [in,out]  HC         RECONSTRUCTED H FOR TRACER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -69,6 +70,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,*),DJY(3,*)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: DT,DX(3,*),DY(3,*)
+      DOUBLE PRECISION, INTENT(INOUT) :: HC(2,*)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_HL,CORR_HR,CORR_I
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_UL,CORR_UR,CORR_J
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_VL,CORR_VR
@@ -468,6 +470,9 @@
 !
             HI0 = UAS11
             HJ0 = UAS12
+!
+            HC(1,NSG) = UAS11
+            HC(2,NSG) = UAS12
 !
 ! ROTATION
 !
