@@ -33,30 +33,30 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('roe_par', 'telemac2d', casname, cas=cas)
         del cas
 
-#        #======================================================================
-#        # ZOKAGOA run
-#        cas = TelemacCas(casname, get_dico('telemac2d'))
-#        cas.set('FINITE VOLUME SCHEME', 3)
-#        self.add_study('zoka_seq', 'telemac2d', casname, cas=cas)
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('zoka_par', 'telemac2d', casname, cas=cas)
-#        del cas
+        #======================================================================
+        # ZOKAGOA run
+        cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('FINITE VOLUME SCHEME', 3)
+        self.add_study('zoka_seq', 'telemac2d', casname, cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('zoka_par', 'telemac2d', casname, cas=cas)
+        del cas
 
-#        #======================================================================
-#        # TCHAMEN run
-#        cas = TelemacCas(casname, get_dico('telemac2d'))
-#        cas.set('FINITE VOLUME SCHEME', 4)
-#        self.add_study('tcha_seq', 'telemac2d', casname, cas=cas)
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('tcha_par', 'telemac2d', casname, cas=cas)
-#        del cas
+        #======================================================================
+        # TCHAMEN run
+        cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('FINITE VOLUME SCHEME', 4)
+        self.add_study('tcha_seq', 'telemac2d', casname, cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('tcha_par', 'telemac2d', casname, cas=cas)
+        del cas
 
-#        #======================================================================
-#        # WAF run
-#        cas = TelemacCas(casname, get_dico('telemac2d'))
-#        cas.set('FINITE VOLUME SCHEME', 6)
-#        self.add_study('waf_seq', 'telemac2d', casname, cas=cas)
-#        del cas
+        #======================================================================
+        # WAF run
+        cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('FINITE VOLUME SCHEME', 6)
+        self.add_study('waf_seq', 'telemac2d', casname, cas=cas)
+        del cas
 
         #======================================================================
         # KIN1 run
@@ -129,17 +129,39 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        self.check_epsilons('kin1_seq:T2DRES', 'f2d_flume_kin1.slf', eps=[1.])
-        self.check_epsilons('kin1_par:T2DRES', 'f2d_flume_kin1.slf', eps=[1.])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.])
+        self.check_epsilons('roe_seq:T2DRES', 'f2d_flume_roe.slf', eps=[1e-6])
+        self.check_epsilons('roe_par:T2DRES', 'f2d_flume_roe.slf', eps=[1e-6])
+        self.check_epsilons('roe_seq:T2DRES', 'roe_par:T2DRES', eps=[1e-6])
 
-        self.check_epsilons('hllc1_seq:T2DRES', 'f2d_flume_hllc1.slf', eps=[1.])
-        self.check_epsilons('hllc1_par:T2DRES', 'f2d_flume_hllc1.slf', eps=[1.])
-        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES', eps=[1.])
+        self.check_epsilons('zoka_seq:T2DRES', 'f2d_flume_zoka.slf', eps=[1e-6])
+        self.check_epsilons('zoka_par:T2DRES', 'f2d_flume_zoka.slf', eps=[1e-6])
+        self.check_epsilons('zoka_seq:T2DRES', 'zoka_par:T2DRES', eps=[1e-6])
+
+        self.check_epsilons('tcha_seq:T2DRES', 'f2d_flume_tcha.slf', eps=[1e-6])
+        self.check_epsilons('tcha_par:T2DRES', 'f2d_flume_tcha.slf', eps=[1e-6])
+        self.check_epsilons('tcha_seq:T2DRES', 'tcha_par:T2DRES', eps=[1e-6])
+
+        self.check_epsilons('waf_seq:T2DRES', 'f2d_flume_waf.slf', eps=[1e-8])
+
+        self.check_epsilons('kin1_seq:T2DRES', 'f2d_flume_kin1.slf', eps=[1e-6])
+        self.check_epsilons('kin1_par:T2DRES', 'f2d_flume_kin1.slf', eps=[1e-6])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1e-6])
+
+        self.check_epsilons('hllc1_seq:T2DRES', 'f2d_flume_hllc1.slf', eps=[1e-6])
+        self.check_epsilons('hllc1_par:T2DRES', 'f2d_flume_hllc1.slf', eps=[1e-6])
+        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES', eps=[1e-6])
 
         self.check_epsilons('kin2-mc_seq:T2DRES', 'f2d_flume_kin2-mc.slf', eps=[1.])
         self.check_epsilons('kin2-mc_par:T2DRES', 'f2d_flume_kin2-mc.slf', eps=[1.])
         self.check_epsilons('kin2-mc_seq:T2DRES', 'kin2-mc_par:T2DRES', eps=[1.])
+
+        self.check_epsilons('kin2-va_seq:T2DRES', 'f2d_flume_kin2-va.slf', eps=[1.])
+        self.check_epsilons('kin2-va_par:T2DRES', 'f2d_flume_kin2-va.slf', eps=[1.])
+        self.check_epsilons('kin2-va_seq:T2DRES', 'kin2-va_par:T2DRES', eps=[1.])
+
+        self.check_epsilons('kin2-mm_seq:T2DRES', 'f2d_flume_kin2-mm.slf', eps=[1.])
+        self.check_epsilons('kin2-mm_par:T2DRES', 'f2d_flume_kin2-mm.slf', eps=[1.])
+        self.check_epsilons('kin2-mm_seq:T2DRES', 'kin2-mm_par:T2DRES', eps=[1.])
 
         self.check_epsilons('hllc2-mc_seq:T2DRES', 'f2d_flume_hllc2-mc.slf', eps=[1.])
         self.check_epsilons('hllc2-mc_par:T2DRES', 'f2d_flume_hllc2-mc.slf', eps=[1.])

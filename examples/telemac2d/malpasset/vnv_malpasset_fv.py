@@ -22,16 +22,6 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
         #======================================================================
-        # ROE run
-#        cas = TelemacCas('t2d_malpasset-hllc.cas', get_dico('telemac2d'))
-#        cas.set('FINITE VOLUME SCHEME', 0)
-#        self.add_study('roe_seq', 'telemac2d', 't2d_malpasset_FV.cas', cas=cas)
-#        # ROE parallel mode
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('roe_par', 'telemac2d', 't2d_malpasset_FV_par.cas', cas=cas)
-#        del cas
-
-        #======================================================================
         # KIN1 run
         cas = TelemacCas('t2d_malpasset-hllc.cas', get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
@@ -51,26 +41,6 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('kin2_par', 'telemac2d', 't2d_malpasset_FV_par.cas', cas=cas)
         del cas
-
-#        #======================================================================
-#        # ZOKAGOA run
-#        cas = TelemacCas('t2d_malpasset-hllc.cas', get_dico('telemac2d'))
-#        cas.set('FINITE VOLUME SCHEME', 3)
-#        self.add_study('zoka_seq', 'telemac2d', 't2d_malpasset_FV.cas', cas=cas)
-#        # ZOKAGOA parallel mode
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('zoka_par', 'telemac2d', 't2d_malpasset_FV_par.cas', cas=cas)
-#        del cas
-
-#        #======================================================================
-#        # TCHAMEN run
-#        cas = TelemacCas('t2d_malpasset-hllc.cas', get_dico('telemac2d'))
-#        cas.set('FINITE VOLUME SCHEME', 4)
-#        self.add_study('tcha_seq', 'telemac2d', 't2d_malpasset_FV.cas', cas=cas)
-#        # TCHAMEN parallel mode
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('tcha_par', 'telemac2d', 't2d_malpasset_FV_par.cas', cas=cas)
-#        del cas
 
         #======================================================================
         # HLLC run
@@ -93,6 +63,53 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        #======================================================================
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('kin1_seq:T2DRES',
+                            'f2d_malpasset-kin1.slf',
+                            eps=[1e-8])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('kin1_par:T2DRES',
+                            'f2d_malpasset-kin1.slf',
+                            eps=[1e-8])
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('kin1_seq:T2DRES',
+                            'kin1_par:T2DRES',
+                            eps=[1e-8])
+
+        #======================================================================
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('kin2_seq:T2DRES',
+                            'f2d_malpasset-kin2.slf',
+                            eps=[1.])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('kin2_par:T2DRES',
+                            'f2d_malpasset-kin2.slf',
+                            eps=[1.])
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('kin2_seq:T2DRES',
+                            'kin2_par:T2DRES',
+                            eps=[1.])
+
+        #======================================================================
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('hllc_seq:T2DRES',
+                            'f2d_malpasset-hllc.slf',
+                            eps=[1.E-5])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('hllc_par:T2DRES',
+                            'f2d_malpasset-hllc.slf',
+                            eps=[1.E-5])
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('hllc_seq:T2DRES',
+                            'hllc_par:T2DRES',
+                            eps=[1.E-5])
+
+        #======================================================================
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('waf_seq:T2DRES',
+                            'f2d_malpasset-waf.slf',
+                            eps=[1.E-8])
 
 
     def _post(self):
