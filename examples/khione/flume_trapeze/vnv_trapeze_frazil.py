@@ -21,7 +21,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac2d', 'waqtel', 'khione']
+        self.tags = ['telemac2d', 'khione']
 
     def _pre(self):
         """
