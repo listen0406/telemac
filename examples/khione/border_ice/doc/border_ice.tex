@@ -5,7 +5,7 @@
 \section{Purpose}
 This test case demonstrates that \khione is capable of modeling border ice formation and its interactions with
 temperature, frazil and hydrodynamics.
-A linear thermal budget formulation is used with an air temperature set to $-10^{\circ} C$. Water is running down a meandering trapezoidal flume. 
+A linear thermal budget formulation is used with an air temperature set to $-15^{\circ} C$. Water is running down a meandering trapezoidal flume. 
 
 \section{Description}
 
@@ -24,13 +24,13 @@ The mesh of the domain was created with a uniform density and with $23960$ eleme
 \subsection{Initial conditions}
 
 A hydrodynamics steady state condition is established first separately to reach a constant and uniform élévation of $2.5m$ and a constant and uniform discharge of $10m^3/s$.
-Water temperature is initially set at $-0.005^\circ C$ and frazil volume fraction at $10^{-4}$. These values are also used for the upstream boundary condition.
+Water temperature is initially set at $0.002^\circ C$ and frazil volume fraction at $10^{-4}$. These values are also used for the upstream boundary condition.
 
 \subsection{Boundary conditions}
 
 There are two solid boundaries and 2 open boundaries.
 The solid boundaries are on either side of the length of the flume, considered as solid walls with perfect slip conditions.
-A constant discharge of $5.0m^3/s$ is imposed at the upstream and downstream boundaries with a temperature set to $0.05^{\circ} C$.
+A constant discharge of $5.0m^3/s$ is imposed at the upstream and downstream boundaries with a temperature set to $0.002^{\circ} C$.
 A first simulation is carried out with for the hydrodynamics only to get to a steady state equilibrium of a constant and uniform elevation of $2.5m$ and a constant and uniform discharge of $5m^3/s$ along the entire length of the flume.
 
 \subsection{Atmospheric drivers}
@@ -42,7 +42,7 @@ For this test case, linear heat exchanges are used i.e. within the \khione steer
 	\item\textit{WATER-AIR HEAT EXCHANGE CONSTANT = -50.}
 	\item\textit{WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.}
 \end{itemize}
-Air temperature is set to a constant of $-10^{\circ}$ during the simulation.
+Air temperature is set to a constant of $-15^{\circ}$ during the simulation.
 
 \subsection{Physical parameters}
 
@@ -65,9 +65,11 @@ The variables $U'_z$ and $T_{ws}$ are determined via empirical relations. $T_{ws
 \end{itemize}
 
 \subsection{Numerical parameters}
-The time step is set to $1s$ and the number of timestep is set to $7200$ which leads to a simulation time of $2h$.
+The time step is set to $1s$ and the number of timestep is set to $1800$ which leads to a simulation time of $30$ minutes.
 
 \section{Results}
+
+On th following figures bathymetry, velocity, temperature, frazil volume fraction, surface ice type and ice cover thickness are plotted respectively. During the simulation, a layer of static ice cover develops on the river banks which have a significant effect on the water temperature as it tends to isulate the river. As a consequence this tends to lower the amount of suspended frasil ice being formed along the river. Note that there is no mass exchange between suspended frazil ice and ice cover in this simulation.
 
 \begin{figure}[H]
 \begin{minipage}[t]{\textwidth}
@@ -76,21 +78,53 @@ The time step is set to $1s$ and the number of timestep is set to $7200$ which l
 \end{minipage}
 \begin{minipage}[t]{\textwidth}
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/U-2d_scalarmap_120min.png}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/U-2d_scalarmap_15min.png}
 \end{minipage}
 \begin{minipage}[t]{\textwidth}
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/T-2d_scalarmap_120min.png}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/T-2d_scalarmap_15min.png}
 \end{minipage}
 \begin{minipage}[t]{\textwidth}
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/Cf-2d_scalarmap_120min.png}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/Cf-2d_scalarmap_15min.png}
 \end{minipage}
 \begin{minipage}[t]{\textwidth}
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/Hg-2d_scalarmap_120min.png}
+ \includegraphicsmaybe{[width=\textwidth]}{../img/Ice-2d_scalarmap_15min.png}
 \end{minipage}
-  \caption{Results at final time}\label{fig:res}
+\begin{minipage}[t]{\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/Hg-2d_scalarmap_15min.png}
+\end{minipage}
+  \caption{Bathymetry, velocity, temperature, frazil volume fraction, surface ice type and ice cover thickness at $t=15$ minutes}\label{fig:res}
+\end{figure}
+
+\begin{figure}[H]
+\begin{minipage}[t]{\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bottom.png}
+\end{minipage}
+\begin{minipage}[t]{\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/U-2d_scalarmap_30min.png}
+\end{minipage}
+\begin{minipage}[t]{\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/T-2d_scalarmap_30min.png}
+\end{minipage}
+\begin{minipage}[t]{\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/Cf-2d_scalarmap_30min.png}
+\end{minipage}
+\begin{minipage}[t]{\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/Ice-2d_scalarmap_15min.png}
+\end{minipage}
+\begin{minipage}[t]{\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/Hg-2d_scalarmap_30min.png}
+\end{minipage}
+  \caption{Bathymetry, velocity, temperature, frazil volume fraction, surface ice type and ice cover thickness at $t=30$ minutes}\label{fig:res}
 \end{figure}
 
 \section{Conclusions}

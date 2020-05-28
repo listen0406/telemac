@@ -43,28 +43,17 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_seq:T2DRES',
-                            'f2d_border-ice.slf',
-                            eps=[1.E-3])
-        self.check_epsilons('vnv_seq:ICERES',
-                            'fce_border-ice.slf',
-                            eps=[1.E-3])
+        self.check_epsilons('vnv_seq:T2DRES', 'f2d_border-ice.slf', eps=[1.E-8])
+        self.check_epsilons('vnv_seq:ICERES', 'fce_border-ice.slf', eps=[1.E-8])
 
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_par:T2DRES',
-#                            'f2d_border-ice.slf',
-#                            eps=[1.])
-#        self.check_epsilons('vnv_par:ICERES',
-#                            'fce_border-ice.slf',
-#                            eps=[1.])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_par:T2DRES', 'f2d_border-ice.slf', eps=[1.E-4])
+        self.check_epsilons('vnv_par:ICERES', 'fce_border-ice.slf', eps=[1.E-4])
 
-#        # Comparison between serial and parallel run.
-#        self.check_epsilons('vnv_seq:T2DRES',
-#                            'vnv_par:T2DRES',
-#                            eps=[1.])
-#        self.check_epsilons('vnv_seq:ICERES',
-#                            'vnv_par:ICERES',
-#                            eps=[1.])
+        # Comparison between serial and parallel run.
+        self.check_epsilons('vnv_seq:T2DRES', 'vnv_par:T2DRES', eps=[1.E-4])
+        self.check_epsilons('vnv_seq:ICERES', 'vnv_par:ICERES', eps=[1.E-4])
+
 
     def _post(self):
         """
@@ -109,8 +98,8 @@ class VnvStudy(AbstractVnvStudy):
         # FIRST OBSERVATION:
         #
         fig_size=(15, 3)
-        times = [0., 1800., 3600., 5400., 7200.]
-        minutes = [0, 30, 60, 90, 120]
+        times = [0., 900, 1800.]
+        minutes = [0, 15, 30]
 
         for idx, time in enumerate(times):
             # Plotting velocity
@@ -138,6 +127,9 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/T-2d_scalarmap_{}min'.format(minutes[idx]),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
+                vmin=-0.02,
+                vmax=0.0,
+                cbar_extend="both",
                 cbar_label=r'$T$ $(^\circ C)$')
 
             # Plotting frazil
@@ -176,15 +168,12 @@ class VnvStudy(AbstractVnvStudy):
                 filled_contours=True,
                 fig_size=fig_size,
                 fig_name='img/Ice-2d_scalarmap_{}min'.format(minutes[idx]),
-                cmap_name='coolwarm',
+                cmap_name='Blues_r',
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                cbar_label='Ice type')
-
-        #======================================================================
-        # SENSIBILITY TO PHYSICAL AND NUMERICAL PARAMETERS:
-        #
-        #TODO
+                vmin=0.5, vmax=2.5, nv=3,
+                cbar_ticks=[1., 2.],
+                cbar_label='Ice cover type')
 
         # Closing files
         geo.close()

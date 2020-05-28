@@ -16,14 +16,14 @@
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'ICETYPE,COV_THT'
 /
- GRAPHIC PRINTOUT PERIOD          = 600
- LISTING PRINTOUT PERIOD          = 600
+ GRAPHIC PRINTOUT PERIOD          = 60
+ LISTING PRINTOUT PERIOD          = 60
 /
 /----------------------------------------------------------------------
 /  METEOROLOGY PARAMETERS
 /----------------------------------------------------------------------
 /
- AIR TEMPERATURE      = -10.0
+ AIR TEMPERATURE      = -15.0
  DEWPOINT TEMPERATURE =   0.0
  CLOUD COVER          =   0.0
  VISIBILITY           =   1.E9
@@ -47,9 +47,9 @@
 /----------------------------------------------------------------------
 /
  NUSSELT NUMBER = 1.
- FRAZIL CRYSTALS RADIUS = 1.0E-3
- FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 6.666666667
- THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH = 1.0E-8
+ FRAZIL CRYSTALS RADIUS = 1.0E-4
+ FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 8.
+ THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH = 1.0E-16
 /
 /----------------------------------------------------------------------
 /  STATIC BORDER ICE
