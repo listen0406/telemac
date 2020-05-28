@@ -19,10 +19,10 @@
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'B,U,V,H,S,Q,T*'
 /
  GRAPHIC PRINTOUT PERIOD          = 30
- LISTING PRINTOUT PERIOD          = 30
+ LISTING PRINTOUT PERIOD          = 60
  MASS-BALANCE                     = YES
- TIME STEP                        = 2.
- NUMBER OF TIME STEPS             = 900
+ TIME STEP                        = 1.
+ NUMBER OF TIME STEPS             = 3600
  INFORMATION ABOUT SOLVER         = YES
 /
 /----------------------------------------------------------------------
@@ -42,7 +42,7 @@
  COMPUTATION CONTINUED      = YES
  PREVIOUS COMPUTATION FILE  = 'ini_trapeze.slf'
 /
- INITIAL VALUES OF TRACERS  = 0.05 ; 0.0
+ INITIAL VALUES OF TRACERS  = 0.02 ; 1.0E-16
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -55,7 +55,7 @@
  CONTINUITY CORRECTION      = YES
 /
 /  BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
- PRESCRIBED TRACERS VALUES  =     0.05;0.0   ;  0.05;0.0
+ PRESCRIBED TRACERS VALUES  =     0.02;0.0   ;  0.02;1.0E-16
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS

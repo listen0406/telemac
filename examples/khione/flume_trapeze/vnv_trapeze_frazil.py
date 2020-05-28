@@ -54,20 +54,9 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_2:T2DRES',
-                            'f2d_trapeze.slf',
-                            eps=[1.E-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_3:T2DRES',
-                            'f2d_trapeze.slf',
-                            eps=[1.E-3])
-
-        # Comparison between serial and parallel run.
-        self.check_epsilons('vnv_2:T2DRES',
-                            'vnv_3:T2DRES',
-                            eps=[1.])
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_trapeze.slf', eps=[1.E-8])
+        self.check_epsilons('vnv_3:T2DRES', 'f2d_trapeze.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-6])
 
 
     def _post(self):
@@ -163,7 +152,7 @@ class VnvStudy(AbstractVnvStudy):
 
         #----------------------------------------------------------------------
         # Plot timeseries on points:
-        xpos = [100.*i for i in range(1, 4, 1)]
+        xpos = [50, 200, 350]
 
         for x in xpos:
             plot1d_history_TCf(\
@@ -217,12 +206,6 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/profile_Cf',
             plot_bottom=False)
 
-        #======================================================================
-        # SENSIBILITY TO PHYSICAL AND NUMERICAL PARAMETERS:
-        #
-        #TODO
-
-
         # Closing files
         geo.close()
         res_vnv_1.close()
@@ -250,10 +233,10 @@ def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     axb.grid()
     axb.plot(datetimes, C[0, :], label='Frazil', color='#e85113')
     # set labels
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%H"))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%M"))
     if xlim is not None:
         ax.set_xlim(xlim[0], xlim[1])
-    ax.set_xlabel('t (h)')
+    ax.set_xlabel('t (min)')
     ax.set_ylabel('$T$ $(\degree C)$')
     axb.set_ylabel('$C_f$ $(volume fraction)$')
     ax.legend(loc=3)

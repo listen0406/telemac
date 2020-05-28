@@ -13,7 +13,7 @@
 /  METEOROLOGY PARAMETERS
 /----------------------------------------------------------------------
 /
-/ AIR TEMPERATURE      = -10.0
+/ AIR TEMPERATURE      = -15.0
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PROPERTIES FOR HEAT EXCHANGES
@@ -28,9 +28,9 @@
 /  PHYSICAL PROPERTIES FOR THERMAL GROWTH
 /----------------------------------------------------------------------
 /
- NUSSELT NUMBER = 4.
- FRAZIL CRYSTALS RADIUS = 1.0E-3
- FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 6.666666667
- THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH = 1.0E-8
+ NUSSELT NUMBER = 1.
+ FRAZIL CRYSTALS RADIUS = 1.0E-4
+ FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 8.
+ THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH = 1.0E-16
 /
 /----------------------------------------------------------------------
