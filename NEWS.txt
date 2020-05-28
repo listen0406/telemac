@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+TELEMAC-2D: New finite volume architecture
+
 TELEMAC-2D: new keyword to calibrate the 2D mixing length turbulence model
   - MIXING LENGTH MODEL COEFFICIENTS
 
