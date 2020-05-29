@@ -169,29 +169,29 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('kin1_seq:T2DRES',
                             'f2d_malpasset-kin1.slf',
-                            eps=[80., 370., 1.E-1, 1.E-1, 1.E-15])
+                            eps=[1.E-8])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('kin1_par:T2DRES',
                             'f2d_malpasset-kin1.slf',
-                            eps=[200, 200, 20, 20, 1.E-15])
+                            eps=[1.E-8])
         # Comparison between sequential and parallel run.
         self.check_epsilons('kin1_seq:T2DRES',
                             'kin1_par:T2DRES',
-                            eps=[200, 370, 20, 20, 1.E-15])
+                            eps=[1.E-8])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('hllc_seq:T2DRES',
                             'f2d_malpasset-hllc.slf',
-                            eps=[72., 24., 1.E-1, 1.E-1, 1.E-15])
+                            eps=[1.E-5])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('hllc_par:T2DRES',
                             'f2d_malpasset-hllc.slf',
-                            eps=[200, 200, 20, 20, 1.E-15])
+                            eps=[1.E-5])
         # Comparison between sequential and parallel run.
         self.check_epsilons('hllc_seq:T2DRES',
                             'hllc_par:T2DRES',
-                            eps=[200, 200, 20, 20, 1.E-15])
+                            eps=[1.E-5])
 
     def _post(self):
         """

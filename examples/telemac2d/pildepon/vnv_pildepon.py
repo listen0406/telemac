@@ -17,7 +17,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 4
-        self.tags = ['telemac2d']
+        self.tags = ['telemac2d', 'fv']
 
     def _pre(self):
         """
@@ -290,7 +290,7 @@ def plot_force(fforce, t0=600, t1=1200, dt=0.8, fig_name=''):
         data = line.split()
         f_1.append(float(data[0]))
         f_2.append(float(data[1]))
-    time = np.linspace(t0, t1, (t1-t0)/dt+1)
+    time = np.linspace(t0, t1, int((t1-t0)/dt+1))
 
     # Plot force
     plt.style.use('default')

@@ -32,9 +32,26 @@ class VnvStudy(AbstractVnvStudy):
 
         # Numerical schemes tested:
         self.treatment_of_the_linear_system = 2
-        self.FV_schemes = ['KIN1', 'KIN2', 'HLLC', 'WAF']
+        self.FV_schemes = ['KIN1', 'KIN2', 'HLLC1', 'HLLC2']
         self.FE_schemes = ['CHARAC', 'LEOP', 'NERD', 'ERIA']
         self.schemes = self.FV_schemes + self.FE_schemes
+
+    def set_thacker_values(self, cas, scheme):
+        if scheme == 'KIN1':
+            cas.set('FINITE VOLUME SCHEME', 1)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
+        elif scheme == 'KIN2':
+            cas.set('FINITE VOLUME SCHEME', 1)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
+            cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+        elif scheme == 'HLLC1':
+            cas.set('FINITE VOLUME SCHEME', 5)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 1)
+        elif scheme == 'HLLC2':
+            cas.set('FINITE VOLUME SCHEME', 5)
+            cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
+            cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+
 
     def _pre(self):
         """
@@ -45,15 +62,20 @@ class VnvStudy(AbstractVnvStudy):
 
         # Loop over schemes
         for ids, sc in enumerate(self.schemes):
-            sc = sc.lower()
 
             # geometry files for first case
             geo_file = "geo-thacker_0.slf"
             bnd_file = "geo-thacker_0.cli"
 
             # set base study:
-            cas = TelemacCas('t2d_thacker-{}.cas'.format(sc),\
-                             get_dico('telemac2d'))
+            if sc in self.FE_schemes:
+                cas = TelemacCas('t2d_thacker-{}.cas'.format(sc.lower()),\
+                                 get_dico('telemac2d'))
+
+            elif sc in self.FV_schemes:
+                cas = TelemacCas('t2d_thacker-fv.cas'.format(sc),\
+                                 get_dico('telemac2d'))
+                self.set_thacker_values(cas, sc)
 
             cas.set('GEOMETRY FILE', geo_file)
             cas.set('BOUNDARY CONDITIONS FILE', bnd_file)
@@ -72,6 +94,7 @@ class VnvStudy(AbstractVnvStudy):
                 cas.set('NUMBER OF TIME STEPS', int(self.duration/self.timestep))
 
             # add study
+            sc = sc.lower()
             self.add_study('{}_mesh0'.format(sc), 'telemac2d',\
                            't2d_thacker-{}.cas'.format(sc), cas=cas)
 
