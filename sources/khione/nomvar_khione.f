@@ -55,20 +55,20 @@
         TEXTE (4 ) = 'EFFECTIVE SOLRAD[SI]            '
         TEXTE (5 ) = 'EVAPO HEAT FLUX [SI]            '
         TEXTE (6 ) = 'CONDUC HEAT FLUX[SI]            '
-        TEXTE (7 ) = 'FRAZIL THETA0   [SI]            '
-        TEXTE (8 ) = 'FRAZIL THETA1   [SI]            '
-        TEXTE (9 ) = 'REENTRAINMENT   [SI]            '
-        TEXTE (10) = 'SETTLING VEL.   [SI]            '
-        TEXTE (11) = 'SOLID ICE CONC. [SI]            '      !     ANFEM
-        TEXTE (12) = 'SOLID ICE THICK.[SI]            '      !   THIFEMS
-        TEXTE (13) = 'FRAZIL THICKNESS[SI]            '      !   THIFEMF
-        TEXTE (14) = 'UNDER ICE THICK.[SI]            '      !       HUN
-        TEXTE (15) = 'EQUIV. SURFACE  M               '
-        TEXTE (16) = 'TOP ICE COVER   M               '
-        TEXTE (17) = 'BOTTOM ICE COVERM               '
-        TEXTE (18) = 'TOTAL ICE THICK.M               '
-        TEXTE (19) = 'CHARACTERISTICS                 '      !   ICETYPE
-        TEXTE (20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTE (7 ) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTE (8 ) = 'FRAZIL THETA0   [SI]            '
+        TEXTE (9 ) = 'FRAZIL THETA1   [SI]            '
+        TEXTE (10) = 'REENTRAINMENT   [SI]            '
+        TEXTE (11) = 'SETTLING VEL.   [SI]            '
+        TEXTE (12) = 'SOLID ICE CONC. [SI]            '      !     ANFEM
+        TEXTE (13) = 'SOLID ICE THICK.[SI]            '      !   THIFEMS
+        TEXTE (14) = 'FRAZIL THICKNESS[SI]            '      !   THIFEMF
+        TEXTE (15) = 'UNDER ICE THICK.[SI]            '      !       HUN
+        TEXTE (16) = 'EQUIV. SURFACE  M               '
+        TEXTE (17) = 'TOP ICE COVER   M               '
+        TEXTE (18) = 'BOTTOM ICE COVERM               '
+        TEXTE (19) = 'TOTAL ICE THICK.M               '
+        TEXTE (20) = 'CHARACTERISTICS                 '      !   ICETYPE
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -81,47 +81,46 @@
         TEXTPR(4 ) = 'EFFECTIVE SOLRAD[SI]            '
         TEXTPR(5 ) = 'EVAPO HEAT FLUX [SI]            '
         TEXTPR(6 ) = 'CONDUC HEAT FLUX[SI]            '
-        TEXTPR(7 ) = 'FRAZIL THETA0   [SI]            '
-        TEXTPR(8 ) = 'FRAZIL THETA1   [SI]            '
-        TEXTPR(9 ) = 'REENTRAINMENT   [SI]            '
-        TEXTPR(10) = 'SETTLING VEL.   [SI]            '
-        TEXTPR(11) = 'SOLID ICE CONC. [SI]            '
-        TEXTPR(12) = 'SOLID ICE THICK.[SI]            '
-        TEXTPR(13) = 'FRAZIL THICKNESS[SI]            '
-        TEXTPR(14) = 'UNDER ICE THICK.[SI]            '
-        TEXTPR(15) = 'EQUIV. SURFACE  M               '
-        TEXTPR(16) = 'TOP ICE COVER   M               '
-        TEXTPR(17) = 'BOTTOM ICE COVERM               '
-        TEXTPR(18) = 'TOTAL ICE THICK.M               '
-        TEXTPR(19) = 'CHARACTERISTICS                 '
-        TEXTPR(20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTPR(7 ) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTPR(8 ) = 'FRAZIL THETA0   [SI]            '
+        TEXTPR(9 ) = 'FRAZIL THETA1   [SI]            '
+        TEXTPR(10) = 'REENTRAINMENT   [SI]            '
+        TEXTPR(11) = 'SETTLING VEL.   [SI]            '
+        TEXTPR(12) = 'SOLID ICE CONC. [SI]            '
+        TEXTPR(13) = 'SOLID ICE THICK.[SI]            '
+        TEXTPR(14) = 'FRAZIL THICKNESS[SI]            '
+        TEXTPR(15) = 'UNDER ICE THICK.[SI]            '
+        TEXTPR(16) = 'EQUIV. SURFACE  M               '
+        TEXTPR(17) = 'TOP ICE COVER   M               '
+        TEXTPR(18) = 'BOTTOM ICE COVERM               '
+        TEXTPR(19) = 'TOTAL ICE THICK.M               '
+        TEXTPR(20) = 'CHARACTERISTICS                 '
 !
 !-----------------------------------------------------------------------
 !
 !  FRANCAIS OU AUTRE
 !
       ELSE
-!
-        TEXTE (1 ) = 'SOLRAD CLEAR SKY[SI]            '
-        TEXTE (2 ) = 'SOLRAD CLOUDY   [SI]            '
-        TEXTE (3 ) = 'NET SOLRAD      [SI]            '
-        TEXTE (4 ) = 'EFFECTIVE SOLRAD[SI]            '
-        TEXTE (5 ) = 'EVAPO HEAT FLUX [SI]            '
-        TEXTE (6 ) = 'CONDUC HEAT FLUX[SI]            '
-        TEXTE (7 ) = 'FRAZIL THETA0   [SI]            '
-        TEXTE (8 ) = 'FRAZIL THETA1   [SI]            '
-        TEXTE (9 ) = 'REENTRAINMENT   [SI]            '
-        TEXTE (10) = 'SETTLING VEL.   [SI]            '
-        TEXTE (11) = 'SOLID ICE CONC. [SI]            '
-        TEXTE (12) = 'SOLID ICE THICK.[SI]            '
-        TEXTE (13) = 'FRAZIL THICKNESS[SI]            '
-        TEXTE (14) = 'UNDER ICE THICK.[SI]            '
-        TEXTE (15) = 'EQUIV. SURFACE  M               '
-        TEXTE (16) = 'TOP ICE COVER   M               '
-        TEXTE (17) = 'BOTTOM ICE COVERM               '
-        TEXTE (18) = 'TOTAL ICE THICK.M               '
-        TEXTE (19) = 'CARACTERISTIQUES                '
-        TEXTE (20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTPR(1 ) = 'SOLRAD CLEAR SKY[SI]            '
+        TEXTPR(2 ) = 'SOLRAD CLOUDY   [SI]            '
+        TEXTPR(3 ) = 'NET SOLRAD      [SI]            '
+        TEXTPR(4 ) = 'EFFECTIVE SOLRAD[SI]            '
+        TEXTPR(5 ) = 'EVAPO HEAT FLUX [SI]            '
+        TEXTPR(6 ) = 'CONDUC HEAT FLUX[SI]            '
+        TEXTPR(7 ) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTPR(8 ) = 'FRAZIL THETA0   [SI]            '
+        TEXTPR(9 ) = 'FRAZIL THETA1   [SI]            '
+        TEXTPR(10) = 'REENTRAINMENT   [SI]            '
+        TEXTPR(11) = 'SETTLING VEL.   [SI]            '
+        TEXTPR(12) = 'SOLID ICE CONC. [SI]            '
+        TEXTPR(13) = 'SOLID ICE THICK.[SI]            '
+        TEXTPR(14) = 'FRAZIL THICKNESS[SI]            '
+        TEXTPR(15) = 'UNDER ICE THICK.[SI]            '
+        TEXTPR(16) = 'EQUIV. SURFACE  M               '
+        TEXTPR(17) = 'TOP ICE COVER   M               '
+        TEXTPR(18) = 'BOTTOM ICE COVERM               '
+        TEXTPR(19) = 'TOTAL ICE THICK.M               '
+        TEXTPR(20) = 'CHARACTERISTICS                 '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -133,20 +132,20 @@
         TEXTPR(4 ) = 'EFFECTIVE SOLRAD[SI]            '
         TEXTPR(5 ) = 'EVAPO HEAT FLUX [SI]            '
         TEXTPR(6 ) = 'CONDUC HEAT FLUX[SI]            '
-        TEXTPR(7 ) = 'FRAZIL THETA0   [SI]            '
-        TEXTPR(8 ) = 'FRAZIL THETA1   [SI]            '
-        TEXTPR(9 ) = 'REENTRAINMENT   [SI]            '
-        TEXTPR(10) = 'SETTLING VEL.   [SI]            '
-        TEXTPR(11) = 'SOLID ICE CONC. [SI]            '
-        TEXTPR(12) = 'SOLID ICE THICK.[SI]            '
-        TEXTPR(13) = 'FRAZIL THICKNESS[SI]            '
-        TEXTPR(14) = 'UNDER ICE THICK.[SI]            '
-        TEXTPR(15) = 'EQUIV. SURFACE  M               '
-        TEXTPR(16) = 'TOP ICE COVER   M               '
-        TEXTPR(17) = 'BOTTOM ICE COVERM               '
-        TEXTPR(18) = 'TOTAL ICE THICK.M               '
-        TEXTPR(19) = 'CARACTERISTIQUES                '
-        TEXTPR(20) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTPR(7 ) = 'PRECIP HEAT FLUX[SI]            '
+        TEXTPR(8 ) = 'FRAZIL THETA0   [SI]            '
+        TEXTPR(9 ) = 'FRAZIL THETA1   [SI]            '
+        TEXTPR(10) = 'REENTRAINMENT   [SI]            '
+        TEXTPR(11) = 'SETTLING VEL.   [SI]            '
+        TEXTPR(12) = 'SOLID ICE CONC. [SI]            '
+        TEXTPR(13) = 'SOLID ICE THICK.[SI]            '
+        TEXTPR(14) = 'FRAZIL THICKNESS[SI]            '
+        TEXTPR(15) = 'UNDER ICE THICK.[SI]            '
+        TEXTPR(16) = 'EQUIV. SURFACE  M               '
+        TEXTPR(17) = 'TOP ICE COVER   M               '
+        TEXTPR(18) = 'BOTTOM ICE COVERM               '
+        TEXTPR(19) = 'TOTAL ICE THICK.M               '
+        TEXTPR(20) = 'CHARACTERISTICS                 '
 !
       ENDIF
 !
@@ -166,37 +165,37 @@
       MNEMO(5)   = 'PHIE    '
 !     THERMAL BUDGET: CONDUCTIVITY HEAT FLUX
       MNEMO(6)   = 'PHIH    '
+!     PRECIPITATION HEAT FLUX
+      MNEMO(7)   = 'PHIP    '
 !     FEEZE-UP AND ICE GROWTH:
-      MNEMO(7)   = 'COV_TH0 '
+      MNEMO(8)   = 'COV_TH0 '
 !     FEEZE-UP AND ICE GROWTH:
-      MNEMO(8)   = 'COV_TH1 '
+      MNEMO(9)   = 'COV_TH1 '
 !     FEEZE-UP AND ICE GROWTH:
-      MNEMO(9)   = 'COV_BT1 '
+      MNEMO(10)   = 'COV_BT1 '
 !     FEEZE-UP AND ICE GROWTH:
-      MNEMO(10)  = 'COV_VBB '
+      MNEMO(11)  = 'COV_VBB '
 !     ICE CONCENTRATION AS COMPUTED FROM SURFACE ICE PARTICLES
-      MNEMO(11)  = 'COV_FC  '
+      MNEMO(12)  = 'COV_FC  '
 !     FEEZE-UP AND ICE GROWTH: SOLID ICE COVER THICKNESS
-      MNEMO(12)  = 'COV_THS '
+      MNEMO(13)  = 'COV_THS '
 !     FEEZE-UP AND ICE GROWTH: FRAZIL ICE COVER THICKNESS
-      MNEMO(13)  = 'COV_THF '
+      MNEMO(14)  = 'COV_THF '
 !     ICE COVER: UNDER ICE THICKNESS
-      MNEMO(14)  = 'COV_THUN'
+      MNEMO(15)  = 'COV_THUN'
 !     EQUIVALENT SURFACE ELEVATION
-      MNEMO(15)  = 'COV_EQ  '
+      MNEMO(16)  = 'COV_EQ  '
 !     TOP OF THE ICE COVER
-      MNEMO(16)  = 'COV_ET  '
+      MNEMO(17)  = 'COV_ET  '
 !     BOTTOM OF THE ICE COVER (ALSO THE FREE SURFACE))
-      MNEMO(17)  = 'COV_EB  '
+      MNEMO(18)  = 'COV_EB  '
 !     TOTAL ICE THICKNESS
-      MNEMO(18)  = 'COV_THT '
+      MNEMO(19)  = 'COV_THT '
 !     ICE CHARACTERISATION
 !       (PRIMARY NUMBERS FOR COMBINED CHARACTERISATIONS)
 !       1 - OPEN WATER
 !       2 - STATIC BODER ICE
-      MNEMO(19)  = 'ICETYPE '
-!
-      MNEMO(20)   = 'PHIP    '
+      MNEMO(20)  = 'ICETYPE '
 !
 !     THE LAST RANK
 !
