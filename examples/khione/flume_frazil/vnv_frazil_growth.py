@@ -25,50 +25,28 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # initial steady state
-        self.add_study('vnv_1',
-                       'telemac2d',
-                       't2d_frazil_growth_ini.cas')
+        self.add_study('vnv_1', 'telemac2d', 't2d_frazil_ini.cas')
 
         # implicit thermal growth
-        self.add_study('vnv_2',
-                       'telemac2d',
-                       't2d_frazil_growth.cas')
-
-        # implicit thermal growth (parallel)
+        self.add_study('vnv_2', 'telemac2d', 't2d_frazil_growth.cas')
         cas = TelemacCas('t2d_frazil_growth.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_3',
-                       'telemac2d',
-                       't2d_frazil_growth_par.cas',
-                       cas=cas)
+        self.add_study('vnv_3', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         del cas
 
         # explicit thermal growth
-        self.add_study('vnv_4',
-                       'telemac2d',
-                       't2d_frazil_growth_explicit.cas')
-
-        # explicit thermal growth (parallel)
-        cas = TelemacCas('t2d_frazil_growth_explicit.cas', get_dico('telemac2d'))
+        cas = TelemacCas('t2d_frazil_growth.cas', get_dico('telemac2d'))
+        cas.set('KHIONE STEERING FILE', 'ice_frazil_growth_explicit.cas')
+        self.add_study('vnv_4', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_5',
-                       'telemac2d',
-                       't2d_frazil_growth_explicit_par.cas',
-                       cas=cas)
+        self.add_study('vnv_5', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         del cas
 
         # implicit thermal growth with salinity
-        self.add_study('vnv_6',
-                       'telemac2d',
-                       't2d_frazil_growth_sal.cas')
-
-        # implicit thermal growth with salinity (parallel)
         cas = TelemacCas('t2d_frazil_growth_sal.cas', get_dico('telemac2d'))
+        self.add_study('vnv_6', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_7',
-                       'telemac2d',
-                       't2d_frazil_growth_sal_par.cas',
-                       cas=cas)
+        self.add_study('vnv_7', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         del cas
 
 

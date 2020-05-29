@@ -24,16 +24,12 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
         # implicit thermal growth
-        self.add_study('vnv_1',
-                       'telemac2d',
-                       't2d_frazil_meltdown.cas')
+        self.add_study('vnv_1', 'telemac2d', 't2d_frazil_meltdown.cas')
 
         # implicit thermal growth (parallel)
         cas = TelemacCas('t2d_frazil_meltdown.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_2',
-                       'telemac2d',
-                       't2d_frazil_meltdown_par.cas',
+        self.add_study('vnv_2', 'telemac2d', 't2d_frazil_meltdown_par.cas',
                        cas=cas)
         del cas
 
