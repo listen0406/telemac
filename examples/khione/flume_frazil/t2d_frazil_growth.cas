@@ -95,8 +95,9 @@
 /  THERMIC PROCESS
 /----------------------------------------------------------------------
 /
- COUPLING WITH          = 'KHIONE'
- KHIONE STEERING FILE   = 'ice_frazil_growth.cas'
+ COUPLING WITH                = 'KHIONE'
+ KHIONE STEERING FILE         = 'ice_frazil_growth.cas'
+ ASCII ATMOSPHERIC DATA FILE  = 't2d_frazil_growth_meteo.lqd'
 /
 /----------------------------------------------------------------------
 /

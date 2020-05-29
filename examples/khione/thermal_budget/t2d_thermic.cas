@@ -50,8 +50,6 @@
 /  PHYSICAL PARAMETERS
 /----------------------------------------------------------------------
 /
- ASCII ATMOSPHERIC DATA FILE  = 't2d_meteo_stlaurent.lqd'
-/
  LAW OF BOTTOM FRICTION           = 0
  LATITUDE OF ORIGIN POINT         = 44.73
 /
@@ -74,8 +72,9 @@
 /  THERMIC PROCESS
 /----------------------------------------------------------------------
 /
- COUPLING WITH          = 'KHIONE'
- KHIONE STEERING FILE   = 'ice_thermic.cas'
+ COUPLING WITH                = 'KHIONE'
+ KHIONE STEERING FILE         = 'ice_thermic.cas'
+ ASCII ATMOSPHERIC DATA FILE  = 't2d_meteo_stlaurent.lqd'
 /
 /----------------------------------------------------------------------
 /

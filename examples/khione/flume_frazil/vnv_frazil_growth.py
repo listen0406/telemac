@@ -140,6 +140,28 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # FIRST OBSERVATION:
         #
+        vnv_plot2d(\
+            'WATER DEPTH',
+            res_vnv_2,
+            record=-1,
+            filled_contours=True,
+            fig_size=(14, 2.5),
+            fig_name='img/H-2d_scalarmap',
+            x_label='$x$ $(m)$',
+            y_label='$y$ $(m)$',
+            cbar_label='$H$ $(m)$')
+
+        vnv_plot2d(\
+            'VELOCITY U',
+            res_vnv_2,
+            record=-1,
+            filled_contours=True,
+            fig_size=(14, 2.5),
+            fig_name='img/U-2d_scalarmap',
+            x_label='$x$ $(m)$',
+            y_label='$y$ $(m)$',
+            cbar_label='$U$ $(m/s)$')
+
         # Plotting frazil map
         vnv_plot2d(\
             'FRAZIL',
@@ -162,7 +184,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/T-2d_scalarmap',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
-            cbar_label=r'$T$ $(^\circ C)$')
+            cbar_label='$T$ $(^\circ C)$')
 
         #----------------------------------------------------------------------
         # Plotting difference between scal and parallel run
