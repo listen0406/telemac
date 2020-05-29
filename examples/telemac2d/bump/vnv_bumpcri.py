@@ -144,7 +144,8 @@ class VnvStudy(AbstractVnvStudy):
         # KIN2 run
         cas = TelemacCas('t2d_bump_FV.cas', get_dico('telemac2d'))
         self.set_bumpcri_values(cas)
-        cas.set('FINITE VOLUME SCHEME', 2)
+        cas.set('FINITE VOLUME SCHEME', 1)
+        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
         self.add_study('kin2_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
         # KIN2 parallel mode
         cas.set('PARALLEL PROCESSORS', 4)

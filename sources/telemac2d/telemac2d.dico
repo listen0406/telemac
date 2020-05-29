@@ -3555,20 +3555,18 @@ DEFAUT1 = 1
 MNEMO = 'OPTVF'
 CHOIX =
 '0="schema de Roe"';
-'1="schema cinetique ordre 1"';
-'2="schema cinetique ordre 2"';
-'3="schema Zokagoa ordre 1"';
-'4="schema Tchamen ordre 1"';
-'5="schema HLLC ordre 1"';
-'6="schema WAF ordre 2"'
+'1="schema cinetique"';
+'3="schema Zokagoa"';
+'4="schema Tchamen"';
+'5="schema HLLC"';
+'6="schema WAF"'
 CHOIX1 =
 '0="Roe scheme"';
-'1="kinetic order 1"';
-'2="kinetic order 2"';
-'3="Zokagoa scheme order 1"';
-'4="Tchamen scheme order 1"';
-'5="HLLC scheme order 1"';
-'6="WAF scheme order 2"'
+'1="kinetic"';
+'3="Zokagoa scheme"';
+'4="Tchamen scheme"';
+'5="HLLC scheme"';
+'6="WAF scheme"'
 RUBRIQUE =
 'HYDRO';'PARAMETRES NUMERIQUES HYDRO';''
 RUBRIQUE1 =
@@ -3578,23 +3576,189 @@ AIDE =
 'Choix possibles :
 \begin{itemize}
 \item 0 : schema de Roe ;
-\item 1 : cinetique ordre 1 ;
-\item 2 : cinetique ordre 2 ;
+\item 1 : cinetique ;
 \item 3 : schema de Zokagoa ;
 \item 4 : schema de Tchamen ;
-\item 5 : HLLC ordre 1 ;
-\item 6 : WAF ordre 2.
+\item 5 : HLLC ;
+\item 6 : WAF.
 \end{itemize}'
 AIDE1 =
 'Possible choices:
 \begin{itemize}
 \item 0: Roe scheme,
-\item 1: kinetic order 1,
-\item 2: kinetic order 2,
+\item 1: kinetic,
 \item 3: Zokagoa scheme,
 \item 4: Tchamen scheme,
-\item 5: HLLC order 1,
-\item 6: WAF order 2.
+\item 5: HLLC,
+\item 6: WAF.
+\end{itemize}'
+/
+NOM = 'ORDRE EN ESPACE DU SCHEMA VOLUME FINIS'
+NOM1 = 'FINITE VOLUME SCHEME SPACE ORDER'
+TYPE = INTEGER
+INDEX = 114
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'SORDER'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : ordre 1 en espace ;
+\item 2 : ordre 2 en espace.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1: first order in space,
+\item 2: second order in space.
+\end{itemize}'
+/
+NOM = 'ORDRE EN TEMPS DU SCHEMA VOLUME FINIS'
+NOM1 = 'FINITE VOLUME SCHEME TIME ORDER'
+TYPE = INTEGER
+INDEX = 115
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'TORDER'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : ordre 1 en temps ;
+\item 2 : ordre 2 en temps.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1: first order in time,
+\item 2: second order in time.
+\end{itemize}'
+/
+NOM = 'LIMITEUR DE FLUX POUR H+Z'
+NOM1 = 'FLUX LIMITOR FOR H+Z'
+TYPE = INTEGER
+INDEX = 116
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'ILIMHZ'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}'
+/
+NOM = 'LIMITEUR DE FLUX POUR U ET V'
+NOM1 = 'FLUX LIMITOR FOR U AND V'
+TYPE = INTEGER
+INDEX = 117
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'ILIMUV'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}'
+/
+NOM = 'LIMITEUR DE FLUX POUR LES TRACEURS'
+NOM1 = 'FLUX LIMITOR FOR TRACERS'
+TYPE = INTEGER
+INDEX = 118
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'ILIMT'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}'
+/
+NOM = 'TYPE DE CONDITION A LA LIMITE POUR LE SCHEMA CINETIQUE'
+NOM1 = 'TYPE OF BOUNDARY CONDITION FOR KINETIC SCHEME'
+TYPE = INTEGER
+INDEX = 119
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'BNDCIN'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : Imposition faible ;
+\item 2 : Imposition forte.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1: Weak imposition,
+\item 2: Strong imposition.
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
@@ -5651,8 +5815,8 @@ NOM1 = 'NEWMARK TIME INTEGRATION COEFFICIENT'
 TYPE = REAL
 INDEX = 60
 TAILLE = 1
-DEFAUT = 1.
-DEFAUT1 = 1.
+DEFAUT = 0.5
+DEFAUT1 = 0.5
 MNEMO = 'GAMMA'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'AVANCEE';''
@@ -5692,6 +5856,24 @@ AIDE =
 AIDE1 =
 'Not yet implemented'
 /
+NOM = 'OPTION DE PROPAGATION'
+NOM1 = 'PROPAGATION OPTION'
+TYPE = INTEGER
+INDEX = 12
+TAILLE = 1
+DEFAUT = 3
+DEFAUT1 = 3
+MNEMO = 'OPTPRO'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 1
+AIDE =
+'Non active pour l''instant.'
+AIDE1 =
+'Not yet implemented.'
+/
 NOM = 'OPTION DE LA RECONSTRUCTION HYDROSTATIQUE'
 NOM1 = 'OPTION OF THE HYDROSTATIC RECONSTRUCTION'
 TYPE = INTEGER
@@ -5708,19 +5890,19 @@ NIVEAU = 1
 AIDE =
 'Donne l option de la reconstruction hydrostatique
 (option utile uniquement pour les Volumes Finis,
-pour les schemas HLLC et WAF) :
+pour les schemas cinetique, HLLC et WAF) :
 \begin{itemize}
-\item 1 : option d Audusse ;
-\item 2 : option de Noelle et al.
+\item 1 : option d Audusse et al. ;
+\item 2 : option de Chen et Noelle.
 \end{itemize}'
 AIDE1 =
 'Gives the option for hydrostatic reconstruction
-(only used for Finite Volumes, for HLLC and WAF schemes):
+(only used for Finite Volumes with kinetic, HLLC and WAF schemes):
 \begin{itemize}
-\item 1: Audusse option,
-\item 2: Noelle et al. option.
+\item 1: Audusse et al. option ;
+\item 2: Chen and Noelle option.
 \end{itemize}'
-/
+
 NOM = 'ETUDE DE CONVERGENCE'
 NOM1 = 'CONVERGENCE STUDY'
 TYPE = LOGICAL

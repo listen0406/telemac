@@ -97,6 +97,7 @@
 !       UNIFORM SEDIMENT ALONG THE VERTICAL
         CALL CPSTVC(TOBCW_MEAN,CSRATIO)
         CALL OS('X=C     ', X=CSRATIO, C=1.D0)
+
 !
 !       **********************************************************
 !       IB - FORMULATION FOR NON-COHESIVE SEDIMENTS (WITH BEDLOAD)

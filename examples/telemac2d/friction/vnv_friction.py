@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac2d']
+        self.tags = ['telemac2d', 'fv']
 
     def _pre(self):
         """
@@ -49,12 +49,12 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
-                            'vnv_1:T2DRES',
+                            'f2d_friction.slf',
                             eps=[1e-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
-                            'vnv_2:T2DRES',
+                            'f2d_friction.slf',
                             eps=[1e-1])
 
         # Comparison between sequential and parallel run.
