@@ -155,9 +155,6 @@
 ! 20  THERMAL BUDGET: PRECIPITATION HEAT FLUX
       CALL ADDBLO(VARSOR,PHIP)
 !
-! 23  THERMAL BUDGET: PRECIPITATION HEAT FLUX
-      CALL ADDBLO(VARSOR,PHIP)
-!
 !-----------------------------------------------------------------------
 !
 !     DIFFERENTIATED VARIABLES
