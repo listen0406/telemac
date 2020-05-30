@@ -79,6 +79,8 @@
    Fsed_poc = -9999
    Fsed_doc = -9999
    Fsed_dic = -9999
+   Fsed_ch4 = -9999
+   Fsed_feii = -9999
 /
 &aed2_sed_const2d
    n_zones = 3
@@ -94,7 +96,11 @@
    Fsed_poc = -1e10,-1e10,-1e10
    Fsed_doc = -1e10,-1e10,-1e10
    Fsed_dic = -1e10,-1e10,-1e10
+   Fsed_ch4 = -1e10,-1e10,-1e10
+   Fsed_feii = -1e10,-1e10,-1e10
 /
+
+!ABR: added the last two variables. The model crashes with a segfault if you do not do that. 
 
 !-------------------------------------------------------------------------------
 ! aed2_oxygen - AED2 oxygen model
