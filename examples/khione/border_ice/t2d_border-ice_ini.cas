@@ -93,3 +93,5 @@
 /
 /----------------------------------------------------------------------
 /
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 1
