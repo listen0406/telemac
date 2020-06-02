@@ -120,8 +120,12 @@ obtained from the momentum equation.
 This technique decreases calculation speed but has the disadvantage
 of smoothing the results.
 The choice between these two options is done using the keyword
-\telkey{TREATMENT OF THE LINEAR SYSTEM}
-(default value is 1: original equations. 2: wave equation).
+\telkey{TREATMENT OF THE LINEAR SYSTEM}:
+\begin{itemize}
+\item 1: original equations (= system of coupled equations,
+which was the old default value until release 8.1),
+\item 2: wave equation (new default value since release 8.2).
+\end{itemize}
 It is important to stress that choosing option 2 automatically selects
 a number of other options:
 use of mass lumping on depth and velocities, and use of explicit velocity

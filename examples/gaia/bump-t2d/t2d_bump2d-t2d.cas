@@ -6,26 +6,22 @@
 / [4] de Vriend H.J. (1987), 2DH mathematical modelling of morphological evolutions in shallow water. Coastal Engineering, 11: 1-27.
 / [3] Hudson, J. and Sweby, P. K. (2005), A high-resolution scheme for the equations governing 2D bed-load sediment transport. Int. J. Numer. Meth. Fluids, 47: 1085–1091.
 /
-/DEBUGGER : 0
-/
-/PARALLEL PROCESSORS = 20
-FORTRAN FILE : 'user_fortran'
-BOUNDARY CONDITIONS FILE : geo_bump2d-t2d.cli
-GEOMETRY FILE              : geo_bump2d-t2d.slf
-PREVIOUS COMPUTATION FILE  : t2d_ini_bump2d.slf
-COMPUTATION CONTINUED      : YES
+FORTRAN FILE              : 'user_fortran'
+BOUNDARY CONDITIONS FILE  : geo_bump2d-t2d.cli
+GEOMETRY FILE             : geo_bump2d-t2d.slf
+PREVIOUS COMPUTATION FILE : t2d_ini_bump2d.slf
+COMPUTATION CONTINUED     : YES
 INITIAL TIME SET TO ZERO  : YES
-RESULTS FILE             : r2d_bump2d-t2d.slf
-GAIA STEERING FILE : gai_bump2d-t2d.cas
+RESULTS FILE              : r2d_bump2d-t2d.slf
+GAIA STEERING FILE        : gai_bump2d-t2d.cas
 /----------------------------------------------------------------------/
-/                       GENERAL OPTION
+/                       GENERAL OPTIONS
 /----------------------------------------------------------------------/
 TITLE = 'TELEMAC 2D : EVOLUTION OF AN ISOLATED 2D BUMP'
 COUPLING WITH : 'GAIA'
-TIME STEP = 1
+TIME STEP = 1.
 NUMBER OF TIME STEPS = 360000
 MASS-BALANCE = YES
-INFORMATION ABOUT SOLVER = YES
 GRAPHIC PRINTOUT PERIOD = 36000
 LISTING PRINTOUT PERIOD = 3600
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,B,F,H,L'
@@ -34,13 +30,11 @@ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,B,F,H,L'
 /----------------------------------------------------------------------/
 / gmres
 SOLVER : 7
-/Krilov space dimension
+/Krylov space dimension
 SOLVER OPTION = 3
 SOLVER ACCURACY = 1.E-6
 IMPLICITATION FOR DEPTH = 0.6
 IMPLICITATION FOR VELOCITY = 0.6
-/linear triangle
-DISCRETIZATIONS IN SPACE = 11 ; 11
 MASS-LUMPING ON H = 1.
 TYPE OF ADVECTION = 1;5
 SUPG OPTION         = 1;0
@@ -48,22 +42,24 @@ SUPG OPTION         = 1;0
 FREE SURFACE GRADIENT COMPATIBILITY = 0.9
 /
 /----------------------------------------------------------------------
-/                    EQUATIONS ET PARAMETRES
+/                    EQUATIONS AND PARAMETERS
 /----------------------------------------------------------------------/
-WATER DENSITY = 1000
+WATER DENSITY = 1000.
 /no friction
 LAW OF BOTTOM FRICTION = 0
 /constant viscosity
 TURBULENCE MODEL = 1
 VELOCITY DIFFUSIVITY = 0.D0
-/DIFFUSION OF VELOCITY = NO
 EQUATIONS = 'SAINT-VENANT FE'
 /
 /----------------------------------------------------------------------
-/               CONDITIONS INITIALES ET AUX LIMITES
+/               INITIAL CONDITIONS AND BOUNDARY CONDITIONS
 /----------------------------------------------------------------------/
 INITIAL CONDITIONS = 'CONSTANT ELEVATION'
-INITIAL ELEVATION = 10.0
+INITIAL ELEVATION = 10.
 PRESCRIBED FLOWRATES = 10000.  ; 10000.
 PRESCRIBED ELEVATIONS = 10. ; 0.
 /----------------------------------------------------------------------/
+/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 1

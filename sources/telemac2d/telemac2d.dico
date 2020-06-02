@@ -2535,8 +2535,8 @@ NOM1 = 'COEFFICIENT OF WIND INFLUENCE'
 TYPE = REAL
 INDEX = 6
 TAILLE = 1
-DEFAUT = 0.
-DEFAUT1 = 0.
+DEFAUT = 1.55E-6
+DEFAUT1 = 1.55E-6
 MNEMO = 'FAIR'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
@@ -2557,8 +2557,8 @@ NOM1 = 'COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED'
 TYPE = LOGICAL
 INDEX = 59
 TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
+DEFAUT = OUI
+DEFAUT1 = YES
 MNEMO = 'FAIRACCU'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
@@ -2568,11 +2568,13 @@ NIVEAU = 0
 AIDE =
 'Si OUI, la valeur du coefficient d''entrainement du vent est
 calculee en fonction de la vitesse du vent.
-La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.'
+La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.
+Ancienne valeur par defaut = NON jusqu a la version V8P1.'
 AIDE1 =
 'If YES, the value of the wind driving coefficient is computed
 with respect to the wind velocity.
-The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.'
+The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.
+Old default value = NO until V8P1.'
 /
 NOM = 'VITESSE DU VENT SUIVANT X'
 NOM1 = 'WIND VELOCITY ALONG X'
@@ -3518,14 +3520,14 @@ NOM1 = 'TREATMENT OF THE LINEAR SYSTEM'
 TYPE = INTEGER
 INDEX = 48
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 2
+DEFAUT1 = 2
 MNEMO = 'SOLSYS'
 CHOIX =
-'1="traitement couple"';
+'1="Traitement couple"';
 '2="Equation d onde"'
 CHOIX1 =
-'1="coupled"';
+'1="Coupled"';
 '2="Wave equation"'
 RUBRIQUE =
 'HYDRO';'PARAMETRES NUMERIQUES HYDRO';''
@@ -3536,14 +3538,17 @@ AIDE =
 'Choix possibles :
 \begin{itemize}
 \item 1 : Traitement couple ;
-\item 2 : equation d onde.
-\end{itemize}'
+\item 2 : Equation d onde.
+\end{itemize}
+Ancienne valeur par defaut = 1 (couple) jusqu a la version
+V8P1.'
 AIDE1 =
 'Possible choices:
 \begin{itemize}
 \item 1: Coupled,
-\item 2: wave equation.
-\end{itemize}'
+\item 2: Wave equation.
+\end{itemize}
+Old default value = 1 (coupled) until release V8P1.'
 /
 NOM = 'SCHEMA EN VOLUMES FINIS'
 NOM1 = 'FINITE VOLUME SCHEME'
@@ -8412,11 +8417,11 @@ Calage possible par les mots-cles
 AIDE1 =
 'Option for tidal boundary conditions. For real tides, option 1 is
 recommended. This keyword has been an array with a value given per
-liquid boundary, separated by semicolons, since version 7.1. This
+liquid boundary, separated by semicolons, since release 7.1. This
 enables to have tidal conditions (or not) computed on liquid boundaries
 with prescribed velocities or depths, avoiding a clash when using weirs
 in the domain. 0 codes for conditions other than tidal. BEWARE since
-version 7.1! Old models must be changed if their tidal boundary is not
+release 7.1! Old models must be changed if their tidal boundary is not
 number 1. In that case this keyword must be changed and more values
 given. Possible calibration with the keywords
 \telkey{COEFFICIENT TO CALIBRATE TIDAL RANGE},
@@ -8560,7 +8565,7 @@ Ancien nom en version 6.1 : \telkey{BASE DE DONNEES DE MAREE}.'
 AIDE1 =
 'Tide data base of harmonic constituents
 extracted from the \telkey{TIDAL MODEL FILE}.
-Old name in 6.1 version: \telkey{TIDE DATA BASE}.'
+Old name in release 6.1: \telkey{TIDE DATA BASE}.'
 /
 NOM = 'COEFFICIENT DE CALAGE DU MARNAGE'
 NOM1 = 'COEFFICIENT TO CALIBRATE TIDAL RANGE'
