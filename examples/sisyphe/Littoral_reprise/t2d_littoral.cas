@@ -41,7 +41,6 @@ NUMBER OF TIME STEPS    = 100
 GRAPHIC PRINTOUT PERIOD = 100
 LISTING PRINTOUT PERIOD = 10
 /----------------------------------------------------------------------
-INFORMATION ABOUT SOLVER           = YES
 DIFFUSION OF VELOCITY              = YES
 TURBULENCE MODEL                   = 4
 VELOCITY DIFFUSIVITY               = 1.e-6
@@ -78,11 +77,10 @@ PROPAGATION                   = YES
 IMPLICITATION FOR DEPTH       = 0.6
 IMPLICITATION FOR VELOCITY    = 0.6
 /
-PRECONDITIONING            = 2
-/
 SOLVER                     = 7
 SOLVER OPTION              = 4
 MASS-LUMPING ON H          = 1.
 MASS-LUMPING ON VELOCITY   = 0.9
 /
-MATRIX STORAGE             = 3
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 1

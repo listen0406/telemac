@@ -202,7 +202,7 @@ class VnvStudy(AbstractVnvStudy):
                 'FREE SURFACE',
                 res,
                 legend_labels='free surface',
-                record=-1, 
+                record=-1,
                 poly=[[0., 75.], [10000., 75.]],
                 poly_number=[50],
                 fig_size=(10, 3),
