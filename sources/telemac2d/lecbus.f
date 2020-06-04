@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE LECBUS
-!                    *****************
+!                   *****************
+                    SUBROUTINE LECBUS
+!                   *****************
 !
      &(RELAXB,NBUSE,ENTBUS,SORBUS,LRGBUS,HAUBUS,CLPBUS,
      & ALTBUS,CSBUS,CEBUS,ANGBUS,LBUS,IFIC,MESH,

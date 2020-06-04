@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE MURD3D_POS
-!                    *********************
+!                   *********************
+                    SUBROUTINE MURD3D_POS
+!                   *********************
 !
      &(FC,FN,VOLU,VOLUN,SVOLUN,VOLU2,SVOLU2,RMASS,
      & TRA01,TRA02,TRA03,STRA01,STRA02,STRA03,MESH2,MESH3,

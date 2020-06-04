@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE RELAXMU
-!                    *****************
+!                   *****************
+                    SUBROUTINE RELAXMU
+!                   *****************
      &(ECRHMU,MODHMU,ITERMU)
 !
 !

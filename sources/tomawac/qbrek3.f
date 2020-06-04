@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QBREK3
-!                    *****************
+!                   *****************
+                    SUBROUTINE QBREK3
+!                   *****************
 !
      &( TSTOT , F     , FCAR  , VARIAN, NF    , NPLAN, NPOIN2)
 !

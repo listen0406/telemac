@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE MAXSLOPE_GAIA
-!                    ************************
+!                   ************************
+                    SUBROUTINE MAXSLOPE_GAIA
+!                   ************************
 !
 !***********************************************************************
 ! GAIA
@@ -303,7 +303,7 @@
             EPAI_GLISS = -QG1*UNSV2D%R(IG1)
             IF(EPAI_GLISS.GT.0.D0) THEN
 !           IF EPAI_GLISS > ES THE WHOLE LAYER WILL SLIDE. OTHERWISE ONLY A PERCENTAGE OF THE LAYER
-             POURCENTAGE_EPAI_TRANSFERT=
+              POURCENTAGE_EPAI_TRANSFERT=
      &        MAX(0.D0,MIN(1.D0,EPAI_GLISS/ES(IG1,ILAYER)))
 !
               IF(NMUD.GE.1) THEN

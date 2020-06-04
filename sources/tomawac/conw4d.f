@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CONW4D
-!                    *****************
+!                   *****************
+                    SUBROUTINE CONW4D
+!                   *****************
 !
      &(CX,CY,CT,CF,XK,CG, NPOIN2,NPLAN,JF,NF)
 !
@@ -85,7 +85,7 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,SR,GRADEG,GRAVIT, 
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,SR,GRADEG,GRAVIT,
      &PROINF, SPHE, COSF,TGF,DEPTH,DZHDT,DZY,DZX,FREQ,COSTET,SINTET,
      &               UC,     VC,    DUX,  DUY,   DVX, DVY, TRA01
 !
@@ -248,13 +248,13 @@
 !
           DO IP=1,NPLAN
             DO IPOIN=1,NPOIN2
-             SRCF=SR/COSF(IPOIN)
-             TFSR=TGF(IPOIN)*SR
-             DDDN=-SINTET(IP)*DZY(IPOIN)*SR+COSTET(IP)*DZX(IPOIN)*SRCF
-             CY(IPOIN,IP,JF)=(CG(IPOIN,JF)*COSTET(IP))*SR*GRADEG
-             CX(IPOIN,IP,JF)=(CG(IPOIN,JF)*SINTET(IP))*SRCF*GRADEG
-             CT(IPOIN,IP,JF)=CG(IPOIN,JF)*SINTET(IP)*TFSR
-     &                                  -TRA01(IPOIN)*DDDN*GRADEG
+              SRCF=SR/COSF(IPOIN)
+              TFSR=TGF(IPOIN)*SR
+              DDDN=-SINTET(IP)*DZY(IPOIN)*SR+COSTET(IP)*DZX(IPOIN)*SRCF
+              CY(IPOIN,IP,JF)=(CG(IPOIN,JF)*COSTET(IP))*SR*GRADEG
+              CX(IPOIN,IP,JF)=(CG(IPOIN,JF)*SINTET(IP))*SRCF*GRADEG
+              CT(IPOIN,IP,JF)=CG(IPOIN,JF)*SINTET(IP)*TFSR
+     &                                   -TRA01(IPOIN)*DDDN*GRADEG
             ENDDO
           ENDDO
 !

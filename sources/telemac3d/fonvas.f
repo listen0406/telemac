@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FONVAS
-!                    *****************
+!                   *****************
+                    SUBROUTINE FONVAS
+!                   *****************
 !
      &(S3D_EPAI, S3D_CONC, S3D_HDEP,
      & S3D_FLUDP, S3D_FLUDPT, S3D_FLUER, ZF    , TA     ,

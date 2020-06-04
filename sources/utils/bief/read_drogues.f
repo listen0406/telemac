@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE READ_DROGUES
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE READ_DROGUES
+!                   ***********************
 !
      &( NP,NP_MAX, XP,YP,ZP,TAGP,CLSP,ELTP,SHPP,
      &  NPOIN2,NPOIN3,NELEM,NELMAX,IKLE,X,Y, T2DPLO )

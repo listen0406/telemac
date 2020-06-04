@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE P_READ
-!                    *****************
+!                   *****************
+                    SUBROUTINE P_READ
+!                   *****************
 !
      &(BUFFER,N,BYTES,SOURCE,DATATYPE)
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ERRPVM
-!                    *****************
+!                   *****************
+                    SUBROUTINE ERRPVM
+!                   *****************
 !
      &(ERROR_NUMBER)
 !

@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE BILANT1
-!                    ******************
+!                   ******************
+                    SUBROUTINE BILANT1
+!                   ******************
 !
      &(H,UCONV,VCONV,HPROP,WORK2,WORK3,WORK4,WORK5,LT,NIT,INFO,
      & MASKTR,T,TN,TETAT,MASSOU,MSK,MASKEL,MESH,FLUSOR,FLUENT,EQUA,

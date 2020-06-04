@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE PROPA
-!                    ****************
+!                   ****************
+                    SUBROUTINE PROPA
+!                   ****************
 !
      &(F,     B,  ELT,    ETA,   FRE,   NPOIN3, NPOIN2,
      & NPLAN, NF, COURAN, TRA01)

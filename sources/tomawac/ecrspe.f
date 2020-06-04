@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ECRSPE
-!                    *****************
+!                   *****************
+                    SUBROUTINE ECRSPE
+!                   *****************
 !
      &( F     , NPLAN , NF    , NPOIN2, LT ,    AUXIL ,
      &  NOLEO , NLEO  , DEBRES, DATE  , TIME  , KNOLG , MESH)

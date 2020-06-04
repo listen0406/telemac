@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE INTANG
-!                    *****************
+!                   *****************
+                    SUBROUTINE INTANG
+!                   *****************
 !
      &( LAVANT, LAPRES, IPLAN , NPLAN , DELTAD)
 !

@@ -1,18 +1,19 @@
-!                    *****************
-                     SUBROUTINE MOUDISS1
+!                   *****************
+                    SUBROUTINE MOUDISS1
+!                   *****************
      &  (FWX, FWY, NPOIN2, XK, NPLAN, FS,NF)
 !  SURFACE STRESS DUE TO WIND INPUT ENERGY AND WHITECAPPING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| FWX            |<--| SURFACE STRESS DUE TO WIND ALONG X
-!| FWY            |<--| SURFACE STRESS DUE TO WIND ALONG Y 
+!| FWY            |<--| SURFACE STRESS DUE TO WIND ALONG Y
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !                    *****************
- 
+
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, SINTET, COSTET,
      &DEUPI, VARIAN, FMOY, XKMOY, CMOUT1, CMOUT2, GRAVIT, PROINF
 !
@@ -37,7 +38,7 @@
 !     """"""""""""""""""""""""""""""""""""""""""""
         DO JF=1,NF
           SIGMA=DEUPI*FREQ(JF)
-          AUX1=DFREQ(JF)*DTETAR        
+          AUX1=DFREQ(JF)*DTETAR
           DO IP=1,NPOIN2
             AUX = (FREQ(JF)/FMOY(IP))**2
             TAUX1=C1 * VARIAN(IP)**2 * FMOY(IP)**9
@@ -54,7 +55,7 @@
 !       FINITE WATER DEPTH (USES K).
         DO JF=1,NF
           SIGMA=DEUPI*FREQ(JF)
-          AUX1=DFREQ(JF)*DTETAR        
+          AUX1=DFREQ(JF)*DTETAR
           DO IP=1,NPOIN2
             AUX = XK(IP,JF) / XKMOY(IP)
             TAUX1 = C2 * VARIAN(IP)**2 * FMOY(IP) * XKMOY(IP)**4
@@ -70,4 +71,3 @@
       ENDIF
       RETURN
       END
-      

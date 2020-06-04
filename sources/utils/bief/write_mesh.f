@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE WRITE_MESH
-!                    *********************
+!                   *********************
+                    SUBROUTINE WRITE_MESH
+!                   *********************
 !
      &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME,T1,T2,
      & PARALL,NPTIR,NGEO,GEOFORMAT,LATLONG)

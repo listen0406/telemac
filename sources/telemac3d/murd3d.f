@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MURD3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE MURD3D
+!                   *****************
 !
      &(SFC,FC,FN,VOLU,VOLUN,VOLU2,SVOLU2,B,DB,XB,DIM1XB,
      & TRA01,TRA02,TRA03,STRA01,STRA02,STRA03,IKLE3,MESH2D,MESH3D,

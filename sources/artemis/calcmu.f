@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CALCMU
-!                    *****************
+!                   *****************
+                    SUBROUTINE CALCMU
+!                   *****************
      &(ITERMU)
 !
 !
@@ -136,7 +136,7 @@
 !             T3 COMPUTED AT ITERMU = 0
 !             IS TEMPORARILY STORED IN QB
 !
-                     QB%R(I) = T3%R(I)
+              QB%R(I) = T3%R(I)
             ELSE
               IF (QB%R(I).EQ.1.D0) THEN
                 IF (Q3.LT.0.1D0) THEN

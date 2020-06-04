@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MXPTEL
-!                    *****************
+!                   *****************
+                    SUBROUTINE MXPTEL
+!                   *****************
 !
      &(MXPTVS,MXELVS,IKLES,IELM,NPOIN,NELEM,NDP,IPOBO,LISTIN)
 !

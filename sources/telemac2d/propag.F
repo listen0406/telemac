@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PROPAG
-!                    *****************
+!                   *****************
+                    SUBROUTINE PROPAG
+!                   *****************
 !
      &(U,V,H,UCONV,VCONV,CONVV,H0,PATMOS,ATMOS,
      & HPROP,UN,VN,HN,UTILD,VTILD,HTILD,DH,DU,DV,DHN,VISC,VISC_S,FU,FV,
@@ -1589,10 +1589,10 @@
             CALL OM('M=0     ', M=A23, MESH=MESH)
             CALL OM('M=0     ', M=A32, MESH=MESH)
             IF (AM2%TYPEXT.EQ.'S') THEN
-             CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
+              CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
             ENDIF
             IF (AM3%TYPEXT.EQ.'S') THEN
-             CALL OM('M=X(M)  ', M=AM3, MESH=MESH)
+              CALL OM('M=X(M)  ', M=AM3, MESH=MESH)
             ENDIF
           ENDIF
         ENDIF

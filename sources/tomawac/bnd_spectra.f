@@ -1,6 +1,6 @@
-!                    ******************
-                     MODULE BND_SPECTRA
-!                    ******************
+!                   ******************
+                    MODULE BND_SPECTRA
+!                   ******************
 !
 !
 !***********************************************************************
@@ -70,9 +70,9 @@
       CONTAINS
 !***********************************************************************
 
-!                    *****************************
-                     SUBROUTINE IMPOSE_BND_SPECTRA
-!                    *****************************
+!                   *****************************
+                    SUBROUTINE IMPOSE_BND_SPECTRA
+!                   *****************************
 !
      &     (IMP_FILE,LT,AT,FBOR,NPTFR,NPLAN,NF)
 !
@@ -303,10 +303,10 @@
         NPTFR_LOC  = 0
         ALLOCATE(IND_PTFR(NPTFR))
         DO IPTFR=1,NPTFR
-           IF(LIFBOR(IPTFR).EQ.KENT)THEN
-              NPTFR_LOC = NPTFR_LOC+1
-              IND_PTFR(NPTFR_LOC) = IPTFR
-           ENDIF
+          IF(LIFBOR(IPTFR).EQ.KENT)THEN
+            NPTFR_LOC = NPTFR_LOC+1
+            IND_PTFR(NPTFR_LOC) = IPTFR
+          ENDIF
         ENDDO
 
 
@@ -320,21 +320,21 @@
         ALLOCATE(BC_ALL2(BC_NPOIN,NPTFR_LOC))
 
 ! 8/ READ FIRST TIME
-          DO IPTFR=1,NPTFR_LOC
-            ITMP = IND_PTFR(IPTFR)
-            ! READ DATA BEFORE
-            CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
-     &         RECORD1,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,BC_NPOIN,IERR)
-            DO IPOIN = 1,BC_NPOIN
-              BC_ALL1(IPOIN,IPTFR)= BC_VAL(IPOIN)
-            ENDDO
-             ! READ DATA AFTER
-            CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
-     &         RECORD2,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,BC_NPOIN,IERR)
-            DO IPOIN = 1,BC_NPOIN
-              BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
-            ENDDO
+        DO IPTFR=1,NPTFR_LOC
+          ITMP = IND_PTFR(IPTFR)
+          ! READ DATA BEFORE
+          CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
+     &       RECORD1,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,BC_NPOIN,IERR)
+          DO IPOIN = 1,BC_NPOIN
+            BC_ALL1(IPOIN,IPTFR)= BC_VAL(IPOIN)
           ENDDO
+          ! READ DATA AFTER
+          CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
+     &       RECORD2,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,BC_NPOIN,IERR)
+          DO IPOIN = 1,BC_NPOIN
+            BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
+          ENDDO
+        ENDDO
 
 
 !-----------------------------------------------------------------------
@@ -390,20 +390,20 @@
               ENDDO
             ENDDO
         ELSE
-           ! COPY DATA
-           RECORD1 = RECORD2
-           DO IPOIN = 1,BC_NPOIN
-             BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
-           ENDDO
+          ! COPY DATA
+          RECORD1 = RECORD2
+          DO IPOIN = 1,BC_NPOIN
+            BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
+          ENDDO
         ENDIF
         ! UPDATE NEW TIME
         DO IPTFR=1,NPTFR_LOC
-            ITMP = IND_PTFR(IPTFR)
-            CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
-     &         RECORD2,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,BC_NPOIN,IERR)
-            DO IPOIN = 1,BC_NPOIN
-              BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
-            ENDDO
+          ITMP = IND_PTFR(IPTFR)
+          CALL GET_DATA_VALUE(IMP_FILE%FMT,IMP_FILE%LU,
+     &       RECORD2,BC_VARLIST(BC_CORR(ITMP)),BC_VAL,BC_NPOIN,IERR)
+          DO IPOIN = 1,BC_NPOIN
+            BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
+          ENDDO
         ENDDO
       ENDIF
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PRENL1
-!                    *****************
+!                   *****************
+                    SUBROUTINE PRENL1
+!                   *****************
 !
      &( IANGNL, COEFNL, NPLAN , NF    , RAISF , XLAMD )
 !

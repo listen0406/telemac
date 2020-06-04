@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE GAIA_STEP
-!                    ********************
+!                   ********************
+                    SUBROUTINE GAIA_STEP
+!                   ********************
 !
      &(LOOPCOUNT,GRAFCOUNT,LISTCOUNT,TELNIT,
      & U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,DELTAR,

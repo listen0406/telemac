@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE KMOYEN
-!                    *****************
+!                   *****************
+                    SUBROUTINE KMOYEN
+!                   *****************
 !
      &(XKMOY, XK, F, NF, NPLAN, NPOIN2, AUX1, AUX2, AUX3)
 !

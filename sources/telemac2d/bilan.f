@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE BILAN
-!                    ****************
+!                   ****************
+                    SUBROUTINE BILAN
+!                   ****************
 !
      &(MESH,H,WORK,AT,DT,LT,NIT,INFO,MASSES,MSK,MASKEL,EQUA,POROSS,
      & OPTBAN,NPTFR,FLBOR,FLUX_BOUNDARIES,NUMLIQ,NFRLIQ,GAMMA)

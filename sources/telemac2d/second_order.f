@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE SECOND_ORDER
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE SECOND_ORDER
+!                   ***********************
 !
      &(DSZ0,BETA,T1,T2,T3,T4,T5,LOGFR,UA,DJX,DJY,DX,DY,CE,DT,CORR_I,
      & CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,
@@ -438,8 +438,8 @@
             PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOIN(1,NSG)+
      &                  (Y(NUBO2)-Y(NUBO1))*VNOIN(2,NSG))
             IF(PROD_SCAL.LT.0.D0)THEN
-             NUBO1 = NUBO(2,NSG)
-             NUBO2 = NUBO(1,NSG)
+              NUBO1 = NUBO(2,NSG)
+              NUBO2 = NUBO(1,NSG)
             ENDIF
 !
             ZF1  = ZF%R(NUBO1)

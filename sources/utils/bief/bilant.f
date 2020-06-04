@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE BILANT
-!                    *****************
+!                   *****************
+                    SUBROUTINE BILANT
+!                   *****************
 !
      &(H,WORK2,WORK3,DT,LT,NIT,INFO,
      & T,AGGLOT,MASSOU,MASTR0,MASTR2,MASTEN,

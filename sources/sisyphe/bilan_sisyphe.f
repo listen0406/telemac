@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE BILAN_SISYPHE
-!                    ************************
+!                   ************************
+                    SUBROUTINE BILAN_SISYPHE
+!                   ************************
 !
      &(E,ESOMT,T1,VCUMU,DT,NPTFR,
      & INFO,ZFCL_C,ZFCL_S,ZFCL_MS,

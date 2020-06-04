@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE FLUXPR_TELEMAC2D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE FLUXPR_TELEMAC2D
+!                   ***************************
 !
      &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,CUMFLO)
 !

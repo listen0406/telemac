@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE POINT_TOMAWAC
-!                    ************************
+!                   ************************
+                    SUBROUTINE POINT_TOMAWAC
+!                   ************************
 !
 !
 !***********************************************************************
@@ -678,7 +678,7 @@
       LIFBOR  => SLIFBR%I
       IBOR    => SIBOR%I
       BOUNDARY_COLOUR => SBOUNDARY_COLOUR%I
-      
+
 !
 ! FOOT OF THE CHARACTERISTICS
 !
@@ -893,7 +893,7 @@
 
 !
 !-----------------------------------------------------------------------
-      ELSEIF (.NOT.INCLUS(COUPLING,'TOMAWAC') ) THEN 
+      ELSEIF (.NOT.INCLUS(COUPLING,'TOMAWAC') ) THEN
       ! Dummy association for stand alone tomawac
         CPL_WAC_DATA%U_TEL => SZF
         CPL_WAC_DATA%V_TEL => SZF

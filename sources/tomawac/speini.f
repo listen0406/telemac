@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE SPEINI
-!                    *****************
+!                   *****************
+                    SUBROUTINE SPEINI
+!                   *****************
 !
      &( F     , SPEC  , FRA   , UV    , VV    , FREMAX, FETCH , SIGMAA,
      &  SIGMAB, GAMMA , FPIC  , HM0   , ALPHIL, TETA1 , SPRED1, TETA2 ,
@@ -135,7 +135,7 @@
 !     ===========================================================
 !
       IF(INISPE.EQ.0) THEN
-! 
+!
         CALL OV('X=C     ', X=F, C=0.D0, DIM1=NPOIN4)
 !
 !     ==/ INISPE = 1 /===========================================
@@ -188,7 +188,7 @@
                 ENDDO
               ENDDO
             ELSEIF(FRABI.EQ.4) THEN
-! DIRECTION DEPENDS ON FREQUENCY              
+! DIRECTION DEPENDS ON FREQUENCY
               DO JF=1,NF
                 IF(FREQ(JF).LT.FPIC) THEN
                   COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
@@ -276,7 +276,7 @@
               ENDDO
             ENDDO
           ELSEIF(FRABI.EQ.4) THEN
-! DIRECTION DEPENDS ON FREQUENCY              
+! DIRECTION DEPENDS ON FREQUENCY
             DO JF=1,NF
               IF(FREQ(JF).LT.FPIC) THEN
                 COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
@@ -345,7 +345,7 @@
                 ENDDO
               ENDDO
             ELSEIF(FRABI.EQ.4) THEN
-! DIRECTION DEPENDS ON FREQUENCY              
+! DIRECTION DEPENDS ON FREQUENCY
               DO JF=1,NF
                 IF(FREQ(JF).LT.FPIC) THEN
                   COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
@@ -419,7 +419,7 @@
               ENDDO
             ENDDO
           ELSEIF(FRABI.EQ.4) THEN
-! DIRECTION DEPENDS ON FREQUENCY              
+! DIRECTION DEPENDS ON FREQUENCY
             DO JF=1,NF
               IF(FREQ(JF).LT.FPIC) THEN
                 COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
@@ -439,7 +439,7 @@
             WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
             CALL PLANTE(1)
           ENDIF
-!     
+!
         ENDDO ! IP
 !
 !     ==/ INISPE = 5 /===========================================
@@ -484,14 +484,14 @@
 !
 !           COMPUTES THE DIRECTIONAL SPECTRUM
 !
-            IF(FRABI.LE.3) THEN 
+            IF(FRABI.LE.3) THEN
               DO JF=1,NF
                 DO JP=1,NPLAN
                   F(IP,JP,JF)=SPEC(JF)*FRA(JP)
                 ENDDO
               ENDDO
             ELSEIF(FRABI.EQ.4) THEN
-! DIRECTION DEPENDS ON FREQUENCY              
+! DIRECTION DEPENDS ON FREQUENCY
               DO JF=1,NF
                 IF(FREQ(JF).LT.FPIC) THEN
                   COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
@@ -512,11 +512,11 @@
               CALL PLANTE(1)
             ENDIF
           ELSE
-             DO JF=1,NF
-                DO JP=1,NPLAN
-                   F(IP,JP,JF)=0.D0
-                ENDDO
-             ENDDO
+            DO JF=1,NF
+              DO JP=1,NPLAN
+                F(IP,JP,JF)=0.D0
+              ENDDO
+            ENDDO
           ENDIF
 !
         ENDDO ! IP
@@ -561,14 +561,14 @@
 !
 !         COMPUTES THE DIRECTIONAL SPECTRUM
 !
-          IF(FRABI.LE.3) THEN 
+          IF(FRABI.LE.3) THEN
             DO JF=1,NF
               DO JP=1,NPLAN
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
               ENDDO
             ENDDO
           ELSEIF(FRABI.EQ.4) THEN
-! DIRECTION DEPENDS ON FREQUENCY              
+! DIRECTION DEPENDS ON FREQUENCY
             DO JF=1,NF
               IF(FREQ(JF).LT.FPIC) THEN
                 COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
@@ -588,7 +588,7 @@
             WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
             CALL PLANTE(1)
           ENDIF
-!     
+!
         ENDDO ! IP
 !
 !     ==/ INISPE = 7 /===========================================
@@ -638,7 +638,7 @@
               ENDDO
             ENDDO
           ELSEIF(FRABI.EQ.4) THEN
-! DIRECTION DEPENDS ON FREQUENCY              
+! DIRECTION DEPENDS ON FREQUENCY
             DO JF=1,NF
               IF(FREQ(JF).LT.FPIC) THEN
                 COEF1=SMAX*(FREQ(JF)/FPIC)**(5.0D0)
@@ -658,7 +658,7 @@
             WRITE(LU,*)'WRONG VALUE FOR ANGULAR DISTRIBUTION FUNCTION'
             CALL PLANTE(1)
           ENDIF
-!     
+!
         ENDDO ! IP
 !
       ELSE

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QWIND1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QWIND1
+!                   *****************
 !
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
      &  Z0OLD , Z0NEW , NF    , NPLAN , NPOIN2, TOLD  , TNEW  ,
@@ -71,7 +71,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, ROAIR, ROEAU,
      &                    TETA, FREQ, DECAL, XKAPPA,BETAM, CIMPLI
-      
+
 !
       USE INTERFACE_TOMAWAC, EX_QWIND1 => QWIND1
       IMPLICIT NONE
@@ -90,11 +90,11 @@
       DOUBLE PRECISION, INTENT(INOUT):: BETAN(NPOIN2), BETAO(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT):: TSDER(NPOIN2,NPLAN,NF)
-!.....VARIABLES FROM MODULE TOMAWAC 
+!.....VARIABLES FROM MODULE TOMAWAC
 !     """"""""""""""""""""
 !     DECAL           SHIFT GROWING CURVE DUE TO WIND
 !     XKAPPA          VON KARMAN CONSTANT
-!     BETAM           WIND GENERATION COEFFICIENT  
+!     BETAM           WIND GENERATION COEFFICIENT
 !     CIMPLI          IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 !
 !.....LOCAL VARIABLES

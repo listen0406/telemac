@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE LECDON_TELEMAC3D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE LECDON_TELEMAC3D
+!                   ***************************
 !
      &(MOTCAR,FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE,

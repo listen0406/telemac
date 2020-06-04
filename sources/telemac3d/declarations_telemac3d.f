@@ -1,6 +1,6 @@
-!                    *****************************
-                     MODULE DECLARATIONS_TELEMAC3D
-!                    *****************************
+!                   *****************************
+                    MODULE DECLARATIONS_TELEMAC3D
+!                   *****************************
 !
 !
 !***********************************************************************
@@ -651,7 +651,7 @@
 !     HINDERED SETTLING METHOD
       INTEGER S3D_HIND_TYPE
 !
-!     SEDIMENT CLASSES TO CONSIDER FOR SUSPENSION 
+!     SEDIMENT CLASSES TO CONSIDER FOR SUSPENSION
       INTEGER ISUSP
 !
       DOUBLE PRECISION S3D_CGEL, S3D_CINI

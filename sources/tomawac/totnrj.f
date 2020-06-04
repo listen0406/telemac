@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE TOTNRJ
-!                    *****************
+!                   *****************
+                    SUBROUTINE TOTNRJ
+!                   *****************
 !
      &(VARIAN, F, NF, NPLAN, NPOIN2)
 !

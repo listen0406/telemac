@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE TELEMAC2D
-!                    ********************
+!                   ********************
+                    SUBROUTINE TELEMAC2D
+!                   ********************
 !
      &(PASS,ATDEP,NITER,CODE,DTDEP,NEWTIME,DOPRINT,NITERORI,
      & CONVERGENCE_LEVEL)
@@ -1306,11 +1306,11 @@
         AT = AT + DT
         IF (LT.GE.NIT.OR.AT.GT.TMAX.OR.
      &      ((TMAX-AT)/TMAX).LT.1E-15) THEN !LAST TIME STEP
-           ! Set lt as the last timestep
-           NIT = LT
-           ENTET = .TRUE.
-           CALL ENTETE(1,AT,LT)
-           TOTAL_ITER=LT
+          ! Set lt as the last timestep
+          NIT = LT
+          ENTET = .TRUE.
+          CALL ENTETE(1,AT,LT)
+          TOTAL_ITER=LT
         ENDIF
 !
       ELSE

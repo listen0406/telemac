@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE USER_LIMWAC
-!                    **********************
+!                   **********************
+                    SUBROUTINE USER_LIMWAC
+!                   **********************
      &(F     , FBOR  , NPTFR , NPLAN , NF    , NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
 !
@@ -67,7 +67,7 @@
      &     LIMSPE, FPMAXL, FETCHL, SIGMAL, SIGMBL, GAMMAL, FPICL ,
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, GRAVIT, DEPTH , TETA  , FREQ  , X, Y,
-     &     SPEC  , FRA   , FRABL , AT    , LT    , DDC   , UV    , VV, 
+     &     SPEC  , FRA   , FRABL , AT    , LT    , DDC   , UV    , VV,
      &     BOUNDARY_COLOUR,LIFBOR, NBOR, LUFO1, LUBI1, FMTBI1
 
       USE DECLARATIONS_SPECIAL

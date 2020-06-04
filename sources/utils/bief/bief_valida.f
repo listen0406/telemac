@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE BIEF_VALIDA
-!                    **********************
+!                   **********************
+                    SUBROUTINE BIEF_VALIDA
+!                   **********************
 !
      &(VARREF,TEXTREF,UREF,REFFORMAT,VARRES,TEXTRES,URES,RESFORMAT,
      & MAXTAB,NP,IT,MAXIT,ACOMPARER)

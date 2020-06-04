@@ -1,6 +1,6 @@
-!                    **************
-                     SUBROUTINE WAC
-!                    **************
+!                   **************
+                    SUBROUTINE WAC
+!                   **************
 !
      &     (PART, NIT_ORI)
 !
@@ -96,7 +96,7 @@
 !
       INTEGER LT1
       INTEGER DATE(3),TIME(3),IP
-!     
+!
       INTEGER ADC,MDC,JDC,HDC
       LOGICAL IMPRES, DEBRES
       INTEGER TOTAL_ITER
@@ -232,7 +232,7 @@
           IF(DT.LE.CPL_WAC_DATA%DT_TEL*CPL_WAC_DATA%PERCOU_WAC) THEN
             NIT = NINT(CPL_WAC_DATA%DT_TEL*CPL_WAC_DATA%PERCOU_WAC/DT)
           ENDIF
-        
+
 !       RECEIVE DATA FROM TOMAWAC
 !                                                       WAC2
           IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
@@ -287,7 +287,7 @@
 !
           IF (AVANT) THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
-            CALL LIMWAC(F,       FBOR, NPTFR, NPLAN,  NF, NPOIN2, 
+            CALL LIMWAC(F,       FBOR, NPTFR, NPLAN,  NF, NPOIN2,
      &      KENT, PRIVE, NPRIV, WAC_FILES(IMPSPE))
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
           ENDIF
@@ -351,7 +351,7 @@
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREDIF'
               CALL PREDIF( STSDER, STSTOT, IKLE2, IBOR,   ELT,    ETA,
      &        XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2, NPLAN,
-     &        NF, COURAN.OR.PART.EQ.WAC_CPL_RUN, F,   
+     &        NF, COURAN.OR.PART.EQ.WAC_CPL_RUN, F,
      &        RX, RY,     RXX,    RYY,    NEIGB)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREDIF'
             ENDIF
@@ -407,7 +407,7 @@
 
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
           ENDIF
-!     
+!
 !     11.8 AFFECTATION DES CONDITIONS AUX LIMITES.
 !
           IF(.NOT.AVANT) THEN
@@ -435,7 +435,7 @@
                 CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA31,
 !     WORK ARRAY UNTIL CALL ECRSPE BELOW
      &               TRA32, NPOIN2, NPLAN,NF)
-              ENDIF  
+              ENDIF
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
             ENDIF
 !
@@ -462,10 +462,10 @@
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
             IREC = (LT - GRADEB)/GRAPRD
             IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
-              CALL ECRSPE(TSTOT, NPLAN, NF, NPOIN2, IREC,  TSDER, 
+              CALL ECRSPE(TSTOT, NPLAN, NF, NPOIN2, IREC,  TSDER,
      &        NOLEO, NPLEO, DEBRES,DATE,  TIME, MESH%KNOLG%I, MESH)
             ELSE
-              CALL ECRSPE(F,     NPLAN, NF, NPOIN2, IREC,  TSDER, 
+              CALL ECRSPE(F,     NPLAN, NF, NPOIN2, IREC,  TSDER,
      &        NOLEO, NPLEO, DEBRES,DATE,  TIME, MESH%KNOLG%I, MESH)
             ENDIF
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRSPE'
@@ -473,8 +473,8 @@
           ENDIF
           IF(PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.NIT) THEN
             IF(CPL_WAC_DATA%COUPL3D) THEN
-              IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF' 
-              CALL TRANSF(TSTOT, F,    XK,    ITR11, ITR12,ITR13, 
+              IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
+              CALL TRANSF(TSTOT, F,    XK,    ITR11, ITR12,ITR13,
 !     WORK ARRAY UNTIL CALL ECRSPE BELOW TRA32 IS USED IN FRIC3D
      &        TRA31, TRA32, NPOIN2, NPLAN, NF)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
@@ -500,17 +500,17 @@
 
 !     The wave induced pressure J
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WIPJ'
-              CALL WIPJ (CPL_WAC_DATA%WIPW%R, TSTOT, NPOIN2, XK,  
+              CALL WIPJ (CPL_WAC_DATA%WIPW%R, TSTOT, NPOIN2, XK,
      &        CPL_WAC_DATA%WIPDXW%R,CPL_WAC_DATA%WIPDYW%R, NPLAN, NF)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WIPJ'
-!     
+!
 !     WAVE ENHANCED MIXING
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FDISSK'
               CALL FDISSK( CPL_WAC_DATA%FDKW%R, NPOIN2, NPLAN, F,
      &             CPL_WAC_DATA%ZTELW%R,CPL_WAC_DATA%NZW, TRA38, TRA37,
      &             NF)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FDISSK'
-              
+
 !     FRICTION COEFFICIENT - WAVES+CURRENTS
 
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VITFON'
@@ -645,7 +645,7 @@
         ENDIF
 !
 !----------------------------------------------------------------------
-!     
+!
 !     VALIDATION DES RESULTATS SUR LE FICHIER DE REFERENCES
 !
         IF(VALID) THEN
@@ -655,7 +655,7 @@
      &         MAXVAR,NPOIN2,   NIT,    NIT,ALIRE)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_VALIDA'
         ENDIF
-!     
+!
       ENDIF
 !
 !------------------------------------------------------------------

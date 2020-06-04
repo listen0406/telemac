@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ECRETE
-!                    *****************
+!                   *****************
+                    SUBROUTINE ECRETE
+!                   *****************
 !
      &( F     , DEPTH , NPOIN2, NPLAN , NF    , PROMIN)
 !

@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE LECDON_TELEMAC2D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE LECDON_TELEMAC2D
+!                   ***************************
 !
      &(MOTCAR,FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE,
@@ -627,7 +627,7 @@
       ILIMUV = MOTINT( ADRESS(1,117) )
       ILIMT  = MOTINT( ADRESS(1,118) )
       BNDCIN = MOTINT( ADRESS(1,119) )
-! 
+!
 !     MAX NUMBER OF ZONES TO DEFINE FRICTION COEFF.
       NZONMX = MOTINT( ADRESS(1,63) )
 !     COORDINATES OF THE ORIGIN
@@ -2053,11 +2053,11 @@
         IF((MOD(SLVPRO%PRECON, 7).EQ.0).OR.
      &     (MOD(SLVPRO%PRECON,11).EQ.0).OR.
      &     (MOD(SLVPRO%PRECON,13).EQ.0)     ) THEN
-           WRITE(LU,5003)
-5003       FORMAT(1X,'WITH A DIFFERENT DISCRETIZATION OF H AND U',/,1X,
-     &               'NO CROUT-TYPE PRECONDITIONNING',///)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,5003)
+5003      FORMAT(1X,'WITH A DIFFERENT DISCRETIZATION OF H AND U',/,1X,
+     &              'NO CROUT-TYPE PRECONDITIONNING',///)
+          CALL PLANTE(1)
+          STOP
         ENDIF
       ENDIF
 !

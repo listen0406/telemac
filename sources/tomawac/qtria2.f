@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QTRIA2
-!                    *****************
+!                   *****************
+                    SUBROUTINE QTRIA2
+!                   *****************
 !
      &( F     , XK    ,  NF    , NPLAN , NPOIN2, TSTOT )
 !
@@ -43,10 +43,10 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, FREQ  , DFREQ , 
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, FREQ  , DFREQ ,
      &                          DEPTH , TETA  , SINTET, COSTET ,  RAISF,
      &                          QINDI,BDISPB,BDSSPB, KSPB, NBD
-!     
+!
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_QTRIA2 => QTRIA2
       IMPLICIT NONE
@@ -58,15 +58,15 @@
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
-!.....VARIABLES FROM MODULE TOMAWAC 
+!.....VARIABLES FROM MODULE TOMAWAC
 !     """""""""""""""""""""""""""""
 ! QINDI           CONFIGURATION INDEX
 ! NBD             NUMBER OF TRIAD CONFIGURATIONS
 ! BDISPB          LOWER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
 ! BDSSPB          UPPER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
 ! KSPB            COEFFICIENT K OF SPB TRIAD INTERACTION MODEL
-! RAISF           FREQUENTIAL RATIO   
-!     
+! RAISF           FREQUENTIAL RATIO
+!
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  IFF, JFF, IPL, JPL , IPO

@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE SOR3D
-!                    ****************
+!                   ****************
+                    SUBROUTINE SOR3D
+!                   ****************
 !
      &(F,NPLAN,NF,NPOIN2,VENT,COURAN,MAREE,TITRE,TRA01,MESH3D)
 !

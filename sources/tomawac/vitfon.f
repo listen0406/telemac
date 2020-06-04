@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VITFON
-!                    *****************
+!                   *****************
+                    SUBROUTINE VITFON
+!                   *****************
 !
      &(VIFOND, F, XK , NF    , NPOIN2, NPLAN )
 !
@@ -72,12 +72,12 @@
 !     SUMS UP THE DISCRETISED PART OF THE SPECTRUM
 !
         DO JF = 1,NF
-           COEF=2.D0*GRAVIT*DFREQ(JF)*DTETAR
-           DEUKD = MIN(2.D0*DEPTH(IP)*XK(IP,JF),7.D2)
-           BETAA = COEF*XK(IP,JF)/SINH(DEUKD)
-           DO JP = 1,NPLAN
-              VIFOND(IP) = VIFOND(IP) + F(IP,JP,JF)*BETAA
-           ENDDO
+          COEF=2.D0*GRAVIT*DFREQ(JF)*DTETAR
+          DEUKD = MIN(2.D0*DEPTH(IP)*XK(IP,JF),7.D2)
+          BETAA = COEF*XK(IP,JF)/SINH(DEUKD)
+          DO JP = 1,NPLAN
+            VIFOND(IP) = VIFOND(IP) + F(IP,JP,JF)*BETAA
+          ENDDO
         ENDDO
 !
         IF (VIFOND(IP).GE.0) THEN
@@ -85,7 +85,7 @@
         ELSE
           WRITE(*,*) 'VITESSE NEGATIVE'
           CALL PLANTE(0)
-        ENDIF   
+        ENDIF
       ENDDO
 !
 !-----------------------------------------------------------------------

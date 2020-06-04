@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QBREK1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QBREK1
+!                   *****************
 !
      & ( TSTOT , F     , FCAR  , VARIAN, NF    , NPLAN , NPOIN2)
 !
@@ -62,7 +62,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : ALFABJ, GAMBJ1, GAMBJ2, IQBBJ,
-     &                 IHMBJ, DEPTH, BETABR 
+     &                 IHMBJ, DEPTH, BETABR
 
       USE INTERFACE_TOMAWAC, EX_QBREK1 => QBREK1
       IMPLICIT NONE
@@ -120,7 +120,7 @@
             TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETABR(IP)*F(IP,JP,IFF)
           ENDDO ! JP
         ENDDO ! IFF
-      ENDDO!IP 
-!     
+      ENDDO!IP
+!
       RETURN
       END

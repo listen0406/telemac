@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE BIEF_INIT
-!                    ********************
+!                   ********************
+                    SUBROUTINE BIEF_INIT
+!                   ********************
 !
      &(CHAINE,NCAR,PINIT)
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QMOUT1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QMOUT1
+!                   *****************
 !
      &( TSTOT , TSDER , F     , XK    , ENRJ  , FMOY  , XKMOY ,
      &  NF  , NPLAN , NPOIN2, TAUX1   )
@@ -58,7 +58,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT1,CMOUT2,
      &                                 PROINF, FREQ
-                     
+
 ! Variables in TOMAWAC MODULE
 ! CMOUT1         WHITE CAPPING DISSIPATION COEFFICIENT
 ! CMOUT2         WHITE CAPPING WEIGHTING COEFFICIENT

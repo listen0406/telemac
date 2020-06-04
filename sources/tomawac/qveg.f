@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE QVEG
-!                    ***************
+!                   ***************
+                    SUBROUTINE QVEG
+!                   ***************
 !
      & ( TSTOT , TSDER , F , VARIAN , FMOY , XKMOY , NF    , NPLAN  ,
      &   NPOIN2   )
@@ -89,7 +89,7 @@
             TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
           ENDDO
         ENDDO
-        
+
       ENDDO
 
 !
@@ -97,4 +97,3 @@
 !
       RETURN
       END
-

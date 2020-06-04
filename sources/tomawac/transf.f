@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE TRANSF
-!                    *****************
+!                   *****************
+                    SUBROUTINE TRANSF
+!                   *****************
 !
-     &( FA    , FR    , XK    , KNEW  , NEWF  , NEWF1 , TAUX1 , TAUX2 , 
+     &( FA    , FR    , XK    , KNEW  , NEWF  , NEWF1 , TAUX1 , TAUX2 ,
      &  NPOIN2, NPLAN , NF   )
 !
 !***********************************************************************
