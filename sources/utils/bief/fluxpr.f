@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FLUXPR
-!                    *****************
+!                   *****************
+                    SUBROUTINE FLUXPR
+!                   *****************
 !
      &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,CUMFLO)
 !

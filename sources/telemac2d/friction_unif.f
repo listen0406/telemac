@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE FRICTION_UNIF
-!                    ************************
+!                   ************************
+                    SUBROUTINE FRICTION_UNIF
+!                   ************************
 !
      &(MESH,H,U,V,CHESTR,KFROT,KFROTL,LISRUG,LINDNER,
      & NDEF,DP,SP,VK,KARMAN,GRAV,T1,T2,CHBORD,CF,CFBOR)

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QBREK2
-!                    *****************
+!                   *****************
+                    SUBROUTINE QBREK2
+!                   *****************
 !
      & ( TSTOT , F     , FCAR  , VARIAN, NF    , NPLAN , NPOIN2)
 !
@@ -54,7 +54,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, BORETG, GAMATG, IWHTG,
-     & DEPTH, BETABR 
+     & DEPTH, BETABR
 !
       USE INTERFACE_TOMAWAC, EX_QBREK2 => QBREK2
       IMPLICIT NONE

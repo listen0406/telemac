@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE SED3D
-!                    ****************
+!                   ****************
+                    SUBROUTINE SED3D
+!                   ****************
 !
      &(S3D_MASBED, S3D_MASBED0, S3D_MASDEP,S3D_EPAI,
      & S3D_CONC,TRA02,

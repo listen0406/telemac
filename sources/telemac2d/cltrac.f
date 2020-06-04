@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CLTRAC
-!                    *****************
+!                   *****************
+                    SUBROUTINE CLTRAC
+!                   *****************
 !
      &(NWEIRS,NPSING,NDGA1,NDGB1,ZF,ZDIG,H,T,NBOR,LITBOR,TBOR,NTRAC)
 !

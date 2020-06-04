@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE PARACO_COMP
-!                    **********************
+!                   **********************
+                    SUBROUTINE PARACO_COMP
+!                   **********************
 !
      &(V1,V2,V3,ERRX,NPOIN,ICOM,IAN,NPLAN,NB_NEIGHB,NB_NEIGHB_PT,
      & LIST_SEND,NH_COM,DIMNHCOM,BUF_SEND,BUF_RECV,DIMBUF,

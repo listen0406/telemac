@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE READ_FIC_POLYGON
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE READ_FIC_POLYGON
+!                   ***************************
 !
      &( FFORMAT,FID, NPOLY,NPOIN_PLY,VALUE_PLY,X_PLY,Y_PLY, IERR )
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CNTPRE
-!                    *****************
+!                   *****************
+                    SUBROUTINE CNTPRE
+!                   *****************
 !
      &(DAM,NPOIN,IPRECO,IPREC2)
 !

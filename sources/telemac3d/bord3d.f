@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE BORD3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE BORD3D
+!                   *****************
 !
      &(NFRLIQ)
 !
@@ -625,7 +625,7 @@
                 VBORL%R(IJK) = YNEBOR2%R(K)*VS2D%R(IPOIN2)
               ENDDO
               IF(NCOTE.NE.0) THEN
-                 HBOR%R(K) = -WIP%R(NBOR2%I(K))/GRAV
+                HBOR%R(K) = -WIP%R(NBOR2%I(K))/GRAV
      &                     + SL3(ICOT,AT,N,INFOGR)-ZF%R(NBOR2%I(K))
               ELSE
                 HBOR%R(K) = -WIP%R(NBOR2%I(K))/GRAV-ZF%R(NBOR2%I(K))
@@ -684,14 +684,14 @@
         MSK1=1
         IF(NDEBIT.GE.IFRLIQ) THEN
           IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
-           IF(YADEB(IFRLIQ).EQ.1) THEN
-           CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
-     &                    UBORL%R,VBORL%R,
-     &                    U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
-     &                    NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
-     &                    MESH3D,EQUA,IELM2V,SVIDE,MASKTR,
-     &                    MESH3D%NELEB)
-           ENDIF
+            IF(YADEB(IFRLIQ).EQ.1) THEN
+            CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
+     &                     UBORL%R,VBORL%R,
+     &                     U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
+     &                     NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
+     &                     MESH3D,EQUA,IELM2V,SVIDE,MASKTR,
+     &                     MESH3D%NELEB)
+            ENDIF
           ELSE
           WRITE(LU,401) IFRLIQ
 401       FORMAT(1X,'BORD3D : MORE PRESCRIBED FLOWRATES',/,

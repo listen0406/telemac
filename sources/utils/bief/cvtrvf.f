@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CVTRVF
-!                    *****************
+!                   *****************
+                    SUBROUTINE CVTRVF
+!                   *****************
 !
      &(F,FN,FSCEXP,H,HN,HPROP,UCONV,VCONV,DM1,ZCONV,SOLSYS,
      & SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,

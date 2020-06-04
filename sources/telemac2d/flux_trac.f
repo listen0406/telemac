@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE FLUX_TRAC
-!                    ********************
+!                   ********************
+                    SUBROUTINE FLUX_TRAC
+!                   ********************
 !
      &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,
      & BETA,DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL)

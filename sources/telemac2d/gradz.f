@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE GRADZ
-!                    ****************
+!                   ****************
+                    SUBROUTINE GRADZ
+!                   ****************
 !
      &(IKLE,NUBO,CMI,DPX,DPY,DSZ,BETA,AIRST,DXIZ,DYIZ,DSP,DSM,CORR)
 !

@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE BUSE
-!                    ***************
+!                   ***************
+                    SUBROUTINE BUSE
+!                   ***************
 !
      &(RELAXB,NBUSE,ENTBUS,SORBUS,GRAV,
      & H,ZF,DBUS,LRGBUS,HAUBUS,CLPBUS,

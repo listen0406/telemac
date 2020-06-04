@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE DIR_SPREAD
-!                    *********************
+!                   *********************
+                    SUBROUTINE DIR_SPREAD
+!                   *********************
 !
      &( DIRSPR, F, NPLAN , NF, NPOIN2)
 !
@@ -59,8 +59,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRADEG, FREQ, DFREQ, TAILF,
-     &                                 COSTET, SINTET 
-!     
+     &                                 COSTET, SINTET
+!
       USE INTERFACE_TOMAWAC, EX_DIR_SPREAD => DIR_SPREAD
       IMPLICIT NONE
 !

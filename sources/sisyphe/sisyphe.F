@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE SISYPHE
-!                    ******************
+!                   ******************
+                    SUBROUTINE SISYPHE
+!                   ******************
 !
      &(PART,LOOPCOUNT,GRAFCOUNT,LISTCOUNT,TELNIT,
      & U_TEL,V_TEL,H_TEL,HN_TEL,ZF_TEL,UETCAR,CF_TEL,KS_TEL,
@@ -332,7 +332,7 @@
 !         READS CS (CONCENTRATION) FROM THE PREVIOUS COMPUTATION FILE
           IF(SUSP) THEN
             DO I=1,NSICLA
-             ALIRE(23+(NOMBLAY+1)*NSICLA+I)=1
+              ALIRE(23+(NOMBLAY+1)*NSICLA+I)=1
             ENDDO
           ENDIF
 !         READS THE LAYER THICKNESSES
@@ -1106,11 +1106,11 @@
 !         LOOP ON THE RECORDS (IF PERMA NIDT=1)
 !         ------------------------------
 111       IF(PART.EQ.3.AND.CODE(1:7).NE.'TELEMAC') THEN
-             DEBUT=API_ITER
-             FIN=MIN(API_ITER,NIDT) !LIMITED BY HYDRO FILE LAST ITERATION
+            DEBUT=API_ITER
+            FIN=MIN(API_ITER,NIDT) !LIMITED BY HYDRO FILE LAST ITERATION
           ELSE
-             DEBUT=1
-             FIN=NIDT
+            DEBUT=1
+            FIN=NIDT
           ENDIF
           DO MT = DEBUT, FIN
 !          DO MT = 1, NIDT
@@ -1599,12 +1599,9 @@
 !
 !       UPDATES ZF (ELAY HAS BEEN UPDATED IN TASSEMENT)
 !
-! mak:
         IF(.NOT.STAT_MODE) THEN
-           CALL OS('X=X+Y   ',X=ZF,Y=T3)
+          CALL OS('X=X+Y   ',X=ZF,Y=T3)
         ENDIF
-! end mak
-!        CALL OS('X=X+Y   ',X=ZF,Y=T3)
 !
       ENDIF
 !

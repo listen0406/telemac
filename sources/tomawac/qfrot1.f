@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QFROT1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QFROT1
+!                   *****************
 !
      &( TSTOT , TSDER , F     , XK    , NF    , NPLAN , NPOIN2)
 !

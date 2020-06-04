@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CONWAC
-!                    *****************
+!                   *****************
+                    SUBROUTINE CONWAC
+!                   *****************
 !
      &( CX, CY, CT, XK, CG, NPOIN2, NPLAN , JF    , NF    )
 !
@@ -61,8 +61,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRADEG,DEUPI,SR,GRAVIT, PROINF,
-     &                    SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ, 
-     & COSF  , TGF   , DZX   , DZY, TRA01   
+     &                    SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ,
+     & COSF  , TGF   , DZX   , DZY, TRA01
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONWAC => CONWAC

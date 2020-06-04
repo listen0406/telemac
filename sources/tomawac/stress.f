@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE STRESS
-!                    *****************
+!                   *****************
+                    SUBROUTINE STRESS
+!                   *****************
 !
-     &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW , 
+     &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW ,
      &  NPOIN2, NPLAN , NF    , XTAUW , YTAUW , TAUHF )
 !
 !***********************************************************************
@@ -58,10 +58,10 @@
 !| Z0NEW          |-->| SURFACE ROUGHNESS LENGTH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT,  ROAIR,  ROEAU, 
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT,  ROAIR,  ROEAU,
      &                           FREQ, DFREQ,   TETA, SINTET, COSTET,
      &                          DECAL,XKAPPA,  BETAM
-!     
+!
       USE INTERFACE_TOMAWAC, EX_STRESS => STRESS
       IMPLICIT NONE
 !
@@ -74,7 +74,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUWAV(NPOIN2), TAUHF(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: XTAUW(NPOIN2) , YTAUW(NPOIN2)
-!.....VARIABLES FROM MODULE TOMAWAC 
+!.....VARIABLES FROM MODULE TOMAWAC
 !     """"""""""""""""""""
 !     DECAL           SHIFT GROWING CURVE DUE TO WIND
 !     XKAPPA          VON KARMAN CONSTANT

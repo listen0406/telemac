@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DRAGFO
-!                    *****************
+!                   *****************
+                    SUBROUTINE DRAGFO
+!                   *****************
 !
      &(FUDRAG,FVDRAG)
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QTRIA1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QTRIA1
+!                   *****************
 !
      &( F     , XK    , NF    , NPLAN , NPOIN2, TSTOT , FTOT  , FMOY  )
 !
@@ -63,12 +63,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: FTOT(NPOIN2) , FMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
 !
-!.....VARIABLES FROM MODULE TOMAWAC 
+!.....VARIABLES FROM MODULE TOMAWAC
 !     """""""""""""""""""""""""""""
 !| ALFLTA         |-->| COEFFICIENT ALPHA OF LTA TRIAD INTERACTION MODEL
 !| RFMLTA         |-->| COEFFICIENT OF LTA TRIAD INTERACTION MODEL
 !| RAISF          |-->| FREQUENTIAL RATIO
-!      
+!
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""

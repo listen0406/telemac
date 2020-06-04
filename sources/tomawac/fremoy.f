@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FREMOY
-!                    *****************
+!                   *****************
+                    SUBROUTINE FREMOY
+!                   *****************
 !
      &(FMOY, F, NF, NPLAN, NPOIN2)
 !

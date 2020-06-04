@@ -1,6 +1,6 @@
-!                ******************************
-                 SUBROUTINE INIT_TRANSPORT_GAIA
-!                ******************************
+!               ******************************
+                SUBROUTINE INIT_TRANSPORT_GAIA
+!               ******************************
 !
      &(HIDING,NSICLA,NPOIN,T1,T2,T3,T4,T5,T6,T7,T8,T9,
      & T10,T11,T12,T14,CHARR,QS_C,QSXC,QSYC,CALFA_CL,SALFA_CL,

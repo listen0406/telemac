@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE LECSUI
-!                    *****************
+!                   *****************
+                    SUBROUTINE LECSUI
+!                   *****************
 !
      &(F,NPLAN,NF,NPOIN2,VENT, COURAN,NPRE,FFORMAT,MAREE,TRA01)
 !
@@ -64,7 +64,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TOMAWAC, ONLY : NAMVEB, NAMVEF,
-     & AT, TV1, TV2, TC1, TC2, TM1, TM2, ZM1 ,ZM2, DEPTH, DZHDT, 
+     & AT, TV1, TV2, TC1, TC2, TM1, TM2, ZM1 ,ZM2, DEPTH, DZHDT,
      & UC, VC, UV, VV,  UV1, VV1, UV2, VV2, UC1, VC1, UC2, VC2
       IMPLICIT NONE
 !

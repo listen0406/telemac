@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE DEBIMP3D
-!                    *******************
+!                   *******************
+                    SUBROUTINE DEBIMP3D
+!                   *******************
 !
      &(Q,UBOR,VBOR,WBOR,U,V,H,NUMLIQ,IFRLIQ,
      & T3_01,T3_02,T3_03,

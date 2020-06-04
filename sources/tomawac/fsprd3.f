@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FSPRD3
-!                    *****************
+!                   *****************
+                    SUBROUTINE FSPRD3
+!                   *****************
 !
      &( FRA   , NPLAN , SPRED1, TETA1 , SPRED2, TETA2 , XLAMDA)
 !

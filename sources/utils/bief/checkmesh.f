@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE CHECKMESH
-!                    ********************
+!                   ********************
+                    SUBROUTINE CHECKMESH
+!                   ********************
 !
      &(MESH,NPOIN)
 !
@@ -53,12 +53,12 @@
       DIST2MIN=1.D20
       DO I=1,NPOIN-1
         DO J=I+1,NPOIN
-           DIST2=(X(I)-X(J))**2+(Y(I)-Y(J))**2
-           IF(DIST2.LT.DIST2MIN) THEN
-             DIST2MIN=DIST2
-             IDISTMIN=I
-             JDISTMIN=J
-           ENDIF
+          DIST2=(X(I)-X(J))**2+(Y(I)-Y(J))**2
+          IF(DIST2.LT.DIST2MIN) THEN
+            DIST2MIN=DIST2
+            IDISTMIN=I
+            JDISTMIN=J
+          ENDIF
         ENDDO
       ENDDO
       IF(NCSIZE.GT.1) THEN

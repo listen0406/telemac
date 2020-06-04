@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE WPOWER
-!                    *****************
+!                   *****************
+                    SUBROUTINE WPOWER
+!                   *****************
 !
      &( F     , CG    , NF    , NPLAN , NPOIN2)
 !

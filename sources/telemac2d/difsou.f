@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DIFSOU
-!                    *****************
+!                   *****************
+                    SUBROUTINE DIFSOU
+!                   *****************
 !
      &(TEXP,TIMP,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
      & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NBUSE,ENTBUS,SORBUS,
@@ -367,7 +367,7 @@
         IF(NCSIZE.GT.1.AND.
      &     (NREJET.GT.0.OR.NBUSE.GT.0.OR.
      &     (NWEIRS.GT.0.AND.TYPSEUIL.EQ.2))) THEN
-           MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
+          MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
         ENDIF
 !
       ENDDO

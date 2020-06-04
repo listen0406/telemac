@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE FRICTION_BUBBLE
-!                    **************************
+!                   **************************
+                    SUBROUTINE FRICTION_BUBBLE
+!                   **************************
 !
      &(IKLE, NPOIN, NELEM, NELMAX, LINDNER, NKFROT, CHESTR, NDEFMA,
      & LINDDP, LINDSP)

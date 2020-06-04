@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE LIMWAC
-!                    *****************
+!                   *****************
+                    SUBROUTINE LIMWAC
+!                   *****************
 !
-     &(F     , FBOR  , NPTFR , NPLAN , NF   ,  NPOIN2, 
+     &(F     , FBOR  , NPTFR , NPLAN , NF   ,  NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
 !
 !***********************************************************************
@@ -100,8 +100,8 @@
      &     LIMSPE, FPMAXL, FETCHL, SIGMAL, SIGMBL, GAMMAL, FPICL ,
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, DEPTH , SPEC  , FRA   , FRABL ,
-     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR 
-     
+     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR
+
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
       USE BIEF_DEF, ONLY : BIEF_FILE
@@ -242,7 +242,7 @@
           ENDDO
         ENDIF
       ENDIF
-!        
+!
 !-----------------------------------------------------------------------
 !
       RETURN

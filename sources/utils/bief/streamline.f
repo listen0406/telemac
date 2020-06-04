@@ -1,6 +1,6 @@
-!                    *****************
-                     MODULE STREAMLINE
-!                    *****************
+!                   *****************
+                    MODULE STREAMLINE
+!                   *****************
 !
 !
 !***********************************************************************
@@ -7649,9 +7649,9 @@
 !
       RETURN
       END SUBROUTINE SCARACT
-!                    **********************
-                     SUBROUTINE BIEF_INTERP
-!                    **********************
+!                   **********************
+                    SUBROUTINE BIEF_INTERP
+!                   **********************
 !
      &( U , UTILD , SHP , NDP , SHZ , ETA , SHF , FRE , ELT , NP ,
      &  NPOIN2 , NPLAN , IELM , IKLE , NELMAX , PERIO , YA4D )
@@ -8628,9 +8628,9 @@
 !
       RETURN
       END SUBROUTINE SEND_PARTICLES
-!                    ***********************
-                     SUBROUTINE ADD_PARTICLE
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE ADD_PARTICLE
+!                   ***********************
 !
      &(X,Y,Z,TAG,CLS,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
      &SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH,NPLAN,SHP1,SHP2,SHP3,SHZ,ELT,ETA)
@@ -8917,9 +8917,9 @@
 !
       RETURN
       END SUBROUTINE ADD_PARTICLE
-!                    ***********************
-                     SUBROUTINE DEL_PARTICLE
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE DEL_PARTICLE
+!                   ***********************
 !
      &(TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
      & SHPFLO,SHZFLO,ELTFLO,ETAFLO,IELM,DX,DY,DZ,ISUB,
@@ -9334,9 +9334,9 @@
 !
       RETURN
       END SUBROUTINE SEND_INFO_ALG
-!                    ***********************
-                     SUBROUTINE DEL_INFO_ALG
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE DEL_INFO_ALG
+!                   ***********************
 !
      &(TAG,NFLOT,NFLOT_MAX,IELM,TAGFLO,CLSFLO,FLAGFLO,V_X,V_Y,V_Z,
      & U_X,U_Y,U_Z,U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,NWIN,NDIR,PSI)
@@ -9929,9 +9929,9 @@
 !
       RETURN
       END SUBROUTINE OIL_SEND_INFO
-!                    ***************************
-                     SUBROUTINE OIL_DEL_PARTICLE
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE OIL_DEL_PARTICLE
+!                   ***************************
 !
      &(TAG,NFLOT,NFLOT_MAX,IELM,ISUB,PARTICULES,NB_COMPO,NB_HAP)
 !

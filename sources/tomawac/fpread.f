@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FPREAD
-!                    *****************
+!                   *****************
+                    SUBROUTINE FPREAD
+!                   *****************
 !
      &( FREAD, F, NF, NPLAN, NPOIN2, EXPO)
 !

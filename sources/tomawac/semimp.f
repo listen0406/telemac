@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE SEMIMP
-!                    *****************
+!                   *****************
+                    SUBROUTINE SEMIMP
+!                   *****************
 !
-     & (F    , CF   ,  XK   ,  NF   , NPLAN, NPOIN2, 
+     & (F    , CF   ,  XK   ,  NF   , NPLAN, NPOIN2,
      &  IANGNL,TSTOT,  TSDER,  TOLD , TNEW,  Z0NEW, TWNEW,
      &  TAUX1, TAUX2,  TAUX3,  TAUX4, TAUX5, TAUX6, TAUX7,
      &  MDIA,  IANMDI, COEMDI, FBOR)
@@ -469,34 +469,34 @@
 
         IF (CBAJ.EQ.1) THEN
 ! Calculation pf mean frequency fmean_WS put in the  tabular TAUX7
-           SEUILF = 1.D-20
-           DO IP=1,NPOIN2
-              TAUX1(IP) = 0.0D0
-              TAUX2(IP) = 0.0D0
-           ENDDO
+          SEUILF = 1.D-20
+          DO IP=1,NPOIN2
+            TAUX1(IP) = 0.0D0
+            TAUX2(IP) = 0.0D0
+          ENDDO
 !
-           DO IFF=1,NF
-              AUX3=DEUPI/DBLE(NPLAN)*DFREQ(IFF)
-              AUX4=AUX3/FREQ(IFF)
-              DO JP=1,NPLAN
-                 DO IP=1,NPOIN2
-                    CPHAS=DEUPI*FREQ(IFF)/XK(IP,IFF)
-                    AUXI=28.0D0/CPHAS*USNEW(IP)*COS(TETA(JP)-TWNEW(IP))
-                    IF ((TSTOT(IP,JP,IFF).GT.0).OR.(AUXI.GE.1.0D0)) THEN
-                       TAUX1(IP) = TAUX1(IP) + F(IP,JP,IFF)*AUX3
-                       TAUX2(IP) = TAUX2(IP) + F(IP,JP,IFF)*AUX4
-                    ENDIF
-                 ENDDO
+          DO IFF=1,NF
+            AUX3=DEUPI/DBLE(NPLAN)*DFREQ(IFF)
+            AUX4=AUX3/FREQ(IFF)
+            DO JP=1,NPLAN
+              DO IP=1,NPOIN2
+                CPHAS=DEUPI*FREQ(IFF)/XK(IP,IFF)
+                AUXI=28.0D0/CPHAS*USNEW(IP)*COS(TETA(JP)-TWNEW(IP))
+                IF ((TSTOT(IP,JP,IFF).GT.0).OR.(AUXI.GE.1.0D0)) THEN
+                  TAUX1(IP) = TAUX1(IP) + F(IP,JP,IFF)*AUX3
+                  TAUX2(IP) = TAUX2(IP) + F(IP,JP,IFF)*AUX4
+                ENDIF
               ENDDO
-           ENDDO
+            ENDDO
+          ENDDO
 !
-           DO IP=1,NPOIN2
-              IF (TAUX1(IP).LT.SEUILF) THEN
-                 TAUX7(IP) = SEUILF
-              ELSE
-                 TAUX7(IP) = TAUX1(IP)/TAUX2(IP)
-              ENDIF
-           ENDDO
+          DO IP=1,NPOIN2
+            IF (TAUX1(IP).LT.SEUILF) THEN
+              TAUX7(IP) = SEUILF
+            ELSE
+              TAUX7(IP) = TAUX1(IP)/TAUX2(IP)
+            ENDIF
+          ENDDO
         ENDIF
 
 !       4.3 NON-LINEAR INTERACTIONS BETWEEN QUADRUPLETS
@@ -560,10 +560,10 @@
 !       -------------------------------
 !
         IF(SFROT.EQ.1.AND..NOT.PROINF) THEN
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QFROT1'
-           CALL QFROT1
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QFROT1'
+          CALL QFROT1
      &( TSTOT , TSDER , F     , XK    , NF    ,NPLAN , NPOIN2)
-           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QFROT1'
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QFROT1'
         ELSEIF(SFROT.NE.0) THEN
           WRITE(LU,*) 'OPTION FOR BOTTOM FRICTION DISSIPATION'
           WRITE(LU,*) 'UNKNOWN: SFROT=',SFROT
@@ -652,47 +652,47 @@
 !
 !     IF CBAJ and loop inversed 6.2 and 6.3 written twice with a different formula for FM2
           IF(CBAJ.EQ.0) THEN
-             DO IP=1,NPOIN2
+            DO IP=1,NPOIN2
 !
 !       6.2 COMPUTES THE LAST FREQUENCY OF THE DISCRETISED SPECTRUM.
 !           THIS FREQUENCY IS THE MAXIMUM OF (FM1=4.*FPM ; FM2=2.5*FMOY).
 !           ITS INDEX IS MFMAX.
 !       -------------------------------------------------------------
 !
-                FM1 =AUX1/MAX(USNEW(IP),1.D-90)
-                FM2 =AUX2*FMOY(IP)
-                MF1=INT(AUX3*LOG10(FM1)+1.D0)
-                MF2=INT(AUX3*LOG10(FM2)+1.D0)
-                MFMAX=MAX(MIN(MAX(MF1,MF2),NF),1)
+              FM1 =AUX1/MAX(USNEW(IP),1.D-90)
+              FM2 =AUX2*FMOY(IP)
+              MF1=INT(AUX3*LOG10(FM1)+1.D0)
+              MF2=INT(AUX3*LOG10(FM2)+1.D0)
+              MFMAX=MAX(MIN(MAX(MF1,MF2),NF),1)
 !
 !       6.3 MODIFIES THE HIGH FREQUENCY PART OF THE SPECTRUM
 !           A DECREASE IN F**(-TAILF) IS IMPOSED BEYOND
 !           FREQ(MFMAX).  (TAILF=5 IN WAM-CYCLE 4)
 !       -------------------------------------------------------------
 !
-                DO IFF=MFMAX+1,NF
-                   AUX4=(FREQ(MFMAX)/FREQ(IFF))**TAILF
-                   DO JP=1,NPLAN
-                      F(IP,JP,IFF)=AUX4*F(IP,JP,MFMAX)
-                   ENDDO
+              DO IFF=MFMAX+1,NF
+                AUX4=(FREQ(MFMAX)/FREQ(IFF))**TAILF
+                DO JP=1,NPLAN
+                  F(IP,JP,IFF)=AUX4*F(IP,JP,MFMAX)
                 ENDDO
-             ENDDO
+              ENDDO
+            ENDDO
 
           ELSE
-             DO IP=1,NPOIN2
-                FM1 =AUX1/MAX(USNEW(IP),1.D-90)
-                FM2 =AUX2*TAUX7(IP)
-                MF1=INT(AUX3*LOG10(FM1)+1.D0)
-                MF2=INT(AUX3*LOG10(FM2)+1.D0)
-                MFMAX=MAX(MIN(MAX(MF1,MF2),NF),1)
-                DO IFF=MFMAX+1,NF
-                   AUX4=(FREQ(MFMAX)/FREQ(IFF))**TAILF
-                   DO JP=1,NPLAN
-                      F(IP,JP,IFF)=AUX4*F(IP,JP,MFMAX)
-                   ENDDO
+            DO IP=1,NPOIN2
+              FM1 =AUX1/MAX(USNEW(IP),1.D-90)
+              FM2 =AUX2*TAUX7(IP)
+              MF1=INT(AUX3*LOG10(FM1)+1.D0)
+              MF2=INT(AUX3*LOG10(FM2)+1.D0)
+              MFMAX=MAX(MIN(MAX(MF1,MF2),NF),1)
+              DO IFF=MFMAX+1,NF
+                AUX4=(FREQ(MFMAX)/FREQ(IFF))**TAILF
+                DO JP=1,NPLAN
+                  F(IP,JP,IFF)=AUX4*F(IP,JP,MFMAX)
                 ENDDO
+              ENDDO
 !
-             ENDDO
+            ENDDO
           ENDIF
         ELSEIF(DIAGHF.GE.2) THEN
           WRITE(LU,*) 'OPTION FOR DIAGNOSTIC TAIL'

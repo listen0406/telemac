@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VGFPSI
-!                    *****************
+!                   *****************
+                    SUBROUTINE VGFPSI
+!                   *****************
 !
      &(RES,IELM,U,V,F,DT,XMUL,CFLMAX,T1,T2,MESH,MSK,MASKEL)
 !

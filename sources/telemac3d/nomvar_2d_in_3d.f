@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE NOMVAR_2D_IN_3D
-!                    **************************
+!                   **************************
+                    SUBROUTINE NOMVAR_2D_IN_3D
+!                   **************************
 !
      &(TEXTE,TEXTPR,MNEMO,NTRAC,MAXTRA,
      & NAMETRAC,N_NAMES_PRIV2D,NAMES_PRIVE2D)

@@ -1,18 +1,18 @@
-!                    *****************
-                     SUBROUTINE WINDISS3
+!                   *****************
+                    SUBROUTINE WINDISS3
+!                   *****************
      &  (FWX, FWY, NPOIN2, XK, NPLAN, FS,NF)
 !  SURFACE STRESS DUE TO WIND INPUT ENERGY AND WHITECAPPING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| FWX            |<--| SURFACE STRESS DUE TO WIND ALONG X
-!| FWY            |<--| SURFACE STRESS DUE TO WIND ALONG Y 
+!| FWY            |<--| SURFACE STRESS DUE TO WIND ALONG Y
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!                    *****************
- 
+
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, SINTET, COSTET,
      &   TETA, DEUPI, TWOLD, USOLD,   COEFWD, COEFWE, COEFWF, COEFWH
 !
@@ -35,9 +35,9 @@
 !.....LOOP ON THE DISCRETISED FREQUENCIES
 !     """"""""""""""""""""""""""""""""""""""""""""
       DO JF=1,NF
-        
+
         SIGMA=DEUPI*FREQ(JF)
-        AUX1=DFREQ(JF)*DTETAR        
+        AUX1=DFREQ(JF)*DTETAR
 !
 !.......LOOP ON THE DISCRETISED DIRECTIONS
 !       """"""""""""""""""""""""""""""""""""""""""""
@@ -60,4 +60,3 @@
       ENDDO
       RETURN
       END
-      

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE INITAB
-!                    *****************
+!                   *****************
+                    SUBROUTINE INITAB
+!                   *****************
 !
      &(IBOR1,IFABOR1,NELEM2_DIM,PART)
 !

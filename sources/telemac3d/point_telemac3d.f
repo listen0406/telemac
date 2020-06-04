@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE POINT_TELEMAC3D
-!                    **************************
+!                   **************************
+                    SUBROUTINE POINT_TELEMAC3D
+!                   **************************
 !
 !
 !***********************************************************************
@@ -1283,7 +1283,7 @@
       ENDIF
 !
       IF (ITURBV.EQ.3.OR.ITURBH.EQ.3) NTR = MAX(NTR,12)
-      IF (ITURBV.EQ.6) NTR = MAX(NTR,12)      
+      IF (ITURBV.EQ.6) NTR = MAX(NTR,12)
       IF (ITURBV.EQ.7.OR.ITURBH.EQ.7) NTR = MAX(NTR,18)
 !     TRAV3 WILL BE USED IN BIEF_VALIDA WITH THIS SIZE
 !     SEE ALIRE3D IN TELEMAC3D.F AND VARSO3 IN POINT_TELEMAC3D.F

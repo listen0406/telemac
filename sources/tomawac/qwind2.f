@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QWIND2
-!                    *****************
+!                   *****************
+                    SUBROUTINE QWIND2
+!                   *****************
 !
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
      &  NF    , NPLAN , NPOIN2, USN   , USO   )

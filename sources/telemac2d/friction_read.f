@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE FRICTION_READ
-!                    ************************
+!                   ************************
+                    SUBROUTINE FRICTION_READ
+!                   ************************
 !
      &(NCOF,NZONMX,ITURB,LISRUG,LINDNER,NOMCOF,NZONES,FRTAB)
 !
@@ -149,8 +149,8 @@
           READ(NCOF,*,END=999,ERR=998) IZ1,(CHAINE(J),J=2,N),LAW
           IZ2 = IZ1
         ELSEIF(TYP.EQ.2) THEN
-           READ(NCOF,*,END=999,ERR=998) CHAINE(1),IZ1,CHAINE(3),IZ2,
-     &                                   (CHAINE(J),J=5,N),LAW
+          READ(NCOF,*,END=999,ERR=998) CHAINE(1),IZ1,CHAINE(3),IZ2,
+     &                                  (CHAINE(J),J=5,N),LAW
         ENDIF
 !
 !       LOCAL-GLOBAL NUMBER OF THE ZONE

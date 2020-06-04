@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QPOROS
-!                    *****************
+!                   *****************
+                    SUBROUTINE QPOROS
+!                   *****************
 
      &( TSTOT , TSDER , F , CG,  LT,XK,
      &  NF    , NPLAN  , NPOIN2   , AMORP )

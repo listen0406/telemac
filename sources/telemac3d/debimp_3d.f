@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE DEBIMP_3D
-!                    ********************
+!                   ********************
+                    SUBROUTINE DEBIMP_3D
+!                   ********************
 !
      &(Q,UBOR,VBOR,U,V,NUMLIQ,NUMLIQ_ELM,IFRLIQ,T3_02,
      & NPTFR,NETAGE,MASK,MESH,FORMUL,IELM2V,SVIDE,MASKBR,NELEB)

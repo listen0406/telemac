@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FREPIC
-!                    *****************
+!                   *****************
+                    SUBROUTINE FREPIC
+!                   *****************
 !
      &( FPIC, F, NF, NPLAN, NPOIN2 )
 !
@@ -22,7 +22,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_FREPIC => FREPIC
-      USE DECLARATIONS_TOMAWAC, ONLY : FREQ               
+      USE DECLARATIONS_TOMAWAC, ONLY : FREQ
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
@@ -46,17 +46,17 @@
 !
 !.......INTEGRATES WRT DIRECTIONS TO GET E(F)
 !       """""""""""""""""""""""""""""""""""""""""""""""""
-           E = 0.D0
-           DO JP = 1,NPLAN
-              E = E + F(IP,JP,JF)
-           ENDDO                ! JP
+          E = 0.D0
+          DO JP = 1,NPLAN
+            E = E + F(IP,JP,JF)
+          ENDDO                ! JP
 !
 !.......KEEPS THE MAXIMUM VALUE FOR E(F) AND ASSOCIATED FREQUENCY
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""
-           IF (E.GT.EMAX) THEN
-              EMAX = E
-              FPIC(IP) = FREQ(JF)
-           ENDIF
+          IF (E.GT.EMAX) THEN
+            EMAX = E
+            FPIC(IP) = FREQ(JF)
+          ENDIF
         ENDDO                   ! JF
       ENDDO                     ! IP
 !

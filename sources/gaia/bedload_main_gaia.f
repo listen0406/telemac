@@ -1,6 +1,6 @@
-!                  ****************************
-                   SUBROUTINE BEDLOAD_MAIN_GAIA
-!                  ****************************
+!                 ****************************
+                  SUBROUTINE BEDLOAD_MAIN_GAIA
+!                 ****************************
 !
      &(ACLADM,KSP,KSR, V2DPAR,UNSV2D,CF,EBOR,FW,HN,LIQBOR,
      & MASK, MASKEL, MASKPT, QBOR, U2D,

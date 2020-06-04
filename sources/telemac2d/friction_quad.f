@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE FRICTION_QUAD
-!                    ************************
+!                   ************************
+                    SUBROUTINE FRICTION_QUAD
+!                   ************************
 !
      &(IKLE, NELEM, NELMAX, LINDNER, NKFROT, CHESTR, NDEFMA,
      & LINDDP, LINDSP)

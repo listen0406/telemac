@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FREM01
-!                    *****************
+!                   *****************
+                    SUBROUTINE FREM01
+!                   *****************
 !
      &( FM01  , F     , NF    , NPLAN , NPOIN2)
 !
@@ -86,27 +86,27 @@
 !-----C SUMS UP THE CONTRIBUTIONS FOR THE DISCRETISED PART OF THE SPECTRUM     C
 !-----C-------------------------------------------------------C
         DO JF = 1,NF-1
-           AUX3=DTETAR*DFREQ(JF)
-           AUX4=AUX3*FREQ(JF)
-           DO JP = 1,NPLAN
-              AUX1 = AUX1 + F(IP,JP,JF)*AUX4
-              AUX2 = AUX2 + F(IP,JP,JF)*AUX3
-           ENDDO                ! JP
+          AUX3=DTETAR*DFREQ(JF)
+          AUX4=AUX3*FREQ(JF)
+          DO JP = 1,NPLAN
+            AUX1 = AUX1 + F(IP,JP,JF)*AUX4
+            AUX2 = AUX2 + F(IP,JP,JF)*AUX3
+          ENDDO                ! JP
         ENDDO                   ! JF
 !
 !-----C-------------------------------------------------------------C
 !-----C (OPTIONALLY) TAKES INTO ACCOUNT THE HIGH-FREQUENCY PART     C
 !-----C-------------------------------------------------------------C
         IF (TAILF.GT.2.D0) THEN
-           AUX3=DTETAR*(DFREQ(NF)+FREQ(NF)/(TAILF-1.D0))
-           AUX4=DTETAR*(DFREQ(NF)+FREQ(NF)/(TAILF-2.D0))*FREQ(NF)
+          AUX3=DTETAR*(DFREQ(NF)+FREQ(NF)/(TAILF-1.D0))
+          AUX4=DTETAR*(DFREQ(NF)+FREQ(NF)/(TAILF-2.D0))*FREQ(NF)
         ELSE
-           AUX3=DTETAR*DFREQ(NF)
-           AUX4=AUX3*FREQ(NF)
+          AUX3=DTETAR*DFREQ(NF)
+          AUX4=AUX3*FREQ(NF)
         ENDIF
         DO JP = 1,NPLAN
-           AUX1 = AUX1 + F(IP,JP,NF)*AUX4
-           AUX2 = AUX2 + F(IP,JP,NF)*AUX3
+          AUX1 = AUX1 + F(IP,JP,NF)*AUX4
+          AUX2 = AUX2 + F(IP,JP,NF)*AUX3
         ENDDO                   ! JP
 !
 !-----C-------------------------------------------------------------C

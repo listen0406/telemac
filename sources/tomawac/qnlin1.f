@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE QNLIN1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QNLIN1
+!                   *****************
 !
      &( TSTOT , TSDER , IANGNL, NF    , NPLAN , NPOIN2, F     ,
      &  XKMOY , TAUX1 , TAUX2 , TAUX3 , TAUX4 , TAUX5 , DFINI )
@@ -249,25 +249,25 @@
                 IF (JBP0.EQ.JFP0) THEN
 !
                   DO IP=1,NPOIN2
-                   TSTOT(IP,JPP0,JFP0)=TSTOT(IP,JPP0,JFP0)+TAUX2(IP)*C1
-                   TSTOT(IP,JPP1,JFP0)=TSTOT(IP,JPP1,JFP0)+TAUX2(IP)*C2
-                   TSDER(IP,JPP0,JFP0)=TSDER(IP,JPP0,JFP0)
-     &                                +TAUX5(IP)*C1SQ
-                   TSDER(IP,JPP1,JFP0)=TSDER(IP,JPP1,JFP0)
-     &                                +TAUX5(IP)*C2SQ
+                    TSTOT(IP,JPP0,JFP0)=TSTOT(IP,JPP0,JFP0)+TAUX2(IP)*C1
+                    TSTOT(IP,JPP1,JFP0)=TSTOT(IP,JPP1,JFP0)+TAUX2(IP)*C2
+                    TSDER(IP,JPP0,JFP0)=TSDER(IP,JPP0,JFP0)
+     &                                 +TAUX5(IP)*C1SQ
+                    TSDER(IP,JPP1,JFP0)=TSDER(IP,JPP1,JFP0)
+     &                                 +TAUX5(IP)*C2SQ
                   ENDDO ! IP
 !
                   IF (JBP1.EQ.JFP1) THEN
 !
                     DO IP=1,NPOIN2
-                     TSTOT(IP,JPP0,JFP1)=TSTOT(IP,JPP0,JFP1)
-     &                                  +TAUX2(IP)*C3
-                     TSTOT(IP,JPP1,JFP1)=TSTOT(IP,JPP1,JFP1)
-     &                                  +TAUX2(IP)*C4
-                     TSDER(IP,JPP0,JFP1)=TSDER(IP,JPP0,JFP1)
-     &                                  +TAUX5(IP)*C3SQ
-                     TSDER(IP,JPP1,JFP1)=TSDER(IP,JPP1,JFP1)
-     &                                  +TAUX5(IP)*C4SQ
+                      TSTOT(IP,JPP0,JFP1)=TSTOT(IP,JPP0,JFP1)
+     &                                   +TAUX2(IP)*C3
+                      TSTOT(IP,JPP1,JFP1)=TSTOT(IP,JPP1,JFP1)
+     &                                   +TAUX2(IP)*C4
+                      TSDER(IP,JPP0,JFP1)=TSDER(IP,JPP0,JFP1)
+     &                                   +TAUX5(IP)*C3SQ
+                      TSDER(IP,JPP1,JFP1)=TSDER(IP,JPP1,JFP1)
+     &                                   +TAUX5(IP)*C4SQ
                     ENDDO ! IP
 !
                   ENDIF

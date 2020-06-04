@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE CVTRVF_NERD_2
-!                    ************************
+!                   ************************
+                    SUBROUTINE CVTRVF_NERD_2
+!                   ************************
 !
      &(F1,F1N,F1SCEXP,F2,F2N,F2SCEXP,H,HN,HPROP,UDEL,VDEL,DM1,
      & ZCONV,SOLSYS,SM1,SM2,SMH,YASMH,SMI1,SMI2,YASMI,

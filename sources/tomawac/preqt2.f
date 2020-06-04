@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PREQT2
-!                    *****************
+!                   *****************
+                    SUBROUTINE PREQT2
+!                   *****************
 !
 !***********************************************************************
 ! TOMAWAC   V8P0                                   32/12/2018
@@ -36,7 +36,7 @@
       USE INTERFACE_TOMAWAC, EX_PREQT2 => PREQT2
       IMPLICIT NONE
 !
-!.....VARIABLES FROM MODULE TOMAWAC 
+!.....VARIABLES FROM MODULE TOMAWAC
 !     """""""""""""""""""""""""""""
 !| QINDI          |<--| CONFIGURATION INDEX
 !| NBD            |-->| NUMBER OF TRIAD CONFIGURATIONS
@@ -91,6 +91,6 @@
           END DO
         ENDIF
       ENDIF
-!     
+!
       RETURN
       END

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MASSED
-!                    *****************
+!                   *****************
+                    SUBROUTINE MASSED
+!                   *****************
 !
      &(S3D_MASBED,S3D_EPAI,S3D_CONC,TRA02,NPOIN2,
      & S3D_NCOUCH,VOLU2D,

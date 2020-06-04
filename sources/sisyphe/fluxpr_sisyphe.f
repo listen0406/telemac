@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE FLUXPR_SISYPHE
-!                    *************************
+!                   *************************
+                    SUBROUTINE FLUXPR_SISYPHE
+!                   *************************
 !
      &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,
      & FLXS,VOLNEGS,VOLPOSS,SUSP,FLXC,VOLNEGC,VOLPOSC,CHARR)

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PREPRO
-!                    *****************
+!                   *****************
+                    SUBROUTINE PREPRO
+!                   *****************
 !
      &( CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   , FRE   ,
      &  XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NPLAN ,
