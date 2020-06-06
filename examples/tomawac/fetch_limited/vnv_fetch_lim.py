@@ -152,7 +152,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:WACRES',
                             'fom_fetch_lim_test4.slf',
-                            eps=[0.05, 0.31, 0.7, 1e-10, 1e-10, 0.006, 0.012, 0.002, 1e-10, 0.053, 0.07])
+                            eps=[0.05, 0.61, 0.7, 1e-10, 1e-10, 0.006, 0.012, 0.002, 1e-10, 0.053, 0.07])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:WACRES',
