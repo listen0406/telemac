@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-3D: fix the overwriting of TELEMAC-3D boundary conditions when coupling
+with TOMAWACT3D
+
 TELEMAC-2D: new default values for 3 keywords:
   - TREATMENT OF THE LINEAR SOLVER = 2 (i.e. wave equation, old = 1: coupled),
   - COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED = YES,

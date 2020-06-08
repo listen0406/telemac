@@ -82,6 +82,20 @@
      &  KENT,KENTU,KSORT,KADH,KLOG,KINC,NUMLIQ%I,MESH2D)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LECLIM'
 !
+!-----------------------------------------------------------------------
+!  
+! STORE HBOR, UBOR2D, VBOR2D IN CASE OF COUPLING WITH TOMAWACT3D
+!
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        DO K=1,NPTFR2
+          HBORCLI%R(K) = HBOR%R(K)
+          UBORCLI%R(K) = UBOR2D%R(K)
+          VBORCLI%R(K) = VBOR2D%R(K)
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 ! MESH ORGANISATION - 2D LEVEL
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE INBIEF POUR MESH2D'
