@@ -109,7 +109,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('waf_seq:T2DRES',
                             'f2d_malpasset-waf.slf',
-                            eps=[2.E-1])
+                            eps=[3.E-1])
 
 
     def _post(self):
