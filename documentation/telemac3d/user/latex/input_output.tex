@@ -37,7 +37,10 @@ for the validation process,
 \item The stage-discharge curves file, which contains the information on the
 imposed values at liquid boundaries in case of height / flow rate law,
 
-\item The sources file, which contains the information regarding the sources.
+\item The sources file, which contains the information regarding the sources,
+
+\item The binary boundary data file, which contains boundary conditions data
+varying in time and space.
 \end{itemize}
 
 The output files are:
@@ -417,6 +420,41 @@ for sources (discharge, tracers concentration).
 See section \ref{sec:srcfile} for a complete description of this file.
 
 The file name is specified with the keyword: \telkey{SOURCES FILE}.
+
+
+\section{The binary boundary data file}
+
+This binary file enables the user to specify boundary conditions data (e.g.
+elevations, horizontal components of velocity, tracer values) which
+may vary in time and space.
+
+See the Python script \telfile{converter.py} in the scripts/python3 directory
+with the positional argument generate\_bnd.
+It may help to generate such a file from a global model which will be
+interpolated on a geometry file for every liquid node given by the boundary
+conditions file.
+
+The name of this file is given by the keyword \telkey{BINARY BOUNDARY DATA FILE}
+and its format is specified by the keyword
+\telkey{BINARY BOUNDARY DATA FILE FORMAT} (default value: 'SERAFIN '),
+see subsection \ref{sec:binfile}.
+
+\begin{WarningBlock}{Caution:}
+To use the \telkey{BINARY BOUNDARY DATA FILE}, some keywords have to be added
+in the steering file:
+\begin{itemize}
+\item \telkey{PRESCRIBED ELEVATIONS} with at least as many values as the
+number of liquid boundaries if the \telkey{BINARY BOUNDARY DATA FILE} contains
+elevations at the boundaries,
+\item \telkey{PRESCRIBED VELOCITIES} with as at least many values as the
+number of liquid boundaries if the \telkey{BINARY BOUNDARY DATA FILE} contains
+horizontal components of velocity at the boundaries.
+Moreover, the two velocity components $U$ and $V$ must both exist in the file,
+\item \telkey{PRESCRIBED VALUES OF TRACERS} with at least as many values as the
+number of liquid boundaries times the number of tracer(s) if the
+\telkey{BINARY BOUNDARY DATA FILE} contains tracer(s) values at the boundaries,
+\end{itemize}
+\end{WarningBlock}
 
 
 \section{The 3d result file}
