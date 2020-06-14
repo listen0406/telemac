@@ -130,7 +130,7 @@
 !
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
-          IF(TROUVE(34+ITRAC).EQ.0) THEN
+          IF(TROUVE(35+ITRAC).EQ.0) THEN
             WRITE(LU,901)
 901         FORMAT(1X,'RESCUE : PREVIOUS CALCULATION WITHOUT TRACER',
      &           /,1X,'         WE FIX IT TO TRAC0')
