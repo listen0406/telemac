@@ -278,7 +278,7 @@
       GRAPRD = MOTINT( ADRESS(1,  1) )
       LISPRD = MOTINT( ADRESS(1,  2) )
       NIT    = MOTINT( ADRESS(1,  3) )
-      NPLAN  = MOTINT( ADRESS(1,  4) )
+      NDIRE  = MOTINT( ADRESS(1,  4) )
       NF     = MOTINT( ADRESS(1,  5) )
       GRADEB = MOTINT( ADRESS(1,  6) )
       LISFON = MOTINT( ADRESS(1,  7) )

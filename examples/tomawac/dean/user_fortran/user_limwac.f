@@ -2,7 +2,7 @@
                      SUBROUTINE USER_LIMWAC
 !                    ******************************
 !
-     &(F     , FBOR  , NPTFR , NPLAN , NF    , NPOIN2,
+     &(F     , FBOR  , NPTFR , NDIRE , NF    , NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
 !
 !***********************************************************************
@@ -22,7 +22,7 @@
 !| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPRIV          |-->| NUMBER OF PRIVATE ARRAYS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
@@ -38,12 +38,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
-      INTEGER, INTENT(IN)            :: NPTFR,NPLAN,NF,NPOIN2,NPRIV
+      INTEGER, INTENT(IN)            :: NPTFR,NDIRE,NF,NPOIN2,NPRIV
       INTEGER, INTENT(IN)            :: KENT
       DOUBLE PRECISION, INTENT(IN)   :: PRIVE(NPOIN2,NPRIV)
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
-      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NDIRE,NF)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
@@ -56,19 +56,19 @@
 !MJTS MODIF POUR CAS MONOCHROMATIQUE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !======================================================================
 !     Permet d'avoir Hm0 = 3.54 m qui est le Hm0 cible; freq=1 Hz
-      DTETAR=DEUPI/DBLE(NPLAN)
+      DTETAR=DEUPI/DBLE(NDIRE)
       DF3=0.5D0*(FREQ(4)/FREQ(3)-1.0D0)*(FREQ(4)+FREQ(3))
       AUX=(3.54D0)**2/(16.0D0*DTETAR*DF3)
 !
       DO IFF=1,NF
-        DO IPLAN=1,NPLAN
+        DO IPLAN=1,NDIRE
           FB_CTE(IPLAN,IFF)=0.0D0
           DO IPTFR=1,NPTFR
             FBOR(IPTFR,IPLAN,IFF)=0.0D0
           ENDDO
         ENDDO
       ENDDO
-!     Put energy on a single bin : 10th direction (=90 deg for NPLAN=36
+!     Put energy on a single bin : 10th direction (=90 deg for NDIRE=36
 !     and 4rd frequency
       FB_CTE(10,4)=AUX
       DO IPTFR=1,NPTFR
@@ -77,7 +77,7 @@
       DO IPTFR=1,NPTFR
         IF(LIFBOR(IPTFR).EQ.KENT) THEN
           DO IFF=1,NF
-            DO IPLAN=1,NPLAN
+            DO IPLAN=1,NDIRE
               F(NBOR(IPTFR),IPLAN,IFF)=FBOR(IPTFR,IPLAN,IFF)
             ENDDO
           ENDDO
