@@ -25,7 +25,7 @@
  LISTING PRINTOUT PERIOD          = 10
 /
 /----------------------------------------------------------------------
-/  METEOROLOGY PARAMETERS ( ICE PROCESS = 10 )
+/  METEOROLOGY PARAMETERS ( THERMAL BUDGET )
 /----------------------------------------------------
 /
  AIR TEMPERATURE      =  -5.0
@@ -35,11 +35,8 @@
 /
  RAIN                 =   0.0
 /
-/ WIND XY-COMPONENTS   =   5.;3.
-/ RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 80.
-/
 /----------------------------------------------------------------------
-/  PHYSICAL PROPERTIES ( ICE PROCESS = 2 )
+/  PHYSICAL PROPERTIES ( THERMAL BUDGET )
 /----------------------------------------------------
 /
 WATER DENSITY = 1000.
@@ -49,16 +46,13 @@ SOLAR CONSTANT = 0.
 CLOUD COVER = 0.2
 COEFFICIENT FOR CALIBRATION OF BACK RADIATION = 0.97
 COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT = 0.85
-/ WATER-AIR HEAT EXCHANGE CONSTANT = 0.
-/ WATER-AIR HEAT EXCHANGE COEFFICIENT = ?
 /
 /----------------------------------------------------------------------
-/  CLOGGING ICE PARAMETERS ( ICE PROCESS = 5 )
+/  CLOGGING ICE PARAMETERS
 /----------------------------------------------------
 /
 CLOGGING ON BARS = YES
  CLOGGED BOUNDARY NUMBERS       = 1
-/ CLOGGING SECTIONS              = 2794;2800
  POROSITY OF ACCUMULATED ICE    = 0.67
  ANGLE OF ACCUMULATED ICE       = 35.
 / NO TRANSVERSAL BARS                   . SECTIONS 1 ........ ;

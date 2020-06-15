@@ -26,11 +26,11 @@ class VnvStudy(AbstractVnvStudy):
         # clogging
         self.add_study('vnv_1',
                        'telemac2d',
-                       't2d_clogging_v01.cas')
+                       't2d_clogging.cas')
 
 
         # clogging (parallel)
-        cas = TelemacCas('t2d_clogging_v01.cas', get_dico('telemac2d'))
+        cas = TelemacCas('t2d_clogging.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_2',
