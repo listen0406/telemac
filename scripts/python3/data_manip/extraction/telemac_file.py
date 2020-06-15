@@ -649,7 +649,7 @@ class TelemacFile(HermesFile):
         # Not using nelbor, ifabor, kp1bor (for now)
         _, _, _, numliq = identify_liq_bnd(
             ikles, ndim, liubor, lihbor, nbor,
-            coord)
+            coord, False)
 
         nbor -= 1
 

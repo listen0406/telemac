@@ -2313,11 +2313,12 @@
       !>@param[out] IFABOR Array for boundaries
       !>@param[out] KP1BOR Neigbouring boundary nodes array
       !>@param[out] NUMLIQ Array for liquid boundaries
+      !>@param[in] LISTIN If true display boundaries info
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE IDENTIFY_LIQ_BND(
      &  IKLES, DIM_MESH, NPTFR, NPOIN, NELEM2,
      &  LIUBOR, LIHBOR, NBOR, COORD,
-     &  NELBOR, IFABOR, KP1BOR, NUMLIQ)
+     &  NELBOR, IFABOR, KP1BOR, NUMLIQ, LISTIN)
 !
         USE MOD_NUMBERING_OPEN_BOUNDARIES
         USE DECLARATIONS_PARTEL
@@ -2334,6 +2335,7 @@
         INTEGER, INTENT(IN) :: LIUBOR(NPTFR), LIHBOR(NPTFR)
         INTEGER, INTENT(OUT) :: NELBOR(NPTFR),
      &    KP1BOR(NPTFR,2), IFABOR(NELEM2,3), NUMLIQ(NPTFR)
+        LOGICAL, INTENT(IN) :: LISTIN
 !
         CHARACTER(LEN=PATH_LEN) :: NAMEINP
         INTEGER, ALLOCATABLE :: IKLE(:,:)
@@ -2352,7 +2354,7 @@
         CALL NUMBERING_OPEN_BOUNDARIES(
      &      NAMEINP, IKLE, IKLES, LKP1BOR, LNUMLIQ, DIM_MESH, NPOIN,
      &      LNPTFR, NPOIN, LNELEM2, LNELBOR, LIUBOR, LIHBOR, NBOR,
-     &      LIFABOR, COORD)
+     &      LIFABOR, COORD, LISTIN)
 
         NELBOR = LNELBOR
         KP1BOR = LKP1BOR
