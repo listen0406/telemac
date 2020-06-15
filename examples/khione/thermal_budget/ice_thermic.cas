@@ -28,7 +28,7 @@
 WATER DENSITY = 1000.
 /
 /----------------------------------------------------------------------
-/  CST METEOROLOGY PARAMETERSgit s
+/  CST METEOROLOGY PARAMETERS
 /  (USE IF NO METEO.lqd IN T2D STEERING FILE)
 /----------------------------------------------------------------------
 /
