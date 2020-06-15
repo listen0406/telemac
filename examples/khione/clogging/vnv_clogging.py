@@ -1,0 +1,128 @@
+
+"""
+Validation script for clogging
+"""
+from vvytel.vnv_study import AbstractVnvStudy
+from execution.telemac_cas import TelemacCas, get_dico
+from data_manip.extraction.telemac_file import TelemacFile
+
+class VnvStudy(AbstractVnvStudy):
+    """
+    Class for validation
+    """
+
+    def _init(self):
+        """
+        Defines the general parameter
+        """
+        self.rank = 2
+        self.tags = ['telemac2d', 'khione']
+
+    def _pre(self):
+        """
+        Defining the studies
+        """
+
+        # clogging
+        self.add_study('vnv_1',
+                       'telemac2d',
+                       't2d_clogging_v01.cas')
+
+
+        # clogging (parallel)
+        cas = TelemacCas('t2d_clogging_v01.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_2',
+                       'telemac2d',
+                       't2d_clogging_par.cas',
+                       cas=cas)
+        del cas
+
+    def _check_results(self):
+        """
+        Post-treatment processes
+        """
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_1:T2DRES',
+                            'f2d_clogging.slf',
+                            eps=[1.E-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_2:T2DRES',
+                            'f2d_clogging.slf',
+                            eps=[1.E-6])
+
+        # Comparison between serial and parallel run.
+        self.check_epsilons('vnv_1:T2DRES',
+                            'vnv_2:T2DRES',
+                            eps=[1.E-6])
+
+    def _post(self):
+        """
+        Post-treatment processes
+        """
+        import matplotlib.pyplot as plt
+        from postel.plot_vnv import vnv_plot2d,vnv_plot1d_polylines
+        from postel.plot1d import plot1d
+
+        # GET TELEMAC RESULT FILES:
+        res, _ = self.get_study_res('vnv_1:T2DRES',load_bnd=True)
+
+        #Plotting mesh
+        vnv_plot2d(\
+            '',
+            res,
+            plot_mesh=True,
+            annotate_bnd=True,
+            fig_size=(14, 2.5),
+            fig_name='img/mesh')
+
+        #Plotting bottom
+        vnv_plot2d(\
+            'BOTTOM',
+            res,
+            record=0,
+            filled_contours=True,
+            fig_size=(14, 2.5),
+            fig_name='img/bottom',
+            x_label='$x$ (m)',
+            y_label='$y$ (m)',
+            cbar_label='Bottom (m)')
+
+        #Profile elevation
+        vnv_plot1d_polylines(\
+            'FREE SURFACE',
+            res,
+            legend_labels='free surface',
+            record=0,
+            poly=[[0., 75.], [10000., 75.]],
+            poly_number=[50],
+            fig_size=(10, 3),
+            y_label='$z$ (m)',
+            x_label='$x$ (m)',
+            ylim=[4,7],
+            fig_name='img/l-section-hydro',
+            plot_bottom=True)
+
+        #Temperature and frazil
+        poly_points = [[0.,75.],[10000.,75.]]
+        poly_number =[50]
+        _, abs_curv, T = res.get_timeseries_on_polyline('TEMPERATURE', poly_points, poly_number)
+        _, abs_curv, F = res.get_timeseries_on_polyline('FRAZIL', poly_points, poly_number)
+        fig, ax = plt.subplots(figsize=(10,3))
+        ax.set_xlabel('x (m)')
+        color = 'tab:red'
+        ax.plot(abs_curv,T[:,-1],color=color)
+        ax.set_ylabel('Temperature (°)',color=color)
+        ax.tick_params(axis='y',color=color)
+        ax2 = ax.twinx()
+        color = 'tab:blue'
+        ax2.plot(abs_curv,F[:,-1],color=color)
+        ax2.set_ylabel('Frazil concentration (-)',color=color)
+        ax2.tick_params(axis='y',color=color)
+        fig_name='img/l-section-trac'
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        plt.savefig(fig_name)
+        del plt
+        del res
