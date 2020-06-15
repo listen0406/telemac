@@ -2,7 +2,7 @@
                         SUBROUTINE DIFFRAC
 !                       ******************
 !
-     &( CX    , CY    , CT    , XK    , CG    , NPOIN2, NPLAN ,
+     &( CX    , CY    , CT    , XK    , CG    , NPOIN2, NDIRE ,
      &  IFF   , NF    , F     , RX    , RY    , RXX   , RYY   , NEIGB )
 !
 !***********************************************************************
@@ -60,7 +60,7 @@
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NEIGB          |-->| NEIGHBOUR POINTS FOR MESHFREE METHOD
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
@@ -89,13 +89,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NF,NPLAN,NPOIN2,IFF
+      INTEGER, INTENT(IN) :: NF,NDIRE,NPOIN2,IFF
       INTEGER, INTENT(IN) :: NEIGB(NPOIN2,MAXNSP)
-      DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NPLAN)
+      DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NDIRE)
+      DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NDIRE)
+      DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NDIRE)
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF),XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: RX(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RY(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RXX(MAXNSP,NPOIN2)
@@ -167,13 +167,13 @@
 !
 !     LOOP OVER THE DIRECTIONS
 !
-      DO IP = 1,NPLAN
+      DO IP = 1,NDIRE
 !
 !       COMPUTATION OF LOCAL AMPLITUDES OF DIRECTIONAL SPECTRA
 !
         DO IPOIN = 1,NPOIN2
           AMPLI(IPOIN) = SQRT(2.D0*F(IPOIN,IP,IFF)*DFREQ(IFF)
-     &         *DEUPI/NPLAN)
+     &         *DEUPI/NDIRE)
           IF(DIFFRA.EQ.2)THEN
             AMPLI(IPOIN)=AMPLI(IPOIN)*XK(IPOIN,IFF)*SQRCCG(IPOIN)
           ENDIF

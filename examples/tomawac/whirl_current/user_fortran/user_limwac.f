@@ -2,7 +2,7 @@
                      SUBROUTINE USER_LIMWAC
 !                    ******************************
 !
-     &(F     , FBOR  , NPTFR , NPLAN , NF    , NPOIN2,
+     &(F     , FBOR  , NPTFR , NDIRE , NF    , NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
 !
 !***********************************************************************
@@ -24,7 +24,7 @@
 !| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPRIV          |-->| NUMBER OF PRIVATE ARRAYS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
@@ -45,12 +45,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
-      INTEGER, INTENT(IN)            :: NPTFR,NPLAN,NF,NPOIN2,NPRIV
+      INTEGER, INTENT(IN)            :: NPTFR,NDIRE,NF,NPOIN2,NPRIV
       INTEGER, INTENT(IN)            :: KENT
       DOUBLE PRECISION, INTENT(IN)   :: PRIVE(NPOIN2,NPRIV)
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
-      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NDIRE,NF)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
@@ -76,7 +76,7 @@
 !
       DO IPTFR=1,NPTFR
         IF (LIFBOR(IPTFR).EQ.KENT) THEN
-          DO IPLAN=1,NPLAN
+          DO IPLAN=1,NDIRE
             DTETA=TETA(IPLAN)-TETA1L
             IF ((TETA(IPLAN)-TETA1L).GT.DEUPI/2) THEN
               DTETA=DEUPI-DTETA

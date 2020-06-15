@@ -1,7 +1,7 @@
 !                    ******************************
                      SUBROUTINE USER_LIMWAC
 !                    ******************************
-     &(F     , FBOR  , NPTFR , NPLAN , NF    , NPOIN2,
+     &(F     , FBOR  , NPTFR , NDIRE , NF    , NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
 !
 !***********************************************************************
@@ -70,7 +70,7 @@
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| LUFO1           |-->| LOGICAL UNIT NUMBER OF THE USER FORMATTED FILE
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPRIV          |-->| NUMBER OF PRIVATE ARRAYS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
@@ -106,12 +106,12 @@
       IMPLICIT NONE
 !
 !
-      INTEGER, INTENT(IN)            :: NPTFR,NPLAN,NF,NPOIN2,NPRIV
+      INTEGER, INTENT(IN)            :: NPTFR,NDIRE,NF,NPOIN2,NPRIV
       INTEGER, INTENT(IN)            :: KENT
       DOUBLE PRECISION, INTENT(IN)   :: PRIVE(NPOIN2,NPRIV)
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
-      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NDIRE,NF)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
       INTEGER NPCL
@@ -154,13 +154,13 @@
           NPB=NPTFR
         ENDIF
         IF(NPB.EQ.1) THEN
-          IF (.NOT.ALLOCATED(FB_CTE)) ALLOCATE(FB_CTE(1:NPLAN,1:NF))
+          IF (.NOT.ALLOCATED(FB_CTE)) ALLOCATE(FB_CTE(1:NDIRE,1:NF))
         ENDIF
       ENDIF
       IF (.NOT.ALLOCATED(UV2D)) ALLOCATE(UV2D(NPTFR))
       IF (.NOT.ALLOCATED(VV2D)) ALLOCATE(VV2D(NPTFR))
       IF (.NOT.ALLOCATED(PROF)) ALLOCATE(PROF(NPTFR))
-      IF (.NOT.ALLOCATED(FB_CTE)) ALLOCATE(FB_CTE(1:NPLAN,1:NF))
+      IF (.NOT.ALLOCATED(FB_CTE)) ALLOCATE(FB_CTE(1:NDIRE,1:NF))
 !
 !     THE FIRST TIME (AND POSSIBLY SUBSEQUENTLY IF THE WIND IS NOT
 !     STATIONARY AND IF THE BOUNDARY SPECTRUM DEPENDS ON IT),
@@ -188,13 +188,13 @@
           CALL SPEINI
      &(   FBOR  ,SPEC  ,FRA   ,UV2D  ,VV2D  , FPMAXL,FETCHL,
      &    SIGMAL,SIGMBL,GAMMAL,FPICL, HM0L  ,APHILL,TETA1L,
-     &    SPRE1L,TETA2L,SPRE2L,XLAMDL, NPB   ,NPLAN ,NF    ,
+     &    SPRE1L,TETA2L,SPRE2L,XLAMDL, NPB   ,NDIRE ,NF    ,
      &    LIMSPE,PROF  ,FRABL )
         ELSE
           CALL SPEINI
      &(   FB_CTE,SPEC  ,FRA   ,UV2D  ,VV2D  ,FPMAXL,FETCHL,
      &    SIGMAL,SIGMBL,GAMMAL,FPICL,HM0L  ,APHILL,TETA1L,
-     &    SPRE1L,TETA2L,SPRE2L,XLAMDL,NPB   ,NPLAN ,NF    ,
+     &    SPRE1L,TETA2L,SPRE2L,XLAMDL,NPB   ,NDIRE ,NF    ,
      &    LIMSPE,PROF  ,FRABL )
         ENDIF
 !
@@ -202,7 +202,7 @@
 !       THEY NEED TO BE IMPOSED
 !
         IF(IMP_FILE%NAME(1:1).NE.' ')THEN
-          CALL IMPOSE_BND_SPECTRA(IMP_FILE,LT,AT,FBOR,NPTFR,NPLAN,NF)
+          CALL IMPOSE_BND_SPECTRA(IMP_FILE,LT,AT,FBOR,NPTFR,NDIRE,NF)
         ENDIF
 !
 !     ===========================================================
@@ -243,7 +243,7 @@
               ENDIF
 50            CONTINUE
               DO IP=1,NPCLI
-                READ(LUFO1,4000) ((CL1(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
+                READ(LUFO1,4000) ((CL1(I,IFF,IP),I=1,NDIRE),IFF=1,NF)
               ENDDO
               READ(LUFO1,3000) AT2
               ATT=AT2
@@ -253,7 +253,7 @@
                 GOTO 50
               ENDIF
               DO IP=1,NPCLI
-                READ(LUFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
+                READ(LUFO1,4000) ((CL2(I,IFF,IP),I=1,NDIRE),IFF=1,NF)
               ENDDO
               NENR=2
             ENDIF               !NPCLI.NE.0
@@ -270,7 +270,7 @@
                   CALL PLANTE(0)
                 ENDIF
                 DO IP=1,NPCLI
-                  READ(LUFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
+                  READ(LUFO1,4000) ((CL2(I,IFF,IP),I=1,NDIRE),IFF=1,NF)
                 ENDDO
               ENDIF
             ENDIF
@@ -305,7 +305,7 @@
               ELSE
                 COEF2=0
               ENDIF
-              DO IPLAN=1,NPLAN
+              DO IPLAN=1,NDIRE
                 DO IFF=1,NF
                   FCL1=CL1(IPLAN,IFF,IPDEB)+COEF2*
      &                 (CL1(IPLAN,IFF,IPFIN)-CL1(IPLAN,IFF,IPDEB))

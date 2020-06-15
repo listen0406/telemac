@@ -2,7 +2,7 @@
                         SUBROUTINE QNLIN2
 !                       *****************
 !
-     &( TSTOT , TSDER , IANGNL, COEFNL, NF    , NPLAN ,
+     &( TSTOT , TSDER , IANGNL, COEFNL, NF    , NDIRE ,
      &  NPOIN2, F     , XKMOY , TAUX1 , DFINI , XCOEF )
 !
 !***********************************************************************
@@ -44,7 +44,7 @@
 !| F1             |-->| FIRST DISCRETIZED FREQUENCY
 !| IANGNL         |-->| ANGULAR INDICES TABLE
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| RAISF          |-->| FREQUENTIAL RATIO
@@ -66,14 +66,14 @@
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)    ::   NPOIN2, NPLAN , NF
-      INTEGER, INTENT(IN)    ::   IANGNL(NPLAN,16)
+      INTEGER, INTENT(IN)    ::   NPOIN2, NDIRE , NF
+      INTEGER, INTENT(IN)    ::   IANGNL(NDIRE,16)
       DOUBLE PRECISION, INTENT(IN)    ::  XCOEF
-      DOUBLE PRECISION, INTENT(IN)    ::  F(NPOIN2,NPLAN,NF), COEFNL(32)
+      DOUBLE PRECISION, INTENT(IN)    ::  F(NPOIN2,NDIRE,NF), COEFNL(32)
       DOUBLE PRECISION, INTENT(IN)    ::  XKMOY(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) ::  TAUX1(NPOIN2), DFINI(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) ::  TSTOT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) ::  TSDER(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) ::  TSTOT(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) ::  TSDER(NPOIN2,NDIRE,NF)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -240,7 +240,7 @@
 !
 !.......SECOND LOOP ON THE DIRECTIONS.
 !       """"""""""""""""""""""""""""""""""""
-        DO JP=1,NPLAN
+        DO JP=1,NDIRE
           JP1P_0 = IANGNL(JP, 1)
           JP1P_1 = IANGNL(JP, 2)
           JP2M_0 = IANGNL(JP, 3)

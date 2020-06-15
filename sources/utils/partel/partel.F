@@ -449,7 +449,7 @@
 !
       CALL NUMBERING_OPEN_BOUNDARIES(NAMEINP, IKLE, IKLES, KP1BOR,
      &                   NUMLIQ, DIM_MESH, NPOIN2, NPTFR, NPOIN, NELEM2,
-     &                   NELBOR, LIUBOR, LIHBOR, NBOR, IFABOR, F)
+     &                   NELBOR, LIUBOR, LIHBOR, NBOR, IFABOR, F,.TRUE.)
 !
 !======================================================================
 ! PARTITIONING

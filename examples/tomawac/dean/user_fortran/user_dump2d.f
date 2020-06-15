@@ -19,7 +19,7 @@
 !+   CREATED
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP1            |-->| NPOIN2.NPLAN.NF
+!| NP1            |-->| NPOIN2.NDIRE.NF
 !| XF1            |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -43,7 +43,7 @@
 !     ------------------------------- KMOYEN AND QMOUT1
 !
       IF(SORLEO(17)) THEN
-        CALL KMOYEN(SPRIVE%R,SXK%R,SF%R,NF,NPLAN,
+        CALL KMOYEN(SPRIVE%R,SXK%R,SF%R,NF,NDIRE,
      &              NPOIN2,AUX1,AUX2,AUX3)
       ENDIF
 !
