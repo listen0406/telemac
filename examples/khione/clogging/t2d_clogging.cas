@@ -22,11 +22,11 @@
 /----------------------------------------------------
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T*'
- GRAPHIC PRINTOUT PERIOD          = 60
- LISTING PRINTOUT PERIOD          = 10
+ GRAPHIC PRINTOUT PERIOD          = 100000
+ LISTING PRINTOUT PERIOD          = 100
  MASS-BALANCE                     = YES
- TIME STEP                        = 30.0
- NUMBER OF TIME STEPS             = 600
+ TIME STEP                        = 5.
+ DURATION                         = 36000
  INFORMATION ABOUT SOLVER         = YES
 /
 /----------------------------------------------------------------------
@@ -46,6 +46,8 @@
  COMPUTATION CONTINUED      = YES
  PREVIOUS COMPUTATION FILE  = 'ini_slowflume.slf'
 /
+ INITIAL VALUES OF TRACERS = 1.E-1 ; 0.0
+/
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------------
@@ -55,8 +57,9 @@
  VELOCITY PROFILES             = 1      ;  1                /!\ added !
 /
  CONTINUITY CORRECTION      = YES
-/                              BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
- PRESCRIBED TRACERS VALUES  =     0.0;0.0   ;  1.E-1;0.0
+/
+/ BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
+ PRESCRIBED TRACERS VALUES  =     0.0;0.0   ;  1.E-1;1.E-16
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
