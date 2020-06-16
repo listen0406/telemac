@@ -289,7 +289,7 @@
 !
 !-----------------------------------------------------------------------
 !
- 303    FORMAT(G16.9)
+ 303    FORMAT(G16.9E3)
         IF( ICE_FILES(CLGRFO)%NAME.NE.' ' .AND. OUTPUT ) THEN
           WRITE(LINES%HVAL,303) AT
           WRITE(CELL,302) TRIM(ADJUSTL(LINES%HVAL)),

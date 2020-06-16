@@ -62,12 +62,14 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        import numpy as np
         import matplotlib.pyplot as plt
         from postel.plot_vnv import vnv_plot2d,vnv_plot1d_polylines
         from postel.plot1d import plot1d
 
         # GET TELEMAC RESULT FILES:
         res, _ = self.get_study_res('vnv_1:T2DRES',load_bnd=True)
+        clog_file = self.get_study_file('vnv_1:CLGRFO')
 
         #Plotting mesh
         vnv_plot2d(\
@@ -124,5 +126,23 @@ class VnvStudy(AbstractVnvStudy):
         fig_name='img/l-section-trac'
         print(" "*8+"~> Plotting {}".format(fig_name))
         plt.savefig(fig_name)
-        del plt
-        del res
+
+        #Clogging data file: avaliable area for the flow
+        clog_data = np.loadtxt(clog_file, delimiter=" ", comments='#',skiprows=5)
+        fig, ax = plt.subplots(figsize=(10,5))
+        ax.plot(clog_data[:,0],clog_data[:,4])
+        ax.set_xlabel('Time (s)')
+        ax.set_ylabel('Avaliable area for the rack (m$^2$)')
+        fig_name='img/clog_area'
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        plt.savefig(fig_name)
+
+        #Clogging data file: frazil volume on the grid
+        fig, ax = plt.subplots(figsize=(10,5))
+        ax.plot(clog_data[:,0],clog_data[:,7])
+        ax.set_xlabel('Time (s)')
+        ax.set_ylabel('Frazil volume on the grid (m$^3$)')
+        fig_name='img/clog_volume'
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        plt.savefig(fig_name)
+
