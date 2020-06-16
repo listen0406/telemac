@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE MASS_BALANCE
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE MASS_BALANCE
+!                   ***********************
 !
      &(DT,NPTFR,ENTET,NSICLA,NUMLIQ,NFRLIQ,FLBCLA,
      & LT,NIT,NPOIN,VOLU2D,CHARR,SUSP,EVCL_MB,EVCL_MS,MASSTOT,
@@ -103,7 +103,7 @@
             IF(NCSIZE.GT.1) EROSION_FLUX(ICLA) =
      &                      P_DSUM(EROSION_FLUX(ICLA))
             DO I=1,NPOIN
-             DEPOSITION_FLUX(ICLA) = DEPOSITION_FLUX(ICLA)
+              DEPOSITION_FLUX(ICLA) = DEPOSITION_FLUX(ICLA)
      &                       + FLUDP%ADR(ICLA)%P%R(I)*VOLU2D%R(I)
             ENDDO
             IF(NCSIZE.GT.1) DEPOSITION_FLUX(ICLA) =

@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE FLUSEC_GAI
-!                    *********************
+!                   *********************
+                    SUBROUTINE FLUSEC_GAI
+!                   *********************
 !
      &(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,FLODEL,FLULIM,HZ,
      & ICLA,DOPLOT)

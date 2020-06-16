@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE P_WRIT
-!                    *****************
+!                   *****************
+                    SUBROUTINE P_WRIT
+!                   *****************
 !
      &(BUFFER,N,BYTES,DEST,DATATYPE)
 !

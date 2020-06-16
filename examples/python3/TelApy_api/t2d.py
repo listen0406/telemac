@@ -89,7 +89,7 @@ def main(recompile=True):
     study.init_state_default()
     # Run all time steps
     ntimesteps = study.get("MODEL.NTIMESTEPS")
-    for _ in range(ntimesteps):
+    for _ in range(10):
         study.run_one_time_step()
 
         tmp = study.get_array("MODEL.IKLE")

@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE GAIA_INIT
-!                    ********************
+!                   ********************
+                    SUBROUTINE GAIA_INIT
+!                   ********************
 !
      &(GRAFCOUNT,LISTCOUNT,TELNIT,U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
@@ -119,7 +119,7 @@
 !       READS CS (CONCENTRATION) FROM THE PREVIOUS COMPUTATION FILE
         IF(SUSP) THEN
           DO I=1,NSICLA
-           ALIRE(NVAR_CS+I)=1
+            ALIRE(NVAR_CS+I)=1
           ENDDO
         ENDIF
 !       READS THE LAYER THICKNESSES

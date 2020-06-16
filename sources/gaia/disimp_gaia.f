@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE DISIMP_GAIA
-!                    **********************
+!                   **********************
+                    SUBROUTINE DISIMP_GAIA
+!                   **********************
 !
      &(Q,Q2BOR,NUMLIQ,IFRLIQ,NSOLDIS,WORK1,QBOR,NPTFR,MASK,MESH)
 !

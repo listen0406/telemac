@@ -1,6 +1,6 @@
-!                    *****************************
-                     SUBROUTINE READ_FIC_CONC_GAIA
-!                    *****************************
+!                   *****************************
+                    SUBROUTINE READ_FIC_CONC_GAIA
+!                   *****************************
 !
      &(CGL_GAIA , WHAT , AT , NFIC , LISTIN , FOUND )
 !

@@ -1,6 +1,6 @@
+!                  **********************
+                    SUBROUTINE REAER_WEIR
 !                   **********************
-                     SUBROUTINE REAER_WEIR
-!                    **********************
 !
      &(FORMRS,H1,H2,ABRS,WATTEMP,EPS,O2SATU,TRUP,TN,IND_O2,IR)
 !
