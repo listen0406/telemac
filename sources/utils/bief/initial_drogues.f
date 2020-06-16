@@ -1,6 +1,6 @@
-!                          **********************
-                           MODULE INITIAL_DROGUES
-!                          **********************
+!                         **********************
+                          MODULE INITIAL_DROGUES
+!                         **********************
 !
 !***********************************************************************
 ! TELEMAC V8P0
@@ -71,9 +71,9 @@
 !       1) RANDOM SAMPLING
 !
 !
-!                    ***********************
-                     SUBROUTINE SAMPLE_WPOIN
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE SAMPLE_WPOIN
+!                   ***********************
 !
      &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
      &  NPOIN,NELEM,NELMAX,IKLE,CLSN,X,Y )
@@ -320,9 +320,9 @@
       RETURN
       END SUBROUTINE SAMPLE_WPOIN
 !
-!                  **************************
-                   SUBROUTINE SAMPLE_TRIANGLE
-!                  **************************
+!                 **************************
+                  SUBROUTINE SAMPLE_TRIANGLE
+!                 **************************
 !
      &( IP,NP,NP_MAX,IELM,ITAG,ICLS, TAGP,CLSP,ELTP,SHPP,
      &  XP,YP,X1,Y1,X2,Y2,X3,Y3 )
@@ -404,9 +404,9 @@
       RETURN
       END SUBROUTINE SAMPLE_TRIANGLE
 !
-!                  **************************
-                   SUBROUTINE SAMPLE_POLYLINE
-!                  **************************
+!                 **************************
+                  SUBROUTINE SAMPLE_POLYLINE
+!                 **************************
 !
      &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
      &  NY,IY,VY,NG,XG,YG, NPOIN,NELEM,NELMAX,IKLE,X,Y )
@@ -664,9 +664,9 @@
       RETURN
       END SUBROUTINE SAMPLE_POLYLINE
 !
-!                  ************************
-                   SUBROUTINE SAMPLE_POINTS
-!                  ************************
+!                 ************************
+                  SUBROUTINE SAMPLE_POINTS
+!                 ************************
 !
      &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP, NG,XG,YG,VG,
      &  NPOIN,NELEM,NELMAX,IKLE,X,Y )

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ALMESH
-!                    *****************
+!                   *****************
+                    SUBROUTINE ALMESH
+!                   *****************
 !
      &(MESH,NOM,IELM,SPHERI,CFG,FFORMAT,NFIC,EQUA,REFINE,NPLAN,NPMAX,
      & NPTFRX,NELMAX,PROJECTION,LATI0,LONGI0,CONVERGENCE,RLEVEL)

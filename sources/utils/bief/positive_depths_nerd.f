@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE POSITIVE_DEPTHS_NERD
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE POSITIVE_DEPTHS_NERD
+!                   *******************************
 !
      &(T1,T2,T4,H,HN,MESH,FLODEL,COMPUTE_FLODEL,FLBOR,DT,
      & UNSV2D,NPOIN,GLOSEG1,GLOSEG2,NBOR,NPTFR,

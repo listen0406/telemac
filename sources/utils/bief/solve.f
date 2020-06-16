@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE SOLVE
-!                    ****************
+!                   ****************
+                    SUBROUTINE SOLVE
+!                   ****************
 !
      &(X, A,B,TB,CFG,INFOGR,MESH,AUX)
 !

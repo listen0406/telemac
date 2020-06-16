@@ -1,6 +1,6 @@
-!                      **************************
-                       SUBROUTINE SOLVE_MUMPS_PAR
-!                      **************************
+!                     **************************
+                      SUBROUTINE SOLVE_MUMPS_PAR
+!                     **************************
 !
      &(NPOIN,NSEGB,GLOSEG,MAXSEG,DA,XA,XINC,RHS,TYPEXT,KNOLG,
      & NPOIN_TOT)

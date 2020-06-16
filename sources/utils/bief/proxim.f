@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PROXIM
-!                    *****************
+!                   *****************
+                    SUBROUTINE PROXIM
+!                   *****************
 !
      &(IP,XP,YP,X,Y,NP,NPOIN,IKLE,NELEM,NELMAX)
 !

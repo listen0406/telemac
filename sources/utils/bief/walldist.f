@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE WALLDIST
-!                    *******************
+!                   *******************
+                    SUBROUTINE WALLDIST
+!                   *******************
      &(W_DIST,T11,T12,T13,T14,T15,FLBOR,TB,AM1,AM2,S,
      & LIUBOR,IELMNU,NPTFR,MESH)
 
