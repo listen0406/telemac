@@ -168,7 +168,7 @@
         RT0 = CLOG_TDIAM*COS(ANG)
 !
 !       CLOGGING RATES ( AF = 1.D0 )
-        RATE = 2.0*SIN(ANG)*SIN(ANG)*(1.D0)*( 1.D0-CLOG_EF )/ANG
+        RATE = 2.0*SIN(ANG)*SIN(ANG)*(1.D0)/( 1.D0-CLOG_EF )/ANG
 !
 !-----------------------------------------------------------------------
 !
@@ -268,12 +268,12 @@
           DW = CLOG_VDIST - CLOG_VWDTH(IFRLIQ)
           DV = MAX( CLOG_VWDTH(IFRLIQ),CLOG_VDIAM )
 !         AVAILABLE AREA FOR THE RACK
-          TAW = CLOG_VLGTH(IFRLIQ)*DW*NV
+          TAW = CLOG_VLGTH(IFRLIQ)*DW*(NV-1.D0)
      &      - CLOG_TWDTH(IFRLIQ) * ( CLOG_TLGTH(IFRLIQ)-NV*DV ) * NT
           WRITE(LINES%CELLS(IFRLIQ)%VAL(4),303) TAW
 !         FRAZIL VOLUME FOR THE GRID
           CLOG_VOLUM(IFRLIQ) = CLOG_VOLUM(IFRLIQ) +
-     &      QCV * ( 1.D0-CLOG_EF ) * DT *
+     &      QCV / ( 1.D0-CLOG_EF ) * DT *
      &      ( CLOG_VWDTH(IFRLIQ)*NV + CLOG_TWDTH(IFRLIQ)*NT )
 !         FRAZIL MASS FOR THE GRID
           MASS0 = CLOG_VOLUM(IFRLIQ)*RHO_ICE*( 1.D0 - CLOG_EF )
