@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CLHUVT
-!                    *****************
+!                   *****************
+                    SUBROUTINE CLHUVT
+!                   *****************
 !
      &(NWEIRS,NPSING,NDGA1,NDGB1,ZDIG,X,Y,ZF,IOPTAN,UNORM,CHESTR,
      & NKFROT,KARMAN,T,NTRAC,H,UBOR,VBOR,TBOR,NBOR,

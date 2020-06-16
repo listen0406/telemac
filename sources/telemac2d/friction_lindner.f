@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE FRICTION_LINDNER
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE FRICTION_LINDNER
+!                   ***************************
 !
      &(VA,HA,CF,VK,G,DP,SP,CP)
 !

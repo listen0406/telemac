@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CLSING
-!                    *****************
+!                   *****************
+                    SUBROUTINE CLSING
+!                   *****************
 !
      &(NWEIRS,NPSING,NDGA1,NDGB1,X,Y,ZF,CHESTR,NKFROT,KARMAN,
      & ZDIG,PHIDIG,NBOR,H,T,NTRAC,IOPTAN,UNORM,

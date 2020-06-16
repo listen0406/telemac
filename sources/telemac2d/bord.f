@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE BORD
-!                    ***************
+!                   ***************
+                    SUBROUTINE BORD
+!                   ***************
 !
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,
      & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,

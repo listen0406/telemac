@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DEBIMP
-!                    *****************
+!                   *****************
+                    SUBROUTINE DEBIMP
+!                   *****************
 !
      &(Q,UBOR,VBOR,U,V,H,NUMLIQ,IFRLIQ,WORK1,WORK2,NPTFR,MASK,MESH)
 !

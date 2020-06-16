@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE PROPAG_ADJ
-!                    *********************
+!                   *********************
+                    SUBROUTINE PROPAG_ADJ
+!                   *********************
 !
      &(UN,VN,HN,
      & MESH,ZF,AM1,AM2,AM3,BM1,BM2,CM1,CM2,TM1,

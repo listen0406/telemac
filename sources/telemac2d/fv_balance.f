@@ -67,10 +67,10 @@
         ENDIF
 !       RAIN AND EVAPORATION
         IF(RAIN)THEN
-           CALL VECTOR(T6,'=','MASVEC          ',PLUIE%ELM,
-     &                 1.D0,PLUIE,PLUIE,PLUIE,PLUIE,PLUIE,PLUIE,MESH,
-     &                 MSK,MASKEL)
-           MASS_RAIN =BIEF_SUM(T6)
+          CALL VECTOR(T6,'=','MASVEC          ',PLUIE%ELM,
+     &                1.D0,PLUIE,PLUIE,PLUIE,PLUIE,PLUIE,PLUIE,MESH,
+     &                MSK,MASKEL)
+          MASS_RAIN =BIEF_SUM(T6)
         ENDIF
         MASSES = DT*(MASSES + MASS_RAIN)
       ENDIF

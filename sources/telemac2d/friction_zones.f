@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE FRICTION_ZONES
-!                    *************************
+!                   *************************
+                    SUBROUTINE FRICTION_ZONES
+!                   *************************
 !
      &(MESH, H, U, V, CHESTR, CHBORD, NKFROT, NDEFMA, LINDDP,
      & LINDSP, KFRO_B, NDEF_B, LISRUG, LINDNER, VK,

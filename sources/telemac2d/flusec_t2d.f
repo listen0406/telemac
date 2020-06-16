@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE FLUSEC_T2D
-!                    *********************
+!                   *********************
+                    SUBROUTINE FLUSEC_T2D
+!                   *********************
 !
      &(GLOSEG,DIMGLO,DT,MESH,FLODEL,DOPLOT)
 !

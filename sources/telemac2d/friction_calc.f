@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE FRICTION_CALC
-!                    ************************
+!                   ************************
+                    SUBROUTINE FRICTION_CALC
+!                   ************************
 !
      &(N_START, N_END, KFROT, NDEF, VK, GRAV,
      & KARMAN, CHESTR, DW_MESH, HC, VRES, CF)

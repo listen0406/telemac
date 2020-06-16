@@ -1,6 +1,6 @@
-!                    ****************************
-                     SUBROUTINE ERROR_COMPUTATION
-!                    ****************************
+!                   ****************************
+                    SUBROUTINE ERROR_COMPUTATION
+!                   ****************************
 !
      &(F,MESH,FINEMESH,NELMAX,NPOIN,CORRESP,RLEVELS,NLEVEL,
      & IKLE,FINEIKLE)

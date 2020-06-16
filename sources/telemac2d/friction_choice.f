@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE FRICTION_CHOICE
-!                    **************************
+!                   **************************
+                    SUBROUTINE FRICTION_CHOICE
+!                   **************************
 !
      &(FRICTION_PASS)
 !

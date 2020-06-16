@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE TELEMAC2D_INIT
-!                    **************************
+!                   **************************
+                    SUBROUTINE TELEMAC2D_INIT
+!                   **************************
 !
      &(CODE)
 !
@@ -106,9 +106,9 @@
         DO ITRAC=2,NTRAC
           DO I=1,NPTFR
             LITBOR%ADR(ITRAC)%P%I(I)=LITBOR%ADR(1)%P%I(I)
-              TBOR%ADR(ITRAC)%P%R(I)=  TBOR%ADR(1)%P%R(I)
-             ATBOR%ADR(ITRAC)%P%R(I)= ATBOR%ADR(1)%P%R(I)
-             BTBOR%ADR(ITRAC)%P%R(I)= BTBOR%ADR(1)%P%R(I)
+            TBOR%ADR(ITRAC)%P%R(I)=  TBOR%ADR(1)%P%R(I)
+            ATBOR%ADR(ITRAC)%P%R(I)= ATBOR%ADR(1)%P%R(I)
+            BTBOR%ADR(ITRAC)%P%R(I)= BTBOR%ADR(1)%P%R(I)
           ENDDO
         ENDDO
       ENDIF
@@ -827,8 +827,8 @@
             IF(II.NE.0)THEN
               XSCE(I)=X(II)
               YSCE(I)=Y(II)
-             ENDIF
-           ENDDO
+            ENDIF
+          ENDDO
         ELSEIF(T2D_FILES(T2DSDN)%NAME(1:1).NE.' ') THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING READ_SOURCE_DATA'
           CALL READ_SOURCE_DATA(T2D_FILES(T2DSDN)%LU,NREG)
