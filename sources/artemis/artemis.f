@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE ARTEMIS
-!                    ******************
+!                   ******************
+                    SUBROUTINE ARTEMIS
+!                   ******************
 !
 !
 !***********************************************************************
@@ -242,20 +242,20 @@
 !  IF ANIMATION IS REQUIRED, PREPARES THE OUTPUT FILES
 !
         IF (ANIMFS) THEN
-           CALL WRITE_HEADER(ART_FILES(ARTAMP)%FMT,
-     &                       ART_FILES(ARTAMP)%LU,
-     &                       TITCAS,
-     &                       MAXVAR,
-     &                       TEXTANIM,
-     &                       SORNIM)
-           CALL WRITE_MESH(ART_FILES(ARTAMP)%FMT,
-     &                     ART_FILES(ARTAMP)%LU,
-     &                     MESH,
-     &                     1,
-     &                     MARDAT,
-     &                     MARTIM,
-     &                     T1,T2,
-     &                     NCSIZE.GT.1,NPTIR)
+          CALL WRITE_HEADER(ART_FILES(ARTAMP)%FMT,
+     &                      ART_FILES(ARTAMP)%LU,
+     &                      TITCAS,
+     &                      MAXVAR,
+     &                      TEXTANIM,
+     &                      SORNIM)
+          CALL WRITE_MESH(ART_FILES(ARTAMP)%FMT,
+     &                    ART_FILES(ARTAMP)%LU,
+     &                    MESH,
+     &                    1,
+     &                    MARDAT,
+     &                    MARTIM,
+     &                    T1,T2,
+     &                    NCSIZE.GT.1,NPTIR)
         ENDIF
 !
         IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS FILE PREPARED'
