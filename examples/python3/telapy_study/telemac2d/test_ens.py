@@ -92,6 +92,7 @@ def main():
                                       'vmax std': 2.0}
                         },
                   'Z': {'timefreq': 21600.,
+                        'initial': True,
                         'final': True,
                         'pdf plots': {'vmin': 0.0,
                                       'vmax': 100.0}

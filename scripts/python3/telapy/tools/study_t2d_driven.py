@@ -320,6 +320,7 @@ class Telemac2DStudy(object):
           Var in fields dict entries:
           - 'timelist' : a list of specific time of interest for stored or plotted fields
           - 'timefreq' : frequency of storage or plot of fields of interest
+          - 'initial'  : boolean to store or plot the initial state
           - 'final'    : boolean to store or plot the final state if it is not in the list
           - 'png plots': settings for png plots. If the entry is missing plots are disabled.
           - 'pdf plots': settings for pdf plots. If the entry is missing plots are disabled.
@@ -762,6 +763,10 @@ class Telemac2DStudy(object):
         if self.has_obs:
             self.pretreat_obs()
 
+        # Initial field treatment
+        if self.has_fields:
+            self.store_field(self.at0, initial=True)
+            
         # Main integration loop
         ntstp = self.t2d.get('MODEL.NTIMESTEPS')
         for tstp in range(ntstp):
@@ -841,6 +846,8 @@ class Telemac2DStudy(object):
                                                      for t in self.in_fields[v]['timelist']]
                 else:
                     self.in_fields[v]['tlistmod'] = []
+                if 'initial' not in self.in_fields[v]:
+                    self.in_fields[v]['initial'] = False
                 if 'final' not in self.in_fields[v]:
                     self.in_fields[v]['final'] = False
 
@@ -861,10 +868,11 @@ class Telemac2DStudy(object):
         if self.t2d_mast:
             self.fld_inst = {}
 
-    def store_field(self, curr_time, final=False):
+    def store_field(self, curr_time, initial=False, final=False):
         """
         Store a field of interest at given times
         @param curr_time (float) current simulation time
+        @param initial   (bool)  extra call for initial state
         @param final     (bool)  extra call for final state
         """
         store = False
@@ -874,12 +882,14 @@ class Telemac2DStudy(object):
             fld = self.in_fields[v]
             # Detect storage
             if 'timefreq' in fld:
-                curr_freq = (curr_time - self.at0) % fld['timefreq'] == 0
+                curr_freq = curr_time > self.at0 and \
+                            (curr_time - self.at0) % fld['timefreq'] == 0
             else:
                 curr_freq = False
             store_v[v] = curr_time in fld['tlistmod'] or curr_freq \
                          or (final and fld['final'] and curr_time not in fld['tlistmod']
-                             and not curr_freq)
+                             and not curr_freq) \
+                         or (initial and curr_time == self.at0 and fld['initial'])
             store = store or store_v[v]
 
         if not store:
