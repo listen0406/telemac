@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE LECDON_TELEMAC3D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE LECDON_TELEMAC3D
+!                   ***************************
 !
      &(MOTCAR,FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE,
@@ -2231,7 +2231,7 @@
 !     UCONV,VCONV,WCONV,DM1
       SOREST(14)=.TRUE.
       SOREST(15)=.TRUE.
-      SOREST(16)=.TRUE.
+      IF(NONHYD) SOREST(16)=.TRUE.
       SOREST(18)=.TRUE.
 !     DH AND HN IN A SINGLE 3D ARRAY
       SOREST(19)=.TRUE.
@@ -2242,7 +2242,7 @@
 !     UD,VD,WD
       SOREST(22)=.TRUE.
       SOREST(23)=.TRUE.
-      SOREST(24)=.TRUE.
+      IF(NONHYD) SOREST(24)=.TRUE.
 !     TRACERS
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC

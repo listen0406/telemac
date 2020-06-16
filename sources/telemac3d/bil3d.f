@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE BIL3D
-!                    ****************
+!                   ****************
+                    SUBROUTINE BIL3D
+!                   ****************
 !
      &(LT,NIT,IKLBORL,NPTFR,NETAG)
 !
@@ -235,13 +235,13 @@
      &            *TA%ADR(ITRAC)%P%R(IPBOT%I(I)*NPOIN2+I)
                 ENDIF
               ENDDO
-             ELSE
+            ELSE
               DO I=1,NPOIN2
                 FLUDI(5+ITRAC) = FLUDI(5+ITRAC)
      &          + ATABOF%ADR(ITRAC)%P%R(I)*VOLU2D%R(I)
      &                             *TA%ADR(ITRAC)%P%R(I)
               ENDDO
-             ENDIF
+            ENDIF
           ENDIF
 !
           IF(ATABOS%ADR(ITRAC)%P%TYPR.NE.'0') THEN

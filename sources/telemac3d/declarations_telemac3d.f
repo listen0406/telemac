@@ -1,10 +1,10 @@
-!                    *****************************
-                     MODULE DECLARATIONS_TELEMAC3D
-!                    *****************************
+!                   *****************************
+                    MODULE DECLARATIONS_TELEMAC3D
+!                   *****************************
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P0
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -94,6 +94,10 @@
 !     PRESCRIBED VELOCITY COMPONENTS ON THE LATERAL BOUNDARY
 !
       TYPE(BIEF_OBJ), TARGET :: UBORL,VBORL,WBORL
+!
+!     SAVED PRESCRIBED VELOCITY COMPONENTS ON THE LATERAL BOUNDARY FROM BC FILE
+!
+      TYPE(BIEF_OBJ), TARGET :: UBORCLI,VBORCLI
 !
 !     PRESCRIBED VELOCITY COMPONENTS AT THE FREE SURFACE
 !
@@ -471,6 +475,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: HBOR
 !
+!     SAVED PRESCRIBED DEPTH ON LATERAL BOUNDARIES FROM BC FILE
+!
+      TYPE(BIEF_OBJ), TARGET :: HBORCLI
+!
 !     RAIN IN M/S MULTIPLIED BY VOLU2D, AND VERSION ASSEMBLED IN PARALLEL
 !
       TYPE(BIEF_OBJ), TARGET :: PLUIE,PARAPLUIE
@@ -651,7 +659,7 @@
 !     HINDERED SETTLING METHOD
       INTEGER S3D_HIND_TYPE
 !
-!     SEDIMENT CLASSES TO CONSIDER FOR SUSPENSION 
+!     SEDIMENT CLASSES TO CONSIDER FOR SUSPENSION
       INTEGER ISUSP
 !
       DOUBLE PRECISION S3D_CGEL, S3D_CINI

@@ -1,10 +1,10 @@
-!                    **************************
-                     SUBROUTINE POINT_TELEMAC3D
-!                    **************************
+!                   **************************
+                    SUBROUTINE POINT_TELEMAC3D
+!                   **************************
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P0
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    ALLOCATES TELEMAC3D STRUCTURES.
@@ -1283,7 +1283,7 @@
       ENDIF
 !
       IF (ITURBV.EQ.3.OR.ITURBH.EQ.3) NTR = MAX(NTR,12)
-      IF (ITURBV.EQ.6) NTR = MAX(NTR,12)      
+      IF (ITURBV.EQ.6) NTR = MAX(NTR,12)
       IF (ITURBV.EQ.7.OR.ITURBH.EQ.7) NTR = MAX(NTR,18)
 !     TRAV3 WILL BE USED IN BIEF_VALIDA WITH THIS SIZE
 !     SEE ALIRE3D IN TELEMAC3D.F AND VARSO3 IN POINT_TELEMAC3D.F
@@ -1819,6 +1819,9 @@
         CALL BIEF_ALLVEC(1, FDK,     'FDK   ', IELM3, 1, 1,MESH3D)
         CALL BIEF_ALLVEC(1, FWX,     'FWX   ', IELMU, 1, 1,MESH2D)
         CALL BIEF_ALLVEC(1, FWY,     'FWY   ', IELMU, 1, 1,MESH2D)
+        CALL BIEF_ALLVEC(1, HBORCLI, 'HBORCL', IELM1, 1, 1,MESH2D)
+        CALL BIEF_ALLVEC(1, UBORCLI, 'UBORCL', IELM1, 1, 1,MESH2D)
+        CALL BIEF_ALLVEC(1, VBORCLI, 'VBORCL', IELM1, 1, 1,MESH2D)
       ELSE
         CALL BIEF_ALLVEC(1, WIP,     'WIP   ', 0, 1, 0,MESH2D)
         CALL BIEF_ALLVEC(1, WIPDX,   'WIPDX ', 0, 1, 0,MESH2D)
@@ -1844,6 +1847,9 @@
         CALL BIEF_ALLVEC(1, FDK,     'FDK   ', 0, 1, 0,MESH3D)
         CALL BIEF_ALLVEC(1, FWX,     'FWX   ', 0, 1, 0,MESH2D)
         CALL BIEF_ALLVEC(1, FWY,     'FWY   ', 0, 1, 0,MESH2D)
+        CALL BIEF_ALLVEC(1, HBORCLI, 'HBORCL', 0, 1, 0,MESH2D)
+        CALL BIEF_ALLVEC(1, UBORCLI, 'UBORCL', 0, 1, 0,MESH2D)
+        CALL BIEF_ALLVEC(1, VBORCLI, 'VBORCL', 0, 1, 0,MESH2D)
       ENDIF
 !-----------------------------------------------------------------------
 !
