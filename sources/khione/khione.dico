@@ -1154,6 +1154,25 @@ AIDE =
 AIDE1 =
 'List of liquid boundary numbers where intake racks are present'
 
+NOM = 'SECTIONS COLMATEES'
+NOM1 = 'CLOGGED SECTIONS'
+TYPE = INTEGER
+INDEX = 3
+TAILLE = 1
+MNEMO = 'SECLOG'
+DEFAUT = 0
+DEFAUT1 = 0
+RUBRIQUE = 'COLMATAGE';'CONDITION AUX LIMITES'
+RUBRIQUE1 = 'CLOGGING';'BOUNDARIES CONDITION'
+NIVEAU = 1
+AIDE = 'Liste des noeuds composant les sections sur lequelles
+on a une grille potentiellement colmatee, vont par paire :
+sec1_depart;sec1_arrivee;sec2_depart;sec2_arrivee;...'
+AIDE1 =
+'List of nodes on which the sections represent
+a clogged rack, goes by couple:
+sec1_start;sec1_end;sec2_start;sec2_end;...'
+
 NOM = 'FICHIER DE RESULTATS DE LA GLACE ACCUMULEE'
 NOM1 = 'CLOGGING RESULTS FILE'
 TYPE = CARACTERE

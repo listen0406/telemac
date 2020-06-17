@@ -381,6 +381,21 @@
       ENDIF
 !
       NFRCLOG = DIMENS(1,14)
+      IF(MODULO(DIMENS(1,3),2).EQ.1) THEN
+        IF ( MOTINT( ADRESS(1,3) ).EQ.0 ) THEN
+          NSECLOG = 0
+        ELSE
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'LECDON_KHIONE'
+          WRITE(LU,*) 'CLOOGING SECTION WORKS BY PAIR'
+          WRITE(LU,*) 'PLEASE GIVE A MULTIPLE OF 2 NUMBER OF NODES'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ELSE
+        NSECLOG = DIMENS(1,3)/2
+      ENDIF
+      PRINT*,NSECLOG,' ****************************************'
       IF( MOTINT( ADRESS(1,14) ).EQ.0 ) NFRCLOG = 0
       IF( NFRCLOG.GT.0 ) THEN
 !
