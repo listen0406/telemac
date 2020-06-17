@@ -56,11 +56,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER               K,N,I,IFRLIQ,IELEB
+      INTEGER               K,N,I,IFRLIQ,IELEB,IFILE
       LOGICAL               OUTPUT
-      CHARACTER(LEN=250)    CELL
       DOUBLE PRECISION PI, ANG,RV0,RV1,RT0,RT1, RATE, QCV,CV,CA,
      &      MFBAR,MFVB,MFTB, MFGRD,MFVT,MFTT,MASS0, DW,DV,TAW, NV,NT
+      CHARACTER(LEN=250)    CELL
 !
 !-----------------------------------------------------------------------
 !
@@ -99,11 +99,13 @@
 !         HEADER OF ASCII CLOGGING FILE
 !
           IF( ICE_FILES(CLGRFO)%NAME.NE.' ' ) THEN
-            WRITE(ICE_FILES(CLGRFO)%LU,301) ''
-            WRITE(ICE_FILES(CLGRFO)%LU,301) TITICECAS
-            WRITE(ICE_FILES(CLGRFO)%LU,301) ''
+            IFILE = ICE_FILES(CLGRFO)%LU
+            WRITE(IFILE,301) ''
+            WRITE(IFILE,301) TITICECAS
+            WRITE(IFILE,301) ''
  301        FORMAT('# ',A)
             LINES%HTXT = 'T'
+            WRITE(IFILE,300,ADVANCE='NO') TRIM(ADJUSTL(LINES%HTXT))
             LINES%HUNT = 'S'
             DO IFRLIQ = 1,NFRCLOG
               IF( LINES%CELLS(IFRLIQ)%NVAL.EQ.0 ) THEN
@@ -137,16 +139,19 @@
               LINES%CELLS(IFRLIQ)%TXT(8) = 'CLG_MAS('
      &          // TRIM(ADJUSTL(CELL)) // ')'
               LINES%CELLS(IFRLIQ)%UNT(8) = 'SI'
+              WRITE(IFILE,302,ADVANCE='NO') ( ' ' //
+     &         TRIM(ADJUSTL(LINES%CELLS(IFRLIQ)%TXT(K))), K=1,8)
             ENDDO
-            WRITE(CELL,302) TRIM(ADJUSTL(LINES%HTXT)),
-     &        ( ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%TXT(K)))
-     &        , K=1,8 ), I=1,NFRCLOG )
-            WRITE(ICE_FILES(CLGRFO)%LU,302) TRIM(CELL)
-            WRITE(CELL,302) TRIM(ADJUSTL(LINES%HUNT)),
-     &        ( ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%UNT(K)))
-     &        , K=1,8 ), I=1,NFRCLOG )
-            WRITE(ICE_FILES(CLGRFO)%LU,302) TRIM(CELL)
- 302        FORMAT(A,8A)
+            WRITE(IFILE,300) ''
+            WRITE(IFILE,300,ADVANCE='NO') TRIM(ADJUSTL(LINES%HUNT))
+            DO I = 1,NFRCLOG
+              WRITE(IFILE,302,ADVANCE='NO')
+     &          ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%UNT(K)))
+     &          , K=1,8 )
+            ENDDO
+            WRITE(IFILE,300) ''
+ 300        FORMAT(A)
+ 302        FORMAT(8A)
           ENDIF
         ENDIF
 !
@@ -293,10 +298,14 @@
  303    FORMAT(G16.9E3)
         IF( ICE_FILES(CLGRFO)%NAME.NE.' ' .AND. OUTPUT ) THEN
           WRITE(LINES%HVAL,303) AT
-          WRITE(CELL,302) TRIM(ADJUSTL(LINES%HVAL)),
-     &        ( ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%VAL(K)))
-     &        , K=1,8 ), I=1,NFRCLOG )
-          WRITE(ICE_FILES(CLGRFO)%LU,302) TRIM(CELL)
+          WRITE(ICE_FILES(CLGRFO)%LU,302,ADVANCE='NO')
+     &      TRIM(ADJUSTL(LINES%HVAL))
+          DO I=1,NFRCLOG
+            WRITE(ICE_FILES(CLGRFO)%LU,302,ADVANCE='NO')
+     &        ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%VAL(K)))
+     &        , K=1,8 )
+          ENDDO
+          WRITE(ICE_FILES(CLGRFO)%LU,300) ''
         ENDIF
 !
       ENDIF
