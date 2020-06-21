@@ -2,7 +2,7 @@
                     SUBROUTINE QTRIA2
 !                   *****************
 !
-     &( F     , XK    ,  NF    , NPLAN , NPOIN2, TSTOT )
+     &( F     , XK    ,  NF    , NDIRE , NPOIN2, TSTOT )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   27/06/2011
@@ -37,7 +37,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| XK             |-->| DISCRETIZED WAVE NUMBER
@@ -54,10 +54,10 @@
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)    ::  NF, NPLAN, NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
+      INTEGER, INTENT(IN)    ::  NF, NDIRE, NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
 !.....VARIABLES FROM MODULE TOMAWAC
 !     """""""""""""""""""""""""""""
 ! QINDI           CONFIGURATION INDEX
@@ -138,8 +138,8 @@
                 AP2    = (TETA2-TETA(1))/DTETA
                 IPM    = NINT(AP2)
                 IPP    = IPM + 1
-                IF(IPM.EQ.0) IPM=NPLAN
-                IF(IPP.EQ.NPLAN+1) IPP = 1
+                IF(IPM.EQ.0) IPM=NDIRE
+                IF(IPP.EQ.NDIRE+1) IPP = 1
 !
 !.........COMPUTES COUPLING COEFFICIENTS
 !               """"""""""""""""""""""""""""""""""""
