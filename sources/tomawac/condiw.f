@@ -264,17 +264,17 @@
 !
       IF((INISPE.EQ.1.OR.INISPE.EQ.3.OR.INISPE.EQ.5).AND..NOT.VENT) THEN
 !       SPECTRUM is NULL
-        CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NDIRE),
+        CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NPLAN),
      &              UV, VV,
      &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
      &              ALPHIL, TETA1, SPRED1, TETA2, SPRED2, XLAMDA,NPOIN2,
-     &              NDIRE, NF, 0, DEPTH, FRABI)
+     &              NPLAN, NF, 0, DEPTH, FRABI)
       ELSE
-        CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NDIRE),
+        CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NPLAN),
      &              UV, VV,
      &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
      &              ALPHIL,TETA1,SPRED1,TETA2,SPRED2,XLAMDA,NPOIN2,
-     &              NDIRE, NF, INISPE, DEPTH, FRABI)
+     &              NPLAN, NF, INISPE, DEPTH, FRABI)
       ENDIF
 !
 !-----------------------------------------------------------------------

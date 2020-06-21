@@ -2,7 +2,7 @@
                     SUBROUTINE TETMOY
 !                   *****************
 !
-     &( TETAM , F     , NDIRE , NF    , NPOIN2)
+     &( TETAM , F     , NPLAN , NF    , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   28/06/2011
@@ -46,7 +46,7 @@
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
+!| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| SINMOY         |<->| WORK TABLE
 !| SINTET         |-->| SINE OF TETA ANGLE
@@ -64,8 +64,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)    ::  NF    , NDIRE , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
+      INTEGER, INTENT(IN)    ::  NF    , NPLAN , NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TETAM(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -76,7 +76,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      DTETAR=DEUPI/DBLE(NDIRE)
+      DTETAR=DEUPI/DBLE(NPLAN)
       SEUIL =1.D-10
 !
       DO IP=1,NPOIN2
@@ -94,7 +94,7 @@
           TAUXC=0.D0
           TAUXS=0.D0
 !
-          DO JP=1,NDIRE
+          DO JP=1,NPLAN
             AUXC=COSTET(JP)*DFDTET
             AUXS=SINTET(JP)*DFDTET
             TAUXC=TAUXC+F(IP,JP,JF)*AUXC

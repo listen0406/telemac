@@ -2,7 +2,7 @@
                     SUBROUTINE FREPIC
 !                   *****************
 !
-     &( FPIC, F, NF, NDIRE, NPOIN2 )
+     &( FPIC, F, NF, NPLAN, NPOIN2 )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   15/06/2011
@@ -17,7 +17,7 @@
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| FPIC           |<--| PEAK FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
+!| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -27,8 +27,8 @@
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER,INTENT(IN)             :: NF    , NDIRE , NPOIN2
-      DOUBLE PRECISION,INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
+      INTEGER,INTENT(IN)             :: NF    , NPLAN , NPOIN2
+      DOUBLE PRECISION,INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION,INTENT(INOUT) :: FPIC(NPOIN2)
 !
 !.....LOCAL VARIABLES
@@ -47,7 +47,7 @@
 !.......INTEGRATES WRT DIRECTIONS TO GET E(F)
 !       """""""""""""""""""""""""""""""""""""""""""""""""
           E = 0.D0
-          DO JP = 1, NDIRE
+          DO JP = 1,NPLAN
             E = E + F(IP,JP,JF)
           ENDDO                ! JP
 !

@@ -1,7 +1,7 @@
 !                       *****************
                         SUBROUTINE FDISSK
 !                       *****************
-     &  (FDK,  NPOIN2, NDIRE,FS,ZTEL,NZ,HSMJT,FZNORM,NF)
+     &  (FDK,  NPOIN2, NPLAN,FS,ZTEL,NZ,HSMJT,FZNORM,NF)
 ! WAVE-ENHANCED MIXING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
@@ -9,7 +9,7 @@
 !| FZNORM               WORK ARRAY
 !| HSMJT                WORK ARRAY
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
+!| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NZ             |-->| NUMBER OF PLAN IN TELEMAC3D
 !| XK             |-->| DISCRETIZED WAVE NUMBER
@@ -24,8 +24,8 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)  :: NZ
-      INTEGER, INTENT(IN) :: NPOIN2, NDIRE, NF
-      DOUBLE PRECISION, INTENT(IN) :: FS(NPOIN2,NDIRE,NF)
+      INTEGER, INTENT(IN) :: NPOIN2, NPLAN, NF
+      DOUBLE PRECISION, INTENT(IN) :: FS(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN) :: HSMJT(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: FDK(NPOIN2,NZ)
       DOUBLE PRECISION, INTENT(IN) :: ZTEL(NPOIN2,NZ)
@@ -37,11 +37,11 @@
       DOUBLE PRECISION DTETAR, AUX1,AUXZ
 !
       DEUPI=6.283185307D0
-      IF (NDIRE.EQ.0) THEN
-        WRITE(LU,*) 'FDISSK : NDIRE DIR eq 0 '
+      IF (NPLAN.EQ.0) THEN
+        WRITE(LU,*) 'FDISSK : NPLAN DIR eq 0 '
         CALL PLANTE(1)
       ENDIF
-      DTETAR=DEUPI/DBLE(NDIRE)
+      DTETAR=DEUPI/DBLE(NPLAN)
 
       DO IP=1,NPOIN2
         FZNORM(IP) = 0.D0
@@ -67,7 +67,7 @@
         ENDDO
       ENDDO
 !
-      DO JP=1,NDIRE
+      DO JP=1,NPLAN
         DO JF=1,NF
           AUX1=DFREQ(JF)*DTETAR
           DO IP=1,NPOIN2

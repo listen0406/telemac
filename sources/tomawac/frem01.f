@@ -2,7 +2,7 @@
                     SUBROUTINE FREM01
 !                   *****************
 !
-     &( FM01  , F     , NF    , NDIRE , NPOIN2)
+     &( FM01  , F     , NF    , NPLAN , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   15/06/2011
@@ -54,7 +54,7 @@
 !| FM01           |<--| MEAN FREQUENCIES F01
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
+!| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| TAILF          |-->| SPECTRUM QUEUE FACTOR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -66,8 +66,8 @@
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER,          INTENT(IN) ::  NF    , NDIRE , NPOIN2
-      DOUBLE PRECISION, INTENT(IN) :: F(NPOIN2,NDIRE,NF)
+      INTEGER,          INTENT(IN) ::  NF    , NPLAN , NPOIN2
+      DOUBLE PRECISION, INTENT(IN) :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: FM01(NPOIN2)
 !
 !.....LOCAL VARIABLES
@@ -77,7 +77,7 @@
 !
 !
       SEUIL = 1.D-20
-      DTETAR= DEUPI/DBLE(NDIRE)
+      DTETAR= DEUPI/DBLE(NPLAN)
       DO IP = 1,NPOIN2
         AUX1 = 0.D0
         AUX2 = 0.D0
@@ -88,7 +88,7 @@
         DO JF = 1,NF-1
           AUX3=DTETAR*DFREQ(JF)
           AUX4=AUX3*FREQ(JF)
-          DO JP = 1,NDIRE
+          DO JP = 1,NPLAN
             AUX1 = AUX1 + F(IP,JP,JF)*AUX4
             AUX2 = AUX2 + F(IP,JP,JF)*AUX3
           ENDDO                ! JP
@@ -104,7 +104,7 @@
           AUX3=DTETAR*DFREQ(NF)
           AUX4=AUX3*FREQ(NF)
         ENDIF
-        DO JP = 1,NDIRE
+        DO JP = 1,NPLAN
           AUX1 = AUX1 + F(IP,JP,NF)*AUX4
           AUX2 = AUX2 + F(IP,JP,NF)*AUX3
         ENDDO                   ! JP
