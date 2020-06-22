@@ -60,7 +60,9 @@
 !
       INTEGER, INTENT(IN)              :: K,NK
       DOUBLE PRECISION, INTENT(IN)     :: TWAT,FRZL,FRZL_KP1,TFRZ,DT
-      DOUBLE PRECISION, INTENT(INOUT)  :: SRCF,SRCFK_EXP,SRCFK_IMP
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCF
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCFK_EXP(NK)
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCFK_IMP(NK)
       DOUBLE PRECISION, PARAMETER      :: CV0 = 1.E-16
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -94,7 +96,7 @@
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
         IF(NK.EQ.1) THEN
 !         MAXIMAL DECAY = -FRZL/DT
-          SRCFK_EXP = MAX(-FRZL/DT, SRCF)
+          SRCFK_EXP(K) = MAX(-FRZL/DT, SRCF)
 !
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
         ELSE
@@ -119,13 +121,13 @@
 !         SOURCE TERM FOR CLASS K
           IF(K.EQ.1) THEN
 !           SMALLEST CRISTAL: DOESN'T EXCHANGE WITH LOWER CLASS
-            SRCFK_EXP = -SRCF/(RP1-1.D0)
+            SRCFK_EXP(K) = -SRCF/(RP1-1.D0)
           ELSEIF(K.EQ.NK) THEN
 !           BIGGEST CRISTAL: DOESN'T EXCHANGE WITH HIGHER CLASS
-            SRCFK_EXP = SRCF0/(1.D0-RM1)
+            SRCFK_EXP(K) = SRCF0/(1.D0-RM1)
           ELSE
 !           MEDIUM CRISTAL
-            SRCFK_EXP = SRCF0/(1.D0-RM1) - SRCF/(RP1-1.D0)
+            SRCFK_EXP(K) = SRCF0/(1.D0-RM1) - SRCF/(RP1-1.D0)
           ENDIF
         ENDIF
 !
@@ -136,8 +138,8 @@
 !
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
         IF(NK.EQ.1) THEN
-          SRCFK_EXP = 0.D0
-          SRCFK_IMP = SRCF*(TFRZ-TWAT)
+          SRCFK_EXP(K) = 0.D0
+          SRCFK_IMP(K) = SRCF*(TFRZ-TWAT)
           SRCF = SRCF*CK
 !
 ! ~~>   COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
@@ -147,14 +149,14 @@
 !
 !         SOURCE TERM FOR CLASS K
           IF(K.EQ.1) THEN
-            SRCFK_EXP = 0.D0
-            SRCFK_IMP = -SRCF*(TFRZ-TWAT)/(RP1-1.D0)
+            SRCFK_EXP(K) = 0.D0
+            SRCFK_IMP(K) = -SRCF*(TFRZ-TWAT)/(RP1-1.D0)
           ELSEIF(K.EQ.NK) THEN
-            SRCFK_EXP = SRCF0*(TFRZ-TWAT)/(1.D0-RM1)
-            SRCFK_IMP = 0.D0
+            SRCFK_EXP(K) = SRCF0*(TFRZ-TWAT)/(1.D0-RM1)
+            SRCFK_IMP(K) = 0.D0
           ELSE
-            SRCFK_EXP = SRCF0*(TFRZ-TWAT)/(1.D0-RM1)
-            SRCFK_IMP = -SRCF*(TFRZ-TWAT)/(RP1-1.D0)
+            SRCFK_EXP(K) = SRCF0*(TFRZ-TWAT)/(1.D0-RM1)
+            SRCFK_IMP(K) = -SRCF*(TFRZ-TWAT)/(RP1-1.D0)
           ENDIF
 !
           SRCF = SRCF*CK

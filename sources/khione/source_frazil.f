@@ -71,7 +71,9 @@
       INTEGER, PARAMETER          :: ENERGY_BALANCE_VERSION=0
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
-      DOUBLE PRECISION            :: SRCT,SRCF,SRCFK_EXP, SRCFK_IMP
+      DOUBLE PRECISION            :: SRCT,SRCF
+      DOUBLE PRECISION            :: SRCFK_EXP(NC_FRA)
+      DOUBLE PRECISION            :: SRCFK_IMP(NC_FRA)
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCF
       DOUBLE PRECISION            :: B2,B3,FHC,HIN
 !
@@ -167,19 +169,24 @@
      &          TN%ADR(MIN(J,IND_FRA+NC_FRA-1))%P%R(I),
      &          TMELT%R(I),DT,K,NC_FRA,SRCF,
      &          SRCFK_EXP,SRCFK_IMP)
-!
-!             EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
-              IF(EXPLICIT_TGM.EQV..TRUE.) THEN
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP
-              ELSE
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP
-                TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
-     &                             + SRCFK_IMP*HPROP%R(I)
-              ENDIF
-!
+
 !             SUMMING SRCF AND FRAZIL CONC.
               SUM_SRCF = SUM_SRCF + SRCF
               SUM_FRZL = SUM_FRZL + TN%ADR(J)%P%R(I)
+
+            ENDDO
+!
+            DO K=1,NC_FRA
+              J = IND_FRA+K-1
+!
+!             EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
+              IF(EXPLICIT_TGM.EQV..TRUE.) THEN
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP(K)
+              ELSE
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP(K)
+                TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
+     &                             + SRCFK_IMP(K)*HPROP%R(I)
+              ENDIF
             ENDDO
 !
 ! ~~>       COMPUTE THERMAL VARIATION DUE TO FRAZIL GROWTH/DECAY
