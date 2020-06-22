@@ -69,7 +69,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                          :: K,J
-      DOUBLE PRECISION                 :: TW,QK,CKP1,CKM1
+      DOUBLE PRECISION                 :: TW,QK
       DOUBLE PRECISION                 :: CF(NC_FRA)
       DOUBLE PRECISION                 :: SRCGM(NC_FRA)
       DOUBLE PRECISION                 :: RM1,RP1,FACT
@@ -104,9 +104,19 @@
         IF( TW.GE.TFRZ .AND. TN%ADR(J)%P%R(I).LE.CV0 ) THEN
           SRCGM(K) = 0.D0
         ELSE
-          QK = NUSST(K)*TC_WT/RK_FRZL(K)
-          SRCGM(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
-!         TODO  split growth and melt (holland)
+!         GROWTH
+          IF(TW.LT.TFRZ)THEN
+            QK = NUSST(K)*TC_WT/RK_FRZL(K)
+            SRCGM(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
+!         MELTING
+          ELSE IF(TW.GT.TFRZ)THEN
+            QK = NUSST(K)*TC_WT/RK_FRZL(K)
+            FACT = (1./EK_FRZL(K)) + (1./RK_FRZL(K))
+            SRCGM(K) = 2.D0*QK*FACT/(RHO_ICE*LH_ICE)
+!         EQUILIBIRUM
+          ELSE
+            SRCGM(K) = 0.D0
+          ENDIF
         ENDIF
 !
         IF(ITGM.EQ.1) THEN
