@@ -1,0 +1,59 @@
+////////////////////////////////////////////////////////////////////////
+/// 1-input-output, information
+/// 1.1-computational information
+TITLE = 'CLOGGING AT THE END OF A LONG FLUME'
+////////////////////////////////////////////////////////////////////////
+/// 2-input-output, files
+/// 2.1-names
+BOUNDARY CONDITIONS FILE = 'geo_slowflume.cli'
+////////////////////////////////////////////////////////////////////////
+/// 3-data files
+GEOMETRY FILE = 'geo_slowflume.slf'
+////////////////////////////////////////////////////////////////////////
+/// 4-input-output, graphics and listing
+GRAPHIC PRINTOUT PERIOD = 60
+LISTING PRINTOUT PERIOD = 10
+////////////////////////////////////////////////////////////////////////
+/// 5-thermal budget
+/// 5.1-calibration coefficient
+COEFFICIENT FOR CALIBRATION OF BACK RADIATION = 0.97
+COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT = 0.85
+////////////////////////////////////////////////////////////////////////
+/// 6-clogging
+/// 6.1-physical parameters
+/// 6.1.1-glace
+POROSITY OF ACCUMULATED ICE = 0.67
+ANGLE OF ACCUMULATED ICE = 35.0
+/// 6.1.2-grid
+PHYSICAL CHARACTERISTICS OF THE INTAKE RACK = 0.2;0.0;0.2;0.01
+/// 6.2-boundaries condition
+CLOGGED BOUNDARY NUMBERS = 1
+CLOGGED SECTIONS = 2745;2751
+////////////////////////////////////////////////////////////////////////
+/// 7-computation environment
+/// 7.1-output files
+/// 7.1.1-results files
+CLOGGING RESULTS FILE = 'ice_clogging_v01.prn'
+////////////////////////////////////////////////////////////////////////
+/// 8-thermal budget
+/// 8.1-meteorological processes
+/// 8.1.1-sun
+SOLAR CONSTANT = 0.0
+/// 8.1.2-air
+AIR TEMPERATURE = -5.0
+DEWPOINT TEMPERATURE = 0.0
+CLOUD COVER = 0.2
+VISIBILITY = 1000000000.0
+RAIN = 0.0
+////////////////////////////////////////////////////////////////////////
+/// 9-general
+/// 9.1-physical parameters
+WATER DENSITY = 1000.0
+KINEMATIC WATER VISCOSITY = 1e-06
+////////////////////////////////////////////////////////////////////////
+/// 10-clogging
+CLOGGING ON BARS = True
+////////////////////////////////////////////////////////////////////////
+/// 11-thermal budget
+/// 11.1-meteorological processes
+ATMOSPHERE-WATER EXCHANGE MODEL = 3

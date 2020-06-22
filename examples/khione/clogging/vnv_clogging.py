@@ -40,9 +40,6 @@ class VnvStudy(AbstractVnvStudy):
 
         # clogging section
         cas = TelemacCas('t2d_clogging.cas', get_dico('telemac2d'))
-        ice_cas = TelemacCas('ice_clogging.cas', get_dico('khione'))
-        ice_cas.set = ('CLOGGED SECTIONS', [2745,2751])
-        ice_cas.write('ice_clogging_section.cas')
         cas.set('KHIONE STEERING FILE','ice_clogging_section.cas')
         cas.set('PARALLEL PROCESSORS',1)
 
@@ -51,11 +48,8 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_clogging_section.cas',
                        cas=cas)
 
-        # clogging section
+        # clogging section (parallel)
         cas = TelemacCas('t2d_clogging.cas', get_dico('telemac2d'))
-        ice_cas = TelemacCas('ice_clogging.cas', get_dico('khione'))
-        ice_cas.set = ('CLOGGED SECTIONS', [2745,2751])
-        ice_cas.write('ice_clogging_section.cas')
         cas.set('KHIONE STEERING FILE','ice_clogging_section.cas')
         cas.set('PARALLEL PROCESSORS',4)
 
@@ -64,7 +58,6 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_clogging_section_par.cas',
                        cas=cas)
         del cas
-        del ice_cas
 
     def _check_results(self):
         """
