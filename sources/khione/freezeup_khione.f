@@ -51,7 +51,7 @@
 !| TWAT      |-->| WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_KHIONE, ONLY : RHO_ICE,LH_ICE,TC_WT,CV0,
+      USE DECLARATIONS_KHIONE, ONLY : RHO_ICE,LH_ICE,TC_WT,
      &  RK_FRZL,EK_FRZL,VK_FRZL,NUSST,EXPLICIT_TGM
       IMPLICIT NONE
 !
@@ -72,11 +72,11 @@
       SRCF0 = SRCF
 !
 ! ~~> COMPUTING MINIMUM FRAZIL CONC.
-      CK = MAX(CV0, FRZL) ! TODO: ONLY FOR MONOCLASS
+      CK = MAX(1.D-16, FRZL)
       CK = MAX(CK, VK_FRZL(K))
 !
 ! ~~> COMPUTING THERMAL GROWTH / DECAY
-      IF( TWAT.GE.TFRZ .AND. FRZL.LE.CV0 ) THEN
+      IF( TWAT.GE.TFRZ .AND. FRZL.LE.1.D-16 ) THEN
         SRCF = 0.D0
       ELSE
         QK = NUSST(K)*TC_WT/EK_FRZL(K)

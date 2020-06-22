@@ -39,7 +39,7 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,EXPLICIT_TGM
+     &                LH_ICE,EXPLICIT_TGM,SEED
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -137,6 +137,11 @@
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
             ENDIF
 !
+!           ~~~~~~~~~~~~~~~~~~
+! ~~>       FRAZIL ICE SEEDING
+!           ~~~~~~~~~~~~~~~~~~
+            TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I) + SEED
+
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SUPER COOLING AND FRAZIL ICE GROWTH
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
