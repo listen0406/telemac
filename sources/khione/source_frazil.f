@@ -46,6 +46,7 @@
      &                           FRAZIL_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
      &                            SECONDARY_NUCLEATION,
+     &                            FLOCULATION_BREAUP, 
      &                            EROSION_DEPOSITION
 !
       IMPLICIT NONE
@@ -75,7 +76,7 @@
       DOUBLE PRECISION            :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
       DOUBLE PRECISION            :: SRCSN(NC_FRA)
-!      DOUBLE PRECISION            :: SRCFB(NC_FRA)
+      DOUBLE PRECISION            :: SRCFB(NC_FRA)
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
       DOUBLE PRECISION            :: B2,B3,FHC,HIN
 !
@@ -147,8 +148,7 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 ! ~~>       GET TURBULENT PARAMETERS TODO
-!            CALL TURBULENT_PARAMETERS(I, TN, KFRA,
-!                            EPSFRA, ALPHAFRA)
+!            CALL TURBULENT_PARAMETERS(I, TN, KGM, EPSGM, ALPHAGM)
 !
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
@@ -157,11 +157,12 @@
 ! ~~>       COMPUTE SECONDARY NUCLEATION
             CALL SECONDARY_NUCLEATION(I,TN,SRCSN,4.D-4)
 !
-! ~~>       COMPUTE FLOCULATION TODO
-!            CALL FLOCULATION()
+! ~~>       COMPUTE FLOCULATION
+            CALL FLOCULATION_BREAUP(I,TN,SRCFB)
 !
 ! ~~>       FRAZIL ICE SEEDING
-            TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I) + SEED
+            TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I)
+     &                               + SEED%R(I)
 !
 ! ~~>       FLUX LIMITOR TO RESPECT MIN/MAX CONC. OF FRAZIL TODO
 !
@@ -171,11 +172,11 @@
               IF(ITGM.EQ.1) THEN
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
      &                             + SRCGM_EXP(K)
-     &                             + SRCSN(K)
+     &                             + SRCSN(K) + SRCFB(K)
               ELSE IF(ITGM.EQ.2) THEN
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) 
      &                             + SRCGM_EXP(K)
-     &                             + SRCSN(K)
+     &                             + SRCSN(K) + SRCFB(K)
                 TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
      &                             + SRCGM_IMP(K)*HPROP%R(I)
               ENDIF
@@ -197,12 +198,6 @@
               TIMP%ADR(IND_T)%P%R(I) = TIMP%ADR(IND_T)%P%R(I)
      &                               - SRCT*HPROP%R(I)
             ENDIF
-!
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       BUOYANCY VELOCITY OF FRAZIL GRANULES
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!           TODO
-!           VBB%R(I) = ...
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       FRAZIL ICE SINK/SOURCE TERM DUE TO MASS EXCHANGES

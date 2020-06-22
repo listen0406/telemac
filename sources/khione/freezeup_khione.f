@@ -18,7 +18,7 @@
 !
       PRIVATE
       PUBLIC :: THERMAL_GROWTH,MELTING_POINT,
-     &          SECONDARY_NUCLEATION,
+     &          SECONDARY_NUCLEATION, FLOCULATION_BREAUP,
      &          NUSSELT,BUOYANCY_VELOCITY,
      &          EROSION_DEPOSITION,CLOGGED_ON_BAR
 !
@@ -332,11 +332,101 @@
 !
       ENDIF
 !
+!-----------------------------------------------------------------------
+!
       RETURN
 !
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE SECONDARY_NUCLEATION
+!
+!=======================================================================
+!
+!              *****************************
+               SUBROUTINE FLOCULATION_BREAUP
+!              *****************************
+!
+     &  ( I, TN, SRCFB )
+!
+!***********************************************************************
+! KHIONE   V8P2
+!***********************************************************************
+!
+!brief    Computes floculation & breaking
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| I          |-->| CELL INDEX
+!| TN         |-->| TRACERS
+!| SRCFB      |<->| EXPLICIT SOURCE OF FRAZIL
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA, IND_FRA, RK_FRZL,
+     &  IFLOC, AFLOC
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(BIEF_OBJ), INTENT(IN)       :: TN
+      INTEGER, INTENT(IN)              :: I
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCFB(NC_FRA)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER                          :: K,J
+      DOUBLE PRECISION                 :: CF, CF0
+      DOUBLE PRECISION                 :: BETA, BETA0, DELTA, DELTA0
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+!     NO FLOCULATION & BREAUP
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+      IF((IFLOC.EQ.0).OR.(NC_FRA.EQ.1)) THEN
+        DO K=1,NC_FRA
+          SRCFB(K) = 0.D0
+        ENDDO
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     SVENSSON & OMSTEDT 1994
+!     + MASS CONSERVATION CORRECTION
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(IFLOC.EQ.1) THEN
+        DO K=1,NC_FRA
+          J = IND_FRA+K-1
+!
+          IF(K.EQ.1) THEN
+            CF = TN%ADR(J)%P%R(I)
+            BETA = AFLOC*RK_FRZL(K)/RK_FRZL(1)
+            DELTA = (RK_FRZL(K+1)/RK_FRZL(K))**3
+            SRCFB(K) = -DELTA*BETA*CF
+!
+          ELSE IF(K.EQ.NC_FRA) THEN
+            BETA0 = BETA
+            CF0 = TN%ADR(J-1)%P%R(I)
+            DELTA0 = (RK_FRZL(K)/RK_FRZL(K-1))**3
+            SRCFB(K) = DELTA0*BETA0*CF0
+!
+          ELSE
+            CF = TN%ADR(J)%P%R(I)
+            CF0 = TN%ADR(J-1)%P%R(I)
+            BETA0 = BETA
+            BETA  = AFLOC*RK_FRZL(K)/RK_FRZL(1)
+            DELTA0 = (RK_FRZL(K)/RK_FRZL(K-1))**3
+            DELTA  = (RK_FRZL(K+1)/RK_FRZL(K))**3
+            SRCFB(K) = -DELTA*BETA*CF + DELTA0*BETA0*CF0
+          ENDIF
+        ENDDO
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END SUBROUTINE FLOCULATION_BREAUP
 !
 !=======================================================================
 !
@@ -350,7 +440,7 @@
 ! KHIONE   V8P2
 !***********************************************************************
 !
-!brief    Computes the NUsselt number for thermal growth
+!brief    Computes the Nusselt number for thermal growth
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| RADIUS   |-->| RADIUS OF FRAZIL PARTICLE
@@ -369,7 +459,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      KOLML = (XNU**3D0/EPS)**(1.D0/4.D0)
+      KOLML = (XNU**3/EPS)**(1.D0/4.D0)
       MSTAR = RADIUS/KOLML
       PR = RO0*CP_EAU*NUT/TC_WT
       PR12 = PR**0.5D0

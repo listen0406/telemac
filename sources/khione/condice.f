@@ -63,6 +63,15 @@
 !
 !-----------------------------------------------------------------------
 !
+!   FRAZIL ICE
+!
+!     FREEZING POINT OF WATER ( 0.oC BY DEFAULT )
+      CALL OS('X=C     ', X=TMELT, C=CST_TMELT )
+!     FRAZIL ICE SEEDING RATE AT FREE SURFACE
+      CALL OS('X=C     ', X=SEED, C=SEEDR )
+!
+!-----------------------------------------------------------------------
+!
 !   ICE COVER
 !
 !     PROBABILITY OF FRAZIL DEPOSITION - OPEN WATER
@@ -90,9 +99,6 @@
 !     VERTICAL TURBULENT INTENSITY
       CALL OS('X=C     ', X=VZ, C=0.D0 )
 !
-!     FREEZING POINT OF WATER ( 0.oC BY DEFAULT )
-      CALL OS('X=C     ', X=TMELT, C=CST_TMELT )
-
 !-----------------------------------------------------------------------
 !
 !     PREVIOUS ICE COVER COMPUTATION FILE
