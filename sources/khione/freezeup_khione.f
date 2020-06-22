@@ -13,7 +13,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -247,7 +246,6 @@
 !| THICKNESS |-->| THICKNESS OF FRAZIL PARTICLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC2D, ONLY : GRAV
       USE DECLARATIONS_KHIONE, ONLY : IBUOY, NC_FRA, XNU, DE,
      &                                RO0, RHO_ICE
       IMPLICIT NONE
@@ -256,6 +254,7 @@
 !
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
       DOUBLE PRECISION, PARAMETER      :: CKD = 0.47D0
+      DOUBLE PRECISION, PARAMETER      :: GRAV = 9.81D0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
