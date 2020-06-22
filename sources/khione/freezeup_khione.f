@@ -104,8 +104,7 @@
         IF( TW.GE.TFRZ .AND. TN%ADR(J)%P%R(I).LE.CV0 ) THEN
           SRCGM(K) = 0.D0
         ELSE
-          QK = NUSST(K)*TC_WT/EK_FRZL(K)
-!          QK = NUSST(K)*TC_WT/RK_FRZL(K) ! TODO  HOLLAND
+          QK = NUSST(K)*TC_WT/RK_FRZL(K)
           SRCGM(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
 !         TODO  split growth and melt (holland)
         ENDIF
