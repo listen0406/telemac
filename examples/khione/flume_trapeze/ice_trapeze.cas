@@ -28,10 +28,10 @@
 /  PHYSICAL PROPERTIES FOR THERMAL GROWTH
 /----------------------------------------------------------------------
 /
- NUSSELT NUMBER = 1.
+ NUSSELT NUMBER = 4.
  FRAZIL CRYSTALS RADIUS = 1.0E-4
  FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 8.
- FRAZIL SEEDING RATE = 0.
+ FRAZIL SEEDING RATE = 1.E-10
  SCHEME OPTION FOR THERMAL GROWTH = 1
 /
 /----------------------------------------------------------------------

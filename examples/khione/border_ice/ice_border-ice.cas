@@ -47,10 +47,10 @@
 /----------------------------------------------------------------------
 /
  NUSSELT NUMBER = 1.
- FRAZIL CRYSTALS RADIUS = 1.0E-4
+ FRAZIL CRYSTALS RADIUS = 1.E-4
  FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 8.
- FRAZIL SEEDING RATE = 0.
- SCHEME OPTION FOR THERMAL GROWTH = 1
+ FRAZIL SEEDING RATE = 1.E-10
+ SCHEME OPTION FOR THERMAL GROWTH = 2
 /
 /----------------------------------------------------------------------
 /  STATIC BORDER ICE

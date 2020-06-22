@@ -10,7 +10,7 @@
 /
  GEOMETRY FILE                = 'geo_longflume.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
- RESULTS FILE                 = 'r2d_growth_implicit.slf'
+ RESULTS FILE                 = 'r2d_meltdown.slf'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

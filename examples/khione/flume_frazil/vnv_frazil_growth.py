@@ -27,14 +27,14 @@ class VnvStudy(AbstractVnvStudy):
         # initial steady state
         self.add_study('vnv_1', 'telemac2d', 't2d_frazil_ini.cas')
 
-        # implicit thermal growth
+        # explicit thermal growth
         self.add_study('vnv_2', 'telemac2d', 't2d_frazil_growth.cas')
         cas = TelemacCas('t2d_frazil_growth.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('vnv_3', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         del cas
 
-        # explicit thermal growth
+        # implicit thermal growth
         cas = TelemacCas('t2d_frazil_growth.cas', get_dico('telemac2d'))
         cas.set('KHIONE STEERING FILE', 'ice_frazil_growth_implicit.cas')
         self.add_study('vnv_4', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
@@ -42,7 +42,7 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_5', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         del cas
 
-        # implicit thermal growth with salinity
+        # thermal growth with salinity
         cas = TelemacCas('t2d_frazil_growth_sal.cas', get_dico('telemac2d'))
         self.add_study('vnv_6', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
@@ -54,20 +54,20 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-#        # Implicit thermal growth
-#        self.check_epsilons('vnv_2:T2DRES', 'f2d_growth_explicit.slf', eps=[1.E-8])
-#        self.check_epsilons('vnv_3:T2DRES', 'f2d_growth_explicit.slf', eps=[1.E-8])
-#        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-8])
+        # Implicit thermal growth
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_growth_explicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_3:T2DRES', 'f2d_growth_explicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-6])
 
-#        # Explicit thermal growth
-#        self.check_epsilons('vnv_4:T2DRES', 'f2d_growth_implicit.slf', eps=[1.E-8])
-#        self.check_epsilons('vnv_5:T2DRES', 'f2d_growth_implicit.slf', eps=[1.E-8])
-#        self.check_epsilons('vnv_4:T2DRES', 'vnv_5:T2DRES', eps=[1.E-8])
+        # Explicit thermal growth
+        self.check_epsilons('vnv_4:T2DRES', 'f2d_growth_implicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_5:T2DRES', 'f2d_growth_implicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_4:T2DRES', 'vnv_5:T2DRES', eps=[1.E-6])
 
-#        # Implicit thermal growth with salinity
-#        self.check_epsilons('vnv_6:T2DRES', 'f2d_growth_salinity.slf', eps=[1.E-8])
-#        self.check_epsilons('vnv_7:T2DRES', 'f2d_growth_salinity.slf', eps=[1.E-8])
-#        self.check_epsilons('vnv_6:T2DRES', 'vnv_7:T2DRES', eps=[1.E-8])
+        # Implicit thermal growth with salinity
+        self.check_epsilons('vnv_6:T2DRES', 'f2d_growth_salinity.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_7:T2DRES', 'f2d_growth_salinity.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_6:T2DRES', 'vnv_7:T2DRES', eps=[1.E-6])
 
 
     def _post(self):

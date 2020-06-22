@@ -54,9 +54,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        self.check_epsilons('vnv_2:T2DRES', 'f2d_trapeze.slf', eps=[1.E-8])
-        self.check_epsilons('vnv_3:T2DRES', 'f2d_trapeze.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_trapeze.slf', eps=[1.E-6])
 
 
     def _post(self):
