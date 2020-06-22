@@ -13,12 +13,13 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
       PRIVATE
       PUBLIC :: THERMAL_GROWTH,MELTING_POINT,
-     &          NUSSELT,
+     &          NUSSELT,BUOYANCY_VELOCITY,
      &          EROSION_DEPOSITION,CLOGGED_ON_BAR
 !
 !=======================================================================
@@ -229,6 +230,59 @@
 !
 !=======================================================================
 !
+!           *******************************************
+            DOUBLE PRECISION FUNCTION BUOYANCY_VELOCITY
+!           *******************************************
+!
+     &  ( RADIUS, THICKNESS )
+!
+!***********************************************************************
+! KHIONE   V8P2
+!***********************************************************************
+!
+!brief    Computes the buoyancy velocity of frazil particles
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| RADIUS    |-->| RADIUS OF FRAZIL PARTICLE
+!| THICKNESS |-->| THICKNESS OF FRAZIL PARTICLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE DECLARATIONS_TELEMAC2D, ONLY : GRAV
+      USE DECLARATIONS_KHIONE, ONLY : IBUOY, NC_FRA, XNU, DE,
+     &                                RO0, RHO_ICE
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
+      DOUBLE PRECISION, PARAMETER      :: CKD = 0.47D0
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      IF (IBUOY.EQ.0) THEN
+!       DALY (1984)
+        BUOYANCY_VELOCITY = 30.D0*RADIUS**1.2D0
+
+      ELSE IF (IBUOY.EQ.1) THEN
+!       MATOUSEK (1992)
+        BUOYANCY_VELOCITY = 1.31D-5*((2.D0*RADIUS)**0.29D0)
+     &                             *(THICKNESS**0.61D0)/XNU
+
+      ELSE IF (IBUOY.EQ.2) THEN
+!       GOSIK & OSTERKAMP (1983)
+        BUOYANCY_VELOCITY = SQRT(4.D0*(RO0-RHO_ICE)
+     &                      *GRAV*RADIUS/(DE*RO0*CKD))
+!
+      ENDIF
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END FUNCTION BUOYANCY_VELOCITY
+!
+!=======================================================================
+!
 !              ***************************************
                DOUBLE PRECISION FUNCTION MELTING_POINT
 !              ***************************************
@@ -301,7 +355,7 @@
 !| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_KHIONE, ONLY : AF,SURF_EF
+      USE DECLARATIONS_KHIONE, ONLY : AF, SURF_EF
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
