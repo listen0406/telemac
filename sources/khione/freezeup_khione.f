@@ -112,8 +112,6 @@
 !
         IF(ITGM.EQ.1) THEN
           SRCGM(K) = SRCGM(K)*(TFRZ-TW)*CF(K)
-        ELSE IF(ITGM.EQ.2) THEN
-          SRCGM(K) = SRCGM(K)
         ENDIF
 !
       ENDDO
@@ -192,10 +190,10 @@
                 SRCGM_EXP(K) = 0.D0
                 SRCGM_IMP(K) =-SRCGM(K)*(TFRZ-TW)/(RP1-1.D0)
               ELSEIF(K.EQ.NC_FRA) THEN
-                SRCGM_EXP(K) = SRCGM(K-1)*CF(K-1)*(TFRZ-TW)/(1.D0-RM1)
+                SRCGM_EXP(K) = SRCGM(K-1)*(TFRZ-TW)/(1.D0-RM1)
                 SRCGM_IMP(K) = 0.D0
               ELSE
-                SRCGM_EXP(K) = SRCGM(K-1)*CF(K-1)*(TFRZ-TW)/(1.D0-RM1)
+                SRCGM_EXP(K) = SRCGM(K-1)*(TFRZ-TW)/(1.D0-RM1)
                 SRCGM_IMP(K) =-SRCGM(K)*(TFRZ-TW)/(RP1-1.D0)
               ENDIF
 !
@@ -226,7 +224,7 @@
 !
 !       SUMMING SRCGM AND FRAZIL CONC.
         SUM_SRCGM = SUM_SRCGM + SRCGM(K)
-        SUM_FRZL = SUM_FRZL + TN%ADR(J)%P%R(I)
+        SUM_FRZL = SUM_FRZL + CF(K)
 !
       ENDDO
 !

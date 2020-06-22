@@ -122,6 +122,7 @@
       BD_ICE = MOTLOG(ADRESS(3,4))
       SALINITY = MOTLOG(ADRESS(3,5))
       NC_FRA = MOTINT(ADRESS(1,22))
+      ITGM = MOTINT( ADRESS(1,11) )
 !
 !----------------------------------------------------------------
 !
