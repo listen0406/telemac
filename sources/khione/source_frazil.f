@@ -39,14 +39,16 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,ITGM,SEED,RK_FRZL,NUSSI,NUSST,NUSS
+     &                LH_ICE,ITGM,SEED,RK_FRZL,NUSSI,NUSST,NUSS,
+     &                KGM,EPSGM,ALPGM,NUTGM
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           FRAZIL_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
      &                            SECONDARY_NUCLEATION,
-     &                            FLOCULATION_BREAUP, 
+     &                            FLOCULATION_BREAUP,
+     &                            TURBULENT_PARAMETERS,
      &                            EROSION_DEPOSITION
 !
       IMPLICIT NONE
@@ -61,7 +63,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)     :: TN
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+      TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)     :: HPROP,U,V
       DOUBLE PRECISION, INTENT(IN)   :: LAMBD0
 !
@@ -124,9 +126,9 @@
 ! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
           IF( HPROP%R(I).GT.EPS ) THEN
 !
-! ~~>       WIND SPEED EFFECTS ON ICE
+! ~~>       WIND SPEED
             WMAG = SQRT( WINDX%R(I)**2 + WINDY%R(I)**2 )
-! ~~>       FLOW SPEED EFFECTS ON ICE
+! ~~>       FLOW SPEED
             VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~
@@ -147,15 +149,17 @@
 ! ~~>       SUPER COOLING AND FRAZIL ICE EVOLUTION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-! ~~>       GET TURBULENT PARAMETERS TODO
-!            CALL TURBULENT_PARAMETERS(I, TN, KGM, EPSGM, ALPHAGM)
+! ~~>       TURBULENT PARAMETERS
+            CALL TURBULENT_PARAMETERS(I,TN,VMAG,HPROP%R(I),
+     &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I))
 !
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
-     &        SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL)
+     &        SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
+     &        EPSGM%R(I),ALPGM%R(I),NUTGM%R(I))
 
 ! ~~>       COMPUTE SECONDARY NUCLEATION
-            CALL SECONDARY_NUCLEATION(I,TN,SRCSN,4.D-4)
+            CALL SECONDARY_NUCLEATION(I,TN,SRCSN,EPSGM%R(I))
 !
 ! ~~>       COMPUTE FLOCULATION
             CALL FLOCULATION_BREAUP(I,TN,SRCFB)

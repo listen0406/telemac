@@ -19,7 +19,7 @@
       PRIVATE
       PUBLIC :: THERMAL_GROWTH,MELTING_POINT,
      &          SECONDARY_NUCLEATION, FLOCULATION_BREAUP,
-     &          NUSSELT,BUOYANCY_VELOCITY,
+     &          NUSSELT,TURBULENT_PARAMETERS,BUOYANCY_VELOCITY,
      &          EROSION_DEPOSITION,CLOGGED_ON_BAR
 !
 !=======================================================================
@@ -32,7 +32,8 @@
                      SUBROUTINE THERMAL_GROWTH
 !                    *************************
 !
-     &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL)
+     &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
+     &    EPS,ALPHA,NUT)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -49,6 +50,9 @@
 !| SRCGM_IMP  |<->| IMPLICIT SOURCE OF FRAZIL
 !| SUM_SRCGM  |<->| SUM OF THERMAL GROWTH SOURCES (FOR TEMPERATURE SRC)
 !| SUM_FRZL   |<->| SUM OF FRAZIL (TOTAL FRAIL CONC. FOR TEMPERATURE SRC)
+!| EPS        |-->| TURBULENT DISSIPATION RATE
+!| ALPHA      |-->| TURBULENT INTENSITY
+!| NUT        |-->| TURBULENT VISCOSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -62,6 +66,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
       DOUBLE PRECISION, INTENT(IN)     :: DT,TFRZ
+      DOUBLE PRECISION, INTENT(IN)     :: EPS,ALPHA,NUT
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
@@ -98,7 +103,7 @@
         IF (NUSSI.EQ.1) THEN
           NUSST(K) = NUSS
         ELSE IF (NUSSI.EQ.2) THEN
-          NUSST(K) = NUSSELT(RK_FRZL(K), 0.2D0, 4.D-4, 2.D-6)
+          NUSST(K) = NUSSELT(RK_FRZL(K), EPS, ALPHA, NUT)
         ENDIF
 !
 ! ~~>   GROWTH
@@ -430,11 +435,98 @@
 !
 !=======================================================================
 !
+!              *******************************
+               SUBROUTINE TURBULENT_PARAMETERS
+!              *******************************
+!
+     &  ( I, TN, VMAG, H, KT, EPS, ALPHA, NUT )
+!
+!***********************************************************************
+! KHIONE   V8P2
+!***********************************************************************
+!
+!brief    Computes turbulent parameters for frazil ice model
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| I        |-->| CELL INDEX
+!| TN       |-->| TRACERS
+!| VMAG     |-->| VELOCITY MAGNITUDE
+!| H        |-->| WATER DEPTH
+!| KT       |<->| MEAN TURBULENT KINETIC ENERGY
+!| EPS      |<->| MEAN TURBULENT DISSIPATION RATE
+!| ALPHA    |<->| TURBULENT INTENSITY
+!| NUT      |<->| TURBULENT VISCOSITY
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA, IND_FRA, XNU
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(BIEF_OBJ), INTENT(IN)       :: TN
+      INTEGER, INTENT(IN)              :: I
+      DOUBLE PRECISION, INTENT(IN)     :: VMAG,H
+      DOUBLE PRECISION, INTENT(INOUT)  :: KT,EPS,ALPHA,NUT
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, PARAMETER               :: ITURB = 0
+      DOUBLE PRECISION, PARAMETER      :: KARMAN_CONST = 0.4
+      DOUBLE PRECISION, PARAMETER      :: HEPS = 1.D-3
+      DOUBLE PRECISION                 :: USTAR,FACT0,FACT1,HTEMP
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     CONSTANTS (FOR TEST PURPOSES)
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      IF(ITURB.EQ.0) THEN
+        KT = 1.7D-4
+        EPS = 13.D-4
+        NUT = 2.D-6
+        ALPHA = 0.1D0
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     DEPTH AVERAGED K, EPS
+!     FROM MIXING LENGTH VERTICAL PROFILE
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     TODO
+      ELSE IF(ITURB.EQ.1) THEN
+!       TODO: GET FRICTION VELOCITY FROM T2D = SQRT(TAU/RHO)
+        USTAR = 0.1D0
+        HTEMP = MAX(H, HEPS)
+        FACT0 = (HTEMP/2.D0 - XNU/USTAR + XNU**2/(2.D0*HTEMP*USTAR**2))
+        FACT1 = (LOG(HTEMP*USTAR/XNU) - 1.D0 + XNU/(HTEMP*USTAR))
+        KT = (USTAR**2)*FACT0/0.3D0
+        EPS = (USTAR**3)*FACT1/KARMAN_CONST
+        NUT = 0.09*KT**2/EPS
+        ALPHA = SQRT(2*KT)/VMAG
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     DEPTH AVERAGED K, EPS
+!     FROM TELEMAC2D K-EPS MODEL
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~
+!      ELSE IF(ITURB.EQ.2) THEN
+!     TODO
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END SUBROUTINE TURBULENT_PARAMETERS
+!
+!=======================================================================
+!
 !              *********************************
                DOUBLE PRECISION FUNCTION NUSSELT
 !              *********************************
 !
-     &  ( RADIUS, ALPHA, EPS, NUT )
+     &  ( RADIUS, EPS, ALPHA, NUT )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -444,8 +536,8 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| RADIUS   |-->| RADIUS OF FRAZIL PARTICLE
-!| ALPHA    |-->| TURBULENT INTENSITY
 !| EPS      |-->| TURBULENT DISSIPATION RATE
+!| ALPHA    |-->| TURBULENT INTENSITY
 !| NUT      |-->| TURBULENT VISCOSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
