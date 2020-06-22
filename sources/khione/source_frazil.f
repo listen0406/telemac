@@ -39,12 +39,13 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,EXPLICIT_TGM,SEED
+     &                LH_ICE,EXPLICIT_TGM,SEED,RK_FRZL,NUSSI,NUSST,NUSS
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           FRAZIL_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
+     &                            NUSSELT,
      &                            EROSION_DEPOSITION
 !
       IMPLICIT NONE
@@ -148,12 +149,17 @@
             SRCF = 0.D0
             SUM_SRCF = 0.D0
             SUM_FRZL = 0.D0
-
-! ~~>       TODO: COMPUTE TURBULENT NUSSELT
 !
 ! ~~>       LOOP ON ALL CLASS OF FRAZIL CRISTALS
             DO K=1,NC_FRA
               J = IND_FRA+K-1
+!
+!             COMPUTE NUSSLET NUMBER OF FRAZIL CLASS K
+              IF (NUSSI.EQ.1) THEN
+                NUSST(K) = NUSS
+              ELSE IF (NUSSI.EQ.2) THEN
+                NUSST(K) = NUSSELT(RK_FRZL(K), 0.2D0, 4.D-4, 2.D-6)
+              ENDIF
 !
 !             COMPUTE THERMAL GROWTH OF FRAZIL CLASS K
               CALL THERMAL_GROWTH(

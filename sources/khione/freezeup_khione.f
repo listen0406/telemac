@@ -18,6 +18,7 @@
 !
       PRIVATE
       PUBLIC :: THERMAL_GROWTH,MELTING_POINT,
+     &          NUSSELT,
      &          EROSION_DEPOSITION,CLOGGED_ON_BAR
 !
 !=======================================================================
@@ -60,11 +61,12 @@
       INTEGER, INTENT(IN)              :: K,NK
       DOUBLE PRECISION, INTENT(IN)     :: TWAT,FRZL,FRZL_KP1,TFRZ,DT
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCF,SRCFK_EXP,SRCFK_IMP
+      DOUBLE PRECISION, PARAMETER      :: CV0 = 1.E-16
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION CK,QK,SRCF0
-      DOUBLE PRECISION RM1,RP1,FACT
+      DOUBLE PRECISION                 :: CK,QK,SRCF0
+      DOUBLE PRECISION                 :: RM1,RP1,FACT
 !
 !-----------------------------------------------------------------------
 !
@@ -72,11 +74,11 @@
       SRCF0 = SRCF
 !
 ! ~~> COMPUTING MINIMUM FRAZIL CONC.
-      CK = MAX(1.D-16, FRZL)
+      CK = MAX(CV0, FRZL)
       CK = MAX(CK, VK_FRZL(K))
 !
 ! ~~> COMPUTING THERMAL GROWTH / DECAY
-      IF( TWAT.GE.TFRZ .AND. FRZL.LE.1.D-16 ) THEN
+      IF( TWAT.GE.TFRZ .AND. FRZL.LE.CV0 ) THEN
         SRCF = 0.D0
       ELSE
         QK = NUSST(K)*TC_WT/EK_FRZL(K)
@@ -166,6 +168,64 @@
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE THERMAL_GROWTH
+!
+!=======================================================================
+!
+!              *********************************
+               DOUBLE PRECISION FUNCTION NUSSELT
+!              *********************************
+!
+     &  ( RADIUS, ALPHA, EPS, NUT )
+!
+!***********************************************************************
+! KHIONE   V8P2
+!***********************************************************************
+!
+!brief    Computes the NUsselt number for thermal growth
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| RADIUS   |-->| RADIUS OF FRAZIL PARTICLE
+!| ALPHA    |-->| TURBULENT INTENSITY
+!| EPS      |-->| TURBULENT DISSIPATION RATE
+!| NUT      |-->| TURBULENT VISCOSITY
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE DECLARATIONS_KHIONE, ONLY : TC_WT, CP_EAU, RO0, XNU
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION, INTENT(IN)     :: RADIUS, ALPHA, EPS, NUT
+      DOUBLE PRECISION                 :: MSTAR, KOLML, PR, PR12, PR13
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      KOLML = (XNU**3D0/EPS)**(1.D0/4.D0)
+      MSTAR = RADIUS/KOLML
+      PR = RO0*CP_EAU*NUT/TC_WT
+      PR12 = PR**0.5D0
+      PR13 = PR**(1.D0/3.D0)
+!
+      IF (MSTAR .LE. 1.D0/PR12) THEN
+        NUSSELT = 1.D0 + 0.17D0*MSTAR*PR12
+      ELSE IF ((1.D0/PR12 .LT. MSTAR) .AND. (MSTAR .LE. 1.D0)) THEN
+        NUSSELT = 1.D0 + 0.55D0*(MSTAR**(2.D0/3.D0))*PR13
+      ELSE IF (MSTAR .GT. 1.D0) THEN
+        IF (ALPHA*MSTAR**(4.D0/3.D0) .LE. 1.E3) THEN
+          NUSSELT = 1.1D0 + 0.77D0*(ALPHA**0.035D0)
+     &              *(MSTAR**(2.D0/3.D0))*PR13
+        ELSE
+          NUSSELT = 1.1D0 + 0.77D0*(ALPHA**0.25D0)*MSTAR*PR13
+        ENDIF
+      ELSE
+        NUSSELT = 1.D0
+      ENDIF
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END FUNCTION NUSSELT
 !
 !=======================================================================
 !
