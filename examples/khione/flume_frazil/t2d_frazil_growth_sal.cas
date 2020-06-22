@@ -49,7 +49,7 @@
  COMPUTATION CONTINUED      = YES
  PREVIOUS COMPUTATION FILE  = 'ini_longflume.slf'
 /
- INITIAL VALUES OF TRACERS  = 2.E-2 ; 5.0 ; 0.0
+ INITIAL VALUES OF TRACERS  = 2.E-2 ; 1.0 ; 0.0
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -62,7 +62,7 @@
  CONTINUITY CORRECTION      = YES
 /
 / BOUND1 ( TEMPERATURE; SALINITY ; FRAZIL ); BOUND2 ...
- PRESCRIBED TRACERS VALUES  =     0.0;5.;0.0   ;  2.E-2;5.;0.0
+ PRESCRIBED TRACERS VALUES  =     0.0;1.;0.0   ;  2.E-2;1.;0.0
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS

@@ -73,6 +73,8 @@
       DOUBLE PRECISION            :: SRCT,SRCF
       DOUBLE PRECISION            :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
+!      DOUBLE PRECISION            :: SRCSN(NC_FRA)
+!      DOUBLE PRECISION            :: SRCFB(NC_FRA)
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
       DOUBLE PRECISION            :: B2,B3,FHC,HIN
 !

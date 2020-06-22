@@ -100,23 +100,24 @@
           NUSST(K) = NUSSELT(RK_FRZL(K), 0.2D0, 4.D-4, 2.D-6)
         ENDIF
 !
-! ~~>   COMPUTING THERMAL GROWTH / DECAY
-        IF( TW.GE.TFRZ .AND. TN%ADR(J)%P%R(I).LE.CV0 ) THEN
-          SRCGM(K) = 0.D0
-        ELSE
-!         GROWTH
-          IF(TW.LT.TFRZ)THEN
-            QK = NUSST(K)*TC_WT/RK_FRZL(K)
-            SRCGM(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
-!         MELTING
-          ELSE IF(TW.GT.TFRZ)THEN
+! ~~>   GROWTH
+        IF(TW.LT.TFRZ)THEN
+          QK = NUSST(K)*TC_WT/RK_FRZL(K)
+          SRCGM(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
+!
+! ~~>   MELTING
+        ELSE IF(TW.GT.TFRZ)THEN
+          IF (TN%ADR(J)%P%R(I).GT.CV0) THEN
             QK = NUSST(K)*TC_WT/RK_FRZL(K)
             FACT = (1./EK_FRZL(K)) + (1./RK_FRZL(K))
             SRCGM(K) = 2.D0*QK*FACT/(RHO_ICE*LH_ICE)
-!         EQUILIBIRUM
           ELSE
             SRCGM(K) = 0.D0
           ENDIF
+!
+! ~~>   EQUILIBIRUM
+        ELSE
+          SRCGM(K) = 0.D0
         ENDIF
 !
         IF(ITGM.EQ.1) THEN
