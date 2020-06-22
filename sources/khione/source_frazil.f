@@ -45,7 +45,6 @@
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           FRAZIL_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
-     &                            NUSSELT,
      &                            EROSION_DEPOSITION
 !
       IMPLICIT NONE
@@ -148,38 +147,14 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SUPER COOLING AND FRAZIL ICE GROWTH
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            SRCF = 0.D0
-            SUM_SRCF = 0.D0
-            SUM_FRZL = 0.D0
 !
-! ~~>       LOOP ON ALL CLASS OF FRAZIL CRISTALS
+! ~~>       COMPUTE THERMAL GROWTH/DECAY
+            CALL THERMAL_GROWTH(I, TN, TMELT%R(I),DT,
+     &        SRCFK_EXP,SRCFK_IMP,SUM_SRCF,SUM_FRZL)
+!
+! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
             DO K=1,NC_FRA
               J = IND_FRA+K-1
-!
-!             COMPUTE NUSSLET NUMBER OF FRAZIL CLASS K
-              IF (NUSSI.EQ.1) THEN
-                NUSST(K) = NUSS
-              ELSE IF (NUSSI.EQ.2) THEN
-                NUSST(K) = NUSSELT(RK_FRZL(K), 0.2D0, 4.D-4, 2.D-6)
-              ENDIF
-!
-!             COMPUTE THERMAL GROWTH OF FRAZIL CLASS K
-              CALL THERMAL_GROWTH(
-     &          TN%ADR(IND_T)%P%R(I),TN%ADR(J)%P%R(I),
-     &          TN%ADR(MIN(J,IND_FRA+NC_FRA-1))%P%R(I),
-     &          TMELT%R(I),DT,K,NC_FRA,SRCF,
-     &          SRCFK_EXP,SRCFK_IMP)
-
-!             SUMMING SRCF AND FRAZIL CONC.
-              SUM_SRCF = SUM_SRCF + SRCF
-              SUM_FRZL = SUM_FRZL + TN%ADR(J)%P%R(I)
-
-            ENDDO
-!
-            DO K=1,NC_FRA
-              J = IND_FRA+K-1
-!
-!             EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
               IF(EXPLICIT_TGM.EQV..TRUE.) THEN
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP(K)
               ELSE
@@ -189,7 +164,7 @@
               ENDIF
             ENDDO
 !
-! ~~>       COMPUTE THERMAL VARIATION DUE TO FRAZIL GROWTH/DECAY
+! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
             IF (ENERGY_BALANCE_VERSION.EQ.0) THEN
               SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS
             ELSE IF(ENERGY_BALANCE_VERSION.EQ.1) THEN
@@ -197,7 +172,6 @@
      &             + SUM_SRCF*TN%ADR(IND_T)%P%R(I)/(1-SUM_FRZL)
             ENDIF
 !
-!           EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
             IF(EXPLICIT_TGM.EQV..TRUE.) THEN
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
             ELSE
