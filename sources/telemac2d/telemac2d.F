@@ -953,7 +953,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORICE'
         CALL BORICE( H,U,V,TN,AT,LT,DT, W1DEB,T8,
      &    LIUBOR%I,NPTFR,NUMLIQ%I,KLOG,
-     &    MASK,MESH )
+     &    MASK,MESH,S )
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORICE'
       ENDIF
 !

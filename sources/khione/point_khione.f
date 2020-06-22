@@ -28,8 +28,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER NTR,I,J
+      INTEGER CFG(2),IELM0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+      CFG(1) = 3
+      CFG(2) = 1
+      IELM0 = 10*(IELMX/10)
 !
 !     THERMAL BUDGET
       CALL BIEF_ALLVEC(1,PHCL,  'PHCL  ',IELMX,1,1,MESH)
@@ -73,6 +77,14 @@
       CALL BIEF_ALLVEC(3,IT1,     'IT1   ',IELMX,1,1,MESH)
       CALL BIEF_ALLVEC(3,IT2,     'IT2   ',IELMX,1,1,MESH)
 !
+!     CLOGGING SECTION
+!
+      CALL ALLBLO(MSKSEC,'MSKSEC')
+      IF(NSECLOG.GT.0) THEN
+        CALL BIEF_ALLVEC_IN_BLOCK(MSKSEC,NSECLOG,1,'MSKS  ',
+     &                            IELM0,1,1,MESH)
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 !     WORKING ARRAYS
@@ -84,6 +96,15 @@
 !
       CALL ALLBLO(TB ,'TB    ')
       CALL BIEF_ALLVEC_IN_BLOCK(TB,NTR,1,'TB    ',IELMX,1,2,MESH)
+!
+!  BM1 AND BM2:
+!
+      CALL BIEF_ALLMAT(BM1,'BM1   ',IELMX,IELMX,CFG,'Q','Q',MESH)
+      CALL BIEF_ALLMAT(BM2,'BM2   ',IELMX,IELMX,CFG,'Q','Q',MESH)
+      CALL BIEF_ALLVEC(1,CV1,'CV1   ',IELMX,1,2,MESH)
+      CALL BIEF_ALLVEC(1,CV2,'CV2   ',IELMX,1,2,MESH)
+      CALL BIEF_ALLVEC(1,CV3,'CV3   ',IELMX,1,2,MESH)
+      CALL BIEF_ALLVEC(1,CV4,'CV4   ',IELMX,1,2,MESH)
 !
 !     ALIAS FOR THE WORKING ARRAYS OF THE BLOCK: TB
 !

@@ -828,6 +828,7 @@ files: declarations_khione.f
   yasmi_khione.f
   border_icover.f
   freezeup_khione.f
+  section_khione.f
   borice.f
   meteo_khione.f
   thermal_khione.f

@@ -2,7 +2,8 @@
                       SUBROUTINE BORICE
 !                     *****************
 !
-     &( H,U,V,F,AT,LT,DT,TRA05,TRA06,LIUBOR,NPTFR,NUMLIQ,KLOG,MASK,MESH)
+     &(H,U,V,F,AT,LT,DT,TRA05,TRA06,LIUBOR,NPTFR,NUMLIQ,KLOG,MASK,MESH
+     & ,S)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -22,6 +23,7 @@
 !| MESH           |-->| MESH STRUCTURE
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINT
 !| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER
+!| S              |-->| VOID STRUCTURE
 !| TRA05          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
 !| TRA06          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
 !| U              |-->| X-COMPONENT OF THE VELOCITY
@@ -36,7 +38,7 @@
      &         CLOG_VDIST,CLOG_VDIAM,CLOG_VLGTH,
      &         CLOG_TDIST,CLOG_TDIAM,CLOG_TLGTH,
      &         ICETYPE,CLOG_TWDTH,CLOG_VWDTH,
-     &         RHO_ICE,CLOG_EF,CLOG_VOLUM,ICELOC
+     &         RHO_ICE,CLOG_EF,CLOG_VOLUM,ICELOC,T3,NSECLOG,NTOTCLOG
       USE FREEZEUP_KHIONE, ONLY: CLOGGED_ON_BAR
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
@@ -49,7 +51,7 @@
       INTEGER,          INTENT(IN)    :: NUMLIQ(NPTFR)
       INTEGER,          INTENT(IN)    :: LIUBOR(NPTFR)
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: H,U,V,F
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: H,U,V,F,S
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: MASK, TRA05,TRA06
       INTEGER,          INTENT(IN)    :: LT
       DOUBLE PRECISION, INTENT(IN)    :: AT,DT
@@ -60,6 +62,7 @@
       LOGICAL               OUTPUT
       DOUBLE PRECISION PI, ANG,RV0,RV1,RT0,RT1, RATE, QCV,CV,CA,
      &      MFBAR,MFVB,MFTB, MFGRD,MFVT,MFTT,MASS0, DW,DV,TAW, NV,NT
+      DOUBLE PRECISION, ALLOCATABLE :: QF(:),QA(:),QV(:)
       CHARACTER(LEN=250)    CELL
 !
 !-----------------------------------------------------------------------
@@ -75,25 +78,36 @@
 !
       IF( CLOGGING ) THEN
 !
-        IF( LT.LE.1 .AND. NFRCLOG.GT.0 ) THEN
+        IF(NSECLOG.GT.0) THEN
+          ALLOCATE(QF(NSECLOG))
+          ALLOCATE(QA(NSECLOG))
+          ALLOCATE(QV(NSECLOG))
+          CALL SECTION_KHIONE(MESH,MESH%IKLE%I,MESH%NELMAX,
+     &                        MESH%IFABOR%I,F,U,V,QF,QA,QV,H,S,LT)
+        ENDIF
+!
+        IF( LT.LE.1 .AND. NTOTCLOG.GT.0 ) THEN
+!
+          IF(NFRCLOG.GT.0) THEN
 !
 !-----------------------------------------------------------------------
 !         COMPUTES THE LENGTH OF THE OPEN BOUNDARY (CLOG_TLGTH) ONCE
-          CALL OS('X=C     ', X=T1, C=1.D0)
-          DO IFRLIQ = 1,NFRCLOG
-            N = NUMCLOG(IFRLIQ)
-            CALL OS( 'X=0     ', X=TRA05 )
-            DO IELEB = 1,MESH%NELEB
-              K = MESH%IKLBOR%I(IELEB)
-              IF( NUMLIQ(K).EQ.N )
-     &          TRA05%R(IELEB) = MASK%ADR(8)%P%R(IELEB)
+            CALL OS('X=C     ', X=T3, C=1.D0)
+            DO IFRLIQ = 1,NFRCLOG
+              N = NUMCLOG(IFRLIQ)
+              CALL OS( 'X=0     ', X=TRA05 )
+              DO IELEB = 1,MESH%NELEB
+                K = MESH%IKLBOR%I(IELEB)
+                IF( NUMLIQ(K).EQ.N )
+     &            TRA05%R(IELEB) = MASK%ADR(8)%P%R(IELEB)
+              ENDDO
+              CALL VECTOR(TRA06,'=','MASVEC          ',
+     &          IELBOR(11,1),1.D0,T3,T3,T3,T3,T3,T3,MESH,.TRUE.,TRA05)
+              CLOG_TLGTH(IFRLIQ) = BIEF_SUM(TRA06)
+              IF( NCSIZE.GT.1 )
+     &          CLOG_TLGTH(IFRLIQ) = P_DSUM(CLOG_TLGTH(IFRLIQ))
             ENDDO
-            CALL VECTOR(TRA06,'=','MASVEC          ',
-     &        IELBOR(11,1),1.D0,T1,T1,T1,T1,T1,T1,MESH,.TRUE.,TRA05)
-            CLOG_TLGTH(IFRLIQ) = BIEF_SUM(TRA06)
-            IF( NCSIZE.GT.1 )
-     &        CLOG_TLGTH(IFRLIQ) = P_DSUM(CLOG_TLGTH(IFRLIQ))
-          ENDDO
+          ENDIF
 !
 !-----------------------------------------------------------------------
 !         HEADER OF ASCII CLOGGING FILE
@@ -107,14 +121,14 @@
             LINES%HTXT = 'T'
             WRITE(IFILE,300,ADVANCE='NO') TRIM(ADJUSTL(LINES%HTXT))
             LINES%HUNT = 'S'
-            DO IFRLIQ = 1,NFRCLOG
+            DO IFRLIQ = 1,NTOTCLOG
               IF( LINES%CELLS(IFRLIQ)%NVAL.EQ.0 ) THEN
                 LINES%CELLS(IFRLIQ)%NVAL = 8
                 ALLOCATE(LINES%CELLS(IFRLIQ)%TXT(8))
                 ALLOCATE(LINES%CELLS(IFRLIQ)%UNT(8))
                 ALLOCATE(LINES%CELLS(IFRLIQ)%VAL(8))
               ENDIF
-              WRITE(CELL,'(I12)') NUMCLOG(IFRLIQ)
+              WRITE(CELL,'(I12)') IFRLIQ
               LINES%CELLS(IFRLIQ)%TXT(1) = 'FRAZIL('
      &          // TRIM(ADJUSTL(CELL)) // ')'
               LINES%CELLS(IFRLIQ)%UNT(1) = 'SI'
@@ -144,7 +158,7 @@
             ENDDO
             WRITE(IFILE,300) ''
             WRITE(IFILE,300,ADVANCE='NO') TRIM(ADJUSTL(LINES%HUNT))
-            DO I = 1,NFRCLOG
+            DO I = 1,NTOTCLOG
               WRITE(IFILE,302,ADVANCE='NO')
      &          ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%UNT(K)))
      &          , K=1,8 )
@@ -177,121 +191,206 @@
 !
 !-----------------------------------------------------------------------
 !
-        DO IFRLIQ = 1,NFRCLOG
-          N = NUMCLOG(IFRLIQ)
+        IF(NFRCLOG.GT.0) THEN
+          DO IFRLIQ = 1,NFRCLOG
+            N = NUMCLOG(IFRLIQ)
 !
-!         MASKING ONE LIQUID BOUNDARY AT A TIME
-          CALL OS( 'X=0     ', X=TRA05 )
-          DO IELEB = 1,MESH%NELEB
-            K = MESH%IKLBOR%I(IELEB)
-            IF( NUMLIQ(K).EQ.N )
-     &        TRA05%R(IELEB) = MASK%ADR(8)%P%R(IELEB)
+!           MASKING ONE LIQUID BOUNDARY AT A TIME
+            CALL OS( 'X=0     ', X=TRA05 )
+            DO IELEB = 1,MESH%NELEB
+              K = MESH%IKLBOR%I(IELEB)
+              IF( NUMLIQ(K).EQ.N )
+     &          TRA05%R(IELEB) = MASK%ADR(8)%P%R(IELEB)
+            ENDDO
+!
+!           FRAZIL FLUX = INTEGRAL( F * H * UV ) ACROSS BOUNDARY N
+            CALL VECTOR(TRA06,'=','FLUBDF          ',
+     &        IELBOR(11,1),1.D0,T1,T1,T1,U,V,V,MESH,.TRUE.,TRA05)
+            QCV = BIEF_SUM(TRA06)
+            IF( NCSIZE.GT.1 ) QCV = P_DSUM(QCV)
+!           FRAZIL FLUX BY UNIT OF WIDTH
+            QCV = ABS(QCV) / CLOG_TLGTH(IFRLIQ)
+!
+!           CROSS SECTIONAL AREA = INTEGRAL( H ) ACROSS BOUNDARY N
+            CALL VECTOR(TRA06,'=','MASVEC          ',
+     &        IELBOR(11,1),1.D0,T2,T2,T2,T2,T2,T2,MESH,.TRUE.,TRA05)
+            CA = BIEF_SUM(TRA06)
+            IF( NCSIZE.GT.1 ) CA = P_DSUM(CA)
+!           AVERAGE BAR HEIGHT
+            IF( CLOG_TLGTH(IFRLIQ).GT.0.D0 ) THEN
+              CLOG_VLGTH(IFRLIQ) = CA/CLOG_TLGTH(IFRLIQ)
+            ELSE
+              CLOG_VLGTH(IFRLIQ) = 0.D0
+            ENDIF
+!
+!           AVERAGE CONCENTRATION = INTEGRAL( F * H ) ACROSS BOUNDARY N
+            CALL VECTOR(TRA06,'=','MASVEC          ',
+     &        IELBOR(11,1),1.D0,T1,T1,T1,T1,T1,T1,MESH,.TRUE.,TRA05)
+            CV = BIEF_SUM(TRA06)
+            IF( NCSIZE.GT.1 ) CV = P_DSUM(CV)
+!           ... DIVIDED BY THE AREA OF THE CROSS SECTION
+            IF( CA.GT.0.D0 ) THEN
+              CV = CV/CA
+            ELSE
+              CV = 0.D0
+            ENDIF
+!
+!           REPRESENTATIVE NUMBERS OF BARS
+            IF( CLOG_VDIST*CLOG_VDIAM.GT.0.D0 ) THEN
+!             THIS COULD BE AN ODD NUMBER
+              NV = CLOG_TLGTH(IFRLIQ)/CLOG_VDIST
+            ELSE
+              NV = 0.D0
+            ENDIF
+            IF( CLOG_TDIST*CLOG_TDIAM.GT.0.D0 ) THEN
+!             COUNTIN ONLY THE FULLY SUBMERGED
+              NT = 1.D0*INT( CLOG_VLGTH(IFRLIQ)/CLOG_TDIST )
+            ELSE
+              NT = 0.D0
+            ENDIF
+!
+!           VERTICAL BARS
+            IF( CLOG_VLGTH(IFRLIQ)*NV.GT.0.D0 ) THEN
+              CLOG_VWDTH(IFRLIQ) = CLOG_VWDTH(IFRLIQ) +
+     &                             DT*RATE*QCV/CLOG_VLGTH(IFRLIQ)
+              RV1 = CLOG_VWDTH(IFRLIQ)/2.0/SIN(ANG)
+              CALL CLOGGED_ON_BAR( RV0,RV1,
+     &          CLOG_VDIAM,CLOG_VLGTH(IFRLIQ),NV,ANG,MFVB,MFVT)
+            ELSE
+              RV1 = 0.D0
+              MFVB = 0.D0
+              MFVT = 0.D0
+            ENDIF
+!
+!           TRANSVERSE BARS
+            IF( CLOG_TLGTH(IFRLIQ)*NT.GT.0.D0 ) THEN
+              CLOG_TWDTH(IFRLIQ) = CLOG_TWDTH(IFRLIQ) +
+     &                             DT*RATE*QCV/CLOG_TLGTH(IFRLIQ)
+              RT1 = CLOG_TWDTH(IFRLIQ)/2.0/SIN(ANG)
+              CALL CLOGGED_ON_BAR( RT0,RT1,
+     &          CLOG_TDIAM,CLOG_TLGTH(IFRLIQ),NT,ANG,MFTB,MFTT)
+            ELSE
+              RT1 = 0.D0
+              MFTB = 0.D0
+              MFTT = 0.D0
+            ENDIF
+!
+            IF( ICE_FILES(CLGRFO)%NAME.EQ.' ' ) CYCLE
+            IF( LT.NE.LEOPRD*INT(LT/LEOPRD) .AND. LT.GT.1 ) CYCLE
+!
+!           ADDITIONAL PRINTOUTS
+            OUTPUT = .TRUE.
+!
+            WRITE(LINES%CELLS(IFRLIQ)%VAL(1),303) CV
+            WRITE(LINES%CELLS(IFRLIQ)%VAL(2),303) CLOG_VWDTH(IFRLIQ)
+            WRITE(LINES%CELLS(IFRLIQ)%VAL(3),303) CLOG_TWDTH(IFRLIQ)
+!           WIDTH OF THE VERTICAL BARS EXCLUDED FROM THE TRANSVERSE BARS
+            DW = CLOG_VDIST - CLOG_VWDTH(IFRLIQ)
+            DV = MAX( CLOG_VWDTH(IFRLIQ),CLOG_VDIAM )
+!           AVAILABLE AREA FOR THE RACK
+            TAW = CLOG_VLGTH(IFRLIQ)*DW*(NV-1)
+     &        - CLOG_TWDTH(IFRLIQ) * ( CLOG_TLGTH(IFRLIQ)-NV*DV ) * NT
+            TAW = MAX(TAW,0.D0)
+            WRITE(LINES%CELLS(IFRLIQ)%VAL(4),303) TAW
+!           FRAZIL VOLUME FOR THE GRID
+            CLOG_VOLUM(IFRLIQ) = CLOG_VOLUM(IFRLIQ) +
+     &        QCV * ( 1.D0-CLOG_EF ) * DT *
+     &        ( CLOG_VWDTH(IFRLIQ)*NV + CLOG_TWDTH(IFRLIQ)*NT )
+!           FRAZIL MASS FOR THE GRID
+            MASS0 = CLOG_VOLUM(IFRLIQ)*RHO_ICE
+!
+            MFBAR = MFVB + MFTB
+            WRITE(LINES%CELLS(IFRLIQ)%VAL(5),303) MFBAR
+            MFGRD = MFVT + MFTT
+            WRITE(LINES%CELLS(IFRLIQ)%VAL(6),303) MFGRD
+            WRITE(LINES%CELLS(IFRLIQ)%VAL(7),303) CLOG_VOLUM(IFRLIQ)
+            WRITE(LINES%CELLS(IFRLIQ)%VAL(8),303) MASS0
+!
           ENDDO
+        ENDIF
 !
-!         FRAZIL FLUX = INTEGRAL( F * H * UV ) ACROSS BOUNDARY N
-          CALL VECTOR(TRA06,'=','FLUBDF          ',
-     &      IELBOR(11,1),1.D0,T1,T1,T1,U,V,V,MESH,.TRUE.,TRA05)
-          QCV = BIEF_SUM(TRA06)
-          IF( NCSIZE.GT.1 ) QCV = P_DSUM(QCV)
-!         FRAZIL FLUX BY UNIT OF WIDTH
-          QCV = ABS(QCV) / CLOG_TLGTH(IFRLIQ)
+        IF(NSECLOG.GT.0) THEN
+          DO I=NFRCLOG+1,NTOTCLOG
+            CLOG_VLGTH(I) = QA(I-NFRCLOG)/CLOG_TLGTH(I)
+            QCV = QF(I-NFRCLOG)
+            IF(QA(I-NFRCLOG).GT.0.D0) THEN
+              CV = QV(I-NFRCLOG) / QA(I-NFRCLOG)
+            ELSE
+              CV=0.D0
+            ENDIF
+!           REPRESENTATIVE NUMBERS OF BARS
+            IF( CLOG_VDIST*CLOG_VDIAM.GT.0.D0 ) THEN
+!             THIS COULD BE AN ODD NUMBER
+              NV = CLOG_TLGTH(I)/CLOG_VDIST
+            ELSE
+              NV = 0.D0
+            ENDIF
+            IF( CLOG_TDIST*CLOG_TDIAM.GT.0.D0 ) THEN
+!             COUNTIN ONLY THE FULLY SUBMERGED
+              NT = 1.D0*INT( CLOG_VLGTH(I)/CLOG_TDIST )
+            ELSE
+              NT = 0.D0
+            ENDIF
 !
-!         CROSS SECTIONAL AREA = INTEGRAL( H ) ACROSS BOUNDARY N
-          CALL VECTOR(TRA06,'=','MASVEC          ',
-     &      IELBOR(11,1),1.D0,T2,T2,T2,T2,T2,T2,MESH,.TRUE.,TRA05)
-          CA = BIEF_SUM(TRA06)
-          IF( NCSIZE.GT.1 ) CA = P_DSUM(CA)
-!         AVERAGE BAR HEIGHT
-          IF( CLOG_TLGTH(IFRLIQ).GT.0.D0 ) THEN
-            CLOG_VLGTH(IFRLIQ) = CA/CLOG_TLGTH(IFRLIQ)
-          ELSE
-            CLOG_VLGTH(IFRLIQ) = 0.D0
-          ENDIF
+!           VERTICAL BARS
+            IF( CLOG_VLGTH(I)*NV.GT.0.D0 ) THEN
+              CLOG_VWDTH(I) = CLOG_VWDTH(I) +
+     &                             DT*RATE*QCV/CLOG_VLGTH(I)
+              RV1 = CLOG_VWDTH(I)/2.0/SIN(ANG)
+              CALL CLOGGED_ON_BAR( RV0,RV1,
+     &          CLOG_VDIAM,CLOG_VLGTH(I),NV,ANG,MFVB,MFVT)
+            ELSE
+              RV1 = 0.D0
+              MFVB = 0.D0
+              MFVT = 0.D0
+            ENDIF
 !
-!         AVERAGE CONCENTRATION = INTEGRAL( F * H ) ACROSS BOUNDARY N
-          CALL VECTOR(TRA06,'=','MASVEC          ',
-     &      IELBOR(11,1),1.D0,T1,T1,T1,T1,T1,T1,MESH,.TRUE.,TRA05)
-          CV = BIEF_SUM(TRA06)
-          IF( NCSIZE.GT.1 ) CV = P_DSUM(CV)
-!         ... DIVIDED BY THE AREA OF THE CROSS SECTION
-          IF( CA.GT.0.D0 ) THEN
-            CV = CV/CA
-          ELSE
-            CV = 0.D0
-          ENDIF
+!           TRANSVERSE BARS
+            IF( CLOG_TLGTH(I)*NT.GT.0.D0 ) THEN
+              CLOG_TWDTH(I) = CLOG_TWDTH(I) +
+     &                             DT*RATE*QCV/CLOG_TLGTH(I)
+              RT1 = CLOG_TWDTH(I)/2.0/SIN(ANG)
+              CALL CLOGGED_ON_BAR( RT0,RT1,
+     &          CLOG_TDIAM,CLOG_TLGTH(I),NT,ANG,MFTB,MFTT)
+            ELSE
+              RT1 = 0.D0
+              MFTB = 0.D0
+              MFTT = 0.D0
+            ENDIF
 !
-!         REPRESENTATIVE NUMBERS OF BARS
-          IF( CLOG_VDIST*CLOG_VDIAM.GT.0.D0 ) THEN
-!           THIS COULD BE AN ODD NUMBER
-            NV = CLOG_TLGTH(IFRLIQ)/CLOG_VDIST
-          ELSE
-            NV = 0.D0
-          ENDIF
-          IF( CLOG_TDIST*CLOG_TDIAM.GT.0.D0 ) THEN
-!           COUNTIN ONLY THE FULLY SUBMERGED
-            NT = 1.D0*INT( CLOG_VLGTH(IFRLIQ)/CLOG_TDIST )
-          ELSE
-            NT = 0.D0
-          ENDIF
+            IF( ICE_FILES(CLGRFO)%NAME.EQ.' ' ) CYCLE
+            IF( LT.NE.LEOPRD*INT(LT/LEOPRD) .AND. LT.GT.1 ) CYCLE
 !
-!         VERTICAL BARS
-          IF( CLOG_VLGTH(IFRLIQ)*NV.GT.0.D0 ) THEN
-            CLOG_VWDTH(IFRLIQ) = CLOG_VWDTH(IFRLIQ) +
-     &                           DT*RATE*QCV/CLOG_VLGTH(IFRLIQ)
-            RV1 = CLOG_VWDTH(IFRLIQ)/2.0/SIN(ANG)
-            CALL CLOGGED_ON_BAR( RV0,RV1,
-     &        CLOG_VDIAM,CLOG_VLGTH(IFRLIQ),NV,ANG,MFVB,MFVT)
-          ELSE
-            RV1 = 0.D0
-            MFVB = 0.D0
-            MFVT = 0.D0
-          ENDIF
+!           ADDITIONAL PRINTOUTS
+            OUTPUT = .TRUE.
 !
-!         TRANSVERSE BARS
-          IF( CLOG_TLGTH(IFRLIQ)*NT.GT.0.D0 ) THEN
-            CLOG_TWDTH(IFRLIQ) = CLOG_TWDTH(IFRLIQ) +
-     &                           DT*RATE*QCV/CLOG_TLGTH(IFRLIQ)
-            RT1 = CLOG_TWDTH(IFRLIQ)/2.0/SIN(ANG)
-            CALL CLOGGED_ON_BAR( RT0,RT1,
-     &        CLOG_TDIAM,CLOG_TLGTH(IFRLIQ),NT,ANG,MFTB,MFTT)
-          ELSE
-            RT1 = 0.D0
-            MFTB = 0.D0
-            MFTT = 0.D0
-          ENDIF
+            WRITE(LINES%CELLS(I)%VAL(1),303) CV
+            WRITE(LINES%CELLS(I)%VAL(2),303) CLOG_VWDTH(I)
+            WRITE(LINES%CELLS(I)%VAL(3),303) CLOG_TWDTH(I)
+!           WIDTH OF THE VERTICAL BARS EXCLUDED FROM THE TRANSVERSE BARS
+            DW = CLOG_VDIST - CLOG_VWDTH(I)
+            DV = MAX( CLOG_VWDTH(I),CLOG_VDIAM )
+!           AVAILABLE AREA FOR THE RACK
+            TAW = CLOG_VLGTH(I)*DW*(NV-1)
+     &        - CLOG_TWDTH(I) * ( CLOG_TLGTH(I)-NV*DV ) * NT
+            TAW = MAX(TAW,0.D0)
+            WRITE(LINES%CELLS(I)%VAL(4),303) TAW
+!           FRAZIL VOLUME FOR THE GRID
+            CLOG_VOLUM(I) = CLOG_VOLUM(I) +
+     &        QCV * ( 1.D0-CLOG_EF ) * DT *
+     &        ( CLOG_VWDTH(I)*NV + CLOG_TWDTH(I)*NT )
+!           FRAZIL MASS FOR THE GRID
+            MASS0 = CLOG_VOLUM(I)*RHO_ICE
 !
-          IF( ICE_FILES(CLGRFO)%NAME.EQ.' ' ) CYCLE
-          IF( LT.NE.LEOPRD*INT(LT/LEOPRD) .AND. LT.GT.1 ) CYCLE
-!
-!         ADDITIONAL PRINTOUTS
-          OUTPUT = .TRUE.
-!
-          WRITE(LINES%CELLS(IFRLIQ)%VAL(1),303) CV
-          WRITE(LINES%CELLS(IFRLIQ)%VAL(2),303) CLOG_VWDTH(IFRLIQ)
-          WRITE(LINES%CELLS(IFRLIQ)%VAL(3),303) CLOG_TWDTH(IFRLIQ)
-!         WIDTH OF THE VERTICAL BARS EXCLUDED FROM THE TRANSVERSE BARS
-          DW = CLOG_VDIST - CLOG_VWDTH(IFRLIQ)
-          DV = MAX( CLOG_VWDTH(IFRLIQ),CLOG_VDIAM )
-!         AVAILABLE AREA FOR THE RACK
-          TAW = CLOG_VLGTH(IFRLIQ)*DW*(NV-1)
-     &      - CLOG_TWDTH(IFRLIQ) * ( CLOG_TLGTH(IFRLIQ)-NV*DV ) * NT
-          TAW = MAX(TAW,0.D0)
-          WRITE(LINES%CELLS(IFRLIQ)%VAL(4),303) TAW
-!         FRAZIL VOLUME FOR THE GRID
-          CLOG_VOLUM(IFRLIQ) = CLOG_VOLUM(IFRLIQ) +
-     &      QCV * ( 1.D0-CLOG_EF ) * DT *
-     &      ( CLOG_VWDTH(IFRLIQ)*NV + CLOG_TWDTH(IFRLIQ)*NT )
-!         FRAZIL MASS FOR THE GRID
-          MASS0 = CLOG_VOLUM(IFRLIQ)*RHO_ICE
-!
-          MFBAR = MFVB + MFTB
-          WRITE(LINES%CELLS(IFRLIQ)%VAL(5),303) MFBAR
-          MFGRD = MFVT + MFTT
-          WRITE(LINES%CELLS(IFRLIQ)%VAL(6),303) MFGRD
-          WRITE(LINES%CELLS(IFRLIQ)%VAL(7),303) CLOG_VOLUM(IFRLIQ)
-          WRITE(LINES%CELLS(IFRLIQ)%VAL(8),303) MASS0
-!
-        ENDDO
+            MFBAR = MFVB + MFTB
+            WRITE(LINES%CELLS(I)%VAL(5),303) MFBAR
+            MFGRD = MFVT + MFTT
+            WRITE(LINES%CELLS(I)%VAL(6),303) MFGRD
+            WRITE(LINES%CELLS(I)%VAL(7),303) CLOG_VOLUM(I)
+            WRITE(LINES%CELLS(I)%VAL(8),303) MASS0
+
+          ENDDO
+        ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -300,7 +399,7 @@
           WRITE(LINES%HVAL,303) AT
           WRITE(ICE_FILES(CLGRFO)%LU,302,ADVANCE='NO')
      &      TRIM(ADJUSTL(LINES%HVAL))
-          DO I=1,NFRCLOG
+          DO I=1,NTOTCLOG
             WRITE(ICE_FILES(CLGRFO)%LU,302,ADVANCE='NO')
      &        ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%VAL(K)))
      &        , K=1,8 )
@@ -333,6 +432,11 @@
 !
 !     ? - OTHER PROCESSES
 !
+      IF(NSECLOG.GT.0) THEN
+        DEALLOCATE(QF)
+        DEALLOCATE(QA)
+        DEALLOCATE(QV)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

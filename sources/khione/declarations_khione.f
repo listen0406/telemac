@@ -497,8 +497,10 @@
       DOUBLE PRECISION CLOG_VDIST,CLOG_VDIAM,CLOG_TDIST,CLOG_TDIAM
 !
 !     CLOGGED BOUNDARY NUMBERS
-      INTEGER NFRCLOG,NSECLOG
+      INTEGER NFRCLOG,NSECLOG,NTOTCLOG
       INTEGER, ALLOCATABLE :: NUMCLOG(:),SECLOG(:)
+      INTEGER, ALLOCATABLE :: NSEG_FS(:),LISTE_FS(:,:,:)
+      DOUBLE PRECISION, ALLOCATABLE :: UN1(:),UN2(:)
 !
 !     GROWTH THICKNESS OF THE VERTICAL AND HORIZONTAL ACCRECION
       DOUBLE PRECISION, ALLOCATABLE :: CLOG_VWDTH(:),CLOG_TWDTH(:)
@@ -509,6 +511,8 @@
 !     TOTAL VOLUM OF ACCRECION
       DOUBLE PRECISION, ALLOCATABLE :: CLOG_VOLUM(:)
 !
+!     CLOGGING SECTIONS
+      TYPE(BIEF_OBJ), TARGET :: MSKSEC
 !
 !=======================================================================
 !
@@ -1050,6 +1054,15 @@
 !     TARGETS ARE DEFINED IN POINT_KHIONE.
 !
       TYPE(BIEF_OBJ),POINTER :: T1,T2,T3,T4,T5,T6
+!
+!=======================================================================
+!
+!       X) WORKING MATRIX AND ARRAY
+!
+!-----------------------------------------------------------------------
+!
+      TYPE(BIEF_OBJ),TARGET :: BM1,BM2
+      TYPE(BIEF_OBJ),TARGET :: CV1,CV2,CV3,CV4
 !
 !=======================================================================
 !
