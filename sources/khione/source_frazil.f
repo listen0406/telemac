@@ -39,7 +39,7 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,EXPLICIT_TGM,SEED,RK_FRZL,NUSSI,NUSST,NUSS
+     &                LH_ICE,ITGM,SEED,RK_FRZL,NUSSI,NUSST,NUSS
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -71,9 +71,9 @@
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
       DOUBLE PRECISION            :: SRCT,SRCF
-      DOUBLE PRECISION            :: SRCFK_EXP(NC_FRA)
-      DOUBLE PRECISION            :: SRCFK_IMP(NC_FRA)
-      DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCF
+      DOUBLE PRECISION            :: SRCGM_EXP(NC_FRA)
+      DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
+      DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
       DOUBLE PRECISION            :: B2,B3,FHC,HIN
 !
       INTRINSIC MAX
@@ -139,42 +139,48 @@
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
             ENDIF
 !
-!           ~~~~~~~~~~~~~~~~~~
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       SUPER COOLING AND FRAZIL ICE EVOLUTION
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
 ! ~~>       FRAZIL ICE SEEDING
-!           ~~~~~~~~~~~~~~~~~~
             TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I) + SEED
-
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       SUPER COOLING AND FRAZIL ICE GROWTH
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I, TN, TMELT%R(I),DT,
-     &        SRCFK_EXP,SRCFK_IMP,SUM_SRCF,SUM_FRZL)
+     &        SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL)
+
+! ~~>       COMPUTE SECONDARY NUCLEATION TODO
+!            CALL SECONDARY NUCLEATION()
+!
+! ~~>       COMPUTE FLOCULATION TODO
+!            CALL FLOCULATION()
+!
+! ~~>       FLUX LIMITOR TO RESPECT MIN/MAX CONC. OF FRAZIL TODO
 !
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
             DO K=1,NC_FRA
               J = IND_FRA+K-1
-              IF(EXPLICIT_TGM.EQV..TRUE.) THEN
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP(K)
-              ELSE
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCFK_EXP(K)
+              IF(ITGM.EQ.1) THEN
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCGM_EXP(K)
+              ELSE IF(ITGM.EQ.2) THEN
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCGM_EXP(K)
                 TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
-     &                             + SRCFK_IMP(K)*HPROP%R(I)
+     &                             + SRCGM_IMP(K)*HPROP%R(I)
               ENDIF
             ENDDO
 !
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
             IF (ENERGY_BALANCE_VERSION.EQ.0) THEN
-              SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS
+              SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS
             ELSE IF(ENERGY_BALANCE_VERSION.EQ.1) THEN
-              SRCT = SUM_SRCF*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
-     &             + SUM_SRCF*TN%ADR(IND_T)%P%R(I)/(1-SUM_FRZL)
+              SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
+     &             + SUM_SRCGM*TN%ADR(IND_T)%P%R(I)/(1-SUM_FRZL)
             ENDIF
 !
-            IF(EXPLICIT_TGM.EQV..TRUE.) THEN
+            IF(ITGM.EQ.1) THEN
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
-            ELSE
+            ELSE IF(ITGM.EQ.2) THEN
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I)
      &                               + SRCT*TMELT%R(I)
               TIMP%ADR(IND_T)%P%R(I) = TIMP%ADR(IND_T)%P%R(I)

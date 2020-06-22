@@ -121,13 +121,11 @@
       CLOGGING = MOTLOG(ADRESS(3,3))
       BD_ICE = MOTLOG(ADRESS(3,4))
       SALINITY = MOTLOG(ADRESS(3,5))
-      EXPLICIT_TGM = MOTLOG(ADRESS(3,6))
       NC_FRA = MOTINT(ADRESS(1,22))
 !
 !----------------------------------------------------------------
 !
-
-       CALL NAMETRAC_KHIONE( NAMETRAC,NTRAC)
+       CALL NAMETRAC_KHIONE(NAMETRAC,NTRAC)
 !
 !----------------------------------------------------------------
 !

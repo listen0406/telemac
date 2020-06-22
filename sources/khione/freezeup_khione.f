@@ -31,7 +31,7 @@
                      SUBROUTINE THERMAL_GROWTH
 !                    *************************
 !
-     &  ( I,TN,TFRZ,DT,SRCFK_EXP,SRCFK_IMP,SUM_SRCF,SUM_FRZL)
+     &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL)
 !
 !***********************************************************************
 ! KHIONE   V7P2
@@ -40,19 +40,20 @@
 !brief    Source term for frazil cristals thermal growth/decay
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I         |-->| CELL INDEX
-!| TN        |-->| TRACERS
-!| TFRZ      |-->| FREEZING TEMPERATURE
-!| DT        |-->| TIME STEP
-!| SRCFK_EXP |<->| EXPLICIT SOURCE OF FRAZIL FOR EACH CLASS
-!| SUM_SRCF  |<->| SUM OF THERMAL GROWTH SOURCES (FOR TEMPERATURE SRC)
-!| SUM_FRZL  |<->| SUM OF FRAZIL (TOTAL FRAIL CONC. FOR TEMPERATURE SRC)
+!| I          |-->| CELL INDEX
+!| TN         |-->| TRACERS
+!| TFRZ       |-->| FREEZING TEMPERATURE
+!| DT         |-->| TIME STEP
+!| SRCGM_EXP  |<->| EXPLICIT SOURCE OF FRAZIL
+!| SRCGM_IMP  |<->| IMPLICIT SOURCE OF FRAZIL
+!| SUM_SRCGM  |<->| SUM OF THERMAL GROWTH SOURCES (FOR TEMPERATURE SRC)
+!| SUM_FRZL   |<->| SUM OF FRAZIL (TOTAL FRAIL CONC. FOR TEMPERATURE SRC)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IND_T,
      &  RHO_ICE,LH_ICE,TC_WT,RK_FRZL,EK_FRZL,VK_FRZL,
-     &  NUSST,NUSSI,NUSS,EXPLICIT_TGM
+     &  NUSST,NUSSI,NUSS,ITGM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -60,9 +61,9 @@
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
       DOUBLE PRECISION, INTENT(IN)     :: DT,TFRZ
-      DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCF,SUM_FRZL
-      DOUBLE PRECISION, INTENT(INOUT)  :: SRCFK_EXP(NC_FRA)
-      DOUBLE PRECISION, INTENT(INOUT)  :: SRCFK_IMP(NC_FRA)
+      DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
       DOUBLE PRECISION, PARAMETER      :: CV0 = 1.E-16
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -70,12 +71,11 @@
       INTEGER                          :: K,J
       DOUBLE PRECISION                 :: TW,QK,CKP1,CKM1
       DOUBLE PRECISION                 :: CF(NC_FRA)
-      DOUBLE PRECISION                 :: SRCF(NC_FRA)
+      DOUBLE PRECISION                 :: SRCGM(NC_FRA)
       DOUBLE PRECISION                 :: RM1,RP1,FACT
 !
 !-----------------------------------------------------------------------
 !
-!     TODO: SORTIR CE CALCUL DE CETTE FONCTION
 !     TEMPERATURE AND FRAZIL CONC.
       TW = TN%ADR(IND_T)%P%R(I)
       DO K=1,NC_FRA
@@ -102,26 +102,27 @@
 !
 ! ~~>   COMPUTING THERMAL GROWTH / DECAY
         IF( TW.GE.TFRZ .AND. TN%ADR(J)%P%R(I).LE.CV0 ) THEN
-          SRCF(K) = 0.D0
+          SRCGM(K) = 0.D0
         ELSE
           QK = NUSST(K)*TC_WT/EK_FRZL(K)
-          SRCF(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
+!          QK = NUSST(K)*TC_WT/RK_FRZL(K) ! TODO  HOLLAND
+          SRCGM(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
+!         TODO  split growth and melt (holland)
         ENDIF
 !
-        ! TODO ADD SEMI IMPLICIT HERE
-        IF(EXPLICIT_TGM.EQV..TRUE.) THEN
-          SRCF(K) = SRCF(K)*(TFRZ-TW)*CF(K)
-        ELSE
-          SRCF(K) = SRCF(K)
+        IF(ITGM.EQ.1) THEN
+          SRCGM(K) = SRCGM(K)*(TFRZ-TW)*CF(K)
+        ELSE IF(ITGM.EQ.2) THEN
+          SRCGM(K) = SRCGM(K)
         ENDIF
-
+!
       ENDDO
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     COMPUTING MASS EXCHANGES BETWEEN CALSSES
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      SUM_SRCF = 0.D0
+      SUM_SRCGM = 0.D0
       SUM_FRZL = 0.D0
 !
 ! ~~> LOOP ON ALL CLASS OF FRAZIL CRISTALS
@@ -131,11 +132,11 @@
 !       ~~~~~~~~~~~~~~~~~~~~~~~
 !       EXPLICIT IMPLEMENTATION
 !       ~~~~~~~~~~~~~~~~~~~~~~~
-        IF(EXPLICIT_TGM.EQV..TRUE.) THEN
+        IF(ITGM.EQ.1) THEN
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
           IF(NC_FRA.EQ.1) THEN
-            SRCFK_EXP(K) = MAX(-CF(K)/DT, SRCF(K))
+            SRCGM_EXP(K) = MAX(-CF(K)/DT, SRCGM(K))
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
           ELSE
@@ -145,87 +146,87 @@
 !           GROWTH
             IF(TW.LT.TFRZ)THEN
               IF(K.EQ.1) THEN
-                SRCFK_EXP(K) = -SRCF(K)/(RP1-1.D0)
+                SRCGM_EXP(K) =-SRCGM(K)/(RP1-1.D0)
               ELSEIF(K.EQ.NC_FRA) THEN
-                SRCFK_EXP(K) = SRCF(K-1)/(1.D0-RM1)
+                SRCGM_EXP(K) = SRCGM(K-1)/(1.D0-RM1)
               ELSE
-                SRCFK_EXP(K) = SRCF(K-1)/(1.D0-RM1)-SRCF(K)/(RP1-1.D0)
+                SRCGM_EXP(K) = SRCGM(K-1)/(1.D0-RM1)-SRCGM(K)/(RP1-1.D0)
               ENDIF
 !
 !           MELTING
             ELSEIF(TW.GT.TFRZ)THEN
               IF(K.EQ.1) THEN
-                SRCFK_EXP(K) = SRCF(K)-SRCF(K+1)/(RP1-1.D0)
+                SRCGM_EXP(K) = SRCGM(K)-SRCGM(K+1)/(RP1-1.D0)
               ELSEIF(K.EQ.NC_FRA) THEN
-                SRCFK_EXP(K) = SRCF(K)/(1.D0-RM1)
+                SRCGM_EXP(K) = SRCGM(K)/(1.D0-RM1)
               ELSE
-                SRCFK_EXP(K) = SRCF(K)/(1.D0-RM1)-SRCF(K+1)/(RP1-1.D0)
+                SRCGM_EXP(K) = SRCGM(K)/(1.D0-RM1)-SRCGM(K+1)/(RP1-1.D0)
               ENDIF
 !
 !           EQUILIBRIUM
             ELSE
-              SRCFK_EXP(K) = 0.D0
+              SRCGM_EXP(K) = 0.D0
             ENDIF
 !
           ENDIF
 !
-!       ~~~~~~~~~~~~~~~~~~~~~~~
-!       IMPLICIT IMPLEMENTATION
-!       ~~~~~~~~~~~~~~~~~~~~~~~
-        ELSE
+!       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!       SEMI-IMPLICIT IMPLEMENTATION
+!       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ELSEIF(ITGM.EQ.2) THEN
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
           IF(NC_FRA.EQ.1) THEN
-            SRCFK_EXP(K) = 0.D0
-            SRCFK_IMP(K) = SRCF(K)*(TFRZ-TW)
-            SRCF(K) = SRCF(K)*CF(K)
+            SRCGM_EXP(K) = 0.D0
+            SRCGM_IMP(K) = SRCGM(K)*(TFRZ-TW)
+            SRCGM(K) = SRCGM(K)*CF(K)
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
           ELSE
             RM1 = (RK_FRZL(MAX(K-1, 1))/RK_FRZL(K))**3
             RP1 = (RK_FRZL(MIN(K+1,NC_FRA))/RK_FRZL(K))**3
 !
-!!           GROWTH
-!            IF(TW.LT.TFRZ)THEN
-!              SRCFK_EXP(K) = 0.D0
-!              SRCFK_IMP(K) = 0.D0
-!              ! TODO DEFINE CKM1
-!!              IF(K.EQ.1) THEN
-!!                SRCFK_EXP(K) = 0.D0
-!!                SRCFK_IMP(K) = -SRCF(K)*(TFRZ-TW)/(RP1-1.D0)
-!!              ELSEIF(K.EQ.NC_FRA) THEN
-!!                SRCFK_EXP(K) = SRCF(K-1)*CKM1*(TFRZ-TW)/(1.D0-RM1)
-!!                SRCFK_IMP(K) = 0.D0
-!!              ELSE
-!!                SRCFK_EXP(K) = SRCF(K-1)*CKM1*(TFRZ-TW)/(1.D0-RM1)
-!!                SRCFK_IMP(K) = -SRCF(K)*(TFRZ-TW)/(RP1-1.D0)
-!!              ENDIF
-!!
-!!           MELTING
-!            ELSEIF(TW.GT.TFRZ)THEN
-!              ! TODO
-!              SRCFK_EXP(K) = 0.D0
-!              SRCFK_IMP(K) = 0.D0
-!!
-!!           EQUILIBRIUM
-!            ELSE
-!              SRCFK_EXP(K) = 0.D0
-!              SRCFK_IMP(K) = 0.D0
-!            ENDIF
-!!
-!            SRCF(K) = SRCF(K)/(TFRZ-TW)
+!           GROWTH
+            IF(TW.LT.TFRZ)THEN
+              IF(K.EQ.1) THEN
+                SRCGM_EXP(K) = 0.D0
+                SRCGM_IMP(K) =-SRCGM(K)*(TFRZ-TW)/(RP1-1.D0)
+              ELSEIF(K.EQ.NC_FRA) THEN
+                SRCGM_EXP(K) = SRCGM(K-1)*CF(K-1)*(TFRZ-TW)/(1.D0-RM1)
+                SRCGM_IMP(K) = 0.D0
+              ELSE
+                SRCGM_EXP(K) = SRCGM(K-1)*CF(K-1)*(TFRZ-TW)/(1.D0-RM1)
+                SRCGM_IMP(K) =-SRCGM(K)*(TFRZ-TW)/(RP1-1.D0)
+              ENDIF
+!
+!           MELTING
+            ELSEIF(TW.GT.TFRZ)THEN
+              IF(K.EQ.1) THEN
+                SRCGM_EXP(K) =-SRCGM(K+1)*(TFRZ-TW)/(RP1-1.D0)
+                SRCGM_IMP(K) = 1.D0
+              ELSEIF(K.EQ.NC_FRA) THEN
+                SRCGM_EXP(K) = 0.D0
+                SRCGM_IMP(K) = SRCGM(K)*(TFRZ-TW)/(1.D0-RM1)
+              ELSE
+                SRCGM_EXP(K) =-SRCGM(K+1)*(TFRZ-TW)/(RP1-1.D0)
+                SRCGM_IMP(K) = SRCGM(K)*(TFRZ-TW)/(1.D0-RM1)
+              ENDIF
+!
+!           EQUILIBRIUM
+            ELSE
+              SRCGM_EXP(K) = 0.D0
+              SRCGM_IMP(K) = 0.D0
+            ENDIF
+!
+            SRCGM(K) = SRCGM(K)*CF(K)
 !
           ENDIF
 !
         ENDIF
 !
-!       SUMMING SRCF AND FRAZIL CONC.
-        SUM_SRCF = SUM_SRCF + SRCF(K)
+!       SUMMING SRCGM AND FRAZIL CONC.
+        SUM_SRCGM = SUM_SRCGM + SRCGM(K)
         SUM_FRZL = SUM_FRZL + TN%ADR(J)%P%R(I)
-!
-!       TODO: FOR SEMI-IMPLICIT, REPLACE BY
-!        SUM_SRCF = SUM_SRCF + SRCFK_EXP(K)/(TFRZ-TW) 
-!                            + SRCFK_IMP(K)*CF(K)/(TFRZ-TW)
 !
       ENDDO
 !
@@ -395,7 +396,7 @@
                     SUBROUTINE EROSION_DEPOSITION
 !                   *****************************
 !
-     &  ( FRZL,SRCF,THETA0,THETA1,BETA1,VBB,THIFEMF,HUN,
+     &  ( FRZL,SRCGM,THETA0,THETA1,BETA1,VBB,THIFEMF,HUN,
      &    ANFEM,VMAG,DEPTH,ISBAR )
 !
 !***********************************************************************
@@ -412,7 +413,7 @@
 !| FRZL    |-->| FRAZIL CONCENTRATION
 !| HUN     |-->| UNCOVERED ICE THICKNESS
 !| ISBAR   |-->| WHETHER OR NOT ICE SETTLES AT THE SURFACE OR ON A BAR
-!| SRCF    |<->| EXPLICIT SOURCE OF FRAZIL
+!| SRCGM    |<->| EXPLICIT SOURCE OF FRAZIL
 !| THETA0  |-->| PROBABILITY OF DEPOSITION OF FRAZIL - OPEN WATER
 !| THETA1  |-->| PROBABILITY OF DEPOSITION OF FRAZIL - ICE
 !| THIFEMF |-->| FRAZIL ICE THICKNESS
@@ -426,7 +427,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)     :: FRZL,ANFEM
-      DOUBLE PRECISION, INTENT(INOUT)  :: SRCF
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM
       DOUBLE PRECISION, INTENT(IN)     :: THETA0,THETA1,BETA1
       DOUBLE PRECISION, INTENT(IN)     :: VMAG,DEPTH,VBB,THIFEMF,HUN
       LOGICAL, INTENT(IN)              :: ISBAR
@@ -448,7 +449,7 @@
 !
 !     EROSION / DEPOSITION SOURCE TERM
       HE = ( 1.D0-SURF_EF ) * ( THIFEMF + HUN )
-      SRCF = (BETA1*HE*ANFEM)/DEPTH - PV
+      SRCGM = (BETA1*HE*ANFEM)/DEPTH - PV
 !
       RETURN
 !

@@ -16,7 +16,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET, EXPLICIT_TGM, 
+      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET, ITGM, 
      & NC_FRA, IND_FRA, IND_T
 !
       IMPLICIT NONE
@@ -33,7 +33,7 @@
 !-----------------------------------------------------------------------
 !
       IF(THERMAL_BUDGET) THEN
-        IF(EXPLICIT_TGM.EQV..FALSE.) THEN
+        IF(ITGM.EQ.2) THEN
           YASMI(IND_T) = .TRUE.
           DO K=1,NC_FRA
             J = IND_FRA+K-1
