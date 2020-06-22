@@ -18,6 +18,7 @@
 !
       PRIVATE
       PUBLIC :: THERMAL_GROWTH,MELTING_POINT,
+     &          SECONDARY_NUCLEATION,
      &          NUSSELT,BUOYANCY_VELOCITY,
      &          EROSION_DEPOSITION,CLOGGED_ON_BAR
 !
@@ -34,7 +35,7 @@
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL)
 !
 !***********************************************************************
-! KHIONE   V7P2
+! KHIONE   V8P2
 !***********************************************************************
 !
 !brief    Source term for frazil cristals thermal growth/decay
@@ -246,6 +247,99 @@
 !
 !=======================================================================
 !
+!              *******************************
+               SUBROUTINE SECONDARY_NUCLEATION
+!              *******************************
+!
+     &  ( I, TN, SRCSN, EPS )
+!
+!***********************************************************************
+! KHIONE   V8P2
+!***********************************************************************
+!
+!brief    Computes secondary nucleation
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| I          |-->| CELL INDEX
+!| TN         |-->| TRACERS
+!| SRCSN      |<->| EXPLICIT SOURCE OF FRAZIL
+!| EPS        |-->| TURBULENT DISSIPATION RATE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA, IND_FRA, ISNUC, XNU,
+     &  RK_FRZL, VK_FRZL, VBK, SNNMAX
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(BIEF_OBJ), INTENT(IN)       :: TN
+      INTEGER, INTENT(IN)              :: I
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCSN(NC_FRA)
+      DOUBLE PRECISION, INTENT(IN)     :: EPS
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER                          :: K,J,NTILDE
+      DOUBLE PRECISION                 :: SUMSN,WTSQ,CF,WRK
+      DOUBLE PRECISION, PARAMETER      :: PI = 4.D0*ATAN(1.D0)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+!     NO SECONDARY NUCLEATION
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+      IF((ISNUC.EQ.0).OR.(NC_FRA.EQ.1)) THEN
+        DO K=1,NC_FRA
+          SRCSN(K) = 0.D0
+        ENDDO
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+!     SVENSSON & OMSTEDT 1994
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(ISNUC.EQ.1) THEN
+!
+!       COMPUTATION OF AVERAGE NUMBER OF ICE CRYSTALS
+        NTILDE = 0
+        DO K=1,NC_FRA
+          J = IND_FRA+K-1
+          CF = TN%ADR(J)%P%R(I)
+          NTILDE = NTILDE + INT(CF/VK_FRZL(K))
+        ENDDO
+        NTILDE = MIN(SNNMAX, NTILDE)
+!
+        IF(NTILDE.GT.1) THEN
+!         LOOP ON ALL CLASSES EXCEPT 1
+          SUMSN = 0.
+          DO K=2,NC_FRA
+            J = IND_FRA+K-1
+            CF = TN%ADR(J)%P%R(I)
+!           TURBULENT COMPONENT OF RELATIVE VELOCITY
+            WTSQ = (4./15.)*(EPS/XNU)*RK_FRZL(K)**2
+!           RELATIVE VELOCITY
+            WRK = SQRT(WTSQ + VBK(K)**2)
+!           NUCLEATION SINK TERM
+            SRCSN(K) = -PI*NTILDE*WRK*CF*RK_FRZL(K)**2
+            SUMSN = SUMSN + SRCSN(K)
+          ENDDO
+!         NUCLEATION SOURCE TERM FOR FIRST CLASS
+          SRCSN(1) = -SUMSN
+        ELSE
+          DO K=1,NC_FRA
+            SRCSN(K) = 0.D0
+          ENDDO
+        ENDIF
+!
+      ENDIF
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END SUBROUTINE SECONDARY_NUCLEATION
+!
+!=======================================================================
+!
 !              *********************************
                DOUBLE PRECISION FUNCTION NUSSELT
 !              *********************************
@@ -333,16 +427,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF (IBUOY.EQ.0) THEN
+      IF(IBUOY.EQ.1) THEN
 !       DALY (1984)
         BUOYANCY_VELOCITY = 30.D0*RADIUS**1.2D0
 
-      ELSE IF (IBUOY.EQ.1) THEN
+      ELSEIF(IBUOY.EQ.2) THEN
 !       MATOUSEK (1992)
-        BUOYANCY_VELOCITY = 1.31D-5*((2.D0*RADIUS)**0.29D0)
-     &                             *(THICKNESS**0.61D0)/XNU
+        BUOYANCY_VELOCITY = (1.31D-5)*((2.D0*RADIUS)**0.29D0)
+     &                               *(THICKNESS**0.61D0)/XNU
 
-      ELSE IF (IBUOY.EQ.2) THEN
+      ELSEIF(IBUOY.EQ.3) THEN
 !       GOSIK & OSTERKAMP (1983)
         BUOYANCY_VELOCITY = SQRT(4.D0*(RO0-RHO_ICE)
      &                      *GRAV*RADIUS/(DE*RO0*CKD))

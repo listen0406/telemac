@@ -229,9 +229,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     PHYSICAL PRPERTIES AND CONSTANTS RELATED KEYWORDS
-!
+!     __________________________________________________________________
+!     WATER KINEMATIC VISCOSITY
+      XNU = MOTREA( ADRESS(2,8) )
 !     __________________________________________________________________
 !     DENSITIES
+      RO0       = MOTREA( ADRESS(2,  1) ) !WATER
       RHO_AIR   = MOTREA( ADRESS(2, 11) )
       RHO_ICE   = MOTREA( ADRESS(2, 12) )
 !     __________________________________________________________________
@@ -301,39 +304,19 @@
 !
 !     FREEZEUP RELATED KEYWORDS
 !
-      DE   = MOTREA( ADRESS(2,28) ) ! DIAMETER THICKNESS RATIO
-      NUSS = MOTREA( ADRESS(2,24) ) ! CONSTANT NUSSELT NUMBER
-      SEED = MOTREA( ADRESS(2,40) ) ! FRAZIL SEEDING RATE
-      NUSSI= MOTINT( ADRESS(1, 9) ) ! MODEL FOR NUSSLET NUMBER COMPUTATION
-      IBUOY= MOTINT( ADRESS(1,10) ) ! MODEL FOR BUOYANCY VELOCITY COMPUTATION
-                                    ! FOR THERMAL GROWTH SOURCE TERM
+      DE    = MOTREA( ADRESS(2,28) ) ! DIAMETER THICKNESS RATIO
+      NUSS  = MOTREA( ADRESS(2,24) ) ! CONSTANT NUSSELT NUMBER
+      SEED  = MOTREA( ADRESS(2,40) ) ! FRAZIL SEEDING RATE
+      NUSSI = MOTINT( ADRESS(1, 9) ) ! MODEL FOR NUSSLET NUMBER COMPUTATION
+      IBUOY = MOTINT( ADRESS(1,10) ) ! MODEL FOR BUOYANCY VELOCITY 
+      ISNUC = MOTINT( ADRESS(1,12) ) ! MODEL FOR SECONDARY NUCLEATION
+      SNNMAX= MOTREA( ADRESS(2,13) ) ! NMAX PARAM FOR SECONDARY NUCLEATION
 !
       ALLOCATE(RK_FRZL(NC_FRA))
       ALLOCATE(EK_FRZL(NC_FRA))
       ALLOCATE(VK_FRZL(NC_FRA))
       ALLOCATE(NUSST(NC_FRA))
       ALLOCATE(VBK(NC_FRA))
-!
-      IF(NC_FRA.GT.0) THEN
-        DO K=1,NC_FRA
-          IF(DIMENS(2, 27).GE.K) THEN
-            RK_FRZL(K) = MOTREA( ADRESS(2, 27) + K-1 )
-          ELSE
-            IF(K.EQ.1) THEN
-              RK_FRZL(K) = 1.0E-4
-            ELSE
-              RK_FRZL(K) = RK_FRZL(1) + (K-1)*1.0E-4
-            ENDIF
-            WRITE(LU,*) 'WARNING: THE VALUE OF FRAZIL CRISTAL RADIUS ',K
-            WRITE(LU,*) ' IS NOT GIVEN, RADIUS IS SET TO ', RK_FRZL(K)
-          ENDIF
-          NUSST(K) = NUSS
-          PI = 4.D0*ATAN(1.D0)
-          EK_FRZL(K) = 2.D0*RK_FRZL(K)/DE
-          VK_FRZL(K) = PI*EK_FRZL(K)*RK_FRZL(K)**2
-          VBK(K) = BUOYANCY_VELOCITY(RK_FRZL(K), EK_FRZL(K))
-        ENDDO
-      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -364,7 +347,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     ICE PROPERTY RELATED KEYWORDS
-!
 !
 !*******************************
 !     REAL KEYWORDS            *
@@ -428,10 +410,10 @@
 !
       ENDIF
 !
-
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
 !     ICE PROCESS
-      RO0 = MOTREA( ADRESS(2,1) )         ! WATER DENSITY
-      XNU = MOTREA( ADRESS(2,8) )         ! KINEMATIC WATER VISCOSITY
+!
       CWI1 = MOTREA( ADRESS(2,62) )       ! CONSTANT FOR HEAT TRANSFER BETWEEN TURBULENT WATER AND ICE
       CIW1 = MOTREA( ADRESS(2,63) )       ! CONSTANT FOR HEAT TRANSFER FOR SUPERCOOLED TURBULENT FLOW
       ATA = MOTREA( ADRESS(2,64) )        ! NUSSELT NUMBER FOR HEAT TRANSFER BETWEEN LAMINAR WATER AND ICE
@@ -442,6 +424,31 @@
       CST_TMELT = MOTREA( ADRESS(2,70) )  ! FREEZING POINT OF WATER
 !
       ANFEM0 = MOTREA( ADRESS(2,74) )     ! (1.) MAXIMUM CONCENTRATION FOR BORDER ICE FORMATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     FREEZEUP PARAMETERS INIT
+!
+      IF(NC_FRA.GT.0) THEN
+        DO K=1,NC_FRA
+          IF(DIMENS(2, 27).GE.K) THEN
+            RK_FRZL(K) = MOTREA( ADRESS(2, 27) + K-1 )
+          ELSE
+            IF(K.EQ.1) THEN
+              RK_FRZL(K) = 1.0E-4
+            ELSE
+              RK_FRZL(K) = RK_FRZL(1) + (K-1)*1.0E-4
+            ENDIF
+            WRITE(LU,*) 'WARNING: THE VALUE OF FRAZIL CRISTAL RADIUS ',K
+            WRITE(LU,*) ' IS NOT GIVEN, RADIUS IS SET TO ', RK_FRZL(K)
+          ENDIF
+          NUSST(K) = NUSS
+          PI = 4.D0*ATAN(1.D0)
+          EK_FRZL(K) = 2.D0*RK_FRZL(K)/DE
+          VK_FRZL(K) = PI*EK_FRZL(K)*RK_FRZL(K)**2
+          VBK(K) = BUOYANCY_VELOCITY(RK_FRZL(K), EK_FRZL(K))
+        ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

@@ -45,6 +45,7 @@
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           FRAZIL_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
+     &                            SECONDARY_NUCLEATION,
      &                            EROSION_DEPOSITION
 !
       IMPLICIT NONE
@@ -73,7 +74,7 @@
       DOUBLE PRECISION            :: SRCT,SRCF
       DOUBLE PRECISION            :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
-!      DOUBLE PRECISION            :: SRCSN(NC_FRA)
+      DOUBLE PRECISION            :: SRCSN(NC_FRA)
 !      DOUBLE PRECISION            :: SRCFB(NC_FRA)
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
       DOUBLE PRECISION            :: B2,B3,FHC,HIN
@@ -145,18 +146,22 @@
 ! ~~>       SUPER COOLING AND FRAZIL ICE EVOLUTION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-! ~~>       FRAZIL ICE SEEDING
-            TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I) + SEED
+! ~~>       GET TURBULENT PARAMETERS TODO
+!            CALL TURBULENT_PARAMETERS(I, TN, KFRA,
+!                            EPSFRA, ALPHAFRA)
 !
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
-            CALL THERMAL_GROWTH(I, TN, TMELT%R(I),DT,
+            CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
      &        SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL)
 
-! ~~>       COMPUTE SECONDARY NUCLEATION TODO
-!            CALL SECONDARY NUCLEATION()
+! ~~>       COMPUTE SECONDARY NUCLEATION
+            CALL SECONDARY_NUCLEATION(I,TN,SRCSN,4.D-4)
 !
 ! ~~>       COMPUTE FLOCULATION TODO
 !            CALL FLOCULATION()
+!
+! ~~>       FRAZIL ICE SEEDING
+            TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I) + SEED
 !
 ! ~~>       FLUX LIMITOR TO RESPECT MIN/MAX CONC. OF FRAZIL TODO
 !
@@ -164,9 +169,13 @@
             DO K=1,NC_FRA
               J = IND_FRA+K-1
               IF(ITGM.EQ.1) THEN
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCGM_EXP(K)
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
+     &                             + SRCGM_EXP(K)
+     &                             + SRCSN(K)
               ELSE IF(ITGM.EQ.2) THEN
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCGM_EXP(K)
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) 
+     &                             + SRCGM_EXP(K)
+     &                             + SRCSN(K)
                 TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
      &                             + SRCGM_IMP(K)*HPROP%R(I)
               ENDIF
