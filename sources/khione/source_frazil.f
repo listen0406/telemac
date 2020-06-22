@@ -197,18 +197,19 @@
 ! ~~>       FRAZIL ICE SINK/SOURCE TERM DUE TO MASS EXCHANGES
 !           (DEPOSITION/EROSION) WITH ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            DO K=1,NC_FRA
-              J = IND_FRA+K-1
-              CALL EROSION_DEPOSITION(
-     &          TN%ADR(J)%P%R(I),SRCF,
-     &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
-     &          VBB%R(I),THIFEMF%R(I),HUN%R(I),
-     &          ANFEM%R(I),VMAG,HPROP%R(I),.FALSE.)
-!     &          ANFEM%R(I), VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
+!           TODO
+!            DO K=1,NC_FRA
+!              J = IND_FRA+K-1
+!              CALL EROSION_DEPOSITION(
+!     &          TN%ADR(J)%P%R(I),SRCF,
+!     &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
+!     &          VBB%R(I),THIFEMF%R(I),HUN%R(I),
+!     &          ANFEM%R(I),VMAG,HPROP%R(I),.FALSE.)
+!!     &          ANFEM%R(I), VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
 
-! ~~>         SOURCE TERM FOR FRAZIL ICE
-              TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF
-            ENDDO
+!! ~~>         SOURCE TERM FOR FRAZIL ICE
+!              TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF
+!            ENDDO
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER

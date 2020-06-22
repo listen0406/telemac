@@ -696,7 +696,6 @@
       LOGICAL SALINITY
 !
 !     SCHEME OPTION FOR THERMAL GROWTH
-
       INTEGER ITGM
 !
 !-----------------------------------------------------------------------
