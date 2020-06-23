@@ -380,7 +380,7 @@
 !
       INTEGER                          :: K,J
       DOUBLE PRECISION                 :: CF, CF0
-      DOUBLE PRECISION                 :: BETA, BETA0, DELTA, DELTA0
+      DOUBLE PRECISION                 :: BETA, BETA0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -392,10 +392,9 @@
           SRCFB(K) = 0.D0
         ENDDO
 !
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     ~~~~~~~~~~~~~~~~~~~~~~~
 !     SVENSSON & OMSTEDT 1994
-!     + MASS CONSERVATION CORRECTION
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     ~~~~~~~~~~~~~~~~~~~~~~~
       ELSE IF(IFLOC.EQ.1) THEN
         DO K=1,NC_FRA
           J = IND_FRA+K-1
@@ -403,23 +402,19 @@
           IF(K.EQ.1) THEN
             CF = TN%ADR(J)%P%R(I)
             BETA = AFLOC*RK_FRZL(K)/RK_FRZL(1)
-            DELTA = (RK_FRZL(K+1)/RK_FRZL(K))**3
-            SRCFB(K) = -DELTA*BETA*CF
+            SRCFB(K) = -BETA*CF
 !
           ELSE IF(K.EQ.NC_FRA) THEN
             BETA0 = BETA
             CF0 = TN%ADR(J-1)%P%R(I)
-            DELTA0 = (RK_FRZL(K)/RK_FRZL(K-1))**3
-            SRCFB(K) = DELTA0*BETA0*CF0
+            SRCFB(K) = BETA0*CF0
 !
           ELSE
             CF = TN%ADR(J)%P%R(I)
             CF0 = TN%ADR(J-1)%P%R(I)
             BETA0 = BETA
             BETA  = AFLOC*RK_FRZL(K)/RK_FRZL(1)
-            DELTA0 = (RK_FRZL(K)/RK_FRZL(K-1))**3
-            DELTA  = (RK_FRZL(K+1)/RK_FRZL(K))**3
-            SRCFB(K) = -DELTA*BETA*CF + DELTA0*BETA0*CF0
+            SRCFB(K) = -BETA*CF + BETA0*CF0
           ENDIF
         ENDDO
 !
