@@ -9,9 +9,9 @@
 \section{Purpose}
 This test case has been purposefully setup to demonstrate that \khione is capable of correctly clogging frazil ice onto the bars of a trash racks.\newline
 
-Accumulation on racks are usually defined at an intake boundary. In this particular case, the rack is set at the downstream end of a slow moving flume, 10~[km] long at a gentle slope of 1:100,000.\newline
+Accumulation on racks are usually defined at an intake boundary or on a section in the model. In this particular case, the rack is set at the downstream end of a slow moving flume, 10~[km] long at a gentle slope of 1:100,000.\newline
 
-It should be noted that the heat exchange processes are included here for the growth of frazil floes as water entering the flume upstream is cooled by an air temperature at -10~$^\circ C$.
+It should be noted that the heat exchange processes are included here for the growth of frazil floes as water entering the flume upstream is cooled by an air temperature at -5~$^\circ C$.
 
 \section{Model setup}
 
@@ -90,8 +90,6 @@ A friction law is used based on the Manning coefficient:
 
 In relation to \khione (within the \khione steering file), the following physical properties are set:
 \begin{itemize}
-    \item\textit{WATER DENSITY = 1000.}
-    \item\textit{KINEMATIC WATER VISCOSITY = 1.E-6}
     %    \item\textit{DISPERSION ALONG THE FLOW = 1.E-2}
     %    \item\textit{DISPERSION ACROSS THE FLOW = 1.E-2}
     \item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 3}
@@ -130,24 +128,24 @@ The figure \ref{fig:clog} shows the temporal evolution of the avaliable area at 
         \includegraphicsmaybe{[scale=0.40]}{../img/clog_area.png}
         \includegraphicsmaybe{[scale=0.40]}{../img/clog_volume.png}
     \end{center}
-    \caption{Avaliable area and accumulated volume of frazil on the grid.:}
+    \caption{Avaliable area and accumulated volume of frazil on the grid.}
     \label{fig:clog}
+\end{figure}
+
+The model is also able to represent clogging in a section in the middle of the model. The figure \ref{fig:clog_sec} shows the location of the section representing the grid in the middle of the model and the temporal evolution of the avaliable area at the rack and the accumulated volume of frazil on the grids.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.40]}{../img/sec.png}
+        \includegraphicsmaybe{[scale=0.40]}{../img/clog_area_sec.png}
+        \includegraphicsmaybe{[scale=0.40]}{../img/clog_volume_sec.png}
+    \end{center}
+    \caption{Avaliable area and accumulated volume of frazil on the grid given by a section in the model.}
+    \label{fig:clog_sec}
 \end{figure}
 
 \section{Conclusions}
 
 Clogging processes have been appropriately modelled to account for the presence of racks at one or more intake boundary.
-
-\section{Steering files}
-
-Since the steady state simulation is almost identical to the coupled simulation, except for the coupling, only the steering files of the coupled simulation are shown here.
-
-\subsection{\telemac2D}
-\lstinputlisting[language=TelemacCas]{../t2d_clogging.cas}
-
-
-\subsection{\khione}
-\lstinputlisting[language=TelemacCas]{../ice_clogging.cas}
-
 
 \renewcommand{\labelitemi}{\textbullet}

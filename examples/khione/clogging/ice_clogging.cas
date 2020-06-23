@@ -29,23 +29,12 @@
 /----------------------------------------------------
 /
  AIR TEMPERATURE      =  -5.0
- DEWPOINT TEMPERATURE =   0.0
- CLOUD COVER          =   0.0
- VISIBILITY           =   1.E9
-/
- RAIN                 =   0.0
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PROPERTIES ( THERMAL BUDGET )
 /----------------------------------------------------
 /
-WATER DENSITY = 1000.
-KINEMATIC WATER VISCOSITY = 1.E-6
 ATMOSPHERE-WATER EXCHANGE MODEL = 3
-SOLAR CONSTANT = 0.
-CLOUD COVER = 0.2
-COEFFICIENT FOR CALIBRATION OF BACK RADIATION = 0.97
-COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT = 0.85
 /
 /----------------------------------------------------------------------
 /  CLOGGING ICE PARAMETERS

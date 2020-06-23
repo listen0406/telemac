@@ -86,10 +86,13 @@ class VnvStudy(AbstractVnvStudy):
         import matplotlib.pyplot as plt
         from postel.plot_vnv import vnv_plot2d,vnv_plot1d_polylines
         from postel.plot1d import plot1d
+        from postel.plot2d import plot2d_scalar_map
 
         # GET TELEMAC RESULT FILES:
         res, _ = self.get_study_res('vnv_1:T2DRES',load_bnd=True)
         clog_file = self.get_study_file('vnv_1:CLGRFO')
+        clog_file_sec = self.get_study_file('vnv_3:CLGRFO')
+        ice_cas = TelemacCas('ice_clogging_section.cas', get_dico('khione'))
 
         #Plotting mesh
         vnv_plot2d(\
@@ -163,6 +166,41 @@ class VnvStudy(AbstractVnvStudy):
         ax.set_xlabel('Time (s)')
         ax.set_ylabel('Frazil volume on the grid (m$^3$)')
         fig_name='img/clog_volume'
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        plt.savefig(fig_name)
+
+        #Location of the section
+        x=[]
+        y=[]
+        section = ice_cas.get('CLOGGED SECTIONS')
+        bottom = res.get_data_value('BOTTOM', 0)
+        fig, ax = plt.subplots(1, 1, figsize=(10, 5))
+        x.append(res.meshx[section[0]-1])
+        x.append(res.meshx[section[1]-1])
+        y.append(res.meshy[section[0]-1])
+        y.append(res.meshy[section[1]-1])
+        plot2d_scalar_map(fig, ax, res.tri, bottom, data_name='bottom elevation (m)')
+        ax.plot(x,y,'r--')
+        fig_name='img/sec'
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        plt.savefig(fig_name)
+
+        #Clogging data file: avaliable area for the flow over a section
+        clog_data = np.loadtxt(clog_file_sec, delimiter=" ", comments='#',skiprows=5)
+        fig, ax = plt.subplots(figsize=(10,5))
+        ax.plot(clog_data[:,0],clog_data[:,12])
+        ax.set_xlabel('Time (s)')
+        ax.set_ylabel('Avaliable area for the rack (m$^2$)')
+        fig_name='img/clog_area_sec'
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        plt.savefig(fig_name)
+
+        #Clogging data file: frazil volume on the grid over a section
+        fig, ax = plt.subplots(figsize=(10,5))
+        ax.plot(clog_data[:,0],clog_data[:,15])
+        ax.set_xlabel('Time (s)')
+        ax.set_ylabel('Frazil volume on the grid (m$^3$)')
+        fig_name='img/clog_volume_sec'
         print(" "*8+"~> Plotting {}".format(fig_name))
         plt.savefig(fig_name)
 

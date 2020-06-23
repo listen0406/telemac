@@ -14,11 +14,6 @@ GEOMETRY FILE = 'geo_slowflume.slf'
 GRAPHIC PRINTOUT PERIOD = 60
 LISTING PRINTOUT PERIOD = 10
 ////////////////////////////////////////////////////////////////////////
-/// 5-thermal budget
-/// 5.1-calibration coefficient
-COEFFICIENT FOR CALIBRATION OF BACK RADIATION = 0.97
-COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT = 0.85
-////////////////////////////////////////////////////////////////////////
 /// 6-clogging
 /// 6.1-physical parameters
 /// 6.1.1-glace
@@ -37,19 +32,8 @@ CLOGGING RESULTS FILE = 'ice_clogging_v01.prn'
 ////////////////////////////////////////////////////////////////////////
 /// 8-thermal budget
 /// 8.1-meteorological processes
-/// 8.1.1-sun
-SOLAR CONSTANT = 0.0
 /// 8.1.2-air
 AIR TEMPERATURE = -5.0
-DEWPOINT TEMPERATURE = 0.0
-CLOUD COVER = 0.2
-VISIBILITY = 1000000000.0
-RAIN = 0.0
-////////////////////////////////////////////////////////////////////////
-/// 9-general
-/// 9.1-physical parameters
-WATER DENSITY = 1000.0
-KINEMATIC WATER VISCOSITY = 1e-06
 ////////////////////////////////////////////////////////////////////////
 /// 10-clogging
 CLOGGING ON BARS = True
