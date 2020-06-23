@@ -4,12 +4,26 @@
      &(MESH,IKLE,NELMAX,IFABOR,F,U,V,QVC,CA,CV,H,S,LT)
 !
 !***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
+! TELEMAC2D   V8P2                                   23/06/2020
 !***********************************************************************
 !
 !brief    Computes caracteristics of the clogged section
 !+        Inspired by the algorithm of flusec_telemac2d
 !
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CA             |-->| WET AREA OF THE SECTION
+!| CV             |-->| AVERAGE CONCENTRATION ON THE SECTION
+!| F              |-->| TRACER VALUES
+!| H              |-->| WATER DEPTH
+!| IFABOR         |-->| TABLE OF ELEMENT NEIGHBORS
+!| IKLE           |-->| CONNECTIVITY TABLE
+!| LT             |-->| NUMBER OF TIME STEPS
+!| MESH           |-->| MESH STRUCTURE
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENT
+!| QVC            |-->| COMPUTED FRAZIL FLUX ACROSS THE SECTION
+!| S              |-->| VOID STRUCTURE
+!| U              |-->| X-COMPONENT OF THE VELOCITY
+!| V              |-->| Y-COMPONENT OF THE VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
