@@ -478,10 +478,10 @@
 !     CONSTANTS (FOR TEST PURPOSES)
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       IF(ITURB.EQ.0) THEN
-        KT = 1.7D-4
-        EPS = 13.D-4
-        NUT = 2.D-6
-        ALPHA = 0.1D0
+        KT = 9.6D-4
+        EPS = 12.D-4
+        NUT = 6.912D-05
+        ALPHA = 0.0876D0
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     DEPTH AVERAGED K, EPS
