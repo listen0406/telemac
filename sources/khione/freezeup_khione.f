@@ -455,7 +455,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY : NC_FRA, IND_FRA, XNU
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA, IND_FRA, XNU, ITURB
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -467,7 +467,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, PARAMETER               :: ITURB = 0
       DOUBLE PRECISION, PARAMETER      :: KARMAN_CONST = 0.4
       DOUBLE PRECISION, PARAMETER      :: HEPS = 1.D-3
       DOUBLE PRECISION                 :: USTAR,FACT0,FACT1,HTEMP
@@ -504,7 +503,13 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
 !      ELSE IF(ITURB.EQ.2) THEN
 !     TODO
-!
+      ELSE
+       WRITE(LU,*) ''
+       WRITE(LU,*) 'TURBULENCE ESTIMATION MODEL', ITURB
+       WRITE(LU,*) 'NOT IMPLEMENTED'
+       WRITE(LU,*) ''
+       CALL PLANTE(1)
+       STOP
       ENDIF
 !
 !-----------------------------------------------------------------------

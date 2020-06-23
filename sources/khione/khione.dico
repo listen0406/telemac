@@ -1913,7 +1913,7 @@ AIDE =
 'CHOIX DU MODELE DE NUCLEATION SECONDAIRE,
 VALABLE UNIQUEMENT POUR LE MODELE MULTI-CLASSES'
 AIDE1 =
-'CHOICE OF THE MODEL FOR SECONDARY NUCLEATION, 
+'CHOICE OF THE MODEL FOR SECONDARY NUCLEATION,
 ONLY FOR MULTI-CLASS MODEL'
 
 NOM = 'PARAMETRE NMAX POUR LA NUCLEATION SECONDAIRE'
@@ -1951,7 +1951,7 @@ AIDE =
 'CHOIX DU MODELE DE FLOCULATION ET RUPTURE,
 VALABLE UNIQUEMENT POUR LE MODELE MULTI-CLASSES'
 AIDE1 =
-'CHOICE OF THE MODEL FOR FLOCULATION AND BREAKUP, 
+'CHOICE OF THE MODEL FOR FLOCULATION AND BREAKUP,
 ONLY FOR MULTI-CLASS MODEL'
 
 NOM = 'PARAMETRE AFLOC POUR LA FLOCULATION'
@@ -2017,5 +2017,30 @@ AIDE1 =
 \item 5: model with complete balance with ice.
 \end{itemize}
 In 2D, if another processus than THERMIC, mandatory to let to 0.'
+
+NOM = 'MODELE POUR L''ESTIMATION DES PARAMETRES DE TURBULENCE'
+NOM1 = 'MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS'
+TYPE = INTEGER
+INDEX = 4
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'ITURB'
+RUBRIQUE = 'FRASIL';'TURBULENCE'
+RUBRIQUE1 = 'FRAZIL';'TURBULENCE'
+AIDE =
+'\begin{itemize}
+\item 0: valeurs constantes fixées par défaut dans le code
+\item 1: valeurs estimées à partir d''une intégration verticale
+du modèle de longueur de mélange
+\item 2: valeurs calculées et données par TELEMAC-2D
+\end{itemize}'
+AIDE1 =
+'\begin{itemize}
+\item 0: constant values set in the code
+\item 1: values estimated from vertical integration of a mixed length
+model
+\item 2: values computed and given by TELEMAC-2D
+\end{itemize}'
 
 /
