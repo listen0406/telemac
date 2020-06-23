@@ -3,7 +3,7 @@
 !                    ************************
 !
      &( NPOIN,TEXP,TIMP,TN,HPROP,U,V,T1,S,MESH,
-     &  DT,AT,MARDAT,MARTIM,LAMBD0 )
+     &  DT,AT,MARDAT,MARTIM,LAMBD0,CF )
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -64,7 +64,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
       TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
-      TYPE(BIEF_OBJ), INTENT(IN)     :: HPROP,U,V
+      TYPE(BIEF_OBJ), INTENT(IN)     :: HPROP,U,V,CF
       DOUBLE PRECISION, INTENT(IN)   :: LAMBD0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -151,7 +151,7 @@
 !
 ! ~~>       TURBULENT PARAMETERS
             CALL TURBULENT_PARAMETERS(I,TN,VMAG,HPROP%R(I),
-     &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I))
+     &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),CF%R(I))
 !
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
@@ -178,7 +178,7 @@
      &                             + SRCGM_EXP(K)
      &                             + SRCSN(K) + SRCFB(K)
               ELSE IF(ITGM.EQ.2) THEN
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) 
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
      &                             + SRCGM_EXP(K)
      &                             + SRCSN(K) + SRCFB(K)
                 TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)

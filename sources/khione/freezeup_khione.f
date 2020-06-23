@@ -92,7 +92,7 @@
       ENDDO
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     COMPUTING THERMAL GROWTH/DECAY 
+!     COMPUTING THERMAL GROWTH/DECAY
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 ! ~~> LOOP ON ALL CLASS OF FRAZIL CRISTALS
@@ -439,7 +439,7 @@
                SUBROUTINE TURBULENT_PARAMETERS
 !              *******************************
 !
-     &  ( I, TN, VMAG, H, KT, EPS, ALPHA, NUT )
+     &  ( I, TN, VMAG, H, KT, EPS, ALPHA, NUT, CF)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -456,6 +456,7 @@
 !| EPS      |<->| MEAN TURBULENT DISSIPATION RATE
 !| ALPHA    |<->| TURBULENT INTENSITY
 !| NUT      |<->| TURBULENT VISCOSITY
+!| CF       |<->| QUADRATIC FRICTION COEFFICIENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -466,7 +467,7 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
-      DOUBLE PRECISION, INTENT(IN)     :: VMAG,H
+      DOUBLE PRECISION, INTENT(IN)     :: VMAG,H,CF
       DOUBLE PRECISION, INTENT(INOUT)  :: KT,EPS,ALPHA,NUT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -491,10 +492,9 @@
 !     DEPTH AVERAGED K, EPS
 !     FROM MIXING LENGTH VERTICAL PROFILE
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     TODO
       ELSE IF(ITURB.EQ.1) THEN
-!       TODO: GET FRICTION VELOCITY FROM T2D = SQRT(TAU/RHO)
-        USTAR = 0.1D0
+        USTAR = 0.5D0 * CF * VMAG * VMAG
+        USTAR = SQRT(USTAR)
         HTEMP = MAX(H, HEPS)
         FACT0 = (HTEMP/2.D0 - XNU/USTAR + XNU**2/(2.D0*HTEMP*USTAR**2))
         FACT1 = (LOG(HTEMP*USTAR/XNU) - 1.D0 + XNU/(HTEMP*USTAR))
