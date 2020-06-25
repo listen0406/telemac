@@ -22,7 +22,7 @@ The domain is a long flat-bottom flume, boxed within (0;0) and (150;10,000), its
     \begin{center}
         \includegraphicsmaybe{[scale=0.40]}{../img/bottom.png}
     \end{center}
-    \caption{Bottom elevation}
+    \caption{Bottom elevation.}
     \label{fig:clogging_bottom}
 \end{figure}
 
@@ -33,7 +33,7 @@ The mesh of the domain was created as a triangulated regular grid with a uniform
     \begin{center}
         \includegraphicsmaybe{[scale=0.40]}{../img/mesh.png}
     \end{center}
-    \caption{Domain mesh}
+    \caption{Domain mesh.}
     \label{fig:clogging_mesh}
 \end{figure}
 
@@ -52,7 +52,7 @@ An initial depth of 3.535~[m] is set for all four variations of the test case. T
     \begin{center}
         \includegraphicsmaybe{[scale=0.40]}{../img/l-section-hydro.png}
     \end{center}
-    \caption{Profile of steady state conditions}
+    \caption{Profile of steady state conditions.}
     \label{fig:clogging_profile}
 \end{figure}
 
@@ -73,39 +73,45 @@ The follow-up simulation calls on the thermal exchanges between the atmosphere a
 %
 Physical properties are set through three steering files, for which \telemac2D is coupled with \khione.
 
-In relation to \telemac2D (within the \telemac2D steering file)
-\begin{itemize}
-    \item\textit{DIFFUSION OF TRACERS = NO}
-    \item\textit{COEFFICIENT FOR DIFFUSION OF TRACERS = 0.}
-\end{itemize}
-Additionally, the tidal flats are turned off:
-\begin{itemize}
-    \item\textit{TIDAL FLATS = NO}
-\end{itemize}
 A friction law is used based on the Manning coefficient:
 \begin{itemize}
     \item\textit{LAW OF BOTTOM FRICTION = 4}
     \item\textit{FRICTION COEFFICIENT = 0.025}
 \end{itemize}
 
-In relation to \khione (within the \khione steering file), the following physical properties are set:
+In relation to \khione (within the \khione steering file), the following physical properties are set for the thermal budget model:
 \begin{itemize}
-    %    \item\textit{DISPERSION ALONG THE FLOW = 1.E-2}
-    %    \item\textit{DISPERSION ACROSS THE FLOW = 1.E-2}
     \item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 3}
-    %    \item\textit{COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL = 0.0025}
-    %\item\textit{WATER SPECIFIC HEAT = 4180.}
-    %\item\textit{AIR SPECIFIC HEAT = 1002.}
+    \item\textit{AIR TEMPERATURE = -5}
 \end{itemize}
+
+The clogging model is set with the following parameters:
+\begin{itemize}
+    \item\textit{CLOGGED BOUNDARY NUMBER = 1}, means that the boundary number 1, here the downstream boundary, will be clogged;
+    \item\textit{POROSITY OF ACCUMULATED ICE = 0.67}, when accumulating, porosity is formed in the ice deposited on the rack, which makes its extent larger than the total volume involved in the clogging process;
+    \item\textit{ANGLE OF ACCUMULATED ICE = 35.},
+    \item\textit{PHYSICAL CHARACTERISTICS OF THE INTAKE RACK  = 0.2; 0.00; 0.2;0.01}, indicates the distance between the cross bars and their diameter, then the distance between the vertical bars and their diameter. Here, as the diameter of the cross bars is zero, the grid is considered to have only vertical bars, with a diameter of 1 cm and separated from each other by 20 cm.
+\end{itemize}
+
+The figure \ref{fig:clog_param} illustrates the meaning of the angle of accumulated ice $\theta$, and the physical properties of the racks.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.40]}{../img/clog_param.png}
+    \end{center}
+    \caption{Illustration of the physical parameters used for the clogging.}
+    \label{fig:clog_param}
+\end{figure}
 
 \subsection{Numerical parameters}
 Only two numerical parameters are essential to the simulation. These are defined in the \telemac2D steering file:
 \begin{itemize}
-    \item\textit{TIME STEP = 5.}
-    \item\textit{NUMBER OF TIME STEPS = 4320} for the steady state simulation; and
-    \item\textit{NUMBER OF TIME STEPS = 600} for the coupled simulation; and
+    \item\textit{TIME STEP = 30.} and
+    \item\textit{NUMBER OF TIME STEPS = 4320} for the steady state simulation;
+    \item\textit{TIME STEP = 5.} and
+    \item\textit{NUMBER OF TIME STEPS = 18000} for the coupled simulation.
 \end{itemize}
-The total duration of the simulation is, therefore, 36~hours to reach steady state and 5 hours to clog the downstream boundary.
+The total duration of the simulation is, therefore, 36~hours to reach steady state and 10 hours to clog the downstream boundary.
 
 
 \section{Results}
@@ -115,7 +121,7 @@ The following figure (Figure \ref{fig:clogging_temp}) shows a longitudinal profi
     \begin{center}
         \includegraphicsmaybe{[scale=0.40]}{../img/l-section-trac.png}
     \end{center}
-    \caption{Water temperature and frazil growth along the flume}
+    \caption{Water temperature and frazil growth along the flume.}
     \label{fig:clogging_temp}
 \end{figure}
 
