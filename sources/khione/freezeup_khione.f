@@ -434,7 +434,7 @@
                SUBROUTINE TURBULENT_PARAMETERS
 !              *******************************
 !
-     &  ( I, TN, VMAG, H, KT, EPS, ALPHA, NUT, CF)
+     &  ( I, TN, VMAG, H, KT, EPS, ALPHA, NUT, CF, AK, EP, ITURB_TEL)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -443,6 +443,9 @@
 !brief    Computes turbulent parameters for frazil ice model
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AK       |-->| TURBULENT KINETIC ENERGY K AT TIME T(N+1)
+!| EP       |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
+!| ITURB_TEL|-->| TURBULENT MODEL IN T2D
 !| I        |-->| CELL INDEX
 !| TN       |-->| TRACERS
 !| VMAG     |-->| VELOCITY MAGNITUDE
@@ -461,8 +464,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
-      INTEGER, INTENT(IN)              :: I
-      DOUBLE PRECISION, INTENT(IN)     :: VMAG,H,CF
+      INTEGER, INTENT(IN)              :: I,ITURB_TEL
+      DOUBLE PRECISION, INTENT(IN)     :: VMAG,H,CF,AK,EP
       DOUBLE PRECISION, INTENT(INOUT)  :: KT,EPS,ALPHA,NUT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -479,8 +482,6 @@
       IF(ITURB.EQ.0) THEN
         KT = 9.6D-4
         EPS = 12.D-4
-        NUT = 6.912D-05
-        ALPHA = 0.0876D0
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     DEPTH AVERAGED K, EPS
@@ -494,15 +495,25 @@
         FACT1 = (LOG(HTEMP*USTAR/XNU) - 1.D0 + XNU/(HTEMP*USTAR))
         KT = (USTAR**2)*FACT0/0.3D0
         EPS = (USTAR**3)*FACT1/KARMAN_CONST
-        NUT = 0.09*KT**2/EPS
-        ALPHA = SQRT(2*KT)/VMAG
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     DEPTH AVERAGED K, EPS
 !     FROM TELEMAC2D K-EPS MODEL
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
-!      ELSE IF(ITURB.EQ.2) THEN
-!     TODO
+      ELSE IF(ITURB.EQ.2) THEN
+        IF(ITURB_TEL.NE.3) THEN
+           WRITE(LU,*) ''
+           WRITE(LU,*) 'TURBULENCE ESTIMATION MODEL', ITURB
+           WRITE(LU,*) 'MUST BE USED WITH K-EPS MODEL'
+           WRITE(LU,*) ''
+           WRITE(LU,*) 'PLEASE SET TURBULENCE MODEL = 3'
+           WRITE(LU,*) 'IN T2D STEERING FILE'
+           WRITE(LU,*) ''
+           CALL PLANTE(1)
+           STOP
+        ENDIF
+        KT = AK
+        EPS = EP
       ELSE
        WRITE(LU,*) ''
        WRITE(LU,*) 'TURBULENCE ESTIMATION MODEL', ITURB
@@ -511,6 +522,8 @@
        CALL PLANTE(1)
        STOP
       ENDIF
+      NUT = 0.09*KT**2/EPS
+      ALPHA = SQRT(2*KT)/VMAG
 !
 !-----------------------------------------------------------------------
 !

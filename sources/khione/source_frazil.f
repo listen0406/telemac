@@ -3,7 +3,7 @@
 !                    ************************
 !
      &( NPOIN,TEXP,TIMP,TN,HPROP,U,V,T1,S,MESH,
-     &  DT,AT,MARDAT,MARTIM,LAMBD0,CF )
+     &  DT,AT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB_TEL )
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -13,10 +13,13 @@
 !+        FROM FRAZIL ICE PROCESSES.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AK         |-->| TURBULENT KINETIC ENERGY K AT TIME T(N+1)
 !| AT         |-->| TIME IN SECONDS
 !| DT         |-->| TIME STEP
+!| EP         |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
 !| HPROP      |-->| PROPAGATION DEPTH
 !| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
+!| ITURB_TEL  |-->| T2D TURBULENCE MODEL
 !| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| MARDAT     |-->| DATE (YEAR,MONTH,DAY)
 !| MARTIM     |-->| TIME (HOUR,MINUTE,SECOND)
@@ -55,12 +58,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: NPOIN
+      INTEGER, INTENT(IN)            :: NPOIN,ITURB_TEL
       INTEGER, INTENT(IN)            :: MARDAT(3),MARTIM(3)
 !
       DOUBLE PRECISION,INTENT(IN)    :: DT,AT
 !
-      TYPE(BIEF_OBJ), INTENT(IN)     :: TN
+      TYPE(BIEF_OBJ), INTENT(IN)     :: TN,AK,EP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
       TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
@@ -151,7 +154,8 @@
 !
 ! ~~>       TURBULENT PARAMETERS
             CALL TURBULENT_PARAMETERS(I,TN,VMAG,HPROP%R(I),
-     &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),CF%R(I))
+     &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),CF%R(I),
+     &        AK%R(I),EP%R(I),ITURB_TEL)
 !
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
