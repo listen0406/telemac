@@ -160,7 +160,7 @@
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
      &        SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
-     &        EPSGM%R(I),ALPGM%R(I),NUTGM%R(I))
+     &        EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),CONSTSS)
 
 ! ~~>       COMPUTE SECONDARY NUCLEATION
             CALL SECONDARY_NUCLEATION(I,TN,SRCSN,EPSGM%R(I))
@@ -172,7 +172,8 @@
             TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I)
      &                               + SEED%R(I)
 !
-! ~~>       FLUX LIMITOR TO RESPECT MIN/MAX CONC. OF FRAZIL TODO
+! ~~>       WARNINGS
+!           TODO
 !
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
             DO K=1,NC_FRA
@@ -206,6 +207,9 @@
               TIMP%ADR(IND_T)%P%R(I) = TIMP%ADR(IND_T)%P%R(I)
      &                               - SRCT*HPROP%R(I)
             ENDIF
+
+! ~~>       EXPLICIT SOURCE TERM FOR SALINITY (SALT REJECTION)
+!           TODO
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       FRAZIL ICE SINK/SOURCE TERM DUE TO MASS EXCHANGES

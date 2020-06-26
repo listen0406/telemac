@@ -809,10 +809,10 @@ files: declarations_parallel.F
   p_dsum.F
   p_ireadi8.F
   p_iwriti8.F
+  p_imin.F
   p_dsumerr.F
   p_dmax_array.F
   p_dmin_array.F
-  p_imin.F
 
 [sisyphe]
 path: <root>|sources|sisyphe

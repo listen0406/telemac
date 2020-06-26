@@ -33,7 +33,7 @@
 !                    *************************
 !
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
-     &    EPS,ALPHA,NUT)
+     &    EPS,ALPHA,NUT,CONSTSS)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -53,6 +53,7 @@
 !| EPS        |-->| TURBULENT DISSIPATION RATE
 !| ALPHA      |-->| TURBULENT INTENSITY
 !| NUT        |-->| TURBULENT VISCOSITY
+!| CONSTSS    |-->| 1.D0/(RO0*CP_EAU)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -65,12 +66,13 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
-      DOUBLE PRECISION, INTENT(IN)     :: DT,TFRZ
+      DOUBLE PRECISION, INTENT(IN)     :: DT,TFRZ,CONSTSS
       DOUBLE PRECISION, INTENT(IN)     :: EPS,ALPHA,NUT
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
-      DOUBLE PRECISION, PARAMETER      :: CV0 = 1.E-16
+      DOUBLE PRECISION, PARAMETER      :: CV0  = 1.E-16
+      DOUBLE PRECISION, PARAMETER      :: EPS0 = 1.E-8
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -79,6 +81,7 @@
       DOUBLE PRECISION                 :: CF(NC_FRA)
       DOUBLE PRECISION                 :: SRCGM(NC_FRA)
       DOUBLE PRECISION                 :: RM1,RP1,FACT
+      DOUBLE PRECISION                 :: MAXDT0,SRGMSTB
 !
 !-----------------------------------------------------------------------
 !
@@ -131,6 +134,8 @@
         ENDIF
 !
       ENDDO
+!
+      SRGMSTB = SRCGM(1)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     COMPUTING MASS EXCHANGES BETWEEN CALSSES
@@ -243,6 +248,31 @@
         SUM_FRZL = SUM_FRZL + CF(K)
 !
       ENDDO
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     STABILITY/POSITIVITY WARNING
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      IF(SUM_SRCGM.GT.EPS0)THEN
+        IF(ITGM.EQ.1) THEN
+          MAXDT0 = MIN(2.D0/(RHO_ICE*LH_ICE*CONSTSS*SRGMSTB
+     &            *MAX(EPS0, SUM_FRZL)),
+     &             1.D0/(SRGMSTB*MAX(EPS0, ABS(TW))))
+        ELSEIF(ITGM.EQ.2) THEN
+          MAXDT0 = 1.D0/(SRGMSTB*MAX(EPS0, ABS(TW)))
+        ENDIF
+  !
+        IF( DT.GT.MAXDT0) THEN
+          WRITE(LU,*) ''
+          WRITE(LU,*) 'THE STABILITY OF THE THERMAL GROWTH '
+          WRITE(LU,*) 'OR THE POSITIVITY OF FRAZIL CONC. '
+          WRITE(LU,*) 'MAY BE COMPROMISED '
+          WRITE(LU,*) ''
+          WRITE(LU,*) 'MAKE SURE THE TIME STEP '
+          WRITE(LU,*) 'IS LOWER THAN ', MAXDT0
+          WRITE(LU,*) 'OR CHECK MODEL PARAMETERS '
+          WRITE(LU,*) ''
+        ENDIF
+      ENDIF
 !
       RETURN
 !
