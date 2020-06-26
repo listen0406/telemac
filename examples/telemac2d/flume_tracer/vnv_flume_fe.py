@@ -28,7 +28,6 @@ class VnvStudy(AbstractVnvStudy):
         # CHAR run
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('SCHEME FOR ADVECTION OF TRACERS', 1)
-        cas.set('SCHEME OPTION FOR ADVECTION OF TRACERS', 2)
         self.add_study('char_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('char_par', 'telemac2d', casname, cas=cas)
