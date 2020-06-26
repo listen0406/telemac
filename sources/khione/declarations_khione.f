@@ -701,39 +701,34 @@
       LOGICAL  PERMA
 !
 !     IF TEMPERATURE IS VARIABLE
-!
       LOGICAL YATEMP
 
 !      IF YES, TECPLOT OUTPUT
-
       LOGICAL IOUTPUT
 
-!      IF YES, ICE INPUT
-
+!     IF YES, ICE INPUT
       LOGICAL ICIPUT
 !
 !     HEAT EXCHANGES
-
       LOGICAL THERMAL_BUDGET
 !
 !     ICE COVER IMPACT ON HYDRO
-
       LOGICAL ICOVER_IMPACT
 !
 !     CLOGGING
-
       LOGICAL CLOGGING
 !
 !     BORDER_ICE
-
       LOGICAL BD_ICE
 !
 !     SALINITY
-
       LOGICAL SALINITY
 !
 !     SCHEME OPTION FOR THERMAL GROWTH
       INTEGER ITGM
+!
+!     ENERGY BALANCE VERSION
+      INTEGER INRJB
 !
 !-----------------------------------------------------------------------
 !

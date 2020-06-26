@@ -43,7 +43,7 @@
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
      &                LH_ICE,ITGM,SEED,RK_FRZL,NUSSI,NUSST,NUSS,
-     &                KGM,EPSGM,ALPGM,NUTGM,SALINITY
+     &                KGM,EPSGM,ALPGM,NUTGM,SALINITY,INRJB
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -74,7 +74,6 @@
 !
       INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
-      INTEGER, PARAMETER          :: ENERGY_BALANCE_VERSION=0
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
       DOUBLE PRECISION            :: SRCT,SRCF,SRCSR
@@ -203,11 +202,12 @@
             ENDDO
 !
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
-            IF (ENERGY_BALANCE_VERSION.EQ.0) THEN
+            IF (INRJB.EQ.1) THEN
               SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS
-            ELSE IF(ENERGY_BALANCE_VERSION.EQ.1) THEN
+            ELSE IF(INRJB.EQ.2) THEN
               SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
-     &             + SUM_SRCGM*TN%ADR(IND_T)%P%R(I)/(1-SUM_FRZL)
+     &             + SUM_SRCGM*RHO_ICE*TN%ADR(IND_T)%P%R(I)
+     &             / (RO0*(1-SUM_FRZL))
             ENDIF
 !
             IF(ITGM.EQ.1) THEN
