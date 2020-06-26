@@ -263,11 +263,11 @@
   !
         IF( DT.GT.MAXDT0) THEN
           WRITE(LU,*) ''
-          WRITE(LU,*) 'THE STABILITY OF THE THERMAL GROWTH '
-          WRITE(LU,*) 'OR THE POSITIVITY OF FRAZIL CONC. '
+          WRITE(LU,*) 'STABILITY OF THERMAL GROWTH '
+          WRITE(LU,*) 'OR POSITIVITY OF FRAZIL CONC. '
           WRITE(LU,*) 'MAY BE COMPROMISED '
           WRITE(LU,*) ''
-          WRITE(LU,*) 'MAKE SURE THE TIME STEP '
+          WRITE(LU,*) 'MAKE SURE TIME STEP '
           WRITE(LU,*) 'IS LOWER THAN ', MAXDT0
           WRITE(LU,*) 'OR CHECK MODEL PARAMETERS '
           WRITE(LU,*) ''
