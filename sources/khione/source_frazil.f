@@ -43,7 +43,7 @@
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
      &                LH_ICE,ITGM,SEED,RK_FRZL,NUSSI,NUSST,NUSS,
-     &                KGM,EPSGM,ALPGM,NUTGM
+     &                KGM,EPSGM,ALPGM,NUTGM,SALINITY
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -77,7 +77,7 @@
       INTEGER, PARAMETER          :: ENERGY_BALANCE_VERSION=0
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
-      DOUBLE PRECISION            :: SRCT,SRCF
+      DOUBLE PRECISION            :: SRCT,SRCF,SRCSR
       DOUBLE PRECISION            :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
       DOUBLE PRECISION            :: SRCSN(NC_FRA)
@@ -220,8 +220,10 @@
             ENDIF
 !
 ! ~~>       EXPLICIT SOURCE TERM FOR SALINITY (SALT REJECTION)
-!           TODO
-!
+            IF (SALINITY) THEN
+              SRCSR = RHO_ICE*TN%ADR(IND_S)%P%R(I)*SUM_SRCGM/RO0
+              TEXP%ADR(IND_S)%P%R(I) = TEXP%ADR(IND_S)%P%R(I) + SRCSR
+            ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       FRAZIL ICE SINK/SOURCE TERM DUE TO MASS EXCHANGES
