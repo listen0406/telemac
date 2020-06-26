@@ -189,10 +189,10 @@
 !             POSITIVITY WARNING
               IF(TEXP%ADR(J)%P%R(I).LT.(-TN%ADR(J)%P%R(I)/DT))THEN
                 WRITE(LU,*) ''
-                WRITE(LU,*) 'THE POSITIVITY OF FRAZIL CONC. '
+                WRITE(LU,*) 'POSITIVITY OF FRAZIL CONC. '
                 WRITE(LU,*) 'MAY BE COMPROMISED '
                 WRITE(LU,*) ''
-                WRITE(LU,*) 'CHECK THE TIME STEP '
+                WRITE(LU,*) 'CHECK TIME STEP '
                 WRITE(LU,*) 'OR CHECK MODEL PARAMETERS '
                 WRITE(LU,*) ''
                 CALL PLANTE(1)
