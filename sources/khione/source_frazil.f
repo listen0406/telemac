@@ -172,9 +172,6 @@
             TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I)
      &                               + SEED%R(I)
 !
-! ~~>       WARNINGS
-!           TODO
-!
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
             DO K=1,NC_FRA
               J = IND_FRA+K-1
@@ -189,6 +186,20 @@
                 TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
      &                             + SRCGM_IMP(K)*HPROP%R(I)
               ENDIF
+!
+!             POSITIVITY WARNING
+              IF(TEXP%ADR(J)%P%R(I).LT.(-TN%ADR(J)%P%R(I)/DT))THEN
+                WRITE(LU,*) ''
+                WRITE(LU,*) 'THE POSITIVITY OF FRAZIL CONC. '
+                WRITE(LU,*) 'MAY BE COMPROMISED '
+                WRITE(LU,*) ''
+                WRITE(LU,*) 'CHECK THE TIME STEP '
+                WRITE(LU,*) 'OR CHECK MODEL PARAMETERS '
+                WRITE(LU,*) ''
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+!
             ENDDO
 !
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
@@ -207,9 +218,10 @@
               TIMP%ADR(IND_T)%P%R(I) = TIMP%ADR(IND_T)%P%R(I)
      &                               - SRCT*HPROP%R(I)
             ENDIF
-
+!
 ! ~~>       EXPLICIT SOURCE TERM FOR SALINITY (SALT REJECTION)
 !           TODO
+!
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       FRAZIL ICE SINK/SOURCE TERM DUE TO MASS EXCHANGES
