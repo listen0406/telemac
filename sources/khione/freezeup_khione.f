@@ -18,7 +18,7 @@
 !
       PRIVATE
       PUBLIC :: THERMAL_GROWTH,MELTING_POINT,
-     &          SECONDARY_NUCLEATION, FLOCULATION_BREAUP,
+     &          SECONDARY_NUCLEATION, FLOCCULATION_BREAKUP,
      &          NUSSELT,TURBULENT_PARAMETERS,BUOYANCY_VELOCITY,
      &          EROSION_DEPOSITION,CLOGGED_ON_BAR
 !
@@ -377,9 +377,9 @@
 !
 !=======================================================================
 !
-!              *****************************
-               SUBROUTINE FLOCULATION_BREAUP
-!              *****************************
+!              *******************************
+               SUBROUTINE FLOCCULATION_BREAKUP
+!              *******************************
 !
      &  ( I, TN, SRCFB )
 !
@@ -456,7 +456,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      END SUBROUTINE FLOCULATION_BREAUP
+      END SUBROUTINE FLOCCULATION_BREAKUP
 !
 !=======================================================================
 !

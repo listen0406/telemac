@@ -50,7 +50,7 @@
      &                           FRAZIL_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
      &                            SECONDARY_NUCLEATION,
-     &                            FLOCULATION_BREAUP,
+     &                            FLOCCULATION_BREAKUP,
      &                            TURBULENT_PARAMETERS,
      &                            EROSION_DEPOSITION
 !
@@ -165,7 +165,7 @@
             CALL SECONDARY_NUCLEATION(I,TN,SRCSN,EPSGM%R(I))
 !
 ! ~~>       COMPUTE FLOCULATION
-            CALL FLOCULATION_BREAUP(I,TN,SRCFB)
+            CALL FLOCCULATION_BREAKUP(I,TN,SRCFB)
 !
 ! ~~>       FRAZIL ICE SEEDING
             TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I)
