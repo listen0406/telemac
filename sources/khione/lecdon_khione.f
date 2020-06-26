@@ -456,7 +456,7 @@
           NUSST(K) = NUSS
           PI = 4.D0*ATAN(1.D0)
           EK_FRZL(K) = 2.D0*RK_FRZL(K)/DE
-          VK_FRZL(K) = PI*EK_FRZL(K)*RK_FRZL(K)**2
+          VK_FRZL(K) = 2.D0*PI*RK_FRZL(K)**3/DE
           VBK(K) = BUOYANCY_VELOCITY(RK_FRZL(K), EK_FRZL(K))
         ENDDO
       ENDIF
