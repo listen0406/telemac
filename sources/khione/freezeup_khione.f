@@ -464,7 +464,7 @@
                SUBROUTINE TURBULENT_PARAMETERS
 !              *******************************
 !
-     &  ( I, TN, VMAG, H, KT, EPS, ALPHA, NUT, CF, AK, EP, ITURB_TEL)
+     &  ( VMAG, H, KT, EPS, ALPHA, NUT, CF, AK, EP, ITURB_TEL)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -476,8 +476,6 @@
 !| AK       |-->| TURBULENT KINETIC ENERGY K AT TIME T(N+1)
 !| EP       |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
 !| ITURB_TEL|-->| TURBULENT MODEL IN T2D
-!| I        |-->| CELL INDEX
-!| TN       |-->| TRACERS
 !| VMAG     |-->| VELOCITY MAGNITUDE
 !| H        |-->| WATER DEPTH
 !| KT       |<->| MEAN TURBULENT KINETIC ENERGY
@@ -488,13 +486,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY : NC_FRA, IND_FRA, XNU, ITURB
+      USE DECLARATIONS_KHIONE, ONLY : XNU, ITURB
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(BIEF_OBJ), INTENT(IN)       :: TN
-      INTEGER, INTENT(IN)              :: I,ITURB_TEL
+      INTEGER, INTENT(IN)              :: ITURB_TEL
       DOUBLE PRECISION, INTENT(IN)     :: VMAG,H,CF,AK,EP
       DOUBLE PRECISION, INTENT(INOUT)  :: KT,EPS,ALPHA,NUT
 !
@@ -640,7 +637,7 @@
 !| THICKNESS |-->| THICKNESS OF FRAZIL PARTICLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_KHIONE, ONLY : IBUOY, NC_FRA, XNU, DE,
+      USE DECLARATIONS_KHIONE, ONLY : IBUOY, XNU, DE,
      &                                RO0, RHO_ICE
       IMPLICIT NONE
 !

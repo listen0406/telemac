@@ -42,8 +42,8 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,ITGM,SEED,RK_FRZL,NUSSI,NUSST,NUSS,
-     &                KGM,EPSGM,ALPGM,NUTGM,SALINITY,INRJB
+     &                LH_ICE,ITGM,SEED,KGM,EPSGM,ALPGM,NUTGM,
+     &                SALINITY,INRJB
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -152,9 +152,9 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 ! ~~>       TURBULENT PARAMETERS
-            CALL TURBULENT_PARAMETERS(I,TN,VMAG,HPROP%R(I),
-     &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),CF%R(I),
-     &        AK%R(I),EP%R(I),ITURB_TEL)
+            CALL TURBULENT_PARAMETERS(VMAG,HPROP%R(I),
+     &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),
+     &        CF%R(I),AK%R(I),EP%R(I),ITURB_TEL)
 !
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
@@ -230,18 +230,18 @@
 !           (DEPOSITION/EROSION) WITH ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !           TODO
-!            DO K=1,NC_FRA
-!              J = IND_FRA+K-1
-!              CALL EROSION_DEPOSITION(
-!     &          TN%ADR(J)%P%R(I),SRCF,
-!     &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
-!     &          VBB%R(I),THIFEMF%R(I),HUN%R(I),
-!     &          ANFEM%R(I),VMAG,HPROP%R(I),.FALSE.)
-!!     &          ANFEM%R(I), VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
+            DO K=1,NC_FRA
+              J = IND_FRA+K-1
+              CALL EROSION_DEPOSITION(
+     &          TN%ADR(J)%P%R(I),SRCF,
+     &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
+     &          VBB%R(I),THIFEMF%R(I),HUN%R(I),
+     &          ANFEM%R(I),VMAG,HPROP%R(I),.FALSE.)
+!     &          ANFEM%R(I), VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
 
-!! ~~>         SOURCE TERM FOR FRAZIL ICE
-!              TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF
-!            ENDDO
+! ~~>         SOURCE TERM FOR FRAZIL ICE
+              TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF
+            ENDDO
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
