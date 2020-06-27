@@ -33,7 +33,7 @@
 !                    *************************
 !
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
-     &    EPS,ALPHA,NUT,CONSTSS)
+     &    EPS,ALPHA,NUT,CONSTSS,LIMFLAG)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -54,6 +54,7 @@
 !| ALPHA      |-->| TURBULENT INTENSITY
 !| NUT        |-->| TURBULENT VISCOSITY
 !| CONSTSS    |-->| 1.D0/(RO0*CP_EAU)
+!| LIMFLAG    |<->| LIMITOR FLAG
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -66,6 +67,7 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
+      LOGICAL, INTENT(INOUT)           :: LIMFLAG
       DOUBLE PRECISION, INTENT(IN)     :: DT,TFRZ,CONSTSS
       DOUBLE PRECISION, INTENT(IN)     :: EPS,ALPHA,NUT
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
@@ -141,6 +143,7 @@
 !     COMPUTING MASS EXCHANGES BETWEEN CALSSES
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      LIMFLAG = .FALSE.
       SUM_SRCGM = 0.D0
       SUM_FRZL = 0.D0
 !
@@ -185,6 +188,12 @@
 !           EQUILIBRIUM
             ELSE
               SRCGM_EXP(K) = 0.D0
+            ENDIF
+!
+!           LIMITOR
+            IF (SRCGM_EXP(K).LE.-TN%ADR(J)%P%R(I)/DT)THEN
+              LIMFLAG = .TRUE.
+              SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
             ENDIF
 !
           ENDIF
@@ -237,6 +246,12 @@
               SRCGM_IMP(K) = 0.D0
             ENDIF
 !
+!           LIMITOR
+            IF (SRCGM_EXP(K).LE.-TN%ADR(J)%P%R(I)/DT)THEN
+              LIMFLAG = .TRUE.
+              SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
+            ENDIF
+!
             SRCGM(K) = SRCGM(K)*CF(K)
 !
           ENDIF
@@ -244,7 +259,7 @@
         ENDIF
 !
 !       SUMMING SRCGM AND FRAZIL CONC.
-        SUM_SRCGM = SUM_SRCGM + SRCGM(K)
+        SUM_SRCGM = SUM_SRCGM + SRCGM(K) ! TODO: SRCGM_EXP
         SUM_FRZL = SUM_FRZL + CF(K)
 !
       ENDDO
@@ -286,7 +301,7 @@
                SUBROUTINE SECONDARY_NUCLEATION
 !              *******************************
 !
-     &  ( I, TN, SRCSN, EPS )
+     &  ( I, TN, DT, SRCSN, EPS, LIMFLAG )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -297,6 +312,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| I          |-->| CELL INDEX
 !| TN         |-->| TRACERS
+!| DT         |-->| TIME STEP
 !| SRCSN      |<->| EXPLICIT SOURCE OF FRAZIL
 !| EPS        |-->| TURBULENT DISSIPATION RATE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -310,8 +326,9 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
+      LOGICAL, INTENT(IN)              :: LIMFLAG
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCSN(NC_FRA)
-      DOUBLE PRECISION, INTENT(IN)     :: EPS
+      DOUBLE PRECISION, INTENT(IN)     :: DT,EPS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -324,7 +341,7 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~
 !     NO SECONDARY NUCLEATION
 !     ~~~~~~~~~~~~~~~~~~~~~~~
-      IF((ISNUC.EQ.0).OR.(NC_FRA.EQ.1)) THEN
+      IF((ISNUC.EQ.0).OR.(NC_FRA.EQ.1).OR.LIMFLAG) THEN
         DO K=1,NC_FRA
           SRCSN(K) = 0.D0
         ENDDO
@@ -355,6 +372,9 @@
             WRK = SQRT(WTSQ + VBK(K)**2)
 !           NUCLEATION SINK TERM
             SRCSN(K) = -PI*NTILDE*WRK*CF*RK_FRZL(K)**2
+!           LIMITOR
+            SRCSN(K) = MAX(-CF/DT, SRCSN(K))
+!           SUM FOR FIRST CLASS SOURCE
             SUMSN = SUMSN + SRCSN(K)
           ENDDO
 !         NUCLEATION SOURCE TERM FOR FIRST CLASS
@@ -381,7 +401,7 @@
                SUBROUTINE FLOCCULATION_BREAKUP
 !              *******************************
 !
-     &  ( I, TN, SRCFB )
+     &  ( I, TN, DT, SRCFB, LIMFLAG )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -392,6 +412,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| I          |-->| CELL INDEX
 !| TN         |-->| TRACERS
+!| DT         |-->| TIME STEP
 !| SRCFB      |<->| EXPLICIT SOURCE OF FRAZIL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -403,7 +424,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
+      LOGICAL, INTENT(IN)              :: LIMFLAG
       INTEGER, INTENT(IN)              :: I
+      DOUBLE PRECISION, INTENT(IN)     :: DT
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCFB(NC_FRA)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -417,7 +440,7 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~
 !     NO FLOCULATION & BREAUP
 !     ~~~~~~~~~~~~~~~~~~~~~~~
-      IF((IFLOC.EQ.0).OR.(NC_FRA.EQ.1)) THEN
+      IF((IFLOC.EQ.0).OR.(NC_FRA.EQ.1).OR.LIMFLAG) THEN
         DO K=1,NC_FRA
           SRCFB(K) = 0.D0
         ENDDO
@@ -432,6 +455,7 @@
           IF(K.EQ.1) THEN
             CF = TN%ADR(J)%P%R(I)
             BETA = AFLOC*RK_FRZL(K)/RK_FRZL(1)
+            BETA = MIN(1.D0/DT, BETA) !LIMITOR
             SRCFB(K) = -BETA*CF
 !
           ELSE IF(K.EQ.NC_FRA) THEN
@@ -443,7 +467,8 @@
             CF = TN%ADR(J)%P%R(I)
             CF0 = TN%ADR(J-1)%P%R(I)
             BETA0 = BETA
-            BETA  = AFLOC*RK_FRZL(K)/RK_FRZL(1)
+            BETA = AFLOC*RK_FRZL(K)/RK_FRZL(1)
+            BETA = MIN(1.D0/DT, BETA) !LIMITOR
             SRCFB(K) = -BETA*CF + BETA0*CF0
           ENDIF
         ENDDO
@@ -499,6 +524,7 @@
 !
       DOUBLE PRECISION, PARAMETER      :: KARMAN_CONST = 0.4
       DOUBLE PRECISION, PARAMETER      :: HEPS = 1.D-3
+      DOUBLE PRECISION, PARAMETER      :: UEPS = 1.D-6
       DOUBLE PRECISION                 :: USTAR,FACT0,FACT1,HTEMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -550,7 +576,7 @@
        STOP
       ENDIF
       NUT = 0.09*KT**2/EPS
-      ALPHA = SQRT(2*KT)/VMAG
+      ALPHA = SQRT(2*KT)/MAX(UEPS, VMAG)
 !
 !-----------------------------------------------------------------------
 !

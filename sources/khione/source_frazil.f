@@ -72,6 +72,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL                     :: LIMFLAG
       INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
@@ -159,13 +160,15 @@
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
      &        SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
-     &        EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),CONSTSS)
+     &        EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),CONSTSS,
+     &        LIMFLAG)
 
-! ~~>       COMPUTE SECONDARY NUCLEATION
-            CALL SECONDARY_NUCLEATION(I,TN,SRCSN,EPSGM%R(I))
+! ~~>       COMPUTE SECONDARY NUCLEATION AND FLOCCULATION
+            CALL SECONDARY_NUCLEATION(I,TN,DT,SRCSN,
+     &        EPSGM%R(I),LIMFLAG)
 !
-! ~~>       COMPUTE FLOCULATION
-            CALL FLOCCULATION_BREAKUP(I,TN,SRCFB)
+! ~~>       COMPUTE FLOCCULATION AND BREAKUP
+            CALL FLOCCULATION_BREAKUP(I,TN,DT,SRCFB,LIMFLAG)
 !
 ! ~~>       FRAZIL ICE SEEDING
             TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I)
@@ -174,6 +177,7 @@
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
             DO K=1,NC_FRA
               J = IND_FRA+K-1
+!
               IF(ITGM.EQ.1) THEN
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
      &                             + SRCGM_EXP(K)
