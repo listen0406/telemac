@@ -256,7 +256,10 @@
           ENDIF
 !
 !         RATE OF TOTAL VOLUME FRACTION CHANGE
-          SUM_SRCGM = SUM_SRCGM + SRCGM_EXP(K) + SRCGM_IMP(K)*CF(K)
+          IF (TFRZ.NE.TW) THEN
+            SUM_SRCGM = SUM_SRCGM + SRCGM_EXP(K)/(TFRZ-TW) 
+     &                            + SRCGM_IMP(K)*CF(K)/(TFRZ-TW)
+          ENDIF
 !
         ENDIF
 !

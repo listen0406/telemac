@@ -208,8 +208,8 @@
               SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS
             ELSE IF(INRJB.EQ.2) THEN
               SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
-     &             + SUM_SRCGM*RHO_ICE*TN%ADR(IND_T)%P%R(I)
-     &             / (RO0*(1-SUM_FRZL))
+     &             + SUM_SRCGM*RHO_ICE*(TN%ADR(IND_T)%P%R(I)-TMELT%R(I))
+     &               /(RO0*(1-SUM_FRZL))
             ENDIF
 !
             IF(ITGM.EQ.1) THEN
