@@ -195,8 +195,10 @@
               LIMFLAG = .TRUE.
               SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
             ENDIF
-!
           ENDIF
+!
+!         RATE OF TOTAL VOLUME FRACTION CHANGE
+          SUM_SRCGM = SUM_SRCGM + SRCGM_EXP(K)
 !
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !       SEMI-IMPLICIT IMPLEMENTATION
@@ -220,23 +222,23 @@
                 SRCGM_EXP(K) = 0.D0
                 SRCGM_IMP(K) =-SRCGM(K)*(TFRZ-TW)/(RP1-1.D0)
               ELSEIF(K.EQ.NC_FRA) THEN
-                SRCGM_EXP(K) = SRCGM(K-1)*(TFRZ-TW)/(1.D0-RM1)
+                SRCGM_EXP(K) = SRCGM(K-1)*(TFRZ-TW)*CF(K-1)/(1.D0-RM1)
                 SRCGM_IMP(K) = 0.D0
               ELSE
-                SRCGM_EXP(K) = SRCGM(K-1)*(TFRZ-TW)/(1.D0-RM1)
+                SRCGM_EXP(K) = SRCGM(K-1)*(TFRZ-TW)*CF(K-1)/(1.D0-RM1)
                 SRCGM_IMP(K) =-SRCGM(K)*(TFRZ-TW)/(RP1-1.D0)
               ENDIF
 !
 !           MELTING
             ELSEIF(TW.GT.TFRZ)THEN
               IF(K.EQ.1) THEN
-                SRCGM_EXP(K) =-SRCGM(K+1)*(TFRZ-TW)/(RP1-1.D0)
-                SRCGM_IMP(K) = 1.D0
+                SRCGM_EXP(K) =-SRCGM(K+1)*(TFRZ-TW)*CF(K+1)/(RP1-1.D0)
+                SRCGM_IMP(K) = SRCGM(K)*(TFRZ-TW)
               ELSEIF(K.EQ.NC_FRA) THEN
                 SRCGM_EXP(K) = 0.D0
                 SRCGM_IMP(K) = SRCGM(K)*(TFRZ-TW)/(1.D0-RM1)
               ELSE
-                SRCGM_EXP(K) =-SRCGM(K+1)*(TFRZ-TW)/(RP1-1.D0)
+                SRCGM_EXP(K) =-SRCGM(K+1)*(TFRZ-TW)*CF(K+1)/(RP1-1.D0)
                 SRCGM_IMP(K) = SRCGM(K)*(TFRZ-TW)/(1.D0-RM1)
               ENDIF
 !
@@ -251,15 +253,14 @@
               LIMFLAG = .TRUE.
               SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
             ENDIF
-!
-            SRCGM(K) = SRCGM(K)*CF(K)
-!
           ENDIF
+!
+!         RATE OF TOTAL VOLUME FRACTION CHANGE
+          SUM_SRCGM = SUM_SRCGM + SRCGM_EXP(K) + SRCGM_IMP(K)*CF(K)
 !
         ENDIF
 !
-!       SUMMING SRCGM AND FRAZIL CONC.
-        SUM_SRCGM = SUM_SRCGM + SRCGM(K) ! TODO: SRCGM_EXP
+!       TOTAL FRAZIL CONC.
         SUM_FRZL = SUM_FRZL + CF(K)
 !
       ENDDO

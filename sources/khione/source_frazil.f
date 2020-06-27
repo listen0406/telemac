@@ -177,7 +177,6 @@
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
             DO K=1,NC_FRA
               J = IND_FRA+K-1
-!
               IF(ITGM.EQ.1) THEN
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
      &                             + SRCGM_EXP(K)
@@ -202,7 +201,6 @@
                 CALL PLANTE(1)
                 STOP
               ENDIF
-!
             ENDDO
 !
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
