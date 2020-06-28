@@ -16,9 +16,9 @@ mass conservative in severe drying conditions.
 \subsection{Geometry and mesh}
 \label{subsection:balzano:bathy}
 
-The computational domain is a $13800~m \times 1200~m$ rectangular channel.
-A triangular non-structured mesh is constructed on this domain and contains $8000$ triangular elements
-and $4161$ nodes (cf. figure \ref{fig:balzano:mesh}).
+The computational domain is a 13,800~m $\times$ 1,200~m rectangular channel.
+A triangular non-structured mesh is constructed on this domain and contains
+8,000 triangular elements and 4,161 nodes (cf. figure \ref{fig:balzano:mesh}).
 
 \begin{figure}[H]
   \centering
@@ -29,22 +29,23 @@ and $4161$ nodes (cf. figure \ref{fig:balzano:mesh}).
 \subsection{Bathymetry}
 
 The channel is characterized by a uniform slope,
-going from maximum $z=0~m$ at $x=0~m$ to $z=-5~m$ at $x=13800~m$, with a reservoir located at $x=4800~m$.
-The bathymetry is defined in the CORFON routine as follows:
+going from maximum $z$ = 0~m at $x$ = 0~m to $z$ = -5~m at $x$ = 13,800~m, with a
+reservoir located at $x$ = 4800~m.
+The bathymetry is defined in the \telkey{USER\_CORFON} subroutine as follows:
 
 \begin{equation}
    z(x) =
     \begin{cases}
-      -\dfrac{x}{2760} ,& x \leq 3600\\
-       \dfrac{x}{2760} - \dfrac{60}{23} ,&  3600 < x \leq 4800\\
-       -\dfrac{x}{920} + \dfrac{100}{23} ,& 4800 < x \leq 6000 \\
-       -\dfrac{x}{2760} ,& 6000 < x
+      -\frac{x}{2760} ,& x \leq 3600\\
+       \frac{x}{2760} - \frac{60}{23} ,&  3600 < x \leq 4800\\
+       -\frac{x}{920} + \frac{100}{23} ,& 4800 < x \leq 6000 \\
+       -\frac{x}{2760} ,& 6000 < x
     \end{cases}
     \label{eq:balzano:analytical}
 \end{equation}
 
-A 3D plot of the bathymetry can be found in the Figure~\ref{fig:balzano:bathy},
-as well as the profile of bathymetry along the X axis.
+A 3D plot of the bathymetry can be found in Figure~\ref{fig:balzano:bathy},
+as well as the profile of bathymetry along the $x$ axis.
 
 \begin{figure}[h!]
 \begin{minipage}[t]{0.45\textwidth}
@@ -72,25 +73,26 @@ as well as the profile of bathymetry along the X axis.
 
 \subsection{Initial conditions}
 
-At the beginning of the simulation the water is at rest (no velocities), with a constant free-surface elevation equal to 2m.
+At the beginning of the simulation the water is at rest (no velocities),
+with a constant free surface elevation equal to 2~m.
 
 \subsection{Boundary conditions}
 
 The boundaries are solid walls everywhere, except on the right-hand side boundary, which is a liquid boundary.
-There is no friction on the solid walls and a water level is prescribed at the liquid boundary, with a value of -2m.
+There is no friction on the solid walls and a water level is prescribed at the liquid boundary, with a value of -2~m.
 
 \subsection{Analytic solution at equilibrium}
 
 Given the initial and boundary conditions, during the simulation
-the water level gradually decreases until it reaches the prescribed value of $-2m$ in the right-hand
-side part of the domain ($x > 4800m$). In the left-hand side
-part of the domain ($x<4800m$), the water level gradually reaches the elevation $z=-0.87m$, which
-is the elevation of the bathymetry peak at $x=4800m$, and stabilizes. This is a severe drying scenario,
-and the stabilization of the free-surface in both parts of the domain is a worthy result in itself.
-The analytical solution for the free-surface at equilibrium is expressed as follows:
+the water level gradually decreases until it reaches the prescribed value of -2~m in the right-hand
+side part of the domain ($x$ > 4,800~m). In the left-hand side
+part of the domain ($x$ < 4,800~m), the water level gradually reaches the elevation $z$ = -0.87~m, which
+is the elevation of the bathymetry peak at $x$ = 4,800~m, and stabilizes. This is a severe drying scenario,
+and the stabilization of the free surface in both parts of the domain is a worthy result in itself.
+The analytical solution for the free surface at equilibrium is expressed as follows:
 \begin{itemize}
-\item $-2~m$ in the right-hand side of the domain ($x>4800m$);
-\item $-0.87~m$ in the left-hand side part of the domain ($x<4800m$).
+\item -2~m in the right-hand side of the domain ($x$ > 4,800~m);
+\item -0.87~m in the left-hand side part of the domain ($x$ < 4,800~m).
 \end{itemize}
 
 \subsection{Physical parameters}
@@ -98,30 +100,31 @@ The analytical solution for the free-surface at equilibrium is expressed as foll
 The physical characteristics of the case are the following:
 \begin{itemize}
   \itemsep0em
-\item Seaside water depth $H_0 = 3~m$;
-\item Characteristic length $L = 13800~m$;
-\item Characteristic slope defined by $tan(\alpha) = ~3.6 \times 10^{-4} m$;
+\item Seaside water depth $H_0$ = 3~m,
+\item Characteristic length $L$ = 13,800~m,
+\item Characteristic slope defined by $\tan(\alpha) = ~3.6 \times 10^{-4}$ m,
 \item Galilei Number \textbf{$G_a = \dfrac{g \times L^3}{\nu} =  2.58 \times 10^{19}$}
   where $\nu$ is the kinematic viscosity of water and $g$ is the gravity acceleration.
 \end{itemize}
 
-The viscosity is set as constant and equal to 0~m$^2$/s (VELOCITY DIFFUSION=0).
+The viscosity is set as constant and equal to 0~m$^2$/s (\telkey{VELOCITY DIFFUSIVITY} = 0).
 
 \subsection{Numerical parameters}
 
-For this test case, duration is set to $70000 s$ and several numerical schemes
+For this test case, duration is set to 70,000~s and several numerical schemes
 are confronted. The solver used is the conjugate gradient with an accuracy of $10^{-4}$.
-For finite element schemes the treatment of the linear system is set to wave Equation (TREATMENT
-OF THE LINEAR SYSTEM: 2). The simulation parameters specific to each case are summed up in Table~\ref{tab:balzano:cases}.
+For finite element schemes the treatment of the linear system is set to wave equation
+(\telkey{TREATMENT OF THE LINEAR SYSTEM} = 2).
+The simulation parameters specific to each case are summed up in Table~\ref{tab:balzano:cases}.
 \begin{table}[H]
   \resizebox{\textwidth}{!}{%
     \begin{tabular}{|c|c|c|c|c|c|}
       \hline Case & Name & Equations & Elements for U,V \& H  & Advection scheme for velocities & Time-step / Desired Courant number \\
       \hline 1 & CHAR & Wave Eq. FE & P1-P1 & characteristics &  5~s / - \\
-      \hline 2 & NERD & Wave Eq. FE & P1-P1 & edge-based n-scheme & 5~s / - \\
-      \hline 3 & ERIA & Wave Eq. FE & P1-P1 & eria scheme & 5~s / - \\
+      \hline 2 & NERD & Wave Eq. FE & P1-P1 & edge-based N-scheme & 5~s / - \\
+      \hline 3 & ERIA & Wave Eq. FE & P1-P1 & ERIA scheme & 5~s / - \\
       \hline 4 & KIN1 & Saint-Venant FV & - & kinetic order 1 & - / 0.9 \\
-      \hline 5 & HLLC & Saint-Venant FV & - & hllc order 1 & - / 0.9 \\
+      \hline 5 & HLLC & Saint-Venant FV & - & HLLC order 1 & - / 0.9 \\
       \hline
     \end{tabular}
   }
@@ -136,9 +139,9 @@ OF THE LINEAR SYSTEM: 2). The simulation parameters specific to each case are su
 \subsection{First observation}
 \label{subsection:balzano:observations}
 
-The water level in the reservoir gradually reach the elevation $-0.87m$. On the right side of the bump,
-an hydraulic jump forms as well as near the exit boudary until water level on the righthand side of the domain
-stabilize around $-2 m$. The evolution of the free suface during the simulation is presented in figure
+The water level in the reservoir gradually reaches the elevation -0.87~m. On the right side of the bump,
+an hydraulic jump forms as well as near the exit boudary until water level on the right-hand side of the domain
+stabilize around -2~m. The evolution of the free surface during the simulation is presented in Figure
 \ref{fig:balzano:firstobs} with the kinetic scheme.
 
 \begin{figure}[H]
@@ -150,7 +153,7 @@ stabilize around $-2 m$. The evolution of the free suface during the simulation 
  \centering
  \includegraphicsmaybe{[width=0.9\textwidth]}{../img/U_firstobs.png}
 \end{minipage}
-  \caption{Free surface (left) and velocity (right) at different time with the first order kinetic scheme.}
+\caption{Free surface (left) and velocity (right) at different times with the first order kinetic scheme.}
   \label{fig:balzano:firstobs}
 \end{figure}
 
@@ -162,7 +165,7 @@ stabilize around $-2 m$. The evolution of the free suface during the simulation 
   \caption{CPU times}\label{fig:balzano:cputime}
 \end{figure}
 
-Simulation times for each of these cases with sequential and parallel runs (using 4 processors) are shown in the figure ~\ref{fig:balzano:cputime}\footnote{Keep in mind that these times
+Simulation times for each of these cases with sequential and parallel runs (using 4 processors) are shown in Figure~\ref{fig:balzano:cputime}\footnote{Keep in mind that these times
 are specific to the validation run and the type of processors that were used for this purpose.}.
 
 \subsection{Comparison of schemes}
@@ -192,14 +195,14 @@ are specific to the validation run and the type of processors that were used for
  \centering
  \includegraphicsmaybe{[width=0.9\textwidth]}{../img/SL_70000.png}
 \end{minipage}
-\caption{Free-surface shape at different times in the Balzano case.}
+\caption{free surface shape at different times in the Balzano case.}
 \label{fig:balzano:SL}
 \end{figure}
 
 In this section we compare the solution obtained with all the numerical schemes.
-On the figure \ref{fig:balzano:SL} the evolution of the free surface is presented.
+In Figure \ref{fig:balzano:SL} the evolution of the free surface is presented.
 Kinetic and HLLC schemes handle very well discontinuities and the jumps are well captured.
-CHAR, NERD and ERIA schemes are not able to capture the jumps with large timesteps and numerical oscillations are visible when the drying occurs. Once the hydraulic jump disappears the solutions are smoother and slowly converge towards equilibrium due to numerical diffusion.
+CHAR, NERD and ERIA schemes are not able to capture the jumps with large time steps and numerical oscillations are visible when the drying occurs. Once the hydraulic jump disappears the solutions are smoother and slowly converge towards equilibrium due to numerical diffusion.
 
 \begin{figure}[H]
 \begin{minipage}[t]{0.5\textwidth}
@@ -210,16 +213,16 @@ CHAR, NERD and ERIA schemes are not able to capture the jumps with large timeste
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/SL_downstream.png}
 \end{minipage}
-\caption{Evolution of the free-surface elevation at points P1 and P2 for the five considered setups on the Balzano example.}
+\caption{Evolution of the free surface elevation at points P1 and P2 for the five considered setups on the Balzano example.}
 \label{fig:balzano:temporalSL}
 \end{figure}
 
 We should observe a sinusoidal depletion of the right-hand side boundary level.
-The evolution of the water level at two different points, P1 ($x=3600$, $y=600$) and P2 ($x=8000$, $y=600$), located in the reservoir and at the right-hand side of the reservoir is plotted in the figure \ref{fig:balzano:temporalSL}.
+The evolution of the water level at two different points, P1 ($x=3600$, $y=600$) and P2 ($x=8000$, $y=600$), located in the reservoir and at the right-hand side of the reservoir is plotted in Figure \ref{fig:balzano:temporalSL}.
 For all the tested schemes, the asymptotic evolution in the reservoir is realized and is fast.
 On the right-hand side part of the domain, the water level abruptly falls at the beginning of
-the simulation, and later oscillates around the value $-2~m$,
-with a decreasing amplitude. In absence of friction and viscosity, the damping is slow and only
+the simulation, and later oscillates around the value -2~m,
+with a decreasing amplitude. In absence of friction and viscosity, the damping is slow
 and only comes from numerical diffusion.
 
 \begin{figure}[H]
@@ -235,7 +238,7 @@ and only comes from numerical diffusion.
 \label{fig:balzano:temporalU}
 \end{figure}
 
-Velocity values can also be compared in the reservoir (P1) and at the right-hand side of the channel (P2) in the Figure~\ref{fig:balzano:temporalU}.
+Velocity values can also be compared in the reservoir (P1) and at the right-hand side of the channel (P2) in Figure~\ref{fig:balzano:temporalU}.
 In the reservoir, there is an abrupt acceleration at the beginning of the simulation, followed by an
 abrupt deceleration, towards a permanent regime establishment (zero velocity).
 At the right-hand side of the channel, the same acceleration and deceleration
@@ -243,7 +246,7 @@ phases are followed by an oscillation around a zero velocity for all schemes.
 
 %TODO
 
-%In the case of simulations with friction (Strickler coefficient $k_s = 50 m^{1/3}s^{-1}$), the stabilization happens for all schemes, because the friction source term balances the bathymetry source term (slope). Stabilization is quite fast, as shown in the Figure~\ref{fig:balzano:temporalSL_withFriction}.
+%In the case of simulations with friction (Strickler coefficient $k_s = 50 m^{1/3}s^{-1}$), the stabilization happens for all schemes, because the friction source term balances the bathymetry source term (slope). Stabilization is quite fast, as shown in Figure~\ref{fig:balzano:temporalSL_withFriction}.
 
 %\begin{figure}[H]
 %\centering
@@ -255,18 +258,20 @@ phases are followed by an oscillation around a zero velocity for all schemes.
 %\subfloat[][P2]{
 %\includegraphics*[width=0.48\textwidth]{img/SL_downstream_withFriction.png}
 %}}
-%\caption{Evolution of the free-surface elevation at points P1 and P2 for the five considered setups on the Balzano example, with addition of friction in the model.
+%\caption{Evolution of the free surface elevation at points P1 and P2 for the five considered setups on the Balzano example, with addition of friction in the model.
 %\textcolor{red}{Warning: these figures were generated with the version V7P3 and are not automatically re-built during the validation process.}}
 %\label{fig:balzano:temporalSL_withFriction}
 %\end{figure}
 
 \subsection{Positivity of the water depth}
 
-The minimum value of the water depth are checked during all simulation.
-Results are showed on figure \ref{t2d:balzano:minmax}.
-In the case of finite volume schemes, positivity is ensured withouth additionnal treatment.
-With finite element schemes the positivity is ensured with a treatment of negative depths
-during simulation (TREATMENT OF NEGATIVE DEPTHS = 2 for characteristics and NERD and 3 for ERIA scheme).
+The minimum values of the water depth are checked during all simulation.
+Results are shown on Figure \ref{t2d:balzano:minmax}.
+In the case of finite volume schemes, positivity is ensured withouth additionnal
+treatment.
+With finite element schemes the positivity is ensured with a treatment of
+negative depths during simulation (\telkey{TREATMENT OF NEGATIVE DEPTHS} = 2
+for characteristics and NERD and 3 for ERIA scheme).
 
 \begin{figure}[H]
 \centering
@@ -278,7 +283,7 @@ during simulation (TREATMENT OF NEGATIVE DEPTHS = 2 for characteristics and NERD
 \subsection{Mass balance}
 
 Mass conservation can be checked by calculating the mass in the domain during time. The lost mass is calculated as
-$M_{initial} - M_{final}$ and presented in figure \ref{fig:balzano:massbalance}.
+$M_{initial} - M_{final}$ and presented in Figure \ref{fig:balzano:massbalance}.
 
 \begin{figure}[h!]
   \centering
@@ -297,8 +302,8 @@ where $||U||$ is the Saint-Venant depth averaged velocity magnitude.
 %Where $u$ and $v$ are the horizontal components of the 3D velocity. \\
 The following quantities are studied:
 \begin{itemize}
-\item Integrated potential energy \textbf{$E_p =\int\int_{\Omega_{xy}}\rho_{water} g \frac{h^2}{2} dxdy$} where $\Omega_{xy}$ is the $2D$ domain of simulation: Figure~\ref{fig:balzano:Ep};
-\item Integrated kinetic energy \textbf{$E_c =\int\int_{\Omega_{xy}} \rho_{water} h \frac{||U||^2}{2} dxdy$}: Figure~\ref{fig:balzano:Ec};
+\item Integrated potential energy \textbf{$E_p =\int\int_{\Omega_{xy}}\rho_{water} g \frac{h^2}{2} dxdy$} where $\Omega_{xy}$ is the $2D$ domain of simulation: Figure~\ref{fig:balzano:Ep},
+\item Integrated kinetic energy \textbf{$E_c =\int\int_{\Omega_{xy}} \rho_{water} h \frac{||U||^2}{2} dxdy$}: Figure~\ref{fig:balzano:Ec},
 \item Integrated mechanical energy \textbf{$E_m = E_p + E_c$}: Figure~\ref{fig:balzano:Em}.
 \end{itemize}
 
@@ -324,9 +329,9 @@ The following quantities are studied:
 \end{figure}
 
 The potential energy evolution is directly linked to the evolution of the free surface as
-seen in the Figure~\ref{fig:balzano:temporalSL}. In fact, there is a major loss of
+seen in Figure~\ref{fig:balzano:temporalSL}. In fact, there is a major loss of
 potential energy due to the abrupt decrease of water depth, and later oscillations around a constant value.
-The kinetic energy evolution visible in the Figure~\ref{fig:balzano:temporalU} is,
+The kinetic energy evolution visible in Figure~\ref{fig:balzano:temporalU} is,
 on the other hand, linked to the velocity variations.
 
 %\subsection{Accuracy}
@@ -403,4 +408,3 @@ with some precautions regarding the choice of numerical parameters.
 %are lower than those of NERD, because CHAR is more diffusive. Whereas KIN1 and HLLC have the same
 %error amplitudes because there estimations of free surface are very comparable.
 %
-
