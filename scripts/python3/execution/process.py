@@ -627,15 +627,17 @@ def process_executable(working_dir, pbin, plib, pobj, system,
         user_files.extend(tmp)
         # Looping on ordered fortran files
         for f90 in user_files:
+            obj_name = path.splitext(f90)[0]+system['sfx_obj']
             print('         compiling: '+path.basename(f90), end='')
-            tail, code = mes.run_cmd(obj_cmd.replace('<f95name>', f90),
+            tail, code = mes.run_cmd(obj_cmd.replace('<f95name>', f90)\
+                                            .replace('<objname>', obj_name),
                                      False)
             if code != 0:
                 raise TelemacException(
                     'Could not compile your FORTRAN (runcode=' +
                     str(code)+').\n        '+tail)
             print(' ... completed')
-            objs.append(path.splitext(f90)[0]+system['sfx_obj'])
+            objs.append(obj_name)
         # ~~ default command line for linkage into an executable
         cmdx_file = path.join(plib, code_name+'.cmdx')
         if not path.exists(cmdx_file):

@@ -172,6 +172,7 @@ def create_obj_files(oname, oprog, odict, mes, tasks, bypass, homeres, verbose):
 
     cmd = cmd.replace('<mods>', mods)
     cmd = cmd.replace('<f95name>', path.join(odict['path'], oname))
+    cmd = cmd.replace('<objname>', path.join(odict['path'], obj_file))
     cmd = cmd.replace('<config>', obj_dir).replace('<root>', cfg['root'])
 
     if verbose:
