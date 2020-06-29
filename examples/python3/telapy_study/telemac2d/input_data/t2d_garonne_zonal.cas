@@ -38,7 +38,7 @@ TRAITEMENT DU SYSTEME LINEAIRE = 2
 /// 3-parametres generaux
 /// 3.1-temps
 PAS DE TEMPS = 5.0
-DUREE DU CALCUL = 1800.0
+DUREE DU CALCUL = 86400.0
 ////////////////////////////////////////////////////////////////////////
 /// 4-parametres numeriques
 /// 4.1-info solveur

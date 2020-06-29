@@ -1067,10 +1067,17 @@ files: friction_def.f
   friction_init.f
   friction_quad.f
   friction_calc.f
+  friction_unif.f
+  friction_baptist.f
+  friction_huthoff.f
+  friction_jaervelae.f
   cubeequation.f
   dragcoeff.f
   friction_lindner.f
-  friction_unif.f
+  friction_luharnepf.f
+  friction_vanvelzen.f
+  friction_vastila.f
+  friction_whittaker.f
   friction_zones.f
   friction_choice.f
   gestio.f

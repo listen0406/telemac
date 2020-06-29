@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+TELEMAC-2D: new vegetation friction laws
+
 Python: New script manip_cas.py to check/sort you steering file
 
 TELEMAC-2D: fix restart mode with tracers (T1 was missing)
