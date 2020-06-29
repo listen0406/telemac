@@ -14,7 +14,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 0
+        self.rank = 1
         self.tags = ['python3', 'apistudy', 'api_mascaret', 'mascaret', 'telemac2d']
 
     def _pre(self):
@@ -52,12 +52,12 @@ class VnvStudy(AbstractVnvStudy):
         # Telemac2d api run of Test1: Two runs, the second with  modified settings in python dico
         # Ks and Q perturbed with values in dico
         self.add_command('vnv_t2d_run',
-                         'cd telemac2d; python3 test_run.py')
+                         'cd telemac2d; python3 test_run.py 4')
 
         # Telemac2d api run of Test2: Ensemble run with modified settings in python dico
         # Ks and Q perturbed with sampling in U and BetaMuSigma pdfs in dico
         self.add_command('vnv_t2d_ens',
-                         'cd telemac2d; python3 test_ens.py')
+                         'cd telemac2d; python3 test_ens.py 4')
 
     def _check_results(self):
         """
