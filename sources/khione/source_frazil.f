@@ -153,9 +153,9 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 ! ~~>       TURBULENT PARAMETERS
-            CALL TURBULENT_PARAMETERS(VMAG,HPROP%R(I),
+            CALL TURBULENT_PARAMETERS(I,VMAG,HPROP%R(I),
      &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),
-     &        CF%R(I),AK%R(I),EP%R(I),ITURB_TEL)
+     &        CF%R(I),AK,EP,ITURB_TEL)
 !
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,

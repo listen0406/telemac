@@ -493,7 +493,7 @@
                SUBROUTINE TURBULENT_PARAMETERS
 !              *******************************
 !
-     &  ( VMAG, H, KT, EPS, ALPHA, NUT, CF, AK, EP, ITURB_TEL)
+     &  ( I, VMAG, H, KT, EPS, ALPHA, NUT, CF, AK, EP, ITURB_TEL)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -520,8 +520,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)              :: ITURB_TEL
-      DOUBLE PRECISION, INTENT(IN)     :: VMAG,H,CF,AK,EP
+      TYPE(BIEF_OBJ), INTENT(IN)       :: AK,EP
+      INTEGER, INTENT(IN)              :: I,ITURB_TEL
+      DOUBLE PRECISION, INTENT(IN)     :: VMAG,H,CF
       DOUBLE PRECISION, INTENT(INOUT)  :: KT,EPS,ALPHA,NUT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -569,16 +570,19 @@
            CALL PLANTE(1)
            STOP
         ENDIF
-        KT = AK
-        EPS = EP
+        KT = AK%R(I)
+        EPS = EP%R(I)
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE
-       WRITE(LU,*) ''
-       WRITE(LU,*) 'TURBULENCE ESTIMATION MODEL', ITURB
-       WRITE(LU,*) 'NOT IMPLEMENTED'
-       WRITE(LU,*) ''
-       CALL PLANTE(1)
-       STOP
+        WRITE(LU,*) ''
+        WRITE(LU,*) 'TURBULENCE ESTIMATION MODEL', ITURB
+        WRITE(LU,*) 'NOT IMPLEMENTED'
+        WRITE(LU,*) ''
+        CALL PLANTE(1)
+        STOP
       ENDIF
+!
       NUT = 0.09*KT**2/EPS
       ALPHA = SQRT(2*KT)/MAX(UEPS, VMAG)
 !
