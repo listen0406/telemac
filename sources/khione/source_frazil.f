@@ -3,7 +3,7 @@
 !                    ************************
 !
      &( NPOIN,TEXP,TIMP,TN,HPROP,U,V,T1,S,MESH,
-     &  DT,AT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB_TEL )
+     &  DT,AT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB_TEL,GRAV )
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -17,6 +17,7 @@
 !| AT         |-->| TIME IN SECONDS
 !| DT         |-->| TIME STEP
 !| EP         |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
+!| GRAV       |-->| GRAVITY CONSTANT
 !| HPROP      |-->| PROPAGATION DEPTH
 !| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
 !| ITURB_TEL  |-->| T2D TURBULENCE MODEL
@@ -43,7 +44,7 @@
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
      &                LH_ICE,ITGM,SEED,KGM,EPSGM,ALPGM,NUTGM,
-     &                SALINITY,INRJB
+     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -52,7 +53,8 @@
      &                            SECONDARY_NUCLEATION,
      &                            FLOCCULATION_BREAKUP,
      &                            TURBULENT_PARAMETERS,
-     &                            EROSION_DEPOSITION
+     &                            EROSION_DEPOSITION,
+     &                            PRECIPITATION
 !
       IMPLICIT NONE
 !
@@ -61,7 +63,7 @@
       INTEGER, INTENT(IN)            :: NPOIN,ITURB_TEL
       INTEGER, INTENT(IN)            :: MARDAT(3),MARTIM(3)
 !
-      DOUBLE PRECISION,INTENT(IN)    :: DT,AT
+      DOUBLE PRECISION,INTENT(IN)    :: DT,AT,GRAV
 !
       TYPE(BIEF_OBJ), INTENT(IN)     :: TN,AK,EP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
@@ -82,6 +84,7 @@
       DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
       DOUBLE PRECISION            :: SRCSN(NC_FRA)
       DOUBLE PRECISION            :: SRCFB(NC_FRA)
+      DOUBLE PRECISION            :: SRCP
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
       DOUBLE PRECISION            :: B2,B3,FHC,HIN
 !
@@ -244,6 +247,22 @@
 ! ~~>         SOURCE TERM FOR FRAZIL ICE
               TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF
             ENDDO
+!
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       FRAZIL PRECIPITATION SOURCE TERM
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            IF(PREC) THEN
+              DO K=1,NC_FRA
+                J = IND_FRA+K-1
+                CALL PRECIPITATION(VBK(K),TN%ADR(J)%P%R(I),SRCP,VMAG,
+     &                             GRAV,RK_FRZL(K),ICETYPE%I(I).GT.1)
+!
+! ~~>           SOURCE TERM FOR FRAZIL ICE
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCP
+                TEXP%ADR(IND_PRE)%P%R(I) = TEXP%ADR(IND_PRE)%P%R(I) -
+     &                                     (SRCP / HPROP%R(I))
+              ENDDO
+            ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER

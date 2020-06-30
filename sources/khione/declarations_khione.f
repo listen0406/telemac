@@ -212,6 +212,9 @@
 !     SALINITY (DUPLICATED INDEX)
       INTEGER IND_S
 !
+!     FRAZIL PRECIPITATION (DUPLICATED INDEX)
+      INTEGER IND_PRE
+!
 !=======================================================================
 !
 !       1) HEAT FLUXES
@@ -723,6 +726,9 @@
 !
 !     SALINITY
       LOGICAL SALINITY
+!
+!     FRZAIL PRECIPITATION
+      LOGICAL PREC
 !
 !     SCHEME OPTION FOR THERMAL GROWTH
       INTEGER ITGM

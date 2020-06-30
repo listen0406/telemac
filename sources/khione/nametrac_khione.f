@@ -93,6 +93,15 @@
      &      'VOLUME FRACTION ')
         ENDIF
 !
+!   ~~> FRAZIL PRECIPITATION
+        IF(PREC) THEN
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      IND_PRE,.TRUE.,
+     &      'FRASIL PRECIPITA',
+     &      'FRAZIL PRECIPITA',
+     &      'SURFAC FRACTION ')
+        ENDIF
+!
 !     STATIC ICE COVER
       ELSEIF( (ICOVER_IMPACT) .OR. (BD_ICE) ) THEN
 !
@@ -104,10 +113,6 @@
      &    'TEMPERATURE     ',
      &    'TEMPERATURE     ',
      &    '   oC           ')
-!     3. ~~> SALINITY
-        CALL ADDTRACER(NAMETRAC,NTRAC,
-     &    IND_S,.FALSE.,
-     &    'SALINITE        ','SALINITY        ','   ppt          ' )
 !
 !   ~~> SALINITY
         IF(SALINITY) THEN

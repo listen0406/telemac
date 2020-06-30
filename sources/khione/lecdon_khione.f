@@ -227,6 +227,15 @@
       CALL SORTIE( VARIMP , MNEMO , MAXVAR , SORIMP )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     __________________________________________________________________
+!     LOGICAL FOR PROCESS ACTIVATION
+!
+      THERMAL_BUDGET = MOTLOG( ADRESS(3, 1))
+      ICOVER_IMPACT  = MOTLOG( ADRESS(3, 2))
+      CLOGGING       = MOTLOG( ADRESS(3, 3))
+      BD_ICE         = MOTLOG( ADRESS(3, 4))
+      SALINITY       = MOTLOG( ADRESS(3, 5))
+      PREC           = MOTLOG( ADRESS(3, 6))
 !
 !     PHYSICAL PRPERTIES AND CONSTANTS RELATED KEYWORDS
 !     __________________________________________________________________
