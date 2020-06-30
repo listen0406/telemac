@@ -60,7 +60,7 @@
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IND_T,
      &  RHO_ICE,LH_ICE,TC_WT,RK_FRZL,EK_FRZL,VK_FRZL,
-     &  NUSST,NUSSI,NUSS,ITGM
+     &  NUSST,NUSSI,NUSS,ITGM,MINNK,ISEED
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -118,6 +118,10 @@
           QK = NUSST(K)*TC_WT/RK_FRZL(K)
           FACT = (1./EK_FRZL(K)) + (1./RK_FRZL(K))
           SRCGM(K) = 2.D0*QK*FACT/(RHO_ICE*LH_ICE)
+          IF ((ISEED.EQ.1).AND.
+     &        (TN%ADR(J)%P%R(I).LE.MINNK*VK_FRZL(K))) THEN
+            SRCGM(K) = 0.D0
+          ENDIF
 ! ~~>   EQUILIBIRUM
         ELSE
           SRCGM(K) = 0.D0
