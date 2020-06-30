@@ -43,18 +43,15 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,ITGM,SEED,KGM,EPSGM,ALPGM,NUTGM,
+     &                LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
      &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           FRAZIL_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
-     &                            SECONDARY_NUCLEATION,
-     &                            FLOCCULATION_BREAKUP,
-     &                            TURBULENT_PARAMETERS,
-     &                            EROSION_DEPOSITION,
-     &                            PRECIPITATION
+     &  SEEDING,SECONDARY_NUCLEATION,FLOCCULATION_BREAKUP,
+     &  TURBULENT_PARAMETERS,EROSION_DEPOSITION,PRECIPITATION
 !
       IMPLICIT NONE
 !
@@ -65,7 +62,8 @@
 !
       DOUBLE PRECISION,INTENT(IN)    :: DT,AT,GRAV
 !
-      TYPE(BIEF_OBJ), INTENT(IN)     :: TN,AK,EP
+      TYPE(BIEF_OBJ), INTENT(IN)     :: AK,EP
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
       TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
@@ -82,6 +80,7 @@
       DOUBLE PRECISION            :: SRCT,SRCF,SRCSR
       DOUBLE PRECISION            :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
+      DOUBLE PRECISION            :: SRCSE(NC_FRA)
       DOUBLE PRECISION            :: SRCSN(NC_FRA)
       DOUBLE PRECISION            :: SRCFB(NC_FRA)
       DOUBLE PRECISION            :: SRCP
@@ -160,6 +159,9 @@
      &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),
      &        CF%R(I),AK,EP,ITURB_TEL)
 !
+! ~~>       SEEDING
+            CALL SEEDING(I,TN,SRCSE)
+!
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
      &        SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
@@ -173,20 +175,16 @@
 ! ~~>       COMPUTE FLOCCULATION AND BREAKUP
             CALL FLOCCULATION_BREAKUP(I,TN,DT,SRCFB,LIMFLAG)
 !
-! ~~>       FRAZIL ICE SEEDING
-            TEXP%ADR(IND_FRA)%P%R(I) = TEXP%ADR(IND_FRA)%P%R(I)
-     &                               + SEED%R(I)
-!
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
             DO K=1,NC_FRA
               J = IND_FRA+K-1
               IF(ITGM.EQ.1) THEN
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
-     &                             + SRCGM_EXP(K)
+     &                             + SRCGM_EXP(K) + SRCSE(K)
      &                             + SRCSN(K) + SRCFB(K)
               ELSE IF(ITGM.EQ.2) THEN
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
-     &                             + SRCGM_EXP(K)
+     &                             + SRCGM_EXP(K) + SRCSE(K)
      &                             + SRCSN(K) + SRCFB(K)
                 TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
      &                             + SRCGM_IMP(K)*HPROP%R(I)

@@ -17,7 +17,7 @@
       IMPLICIT NONE
 !
       PRIVATE
-      PUBLIC :: THERMAL_GROWTH,MELTING_POINT,
+      PUBLIC :: THERMAL_GROWTH,MELTING_POINT,SEEDING,
      &          SECONDARY_NUCLEATION, FLOCCULATION_BREAKUP,
      &          NUSSELT,TURBULENT_PARAMETERS,BUOYANCY_VELOCITY,
      &          EROSION_DEPOSITION,CLOGGED_ON_BAR,PRECIPITATION
@@ -73,7 +73,6 @@
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
-      DOUBLE PRECISION, PARAMETER      :: CV0  = 1.E-16
       DOUBLE PRECISION, PARAMETER      :: EPS0 = 1.E-8
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -91,9 +90,7 @@
       TW = TN%ADR(IND_T)%P%R(I)
       DO K=1,NC_FRA
         J = IND_FRA+K-1
-        CF(K) = TN%ADR(J)%P%R(I)
-        CF(K) = MAX(CF(K), CV0)
-        CF(K) = MAX(CF(K), VK_FRZL(K))
+        CF(K) = MAX(0.D0, TN%ADR(J)%P%R(I))
       ENDDO
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -115,17 +112,11 @@
         IF(TW.LT.TFRZ)THEN
           QK = NUSST(K)*TC_WT/RK_FRZL(K)
           SRCGM(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
-!
 ! ~~>   MELTING
         ELSE IF(TW.GT.TFRZ)THEN
-          IF (TN%ADR(J)%P%R(I).GT.CV0) THEN
-            QK = NUSST(K)*TC_WT/RK_FRZL(K)
-            FACT = (1./EK_FRZL(K)) + (1./RK_FRZL(K))
-            SRCGM(K) = 2.D0*QK*FACT/(RHO_ICE*LH_ICE)
-          ELSE
-            SRCGM(K) = 0.D0
-          ENDIF
-!
+          QK = NUSST(K)*TC_WT/RK_FRZL(K)
+          FACT = (1./EK_FRZL(K)) + (1./RK_FRZL(K))
+          SRCGM(K) = 2.D0*QK*FACT/(RHO_ICE*LH_ICE)
 ! ~~>   EQUILIBIRUM
         ELSE
           SRCGM(K) = 0.D0
@@ -298,6 +289,103 @@
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE THERMAL_GROWTH
+!
+!=======================================================================
+!
+!                     ******************
+                      SUBROUTINE SEEDING
+!                     ******************
+!
+     &  ( I, TN, SRCSE )
+!
+!***********************************************************************
+! KHIONE   V8P2
+!***********************************************************************
+!
+!brief    Computes frazil ice seeding
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| I          |-->| CELL INDEX
+!| TN         |<->| TRACERS
+!| SRCSE      |<->| EXPLICIT SOURCE OF FRAZIL
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,VK_FRZL,
+     &  SEED,ISEED,SEEDR
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(BIEF_OBJ), INTENT(INOUT)    :: TN
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCSE(NC_FRA)
+      INTEGER, INTENT(IN)              :: I
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER                          :: K,J
+      INTEGER, PARAMETER               :: N0 = 0
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     ~~~~~~~~~~
+!     NO SEEDING
+!     ~~~~~~~~~~
+      IF(ISEED.EQ.0) THEN
+        DO K=1,NC_FRA
+          SRCSE(K) = 0.D0
+        ENDDO
+
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+!     MINIMUM CONC. THRESHOLD
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(ISEED.EQ.1) THEN
+        DO K=1,NC_FRA
+          J = IND_FRA+K-1
+          SRCSE(K) = 0.D0
+          IF(INT(TN%ADR(J)%P%R(I)/VK_FRZL(K)).LE.N0) THEN
+            TN%ADR(J)%P%R(I) = N0*VK_FRZL(K)
+!           RMK: TRACER VALUES NEED TO BE MODIFIED DIRECTLY OTHERWISE
+!           SEMI-IMPLICIT THERMAL GROWTH WOULD NOT WORK AS INTENDED
+          ENDIF
+        ENDDO
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     CONSTANT SEEDING RATE PER CLASS
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(ISEED.EQ.2) THEN
+        DO K=1,NC_FRA
+          SRCSE(K) = VK_FRZL(K)*SEEDR
+        ENDDO
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     CONSTANT SEEDING RATE PER CLASS
+!     + MINIMUM CONC. THRESHOLD
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(ISEED.EQ.3) THEN
+        DO K=1,NC_FRA
+          J = IND_FRA+K-1
+          SRCSE(K) = VK_FRZL(K)*SEEDR
+          IF(INT(TN%ADR(J)%P%R(I)/VK_FRZL(K)).LE.N0) THEN
+            TN%ADR(J)%P%R(I) = N0*VK_FRZL(K)
+          ENDIF
+        ENDDO
+
+!     ~~~~~~~~~~~~~~~~~~~~~~~~
+!     SEEDING RATE COMPUTED 
+!     FROM ATMOSPHERIC DRIVERS
+!     ~~~~~~~~~~~~~~~~~~~~~~~~
+!     TODO SRCSE(K) = SEED%R(I)
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END SUBROUTINE SEEDING
 !
 !=======================================================================
 !
