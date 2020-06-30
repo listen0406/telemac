@@ -46,7 +46,7 @@
  COMPUTATION CONTINUED      = YES
  PREVIOUS COMPUTATION FILE  = 'ini_border-ice.slf'
 /
- INITIAL VALUES OF TRACERS  = 0.002 ; 1.0E-16
+ INITIAL VALUES OF TRACERS  = 0.002 ; 0.
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -60,7 +60,7 @@
 / OPTION FOR LIQUID BOUNDARIES  =  2    ;  1
 /
 / BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
- PRESCRIBED TRACERS VALUES  =     0.0;0.0   ;  0.002 ; 1.0E-16
+ PRESCRIBED TRACERS VALUES  =     0.0;0.0   ;  0.002 ; 0.
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS

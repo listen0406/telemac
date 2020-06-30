@@ -39,7 +39,7 @@
  NUSSELT NUMBER = 4.
  FRAZIL CRYSTALS RADIUS = 1.E-4
  FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.
- FRAZIL SEEDING RATE = 0.
+/
  SCHEME OPTION FOR THERMAL GROWTH = 2
 /
 /----------------------------------------------------------------------
