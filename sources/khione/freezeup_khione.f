@@ -91,7 +91,6 @@
       DO K=1,NC_FRA
         J = IND_FRA+K-1
         CF(K) = TN%ADR(J)%P%R(I)
-        !CF(K) = MAX(0.D0, TN%ADR(J)%P%R(I))
       ENDDO
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -301,7 +300,7 @@
                       SUBROUTINE SEEDING
 !                     ******************
 !
-     &  ( I, TN, SRCSE )
+     &  ( I, TN, TFRZ, SRCSE, MINFLAG )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -312,23 +311,27 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| I          |-->| CELL INDEX
 !| TN         |<->| TRACERS
+!| TFRZ       |-->| FREEZING TEMPERATURE
 !| SRCSE      |<->| EXPLICIT SOURCE OF FRAZIL
+!| MINFLAG    |<->| LOGICAL FLAG TO DISABLE SRCSN WHEN MIN CONC. REACHED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,VK_FRZL,
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IND_T,VK_FRZL,
      &  SEED,ISEED,SEEDR,MINNK
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ), INTENT(INOUT)    :: TN
+      LOGICAL, INTENT(INOUT)           :: MINFLAG
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCSE(NC_FRA)
+      DOUBLE PRECISION, INTENT(IN)     :: TFRZ
       INTEGER, INTENT(IN)              :: I
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                          :: K,J
+      INTEGER                          :: K,J,FROZNB
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -343,34 +346,38 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~
 !     MINIMUM CONC. THRESHOLD
 !     ~~~~~~~~~~~~~~~~~~~~~~~
-      ELSE IF(ISEED.EQ.1) THEN
+      ELSE IF((ISEED.EQ.1).OR.(ISEED.EQ.3)) THEN
+        FROZNB = 0
         DO K=1,NC_FRA
           J = IND_FRA+K-1
           SRCSE(K) = 0.D0
-          TN%ADR(J)%P%R(I) = MAX(MINNK*VK_FRZL(K), TN%ADR(J)%P%R(I))
+!
 !         RMK: TRACER VALUES NEED TO BE MODIFIED DIRECTLY OTHERWISE
 !         SEMI-IMPLICIT THERMAL GROWTH WOULD NOT WORK AS INTENDED
-        ENDDO
-!
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     CONSTANT SEEDING RATE PER CLASS
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      ELSE IF(ISEED.EQ.2) THEN
-        DO K=1,NC_FRA
-          SRCSE(K) = VK_FRZL(K)*SEEDR
-        ENDDO
-!
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     CONSTANT SEEDING RATE PER CLASS
-!     + MINIMUM CONC. THRESHOLD
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      ELSE IF(ISEED.EQ.3) THEN
-        DO K=1,NC_FRA
-          J = IND_FRA+K-1
-          SRCSE(K) = VK_FRZL(K)*SEEDR
           TN%ADR(J)%P%R(I) = MAX(MINNK*VK_FRZL(K), TN%ADR(J)%P%R(I))
+!
+!         IN CASE OF MELTING SECONDARY NUCLEATION AND FLOCCULATION
+!         ARE NOT COMPUTED IF ALL FRAZIL CLASS CONC. ARE LE MIN CONC.
+!         (ONLY WHEN MIN CONC THRESHOLD IS SELECTED AS SEEDING METHOD)
+          IF ((TN%ADR(IND_T)%P%R(I).GT.TFRZ).AND.
+     &        (TN%ADR(J)%P%R(I).LE.MINNK*VK_FRZL(K))) THEN
+            FROZNB = FROZNB + 1
+          ENDIF
         ENDDO
-
+        IF (FROZNB.EQ.NC_FRA) THEN
+          MINFLAG = .TRUE.
+        ELSE
+          MINFLAG = .FALSE.
+        ENDIF
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     CONSTANT SEEDING RATE PER CLASS
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF((ISEED.EQ.2).OR.(ISEED.EQ.3)) THEN
+        DO K=1,NC_FRA
+          SRCSE(K) = VK_FRZL(K)*SEEDR
+        ENDDO
+!
 !     ~~~~~~~~~~~~~~~~~~~~~~~~
 !     SEEDING RATE COMPUTED 
 !     FROM ATMOSPHERIC DRIVERS
@@ -393,7 +400,7 @@
                SUBROUTINE SECONDARY_NUCLEATION
 !              *******************************
 !
-     &  ( I, TN, DT, SRCSN, EPS, LIMFLAG )
+     &  ( I, TN, DT, SRCSN, EPS, LIMFLAG, MINFLAG )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -407,6 +414,8 @@
 !| DT         |-->| TIME STEP
 !| SRCSN      |<->| EXPLICIT SOURCE OF FRAZIL
 !| EPS        |-->| TURBULENT DISSIPATION RATE
+!| LIMFLAG    |-->| LOGICAL FLAG TO DISABLE SRCSN WHEN MAX SRCGM REACHED
+!| MINFLAG    |-->| LOGICAL FLAG TO DISABLE SRCSN WHEN MIN CONC. REACHED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -418,7 +427,7 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
-      LOGICAL, INTENT(IN)              :: LIMFLAG
+      LOGICAL, INTENT(IN)              :: LIMFLAG, MINFLAG
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCSN(NC_FRA)
       DOUBLE PRECISION, INTENT(IN)     :: DT,EPS
 !
@@ -433,7 +442,7 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~
 !     NO SECONDARY NUCLEATION
 !     ~~~~~~~~~~~~~~~~~~~~~~~
-      IF((ISNUC.EQ.0).OR.(NC_FRA.EQ.1).OR.LIMFLAG) THEN
+      IF((ISNUC.EQ.0).OR.(NC_FRA.EQ.1).OR.LIMFLAG.OR.MINFLAG) THEN
         DO K=1,NC_FRA
           SRCSN(K) = 0.D0
         ENDDO
@@ -493,7 +502,7 @@
                SUBROUTINE FLOCCULATION_BREAKUP
 !              *******************************
 !
-     &  ( I, TN, DT, SRCFB, LIMFLAG )
+     &  ( I, TN, DT, SRCFB, LIMFLAG, MINFLAG )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -506,6 +515,8 @@
 !| TN         |-->| TRACERS
 !| DT         |-->| TIME STEP
 !| SRCFB      |<->| EXPLICIT SOURCE OF FRAZIL
+!| LIMFLAG    |-->| LOGICAL FLAG TO DISABLE SRCFB WHEN MAX SRCGM REACHED
+!| MINFLAG    |-->| LOGICAL FLAG TO DISABLE SRCFB WHEN MIN CONC. REACHED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -516,7 +527,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
-      LOGICAL, INTENT(IN)              :: LIMFLAG
+      LOGICAL, INTENT(IN)              :: LIMFLAG, MINFLAG
       INTEGER, INTENT(IN)              :: I
       DOUBLE PRECISION, INTENT(IN)     :: DT
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCFB(NC_FRA)
@@ -532,7 +543,7 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~
 !     NO FLOCULATION & BREAUP
 !     ~~~~~~~~~~~~~~~~~~~~~~~
-      IF((IFLOC.EQ.0).OR.(NC_FRA.EQ.1).OR.LIMFLAG) THEN
+      IF((IFLOC.EQ.0).OR.(NC_FRA.EQ.1).OR.LIMFLAG.OR.MINFLAG) THEN
         DO K=1,NC_FRA
           SRCFB(K) = 0.D0
         ENDDO

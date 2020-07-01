@@ -72,7 +72,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL                     :: LIMFLAG
+      LOGICAL                     :: LIMFLAG,MINFLAG
       INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
@@ -160,7 +160,7 @@
      &        CF%R(I),AK,EP,ITURB_TEL)
 !
 ! ~~>       SEEDING
-            CALL SEEDING(I,TN,SRCSE)
+            CALL SEEDING(I,TN,TMELT%R(I),SRCSE,MINFLAG)
 !
 ! ~~>       COMPUTE THERMAL GROWTH/DECAY
             CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
@@ -170,10 +170,11 @@
 
 ! ~~>       COMPUTE SECONDARY NUCLEATION AND FLOCCULATION
             CALL SECONDARY_NUCLEATION(I,TN,DT,SRCSN,
-     &        EPSGM%R(I),LIMFLAG)
+     &        EPSGM%R(I),LIMFLAG,MINFLAG)
 !
 ! ~~>       COMPUTE FLOCCULATION AND BREAKUP
-            CALL FLOCCULATION_BREAKUP(I,TN,DT,SRCFB,LIMFLAG)
+            CALL FLOCCULATION_BREAKUP(I,TN,DT,SRCFB,
+     &        LIMFLAG,MINFLAG)
 !
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
             DO K=1,NC_FRA
