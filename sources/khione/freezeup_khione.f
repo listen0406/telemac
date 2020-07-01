@@ -454,12 +454,12 @@
 !
         IF(NTILDE.GT.1) THEN
 !         LOOP ON ALL CLASSES EXCEPT 1
-          SUMSN = 0.
+          SUMSN = 0.D0
           DO K=2,NC_FRA
             J = IND_FRA+K-1
             CF = TN%ADR(J)%P%R(I)
 !           TURBULENT COMPONENT OF RELATIVE VELOCITY
-            WTSQ = (4./15.)*(EPS/XNU)*RK_FRZL(K)**2
+            WTSQ = (4.D0/15.D0)*(EPS/XNU)*RK_FRZL(K)**2
 !           RELATIVE VELOCITY
             WRK = SQRT(WTSQ + VBK(K)**2)
 !           NUCLEATION SINK TERM
