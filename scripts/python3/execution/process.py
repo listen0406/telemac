@@ -192,7 +192,6 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
         if path.exists(tmp_file_name):
             if not is_newer(tmp_file_name, file_name) == 1:
                 # ~~> further check are necessary depending on file type
-                # TODO: Remove that ?
                 if file_type[0:7] == 'SELAFIN' or \
                         file_type[0:5] == 'PARAL':
                     # ~~> check if all files are there
@@ -214,7 +213,6 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
                                                  .replace('PARAL', 'DONE')
                         continue
                 elif submit[0:3] == 'CAS':
-                    # TODO: Adapt that
                     #    > force the copying of the CAS file for some reason
                     print('     re-copying: ' + tmp_file_name)
                     put_file_content(tmp_file_name, cas.steering_file)
@@ -223,7 +221,7 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
                     #    > you have passed all checks
                     #      you can ignore that file
                     print('        ignoring: ' + path.basename(file_name) +
-                          ' ' + tmp_file_name)
+                          ' ' + hide_root(tmp_file_name))
                     continue
         # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         # ~~> files are otherwise copied (or linked)
