@@ -559,8 +559,9 @@ def run_validation_notebooks(options, report, xcpts):
         for nb_file in list(nb_files):
             for exclude in options.nb_exclude.split(','):
                 if nb_file.endswith(exclude+".ipynb"):
-                    print("  ~> Excluding: ", nb_file)
-                    nb_files.remove(nb_file)
+                    if nb_file in nb_files:
+                        print("  ~> Excluding: ", nb_file)
+                        nb_files.remove(nb_file)
 
     # Run notebook validation
     n_nb = len(nb_files)
