@@ -143,7 +143,7 @@
      &              NUM_ICLA_IMUD,MASS_MUD,MASS_SAND_ACTIVE_LAYER,
      &              MASS_SAND_MASKED, EVCL_M_TOT_SAND,
      &              RATIO_EVOL_TOT_SAND,MOFAC_BED,MUDB,F_MUDB,
-     &              NESTOR,XKV0,VOLU2D,ZFCL_C,MASSNESTOR,
+     &              NESTOR,XKV0,VOLU2D,MASSNESTOR,
      &              NMUD,NUM_ISAND_ICLA,NUM_IMUD_ICLA,
      &              SANFRA
       USE DECLARATIONS_SPECIAL

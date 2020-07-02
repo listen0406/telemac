@@ -38,8 +38,8 @@
 !
       USE BIEF
       USE INTERFACE_GAIA, EX_MASS_BALANCE => MASS_BALANCE
-      USE DECLARATIONS_GAIA, ONLY : NSICLM,MAXFRO,NUM_ICLA_ISAND,
-     &                              AT0,NSAND,NUM_ISAND_ICLA,FLUER,
+      USE DECLARATIONS_GAIA, ONLY : NSICLM,NUM_ICLA_ISAND,
+     &                              FLUER,
      &                              FLUDP, SUMMCUMUCL, SUMRMASCL,
      &                              SUM_EROSION,SUM_DEPOSITION,
      &                              MASSNESTOR,SUMMASSNESTOR,
@@ -71,7 +71,7 @@
 !
       INTEGER I,IFRLQ,IPTFR,ICLA,K
       DOUBLE PRECISION LOST,RELATI,DENOM
-      DOUBLE PRECISION RCUMU,FLUXTCLA
+      DOUBLE PRECISION FLUXTCLA
       DOUBLE PRECISION MCUMUCLA(NSICLM),RMASCLA(NSICLM)
       DOUBLE PRECISION EROSION_FLUX(NSICLM),DEPOSITION_FLUX(NSICLM)
       DOUBLE PRECISION SUMMASSTOT,SUMMASS0TOT
@@ -416,8 +416,6 @@
      &       '  ( KG )')
 2034  FORMAT(5X,'CUMULATED LOST MASS                       = ',G16.7,
      &       '  ( KG )')
-2111  FORMAT(5X,'TOTAL        BEDLOAD FLUX                 = ',G16.7,
-     &          '  ( KG/S  >0 = ENTERING )')
 2112  FORMAT(5X,'EROSION FLUX                              = ',G16.7,
      &          '  ( KG/S )')
 2113  FORMAT(5X,'DEPOSITION FLUX                           = ',G16.7,

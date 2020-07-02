@@ -465,7 +465,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          I,J,K,IEL,NEL, N1,N2,N3, NPP, ITAG,JPID, MT
+      INTEGER          I,J,K,IEL,NEL, N1,N2,N3, NPP, JPID, MT
       INTEGER          NG1,NG2, JY
       LOGICAL          FOUND
       DOUBLE PRECISION A, R1,R2, XA,YA,XI,YI, X0,Y0,X1,Y1,X2,Y2,X3,Y3

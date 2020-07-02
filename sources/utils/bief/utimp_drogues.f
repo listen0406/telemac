@@ -66,8 +66,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER           ID, LUFLO,LUBLO, I,IPROC,IFLOT, NFLOTG
-      INTEGER           I1,I2,I3
+      INTEGER           ID, LUFLO,LUBLO, IPROC,IFLOT, NFLOTG
+      INTEGER           I1,I2
       INTEGER           IFRAME, NFLOT_START, NFLOTG_START
       DOUBLE PRECISION  V1
       LOGICAL           YESITDOES

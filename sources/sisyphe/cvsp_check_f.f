@@ -53,7 +53,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION TEMP, AT, ERRTOCORR
-      INTEGER I, JG, II
+      INTEGER I, JG
       LOGICAL RET
 !-----------------------------------------------------------------------
       AT = DT*LT/PERCOU

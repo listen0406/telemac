@@ -43,11 +43,11 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: DSH_FC,DSU_FC,DSV_FC,LT,NPOIN,
-     &                            DSP_FC,DSM_FC,DSZ_FC,CORR_FC,NELMAX,
+     &                            DSP_FC,DSM_FC,DSZ_FC,CORR_FC,
      &                            DTLL_FC,GRADI_FC,GRADJ_FC,NELEM,NSEG,
      &                            GRADIJ_FC,GRADJI_FC,DEJA_FC,IKLE,
      &                            NPTFR,ILIMHZ,
-     &                            ILIMUV,X,Y,V2DPAR,ZF,PROPNU,GRAV,
+     &                            ILIMUV,X,Y,V2DPAR,ZF,GRAV,
      &                            CFLWTD,MESH,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE DECLARATIONS_SPECIAL

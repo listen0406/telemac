@@ -48,7 +48,7 @@
       USE INTERFACE_SISYPHE
       USE DECLARATIONS_SISYPHE, ONLY: CVSMOUTPUT,CVSM_OUT,CVSM_OUT_FULL,
      &                                PRO_D,PRO_MAX,PRO_MAX_MAX,PERCOU,
-     &                                HN,LT,DT,MESH,Z,PRO_F,ZERO,ZR
+     &                                HN,LT,DT,MESH,Z,PRO_F,ZR
 !
       USE DECLARATIONS_SPECIAL
       USE CVSP_OUTPUTFILES, ONLY: CP
@@ -68,7 +68,7 @@
 !
       LOGICAL RET
       INTEGER I,J,K,ARRET,ARRET2
-      DOUBLE PRECISION DZFCL,EVL,AT,DELTA,KORR,SUMF
+      DOUBLE PRECISION DZFCL,EVL,AT,DELTA,SUMF
       INTEGER KK,PROMAX
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
