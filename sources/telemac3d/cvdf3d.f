@@ -243,7 +243,7 @@
       USE DECLARATIONS_TELEMAC3D, ONLY : KSCE,ISCE,BEDBOU,BEDFLU
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -857,7 +857,7 @@
 !       NOW RETURNS TO REAL FLUXES, NOT FLUXES*DT
         FLUXF = FLUXF / DT
 !       PARALLEL MODE
-        IF(NCSIZE.GT.1) FLUXF = P_DSUM(FLUXF)
+        IF(NCSIZE.GT.1) FLUXF = P_SUM(FLUXF)
       ENDIF
 !
 !-----------------------------------------------------------------------

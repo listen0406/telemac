@@ -1,6 +1,10 @@
 Trunk
 ===========================
 
+PARALLEL: new generic function:
+Function that had the same functionalities but different argument types can now be called using the same function.
+For example instead of using p_imax, p_dmax you use p_max for both case.
+
 TELEMAC-2D: new vegetation friction laws
 
 Python: New script manip_cas.py to check/sort you steering file

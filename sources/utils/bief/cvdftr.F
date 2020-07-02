@@ -853,7 +853,7 @@
           DO I=1,SMI%DIM1
             C = C + DT*SMI%R(I)*F%R(I)*VOLU2D%R(I)
           ENDDO
-          IF(NCSIZE.GT.1) C=P_DSUM(C)
+          IF(NCSIZE.GT.1) C=P_SUM(C)
           MASSOU=MASSOU+C
         ENDIF
       ENDIF

@@ -86,7 +86,7 @@
 !-----------------------------------------------------------------------
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
 ! INTEGERS
@@ -274,7 +274,7 @@
         DO I=1,NPTFR
           NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
         ENDDO
-        NFRLIQ=P_IMAX(NFRLIQ)
+        NFRLIQ=P_MAX(NFRLIQ)
         WRITE(LU,*) ' '
         WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
       ELSE

@@ -405,7 +405,7 @@
 !       fixed bug...add up the deposition flux for all partitions (S3D_MASDEP)
 !       S3D_MASDEP= S3D_MASDEP+ FLUX*DT
         MASTMP = FLUX*DT
-        IF(NCSIZE.GT.1) MASTMP=P_DSUM(MASTMP)
+        IF(NCSIZE.GT.1) MASTMP=P_SUM(MASTMP)
         S3D_MASDEP= S3D_MASDEP+ MASTMP
 !
 !=======================================================================
