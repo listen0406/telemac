@@ -31,6 +31,156 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_2', 'telemac2d', 't2d_reservoir_multiclass_par.cas', cas=cas)
         del cas
 
+        # thermal budget melting (serial)
+        self.add_study('vnv_3', 'telemac2d', 't2d_reservoir_multiclass_melting.cas')
+
+        # thermal budget melting (parallel)
+        cas = TelemacCas('t2d_reservoir_multiclass_melting.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_4', 'telemac2d', 't2d_reservoir_multiclass_melting_par.cas', cas=cas)
+        del cas
+
+        # thermal budget under icy conditions (seeding model)
+        cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
+        ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('MODEL FOR FRAZIL SEEDING', 0)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_seed0', 'telemac2d', 't2d_reservoir_multiclass_seed0.cas', cas=cas)
+        ice_cas.set('MODEL FOR FRAZIL SEEDING', 2)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_seed2', 'telemac2d', 't2d_reservoir_multiclass_seed2.cas', cas=cas)
+        ice_cas.set('MODEL FOR FRAZIL SEEDING', 3)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_seed3', 'telemac2d', 't2d_reservoir_multiclass_seed3.cas', cas=cas)
+        del cas
+
+        # thermal budget under icy conditions (seeding rate)
+        cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
+        ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('FRAZIL SEEDING RATE', 10.)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_sr10', 'telemac2d', 't2d_reservoir_multiclass_sr10.cas', cas=cas)
+        ice_cas.set('FRAZIL SEEDING RATE', 25.)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_sr25', 'telemac2d', 't2d_reservoir_multiclass_sr25.cas', cas=cas)
+        ice_cas.set('FRAZIL SEEDING RATE', 100.)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_sr100', 'telemac2d', 't2d_reservoir_multiclass_sr100.cas', cas=cas)
+        ice_cas.set('FRAZIL SEEDING RATE', 200.)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_sr200', 'telemac2d', 't2d_reservoir_multiclass_sr200.cas', cas=cas)
+        del cas
+
+        # thermal budget under icy conditions (min number of particle)
+        cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
+        ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 100)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_min100', 'telemac2d', 't2d_reservoir_multiclass_min100.cas', cas=cas)
+        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 200)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_min200', 'telemac2d', 't2d_reservoir_multiclass_min200.cas', cas=cas)
+        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 500)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_min500', 'telemac2d', 't2d_reservoir_multiclass_min500.cas', cas=cas)
+        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 1000)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_min1000', 'telemac2d', 't2d_reservoir_multiclass_min1000.cas', cas=cas)
+        del cas
+
+        # thermal budget under icy conditions (model for floculation)
+        cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
+        ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('MODEL FOR THE FLOCULATION AND BREAKUP', 0)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_nofloc', 'telemac2d', 't2d_reservoir_multiclass_nofloc.cas', cas=cas)
+        del cas
+
+        # thermal budget under icy conditions (afloc parameter)
+        cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
+        ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('FLOCULATION AFLOC PARAMETER', 1e-6)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_af6', 'telemac2d', 't2d_reservoir_multiclass_af6.cas', cas=cas)
+        ice_cas.set('FLOCULATION AFLOC PARAMETER', 1e-5)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_af5', 'telemac2d', 't2d_reservoir_multiclass_af5.cas', cas=cas)
+        ice_cas.set('FLOCULATION AFLOC PARAMETER', 1e-3)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_af3', 'telemac2d', 't2d_reservoir_multiclass_af3.cas', cas=cas)
+        ice_cas.set('FLOCULATION AFLOC PARAMETER', 1e-2)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_af2', 'telemac2d', 't2d_reservoir_multiclass_af2.cas', cas=cas)
+        del cas
+
+        # thermal budget under icy conditions (nmax parameter)
+        cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
+        ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1e4)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_sn4', 'telemac2d', 't2d_reservoir_multiclass_sn4.cas', cas=cas)
+        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1e5)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_sn5', 'telemac2d', 't2d_reservoir_multiclass_sn5.cas', cas=cas)
+        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1e6)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_sn6', 'telemac2d', 't2d_reservoir_multiclass_sn6.cas', cas=cas)
+        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1e7)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_sn7', 'telemac2d', 't2d_reservoir_multiclass_sn7.cas', cas=cas)
+        del cas
+
+        # thermal budget under icy conditions (model for secondary nucleation)
+        cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
+        ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('MODEL FOR THE SECONDARY NUCLEATION', 0)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_nonuc', 'telemac2d', 't2d_reservoir_multiclass_nonuc.cas', cas=cas)
+        del cas
+
+        # thermal budget under icy conditions (buoyancy velocity)
+        cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
+        ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('MODEL FOR THE BUOYANCY VELOCITY', 1)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_buo1', 'telemac2d', 't2d_reservoir_multiclass_buo1.cas', cas=cas)
+        ice_cas.set('MODEL FOR THE BUOYANCY VELOCITY', 2)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_buo2', 'telemac2d', 't2d_reservoir_multiclass_buo2.cas', cas=cas)
+        del cas
+
+        # thermal budget under icy conditions (salinity)
+        cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
+        ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('SALINITY', False)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_nosal', 'telemac2d', 't2d_reservoir_multiclass_nosal.cas', cas=cas)
+        del cas
+
     def _check_results(self):
         """
         Post-treatment processes
@@ -42,12 +192,37 @@ class VnvStudy(AbstractVnvStudy):
         """
         from postel.plot_actions import plot2d_scalar_filled_contour
         from postel.plot_vnv import vnv_plot2d,\
-            vnv_plot1d_polylines
+            vnv_plot1d_polylines,vnv_plot1d_history
         import datetime
         import matplotlib.pyplot as plt
 
         geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
-        res = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
+        res = TelemacFile(self.get_study_file('vnv_1:ICERES'))
+        res_melt = TelemacFile(self.get_study_file('vnv_3:ICERES'))
+        seed0 = TelemacFile(self.get_study_file('vnv_seed0:ICERES'))
+        seed2 = TelemacFile(self.get_study_file('vnv_seed2:ICERES'))
+        seed3 = TelemacFile(self.get_study_file('vnv_seed3:ICERES'))
+        sr10 = TelemacFile(self.get_study_file('vnv_sr10:ICERES'))
+        sr25 = TelemacFile(self.get_study_file('vnv_sr25:ICERES'))
+        sr100 = TelemacFile(self.get_study_file('vnv_sr100:ICERES'))
+        sr200 = TelemacFile(self.get_study_file('vnv_sr200:ICERES'))
+        min100 = TelemacFile(self.get_study_file('vnv_min100:ICERES'))
+        min200 = TelemacFile(self.get_study_file('vnv_min200:ICERES'))
+        min500 = TelemacFile(self.get_study_file('vnv_min500:ICERES'))
+        min1000 = TelemacFile(self.get_study_file('vnv_min1000:ICERES'))
+        nofloc = TelemacFile(self.get_study_file('vnv_nofloc:ICERES'))
+        af6 = TelemacFile(self.get_study_file('vnv_af6:ICERES'))
+        af5 = TelemacFile(self.get_study_file('vnv_af5:ICERES'))
+        af3 = TelemacFile(self.get_study_file('vnv_af3:ICERES'))
+        af2 = TelemacFile(self.get_study_file('vnv_af2:ICERES'))
+        sn4 = TelemacFile(self.get_study_file('vnv_sn4:ICERES'))
+        sn5 = TelemacFile(self.get_study_file('vnv_sn5:ICERES'))
+        sn6 = TelemacFile(self.get_study_file('vnv_sn6:ICERES'))
+        sn7 = TelemacFile(self.get_study_file('vnv_sn7:ICERES'))
+        nonuc = TelemacFile(self.get_study_file('vnv_nonuc:ICERES'))
+        buo1 = TelemacFile(self.get_study_file('vnv_buo1:ICERES'))
+        buo2 = TelemacFile(self.get_study_file('vnv_buo2:ICERES'))
+        nosal = TelemacFile(self.get_study_file('vnv_nosal:ICERES'))
 
         # Plot timeseries on points:
         plot1d_history_TCf(\
@@ -55,9 +230,169 @@ class VnvStudy(AbstractVnvStudy):
             points=[[0., 0.]],
             fig_name='img/multiclass_TCf')
 
+        # Plot timeseries on points:
+        plot1d_history_TCf(\
+            res=res_melt,
+            points=[[0., 0.]],
+            fig_name='img/multiclass_TCf_melt')
+
+        #Plot seeding model
+        vnv_plot1d_history(\
+            'TOTAL CONCENTRAT',
+            [seed0,res,seed2,seed3],
+            legend_labels=['Model 0','Model 1','Model 2','Model 3'],
+            points=[[0., 0.]],
+            fig_name='img/seed_fra')
+
+        vnv_plot1d_history(\
+            'TEMPERATURE',
+            [seed0,res,seed2,seed3],
+            legend_labels=['Model 0','Model 1','Model 2','Model 3'],
+            points=[[0., 0.]],
+            fig_name='img/seed_temp')
+
+        #plot frazil seeding rate sensitivity
+        vnv_plot1d_history(\
+            'TOTAL CONCENTRAT',
+            [sr10,sr25,res,sr100,sr200],
+            legend_labels=['seeding 10','seeding 25','seeding 50','seeding 100','seeding 200'],
+            points=[[0., 0.]],
+            fig_name='img/seeding_rate_fra')
+
+        vnv_plot1d_history(\
+            'TEMPERATURE',
+            [sr10,sr25,res,sr100,sr200],
+            legend_labels=['seeding 10','seeding 25','seeding 50','seeding 100','seeding 200'],
+            points=[[0., 0.]],
+            fig_name='img/seeding_rate_temp')
+
+        #plot minimal number of frazil sensitivity
+        vnv_plot1d_history(\
+            'TOTAL CONCENTRAT',
+            [min100,min200,res,min500,min1000],
+            legend_labels=['seeding 10','seeding 25','seeding 50','seeding 100','seeding 200'],
+            points=[[0., 0.]],
+            fig_name='img/min_part_fra')
+
+        vnv_plot1d_history(\
+            'TEMPERATURE',
+            [min100,min200,res,min500,min1000],
+            legend_labels=['Min 100','Min 200','Min 300','Min 500','Min 1000'],
+            points=[[0., 0.]],
+            fig_name='img/min_part_temp')
+
+        #plot floculation model
+        vnv_plot1d_history(\
+            'TOTAL CONCENTRAT',
+            [nofloc,res],
+            legend_labels=['No floculation','Floculation'],
+            points=[[0., 0.]],
+            fig_name='img/floc_model_fra')
+
+        vnv_plot1d_history(\
+            'TEMPERATURE',
+            [nofloc,res],
+            legend_labels=['No floculation','Floculation'],
+            points=[[0., 0.]],
+            fig_name='img/floc_model_temp')
+
+        # Plot timeseries on points:
+        plot1d_history_TCf(\
+            res=nofloc,
+            points=[[0., 0.]],
+            fig_name='img/multiclass_TCf_nofloc')
+
+        #plot afloc sensitivity
+        vnv_plot1d_history(\
+            'TOTAL CONCENTRAT',
+            [af6,af5,res,af3,af2],
+            legend_labels=['10-6','10-5','10-4','10-3','10-2'],
+            points=[[0., 0.]],
+            fig_name='img/floc_alpha_fra')
+
+        vnv_plot1d_history(\
+            'TEMPERATURE',
+            [af6,af5,res,af3,af2],
+            legend_labels=['10-6','10-5','10-4','10-3','10-2'],
+            points=[[0., 0.]],
+            fig_name='img/floc_alpha_temp')
+
+        #plot nmax sensitivity
+        vnv_plot1d_history(\
+            'TOTAL CONCENTRAT',
+            [sn4,sn5,res,sn6,sn7],
+            legend_labels=['10^4','10^5','5.10^5','10^6','10^7'],
+            points=[[0., 0.]],
+            fig_name='img/nmax_fra')
+
+        vnv_plot1d_history(\
+            'TEMPERATURE',
+            [sn4,sn5,res,sn6,sn7],
+            legend_labels=['10^4','10^5','5.10^5','10^6','10^7'],
+            points=[[0., 0.]],
+            fig_name='img/nmax_temp')
+
+        #plot floculation model
+        vnv_plot1d_history(\
+            'TOTAL CONCENTRAT',
+            [nonuc,res],
+            legend_labels=['No nucleation','Nucleation'],
+            points=[[0., 0.]],
+            fig_name='img/nuc_model_fra')
+
+        vnv_plot1d_history(\
+            'TEMPERATURE',
+            [nonuc,res],
+            legend_labels=['No nucleation','Nucleation'],
+            points=[[0., 0.]],
+            fig_name='img/nuc_model_temp')
+
+        # Plot timeseries on points:
+        plot1d_history_TCf(\
+            res=nonuc,
+            points=[[0., 0.]],
+            fig_name='img/multiclass_TCf_nonuc')
+
+        #plot buoyancy velocity model
+        vnv_plot1d_history(\
+            'TOTAL CONCENTRAT',
+            [buo1,buo2,res],
+            legend_labels=['Model 1','Model 2','Model 3'],
+            points=[[0., 0.]],
+            fig_name='img/buo_fra')
+
+        vnv_plot1d_history(\
+            'TEMPERATURE',
+            [buo1,buo2,res],
+            legend_labels=['Model 1','Model 2','Model 3'],
+            points=[[0., 0.]],
+            fig_name='img/buo_temp')
+
+        #plot floculation model
+        vnv_plot1d_history(\
+            'TOTAL CONCENTRAT',
+            [nosal,res],
+            legend_labels=['No salinity','Salinity'],
+            points=[[0., 0.]],
+            fig_name='img/sal_fra')
+
+        vnv_plot1d_history(\
+            'TEMPERATURE',
+            [nosal,res],
+            legend_labels=['No salinity','Salinity'],
+            points=[[0., 0.]],
+            fig_name='img/sal_temp')
+
+        # Plot timeseries on points:
+        plot1d_history_TCf(\
+            res=nosal,
+            points=[[0., 0.]],
+            fig_name='img/multiclass_TCf_nosal')
+
         # Closing files
         geo.close()
         res.close()
+        res_melt.close()
 
 
 def plot1d_history_TCf(res, points,  ncfra=10, xlim=None, fig_name=''):
@@ -80,8 +415,11 @@ def plot1d_history_TCf(res, points,  ncfra=10, xlim=None, fig_name=''):
     T = res.get_timeseries_on_points('TEMPERATURE', points)
     C = []
     for i in range(1, ncfra+1):
-        Ci = res.get_timeseries_on_points('FRAZIL {}'.format(i), points)
+        Ci = res.get_timeseries_on_points('FRAZIL CLASS {}'.format(i), points)
         C.append(Ci[0, :])
+    Ci = res.get_timeseries_on_points('TOTAL CONCENTRAT', points)
+    C.append(Ci[0, :])
+
 
     # get datetimes
     #datetimes = compute_datetimes(res.times, initial_date=res.datetime)
@@ -90,7 +428,8 @@ def plot1d_history_TCf(res, points,  ncfra=10, xlim=None, fig_name=''):
     ax.plot(res.times, T[0, :], label='Temperature', color='#002d74')
     axb.grid()
     for i in range(ncfra):
-        axb.plot(res.times, C[i], label='Frazil class {}'.format(i))
+        axb.plot(res.times, C[i], label='Frazil class {}'.format(i+1))
+   # axb.plot(res.times, C[ncfra], label='Frazil total')
 
     # set labels
     #ax.xaxis.set_major_formatter(mdates.DateFormatter("%M"))

@@ -9,6 +9,8 @@
  GEOMETRY FILE             = 'geo_reservoir.slf'
  BOUNDARY CONDITIONS FILE  = 'geo_reservoir.cli'
  RESULTS FILE              = 'ice_reservoir_multiclass.slf'
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'CTOT,F*,TEMP'
+ GRAPHIC PRINTOUT PERIOD = 60
 /
 /----------------------------------------------------------------------
 /  METEOROLOGY PARAMETERS
@@ -37,7 +39,7 @@
 /----------------------------------------------------------------------
 /
  NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 10
- FRAZIL CRYSTALS RADIUS = 
+ FRAZIL CRYSTALS RADIUS =
  1.E-4 ; 2.E-4 ; 3.E-4 ; 4.E-4 ; 5.E-4;
  6.E-4 ; 7.E-4 ; 8.E-4 ; 9.E-4 ; 1.E-3
  FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 8.
