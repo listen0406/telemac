@@ -90,7 +90,7 @@
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN,P_DSUM
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN,P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -233,7 +233,7 @@
         ENDDO
         IF(NCSIZE.GT.1) THEN
           DO IFRLIQ=1,NFRLIQ
-            ZMIN(IFRLIQ)=P_DMIN(ZMIN(IFRLIQ))
+            ZMIN(IFRLIQ)=P_MIN(ZMIN(IFRLIQ))
           ENDDO
         ENDIF
       ENDIF
@@ -602,7 +602,7 @@
 !
         IF(NCSIZE.GT.1) THEN
           DO IFRLIQ = 1 , NBEDFLO
-            BEDQAREA(IFRLIQ)=P_DSUM(BEDQAREA(IFRLIQ))
+            BEDQAREA(IFRLIQ)=P_SUM(BEDQAREA(IFRLIQ))
           ENDDO
         ENDIF
 !
@@ -671,7 +671,7 @@
 !
         MSK1=1
         IF(NDEBIT.GE.IFRLIQ) THEN
-          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
+          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
             IF(YADEB(IFRLIQ).EQ.1) THEN
             CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
      &                     UBORL%R,VBORL%R,

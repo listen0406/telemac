@@ -43,15 +43,15 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: DSH_FC,DSU_FC,DSV_FC,LT,NPOIN,
-     &                            DSP_FC,DSM_FC,DSZ_FC,CORR_FC,NELMAX,
+     &                            DSP_FC,DSM_FC,DSZ_FC,CORR_FC,
      &                            DTLL_FC,GRADI_FC,GRADJ_FC,NELEM,NSEG,
      &                            GRADIJ_FC,GRADJI_FC,DEJA_FC,IKLE,
      &                            NPTFR,ILIMHZ,
-     &                            ILIMUV,X,Y,V2DPAR,ZF,PROPNU,GRAV,
+     &                            ILIMUV,X,Y,V2DPAR,ZF,GRAV,
      &                            CFLWTD,MESH,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DMIN
+      USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_SECOND_ORDER => SECOND_ORDER
       USE BIEF_DEF
 !
@@ -557,7 +557,7 @@
             DTLL_FC(NUBO2) = MIN (DTL,DTLL_FC(NUBO2))
             DT          = MIN(DT, DTL)
 ! PARALLEL: TAKE MIN DT OF ALL SUBDOMAINS
-!          IF(NCSIZE.GT.1)DT = P_DMIN(DT) !WILL BE PLACED AT THE END (SEE BELOW)
+!          IF(NCSIZE.GT.1)DT = P_MIN(DT) !WILL BE PLACED AT THE END (SEE BELOW)
 !
 !
 1234        CONTINUE
@@ -594,7 +594,7 @@
       ENDIF
 
 !     FOR PARALLELISME
-      IF(NCSIZE.GT.1) DT=P_DMIN(DT)
+      IF(NCSIZE.GT.1) DT=P_MIN(DT)
 !
       DEALLOCATE(YESNO)
 !

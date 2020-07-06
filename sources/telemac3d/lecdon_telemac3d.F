@@ -7,7 +7,7 @@
      & GAIA_CAS_FILE,GAIA_DICO_FILE)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE USING DAMOCLES.
@@ -2165,7 +2165,7 @@
 !     FOR 2D
 !
       CALL NOMVAR_2D_IN_3D(TEXTE,TEXTPR,MNEMO,NTRAC,MAXTRA,NAMETRAC,
-     &                     N_NAMES_PRIV2D,NAMES_PRIVE2D)
+     &                     N_NAMES_PRIV2D,NAMES_PRIVE2D,ADR_TRAC_2D)
       CALL SORTIE(SORT2D , MNEMO , MAXVAR , SORG2D )
 !     OUTPUTS WHICH ARE NOT RELEVANT OR NOT PROGRAMMED
       SORG2D( 9) = .FALSE.
@@ -2184,8 +2184,8 @@
         SORG2D(33) = .FALSE.
         SORG2D(34) = .FALSE.
         SORG2D(37) = .FALSE.
-        SORG2D(38+NTRAC+S3D_NCOUCH)=.FALSE.
-        SORG2D(39+NTRAC+S3D_NCOUCH)=.FALSE.
+        SORG2D(ADR_TRAC_2D+2*NTRAC+S3D_NCOUCH-1)=.FALSE.
+        SORG2D(ADR_TRAC_2D+2*NTRAC+S3D_NCOUCH)  =.FALSE.
       ENDIF
       IF(.NOT.VENT) THEN
         SORG2D(16) = .FALSE.

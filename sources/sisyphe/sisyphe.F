@@ -211,7 +211,7 @@
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
 !
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_IMAX
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN,P_MAX
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -427,7 +427,7 @@
           DO I=1,NPTFR
             NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
           ENDDO
-          NFRLIQ=P_IMAX(NFRLIQ)
+          NFRLIQ=P_MAX(NFRLIQ)
           WRITE(LU,*) ' '
           WRITE(LU,*) 'LIQUID BOUNDARIES:',NFRLIQ
 !         NFRLIQ CHECKED (NFRSOL NOT USED IN PARALLEL)
@@ -1767,13 +1767,13 @@
           WRITE(LU,*)
           CALL MAXI(XMAX,IMAX,E%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
-            XMA=P_DMAX(XMAX)
+            XMA=P_MAX(XMAX)
             IF(XMAX.EQ.XMA) THEN
               IMA=MESH%KNOLG%I(IMAX)
             ELSE
               IMA=0
             ENDIF
-            IMA=P_IMAX(IMA)
+            IMA=P_MAX(IMA)
           ELSE
             IMA=IMAX
             XMA=XMAX
@@ -1782,13 +1782,13 @@
 372       FORMAT(' MAXIMAL EVOLUTION        : ',G16.7,' NODE  : ',I6)
           CALL MINI(XMIN,IMIN,E%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
-            XMI=P_DMIN(XMIN)
+            XMI=P_MIN(XMIN)
             IF(XMIN.EQ.XMI) THEN
               IMI=MESH%KNOLG%I(IMIN)
             ELSE
               IMI=0
             ENDIF
-            IMI=P_IMAX(IMI)
+            IMI=P_MAX(IMI)
           ELSE
             IMI=IMIN
             XMI=XMIN
@@ -1820,13 +1820,13 @@
         IF(ENTET) THEN
           CALL MAXI(XMAX,IMAX,ESOMT%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
-            XMA=P_DMAX(XMAX)
+            XMA=P_MAX(XMAX)
             IF(XMAX.EQ.XMA) THEN
               IMA=MESH%KNOLG%I(IMAX)
             ELSE
               IMA=0
             ENDIF
-            IMA=P_IMAX(IMA)
+            IMA=P_MAX(IMA)
           ELSE
             IMA=IMAX
             XMA=XMAX
@@ -1835,13 +1835,13 @@
 882       FORMAT(' TOTAL MAXIMAL EVOLUTION  : ',G16.7,' NODE  : ',I6)
           CALL MINI(XMIN,IMIN,ESOMT%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
-            XMI=P_DMIN(XMIN)
+            XMI=P_MIN(XMIN)
             IF(XMIN.EQ.XMI) THEN
               IMI=MESH%KNOLG%I(IMIN)
             ELSE
               IMI=0
             ENDIF
-            IMI=P_IMAX(IMI)
+            IMI=P_MAX(IMI)
           ELSE
             IMI=IMIN
             XMI=XMIN

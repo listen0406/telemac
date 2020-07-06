@@ -647,7 +647,9 @@
       ENDIF
       IF(CBAJ.EQ.1) THEN
         LIMIT=3
-        STRIF=1
+!     IT used to include non linear transfert =1
+!     Now user has to set a non linear Law. 
+!       STRIF=1
         SVENT=1
         SMOUT=1
         CMOUT1=2.1D0

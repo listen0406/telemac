@@ -24,7 +24,7 @@
      & NPOIN,MASSTOT,NUM_ICLA_IMUD,NUM_ICLA_ISAND,NSICLA,
      & NUM_ISAND_ICLA
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -263,7 +263,7 @@
 !
       IF(NCSIZE.GT.1) THEN
         DO I=1,NSICLA
-          MASSTOT(I)=P_DSUM(MASSTOT(I))
+          MASSTOT(I)=P_SUM(MASSTOT(I))
         ENDDO
       ENDIF
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

@@ -110,8 +110,8 @@
 !-----------------------------------------------------------------------
 !
       IF(NCSIZE.GT.1) THEN
-        MXPTVS=P_IMAX(MXPTVS)
-        MXELVS=P_IMAX(MXELVS)
+        MXPTVS=P_MAX(MXPTVS)
+        MXELVS=P_MAX(MXELVS)
       ENDIF
 !
 !-----------------------------------------------------------------------

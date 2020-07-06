@@ -14,7 +14,9 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 2
+        # rank is moved to 5 (not tested) until
+        # seccurent functionality has been improved
+        self.rank = 5
         self.tags = ['telemac2d']
 
     def _pre(self):
