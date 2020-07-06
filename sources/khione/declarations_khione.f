@@ -213,7 +213,7 @@
       INTEGER IND_S
 !
 !     FRAZIL PRECIPITATION (DUPLICATED INDEX)
-      INTEGER IND_PRE
+      INTEGER IND_PRE,IND_THI
 !
 !=======================================================================
 !
@@ -458,6 +458,24 @@
 !     FREEZING POINT OF WATER ( 0.oC BY DEFAULT )
       DOUBLE PRECISION CST_TMELT
       TYPE(BIEF_OBJ), TARGET :: TMELT
+
+!     TOTAL NUMBER OF FRAZIL PARTICLE
+      TYPE(BIEF_OBJ), TARGET :: NTOT
+
+!     TOTAL NUMBER OF FRAZIL PARTICLE
+      TYPE(BIEF_OBJ), TARGET :: CTOT
+!
+!     FRAZIL CONCENTRATION
+      TYPE(BIEF_OBJ), TARGET :: FRZL
+!
+!     FRAZIL NUMBER OF PARTICLE
+      TYPE(BIEF_OBJ), TARGET :: NBP
+!
+!     WATER TEMPERATURE
+      TYPE(BIEF_OBJ), TARGET :: TEMP
+!
+!     WATER SALINITY
+      TYPE(BIEF_OBJ), TARGET :: SAL
 !
 !=======================================================================
 !

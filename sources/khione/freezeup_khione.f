@@ -379,7 +379,7 @@
         ENDDO
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~
-!     SEEDING RATE COMPUTED 
+!     SEEDING RATE COMPUTED
 !     FROM ATMOSPHERIC DRIVERS
 !     ~~~~~~~~~~~~~~~~~~~~~~~~
 !     TODO SRCSE(K) = SEED%R(I)

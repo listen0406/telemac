@@ -28,7 +28,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER NTR,I,J
-      INTEGER CFG(2),IELM0
+      INTEGER CFG(2),IELM0,ILAST
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       CFG(1) = 3
@@ -53,6 +53,18 @@
       CALL BIEF_ALLVEC(1,EPSGM, 'EPSGM ' ,IELMX,1,1,MESH)
       CALL BIEF_ALLVEC(1,ALPGM, 'ALPGM ' ,IELMX,1,1,MESH)
       CALL BIEF_ALLVEC(1,NUTGM, 'NUTGM ' ,IELMX,1,1,MESH)
+      IF(THERMAL_BUDGET) THEN
+        CALL ALLBLO(FRZL      ,'FRAZIL')
+        CALL ALLBLO(NBP       ,'NBPART')
+        CALL BIEF_ALLVEC(1,NTOT,  'NTOT  ' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,CTOT,  'CTOT  ' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC_IN_BLOCK(FRZL,NC_FRA,1,'F     ',
+     &                            IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC_IN_BLOCK(NBP,NC_FRA,1,'NBFRZL',
+     &                            IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,TEMP,  'TEMP  ' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,SAL ,  'SAL   ' ,IELMX,1,1,MESH)
+      ENDIF
 !
 !     ICE CONCENTRATION AS COMPUTED FROM SURFACE ICE PARTICLES
       CALL BIEF_ALLVEC(1,ANFEM , 'COVFC ',IELMX,1,1,MESH)
@@ -171,6 +183,32 @@
       CALL ADDBLO(VARSOR,THIFEM)
 ! 20  ICE CHARACTERISATION
       CALL ADDBLO(VARSOR,ICETYPE)
+! 21  NUMBER OF PARTICLES
+      CALL ADDBLO(VARSOR,NTOT)
+! 22  FRAZIL TOTAL CONCENTRATION
+      CALL ADDBLO(VARSOR,CTOT)
+!
+      ILAST = 22
+      IF(ILAST.NE.VARSOR%N) THEN
+        WRITE(LU,*) 'MESSAGE TO DEVELOPPERS:'
+        WRITE(LU,*) 'CHANGE ILAST INTO ',VARSOR%N
+        WRITE(LU,*) 'IN POINT_KHIONE'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!     TELEMAC-2D TRACER VALUES
+!
+      IF(THERMAL_BUDGET) THEN
+        DO I=1,NC_FRA
+          CALL ADDBLO(VARSOR,FRZL%ADR(I)%P)
+        ENDDO
+        DO I=1,NC_FRA
+          CALL ADDBLO(VARSOR,NBP%ADR(I)%P)
+        ENDDO
+        CALL ADDBLO(VARSOR,TEMP)
+        CALL ADDBLO(VARSOR,SAL)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

@@ -2,7 +2,8 @@
                       SUBROUTINE OUTPUT_KHIONE
 !                     ************************
 !
-     &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,MARTIM,ISHEAD,ISMESH,ISVARS)
+     &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,MARTIM,ISHEAD,ISMESH,ISVARS,
+     & TN)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -37,7 +38,7 @@
 !
       CHARACTER(LEN=72),     INTENT(IN) :: TITLE
       TYPE(BIEF_MESH),       INTENT(IN) :: MESH
-      TYPE(BIEF_OBJ),        INTENT(IN) :: TELSOR
+      TYPE(BIEF_OBJ),        INTENT(IN) :: TELSOR,TN
       INTEGER, DIMENSION(3), INTENT(IN) :: DATE
       INTEGER, DIMENSION(3), INTENT(IN) :: MARTIM
       DOUBLE PRECISION,      INTENT(IN) :: AT
@@ -84,7 +85,7 @@
       IF( ISVARS ) THEN
 !
 !       PREPARES THE RESULTS
-        CALL PRERES_KHIONE(NPOIN,LT,TELSOR)
+        CALL PRERES_KHIONE(NPOIN,LT,TELSOR,TN)
 !
 !       OUTPUTS A STANDARD TIME STEP
         CALL BIEF_DESIMP(

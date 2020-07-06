@@ -29,6 +29,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_KHIONE, ONLY: NC_FRA, SALINITY, THERMAL_BUDGET
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -69,6 +70,8 @@
         TEXTE (18) = 'BOTTOM ICE COVERM               '
         TEXTE (19) = 'TOTAL ICE THICK.M               '
         TEXTE (20) = 'CHARACTERISTICS                 '      !   ICETYPE
+        TEXTE (21) = 'PARTICLES NUMBER                '
+        TEXTE (22) = 'TOTAL CONCENTRATION OF FRAZIL   '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -95,6 +98,8 @@
         TEXTPR(18) = 'BOTTOM ICE COVERM               '
         TEXTPR(19) = 'TOTAL ICE THICK.M               '
         TEXTPR(20) = 'CHARACTERISTICS                 '
+        TEXTPR(21) = 'PARTICLES NUMBER                '
+        TEXTPR(22) = 'TOTAL CONCENTRATION OF FRAZIL   '
 !
 !-----------------------------------------------------------------------
 !
@@ -121,6 +126,8 @@
         TEXTPR(18) = 'BOTTOM ICE COVERM               '
         TEXTPR(19) = 'TOTAL ICE THICK.M               '
         TEXTPR(20) = 'CHARACTERISTICS                 '
+        TEXTPR(21) = 'PARTICLES NUMBER                '
+        TEXTPR(22) = 'TOTAL CONCENTRATION OF FRAZIL   '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -146,6 +153,8 @@
         TEXTPR(18) = 'BOTTOM ICE COVERM               '
         TEXTPR(19) = 'TOTAL ICE THICK.M               '
         TEXTPR(20) = 'CHARACTERISTICS                 '
+        TEXTPR(21) = 'PARTICLES NUMBER                '
+        TEXTPR(22) = 'TOTAL CONCENTRATION OF FRAZIL   '
 !
       ENDIF
 !
@@ -196,11 +205,46 @@
 !       1 - OPEN WATER
 !       2 - STATIC BODER ICE
       MNEMO(20)  = 'ICETYPE '
+!     TOTAL ICE THICKNESS
+      MNEMO(21)  = 'NTOT    '
+!     TOTAL ICE THICKNESS
+      MNEMO(22)  = 'CTOT    '
 !
 !     THE LAST RANK
 !
-      ILAST = 20
+      ILAST = 22
       INEXT = ILAST+1
+!
+!-----------------------------------------------------------------------
+!
+!     FRAZIL CONCENTRATIONS
+!
+      IF(THERMAL_BUDGET) THEN
+        DO I=1,NC_FRA
+          WRITE(CHAR2,'(I2)') I
+          TEXTE(ILAST+I)  = 'FRAZIL CLASS '
+     &                      //ADJUSTL(CHAR2)//''
+          TEXTPR(ILAST+I) = 'FRAZIL CLASS '
+     &                      //ADJUSTL(CHAR2)//''
+          MNEMO(ILAST+I)  = 'F'//ADJUSTL(CHAR2)//'   '
+          TEXTE(ILAST+I+NC_FRA)='NB PARTICLE '
+     &                          //ADJUSTL(CHAR2)//' '
+          TEXTPR(ILAST+I+NC_FRA)  = 'NB PARTICLE '
+     &                              //ADJUSTL(CHAR2)//' '
+          MNEMO(ILAST+I+NC_FRA)  = 'N'//ADJUSTL(CHAR2)//'   '
+        ENDDO
+        TEXTE(ILAST+2*NC_FRA+1) = 'TEMPERATURE        '
+        TEXTPR(ILAST+2*NC_FRA+1) = 'TEMPERATURE        '
+        MNEMO(ILAST+2*NC_FRA+1) = 'TEMP    '
+        IF(SALINITY) THEN
+          TEXTE(ILAST+2*NC_FRA+2) = 'SALINITY        '
+          TEXTPR(ILAST+2*NC_FRA+2) = 'SALINITY        '
+          MNEMO(ILAST+2*NC_FRA+2) = 'SAL     '
+        ENDIF
+      ENDIF
+
+
+
 !
 !-----------------------------------------------------------------------
 !

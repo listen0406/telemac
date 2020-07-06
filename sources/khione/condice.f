@@ -77,6 +77,10 @@
       CALL OS('X=C     ', X=ALPGM, C=0.D0 )
 !     TURBULENT VISCOSITY FOR FRAZIL THERMAL GROWTH
       CALL OS('X=C     ', X=NUTGM, C=0.D0 )
+!     TOTAL NUMBER OF PARTICLE
+      CALL OS('X=C     ', X=NTOT, C=0.D0 )
+!     TOTAL CONCENTRATION OF FRAZIL
+      CALL OS('X=C     ', X=CTOT, C=0.D0 )
 !
 !-----------------------------------------------------------------------
 !

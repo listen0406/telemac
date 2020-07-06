@@ -43,8 +43,8 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
-     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC
+     &                LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,VK_FRZL,
+     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC,NTOT,CTOT
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -331,6 +331,7 @@
         ENDDO
 !
       ENDIF
+!
 !
 !=======================================================================
 !

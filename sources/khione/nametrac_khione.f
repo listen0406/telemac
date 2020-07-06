@@ -100,6 +100,11 @@
      &      'FRASIL PRECIPITA',
      &      'FRAZIL PRECIPITA',
      &      'SURFAC FRACTION ')
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      IND_THI,.TRUE.,
+     &      'EPAISSEUR COUV. ',
+     &      'COVER THICKNESS ',
+     &      '   M            ')
         ENDIF
 !
 !     STATIC ICE COVER
