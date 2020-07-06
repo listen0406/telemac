@@ -2339,7 +2339,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
+      USE INTERFACE_PARALLEL, ONLY : P_MIN,P_MAX
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -2820,7 +2820,7 @@
           ENDDO
 !
           IF(NCSIZE.GT.1) THEN
-            ARGHW(K)  = P_DMAX(ARGHW(K))  + P_DMIN(ARGHW(K))
+            ARGHW(K)  = P_MAX(ARGHW(K))  + P_MIN(ARGHW(K))
           ENDIF
 !
 !          BOR2HW(K) = CMPLX( COS(ARGHW(K)), -SIN(ARGHW(K)), KIND(1.D0))
@@ -3228,7 +3228,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -3709,7 +3709,7 @@
           ENDDO
 !
           IF(NCSIZE.GT.1) THEN
-            ARGHW(K)  = P_DMAX(ARGHW(K))  + P_DMIN(ARGHW(K))
+            ARGHW(K)  = P_MAX(ARGHW(K))  + P_MIN(ARGHW(K))
           ENDIF
 !
 !          BOR2HW(K) = CMPLX( COS(ARGHW(K)), -SIN(ARGHW(K)), KIND(1.D0))

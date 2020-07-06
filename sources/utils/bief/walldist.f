@@ -136,7 +136,7 @@
         ENDIF
       ENDDO
       IF(NCSIZE.GT.0)THEN
-        IERR = P_ISUM(IERR)
+        IERR = P_SUM(IERR)
       ENDIF
 !
       IF(IERR.NE.0)THEN

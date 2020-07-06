@@ -42,7 +42,7 @@
      & CONC_MUD_FOUND,TOCE_MUD_FOUND,PARTHENIADES_FOUND,MTRANS_FOUND
 
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY: P_DSUM
+      USE INTERFACE_PARALLEL, ONLY: P_SUM
       IMPLICIT NONE
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -591,7 +591,7 @@
 !
       IF(NCSIZE.GT.1) THEN
         DO ICLA=1,NSICLA
-          MASSTOT(ICLA) = P_DSUM(MASSTOT(ICLA))
+          MASSTOT(ICLA) = P_SUM(MASSTOT(ICLA))
         ENDDO
       ENDIF
 !

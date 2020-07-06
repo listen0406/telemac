@@ -158,8 +158,8 @@
         FMAX=MAX(FMAX,TRAIN)
       ENDIF
       IF(NCSIZE.GT.1) THEN
-        FMIN=P_DMIN(FMIN)
-        FMAX=P_DMAX(FMAX)
+        FMIN=P_MIN(FMIN)
+        FMAX=P_MAX(FMAX)
       ENDIF
 !
 !-----------------------------------------------------------------------

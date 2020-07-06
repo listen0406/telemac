@@ -141,7 +141,7 @@
       TYPE(BIEF_OBJ), TARGET :: PFREA5
       DOUBLE PRECISION, DIMENSION(:), POINTER :: FREA5
 !
-!     Peak Frequency by read method of order 5
+!     Peak Frequency by read method of order 8
       TYPE(BIEF_OBJ), TARGET :: PFREA8
       DOUBLE PRECISION, DIMENSION(:), POINTER :: FREA8
 !

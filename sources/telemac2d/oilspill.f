@@ -65,7 +65,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_ISUM
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
       TYPE(BIEF_OBJ) :: UCONV_OIL,VCONV_OIL
@@ -1344,13 +1344,13 @@
       IF(NCSIZE.GT.1) THEN
 !
 !       WAITING ALL PROCESSORS (SO THAT NFLOT IS UPDATED FOR ALL
-!                               BEFORE CALLING P_ISUM)
+!                               BEFORE CALLING P_SUM)
 !
         CALL P_SYNC
 !
 !       PARALLEL VERSION
 !
-        NFLOTG=P_ISUM(NFLOT)
+        NFLOTG=P_SUM(NFLOT)
         IF(NFLOTG.GT.0.AND.(LT.EQ.1.OR.(LT/FLOPRD)*FLOPRD.EQ.LT)) THEN
           CALL GET_FREE_ID(ID)
 !
@@ -2598,7 +2598,7 @@
 !--------------------------------------------------------------------------
 !
       IF(NCSIZE.GT.1) THEN
-        TOTAL=P_IMAX(NFLOT)
+        TOTAL=P_MAX(NFLOT)
       ELSE
         TOTAL=NFLOT
       ENDIF
@@ -2615,23 +2615,23 @@
      &                '----------------------------------------'
           WRITE(LU,*) '      BALANCE OF OIL SPILL             ',
      &               '                                        '
-          DTMP1 = P_DSUM(MASSE_PART)
-          DTMP2 = P_DSUM(MASSE_INI)
+          DTMP1 = P_SUM(MASSE_PART)
+          DTMP2 = P_SUM(MASSE_INI)
           WRITE(LU,*) '    MASS OF SPILL    ',DTMP1,
      &                (DTMP1/DTMP2)*100.D0,'%'
           WRITE(LU,*) '    INITIAL MASS     ',DTMP2,100.D0,'%'
-          DTMP1 = P_DSUM(MASSE_INACT)
+          DTMP1 = P_SUM(MASSE_INACT)
           WRITE(LU,*) '    STRANDED MASS    ',DTMP1,
      &                (DTMP1/DTMP2)*100.D0,'%'
-          DTMP1 = P_DSUM(MASSE_DISS)
+          DTMP1 = P_SUM(MASSE_DISS)
           WRITE(LU,*) '    DISSOLVED MASS   ',DTMP1,
      &                (DTMP1/DTMP2)*100.D0,'%'
-          DTMP1 = P_DSUM(MASSE_EVAP)
+          DTMP1 = P_SUM(MASSE_EVAP)
           WRITE(LU,*) '   EVAPORATED MASS   ',DTMP1,
      &                (DTMP1/DTMP2)*100.D0,'%'
           WRITE(LU,*) '---------------------------------------',
      &                '---------------------------------------'
-          DTMP1 = P_DSUM(MASSE_EVAP)
+          DTMP1 = P_SUM(MASSE_EVAP)
           WRITE(LU,*) '      BALANCE SURFACE SPILL         ',DTMP1
           WRITE(LU,*) '---------------------------------------',
      &                '---------------------------------------'

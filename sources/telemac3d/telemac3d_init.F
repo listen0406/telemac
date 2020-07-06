@@ -32,7 +32,7 @@
       USE GOTM_COUPLING
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -83,7 +83,7 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LECLIM'
 !
 !-----------------------------------------------------------------------
-!  
+!
 ! STORE HBOR, UBOR2D, VBOR2D IN CASE OF COUPLING WITH TOMAWACT3D
 !
       IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
@@ -212,7 +212,7 @@
         DO I=1,NPTFR2
           NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
         ENDDO
-        NFRLIQ=P_IMAX(NFRLIQ)
+        NFRLIQ=P_MAX(NFRLIQ)
         WRITE(LU,*) ' '
         WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
         IF(NFRLIQ.GT.MAXFRO) THEN

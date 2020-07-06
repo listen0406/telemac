@@ -624,7 +624,7 @@
         ENDIF
       ELSE
         IF(SLVART%SLV.EQ.9) THEN
-          WRITE(LU,3005)
+          WRITE(LU,3006)
 3006      FORMAT(1X,'WITH NO PARALLELISM,',/,1X,
      &            'NO DIRECT SYSTEM SOLVER 9 USE 8',///)
           CALL PLANTE(1)

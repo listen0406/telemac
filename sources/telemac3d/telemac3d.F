@@ -5,7 +5,7 @@
      &(PASS, NIT_ORI)
 !
 !***********************************************************************
-! TELEMAC3D   V8P0
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief
@@ -314,7 +314,7 @@
         DO I=ADR_TRAC,ADR_TRAC+NTRAC-1
           ALIRE3D(I)=1
         ENDDO
-        DO I=39,38+NTRAC
+        DO I=ADR_TRAC_2D,ADR_TRAC_2D+NTRAC-1
           ALIRE2D(I)=1
         ENDDO
 !

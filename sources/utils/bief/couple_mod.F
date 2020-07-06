@@ -202,7 +202,7 @@
         ENDIF
         ITAG = IPID+IPROC*NCSIZE
         IREQ = IREQ+1
-        CALL P_IWRITI(CPLD(CID)%SEND_KNOLG,NPOIN,
+        CALL P_WRITE(CPLD(CID)%SEND_KNOLG,NPOIN,
      &      IPROC,ITAG,CPLD(CID)%REQLIST(IREQ))
       ENDDO
 
@@ -415,7 +415,7 @@
         IF (IPROC.NE.IPID) THEN
           ITAG = IPID*NCSIZE+IPROC
           !DEFACTO BLOCKING RECEIVE
-          CALL  P_IREADI(TMP_KNOLG,NP,
+          CALL  P_READ(TMP_KNOLG,NP,
      &         IPROC,ITAG,CPLD(CID)%REQLIST(1))
           CALL P_WAIT_PARACO(CPLD(CID)%REQLIST(1:1),1)
         ELSE
@@ -545,7 +545,7 @@
           IF (IPROC.NE.IPID) THEN
             IREQ = IREQ + 1
             ITAG = IPID+IPROC*NCSIZE
-            CALL  P_IWRITI(LOC_SEND_MAP(1:NP,IPROC+1),
+            CALL  P_WRITE(LOC_SEND_MAP(1:NP,IPROC+1),
      &           NP,IPROC,ITAG,CPLD(CID)%REQLIST(IREQ))
           ENDIF
         ENDIF
@@ -559,7 +559,7 @@
           IF (IPROC.NE.IPID) THEN
             IREQ = IREQ + 1
             ITAG = IPROC+IPID*NCSIZE
-            CALL  P_IREADI(CPLD(CID)%SEND_MAP(1:NP,IPROC+1),NP,
+            CALL  P_READ(CPLD(CID)%SEND_MAP(1:NP,IPROC+1),NP,
      &           IPROC,ITAG,CPLD(CID)%REQLIST(IREQ))
           ELSE
             ! LOCAL COPY
@@ -728,7 +728,7 @@
             !RECEIVE DATA   (NON-BLOCKING)
             IP  = IP + 1
             ITAG = (IPROC-1)+IPID*NCSIZE
-            CALL  P_IREAD(CPLD(CID)%RECV_BUF(1:NPV,IPB),NPV,8,IPROC-1,
+            CALL  P_READ(CPLD(CID)%RECV_BUF(1:NPV,IPB),NPV,8,IPROC-1,
      &               ITAG,CPLD(CID)%REQLIST(IP))
           ENDIF
         ENDIF
@@ -771,7 +771,7 @@
           IF (IPROC-1.NE.IPID) THEN
             ITAG = (IPROC-1)*NCSIZE+IPID
             IREQ = IREQ+1
-            CALL  P_IWRIT(CPLD(CID)%SEND_BUF(1:NP,IP),
+            CALL  P_WRITE(CPLD(CID)%SEND_BUF(1:NP,IP),
      &           NP,8,IPROC-1,ITAG,DUMMY)
           ELSE
             ! COPY DATA ON THE SAME PROCESSOR
