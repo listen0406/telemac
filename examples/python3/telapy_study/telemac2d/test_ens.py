@@ -84,7 +84,7 @@ def main():
                         'timefreq': 10800.,
                         'final': True,
                         'pdf plots': {'vmin': 0.0,
-                                      'vmax': 20.0}
+                                      'vmax': 20.0},
                         'png plots': {'plot mesh': True,
                                       'plot mean': True,
                                       'plot std': True,
@@ -147,7 +147,7 @@ def main():
     # Single unperturbed run
     study.unperturbed_run({'results dir': 'res_study_unp',
                            'pdf plots': True,
-                           'slf freq': 3600})#,
+                           'slf freq': 3600},
                           fields,
                           obs)
 
