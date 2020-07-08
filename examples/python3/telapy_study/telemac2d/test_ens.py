@@ -65,37 +65,35 @@ def main():
     obs = {}
     fields = {}
     if study.master:
-#        obs = {'H': {898: {'pos': [(425697., 246914.),
-#                                   (417461., 249370.),
-#                                   (412138., 255882.)],
-#                           'val': [14.5, 11.4, 10.6]},
-#                     1202: {'pos': [(425697., 246914.),
-#                                    (412138., 255880.)]}
-#                     },
-#               'Z': {600: {'pos': [(425697., 246914.),
-#                                   (417461., 249370.)]},
-#                     1199: {'pos': [(425697., 246914.),
-#                                    (417461., 249370.),
-#                                    (412138., 255882.)]}
-#                     },
-#               'Properties': {'time origin': 'model'}  # Time relative to model restart
-#               }
-#        fields = {'H': {'timelist': [898, 1800, 2700, 3600],
-#                        'timefreq': 10800.,
-        fields = {'H': {'timefreq': 3600.,
+        obs = {'H': {898: {'pos': [(425697., 246914.),
+                                   (417461., 249370.),
+                                   (412138., 255882.)],
+                           'val': [14.5, 11.4, 10.6]},
+                     1202: {'pos': [(425697., 246914.),
+                                    (412138., 255880.)]}
+                     },
+               'Z': {600: {'pos': [(425697., 246914.),
+                                   (417461., 249370.)]},
+                     1199: {'pos': [(425697., 246914.),
+                                    (417461., 249370.),
+                                    (412138., 255882.)]}
+                     },
+               'Properties': {'time origin': 'model'}  # Time relative to model restart
+               }
+        fields = {'H': {'timelist': [898, 1800, 2700, 3600],
+                        'timefreq': 10800.,
                         'final': True,
                         'pdf plots': {'vmin': 0.0,
                                       'vmax': 20.0}
-#                        'png plots': {'plot mesh': True,
-#                                      'plot mean': True,
-#                                      'plot std': True,
-#                                      'vmin': 0.0,
-#                                      'vmax': 20.0,
-#                                      'vmin std': 0.0,
-#                                      'vmax std': 2.0}
+                        'png plots': {'plot mesh': True,
+                                      'plot mean': True,
+                                      'plot std': True,
+                                      'vmin': 0.0,
+                                      'vmax': 20.0,
+                                      'vmin std': 0.0,
+                                      'vmax std': 2.0}
                         },
-#                  'Z': {'timefreq': 21600.,
-                  'Z': {'timefreq': 3600.,
+                  'Z': {'timefreq': 21600.,
                         'initial': True,
                         'final': True,
                         'pdf plots': {'vmin': 0.0,
@@ -105,57 +103,57 @@ def main():
                   }
 
     # Ensemble run with a list of perturbations
-#    if study.master:
-#        startti = time.time()
-#    study.ensemble_run({'results dir': 'res_study_ens',
-#                        'results prefix': 'member',
-#                        'first member': ens_first,
-#                        'slf freq': 0,  # Output only final state
-#                        'png plots': True},
-#                       ens_pert,
-#                       pert_mapper,
-#                       fields,
-#                       obs)
-#    if study.master:
-#        print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
-#
-#        study.fields.summary('Ensemble run', shapes=True, minmax=True)
-#        startti = time.time()
-#        study.fields.save(os.path.join('res_study_ens',
-#                                       'ens_fields_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
-#        print("Ensemble compressed save took {:.3f} sec.".format(time.time() - startti))
-#        startti = time.time()
-#        study.fields.save(os.path.join('res_study_ens',
-#                                       'ens_fields_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
-#        print("Ensemble plain pickle save took {:.3f} sec.".format(time.time() - startti))
-#        study.Hx.summary('Ensemble obs', shapes=True)
-#        study.Hx.save(os.path.join('res_study_ens',
-#                                   'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
-#        study.Hx.save(os.path.join('res_study_ens',
-#                                   'ens_obs_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
-#
-#    # Single run with a single perturbation (first of the list if ens_pert is a list)
-#    study.single_run({'results dir': 'res_study_sgl',
-#                      'slf as fields': True},
-#                     ens_pert,
-#                     pert_mapper,
-#                     fields,
-#                     obs)
-#
-#    if study.master:
-#        study.fields.summary('Single run', shapes=True, minmax=True)
-#        study.Hx.summary('Single run', shapes=True, minmax=True)
-#
-#    # Single unperturbed run
-    study.unperturbed_run({'results dir': 'res_study_unp',
-#                           'pdf plots': True,
-                           'slf freq': 3600})#,
-#                          fields,
-#                          obs)
+    if study.master:
+        startti = time.time()
+    study.ensemble_run({'results dir': 'res_study_ens',
+                        'results prefix': 'member',
+                        'first member': ens_first,
+                        'slf freq': 0,  # Output only final state
+                        'png plots': True},
+                       ens_pert,
+                       pert_mapper,
+                       fields,
+                       obs)
+    if study.master:
+        print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
 
-#    if study.master:
-#        study.fields.summary('Unperturbed run', shapes=True, minmax=True)
-#        study.Hx.summary('Unperturbed run', shapes=True, minmax=True)
+        study.fields.summary('Ensemble run', shapes=True, minmax=True)
+        startti = time.time()
+        study.fields.save(os.path.join('res_study_ens',
+                                       'ens_fields_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
+        print("Ensemble compressed save took {:.3f} sec.".format(time.time() - startti))
+        startti = time.time()
+        study.fields.save(os.path.join('res_study_ens',
+                                       'ens_fields_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
+        print("Ensemble plain pickle save took {:.3f} sec.".format(time.time() - startti))
+        study.Hx.summary('Ensemble obs', shapes=True)
+        study.Hx.save(os.path.join('res_study_ens',
+                                   'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
+        study.Hx.save(os.path.join('res_study_ens',
+                                   'ens_obs_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
+
+    # Single run with a single perturbation (first of the list if ens_pert is a list)
+    study.single_run({'results dir': 'res_study_sgl',
+                      'slf as fields': True},
+                     ens_pert,
+                     pert_mapper,
+                     fields,
+                     obs)
+
+    if study.master:
+        study.fields.summary('Single run', shapes=True, minmax=True)
+        study.Hx.summary('Single run', shapes=True, minmax=True)
+
+    # Single unperturbed run
+    study.unperturbed_run({'results dir': 'res_study_unp',
+                           'pdf plots': True,
+                           'slf freq': 3600})#,
+                          fields,
+                          obs)
+
+    if study.master:
+        study.fields.summary('Unperturbed run', shapes=True, minmax=True)
+        study.Hx.summary('Unperturbed run', shapes=True, minmax=True)
 
 
 ##############################################
