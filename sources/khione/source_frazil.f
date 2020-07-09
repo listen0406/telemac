@@ -152,7 +152,7 @@
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SUPER COOLING AND FRAZIL ICE EVOLUTION
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~           
 !
 ! ~~>       TURBULENT PARAMETERS
             CALL TURBULENT_PARAMETERS(I,VMAG,HPROP%R(I),

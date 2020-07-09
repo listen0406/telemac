@@ -433,8 +433,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                          :: K,J,NTILDE
-      DOUBLE PRECISION                 :: SUMSN,WTSQ,CF,WRK
+      INTEGER                          :: K,J
+      DOUBLE PRECISION                 :: SUMSN,WTSQ,CF,WRK,NTILDE
       DOUBLE PRECISION, PARAMETER      :: PI = 4.D0*ATAN(1.D0)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -453,15 +453,15 @@
       ELSE IF(ISNUC.EQ.1) THEN
 !
 !       COMPUTATION OF AVERAGE NUMBER OF ICE CRYSTALS
-        NTILDE = 0
+        NTILDE = 0.D0
         DO K=1,NC_FRA
           J = IND_FRA+K-1
           CF = TN%ADR(J)%P%R(I)
-          NTILDE = NTILDE + INT(CF/VK_FRZL(K))
+          NTILDE = NTILDE + CF/VK_FRZL(K)
         ENDDO
-        NTILDE = MIN(SNNMAX, NTILDE)
+        NTILDE = MIN(FLOAT(SNNMAX), NTILDE)
 !
-        IF(NTILDE.GT.1) THEN
+        IF(NTILDE.GT.1.D0) THEN
 !         LOOP ON ALL CLASSES EXCEPT 1
           SUMSN = 0.D0
           DO K=2,NC_FRA
@@ -477,6 +477,47 @@
             SRCSN(K) = MAX(-CF/DT, SRCSN(K))
 !           SUM FOR FIRST CLASS SOURCE
             SUMSN = SUMSN + SRCSN(K)
+          ENDDO
+!         NUCLEATION SOURCE TERM FOR FIRST CLASS
+          SRCSN(1) = -SUMSN
+        ELSE
+          DO K=1,NC_FRA
+            SRCSN(K) = 0.D0
+          ENDDO
+        ENDIF
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~
+!     WANG & DOERING 2005
+!     WARNING: NOT CONSERVATIVE
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(ISNUC.EQ.2) THEN
+!
+!       COMPUTATION OF AVERAGE NUMBER OF ICE CRYSTALS
+        NTILDE = 0.D0
+        DO K=1,NC_FRA
+          J = IND_FRA+K-1
+          CF = TN%ADR(J)%P%R(I)
+          NTILDE = NTILDE + CF/VK_FRZL(K)
+        ENDDO
+        NTILDE = MIN(FLOAT(SNNMAX), NTILDE)
+!
+        IF(NTILDE.GT.1.D0) THEN
+!         LOOP ON ALL CLASSES EXCEPT 1
+          SUMSN = 0.D0
+          DO K=2,NC_FRA
+            J = IND_FRA+K-1
+            CF = TN%ADR(J)%P%R(I)
+!           TURBULENT COMPONENT OF RELATIVE VELOCITY
+            WTSQ = (4.D0/15.D0)*(EPS/XNU)*RK_FRZL(K)**2
+!           RELATIVE VELOCITY
+            WRK = SQRT(WTSQ + VBK(K)**2)
+!           NUCLEATION SINK TERM
+            SRCSN(K) = -PI*NTILDE*WRK*CF*RK_FRZL(K)**2
+!           LIMITOR
+            SRCSN(K) = MAX(-CF/DT, SRCSN(K))
+!           SUM FOR FIRST CLASS SOURCE
+            SUMSN = SUMSN + SRCSN(K)
+            SRCSN(K) = SRCSN(K)*(RK_FRZL(1)/RK_FRZL(K))**3
           ENDDO
 !         NUCLEATION SOURCE TERM FOR FIRST CLASS
           SRCSN(1) = -SUMSN
