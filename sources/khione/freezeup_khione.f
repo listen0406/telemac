@@ -825,8 +825,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IF(IBUOY.EQ.1) THEN
-!       DALY (1984)
-        BUOYANCY_VELOCITY = 30.D0*RADIUS**1.2D0
+!       DALY (1984) INTERMEDIATE RANGE
+!       RMK: VALID FOR 0.03 < R < 0.14 CM
+        BUOYANCY_VELOCITY = 1.D-2*30.D0*(RADIUS*1.D2)**1.2D0
 
       ELSEIF(IBUOY.EQ.2) THEN
 !       MATOUSEK (1992)
@@ -835,6 +836,8 @@
 
       ELSEIF(IBUOY.EQ.3) THEN
 !       GOSIK & OSTERKAMP (1983)
+!       RMK1: STOKES REGIME (ONLY VALID FOR R < 0.03 CM)
+!       RMK2: DRAG COEFFICIENT CKD NEEDS TO BE ADJUSTED
         BUOYANCY_VELOCITY = SQRT(4.D0*(RO0-RHO_ICE)
      &                      *GRAV*RADIUS/(DE*RO0*CKD))
 !
