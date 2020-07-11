@@ -1,6 +1,10 @@
 Trunk
 ===========================
 
+TELEMAC-2D+TELEMAC-3D: new keyword to tell if bottom smoothings are to be done
+after or before user modifications of bottom:
+BOTTOM SMOOTHINGS AFTER USER MODIFICATIONS
+
 TELEMAC-3D: velocity components + tracers values at the free surface as
 variables for graphic printouts of the 2D RESULT FILE
 

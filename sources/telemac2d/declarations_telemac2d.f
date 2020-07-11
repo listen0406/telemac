@@ -1643,6 +1643,10 @@
 !
       LOGICAL FAIRACCU
 !
+!     IF YES, BOTTOM SMOOTHINGS ARE DONE AFTER MODIFICATIONS BY THE USER
+!
+      LOGICAL LISFON_AFTER
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
