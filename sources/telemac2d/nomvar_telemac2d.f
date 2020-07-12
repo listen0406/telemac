@@ -73,7 +73,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC,ITURB
+      USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC,ITURB,ADR_TRAC
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -350,9 +350,7 @@
 !     REFERENCE LEVEL FOR NESTOR
       MNEMO(35)   = 'ZRL     '
 !
-!     THE LAST RANK 35
-!
-      ILAST = 35
+      ILAST = ADR_TRAC
       INEXT = ILAST+1
 !
 !-----------------------------------------------------------------------

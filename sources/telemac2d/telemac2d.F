@@ -6,7 +6,7 @@
      & CONVERGENCE_LEVEL)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
@@ -494,7 +494,7 @@
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
 !         SEE NOMVAR_TELEMAC2D
-          ALIRE(35+ITRAC) = 1
+          ALIRE(ADR_TRAC+ITRAC) = 1
         ENDDO
       ENDIF
 !
@@ -509,7 +509,7 @@
       IF(NADVAR.GT.0) THEN
         DO IVAR=1,NADVAR
 !         SEE NOMVAR_TELEMAC2D
-          ALIRE(35+NTRAC+2*NPERIAF+IVAR) = 1
+          ALIRE(ADR_TRAC+NTRAC+2*NPERIAF+IVAR) = 1
         ENDDO
       ENDIF
 !

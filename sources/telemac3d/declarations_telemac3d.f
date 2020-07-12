@@ -1886,6 +1886,10 @@
 !
       LOGICAL CHARR_TEL, SUSP_TEL
 !
+!     IF YES, BOTTOM SMOOTHINGS ARE DONE AFTER MODIFICATIONS BY THE USER
+!
+      LOGICAL LISFON_AFTER
+!
 !-----------------------------------------------------------------------
 ! (6) REALS
 !-----------------------------------------------------------------------

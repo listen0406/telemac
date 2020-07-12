@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P1
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
@@ -741,6 +741,10 @@
 !     MAXIMUM NUMBER OF TRACERS
 !
       INTEGER MAXTRA
+!
+!     ADDRESS OF TRACERS IN VARSOR
+!
+      INTEGER, PARAMETER :: ADR_TRAC = 35
 !
 !     MAXIMUM NUMBER OF POINTS TO DEFINE SOURCES REGIONS
 !
@@ -1642,6 +1646,10 @@
 !     IF YES, COEFFICIENT OF WIND INFLUENCE VARIES WITH WIND SPEED
 !
       LOGICAL FAIRACCU
+!
+!     IF YES, BOTTOM SMOOTHINGS ARE DONE AFTER MODIFICATIONS BY THE USER
+!
+      LOGICAL LISFON_AFTER
 !
 !-----------------------------------------------------------------------
 !

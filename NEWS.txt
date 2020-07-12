@@ -1,6 +1,15 @@
 Trunk
 ===========================
 
+TELEMAC-2D: adding a variable ADR_TRAC (address of tracers) for TELEMAC-2D
+rather than using multiple hard-coded values
+
+TELEMAC-3D: fix keeping longitude/latitude coordinates writing with TELEMAC-3D
+
+TELEMAC-2D+TELEMAC-3D: new keyword to tell if bottom smoothings are to be done
+after or before user modifications of bottom:
+BOTTOM SMOOTHINGS AFTER USER MODIFICATIONS
+
 TELEMAC-3D: velocity components + tracers values at the free surface as
 variables for graphic printouts of the 2D RESULT FILE
 
@@ -16,6 +25,8 @@ TELEMAC-2D: fix restart mode with tracers (T1 was missing)
 
 TELEMAC-3D: fix the overwriting of TELEMAC-3D boundary conditions when coupling
 with TOMAWACT3D
+
+TELEMAC-3D: fix for RESTART FILE with NON-HYDROSTATIC VERSION = NO
 
 TELEMAC-2D: new default values for 3 keywords:
   - TREATMENT OF THE LINEAR SOLVER = 2 (i.e. wave equation, old = 1: coupled),
