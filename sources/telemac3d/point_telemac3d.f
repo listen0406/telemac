@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P0
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    ALLOCATES TELEMAC3D STRUCTURES.
@@ -1818,6 +1818,9 @@
         CALL BIEF_ALLVEC(1, FDK,     'FDK   ', IELM3, 1, 1,MESH3D)
         CALL BIEF_ALLVEC(1, FWX,     'FWX   ', IELMU, 1, 1,MESH2D)
         CALL BIEF_ALLVEC(1, FWY,     'FWY   ', IELMU, 1, 1,MESH2D)
+        CALL BIEF_ALLVEC(1, HBORCLI, 'HBORCL', IELM1, 1, 1,MESH2D)
+        CALL BIEF_ALLVEC(1, UBORCLI, 'UBORCL', IELM1, 1, 1,MESH2D)
+        CALL BIEF_ALLVEC(1, VBORCLI, 'VBORCL', IELM1, 1, 1,MESH2D)
       ELSE
         CALL BIEF_ALLVEC(1, WIP,     'WIP   ', 0, 1, 0,MESH2D)
         CALL BIEF_ALLVEC(1, WIPDX,   'WIPDX ', 0, 1, 0,MESH2D)
@@ -1843,6 +1846,9 @@
         CALL BIEF_ALLVEC(1, FDK,     'FDK   ', 0, 1, 0,MESH3D)
         CALL BIEF_ALLVEC(1, FWX,     'FWX   ', 0, 1, 0,MESH2D)
         CALL BIEF_ALLVEC(1, FWY,     'FWY   ', 0, 1, 0,MESH2D)
+        CALL BIEF_ALLVEC(1, HBORCLI, 'HBORCL', 0, 1, 0,MESH2D)
+        CALL BIEF_ALLVEC(1, UBORCLI, 'UBORCL', 0, 1, 0,MESH2D)
+        CALL BIEF_ALLVEC(1, VBORCLI, 'VBORCL', 0, 1, 0,MESH2D)
       ENDIF
 !-----------------------------------------------------------------------
 !

@@ -82,6 +82,20 @@
      &  KENT,KENTU,KSORT,KADH,KLOG,KINC,NUMLIQ%I,MESH2D)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LECLIM'
 !
+!-----------------------------------------------------------------------
+!  
+! STORE HBOR, UBOR2D, VBOR2D IN CASE OF COUPLING WITH TOMAWACT3D
+!
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        DO K=1,NPTFR2
+          HBORCLI%R(K) = HBOR%R(K)
+          UBORCLI%R(K) = UBOR2D%R(K)
+          VBORCLI%R(K) = VBOR2D%R(K)
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 ! MESH ORGANISATION - 2D LEVEL
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE INBIEF POUR MESH2D'
@@ -1197,6 +1211,22 @@
 #endif
 !
 !=======================================================================
+!     COUPLING WITH TOMAWAC
+!=======================================================================
+!
+      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+!
+        WRITE (LU,*) 'TELEMAC-3D: INTERNAL COUPLING WITH TOMAWAC'
+        CALL CONFIG_CODE(3)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
+        CALL T3D_WAC_CPL_UPDATE(0)
+        CALL WAC(PART=0)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
+!
+!=======================================================================
 !     COUPLING WITH GAIA OR SISYPHE
 !=======================================================================
 !
@@ -1260,22 +1290,6 @@
 !
         CALL CPSTVC(UN,U)
         CALL CPSTVC(VN,V)
-!
-      ENDIF
-!
-!=======================================================================
-!     COUPLING WITH TOMAWAC
-!=======================================================================
-!
-      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
-!
-        WRITE (LU,*) 'TELEMAC-3D: INTERNAL COUPLING WITH TOMAWAC'
-        CALL CONFIG_CODE(3)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
-        CALL T3D_WAC_CPL_UPDATE(0)
-        CALL WAC(PART=0)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
-        CALL CONFIG_CODE(1)
 !
       ENDIF
 !
