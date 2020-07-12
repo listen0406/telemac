@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+TELEMAC-3D: fix keeping longitude/latitude coordinates writing with TELEMAC-3D
+
 TELEMAC-2D+TELEMAC-3D: new keyword to tell if bottom smoothings are to be done
 after or before user modifications of bottom:
 BOTTOM SMOOTHINGS AFTER USER MODIFICATIONS
