@@ -1,5 +1,7 @@
-Release V8P1R1 (26/03/2020)
+Release V8P1R2 (XX/XX/2020)
 ===========================
+
+TELEMAC-2D: fix restart mode with tracers (T1 was missing)
 
 TELEMAC-3D: fix the overwriting of TELEMAC-3D boundary conditions when coupling
 with TOMAWACT3D
@@ -11,6 +13,9 @@ in case of triple coupling TELEMAC-3D+TOMAWAC+GAIA
 
 TELEMAC-3D: fix of wrong argument when calling CVDF3D with Spalart-Allmaras or
 DES turbulence models, now connected to a k-epsilon model parameter
+
+Release V8P1R1 (26/03/2020)
+===========================
 
 Documentation: fix inconsistencies in user guides for TELEMAC-2D and TELEMAC-3D
 
