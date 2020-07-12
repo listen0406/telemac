@@ -4,6 +4,8 @@ Release V8P1R1 (26/03/2020)
 TELEMAC-3D: fix the overwriting of TELEMAC-3D boundary conditions when coupling
 with TOMAWACT3D
 
+TELEMAC-3D: fix for RESTART FILE with NON-HYDROSTATIC VERSION = NO
+
 TELEMAC-3D: fix the bad initialisation of wave variables transmitted to GAIA
 in case of triple coupling TELEMAC-3D+TOMAWAC+GAIA
 

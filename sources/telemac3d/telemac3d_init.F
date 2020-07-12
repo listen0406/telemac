@@ -899,6 +899,18 @@
 !     INITIAL CONDITIONS OF 3D OUTPUT FOR RESTART (NOT USED BY NOW MANDATORY)
 !
       IF(RESTART_MODE.AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
+        CALL OS('X=0     ',X=UCONV)
+        CALL OS('X=0     ',X=VCONV)
+        CALL OS('X=0     ',X=DM1)
+        CALL OS('X=0     ',X=DHHN)
+        CALL OS('X=0     ',X=UCONVC)
+        CALL OS('X=0     ',X=VCONVC)
+        CALL OS('X=0     ',X=UD)
+        CALL OS('X=0     ',X=VD)
+        IF(NONHYD) THEN
+          CALL OS('X=0     ',X=WCONV)
+          CALL OS('X=0     ',X=WD)
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP RESTART MODE'
         CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
      &                   T3D_FILES(T3DRST)%LU,AT,LT,
