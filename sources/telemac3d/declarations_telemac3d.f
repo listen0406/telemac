@@ -1,10 +1,10 @@
-!                    *****************************
-                     MODULE DECLARATIONS_TELEMAC3D
-!                    *****************************
+!                   *****************************
+                    MODULE DECLARATIONS_TELEMAC3D
+!                   *****************************
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P0
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -94,6 +94,10 @@
 !     PRESCRIBED VELOCITY COMPONENTS ON THE LATERAL BOUNDARY
 !
       TYPE(BIEF_OBJ), TARGET :: UBORL,VBORL,WBORL
+!
+!     SAVED PRESCRIBED VELOCITY COMPONENTS ON THE LATERAL BOUNDARY FROM BC FILE
+!
+      TYPE(BIEF_OBJ), TARGET :: UBORCLI,VBORCLI
 !
 !     PRESCRIBED VELOCITY COMPONENTS AT THE FREE SURFACE
 !
@@ -471,6 +475,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: HBOR
 !
+!     SAVED PRESCRIBED DEPTH ON LATERAL BOUNDARIES FROM BC FILE
+!
+      TYPE(BIEF_OBJ), TARGET :: HBORCLI
+!
 !     RAIN IN M/S MULTIPLIED BY VOLU2D, AND VERSION ASSEMBLED IN PARALLEL
 !
       TYPE(BIEF_OBJ), TARGET :: PLUIE,PARAPLUIE
@@ -651,7 +659,7 @@
 !     HINDERED SETTLING METHOD
       INTEGER S3D_HIND_TYPE
 !
-!     SEDIMENT CLASSES TO CONSIDER FOR SUSPENSION 
+!     SEDIMENT CLASSES TO CONSIDER FOR SUSPENSION
       INTEGER ISUSP
 !
       DOUBLE PRECISION S3D_CGEL, S3D_CINI
@@ -1039,6 +1047,14 @@
 !     IT IS COMPUTED IN POINT_TELEMAC3D, BUT IS USED BEFORE
 !
       INTEGER, PARAMETER :: ADR_TRAC = 32
+!
+!     ADDRESS OF TRACERS IN VARSO2D
+!
+      INTEGER, PARAMETER :: ADR_TRAC_2D = 43
+!
+!     ADDRESS OF LAST 2D WORK ARRAY BEFORE TRACERS
+!
+      INTEGER, PARAMETER :: ADR_TRAV2 = 17
 !
 !     NUMBER OF TIME STEPS
 !
@@ -1870,6 +1886,10 @@
 !
       LOGICAL CHARR_TEL, SUSP_TEL
 !
+!     IF YES, BOTTOM SMOOTHINGS ARE DONE AFTER MODIFICATIONS BY THE USER
+!
+      LOGICAL LISFON_AFTER
+!
 !-----------------------------------------------------------------------
 ! (6) REALS
 !-----------------------------------------------------------------------
@@ -2181,6 +2201,22 @@
 !
       DOUBLE PRECISION, PARAMETER :: EPS_AED2 = 1.D-9
 !
+!     MINIMUM VOLUME OF 3D ELEMENTS
+!
+      DOUBLE PRECISION MINIMUM_VOLUME
+!
+!     MINIMUM DISTANCE BETWEEN PLANES CLOSE TO THE BOTTOM
+!
+      DOUBLE PRECISION DISMIN_BOT
+!
+!     MINIMUM DISTANCE BETWEEN PLANES CLOSE TO THE FREE SURFACE
+!
+      DOUBLE PRECISION DISMIN_SUR
+!
+!     THRESHOLD HEIGHT BEFORE CRUSHED ELEMENTS
+!
+      DOUBLE PRECISION MIN_DZ
+!
 !-----------------------------------------------------------------------
 ! (7) STRINGS
 !-----------------------------------------------------------------------
@@ -2215,7 +2251,7 @@
 !
 !
 !
-      CHARACTER(LEN=3)  BINRES
+!     CHARACTER(LEN=3)  BINRES
 !
 !
 !
@@ -2223,7 +2259,7 @@
 !
 !
 !
-      CHARACTER(LEN=3)  BINHYD
+!     CHARACTER(LEN=3)  BINHYD
 !
 !     CHOICE OF EQUATIONS TO SOLVE
 !

@@ -1,6 +1,6 @@
-!                    ***********
-                     MODULE BIEF
-!                    ***********
+!                   ***********
+                    MODULE BIEF
+!                   ***********
 !
 !
 !***********************************************************************
@@ -1021,10 +1021,10 @@
 !
         SUBROUTINE DCPLDU(B,A,MESH,COPY,LV)
           USE BIEF_DEF
-           IMPLICIT NONE
+          IMPLICIT NONE
           TYPE(BIEF_OBJ) , INTENT(INOUT) :: B
-           TYPE(BIEF_OBJ) , INTENT(IN)    :: A
-           TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+          TYPE(BIEF_OBJ) , INTENT(IN)    :: A
+          TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
           LOGICAL        , INTENT(IN)    :: COPY
           INTEGER        , INTENT(IN)    :: LV
         END SUBROUTINE
@@ -1075,7 +1075,7 @@
      & NFLOT,NFLOT_MAX,MESH,
      & ISUB,DX,DY,DZ,ELTBUF,SHPBUF,SHZBUF,SIZEBUF,STOCHA,VISC,
      & NPLAN,ZSTAR,TRANSF,
-     & AALGAE,DALGAE,RALGAE,EALGAE,TALGAE,MALGAE,YALGAE,
+     & AALGAE,DALGAE,RALGAE,EALGAE,TALGAE,YALGAE,
      & REL_ALGAE,TW1_ALGAE,TW2_ALGAE,A_ALGAE,
      & ORBVEL,AK,EP,H)
       USE BIEF_DEF
@@ -1113,7 +1113,7 @@
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: H(NPOIN)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: DALGAE(*),RALGAE(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: EALGAE(*)
-      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: TALGAE(*),MALGAE(*)
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: TALGAE(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: TW1_ALGAE(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: TW2_ALGAE(*)
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: A_ALGAE(*)

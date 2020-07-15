@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE TELEMAC2D_INIT
-!                    **************************
+!                   **************************
+                    SUBROUTINE TELEMAC2D_INIT
+!                   **************************
 !
      &(CODE)
 !
@@ -24,13 +24,13 @@
       USE INTERFACE_TOMAWAC, ONLY: WAC
 !     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
       USE M_COUPLING_ESTEL3D, ONLY : INFILTRATION_INIT, DEPTH_FILL
-      USE DROGUES, ONLY : NDRG_CLSS
+      USE INITIAL_DROGUES, ONLY : NDRG_CLSS
 
 !     ALGAE MODEL
-      USE ALGAE_TRANSP, ONLY: INIT_BASSET
+      USE ALGAE_TRANSP
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -106,9 +106,9 @@
         DO ITRAC=2,NTRAC
           DO I=1,NPTFR
             LITBOR%ADR(ITRAC)%P%I(I)=LITBOR%ADR(1)%P%I(I)
-              TBOR%ADR(ITRAC)%P%R(I)=  TBOR%ADR(1)%P%R(I)
-             ATBOR%ADR(ITRAC)%P%R(I)= ATBOR%ADR(1)%P%R(I)
-             BTBOR%ADR(ITRAC)%P%R(I)= BTBOR%ADR(1)%P%R(I)
+            TBOR%ADR(ITRAC)%P%R(I)=  TBOR%ADR(1)%P%R(I)
+            ATBOR%ADR(ITRAC)%P%R(I)= ATBOR%ADR(1)%P%R(I)
+            BTBOR%ADR(ITRAC)%P%R(I)= BTBOR%ADR(1)%P%R(I)
           ENDDO
         ENDDO
       ENDIF
@@ -321,7 +321,7 @@
         DO I=1,NPTFR
           NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
         ENDDO
-        NFRLIQ=P_IMAX(NFRLIQ)
+        NFRLIQ=P_MAX(NFRLIQ)
         WRITE(LU,*) ' '
         WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
         IF(NFRLIQ.GT.MAXFRO) THEN
@@ -531,7 +531,7 @@
 !       RESCUE MISSING VARIABLES
 !
         CALL RESCUE(U%R,V%R,H%R,FV%R,ZF%R,T,TRAC0,NTRAC,
-     &              ITURB,NPOIN,AKEP,TROUVE)
+     &              ITURB,NPOIN,AKEP,TROUVE,ADR_TRAC)
 !
 !       DIFFERENTIATED VARIABLES
 !
@@ -580,13 +580,13 @@
 !
         TMAX =DUREE+AT0
         DTINI=DT
+        EPS_FV=1.D-6
 !
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
       LT=0
-      LT2=0
 !
 !=======================================================================
 ! EXTENDS THE VARIABLES WHICH ARE NOT LINEAR P1
@@ -664,16 +664,6 @@
      &              LONGBUS%R,CIRC%I,DELBUS%R,AABUS%I)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM LECBUS'
       ENDIF
-!
-!     ADAPT FRICTION LAWS FOR FINITE VOLUMES
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING COEFRO'
-      IF(EQUA(14:15).EQ.'VF') THEN
-!       SAVE INITIAL FRICTION COEFF SINCE THEY COULD CHANGE DURING TIME LOOP
-        CALL OS('X=Y     ',X=CHESTR0    ,Y=CHESTR)
-        CALL COEFRO(CF,H,U,V,KARMAN,KFROT,
-     &              CHESTR,GRAV,MESH,T1,.TRUE.)
-      ENDIF
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM COEFRO'
 !
 !-----------------------------------------------------------------------
 !
@@ -806,8 +796,7 @@
 !
       ELSEIF(ITURB.EQ.5) THEN
 !
-        CALL MIXLENGTH(VISC,CF,U,V,H,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU,
-     &                 UNSV2D,IELMU,NPTFR)
+        CALL MIXLENGTH(VISC,MESH,T1,T2,T3,T4)
 !
       ELSEIF(ITURB.EQ.6) THEN
 !
@@ -839,8 +828,8 @@
             IF(II.NE.0)THEN
               XSCE(I)=X(II)
               YSCE(I)=Y(II)
-             ENDIF
-           ENDDO
+            ENDIF
+          ENDDO
         ELSEIF(T2D_FILES(T2DSDN)%NAME(1:1).NE.' ') THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING READ_SOURCE_DATA'
           CALL READ_SOURCE_DATA(T2D_FILES(T2DSDN)%LU,NREG)
@@ -874,7 +863,7 @@
                 STOP
               ENDIF
             ELSE
-              SUM_TNP=P_ISUM(TNP(IREG))
+              SUM_TNP=P_SUM(TNP(IREG))
               IF(SUM_TNP.EQ.0) THEN
                 WRITE(LU,28)IREG
                 CALL PLANTE(1)
@@ -902,6 +891,24 @@
 28    FORMAT(/,5X,'THE REGION ',1I5,'IS OUTSIDE THE DOMAIN     ',
      &       /,5X,'OR IT DOES NOT CONTAIN ANY NODE OF THE MESH ')
 !
+!-----------------------------------------------------------------------
+!  INITIALISING THE ALGAE VARIABLES
+!
+      IF(ALGAE) THEN
+!       ALLOCATE THE ALGAE VARIABLES IF NEEDED
+        CALL ALLOC_ALGAE(NFLOT_MAX,MESH,DT)
+        CALL OS('X=Y     ',X=U_X_AV_0,Y=U_X_AV)
+        CALL OS('X=Y     ',X=U_Y_AV_0,Y=U_Y_AV)
+        CALL OS('X=Y     ',X=U_Z_AV_0,Y=U_Z_AV)
+        CALL OS('X=Y     ',X=K_AV_0  ,Y=K_AV)
+        CALL OS('X=Y     ',X=EPS_AV_0,Y=EPS_AV)
+        CALL OS('X=Y     ',X=U_X_0   ,Y=U_X)
+        CALL OS('X=Y     ',X=U_Y_0   ,Y=U_Y)
+        CALL OS('X=Y     ',X=U_Z_0   ,Y=U_Z)
+        CALL OS('X=Y     ',X=V_X_0   ,Y=V_X)
+        CALL OS('X=Y     ',X=V_Y_0   ,Y=V_Y)
+        CALL OS('X=Y     ',X=V_Z_0   ,Y=V_Z)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -909,13 +916,6 @@
 !
       FOUND = .FALSE.
       IF( NDRG_CLSS.GT.0 ) THEN
-!
-        IF(ALGAE) THEN                    ! ALGAE TRANSPORT MODEL ACTIVE
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING INIT_BASSET'
-!         VARIABLES USED TO CALCULATE THE BASSET HISTORY FORCE
-          CALL INIT_BASSET(NFLOT_MAX,IELMH,DT)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM INIT_BASSET'
-        ENDIF
 !
 !       PREVIOUS DROGUES FILE
         IF( T2D_FILES(T2DPLO)%NAME(1:1).NE.' ' ) THEN
@@ -1212,12 +1212,12 @@
 !
         IF(INCLUS(COUPLING,'SISYPHE')) THEN
           WRITE (LU,*) 'ERROR:---------------------------------------'
-          WRITE (LU,*) 'ERROR:   Must not coulpe both: '
-          WRITE (LU,*) 'ERROR:               Telemc2D with Sisyphe'
-          WRITE (LU,*) 'ERROR:       and     Telemc2D with Nestor  !'
+          WRITE (LU,*) 'ERROR:   Must not couple both: '
+          WRITE (LU,*) 'ERROR:               Telemac2D with Sisyphe'
+          WRITE (LU,*) 'ERROR:       and     Telemac2D with Nestor  !'
           WRITE (LU,*) 'ERROR:    '
           WRITE (LU,*) 'ERROR:   In case you need Sisyphe and Nestor'
-          WRITE (LU,*) 'ERROR:   couple Netor with Sisyphe !'
+          WRITE (LU,*) 'ERROR:   couple Nestor with Sisyphe !'
           WRITE (LU,*) 'ERROR:---------------------------------------'
           CALL PLANTE(1)
           STOP

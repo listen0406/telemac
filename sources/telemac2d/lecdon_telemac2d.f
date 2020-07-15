@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE LECDON_TELEMAC2D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE LECDON_TELEMAC2D
+!                   ***************************
 !
      &(MOTCAR,FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE,
@@ -140,7 +140,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_WAQTEL, ONLY : WAQPROCESS
-      USE DROGUES, ONLY: NDRG_CLSS,DRG_DENSITY
+      USE INITIAL_DROGUES, ONLY: NDRG_CLSS,DRG_DENSITY
       USE ALGAE_TRANSP, ONLY:  NALG_CLSS
 !
       USE INTERFACE_TELEMAC2D, EX_LECDON_TELEMAC2D => LECDON_TELEMAC2D
@@ -164,7 +164,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,K,ERR,ITRAC
-      INTEGER NREJEX,NREJEY,NCOSUP,NREJEV,NCRITE
+      INTEGER NREJEX,NREJEY,NREJEV,NCRITE
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
       CHARACTER(LEN=PATH_LEN) NOM_CAS,NOM_DIC
@@ -213,10 +213,10 @@
       DISCRE(4) = 11
       DISCRE(5) = 11
 !
-      COSUPG(1) = 1.D0
-      COSUPG(2) = 1.D0
-      COSUPG(3) = 1.D0
-      COSUPG(4) = 1.D0
+!     COSUPG(1) = 1.D0
+!     COSUPG(2) = 1.D0
+!     COSUPG(3) = 1.D0
+!     COSUPG(4) = 1.D0
 !
       OPTSUP(1) = 2
       OPTSUP(2) = 2
@@ -511,7 +511,7 @@
       ITURB            = MOTINT( ADRESS(1, 7) )
       KFROT            = MOTINT( ADRESS(1, 8) )
       SLVPRO%NITMAX    = MOTINT( ADRESS(1,10) )
-      OPTPRO           = MOTINT( ADRESS(1,12) )
+!     OPTPRO           = MOTINT( ADRESS(1,12) )
       SLVK%NITMAX      = MOTINT( ADRESS(1,13) )
       SLVEP%NITMAX     = SLVK%NITMAX
       SLVNU%NITMAX     = SLVK%NITMAX
@@ -622,6 +622,13 @@
       PERCOU = MOTINT( ADRESS(1,61) )
 !     FINITE VOLUME SCHEME
       OPTVF  = MOTINT( ADRESS(1,62) )
+      SORDER = MOTINT( ADRESS(1,114) )
+      TORDER = MOTINT( ADRESS(1,115) )
+      ILIMHZ = MOTINT( ADRESS(1,116) )
+      ILIMUV = MOTINT( ADRESS(1,117) )
+      ILIMT  = MOTINT( ADRESS(1,118) )
+      BNDCIN = MOTINT( ADRESS(1,119) )
+!
 !     MAX NUMBER OF ZONES TO DEFINE FRICTION COEFF.
       NZONMX = MOTINT( ADRESS(1,63) )
 !     COORDINATES OF THE ORIGIN
@@ -907,7 +914,7 @@
       AGGLOC    = MOTREA( ADRESS(2,20) )
       AGGLOU    = MOTREA( ADRESS(2,21) )
       HMIN      = MOTREA( ADRESS(2,22) )
-      REDUC     = MOTREA( ADRESS(2,23) )
+!     REDUC     = MOTREA( ADRESS(2,23) )
       SLVK%EPS  = MOTREA( ADRESS(2,24) )
       SLVEP%EPS = MOTREA( ADRESS(2,25) )
       HAULIN    = MOTREA( ADRESS(2,26) )
@@ -917,6 +924,10 @@
       COTINI    = MOTREA( ADRESS(2,33) )
       HAUTIN    = MOTREA( ADRESS(2,34) )
       SLVNU%EPS = MOTREA( ADRESS(2,77) )
+!
+!  SECURITY COEFFICIENT FOR MEMORY ALLOCATION FOR SCARACT
+!
+      SECU = REAL(MOTREA( ADRESS(2,79) ))
 !
 !  ARRAYS OF REALS
 !
@@ -1084,12 +1095,16 @@
         STOP
       ENDIF
 !
-      NCOSUP = DIMEN(2,40)
-      IF(NCOSUP.NE.0) THEN
-        DO K=1,NCOSUP
-          COSUPG(K) = MOTREA( ADRESS(2,40) + K-1 )
-        ENDDO
-      ENDIF
+!     NCOSUP = DIMEN(2,40)
+!     IF(NCOSUP.NE.0) THEN
+!       DO K=1,NCOSUP
+!         COSUPG(K) = MOTREA( ADRESS(2,40) + K-1 )
+!       ENDDO
+!     ENDIF
+!
+      CALMIXLENGTH(1) = MOTREA( ADRESS(2,40)     )
+      CALMIXLENGTH(2) = MOTREA( ADRESS(2,40) + 1 )
+!
       NCRITE = DIMEN(2,41)
       IF(NCRITE.NE.0) THEN
         DO K=1,NCRITE
@@ -1150,8 +1165,6 @@
         TOLEST(K) = MOTREA( ADRESS(2,52) + K-1 )
       ENDDO
       NDEF     = MOTREA( ADRESS(2,53) )
-      DP       = MOTREA( ADRESS(2,54) )
-      SP       = MOTREA( ADRESS(2,55) )
       HWIND    = MOTREA( ADRESS(2,56) )
       HNEG     = MOTREA( ADRESS(2,57) )
       TETAZCOMP= MOTREA( ADRESS(2,58) )
@@ -1202,8 +1215,7 @@
 !     &      DIMEN(2,68).GT.NALG_CLSS .OR.
 !     &      DIMEN(2,69).GT.NALG_CLSS !.OR.
 !     &      DIMEN(2,70).GT.NALG_CLSS .OR.
-!     &      DIMEN(2,78).GT.NALG_CLSS .OR.
-!     &      DIMEN(2,79).GT.NALG_CLSS
+!     &      DIMEN(2,78).GT.NALG_CLSS
 !     &    ) THEN
 !          WRITE(LU,*) 'THE NUMBER OF ALGAE PROPERTIES SHOULD BE THE'
 !          WRITE(LU,*) ' SAME AS THE NUMBER OF DEFINED ALGAE CLASSES'
@@ -1215,7 +1227,6 @@
           ALLOCATE(RALGAE(NALG_CLSS))
           ALLOCATE(EALGAE(NALG_CLSS))
           ALLOCATE(TALGAE(NALG_CLSS))
-          ALLOCATE(MALGAE(NALG_CLSS))
           ALLOCATE(REL_ALGAE(NALG_CLSS))
           ALLOCATE(TW1_ALGAE(NALG_CLSS))
           ALLOCATE(TW2_ALGAE(NALG_CLSS))
@@ -1231,8 +1242,6 @@
             EALGAE(I) = MOTREA( ADRESS(2,70)+I-1 )
 !           DURATION BEFORE RELEASE
             TALGAE(I) = MOTREA( ADRESS(2,78)+I-1 )
-!           MASS OF ALGAE PER UNIT AREA
-            MALGAE(I) = MOTREA( ADRESS(2,79)+I-1 )
 !           ALGAE RELEASE TYPE
             REL_ALGAE(I) = MOTINT( ADRESS(1,113)+I-1 )
             IF (REL_ALGAE(I).EQ.2) ALG_DISLODGE = .TRUE.
@@ -1335,7 +1344,7 @@
       VERTIC    = MOTLOG( ADRESS(3,34) )
       DEFZON    = MOTLOG( ADRESS(3,36) )
       FRICTB    = MOTLOG( ADRESS(3,37) )
-      LINDNER   = MOTLOG( ADRESS(3,38) )
+      VEGETATION = MOTLOG( ADRESS(3,38) )
       CUMFLO    = MOTLOG( ADRESS(3,39) )
       COMFLU    = MOTLOG( ADRESS(3,40) )
 !     SALINITY AND TEMPERATURE OUTPUT FOR DELWAQ
@@ -1376,6 +1385,8 @@
       IF(NCSIZE.LE.1) PARTEL_CONCAT=.FALSE.
 !     COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED
       FAIRACCU = MOTLOG(ADRESS(3,59))
+!     BOTTOM SMOOTHINGS AFTER USER MODIFICATIONS
+      LISFON_AFTER = MOTLOG(ADRESS(3,60))
 !
       IF(.NOT.DEFZON) NZONE=0
 !
@@ -2035,11 +2046,11 @@
         IF((MOD(SLVPRO%PRECON, 7).EQ.0).OR.
      &     (MOD(SLVPRO%PRECON,11).EQ.0).OR.
      &     (MOD(SLVPRO%PRECON,13).EQ.0)     ) THEN
-           WRITE(LU,5003)
-5003       FORMAT(1X,'WITH A DIFFERENT DISCRETIZATION OF H AND U',/,1X,
-     &               'NO CROUT-TYPE PRECONDITIONNING',///)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,5003)
+5003      FORMAT(1X,'WITH A DIFFERENT DISCRETIZATION OF H AND U',/,1X,
+     &              'NO CROUT-TYPE PRECONDITIONNING',///)
+          CALL PLANTE(1)
+          STOP
         ENDIF
       ENDIF
 !

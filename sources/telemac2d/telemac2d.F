@@ -1,12 +1,12 @@
-!                    ********************
-                     SUBROUTINE TELEMAC2D
-!                    ********************
+!                   ********************
+                    SUBROUTINE TELEMAC2D
+!                   ********************
 !
      &(PASS,ATDEP,NITER,CODE,DTDEP,NEWTIME,DOPRINT,NITERORI,
      & CONVERGENCE_LEVEL)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
@@ -357,7 +357,7 @@
       USE ALGAE_TRANSP
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_IMIN,P_DMIN
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
 !
       IMPLICIT NONE
 !
@@ -405,7 +405,7 @@
 !
 ! ADDED FOR KINETIC SCHEMES
 !
-      DOUBLE PRECISION FLUSORTN,FLUENTN,DTT,SVOID(1)
+      DOUBLE PRECISION SVOID(1)
 !
 !-----------------------------------------------------------------------
 !
@@ -494,7 +494,7 @@
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
 !         SEE NOMVAR_TELEMAC2D
-          ALIRE(35+ITRAC) = 1
+          ALIRE(ADR_TRAC+ITRAC) = 1
         ENDDO
       ENDIF
 !
@@ -509,7 +509,7 @@
       IF(NADVAR.GT.0) THEN
         DO IVAR=1,NADVAR
 !         SEE NOMVAR_TELEMAC2D
-          ALIRE(35+NTRAC+2*NPERIAF+IVAR) = 1
+          ALIRE(ADR_TRAC+NTRAC+2*NPERIAF+IVAR) = 1
         ENDDO
       ENDIF
 !
@@ -580,7 +580,7 @@
         DT=MIN(DT,DTCAS)
 !       for final time step
         IF(DUREE+AT0.GT.AT)DT= MIN(DT,DUREE+AT0-AT)
-        IF(NCSIZE.GT.1) DT=P_DMIN(DT)
+        IF(NCSIZE.GT.1) DT=P_MIN(DT)
         IF(ENTET) THEN
           WRITE(LU,79) CFLMAX,DT
 79        FORMAT(1X,'    MAXIMUM COURANT NUMBER: ',G16.7,/,1X,
@@ -861,8 +861,7 @@
 !
       ELSEIF(ITURB.EQ.5) THEN
 !
-        CALL MIXLENGTH(VISC,CF,U,V,H,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU,
-     &                 UNSV2D,IELMU,NPTFR)
+        CALL MIXLENGTH(VISC,MESH,T1,T2,T3,T4)
 !
       ELSEIF(ITURB.EQ.6) THEN
 !
@@ -1228,54 +1227,90 @@
      &  VARSOR,
      &  ALIRE,TROUVE,MAXVAR,TEXTE,
      &  CHESTR,KARMAN,NDEF,LISRUG,
-     &  DP,SP,CHBORD,CFBOR,HFROT,UNSV2D)
+     &  CHBORD,CFBOR,HFROT,UNSV2D)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROPAG_ADJ'
 !
       ENDIF
 !
       ELSEIF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
 !
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+!
+        CALL CONFIG_CODE(6)
+!
+        SUSP1=GAI_CPL%SUSP
+!
+!=======================================================================
+!       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
+        CALL PRERES_TELEMAC2D()
+!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
+        IF(LEO)COMPLEO=COMPLEO-1
+!
+!       MANAGE COUPLING PERIOD CALLS
+!
+        YAGAI = .TRUE.
+!
+        IF(SUSP1) THEN
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
+!
+          CALL GAIA_STEP(
+     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
+     &         CF,CF,CF,CHESTR,CODE1,
+     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         ROEAU,GRAV,
+     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
+!
+        ELSEIF(GAI_CPL%CHARR.AND.YAGAI) THEN
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
+          CALL GAIA_STEP(
+     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
+     &         CF,CF,CF,CHESTR,CODE1,
+     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         ROEAU,GRAV,
+     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, BEDLOAD'
+        ENDIF
+!
+!
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
+!
 !       VOLFIN MAY CHANGE DT
 !
 !       CM1%D%R : HT
 !
-!
-!     ADAPT FRICTION LAWS FOR FINITE VOLUMES
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING COEFRO'
-      IF(EQUA(14:15).EQ.'VF') CALL COEFRO(CF,H,U,V,KARMAN,KFROT,
-     &                             CHESTR,GRAV,MESH,T1,.TRUE.)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM COEFRO'
-!
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN'
-        CALL VOLFIN(W1%R,AT,DT,LT,NELEM,NPTFR,MESH%NSEG,
-     &       TB,ZF%R,CHESTR%R,NPOIN,HN%R,H%R,U%R,V%R,QU%R,QV%R,
-     &       GRAV,ENTET,MESH,LIMPRO%I,
-     &       MESH%NBOR%I,KDIR,KNEU,KDDL,HBOR%R,UBOR%R,VBOR%R,
-     &       MASSES,FLUENT,FLUSOR,CFLWTD,DTVARI,KFROT,
-     &       NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,YASMH,SMH%R,
-     &       NTRAC,T%ADR(1)%P%DIM1,T,HT,TN,
-     &       TBOR,MASSOU,FLUTENT,FLUTSOR,MESH%DTHAUT%R,
-     &       MESH%DPX%R,MESH%DPY%R,CM1%X%R,CM2%X%R,
-     &       MESH%CMI%R,MESH%JMI%I,TE1%R,TE2%R,
-     &       DIFVIT,ITURB,PROPNU,DIFT,DIFNU,
-     &       BM1%X%R,BM2%X%R,OPTVF,
-     &       HSTOK%R,HCSTOK%R,LOGFR%I,DSZ%R,FLUXT,FLUHBOR,
-     &       FLBOR,DTN,FLUSORTN,FLUENTN,
-     &       LT2,FLUXTEMP,FLUHBTEMP,HC%R,SMTR,MESH%AIRST%R,
-     &       TMAX,DTT,GAMMA,FLUX_OLD,MXPTVS,NEISEG%I,V2DPAR,
-     &       UDEL,VDEL,HROPT,RAIN,PLUIE,MASS_RAIN,BILMAS,
-     &       FU,FV,YASMO,CORIOL,FCOR,SPHERI,MESH%SINLAT,LEO,
-     &       NREG,TNP,PT_IN_POLY)
+        CALL VOLFIN(W1%R,DTN,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,
+     &              FLUSOR,FLUENT,SMH%R,MASSES,T,HT,TN,MASSOU,FLUTENT,
+     &              FLUTSOR,CM1%X%R,CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,
+     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,FLUHBTEMP,SMTR,
+     &              TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
+     &              TB%ADR(6)%P%R,TB%ADR(7)%P%R,TB%ADR(8)%P%R,
+     &              TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,MESH,
+     &              MASS_RAIN,LEO,YASMO,DT,YASMH,CORR_I,CORR_J,CORR_ZL,
+     &              CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
+     &              CORR_VR)
+
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN'
+!
+!       COMPATIBLE VELOCITY FIELD IN CONTINUITY EQUATION
+!       USED BY SISYPHE AND DELWAQ
+        CALL OV ('X=Y     ', X=UDEL%R, Y=U%R, DIM1=NPOIN)
+        CALL OV ('X=Y     ', X=VDEL%R, Y=V%R, DIM1=NPOIN)
 !
         AT = AT + DT
         IF (LT.GE.NIT.OR.AT.GT.TMAX.OR.
      &      ((TMAX-AT)/TMAX).LT.1E-15) THEN !LAST TIME STEP
-           ! Set lt as the last timestep
-           NIT = LT
-           ENTET = .TRUE.
-           CALL ENTETE(1,AT,LT)
-           TOTAL_ITER=LT
+          ! Set lt as the last timestep
+          NIT = LT
+          ENTET = .TRUE.
+          CALL ENTETE(1,AT,LT)
+          TOTAL_ITER=LT
         ENDIF
 !
       ELSE
@@ -1353,7 +1388,8 @@
 !     COUPLING WITH GAIA
 !=======================================================================
 !
-      IF(INCLUS(COUPLING,'GAIA')) THEN
+      IF(INCLUS(COUPLING,'GAIA').AND.
+     &   EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !
         CALL CONFIG_CODE(6)
 !
@@ -1467,10 +1503,10 @@
 !     CASE OF COUPLING WITH GAIA
 !
         ISUSP=ITRAC-IND_SED+1
-
-        CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVF(ITRAC),SOLSYS,
-     &       ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
-     &       TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN)
+        CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVF(ITRAC),
+     &                           SOLSYS,ISUSP,LITBOR%ADR(ITRAC)%P%I,
+     &                           TBOR%ADR(ITRAC)%P%R,TN%ADR(ITRAC)%P%R,
+     &                           KENT,FLBOR,HN)
 
         MASSOU(ITRAC)=0.D0
 !
@@ -1544,27 +1580,6 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CVDFTR'
       ENDIF
 !
-      IF(INCLUS(COUPLING,'GAIA').AND.SUSP1) THEN
-!
-        CALL CONFIG_CODE(6)
-!
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
-!
-        CALL GAIA_STEP(
-     &       LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
-     &       CF,CF,CF,CHESTR,CODE1,
-     &       U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
-     &       ROEAU,GRAV,
-     &       DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
-!
-        UCONV_GAI%R=>SAVE_UCONV
-        VCONV_GAI%R=>SAVE_VCONV
-!
-        CALL CONFIG_CODE(1)
-!
-      ENDIF
-!
       IF(BILMAS) THEN
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BILANT'
       CALL BILANT(H,T2,T3,DT,LT,TOTAL_ITER,ENTET,
@@ -1585,6 +1600,27 @@
 !=======================================================================
 !
 !
+!
+      IF(INCLUS(COUPLING,'GAIA').AND.SUSP1) THEN
+!
+        CALL CONFIG_CODE(6)
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
+!
+        CALL GAIA_STEP(
+     &       LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
+     &       CF,CF,CF,CHESTR,CODE1,
+     &       U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &       ROEAU,GRAV,
+     &       DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
+!
+        UCONV_GAI%R=>SAVE_UCONV
+        VCONV_GAI%R=>SAVE_VCONV
+!
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
 !
 !
 !=======================================================================
@@ -1649,19 +1685,15 @@
      &             MESH%NPTFR,FLBOR,
      &             FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
 !
-!       ADDED FOR THE KINETIC SCHEMES (TO BE CHECKED)
-!
         IF(NTRAC.GT.0) THEN
           IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-!
             DO ITRAC=1,NTRAC
-            CALL BILANT1(HSTOK,UCONV,VCONV,HPROP,T3,T4,T5,T6,
-     &                   LT,TOTAL_ITER,ENTET,MASKTR,
-     &                   T%ADR(1)%P,TN%ADR(1)%P,TETAT,
-     &                   MASSOU(ITRAC),MSK,MASKEL,MESH,
-     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,ITRAC)
+              CALL BILANT1(H,U,V,H,T3,T4,T5,T6,
+     &                     LT,TOTAL_ITER,ENTET,MASKTR,
+     &                     T%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,TETAT,
+     &                     MASSOU(ITRAC),MSK,MASKEL,MESH,FLUTSOR(ITRAC),
+     &                     FLUTENT(ITRAC),EQUA,ITRAC)
             ENDDO
-!
           ENDIF
         ENDIF
 !
@@ -1702,7 +1734,7 @@
      &              IT1%I,T1%R,T2%R,T2%R,IT2%I,W1%R,W1%R,NPOIN,STOCHA,
      &              VISC,1,SVOID,0,
      &              AALGAE=ALGAE,DALGAE=DALGAE,RALGAE=RALGAE,
-     &              EALGAE=EALGAE,TALGAE=TALGAE,MALGAE=MALGAE,
+     &              EALGAE=EALGAE,TALGAE=TALGAE,
      &              YALGAE=YALGAE,
      &              REL_ALGAE=REL_ALGAE,TW1_ALGAE=TW1_ALGAE,
      &              TW2_ALGAE=TW2_ALGAE,A_ALGAE=A_ALGAE,
@@ -1774,7 +1806,7 @@
         IF(NCSIZE.GT.1) THEN
           STOP2=0
           IF(ARRET1) STOP2=1
-          STOP2=P_IMAX(STOP2)
+          STOP2=P_MAX(STOP2)
           IF(STOP2.EQ.1) ARRET1=.TRUE.
         ENDIF
       ENDIF
@@ -1787,7 +1819,7 @@
         IF(NCSIZE.GT.1) THEN
           STOP2=0
           IF(ARRET2) STOP2=1
-          STOP2=P_IMIN(STOP2)
+          STOP2=P_MIN(STOP2)
           ARRET2=.NOT.(STOP2.EQ.0)
         ENDIF
       ENDIF

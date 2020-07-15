@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE TELEMAC3D_INIT
-!                    *************************
+!                   *************************
+                    SUBROUTINE TELEMAC3D_INIT
+!                   *************************
 !
 !***********************************************************************
 ! TELEMAC3D
@@ -32,7 +32,7 @@
       USE GOTM_COUPLING
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -81,6 +81,20 @@
      &  T3D_FILES(T3DGEO)%FMT,T3D_FILES(T3DGEO)%LU,
      &  KENT,KENTU,KSORT,KADH,KLOG,KINC,NUMLIQ%I,MESH2D)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LECLIM'
+!
+!-----------------------------------------------------------------------
+!
+! STORE HBOR, UBOR2D, VBOR2D IN CASE OF COUPLING WITH TOMAWACT3D
+!
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        DO K=1,NPTFR2
+          HBORCLI%R(K) = HBOR%R(K)
+          UBORCLI%R(K) = UBOR2D%R(K)
+          VBORCLI%R(K) = VBOR2D%R(K)
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
 !
 ! MESH ORGANISATION - 2D LEVEL
 !
@@ -175,8 +189,8 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING T3D_CORFON'
       CALL T3D_CORFON(ZF,T2_01,T2_02,ZF%R,T2_01%R,T2_02%R,
-     &                X,Y,PRIVE,NPOIN2,LISFON,.FALSE.,MASKEL,
-     &                MATR2H,MESH2D,SVIDE)
+     &                X,Y,PRIVE,NPOIN2,LISFON,LISFON_AFTER,.FALSE.,
+     &                MASKEL,MATR2H,MESH2D,SVIDE)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETURN FROM T3D_CORFON'
 !
 ! FINELY ANALYSES THE BATHYMETRY
@@ -198,7 +212,7 @@
         DO I=1,NPTFR2
           NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
         ENDDO
-        NFRLIQ=P_IMAX(NFRLIQ)
+        NFRLIQ=P_MAX(NFRLIQ)
         WRITE(LU,*) ' '
         WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
         IF(NFRLIQ.GT.MAXFRO) THEN
@@ -820,7 +834,7 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
-     &                  T2_01,T2_02,       ! WORKING ARRAYS
+     &                  T3_01,T3_02,     ! WORKING ARRAYS
      &                  NCSIZE.GT.1,NPTIR,
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
@@ -846,7 +860,7 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
-     &                  T2_01,T2_02,     ! WORKING ARRAYS
+     &                  T3_01,T3_02,     ! WORKING ARRAYS
      &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
@@ -885,6 +899,18 @@
 !     INITIAL CONDITIONS OF 3D OUTPUT FOR RESTART (NOT USED BY NOW MANDATORY)
 !
       IF(RESTART_MODE.AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
+        CALL OS('X=0     ',X=UCONV)
+        CALL OS('X=0     ',X=VCONV)
+        CALL OS('X=0     ',X=DM1)
+        CALL OS('X=0     ',X=DHHN)
+        CALL OS('X=0     ',X=UCONVC)
+        CALL OS('X=0     ',X=VCONVC)
+        CALL OS('X=0     ',X=UD)
+        CALL OS('X=0     ',X=VD)
+        IF(NONHYD) THEN
+          CALL OS('X=0     ',X=WCONV)
+          CALL OS('X=0     ',X=WD)
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP RESTART MODE'
         CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
      &                   T3D_FILES(T3DRST)%LU,AT,LT,
@@ -916,13 +942,13 @@
      &                    SORG2D)     ! SORTIE OU PAS DES VARIABLES
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_HEADER'
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH'
-        CALL WRITE_MESH(T3D_FILES(T3DHYD)%FMT, ! FORMAT FICHIER RESULTAT
-     &                  T3D_FILES(T3DHYD)%LU,  ! LU FICHIER RESULTAT
+        CALL WRITE_MESH(T3D_FILES(T3DHYD)%FMT, ! RESULT FILE FORMAT
+     &                  T3D_FILES(T3DHYD)%LU,  ! RESULT FILE LU
      &                  MESH2D,
-     &                  1,               ! NOMBRE DE PLAN /NA/
-     &                  DATE,            ! DATE DEBUT
-     &                  TIME,            ! HEURE DEBUT
-     &                  T2_01,T2_02,       ! WORKING ARRAYS
+     &                  1,               ! NUMBER OF PLANE /NA/
+     &                  DATE,            ! START DATE
+     &                  TIME,            ! START HOUR
+     &                  T2_01,T2_02,     ! WORKING ARRAYS
      &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
@@ -1197,6 +1223,22 @@
 #endif
 !
 !=======================================================================
+!     COUPLING WITH TOMAWAC
+!=======================================================================
+!
+      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+!
+        WRITE (LU,*) 'TELEMAC-3D: INTERNAL COUPLING WITH TOMAWAC'
+        CALL CONFIG_CODE(3)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
+        CALL T3D_WAC_CPL_UPDATE(0)
+        CALL WAC(PART=0)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
+!
+!=======================================================================
 !     COUPLING WITH GAIA OR SISYPHE
 !=======================================================================
 !
@@ -1260,22 +1302,6 @@
 !
         CALL CPSTVC(UN,U)
         CALL CPSTVC(VN,V)
-!
-      ENDIF
-!
-!=======================================================================
-!     COUPLING WITH TOMAWAC
-!=======================================================================
-!
-      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
-!
-        WRITE (LU,*) 'TELEMAC-3D: INTERNAL COUPLING WITH TOMAWAC'
-        CALL CONFIG_CODE(3)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
-        CALL T3D_WAC_CPL_UPDATE(0)
-        CALL WAC(PART=0)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
-        CALL CONFIG_CODE(1)
 !
       ENDIF
 !

@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE POINT_TELEMAC2D
-!                    **************************
+!                   **************************
+                    SUBROUTINE POINT_TELEMAC2D
+!                   **************************
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -151,7 +151,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
-      USE DROGUES, ONLY: NDRG_CLSS,NODCLSS,PARCLSS
+      USE INITIAL_DROGUES, ONLY: NDRG_CLSS,NODCLSS,PARCLSS
       USE ALGAE_TRANSP
 !
       USE DECLARATIONS_SPECIAL
@@ -308,6 +308,7 @@
       MXPTVS=> MESH%MXPTVS
       MXELVS=> MESH%MXELVS
       LV    => MESH%LV
+      NSEG  => MESH%NSEG
 !
 !=======================================================================
 !
@@ -670,7 +671,7 @@
 !  MAXIMUM USEFUL SIZE
 !
       NTRT=0
-      ILAST=35
+      ILAST=ADR_TRAC
 !
       IF(NTRAC.GT.0) THEN
 !       NTRT = 7
@@ -888,6 +889,9 @@
 !
       CALL BIEF_ALLVEC(1,CHBORD,'CHBORD',IELBU,1,1,MESH)
 !
+      CALL ALLBLO (VCOEFF,'VCOEFF')
+!
+      CALL BIEF_ALLVEC(2,VEGLAW,'VEGLAW',IELMU,1,1,MESH)
       IF(FRICTB) THEN
         ALLOCATE(FRTAB%ADR(NZONMX))
         DO I=1,NZONMX
@@ -895,20 +899,23 @@
         ENDDO
         CALL BIEF_ALLVEC(2,KFROPT,'KFROPT',IELMU,1,1,MESH)
         CALL BIEF_ALLVEC(1,NDEFMA,'NDEFMA',IELMU,1,1,MESH)
-        IF(LINDNER) THEN
-          CALL BIEF_ALLVEC(1,LINDDP,'LINDDP',IELMU,1,1,MESH)
-          CALL BIEF_ALLVEC(1,LINDSP,'LINDSP',IELMU,1,1,MESH)
+        IF(VEGETATION) THEN
+          CALL BIEF_ALLVEC_IN_BLOCK
+     &      (VCOEFF ,15,1,'VCOEFF ',IELMU,1,1,MESH)
+!
         ELSE
-          CALL BIEF_ALLVEC(1,LINDDP,'LINDDP',0,1,0,MESH)
-          CALL BIEF_ALLVEC(1,LINDSP,'LINDSP',0,1,0,MESH)
+          CALL BIEF_ALLVEC_IN_BLOCK
+     &      (VCOEFF ,1,1,'VCOEFF ',0,1,0,MESH)
+!
         ENDIF
         CALL BIEF_ALLVEC(1,NDEF_B,'NDEF_B',IELBT,1,1,MESH)
         CALL BIEF_ALLVEC(2,KFRO_B,'KFRO_B',IELBT,1,1,MESH)
       ELSE
         CALL BIEF_ALLVEC(2,KFROPT,'KFROPT',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,NDEFMA,'NDEFMA',0,1,0,MESH)
-        CALL BIEF_ALLVEC(1,LINDDP,'LINDDP',0,1,0,MESH)
-        CALL BIEF_ALLVEC(1,LINDSP,'LINDSP',0,1,0,MESH)
+          CALL BIEF_ALLVEC_IN_BLOCK
+     &      (VCOEFF ,1,1,'VCOEFF ',0,1,0,MESH)
+!
         CALL BIEF_ALLVEC(1,NDEF_B,'NDEF_B',0,1,0,MESH)
         CALL BIEF_ALLVEC(2,KFRO_B,'KFRO_B',0,1,0,MESH)
       ENDIF
@@ -978,13 +985,19 @@
         CALL BIEF_ALLVEC(1,PLUIE ,'PLUIE ',IELMH,1,1,MESH)
 !     RUNOFF-RAINFALL
         CALL BIEF_ALLVEC(1,ACCROF,'ACCROF',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,ACCR  ,'ACCR  ',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,POTMAXRET,'POTMAX',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,IABST ,'IABST ',IELMH,1,1,MESH)
         CALL BIEF_ALLVEC(1,CN    ,'CN    ',IELMH,1,1,MESH)
         CALL BIEF_ALLVEC(1,ZFSLOP,'ZFSLOP',IELMH,1,1,MESH)
       ELSE
         CALL BIEF_ALLVEC(1,PLUIE ,'PLUIE ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,ACCROF,'ACCROF',0    ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,ACCR  ,'ACCR  ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,CN    ,'CN    ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,ZFSLOP,'ZFSLOP',0    ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,POTMAXRET,'POTMAX',0 ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,IABST ,'IABST ',0    ,1,0,MESH)
       ENDIF
 !
 !     VARIABLES TRANSMITTED FROM TOMAWAC TO SISYPHE
@@ -1002,6 +1015,21 @@
         CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',0    ,1,0,MESH)
 ! Cv added
         FRICOU = .FALSE.
+      ENDIF
+!
+!     FOR FINITE VOLUME SECOND ORDER
+!
+      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+        CALL BIEF_ALLVEC(1,CORR_I ,'CORR_I',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CORR_J ,'CORR_I',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CORR_ZL,'COR_ZL',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CORR_ZR,'COR_ZR',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CORR_HL,'COR_HL',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CORR_HR,'COR_HR',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CORR_UL,'COR_UL',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CORR_UR,'COR_UR',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CORR_VL,'COR_VL',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CORR_VR,'COR_VR',NSEG,1,0,MESH)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1145,25 +1173,6 @@
         DO I = 1,NFLOT_MAX
           PARCLSS%I(I) = 1
         ENDDO
-!
-        IF( ALGAE ) THEN
-!
-!         ALLOCATE THE ALGAE VARIABLES IF NEEDED
-          CALL ALLOC_ALGAE(NFLOT_MAX,IELMH,MESH)
-!
-          CALL OS('X=Y     ',X=U_X_AV_0,Y=U_X_AV)
-          CALL OS('X=Y     ',X=U_Y_AV_0,Y=U_Y_AV)
-          CALL OS('X=Y     ',X=U_Z_AV_0,Y=U_Z_AV)
-          CALL OS('X=Y     ',X=K_AV_0  ,Y=K_AV)
-          CALL OS('X=Y     ',X=EPS_AV_0,Y=EPS_AV)
-          CALL OS('X=Y     ',X=U_X_0   ,Y=U_X)
-          CALL OS('X=Y     ',X=U_Y_0   ,Y=U_Y)
-          CALL OS('X=Y     ',X=U_Z_0   ,Y=U_Z)
-          CALL OS('X=Y     ',X=V_X_0   ,Y=V_X)
-          CALL OS('X=Y     ',X=V_Y_0   ,Y=V_Y)
-          CALL OS('X=Y     ',X=V_Z_0   ,Y=V_Z)
-!
-        ENDIF
 !
       ENDIF
 !
@@ -1414,9 +1423,9 @@
 !
       CALL ALLBLO(SMTR     ,'SMTR  ')
       CALL ALLBLO(FLUXT    ,'FLUXT ')
-      CALL ALLBLO(FLUXTEMP ,'FLUXTE')
+      CALL ALLBLO(FLUXT_OLD,'FLUTOL')
+      CALL ALLBLO(FLUHTEMP ,'FLUHTE')
       CALL ALLBLO(FLUHBTEMP,'FLUHBT')
-      CALL ALLBLO(FLUHBOR  ,'FLUHB ')
       CALL ALLBLO(HT       ,'HT    ')
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         CALL BIEF_ALLVEC(1,QU       ,'QU    ',IELM1,1        ,1,MESH)
@@ -1431,14 +1440,15 @@
         CALL BIEF_ALLVEC(1,FLUX_OLD ,'FLUOLD',IELM1,3        ,1,MESH)
         CALL BIEF_ALLVEC(2,NEISEG   ,'NEISEG',2    ,
      &                   MESH%NSEG*4**REF,0,MESH)
+        CALL BIEF_ALLVEC(1,FLUX,'FLUX  ',6*NPOIN+1,1,0,MESH)
         IF(NTRAC.GT.0) THEN
           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT    ,NTRAC,1,'FLUXT ',
      &                              MESH%NSEG*4**REF,1,0,MESH)
-          CALL BIEF_ALLVEC_IN_BLOCK(FLUXTEMP ,NTRAC,1,'FLUXTE',
+          CALL BIEF_ALLVEC_IN_BLOCK(FLUXT_OLD,NTRAC,1,'FLUTOL',
+     &                              MESH%NSEG*4**REF,1,0,MESH)
+          CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,NTRAC,1,'FLUHTE',
      &                              MESH%NSEG*4**REF,1,0,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(FLUHBTEMP,NTRAC,1,'FLUHBT',
-     &                              IELBH    ,1,1,MESH)
-          CALL BIEF_ALLVEC_IN_BLOCK(FLUHBOR  ,NTRAC,1,'FLUHB ',
      &                              IELBH    ,1,1,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(HT       ,NTRAC,1,'HT    ',
      &                              IELM1    ,1,1,MESH)
@@ -1446,9 +1456,9 @@
      &                              IELM1    ,1,1,MESH)
         ELSE
           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT    ,1,1,'FLUXT ',0,1,0,MESH)
-          CALL BIEF_ALLVEC_IN_BLOCK(FLUXTEMP ,1,1,'FLUXTE',0,1,0,MESH)
+          CALL BIEF_ALLVEC_IN_BLOCK(FLUXT_OLD,1,1,'FLUTOL',0,1,0,MESH)
+          CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,1,1,'FLUHTE',0,1,0,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(FLUHBTEMP,1,1,'FLUHBT',0,1,1,MESH)
-          CALL BIEF_ALLVEC_IN_BLOCK(FLUHBOR  ,1,1,'FLUHB ',0,1,1,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(HT       ,1,1,'HT    ',0,1,1,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(SMTR     ,1,1,'SMTR  ',0,1,1,MESH)
         ENDIF
@@ -1461,9 +1471,9 @@
         CALL BIEF_ALLVEC(1,HC       ,'HC    ',0 , 1,0,MESH)
         CALL BIEF_ALLVEC(1,DSZ      ,'DSZ   ',0 , 1,0,MESH)
         CALL BIEF_ALLVEC_IN_BLOCK(FLUXT    ,1,1,'FLUXT ',0,1,0,MESH)
-        CALL BIEF_ALLVEC_IN_BLOCK(FLUXTEMP ,1,1,'FLUXTE',0,1,0,MESH)
+        CALL BIEF_ALLVEC_IN_BLOCK(FLUXT_OLD,1,1,'FLUTOL',0,1,0,MESH)
+        CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,1,1,'FLUHTE',0,1,0,MESH)
         CALL BIEF_ALLVEC_IN_BLOCK(FLUHBTEMP,1,1,'FLUHBT',0,1,1,MESH)
-        CALL BIEF_ALLVEC_IN_BLOCK(FLUHBOR  ,1,1,'FLUHB ',0,1,1,MESH)
         CALL BIEF_ALLVEC_IN_BLOCK(HT       ,1,1,'HT    ',0,1,1,MESH)
         CALL BIEF_ALLVEC_IN_BLOCK(SMTR     ,1,1,'SMTR  ',0,1,1,MESH)
         CALL BIEF_ALLVEC(1,FLUX_OLD ,'FLUOLD',0 , 1,0,MESH)
@@ -1639,7 +1649,7 @@
 ! 35  REFERENCE LEVEL FOR NESTOR
       CALL ADDBLO(VARSOR,ZRL)
 !
-!     THE LAST RANK IN VARSOR (SO FAR 35)
+!     THE LAST RANK IN VARSOR (SO FAR ADR_TRAC)
 !
       IF(ILAST.NE.VARSOR%N) THEN
         WRITE(LU,*) 'MESSAGE TO DEVELOPPERS:'

@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE PROSOU_FV
-!                    ********************
+!                   ********************
+                    SUBROUTINE PROSOU_FV
+!                   ********************
 !
      &(FU,FV,SMH,    UN,VN,HN,GRAV,
      & FAIR,WINDX,WINDY,VENT,HWIND,
@@ -394,6 +394,8 @@
           CALL OS('X=C     ',X=PLUIE,C=RAIN_MPS)
         ENDIF
       ENDIF
+!
+      CALL USER_RAIN
 !
 !     SOURCES
 !

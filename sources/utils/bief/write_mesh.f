@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE WRITE_MESH
-!                    *********************
+!                   *********************
+                    SUBROUTINE WRITE_MESH
+!                   *********************
 !
      &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME,T1,T2,
      & PARALL,NPTIR,NGEO,GEOFORMAT,LATLONG)
@@ -92,7 +92,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: IERR, I, NDP,NDIM,NPOIN
+      INTEGER :: IERR, I, NDP,NDIM,NPOIN,IPLAN
       INTEGER, ALLOCATABLE :: IPOBO(:)
       INTEGER, ALLOCATABLE :: IKLE_BND(:)
       INTEGER :: NELEBD
@@ -129,7 +129,7 @@
 !
       IF(YESLL.AND.PRESENT(GEOFORMAT).AND.PRESENT(NGEO))THEN
         NDIM=MESH%DIM1
-        NPOIN=MESH%NPOIN
+        NPOIN=MESH%NPOIN/NPLAN
         CALL CPSTVC(MESH%X,T1)
         CALL CPSTVC(MESH%X,T2)
 !       GET X COORDINATE
@@ -148,6 +148,13 @@
         CALL CORRXY(T1%R,T2%R,NPOIN)
 !
         IF(MESH%DIM1.EQ.3) THEN
+          DO IPLAN=2,NPLAN
+            DO I=1,NPOIN
+              T1%R(I+(IPLAN-1)*NPOIN) = T1%R(I)
+              T2%R(I+(IPLAN-1)*NPOIN) = T2%R(I)
+            ENDDO
+          ENDDO
+!
           CALL SET_MESH(FFORMAT,NFILE,MESH%DIM1,MESH%TYPELM,NDP,
      &                  MESH%NPTFR,NPTIR,MESH%NELEM,MESH%NPOIN,
      &                 MESH%IKLE%I,IPOBO,MESH%KNOLG%I,T1%R,T2%R,
