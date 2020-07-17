@@ -2426,6 +2426,11 @@ subroutine  PRETRAIT                                       ( &
       if( Erreur%Numero /= 0 ) then
          return
       end if
+   else
+     ! Fausse allocation pour pouvoir passer les pointeurs en argument
+     allocate(Casier(1))
+     allocate(Liaison(1))
+     allocate(ApportPluie(1))
    end if
 
    close(unitNum)
