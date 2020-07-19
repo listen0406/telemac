@@ -16,6 +16,14 @@ variables for graphic printouts of the 2D RESULT FILE
 PARALLEL: new generic function:
 Function that had the same functionalities but different argument types can now be called using the same function.
 For example instead of using p_imax, p_dmax you use p_max for both case.
+  - P_IMAX, P_DMAX => P_MAX
+  - P_IMIN, P_DMIN => P_MIN
+  - P_ISUM, P_DSUM => P_SUM
+  - MPI_ADDRESS1, MPI_ADDRESS2, MPI_ADDRESS3 => MPI_ADDRESS
+  - P_IMAX_ARRAY, P_DMAX_ARRAY => P_MAX_ARRAY
+  - P_MPI_ALLTOALLV_I, P_MPI_ALLTOALLV_OIL, P_MPI_ALLTOALLV_ALG, P_MPI_ALLTOALLV_CHARAC => P_MPI_ALLTOALLV
+  - P_DREAD, P_IREAD, P_IREADI8, P_IREADI => P_READ
+  - P_DWRIT, P_IWRIT, P_IWRITI8, P_IWRITI => P_WRITE
 
 TELEMAC-2D: new vegetation friction laws
 
