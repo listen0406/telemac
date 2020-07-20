@@ -51,6 +51,7 @@ TREATMENT OF THE LINEAR SYSTEM  = 2 /WAVE EQUATION
 EQUATIONS                       = 'SAINT-VENANT FE'
 TYPE OF ADVECTION               = 14;5
 SUPG OPTION                     = 2;0   /No upwinding
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 20
 /
 SOLVER                          = 1
 SOLVER ACCURACY                 = 1.E-8
