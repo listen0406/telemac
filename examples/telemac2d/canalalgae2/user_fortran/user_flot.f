@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE USER_FLOT
-!                    ********************
+!                   ********************
+                    SUBROUTINE USER_FLOT
+!                   ********************
 !
      &(XFLOT,YFLOT,NFLOT,NFLOT_MAX,X,Y,IKLE,NELEM,NELMAX,NPOIN,
      & TAGFLO,CLSFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
@@ -57,16 +57,16 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      integer nflot_all, newtag
+      INTEGER NFLOT_ALL, NEWTAG
 !
 !-----------------------------------------------------------------------
 !
       IF(LT.EQ.0) THEN
-        nflot_all = nflot
-        if (ncsize.gt.1) nflot_all = P_ISUM(NFLOT)
+        NFLOT_ALL = NFLOT
+        IF (NCSIZE.GT.1) NFLOT_ALL = P_ISUM(NFLOT)
         DO I=1,500
-          newtag = nflot_all+i
-          CALL ADD_PARTICLE(0.175D0,0.85D0,0.D0,newtag,1,NFLOT,
+          NEWTAG = NFLOT_ALL+I
+          CALL ADD_PARTICLE(0.175D0,0.85D0,0.D0,NEWTAG,1,NFLOT,
      &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,CLSFLO,
      &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
      &                    0.D0,0.D0,0.D0,0.D0,0,0)

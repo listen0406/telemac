@@ -1,6 +1,6 @@
-!                    ********************************
-                     SUBROUTINE USER_PRERES_TELEMAC2D
-!                    ********************************
+!                   ********************************
+                    SUBROUTINE USER_PRERES_TELEMAC2D
+!                   ********************************
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -30,7 +30,7 @@
 !
       IF((LEO.AND.SORLEO(23)).OR.(IMP.AND.SORIMP(23))) THEN
 !
-        HLEFT = 1.D0 
+        HLEFT = 1.D0
         X0 = 8.D0
         COEF = SQRT(HLEFT*GRAV)
         XA = X0 - MAX(AT,DT)*COEF

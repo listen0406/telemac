@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE USER_BORH
-!                    ********************
+!                   ********************
+                    SUBROUTINE USER_BORH
+!                   ********************
 !
 !
 !***********************************************************************
@@ -152,7 +152,7 @@
 !       CHANGEMENT DE REPERE ET D'UNITE
 !
         DO I=1,NP
-           DMCOWA(I) = 90.D0 - DMCOWA(I)
+          DMCOWA(I) = 90.D0 - DMCOWA(I)
         ENDDO
 !
         IF (LNG.EQ.1) WRITE(LU,290)

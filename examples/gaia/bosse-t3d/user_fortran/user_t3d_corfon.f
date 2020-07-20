@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE USER_T3D_CORFON
-!                    **************************
+!                   **************************
+                    SUBROUTINE USER_T3D_CORFON
+!                   **************************
 !
      &(SZF, ST1, ST2, ZF, T1, T2, X, Y, PRIVE, NPOIN2,
      & LISFON, MSK, MASKEL, MATR2D, MESH2D, S)
@@ -74,7 +74,7 @@
       DO I=1,NPOIN2
         ZF(I) = 0.D0
         IF (MESH2D%X%R(I).GE.2.D0.AND.MESH2D%X%R(I).LE.10.D0) THEN
-           ZF(I)=.1D0*DSIN(PI*(MESH2D%X%R(I)-2.D0)/8.D0)**2
+          ZF(I)=.1D0*DSIN(PI*(MESH2D%X%R(I)-2.D0)/8.D0)**2
         END IF
       ENDDO
 !

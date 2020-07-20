@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE LIMWAC
-!                    *****************
+!                   *****************
+                    SUBROUTINE LIMWAC
+!                   *****************
 !
      &(F     , FBOR  , NPTFR , NPLAN , NF   ,  NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
@@ -300,7 +300,7 @@
 !
       IF(NCSIZE.GT.1) THEN
         DO IP=1,40
-           CALL BORD_WAC(F,NPLAN,NF,NPOIN2,IP)
+          CALL BORD_WAC(F,NPLAN,NF,NPOIN2,IP)
         ENDDO
       ENDIF
 !

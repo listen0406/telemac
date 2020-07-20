@@ -1,6 +1,6 @@
-!                    ****************************
-                     SUBROUTINE  USER_LIMWAC
-!                    ****************************
+!                   ***********************
+                    SUBROUTINE  USER_LIMWAC
+!                   ***********************
      &(F     , FBOR  , NPTFR , NDIRE , NF    , NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
 !
@@ -97,7 +97,7 @@
      &     LIMSPE, FPMAXL, FETCHL, SIGMAL, SIGMBL, GAMMAL, FPICL ,
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, DEPTH ,
-     &     SPEC  , FRA   , FRABL , AT    , LT    , DDC   , UV    , VV, 
+     &     SPEC  , FRA   , FRABL , AT    , LT    , DDC   , UV    , VV,
      &     BOUNDARY_COLOUR,LIFBOR, NBOR, LUFO1
 
       USE DECLARATIONS_SPECIAL
@@ -123,7 +123,7 @@
       INTEGER NENR,NPB2(NPCL),IP,I
       INTEGER DEB0,FIN,IPDEB,IPFIN
       INTEGER MAXI,IMIN,MINI,IMAXI
-!     
+!
       SAVE AT1,AT2,CL1,CL2,NENR,NPCLI,NPB2,MINI,MAXI,IMIN,IMAXI
 !
 !
@@ -295,10 +295,10 @@
               IF(FIN.EQ.MAXI+1) THEN
                 IPFIN=IMIN
                 IF (IMAXI.LT.MAXI) THEN
-                 WRITE(LU,*)'THAT SITUATION IS THEORICALLY NOT POSSIBLE'
+                WRITE(LU,*)'THAT SITUATION IS THEORICALLY NOT POSSIBLE'
                   STOP
-                ENDIF  
-                FIN=IMAXI+1 
+                ENDIF
+                FIN=IMAXI+1
               ENDIF
               IF(FIN.NE.DEB0) THEN
                 COEF2=REAL(BOUNDARY_COLOUR(IPTFR)-DEB0)/REAL(FIN-DEB0)
