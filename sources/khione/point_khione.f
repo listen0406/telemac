@@ -177,6 +177,16 @@
 ! 23  THERMAL BUDGET: PRECIPITATION HEAT FLUX
       CALL ADDBLO(VARSOR,PHIP)
 !
+!     THE LAST RANK IN VARSOR (SO FAR NVAR_ICE)
+!
+      IF(NVAR_ICE.NE.VARSOR%N) THEN
+        WRITE(LU,*) 'MESSAGE TO DEVELOPPERS:'
+        WRITE(LU,*) 'NVAR_ICE DIFFERENT THAN VARSOR SIZE ',VARSOR%N
+        WRITE(LU,*) 'IN POINT_KHIONE'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 !     DIFFERENTIATED VARIABLES

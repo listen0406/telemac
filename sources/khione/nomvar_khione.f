@@ -32,6 +32,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_KHIONE, ONLY: NVAR_ICE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -44,7 +45,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=2) CHAR2
-      INTEGER I,ILAST,INEXT
+      INTEGER I
 !
 !-----------------------------------------------------------------------
 !
@@ -223,8 +224,7 @@
 !
 !     THE LAST RANK
 !
-      ILAST = 23
-      INEXT = ILAST+1
+      NVAR_ICE = 23
 !
 !-----------------------------------------------------------------------
 !
@@ -232,10 +232,10 @@
 !
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
-          TEXTE(ILAST+I)  = NAMES_ADVAR(I)
-          TEXTPR(ILAST+I) = NAMES_ADVAR(I)
+          TEXTE(NVAR_ICE+I)  = NAMES_ADVAR(I)
+          TEXTPR(NVAR_ICE+I) = NAMES_ADVAR(I)
           WRITE(CHAR2,'(I2)') I
-          MNEMO(ILAST+I) = 'AD'//ADJUSTL(CHAR2)//'    '
+          MNEMO(NVAR_ICE+I) = 'AD'//ADJUSTL(CHAR2)//'    '
         ENDDO
       ENDIF
 !
