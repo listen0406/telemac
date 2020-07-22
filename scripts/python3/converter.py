@@ -72,6 +72,10 @@ def report2xls_parser(subparser):
         "--guess",
         dest="guess", action='store_true', default=False,
         help='Will guess job_id, title and date from report_file name')
+    parser.add_argument(
+        "-v", "--verbose",
+        dest="verbose", action='store_true', default=False,
+        help='Will print more information')
 
     return subparser
 
@@ -186,7 +190,7 @@ def main():
 
         rep.read(file_name=options.report_file)
         rep.write2xls(options.xls_file, options.append, options.title,
-                      options.job_id, options.date)
+                      options.job_id, options.date, verbose=options.verbose)
     else:
         parser.print_help()
 

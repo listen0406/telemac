@@ -225,7 +225,7 @@ class Report():
                              str(actions['passed'])]
                     f.write(';'.join(llist)+'\n')
 
-    def write2xls(self, xls_file, append, title, job_id, date):
+    def write2xls(self, xls_file, append, title, job_id, date, verbose=False):
         """
         Transfer data from report_file into an xls file
 
@@ -234,6 +234,7 @@ class Report():
         @param title (str) Title of the worsheet
         @param job_id (str) Id for the data column
         @param date (str) Date for the data column
+        @param verbose (bool) If True print aditional information
         """
         from openpyxl import Workbook, load_workbook
         from openpyxl.utils.cell import get_column_letter
@@ -241,13 +242,6 @@ class Report():
 
         if self.type_valid != "examples":
             raise TelemacException("write2xls only avaialable for examples type")
-
-            # Getting title and job_id from name of csv file (csv from
-            # validate_telemac.py)
-
-
-
-
 
         if append:
             wb = load_workbook(filename=xls_file)
@@ -257,6 +251,8 @@ class Report():
         ws = wb.worksheets[0]
 
         if not append:
+            if verbose:
+                print("Creating header for fixed columns")
             ws.title = title
 
             ws['A2'] = "Module"
@@ -277,6 +273,8 @@ class Report():
         # Get column index to add data
         column_index = 6
         if append:
+            if verbose:
+                print("Identifying new column position")
             cell = ws['{}1'.format(get_column_letter(column_index))]
             while cell.value is not None:
                 column_index += 2
@@ -285,6 +283,8 @@ class Report():
 
         start_line = 3
 
+        if verbose:
+            print("Adding new columns header")
         # Writting job number
         column_letter1 = get_column_letter((column_index))
         ws['{}2'.format(column_letter1)] = "time (s)"
@@ -302,6 +302,8 @@ class Report():
 
         # Unmerging A through E column (issues when append)
         if append:
+            if verbose:
+                print("Unmerging cells")
             # Merging cell with same name for
             # Module, case, py_file, rank (same merge as py_file)
             for column in ['A', 'B', 'C', 'D']:
@@ -328,6 +330,8 @@ class Report():
         # existing combinaison to detect new inputs (new module, case,
         # py_file, action)
         used = {}
+        if verbose:
+            print("Building dict structure")
         if append:
             for line in range(3, ws.max_row):
                 mod = ws['A{}'.format(line)].value
@@ -361,6 +365,8 @@ class Report():
 
         line = start_line
         for file_name, actions in self.values.items():
+            if verbose:
+                print("adding element for: ", file_name)
             head, tail = path.split(file_name)
             py_file = tail
             head, tail = path.split(head)
@@ -368,7 +374,10 @@ class Report():
             head, tail = path.split(head)
             module = tail
             for action_name, action_info in actions.items():
+                if verbose:
+                    print("  adding action for: ", action_name)
                 if append:
+                    max_row = ws.max_row
                     while True:
                         # checking that the line we are on is the right one
                         ws_module = ws.cell(row=line, column=1).value
@@ -385,6 +394,8 @@ class Report():
                                py_file not in used[module][case] or\
                                action_name not in used[module][case][py_file]:
                                 #Adding new line
+                                if verbose:
+                                    print("Adding new line")
                                 ws.insert_rows(line)
                                 break
                             # In case we found the matching line exiting
@@ -393,7 +404,7 @@ class Report():
                                py_file == ws_py_file:
                                 break
                             line += 1
-                            if line > ws.max_row+1:
+                            if line > max_row+1:
                                 raise TelemacException\
                                     ("Could not find matching line for:\n"
                                      "module:{module}\n"
@@ -451,6 +462,8 @@ class Report():
 
         # Merging cell with same name for
         # Module, case, py_file, rank (same merge as py_file)
+        if verbose:
+            print("mergin cells")
         for column in ['A', 'B', 'C']:
             first_line = start_line
             merge_val = ws['{}{}'.format(column, first_line)].value
@@ -477,6 +490,8 @@ class Report():
 
 
         # Resizing columns
+        if verbose:
+            print("Resizing columns")
         factor = 1.2
         for idx, col in enumerate(ws.columns, 1):
             vals = (len(u"{0}".format(c.value)) for c in col)
@@ -484,9 +499,13 @@ class Report():
             ws.column_dimensions[get_column_letter(idx)].width = max_width
 
         # Setting filters
+        if verbose:
+            print("Adding filters")
         ws.auto_filter.ref = "A2:{}{}".format(get_column_letter(ws.max_column), ws.max_row)
         #ws.auto_filter.add_filter_column(0, list(used.keys()))
 
+        if verbose:
+            print("Saving file")
         wb.save(filename=xls_file)
 
     def compute_stats(self):
