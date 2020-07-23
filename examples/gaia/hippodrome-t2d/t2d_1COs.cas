@@ -34,7 +34,7 @@ FRICTION COEFFICIENT   = 45.
 /----------------------------------------------------------------------
 /                     TURBULENCE
 /----------------------------------------------------------------------
-DIFFUSION OF VELOCITY = OUI
+DIFFUSION OF VELOCITY = YES
 TURBULENCE MODEL = 4
 VELOCITY DIFFUSIVITY = 1.D-6
 /----------------------------------------------------------------------
@@ -67,3 +67,6 @@ CONTINUITY CORRECTION                   = YES
 TREATMENT OF NEGATIVE DEPTHS            = 2
 /
 SUPG OPTION                             = 2;0
+/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED = NO

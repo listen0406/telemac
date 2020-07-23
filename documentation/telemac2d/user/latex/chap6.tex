@@ -44,17 +44,17 @@ This may have the following values:
 \item 7: Colebrooke-White law.
 \end{itemize}
 
-Option 6 can only be used in the \telkey{FRICTION DATA FILE}
-(see Appendix \ref{tel2d:app5}).
+Option 6 is only for boundary conditions,
 
-In the case of options 1 to 5, it is necessary to specify the value
+In the case of options 1 to 6, it is necessary to specify the value
 of the coefficient corresponding to the law chosen by means of the keyword
 \telkey{FRICTION COEFFICIENT}.
 This is of course only valid if the friction is constant in time and space.
 
-In the case of option 7, the keyword
+In the case of option 7, an additional coefficient is needed which can be given
+by the keyword
 \telkey{MANNING DEFAULT VALUE FOR COLEBROOK-WHITE LAW}
-(whose default value = 0.02) must be given.
+(whose default value = 0.02).
 
 If the friction coefficient varies in time (and possibly in space as well),
 it is necessary to use the \telfile{USER\_STRCHE} and/or \telfile{USER\_CORSTR}
@@ -84,28 +84,34 @@ The second one is available since release 6.0 and seems to be slightly better
 on dam break studies.
 
 
-\subsection{Non-submerged vegetation}
+\subsection{Vegetation friction}
 
-The effect of non-submerged vegetation can be added in the domain
-with the keyword \telkey{NON-SUBMERGED VEGETATION FRICTION} (default = NO).
+The effect of additional roughness by vegetation can be added 
+with the keyword \telkey{VEGETATION FRICTION} (default = NO).
 
-In this case, 2 additional data must be given:
-\telkey{DIAMETER OF ROUGHNESS ELEMENTS} and
-\telkey{SPACING OF ROUGHNESS ELEMENTS},
-whose respective devault values are 0.006~m and 0.14~m.
+This option can only be used with a definition of friction by domains,
+see Appendix \ref{tel2d:app5}. The vegetation laws and their parameters
+must be given in an extra file. Currently 8 vegetation laws are implemented. 
+Please find the details of the vegetation laws there description and application range in 
+\cite{folke2019vegetation} and the cited original literature. 
 
-They will be used in the Lindner law giving the drag coefficients of the
-vegetation.
-
-This option will be preferably used with a definition of friction by domains,
-see Appendix \ref{tel2d:app5}.
-
+In case of unsteady flow conditions which lead to 
+submerged and non-submerged vegetation 
+the vegetation law of Baptist is recommended. 
+In order to take the flexibility of vegetation 
+into account the approach of Jaervelae is recommended.
+The Lindner approach is not recommended as it can increase the overall computing
+time by approx. 20~\% because of the iteration of the drag coefficient. 
+This is only useful if the shape of the vegetation is cylindrical, 
+regularly arranged, non-submerged and 
+diameter and spacing are well known.
 
 \subsection{Wave friction enhancement}
 
-Non linear interaction between wave and currents for the computation of wave
-generated longshore current (wave friction enhancement,
-see \cite{OConnorYoo1988}) can be activated with the keyword
+Combined wave and current flows influence the resultant bed shear stress due to
+additional mass transport~\cite{OConnorYoo1988}.
+A proper consideration of the wave--current interaction effects on the friction
+coefficient can be accounted by activating with the keyword
 \telkey{WAVE ENHANCED FRICTION FACTOR} (default = NO).
 This feature is only possible by coupling \telemac{2d} with \tomawac.
 
@@ -298,10 +304,16 @@ A description of this model, implementation and validation can be found in
 It is a combination of the depth-averaged parabolic eddy viscosity model
 with the Prandl's mixing length theory for the horizontal in order to account
 both the vertical and horizontal turbulence production.
-The calibration coefficients $\alpha_t$ and $C_l$ may be changed in the
-\telfile{MIXLENGTH} subroutine.
-Default values are $\alpha_t = \frac{0.4}{6}$ and $C_l = 0.2666667$.
+The calibration coefficients $C_l$ and $\alpha_t$ used in the
+\telfile{MIXLENGTH} subroutine may be changed by the means of the
+\telkey{MIXING LENGTH MODEL COEFFICIENTS} which is an array of 2 values
+in the same order: $C_l$ ; $\alpha_t$.
+Default values are $C_l = 0.1066667$ ($C_l = \frac{4 \kappa}{15}$) and
+$\alpha_t$ = 0.0666667 ($\alpha_t = \frac{\kappa}{6}$)
+with $\kappa$ the Von Karman constant set by default at 0.4 in \telemac{2d}.
 
+Warning: until release 8.1, the $C_l$ default value was hard-coded in the
+\telfile{MIXLENGTH} subroutine at $\frac{4}{15}$ without the $\kappa$ factor.
 
 \subsection{Spalart-Allmaras model}
 
@@ -342,7 +354,9 @@ $A$ the effective area and $U$ is the velocity magnitude of the wind.
 The logical keyword \telkey{WIND} (default = NO, i.e. no wind) is used first of
 all for determining whether this influence is to be taken into account.
 If so, the coefficient is then provided with the keyword
-\telkey{COEFFICIENT OF WIND INFLUENCE} (see {\S} below).
+\telkey{COEFFICIENT OF WIND INFLUENCE} (see below) or automatically calculated
+if \telkey{COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED} = YES
+which is the default value since release 8.2.
 Since release 7.0, wind effect is managed using a new keyword,
 \telkey{OPTION FOR WIND} (default = 0): this keyword can have the following
 values:
@@ -376,7 +390,8 @@ The coefficient value can be obtained from many different formulas.
 This is the formula used by the Institute of Oceanographic Sciences
 (United Kingdom):
 
-
+\begin{table}[h!]
+\begin{center}
 \begin{tabular}{ll}
 
 if $\| \vec{U}_{wind} \| < 5$ m/s & $a_{wind}  = 0.565 \times 10^{-3}$ \\
@@ -384,19 +399,24 @@ if $5 < \| \vec{U}_{wind} \| < 19.22$ m/s &
  $a_{wind} = (- 0.12 + 0.137 \| \vec{U}_{wind} \| ) 10^{-3}$ \\
 if $\| \vec{U}_{wind} \| > 19.22$ m/s & $a_{wind} = 2.513 \times 10^{-3}$ \\
 \end{tabular}
-
+\end{center}
+\end{table}
 
 This formula can be activated by setting the keyword
 \telkey{COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED} to YES
-(default value is NO).
+(default value is YES since release 8.2).
+If YES, the value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten and
+the coefficient is automatically computed depending on the wind velocity.
 
-The parameter \telkey{COEFFICIENT OF WIND INFLUENCE} (default = 0.)
-asked for by \telemac{2D} is:
+If the previous keyword is set to NO (no automatic computation), the parameter
+\telkey{COEFFICIENT OF WIND INFLUENCE} asked for by \telemac{2D} is:
 $a_{wind} \frac{\rho_{air}}{\rho}$ and not only $a_{wind}$.
 
 $\rho_{air}$ is approximately 1.2 kg/m$^3$ and $\rho$ is 1,000 kg/m$^3$.
 Thus it is necessary to divide the value of a$_{wind}$ by 1,000
 to obtain the value of the \telemac{2D} keyword.
+The default value of \telkey{COEFFICIENT OF WIND INFLUENCE} has been set to
+$1.55 \times 10^{-6}$ since release 8.2.
 
 If there are tidal flats or dry zones in the domain, the wind may trigger
 unphysical velocities as it becomes the only driving term in the equations.
@@ -474,11 +494,12 @@ temperature.
 \subsection{Rainfall-runoff Modelling}
 
 Rainfall-runoff can be modelled with the Curve Number runoff model developed
-by USA Soil Conservation Service (from 1954).
+by USA Soil Conservation Service \cite{soil1972national}. It takes into 
+account infiltration processes to compute the effective rain induced runoff.
 Runoff potential is defined by a unique parameter called the Curve Number (CN)
 which is function of hydrological soil groups, land use, hydrologic surface
 condition of native pasture and antecedent moisture conditions.
-See for example Applied Hydrology (Chow, Maidment, Mays, 1988)
+See Applied Hydrology \citep{chow1988mays} 
 for more details and typical CN values. 
 
 The Curve Number runoff model is activated when the keyword
@@ -499,7 +520,8 @@ and can be set with the keyword \telkey{OPTION FOR INITIAL ABSTRACTION RATIO}
  2: revised method with $\lambda$ = 0.05 and automatic conversion of CN values).
 CN values to be given in input must correspond to the original method
 (initial abstraction ratio $\lambda$ = 0.2) and to normal antecedent moisture
-conditions.
+conditions. See \cite{woodward2003runoff} for more details about the initial
+abstraction ratio.
 
 Other options can be activated manually in the \telfile{RUNOFF\_SCS\_CN}
 subroutine (in folder sources/telemac2d):

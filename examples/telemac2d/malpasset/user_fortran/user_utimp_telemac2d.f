@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE USER_UTIMP_TELEMAC2D
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE USER_UTIMP_TELEMAC2D
+!                   *******************************
 !
      &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
@@ -62,6 +62,7 @@
       DATA    DEJA_UTIMP /.FALSE./
 !
       SAVE INUM,IH,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP, FON
+      INTEGER ID
 !
 !-----------------------------------------------------------------------
 !
@@ -192,7 +193,8 @@
 
       IF(LT.EQ.NIT) THEN
 !     MASS FILE
-        OPEN(UNIT=561456,FILE="../mass.txt")
+        CALL GET_FREE_ID(ID)
+        OPEN(UNIT=ID,FILE="../mass.txt")
         !MASS MATRIX CALCULATION
         DO I=1,MESH%NPOIN
           MESH%M%D%R(I)=0.D0
@@ -214,9 +216,9 @@
           MESH%M%D%R(I3)=MESH%M%D%R(I3)+DETM
         ENDDO
         DO I=1,MESH%NPOIN
-          WRITE(561456,*) MESH%M%D%R(I)
+          WRITE(ID,*) MESH%M%D%R(I)
         ENDDO
-        CLOSE(561456)
+        CLOSE(ID)
       ENDIF
 
 !

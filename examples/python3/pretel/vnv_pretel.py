@@ -66,6 +66,13 @@ class VnvStudy(AbstractVnvStudy):
         self.add_command('7_alter-3',
                          'run_selafin.py alter r2d_gouttedo.slf r2d_gouttedo_10m.slf --Z?="WATER DEPTH" --Z+? 10')
 
+        # Converting from latlong to utm
+        self.add_command('7_alter-ll2utm',
+                         'run_selafin.py alter bts3d-v7-latlon.slf r3d_utm.slf --ll2utm XXX')
+
+        # Converting from utm zone 24S to latlong
+        self.add_command('7_alter-utm2ll',
+                         'run_selafin.py alter bts3d-v7-utm.slf r3d_latlon.slf --utm2ll 28H')
 
         # Merge of an output from 0.0s to 1.8s with one from 2.0s to 4.0s
         self.add_command('vnv_8_merge',

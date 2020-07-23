@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE METEO
-!                    ****************
+!                   ****************
+                    SUBROUTINE METEO
+!                   ****************
 !
      &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,AT,LT,NPOIN,VENT,ATMOS,
      & ATMFILEA,ATMFILEB,FILES,LISTIN,
@@ -304,7 +304,7 @@
       IF(VENT) THEN
         DO I=1,NPOIN
           WINDX(I)= 0.D0
-          WINDY(I)= 0.D0 
+          WINDY(I)= 0.D0
           IF(ABS(X(I)).LE.1000.D0.AND.Y(I).LE.0.D0)THEN
             WINDX(I)= 30.D0
           ENDIF

@@ -75,21 +75,11 @@
 /  NUMERICAL PARAMETERS
 /----------------------------------------------------------------------
 /
- DISCRETIZATIONS IN SPACE        = 11;11
- TYPE OF ADVECTION               =  1;5
- SUPG OPTION                     =  1;0
+ TREATMENT OF THE LINEAR SYSTEM  = 2
+ TYPE OF ADVECTION               = 1;5
 /
- FREE SURFACE GRADIENT COMPATIBILITY   = 0.9
- IMPLICITATION FOR DEPTH               = 0.6
- IMPLICITATION FOR VELOCITY            = 0.6
-/
- MASS-LUMPING ON H = 1
- H CLIPPING = YES
-/ MINIMUM VALUE OF DEPTH = 0.001
-/
- SOLVER = 2
  SOLVER ACCURACY                         = 1.E-8
- MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
+ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 500
 /
 /----------------------------------------------------------------------
 /

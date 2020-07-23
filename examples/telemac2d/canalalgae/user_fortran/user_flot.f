@@ -1,9 +1,9 @@
-!                    ********************
-                     SUBROUTINE USER_FLOT
-!                    ********************
+!                   ********************
+                    SUBROUTINE USER_FLOT
+!                   ********************
 !
      &(XFLOT,YFLOT,NFLOT,NFLOT_MAX,X,Y,IKLE,NELEM,NELMAX,NPOIN,
-     & TAGFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
+     & TAGFLO,CLSFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -45,6 +45,7 @@
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
       INTEGER, INTENT(INOUT)          :: NFLOT
       INTEGER, INTENT(INOUT)          :: TAGFLO(NFLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: CLSFLO(NFLOT_MAX)
       INTEGER, INTENT(INOUT)          :: ELTFLO(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),AT
       DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NFLOT_MAX)
@@ -58,10 +59,10 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LT.EQ.ALGAE_START) THEN
+      IF(LT.EQ.0) THEN
         DO I=1,NFLOT_MAX
-          CALL ADD_PARTICLE(0.175D0,0.45D0,0.D0,I,NFLOT,
-     &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,
+          CALL ADD_PARTICLE(0.175D0,0.45D0,0.D0,I,1,NFLOT,
+     &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,CLSFLO,
      &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
      &                    0.D0,0.D0,0.D0,0.D0,0,0)
         END DO

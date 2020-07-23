@@ -33,10 +33,8 @@ GRAPHIC PRINTOUT PERIOD                         : 25000
 LISTING PRINTOUT PERIOD                         : 1000
 NUMBER OF TIME STEPS                            : 100000
 MASS-BALANCE                                    : YES
-INFORMATION ABOUT SOLVER                        : YES
 /TREATMENT OF THE LINEAR SYSTEM : 2
 SOLVER : 7
-/PRECONDITIONING : 2
 /
 /---------------------------------------------------------------------/
 /       INITIAL CONDITIONS                                            /
@@ -61,3 +59,6 @@ FRICTION COEFFICIENT                            : 54.25
 TURBULENCE MODEL                                : 1
 /
 /---------------------------------------------------------------------/
+/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 1

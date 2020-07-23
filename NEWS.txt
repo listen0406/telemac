@@ -1,7 +1,86 @@
 Trunk
 ===========================
-TELAPY: New function mpi_get, mpi_get_array (and set equivalent) to get array
-over global mesh
+
+KHIONE: fix static border ice criteria, fix clogging model,
+new logic for ice processes, remove ice cover dynamics obsolete developments,
+remove coupling with waqtel, add new keywords for frazil ice thermal growth
+and thermal budget, new semi-implicit source for frazil thermal growth,
+new multiclass frazil ice model with thermal growth and decay,
+secondary nucleation, flocculation, precipitation, salinity effects and turbulence
+
+TELEMAC-2D: adding a variable ADR_TRAC (address of tracers) for TELEMAC-2D
+rather than using multiple hard-coded values
+
+TELEMAC-3D: fix keeping longitude/latitude coordinates writing with TELEMAC-3D
+
+TELEMAC-2D+TELEMAC-3D: new keyword to tell if bottom smoothings are to be done
+after or before user modifications of bottom:
+BOTTOM SMOOTHINGS AFTER USER MODIFICATIONS
+
+TELEMAC-3D: velocity components + tracers values at the free surface as
+variables for graphic printouts of the 2D RESULT FILE
+
+PARALLEL: new generic function:
+Function that had the same functionalities but different argument types can now be called using the same function.
+For example instead of using p_imax, p_dmax you use p_max for both case.
+  - P_IMAX, P_DMAX => P_MAX
+  - P_IMIN, P_DMIN => P_MIN
+  - P_ISUM, P_DSUM => P_SUM
+  - MPI_ADDRESS1, MPI_ADDRESS2, MPI_ADDRESS3 => MPI_ADDRESS
+  - P_IMAX_ARRAY, P_DMAX_ARRAY => P_MAX_ARRAY
+  - P_MPI_ALLTOALLV_I, P_MPI_ALLTOALLV_OIL, P_MPI_ALLTOALLV_ALG, P_MPI_ALLTOALLV_CHARAC => P_MPI_ALLTOALLV
+  - P_DREAD, P_IREAD, P_IREADI8, P_IREADI => P_READ
+  - P_DWRIT, P_IWRIT, P_IWRITI8, P_IWRITI => P_WRITE
+
+TELEMAC-2D: new vegetation friction laws
+
+Python: New script manip_cas.py to check/sort you steering file
+
+TELEMAC-2D: fix restart mode with tracers (T1 was missing)
+
+TELEMAC-3D: fix the overwriting of TELEMAC-3D boundary conditions when coupling
+with TOMAWACT3D
+
+TELEMAC-3D: fix for RESTART FILE with NON-HYDROSTATIC VERSION = NO
+
+TELEMAC-2D: new default values for 3 keywords:
+  - TREATMENT OF THE LINEAR SOLVER = 2 (i.e. wave equation, old = 1: coupled),
+  - COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED = YES,
+  - COEFFICIENT OF WIND INFLUENCE = 1.55E-6 (rather than 0.).
+
+TELEMAC-2D: New finite volume architecture
+
+TELEMAC-2D: new keyword to calibrate the 2D mixing length turbulence model
+  - MIXING LENGTH MODEL COEFFICIENTS
+
+TELEMAC-3D: new default value for keyword COEFFICIENT OF WIND INFLUENCE VARYING
+WITH WIND SPEED = YES (old = NO)
+
+TELEMAC-3D: new keywords
+  - MINIMUM VOLUME OF 3D ELEMENTS
+  - MINIMUM DISTANCE BETWEEN PLANES CLOSE TO THE BOTTOM
+  - MINIMUM DISTANCE BETWEEN PLANES CLOSE TO THE FREE SURFACE
+  - THRESHOLD HEIGHT BEFORE CRUSHED ELEMENTS
+
+TELEMAC-3D: fix the reading of BINARY BOUNDARY DATA FILE and the computation
+of HBOR using it in BORD3D
+
+TELEMAC-3D: fix the bad initialisation of wave variables transmitted to GAIA
+in case of triple coupling TELEMAC-3D+TOMAWAC+GAIA
+
+TELEMAC-3D: fix of wrong argument when calling CVDF3D with Spalart-Allmaras or
+DES turbulence models, now connected to a k-epsilon model parameter
+
+TELEMAC-3D: Deleted keywords
+  - 3D RESULT FILE BINARY
+  - 2D RESULT FILE BINARY
+
+TELEMAC-2D: Deleted keywords
+  - PSI SCHEME OPTION
+  - PROPAGATION OPTION
+  - UPWIND COEFFICIENTS
+  - TIME STEP REDUCTION FOR K-EPSILON MODEL
+  - COUPLING DIRECTORY
 
 TOMAWAC: Changing name of variables in spectrum file now FXXXXXPT2DXXXXXX (for
 exmaple F00001PT2D000303)

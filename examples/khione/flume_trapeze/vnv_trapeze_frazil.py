@@ -27,188 +27,189 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
+        # TODO: wet/dry interface problem
 
-        # flow down a flat flume (initial steady state)
-        self.add_study('vnv_1',
-                       'telemac2d',
-                       't2d_trapeze_ini.cas')
+#        # flow down a flat flume (initial steady state)
+#        self.add_study('vnv_1',
+#                       'telemac2d',
+#                       't2d_trapeze_ini.cas')
 
-        # thermal model with fazil ice growth (serial)
-        self.add_study('vnv_2',
-                       'telemac2d',
-                       't2d_trapeze.cas')
+#        # thermal model with fazil ice growth (serial)
+#        self.add_study('vnv_2',
+#                       'telemac2d',
+#                       't2d_trapeze.cas')
 
-        # thermal model with fazil ice growth (parallel)
-        cas = TelemacCas('t2d_trapeze.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
+#        # thermal model with fazil ice growth (parallel)
+#        cas = TelemacCas('t2d_trapeze.cas', get_dico('telemac2d'))
+#        cas.set('PARALLEL PROCESSORS', 4)
 
-        self.add_study('vnv_3',
-                       'telemac2d',
-                       't2d_trapeze_par.cas',
-                       cas=cas)
+#        self.add_study('vnv_3',
+#                       'telemac2d',
+#                       't2d_trapeze_par.cas',
+#                       cas=cas)
 
-        del cas
+#        del cas
 
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-        self.check_epsilons('vnv_2:T2DRES', 'f2d_trapeze.slf', eps=[1.E-6])
+#        self.check_epsilons('vnv_2:T2DRES', 'f2d_trapeze.slf', eps=[1.E-6])
 
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot1d, plot2d_scalar_filled_contour
-        from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
-            vnv_plot1d_history, vnv_plot1d_polylines
+#        from postel.plot_actions import plot1d, plot2d_scalar_filled_contour
+#        from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
+#            vnv_plot1d_history, vnv_plot1d_polylines
 
-        geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
-        res_vnv_1 = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
-        res_vnv_2 = TelemacFile(self.get_study_file('vnv_2:T2DRES'))
-        res_vnv_3 = TelemacFile(self.get_study_file('vnv_3:T2DRES'))
+#        geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+#        res_vnv_1 = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
+#        res_vnv_2 = TelemacFile(self.get_study_file('vnv_2:T2DRES'))
+#        res_vnv_3 = TelemacFile(self.get_study_file('vnv_3:T2DRES'))
 
-        #======================================================================
-        # DESCRIPTION PLOTS:
-        #
-        #Plotting mesh
-        vnv_plot2d(\
-            'BOTTOM',
-            geo,
-            record=0,
-            plot_mesh=True,
-            annotate_bnd=True,
-            filled_contours=False,
-            fig_size=(14, 2.5),
-            fig_name='img/mesh',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',)
+#        #======================================================================
+#        # DESCRIPTION PLOTS:
+#        #
+#        #Plotting mesh
+#        vnv_plot2d(\
+#            'BOTTOM',
+#            geo,
+#            record=0,
+#            plot_mesh=True,
+#            annotate_bnd=True,
+#            filled_contours=False,
+#            fig_size=(14, 2.5),
+#            fig_name='img/mesh',
+#            x_label='$x$ $(m)$',
+#            y_label='$y$ $(m)$',)
 
-        # Plotting bottom
-        vnv_plot2d(\
-            'BOTTOM',
-            geo,
-            record=0,
-            filled_contours=True,
-            fig_size=(14, 2.5),
-            fig_name='img/bottom',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            cbar_label='Bottom (m)')
+#        # Plotting bottom
+#        vnv_plot2d(\
+#            'BOTTOM',
+#            geo,
+#            record=0,
+#            filled_contours=True,
+#            fig_size=(14, 2.5),
+#            fig_name='img/bottom',
+#            x_label='$x$ $(m)$',
+#            y_label='$y$ $(m)$',
+#            cbar_label='Bottom (m)')
 
-        #======================================================================
-        # FIRST OBSERVATION:
-        #
-        # Plotting temperature map
-        vnv_plot2d(\
-            'TEMPERATURE',
-            res_vnv_2,
-            record=-1,
-            filled_contours=True,
-            mask_tidal_flats=True,
-            tidal_flats_threshold=0.01,
-            plot_mesh=True,
-            plot_only_dry_mesh=True,
-            fig_size=(14, 2.5),
-            fig_name='img/T-2d_scalarmap',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            cbar_label='$T$ $(^\circ C)$')
+#        #======================================================================
+#        # FIRST OBSERVATION:
+#        #
+#        # Plotting temperature map
+#        vnv_plot2d(\
+#            'TEMPERATURE',
+#            res_vnv_2,
+#            record=-1,
+#            filled_contours=True,
+#            mask_tidal_flats=True,
+#            tidal_flats_threshold=0.01,
+#            plot_mesh=True,
+#            plot_only_dry_mesh=True,
+#            fig_size=(14, 2.5),
+#            fig_name='img/T-2d_scalarmap',
+#            x_label='$x$ $(m)$',
+#            y_label='$y$ $(m)$',
+#            cbar_label='$T$ $(^\circ C)$')
 
-        # Plotting frazil map
-        vnv_plot2d(\
-            'FRAZIL',
-            res_vnv_2,
-            record=-1,
-            filled_contours=True,
-            mask_tidal_flats=True,
-            tidal_flats_threshold=0.01,
-            plot_mesh=True,
-            plot_only_dry_mesh=True,
-            fig_size=(14, 2.5),
-            fig_name='img/Cf-2d_scalarmap',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            cbar_label='$C_f$ (volume fraction)')
+#        # Plotting frazil map
+#        vnv_plot2d(\
+#            'FRAZIL',
+#            res_vnv_2,
+#            record=-1,
+#            filled_contours=True,
+#            mask_tidal_flats=True,
+#            tidal_flats_threshold=0.01,
+#            plot_mesh=True,
+#            plot_only_dry_mesh=True,
+#            fig_size=(14, 2.5),
+#            fig_name='img/Cf-2d_scalarmap',
+#            x_label='$x$ $(m)$',
+#            y_label='$y$ $(m)$',
+#            cbar_label='$C_f$ (volume fraction)')
 
-        #----------------------------------------------------------------------
-        # Plotting difference between scal and parallel run
-        fig, ax = plt.subplots(1, 1, figsize=(14, 2.5))
+#        #----------------------------------------------------------------------
+#        # Plotting difference between scal and parallel run
+#        fig, ax = plt.subplots(1, 1, figsize=(14, 2.5))
 
-        val_scal = res_vnv_2.get_data_value('FRAZIL', -1)
-        val_par = res_vnv_3.get_data_value('FRAZIL', -1)
-        diff = val_scal - val_par
+#        val_scal = res_vnv_2.get_data_value('FRAZIL', -1)
+#        val_par = res_vnv_3.get_data_value('FRAZIL', -1)
+#        diff = val_scal - val_par
 
-        plot2d_scalar_filled_contour(fig, ax, res_vnv_2.tri, diff,
-                                     data_name='$C_f$ (volume fraction)')
+#        plot2d_scalar_filled_contour(fig, ax, res_vnv_2.tri, diff,
+#                                     data_name='$C_f$ (volume fraction)')
 
-        print(" "*8+"~> Plotting img/Cf-dif")
-        plt.savefig('img/Cf-dif')
-        plt.clf()
+#        print(" "*8+"~> Plotting img/Cf-dif")
+#        plt.savefig('img/Cf-dif')
+#        plt.clf()
 
-        #----------------------------------------------------------------------
-        # Plot timeseries on points:
-        xpos = [50, 200, 350]
+#        #----------------------------------------------------------------------
+#        # Plot timeseries on points:
+#        xpos = [50, 200, 350]
 
-        for x in xpos:
-            plot1d_history_TCf(\
-                res=res_vnv_2,
-                points=[[x, 18.]],
-                xlim=[datetime.datetime(2016, 12, 2, 0, 0, 0),
-                      datetime.datetime(2016, 12, 2, 4, 0, 0)],
-                fig_name='img/timeseries_TCf_at_xy={}_75'.format(int(x)))
+#        for x in xpos:
+#            plot1d_history_TCf(\
+#                res=res_vnv_2,
+#                points=[[x, 18.]],
+#                xlim=[datetime.datetime(2016, 12, 2, 0, 0, 0),
+#                      datetime.datetime(2016, 12, 2, 4, 0, 0)],
+#                fig_name='img/timeseries_TCf_at_xy={}_75'.format(int(x)))
 
-        #----------------------------------------------------------------------
-        # Plotting profile
-        vnv_plot1d_polylines(\
-            'FREE SURFACE',
-            res_vnv_2,
-            legend_labels='free surface',
-            record=-1,
-            poly=[[0., 18.], [400., 18.]],
-            poly_number=[50],
-            fig_size=(10, 3),
-            y_label='$z$ $(m)$',
-            x_label='$x$ $(m)$',
-            fig_name='img/profile_elevation',
-            plot_bottom=True)
+#        #----------------------------------------------------------------------
+#        # Plotting profile
+#        vnv_plot1d_polylines(\
+#            'FREE SURFACE',
+#            res_vnv_2,
+#            legend_labels='free surface',
+#            record=-1,
+#            poly=[[0., 18.], [400., 18.]],
+#            poly_number=[50],
+#            fig_size=(10, 3),
+#            y_label='$z$ $(m)$',
+#            x_label='$x$ $(m)$',
+#            fig_name='img/profile_elevation',
+#            plot_bottom=True)
 
-        tf = res_vnv_2.times[-1]
-        times = [tf/2., tf]
+#        tf = res_vnv_2.times[-1]
+#        times = [tf/2., tf]
 
-        vnv_plot1d_polylines(\
-            'TEMPERATURE',
-            res_vnv_2,
-            legend_labels='',
-            time=times,
-            poly=[[0., 18.], [400., 18.]],
-            poly_number=[150],
-            fig_size=(10, 4),
-            y_label='$T$ $(\degree C)$',
-            x_label='$x$ $(m)$',
-            fig_name='img/profile_T',
-            plot_bottom=False)
+#        vnv_plot1d_polylines(\
+#            'TEMPERATURE',
+#            res_vnv_2,
+#            legend_labels='',
+#            time=times,
+#            poly=[[0., 18.], [400., 18.]],
+#            poly_number=[150],
+#            fig_size=(10, 4),
+#            y_label='$T$ $(\degree C)$',
+#            x_label='$x$ $(m)$',
+#            fig_name='img/profile_T',
+#            plot_bottom=False)
 
-        vnv_plot1d_polylines(\
-            'FRAZIL',
-            res_vnv_2,
-            legend_labels='',
-            time=times,
-            poly=[[0., 18.], [400., 18.]],
-            poly_number=[150],
-            fig_size=(10, 4),
-            y_label='$C_f$ (volume fraction)',
-            x_label='$x$ $(m)$',
-            fig_name='img/profile_Cf',
-            plot_bottom=False)
+#        vnv_plot1d_polylines(\
+#            'FRAZIL',
+#            res_vnv_2,
+#            legend_labels='',
+#            time=times,
+#            poly=[[0., 18.], [400., 18.]],
+#            poly_number=[150],
+#            fig_size=(10, 4),
+#            y_label='$C_f$ (volume fraction)',
+#            x_label='$x$ $(m)$',
+#            fig_name='img/profile_Cf',
+#            plot_bottom=False)
 
-        # Closing files
-        geo.close()
-        res_vnv_1.close()
-        res_vnv_2.close()
-        res_vnv_3.close()
+#        # Closing files
+#        geo.close()
+#        res_vnv_1.close()
+#        res_vnv_2.close()
+#        res_vnv_3.close()
 
 def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     """

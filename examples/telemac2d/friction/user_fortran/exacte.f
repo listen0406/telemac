@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE EXACTE
-!                    *****************
+!                   *****************
+                    SUBROUTINE EXACTE
+!                   *****************
 !
      &(H,X,NPOIN)
 !
@@ -162,9 +162,9 @@
         DO J=1,ITMAX-1
 !
           IF(X(I).LT.XIN(J).AND.X(I).GT.XIN(J+1))THEN
-             DXIN=XIN(J)-XIN(J+1)
-             H(I)=(1.D0/DXIN)*((XIN(J)-X(I))*YIN(J+1)+
-     &                         (X(I)-XIN(J+1))*YIN(J))
+            DXIN=XIN(J)-XIN(J+1)
+            H(I)=(1.D0/DXIN)*((XIN(J)-X(I))*YIN(J+1)+
+     &                        (X(I)-XIN(J+1))*YIN(J))
             CYCLE
 !           DEBUG
             IF(H(I).LE.0.D0)THEN

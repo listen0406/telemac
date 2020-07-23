@@ -21,6 +21,26 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
         #======================================================================
+        # KIN1 run
+        cas = TelemacCas('t2d_thacker-fv.cas', get_dico('telemac2d'))
+        cas.set('FINITE VOLUME SCHEME', 1)
+        self.add_study('kin1_seq', 'telemac2d', 't2d_thacker-fv.cas', cas=cas)
+        # KIN1 parallel mode
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('kin1_par', 'telemac2d', 't2d_thacker-fv_par.cas', cas=cas)
+        del cas
+
+        #======================================================================
+        # HLLC1 run
+        cas = TelemacCas('t2d_thacker-fv.cas', get_dico('telemac2d'))
+        cas.set('FINITE VOLUME SCHEME', 5)
+        self.add_study('hllc1_seq', 'telemac2d', 't2d_thacker-fv.cas', cas=cas)
+        # HLLC1 parallel mode
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('hllc1_par', 'telemac2d', 't2d_thacker-fv_par.cas', cas=cas)
+        del cas
+
+        #======================================================================
         # charac run
         self.add_study('char_seq', 'telemac2d', 't2d_thacker-charac.cas')
         # charac run in parallel
@@ -47,43 +67,26 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('eria_par', 'telemac2d', 't2d_thacker-eria_par.cas', cas=cas)
         del cas
 
-        #======================================================================
-        # waf run
-        self.add_study('waf_seq', 'telemac2d', 't2d_thacker-waf.cas')
-
-        #======================================================================
-        # kin1 run
-        self.add_study('kin1_seq', 'telemac2d', 't2d_thacker-kin1.cas')
-        # kin1 run in parallel
-        cas = TelemacCas('t2d_thacker-kin1.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('kin1_par', 'telemac2d', 't2d_thacker-kin1_par.cas', cas=cas)
-        del cas
-
-        #======================================================================
-        # hllc run
-        self.add_study('hllc_seq', 'telemac2d', 't2d_thacker-hllc.cas')
-        # hllc run in parallel
-        cas = TelemacCas('t2d_thacker-hllc.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('hllc_par', 'telemac2d', 't2d_thacker-hllc_par.cas', cas=cas)
-        del cas
 
     def _check_results(self):
         """
         Post-treatment processes
         """
         # Comparison with the last time frame of the reference file.
+        self.check_epsilons('kin1_seq:T2DRES', 'f2d_thacker-kin1.slf', eps=[1e-8])
+        self.check_epsilons('kin1_par:T2DRES', 'f2d_thacker-kin1.slf', eps=[1e-8])
+        self.check_epsilons('kin1_seq:T2DRES' , 'kin1_par:T2DRES', eps=[1e-8])
+
+        self.check_epsilons('hllc1_seq:T2DRES', 'f2d_thacker-hllc1.slf', eps=[1e-8])
+        self.check_epsilons('hllc1_par:T2DRES', 'f2d_thacker-hllc1.slf', eps=[1e-2])
+        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES', eps=[1e-2])
+
+        self.check_epsilons('char_seq:T2DRES' , 'char_par:T2DRES', eps=[2e-1])
+        self.check_epsilons('nerd_seq:T2DRES' , 'nerd_par:T2DRES', eps=[2e-1])
         self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker.slf',
                             eps=[1e-4, 1e-4, 1e-4, 1e-4, 1.E-15,\
                                  1.E-15, 1.E-15, 1.E-15, 1.E-15])
-
-        # sequential parallel comparison
-        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[2e-1])
-        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[2e-1])
-        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1e-1])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1e-1])
-        self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES', eps=[1e-1])
+        self.check_epsilons('eria_seq:T2DRES' , 'eria_par:T2DRES', eps=[2e-1])
 
         # verification of epsilon with analytic solution
         for name, study in self.studies.items():

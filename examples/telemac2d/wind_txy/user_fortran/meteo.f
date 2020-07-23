@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE METEO
-!                    ****************
+!                   ****************
+                    SUBROUTINE METEO
+!                   ****************
 !
      &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,AT,LT,NPOIN,VENT,ATMOS,
      & ATMFILEA,ATMFILEB,FILES,LISTIN,
@@ -247,7 +247,7 @@
           ! READ STATION COORDINATES
             DO B = 1,NUMSTA
               READ(UL,*) XX(B), YY(B)
-           !WRITE(*,*) XX(B), YY(B)
+            !WRITE(*,*) XX(B), YY(B)
             ENDDO
 !
           ! READ THE WIND TIME SERIES FROM THE INPUT FILE

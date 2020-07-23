@@ -85,27 +85,17 @@
 /----------------------------------------------------------------------
 /
  DISCRETIZATIONS IN SPACE        = 11;11
- TYPE OF ADVECTION               = 1;5;14
- SUPG OPTION                     = 1;2;1
+ TYPE OF ADVECTION               = 1;5;4
+ SUPG OPTION                     = 1;0;1
+ MASS-LUMPING ON H               = 1
 /
  FREE SURFACE GRADIENT COMPATIBILITY   = 0.9
- IMPLICITATION FOR DEPTH               = 0.6
- IMPLICITATION FOR VELOCITY            = 0.6
-/ IMPLICITATION COEFFICIENT OF TRACERS  = 0.6
+ IMPLICITATION FOR DEPTH               = 1.0
+ IMPLICITATION FOR VELOCITY            = 1.0
 /
- MASS-LUMPING ON H = 1
- H CLIPPING = YES
-/ MINIMUM VALUE OF DEPTH = 0.001
-/
- SOLVER = 2
+ SOLVER                                  = 2
  SOLVER ACCURACY                         = 1.E-8
- MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
-/
-/ SOLVER FOR DIFFUSION OF TRACERS         = 7
-/ ACCURACY FOR DIFFUSION OF TRACERS       = 1.E-8
-/ MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS = 250
-/ SOLVER OPTION FOR TRACERS DIFFUSION     = 2
-/
+ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 500
 /
 /----------------------------------------------------------------------
 /  THERMIC PROCESS
@@ -113,7 +103,7 @@
 /
  COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_border-ice.cas'
- AIR PRESSURE = YES
+ AIR PRESSURE           = YES
 /
 /----------------------------------------------------------------------
 /

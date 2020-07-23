@@ -18,6 +18,11 @@ By default, the \telfile{CORFON} subroutine (which calls the
 of bottom smoothings equal to \telfile{LISFON},
 i.e. equal to the number specified by the keyword \telkey{BOTTOM SMOOTHINGS}
 for which the default value is 0 (no smoothing).
+The call to bottom smoothings can be done after or before the call to
+\telfile{USER\_CORFON} in the \telfile{CORFON} subroutine with the keyword
+\telkey{BOTTOM SMOOTHINGS AFTER USER MODIFICATIONS}.
+By default, potential bottom smoothings are done after potential modifications
+of the bottom in \telfile{USER\_CORFON} subroutine (default = YES).
 
 The \telfile{CORFON} subroutine is not called up
 if a computation is continued.
@@ -207,11 +212,11 @@ and must be done with great care!
 \section{Coupling}
 \label{sec:coupling}
 
-The principle of coupling two (or in theory more) simulation modules involves
+The principle of coupling two or several simulation modules involves
 running the two calculations simultaneously and exchanging the various results
 at each time step.
-For example, the following principle is used to couple a hydrodynamic module
-and a sediment transport module:
+For example, the following principle is used to couple the hydrodynamic module
+and the sediment transport module:
 
 \begin{itemize}
 \item The two codes perform the calculation at the initial instant
@@ -252,6 +257,9 @@ The values of this keyword can be:
 
 \item \telkey{COUPLING WITH} = `TOMAWAC' for coupling with the \tomawac module,
 
+\item \telkey{COUPLING WITH} = `TOMAWAC2' for coupling with the \tomawac module
+and possibly different geometry files (see below),
+
 \item \telkey{COUPLING WITH} = `WAQTEL' for coupling with the \waqtel module,
 
 \item \telkey{COUPLING WITH} = `KHIONE' for coupling with the \khione module.
@@ -260,7 +268,8 @@ The values of this keyword can be:
 \end{itemize}
 
 If wanting to couple with 2 modules or more, the differents modules are to
-be written in the \telkey{COUPLING WITH} separated with semicolon.
+be written in the \telkey{COUPLING WITH} separated with semicolon, for example:
+\telkey{COUPLING WITH} = `GAIA, TOMAWAC'.
 
 Depending on the module(s) used, the keywords
 \telkey{GAIA STEERING FILE}, \telkey{SISYPHE STEERING FILE},
@@ -294,6 +303,22 @@ Note that AED2 is currently not coupled with \telemac{2d} contrary to
 Please refer to the \waqtel documentation for additional informations for
 \waqtel.\\
 
+If coupling with the ice module \khione, the integer keyword
+\telkey{ICE PROCESSES} must be set to a value different from 1
+(default = 1) in the \telemac{2d} steering file.
+This keyword provides the ice process number with the number being defined on
+the basis of a multiplication of primary numbers (2, 3, 5, 7, 11, 13\ldots).
+For instance, 14 (= 2 $\times$ 7) activates processes 2 and 7.
+The possible choices are:
+\begin{itemize}
+\item 0: all available processes are included,
+\item 1: no ice process included (default value),
+\item 2: thermal budget+frazil growth,
+\item 3: ice cover impact on hydrodynamics,
+\item 5: clogging on racks,
+\item 7: static border ice growth.
+\end{itemize}
+
 The FORTRAN files of the different modules can be used and are compiled
 independently (check that the FORTRAN files of \gaia, \sisyphe and \tomawac
 do not contain a main program).\\
@@ -308,10 +333,44 @@ communications with DELWAQ.\\
 In the case of coupling \telemac{2d} and \sisyphe, the bed roughness can be
 determined directly by \sisyphe if the keyword
 \telkey{BED ROUGHNESS PREDICTION} is enabled in the settings file
-sediment transport model.
+sediment transport model. This option can be useful for applications
+accounting for rippled or mega-rippled bed or dunes.
 If this option is used, the friction law on the bottom used
 in the hydrodynamic calculation of \telemac{2d} must necessarily be
-the law of Nikuradse (\telkey{LAW OF BOTTOM FRICTION} = 5).
+the law of Nikuradse (\telkey{LAW OF BOTTOM FRICTION} = 5).\\
+
+A very particular coupling can be performed using \telkey{COUPLING WITH} =
+'TOMAWAC2'.
+In that case, the geometry files of \telemac{2d} and \tomawac do not need
+to be the same anymore.
+It only works if MPI is available and if the two geometry files contain
+variables indicating nodes and weights to be used to interpolate for each node
+of the mesh.
+
+For example, if the \tomawac geometry file contains the variables:
+
+\begin{lstlisting}
+TELTOM01 = 1, 1, 2, 4
+TELTOM02 = 2, 2, 3, 5
+TELTOM03 = 3, 3, 4, 6
+TELTOM01WTS = 0.33, 0., 0.33, 0.5
+TELTOM02WTS = 0.33, 1., 0.33, 0.
+TELTOM03WTS = 0.34, 0., 0.34, 0.5
+\end{lstlisting}
+
+Then to interpolate the values on the first point,
+\tomawac uses the points 1, 2, 3 of the \telemac{2d} geometry file with the
+weights 0.33, 0.33, 0.34,
+for the second one: 1, 2, 3 with the weights 0., 1., 0.,
+for the third one: 2, 3, 4 with the weights 0.33, 0.33, 0.34
+and for the fourth one: 4, 5, 6 with the weights 0.5, 0., 0.5.
+Obviously for each triplet, the sum of weights has to be equal to 1.
+
+An example can be found in the littoral \sisyphe example with the two
+geometry files geo\_tom\_tom2tel\_diff.slf and
+geo\_t2d\_tel2tom\_diff.slf.
+
+In the future, this feature could be extended to the coupling of other modules.
 
 
 \section{Assigning a name to a point}
@@ -363,3 +422,5 @@ The \telfile{CHECKMESH} subroutine of the \bief library is available to look for
 errors in the mesh, e.g. superimposed points \ldots
 The keyword \telkey{CHECKING THE MESH} (default value = NO) should be activated
 to YES to call this subroutine.
+
+This option works in both sequential and parallel modes.

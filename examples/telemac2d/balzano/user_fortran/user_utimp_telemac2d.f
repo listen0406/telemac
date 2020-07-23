@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE USER_UTIMP_TELEMAC2D
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE USER_UTIMP_TELEMAC2D
+!                   *******************************
 !
      &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
@@ -83,6 +83,8 @@
       DOUBLE PRECISION EPTOT
       DOUBLE PRECISION ECTOT,ETOT
       DOUBLE PRECISION MASSBALANCE
+
+      INTEGER ID
 !
 !-----------------------------------------------------------------------
 !
@@ -192,26 +194,16 @@
 ! WRITE ENERGY BALANCE IN TXT FILE
 !
 !       IF PARALLEL ONLY WRITE WITH FIRST NODE
-        IF(NCSIZE.GT.1) THEN
-          IF(IPID.EQ.0) THEN
-            IF(LT.EQ.0) THEN
-              OPEN(UNIT=1846987,FILE='../energy_balance.txt')
-            ELSE
-              OPEN(UNIT=1846987,FILE='../energy_balance.txt',
-     &             POSITION='append')
-            ENDIF
-            WRITE(1846987,1004) AT, ECTOT, EPTOT, ETOT
-            CLOSE(1846987)
-          ENDIF
-        ELSE
+        CALL GET_FREE_ID(ID)
+        IF(IPID.EQ.0) THEN
           IF(LT.EQ.0) THEN
-            OPEN(UNIT=1846987,FILE='../energy_balance.txt')
+            OPEN(UNIT=ID,FILE='../energy_balance.txt')
           ELSE
-            OPEN(UNIT=1846987,FILE='../energy_balance.txt',
+            OPEN(UNIT=ID,FILE='../energy_balance.txt',
      &           POSITION='append')
           ENDIF
-          WRITE(1846987,1004) AT, ECTOT, EPTOT, ETOT
-          CLOSE(1846987)
+          WRITE(ID,1004) AT, ECTOT, EPTOT, ETOT
+          CLOSE(ID)
         ENDIF
       ENDIF
 !
@@ -223,30 +215,18 @@
 !
       IF(MOD(LT,CUSTOM_LEOPRD).EQ.0) THEN
 !       IF PARALLEL ONLY WRITE WITH FIRST NODE
-        IF(NCSIZE.GT.1) THEN
-          IF(IPID.EQ.0) THEN
-            IF(LT.EQ.0) THEN
-              OPEN(UNIT=1846154,FILE='../mass_balance.txt')
-            ELSE
-              OPEN(UNIT=1846154,FILE='../mass_balance.txt',
-     &             POSITION='append')
-            ENDIF
-!           WRITE CURRETN MASS AND MASS BALANCE
-            MASSBALANCE = MASSE0+MASSET+MASENT-MASSE2
-            WRITE(1846154,*) AT, MASSE2, MASSBALANCE
-            CLOSE(1846154)
-          ENDIF
-        ELSE
+        CALL GET_FREE_ID(ID)
+        IF(IPID.EQ.0) THEN
           IF(LT.EQ.0) THEN
-            OPEN(UNIT=1846154,FILE='../mass_balance.txt')
+            OPEN(UNIT=ID,FILE='../mass_balance.txt')
           ELSE
-            OPEN(UNIT=1846154,FILE='../mass_balance.txt',
+            OPEN(UNIT=ID,FILE='../mass_balance.txt',
      &           POSITION='append')
           ENDIF
 !         WRITE CURRETN MASS AND MASS BALANCE
           MASSBALANCE = MASSE0+MASSET+MASENT-MASSE2
-          WRITE(1846154,*) AT, MASSE2, MASSBALANCE
-          CLOSE(1846154)
+          WRITE(ID,*) AT, MASSE2, MASSBALANCE
+          CLOSE(ID)
         ENDIF
       ENDIF
 !
@@ -257,7 +237,8 @@
       IF(LT.EQ.NIT) THEN
 
 !     MASS MATRIX FILE COMPUTED WITH VECTOR
-        OPEN(UNIT=561456,FILE="../mass_matrix.txt")
+        CALL GET_FREE_ID(ID)
+        OPEN(UNIT=ID,FILE="../mass_matrix.txt")
 !       MASS MATRIX CALCULATION
         CALL VECTOR(MASSM,'=     ','MASVEC          ',
      &        IELMH,
@@ -265,9 +246,9 @@
      &        MESH,MSK,MASKEL)
 
         DO I=1,MESH%NPOIN
-          WRITE(561456,*) MASSM%R(I)
+          WRITE(ID,*) MASSM%R(I)
         ENDDO
-        CLOSE(561456)
+        CLOSE(ID)
 
       ENDIF
 !

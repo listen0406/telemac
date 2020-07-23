@@ -43,6 +43,7 @@ ZONE NUMBER IN GEOGRAPHIC SYSTEM                : 1
 /     SOURCE TERMS
 /--------------------------------------------------
 NUMBER OF BOTTOM SMOOTHINGS                     : 2
+BOTTOM SMOOTHINGS AFTER USER MODIFICATIONS      : NO
 LAW OF BOTTOM FRICTION                          : 3
 FRICTION COEFFICIENT FOR THE BOTTOM             : 25.
 VERTICAL TURBULENCE MODEL                       : 2

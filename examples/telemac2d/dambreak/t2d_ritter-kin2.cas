@@ -51,7 +51,8 @@ VELOCITY DIFFUSIVITY            = 0.
 /----------------------------------------------
 /
 EQUATIONS                       = 'SAINT-VENANT FV'
-FINITE VOLUME SCHEME            = 2
+FINITE VOLUME SCHEME            = 1
+FINITE VOLUME SCHEME SPACE ORDER= 2
 /
 OPTION FOR LIQUID BOUNDARIES    = 2
 /

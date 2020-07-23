@@ -66,6 +66,81 @@ class VnvStudy(AbstractVnvStudy):
 
 
 
+        # canal scalar mode
+        self.add_study('vnv_6',
+                       'telemac3d',
+                       't3d_canal-hydro_restart.cas')
+
+
+        # canal parallel mode
+        cas = TelemacCas('t3d_canal-hydro_restart.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_7',
+                       'telemac3d',
+                       't3d_canal-hydro_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+        # canal scalar mode
+        self.add_study('vnv_8',
+                       'telemac3d',
+                       't3d_canal-hydro_from_restart.cas')
+
+
+        # canal parallel mode
+        cas = TelemacCas('t3d_canal-hydro_from_restart.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('PREVIOUS COMPUTATION FILE', 'restart_canal_hydro_par.slf')
+
+        self.add_study('vnv_9',
+                       'telemac3d',
+                       't3d_canal-hydro_from_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+
+        # canal scalar mode
+        self.add_study('vnv_10',
+                       'telemac3d',
+                       't3d_canal-nonhydro_restart.cas')
+
+
+        # canal parallel mode
+        cas = TelemacCas('t3d_canal-nonhydro_restart.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_11',
+                       'telemac3d',
+                       't3d_canal-nonhydro_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+        # canal scalar mode
+        self.add_study('vnv_12',
+                       'telemac3d',
+                       't3d_canal-nonhydro_from_restart.cas')
+
+
+        # canal parallel mode
+        cas = TelemacCas('t3d_canal-nonhydro_from_restart.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('PREVIOUS COMPUTATION FILE', 'restart_canal_nonhydro_par.slf')
+
+        self.add_study('vnv_13',
+                       'telemac3d',
+                       't3d_canal-nonhydro_from_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
     def _check_results(self):
         """
         Post-treatment processes
@@ -100,6 +175,46 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:T3DRES',
                             'vnv_4:T3DRES',
                             eps=[1.E-8])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_6:T3DRST',
+                            'restart_canal_hydro.slf',
+                            eps=[1.E-13])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_7:T3DRST',
+                            'restart_canal_hydro.slf',
+                            eps=[1.E-13])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_10:T3DRST',
+                            'restart_canal_nonhydro.slf',
+                            eps=[1.E-13])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_11:T3DRST',
+                            'restart_canal_nonhydro.slf',
+                            eps=[1.E-7])
+
+        # Comparison between one way and intermediate step, sequential run.
+        self.check_epsilons('vnv_1:T3DRES',
+                            'vnv_8:T3DRES',
+                            eps=[1.E-11])
+
+        # Comparison between one way and intermediate step, parallel run.
+        self.check_epsilons('vnv_2:T3DRES',
+                            'vnv_9:T3DRES',
+                            eps=[1.E-11])
+
+        # Comparison between one way and intermediate step, sequential run.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'vnv_12:T3DRES',
+                            eps=[1.E-11])
+
+        # Comparison between one way and intermediate step, parallel run.
+        self.check_epsilons('vnv_4:T3DRES',
+                            'vnv_13:T3DRES',
+                            eps=[1.E-11])
 
 
     def _post(self):
