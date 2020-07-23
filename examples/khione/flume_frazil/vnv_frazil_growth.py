@@ -17,7 +17,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac2d', 'waqtel', 'khione']
+        self.tags = ['telemac2d', 'khione']
 
     def _pre(self):
         """
@@ -25,36 +25,28 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # initial steady state
-        self.add_study('vnv_1',
-                       'telemac2d',
-                       't2d_frazil_ini.cas')
+        self.add_study('vnv_1', 'telemac2d', 't2d_frazil_ini.cas')
 
-        # thermal model with fazil ice growth (serial)
-        self.add_study('vnv_2',
-                       'telemac2d',
-                       't2d_frazil.cas')
-
-        # thermal model with fazil ice growth (parallel)
-        cas = TelemacCas('t2d_frazil.cas', get_dico('telemac2d'))
+        # explicit thermal growth
+        self.add_study('vnv_2', 'telemac2d', 't2d_frazil_growth.cas')
+        cas = TelemacCas('t2d_frazil_growth.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_3',
-                       'telemac2d',
-                       't2d_frazil_par.cas',
-                       cas=cas)
+        self.add_study('vnv_3', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         del cas
 
-        # thermal model with fazil ice growth and salinity (serial)
-        self.add_study('vnv_4',
-                       'telemac2d',
-                       't2d_frazil_sal.cas')
-
-        # thermal model with fazil ice growth and salinity (parallel)
-        cas = TelemacCas('t2d_frazil_sal.cas', get_dico('telemac2d'))
+        # implicit thermal growth
+        cas = TelemacCas('t2d_frazil_growth.cas', get_dico('telemac2d'))
+        cas.set('KHIONE STEERING FILE', 'ice_frazil_growth_implicit.cas')
+        self.add_study('vnv_4', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_5',
-                       'telemac2d',
-                       't2d_frazil_sal_par.cas',
-                       cas=cas)
+        self.add_study('vnv_5', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
+        del cas
+
+        # thermal growth with salinity
+        cas = TelemacCas('t2d_frazil_growth_sal.cas', get_dico('telemac2d'))
+        self.add_study('vnv_6', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_7', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
         del cas
 
 
@@ -62,35 +54,20 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_2:T2DRES',
-                            'f2d_longflume.slf',
-                            eps=[1.E-3])
+        # Implicit thermal growth
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_growth_explicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_3:T2DRES', 'f2d_growth_explicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-6])
 
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_3:T2DRES',
-                            'f2d_longflume.slf',
-                            eps=[1.E-3])
+        # Explicit thermal growth
+        self.check_epsilons('vnv_4:T2DRES', 'f2d_growth_implicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_5:T2DRES', 'f2d_growth_implicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_4:T2DRES', 'vnv_5:T2DRES', eps=[1.E-6])
 
-        # Comparison between serial and parallel run.
-        self.check_epsilons('vnv_2:T2DRES',
-                            'vnv_3:T2DRES',
-                            eps=[1.])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_4:T2DRES',
-                            'f2d_longflume_sal.slf',
-                            eps=[1.E-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_5:T2DRES',
-                            'f2d_longflume_sal.slf',
-                            eps=[1.E-3])
-
-        # Comparison between serial and parallel run.
-        self.check_epsilons('vnv_4:T2DRES',
-                            'vnv_5:T2DRES',
-                            eps=[1.])
+        # Implicit thermal growth with salinity
+        self.check_epsilons('vnv_6:T2DRES', 'f2d_growth_salinity.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_7:T2DRES', 'f2d_growth_salinity.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_6:T2DRES', 'vnv_7:T2DRES', eps=[1.E-6])
 
 
     def _post(self):
@@ -108,6 +85,7 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_2 = TelemacFile(self.get_study_file('vnv_2:T2DRES'))
         res_vnv_3 = TelemacFile(self.get_study_file('vnv_3:T2DRES'))
         res_vnv_4 = TelemacFile(self.get_study_file('vnv_4:T2DRES'))
+        res_vnv_6 = TelemacFile(self.get_study_file('vnv_6:T2DRES'))
 
         #======================================================================
         # DESCRIPTION PLOTS:
@@ -140,6 +118,28 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # FIRST OBSERVATION:
         #
+        vnv_plot2d(\
+            'WATER DEPTH',
+            res_vnv_2,
+            record=-1,
+            filled_contours=True,
+            fig_size=(14, 2.5),
+            fig_name='img/H-2d_scalarmap',
+            x_label='$x$ $(m)$',
+            y_label='$y$ $(m)$',
+            cbar_label='$H$ $(m)$')
+
+        vnv_plot2d(\
+            'VELOCITY U',
+            res_vnv_2,
+            record=-1,
+            filled_contours=True,
+            fig_size=(14, 2.5),
+            fig_name='img/U-2d_scalarmap',
+            x_label='$x$ $(m)$',
+            y_label='$y$ $(m)$',
+            cbar_label='$U$ $(m/s)$')
+
         # Plotting frazil map
         vnv_plot2d(\
             'FRAZIL',
@@ -162,7 +162,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/T-2d_scalarmap',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
-            cbar_label=r'$T$ $(^\circ C)$')
+            cbar_label='$T$ $(^\circ C)$')
 
         #----------------------------------------------------------------------
         # Plotting difference between scal and parallel run
@@ -181,19 +181,19 @@ class VnvStudy(AbstractVnvStudy):
 
 
         #----------------------------------------------------------------------
-        res_list = [res_vnv_2, res_vnv_4]
-        res_labels = ['', '_sal']
+        res_list = [res_vnv_2, res_vnv_4, res_vnv_6]
+        res_labels = ['_explicit', '_implicit', '_salinity']
 
         for idx, res in enumerate(res_list):
 
             # Plot timeseries on points:
-            xpos = [1000.*i for i in range(2, 10, 1)]
+            xpos = [1000, 9000]
             for x in xpos:
                 plot1d_history_TCf(\
                     res=res,
                     points=[[x, 75.]],
                     xlim=[datetime.datetime(2016, 12, 2, 0, 0, 0),
-                          datetime.datetime(2016, 12, 2, 4, 0, 0)],
+                          datetime.datetime(2016, 12, 2, 1, 0, 0)],
                     fig_name='img/timeseries_TCf{}_at_xy={}_75'\
                         .format(res_labels[idx], int(x)))
 
@@ -212,7 +212,7 @@ class VnvStudy(AbstractVnvStudy):
                 plot_bottom=True)
 
             tf = res_vnv_2.times[-1]
-            times = [tf/10., 2.*tf/10., 3.*tf/10., 4.*tf/10.,  5.*tf/10., tf]
+            times = [tf/2., tf]
 
             vnv_plot1d_polylines(\
                 'TEMPERATURE',
@@ -254,17 +254,13 @@ class VnvStudy(AbstractVnvStudy):
                     fig_name='img/profile_S{}'.format(res_labels[idx]),
                     plot_bottom=False)
 
-        #======================================================================
-        # SENSIBILITY TO PHYSICAL AND NUMERICAL PARAMETERS:
-        #
-        #TODO
-
         # Closing files
         geo.close()
         res_vnv_1.close()
         res_vnv_2.close()
         res_vnv_3.close()
         res_vnv_4.close()
+        res_vnv_6.close()
 
 def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     """
@@ -290,10 +286,10 @@ def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     axb.grid()
     axb.plot(datetimes, C[0, :], label='Frazil', color='#e85113')
     # set labels
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%H"))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%M"))
     if xlim is not None:
         ax.set_xlim(xlim[0], xlim[1])
-    ax.set_xlabel('t (h)')
+    ax.set_xlabel('t (min)')
     ax.set_ylabel(r'$T$ $(\degree C)$')
     axb.set_ylabel('$C_f$ (volume fraction)')
     ax.legend(loc=3)
