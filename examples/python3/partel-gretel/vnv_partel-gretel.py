@@ -34,7 +34,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Using gretel.py to split a mesh
         self.add_command('vnv_gretel',
-                         'gretel.py --geo-file geo_gouttedo.slf --geo-file-format SERAFIN --res-file mesh --res-file-format SERAFIN --ncsize 4 --bnd-file geo_gouttedo.cli')
+                         'gretel.py --geo-file geo_gouttedo.slf --geo-file-format SERAFIN --res-file mesh --res-file-format SERAFIN --ncsize 4 --bnd-file geo_gouttedo.cli --method=1')
 
 
         # Using gretel.py to split a mesh with an input file

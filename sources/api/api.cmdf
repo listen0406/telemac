@@ -770,6 +770,7 @@ files: declarations_gaia.f
 [gretel]
 path: <root>|sources|utils|gretel
 files: gretel_autop.f
+  merge_data.f
 
 [hermes]
 path: <root>|sources|utils|hermes
