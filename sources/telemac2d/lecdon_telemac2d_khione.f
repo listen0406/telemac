@@ -1,6 +1,6 @@
-!                    **********************************
-                     SUBROUTINE LECDON_TELEMAC2D_KHIONE
-!                    **********************************
+!                   **********************************
+                    SUBROUTINE LECDON_TELEMAC2D_KHIONE
+!                   **********************************
 !
      &(MOTCAR,FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
 !
@@ -127,7 +127,7 @@
 !
 !----------------------------------------------------------------
 !
-       CALL NAMETRAC_KHIONE(NAMETRAC,NTRAC)
+      CALL NAMETRAC_KHIONE(NAMETRAC,NTRAC)
 !
 !----------------------------------------------------------------
 !

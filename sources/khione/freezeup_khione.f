@@ -1,6 +1,6 @@
-!                      **********************
-                       MODULE FREEZEUP_KHIONE
-!                      **********************
+!                     **********************
+                      MODULE FREEZEUP_KHIONE
+!                     **********************
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -28,9 +28,9 @@
 !
 !=======================================================================
 !
-!                    *************************
-                     SUBROUTINE THERMAL_GROWTH
-!                    *************************
+!                   *************************
+                    SUBROUTINE THERMAL_GROWTH
+!                   *************************
 !
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
      &    EPS,ALPHA,NUT,CONSTSS,LIMFLAG)
@@ -397,9 +397,9 @@
 !
 !=======================================================================
 !
-!              *******************************
-               SUBROUTINE SECONDARY_NUCLEATION
-!              *******************************
+!             *******************************
+              SUBROUTINE SECONDARY_NUCLEATION
+!             *******************************
 !
      &  ( I, TN, DT, SRCSN, EPS, LIMFLAG, MINFLAG )
 !
@@ -540,9 +540,9 @@
 !
 !=======================================================================
 !
-!              *******************************
-               SUBROUTINE FLOCCULATION_BREAKUP
-!              *******************************
+!             *******************************
+              SUBROUTINE FLOCCULATION_BREAKUP
+!             *******************************
 !
      &  ( I, TN, DT, SRCFB, LIMFLAG, MINFLAG )
 !
@@ -630,9 +630,9 @@
 !
 !=======================================================================
 !
-!              *******************************
-               SUBROUTINE TURBULENT_PARAMETERS
-!              *******************************
+!             *******************************
+              SUBROUTINE TURBULENT_PARAMETERS
+!             *******************************
 !
      &  ( I, VMAG, H, KT, EPS, ALPHA, NUT, CF, AK, EP, ITURB_TEL)
 !
@@ -701,15 +701,15 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE IF(ITURB.EQ.2) THEN
         IF(ITURB_TEL.NE.3) THEN
-           WRITE(LU,*) ''
-           WRITE(LU,*) 'TURBULENCE ESTIMATION MODEL', ITURB
-           WRITE(LU,*) 'MUST BE USED WITH K-EPS MODEL'
-           WRITE(LU,*) ''
-           WRITE(LU,*) 'PLEASE SET TURBULENCE MODEL = 3'
-           WRITE(LU,*) 'IN T2D STEERING FILE'
-           WRITE(LU,*) ''
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,*) ''
+          WRITE(LU,*) 'TURBULENCE ESTIMATION MODEL', ITURB
+          WRITE(LU,*) 'MUST BE USED WITH K-EPS MODEL'
+          WRITE(LU,*) ''
+          WRITE(LU,*) 'PLEASE SET TURBULENCE MODEL = 3'
+          WRITE(LU,*) 'IN T2D STEERING FILE'
+          WRITE(LU,*) ''
+          CALL PLANTE(1)
+          STOP
         ENDIF
         KT = AK%R(I)
         EPS = EP%R(I)
@@ -737,9 +737,9 @@
 !
 !=======================================================================
 !
-!              *********************************
-               DOUBLE PRECISION FUNCTION NUSSELT
-!              *********************************
+!             *********************************
+              DOUBLE PRECISION FUNCTION NUSSELT
+!             *********************************
 !
      &  ( RADIUS, EPS, ALPHA, NUT )
 !
@@ -851,9 +851,9 @@
 !
 !=======================================================================
 !
-!              ***************************************
-               DOUBLE PRECISION FUNCTION MELTING_POINT
-!              ***************************************
+!             ***************************************
+              DOUBLE PRECISION FUNCTION MELTING_POINT
+!             ***************************************
 !
      &  ( SAL )
 !
@@ -1018,9 +1018,9 @@
 !
 !=======================================================================
 !
-!                    *************************
-                     SUBROUTINE CLOGGED_ON_BAR
-!                    *************************
+!                   *************************
+                    SUBROUTINE CLOGGED_ON_BAR
+!                   *************************
 !
      &  ( RFR0,RFR1,DB,BAR,NBAR,ANG1,FM1,FMT )
 !

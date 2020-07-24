@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE SOURCE_FRAZIL
-!                    ************************
+!                   ************************
+                    SUBROUTINE SOURCE_FRAZIL
+!                   ************************
 !
      &( NPOIN,TEXP,TIMP,TN,HPROP,U,V,T1,S,MESH,
      &  DT,AT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB_TEL,GRAV )
@@ -152,7 +152,7 @@
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SUPER COOLING AND FRAZIL ICE EVOLUTION
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~           
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 ! ~~>       TURBULENT PARAMETERS
             CALL TURBULENT_PARAMETERS(I,VMAG,HPROP%R(I),

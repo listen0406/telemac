@@ -1,6 +1,6 @@
-!                      *********************
-                       MODULE THERMAL_KHIONE
-!                      *********************
+!                     *********************
+                      MODULE THERMAL_KHIONE
+!                     *********************
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -34,9 +34,9 @@
 !
 !=======================================================================
 !
-!                    *************************
-                     SUBROUTINE THERMAL_FLUXES
-!                    *************************
+!                   *************************
+                    SUBROUTINE THERMAL_FLUXES
+!                   *************************
 !
      &(TAIR,TWAT,TFRZ,SRCT,TDEW,CC,VISB,WIND,PLUIE,SUMPH,PHCL,PHRI,PHPS,
      & PHIB,PHIE,PHIH,PHIP,CONSTSS,ANFEM,DT,AT,DEPTH,MARDAT,MARTIM,
@@ -283,7 +283,7 @@
 !
 ! ~~>   NO SNOW
         IF(VISB.LT.1E-5) THEN ! NO SNOW
-           ASV = 0.D0
+          ASV = 0.D0
         ENDIF
 ! ~~>   SNOW FALL
         IF(CICE.EQ.0) THEN
@@ -337,9 +337,9 @@
 !
 !=======================================================================
 !
-!                    ************************
-                     SUBROUTINE ICOVER_GROWTH
-!                    ************************
+!                   ************************
+                    SUBROUTINE ICOVER_GROWTH
+!                   ************************
 !
      &(TAIR,TWAT,TMELT,SUMPH,ANFEM,THIFEMS,FHC,DT)
 !
@@ -432,9 +432,9 @@
 !
 !=======================================================================
 !
-!                      ****************
-                       SUBROUTINE SOLAR
-!                      ****************
+!                     ****************
+                      SUBROUTINE SOLAR
+!                     ****************
      &(DN,T1,T2,CC,PHCL,PHRI,PHPS,CICE,LAMBD0)
 !
 !***********************************************************************
@@ -668,9 +668,9 @@
 !
       END FUNCTION FRAZIL_HEAT_COEF
 !
-!                        *********************
-                         INTEGER FUNCTION LEAP
-!                        *********************
+!                       *********************
+                        INTEGER FUNCTION LEAP
+!                       *********************
 !
      &(IYEAR)
 !

@@ -1,6 +1,6 @@
-!                      **************************
-                       SUBROUTINE NAMETRAC_KHIONE
-!                      **************************
+!                     **************************
+                      SUBROUTINE NAMETRAC_KHIONE
+!                     **************************
 !
      &  (NAMETRAC,NTRAC)
 !
