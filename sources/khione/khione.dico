@@ -1195,11 +1195,11 @@ RUBRIQUE1 = 'CLOGGING';'BOUNDARIES CONDITION'
 NIVEAU = 1
 AIDE = 'Liste des noeuds composant les sections sur lequelles
 on a une grille potentiellement colmatee, vont par paire :
-sec1_depart;sec1_arrivee;sec2_depart;sec2_arrivee;...'
+sec1\_depart;sec1\_arrivee;sec2\_depart;sec2\_arrivee;...'
 AIDE1 =
 'List of nodes on which the sections represent
 a clogged rack, goes by couple:
-sec1_start;sec1_end;sec2_start;sec2_end;...'
+sec1\_start;sec1\_end;sec2\_start;sec2\_end;...'
 
 NOM = 'FICHIER DE RESULTATS DE LA GLACE ACCUMULEE'
 NOM1 = 'CLOGGING RESULTS FILE'
