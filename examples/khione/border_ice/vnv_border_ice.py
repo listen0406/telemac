@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 2
-        self.tags = ['telemac2d', 'waqtel', 'khione']
+        self.tags = ['telemac2d', 'khione']
 
     def _pre(self):
         """
@@ -27,44 +27,35 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_border-ice.cas')
 
-#        # parallel
-#        cas = TelemacCas('t2d_border-ice.cas', get_dico('telemac2d'))
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('vnv_par',
-#                       'telemac2d',
-#                       't2d_border-ice_par.cas',
-#                       cas=cas)
+        # parallel
+        cas = TelemacCas('t2d_border-ice.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_par',
+                       'telemac2d',
+                       't2d_border-ice_par.cas',
+                       cas=cas)
 
-#        del cas
+        del cas
 
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_seq:T2DRES',
-#                            'f2d_border-ice.slf',
-#                            eps=[1.E-3])
-#        self.check_epsilons('vnv_seq:ICERES',
-#                            'fce_border-ice.slf',
-#                            eps=[1.E-3])
+        # TODO: set eps
 
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_par:T2DRES',
-#                            'f2d_border-ice.slf',
-#                            eps=[1.])
-#        self.check_epsilons('vnv_par:ICERES',
-#                            'fce_border-ice.slf',
-#                            eps=[1000.])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_seq:T2DRES', 'f2d_border-ice.slf', eps=[1.E-3])
+        self.check_epsilons('vnv_seq:ICERES', 'fce_border-ice.slf', eps=[1.E-3])
 
-#        # Comparison between serial and parallel run.
-#        self.check_epsilons('vnv_seq:T2DRES',
-#                            'vnv_par:T2DRES',
-#                            eps=[1.])
-#        self.check_epsilons('vnv_seq:ICERES',
-#                            'vnv_par:ICERES',
-#                            eps=[1000.])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_par:T2DRES', 'f2d_border-ice.slf', eps=[1.])
+        self.check_epsilons('vnv_par:ICERES', 'fce_border-ice.slf', eps=[1.])
+
+        # Comparison between serial and parallel run.
+        self.check_epsilons('vnv_seq:T2DRES', 'vnv_par:T2DRES', eps=[1.])
+        self.check_epsilons('vnv_seq:ICERES', 'vnv_par:ICERES', eps=[1.])
+
 
     def _post(self):
         """
@@ -109,8 +100,8 @@ class VnvStudy(AbstractVnvStudy):
         # FIRST OBSERVATION:
         #
         fig_size=(15, 3)
-        times = [0., 1800., 3600., 5400., 7200.]
-        minutes = [0, 30, 60, 90, 120]
+        times = [0., 900, 1800.]
+        minutes = [0, 15, 30]
 
         for idx, time in enumerate(times):
             # Plotting velocity
@@ -138,6 +129,9 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/T-2d_scalarmap_{}min'.format(minutes[idx]),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
+                vmin=-0.02,
+                vmax=0.0,
+                cbar_extend="both",
                 cbar_label=r'$T$ $(^\circ C)$')
 
             # Plotting frazil
@@ -154,37 +148,34 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='$y$ $(m)$',
                 cbar_label='$10^3$ $C_f$ (volume fraction)')
 
-#            # Plotting ice cover thickness
-#            vnv_plot2d(\
-#                'TOTAL ICE THICK.',
-#                res_ice_seq,
-#                time=time,
-#                var_factor=1000.0,
-#                filled_contours=True,
-#                fig_size=fig_size,
-#                fig_name='img/Hg-2d_scalarmap_{}min'.format(minutes[idx]),
-#                cmap_name='coolwarm',
-#                x_label='$x$ $(m)$',
-#                y_label='$y$ $(m)$',
-#                cbar_label='$h_i$ $(mm)$')
+            # Plotting ice cover thickness
+            vnv_plot2d(\
+                'TOTAL ICE THICK.',
+                res_ice_seq,
+                time=time,
+                var_factor=1000.0,
+                filled_contours=True,
+                fig_size=fig_size,
+                fig_name='img/Hg-2d_scalarmap_{}min'.format(minutes[idx]),
+                cmap_name='coolwarm',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='$h_i$ $(mm)$')
 
-#            # Plotting ice cover type
-#            vnv_plot2d(\
-#                'CHARACTERISTICS ',
-#                res_ice_seq,
-#                time=time,
-#                filled_contours=True,
-#                fig_size=fig_size,
-#                fig_name='img/Ice-2d_scalarmap_{}min'.format(minutes[idx]),
-#                cmap_name='coolwarm',
-#                x_label='$x$ $(m)$',
-#                y_label='$y$ $(m)$',
-#                cbar_label='Ice type')
-
-        #======================================================================
-        # SENSIBILITY TO PHYSICAL AND NUMERICAL PARAMETERS:
-        #
-        #TODO
+            # Plotting ice cover type
+            vnv_plot2d(\
+                'CHARACTERISTICS ',
+                res_ice_seq,
+                time=time,
+                filled_contours=True,
+                fig_size=fig_size,
+                fig_name='img/Ice-2d_scalarmap_{}min'.format(minutes[idx]),
+                cmap_name='Blues_r',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                vmin=0.5, vmax=2.5, nv=3,
+                cbar_ticks=[1., 2.],
+                cbar_label='Ice cover type')
 
         # Closing files
         geo.close()

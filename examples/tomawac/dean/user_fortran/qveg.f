@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE QVEG
-!                    ***************
+!                   ***************
+                    SUBROUTINE QVEG
+!                   ***************
 !
      &( TSTOT , TSDER , F , VARIAN ,  FMOY ,
      &  XKMOY , NF    , NDIRE  , NPOIN2   )

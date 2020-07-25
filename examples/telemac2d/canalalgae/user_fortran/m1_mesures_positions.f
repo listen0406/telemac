@@ -515,9 +515,9 @@
         WRITE(9994,'(A,F3.1)')'# Max t_resid = ',MAX_RSD
         WRITE(9994,'(A)')'# Maximum calculated for this case:'
         WRITE(9994,'(A,F5.3)')'# Max N_part = ',
-     *        MAX(N_BG_N,N_HG_N,N_HD_N,N_BD_N)
+     &        MAX(N_BG_N,N_HG_N,N_HD_N,N_BD_N)
         WRITE(9994,'(A,F5.3)')'# Max t_resid = ',
-     *        MAX(RSD_BG_N,RSD_HG_N,RSD_HD_N,RSD_BD_N)
+     &        MAX(RSD_BG_N,RSD_HG_N,RSD_HD_N,RSD_BD_N)
 !
         WRITE(9994,9401) 'x_decoup','y_decoup','x_np',
      &        'y_np','x_rsd','y_rsd','x_rel','y_rel'

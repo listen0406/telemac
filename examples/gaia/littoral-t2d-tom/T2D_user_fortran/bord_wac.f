@@ -1,6 +1,6 @@
-!                  *******************
-                   SUBROUTINE BORD_WAC
-!                  *******************
+!                 *******************
+                  SUBROUTINE BORD_WAC
+!                 *******************
 !
      &(F,NPLAN,NF,NPOIN2,IP)
 !
@@ -72,14 +72,14 @@
       IF(IGAU.GT.0) THEN
         DO IFF=1,NF
           DO IPLAN = 1,NPLAN
-           F(IGAU,IPLAN,IFF) = DUMMY(IPLAN,IFF)
+            F(IGAU,IPLAN,IFF) = DUMMY(IPLAN,IFF)
           ENDDO
         ENDDO
       ENDIF
       IF(IDRO.GT.0) THEN
         DO IFF=1,NF
           DO IPLAN = 1,NPLAN
-           F(IDRO,IPLAN,IFF) = DUMMY(IPLAN,IFF)
+            F(IDRO,IPLAN,IFF) = DUMMY(IPLAN,IFF)
           ENDDO
         ENDDO
       ENDIF

@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE USER_BORH
-!                    ********************
+!                   ********************
+                    SUBROUTINE USER_BORH
+!                   ********************
 !
 !
 !***********************************************************************
@@ -96,7 +96,7 @@
         ENDIF
 !
 !       INCIDENT BOUNDARIES
-!       - HB AND TETAB DEFINED OUTSIDE BORH IN READ_BIN_FRLIQ 
+!       - HB AND TETAB DEFINED OUTSIDE BORH IN READ_BIN_FRLIQ
 !       AND ARTEMIS RESPECTIVELY
 !       - TETAP%R(I) = 0.D0 (DEFAULT)
 !

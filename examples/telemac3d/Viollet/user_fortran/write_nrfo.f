@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE WRITE_NRFO
-!                    *********************
+!                   *********************
+                    SUBROUTINE WRITE_NRFO
+!                   *********************
 !
      &(NRFO,VARSOR,TEXT,NPOIN3,NPOIN2,NPLAN,MAXTAB,X,Y)
 !

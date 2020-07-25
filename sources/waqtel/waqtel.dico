@@ -1873,17 +1873,11 @@ MNEMO = 'ATMOSEXCH'
 CHOIX =
 '0="PAS DE MODELE D ECHANGES EAU-ATMOSPHERE"';
 '1="FORMULE LINEARISEE A LA SURFACE"';
-'2="MODELE A BILAN COMPLET"';
-'3="FORMULE LINEARISEE SANS LES GLACES"';
-'4="FORMULE LINEARISEE AVEC LES GLACES"';
-'5="MODELE A BILAN COMPLET AVEC LES GLACES"'
+'2="MODELE A BILAN COMPLET"'
 CHOIX1 =
 '0="NO MODEL"';
 '1="LINEARISED FORMULA AT THE FREE SURFACE"';
-'2="MODEL WITH COMPLETE BALANCE"';
-'3="LINEARISED FORMULA WITHOUT ICE"';
-'4="LINEARISED FORMULA WITH ICE"';
-'5="MODEL WITH COMPLETE BALANCE WITH ICE"'
+'2="MODEL WITH COMPLETE BALANCE"'
 RUBRIQUE =
 'PARAMETRES QE';'THERMIQUE';''
 RUBRIQUE1 =
@@ -1894,10 +1888,7 @@ AIDE =
 \begin{itemize}
 \item 0 : pas de mode d echanges eau-atmosphere (defaut) ;
 \item formule linearisee a la surface (3D seulement) ;
-\item modele a bilan complet ;
-\item formule linearisee sans les glaces ;
-\item formule linearisee avec les glaces ;
-\item modele a bilan complet avec les glaces.
+\item modele a bilan complet.
 \end{itemize}
 En 2D, si autre processus que THERMIC, laisser obligatoirement
 a 0.'
@@ -1906,10 +1897,7 @@ AIDE1 =
 \begin{itemize}
 \item 0: no model (default),
 \item 1: linearised formula at the free surface,
-\item 2: model with complete balance,
-\item 3: linearised formula without ice,
-\item 4: linearised formula with ice,
-\item 5: model with complete balance with ice.
+\item 2: model with complete balance.
 \end{itemize}
 In 2D, if another processus than THERMIC, mandatory to let to 0.'
 /

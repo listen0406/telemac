@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE USER_UTIMP_TELEMAC2D
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE USER_UTIMP_TELEMAC2D
+!                   *******************************
 !
      &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
@@ -84,7 +84,7 @@
       DOUBLE PRECISION ECTOT,ETOT
       DOUBLE PRECISION MASSBALANCE
 
-      integer id
+      INTEGER ID
 !
 !-----------------------------------------------------------------------
 !

@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE USER_LIMWAC
-!                    **********************
+!                   **********************
+                    SUBROUTINE USER_LIMWAC
+!                   **********************
 !
      &(F     , FBOR  , NPTFR , NDIRE , NF    , NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
@@ -55,7 +55,7 @@
 !     (ATTENTION : CECI N'EST VALABLE QUE POUR LE MAILLAGE "COURANT
 !      LITTORAL" ; LES NUMEROS DE POINTS SONT CODES EN DUR)
 !-----------------------------------------------------------------------
-!     
+!
       DO IPTFR=1,NPTFR
         IF(LIFBOR(IPTFR).EQ.KENT) THEN
           DO IFF=1,NF
@@ -74,7 +74,7 @@
 !
       IF(NCSIZE.GT.1) THEN
         DO IP=1,40
-           CALL BORD_WAC(F,NDIRE,NF,NPOIN2,IP)
+          CALL BORD_WAC(F,NDIRE,NF,NPOIN2,IP)
         ENDDO
       ENDIF
 !

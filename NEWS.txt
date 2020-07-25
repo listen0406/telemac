@@ -1,6 +1,13 @@
 Trunk
 ===========================
 
+KHIONE: fix static border ice criteria, fix clogging model,
+new logic for ice processes, remove ice cover dynamics obsolete developments,
+remove coupling with waqtel, add new keywords for frazil ice thermal growth
+and thermal budget, new semi-implicit source for frazil thermal growth,
+new multiclass frazil ice model with thermal growth and decay,
+secondary nucleation, flocculation, precipitation, salinity effects and turbulence
+
 TELEMAC-2D: adding a variable ADR_TRAC (address of tracers) for TELEMAC-2D
 rather than using multiple hard-coded values
 

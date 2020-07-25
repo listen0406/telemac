@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE BORD
-!                    ***************
+!                   ***************
+                    SUBROUTINE BORD
+!                   ***************
 !
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,
      & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
@@ -382,16 +382,16 @@
               IF(STA_DIS_CURVES(IFRLIQ).EQ.2) THEN
                 QIMP=DIS_STA_CUR(IFRLIQ,PTS_CURVES(IFRLIQ),QZ,NFRLIQ,
      &                           ZMIN(IFRLIQ))
-             ELSE
+              ELSE
 ! rampe jusqu au temps de 86400s,
 ! pas de temps  = 5 s, donc rampe jusqu'a
 ! iteration 17280
                 IF(LT.LE.17280)THEN
-                   QIMP=((Q(IFRLIQ)-1500.D0)/17280.D0)*DBLE(LT)+1500.D0
+                  QIMP=((Q(IFRLIQ)-1500.D0)/17280.D0)*DBLE(LT)+1500.D0
                 ELSE
-                   QIMP=Q(IFRLIQ)
+                  QIMP=Q(IFRLIQ)
                 END IF
-             ENDIF
+              ENDIF
               CALL DEBIMP(QIMP,UBOR,VBOR,U,V,H,NUMLIQ,
      &                    IFRLIQ,TRA05,TRA06,
      &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH)

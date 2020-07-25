@@ -150,7 +150,7 @@
 ! -------------------------------------------------
         IF(VEGETATION) THEN
         SELECT CASE (VEGLAW%I(I))
-        CASE (0) 
+        CASE (0)
 !          WRITE(LU,*)'No vegetation law.'
         CASE (1)
           CALL FRICTION_LINDNER
@@ -158,7 +158,7 @@
      &       VCOEFF%ADR(1)%P%R(I),VCOEFF%ADR(2)%P%R(I),CP)
           IF(CP.LT.-0.9D0) THEN
             CP = 0.75D0*T1%R(I)*
-     &           VCOEFF%ADR(1)%P%R(I)/ 
+     &           VCOEFF%ADR(1)%P%R(I)/
      &           VCOEFF%ADR(2)%P%R(I)/VCOEFF%ADR(2)%P%R(I)
           ENDIF
           CF%R(I) =CF%R(I)+CP
@@ -177,7 +177,7 @@
           CF%R(I) =CF%R(I)+CP
         CASE (4)
             CALL FRICTION_BAPTIST
-     &       (T1%R(I),  VCOEFF%ADR(1)%P%R(I), 
+     &       (T1%R(I),  VCOEFF%ADR(1)%P%R(I),
      &       VCOEFF%ADR(2)%P%R(I), VCOEFF%ADR(3)%P%R(I),
      &       KARMAN ,CP)
           CF%R(I) =CF%R(I)+CP
@@ -221,7 +221,7 @@
  2             FORMAT(I5,' : UNKNOWN FRICTION LAW')
         CALL PLANTE(1)
         STOP
-        END SELECT 
+        END SELECT
 
 
 
@@ -231,7 +231,7 @@
 ! WRITES THE LAMBDA/4 VALUES IN THE FIRST PRIVATE ARRAY IF IT IS ALLOCATED
 ! IN THE CAS FILE
       IF(NPRIV.GE.1) THEN
-         PRIVE%ADR(1)%P%R = CF%R
+        PRIVE%ADR(1)%P%R = CF%R
       ENDIF
 !
 !     CV: WAVE INDUCED FRICTION ENHANCEMENT OCONNOR AND YOO (1988)
