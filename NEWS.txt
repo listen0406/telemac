@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+WAQTEL: possibility to use a wind function with 2 calibrating coefficients
+with ATMOSPHERE-WATER EXCHANGE MODEL = 2 in 3D
+
 WAQTEL: new degradation laws for 2D and 3D (classical 1st order degradation law,
 not only bacterial T90 laws) + possibility of user defined degradation law
 
