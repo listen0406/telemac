@@ -1642,6 +1642,8 @@ files: declarations_waqtel.f
   calcs2d_micropol.f
   calcs2d_o2.f
   calcs2d_thermic.f
+  user_calcs2d_degradation.f
+  calcs2d_degradation.f
   exchange_with_atmosphere.f
   calcs3d_aed2.F
   calcs3d_biomass.f
@@ -1649,6 +1651,8 @@ files: declarations_waqtel.f
   calcs3d_micropol.f
   calcs3d_o2.f
   calcs3d_thermicv.f
+  user_calcs3d_degradation.f
+  calcs3d_degradation.f
   source_waq.F
   deall_waqtel.f
   lecdon_waqtel.f

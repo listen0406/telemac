@@ -2024,10 +2024,16 @@ DEFAUT1 = 0;0
 MNEMO = 'LOITRAC'
 CHOIX =
 '0="PAS DE DEGRADATION"';
-'1="LOI EN F(T90)"'
+'1="LOI EN F(T90)"';
+'2="CINETIQUE D ORDRE 1, CONSTANTE DE DEGRADATION EN HEURES"';
+'3="CINETIQUE D ORDRE 1, CONSTANTE DE DEGRADATION EN JOURS"';
+'4="LOI PROGRAMMEE PAR L UTILISATEUR"'
 CHOIX1 =
 '0="NO DEGRADATION"';
-'1="F(T90) LAW"'
+'1="F(T90) LAW"';
+'2="FIRST ORDER KINETIC LAW, CONSTANT OF DEGRADATION IN HOURS"';
+'3="FIRST ORDER KINETIC LAW, CONSTANT OF DEGRADATION IN DAYS"';
+'4="LAW IMPLEMENTED BY USER"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -2039,12 +2045,32 @@ AIDE =
 'Prise en compte d''une loi de decroissance des traceurs. Valeur 0 si
 pas de prise en compte, 1 si loi 1... Pour chaque valeur entree, un
 nom de traceur correspondant doit etre present dans
-\telkey{NOMS DES TRACEURS}, auquel sera appliquee la loi.'
+\telkey{NOMS DES TRACEURS}, auquel sera appliquee la loi.
+Les choix possibles sont :
+\begin{itemize}
+\item 0 : pas de degradation ;
+\item 1 : loi de degradation bacteriologique avec coefficient $T_{90}$ ;
+\item 2 : loi de degradation d ordre 1, constante de degradation
+en h$^{-1}$ ;
+\item 3 : loi de degradation d ordre 1, constante de degradation
+en jours$^{-1}$ ;
+\item 4 : loi programmee par l utilisateur.
+\end{itemize}'
 AIDE1 =
 'Take in account a law for tracers decrease. Value 0 if not taken into
 account, 1 if law 1... For each value entered, a corresponding name
 should be present in the keyword \telkey{NAMES OF TRACERS}, so that the
-decrease law is applied to the correct tracer(s).'
+decrease law is applied to the correct tracer(s).
+Possible choices are:
+\begin{itemize}
+\item 0: no degradation,
+\item 1: law for bacterial degradation with $T_{90}$ coefficient,
+\item 2: degradation law of first order, constant of tracer kinetic
+degradation in h$^{-1}$,
+\item 3: degradation law of first order, constant of tracer kinetic
+degradation in d$^{-1}$,
+\item 4: law implemented by user.
+\end{itemize}'
 /
 NOM = 'COEFFICIENT 1 DE LA LOI DE DEGRADATION DES TRACEURS'
 NOM1 = 'COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION'

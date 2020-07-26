@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+WAQTEL: new degradation laws for 2D and 3D (classical 1st order degradation law,
+not only bacterial T90 laws) + possibility of user defined degradation law
+
 KHIONE: fix static border ice criteria, fix clogging model,
 new logic for ice processes, remove ice cover dynamics obsolete developments,
 remove coupling with waqtel, add new keywords for frazil ice thermal growth
