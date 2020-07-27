@@ -101,9 +101,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         from data_manip.extraction.telemac_file import TelemacFile
         from postel.plot_vnv import vnv_plot2d
-        from postel.plot_actions import plot2d_scalar_filled_contour,\
-                triangulation_from_data
-        from postel.plot2d import plot2d_vectors
+        from postel.plot_actions import triangulation_from_data
+        from postel.plot2d import plot2d_scalar_filled_contour, plot2d_vectors
         import matplotlib.pyplot as plt
         import numpy as np
         # Getting files
