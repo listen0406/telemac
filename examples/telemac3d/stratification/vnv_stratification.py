@@ -68,7 +68,7 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot2d import plot2d_scalar_filled_contour
-        from postel.plot_actions triangulation_from_data
+        from data_manip.computation.triangulation import triangulation_from_data
         from postel.plot_vnv import vnv_plot2d
         import matplotlib.pyplot as plt
         import numpy as np
