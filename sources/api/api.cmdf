@@ -769,8 +769,8 @@ files: declarations_gaia.f
 
 [gretel]
 path: <root>|sources|utils|gretel
-files: gretel_autop.f
-  merge_data.f
+files: merge_data.f
+  gretel_autop.f
 
 [hermes]
 path: <root>|sources|utils|hermes
@@ -814,6 +814,7 @@ files: hash_table.f
   get_mesh_nelem.f
   get_mesh_npoin_per_element.f
   get_mesh_nptir.f
+  get_mesh_orig.f
   ecri2.f
   lit.F
   get_mesh_date.f
@@ -1633,6 +1634,8 @@ files: declarations_waqtel.f
   nuteff.f
   ray_effect.f
   calcs2d_biomass.f
+  user_calcs2d_degradation.f
+  calcs2d_degradation.f
   reaer.f
   satur_o2.f
   calcs2d_eutro.f
@@ -1642,17 +1645,15 @@ files: declarations_waqtel.f
   calcs2d_micropol.f
   calcs2d_o2.f
   calcs2d_thermic.f
-  user_calcs2d_degradation.f
-  calcs2d_degradation.f
   exchange_with_atmosphere.f
   calcs3d_aed2.F
   calcs3d_biomass.f
+  user_calcs3d_degradation.f
+  calcs3d_degradation.f
   calcs3d_eutro.f
   calcs3d_micropol.f
   calcs3d_o2.f
   calcs3d_thermicv.f
-  user_calcs3d_degradation.f
-  calcs3d_degradation.f
   source_waq.F
   deall_waqtel.f
   lecdon_waqtel.f
