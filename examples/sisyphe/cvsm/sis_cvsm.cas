@@ -26,6 +26,7 @@ TETA                                     = 0.5
 SOLVER ACCURACY                          = 1e-8
 MASS-LUMPING                             = YES
 /MINIMAL VALUE OF THE WATER HEIGHT        = 0.001
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50
 /
 /----------------------------------------------
 / PHYSICAL PARAMETERS - HYDRODYNAMICS
