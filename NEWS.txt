@@ -1,6 +1,8 @@
 Release V8P1R2 (XX/XX/2020)
 ===========================
 
+TELEMAC-3D: fix keeping longitude/latitude coordinates writing with TELEMAC-3D
+
 MASCARET: Error in Transdiffusion/calk.f90 (**(1/6) was considered as **(0) replaced by **(1.0/6))
 
 TELEMAC-2D: fix restart mode with tracers (T1 was missing)
