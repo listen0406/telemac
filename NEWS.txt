@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-3D: UBOR2D and VBORD2D arrays not filled in correctly
+for Thompson Boundary Conditions in 3D
+
 TELEMAC-3D: COEFFICIENT TO CALIBRATE TIDAL VELOCITIES really taken into account
 when modelling tide in 3D (all tidal databases)
 
