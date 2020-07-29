@@ -27,9 +27,7 @@
       USE DECLARATIONS_SPECIAL
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_SOURCE_MOMENT => SOURCE_MOMENT
-      USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,KFROT,SPHERI,
-     &                            CORIOL,GRAV,DT,FCOR,H,QU,QV,
-     &                            MESH,FU,FV
+      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,DT,H
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -41,8 +39,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS
-      DOUBLE PRECISION AKAP,STRIC2,SM1,SM2,GDT,DETER
-      DOUBLE PRECISION A,A2SUR4,ASUR2,FOURSUR3,PI,WROT,AUX
+      DOUBLE PRECISION AKAP
 !
 !-----------------------------------------------------------------------
 !

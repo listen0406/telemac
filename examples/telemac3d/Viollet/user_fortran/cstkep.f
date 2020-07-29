@@ -72,7 +72,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY : CMU,C1,C2,SIGMAK,SIGMAE,
-     &                                   VIRT,SCHMIT,KMIN,KMAX,
+     &                                   VIRT,KMIN,KMAX,
      &                                   EMIN,EMAX,ALPHA,
      &                                   BETA,BETAS,OMSTAR,ITURBV,
      &                                   ITURBH,CLIPK,CLIPE,WSIK,YAP,

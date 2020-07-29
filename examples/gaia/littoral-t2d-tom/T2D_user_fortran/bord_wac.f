@@ -23,12 +23,12 @@
 !***********************************************************************
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC ,ONLY : MESH, NCSIZE
+      USE DECLARATIONS_TOMAWAC ,ONLY : MESH
       USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
 !
-      INTEGER NPLAN,NF,NPOIN2,NPTFR,LT,NPRIV
+      INTEGER NPLAN,NF,NPOIN2
 !
       DOUBLE PRECISION F(NPOIN2,NPLAN,NF)
 !

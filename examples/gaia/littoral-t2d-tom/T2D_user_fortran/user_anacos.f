@@ -17,7 +17,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TOMAWAC, ONLY : UC, VC, X, Y, NPOIN2
+      USE DECLARATIONS_TOMAWAC, ONLY : UC, VC, NPOIN2
       USE INTERFACE_TOMAWAC, EX_USER_ANACOS => USER_ANACOS
       IMPLICIT NONE
 !

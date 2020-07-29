@@ -110,9 +110,6 @@
       INTEGER                         :: I_A
       INTEGER                         :: I_Q
 ! VARIABLES USED TO WRITE RESULT FILES
-      DOUBLE PRECISION:: T_START_W
-      DOUBLE PRECISION:: T_END_W
-      INTEGER:: N_TOT_W
       INTEGER:: N_HD_W
       INTEGER:: N_BD_W
       INTEGER:: N_HG_W
@@ -354,9 +351,6 @@
 !-----------------------------------------------------------------------
 ! IN PARRALLEL
       IF(NCSIZE.GT.0)THEN
-        T_START_W=P_DMIN(T_START)
-        T_END_W=P_DMAX(T_END)
-        N_TOT_W=N_TOT
         N_HD_W=P_ISUM(N_HD)
         N_BD_W=P_ISUM(N_BD)
         N_HG_W=P_ISUM(N_HG)

@@ -27,17 +27,15 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      DOUBLE PRECISION A0,A1,A2,A3,A4,A5,A6,CD,CG,X
+      DOUBLE PRECISION A0,A2,A3,A4,A6,CD,CG,X
       COMMON /ICOEC1/ CG,CD
 !
 !-----------------------------------------------------------------------
 !
       A6 =  1.D0
-      A5 =  0.D0
       A4 = -9.D0*(CD**2)
       A3 = 16.D0*CG*(CD**2)
       A2 = -1.D0*(8.D0*(CG**2)*(CD**2)+CD**4)
-      A1 =  0.D0
       A0 = CD**6
 !
       FC1 = A6*(X**6)+A4*(X**4)+A3*(X**3)+A2*(X**2)+A0

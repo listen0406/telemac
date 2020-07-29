@@ -47,7 +47,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVAR,J,NRFO,INUM(14),IH,I
+      INTEGER J,NRFO,INUM(14),I
       INTEGER IELEM,I1,I2,I3
 !
       DOUBLE PRECISION XMES(14),YMES(14),HAUT(14),ARR_TIME(3),FON(14)
@@ -61,7 +61,7 @@
 !
       DATA    DEJA_UTIMP /.FALSE./
 !
-      SAVE INUM,IH,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP, FON
+      SAVE INUM,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP, FON
       INTEGER ID
 !
 !-----------------------------------------------------------------------
@@ -105,10 +105,6 @@
         ENDDO
 !
         CALL PROXIM(INUM,XMES,YMES,X,Y,14,NPOIN,IKLE%I,NELEM,NELEM)
-!
-        DO IVAR=1,MAXVAR
-          IF (TEXTE(IVAR) == 'WATER DEPTH') IH = IVAR
-        ENDDO
 !
         DO J=1,3
           FIND_ARR_TIME(J) = .FALSE.

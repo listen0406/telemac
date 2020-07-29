@@ -62,13 +62,11 @@
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_USER_BORD => USER_BORD
-      USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
-     &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
-     &                                  TIDALTYPE,BOUNDARY_COLOUR,
+      USE DECLARATIONS_TELEMAC2D, ONLY: TIDALTYPE,BOUNDARY_COLOUR,
      &                                  T2D_FILES,T2DFO1,LT
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
+      USE INTERFACE_PARALLEL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

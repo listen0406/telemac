@@ -57,7 +57,7 @@
 !
       INTEGER M,I,J,K,N,ID,IERR
 !
-      INTRINSIC COS,SIN,ACOS,MOD,ATAN2
+      INTRINSIC COS,SIN,MOD,ATAN2
 !
 !-----------------------------------------------------------------------
 !
