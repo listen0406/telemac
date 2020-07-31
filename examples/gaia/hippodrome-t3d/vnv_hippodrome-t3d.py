@@ -130,6 +130,8 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
 
+        """
+        # temporarily commented as it is the same as vnv_5 + vnv_6 to save time
         # hippodrome scalar mode T3D+GAI
         self.add_study('vnv_13',
                        'telemac3d',
@@ -146,6 +148,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+        """
 
 
         # hippodrome scalar mode T3D+GAI
