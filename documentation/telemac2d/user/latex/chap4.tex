@@ -914,6 +914,26 @@ The harmonic constants specific file is specified using the keyword
 \telkey{HARMONIC CONSTANTS FILE}, this file is an output file in the first
 calculation, and an input file in subsequent calculations.
 
+If using tidal solutions coming from OSU (e.g. TPXO), to get velocity
+components, it is necessary to divide the transports terms
+(water depth times velocity components) by water depth.
+A minimum value of water depth to get them is taken to avoid divisions by 0.
+Since release 8.2, it is possible to change this old hard coded value of 0.1~m,
+both for boundary conditions and initial conditions, with the keywords
+\telkey{MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES BOUNDARY CONDITIONS} and
+\telkey{MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES INITIAL CONDITIONS}.
+Both default values are 0.1~m.
+Moreover, for initial conditions, if water depth is below 
+\telkey{MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES INITIAL CONDITIONS},
+the velocity components are set to 0.
+These 2 keywords enable to decrease artificially too high velocities
+in particular at open boundaries with shallows or if the tidal solutions
+have shallows at the same location.
+If this effect of the latter keyword is not sufficient,
+the user can initialise the computation with no velocities with
+\telkey{INITIAL VELOCITIES COMPUTED BY TPXO} = NO (default = YES, i.e. the
+tidal velocities are computed by algorithms to use OSU tidal solutions).
+
 
 \subparagraph{Horizontal spatial calibration}
 

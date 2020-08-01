@@ -27,9 +27,9 @@
 /  - INTEGER (ENTIER):
 /       1-3,5-11,13-19,21-45,47-108,110-119 OUT OF 114
 /  - REAL (REEL):
-/       1-22,24-53,56-82 OUT OF  79
+/       1-22,24-82 OUT OF  81
 /  - LOGICAL (LOGIQUE):
-/       1-60 OUT OF  60
+/       1-61 OUT OF  61
 /  - CHARACTER (CARACTERE):
 /       1-3,6-11,13-13,15-20,23-29,33-38,40-41,48-56,59-98,100-103,162 OUT OF  85
 /
@@ -8352,6 +8352,55 @@ Inference of minor constituents from the one read in input files
 linked to keywords \telkey{BINARY DATABASE 1 FOR TIDE}
 and \telkey{BINARY DATABASE 2 FOR TIDE}.'
 /
+NOM = 'VITESSES INITIALES CALCULEES PAR TPXO'
+NOM1 = 'INITIAL VELOCITIES COMPUTED BY TPXO'
+TYPE = LOGICAL
+INDEX = 61
+TAILLE = 1
+DEFAUT = YES
+DEFAUT1 = OUI
+MNEMO = 'VITINI\_TPXO'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Composantes de vitesses initiales calculees a partir des
+solutions de maree de l OSU (ex TPXO).
+Prendre NON pour eviter une initialisation avec des vitesses de maree
+trop grandes.
+Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).'
+AIDE1 =
+'Initial velocity components computed from a tidal solution from
+OSU (e.g. TPXO).
+NO to prevent from an initialisation with too big tidal velocities.
+For tidal solutions coming from OSU only (e.g. TPXO).'
+/
+NOM = 'HAUTEUR MINIMALE POUR LES CONDITIONS INITIALES DE COURANTS'
+NOM1 = 'MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES INITIAL CONDITIONS'
+TYPE = REAL
+INDEX = 54
+TAILLE = 1
+DEFAUT = 0.1
+DEFAUT1 = 0.1
+MNEMO = 'HMIN\_VIT\_IC'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Valeur minimale de hauteur d eau au dessus de laquelle les conditions
+initiales de courants de maree sont calculees.
+Autrement, les vitesses sont annulees.
+Pour les solutions de maree provenant de l OSU uniquement (ex TPXO).'
+AIDE1 =
+'Minimum value of water depth above which initial conditions for tidal
+velocities are computed.
+Otherwise, the velocity components are equal to 0.
+For tidal solutions coming from OSU only (e.g. TPXO).'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 10.1-BOUNDARY CONDITIONS
 ////////////////////////////////////////////////////////////////////////
@@ -8626,6 +8675,28 @@ are computed with JMJ, NEA, FES, PREVIMER databases (except TPXO-type
 databases). The tidal constituents have their phase shifted with respect
 to this point to start the simulation with a high water (for schematic
 tides only).'
+/
+NOM = 'HAUTEUR MINIMALE POUR LES CONDITIONS AUX LIMITES DE COURANTS'
+NOM1 = 'MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES BOUNDARY CONDITIONS'
+TYPE = REAL
+INDEX = 55
+TAILLE = 1
+DEFAUT = 0.1
+DEFAUT1 = 0.1
+MNEMO = 'HMIN\_VIT\_BC'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Valeur minimale de hauteur d eau utilisee pour le calcul des conditions
+aux limites de courants de maree si les profondeurs sont trop petites.
+Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).'
+AIDE1 =
+'Minimum value of water depth used to compute tidal boundary conditions
+for velocities if the water depths are too small.
+For tidal solutions coming from OSU only (e.g. TPXO).'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 10.2-PHYSICAL PARAMETERS

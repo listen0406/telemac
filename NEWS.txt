@@ -1,6 +1,11 @@
 Trunk
 ===========================
 
+TELEMAC-2D/TELEMAC-3D new keywords to define the minimum water depth by which
+divisions of transports are done for boundary and initial conditions if using
+OSU tidal solutions (e.g. TPXO) + possibility to start with 0 velocity
+or velocity computed by OSU tidal solutions
+
 TELEMAC-3D: UBOR2D and VBORD2D arrays not filled in correctly
 for Thompson Boundary Conditions in 3D
 

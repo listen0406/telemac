@@ -2255,10 +2255,11 @@
 !
      &(NPOIN,NPTFR,NBOR,X,Y,H,U,V,LIHBOR,LIUBOR,KENT,KENTU,
      & GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,T2DBB2,
-     & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW)
+     & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW,
+     & HMIN_VIT_IC,VITINI_TPXO)
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -2308,6 +2309,8 @@
 !|  GEOSYST       |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
 !|  H             |<->| COMES IN AS -ZF, TO WHICH THE TPXO FREE SURFACE
 !|                |   | WILL BE ADDED TO PRODUCE WATER DEPTH
+!|  HMIN_VIT_IC   |-->| MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
+!|                |   | INITIAL CONDITIONS
 !|  ICALHW        |<->| NUMBER THAT MAY BE CHOSEN BY THE USER
 !|                |   | TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
 !|                |   | IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
@@ -2334,6 +2337,8 @@
 !|  TIDALTYPE     |-->| TYPE OF TIDE TO MODEL
 !|  U             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT U
 !|  V             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT V
+!|  VITINI_TPXO   |-->| IF YES, INITIAL VELOCITIES ARE COMPUTED FROM OSU
+!|                |   | TIDAL SOLUTIONS, E.G. TPXO. OTHERWISE = 0.
 !|  X             |-->| COORDINATES X OF THE NODES OF THE MESH
 !|  Y             |-->| COORDINATES Y OF THE NODES OF THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2353,13 +2358,13 @@
       INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE,T2DL93
       INTEGER, INTENT(IN)             :: TIDALTYPE,MARTIM(3)
       INTEGER, INTENT(INOUT)          :: ICALHW,MARDAT(3)
-      DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,MSL
+      DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,MSL,HMIN_VIT_IC
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: U(NPOIN),V(NPOIN)
       TYPE(BIEF_FILE), INTENT(IN)     :: T2D_FILES(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
-      LOGICAL, INTENT(INOUT)          :: INTMICON
+      LOGICAL, INTENT(INOUT)          :: INTMICON,VITINI_TPXO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -3022,7 +3027,7 @@
      &              STIME_MJD,INTMICON)
 !
 !     VELOCITY READ IN M/S
-          IF( H(IPOIN).GT.0.1D0 ) THEN
+          IF( H(IPOIN).GT.HMIN_VIT_IC .AND. VITINI_TPXO ) THEN
             U(IPOIN) = U(IPOIN) / H(IPOIN)
             V(IPOIN) = V(IPOIN) / H(IPOIN)
             SPEED = SQRT( U(IPOIN)**2+V(IPOIN)**2 )
@@ -3112,7 +3117,7 @@
      &        PTIDE_SCHEM(ZCON3_R,ZCON3_I,C_ID2,NCON2,CCIND2,0.D0)
 !
 !     VELOCITY READ IN M/S
-          IF( H(IPOIN).GT.0.1D0 ) THEN
+          IF( H(IPOIN).GT.HMIN_VIT_IC  .AND. VITINI_TPXO ) THEN
             U(IPOIN) = U(IPOIN) / H(IPOIN)
             V(IPOIN) = V(IPOIN) / H(IPOIN)
             SPEED = SQRT( U(IPOIN)**2+V(IPOIN)**2 )
@@ -3153,10 +3158,10 @@
      & BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,
      & ICALHW,MARDAT,MARTIM,
      & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
-     & INTMICON)
+     & INTMICON,HMIN_VIT_BC)
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
@@ -3195,6 +3200,8 @@
 !| CTIDEV         |-->| COEFFICIENT TO CALIBRATE THE VELOCITIES
 !| GEOSYST        |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
 !| HBTIDE         |<->| WATER DEPTH ON TIDAL BOUNDARY CONDITIONS
+!| HMIN_VIT_BC    |-->| MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
+!|                |   | BOUNDARY CONDITIONS
 !| ICALHW         |<->| NUMBER THAT MAY BE CHOSEN BY THE USER
 !|                |   | TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
 !|                |   | IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
@@ -3243,7 +3250,7 @@
       INTEGER, INTENT(IN)             :: TIDALTYPE,MARDAT(3),MARTIM(3)
       INTEGER, INTENT(INOUT)          :: ICALHW
       DOUBLE PRECISION, INTENT(IN)    :: TEMPS,CTIDE,MSL,CTIDEV
-      DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0
+      DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,HMIN_VIT_BC
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       TYPE(BIEF_FILE), INTENT(IN)     :: T2D_FILES(*)
@@ -3973,13 +3980,13 @@
      &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
      &                                NCON,CCIND,
      &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
-     &              / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
+     &              / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
             VBTIDE%R(K) =
      &              CTIDEV*TPXO_PTIDE(3,NBOR(K),TPXO_NFR,
      &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
      &                                NCON,CCIND,
      &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
-     &              / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
+     &              / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
 !$$$           ENDIF
           ELSEIF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
 !  IF LIHBOR(K).EQ.4, Z IS NOT CALCULATED BEFORE
@@ -3992,12 +3999,12 @@
      &         CTIDEV*TPXO_PTIDE_SCHEM(2,NBOR(K),TPXO_NFR,
      &                                 TPXO_BOR2_R,TPXO_BOR2_I,
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
-     &               / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
+     &               / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
             VBTIDE%R(K) =
      &         CTIDEV*TPXO_PTIDE_SCHEM(3,NBOR(K),TPXO_NFR,
      &                                 TPXO_BOR2_R,TPXO_BOR2_I,
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
-     &              / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
+     &               / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
 !$$$           ENDIF
           ENDIF
 !
