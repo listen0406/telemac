@@ -46,9 +46,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVAR,I,IPOIN2,IPLAN,INUM(3),I0,IT,IU
-      DOUBLE PRECISION EPS,Z_RED,TEMP(NPLAN),U0(NPLAN),T_MIN,T_MAX,U1,
+      INTEGER IVAR,IPOIN2,IPLAN,INUM(3),I0,IT,IU
+      DOUBLE PRECISION EPS,Z_RED,TEMP(NPLAN),T_MIN,T_MAX,U1,
      &                 DTEMP
+!     DOUBLE PRECISION U0(NPLAN)
       DOUBLE PRECISION VITU1(NPLAN),VITU2(NPLAN),VITU3(NPLAN),
      &                 TEMP1(NPLAN),TEMP2(NPLAN),TEMP3(NPLAN)
 !
@@ -67,7 +68,7 @@
       INUM(3) = 0
 !
       DO IPLAN=1,NPLAN
-        U0(IPLAN)   = 0.D0
+!       U0(IPLAN)   = 0.D0
         TEMP(IPLAN) = 0.D0
         VITU1(IPLAN) = 0.D0
         VITU2(IPLAN) = 0.D0
@@ -96,7 +97,7 @@
 
       IF(I0.NE.0) THEN
         DO IPLAN=1,NPLAN
-          U0(IPLAN)   = VARSOR%ADR(IU)%P%R(I0+(IPLAN-1)*NPOIN2)
+!         U0(IPLAN)   = VARSOR%ADR(IU)%P%R(I0+(IPLAN-1)*NPOIN2)
           TEMP(IPLAN) = VARSOR%ADR(IT)%P%R(I0+(IPLAN-1)*NPOIN2)
         ENDDO
       ENDIF

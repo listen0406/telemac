@@ -118,7 +118,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T3DRES',
                             'f3d_malpasset-char_p2.slf',
-                            eps=[7.E-1, 3.0E0, 2.3E0, 5.E-1, 1.6E0])
+                            eps=[1.E0, 3.0E0, 2.3E0, 5.E-1, 1.6E0])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:T3DRES',
@@ -128,12 +128,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T3DRES',
                             'f3d_malpasset-murd_p6.slf',
-                            eps=[2.E-1, 5.5E0, 3.6E0, 1.E0, 1.1E0])
+                            eps=[3.E-1, 5.5E0, 3.6E0, 1.E0, 1.1E0])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:T3DRES',
                             'f3d_malpasset-murd_p6.slf',
-                            eps=[2.E-1, 5.4E0, 3.6E0, 1.E0, 1.1E0])
+                            eps=[3.E-1, 5.4E0, 4.3E0, 1.E0, 1.1E0])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:T3DRES',
@@ -150,7 +150,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot2d_scalar_filled_contour
+        from postel.plot2d import plot2d_scalar_filled_contour
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
         import matplotlib.pyplot as plt
         from os import path

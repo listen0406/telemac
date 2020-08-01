@@ -28,9 +28,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION H00, R, A, L
+      DOUBLE PRECISION H00, A, L
       DOUBLE PRECISION ETA, OMEGA
       INTEGER I
+!     DOUBLE PRECISION R
 !
 !-----------------------------------------------------------------------
 !
@@ -44,7 +45,7 @@
       ETA = 0.5D0
 !
       DO I = 1,NPOIN
-        R = SQRT((X(I)-L/2.D0)**2 + (Y(I)-L/2.D0)**2)
+!       R = SQRT((X(I)-L/2.D0)**2 + (Y(I)-L/2.D0)**2)
 !
         H%R(I) = MAX((ETA*H00/A**2)
      &         *( 2.D0*(X(I)-L/2.D0)*COS(OMEGA*AT) +

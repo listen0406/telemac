@@ -1,6 +1,20 @@
 Trunk
 ===========================
 
+TELEMAC-3D: UBOR2D and VBORD2D arrays not filled in correctly
+for Thompson Boundary Conditions in 3D
+
+TELEMAC-3D: COEFFICIENT TO CALIBRATE TIDAL VELOCITIES really taken into account
+when modelling tide in 3D (all tidal databases)
+
+WAQTEL: possibility to use a wind function with 2 calibrating coefficients
+with ATMOSPHERE-WATER EXCHANGE MODEL = 2 in 3D
+
+WAQTEL: new degradation laws for 2D and 3D (classical 1st order degradation law,
+not only bacterial T90 laws) + possibility of user defined degradation law
+
+TELEMAC-3D: fix the reading of STAGE-DISCHARGE CURVES FILE in 3D
+
 KHIONE: fix static border ice criteria, fix clogging model,
 new logic for ice processes, remove ice cover dynamics obsolete developments,
 remove coupling with waqtel, add new keywords for frazil ice thermal growth

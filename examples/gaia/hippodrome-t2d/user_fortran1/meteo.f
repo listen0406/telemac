@@ -129,7 +129,6 @@
 !
 !   USER VARIABLES
       INTEGER I
-      DOUBLE PRECISION COEF_TEMPS
 !
 !-----------------------------------------------------------------------
 !

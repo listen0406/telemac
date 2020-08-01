@@ -64,7 +64,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: I
-      DOUBLE PRECISION :: C1, C2, T, UNORM
+      DOUBLE PRECISION :: UNORM
       DOUBLE PRECISION, PARAMETER :: ACOEFF = 0.00167D0 ! Sediment transport param (m^2s^-1)
 !
 !======================================================================!

@@ -25,6 +25,7 @@
       USE BIEF
       USE DECLARATIONS_TOMAWAC ,ONLY : MESH
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL
 !
       IMPLICIT NONE
 !
@@ -35,8 +36,6 @@
       INTEGER IFF,IPLAN
       INTEGER IP, IMIL, IDRO, IGAU
       DOUBLE PRECISION DUMMY(100,100)
-      DOUBLE PRECISION P_DMAX, P_DMIN
-      EXTERNAL P_DMAX, P_DMIN
 !
 !***********************************************************************
 !

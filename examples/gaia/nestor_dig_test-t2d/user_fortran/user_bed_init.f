@@ -17,7 +17,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY: AVA0,SED_THICK
+      USE DECLARATIONS_GAIA, ONLY: AVA0
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: MESH
       IMPLICIT NONE

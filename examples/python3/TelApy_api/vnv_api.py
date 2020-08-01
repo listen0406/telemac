@@ -37,6 +37,15 @@ class VnvStudy(AbstractVnvStudy):
         self.add_command('vnv_t2d-par',
                          'mpiexec -n 4 python3 t2d.py')
 
+        # Telemac2d api run of gouttedo
+        self.add_command('vnv_recompile',
+                         'python3 test_recompile.py')
+
+
+        # Telemac2d api run of gouttedo in parallel
+        self.add_command('vnv_recompile-par',
+                         'mpiexec -n 4 python3 test_recompile.py')
+
         # Telemac2d api run of gouttedo Finite Volume
         self.add_command('vnv_t2d_fv',
                          'python3 t2d_cin.py')

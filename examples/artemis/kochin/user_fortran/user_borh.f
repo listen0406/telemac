@@ -29,14 +29,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION BID
-
       DOUBLE PRECISION PHI_RE, PHI_IM
       DOUBLE PRECISION DDXPHI_RE, DDYPHI_RE, DDXPHI_IM, DDYPHI_IM
 !
       INTEGER I, IG, JB
-!
-      INTRINSIC COS,SIN
 !
 !-----------------------------------------------------------------------
 !

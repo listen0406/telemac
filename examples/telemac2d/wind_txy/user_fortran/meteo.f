@@ -139,7 +139,7 @@
 !     IDWM WIND INTERPOLATION CUSTOM VARIABLES
 !     ######################################################################
 !
-      INTEGER I, NUMSTA, NUMPOINTS, A, B, J, K, JUNK
+      INTEGER I, NUMSTA, NUMPOINTS, A, B, K
       DOUBLE PRECISION THETA_RAD, TMPDIR, TMPSPD, PI, DTR
 !
 !     COORDINATES OF THE STATIONS UTM
