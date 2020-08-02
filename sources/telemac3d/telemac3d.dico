@@ -25,7 +25,7 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-31,33-37,39-43,45-49,51-77,81-82,84-87,89-92,95-127 OUT OF 116
+/       1-31,33-37,39-43,45-49,51-77,81-82,84-87,89-92,95-101,103-127 OUT OF 115
 /  - REAL (REEL):
 /       1-6,8-26,28-42,51-67,71-72,77-107,119 OUT OF  91
 /  - LOGICAL (LOGIQUE):
@@ -2063,27 +2063,6 @@ AIDE =
 dans le sens trigonometrique, avec L, axe Oy. Lu mais non utilise.'
 AIDE1 =
 'Angle of North, counted counter-clockwise, with Oy. Read but not used.'
-/
-NOM = 'COORDONNEES DE L''ORIGINE'
-NOM1 = 'ORIGIN COORDINATES'
-TYPE = INTEGER
-INDEX = 102
-TAILLE = 2
-DEFAUT = 0;0
-DEFAUT1 = 0;0
-MNEMO = 'I\_ORIG,J\_ORIG'
-RUBRIQUE =
-'PARAMETRES GENERAUX';'LOCALISATION';''
-RUBRIQUE1 =
-'GENERAL PARAMETERS';'LOCATION';''
-NIVEAU = 0
-AIDE =
-'Valeurs en metres, utilise pour eviter les trop grands nombres,
-transmis dans le format SERAFIN mais pas d''autre traitement pour
-l''instant.'
-AIDE1 =
-'Values in metres, used to avoid large real numbers,
-added in SERAFIN format, but so far no other treatment.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 3-VERTICAL

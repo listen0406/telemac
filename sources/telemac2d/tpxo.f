@@ -2256,7 +2256,7 @@
      &(NPOIN,NPTFR,NBOR,X,Y,H,U,V,LIHBOR,LIUBOR,KENT,KENTU,
      & GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,T2DBB2,
      & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW,
-     & HMIN_VIT_IC,VITINI_TPXO)
+     & I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P2
@@ -2315,6 +2315,8 @@
 !|                |   | TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
 !|                |   | IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
 !|  INTMICON      |-->| IF YES, INFERENCE OF MINOR CONSTITUENTS
+!|  I_ORIG        |-->| OFFSET ON X COORDINATES
+!|  J_ORIG        |-->| OFFSET ON Y COORDINATES
 !|  KENT          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
 !|  KENTU         |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
 !|  LAMBD0        |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
@@ -2357,6 +2359,7 @@
       INTEGER, INTENT(IN)             :: NBOR(NPTFR)
       INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE,T2DL93
       INTEGER, INTENT(IN)             :: TIDALTYPE,MARTIM(3)
+      INTEGER, INTENT(IN)             :: I_ORIG,J_ORIG
       INTEGER, INTENT(INOUT)          :: ICALHW,MARDAT(3)
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,MSL,HMIN_VIT_IC
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
@@ -2373,8 +2376,9 @@
       INTEGER, ALLOCATABLE :: MASKT(:,:),MASKU(:,:),MASKV(:,:)
       DOUBLE PRECISION PI,DTR,RTD
       DOUBLE PRECISION STIME_MJD
-      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS
+      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS,X_ORIG,Y_ORIG
       DOUBLE PRECISION, ALLOCATABLE :: LAT(:),LON(:)
+      DOUBLE PRECISION, ALLOCATABLE :: XT(:),YT(:)
       DOUBLE PRECISION PH_LIM(2),TH_LIM(2)
       REAL PH_LIM_R(2),TH_LIM_R(2)
 !      COMPLEX, ALLOCATABLE :: ZT(:,:,:)
@@ -2638,14 +2642,48 @@
 !  WARNING!!! IN TELEMAC DICO, LAMBD0 IS LATITUDE AND PHI0 IS LONGITUDE
 !  LAMBD0 AND PHI0 ARE NOT USED FOR GEOSYST = 2 OR 3
       IF(GEOSYST.EQ.2.OR.GEOSYST.EQ.3.OR.GEOSYST.EQ.5) THEN
-        CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                               LON(1:NPOIN),LAT(1:NPOIN),
-     &                               GEOSYST,NUMZONE,PHI0,LAMBD0)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF((I_ORIG**2+J_ORIG**2).GE.1) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+        ENDIF
 !  NTF LAMBERT
       ELSEIF(GEOSYST.EQ.4) THEN
-        CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                              LON(1:NPOIN),LAT(1:NPOIN),
-     &                              NUMZONE,T2D_FILES(T2DL93)%LU)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF((I_ORIG**2+J_ORIG**2).GE.1) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+        ENDIF
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NPOIN
@@ -3158,7 +3196,7 @@
      & BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,
      & ICALHW,MARDAT,MARTIM,
      & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
-     & INTMICON,HMIN_VIT_BC)
+     & I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P2
@@ -3206,6 +3244,8 @@
 !|                |   | TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
 !|                |   | IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
 !| INTMICON       |-->| IF YES, INFERENCE OF MINOR CONSTITUENTS
+!| I_ORIG         |-->| OFFSET ON X COORDINATES
+!| J_ORIG         |-->| OFFSET ON Y COORDINATES
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
 !| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
 !| LAMBD0         |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
@@ -3248,6 +3288,7 @@
       INTEGER, INTENT(IN)             :: LIHBOR(NPTFR),LIUBOR(NPTFR)
       INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR),NBOR(NPTFR)
       INTEGER, INTENT(IN)             :: TIDALTYPE,MARDAT(3),MARTIM(3)
+      INTEGER, INTENT(IN)             :: I_ORIG,J_ORIG
       INTEGER, INTENT(INOUT)          :: ICALHW
       DOUBLE PRECISION, INTENT(IN)    :: TEMPS,CTIDE,MSL,CTIDEV
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,HMIN_VIT_BC
@@ -3267,8 +3308,9 @@
       DOUBLE PRECISION PI,DTR,RTD
       DOUBLE PRECISION Z
       DOUBLE PRECISION STIME_MJD
-      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS
+      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS,X_ORIG,Y_ORIG
       DOUBLE PRECISION, ALLOCATABLE :: LAT(:),LON(:)
+      DOUBLE PRECISION, ALLOCATABLE :: XT(:),YT(:)
       DOUBLE PRECISION PH_LIM(2),TH_LIM(2)
       REAL PH_LIM_R(2),TH_LIM_R(2)
 !      COMPLEX, ALLOCATABLE :: ZT(:,:,:)
@@ -3538,14 +3580,49 @@
 !  WARNING!!! IN TELEMAC DICO, LAMBD0 IS LATITUDE AND PHI0 IS LONGITUDE
 !  LAMBD0 AND PHI0 ARE NOT USED FOR GEOSYST = 2 OR 3
       IF(GEOSYST.EQ.2.OR.GEOSYST.EQ.3.OR.GEOSYST.EQ.5) THEN
-        CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                               LON(1:NPOIN),LAT(1:NPOIN),
-     &                               GEOSYST,NUMZONE,PHI0,LAMBD0)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF((I_ORIG**2+J_ORIG**2).GE.1) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+        ENDIF
+!
 !  NTF LAMBERT
       ELSEIF(GEOSYST.EQ.4) THEN
-        CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                              LON(1:NPOIN),LAT(1:NPOIN),
-     &                              NUMZONE,T2D_FILES(T2DL93)%LU)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF((I_ORIG**2+J_ORIG**2).GE.1) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+        ENDIF
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NPOIN
@@ -4023,10 +4100,10 @@
 !                   **********************
 !
      &(NPOIN,X,Y,H,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,
-     & CAMPLIF,MSL)
+     & CAMPLIF,MSL,I_ORIG,J_ORIG)
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -4055,6 +4132,8 @@
 !|  GEOSYST       |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
 !|  H             |<->| COMES IN AS -ZF, TO WHICH THE TPXO FREE SURFACE
 !|                |   | WILL BE ADDED TO PRODUCE WATER DEPTH
+!|  I_ORIG        |-->| OFFSET ON X COORDINATES
+!|  J_ORIG        |-->| OFFSET ON Y COORDINATES
 !|  LAMBD0        |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !|  MSL           |-->| COEFFICIENT TO CALIBRATE SEA LEVEL KEYWORD
 !|  NPOIN         |-->| NUMBER OF 2D NODES IN THE MESH
@@ -4078,6 +4157,7 @@
 !
       INTEGER, INTENT(IN)             :: NPOIN,T2DBB1
       INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE,T2DL93
+      INTEGER, INTENT(IN)             :: I_ORIG,J_ORIG
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,CAMPLIF,MSL
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN)
@@ -4088,8 +4168,9 @@
       INTEGER IC,I,J,K,IPOIN,IERR,NC,N,M
       INTEGER, ALLOCATABLE :: MASKT(:,:)
       DOUBLE PRECISION PI,DTR,RTD
-      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS
+      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS,X_ORIG,Y_ORIG
       DOUBLE PRECISION, ALLOCATABLE :: LAT(:),LON(:)
+      DOUBLE PRECISION, ALLOCATABLE :: XT(:),YT(:)
       DOUBLE PRECISION PH_LIM(2),TH_LIM(2)
       REAL PH_LIM_R(2),TH_LIM_R(2)
 !      COMPLEX, ALLOCATABLE :: ZT(:,:,:)
@@ -4181,14 +4262,48 @@
 !  WARNING!!! IN TELEMAC DICO, LAMBD0 IS LATITUDE AND PHI0 IS LONGITUDE
 !  LAMBD0 AND PHI0 ARE NOT USED FOR GEOSYST = 2 OR 3
       IF(GEOSYST.EQ.2.OR.GEOSYST.EQ.3.OR.GEOSYST.EQ.5) THEN
-        CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                               LON(1:NPOIN),LAT(1:NPOIN),
-     &                               GEOSYST,NUMZONE,PHI0,LAMBD0)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF((I_ORIG**2+J_ORIG**2).GE.1) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+        ENDIF
 !  NTF LAMBERT
       ELSEIF(GEOSYST.EQ.4) THEN
-        CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                              LON(1:NPOIN),LAT(1:NPOIN),
-     &                              NUMZONE,T2D_FILES(T2DL93)%LU)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF((I_ORIG**2+J_ORIG**2).GE.1) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+        ENDIF
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NPOIN

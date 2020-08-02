@@ -112,7 +112,7 @@
      &                  T2D_FILES,T2DBB1,T2DBB2,
      &                  MARDAT,MARTIM,INTMICON,MSL,
      &                  TIDALTYPE,BOUNDARY_COLOUR,ICALHWG,
-     &                  HMIN_VIT_IC,VITINI_TPXO)
+     &                  I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO)
       ELSEIF(CDTINI(1:13).EQ.'PARTICULIERES'.OR.
      &       CDTINI(1:10).EQ.'PARTICULAR'.OR.
      &       CDTINI(1:07).EQ.'SPECIAL') THEN
