@@ -207,9 +207,9 @@ class Report():
             header = "Python file;rank;action_name;duration;passed\n"
             with open(file_name, 'w') as f:
                 f.write(header)
-                for file_name, actions in self.values.items():
+                for ffile_name, actions in self.values.items():
                     for action_name, action_info in actions.items():
-                        llist = [file_name,
+                        llist = [ffile_name,
                                  str(action_info['rank']),
                                  action_name,
                                  str(action_info['time']),
@@ -219,22 +219,23 @@ class Report():
             header = "Notebook file;duration;passed\n"
             with open(file_name, 'w') as f:
                 f.write(header)
-                for file_name, actions in self.values.items():
-                    llist = [file_name,
+                for ffile_name, actions in self.values.items():
+                    llist = [ffile_name,
                              str(actions['time']),
                              str(actions['passed'])]
                     f.write(';'.join(llist)+'\n')
 
-    def write2xls(self, xls_file, append, title, job_id, date, verbose=False):
+    def write2xls(self, xls_file, mode, title, job_id, date, verbose=False, max_report=0):
         """
         Transfer data from report_file into an xls file
 
         @param xls_file (str) Path to the xls file
-        @param append (bool) If true adding data to existing xls file
+        @param mode (str) mode to write append, create, insert
         @param title (str) Title of the worsheet
         @param job_id (str) Id for the data column
         @param date (str) Date for the data column
-        @param verbose (bool) If True print aditional information
+        @param verbose (str) If true more verbose
+        @param max_report (str) Max of report within the file (delete older report)
         """
         from openpyxl import Workbook, load_workbook
         from openpyxl.utils.cell import get_column_letter
@@ -243,55 +244,91 @@ class Report():
         if self.type_valid != "examples":
             raise TelemacException("write2xls only avaialable for examples type")
 
-        if append:
+        if mode != 'create':
             wb = load_workbook(filename=xls_file)
         else:
             wb = Workbook()
 
         ws = wb.worksheets[0]
 
-        if not append:
+        if mode == 'create':
             if verbose:
                 print("Creating header for fixed columns")
             ws.title = title
 
-            ws['A2'] = "Module"
-            ws['A2'].font = Font(bold=True)
-            ws['B2'] = "Case"
-            ws['B2'].font = Font(bold=True)
-            ws['C2'] = "Python File"
-            ws['C2'].font = Font(bold=True)
-            ws['D2'] = "Rank"
-            ws['D2'].font = Font(bold=True)
-            ws['E2'] = "action_name"
-            ws['E2'].font = Font(bold=True)
+            ws['A3'] = "Module"
+            ws['A3'].font = Font(bold=True)
+            ws['B3'] = "Case"
+            ws['B3'].font = Font(bold=True)
+            ws['C3'] = "Python File"
+            ws['C3'].font = Font(bold=True)
+            ws['D3'] = "Rank"
+            ws['D3'].font = Font(bold=True)
+            ws['E3'] = "action_name"
+            ws['E3'].font = Font(bold=True)
             # Freezing column and row of headers
-            ws.freeze_panes = ws['F3']
+            ws.freeze_panes = ws['F4']
 
 
+        green_color = "0000FF00"
+        red_color = "00FF0000"
 
-        # Get column index to add data
-        column_index = 6
-        if append:
+
+        # Get first and last column
+        # Index of first report column
+        first_column_index = 6
+        # index of first empty report column
+        last_column_index = first_column_index
+
+        if verbose:
+            print("Identifying last column position")
+        cell = ws['{}1'.format(get_column_letter(last_column_index))]
+        while cell.value is not None:
+            last_column_index += 2
+            col_let = get_column_letter(last_column_index)
+            cell = ws['{}1'.format(col_let)]
+
+
+        # define were the new columns will be added
+        if mode == 'insert':
+            column_index = first_column_index
             if verbose:
-                print("Identifying new column position")
-            cell = ws['{}1'.format(get_column_letter(column_index))]
-            while cell.value is not None:
-                column_index += 2
-                col_let = get_column_letter(column_index)
-                cell = ws['{}1'.format(col_let)]
+                print("Adding new columns")
+            ws.insert_cols(column_index)
+            ws.insert_cols(column_index)
+        elif mode == 'apppend':
+            column_index = last_column_index
+        else:
+            column_index = first_column_index
 
-        start_line = 3
+        last_column_index += 2
+
+        if max_report > 0:
+            if (last_column_index - first_column_index)//2 > max_report:
+                if mode == 'append':
+                    # delete first two columns
+                    ws.delete_cols(first_column_index)
+                    ws.delete_cols(first_column_index)
+                    last_column_index -= 2
+                if mode == 'insert':
+                    # delete last two columns
+                    ws.delete_cols(last_column_index-2)
+                    ws.delete_cols(last_column_index-2)
+                    last_column_index -= 2
+
+
+        start_line = 4
 
         if verbose:
             print("Adding new columns header")
         # Writting job number
         column_letter1 = get_column_letter((column_index))
-        ws['{}2'.format(column_letter1)] = "time (s)"
-        ws['{}2'.format(column_letter1)].font = Font(bold=True)
+        ws['{}3'.format(column_letter1)] = "time (s)"
+        ws['{}3'.format(column_letter1)].font = Font(bold=True)
+
         column_letter2 = get_column_letter((column_index+1))
-        ws['{}2'.format(column_letter2)] = "passed"
-        ws['{}2'.format(column_letter2)].font = Font(bold=True)
+        ws['{}3'.format(column_letter2)] = "passed"
+        ws['{}3'.format(column_letter2)].font = Font(bold=True)
 
         # Merge job number cells
         ws.merge_cells('{}1:{}1'.format(column_letter1, column_letter2))
@@ -300,8 +337,37 @@ class Report():
                 Alignment(horizontal="center", vertical="center")
         ws['{}1'.format(column_letter1)].font = Font(bold=True)
 
+        # Number of passed and failed
+        ws['{}2'.format(column_letter1)].fill = \
+                    PatternFill(start_color=green_color,
+                                end_color=green_color,
+                                fill_type="solid")
+
+        ws['{}2'.format(column_letter2)].fill = \
+                    PatternFill(start_color=red_color,
+                                end_color=red_color,
+                                fill_type="solid")
+
+        # update of all sums (Did not manage to create relative sums the insert
+        # mode break them)
+        for column in range(first_column_index, last_column_index, 2):
+
+            column_letter_1 = get_column_letter(column)
+            column_letter_2 = get_column_letter(column+1)
+            ws['{}2'.format(column_letter_1)] = \
+                    '=COUNTIF({col}{start}:{col}{end},"passed")'\
+                    .format(col=column_letter_2, start=start_line, end=3000)
+            ws['{}2'.format(column_letter_1)].font = Font(bold=True)
+            ws['{}2'.format(column_letter_2)] = \
+                    '=COUNTIF({col}{start}:{col}{end},"failed")'\
+                    .format(col=column_letter_2, start=start_line, end=3000)
+            ws['{}2'.format(column_letter_2)].font = Font(bold=True)
+
+            if mode == 'insert':
+                ws.merge_cells('{}1:{}1'.format(column_letter_1, column_letter_2))
+
         # Unmerging A through E column (issues when append)
-        if append:
+        if mode != 'create':
             if verbose:
                 print("Unmerging cells")
             # Merging cell with same name for
@@ -332,7 +398,7 @@ class Report():
         used = {}
         if verbose:
             print("Building dict structure")
-        if append:
+        if mode != 'create':
             for line in range(3, ws.max_row):
                 mod = ws['A{}'.format(line)].value
                 if mod not in used:
@@ -376,7 +442,7 @@ class Report():
             for action_name, action_info in actions.items():
                 if verbose:
                     print("  adding action for: ", action_name)
-                if append:
+                if mode != 'create':
                     max_row = ws.max_row
                     while True:
                         # checking that the line we are on is the right one
@@ -444,7 +510,7 @@ class Report():
 
                 line += 1
 
-                if append and not action_info["passed"]:
+                if mode != 'create' and not action_info["passed"]:
                     # In case of a failed test skipping (if they exists) other
                     # line for this file
                     in_file = True
@@ -459,6 +525,9 @@ class Report():
                         line += 1
                     line -= 1
                     break
+
+        # Count number of passed/failed
+
 
         # Merging cell with same name for
         # Module, case, py_file, rank (same merge as py_file)
@@ -501,7 +570,7 @@ class Report():
         # Setting filters
         if verbose:
             print("Adding filters")
-        ws.auto_filter.ref = "A2:{}{}".format(get_column_letter(ws.max_column), ws.max_row)
+        ws.auto_filter.ref = "A3:{}{}".format(get_column_letter(ws.max_column-1), ws.max_row)
         #ws.auto_filter.add_filter_column(0, list(used.keys()))
 
         if verbose:
