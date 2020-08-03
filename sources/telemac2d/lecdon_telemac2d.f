@@ -2507,6 +2507,19 @@
 !
 !-----------------------------------------------------------------------
 !
+!  IF SPHERICAL COORDINATES ASKED AND MODELLING TIDE,
+!  GEOSYST IS AUTOMATICALLY SET TO 5 IF NOT YET
+!
+      IF(SPHERI) THEN
+        IF(TIDALTYPE.NE.0.AND.GEOSYST.NE.5) THEN
+          GEOSYST = 5
+          WRITE(LU,*) 'GEOGRAPHIC SYSTEM AUTOMATICALLY SET TO 5'
+          WRITE(LU,*) 'WHEN MODELLING TIDE WITH SPHERICAL COORDINATES'
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     BUIDING THE OPTIONS OF THE ADVECTION SCHEMES
 !
 !     VELOCITY
