@@ -19,7 +19,7 @@
         AUX=F(IP,JDIR,IFREQ)
         DO JF=1,NF
           DO JD=1,NDIRE
-             F(IP,JD,JF)=0.0D0
+            F(IP,JD,JF)=0.0D0
           END DO
         END DO
         F(IP,JDIR,IFREQ)=AUX

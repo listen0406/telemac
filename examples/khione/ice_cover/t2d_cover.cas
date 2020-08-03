@@ -1,14 +1,8 @@
 /----------------------------------------------------------------------
 /
-/ This case validates the effect of ice cover on the hydrodynamics
-/    in a long flume.
-/
-/ Setting up a steady state hydrodynamics for use as continuation file
-/
 / Steering file for the hydrodynamics: TELEMAC-2D
 /
  TITLE = 'WATER FLOWING DOWN A LONG FLUME'
-/ DEBUGGER = 1
 /
 /----------------------------------------------------------------------
 /  FILES
@@ -18,10 +12,9 @@
  BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
  RESULTS FILE                 = 'r2d_hydro_v01.slf'
 /
-/ FORTRAN FILE = 'fortran'
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,B,F,H,S,T*'
 /
@@ -34,19 +27,14 @@
 /
 /----------------------------------------------------------------------
 /  TRACER(S)
-/----------------------------------------------------
-/ => WHILE KHIONE CAN ACTIVATE TEMPERATURE AND FRAZIL,
-/    NAMING THE FIRST TRACER AS TEMPERATURE MAKES SURE
-/    IT IS THE FIRST IN THE LIST
- NUMBER OF TRACERS = 2
- NAMES OF TRACERS = 'TEMPERATURE     oC              ';
-                    'FRAZIL          mg/l            '
+/----------------------------------------------------------------------
+/
  DIFFUSION OF TRACERS                 = NO
  COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
 /
 /----------------------------------------------------------------------
 /  INITIAL CONDITIONS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  ORIGINAL DATE OF TIME      = 2016;12;2
  ORIGINAL HOUR OF TIME      = 0;0;0
@@ -60,7 +48,7 @@
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  PRESCRIBED FLOWRATES          = 0.0    ; 300
  PRESCRIBED ELEVATIONS         = 7.535  ;  0.0
@@ -68,12 +56,12 @@
 /
  CONTINUITY CORRECTION      = YES
 /
-/                              BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
+/ BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
  PRESCRIBED TRACERS VALUES  =     0.0;0.0   ;  5.E-2;0.0
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  TIDAL FLATS = NO
 /
@@ -86,7 +74,7 @@
 /
 /----------------------------------------------------------------------
 /  NUMERICAL PARAMETERS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  TREATMENT OF THE LINEAR SYSTEM  = 2 /1:PRIM 2:WAVE EQUATION
  DISCRETIZATIONS IN SPACE        = 11;11
@@ -104,20 +92,11 @@
 /
 /----------------------------------------------------------------------
 /  THERMIC PROCESS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
-/ NOTE:
-/   YOU NEED WAQTEL TO INITIATE SOME OF THE WATER PROPERTIES
-/   BUT YOU DO NOT NEED ANY OF ITS WAQTEL PROCESSES
-/
- COUPLING WITH          = 'WAQTEL;KHIONE'
-/
- WAQTEL STEERING FILE   = 'waq_cover.cas'
- WATER QUALITY PROCESS  = 1
-/
+ COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_cover_v01.cas'
- ICE PROCESSES  = 3
- AIR PRESSURE        = YES   /!\ BECAUSE OF THE PRESENCE OF ICE COVER
+ AIR PRESSURE           = YES
 /
 /----------------------------------------------------------------------
 /

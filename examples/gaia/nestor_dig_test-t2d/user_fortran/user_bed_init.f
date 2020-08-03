@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE USER_BED_INIT
-!                    ************************
+!                   ************************
+                    SUBROUTINE USER_BED_INIT
+!                   ************************
 !
      &(NUMSTRAT,NPOIN,NSICLA,ESTRATUM,RATIO_INIT)
 !
@@ -17,7 +17,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY: AVA0,SED_THICK
+      USE DECLARATIONS_GAIA, ONLY: AVA0
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: MESH
       IMPLICIT NONE
@@ -43,7 +43,7 @@
 !======================================================================!
 !
 !         !     EXAMPLE 1: DEFAULT CASE: NO STRATIFICATION = ONLY ONE STRATUM 100 M DEEP
-!         
+!
 !               IF (.FALSE.) THEN
 !         !       USER CAN CHANGE THE THICKNESS OF SEDIMENT HERE
 !         !       (REPLACES SUBROUTINE NOEROD)

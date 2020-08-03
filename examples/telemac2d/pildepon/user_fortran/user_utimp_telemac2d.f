@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE USER_UTIMP_TELEMAC2D
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE USER_UTIMP_TELEMAC2D
+!                   *******************************
 !
      &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
@@ -35,6 +35,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -46,20 +47,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NSEGBOR,ERR,LTT
-      INTEGER I,N,ILOCAL,IFILE,IFILEM,ITRAC
+      INTEGER ERR,LTT
+      INTEGER I,ILOCAL,IFILE,IFILEM,ITRAC
       INTEGER ISEG,GLO1,GLO2,NSON_U,NSON_D
       DOUBLE PRECISION X1,Y1,X2,Y2,HM,LONG,DENOM,RELATI
-      DOUBLE PRECISION PRESS_F1,PRESS_F2,XI,YI,CIR1,CIR2
+      DOUBLE PRECISION PRESS_F1,PRESS_F2,CIR1,CIR2
       DOUBLE PRECISION GPRDTIME,RESTE, PERDUE
       DOUBLE PRECISION, PARAMETER :: GAMMAW= 9801.D0
       DOUBLE PRECISION, PARAMETER :: EPSS=1.E-10
       INTEGER, ALLOCATABLE :: SEGM1(:),SEGM2(:)
       DOUBLE PRECISION, ALLOCATABLE :: LONGS1(:),LONGS2(:)
-!
-      INTEGER  P_ISUM
-      DOUBLE PRECISION P_DSUM
-      EXTERNAL P_ISUM,P_DSUM
 !
       SAVE NSON_U, NSON_D
       SAVE SEGM1,SEGM2,LONGS1,LONGS2

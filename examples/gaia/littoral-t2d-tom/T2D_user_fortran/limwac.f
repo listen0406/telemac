@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE LIMWAC
-!                    *****************
+!                   *****************
+                    SUBROUTINE LIMWAC
+!                   *****************
 !
      &(F     , FBOR  , NPTFR , NPLAN , NF   ,  NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
@@ -101,8 +101,7 @@
      &     LIMSPE, FPMAXL, FETCHL, SIGMAL, SIGMBL, GAMMAL, FPICL ,
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, DEPTH , SPEC  , FRA   , FRABL ,
-     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR  , LUFO1 ,
-     &     LUBI1 , FMTBI1
+     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR
 
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
@@ -119,8 +118,6 @@
 !
       INTEGER IFF,IPLAN,IPTFR
 !
-!     DOUBLE PRECISION, ALLOCATABLE :: TRAV(:)
-      DOUBLE PRECISION E2FMIN
       LOGICAL FLAG
 !
       INTEGER IP,IMIL(40),IDRO(40),IGAU(40)
@@ -176,8 +173,6 @@
             PROF(IPTFR)=DEPTH(NBOR(IPTFR))
           ENDDO
         ENDIF
-!
-        E2FMIN = 1.D-30
 !
 !       WHEN NPB=1 FBOR ONLY FILLED FOR FIRST POINT
 !
@@ -300,7 +295,7 @@
 !
       IF(NCSIZE.GT.1) THEN
         DO IP=1,40
-           CALL BORD_WAC(F,NPLAN,NF,NPOIN2,IP)
+          CALL BORD_WAC(F,NPLAN,NF,NPOIN2,IP)
         ENDDO
       ENDIF
 !

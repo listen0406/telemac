@@ -59,3 +59,4 @@ SOLVER ACCURACY                        = 1.E-8
 MASS-LUMPING                           = YES
 ZERO                                   = 1E-12
 TETA                                   = 0.5
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50

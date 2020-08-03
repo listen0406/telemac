@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE BORD
-!                    ***************
+!                   ***************
+                    SUBROUTINE BORD
+!                   ***************
 !
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,
      & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
@@ -108,7 +108,7 @@
       USE INTERFACE_TELEMAC2D, EX_BORD => BORD
       USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
      &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
-     &                                  TIDALTYPE,LT
+     &                                  TIDALTYPE,BOUNDARY_COLOUR,LT
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
@@ -118,14 +118,16 @@
 !
       INTEGER, INTENT(IN) :: NPOIN,NPTFR,NDEBIT,NCOTE,NVITES,NTRACE
       INTEGER, INTENT(IN) :: KENT,KENTU,NFRLIQ,NTRAC,NPTFR2
-      INTEGER, INTENT(IN) :: PROVEL(*)
+      INTEGER, INTENT(IN) :: PROVEL(NFRLIQ)
+!##> RK @ BAW: INOUT PROPERTY REQUIRED
       INTEGER, INTENT(INOUT) :: LIHBOR(NPTFR),LIUBOR(NPTFR2)
+!##< RK @ BAW
       INTEGER, INTENT(IN) :: NUMLIQ(NPTFR),NBOR(NPTFR2)
       DOUBLE PRECISION, INTENT(IN) :: TEMPS
       DOUBLE PRECISION, INTENT(IN) :: ZF(NPOIN)
       DOUBLE PRECISION, INTENT(IN) :: XNEBOR(NPTFR),YNEBOR(NPTFR)
       CHARACTER(LEN=20), INTENT(IN)   :: EQUA
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)  :: NOMIMP
+      CHARACTER(LEN=144), INTENT(IN)  :: NOMIMP
       DOUBLE PRECISION, INTENT(INOUT) :: UBOR(NPTFR2,2),VBOR(NPTFR2,2)
       DOUBLE PRECISION, INTENT(INOUT) :: HBOR(NPTFR)
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
@@ -244,10 +246,17 @@
           UBOR(K,1)=-XNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
           VBOR(K,1)=-YNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
         ELSE
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'FRONTIERE ',IFR
+            WRITE(LU,*) 'PROFIL ',PROVEL(IFR),'N''EST PAS IMPLEMENTE'
+            WRITE(LU,*) 'DONNER UNE VALEUR ENTRE 1 ET 5'
+          ENDIF
+          IF(LNG.EQ.2) THEN
             WRITE(LU,*) 'BOUNDARY ',IFR
             WRITE(LU,*) 'VELOCITY PROFILE ',PROVEL(IFR),
      &                  ' NOT IMPLEMENTED YET'
             WRITE(LU,*) 'PLEASE GIVE A VALUE BETWEEN 1 AND 5'
+          ENDIF
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -282,10 +291,18 @@
             UBOR(K,1) = - XNEBOR(K) * UBOR(K,2)
             VBOR(K,1) = - YNEBOR(K) * UBOR(K,2)
           ELSE
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'FRONTIERE ',IFR
+              WRITE(LU,*) 'PROFIL ',PROVEL(IFR),
+     &                    ' DEMANDE AVEC VITESSES IMPOSEES'
+              WRITE(LU,*) 'COMBINAISON ILLOGIQUE'
+            ENDIF
+            IF(LNG.EQ.2) THEN
               WRITE(LU,*) 'BOUNDARY ',IFR
               WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
      &                    ' ASKED'
               WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
+            ENDIF
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -365,20 +382,21 @@
               IF(STA_DIS_CURVES(IFRLIQ).EQ.2) THEN
                 QIMP=DIS_STA_CUR(IFRLIQ,PTS_CURVES(IFRLIQ),QZ,NFRLIQ,
      &                           ZMIN(IFRLIQ))
-             ELSE
+              ELSE
 ! rampe jusqu au temps de 86400s,
 ! pas de temps  = 5 s, donc rampe jusqu'a
 ! iteration 17280
                 IF(LT.LE.17280)THEN
-                   QIMP=((Q(IFRLIQ)-1500.D0)/17280.D0)*DBLE(LT-1)
-     &                  +1500.D0
+                  QIMP=((Q(IFRLIQ)-1500.D0)/17280.D0)*DBLE(LT)+1500.D0
                 ELSE
-                   QIMP=Q(IFRLIQ)
+                  QIMP=Q(IFRLIQ)
                 END IF
-             ENDIF
+              ENDIF
               CALL DEBIMP(QIMP,UBOR,VBOR,U,V,H,NUMLIQ,
      &                    IFRLIQ,TRA05,TRA06,
      &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH)
+!     &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH,MESH%KP1BOR%I,
+!     &                    EQUA)
             ENDIF
 !
           ENDIF

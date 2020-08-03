@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
-liborder: special damocles parallel hermes bief nestor waqtel ad tomawac telemac2d sisyphe gaia telemac3d
+liborder: special damocles parallel hermes bief nestor khione waqtel ad tomawac telemac2d sisyphe gaia telemac3d
 name: telemac3d
 
 [ad]
@@ -680,6 +680,7 @@ files: interface_hermes.f
   get_mesh_npoin.f
   get_mesh_npoin_per_element.f
   get_mesh_nptir.f
+  get_mesh_orig.f
   get_mesh_title.f
   add_data.f
   update_data_mesh.f
@@ -696,6 +697,10 @@ files: interface_hermes.f
   get_bnd_value.f
   ecri2.f
   lit.F
+
+[khione]
+path: <root>|sources|khione
+files: declarations_khione.f
 
 [nestor]
 path: <root>|sources|nestor
@@ -1292,6 +1297,8 @@ files: declarations_waqtel.f
   nuteff.f
   ray_effect.f
   calcs2d_biomass.f
+  user_calcs2d_degradation.f
+  calcs2d_degradation.f
   reaer.f
   satur_o2.f
   calcs2d_eutro.f
@@ -1303,6 +1310,8 @@ files: declarations_waqtel.f
   calcs2d_thermic.f
   calcs3d_aed2.F
   calcs3d_biomass.f
+  user_calcs3d_degradation.f
+  calcs3d_degradation.f
   calcs3d_eutro.f
   calcs3d_micropol.f
   calcs3d_o2.f

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CONLIT
-!                    *****************
+!                   *****************
+                    SUBROUTINE CONLIT
+!                   *****************
 !
      &(NBOR,AT)
 !
@@ -95,7 +95,6 @@
       INTEGER :: NODES_INFLOW
 !
       DOUBLE PRECISION, EXTERNAL :: CGL
-      DOUBLE PRECISION, EXTERNAL :: QGL
 !
 
       DOUBLE PRECISION QOUT(NSICLA)
@@ -157,18 +156,18 @@
         ENDIF
 ! COMPUTE THE SUM OF THE EXITING VOLUMES OF SEDIMENT AT EACH NODE FOR EACH SIZE FRACTION
         IF(LIQBOR%I(K).EQ.KSORT) THEN
-           IF(AT.LE.2.0E-2) THEN ! ONLY FOR INITIALIZATION PURPOSES
-             DO I=1, NSICLA
-               QOUT(I)=0.D0
-             ENDDO
+          IF(AT.LE.2.0E-2) THEN ! ONLY FOR INITIALIZATION PURPOSES
+            DO I=1, NSICLA
+              QOUT(I)=0.D0
+            ENDDO
           ELSE
 ! TO BE MODIFIED IF MORE OR LESS THAN 5 CLASSES
-              QOUT(1)=QOUT(1)+T2%R(K)
-              QOUT(2)=QOUT(2)+T3%R(K)
-              QOUT(3)=QOUT(3)+T4%R(K)
-              QOUT(4)=QOUT(4)+T5%R(K)
-              QOUT(5)=QOUT(5)+T6%R(K)
-           ENDIF
+            QOUT(1)=QOUT(1)+T2%R(K)
+            QOUT(2)=QOUT(2)+T3%R(K)
+            QOUT(3)=QOUT(3)+T4%R(K)
+            QOUT(4)=QOUT(4)+T5%R(K)
+            QOUT(5)=QOUT(5)+T6%R(K)
+          ENDIF
         ENDIF
 !       CASES WHERE WE HAVE A PRESCRIBED DISCHARGE
 !
@@ -226,7 +225,7 @@
                         QBOR%ADR(I)%P%R(K)=0.0D0
                     ENDIF
                     IF (QBOR%ADR(I)%P%R(K).LT.1.0D-12) THEN
-                       QBOR%ADR(I)%P%R(K)=0.0D0
+                      QBOR%ADR(I)%P%R(K)=0.0D0
                     ENDIF
                   ENDIF
                 ENDDO

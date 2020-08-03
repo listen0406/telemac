@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE BORD
-!                    ***************
+!                   ***************
+                    SUBROUTINE BORD
+!                   ***************
 !
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,
      & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
@@ -107,7 +107,7 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_BORD => BORD
       USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
-     &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
+     &                                  MAXFRO,FRTYPE,
      &                                  TIDALTYPE
 !
       USE DECLARATIONS_SPECIAL

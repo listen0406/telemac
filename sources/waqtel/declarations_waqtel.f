@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! WAQTEL   V7P3
+! WAQTEL   V8P2
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL WAQTEL VARIABLES
@@ -173,6 +173,11 @@
 !
       INTEGER ATMOSEXCH
 !
+!     NUMBER OF COEFFICIENTS TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE
+!     MODEL IN 3D
+!
+      INTEGER N_C_ATMOS
+!
 !     BRIGHTNESS OF THE SKY
 !
       INTEGER ISKYTYPE
@@ -261,6 +266,11 @@
 !
       LOGICAL :: DEJA_SW = .FALSE.
       LOGICAL :: DEJA_CA = .FALSE.
+!
+!     IF YES, SOLAR RADIATION IS READ IN THE ASCII ATMOSPHERIC DATA FILE
+!
+      LOGICAL SOLRADMETEO
+!
 !-----------------------------------------------------------------------
 !
 !       4) REALS
@@ -528,7 +538,7 @@
 !
 !
 !
-!     THERMIC PROCESS (COMMON VARIABLES WITH EWCHANGE_WITH_ATMOSPHERE MODULE)
+!     THERMIC PROCESS (COMMON VARIABLES WITH EXCHANGE_WITH_ATMOSPHERE MODULE)
 !
 !
 !     WATER SPECIFIC HEAT

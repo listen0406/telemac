@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DIFFIN
-!                    *****************
+!                   *****************
+                    SUBROUTINE DIFFIN
+!                   *****************
 !
      &(MASKTR,LIMTRA,LITBOR,CLT,U,V,XNEBOR,YNEBOR,NBOR,
      & NPTFR,KENT,KSORT,KLOG,KNEU,KDIR,KDDL,
@@ -105,7 +105,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER K,K1,K2,IELEM,DIR,DDL,NEU,OND,NONEU,IFRLIQ,IELEB
-      DOUBLE PRECISION USCALN
+!     DOUBLE PRECISION USCALN
 !
 !-----------------------------------------------------------------------
 !

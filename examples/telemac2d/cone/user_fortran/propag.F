@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PROPAG
-!                    *****************
+!                   *****************
+                    SUBROUTINE PROPAG
+!                   *****************
 !
      &(U,V,H,UCONV,VCONV,CONVV,H0,PATMOS,ATMOS,
      & HPROP,UN,VN,HN,UTILD,VTILD,HTILD,DH,DU,DV,DHN,VISC,VISC_S,FU,FV,

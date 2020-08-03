@@ -1,6 +1,6 @@
-!                    ******************************
-                     SUBROUTINE USER_LIMWAC
-!                    ******************************
+!                   **********************
+                    SUBROUTINE USER_LIMWAC
+!                   **********************
 !
      &(F     , FBOR  , NPTFR , NDIRE , NF    , NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)

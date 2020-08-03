@@ -1,6 +1,6 @@
-!                    ********************************
-                     SUBROUTINE USER_PRERES_TELEMAC2D
-!                    ********************************
+!                   ********************************
+                    SUBROUTINE USER_PRERES_TELEMAC2D
+!                   ********************************
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -22,7 +22,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER N
-      DOUBLE PRECISION PI,PER,HHPLG,A,PHI,B,WPLG
+      DOUBLE PRECISION PI,PER,A,PHI,B
 !
 !=======================================================================
 ! Computing analytic solution
@@ -30,7 +30,6 @@
 !
       PI = 4.D0*ATAN(1.D0)
       PER = 0.5D0
-      WPLG = 2.D0*PI/PER
       A = 0.05D0
 !
       IF((LEO.AND.SORLEO(23)).OR.(IMP.AND.SORIMP(23))) THEN

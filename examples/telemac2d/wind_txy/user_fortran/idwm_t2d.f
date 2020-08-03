@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE IDWM_T2D
-!                    *******************
+!                   *******************
+                    SUBROUTINE IDWM_T2D
+!                   *******************
      &(ELEV,POINTS,IDWM,NPOIN,NUMSTA)
 !
 !***********************************************************************
@@ -41,7 +41,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     VARIABLES THAT ARE INTERNAL TO THE SOUBROUTINE
-      INTEGER N, M, I, J, K
+      INTEGER N, M, I, J
 !
 !     WEIGHTS, DENOMINATOR
       DOUBLE PRECISION :: W1, W2, W3, W4, DEN

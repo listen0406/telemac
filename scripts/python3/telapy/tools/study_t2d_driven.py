@@ -225,6 +225,8 @@ class Telemac2DStudy(object):
             cas = TelemacCas(filecas, dico_file, check_files=False)
 
             shutil.copy2(cas.values['GEOMETRY FILE'], 'T2DGEO')
+            for geofile in glob.glob('../PARTEL/T2DGEO00005-*'):
+                shutil.copy2(geofile, '.')
             cas.set('GEOMETRY FILE', 'T2DGEO')
             shutil.copy2(cas.values['BOUNDARY CONDITIONS FILE'], 'T2DCLI')
             cas.set('BOUNDARY CONDITIONS FILE', 'T2DCLI')

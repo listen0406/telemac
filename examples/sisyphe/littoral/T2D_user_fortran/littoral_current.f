@@ -1,6 +1,6 @@
-!!                   **************************
-                     SUBROUTINE LITTORAL_CURRENT
-!                    **************************
+!                   **************************
+                    SUBROUTINE LITTORAL_CURRENT
+!                   **************************
      &    (H,UBOR,VBOR,U,V,LIUBOR,XNEBOR,YNEBOR,NBOR,NPTFR,NPTFR2,
      &     KENT,KENTU)
 !
