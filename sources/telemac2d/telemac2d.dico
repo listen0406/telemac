@@ -31,7 +31,7 @@
 /  - LOGICAL (LOGIQUE):
 /       1-61 OUT OF  61
 /  - CHARACTER (CARACTERE):
-/       1-3,6-11,13-13,15-20,23-29,33-38,40-41,48-56,59-98,100-103,162 OUT OF  85
+/       1-3,6-11,13-13,15-20,23-29,33-38,40-41,48-56,58-98,100-103 OUT OF  85
 /
 /-------------------------------------------------------------------------------
 /
@@ -9133,7 +9133,7 @@ of time steps. By default, it is coupled at every time step.'
 NOM = 'FICHIER DES PARAMETRES DE GAIA'
 NOM1 = 'GAIA STEERING FILE'
 TYPE = STRING
-INDEX = 162
+INDEX = 58
 TAILLE = 1
 DEFAUT = ''
 DEFAUT1 = ''
