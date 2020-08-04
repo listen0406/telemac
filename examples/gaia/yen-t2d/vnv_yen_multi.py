@@ -44,6 +44,8 @@ class VnvStudy(AbstractVnvStudy):
                             [0.37500, 0.375, 0.375, 0.375])
                 gai_cas.set('ACTIVE LAYER THICKNESS', 0.01)
                 gai_cas.set('NUMBER OF LAYERS FOR INITIAL STRATIFICATION', 4)
+            if bed_form == 3:
+                gai_cas.set('MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS', 50)
             gai_cas.write(gai_steering_file)
 
             self.add_study('vnv_multi{}'.format(bed_form),
