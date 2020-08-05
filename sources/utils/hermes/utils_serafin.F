@@ -441,8 +441,8 @@
      &           'OPEN_MESH_SRF:READ_IB'
             RETURN
           ENDIF
-          SRF_OBJ_TAB(SRF_ID)%X_ORIG = IB(5)
-          SRF_OBJ_TAB(SRF_ID)%Y_ORIG = IB(6)
+          SRF_OBJ_TAB(SRF_ID)%X_ORIG = IB(3)
+          SRF_OBJ_TAB(SRF_ID)%Y_ORIG = IB(4)
           SRF_OBJ_TAB(SRF_ID)%NPLAN = IB(7)
           SRF_OBJ_TAB(SRF_ID)%NPTFR = IB(8)
           SRF_OBJ_TAB(SRF_ID)%NPTIR = IB(9)
@@ -600,6 +600,8 @@
           SRF_OBJ_TAB(SRF_ID)%NPTFR = 0
           SRF_OBJ_TAB(SRF_ID)%NPTIR = 0
           SRF_OBJ_TAB(SRF_ID)%NDIM = 0
+          SRF_OBJ_TAB(SRF_ID)%X_ORIG = 0
+          SRF_OBJ_TAB(SRF_ID)%Y_ORIG = 0
           SRF_OBJ_TAB(SRF_ID)%TYP_ELT = 0
           SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0
           SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN = 0
@@ -906,6 +908,8 @@
         SRF_OBJ_TAB(SRF_ID)%NPTFR = 0
         SRF_OBJ_TAB(SRF_ID)%NPTIR = 0
         SRF_OBJ_TAB(SRF_ID)%NDIM = 0
+        SRF_OBJ_TAB(SRF_ID)%X_ORIG = 0
+        SRF_OBJ_TAB(SRF_ID)%Y_ORIG = 0
         SRF_OBJ_TAB(SRF_ID)%TYP_ELT = 0
         SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0
         SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN = 0
