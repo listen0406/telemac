@@ -741,6 +741,7 @@
         ENDDO
       ENDIF
       TRANSF= MOTINT( ADRESS(1,96) )
+      ITRAC_AMR = MOTINT( ADRESS(1,32) )
 !
       IF(DIMEN(1,97).GT.0) THEN
         DO K=1,DIMEN(1,97)
