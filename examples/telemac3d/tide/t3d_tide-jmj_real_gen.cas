@@ -11,7 +11,7 @@ HARMONIC CONSTANTS FILE            : har_tide-jmj.txt
 3D RESULT FILE                     : r3d_tide-jmj_real_gen.slf
 2D RESULT FILE                     : r2d_tide-jmj_real_gen.slf
 /--------------------------------------------------
-VARIABLES FOR 2D GRAPHIC PRINTOUTS              : U,V,S,H,M
+VARIABLES FOR 2D GRAPHIC PRINTOUTS : U,V,S,H,M,USURF,VSURF,WSURF,MSURF
 VARIABLES FOR 3D GRAPHIC PRINTOUTS              : Z,U,V,W
 TIME STEP                                       : 20.
 NUMBER OF TIME STEPS                            : 2250
