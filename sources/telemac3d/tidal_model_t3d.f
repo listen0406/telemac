@@ -220,6 +220,9 @@
                 UBORL%R(IBORD) = UBTIDE%R(K)
                 VBORL%R(IBORD) = VBTIDE%R(K)
                 WBORL%R(IBORD) = 0.D0
+                U%R((NP-1)*NPOIN2+NBOR2%I(K)) = UBORL%R(IBORD)
+                V%R((NP-1)*NPOIN2+NBOR2%I(K)) = VBORL%R(IBORD)
+                W%R((NP-1)*NPOIN2+NBOR2%I(K)) = 0.D0
               ENDDO
             ENDIF
             IF(LIHBOR%I(K).EQ.KENT) THEN
