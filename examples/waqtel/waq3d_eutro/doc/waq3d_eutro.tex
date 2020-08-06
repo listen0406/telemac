@@ -108,12 +108,13 @@ Simulation duration: 8,760~h =~365~days
 %
 Basin at rest (no advection nor diffusion for hydrodynamics).\\
 %
-2 old default values for the advection and diffusion of the tracers are kept for non regression
-in the \telemac{3d} \telkey{STEERING FILE} :
-\begin{itemize}
-\item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} = 10$^{-6}$ (current default = 10$^{-8}$),
-\item \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 1 (i.e. explicit).
-\end{itemize}
+The advection scheme for the tracers is LIPS (new default value since release 8.1) activated
+with the combo \telkey{SCHEME FOR ADVECTION OF TRACERS} = 5
+and \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 4.
+
+Moreover, the \telkey{ACCURACY FOR DIFFUSION OF TRACERS} is to be set to 10$^{-15}$ to
+get mass balance with a good accuracy.
+For this example, the current default value = 10$^{-8}$ is not enough.
 %
 \subsection{Comments}
 %
