@@ -1648,6 +1648,10 @@
 !
       INTEGER T3DGTM
 !
+!     NUMBER OF TRACER FOR AMR MESH TRANSFORMATION
+!
+      INTEGER ITRAC_AMR
+!
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------

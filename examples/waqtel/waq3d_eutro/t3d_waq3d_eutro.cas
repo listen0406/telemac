@@ -1,7 +1,7 @@
 / This case validates the EUTRO process in 3D
 /  of  added WAQTEL module
 /
-/  Version V7P1
+/  Version V7P1 with 5 planes! Time for O2, EUTRO or BIOMASS?
 /  HP Z600 Nag compiler      1 proc : 1min13s   version 7.0 26/10/2014
 /  HP Z600 Nag compiler      8 proc : 24 s      version 7.0 26/10/2014
 /  HP Z600 Intel compiler    1 proc : 4min48s   version 7.0 26/10/2014
@@ -52,8 +52,6 @@ COUPLING WITH         = 'WAQTEL'
 WAQTEL STEERING FILE  = 'eutro_steer.cas'
 WATER QUALITY PROCESS = 5
 /
-/ DEFAULT VALUE UNTIL V7P3 KEPT FOR NON REGRESSION
-ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6
-/
-/ DEFAULT VALUE UNTIL V8P0 KEPT FOR NON REGRESSION
-SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+/ ACCURACY = 1.E-15 TO GET MASS BALANCE WITH A GOOD ACCURACY
+/ DEFAULT = 1.E-8 IS NOT ENOUGH HERE
+ACCURACY FOR DIFFUSION OF TRACERS = 1.E-15

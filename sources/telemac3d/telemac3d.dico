@@ -25,7 +25,7 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-31,33-37,39-43,45-49,51-77,81-82,84-87,89-92,95-101,103-127 OUT OF 115
+/       1-37,39-43,45-49,51-77,81-82,84-87,89-92,95-101,103-127 OUT OF 116
 /  - REAL (REEL):
 /       1-6,8-26,28-42,51-68,71-72,77-107 OUT OF  91
 /  - LOGICAL (LOGIQUE):
@@ -2203,6 +2203,26 @@ Ce n est pas fait pour le plan de la surface libre.'
 AIDE1 =
 'Minimum height below which 3D elements are treated as crushed.
 This is not done for the free surface plane.'
+/
+NOM = 'NUMERO DE TRACEUR POUR AMR'
+NOM1 = 'NUMBER OF TRACER FOR AMR'
+TYPE = INTEGER
+INDEX = 32
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'ITRAC\_AMR'
+RUBRIQUE =
+'VERTICALE';'';''
+RUBRIQUE1 =
+'VERTICAL';'';''
+NIVEAU = 0
+AIDE =
+'Permet de donner le numero de traceur utilise par l algorithme de
+maillage adaptatif (\telkey{TRANSFORMATION DU MAILLAGE} = 5).'
+AIDE1 =
+'Specifies the number of tracer used by the adaptive mesh algorithm
+(\telkey{MESH TRANSFORMATION} = 5).'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 4-NUMERICAL PARAMETERS

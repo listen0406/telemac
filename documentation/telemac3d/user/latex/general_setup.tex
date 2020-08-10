@@ -222,6 +222,17 @@ than elements at the bottom with a minimum height of
 \telkey{MINIMUM DISTANCE BETWEEN PLANES CLOSE TO THE BOTTOM},
 this last keyword should be set to 0~m and
 \telkey{THRESHOLD HEIGHT BEFORE CRUSHED ELEMENTS} to a value greater than 0~m.
+\\
+
+Another mesh transformation was introduced in release 6.1:
+the Adaptive Mesh Refinement (or Redistribution) aka AMR.
+It can be used by setting \telkey{MESH TRANSFORMATION} = 5.
+The mesh is changed following criteria for a tracer.
+The interested user can read the TUC 2011 proceeding \cite{Cawthorn2011}
+for more details.
+The keyword \telkey{NUMBER OF TRACER FOR AMR} enables to change the number of
+tracer given to AMR algorithm in order to adapt the vertical mesh (default = 1).
+
 
 \section{Prescribing the initial conditions}
 

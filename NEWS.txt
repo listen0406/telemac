@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-3D: new keyword to change the number of tracer used for AMR
+(MESH TRANSFORMATION = 5)
+
 WAQTEL: new keyword to read the solar radiation in the meteo file instead of
 computing it in the heat exchange with atmosphere module in 3D
 
