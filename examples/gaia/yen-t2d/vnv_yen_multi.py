@@ -274,14 +274,13 @@ class VnvStudy(AbstractVnvStudy):
             plt.plot(distance_profile_90, evolution_cut_90, "<--",
                      color="green", label="Simulation")
             plt.xlabel("Distance [m]")
-            plt.ylabel("Evolution [m]")
+            plt.ylabel("Normalised evolution")
             plt.grid()
             plt.xlim([0.0, 1.0])
             plt.legend()
             title = in_title +"_90"
             plt.title(title)
             print(" "*8+"~> Plotting "+title)
-            plt.savefig('img/' + title + ".pdf")
             plt.savefig('img/' + title + ".png")
             plt.clf()
 
@@ -291,14 +290,13 @@ class VnvStudy(AbstractVnvStudy):
             plt.plot(distance_profile_180, evolution_cut_180, "<--",
                      color="green", label="Simulation")
             plt.xlabel("Distance [m]")
-            plt.ylabel("Evolution [m]")
+            plt.ylabel("Normalised evolution")
             plt.grid()
             plt.xlim([0.0, 1.0])
             plt.legend()
             title = in_title + "_180"
             plt.title(title)
             print(" "*8+"~> Plotting "+title)
-            plt.savefig('img/'+title + ".pdf")
             plt.savefig('img/'+title + ".png")
             plt.clf()
 
@@ -332,18 +330,18 @@ class VnvStudy(AbstractVnvStudy):
                             levels, extend='both', alpha=0.6)
 
             cbar = plt.colorbar()
-            cbar.set_label('EVOLUTION')
+            cbar.set_label('NORMALISED EVOLUTION')
             #plt.legend()
 
-            data_xmin = 96.6819 -0.12
-            data_xmax = 105.6819 + 0.4
-            data_ymin = 42.6371 -1
-            data_ymax = 42.6371 + 1.0
+            data_xmin = 96.6819 -0.08
+            data_xmax = 105.6819 + 0.37
+            data_ymin = 42.6371 + 0.95
+            data_ymax = 42.6371 + 0.95
             plt.xlim([data_xmin, data_xmax])
             plt.ylim([data_ymin, data_ymax])
 
-            title = in_title + "_EvolutionR05"
-            img = image.imread('data/PaperDataRun5.png')
+            title = in_title + "_EvolutionR04"
+            img = image.imread('data/PaperDataRun4.png')
 
             xmin = data_xmin -0.2
             xmax = data_xmax -0.055
@@ -356,7 +354,6 @@ class VnvStudy(AbstractVnvStudy):
                       zorder=+1)
             plt.tight_layout()
             print(" "*8+"~> Plotting img/"+title)
-            plt.savefig('img/' + title + ".pdf", dpi=300)
             plt.savefig('img/' + title + ".png", dpi=300)
             plt.clf()
 

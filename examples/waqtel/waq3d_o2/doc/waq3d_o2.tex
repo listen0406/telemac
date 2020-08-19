@@ -43,7 +43,8 @@ Basin length and width = 50~m
 %
 2,850 triangular elements\\
 1,716 nodes\\
-5 planes regularly spaced on the vertical
+5 planes regularly spaced on the vertical.
+5 (at least) are needed to see variations of dissolved O$_2$ over the vertical.
 %
 % - Physical parameters:
 %     This part specifies the physical parameters
@@ -104,11 +105,12 @@ Simulation duration: 40,000~s
 %
 Basin at rest (no advection nor diffusion for hydrodynamics).\\
 %
-2 old default values for the advection and diffusion of the tracers are kept for non regression
-in the \telemac{3d} \telkey{STEERING FILE} :
+2 new default values since release 8.1 for the advection and diffusion of the
+tracers are taken in the \telemac{3d} \telkey{STEERING FILE} :
 \begin{itemize}
-\item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} = 10$^{-6}$ (current default = 10$^{-8}$),
-\item \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 1 (i.e. explicit).
+\item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} = 10$^{-8}$,
+\item \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 4
+  (combined with \telkey{SCHEME FOR ADVECTION OF TRACERS} = 5 leads to LIPS use).
 \end{itemize}
 %
 \subsection{Comments}
