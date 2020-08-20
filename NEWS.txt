@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-3D: fix a bug with BINARY BOUNDARY DATA FILE, local indices have to be
+used, not global indices with working arrays T3_01
+
 TELEMAC-3D: new keyword to change the number of tracer used for AMR
 (MESH TRANSFORMATION = 5)
 

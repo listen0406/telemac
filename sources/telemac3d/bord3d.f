@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P1
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -101,8 +101,7 @@
 !
       INTEGER IPOIN2,NP,IBORD,IVIT,ICOT,IFRLIQ,IPROF,K,N
       INTEGER IPTFR,ITRAC,IPLAN,I3D
-      INTEGER NPOINBND,NPOIN2BND,NPLANBND
-      LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR,IERR
+      LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
       LOGICAL YAZMIN,DEJA
       DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
 !
@@ -259,11 +258,6 @@
      &   (T3_01%R,'ELEVATION Z     ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &    READ_BIN_Z)
-        CALL GET_MESH_NPOIN(T3D_FILES(T3DBND)%FMT,T3D_FILES(T3DBND)%LU,
-     &                      QUADRANGLE_ELT_TYPE,NPOINBND,IERR)
-        CALL GET_MESH_NPLAN(T3D_FILES(T3DBND)%FMT,T3D_FILES(T3DBND)%LU,
-     &                      NPLANBND,IERR)
-        NPOIN2BND = NPOINBND/NPLANBND
       ELSE
         READ_BIN_Z = .FALSE.
       ENDIF
@@ -297,7 +291,8 @@
      &                    'IN THE BINARY FILE'
               DEJA = .TRUE.
             ENDIF
-            HBOR%R(K) = T3_01%R(N+(NPLANBND-1)*NPOIN2BND)-ZF%R(IPOIN2)
+!           SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
+            HBOR%R(K) = T3_01%R(IPOIN2+(NPLAN-1)*NPOIN2)-ZF%R(IPOIN2)
           ELSE
             ! GET THE ELEVATION Z FROM THE ASCII FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
@@ -428,17 +423,18 @@
         IF(NVIT.GE.IVIT) THEN
           DO NP=1,NPLAN
             IBORD = (NP-1)*NPTFR2+K
-            IF(NCSIZE.GT.1) THEN
-              N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
-            ELSE
-              N=NBOR3%I(IBORD)
-            ENDIF
             IF(READ_BIN_U.AND.READ_BIN_V) THEN
               ! GET U AND V FROM THE BINARY BOUNDARY DATA FILE
               IF(INFOGR.AND..NOT.DEJA) THEN
                 WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
      &                      ' IN THE BINARY FILE'
                 DEJA = .TRUE.
+              ENDIF
+!             SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
+              IF(NCSIZE.GT.1) THEN
+                N=NBOR2%I(K)+(NP-1)*NPOIN2
+              ELSE
+                N=NBOR3%I(IBORD)
               ENDIF
               UBORL%R(IBORD)=T3_01%R(N)
               VBORL%R(IBORD)=T3_02%R(N)
@@ -450,6 +446,11 @@
                 WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
      &                      ' IN THE ASCII FILE'
                 DEJA = .TRUE.
+              ENDIF
+              IF(NCSIZE.GT.1) THEN
+                N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+              ELSE
+                N=NBOR3%I(IBORD)
               ENDIF
               UBORL%R(IBORD)=-MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
@@ -516,18 +517,19 @@
               STOP
             ENDIF
             IF(NTRACER.GE.IFRLIQ*NTRAC) THEN
-              IF(NCSIZE.GT.1) THEN
-                N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
-              ELSE
-                N=NBOR3%I(IBORD)
-              ENDIF
-              IF (READ_BIN_TR) THEN
+              IF(READ_BIN_TR) THEN
                 ! GET ITRAC VALUES FROM THE BINARY BOUNDARY DATA FILE
                 IF(INFOGR.AND..NOT.DEJA) THEN
                   WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
      &                         'AT THE BOUNDARIES READ IN THE'//
      &                         ' BINARY FILE'
                   DEJA = .TRUE.
+                ENDIF
+!               SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
+                IF(NCSIZE.GT.1) THEN
+                  N=NBOR2%I(K)+(NP-1)*NPOIN2
+                ELSE
+                  N=NBOR3%I(IBORD)
                 ENDIF
                 TABORL%ADR(ITRAC)%P%R(IBORD)= T3_01%R(N)
               ELSE
@@ -538,6 +540,11 @@
      &                         ' ASCII FILE'
                   WRITE(LU,*) INFOGR
                   DEJA = .TRUE.
+                ENDIF
+                IF(NCSIZE.GT.1) THEN
+                  N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+                ELSE
+                  N=NBOR3%I(IBORD)
                 ENDIF
                 TABORL%ADR(ITRAC)%P%R(IBORD)= TR3(IFRLIQ,ITRAC,
      &                                            N,AT,INFOGR)
