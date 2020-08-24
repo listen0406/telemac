@@ -2668,32 +2668,30 @@
 !-----------------------------------------------------------------------
 !
 !     ATMOSPHERE-WATER EXCHANGE MODEL AND WIND COMPATIBILITY
-      IF(INCLUS(COUPLING,'WAQTEL').AND..NOT.VENT) THEN
-        IF( ( 2*INT(WAQPROCESS/2).EQ.WAQPROCESS ).AND.
-     &      ( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) )THEN
+      IF( INCLUS(COUPLING,'WAQTEL').AND..NOT.VENT.AND.
+     &   (11*INT(WAQPROCESS/11).EQ.WAQPROCESS.OR.
+     &    13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
 !
         WRITE(LU,182)
  182    FORMAT(///,1X,'BEWARE! ATMOSPHERE-WATER EXCHANGE',/,1X,
-     &                  'MODEL ACTIVATED, BUT NOT THE WIND.',/,1X,
-     &                  'THE HORIZONTAL COMPONENTS OF WIND',/,1X,
-     &                  'ARE NOT TAKEN INTO ACCOUNT',/,1X,
-     &                  'OUTSIDE THIS MODULE',///)
-        ENDIF
+     &                'MODEL ACTIVATED, BUT NOT THE WIND.',/,1X,
+     &                'THE HORIZONTAL COMPONENTS OF WIND',/,1X,
+     &                'ARE NOT TAKEN INTO ACCOUNT',/,1X,
+     &                'OUTSIDE THIS MODULE',///)
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
 !     ATMOSPHERE-WATER EXCHANGE MODEL AND ATMOSPHERIC PRESSURE COMPATIBILITY
-      IF(INCLUS(COUPLING,'WAQTEL').AND..NOT.ATMOS) THEN
-        IF( ( 2*INT(WAQPROCESS/2).EQ.WAQPROCESS ).AND.
-     &      ( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) )THEN
+      IF( INCLUS(COUPLING,'WAQTEL').AND..NOT.ATMOS.AND.
+     &   (11*INT(WAQPROCESS/11).EQ.WAQPROCESS.OR.
+     &    13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
 !
         WRITE(LU,184)
  184    FORMAT(///,1X,'BEWARE! ATMOSPHERE-WATER EXCHANGE',/,1X,
-     &                  'MODEL ACTIVATED, BUT NOT THE PRESSURE,',/,1X,
-     &                  'WHICH IS NOT TAKEN INTO ACCOUNT',/,1X,
-     &                  'OUTSIDE THIS MODULE',///)
-        ENDIF
+     &                'MODEL ACTIVATED, BUT NOT THE PRESSURE,',/,1X,
+     &                'WHICH IS NOT TAKEN INTO ACCOUNT',/,1X,
+     &                'OUTSIDE THIS MODULE',///)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -2712,16 +2710,15 @@
 !-----------------------------------------------------------------------
 !
 !     ATMOSPHERE-WATER EXCHANGE MODEL AND TEMPERATURE COMPATIBILITY
-      IF(INCLUS(COUPLING,'WAQTEL').AND.IND_T.EQ.0) THEN
-        IF( ( 2*INT(WAQPROCESS/2).EQ.WAQPROCESS ).AND.
-     &      ( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) )THEN
+      IF( INCLUS(COUPLING,'WAQTEL').AND.IND_T.EQ.0.AND.
+     &   (11*INT(WAQPROCESS/11).EQ.WAQPROCESS.OR.
+     &    13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
 !
         WRITE(LU,188)
  188    FORMAT(///,1X,'WARNING! ATMOSPHERE-WATER EXCHANGE',/,1X,
-     &                  'MODEL ACTIVATED, BUT THERE IS NO',/,1X,
-     &                  'TEMPERATURE IN THE FLOW',///)
-!        CALL PLANTE(1)
-        ENDIF
+     &                'MODEL ACTIVATED, BUT THERE IS NO',/,1X,
+     &                'TEMPERATURE IN THE FLOW',///)
+        CALL PLANTE(1)
       ENDIF
 !-----------------------------------------------------------------------
 !
