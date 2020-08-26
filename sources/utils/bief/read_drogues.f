@@ -262,7 +262,7 @@
 !-----------------------------------------------------------------------
 !
  1001 CONTINUE
-      WRITE(*,*) LIGNE
+      WRITE(LU,*) LIGNE
       WRITE(LU,*) 'REACHED THE END OF THE DROGUES FILE'
       WRITE(LU,*) 'BEFORE FINDING THE END OF THE HEADER.'
       WRITE(LU,*) 'MAYBE THIS IS NOT A DROGUES FILE.'
