@@ -1,49 +1,26 @@
-!                   *********************
-                    SUBROUTINE T3D_CORFON
-!                   *********************
+!                   **************************
+                    SUBROUTINE USER_T3D_CORFON
+!                   **************************
 !
      &(SZF, ST1, ST2, ZF, T1, T2, X, Y, PRIVE, NPOIN2,
      & LISFON, MSK, MASKEL, MATR2D, MESH2D, S)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D
 !***********************************************************************
 !
-!brief    MODIFIES THE BOTTOM TOPOGRAPHY.
+!brief    USER MODIFIES THE BOTTOM TOPOGRAPHY.
 !+
-!+            STANDARD ACTION: SMOOTHES THE BOTTOM ELEVATION.
-!+
-!+           (KEYWORD:  'NUMBER OF BOTTOM SMOOTHINGS')
-!
-!note     EQUIVALENT TO CORFON (BIEF LIBRARY), EXCEPT THAT THIS
-!+         SUBROUTINE DISTINGUISHES DATA FROM STRUCTURES.
 !
 !history  J.M. JANIN  (LNH)
 !+        25/11/97
 !+        V5P1
 !+
 !
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        29/09/2011
-!+        V6P2
-!+   Name changed into T3D_CORFON to avoid duplication with Telemac-2D
+!history  Y. AUDOUIN (LNHE)
+!+        22/10/18
+!+        V8P1
+!+   Creation from T3D_CORFON
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LISFON         |-->| NUMBER OF SMOOTHINGS REQUIRED
@@ -84,27 +61,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL MAS
       INTEGER I
-
 !
 !-----------------------------------------------------------------------
 !
       DO I=1,NPOIN2
-        ZF(I)=-0.00244*(X(I)-13.D0)
+        ZF(I)=-0.00244D0*(X(I)-13.D0)
       ENDDO
-!
-!-----------------------------------------------------------------------
-!
-!     SMOOTHES THE BOTTOM ELEVATION
-!
-      IF(LISFON.GT.0) THEN
-!
-        MAS = .TRUE.
-!
-        CALL FILTER(SZF,MAS,ST1,ST2,MATR2D,'MATMAS          ',
-     &              1.D0,S,S,S,S,S,S,MESH2D,MSK,MASKEL,LISFON)
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !

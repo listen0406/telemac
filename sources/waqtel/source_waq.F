@@ -64,9 +64,6 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL
       USE INTERFACE_WAQTEL, EX_SOURCE_WAQ => SOURCE_WAQ
-#if defined HAVE_AED2
-      USE DECLARATIONS_WAQTEL,ONLY : EXTCAED2,DEJA_SW
-#endif
 !
       IMPLICIT NONE
 !
@@ -248,12 +245,15 @@
         ELSEIF(DIMM.EQ.3)THEN
 !         SOURCE TERMS (VOLUME)
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_THERMICV'
-          CALL CALCS3D_THERMICV(NPOIN3,NPOIN2,NPLAN,ZPROP%R,RHO%R,
-     &                          TN,TEXP,LONGIT,LATIT,
-     &                          AT,MARDAT,MARTIM)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_THERMICV'
+          IF(ATMOSEXCH.EQ.2) THEN 
+            CALL CALCS3D_THERMICV(NPOIN3,NPOIN2,NPLAN,ZPROP%R,RHO%R,
+     &                            TN,TEXP,LONGIT,LATIT,
+     &                            AT,MARDAT,MARTIM)
 !
-          TEXP%ADR(IND_T)%P%TYPR='Q'
+            TEXP%ADR(IND_T)%P%TYPR='Q'
+          ENDIF
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_THERMICV'
 !
         ENDIF
         FOUND = .TRUE.
