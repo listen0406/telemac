@@ -1,6 +1,9 @@
 Release V8P1R2 (XX/XX/2020)
 ===========================
 
+TELEMAC-3D: fix a bug with BINARY BOUNDARY DATA FILE, local indices have to be
+used, not global indices with working arrays T3_01
+
 TELEMAC-3D: fix UBOR2D and VBORD2D arrays not filled in correctly
 for Thompson Boundary Conditions in 3D
 
