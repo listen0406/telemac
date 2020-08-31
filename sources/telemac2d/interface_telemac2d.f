@@ -1797,6 +1797,19 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE NONNEWT_FV
+     &(IS,UA,AKAP)
+      USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: IS
+      DOUBLE PRECISION, INTENT(IN)    :: UA(3,NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: AKAP
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE OIL_FLOT
      &(PARTICULES,NFLOT,NFLOT_MAX,MESH,LT,VOLDEV,RHO_OIL,NB_COMPO,
      & NB_HAP,FMCOMPO,TBCOMPO,FMHAP,TBHAP,SOLU,ETAL,AREA,NPLAN,GRAV)

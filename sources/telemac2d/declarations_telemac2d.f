@@ -1396,6 +1396,10 @@
 !
       INTEGER BNDCIN
 !
+!     NON NEWTONIAN MODEL
+!
+      INTEGER NONNEWTMODEL,OPTBGHM
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
@@ -1642,6 +1646,10 @@
 !     IF YES, COEFFICIENT OF WIND INFLUENCE VARIES WITH WIND SPEED
 !
       LOGICAL FAIRACCU
+!
+!     NON-NEWTONIAN MODEL
+!
+      LOGICAL NN_BIPHASIC
 !
 !-----------------------------------------------------------------------
 !
@@ -1994,6 +2002,10 @@
 !     CALIBRATION COEFFICIENTS FOR THE 2D MIXING LENGTH TURBULENCE MODEL
 !
       DOUBLE PRECISION CALMIXLENGTH(2)
+!
+!     NON-NEWTONIAN MODEL
+!
+      DOUBLE PRECISION NN_VISC,NN_YIELD,NN_K,NN_N,NN_RHO
 !
 !-----------------------------------------------------------------------
 !

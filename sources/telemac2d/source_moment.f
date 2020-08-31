@@ -29,7 +29,7 @@
       USE INTERFACE_TELEMAC2D, EX_SOUMOM => SOURCE_MOMENT
       USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,KFROT,SPHERI,
      &                            CORIOL,GRAV,DT,FCOR,HN,QU,QV,
-     &                            MESH,FU,FV
+     &                            MESH,FU,FV,NONNEWTMODEL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -95,6 +95,11 @@
             CALL PLANTE(1)
             STOP
           ENDIF
+        ENDIF
+!
+!       1-B NON NEWTONIAN
+        IF(NONNEWTMODEL.NE.0) THEN
+          CALL NONNEWT_FV(IS,UA,AKAP)
         ENDIF
 !
 !       2- CORIOLIS
