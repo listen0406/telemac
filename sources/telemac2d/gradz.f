@@ -53,6 +53,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
+      USE BIEF
       USE INTERFACE_TELEMAC2D, EX_GRADZ => GRADZ
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NELMAX,NSEG,MESH,V2DPAR,
      &                                  ZF,X,Y
@@ -71,7 +72,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,I1,I2,I3,JT,J,NSG,NUBO1,NUBO2,ILIM,I
+      INTEGER IS,I1,I2,I3,JT,J,NSG,NUBO1,NUBO2,ILIM,I,NB1,NB2
       DOUBLE PRECISION AIRJ,DXTZ,DYTZ,AIX,AIY,AJX,AJY,FACT,TEMPOR
       DOUBLE PRECISION GRADI,GRADJ,GRIJ,GRJI,AMDS,DSH
       DOUBLE PRECISION, ALLOCATABLE :: TMP_X1(:), TMP_X2(:), TMP_X3(:)
@@ -195,7 +196,7 @@
       ENDDO
 !  FOR PARALLELILSM
       IF(NCSIZE.GT.1)THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=1 VALUE WITH MAX | |
-        CALL PARCOM2(DSP,DSM,DSM,NPOIN,1,2,2,MESH )
+        CALL PARCOM2(DSP,DSM,DSM,NPOIN,1,1,2,MESH )
       ENDIF
 !
 !  COMPUTES THE CORRECTIONS NECESSARY TO HAVE CONSERVATION
@@ -233,7 +234,7 @@
         TMP_X1 = DSZ(1,1:NSEG)
         TMP_X2 = DSZ(2,1:NSEG)
         CALL PARCOM2_SEG(TMP_X1,TMP_X2,DSM(1:NSEG),
-     &                   NSEG,1,2,2,
+     &                   NSEG,1,1,2,
      &                   MESH,1,11)
         DSZ(1,1:NSEG) = TMP_X1
         DSZ(2,1:NSEG) = TMP_X2
