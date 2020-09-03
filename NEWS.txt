@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+WAQTEL/TELEMAC-3D: fix missing light extinction coefficient in the coupling with
+AED2, to be added to other extinction coefficients computed by AED2
+
 WAQTEL/TELEMAC-3D: fix one single call of penetration of solar radiation
 when coupling TELEMAC-3D with AED2
 
