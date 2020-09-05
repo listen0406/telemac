@@ -1,6 +1,18 @@
 Trunk
 ===========================
 
+WAQTEL/TELEMAC-3D: fix missing light extinction coefficient in the coupling with
+AED2, to be added to other extinction coefficients computed by AED2
+
+WAQTEL/TELEMAC-3D: fix one single call of penetration of solar radiation
+when coupling TELEMAC-3D with AED2
+
+WAQTEL/TELEMAC-3D: fix wrong indices of WAQPROCESS for check or error messages
+
+WAQTEL: fix a bug with linearised formula for heat exchange model:
+no penetration of solar radiation with this linearised formula (only located
+at the surface)
+
 TELEMAC-3D: fix a bug with BINARY BOUNDARY DATA FILE, local indices have to be
 used, not global indices with working arrays T3_01
 
