@@ -150,6 +150,14 @@
         FOUND = .TRUE.
 !
 !       1. ~~> TEMPERATURE
+        IF( IND_T.EQ.0 ) THEN
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      IND_T,
+     &      'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_T
+        ENDIF
+!
 !       2. ~~> SALINITY
         IF( IND_S.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
@@ -179,9 +187,9 @@
         ENDDO
 !
 #else
-          WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
-          CALL PLANTE(1)
-          STOP
+        WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+        CALL PLANTE(1)
+        STOP
 #endif
       ENDIF
 !
