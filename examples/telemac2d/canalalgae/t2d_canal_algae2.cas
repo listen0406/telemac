@@ -26,7 +26,7 @@
 /                      COMPUTING ENVIRONMENT
 /-----------------------------------------------------------------------/
 /
-FORTRAN FILE : './user_fortran'
+FORTRAN FILE : './user_fortran2'
 BOUNDARY CONDITIONS FILE           :
 './geo_canal_algae.cli'
 GEOMETRY FILE                      :
@@ -42,10 +42,9 @@ INITIAL TIME SET TO ZERO = YES
 /----------------------------------------------------------------------/
 MAXIMUM NUMBER OF DROGUES = 1000 
 PRINTOUT PERIOD FOR DROGUES = 200
-ASCII DROGUES FILE = './alg_pos2.dat'
-/BINARY DROGUES FILE = './alg_pos2.pcl'
-/DROGUES FILE FORMAT = BKBINPCL
-DROGUES FILE FORMAT = TECPLOT
+/ASCII DROGUES FILE = './alg_pos2.dat'
+BINARY DROGUES FILE = './alg_pos2.pcl'
+DROGUES FILE FORMAT = BKBINPCL
 DROGUES INITIAL POSITIONING DATA FILE = 'ini_pos.i2s'
 FORMAT OF THE DROGUES POSITIONING DATA FILE = BKASCI2S
 INITIAL DROGUES SAMPLING DENSITY = 2000.0; 1000.0

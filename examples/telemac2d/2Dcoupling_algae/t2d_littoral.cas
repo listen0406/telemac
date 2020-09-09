@@ -1,8 +1,8 @@
 /-----------------------------------------------------------------------/
+FORTRAN FILE                     : './user_fortran'
 BOUNDARY CONDITIONS FILE         : './geoT3D_littoral.cli'
 GEOMETRY FILE                    : './geo_littoral.slf'
 RESULTS FILE                     : './res_littoral.slf'
-/ Plaice revision 13985
 /----------------------------------------------------------------------/
 TITLE : 'Dislodgement changes over time. Based on Orbital Vel.'
 VARIABLES FOR GRAPHIC PRINTOUTS  : 'U,V,S,H'
@@ -15,9 +15,9 @@ LISTING PRINTOUT PERIOD          : 5
 /----------------------------------------------------------------------/
 MAXIMUM NUMBER OF DROGUES = 10000 
 PRINTOUT PERIOD FOR DROGUES = 5
-ASCII DROGUES FILE  = './alg_littoral.dat'
-/BINARY DROGUES FILE = './alg_littoral.pcl'
-DROGUES FILE FORMAT = TECPLOT
+/ASCII DROGUES FILE  = './alg_littoral.dat'
+BINARY DROGUES FILE = './alg_littoral.pcl'
+DROGUES FILE FORMAT = BKBINPCL
 DROGUES INITIAL POSITIONING DATA FILE = 'Poly_Littoral_01.i2s'
 FORMAT OF THE DROGUES POSITIONING DATA FILE = BKASCI2S
 INITIAL DROGUES SAMPLING DENSITY = 0.1; 0.1; 0.1
