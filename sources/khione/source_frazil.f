@@ -44,14 +44,15 @@
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
      &                LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,VK_FRZL,
-     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC,NTOT,CTOT
+     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC,NTOT,
+     &                CTOT,PRE_MIN,IND_THI
       USE METEO_KHIONE, ONLY : SYNC_METEO,
      &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           FRAZIL_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
      &  SEEDING,SECONDARY_NUCLEATION,FLOCCULATION_BREAKUP,
-     &  TURBULENT_PARAMETERS,EROSION_DEPOSITION,PRECIPITATION
+     &  TURBULENT_PARAMETERS,EROSION_DEPOSITION
 !
       IMPLICIT NONE
 !
@@ -83,7 +84,7 @@
       DOUBLE PRECISION            :: SRCSE(NC_FRA)
       DOUBLE PRECISION            :: SRCSN(NC_FRA)
       DOUBLE PRECISION            :: SRCFB(NC_FRA)
-      DOUBLE PRECISION            :: SRCP
+      DOUBLE PRECISION            :: SRCP,SUMSRCP
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
       DOUBLE PRECISION            :: B2,B3,FHC,HIN
 !
@@ -251,16 +252,28 @@
 ! ~~>       FRAZIL PRECIPITATION SOURCE TERM
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(PREC) THEN
+              SUMSRCP = 0.D0
               DO K=1,NC_FRA
                 J = IND_FRA+K-1
-                CALL PRECIPITATION(VBK(K),TN%ADR(J)%P%R(I),SRCP,VMAG,
-     &                             GRAV,RK_FRZL(K),ICETYPE%I(I).GT.1)
-!
+                SRCP = - VBK(K) * TN%ADR(J)%P%R(I) * DT
 ! ~~>           SOURCE TERM FOR FRAZIL ICE
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCP
-                TEXP%ADR(IND_PRE)%P%R(I) = TEXP%ADR(IND_PRE)%P%R(I) -
-     &                                     (SRCP / HPROP%R(I))
+                SUMSRCP = SRCP + SUMSRCP
               ENDDO
+              IF(TN%ADR(IND_PRE)%P%R(I).LT.1.D0) THEN
+                TEXP%ADR(IND_PRE)%P%R(I) = - SUMSRCP / PRE_MIN
+                IF(TN%ADR(IND_PRE)%P%R(I)+
+     &             TEXP%ADR(IND_PRE)%P%R(I).GE.1.D0) THEN
+                  TEXP%ADR(IND_THI)%P%R(I) = PRE_MIN *
+     &              (TEXP%ADR(IND_PRE)%P%R(I)+TN%ADR(IND_PRE)%P%R(I)-
+     &              (1.D0 - TN%ADR(IND_PRE)%P%R(I)))
+                  TEXP%ADR(IND_PRE)%P%R(I) = 1.D0 -
+     &                                       TN%ADR(IND_PRE)%P%R(I)
+                ENDIF
+              ELSE
+                TEXP%ADR(IND_THI)%P%R(I) = - SUMSRCP
+                TEXP%ADR(IND_PRE)%P%R(I) = 0.D0
+              ENDIF
             ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

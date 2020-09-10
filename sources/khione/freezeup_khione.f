@@ -20,7 +20,7 @@
       PUBLIC :: THERMAL_GROWTH,MELTING_POINT,SEEDING,
      &          SECONDARY_NUCLEATION, FLOCCULATION_BREAKUP,
      &          NUSSELT,TURBULENT_PARAMETERS,BUOYANCY_VELOCITY,
-     &          EROSION_DEPOSITION,CLOGGED_ON_BAR,PRECIPITATION
+     &          EROSION_DEPOSITION,CLOGGED_ON_BAR
 !
 !=======================================================================
 !
@@ -958,63 +958,6 @@
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE EROSION_DEPOSITION
-!
-!=======================================================================
-!
-!                   ************************
-                    SUBROUTINE PRECIPITATION
-!                   ************************
-!
-     &  (VBB, FRZL, SRCP, VMAG, G, RK, IT)
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Computes frazil precipitation on the surface
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FRZL    |-->| FRAZIL CONCENTRATION
-!| G       |-->| GRAVITY CONSTANT
-!| IT      |-->| LOGICAL FOR ICE COVER
-!| RK      |-->| FRAZIL RADIUS
-!| SRCP    |<->| EXPLICIT SOURCE OF FRAZIL
-!| VBB     |-->| BUOYANCY VELOCITY OF FRAZIL GRANULES
-!| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      USE DECLARATIONS_KHIONE, ONLY : RO0, RHO_ICE
-      IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      LOGICAL, INTENT(IN)              :: IT
-      DOUBLE PRECISION, INTENT(IN)     :: FRZL,G,RK
-      DOUBLE PRECISION, INTENT(INOUT)  :: SRCP
-      DOUBLE PRECISION, INTENT(IN)     :: VMAG,VBB
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION UC2,TC,M
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!     COMPUTATION OF THE CRITICAL VELOCITY (USEFUL IF ICE COVER IS
-!     PRESENT)
-      IF(IT) THEN
-        TC = 2.D2/3.D0
-        UC2 = TC*(RO0-RHO_ICE)*G*RK/RO0
-        M = MAX(0.D0,1.D0-(VMAG*VMAG/UC2))
-        SRCP = -VBB*FRZL*M
-      ELSE
-        SRCP = -VBB*FRZL
-      ENDIF
-!
-      RETURN
-!
-!-----------------------------------------------------------------------
-!
-      END SUBROUTINE PRECIPITATION
 !
 !=======================================================================
 !

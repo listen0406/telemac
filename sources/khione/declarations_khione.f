@@ -477,6 +477,9 @@
 !     WATER SALINITY
       TYPE(BIEF_OBJ), TARGET :: SAL
 !
+!     MINIMAL VALUE FOR PRECIPITATION INDUCED COVER
+      DOUBLE PRECISION PRE_MIN
+!
 !=======================================================================
 !
 !       ?) ICE COVER RELATED PARAMETERS
