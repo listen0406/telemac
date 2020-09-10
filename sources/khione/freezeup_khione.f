@@ -819,7 +819,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
-      DOUBLE PRECISION, PARAMETER      :: CKD = 0.47D0
+      DOUBLE PRECISION, PARAMETER      :: CKD = 2.D0
       DOUBLE PRECISION, PARAMETER      :: GRAV = 9.81D0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
