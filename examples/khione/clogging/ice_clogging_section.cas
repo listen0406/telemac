@@ -40,4 +40,4 @@ CLOGGING ON BARS = True
 ////////////////////////////////////////////////////////////////////////
 /// 11-thermal budget
 /// 11.1-meteorological processes
-ATMOSPHERE-WATER EXCHANGE MODEL = 3
+ATMOSPHERE-WATER EXCHANGE MODEL = 0
