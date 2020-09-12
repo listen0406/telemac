@@ -20,6 +20,8 @@
       INTEGER:: N_3
       INTEGER:: N_4
       INTEGER,DIMENSION(:,:),ALLOCATABLE:: PRESENCE
+      DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE:: X_INI
+      DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE:: Y_INI
 !
       CONTAINS
 !                       **********************
@@ -62,6 +64,8 @@
 ! VARIABLES FOR LOOPS
       INTEGER                         :: I_A
       INTEGER                         :: I_Q
+! INTERMEDIATE VARIABLES
+      DOUBLE PRECISION:: XDIF,YDIF
 ! VARIABLES USED TO WRITE RESULT FILES
       INTEGER:: N_1_W
       INTEGER:: N_2_W
@@ -216,11 +220,17 @@
         N_3=0
         N_4=0
         IF(ALLOCATED(PRESENCE))DEALLOCATE(PRESENCE)
+        IF(ALLOCATED(X_INI))DEALLOCATE(X_INI)
+        IF(ALLOCATED(Y_INI))DEALLOCATE(Y_INI)
         ALLOCATE(PRESENCE(NP_TOT,4))
+        ALLOCATE(X_INI(NP_TOT))
+        ALLOCATE(Y_INI(NP_TOT))
         DO I_A=1,NP_TOT
           DO I_Q=1,4
             PRESENCE(I_A,I_Q)=0
           END DO
+          X_INI(I_A) = -1.D10
+          Y_INI(I_A) = -1.D10
         END DO
 !-----------------------------------------------------------------------
 ! CALCULATE THE VARIABLES FOR EACH QUARTER (TIME ZERO)
@@ -248,6 +258,9 @@
             END IF
           END IF
 !
+          X_INI(TAG(I_A))=X_A(I_A)
+          Y_INI(TAG(I_A))=Y_A(I_A)
+!
         END DO
 !-----------------------------------------------------------------------
 ! COMMUNICATE RESULTS FOUND IN EACH PROCESSOR (TIME ZERO)
@@ -258,6 +271,8 @@
             PRESENCE(I_A,1)=P_IMAX(PRESENCE(I_A,1))
             PRESENCE(I_A,2)=P_IMAX(PRESENCE(I_A,2))
             PRESENCE(I_A,3)=P_IMAX(PRESENCE(I_A,3))
+            X_INI(I_A)=P_DMAX(X_INI(I_A))
+            Y_INI(I_A)=P_DMAX(Y_INI(I_A))
           END DO
         END IF
 !
@@ -275,18 +290,30 @@
       DO I_A=1,N_A
         IF(INPOLY(X_A(I_A),Y_A(I_A),XSOM1,YSOM1,NSOM1)) THEN
           IF(PRESENCE(TAG(I_A),1).EQ.1)THEN
-            N_1=N_1+1
+            XDIF = ABS(X_A(I_A)-X_INI(TAG(I_A)))
+            YDIF = ABS(Y_A(I_A)-Y_INI(TAG(I_A)))
+            IF ((XDIF.LT.1D-12).AND.(YDIF.LT.1.D-12)) THEN
+              N_1=N_1+1
+            ENDIF
           END IF
         END IF
         IF(INPOLY(X_A(I_A),Y_A(I_A),XSOM2,YSOM2,NSOM2)) THEN
           IF(PRESENCE(TAG(I_A),2).EQ.1)THEN
-            N_2=N_2+1
+            XDIF = ABS(X_A(I_A)-X_INI(TAG(I_A)))
+            YDIF = ABS(Y_A(I_A)-Y_INI(TAG(I_A)))
+            IF ((XDIF.LT.1D-12).AND.(YDIF.LT.1.D-12)) THEN
+              N_2=N_2+1
+            ENDIF
           END IF
         END IF
 !
         IF(INPOLY(X_A(I_A),Y_A(I_A),XSOM3,YSOM3,NSOM3)) THEN
           IF(PRESENCE(TAG(I_A),3).EQ.1)THEN
-            N_3=N_3+1
+            XDIF = ABS(X_A(I_A)-X_INI(TAG(I_A)))
+            YDIF = ABS(Y_A(I_A)-Y_INI(TAG(I_A)))
+            IF ((XDIF.LT.1D-12).AND.(YDIF.LT.1.D-12)) THEN
+              N_3=N_3+1
+            ENDIF
           END IF
         END IF
 !
