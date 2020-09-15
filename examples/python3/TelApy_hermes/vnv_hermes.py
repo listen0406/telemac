@@ -14,7 +14,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 0
-        self.tags = ['python3', 'med']
+        self.tags = ['api', 'python3', 'med']
 
     def _pre(self):
         """
