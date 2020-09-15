@@ -1,6 +1,6 @@
-!                   *************************
-                    SUBROUTINE LECDON_ARTEMIS
-!                   *************************
+!                    *************************
+                     SUBROUTINE LECDON_ARTEMIS
+!                    *************************
 !
      &(FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE)
@@ -229,8 +229,8 @@
       LISPRD    = MOTINT( ADRESS(1, 2) )
       SLVART%NITMAX    = MOTINT( ADRESS(1,3) )
       SLVART%PRECON    = MOTINT( ADRESS(1,4) )
-      DISESP    = MOTINT( ADRESS(1, 5) )
-      STDGEO    = MOTINT( ADRESS(1, 6) )
+!     DISESP    = MOTINT( ADRESS(1, 5) )
+!     STDGEO    = MOTINT( ADRESS(1, 6) )
       STDRES    = MOTINT( ADRESS(1, 7) )
       SLVART%SLV = MOTINT( ADRESS(1,8) )
       LISFON    = MOTINT( ADRESS(1, 9) )
@@ -255,8 +255,8 @@
 !     PLACEHOLDER FOR NCSIZE:
 !     NCSIZE    = MOTINT( ADRESS(1,24) )
 !     ORIGIN COORDINATES
-      I_ORIG    = MOTINT( ADRESS(1,25)   )
-      J_ORIG    = MOTINT( ADRESS(1,25)+1 )
+!     I_ORIG    = MOTINT( ADRESS(1,25)   )
+!     J_ORIG    = MOTINT( ADRESS(1,25)+1 )
 !     RAPIDLY VARYING TOPOGRAPHY
       IPENTCO   = MOTINT( ADRESS(1,26) )
 !     MAX ITERATION ON TETAP
@@ -279,7 +279,7 @@
       GRAV      = MOTREA( ADRESS(2, 3) )
       SLVART%ZERO = MOTREA( ADRESS(2, 4) )
       SLVART%EPS = MOTREA( ADRESS(2, 5) )
-      HMIN      = MOTREA( ADRESS(2, 6) )
+!     HMIN      = MOTREA( ADRESS(2, 6) )
       COTINI    = MOTREA( ADRESS(2, 7) )
       HAUTIN    = MOTREA( ADRESS(2, 8) )
       PERDEB    = MOTREA( ADRESS(2, 9) )
@@ -290,7 +290,7 @@
       TETMIN    = MOTREA( ADRESS(2,14) )
       TETMAX    = MOTREA( ADRESS(2,15) )
       EXPOS     = MOTREA( ADRESS(2,16) )
-      RELAX     = MOTREA( ADRESS(2,17) )
+!     RELAX     = MOTREA( ADRESS(2,17) )
       EPSDIS    = MOTREA( ADRESS(2,18) )
       RELDIS    = MOTREA( ADRESS(2,19) )
       ALFABJ    = MOTREA( ADRESS(2,20) )
@@ -391,10 +391,10 @@
 !     FROM 22 TO 23 : READ AND USED BY PRECOS OR NOT USED
       CDTINI    = MOTCAR( ADRESS(4,24) )(1:72)
       CALL MAJUS(CDTINI)
-      BINGEO    = MOTCAR( ADRESS(4,25) )(1:3)
-      CALL MAJUS(BINGEO)
-      BINRES    = MOTCAR( ADRESS(4,26) )(1:3)
-      CALL MAJUS(BINRES)
+!     BINGEO    = MOTCAR( ADRESS(4,25) )(1:3)
+!     CALL MAJUS(BINGEO)
+!     BINRES    = MOTCAR( ADRESS(4,26) )(1:3)
+!     CALL MAJUS(BINRES)
 !     ACCOUNTNUMBER    = MOTCAR( ADRESS(4, 27) )
       ART_FILES(ARTREF)%NAME=MOTCAR( ADRESS(4,28) )
 !     GEOMETRY FILE FORMAT
@@ -443,8 +443,8 @@
         CALL MAJUS(ART_FILES(WACLQD)%FMT)
       ENDIF
 !     PLACEHOLDERS:
-!     DICTIONARY    = MOTCAR( ADRESS(4, 100) )
-!     PARTITIONING TOOL = MOTCAR( ADRESS(4, 101) )
+!     DICTIONARY    = MOTCAR( ADRESS(4, 4) )
+!     PARTITIONING TOOL = MOTCAR( ADRESS(4, 5) )
 !
       IF(LISTIN) THEN
         WRITE(LU,102)
@@ -616,19 +616,19 @@
 !
       IF(NCSIZE.GT.1) THEN
         IF(SLVART%SLV.EQ.8) THEN
-          WRITE(LU,3005)
-3005      FORMAT(1X,'WITH PARALLELISM,',/,1X,
-     &            'NO DIRECT SYSTEM SOLVER 8 USE 9',///)
-          CALL PLANTE(1)
-          STOP
+           WRITE(LU,3005)
+3005       FORMAT(1X,'WITH PARALLELISM,',/,1X,
+     &             'NO DIRECT SYSTEM SOLVER 8 USE 9',///)
+           CALL PLANTE(1)
+           STOP
         ENDIF
       ELSE
         IF(SLVART%SLV.EQ.9) THEN
-          WRITE(LU,3006)
-3006      FORMAT(1X,'WITH NO PARALLELISM,',/,1X,
-     &            'NO DIRECT SYSTEM SOLVER 9 USE 8',///)
-          CALL PLANTE(1)
-          STOP
+           WRITE(LU,3005)
+3006       FORMAT(1X,'WITH NO PARALLELISM,',/,1X,
+     &             'NO DIRECT SYSTEM SOLVER 9 USE 8',///)
+           CALL PLANTE(1)
+           STOP
         ENDIF
       ENDIF
 !
