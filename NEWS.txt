@@ -1,6 +1,21 @@
 Trunk
 ===========================
 
+ARTEMIS: Deleted keywords
+  - DISCRETIZATION IN SPACE
+  - LAW OF BOTTOM FRICTION
+  - MINIMUM VALUE FOR H
+  - RELAXATION COEFFICIENT
+  - GEOMETRY FILE BINARY
+  - RESULTS FILE BINARY
+  - GEOMETRY FILE STANDARD
+  - RESULTS FILE STANDARD
+  - USER CRAY
+  - PRIORITY
+  - ACCOUNT NUMBER
+  - BIDON STRING
+  - LIBRARIES
+
 WAQTEL/TELEMAC-3D: fix missing light extinction coefficient in the coupling with
 AED2, to be added to other extinction coefficients computed by AED2
 
