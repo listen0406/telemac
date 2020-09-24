@@ -79,6 +79,7 @@ def interp_triangle_prepare(connection, xtri, ytri, x, y,
         extrap_x = np.array([[xx, yy] for xx, yy in zip(x, y)])
         _, index = tree.query(extrap_x[nomask, :])
         coord_index[nomask, :] = [0, -1, -1]
+        coord_index[nomask, 0] = index
         interp_coef[nomask, :] = [1., 0., 0.]
 
     return coord_index, interp_coef
@@ -179,19 +180,13 @@ def connect_send_recv(var_name, mask, send, recv, out):
 
     out.read(recv)
 
-    data = np.zeros((out.ntimestep, 1, out.npoin2), dtype=np.float64)
-
     for i in range(1, 4):
-        out._varnames.append("{}{:02d}".format(var_name, i))
-        out._varunits.append('')
-        out._nvar += 1
-        data[0, 0, :] = coord_index[:, i-1] +1
-        out._values = np.append(out._values, data, axis=1)
+        varname = "{}{:02d}".format(var_name, i)
+        out.add_variable(varname, '')
+        out.add_data_value(varname, 0, coord_index[:, i-1] + 1)
 
-        out._varnames.append("{}WTS{:02d}".format(var_name, i))
-        out._varunits.append('')
-        out._nvar += 1
-        data[0, 0, :] = interp_coef[:, i-1]
-        out._values = np.append(out._values, data, axis=1)
+        varname = "{}WTS{:02d}".format(var_name, i)
+        out.add_variable(varname, '')
+        out.add_data_value(varname, 0, interp_coef[:, i-1])
 
     out.write()
