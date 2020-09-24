@@ -156,3 +156,31 @@ def plot_clc(clc_struct, corresp, fig_name=None, xmin=None, xmax=None, \
         plt.savefig(fig_name)
     else:
         plt.show()
+
+def set_friction_clc_on_mesh(meshx, meshy, clc_struct, corresp):
+    """
+    Compute friction for each point of mesh_file according to clc into file
+
+    @param meshx (np.array) X coordinates pf mesh points
+    @param meshy (np.array) Y coordinates pf mesh points
+    @param clc_strucut (dict) Structure for the clc
+    @param corresp (dict) corresponding table between clc code and value
+    """
+    from utils.polygon import points_in_poly
+    import numpy as np
+
+    npoin = meshx.shape[0]
+    friction = np.zeros((npoin), dtype=np.float64)
+    points = np.zeros((npoin, 2), dtype=np.float64)
+    points[:, 0] = meshx
+    points[:, 1] = meshy
+    for code in clc_struct:
+        # Test to treat only "code" keys and not "code"+inner keys (MS)
+        if code[-1] != 'r':
+
+            for poly in clc_struct[code]:
+
+                points_in = points_in_poly(points, poly)
+                friction[points_in] = corresp[int(code)]['value']
+
+    return friction
