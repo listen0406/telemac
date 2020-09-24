@@ -10,8 +10,8 @@
 import sys
 import logging
 from os import path
-from utils.exceptions import TelemacException
 import numpy as np
+from utils.exceptions import TelemacException
 #
 PRISM = 40
 TETRAHEDRON = 30
@@ -19,6 +19,32 @@ QUADRANGLE = 20
 TRIANGLE = 10
 BND_SEGMENT = 55
 BND_POINT = 1
+
+def ndp2elem(ndp, ndim):
+    """
+    Identify element type from number of point per element
+
+    @param ndp (int) Number of point per element
+    @param ndim (int) Dimension of the element
+
+    @returns ()
+    """
+    if ndp == 1:
+        elem = BND_POINT
+    elif ndp == 2:
+        elem = BND_SEGMENT
+    elif ndp == 3:
+        elem = TRIANGLE
+    elif ndp == 4:
+        if ndim == 2:
+            elem = QUADRANGLE
+        else:
+            elem = TETRAHEDRON
+    elif ndp == 6:
+        elem = PRISM
+    else:
+        elem = -1
+    return elem
 
 
 def elem2str(elem):
@@ -70,10 +96,12 @@ class HermesFile():
         if log_lvl == 'INFO':
             i_log = logging.INFO
         elif log_lvl == 'DEBUG':
+            print("in debug")
             i_log = logging.DEBUG
         else:
             i_log = logging.CRITICAL
         logging.basicConfig(level=i_log)
+        self.logger.setLevel(i_log)
 
         self.fformat = fformat.encode('utf-8') + b' '*(8 - len(fformat))
         self.file_name = file_name
@@ -177,8 +205,8 @@ class HermesFile():
         if value != 0:
             self.logger.error("Hermes API error:\n%s",
                               HermesFile._hermes.get_error_message())
-            raise TelemacException("Hermes API error:\n%s",
-                                   HermesFile._hermes.get_error_message())
+            raise TelemacException("Hermes API error:\n{}".format(
+                HermesFile._hermes.get_error_message()))
         self._error = 0
 
     def close(self):
@@ -281,7 +309,7 @@ class HermesFile():
         self.logger.debug("Getting number of points %d %d",
                           self.my_id, self.typ_elem)
         npoin, self.error = HermesFile._hermes.get_mesh_npoin(
-                           self.fformat, self.my_id, self.typ_elem)
+            self.fformat, self.my_id, self.typ_elem)
 
         return npoin
 
@@ -294,7 +322,7 @@ class HermesFile():
 
         self.logger.debug("Getting number of planes")
         nplan, self.error = HermesFile._hermes.get_mesh_nplan(
-                                   self.fformat, self.my_id)
+            self.fformat, self.my_id)
 
         return nplan
 
@@ -307,7 +335,7 @@ class HermesFile():
 
         self.logger.debug("Getting number of dimension")
         ndim, self.error = HermesFile._hermes.get_mesh_dimension(
-                                self.fformat, self.my_id)
+            self.fformat, self.my_id)
 
         return ndim
 
@@ -320,7 +348,7 @@ class HermesFile():
 
         self.logger.debug("Getting origin of coordinates")
         x_orig, y_orig, self.error = HermesFile._hermes.get_mesh_orig(
-                                   self.fformat, self.my_id)
+            self.fformat, self.my_id)
 
         return x_orig, y_orig
 
@@ -345,12 +373,12 @@ class HermesFile():
             coord = self.get_data_value(var_names[0], 0)
         else:
             self.error = HermesFile._hermes.get_mesh_coord(
-                    self.fformat,
-                    self.my_id,
-                    jdim,
-                    ndim,
-                    coord,
-                    npoin)
+                self.fformat,
+                self.my_id,
+                jdim,
+                ndim,
+                coord,
+                npoin)
 
         return coord
 
@@ -365,10 +393,10 @@ class HermesFile():
         npoin = self.get_mesh_npoin()
         knolg = np.zeros((npoin), dtype=np.int32)
         self.error = HermesFile._hermes.get_mesh_l2g_numbering(
-                self.fformat,
-                self.my_id,
-                knolg,
-                npoin)
+            self.fformat,
+            self.my_id,
+            knolg,
+            npoin)
 
         return knolg
 
@@ -381,7 +409,7 @@ class HermesFile():
 
         self.logger.debug("Getting number of interface points")
         nptir, self.error = HermesFile._hermes.get_mesh_nptir(
-                            self.fformat, self.my_id)
+            self.fformat, self.my_id)
 
         return nptir
 
@@ -397,12 +425,12 @@ class HermesFile():
         nelebd = self.get_bnd_nelem()
         ipobo = np.zeros((npoin), dtype=np.int32)
         self.error = HermesFile._hermes.get_bnd_ipobo(
-                           self.fformat,
-                           self.my_id,
-                           nelebd,
-                           self.typ_bnd_elem,
-                           ipobo,
-                           npoin)
+            self.fformat,
+            self.my_id,
+            nelebd,
+            self.typ_bnd_elem,
+            ipobo,
+            npoin)
 
         return ipobo
 
@@ -417,11 +445,11 @@ class HermesFile():
         nptfr = self.get_bnd_npoin()
         nbor = np.zeros((nptfr), dtype=np.int32)
         self.error = HermesFile._hermes.get_bnd_numbering(
-                              self.fformat,
-                              self.my_id,
-                              self.typ_bnd_elem,
-                              nbor,
-                              nptfr)
+            self.fformat,
+            self.my_id,
+            self.typ_bnd_elem,
+            nbor,
+            nptfr)
         # Switching to Python Numbering
         nbor -= 1
 
@@ -441,15 +469,15 @@ class HermesFile():
             ndp = 1
         tmp_ikle_bnd = np.zeros((nelebd*ndp), dtype=np.int32)
         self.error = HermesFile._hermes.get_bnd_connectivity(
-                           self.fformat,
-                           self.my_id,
-                           self.typ_bnd_elem,
-                           nelebd, ndp,
-                           tmp_ikle_bnd)
+            self.fformat,
+            self.my_id,
+            self.typ_bnd_elem,
+            nelebd, ndp,
+            tmp_ikle_bnd)
         ikle_bnd = np.zeros((nelebd, ndp), dtype=np.int32)
         for i in range(nelebd):
             for j in range(ndp):
-                ikle_bnd[i, j] = tmp_ikle_bnd[j*nelebd+i]
+                ikle_bnd[i, j] = tmp_ikle_bnd[j*nelebd+i] -1
         del tmp_ikle_bnd
 
         return ikle_bnd
@@ -463,9 +491,9 @@ class HermesFile():
 
         self.logger.debug("Getting number of boundary points")
         nptfr, self.error = HermesFile._hermes.get_bnd_npoin(
-                                    self.fformat,
-                                    self.my_id,
-                                    self.typ_bnd_elem)
+            self.fformat,
+            self.my_id,
+            self.typ_bnd_elem)
 
         return nptfr
 
@@ -478,9 +506,9 @@ class HermesFile():
 
         self.logger.debug("Getting number of boundary elements")
         nelebd, self.error = HermesFile._hermes.get_bnd_nelem(
-                                   self.fformat,
-                                   self.my_id,
-                                   self.typ_bnd_elem)
+            self.fformat,
+            self.my_id,
+            self.typ_bnd_elem)
 
         return nelebd
 
@@ -508,29 +536,29 @@ class HermesFile():
         atbor = np.zeros((nptfr))
         btbor = np.zeros((nptfr))
         self.error = HermesFile._hermes.get_bnd_value(
-                                                self.fformat,
-                                                self.my_id,
-                                                self.typ_bnd_elem,
-                                                nelebd,
-                                                lihbor,
-                                                liubor,
-                                                livbor,
-                                                hbor,
-                                                ubor,
-                                                vbor,
-                                                chbord,
-                                                trac,
-                                                litbor,
-                                                tbor,
-                                                atbor,
-                                                btbor,
-                                                nptfr)
+            self.fformat,
+            self.my_id,
+            self.typ_bnd_elem,
+            nelebd,
+            lihbor,
+            liubor,
+            livbor,
+            hbor,
+            ubor,
+            vbor,
+            chbord,
+            trac,
+            litbor,
+            tbor,
+            atbor,
+            btbor,
+            nptfr)
 
         color = np.zeros((nptfr), dtype=np.int32)
         self.error = HermesFile._hermes.get_bnd_color(
-                                self.fformat, self.my_id,
-                                self.typ_bnd_elem,
-                                color)
+            self.fformat, self.my_id,
+            self.typ_bnd_elem,
+            color)
 
         return lihbor, liubor, livbor, hbor, ubor, vbor, chbord, \
             litbor, tbor, atbor, btbor, color
@@ -544,8 +572,8 @@ class HermesFile():
 
         self.logger.debug("Get number of variables")
         nvar, self.error = HermesFile._hermes.get_data_nvar(
-                                   self.fformat,
-                                   self.my_id)
+            self.fformat,
+            self.my_id)
 
         return nvar
 
@@ -583,7 +611,7 @@ class HermesFile():
 
         self.logger.debug("Get data ntimestep")
         ntimestep, self.error = HermesFile._hermes.get_data_ntimestep(
-                                self.fformat, self.my_id)
+            self.fformat, self.my_id)
 
         return ntimestep
 
@@ -604,9 +632,9 @@ class HermesFile():
 
         self.logger.debug("Get data time at %d", record)
         time, self.error = HermesFile._hermes.get_data_time(
-                                      self.fformat,
-                                      self.my_id,
-                                      rrecord)
+            self.fformat,
+            self.my_id,
+            rrecord)
 
         return time
 
@@ -634,12 +662,12 @@ class HermesFile():
         self.logger.debug("Getting data for %s at %d",
                           var_name2, record)
         self.error = HermesFile._hermes.get_data_value(
-                                       self.fformat,
-                                       self.my_id,
-                                       rrecord,
-                                       var_name2,
-                                       values,
-                                       npoin)
+            self.fformat,
+            self.my_id,
+            rrecord,
+            var_name2,
+            values,
+            npoin)
 
         return values
 
@@ -665,8 +693,8 @@ class HermesFile():
 
         self.logger.debug("Writing header information")
         self.error = HermesFile._hermes.set_header(
-                                    self.fformat, self.my_id,
-                                    tmp_title, tmp_var_name, nvar)
+            self.fformat, self.my_id,
+            tmp_title, tmp_var_name, nvar)
 
     def set_mesh(self, mesh_dim, typ_elem, ndp, nptfr, nptir, nelem, npoin,
                  ikles, ipobo, knolg, coordx, coordy, nplan, date,
@@ -695,7 +723,7 @@ class HermesFile():
         @param coordz Z coordinates of the mesh points
         """
         if coordz is None:
-            tmp_z = np.zeros((npoin))
+            tmp_z = np.zeros((npoin), dtype=np.float64)
         else:
             tmp_z = coordz
 
@@ -705,12 +733,12 @@ class HermesFile():
 
         self.logger.debug("Writing mesh information")
         self.error = HermesFile._hermes.set_mesh(
-                                 self.fformat, self.my_id,
-                                 mesh_dim, typ_elem, ndp, nptfr,
-                                 nptir, nelem, tmp_ikle,
-                                 ipobo, knolg, coordx, coordy,
-                                 nplan, date, time, x_orig, y_orig,
-                                 npoin, tmp_z)
+            self.fformat, self.my_id,
+            mesh_dim, typ_elem, ndp, nptfr,
+            nptir, nelem, tmp_ikle,
+            ipobo, knolg, coordx, coordy,
+            nplan, date, time, x_orig, y_orig,
+            npoin, tmp_z)
         del tmp_ikle
         if coordz is None:
             del tmp_z
@@ -733,9 +761,9 @@ class HermesFile():
         self.logger.debug("Writing data for %s at record %d",
                           tmp_var_name, record)
         self.error = HermesFile._hermes.add_data(
-                                  self.fformat, self.my_id,
-                                  tmp_var_name, time, record,
-                                  first_var, values, nval)
+            self.fformat, self.my_id,
+            tmp_var_name, time, record,
+            first_var, values, nval)
 
     def set_bnd(self, typ_bnd_elem, nelebd, ikle, lihbor, liubor,
                 livbor, hbor, ubor, vbor, chbord, litbor, tbor, atbor,
@@ -765,16 +793,16 @@ class HermesFile():
         else:
             ndp = 1
         # Switching
-        tmp_ikle = ikle.T.reshape((nelebd*ndp))
+        tmp_ikle = ikle.T.reshape((nelebd*ndp)) + 1
 
         self.logger.debug("Writing boundary file")
         self.error = HermesFile._hermes.set_bnd(
-                                      self.fformat, self.my_id,
-                                      typ_bnd_elem, nelebd, ndp, tmp_ikle,
-                                      lihbor,
-                                      liubor, livbor, hbor, ubor, vbor,
-                                      chbord, litbor, tbor, atbor, btbor,
-                                      color)
+            self.fformat, self.my_id,
+            typ_bnd_elem, nelebd, ndp, tmp_ikle,
+            lihbor,
+            liubor, livbor, hbor, ubor, vbor,
+            chbord, litbor, tbor, atbor, btbor,
+            color)
 
         del tmp_ikle
 
@@ -796,10 +824,10 @@ class HermesFile():
 
         self.logger.debug("Transfering group information")
         self.error = HermesFile._hermes.transfer_group_info(
-                   self.fformat, src.my_id,
-                   self.my_id, self.typ_elem,
-                   tmp_typ_bnd_elem, tmp_ikle_bnd, nelebd, ndp,
-                   False, False)
+            self.fformat, src.my_id,
+            self.my_id, self.typ_elem,
+            tmp_typ_bnd_elem, tmp_ikle_bnd, nelebd, ndp,
+            False, False)
 
 
     def import_from(self, src):

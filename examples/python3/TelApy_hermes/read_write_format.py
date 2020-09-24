@@ -4,6 +4,7 @@ Example of a read-write using hermes api with different formats
 """
 
 import sys
+from os import path, remove
 try:
     import _hermes
 except ImportError:
@@ -26,6 +27,8 @@ def read_write(mesh_file, fformat, outformat, compare=True):
 
     root, ext = path.splitext(mesh_file)
     mesh_file2 = 'hermes-'+root+'-from-'+fformat.lower()+ext
+    if path.exists(mesh_file2):
+        remove(mesh_file2)
     print("Opening Serafin file {}".format(mesh_file2))
     myfile2 = HermesFile(mesh_file2, outformat, 'w')
 
