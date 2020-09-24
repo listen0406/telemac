@@ -46,7 +46,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC2D, ONLY: DEJA_IPM,DUMMY_IPM,TABENT_IPM,
-     &                                  POSTAB_IPM,NBENR_IPM
+     &                                  POSTAB_IPM,NBENR_IPM,TEL_OFFSET,
+     &                                   METEO_OFFSET, METEO_REF_DATE
+      USE BIEF , ONLY : DATE_MJD2SEC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -64,9 +66,11 @@
 !     NUMBER OF VARIABLES IN THE ASCII FILE NFO
       INTEGER, PARAMETER :: NINPUTVAR = 9
       INTEGER, PARAMETER :: NLINESTOSKIP = 2
+      DOUBLE PRECISION :: TEL_OFFSET2
 !
       DOUBLE PRECISION DELTAT,ALPHA
       DOUBLE PRECISION DTR
+      CHARACTER(LEN=72) LIGNE
 !
 !-----------------------------------------------------------------------
 !
@@ -87,6 +91,34 @@
 !
 !  READS THE HEADLINE OF THE DATA FILE
 !
+!       JUMPING TWO LINES OF COMMENTS
+        READ(NFO,'(A)') LIGNE
+        IF(LIGNE(1:8).EQ.'#REFDATE') THEN
+          CALL READ_REF_DATE(LIGNE, METEO_REF_DATE)
+        ELSE
+          BACKSPACE(NFO)
+        ENDIF
+
+        IF (ANY(METEO_REF_DATE.NE.0)) THEN
+          IF (TEL_OFFSET.LE.1E-16) THEN
+            WRITE(LU,*) 'REFERENCE DATE IN LIQ BND FILE'
+            WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN '//
+     &                  'STEERING FILE'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          METEO_OFFSET = DATE_MJD2SEC(METEO_REF_DATE(1:3),
+     &                          METEO_REF_DATE(4:6))
+          TEL_OFFSET2 = TEL_OFFSET
+          WRITE(LU,*) 'USING REFERENCE DATE FOR METEO:'
+          WRITE(LU,666) METEO_REF_DATE
+666       FORMAT(5X,1I4,'-',1I0.2,'-',1I0.2,' ',
+     &           1I0.2,':',1I0.2,':',1I0.2)
+        ELSE
+          TEL_OFFSET2 = 0.D0
+          METEO_OFFSET = 0.D0
+        ENDIF
+
         DO I=1,NLINESTOSKIP
           READ(NFO,*)
         ENDDO
@@ -114,15 +146,20 @@
 !
 !  READS THE HEADLINE OF THE DATA FILE
 !
+        READ(NFO,'(A)') LIGNE
+        IF(LIGNE(1:8).NE.'#REFDATE') THEN
+          BACKSPACE(NFO)
+        ENDIF
         DO I=1,NLINESTOSKIP
           READ(NFO,*)
         ENDDO
-!
+
 !  READS VARIABLES AND FILLS IN TABENT_IPM ARRAY
 !
         DO I=1,NBENR_IPM
 !         AD: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
           READ(NFO,*,ERR=40) ( TABENT_IPM(I,J),  J=1, NINPUTVAR )
+          TABENT_IPM(I,1) = TABENT_IPM(I,1) + METEO_OFFSET
         ENDDO
 !
         WRITE(LU,*)'======================================='
@@ -147,27 +184,37 @@
         POSTAB_IPM = 1
 !
       ENDIF
+
+      IF(METEO_OFFSET.LE.1.E-16) THEN
+        TEL_OFFSET2 = 0.D0
+      ELSE
+        TEL_OFFSET2 = TEL_OFFSET
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
 !  INTERPOLATES DATA AT EACH TIME STEP
 !  POINTER POSTAB_IPM POSITIONNED AT EACH TIME STEP
 !
-120   IF(AT.LT.TABENT_IPM(POSTAB_IPM,1) .OR.
-     &   AT.GE.TABENT_IPM(POSTAB_IPM+1,1))
+120   IF(AT+TEL_OFFSET2.LT.TABENT_IPM(POSTAB_IPM,1) .OR.
+     &   AT+TEL_OFFSET2.GE.TABENT_IPM(POSTAB_IPM+1,1))
      &  THEN
-        IF(AT.LT.TABENT_IPM(POSTAB_IPM,1))   POSTAB_IPM = POSTAB_IPM - 1
-        IF(AT.GE.TABENT_IPM(POSTAB_IPM+1,1)) POSTAB_IPM = POSTAB_IPM + 1
+        IF(AT+TEL_OFFSET2.LT.TABENT_IPM(POSTAB_IPM,1)) THEN
+          POSTAB_IPM = POSTAB_IPM - 1
+        ENDIF
+        IF(AT+TEL_OFFSET2.GE.TABENT_IPM(POSTAB_IPM+1,1)) THEN
+          POSTAB_IPM = POSTAB_IPM + 1
+        ENDIF
         IF(POSTAB_IPM.GT.NBENR_IPM) THEN
           WRITE(LU,*)'==============================================='
-          WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
+          WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ',AT+TEL_OFFSET2
           WRITE(LU,*)'IS BIGGER THAN MAXIMUM TIME IN YOUR INPUT DATA '
           WRITE(LU,*)'FILE T = ', TABENT_IPM(NBENR_IPM,1)
           WRITE(LU,*)'==============================================='
           CALL PLANTE(1)
         ELSEIF(POSTAB_IPM.LT.1) THEN
           WRITE(LU,*)'==============================================='
-          WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
+          WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ',AT+TEL_OFFSET2
           WRITE(LU,*)'IS LOWER THAN MINIMUM TIME IN YOUR INPUT DATA '
           WRITE(LU,*)'FILE T = ', TABENT_IPM(1,1)
           WRITE(LU,*)'==============================================='
@@ -177,7 +224,7 @@
       ENDIF
 !
       DELTAT = TABENT_IPM(POSTAB_IPM+1,1)-TABENT_IPM(POSTAB_IPM,1)
-      ALPHA  = (AT-TABENT_IPM(POSTAB_IPM,1))/DELTAT
+      ALPHA  = (AT+TEL_OFFSET2-TABENT_IPM(POSTAB_IPM,1))/DELTAT
 !
 !-----------------------------------------------------------------------
 !

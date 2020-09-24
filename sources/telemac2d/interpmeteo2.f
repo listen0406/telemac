@@ -41,7 +41,10 @@
 !
       USE INTERFACE_TELEMAC2D, EX_INTERPMETEO2 => INTERPMETEO2
       USE DECLARATIONS_TELEMAC2D, ONLY: DEJA_IPM2,TABENT_IPM2,
-     &                                  POSTAB_IPM2,NBENR_IPM2
+     &                                  POSTAB_IPM2,NBENR_IPM2,
+     &                                  METEO_OFFSET, METEO_REF_DATE,
+     &                                  TEL_OFFSET
+      USE BIEF, ONLY : DATE_MJD2SEC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -68,6 +71,9 @@
       DOUBLE PRECISION,PARAMETER :: EPS=1.D-6
       DOUBLE PRECISION DELTAT,ALPHA
       DOUBLE PRECISION DTR,DUMMY
+
+      DOUBLE PRECISION :: TEL_OFFSET2
+      CHARACTER(LEN=72) LIGNE
 !
 !-----------------------------------------------------------------------
 !
@@ -89,6 +95,34 @@
 !
 !  READS THE HEADLINE OF THE DATA FILE
 !
+!       JUMPING TWO LINES OF COMMENTS
+        READ(NFO,'(A)') LIGNE
+        IF(LIGNE(1:8).EQ.'#REFDATE') THEN
+          CALL READ_REF_DATE(LIGNE, METEO_REF_DATE)
+        ELSE
+          BACKSPACE(NFO)
+        ENDIF
+
+        IF (ANY(METEO_REF_DATE.NE.0)) THEN
+          IF (TEL_OFFSET.LE.1E-16) THEN
+            WRITE(LU,*) 'REFERENCE DATE IN LIQ BND FILE'
+            WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN '//
+     &                  'STEERING FILE'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          METEO_OFFSET = DATE_MJD2SEC(METEO_REF_DATE(1:3),
+     &                          METEO_REF_DATE(4:6))
+          TEL_OFFSET2 = TEL_OFFSET
+          WRITE(LU,*) 'USING REFERENCE DATE FOR METEO:'
+          WRITE(LU,666) METEO_REF_DATE
+666       FORMAT(5X,1I4,'-',1I0.2,'-',1I0.2,' ',
+     &           1I0.2,':',1I0.2,':',1I0.2)
+        ELSE
+          TEL_OFFSET2 = 0.D0
+          METEO_OFFSET = 0.D0
+        ENDIF
+
         DO I=1,NLINESTOSKIP
           READ(NFO,*)
         ENDDO
@@ -121,6 +155,10 @@
 !
 !  READS THE HEADLINE OF THE DATA FILE
 !
+        READ(NFO,'(A)') LIGNE
+        IF(LIGNE(1:8).NE.'#REFDATE') THEN
+          BACKSPACE(NFO)
+        ENDIF
         DO I=1,NLINESTOSKIP
           READ(NFO,*)
         ENDDO
@@ -129,6 +167,7 @@
 !
         DO I=1,NBENR_IPM2
           READ(NFO,*,ERR=40) (TABENT_IPM2(I,J),J=1,NINPUTVAR)
+          TABENT_IPM2(I,1) = TABENT_IPM2(I,1) + METEO_OFFSET
         ENDDO
 !
         WRITE(LU,*)'======================================='
@@ -153,18 +192,23 @@
         POSTAB_IPM2 = 1
 !
       ENDIF
+      IF (METEO_OFFSET.LE.1.E-16) THEN
+        TEL_OFFSET2 = 0.D0
+      ELSE
+        TEL_OFFSET2 = TEL_OFFSET
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
 !  INTERPOLATES DATA AT EACH TIME STEP
 !  POINTER POSTAB_IPM2 POSITIONNED AT EACH TIME STEP
 !
-120   IF(AT.LT.TABENT_IPM2(POSTAB_IPM2,1).OR.
-     &   AT.GE.TABENT_IPM2(POSTAB_IPM2+1,1)) THEN
-        IF(AT.LT.TABENT_IPM2(POSTAB_IPM2,1)) THEN
+120   IF(AT+TEL_OFFSET2.LT.TABENT_IPM2(POSTAB_IPM2,1).OR.
+     &   AT+TEL_OFFSET2.GE.TABENT_IPM2(POSTAB_IPM2+1,1)) THEN
+        IF(AT+TEL_OFFSET2.LT.TABENT_IPM2(POSTAB_IPM2,1)) THEN
           POSTAB_IPM2 = POSTAB_IPM2 - 1
         ENDIF
-        IF(AT.GE.TABENT_IPM2(POSTAB_IPM2+1,1)) THEN
+        IF(AT+TEL_OFFSET2.GE.TABENT_IPM2(POSTAB_IPM2+1,1)) THEN
           POSTAB_IPM2 = POSTAB_IPM2 + 1
         ENDIF
         IF(POSTAB_IPM2.GT.NBENR_IPM2) THEN
@@ -187,7 +231,7 @@
 !
       DELTAT = TABENT_IPM2(POSTAB_IPM2+1,1)-TABENT_IPM2(POSTAB_IPM2,1)
       IF(DELTAT.GT.1.E-6)THEN
-        ALPHA = (AT-TABENT_IPM2(POSTAB_IPM2,1))/DELTAT
+        ALPHA = (AT+TEL_OFFSET2-TABENT_IPM2(POSTAB_IPM2,1))/DELTAT
       ELSE
         ALPHA = 0.D0
       ENDIF

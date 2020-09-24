@@ -97,7 +97,9 @@
      &                              RAYAED2
       USE DECLARATIONS_TELEMAC2D, ONLY : AT1_METEO,AT2_METEO,
      &                                   FUAIR1_METEO,FUAIR2_METEO,
-     &                                   FVAIR1_METEO,FVAIR2_METEO
+     &                                   FVAIR1_METEO,FVAIR2_METEO,
+     &                                   METEO_REF_DATE, TEL_OFFSET,
+     &                                   METEO_OFFSET
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -124,7 +126,10 @@
       DOUBLE PRECISION COEF
       DOUBLE PRECISION UAIR,VAIR,WIND_SPD(2)
 !     EXCHANGE WITH ATMOSPHERE
+      CHARACTER(LEN=72) LIGNE
+      DOUBLE PRECISION TEL_OFFSET2
       DOUBLE PRECISION PATM,WW,TA
+      INTEGER I, SKIP
 !
 !-----------------------------------------------------------------------
 !
@@ -174,7 +179,7 @@
 !           TIME VARYING WATER QUALITY OTHER THAN THERMIC IN 3D
               IF(ATMOSEXCH.EQ.0) THEN
                 CALL INTERPMETEO2(NWIND,UAIR,VAIR,TA,PATM,NEBU,RAINFALL,
-     &                            PVAP,RAY3,AT,UL)
+     &                            PVAP,RAY3,AT+TEL_OFFSET,UL)
 !
                 CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
                 CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
@@ -182,19 +187,53 @@
 !           TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
               ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
                 CALL INTERPMETEO(WW,UAIR,VAIR,TA,PATM,
-     &                           HREL,NEBU,RAINFALL,RAY3,AT,UL)
+     &                           HREL,NEBU,RAINFALL,RAY3,
+     &                           AT+TEL_OFFSET,UL)
                 CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
                 CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
                 CALL OS('X=C     ', X=RAYAED2, C=RAY3)
               ENDIF
 !
             ELSEIF(OPTWIND.EQ.2) THEN
-!             JUMPING TWO LINES OF COMMENTS
-              READ(UL,*)
-              READ(UL,*)
+!             JUMPING TWO LINES OF NON COMMENTS ()
+              SKIP=0
+              DO
+                READ(UL,'(A)') LIGNE
+                IF(LIGNE(1:8).EQ.'#REFDATE') THEN
+                  write(lu,*) ligne
+                  CALL READ_REF_DATE(LIGNE, METEO_REF_DATE)
+                ELSE
+                  IF(LIGNE(1:1).NE."#") THEN
+                    SKIP = SKIP + 1
+                  ENDIF
+                ENDIF
+                IF (SKIP.EQ.2) EXIT
+              ENDDO
+
+
+              IF (ANY(METEO_REF_DATE.NE.0)) THEN
+                IF (TEL_OFFSET.LE.1E-16) THEN
+                  WRITE(LU,*) 'REFERENCE DATE IN LIQ BND FILE'
+                  WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN '//
+     &                        'STEERING FILE'
+                  CALL PLANTE(1)
+                  STOP
+                ENDIF
+                METEO_OFFSET = DATE_MJD2SEC(METEO_REF_DATE(1:3),
+     &                                METEO_REF_DATE(4:6))
+                TEL_OFFSET2 = TEL_OFFSET
+                WRITE(LU,*) 'USING REFERENCE DATE FOR METEO:'
+                WRITE(LU,666) METEO_REF_DATE
+666             FORMAT(5X,1I4,'-',1I0.2,'-',1I0.2,' ',
+     &                 1I0.2,':',1I0.2,':',1I0.2)
+              ELSE
+                TEL_OFFSET2 = 0.D0
+                METEO_OFFSET = 0.D0
+              ENDIF
 !             READING THE FIRST TWO LINES OF DATA
               READ(UL,*) AT1_METEO,FUAIR1_METEO,FVAIR1_METEO
-              IF(AT.LT.AT1_METEO) THEN
+              AT1_METEO = AT1_METEO + METEO_OFFSET
+              IF(AT+TEL_OFFSET.LT.AT1_METEO) THEN
                 WRITE(LU,*) ' '
                 WRITE(LU,*) 'METEO'
                 WRITE(LU,*) 'LATE BEGINNING OF THE WIND FILE'
@@ -208,6 +247,11 @@
             ENDIF
           ENDIF
         ENDIF
+      ENDIF
+      IF (METEO_OFFSET.LE.1E-16) THEN
+        TEL_OFFSET2 = 0.D0
+      ELSE
+        TEL_OFFSET2 = TEL_OFFSET
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -237,7 +281,7 @@
 !         TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
             ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
               CALL INTERPMETEO(WW,UAIR,VAIR,TA,PATM,
-     &                         HREL,NEBU,RAINFALL,RAY3,AT,UL)
+     &                HREL,NEBU,RAINFALL,RAY3,AT,UL)
               CALL OV('X=C     ',X=WINDX, C=UAIR, DIM1=NPOIN)
               CALL OV('X=C     ',X=WINDY, C=VAIR, DIM1=NPOIN)
               CALL OV('X=C     ',X=PATMOS, C=PATM, DIM1=NPOIN)
@@ -250,16 +294,17 @@
 !           WIND VARYING IN TIME CONSTANT IN SPACE
             IF(OPTWIND.EQ.2)THEN
 10            CONTINUE
-              IF(AT.GE.AT1_METEO.AND.AT.LT.AT2_METEO) THEN
+              IF(AT+TEL_OFFSET2.GE.AT1_METEO.AND.
+     &           AT+TEL_OFFSET2.LT.AT2_METEO) THEN
                 IF(AT2_METEO-AT1_METEO.GT.1.D-6) THEN
-                  COEF=(AT-AT1_METEO)/(AT2_METEO-AT1_METEO)
+                  COEF=(AT+TEL_OFFSET2-AT1_METEO)/(AT2_METEO-AT1_METEO)
                 ELSE
                   COEF=0.D0
                 ENDIF
                 UAIR=FUAIR1_METEO+COEF*(FUAIR2_METEO-FUAIR1_METEO)
                 VAIR=FVAIR1_METEO+COEF*(FVAIR2_METEO-FVAIR1_METEO)
                 IF(LISTIN) THEN
-                  WRITE(LU,*) 'WIND AT T=',AT,' UAIR=',
+                  WRITE(LU,*) 'WIND AT T=',AT+TEL_OFFSET2,' UAIR=',
      &                                     UAIR,' VAIR=',VAIR
                 ENDIF
               ELSE
@@ -268,6 +313,7 @@
                 FVAIR1_METEO=FVAIR2_METEO
                 READ(UL,*,ERR=100,END=200) AT2_METEO,FUAIR2_METEO,
      &                                     FVAIR2_METEO
+                AT2_METEO = AT2_METEO + METEO_OFFSET
                 GO TO 10
 !
 !-----------------------------------------------------------------------
@@ -314,7 +360,8 @@
             WRITE(LU,*) 'FILE WILL BE OVERWRITTEN BY THE'
             WRITE(LU,*) 'CORRESPONDING BINARY FILE DATA'
           ENDIF
-          CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,NPOIN,
+          CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,
+     &                                NPOIN,
      &                                ATMOS,ATMFILEB,FILES,LISTIN,
      &                                OPTWIND,WIND_SPD)
         ENDIF

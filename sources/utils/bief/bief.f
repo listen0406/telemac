@@ -4683,7 +4683,7 @@
         END SUBROUTINE
 !
         SUBROUTINE FIND_VARIABLE(FFORMAT,FID,VAR_NAME,RES,N,IERR,TIME,
-     &                       EPS_TIME,RECORD,TIME_RECORD)
+     &                       EPS_TIME,RECORD,TIME_RECORD,OFFSET)
           CHARACTER(LEN=8),  INTENT(IN)    :: FFORMAT
           INTEGER,           INTENT(IN)    :: FID
           CHARACTER(LEN=16), INTENT(IN)    :: VAR_NAME
@@ -4693,6 +4693,7 @@
           DOUBLE PRECISION,  INTENT(IN)   , OPTIONAL :: EPS_TIME,TIME
           INTEGER,           INTENT(IN)   , OPTIONAL :: RECORD
           DOUBLE PRECISION,  INTENT(INOUT), OPTIONAL :: TIME_RECORD
+          DOUBLE PRECISION,  INTENT(IN), OPTIONAL :: OFFSET
         END SUBROUTINE
 !
         SUBROUTINE WRITE_HEADER
@@ -6437,7 +6438,7 @@
 !-----------------------------------------------------------------------
 !
         SUBROUTINE READ_BIN_2D(Q,VARNAME,AT,NFIC,FFORMAT,NPOIN,
-     &                            FOUND )
+     &                            FOUND, OFFSET )
       IMPLICIT NONE
       CHARACTER(LEN=16), INTENT(IN)      :: VARNAME
       INTEGER         , INTENT(IN)       :: NFIC,NPOIN
@@ -6445,6 +6446,7 @@
       DOUBLE PRECISION, INTENT(INOUT)    :: Q(NPOIN)
       CHARACTER(LEN=8), INTENT(IN)       :: FFORMAT
       LOGICAL         , INTENT(OUT)      :: FOUND
+      DOUBLE PRECISION         , INTENT(IN)      :: OFFSET
         END SUBROUTINE
       END INTERFACE
 !
@@ -6463,6 +6465,15 @@
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: AM1,AM2,S
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
         END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION DATE_MJD2SEC( DATE, TIME )
+        IMPLICIT NONE
+        INTEGER, INTENT(IN) :: DATE(3), TIME(3)
+        END FUNCTION DATE_MJD2SEC
       END INTERFACE
 !
 !=======================================================================

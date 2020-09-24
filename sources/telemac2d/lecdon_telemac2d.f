@@ -562,6 +562,12 @@
       MARTIM(1)    = MOTINT( ADRESS(1,42) )
       MARTIM(2)    = MOTINT( ADRESS(1,42) + 1 )
       MARTIM(3)    = MOTINT( ADRESS(1,42) + 2 )
+      ! Computing offset in second from date
+      IF (ANY(MARDAT.NE.0) .or. ANY(MARTIM.NE.0) ) THEN
+        TEL_OFFSET = DATE_MJD2SEC(MARDAT, MARTIM)
+      ELSE
+        TEL_OFFSET = 0.D0
+      ENDIF
       PRODUC       = MOTINT( ADRESS(1,43) )
       NCP=DIMEN(1,44)
       ALLOCATE(CTRLSC(MAX(NCP,1)),STAT=ERR)
