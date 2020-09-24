@@ -18,6 +18,8 @@ from data_manip.conversion.dat2vtu import convert_drogues_file_to_vtu, \
 from data_manip.conversion.stbtel_converter import run_converter, \
                                                    stbtel_converter_parser
 from data_manip.conversion.sis2gaia import sis2gaia_parser, sis2gaia
+from data_manip.extraction.shapefile_reader import write_poly_txt, \
+                 write_poly_i2s, read_shape_data
 from data_manip.extraction.extract_ptravers_res_to_geoc import \
         extract_ptravers_res_to_geoc, extrac_ptraver_parser
 from pretel.convert_listing_courlis import\
@@ -86,6 +88,50 @@ def report2xls_parser(subparser):
 
     return subparser
 
+def shp2i2s_parser(subparser):
+    """
+    Add arguments for a conversion of shp2i2s
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser(\
+        'shp2i2s',
+        help='Converting Shape file into i2s (BlueKenue polygon format)')
+    parser.add_argument(
+        "shape_file",
+        help="path of the shape file.")
+    parser.add_argument(
+        "i2s_file",
+        help="path of the i2s file.")
+    parser.add_argument(
+        "--poly-val", default=None, type=int, nargs="+",
+        help="value for each polygon If only one is given it will be apllied "
+             " to all the polygon.")
+
+    return subparser
+
+def shp2txt_parser(subparser):
+    """
+    Add arguments for a conversion of shp2txt
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser(\
+        'shp2txt',
+        help='Converting Shape file into txt (Telemac in_poly format)')
+    parser.add_argument(
+        "shape_file",
+        help="path of the shape file.")
+    parser.add_argument(
+        "txt_file",
+        help="path of the txt file.")
+
+    return subparser
+
 def main():
     """
     Main function of the converter
@@ -118,6 +164,8 @@ def main():
     subparser = extrac_ptraver_parser(subparser)
     subparser = convert_courlis_parser(subparser)
     subparser = report2xls_parser(subparser)
+    subparser = shp2i2s_parser(subparser)
+    subparser = shp2txt_parser(subparser)
 
     options = parser.parse_args()
 
@@ -199,6 +247,21 @@ def main():
         rep.write2xls(options.xls_file, options.mode, options.title,
                       options.job_id, options.date, verbose=options.verbose,
                       max_report=options.max_report)
+    elif options.command == "shp2txt":
+        poly = read_shape_data(options.shape_file)
+        write_poly_txt(poly, options.txt_file)
+        print(" ~> Created {}".format(options.txt_file))
+    elif options.command == "shp2i2s":
+        poly = read_shape_data(options.shape_file)
+        poly_val = None
+        if options.poly_val is not None:
+            print(options.poly_val)
+            if len(options.poly_val) == 1:
+                poly_val = [options.poly_val[0]]*len(poly)
+            else:
+                poly_val = options.poly_val
+        write_poly_i2s(poly, options.i2s_file, poly_val=poly_val)
+        print(" ~> Created {}".format(options.i2s_file))
     else:
         parser.print_help()
 
