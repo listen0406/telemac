@@ -7,16 +7,14 @@
 # ____/ Imports /__________________________________________________/
 #
 import sys
-from os import path, environ
-from collections import OrderedDict
+from os import path
 import argparse
-import pandas as pd
 # ~~> dependencies towards other pytel/modules
 from config import add_config_argument, update_config, CFGS
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from utils.exceptions import TelemacException
 from pretel.check_cas import check_cas
-
+from pretel.diff_cas import diff_cas
 
 def translate(cas):
     """
@@ -46,119 +44,39 @@ def sort(cas, keep_comments):
     cas.write(out_file, keep_comments=keep_comments)
 
 
-def diff_cas(cas_names, csv_name, module, delimiter=',', allkey=False):
-    """ Write a .csv file of keyword Damocles differences between .cas files
 
-    @param cas_names (list/tuple) list of .cas Telemac steering files
-    @param csv_name (string) name of the .csv to write to show the differences
-    @param module (str) name of the common Telemac module for all the .cas
-    @param all (bool) If True all keyword added in csv otherwise only the ones
-    where there is a difference
-    @param delimiter (str) separator for the csv file
-    """
-    # Test the module name
-    telmod = ('khione', 'telemac3d', 'postel3d', 'telemac2d', 'stbtel',
-              'sisyphe', 'gaia', 'waqtel', 'tomawac', 'artemis')
-    if not module in telmod:
-        raise TelemacException('The module name is unknown')
-    # Test the presence of .cas files
-    if (not isinstance(cas_names, list)) & (not isinstance(cas_names, tuple)):
-        raise TelemacException("The parameter 'cas_names' is not a list/tuple")
-
-    if len(cas_names) < 2:
-        raise TelemacException('At least two .cas files are expected')
-
-    for i, cas_name in enumerate(cas_names):
-        if not isinstance(cas_name, str):
-            raise TelemacException('cas_names[%d] is not string' % i)
-
-    # Test csv_name
-    if not isinstance(csv_name, str):
-        raise TelemacException('csv_name is not string')
-
-    # Save info on the current directory
-    # curdir = getcwd()
-
-    # The Damocles dictionary name of the module
-    dico_name = path.join(environ['HOMETEL'], "sources", module,
-                          module+'.dico')
-
-    # Read all the .cas files
-    cases = list()
-    for file_name in cas_names:
-        cases.append(TelemacCas(file_name, dico_name, check_files=False).values)
-
-    # Merge all the steering files keywords
-    merged_keyword = OrderedDict()
-    listall = set(cases[0])
-    for k in cases[1:]:
-        listall = listall | set(k)
-    listall = sorted(listall)
-    for k in listall:
-        merged_keyword[k] = list()
-    for cas in cases:
-        for k in listall:
-            merged_keyword[k].append(cas.get(k, None))
-
-    # Identify the rows of equal values
-    merged_list = list(merged_keyword.items())
-    line = list()
-
-    # Identify lines where values are all the same
-    if not allkey:
-        for k, valist in enumerate(merged_list):
-            if all(x == valist[1][0] for x in valist[1]):
-                line.append(k)
-
-    # Write the .csv file using a DataFrame
-    diffarray = pd.DataFrame.from_dict(merged_keyword, orient='index',
-                                       columns=cas_names)
-
-    if not allkey:
-        # Remove rows with no difference
-        diffarray = diffarray.drop(diffarray.index[line])
-
-    # diffarray.drop_duplicates(inplace=True, keep=False)
-    diffarray.to_csv(csv_name)
-
-
-def main():
-    """ Main function of manip_cas.py """
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
-    parser = argparse.ArgumentParser(
-        description='Manipulation on steering files')
-    parser = add_config_argument(parser)
+def add_module_arg(parser):
+    """ adding module options """
     parser.add_argument(
         "module",
         choices=['postel3d', 'telemac2d', 'telemac3d', 'tomawac', 'artemis',
                  'sisyphe', 'waqtel', 'khione', 'stbtel'],
-        help="Name of the module for which to translate")
-    parser.add_argument(
-        "--translate", action="store_true",
-        dest="translate", default=False,
+        help="Name of the module")
+    return parser
+
+def translate_parser(subparser):
+    """ Generate parser for translate """
+    parser = subparser.add_parser('translate',\
         help="Generate a french and english version of the steering file "
              "(cas_file suffixed with _fr and _gb)")
-
+    parser = add_module_arg(parser)
+    parser = add_config_argument(parser)
     parser.add_argument(
-        "--sort", action="store_true",
-        dest="sort", default=False,
+        "cas_file",
+        help="Name of the steering file to translate")
+
+    return subparser
+
+def sort_parser(subparser):
+    """ Generate parser for sort """
+    parser = subparser.add_parser('sort',\
         help="Rewrites the steering file using rubriques to sort the keywords "
              "cas_file suffixed with _sorted")
-
+    parser = add_module_arg(parser)
+    parser = add_config_argument(parser)
     parser.add_argument(
-        "--diff", action="store_true",
-        dest="diff", default=False,
-        help="Diff between all steering files give as argument into a csv file."
-             " By default only the different keyword will be in the file add "
-             "option --all to have them all")
-
-    parser.add_argument(
-        "--check", action="store_true",
-        dest="check", default=False,
-        help="Check that content of steering file is valid (files exist, time "
-             "are consistent between computation and input files)")
+        "cas_file",
+        help="Name of the steering file to sort")
 
     parser.add_argument(
         "--keep-comments", action="store_true",
@@ -166,11 +84,19 @@ def main():
         help="When sorting will append all original comments "
              "at the end of the file")
 
-    parser.add_argument(
-        "cas_files",
-        help="Name of the steering file to read", nargs='+')
+    return subparser
 
-    # Options for csv file
+def diff_parser(subparser):
+    """ Generate parser for diff """
+    parser = subparser.add_parser('diff',\
+        help="Diff between all steering files give as argument into a csv file."
+             " By default only the different keyword will be in the file add "
+             "option --all to have them all")
+    parser = add_module_arg(parser)
+    parser = add_config_argument(parser)
+    parser.add_argument(
+        "cas_files", nargs='+',
+        help="Name of the steering file to compare")
     parser.add_argument(
         dest="csv_name",
         help="Name of the output csv file")
@@ -186,11 +112,35 @@ def main():
         help="If given will When sorting will append all original comments "
              "at the end of the file")
 
+    return subparser
+
+def check_parser(subparser):
+    """ Generate parser for check """
+    parser = subparser.add_parser('check',\
+        help="Check that content of steering file is valid (files exist, time "
+             "are consistent between computation and input files)")
+    parser = add_module_arg(parser)
+    parser = add_config_argument(parser)
     parser.add_argument(
-        "--show", action="store_true",
-        dest="show", default=False,
-        help="If given will When sorting will append all original comments "
-             "at the end of the file")
+        "cas_file",
+        help="Name of the steering file to check")
+
+    return subparser
+
+
+def main():
+    """ Main function of manip_cas.py """
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
+    parser = argparse.ArgumentParser(
+        description='Manipulation on steering files')
+    subparser = parser.add_subparsers(\
+        help='manip_cas commands to do', dest='command')
+    subparser = translate_parser(subparser)
+    subparser = sort_parser(subparser)
+    subparser = diff_parser(subparser)
+    subparser = check_parser(subparser)
 
     args = parser.parse_args()
 
@@ -202,27 +152,22 @@ def main():
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # Searching for the dictionary associated with the steering case
-    dico_file = path.join(cfg['MODULES'][args.module]['path'],
-                          args.module+'.dico')
+    dico_file = get_dico(args.module)
     if not path.exists(dico_file):
         raise TelemacException(
             'Could not find the dictionary file: {}'.format(dico_file))
 
-    if args.check:
-        cas = TelemacCas(args.cas_files[0], dico_file, check_files=False)
+    if args.command == 'check':
+        cas = TelemacCas(args.cas_file, dico_file, check_files=False)
         check_cas(args.module, cas)
-    elif args.translate:
-        cas = TelemacCas(args.cas_files[0], dico_file, check_files=False)
+    elif args.command == 'translate':
+        cas = TelemacCas(args.cas_file, dico_file, check_files=False)
         translate(cas)
-    elif args.sort:
-        cas = TelemacCas(args.cas_files[0], dico_file, check_files=False)
+    elif args.command == 'sort':
+        cas = TelemacCas(args.cas_file, dico_file, check_files=False)
         sort(cas, args.keep_comments)
-    elif args.translate:
-        translate(cas)
-    elif args.sort:
-        sort(cas, args.keep_comments)
-    elif args.diff:
-        diff_cas(args.cas_files, args.csv_name, args.module,
+    elif args.command == 'diff':
+        diff_cas(args.cas_files, args.csv_name, dico_file,
                  delimiter=args.delimiter, allkey=args.allkey)
     else:
         print(cas)

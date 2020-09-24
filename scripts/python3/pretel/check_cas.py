@@ -319,7 +319,7 @@ def check_time(module, cas):
         else:
             print("  ~> Failed")
 
-    bnd_bin_file = cas.get('BINARY BOUNDARY DATA FILE')
+    bnd_bin_file = cas.get('BINARY BOUNDARY DATA FILE', '')
     if bnd_bin_file != '' and module in ['telemac3d']:
         print('  ~> Checking atmo binary file time coherence')
         bnd_bin_date, time_start, time_end = get_file_date(bnd_bin_file)
