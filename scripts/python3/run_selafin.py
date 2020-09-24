@@ -13,6 +13,7 @@ from argparse import ArgumentParser
 from pretel.compute_weight import connect_tel2tom
 from pretel.manip_selafin import scan, spec, chop, alter, merge, diff, \
                                  sample, subdivide, tesselate, calcs
+from pretel.extract_contour import extract_contour, write_gis_file
 from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
@@ -347,6 +348,16 @@ def weight_parser(subparser):
 
     return subparser
 
+def contour_parser(subparser):
+    """ Generate parser for extract_contour """
+    parser = subparser.add_parser('contour',\
+            help="Compute contour (in Shape file format)from mesh file")
+    parser.add_argument("mesh_file", metavar="Telemac File", help="Mesh file")
+    parser.add_argument("shp_file", help="Shape file")
+    parser.add_argument("-b", "--bnd-file", default=None, help="Boundary file")
+
+    return subparser
+
 def main():
     """
     Options for each code name
@@ -385,6 +396,7 @@ def main():
     subparser = subdivide_parser(subparser)
     subparser = tesselate_parser(subparser)
     subparser = weight_parser(subparser)
+    subparser = contour_parser(subparser)
 
     options = parser.parse_args()
 
@@ -415,6 +427,11 @@ def main():
         connect_tel2tom(options.t2d_file, options.tom_file,
                         contour_tom=options.tom_contour,
                         contour_tel=options.t2d_contour)
+    elif options.command == 'contour':
+        domains_bnd = extract_contour(options.mesh_file, \
+                        bnd_file=options.bnd_file)
+
+        write_gis_file(domains_bnd, options.shp_file)
     else:
         raise TelemacException(\
                 '\nDo not know what to do with '
