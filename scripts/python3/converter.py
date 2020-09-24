@@ -19,7 +19,7 @@ from data_manip.conversion.stbtel_converter import run_converter, \
                                                    stbtel_converter_parser
 from data_manip.conversion.sis2gaia import sis2gaia_parser, sis2gaia
 from data_manip.extraction.shapefile_reader import write_poly_txt, \
-                 write_poly_i2s, read_shape_data
+                 write_poly_i2s, read_shape_data, write_shape, read_poly_txt
 from data_manip.extraction.extract_ptravers_res_to_geoc import \
         extract_ptravers_res_to_geoc, extrac_ptraver_parser
 from pretel.convert_listing_courlis import\
@@ -132,6 +132,26 @@ def shp2txt_parser(subparser):
 
     return subparser
 
+def txt2shp_parser(subparser):
+    """
+    Add arguments for a conversion of txt2shp
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser(\
+        'txt2shp',
+        help='Converting txt (Telemac in_poly format) into shape file')
+    parser.add_argument(
+        "txt_file",
+        help="path of the txt file.")
+    parser.add_argument(
+        "shape_file",
+        help="path of the shape file.")
+
+    return subparser
+
 def main():
     """
     Main function of the converter
@@ -166,6 +186,7 @@ def main():
     subparser = report2xls_parser(subparser)
     subparser = shp2i2s_parser(subparser)
     subparser = shp2txt_parser(subparser)
+    subparser = txt2shp_parser(subparser)
 
     options = parser.parse_args()
 
@@ -262,6 +283,9 @@ def main():
                 poly_val = options.poly_val
         write_poly_i2s(poly, options.i2s_file, poly_val=poly_val)
         print(" ~> Created {}".format(options.i2s_file))
+    elif options.command == 'txt2shp':
+        polys = read_poly_txt(options.txt_file)
+        write_shape(options.shape_file, polys)
     else:
         parser.print_help()
 

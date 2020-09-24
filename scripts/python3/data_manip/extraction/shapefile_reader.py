@@ -118,6 +118,30 @@ def read_shape_data(shape_file, get_names=False):
             res.append(list(first['coordinates']))
     return res
 
+def read_poly_txt(filename):
+    """
+    Read polygons stored in txt format (Telemac in_poly)
+
+    @param filename(str) name of the file to read
+    """
+    with open(filename, 'r') as ffile:
+        line = ffile.readline().strip()
+        npolys = int(line)
+
+        polys = []
+        line = ffile.readline().strip()
+        size_poly = [int(val) for val in line.split()]
+
+        for i in range(npolys):
+            poly = []
+            for _ in range(size_poly[i]):
+                line = ffile.readline().strip()
+                point = [float(val) for val in line.split()]
+                poly.append(point)
+            polys.append(poly)
+
+    return polys
+
 def write_poly_txt(polys, filename):
     """
     Write some polygones in a txt file
@@ -163,3 +187,40 @@ def write_poly_i2s(polys, filename, poly_val=None):
             for point in poly:
                 ffile.write("{} {} \n".format(point[0], point[1]))
             ffile.write("{} {} \n".format(poly[0][0], poly[0][1]))
+
+def write_shape(file_name, polys, poly_names=None, output_driver='ESRI Shapefile', crs=None):
+    """
+    Write list of polygons in Shape format
+
+    @param file_name (str) Name of the shape file to write
+    @param polys (list) list of list of points
+    @param poly_names (list) List of name for each polygon
+    @param output_driver (str) Format of output file
+    @param crs (str/dict) Projection for the file
+    """
+
+    from collections import OrderedDict
+    import fiona
+
+    if poly_names is None:
+        poly_names = ['polygon_{}'.format(i) for i in range(len(polys))]
+
+    schema = {'geometry': 'Polygon',
+              'properties': OrderedDict([('name', 'str')])
+             }
+    if crs is not None:
+        shp = fiona.open('contour.shp', 'w', driver=output_driver,
+                         schema=schema)
+    else:
+        shp = fiona.open('contour.shp', 'w', driver=output_driver,
+                         schema=schema, crs=crs)
+
+    for i, poly in enumerate(polys):
+        shp_poly = {'geometry': {'type': 'Polygon',
+                                 'coordinates': poly},
+                    'properties': OrderedDict([('name', poly_names[i])])
+                   }
+
+        shp.write(shp_poly)
+
+    shp.close()
