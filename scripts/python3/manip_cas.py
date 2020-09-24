@@ -15,6 +15,7 @@ import pandas as pd
 from config import add_config_argument, update_config, CFGS
 from execution.telemac_cas import TelemacCas
 from utils.exceptions import TelemacException
+from pretel.check_cas import check_cas
 
 
 def translate(cas):
@@ -43,27 +44,6 @@ def sort(cas, keep_comments):
 
     print("\n ~> Sorting {}".format(path.basename(cas.file_name)))
     cas.write(out_file, keep_comments=keep_comments)
-
-
-def check_cas(cas):
-    """
-    Does some check on the steering file
-
-    @param cas (TelemacCas) steering file
-    """
-    if cas.lang == 'fr':
-        default = 'DEFAUT'
-    else:
-        default = 'DEFAUT1'
-
-    print("\n~> Checking steering file")
-
-    print("\nChecking default values:\n")
-    for key in cas.values:
-        data = cas.dico.data[key]
-        if default in data:
-            if cas.values[key] == data[default]:
-                print('{} set to default value {}'.format(key, data[default]))
 
 
 def diff_cas(cas_names, csv_name, module, delimiter=',', allkey=False):
@@ -156,13 +136,13 @@ def main():
                  'sisyphe', 'waqtel', 'khione', 'stbtel'],
         help="Name of the module for which to translate")
     parser.add_argument(
-        "-t", "--translate", action="store_true",
+        "--translate", action="store_true",
         dest="translate", default=False,
         help="Generate a french and english version of the steering file "
              "(cas_file suffixed with _fr and _gb)")
 
     parser.add_argument(
-        "-s", "--sort", action="store_true",
+        "--sort", action="store_true",
         dest="sort", default=False,
         help="Rewrites the steering file using rubriques to sort the keywords "
              "cas_file suffixed with _sorted")
@@ -173,6 +153,12 @@ def main():
         help="Diff between all steering files give as argument into a csv file."
              " By default only the different keyword will be in the file add "
              "option --all to have them all")
+
+    parser.add_argument(
+        "--check", action="store_true",
+        dest="check", default=False,
+        help="Check that content of steering file is valid (files exist, time "
+             "are consistent between computation and input files)")
 
     parser.add_argument(
         "--keep-comments", action="store_true",
@@ -222,12 +208,14 @@ def main():
         raise TelemacException(
             'Could not find the dictionary file: {}'.format(dico_file))
 
-    cas = TelemacCas(args.cas_files[0], dico_file, check_files=False)
-    check_cas(cas)
-
-    if args.translate:
+    if args.check:
+        cas = TelemacCas(args.cas_files[0], dico_file, check_files=False)
+        check_cas(args.module, cas)
+    elif args.translate:
+        cas = TelemacCas(args.cas_files[0], dico_file, check_files=False)
         translate(cas)
-    if args.sort:
+    elif args.sort:
+        cas = TelemacCas(args.cas_files[0], dico_file, check_files=False)
         sort(cas, args.keep_comments)
     elif args.translate:
         translate(cas)
