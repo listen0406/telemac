@@ -116,3 +116,38 @@ def read_shape_data(shape_file, get_names=False):
                 elif first['type'] == ("Point"):
                     res.append(list(first['coordinates']))
             return res
+        
+def write_shape_txt(polys, filename):
+    """
+    Write some polygones in a txt file 
+
+    @param polys(list) list of the polygones to write
+    @param filename(str) name of the file to save 
+
+    """
+    file=open(filename,'w')
+    file.write("{}\n".format(len(polys)))
+    for i in range(len(polys)):
+        file.write("{} ".format(len(polys[i])))
+    file.write("\n")
+    for poly in polys:
+        for i in range(len(poly)): 
+            file.write("{} {} \n".format(poly[i][0], poly[i][1]))
+    file.close()
+
+def write_shape_i2s(polys, filename):
+    """
+    Write some polygones in a txt file 
+
+    @param polys(list) list of the polygones to write
+    @param filename(str) name of the file to save 
+
+    """
+    file=open(filename,'w')
+    file.write(":EndHeader\n")
+    for poly in polys:
+        file.write("{} {} \n".format(len(poly),42.))
+        for i in range(len(poly)): 
+            file.write("{} {} \n".format(poly[i][0], poly[i][1]))
+        file.write("{} {} \n".format(poly[0][0], poly[0][1]))
+    file.close()
