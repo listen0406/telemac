@@ -107,6 +107,10 @@ class HermesFile():
                         "Could not find {}".format(self.file_name))
         elif 'w' in access:
             self.openmode = b'WRITE    '
+            if path.exists(self.file_name):
+                raise TelemacException(
+                    "File already exist remove it first:{}"
+                    .format(self.file_name))
         else:
             raise TelemacException(
                 "Error in access string '%s' \
@@ -774,39 +778,6 @@ class HermesFile():
 
         del tmp_ikle
 
-    def show_mesh(self, show=True, visu2d=True):
-        """
-        Show the 2D mesh with topography
-
-        @param show Display the graph (Default True)
-        @param visu2d 2d display (Default True)
-
-        @return the figure object
-        """
-        import matplotlib.pyplot as plt
-        import matplotlib.cm as cm
-        from mpl_toolkits.mplot3d import Axes3D
-        coordx = self.get_mesh_coord(1)
-        coordy = self.get_mesh_coord(2)
-        tri = self.get_mesh_connectivity()
-        bottom = self.get_data_value('WATER DEPTH', 0)
-        fig = plt.figure()
-        if visu2d:
-            plt.tripcolor(coordx, coordy, tri, bottom,
-                          shading='flat', edgecolor='w', cmap=cm.terrain)
-            plt.colorbar()
-        else:
-            axe = Axes3D(fig)
-            axe.plot_trisurf(coordx, coordy, tri, bottom,
-                             cmap=cm.terrain, linewidth=0.1)
-        plt.title('2D mesh (%d triangles, %d nodes) \
-                   with the bottom elevation (m)' % (self.get_mesh_nelem(),
-                                                     self.get_mesh_npoin()))
-        plt.xlabel('X-coordinate (m)')
-        plt.ylabel('Y-coordinate (m)')
-        if show:
-            plt.show()
-        return fig
 
     def import_group_info(self, src):
         """
@@ -829,6 +800,7 @@ class HermesFile():
                    self.my_id, self.typ_elem,
                    tmp_typ_bnd_elem, tmp_ikle_bnd, nelebd, ndp,
                    False, False)
+
 
     def import_from(self, src):
         """

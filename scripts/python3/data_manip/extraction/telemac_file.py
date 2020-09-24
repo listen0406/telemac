@@ -11,6 +11,7 @@ from scipy import interpolate
 import matplotlib.tri as mtri
 
 from utils.exceptions import TelemacException
+from utils.polygon import points_in_poly
 from telapy.api.hermes import HermesFile
 from data_manip.extraction.linspace import \
         linspace_poly, curvilinear_abscissa
@@ -539,7 +540,7 @@ class TelemacFile(HermesFile):
         """
         if "COTE Z" in self.varnames:
             return "COTE Z"
-        elif "ELEVATION Z" in self.varnames:
+        if "ELEVATION Z" in self.varnames:
             return "ELEVATION Z"
 
         return None
@@ -758,6 +759,63 @@ class TelemacFile(HermesFile):
                .format(self.interp_method))
 
         return res
+
+    def interpolate_xyz_on_mesh(self, xyz, kind='nearest', poly=None,
+                                loc='inside', init=None,
+                                px=None, py=None, pe=0.25,\
+                                **kwargs):
+        """
+        Interpolate xyz information on the TelemacFile mesh
+        Additional position argument will be passed to the interpolator Interp2D
+
+        @param
+        """
+        from pretel.interpolator import Interp2D, Interp2DChunk
+        # Mesh coordonate on which to interpolate data
+        if poly is not None:
+            coord_x = self.meshx
+            coord_y = self.meshy
+            points = np.column_stack((coord_x, coord_y))
+            inside = points_in_poly(points, poly)
+            if loc == "inside":
+                inloc = inside
+            elif loc == "outside":
+                inloc = np.logical_not(inside)
+            coord_x = coord_x[inloc]
+            coord_y = coord_y[inloc]
+        else:
+            coord_x = self.meshx
+            coord_y = self.meshy
+
+        # Interpolator
+        if px is not None and py is not None:
+            interp = Interp2DChunk(xyz, kind=kind, \
+                                   px=px, py=py, pe=pe, **kwargs)
+        else:
+            interp = Interp2D(xyz, kind=kind, **kwargs)
+
+        data = interp(coord_x, coord_y)
+
+        # Interpolate data on mesh
+        if poly is not None:
+            if init is None:
+                data_full = np.nan((self.npoin2))
+            elif isinstance(init, (int, float)):
+                data_full = np.ones((self.npoin2), dtype=np.float64)*init
+            elif isinstance(init, (np.ndarray, list)):
+                if len(init) != self.npoin2:
+                    raise TelemacException(
+                        "Init array should be size {} but is {}"
+                        .format(self.npoin2, len(init)))
+                data_full = init.copy()
+            else:
+                raise TelemacException(
+                    "type {} is not handled for init".format(type(init)))
+            data_full[inloc] = data
+        else:
+            data_full = data
+
+        return data_full
 
     #############################################
     #
@@ -1316,6 +1374,100 @@ class TelemacFile(HermesFile):
         spectrum = np.sum(data, axis=1) * 2*np.pi/ntheta
 
         return freqs, spectrum
+    ###
+    # Writing functions
+    ###
+    def set_data_on_polygon(self, varname, record, values,
+                            poly, loc='inside'):
+        """
+        Set data value on triangular mesh within/without a polygon
+
+        @param varname (str) Name of the variable to write
+        @param record (int) record for which to write (if < 0 uses ntimespte+record)
+        @param values (float/list/numpy/function) Values to set it can be:
+                       - a constant
+                       - a array of npoin3 size
+                       - a function of x and y that will be applied to the coordiantes of the points
+        """
+        points = np.column_stack((self.tri.x, self.tri.y))
+
+        # Identify points in polygon
+        inside = points_in_poly(points, poly)
+
+        if loc == "inside":
+            inloc = inside
+        elif loc == "outside":
+            inloc = np.logical_not(inside)
+
+        coord_x = self.meshx[inloc]
+        coord_y = self.meshy[inloc]
+
+        data_full = self.get_data_value(varname, record)
+        # check that values is of proper size
+        if isinstance(values, (int, float)):
+            data = np.ones((coord_x.shape[0]), dtype=np.float64) * values
+        elif callable(values):
+            # Check the function as two arguments
+            import inspect
+            if len(inspect.getargspec(values)[0]) != 2:
+                raise TelemacException(
+                    "values function must take two arguments")
+            data = values(coord_x, coord_y)
+        else:
+            raise TelemacException("type {} is not handled for values"
+                                   .format(type(values)))
+
+        data_full[inloc] = data
+
+        self.set_data(varname, record, data_full)
+
+    def set_data(self, varname, record, values):
+        """
+        Set values for a given variable and record
+
+        @param varname (str) Name of the variable to write
+        @param record (int) record for which to write (if < 0 uses ntimespte+record)
+        @param values (float/list/numpy/function) Values to set it can be:
+                       - a constant
+                       - a array of npoin3 size
+                       - a function of x and y that will be applied to the coordiantes of the points
+        """
+
+        # Check that variable is in file
+        if varname not in self.varnames:
+            raise TelemacException(
+                "{} is not the file variables:\n{}".format(varname, self.varnames))
+        var_idx = self.varnames.index(varname)
+
+        # Check that record is in file
+        if record < 0:
+            record = self.ntimestep + record
+        if record < 0 or record >= self.ntimestep:
+            raise TelemacException(
+                "Record {} is not within [0, {}]".format(record, self.ntimestep))
+
+        # Define data to write from values type
+        if isinstance(values, (int, float)):
+            data = np.ones((self.npoin3), dtype=np.float64) * values
+        elif isinstance(values, (np.ndarray, list)):
+            if len(values) != self.npoin3:
+                raise TelemacException(
+                    "Values is of list/numpy type it is {} long is should be {}"
+                    .format(len(values), self.npoin3))
+            data = np.array(values)
+        elif callable(values):
+            # Check the function as two arguments
+            import inspect
+            if len(inspect.getargspec(values)[0]) != 2:
+                raise TelemacException(
+                    "values function must take two arguments")
+            data = values(self.meshx, self.meshy)
+        else:
+            raise TelemacException("type {} is not handled for values"
+                                   .format(type(values)))
+
+        self.add_data(varname, self.varunits[var_idx], record, self.times[record],
+                      var_idx == 0, data)
 
     ###
     # Loading/Dumping functions

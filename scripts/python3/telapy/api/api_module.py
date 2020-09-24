@@ -18,7 +18,7 @@ from argparse import Namespace
 #
 import numpy as np
 #
-from telapy.tools.polygon import is_in_polygon
+from utils.polygon import is_in_polygon
 from telapy.tools.decode_range import decode_range
 from execution.telemac_cas import TelemacCas
 from utils.exceptions import TelemacException

@@ -2,9 +2,9 @@
 """
 Functions to interpolation bathymetry into a file
 """
+from functools import wraps
 import numpy as np
 from scipy import interpolate
-from functools import wraps
 
 def lazy_property(fn):
     """
@@ -51,7 +51,6 @@ class Interp2D(object):
         self.z = np.array(xyz[:, 2])
         self.kind = kind
         self.kwargs = kwargs
-        return
 
     @lazy_property
     def _template_interp(self):
@@ -136,7 +135,6 @@ class Interp2DChunk(Interp2D):
         self.pe = pe
         self.blockpts = blockpts
         self._set_partitions()
-        return
 
 
     def _set_partitions(self):
@@ -191,9 +189,9 @@ class Interp2DChunk(Interp2D):
         Calculate which interpolation block to use for the given
         coordinates (x, y)
 
-        @returns xindex (int array of shape (N,)) index locations 
+        @returns xindex (int array of shape (N,)) index locations
         for x-dimension of blocks
-        @returns yindex (int array of shape (N,)) index locations 
+        @returns yindex (int array of shape (N,)) index locations
         for y-dimension of blocks
         """
         xindex = np.searchsorted(self.xblocks, x) - 1
