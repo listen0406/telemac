@@ -433,12 +433,12 @@ subroutine LEC_RESEAU    ( &
 
    pathNode = 'parametresGeometrieReseau/extrLibres/typeCond'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) Extremite%Type
+   read(unit=line, fmt=*) (Extremite(i)%Type, i=1,NbExtLibre)
 
    ! Numeros des lois des extremites libres ! ne sert pas pour Connect
    pathNode = 'parametresGeometrieReseau/extrLibres/numLoi'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) Extremite%NumeroLoi
+   read(unit=line, fmt=*) (Extremite(i)%NumeroLoi, i=1,NbExtLibre)
 
    do iext = 1 , NbExtLibre
       ! Numeros des extremites libres

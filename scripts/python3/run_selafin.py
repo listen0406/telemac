@@ -10,35 +10,15 @@
 import sys
 from argparse import ArgumentParser
 # ~~> dependencies towards other modules
+from pretel.compute_weight import connect_tel2tom
 from pretel.manip_selafin import scan, spec, chop, alter, merge, diff, \
                                  sample, subdivide, tesselate, calcs
+from pretel.extract_contour import extract_contour, write_gis_file
 from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
 #
-def print_actions_help():
-    """ Print help for the list of actions """
-    print(\
-'''\n
-Tools for handling SELAFIN files and TELEMAC binary related in python\n
-P   ossible actions:\n
-    scan        will print information about the SELAFIN, such as variables,
-                their vales etc.
-    spec        will print information about a spectral file (also SELAFIN),
-                such as frequencies, periodes, etc.
-    chop        will chop a SELAFIN given a new set of time range and step (but
-                 alter is better)
-    alter       will alter a SELAFIN file, choping or modifying time,
-                converting its coordinates, extracting variables, etc.
-    merge       will merge two files together, whether they are continuous
-                simulations (same variables) or putting variables together
-                (same time definition)
-    subdivide   will subdivide a mesh by one iteration (splitting all triangles
-                in four others)
-            ''')
-
-
 def add_arg(parser, name):
     """
     Add the argument name to parser
@@ -354,6 +334,30 @@ def calcs_parser(subparser, name, help_msg):
 
     return subparser
 
+def weight_parser(subparser):
+    """ Generate parser for weight """
+    parser = subparser.add_parser('tel2tom',\
+            help="Compute weight for each node and index to interpolate from "
+                 "telemac2d file to tomawac file and reverse")
+    parser.add_argument("t2d_file", metavar="Telemac File", help="First file")
+    parser.add_argument("tom_file", metavar="Telemac File", help="Second file")
+    parser.add_argument("--t2d-contour", default=None,
+                        help="Polygon to apply to Telemac2d file")
+    parser.add_argument("--tom-contour", default=None,
+                        help="Polygon to apply to Tomawac file")
+
+    return subparser
+
+def contour_parser(subparser):
+    """ Generate parser for extract_contour """
+    parser = subparser.add_parser('contour',\
+            help="Compute contour (in Shape file format)from mesh file")
+    parser.add_argument("mesh_file", metavar="Telemac File", help="Mesh file")
+    parser.add_argument("shp_file", help="Shape file")
+    parser.add_argument("-b", "--bnd-file", default=None, help="Boundary file")
+
+    return subparser
+
 def main():
     """
     Options for each code name
@@ -391,6 +395,8 @@ def main():
     subparser = sample_parser(subparser)
     subparser = subdivide_parser(subparser)
     subparser = tesselate_parser(subparser)
+    subparser = weight_parser(subparser)
+    subparser = contour_parser(subparser)
 
     options = parser.parse_args()
 
@@ -417,6 +423,15 @@ def main():
         subdivide(options)
     elif options.command == 'tessellate':
         tesselate(options)
+    elif options.command == 'tel2tom':
+        connect_tel2tom(options.t2d_file, options.tom_file,
+                        contour_tom=options.tom_contour,
+                        contour_tel=options.t2d_contour)
+    elif options.command == 'contour':
+        domains_bnd = extract_contour(options.mesh_file, \
+                        bnd_file=options.bnd_file)
+
+        write_gis_file(domains_bnd, options.shp_file)
     else:
         raise TelemacException(\
                 '\nDo not know what to do with '

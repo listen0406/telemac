@@ -51,6 +51,7 @@ files: ad_telemac2d_main_after_lecdon_gaia.f
 path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
+  date_mjd2sec.f
   find_variable.f
   couple_mod.F
   declarations_telemac.f
@@ -680,6 +681,7 @@ files: interface_hermes.f
   get_data_time.f
   get_data_value.f
   get_data_var_list.f
+  get_mesh_date.f
   get_mesh_npoin.f
   close_bnd.f
   lib_vtk_io.F
@@ -966,6 +968,7 @@ files: declarations_special.F
   blanc2uscore.f
   extens.f
   gracestop.f
+  read_ref_date.f
   skip_comment_line.f
   sumtwo.f
   print_header.f

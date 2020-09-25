@@ -6,6 +6,9 @@ BOUNDARY CONDITIONS FILE : geo_init.cli
 GEOMETRY FILE            : geo_init.slf
 RESULTS FILE             : r2d_init.slf
 LIQUID BOUNDARIES FILE   : lqd_init.qsl
+
+ORIGINAL DATE OF TIME : 2012;12;31
+ORIGINAL HOUR OF TIME : 12;0;0
 /
 /----------------------------------------------------------------------
 /                        OPTIONS GENERALES

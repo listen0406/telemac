@@ -1,25 +1,97 @@
-from data_manip.extraction.telemac_file import TelemacFile
+"""
+Test for TelemacFile
+"""
+from os import path, remove
+import shutil
 import numpy as np
+from data_manip.extraction.telemac_file import TelemacFile
 
+def create_file_from_scratch(file_name):
+    """
+    Example of creation of mesh from stracth
+    """
+    print("Creating from scratch {}".format(file_name))
+
+    points = np.array(\
+            [[0., 0.],
+             [1., 0.],
+             [2., 0.],
+             [0.5, 1.],
+             [1.5, 1.],
+             [1., 2.]])
+    ikle = [[0, 1, 3],
+            [1, 4, 3],
+            [1, 2, 4],
+            [3, 4, 5],
+            ]
+
+    if path.exists(file_name):
+        remove(file_name)
+
+    res = TelemacFile(file_name, access='w')
+    res.add_header('Zelda triforce', date=[1986, 2, 21, 0, 0, 0])
+    res.add_mesh(points[:, 0], points[:, 1], ikle)
+    res.add_variable('dummy', '')
+
+    res.write()
+    res.close()
+
+def create_file_from_scratch_bnd(file_name, bnd_file):
+    """
+    Example of creation of mesh from stracth
+    """
+    print("Creating from scratch {} and {}".format(file_name, bnd_file))
+
+    points = np.array(\
+            [[0., 0.],
+             [1., 0.],
+             [2., 0.],
+             [0.5, 1.],
+             [1.5, 1.],
+             [1., 2.]])
+    ikle = [[0, 1, 3],
+            [1, 4, 3],
+            [1, 2, 4],
+            [3, 4, 5],
+            ]
+
+    if path.exists(file_name):
+        remove(file_name)
+
+    res = TelemacFile(file_name, bnd_file=bnd_file, access='w')
+    res.add_header('Zelda triforce', date=[1986, 2, 21, 0, 0, 0])
+    res.add_mesh(points[:, 0], points[:, 1], ikle)
+    res.add_variable('dummy', '')
+
+    ikle_bnd = [0, 3, 5, 4, 2, 1]
+    lihbor = [4, 2, 2, 2, 4, 4]
+    liubor = [5, 2, 2, 2, 5, 5]
+    livbor = [5, 2, 2, 2, 5, 5]
+
+    res.add_bnd(ikle_bnd, lihbor=lihbor, liubor=liubor, livbor=livbor)
+
+    res.write()
+    res.close()
 
 def read_write_add_var(file_name):
     """
+    Adding variable in existing file
     """
 
     print("Adding new variable in {}".format(file_name))
     res = TelemacFile(file_name, access='rw')
 
     # Loading data from file
-    res.read(res)
+    res.read()
 
     # Adding new variable
-    res._varnames.append('stuff')
-    res._varunits.append('M')
-    res._nvar += 1
+    res.add_variable('stuff', 'M')
 
-    bathy = np.ones((res.ntimestep, 1, res.npoin3), dtype=np.float64)
+    bathy = np.ones((res.npoin3), dtype=np.float64)
 
-    res._values = np.append(res._values, bathy, axis=1)
+    # Setting variable value for each timestep for new variable
+    for record in range(res.ntimestep):
+        res.add_data_value('stuff', record, bathy)
 
     # Writting class data
     res.write()
@@ -28,28 +100,37 @@ def read_write_add_var(file_name):
 
 def read_write_add_time(file_name):
     """
+    Adding new time step in existing file
     """
 
     print("Adding new time step in {}".format(file_name))
     res = TelemacFile(file_name, access='rw')
 
-    res.read(res)
+    res.read()
 
-    res._times = np.append(res._times, [666.0], axis=0)
-    res._ntimestep += 1
+    # Adding new time step
+    res.add_time_step(666.0)
 
-    bathy = np.ones((1, res._nvar, res.npoin3), dtype=np.float64)
+    # Setting value for each variable for new time step
+    bathy = np.ones((res.npoin3), dtype=np.float64)
+    for var in res.varnames:
+        res.add_data_value(var, -1, bathy)
 
-    res._values = np.append(res._values, bathy, axis=0)
-
+    # Writting class data
     res.write()
 
     res.close()
 
 def read_write(file_name1, file_name2):
+    """
+    Writting info from file1 into file2
+    """
 
-    print("Reading content and writting it in another file:\n{} -> {}".format(file_name1, file_name2))
+    print("Reading content and writting it in another file:\n{} -> {}"
+          .format(file_name1, file_name2))
     res1 = TelemacFile(file_name1, access='r')
+    if path.exists(file_name2):
+        remove(file_name2)
     res2 = TelemacFile(file_name2, access='w')
 
     res2.read(res1)
@@ -60,9 +141,17 @@ def read_write(file_name1, file_name2):
     res2.close()
 
 def read_write_bnd(file_name1, bnd_name1, file_name2, bnd_name2):
+    """
+    Same as read_write but with a boundary file
+    """
 
-    print("Reading content and writting it in another file:\n{} -> {}".format(file_name1, file_name2))
+    print("Reading content and writting it in another file:\n{} -> {}"
+          .format(file_name1, file_name2))
     res1 = TelemacFile(file_name1, bnd_file=bnd_name1, access='r')
+    if path.exists(file_name2):
+        remove(file_name2)
+    if path.exists(bnd_name2):
+        remove(bnd_name2)
     res2 = TelemacFile(file_name2, bnd_file=bnd_name2, access='w')
 
     res2.read(res1)
@@ -74,7 +163,7 @@ def read_write_bnd(file_name1, bnd_name1, file_name2, bnd_name2):
 
 
 def main():
-    import shutil
+    """ Main function """
     shutil.copy('geo_triangular_shelf.slf', 'geo_triangular_shelf1.slf')
     shutil.copy('geo_triangular_shelf.cli', 'geo_triangular_shelf1.cli')
 
@@ -100,6 +189,11 @@ def main():
 
     read_write_add_time('geo_gouttedo1.slf')
     read_write_add_time('geo_gouttedo1.med')
+
+    create_file_from_scratch('triforce.slf')
+    create_file_from_scratch('triforce.med')
+    create_file_from_scratch_bnd('triforce2.slf', 'triforce2.cli')
+    create_file_from_scratch_bnd('triforce2.med', 'triforce2.bnd')
 
 if __name__ == "__main__":
     main()

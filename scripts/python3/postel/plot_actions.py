@@ -10,6 +10,7 @@ import argparse
 import matplotlib.pyplot as plt
 # Unsued but must be kept
 from mpl_toolkits.mplot3d import Axes3D
+import numpy as np
 # ~~> dependencies towards standard python
 from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines, \
         vnv_plot1d_history
@@ -423,6 +424,25 @@ def add_options_spe_ang(subparser):
     return subparser
 
 
+def add_options_poly(subparser):
+    """
+    Defines options for poly action
+
+    @param subparser (ArgumentParser) The subparser
+
+    @returns the update subparser
+    """
+    parser = subparser.add_parser('poly',
+                                  help='Plot history for a list of points')
+
+    parser.add_argument(
+        "shp_file",
+        help="Name of the shape file")
+
+    return subparser
+
+
+
 def plot_var(res, var, record=-1, time=None, add_mesh=False,
              fig_name=''):
     """
@@ -684,3 +704,24 @@ def plot_spe_ang(res, points=None, record=-1, time=None, fig_name=''):
         plt.show()
 
     plt.close(fig)
+
+def plot_poly(polys):
+    """
+    Plotting polygons
+    """
+    # my_poly is a list of list containing the (x,y) coordinate
+    if np.array(polys).ndim == 2:
+        ppolys = [polys]
+    else:
+        ppolys = polys
+    print('Number of shapes: %d' % len(polys))
+
+    # First polyline
+    _, ax = plt.subplots()
+    for poly in ppolys:
+        ppoly = np.array(poly)
+        ax.plot(ppoly[:, 0], ppoly[:, 1], 'o-')
+
+    ax.grid()
+
+    plt.show()

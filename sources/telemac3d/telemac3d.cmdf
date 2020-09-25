@@ -85,6 +85,7 @@ files: bief_def.f
   elapse.f
   read_submit.f
   sortie.f
+  date_mjd2sec.f
   addtracer.f
   addblo.f
   allblo.f
@@ -688,6 +689,7 @@ files: interface_hermes.f
   get_data_time.f
   get_data_value.f
   get_data_var_list.f
+  get_mesh_date.f
   set_header.f
   set_mesh.f
   get_bnd_connectivity.f
@@ -933,6 +935,7 @@ files: declarations_special.F
   extens.f
   check_allocate.f
   print_header.f
+  read_ref_date.f
   sumtwo.f
 
 [telemac2d]

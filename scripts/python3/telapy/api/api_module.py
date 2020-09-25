@@ -18,10 +18,10 @@ from argparse import Namespace
 #
 import numpy as np
 #
-from telapy.tools.polygon import is_in_polygon
 from telapy.tools.decode_range import decode_range
 from execution.telemac_cas import TelemacCas
 from utils.exceptions import TelemacException
+from utils.polygon import is_in_polygon
 
 
 def get_file_format(key, cas):
@@ -352,7 +352,7 @@ class ApiModule():
                 submit = cas.in_files[key].split(';')
                 if key == 'GEOMETRY FILE':
                     continue
-                elif submit[5][0:7] == 'SELAFIN':
+                if submit[5][0:7] == 'SELAFIN':
                     file_fmt = get_file_format(key, cas)
                     self.logger.debug('%d: starting parres for %s',
                                       self.rank, ffile)
@@ -1557,10 +1557,9 @@ class ApiModule():
         @param block_index (int) Get block index in block variable
         @param root (int) If given only root wil have the full array
         """
-        from mpi4py import MPI
-
         if not self.parallel_run:
-            return self.set_array(varname, values)
+            self.set_array(varname, values)
+            return
 
         self._set_parallel_array()
 

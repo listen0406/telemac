@@ -36,6 +36,8 @@ GEOMETRY FILE                   = geo_wind.slf
 RESULTS FILE                    = r2d_wind.slf
 PREVIOUS COMPUTATION FILE       = ini_wind.slf
 ASCII ATMOSPHERIC DATA FILE     = fo1_wind
+ORIGINAL DATE OF TIME = 1900;1;1
+ORIGINAL HOUR OF TIME = 0;0;0
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
