@@ -77,6 +77,7 @@ files: bief_def.f
   segbor.f
   almesh.f
   bief_allvec_in_block.f
+  date_mjd2sec.f
   find_variable.f
   couple_mod.F
   impvec.f
@@ -492,6 +493,7 @@ files: interface_hermes.f
   get_data_time.f
   get_data_value.f
   get_data_var_list.f
+  get_mesh_date.f
   add_data.f
   update_data_mesh.f
   ecri2.f

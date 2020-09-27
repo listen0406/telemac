@@ -4,6 +4,7 @@ Contains the class TelemacFile
 from os import path
 import math
 import re
+import logging
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -11,7 +12,8 @@ from scipy import interpolate
 import matplotlib.tri as mtri
 
 from utils.exceptions import TelemacException
-from telapy.api.hermes import HermesFile
+from utils.polygon import points_in_poly
+from telapy.api.hermes import HermesFile, ndp2elem
 from data_manip.extraction.linspace import \
         linspace_poly, curvilinear_abscissa
 
@@ -93,45 +95,47 @@ class TelemacFile(HermesFile):
         self.edges = None
 
     def __del__(self):
-        del self._title
-        del self._datetime
+        # To handle the case were we crashed in the hermes initialisation
+        if "_title" in self.__dict__:
+            del self._title
+            del self._datetime
 
-        del self._ndim
-        del self._nelem3
-        del self._npoin3
-        del self._ndp3
-        del self._nplan
-        del self._nelem2
-        del self._npoin2
-        del self._ndp2
-        del self._meshx
-        del self._meshy
-        del self._meshz
-        del self._ikle3
-        del self._ikle2
+            del self._ndim
+            del self._nelem3
+            del self._npoin3
+            del self._ndp3
+            del self._nplan
+            del self._nelem2
+            del self._npoin2
+            del self._ndp2
+            del self._meshx
+            del self._meshy
+            del self._meshz
+            del self._ikle3
+            del self._ikle2
 
-        del self._ipob3
-        del self._ipob2
-        del self._nptfr
-        del self._nelebd
-        del self._ikle_bnd
-        del self._nbor
-        del self._bnd_info
+            del self._ipob3
+            del self._ipob2
+            del self._nptfr
+            del self._nelebd
+            del self._ikle_bnd
+            del self._nbor
+            del self._bnd_info
 
-        del self._nptir
-        del self._knolg
+            del self._nptir
+            del self._knolg
 
-        del self._ntimestep
-        del self._nvar
-        del self._varnames
-        del self._varunits
-        del self._values
-        del self._times
+            del self._ntimestep
+            del self._nvar
+            del self._varnames
+            del self._varunits
+            del self._values
+            del self._times
 
-        del self._tri
-        del self.tree
-        del self.neighbours
-        del self.edges
+            del self._tri
+            del self.tree
+            del self.neighbours
+            del self.edges
 
     @property
     def title(self):
@@ -539,7 +543,7 @@ class TelemacFile(HermesFile):
         """
         if "COTE Z" in self.varnames:
             return "COTE Z"
-        elif "ELEVATION Z" in self.varnames:
+        if "ELEVATION Z" in self.varnames:
             return "ELEVATION Z"
 
         return None
@@ -561,7 +565,6 @@ class TelemacFile(HermesFile):
         """
         dist = 10000000
         record = -1
-        # TODO: optimise a bit
         for i, itime in enumerate(self.times):
             if (abs(time-itime)) < dist:
                 dist = abs(time-itime)
@@ -758,6 +761,63 @@ class TelemacFile(HermesFile):
                .format(self.interp_method))
 
         return res
+
+    def interpolate_xyz_on_mesh(self, xyz, kind='nearest', poly=None,
+                                loc='inside', init=None,
+                                px=None, py=None, pe=0.25,\
+                                **kwargs):
+        """
+        Interpolate xyz information on the TelemacFile mesh
+        Additional position argument will be passed to the interpolator Interp2D
+
+        @param
+        """
+        from pretel.interpolator import Interp2D, Interp2DChunk
+        # Mesh coordonate on which to interpolate data
+        if poly is not None:
+            coord_x = self.meshx
+            coord_y = self.meshy
+            points = np.column_stack((coord_x, coord_y))
+            inside = points_in_poly(points, poly)
+            if loc == "inside":
+                inloc = inside
+            elif loc == "outside":
+                inloc = np.logical_not(inside)
+            coord_x = coord_x[inloc]
+            coord_y = coord_y[inloc]
+        else:
+            coord_x = self.meshx
+            coord_y = self.meshy
+
+        # Interpolator
+        if px is not None and py is not None:
+            interp = Interp2DChunk(xyz, kind=kind, \
+                                   px=px, py=py, pe=pe, **kwargs)
+        else:
+            interp = Interp2D(xyz, kind=kind, **kwargs)
+
+        data = interp(coord_x, coord_y)
+
+        # Interpolate data on mesh
+        if poly is not None:
+            if init is None:
+                data_full = np.nan((self.npoin2))
+            elif isinstance(init, (int, float)):
+                data_full = np.ones((self.npoin2), dtype=np.float64)*init
+            elif isinstance(init, (np.ndarray, list)):
+                if len(init) != self.npoin2:
+                    raise TelemacException(
+                        "Init array should be size {} but is {}"
+                        .format(self.npoin2, len(init)))
+                data_full = init.copy()
+            else:
+                raise TelemacException(
+                    "type {} is not handled for init".format(type(init)))
+            data_full[inloc] = data
+        else:
+            data_full = data
+
+        return data_full
 
     #############################################
     #
@@ -1316,28 +1376,313 @@ class TelemacFile(HermesFile):
         spectrum = np.sum(data, axis=1) * 2*np.pi/ntheta
 
         return freqs, spectrum
+    ###
+    # Writing functions
+    ###
+    def add_variable(self, varname, varunit):
+        """
+        Adding new variable to file (If no time step in file will create one
+        with time 0.0) in the class
+
+        @param varname (str) Name of the variable
+        @param varname (str) Unit of the variable
+        @param values (np.array) If given values for that variable that will be
+        set on all time step if not given variable will be set to zero
+        """
+        if self._varnames is None:
+            self._varnames = []
+            self._varunits = []
+            self._nvar = 0
+
+        self._varnames.append(varname)
+        self._varunits.append(varunit)
+        self._nvar += 1
+
+        if self._ntimestep is None:
+            self._ntimestep = 1
+            self._times = np.array([0.0], dtype=np.float64)
+
+        if self._values is None:
+            self._values = np.zeros((self._ntimestep, self._nvar, self._npoin3),
+                                    dtype=np.float64)
+        else:
+            data = np.zeros((self._ntimestep, 1, self._npoin3))
+            self._values = np.append(self._values, data, axis=1)
+
+    def add_time_step(self, time):
+        """
+        Adding a new time step if some variables are set expand values array in
+        the class
+
+        @param time (float)
+        """
+        if self._ntimestep is None:
+            self._ntimestep = 1
+            self._times = np.array([time], dtype=np.float64)
+        else:
+            self._times = np.append(self.times, [time], axis=0)
+            self._ntimestep += 1
+
+        if self._values is not None:
+            data = np.zeros((1, self._nvar, self._npoin3))
+            self._values = np.append(self._values, data, axis=0)
+
+    def add_header(self, title, date=None):
+        """
+        Adding header data in the class
+
+        @param title (str) Title of the file
+        @date date (np.array shape (6)) Date and time
+        """
+        self._title = title
+        self._datetime = date
+
+    def add_mesh(self, x, y, ikle, z=None, nplan=0, orig=(0, 0)):
+        """
+        Adding mesh information in the class
+
+        @param x (list/np.array) X coordinates of the mesh
+        @param y (list/np.array) Y coordinates of the mesh
+        @param z (list/np.array) Z coordinates of the mesh (default)
+        @param ikle (list/np.array (nelem, ndp)) Connectivity of mesh
+        @param nplan (int) Number of plane (default 0)
+        @param orig (in, int) Origin of the mesh (default (0, 0))
+        """
+
+        # Points info
+        self._meshx = np.array(x, dtype=np.float64)
+        self._meshy = np.array(y, dtype=np.float64)
+        if z is not None:
+            self._meshz = z
+        self._npoin3 = self._meshx.shape[0]
+
+        self._x_orig, self._y_orig = orig
+
+        # Connectivity info
+        self._ikle3 = np.array(ikle, dtype=np.int32)
+        self._nelem3, self._ndp3 = self._ikle3.shape
+
+        self._nplan = nplan
+
+        self._ndim = 2 if nplan <= 1 else 3
+
+        self.typ_elem = ndp2elem(self._ndp3, self._ndim)
+
+        # variable initialised to 0 so that the class is valid for a write
+        self._nptfr = 0
+        self._nptir = 0
+        self._ipob3 = np.zeros((self._npoin3))
+        self._knolg = np.zeros((self._npoin3))
+
+    def add_bnd(self, ikle, lihbor=None, liubor=None, livbor=None,
+                hbor=None, ubor=None, vbor=None, chbord=None,
+                litbor=None, tbor=None, atbor=None, btbor=None,
+                color=None):
+        """
+        Adding boundary information in the class
+
+        @param ikle (list/np.array) boudnary connectivity
+        """
+
+        self._ikle_bnd = np.array(ikle)
+
+        if self._ikle_bnd.ndim == 1:
+            ndp = 1
+            self._nptfr = self._ikle_bnd.shape[0]
+            self._nelebd = self._nptfr
+            self._nbor = self._ikle_bnd.copy()
+        else:
+            self._nelebd, ndp = self._ikle_bnd.shape
+            self._nptfr = self._nelebd -1
+            self._nbor = self._ikle_bnd[:, 0]
+
+        self.typ_bnd_elem = ndp2elem(ndp, self._ndim)
+
+        self._ipob3[:] = 0
+        self._ipob3[self._nbor] = self._nbor
+
+        if lihbor is None:
+            lihbor = np.ones((self._nelebd)) * 2
+        if liubor is None:
+            liubor = np.ones((self._nelebd)) * 2
+        if livbor is None:
+            livbor = np.ones((self._nelebd)) * 2
+        if hbor is None:
+            hbor = np.zeros((self._nelebd), dtype=np.float64)
+        if ubor is None:
+            ubor = np.zeros((self._nelebd), dtype=np.float64)
+        if vbor is None:
+            vbor = np.zeros((self._nelebd), dtype=np.float64)
+        if chbord is None:
+            chbord = np.zeros((self._nelebd), dtype=np.float64)
+        if litbor is None:
+            litbor = np.ones((self._nelebd)) * 2
+        if tbor is None:
+            tbor = np.zeros((self._nelebd), dtype=np.float64)
+        if atbor is None:
+            atbor = np.zeros((self._nelebd), dtype=np.float64)
+        if btbor is None:
+            btbor = np.zeros((self._nelebd), dtype=np.float64)
+        if color is None:
+            color = np.array([i+1 for i in range(self._nelebd)])
+
+        self._bnd_info = lihbor, liubor, livbor, hbor, ubor, vbor, chbord, \
+            litbor, tbor, atbor, btbor, color
+
+
+    def add_data_value(self, varname, record, values):
+        """
+        Adding values for a given variable and record in the class
+        """
+        var_idx = self.varnames.index(varname)
+
+
+        # Define data to write from values type
+        if isinstance(values, (int, float)):
+            data = np.ones((self._npoin3), dtype=np.float64) * values
+        elif isinstance(values, (np.ndarray, list)):
+            if len(values) != self._npoin3:
+                raise TelemacException(
+                    "Values is of list/numpy type it is {} long is should be {}"
+                    .format(len(values), self._npoin3))
+            data = np.array(values)
+        elif callable(values):
+            # Check the function as two arguments
+            import inspect
+            if len(inspect.getargspec(values)[0]) != 2:
+                raise TelemacException(
+                    "values function must take two arguments")
+            data = values(self._meshx, self._meshy)
+        else:
+            raise TelemacException("type {} is not handled for values"
+                                   .format(type(values)))
+
+        self._values[record, var_idx, :] = data
+
+
+    def set_data_on_polygon(self, varname, record, values,
+                            poly, loc='inside'):
+        """
+        Set data value on triangular mesh within/without a polygon
+
+        @param varname (str) Name of the variable to write
+        @param record (int) record for which to write (if < 0 uses ntimespte+record)
+        @param values (float/list/numpy/function) Values to set it can be:
+                       - a constant
+                       - a array of npoin3 size
+                       - a function of x and y that will be applied to the coordiantes of the points
+        """
+        points = np.column_stack((self.tri.x, self.tri.y))
+
+        # Identify points in polygon
+        inside = points_in_poly(points, poly)
+
+        if loc == "inside":
+            inloc = inside
+        elif loc == "outside":
+            inloc = np.logical_not(inside)
+
+        coord_x = self.meshx[inloc]
+        coord_y = self.meshy[inloc]
+
+        data_full = self.get_data_value(varname, record)
+        # check that values is of proper size
+        if isinstance(values, (int, float)):
+            data = np.ones((coord_x.shape[0]), dtype=np.float64) * values
+        elif callable(values):
+            # Check the function as two arguments
+            import inspect
+            if len(inspect.getargspec(values)[0]) != 2:
+                raise TelemacException(
+                    "values function must take two arguments")
+            data = values(coord_x, coord_y)
+        else:
+            raise TelemacException("type {} is not handled for values"
+                                   .format(type(values)))
+
+        data_full[inloc] = data
+
+        self.set_data_value(varname, record, data_full)
+
+    def set_data_value(self, varname, record, values):
+        """
+        Set values for a given variable and record
+
+        @param varname (str) Name of the variable to write
+        @param record (int) record for which to write (if < 0 uses
+        ntimestee+record)
+        @param values (float/list/numpy/function) Values to set it can be:
+                       - a constant
+                       - a array of npoin3 size
+                       - a function of x and y that will be applied to the
+                         coordiantes of the points
+        """
+
+        # Check that variable is in file
+        if varname not in self.varnames:
+            raise TelemacException(
+                "{} is not the file variables:\n{}"
+                .format(varname, self.varnames))
+        var_idx = self.varnames.index(varname)
+
+        # Check that record is in file
+        if record < 0:
+            record = self.ntimestep + record
+        if record < 0 or record >= self.ntimestep:
+            raise TelemacException(
+                "Record {} is not within [0, {}]"
+                .format(record, self.ntimestep))
+
+        # Define data to write from values type
+        if isinstance(values, (int, float)):
+            data = np.ones((self.npoin3), dtype=np.float64) * values
+        elif isinstance(values, (np.ndarray, list)):
+            if len(values) != self.npoin3:
+                raise TelemacException(
+                    "Values is of list/numpy type it is {} long is should be {}"
+                    .format(len(values), self.npoin3))
+            data = np.array(values)
+        elif callable(values):
+            # Check the function as two arguments
+            import inspect
+            if len(inspect.getargspec(values)[0]) != 2:
+                raise TelemacException(
+                    "values function must take two arguments")
+            data = values(self.meshx, self.meshy)
+        else:
+            raise TelemacException("type {} is not handled for values"
+                                   .format(type(values)))
+
+        self.add_data(varname, self.varunits[var_idx], record,
+                      self.times[record], var_idx == 0, data)
 
     ###
     # Loading/Dumping functions
     ###
 
-    def read(self, src):
+    def read(self, src=None):
         """
         This function will read all the information within a
         telemac file and store it in its variables
 
-        @param src (TelemacFile) Object from which to read data
+        @param src (TelemacFile) Object from which to read data if none given
+        will use self
         """
+        if src is None:
+            src = self
         self.read_mesh(src)
         self.read_data(src)
 
-    def read_mesh(self, src):
+    def read_mesh(self, src=None):
         """
         This function will read all the information within the
         telemac file and store it in its variables
 
-        @param src (TelemacFile) Object from which to read data
+        @param src (TelemacFile) Object from which to read data if none given
+        will use self
         """
+        if src is None:
+            src = self
         self.logger.debug("Reading mesh information from file %s",
                           src.file_name)
 
@@ -1379,17 +1724,22 @@ class TelemacFile(HermesFile):
             self._ikle_bnd = src.ikle_bnd
             self._nbor = src.nbor
 
-    def read_data(self, src):
+    def read_data(self, src=None):
         """
         Read information on fields (variables, records, value for each variable
         and record)
         Warning this function can be very memory consuming if you have lots of
         records and variables
 
-        @param src (TelemacFile) Object from which to read data
+        @param src (TelemacFile) Object from which to read data if none given
+        will use self
         """
+        if src is None:
+            src = self
         self.logger.debug("Reading data information from file %s",
                           src.file_name)
+
+
         self._ntimestep = src.get_data_ntimestep()
         self._nvar = src.get_data_nvar()
         self._varnames, self._varunits = src.get_data_var_list()

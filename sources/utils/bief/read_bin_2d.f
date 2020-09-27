@@ -2,7 +2,7 @@
                       SUBROUTINE READ_BIN_2D
 !                    *************************
 !
-     &( Q ,VARNAME,AT,NFIC,FFORMAT,NPOIN,FOUND)
+     &( Q ,VARNAME,AT,NFIC,FFORMAT,NPOIN,FOUND,OFFSET)
 !
 !***********************************************************************
 ! BIEF   V7P2                                       01/09/2016
@@ -31,6 +31,7 @@
       DOUBLE PRECISION, INTENT(INOUT)    :: Q(NPOIN)
       CHARACTER(LEN=8), INTENT(IN)       :: FFORMAT
       LOGICAL         , INTENT(OUT)      :: FOUND
+      DOUBLE PRECISION, INTENT(IN)       :: OFFSET
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -67,7 +68,7 @@
 !     STORE THE VARIABLE VALUES IN Q
 !
       CALL FIND_VARIABLE(FFORMAT,NFIC,VARNAME,Q,NPOIN,IERR,
-     &                 TIME=AT,EPS_TIME=1.D-6)
+     &                 TIME=AT,EPS_TIME=1.D-6,OFFSET=OFFSET)
       IF(IERR.EQ.HERMES_VAR_UNKNOWN_ERR) THEN
         FOUND = .FALSE.
       ELSE

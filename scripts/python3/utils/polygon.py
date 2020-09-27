@@ -17,7 +17,6 @@
 """
    Moduel handling polygon
 """
-from __future__ import print_function
 import math
 
 EPS = 10**-9
@@ -62,12 +61,12 @@ def is_in_polygon(pt_x, pt_y, poly):
             # if the intersection point is a vertex, increases the angle
             # otherwise the point would be counted twice instead of just once
             if(abs(pt_x+dist_a*mu_val-xdep) <= EPS
-                and abs(pt_y+dist_b*mu_val-ydep) <= EPS) or \
+               and abs(pt_y+dist_b*mu_val-ydep) <= EPS) or \
               (abs(pt_x+dist_a*mu_val-xarr) <= EPS
                and abs(pt_y+dist_b*mu_val-yarr) <= EPS):
                 next_angle = True
                 break
-            if mu_val >= -EPS and llambda >= -EPS and llambda <= (1.0+EPS):
+            if mu_val >= -EPS and -EPS <= llambda <= (1.0+EPS):
                 nsect += 1
         if not next_angle:
             break
@@ -89,6 +88,21 @@ def import_poly_from_file(filename, sep=','):
             x_val, y_val = line.split(sep)
             poly.append((float(x_val), float(y_val)))
     return poly
+
+def points_in_poly(points, polyline):
+    """
+    Test if points are in polyline using matplotlib path
+
+    @param points (np.array of shape (n,2)) contains x,y coordonates of points
+    @param polyline (np.array of shape (m,2)) contains x,y coordonates of
+    points in the polyline
+    @ return inside_poly (list of bool of shape (n)) true if point is in
+    polyline
+    """
+    from matplotlib.path import Path
+    poly_path = Path(polyline)
+    inside_poly = poly_path.contains_points(points)
+    return inside_poly
 
 
 if __name__ == "__main__":
