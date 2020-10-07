@@ -54,8 +54,6 @@ class VnvStudy(AbstractVnvStudy):
         # Getting files
         masc_file_bous, _ = self.get_study_res('vnv_1:mascaret.rub', 'mascaret')
         masc_file_nob,  _ = self.get_study_res('vnv_2:mascaret.rub', 'mascaret')
-        #masc_file_bous = MascaretFile(res_vnv_1)
-        #masc_file_nob  = MascaretFile(res_vnv_2)
         #
         varname = 'Cote de l eau'
         reach_id = 1
