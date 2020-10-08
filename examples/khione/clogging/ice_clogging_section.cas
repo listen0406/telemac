@@ -33,7 +33,8 @@ CLOGGING RESULTS FILE = 'ice_clogging_v01.prn'
 /// 8-thermal budget
 /// 8.1-meteorological processes
 /// 8.1.2-air
-AIR TEMPERATURE = -5.0
+/ KEYWORD NOW IN TELEMAC-2D STEERING FILE
+/AIR TEMPERATURE = -5.0
 ////////////////////////////////////////////////////////////////////////
 /// 10-clogging
 CLOGGING ON BARS = True

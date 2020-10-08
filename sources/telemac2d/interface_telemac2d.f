@@ -1307,20 +1307,6 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE INTERPMETEO2(WW,WINDX,WINDY,TAIR,PATM,NEBU,
-     &                          RAINFALL,PVAP,RAY3,
-     &                          AT,NFO)
-      IMPLICIT NONE
-      INTEGER, INTENT(IN)           :: NFO
-      DOUBLE PRECISION, INTENT(IN)  :: AT
-      DOUBLE PRECISION, INTENT(INOUT) :: WW,WINDX,WINDY,TAIR,PATM
-      DOUBLE PRECISION, INTENT(INOUT) :: NEBU,RAINFALL,PVAP,RAY3
-        END SUBROUTINE
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
         SUBROUTINE INTERPOL(RO,R02,R03,JCOUT1,JCOUT2,JCOUT3)
       IMPLICIT NONE
       DOUBLE PRECISION , INTENT(IN)    :: R02,R03,JCOUT1,JCOUT2,JCOUT3

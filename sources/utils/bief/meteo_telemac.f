@@ -1,9 +1,9 @@
-!                       *******************
-                        MODULE METEO_KHIONE
-!                       *******************
+!                       ********************
+                        MODULE METEO_TELEMAC
+!                       ********************
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Module containing all subroutines to deal with atmospheric
@@ -18,11 +18,13 @@
       IMPLICIT NONE
 !
       PRIVATE
-      PUBLIC :: POINT_METEO,SYNC_METEO,DEALL_METEO,
-     &   WINDX,WINDY,WINDZ, MODELZ, ALPHSD,ALPHRD,
-     &   TAIR,TDEW,CLDC,VISBI,PLUIE,PATM,
-     &   CST_WINDX,CST_WINDY,CST_WINDS,CST_WINDD,CST_PATM,
-     &   CST_TAIR,CST_TDEW,CST_CLDC,CST_VISBI,CST_PLUIE
+      PUBLIC :: POINT_METEO,SYNC_METEO,DEALLOC_METEO,
+     &   METEO_OFFSET,METEO_REF_DATE, 
+     &   WINDX,WINDY,WINDZ,WINDS,WINDD,MODELZ, ALPHSD,ALPHRD,
+     &   TAIR,TDEW,CLDC,VISBI,RAINFALL,PATMOS,PVAP,RAY3,HREL,
+     &   CST_WINDX,CST_WINDY,CST_WINDS,CST_WINDD,CST_PATMOS,
+     &   CST_TAIR,CST_TDEW,CST_CLDC,CST_VISBI,CST_RAINFALL,CST_HREL,
+     &   CST_RAY3,CST_PVAP
 !
 !=======================================================================
 !
@@ -96,11 +98,11 @@
       DOUBLE PRECISION       :: CST_VISBI
       LOGICAL                :: INC_VISBI
 !
-!     PLUIE: RAIN
+!     RAINFALL: RAIN
 !     > Measured in meters
-      TYPE(BIEF_OBJ), TARGET :: PLUIE
-      DOUBLE PRECISION       :: CST_PLUIE
-      LOGICAL                :: INC_PLUIE
+      TYPE(BIEF_OBJ), TARGET :: RAINFALL
+      DOUBLE PRECISION       :: CST_RAINFALL
+      LOGICAL                :: INC_RAINFALL
 !
 !     SNOW: SNOW
 !     > Measured in meters
@@ -125,6 +127,7 @@
       TYPE(BIEF_OBJ), TARGET :: WINDX,WINDY
       DOUBLE PRECISION       :: CST_WINDX,CST_WINDY
       LOGICAL                :: INC_WINDX,INC_WINDY
+      TYPE(BIEF_OBJ), TARGET :: WINDS,WINDD
       DOUBLE PRECISION       :: CST_WINDS,CST_WINDD
       LOGICAL                :: INC_WINDS,INC_WINDD
 !
@@ -133,17 +136,31 @@
       DOUBLE PRECISION       :: WINDZ
 !
 !
-      TYPE(BIEF_OBJ), TARGET :: PATM
-      DOUBLE PRECISION       :: CST_PATM
-      LOGICAL                :: INC_PATM
+      TYPE(BIEF_OBJ), TARGET :: PATMOS
+      DOUBLE PRECISION       :: CST_PATMOS
+      LOGICAL                :: INC_PATMOS
+!
+!     PVAP: SATURATED VAPOR PRESSURE
+!     > Measured in hPa
+      TYPE(BIEF_OBJ), TARGET :: PVAP
+      DOUBLE PRECISION       :: CST_PVAP
+      LOGICAL                :: INC_PVAP
+!
+!     RAY3: SOLAR RADIATION
+!     > Measured in W/m^2
+      TYPE(BIEF_OBJ), TARGET :: RAY3
+      DOUBLE PRECISION       :: CST_RAY3
+      LOGICAL                :: INC_RAY3
 !
 !     MODELZ
 !     > Elevation of the model domain relative to mean sea levels
       DOUBLE PRECISION       :: MODELZ
 !
-!
-!     WORKING ARRAYS
-      TYPE(BIEF_OBJ), TARGET :: WTMP1,WTMP2
+!     HREL: RELAVITE HUMIDITY
+!     > Measured in %
+      TYPE(BIEF_OBJ), TARGET :: HREL
+      DOUBLE PRECISION       :: CST_HREL
+      LOGICAL                :: INC_HREL
 !
 !
 !=======================================================================
@@ -198,6 +215,7 @@
      &                    TIMEA, XPOINA,YPOINA
       DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE ::
      &                    VALUEA1,VALUEA2
+      DOUBLE PRECISION DUMMY
 !
 !     MAXIMUM NUMBER OF CHARACTERS PER LIGNE (MAY BE CHANGED)
       INTEGER, PARAMETER :: SIZELIGN = 30000
@@ -219,6 +237,10 @@
 !
 !       4) WORTH SAVING
 !
+      INTEGER, DIMENSION(6) :: METEO_REF_DATE
+      DOUBLE PRECISION METEO_OFFSET,TEL_OFFSET2
+!
+!
 !-----------------------------------------------------------------------
       SAVE
 !
@@ -234,10 +256,11 @@
                     SUBROUTINE POINT_METEO
 !                   **********************
 !
-     &( FILES,ATMFILEA,ATMFILEB, MESH,IELMT )
+     &( FILES,ATMFILEA,ATMFILEB,MESH,IELMT,AVENT,AATMOS,AWATER_QUALITY,
+     &  AICE)
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -245,9 +268,13 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATMFILEA   |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
 !| ATMFILEB   |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
+!| ATMOS      |-->| YES IF ATMOSPHERIC PRESSURE TAKEN INTO ACCOUNT
 !| FILES      |-->| BIEF_FILES STRUCTURES OF ALL FILES
+!| ICE        |-->| YES IF ICE IS TAKEN INTO ACCOUNT
 !| IELMT      |-->| NUMBER OF ELEMENTS
 !| MESH       |-->| MESH STRUCTURE
+!| VENT       |-->| YES IF WIND TAKEN INTO ACCOUNT
+!| WATER_QUALITY |-->| YES IF COUPLED WITH WATER QUALITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -256,10 +283,26 @@
       INTEGER,         INTENT(IN) :: ATMFILEA,ATMFILEB
       INTEGER,         INTENT(IN) :: IELMT
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
+      LOGICAL, INTENT(IN), OPTIONAL :: AVENT,AATMOS,AWATER_QUALITY,AICE
+!
+      LOGICAL VENT,ATMOS,WATER_QUALITY,ICE
 !
       INTEGER I,J
 !
       CHARACTER(LEN=16), ALLOCATABLE  :: CHOIX(:)
+!
+!-----------------------------------------------------------------------
+!
+!     DEFAULT VALUES OF PARAMETERS WHEN THEY ARE NOT GIVEN
+!
+      WATER_QUALITY=.FALSE.
+      IF(PRESENT(AWATER_QUALITY)) WATER_QUALITY=AWATER_QUALITY
+      VENT=.FALSE.
+      IF(PRESENT(AVENT)) VENT=AVENT
+      ATMOS=.FALSE.
+      IF(PRESENT(AATMOS)) ATMOS=AATMOS
+      ICE=.FALSE.
+      IF(PRESENT(AICE)) ICE=AICE
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -287,48 +330,83 @@
 !
 !     WORKING ARRAY
 !
-      CALL BIEF_ALLVEC(1,WTMP1 ,'WTMP1 ',IELMT,1,1,MESH)
-      CALL BIEF_ALLVEC(1,WTMP2 ,'WTMP2 ',IELMT,1,1,MESH)
+      IF(ICE) THEN
+        CALL BIEF_ALLVEC(1,TDEW  ,'TDEW  ',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,VISBI ,'VISBI ',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,SNOW  ,'SNOW  ',IELMT,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,TDEW  ,'TDEW  ',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,VISBI ,'VISBI ',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,SNOW  ,'SNOW  ',    0,1,0,MESH)
+      ENDIF
 !
 !     METEOROLOGY
 !
-      CALL BIEF_ALLVEC(1,TAIR  ,'TAIR  ',IELMT,1,1,MESH)
+      IF(WATER_QUALITY.OR.ICE) THEN
+        CALL BIEF_ALLVEC(1,TAIR  ,'TAIR  ',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,RAINFALL ,'RAINFA',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,RAY3  ,'RAY3  ',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,CLDC  ,'CLDC  ',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,PVAP  ,'PVAP  ',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,HREL  ,'HREL  ',IELMT,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,TAIR  ,'TAIR  ',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,RAINFALL ,'RAINFA',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,RAY3  ,'RAY3  ',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CLDC  ,'CLDC  ',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,PVAP  ,'PVAP  ',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,HREL  ,'HREL  ',    0,1,0,MESH)
+      ENDIF
       CALL OS('X=C     ', X=TAIR, C=CST_TAIR )
       INC_TAIR = .FALSE.
+      CALL OS('X=C     ', X=RAINFALL, C=CST_RAINFALL )
+      INC_RAINFALL = .FALSE.
+      CALL OS('X=C     ', X=RAY3, C=CST_RAY3 )
+      INC_RAY3 = .FALSE.
+      CALL OS('X=C     ', X=CLDC, C=CST_CLDC )
+      INC_CLDC = .FALSE.
+      CALL OS('X=C     ', X=PVAP, C=CST_PVAP )
+      INC_PVAP = .FALSE.
+      CALL OS('X=C     ', X=HREL, C=CST_HREL )
+      INC_HREL = .FALSE.
 !
-      CALL BIEF_ALLVEC(1,TDEW  ,'TDEW  ',IELMT,1,1,MESH)
       CALL OS('X=C     ', X=TDEW, C=CST_TDEW )
       INC_TDEW = .FALSE.
 !
-      CALL BIEF_ALLVEC(1,WINDX ,'WINDX ',IELMT,1,1,MESH)
-      CALL BIEF_ALLVEC(1,WINDY ,'WINDY ',IELMT,1,1,MESH)
+      IF(VENT.OR.WATER_QUALITY.OR.ICE) THEN
+        CALL BIEF_ALLVEC(1,WINDX,'WINDX ',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,WINDY,'WINDY ',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,WINDS,'WINDS ',IELMT,1,1,MESH)
+        CALL BIEF_ALLVEC(1,WINDD,'WINDD ',IELMT,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,WINDX,'WINDX ',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,WINDY,'WINDY ',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,WINDS,'WINDS ',    0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,WINDD,'WINDD ',    0,1,0,MESH)
+      ENDIF
       CALL OS('X=C     ', X=WINDX, C=CST_WINDX )
       CALL OS('X=C     ', X=WINDY, C=CST_WINDY )
       INC_WINDX = .FALSE.
       INC_WINDY = .FALSE.
 !     ONLY WINDS AND WINDD ARE CONVERTED INOT WINDX AND WINDY
+      CALL OS('X=C     ', X=WINDS, C=CST_WINDS )
+      CALL OS('X=C     ', X=WINDD, C=CST_WINDD )
       INC_WINDS = .FALSE.
       INC_WINDD = .FALSE.
 !
-      CALL BIEF_ALLVEC(1,CLDC  ,'CLDC  ',IELMT,1,1,MESH)
-      CALL OS('X=C     ', X=CLDC, C=CST_CLDC )
-      INC_CLDC = .FALSE.
-!
-      CALL BIEF_ALLVEC(1,VISBI ,'VISBI ',IELMT,1,1,MESH)
       CALL OS('X=C     ', X=VISBI, C=CST_VISBI )
       INC_VISBI = .FALSE.
 !
-      CALL BIEF_ALLVEC(1,PLUIE ,'PLUIE ',IELMT,1,1,MESH)
-      CALL OS('X=C     ', X=PLUIE, C=CST_PLUIE )
-      INC_PLUIE = .FALSE.
-!
-      CALL BIEF_ALLVEC(1,SNOW  ,'SNOW  ',IELMT,1,1,MESH)
       CALL OS('X=C     ', X=SNOW, C=CST_SNOW )
       INC_SNOW = .FALSE.
 !
-      CALL BIEF_ALLVEC(1,PATM  ,'PATM  ',IELMT,1,1,MESH)
-      CALL OS('X=C     ', X=PATM, C=CST_PATM )
-      INC_PATM = .FALSE.
+      IF(ATMOS.OR.WATER_QUALITY.OR.ICE) THEN
+        CALL BIEF_ALLVEC(1,PATMOS,'PATMOS',IELMT,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,PATMOS,'PATMOS',    0,1,0,MESH)
+      ENDIF
+      CALL OS('X=C     ', X=PATMOS, C=CST_PATMOS )
+      INC_PATMOS = .FALSE.
 !
 !     1: ASCII FILE
 !     2: BINARY FILE
@@ -359,14 +437,24 @@
           J = FIND_NAME( 'VISBI', CHOIX, METEO_MAXVALUE )
           INC_VISBI = INC_VISBI .OR. ( J.NE.0 )
 !
-          J = FIND_NAME( 'PLUIE', CHOIX, METEO_MAXVALUE )
-          INC_PLUIE = INC_PLUIE .OR. ( J.NE.0 )
+          J = FIND_NAME( 'RAINI', CHOIX, METEO_MAXVALUE )
+     &      + FIND_NAME( 'RAINC', CHOIX, METEO_MAXVALUE )
+          INC_RAINFALL = INC_RAINFALL .OR. ( J.NE.0 )
 !
           J = FIND_NAME( 'SNOW', CHOIX, METEO_MAXVALUE )
           INC_SNOW = INC_SNOW .OR. ( J.NE.0 )
 !
           J = FIND_NAME( 'PATM', CHOIX, METEO_MAXVALUE )
-          INC_PATM = INC_PATM .OR. ( J.NE.0 )
+          INC_PATMOS = INC_PATMOS .OR. ( J.NE.0 )
+!
+          J = FIND_NAME( 'PVAP', CHOIX, METEO_MAXVALUE )
+          INC_PVAP = INC_PVAP .OR. ( J.NE.0 )
+!
+          J = FIND_NAME( 'HREL', CHOIX, METEO_MAXVALUE )
+          INC_HREL = INC_HREL .OR. ( J.NE.0 )
+!
+          J = FIND_NAME( 'RAY3', CHOIX, METEO_MAXVALUE )
+          INC_RAY3 = INC_RAY3 .OR. ( J.NE.0 )
 !
         ENDIF
       ENDDO
@@ -380,12 +468,12 @@
 !
 !=======================================================================
 !
-!                   **********************
-                    SUBROUTINE DEALL_METEO
-!                   **********************
+!                   ************************
+                    SUBROUTINE DEALLOC_METEO
+!                   ************************
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Memory de-allocation of structures, aliases, blocks...
@@ -418,18 +506,20 @@
 !
 !     DE-ALLOCATE METEOROLOGICAL OBJECTS (SEE POINT_METEO)
 !
-      CALL BIEF_DEALLOBJ(WTMP1)
-      CALL BIEF_DEALLOBJ(WTMP2)
-!
       CALL BIEF_DEALLOBJ(TAIR)
       CALL BIEF_DEALLOBJ(TDEW)
       CALL BIEF_DEALLOBJ(WINDX)
       CALL BIEF_DEALLOBJ(WINDY)
+      CALL BIEF_DEALLOBJ(WINDS)
+      CALL BIEF_DEALLOBJ(WINDD)
       CALL BIEF_DEALLOBJ(CLDC)
       CALL BIEF_DEALLOBJ(VISBI)
-      CALL BIEF_DEALLOBJ(PLUIE)
+      CALL BIEF_DEALLOBJ(RAINFALL)
       CALL BIEF_DEALLOBJ(SNOW)
-      CALL BIEF_DEALLOBJ(PATM)
+      CALL BIEF_DEALLOBJ(PVAP)
+      CALL BIEF_DEALLOBJ(RAY3)
+      CALL BIEF_DEALLOBJ(PATMOS)
+      CALL BIEF_DEALLOBJ(HREL)
 !
 !-----------------------------------------------------------------------
 !
@@ -445,7 +535,7 @@
      &( WHEN )
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Synchronise the ASCII and the BINARY file for spatial and
@@ -460,7 +550,7 @@
       DOUBLE PRECISION, INTENT(IN) :: WHEN
 !
       INTEGER          :: IPOIN
-      DOUBLE PRECISION :: DTRS4
+      DOUBLE PRECISION :: DTR
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -473,6 +563,8 @@
       IF( METEO_DEJA(2) ) CALL SYNC_FIC_BINARY( WHEN )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      DTR = ATAN(1.D0) / 45.D0
 !
 !     UPDATE METEOROLOGICAL VARIABLES
 !
@@ -500,10 +592,11 @@
         CALL INTERP_METEO(WHEN,'VISBI',VISBI%R,VISBI%DIM1)
       ENDIF
 !
-!     PLUIE: RAIN
-      CALL OS('X=C     ', X=PLUIE, C=CST_PLUIE )
-      IF( INC_PLUIE ) THEN
-        CALL INTERP_METEO(WHEN,'PLUIE',PLUIE%R,PLUIE%DIM1)
+!     RAINFALL: RAIN
+      CALL OS('X=C     ', X=RAINFALL, C=CST_RAINFALL )
+      IF( INC_RAINFALL ) THEN
+        CALL INTERP_METEO(WHEN,'RAINI',RAINFALL%R,RAINFALL%DIM1)
+        CALL INTERP_METEO(WHEN,'RAINC',RAINFALL%R,RAINFALL%DIM1)
       ENDIF
 !
 !     SNOW: SNOW
@@ -521,27 +614,50 @@
       IF( INC_WINDY ) THEN
         CALL INTERP_METEO(WHEN,'WINDY',WINDY%R,WINDY%DIM1)
       ENDIF
-      CALL OS('X=C     ', X=WTMP1, C=CST_WINDS )
+      CALL OS('X=C     ', X=WINDS, C=CST_WINDS )
       IF( INC_WINDS ) THEN
-        CALL INTERP_METEO(WHEN,'WINDS',WTMP1%R,WTMP1%DIM1)
+        CALL INTERP_METEO(WHEN,'WINDS',WINDS%R,WINDS%DIM1)
       ENDIF
-      CALL OS('X=C     ', X=WTMP2, C=CST_WINDD )
+      CALL OS('X=C     ', X=WINDD, C=CST_WINDD )
       IF( INC_WINDD ) THEN
-        CALL INTERP_METEO(WHEN,'WINDD',WTMP2%R,WTMP2%DIM1)
+        CALL INTERP_METEO(WHEN,'WINDD',WINDD%R,WINDD%DIM1)
       ENDIF
-      IF( ( INC_WINDS.OR.INC_WINDD ).AND.
+      IF( ( INC_WINDS.AND.INC_WINDD ).AND.
      &    .NOT.( INC_WINDX.AND.INC_WINDY ) ) THEN
-        DTRS4 = ATAN(1.D0) / 45.D0
+        CALL INTERP_WINDXY(WHEN,WINDX%R,WINDY%R,WINDD%DIM1)
+        DO IPOIN = 1,WINDS%DIM1
+          WINDS%R(IPOIN) = SQRT(WINDY%R(IPOIN)**2+WINDY%R(IPOIN)**2)
+        ENDDO
+      ELSEIF( ( INC_WINDS.OR.INC_WINDD ).AND.
+     &    .NOT.( INC_WINDX.AND.INC_WINDY ) ) THEN
         DO IPOIN = 1,WINDX%DIM1
-          WINDX%R(IPOIN) = - WTMP1%R(IPOIN)*SIN( WTMP2%R(IPOIN)*DTRS4 )
-          WINDY%R(IPOIN) = - WTMP1%R(IPOIN)*COS( WTMP2%R(IPOIN)*DTRS4 )
+          WINDX%R(IPOIN) = - WINDS%R(IPOIN)*SIN( WINDD%R(IPOIN)*DTR )
+          WINDY%R(IPOIN) = - WINDS%R(IPOIN)*COS( WINDD%R(IPOIN)*DTR )
         ENDDO
       ENDIF
 !
 !     ATMOSPHERIC PRESSURE
-      CALL OS('X=C     ', X=PATM, C=CST_PATM )
-      IF( INC_PATM ) THEN
-        CALL INTERP_METEO(WHEN,'PATM',PATM%R,PATM%DIM1)
+      CALL OS('X=C     ', X=PATMOS, C=CST_PATMOS )
+      IF( INC_PATMOS ) THEN
+        CALL INTERP_METEO(WHEN,'PATM',PATMOS%R,PATMOS%DIM1)
+      ENDIF
+!
+!     PVAP: PVAP
+      CALL OS('X=C     ', X=PVAP, C=CST_PVAP )
+      IF( INC_PVAP ) THEN
+        CALL INTERP_METEO(WHEN,'PVAP',PVAP%R,PVAP%DIM1)
+      ENDIF
+!
+!     HREL: HREL
+      CALL OS('X=C     ', X=HREL, C=CST_HREL )
+      IF( INC_HREL ) THEN
+        CALL INTERP_METEO(WHEN,'HREL',HREL%R,HREL%DIM1)
+      ENDIF
+!
+!     RAY3: RAY3
+      CALL OS('X=C     ', X=RAY3, C=CST_RAY3 )
+      IF( INC_RAY3 ) THEN
+        CALL INTERP_METEO(WHEN,'RAY3',RAY3%R,RAY3%DIM1)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -558,7 +674,7 @@
      &( WHEN,WHAT,VALEURS,NPOIN )
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Spatial and temporal interpolation of variables from either
@@ -579,7 +695,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: VALEURS(NPOIN)
 !
       INTEGER           J,IPOIN
-      DOUBLE PRECISION  A,B,C,D,ALPHA,DELTA
+      DOUBLE PRECISION  ALPHA,DELTA
       DOUBLE PRECISION  X1,Y1,Z1,X2,Y2,Z2,X3,Y3,Z3,NX,NY,NZ,MX,MY
       CHARACTER(LEN=16), ALLOCATABLE  :: CHOIX(:)
 !
@@ -590,17 +706,19 @@
       IF( METEO_DEJA(1) ) THEN
         CHOIX(1:METEO_MAXVALUE) = METEO_CHOIX(1,1:METEO_MAXVALUE)
         J = FIND_NAME( WHAT, CHOIX, METEO_MAXVALUE )
-        IF( J.NE.0 ) THEN
+        IF( J.NE.0 .AND. WHAT.NE.'RAINC') THEN
 !         ______________________________________________________________
 !         TEMPORAL INTERPOLATION
           DELTA = ( TIMEA(ITIMEA2)-TIMEA(ITIMEA1) )
-          ALPHA = ( WHEN-TIMEA(ITIMEA1) )/DELTA
+          ALPHA = ( WHEN+TEL_OFFSET2-TIMEA(ITIMEA1) )/DELTA
 !         ______________________________________________________________
 !         SPATIAL INTERPOLATION - NO INTERPOLATION
           IF( NPOINA.EQ.1 ) THEN
             DO IPOIN = 1,NPOIN
               VALEURS(IPOIN) =
      &          ( 1.D0-ALPHA )*VALUEA1(J,1) + ALPHA*VALUEA2(J,1)
+!             INTERPOLATION LIKE IN OLD INTERPMETEO
+!     &          VALUEA1(J,1) + (VALUEA2(J,1)-VALUEA1(J,1))*ALPHA
             ENDDO
 !         ______________________________________________________________
 !         SPATIAL INTERPOLATION - TWO POINTS
@@ -610,10 +728,6 @@
             Y1 = YPOINA(1)
             X2 = XPOINA(2)
             Y2 = YPOINA(2)
-            A = ( Y2-Y1 )
-            B = ( X1-X2 )
-            C = Y1*( X2-X1 ) - X1*( Y2-Y1 )
-            D = A*A + B*B
 !           BEFORE
             Z1 = VALUEA1(J,1)
             Z2 = VALUEA1(J,2)
@@ -692,6 +806,67 @@
             ENDDO
           ENDIF
 !       ________________________________________________________________
+        ELSEIF( J.NE.0 .AND. WHAT.EQ.'RAINC') THEN
+!         ______________________________________________________________
+!         TEMPORAL INTERPOLATION
+          DELTA = ( TIMEA(ITIMEA2)-TIMEA(ITIMEA1) )
+!         ______________________________________________________________
+!         SPATIAL INTERPOLATION - NO INTERPOLATION
+          IF( NPOINA.EQ.1 ) THEN
+            DO IPOIN = 1,NPOIN
+              VALEURS(IPOIN) = VALUEA2(J,1)/DELTA
+            ENDDO
+!         ______________________________________________________________
+!         SPATIAL INTERPOLATION - TWO POINTS
+          ELSEIF( NPOINA.EQ.2 ) THEN
+!           THE PROJECTION OF THE POINT TO THE LINE WILL GIVE YOU THE Z
+            X1 = XPOINA(1)
+            Y1 = YPOINA(1)
+            X2 = XPOINA(2)
+            Y2 = YPOINA(2)
+!           AFTER
+            Z1 = VALUEA2(J,1)
+            Z2 = VALUEA2(J,2)
+            Z3 = 0.D0
+            IF( ABS(X2-X1).GT.ABS(Y2-Y1) ) THEN
+              Z3 = ( Z2-Z1 )/( X2-X1 )
+              DO IPOIN = 1,NPOIN
+                VALEURS(IPOIN) = ( Z1+Z3*(XPOINA(IPOIN)-X1) ) / DELTA
+              ENDDO
+            ELSEIF( ABS(Y2-Y1).GT.ABS(X2-X1) ) THEN
+              Z3 = ( Z2-Z1 )/( Y2-Y1 )
+              DO IPOIN = 1,NPOIN
+                VALEURS(IPOIN) = ( Z1+Z3*(YPOINA(IPOIN)-Y1) ) / DELTA
+              ENDDO
+            ELSE
+              DO IPOIN = 1,NPOIN
+                VALEURS(IPOIN) = Z1 / DELTA
+              ENDDO
+            ENDIF
+!         ______________________________________________________________
+!         SPATIAL INTERPOLATION - THREE POINTS
+          ELSEIF( NPOINA.EQ.3 ) THEN
+!           THE NORMAL VECTOR AND THE FIRST POINT DEFINE THE PLAN
+            X1 = XPOINA(1)
+            Y1 = YPOINA(1)
+            X2 = XPOINA(2)
+            Y2 = YPOINA(2)
+            X3 = XPOINA(3)
+            Y3 = YPOINA(3)
+!           AFTER
+            Z1 = VALUEA2(J,1)
+            Z2 = VALUEA2(J,2)
+            Z3 = VALUEA2(J,3)
+            NX = ( Y2-Y1 )*( Z3-Z1 ) - ( Z2-Z1 )*( Y3-Y1 )
+            NY = ( Z2-Z1 )*( X3-X1 ) - ( X2-X1 )*( Z3-Z1 )
+            NZ = ( X2-X1 )*( Y3-Y1 ) - ( Y2-Y1 )*( X3-X1 )
+            DO IPOIN = 1,NPOIN
+              MX = ( XPOINA(IPOIN)-X1 )*NX
+              MY = ( YPOINA(IPOIN)-Y1 )*NY
+              VALEURS(IPOIN) = ( Z1-(MX+MY)/NZ ) / DELTA
+            ENDDO
+          ENDIF
+!       ________________________________________________________________
         ENDIF
       ENDIF
 !
@@ -701,16 +876,284 @@
       IF( METEO_DEJA(2) ) THEN
         CHOIX(1:METEO_MAXVALUE) = METEO_CHOIX(2,1:METEO_MAXVALUE)
         J = FIND_NAME( WHAT, CHOIX, METEO_MAXVALUE )
-        IF( J.NE.0 ) THEN
+        IF( J.NE.0 .AND. WHAT.NE.'RAINC') THEN
 !         ______________________________________________________________
 !         TEMPORAL INTERPOLATION
           DELTA = ( TIMEB(ITIMEB2)-TIMEB(ITIMEB1) )
-          ALPHA = ( WHEN-TIMEB(ITIMEB1) )/DELTA
+          ALPHA = ( WHEN+TEL_OFFSET2-TIMEB(ITIMEB1) )/DELTA
 !         ______________________________________________________________
 !         SPATIAL INTERPOLATION - NO INTERPOLATION
           DO IPOIN = 1,NPOIN
             VALEURS(IPOIN) =
      &         ( 1.D0-ALPHA )*VALUEB1(J,IPOIN) + ALPHA*VALUEB2(J,IPOIN)
+          ENDDO
+!
+        ELSEIF( J.NE.0 .AND. WHAT.EQ.'RAINC') THEN
+!         ______________________________________________________________
+!         TEMPORAL INTERPOLATION
+          DELTA = ( TIMEB(ITIMEB2)-TIMEB(ITIMEB1) )
+!         ______________________________________________________________
+!         SPATIAL INTERPOLATION - NO INTERPOLATION
+          DO IPOIN = 1,NPOIN
+            VALEURS(IPOIN) = VALUEB2(J,IPOIN) / DELTA
+          ENDDO
+!
+        ENDIF
+      ENDIF
+      DEALLOCATE(CHOIX)
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE
+!
+!=======================================================================
+!
+!                     ************************
+                      SUBROUTINE INTERP_WINDXY
+!                     ************************
+!
+     &( WHEN,VITX,VITY,NPOIN )
+!
+!***********************************************************************
+! BIEF   V8P2
+!***********************************************************************
+!
+!brief    Spatial and temporal interpolation of X and Y wind components
+!+        from either the ASCII or the BINARY file + magnitude+direction
+!+        of velocity
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN          |-->| NUMBER OF NODES
+!| VITX           |<->| VALUES CONTAINED IN THE VARIABLE X WIND COMPONENT
+!| VITY           |<->| VALUES CONTAINED IN THE VARIABLE Y WIND COMPONENT
+!| WHAT           |-->| VARIABLE TO CONSIDER
+!| WHEN           |-->| CURRENT TIME
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER,             INTENT(IN) :: NPOIN
+      DOUBLE PRECISION,    INTENT(IN) :: WHEN
+      DOUBLE PRECISION, INTENT(INOUT) :: VITX(NPOIN),VITY(NPOIN)
+!
+      INTEGER           J1,J2,IPOIN
+      DOUBLE PRECISION  DTR,TMPX1(3),TMPY1(3),TMPX2(3),TMPY2(3)
+      DOUBLE PRECISION  ALPHA,DELTA
+      DOUBLE PRECISION  X1,Y1,Z1,X2,Y2,Z2,X3,Y3,Z3,NX,NY,NZ,MX,MY
+      CHARACTER(LEN=16), ALLOCATABLE  :: CHOIX(:)
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      DTR = ATAN(1.D0)/45.D0
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     A: ASCII FILE
+      ALLOCATE(CHOIX(METEO_MAXVALUE))
+      IF( METEO_DEJA(1) ) THEN
+        CHOIX(1:METEO_MAXVALUE) = METEO_CHOIX(1,1:METEO_MAXVALUE)
+        J1 = FIND_NAME( 'WINDS', CHOIX, METEO_MAXVALUE )
+        J2 = FIND_NAME( 'WINDD', CHOIX, METEO_MAXVALUE )
+        IF( J1.NE.0 .AND. J2.NE.0) THEN
+!         ______________________________________________________________
+!         TEMPORAL INTERPOLATION
+          DELTA = ( TIMEA(ITIMEA2)-TIMEA(ITIMEA1) )
+          ALPHA = ( WHEN+TEL_OFFSET2-TIMEA(ITIMEA1) )/DELTA
+!         ______________________________________________________________
+!         SPATIAL INTERPOLATION - NO INTERPOLATION
+          IF( NPOINA.EQ.1 ) THEN
+            TMPX1(1) = -VALUEA1(J1,1)*SIN(VALUEA1(J2,1)*DTR)
+            TMPY1(1) = -VALUEA1(J1,1)*COS(VALUEA1(J2,1)*DTR)
+            TMPX2(1) = -VALUEA2(J1,1)*SIN(VALUEA2(J2,1)*DTR)
+            TMPY2(1) = -VALUEA2(J1,1)*COS(VALUEA2(J2,1)*DTR)
+            DO IPOIN = 1,NPOIN
+              VITX(IPOIN) = ( 1.D0-ALPHA )*TMPX1(1) + ALPHA*TMPX2(1)
+              VITY(IPOIN) = ( 1.D0-ALPHA )*TMPY1(1) + ALPHA*TMPY2(1)
+!             INTERPOLATION LIKE IN OLD INTERPMETEO
+!              VITX(IPOIN) = TMPX1(1) + (TMPX2(1)-TMPX1(1)) *ALPHA
+!              VITY(IPOIN) = TMPY1(1) + (TMPY2(1)-TMPY1(1)) *ALPHA
+            ENDDO
+!         ______________________________________________________________
+!         SPATIAL INTERPOLATION - TWO POINTS
+          ELSEIF( NPOINA.EQ.2 ) THEN
+!           THE PROJECTION OF THE POINT TO THE LINE WILL GIVE YOU THE Z
+            X1 = XPOINA(1)
+            Y1 = YPOINA(1)
+            X2 = XPOINA(2)
+            Y2 = YPOINA(2)
+! X WIND VELOCITY COMPONENT
+!           BEFORE
+            Z1 = -VALUEA1(J1,1)*SIN(VALUEA1(J2,1)*DTR)
+            Z2 = -VALUEA1(J1,2)*SIN(VALUEA1(J2,2)*DTR)
+            Z3 = 0.D0
+            IF( ABS(X2-X1).GT.ABS(Y2-Y1) ) THEN
+              Z3 = ( Z2-Z1 )/( X2-X1 )
+              DO IPOIN = 1,NPOIN
+                VITX(IPOIN) =
+     &            ( 1.D0-ALPHA )*( Z1+Z3*(XPOINA(IPOIN)-X1) )
+              ENDDO
+            ELSEIF( ABS(Y2-Y1).GT.ABS(X2-X1) ) THEN
+              Z3 = ( Z2-Z1 )/( Y2-Y1 )
+              DO IPOIN = 1,NPOIN
+                VITX(IPOIN) =
+     &            ( 1.D0-ALPHA )*( Z1+Z3*(YPOINA(IPOIN)-Y1) )
+              ENDDO
+            ELSE
+              DO IPOIN = 1,NPOIN
+                VITX(IPOIN) = ( 1.D0-ALPHA )*( Z1 )
+              ENDDO
+            ENDIF
+!           AFTER
+            Z1 = -VALUEA2(J1,1)*SIN(VALUEA2(J2,1)*DTR)
+            Z2 = -VALUEA2(J1,2)*SIN(VALUEA2(J2,2)*DTR)
+            Z3 = 0.D0
+            IF( ABS(X2-X1).GT.ABS(Y2-Y1) ) THEN
+              Z3 = ( Z2-Z1 )/( X2-X1 )
+              DO IPOIN = 1,NPOIN
+                VITX(IPOIN) = VITX(IPOIN)
+     &                         + ALPHA*( Z1+Z3*(XPOINA(IPOIN)-X1) )
+              ENDDO
+            ELSEIF( ABS(Y2-Y1).GT.ABS(X2-X1) ) THEN
+              Z3 = ( Z2-Z1 )/( Y2-Y1 )
+              DO IPOIN = 1,NPOIN
+                VITX(IPOIN) = VITX(IPOIN)
+     &                         + ALPHA*( Z1+Z3*(YPOINA(IPOIN)-Y1) )
+              ENDDO
+            ELSE
+              DO IPOIN = 1,NPOIN
+                VITX(IPOIN) = VITX(IPOIN) + ALPHA*( Z1 )
+              ENDDO
+            ENDIF
+! Y WIND VELOCITY COMPONENT
+!           BEFORE
+            Z1 = -VALUEA1(J1,1)*COS(VALUEA1(J2,1)*DTR)
+            Z2 = -VALUEA1(J1,2)*COS(VALUEA1(J2,2)*DTR)
+            Z3 = 0.D0
+            IF( ABS(X2-X1).GT.ABS(Y2-Y1) ) THEN
+              Z3 = ( Z2-Z1 )/( X2-X1 )
+              DO IPOIN = 1,NPOIN
+                VITY(IPOIN) =
+     &            ( 1.D0-ALPHA )*( Z1+Z3*(XPOINA(IPOIN)-X1) )
+              ENDDO
+            ELSEIF( ABS(Y2-Y1).GT.ABS(X2-X1) ) THEN
+              Z3 = ( Z2-Z1 )/( Y2-Y1 )
+              DO IPOIN = 1,NPOIN
+                VITY(IPOIN) =
+     &            ( 1.D0-ALPHA )*( Z1+Z3*(YPOINA(IPOIN)-Y1) )
+              ENDDO
+            ELSE
+              DO IPOIN = 1,NPOIN
+                VITY(IPOIN) = ( 1.D0-ALPHA )*( Z1 )
+              ENDDO
+            ENDIF
+!           AFTER
+            Z1 = -VALUEA2(J1,1)*COS(VALUEA2(J2,1)*DTR)
+            Z2 = -VALUEA2(J1,2)*COS(VALUEA2(J2,2)*DTR)
+            Z3 = 0.D0
+            IF( ABS(X2-X1).GT.ABS(Y2-Y1) ) THEN
+              Z3 = ( Z2-Z1 )/( X2-X1 )
+              DO IPOIN = 1,NPOIN
+                VITY(IPOIN) = VITY(IPOIN)
+     &                         + ALPHA*( Z1+Z3*(XPOINA(IPOIN)-X1) )
+              ENDDO
+            ELSEIF( ABS(Y2-Y1).GT.ABS(X2-X1) ) THEN
+              Z3 = ( Z2-Z1 )/( Y2-Y1 )
+              DO IPOIN = 1,NPOIN
+                VITY(IPOIN) = VITY(IPOIN)
+     &                         + ALPHA*( Z1+Z3*(YPOINA(IPOIN)-Y1) )
+              ENDDO
+            ELSE
+              DO IPOIN = 1,NPOIN
+                VITY(IPOIN) = VITY(IPOIN) + ALPHA*( Z1 )
+              ENDDO
+            ENDIF
+!         ______________________________________________________________
+!         SPATIAL INTERPOLATION - THREE POINTS
+          ELSEIF( NPOINA.EQ.3 ) THEN
+!           THE NORMAL VECTOR AND THE FIRST POINT DEFINE THE PLAN
+            X1 = XPOINA(1)
+            Y1 = YPOINA(1)
+            X2 = XPOINA(2)
+            Y2 = YPOINA(2)
+            X3 = XPOINA(3)
+            Y3 = YPOINA(3)
+! X WIND VELOCITY COMPONENT
+!           BEFORE
+            Z1 = -VALUEA1(J1,1)*SIN(VALUEA1(J2,1)*DTR)
+            Z2 = -VALUEA1(J1,2)*SIN(VALUEA1(J2,2)*DTR)
+            Z3 = -VALUEA1(J1,3)*SIN(VALUEA1(J2,3)*DTR)
+            NX = ( Y2-Y1 )*( Z3-Z1 ) - ( Z2-Z1 )*( Y3-Y1 )
+            NY = ( Z2-Z1 )*( X3-X1 ) - ( X2-X1 )*( Z3-Z1 )
+            NZ = ( X2-X1 )*( Y3-Y1 ) - ( Y2-Y1 )*( X3-X1 )
+            DO IPOIN = 1,NPOIN
+              MX = ( XPOINA(IPOIN)-X1 )*NX
+              MY = ( YPOINA(IPOIN)-Y1 )*NY
+              VITX(IPOIN) = ( 1.D0-ALPHA )*( Z1-(MX+MY)/NZ )
+            ENDDO
+!           AFTER
+            Z1 = -VALUEA2(J1,1)*SIN(VALUEA2(J2,1)*DTR)
+            Z2 = -VALUEA2(J1,2)*SIN(VALUEA2(J2,2)*DTR)
+            Z3 = -VALUEA2(J1,3)*SIN(VALUEA2(J2,3)*DTR)
+            NX = ( Y2-Y1 )*( Z3-Z1 ) - ( Z2-Z1 )*( Y3-Y1 )
+            NY = ( Z2-Z1 )*( X3-X1 ) - ( X2-X1 )*( Z3-Z1 )
+            NZ = ( X2-X1 )*( Y3-Y1 ) - ( Y2-Y1 )*( X3-X1 )
+            DO IPOIN = 1,NPOIN
+              MX = ( XPOINA(IPOIN)-X1 )*NX
+              MY = ( YPOINA(IPOIN)-Y1 )*NY
+              VITX(IPOIN) = VITX(IPOIN) + ALPHA*( Z1-(MX+MY)/NZ )
+            ENDDO
+! Y WIND VELOCITY COMPONENT
+!           BEFORE
+            Z1 = -VALUEA1(J1,1)*COS(VALUEA1(J2,1)*DTR)
+            Z2 = -VALUEA1(J1,2)*COS(VALUEA1(J2,2)*DTR)
+            Z3 = -VALUEA1(J1,3)*COS(VALUEA1(J2,3)*DTR)
+            NX = ( Y2-Y1 )*( Z3-Z1 ) - ( Z2-Z1 )*( Y3-Y1 )
+            NY = ( Z2-Z1 )*( X3-X1 ) - ( X2-X1 )*( Z3-Z1 )
+            NZ = ( X2-X1 )*( Y3-Y1 ) - ( Y2-Y1 )*( X3-X1 )
+            DO IPOIN = 1,NPOIN
+              MX = ( XPOINA(IPOIN)-X1 )*NX
+              MY = ( YPOINA(IPOIN)-Y1 )*NY
+              VITY(IPOIN) = ( 1.D0-ALPHA )*( Z1-(MX+MY)/NZ )
+            ENDDO
+!           AFTER
+            Z1 = -VALUEA2(J1,1)*COS(VALUEA2(J2,1)*DTR)
+            Z2 = -VALUEA2(J1,2)*COS(VALUEA2(J2,2)*DTR)
+            Z3 = -VALUEA2(J1,3)*COS(VALUEA2(J2,3)*DTR)
+            NX = ( Y2-Y1 )*( Z3-Z1 ) - ( Z2-Z1 )*( Y3-Y1 )
+            NY = ( Z2-Z1 )*( X3-X1 ) - ( X2-X1 )*( Z3-Z1 )
+            NZ = ( X2-X1 )*( Y3-Y1 ) - ( Y2-Y1 )*( X3-X1 )
+            DO IPOIN = 1,NPOIN
+              MX = ( XPOINA(IPOIN)-X1 )*NX
+              MY = ( YPOINA(IPOIN)-Y1 )*NY
+              VITY(IPOIN) = VITY(IPOIN) + ALPHA*( Z1-(MX+MY)/NZ )
+            ENDDO
+          ENDIF
+!       ________________________________________________________________
+        ENDIF
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     B: BINARY FILE
+      IF( METEO_DEJA(2) ) THEN
+        CHOIX(1:METEO_MAXVALUE) = METEO_CHOIX(2,1:METEO_MAXVALUE)
+        J1 = FIND_NAME( 'WINDS', CHOIX, METEO_MAXVALUE )
+        J2 = FIND_NAME( 'WINDD', CHOIX, METEO_MAXVALUE )
+        IF( J1.NE.0 .AND. J2.NE.0) THEN
+!         ______________________________________________________________
+!         TEMPORAL INTERPOLATION
+          DELTA = ( TIMEB(ITIMEB2)-TIMEB(ITIMEB1) )
+          ALPHA = ( WHEN+TEL_OFFSET2-TIMEB(ITIMEB1) )/DELTA
+!         ______________________________________________________________
+!         SPATIAL INTERPOLATION - NO INTERPOLATION
+          DO IPOIN = 1,NPOIN
+            TMPX1(1) = -VALUEB1(J1,IPOIN)*SIN(VALUEB1(J2,IPOIN)*DTR)
+            TMPY1(1) = -VALUEB1(J1,IPOIN)*COS(VALUEB1(J2,IPOIN)*DTR)
+            TMPX2(1) = -VALUEB2(J1,IPOIN)*SIN(VALUEB2(J2,IPOIN)*DTR)
+            TMPY2(1) = -VALUEB2(J1,IPOIN)*COS(VALUEB2(J2,IPOIN)*DTR)
+            VITX(IPOIN) = ( 1.D0-ALPHA )*TMPX1(1) + ALPHA*TMPX2(1)
+            VITY(IPOIN) = ( 1.D0-ALPHA )*TMPY1(1) + ALPHA*TMPY2(1)
           ENDDO
 !
         ENDIF
@@ -731,7 +1174,7 @@
      &( NAME,CHOIX,MAXVALUE )
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Search for NAME in a list of CHOIX (variables found in the
@@ -775,7 +1218,7 @@
      &( FILES,ATMFILEB )
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
@@ -847,6 +1290,7 @@
         CALL GET_DATA_TIME(NFMT,NFIC,I,TIMEB(I),IERR)
         CALL CHECK_CALL
      &    (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_TIME:I')
+        TIMEB(I) = TIMEB(I) + METEO_OFFSET
       ENDDO
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -898,7 +1342,7 @@
      &( FILES,ATMFILEA )
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
@@ -947,6 +1391,16 @@
 !     READ THE FILE ONE TIME IN FULL TO SIZE UP ITS CONTENT
 !     ( TODO: REPLACE GOTO STATEMENTS BY WHILE STATEMENT )
       REWIND(NFIC)
+!
+!  READS THE HEADLINE OF THE DATA FILE
+!
+!       JUMPING TWO LINES OF COMMENTS
+      READ(NFIC,FMT='(A)',ERR=103) LIGNE
+      IF(LIGNE(1:8).EQ.'#REFDATE') THEN
+        CALL READ_REF_DATE(LIGNE, METEO_REF_DATE)
+      ELSE
+        BACKSPACE(NFIC)
+      ENDIF
 !     __________________________________________________________________
 !     SKIP COMMENTS
 !
@@ -954,7 +1408,7 @@
       GOTO 102
 !
  103  CONTINUE
-      WRITE(LU,*) 'ERROR WHLE READING THE ASCII FILE'
+      WRITE(LU,*) 'ERROR WHILE READING THE ASCII FILE'
       WRITE(LU,*) 'USED FOR THE METEO (THERMAL PROCESSES)'
       WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
       WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
@@ -964,6 +1418,12 @@
       STOP
 !
  102  CONTINUE
+!     IF( LIGNE(1:36).EQ.'#SPECIAL ASCII ATMOSPHERIC DATA FILE' ) THEN
+!       WRITE(LU,*) 'SPECIAL ASCII ATMOSPHERIC DATA FILE'
+!       WRITE(LU,*) 'TREATMENT TO IMPLEMENTED BY THE USER'
+!       RETURN
+!     ENDIF
+!
       IF( LIGNE(1:1).EQ.':' ) THEN
 !       DEFINING X-LOCATIONS IF MORE THAN ONE (UP TO THREE)
         IF( INCLUS(LIGNE,':X') )THEN
@@ -996,6 +1456,27 @@
       IF( LIGNE(1:1).EQ.'#' .OR.
      &    LIGNE(1:1).EQ.'!' .OR.
      &    LIGNE(1:1).EQ.':' ) GOTO 101
+!
+      IF(ANY(METEO_REF_DATE.NE.0)) THEN
+        IF(TEL_OFFSET.LE.1.D-16) THEN
+          WRITE(LU,*) 'REFERENCE DATE IN ASCII ATMOSPHERIC DATA FILE'
+          WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN '//
+     &                'STEERING FILE'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        METEO_OFFSET = DATE_MJD2SEC(METEO_REF_DATE(1:3),
+     &                              METEO_REF_DATE(4:6))
+        TEL_OFFSET2 = TEL_OFFSET
+        WRITE(LU,*) 'USING REFERENCE DATE FOR METEO:'
+        WRITE(LU,666) METEO_REF_DATE
+666     FORMAT(5X,1I4,'-',1I0.2,'-',1I0.2,' ',
+     &         1I0.2,':',1I0.2,':',1I0.2)
+      ELSE
+        TEL_OFFSET2 = 0.D0
+        METEO_OFFSET = 0.D0
+      ENDIF
+!
 !     __________________________________________________________________
 !     FINALISING LOCATIONS
 !
@@ -1132,7 +1613,14 @@
      &      LIGNE(1:1).EQ.'!' .OR.
      &      LIGNE(1:1).EQ.':' ) GOTO 113
         READ(LIGNE,*) TIMEA(I),((VALUEA1(J,K),J=1,NVALUEA),K=1,NPOINA)
+        TIMEA(I) = TIMEA(I) + METEO_OFFSET
       ENDDO
+!
+      IF(METEO_OFFSET.LE.1.D-16) THEN
+        TEL_OFFSET2 = 0.D0
+      ELSE
+        TEL_OFFSET2 = TEL_OFFSET
+      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1155,16 +1643,15 @@
       IF( LIGNE(1:1).EQ.'#' .OR.
      &    LIGNE(1:1).EQ.'!' .OR.
      &    LIGNE(1:1).EQ.':' ) GOTO 123
-      READ(LIGNE,*) TIMEA(ITIMEA1),
+      READ(LIGNE,*) DUMMY,   ! TIMEA(ITIMEA1), ALREADY STORED + SHIFTED
      &  ((VALUEA1(J,K),J=1,NVALUEA),K=1,NPOINA)
       ITIMEA2 = 2
  124  READ(NFIC,FMT='(A)') LIGNE
       IF( LIGNE(1:1).EQ.'#' .OR.
      &    LIGNE(1:1).EQ.'!' .OR.
      &    LIGNE(1:1).EQ.':' ) GOTO 124
-      READ(LIGNE,*) TIMEA(ITIMEA2),
+      READ(LIGNE,*) DUMMY,   ! TIMEA(ITIMEA2), ALREADY STORED + SHIFTED
      &  ((VALUEA2(J,K),J=1,NVALUEA),K=1,NPOINA)
-!
 !
 !-----------------------------------------------------------------------
 !
@@ -1180,7 +1667,7 @@
      &( WHEN )
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Synchronise the BINARY file for spatial and temporal
@@ -1210,7 +1697,7 @@
 !     INTERPOLATE IN TIME FOR ONE PARTICULAR VARIABLE
 !     __________________________________________________________________
 !     TOO EARLY
-      IF( WHEN.LT.TIMEB(1) ) THEN
+      IF( WHEN+TEL_OFFSET2.LT.TIMEB(1) ) THEN
         WRITE(LU,*) 'THE TIME REQUESTED IS TOO EARLY COMPARED TO'
         WRITE(LU,*) 'THE PROFIL OF BINARY FILE USED FOR THE METEO'
         WRITE(LU,*) '(THERMAL PROCESSES)'
@@ -1218,7 +1705,7 @@
         STOP
 !     __________________________________________________________________
 !     TOO LATE
-      ELSEIF( WHEN.GT.TIMEB(NTIMEB) ) THEN
+      ELSEIF( WHEN+TEL_OFFSET2.GT.TIMEB(NTIMEB) ) THEN
         WRITE(LU,*) 'THE TIME REQUESTED IS TOO LATE COMPARED TO'
         WRITE(LU,*) 'THE PROFIL OF BINARY FILE USED FOR THE METEO'
         WRITE(LU,*) '(THERMAL PROCESSES)'
@@ -1227,7 +1714,7 @@
       ENDIF
 !     __________________________________________________________________
 !     FIND WHEN
-      IF( WHEN.GT.TIMEB(ITIMEB2) )THEN
+      IF( WHEN+TEL_OFFSET2.GT.TIMEB(ITIMEB2) )THEN
  132    ITIMEB1 = ITIMEB2
         DO I = 1,NVALUEB
           DO J = 1,NPOINB
@@ -1244,7 +1731,7 @@
             VALUEB2(I,J) = VALUEB0(J)
           ENDDO
         ENDDO
-        IF( WHEN.GT.TIMEB(ITIMEB2) ) GOTO 132
+        IF( WHEN+TEL_OFFSET2.GT.TIMEB(ITIMEB2) ) GOTO 132
 !
       ENDIF
 !
@@ -1262,7 +1749,7 @@
      &( WHEN )
 !
 !***********************************************************************
-! KHIONE   V7P3
+! BIEF   V8P2
 !***********************************************************************
 !
 !brief    Synchronise the ASCII file for spatial and temporal
@@ -1288,7 +1775,7 @@
 !     INTERPOLATE IN TIME FOR ONE PARTICULAR VARIABLE
 !     __________________________________________________________________
 !     TOO EARLY
-      IF( WHEN.LT.TIMEA(1) ) THEN
+      IF( WHEN+TEL_OFFSET2.LT.TIMEA(1) ) THEN
         WRITE(LU,*) 'THE TIME REQUESTED IS TOO EARLY COMPARED TO'
         WRITE(LU,*) 'THE PROFIL OF ASCII FILE USED FOR THE METEO'
         WRITE(LU,*) '(THERMAL PROCESSES)'
@@ -1296,7 +1783,7 @@
         STOP
 !     __________________________________________________________________
 !     TOO LATE
-      ELSEIF( WHEN.GT.TIMEA(NTIMEA) ) THEN
+      ELSEIF( WHEN+TEL_OFFSET2.GT.TIMEA(NTIMEA) ) THEN
         WRITE(LU,*) 'THE TIME REQUESTED IS TOO LATE COMPARED TO'
         WRITE(LU,*) 'THE PROFIL OF ASCII FILE USED FOR THE METEO'
         WRITE(LU,*) '(THERMAL PROCESSES)'
@@ -1305,7 +1792,7 @@
       ENDIF
 !     __________________________________________________________________
 !     FIND WHEN
-      IF( WHEN.GT.TIMEA(ITIMEA2) )THEN
+      IF( WHEN+TEL_OFFSET2.GE.TIMEA(ITIMEA2) )THEN
 !
  132    ITIMEA1 = ITIMEA2
         DO J = 1,NVALUEA
@@ -1318,9 +1805,9 @@
         IF( LIGNE(1:1).EQ.'#' .OR.
      &      LIGNE(1:1).EQ.'!' .OR.
      &      LIGNE(1:1).EQ.':' ) GOTO 133
-        READ(LIGNE,*) TIMEA(ITIMEA2),
+        READ(LIGNE,*) DUMMY,   ! TIMEA(ITIMEA2), ALREADY STORED + SHIFTED 
      &      ((VALUEA2(J,K),J=1,NVALUEA),K=1,NPOINA)
-        IF( WHEN.GT.TIMEA(ITIMEA2) ) GOTO 132
+        IF( WHEN+TEL_OFFSET2.GE.TIMEA(ITIMEA2) ) GOTO 132
 !
       ENDIF
 !
@@ -1334,4 +1821,4 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      END MODULE METEO_KHIONE
+      END MODULE METEO_TELEMAC

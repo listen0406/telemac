@@ -83,7 +83,7 @@
      &  LIN_WATAIR,CST_WATAIR,LIN_ICEAIR,CST_ICEAIR,
      &  COEF_PHIB, COEF_PHIE, COEF_PHIH, COEF_PHIP, SGMA,
      &  CP_EAU, ATMOEXCH
-      USE METEO_KHIONE,             ONLY: WINDZ
+      USE METEO_TELEMAC,            ONLY: WINDZ
 !
       IMPLICIT NONE
 !
@@ -457,7 +457,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY: ALSM,ALLM,ETADIR,SIO,ALBE
-      USE METEO_KHIONE,        ONLY: MODELZ,ALPHSD,ALPHRD
+      USE METEO_TELEMAC,       ONLY: MODELZ,ALPHSD,ALPHRD
 !
       IMPLICIT NONE
 !

@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-2D/TELEMAC-3D/WAQTEL/KHIONE: flexible format for ASCII ATMOSPHERIC
+DATA FILE + new module for meteo variables METEO_TELEMAC
+
 TOMAWAC/TELEMAC2D : push into the trunk the coupling between tomawac and
 telemac2d called tel2tom, it allows coupling on different meshes. To use it
 just change the value of coupling with 'tomawac2' in the telemac2d keyword
