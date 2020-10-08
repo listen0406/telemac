@@ -106,12 +106,14 @@ where:
 \begin{itemize}
 \item $e_{air}$ is a calibrating coefficient given by the keyword
   \telkey{COEFFICIENTS FOR CALIBRATING ATMOSPHERIC RADIATION} (default 0.97),
-\item $\sigma$ is the constant of Stefan-Boltzmann (= 5.67.10${}^{-8}$ Wm${}^{-2}$K${}^{-4}$),
+\item $\sigma$ is the constant of Stefan-Boltzmann (= 5.67.10$^{-8}$ Wm$^{-2}$K$^{-4}$),
 \item $T_{air}$ is air temperature given in the \telkey{ASCII ATMOSPHERIC DATA FILE},
 \item $k$ is the coefficient that represents the nature and elevation of clouds,
-it has a mean value of 0.2 (keyword \telkey{COEFFICIENT OF CLOUDING RATE}).
+it has a mean value of 0.2 and can be changed with the keyword
+\telkey{COEFFICIENT OF CLOUDING RATE}.
 To simplify calculations, an average value of $k$ = 0.2 is usually taken in 2D
-(default value).
+(but default value = 0.17 like in 3D since release 8.2,
+old default value was 0.2 until release 8.1).
 However, it varies like indicated in Table \ref{tab:kcloud}.
 \end{itemize}
 
@@ -151,17 +153,21 @@ into tenths,
 \item $k$ (dimensionless) is a parameter characterising the type of
 cloud. In practise, it is difficult to know the type of cloud during the
 period of simulation and a mean value of 0.17 is often used \cite{tva_heat_1972},
-\cite{imerito_dyresm_2007}
-and hard-coded in 3D but other choices are possible
-(see the table \ref{tab:kcloud}) and can be changed in the module
-\telfile{EXCHANGE\_WITH\_ATMOSPHERE}.
+\cite{imerito_dyresm_2007}.
+This is the new default value for the keyword
+\telkey{COEFFICIENT OF CLOUDING RATE} since release 8.2.
+Other choices are possible
+%hard-coded in 3D but other choices are possible
+(see the table \ref{tab:kcloud}).
+%and can be changed in the module
+%\telfile{EXCHANGE\_WITH\_ATMOSPHERE}.
 \end{itemize}
 
 When coupling \waqtel with \telemac{3d}, the \telkey{FORMULA OF ATMOSPHERIC RADIATION}
 can be changed:
 \begin{itemize}
 \item 1: Idso and Jackson (1969),
-\item 2: 2: Swinbank (1963) which is the default formula,
+\item 2: Swinbank (1963) which is the default formula,
 \item 3: Brutsaert (1975),
 \item 4: Yajima Tono Dam (2014).
 \end{itemize}
