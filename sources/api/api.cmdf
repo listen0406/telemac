@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief nestor ad tomawac sisyphe khione gaia waqtel telemac2d gretel partel telemac3d artemis api
+liborder: special damocles parallel hermes bief nestor ad tomawac sisyphe khione gaia waqtel telemac2d gretel partel telemac3d artemis api
 name: api
 
 [ad]
@@ -616,6 +616,7 @@ files: bief_def.f
   derive.f
   derlag.f
   diffcl.f
+  meteo_telemac.f
   anti_dirac.f
   inclu2.f
   cvtrvf_nerd_2.f
@@ -833,7 +834,6 @@ files: declarations_khione.f
   freezeup_khione.f
   section_khione.f
   borice.f
-  meteo_khione.f
   thermal_khione.f
   source_frazil.f
   preres_khione.f
@@ -1202,8 +1202,6 @@ files: friction_def.f
   kepsin.f
   user_maskob.f
   maskob.f
-  interpmeteo.f
-  interpmeteo2.f
   meteo_set_var_names.f
   meteo_from_binary_file.f
   meteo.f

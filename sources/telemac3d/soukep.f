@@ -5,10 +5,10 @@
      &(CV1,CV2,S1K,S1E,U,V,W,DELTAR,RI,
      & DUDX,DUDY,DUDZ,DVDX,DVDY,DVDZ,DWDX,DWDY,DWDZ,DTADZ,
      & AK,EP,C1,C2,CMU,GRAV,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,
-     & VENT,WIND,NPOIN2,KMIN,PRANDTL)
+     & VENT,WINDX,WINDY,NPOIN2,KMIN,PRANDTL)
 !
 !***********************************************************************
-! TELEMAC3D   V6P3                                   21/08/2010
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCE TERMS IN THE DIFFUSION EQUATION OF
@@ -96,7 +96,8 @@
 !| V              |-->| VELOCITY COMPONENT
 !| VENT           |-->| LOGICAL FOR WIND
 !| W              |-->| VELOCITY COMPONENT
-!| WIND           |-->| STRUCTURE FOR WIND
+!| WINDX          |-->| STRUCTURE FOR WIND, X COMPONENT
+!| WINDY          |-->| STRUCTURE FOR WIND, Y COMPONENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -121,7 +122,8 @@
       TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DUDX,DUDY,DUDZ
       TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DVDX,DVDY,DVDZ
       TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DWDX,DWDY,DWDZ,DTADZ
-      TYPE (BIEF_OBJ), INTENT(IN)    :: MASKEL,U,V,W,DELTAR,S,WIND
+      TYPE (BIEF_OBJ), INTENT(IN)     :: MASKEL,U,V,W,DELTAR,S
+      TYPE (BIEF_OBJ), INTENT(IN)     :: WINDX,WINDY
 !
       DOUBLE PRECISION, INTENT(IN)    :: C1,C2,CMU,GRAV,KMIN
       DOUBLE PRECISION, INTENT(IN)    :: PRANDTL
@@ -317,8 +319,8 @@
         DO N2D=1,NPOIN2
           N=NPOIN3-NPOIN2+N2D
 !         RELATIVE WIND LIKE IN BORD3D
-          WINDRELX=WIND%ADR(1)%P%R(N2D)-U%R(N)
-          WINDRELY=WIND%ADR(2)%P%R(N2D)-V%R(N)
+          WINDRELX=WINDX%R(N2D)-U%R(N)
+          WINDRELY=WINDY%R(N2D)-V%R(N)
           VITV=SQRT(WINDRELX**2+WINDRELY**2)
 !         SEE BORD3D, USER MAY HAVE CHANGED THE FORMULATION...
 !         A SOLUTION WOULD BE TO STORE FAIR IN AN ARRAY

@@ -23,14 +23,15 @@
 /  METEOROLOGY PARAMETERS
 /----------------------------------------------------------------------
 /
- AIR TEMPERATURE      = -15.0
  DEWPOINT TEMPERATURE =   0.0
- CLOUD COVER          =   0.0
  VISIBILITY           =   1.E9
 /
- RAIN                 =   0.0
+/ EQUIVALENT KEYWORD OR KEYWORD NOW IN TELEMAC-2D STEERING FILE
+/ AIR TEMPERATURE      = -15.0
+/ CLOUD COVER          =   0.0
+/ RAIN                 =   0.0
+/ WIND XY-COMPONENTS   =   0.;0.
 /
- WIND XY-COMPONENTS   =   0.;0.
  RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
 /
 /----------------------------------------------------------------------

@@ -26,7 +26,7 @@
 / INDICES IN USE SO FAR:
 /
 / INTEGER INDEX USED: 1-4,8-20,22-22,49 OUT OF  19
-/ REAL INDEX USED: 1-1,4-5,8-8,11-14,16-37,39-50,52-52,56-59,62-65,67-67,69-71,73-75,98 OUT OF  59
+/ REAL INDEX USED: 1-1,4-5,8-8,11-14,16-37,39-40,42-42,,44-45,50-50,52-52,56-59,62-65,67-67,69-71,73-75,98 OUT OF  53
 / LOGICAL INDEX USED: 1-6,9-9,16-17 OUT OF   9
 / STRING INDEX USED: 1-8,10-16,25-26,35-37 OUT OF  20
 /
@@ -42,9 +42,6 @@ INDEX = 1
 SUBMIT = 'INUTILE;ICECAS;OBLIG;ASC;LIT;CAS'
 DEFAUT = ''
 DEFAUT1 = ''
-NIVEAU = 0
-DEFAUT = ' '
-DEFAUT1 = ' '
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
 RUBRIQUE1 =
@@ -1654,25 +1651,25 @@ AIDE1 =
 
 /......
 
-NOM = 'TEMPERATURE DE L''AIR'
-NOM1 = 'AIR TEMPERATURE'
-TYPE = REAL
-INDEX = 41
-MNEMO = 'CST\_TAIR'
-TAILLE = 0
-DEFAUT = 20.
-DEFAUT1 = 20.
-RUBRIQUE =
-'THERMIQUE';'METEO';'AIR'
-RUBRIQUE1 =
-'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'AIR'
-NIVEAU = 1
-AIDE =
-'En $^{\circ}$C, temperature de l air lorsque celle-ci n est pas deja
-donnee dans un des fichiers meteo.'
-AIDE1 =
-'In $^{\circ}$C, air temperature used when it is not already provided
-within one of the meteo files.'
+/NOM = 'TEMPERATURE DE L''AIR'
+/NOM1 = 'AIR TEMPERATURE'
+/TYPE = REAL
+/INDEX = 41
+/MNEMO = 'CST\_TAIR'
+/TAILLE = 0
+/DEFAUT = 20.
+/DEFAUT1 = 20.
+/RUBRIQUE =
+/'THERMIQUE';'METEO';'AIR'
+/RUBRIQUE1 =
+/'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'AIR'
+/NIVEAU = 1
+/AIDE =
+/'En $^{\circ}$C, temperature de l air lorsque celle-ci n est pas deja
+/donnee dans un des fichiers meteo.'
+/AIDE1 =
+/'In $^{\circ}$C, air temperature used when it is not already provided
+/within one of the meteo files.'
 
 NOM = 'TEMPERATURE DE ROSEE'
 NOM1 = 'DEWPOINT TEMPERATURE'
@@ -1694,25 +1691,25 @@ AIDE1 =
 'In $^{\circ}$C, dewpoint temperature used when it is not already
 provided within one of the meteo files.'
 
-NOM = 'COUVERTURE NUAGEUSE'
-NOM1 = 'CLOUD COVER'
-TYPE = REAL
-INDEX = 43
-MNEMO = 'CST\_CLDC'
-TAILLE = 0
-DEFAUT = 0.
-DEFAUT1 = 0.
-RUBRIQUE =
-'THERMIQUE';'METEO';'AIR'
-RUBRIQUE1 =
-'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'AIR'
-NIVEAU = 1
-AIDE =
-'En dixieme, couverture nuageuse lorsque celle-ci n est pas deja donnee
-dans un des fichiers meteo.'
-AIDE1 =
-'In tenth, cloud cover used when it is not already provided within one
-of the meteo files.'
+/NOM = 'COUVERTURE NUAGEUSE'
+/NOM1 = 'CLOUD COVER'
+/TYPE = REAL
+/INDEX = 43
+/MNEMO = 'CST\_CLDC'
+/TAILLE = 0
+/DEFAUT = 0.
+/DEFAUT1 = 0.
+/RUBRIQUE =
+/'THERMIQUE';'METEO';'AIR'
+/RUBRIQUE1 =
+/'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'AIR'
+/NIVEAU = 1
+/AIDE =
+/'En dixieme, couverture nuageuse lorsque celle-ci n est pas deja donnee
+/dans un des fichiers meteo.'
+/AIDE1 =
+/'In tenth, cloud cover used when it is not already provided within one
+/of the meteo files.'
 
 NOM = 'VISIBILITE'
 NOM1 = 'VISIBILITY'
@@ -1734,87 +1731,86 @@ AIDE1 =
 'In meters, visibility used when it is not already provided
 within one of the meteo files.'
 
-NOM = 'PLUIE'
-NOM1 = 'RAIN'
-TYPE = REAL
-INDEX = 46
-MNEMO = 'CST\_PLUIE'
-TAILLE = 0
-DEFAUT = 0.
-DEFAUT1 = 0.
-DEFAUT1 = 1.E13
-RUBRIQUE =
-'THERMIQUE';'METEO';'AIR'
-RUBRIQUE1 =
-'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'AIR'
-NIVEAU = 1
-AIDE =
-'En metres, pluie lorsque celle-ci n est pas deja donnee
-dans un des fichiers meteo.'
-AIDE1 =
-'In meters, rain used when it is not already provided
-within one of the meteo files.'
+/NOM = 'PLUIE'
+/NOM1 = 'RAIN'
+/TYPE = REAL
+/INDEX = 46
+/MNEMO = 'CST\_RAINFALL'
+/TAILLE = 0
+/DEFAUT = 0.
+/DEFAUT1 = 0.
+/RUBRIQUE =
+/'THERMIQUE';'METEO';'AIR'
+/RUBRIQUE1 =
+/'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'AIR'
+/NIVEAU = 1
+/AIDE =
+/'En metres, pluie lorsque celle-ci n est pas deja donnee
+/dans un des fichiers meteo.'
+/AIDE1 =
+/'In meters, rain used when it is not already provided
+/within one of the meteo files.'
 
-NOM = 'INTENSITE ET DIRECTION DU VENT'
-NOM1 = 'WIND SPEED AND DIRECTION'
-TYPE = REAL
-INDEX = 47
-MNEMO = 'CST\_WINDS,CST\_WINDD'
-TAILLE = 2
-DEFAUT = 0.;0.
-DEFAUT1 = 0.;0.
-RUBRIQUE =
-'THERMIQUE';'METEO';'VENT'
-RUBRIQUE1 =
-'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'WIND'
-NIVEAU = 1
-AIDE =
-'En m/s et degres venant du nord tournant dans sens de la montre,
-intensite et direction du vent lorsque celle-ci n est pas deja donnee
-dans un des fichiers meteo.'
-AIDE1 =
-'In m/s and degrees from north, clockwise, wind speed and direction used
-when it is not already provided within one of the meteo files.'
+/NOM = 'INTENSITE ET DIRECTION DU VENT'
+/NOM1 = 'WIND SPEED AND DIRECTION'
+/TYPE = REAL
+/INDEX = 47
+/MNEMO = 'CST\_WINDS,CST\_WINDD'
+/TAILLE = 2
+/DEFAUT = 0.;0.
+/DEFAUT1 = 0.;0.
+/RUBRIQUE =
+/'THERMIQUE';'METEO';'VENT'
+/RUBRIQUE1 =
+/'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'WIND'
+/NIVEAU = 1
+/AIDE =
+/'En m/s et degres venant du nord tournant dans sens de la montre,
+/intensite et direction du vent lorsque celle-ci n est pas deja donnee
+/dans un des fichiers meteo.'
+/AIDE1 =
+/'In m/s and degrees from north, clockwise, wind speed and direction used
+/when it is not already provided within one of the meteo files.'
 
-NOM = 'COMPOSANTES X ET Y DU VENT'
-NOM1 = 'WIND XY-COMPONENTS'
-TYPE = REAL
-INDEX = 48
-MNEMO = 'CST\_WINDX,CST\_WINDY'
-TAILLE = 2
-DEFAUT = 0.;0.
-DEFAUT1 = 0.;0.
-RUBRIQUE =
-'THERMIQUE';'METEO';'VENT'
-RUBRIQUE1 =
-'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'WIND'
-NIVEAU = 1
-AIDE =
-'En m/s, composantes $x$ et $y$ du vent lorsque celle-ci n est pas deja
-donnee dans un des fichiers meteo.'
-AIDE1 =
-'In m/s, wind xy-components used when it is not already provided within
-one of the meteo files.'
+/NOM = 'COMPOSANTES X ET Y DU VENT'
+/NOM1 = 'WIND XY-COMPONENTS'
+/TYPE = REAL
+/INDEX = 48
+/MNEMO = 'CST\_WINDX,CST\_WINDY'
+/TAILLE = 2
+/DEFAUT = 0.;0.
+/DEFAUT1 = 0.;0.
+/RUBRIQUE =
+/'THERMIQUE';'METEO';'VENT'
+/RUBRIQUE1 =
+/'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'WIND'
+/NIVEAU = 1
+/AIDE =
+/'En m/s, composantes $x$ et $y$ du vent lorsque celle-ci n est pas deja
+/donnee dans un des fichiers meteo.'
+/AIDE1 =
+/'In m/s, wind xy-components used when it is not already provided within
+/one of the meteo files.'
 
-NOM = 'PRESSION ATMOSPHERIQUE'
-NOM1 = 'ATMOSPHERIC PRESSURE'
-TYPE = REAL
-INDEX = 49
-MNEMO = 'CST\_PATM'
-TAILLE = 0
-DEFAUT = 0.
-DEFAUT1 = 0.
-RUBRIQUE =
-'THERMIQUE';'METEO';'AIR'
-RUBRIQUE1 =
-'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'AIR'
-NIVEAU = 1
-AIDE =
-'En ??, pression atmospherique lorsque celle-ci n est pas deja donnee
-dans un des fichiers meteo.'
-AIDE1 =
-'In ??, atmospheric pressure used when it is not already provided within
-one of the meteo files.'
+/NOM = 'PRESSION ATMOSPHERIQUE'
+/NOM1 = 'ATMOSPHERIC PRESSURE'
+/TYPE = REAL
+/INDEX = 49
+/MNEMO = 'CST\_PATM'
+/TAILLE = 0
+/DEFAUT = 0.
+/DEFAUT1 = 0.
+/RUBRIQUE =
+/'THERMIQUE';'METEO';'AIR'
+/RUBRIQUE1 =
+/'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'AIR'
+/NIVEAU = 1
+/AIDE =
+/'En ??, pression atmospherique lorsque celle-ci n est pas deja donnee
+/dans un des fichiers meteo.'
+/AIDE1 =
+/'In ??, atmospheric pressure used when it is not already provided within
+/one of the meteo files.'
 
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /

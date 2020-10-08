@@ -28,7 +28,8 @@
 /  METEOROLOGY PARAMETERS ( THERMAL BUDGET )
 /----------------------------------------------------
 /
- AIR TEMPERATURE      =  -5.0
+/ KEYWORD NOW IN TELEMAC-2D STEERING FILE
+/ AIR TEMPERATURE      =  -5.0
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PROPERTIES ( THERMAL BUDGET )

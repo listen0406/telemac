@@ -27,7 +27,7 @@
 /  - INTEGER (ENTIER):
 /       1-3,5-11,13-19,21-45,47-64,66-108,110-119 OUT OF 113
 /  - REAL (REEL):
-/       1-22,24-82 OUT OF  81
+/       1-22,24-86 OUT OF  85
 /  - LOGICAL (LOGIQUE):
 /       1-61 OUT OF  61
 /  - CHARACTER (CARACTERE):
@@ -2570,7 +2570,7 @@ INDEX = 7
 TAILLE = 1
 DEFAUT = 0.
 DEFAUT1 = 0.
-MNEMO = 'FUAIR'
+MNEMO = 'CST\_WINDX'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2589,7 +2589,7 @@ INDEX = 8
 TAILLE = 1
 DEFAUT = 0.
 DEFAUT1 = 0.
-MNEMO = 'FVAIR'
+MNEMO = 'CST\_WINDY'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2608,7 +2608,7 @@ INDEX = 72
 TAILLE = 2
 DEFAUT = 0.;0.
 DEFAUT1 = 0.;0.
-MNEMO = 'WIND\_SPD'
+MNEMO = 'CST\_WINDS;CST\_WINDD'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2670,7 +2670,7 @@ INDEX = 73
 TAILLE = 1
 DEFAUT = 100000.
 DEFAUT1 = 100000.
-MNEMO = 'PATMOS\_VALUE'
+MNEMO = 'CST\_PATMOS'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2678,10 +2678,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Donne la valeur de la pression atmospherique lorsqu''elle est
-constante en temps et en espace.'
+constante en temps et en espace. En Pa.'
 AIDE1 =
 'Gives the value of atmospheric pressure when it is constant
-in time and space.'
+in time and space. In Pa.'
 /
 NOM = 'PLUIE OU EVAPORATION'
 NOM1 = 'RAIN OR EVAPORATION'
@@ -2710,7 +2710,7 @@ INDEX = 61
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
-MNEMO = 'RAIN\_MMPD'
+MNEMO = 'CST\_RAINFALL'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2919,6 +2919,86 @@ Retention S for the SCS CN runoff model. Available options are:
 With this option the CN values given in input are automatically
 converted see user manual).
 This keyword is only useful for runoff model 1 (SCS CN model).'
+/
+NOM = 'TEMPERATURE DE L''AIR'
+NOM1 = 'AIR TEMPERATURE'
+TYPE = REAL
+INDEX = 83
+TAILLE = 1
+DEFAUT = 20.
+DEFAUT1 = 20.
+MNEMO = 'CST\_TAIR'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur de la temperature de l air lorsqu elle est
+constante en temps et en espace. En $^{\circ}$C.'
+AIDE1 =
+'Gives the value of air temperature when it is constant
+in time and space. In $^{\circ}$C.'
+/
+NOM = 'NEBULOSITE'
+NOM1 = 'CLOUD COVER'
+TYPE = REAL
+INDEX = 84
+TAILLE = 1
+DEFAUT = 5.
+DEFAUT1 = 5.
+MNEMO = 'CST\_CLDC'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur de la nebulosite lorsqu elle est
+constante en temps et en espace. En Octas ou dizieme.'
+AIDE1 =
+'Gives the value of cloud cover when it is constant
+in time and space. In Octas or tenth.'
+/
+NOM = 'RAYONNEMENT SOLAIRE'
+NOM1 = 'SOLAR RADIATION'
+TYPE = REAL
+INDEX = 85
+TAILLE = 1
+DEFAUT = 160.
+DEFAUT1 = 160.
+MNEMO = 'CST\_RAY3'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur du rayonnement solaire lorsqu il est
+constant en temps et en espace. En W/m$^2$.'
+AIDE1 =
+'Gives the value of solar radiation when it is constant
+in time and space. In W/m$^2$.'
+/
+NOM = 'PRESSION DE VAPEUR SATURANTE'
+NOM1 = 'VAPOROUS PRESSURE'
+TYPE = REAL
+INDEX = 86
+TAILLE = 1
+DEFAUT = 1000.
+DEFAUT1 = 1000.
+MNEMO = 'CST\_PVAP'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur de la pression de vapeur saturante lorsqu elle est
+constante en temps et en espace. En Pa.'
+AIDE1 =
+'Gives the value of vaporous pressure when it is constant
+in time and space. In Pa.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.3-WAVE

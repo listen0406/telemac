@@ -92,14 +92,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_WAQTEL,ONLY: PVAP,RAY3,NWIND,NEBU,TAIR,
-     &                              TAIR_VALUE,HREL,RAINFALL,ATMOSEXCH,
-     &                              RAYAED2
-      USE DECLARATIONS_TELEMAC2D, ONLY : AT1_METEO,AT2_METEO,
-     &                                   FUAIR1_METEO,FUAIR2_METEO,
-     &                                   FVAIR1_METEO,FVAIR2_METEO,
-     &                                   METEO_REF_DATE, TEL_OFFSET,
-     &                                   METEO_OFFSET
+      USE DECLARATIONS_WAQTEL,ONLY: TAIR_VALUE,ATMOSEXCH,RAYAED2
+      USE METEO_TELEMAC, ONLY: TAIR,SYNC_METEO,RAY3,RAINFALL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -123,13 +117,7 @@
 !
       LOGICAL WATER_QUALITY
       INTEGER UL,OPTWIND
-      DOUBLE PRECISION COEF
-      DOUBLE PRECISION UAIR,VAIR,WIND_SPD(2)
-!     EXCHANGE WITH ATMOSPHERE
-      CHARACTER(LEN=72) LIGNE
-      DOUBLE PRECISION TEL_OFFSET2
-      DOUBLE PRECISION PATM,WW,TA
-      INTEGER I, SKIP
+      DOUBLE PRECISION WIND_SPD(2)
 !
 !-----------------------------------------------------------------------
 !
@@ -163,95 +151,29 @@
           CALL OV('X=C     ', X=TAIR%R, C=TAIR_VALUE, DIM1=NPOIN)
         ENDIF
 !
-!       WIND :
+!       WIND AND/OR OTHER METEO VARIABLES
 !
         IF(VENT.OR.WATER_QUALITY) THEN
-          IF(OPTWIND.EQ.1)THEN
-!           IN THIS CASE THE WIND IS CONSTANT, VALUE GIVEN IN STEERING FILE.
+          IF(OPTWIND.EQ.1.AND.FILES(ATMFILEA)%NAME(1:1).EQ.' ') THEN
+!           IN THIS CASE THE WIND IS CONSTANT, VALUE GIVEN IN STEERING FILE
             CALL OV( 'X=C     ' , X=WINDX, C=FUAIR, DIM1=NPOIN)
             CALL OV( 'X=C     ' , X=WINDY, C=FVAIR, DIM1=NPOIN)
-!
           ELSEIF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
-!
-!         WATER QUALITY
-!
+!           WATER QUALITY
             IF(WATER_QUALITY) THEN
-!           TIME VARYING WATER QUALITY OTHER THAN THERMIC IN 3D
+!             TIME VARYING WATER QUALITY OTHER THAN THERMIC IN 3D
               IF(ATMOSEXCH.EQ.0) THEN
-                CALL INTERPMETEO2(NWIND,UAIR,VAIR,TA,PATM,NEBU,RAINFALL,
-     &                            PVAP,RAY3,AT+TEL_OFFSET,UL)
-!
-                CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
-                CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
-!
-!           TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
+                CALL SYNC_METEO(AT)
+!             TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
               ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
-                CALL INTERPMETEO(WW,UAIR,VAIR,TA,PATM,
-     &                           HREL,NEBU,RAINFALL,RAY3,
-     &                           AT+TEL_OFFSET,UL)
-                CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
-                CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
-                CALL OS('X=C     ', X=RAYAED2, C=RAY3)
+                CALL SYNC_METEO(AT)
+                CALL OS('X=C     ', X=RAYAED2, C=RAY3%R(1))
               ENDIF
-!
             ELSEIF(OPTWIND.EQ.2) THEN
-!             JUMPING TWO LINES OF NON COMMENTS ()
-              SKIP=0
-              DO
-                READ(UL,'(A)') LIGNE
-                IF(LIGNE(1:8).EQ.'#REFDATE') THEN
-                  write(lu,*) ligne
-                  CALL READ_REF_DATE(LIGNE, METEO_REF_DATE)
-                ELSE
-                  IF(LIGNE(1:1).NE."#") THEN
-                    SKIP = SKIP + 1
-                  ENDIF
-                ENDIF
-                IF (SKIP.EQ.2) EXIT
-              ENDDO
-
-
-              IF (ANY(METEO_REF_DATE.NE.0)) THEN
-                IF (TEL_OFFSET.LE.1E-16) THEN
-                  WRITE(LU,*) 'REFERENCE DATE IN LIQ BND FILE'
-                  WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN '//
-     &                        'STEERING FILE'
-                  CALL PLANTE(1)
-                  STOP
-                ENDIF
-                METEO_OFFSET = DATE_MJD2SEC(METEO_REF_DATE(1:3),
-     &                                METEO_REF_DATE(4:6))
-                TEL_OFFSET2 = TEL_OFFSET
-                WRITE(LU,*) 'USING REFERENCE DATE FOR METEO:'
-                WRITE(LU,666) METEO_REF_DATE
-666             FORMAT(5X,1I4,'-',1I0.2,'-',1I0.2,' ',
-     &                 1I0.2,':',1I0.2,':',1I0.2)
-              ELSE
-                TEL_OFFSET2 = 0.D0
-                METEO_OFFSET = 0.D0
-              ENDIF
-!             READING THE FIRST TWO LINES OF DATA
-              READ(UL,*) AT1_METEO,FUAIR1_METEO,FVAIR1_METEO
-              AT1_METEO = AT1_METEO + METEO_OFFSET
-              IF(AT+TEL_OFFSET.LT.AT1_METEO) THEN
-                WRITE(LU,*) ' '
-                WRITE(LU,*) 'METEO'
-                WRITE(LU,*) 'LATE BEGINNING OF THE WIND FILE'
-                CALL PLANTE(1)
-                STOP
-              ENDIF
-!             FIRST TIME, THE VARIABLES 2 TO BE INITIALISED
-              AT2_METEO = AT1_METEO
-              FUAIR2_METEO = FUAIR1_METEO
-              FVAIR2_METEO = FVAIR1_METEO
+              CALL SYNC_METEO(AT)
             ENDIF
           ENDIF
         ENDIF
-      ENDIF
-      IF (METEO_OFFSET.LE.1E-16) THEN
-        TEL_OFFSET2 = 0.D0
-      ELSE
-        TEL_OFFSET2 = TEL_OFFSET
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -259,89 +181,26 @@
 !     FOR THE REMAINING TIME STEPS
 !
       IF(VENT.OR.WATER_QUALITY) THEN
-!
 !       WATER QUALITY
-!
-        IF(FILES(ATMFILEA)%NAME(1:1).NE.' ')THEN
-
+        IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
           IF(WATER_QUALITY) THEN
-!         TIME VARYING WATER QUALITY
-            IF(ATMOSEXCH.EQ.0)THEN
-              CALL INTERPMETEO2(NWIND,UAIR,VAIR,TA,PATM,NEBU,RAINFALL,
-     &                          PVAP,RAY3,AT,UL)
-!
-              CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
-              CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
-              CALL OV('X=C     ', X=PATMOS, C=PATM, DIM1=NPOIN)
-              CALL OV('X=C     ', X=TAIR%R, C=TA, DIM1=NPOIN)
-              IF(PRESENT(PLUIE))THEN
-                CALL OS('X=C     ',X=PLUIE, C=RAINFALL) ! MM/S
+!           TIME VARYING WATER QUALITY
+            IF(ATMOSEXCH.EQ.0) THEN
+              CALL SYNC_METEO(AT)
+              IF(PRESENT(PLUIE)) THEN
+                CALL OS('X=Y     ',X=PLUIE, Y=RAINFALL) ! MM/S
               ENDIF
-!
-!         TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
+!           TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
             ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
-              CALL INTERPMETEO(WW,UAIR,VAIR,TA,PATM,
-     &                HREL,NEBU,RAINFALL,RAY3,AT,UL)
-              CALL OV('X=C     ',X=WINDX, C=UAIR, DIM1=NPOIN)
-              CALL OV('X=C     ',X=WINDY, C=VAIR, DIM1=NPOIN)
-              CALL OV('X=C     ',X=PATMOS, C=PATM, DIM1=NPOIN)
-              CALL OV('X=C     ',X=TAIR%R, C=TA, DIM1=NPOIN)
-              CALL OS('X=C     ', X=RAYAED2, C=RAY3)
+              CALL SYNC_METEO(AT)
+              CALL OS('X=C     ', X=RAYAED2, C=RAY3%R(1))
             ENDIF
-!
-          ELSEIF (VENT) THEN
-!
+          ELSEIF(VENT) THEN
 !           WIND VARYING IN TIME CONSTANT IN SPACE
-            IF(OPTWIND.EQ.2)THEN
-10            CONTINUE
-              IF(AT+TEL_OFFSET2.GE.AT1_METEO.AND.
-     &           AT+TEL_OFFSET2.LT.AT2_METEO) THEN
-                IF(AT2_METEO-AT1_METEO.GT.1.D-6) THEN
-                  COEF=(AT+TEL_OFFSET2-AT1_METEO)/(AT2_METEO-AT1_METEO)
-                ELSE
-                  COEF=0.D0
-                ENDIF
-                UAIR=FUAIR1_METEO+COEF*(FUAIR2_METEO-FUAIR1_METEO)
-                VAIR=FVAIR1_METEO+COEF*(FVAIR2_METEO-FVAIR1_METEO)
-                IF(LISTIN) THEN
-                  WRITE(LU,*) 'WIND AT T=',AT+TEL_OFFSET2,' UAIR=',
-     &                                     UAIR,' VAIR=',VAIR
-                ENDIF
-              ELSE
-                AT1_METEO=AT2_METEO
-                FUAIR1_METEO=FUAIR2_METEO
-                FVAIR1_METEO=FVAIR2_METEO
-                READ(UL,*,ERR=100,END=200) AT2_METEO,FUAIR2_METEO,
-     &                                     FVAIR2_METEO
-                AT2_METEO = AT2_METEO + METEO_OFFSET
-                GO TO 10
-!
-!-----------------------------------------------------------------------
-!
-100             CONTINUE
-                WRITE(LU,*) ' '
-                WRITE(LU,*) 'METEO'
-                WRITE(LU,*) 'ERROR IN THE WIND FILE'
-                WRITE(LU,*) 'THE EXPECTED FORMAT IS 1-TIME 2-WIND X ' //
-     &                      '3-WIND Y'
-                CALL PLANTE(1)
-                STOP
-200             CONTINUE
-                WRITE(LU,*) ' '
-                WRITE(LU,*) 'METEO'
-                WRITE(LU,*) 'WIND FILE TOO SHORT'
-                CALL PLANTE(1)
-                STOP
-              ENDIF
-              CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
-              CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
-!
-              FUAIR = UAIR
-              FVAIR = VAIR
-!
-!             WIND VARYING IN TIME AND SPACE
-!
-            ELSEIF(OPTWIND.EQ.3)THEN
+            IF(OPTWIND.EQ.2) THEN
+              CALL SYNC_METEO(AT)
+!           WIND VARYING IN TIME AND SPACE
+            ELSEIF(OPTWIND.EQ.3) THEN
               WRITE(LU,*) 'THIS OPTION IS NOT IMPLEMENTED YET'
               WRITE(LU,*) 'SEE VALIDATION CASE WIND_TXY '
               WRITE(LU,*) 'LOCATED AT THE FOLDER EXAMPLES/TELEMAC2D'
@@ -351,11 +210,11 @@
           ENDIF
         ENDIF
 !
-!       WIND AND/OR WATER QUALITY VARIABLES
+!       WIND AND/OR OTHER METEO VARIABLES
 !       VARYING IN SPACE AND TIME, FROM A BINARY FILE
 !
         IF(FILES(ATMFILEB)%NAME(1:1).NE.' ') THEN
-          IF(FILES(ATMFILEA)%NAME(1:1).NE.' ')THEN
+          IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
             WRITE(LU,*) 'METEO: THE DATA FROM THE ASCII METEO'
             WRITE(LU,*) 'FILE WILL BE OVERWRITTEN BY THE'
             WRITE(LU,*) 'CORRESPONDING BINARY FILE DATA'

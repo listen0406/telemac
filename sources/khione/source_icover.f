@@ -40,7 +40,7 @@
      &                               FICE_MAX,VZ,IFROT,IFICE,ICESTR,
      &                               THIE,THIFEMS,THIFEMF,HUN,RO0
 !
-      USE METEO_KHIONE,        ONLY: SYNC_METEO,WINDX,WINDY
+      USE METEO_TELEMAC,       ONLY: SYNC_METEO,WINDX,WINDY
 !
       IMPLICIT NONE
 !
