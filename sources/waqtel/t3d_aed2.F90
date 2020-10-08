@@ -1042,7 +1042,7 @@
             CASE ( 'material' )    ; COLUMN(AV)%CELL_SHEET => ZONE(COL)
             CASE ( 'bathy' )       ; COLUMN(AV)%CELL_SHEET => BATHY(COL)! DOES IT MEAN THIS VAR IS ALREADY POINTED TO THE CORRECT VARIABLE OF TFFV? JC
             CASE ( 'extc_coef' )
-              COLUMN(AV)%CELL => EXTCOEFF(TOP:BOT)
+              COLUMN(AV)%CELL => EXTCOEFF(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
             CASE ( 'tss' )         ; COLUMN(AV)%CELL => TSS(TOP:BOT)
             CASE ( 'par' )         ; IF (LINK_EXT_PAR) THEN
                                         COLUMN(AV)%CELL => LPAR(TOP:BOT)
@@ -1341,7 +1341,8 @@
 
 !# POPULATE LOCAL LIGHT/EXTC ARRAYS ONE COLUMN AT A TIME
         IF (.NOT. LINK_EXT_PAR) &  !#MH CHECK LINK_EXT_PAR LOGIC
-          CALL LIGHT(COLUMN,BOT-TOP+1,I_0(COL),EXTCOEFF(TOP:BOT),      &
+          CALL LIGHT(COLUMN,BOT-TOP+1,I_0(COL),                        &
+                     EXTCOEFF(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN),    &
                      PAR(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN),         &
                      H_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN))
 
@@ -1456,7 +1457,8 @@
 
 !# NOW THE BGC UPDATES ARE COMPLETE, UPDATE LINKS TO HOST MODEL
         CALL BIODRAG(COLUMN, BOT-TOP+1, BIO_DRAG(COL))
-        CALL BIOEXTINCTION(COLUMN, BOT-TOP+1, EXTCOEFF(TOP:BOT))
+        CALL BIOEXTINCTION(COLUMN, BOT-TOP+1,                          &
+                           EXTCOEFF(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN))
 !CALL BIODENSITY()
 
         CALL CHECK_STATES(COLUMN, TOP, BOT)
@@ -1466,7 +1468,7 @@
           DO I = 1, N_VARS
             FLUXAED2(COL,I,NPLAN-LEV+1)= FLUX(I,LEV)
           ENDDO !N_VARS
-          EXTCAED2(COL,NPLAN-LEV+1) = KW + EXTCOEFF(LEV)
+          EXTCAED2(COL,NPLAN-LEV+1) = KW + EXTCOEFF(LEV+(COL-1)*NPLAN)
         ENDDO !LEV
       ENDDO ! COLS
 !OMP END DO
