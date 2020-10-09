@@ -26,7 +26,7 @@
 /                      COMPUTING ENVIRONMENT
 /-----------------------------------------------------------------------/
 /
-FORTRAN FILE : './user_fortran'
+FORTRAN FILE : './user_fortran2'
 BOUNDARY CONDITIONS FILE           :
 './geo_canal_algae.cli'
 GEOMETRY FILE                      :
@@ -41,19 +41,19 @@ INITIAL TIME SET TO ZERO = YES
 /                     ALGAE OPTIONS
 /----------------------------------------------------------------------/
 MAXIMUM NUMBER OF DROGUES = 1000 
-PRINTOUT PERIOD FOR DROGUES = 40
-ASCII DROGUES FILE = './alg_pos2.dat'
-/BINARY DROGUES FILE = './alg_pos2.pcl'
-/DROGUES FILE FORMAT = BKBINPCL
-DROGUES FILE FORMAT = TECPLOT
+PRINTOUT PERIOD FOR DROGUES = 200
+/ASCII DROGUES FILE = './alg_pos2.dat'
+BINARY DROGUES FILE = './alg_pos2.pcl'
+DROGUES FILE FORMAT = BKBINPCL
 DROGUES INITIAL POSITIONING DATA FILE = 'ini_pos.i2s'
 FORMAT OF THE DROGUES POSITIONING DATA FILE = BKASCI2S
-INITIAL DROGUES SAMPLING DENSITY = 2000.0; 1000.0
+INITIAL DROGUES SAMPLING DENSITY = 2000.0; 2000.0; 1000.0; 0.0
+DURATION BEFORE ALGAE RELEASE = 5.0; 10.0; 15.0; 0.0
 ALGAE TRANSPORT MODEL = YES
-DIAMETER OF ALGAE = 0.006; 0.006
-DENSITY OF ALGAE = 2200.0; 2200.0
-ALGAE TYPE = 1; 1
-NUMBER OF ALGAE CLASSES = 2
+DIAMETER OF ALGAE = 0.006; 0.006; 0.006; 0.006
+DENSITY OF ALGAE = 2200.0; 2200.0; 2200.0; 2200.0
+ALGAE TYPE = 1; 1; 1; 1
+NUMBER OF ALGAE CLASSES = 4
 SECURITY COEFFICIENT FOR SCARACT = 10.0
 /
 /----------------------------------------------------------------------/
@@ -66,8 +66,8 @@ VARIABLES FOR GRAPHIC PRINTOUTS                 :
 'U,V,H,K,E'
 TIME STEP                                       : 0.0025
 NUMBER OF TIME STEPS                            : 12000
-GRAPHIC PRINTOUT PERIOD                         : 40
-LISTING PRINTOUT PERIOD                         : 40
+GRAPHIC PRINTOUT PERIOD                         : 200
+LISTING PRINTOUT PERIOD                         : 200
 /
 /---------------------------------------------------------------------/
 /                     INITIAL CONDITIONS
