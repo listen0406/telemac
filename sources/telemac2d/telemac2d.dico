@@ -7203,12 +7203,16 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fixe la valeur du coefficient de diffusion du traceur.
-Une seule valeur pour tous les traceurs.
-L''influence de ce parametre sur l''evolution du traceur dans
-le temps est importante.'
+L''influence de ce parametre sur l''evolution des traceurs dans
+le temps est importante.
+C est un tableau depuis la version 8.2, avec une valeur par traceur,
+separation par un point virgule.'
 AIDE1 =
 'Sets the value of the tracer diffusivity.
-One single value for every tracer.'
+These values may have a significant effect on the evolution of
+tracers in time.
+Since release 8.2, it has been an array, with one value per tracer,
+separated by semicolons.'
 /
 NOM = 'OPTION POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'OPTION FOR THE DIFFUSION OF TRACERS'

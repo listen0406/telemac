@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-2D: keyword COEFFICIENT FOR DIFFUSION OF TRACERS is now an array not a
+single value (i.e. one value per tracer) like in 3D 
+
 TELEMAC-2D/TELEMAC-3D/SISYPHE/GAIA: new default values for:
 MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50 (old default value = 10)
 MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS = 50 (old default value = 10)
