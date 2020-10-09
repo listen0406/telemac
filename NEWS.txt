@@ -1,7 +1,7 @@
 Trunk
 ===========================
 
-TELEMAC-2D/TELEMAC-3D: new default value for
+TELEMAC-2D/TELEMAC-3D/SISYPHE: new default value for:
 MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50 (old default value = 10)
 
 WAQTEL: keyword COEFFICIENT OF CLOUDING RATE now available for heat exchange
