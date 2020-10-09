@@ -69,8 +69,7 @@
      &                                   TL2_RFF,NVALUE_RFF,
      &                                   LASTWHAT_RFF,LASTAT_RFF,
      &                                   NLIG_RFF,MAXVALUE_RFF,DEJA_RFF,
-     &                                   LIQ_REF_DATE, LIQ_TEL_OFFSET,
-     &                                   TEL_OFFSET
+     &                                   LIQ_REF_DATE, LIQ_TEL_OFFSET
       USE BIEF, ONLY : DATE_MJD2SEC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -126,7 +125,7 @@
 20      CONTINUE
         IF(LIGNE(1:8).EQ.'#REFDATE') THEN
           CALL READ_REF_DATE(LIGNE, LIQ_REF_DATE)
-          IF (TEL_OFFSET.LE.1E-16) THEN
+          IF (TEL_OFFSET.LE.1.D-16) THEN
             WRITE(LU,*) 'REFERENCE DATE IN LIQ BND FILE'
             WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN STEERING FILE'
             CALL PLANTE(1)

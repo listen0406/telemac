@@ -73,6 +73,7 @@ files: bief_def.f
   twosum.f
   ov_comp.f
   os.f
+  meteo_telemac.f
   bief_close_files.f
   inpoly.f
   read_config.f
@@ -717,7 +718,6 @@ files: interface_hermes.f
 [khione]
 path: <root>|sources|khione
 files: declarations_khione.f
-  meteo_khione.f
   border_icover.f
   freezeup_khione.f
   section_khione.f
@@ -1098,8 +1098,6 @@ files: friction_def.f
   kepsin.f
   user_maskob.f
   maskob.f
-  interpmeteo.f
-  interpmeteo2.f
   meteo_set_var_names.f
   meteo_from_binary_file.f
   meteo.f

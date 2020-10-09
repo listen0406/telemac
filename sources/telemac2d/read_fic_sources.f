@@ -74,15 +74,14 @@
      &                                   TL1_RFS,TL2_RFS,NVALUE_RFS,
      &                                   LASTWHAT_RFS,LASTAT_RFS,
      &                                   NLIG_RFS, MAXVALUE_RFS,
-     &                                   SRC_REF_DATE, SRC_TEL_OFFSET,
-     &                                   TEL_OFFSET
+     &                                   SRC_REF_DATE, SRC_TEL_OFFSET
       USE BIEF, ONLY : DATE_MJD2SEC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9)     , INTENT(IN)       :: WHAT
+      CHARACTER(LEN=9), INTENT(IN)       :: WHAT
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: Q
       INTEGER         , INTENT(IN)       :: NFIC
@@ -120,7 +119,7 @@
 1       READ(NFIC,FMT='(A)') LIGNE
         IF(LIGNE(1:8).EQ.'#REFDATE') THEN
           CALL READ_REF_DATE(LIGNE, SRC_REF_DATE)
-          IF (TEL_OFFSET.LE.1E-16) THEN
+          IF (TEL_OFFSET.LE.1.D-16) THEN
             WRITE(LU,*) 'REFERENCE DATE IN SOURCE FILE'
             WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN STEERING FILE'
             CALL PLANTE(1)

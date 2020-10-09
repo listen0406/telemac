@@ -51,7 +51,7 @@ and $\rho_{\rm{water}} = 999.972.(1-7.10^{-6}(T_{\rm{mean}}-4)^2)$.
 
 If the initial values of tracers are constant all over the domain, just insert,
 into the steering file, the keyword \telkey{INITIAL VALUES OF TRACERS} with the
-required value(s) separated with a semicolumn; if more than one.
+required value(s) separated with a semicolon; if more than one.
 The number of supplied values must be equal to the number of declared tracers.
 
 In more complex cases, it is necessary to work directly in the
@@ -146,13 +146,15 @@ whether or not to take into account diffusion phenomena,
 using the logical word \telkey{DIFFUSION OF TRACERS}
 (default value = YES).
 
-Furthermore, the tracers' diffusion coefficient should be specified using
-the real keyword \telkey{COEFFICIENT FOR DIFFUSION OF TRACERS}
-(default value = 10$^{-6}$~m$^2$/s).
-This parameter is the same for all tracers.
+Furthermore, the tracers diffusion coefficient could be specified using
+the keyword \telkey{COEFFICIENT FOR DIFFUSION OF TRACERS} which is an
+array since release 8.2 (one value per tracer separated by a semicolon).
+It used to be a single value for every tracer until release 8.1.
+The default values  are equal to 10$^{-6}$~m$^2$/s for every tracer.
+%This parameter is the same for all tracers.
 This parameter has a very important influence on tracer diffusion in time.
 As for velocity diffusion, a time- or space-variable tracer diffusion
-coefficient should be programmed directly in the \telfile{CORVIS} subroutine.
+coefficient could be programmed directly in the \telfile{CORVIS} subroutine.
 
 As for velocity diffusion (see \ref{sec:mod:turbul}), the user can configure
 the type of solution he requires for the diffusion term.

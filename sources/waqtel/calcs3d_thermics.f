@@ -2,7 +2,7 @@
                       SUBROUTINE CALCS3D_THERMICS
 !                     ***************************
 !
-     & (NPOIN2,NPOIN3,TA,ATABOS,BTABOS,PATMOS,ATMOSEXCH,WIND,RHO)
+     & (NPOIN2,NPOIN3,TA,ATABOS,BTABOS,PATMOS,ATMOSEXCH,WINDX,WINDY,RHO)
 !
 !***********************************************************************
 ! WAQTEL   V8P2
@@ -55,13 +55,15 @@
 !|                |   | IN TRACER EQUATION, EQUAL TO:
 !|                |   | TSCE - ( 1 - TETAT ) TN
 !| VOLU2D         |-->| BASES AREA (NON ASSEMBLED)
+!| WINDX          |-->| X COMPONENT OF WIND VELOCITY
+!| WINDY          |-->| Y COMPONENT OF WIND VELOCITY
 !| YASMI          |<--| IF YES, THERE ARE IMPLICIT SOURCE TERMS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL,ONLY:C_ATMOS,HREL,TAIR,NEBU,CP_EAU,IND_T,
-     &    CFAER,N_C_ATMOS
+      USE DECLARATIONS_WAQTEL,ONLY:C_ATMOS,CP_EAU,IND_T,CFAER,N_C_ATMOS
+      USE METEO_TELEMAC, ONLY: TAIR,CLDC,HREL
       USE EXCHANGE_WITH_ATMOSPHERE
       USE INTERFACE_WAQTEL, EX_CALCS3D_THERMICS => CALCS3D_THERMICS
       IMPLICIT NONE
@@ -70,7 +72,7 @@
 !
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3
       INTEGER, INTENT(IN)           :: ATMOSEXCH
-      TYPE(BIEF_OBJ), INTENT(IN)    :: TA,WIND
+      TYPE(BIEF_OBJ), INTENT(IN)    :: TA,WINDX,WINDY
       TYPE(BIEF_OBJ), INTENT(INOUT) :: ATABOS,BTABOS
       TYPE(BIEF_OBJ), INTENT(IN)    :: PATMOS,RHO
 !
@@ -104,8 +106,7 @@
           RO = RHO%R(NPOIN3-NPOIN2+IPOIN2)
           LAMB=RO*CP_EAU
 !
-          WW = SQRT(WIND%ADR(1)%P%R(IPOIN2)*WIND%ADR(1)%P%R(IPOIN2)
-     &       + WIND%ADR(2)%P%R(IPOIN2)*WIND%ADR(2)%P%R(IPOIN2))
+          WW = SQRT(WINDX%R(IPOIN2)**2 + WINDY%R(IPOIN2)**2)
 !
           IF(N_C_ATMOS.EQ.2.AND.ATMOSEXCH.EQ.2) THEN
             WW2 = WW
@@ -127,14 +128,14 @@
 !
 !     SENSIBLE HEAT FLUXES
 !
-            CALL EVAPO(TREEL,TAIR%R(IPOIN2),WW2,PATMOS%R(IPOIN2),HREL,
-     &                 RO,FLUX_EVAP,FLUX_SENS,DEBEVAP,C_ATMOS,CFAER(1),
-     &                 CFAER(2))
+            CALL EVAPO(TREEL,TAIR%R(IPOIN2),WW2,PATMOS%R(IPOIN2),
+     &                 HREL%R(IPOIN2),RO,FLUX_EVAP,FLUX_SENS,DEBEVAP,
+     &                 C_ATMOS,CFAER(1),CFAER(2))
 !
 !     LONGWAVE HEAT FLUXES
 !
-            CALL SHORTRAD(TREEL,TAIR%R(IPOIN2),NEBU,HREL,RAY_ATM,
-     &                    RAY_EAU)
+            CALL SHORTRAD(TREEL,TAIR%R(IPOIN2),CLDC%R(IPOIN2),
+     &                    HREL%R(IPOIN2),RAY_ATM,RAY_EAU)
 !
 !     BOUNDARY CONDITION FOR TEMPERATURE AT SURFACE
 !

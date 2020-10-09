@@ -2119,8 +2119,8 @@ NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS'
 TYPE = INTEGER
 INDEX = 54
 TAILLE = 0
-DEFAUT = 10
-DEFAUT1 = 10
+DEFAUT = 50
+DEFAUT1 = 50
 MNEMO = 'MAXADV'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'';''
@@ -2129,10 +2129,12 @@ RUBRIQUE1 =
 NIVEAU = 2
 AIDE =
 'Seulement pour le charriage elements finis.
-Parametres de positive\_depths'
+Parametres de positive\_depths.
+Ancienne valeur par defaut = 10 jusqu en version 8.1.'
 AIDE1 =
 'Only for bedload in finite elements.
-Parameter for positive\_depths'
+Parameter for positive\_depths.
+Old default value = 10 until release 8.1.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 14.1-GENERAL

@@ -7,7 +7,7 @@
      & PATMOS_VALUE,AWATER_QUALITY,PLUIE,AOPTWIND,AWIND_SPD)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    COMPUTES ATMOSPHERIC PRESSURE AND WIND VELOCITY FIELDS
@@ -99,12 +99,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_WAQTEL,ONLY: PVAP,RAY3,NWIND,NEBU,TAIR,
-     &                              TAIR_VALUE,HREL,RAINFALL,
-     &                              EVAPORATION,ATMOSEXCH
-      USE DECLARATIONS_TELEMAC2D, ONLY : AT1_METEO,AT2_METEO,
-     &                                   FUAIR1_METEO,FUAIR2_METEO,
-     &                                   FVAIR1_METEO,FVAIR2_METEO,X,Y
+      USE DECLARATIONS_WAQTEL,ONLY: TAIR_VALUE,ATMOSEXCH,RAYAED2
+      USE DECLARATIONS_TELEMAC2D, ONLY : X,Y
+      USE METEO_TELEMAC, ONLY: TAIR,SYNC_METEO,RAY3,RAINFALL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -128,10 +125,7 @@
 !
       LOGICAL WATER_QUALITY
       INTEGER UL,OPTWIND
-      DOUBLE PRECISION COEF
-      DOUBLE PRECISION UAIR,VAIR,WIND_SPD(2)
-!     EXCHANGE WITH ATMOSPHERE
-      DOUBLE PRECISION PATM,WW,TA
+      DOUBLE PRECISION WIND_SPD(2)
 !
       DOUBLE PRECISION, PARAMETER :: EPS = 1.D-3
 !
@@ -139,7 +133,7 @@
 !     IDWM WIND INTERPOLATION CUSTOM VARIABLES
 !     ######################################################################
 !
-      INTEGER I, NUMSTA, NUMPOINTS, A, B, K
+      INTEGER NUMSTA, NUMPOINTS, A, B, K, I
       DOUBLE PRECISION THETA_RAD, TMPDIR, TMPSPD, PI, DTR
 !
 !     COORDINATES OF THE STATIONS UTM
@@ -200,76 +194,71 @@
           CALL OV('X=C     ', X=TAIR%R, C=TAIR_VALUE, DIM1=NPOIN)
         ENDIF
 !
-!       WIND :
+!       WIND AND/OR OTHER METEO VARIABLES
 !
         IF(VENT.OR.WATER_QUALITY) THEN
-          IF(OPTWIND.EQ.1)THEN
-!           IN THIS CASE THE WIND IS CONSTANT, VALUE GIVEN IN STEERING FILE.
+          IF(OPTWIND.EQ.1.AND.FILES(ATMFILEA)%NAME(1:1).EQ.' ') THEN
+!           IN THIS CASE THE WIND IS CONSTANT, VALUE GIVEN IN STEERING FILE
             CALL OV( 'X=C     ' , X=WINDX, C=FUAIR, DIM1=NPOIN)
             CALL OV( 'X=C     ' , X=WINDY, C=FVAIR, DIM1=NPOIN)
-          ELSEIF(OPTWIND.EQ.2) THEN
-            IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
-!             JUMPING TWO LINES OF COMMENTS
-              READ(UL,*)
-              READ(UL,*)
-!             READING THE FIRST TWO LINES OF DATA
-              READ(UL,*) AT1_METEO,FUAIR1_METEO,FVAIR1_METEO
-              IF(AT.LT.AT1_METEO) THEN
-                WRITE(LU,*) ' '
-                WRITE(LU,*) 'METEO'
-                WRITE(LU,*) 'LATE BEGINNING OF THE WIND FILE'
-                CALL PLANTE(1)
-                STOP
+          ELSEIF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
+!           WATER QUALITY
+            IF(WATER_QUALITY) THEN
+!             TIME VARYING WATER QUALITY OTHER THAN THERMIC IN 3D
+              IF(ATMOSEXCH.EQ.0) THEN
+                CALL SYNC_METEO(AT)
+!             TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
+              ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
+                CALL SYNC_METEO(AT)
+                CALL OS('X=C     ', X=RAYAED2, C=RAY3%R(1))
               ENDIF
-!             FIRST TIME, THE VARIABLES 2 TO BE INITIALISED
-              AT2_METEO = AT1_METEO
-              FUAIR2_METEO = FUAIR1_METEO
-              FVAIR2_METEO = FVAIR1_METEO
-            ENDIF
+            ELSEIF(OPTWIND.EQ.2) THEN
+              CALL SYNC_METEO(AT)
 !
 !         ######################################################################
 !         IDWM WIND INTERPOLATION; THIS IS EXECUTED ONLY ONCE AT THE START
 !         ######################################################################
 !
-          ELSEIF(OPTWIND.EQ.3) THEN
-        ! READ BLANK LINE AT BEGINING OF FILE
-            READ(UL,*)
+            ELSEIF(OPTWIND.EQ.3) THEN
+        ! READ BLANK LINES AT BEGINNING OF FILE
+              READ(UL,*)
         ! READ NUMSTA AND NUMPOINTS
-            READ(UL,*) NUMSTA, NUMPOINTS
+              READ(UL,*) NUMSTA, NUMPOINTS
 
           !ALLOCATE THE ARRAYS
-            ALLOCATE(XX(NUMSTA), YY(NUMSTA), AT_WIND(NUMPOINTS))
-            ALLOCATE(WIND(NUMPOINTS,NUMSTA*2+1), POINTS(NPOIN,2))
-            ALLOCATE(INPSTA_S(NUMSTA,3), INPSTA_D(NUMSTA,3))
-            ALLOCATE(INPSTA_WINDX(NUMSTA,3), INPSTA_WINDY(NUMSTA,3))
-            ALLOCATE(OUT_WSPD(NPOIN),OUT_WDIRX(NPOIN),OUT_WDIRY(NPOIN))
+              ALLOCATE(XX(NUMSTA), YY(NUMSTA), AT_WIND(NUMPOINTS))
+              ALLOCATE(WIND(NUMPOINTS,NUMSTA*2+1), POINTS(NPOIN,2))
+              ALLOCATE(INPSTA_S(NUMSTA,3), INPSTA_D(NUMSTA,3))
+              ALLOCATE(INPSTA_WINDX(NUMSTA,3), INPSTA_WINDY(NUMSTA,3))
+              ALLOCATE(OUT_WSPD(NPOIN))
+              ALLOCATE(OUT_WDIRX(NPOIN),OUT_WDIRY(NPOIN))
 !
           ! READ STATION COORDINATES
-            DO B = 1,NUMSTA
-              READ(UL,*) XX(B), YY(B)
-            !WRITE(*,*) XX(B), YY(B)
-            ENDDO
+              DO B = 1,NUMSTA
+                READ(UL,*) XX(B), YY(B)
+              ENDDO
 !
           ! READ THE WIND TIME SERIES FROM THE INPUT FILE
           ! FIRST COLUMN IS TIME IN SECONDS, REST OF COLUMNS ARE WSPD
           ! AND WDIR FOR EACH STATION READ
-            DO A = 1,NUMPOINTS
-              READ(UL,*) (WIND(A,B), B=1,NUMSTA*2+1)
-            ENDDO
+              DO A = 1,NUMPOINTS
+                READ(UL,*) (WIND(A,B), B=1,NUMSTA*2+1)
+              ENDDO
 !
           ! EXTRACT AT_WIND FROM WIND(A,B); FIRST COLUMN IS TIME IN SECONDS
-            DO A = 1,NUMPOINTS
-              AT_WIND(A) = WIND(A,1)
-            ENDDO
+              DO A = 1,NUMPOINTS
+                AT_WIND(A) = WIND(A,1)
+              ENDDO
 !
           ! ASSEMBLE THE POINTS ARRAY FOR IDWM FUNCTION
-            DO I = 1,NPOIN
-              POINTS(I,1) = X(I)
-              POINTS(I,2) = Y(I)
-            ENDDO
+              DO I = 1,NPOIN
+                POINTS(I,1) = X(I)
+                POINTS(I,2) = Y(I)
+              ENDDO
 !
 ! #######################################################################
 !
+            ENDIF
           ENDIF
         ENDIF
       ENDIF
@@ -279,84 +268,26 @@
 !     FOR THE REMAINING TIME STEPS
 !
       IF(VENT.OR.WATER_QUALITY) THEN
-!
 !       WATER QUALITY
-!
-        IF(FILES(ATMFILEA)%NAME(1:1).NE.' ')THEN
-
+        IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
           IF(WATER_QUALITY) THEN
-!         TIME VARYING WATER QUALITY
-            IF(ATMOSEXCH.EQ.0)THEN
-              CALL INTERPMETEO2(NWIND,UAIR,VAIR,TA,PATM,NEBU,RAINFALL,
-     &                          PVAP,RAY3,AT,UL)
-!
-              CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
-              CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
-              CALL OV('X=C     ', X=PATMOS, C=PATM, DIM1=NPOIN)
-              CALL OV('X=C     ', X=TAIR%R, C=TA, DIM1=NPOIN)
-              IF(PRESENT(PLUIE))THEN
-                CALL OS('X=C     ',X = PLUIE, C=RAINFALL) ! MM/S
+!           TIME VARYING WATER QUALITY
+            IF(ATMOSEXCH.EQ.0) THEN
+              CALL SYNC_METEO(AT)
+              IF(PRESENT(PLUIE)) THEN
+                CALL OS('X=Y     ',X=PLUIE, Y=RAINFALL) ! MM/S
               ENDIF
-!
-!         TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
+!           TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
             ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
-              CALL INTERPMETEO(WW,UAIR,VAIR,TA,PATM,
-     &                         HREL,NEBU,RAINFALL,EVAPORATION,AT,UL)
-              CALL OV('X=C     ',X=WINDX, C=UAIR, DIM1=NPOIN)
-              CALL OV('X=C     ',X=WINDY, C=VAIR, DIM1=NPOIN)
-              CALL OV('X=C     ',X=PATMOS, C=PATM, DIM1=NPOIN)
-              CALL OV('X=C     ',X=TAIR%R, C=TA, DIM1=NPOIN)
+              CALL SYNC_METEO(AT)
+              CALL OS('X=C     ', X=RAYAED2, C=RAY3%R(1))
             ENDIF
-!
-          ELSEIF (VENT) THEN
-!
+          ELSEIF(VENT) THEN
 !           WIND VARYING IN TIME CONSTANT IN SPACE
-            IF(OPTWIND.EQ.2)THEN
-10            CONTINUE
-              IF(AT.GE.AT1_METEO.AND.AT.LT.AT2_METEO) THEN
-                IF(AT2_METEO-AT1_METEO.GT.1.D-6) THEN
-                  COEF=(AT-AT1_METEO)/(AT2_METEO-AT1_METEO)
-                ELSE
-                  COEF=0.D0
-                ENDIF
-                UAIR=FUAIR1_METEO+COEF*(FUAIR2_METEO-FUAIR1_METEO)
-                VAIR=FVAIR1_METEO+COEF*(FVAIR2_METEO-FVAIR1_METEO)
-                IF(LISTIN) THEN
-                  WRITE(LU,*) 'WIND AT T=',AT,' UAIR=',
-     &                                     UAIR,' VAIR=',VAIR
-                ENDIF
-              ELSE
-                AT1_METEO=AT2_METEO
-                FUAIR1_METEO=FUAIR2_METEO
-                FVAIR1_METEO=FVAIR2_METEO
-                READ(UL,*,ERR=100,END=200) AT2_METEO,FUAIR2_METEO,
-     &                                     FVAIR2_METEO
-                GO TO 10
-!
-!-----------------------------------------------------------------------
-!
-100             CONTINUE
-                WRITE(LU,*) ' '
-                WRITE(LU,*) 'METEO'
-                WRITE(LU,*) 'ERROR IN THE WIND FILE'
-                CALL PLANTE(1)
-                STOP
-200             CONTINUE
-                WRITE(LU,*) ' '
-                WRITE(LU,*) 'METEO'
-                WRITE(LU,*) 'WIND FILE TOO SHORT'
-                CALL PLANTE(1)
-                STOP
-              ENDIF
-              CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
-              CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
-!
-              FUAIR = UAIR
-              FVAIR = VAIR
-!
-!             WIND VARYING IN TIME AND SPACE
-!
-            ELSEIF(OPTWIND.EQ.3)THEN
+            IF(OPTWIND.EQ.2) THEN
+              CALL SYNC_METEO(AT)
+!           WIND VARYING IN TIME AND SPACE
+            ELSEIF(OPTWIND.EQ.3) THEN
 !
 ! #######################################################################
 !         IDWM WIND INTERPOLATION CODE
@@ -463,20 +394,21 @@
 !
 ! #######################################################################
 !
-          ENDIF ! OPTWIND.EQ.3
+            ENDIF
           ENDIF
         ENDIF
 !
-!       WIND AND/OR WATER QUALITY VARIABLES
+!       WIND AND/OR OTHER METEO VARIABLES
 !       VARYING IN SPACE AND TIME, FROM A BINARY FILE
 !
         IF(FILES(ATMFILEB)%NAME(1:1).NE.' ') THEN
-          IF(FILES(ATMFILEA)%NAME(1:1).NE.' ')THEN
+          IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
             WRITE(LU,*) 'METEO: THE DATA FROM THE ASCII METEO'
             WRITE(LU,*) 'FILE WILL BE OVERWRITTEN BY THE'
             WRITE(LU,*) 'CORRESPONDING BINARY FILE DATA'
           ENDIF
-          CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,NPOIN,VENT,
+          CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,
+     &                                NPOIN,
      &                                ATMOS,ATMFILEB,FILES,LISTIN,
      &                                OPTWIND,WIND_SPD)
         ENDIF

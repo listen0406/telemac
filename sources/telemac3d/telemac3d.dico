@@ -27,7 +27,7 @@
 /  - INTEGER (ENTIER):
 /       1-37,39-43,45-49,51-77,81-82,84-87,89-92,95-101,103-127 OUT OF 116
 /  - REAL (REEL):
-/       1-6,8-26,28-42,51-68,71-72,77-107 OUT OF  91
+/       1-6,8-26,28-42,51-68,71-107 OUT OF  95
 /  - LOGICAL (LOGIQUE):
 /       1-2,5-23,31-34,51-51,58-58,60-61,68-72,75-87,90-93 OUT OF  51
 /  - CHARACTER (CARACTERE):
@@ -2385,8 +2385,8 @@ NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES'
 TYPE = INTEGER
 INDEX = 115
 TAILLE = 1
-DEFAUT = 10
-DEFAUT1 = 10
+DEFAUT = 50
+DEFAUT1 = 50
 MNEMO = 'MAXADV'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'CONVECTION';''
@@ -2395,10 +2395,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Limite le nombre d''iterations pour les schemas de convection,
-seulement pour schemes 13 et 14.'
+seulement pour schemes 13 et 14.
+Ancienne valeur par defaut = 10 jusqu en version 8.1.'
 AIDE1 =
 'Limits the number of solver iterations for the advection
-schemes, only for schemes 13 and 14.'
+schemes, only for schemes 13 and 14.
+Old default value = 10 until release 8.1.'
 /
 NOM = 'NOMBRE DE SOUS-PAS DES SCHEMAS DISTRIBUTIFS'
 NOM1 = 'NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES'
@@ -2875,7 +2877,7 @@ INDEX = 5
 TAILLE = 1
 DEFAUT = 0.
 DEFAUT1 = 0.
-MNEMO = 'FUAIR'
+MNEMO = 'CST\_WINDX'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2894,7 +2896,7 @@ INDEX = 6
 TAILLE = 1
 DEFAUT = 0.
 DEFAUT1 = 0.
-MNEMO = 'FVAIR'
+MNEMO = 'CST\_WINDY'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -3006,7 +3008,7 @@ INDEX = 107
 TAILLE = 1
 DEFAUT = 100000.
 DEFAUT1 = 100000.
-MNEMO = 'PATMOS\_VALUE'
+MNEMO = 'CST\_PATMOS'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -3014,10 +3016,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Donne la valeur de la pression atmospherique lorsqu''elle est
-constante en temps et en espace.'
+constante en temps et en espace. En Pa.'
 AIDE1 =
 'Gives the value of atmospheric pressure when it is constant
-in time and space.'
+in time and space. In Pa.'
 /
 NOM = 'PLUIE OU EVAPORATION'
 NOM1 = 'RAIN OR EVAPORATION'
@@ -3046,7 +3048,7 @@ INDEX = 95
 TAILLE = 1
 DEFAUT = 0.
 DEFAUT1 = 0.
-MNEMO = 'RAIN\_MMPD'
+MNEMO = 'CST\_RAIN'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -3137,6 +3139,86 @@ Possible choices are:
 \item SERAFIND: classical double precision format in \tel,
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
+/
+NOM = 'TEMPERATURE DE L''AIR'
+NOM1 = 'AIR TEMPERATURE'
+TYPE = REAL
+INDEX = 73
+TAILLE = 1
+DEFAUT = 20.
+DEFAUT1 = 20.
+MNEMO = 'CST\_TAIR'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur de la temperature de l air lorsqu elle est
+constante en temps et en espace. En $^{\circ}$C.'
+AIDE1 =
+'Gives the value of air temperature when it is constant
+in time and space. In $^{\circ}$C.'
+/
+NOM = 'NEBULOSITE'
+NOM1 = 'CLOUD COVER'
+TYPE = REAL
+INDEX = 74
+TAILLE = 1
+DEFAUT = 5.
+DEFAUT1 = 5.
+MNEMO = 'CST\_CLDC'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur de la nebulosite lorsqu elle est
+constante en temps et en espace. En Octas ou dizieme.'
+AIDE1 =
+'Gives the value of cloud cover when it is constant
+in time and space. In Octas or tenth.'
+/
+NOM = 'RAYONNEMENT SOLAIRE'
+NOM1 = 'SOLAR RADIATION'
+TYPE = REAL
+INDEX = 75
+TAILLE = 1
+DEFAUT = 160.
+DEFAUT1 = 160.
+MNEMO = 'CST\_RAY3'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur du rayonnement solaire lorsqu il est
+constant en temps et en espace. En W/m$^2$.'
+AIDE1 =
+'Gives the value of solar radiation when it is constant
+in time and space. In W/m$^2$.'
+/
+NOM = 'HUMIDITE RELATIVE'
+NOM1 = 'RELATIVE HUMIDITY'
+TYPE = REAL
+INDEX = 76
+TAILLE = 1
+DEFAUT = 50.
+DEFAUT1 = 50.
+MNEMO = 'CST\_HREL'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur de l humidite relative lorsqu elle est
+constante en temps et en espace. En \%.'
+AIDE1 =
+'Gives the value of relative humidity when it is constant
+in time and space. In \%.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 5.1.4-SOURCES

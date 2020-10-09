@@ -86,6 +86,9 @@ OPTION FOR THE DIFFUSION OF VELOCITIES      = 2
 H CLIPPING                                   = NO
 FREE SURFACE GRADIENT COMPATIBILITY          = 0.8
 /
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 10
+/
 /------------------------------------------------------------------------------
 /------------------------------------------------------------------------------
 /                   Tracer
