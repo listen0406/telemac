@@ -117,6 +117,8 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_bump_FE.cas', get_dico('telemac2d'))
         self.set_bumpcri_values(cas)
         cas.set('TYPE OF ADVECTION', [15, 5])
+        # default value until V8P1 kept for non regression 
+        cas.set('MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES', 10)
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
         cas.set('TREATMENT OF NEGATIVE DEPTHS', 3)
         cas.set('TIDAL FLATS', True)

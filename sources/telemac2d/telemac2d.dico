@@ -5318,8 +5318,8 @@ NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES'
 TYPE = INTEGER
 INDEX = 84
 TAILLE = 1
-DEFAUT = 10
-DEFAUT1 = 10
+DEFAUT = 50
+DEFAUT1 = 50
 MNEMO = 'MAXADV'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'INFO CONVECTION';''
@@ -5328,10 +5328,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Limite le nombre d''iterations pour les schemas de convection,
-seulement pour schemes 13, 14 et 15.'
+seulement pour schemes 13, 14 et 15.
+Ancienne valeur par defaut = 10 jusqu en version 8.1.'
 AIDE1 =
 'Limits the number of solver iterations for the advection
-schemes, only for schemes 13, 14 and 15.'
+schemes, only for schemes 13, 14 and 15.
+Old default value = 10 until release 8.1.'
 /
 NOM = 'MASS-LUMPING SUR H'
 NOM1 = 'MASS-LUMPING ON H'

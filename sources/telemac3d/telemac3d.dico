@@ -2385,8 +2385,8 @@ NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES'
 TYPE = INTEGER
 INDEX = 115
 TAILLE = 1
-DEFAUT = 10
-DEFAUT1 = 10
+DEFAUT = 50
+DEFAUT1 = 50
 MNEMO = 'MAXADV'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'CONVECTION';''
@@ -2395,10 +2395,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Limite le nombre d''iterations pour les schemas de convection,
-seulement pour schemes 13 et 14.'
+seulement pour schemes 13 et 14.
+Ancienne valeur par defaut = 10 jusqu en version 8.1.'
 AIDE1 =
 'Limits the number of solver iterations for the advection
-schemes, only for schemes 13 and 14.'
+schemes, only for schemes 13 and 14.
+Old default value = 10 until release 8.1.'
 /
 NOM = 'NOMBRE DE SOUS-PAS DES SCHEMAS DISTRIBUTIFS'
 NOM1 = 'NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES'
