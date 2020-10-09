@@ -19,7 +19,7 @@ def main():
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'mascaret', 'Test1'))
+    chdir(path.join(root, 'examples', 'mascaret', '1_Steady_Kernel'))
     # Model create
     masc = Mascaret()
     masc.create_mascaret(iprint=1)
