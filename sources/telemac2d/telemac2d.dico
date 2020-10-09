@@ -5318,8 +5318,8 @@ NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES'
 TYPE = INTEGER
 INDEX = 84
 TAILLE = 1
-DEFAUT = 10
-DEFAUT1 = 10
+DEFAUT = 50
+DEFAUT1 = 50
 MNEMO = 'MAXADV'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'INFO CONVECTION';''
@@ -5328,10 +5328,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Limite le nombre d''iterations pour les schemas de convection,
-seulement pour schemes 13, 14 et 15.'
+seulement pour schemes 13, 14 et 15.
+Ancienne valeur par defaut = 10 jusqu en version 8.1.'
 AIDE1 =
 'Limits the number of solver iterations for the advection
-schemes, only for schemes 13, 14 and 15.'
+schemes, only for schemes 13, 14 and 15.
+Old default value = 10 until release 8.1.'
 /
 NOM = 'MASS-LUMPING SUR H'
 NOM1 = 'MASS-LUMPING ON H'
@@ -7201,12 +7203,16 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fixe la valeur du coefficient de diffusion du traceur.
-Une seule valeur pour tous les traceurs.
-L''influence de ce parametre sur l''evolution du traceur dans
-le temps est importante.'
+L''influence de ce parametre sur l''evolution des traceurs dans
+le temps est importante.
+C est un tableau depuis la version 8.2, avec une valeur par traceur,
+separation par un point virgule.'
 AIDE1 =
 'Sets the value of the tracer diffusivity.
-One single value for every tracer.'
+These values may have a significant effect on the evolution of
+tracers in time.
+Since release 8.2, it has been an array, with one value per tracer,
+separated by semicolons.'
 /
 NOM = 'OPTION POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'OPTION FOR THE DIFFUSION OF TRACERS'

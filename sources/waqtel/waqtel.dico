@@ -1761,8 +1761,8 @@ NOM1 = 'COEFFICIENT OF CLOUDING RATE'
 TYPE = REAL
 INDEX = 127
 TAILLE = 1
-DEFAUT = 0.2
-DEFAUT1 = 0.2
+DEFAUT = 0.17
+DEFAUT1 = 0.17
 MNEMO = 'COEF\_K'
 RUBRIQUE =
 'PARAMETRES QE';'THERMIQUE';''
@@ -1780,7 +1780,10 @@ AIDE =
 \end{itemize}
 Alto Cumulus (valeur moyenne) est utilise habituellement
 (T.V.A. 1972), valeur par defaut en 3D.
-Variable $k$ dans la documentation. Pour THERMIC seulement.'
+En 3D, uniquement utilise avec la formule de Swinbank (1963)
+pour le calcul du rayonnement atmospherique.
+Variable $k$ dans la documentation. Pour THERMIC seulement.
+Ancienne valeur par defaut = 0.2 jusqu a la version V8P1.'
 AIDE1 =
 'Coefficient depending on the type of clouds:
 \begin{itemize}
@@ -1791,8 +1794,12 @@ AIDE1 =
 \item Stratus = 0.24.
 \end{itemize}
 Alto Cumulus (mean value) is usually used (T.V.A. 1972),
-default value in 3D. Variable $k$ in the documentation.
-For THERMIC only.'
+default value in 3D.
+In 3D, only used with Swinbank formula (1963)
+for the computation of the atmospheric radiation.
+Variable $k$ in the documentation.
+For THERMIC only.
+Old default value = 0.2 until release V8P1.'
 /
 NOM = 'COEFFICIENTS DE CALAGE DU RAYONNEMENT DU PLAN D''EAU'
 NOM1 = 'COEFFICIENTS FOR CALIBRATING SURFACE WATER RADIATION'

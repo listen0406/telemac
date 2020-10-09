@@ -1,6 +1,16 @@
 Trunk
 ===========================
 
+TELEMAC-2D: keyword COEFFICIENT FOR DIFFUSION OF TRACERS is now an array not a
+single value (i.e. one value per tracer) like in 3D 
+
+TELEMAC-2D/TELEMAC-3D/SISYPHE/GAIA: new default values for:
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50 (old default value = 10)
+MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS = 50 (old default value = 10)
+
+WAQTEL: keyword COEFFICIENT OF CLOUDING RATE now available for heat exchange
+with atmospheric (THERMIC) module in 3D + new default value = 0.17, old = 0.2
+
 TELEMAC-2D/TELEMAC-3D/WAQTEL/KHIONE: flexible format for ASCII ATMOSPHERIC
 DATA FILE + new module for meteo variables METEO_TELEMAC
 

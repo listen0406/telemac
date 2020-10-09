@@ -288,7 +288,7 @@ with advection schemes of type (3, 4, 5, LIPS or not).
 The keyword \telkey{MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES}
 enables to limit the number of solver iterations for the advection schemes
 of type NERD (\telkey{SCHEME FOR ADVECTION OF}... = 13 or 14).
-The default value is 10.
+The default value is 50 (old default value = 10 until release 8.1).
 
 The keyword \telkey{NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES} can only be
 activated for locally semi-implicit predictor-corrector schemes aka LIPS
@@ -563,7 +563,8 @@ value: 60, one value common to all tracers),
 value: 200) for both $k-\epsilon$ model and Spalart-Allmaras model,
 
 \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES} (default
-value: 10) only for schemes 13 and 14.
+value: 50 since release 8.2, old default value = 10 until release 8.1)
+only for schemes 13 and 14.
 \end{itemize}
 
 The user automatically gets information about the solvers upon each listing
