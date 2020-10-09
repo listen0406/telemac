@@ -84,9 +84,14 @@ uses the \emph{in situ} measurements of Secchi length and is
 recommended if available; the second one uses two exponential laws that may be
 difficult to calibrate and require an estimation of the type of water from
 turbidity.
+An example of the a double exponential law is commented.
+A similar law as Atkins formula with Secchi length (see BIOMASS module) can also be
+used with light extinction coefficient directly given with the keyword
+\telkey{LIGHT EXTINCTION COEFFICIENT} as soon as
+\telkey{METHOD OF COMPUTATION OF RAY EXTINCTION COEFFICIENT} is set to 3.
 
 The type of sky related to the luminosity of the site has to be chosen
-with respect to the consideered area, with the \waqtel keyword
+with respect to the considered area, with the \waqtel keyword
 \telkey{LIGHTNESS OF THE SKY} (1: very pure sky, 2: mean pure sky which is default
 or 3: industrial zone sky) in 3D.
 
