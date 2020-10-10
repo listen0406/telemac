@@ -23,7 +23,7 @@
 / AIDE1 : Help in English (LaTeX syntax)
 /
 / INTEGER INDEX USED: 1-1,3-6,8-13 OUT OF  11
-/ REAL INDEX USED: 2-2,8-8,11-12,21-22,25-26,29-29,31-34,36-36,39-39,42-42,45-45,51-51,54-54,57-57,60-60,63-63,66-66,69-69,71-71,73-73,75-75,77-79,81-81,85-85,90-90,93-93,95-95,97-97,99-99,104-104,106-106,109-109,111-111,113-113,115-115,117-117,119-119,121-121,125-125, OUT OF  53
+/ REAL INDEX USED: 2-2,8-8,11-12,21-22,25-26,29-29,31-34,36-36,39-39,42-42,45-46,51-51,54-54,57-57,60-60,63-63,66-66,69-69,71-71,73-73,75-75,77-79,81-81,85-85,90-90,93-93,95-95,97-97,99-99,104-104,106-106,109-109,111-111,113-113,115-115,117-117,119-119,121-121,125-125, OUT OF  54
 / LOGICAL INDEX USED: 1-3 OUT OF   3
 / STRING INDEX USED: 1-4,6-8,10-12,14-23 OUT OF  20
 /
@@ -750,6 +750,47 @@ AIDE1 =
 ////////////////////////////////////////////////////////////////////////
 /// 5-WAQ PARAMETERS
 ////////////////////////////////////////////////////////////////////////
+NOM = 'METHODE DE CALCUL DU COEFFICIENT D''EXTINCTION DU RAY'
+NOM1 = 'METHOD OF COMPUTATION OF RAY EXTINCTION COEFFICIENT'
+TYPE = INTEGER
+INDEX = 12
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'MEXTINC'
+CHOIX =
+'1="FORMULE D ATKINS (1.7/SECCHI)"';
+'2="PAS DE MODELE D ECHANGES EAU-ATMOSPHERE"';
+'3="CONSTANTE DONNEE"'
+CHOIX1 =
+'1="ATKINS FORMULA"';
+'2="MOSS FORMULA"';
+'3="GIVEN CONSTANT"'
+RUBRIQUE =
+'PARAMETRES QE';'';''
+RUBRIQUE1 =
+'WAQ PARAMETERS';'';''
+NIVEAU = 0
+AIDE =
+'Choix de la methode de calcul du coefficient d extinction
+du rayonnement solaire dans l eau $k_e$ en m$^{-1}$. Les choix sont:
+\begin{itemize}
+\item 1 : formule d Atkins (1.7/Secchi) ;
+\item 2 : formule de Moss si la profondeur de Secchi est inconnue ;
+\item 3 : constante fournie par l utilisateur.
+\end{itemize}
+Pour EUTRO+BIOMASS et THERMIC en 3D.'
+AIDE1 =
+'Choice of the method of calculation of the extinction of
+sun ray in water $k_e$ in m$^{-1}$. The choices are :
+\begin{itemize}
+\item 1: Atkins formula (1.7/Secchi),
+\item 2: Moss formula if Secchi depth is unknown,
+\item 3: constant provided by the user with the keyword
+\telkey{LIGHT EXTINCTION COEFFICIENT}.
+\end{itemize}
+For EUTRO+BIOMASS and THERMIC in 3D.'
+/
 NOM = 'PROFONDEUR DE SECCHI'
 NOM1 = 'SECCHI DEPTH'
 TYPE = REAL
@@ -767,6 +808,24 @@ AIDE =
 'En m. Utilise pour EUTRO+BIOMAS et THERMIC en 3D.'
 AIDE1 =
 'In m. Used for EUTRO+BIOMAS, and THERMIC in 3D.'
+/
+NOM = 'COEFFICIENT D EXTINCTION DE LA LUMIERE'
+NOM1 = 'LIGHT EXTINCTION COEFFICIENT'
+TYPE = REAL
+INDEX = 46
+TAILLE = 1
+DEFAUT = 0.2
+DEFAUT1 = 0.2
+MNEMO = 'EXTINC'
+RUBRIQUE =
+'PARAMETRES QE';'';''
+RUBRIQUE1 =
+'WAQ PARAMETERS';'';''
+NIVEAU = 1
+AIDE =
+'En m$^{-1}$. Utilise pour EUTRO+BIOMAS et THERMIC en 3D.'
+AIDE1 =
+'In m$^{-1}$. Used for EUTRO+BIOMAS, and THERMIC in 3D.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 5.1-EUTROPHICATION
@@ -1047,36 +1106,6 @@ $\alpha_i = 1$ signifie absence de toxicite. Pour EUTRO+BIOMASS.'
 AIDE1 =
 '$\alpha_1$ and $\alpha_2$ in the documentation.
 $\alpha_i = 1$ means no toxicity. For EUTRO+BIOMASS.'
-/
-NOM = 'METHODE DE CALCUL DU COEFFICIENT D''EXTINCTION DU RAY'
-NOM1 = 'METHOD OF COMPUTATION OF RAY EXTINCTION COEFFICIENT'
-TYPE = INTEGER
-INDEX = 12
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'MEXTINC'
-RUBRIQUE =
-'PARAMETRES QE';'EUTROPHISATION';'EUTRO ET BIOMASS'
-RUBRIQUE1 =
-'WAQ PARAMETERS';'EUTROPHICATION';'EUTRO AND BIOMASS'
-NIVEAU = 0
-AIDE =
-'Choix de la methode de calcul du coefficient d extinction
-du rayonnement solaire dans l eau $k_e$ en m$^{-1}$. Les choix sont:
-\begin{itemize}
-\item 1 : formule d Atkins (1.7/Secchi) ;
-\item 2 : formule de Moss si la profondeur de Secchi est inconnue.
-\end{itemize}
-Pour EUTRO+BIOMASS.'
-AIDE1 =
-'Choice of the method of calculation of the extinction of
-sun ray in water $k_e$ in m$^{-1}$. The choices are :
-\begin{itemize}
-\item 1: Atkins formula (1.7/Secchi),
-\item 2: Moss formula if Secchi depth is unknown.
-\end{itemize}
-For EUTRO+BIOMASS.'
 /
 NOM = 'COEFFICIENT DE TURBIDITE VEGETALE SANS PHYTO'
 NOM1 = 'VEGETAL TURBIDITY COEFFICIENT WITHOUT PHYTO'

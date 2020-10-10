@@ -18,17 +18,22 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
+!| CLSFLO         |<->| CLASS FOR EACH FLOAT
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
+!| IKLE           |-->| CONNECTIVITY TABLE
 !| LT             |-->| CURRENT TIME STEP
 !| MESH           |<->| MESH STRUCTURE
+!| NELEM          |-->| NUMBER OF ELEMENT
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
+!| NIT            |-->| NUMBER OF TIME STEPS
 !| NFLOT          |-->| NUMBER OF FLOATS
 !| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
-!| NIT            |-->| NUMBER OF TIME STEPS
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
 !| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
 !|                |   | ELEMENTS.
+!| TAGFLO         |<->| TAG FOR EACH FLOAT
 !| X,Y            |-->| COORDINATES OF POINTS IN THE MESH
-!| XFLOT,YFLOT    |<--| POSITIONS OF FLOATING BODIES
+!| XFLOT,YFLOT    |<->| POSITIONS OF FLOATING BODIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -66,7 +71,7 @@
         IF (NCSIZE.GT.1) NFLOT_ALL = P_ISUM(NFLOT)
         DO I=1,500
           NEWTAG = NFLOT_ALL+I
-          CALL ADD_PARTICLE(0.175D0,0.85D0,0.D0,NEWTAG,1,NFLOT,
+          CALL ADD_PARTICLE(0.175D0,0.85D0,0.D0,NEWTAG,4,NFLOT,
      &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,CLSFLO,
      &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
      &                    0.D0,0.D0,0.D0,0.D0,0,0)

@@ -522,7 +522,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'COLLECT_CHAR::NCHARA>NCHDIM, INCREASE'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'MYPID=',MYPID
             CALL PLANTE(1)
             STOP
@@ -570,7 +570,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'COLLECT_ALG::NCHARA>NCHDIM, INCREASE'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'MYPID=',MYPID
             CALL PLANTE(1)
             STOP
@@ -777,7 +777,7 @@
                 WRITE (LU,*) ' '
                 WRITE(LU,*) 'MODULE STREAMLINE:'
                 WRITE(LU,*) 'NOT ENOUGH MEMORY ALLOCATION, INCREASE'
-                WRITE(LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+                WRITE(LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -6957,7 +6957,7 @@
 !
       USE BIEF
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_TELEMAC, ONLY : SECU
+      USE DECLARATIONS_TELEMAC, ONLY : SECU_DROGUES
 !
       IMPLICIT NONE
 !
@@ -7009,9 +7009,7 @@
       TYPE(BIEF_OBJ), POINTER :: VISC
 !
 !     SECURITY COEFFICIENT FOR MEMORY ALLOCATION
-!     SECU IS INITIALISED IN DECLARATIONS_TELEMAC
-!
-!     REAL, PARAMETER :: SECU=1.
+!     SECU_DROGUES IS INITIALISED IN DECLARATIONS_TELEMAC
 !
 !-----------------------------------------------------------------------
 !
@@ -7079,7 +7077,7 @@
 !     WILL RECEIVE MORE CHARACTERISTICS THAN P_MAX(NPLOT)
 !
       IF(NCSIZE.GT.1) THEN
-        MAXNPLOT=INT(P_MAX(NPLOT)*SECU)
+        MAXNPLOT=INT(P_MAX(NPLOT)*SECU_DROGUES)
       ELSE
         MAXNPLOT=NPLOT
       ENDIF
@@ -8150,7 +8148,7 @@
               WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
               WRITE (LU,*) 'SIZEBUF=',SIZEBUF
               WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-              WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+              WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
               WRITE (LU,*) 'IPID=',IPID
               CALL PLANTE(1)
               STOP
@@ -8183,7 +8181,7 @@
               WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
               WRITE (LU,*) 'SIZEBUF=',SIZEBUF
               WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE NCHDIM'
-              WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+              WRITE (LU,*) 'INCREASE SECURITY COEFFICIENT FOR SCARACT'
               WRITE (LU,*) 'IPID=',IPID
               CALL PLANTE(1)
               STOP
@@ -8417,6 +8415,7 @@
 ! .________________.____.______________________________________________.
 ! |      NOM       |MODE|                   ROLE                       |
 ! |________________|____|______________________________________________|
+! |   CLS          |<-->| PARTICLE CLASS
 ! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
 ! |                |    | COURBES CARACTERISTIQUES.
 ! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
@@ -8499,7 +8498,7 @@
             WRITE(LU,*) 'MODULE STREAMLINE:'
             WRITE(LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE(LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-            WRITE(LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE(LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE(LU,*) 'IPID=',IPID
             CALL PLANTE(1)
             STOP
@@ -8653,6 +8652,8 @@
 !+   Point then considered to be on the free surface.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CLS            |-->| CLASS OF THE PARTICLE
+!| CLSFLO         |<->| CLASS OF FLOATS
 !| ELT            |-->| ELEMENT OF THE FLOAT (IF 0, THE POINT WILL BE
 !|                |   | LOCATED HERE).
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
@@ -8944,6 +8945,8 @@
 !+   Optional DX, DY and DZ added.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CLSFLO         |-->| CLASS OF FLOATS
+!| DISLODGE       |<->| DISLODGE PROPERTY OF FLOATS
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
 !| ETAFLO         |<->| LEVELS OF ELEMENTS WHERE ARE THE FLOATS
 !| IELM           |-->| TYPE OF ELEMENT : 10 = TRIANGLES
@@ -8955,6 +8958,7 @@
 !| SHZFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS ON THE VERTICAL
 !| TAG            |-->| TAG OF THE PARTICLE
 !| TAGFLO         |-->| TAGS OF FLOATS
+!| TEFF           |<->| EFFECTIVE TIME OF FLOATS
 !| XFLOT          |<->| ABSCISSAE OF FLOATS
 !| YFLOT          |<->| ORDINATES OF FLOATS
 !| ZFLOT          |<->| ELEVATIONS OF FLOATS
@@ -9102,6 +9106,8 @@
 ! .________________.____.______________________________________________.
 ! |      NOM       |MODE|                   ROLE                       |
 ! |________________|____|______________________________________________|
+! |   CLS          |<-->| PARTICLE CLASS
+! |   DISLODGE     |<-->| DISLODGE PROPERTY OF FLOATS
 ! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
 ! |                |    | COURBES CARACTERISTIQUES.
 ! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
@@ -9109,6 +9115,7 @@
 ! |   ISUB         | -->| IN SCALAR MODE: NOT USED
 ! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
 ! |                |    | THE FOOT OF THE CHARACTERISTIC
+! |   TEFF         |<-->| EFFECTIVE TIME OF FLOATS
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !
@@ -9196,7 +9203,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE NCHDIM'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'INCREASE SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'IPID=',IPID
             CALL PLANTE(1)
             STOP
@@ -9355,6 +9362,7 @@
 !+   Valentine day!
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CLSFLO         |<->| CLASS OF FLOATS
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
 !| ETAFLO         |<->| LEVELS OF ELEMENTS WHERE ARE THE FLOATS
 !| IELM           |-->| TYPE OF ELEMENT : 10 = TRIANGLES
@@ -9496,6 +9504,7 @@
 ! .________________.____.______________________________________________.
 ! |      NOM       |MODE|                   ROLE                       |
 ! |________________|____|______________________________________________|
+! |   CLS          |<-->| PARTICLE CLASS
 ! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
 ! |                |    | COURBES CARACTERISTIQUES.
 ! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
@@ -9576,7 +9585,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'IPID=',IPID
             CALL PLANTE(1)
             STOP
@@ -9736,6 +9745,7 @@
 ! .________________.____.______________________________________________.
 ! |      NOM       |MODE|                   ROLE                       |
 ! |________________|____|______________________________________________|
+! |   CLS          |<-->| PARTICLE CLASS
 ! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
 ! |                |    | COURBES CARACTERISTIQUES.
 ! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
@@ -9796,7 +9806,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'IPID=',IPID
             CALL PLANTE(1)
             STOP

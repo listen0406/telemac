@@ -75,7 +75,7 @@
                     SUBROUTINE SAMPLE_WPOIN
 !                   ***********************
 !
-     &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
+     &( NP,NP_MAX,NCLS,NTAG,XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
      &  NPOIN,NELEM,NELMAX,IKLE,CLSN,X,Y )
 !
 !***********************************************************************
@@ -100,12 +100,24 @@
 !+   Corrections
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP      |-->| NUMBER OF PARCELS TO BE CREATED
-!| NP_MAX  |-->| MAXIMUM NUMBER OF PARCELS TO BE CREATED
-!| NPOIN   |-->| NUMBER OF NODE IN THE MESH
-!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
-!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
+!| CLSN    |-->| CLASS AT NODES
+!| CLSP    |<->| CLASS OF EACH DROGUE
+!| DSTY    |-->| DROGUE DENSITY FOR EACH CLASS
+!| ELTP    |<->| ELEMENT FOR EACH DROGUE
 !| IKLE    |-->| CONNECTIVITY MATRIX
+!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
+!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
+!| NCLS    |-->| NUMBER OF CLASSES
+!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
+!| NPOIN   |-->| NUMBER OF NODES IN THE MESH
+!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!| NTAG    |<->| NUMBER OF TAGS
+!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
+!| TAGP    |<->| TAG OF EACH DROGUE
+!| X       |-->| ABSCISSAE OF POINTS IN THE MESH
+!| XP      |<->| ABSCISSAE OF DROGUES
+!| Y       |-->| ORDINATES OF POINTS IN THE MESH
+!| YP      |-->| ORDINATES OF DROGUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !***********************************************************************
@@ -239,7 +251,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     WEIGTHED SAMPLING BY POINTS (SUB-ELEMENT TRIANGLES)
+!     WEIGHTED SAMPLING BY POINTS (SUB-ELEMENT TRIANGLES)
 !
       DO IP = 1,NPI
 !       RANDOM SAMPLE
@@ -268,7 +280,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     SAMPLING AROUND WEIGTHED POINTS, ONE TRIANGLE AT A TIME
+!     SAMPLING AROUND WEIGHTED POINTS, ONE TRIANGLE AT A TIME
       IP = NP
       DO IEL = 1,NEL
 !
@@ -324,7 +336,7 @@
                   SUBROUTINE SAMPLE_TRIANGLE
 !                 **************************
 !
-     &( IP,NP,NP_MAX,IELM,ITAG,ICLS, TAGP,CLSP,ELTP,SHPP,
+     &( IP,NP,NP_MAX,IELM,ITAG,ICLS,TAGP,CLSP,ELTP,SHPP,
      &  XP,YP,X1,Y1,X2,Y2,X3,Y3 )
 !
 !***********************************************************************
@@ -345,11 +357,19 @@
 !+   Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) PARCELS
-!| NP      |-->| NUMBER OF PARCELS TO BE CREATED
-!| ITAG    |-->| TAGGING RANGE FOR PARCELS PER PROCESSOR
+!| CLSP    |<->| CLASS OF EACH DROGUE
+!| ELTP    |<->| ELEMENT FOR EACH DROGUE
+!| ICLS    |<->| CLASS TO BE ASSIGNED
+!| IELM    |-->| ELEMENT TO BE ASSIGNED
+!| IP      |-->| INDEX NUMBER OF FIRST DROGUE
+!| ITAG    |-->| TAGGING RANGE FOR DROGUES PER PROCESSOR
+!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
+!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
+!| TAGP    |<->| TAG OF EACH DROGUE
 !| XN,YN   |-->| WHERE N = 1,2,3, COORDINATES OF THE TRIANGLE WITHIN
-!|         |---|   WHICH THE NEW NP PARCELS WILL BE RANDOMLY SELECTED
+!|         |---|   WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !***********************************************************************
@@ -433,17 +453,28 @@
 !+   Corrections
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP      |-->| NUMBER OF PARCELS TO BE CREATED
-!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) PARCELS
-!| NG      |-->| NUMBER OF POLYGON VERTICES
-!| XG,YG   |-->| COORDINATES OF THE VERTICES OF THE POLYGON WITHIN
-!|         |---|   WHICH THE NEW NP PARCELS WILL BE RANDOMLY SELECTED
-!| NY      |-->| NUMBER OF PLOYGONS
+!| CLSP    |<->| CLASS OF EACH DROGUE
+!| DSTY    |-->| DROGUE DENSITY FOR EACH CLASS
+!| ELTP    |<->| ELEMENT FOR EACH DROGUE
+!| IKLE    |-->| CONNECTIVITY MATRIX
 !| IY      |-->| ARRAYS OF NUMBER OF POINT PER POLYGONS
-!| VY      |-->| ARRYAS OF VALUES PER POLYGONS
-!| NG      |-->| TOTAL NUMBER OF POINTS GROUPING ALL POLYGONS
-!| XG      |-->| X-COORDINATE FOR ALL POINTS IN ALL POLYGONS
-!| YG      |-->| Y-COORDINATE FOR ALL POINTS IN ALL POLYGONS
+!| NCLS    |-->| NUMBER OF CLASSES
+!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
+!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
+!| NG      |-->| NUMBER OF POLYGON VERTICES
+!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
+!| NPOIN   |-->| NUMBER OF NODES IN THE MESH
+!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!| NTAG    |<->| NUMBER OF TAGS
+!| NY      |-->| NUMBER OF POLYGONS
+!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
+!| TAGP    |<->| TAG OF EACH DROGUE
+!| X       |-->| ABSCISSAE OF POINTS IN THE MESH
+!| XG,YG   |-->| COORDINATES OF THE VERTICES OF THE POLYGON WITHIN
+!|         |---|   WHICH THE NEW NP DROGUESS WILL BE RANDOMLY SELECTED
+!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
+!| VY      |-->| ARRAYS OF VALUES PER POLYGONS
+!| Y       |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !***********************************************************************
@@ -683,12 +714,25 @@
 !+   Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP      |-->| NUMBER OF PARCELS TO BE CREATED
-!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) PARCELS
-!| NG      |-->| TOTAL NUMBER OF POINTS GROUPING ALL POLYGONS
-!| XG      |-->| X-COORDINATE FOR ALL POINTS IN ALL POLYGONS
-!| YG      |-->| Y-COORDINATE FOR ALL POINTS IN ALL POLYGONS
-!| VG      |-->| ARRYAS OF VALUES PER POINT
+!| CLSP    |<->| CLASS OF EACH DROGUE
+!| ELTP    |<->| ELEMENT FOR EACH DROGUE
+!| IKLE    |-->| CONNECTIVITY MATRIX
+!| NCLS    |-->| NUMBER OF CLASSES
+!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
+!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
+!| NG      |-->| TOTAL NUMBER OF POINTS
+!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
+!| NPOIN   |-->| NUMBER OF NODES IN THE MESH
+!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!| NTAG    |<->| NUMBER OF TAGS
+!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
+!| TAGP    |<->| TAG OF EACH DROGUE
+!| X       |-->| ABSCISSAE OF POINTS IN THE MESH
+!| XG      |-->| X-COORDINATE FOR ALL POINTS
+!| YG      |-->| Y-COORDINATE FOR ALL POINTS
+!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
+!| VG      |-->| ARRAYS OF VALUES PER POINT
+!| Y       |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !***********************************************************************
