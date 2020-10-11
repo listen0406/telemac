@@ -31,6 +31,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_WAQTEL, ONLY : EXTINC
       USE INTERFACE_WAQTEL, EX_RAY_EFFCT => RAY_EFFECT
 !
       IMPLICIT NONE
@@ -72,6 +73,9 @@
 !       MOSS METHOD
         CALL OS( 'X=CY     ' ,X=T1,Y=TRR,C=MOSS)
         CALL OS( 'X=X+C    ' ,X=T1,      C=KPE )
+      ELSEIF(MEXT.EQ.3)THEN
+!       GIVEN CONSTANT
+        CALL OS( 'X=C      ' ,X=T1,      C=EXTINC )
       ELSE
         WRITE(LU,101) MEXT
         CALL PLANTE(1)

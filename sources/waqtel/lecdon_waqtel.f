@@ -201,6 +201,7 @@
       WNOR   = MOTREA( ADRESS(2, 39) )
       CMAX   = MOTREA( ADRESS(2, 42) )
       ZSD    = MOTREA( ADRESS(2, 45) )
+      EXTINC = MOTREA( ADRESS(2, 46) )
 !
       KPE    = MOTREA( ADRESS(2, 51) )
       IK     = MOTREA( ADRESS(2, 54) )
