@@ -463,3 +463,21 @@ O="supplementary variable O"
 
 The graphical printout period is controlled in the \telemac{2D} steering file through the keyword \telkey{GRAPHIC PRINTOUT PERIOD} (integer type, {\ttfamily = 1} by default).
 Similarly, the keyword \telkey{LISTING PRINTOUT PERIOD} (integer type, {\ttfamily = 1} by default) controls the printout period on the screen.
+
+%-------------------------------------------------------------------------------
+\subsection{Dredge and dump activities}
+%-------------------------------------------------------------------------------
+When using the module Nestor (keyword: \telkey{NESTOR = YES}) to carry out dredge or dump activities, these files are used to 
+specify the action, location, geometry and the last status. The keywords identifying these files are:
+
+\begin{enumerate}
+\item  \telkey{NESTOR ACTION FILE}
+
+\item  \telkey{NESTOR POLYGON FILE}
+
+\item  \telkey{NESTOR SURFACE REFERENCE FILE}
+
+\item  \telkey{NESTOR RESTART FILE}
+\end{enumerate}
+
+These files are described in detail in the Nestor User Manual. 
