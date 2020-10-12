@@ -460,7 +460,7 @@
           CF = TN%ADR(J)%P%R(I)
           NTILDE = NTILDE + CF/VK_FRZL(K)
         ENDDO
-        NTILDE = MIN(FLOAT(SNNMAX), NTILDE)
+        NTILDE = MIN(SNNMAX, NTILDE)
 !
         IF(NTILDE.GT.1.D0) THEN
 !         LOOP ON ALL CLASSES EXCEPT 1
@@ -500,7 +500,7 @@
           CF = TN%ADR(J)%P%R(I)
           NTILDE = NTILDE + CF/VK_FRZL(K)
         ENDDO
-        NTILDE = MIN(FLOAT(SNNMAX), NTILDE)
+        NTILDE = MIN(SNNMAX, NTILDE)
 !
         IF(NTILDE.GT.1.D0) THEN
 !         LOOP ON ALL CLASSES EXCEPT 1
