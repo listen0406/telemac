@@ -78,7 +78,7 @@
           UNORM = MAX(SQRT( U%R(I)**2 + V%R(I)**2 ),1.D-6)
 !                       1.D-6: LAMINAR VISCOSITY OF WATER
           INLOG = (6.9D0*1.D-6/4.D0  /MAX(H%R(I),EPS)/UNORM)**3
-     &          + (CHESTR%R(I)/14.8D0/MAX(H%R(I),EPS))**3.33
+     &          + (CHESTR%R(I)/14.8D0/MAX(H%R(I),EPS))**3.33D0
           INLOG = MIN(1.D0-1.D-6,INLOG)
           AUX   = -0.6D0*LOG(INLOG)/LOG(10.D0)
           CF%R(I) = 0.25D0 / AUX**2

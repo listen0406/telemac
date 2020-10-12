@@ -73,7 +73,7 @@
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
-      DOUBLE PRECISION, PARAMETER      :: EPS0 = 1.E-8
+      DOUBLE PRECISION, PARAMETER      :: EPS0 = 1.D-8
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -115,7 +115,7 @@
 ! ~~>   MELTING
         ELSE IF(TW.GT.TFRZ)THEN
           QK = NUSST(K)*TC_WT/RK_FRZL(K)
-          FACT = (1./EK_FRZL(K)) + (1./RK_FRZL(K))
+          FACT = (1.D0/EK_FRZL(K)) + (1.D0/RK_FRZL(K))
           SRCGM(K) = 2.D0*QK*FACT/(RHO_ICE*LH_ICE)
           IF ((ISEED.EQ.1).AND.
      &        (TN%ADR(J)%P%R(I).LE.MINNK*VK_FRZL(K)/NC_FRA)) THEN
@@ -668,7 +668,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, PARAMETER      :: KARMAN_CONST = 0.4
+      DOUBLE PRECISION, PARAMETER      :: KARMAN_CONST = 0.4D0
       DOUBLE PRECISION, PARAMETER      :: HEPS = 1.D-3
       DOUBLE PRECISION, PARAMETER      :: UEPS = 1.D-6
       DOUBLE PRECISION                 :: USTAR,FACT0,FACT1,HTEMP
@@ -724,8 +724,8 @@
         STOP
       ENDIF
 !
-      NUT = 0.09*KT**2/EPS
-      ALPHA = SQRT(2*KT)/MAX(UEPS, VMAG)
+      NUT = 0.09D0*KT**2/EPS
+      ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !-----------------------------------------------------------------------
 !
@@ -766,10 +766,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      KOLML = (XNU**3/EPS)**(1.D0/4.D0)
+      KOLML = (XNU**3/EPS)**(0.25D0)
       MSTAR = RADIUS/KOLML
       PR = RO0*CP_EAU*NUT/TC_WT
-      PR12 = PR**0.5D0
+      PR12 = SQRT(PR)
       PR13 = PR**(1.D0/3.D0)
 !
       IF (MSTAR .LE. 1.D0/PR12) THEN
@@ -777,7 +777,7 @@
       ELSE IF ((1.D0/PR12 .LT. MSTAR) .AND. (MSTAR .LE. 1.D0)) THEN
         NUSSELT = 1.D0 + 0.55D0*(MSTAR**(2.D0/3.D0))*PR13
       ELSE IF (MSTAR .GT. 1.D0) THEN
-        IF (ALPHA*MSTAR**(4.D0/3.D0) .LE. 1.E3) THEN
+        IF (ALPHA*MSTAR**(4.D0/3.D0) .LE. 1.D3) THEN
           NUSSELT = 1.1D0 + 0.77D0*(ALPHA**0.035D0)
      &              *(MSTAR**(2.D0/3.D0))*PR13
         ELSE
@@ -882,8 +882,8 @@
 !
 !
       MELTING_POINT =
-     &  -0.0575*SAL + 0.001710523*( SAL**1.5D0 )
-     &  -0.0002154996*( SAL**2 )
+     &  -0.0575D0*SAL + 0.001710523D0*( SAL**1.5D0 )
+     &  -0.0002154996D0*( SAL**2 )
 !    &  -0.00753 * PRESSURE BELOW SURFACE
 !
       RETURN
@@ -945,7 +945,7 @@
         PV = ( AF*VMAG )/DEPTH * FRZL
 !     NO BAR: DEPOSITION ON WATER SURFACE
       ELSE
-        PV = ( (THETA0*VBB*(1-ANFEM) ) +
+        PV = ( (THETA0*VBB*(1.D0-ANFEM) ) +
      &    ( THETA1*VBB*ANFEM) )/DEPTH * FRZL
       ENDIF
 !
@@ -1059,13 +1059,13 @@
 !
 !      RB = RFR0/2.0/COS(ANG1)
       RB = DB/2.D0
-      DR = 2*RB - RFR0
+      DR = 2.D0*RB - RFR0
 !
-      AMNU = RFR0**2*COS(ANG1)*SIN(ANG1) + 2*ANG1*RB**2 -
-     &       RB**2*COS(2*ANG1)*SIN(2*ANG1)
-      ASH = 2*ANG1*RB**2 - (ANG1*RFR0**2 - RB*RFR0*SIN(ANG1)) ! SHADE AREA
+      AMNU = RFR0**2*COS(ANG1)*SIN(ANG1) + 2.D0*ANG1*RB**2 -
+     &       RB**2*COS(2.D0*ANG1)*SIN(2.D0*ANG1)
+      ASH = 2.D0*ANG1*RB**2 - (ANG1*RFR0**2 - RB*RFR0*SIN(ANG1)) ! SHADE AREA
 !
-      IF (RFR1.GT.2*RB) THEN
+      IF (RFR1.GT.2.D0*RB) THEN
         AICE = ANG1*RFR1**2 - AMNU
       ELSE
         ADONT = ( RFR1**2 - RFR0**2 )*ANG1

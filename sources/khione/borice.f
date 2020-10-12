@@ -181,13 +181,13 @@
         OUTPUT = .FALSE.
 !
 !       ACUMULATION ANGLE
-        ANG = PI * CLOG_THETA / 180.0
+        ANG = PI * CLOG_THETA / 180.D0
 !       INITIAL FRAZIL RADIUS
         RV0 = CLOG_VDIAM*COS(ANG)
         RT0 = CLOG_TDIAM*COS(ANG)
 !
 !       CLOGGING RATES ( AF = 1.D0 )
-        RATE = 2.0*SIN(ANG)*SIN(ANG)*(1.D0)/( 1.D0-CLOG_EF )/ANG
+        RATE = 2.D0*SIN(ANG)*SIN(ANG)*(1.D0)/( 1.D0-CLOG_EF )/ANG
 !
 !-----------------------------------------------------------------------
 !
@@ -253,7 +253,7 @@
             IF( CLOG_VLGTH(IFRLIQ)*NV.GT.0.D0 ) THEN
               CLOG_VWDTH(IFRLIQ) = CLOG_VWDTH(IFRLIQ) +
      &                             DT*RATE*QCV/CLOG_VLGTH(IFRLIQ)
-              RV1 = CLOG_VWDTH(IFRLIQ)/2.0/SIN(ANG)
+              RV1 = CLOG_VWDTH(IFRLIQ)/2.D0/SIN(ANG)
               CALL CLOGGED_ON_BAR( RV0,RV1,
      &          CLOG_VDIAM,CLOG_VLGTH(IFRLIQ),NV,ANG,MFVB,MFVT)
             ELSE
@@ -266,7 +266,7 @@
             IF( CLOG_TLGTH(IFRLIQ)*NT.GT.0.D0 ) THEN
               CLOG_TWDTH(IFRLIQ) = CLOG_TWDTH(IFRLIQ) +
      &                             DT*RATE*QCV/CLOG_TLGTH(IFRLIQ)
-              RT1 = CLOG_TWDTH(IFRLIQ)/2.0/SIN(ANG)
+              RT1 = CLOG_TWDTH(IFRLIQ)/2.D0/SIN(ANG)
               CALL CLOGGED_ON_BAR( RT0,RT1,
      &          CLOG_TDIAM,CLOG_TLGTH(IFRLIQ),NT,ANG,MFTB,MFTT)
             ELSE
@@ -288,7 +288,7 @@
             DW = CLOG_VDIST - CLOG_VWDTH(IFRLIQ)
             DV = MAX( CLOG_VWDTH(IFRLIQ),CLOG_VDIAM )
 !           AVAILABLE AREA FOR THE RACK
-            TAW = CLOG_VLGTH(IFRLIQ)*DW*(NV-1)
+            TAW = CLOG_VLGTH(IFRLIQ)*DW*(NV-1.D0)
      &        - CLOG_TWDTH(IFRLIQ) * ( CLOG_TLGTH(IFRLIQ)-NV*DV ) * NT
             TAW = MAX(TAW,0.D0)
             WRITE(LINES%CELLS(IFRLIQ)%VAL(4),303) TAW
@@ -336,7 +336,7 @@
             IF( CLOG_VLGTH(I)*NV.GT.0.D0 ) THEN
               CLOG_VWDTH(I) = CLOG_VWDTH(I) +
      &                             DT*RATE*QCV/CLOG_VLGTH(I)
-              RV1 = CLOG_VWDTH(I)/2.0/SIN(ANG)
+              RV1 = CLOG_VWDTH(I)/2.D0/SIN(ANG)
               CALL CLOGGED_ON_BAR( RV0,RV1,
      &          CLOG_VDIAM,CLOG_VLGTH(I),NV,ANG,MFVB,MFVT)
             ELSE
@@ -349,7 +349,7 @@
             IF( CLOG_TLGTH(I)*NT.GT.0.D0 ) THEN
               CLOG_TWDTH(I) = CLOG_TWDTH(I) +
      &                             DT*RATE*QCV/CLOG_TLGTH(I)
-              RT1 = CLOG_TWDTH(I)/2.0/SIN(ANG)
+              RT1 = CLOG_TWDTH(I)/2.D0/SIN(ANG)
               CALL CLOGGED_ON_BAR( RT0,RT1,
      &          CLOG_TDIAM,CLOG_TLGTH(I),NT,ANG,MFTB,MFTT)
             ELSE
@@ -371,7 +371,7 @@
             DW = CLOG_VDIST - CLOG_VWDTH(I)
             DV = MAX( CLOG_VWDTH(I),CLOG_VDIAM )
 !           AVAILABLE AREA FOR THE RACK
-            TAW = CLOG_VLGTH(I)*DW*(NV-1)
+            TAW = CLOG_VLGTH(I)*DW*(NV-1.D0)
      &        - CLOG_TWDTH(I) * ( CLOG_TLGTH(I)-NV*DV ) * NT
             TAW = MAX(TAW,0.D0)
             WRITE(LINES%CELLS(I)%VAL(4),303) TAW
