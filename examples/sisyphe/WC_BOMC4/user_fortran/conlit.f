@@ -80,7 +80,7 @@
       USE DECLARATIONS_TELEMAC
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX, P_ISUM, P_DSUM
+      USE INTERFACE_PARALLEL, ONLY : P_MAX, P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -203,14 +203,14 @@
 !
       DO I=1, NSICLA
         IF(NCSIZE.GT.1) THEN
-          QOUT(I)=P_DSUM(QOUT(I))
+          QOUT(I)=P_SUM(QOUT(I))
         ENDIF
       ENDDO
-      IF(NCSIZE.GT.1) J=P_ISUM(J)
+      IF(NCSIZE.GT.1) J=P_SUM(J)
 !
       IF(NFRLIQ.GT.0) THEN
         DO IFRLIQ=1,NFRLIQ
-          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
+          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
           IF(YADEB(IFRLIQ).EQ.1) THEN
 !
             IF(NSICLA.GT.1) THEN

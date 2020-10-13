@@ -172,8 +172,8 @@
 ! TOTAL ENERGY BALANCE
 !
         IF(NCSIZE.GT.1) THEN
-          EPTOT = P_DSUM(EPTOT)
-          ECTOT = P_DSUM(ECTOT)
+          EPTOT = P_SUM(EPTOT)
+          ECTOT = P_SUM(ECTOT)
         ENDIF
 !
         ETOT = EPTOT+ECTOT
@@ -310,25 +310,25 @@
 !
 !       IF PARALLEL, SUM ON ALL PARTITIONS
         IF(NCSIZE.GT.1) THEN
-          ERRLINF_H = P_DMAX(ERRLINF_H)
-          ERRLINF_U = P_DMAX(ERRLINF_U)
-          ERRLINF_V = P_DMAX(ERRLINF_V)
-          ERRLINF_HU = P_DMAX(ERRLINF_HU)
-          ERRLINF_HV = P_DMAX(ERRLINF_HV)
+          ERRLINF_H = P_MAX(ERRLINF_H)
+          ERRLINF_U = P_MAX(ERRLINF_U)
+          ERRLINF_V = P_MAX(ERRLINF_V)
+          ERRLINF_HU = P_MAX(ERRLINF_HU)
+          ERRLINF_HV = P_MAX(ERRLINF_HV)
 !
-          ERRL1_H = P_DSUM(ERRL1_H)
-          ERRL1_U = P_DSUM(ERRL1_U)
-          ERRL1_V = P_DSUM(ERRL1_V)
-          ERRL1_HU = P_DSUM(ERRL1_HU)
-          ERRL1_HV = P_DSUM(ERRL1_HV)
+          ERRL1_H = P_SUM(ERRL1_H)
+          ERRL1_U = P_SUM(ERRL1_U)
+          ERRL1_V = P_SUM(ERRL1_V)
+          ERRL1_HU = P_SUM(ERRL1_HU)
+          ERRL1_HV = P_SUM(ERRL1_HV)
 !
-          ERRL2_H = P_DSUM(ERRL2_H)
-          ERRL2_U = P_DSUM(ERRL2_U)
-          ERRL2_V = P_DSUM(ERRL2_V)
-          ERRL2_HU = P_DSUM(ERRL2_HU)
-          ERRL2_HV = P_DSUM(ERRL2_HV)
+          ERRL2_H = P_SUM(ERRL2_H)
+          ERRL2_U = P_SUM(ERRL2_U)
+          ERRL2_V = P_SUM(ERRL2_V)
+          ERRL2_HU = P_SUM(ERRL2_HU)
+          ERRL2_HV = P_SUM(ERRL2_HV)
 !
-          MASSTOT = P_DSUM(MASSTOT)
+          MASSTOT = P_SUM(MASSTOT)
         ENDIF
 !
         ERRL1_H = ERRL1_H/MASSTOT

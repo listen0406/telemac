@@ -168,8 +168,8 @@
 ! TOTAL ENERGY BALANCE
 !
         IF(NCSIZE.GT.1) THEN
-          EPTOT = P_DSUM(EPTOT)
-          ECTOT = P_DSUM(ECTOT)
+          EPTOT = P_SUM(EPTOT)
+          ECTOT = P_SUM(ECTOT)
         ENDIF
 !
         ETOT = EPTOT+ECTOT
