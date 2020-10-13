@@ -188,7 +188,7 @@ class Study():
             for mascfile in mascfiles:
                 shutil.copy2(mascfile, path.join(dir_path, mascfile))
             if copy_cas_file:
-                shutil.copy2(self.steering_file,
+                shutil.copy2(path.basename(self.steering_file),
                              path.join(dir_path, self.steering_file))
         else:
             self.cas.copy_cas_files(dir_path, verbose=verbose,

@@ -15,7 +15,7 @@ from execution.telemac_cas import TelemacCas
 from mpi4py import MPI
 import numpy as np
 
-def vnv_copy_files(module, cas_file, cpl_mod=None, cpl_cas=None):
+def vnv_copy_files(module, cas_file, par, cpl_mod=None, cpl_cas=None):
     """
     Copying input files into validation folder if HOMETEL and USETEL other wise
     running in cas folder
@@ -81,7 +81,11 @@ def main(recompile=True):
     cpl_cas_file = path.join(root, 'examples', 'waqtel', 'heat_exchange',
                              'waq_steer.cas')
 
-    vnv_working_dir = vnv_copy_files('telemac3d', cas_file,
+    ncsize = comm.Get_size()
+
+    par = '-par' if ncsize > 1 else "-seq"
+
+    vnv_working_dir = vnv_copy_files('telemac3d', cas_file, par,
                                      cpl_mod='waqtel',
                                      cpl_cas=cpl_cas_file)
 
