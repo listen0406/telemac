@@ -8,7 +8,8 @@ DEBUGGER = 0
 /-----------------------------------------------------------------------
 / Output
 /-----------------------------------------------------------------------
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,E,H,B,M,TOB,*ES,KS'
+VARIABLES FOR GRAPHIC PRINTOUTS =
+'U,V,S,E,H,B,M,TOB,*ES,KS,CS1,SVZ1,C2DS1'
 MASS-BALANCE                    = YES
 /-----------------------------------------------------------------------
 / Numerical parmeters
@@ -29,13 +30,16 @@ SKIN FRICTION CORRECTION                = 1
 FORMULA FOR SLOPE EFFECT                =0
 FORMULA FOR DEVIATION                   =0
 SEDIMENT SLIDE                          = NO
+/
+INITIAL SUSPENDED SEDIMENTS CONCENTRATION VALUES = 0.0
+PRESCRIBED SUSPENDED SEDIMENTS CONCENTRATION VALUES = 0.D0;5.67D0
 /-----------------------------------------------------------------------
 / Numerical parameters for suspension
 /-----------------------------------------------------------------------
+COEFFICIENT FOR VERTICAL DIFFUSION OF SUSPENDED SEDIMENTS = 1.E-6
+/constant vertical profile
+VERTICAL PROFILES OF SUSPENDED SEDIMENTS = 1;1
+PRECONDITIONING FOR DIFFUSION OF SUSPENSION  = 2
+SOLVER FOR DIFFUSION OF SUSPENSION = 3
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR SUSPENSION = 200
-/ these keywords exist in the dictionary but are not linked to the solution
-/ of suspension in 3d (so these parameters are given in the t3d steering file
-/ e.g. PRECONDITIONING FOR DIFFUSION OF TRACERS
-/PRECONDITIONING FOR DIFFUSION OF SUSPENSION    = 34
-/SOLVER FOR DIFFUSION OF SUSPENSION             = 7
-/SOLVER OPTION FOR DIFFUSION OF SUSPENSION      = 5
+SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS = 2

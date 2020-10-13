@@ -12,9 +12,9 @@
 !!          Active layer is layer 1, it is kept at a prescribed
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     VOLU2D Integral of test functions
-!>@param[in,out] ZF     Elevation of bottom
 !>@param[in,out] ZR     Non erodable bed
+!>@param[in,out] ZF     Elevation of bottom
+!>@param[in]     VOLU2D Integral of test functions
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

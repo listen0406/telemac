@@ -92,7 +92,8 @@ the following 4 functions:
       only taken into account if you have a cluster configuration.
   \end{itemize}
 \item \_pre: This is were we will defined the studies, a study is defined by a
-  steering file and a module.
+  steering file and a module. It can also be given commands which are defined
+    by string that will be executed in the shell.
 \item \_check\_results: This is were we will do checks on the results versus,
   measurements, analytical solutions, reference files\ldots
 \item \_post: This were we will do the post-treatment we recommand to use
@@ -187,9 +188,10 @@ the following points:
     the id of the submission and the folder of case ';' separated.
 \end{itemize}
 
-The procedure below will submit each of the \telma{} runs to the cluster
+The procedure below will submit each of the \telma{} studies to the cluster
 scheduler. This means that in the best of case your whole validation will be as
 long as your longest \telma{} run.
+The "commands" with the argument hpc=True will be submetted as well.
 
 Here is an example for a cluster using slurm (The command is a one line command
 it is on multiple line here):
@@ -215,6 +217,8 @@ have been shortened to find in the documentation):
 30346534;.../trunk/examples/artemis/bj78/vnv_bj78/vnv_1/eole.intel.dyn
 30346535;.../trunk/examples/artemis/bj78/vnv_bj78/vnv_2/eole.intel.dyn
 30346537;.../trunk/examples/artemis/bosse/vnv_bosse/vnv_1/eole.intel.dyn
+38368703;cmd:.../trunk/examples/artemis/bj78/vnv_bj78.py:vnv_1_api
+38368704;cmd:.../trunk/examples/artemis/bj78/vnv_bj78.py:vnv_2_api
 \end{verbatim}
 
 %----------------------------------------------------------------------------------------------------

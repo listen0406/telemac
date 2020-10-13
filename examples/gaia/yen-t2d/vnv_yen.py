@@ -156,6 +156,7 @@ class VnvStudy(AbstractVnvStudy):
             # factor is used for scaling (evolution/h0_factor = evolutionCut)
             # See the paper of Yen et al. 1995
             import matplotlib.tri as tri
+            from postel.plot1d import plot1d
 
             slf = TelemacFile(file_name)
             mesh = np.array(slf.ikle3)
@@ -199,35 +200,45 @@ class VnvStudy(AbstractVnvStudy):
             ###################################################################
 
             #plot 90
-            plt.plot(distance_profile_90, profile_ref_90z, "o-",
-                     color="darkorange", label="Reference")
-            plt.plot(distance_profile_90, evolution_cut_90, "<--",
-                     color="green", label="Simulation")
-            plt.xlabel("Distance [m]")
-            plt.ylabel("Normalised evolution")
-            plt.grid()
-            plt.xlim([0.0, 1.0])
-            plt.legend()
+            fig, ax = plt.subplots(figsize=(6, 4))
+            plot1d(ax, distance_profile_90, profile_ref_90z,
+               plot_label="Reference",
+               marker="o",
+               ls='-')
+            plot1d(ax, distance_profile_90, evolution_cut_90,
+               x_label='Distance [m]',
+               y_label='Normalised evolution [m]',
+               plot_label="Simulation",
+               marker=">",
+               ls='--')
+
+            ax.legend()
+            plt.xlim([0.0,1.0])
             title = in_title +"_90"
-            plt.title(title)
+            ax.set_title(title)
             print(" "*8+"~> Plotting "+title)
             plt.savefig('img/' + title + ".png")
             plt.clf()
 
             #plot 180
-            plt.plot(distance_profile_180, profile_ref_180z, "o-",
-                     color="darkorange", label="Reference")
-            plt.plot(distance_profile_180, evolution_cut_180, "<--",
-                     color="green", label="Simulation")
-            plt.xlabel("Distance [m]")
-            plt.ylabel("Normalised evolution")
-            plt.grid()
-            plt.xlim([0.0, 1.0])
-            plt.legend()
-            title = in_title + "_180"
-            plt.title(title)
+            fig, ax = plt.subplots(figsize=(6, 4))
+            plot1d(ax, distance_profile_180, profile_ref_180z,
+               plot_label="Reference",
+               marker="o",
+               ls='-')
+            plot1d(ax, distance_profile_180, evolution_cut_180,
+               x_label='Distance [m]',
+               y_label='Normalised evolution [m]',
+               plot_label="Simulation",
+               marker=">",
+               ls='--')
+
+            ax.legend()
+            plt.xlim([0.0,1.0])
+            title = in_title +"_180"
+            ax.set_title(title)
             print(" "*8+"~> Plotting "+title)
-            plt.savefig('img/'+title + ".png")
+            plt.savefig('img/' + title + ".png")
             plt.clf()
 
             slf.close()
@@ -241,9 +252,9 @@ class VnvStudy(AbstractVnvStudy):
             """
 
             import matplotlib.image as image
+            from postel.plot2d import plot2d_scalar_filled_contour,plot2d_image
 
             slf = TelemacFile(file_name)
-            mesh = np.array(slf.ikle3)
 
             evolution = slf.get_data_value('CUMUL BED EVOL', -1)
 
@@ -251,27 +262,12 @@ class VnvStudy(AbstractVnvStudy):
             h0_factor = 0.0544
             evolution = evolution/h0_factor
 
-            fig = plt.figure()
-            ax = fig.add_subplot(111)
-            ax.axis('off')
-
-            levels = np.asarray([-0.5, -0.25, 0, 0.25, 0.5])
-            plt.tricontourf(slf.meshx, slf.meshy, mesh, evolution,
-                            levels, extend='both', alpha=0.6)
-
-            cbar = plt.colorbar()
-            cbar.set_label('NORMALISED EVOLUTION')
-            #plt.legend()
-
             data_xmin = 96.6819 -0.08
             data_xmax = 105.6819 + 0.37
             data_ymin = 42.6371 + 0.95
             data_ymax = 42.6371 + 0.95
-            plt.xlim([data_xmin, data_xmax])
-            plt.ylim([data_ymin, data_ymax])
 
             title = in_title + "_EvolutionR04"
-            img = image.imread('data/PaperDataRun4.png')
 
             xmin = data_xmin -0.2
             xmax = data_xmax -0.055
@@ -279,12 +275,19 @@ class VnvStudy(AbstractVnvStudy):
             ymin = data_ymin -3.3
             ymax = data_ymax + 3.83
 
-            plt.axes().set_aspect('equal', 'datalim')
-            ax.imshow(img, aspect=1, extent=[xmin, xmax, ymin, ymax],
-                      zorder=+1)
-            plt.tight_layout()
-            print(" "*8+"~> Plotting img/"+title)
-            plt.savefig('img/' + title + ".png", dpi=300)
+            fig, ax = plt.subplots(1, 1, figsize=(12, 12))
+            plot2d_scalar_filled_contour(fig, ax,
+                    slf.tri, evolution,
+                    nv=7,
+                    vmin=-0.75,
+                    vmax=0.75,
+                    data_name='Normalised evolution (m)')
+            plot2d_image(ax, image_file='data/PaperDataRun4.png',
+                         extent=[xmin, xmax, ymin, ymax],
+                         zorder=+1)
+            plt.ylim([40,48])
+            print(" "*8+"~> Plotting "+title)
+            plt.savefig('img/' + title + ".png")
             plt.clf()
 
             slf.close()

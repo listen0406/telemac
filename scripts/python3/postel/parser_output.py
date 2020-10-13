@@ -8,6 +8,7 @@ from os import path, walk
 from fnmatch import fnmatch
 from utils.files import get_file_content
 from utils.exceptions import TelemacException
+import numpy as np
 
 
 def get_latest_output_files(input_file):
@@ -51,8 +52,8 @@ class OutputFileData():
         """
         if not path.exists(file_name):
             raise TelemacException(
-                    '... could not find your .sortie file: '
-                    '{}'.format(file_name))
+                '... could not find your .sortie file: '
+                '{}'.format(file_name))
         self.output = get_file_content(file_name)
 
     def get_time_profile(self):
@@ -76,7 +77,7 @@ class OutputFileData():
             if proc:
                 itr.append(int(proc.group('iteration')))
                 time.append(float(proc.group('number')))
-        return ('Iteration #', itr), ('Time (s)', time)
+        return ('Iteration #', np.array(itr)), ('Time (s)', np.array(time, dtype=np.float))
 
     def get_exec_time(self):
         """
@@ -210,8 +211,8 @@ class OutputFileData():
                         iline = iline + 1
                         if iline >= len(self.output):
                             raise TelemacException(
-                                    '... Could not parse FLUXES'
-                                    'FOR BOUNDARY {}'.format(str(i+1)))
+                                '... Could not parse FLUXES'
+                                'FOR BOUNDARY {}'.format(str(i+1)))
                         proc = re.match(form_volfluxes, self.output[iline])
                     fluxes_prof[i].append(float(proc.group('value')))
                 iline = iline + 1
@@ -264,9 +265,77 @@ class OutputFileData():
                 volinfo.append(volerr)
             else:
                 raise TelemacException(
-                       '... do not know how to extract: '
-                       '{} '.format(varname))
+                    '... do not know how to extract: '
+                    '{} '.format(varname))
         return time, volinfo
+
+    def get_sediment_mass_profile(self):
+        """
+        Return the total and lost mass of sediment for each class for each
+        listing iteration
+
+        @returns (dict) Keys are the id of the sediment and each contains a
+        dictionary with eky total and lost
+        """
+        # Regular expression for sediment number
+        sed_class = re.compile(r'\s*(SEDIMENT CLASS NUMBER)\s+(=)\s*(?P<sed_class>\d+)', re.I)
+        all_class = re.compile(r'\s*( GAIA MASS-BALANCE OF SEDIMENTS OVER ALL CLASSES:)\s*', re.I)
+        # Regular expression for total mass
+        total_mass = re.compile(r'\s*(TOTAL MASS)\s+(=)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        # Regular expression for lost mass
+        lost_mass = re.compile(r'\s*(LOST MASS)\s+(=)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        # Regular expression for lost mass
+        cumu_lost_mass = re.compile(r'\s*(CUMULATED LOST MASS)\s+(=)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        # Regular expression for relative error to initial act layer
+        re_ial_mass = re.compile(r'\s*(RELATIVE ERROR TO INITIAL ACT LAYER MASS)\s+(=)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        # extration data
+
+        mass = {}
+        iclass = -1
+        for line in self.output:
+            # Identify for which class is the information
+            proc = re.match(sed_class, line)
+            if proc:
+                iclass = int(proc.group('sed_class'))
+                if iclass not in mass:
+                    mass[iclass] = {'total':[], 'lost':[], 'cumu_lost':[], 're_ial':[]}
+            # When more than one class mass over all classes is given
+            proc = re.match(all_class, line)
+            if proc:
+                iclass = 0
+                if iclass not in mass:
+                    mass[iclass] = {'total':[], 'lost':[], 'cumu_lost':[], 're_ial':[]}
+
+            # Getting the total mass
+            proc = re.match(total_mass, line)
+            if proc:
+                mass[iclass]['total'].append(float(proc.group('mass')))
+
+            # Getting the lost_mass
+            proc = re.match(lost_mass, line)
+            if proc:
+                mass[iclass]['lost'].append(float(proc.group('mass')))
+
+            # Getting the cumu_lost_mass
+            proc = re.match(cumu_lost_mass, line)
+            if proc:
+                mass[iclass]['cumu_lost'].append(float(proc.group('mass')))
+
+            # Getting the re_ial_mass
+            proc = re.match(re_ial_mass, line)
+            if proc:
+                mass[iclass]['re_ial'].append(float(proc.group('mass')))
+
+        for iclass in mass:
+            for ttype in ['total', 'lost', 'cumu_lost', 're_ial']:
+                if ttype in ['total', 're_ial']:
+                    # Removing last value as it is the one from the final bilan
+                    array = np.array(mass[iclass][ttype][:-1], dtype=np.float)
+                else:
+                    array = np.array(mass[iclass][ttype], dtype=np.float)
+                mass[iclass][ttype] = array
+
+        return mass
 
     def get_user_defined_output(self, user_form, line_num=False):
         """
@@ -290,5 +359,60 @@ class OutputFileData():
             iline += 1
         if line_num:
             return user_value, num_line
+        else:
+            return user_value
 
-        return user_value
+    def get_tracer_mass_profile(self):
+        """
+        Return the total and lost mass of suspended tracer for each class for
+        each listing iteration
+
+        @returns (dict) Keys are the id of the tracer and each contains a
+        dictionary with eky total and lost
+        """
+        # Regular expression for water mass header
+        water_mass_header = re.compile(r'\s*(WATER)', re.I)
+        # Regular expression for tracer number mass header
+        tracer_class = re.compile(r'\s*(TRACER)\s*(?P<tracer_class>\d+):', re.I)
+        # Regular expression for total mass
+        total_mass = re.compile(r'\s*(MASS AT THE PRESENT TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        # Regular expression for lost mass
+        lost_mass = re.compile(r'\s*(ERROR ON THE MASS DURING THIS TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
+
+        # extract data
+        mass = {}
+        iclass = -1
+        tracer_listing = True
+        for line in self.output:
+
+            # Check for the water mass section (so we ignore it)
+            proc = re.match(water_mass_header, line)
+            if proc:
+                tracer_listing = False
+
+            # Identify for which class is the information
+            proc = re.match(tracer_class, line)
+            if proc:
+                tracer_listing = True
+                iclass = int(proc.group('tracer_class'))
+                if iclass not in mass:
+                    mass[iclass] = {'total':[], 'lost':[]}
+
+            # Get the total mass (if not in water mass section)
+            if tracer_listing:
+                proc = re.match(total_mass, line)
+                if proc:
+                    mass[iclass]['total'].append(float(proc.group('mass')))
+
+            # Getting the lost_mass
+                proc = re.match(lost_mass, line)
+                if proc:
+                    mass[iclass]['lost'].append(float(proc.group('mass')))
+
+
+        for iclass in mass:
+            for ttype in ['total', 'lost']:
+                array = np.array(mass[iclass][ttype], dtype=np.float)
+                mass[iclass][ttype] = array
+
+        return mass

@@ -66,7 +66,6 @@
       CALL OS('X=0     ', X=E    )
       CALL OS('X=0     ', X=ESOMT)
       CALL OS('X=0     ', X=CUMBE)
-      CALL OS('X=0     ', X=CS   )
 !
 !---- THE HYDRODYNAMIC VARIABLES :
 !

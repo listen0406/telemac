@@ -1,8 +1,44 @@
 Trunk
 ===========================
 
+GAIA: new keywords for sediments, CVSM model added to Gaia, new listing output
+for sediments mass balance (and tracers), new test cases, new postel function
+to extract sediment mass information, new structure for the user doc but still
+work in progress.
+
+DOCUMENTATION: Updated doxygen for sources and Python. Notebooks will also be
+avaialble in html format (documentation/notebooks/index.html)
+
+PARAVIEW: New version of Paraview plugin now handling double precision and
+fixes the issue with VELOCITY vectors and handling more vectors.
+
+TELEMAC-2D/TELEMAC-3D: Time reference in all Telemac2d/3d time related files:
+You can add #REFDATE in the ascii files and the date will be added to the times
+in the files when used in Telemac2d/3d. For SERAFIN/MED it will use the date in
+the file.
+
+PYTHON: New functionalities for pre-treatment (mainly in folder pretel):
+  - New set of functions to write/modify a file (See notebook
+    data_manip/extraction/telemac_file.ipynb)
+  - Python version of the MATLAB script that computes weight to interpolate
+    between two mesh (for Tel2Tom coupling)
+  - Adding support for fiona in the shapefile_reader function:
+  - Extraction of contour (Shapefile) from a mesh file (with and without
+    boundary file) works when you have islands, separated domains... (see notebook pretel/extract_contour.ipynb)
+  - Converter shapefile to ascii/i2s(See notebook data/manip/extraction/shape_file_reader.ipynb):
+  - New structure/scripts for interpolation (list of points on mesh) (see notebook pretel/interpolation*).
+  - Difference between steering files (See notebook execution/steering_file.ipynb)
+  - Corine Land Cover extraction (See notebook pretel/corine_land_cover.ipynb)
+  - Check time coherance in inputs files (See notebook execution/steering_file.ipynb)
+  - Mesh Quality in run_selafin.py check:
+        Check for isolated point.
+        Compute Circle ratios.
+        Number of elements around a node.
+        Elements angles.
+        Over-constrained nodes.
+
 TELEMAC-2D: keyword COEFFICIENT FOR DIFFUSION OF TRACERS is now an array not a
-single value (i.e. one value per tracer) like in 3D 
+single value (i.e. one value per tracer) like in 3D
 
 TELEMAC-2D/TELEMAC-3D/SISYPHE/GAIA: new default values for:
 MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50 (old default value = 10)

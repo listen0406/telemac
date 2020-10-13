@@ -48,7 +48,7 @@
         DO K=1,NPTFR
           EBOR%ADR(NUM_ISAND_ICLA(ISAND))%P%R(K)=
      &      RATIO_SAND(ISAND,1,MESH%NBOR%I(K)) *
-     &      EBOR%ADR(NUM_ISAND_ICLA(1))%P%R(K)
+     &      EBOR%ADR(1)%P%R(K)
         ENDDO
       ENDDO
 !
@@ -121,21 +121,30 @@
 !
             IF(NSICLA.GT.1) THEN
               DO I=1,NSICLA
-                DO K=1,NPTFR
-                  IF(NUMLIQ%I(K).EQ.IFRLIQ.AND.
-     &               LIQBOR%I(K).EQ.KENT) THEN
+                ISAND=NUM_ICLA_ISAND(I)
+                IF(.NOT.SEDCO(I)) THEN
+                  DO K=1,NPTFR
+                    IF(NUMLIQ%I(K).EQ.IFRLIQ.AND.
+     &                 LIQBOR%I(K).EQ.KENT) THEN
 ! --TEMPORARY!!-- RATIO_SAND NEED TO BE REPLACED BY A GENERAL VARIABLE
 ! (NOT RELATED TO ONLY SANDS)
-                    QBOR%ADR(I)%P%R(K)= RATIO_SAND(I,1,MESH%NBOR%I(K))
+                      IF(NPROP.EQ.0) THEN
+                  QBOR%ADR(I)%P%R(K)= RATIO_SAND(ISAND,1,MESH%NBOR%I(K))
      &                                * T1%R(K)
-                  ENDIF
-                ENDDO
+                      ELSE
+                  QBOR%ADR(I)%P%R(K)= RATIO_DEBIMP(ISAND)
+     &                                * T1%R(K)
+                      ENDIF
+                    ENDIF
+                  ENDDO
+                ENDIF
               ENDDO
             ELSE
               DO K=1,NPTFR
                 IF(NUMLIQ%I(K).EQ.IFRLIQ.AND.
      &             LIQBOR%I(K).EQ.KENT) THEN
-                  QBOR%ADR(1)%P%R(K)=T1%R(K)
+                  IF(.NOT.SEDCO(1))
+     &               QBOR%ADR(1)%P%R(K)=T1%R(K)
                 ENDIF
               ENDDO
             ENDIF

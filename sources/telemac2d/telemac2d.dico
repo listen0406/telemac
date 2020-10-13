@@ -3717,8 +3717,8 @@ AIDE1 =
 \item 2: second order in time.
 \end{itemize}'
 /
-NOM = 'LIMITEUR DE FLUX POUR H+Z'
-NOM1 = 'FLUX LIMITOR FOR H+Z'
+NOM = 'LIMITEUR DE FLUX POUR H PLUS Z'
+NOM1 = 'FLUX LIMITOR FOR H PLUS Z'
 TYPE = INTEGER
 INDEX = 116
 TAILLE = 1
@@ -9383,7 +9383,7 @@ AIDE =
 AIDE1 =
 'Activates the use of the \nestor module to change the bottom.'
 /
-NOM = 'FICHIER DE NESTOR ACTION'
+NOM = 'FICHIER DES PARAMETRES DE NESTOR'
 NOM1 = 'NESTOR ACTION FILE'
 TYPE = STRING
 INDEX = 50
@@ -9404,7 +9404,7 @@ AIDE =
 AIDE1 =
 'Name of the \nestor steering file.'
 /
-NOM = 'FICHIER DE NESTOR POLYGON'
+NOM = 'FICHIER DE POLYGONES DE NESTOR'
 NOM1 = 'NESTOR POLYGON FILE'
 TYPE = STRING
 INDEX = 51
@@ -9419,11 +9419,11 @@ RUBRIQUE1 =
 'COUPLING';'NESTOR';''
 NIVEAU = 0
 AIDE =
-'Nom du fichier de polygones de \nestor.'
+'Nom du fichier de polygones de \nestor indiquant la localisation.'
 AIDE1 =
-'Name of the \nestor polygon file.'
+'Name of the \nestor polygon file which indicates the location.'
 /
-NOM = 'FICHIER DE NESTOR DE SURFACE REFERENCE'
+NOM = 'FICHIER DE SURFACE REFERENCE DE NESTOR'
 NOM1 = 'NESTOR SURFACE REFERENCE FILE'
 TYPE = STRING
 INDEX = 52
@@ -9446,7 +9446,7 @@ AIDE =
 AIDE1 =
 'Name of the \nestor file which contains the reference water surface.'
 /
-NOM = 'FICHIER DE NESTOR RESTART'
+NOM = 'FICHIER DE REPRISE DE NESTOR'
 NOM1 = 'NESTOR RESTART FILE'
 TYPE = STRING
 INDEX = 53

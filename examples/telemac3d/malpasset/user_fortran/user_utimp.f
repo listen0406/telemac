@@ -138,11 +138,11 @@
 !
       IF(NCSIZE.GT.1) THEN
         DO J=1,14
-          HAUT(J) = P_DMAX(HAUT(J))+P_DMIN(HAUT(J))
-          FON(J)  = P_DMAX(FON(J))+P_DMIN(FON(J))
+          HAUT(J) = P_MAX(HAUT(J))+P_MIN(HAUT(J))
+          FON(J)  = P_MAX(FON(J))+P_MIN(FON(J))
         ENDDO
         DO J=1,3
-          ARR_TIME(J) = P_DMAX(ARR_TIME(J))+P_DMIN(ARR_TIME(J))
+          ARR_TIME(J) = P_MAX(ARR_TIME(J))+P_MIN(ARR_TIME(J))
         ENDDO
       ENDIF
 !

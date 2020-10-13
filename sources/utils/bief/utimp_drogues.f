@@ -154,7 +154,7 @@
 !-----------------------------------------------------------------------
 !
       NFLOT_START = NFLOT_MAX
-      NFLOTG_START = NFLOT_START 
+      NFLOTG_START = NFLOT_START
 !
       IF( (LTL/FLOPRD)*FLOPRD.NE.LTL ) RETURN
 !
@@ -302,8 +302,8 @@
 !
               DO IFLOT = NFLOTG+1,NFLOTG_START
                 V1 = -1.D0
-                XFLOT(IFLOT) = SQRT(V1)
-                YFLOT(IFLOT) = SQRT(V1)
+                XFLOT(IFLOT) = V1
+                YFLOT(IFLOT) = V1
                 TAGFLO(IFLOT) = IFLOT
                 CLSFLO(IFLOT) = 1
               END DO
@@ -366,8 +366,8 @@
 !
             DO IFLOT = NFLOT+1,NFLOT_START
               V1 = -1.D0
-              XFLOT(IFLOT) = SQRT(V1)
-              YFLOT(IFLOT) = SQRT(V1)
+              XFLOT(IFLOT) = V1
+              YFLOT(IFLOT) = V1
             END DO
 !
             WRITE(LUBLO)

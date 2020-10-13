@@ -11,10 +11,13 @@
 !>@brief Reads the steering file of GAIA through a call to damocles.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] FILE_DESC  Stores strings 'submit' of dictionary
 !>@param[in,out] MOTCAR     Values of key-words of type character
-!>@param[in]     NCAR       Number of letters in string path
+!>@param[in,out] FILE_DESC  Stores strings 'submit' of dictionary
 !>@param[in]     PATH       Full path to code dictionary
+!>@param[in]     NCAR       Number of letters in string path
+!>@param[in]     CODE       Name of the code calling lecdon
+!>@param[in]     CAS_FILE   Name of steering file (api)
+!>@param[in]     DICO_FILE  Name of dictionary file (api)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -55,6 +58,7 @@
 !-----------------------------------------------------------------------
 !
       CHARACTER(LEN=2) CHAR2
+      CHARACTER(LEN=PATH_LEN) TEMPVAR
 !
 !-----------------------------------------------------------------------
 !
@@ -238,10 +242,7 @@
         WRITE(LU,*) 'GAIA :',MOTINT(ADRESS(1,24))
         WRITE(LU,*) 'VALUE ',NCSIZE,' IS KEPT'
       ENDIF
-      SLVSED%SLV    = MOTINT( ADRESS(1, 26) )
-      SLVSED%KRYLOV = MOTINT( ADRESS(1, 27) )
-      SLVSED%PRECON = MOTINT( ADRESS(1, 28) )
-      SLVSED%NITMAX = MOTINT( ADRESS(1, 29) )
+
       PRODUC        = MOTINT( ADRESS(1, 33) )
       OPTASS        = MOTINT( ADRESS(1, 34) )
       SLOPEFF       = MOTINT( ADRESS(1, 39) )
@@ -321,6 +322,15 @@
       SETDEP = MOTINT( ADRESS(1,62))
 !
       TYPE_HOULE   = MOTINT( ADRESS(1,63) )
+!
+!     CVSM VARIABLES
+      VSMTYPE = MOTINT( ADRESS(1,64))
+      PRO_MAX_MAX = MOTINT( ADRESS(1,65))
+      CVSMPPERIOD = MOTINT( ADRESS(1,66))
+      ALT_MODEL = MOTINT( ADRESS(1,67))
+! As long as there is no coupling period from telemac...
+      PERCOU = 1
+
 ! ############### !
 ! REAL KEYWORDS   !
 ! ############### !
@@ -377,7 +387,6 @@
       VCE         = MOTREA( ADRESS(2, 10) )
       HMIN        = MOTREA( ADRESS(2, 11) )
       BETA        = MOTREA( ADRESS(2, 16) )
-      SLVSED%EPS  = MOTREA( ADRESS(2, 21) )
 !     SETTLING VELOCITIES (SAME TREATMENT AS SHIELDS NUMBERS)
 !
       IF(TROUVE(2,22).GE.1.AND.DIMENS(2,22).EQ.NSICLA) THEN
@@ -504,6 +513,11 @@
         DO K=DIMENS(2,42)+1,NUMSTRAT
           SED_THICK(K) = MOTREA(ADRESS(2,42)+DIMENS(2,42)-1)
         ENDDO
+        WRITE(LU,*)'WARNING:'
+        WRITE(LU,*)'BED LAYER THICKNESS IS NOT SPECIFIED'
+        WRITE(LU,*)'FOR ALL LAYERS'
+        WRITE(LU,*)'LAST VALUE WILL BE KEPT FOR THE'
+        WRITE(LU,*)'LAST LAYERS'
       ENDIF
 !
 !     PRESCRIBED SOLID DISCHARGES
@@ -592,6 +606,11 @@
       CHARR        = MOTLOG( ADRESS(3,  8) )
       HOULE        = MOTLOG( ADRESS(3, 10) )
       CONST_ALAYER = MOTLOG( ADRESS(3, 11) )
+      IF(CONST_ALAYER.AND.ALT_MODEL.NE.0) THEN
+        WRITE(LU,*)'IF CONSTANT ACTIVE LAYER THICKNESS=YES'
+        WRITE(LU,*)'ACTIVE LAYER THICKNESS FORMULA MUST=0'
+        STOP
+      ENDIF
 !     USED TO CHECK GAI_FILES(GAIPRE)%NAME
       DEBU         = MOTLOG( ADRESS(3, 14) )
       IMP_INFLOW_C = MOTLOG( ADRESS(3, 15) )
@@ -679,6 +698,14 @@
 !     GEOMETRY FILE FORMAT
       GAI_FILES(GAIGEO)%FMT = MOTCAR( ADRESS(4,39) )(1:8)
       CALL MAJUS(GAI_FILES(GAIGEO)%FMT)
+!     CVSM FILES
+!     CVSM, But it's not Beautiful
+      TEMPVAR  =   MOTCAR(ADRESS(4,60)   ) !cvsm
+      CALL LECDON_SPLIT_OUTPUTPOINTS(TEMPVAR,CVSMOUTPUT,CVSM_OUT_FULL) !cvsm
+!     C-VSM RESULTS FILE
+      GAI_FILES(VSPRES)%NAME=MOTCAR( ADRESS(4,53) ) !cvsm
+      GAI_FILES(VSPRES)%FMT =MOTCAR( ADRESS(4,55) )(1:8) !cvsm
+      CALL MAJUS(GAI_FILES(VSPRES)%FMT) !cvsm
 !     NAMES OF PRIVATE VARIABLES
       N_NAMES_PRIV = MIN(4,DIMENS(4,42))
       IF(N_NAMES_PRIV.GT.0) THEN
@@ -734,7 +761,17 @@
           ENDIF
         ENDDO
       ENDIF
-
+!
+!     PRESCRIBED SOLID DISCHARGE DISTRIBUTION
+!
+      ALLOCATE(RATIO_DEBIMP(NSAND))
+      NPROP = DIMENS(2,8)
+      IF (NPROP.GT.0) THEN
+        DO I = 1, NPROP
+          RATIO_DEBIMP(I) = MOTREA(ADRESS(2,8)+I-1)
+        ENDDO
+      ENDIF
+!
       IF(NSAND.GT.0) THEN
         IF (.NOT.(CHARR.OR.SUSP)) THEN
           WRITE(LU,*) "YOU HAVE NON COHESIVE SEDIMENT BUT NO "//
@@ -1035,6 +1072,7 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!
 !----------------------------------------------------------------
 !
       RETURN
