@@ -352,13 +352,11 @@
               MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
      &                      WNODES(K)%TRAC(ITRAC)
             ENDIF
-            IF(WNODES(K)%QN.GT.0.D0) THEN
+            IF((WNODES(K)%QN.GT.0.D0).OR.(WNODES(K)%QN.LT.0.D0)) THEN
             TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &         WNODES(K)%TRAC(ITRAC) -
-     &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ELSE
-            TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &         WNODES(K)%TRAC(ITRAC) -
+     &         WNODES(K)%TRAC(ITRAC) - 
+!           The computation of discharge and by consequence the tracer is done explicitly
+!           thus TETAT should be equal to 0 in the following term (forced in lecdon)
      &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
             ENDIF
 !

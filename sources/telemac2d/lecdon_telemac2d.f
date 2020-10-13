@@ -128,7 +128,11 @@
 !+        V7P2
 !+   add coupling with Nestor
 !
-
+!history  C.COULET (ARTELIA)
+!+        09/10/2020
+!+        V8P2
+!+   Addition of output file to print discharge of weirs (type=2)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
@@ -392,6 +396,8 @@
           T2DBB2 = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DSEU') THEN
           T2DSEU = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DWOP') THEN
+          T2DWOP = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DBUS') THEN
           T2DBUS = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DBRC') THEN
@@ -1720,6 +1726,8 @@
       T2D_FILES(T2DBB2)%NAME=MOTCAR( ADRESS(4,87) )
 !     WEIRS DATA FILE
       T2D_FILES(T2DSEU)%NAME=MOTCAR( ADRESS(4,88) )
+!     WEIRS DISCHARGE OUTPUT FILE
+      T2D_FILES(T2DWOP)%NAME=MOTCAR( ADRESS(4,39) )
 !     CULVERTS/BRIDGES DATA FILE
       T2D_FILES(T2DBUS)%NAME=MOTCAR( ADRESS(4,90) )
 !     BREACHES DATA FILE
@@ -2123,6 +2131,12 @@
 !     ARE NOT DONE WITH THE SCHEMES CHECKED HERE.
 !
       IF(NTRAC.GT.0.AND.EQUA(14:15).EQ.'EF') THEN
+        IF(TYPSEUIL.EQ.2) THEN
+          TETAT = 0.D0
+          WRITE(LU,6001)
+7001      FORMAT(1X,'LECDON: WEIR TYPE = 2',/,1X,
+     &              'IMPOSED VALUE: TRACER IMPLICITATION = 0.')
+        ENDIF
         DO ITRAC=1,NTRAC
           IF(ICONVFT(ITRAC).NE.ADV_VOID.AND.
      &       ICONVFT(ITRAC).NE.ADV_CAR.AND.

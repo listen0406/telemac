@@ -1,0 +1,100 @@
+/---------------------------------------------------------------------
+/ TELEMAC2D Version v8p2 13 oct. 2020
+/ nom inconnu
+/---------------------------------------------------------------------
+
+/DEBUGGER                       =1
+/PROCESSEURS PARALLELES = 4
+
+/---------------------------------------------------------------------
+/ ENTREES-SORTIES, FICHIERS
+/---------------------------------------------------------------------
+
+NOMS DES TRACEURS                  ='TRACEUR         [g/l]'
+
+FICHIER DES RESULTATS              ='res_weir2.slf'
+
+FICHIER DES CONDITIONS AUX LIMITES ='geo_weirs2.cli'
+
+FICHIER DES FRONTIERES LIQUIDES    ='t2d_weirs2.liq'
+
+FICHIER DU CALCUL PRECEDENT        ='init_weirs2.slf'
+
+FICHIER DE DONNEES DES SEUILS      ='weirs2.txt'
+
+FICHIER DE SORTIE DES DEBITS DES SEUILS ='Qweirs2.csv'
+
+FICHIER DE GEOMETRIE               ='geo_weirs2.slf'
+
+/---------------------------------------------------------------------
+/ ENTREES-SORTIES, GENERALITES
+/---------------------------------------------------------------------
+
+SUITE DE CALCUL =VRAI
+
+
+/---------------------------------------------------------------------
+/ ENTREES-SORTIES, GRAPHIQUES ET LISTING
+/---------------------------------------------------------------------
+
+VARIABLES POUR LES SORTIES GRAPHIQUES =U,V,B,H,S,T1
+
+PERIODE POUR LES SORTIES GRAPHIQUES   =30
+
+BILAN DE MASSE                        =true
+
+PERIODE POUR LES SORTIES LISTING      =6
+
+
+/---------------------------------------------------------------------
+/ EQUATIONS
+/---------------------------------------------------------------------
+
+COEFFICIENT DE FROTTEMENT      =50
+
+VALEURS INITIALES DES TRACEURS =0
+
+LOI DE FROTTEMENT SUR LE FOND  =3
+
+
+/---------------------------------------------------------------------
+/ EQUATIONS, CONDITIONS LIMITES
+/---------------------------------------------------------------------
+
+OPTION POUR LES FRONTIERES LIQUIDES =1;1
+
+DEBITS IMPOSES                      =100;0
+
+PROFILS DE VITESSE                  =1;1
+
+COTES IMPOSEES                      =0;76
+
+VALEURS IMPOSEES DES TRACEURS       =100;0
+/---------------------------------------------------------------------
+/ EQUATIONS, TRACEUR
+/---------------------------------------------------------------------
+
+NOMBRE DE TRACEURS =1
+
+/---------------------------------------------------------------------
+/ PARAMETRES NUMERIQUES
+/---------------------------------------------------------------------
+
+NOMBRE DE SEUILS               =126
+
+NOMBRE DE PAS DE TEMPS         =4320
+
+CALCUL COMPATIBLE DES FLUX     =true
+
+TRAITEMENT DU SYSTEME LINEAIRE =2
+
+PAS DE TEMPS                   =10.0
+
+TYPE DES SEUILS                =2
+
+
+/---------------------------------------------------------------------
+/ PARAMETRES NUMERIQUES, SOLVEUR
+/---------------------------------------------------------------------
+
+SOLVEUR =1
