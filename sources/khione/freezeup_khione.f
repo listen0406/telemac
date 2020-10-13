@@ -318,7 +318,7 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IND_T,VK_FRZL,
-     &  SEED,ISEED,SEEDR,MINNK
+     &  ISEED,SEEDR,MINNK
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

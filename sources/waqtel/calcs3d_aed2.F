@@ -88,7 +88,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,J,K,IPLAN,ITRAC,IERR
-      DOUBLE PRECISION LAMB,RAY_SOL
+      DOUBLE PRECISION LAMB
+!     DOUBLE PRECISION RAY_SOL
 !
       INTRINSIC EXP
 !

@@ -24,8 +24,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, AT    , DDC   ,
-     &                                  VX_CTE, VY_CTE, X, Y,UV,VV
+!     USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, AT    , DDC   ,
+!    &                                  VX_CTE, VY_CTE, X, Y,UV,VV
       USE INTERFACE_TOMAWAC, EX_USER_ANAVEN => USER_ANAVEN
       IMPLICIT NONE
 
