@@ -176,12 +176,13 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_6:SISRES',
                             'ref_sis_different.slf',
                             #eps=[1e6] )
-                            eps=[2e-2])
+                            eps=[2e-2, 1e-2, 1e-4, 1e-2, 1e-3, 4e-2, 1e-6])
+
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:SISRES',
                             'vnv_6:SISRES',
-                            eps=[2e-2])
+                            eps=[2e-2, 1e-2, 1e-4, 1e-2, 1e-3, 4e-2, 1e-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T2DRES',
