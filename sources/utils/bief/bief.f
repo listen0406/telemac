@@ -6476,6 +6476,22 @@
         END FUNCTION DATE_MJD2SEC
       END INTERFACE
 !
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE CHECK_SORTGAI
+     &  ( CHAINE , NBRE , CHAINEHYD, IND_SED, YES2D, GRAP_PRINT2D)
+        IMPLICIT NONE
+        INTEGER, INTENT(IN) :: NBRE
+        INTEGER, INTENT(IN) :: IND_SED
+        LOGICAL, INTENT(IN) :: YES2D
+        LOGICAL, INTENT(IN), OPTIONAL :: GRAP_PRINT2D
+!
+        CHARACTER(LEN=72), INTENT(INOUT) :: CHAINE
+        CHARACTER(LEN=72), INTENT(INOUT) :: CHAINEHYD
+        END SUBROUTINE
+      END INTERFACE
+!
 !=======================================================================
 !
       END MODULE BIEF

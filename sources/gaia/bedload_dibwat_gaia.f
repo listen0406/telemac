@@ -13,36 +13,36 @@
 !>@brief Dibajnia & Watanabe formulation (1992).
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] ALPHAW Angle between wave and current
+!>@param[in]     U2D    Depth-averaged velocity x-direction
+!>@param[in]     V2D    Depth-averaged velocity y-direction
+!>@param[in]     UNORM  Mean current
 !>@param[in]     CF     Quadratic friction coefficient
-!>@param[in]     DENS   Relative density of sediment
-!>@param[in]     DCLA    Sediment grain diameter
-!>@param[in]     FCW    Wave-current friction factor
-!>@param[in]     FW     Quadratic friction coefficient (wave)
-!>@param[in]     GRAV   Acceleration of gravity
-!>@param[in]     NPOIN  Number of points
-!>@param[in]     PI     Pi
-!>@param[in,out] QSC    Bed load transport rate
-!>@param[in,out] T2     Work bief_obj structure
-!>@param[in,out] T3     Work bief_obj structure
-!>@param[in,out] THETAC Current angle to the x axis
-!>@param[in]     THETAW Wave direction (deg wrt ox axis)
 !>@param[in]     TOB    Bed shear stress (total friction)
 !>@param[in]     TOBW   Wave induced shear stress
-!>@param[in]     TW     Mean wave period
-!>@param[in,out] TW1    Mid period (u(t)>0)
-!>@param[in,out] TW2    Mid period (u(t)<0)
-!>@param[in]     U2D    Depth-averaged velocity x-direction
-!>@param[in]     UNORM  Mean current
-!>@param[in,out] UCN    Mean current at an angle to the wave
-!>@param[in,out] UCW    Mean current projected in the wave direction
 !>@param[in]     UW     Orbital wave velocity
+!>@param[in]     TW     Mean wave period
+!>@param[in]     FW     Quadratic friction coefficient (wave)
+!>@param[in]     THETAW Wave direction (deg wrt ox axis)
+!>@param[in]     NPOIN  Number of points
+!>@param[in]     XMVE   Fluid density
+!>@param[in]     DENS   Relative density of sediment
+!>@param[in]     GRAV   Acceleration of gravity
+!>@param[in]     DCLA    Sediment grain diameter
+!>@param[in]     XWC    Settling velocity
+!>@param[in]     PI     Pi
+!>@param[in,out] ALPHAW Angle between wave and current
+!>@param[in,out] T2     Work bief_obj structure
+!>@param[in,out] T3     Work bief_obj structure
+!>@param[in,out] UCW    Mean current projected in the wave direction
+!>@param[in,out] UCN    Mean current at an angle to the wave
 !>@param[in,out] UW1    Mean current in the wave direction
 !>@param[in,out] UW2    Mean current in the opposite direction
-!>@param[in]     V2D    Depth-averaged velocity y-direction
-!>@param[in]     XMVE   Fluid density
+!>@param[in,out] TW1    Mid period (u(t)>0)
+!>@param[in,out] TW2    Mid period (u(t)<0)
+!>@param[in,out] THETAC Current angle to the x axis
+!>@param[in]     FCW    Wave-current friction factor
+!>@param[in,out] QSC    Bed load transport rate
 !>@param[in]     XMVS   Sediment density
-!>@param[in]     XWC    Settling velocity
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_DIBWAT => BEDLOAD_DIBWAT_GAIA
@@ -50,8 +50,8 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!     GLOBAL VARIABLES
-!     -------------------
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       TYPE(BIEF_OBJ),   INTENT(IN)    :: U2D,V2D,UNORM, CF, TOB, TOBW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: UW, TW, FW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAW
@@ -64,6 +64,8 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: UW1, UW2, TW1   ! WORK ARRAY T7, T8, T9
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: TW2, THETAC     ! WORK ARRAY T10, T11
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FCW, QSC        ! WORK ARRAY T12
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
 !     ------------------

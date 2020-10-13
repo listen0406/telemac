@@ -1,10 +1,10 @@
 !                   *******************************
                     SUBROUTINE BEDLOAD_BAILARD_GAIA
 !                   *******************************
-!
      &(U2D,V2D,UNORM,TOB,TOBW,THETAW,UW,FW,CF,NPOIN,PI,
      & XMVE,GRAV,DENS,XWC,ALPHAW,QSCX,QSCY,QSSX,QSSY,
      & UC3X,UC3Y,US4X,US4Y,THETAC,FCW,QSC,QSS,HOULE,XMVS)
+!                    *******************************
 !
 !***********************************************************************
 ! GAIA
@@ -13,35 +13,36 @@
 !>@brief    Bailard formulation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] ALPHAW Angle of waves with ox
-!>@param[in]     CF     Quadratic friction coefficient
-!>@param[in]     DENS   Relative density of sediment
-!>@param[in,out] FCW    Wave-current friction angle
-!>@param[in]     FW     Quadratic friction coefficient (wave)
-!>@param[in]     GRAV   Acceleration of gravity
-!>@param[in]     HOULE  Logical, for wave effects
-!>@param[in]     NPOIN  Number of points
-!>@param[in]     PI     Pi
-!>@param[in,out] QSC    Bedload transport rate
-!>@param[in,out] QSCX   Bedload transport rate in the x-direction
-!>@param[in,out] QSCY   Bedload transport rate in the y-direction
-!>@param[in,out] QSS    Suspended load transport rate
-!>@param[in,out] QSSX   Suspended load transport rate in the x-direction
-!>@param[in,out] QSSY   Suspended load transport rate in the y-direction
-!>@param[in,out] THETAC Current angle to the x direction
-!>@param[in]     THETAW Wave direction (deg wrt ox axis)
+!>@param[in]     U2D    Depth-averaged velocity x-direction
+!>@param[in]     V2D    Depth-averaged velocity y-direction
+!>@param[in]     UNORM  Norm of the mean flow velocity
 !>@param[in]     TOB    Bed shear stress (total friction)
 !>@param[in]     TOBW   Wave induced shear stress
-!>@param[in]     U2D    Depth-averaged velocity x-direction
+!>@param[in]     THETAW Wave direction (deg wrt ox axis)
+!>@param[in]     UW     Orbital wave velocity
+!>@param[in]     FW     Quadratic friction coefficient (wave)
+!>@param[in]     CF     Quadratic friction coefficient
+!>@param[in]     NPOIN  Number of points
+!>@param[in]     PI     Pi
+!>@param[in]     XMVE   Fluid density
+!>@param[in]     GRAV   Acceleration of gravity
+!>@param[in]     DENS   Relative density of sediment
+!>@param[in]     XWC    Settling velocity
+!>@param[in,out] ALPHAW Angle of waves with ox
+!>@param[in,out] QSCX   Bedload transport rate in the x-direction
+!>@param[in,out] QSCY   Bedload transport rate in the y-direction
+!>@param[in,out] QSSX   Suspended load transport rate in the x-direction
+!>@param[in,out] QSSY   Suspended load transport rate in the y-direction
 !>@param[in,out] UC3X   Work array
 !>@param[in,out] UC3Y   Work array
-!>@param[in]     UNORM  Norm of the mean flow velocity
 !>@param[in,out] US4X   Work array
 !>@param[in,out] US4Y   Work array
-!>@param[in]     UW     Orbital wave velocity
-!>@param[in]     V2D    Depth-averaged velocity y-direction
-!>@param[in]     XMVE   Fluid density
-!>@param[in]     XWC    Settling velocity
+!>@param[in,out] THETAC Current angle to the x direction
+!>@param[in,out] FCW    Wave-current friction angle
+!>@param[in,out] QSC    Bedload transport rate
+!>@param[in,out] QSS    Suspended load transport rate
+!>@param[in]     HOULE  Logical, for wave effects
+!>@param[in]     XMVS   TODO
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_BAILARD => BEDLOAD_BAILARD_GAIA
@@ -49,20 +50,23 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!     GLOBAL VARIABLES
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ),   INTENT(IN)    :: U2D,V2D,UNORM, TOB
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOBW, THETAW, UW, FW, CF
       INTEGER,          INTENT(IN)    :: NPOIN
       LOGICAL,          INTENT(IN)    :: HOULE
       DOUBLE PRECISION, INTENT(IN)    :: PI, XMVE, GRAV, DENS, XWC,XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ALPHAW        ! WORK ARRAY T1
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSCX, QSCY    ! WORK ARRAY T2 AND T3
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSSX, QSSY    ! WORK ARRAY T4 AND T5
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UC3X, UC3Y    ! WORK ARRAY T6 AND T7
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: US4X, US4Y    ! WORK ARRAY T8 AND T9
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: THETAC, FCW   ! WORK ARRAY T10 AND T11
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ALPHAW
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSCX, QSCY
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSSX, QSSY
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UC3X, UC3Y
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: US4X, US4Y
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: THETAC, FCW
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
 !
 !     LOCAL VARIABLES
 !
@@ -104,7 +108,7 @@
         ! ********************* !
         ! I - CURRENT REFERENCE SYSTEM !
         ! ********************* !
-        U3X = UNORM%R(I)**3
+        U3X = UNORM%R(I)**3 
      &      + UNORM%R(I)*UW%R(I)**2 * (1 + COS(2.D0*ALPHAW%R(I))/ 2.D0)
         U3Y = UNORM%R(I)*UW%R(I)**2 * SIN(2.D0*ALPHAW%R(I)) / 2.D0
         ! ********************************************** !

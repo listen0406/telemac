@@ -198,7 +198,7 @@ class TelemacCas():
                 list_choix = self.dico.data[key][choix]
                 # Special treatment for grapchi outputs like keywords
                 if key in SPECIAL:
-                    if key == 'COUPLING WITH':
+                    if ";" in value:
                         list_val = value.split(";")
                     else:
                         list_val = value.split(",")

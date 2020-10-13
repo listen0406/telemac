@@ -93,6 +93,7 @@ class VnvStudy(AbstractVnvStudy):
 
 
         points = [2000., 0.]
+        points2 = [[2000.,0.]]
 
         timeseries_z = res_vnv_1_t3dres.get_timeseries_on_vertical_segment(\
                 'ELEVATION Z', points)
@@ -102,7 +103,7 @@ class VnvStudy(AbstractVnvStudy):
         fig, ax = plt.subplots(figsize=(12, 7))
 
         # Plotting vertical section
-        plot1d(ax, timeseries_vel[-1, :], timeseries_z[-1, :],
+        plot1d(ax, timeseries_vel[:,-1], timeseries_z[:,-1],
                x_label='Velocity U [m/s]',
                y_label='Elevation Z [m]',
                plot_label=\
@@ -116,19 +117,47 @@ class VnvStudy(AbstractVnvStudy):
         plt.savefig(fig_name)
         plt.clf()
 
-        # Plotting vertical section
         timeseries_conc = res_vnv_1_t3dres.get_timeseries_on_vertical_segment(\
                 'COH SEDIMENT1', points)
+        ustar = res_vnv_1_t3dhyd.get_timeseries_on_points('FRICTION VELOCIT', points2)
+
+        #Plotting Rouse profile against analytical solution
+
+        ws = -1.e-3
+        vkarman = 0.4
+
+        z = timeseries_z[:,-1]
+        z0 = z[0]
+        h = z[-1]-z[0]
+        zh = []
+        for i in range(len(z)):
+            z[i] = z[i] - z0
+        for i in range(len(z)):
+            zh.append(z[i] / h)
+            z[i] = z[i] + (0.01/30.) / (z[-1]-z[0])
+
+        ssc = timeseries_conc[:,-1]
+        Ca = ssc[2]
+
+        Rouse=[]
+        for i in range(len(z)-1):
+            ssc[i] = ssc[i]/Ca
+            Rouse.append(( (z[i]/z[2]) * ( (h-z[2])/(h-z[i]) ) ) ** (ws/(vkarman*ustar[0][-1])))
+        Rouse.append(0.)
 
         fig, ax = plt.subplots(figsize=(12, 7))
 
         # Plotting 3d points
-        plot1d(ax, timeseries_conc[-1, :], timeseries_z[-1, :],
-               x_label='Suspended concentration [g/L]',
-               y_label='Elevation Z [m]',
+        plot1d(ax, ssc, zh,
                plot_label=\
-         'Velocity profile on the vertical at {} at the last time step'\
-         .format(points))
+               'Simulated results at point {} at the last time step'\
+               .format(points))
+        plot1d(ax, Rouse, zh,
+               x_label='Normalized suspended concentration [-]',
+               y_label='Normalized elevation Z [-]',
+               plot_label=\
+               'Analytical solution at point {} at the last time step'\
+               .format(points))
 
         ax.legend()
 
@@ -141,7 +170,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_1_t3dres,
                    plot_mesh=True,
-                   fig_size=(12, 7),
+                   fig_size=(10,1),
                    fig_name='img/mesh')
 
 
@@ -151,7 +180,7 @@ class VnvStudy(AbstractVnvStudy):
                    record=-1,
                    filled_contours=True,
                    cmap_name='viridis',
-                   fig_size=(12, 7),
+                   fig_size=(15, 3),
                    fig_name='img/sediment_plan_view')
 
 
@@ -164,6 +193,8 @@ class VnvStudy(AbstractVnvStudy):
                 record=-1,
                 filled_contours=True,
                 fig_size=(12, 7),
+                x_label='X (m)',
+                y_label='Z elevation (m)',
                 fig_name='img/sediment_section')
 
         # TODO: change cmap
@@ -175,6 +206,8 @@ class VnvStudy(AbstractVnvStudy):
                 record=-1,
                 filled_contours=True,
                 fig_size=(12, 7),
+                x_label='X (m)',
+                y_label='Z elevation (m)',
                 fig_name='img/velocityU_section')
 
         # Closing files

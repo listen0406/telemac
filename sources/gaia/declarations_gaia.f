@@ -339,10 +339,6 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FLUERT
 !
-!>    Concentration of sediment at time n per class
-!
-      TYPE(BIEF_OBJ), TARGET :: CS
-!
 !>    Sediment equilibrium concentration
 !
       TYPE(BIEF_OBJ), TARGET :: CSTAEQ
@@ -444,6 +440,10 @@
 !
       DOUBLE PRECISION,DIMENSION(:,:), ALLOCATABLE :: RATIO_MUD_SAND
 !
+!>    Ratio of sand in the prescribed solid discharge
+!
+      DOUBLE PRECISION,DIMENSION(:), ALLOCATABLE :: RATIO_DEBIMP
+!
 ! Variables allocated only for SUSPENSION_ERODE
       DOUBLE PRECISION, ALLOCATABLE :: QER_MUD(:),QER_SAND(:),TIME(:)
       DOUBLE PRECISION, ALLOCATABLE :: QE_MOY(:)
@@ -467,6 +467,11 @@
 !     variable for mass balance
 !
       DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: SUMBEDLOAD_B_FLUX
+!
+!>    cumulated mass through bedload boundary per class per time step (kg/s)
+!
+      DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: MCUMUCLA
+!
 !
 !-----------------------------------------------------------------------
 !
@@ -531,6 +536,14 @@
 !>    Layer thicknesses as double precision
 !
       DOUBLE PRECISION,DIMENSION(:,:),TARGET,ALLOCATABLE :: ES
+!
+!>    conversion mass to thickness
+!
+      DOUBLE PRECISION,DIMENSION(:,:),TARGET,ALLOCATABLE::M2T
+!
+!>    conversion mass per area to thickness
+!
+      DOUBLE PRECISION,DIMENSION(:),TARGET,ALLOCATABLE :: MPA2T
 !
 !>    Sediment composition : sand (for output variables)
 !
@@ -638,7 +651,7 @@
 !
 !      KEYWORDS AND PARAMETERS
 !
-!>    Maximum layer number in a vertical sorting profile for each point (uhm)
+!>    Maximum layer number in a vertical sorting profile for each point
 !
       INTEGER, ALLOCATABLE :: PRO_MAX(:)
 !
@@ -746,6 +759,18 @@
 !
       INTEGER :: NSUSP_TEL
 !
+!>    Number of prescribed suspended sediments for TELEMAC3D or TELEMAC2D
+!
+      INTEGER :: NPRESED
+!
+!>    Number of sediment vertical profiles
+!
+      INTEGER :: NVERPROSED
+!
+!>    Number of suspended sediments at the sources
+!
+      INTEGER :: NSEDSCE
+!
 !>    Maximum number of layers on the mesh
 !
       INTEGER, PARAMETER :: NLAYMAX = 20
@@ -799,6 +824,10 @@
 !
       INTEGER NSOLDIS
 !
+!>    Number of class proportion for imposed discharge given by user
+!
+      INTEGER NPROP
+!
 !>    Maximum number of iterations used for ensuring positive
 !!    layer thickness. Beware that with larger time steps
 !!    this parameter should be increased.
@@ -811,7 +840,7 @@
 !
 !>    Index in varsor for output variables
 !
-      INTEGER NVAR_RATIOS,NVAR_QSCL,NVAR_CS,NVAR_QS_C,NVAR_QSXC,
+      INTEGER NVAR_RATIOS,NVAR_QSCL,NVAR_QS_C,NVAR_QSXC,
      &   NVAR_QSYC,NVAR_QSCL_C,
      &   NVAR_LAYTHI,NVAR_LAYCONC,NVAR_PRIV,NVAR_RATIOM,
      &   NVAR_VARCL,NVAR_ADVAR,NVAR_MASS_S,NVAR_MASS_M,
@@ -839,6 +868,53 @@
 !>    Option for finite volumes (see cvtrvf)
 !
       INTEGER OPTVF_GAI
+!
+!>    Scheme for advection of suspended sediments
+!
+      INTEGER, ALLOCATABLE :: SCHADVSED(:)
+!
+!>    Advection scheme options for suspended sediments
+!
+      INTEGER, ALLOCATABLE :: OPTADV_SED(:)
+!
+!>    Scheme for diffusion of suspended sediments in 3D
+!
+      INTEGER SCHDSED
+!
+!     Sediment vertical profiles
+!
+      INTEGER, ALLOCATABLE :: VERPROSED(:)
+!
+!> For the Continous Vertical Sorting MODEL
+!
+!>    Type of the Vertical Grain Sorting: Hirano Layers or Continous-VSM
+!
+      INTEGER VSMTYPE
+!
+!>    Maximum Number of Profile SECTIONS
+!
+      INTEGER PRO_MAX_MAX
+!
+!>    Printout Period for Full Vertical Sorting Model: PRO_D & PRO_F
+!
+      INTEGER CVSMPPERIOD
+!
+!>    CHOOSE POINTS or FULL MODEL AS PRINTOUT
+!
+      INTEGER CVSMOUTPUT(100)    !Limited to 100 for no specific reason
+!
+!>    CHOOSE A MODEL FOR ESTIMATION OF A DYNAMIC ACTIVE LAYER THICKNESS
+!
+      INTEGER ALT_MODEL
+!
+!>    COUPLING PERIOD USED IN CVSM TO CALCULATE THE TIME, SHOULD COME FROM TELEMAC ONE DAY
+      INTEGER PERCOU
+!
+!>    GRAPHIC PRINTOUT PERIOD
+      INTEGER LEOPR
+!
+!>    LISTING PRINTOUT PERIOD
+      INTEGER LISPR
 !
 !-----------------------------------------------------------------------
 !
@@ -996,6 +1072,14 @@
 !
       LOGICAL :: YAFLULIM_GAI
 !
+!>     C-VSM WRITES OUT (OR NOT) IN THIS TIMESTEP
+!
+      LOGICAL :: CVSM_OUT
+
+!>     C-VSM_FULL WRITES OUT (OR NOT) EVER
+!
+      LOGICAL :: CVSM_OUT_FULL
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
@@ -1100,6 +1184,11 @@
 !>    Total volume of sediment of each class
 !
       DOUBLE PRECISION VOLTOT(NSICLM)
+!
+!>    Initial volume of sediment of each class for CVSM
+!
+      DOUBLE PRECISION VOLINI(NSICLM)
+
 !
 !>    Total mass of sediment of each class
 !
@@ -1231,16 +1320,40 @@
 !>    Threshold concentration for hindered settling
 !
       DOUBLE PRECISION :: CINI
+!
+!>    sand fraction for Wilcock & Crowe transport formula
+!
+      DOUBLE PRECISION, ALLOCATABLE :: SANFRA(:)
+!
+!>    Initial values of suspended sediments
+!
+      DOUBLE PRECISION, ALLOCATABLE :: SED0(:)
+!
+!>    Prescribed values of suspended sediments
+!
+      DOUBLE PRECISION, ALLOCATABLE :: PRESED(:)
+!
+!>    Values of suspended sediments at the sources
+!
+      DOUBLE PRECISION, ALLOCATABLE :: SEDSCE(:,:)
+!
+!>    Coefficient for diffusion of suspended sediments in 2D
+!
+      DOUBLE PRECISION :: DIFSEDNU
+!
+!>    Coefficient for horizontal diffusion of suspended sediments in 3D
+!
+      DOUBLE PRECISION, ALLOCATABLE :: DNUSEDH(:)
+!
+!>    Coefficient for vertical diffusion of suspended sediments in 3D
+!
+      DOUBLE PRECISION, ALLOCATABLE :: DNUSEDV(:)
+!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS
 !
 !-----------------------------------------------------------------------
-!
-!     SAND FRACTION FOR WILCOCK & CROWE TRANSPORT FORMULA
-!
-      DOUBLE PRECISION, ALLOCATABLE :: SANFRA(:)
-!
 !>    Title of the case
 !
       CHARACTER(LEN=72) TITCA
@@ -1289,7 +1402,7 @@
 !
 !>    Solver for the diffusion of sediment
 !
-      TYPE(SLVCFG) :: SLVSED
+      TYPE(SLVCFG), ALLOCATABLE :: SLVSED(:)
 !
 !-----------------------------------------------------------------------
 !

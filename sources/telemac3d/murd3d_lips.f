@@ -4,8 +4,8 @@
 !
      &(SFC,FC,FN,VOLU,VOLUN,XB,DIM1XB,
      & FNSUB,TRA02,SFNSUB,STRA02,STRA03,IKLE3,MESH2D,MESH3D,
-     & NELEM3,NELMAX,NPOIN3,DT,INFOR,CALFLU,FLUX,FLUEXT,S0F,NSCE,ISCE,
-     & KSCE,SOURCES,FSCE,RAIN,PLUIE,TRAIN,NPOIN2,MINFC,MAXFC,
+     & NELEM3,NELMAX,NPOIN3,DT,INFOR,CALFLU,FLUXB,FLUX,FLUEXT,S0F,NSCE,
+     & ISCE,KSCE,SOURCES,FSCE,RAIN,PLUIE,TRAIN,NPOIN2,MINFC,MAXFC,
      & GLOSEG,DIMGLO,NSEG,NPLAN,IELM3,OPTSOU,
      & NPTFR3,NBOR3,FLUEXTPAR,FBORL,ZN,FI_I,TRAV10,
      & TETAF_VAR,BEDBOU,BEDFLU,NCO_DIST,NSP_DIST,
@@ -73,6 +73,7 @@
 !| FLUEXT         |-->| OUTPUT FLUX BY NODE
 !| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE IN PARALLEL
 !| FLUX           |<->| FLUXES TO BE CHANGED
+!| FLUXB          |<->| FLUX FOR F FOR BALANCE
 !| FN             |-->| VARIABLE AT TIME N
 !| FSCE           |-->| SOURCE
 !| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
@@ -139,6 +140,7 @@
       USE BIEF
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC3D, ONLY : MAXFRO,NUMLIQ
       USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
@@ -167,6 +169,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: DT,TRAIN
       DOUBLE PRECISION, INTENT(INOUT) :: FNSUB(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN3)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUXB(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX
       DOUBLE PRECISION, INTENT(INOUT) :: TETAF_VAR(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: XB(DIM1XB,NELEM3)
@@ -189,7 +192,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          :: I,ISEG,IPOIN,IPTFR3,IELEM
+      INTEGER          :: I,ISEG,IPOIN,IPTFR3,IELEM,ILIQ
       INTEGER          :: IS,IIS,I1,I2,I3,I4,I5,I6,ICOR,N,IP,ITER
       DOUBLE PRECISION :: SECU,C,LOCALMIN,LOCALMAX,COEF
       DOUBLE PRECISION :: SURNSP,DDT
@@ -718,6 +721,22 @@
      &           TETAF_VAR(IPOIN)*FC(IPOIN))
               ENDIF
             ENDDO
+!
+            DO IPTFR3=1,NPTFR3
+              IPOIN=NBOR3(IPTFR3)
+              ILIQ=NUMLIQ%I(IPTFR3)
+              IF(ILIQ.GT.0) THEN
+                IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
+                  FLUXB(ILIQ)=FLUXB(ILIQ)
+     &                       +DDT*FLUEXT(IPOIN)*FBORL(IPTFR3)
+                ELSE
+                  FLUXB(ILIQ)=FLUXB(ILIQ)+FLUEXT(IPOIN)*DDT*
+     &              ((1.D0-TETAF_VAR(IPOIN))*FNSUB(IPOIN)+
+     &              TETAF_VAR(IPOIN)*FC(IPOIN))
+                ENDIF
+              ENDIF
+            ENDDO
+!
             IF(NSCE.GT.0) THEN
               IF(OPTSOU.EQ.1) THEN
 !               SOURCE NOT CONSIDERED AS A DIRAC
@@ -729,10 +748,16 @@
                   DO IP=1,NPOIN3
                     IF(SOURCES%ADR(IS)%P%R(IP).GT.0.D0) THEN
                       FLUX=FLUX-DDT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)
+                      FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)-DDT*FSCE(IS)
+     &                                     *SOURCES%ADR(IIS)%P%R(IP)
                     ELSE
                       FLUX=FLUX-DDT*SOURCES%ADR(IIS)%P%R(IP)*
      &               ((1.D0-TETAF_VAR(IP)*FNSUB(IP)
      &                     +TETAF_VAR(IP)*FC(IP)))
+                      FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                                -DDT*SOURCES%ADR(IIS)%P%R(IP)
+     &                                   *((1.D0-TETAF_VAR(IP)*FNSUB(IP)
+     &                                          +TETAF_VAR(IP)*FC(IP)))
                     ENDIF
                   ENDDO
                 ENDDO
@@ -747,10 +772,16 @@
                     IP=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                     IF(SOURCES%ADR(1)%P%R(IP).GT.0.D0) THEN
                       FLUX=FLUX-DDT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)
+                      FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)-DDT*FSCE(IS)
+     &                                     *SOURCES%ADR(IIS)%P%R(IP)
                     ELSE
                       FLUX=FLUX-DDT*SOURCES%ADR(IIS)%P%R(IP)*
      &               ((1.D0-TETAF_VAR(IP)*FNSUB(IP)
      &                     +TETAF_VAR(IP)*FC(IP)))
+                      FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                                -DDT*SOURCES%ADR(IIS)%P%R(IP)
+     &                                   *((1.D0-TETAF_VAR(IP)*FNSUB(IP)
+     &                                          +TETAF_VAR(IP)*FC(IP)))
                     ENDIF
                   ENDIF
                 ENDDO
@@ -775,6 +806,9 @@
 !                 FLUX EXITING THE DOMAIN
                   FLUX=FLUX-DDT*BEDFLU%R(IP)*
      &            ((1.D0-TETAF_VAR(IP)*FNSUB(IP)+TETAF_VAR(IP)*FC(IP)))
+                  FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)
+     &                                -DDT*BEDFLU%R(IP)
+     &           *((1.D0-TETAF_VAR(IP)*FNSUB(IP)+TETAF_VAR(IP)*FC(IP)))
                 ENDIF
               ENDDO
             ENDIF

@@ -1,6 +1,11 @@
 Trunk
 ===========================
 
+GAIA: new keywords for sediments, CVSM model added to Gaia, new listing output
+for sediments mass balance (and tracers), new test cases, new postel function
+to extract sediment mass information, new structure for the user doc but still
+work in progress.
+
 DOCUMENTATION: Updated doxygen for sources and Python. Notebooks will also be
 avaialble in html format (documentation/notebooks/index.html)
 

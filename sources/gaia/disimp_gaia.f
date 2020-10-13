@@ -43,7 +43,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER K,IELM
+      INTEGER K,IELM,IELEB
 !
       DOUBLE PRECISION Q1
 !
@@ -59,12 +59,11 @@
 !     THE LAST NODE ON THE BOUNDARY. IN FACT THIS SEGMENT WILL BE SOLID
 !     AND WILL HAVE A MASK ALREADY SET TO ZERO.
 !
-      DO K=1,NPTFR
-        IF(NUMLIQ(K).EQ.IFRLIQ) THEN
-          WORK1%R(K)=MASK(K)
-        ELSE
-          WORK1%R(K)=0.D0
-        ENDIF
+      CALL OS( 'X=0     ' , X=WORK1 )
+!
+      DO IELEB=1,MESH%NELEB
+        K=MESH%IKLBOR%I(IELEB)
+        IF(NUMLIQ(K).EQ.IFRLIQ) WORK1%R(IELEB)=MASK(IELEB)
       ENDDO
 !
 !     Q2BOR IS INTEGRATED ALONG THE BOUNDARY
