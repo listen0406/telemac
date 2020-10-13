@@ -425,6 +425,9 @@ class TelemacCas():
                     proc = re.match(VAL_EQUALS, cas_stream)
 
             # final append
+            # Handle case when comment at end of line (need to add a space before tail)
+            if tail != '' and tail[0] == '/' and frline != '':
+                tail = ' ' + tail
             fr_lines.append(frline + tail)
             gb_lines.append(gbline + tail)
 
