@@ -96,8 +96,10 @@
           CALL PREP_ADVECTION_GAIA(U,V,0,1,
      &         ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
      &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN)
+
           DO IS=1,NPOIN
-            SMTR%ADR(ITRAC)%P%R(IS)=(FLUER_ADV%R(IS)-FLUDPT_ADV%R(IS))*
+            SMTR%ADR(ITRAC)%P%R(IS)=
+     &      (FLUER_ADV%R(IS)+FLUDPT_ADV%R(IS)*TN%ADR(ITRAC)%P%R(IS))*
      &                              H%R(IS)
           ENDDO
         ENDIF

@@ -63,8 +63,8 @@
 !
       DO IFF=1,NF
         DO IPLAN=1,NDIRE
-          DUMMY(IPLAN,IFF) = P_DMAX(DUMMY(IPLAN,IFF))+
-     &                       P_DMIN(DUMMY(IPLAN,IFF))
+          DUMMY(IPLAN,IFF) = P_MAX(DUMMY(IPLAN,IFF))+
+     &                       P_MIN(DUMMY(IPLAN,IFF))
         ENDDO
       ENDDO
 !

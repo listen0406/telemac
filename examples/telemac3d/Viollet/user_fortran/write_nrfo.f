@@ -32,6 +32,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_MAX, P_MIN
 !
       IMPLICIT NONE
 !
@@ -56,9 +57,6 @@
       CHARACTER(LEN=10) TEXT1
 !
       DATA EPS / 1.D-6 /
-!
-      DOUBLE PRECISION P_DMAX,P_DMIN
-      EXTERNAL P_DMAX,P_DMIN
 !
 !-----------------------------------------------------------------------
 !
@@ -105,8 +103,8 @@
       T_MAX = MAXVAL(TEMP)
 !
       IF(NCSIZE.GT.1) THEN
-        T_MIN = P_DMAX(T_MIN) + P_DMIN(T_MIN)
-        T_MAX = P_DMAX(T_MAX) + P_DMIN(T_MAX)
+        T_MIN = P_MAX(T_MIN) + P_MIN(T_MIN)
+        T_MAX = P_MAX(T_MAX) + P_MIN(T_MAX)
       ENDIF
 !
       DTEMP = T_MAX-T_MIN
@@ -139,12 +137,12 @@
 !
       IF(NCSIZE.GT.1) THEN
         DO IPLAN=1,NPLAN
-          VITU1(IPLAN) = P_DMAX(VITU1(IPLAN)) +  P_DMIN(VITU1(IPLAN))
-          VITU2(IPLAN) = P_DMAX(VITU2(IPLAN)) +  P_DMIN(VITU2(IPLAN))
-          VITU3(IPLAN) = P_DMAX(VITU3(IPLAN)) +  P_DMIN(VITU3(IPLAN))
-          TEMP1(IPLAN) = P_DMAX(TEMP1(IPLAN)) +  P_DMIN(TEMP1(IPLAN))
-          TEMP2(IPLAN) = P_DMAX(TEMP2(IPLAN)) +  P_DMIN(TEMP2(IPLAN))
-          TEMP3(IPLAN) = P_DMAX(TEMP3(IPLAN)) +  P_DMIN(TEMP3(IPLAN))
+          VITU1(IPLAN) = P_MAX(VITU1(IPLAN)) +  P_MIN(VITU1(IPLAN))
+          VITU2(IPLAN) = P_MAX(VITU2(IPLAN)) +  P_MIN(VITU2(IPLAN))
+          VITU3(IPLAN) = P_MAX(VITU3(IPLAN)) +  P_MIN(VITU3(IPLAN))
+          TEMP1(IPLAN) = P_MAX(TEMP1(IPLAN)) +  P_MIN(TEMP1(IPLAN))
+          TEMP2(IPLAN) = P_MAX(TEMP2(IPLAN)) +  P_MIN(TEMP2(IPLAN))
+          TEMP3(IPLAN) = P_MAX(TEMP3(IPLAN)) +  P_MIN(TEMP3(IPLAN))
         ENDDO
       ENDIF
 !

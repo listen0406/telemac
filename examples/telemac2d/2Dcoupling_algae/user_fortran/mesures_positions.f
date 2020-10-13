@@ -96,7 +96,7 @@
         XSOM1(9)  = 419.508517
         XSOM1(10) = 378.873186
         XSOM1(11) = 350.787001
-        XSOM1(12) = 325.688708 
+        XSOM1(12) = 325.688708
         XSOM1(13) = 309.554092
         XSOM1(14) = 301.187994
         XSOM1(15) = 304.773465
@@ -208,9 +208,9 @@
         F_MES_ALG='../polygon_particles.txt'
         IF(IPID.EQ.0)THEN
           OPEN(9994,FILE=F_MES_ALG)
-          write(9994,*)
+          WRITE(9994,*)
      &    'Number of un-mobilised particles in polygon areas'
-          write(9994,*) 
+          WRITE(9994,*)
      &    'Time, Area 1, Area 2, Area 3'
         ENDIF
 !
@@ -335,11 +335,11 @@
 !-----------------------------------------------------------------------
 ! WRITE RESULTS
 !-----------------------------------------------------------------------
-! 
+!
       IF(IPID.EQ.0)THEN
-        if (1*(lt/1).eq.lt) then
-          write(9994,*) LT*DT, N_1_W, N_2_W, N_3_W
-        endif
+        IF (1*(LT/1).EQ.LT) THEN
+          WRITE(9994,*) LT*DT, N_1_W, N_2_W, N_3_W
+        ENDIF
       END IF
 !
       RETURN

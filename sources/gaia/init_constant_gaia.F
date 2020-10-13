@@ -11,9 +11,9 @@
 !>@brief Sets the constants used by gaia.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] KARIM_HOLLY_YAN KARIM, HOLLY & YANG constant
-!>@param[in] KARMAN          VON KARMAN constant
-!>@param[in] PI              pi
+!>@param[in,out] KARIM_HOLLY_YAN KARIM, HOLLY & YANG constant
+!>@param[in,out] KARMAN          VON KARMAN constant
+!>@param[in,out] PI              pi
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL

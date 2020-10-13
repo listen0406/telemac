@@ -547,6 +547,7 @@ files: bief_def.f
   read_submit.f
   sortie.f
   addtracer.f
+  check_sortgai.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -613,7 +614,29 @@ files: declarations_gaia.f
   gaia_bedload_update.f
   bed1_consolidation_layer.f
   gaia_consolidation.f
+  mean_grain_size_gaia.f
+  activelayer.f
   bed1_update_activelayer_hirano.f
+  cvsp_outputfiles_gaia.f
+  cvsp_add_fraction_gaia.f
+  cvsp_add_section_gaia.f
+  cvsp_p_gaia.f
+  cvsp_check_f_gaia.f
+  layers_p_gaia.f
+  cvsp_check_steady_gaia.f
+  cvsp_integrate_volume_gaia.f
+  cvsp_compress_brut_gaia.f
+  cvsp_compress_dp_gaia.f
+  cvsp_db_gaia.f
+  cvsp_alt_gaia.f
+  cvsp_check_anything_gaia.f
+  cvsp_check_mass_bilan_gaia.f
+  cvsp_make_actlay_gaia.f
+  cvsp_compress_clean_gaia.f
+  cvsp_rm_fraction_gaia.f
+  cvsp_write_profile_gaia.f
+  cvsp_main_gaia.f
+  cvsp_interface.f
   gaia_evolutions.f
   calcuw_gaia.f
   read_fic_conc_gaia.f
@@ -623,7 +646,6 @@ files: declarations_gaia.f
   conlit_gaia.f
   corstr_gaia.f
   entete_gaia.f
-  mean_grain_size_gaia.f
   coefro_gaia.f
   ride_gaia.f
   ride_vr_gaia.f
@@ -657,6 +679,9 @@ files: declarations_gaia.f
   prep_advection_gaia.f
   user_bed_init.f
   bed1_init_sediment_gaia.f
+  cvsp_check_l_gaia.f
+  cvsp_output_init_gaia.f
+  cvsp_init_gaia.f
   init_constant_gaia.F
   init_transport_gaia.f
   init_zero_gaia.f
@@ -828,6 +853,7 @@ files: declarations_sisyphe.f
   interface_sisyphe_bedload.f
   interface_sisyphe_suspension.f
   interface_sisyphe.f
+  cvsp_outputfiles.f
   ad_set_sisyphe.F
   bedload_diffin.f
   bedload_nerbed_vf.f
@@ -873,7 +899,6 @@ files: declarations_sisyphe.f
   user_conlit.f
   conlit.f
   corstr_sisyphe.f
-  cvsp_outputfiles.f
   cvsp_add_fraction.f
   cvsp_add_section.f
   cvsp_p.f

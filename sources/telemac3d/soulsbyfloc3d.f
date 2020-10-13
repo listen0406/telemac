@@ -36,8 +36,8 @@
 !
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3
       TYPE(BIEF_OBJ), INTENT(IN)      :: HN
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: WCHU
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,NPLAN
-      DOUBLE PRECISION, INTENT(INOUT) :: WCHU(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: UETCAR(NPOIN2),FC(NPOIN3)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -92,9 +92,10 @@
 !
 !         LIMIT THE SETTLING VELOCITY IN VERY SHALLOW WATER
 !         THIS WILL USUALLY BE UNNECESSARY SINCE HMIN IS USUALLY LARGER
-          IF(HN%R(IPOIN).LT.0.01D0) THEN
+          IF(HN%R(IPOIN).LT.0.01D0.OR.USTAR.LT.0.00001.OR.
+     &      FC(IP).LT.1.E-6) THEN
 !           if inside loop?
-            WCHU(IP) = 0.0002D0
+            WCHU%R(IP) = 0.0002D0
           ELSE
 !
 !           COMPUTE DIMENSIONLESS CONCENTRATION IN SAME WAY AS SOULSBY
@@ -172,7 +173,7 @@
 !
 !           GET WEIGHTED AVERAGE (BASED ON RR) TO PROVIDE THE EFFECTIVE
 !           SETTLING VELOCITY:
-            WCHU(IP) = MAX(WS_MAC*RR+(1.D0-RR)*WS_MIC,0.0002D0)
+            WCHU%R(IP) = MAX(WS_MAC*RR+(1.D0-RR)*WS_MIC,0.0002D0)
 !
           ENDIF
 !

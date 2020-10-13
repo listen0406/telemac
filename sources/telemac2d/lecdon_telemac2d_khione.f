@@ -35,7 +35,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER            :: I,K
+      INTEGER            :: K
       INTEGER            :: MOTINT(MAXKEYWORD)
       INTEGER            :: TROUVE(4,MAXKEYWORD)
       INTEGER            :: ADRESS(4,MAXKEYWORD)
@@ -48,10 +48,6 @@
       CHARACTER(LEN=72)  :: MOTCLE(4,MAXKEYWORD,2)
 
       INTEGER :: ID_DICO, ID_CAS
-!
-!-----------------------------------------------------------------------
-!
-      CHARACTER(LEN=2) CHAR2
 !
 !-----------------------------------------------------------------------
 !

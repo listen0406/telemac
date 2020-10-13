@@ -16,43 +16,31 @@
 !>@brief Computes the mass evolution for the bedload transport.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] BREACH     Indicator for non erodible bed (finite volumes shemes)
-!>@param[in,out] CALFA      Cosinus of the angle between mean flow and transport
+!>@param[in]     S          TODO
 !>@param[in,out] COEFPN     Correction of transport for sloping bed effect
-!>@param[in]     DEBUG      Flag for debugging
-!>@param[in,out] DT         Time step
-!>@param[in,out] EBOR       Boundary condition for bed evolution (dirichlet)
-!>@param[in]     ENTETS     Logical, if yes information is given on mass conservation
-!>@param[in]     FLBCLA     Block of fluxes at boundary for each class
-!>@param[in]     ICLA       Class number
-!>@param[in]     IELMT      Number of elements
-!>@param[in]     KDDL       Convention for degree of freedom
-!>@param[in]     KDIR       Convention for dirichlet point
-!>@param[in]     KENT       Convention for liquid input with prescribed value
+!>@param[in,out] CALFA      Cosinus of the angle between mean flow and transport
+!>@param[in,out] SALFA      Sinus of the angle between transport rate and current
 !>@param[in,out] LIMTEC     Type of boundary condition
-!>@param[in]     LIQBOR     Type of boundary condition for bedload discharge
-!>@param[in]     MASK       Block of masks, every one for a type of boundary
+!>@param[in,out] EBOR       Boundary condition for bed evolution (dirichlet)
 !>@param[in]     MASKEL     Masking of elements
-!>@param[in,out] EVCL_MB    Mass evolution (per class) during a time step
-!>@param[in]     MASS_SAND  Mass of sand of the first layer
-!>@param[in]     MAXADV     Maximum number of iterations (in positive_depths)
-!>@param[in,out] MESH       Mesh structure
-!>@param[in]     MSK        If yes, there is masked elements
+!>@param[in]     MASK       Block of masks, every one for a type of boundary
+!>@param[in]     V2DPAR     Integral of test functions, assembled in parallel
+!>@param[in]     UNSV2D     Inverse of integrals of test functions
+!>@param[in]     DEBUG      Flag for debugging
 !>@param[in]     NPOIN      Number of points
 !>@param[in]     NPTFR      Number of boundary points
-!>@param[in]     QBOR       Prescribed bedload discharge
-!>@param[in,out] QS         Bedload transport rate
-!>@param[in,out] QSX        Solid discharge x
-!>@param[in,out] QSY        Solid discharge y
-!>@param[in,out] QSY        Solid discharge y
-!>@param[in]     RATIO_SAND Mass fraction of sand
-!>@param[in,out] SALFA      Sinus of the angle between transport rate and current
-!>@param[in]     SLOPEFF    Formula for slope effect
+!>@param[in]     IELMT      Type of element
+!>@param[in]     KENT       Convention for liquid input with prescribed value
+!>@param[in]     KDIR       Convention for dirichlet point
+!>@param[in]     KDDL       Convention for degree of freedom
+!>@param[in,out] DT         Time step
+!>@param[in]     XMVS       Sediment density
+!>@param[in]     VF         Logical, finite volumes or not
+!>@param[in]     ENTETS     Logical, if yes information is given on mass conservation
+!>@param[in]     MSK        If yes, there is masked elements
+!>@param[in,out] MESH       Mesh structure
+!>@param[in,out] QS        Bedload transport rate
 !>@param[in,out] T1         Work bief_obj structure
-!>@param[in,out] T10        Work bief_obj structure
-!>@param[in,out] T11        Work bief_obj structure
-!>@param[in,out] T12        Work bief_obj structure
-!>@param[in,out] T13        Work bief_obj structure
 !>@param[in,out] T2         Work bief_obj structure
 !>@param[in,out] T3         Work bief_obj structure
 !>@param[in,out] T4         Work bief_obj structure
@@ -61,10 +49,22 @@
 !>@param[in,out] T7         Work bief_obj structure
 !>@param[in,out] T8         Work bief_obj structure
 !>@param[in,out] T9         Work bief_obj structure
-!>@param[in]     UNSV2D     Inverse of integrals of test functions
-!>@param[in]     V2DPAR     Integral of test functions, assembled in parallel
-!>@param[in]     VF         Logical, finite volumes or not
-!>@param[in]     XMVS       Sediment density
+!>@param[in,out] T10        Work bief_obj structure
+!>@param[in,out] T11        Work bief_obj structure
+!>@param[in,out] T12        Work bief_obj structure
+!>@param[in,out] T13        Work bief_obj structure
+!>@param[in,out] BREACH     Indicator for non erodible bed (finite volumes shemes)
+!>@param[in,out] QSX        Solid discharge x
+!>@param[in,out] QSY        Solid discharge y
+!>@param[in]     SLOPEFF    Formula for slope effect
+!>@param[in]     ICLA       Class number
+!>@param[in]     FLBCLA     Block of fluxes at boundary for each class
+!>@param[in]     LIQBOR     Type of boundary condition for bedload discharge
+!>@param[in]     QBOR       Prescribed bedload discharge
+!>@param[in]     MAXADV     Maximum number of iterations (in positive_depths)
+!>@param[in]     MASS_SAND  Mass of sand of the first layer
+!>@param[in]     RATIO_SAND Mass fraction of sand
+!>@param[in,out] EVCL_MB    Mass evolution (per class) during a time step
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_BEDLOAD_EVOL => BEDLOAD_EVOL_GAIA

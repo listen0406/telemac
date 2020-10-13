@@ -134,18 +134,13 @@
 !       (sum of bedload + suspension)
         TEXTE(NVAR+J)  = TRIM('QS CLASS '//CLA)
         MNEMO(NVAR+J)  = TRIM('QS'//CLA)
-!       Concentration of sediment (CS) for the class CLA
-        TEXTE(NVAR+NSICLA+J)  = TRIM('CONC VOL CL'//CLA)
-        MNEMO(NVAR+NSICLA+J)  = TRIM('CS'//CLA)
 !       Bedload transport rate (QSCL_C) for the class number CLA
         TEXTE_QSC(J) = TRIM('QS BEDLOAD CL'//CLA)
         MNEMO_QSC(J) = TRIM('QSBL'//CLA)
       ENDDO
 !
       NVAR_QSCL=NVAR
-      NVAR_CS=NVAR+NSICLA
-!
-      NVAR=NVAR+2*NSICLA
+      NVAR=NVAR+NSICLA
 !
       NVAR_QS_C=NVAR
       TEXTE(NVAR_QS_C+1)='QS BEDLOAD      KG/(M*S)        '

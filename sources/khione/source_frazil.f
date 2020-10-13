@@ -43,8 +43,8 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,VK_FRZL,
-     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC,NTOT,CTOT
+     &                LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
+     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
      &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -209,9 +209,9 @@
             IF (INRJB.EQ.1) THEN
               SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS
             ELSE IF(INRJB.EQ.2) THEN
-              SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
+              SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS/(1.D0-SUM_FRZL)
      &             + SUM_SRCGM*RHO_ICE*(TN%ADR(IND_T)%P%R(I)-TMELT%R(I))
-     &               /(RO0*(1-SUM_FRZL))
+     &               /(RO0*(1.D0-SUM_FRZL))
             ENDIF
 !
             IF(ITGM.EQ.1) THEN
@@ -270,7 +270,7 @@
               FHC = 0.D0
               IF( TN%ADR(IND_T)%P%R(I).GT.0.D0 ) THEN
                 FHC = FRAZIL_HEAT_COEF(
-     &            2*HPROP%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
+     &            2.D0*HPROP%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
               ENDIF
 !
 !             COMPUTING ICE COVER THERMAL GROWTH

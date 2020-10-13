@@ -16,6 +16,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 1
         self.tags = ['telemac2d', 'gaia']
+        # Forcing listing
+        self.listing = True
 
     def _pre(self):
         """
@@ -81,4 +83,32 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.parser_output import get_latest_output_files
+        from postel.parser_output import OutputFileData
+        from postel.plot_vnv import vnv_plot1d
+
+        cas_file = self.studies['vnv_mud_cons_scalar'].steering_file
+        print("cas_file: ", cas_file)
+
+        file_name = get_latest_output_files(cas_file)
+
+        file_name = file_name[0]
+
+        out_file = OutputFileData(file_name)
+
+        mass = out_file.get_sediment_mass_profile()
+
+        tmp_iterations, tmp_times = out_file.get_time_profile()
+        _, iterations = tmp_iterations
+        _, times = tmp_times
+
+        for sed_class in mass:
+            for ttype in ['Total', 'Lost']:
+
+                title = "{}_mass_{:02d}".format(ttype.lower(), sed_class)
+
+                vnv_plot1d(times[2::2], mass[sed_class][ttype.lower()],
+                           [title],
+                           x_label="time (s)", y_label="{} mass (kg)".format(ttype),
+                           fig_name="img/"+title+".png")
 

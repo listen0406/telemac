@@ -49,16 +49,16 @@
       ALLOCATE(YSOM(NMAX,NPOLY))
       DO I=1,NPOLY
         DO J=1,NSOM(I)
-           READ(ID,*) XSOM(J,I),YSOM(J,I)
-           WRITE(LU,*) XSOM(J,I),YSOM(J,I)
+          READ(ID,*) XSOM(J,I),YSOM(J,I)
+          WRITE(LU,*) XSOM(J,I),YSOM(J,I)
         ENDDO
       ENDDO
 
       DO I=1,NPOIN
-         IF (INPOLY( X(I), Y(I), XSOM(:,1), YSOM(:,1), NSOM(1)))
-     &    ZF%R(I) = 20.
-         IF (INPOLY( X(I), Y(I), XSOM(:,2), YSOM(:,2), NSOM(2)))
-     &    ZF%R(I) = 2.
+        IF (INPOLY( X(I), Y(I), XSOM(:,1), YSOM(:,1), NSOM(1)))
+     &   ZF%R(I) = 20.
+        IF (INPOLY( X(I), Y(I), XSOM(:,2), YSOM(:,2), NSOM(2)))
+     &   ZF%R(I) = 2.
       ENDDO
       RETURN
       END

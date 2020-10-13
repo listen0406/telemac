@@ -198,7 +198,7 @@ class TelemacCas():
                 list_choix = self.dico.data[key][choix]
                 # Special treatment for grapchi outputs like keywords
                 if key in SPECIAL:
-                    if key == 'COUPLING WITH':
+                    if ";" in value:
                         list_val = value.split(";")
                     else:
                         list_val = value.split(",")
@@ -425,6 +425,9 @@ class TelemacCas():
                     proc = re.match(VAL_EQUALS, cas_stream)
 
             # final append
+            # Handle case when comment at end of line (need to add a space before tail)
+            if tail != '' and tail[0] == '/' and frline != '':
+                tail = ' ' + tail
             fr_lines.append(frline + tail)
             gb_lines.append(gbline + tail)
 

@@ -99,6 +99,7 @@
 !     INDICES OF UNIQUE TRACERS
 !
         IND_T = 0     ! TEMPERATURE
+        IND_S = 0     ! SALINITY
         IND_O2 = 0    ! DISSOLVED O2
         IND_OL = 0    ! ORGANIC LOAD
         IND_NH4 = 0   ! NH4 LOAD

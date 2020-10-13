@@ -36,15 +36,15 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IERR,IPOIN
-      integer nseed
-      integer, allocatable :: seed(:)
+      INTEGER NSEED
+      INTEGER, ALLOCATABLE :: SEED(:)
 !
 !-----------------------------------------------------------------------
 !
-      call random_seed(size = nseed)
-      allocate(seed(nseed))
-      seed = 0
-      call random_seed(put = seed)
+      CALL RANDOM_SEED(SIZE = NSEED)
+      ALLOCATE(SEED(NSEED))
+      SEED = 0
+      CALL RANDOM_SEED(PUT = SEED)
 !
 !     ALGAE / DROGUES
 !

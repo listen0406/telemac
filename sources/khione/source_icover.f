@@ -98,8 +98,8 @@
 !
 ! ~~>     VERTICAL TURBULENT INTENSITY /!\ REPLACE BY CF%R
           VZ31 = ( SQRT( CSTAR*GRAV ) * VMAG*CHESTR%R(I)
-     &             / MAX( H%R(I), 0.05D0 )**UNSIX)**3.D0
-          VZ32 = CWSTAR * (CD*RHO_AIR/RO0)**(1.5D0)*WMAG**3.D0
+     &             / MAX( H%R(I), 0.05D0 )**UNSIX)**3
+          VZ32 = CWSTAR * (CD*RHO_AIR/RO0)**(1.5D0)*WMAG**3
           VZ%R(I) = (VZ31 + VZ32)**UNTIER
 !
         ENDDO

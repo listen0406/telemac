@@ -1,6 +1,66 @@
 """
 Contains script to load CorineLandCover information
 """
+from os import path, environ
+import re
+import numpy as np
+from utils.exceptions import TelemacException
+from utils.polygon import points_in_poly
+from data_manip.extraction.telemac_file import TelemacFile
+
+def add_clc_in_file(geo_file, varname, year, res_file=None):
+    """
+    Function to extract clc and write it into a file
+
+    @param geo_file (str) Name of the input file
+    @param res_file (str) Name of the output file
+    """
+    if not path.exists(geo_file):
+        raise TelemacException("File not found: {}".format(geo_file))
+    # Output file
+    if res_file is not None and res_file != geo_file:
+        if path.exists(res_file):
+            raise TelemacException(
+                "Output file already exists: {}".format(res_file))
+        res = TelemacFile(res_file, access='w')
+        geo = TelemacFile(geo_file, access='r')
+    else:
+        res = TelemacFile(geo_file, access='rw')
+        geo = res
+
+    # Extracting clc data
+    # Xml file
+    xml_file = 'clc_{}.xml'.format(year)
+    #
+    print(" "*6+" ~> Extraction wfs data into xml file")
+    x_min = geo.meshx.min()
+    y_min = geo.meshy.min()
+    x_max = geo.meshx.max()
+    y_max = geo.meshy.max()
+    wfs2xml(xml_file, year, (x_min, y_min, x_max, y_max))
+
+    print(" "*6+" ~> Building clc structure")
+    struct = build_clc_struct(xml_file, year)
+
+    print(" "*6+" ~> Building correspondace table")
+    corresp = read_corresp_table(year)
+
+    res.read(geo)
+
+    print(" "*6+" ~> Writting data in mesh")
+    # Computing friction coefficient on each mesh point
+    friction = set_friction_clc_on_mesh(res.meshx, res.meshy, struct, corresp)
+
+    ## Adding new variable FRICTION
+    res.add_variable(varname, '')
+
+    # Setting value to friction avlue
+    res.add_data_value(varname, 0, friction)
+
+    # writting new file
+    res.write()
+
+    res.close()
 
 
 def wfs2xml(xml_file, year, bbox):
@@ -49,7 +109,6 @@ def build_clc_struct(xml_file, year):
     @param year (int) Year to extract
     """
     import xml.etree.ElementTree as et
-    import numpy as np
     tree = et.parse(xml_file)
     root = tree.getroot()
 
@@ -75,14 +134,18 @@ def build_clc_struct(xml_file, year):
                         # print(code+'inner')
                         struct[code+'inner'] = []
                     # print("code: ", code)
-                if zone_elem.tag == '{http://wxs.ign.fr/datastore/'+tag+'}the_geom':
+                zone_tag = '{http://wxs.ign.fr/datastore/'+tag+'}the_geom'
+                if zone_elem.tag == zone_tag:
                     # Adding the polygons we have in there
                     polys_item = zone_elem[0][0][0]
                     for poly_item in polys_item:
                         poly_txt = poly_item[0][0].text
-                        poly = np.array([[float(i) for i in elem.split(',')] for elem in poly_txt.split(' ')])
-                        # Store outer boundaries and inner boundaries in different keys (MS)
-                        if poly_item.tag == '{http://www.opengis.net/gml}outerBoundaryIs':
+                        poly = np.array([[float(i) for i in elem.split(',')]
+                                         for elem in poly_txt.split(' ')])
+                        # Store outer boundaries and inner boundaries in
+                        # different keys (MS)
+                        if poly_item.tag == \
+                            '{http://www.opengis.net/gml}outerBoundaryIs':
                             struct[code].append(poly)
                         else:
                             struct[code+'inner'].append(poly)
@@ -95,8 +158,6 @@ def read_corresp_table(year, table_name=None):
     @param year (int) Year to extract
     @parma table (str) Overwrites the table used
     """
-    import re
-    from os import path, environ
     if year == 2012:
         tab_file = path.join(environ['HOMETEL'], 'notebooks', 'data',
                              'def_strickler_table_12.txt')
@@ -114,7 +175,7 @@ def read_corresp_table(year, table_name=None):
             corresp[int(match.group('code'))] = {\
                     'name':match.group('name'),
                     'ref':match.group('ref'),
-                    'value':match.group('value') }
+                    'value':match.group('value')}
 
     return corresp
 
@@ -128,7 +189,7 @@ def plot_clc(clc_struct, corresp, fig_name=None, xmin=None, xmax=None, \
     """
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots()
+    _, ax = plt.subplots()
 
     colors = ['b', 'g', 'r', 'c', 'm', 'y', 'k']*7
 
@@ -139,13 +200,16 @@ def plot_clc(clc_struct, corresp, fig_name=None, xmin=None, xmax=None, \
         for i, poly in enumerate(clc_struct[code]):
             value = corresp[int(code)]['value']
             if i == 0:
-                ax.plot(poly[:, 0], poly[:, 1], color=color, label='code {} ({})'.format(code, value))
+                ax.plot(poly[:, 0], poly[:, 1], color=color,
+                        label='code {} ({})'.format(code, value))
             else:
                 ax.plot(poly[:, 0], poly[:, 1], color=color)
 
     chart_box = ax.get_position()
-    ax.set_position([chart_box.x0, chart_box.y0, chart_box.width*0.6, chart_box.height])
-    ax.legend(loc='upper center', bbox_to_anchor=(1.45, 1.0), shadow=True, ncol=1)
+    ax.set_position([chart_box.x0, chart_box.y0,
+                     chart_box.width*0.6, chart_box.height])
+    ax.legend(loc='upper center', bbox_to_anchor=(1.45, 1.0),
+              shadow=True, ncol=1)
 
     if xmin is not None:
         plt.xlim(xmin, xmax)
@@ -166,8 +230,6 @@ def set_friction_clc_on_mesh(meshx, meshy, clc_struct, corresp):
     @param clc_strucut (dict) Structure for the clc
     @param corresp (dict) corresponding table between clc code and value
     """
-    from utils.polygon import points_in_poly
-    import numpy as np
 
     npoin = meshx.shape[0]
     friction = np.zeros((npoin), dtype=np.float64)

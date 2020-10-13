@@ -34,6 +34,7 @@
      &                            ,EVCL_MB      !     evolution of mass of each sand class for laver-1 [ kg/m**2 ]
      &                            ,MASS_SAND    !     mass of each sand class for each laver           [ kg/m**2 ]
      &                            ,NSAND        !     number of sand classes
+     &                            ,M2T,MPA2T    !     mass to thickness, and mass per aera to thickness
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -50,9 +51,6 @@
       DOUBLE PRECISION, ALLOCATABLE :: TMP_AVAIL(:,:,:)
       INTEGER             :: I, ICLA
 !
-      DOUBLE PRECISION,ALLOCATABLE,SAVE,DIMENSION(:,:) ::   M2T  ! conversion faktor Mass to Thickness
-      DOUBLE PRECISION,ALLOCATABLE,SAVE,DIMENSION(:,:) :: MPA2T  ! conversion faktor MassPerArea to Thickness
-!
 !
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -66,21 +64,6 @@
 !
       CALLEDBY_T2D = .FALSE.
 
-      ALLOCATE(  M2T(NSICLA,NPOIN))
-      ALLOCATE(MPA2T(NSICLA,NPOIN))
-!
-!     +----  conversion faktor Mass to Thickness  ---------------------+
-!     |   faktor = 1 / (  density * area * ( 1 - porosity )  )         |
-!     |   =>  mass * faktor = thickness                                |
-!     | but VARIOUS MASSES ARE STILL IN [kg/m**2]  ==>
-!
-      DO ICLA = 1,NSICLA  ! calc. conversion factor "MassPerArea" to Thickness
-        DO I = 1,NPOIN
-            M2T(ICLA,I) = 1.D0/( XMVS0(ICLA)*VOLU2D%R(I)*(1.D0-XKV01) )
-          MPA2T(ICLA,I) = 1.D0/(  XMVS0(ICLA) * (1.D0-XKV01)  )
-        ENDDO
-      ENDDO
-!
 !
 !       !      _____________________________________________________________________
 !       !     /________ calculation of Node-areas for all nodes of grid ___________/
@@ -148,10 +131,10 @@
         DO ICLA = 1,NSICLA  ! convert for layer-1 for each sand class,
           DO I = 1,NPOIN
             ZFCL_C%ADR(ICLA)%P%R(I)                              !>  mass evolution to thickness evolution
-     &         = EVCL_MB%ADR(ICLA)%P%R(I) * MPA2T(ICLA,I)        !   thickness evolution
+     &         = EVCL_MB%ADR(ICLA)%P%R(I) * MPA2T(ICLA)        !   thickness evolution
 
             AVAIL(I,1,ICLA)                                      !>  for layer-1
-     &         = MASS_SAND(ICLA,1,I) * MPA2T(ICLA,I) / ES(I,1)   !   mass to fraction
+     &         = MASS_SAND(ICLA,1,I) * MPA2T(ICLA) / ES(I,1)   !   mass to fraction
           ENDDO
         ENDDO
 !
@@ -190,7 +173,9 @@
         DO ICLA = 1,NSICLA  ! convert for each class thickness evolution to mass evolution
           DO I = 1,NPOIN
             EVCL_MB%ADR(ICLA)%P%R(I)
-     &         =  ZFCL_C%ADR(ICLA)%P%R(I) / MPA2T(ICLA,I)
+     &         =  ZFCL_C%ADR(ICLA)%P%R(I) / MPA2T(ICLA)
+! NESTOR DOES NOT CHANGE AVAIL!
+!            MASS_SAND(ICLA,1,I) = AVAIL(I,1,ICLA) / MPA2T(ICLA)*ES(I,1)
           ENDDO
         ENDDO
 !

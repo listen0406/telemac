@@ -184,7 +184,7 @@
             ENDDO
           ENDIF
         ENDIF
-        IF(NCSIZE.GT.0) PRESS_F1=P_DSUM(PRESS_F1)
+        IF(NCSIZE.GT.0) PRESS_F1=P_SUM(PRESS_F1)
 !
         PRESS_F2=0.D0
         IF(NSON_D.GT.0) THEN
@@ -198,7 +198,7 @@
             ENDDO
           ENDIF
         ENDIF
-        IF(NCSIZE.GT.0) PRESS_F2=P_DSUM(PRESS_F2)
+        IF(NCSIZE.GT.0) PRESS_F2=P_SUM(PRESS_F2)
         IF (AT.GE.600.D0.AND.IPID.EQ.0) THEN
           WRITE (IFILE,*) PRESS_F1, PRESS_F2
         ENDIF
@@ -218,7 +218,7 @@
             ENDDO
           ENDIF
         ENDIF
-        IF(NCSIZE.GT.0) PRESS_F1=P_DSUM(PRESS_F1)
+        IF(NCSIZE.GT.0) PRESS_F1=P_SUM(PRESS_F1)
 !
         PRESS_F2=0.D0
         IF(NSON_D.GT.0) THEN
@@ -232,7 +232,7 @@
             ENDDO
           ENDIF
         ENDIF
-        IF(NCSIZE.GT.0) PRESS_F2=P_DSUM(PRESS_F2)
+        IF(NCSIZE.GT.0) PRESS_F2=P_SUM(PRESS_F2)
         IF (AT.GE.600.D0.AND.IPID.EQ.0) THEN
           WRITE (IFILE,*) PRESS_F1, PRESS_F2
         ENDIF
@@ -310,7 +310,7 @@
                 PRESS_F1=PRESS_F1+GAMMAW*HM**2*LONGS1(I)/2.D0
               ENDDO
             ENDIF
-            IF(NCSIZE.GT.0) PRESS_F1=P_DSUM(PRESS_F1)
+            IF(NCSIZE.GT.0) PRESS_F1=P_SUM(PRESS_F1)
 !
             PRESS_F2=0.D0
             IF(NSON_D.GT.0) THEN
@@ -322,7 +322,7 @@
                 PRESS_F2=PRESS_F2+GAMMAW*HM**2*LONGS2(I)/2.D0
               ENDDO
             ENDIF
-            IF(NCSIZE.GT.0) PRESS_F2=P_DSUM(PRESS_F2)
+            IF(NCSIZE.GT.0) PRESS_F2=P_SUM(PRESS_F2)
             IF(IPID.EQ.0) WRITE (IFILE,*) PRESS_F1, PRESS_F2
           ENDIF
         ENDIF !AT.GE.600.D0

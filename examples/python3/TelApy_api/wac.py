@@ -15,7 +15,7 @@ from execution.telemac_cas import TelemacCas
 from mpi4py import MPI
 import numpy as np
 
-def vnv_copy_files(module, cas_file):
+def vnv_copy_files(module, cas_file, par):
     """
     Copying input files into validation folder if HOMETEL and USETEL other wise
     running in cas folder
@@ -28,7 +28,7 @@ def vnv_copy_files(module, cas_file):
     if 'USETELCFG' in environ and 'HOMETEL' in environ:
         vnv_working_dir = path.join(getcwd(),
                                     'vnv_api',
-                                    path.basename(__file__[:-3]),
+                                    path.basename(__file__[:-3])+par,
                                     environ['USETELCFG'])
 
         # Creating foldesr if they do not exists
@@ -69,7 +69,11 @@ def main(recompile=True):
     cas_file = path.join(root, 'examples', 'tomawac', 'bottom_friction',
                          'tom_friction.cas')
 
-    vnv_working_dir = vnv_copy_files('tomawac', cas_file)
+    ncsize = comm.Get_size()
+
+    par = '-par' if ncsize > 1 else "-seq"
+
+    vnv_working_dir = vnv_copy_files('tomawac', cas_file, par)
 
     chdir(vnv_working_dir)
 
