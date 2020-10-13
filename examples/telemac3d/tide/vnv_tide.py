@@ -71,7 +71,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_tide-jmj_real_gen.slf',
-                            eps=[3.5E-1, 3.1E0, 1.1E0, 1.E-1])
+                            eps=[3.6E-1, 3.1E0, 1.1E0, 1.E-1])
 
 
     def _post(self):
