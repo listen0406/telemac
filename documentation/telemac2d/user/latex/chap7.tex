@@ -449,10 +449,10 @@ The available possibilities are:
 \item 3: Zokagoa scheme (implementation not compatible with tidal flats).
 See \cite{zokagoa2010modeling}.
 
-\item 4: Tchamen scheme, 
+\item 4: Tchamen scheme,
 
 \item 5: HLLC (Harten Lax Leer-Contact) scheme,
-which is one the most frequently used scheme in the literature 
+which is one the most frequently used scheme in the literature
 \cite{toro2009hll}.
 
 \item 6: WAF (Weighted Average Flux) scheme (parallel not implemented).
@@ -468,28 +468,28 @@ set to YES (default: NO).
 this Courant number criterion.
 The graphic printout is handled with the time step given in the steering file.
 However, it should be noted that this leads to irregular sampling
-from the control listing. 
+from the control listing.
 
 The keyword \telkey{FINITE VOLUME SCHEME SPACE ORDER} (default = 1) allows the
-use of second order reconstructions which gives second order accuracy for 
+use of second order reconstructions which gives second order accuracy for
 spatial schemes.
 The 2 possible choices are:
 \begin{itemize}
 \item 1: First order (default value),
-\item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with 
+\item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with
 Kinetic and HLLC schemes).
 \end{itemize}
 
-Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1) 
-gives the possiblity to use second order accurate temporal scheme. 
+Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1)
+gives the possiblity to use second order accurate temporal scheme.
  The 2 possible choices are:
 \begin{itemize}
 \item 1: Euler explicit scheme (default value),
 \item 2: Newmark scheme.
 \end{itemize}
-The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5) 
+The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5)
 gives the possibility to change the Newmark scheme integration parameter.
-When set to 1 the Newmark scheme is equivalent to the Euler 
+When set to 1 the Newmark scheme is equivalent to the Euler
 explicit time scheme.
 
 The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
@@ -498,12 +498,12 @@ Kinetic, HLLC and WAF schemes.
 The 2 possible choices are:
 \begin{itemize}
 \item 1: Audusse \textit{et al.} \cite{audusse2004fast} (default),
-\item 2: Chen and Noelle improvement \cite{Chen2017}, 
-which is useful for rain induced runoff (work only with first 
+\item 2: Chen and Noelle improvement \cite{Chen2017},
+which is useful for rain induced runoff (work only with first
 order in space schemes).
 \end{itemize}
 
-When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H+Z},
+When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H PLUS Z},
 \telkey{FLUX LIMITOR FOR U AND V} and \telkey{FLUX LIMITOR FOR TRACERS}
 allow user to switch between several second order TVD flux limitors for
 the reconstructions of free surface, velocities and tracers.
@@ -512,7 +512,7 @@ The available choices are:
 \item 1:  Minmod (default value for H+Z),
 \item 2:  Van Albala (default value for U, V and tracers),
 \item 3:  MC (Monotonized Central)
-\item 4:  Generalized minmod 
+\item 4:  Generalized minmod
 \end{itemize}
 
 \section{Solving the linear system}
