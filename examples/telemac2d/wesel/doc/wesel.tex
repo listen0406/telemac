@@ -1,14 +1,14 @@
 \chapter{wesel}
 
 \section{Purpose}
-This test case shows a real case application 
+This test case shows a real case application
 %of riverbed stabilization measures 
-with tidal flats and very large time steps. 
-It was made for comparison with the program UnTRIM 
+with tidal flats and very large time steps.
+It was made for comparison with the program UnTRIM
 from Prof. Casulli (University of Trento)
 and was provided before release v5p5.
 The mesh is compatible with UnTRIM meshes which have restrictions according the
-orthogonality. 
+orthogonality.
 
 Since release 6.2, newer numerical options are tested in t2d\_wesel\_pos.cas
 for the treatment of tidal flats. 
@@ -21,10 +21,10 @@ and Xanten (Rh-km 812.5 - 821.5).
 The resolution is very coarse with mean node distances of about 6 m in the main
 channel and about 30 m at the floodplains.
 The grid contains 9,064 nodes and 17,340 elements and can be seen in Figure
-\ref{t2d:wesel:mesh}. 
+\ref{t2d:wesel:mesh}.
 The mesh is compatible to UnTRIM meshes which means that the center of each
 triangle is inside the triangle.
-The bathymetry is shown in the Figure \ref{t2d:wesel:Bathy}. 
+The bathymetry is shown in the Figure \ref{t2d:wesel:Bathy}.
 
 \begin{figure}[h!]
 \centering
@@ -48,8 +48,8 @@ The initialising of the water level is done with the subroutine
 \telfile{surfini.f} called by \telfile{user\_condin\_h.f}.
 From water level measurements in m+NN at low water conditions in 1997 in the
 file fo1\_wesel.txt (\telkey{FORMATTED DATA FILE 1}) the initial water level is
-interpolated (see Figure \ref{t2d:wesel:free_surface0}). 
-The coordinates are given as the left and right hectometer points. 
+interpolated (see Figure \ref{t2d:wesel:free_surface0}).
+The coordinates are given as the left and right hectometer points.
 The initial velocities are set to zero.
 
 \begin{figure} [h!]
@@ -70,16 +70,16 @@ At the outlet, the water depth is fixed to 11.82 m+NN.
 \subsection{Physical parameters}
 For the time optimisation, constant values for the friction and the turbulence
 are chosen:
-The Nikuradse friction law is used and an uniform equivalent sand roughness of 
-3.5 cm is applied. 
+The Nikuradse friction law is used and an uniform equivalent sand roughness of
+3.5 cm is applied.
 The constant turbulent viscosity is set to 2 m$^2$/s.
 This very high value stabilises the simulation.
-Typically values of one to two orders of magnitudes lower are applied. 
+Typically values of one to two orders of magnitudes lower are applied.
 
 \section{Numerical parameters}
 12 h are simulated with a time step of 120 s to ensure steady state conditions.
 Figure \ref{t2d:wesel:fluxes_pos} shows that the flux at the outlet equals the
-flux at the inlet for the wave equation configuration at the end of the simulation time. 
+flux at the inlet for the wave equation configuration at the end of the simulation time.
 The characteristics are used for the advection type.
 The direct solver with a relatively low solver accuracy of $10^{-5}$ is applied.
 Full implicit conditions are set for depth and velocities. 
@@ -106,7 +106,7 @@ A comparison along the main channel between the measured water levels and the
 simulated ones for both configurations is presented in Figure
 \ref{t2d:wesel:diff_waterlevels}.
 As the simulated water levels are slightly higher at the inlet, it can be
-assumed that the friction should be minimal decreased for a perfect agreement. 
+assumed that the friction should be minimal decreased for a perfect agreement.
 The differences between the two configurations are rather small but the mass
 conservation is only ensured for the wave equation
 (compare Figure \ref{t2d:wesel:fluxes_pos} and \ref{t2d:wesel:fluxes}).
@@ -132,7 +132,7 @@ hint to slightly higher numerical diffusion.
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/diff_free_surface.png}
-\caption{Comparion of measured and simulated final water levels with the 2 configurations and wave equation along river axis}
+\caption{Comparison of measured and simulated final water levels with the 2 configurations and wave equation along river axis}
 \label{t2d:wesel:diff_waterlevels}
 \end{figure}
 
