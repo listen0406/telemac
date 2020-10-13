@@ -2,6 +2,7 @@
 """
 Validation script for littoral
 """
+import os
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 
@@ -43,8 +44,6 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
-        import os
-        import numpy as np
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
@@ -69,6 +68,7 @@ class VnvStudy(AbstractVnvStudy):
 
         cwd = os.getcwd()
 
+        print(' '*8+'+> Checking polygon file')
         # Read output text file
         out_file = 'polygon_particles.txt'
         f_out = open(out_file, 'r')
@@ -79,17 +79,19 @@ class VnvStudy(AbstractVnvStudy):
         i = 0
         diff_max = 0
         for line in lines_out:
-          fields_out = line.split()
-          fields_ref = lines_ref[i].split()
-          for j in range(1,4):
-            diff = abs(int(fields_out[j])-int(fields_ref[j]))
-            if (diff > diff_max): diff_max = diff
-          i = i + 1
+            fields_out = line.split()
+            fields_ref = lines_ref[i].split()
+            for j in range(1, 4):
+                diff = abs(int(fields_out[j])-int(fields_ref[j]))
+                if diff > diff_max:
+                    diff_max = diff
+            i = i + 1
 
-        if (diff_max < 1):
-          print ('Output text file matches reference file. Success.')
+        if diff_max < 1:
+            print(' '*10+'Output text file matches reference file. Success.')
         else:
-          raise Exception('Output text file different to reference file. Failure.')
+            raise Exception(
+                'Output text file different to reference file. Failure.')
 
     def _post(self):
         """
