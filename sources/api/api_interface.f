@@ -74,8 +74,8 @@
         ! If ask for writing in a log file
         IF(.NOT. STD_OUTPUT) THEN
           CALL GET_FREE_ID(LU)
-          OPEN(UNIT=LU,FILE='PARTEL.LOG', FORM='FORMATTED',
-     &           STATUS='UNKNOWN')
+          OPEN(UNIT=LU,FILE='PARTEL_'//TRIM(NAMEINP)//'.LOG',
+     &         FORM='FORMATTED', STATUS='UNKNOWN')
         ENDIF
         ! The partitioning is done sequentially
         ! PARITIONING THE GEOMETRY FILE
@@ -126,8 +126,8 @@
         TMP_LU = LU
         IF(.NOT. STD_OUTPUT) THEN
           CALL GET_FREE_ID(LU)
-          OPEN(UNIT=LU,FILE='PARTEL.LOG', FORM='FORMATTED',
-     &           STATUS='UNKNOWN')
+          OPEN(UNIT=LU,FILE='PARTEL_'//TRIM(NAMEINP)//'.LOG',
+     &         FORM='FORMATTED', STATUS='UNKNOWN')
         ENDIF
         ! The partitioning is done sequentially
         ! PARITIONING THE GEOMETRY FILE
@@ -171,8 +171,8 @@
         TMP_LU = LU
         IF(.NOT. STD_OUTPUT) THEN
           CALL GET_FREE_ID(LU)
-          OPEN(UNIT=LU,FILE='GRETEL.LOG', FORM='FORMATTED',
-     &           STATUS='UNKNOWN')
+          OPEN(UNIT=LU,FILE='GRETEL_'//trim(RES)//'.LOG',
+     &           FORM='FORMATTED', STATUS='UNKNOWN')
         ENDIF
         ! The partitioning is done sequentially
         ! PARITIONING THE GEOMETRY FILE
