@@ -1,4 +1,4 @@
-Release V8P1R2 (XX/XX/2020)
+Release V8P1R2 (13/10/2020)
 ===========================
 
 WAQTEL/TELEMAC-3D: fix missing light extinction coefficient in the coupling with
