@@ -5,9 +5,9 @@
      &(OPTION)
 !
 !***********************************************************************
-! SISYPHE VERSION
+! SISYPHE VERSION 
 !
-!
+! 
 !***********************************************************************
 !
 !  FUNCTION: THIS IS THE INTERFACE TO NESTOR, CONTAINING ALL
@@ -33,14 +33,14 @@
       USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NPOIN,IELMH_SIS
      &                                ,SIS_FILES,SINACT,SINPOL
      &                                ,SINREF,SINRST
-     &                                ,ZF, HN, T13, T14
-     &                                ,MESH, MSK, MASKEL
+     &                                ,ZF, HN
+     &                                ,MESH
      &                                ,LT, DT, AT0, LEOPR
      &                                ,MARDAT, MARTIM
      &                                ,ZFCL_C,AVAIL
      &                                ,ZRL
-     &                                ,NSICLA
-     &                                ,MOFAC, DT, NSOUS, ES
+     &                                ,ZR, NSICLA, NOMBLAY
+     &                                ,MOFAC, DT, NSOUS, ES, VOLU2D
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -50,7 +50,6 @@
       INTEGER, INTENT(IN) :: OPTION
       DOUBLE PRECISION    :: DTS
       LOGICAL             :: CALLEDBY_T2D
-      DOUBLE PRECISION, ALLOCATABLE :: TMP_AVAIL(:,:,:)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -63,24 +62,17 @@
 !
       CALLEDBY_T2D = .FALSE.
 !
-!      _____________________________________________________________________
-!     /________ calculation of Node-areas for all nodes of grid ___________/
-      ! calculation of Node-areas in T13      !  for parallel: here the interface-nodes
-      !                                          node-area is allready reduced
-      CALL VECTOR(T13,'=','MASBAS          '
-     &      ,IELMH_SIS,1.D0,T14,T14,T14,T14,T14,T14,MESH,MSK,MASKEL)
-!
 !
       CALL INTERFACEINITNESTOR(  NCSIZE, IPID, NPOIN
      &                         , NSICLA
      &                         , MARDAT, MARTIM ! Sis start: date , time
-     &                         , MOFAC    ! morphological factor
-     &                         , LEOPR  ! period of graphical outputs
+     &                         , MOFAC          ! morphological factor
+     &                         , LEOPR          ! period of graphical outputs
      &                         , MESH%X%R
      &                         , MESH%Y%R
-     &                         , T13%R
+     &                         , VOLU2D%R                 ! node area
      &                         , MAXVAL( MESH%KNOLG%I(:) )
-     &                         , ZF%R       !  bottom at time 0 [m+NN]    Itera
+     &                         , ZF%R                     !  bottom at time 0 [m+NN]
      &                         , LU                       ! logical unit for standard output
      &                         , SIS_FILES(SINACT)%LU     ! logical unit to NESTOR ACTION FILE
      &                         , SIS_FILES(SINPOL)%LU     ! logical unit to NESTOR POLYGON FILE
@@ -116,22 +108,27 @@
 !     CALL FROM WITHIN BEDLOAD_MAIN
 !
         IF (NESTOR.EQV..TRUE.) THEN
+!
+          IF( NSICLA .EQ. 1) THEN           !> in case of single grain simulation
+            ES(:,1) = ZF%R(:) - ZR%R(:)     !  layer thickness is not set by sisyphe
+          ENDIF
+!
           DTS = DT/NSOUS
-          ALLOCATE(TMP_AVAIL(NPOIN,1,NSICLA))
-          TMP_AVAIL = AVAIL(1:NPOIN,1:1,1:NSICLA)
-          CALL INTERFACERUNNESTOR(  NPOIN      !  NUMBER OF POINTS (NODES)
-     &                            , NSICLA     !  number of SIze CLAsses
+          CALL INTERFACERUNNESTOR(  NPOIN      !  Number of POINts (NODES)
+     &                            , NOMBLAY    !  Number of LAYers
+     &                            , NSICLA     !  Number of SIze CLAsses
      &                            , LT         !  Telemac time step
      &                            , DTS        !  duration of Sisyphe time step
      &                            , AT0        !  time
      &                            , ES(1:NPOIN,1)   !(non const.) thickness of active laver [m]
      &                            , ZF%R       !  bottom [m+NN]
      &                            , ZFCL_C     !  evolution per class per time step [m]
-     &                            , TMP_AVAIL
+     &                            , AVAIL      !  grain composition (part of grainClass per node per layer)
      &                            , MESH%KNOLG%I    ! index list: Local to Global node index
-     &                            , HN%R       !  water depth [m]                               ! Itera
+     &                            , HN%R       !  water depth [m]
+     &                            , ZR%R       !  ridged bed  [m+NN]
+     &                            , ZRL%R      !  reference level [m+NN]
      &                           )
-          DEALLOCATE(TMP_AVAIL)
         ENDIF
 !
 !
