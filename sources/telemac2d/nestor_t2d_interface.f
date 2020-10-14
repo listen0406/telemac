@@ -25,11 +25,11 @@
      &                                  , T2D_FILES,T2NACT,T2NPOL
      &                                  , T2NREF,T2NRST
      &                                  , ZF, HN, T13, T14
-     &                                  , MESH, MSK, MASKEL
+     &                                  , MESH
      &                                  , LT, DT, AT, LEOPRD
      &                                  , MARDAT, MARTIM
      &                                  , NES_DZ, AVAIL
-     &                                  , ZRL
+     &                                  , ZRL, VOLU2D
 
       USE DECLARATIONS_SPECIAL
 !
@@ -43,20 +43,20 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ::  NSICLA         ! Number of grain SIze CLAsses (dummy)
+      INTEGER ::  NOMBLAY        ! Number of LAYers (dummy)
 
       DOUBLE PRECISION :: MOFAC  ! MOrphological FACtor (dummy)
-      DOUBLE PRECISION :: ES1_SIS
       LOGICAL          :: CALLEDBY_T2D
-      DOUBLE PRECISION,ALLOCATABLE :: TMP_AVAIL(:,:,:)
 !-----------------------------------------------------------------------
 !
       NSICLA       = 1        ! number of classes    in context with t2d always 1
-      MOFAC        = 1.0D0    ! morphological factor in context with t2d always 1
-!
+      NOMBLAY      = 1        ! number of layers     in context with t2d always 1
+      MOFAC        = 1.0D0    ! morphological factor in context with t2d always 1.0
+! 
       CALLEDBY_T2D = .TRUE.
 !
       IF(OPTION.EQ.1) THEN
-
+!
 !       NO QUASI BUBBLE SUPPORTED
         IF(IELMH.NE.11) THEN
           WRITE(LU,*)'ONLY LINEAR 2D ELEMENTS ARE SUPPORTED'
@@ -66,38 +66,30 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-
-        WRITE(LU,*)' -------- initialisation of Nestor ----------'
-
+!
+        WRITE(LU,*)'?> -------- initialisation of Nestor ----------'
+!
         !  generate the bief objekt NES_DZ which contains the
         !  bottom modification (per time step) caused by NESTOR
         CALL ALLBLO(NES_DZ,'NES_DZ')
         CALL BIEF_ALLVEC_IN_BLOCK
      &           (NES_DZ,NSICLA,1,'NES_DZ',IELMH,1,2,MESH)
         CALL OS('X=0     ', X=NES_DZ )
-
-        ALLOCATE(AVAIL(NPOIN,1,NSICLA)) ! here a dummy,  in Sisyhe: fraction of each class for each layer (npoin,nomblay,nsicla)
+!
+        ALLOCATE(AVAIL(NPOIN,NOMBLAY,NSICLA)) ! here a dummy,  in Sisyhe: fraction of each class for each layer (npoin,nomblay,nsicla)
 !
 !       ======= INITIALISATION =============
 !
         AVAIL(:,:,:) = 1.0D0
 !
-!        _____________________________________________________________________
-!       /________ calculation of Node-areas for all nodes of grid ___________/
-        ! calculation of Node-areas in T13        for parallel: here the
-        !                                         node-areas of the interface-nodes
-        !                                         are accordingly reduced
-        CALL VECTOR(T13,'=','MASBAS          '
-     &        ,IELMH,1.D0,T14,T14,T14,T14,T14,T14,MESH,MSK,MASKEL)
-
-
+!          
         CALL INTERFACEINITNESTOR(    NCSIZE, IPID, NPOIN
      &                             , NSICLA                   ! Number of SIze CLAsses (dummy)
      &                             , MARDAT, MARTIM           ! start time: DATe , TIMe
      &                             , MOFAC                    ! MOrphological FACtor (dummy)
      &                             , LEOPRD                   ! period of graphical outputs
      &                             , MESH%X%R, MESH%Y%R
-     &                             , T13%R                    ! node area [m**2]
+     &                             , VOLU2D%R                 ! node area [m**2]
      &                             , MAXVAL(MESH%KNOLG%I(:))  ! max index
      &                             , ZF%R                     ! bottom at time 0 [m+NN]
      &                             , LU                       ! logical unit for standard output
@@ -117,29 +109,32 @@
         !
         !#########################################
 !
-        ES1_SIS = 0.1D0     !> [m] This value delimits the vertical movement of the bottom per time step
-                            !  In case of exceedance Nestor will stop the computation.
-        T14%R(:) = ES1_SIS  !> In case of pure hydrodynamic computation a single value would be enough
-                            !  but due to compatibility reasons an array is needed at this point.
-                            !  ( When Nestor is coupled with Sisyphe    ES1_sis(:)   represents
-                            !    the   active layer thickness   at each node.)
+        T14%R(:) = 0.1D0   !> [m] This value delimits the vertical movement of the bottom per time step
+                           !  In case of exceedance Nestor will stop the computation.
+!                            
+        T13%R(:) = ZF%R(:) - 1000.0D0   !> [m] dummy: Nestor will terminate the computation
+                                        !  in case of dredging below this level
 !
-        ! Memory optimisation (from intel debug)
-        ALLOCATE(TMP_AVAIL(NPOIN,1,NSICLA))
-        TMP_AVAIL = AVAIL(1:NPOIN,1:1,1:NSICLA)    !
+        !> When Nestor is coupled with Sisyphe:  
+        !   the value of T14 represents the active layer thickness ES1 at each node.
+        !   the value of T13 represents the ridgid bed ZR at each node.
+!
+!
         CALL INTERFACERUNNESTOR(   NPOIN           !  Number of POINts (NODES)
-     &                           , NSICLA          !  Number of SIze CLAsses (dummy)
+     &                           , NOMBLAY         !  Number of LAYers
+     &                           , NSICLA          !  Number of SIze CLAsses
      &                           , LT              !  Telemac time step
-     &                           , DT              !  Duration of Telemac time step
+     &                           , DT              !  Duration of Telemac time step [s]
      &                           , AT              !  time
-     &                           , T14%R           !  limit of the vertical movement of the bottom per time step
+     &                           , T14%R           !  limit of the vertical movement of the bottom per time step [m]
      &                           , ZF%R            !  bottom [m+NN]
      &                           , NES_DZ          !  bottom cange per time step by nestor [m]
-     &                           , TMP_AVAIL
+     &                           , AVAIL           !  grain composition (part of grainClass per node per layer)
      &                           , MESH%KNOLG%I    !  index list: Local to Global node index
      &                           , HN%R            !  water depth [m]
+     &                           , T13%R           !  dummy ridged bed [m+NN]
+     &                           , ZRL%R           ! reference level [m+NN]
      &                          )
-        DEALLOCATE(TMP_AVAIL)
 !
         CALL OS('X=X+Y   ', X=ZF, Y=NES_DZ%ADR(1)%P)   ! well  it happens here
 !
