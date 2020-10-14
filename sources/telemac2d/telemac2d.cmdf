@@ -784,9 +784,9 @@ files: m_typedefs_nestor.f
   dealloc_dump_field.f
   infomessage.f
   intersection.f
-  intpol_z_angular_profils.f
-  intpol_z_parallel_profils.f
-  set_reflevel_by_profiles.f
+  intpol_by_angular_profils.f
+  intpol_by_parallel_profils.f
+  set_by_profiles_values_for.f
   set_reflevel_by_waterlevel.f
   backfill_to_level.f
   calcdigvolumeinradius.f
@@ -806,6 +806,7 @@ files: m_typedefs_nestor.f
   reset_bottom.f
   mainnestor.f
   interfacerunnestor.f
+  write_node_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel
