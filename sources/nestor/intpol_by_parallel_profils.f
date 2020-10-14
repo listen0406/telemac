@@ -2,10 +2,11 @@
 !*********************************************************************************************
 !***                                              ********************************************
 !***                                              ********************************************
-      SUBROUTINE  Intpol_Z_parallel_Profils      !********************************************
+      SUBROUTINE  Intpol_by_parallel_Profils     !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-     &( F, xA,yA,zA,  xB,yB,zB,  xC,yC,zC,  xD,yD,zD,  ip, P1km,P2km )
+     &(  F, xA,yA,zA,  xB,yB,zB,  xC,yC,zC,  xD,yD,zD,  ip, P1km,P2km
+     &  ,set_refZ, set_km     )
 !
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY : ipid
@@ -21,6 +22,7 @@
       REAL (KIND=R8),INTENT(IN) :: xA,yA,zA,xB,yB,zB,xC,yC,zC,xD,yD,zD ! points:  A,B,C,D
       INTEGER,INTENT(IN)        :: ip          ! index of profile1
       REAL (KIND=R8),INTENT(IN) :: P1km, P2km  ! measure of river length: profile1, profile2
+      LOGICAL,INTENT(IN)        :: set_refZ, set_km
 !
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
@@ -34,6 +36,7 @@
       REAL (KIND=R8)  :: absAB, faktor1, faktor2
       REAL (KIND=R8)  :: distSaN, distSaSb
       REAL (KIND=R8)  :: z1, z2                        ! interpolated z-values between: zA zB , zC zD
+      REAL (KIND=R8)  :: zN                            ! interpolated z-value of Node between: z1 z2
       REAL (KIND=R8)  :: DetABAN, DetCDCN, DetACAN, DetBDBN
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
@@ -79,6 +82,15 @@
 !
 !
       DO i = 1 , F%nNodes
+!        ______________________________________________________________
+        !  Test if node was already successful processed ______________|
+        IF( set_refZ ) THEN
+          IF( F%refZ(i) > -1000.0D0 ) CYCLE
+        ELSEIF( set_km ) THEN 
+          IF( F%km(i)   > -1000.0D0 ) CYCLE
+        ENDIF
+!
+!
         xN = F%X(i)    !> get the coordinate of node which receives the "refz value"
         yN = F%Y(i)
 !
@@ -127,19 +139,20 @@
 !
         z1     = zA  +   faktor2 * (zB-zA)   !> interpolate z1 between zA and zB
         z2     = zC  +   faktor2 * (zD-zC)   !> interpolate z2 between zC and zD
+        zN     = z1 + faktor1 * (z2-z1)      !> interpolate zN between z1 and z2
 !
-        F%refZ(i) = z1 + faktor1 * (z2-z1)   !> interpolate zN between z1 and z2
+        IF( set_refZ ) F%refZ(i) = zN 
 !
-        F%km(i)   = P1km + faktor1 * (P2km - P1km)  !> interpolate measure of river length
+        IF( set_km ) F%km(i) = P1km + faktor1 * (P2km - P1km)  !> interpolate measure of river length
 !
       ENDDO ! (i = 1 , F%nNodes)
 !
-!      dbug WRITE(6,*)'?>-------  SR Intpol_Z_parallel_Profils END-'
+!      dbug WRITE(6,*)'?>-------  SR Intpol_by_parallel_Profils END'
       RETURN
 !***                                              ********************************************
 !***                                              ********************************************
 #endif
-      END SUBROUTINE Intpol_Z_parallel_Profils   !********************************************
+      END SUBROUTINE Intpol_by_parallel_Profils  !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
 !*********************************************************************************************

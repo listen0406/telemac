@@ -2,11 +2,12 @@
 !*********************************************************************************************
 !***                                              ********************************************
 !***                                              ********************************************
-      SUBROUTINE  Intpol_Z_angular_Profils       !********************************************
+      SUBROUTINE  Intpol_by_angular_Profils      !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
      &( F, xA,yA,zA,  xB,yB,zB,  xC,yC,zC,  xD,yD,zD
-     &   , ip, P1km, P2km, angleABCD  )
+     &   , ip, P1km, P2km, angleABCD
+     &   , set_refZ, set_km     )
 !
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY : ipid
@@ -27,6 +28,7 @@
       INTEGER,INTENT(IN)       ::  ip                      ! index of profile1
       REAL (KIND=R8),INTENT(IN)::  P1km, P2km              ! measure of river length: profile1, profile2
       REAL (KIND=R8),INTENT(IN)::  angleABCD               ! angle between profile1 and profile2
+      LOGICAL,INTENT(IN)       ::  set_refZ, set_km
 !
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
@@ -38,7 +40,7 @@
       REAL (KIND=R8)  :: xSN,ySN                           ! vetkor: SN (between intersection S and field node N)
       REAL (KIND=R8)  :: xSA,ySA,  xSC,ySC                 ! vetkors: SA, SC
       REAL (KIND=R8)  :: rL1,rR1,  rL2,rR2,   rN           ! distances (radii): L1,R1,L2,R2,N to S
-      REAL (KIND=R8)  :: zR1,zL1,  zL2,zR2                 ! z values ( L1,R1,... see sketch below)
+      REAL (KIND=R8)  :: zR1,zL1,  zL2,zR2,   zN           ! z values ( L1,R1,... see sketch below)
       REAL (KIND=R8)  :: DetSASN, DetSCSN                  ! determinants of Vektors:  SA SN  and  SC SN
       REAL (KIND=R8)  :: z1, z2                            ! interpolated z-values between zR1,zL1 and zL2,zR2
       REAL (KIND=R8)  :: phi                               ! angle between SA and SN
@@ -47,7 +49,6 @@
 !
       REAL (KIND=R8), DIMENSION(4) ::    DistanceToS
       REAL (KIND=R8)               :: maxDistanceToS, minDistanceToS
-      !REAL (KIND=R8):: r2d = 565.48667764602D0 ! = 360/2*Pi conversion factor: radian to degree ! debug only
       TYPE(t_String_Length) :: SRname                      ! name of current Subroutine
 !
 !
@@ -74,9 +75,8 @@
       !        (L1)                (R1)
       !
       !
-!
-!      dbug WRITE(6,*)'?>-------  SR Intpol_Z_angular_Profils -----'
-      SRname%s = "Intpol_Z_angular_Profils"                     ! subroutine name
+!      dbug WRITE(6,*)'?>-------  SR Intpol_by_angular_Profils ----'
+      SRname%s = "Intpol_by_angular_Profils"                     ! subroutine name
 !
       zL1 = zB            ! only a change of name to keep code easier readable
       zR1 = zA            !            "
@@ -122,15 +122,19 @@
       ! 1) do some tests if work on node(i) is required                |
       ! 2) calc. angle phi between SA,SN                               |
       ! 3) calc. left and right radius as a function of phi            |
-      ! 4) calc. interpolation factor relating to the angles           |                                                      |
-      ! 5) calc. radial interpolation factor relating to the radii     |                                                           |
-      ! 6) interpolate z-value                  -> F%refZ(i)           |                                                           |
-      ! 7) interpolate measure of river length  -> F%km(i)             |                                                           |
+      ! 4) calc. interpolation factor relating to the angles           |
+      ! 5) calc. radial interpolation factor relating to the radii     |
+      ! 6) interpolate z-value                  -> F%refZ(i)           |
+      ! 7) interpolate measure of river length  -> F%km(i)             |
       DO i = 1 , F%nNodes !____________________________________________|
 !
 !        ______________________________________________________________
         !  Test if node was already successful processed ______________|
-        IF( F%refZ(i) > -1000.0D0 ) CYCLE
+        IF( set_refZ ) THEN
+          IF( F%refZ(i) > -1000.0D0 ) CYCLE
+        ELSEIF ( set_km )THEN 
+          IF( F%km(i)   > -1000.0D0 ) CYCLE
+        ENDIF
 !
         xN = F%X(i)   ! only a change of name to keep code readable
         yN = F%Y(i)   !            "
@@ -178,21 +182,22 @@
 !
         z1        = zR1 + intpolFaktRadial * ( zL1 - zR1 )  ! radial          z-interpolation between L1 and R1   ( profile 1 )
         z2        = zR2 + intpolFaktRadial * ( zL2 - zR2 )  ! radial          z-interpolation between L2 and R2   ( profile 2 )
-        !zN       = z1  + intpolFaktAngle  * ( z2  - z1  )  ! circumferential z-interpolation between z1 and z2
-        F%refZ(i) = z1  + intpolFaktAngle  * ( z2  - z1  )  ! circumferential z-interpolation between z1 and z2
+        zN        = z1  + intpolFaktAngle  * ( z2  - z1  )  ! circumferential z-interpolation between z1 and z2
+!
+        IF( set_refZ ) F%refZ(i) = zN
 !
 !        ______________________________________________________________
         ! Interpolate measure of river length _________________________|
-        F%km(i) = P1km + intpolFaktAngle*( P2km - P1km )
+        IF( set_km ) F%km(i) = P1km + intpolFaktAngle*( P2km - P1km )
 !
       ENDDO    !  i=1 , F%nNodes
 !
-!      dbug WRITE(6,*)'?>-------  SR Intpol_Z_angular_Profils END--'
+!      dbug WRITE(6,*)'?>-------  SR Intpol_by_angular_Profils END-'
       RETURN
 !***                                              ********************************************
 !***                                              ********************************************
 #endif
-      END SUBROUTINE Intpol_Z_angular_Profils    !********************************************
+      END SUBROUTINE Intpol_by_angular_Profils   !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
 !*********************************************************************************************

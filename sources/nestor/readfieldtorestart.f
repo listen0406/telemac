@@ -119,13 +119,19 @@
 !            Read(fu,*)  F(n)%dZ(:)
              Read(fu,*) (F(n)%dZ(ilc), ilc=1, F(n)%nNodes)
              CYCLE
+           CASE( 'dZ_To' ) !----------------------------------------
+!            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
+             IF(.NOT. ALLOCATED( F(n)%dZ_Tot) )
+     &                 ALLOCATE( F(n)%dZ_Tot( F(n)%nNodes ))
+!            Read(fu,*)  F(n)%dZ_Tot(:)
+             Read(fu,*) (F(n)%dZ_Tot(ilc), ilc=1, F(n)%nNodes)
+             CYCLE
            CASE( '_refZ' ) !----------------------------------------
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
-             IF(.NOT.ASSOCIATED( F(n)%refZ) )
+             IF(.NOT.ALLOCATED( F(n)%refZ) )
      &                 ALLOCATE( F(n)%refZ( F(n)%nNodes ))
 !            Read(fu,*)  F(n)%refZ(:)
              Read(fu,*) (F(n)%refZ(ilc), ilc=1, F(n)%nNodes)
-             F(n)%targZ => F(n)%refZ(:)
              CYCLE
            CASE( '___km' ) !----------------------------------------
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
@@ -133,6 +139,13 @@
      &                 ALLOCATE( F(n)%km( F(n)%nNodes ))
 !            Read(fu,*)  F(n)%km(:)
              Read(fu,*) (F(n)%km(ilc), ilc=1, F(n)%nNodes)
+             CYCLE
+           CASE( 'targZ' ) !----------------------------------------
+!            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2
+             IF(.NOT.ALLOCATED( F(n)%targZ) )
+     &                 ALLOCATE( F(n)%targZ( F(n)%nNodes ))
+!            Read(fu,*)  F(n)%targZ(:)
+             Read(fu,*) (F(n)%targZ(ilc), ilc=1, F(n)%nNodes)
              CYCLE
            CASE( 'ToDig' ) !----------------------------------------
 !            write(6,*)'case:', zeile(1:5)    ! debug                    ! read line  2

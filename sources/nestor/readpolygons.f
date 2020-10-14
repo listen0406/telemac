@@ -32,8 +32,6 @@
 !
       TYPE(t_String_Length) :: SRname     ! subroutine where the error occured
 !
-!661   FORMAT(' ?>',9(/,' ?>'))       ! write 9 pseudo empty lines like "|          "
-!663   FORMAT(' ?>',2(/,' ?>'))            ! 3 lines like "?>         "
 !
 !
 !      dbug WRITE(6,*)'?>-------  SR ReadPolygon ------------------'
@@ -45,12 +43,15 @@
       lineCount = 0
       DO   !  loopt to read the dig polygons file to detect the number of polygons
         READ( LuPolF, '(A)', IOSTAT = stat, END=600 ) zeile
-        IF( stat /= 0 .OR. zeile(1:7) == 'ENDFILE') EXIT
+        IF( stat /= 0 .OR. zeile(1:7)  == 'ENDFILE'
+     &                .OR. zeile(1:10) == 'ENDE DATEI') EXIT
         lineCount = lineCount + 1
         zeile = ADJUSTL(zeile)
-        IF( zeile(1:1) == ''  ) CYCLE               ! empty line
-        IF( zeile(1:1) == '#' ) CYCLE               ! comment line
-        IF( zeile(1:1) == '/' ) CYCLE               ! comment line
+        IF( zeile(1:1) == ''      ) CYCLE           ! empty line
+        IF( zeile(1:1) == '#'     ) CYCLE           ! comment line
+        IF( zeile(1:1) == '/'     ) CYCLE           ! comment line
+        IF( zeile(1:5) == 'INSEL' ) CYCLE           ! ignore BAW insel-dat format
+        IF( zeile(1:4) == 'DAMM'  ) CYCLE           ! ignore BAW insel-dat format
         IF( zeile(1:4) == 'NAME'  ) nPolys = nPolys + 1
       ENDDO
 !
@@ -65,8 +66,11 @@
         IF( stat /= 0 .OR. zeile(1:1) == 'E') EXIT  ! end of file
         lineCount = lineCount + 1
         zeile = ADJUSTL(zeile)
-        IF( zeile(1:1) == ''  ) CYCLE               ! empty line
-        IF( zeile(1:1) == '#' ) CYCLE               ! comment line
+        IF( zeile(1:1) == ''      ) CYCLE           ! empty line
+        IF( zeile(1:1) == '#'     ) CYCLE           ! comment line
+        IF( zeile(1:1) == '/'     ) CYCLE           ! comment line
+        IF( zeile(1:5) == 'INSEL' ) CYCLE           ! ignore BAW insel-dat format
+        IF( zeile(1:4) == 'DAMM'  ) CYCLE           ! ignore BAW insel-dat format
         IF( zeile(1:4) == 'NAME' ) THEN
           n = n + 1
           READ(zeile,'(5X,A)') chtmp
@@ -98,8 +102,11 @@
         IF( stat /= 0 .OR. zeile(1:1) == 'E') EXIT  ! end of file
         lineCount = lineCount + 1
         zeile = ADJUSTL(zeile)
-        IF( zeile(1:1) == ''  ) CYCLE               ! empty line
-        IF( zeile(1:1) == '#' ) CYCLE               ! comment line
+        IF( zeile(1:1) == ''      ) CYCLE           ! empty line
+        IF( zeile(1:1) == '#'     ) CYCLE           ! comment line
+        IF( zeile(1:1) == '/'     ) CYCLE           ! comment line
+        IF( zeile(1:5) == 'INSEL' ) CYCLE           ! ignore BAW insel-dat format
+        IF( zeile(1:4) == 'DAMM'  ) CYCLE           ! ignore BAW insel-dat format
         IF( zeile(1:4) == 'NAME' ) THEN
           n = n + 1
           j = 0
