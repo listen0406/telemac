@@ -2133,7 +2133,7 @@
       IF(NTRAC.GT.0.AND.EQUA(14:15).EQ.'EF') THEN
         IF(TYPSEUIL.EQ.2) THEN
           TETAT = 0.D0
-          WRITE(LU,6001)
+          WRITE(LU,7001)
 7001      FORMAT(1X,'LECDON: WEIR TYPE = 2',/,1X,
      &              'IMPOSED VALUE: TRACER IMPLICITATION = 0.')
         ENDIF

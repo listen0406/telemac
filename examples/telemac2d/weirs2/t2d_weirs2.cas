@@ -10,7 +10,7 @@
 / ENTREES-SORTIES, FICHIERS
 /---------------------------------------------------------------------
 
-NOMS DES TRACEURS                  ='TRACEUR         [g/l]'
+/NOMS DES TRACEURS                  ='TRACEUR         [g/l]'
 
 FICHIER DES RESULTATS              ='res_weir2.slf'
 
@@ -22,7 +22,7 @@ FICHIER DU CALCUL PRECEDENT        ='init_weirs2.slf'
 
 FICHIER DE DONNEES DES SEUILS      ='weirs2.txt'
 
-FICHIER DE SORTIE DES DEBITS DES SEUILS ='Qweirs2.csv'
+/FICHIER DE SORTIE DES DEBITS DES SEUILS ='Qweirs2.csv'
 
 FICHIER DE GEOMETRIE               ='geo_weirs2.slf'
 
@@ -37,7 +37,7 @@ SUITE DE CALCUL =VRAI
 / ENTREES-SORTIES, GRAPHIQUES ET LISTING
 /---------------------------------------------------------------------
 
-VARIABLES POUR LES SORTIES GRAPHIQUES =U,V,B,H,S,T1
+VARIABLES POUR LES SORTIES GRAPHIQUES =U,V,B,H,S /,T1
 
 PERIODE POUR LES SORTIES GRAPHIQUES   =30
 
@@ -74,7 +74,7 @@ VALEURS IMPOSEES DES TRACEURS       =100;0
 / EQUATIONS, TRACEUR
 /---------------------------------------------------------------------
 
-NOMBRE DE TRACEURS =1
+/NOMBRE DE TRACEURS =1
 
 /---------------------------------------------------------------------
 / PARAMETRES NUMERIQUES
