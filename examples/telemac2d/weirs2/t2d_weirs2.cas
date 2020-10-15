@@ -12,64 +12,64 @@
 
 /NOMS DES TRACEURS                  ='TRACEUR         [g/l]'
 
-FICHIER DES RESULTATS              ='res_weir2.slf'
+RESULTS FILE              ='res_weir2.slf'
 
-FICHIER DES CONDITIONS AUX LIMITES ='geo_weirs2.cli'
+BOUNDARY CONDITIONS FILE ='geo_weirs2.cli'
 
-FICHIER DES FRONTIERES LIQUIDES    ='t2d_weirs2.liq'
+LIQUID BOUNDARIES FILE    ='t2d_weirs2.liq'
 
-FICHIER DU CALCUL PRECEDENT        ='init_weirs2.slf'
+PREVIOUS COMPUTATION FILE        ='init_weirs2.slf'
 
-FICHIER DE DONNEES DES SEUILS      ='weirs2.txt'
+WEIRS DATA FILE      ='weirs2.txt'
 
 /FICHIER DE SORTIE DES DEBITS DES SEUILS ='Qweirs2.csv'
 
-FICHIER DE GEOMETRIE               ='geo_weirs2.slf'
+GEOMETRY FILE               ='geo_weirs2.slf'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, GENERALITES
 /---------------------------------------------------------------------
 
-SUITE DE CALCUL =VRAI
+COMPUTATION CONTINUED =VRAI
 
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, GRAPHIQUES ET LISTING
 /---------------------------------------------------------------------
 
-VARIABLES POUR LES SORTIES GRAPHIQUES =U,V,B,H,S /,T1
+VARIABLES FOR GRAPHIC PRINTOUTS =U,V,B,H,S /,T1
 
-PERIODE POUR LES SORTIES GRAPHIQUES   =30
+GRAPHIC PRINTOUT PERIOD   =30
 
-BILAN DE MASSE                        =true
+MASS-BALANCE                        =true
 
-PERIODE POUR LES SORTIES LISTING      =6
+LISTING FOR PRINTOUT PERIOD      =6
 
 
 /---------------------------------------------------------------------
 / EQUATIONS
 /---------------------------------------------------------------------
 
-COEFFICIENT DE FROTTEMENT      =50
+FRICTION COEFFICIENT      =50
 
-VALEURS INITIALES DES TRACEURS =0
+INITIAL VALUES OF TRACERS =0
 
-LOI DE FROTTEMENT SUR LE FOND  =3
+LAW OF BOTTOM FRICTION  =3
 
 
 /---------------------------------------------------------------------
 / EQUATIONS, CONDITIONS LIMITES
 /---------------------------------------------------------------------
 
-OPTION POUR LES FRONTIERES LIQUIDES =1;1
+OPTION FOR LIQUID BOUNDARIES =1;1
 
-DEBITS IMPOSES                      =100;0
+PRESCRIBED FLOWRATES                      =100;0
 
-PROFILS DE VITESSE                  =1;1
+VELOCITY PROFILES                  =1;1
 
-COTES IMPOSEES                      =0;76
+PRESCRIBED ELEVATIONS                      =0;76
 
-VALEURS IMPOSEES DES TRACEURS       =100;0
+PRESCRIBED TRACERS VALUES       =100;0
 /---------------------------------------------------------------------
 / EQUATIONS, TRACEUR
 /---------------------------------------------------------------------
@@ -80,21 +80,21 @@ VALEURS IMPOSEES DES TRACEURS       =100;0
 / PARAMETRES NUMERIQUES
 /---------------------------------------------------------------------
 
-NOMBRE DE SEUILS               =126
+NUMBER OF WEIRS               =126
 
-NOMBRE DE PAS DE TEMPS         =4320
+NUMBER OF TIME STEPS         =4320
 
-CALCUL COMPATIBLE DES FLUX     =true
+COMPATIBLE COMPUTATION OF FLUXES     =true
 
-TRAITEMENT DU SYSTEME LINEAIRE =2
+TREATMENT OF THE LINEAR SYSTEM =2
 
-PAS DE TEMPS                   =10.0
+TIME STEP                   =10.0
 
-TYPE DES SEUILS                =2
+TYPE OF WEIRS                =2
 
 
 /---------------------------------------------------------------------
 / PARAMETRES NUMERIQUES, SOLVEUR
 /---------------------------------------------------------------------
 
-SOLVEUR =1
+SOLVER =1

@@ -50,17 +50,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_weirs2.slf',
-                            eps=[1.E-9])
+                            eps=[1.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_weirs2.slf',
-                            eps=[1.E-9])
+                            eps=[1.E-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[1.E-9])
+                            eps=[1.E-3])
 
 
     def _post(self):
@@ -82,15 +82,6 @@ class VnvStudy(AbstractVnvStudy):
             poly=[[0, 500], [2600., 500.0], [2600., 1550.0], [0, 1550.0]],
             record=[0, 1, 2, 3, 4],
             fig_name='img/free_surface')
-
-        # Plotting TRACER 1 over polyline over records [0, 1, 2, 3, 4]
-        vnv_plot1d_polylines(\
-            'TRACER 1',
-            res_vnv_1_t2dres, 'Tracer',
-            fig_size=(8, 4),
-            poly=[[0, 500], [2600., 500.0], [2600., 1550.0], [0, 1550.0]],
-            record=[0, 1, 2, 3, 4],
-            fig_name='img/tracer')
 
         # Plotting BOTTOM
         vnv_plot2d(\
@@ -115,24 +106,6 @@ class VnvStudy(AbstractVnvStudy):
                 record=record,
                 filled_contours=True,
                 vectors=True,
-                vectors_scale=10,
-                fig_size=(6, 5),
-                fig_name=fig_names[idx],
-                annotate_time=True)
-
-        # Plotting TRACER
-        records = [0, 1, 2, 3]
-        fig_names = ['img/figure_trac1500s', \
-                     'img/figure_trac3000s', \
-                     'img/figure_trac4500s', \
-                     'img/figure_trac6000s']
-        for idx, record in enumerate(records):
-            vnv_plot2d(\
-                'TRACER',
-                res_vnv_1_t2dres,
-                record=record,
-                filled_contours=True,
-                vectors=False,
                 vectors_scale=10,
                 fig_size=(6, 5),
                 fig_name=fig_names[idx],
