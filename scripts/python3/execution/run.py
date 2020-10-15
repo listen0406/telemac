@@ -14,6 +14,7 @@ from utils.exceptions import TelemacException
 from execution.process import print_twice
 from execution.get import get_file_format
 
+import numpy as np
 
 def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
                   section_name, zone_name, weir_name,
@@ -221,7 +222,52 @@ def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
         if tpe[0:6] == 'DELWAQ':
             print('     collecting: ' + path.basename(file_name))
             run_gredel(gretel, file_name, glogeo, tpe[6:], ncsize, False)
-
+        if tpe[0:5] == 'WEIRS':
+            print('     collecting: ' + path.basename(file_name))
+            nweirs = cas.get("NUMBER OF WEIRS")
+            nomf = []
+            for i in range(ncsize):
+                nomf.append(file_name+str(ncsize-1).zfill(5)+'-'+str(i).zfill(5))
+            dicow = {}
+            dicot = {}
+            firstfile = True
+            for f in nomf:
+                x = np.genfromtxt(f, dtype=None, delimiter=',', encoding='utf-8')
+                sumc=[]
+                for key in x[0]:
+                    if key == 'TIME':
+                        if firstfile:
+                            dicot[key] = []
+                    else:
+                        if key in dicow.keys():
+                            sumc.append(key)
+                        else:
+                            dicow[key]=[]
+                for il, xl in enumerate(x[1:]):
+                    for ic, key in enumerate(x[0]):
+                        if key in sumc:
+                            dicow[key][il] += xl[ic]
+                        else:
+                            if key != 'TIME':
+                                dicow[key].append(xl[ic])
+                            else:
+                                if firstfile:
+                                    dicot[key].append(xl[ic])
+                firstfile = False      
+            with open(file_name, 'w') as file:
+                col = sorted(dicow.keys())
+                co2 = ['TIME']
+                for v in col:
+                    co2.append(int(v))
+                file.write(','.join([str(var) for var in co2]))
+                for tp, _ in enumerate(dicot['TIME']):
+                    file.write('\n')
+                    val = []
+                    val.append(dicot['TIME'][tp])
+                    for i, key in enumerate(col):
+                        val.append(dicow[key][tp])
+                    file.write(','.join([str(var) for var in val]))
+                    
 
 def run_gretel(gretel, gre_file, file_format, geom, geo_format, bnd,
                ncsize, nplan, method=1, bypass=False):
@@ -262,7 +308,7 @@ def run_gretel(gretel, gre_file, file_format, geom, geo_format, bnd,
         else:
             log = "No log available check command:\n"+cmd
         raise TelemacException(
-            'Could not split your file '+gre_file
+            'Could not merge your file '+gre_file
             + ' (runcode='+str(code)+') with the error as follows:'
             + '\n        '+tail+'\n\n'+log)
 
@@ -299,5 +345,5 @@ def run_gredel(gredel, gredel_file, geom, gredel_type, ncsize, bypass):
     tail, code = mes.run_cmd(cmd, bypass)
     if code != 0:
         raise TelemacException(
-            'Could not split your file (runcode='+str(code) +
+            'Could not merge your file (runcode='+str(code) +
             ').\n      '+gredel_file+'\n        '+tail)

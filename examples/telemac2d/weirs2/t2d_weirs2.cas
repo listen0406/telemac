@@ -22,7 +22,7 @@ PREVIOUS COMPUTATION FILE        ='init_weirs2.slf'
 
 WEIRS DATA FILE      ='weirs2.txt'
 
-/FICHIER DE SORTIE DES DEBITS DES SEUILS ='Qweirs2.csv'
+WEIRS DISCHARGE OUTPUT FILE ='Qweirs2.csv'
 
 GEOMETRY FILE               ='geo_weirs2.slf'
 
