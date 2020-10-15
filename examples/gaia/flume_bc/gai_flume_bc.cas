@@ -9,7 +9,7 @@ RESULTS FILE = gai_flume_bc.slf
 /---------------------------------------------------------------
 /                       GENERAL OPTIONS
 / --------------------------------------------------------------
-TITLE = 'SONI GAIA'
+TITLE = 'FLUME BC GAIA'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U;V;H;S;B;R;E;CS1'
 MASS-BALANCE = YES
 /
@@ -27,7 +27,7 @@ CLASSES SEDIMENT DIAMETERS = 0.00032
 SKIN FRICTION CORRECTION = 0
 SLOPE EFFECT = NO
 RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER = 1.
-PRESCRIBED SOLID DISCHARGES = 0;0.171
+PRESCRIBED SOLID DISCHARGES = 0;0.000064528
 /
 /--------------------------------------------------------------
 /                   NUMERICAL PARAMETERS

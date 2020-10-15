@@ -426,7 +426,7 @@ class VnvStudy(AbstractVnvStudy):
         #Plot for vnv_1
         fig, ax = plt.subplots(figsize=(10,5))
         plot1d(ax,times[0],mass[0],plot_label='Imposed solid discharge',\
-                x_label='Time (s)',y_label='Solid discharges m\u00B3/s')
+                x_label='Time (s)',y_label='Solid discharges kg/s')
         ax.legend()
         fig_name = 'img/discharge1'
         print(" "*8+'~> Plotting '+fig_name)
@@ -436,7 +436,7 @@ class VnvStudy(AbstractVnvStudy):
         #Plot for vnv_5
         fig, ax = plt.subplots(figsize=(10,5))
         plot1d(ax,times[1],mass[1],plot_label='Imposed solid discharge',\
-                x_label='Time (s)',y_label='Solid discharges m\u00B3/s')
+                x_label='Time (s)',y_label='Solid discharges kg/s')
         ax.legend()
         fig_name = 'img/discharge3'
         print(" "*8+'~> Plotting '+fig_name)
@@ -448,7 +448,7 @@ class VnvStudy(AbstractVnvStudy):
         plot1d(ax,times[2],mass[2][0],plot_label='Imposed solid discharge Class 1')
         plot1d(ax,times[2],mass[2][1],plot_label='Imposed solid discharge Class 2')
         plot1d(ax,times[2],mass[2][2],plot_label='Imposed solid discharge total',\
-                x_label='Time (s)',y_label='Solid discharges m\u00B3/s')
+                x_label='Time (s)',y_label='Solid discharges kg/s')
         ax.legend()
         fig_name = 'img/discharge2'
         print(" "*8+'~> Plotting '+fig_name)
@@ -457,10 +457,10 @@ class VnvStudy(AbstractVnvStudy):
 
         #Plot for vnv_7
         fig, ax = plt.subplots(figsize=(10,5))
-        plot1d(ax,times[2],mass[3][0],plot_label='Imposed solid discharge Class 1')
-        plot1d(ax,times[2],mass[3][1],plot_label='Imposed solid discharge Class 2')
-        plot1d(ax,times[2],mass[3][2],plot_label='Imposed solid discharge total',\
-                x_label='Time (s)',y_label='Solid discharges m\u00B3/s')
+        plot1d(ax,times[3],mass[3][0],plot_label='Imposed solid discharge Class 1')
+        plot1d(ax,times[3],mass[3][1],plot_label='Imposed solid discharge Class 2')
+        plot1d(ax,times[3],mass[3][2],plot_label='Imposed solid discharge total',\
+                x_label='Time (s)',y_label='Solid discharges kg/s')
         ax.legend()
         fig_name = 'img/discharge4'
         print(" "*8+'~> Plotting '+fig_name)
@@ -469,10 +469,10 @@ class VnvStudy(AbstractVnvStudy):
 
         #Plot for vnv_11
         fig, ax = plt.subplots(figsize=(10,5))
-        plot1d(ax,times[2],mass[4][0],plot_label='Imposed solid discharge Class 1')
-        plot1d(ax,times[2],mass[4][1],plot_label='Imposed solid discharge Class 2')
-        plot1d(ax,times[2],mass[4][2],plot_label='Imposed solid discharge total',\
-                x_label='Time (s)',y_label='Solid discharges m\u00B3/s')
+        plot1d(ax,times[4],mass[4][0],plot_label='Imposed solid discharge Class 1')
+        plot1d(ax,times[4],mass[4][1],plot_label='Imposed solid discharge Class 2')
+        plot1d(ax,times[4],mass[4][2],plot_label='Imposed solid discharge total',\
+                x_label='Time (s)',y_label='Solid discharges kg/s')
         ax.legend()
         fig_name = 'img/discharge6'
         print(" "*8+'~> Plotting '+fig_name)
@@ -481,10 +481,10 @@ class VnvStudy(AbstractVnvStudy):
 
         #Plot for vnv_9
         fig, ax = plt.subplots(figsize=(10,5))
-        plot1d(ax,times[2],mass[5][1],plot_label='Imposed solid discharge Class 1')
-        plot1d(ax,times[2],mass[5][2],plot_label='Imposed solid discharge Class 2')
-        plot1d(ax,times[2],mass[5][3],plot_label='Imposed solid discharge total',\
-                x_label='Time (s)',y_label='Solid discharges m\u00B3/s')
+        plot1d(ax,times[5],mass[5][1],plot_label='Imposed solid discharge Class 1')
+        plot1d(ax,times[5],mass[5][2],plot_label='Imposed solid discharge Class 2')
+        plot1d(ax,times[5],mass[5][3],plot_label='Imposed solid discharge total',\
+                x_label='Time (s)',y_label='Solid discharges kg/s')
         ax.legend()
         fig_name = 'img/discharge5'
         print(" "*8+'~> Plotting '+fig_name)
