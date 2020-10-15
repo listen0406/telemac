@@ -40,4 +40,5 @@ else
 fi
 echo "$id;$dir" >> $id_log
 cat err.log
+rm err.log
 exit $err
