@@ -5,6 +5,7 @@ from os import path
 import math
 import re
 import logging
+from datetime import datetime
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -13,7 +14,7 @@ import matplotlib.tri as mtri
 
 from utils.exceptions import TelemacException
 from utils.polygon import points_in_poly
-from telapy.api.hermes import HermesFile, ndp2elem
+from telapy.api.hermes import HermesFile, ndp2elem, elem2str
 from data_manip.extraction.linspace import \
         linspace_poly, curvilinear_abscissa
 
@@ -1851,3 +1852,115 @@ class TelemacFile(HermesFile):
             for j in range(self._nvar):
                 self.add_data(self._varnames[j], self._varunits[j],
                               time, i, j == 0, self._values[i, j])
+
+    def print_info(self, full=False):
+        """
+        Printing mesh information
+
+        @param full (bool) If True display data informations
+        """
+        print('~> Generic info')
+        print()
+
+        # TODO: print full title or without format ?
+        print("  - Title: {}".format(self.title[:-8].strip()))
+        date = self.datetime
+        if any(date != 0):
+            date = datetime(date[0], date[1], date[2],
+                            date[3], date[4], date[5])
+            print("  - Date: {}".format(date))
+        else:
+            print("  - No date in file")
+
+        print("  - Format: {}".format(self.fformat.decode('utf-8')))
+        #TODO: Add endianess info
+
+        print()
+        print('~> Mesh info')
+        print()
+
+        print("  - Number of dimensions: {}".format(self.ndim))
+        print("  - Element type: {}".format(elem2str(self.typ_elem)))
+
+        print("  - Number of points: {}".format(self.npoin3))
+        print("  - Number of elements: {}".format(self.nelem3))
+        print("  - Number of points per element: {}".format(self.ndp3))
+        print("  - Number of planes: {}".format(self.nplan))
+
+        if self.ndim == 3:
+            print("  - Number of points: {}".format(self.npoin2))
+            print("  - Number of elements: {}".format(self.nelem2))
+            print("  - Number of points per element: {}".format(self.ndp2))
+
+        print()
+        print("  +> Coordinates")
+        print()
+        print("    - X offset, Y offset = {}, {}"
+              .format(self.x_orig, self.y_orig))
+        x_min = np.min(self.meshx)
+        y_min = np.min(self.meshy)
+        x_max = np.max(self.meshx)
+        y_max = np.max(self.meshy)
+        print("    - X range [{}, {}]".format(x_min, x_max))
+        print("    - Y range [{}, {}]".format(y_min, y_max))
+
+        if self.ndim == 3:
+            z_min = np.min(self.meshz)
+            z_max = np.max(self.meshz)
+            print("    - Z range [{}, {}]".format(z_min, z_max))
+
+        if self.is_a_spectrum_file():
+            print()
+            print("  +> Spectrum information")
+            print()
+
+            freqs, _ = self.get_spectrum_freq()
+            print("    - Number of frequencies: {}".format(len(freqs)))
+            print("    - Frequencies range [{}, {}]"
+                  .format(freqs.min(), freqs.max()))
+            ndir = self.npoin3 - self.nelem3
+            print("    - Number of directions : {} / angle:{} "
+                  .format(ndir, 360./ndir))
+
+        print()
+        print("~> Parallel info")
+        print()
+        if self.nptir == 0:
+            print("  - No parallel information")
+        else:
+            print("  - Number of interface points: {}".format(self.nptfr))
+            print("  - Local ot Global numbering {}".format(self.knolg))
+
+        print()
+        print("~> Boundary info")
+        print()
+        if self.boundary_file is None:
+            print("  - No boundary file given")
+        else:
+            print("  - Boundary element type: {}"
+                  .format(elem2str(self.typ_bnd_elem)))
+
+            print("  - Number of bnd points: {}".format(self.nptfr))
+            print("  - Number of bnd elements: {}".format(self.nelebd))
+
+            #TODO: display stuff on boundary values ?
+
+        print()
+        print("~> Data info")
+        print()
+
+        print("  - Number of records: {}".format(self.ntimestep))
+        print("  - Time range: [{}, {}]".format(self.times[0], self.times[-1]))
+        print("  - Number of variables: {}".format(self.nvar))
+
+        for name, unit in zip(self.varnames, self.varunits):
+            print("    - Name: {:16s} Unit: {}".format(name, unit))
+
+        if full:
+            print()
+            for var in self.varnames:
+                print("  - {}".format(var))
+                for itime, time in enumerate(self.times):
+                    val = self.get_data_value(var, itime)
+                    print("    +> Time: {}s min, max:  [{}, {}]"
+                          .format(time, val.min(), val.max()))

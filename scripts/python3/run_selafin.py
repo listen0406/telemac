@@ -10,11 +10,8 @@
 import sys
 from argparse import ArgumentParser
 # ~~> dependencies towards other modules
-from pretel.compute_weight import connect_tel2tom
 from pretel.manip_selafin import scan, spec, chop, alter, merge, diff, \
                                  sample, subdivide, tesselate, calcs
-from pretel.extract_contour import extract_contour, write_gis_file
-from pretel.clc import add_clc_in_file
 from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
@@ -335,47 +332,6 @@ def calcs_parser(subparser, name, help_msg):
 
     return subparser
 
-def weight_parser(subparser):
-    """ Generate parser for weight """
-    parser = subparser.add_parser('tel2tom',\
-            help="Compute weight for each node and index to interpolate from "
-                 "telemac2d file to tomawac file and reverse")
-    parser.add_argument("t2d_file", metavar="Telemac File", help="First file")
-    parser.add_argument("tom_file", metavar="Telemac File", help="Second file")
-    parser.add_argument("--t2d-contour", default=None,
-                        help="Polygon to apply to Telemac2d file")
-    parser.add_argument("--tom-contour", default=None,
-                        help="Polygon to apply to Tomawac file")
-
-    return subparser
-
-def contour_parser(subparser):
-    """ Generate parser for extract_contour """
-    parser = subparser.add_parser('contour',\
-            help="Compute contour (in Shape file format)from mesh file")
-    parser.add_argument("mesh_file", metavar="Telemac File", help="Mesh file")
-    parser.add_argument("shp_file", help="Shape file")
-    parser.add_argument("-b", "--bnd-file", default=None, help="Boundary file")
-
-    return subparser
-
-def clc_parser(subparser):
-    """ Generate parser for extract_contour """
-    parser = subparser.add_parser('clc',\
-            help="Compute Corinne Land Cover data on mesh")
-    parser.add_argument("mesh_file", metavar="Telemac File", help="Mesh file")
-    parser.add_argument(
-        "-v", dest="varname", default="FRICTION",
-        help="Name of the variable containing Corinne Land Cover data "
-             "(default: FRICTION)")
-    parser.add_argument("--year", default=2012,
-                        choices=[2012],
-                        help="Year to extract data from")
-    parser.add_argument("-o", dest="res_file", metavar="Telemac File",
-                        help="Output file if not given will write in mesh_file")
-
-    return subparser
-
 def main():
     """
     Options for each code name
@@ -413,9 +369,6 @@ def main():
     subparser = sample_parser(subparser)
     subparser = subdivide_parser(subparser)
     subparser = tesselate_parser(subparser)
-    subparser = weight_parser(subparser)
-    subparser = contour_parser(subparser)
-    subparser = clc_parser(subparser)
 
     options = parser.parse_args()
 
@@ -442,18 +395,6 @@ def main():
         subdivide(options)
     elif options.command == 'tessellate':
         tesselate(options)
-    elif options.command == 'tel2tom':
-        connect_tel2tom(options.t2d_file, options.tom_file,
-                        contour_tom=options.tom_contour,
-                        contour_tel=options.t2d_contour)
-    elif options.command == 'contour':
-        domains_bnd = extract_contour(options.mesh_file, \
-                        bnd_file=options.bnd_file)
-
-        write_gis_file(domains_bnd, options.shp_file)
-    elif options.command == 'clc':
-        add_clc_in_file(options.mesh_file, options.varname, options.year,
-                        options.res_file)
     else:
         raise TelemacException(\
                 '\nDo not know what to do with '
