@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+WAQTEL: light extinction coefficient can be directly given as constant
+
 TELEMAC-2D: New version of WEIRS TYPE = 2 weirs, fully parallelized with Tracer.
 
 GAIA: new keywords for sediments, CVSM model added to Gaia, new listing output
