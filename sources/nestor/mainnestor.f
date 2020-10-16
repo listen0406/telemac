@@ -6,7 +6,7 @@
 !***                                              ********************************************
 !***                                              ********************************************
      & (   ts, dt_ts_sis, time, ES1_sis, z_sis
-     &   , AVAIL, KNOLG, dzCL_sis, h_sis )
+     &   , AVAIL, KNOLG, dzCL_sis, h_sis, zr_sis, zrl_sis )
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LTL            |-->| CURRENT TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,7 +43,11 @@
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT) :: dzCL_Sis(:)   !  bedload evolution per Class  [ m ]
       REAL (KIND=R8),INTENT(IN)
-     &          ,DIMENSION (NPOIN) :: h_sis(:)      ! water depth (at time AT0)
+     &          ,DIMENSION (NPOIN) :: h_sis(:)      ! water depth (at time AT0) [ m ]
+      REAL (KIND=R8),INTENT(IN)
+     &          ,DIMENSION (NPOIN) :: zr_sis(:)     ! ridged bed  [ m+NN ]
+      REAL (KIND=R8),INTENT(IN)
+     &          ,DIMENSION (NPOIN) :: zrl_sis(:)    ! reference level  [ m+NN ]
 !
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
@@ -91,10 +95,11 @@
                                       !                     2 = temporary  inactive
                                       !                     9 = for ever   inactive
 !
-        IF(       time >= A(m)%TimeStart )THEN
-!        IF(       time >= A(m)%TimeStart
-!     &      .AND. time <= A(m)%TimeEnd   )THEN
-!
+        IF(       time >= A(m)%TimeStart )THEN !> In case we dump with a small DumpRate it's possible
+!        IF(       time >= A(m)%TimeStart      !  that the dumping takes more time as given by
+!     &      .AND. time <= A(m)%TimeEnd ) THEN !  TimeEnd - TimeStart.  The condition
+                                               !  ".AND. time <= A(m)%TimeEnd )" may stop an action
+                                               !  although dumping not completed.
 !
 !
           dt_ts = dt_ts_sis / MorpholFactor
@@ -108,7 +113,7 @@
 !
               CALL Dig_by_Time(   A(m)
      &                          , F( A(m)%FieldDigID )
-     &                          , dt_ts, z_sis
+     &                          , dt_ts, z_sis, zr_sis, zrl_sis
      &                          , dzCL_sis, AVAIL, ES1_sis
      &                          , time, KNOLG, m
      &                         )
@@ -121,10 +126,14 @@
 !
               IF( A(m)%DumpPlanar )  THEN
                 CALL Dump_by_Time_Planar(   A(m)
-     &                                    , dt_ts, z_sis
-     &                                    , dzCL_sis, time, m )
+     &                                    , dt_ts, z_sis, zrl_sis
+     &                                    , dzCL_sis, time, KNOLG, m
+     &                                   )
               ELSE
-                CALL Dump_by_Time( A(m), dt_ts, dzCL_sis, time, m )
+                CALL Dump_by_Time(   A(m)
+     &                             , dt_ts, dzCL_sis
+     &                             , time, KNOLG, m
+     &                            )
               ENDIF
 !
 !            __________________________________________________________
@@ -135,7 +144,7 @@
 !
               CALL Dig_by_Criterion(   A(m)
      &                               , F( A(m)%FieldDigID )
-     &                               , dt_ts, z_sis
+     &                               , dt_ts, z_sis, zr_sis, zrl_sis
      &                               , dzCL_sis, AVAIL, ES1_sis
      &                               , time, KNOLG, m
      &                              )
@@ -190,9 +199,9 @@
 !
               CALL Backfill_to_level(   A(m)
      &                                , F( A(m)%FieldDumpID )
-     &                                , dt_ts, z_sis
+     &                                , dt_ts, z_sis, zrl_sis
      &                                , dzCL_sis
-     &                                , time, m
+     &                                , time, KNOLG, m
      &                               )
 !
 !

@@ -96,12 +96,8 @@
           K = 1
           DO I=1,IK
             II = WNODES_PROC(IL)%LIST_NODES(I)
-            IF (ABS(W_BUF_RECV(K  ,IL)).GT.ABS(WNODES(II)%ZFN)) THEN
-              WNODES(II)%ZFN=W_BUF_RECV(K  ,IL)
-            ENDIF
-            IF (ABS(W_BUF_RECV(K+1,IL)).GT.ABS(WNODES(II)%HN)) THEN
-              WNODES(II)%HN=W_BUF_RECV(K+1,IL)
-            ENDIF
+            WNODES(II)%ZFN = W_BUF_RECV(K  ,IL)
+            WNODES(II)%HN  = W_BUF_RECV(K+1,IL)
             K = K + 2
           ENDDO
 !
@@ -115,8 +111,6 @@
       ELSE
         DO I = 1, N_NGHB_W_NODES
           WNODES(I)%ZFN = 0.D0
-        ENDDO
-        DO I = 1, N_NGHB_W_NODES
           WNODES(I)%HN = 0.D0
         ENDDO
         DO IL=1,N_NGHB_WN_SEND

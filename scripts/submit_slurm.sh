@@ -2,8 +2,10 @@
 
 id_log=$1
 
-cp HPC_STDIN ../
-cd ../
+if [[ $# -eq 1 ]]; then
+  cp HPC_STDIN ../
+  cd ../
+fi
 
 ret=`sbatch < HPC_STDIN > err.log 2>&1`
 err=$?
@@ -31,7 +33,12 @@ while [[ $err -ne 0 ]]; do
 done
 ret=`cat err.log`
 id=`echo $ret|tr ' ' '\n'|tail -n 1`
-dir=`readlink -f .`
+if [[ $# -eq 1 ]]; then
+  dir=`readlink -f .`
+else
+  dir=$2
+fi
 echo "$id;$dir" >> $id_log
 cat err.log
+rm err.log
 exit $err

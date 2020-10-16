@@ -30,17 +30,17 @@
 !
       n = A%FieldDumpID
       !__________________________________________________________
-      !                                                         /
-      !                                Dump_by_Rate            /
-      IF( A%FirstTimeActive )  THEN  !________________________/
+      !                                                         _|
+      !                                Dump_by_Rate           _|
+      IF( A%FirstTimeActive )  THEN  !_______________________|
 !
         A%MaxDump_dz_ts  = A%DumpRate * dt_ts    !> because every node elevates with the same rate
         A%SumDumped      = 0.0D0
         A%InputDumpField = 0.0D0
-!             ________________________________________________
-      ENDIF  !(FirstTimeActive )                              \
-      !                                Dump_by_Rate            \
-      !_________________________________________________________\
+!             _______________________________________________
+      ENDIF  !(FirstTimeActive )                             |_
+      !                                Dump_by_Rate            |_
+      !__________________________________________________________|
 !
       IF( .NOT. A%FirstTimeActive ) THEN
 !

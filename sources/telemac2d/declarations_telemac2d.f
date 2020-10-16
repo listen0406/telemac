@@ -104,6 +104,11 @@
 !+        V7P2
 !+   add coupling with Nestor
 !
+!history  C.COULET (ARTELIA)
+!+        09/10/2020
+!+        V8P2
+!+   Addition of output file to print discharge of weirs (type=2)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -564,23 +569,7 @@
       TYPE(BIEF_OBJ),TARGET :: NDGA1, NDGB1
       TYPE(BIEF_OBJ),TARGET :: ZDIG, PHIDIG
 !
-!     FOR WEIR MANAGEMENT (TYPE WEIR = 2)
-!
-      TYPE(BIEF_OBJ),TARGET :: WDIG
-      TYPE(BIEF_OBJ),TARGET :: QWA, QWB
-      TYPE(BIEF_OBJ),TARGET :: UWEIRA,UWEIRB,VWEIRA,VWEIRB
-      TYPE(BIEF_OBJ),TARGET :: QP0
-      TYPE(BIEF_OBJ),TARGET :: TWEIRA,TWEIRB
-!
-!      TYPE(BIEF_OBJ),TARGET :: N_1A_1, N_1A_2, N_1B_1, N_1B_2
-!      TYPE(BIEF_OBJ),TARGET :: N_2A_1, N_2A_2, N_2B_1, N_2B_2
-!      TYPE(BIEF_OBJ),TARGET :: ZDIG_1, ZDIG_2
-!      TYPE(BIEF_OBJ),TARGET :: QDIG, QDIG_0
-!      TYPE(BIEF_OBJ),TARGET :: NUM_W, W_ID_P
-!      TYPE(BIEF_OBJ),TARGET :: L_NGHB
-!      TYPE(BIEF_OBJ),TARGET :: NUM_GR, NUM_LR, N_ID_R
-!      TYPE(BIEF_OBJ),TARGET :: NUM_GS, N_ID_S
-!      TYPE(BIEF_OBJ),TARGET :: W_SL, W_ZF, W_H, W_X, W_Y
+!     FOR WEIR MANAGEMENT (TYPE WEIR = 2) SEE TYPE WEIR HEREUNDER
 !
 !     VARIABLES FOR SECONDARY CURRENTS (SECCURRENTS)
 !
@@ -780,8 +769,9 @@
 !     15/03/2016: 46
 !     30/08/2016: 48
 !     28/11/2017: 52   coupling with Nestor
+!     09/10/2020: 53   output weirs discharge
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 52        ! NESTOR
+      INTEGER, PARAMETER :: MAXLU_T2D = 53
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -887,6 +877,10 @@
 !     WEIRS DATA FILE NUMBER
 !
       INTEGER T2DSEU
+!
+!     WEIRS OUTPUT FILE NUMBER
+!
+      INTEGER T2DWOP
 !
 !     CULVERTS/TUBES/BRIDGES DATA FILE NUMBER
 !
@@ -2446,11 +2440,16 @@
       TYPE (WEIR_NODES)       , ALLOCATABLE :: WN_SEND(:)
       TYPE (WEIR_NODES_PROC)  , ALLOCATABLE :: WN_SEND_PROC(:)
 !
+      INTEGER :: LEN_W_BUF, LEN_WT_BUF, LEN_WH_BUF
       DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: W_BUF_RECV
-      INTEGER :: LEN_W_BUF, LEN_WT_BUF
       DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: W_BUF_SEND
       DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: WT_BUF_RECV
       DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: WT_BUF_SEND
+      DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: WH_BUF_RECV
+      DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: WH_BUF_SEND
+!
+      INTEGER, DIMENSION(:), ALLOCATABLE :: WEIR_BREACH_START
+      INTEGER, DIMENSION(:), ALLOCATABLE :: WEIR_BREACH_END
 !
 !     SAVED VARIABLES
 !
@@ -2613,6 +2612,8 @@
       INTEGER :: MSG_TAG = 5000
       ! collect_values_trac.f
       INTEGER :: MSG_TAG_TRA = 5000
+      ! collect_values_wave.f
+      INTEGER :: MSG_TAG_W = 5000
       ! prosou
 
       LOGICAL :: PROSOU_DEJALU = .FALSE.

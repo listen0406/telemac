@@ -97,8 +97,7 @@
           DO I=1,IK
             II = WNODES_PROC(IL)%LIST_NODES(I)
             DO J=1, NTRAC
-              IF (ABS(WT_BUF_RECV(K+J-1,IL)).GT.ABS(WNODES(II)%TRAC(J)))
-     &           WNODES(II)%TRAC(J)=WT_BUF_RECV(K+J-1,IL)
+               WNODES(II)%TRAC0(J)=WT_BUF_RECV(K+J-1,IL)
             ENDDO
             K = K + NTRAC
           ENDDO
@@ -116,7 +115,7 @@
           DO I=1,IK
             II = WN_SEND_PROC(IL)%NUM_LOC(I)
             DO J=1, NTRAC
-              WNODES(I)%TRAC(J) = T%ADR(J)%P%R(II)
+              WNODES(I)%TRAC0(J) = T%ADR(J)%P%R(II)
             ENDDO
           ENDDO
         ENDDO

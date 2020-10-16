@@ -1,6 +1,11 @@
 Trunk
 ===========================
 
+WAQTEL: light extinction coefficient can be directly given as constant
+(THERMIC, BIOMASS + EUTRO models)
+
+TELEMAC-2D: New version of WEIRS TYPE = 2 weirs, fully parallelized with Tracer.
+
 GAIA: new keywords for sediments, CVSM model added to Gaia, new listing output
 for sediments mass balance (and tracers), new test cases, new postel function
 to extract sediment mass information, new structure for the user doc but still

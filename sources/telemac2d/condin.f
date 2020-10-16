@@ -153,7 +153,7 @@
 !
 !   INITIALISES THE REFERENCE LEVEL FOR NESTOR
 !
-!      CALL OS('X=0     ',X=ZRL)
+      CALL OS('X=C     ',X=ZRL,C=123456789.0D0 )
 !-----------------------------------------------------------------------
 !
       ! USER MODIFICATION

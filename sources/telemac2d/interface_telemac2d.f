@@ -453,6 +453,16 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE COLLECT_VALUES_WAVE
+      USE BIEF_DEF
+      USE DECLARATIONS_TELEMAC2D
+      IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE COLLECT_VALUES_TRAC
       USE BIEF_DEF
       USE DECLARATIONS_TELEMAC2D
