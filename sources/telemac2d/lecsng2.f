@@ -386,7 +386,7 @@
             CALL PLANTE(1)
             STOP
           ENDIF
-		ENDIF
+        ENDIF
 !
         IF(NTRAC.GT.0) THEN
           DO N=1, NWEIRS_NODES

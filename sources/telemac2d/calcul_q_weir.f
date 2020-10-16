@@ -205,13 +205,13 @@
         IF (H_1B_2.GT.HMINI) SL_1B_2 = SL_1B_2 + H_1B_2
 !
         IF (H_1B_1.GT.HMINI .AND. H_1B_2.GT.HMINI) THEN
-           C1B = H_1B_1 / (H_1B_1 + H_1B_2)
+          C1B = H_1B_1 / (H_1B_1 + H_1B_2)
         ELSEIF (H_1B_1.GT.HMINI) THEN
-           C1B = 1.D0
+          C1B = 1.D0
         ELSEIF (H_1B_2.GT.HMINI) THEN
-           C1B = 0.D0
+          C1B = 0.D0
         ELSE
-           C1B = 0.D0
+          C1B = 0.D0
         ENDIF
 ! local correction for some particular case
         IF (SL_1B_1.GT.ZF_1B_2 .AND. SL_1B_2.GT.ZF_1B_1) THEN
@@ -233,13 +233,13 @@
         IF (H_2B_2.GT.HMINI) SL_2B_2 = SL_2B_2 + H_2B_2
 !
         IF (H_2B_1.GT.HMINI .AND. H_2B_2.GT.HMINI) THEN
-           C2B = H_2B_1 / (H_2B_1 + H_2B_2)
+          C2B = H_2B_1 / (H_2B_1 + H_2B_2)
         ELSEIF (H_2B_1.GT.HMINI) THEN
-           C2B = 1.D0
+          C2B = 1.D0
         ELSEIF (H_2B_2.GT.HMINI) THEN
-           C2B = 0.D0
+          C2B = 0.D0
         ELSE
-           C2B = 0.D0
+          C2B = 0.D0
         ENDIF
 ! local correction for some particular case
         IF (SL_2B_1.GT.ZF_2B_2 .AND. SL_2B_2.GT.ZF_2B_1) THEN

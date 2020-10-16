@@ -97,7 +97,7 @@
           DO I=1,IK
             II = WNODES_PROC(IL)%LIST_NODES(I)
             DO J=1, NTRAC
-               WNODES(II)%TRAC(J)=WT_BUF_RECV(K+J-1,IL)
+              WNODES(II)%TRAC(J)=WT_BUF_RECV(K+J-1,IL)
             ENDDO
             K = K + NTRAC
           ENDDO

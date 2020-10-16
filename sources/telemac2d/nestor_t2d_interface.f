@@ -109,8 +109,8 @@
         !
         !#########################################
 !
-        T14%R(:) = 0.1D0   !> [m] This value delimits the vertical movement of the bottom per time step
-                           !  In case of exceedance Nestor will stop the computation.
+        T14%R(:) = 0.1D0  !> [m] This value delimits the vertical movement of the bottom per time step
+                          !  In case of exceedance Nestor will stop the computation.
 !                            
         T13%R(:) = ZF%R(:) - 1000.0D0   !> [m] dummy: Nestor will terminate the computation
                                         !  in case of dredging below this level

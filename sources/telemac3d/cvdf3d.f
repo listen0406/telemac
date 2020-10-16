@@ -407,7 +407,7 @@
               I=NBOR3%I(IP)
               LAMBDA=-FLUEXTPAR%R(I)*DT/
      &        (MAX(VOLUNPAR%R(I),1.D-10)-FLUEXTPAR%R(I)*DT)
-               FN%R(I)=FN%R(I)+LAMBDA*(FBORL%R(IP)-FN%R(I))
+              FN%R(I)=FN%R(I)+LAMBDA*(FBORL%R(IP)-FN%R(I))
 !             CORRECTION OF FLUX
 !             IN THE PROOF OF MASS-CONSERVATION, FLUEXT IS MULTIPLIED
 !             BY FN INSTEAD OF FBOR, TO INTERPRET THE ADDED MASS AS
