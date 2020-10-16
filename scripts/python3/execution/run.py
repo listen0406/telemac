@@ -14,8 +14,6 @@ from utils.exceptions import TelemacException
 from execution.process import print_twice
 from execution.get import get_file_format
 
-import numpy as np
-
 def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
                   section_name, zone_name, weir_name,
                   use_link, i_part, concat):
@@ -228,45 +226,48 @@ def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
             nomf = []
             for i in range(ncsize):
                 nomf.append(file_name+str(ncsize-1).zfill(5)+'-'+str(i).zfill(5))
-            dicow = {}
-            dicot = {}
+            dico = {}
             firstfile = True
             for f in nomf:
-                x = np.genfromtxt(f, dtype=None, delimiter=',', encoding='utf-8')
-                sumc=[]
-                for key in x[0]:
-                    if key == 'TIME':
-                        if firstfile:
-                            dicot[key] = []
-                    else:
-                        if key in dicow.keys():
-                            sumc.append(key)
-                        else:
-                            dicow[key]=[]
-                for il, xl in enumerate(x[1:]):
-                    for ic, key in enumerate(x[0]):
-                        if key in sumc:
-                            dicow[key][il] += xl[ic]
-                        else:
-                            if key != 'TIME':
-                                dicow[key].append(xl[ic])
+                with open(f) as finp:
+                    nseu = 0
+                    for il, line in enumerate(finp):
+                        line = line.replace('\n','').strip().split(',')
+                        if il == 0:
+                            nseu = int(line[0])
+                        if (il > 0) and (nseu > 0):
+                            if il == 1:
+                                col_seu = line
+                                sumc=[]
+                                for key in line:
+                                    if key in dico.keys():
+                                        if key != 'TIME':
+                                            sumc.append(key)
+                                    else:
+                                        dico[key]=[]
                             else:
-                                if firstfile:
-                                    dicot[key].append(xl[ic])
-                firstfile = False      
-            with open(file_name, 'w') as file:
-                col = sorted(dicow.keys())
-                co2 = ['TIME']
-                for v in col:
-                    co2.append(int(v))
-                file.write(','.join([str(var) for var in co2]))
-                for tp, _ in enumerate(dicot['TIME']):
-                    file.write('\n')
+                                for ic, key in enumerate(col_seu):
+                                    if key in sumc:
+                                        dico[key][il-2] += float(line[ic])
+                                    else:
+                                        if key != 'TIME':
+                                            dico[key].append(float(line[ic]))
+                                        else:
+                                            if firstfile:
+                                                dico[key].append(float(line[ic]))
+                    if nseu > 0:
+                        firstfile = False    
+            with open(file_name, 'w') as fout:
+                col = sorted(dico.keys())
+                del col[col.index('TIME')]
+                col.insert(0,'TIME')
+                fout.write(','.join([str(var) for var in col]))
+                for tp, _ in enumerate(dico['TIME']):
+                    fout.write('\n')
                     val = []
-                    val.append(dicot['TIME'][tp])
                     for i, key in enumerate(col):
-                        val.append(dicow[key][tp])
-                    file.write(','.join([str(var) for var in val]))
+                        val.append(dico[key][tp])
+                    fout.write(','.join([str(var) for var in val]))
                     
 
 def run_gretel(gretel, gre_file, file_format, geom, geo_format, bnd,
