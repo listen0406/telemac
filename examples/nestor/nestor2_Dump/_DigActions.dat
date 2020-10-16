@@ -15,14 +15,7 @@ ACTION
    GrainClass             =    0.2
    GrainClass             =    0.1
    GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.4
-   GrainClass             =    0.3
-
+   GrainClass             =    0.7
 ENDACTION
 /======================================================================
 ACTION
@@ -39,15 +32,9 @@ ACTION
    ReferenceLevel         =   SECTIONS              /  key word: NO; GRID; SECTIONS; WATERLVL1; ..; WATERLVL3
    
    DumpVolume             =  586.50                 / [ m**3 ]
-   GrainClass             =    0.2
+   GrainClass             =    0.0
    GrainClass             =    0.1
-   GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.0
-   GrainClass             =    0.4
+   GrainClass             =    0.6
    GrainClass             =    0.3
 
 ENDACTION

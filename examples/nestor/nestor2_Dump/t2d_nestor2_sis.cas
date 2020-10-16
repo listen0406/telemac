@@ -1,9 +1,9 @@
 /------------------------------------------------------------------------------
-/                   INPUT / OUTPUT FILES
+/                  INPUT / OUTPUT FILES
 /------------------------------------------------------------------------------
- FORTRAN FILE               = 'user_fortran'
+ FORTRAN FILE               = 'user_fortran_sis'
  GEOMETRY FILE              = 'geo_nestor2.slf'
- BOUNDARY CONDITIONS FILE   = 'geo_nestor2.cli'
+ BOUNDARY CONDITIONS FILE   = 'geo_nestor2_hyd.cli'
 /
  RESULTS FILE              = 'r2d_nestor2.slf'
 /

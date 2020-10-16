@@ -1,47 +1,43 @@
-\chapter{Nestor1: Digging by time and dumping}
-%
-\section{Purpose}
-%
-Example for Nestor:\\ 
-dredging and dumping of the dredged material\\
-\\
-Details about:
-\begin{itemize}
-\item{Nestor settings in the sisyphe steering file}
-\item{General structure of the Action file}
-\item{\texttt{ActionType = Dig\_by\_time}}
-\item{Convention for the naming of polygons}
-\end{itemize}
+\chapter{Nestor1: dredging and dumping}
 
 
-\newpage
-%%****************************************************
-\section{Generel information about usage of Nestor }
-%
+
+
+
+
+
+
+%\newpage
 %****************************************************
-\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
-\\
-% - - - - - - - - - - - - - - - - - - - - - - - - - -
-\subsection{Steering files}
+\section{General information about usage of Nestor } \label{sec:E1GenInfo}
+%****************************************************
 %
-\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
-\\
-\\
+%x\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
+%x\\
+%****************************************************
+\subsection{Nestor in the steering files} \label{subsec:E1SteerF}
+%
+%x\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
+%x\\
+%x\\
 \fcolorbox{green}{yellow}{ 
-  \parbox{1.0\linewidth}{Nestor settings in the sisyphe steering file:\\
+  \parbox{1.0\linewidth}{Nestor settings in the \textsc{Sisyphe/Gaia/Telemac2d Steering File}:\\
   \\ \hspace*{3mm} \texttt{\small{NESTOR~~~~~~~~~~~~~~~~~~~~~~~~=~YES}}
-  \\ \hspace*{3mm} \texttt{\small{NESTOR~ACTION~FILE~~~~~~~~~~~~=~\_DigActions.dat}}
-  \\ \hspace*{3mm} \texttt{\small{NESTOR~POLYGON~FILE~~~~~~~~~~~=~\_DigPolys.dat}}
+  \\ \hspace*{3mm} \texttt{\small{NESTOR~ACTION~FILE~~~~~~~~~~~~=~name of the action file}}
+  \\ \hspace*{3mm} \texttt{\small{NESTOR~POLYGON~FILE~~~~~~~~~~~=~name of the polygon file}}
   \\ \hspace*{3mm} \texttt{\small{NESTOR~SURFACE~REFERENCE~FILE~=~optional}}
   \\ \hspace*{3mm} \texttt{\small{NESTOR~RESTART~FILE~~~~~~~~~~~=~optional}}
   \\ \hspace*{3mm} \texttt{\small{ORIGINAL~DATE~OF~TIME~~~~~~~~~=~2000;01;01}}
   \\ \hspace*{3mm} \texttt{\small{ORIGINAL~HOUR~OF~TIME~~~~~~~~~=~0;0;0}}
 }}
-\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
-\\ 
-\\
+%x\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
+%x\\ 
+%x\\
+%****************************************************
+\subsection{General structure of the \textsc{Nestor Action File}} \label{subsec:E1GenActF}
+%
 \fcolorbox{green}{yellow}{ 
-  \parbox{1.0\linewidth}{General structure of the Action file ( = steering file for Nestor):\\
+  \parbox{1.0\linewidth}{General structure of the \textsc{Nestor Action File} ( = steering file for Nestor):\\
   \\ \hspace*{3mm} \texttt{\small{RESTART~=~FALSE/TRUE}}
   \\ \hspace*{3mm} \texttt{\small{/ \textit{comment line}}}
   \\ \hspace*{3mm} \texttt{\small{ACTION}}
@@ -54,22 +50,23 @@ Details about:
   \\ \hspace*{3mm} \texttt{\small{~~~~~~...}}
   \\ \hspace*{3mm} \texttt{\small{ENDACTION}}
   \\ \hspace*{3mm} \texttt{\small{ENDFILE}}\\
+  \\Inside the block \texttt{\small{~ACTION - ENDACTION~}} all other keywords, 
+    excluding \texttt{GrainClass} (chpt.\,\ref{subsec:E1SuppMat}\,/\,page \pageref{txt:SupplyMaterial}), may appear in any order.
 }}
 
 
 
 
 
-\newpage
-% - - - - - - - - - - - - - - - - - - - - - - - - - -
-\subsection{About polygons}
+%\newpage
+%****************************************************
+\subsection{About Nestor polygons}  \label{subsec:E1Poly}
 %
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
-\\
-\\
-\\
+%x\\
+%x\\
 \fcolorbox{green}{yellow}{ 
-  \parbox{1.0\linewidth}{General structure of the Polygon file:\\
+  \parbox{1.0\linewidth}{General structure of the \textsc{Nestor Polygon File}:\\
   \\ \hspace*{3mm} \texttt{\small{/\textit{this is a comment line}}}
   \\ \hspace*{3mm} \texttt{\small{\#\textit{this is a comment line as well}}}
   \\ \hspace*{3mm} \texttt{\small{NAME:polygon\_name~~~~}}
@@ -86,62 +83,80 @@ Details about:
   The polygon name must start right after the colon.\\
 }}
 \textcolor{white}{force a empty line by white lettering} \\    %----- white line-----
-\\
-\\
+%x\\
 \fcolorbox{green}{yellow}{ 
   \parbox{1.0\linewidth}{Convention regarding to polygons:
   \begin{itemize}
      \item{The polygon name must start with an unique integer number between 100 and 999. 
-           Any text after that is treated as a comment to help the user.
-           Internally only the number is used to identify the polygon. Example:\texttt{~123anyString}}
+           Any text after that is treated as a comment to help the user.\\
+           Example:\texttt{~123anyString}}\\
+           Internally only the number is used to identify the polygon.
      \item{Multiple assignements are not allowed. That means a polygon may be assigned 
-           only to one action. (The assignements are defined in the Action file.)}
+           only to one action. (The assignements are defined in the action file.)}
   \end{itemize}
 }}
+\textcolor{white}{force a empty line by white lettering} \\    %----- white line-----
+\\
+
+%****************************************************
+\subsection{About supply material}  \label{subsec:E1SuppMat}
+%
+\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
+\label{txt:SupplyMaterial}
+\fcolorbox{green}{yellow}{ 
+  \parbox{1.0\linewidth}{Convention for definition of the supply material:
+  \begin{itemize}
+  \item{The sum of the fractions of the grain classes must be 1 .}
+  \item{The number of the grain classes must be the same as set in the \textsc{Sisyphe/Gaia Steering File}.}
+  \item{The order of the grain classes must appear in the action block in the same order as
+        they are set in the \textsc{Sisyphe/Gaia Steering File}.}
+  \end{itemize}
+}}
+%x\\
+%x\\
+
+
+
+
+
+
+%%****************************************************
+%\subsection{About dumping (after dredging)}
+%%
+%\textcolor{white}{force a empty line by white lettering} \\    %----- white line-----
+%\\
+%\\
+%\fcolorbox{green}{yellow}{ 
+%  \parbox{1.0\linewidth}{Convention for dumping in case of \texttt{~Dig\_by\_time~} or \texttt{~Dig\_by\_criterion~}:
+%  \begin{itemize}
+%  \item{\texttt{FieldDump~} is optional. Only when a polygon name is assigned to the keyword
+%        will the dredged material be dumped, otherwise dumping won't happen.}
+%  \item{With \texttt{~Dig\_by\_time~} the keyword \texttt{~DumpRate~} is optional. 
+%        In case it is not used, dumping and dredging finalises at the same time (\texttt{~TimeEnd~}).}
+%  \end{itemize}
+%}}
 
 
 
 
 \newpage
-% - - - - - - - - - - - - - - - - - - - - - - - - - -
-\subsection{Information in the telemac listing file} 
+%****************************************************
+\subsection{Information about Nestor in the Telemac listing file} \label{subsec:E1ListiF}
 %
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 \fcolorbox{green}{yellow}{ 
-  \parbox{1.0\linewidth}{To find in telemac listing file some information about:
+  \parbox{1.0\linewidth}{In order to find specific Nestor information in the Telemac listing file about:
     \begin{itemize}
-    \item{which action was when active and what was going on, search for \texttt{~"\textbf{?>}"~} (see below)}
-    \item{what was the users mistake, search for \texttt{~"\textbf{?>}"~} (see below)}
-    \item{the dredged volume, search for \texttt{~"\textbf{XdigX}"~} (see chapter\,\ref{sec:Result3})}
+    \item{which action was when active and what was going on, search for \texttt{~"\textbf{?>}"~} (see chpt.\,\ref{sec:E1Result}\,/\,page\,\pageref{txt:E1List})}
+    \item{what was the users mistake, search for \texttt{~"\textbf{?> error}"~} (see below)}
+    \item{the dredged volume, search for \texttt{~"\textbf{XdigX}"~} (see chpt.\,\ref{sec:E3Result}\,/\,page\,\pageref{txt:E3XdigX})}
     \end{itemize}
  }}
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
-\fcolorbox{black}{white}{ 
-  \parbox{1.0\linewidth}{Excerpt from the listing with information about action status:\\
-  \\~\hspace*{3mm}~\texttt{\small{~?>~info:========================================================+}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~info:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~info:~~~~~~~~~~~~NESTOR~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~action~number~~~~:~~~1~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~start~action~~~~~:~Dig\_by\_time~~~~~~~~~~~~~~~~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~nominal~start~time~~[s]~~:~~~~50.000000000000000~~~~~~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~start~time~~[s]~~:~~~~50.000000000000000~~~~~~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~FieldDig~~~~~~~~~:~201\_Abschnitt\_1\_2\_1000m**2~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~dz~per~time~step~[m]~~:~~~1.00000000000000002E-003~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~FieldDump~~~~~~~~:~202\_Abschnitt\_6\_7\_1000m**2~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~dz~per~time~step~[m]~~:~~~5.00000000000000010E-004~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~info:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
-  \\~\hspace*{3mm}~\texttt{\small{~?>~info:========================================================+}}\\
-}}
-\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
-\fcolorbox{black}{white}{ 
-  \parbox{1.0\linewidth}{Excerpt from the listing with a message due to a user mistake:\\
+Excerpt from the Telemac listing file with information due to a user mistake:\\
+  \\ \hspace*{3mm} \texttt{\small{?>~:}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:========================================================+}}
-  \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
+%x  \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~error~in~dredge~module~Nestor~~~~~~~~~~~~~~~~|}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~occured~in~Subroutine~~~~~~~ReadDigActions}}
@@ -152,21 +167,175 @@ Details about:
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~check~spelling~!}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~occured~in~line:~~~~~10}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
-  \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
-  \\ \hspace*{3mm} \texttt{\small{?>~error:========================================================+}}\\
-}}
+%x  \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
+  \\ \hspace*{3mm} \texttt{\small{?>~error:========================================================+}}
+  \\ \hspace*{3mm} \texttt{\small{?>~:}}
+  \\
+  \\
+  \\
+  \\
+%\newpage
+%****************************************************
+\subsection{Tables of Nestor keywords} \label{subsec:E1KeyTabl}
+%
+\begin{table}[ht]
+\centering
+\caption{ Keywords for Nestor action \texttt{~Dig\_by\_time~}}
+\begin{tabular}{| l | l | l | l | p{4.7cm} |} 
+\hline
+{\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{ActionType}     &     &\texttt{Dig\_by\_time} &                       &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{TimeStart}      &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{TimeEnd}        &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{FieldDig}       &     &polygon name           &                       &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DigVolume}      &     &real                   &[ $m^3$ ]              &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{FieldDump}      &opt. &polygon name           &                       &dumping happens only if set \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DumpRate}       &opt. &real                   &[ $m/s$ ]                &if not set, dumping ends at TimeEnd \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{TRUE}                    &             &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &opt. &\texttt{GRID}          &                       &must be set if       \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &DumpPlanar = TRUE    \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
+\multicolumn{5}{|l|}{{\textcolor{white}{\LARGE |}}\small{opt.: optional}}                                                        \\ \hline
+\end{tabular}
+\end{table}
 
 
+%\newpage
+\begin{table}[ht]
+\centering
+\caption{Keywords for Nestor action \texttt{~Dump\_by\_time~}}
+\begin{tabular}{| l | l | l | l | p{4.5cm} |} 
+\hline
+{\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{ActionType}     &     &\texttt{Dump\_by\_time}&                       &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{TimeStart}      &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{TimeEnd}        &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{FieldDump}      &     &polygon name           &                       &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DumpVolume}     &     &real                   &[ $m^3$ ]              &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &the sum of all grain \\ 
+{\textcolor{white}{\LARGE |}} \texttt{:}              &     &real                   &                       &classes must be 1.0  \\ 
+{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &see\,chpt.\,\ref{subsec:E1SuppMat}\\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{TRUE}                    &             &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &opt. &\texttt{GRID}          &                       &must be set if       \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &DumpPlanar = TRUE    \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
+\multicolumn{5}{|l|}{{\textcolor{white}{\LARGE |}}\small{opt.: optional}}                                                        \\ \hline
+\end{tabular}
+\end{table}
+
+
+%\newpage
+\begin{table}[ht]
+\centering
+\caption{Keywords for Nestor action \texttt{~Dig\_by\_criterion~}}
+\begin{tabular}{| l | l | l | l | p{2.6cm} |} 
+\hline
+{\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{ActionType}     &     &\texttt{Dig\_by\_criterion}&                   &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{TimeStart}      &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{TimeRepeat}     &     &real                   &[ $s$ ]                &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{TimeEnd}        &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{FieldDig}       &     &polygon name           &                       &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DigRate}        &     &real                   &[ $m/s$ ]              &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{CritDepth}      &     &real                   &[ $m$ ]                &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DigDepth}       &     &real                   &[ $m$ ]                &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{MinVolume}      &     &real                   &[ $m^3$ ]              &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{MinVolumeRadius}&     &real                   &[ $m$ ]                &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &     &\texttt{GRID}          &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{FieldDump}      &opt. &polygon name           &                       &dumping happens only if set \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DumpRate}       &opt. &real                   &[ $m/s$ ]              &must be set if dumping\\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{TRUE}                    &             &                     \\ \hline
+\multicolumn{5}{|l|}{{\textcolor{white}{\LARGE |}}\small{opt.: optional}}                                                        \\ \hline
+\end{tabular}
+\end{table}
 
 
 \newpage
+\begin{table}[ht]
+\centering
+\caption{Keywords for Nestor action \texttt{~Save\_water\_level~}}
+\begin{tabular}{| l | l | l | l | p{4.4cm} |} 
+\hline
+{\textcolor{white}{\LARGE |}}\textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
+{\textcolor{white}{\LARGE |}}\texttt{ActionType}     &     &\texttt{Save\_water\_level}&                   &                     \\ \hline
+{\textcolor{white}{\LARGE |}}\texttt{TimeStart}      &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
+{\textcolor{white}{\LARGE |}}\texttt{ReferenceLevel} &     &\texttt{WATERLVL1}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                        &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                        &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
+\end{tabular}
+\end{table}
+
+
+%\newpage
+\begin{table}[h]
+\centering
+\caption{Keywords for Nestor action \texttt{~Backfill\_to\_level~}}
+\begin{tabular}{| l | l | l | l | p{3.5cm} |} 
+\hline
+{\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{ActionType}     &     &\texttt{Backfill\_to\_level}&                  &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{TimeStart}      &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{TimeEnd}        &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{FieldDump}      &     &polygon name           &                       &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{CritDepth}      &     &real                   &[ $m$ ]                &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &     &\texttt{GRID}          &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &the sum of all grain \\ 
+{\textcolor{white}{\LARGE |}} \texttt{:}              &     &real                   &                       &classes must be 1.0  \\ 
+{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &see\,chpt.\,\ref{subsec:E1SuppMat}\\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{DumpRate}       &opt. &real                   &[ $m/s$ ]              &if not set, backfilling ends at TimeEnd\\ \hline
+\multicolumn{5}{|l|}{{\textcolor{white}{\LARGE |}}\small{opt.: optional}}                                                        \\ \hline
+\end{tabular}
+\end{table}
+
+\clearpage
+
+\newpage
+%
+%****************************************************
+% - Purpose & Problem description:
+%     These first two parts give reader short details about the test case,
+%     the physical phenomena involved and specify how the numerical solution will be validated
+\section{Purpose (Dig\_by\_time)}
+%****************************************************
+%
+Example for Nestor:\\ 
+dredging and dumping of the dredged material\\
+\\
+Details about:
+\begin{itemize}
+\item{\texttt{ActionType = Dig\_by\_time}}
+%\item{General structure of the \textsc{Nestor Polygon File~}}
+%\item{Convention for the naming of polygons}
+%\item{\texttt{FieldDump}}
+\end{itemize}
+
+
+
+
+%\newpage
 %****************************************************
 \section{Description of the problem}
+%****************************************************
 %
-This example is for testing dredging and dumping of the previously dredged material.
+This example covers a test case for the dredging and dumping of recently dredged material.
 Hydro- and morphodynamic processes are not looked at closely.\\
 \\
-Excerpt from the action file \texttt{\_DigActions.dat} where the Action is defined:\\
+Excerpt from the action file \texttt{\_DigActions.dat} where the action is defined:\\
 \hspace*{3mm} \texttt{\small{/================================================================}}\\
 \hspace*{3mm} \texttt{\small{ACTION}}                                                           \\
 \hspace*{3mm} \texttt{\small{~~ActionType~~~~=~~Dig\_by\_time}}                                 \\
@@ -183,66 +352,77 @@ Excerpt from the action file \texttt{\_DigActions.dat} where the Action is defin
 \\
 \\
 100\,m$^3$ material will be dredged in the polygon named \texttt{201\_Abschnitt\_1\_2\_1000m**2} over a time period of 100\,s.
-The polygons are defined in the file \texttt{\_DigPolys.dat}.\\
-This dredging area is located between 100,5 and 300,5\,m of the flume with an area of 200 x 5 
-= 1000\,m$^2$. In this part of the flume only coarse material (d\,=\,2\,mm) exists (fig.~\ref{E1iniDm}).
- The date when the simulation starts 
+The polygons are defined (chpt.\,\ref{subsec:E1Poly}) in the file \texttt{\_DigPolys.dat}.\\
+This dredging field is located between meter 100.5 and meter 300.5 of a flume. The area of the field is 200 x 5 
+= 1000\,m$^2$. In this part of the flume only coarse material (d\,=\,2\,mm) is present (fig.~\ref{E1iniDm}).
+The date when the simulation starts 
 is set in the sisyphe steering file \texttt{~sis\_nestor1.cas~} through the keywords:\\
 \texttt{ORIGINAL DATE OF TIME = 2000;01;01}\\
 \texttt{ORIGINAL HOUR OF TIME = 0;0;0}\\
-The total simulation period of 250\,s is computed with a time step of 1\,s.
-The dredging starts at 2000.01.01-00:00:50 thus 50\,s after the simulation starts and ends 100\,s later
-at 2000.01.01-00:02:30. This is defined in the Nestor action file.
+The total simulation period of 250\,s is computed in 1\,s time steps.
+The simulation starts at 2000.01.01-00:00:00 and 50\,s later, at 2000.01.01-00:00:50, the dredging starts.
+Dredging then ends 100\,s later at 2000.01.01-00:02:30.
+This is defined in the \textsc{Nestor Action File}.
 
-The dredged material will create a final erosion of 0,1\,m in the dredging area.
+Due to the dredging the bottom is lowered about 0,1\,m in the dredging area.
 The dredging rate (calculated by Nestor) is the dredging volume devided by the dredging time and the dredging area
-$\frac{100 m^3/s}{100 s*1000 m^2}=0,001$\,m/s
+$\frac{100 m^3/s}{100 s*1000 m^2}=0.001$\,m/s
 
-At the time when the dredging starts the dredged material will
-be dumped in the polygon named \texttt{202\_Abschnitt\_6\_7\_1000m**2}, which is located between 700,5 and 900,5\,m of the flume
-with an area of 200 x 5 = 1000\,m$^2$. The final sedimentation will be 0,1\,m in the dumping field.
-In this part originally only fine material is existing (d\,=\,0,1\,mm).
-Due to a small dumping rate (preset to 0,0005\,m/s), which is two times smaller than the dredging rate it takes 200\,s to dump the material.
+At the time when dredging starts the dredged material will
+be dumped in the polygon named \texttt{~202\_Abschnitt\_6\_7\_1000m**2}, which is located between meter 700.5 and 900.5 of the flume.
+The area of the dump field is 200 x 5 = 1000\,m$^2$.
+At the start of the simulation, only fine material (d\,=\,0.1\,mm) is located here.
+Due to the dumping rate (preset to 0.0005\,m/s), which is half the dredging rate, it takes 200\,s to dump the material.
+In the end a 0.1\,m thick layer of dredged material will be deposited in the dumping field.
 
 The sediment distribution will not be changed in the dredging area but in the dumping area. 
 There the mean grain size will be increased during the dumping of coarse material.
-In the dumping area the final mean grain size is about 1.3\,mm (fig.\,\ref{E1endDm}) due to mixing processes of the Hirano layer model .
+In the dumping area the final mean grain size is about 1.3\,mm (fig.\,\ref{E1endDm}) due to mixing processes of the Hirano layer model.
 
 
 
 
-\newpage
-
+%\newpage
+%****************************************************
+% - Physical parameters:
+%     This part specifies the geometry, details all the physical parameters
+%     used to describe both porous media (soil model in particularly) and
+%     solute characteristics (dispersion/diffusion coefficients, soil <=> pollutant interactions...)
 \section{Physical parameters}
 %
-The simulation has set up with three grain classes (d = 0.1 / 0.2 / 2.0\,mm), but only the fine and the coarse material
-are used. The bottom is discretised with three layers. A constant active layer (10 cm), an underlying stratum (10\,cm)
-and a last layer up to the rigid bed (9.8\,m).
+The simulation is set up with three grain classes (d = 0.1 / 0.2 / 2.0\,mm), but only the fine and the coarse material
+are used. The bottom is discretised with three layers. A constant active layer (10\,cm), an underlying stratum (10\,cm)
+and a last layer down to the rigid bed (9.8\,m).
 
-The Meyer-Peter Mueller transport formula is used but the MPM parameter is set to zero which avoids sediment transport.
-Consequently all bottom changes caused by the dredging and dumping processes.
+The Meyer-Peter Mueller transport formula is used but the \texttt{MPM COEFFICIENT} is set to zero to supress sediment transport.
+Consequently all bottom changes are caused by the dredging and dumping processes.
 
+%****************************************************
+% - Geometry and Mesh:
+%     This part describes the mesh used in the computation
 \section{Geometry and Mesh}
 %
-A 1000\,m long flume with three widening parts has been chosen as test geometry (fig.~\ref{E1iniBot}).
-The width of the flume is 10\,m and increases up to 30\,m in the widening parts.
-Two of the widening parts are 100\,m long and the third is 200\,m long.
+A 1000\,m long flume with three wide sections has been chosen as the test geometry (fig.~\ref{E1iniBot}).
+The flume width is 10\,m and increases up to 30\,m in the wider sections.
+Two of the wide sections are 100\,m long and the third is 200\,m long.
 The initial bottom has a continuous slope of 0.09\,\%.
 The mesh consists of 18411 nodes and 34800 elements.The node area for every node is 1\,m$^2$ in 
-order to calculate dredging and dumping volumes very easily.\\
+order to easily calculate and check dredging and dumping volumes.\\
 \\
 \\
 \\
 \begin{figure} [!h]
 \centering
- \includegraphics[scale=0.175]{./img/ini_bottom.png}
- \caption{Geometry of the test flume with three widening parts}\label{E1iniBot}
+ \includegraphics[scale=0.175]{$PROJECT/examples/nestor/nestor1_Dig/doc/img/ini_bottom.png}
+ \caption{Geometry of the test flume with three wide sections}\label{E1iniBot}
 \end{figure}
 
 
 
 \newpage
-
+%****************************************************
+% - Initial and boundary conditions:
+%     This part details both initial and boundary conditions used to simulate the case
 \section{Initial and Boundary Conditions}
 %
 Steady state boundary conditions:\\
@@ -257,33 +437,62 @@ Initial conditions hydraulic:\\
 Initial conditions sedimentological:\\
   \hspace*{3mm} - The grain composition (fig.\,\ref{E1iniDm}) in the left part of the fulme consists completely of the\\ 
   \hspace*{5.3mm} grain class 1 (d\,=\,0.1\,mm). The right part consists completely of the grain class 3 (d\,=\,2.0\,mm).\\ 
-  \hspace*{5.3mm} Grain class 2 is not existing. These are preprocessing settings which are done in the\\
-  \hspace*{5.3mm} \textsc{Previous Sedimentological Computation} file.\\
+  \hspace*{5.3mm} Grain class 2 is not present. These are preprocessing settings which are set in the\\
+  \hspace*{5.3mm} \textsc{Previous Sedimentological Computation File}.\\
 \\
 \\
 \\
+%\newpage
 \begin{figure} [!h]
 \centering
- \includegraphics[scale=0.175]{./img/ini_grainsize.png}
+ \includegraphics[scale=0.175]{$PROJECT/examples/nestor/nestor1_Dig/doc/img/ini_grainsize.png}
  \caption{Initial mean diameter in the active layer due to the distribution of the grain classes }\label{E1iniDm}
 \end{figure}
 
 
 
 \newpage
-\section{Results}
+%****************************************************
+\section{Results} \label{sec:E1Result}
+%****************************************************
 %
-To find some information about when was the action active and what was going on, 
-search in the telemac listing file for lines with \texttt{"\textbf{?>}"} at the beginning.\\
+Information about when the action was active and what was going on, 
+was printed (lines with \texttt{"\textbf{?>}"} at the beginning) into the telemac listing file.\\
+%To find some information about when the action was active and what was going on, 
+%search in the telemac listing file for lines with \texttt{"\textbf{?>}"} at the beginning. \\
 \\
-Figure~\ref{E1result50} shows the evolution after 50\,s (start of dredging and dumping),
+\label{txt:E1List}
+Excerpt from the telemac listing with information about the action status:\\
+\\~\hspace*{3mm} \texttt{\small{~?>~:}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~info:========================================================+}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~info:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~info:~~~~~~~~~~~~NESTOR~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~action~number~~~~:~~~1~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~start~action~~~~~:~Dig\_by\_time~~~~~~~~~~~~~~~~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~nominal~start~time~~[s]~~:~~~~50.000000000000000~~~~~~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~start~time~~[s]~~:~~~~50.000000000000000~~~~~~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~FieldDig~~~~~~~~~:~201\_Abschnitt\_1\_2\_1000m**2~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~dz~per~time~step~[m]~~:~~~1.00000000000000002E-003~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~FieldDump~~~~~~~~:~202\_Abschnitt\_6\_7\_1000m**2~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~dz~per~time~step~[m]~~:~~~5.00000000000000010E-004~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~info:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
+\\~\hspace*{3mm}~\texttt{\small{~?>~info:========================================================+}}
+\\~\hspace*{3mm} \texttt{\small{~?>~:}}
+\\
+\newpage
+Figure~\ref{E1result50} shows the bed evolution after 50\,s (start of dredging and dumping),
 after 100\,s (end of dredging) and after 250\,s (final simulation state and end of dumping process).
 
 \begin{figure} [!h]
  \centering
- \includegraphics[scale=0.15]{./img/result50.png}
- \includegraphics[scale=0.15]{./img/result150.png}
- \includegraphics[scale=0.15]{./img/result250.png}
+ \includegraphics[scale=0.15]{$PROJECT/examples/nestor/nestor1_Dig/doc/img/result50.png}
+ \includegraphics[scale=0.15]{$PROJECT/examples/nestor/nestor1_Dig/doc/img/result150.png}
+ \includegraphics[scale=0.15]{$PROJECT/examples/nestor/nestor1_Dig/doc/img/result250.png}
  \caption{Simulated evolution after 50, 100 and 250\,s.}\label{E1result50}
 \end{figure}
 \textcolor{white}{force a empty line by white lettering} \\    %----- white line-----
@@ -293,7 +502,7 @@ after 100\,s (end of dredging) and after 250\,s (final simulation state and end 
 \\
 \begin{figure} [!h]
  \centering
- \includegraphics[scale=0.175]{./img/final_grainsize.png}
+ \includegraphics[scale=0.175]{$PROJECT/examples/nestor/nestor1_Dig/doc/img/final_grainsize.png}
  \caption{Final mean diameter in the active layer due to the distribution of the grain classes }\label{E1endDm}
 \end{figure}
 
