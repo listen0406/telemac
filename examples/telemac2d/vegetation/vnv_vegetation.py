@@ -128,37 +128,44 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg5_par:T2DRES',
                             'f2d_veg5.slf',
-                            eps=[4.1e-3])
+#                            eps=[4.1e-3])
+                            eps=[])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg6_seq:T2DRES',
                             'f2d_veg6.slf',
-                            eps=[4e-3])
+#                            eps=[4e-3])
+                            eps=[])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg6_par:T2DRES',
                             'f2d_veg6.slf',
-                            eps=[3e-3])
+#                            eps=[3e-3])
+                            eps=[])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg7_seq:T2DRES',
                             'f2d_veg7.slf',
-                            eps=[3e-3])
+#                            eps=[3e-3])
+                            eps=[])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg7_par:T2DRES',
                             'f2d_veg7.slf',
-                            eps=[3e-3])
+#                            eps=[3e-3])
+                            eps=[])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg8_seq:T2DRES',
                             'f2d_veg8.slf',
-                            eps=[3e-3])
+#                            eps=[3e-3])
+                            eps=[])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg8_par:T2DRES',
                             'f2d_veg8.slf',
-                            eps=[3e-3])
+#                            eps=[3e-3])
+                            eps=[])
 
 
     def _post(self):
