@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
-liborder: special damocles parallel hermes bief nestor ad khione waqtel telemac2d tomawac sisyphe gaia telemac3d
+liborder: special damocles parallel hermes bief nestor ad sisyphe khione waqtel telemac2d tomawac gaia telemac3d
 name: telemac3d
 
 [ad]
@@ -75,17 +75,19 @@ files: bief_def.f
   deall_bief.f
   dealmesh.f
   outbief.f
+  date_mjd2sec.f
+  inclus.f
+  meteo_telemac.f
   paraco.f
   parcom2.f
   parcom2_seg.f
   parcom.f
   gregtim.f
   jultim.f
-  inclus.f
   elapse.f
   read_submit.f
   sortie.f
-  date_mjd2sec.f
+  check_sortgai.f
   addtracer.f
   addblo.f
   allblo.f
@@ -537,8 +539,6 @@ files: bief_def.f
   gettri.f
   slop10.f
   slopes.f
-  meteo_telemac.f
-  check_sortgai.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -694,27 +694,27 @@ files: interface_hermes.f
   close_mesh.f
   open_bnd.f
   open_mesh.f
+  get_data_ntimestep.f
+  get_data_nvar.f
+  get_data_time.f
+  get_data_value.f
+  get_data_var_list.f
+  get_mesh_npoin.f
   get_mesh_l2g_numbering.f
   get_bnd_ipobo.f
   get_mesh_connectivity.f
   get_mesh_coord.f
   get_bnd_nelem.f
   get_bnd_npoin.f
-  get_data_nvar.f
   get_mesh_dimension.f
   get_mesh_nelem.f
   get_mesh_nplan.f
-  get_mesh_npoin.f
   get_mesh_npoin_per_element.f
   get_mesh_nptir.f
   get_mesh_orig.f
   get_mesh_title.f
   add_data.f
   update_data_mesh.f
-  get_data_ntimestep.f
-  get_data_time.f
-  get_data_value.f
-  get_data_var_list.f
   get_mesh_date.f
   set_header.f
   set_mesh.f
@@ -757,6 +757,7 @@ files: m_typedefs_nestor.f
   intpol_by_parallel_profils.f
   set_by_profiles_values_for.f
   set_reflevel_by_waterlevel.f
+  write_node_info.f
   backfill_to_level.f
   calcdigvolumeinradius.f
   dump_by_rate.f
@@ -775,7 +776,6 @@ files: m_typedefs_nestor.f
   reset_bottom.f
   mainnestor.f
   interfacerunnestor.f
-  write_node_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel
@@ -961,8 +961,8 @@ files: declarations_special.F
   blanc2uscore.f
   extens.f
   check_allocate.f
-  print_header.f
   read_ref_date.f
+  print_header.f
   sumtwo.f
 
 [telemac2d]
@@ -1311,10 +1311,10 @@ files: declarations_tomawac.f
 path: <root>|sources|waqtel
 files: declarations_waqtel.f
   interface_waqtel.f
-  deall_waqtel.f
   fv_aed2_csv_reader.F90
   fv_zones.F90
   t3d_aed2.F90
+  deall_waqtel.f
   nametrac_waqtel.F
   lecdon_waqtel.f
   point_waqtel.f

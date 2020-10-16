@@ -578,6 +578,7 @@ files: m_typedefs_nestor.f
   intpol_by_parallel_profils.f
   set_by_profiles_values_for.f
   set_reflevel_by_waterlevel.f
+  write_node_info.f
   backfill_to_level.f
   calcdigvolumeinradius.f
   dump_by_rate.f
@@ -596,7 +597,6 @@ files: m_typedefs_nestor.f
   reset_bottom.f
   mainnestor.f
   interfacerunnestor.f
-  write_node_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel

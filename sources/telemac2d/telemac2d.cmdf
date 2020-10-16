@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac2d
 module: telemac2d
-liborder: special damocles hermes parallel bief nestor ad stbtel waqtel tomawac sisyphe khione gaia telemac2d
+liborder: special damocles hermes parallel bief nestor ad sisyphe stbtel waqtel tomawac khione gaia telemac2d
 name: telemac2d
 
 [ad]
@@ -55,6 +55,14 @@ files: bief_def.f
   find_variable.f
   couple_mod.F
   declarations_telemac.f
+  bief_close_files.f
+  inpoly.f
+  read_config.f
+  bief_init.f
+  bief_open_files.f
+  config_code.f
+  initial_drogues.f
+  streamline.f
   bief_nbmpts.f
   bief_nbpts.f
   ov.f
@@ -63,7 +71,6 @@ files: bief_def.f
   bief_deallmat.f
   deallblo.f
   bief_deallobj.f
-  inclus.f
   cmpobj.f
   cpstvc.f
   ovd.f
@@ -73,19 +80,12 @@ files: bief_def.f
   twosum.f
   ov_comp.f
   os.f
-  meteo_telemac.f
-  bief_close_files.f
-  inpoly.f
-  read_config.f
-  bief_init.f
-  bief_open_files.f
-  config_code.f
-  initial_drogues.f
-  streamline.f
   algae_transp.f
   deall_bief.f
   dealmesh.f
   outbief.f
+  inclus.f
+  meteo_telemac.f
   paraco.f
   parcom2.f
   parcom2_seg.f
@@ -546,8 +546,8 @@ files: bief_def.f
   walldist.f
   read_submit.f
   sortie.f
-  addtracer.f
   check_sortgai.f
+  addtracer.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -708,13 +708,13 @@ files: interface_hermes.f
   get_data_value.f
   get_data_var_list.f
   get_mesh_date.f
-  get_mesh_npoin.f
   close_bnd.f
   lib_vtk_io.F
   utils_vtk.F
   close_mesh.f
   open_bnd.f
   open_mesh.f
+  get_mesh_npoin.f
   add_data.f
   update_data_mesh.f
   get_mesh_nplan.f
@@ -788,6 +788,7 @@ files: m_typedefs_nestor.f
   intpol_by_parallel_profils.f
   set_by_profiles_values_for.f
   set_reflevel_by_waterlevel.f
+  write_node_info.f
   backfill_to_level.f
   calcdigvolumeinradius.f
   dump_by_rate.f
@@ -806,7 +807,6 @@ files: m_typedefs_nestor.f
   reset_bottom.f
   mainnestor.f
   interfacerunnestor.f
-  write_node_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel
@@ -993,8 +993,8 @@ files: declarations_special.F
   get_nodes_per_element.f
   blanc2uscore.f
   extens.f
-  gracestop.f
   read_ref_date.f
+  gracestop.f
   skip_comment_line.f
   sumtwo.f
   print_header.f
