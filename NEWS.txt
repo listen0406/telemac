@@ -2,6 +2,7 @@ Trunk
 ===========================
 
 WAQTEL: light extinction coefficient can be directly given as constant
+(THERMIC, BIOMASS + EUTRO models)
 
 TELEMAC-2D: New version of WEIRS TYPE = 2 weirs, fully parallelized with Tracer.
 
