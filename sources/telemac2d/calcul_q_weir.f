@@ -79,6 +79,7 @@
       DOUBLE PRECISION TRAC_2A_1(NTRAC),TRAC_2B_1(NTRAC)
       DOUBLE PRECISION TRAC_2A_2(NTRAC),TRAC_2B_2(NTRAC)
       DOUBLE PRECISION TRAC
+      CHARACTER(LEN=10) FMT1
 !
       INTRINSIC MAX
 !
@@ -320,24 +321,24 @@
           WNODES(I_2B_1)%QN = WNODES(I_2B_1)%QN + QNSUR4
           WNODES(I_2B_2)%QN = WNODES(I_2B_2)%QN + QNSUR4
           DO ITRAC = 1, NTRAC
-            TRAC_1A_1(ITRAC) = WNODES(I_1A_1)%TRAC0(ITRAC) * 
+            TRAC_1A_1(ITRAC) = WNODES(I_1A_1)%TRAC0(ITRAC) *
      &                         C1A * QELEM
-            TRAC_1A_2(ITRAC) = WNODES(I_1A_2)%TRAC0(ITRAC) * 
+            TRAC_1A_2(ITRAC) = WNODES(I_1A_2)%TRAC0(ITRAC) *
      &                         (1.D0 - C1A) * QELEM
-            TRAC_2A_1(ITRAC) = WNODES(I_2A_1)%TRAC0(ITRAC) * 
+            TRAC_2A_1(ITRAC) = WNODES(I_2A_1)%TRAC0(ITRAC) *
      &                         C2A * QELEM
-            TRAC_2A_2(ITRAC) = WNODES(I_2A_2)%TRAC0(ITRAC) * 
+            TRAC_2A_2(ITRAC) = WNODES(I_2A_2)%TRAC0(ITRAC) *
      &                         (1.D0 - C1A) * QELEM
-            TRAC = 0.25D0 * (TRAC_1A_1(ITRAC) + TRAC_1A_2(ITRAC) + 
+            TRAC = 0.25D0 * (TRAC_1A_1(ITRAC) + TRAC_1A_2(ITRAC) +
      &             TRAC_2A_1(ITRAC) + TRAC_2A_2(ITRAC))
             WNODES(I_1A_1)%TRAC(ITRAC) = WNODES(I_1A_1)%TRAC(ITRAC) -
-     &                                    TRAC_1A_1(ITRAC) 
+     &                                    TRAC_1A_1(ITRAC)
             WNODES(I_1A_2)%TRAC(ITRAC) = WNODES(I_1A_2)%TRAC(ITRAC) -
-     &                                    TRAC_1A_2(ITRAC) 
+     &                                    TRAC_1A_2(ITRAC)
             WNODES(I_2A_1)%TRAC(ITRAC) = WNODES(I_2A_1)%TRAC(ITRAC) -
-     &                                    TRAC_2A_1(ITRAC) 
+     &                                    TRAC_2A_1(ITRAC)
             WNODES(I_2A_2)%TRAC(ITRAC) = WNODES(I_2A_2)%TRAC(ITRAC) -
-     &                                    TRAC_2A_2(ITRAC) 
+     &                                    TRAC_2A_2(ITRAC)
             WNODES(I_1B_1)%TRAC(ITRAC) = WNODES(I_1B_1)%TRAC(ITRAC) +
      &                                    TRAC
             WNODES(I_1B_2)%TRAC(ITRAC) = WNODES(I_1B_2)%TRAC(ITRAC) +
@@ -357,31 +358,31 @@
           WNODES(I_2B_1)%QN = WNODES(I_2B_1)%QN + C2B * QELEM
           WNODES(I_2B_2)%QN = WNODES(I_2B_2)%QN + (1.D0 - C2B) * QELEM
           DO ITRAC = 1, NTRAC
-            TRAC_1B_1(ITRAC) = WNODES(I_1B_1)%TRAC0(ITRAC) * 
+            TRAC_1B_1(ITRAC) = WNODES(I_1B_1)%TRAC0(ITRAC) *
      &                         C1B * QELEM
-            TRAC_1B_2(ITRAC) = WNODES(I_1B_2)%TRAC0(ITRAC) * 
+            TRAC_1B_2(ITRAC) = WNODES(I_1B_2)%TRAC0(ITRAC) *
      &                         (1.D0 - C1B) * QELEM
-            TRAC_2B_1(ITRAC) = WNODES(I_2B_1)%TRAC0(ITRAC) * 
+            TRAC_2B_1(ITRAC) = WNODES(I_2B_1)%TRAC0(ITRAC) *
      &                         C2B * QELEM
-            TRAC_2B_2(ITRAC) = WNODES(I_2B_2)%TRAC0(ITRAC) * 
+            TRAC_2B_2(ITRAC) = WNODES(I_2B_2)%TRAC0(ITRAC) *
      &                         (1.D0 - C1B) * QELEM
-            TRAC = 0.25D0 * (TRAC_1B_1(ITRAC) + TRAC_1B_2(ITRAC) + 
+            TRAC = 0.25D0 * (TRAC_1B_1(ITRAC) + TRAC_1B_2(ITRAC) +
      &             TRAC_2B_1(ITRAC) + TRAC_2B_2(ITRAC))
-            WNODES(I_1A_1)%TRAC(ITRAC) = WNODES(I_1A_1)%TRAC(ITRAC) - 
-     &                                    TRAC 
-            WNODES(I_1A_2)%TRAC(ITRAC) = WNODES(I_1A_2)%TRAC(ITRAC) - 
-     &                                    TRAC 
-            WNODES(I_2A_1)%TRAC(ITRAC) = WNODES(I_2A_1)%TRAC(ITRAC) - 
-     &                                    TRAC 
-            WNODES(I_2A_2)%TRAC(ITRAC) = WNODES(I_2A_2)%TRAC(ITRAC) - 
-     &                                    TRAC 
-            WNODES(I_1B_1)%TRAC(ITRAC) = WNODES(I_1B_1)%TRAC(ITRAC) + 
+            WNODES(I_1A_1)%TRAC(ITRAC) = WNODES(I_1A_1)%TRAC(ITRAC) -
+     &                                    TRAC
+            WNODES(I_1A_2)%TRAC(ITRAC) = WNODES(I_1A_2)%TRAC(ITRAC) -
+     &                                    TRAC
+            WNODES(I_2A_1)%TRAC(ITRAC) = WNODES(I_2A_1)%TRAC(ITRAC) -
+     &                                    TRAC
+            WNODES(I_2A_2)%TRAC(ITRAC) = WNODES(I_2A_2)%TRAC(ITRAC) -
+     &                                    TRAC
+            WNODES(I_1B_1)%TRAC(ITRAC) = WNODES(I_1B_1)%TRAC(ITRAC) +
      &                                    TRAC_1B_1(ITRAC)
-            WNODES(I_1B_2)%TRAC(ITRAC) = WNODES(I_1B_2)%TRAC(ITRAC) + 
+            WNODES(I_1B_2)%TRAC(ITRAC) = WNODES(I_1B_2)%TRAC(ITRAC) +
      &                                    TRAC_1B_2(ITRAC)
-            WNODES(I_2B_1)%TRAC(ITRAC) = WNODES(I_2B_1)%TRAC(ITRAC) + 
+            WNODES(I_2B_1)%TRAC(ITRAC) = WNODES(I_2B_1)%TRAC(ITRAC) +
      &                                    TRAC_2B_1(ITRAC)
-            WNODES(I_2B_2)%TRAC(ITRAC) = WNODES(I_2B_2)%TRAC(ITRAC) + 
+            WNODES(I_2B_2)%TRAC(ITRAC) = WNODES(I_2B_2)%TRAC(ITRAC) +
      &                                    TRAC_2B_2(ITRAC)
           ENDDO
         ENDIF
@@ -393,7 +394,7 @@
         DO N = 1, NWEIRS_NODES
           IF((WNODES(N)%QN.GT.0).OR.(WNODES(N)%QN.LT.0)) THEN
             DO ITRAC=1, NTRAC
-              WNODES(N)%TRAC(ITRAC) = WNODES(N)%TRAC(ITRAC) / 
+              WNODES(N)%TRAC(ITRAC) = WNODES(N)%TRAC(ITRAC) /
      &                                WNODES(N)%QN
             ENDDO
           ELSE
@@ -407,10 +408,11 @@
 !     MANAGEMENT OF THE OUTPUTFILE FOR DISCHARGE IF REQUIRED
 !
       IF(T2D_FILES(T2DWOP)%NAME(1:1).NE.' ') THEN
-        IF(NWEIRS.GT.0) THEN
-          WRITE(T2D_FILES(T2DWOP)%LU,*) AT,
-     &         (',',WEIRS(N)%Q/(WEIRS(N)%NB_NEIGH+1), N=1, NWEIRS)
-        ENDIF
+        WRITE(FMT1,'(I0)') NWEIRS
+        WRITE(T2D_FILES(T2DWOP)%LU,
+     &        '(F27.15,1X,'//ADJUSTL(FMT1)//'(A1,1X,F27.15))')
+     &    AT,
+     &    (',',WEIRS(N)%Q/(WEIRS(N)%NB_NEIGH+1), N=1, NWEIRS)
       ENDIF
 !
       RETURN

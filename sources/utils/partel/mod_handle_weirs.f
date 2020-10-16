@@ -59,6 +59,7 @@
       INTEGER, ALLOCATABLE :: PART_P(:,:)
       CHARACTER(LEN=11) :: EXTENS
       EXTERNAL EXTENS
+      CHARACTER(LEN=10) FMT1
 
 !     READING THE WEIRS INFORMATIONS
       CALL GET_FREE_ID(NSEU)
@@ -369,7 +370,11 @@
 ! WRITE THE DESCRIPTION OF ELEMENTS OF WEIRS
         DO J=1,NBSEU
           IF (SEU_P(J,N)>0) THEN
-            WRITE(NOUT,*) J,
+1000        FORMAT(I0,1X,3(F27.15, 1X), 4(I0, 1X),
+     &             3(F27.15, 1X), 4(I0, 1X),
+     &             2(I0, 1X), 2(F27.15, 1X),
+     &             2(I0, 1X) )
+            WRITE(NOUT,1000) J,
      &         XSEU1(J), YSEU1(J), ZSEU1(J),
      &         (NUM_SEU1_P(K,J,N), K = 1,4),
      &         XSEU2(J), YSEU2(J), ZSEU2(J),
@@ -379,8 +384,9 @@
           END IF
         END DO
 ! WRITE THE PARALLEL INFORMATION WHICH DESCRIBE WHICH SUBDOMAIN NEED TO COMPUTE EACH ELEMENT
-        WRITE(NOUT,*) ' /1/ : FOR EACH ELEMENT, NUMBER AND LIST OF SD',
-     &                ' WHICH WILL ALSO COMPUTE DISCHARGE ON IT'
+        WRITE(NOUT,'(A)')
+     &    ' /1/ : FOR EACH ELEMENT, NUMBER AND LIST OF SD'//
+     &    ' WHICH WILL ALSO COMPUTE DISCHARGE ON IT'
 !
         ALLOCATE (LIST_TMP(1,NBMAXNSHARE),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR, 'LIST_TMP')
@@ -402,8 +408,9 @@
         END DO
         DEALLOCATE (LIST_TMP)
 !
-        WRITE(NOUT,*) ' /2/ : FOR EACH SD, NUMBER AND LIST OF ELEMENT',
-     &                ' WHICH WILL BE COMPUTED'
+        WRITE(NOUT,'(A)')
+     &    ' /2/ : FOR EACH SD, NUMBER AND LIST OF ELEMENT'//
+     &    ' WHICH WILL BE COMPUTED'
 !       FIRST PASSAGE TO COUNT THE NUMBER OF SD AND WRITE IT IN THE FILE
         PROC = 0
         DO L=1, NPARTS
@@ -432,17 +439,21 @@
               END IF
             END DO
             IF (I>0) THEN
-              WRITE(NOUT,*) L-1, I
-              WRITE(NOUT,*) (LIST_TMP(1,K), K=1,I)
+              WRITE(NOUT,'(I0,1X,I0)') L-1, I
+              FMT1 = ' '
+              WRITE(FMT1, '(I0)') I
+              WRITE(NOUT,'('//ADJUSTL(fmt1)//'(I0,1X))')
+     &          (LIST_TMP(1,K), K=1,I)
             END IF
           END IF
         END DO
         DEALLOCATE (LIST_TMP)
 ! WRITE THE PARALLEL INFORMATION ABOUT THE NODES INVOLVED IN WEIR DESCRIPTION
 ! THE VALUES OF THESE NODES SHOULD BE RECEIVE FROM OTHER SD
-        WRITE(NOUT,*) ' /3/ : FOR EACH NODE REQUIRED BY THE SD TO',
-     &                ' COMPUTE THE DISCHARGE, NUMBER, LIST AND LOCAL',
-     &                ' NUMBERING OF NODES FROM ALL INVOLVED SD'
+        WRITE(NOUT,'(A)')
+     &    ' /3/ : FOR EACH NODE REQUIRED BY THE SD TO'//
+     &    ' COMPUTE THE DISCHARGE, NUMBER, LIST AND LOCAL'//
+     &    ' NUMBERING OF NODES FROM ALL INVOLVED SD'
         ALLOCATE (LIST_TMP(2,NBMAXNSHARE),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR, 'LIST_TMP')
         WRITE(NOUT,*) NRECV_P(N)
@@ -456,15 +467,18 @@
               LIST_TMP(2,K) = HASH_TABLE_GET(KNOGL,
      &          LRECV_P(I,N),PART_P(LRECV_P(I,N),K))
             END DO
-            WRITE(NOUT,*) LRECV_P(I,N), J
-            WRITE(NOUT,*) (LIST_TMP(1,K)-1,LIST_TMP(2,K),
-     &                    K=1,J)
+            WRITE(NOUT,'(I0,1X,I0)') LRECV_P(I,N), J
+            FMT1 = ' '
+            WRITE(FMT1, '(I0)') J
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X,I0,1X))')
+     &        (LIST_TMP(1,K)-1,LIST_TMP(2,K), K=1,J)
           END DO
         END IF
         DEALLOCATE (LIST_TMP)
 !
-        WRITE(NOUT,*) ' /4/ : FOR EACH OTHER SD WHICH SEND VALUES,',
-     &                ' NUMBER AND LIST OF NODE (WITH LOCAL NUMBER)'
+        WRITE(NOUT,'(A)')
+     &    ' /4/ : FOR EACH OTHER SD WHICH SEND VALUES,'//
+     &    ' NUMBER AND LIST OF NODE (WITH LOCAL NUMBER)'
         PROC = 0
         IF (NRECV_P(N)>0) THEN
           ALLOCATE (LIST_TMP(NPARTS,3*NRECV_P(N)),STAT=IERR)
@@ -486,7 +500,7 @@
             END DO
           END DO
         END IF
-        WRITE(NOUT,*) PROC
+        WRITE(NOUT,'(I0)') PROC
 !
         DO M=1, PROC
           POSI = 2
@@ -502,22 +516,28 @@
               END IF
             END DO
           END DO
-          WRITE(NOUT,*) LIST_TMP(M,1)-1, (POSI-1)/3
+          WRITE(NOUT,'(I0,1X,I0)') LIST_TMP(M,1)-1, (POSI-1)/3
+          FMT1 = ' '
+          WRITE(FMT1, '(I0)') (POSI-1)/3
           IF (POSI > 2) THEN
-            WRITE(NOUT,*) (LIST_TMP(M,3*K-1), K=1,(POSI-1)/3)
-            WRITE(NOUT,*) (LIST_TMP(M,3*K  ), K=1,(POSI-1)/3)
-            WRITE(NOUT,*) (LIST_TMP(M,3*K+1), K=1,(POSI-1)/3)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K-1), K=1,(POSI-1)/3)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K  ), K=1,(POSI-1)/3)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K+1), K=1,(POSI-1)/3)
           END IF
         END DO
         IF (ALLOCATED(LIST_TMP)) DEALLOCATE(LIST_TMP)
 !
 ! WRITE THE PARALLEL INFORMATION ABOUT THE NODES INVOLVED IN WEIR DESCRIPTION OF OTHER SD
 ! THE VALUES OF THESE NODES SHOULD BE SEND TO OTHER SD
-        WRITE(NOUT,*) ' /5/ : FOR EACH NODE INSIDE THE SD, NUMBER AND',
-     &                ' LIST OF OTHERS SD WHICH ALSO NEED THE VALUE'
+        WRITE(NOUT,'(A)')
+     &    ' /5/ : FOR EACH NODE INSIDE THE SD, NUMBER AND'//
+     &    ' LIST OF OTHERS SD WHICH ALSO NEED THE VALUE'
         ALLOCATE (LIST_TMP(2,NBMAXNSHARE),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR, 'LIST_TMP')
-        WRITE(NOUT,*) NSEND_P(N)
+        WRITE(NOUT,'(I0)') NSEND_P(N)
         IF (NSEND_P(N)>0) THEN
           DO I=1, NSEND_P(N)
             LIST_TMP(:,:)=0
@@ -528,14 +548,18 @@
                 LIST_TMP(1,J) = LSEND_PP(K,I,N)
               END IF
             END DO
-            WRITE(NOUT,*) LSEND_P(I,N), J
-            WRITE(NOUT,*) (LIST_TMP(1,K)-1, K=1,J)
+            WRITE(NOUT,'(I0,1X,I0)') LSEND_P(I,N), J
+            FMT1 = ' '
+            WRITE(FMT1, '(I0)') J
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(1,K)-1, K=1,J)
           END DO
         END IF
         DEALLOCATE (LIST_TMP)
 !
-        WRITE(NOUT,*) ' /6/ : FOR EACH OTHER SD WHICH NEEDS NODE ',
-     &                'VALUES, NUMBER AND LIST OF NODES'
+        WRITE(NOUT,'(A)')
+     &    ' /6/ : FOR EACH OTHER SD WHICH NEEDS NODE '//
+     &    'VALUES, NUMBER AND LIST OF NODES'
         PROC = 0
         IF (NSEND_P(N)>0) THEN
           ALLOCATE (LIST_TMP(NPARTS,3*NSEND_P(N)+1),STAT=IERR)
@@ -585,10 +609,15 @@
               END DO
             END DO
             J = (POSI-1)/3
-            WRITE(NOUT,*) LIST_TMP(M,1)-1, J
-            WRITE(NOUT,*) (LIST_TMP(M,3*K-1), K=1,J)
-            WRITE(NOUT,*) (LIST_TMP(M,3*K  ), K=1,J)
-            WRITE(NOUT,*) (LIST_TMP(M,3*K+1), K=1,J)
+            FMT1 = ' '
+            WRITE(FMT1, '(I0)') J
+            WRITE(NOUT,'(I0,1X,I0)') LIST_TMP(M,1)-1, J
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K-1), K=1,J)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K  ), K=1,J)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K+1), K=1,J)
           END DO
           IF (ALLOCATED(LIST_TMP)) DEALLOCATE (LIST_TMP)
         END IF

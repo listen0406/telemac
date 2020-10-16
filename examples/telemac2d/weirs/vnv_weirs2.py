@@ -81,7 +81,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(8, 4),
             poly=[[0, 500], [2600., 500.0], [2600., 1550.0], [0, 1550.0]],
             record=[0, 1, 2, 3, 4],
-            fig_name='img/free_surface')
+            fig_name='img/weirs2_free_surface')
 
         # Plotting BOTTOM
         vnv_plot2d(\
@@ -90,14 +90,14 @@ class VnvStudy(AbstractVnvStudy):
             record=0,
             plot_mesh=True,
             fig_size=(5.5, 5),
-            fig_name='img/geo')
+            fig_name='img/weirs2_geo')
 
         # Plotting VELOCITY
         records = [0, 1, 2, 3]
-        fig_names = ['img/figure_velo1500s', \
-                     'img/figure_velo3000s', \
-                     'img/figure_velo4500s', \
-                     'img/figure_velo6000s']
+        fig_names = ['img/weirs2_figure_velo1500s', \
+                     'img/weirs2_figure_velo3000s', \
+                     'img/weirs2_figure_velo4500s', \
+                     'img/weirs2_figure_velo6000s']
 
         for idx, record in enumerate(records):
             vnv_plot2d(\

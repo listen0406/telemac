@@ -2,11 +2,11 @@
 
     @brief Collection of run methods for runcode.py
 """
-from __future__ import print_function
 import threading
 import shutil
 from os import path
 from subprocess import Popen, PIPE
+
 from utils.files import get_file_content, put_file_content, \
                         symlink_file
 from utils.messages import Messages
@@ -222,53 +222,52 @@ def run_recollection(gretel, cas, glogeo, fmtgeo, globnd,
             run_gredel(gretel, file_name, glogeo, tpe[6:], ncsize, False)
         if tpe[0:5] == 'WEIRS':
             print('     collecting: ' + path.basename(file_name))
-            nweirs = cas.get("NUMBER OF WEIRS")
-            nomf = []
-            for i in range(ncsize):
-                nomf.append(file_name+str(ncsize-1).zfill(5)+'-'+str(i).zfill(5))
             dico = {}
             firstfile = True
-            for f in nomf:
-                with open(f) as finp:
+            for i in range(ncsize):
+                nomf = "{}{:05d}-{:05d}".format(file_name, ncsize-1, i)
+                with open(nomf) as finp:
                     nseu = 0
-                    for il, line in enumerate(finp):
-                        line = line.replace('\n','').strip().split(',')
-                        if il == 0:
+                    for i_l, line in enumerate(finp):
+                        line = line.replace('\n', '').strip().split(',')
+                        if i_l == 0:
                             nseu = int(line[0])
-                        if (il > 0) and (nseu > 0):
-                            if il == 1:
-                                col_seu = line
-                                sumc=[]
-                                for key in line:
-                                    if key in dico.keys():
-                                        if key != 'TIME':
-                                            sumc.append(key)
-                                    else:
-                                        dico[key]=[]
+                        if (i_l <= 0) or (nseu <= 0):
+                            continue
+                        if i_l == 1:
+                            col_seu = line
+                            sumc = []
+                            for key in line:
+                                if key in dico.keys():
+                                    if key != 'TIME':
+                                        sumc.append(key)
+                                else:
+                                    dico[key] = []
+                            continue
+
+                        for i_c, key in enumerate(col_seu):
+                            if key in sumc:
+                                dico[key][i_l-2] += float(line[i_c])
+                                continue
+                            if key != 'TIME':
+                                dico[key].append(float(line[i_c]))
                             else:
-                                for ic, key in enumerate(col_seu):
-                                    if key in sumc:
-                                        dico[key][il-2] += float(line[ic])
-                                    else:
-                                        if key != 'TIME':
-                                            dico[key].append(float(line[ic]))
-                                        else:
-                                            if firstfile:
-                                                dico[key].append(float(line[ic]))
+                                if firstfile:
+                                    dico[key].append(float(line[i_c]))
                     if nseu > 0:
-                        firstfile = False    
+                        firstfile = False
             with open(file_name, 'w') as fout:
                 col = sorted(dico.keys())
                 del col[col.index('TIME')]
-                col.insert(0,'TIME')
+                col.insert(0, 'TIME')
                 fout.write(','.join([str(var) for var in col]))
-                for tp, _ in enumerate(dico['TIME']):
+                for t_p, _ in enumerate(dico['TIME']):
                     fout.write('\n')
                     val = []
                     for i, key in enumerate(col):
-                        val.append(dico[key][tp])
+                        val.append(dico[key][t_p])
                     fout.write(','.join([str(var) for var in val]))
-                    
+
 
 def run_gretel(gretel, gre_file, file_format, geom, geo_format, bnd,
                ncsize, nplan, method=1, bypass=False):
