@@ -336,31 +336,33 @@
         ENDIF
 !
         IF(TYPSEUIL.EQ.2) THEN
-          DO N=1,N_NGHB_W_NODES
-            IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
-          ENDDO
-50        CONTINUE
-          DO I=1, WNODES_PROC(N)%NB_NODES
-            IR = WNODES_PROC(N)%NUM_LOC(I)
-            K  = WNODES_PROC(N)%LIST_NODES(I)
-            IF(NCSIZE.GT.1) THEN
-!             FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!             (SEE CALL TO P_SUM BELOW)
-              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
-     &                      WNODES(K)%TRAC(ITRAC)*FAC(IR)
-            ELSE
-              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
-     &                      WNODES(K)%TRAC(ITRAC)
-            ENDIF
-            IF((WNODES(K)%QN.GT.0.D0).OR.(WNODES(K)%QN.LT.0.D0)) THEN
-              TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &            WNODES(K)%TRAC(ITRAC) - 
-!           The computation of discharge and by consequence the tracer is done explicitly
-!           thus TETAT should be equal to 0 in the following term (forced in lecdon)
-     &            (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ENDIF
-!
-          ENDDO
+          IF(N_NGHB_W_NODES.GT.0) THEN
+            DO N=1,N_NGHB_W_NODES
+              IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
+            ENDDO
+50          CONTINUE
+            DO I=1, WNODES_PROC(N)%NB_NODES
+              IR = WNODES_PROC(N)%NUM_LOC(I)
+              K  = WNODES_PROC(N)%LIST_NODES(I)
+              IF(NCSIZE.GT.1) THEN
+!               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
+!               (SEE CALL TO P_SUM BELOW)
+                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                        WNODES(K)%TRAC(ITRAC)*FAC(IR)
+              ELSE
+                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                        WNODES(K)%TRAC(ITRAC)
+              ENDIF
+              IF((WNODES(K)%QN.GT.0.D0).OR.(WNODES(K)%QN.LT.0.D0)) THEN
+                 TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
+     &              WNODES(K)%TRAC(ITRAC) - 
+!             The computation of discharge and by consequence the tracer is done explicitly
+!             thus TETAT should be equal to 0 in the following term (forced in lecdon)
+     &              (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
+              ENDIF
+!           
+            ENDDO
+          ENDIF
         ENDIF
 !
         IF(NCSIZE.GT.1.AND.
