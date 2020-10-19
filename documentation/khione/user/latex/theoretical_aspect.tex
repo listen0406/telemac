@@ -22,7 +22,7 @@ There are two options provided to the user depending on the availability of atmo
 
 \subsection{Comprehensive thermal budget formulation}
 
-A dominating part of the heat exchanges occurs at the surface in contact with the atmosphere (air-water or air-ice interfaces) and includes short and long wave radiation, evaporation~/ condensation, sensible heat exchange, and precipitation (Ashton 1986 \cite{Ashton1986}, Paily 1974 \cite{Paily1974}). The total surface heat loss rate, $\phi^*$, may be written as:
+A dominating part of the heat exchanges occurs at the surface in contact with the atmosphere (air-water or air-ice interfaces) and includes short and long wave radiation, evaporation~/ condensation, sensible heat exchange, and precipitation (\cite{ashton1986river}, \cite{paily1974winter}). The total surface heat loss rate, $\phi^*$, may be written as:
 
 \begin{equation} \label{eq:phi}
 \phi^* = -\phi_R + \phi_B + \phi_E + \phi_H + \phi_P
@@ -48,7 +48,7 @@ in which,
 ~\newline
 \paragraph{Solar radiation}
 
-The incoming short wave radiation is a function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$. Under clear skies $\phi_{cl}$ can be computed as follows (Iqbal 1983 \cite{Iqbal1983}):
+The incoming short wave radiation is a function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$. Under clear skies $\phi_{cl}$ can be computed as follows (cite{iqbal2012introduction}):
 
 \begin{equation} \label{eq:phiri}
    \begin{aligned}
@@ -106,7 +106,7 @@ in which,
    \item $R_t$ is the albedo or reflectivity, which varies from 6\% to 10\% for a water surface.
 \end{itemize}
 
-The water albedo can be estimated as follows (Anderson 1954, \cite{Anderson1954})
+The water albedo can be estimated as follows (Anderson 1954, \cite{anderson1954energy})
 
 \begin{equation} \label{eq:albedo}
    R_t = A\alpha^B
@@ -118,7 +118,7 @@ in which,
    \item A and B are constants, depending on the amount of cloud cover.
 \end{itemize}
 
-Values of A and B can be computed by the following relationships (Brady, et al. 1969, \cite{Brady1969})
+Values of A and B can be computed by the following relationships (\cite{brady1969surface})
 
 \begin{equation} \label{eq:ab}
    \begin{aligned}
@@ -133,11 +133,11 @@ in which,
 \end{itemize}
 
 %For ice surfaces, the albedo given keyword ALBEDO depends on the ice type.
-Bolsenga 1969, \cite{Bolsenga1969},  reported values for various ice conditions on the Great Lakes, North America, as summarized in the table below.
+\cite{bolsenga1969total}, reported values for various ice conditions on the Great Lakes, North America, as summarized in the table below.
 
 \begin{table}[h!]
    \centering
-   \caption{Albedo of Great Lakes Ice (Bolsenga, 1969, \cite{Bolsenga1969})}
+   \caption{Albedo of Great Lakes Ice (\cite{bolsenga1969total})}
    \label{table:albedo}
    \begin{tabular}{ c | c}
       Ice type &  Albedo (\%) \\
@@ -200,7 +200,7 @@ in which,
 	\item $T_{ak}$ is the air temperature at 2 m above the surface, in the absolute scale $[K]$.
 \end{itemize}
 
-The emissivity of atmosphere can be estimated by (Satterland 1979, \cite{Satterlund1979})
+The emissivity of atmosphere can be estimated by \cite{satterlund1979improved}:
 
 \begin{equation} \label{eq:ea}
 \begin{aligned}
@@ -216,7 +216,7 @@ in which,
 	\item $e_s$ is the saturated vapour pressure
 \end{itemize}
 
-Vapour pressure can be determined by computing the saturated pressure at dew point. The Goff-Grath-Murray 1946 formula, \cite{Goff1946}, is used to compute saturated vapour pressure
+Vapour pressure can be determined by computing the saturated pressure at dew point. The Goff-Grath-Murray formula, \cite{goff1946low}, is used to compute saturated vapour pressure
 
 \begin{itemize}
 	\renewcommand{\labelitemi}{\textbullet}
@@ -257,8 +257,7 @@ In summary, the effective back radiation, $\phi_B$, is as follows:
 ~\newline
 \paragraph{Evaporative heat transfer}
 
-The heat transfer associated with evaporation or condensation, $\phi_E$, when the vapour pressure in the air is greater than that at the surface, is given by the Rimsha-Donchenko 1957 formula, \cite{Rimsha1957},
-as
+The heat transfer associated with evaporation or condensation, $\phi_E$, when the vapour pressure in the air is greater than that at the surface, is given by the Rimsha-Donchenko 1957 formula, \cite{rimsha1957investigation}, as
 
 \begin{equation} \label{eq:phie}
 \begin{aligned}
@@ -512,9 +511,9 @@ Srce = - \dfrac{N_u^f K_w a_o  N_f}{d_e \rho_i L_i (1-C_v)}T_w^2 - \dfrac{N_u^f 
 ~\newline
 \section{Clogging or frazil accretion on racks}
 
-Frazil accretion on racks can occur when the water temperature is supercooled. While there is no analytical formulation available, a few laboratory and field studies ave been published on the subject (Daly 1991 \cite{Daly1991}; Andersson and Andersson 1992 \cite{Andersson&Andersson1992}; Andersson and Daly 1992 \cite{Andersson&Daly1992}; and Richard and Morse 2008 \cite{Richard2008}).\newline
+Frazil accretion on racks can occur when the water temperature is supercooled. While there is no analytical formulation available, a few laboratory and field studies ave been published on the subject (\cite{daly1991frazil}; \cite{andersson1992frazil}; \cite{andersson1992laboratory}; and \cite{richard2008multiple}).\newline
 
-The growth of ice on the rack is predominately due to the deposition of suspended frazil on the rack bars (Daly 1987 \cite{Daly1987}). The following figure (Figure \ref{fig:vertical_clogging}) shows the typical processes of frazil accretion on the trash rack bars (Daly 1991 \cite{Daly1991}). The formulation to simulate the clogging (rack blockage) by frazil accretion on the grid was developed by Huang and Shen (2014) \cite{Huang2014}.
+The growth of ice on the rack is predominately due to the deposition of suspended frazil on the rack bars (\cite{daly1987modeling}). The following figure (Figure \ref{fig:vertical_clogging}) shows the typical processes of frazil accretion on the trash rack bars (\cite{daly1991frazil}). 
 
 \khione allows the accretion of ice on either one set of bars (vertical or horizontal) or a combined mesh (vertical and horizontal), the difference being based on the geometry of frazil accretion and blockage.
 
@@ -574,7 +573,7 @@ in which,
     \item $C_v$ is volumetric frazil ice concentration;
     \item $w_f=2r\sin\theta$ is the frontal width for the frazil ice accumulation;
     \item $\alpha_f$ is the deposition coefficient, 1.0; and
-    \item $e_f$ is the porosity, 0.67 (Andersson and Daly, 1992) \cite{Andersson&Daly1992}.
+    \item $e_f$ is the porosity, 0.67 (Andersson and Daly, 1992) \cite{andersson1992laboratory}.
 \end{itemize}
 
 Equations \eqref{eq:vol_frice_rate1} and \eqref{eq:vol_frice_rate2} give
@@ -629,7 +628,7 @@ in which,
 \section{Ice cover impact on the hydrodynamics}
 
 The conventional hydrodynamic equations for free surface flow have been extended to include
-the surface ice effects (Shen 2000 \cite{Shen2000}).
+the surface ice effects (\cite{shen2000sph}).
 The continuity equation for the total water discharge can be written as:
 
 \begin{equation} \label{eq:continuity}
@@ -673,7 +672,7 @@ q_s = \lambda_s \dfrac{H_s}{(1-C_d)}S^{1/2}
 in which,
 \begin{itemize}
     \item $H_s$ is the water depth in the ice layer, $=(\eta-\eta')(1-C_a)$; and
-    \item $\lambda_s$ is a seepage coefficient ranging between 1.0 and 2.5~[m/s], and averaging around 1.6~[m/s] (Beltaos \cite{Beltaos1993}, \cite{Beltaos1999} )
+    \item $\lambda_s$ is a seepage coefficient ranging between 1.0 and 2.5~[m/s], and averaging around 1.6~[m/s] (\cite{beltaos1993numerical}, \cite{beltaos1999flow})
 \end{itemize}
 
 The shear stress components at the bed can be expressed as:
@@ -713,7 +712,7 @@ in which,
 Border ice can be divided into two types: static border ice and dynamic border ice.\newline
 
 Static border ice is usually the first ice to appear on the surface. It is essentially the skim ice formation along the banks. Dynamic border ice is due to the accumulation of surface ice floes along the edge of static border ice. The growth of dynamic border ice is
-subjected to a mechanical condition where the adherence of the surface ice floes balances the drag and gravity component on the ice floes. The formulation for the static and dynamic border ice growth in the model is detailed below (Huang 2012 \cite{Huang2012}).
+subjected to a mechanical condition where the adherence of the surface ice floes balances the drag and gravity component on the ice floes. The formulation for the static and dynamic border ice growth in the model is detailed below (\cite{huang2012modeling}).
 % The keyword ITHERMOICESWITCH determine if the freeze up simulation is included. Border ice formation is in the part of freeze up simulation.
 
 ~\newline
@@ -723,7 +722,7 @@ Ice cover usually first appears as static border ice along banks. Static border 
 
 If the thermal and mechanical conditions for static border ice growth are met on a node adjacent to the border ice boundary, ice growth will proceed from the boundary toward that node. The growth continues from node to node until the conditions exceed the thresholds for static border ice growth.\newline
 
-Matousek (1984) \cite{Matousek1984a} proposed the following thresholds for static border ice formation:
+\cite{matousek1984types} proposed the following thresholds for static border ice formation:
 \begin{enumerate}
 	\item The water surface temperature, $T_{ws}$ , is less than a critical value, $T_{cr}$ , for static border ice formation. The critical temperature is $-1.1^{\circ}$C based on data from River Ohre;
 	\item The buoyant velocity of frazil, $v_b$ , is greater than the vertical turbulence velocity, $v'_z$ ; and
@@ -732,7 +731,7 @@ Matousek (1984) \cite{Matousek1984a} proposed the following thresholds for stati
 
 The first condition is a thermal consideration and the second and third are hydrodynamic consideration. It is noted that the presence of frazil ice is not used as a threshold.\newline
 
-The water surface temperature is computed from the depth-averaged water temperature using an empirical relationship (Matousek 1984a and 1984b) \cite{Matousek1984a} \cite{Matousek1984b}.
+The water surface temperature is computed from the depth-averaged water temperature using an empirical relationship \cite{matousek1984types} \cite{matousek1984regularity}.
 
 \begin{equation} \label{eq:surf_temp}
 T_{ws} = T_w - \dfrac{\phi_{wa}}{1130u+bW}
@@ -754,13 +753,13 @@ b &= -0.9+5.87 \ln B & if \quad B > 15.0m
 \end{equation}
 The value of $b$ is to be calibrated and provided as an input by users.\newline
 
-The buoyancy velocity of the frazil particles was given by Matousek (1984a) \cite{Matousek1984a}:
+The buoyancy velocity of the frazil particles was given by \cite{matousek1984types}:
 
 \begin{equation} \label{eq:buoy_vel}
 v_b = -0.025 T_{ws} + 0.005
 \end{equation}
 
-The expression for the vertical turbulence velocity, including the effect of wind-generated  turbulence was developed by Lal and Shen (1989) \cite{Lal&Shen1989}:
+The expression for the vertical turbulence velocity, including the effect of wind-generated turbulence was developed by \cite{lal1989mathematical}:
 
 \begin{equation} \label{eq:vert_turb_vel}
 v'_z = \Bigg[ \bigg( C_T^{0.5} g^{0.5} \frac{un_b}{R^\frac{1}{6}} \bigg) ^{3}+C_{w^*} \bigg(  C_D\frac{\rho_a}{\rho} \bigg) ^\frac{3}{2}W^3 \Bigg]^{^1/_3}
@@ -768,7 +767,7 @@ v'_z = \Bigg[ \bigg( C_T^{0.5} g^{0.5} \frac{un_b}{R^\frac{1}{6}} \bigg) ^{3}+C_
 
 in which, 
 \begin{itemize}
-    \item $C_T$ is a coefficient which relates bed shear stress to turbulent fluctuation velocity, which was found to lie between 0.2 and 0.3 (Rodi, 1980) \cite{Rodi1980};
+    \item $C_T$ is a coefficient which relates bed shear stress to turbulent fluctuation velocity, which was found to lie between 0.2 and 0.3 \cite{rodi1980turbulence};
     \item $n_b$ is the bed Manning’s coefficient;
     \item $R$ is the hydraulic radius ($m$);
     \item $C_{w^*}$ is a constant explaining the efficiency of wind energy utilization, which was selected based on experimental observations, assumed to be 1.0; and
@@ -778,16 +777,16 @@ in which,
 \renewcommand{\labelitemi}{\textbullet}
 Based on past ice modelling studies (for instance the freeze up of the upper St. Lawrence River, Canada), the critical water surface temperature and depth-averaged water velocity were calibrated:
 \begin{itemize}
-    \item The critical water surface temperature given by Matousek (1984a) \cite{Matousek1984a} $T_{cr} = -1.1^{\circ}C$ was found to work well.
-    \item Michel et al. (1980) \cite{Michel1980} found that when $V/V_c < 0.167$, static border ice or skim ice will grow. $V_c$ is the maximum depth-averaged velocity for border ice formation, i.e.\ when $V>V_c$ no border ice will grow.\newline
-    Later, Shen and Van DeValk (1984) \cite{Shen&VanDevalk1984} found $V_c$ = 1.2 ft/s. Based on this, the critical velocity for static border ice formation is set by default at $V_{cr} = 0.07m/s$.
+    \item The critical water surface temperature given by \cite{matousek1984types} $T_{cr} = -1.1^{\circ}C$ was found to work well.
+    \item \cite{michel1982formation} found that when $V/V_c < 0.167$, static border ice or skim ice will grow. $V_c$ is the maximum depth-averaged velocity for border ice formation, i.e.\ when $V>V_c$ no border ice will grow.\newline
+    Later, \cite{shen1984field} found $V_c$ = 1.2 ft/s. Based on this, the critical velocity for static border ice formation is set by default at $V_{cr} = 0.07m/s$.
 \end{itemize}
 \renewcommand{\labelitemi}{$\triangleright$}
 
 ~\newline
 \subsection{Dynamic border ice}
 
-Dynamic border ice growth is due to the accretion of surface ice on the edge of static border ice. The formulation of Michel et al. (1980) \cite{Michel1980} is used in the present model, with modifications on the value of the critical velocity. Michel et al. developed a dimensionless relationship for the lateral growth rate of dynamic border ice:
+Dynamic border ice growth is due to the accretion of surface ice on the edge of static border ice. The formulation of \cite{michel1982formation} is used in the present model, with modifications on the value of the critical velocity. Michel et al. developed a dimensionless relationship for the lateral growth rate of dynamic border ice:
 
 \begin{equation} \label{eq:dyn_bord_ice}
 \frac{\rho_w L_i \Delta W}{\Delta \phi} = 14.1 V_*^{-0.93} N^{1.08}
@@ -802,10 +801,10 @@ in which,
     \item $V_c$ is the maximum water velocity where a surface ice parcel can adhere to border ice; and $N$ is the areal concentration of surface ice.
 \end{itemize}
 
-Michel et al. (1980) \cite{Michel1980} found that the critical velocity for dynamic border ice formation was $V_c = 1.2~[m/s]$. Matousek (1984) \cite{Matousek1984a} found the critical velocity to be $V_c = 0.4~[m/s]$. Shen and Van DeValk (1984) \cite{Shen&VanDevalk1984} also found the critical velocity for dynamic border ice formation to be $V_c = 0.4~[m/s]$ for the upper St. Lawrence River.\newline
+\cite{michel1982formation} found that the critical velocity for dynamic border ice formation was $V_c = 1.2~[m/s]$. \cite{matousek1984types} found the critical velocity to be $V_c = 0.4~[m/s]$. \cite{shen1984field} also found the critical velocity for dynamic border ice formation to be $V_c = 0.4~[m/s]$ for the upper St. Lawrence River.\newline
 
-Michel et al. (1980) \cite{Michel1980} found that \eqref{eq:dyn_bord_ice} is valid for $0.167<V_*<1.0$. When $V_*<0.167$ static border ice or skim ice will grow. When $V_*>1.0$ no border ice will grow. The lower limit is used
-for the limiting condition for static border ice growth $u \le V_{cr} = V_*V_c = 0.167*0.4 = 0.07~[m/s]$ (Shen and van DeValk 1984) \cite{Shen&VanDevalk1984}. Dynamic border ice growth is also limited by areal concentration of surface ice (Michel et al. 1980) \cite{Michel1980}. Only static border ice can grow if $N<0.1$ and \eqref{eq:dyn_bord_ice} should be used for dynamic border ice growth only if $N>0.1$.\newline
+\cite{michel1982formation} found that \eqref{eq:dyn_bord_ice} is valid for $0.167<V_*<1.0$. When $V_*<0.167$ static border ice or skim ice will grow. When $V_*>1.0$ no border ice will grow. The lower limit is used
+for the limiting condition for static border ice growth $u \le V_{cr} = V_*V_c = 0.167*0.4 = 0.07~[m/s]$ \cite{shen1984field}. Dynamic border ice growth is also limited by areal concentration of surface ice \cite{michel1982formation}. Only static border ice can grow if $N<0.1$ and \eqref{eq:dyn_bord_ice} should be used for dynamic border ice growth only if $N>0.1$.\newline
 
 The thermal growth of border ice thickness is determined using the following equation, neglecting snow and white ice thickness and assuming the initial border ice thickness is very small:
 
@@ -817,7 +816,7 @@ The thermal growth of border ice thickness is determined using the following equ
 ~\newline
 \section{Skim ice run}
 
-Skim ice run occurs under the same calm flow conditions as static border ice but is not attached to the riverbank. Skim ice is generated when the surface water temperature is supercooled and the turbulence intensity in the river due to low flow and wind velocities. Matousek (1984) \cite{Matousek1984a} developed the following criteria for skim ice formation:
+Skim ice run occurs under the same calm flow conditions as static border ice but is not attached to the riverbank. Skim ice is generated when the surface water temperature is supercooled and the turbulence intensity in the river due to low flow and wind velocities. \cite{matousek1984types} developed the following criteria for skim ice formation:
 
 \begin{enumerate}
 	\item The water surface temperature is supercooled, $T_{ws}<^{\circ}0C$;
@@ -953,14 +952,14 @@ fragment, it will have the same mass but it will have the concentration of ice d
 ~\newline
 \section{Ice dynamics}
 
-A Lagrangian discrete-parcel method (DPM) (Shen et al. 1993 \cite{Shen1993}) is used to simulate the dynamics of surface ice transport. The theoretical background underlying this method is smoothed particle hydrodynamics (SPH) (Lucy 1977 \cite{Lucy1977}, and Gingold and Monaghan 1977 \cite{Gingold1977}). The basic concept of the method is that the ice, considered as a continuum, can be represented by a sufficiently large number of individual parcels. The algorithm simulates the surface ice with moving parcels, which have mass, momentum, and energy. The non-advective terms in the equation are calculated from the properties of parcels within the vicinity of the parcel of interest through kernel interpolation. The interpolations are made directly on the Lagrangian parcels.
+A Lagrangian discrete-parcel method (DPM) (\cite{shen1993lagrangian}) is used to simulate the dynamics of surface ice transport. The theoretical background underlying this method is smoothed particle hydrodynamics (SPH) (\cite{Lucy1977}, and \cite{Gingold1977}). The basic concept of the method is that the ice, considered as a continuum, can be represented by a sufficiently large number of individual parcels. The algorithm simulates the surface ice with moving parcels, which have mass, momentum, and energy. The non-advective terms in the equation are calculated from the properties of parcels within the vicinity of the parcel of interest through kernel interpolation. The interpolations are made directly on the Lagrangian parcels.
 
 ~\newline
 \subsection{Ice Dynamic Equations}
 
 The surface ice run is considered as a two-dimensional continuum. The size of individual ice pieces may vary over a large range, from large broken ice pieces to slush or skim ice. As long as the size of ice pieces is much smaller than the width of the river, the continuum assumption is considered to be valid, which is the case for most of the ice runs and ice jams.\newline
 
-The momentum equation of the surface ice can be written in Lagrangian form as (Shen et al. 1990 \cite{Shen 1990})
+The momentum equation of the surface ice can be written in Lagrangian form as 
 
 \begin{equation} \label{eq:mom_ice_lagrn}
 M_i \dfrac{D\vv{V_i}}{Dt} = \vv{R} + \vv*{F}{a} + \vv*{F}{w} + \vv{G}
@@ -1062,7 +1061,7 @@ in which,
 ~\newline
 \subsection{Constitutive Law}
 
-The viscoelastic-plastic (VEP) model (Ji et al. 2004 \cite{Ji2004}) is used to calculate the internal ice stresses.  The equation for the viscoelastic stress-strain relationship in two dimensions can be written as:
+The viscoelastic-plastic (VEP) model (\cite{Ji2004}) is used to calculate the internal ice stresses.  The equation for the viscoelastic stress-strain relationship in two dimensions can be written as:
 
 \begin{equation} \label{eq:viscoelastic}
 \sigma_{ij} = 2\eta_V \dot{\varepsilon}_{ij} + (\zeta_V-\eta_V)\dot{\varepsilon}_{kk}\delta_{ij} + 2G\varepsilon_{ij} + (K-G) \varepsilon_{kk}\delta_{ij} - P_r\delta_{ij}
@@ -1253,7 +1252,7 @@ For ice dynamics, the constitutive model is simplified to a plane stress problem
 \end{equation}
 
 ~\newline
-Considering the influence of ice concentration, the mean vertical hydrostatic pressure can be written as (Shen et al., 1990 \cite{Shen1990})
+Considering the influence of ice concentration, the mean vertical hydrostatic pressure can be written as 
 
 \begin{equation} \label{eq:hyd_press_vert_ice}
 P_0 = \bigg(1-\dfrac{\rho_i}{\rho_w}\bigg) \dfrac{\rho_i gt_i}{2} \bigg(\dfrac{N}{N_{\max}}\bigg)^j
@@ -1333,7 +1332,7 @@ M_k &= \displaystyle\sum_{j}^{} m_j W (\vv*{r}{k}-\vv*{r}{j},l) \\
 in which, 
 \begin{itemize}
     \item $W_{kj}$ denotes the average value of the interpolation kernels of parcels $k$ and $j$; and
-    \item  $W_{kj} = \dfrac {\big[W(\vv*{r}{kj},l_k)+W(\vv*{r}{kj},l_j)\big]}{2}$ (Monaghan 1985 \cite{Monaghan1985}).
+    \item  $W_{kj} = \dfrac {\big[W(\vv*{r}{kj},l_k)+W(\vv*{r}{kj},l_j)\big]}{2}$ (\cite{Monaghan1985}).
 \end{itemize}
 
 In this form the ice mass is automatically conserved. The ice mass density can then be used to calculate the ice concentration. The ice area concentration is first calculated from the single layer ice thickness $t_{i_o}$, i.e.\ $N_k=M_k / (\rho_i t_{i_o})$. The ice concentration is limited by its maximum value $N_{\max}$. When this limit is reached, mechanical thickening occurs. Since $M_k=\rho_i N_k t_{i_o} = \rho_i N_{\max}(t_i)_k$, the ice thickness is modified to $(t_i)_k = M_k / (\rho_i N_{\max})$.
@@ -1348,7 +1347,7 @@ The momentum balance of particle $k$ gives its acceleration
 \end{aligned}
 \end{equation}
 
-The internal and external forces can be calculated using the SPH method as (Shen et al. 2000 \cite{Shen2000})
+The internal and external forces can be calculated using the SPH method as (\cite{shen2000sph})
 
 ~\newline
 Internal ice resistance $ ( \vv{R} )_k = \vv{i}(R_x)_k + \vv{j}(R_y)_k$:
@@ -1473,11 +1472,11 @@ in which,
 \end{itemize}
 
 ~\newline
-Due to the small numerical diffusion, the SPH method often needs an artificial viscosity (Benz 1990 \cite{Benz1990}, Monaghan 1989 \cite{Monaghan1989}, Morris and Monaghan 1997 \cite{Morris1997}) especially for non-viscous material. The artificial viscosity mimics a bulk viscosity, which is used in the SPH method to damp the shock wave caused by the pressure term. The stability analysis of the SPH algorithm by Swegle et al. (1995) \cite{Swegle1995} showed that the instability would normally only occur in tension. The experience from the present study indicates that the artificial viscosity is not necessary for river ice dynamics because the ice viscosity and the water drag provide the necessary damping and due to the negligible tensile stress in ice (Shen and Chen 1992 \cite{Shen1992}).
+Due to the small numerical diffusion, the SPH method often needs an artificial viscosity (\cite{Benz1990}, \cite{Monaghan1989}, \cite{Morris1997}) especially for non-viscous material. The artificial viscosity mimics a bulk viscosity, which is used in the SPH method to damp the shock wave caused by the pressure term. The stability analysis of the SPH algorithm by \cite{Swegle1995} showed that the instability would normally only occur in tension. The experience from the present study indicates that the artificial viscosity is not necessary for river ice dynamics because the ice viscosity and the water drag provide the necessary damping and due to the negligible tensile stress in ice (\cite{Chen1992}).
 
 ~\newline
 The DPM model needs an artificial viscosity to prevent post shock oscillation phenomena. An
-extra term can be added to the internal resistance term in the momentum equation as suggested by Monaghan (1985) \cite{Monaghan1985}:
+extra term can be added to the internal resistance term in the momentum equation as suggested by \cite{Monaghan1985}:
 
 \begin{equation} \label{eq:art_visc2}
 \begin{split}
@@ -1541,7 +1540,7 @@ For the leapfrog scheme used in this discrete parcel method, the stability condi
 in which, 
 \begin{itemize}
     \item $a_k$ and $c_k$ are the acceleration and speed of sound determined by the ice properties;
-    \item $c_k = \sqrt{\dfrac{(j+2)P^*}{\rho_i}}$ (Chen 1993 \cite{Chen1993}).
+    \item $c_k = \sqrt{\dfrac{(j+2)P^*}{\rho_i}}$ (\cite{Chen1993}).
 \end{itemize}
 
 ~\newline
@@ -1582,7 +1581,7 @@ in which,
 
 ~\newline
 \paragraph{Boundary resistance}
-Along solid boundaries, such as riverbanks or dikes, the boundary resistance to the ice motion needs to be considered. The boundary friction exists only when the ice is moving toward the boundary. The boundary friction is calculated based on a dynamic Coulomb yield criterion (Hanes and Inman 1985 \cite{Hanes1985}):
+Along solid boundaries, such as riverbanks or dikes, the boundary resistance to the ice motion needs to be considered. The boundary friction exists only when the ice is moving toward the boundary. The boundary friction is calculated based on a dynamic Coulomb yield criterion (\cite{Hanes1985}):
 
 \begin{equation} \label{eq:bnd_fric}
 F_f  = F_c + F_N \tan \phi_B
@@ -1599,16 +1598,16 @@ in which,
 The contact length of the boundary ice parcel, $l_B$, can be approximated by the square root of the parcel area, $l_B = \sqrt{A_P} = \sqrt{m/(\rho_iNt_i)}$. Similar to the bed resistance, the bank friction $F_f$ always opposes the tangential motion, or the tendency of motion, of the ice along the boundary.
 
 ~\newline
-To determine $R_N$, the interaction between the ice parcel and the solid boundary has to be formulated. Several methods, including immobile boundary particle, repulsive forces, and method of images, have been used in SPH for implementing solid boundary conditions Monaghan (1982) \cite{Monaghan1982}.
+To determine $R_N$, the interaction between the ice parcel and the solid boundary has to be formulated. Several methods, including immobile boundary particle, repulsive forces, and method of images, have been used in SPH for implementing solid boundary conditions \cite{Monaghan1982}.
 
 ~\newline
 The immobile boundary particle method involves placing stationary particles of fixed size along the solid boundary. These particles are included in the SPH summations, and their velocities are set to zero after each time step. Since the size and momentum of moving particles change with time, they may be pushed across the boundary due to the unbalanced ice force. This method is only valid for inactive boundaries where there are no new forces being applied to the boundary.
 
 ~\newline
-The repulsive force model (Morris and Monaghan 1997 \cite{Morris1997}) has the same problem of particle cross over as the immobile particle method, since the force coefficients are assumed to be constant.
+The repulsive force model (\cite{Morris1997}) has the same problem of particle cross over as the immobile particle method, since the force coefficients are assumed to be constant.
 
 ~\newline
-The method of images has been used by Libersky and Petschek (1991) \cite{Libersky1991} and Shen and Chen (1992) \cite{Shen1992}. In this study, the partial-slip solid boundary condition will be implemented using the method of images. In this method, an imaginary parcel is placed on the opposite side of the boundary for every real particle that is located within a normal distance $2l$ of the boundary. Each imaginary particle has the same mass, concentration, pressure, and tangential velocity as the corresponding real parcel. The normal velocity is opposite to that of the real parcel, i.e.\ $v_n^*=-v_n$ and  $v_t^*=v_t$; where $v_t$ = tangential velocity, $v_n$= normal velocity, and the superscript $^*$ denotes quantities associated with an imaginary parcel. The normal internal stresses of imaginary parcels are the same as those of the real ones, i.e. $\sigma_{xx_j}^* = \sigma_{xx_j}$, $\sigma_{yy_j}^* = \sigma_{yy_j}$, but the shear stress is in the opposite direction, i.e. $\sigma_{xy_j}^* = -\sigma_{xy_j}$.
+The method of images has been used by \cite{Libersky1991} and \cite{Chen1992}. In this study, the partial-slip solid boundary condition will be implemented using the method of images. In this method, an imaginary parcel is placed on the opposite side of the boundary for every real particle that is located within a normal distance $2l$ of the boundary. Each imaginary particle has the same mass, concentration, pressure, and tangential velocity as the corresponding real parcel. The normal velocity is opposite to that of the real parcel, i.e.\ $v_n^*=-v_n$ and  $v_t^*=v_t$; where $v_t$ = tangential velocity, $v_n$= normal velocity, and the superscript $^*$ denotes quantities associated with an imaginary parcel. The normal internal stresses of imaginary parcels are the same as those of the real ones, i.e. $\sigma_{xx_j}^* = \sigma_{xx_j}$, $\sigma_{yy_j}^* = \sigma_{yy_j}$, but the shear stress is in the opposite direction, i.e. $\sigma_{xy_j}^* = -\sigma_{xy_j}$.
 
 ~\newline
 \paragraph{Boundary conditions}
@@ -1621,7 +1620,7 @@ The upstream ice boundary conditions consist of ice concentration, thickness, an
 Since the density of the parcel distribution changes in space and time, it is necessary to vary the smoothing length of parcels in order to achieve maximum efficiency and accuracy.
 
 ~\newline
-Each parcel should have its own smoothing length. Gingold and Monaghan (1982) \cite{Gingold1982} suggested that for two-dimensional problems, the smoothing length $l$ should be inversely proportional to the square root of the parcel number density. In the ice dynamics simulation, the smoothing length can be estimated as $l^{n+1}=l_0(M_0/M^n)^\frac{1}{2}$, in which $l_0$ is the initial smoothing length, and $M_0$ is the initial mass density. In the model $l_0$ is selected to be the linear dimension of the initial parcel area $\sqrt{A_{P,0}}$. Benz (1990) \cite{Benz1990} developed an evolution equation for the smoothing length as $\dfrac{dl}{dt} = \dfrac{1}{2}l\nabla \cdot \vv{V}$. Hence, the smoothing length is formulated as
+Each parcel should have its own smoothing length. \cite{Gingold1982} suggested that for two-dimensional problems, the smoothing length $l$ should be inversely proportional to the square root of the parcel number density. In the ice dynamics simulation, the smoothing length can be estimated as $l^{n+1}=l_0(M_0/M^n)^\frac{1}{2}$, in which $l_0$ is the initial smoothing length, and $M_0$ is the initial mass density. In the model $l_0$ is selected to be the linear dimension of the initial parcel area $\sqrt{A_{P,0}}$. \cite{Benz1990} developed an evolution equation for the smoothing length as $\dfrac{dl}{dt} = \dfrac{1}{2}l\nabla \cdot \vv{V}$. Hence, the smoothing length is formulated as
 
 \begin{equation} \label{eq:smooth_len1}
 \begin{aligned}
@@ -1631,7 +1630,7 @@ l_*^{n+1}  &= l_0 \bigg( \dfrac{M_0}{M^n} \bigg) ^\frac{1}{2}
 \end{equation}
 
 ~\newline
-Theoretically, the larger the search range the higher the accuracy. However, the simulation time will be increased dramatically with increasing search area, especially in high ice concentration areas where many parcels accumulate in a small area. On the other hand, a small search area may cause stability problems (Swegle et al. 1995 \cite{Swegle1995}).
+Theoretically, the larger the search range the higher the accuracy. However, the simulation time will be increased dramatically with increasing search area, especially in high ice concentration areas where many parcels accumulate in a small area. On the other hand, a small search area may cause stability problems (\cite{Swegle1995}).
 
 ~\newline
 A suitable search range should be selected considering accuracy, stability, and simulation time. The search area can be estimated by considering an ice field with uniformly distributed parcels all of the same mass $m$, parcel size $A_P$, and mass density $M$. Based on its definition, the particle mass is
@@ -1667,9 +1666,9 @@ The algorithm for neighbouring parcel search plays an important role in the SPH 
 The linked-list method, which uses grid cells as a bookkeeping device, is the most commonly used method in particle simulation. Although it is an efficient search method, an auxiliary grid system is required. Since the method is grid based, asymmetrical searches and inaccuracies in interpolation may result when the reference parcel is not located near the centre of a grid.
 Another disadvantage of the method is that the search is performed grid by grid, which results in unnecessary searches, especially when the parcel distribution is highly non-uniform in the search area.
 
-Rhoades (1992) \cite{Rhoades1992} proposed an improved algorithm for SPH that is similar to the linked-list method. Although the method remains grid based, the search is performed parcel by parcel, instead of grid by grid to save computing time. The result is a slightly faster method than the conventional linked-list method. Another advantage of the method is that the number of parcels in each cell at the current time step is known. This can provide an estimate of the mass density and smoothing length. However, since the grid size cannot be changed during the simulation, the asymmetrical search problem remains. In addition, a three-dimensional array is required for two-dimensional simulations.
+\cite{Rhoades1992} proposed an improved algorithm for SPH that is similar to the linked-list method. Although the method remains grid based, the search is performed parcel by parcel, instead of grid by grid to save computing time. The result is a slightly faster method than the conventional linked-list method. Another advantage of the method is that the number of parcels in each cell at the current time step is known. This can provide an estimate of the mass density and smoothing length. However, since the grid size cannot be changed during the simulation, the asymmetrical search problem remains. In addition, a three-dimensional array is required for two-dimensional simulations.
 
-Hernquist and Katz (1989) \cite{Hernquist1989} suggested the use of the hierarchical tree algorithm, which does not require a grid. Although the search area is flexible, the method is time-intensive. The present study utilizes a sort-list algorithm to search for neighbouring parcels. There are a number of sorted-list methods available, as reviewed by Helman et al. (1991) \cite{Helman1991}. Considering that ice problems usually have a long narrow icy domain (along the banks or the coast), the HeapSort method is used in the present model, with the $x$-coordinate of the parcels as the heap key to permit a variable search area.
+\cite{Hernquist1989} suggested the use of the hierarchical tree algorithm, which does not require a grid. Although the search area is flexible, the method is time-intensive. The present study utilizes a sort-list algorithm to search for neighbouring parcels. There are a number of sorted-list methods available, as reviewed by cite{Helman1991}. Considering that ice problems usually have a long narrow icy domain (along the banks or the coast), the HeapSort method is used in the present model, with the $x$-coordinate of the parcels as the heap key to permit a variable search area.
 
 ~\newline
 \paragraph{Limiting conditions for ice accumulation behind a boom}
@@ -1679,11 +1678,11 @@ surface ice at the leading edge of the cover.
 
 In addition, an increase in the current velocity beneath the ice accumulation, due either to the thickening of the cover or an increase in water discharge, can cause the erosion of ice from the underside of the cover and limit the progression of the cover. Ice booms are designed to submerge when the boom load exceeds a critical value. Therefore, the ice accumulation can also be limited by the spillover of ice rubble when the boom submerges.
 
-In the numerical model, these conditions are applied to ice parcels that are within a normal distance of two times the initial parcel length upstream of the boom (Lu et al. 1999) \cite{Lu1999}.
+In the numerical model, these conditions are applied to ice parcels that are within a normal distance of two times the initial parcel length upstream of the boom \cite{Lu1999}.
 
 \subparagraph{Ice entrainment at the boom and the leading edge of the ice cover}
 
-When the water velocity is high, surface ice arriving at the boom will submerge and pass under the boom. A number of field and laboratory studies have been conducted to determine the velocity and Froude number limits for ice retention behind an ice boom. Ashton (1974) \cite{Ashton1974} analyzed the surface stability of floating ice blocks and obtained the following critical Froude number submergence condition:
+When the water velocity is high, surface ice arriving at the boom will submerge and pass under the boom. A number of field and laboratory studies have been conducted to determine the velocity and Froude number limits for ice retention behind an ice boom. \cite{Ashton1974} analyzed the surface stability of floating ice blocks and obtained the following critical Froude number submergence condition:
 
 \begin{equation} \label{eq:froude_crit}
 \ F_c = \dfrac{V_w}{\sqrt{gt_i\Big(1-\dfrac{\rho_i}{\rho}\Big)}} = \dfrac{2\Big(1-\dfrac{t_i}{H}\Big)}{\Big[5-3\Big(1-\dfrac{t_i}{H}\Big)^2\Big]^{\frac{1}{2}}}
@@ -1695,18 +1694,18 @@ in which,
     \item $t_i$ = ice block thickness; and
     \item $H$ = flow depth upstream of the ice accumulation.
 \end{itemize}
-This formula compares well with experimental data. Larsen (1975) \cite{Larsen1975} studied the stability of thin blocks and showed that $F_c$ is much larger than 0.14 when $\dfrac{t}{H}<0.1$.
+This formula compares well with experimental data. \cite{Larsen1975} studied the stability of thin blocks and showed that $F_c$ is much larger than 0.14 when $\dfrac{t}{H}<0.1$.
 
-Shen and Van DeValk (1984) \cite{Shen&VanDevalk1984} found Froude number of 0.09 for the surface ice underturning at the edge of the ice cover based on the observation on the St. Lawrence River.
+\cite{shen1984field} found Froude number of 0.09 for the surface ice underturning at the edge of the ice cover based on the observation on the St. Lawrence River.
 
 \subparagraph{Boom submergence condition}
 
-In the present model, it is assumed that each span of the ice boom is designed to submerge and to allow ice to overtop it when a critical value of cable tension is exceeded (Shen et al. 1997) \cite{Shen1997}. When the load is reduced and the weight of the ice above the boom is smaller than the net buoyancy of the boom, the boom will rise to the surface again prevent ice from passing. The value of critical cable tension, which varies with the geometry and size of booms, has to be specified for the model simulation.
+In the present model, it is assumed that each span of the ice boom is designed to submerge and to allow ice to overtop it when a critical value of cable tension is exceeded \cite{Shen1997}. When the load is reduced and the weight of the ice above the boom is smaller than the net buoyancy of the boom, the boom will rise to the surface again prevent ice from passing. The value of critical cable tension, which varies with the geometry and size of booms, has to be specified for the model simulation.
 
     
 \subparagraph{Ice load on the boom}
 
-When the ice movement is stopped by the boom, mechanical thickening will occur and the internal stresses will build up quickly in the ice rubble. The load on the boom and the cable tension in each span can be calculated from the ice rubble stresses (Shen et al. 1997) \cite{Shen1997}.
+When the ice movement is stopped by the boom, mechanical thickening will occur and the internal stresses will build up quickly in the ice rubble. The load on the boom and the cable tension in each span can be calculated from the ice rubble stresses \cite{Shen1997}.
 
 \begin{figure}[H]
     \begin{center}
@@ -1770,7 +1769,7 @@ P_t &=  N t_i \sigma_t
 
 When an ice jam forms, its thickness may be limited by the stability of ice particles on its underside. As the jam thickens near its downstream end, the water flow area decreases, increasing water velocity and drag on the underside of the ice accumulation. The water velocity may become large enough to erode ice pieces from the underside of the jam and transport them downstream. Thinning the downstream end of the jam by erosion lowers the water level at the jam’s upstream end, increasing the velocity and the tendency for ice entrainment. This process of under ice erosion near the ice jam toe and entrainment at the upstream end of the jam may be sufficient to halt upstream progression.\newline
 
-The ice floe stability on the underside of an ice cover or ice jam has been previously investigated by Ashton (1974) \cite{Ashton1974}, Uzuner (1977) \cite{Uzuner1977}, Tatinclaux and Gogus (1981) \cite{Tatinclaux1981}, and Daly and Axelson (1990) \cite{Daly1990}. Tatinclaux and Gogus (1981) \cite{Tatinclaux1981} recommended an empirical stability criterion in terms of the critical Froude number for entrainment,  $F_{e,c}$ , for an ice floe aspect ratio $t_i/l$:
+The ice floe stability on the underside of an ice cover or ice jam has been previously investigated by \cite{Ashton1974}, \cite{Uzuner1977}, \cite{Tatinclaux1981}, and \cite{Daly1990}. \cite{Tatinclaux1981} recommended an empirical stability criterion in terms of the critical Froude number for entrainment,  $F_{e,c}$ , for an ice floe aspect ratio $t_i/l$:
 
 \begin{equation} \label{eq:ice_stability}
 \begin{aligned}
@@ -1787,9 +1786,9 @@ in which,
 \end{itemize}
 
 ~\newline
-The experimental results of Kawai et al. (1997) \cite{Kawai1997} showed that the critical Froude number depends on more than the floe aspect ratio, $t_i/l$. For different floe sizes, the experimental results showed that the $F_{e,c}=f(t_i/l)$ relationships are different. This shows the complexity of the problem, and the difficulty in describing the mechanism by a simple formula.
+The experimental results of \cite{Kawai1997} showed that the critical Froude number depends on more than the floe aspect ratio, $t_i/l$. For different floe sizes, the experimental results showed that the $F_{e,c}=f(t_i/l)$ relationships are different. This shows the complexity of the problem, and the difficulty in describing the mechanism by a simple formula.
 
-In a 1:25 physical model test with natural ice scaled to the observed ice size distribution of Missouri River ice, Tuthill and Gooch (1998) \cite{Tuthill1998} measured an erosion velocity to be about 1.5 m/s (5 ft/s).
+In a 1:25 physical model test with natural ice scaled to the observed ice size distribution of Missouri River ice, \cite{Tuthill1998} measured an erosion velocity to be about 1.5 m/s (5 ft/s).
 
 
 ~\newline
@@ -1998,8 +1997,8 @@ If the current finite element is covered by border ice the frazil ice reaching t
 ~\newline
 \section{Thermal growth and decay of ice floes and ice cover}
 
-The thickness of an ice floe or an ice cover changes due to thermal growth and decay as a result of heat exchange with the atmosphere and the river water. The rate of ice thickness growth or decay is governed by heat exchanges at the top and bottom surfaces, and heat conduction in the ice cover (Shen and Chiang 1984) \cite{Shen&Chiang1984}. The effect of water accumulation over melting ice on the
-dissipation rate is insignificant (Wake and Rumer 1979) \cite{Wake1979}. Ice cover thickness can affect the flow cross-sectional area, and hence velocity of flow. Ice cover thickness is also an important parameter in determining the stability of an ice cover and its breakup. The formulation for both ice floe and ice cover thickness growth and decay are essentially the same. Ice floes can be viewed as a moving ice cover from the point of view of thermal growth and decay.
+The thickness of an ice floe or an ice cover changes due to thermal growth and decay as a result of heat exchange with the atmosphere and the river water. The rate of ice thickness growth or decay is governed by heat exchanges at the top and bottom surfaces, and heat conduction in the ice cover \cite{Shen&Chiang1984}. The effect of water accumulation over melting ice on the
+dissipation rate is insignificant \cite{Wake1979}. Ice cover thickness can affect the flow cross-sectional area, and hence velocity of flow. Ice cover thickness is also an important parameter in determining the stability of an ice cover and its breakup. The formulation for both ice floe and ice cover thickness growth and decay are essentially the same. Ice floes can be viewed as a moving ice cover from the point of view of thermal growth and decay.
 %The keyword ITHERMOICESWITCH determines if the freeze up simulation is included. Thermal growth and decay of Ice floes and ice cover is in the part of freeze up simulation.
 
 ~\newline
@@ -2031,7 +2030,7 @@ For a solid cover of thickness $h$, boundary conditions at the top and bottom su
 Time dependent ice thickness growth and decay can be determined by assuming one-dimensional quasi-steady state calculations at each time step.
 
 ~\newline
-At steady state, \eqref{eq:temp_distibrution} gives a linear temperature distribution if the internal heating $\phi_v(z,t)$ is neglected. This quasi-steady state assumption has been shown to be acceptable for river ice covers because of the relatively small thickness (Greene 1981)\cite{Greene1981}. For an ice cover with a snow cover above, the rate of change of ice cover thickness can be calculated by
+At steady state, \eqref{eq:temp_distibrution} gives a linear temperature distribution if the internal heating $\phi_v(z,t)$ is neglected. This quasi-steady state assumption has been shown to be acceptable for river ice covers because of the relatively small thickness \cite{Greene1981}. For an ice cover with a snow cover above, the rate of change of ice cover thickness can be calculated by
 
 \begin{equation} \label{eq:ice_snow}
 \rho_i L_i \dfrac{dh}{dt} = \bigg[ (T_m-T_a) \bigg/ \Big(\dfrac{h}{k_i} + \dfrac{h_s}{k_s} + \dfrac{1}{h_{sa}}\Big) \bigg] - h_{wi}\big(T_w-T_m\big)
@@ -2054,7 +2053,7 @@ The progression of ice cover will stop when the leading edge of ice cover reache
 ~\newline
 \subsection{Undercover Ice Transport}
 
-The undercover transport of frazil granules is similar to bed sediment transport (Shen and Wang 1995) \cite{Shen1995}. Two dimensional unsteady non-equilibrium undercover frazil transport equation can be written as
+The undercover transport of frazil granules is similar to bed sediment transport \cite{shen1995numerical}. Two dimensional unsteady non-equilibrium undercover frazil transport equation can be written as
 
 \begin{equation} \label{eq:und_frazil_transport}
 \dfrac{\partial (q_i/u_{uc})}{\partial t} + \dfrac{\partial q_{ix}}{\partial x} + \dfrac{\partial q_{iy}}{\partial y} + \dfrac{1}{L_i} (q_i - q_{ic}) = 0
@@ -2103,14 +2102,14 @@ in which,
 ~\newline
 \subsubsection{Adaptation length $L_i$}
 
-Adaptation length represents the lag between ice movement and flow. The adaptation length for undercover ice transport, $L_i$, is considered to be similar to that in the non-equilibrium transport model of bed sediment. In the sediment transport, it is a characteristic distance for sediment to adjust from non-equilibrium to equilibrium transport (Wu 2008) \cite{Wu2008}. This will vary with the prevailing condition of the sediment transport relative to the equilibrium condition.
+Adaptation length represents the lag between ice movement and flow. The adaptation length for undercover ice transport, $L_i$, is considered to be similar to that in the non-equilibrium transport model of bed sediment. In the sediment transport, it is a characteristic distance for sediment to adjust from non-equilibrium to equilibrium transport \cite{Wu2008}. This will vary with the prevailing condition of the sediment transport relative to the equilibrium condition.
 
-Many different methods have been suggested for the adaptation length $L_b$ for bed load transport. Wu (2008) \cite{Wu2008} varied $L_b$ as a function of time or flow depth and showed little effect on the results in a channel degradation case. $L_b = 7.3h$ gives the better results than that as a function of time, where $h$ = flow depth. The sensitivity to $L_b$ with different values in channel aggradation is insignificant. The major impact of $L_b$ on bed profile is the frontal slope. Longer $L_b$ leads to milder front slope. It is suggested that $L_b \geq 7.3 d_i$ is reasonable for undercover ice transport, where $d_i$ is the ice influencing depth.
+Many different methods have been suggested for the adaptation length $L_b$ for bed load transport.  \cite{Wu2008} varied $L_b$ as a function of time or flow depth and showed little effect on the results in a channel degradation case. $L_b = 7.3h$ gives the better results than that as a function of time, where $h$ = flow depth. The sensitivity to $L_b$ with different values in channel aggradation is insignificant. The major impact of $L_b$ on bed profile is the frontal slope. Longer $L_b$ leads to milder front slope. It is suggested that $L_b \geq 7.3 d_i$ is reasonable for undercover ice transport, where $d_i$ is the ice influencing depth.
 
 ~\newline
 \subsubsection{Ice transport capacity}
 
-The ice transport capacity can be estimated by (Shen and Wang 1995) \cite{Shen1995}
+The ice transport capacity can be estimated by \cite{shen1995numerical}
 
 \begin{equation} \label{eq:ice_trans_cap1}
 \Phi = 5.487(\Theta -\Theta_c)^{1.5}
@@ -2169,7 +2168,7 @@ q_{ic} = \quad \begin{cases}
 If the ice supply is larger than ice transport capacity, deposition will occur. Otherwise, erosion may occur if the flow strength is larger than the critical flow strength. When erosion occurs, the ice discharge $q_i$ may be less than ice transport capacity $q_{ic}$ if there is not enough frazil accumulation can be eroded during a time step. In this case, the ice transport capacity $q_{ic}$ will be replaced by $q_i$.
 
 ~\newline
-For this study, the van Rijn (1984) \cite{Rijn1984} equations was used to determine the velocity of the frazil transport.
+For this study, the \cite{vanRijn84a} equations was used to determine the velocity of the frazil transport.
 
 \begin{equation} \label{eq:vel_frazil_trans1}
 u_{uc} = 1.64 \bigg[  T \Big( 1 - \dfrac{\rho_i}{\rho_w}  \Big) gd_n  \bigg]^{0.5}
@@ -2178,7 +2177,7 @@ u_{uc} = 1.64 \bigg[  T \Big( 1 - \dfrac{\rho_i}{\rho_w}  \Big) gd_n  \bigg]^{0.
 in which, 
 \begin{itemize}
     \item $T=\dfrac{ (u_{*_i})^2 - (u_{*,_{cr}})^2 }{(u_{*,_{cr}})^2}$ is the dimensionless transport stage parameter;
-    \item  $u_{*,_{cr}}$, is the critical shear velocity calculated as prescribed by van Rijn (1984) \cite{Rijn1984}:
+    \item  $u_{*,_{cr}}$, is the critical shear velocity calculated as prescribed by \cite{vanRijn84a}:
 \end{itemize}
 
 \begin{equation} \label{eq:vel_frazil_trans2}
