@@ -17,9 +17,9 @@ Details about:
 \section{Description of the problem}
 %----------------------------------------------------
 This example performs the automated maintenance of a fairway to predict the expected dredging demand.\\
-At regular time intervals (\,\texttt{TimeRepeat}\,) (fig.\,\ref{E3timeschema}) Nestor tests within the 
-fairway polygon for each node if the depth criterion (\,\texttt{CritDepth}\,) is violated. 
-In case of violation the node will be dredged step-by-step with a specified rate (\,\texttt{DigRate}\,) 
+At regular time intervals (\,\texttt{TimeRepeat}\,) (fig.\,\ref{E3timeschema}) Nestor tests within the
+fairway polygon for each node if the depth criterion (\,\texttt{CritDepth}\,) is violated.
+In case of violation the node will be dredged step-by-step with a specified rate (\,\texttt{DigRate}\,)
 to a specified depth (\,\texttt{DigDepth}\,) and the dredged volume will be recorded in the listing file.\\
 \\
 \\
@@ -36,11 +36,11 @@ to a specified depth (\,\texttt{DigDepth}\,) and the dredged volume will be reco
 The node depth is defined as elevation of the reference level minus elevation of the node (fig.\,\ref{E3schema}).
 \begin{figure} [H]
 \centering
-\includegraphicsmaybe[scale=0.12]{img/critDig_schematicDiagram.png}
+\includegraphics[scale=0.12]{img/critDig_schematicDiagram.png}
 \caption{Schematic diagram of dredging by criterion}\label{E3schema}
 \end{figure}
 
-Excerpt from the action file where the Action is defined: 
+Excerpt from the action file where the Action is defined:
 \\ \hspace*{3mm} \texttt{\small{/================================================================}}
 \\ \hspace*{3mm} \texttt{\small{ACTION}}
 \\ \hspace*{3mm} \texttt{\small{~~ActionType~~~~~~=~~Dig\_by\_criterion}}
@@ -54,7 +54,7 @@ Excerpt from the action file where the Action is defined:
 \\ \hspace*{3mm} \texttt{\small{~~CritDepth~~~~~~~=~~10.00~~~~~~~~~~~~~~~~/~[~m~]}}
 \\ \hspace*{3mm} \texttt{\small{~~MinVolume~~~~~~~=~~~0.0~~~~~~~~~~~~~~~~~/~[~m\textasciicircum3~]}}
 \\ \hspace*{3mm} \texttt{\small{~~MinVolumeRadius~=~~~3.5~~~~~~~~~~~~~~~~~/~[~m~]}}
-\\ \hspace*{3mm}              
+\\ \hspace*{3mm}
 \\ \hspace*{3mm} \texttt{\small{~~FieldDump~~~~~~~=~~200\_DumpArea}}
 \\ \hspace*{3mm} \texttt{\small{~~DumpRate~~~~~~~~=~~~0.001~~~~~~~~~~~~~~~/~[~m/s~]}}
 \\ \hspace*{3mm} \texttt{\small{~~DumpPlanar~~~~~~=~~FALSE}}
@@ -62,15 +62,15 @@ Excerpt from the action file where the Action is defined:
 \\ \hspace*{3mm} \texttt{\small{/================================================================}}\\
 \\
 The reference level is defined by 17 sections (see black lines in fig.\,\ref{E3grid}) which are defined in file \texttt{\_DigRefLev.dat}.
-Because \texttt{~FieldDump~} is used, the dredged material is transferred (dumped) to the dumping area. 
+Because \texttt{~FieldDump~} is used, the dredged material is transferred (dumped) to the dumping area.
 The fairway and the dumping area (fig.\,\ref{E3grid}) are defined by polygons which are defined in file \texttt{\_DigPolys.dat}.\\
 About \texttt{~MinVolume~} and \texttt{~MinVolumeRadius }:~~~
-In reality, it may still be acceptable for the fairway to have small shallows. 
-Normally dredging will not be induced until the shallow becomes as serious problem 
+In reality, it may still be acceptable for the fairway to have small shallows.
+Normally dredging will not be induced until the shallow becomes as serious problem
 or has grown to such a volume where it is worthwhile to call the dredge.
 To mirror this approach there are two keywords used to determine if Judge Dredd needs to pay a visit.
 In case a node (e.g. node-A) violates the depht criterion, Nestor adds up the derdge volume of the nodes in the neighborhood.
-If the sum exceeds the value of \texttt{~MinVolume~} node-A will be dredged. 
+If the sum exceeds the value of \texttt{~MinVolume~} node-A will be dredged.
 The size of the neighborhood is sepcified by the keyword \texttt{~MinVolumeRadius~}.
 \\
 
@@ -83,7 +83,7 @@ The size of the neighborhood is sepcified by the keyword \texttt{~MinVolumeRadiu
 %----------------------------------------------------
 The simulation is set up with 1 grain class.
 The rigid bed is 3.0\,m below the initial (flat) bottom.
-The Meyer-Peter Mueller (MPM) transport formula is used with default settings. 
+The Meyer-Peter Mueller (MPM) transport formula is used with default settings.
 Thus all bottom changes are a result of sediment transport processes and fairway maintenance (dredging and dumping).
 
 %****************************************************
@@ -127,7 +127,7 @@ The simulation period is 1200000.0\,s (13.88 days) with a time step of 4\,s.
 %     giving understanding keys and making assumptions when necessary.
 \section{Results} \label{sec:E3Result}
 %----------------------------------------------------
-To find some information about when the action was active and what was going on, 
+To find some information about when the action was active and what was going on,
 search in the telemac listing file for lines with \texttt{"\textbf{?>}"} at the beginning.\\
 \\
 Excerpt from the telemac listing with information about the action status:\\
@@ -142,7 +142,7 @@ Excerpt from the telemac listing with information about the action status:\\
 \\~\hspace*{3mm}~\texttt{\small{~:~}}\\
 \\
 \newpage
-When a node reaches the target depth a line with information about:\\ 
+When a node reaches the target depth a line with information about:\\
 \hspace*{3mm} - the volume of dredged material\\
 \hspace*{3mm} - location of the node\\
 \hspace*{3mm} - time when the dredging did start and ended \\
@@ -151,7 +151,7 @@ Within the lines the values are sorted as shown below:
 \\ \hspace*{3mm} \textit{\texttt{\scriptsize{label~start-~~~end-time~~volume~~~~~node~~~len~~~~x-koord~~~~~y-koord~~~polygon}}}
 \\ \hspace*{3mm} \textit{\texttt{\scriptsize{~~~~~~~[~s~]~~~~[~s~]~~~~~[~m$^3$~]~~~~~No~~~~[~km~]~~[~m~]~~~~~~~[~m~]~~~~~~name~~}}}\\
 \\
-Excerpt of listing file with lines about dredge information : 
+Excerpt of listing file with lines about dredge information :
 \\ \hspace*{3mm} \texttt{\scriptsize{~:}}
 \\ \hspace*{3mm} \texttt{\scriptsize{XdigX~82800.00~82820.00~~10.736541~~~853~~~1.871~~1058.3149~~-708.83318~100\_Fairway}}
 \\ \hspace*{3mm} \texttt{\scriptsize{XdigX~82800.00~82824.00~~14.895004~~1502~~~1.175~~1167.8081~~-153.11916~100\_Fairway}}
@@ -161,17 +161,17 @@ Excerpt of listing file with lines about dredge information :
 \\ \hspace*{3mm} \texttt{\scriptsize{XdigX~82800.00~82832.00~~8.9681734~~1226~~~0.856~~854.60868~~-110.61582~100\_Fairway}}
 \\ \hspace*{3mm} \texttt{\scriptsize{~:}}\\
 \\
-Figure \ref{result12} shows the bottom evolution after 0\,h and 1\,h. The evolution after 0\,d is from a previous computation file. 
-The evolution after 1\,d is driven by the first maintenance of the fairway and sediment transport. 
-The digging and dumping were executed between 0\,d and 1\,d. 
-The fairway was dredged to the \texttt{DigDepth} and the dredged material was dumped to the dumping area 
+Figure \ref{result12} shows the bottom evolution after 0\,h and 1\,h. The evolution after 0\,d is from a previous computation file.
+The evolution after 1\,d is driven by the first maintenance of the fairway and sediment transport.
+The digging and dumping were executed between 0\,d and 1\,d.
+The fairway was dredged to the \texttt{DigDepth} and the dredged material was dumped to the dumping area
 defined by the polygon \texttt{200\_DumpArea}.\\
 Figure \ref{result34} and \ref{result56} shows the bottom evolution due to sediment transport processes after 3\,d, 7\,d and 10\,d.
-No digging and dumping actions were defined in this time period. Between 10\,d and 11\,d the second maintenance was executed. 
-Again the fairway was dredged to the \texttt{DigDepth} and the dredged material was dumped to the dumping area, which 
+No digging and dumping actions were defined in this time period. Between 10\,d and 11\,d the second maintenance was executed.
+Again the fairway was dredged to the \texttt{DigDepth} and the dredged material was dumped to the dumping area, which
 leaded again to a higher bottom evolution.
 
-Figure \ref{result78} shows the bottom evolution  12\,d and 13.5\,d due to sediment transport processes after the 
+Figure \ref{result78} shows the bottom evolution  12\,d and 13.5\,d due to sediment transport processes after the
 second maintenance of the fairway.
 
 % Here is an example of how to include the graph generated by validateTELEMAC.py

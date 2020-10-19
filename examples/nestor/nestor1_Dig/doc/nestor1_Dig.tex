@@ -20,7 +20,7 @@
 %x\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 %x\\
 %x\\
-\fcolorbox{green}{yellow}{ 
+\fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{Nestor settings in the \textsc{Sisyphe/Gaia/Telemac2d Steering File}:\\
   \\ \hspace*{3mm} \texttt{\small{NESTOR~~~~~~~~~~~~~~~~~~~~~~~~=~YES}}
   \\ \hspace*{3mm} \texttt{\small{NESTOR~ACTION~FILE~~~~~~~~~~~~=~name of the action file}}
@@ -31,12 +31,12 @@
   \\ \hspace*{3mm} \texttt{\small{ORIGINAL~HOUR~OF~TIME~~~~~~~~~=~0;0;0}}
 }}
 %x\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
-%x\\ 
+%x\\
 %x\\
 %****************************************************
 \subsection{General structure of the \textsc{Nestor Action File}} \label{subsec:E1GenActF}
 %
-\fcolorbox{green}{yellow}{ 
+\fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{General structure of the \textsc{Nestor Action File} ( = steering file for Nestor):\\
   \\ \hspace*{3mm} \texttt{\small{RESTART~=~FALSE/TRUE}}
   \\ \hspace*{3mm} \texttt{\small{/ \textit{comment line}}}
@@ -50,7 +50,7 @@
   \\ \hspace*{3mm} \texttt{\small{~~~~~~...}}
   \\ \hspace*{3mm} \texttt{\small{ENDACTION}}
   \\ \hspace*{3mm} \texttt{\small{ENDFILE}}\\
-  \\Inside the block \texttt{\small{~ACTION - ENDACTION~}} all other keywords, 
+  \\Inside the block \texttt{\small{~ACTION - ENDACTION~}} all other keywords,
     excluding \texttt{GrainClass} (chpt.\,\ref{subsec:E1SuppMat}\,/\,page \pageref{txt:SupplyMaterial}), may appear in any order.
 }}
 
@@ -65,7 +65,7 @@
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 %x\\
 %x\\
-\fcolorbox{green}{yellow}{ 
+\fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{General structure of the \textsc{Nestor Polygon File}:\\
   \\ \hspace*{3mm} \texttt{\small{/\textit{this is a comment line}}}
   \\ \hspace*{3mm} \texttt{\small{\#\textit{this is a comment line as well}}}
@@ -79,19 +79,19 @@
   \\ \hspace*{3mm} \texttt{\small{~~~:~~~~~~~~~~:~~~~~~}}
   \\ \hspace*{3mm} \texttt{\small{ENDFILE}}\\
   \\
-  The keyword \texttt{~NAME:~} induces a new polygon.\\ 
+  The keyword \texttt{~NAME:~} induces a new polygon.\\
   The polygon name must start right after the colon.\\
 }}
 \textcolor{white}{force a empty line by white lettering} \\    %----- white line-----
 %x\\
-\fcolorbox{green}{yellow}{ 
+\fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{Convention regarding to polygons:
   \begin{itemize}
-     \item{The polygon name must start with an unique integer number between 100 and 999. 
+     \item{The polygon name must start with an unique integer number between 100 and 999.
            Any text after that is treated as a comment to help the user.\\
            Example:\texttt{~123anyString}}\\
            Internally only the number is used to identify the polygon.
-     \item{Multiple assignements are not allowed. That means a polygon may be assigned 
+     \item{Multiple assignements are not allowed. That means a polygon may be assigned
            only to one action. (The assignements are defined in the action file.)}
   \end{itemize}
 }}
@@ -103,7 +103,7 @@
 %
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 \label{txt:SupplyMaterial}
-\fcolorbox{green}{yellow}{ 
+\fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{Convention for definition of the supply material:
   \begin{itemize}
   \item{The sum of the fractions of the grain classes must be 1 .}
@@ -126,12 +126,12 @@
 %\textcolor{white}{force a empty line by white lettering} \\    %----- white line-----
 %\\
 %\\
-%\fcolorbox{green}{yellow}{ 
+%\fcolorbox{green}{yellow}{
 %  \parbox{1.0\linewidth}{Convention for dumping in case of \texttt{~Dig\_by\_time~} or \texttt{~Dig\_by\_criterion~}:
 %  \begin{itemize}
 %  \item{\texttt{FieldDump~} is optional. Only when a polygon name is assigned to the keyword
 %        will the dredged material be dumped, otherwise dumping won't happen.}
-%  \item{With \texttt{~Dig\_by\_time~} the keyword \texttt{~DumpRate~} is optional. 
+%  \item{With \texttt{~Dig\_by\_time~} the keyword \texttt{~DumpRate~} is optional.
 %        In case it is not used, dumping and dredging finalises at the same time (\texttt{~TimeEnd~}).}
 %  \end{itemize}
 %}}
@@ -144,7 +144,7 @@
 \subsection{Information about Nestor in the Telemac listing file} \label{subsec:E1ListiF}
 %
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
-\fcolorbox{green}{yellow}{ 
+\fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{In order to find specific Nestor information in the Telemac listing file about:
     \begin{itemize}
     \item{which action was when active and what was going on, search for \texttt{~"\textbf{?>}"~} (see chpt.\,\ref{sec:E1Result}\,/\,page\,\pageref{txt:E1List})}
@@ -181,7 +181,7 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 \begin{table}[ht]
 \centering
 \caption{ Keywords for Nestor action \texttt{~Dig\_by\_time~}}
-\begin{tabular}{| l | l | l | l | p{4.7cm} |} 
+\begin{tabular}{| l | l | l | l | p{4.7cm} |}
 \hline
 {\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{ActionType}     &     &\texttt{Dig\_by\_time} &                       &                     \\ \hline
@@ -191,12 +191,12 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 {\textcolor{white}{\LARGE |}} \texttt{DigVolume}      &     &real                   &[ $m^3$ ]              &                     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{FieldDump}      &opt. &polygon name           &                       &dumping happens only if set \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{DumpRate}       &opt. &real                   &[ $m/s$ ]                &if not set, dumping ends at TimeEnd \\ \hline
-{\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\ 
+{\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\
 {\textcolor{white}{\LARGE |}}                         &     &\texttt{TRUE}                    &             &                     \\ \hline
-{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &opt. &\texttt{GRID}          &                       &must be set if       \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &DumpPlanar = TRUE    \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &opt. &\texttt{GRID}          &                       &must be set if       \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &DumpPlanar = TRUE    \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\
 {\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
 \multicolumn{5}{|l|}{{\textcolor{white}{\LARGE |}}\small{opt.: optional}}                                                        \\ \hline
 \end{tabular}
@@ -207,7 +207,7 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 \begin{table}[ht]
 \centering
 \caption{Keywords for Nestor action \texttt{~Dump\_by\_time~}}
-\begin{tabular}{| l | l | l | l | p{4.5cm} |} 
+\begin{tabular}{| l | l | l | l | p{4.5cm} |}
 \hline
 {\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{ActionType}     &     &\texttt{Dump\_by\_time}&                       &                     \\ \hline
@@ -215,15 +215,15 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 {\textcolor{white}{\LARGE |}} \texttt{TimeEnd}        &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{FieldDump}      &     &polygon name           &                       &                     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{DumpVolume}     &     &real                   &[ $m^3$ ]              &                     \\ \hline
-{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &the sum of all grain \\ 
-{\textcolor{white}{\LARGE |}} \texttt{:}              &     &real                   &                       &classes must be 1.0  \\ 
+{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &the sum of all grain \\
+{\textcolor{white}{\LARGE |}} \texttt{:}              &     &real                   &                       &classes must be 1.0  \\
 {\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &see\,chpt.\,\ref{subsec:E1SuppMat}\\ \hline
-{\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\ 
+{\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\
 {\textcolor{white}{\LARGE |}}                         &     &\texttt{TRUE}                    &             &                     \\ \hline
-{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &opt. &\texttt{GRID}          &                       &must be set if       \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &DumpPlanar = TRUE    \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &opt. &\texttt{GRID}          &                       &must be set if       \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &DumpPlanar = TRUE    \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\
 {\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
 \multicolumn{5}{|l|}{{\textcolor{white}{\LARGE |}}\small{opt.: optional}}                                                        \\ \hline
 \end{tabular}
@@ -234,7 +234,7 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 \begin{table}[ht]
 \centering
 \caption{Keywords for Nestor action \texttt{~Dig\_by\_criterion~}}
-\begin{tabular}{| l | l | l | l | p{2.6cm} |} 
+\begin{tabular}{| l | l | l | l | p{2.6cm} |}
 \hline
 {\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{ActionType}     &     &\texttt{Dig\_by\_criterion}&                   &                     \\ \hline
@@ -247,14 +247,14 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 {\textcolor{white}{\LARGE |}} \texttt{DigDepth}       &     &real                   &[ $m$ ]                &                     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{MinVolume}      &     &real                   &[ $m^3$ ]              &                     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{MinVolumeRadius}&     &real                   &[ $m$ ]                &                     \\ \hline
-{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &     &\texttt{GRID}          &                       &                     \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &                     \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &     &\texttt{GRID}          &                       &                     \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &                     \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\
 {\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{FieldDump}      &opt. &polygon name           &                       &dumping happens only if set \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{DumpRate}       &opt. &real                   &[ $m/s$ ]              &must be set if dumping\\ \hline
-{\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\ 
+{\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\
 {\textcolor{white}{\LARGE |}}                         &     &\texttt{TRUE}                    &             &                     \\ \hline
 \multicolumn{5}{|l|}{{\textcolor{white}{\LARGE |}}\small{opt.: optional}}                                                        \\ \hline
 \end{tabular}
@@ -265,13 +265,13 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 \begin{table}[ht]
 \centering
 \caption{Keywords for Nestor action \texttt{~Save\_water\_level~}}
-\begin{tabular}{| l | l | l | l | p{4.4cm} |} 
+\begin{tabular}{| l | l | l | l | p{4.4cm} |}
 \hline
 {\textcolor{white}{\LARGE |}}\textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
 {\textcolor{white}{\LARGE |}}\texttt{ActionType}     &     &\texttt{Save\_water\_level}&                   &                     \\ \hline
 {\textcolor{white}{\LARGE |}}\texttt{TimeStart}      &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
-{\textcolor{white}{\LARGE |}}\texttt{ReferenceLevel} &     &\texttt{WATERLVL1}     &                       &                     \\ 
-{\textcolor{white}{\LARGE |}}                        &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}}\texttt{ReferenceLevel} &     &\texttt{WATERLVL1}     &                       &                     \\
+{\textcolor{white}{\LARGE |}}                        &     &\texttt{WATERLVL2}     &                       &                     \\
 {\textcolor{white}{\LARGE |}}                        &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
 \end{tabular}
 \end{table}
@@ -281,7 +281,7 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 \begin{table}[h]
 \centering
 \caption{Keywords for Nestor action \texttt{~Backfill\_to\_level~}}
-\begin{tabular}{| l | l | l | l | p{3.5cm} |} 
+\begin{tabular}{| l | l | l | l | p{3.5cm} |}
 \hline
 {\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{ActionType}     &     &\texttt{Backfill\_to\_level}&                  &                     \\ \hline
@@ -289,13 +289,13 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 {\textcolor{white}{\LARGE |}} \texttt{TimeEnd}        &     &date-time              &\multicolumn{2}{l|}{[ $yyyy.mm.dd-hh:mm:ss$ ]} \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{FieldDump}      &     &polygon name           &                       &                     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{CritDepth}      &     &real                   &[ $m$ ]                &                     \\ \hline
-{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &     &\texttt{GRID}          &                       &                     \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &                     \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\ 
-{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\ 
+{\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &     &\texttt{GRID}          &                       &                     \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{SECTIONS}      &                       &                     \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL1}     &                       &                     \\
+{\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL2}     &                       &                     \\
 {\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
-{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &the sum of all grain \\ 
-{\textcolor{white}{\LARGE |}} \texttt{:}              &     &real                   &                       &classes must be 1.0  \\ 
+{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &the sum of all grain \\
+{\textcolor{white}{\LARGE |}} \texttt{:}              &     &real                   &                       &classes must be 1.0  \\
 {\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &see\,chpt.\,\ref{subsec:E1SuppMat}\\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{DumpRate}       &opt. &real                   &[ $m/s$ ]              &if not set, backfilling ends at TimeEnd\\ \hline
 \multicolumn{5}{|l|}{{\textcolor{white}{\LARGE |}}\small{opt.: optional}}                                                        \\ \hline
@@ -313,7 +313,7 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 \section{Purpose (Dig\_by\_time)}
 %****************************************************
 %
-Example for Nestor:\\ 
+Example for Nestor:\\
 dredging and dumping of the dredged material\\
 \\
 Details about:
@@ -353,9 +353,9 @@ Excerpt from the action file \texttt{\_DigActions.dat} where the action is defin
 \\
 100\,m$^3$ material will be dredged in the polygon named \texttt{201\_Abschnitt\_1\_2\_1000m**2} over a time period of 100\,s.
 The polygons are defined (chpt.\,\ref{subsec:E1Poly}) in the file \texttt{\_DigPolys.dat}.\\
-This dredging field is located between meter 100.5 and meter 300.5 of a flume. The area of the field is 200 x 5 
+This dredging field is located between meter 100.5 and meter 300.5 of a flume. The area of the field is 200 x 5
 = 1000\,m$^2$. In this part of the flume only coarse material (d\,=\,2\,mm) is present (fig.~\ref{E1iniDm}).
-The date when the simulation starts 
+The date when the simulation starts
 is set in the sisyphe steering file \texttt{~sis\_nestor1.cas~} through the keywords:\\
 \texttt{ORIGINAL DATE OF TIME = 2000;01;01}\\
 \texttt{ORIGINAL HOUR OF TIME = 0;0;0}\\
@@ -375,7 +375,7 @@ At the start of the simulation, only fine material (d\,=\,0.1\,mm) is located he
 Due to the dumping rate (preset to 0.0005\,m/s), which is half the dredging rate, it takes 200\,s to dump the material.
 In the end a 0.1\,m thick layer of dredged material will be deposited in the dumping field.
 
-The sediment distribution will not be changed in the dredging area but in the dumping area. 
+The sediment distribution will not be changed in the dredging area but in the dumping area.
 There the mean grain size will be increased during the dumping of coarse material.
 In the dumping area the final mean grain size is about 1.3\,mm (fig.\,\ref{E1endDm}) due to mixing processes of the Hirano layer model.
 
@@ -406,14 +406,14 @@ A 1000\,m long flume with three wide sections has been chosen as the test geomet
 The flume width is 10\,m and increases up to 30\,m in the wider sections.
 Two of the wide sections are 100\,m long and the third is 200\,m long.
 The initial bottom has a continuous slope of 0.09\,\%.
-The mesh consists of 18411 nodes and 34800 elements.The node area for every node is 1\,m$^2$ in 
+The mesh consists of 18411 nodes and 34800 elements.The node area for every node is 1\,m$^2$ in
 order to easily calculate and check dredging and dumping volumes.\\
 \\
 \\
 \\
 \begin{figure} [!h]
 \centering
- \includegraphicsmaybe[scale=0.175]{img/ini_bottom.png}
+ \includegraphics[scale=0.175]{img/ini_bottom.png}
  \caption{Geometry of the test flume with three wide sections}\label{E1iniBot}
 \end{figure}
 
@@ -435,8 +435,8 @@ Initial conditions hydraulic:\\
   \hspace*{3mm} - Fully developed flow from a previous simulation is used as hydraulic initial conditions.\\
 \\
 Initial conditions sedimentological:\\
-  \hspace*{3mm} - The grain composition (fig.\,\ref{E1iniDm}) in the left part of the fulme consists completely of the\\ 
-  \hspace*{5.3mm} grain class 1 (d\,=\,0.1\,mm). The right part consists completely of the grain class 3 (d\,=\,2.0\,mm).\\ 
+  \hspace*{3mm} - The grain composition (fig.\,\ref{E1iniDm}) in the left part of the fulme consists completely of the\\
+  \hspace*{5.3mm} grain class 1 (d\,=\,0.1\,mm). The right part consists completely of the grain class 3 (d\,=\,2.0\,mm).\\
   \hspace*{5.3mm} Grain class 2 is not present. These are preprocessing settings which are set in the\\
   \hspace*{5.3mm} \textsc{Previous Sedimentological Computation File}.\\
 \\
@@ -445,7 +445,7 @@ Initial conditions sedimentological:\\
 %\newpage
 \begin{figure} [!h]
 \centering
- \includegraphicsmaybe[scale=0.175]{img/ini_grainsize.png}
+ \includegraphics[scale=0.175]{img/ini_grainsize.png}
  \caption{Initial mean diameter in the active layer due to the distribution of the grain classes }\label{E1iniDm}
 \end{figure}
 
@@ -456,9 +456,9 @@ Initial conditions sedimentological:\\
 \section{Results} \label{sec:E1Result}
 %****************************************************
 %
-Information about when the action was active and what was going on, 
+Information about when the action was active and what was going on,
 was printed (lines with \texttt{"\textbf{?>}"} at the beginning) into the telemac listing file.\\
-%To find some information about when the action was active and what was going on, 
+%To find some information about when the action was active and what was going on,
 %search in the telemac listing file for lines with \texttt{"\textbf{?>}"} at the beginning. \\
 \\
 \label{txt:E1List}
@@ -490,9 +490,9 @@ after 100\,s (end of dredging) and after 250\,s (final simulation state and end 
 
 \begin{figure} [!h]
  \centering
- \includegraphicsmaybe[scale=0.15]{img/result50.png}
- \includegraphicsmaybe[scale=0.15]{img/result150.png}
- \includegraphicsmaybe[scale=0.15]{img/result250.png}
+ \includegraphics[scale=0.15]{img/result50.png}
+ \includegraphics[scale=0.15]{img/result150.png}
+ \includegraphics[scale=0.15]{img/result250.png}
  \caption{Simulated evolution after 50, 100 and 250\,s.}\label{E1result50}
 \end{figure}
 \textcolor{white}{force a empty line by white lettering} \\    %----- white line-----
@@ -502,7 +502,7 @@ after 100\,s (end of dredging) and after 250\,s (final simulation state and end 
 \\
 \begin{figure} [!h]
  \centering
- \includegraphicsmaybe[scale=0.175]{img/final_grainsize.png}
+ \includegraphics[scale=0.175]{img/final_grainsize.png}
  \caption{Final mean diameter in the active layer due to the distribution of the grain classes }\label{E1endDm}
 \end{figure}
 
