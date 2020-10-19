@@ -8,7 +8,12 @@
 %	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
 %----------------------------------------------------------------------------------------
 \documentclass[Khione]{../../data/TelemacDoc} % Default font size and left-justified equations
-%\documentclass[Telemac2D,french]{TelemacDoc} % Default font size and left-justified equations in french
+
+%\usepackage{mathtools}
+%\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{multicol}
+\usepackage[h]{esvect}
 
 \begin{document}
 
@@ -17,9 +22,10 @@
 %----------------------------------------------------------------------------------------
 %	TITLE PAGE
 %----------------------------------------------------------------------------------------
-\title{Khione}
+\title{\khione}
 \subtitle{User Manual}
 \version{\telmaversion}
+\author{Sébastien E. Bourban, Fengbin Huang\newline and Hung Tao Shen}
 \date{\today}
 \maketitle
 \clearpage
@@ -48,23 +54,31 @@
 %\cleardoublepage % Forces the first chapter to start on an odd page so it's on the right
 
 \pagestyle{fancy} % Print headers again
+
 %----------------------------------------------------------------------------------------
 %       CHAPTER 1: Introduction
 %----------------------------------------------------------------------------------------
-
 \input{latex/introduction}
+
 %----------------------------------------------------------------------------------------
 %       CHAPTER 2: Theoretical aspects
 %----------------------------------------------------------------------------------------
+\input{latex/theoretical_aspect}
+
+%----------------------------------------------------------------------------------------
+%       CHAPTER 3: Model setting aspects
+%----------------------------------------------------------------------------------------
+
+\input{latex/model_settings}
+
 
 % Bogus citation for bibtex
-\cite{Hervouet2007}
+% \cite{Hervouet2007}
 
 %----------------------------------------------------------------------------------------
 %	The whole thing
 %----------------------------------------------------------------------------------------
 \bibliographystyle{plainnat}
-\bibliography{../../data/biblio}
-
+\bibliography{../../data/biblio_khione}
 
 \end{document}

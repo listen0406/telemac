@@ -1,59 +1,2209 @@
+% \renewcommand{\labelitemi}{$\blacktriangleright$}
+\renewcommand{\labelitemi}{$\triangleright$}
+% \renewcommand{\labelitemi}{$\rhd$}
+% \renewcommand{\labelitemi}{$\centerdot$}
+
+
 \chapter{Theoretical aspects}
 
- \waqtel offers the use of 6 water quality (WAQ) processes. These processes generate source terms that are added to the advection-diffusion equation resolved in Telemac-2d. These processes are the following:
+This chapter presents the theoretical aspects of the developments made so far, with regard to \khione, the ice modelling component of the open TELEMAC system. These include modules relating to the heat budget, water temperature and frazil concentration, the ice dynamics, the freeze up processes, in addition to the effects ice has on hydrodynamics. An additional module relating to the mechanical breakup will be added shortly to complement and complete the existing ice processes.
+
+~\newline
+\section{Energy Budget (contact with the atmosphere)}
+The thermal regime of the surface in contact with the atmosphere (water or ice) affects the surface ice evolution from freeze-up to breakup. This section describes heat fluxes or exchanges at the interface atmosphere - ice/water, as programmed within \khione.\newline
+
+There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearised formulation, the parameters of which should be calibrated.\newline
+
+% The keyword ICE2D THERMALSWITCH determines if this energy budget is applied. The type of the surface heat flux calculation is specified by the keyword WEATHER TYPE determined by one integer.
+% 0: linearized approximations of surface heat flux,
+% 1: linearized approximations of surface heat flux with solar radiation,
+% 2: detailed calculation with complete weather data for surface heat flux (default).
+% The meteorological data is consistent with the METO FILE of TELEMAC2D. Two parameters, dew point and visibility, are added in METO FILE. In addition, the simplified linearized formulas are built in when the required meteorological data for surface heat exchange components is not available.
+
+\subsection{Comprehensive thermal budget formulation}
+
+A dominating part of the heat exchanges occurs at the surface in contact with the atmosphere (air-water or air-ice interfaces) and includes short and long wave radiation, evaporation~/ condensation, sensible heat exchange, and precipitation (Ashton 1986 \cite{Ashton1986}, Paily 1974 \cite{Paily1974}). The total surface heat loss rate, $\phi^*$, may be written as:
+
+\begin{equation} \label{eq:phi}
+\phi^* = -\phi_R + \phi_B + \phi_E + \phi_H + \phi_P
+\end{equation}
+
+% \eqref{eq:phi}
+
+in which,
+\begin{itemize}
+	\item  $\phi^*$ is the total surface heat flux with the air, also noted $\phi^*_{wa}$ between air and water or $\phi^*_{wi}$ between air and ice
+	\item  $\phi_R$ is the net short wave radiation, which is the difference between the incoming solar radiation $\phi_{ri}$ and the solar radiation reflected back to the atmosphere  $\phi_{rr}$
+	\item  $\phi_B$ is the effective back radiation or terrestrial radiation, which is the net balance of the atmospheric long-wave radiation reaching the surface water $\phi_{ba}$, the fraction of the atmospheric radiation reflected back by the surface water $\phi_{br}$, and the long wave radiation emitted by the surface water $\phi_{bs}$;
+	\item  $\phi_E$ is the evaporation heat transfer
+	\item  $\phi_H$ is the conductive or sensible heat transfer; and
+	\item  $\phi_P$ is the heat transfer due to precipitation.
+\end{itemize}
+
+% In TELEMAC-2D the short wave radiation is a user input. The conductive and evaporation heat transfer formulas in TELEMAC-2D are different from the ones used here, since \Khione uses formulas more suitable for cold winter applications.
+
+%Computation of the surface heat exchange terms requires meteorological inputs that may not be readily available. Some of these terms, especially the long wave radiation $\phi_B$ are non-linear functions of the air and water temperatures. The absence of a complete set of meteorological inputs would necessitate the use of simplified formulation.
+%Linearised surface heat exchange formulas 3 have been commonly used in river ice modelling, especially when applied to long-term simulations. The net surface heat flux between air and water is treated as an explicit source term of advection-diffusion equation of water temperature in TELEMAC-2D, $\phi^*/(\rho_wc_pH)$
+
+~\newline
+\paragraph{Solar radiation}
+
+The incoming short wave radiation is a function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$. Under clear skies $\phi_{cl}$ can be computed as follows (Iqbal 1983 \cite{Iqbal1983}):
+
+\begin{equation} \label{eq:phiri}
+   \begin{aligned}
+   \phi_{ri} &= \phi_{cl}\Big(\ 1-0.0065C^2\ \Big)
+   \end{aligned} 
+\end{equation}
+
+in which,
+\begin{itemize}
+   \item $C$ is the cloud cover in tenths, with $C = 0$ for clear skies and $C = 10$ for overcast skies, and
+\end{itemize}
+
+\begin{equation} \label{eq:phicl}
+   \begin{aligned}
+   \phi_{cl} &= \Big(\ 0.99-0.17m\ \Big) \phi_{so} \\
+   m &= m_0\frac{P_a}{P_0};\qquad m_0 = \Big[\ \sin\alpha_z+0.15(\alpha_z+3.885)^{-1.253}\ \Big]^{-1}
+   \end{aligned} 
+\end{equation}
+
+in which,
+\begin{itemize}
+   \item $m$ is the optical air mass, and
+   \item $d_a$ is the day number of the year from 1 to 365
+   \item $P_0$ is the pressure at sea level,
+   \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$, and
+   \item $\delta$ is the solar declination, in radians,
+   \item $\psi$ is the latitude in degrees, north positive, south negative,
+\end{itemize}
+
+\begin{equation} \label{eq:phiso}
+  \begin{aligned}
+  \phi_{so} &= \dfrac{12}{\pi}\ I_{so}\ E_0\Big[\ (\omega_1-\omega_2)\sin\delta\cos\psi\ +\ (\sin\omega_1-\sin\omega_2)\cos\delta\cos\psi \Big] \\
+  \frac{P_a}{P_0} &= \exp\Big(\ -0.0001184\ z\ \Big) \\
+  \delta &= \frac{23.45\pi}{180}\sin\Big[\ \frac{360}{365}(d_a+284)\ \Big] \\
+  E_0 &= 1+0.033\cos\Big(\frac{2\pi d_a}{365}\Big)
+  \end{aligned} 
+\end{equation}
+
+in which,
+\begin{itemize}
+   \item $\phi_{so}$ is the total extraterrestrial solar radiation per unit area incident on a horizontal surface, in $[J/m^2]$,
+   \item $I_{so}$ is a solar constant, $1,380\ [W/m^2]$ for the winter season,
+   \item $E_0$ is the eccentricity correction factor of the earth’s orbit,	
+\end{itemize}
+
+If the cloud cover data is not available, an estimated value might be used. A part of the solar radiation is reflected back to the atmosphere when reaching water or ice surface.
+Letting $\phi_{rr}=R_t\phi_{ri}$, the net solar radiation $\phi_R$ is
+
+\begin{equation} \label{eq:phir}
+   \phi_R = \Big(\ 1-R_t\ \Big)\phi_{ri}
+\end{equation}
+
+in which,
+\begin{itemize}
+   \item $R_t$ is the albedo or reflectivity, which varies from 6\% to 10\% for a water surface.
+\end{itemize}
+
+The water albedo can be estimated as follows (Anderson 1954, \cite{Anderson1954})
+
+\begin{equation} \label{eq:albedo}
+   R_t = A\alpha^B
+\end{equation}
+
+in which,
+\begin{itemize}
+   \item $\alpha$ is the solar altitude in degrees,
+   \item A and B are constants, depending on the amount of cloud cover.
+\end{itemize}
+
+Values of A and B can be computed by the following relationships (Brady, et al. 1969, \cite{Brady1969})
+
+\begin{equation} \label{eq:ab}
+   \begin{aligned}
+   A &= 2.20+\frac{C^{0.7}_r}{4.0}-\Big(\ C^{0.7}_r-0.4\ \Big)^2/{0.16} \\
+   B &= -1.02+\frac{C^{0.7}_r}{16.0}+\Big(\ C^{0.7}_r-0.4\ \Big)^2/{0.64}
+   \end{aligned}
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $C_r=1-\phi_{ri}/\phi_{cl}$ is the cloudiness ratio, or the ratio of the difference between theoretical maximum solar radiation and the observed solar radiation, both for the same altitude of the sun, to the theoretical maximum solar radiation.
+\end{itemize}
+
+%For ice surfaces, the albedo given keyword ALBEDO depends on the ice type.
+Bolsenga 1969, \cite{Bolsenga1969},  reported values for various ice conditions on the Great Lakes, North America, as summarized in the table below.
+
+\begin{table}[h!]
+   \centering
+   \caption{Albedo of Great Lakes Ice (Bolsenga, 1969, \cite{Bolsenga1969})}
+   \label{table:albedo}
+   \begin{tabular}{ c | c}
+      Ice type &  Albedo (\%) \\
+      \hline
+      Clear lake ice (snow free) & 10 \\
+      Bubbly lake ice (snow free) & 22 \\
+      Ball ice (snow free) & 24 \\
+      Refrozen Pancake (snow free) & 31 \\
+      Slush Curd (snow free) & 32 \\
+      Slush ice (snow free) & 41 \\
+      Brash ice (snow between blocks) & 41 \\
+      Snow ice (snow free) & 46 \\
+   \end{tabular}
+\end{table}
+
+~\newline
+\paragraph{Effective back radiation}
+
+The effective back radiation can be expressed as
+
+\begin{equation} \label{eq:phib}
+   \phi_B=\phi_{bs}-\phi_{ba}+\phi_{br}
+\end{equation}
+
+in which,
+\begin{itemize}
+   \item $\phi_{bs}$ is the long wave radiation from the water or ice surface
+   \item $\phi_{ba}$ is the atmospheric radiation
+   \item $\phi_{br}$ is the reflected long wave radiation
+\end{itemize}
+
+Among all the heat exchange components, the long wave radiation from the surface has the largest magnitude. The Stefan-Boltzman law gives
+
+\begin{equation} \label{eq:phibs}
+   \phi_{bs}=\epsilon_s\sigma T_{sk}^4
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $\epsilon_s$ is the emissivity of the surface, usually taken as 0.97
+	\item $\sigma$ is the Stefan-Boltzman constant, $5.67\times10^{-8}$ $[Wm^{-2}K^{-4}]$, and
+	\item $T_{sk}$ is the surface temperature in the absolute scale $[K]$.
+\end{itemize}
+
+The magnitude of the atmospheric radiation is generally larger than the net solar radiation reaching the ground, and is usually the second largest component among the various heat exchange processes. Under cloudy skies, the atmospheric radiation and the reflected long wave radiation can be computed by
+
+\begin{equation} \label{eq:phiba}
+\begin{aligned}
+\phi_{ba} &= \epsilon_a\sigma \Big(\ 1+kC^2\ \Big)T_{ak}^4 \\
+\phi_{br} &= r_s\phi_{ba}
+\end{aligned}
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $\epsilon_a$ is the emissivity of the atmosphere,
+	\item $k$ is an empirical constant which depends on the cloud condition, typically about 0.0017,
+	\item $C$ is the cloud cover in tenth, already defined above
+	\item $r_s=(1-\epsilon_s)$ is the reflectivity of the surface, and
+	\item $T_{ak}$ is the air temperature at 2 m above the surface, in the absolute scale $[K]$.
+\end{itemize}
+
+The emissivity of atmosphere can be estimated by (Satterland 1979, \cite{Satterlund1979})
+
+\begin{equation} \label{eq:ea}
+\begin{aligned}
+\epsilon_a &= 1.08\ \Big[\ 1-\exp\Big(-e_a^{(\frac{T_{ak}}{106})}\Big)\ \Big] \\
+e_a &= \frac{R_H}{100}\ e_s
+\end{aligned}
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $e_a$ is the vapour pressure, in [mb],
+	\item $R_H$ is the relative humidity in percentage, and
+	\item $e_s$ is the saturated vapour pressure
+\end{itemize}
+
+Vapour pressure can be determined by computing the saturated pressure at dew point. The Goff-Grath-Murray 1946 formula, \cite{Goff1946}, is used to compute saturated vapour pressure
 
 \begin{itemize}
-\item  O2 module:  which gives the evolution of oxygen O2 in the flow and accounts for the interaction with the organic load and ammoniacal load. This module is simple since it does not take into consideration all the complexity of biological phenomena linked to the production, the elimination and the transport of oxygen. For more details about this process, reader is invited to the following manual and references therein (\cite{El-Kadi2012}).
-
-\item  Biomass module:  it allows the computation of the algal biomass. It estimates the vegetal colonization as a function of several parameters such as sunshine, water temperature, ratio of renewing of water etc. This module introduces and uses 5 tracers:
-
-\begin{enumerate}
-\item  phytoplanktonic biomass (PHY)
-
-\item  dissolved mineral phosphorus PO${}_{4}$
-
-\item  degradable phosphorus assimilated by phytoplankton (POR)
-
-\item  dissolved mineral nitrogen assimilated by phytoplankton (NO${}_{3}$ )
-
-\item  degradable nitrogen assimilated by phytoplankton (NOR)
-\end{enumerate}
-
-\item  Eutro module:  this module describes the oxygenation of a river. It is much more complex than the O${}_{2}$ module since it takes into account vegetal photosynthesis and nutrients and their interactions with phytoplankton. This module introduces 8 tracers:
-\begin{enumerate}
-\item  phosphorus assimilated by phytoplankton (POR)
-
-\item  dissolved oxygen O${}_{2}$
-
-\item  phytoplanktonic biomass (PHY)
-
-\item  dissolved mineral phosphorus (PO${}_{4}$)
-
-\item  degradable dissolved mineral nitrogen assimilated by phytoplankton (NO${}_{3}$)
-
-\item  degradable nitrogen assimilated by phytoplankton (NOR)
-
-\item  ammoniacal load (NH${}_{4}$)
-
-\item  organic load (L)
-\end{enumerate}
-
-     These tracers are in mg/l, except biomass which is given in $\mu$g.
-
-\item  Micropol module:  this module gives the evolution of micro-pollutants (radio-elements or heavy metals) in the main locations in river flows i.e. water, suspended load and bed sediments. This module introduces 5 tracers:
-\begin{enumerate}
-\item  suspended sediments (SS)
-
-\item  bed sediments (BS), which are considered fix (not advected neither dispersed)
-
-\item  micro-pollutant species in dissolved form
-
-\item  part absorbed by suspended sediments
-
-\item  part absorbed by bed sediments
-\end{enumerate}
-
-\item  Thermic module: this module computes the evolution of water temperature as a function of heat exchange balance with atmosphere. Only the exchanges with atmosphere are considered, those with lateral boundaries and with the bed are neglected or have to be given in the boundary conditions file.
-\item The Aquatic Ecodynamics library (AED2): this library is fully developed by an australian consortium (see website for more information http://aed.see.uwa.edu.au/research/models/AED/ ).
-
+	\renewcommand{\labelitemi}{\textbullet}
+	\item over water surface
 \end{itemize}
+\begin{equation} \label{eq:esw}
+  \begin{split}
+e_s = 7.95357242\times 10^{10}
+     \ \exp \bigg[\ -18.1972839\frac{373.16}{T_{sk}} \qquad \qquad  \qquad \qquad \\
+ + 5.02808 \ln\Big(\ \frac{373.16}{T_{sk}}\ \Big) -20242.1852 \exp\Big(\ \frac{-26.1205253}{373.16/T_{sk}}\ \Big)  \qquad \\
+ + 58.0691913 \exp\Big(\ -8.039282\frac{373.16}{T_{sk}}\ \Big) \ \bigg]
+  \end{split}
+\end{equation}
+
+\begin{itemize}
+	\renewcommand{\labelitemi}{\textbullet}
+	\item over ice surface
+\end{itemize}
+\begin{equation} \label{eq:esi}
+   \begin{split}
+e_s = 5.75185606\times 10^{10}
+     \ \exp \bigg[\ -20.947031\frac{273.16}{T_{sk}}\qquad \qquad  \qquad \qquad \\
+      -3.56654 \ln\Big(\ \frac{273.16}{T_{sk}}\ \Big) - \frac{2.01889049}{273.16/T_{sk}}\ \bigg]
+   \end{split}
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $T_{sk}$ is the temperature in $[K]$
+\end{itemize}
+
+In summary, the effective back radiation, $\phi_B$, is as follows:
+
+\begin{equation} \label{eq:phiball}
+\phi_B=0.97\sigma\Big[\ T_{sk}^4-\epsilon_a\Big(\ 1+kC^2\ \Big) T_{sk}^4\ \Big]
+\end{equation}
+
+~\newline
+\paragraph{Evaporative heat transfer}
+
+The heat transfer associated with evaporation or condensation, $\phi_E$, when the vapour pressure in the air is greater than that at the surface, is given by the Rimsha-Donchenko 1957 formula, \cite{Rimsha1957},
+as
+
+\begin{equation} \label{eq:phie}
+\begin{aligned}
+\phi_E &= \frac{4.1855}{8.64}\ \Big(\ 1.56K_n+6.08\nu_{a2}\ \Big)\Big(e_{so}-e_a \Big) \\
+\nu_{a2} &= \nu_{az}\Big(\frac{2}{z}\Big)^{0.15}
+K_n &= 8.0+0.35(\ T_s-Ta\ )
+\end{aligned}
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $T_a$ is the air temperature in $[degC]$,
+	\item $T_s$ is the surface temperature (water or ice) in $[degC]$,
+	\item $e_{so}$ is the saturated vapour pressure corresponding to the surface temperature, in $[mb]$,
+	\item $e_a$ is the vapour pressure corresponding to air temperature at 2 m above the surface, in $[mb]$, and 
+	\item $\nu_{a2}$ is the wind velocity at 2 m above the surface.
+\end{itemize}
+
+~\newline
+\paragraph{Conductive heat transfer}
+
+The sensible heat transfer, $\phi_H$, is proportional to the difference between the surface temperature and the air temperature, and is related to $\phi_E$ by the Bowen ratio. Based on the Rimsha-Donchenko formula above, $\phi_H$ is
+
+\begin{equation} \label{eq:phih}
+\phi_H = \frac{4.1855}{8.64}\ \Big(\ K_n+3.9\nu_{a2}\ \Big)\Big(T_{sk}-T_{ak} \Big)
+\end{equation}
+
+~\newline
+\paragraph{Heat exchanges due to precipitation}
+
+The heat loss due to snow falling on the water surface, $\phi_P$, can be estimated by
+
+\begin{equation} \label{eq:phip}
+\phi_P = A_s\ \Big[\ L_i+C_i\Big(\ T_w-T_a\ \Big)\ \Big]
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $A_s$ is the rate of snowfall over a unit area of surface, $[kg/m^2/s]$, $=(78.5/86400)\hat{V}^{-2.375}$
+	\item $L_i$ is the latent heat of fusion of ice, $3.3484\times10^5$ $[J/kg]$,
+	\item $C_i$ is the specific heat of ice, $4.1855\times10^3$ $[J^{\circ}C/kg]$, and
+	\item $\hat{V}$ is the visibility in [km].
+\end{itemize}
+
+When the precipitation is in the form of rainfall, the rate of heat loss, i.e.\ negative heat gain, can be calculated as $\phi_P=A_pC_p(T_w-T_a)$, with $A_p$ the rainfall rate and $C_p=4.215\times10^3$ $[J^{\circ}C/kg]$ the specific heat of water. The rainfall effect is generally small because the only contribution is the due to the specific heat effect associated with the difference in temperature between the water and the rain.
+
+~\newline
+\subsection{Linear Approximations}
+
+The required meteorological data necessary to compute surface heat exchange components described above may not be readily available at a project site. Therefore, the use of a simplified linearised formula has been popular in ice engineering. However, the heat exchange coefficients in linear models need to be calibrated. Since the diurnal variation of solar radiation and air temperature could be important to some of the ice processes such as frazil ice evolution, the linearised expression may include a component proportional to the difference between the surface temperature $T_s$ and the air temperature $T_a$, and a temperature independent short wave radiation component (Dingman and Assur 1969):
+
+\begin{equation} \label{eq:philin}
+\phi^* = \phi_R + \alpha'+\beta'\Big(\ T_s-T_a\ \Big)
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $\phi_R$ is the net short wave radiation, and
+	\item $\alpha'$ and $\beta'$ are empirical constants.
+\end{itemize}
+
+% For air-water heat exchange, $\alpha'$ and $\beta'$ are given by keywords CONSTANT ALPHA FOR TOTAL HEAT EXCHANGE OVER WATER and CONSTAT BETA FOR TOTAL HEAT EXCHANGE OVER WATER (default 50.0 $[W/m^2]$ and 20.0 $[W/m^2/^{\circ}C]$).
+% For air-ice heat exchange, $\alpha'$ and $\beta'$ are given by keywords CONSTANT ALPHA FOR TOTAL HEAT EXCHANGE OVER ICE and CONSTAT BETA FOR TOTAL HEAT EXCHANGE OVER ICE (default 50.0 $[W/m^2]$ and 20.0 $[W/m^2/^{\circ}C]$).
+
+For long term simulations, if the diurnal variations are not of significant interest, the linear equation can be further simplified to
+
+\begin{equation} \label{eq:phili2}
+\phi^* = \alpha^*\Big(\ T_s-T_a\ \Big)
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $\alpha^*$ is an empirical constant.
+\end{itemize}
+
+% $\alpha^*$ is supplied by the keyword CONSTANT ALPHAS FOR LINEARIZED SURFACE HEAT EXCHANGE (default 20.0 $[W/m^2/^{\circ}C]$).
+
+
+~\newline
+\section{Energy Budget (interface ice - water)}
+Similar to the thermal regime of the surface in contact with the atmosphere, the surface ice evolution from freeze-up to breakup depends also on the heat transfer under the cover, between the water and the ice. This section describes heat fluxes or exchanges at the interface ice - water, as programmed within \khione.\newline
+
+The heat transfer from water to ice under the surface ice, $\phi_{wi}$, depends on the water temperature and flow condition, which may be expressed as
+
+\begin{equation} \label{eq:phiwi}
+\phi_{wi} = h_{wi}\Big(\ T_w-T_m\ \Big)
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $h_{wi}$ is a heat transfer coefficient, and
+	\item $T_m$ is the freezing point of water, 0$[^{\circ}C]$.
+\end{itemize}
+
+The heat transfer coefficient $h_{wi}$ can be determined by formula for turbulent heat transfer in channels. For fully developed laminar flow, i.e.\ when the Reynolds number, $R_e$, is less than 2,200, then the heat transfer coefficient can be calculated by:
+
+% TODO: write "for" properly in the equations below
+% TODO: use of ~ for number~unit linkages
+
+\begin{equation} \label{eq:hwi}
+\begin{aligned}
+h_{wi} &= C_{iw}\frac{|\vv*{V}{w}|^{0.8}}{D_H^{0.2}}\quad \quad & for T_w \leq 0^{\circ}C \\
+h_{wi} &= C_{wi}\frac{|\vv*{V}{w}|^{0.8}}{D_H^{0.2}} & for T_w \geq 0^{\circ}C
+\end{aligned}
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $C_{wi}$ and $C_{iw}$ are empirical constants.
+\end{itemize}
+
+% $C_{iw}$ is given using the keywords CONSTANT FOR WATER-ICE HEAT TRANSFER COEFFICIENT FOR SUPERCOOLED TURBULENT FLOW (default 1,118.0 $[W/m^2/^{\circ}C]$).
+% $C_{wi}$ is given by the keyword CONSTANT FOR WATER-ICE HEAT TRANSFER COEFFICIENT FOR TURBULENT FLOW (default 1,448.0 $[W/m^2/^{\circ}C]$).
+
+
+~\newline
+\section{Supercooling and suspended frazil concentration}
+
+When the water is supercooled over the flow depth, suspended frazil ice particles start to form. The continuous heat loss from the water body promotes the increase in size and concentration of the frazil ice. Depending on the turbulent intensity, the entrained frazil ice may either float to the water surface contributing to the surface ice sheet or remain entrained in the flow in rapid zones.
+
+%The keyword IND\_F represents the suspended frazil transport in the tracer transport equation. The keyword ICE2D THERMALSWITCH and IND\_F determine if the supercooling process and suspended frazil transport is applied.
+
+~\newline
+\subsection{Thermal energy}
+
+The conservation of thermal energy of the ice-water mixture can be expressed as:
+
+\begin{equation} \label{eq:det}
+\dfrac{D e_T}{D t} = \dfrac{\partial e_T}{\partial t} + \vv{u} . \vv{\nabla} e_T = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_iE
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $e_T$ is a thermal energy,
+    \item $\phi_{ss}$ and $\phi_{sk}$ are the rates of heat gain and loss respectively.
+    \item $\rho_i$ is the mass density of ice,
+    \item $L_i$ is the latent heat of fusion, and
+    \item $E$ is the net volumetric rate of loss of frazil due to exchange with the surface layer.
+\end{itemize}
+
+The thermal energy $e_T$ can be expressed as a function of the water temperature $T_w$ and the frazil ice concentration $C_v$ with the following relationship:
+
+\begin{equation} \label{eq:et}
+e_T = \rho_wC_p\Big(1-C_v\Big)T_w-\rho_iC_vL_i
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $C_v$ is the suspended frazil ice concentration,
+    \item $T_w$ is the water temperature, and
+    \item $\rho_w$ is the mass density of water.
+\end{itemize}
+
+Additionally, the difference between the rate of heat gain and loss can be written:
+
+\begin{equation} \label{eq:phigl}
+\phi_{ss}-\phi_{sk} = ( 1-N )\phi_{wa} +N h_{iw}( T_w-T_m )
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $N$ is the area concentration of surface ice,
+    \item $T_m$ is the freezing point of water, 0$[^{\circ}C]$,
+    \item $\phi_{wa}$ is the net rate of heat loss from the water surface, and
+    \item $h_{iw}$ is the heat transfer coefficient from water to ice.
+\end{itemize}
+
+Finally, the net volumetric rate of loss of frazil due to exchange with the surface layer $E$ can also be written as a function of the frazil ice concentration $C_v$:
+
+\begin{equation} \label{eq:E}
+E = \frac{1}{d_w}\Big( \alpha V_b C_v - \beta t_i N + a_f U \Big)
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $d_w$ is the ...,
+    \item $\alpha$ is the probability of deposition of frazil particles reaching the surface layer,
+    \item $\beta$ quantifies the rate of re-entrainment of surface ice per unit area, $[s^{-1}]$
+    \item $a_f$ is the deposition coefficient on trash rack, if present,
+    \item $t_i$ is the equivalent solid ice thickness of surface ice, and
+    \item $V_b$ is the average rising velocity of frazil ice in the turbulent river flow.
+\end{itemize}
+
+~\newline
+\subsection{Tracers: temperature and frazil concentration}
+
+The change of suspended frazil ice concentration can be caused by both creation of particles (thermal growth) and by settling (mass exchange with surface ice). Separating the two terms, the source/sink term of the frazil equation is:
+
+\begin{equation} \label{eq:Cv}
+\dfrac{D C_v}{D t} = \dfrac{D C_v^g}{D t} - E
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $\dfrac{D C_v^g}{D t}$ is the rate of increase of suspended frazil ice concentration due to thermal considerations alone, and
+    \item $E$ represents the mass exchanges (settling) with the surface ice.
+\end{itemize}
+
+Replacing $e_T$, Eq.\eqref{eq:et}, and $E$, Eq.\eqref{eq:Cv} in the conservation of thermal energy Eq.\eqref{eq:det}, one can write:
+
+\begin{equation} \label{eq:dCv}
+\dfrac{D\big(~C_v\rho_w(1-C_v)T_w~\big)}{D t} = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_i\dfrac{D C_v^g}{D t} = \Big( \phi_{ss}-\phi_{sk} \Big) + q a_o N_f
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $a_o = \pi d_fd_e$ is the surface area of a frazil particle normal to the a-axis of frazil crystal,
+    \item $d_f$ is the length of a-axis of a frazil crystal, $[m]$
+    \item $d_e$ is the frazil crystal thickness, $[m]$
+    \item $N_f = C_v / \Lambda_o$ is the number of crystals per unit volume,
+    \item $\Lambda_o$ is the mean volume of a frazil crystal, $[m^3]$,
+    \item $q = h_q(~T_i-T_w~)$ is the heat transfer rate per unit surface area of the crystal,
+    \item $h_q$ is the average heat transfer coefficient, $[W/m^{2\circ}C]$,
+    \item $T_i$ is the ice surface temperature, $[^{\circ}C]$, assumed $0^{\circ}C$, and
+    \item $T_w$ is the water temperature, $[^{\circ}C]$.
+\end{itemize}
+
+The average heat transfer coefficient between a frazil particle and water can be expressed in terms Nusselt number, $N_u^f = (h_q l)/K_w$, where $l$ is a characteristic length of frazil $[m]$, taken as the frazil ice particle thickness, $d_e$, and $K_w$ is the thermal conductivity of water, $[W/m ^{\circ}C]$. With this, the rate of heat transfer, $q=-(N_u^fK_w / d_e)T_w$.\newline
+
+Ice production due thermal growth of frazil can then bu computed as:
+
+\begin{equation} \label{eq:dCvg}
+\dfrac{DC_v^g}{D t} = - \dfrac{1}{\rho_i L_i} \dfrac{N_u^f K_w}{d_e}  a_o T_w N_f
+\end{equation}
+
+Developing Eq.\eqref{eq:dCv} further and re-arranging comes to:
+
+\hspace{1cm}$\rho_wC_p(1-C_v)\dfrac{D T_w}{D t} - \rho_wC_pT_w\dfrac{D C_v^g}{D t} + \rho_wC_pT_wE = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_i\dfrac{D C_v^g}{D t}$,
+
+\hspace{1cm}which leads to:
+\begin{equation} \label{eq:dTw}
+   \dfrac{D T_w}{D t} = \dfrac{(~ \phi_{ss}-\phi_{sk} ~)}{\rho_wC_p(1-C_v)} - \dfrac{T_wE}{(1-C_v)} + \dfrac{\rho_iL_i}{\rho_wC_p(1-C_v)}\dfrac{D C_v^g}{D t} + \dfrac{T_w}{(1-C_v)}\dfrac{D C_v^g}{D t}
+\end{equation}
+\hspace{3cm}(a) \hspace{2cm} (b)\hspace{2cm} (c)\hspace{2cm} (d)\hfill
+
+On the right side of the above equation term (a) denotes the water temperature change due to the
+heat loss and gain through the water surface and channel bottom; term (b) denotes the water
+temperature change due to mass exchange of suspended frazil between the suspended layer and
+the surface ice layer; and terms (c) and (d) denotes the water temperature changes due to the heat
+transfer from suspended frazil to water or due to frazil thermal growth. Term (a) is included in
+the water temperature module. Term (b) is an order of magnitude smaller than the other terms
+and can be neglected.
+
+Substituting Eq.\eqref{eq:dCvg} into Eq.\eqref{eq:dTw} gives the source term for the tracer transport equation for water temperature:
+
+\begin{equation} \label{eq:srcw}
+Srce = - \dfrac{N_u^f K_w a_o  N_f}{d_e \rho_i L_i (1-C_v)}T_w^2 - \dfrac{N_u^f K_w a_o  N_f}{d_e \rho_w C_p(1-C_v)}T_w
+\end{equation}
+
+
+~\newline
+\section{Clogging or frazil accretion on racks}
+
+Frazil accretion on racks can occur when the water temperature is supercooled. While there is no analytical formulation available, a few laboratory and field studies ave been published on the subject (Daly 1991 \cite{Daly1991}; Andersson and Andersson 1992 \cite{Andersson&Andersson1992}; Andersson and Daly 1992 \cite{Andersson&Daly1992}; and Richard and Morse 2008 \cite{Richard2008}).\newline
+
+The growth of ice on the rack is predominately due to the deposition of suspended frazil on the rack bars (Daly 1987 \cite{Daly1987}). The following figure (Figure \ref{fig:vertical_clogging}) shows the typical processes of frazil accretion on the trash rack bars (Daly 1991 \cite{Daly1991}). The formulation to simulate the clogging (rack blockage) by frazil accretion on the grid was developed by Huang and Shen (2014) \cite{Huang2014}.
+
+\khione allows the accretion of ice on either one set of bars (vertical or horizontal) or a combined mesh (vertical and horizontal), the difference being based on the geometry of frazil accretion and blockage.
+
+~\newline
+\subsection{Clogging on a set of vertical or horizontal bars}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.4]}{./graphics/figure-2.png}
+    \end{center}
+    \caption{Stages of frazil accretion on a rack of vertical bars}
+    \label{fig:vertical_clogging}
+\end{figure}
+
+It is estimated from Figure \ref{fig:vertical_clogging} that the angle $\alpha$ between the edge of frazil accumulation and the transverse direction is $55^{\circ}$. The width of the gap between two bars with ice accumulation is $d_w$. Since the flow passes through the submerged rack, it is assumed that the frazil ice is uniformly distributed over its cross-section. This assumption could be removed at a later stage.\newline
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.4]}{./graphics/figure-3.png}
+    \end{center}
+    \caption{Geometry of frazil accretion on a bar}
+    \label{fig:bar_clogging}
+\end{figure}
+
+The frazil deposition is assumed to start from the front face of the bars, as shown in the blue colored arch within the angle $2\theta$ in Figure \ref{fig:bar_clogging} above, where $\theta$ is about $35^{\circ}= 90^{\circ}-55^{\circ}$. The deposition efficiency of the frazil is assumed to be 1.0 to be conservative. \newline
+
+The volume of frazil ice accumulation on a bar can be expressed as
+
+\begin{equation} \label{eq:vol_frice_acc}
+\nabla = \big[\theta r^2 - ({r_0}^2\sin\theta \cos\theta + 2\theta r_B^2 - r_B^2 \sin 2\theta \cos 2\theta)\big]l_B
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $\nabla$ is the volume of frazil ice accumulation;
+    \item $r$ is the radius of the frazil ice accumulation;
+    \item $r_0$ is the initial radius before the frazil ice accumulation; and
+    \item $l_B$ is the length of the bar.
+\end{itemize}
+
+The volumetric rate of frazil ice accumulation can be written as
+
+\begin{equation} \label{eq:vol_frice_rate1}
+\dfrac{d\nabla}{dt} = 2\theta rl_B \frac{dr}{dt}
+\end{equation}
+
+or
+
+\begin{equation} \label{eq:vol_frice_rate2}
+\dfrac{d\nabla}{dt} = q_{cv}w_f \alpha_f(1-e_f)
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $q_{cv} = V_fHC_v$ is the unit width discharge of frazil ice volume;
+    \item $V_f$ is the frazil velocity, assumed to be equal to water velocity normal to the grid;
+    \item $C_v$ is volumetric frazil ice concentration;
+    \item $w_f=2r\sin\theta$ is the frontal width for the frazil ice accumulation;
+    \item $\alpha_f$ is the deposition coefficient, 1.0; and
+    \item $e_f$ is the porosity, 0.67 (Andersson and Daly, 1992) \cite{Andersson&Daly1992}.
+\end{itemize}
+
+Equations \eqref{eq:vol_frice_rate1} and \eqref{eq:vol_frice_rate2} give
+
+\begin{equation} \label{eq:front_frice_rate1}\dfrac{dr}{dt} = \dfrac{q_{cv}}{\theta l_B}\sin\theta \alpha_f (1-e_f)
+\end{equation}
+
+and
+
+\begin{equation} \label{eq:front_frice_rate2}
+\dfrac{dw_f}{dt} = \dfrac{q_{cv}}{\theta l_B}2{\sin}^2\theta \alpha_f (1-e_f)
+\end{equation}
+
+Equation \eqref{eq:front_frice_rate2} determines the growth rate of the frontal width of the frazil ice accumulation. Its finite difference form is
+
+\begin{equation} \label{eq:front_frice_rate3}
+{w_f}^{i+1} = {w_f}^i +\Delta t \dfrac{q_{cv}}{\theta l_B}2{\sin}^2\theta \alpha_f (1-e_f)
+\end{equation}
+
+The flow passage through the openings between two bars can be calculated:
+
+\begin{equation} \label{eq:flow_passage}
+d_w = d-w_f
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $d$ is centre to centre distance between two bars; and
+    \item $d_w$ is the width of the available flow passage.
+\end{itemize}
+
+
+~\newline
+\subsection{Clogging on a grid of vertical and horizontal bars}
+
+The calculations of the frazil clogging on the vertical and transverse bars follow the same procedures. Therefore, the available flow area for one grid can be calculated as
+
+\begin{equation} \label{eq:avail_flow_area}
+A_w = D_{w,V}l_{B,V}(n_V-1)-w_{f,T}\big[l_{B,T}-n_Vmax(d_{B,V},w_{f,T})\big]n_T
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item subscripts $V$ and $T$ represent the vertical and transverse bars;
+    \item $n_B$ is number of bars; and
+    \item $l_B$ is the length of the bar
+\end{itemize}
+
+
+
+~\newline
+\section{Ice cover impact on the hydrodynamics}
+
+The conventional hydrodynamic equations for free surface flow have been extended to include
+the surface ice effects (Shen 2000 \cite{Shen2000}).
+The continuity equation for the total water discharge can be written as:
+
+\begin{equation} \label{eq:continuity}
+\dfrac{\delta \eta}{\delta t} + \dfrac{\delta q_{tx}}{\delta x} + \dfrac{\delta q_{ty}}{\delta y} = \dfrac{\delta}{\delta t} (C_a t'_i)
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $q_{tx}=q_{lx}+q_{ux}$ and $q_{ty}=q_{ly}+q_{uy}$ are the components of total unit width water discharge;
+    \item $q_{lx}$ and $q_{ly}$ are the components of unit width water discharge beneath the ice layer (lower);
+    \item $q_{ux}=q_{ix}+q_{sx}$ and $q_{uy}=q_{iy}+q_{sy}$ are the components of unit width water discharge in the upper layer;
+    \item $q_{ix}=u_i(\eta-\eta')(1-C_a)$ and $q_{iy}=u_i(\eta-\eta')(1-C_a)$ are the components of unit width water discharge carried by the ice;
+    \item $q_{sx}$ and $q_{sy}$ are the components of unit width water discharge in the ice layer relative to the moving surface ice, or seepage discharge through the ice cover;    
+    \item $\eta$ is the water surface elevation and $\eta'$ is the elevation of the bottom of the ice cover;
+    \item $C_a$ is the surface ice concentration; and
+    \item $u_i$ and $v_i$ are the ice velocity components.
+\end{itemize}
+
+The momentum equations are written as:
+
+\begin{equation} \label{eq:shallowater}
+\begin{aligned}
+\dfrac{\delta q_{tx}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q^2_{tx}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sx}-\tau_{bx}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xx}}{\delta x}+\dfrac{\delta T_{yx}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta x}  \\
+\dfrac{\delta q_{ty}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q^2_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sy}-\tau_{by}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xy}}{\delta x}+\dfrac{\delta T_{yy}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta y}
+\end{aligned}
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item one can generalise $T_{xy}=\varepsilon_{xy}(~ \delta q_{tx}/\delta y + \delta q_{ty}/\delta x ~)$ and $\varepsilon_{xy}$ are the eddy viscosity coefficients;
+    \item $\tau_s$ and $\tau_{b}$ are the shear stresses at the ice-water interface and the bed respectively; and
+    \item $H_t$ is the water depth underneath an equivalent ice-water interface computed from $H_t/H'=(q_t/q_l)^{3/5}$, with $H'$ the water depth beneath the ice layer.
+\end{itemize}
+
+The seepage flow is estimated by
+
+\begin{equation} \label{eq:qs}
+q_s = \lambda_s \dfrac{H_s}{(1-C_d)}S^{1/2}
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $H_s$ is the water depth in the ice layer, $=(\eta-\eta')(1-C_a)$; and
+    \item $\lambda_s$ is a seepage coefficient ranging between 1.0 and 2.5~[m/s], and averaging around 1.6~[m/s] (Beltaos \cite{Beltaos1993}, \cite{Beltaos1999} )
+\end{itemize}
+
+The shear stress components at the bed can be expressed as:
+
+\begin{equation} \label{eq:shear_bed}
+\begin{aligned}
+\tau_bx &= C_f \rho \dfrac{q_x\sqrt{(q^2_x+q^2_y)}}{H'^2}  \\
+\tau_by &= C_f \rho \dfrac{q_y\sqrt{(q^2_x+q^2_y)}}{H'^2}
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
+    \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
+\end{itemize}
+
+The shear stress components at the interface between the ice cover an the water can be expressed as:
+
+\begin{equation} \label{eq:shear_ice}
+\begin{aligned}
+\tau_x &= \rho c_{iw}   \\
+\tau_y &= \rho c_{iw} 
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
+    \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
+\end{itemize}
+
+
+~\newline
+\section{Border ice formation}
+
+Border ice can be divided into two types: static border ice and dynamic border ice.\newline
+
+Static border ice is usually the first ice to appear on the surface. It is essentially the skim ice formation along the banks. Dynamic border ice is due to the accumulation of surface ice floes along the edge of static border ice. The growth of dynamic border ice is
+subjected to a mechanical condition where the adherence of the surface ice floes balances the drag and gravity component on the ice floes. The formulation for the static and dynamic border ice growth in the model is detailed below (Huang 2012 \cite{Huang2012}).
+% The keyword ITHERMOICESWITCH determine if the freeze up simulation is included. Border ice formation is in the part of freeze up simulation.
+
+~\newline
+\subsection{Static border ice}
+
+Ice cover usually first appears as static border ice along banks. Static border ice growth is computed by proximity to border edges of the finite element mesh (either mesh boundaries or by accumulation of border ice where border ice has formed already).\newline
+
+If the thermal and mechanical conditions for static border ice growth are met on a node adjacent to the border ice boundary, ice growth will proceed from the boundary toward that node. The growth continues from node to node until the conditions exceed the thresholds for static border ice growth.\newline
+
+Matousek (1984) \cite{Matousek1984a} proposed the following thresholds for static border ice formation:
+\begin{enumerate}
+	\item The water surface temperature, $T_{ws}$ , is less than a critical value, $T_{cr}$ , for static border ice formation. The critical temperature is $-1.1^{\circ}$C based on data from River Ohre;
+	\item The buoyant velocity of frazil, $v_b$ , is greater than the vertical turbulence velocity, $v'_z$ ; and
+	\item The local depth-averaged velocity, $|\bar{V}|$, is less than the critical velocity for static border ice formation, $V_{cr}$ .
+\end{enumerate}
+
+The first condition is a thermal consideration and the second and third are hydrodynamic consideration. It is noted that the presence of frazil ice is not used as a threshold.\newline
+
+The water surface temperature is computed from the depth-averaged water temperature using an empirical relationship (Matousek 1984a and 1984b) \cite{Matousek1984a} \cite{Matousek1984b}.
+
+\begin{equation} \label{eq:surf_temp}
+T_{ws} = T_w - \dfrac{\phi_{wa}}{1130u+bW}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $T_w$ is the depth-averaged water temperature $(^{\circ}C)$;
+    \item $\phi_{wa}$ is the rate of net heat loss from the water to the atmosphere $(W/m^{2})$;
+    \item $u$ is the local depth-averaged flow velocity $(m/s)$;
+    \item $W$ is the wind velocity $(m/s)$; and
+    \item $b$ is the wind coefficient related to channel surface width $B$ in the wind direction:
+\end{itemize}
+\begin{equation} \label{eq:wind_util_coeff}
+\begin{aligned}
+b &= \quad 15.0\quad & if \quad B \leq 15.0m \\
+b &= -0.9+5.87 \ln B & if \quad B > 15.0m
+\end{aligned}
+\end{equation}
+The value of $b$ is to be calibrated and provided as an input by users.\newline
+
+The buoyancy velocity of the frazil particles was given by Matousek (1984a) \cite{Matousek1984a}:
+
+\begin{equation} \label{eq:buoy_vel}
+v_b = -0.025 T_{ws} + 0.005
+\end{equation}
+
+The expression for the vertical turbulence velocity, including the effect of wind-generated  turbulence was developed by Lal and Shen (1989) \cite{Lal&Shen1989}:
+
+\begin{equation} \label{eq:vert_turb_vel}
+v'_z = \Bigg[ \bigg( C_T^{0.5} g^{0.5} \frac{un_b}{R^\frac{1}{6}} \bigg) ^{3}+C_{w^*} \bigg(  C_D\frac{\rho_a}{\rho} \bigg) ^\frac{3}{2}W^3 \Bigg]^{^1/_3}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $C_T$ is a coefficient which relates bed shear stress to turbulent fluctuation velocity, which was found to lie between 0.2 and 0.3 (Rodi, 1980) \cite{Rodi1980};
+    \item $n_b$ is the bed Manning’s coefficient;
+    \item $R$ is the hydraulic radius ($m$);
+    \item $C_{w^*}$ is a constant explaining the efficiency of wind energy utilization, which was selected based on experimental observations, assumed to be 1.0; and
+    \item $C_D$ is the wind drag coefficient equal to $1.3 \times 10^{-3}$.
+\end{itemize}
+
+\renewcommand{\labelitemi}{\textbullet}
+Based on past ice modelling studies (for instance the freeze up of the upper St. Lawrence River, Canada), the critical water surface temperature and depth-averaged water velocity were calibrated:
+\begin{itemize}
+    \item The critical water surface temperature given by Matousek (1984a) \cite{Matousek1984a} $T_{cr} = -1.1^{\circ}C$ was found to work well.
+    \item Michel et al. (1980) \cite{Michel1980} found that when $V/V_c < 0.167$, static border ice or skim ice will grow. $V_c$ is the maximum depth-averaged velocity for border ice formation, i.e.\ when $V>V_c$ no border ice will grow.\newline
+    Later, Shen and Van DeValk (1984) \cite{Shen&VanDevalk1984} found $V_c$ = 1.2 ft/s. Based on this, the critical velocity for static border ice formation is set by default at $V_{cr} = 0.07m/s$.
+\end{itemize}
+\renewcommand{\labelitemi}{$\triangleright$}
+
+~\newline
+\subsection{Dynamic border ice}
+
+Dynamic border ice growth is due to the accretion of surface ice on the edge of static border ice. The formulation of Michel et al. (1980) \cite{Michel1980} is used in the present model, with modifications on the value of the critical velocity. Michel et al. developed a dimensionless relationship for the lateral growth rate of dynamic border ice:
+
+\begin{equation} \label{eq:dyn_bord_ice}
+\frac{\rho_w L_i \Delta W}{\Delta \phi} = 14.1 V_*^{-0.93} N^{1.08}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $L_i$ is the latent heat of fusion of ice $(J/kg)$;
+    \item $\Delta W$ is the growth rate of dynamic border ice $(m/s)$;
+    \item $\Delta\phi = h_{wa}(t_w-t_a)$ is the linear heat loss through the water-air interface $(W/m^2)$;
+    \item $V_* = \dfrac{u}{V_c}$ is the velocity criteria for dynamic border ice growth;
+    \item $V_c$ is the maximum water velocity where a surface ice parcel can adhere to border ice; and $N$ is the areal concentration of surface ice.
+\end{itemize}
+
+Michel et al. (1980) \cite{Michel1980} found that the critical velocity for dynamic border ice formation was $V_c = 1.2~[m/s]$. Matousek (1984) \cite{Matousek1984a} found the critical velocity to be $V_c = 0.4~[m/s]$. Shen and Van DeValk (1984) \cite{Shen&VanDevalk1984} also found the critical velocity for dynamic border ice formation to be $V_c = 0.4~[m/s]$ for the upper St. Lawrence River.\newline
+
+Michel et al. (1980) \cite{Michel1980} found that \eqref{eq:dyn_bord_ice} is valid for $0.167<V_*<1.0$. When $V_*<0.167$ static border ice or skim ice will grow. When $V_*>1.0$ no border ice will grow. The lower limit is used
+for the limiting condition for static border ice growth $u \le V_{cr} = V_*V_c = 0.167*0.4 = 0.07~[m/s]$ (Shen and van DeValk 1984) \cite{Shen&VanDevalk1984}. Dynamic border ice growth is also limited by areal concentration of surface ice (Michel et al. 1980) \cite{Michel1980}. Only static border ice can grow if $N<0.1$ and \eqref{eq:dyn_bord_ice} should be used for dynamic border ice growth only if $N>0.1$.\newline
+
+The thermal growth of border ice thickness is determined using the following equation, neglecting snow and white ice thickness and assuming the initial border ice thickness is very small:
+
+\begin{equation} \label{eq:therm_bord_ice}
+\frac{dh_i}{dt} = \frac{-\phi_R+\alpha+\beta(T_m-T_a)}{\rho_iL}
+\end{equation}
+
+
+~\newline
+\section{Skim ice run}
+
+Skim ice run occurs under the same calm flow conditions as static border ice but is not attached to the riverbank. Skim ice is generated when the surface water temperature is supercooled and the turbulence intensity in the river due to low flow and wind velocities. Matousek (1984) \cite{Matousek1984a} developed the following criteria for skim ice formation:
+
+\begin{enumerate}
+	\item The water surface temperature is supercooled, $T_{ws}<^{\circ}0C$;
+	\item The buoyancy velocity is greater than the vertical component of the turbulence velocity, $v_b>v'_z$;
+	\item Skim ice is formed in the open water portion of the area where the conditions are met.
+\end{enumerate}
+
+~\newline
+\subsection{Numerical Simulation}
+
+The calculation of skim ice will be performed on finite element grids. All variables in the conditions above will be the average of the nodal values for each element, i.e.
+
+\begin{equation} \label{eq:Tw_el}
+T_w = (T_{w1}+T_{w2}+T_{w3})/3.0
+\end{equation}
+
+\begin{equation} \label{eq:vb_el}
+v_b = (v_{b1}+v_{b2}+v_{b3})/3.0
+\end{equation}
+
+\begin{equation} \label{eq:vz_el}
+v'_z = (v'_{z1}+v'_{z2}+v'_{z3})/3.0
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item subscripts $1$, $2$ and $3$ denote the three nodes of the current triangular finite element.
+\end{itemize}
+
+In the model, there are two possibilities when skim ice is produced in a finite element: 1) there is no ice parcel in the element, and 2) there are ice parcels in the element, but the ice concentration of the current element is less than 1.0.\newline
+
+For case 1), when there is no parcel in a finite element, then a new ice parcel will be created with the following initial values:
+
+\begin{equation} \label{eq:new_ice1}
+N = N_{\max} = 1.0
+\end{equation}
+
+\begin{equation} \label{eq:new_ice2}
+h_0 = 0.001m
+\end{equation}
+
+\begin{equation} \label{eq:new_ice3}
+A = A_e
+\end{equation}
+
+\begin{equation} \label{eq:new_ice4}
+M_{is} = \rho_i h_0 N_{\max} A_e
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $N$ is the concentration of new parcel;
+    \item $h_0$ is the initial thickness of the solid part of new parcel;
+    \item $A$ is the area of the new parcel;
+    \item $M_{is}$ the mass of solid part of new parcel;
+    \item $A_e$ is the area of the finite element;
+    \item $N_{\max}$ is the maximum ice concentration of ice parcel with only single layer ice pans and is set at 1.0.
+\end{itemize}
+The velocity of the new parcel is set as the flow velocity at the centre of current finite element unit. The frazil thickness and mass for the new parcel are zero.\newline
+
+For case 2), when there are ice parcels in the element and the ice concentration in the element is less than 1.0, the total mass of new skim ice which can be produced in the element unit will be calculated first and then these mass will be distributed to the parcels in the current finite element unit according to the ratio of open water area of the calculated parcel to the total open water area of all parcels in the current finite element unit. The mass of new skim ice can be created in a finite element unit is:
+
+\begin{equation} \label{eq:new_ice_mass}
+\Delta M_{is} = \rho_i A_e (1-N_e) h_0
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\Delta M_{is}$ is the mass of newly created skim ice; and
+    \item $N_e$ is the current ice concentration of the element and can be calculated by averaging the node concentrations of the element, e.g.\ $N_e=(N_1+N_2+N_3)/3.0$.
+\end{itemize}
+
+The total mass of newly created skim ice, $\Delta M_{is}$, will be distributed to
+the existing parcels in the element according to the ratio of open water area of calculated parcel to the total open water area of all parcels in the current element. If the solid ice thickness, $h_{is}$, and mass, $M_{is}$, frazil ice thickness, $h_{if}$, and mass, $M_{if}$, and concentration, $N_i$, are known, then the area of $j^{th}$ parcel, $A_{i,j}$, is
+
+\begin{equation} \label{eq:new_ice_area}
+A_{i,j} = \frac {M_{is,j}+M_{if,j}}{\rho_iN_{i,j}\big[h_{is,j}+h_{if,j}(1-e_f)\big]}
+\end{equation}
+and the open water area of $j^{th}$ parcel is $A_{i,j}(1-N_{i,j})$.\newline
+
+The ratio of open water area of $j^{th}$ parcel to the total open water area of all parcels inside the current element unit is
+
+\begin{equation} \label{eq:prl_area}
+\dfrac{A_{i,j}(1-N_{i,j})}{\displaystyle\sum_{k}^{}A_{i,k}(1-N_{i,k})}
+\end{equation}
+
+According to this ratio, the increased ice mass of $j^{th}$ parcel is
+
+\begin{equation} \label{eq:inc_ice_mass}
+\delta M_{is,j} =  \dfrac{A_{i,j}(1-N_{i,j})}{\displaystyle\sum_{k}^{}A_{i,k}(1-N_{i,k})} \Delta M_{is}
+\end{equation}
+
+and the increased ice area of $j^{th}$ parcel is
+
+\begin{equation} \label{eq:inc_ice_area}
+\delta A_{i,j} =  \dfrac{A_{i,j}(1-N_{i,j})}{\displaystyle\sum_{k}^{}A_{i,k}(1-N_{i,k})} A_e (1-N_e)
+\end{equation}
+
+After the mass distribution of the newly created skim ice, the thickness of ice parcels in the element becomes:
+
+\begin{equation} \label{eq:new_ice_thickness1}
+\begin{aligned}if \quad A_{i,j}(1-N_{i,j})\ge\delta A_{i,j} \quad \begin{cases}
+h_{is,j} &= \dfrac{M_{is,j}+\delta M_{is,j}}{\rho_iA_{i,j}N_{\max}}\\
+h_{if,j} &= \dfrac{M_{if,j}}{\rho_iA_{i,j}N_{\max}(1-e_f)}
+\end{cases}
+\end{aligned}
+\end{equation}
+
+Or
+
+\begin{equation} \label{eq:new_ice_thickness2}
+\begin{aligned}if \quad A_{i,j}(1-N_{i,j})<\delta A_{i,j} \quad \begin{cases}
+h_{is,j} &= \dfrac{M_{is,j}+\delta M_{is,j}}{\rho_i(A_{i,j}N_{i,j}+\delta A_{i,j})N_{\max}}\\
+h_{if,j} &= \dfrac{M_{if,j}}{\rho_i(A_{i,j}N_{i,j}+\delta A_{i,j})N_{\max}(1-e_f)}
+\end{cases}
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $A_{i,j}$ is the area of $j^{th}$ ice parcel in the current finite element unit
+\end{itemize}
+The concentration of ice parcels in the current element is reset to maximum ice concentration, $1.0$, for skim ice parcels after the thickness recalculation:
+
+\begin{equation} \label{eq:conc_ice_reset}
+N_{i,j} = N_{\max} = 1.0
+\end{equation}
+
+If the skim ice parcel encounters a portion of the river where the turbulence is high or is subjected to internal stress from other parcels or solid objects, the skim ice will break into fragments. This is because the skim ice is very thin and weak initially. If the skim ice parcel does
+fragment, it will have the same mass but it will have the concentration of ice dynamics parcels, $N_{\max}=0.6$. The skim ice parcel will then be treated as a normal surface ice parcel.
+
+
+~\newline
+\section{Ice dynamics}
+
+A Lagrangian discrete-parcel method (DPM) (Shen et al. 1993 \cite{Shen1993}) is used to simulate the dynamics of surface ice transport. The theoretical background underlying this method is smoothed particle hydrodynamics (SPH) (Lucy 1977 \cite{Lucy1977}, and Gingold and Monaghan 1977 \cite{Gingold1977}). The basic concept of the method is that the ice, considered as a continuum, can be represented by a sufficiently large number of individual parcels. The algorithm simulates the surface ice with moving parcels, which have mass, momentum, and energy. The non-advective terms in the equation are calculated from the properties of parcels within the vicinity of the parcel of interest through kernel interpolation. The interpolations are made directly on the Lagrangian parcels.
+
+~\newline
+\subsection{Ice Dynamic Equations}
+
+The surface ice run is considered as a two-dimensional continuum. The size of individual ice pieces may vary over a large range, from large broken ice pieces to slush or skim ice. As long as the size of ice pieces is much smaller than the width of the river, the continuum assumption is considered to be valid, which is the case for most of the ice runs and ice jams.\newline
+
+The momentum equation of the surface ice can be written in Lagrangian form as (Shen et al. 1990 \cite{Shen 1990})
+
+\begin{equation} \label{eq:mom_ice_lagrn}
+M_i \dfrac{D\vv{V_i}}{Dt} = \vv{R} + \vv*{F}{a} + \vv*{F}{w} + \vv{G}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $M_i=\rho_iNt_i$ = ice mass per unit area;
+    \item $\dfrac{D\vv*{V}{i}}{Dt}$ = acceleration of the ice parcel;
+    \item $\vv*{V}{i}$ = ice velocity;
+    \item $\vv{R}$ = internal ice resistance;
+    \item $\vv*{F}{a}$ = wind drag force;
+    \item $\vv*{F}{w}$ = water drag force;
+    \item $\vv{G}$ = gravitational force component due to water surface slope; and
+    \item $\rho_i$, $N$, $t_i$ = density, concentration, and thickness of ice, respectively.
+\end{itemize}
+~\newline
+
+Each of the force terms in the momentum equation are expressed in two-dimensional form as
+
+$\vv{R}$ = internal ice resistance = $R_x\vv{i}+R_y\vv{j}$:
+
+\begin{equation} \label{eq:int_resistnc_x}
+R_x = \dfrac{\partial}{\partial x} (\sigma_{xx}Nt_i) +  \dfrac{\partial}{\partial y} (\sigma_{xy}Nt_i)
+\end{equation}
+
+\begin{equation} \label{eq:int_resistnc_y}
+R_y = \dfrac{\partial}{\partial x} (\sigma_{yx}Nt_i) +  \dfrac{\partial}{\partial y} (\sigma_{yy}Nt_i)
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\sigma_{xx}$, $\sigma_{yy}$ are the normal stress components; and
+    \item $\sigma_{xy}$, $\sigma_{yx}$ are the shear stress components.
+\end{itemize}
+These stresses can be determined by a proper constitutive relationship, which will be discussed in the next section.\newline
+
+The wind drag at the air-ice interface $\vv*{F}{a}$ is the sum $(\tau_{ax}N)\vv{i} + (\tau_{ay}N)\vv{j}$, where:
+
+\begin{equation} \label{eq:wind_drag_x}
+\tau_{ax} = \rho_ac_a^{(i-a)}|\vv{W}|W_x
+\end{equation}
+
+\begin{equation} \label{eq:wind_drag_y}
+\tau_{ay} = \rho_ac_a^{(i-a)}|\vv{W}|W_y
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\vv{W}=W_x\vv{i}+W_y\vv{j}$ is the wind velocity at $10~[m]$ above water surface;
+    \item $\rho_a$ is the density of the air; and
+    \item $c_a^{(i-a)}$ is the wind drag coefficient for ice, which incorporates both the frictional and form drag effects.
+\end{itemize}
+
+~\newline
+The water drag at the ice-water interface $\vv*{F}{w}$ is the sum $(\tau_{wx}\dfrac{N}{N_{\max}})\vv{i} + (\tau_{wy}\dfrac{N}{N_{\max}})\vv{j}$, where:
+
+\begin{equation} \label{eq:water_drag_x}
+\tau_{wx} = \rho c_w|\vv*{V}{w}-\vv*{V}{i}|(V_{wx}-u)
+\end{equation}
+
+\begin{equation} \label{eq:water_drag_y}
+\tau_{wy} = \rho c_w|\vv*{V}{w}-\vv*{V}{i}|(V_{wy}-v)
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\vv*{V}{i}=u\vv{i}+v\vv{j}$, and $u,v$ are the ice velocity components in $x$ and $y$ directions, respectively;
+    \item $\vv*{V}{w}$ is the depth-averaged water velocity; and
+    \item $c_w$ = water drag coefficient.
+\end{itemize}
+
+~\newline
+The gravitational force due to the water surface slope, $\vv{G}$, is the sum $G_x\vv{i} + G_y\vv{j}$, where:
+
+\begin{equation} \label{eq:grav_slope_x}
+G_x = -M_i \; g \dfrac{\partial \eta}{\partial x}
+\end{equation}
+
+\begin{equation} \label{eq:grav_slope_y}
+G_y = -M_i \; g \dfrac{\partial \eta}{\partial y}
+\end{equation}
+
+~\newline
+This model applies a Mohr-Coulomb yield criterion to calculate the frictional force at solid boundaries as:
+
+\begin{equation} \label{eq:mc_friction}
+F_f = F_c + F_N \tan \phi_B
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $F_f$ is the frictional force between ice and the solid boundary;
+    \item $F_c$ is the ice cohesive force;
+    \item $F_N$ is the normal ice force against the boundary; and
+    \item $\phi_B$ is dynamic friction angle.
+\end{itemize}
+
+~\newline
+\subsection{Constitutive Law}
+
+The viscoelastic-plastic (VEP) model (Ji et al. 2004 \cite{Ji2004}) is used to calculate the internal ice stresses.  The equation for the viscoelastic stress-strain relationship in two dimensions can be written as:
+
+\begin{equation} \label{eq:viscoelastic}
+\sigma_{ij} = 2\eta_V \dot{\varepsilon}_{ij} + (\zeta_V-\eta_V)\dot{\varepsilon}_{kk}\delta_{ij} + 2G\varepsilon_{ij} + (K-G) \varepsilon_{kk}\delta_{ij} - P_r\delta_{ij}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $K$ and $G$ are the elastic bulk and shear moduli, respectively;
+    \item $\zeta_V$ and $\eta_V$ are the bulk and shear viscosities, respectively;
+    \item $P_r$ is the hydrostatic pressure; and
+\end{itemize}
+
+\begin{equation} \label{eq:elastic_moduli}
+K = \dfrac{E}{2(1-\upsilon)} \qquad \qquad G = \dfrac{E}{2(1+\upsilon)}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $E$ is the Young's modulus; and
+    \item $\upsilon$ Poisson's ratio.
+\end{itemize}
+The values of Young's modulus, $E$, for ice covers typically vary from 1.0 to $3.0~[GPa]$ (Beltaos 1984 \cite{Beltaos1984}). It is obvious that the value of $E$ for ice rubble is much lower. The value of Young's modulus used in the model is $1.0\times 10^3~[Pa]$.\newline
+
+The Mohr-Coulomb yield criterion in Figure \ref{fig:mohr-coulomb-yield-2d}  can be written as:
+
+\begin{equation} \label{eq:mc_yield1}
+| \tau_n | = c_{coh} - \sigma_n \tan \varphi
+\end{equation}
+
+where,
+\begin{equation} \label{eq:mc_normal}
+\begin{aligned}
+\sigma_n &= \frac{1}{2}(\sigma_1 + \sigma_2) + \frac{1}{2}(\sigma_1 - \sigma_2) \sin \varphi \\
+\tau_n &= \frac{1}{2}(\sigma_1 - \sigma_2) \cos \varphi
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\tau_n$ and $\sigma_n$ are the shear and normal stresses on the shearing plane;
+    \item $c_{coh}$ is the cohesion constant;
+    \item $\varphi$ is the ice angle of internal friction; and
+    \item $\sigma_1$ and $\sigma_2$ are the principle stresses.
+\end{itemize}
+
+\begin{multicols}{2}[]
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.5]}{./graphics/figure-4.png}
+    \end{center}
+    \caption{Mohr-Coulomb in 2D }
+    \label{fig:mohr-coulomb-yield-2d}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.5]}{./graphics/figure-5.png}
+    \end{center}
+    \caption{Mohr-Coulomb in 2D }
+    \label{fig:mohr-coulomb-yield-3d}
+\end{figure}
+
+\end{multicols}
+
+~\newline
+Equation \eqref{eq:mc_yield1} can also be written as
+
+\begin{equation} \label{eq:mc_yield2}
+f(\sigma_1,\sigma_2) = \sigma_1 - \sigma_2 + (\sigma_1 +\sigma_2)\sin\varphi - 2c\cos\varphi = 0
+\end{equation}
+
+The Mohr-Coulomb yielding surface is a hexagonal cone in the 3-D principle stress space, which is shown in Figure \ref{fig:mohr-coulomb-yield-3d}.\newline
+
+The 3-D Mohr-Coulomb formula can be written as
+
+\begin{equation} \label{eq:mc_3d1}
+\begin{aligned}
+\  \Big\lbrace (\sigma_1-\sigma_2)^2 + \big[ (\sigma_1+\sigma_2)\sin\varphi - 2c\cos\varphi \big] ^2 \Big\rbrace & \\
+\cdot \Big\lbrace (\sigma_2-\sigma_3)^2 + \big[ (\sigma_2+\sigma_3)\sin\varphi - 2c\cos\varphi \big] ^2 \Big\rbrace & \\
+\cdot \Big\lbrace (\sigma_1-\sigma_3)^2 + \big[ (\sigma_1+\sigma_3)\sin\varphi - 2c\cos\varphi \big] ^2 \Big\rbrace & = 0 \  
+\end{aligned}
+\end{equation}
+
+or
+
+\begin{equation} \label{eq:mc_3d2}
+\begin{aligned}
+\ when \quad \sigma_1>\sigma_3>\sigma_2, \qquad & \sigma_1-\sigma_2=\pm\big[(\sigma_1+\sigma_2)\sin\varphi - 2c\cos\varphi\big]\\
+\ when \quad \sigma_2>\sigma_1>\sigma_3, \qquad & \sigma_2-\sigma_3=\pm\big[(\sigma_2+\sigma_3)\sin\varphi - 2c\cos\varphi\big]\\
+\ when \quad \sigma_1>\sigma_2>\sigma_3, \qquad & \sigma_1-\sigma_3=\pm\big[(\sigma_1+\sigma_3)\sin\varphi - 2c\cos\varphi\big]\  
+\end{aligned}
+\end{equation}
+
+~\newline
+Generally, when the hydrostatic pressure is not zero, i.e.\ the principle stress in $z$ direction is $\sigma_3=-P_0$, a hexagon can be obtained from the hexagonal cone, which is shown in Figure \ref{fig:mohr-coulomb-criteria}(a). The three factors of the Mohr-Coulomb criterion, i.e.\ frictional angle, cohesion and hydrostatic pressure, are also shown in this figure. If the hydrostatic pressure is set to zero, i.e.\ $\sigma_3=-P_0=0$, which is a plane stress problem in the principle stress plane, $\sigma_1-\sigma_2$ (Figure \ref{fig:mohr-coulomb-criteria}(b)). When there is no ice cohesion, i.e.\ $c_{coh}=0$, the yielding surface can be obtained as in Figure \ref{fig:mohr-coulomb-criteria}(c).\newline
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.42]}{./graphics/figure-6.png}
+    \end{center}
+    \caption{Mohr-Coulomb criteria}
+    \label{fig:mohr-coulomb-criteria}
+\end{figure}
+
+~\newline
+The shearing curve of Mohr-coulomb criterion can be written as:
+
+\begin{equation} \label{eq:mc_shearcurve1}
+\begin{aligned}
+\sigma_1 &= \sigma_2 \dfrac{1-\sin\varphi}{1+\sin\varphi} +2c_{coh} \dfrac{\cos\varphi}{1+\sin\varphi} \\
+\sigma_2 &= \sigma_1 \dfrac{1+\sin\varphi}{1-\sin\varphi} -2c_{coh} \dfrac{\cos\varphi}{1-\sin\varphi}
+\end{aligned}
+\end{equation}
+or
+\begin{equation} \label{eq:mc_shearcurve2}
+\begin{aligned}
+\sigma_1 &= K_D\sigma_2 +2c_{coh} \sqrt{K_D} \\
+\sigma_2 &= K_C\sigma_1 -2c_{coh} \sqrt{K_C}
+\end{aligned}
+\end{equation}
+
+where
+
+\begin{equation} \label{eq:KDKC}
+\begin{aligned}
+\ K_D = \dfrac{1-\sin\varphi}{1+\sin\varphi} = \tan^2\bigg(\frac{\pi}{4}-\frac{\varphi}{2}\bigg) 
+& \qquad &
+\sqrt{K_D} = \dfrac{\cos\varphi}{1+\sin\varphi} = \tan\bigg(\frac{\pi}{4}-\frac{\varphi}{2}\bigg)\\
+ K_C = \dfrac{1+\sin\varphi}{1-\sin\varphi} = \tan^2\bigg(\frac{\pi}{4}+\frac{\varphi}{2}\bigg) 
+& \qquad &
+\sqrt{K_C} = \dfrac{\cos\varphi}{1-\sin\varphi} = \tan\bigg(\frac{\pi}{4}+\frac{\varphi}{2}\bigg)\
+\end{aligned}
+\end{equation}
+
+~\newline
+If we consider the yielding in the vertical direction ($\sigma_1-\sigma_3$ and $\sigma_2-\sigma_3$) as divergence and convergence pressure, then we have
+
+\begin{equation} \label{eq:div_tens_str}
+\begin{aligned}
+\ \sigma_T &= -K_DP_0+2c_{coh} \sqrt{K_D}\\
+  \sigma_C &= -K_CP_0-2c_{coh} \sqrt{K_C}\
+\end{aligned}
+\end{equation}
+
+~\newline
+From Figure \ref{fig:mohr-coulomb-criteria}(c) we can see the tensile stress will be negative when the cohesion $c=0$, and the divergence stress, $\sigma_D$, is introduced instead of the tensile stress, $\sigma_T$.\newline
+
+When the ice cover is in plastic failure, the total strain includes two portions: elastic deformation and plastic deformation, written in incremental form as
+
+\begin{equation} \label{eq:inc_el_pl}
+d\varepsilon_{ij} = d\varepsilon_{ij}^e + d\varepsilon_{ij}^p
+\end{equation}
+
+The basic plasticity constitutive equation can be written as
+
+\begin{equation} \label{eq:plas_con}
+d\sigma_{ij} = \mathbf{D}_{ijkl}^e(d\varepsilon_{kl} + d\varepsilon_{kl}^p)
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $D_{ijkl}^e$ is the elastic modulus matrix.
+\end{itemize}
+
+~\newline
+According to the Drucker’s Postulate, the plastic strain rate must be normal to a plastic potential function $\Psi$, which is known as the normality rule:
+
+\begin{equation} \label{eq:drucker}
+d\mathbf{\varepsilon}_{ij}^p = d\lambda \dfrac{\partial \Psi}{\partial \sigma_{ij}}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item  $d\lambda$ is the plastic multiplier and is determined through the consistency condition; and
+    \item $\Psi$ is the plastic potential function.
+\end{itemize}
+In this model, the associated flow rule is adopted. The plastic potential function $\Psi$ is set to the yield surface $f$.
+
+~\newline
+For ice dynamics, the constitutive model is simplified to a plane stress problem in 2D, and the hydrostatic pressure in the vertical direction can be regarded as the mean value of $\overline{\sigma}_z$, which can be expressed as:
+
+\begin{equation} \label{eq:hyd_press_vert}
+\begin{aligned}
+\overline{\sigma}_z &= \dfrac{1}{t_i} \int_{-t2}^{t1} \sigma_z dz \\
+ &= \dfrac{1}{2} \rho_i \bigg(1-\dfrac{\rho_i}{\rho_w}\bigg) gt_i
+\end{aligned}
+\end{equation}
+
+~\newline
+Considering the influence of ice concentration, the mean vertical hydrostatic pressure can be written as (Shen et al., 1990 \cite{Shen1990})
+
+\begin{equation} \label{eq:hyd_press_vert_ice}
+P_0 = \bigg(1-\dfrac{\rho_i}{\rho_w}\bigg) \dfrac{\rho_i gt_i}{2} \bigg(\dfrac{N}{N_{\max}}\bigg)^j
+\end{equation}
+
+~\newline
+The hydrostatic pressure in the horizontal direction can be calculated as
+
+\begin{equation} \label{eq:hyd_press_hor}
+P_r = K_0 P_0
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $P_r$ and $P_0$ are the hydrostatic pressure term in the horizontal and vertical directions, respectively; and
+    \item $K_0$ is the pressure term transfer coefficient.
+\end{itemize}
+Similar to methods in soil mechanics, $K_0$ should be determined experimentally. If ice cohesion is not considered, the pressure term transfer coefficient can be determined as
+\begin{equation} \label{eq:press_trans_coeff}
+K_0 = 1 - \sin\varphi
+\end{equation}
+
+~\newline
+According to the equations \eqref{eq:mc_shearcurve1} and \eqref{eq:mc_shearcurve2}, when ice is yielding in vertical direction with convergence or divergence, i.e. passive or active failure, the critical strength can be calculated as:
+
+\begin{equation} \label{eq:fail_crit_strength1}
+\sigma_{C,D} = -\tan^2 
+\bigg( \dfrac{\pi}{4} \pm \dfrac{\varphi}{2} \bigg) 
+\bigg( 1-\dfrac{\rho_i}{\rho_w}\bigg) 
+\dfrac{\rho_i gt_i}{2}
+\bigg( \dfrac{N}{N_{\max}}\bigg)^j
+\end{equation}
+
+or it can be written as
+
+\begin{equation} \label{eq:fail_crit_strength2}
+\sigma_C = -K_C P_0 \qquad \sigma_D = -K_D P_0
+\end{equation}
+
+
+~\newline
+\subsection{SPH Formulation}
+
+The ice dynamic equations are solved using the Smoothed Parcel Hydrodynamics (SPH) method. The movement of ice is simulated with a sufficiently large number of parcels, which carry mass, momentum, and energy. The term \textit{parcel} represents a material element, which is an ice parcel containing a collection of ice pieces and may have open water areas. We define $m_j$ and $M_j$ as the mass and mass density of parcel $j$ located at $\vv{r}_j$, and $n_j$ is the number density, i.e.\ the number of parcels per unit area. By considering that $M_j=n_jm_j$, the kernel estimation of a function $f(\vv{r})$ can be expressed as
+
+\begin{equation} \label{eq:kernel_est_fn}
+\begin{aligned}
+\widetilde{f}(\vv{r},l) &= 
+\displaystyle\sum_{j=1}^{N} \dfrac{f_j}{n_j} W(\vv{r}-\vv*{r}{j},l) \\
+ &= \displaystyle\sum_{j=1}^{N} {f_j} \dfrac{m_j}{M_j} W(\vv{r}-\vv*{r}{j},l)
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $l$ is the smoothing length, which determines the range of influence of the interpolation kernel $W$; and
+    \item $j$ is the index of the neighbouring parcels.
+\end{itemize}
+
+In the present study, the following Gaussian kernel is used:
+\begin{equation} \label{eq:kernel_gauss}
+\begin{aligned}
+W(\vv{r}-\vv*{r}{j},l) &= G(\vv{r},\vv*{r}{j},l) \\
+&= \dfrac{1}{\pi l^2} e^ {-\frac{(\vv{r}-\vv*{r}{j})^2}{l^2}}
+\end{aligned}
+\end{equation}
+
+The mass density at the location of parcel $k$, $\vv*{r}{k}$, can be obtained from \eqref{eq:kernel_est_fn} as
+
+\begin{equation} \label{eq:mass_dens_k}
+\begin{aligned}
+M_k &= \displaystyle\sum_{j}^{} m_j W (\vv*{r}{k}-\vv*{r}{j},l) \\
+&= \displaystyle\sum_{j}^{} m_j W_{kj}
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $W_{kj}$ denotes the average value of the interpolation kernels of parcels $k$ and $j$; and
+    \item  $W_{kj} = \dfrac {\big[W(\vv*{r}{kj},l_k)+W(\vv*{r}{kj},l_j)\big]}{2}$ (Monaghan 1985 \cite{Monaghan1985}).
+\end{itemize}
+
+In this form the ice mass is automatically conserved. The ice mass density can then be used to calculate the ice concentration. The ice area concentration is first calculated from the single layer ice thickness $t_{i_o}$, i.e.\ $N_k=M_k / (\rho_i t_{i_o})$. The ice concentration is limited by its maximum value $N_{\max}$. When this limit is reached, mechanical thickening occurs. Since $M_k=\rho_i N_k t_{i_o} = \rho_i N_{\max}(t_i)_k$, the ice thickness is modified to $(t_i)_k = M_k / (\rho_i N_{\max})$.
+
+~\newline
+The momentum balance of particle $k$ gives its acceleration
+
+\begin{equation} \label{eq:accn_k}
+\begin{aligned}
+\vv*{a}{k} &= \bigg(\dfrac{D\vv{V}}{Dt}\bigg)_k \\
+&= \dfrac{1}{M_k} \bigg[\vv*{R}{k} + (\vv*{F}{a})_k + (\vv*{F}{w})_k + \vv*{G}{k} \bigg]
+\end{aligned}
+\end{equation}
+
+The internal and external forces can be calculated using the SPH method as (Shen et al. 2000 \cite{Shen2000})
+
+~\newline
+Internal ice resistance $ ( \vv{R} )_k = \vv{i}(R_x)_k + \vv{j}(R_y)_k$:
+
+\begin{equation} \label{eq:int_ice_res}
+\begin{aligned}
+\dfrac{1}{M_k}(R_x)_k &=
+  \displaystyle\sum_{j}^{} m_j 
+  \bigg\lbrace \bigg[\dfrac{(\sigma_{xx}Nt_i)_k}{M_k^2} + \dfrac{(\sigma_{xx}Nt_i)_j}{M_j^2}\bigg] 
+  \dfrac{\partial W_{kj}}{\partial x} + 
+  \bigg[\dfrac{(\sigma_{xy}Nt_i)_k}{M_k^2} + \dfrac{(\sigma_{xy}Nt_i)_j}{M_j^2}\bigg] 
+  \dfrac{\partial W_{kj}}{\partial y} \bigg\rbrace
+\\ \dfrac{1}{M_k}(R_y)_k &=
+   \displaystyle\sum_{j}^{} m_j 
+   \bigg\lbrace \bigg[\dfrac{(\sigma_{yy}Nt_i)_k}{M_k^2} + \dfrac{(\sigma_{yy}Nt_i)_j}{M_j^2}\bigg] 
+   \dfrac{\partial W_{kj}}{\partial y} + 
+   \bigg[\dfrac{(\sigma_{yx}Nt_i)_k}{M_k^2} + \dfrac{(\sigma_{yx}Nt_i)_j}{M_j^2}\bigg] 
+   \dfrac{\partial W_{kj}}{\partial x} \bigg\rbrace
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $(\sigma_{xx})_k$ , $(\sigma_{yy})_k$ and $(\sigma_{xy})_k = (\sigma_{yx})_k$ are internal stresses at $\vv*{r}{k}$ where parcel $k$ is located.
+\end{itemize}
+
+~\newline
+From the viscous constitutive law the internal stresses can be expressed in terms of velocity gradients, viscosity coefficients, and ice pressure as:
+
+\begin{equation} \label{eq:int_ice_res_xx}
+\begin{aligned}
+(\sigma_{xx})_k &= 2\upsilon_k \Big(\dfrac{\partial u}{\partial y}\Big)_k 
+  - (\zeta_k-\upsilon_k) 
+  \bigg[\Big(\dfrac{\partial u}{\partial x}\Big)_k + \Big(\dfrac{\partial v}{\partial y}\Big)_k\bigg] - \dfrac{P_k}{2} \\
+(\sigma_{yy})_k &= 2\upsilon_k \Big(\dfrac{\partial v}{\partial y}\Big)_k - (\zeta_k-\upsilon_k) 
+\bigg[\Big(\dfrac{\partial u}{\partial x}\Big)_k + \Big(\dfrac{\partial v}{\partial y}\Big)_k\bigg] - \dfrac{P_k}{2} \\
+(\sigma_{xy})_k &= \upsilon_k 
+\bigg[\Big(\dfrac{\partial v}{\partial x}\Big)_k + \Big(\dfrac{\partial u}{\partial y}\Big)_k\bigg]
+\end{aligned}
+\end{equation}
+
+~\newline
+The velocity gradients can be expressed as:
+
+\begin{equation} \label{eq:vel_grad1}
+\begin{aligned}
+\Big(\dfrac{\partial u}{\partial x}\Big)_k &= 
+\dfrac{1}{M_k} \displaystyle\sum_{j}^{} m_j (u_j-u_k) \dfrac{\partial W_{kj}}{\partial x} \\
+\Big(\dfrac{\partial u}{\partial y}\Big)_k &= 
+\dfrac{1}{M_k} \displaystyle\sum_{j}^{} m_j (u_j-u_k) \dfrac{\partial W_{kj}}{\partial y} \\
+\Big(\dfrac{\partial v}{\partial x}\Big)_k &= 
+\dfrac{1}{M_k} \displaystyle\sum_{j}^{} m_j (v_j-v_k) \dfrac{\partial W_{kj}}{\partial x} \\
+\Big(\dfrac{\partial v}{\partial y}\Big)_k &= 
+\dfrac{1}{M_k} \displaystyle\sum_{j}^{} m_j (v_j-v_k) \dfrac{\partial W_{kj}}{\partial y}
+\end{aligned}
+\end{equation}
+
+~\newline
+Wind drag $(\vv{F}{a})_k = \vv{i} (\tau_{ax}N)_k + \vv{j} (\tau_{ay}N)_k$:
+
+\begin{equation} \label{eq:wind_drag1}
+\begin{aligned}
+(\tau_{ax})_k  &= \rho_a c_a |\vv{W}|_k (W_x)_k \\
+(\tau_{ay})_k  &= \rho_a c_a |\vv{W}|_k (W_y)_k
+\end{aligned}
+\end{equation}
+
+~\newline
+Water drag $(\vv*{F}{w})_k = \vv{i} (\tau_{wx}N)_k + \vv{j} (\tau_{wy}N)_k$:
+
+\begin{equation} \label{eq:water_drag1}
+\begin{aligned}
+(\tau_{wx})_k  &= \rho c_w \Big\vert \vv*{V}{w} - \vv*{V}{i} \Big\vert _k (V_{wx}-u)_k \\
+(\tau_{wy})_k  &= \rho c_w \Big\vert \vv*{V}{w} - \vv*{V}{i} \Big\vert  _k (V_{wy}-v)_k
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $(\vv{V}{w})_k$ is water current velocity at $\vv{r}{k}$; and
+    \item $u_k,v_k$ are components of ice velocity of parcel $k$ in $x$ and $y$ directions.
+\end{itemize}
+
+~\newline
+Gravitational force $(\vv{G})_k = \vv{i} (G_x)_k + \vv{j} (G_y)_k$:
+
+\begin{equation} \label{eq:grav_force1}
+\begin{aligned}
+(G_x)_k  &= -M_k g \Big( \dfrac{\partial \eta}{\partial x} \Big)_k \\
+(G_y)_k  &= -M_k g \Big( \dfrac{\partial \eta}{\partial y} \Big)_k
+\end{aligned}
+\end{equation}
+
+Since the water drag force is a function of the square of ice velocity, it is difficult to integrate \eqref{eq:accn_k} explicitly. The fourth order Runge-Kutta method is used to calculate the ice velocity at time $t^{n+1}$.
+
+~\newline
+The leapfrog scheme is applied for time stepping. The parcel velocities are calculated at half time steps, i.e.\ $t^{n-\frac{1}{2}},t^{n+\frac{1}{2}},\cdots$. Parcel positions are calculated at time $t^n,t^{n+1},\cdots$. The advancing of the position of parcel $k$ is calculated by
+
+\begin{equation} \label{eq:advancing_k}
+\vv*{r}{k}^{n+1} = \vv*{r}{k}^n + \Delta t\vv*{V}{ik}^*
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\vv*{V}{ik}^* = \frac{1}{2} \big( \vv*{V}{ik}^{n-\frac{1}{2}} + \vv*{V}{ik}^{n+\frac{1}{2}} \big)$.
+\end{itemize}
+
+~\newline
+After all parcels move to their new positions, the distribution of ice properties such as mass density, concentration, and thickness can be updated by SPH interpolation.
+
+~\newline
+For the leapfrog scheme, the stability condition or time step is limited by the Courant condition. The time step for parcel $k$ is determined by
+
+\begin{equation} \label{eq:timestep_k}
+\delta t_k = \beta min \bigg( \sqrt{\dfrac{h_k}{|a_k|}} , \dfrac{h_k}{|v_k|+c_k} \bigg)
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $a_k$ and $c_k$ are the acceleration and speed of sound determined by the ice properties; and
+    \item $\beta$ is the Courant number which is 1.0.
+\end{itemize}
+
+~\newline
+Due to the small numerical diffusion, the SPH method often needs an artificial viscosity (Benz 1990 \cite{Benz1990}, Monaghan 1989 \cite{Monaghan1989}, Morris and Monaghan 1997 \cite{Morris1997}) especially for non-viscous material. The artificial viscosity mimics a bulk viscosity, which is used in the SPH method to damp the shock wave caused by the pressure term. The stability analysis of the SPH algorithm by Swegle et al. (1995) \cite{Swegle1995} showed that the instability would normally only occur in tension. The experience from the present study indicates that the artificial viscosity is not necessary for river ice dynamics because the ice viscosity and the water drag provide the necessary damping and due to the negligible tensile stress in ice (Shen and Chen 1992 \cite{Shen1992}).
+
+~\newline
+The DPM model needs an artificial viscosity to prevent post shock oscillation phenomena. An
+extra term can be added to the internal resistance term in the momentum equation as suggested by Monaghan (1985) \cite{Monaghan1985}:
+
+\begin{equation} \label{eq:art_visc2}
+\begin{split}
+\dfrac{1}{(M_i)_k} (R_x)_k = \qquad \qquad \qquad \qquad  \qquad \qquad \qquad \qquad \qquad \qquad  \qquad \qquad \\
+\displaystyle\sum_{j}^{} m_j
+\bigg\lbrace \Big[ 
+\dfrac{(\sigma_{xx}Nt_i)_k}{(M_i)_k^2} + \dfrac{(\sigma_{xx}Nt_i)_j}{(M_i)_j^2}
+- \dfrac{\alpha \overline{h}_{kj} \overline{c}_{kj} \Pi_{kj}} {(\overline{M}_i)_{kj}}
+  \Big]  \dfrac{\partial W_{kj}}{\partial x} \qquad \qquad \\ 
+  + \Big[ \dfrac{(\sigma_{xy}Nt_i)_k}{(M_i)_k^2} + \dfrac{(\sigma_{xy}Nt_i)_j}{(M_i)_j^2}   \Big]
+  \dfrac{\partial W_{kj}}{\partial y} \bigg\rbrace \\
+\dfrac{1}{(M_i)_k} (R_y)_k = \qquad \qquad \qquad \qquad  \qquad \qquad \qquad \qquad \qquad \qquad  \qquad \qquad \\
+\displaystyle\sum_{j}^{} m_j
+\bigg\lbrace \Big[ 
+\dfrac{(\sigma_{yy}Nt_i)_k}{(M_i)_k^2} + \dfrac{(\sigma_{yy}Nt_i)_j}{(M_i)_j^2}
+- \dfrac{\alpha \overline{h}_{kj} \overline{c}_{kj} \Pi_{kj}} {(\overline{M}_i)_{kj}}
+\Big]  \dfrac{\partial W_{kj}}{\partial y} \qquad \qquad \\ 
++ \Big[ \dfrac{(\sigma_{yx}Nt_i)_k}{(M_i)_k^2} + \dfrac{(\sigma_{yx}Nt_i)_j}{(M_i)_j^2}   \Big]
+\dfrac{\partial W_{kj}}{\partial x} \bigg\rbrace
+\end{split}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\alpha$ is a constant ($\approx 1$);
+    \item $c$ is wave speed of ice cover;
+    \item $\overline{c}_{kj} = \dfrac{(c_k+c_j)}{2}$;
+    \item $\overline{h}_{kj} = \dfrac{(h_k+h_j)}{2}$; and
+    \item $(\overline{M}_i)_{kj} = \dfrac{(M_i)_k+(M_i)_j}{2}$.
+\end{itemize}
+
+~\newline
+$\Pi_{kj}$ is defined as
+
+\begin{equation} \label{eq:pi_kj}
+\begin{aligned}
+\Pi_{kj} = \quad \begin{cases}
+-\dfrac{(V_i)_{kj}\cdot r_{kj}}{r_{kj}^2+\varepsilon \overline{h}_{kj}^2} ; & if (V_i)_{kj}\cdot r_{kj} <0\\
+\quad\\
+\quad 0 \qquad \quad ; & otherwise
+\end{cases}
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $(V_i)_{kj} = (V_i)_k - (V_i)_j$;
+    \item $\vv*{r}{kj}=\vv*{r}{k} - \vv*{r}{j}$; and
+    \item $\varepsilon \approx 0.01$.
+\end{itemize}
+
+The condition $(V_i)_{kj}\cdot r_{kj} <0$ means that $\Pi_{kj}\neq0$ only for approaching parcels.
+
+~\newline
+For the leapfrog scheme used in this discrete parcel method, the stability condition or time step is limited by the Courant condition. The time step for parcel $k$ is determined by
+
+\begin{equation} \label{eq:timestep_k_disc}
+\delta t_k = min \bigg( \sqrt{\dfrac{h_k}{|a_k|}} , \dfrac{h_k}{|v_k|+c_k} \bigg)
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $a_k$ and $c_k$ are the acceleration and speed of sound determined by the ice properties;
+    \item $c_k = \sqrt{\dfrac{(j+2)P^*}{\rho_i}}$ (Chen 1993 \cite{Chen1993}).
+\end{itemize}
+
+~\newline
+\paragraph{Bed resistance}
+
+Bed friction affects the motion of ice when it becomes grounded. The magnitude of the bed
+friction can be calculated from the submerged weight of the ice as
+
+\begin{equation} \label{eq:bed_fric}
+|\vv{F}_G| = N \big[ \rho_it_i - \rho(\eta+h) \big] gl^2 \tan \phi_b
+\end{equation}
+
+in which,
+\begin{itemize}
+    \item $\tan \phi_b$ is the bed-to-ice friction coefficient.
+\end{itemize}
+
+The bed frictional force always opposes the motion of the ice or its tendency to move. A local coordinate system is used for each parcel in calculating the parcel velocity. For an ice parcel having a velocity $\vv{V}^n \neq 0$ at time $t^n$, the local $x$-coordinate
+is selected to coincide with the direction of $\vv{V}^n$. The $x$ and $y$ components of the equation of motion are:
+
+\begin{equation} \label{eq:eq_mot1}
+\begin{aligned}
+\dfrac{Du}{Dt} &= \quad \begin{cases}
+F_{t,x}^n-|F_G| \quad \qquad & if \quad F_{t,x}^n > F_G \\
+\quad 0 \qquad \qquad \qquad & if \quad F_{t,x}^n \le F_G
+\end{cases} \\
+\dfrac{Dv}{Dt} &= \quad \begin{cases}
+F_{t,y}^n-|F_G| \quad \qquad & if \quad F_{t,y}^n > F_G  \\
+\quad 0 \qquad \qquad \qquad & if \quad F_{t,y}^n \le F_G
+\end{cases}
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $F_t^n$ is the total force acting on the parcel from \eqref{eq:mom_ice_lagrn}, which excludes the bed friction force.
+\end{itemize}
+
+~\newline
+\paragraph{Boundary resistance}
+Along solid boundaries, such as riverbanks or dikes, the boundary resistance to the ice motion needs to be considered. The boundary friction exists only when the ice is moving toward the boundary. The boundary friction is calculated based on a dynamic Coulomb yield criterion (Hanes and Inman 1985 \cite{Hanes1985}):
+
+\begin{equation} \label{eq:bnd_fric}
+F_f  = F_c + F_N \tan \phi_B
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $F_f$= the friction force between the ice and the boundary;
+    \item $F_c$= cohesive force, assumed to be zero;
+    \item $\tan \phi_B$= dynamic friction coefficient between the ice parcel and the boundary; and
+    \item $F_N$= the normal component of the ice force acting on the boundary, which can be calculated from the component of internal ice force normal to the boundary, $R_N = \sigma_NNt_il_B$.
+\end{itemize}
+
+The contact length of the boundary ice parcel, $l_B$, can be approximated by the square root of the parcel area, $l_B = \sqrt{A_P} = \sqrt{m/(\rho_iNt_i)}$. Similar to the bed resistance, the bank friction $F_f$ always opposes the tangential motion, or the tendency of motion, of the ice along the boundary.
+
+~\newline
+To determine $R_N$, the interaction between the ice parcel and the solid boundary has to be formulated. Several methods, including immobile boundary particle, repulsive forces, and method of images, have been used in SPH for implementing solid boundary conditions Monaghan (1982) \cite{Monaghan1982}.
+
+~\newline
+The immobile boundary particle method involves placing stationary particles of fixed size along the solid boundary. These particles are included in the SPH summations, and their velocities are set to zero after each time step. Since the size and momentum of moving particles change with time, they may be pushed across the boundary due to the unbalanced ice force. This method is only valid for inactive boundaries where there are no new forces being applied to the boundary.
+
+~\newline
+The repulsive force model (Morris and Monaghan 1997 \cite{Morris1997}) has the same problem of particle cross over as the immobile particle method, since the force coefficients are assumed to be constant.
+
+~\newline
+The method of images has been used by Libersky and Petschek (1991) \cite{Libersky1991} and Shen and Chen (1992) \cite{Shen1992}. In this study, the partial-slip solid boundary condition will be implemented using the method of images. In this method, an imaginary parcel is placed on the opposite side of the boundary for every real particle that is located within a normal distance $2l$ of the boundary. Each imaginary particle has the same mass, concentration, pressure, and tangential velocity as the corresponding real parcel. The normal velocity is opposite to that of the real parcel, i.e.\ $v_n^*=-v_n$ and  $v_t^*=v_t$; where $v_t$ = tangential velocity, $v_n$= normal velocity, and the superscript $^*$ denotes quantities associated with an imaginary parcel. The normal internal stresses of imaginary parcels are the same as those of the real ones, i.e. $\sigma_{xx_j}^* = \sigma_{xx_j}$, $\sigma_{yy_j}^* = \sigma_{yy_j}$, but the shear stress is in the opposite direction, i.e. $\sigma_{xy_j}^* = -\sigma_{xy_j}$.
+
+~\newline
+\paragraph{Boundary conditions}
+
+The upstream ice boundary conditions consist of ice concentration, thickness, and velocity. The ice velocity at the upstream boundary is determined from the force balance from \eqref{eq:mom_ice_lagrn}. The ice concentration and thickness are typically user defined quantities and are based on observed ice conditions or to match a desired incoming ice discharge.
+
+~\newline
+\paragraph{Smoothing length and Search area}
+
+Since the density of the parcel distribution changes in space and time, it is necessary to vary the smoothing length of parcels in order to achieve maximum efficiency and accuracy.
+
+~\newline
+Each parcel should have its own smoothing length. Gingold and Monaghan (1982) \cite{Gingold1982} suggested that for two-dimensional problems, the smoothing length $l$ should be inversely proportional to the square root of the parcel number density. In the ice dynamics simulation, the smoothing length can be estimated as $l^{n+1}=l_0(M_0/M^n)^\frac{1}{2}$, in which $l_0$ is the initial smoothing length, and $M_0$ is the initial mass density. In the model $l_0$ is selected to be the linear dimension of the initial parcel area $\sqrt{A_{P,0}}$. Benz (1990) \cite{Benz1990} developed an evolution equation for the smoothing length as $\dfrac{dl}{dt} = \dfrac{1}{2}l\nabla \cdot \vv{V}$. Hence, the smoothing length is formulated as
+
+\begin{equation} \label{eq:smooth_len1}
+\begin{aligned}
+l^{n+1} &= l_*^{n+1} + \dfrac{\Delta t}{2}l_*^{n+1}(\nabla \cdot \vv{V})^n \\
+l_*^{n+1}  &= l_0 \bigg( \dfrac{M_0}{M^n} \bigg) ^\frac{1}{2}
+\end{aligned}
+\end{equation}
+
+~\newline
+Theoretically, the larger the search range the higher the accuracy. However, the simulation time will be increased dramatically with increasing search area, especially in high ice concentration areas where many parcels accumulate in a small area. On the other hand, a small search area may cause stability problems (Swegle et al. 1995 \cite{Swegle1995}).
+
+~\newline
+A suitable search range should be selected considering accuracy, stability, and simulation time. The search area can be estimated by considering an ice field with uniformly distributed parcels all of the same mass $m$, parcel size $A_P$, and mass density $M$. Based on its definition, the particle mass is
+
+\begin{equation} \label{eq:part_mass}
+\begin{aligned}
+m &= A_PM \\
+&= \Delta x \Delta y \rho_i N t_i
+\end{aligned}
+\end{equation}
+
+where $\Delta x \Delta y = A_P$, parcel area.
+If the smoothing length is selected as $l = l_x = l_y = \Delta x = \Delta y$ then a square search area of ($4l \times 4l$) centred at $\vv*{r}{k}$ will encompass $5 \times 5$ parcels.
+
+The mass density at $\vv*{r}{k}$ can be determined from \eqref{eq:mass_dens_k} using the Gaussian Kernel as:
+
+\begin{equation} \label{eq:mass_dens}
+\begin{aligned}
+\ M_k  &= \displaystyle\sum_{j}^{}m_jW_{kj} = 
+\displaystyle\sum_{j}^{} \frac{A_{P,j}}{l^2 \pi} e ^{-\dfrac{(\vv*{r}{k}-\vv*{r}{j})^2}{l^2}} \\
+ &= \dfrac{\Delta x \Delta y}{l^2\pi} \bigg( 1+\frac{4}{e}+\frac{4}{e^4}+\frac{4}{e^2}+\frac{4}{e^8}+\frac{8}{e^5} \bigg) M_j \\
+  &= 0.999928M
+\end{aligned}
+\end{equation}
+
+This shows that a search area of $4l \times 4l$ is sufficient if the smoothing length is set to $\sqrt{A_P}$.
+
+~\newline
+\paragraph{Search of neighbouring parcels}
+
+The algorithm for neighbouring parcel search plays an important role in the SPH method.
+
+The linked-list method, which uses grid cells as a bookkeeping device, is the most commonly used method in particle simulation. Although it is an efficient search method, an auxiliary grid system is required. Since the method is grid based, asymmetrical searches and inaccuracies in interpolation may result when the reference parcel is not located near the centre of a grid.
+Another disadvantage of the method is that the search is performed grid by grid, which results in unnecessary searches, especially when the parcel distribution is highly non-uniform in the search area.
+
+Rhoades (1992) \cite{Rhoades1992} proposed an improved algorithm for SPH that is similar to the linked-list method. Although the method remains grid based, the search is performed parcel by parcel, instead of grid by grid to save computing time. The result is a slightly faster method than the conventional linked-list method. Another advantage of the method is that the number of parcels in each cell at the current time step is known. This can provide an estimate of the mass density and smoothing length. However, since the grid size cannot be changed during the simulation, the asymmetrical search problem remains. In addition, a three-dimensional array is required for two-dimensional simulations.
+
+Hernquist and Katz (1989) \cite{Hernquist1989} suggested the use of the hierarchical tree algorithm, which does not require a grid. Although the search area is flexible, the method is time-intensive. The present study utilizes a sort-list algorithm to search for neighbouring parcels. There are a number of sorted-list methods available, as reviewed by Helman et al. (1991) \cite{Helman1991}. Considering that ice problems usually have a long narrow icy domain (along the banks or the coast), the HeapSort method is used in the present model, with the $x$-coordinate of the parcels as the heap key to permit a variable search area.
+
+~\newline
+\paragraph{Limiting conditions for ice accumulation behind a boom}
+
+When surface ice arrives at an ice boom, it may stop behind the boom to accumulate into an ice cover. However, if the current velocity exceeds a critical entrainment velocity, the surface ice will submerge and be transported downstream. If the flow condition permits the accumulation of ice rubble behind the boom, the upstream progression is limited by the possible entrainment of
+surface ice at the leading edge of the cover.
+
+In addition, an increase in the current velocity beneath the ice accumulation, due either to the thickening of the cover or an increase in water discharge, can cause the erosion of ice from the underside of the cover and limit the progression of the cover. Ice booms are designed to submerge when the boom load exceeds a critical value. Therefore, the ice accumulation can also be limited by the spillover of ice rubble when the boom submerges.
+
+In the numerical model, these conditions are applied to ice parcels that are within a normal distance of two times the initial parcel length upstream of the boom (Lu et al. 1999) \cite{Lu1999}.
+
+\subparagraph{Ice entrainment at the boom and the leading edge of the ice cover}
+
+When the water velocity is high, surface ice arriving at the boom will submerge and pass under the boom. A number of field and laboratory studies have been conducted to determine the velocity and Froude number limits for ice retention behind an ice boom. Ashton (1974) \cite{Ashton1974} analyzed the surface stability of floating ice blocks and obtained the following critical Froude number submergence condition:
+
+\begin{equation} \label{eq:froude_crit}
+\ F_c = \dfrac{V_w}{\sqrt{gt_i\Big(1-\dfrac{\rho_i}{\rho}\Big)}} = \dfrac{2\Big(1-\dfrac{t_i}{H}\Big)}{\Big[5-3\Big(1-\dfrac{t_i}{H}\Big)^2\Big]^{\frac{1}{2}}}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $V_w$= water velocity upstream of the ice block;
+    \item $t_i$ = ice block thickness; and
+    \item $H$ = flow depth upstream of the ice accumulation.
+\end{itemize}
+This formula compares well with experimental data. Larsen (1975) \cite{Larsen1975} studied the stability of thin blocks and showed that $F_c$ is much larger than 0.14 when $\dfrac{t}{H}<0.1$.
+
+Shen and Van DeValk (1984) \cite{Shen&VanDevalk1984} found Froude number of 0.09 for the surface ice underturning at the edge of the ice cover based on the observation on the St. Lawrence River.
+
+\subparagraph{Boom submergence condition}
+
+In the present model, it is assumed that each span of the ice boom is designed to submerge and to allow ice to overtop it when a critical value of cable tension is exceeded (Shen et al. 1997) \cite{Shen1997}. When the load is reduced and the weight of the ice above the boom is smaller than the net buoyancy of the boom, the boom will rise to the surface again prevent ice from passing. The value of critical cable tension, which varies with the geometry and size of booms, has to be specified for the model simulation.
+
+    
+\subparagraph{Ice load on the boom}
+
+When the ice movement is stopped by the boom, mechanical thickening will occur and the internal stresses will build up quickly in the ice rubble. The load on the boom and the cable tension in each span can be calculated from the ice rubble stresses (Shen et al. 1997) \cite{Shen1997}.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.5]}{./graphics/figure-7.png}
+    \end{center}
+    \caption{Ice rubble interaction}
+    \label{fig:ice-rubble-with-boom}
+\end{figure}
+
+Considering a triangular differential element of ice rubble of thickness, $t_i$, in contact with the
+boom (Figure \ref{fig:ice-rubble-with-boom}), the total force acting in the $x$- and $y$-direction are:
+
+\begin{equation} \label{eq:ice_boom_force1}
+\begin{split}
+\displaystyle\sum_{}^{}F_x = -\sigma_{xx}Nt_idy - \sigma_{yx}Nt_idx + XNt_idl + \qquad \qquad \qquad \qquad \\
+ \frac{1}{2} \tau_{sx}Ndxdy + \frac{1}{2} \tau_{wx}Ndxdy + \frac{1}{2} \rho_igNt_idxdy \frac{\partial \eta}{\partial x} \\
+\displaystyle\sum_{}^{}F_y = -\sigma_{yy}Nt_idx - \sigma_{xy}Nt_idy + YNt_idl +\qquad \qquad \qquad \qquad \\
+\frac{1}{2} \tau_{sy}Ndxdy + \frac{1}{2} \tau_{wy}Ndxdy + \frac{1}{2} \rho_igNt_idxdy \frac{\partial \eta}{\partial y}
+\end{split}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $X$ and $Y$ = $x$ and $y$ components of the ice load on the boom;
+    \item $N$ = ice concentration;
+    \item $\tau_{sx},\tau_{sy}$ = components of wind drag in $x$- and $y$-directions, respectively;
+    \item $\tau_{wx},\tau_{wy}$ = components of water drag in $x$- and $y$-directions, respectively.
+\end{itemize}
+
+~\newline
+Since the ice element is essentially stationary, the force balance conditions $\sum_{}^{}F_x=0$ and $\sum_{}^{}F_y=0$ reduce the above equations to the following, by neglecting the higher order terms
+
+\begin{equation} \label{eq:ice_boom_high1}
+\begin{aligned}
+X &=  \sigma_{xx} \cos (n,x) + \sigma_{yx} \cos (n,y) \\
+Y &=  \sigma_{yy} \cos (n,y) + \sigma_{xy} \cos (n,x)
+\end{aligned}
+\end{equation}
+
+~\newline
+The normal and shear stresses acting on boom segment bc are
+
+\begin{equation} \label{eq:ice_boom_norm}
+\begin{aligned}
+\sigma_n &=  \sigma_{xx} \cos^2 (n,x) + \sigma_{yy} \cos^2 (n,y) + 2\sigma_{xy} \cos (n,x) \cos (n,y) \\
+\sigma_t &=  (\sigma_{yy} - \sigma_{xx}) \cos(n,x) \cos(n,y) + \sigma_{xy} \cos^2 (n,x) - \sigma_{yx} \cos^2 (n,y) \
+\end{aligned}
+\end{equation}
+
+~\newline
+The normal and tangential components of the load per unit length of the boom are
+
+\begin{equation} \label{eq:ice_boomload_norm}
+\begin{aligned}
+P_n &=  N t_i \sigma_n \\
+P_t &=  N t_i \sigma_t
+\end{aligned}
+\end{equation}
+
+\subparagraph{Erosion of Ice on the Underside of Ice Jams}
+
+When an ice jam forms, its thickness may be limited by the stability of ice particles on its underside. As the jam thickens near its downstream end, the water flow area decreases, increasing water velocity and drag on the underside of the ice accumulation. The water velocity may become large enough to erode ice pieces from the underside of the jam and transport them downstream. Thinning the downstream end of the jam by erosion lowers the water level at the jam’s upstream end, increasing the velocity and the tendency for ice entrainment. This process of under ice erosion near the ice jam toe and entrainment at the upstream end of the jam may be sufficient to halt upstream progression.\newline
+
+The ice floe stability on the underside of an ice cover or ice jam has been previously investigated by Ashton (1974) \cite{Ashton1974}, Uzuner (1977) \cite{Uzuner1977}, Tatinclaux and Gogus (1981) \cite{Tatinclaux1981}, and Daly and Axelson (1990) \cite{Daly1990}. Tatinclaux and Gogus (1981) \cite{Tatinclaux1981} recommended an empirical stability criterion in terms of the critical Froude number for entrainment,  $F_{e,c}$ , for an ice floe aspect ratio $t_i/l$:
+
+\begin{equation} \label{eq:ice_stability}
+\begin{aligned}
+F_{e,c} &=  \dfrac{V_e}{\sqrt{gt_i\Big(1-\dfrac{\rho_i}{\rho}\Big)}} \\
+&= \Big[ -2.26 \Big(\dfrac{t_i}{l}\Big)^2 + 2.14 \dfrac{t_i}{l} +0.015  \Big] ^{-\frac{1}{2}}
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item  $t_i$ is the floe thickness;
+    \item $V_e$ is flow velocity below the cover; and
+    \item $l$ is the length of an ice floe.
+\end{itemize}
+
+~\newline
+The experimental results of Kawai et al. (1997) \cite{Kawai1997} showed that the critical Froude number depends on more than the floe aspect ratio, $t_i/l$. For different floe sizes, the experimental results showed that the $F_{e,c}=f(t_i/l)$ relationships are different. This shows the complexity of the problem, and the difficulty in describing the mechanism by a simple formula.
+
+In a 1:25 physical model test with natural ice scaled to the observed ice size distribution of Missouri River ice, Tuthill and Gooch (1998) \cite{Tuthill1998} measured an erosion velocity to be about 1.5 m/s (5 ft/s).
+
+
+~\newline
+\section{Mass exchange between suspended and surface ice layers}
+
+In super-cooled turbulent water, frazil ice crystals are produced over the entire flow depth until water temperature rises above $0^\circ$C. Suspended frazil particles will grow in size, may cluster together, and move up to the water surface to either form surface ice runs, deposit on the bottom of the ice cover, or attach on the bottom of ice pans. This upward movement is controlled by the buoyancy velocity of the frazil ice particles and the strength of turbulence mixing. The ice flocs on the water surface can also be entrained into the river flow when the turbulence intensity is strong enough to overcome their buoyancy.
+
+~\newline
+\subsection{Two-layer mass exchange process}
+
+%The keyword ITHERMOICESWITCH determines if the freeze up simulation is included. Ice mass exchange between suspended and surface layers is in the part of freeze up simulation.
+
+The net mass exchange per unit area between the suspended layer and surface layer during a time interval, $\Delta t$, can be written as
+
+\begin{equation} \label{eq:mass_exch}
+\Delta M_{if} =  [\alpha V_b C_v N_i - \beta t_i N_i + \alpha V_b C_v (1.0-N_i)] \rho_i \Delta t
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\Delta M_{if}$ is the net mass exchange between the suspended layer and the surface layer per unit area during time $\Delta t$ ($[kg]$);
+    \item $C_v$ is the volumetric concentration of frazil in the suspended layer;
+    \item $V_b$ is the buoyancy velocity of the ice particles, ($[m/s]$);
+    \item $N_i$ is the area concentration of surface ice;
+    \item $t_i=t_{is}+(1-e_f)h_{if}$ is the surface ice thickness, ($[m]$);
+    \item $\alpha$ is the probability of deposition of frazil particles reaching the surface;
+    \item $\beta$ = coefficient of re-entrainment rate of surface ice per unit area, ($[s^{-1}]$);
+    \item $\Delta t$ = time step, ($[s]$); and
+    \item $\rho_i$ = the density of ice.
+\end{itemize}
+
+~\newline
+The net mass exchange between suspended layer and surface layer, $\Delta M_{if}$, can be divided into two parts, the mass exchange with areas covered with surface ice, $\Delta M_{if}^1$, and the mass exchange with open water areas, $\Delta M_{if}^2$, i.e.
+
+\begin{equation} \label{eq:mass_exch_1}
+\begin{aligned}
+\Delta M_{if}^1 &=  [\alpha V_b C_v - \beta h_i] \rho_i N_i \Delta t \\
+\Delta M_{if}^2 &=  \alpha V_b C_v (1.0-N_i) \rho_i \Delta t 
+\end{aligned}
+\end{equation}
+
+~\newline
+In the case of deposition to surface ice areas, when the calculated mass exchange, $\Delta M_{if}^1$ from \eqref{eq:mass_exch_1}, is positive and greater than the total suspended frazil mass in the water column at that time, e.g.\ $(\alpha V_b C_v - \beta h_i) \Delta t \geq C_vH'$, $\Delta M_{if}^1$ will be revised to
+
+\begin{equation} \label{eq:mass_exch_1rev}
+\Delta M_{if}^1 =  C_v H' \rho_i N_i
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $H'$ is the water depth under the surface ice.
+\end{itemize}
+
+~\newline
+In the case of entrainment from surface ice areas, when the calculated mass exchange, $\Delta M_{if}^1$ from \eqref{eq:mass_exch_1}, is larger than the total ice amount that can be eroded, e.g. $(\alpha V_b C_v - \beta h_i) \Delta t < -[h_{is}+(1-e_f)h_{if}]$, $\Delta M_{if}^1$ will be revised as
+
+\begin{equation} \label{eq:mass_exch_1revv}
+\Delta M_{if}^1 =  - \big[ h_i+(1-e_f)h_f \big] \rho_i N_i
+\end{equation}
+
+~\newline
+For an open water area, if the calculated mass exchange, $\Delta M_{if}^2$ calculated from \eqref{eq:mass_exch_2}, is greater than the available frazil mass in the water column, i.e. $\alpha V_b C_v \Delta t \geq C_vH'$, $\Delta M_{if}^2$ will be revised as:
+
+\begin{equation} \label{eq:mass_exch_2rev}
+\Delta M_{if}^2 =  C_v H' \rho_i (1.0-N_i)
+\end{equation}
+
+~\newline
+The total change in suspended frazil concentration due to mass exchange is
+
+\begin{equation} \label{eq:frazil_conc_change}
+\Delta C_v =  \dfrac{\Delta M_{if}^1 + \Delta M_{if}^2}{H' \rho_i}
+\end{equation}
+
+~\newline
+The final volume concentration of suspended frazil is
+
+\begin{equation} \label{eq:frazil_conc_final}
+C_v =  \max(0\ ,\ C_v-\Delta C_v)
+\end{equation}
+
+~\newline
+The calculation of mass exchange is done on the nodes of the finite element mesh. The total mass exchange with the ice covered area of a finite element, $\Delta M_{if,e}^1$, is
+
+\begin{equation} \label{eq:mass_exch_el_1}
+\Delta M_{if,e}^1 =  \dfrac{A_e}{3} \displaystyle\sum_{j=1}^{3} \Delta M_{if,j}^1
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $A_e$ is the area of the finite element grid;
+    \item subscripts $j=1\ to\ 3$ denote the three nodes of the finite element.
+\end{itemize}
+
+~\newline
+The total mass exchange with the open water area of a finite element, $\Delta M_{if,e}^2$, is
+
+\begin{equation} \label{eq:mass_exch_el_2}
+\Delta M_{if,e}^2 =  \dfrac{A_e}{3} \displaystyle\sum_{j=1}^{3} \Delta M_{if,j}^2
+\end{equation}
+
+~\newline
+Once $\Delta M_{if,e}^1$ and $\Delta M_{if,e}^2$ are obtained for each finite element, they will be distributed onto the surface ice parcels located in each finite element, as long as the element is not covered by a stationary ice cover. $\Delta M_{if,e}^1$ is used to increase the frazil thickness of ice parcels, and $\Delta M_{if,e}^2$ is used to increase the concentration of the ice parcels. The mass that the $j^{th}$ ice parcel can increase from $\Delta M_{if,e}^1$ is calculated according to the ratio of the ice covered area of the $j^{th}$ ice parcel to the total ice covered area of all of the parcels in the current finite element unit is
+
+\begin{equation} \label{eq:mass_parcel_1}
+\delta M_{if,j}^1 =  \dfrac{A_{i,j}N_{i,j}}{\displaystyle\sum_{k}^{}A_{i,k}N_{i,k}} \Delta M_{if,e}^1
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $A_{i,j}$ is the surface area of the $j^{th}$ ice parcel; and
+    \item $\delta M_{if,j}^1$ is the mass that the $j^{th}$ ice parcel can get from $\Delta M_{if,e}^1$.
+\end{itemize}
+
+The mass $j^{th}$ ice parcel can get from $\Delta M_{if,e}^2$ is calculated according to the ratio of open water area of the $j^{th}$ ice parcel to the total open water area of all of the parcels in the current finite element:
+
+\begin{equation} \label{eq:mass_parcel_2}
+\delta M_{if,j}^2 = \dfrac{A_{i,j}(1-N_{i,j})}{\displaystyle\sum_{k}^{}A_{i,k}(1-N_{i,k})} \Delta M_{if,e}^2
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\delta M_{if,j}^2$ is the mass that the $j^{th}$ ice parcel can get from $\Delta M_{if,e}^2$.
+\end{itemize}
+
+With $\delta M_{if,j}^1$ and $\delta M_{if,j}^2$, the frazil thickness and concentration increase of $j^{th}$ ice parcel can be expressed as
+
+\begin{equation} \label{eq:thickness_inc_parcel}
+\begin{aligned}
+\Delta t_{if,j} &= \dfrac{\delta M_{if,j}^1}{\rho_i A_{i,j} N_{i,j} (1-e_f)} =
+\dfrac{\Delta M_{if,e}^1}{\rho_i (1-e_f) \displaystyle\sum_{k}^{}A_{i,k}N_{i,k} } \\
+\Delta N_{i,j} &= \dfrac{\delta M_{if,j}^2}{\rho_i A_{i,j} \big[t_{is,j}+t_{if,j} (1-e_f)\big]} =
+\dfrac{\Delta M_{if,e}^2 (1-N_{i,j})}
+{\rho_i \big[t_{is,j}+t_{if,j}(1-e_f)\big] \displaystyle\sum_{k}^{}A_{i,k}(1-N_{i,k}) }
+\end{aligned}
+\end{equation}
+
+~\newline
+If the increase in concentration is greater than the maximum concentration of surface ice parcels, i.e.\ $\Delta N_{i,j} > N_{\max}-N_{i,j}$, the surface concentration must be set to the maximum concentration and the frazil thickness of the $j^{th}$ ice parcel will be adjusted accordingly:
+
+\begin{equation} \label{eq:thickness_parcel1}
+t_{if,j} = \delta N_{i,j} * \big[t_{is,j}+t_{if,j}(1-e_f) \big] / N_{\max}(1-e_f)
+\end{equation}
+
+where, $\delta N_{i,j} = \Delta N_{i,j} - (N_{\max}-N_{i,j})$ and the concentration of the $j^{th}$ ice parcel becomes $\ N_{i,j} =  N_{\max}$
+
+~\newline
+After the concentration and frazil ice thickness of the parcels is adjusted, the new mass of the frazil ice portion of the surface ice in the $j^{th}$ ice parcel is
+
+\begin{equation} \label{eq:mass_parcel1}
+M_{if,j} =  M_{if,j0} + \delta M_{if,j}^1 + \delta M_{if,j}^2
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $M_{if,j0}$ is the mass of frazil ice of the $j^{th}$ ice parcel before the mass exchange is calculated.
+\end{itemize}
+
+~\newline
+If there are no existing ice parcels in the finite element under consideration, $\Delta M_{if,e}^1$ will be equal to zero and a new ice parcel with only frazil will be created and put at the centre of the finite element. The initial frazil thickness of new parcel is set as $t_{if,0}=0.01m$ and the corresponding concentration of new ice parcel can be calculated as
+
+\begin{equation} \label{eq:conc_parcel1}
+N_i =  \dfrac{\Delta M_{if,e}^2}{\rho_i t_{if,0} (1-e_f) A_e}
+\end{equation}
+
+The mass of the new parcel is
+\begin{equation} \label{eq:mass_parcel2}
+M_{if} =  \Delta M_{if,e}^2
+\end{equation}
+
+~\newline
+The thickness and mass of the solid part of the new parcel are zero in this case, which is $t_{is}=0.0m$ and $M_{is}=0.0kg$. If the concentration calculated from \eqref{eq:conc_parcel1} is larger than maximum ice concentration, $N_{\max}$, then the concentration of new parcel is set as
+
+\begin{equation} \label{eq:conc_parcel2}
+N_i =  N_{\max}
+\end{equation}
+
+and the initial frazil ice thickness of new parcel is calculated as
+
+\begin{equation} \label{eq:thickness_parcel4}
+t_{if,0} =  \dfrac{\Delta M_{if,e}^2}{\rho_i(1-e_f)N_{\max}A_e}
+\end{equation}
+
+~\newline
+If the concentration calculated from \eqref{eq:conc_parcel1} is less than minimum ice concentration $N_{\max}$, then the concentration of new parcel is set to the minimum:
+
+\begin{equation} \label{eq:conc_parcel3}
+N_i =  N_{\min}
+\end{equation}
+
+and the initial frazil thickness of new parcel is calculated as
+
+\begin{equation} \label{eq:thickness_parcel5}
+t_{if,0} =  \dfrac{\Delta M_{if,e}^2}{\rho_i(1-e_f)N_{\min}A_e}
+\end{equation}
+
+~\newline
+The minimum ice concentration indicates that the surface ice has to reach some minimum concentration to form notable ice slush.\newline
+
+If the current finite element is covered by border ice the frazil ice reaching the surface will accumulate on the underside of the border ice. The thickness increase under the border ice is
+
+\begin{equation} \label{eq:thickness_under}
+\Delta t_{if} =  \dfrac{\Delta M_{if,e}^1}{\rho_i A_e}
+\end{equation}
+
+~\newline
+\section{Thermal growth and decay of ice floes and ice cover}
+
+The thickness of an ice floe or an ice cover changes due to thermal growth and decay as a result of heat exchange with the atmosphere and the river water. The rate of ice thickness growth or decay is governed by heat exchanges at the top and bottom surfaces, and heat conduction in the ice cover (Shen and Chiang 1984) \cite{Shen&Chiang1984}. The effect of water accumulation over melting ice on the
+dissipation rate is insignificant (Wake and Rumer 1979) \cite{Wake1979}. Ice cover thickness can affect the flow cross-sectional area, and hence velocity of flow. Ice cover thickness is also an important parameter in determining the stability of an ice cover and its breakup. The formulation for both ice floe and ice cover thickness growth and decay are essentially the same. Ice floes can be viewed as a moving ice cover from the point of view of thermal growth and decay.
+%The keyword ITHERMOICESWITCH determines if the freeze up simulation is included. Thermal growth and decay of Ice floes and ice cover is in the part of freeze up simulation.
+
+~\newline
+The equation governing the temperature distribution over the thickness of an ice cover is
+
+\begin{equation} \label{eq:temp_distibrution}
+\rho_i C_i \dfrac{\partial T}{\partial t} = -\dfrac{\partial}{\partial z} \Big(k_i \dfrac{\partial T}{\partial z}\Big) + \phi_v(z,t)
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $t$ = time; $z$ = vertical distance measured downward from the top surface;
+    \item $T$ = temperature in the cover;
+    \item $k_i$ = thermal conductivity of ice; and
+    \item $\phi_v$ = rate of internal heating of the cover due to absorption of penetrated short wave radiation.
+\end{itemize}
+
+~\newline
+For a solid cover of thickness $h$, boundary conditions at the top and bottom surfaces of the cover are
+
+\begin{equation} \label{eq:bdy_top}
+\begin{aligned}
+\rho_i L_i \dfrac{dh}{dt} &= \phi^* - k_i \dfrac{\partial T}{\partial z} \qquad & at  z=0
+\rho_i L_i \dfrac{dh}{dt} &= -\phi_{wi} + k_i \dfrac{\partial T}{\partial z} \quad & at  z=h
+\end{aligned}
+\end{equation}
+
+~\newline
+Time dependent ice thickness growth and decay can be determined by assuming one-dimensional quasi-steady state calculations at each time step.
+
+~\newline
+At steady state, \eqref{eq:temp_distibrution} gives a linear temperature distribution if the internal heating $\phi_v(z,t)$ is neglected. This quasi-steady state assumption has been shown to be acceptable for river ice covers because of the relatively small thickness (Greene 1981)\cite{Greene1981}. For an ice cover with a snow cover above, the rate of change of ice cover thickness can be calculated by
+
+\begin{equation} \label{eq:ice_snow}
+\rho_i L_i \dfrac{dh}{dt} = \bigg[ (T_m-T_a) \bigg/ \Big(\dfrac{h}{k_i} + \dfrac{h_s}{k_s} + \dfrac{1}{h_{sa}}\Big) \bigg] - h_{wi}\big(T_w-T_m\big)
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $h_s$ = snow cover thickness;
+    \item $k_s$ = thermal conductivity of snow;
+    \item $h_{sa}$ = heat transfer coefficient at the snow-air interface defined by $\phi_s^* = h_{ia}(T_{sn}-T_a)$;
+    \item $\phi_s^*$ = rate of heat loss at the snow surface; and
+    \item $T_{sn}$ = snow surface temperature.
+\end{itemize}
+
+~\newline
+\section{Undercover transport of frazil granules}
+
+The progression of ice cover will stop when the leading edge of ice cover reaches a rapid reach of the river where the flow velocity is too high for further progression. The suspended frazil ice from the rapid reach, typically in the form of frazil granules, will rise to and transported on the underside of the ice cover after entering the ice-covered reach.
+
+~\newline
+\subsection{Undercover Ice Transport}
+
+The undercover transport of frazil granules is similar to bed sediment transport (Shen and Wang 1995) \cite{Shen1995}. Two dimensional unsteady non-equilibrium undercover frazil transport equation can be written as
+
+\begin{equation} \label{eq:und_frazil_transport}
+\dfrac{\partial (q_i/u_{uc})}{\partial t} + \dfrac{\partial q_{ix}}{\partial x} + \dfrac{\partial q_{iy}}{\partial y} + \dfrac{1}{L_i} (q_i - q_{ic}) = 0
+\end{equation}
+
+The change of the undercover ice thickness can be expressed as
+
+\begin{equation} \label{eq:und_thickness}
+\begin{aligned}
+\  (1-p) \dfrac{\partial h_u}{\partial t} &= \dfrac{1}{L_i} (q_i - q_{ic}) + q_f \
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $q_i$ is the unit width ice discharge;
+    \item $q_{ic}$ is the undercover ice transport capacity;
+    \item $u_{uc}$ is the undercover ice transport velocity;
+    \item $h_u$ is the deposited undercover ice thickness;
+    \item $p$ is the porosity of frazil accumulation;
+    \item $q_{ix}$ and $q_{iy}$ = $x$ and $y$ components of unit-width ice discharge;
+    \item $L_i$ is the adaptation length representing a characteristic distance for ice in response to the flow; and
+    \item $q_f$ is the frazil input rate per unit area of ice cover from the suspended layer.
+\end{itemize}
+
+~\newline
+The frazil ice discharge components, $q_{ix}$, $q_{iy}$ and $q_f$ can be expressed as
+
+\begin{equation} \label{eq:ice_discharge_x}
+\begin{aligned}
+q_{ix} &= q_i \cos\theta \\
+q_{iy} &= q_i \sin\theta \\
+q_f &= \alpha V_b C_v - \beta h_f N_i
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\theta$ is the angle between flow direction and positive $x$ direction;
+    \item $V_b$ is the buoyant velocity;
+    \item $C_v$ is the frazil volume concentration in the suspended layer;
+    \item $N_i$ = area concentration of frazil accumulation; and
+    \item $\alpha$ and $\beta$ are empirical constants.
+\end{itemize}
+
+~\newline
+\subsubsection{Adaptation length $L_i$}
+
+Adaptation length represents the lag between ice movement and flow. The adaptation length for undercover ice transport, $L_i$, is considered to be similar to that in the non-equilibrium transport model of bed sediment. In the sediment transport, it is a characteristic distance for sediment to adjust from non-equilibrium to equilibrium transport (Wu 2008) \cite{Wu2008}. This will vary with the prevailing condition of the sediment transport relative to the equilibrium condition.
+
+Many different methods have been suggested for the adaptation length $L_b$ for bed load transport. Wu (2008) \cite{Wu2008} varied $L_b$ as a function of time or flow depth and showed little effect on the results in a channel degradation case. $L_b = 7.3h$ gives the better results than that as a function of time, where $h$ = flow depth. The sensitivity to $L_b$ with different values in channel aggradation is insignificant. The major impact of $L_b$ on bed profile is the frontal slope. Longer $L_b$ leads to milder front slope. It is suggested that $L_b \geq 7.3 d_i$ is reasonable for undercover ice transport, where $d_i$ is the ice influencing depth.
+
+~\newline
+\subsubsection{Ice transport capacity}
+
+The ice transport capacity can be estimated by (Shen and Wang 1995) \cite{Shen1995}
+
+\begin{equation} \label{eq:ice_trans_cap1}
+\Phi = 5.487(\Theta -\Theta_c)^{1.5}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\Phi$ = the dimensionless ice transport capacity;
+    \item $\Theta$ = dimensionless flow strength; and
+    \item $\Theta_c=0.041$, the critical flow strength, below which there is no ice transport.
+\end{itemize}
+
+~\newline
+The dimensionless transport capacity, $\Phi$, and flow strength, $\Theta$, are defined as
+
+\begin{equation} \label{eq:trans_cap}
+\begin{aligned}
+\Phi &= \dfrac{q_{ic}}{d_n\omega} &= \dfrac{q_{ic}}{d_n F \sqrt{gd_n\Delta}} \\
+\Theta &= \dfrac{\tau_i}{F^2\rho gd_n \Delta} &= \dfrac{u_{*i}^2}{F^2 gd_n \Delta}
+\end{aligned}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $\omega=F\sqrt{\Delta gd_n}$, buoyant velocity of ice particles, $[m/s]$;
+    \item $q_{ic}$ = volumetric rate of ice transport per unit width or ice transport capacity;
+    \item $d_n$ nominal diameter of ice particles;
+    \item $\tau_i$ , $u_{*i}$ = shear stress and shear velocity on the under-surface of the frazil jam, respectively; and
+    \item $\Delta=(\rho-\rho_i)/\rho$ and $F$ is a shape factor, for spherical particles, the value of $F$ is approximately equals to 1.0.
+\end{itemize}
+
+~\newline
+The ice cover shear velocity could be estimated by $u_{*i} = \sqrt{gR_iS}$ with
+\begin{itemize}
+    \item $S=\dfrac{U^2n_c^2}{\big(d_w/2\big)^\frac{4}{3}}$;
+    \item $R_i = \dfrac{d_w}{1+\Big(\dfrac{n_b}{n_i}\Big)^{\frac{3}{2}}}$;
+    \item $U$ = reach averaged flow velocity;
+    \item $d_w$ =water depth;
+    \item $n_b$ = bed friction coefficient;
+    \item $n_i$ = bottom friction coefficient of ice cover;
+    \item  $n_c$ = combined friction coefficient of river bed and the bottom surface of ice cover; and
+    \item $g$ = gravity acceleration.
+\end{itemize}
+
+~\newline
+For the convenience of application, \eqref{eq:ice_trans_cap1} may be written as
+
+\begin{equation} \label{eq:ice_trans_cap2}
+q_{ic} = \quad \begin{cases}
+5.487(\Theta -\Theta_c)^{1.5} d_n \omega \quad \qquad & if \ \Theta >\Theta_c =0.041\\
+\quad 0.0  & if \ \Theta \le \Theta_c =0.041\
+\end{cases}
+\end{equation}
+
+~\newline
+If the ice supply is larger than ice transport capacity, deposition will occur. Otherwise, erosion may occur if the flow strength is larger than the critical flow strength. When erosion occurs, the ice discharge $q_i$ may be less than ice transport capacity $q_{ic}$ if there is not enough frazil accumulation can be eroded during a time step. In this case, the ice transport capacity $q_{ic}$ will be replaced by $q_i$.
+
+~\newline
+For this study, the van Rijn (1984) \cite{Rijn1984} equations was used to determine the velocity of the frazil transport.
+
+\begin{equation} \label{eq:vel_frazil_trans1}
+u_{uc} = 1.64 \bigg[  T \Big( 1 - \dfrac{\rho_i}{\rho_w}  \Big) gd_n  \bigg]^{0.5}
+\end{equation}
+
+in which, 
+\begin{itemize}
+    \item $T=\dfrac{ (u_{*_i})^2 - (u_{*,_{cr}})^2 }{(u_{*,_{cr}})^2}$ is the dimensionless transport stage parameter;
+    \item  $u_{*,_{cr}}$, is the critical shear velocity calculated as prescribed by van Rijn (1984) \cite{Rijn1984}:
+\end{itemize}
+
+\begin{equation} \label{eq:vel_frazil_trans2}
+\dfrac{u_{*,_{cr}}^2}{(1-s)gD} = \quad \begin{cases}
+0.240\ D_*^{-1.00} \quad & for \quad D_* \leq 4\\
+0.140\ D_*^{-0.64} \quad & for \quad 4  < D_* \leq 10\\
+0.040\ D_*^{-0.10} \quad & for \quad 10 < D_* \leq 20\\
+0.013\ D_*^{0.29}  \quad & for \quad 20 < D_* \leq 150\\
+0.055	           \quad & for \quad 150< D_*
+\end{cases}
+\end{equation}
+
+where $D_*=d_n\bigg[ \dfrac{(s-1)g}{\nu^2}  \bigg] ^{\frac{1}{3}}$ is a dimensionless particle diameter, and $\nu$ = kinematic viscosity.
+
+
+
+~\newline
+\section{Breakup}
+Ice breakup can generally be classified as a thermal breakup or a mechanical breakup.
+
+In a thermal breakup, the ice cover melts in place with no significant movement. The physics of thermal breakup is relatively well understood. Due to the varying turbulent heat transfer at the ice-water interface across the river associated with the transverse velocity distribution, partial opening of the ice cover often starts from melting along the thalweg.
+
+Mechanical breakup is due to the fragmentation of a floating cover by hydraulic and mechanical forces associated with changes in river discharge and water level, and is affected by the boundary constraints of the river plane geometry in allowing the movement of the large ice plates. The increase in river discharge or currents could occur as the result of a runoff increase, the release of channel storage from an ice cover or jam failure, or the operation of a reservoir upstream. The driving forces that contribute to the mechanical breakup of an ice cover include friction forces due to water current and wind; streamwise component of the weight of the cover; longitudinal and vertical forces acting on the cover by the brash ice accumulation at the leading edge; and pressure variation on the underside of the cover produced by the river wave. The threshold of the mechanical breakup will include the compressive force of the incoming ice acting on the ice cover leading edge exceeding the cover strength, time and areas for breakup defined by user, critical water surface elevation for specified area, and specified critical water surface elevation change.
+
+
+\renewcommand{\labelitemi}{\textbullet}
+
+\clearpage
