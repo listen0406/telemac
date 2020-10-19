@@ -1,6 +1,6 @@
 
 """
-Validation script for pluie
+Validation script for non-newtonian model
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico

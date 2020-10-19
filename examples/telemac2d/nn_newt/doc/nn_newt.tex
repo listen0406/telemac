@@ -1,0 +1,46 @@
+\chapter{Non newtonian model}\label{chapter:nn_newt}
+
+\section{Purpose}
+
+The purpose of this test case is to validate the implementation of the non-newtonian module.
+
+\section{Theoritical background}
+
+The non-newtonian fluid behaviour is modeled by an additional friction source term in the fluid. This term is treated with a semi-implicit approach in the finite volume framework. 
+
+
+
+\section{Analytical dambreak test case}
+
+\subsection{Description}
+
+The one-dimensional dam break case presented in \cite{Hungr1995} is used to test the implemented non-Newtonian models for such applications. The dam break case corresponds to the instantaneous release of a non-Newtonian fluid. 
+
+\subsection{Analytic solution}
+
+The theoretical solution of this case provided by \cite{Hungr1995} and based on the assumption that the flow profile after reaching equilibrium is parabolic, gives a front location of X=1896 m counted from X=0 m, which corresponds to a runout distance of 1591 m counted from the dam location (X=305 m).
+
+\subsection{Geometry and mesh}
+
+This case was simulated using a two-dimensional triangular mesh with an element size of 3 m in both X and Y directions. The model is 3000 m long in the X direction and 12 m wide in the Y direction. 
+
+\subsection{Initial and boundary conditions}
+
+The initial condition is defined by a volume of 305 m in length (in the X direction) and 30.5 m in height on a flat and dry bottom. 
+
+\subsection{Physical parameters}
+
+The fluid properties are a fluid density $\roh$=1835 kg/m$^3$, a yield stress $\tau_y$=1500 Pa and a dynamic viscosity $\mu$=100 Pa$\cdot$s. Bottom friction has been simulated with a Strickler coefficient of 70 m$^{1/3}$/s to mimic the smooth and plane bottom. 
+
+\subsection{Numerical parameters}
+
+The simulations have been performed with the Bingham model for the three options implemented using the HLLC finite volume scheme (FINITE VOLUME SCHEME = 5). 
+
+\subsection{Results}
+
+The results are presented as flow profiles extracted along the longitudinal axis (defined by Y=6 m) once the fluid has reached a pseudo-equilibrium state, which occur after approximatively three minutes. The flow profiles corresponding to the three different Bingham options implemented are compared with the analytical solution from \cite{Hungr1995}. 
+
+This dam break case has also been simulated with the Herschel-Bulkley model in which the consistency parameter $K_{HB}$ was taken equal to the dynamic viscosity used in the Bingham simulations. Two simulations were performed with power-law index values of $n$=0.5 and $n$=1.5. The results are compared qualitatively with the Bingham Option 1 for the flow profiles corresponding to the pseudo-equilibrium state (after 3 minutes of simulation). 
+
+
+

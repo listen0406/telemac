@@ -31,7 +31,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY: ROEAU,DT,NPOIN,HN,QU,QV,TN,
      &                                  NONNEWTMODEL,OPTBGHM,NN_VISC,
      &                                  NN_YIELD,NN_K,NN_N,NN_BIPHASIC,
-     &                                  NN_RHO,LT,IND_NN,NAMETRAC,NTRAC
+     &                                  NN_RHO,IND_NN
       USE INTERFACE_TELEMAC2D, EX_NONNEW => NONNEWT_FV
 !
       IMPLICIT NONE
@@ -47,7 +47,7 @@
       INTEGER REALS,I
       DOUBLE PRECISION VMIN,AA,MUZERO,KB,SRXY,MUEFF
       DOUBLE PRECISION VNORM,ACOF,BCOF,CCOF,DCOF,TAU0,UNKWN(3),M
-      DOUBLE PRECISION NN_CV,NN_A,NN_B,NN_C,NN_D,RHOS,RHO
+      DOUBLE PRECISION NN_CV,NN_A,NN_B,NN_C,NN_D,RHO
       DOUBLE PRECISION UNKWN_DIFF(3),THEOVAL
 !
 !-----------------------------------------------------------------------
@@ -78,14 +78,9 @@
       NN_D = 8.D0
 !
       IF(NN_BIPHASIC) THEN
-        IF(LT.EQ.1) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
-     &      IND_NN,.TRUE.,
-     &      'NON-NEWT MIX    ','NON-NEWT MIX    ','VOLUME FRACTION ')
-        ENDIF
 !       VOLUMETRIC CONCENTRATION CV
         NN_CV = TN%ADR(IND_NN)%P%R(IS)
-        RHO = TN%ADR(IND_NN)%P%R(IS) * (NN_RHO-ROEAU) + ROEAU
+        RHO = NN_CV * (NN_RHO-ROEAU) + ROEAU
 !       UPDATE YIELD STRESS AND VISCOSITY BASED ON LOCAL CV
         NN_YIELD = NN_A*10.D0**(NN_B*NN_CV)
         NN_VISC  = NN_C*10.D0**(NN_D*NN_CV)
