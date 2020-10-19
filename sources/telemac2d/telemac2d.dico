@@ -2586,9 +2586,11 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'FRICTION'
 NIVEAU = 0
 AIDE =
-'Densite du fluide non-newtonien'
+'Densite du fluide non-newtonien, correspond a la densite des
+sediments si le modele pseudo biphasique est actif'
 AIDE1 =
-'Non-newtonian fluid density'
+'Non-newtonian fluid density, correspond to the sediment density
+if the pseudo-biphasic model is activated'
 /
 NOM = 'MODELE NON-NEWTONIEN PSEUDO DIPHASIQUE'
 NOM1 = 'NON-NEWTONIAN PSEUDO-BIPHASIC MODEL'
