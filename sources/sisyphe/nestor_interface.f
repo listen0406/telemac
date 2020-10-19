@@ -5,9 +5,9 @@
      &(OPTION)
 !
 !***********************************************************************
-! SISYPHE VERSION 
+! SISYPHE VERSION
 !
-! 
+!
 !***********************************************************************
 !
 !  FUNCTION: THIS IS THE INTERFACE TO NESTOR, CONTAINING ALL
@@ -42,6 +42,8 @@
      &                                ,ZR, NSICLA, NOMBLAY
      &                                ,MOFAC, DT, NSOUS, ES, VOLU2D
 !
+      USE M_INTERFACES_NESTOR, ONLY: INTERFACEINITNESTOR,
+     &                               INTERFACERUNNESTOR
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
