@@ -180,3 +180,71 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.plot_vnv import vnv_plot2d
+        from matplotlib import pyplot as plt
+        import numpy as np
+        from postel.plot1d import plot1d
+
+        #Get T2D results file
+        res, _ = self.get_study_res('vnv_1:T2DRES')
+        res2, _ = self.get_study_res('vnv_3:T2DRES')
+        res3, _ = self.get_study_res('vnv_5:T2DRES')
+        res4, _ = self.get_study_res('vnv_7:T2DRES')
+        res5, _ = self.get_study_res('vnv_9:T2DRES')
+
+        #Plot the mesh
+        vnv_plot2d(\
+                '',res,
+                plot_mesh=True,
+                fig_name='img/mesh',
+                fig_size=(10,2),
+                x_label='x (m)',y_label='y (m)')
+
+        #Plot the initial state
+        vnv_plot2d(\
+                'WATER DEPTH',
+                res,
+                record=0,
+                fig_name='img/init',
+                fig_size=(10,4),
+                cbar_label='Flow depth (m)',
+                filled_contours=True,
+                x_label='x (m)',y_label='y (m)')
+
+        #Plot the Bingham profile
+        csv_file = './data/sol.dat'
+        sol = np.loadtxt(csv_file, delimiter=";", comments='#')
+        line = [np.array([0.,6.]),np.array([3000.,6.])]
+        line_num = [200]
+        l, _, h = res.get_timeseries_on_polyline('WATER DEPTH',line,line_num)
+        l2, _, h2 = res2.get_timeseries_on_polyline('WATER DEPTH',line,line_num)
+        l3, _, h3 = res3.get_timeseries_on_polyline('WATER DEPTH',line,line_num)
+
+        fig, ax = plt.subplots(figsize=(10,5))
+        plot1d(ax,l[:,0],h[:,-1],plot_label='Bingham Opt 1')
+        plot1d(ax,l2[:,0],h2[:,-1],plot_label='Bingham Opt 2')
+        plot1d(ax,l3[:,0],h3[:,-1],plot_label='Bingham Opt 3')
+        plot1d(ax,sol[:,0],sol[:,1],plot_label='Theoretical solution',\
+                x_label='X (m)',y_label='Flow depth (m)')
+        ax.legend()
+        fig_name = 'img/profile-bingham'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+        plt.close()
+
+
+        #Plot the Herschley-Bulkley profile
+        l4, _, h4 = res4.get_timeseries_on_polyline('WATER DEPTH',line,line_num)
+        l5, _, h5 = res5.get_timeseries_on_polyline('WATER DEPTH',line,line_num)
+
+        fig, ax = plt.subplots(figsize=(10,5))
+        plot1d(ax,l[:,0],h[:,-1],plot_label='Bingham Opt 1')
+        plot1d(ax,l4[:,0],h4[:,-1],plot_label='Herschley-Bulkley n=1.5')
+        plot1d(ax,l5[:,0],h5[:,-1],plot_label='Herschley-Bulkley n=0.5',\
+                x_label='X (m)',y_label='Flow depth (m)')
+        ax.legend()
+        fig_name = 'img/profile-hb'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+        plt.close()
+

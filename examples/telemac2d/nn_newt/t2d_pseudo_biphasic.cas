@@ -6,6 +6,7 @@ INITIAL CONDITIONS = 'CONSTANT ELEVATION'
 INITIAL ELEVATION = 1.0
 /// 1.1.1-input files
 GEOMETRY FILE = 'geo_pseudo_biphasic.slf'
+FORTRAN FILE = 'user_fortran_pb'
 BOUNDARY CONDITIONS FILE = 'geo_pseudo_biphasic.cli'
 /// 1.2-output files
 /// 1.2.1-results files

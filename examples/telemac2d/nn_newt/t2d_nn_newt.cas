@@ -9,7 +9,7 @@ FORTRAN FILE = 'user_fortran'
 BOUNDARY CONDITIONS FILE = 'geo_nn_newt.cli'
 /// 1.2-output files
 /// 1.2.1-results files
-GRAPHIC PRINTOUT PERIOD = 15
+GRAPHIC PRINTOUT PERIOD = 1
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,B,H'
 RESULTS FILE = 'r2d_nn_newt.slf'
 /// 1.2.2-listing
