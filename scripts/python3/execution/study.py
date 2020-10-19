@@ -384,9 +384,9 @@ class Study():
             else:
                 zone_name = ''
             # Weirs are only passed to partel if type of weirs == 2
-            if 'WEIRS FILE' in self.cas.values and \
+            if 'WEIRS DATA FILE' in self.cas.in_files and \
                self.cas.values.get('TYPE OF WEIRS', 0) == 2:
-                submit = self.cas.in_files['WEIRS FILE']
+                submit = self.cas.in_files['WEIRS DATA FILE']
                 weir_name = submit.split(';')[1]
             else:
                 weir_name = ''

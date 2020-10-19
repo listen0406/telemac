@@ -5,20 +5,20 @@
       SUBROUTINE  Backfill_to_level              !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-     &(   A, F, dt_ts, z_sis, dzCL_sis, time, m   )
+     &(   A, F, dt_ts, z_sis, zrl_sis, dzCL_sis, time, KNOLG, m   )
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY :  ParallelComputing, nGrainClass, ipid
      &                      , lim_dzts
 !
-      USE INTERFACE_PARALLEL, ONLY : P_ISUM, P_MAX
+      USE INTERFACE_PARALLEL, ONLY : P_ISUM, P_DMAX
 !
 #ifndef NESTOR_INTERFACES
       USE m_Interfaces_Nestor, ONLY :  InfoMessage
      &                               , ErrMsgAndStop
      &                               , Dealloc_Dump_Field
-     &                               , Set_RefLevel_by_Profiles
+     &                               , Set_by_Profiles_Values_for
 #endif
 !
       IMPLICIT NONE
@@ -27,9 +27,11 @@
       TYPE(t_Field) ,INTENT(INOUT)   :: F
       REAL (KIND=R8),INTENT(IN)      :: dt_ts        ! time-step-duration  [ s ]
       REAL (KIND=R8),INTENT(IN)      :: z_sis(:)     ! bottom [m+NN] at time (assumed-shape array)
+      REAL (KIND=R8),INTENT(IN)      :: zrl_sis(:)   ! reference level  [ m+NN ]
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT)   :: dzCL_sis(:)
-      REAL (KIND=R8),INTENT(IN)      :: time         !  time [s]
+      REAL (KIND=R8),INTENT(IN)      :: time         ! time [s]
+      INTEGER       ,INTENT(IN)      :: KNOLG(*)     ! index list: Local to Global node
       INTEGER       ,INTENT(IN)      :: m            ! number of Action
 !
 #ifndef NESTOR_INTERFACES
@@ -38,13 +40,15 @@
 !
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
-      INTEGER            :: i, iCL, iMesh, status
+      INTEGER            :: i, iCL, iMesh, nodeIndex, status
       REAL (KIND=R8)     :: dz_ts, dzFill, remainingHightToFill
       CHARACTER  (16)    :: rCh              ! to store a real value as string
 !
 !      dbug WRITE(6,*)'?>-------  SR Backfill_to_level ------------'
       SRname%s = "Backfill_to_level"   !> subroutine name
 !
+9119  FORMAT(A5,1X,4(G18.11,1X),I8,1X,F8.3,1X,2(G15.8,1X),A16,I4)
+
 !
       !_____________________________________________________________
       !                                                           __|
@@ -53,22 +57,33 @@
 !
         A%State = 1     !> 1 = Action currently active
 !
-        IF(  A%ReferenceLevel(1:8) == 'WATERLVL') THEN
-          ALLOCATE( F%refZ( F%nNodes ), stat=status)
-          F%refZ(:) = 9999.9D0
-          CALL Set_RefLevel_by_Waterlevel( F, A, m )   ! the result is F%refZ(:)
-        ELSE IF(  A%ReferenceLevel(1:8) == 'SECTIONS') THEN
-          ALLOCATE( F%refZ( F%nNodes ), stat=status)
-          ALLOCATE( F%km(   F%nNodes ), stat=status)
-          F%refZ(:) = 9999.9D0
-          F%km(:)   = 9999.9D0
-          CALL Set_RefLevel_by_Profiles( F )   ! the result is F%refZ(:)
-        ENDIF
+        ALLOCATE( F%dZ( F%nNodes ), stat=status)
+        F%dz(:) = 1234.567890D0
+!
+        ALLOCATE( F%dZ_Tot( F%nNodes ), stat=status)
+        F%dz_Tot(:) = 1234.567890D0
 !
         ALLOCATE( F%NodeToDump( F%nNodes ), stat=status)
         F%NodeToDump(:) = .FALSE. ! initialisation
 !
-        F%nNodeToDump   = 0
+        ALLOCATE( F%refZ( F%nNodes ), stat=status)
+        F%refZ(:) = -1234.5D0   ! value must be -1234.5
+!
+        ALLOCATE( F%km( F%nNodes ), stat=status)
+        F%km(:) = -1234.5D0
+!
+        CALL Set_by_Profiles_Values_for( "refZ", "km", F, A )     !> the result is F%refZ(:) and F%km(:)
+!
+        IF(      A%ReferenceLevel(1:8) == 'WATERLVL')  THEN    !> overwrite F%refZ(:)
+          CALL Set_RefLevel_by_Waterlevel( F, A, m)
+        ELSE IF( A%ReferenceLevel(1:8) == 'GRID')      THEN    !> overwrite F%refZ(:)
+          F%refZ(:) = zrl_sis( F%Node(:) )
+        ENDIF
+!
+        F%dz_Tot(:) = ( F%refZ(:) - A%CritDepth ) - z_sis(F%Node(:))
+!
+!
+        F%nNodeToDump = 0
         DO i=1, F%nNodes         ! mark nodes to dig
           iMesh = F%Node(i)      ! mesh index of field node
           IF( z_sis(iMesh) < (F%refZ(i) - A%CritDepth) ) THEN
@@ -85,14 +100,11 @@
      &    ,"reason:  period for this action is too short "
      &    ," ","occured in action number:", m, SRname, ipid )
 !
-          ALLOCATE( F%dz( F%nNodes ), stat=status)
-          F%dz(:) = 9999.9D0
-          F%dz(:) = (F%refZ(:) - A%CritDepth) - z_sis(F%Node(:))
-          F%dz(:) = F%dz(:) / DBLE( A%nts )  ! convert total F(n)%dz to F(n)%dz per time step
+          F%dz(:) = F%dz_Tot(:) / DBLE( A%nts )  ! dz per time step
 !
           A%MaxDump_dz_ts =  MAXVAL( F%dz(:) )
           IF( ParallelComputing )
-     &    A%MaxDump_dz_ts = P_MAX( A%MaxDump_dz_ts )
+     &    A%MaxDump_dz_ts = P_DMAX( A%MaxDump_dz_ts )
 !
           A%tsCount = 0
 !
@@ -138,10 +150,19 @@
           dzFill = dz_ts
           remainingHightToFill = F%refZ(i)-A%CritDepth - z_sis(iMesh)
 !
-          IF( remainingHightToFill < dzFill ) THEN
+          IF( remainingHightToFill <= dzFill ) THEN
             dzFill          = remainingHightToFill
             F%NodeToDump(i) = .FALSE.                !> No more digging for this node.
             F%nNodeToDump   = F%nNodeToDump - 1
+            !---- Write_Node_Info -------------
+            nodeIndex = iMesh
+            IF( ParallelComputing )  nodeIndex = KNOLG(iMesh)
+            WRITE(6,9119)    !> Write the action concerning data of this node to the log-file
+     &      'XdumX', A%TimeStart, time
+     &      ,F%dz_Tot(i)                      !> total dz of node caused by dumping
+     &      ,F%dz_Tot(i) * F%NodeArea(i)      !> total dumped volume of this node
+     &      ,nodeIndex, F%km(i),F%X(i),F%Y(i),F%Name, m             ! m=action number
+
           ENDIF
 !
 !         ----- dump one time step -----
@@ -152,11 +173,9 @@
 !
         ENDDO  ! i=1, nNodes
       ENDIF  ! IF F%nNodeToDump > 0
-!                                        +-------------------------------------------------+
-                                         !                                                 |
-                                         !                                                 |
-      ENDIF ! IF(A%DumpRate > 0.0D0 )    !  The backfilling is controlled by the DumpRate  |
-!                                        +-------------------------------------------------+
+!
+      ENDIF !(A%DumpRate > 0.0D0 )     The backfilling is controlled by the DumpRate
+!
 !
 !                                        +------------------------------------------------------+
       IF( A%DumpRate < 0.0D0 ) THEN      !  The backfilling is controlled by the period of time |
@@ -168,8 +187,8 @@
 !       ----- dump one time step -----
         DO i=1, F%nNodes
           IF( .NOT. F%NodeToDump(i) ) CYCLE
+          iMesh = F%Node(i)     !> iMesh = mesh index of field node
           DO iCL=1, nGrainClass
-            iMesh = F%Node(i)     !> iMesh = mesh index of field node
             dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh)
      &                               + A%GrainClass(iCL) * F%dz(i)
           ENDDO
@@ -177,12 +196,10 @@
 !
         IF( A%tsCount == A%nts ) THEN
           F%nNodeToDump = 0
+          CALL Write_Node_Info( 'dump', A, m, time, KNOLG )
         ENDIF
-!                                        +------------------------------------------------------+
-                                         !                                                      |
-                                         !                                                      |
-      ENDIF ! IF(A%DumpRate < 0.0D0 )    ! The backfilling is controlled by the period of time  |
-!                                        +------------------------------------------------------+
+
+      ENDIF !(A%DumpRate < 0.0D0 )    ! The backfilling is controlled by the period of time  |
 !
 !
 !     ============== finalise action ===================================
@@ -192,14 +209,12 @@
       IF( ParallelComputing ) A%nNodeToDump = P_ISUM( A%nNodeToDump )
 !
       IF(      time >= A%TimeEnd
-!     &   .AND. TotalNumNodeToDig > 0  ) Call ErrMsgAndStop(
      &   .AND. A%nNodeToDump > 0  ) Call ErrMsgAndStop(
      &   "reason:  The period specified is too short."
      &  ,"repair:  Increase the period of time or the DumpRate!"
      &  ," ","occured in Action number : ", m, SRname, ipid      )
 !
 !
-!      IF( TotalNumNodeToDig  <=  0  ) THEN !> backfilling is accomplished
       IF( A%nNodeToDump  <=  0  ) THEN !> backfilling is accomplished
         A%State = 9                    !  9 = for ever inactive
         CALL Dealloc_Dump_Field( A )

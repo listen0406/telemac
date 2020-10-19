@@ -72,7 +72,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_seq:GAIRES',
                             'gai_ref_guenter.slf',
-                            eps=[1e-4])
+                            eps=[4e-2])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_par:GAIRES',
@@ -87,7 +87,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_seq:T2DRES',
                             'f2d_guenter.slf',
-                            eps=[1e-4])
+                            eps=[7e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_par:T2DRES',
@@ -102,7 +102,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:GAIRES',
                             'gai_ref_guenter_5.slf',
-                            eps=[1e-4])
+                            eps=[5e-2])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:GAIRES',
@@ -117,7 +117,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
                             'f2d_guenter_5.slf',
-                            eps=[1e-4])
+                            eps=[8e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T2DRES',

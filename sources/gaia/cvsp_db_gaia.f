@@ -1,6 +1,6 @@
-!                        ************************
-                         LOGICAL FUNCTION CVSP_DB_GAIA
-!                        ************************
+!                       *****************************
+                        LOGICAL FUNCTION CVSP_DB_GAIA
+!                       *****************************
 !
      &(J_GLOBAL, TIMESTAMP)
 !

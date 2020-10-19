@@ -1,7 +1,6 @@
-!
-!                    ***************************
-                     SUBROUTINE CVSP_CHECK_ANYTHING_GAIA
-!                    ***************************
+!                   ***********************************
+                    SUBROUTINE CVSP_CHECK_ANYTHING_GAIA
+!                   ***********************************
 !
 !
 !***********************************************************************
@@ -44,11 +43,11 @@
       DO J=1,NPOIN
 
         DO K=1,NOMBLAY
-           RET =  CVSP_CHECK_L_GAIA(J,K,'Anything Hirano: ')
+          RET =  CVSP_CHECK_L_GAIA(J,K,'Anything Hirano: ')
         ENDDO
 
         DO K=1,PRO_MAX(J)
-           RET =  CVSP_CHECK_F_GAIA(J,K,'Anything CVSM: ')
+          RET =  CVSP_CHECK_F_GAIA(J,K,'Anything CVSM: ')
         ENDDO
 
         CALL CVSP_CHECK_STEADY_GAIA(J)

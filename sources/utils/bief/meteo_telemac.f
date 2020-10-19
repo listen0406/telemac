@@ -1385,6 +1385,12 @@
       X1 = 0.D0
       Y1 = 0.D0
 !
+      METEO_REF_DATE(1) = 0
+      METEO_REF_DATE(2) = 0
+      METEO_REF_DATE(3) = 0
+      METEO_REF_DATE(4) = 0
+      METEO_REF_DATE(5) = 0
+      METEO_REF_DATE(6) = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

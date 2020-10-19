@@ -1,6 +1,6 @@
-!                        *****************
-                         SUBROUTINE CVSP_P_GAIA
-!                        *****************
+!                       **********************
+                        SUBROUTINE CVSP_P_GAIA
+!                       **********************
 !
      &(PATH_PRE,FILE_PRE,JG)
 !

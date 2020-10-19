@@ -91,7 +91,7 @@
         IF(line(1:9) == 'ENDACTION') THEN
           IF( PassedKeywordACTION .EQV. .FALSE.)Call ErrMsgAndStop(
      &     "while read the Action file             "
-     &    ,"reason:  missing key word   ACTION     " ," "
+     &    ,"reason:  missing keyword   ACTION      " ," "
      &    ,"occured in line: " , lineCount, SRname, ipid         )
 !
           PassedKeywordACTION    = .FALSE.
@@ -102,7 +102,7 @@
 !
       IF( PassedKeywordENDACTION .EQV. .FALSE.)THEN
         Call ErrMsgAndStop( "while read the Action file "
-     &  ,"reason:  missing key word   ENDACTION  " ," "
+     &  ,"reason:  missing keyword   ENDACTION  " ," "
      &  ,"occured in line: " , lineCount, SRname, ipid     )
       ENDIF
 !
@@ -260,7 +260,7 @@
      &               .OR. valueStr(1:9) == 'WATERLVL2'
      &               .OR. valueStr(1:9) == 'WATERLVL3')) THEN
               Call ErrMsgAndStop( "while read the Action file     "
-     &        ,"reason: here is a key word expected, it must be:  "
+     &        ,"reason: here is a keyword expected, it must be:   "
      &        ,"NO or GRID or SECTIONS or WATERLVL1;...;WATERLVL3 "
      &        ,"occured in line: ", lineCount, SRname, ipid       )
             ENDIF
@@ -293,7 +293,7 @@
             IF( A(m)%DigPlanar ) THEN
               Call ErrMsgAndStop( "while read the Action file     "
      &        ,"         reason: the method DigPlanar is not      "
-     &        ,"                 yet supported in this version    "
+     &        ,"                 supported in this version        "
      &        ,"occured in line: ", lineCount, SRname, ipid      )
             ENDIF
           CASE( "CritDepth" )
@@ -329,7 +329,7 @@
 !
           CASE DEFAULT
             Call ErrMsgAndStop( "while read the Action file "
-     &      ,"reason:  unknown key word:     "//KeyWord(1:Le)
+     &      ,"reason:  unknown keyword:      "//KeyWord(1:Le)
      &      ,"         check spelling !                     "
      &      ,"occured in line: ", lineCount, SRname, ipid      )
         END SELECT
@@ -405,11 +405,14 @@
 !
       IF( FieldIDisDouble ) THEN        ! throw error message
         WRITE(str,'(I3.3)') FieldID(j)  ! example: FieldID = 1  ==> str = "001"
-        Call ErrMsgAndStop( "while read the Action file             "
+            !> If you want to operate with more than one Action
+            !  on one Field, comment out the following CAll.
+            !  BUT BE SHURE THE ACTIONS DO NOT OVERLAP IN TIME !
+        CAll ErrMsgAndStop( "while read the Action file             "
      &  ,"reason: Field "//str(:3)//"... is refenced repeatedly     "
      &  ,"        To identify a Field only the three numerals at the"
      &  ,"        begin of the Field name are decisive.             "
-     &  ,-1, SRname, ipid )
+     &  ,-1, SRname, ipid )     
       ENDIF
       DEALLOCATE( FieldID )
       !                                                                |

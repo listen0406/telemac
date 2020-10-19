@@ -21,7 +21,7 @@ def add_mpi_argument(parser):
     """
     Adding argument for an mpi run
 
-    @param parser (ArgumentParser) where to add the arguemnts
+    @param parser (ArgumentParser) where to add the arguments
 
     @return (ArgumentParser) The updated parser
     """
@@ -51,7 +51,7 @@ def add_hpc_argument(parser, module=None):
     """
     Adding argument for an mpi run
 
-    @param parser (ArgumentParser) where to add the arguemnts
+    @param parser (ArgumentParser) where to add the arguments
     @param module (string) Telemac module
 
     @return (ArgumentParser) The updated parser
@@ -84,7 +84,7 @@ def add_runcode_argument(parser, module=None):
     """
     Adding argument for runcode
 
-    @param parser (ArgumentParser) where to add the arguemnts
+    @param parser (ArgumentParser) where to add the arguments
     @param module (string) Telemac module
 
     @return (ArgumentParser) The updated parser

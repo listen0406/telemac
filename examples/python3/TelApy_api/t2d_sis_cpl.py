@@ -76,7 +76,6 @@ def main(recompile=True):
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'sisyphe', 'conservation'))
     cas_file = path.join(root, 'examples', 'sisyphe', 'conservation',
                          't2d_conservation_api.cas')
     cpl_cas_file = path.join(root, 'examples', 'sisyphe', 'conservation',

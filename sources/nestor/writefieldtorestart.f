@@ -59,13 +59,21 @@
           WRITE(fu,*)"___dZ"
           WRITE(fu,*) F(n)%dZ(:)
         ENDIF
-        IF( ASSOCIATED(F(n)%refZ) )THEN
+        IF( ALLOCATED(F(n)%dZ_Tot) )THEN
+          WRITE(fu,*)"dZ_To"
+          WRITE(fu,*) F(n)%dZ_Tot(:)
+        ENDIF
+        IF( ALLOCATED(F(n)%refZ) )THEN
           WRITE(fu,*)"_refZ"
           WRITE(fu,*) F(n)%refZ(:)
         ENDIF
         IF( ALLOCATED(F(n)%km) )THEN
           WRITE(fu,*)"___km"
           WRITE(fu,*) F(n)%km(:)
+        ENDIF
+        IF( ALLOCATED(F(n)%targZ) )THEN
+          WRITE(fu,*)"targZ"
+          WRITE(fu,*) F(n)%targZ(:)
         ENDIF
         IF( ALLOCATED(F(n)%NodeToDig) )THEN
           WRITE(fu,*)"ToDig"

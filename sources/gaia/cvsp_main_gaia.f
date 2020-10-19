@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE CVSP_MAIN_GAIA
-!                    ********************
+!                   *************************
+                    SUBROUTINE CVSP_MAIN_GAIA
+!                   *************************
 !
      &(ZFCL_W,ZF,NSICLA,NPOIN)
 !
@@ -90,9 +90,9 @@
 !-----------------------------------------------------------------------
       DO J=1,NPOIN
         IF(Z%R(J)-ZF%R(J).LT.0.D0) THEN
-           IF(CP) WRITE(LU,*) 'UHM_Z.LT.ZF_BEF ',AT,Z%R(J),ZF%R(J),
+          IF(CP) WRITE(LU,*) 'UHM_Z.LT.ZF_BEF ',AT,Z%R(J),ZF%R(J),
      &                 HN%R(J),(Z%R(J)-ZF%R(J))-HN%R(J)
-           CALL CVSP_P_GAIA('./','Z_', J)
+          CALL CVSP_P_GAIA('./','Z_', J)
         ENDIF
       ENDDO
 !
@@ -154,7 +154,7 @@
               DO K = 1, PRO_MAX(J)
                 IF(CVSP_CHECK_F_GAIA(J,K,' EVL<0:       ')
      &              .EQV..FALSE.)THEN
-                   IF(CP) WRITE(LU,*)'--> CVSP CF Case: ',IAMCASE
+                  IF(CP) WRITE(LU,*)'--> CVSP CF Case: ',IAMCASE
                 ENDIF
               ENDDO
           ENDIF! EVL < 0
@@ -162,12 +162,12 @@
 !
 ! REMOVING EMPTY SECTIONS
         DO K=2,PRO_MAX(J)
-           PROMAX = PRO_MAX(J)
-           SUMF = 0.D0
-           DO I=1,NSICLA
-             SUMF = SUMF + PRO_F(J,K,I)
-           END DO
-           IF(SUMF.EQ.0.D0) THEN
+          PROMAX = PRO_MAX(J)
+          SUMF = 0.D0
+          DO I=1,NSICLA
+            SUMF = SUMF + PRO_F(J,K,I)
+          END DO
+          IF(SUMF.EQ.0.D0) THEN
               PROMAX = PROMAX - 1
               DO KK=K,PROMAX
                 DO I=1,NSICLA
@@ -175,8 +175,8 @@
                   PRO_F(J,KK,I) = PRO_F(J,KK+1,I)
                 END DO
               END DO
-           ENDIF
-           IF(PROMAX.EQ.K) GOTO 999
+          ENDIF
+          IF(PROMAX.EQ.K) GOTO 999
         END DO !K=2,PRO_MAX(J)
 999     PRO_MAX(J) = PROMAX
 
@@ -210,7 +210,7 @@
 ! bottom most layer could be higher than second top most layer
 ! -> deleting last layer
           IF(PRO_D(J,2,1).LT.PRO_D(J,1,1)) THEN
-           WRITE(LU,*) 'Problem bottom',PRO_D(J,2,1),PRO_D(J,1,1),
+            WRITE(LU,*) 'Problem bottom',PRO_D(J,2,1),PRO_D(J,1,1),
      & PRO_MAX(J)
             DO I=1,NSICLA
               DO K=PRO_MAX(J),2,-1
@@ -280,7 +280,7 @@
       IF((CVSM_OUT).OR.(CVSP_DB_GAIA(-1,-1).EQV..TRUE.)) THEN
         DO KK = 1,100
           IF (CVSMOUTPUT(KK).GT.0) THEN
-           CALL LAYERS_P_GAIA('./','Pnt_', CVSMOUTPUT(KK))
+            CALL LAYERS_P_GAIA('./','Pnt_', CVSMOUTPUT(KK))
           ENDIF
         ENDDO
       END IF
