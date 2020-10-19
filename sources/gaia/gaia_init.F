@@ -588,7 +588,7 @@
           WRITE(LU,*)'CVSM INITIALISED!'
           WRITE(LU,*) '------------------------------------------------'
           ENDIF
-       ENDIF ! HIRANO.AND.VSMTYPE=1
+        ENDIF ! HIRANO.AND.VSMTYPE=1
       ELSE ! BED_MODEL NE 1 OR 2
         WRITE(LU,*)'ONLY BED_MODEL 1 OR 2 FOR TIS TIME'
         STOP

@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE CVSP_INIT_GAIA
-!                    ********************
+!                   *************************
+                    SUBROUTINE CVSP_INIT_GAIA
+!                   *************************
 !
 !***********************************************************************
 ! GAIA   V8P1                                   16/05/2017
@@ -49,11 +49,11 @@
 
 !       !==== conversion of mass to thickness and fraction =============!                             
         DO ICLA = 1,NSICLA  ! convert for layer-1 for each sand class,                                
-         DO K=1,NOMBLAY 
-         DO I = 1,NPOIN
-            AVAIL(I,K,ICLA)                                      !>  for layer-1                      
+          DO K=1,NOMBLAY 
+            DO I = 1,NPOIN
+              AVAIL(I,K,ICLA)                                  !>  for layer-1                      
      &         = MASS_SAND(ICLA,K,I) * MPA2T(ICLA) / ES(I,K)   !   mass to fraction                 
-          ENDDO
+            ENDDO
           ENDDO
         ENDDO
 !
@@ -82,11 +82,11 @@
 !-----------------------------------------------------------------------
 !
         DO M=1,NLAYER%I(J)
-           IF (ABS(ES(J,M)).GT.0.D0) THEN
+          IF(ABS(ES(J,M)).GT.0.D0) THEN
               L = L - 1
               DO I=1,NSICLA
-                 PRO_D(J,L,I) = ZF%R(J) - DEPTH
-                 PRO_F(J,L,I) = AVAIL(J,M,I)
+                PRO_D(J,L,I) = ZF%R(J) - DEPTH
+                PRO_F(J,L,I) = AVAIL(J,M,I)
               ENDDO
               DEPTH = DEPTH + ES(J,M)
               L = L - 1
@@ -97,9 +97,9 @@
                 ELSE
                   PRO_F(J,L,I) = AVAIL(J,M+1,I)
                 ENDIF
-             ENDDO
-             RET =  CVSP_CHECK_F_GAIA(J,L,'FromLay:  ')
-           ENDIF
+              ENDDO
+              RET =  CVSP_CHECK_F_GAIA(J,L,'FromLay:  ')
+          ENDIF
         ENDDO
 !-----------------------------------------------------------------------
 ! USER CODING

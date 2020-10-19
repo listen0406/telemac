@@ -80,7 +80,7 @@
             AVAIL(J,K,I) = AVAIL(J,K,I) / ASUM
           END DO
           IF (LT.GT.0) THEN
-             IF(CP) WRITE(LU,*)
+            IF(CP) WRITE(LU,*)
      &          'CVSP CL: |SUM_ERR|: WARN,LT,J;K;SUM: '
      &          ,SOMETEXT,LT,JG,K,ASUM
           RET = .FALSE.
