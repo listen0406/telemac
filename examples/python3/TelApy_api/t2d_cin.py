@@ -32,7 +32,7 @@ def vnv_copy_files(module, cas_file, par):
                                     path.basename(__file__[:-3])+par,
                                     environ['USETELCFG'])
 
-        # Creating foldesr if they do not exists
+        # Creating folders if they do not exists
         if MPI.COMM_WORLD.Get_rank() == 0:
             if not path.exists(vnv_working_dir):
                 print("  ~> Creating: ", vnv_working_dir)

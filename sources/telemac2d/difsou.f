@@ -354,7 +354,7 @@
      &                        WNODES(K)%TRAC(ITRAC)
               ENDIF
               IF((WNODES(K)%QN.GT.0.D0).OR.(WNODES(K)%QN.LT.0.D0)) THEN
-                 TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
+                TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
      &              WNODES(K)%TRAC(ITRAC) - 
 !             The computation of discharge and by consequence the tracer is done explicitly
 !             thus TETAT should be equal to 0 in the following term (forced in lecdon)

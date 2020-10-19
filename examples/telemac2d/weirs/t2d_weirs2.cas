@@ -10,7 +10,7 @@
 / ENTREES-SORTIES, FICHIERS
 /---------------------------------------------------------------------
 
-/NOMS DES TRACEURS                  ='TRACEUR         [g/l]'
+NAMES OF TRACERS           ='TRACER 1        [g/l]'
 
 RESULTS FILE              ='res_weir2.slf'
 
@@ -37,7 +37,7 @@ COMPUTATION CONTINUED =VRAI
 / ENTREES-SORTIES, GRAPHIQUES ET LISTING
 /---------------------------------------------------------------------
 
-VARIABLES FOR GRAPHIC PRINTOUTS =U,V,B,H,S /,T1
+VARIABLES FOR GRAPHIC PRINTOUTS =U,V,B,H,S,T1
 
 GRAPHIC PRINTOUT PERIOD   =30
 
@@ -74,7 +74,7 @@ PRESCRIBED TRACERS VALUES       =100;0
 / EQUATIONS, TRACEUR
 /---------------------------------------------------------------------
 
-/NOMBRE DE TRACEURS =1
+NUMBER OF TRACERS =1
 
 /---------------------------------------------------------------------
 / PARAMETRES NUMERIQUES

@@ -517,6 +517,23 @@
      &                   XMVS0,ES,NOMBLAY,DEBU,VOLU2D,NUMSTRAT,
      &                   MAXVAR)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END BED1_INIT_SEDIMENT_GAIA'
+
+
+!    CONVERSION MASS TO THICKNESS
+
+      IF(NESTOR.OR.VSMTYPE==1) THEN
+
+!     |   faktor = 1 / (  density * area * ( 1 - porosity )  )         |
+!     |   =>  mass * faktor = thickness                                |
+!     | but VARIOUS MASSES ARE STILL IN [kg/m**2]  ==>
+!
+        DO ICLA = 1,NSICLA
+          DO I = 1,NPOIN
+            M2T(ICLA,I) = 1.D0/(XMVS0(ICLA)*VOLU2D%R(I)*(1.D0-XKV0(1)))
+          ENDDO
+            MPA2T(ICLA) = 1.D0/(  XMVS0(ICLA) * (1.D0-XKV0(1))  )
+        ENDDO
+      ENDIF
 !
         IF(HIRANO) THEN
           IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE 1'
@@ -531,23 +548,6 @@
           CALL BED1_UPDATE(ZR,ZF,VOLU2D)
         IF(DEBUG.GT.0) WRITE(LU,*)'END BED1_UPDATE 2'
 !
-
-!    CONVERSION MASS TO THICKNESS
-      IF(NESTOR.OR.VSMTYPE==1) THEN
-
-!     |   faktor = 1 / (  density * area * ( 1 - porosity )  )         |
-!     |   =>  mass * faktor = thickness                                |
-!     | but VARIOUS MASSES ARE STILL IN [kg/m**2]  ==>
-!
-        DO ICLA = 1,NSICLA
-          DO I = 1,NPOIN
-            M2T(ICLA,I) = 1.D0/(XMVS0(ICLA)*VOLU2D%R(I)*(1.D0-XKV0(1)))
-          ENDDO
-            MPA2T(ICLA) = 1.D0/(  XMVS0(ICLA) * (1.D0-XKV0(1))  )
-        ENDDO
-      ENDIF
-
-!       print*,'mpa2t',(mpa2t(icla),icla=1,nsicla)
 !     INITIALIZATION OF CVSM MODEL
         IF(VSMTYPE.EQ.1) THEN
           IF(.NOT.HIRANO) THEN
@@ -588,7 +588,7 @@
           WRITE(LU,*)'CVSM INITIALISED!'
           WRITE(LU,*) '------------------------------------------------'
           ENDIF
-       ENDIF ! HIRANO.AND.VSMTYPE=1
+        ENDIF ! HIRANO.AND.VSMTYPE=1
       ELSE ! BED_MODEL NE 1 OR 2
         WRITE(LU,*)'ONLY BED_MODEL 1 OR 2 FOR TIS TIME'
         STOP

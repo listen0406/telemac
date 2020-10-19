@@ -1,6 +1,11 @@
 Trunk
 ===========================
 
+
+
+Release V8P2R0 (XX/XX/XX)
+===========================
+
 WAQTEL: light extinction coefficient can be directly given as constant
 (THERMIC, BIOMASS + EUTRO models)
 

@@ -812,7 +812,7 @@
 !
 !
       !================================================================!
-       LOGICAL FUNCTION CVSP_DB_GAIA
+      LOGICAL FUNCTION CVSP_DB_GAIA
      &(J_GLOBAL, TIMESTAMP)
       INTEGER, INTENT(IN)    :: J_GLOBAL
       INTEGER, INTENT(IN)    :: TIMESTAMP
@@ -821,12 +821,12 @@
 !
 !
       !================================================================!
-       LOGICAL RECURSIVE FUNCTION CVSP_CHECK_F_GAIA
+      LOGICAL RECURSIVE FUNCTION CVSP_CHECK_F_GAIA
      &(J,K, SOMETEXT) 
       INTEGER,          INTENT(IN) :: J
       INTEGER,          INTENT(IN) :: K
       CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT
-       END FUNCTION CVSP_CHECK_F_GAIA
+      END FUNCTION CVSP_CHECK_F_GAIA
       !================================================================!
 !
 !

@@ -117,7 +117,7 @@
                   FLUX_MASS_MUD(IMUD,1,IPOIN)=
      &             FLUX_MASS_MUD(IMUD,1,IPOIN)+
      &             MASS_MUD(IMUD,ILAYER,IPOIN)
-                   IF(MASS_MUD(IMUD,ILAYER,IPOIN).GE.MIN_SED_MASS_COMP)
+                  IF(MASS_MUD(IMUD,ILAYER,IPOIN).GE.MIN_SED_MASS_COMP)
      &               THEN
 !              UPDATE CONCENTRATION OF MUD IN THE ACTIVE LAYER
                   CONC_MUD_ACTIV_LAYER(IPOIN)=
@@ -128,9 +128,9 @@
 
                   MASS_MUD_ACTIV_LAYER(IPOIN)=
      &          MASS_MUD_ACTIV_LAYER(IPOIN)+MASS_MUD(IMUD,ILAYER,IPOIN)
-                   ELSE
-                     CONC_MUD_ACTIV_LAYER(IPOIN)=CONC_MUD(ILAYER,IPOIN)
-                   ENDIF
+                  ELSE
+                    CONC_MUD_ACTIV_LAYER(IPOIN)=CONC_MUD(ILAYER,IPOIN)
+                  ENDIF
                 ENDDO
               ENDIF
               IF(NSAND.GE.1) THEN
@@ -170,15 +170,15 @@
      &             (MASS_MUD_ACTIV_LAYER(IPOIN)+
      &             (THICK_TRANSFER_TEMPO/(ES(IPOIN,ILAYER)*RATIO_XKV))
      &             *MASS_MUD(IMUD,ILAYER,IPOIN))
-                   ELSE
-                     CONC_MUD_ACTIV_LAYER(IPOIN)=CONC_MUD(ILAYER,IPOIN)
-                   ENDIF
+                  ELSE
+                    CONC_MUD_ACTIV_LAYER(IPOIN)=CONC_MUD(ILAYER,IPOIN)
+                  ENDIF
 !
                   MASS_MUD_ACTIV_LAYER(IPOIN)=
      &              MASS_MUD_ACTIV_LAYER(IPOIN)+
      &             (THICK_TRANSFER_TEMPO/(ES(IPOIN,ILAYER)*RATIO_XKV))
      &             *MASS_MUD(IMUD,ILAYER,IPOIN)
-                  ENDDO
+                ENDDO
               ENDIF
               IF(NSAND.GE.1) THEN
                 DO ISAND=1,NSAND

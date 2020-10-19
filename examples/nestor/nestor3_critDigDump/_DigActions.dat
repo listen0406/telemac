@@ -10,9 +10,9 @@ ACTION
 
 
    TimeStart              =   2000.01.01-23:00:00  /  [yyyy.mm.dd-hh:mm:ss]
-   TimeEnd                =   2000.01.12-23:59:59  /  [yyyy.mm.dd-hh:mm:ss]
-   
-   TimeRepeat             =   860000.0             /  [ s ] 10 days
+   TimeRepeat             =   860000.0             /  [ s ]                  10 days
+   TimeEnd                =   2000.01.12-23:59:59  /  [yyyy.mm.dd-hh:mm:ss]  12 days
+
 
    DigRate                =     0.001              /  [ m/s ]
    DigDepth               =    10.00               /  [ m   ]
