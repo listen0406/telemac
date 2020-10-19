@@ -3,7 +3,6 @@
 Validation script for wesel
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
@@ -54,20 +53,19 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
 #        self.check_epsilons('vnv_1:T2DRES',
 #                            'vnv_par:T2DRES',
-#                            eps=[6e-3]) 
+#                            eps=[6e-3])
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        import re
         import numpy as np
-        from data_manip.computation.polyline_integrals import flux_2d
-        from postel.plot1d import plot1d
         import matplotlib.pyplot as plt
+        from postel.plot1d import plot1d
+        from postel.plot_vnv import vnv_plot2d
         from postel.parser_output import get_latest_output_files
         from postel.parser_output import OutputFileData
-        import re
 
         # Getting files
         vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
@@ -78,24 +76,19 @@ class VnvStudy(AbstractVnvStudy):
         vnv_2_t2dres = self.get_study_file('vnv_2:T2DRES')
         res_vnv_2_t2dres = TelemacFile(vnv_2_t2dres)
 
-        geom, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)        
-
-        # Load all results as a list:
-        res_list, res_labels = self.get_study_res(module='T2D')
-
+        geom, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
 
        # extract mass fluxes from the listing
-        liste = ['1','2']
+        liste = ['1', '2']
         mass1 = []
         mass2 = []
         times = []
 
         for i in liste:
-            t_form1 = re.compile(r'\s*FLUX BOUNDARY    1', re.I) 
-            t_form2 = re.compile(r'\s*FLUX BOUNDARY    2', re.I) 
+            t_form1 = re.compile(r'\s*FLUX BOUNDARY\s+1', re.I)
+            t_form2 = re.compile(r'\s*FLUX BOUNDARY\s+2', re.I)
             cas_file = self.studies['vnv_'+i].steering_file
             file_name = get_latest_output_files(cas_file)
-            print('listing: ',file_name)
             file_name = file_name[0]
             out_file = OutputFileData(file_name)
 
@@ -115,28 +108,28 @@ class VnvStudy(AbstractVnvStudy):
             times.append(my_grep[1][1])
 
         # plot fluxes
-        fig, ax = plt.subplots(figsize=(10,5))
-        plot1d(ax,times[0],mass1[0],plot_label='inlet flux')
-        plot1d(ax,times[0],mass2[0],
-        x_label='time (s)',
-        y_label='fluxes m\u00B3/s/s',
-#        y_lim=[1050,1100],
-        plot_label='outlet flux')
+        _, ax = plt.subplots(figsize=(10, 5))
+        plot1d(ax, times[0], mass1[0], plot_label='inlet flux')
+        plot1d(ax, times[0], mass2[0],
+               x_label='time (s)',
+               y_label='fluxes m\u00B3/s/s',
+               #y_lim=[1050,1100],
+               plot_label='outlet flux')
         ax.legend()
-        fig_name='img/fluxes'
-#        print(" "*8+'~> Plotting '+fig_name)
+        fig_name = 'img/fluxes'
+        print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
         plt.close()
 
-        fig, ax = plt.subplots(figsize=(10,5))
-        plot1d(ax,times[1],mass1[1],plot_label='inlet flux')
-        plot1d(ax,times[1],mass2[1],
-        x_label='time (s)',
-        y_label='fluxes m\u00B3/s/s',
-        plot_label='outlet flux_pos')
+        _, ax = plt.subplots(figsize=(10, 5))
+        plot1d(ax, times[1], mass1[1], plot_label='inlet flux')
+        plot1d(ax, times[1], mass2[1],
+               x_label='time (s)',
+               y_label='fluxes m\u00B3/s/s',
+               plot_label='outlet flux_pos')
         ax.legend()
-        fig_name='img/fluxes_pos'
-#        print(" "*8+'~> Plotting '+fig_name)
+        fig_name = 'img/fluxes_pos'
+        print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
         plt.close()
 
@@ -150,12 +143,12 @@ class VnvStudy(AbstractVnvStudy):
        # Plot mesh with boundaries
         vnv_plot2d(\
             '',
-                  geom,
-                  aspect_ratio='equal',
-                   fig_size=(10, 5),
-                  fig_name='img/wesel_mesh',
-                  annotate_bnd=True,
-                  plot_mesh=True)
+            geom,
+            aspect_ratio='equal',
+            fig_size=(10, 5),
+            fig_name='img/wesel_mesh',
+            annotate_bnd=True,
+            plot_mesh=True)
 
 
         # Plotting BOTTOM at 0
@@ -176,8 +169,6 @@ class VnvStudy(AbstractVnvStudy):
                    cbar_label='Free Surface (m+NN)',
                    aspect_ratio='equal',
                    fig_size=(10, 5),
-#                   xlim=[0,8000],
-#                   ylim=[0,4000],
                    fig_name='img/FreeSurface0')
 
         # Plotting FREE SURFACE at -1
@@ -226,33 +217,40 @@ class VnvStudy(AbstractVnvStudy):
         #----------------------------------------------------------------------
         # Comparison of free surface (1D slice):
 
-      # read measured water levels (xleft, yleft, xright, yright,water levels,Rh-km)
-        measured_data = np.genfromtxt("fo1_wesel.txt",skip_header=2, names=["xl", "yl", "xr", "yr", "wl", "Rhkm"])
+      # read measured water levels (xleft, yleft, xright, yright,
+      #   water levels,Rh-km)
+        measured_data = np.genfromtxt(
+            "fo1_wesel.txt", skip_header=2,
+            names=["xl", "yl", "xr", "yr", "wl", "Rhkm"])
         meas_xl = measured_data["xl"]
         meas_yl = measured_data["yl"]
         meas_xr = measured_data["xr"]
         meas_yr = measured_data["yr"]
         meas_wl = measured_data["wl"]
-        meas_Rhkm = measured_data["Rhkm"]
+        meas_rhkm = measured_data["Rhkm"]
         # calculation of mid point between left and right points
         meas_x = np.asarray((meas_xl+meas_xr)/2.0)
         meas_y = np.asarray((meas_yl+meas_yr)/2.0)
-        polyread=np.column_stack((meas_x,meas_y))        
-        
+        polyread = np.column_stack((meas_x, meas_y))
+
         #getting water levels for each point of the polyline
-        poly_coord1, abs_curv1,values_polylines1=res_vnv_1_t2dres.get_timeseries_on_polyline('FREE SURFACE', polyread)
-        poly_coord2, abs_curv2,values_polylines2=res_vnv_2_t2dres.get_timeseries_on_polyline('FREE SURFACE', polyread)
+        _, abs_curv1, values_polylines1 = \
+            res_vnv_1_t2dres.get_timeseries_on_polyline('FREE SURFACE',
+                                                        polyread)
+        _, abs_curv2, values_polylines2 = \
+            res_vnv_2_t2dres.get_timeseries_on_polyline('FREE SURFACE',
+                                                        polyread)
         #initialising figure
-        fig, ax = plt.subplots(figsize=(10,5))
-     
-        plot1d(ax,meas_Rhkm,meas_wl,marker='o',
-        plot_label='measurements')
-        plot1d(ax,abs_curv2/1000.+812.5,values_polylines2[:,-1],
-        plot_label='wave equation')
-        plot1d(ax,abs_curv1/1000.+812.5,values_polylines1[:,-1],
-        plot_label='classic',
-        x_label='Rh-km',
-        y_label='Free surface (m+NN)')
+        _, ax = plt.subplots(figsize=(10, 5))
+
+        plot1d(ax, meas_rhkm, meas_wl, marker='o',
+               plot_label='measurements')
+        plot1d(ax, abs_curv2/1000.+812.5, values_polylines2[:, -1],
+               plot_label='wave equation')
+        plot1d(ax, abs_curv1/1000.+812.5, values_polylines1[:, -1],
+               plot_label='classic',
+               x_label='Rh-km',
+               y_label='Free surface (m+NN)')
         ax.legend()
         fig_name = 'img/diff_free_surface'
         print(" "*8+'~> Plotting '+fig_name)
