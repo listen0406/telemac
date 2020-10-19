@@ -75,7 +75,7 @@
           DO I=1,IK
             II = WN_SEND_PROC(IL)%NUM_LOC(I)
             DO J=1, NTRAC
-              W_BUF_SEND(K+J-1,IL) = T%ADR(J)%P%R(II)
+              WT_BUF_SEND(K+J-1,IL) = T%ADR(J)%P%R(II)
             ENDDO
             K = K+NTRAC
           ENDDO
