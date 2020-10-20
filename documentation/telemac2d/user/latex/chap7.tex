@@ -146,17 +146,20 @@ Since release 6.0, the value concerning depth is ignored by \telemac{2D}.
 The optimum numerical scheme is automatically selected by the code
 (conservative scheme).
 
+Alternatively to \telkey{TYPE OF ADVECTION}, the keyword
+\telkey{SCHEME FOR ADVECTION OF VELOCITIES} can be used.
+
 Each integer may have a value between 1 and 15, corresponding to the following
 possibilities:
 
 \begin{itemize}
-\item 1: Method of characteristics,
+\item 1: Method of characteristics, not mass-conservative,
 
 \item 2: Centred semi implicit scheme + SUPG
 (Streamline Upwind Petrov Galerkin),
 
 \item 3: Upwind explicit finite volume
-(referenced as 8 before release 6.0),
+(referenced as 8 before release 6.0), mass-conservative,
 
 \item 4: N distributive scheme, mass-conservative,
 
@@ -167,12 +170,12 @@ possibilities:
 %\item 7: Implicit N scheme on non-conservative equation (obsolete),
 
 \item 13: Edge by edge implementation of scheme 3
-(will work on tidal flats),
+(will work on tidal flats), mass-conservative,
 
 \item 14: Edge by edge implementation of scheme 4
-(will work on tidal flats),
+(will work on tidal flats), mass-conservative,
 
-\item 15: ERIA scheme (will work on tidal flats).
+\item 15: ERIA scheme (will work on tidal flats), mass-conservative.
 \end{itemize}
 
 Schemes 3 and 4 on the one hand, and 13 and 14 on the other hand, are equal
@@ -205,15 +208,14 @@ The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}
 plays this role and it is useful for unsteady cases.
 For quasi-steady flows, the
 \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}
-does not have a large impact on the solution, so it can be set to 0.
+does not have a large impact on the solution, so it can be left to its default value.
 On the other hand, for unsteady flows, it is suggested to set the keyword
 \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} to 2 (at least),
 which is a good compromise between accuracy and computational time.
 Indeed, increasing the number of corrections the scheme is more accurate
 but the CPU time rapidly increases.
-The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} can be used
-with predictor-corrector options and advection schemes of type
-3, 4, 5, LIPS or predictor-corrector, and ERIA i.e.
+The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}
+can be used with
 \telkey{SCHEME FOR ADVECTION OF...} = 3, 4, 5 or 15 AND
 \telkey{SCHEME OPTION FOR ADVECTION OF...} = 2, 3 or 4.
 
