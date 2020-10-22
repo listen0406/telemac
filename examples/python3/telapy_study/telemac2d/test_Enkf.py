@@ -152,12 +152,16 @@ def main():
         print('flattened val',study.Hx.flatten('val'))
         print('flattened Hx',study.Hx.flatten('Hx'))
         study.Hx.store_anomaly('Hx')
+        Hxb = study.Hx.flatten('Hx anomaly')
         print('flattened Hx mean',study.Hx.flatten('Hx mean'))        
-        print('flattened Hx anomaly',study.Hx.flatten('Hx anomaly'))
-       
-
+        print('flattened Hx anomaly\n',Hxb)
+        Hxb_cov = np.zeros((study.Hx.full_size,study.Hx.full_size), dtype=np.float64)
+        for _, s in enumerate(study.Hx.members):
+            Hxb_cov += np.outer(Hxb[s,:],Hxb[s,:])
+        print('Hxb covariance\n',Hxb_cov)
         R = np.diag(np.power(study.Hx.flatten('std'),2))
-        print (study.Hx.flatten('std'), R)
+        print ('flattened Obs std',study.Hx.flatten('std'))
+        print ('R matrix\n', R)
         study.Hx.save(os.path.join('res_study_ens',
                                    'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
         study.Hx.save(os.path.join('res_study_ens',

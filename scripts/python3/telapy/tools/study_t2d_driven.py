@@ -355,6 +355,7 @@ class Telemac2DStudy(object):
             Time entry in obs.var:
             - 'pos' : list of 2-tuples of spatial coordinates (x, y)
             - 'val' : optional list of observation values at positions
+            - 'std' : optional list of observation rms at positions
 
           Properties in obs dict entries:
           - 'time origin' : can be 'absolute'   i.e. times are taken as they are
@@ -406,6 +407,9 @@ class Telemac2DStudy(object):
                         if 'val' in obs[v][t]:
                             if not isinstance(obs[v][t]['val'], np.ndarray):
                                 obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
+                        if 'std' in obs[v][t]:
+                            if not isinstance(obs[v][t]['std'], np.ndarray):
+                                obs[v][t]['std'] = np.array(obs[v][t]['std'], dtype=np.float64)
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
         if self.has_obs:
             self.obs_t_init = False
@@ -1048,10 +1052,12 @@ class Telemac2DStudy(object):
                     nobs = self.obs[v][t_in]['pos']
                     trnd = self.dt * round(t / self.dt)
                     if trnd not in self.tobs[v]:
-                        self.tobs[v][trnd] = {'pos': [], 'val': [], 'time': []}
+                        self.tobs[v][trnd] = {'pos': [], 'val': [], 'std': [], 'time': []}
                     self.tobs[v][trnd]['pos'].extend(self.obs[v][t_in]['pos'])
                     if 'val' in self.obs[v][t_in]:
                         self.tobs[v][trnd]['val'].extend(self.obs[v][t_in]['val'])
+                    if 'std' in self.obs[v][t_in]:
+                        self.tobs[v][trnd]['std'].extend(self.obs[v][t_in]['std'])
                     self.tobs[v][trnd]['time'].extend([t_in for p in nobs])
                     if 'Hx' not in self.obs[v][t_in]:
                         shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
@@ -1072,6 +1078,8 @@ class Telemac2DStudy(object):
                         self.obs_srt[t][v] = deepcopy(self.tobs[v][t])
                         if not self.obs_srt[t][v]['val']:
                             del self.obs_srt[t][v]['val']
+                        if not self.obs_srt[t][v]['std']:
+                            del self.obs_srt[t][v]['std']
             
             if self.wmast and self.log_lvl == 'DEBUG':
                 print('DEBUG:Telemac2DStudy: Sorted observations locations')
