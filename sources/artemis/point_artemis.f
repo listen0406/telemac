@@ -82,7 +82,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_ARTEMIS
+      USE INTERFACE_ARTEMIS, DUMMY => POINT_ARTEMIS
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
 !

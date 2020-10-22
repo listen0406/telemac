@@ -67,11 +67,13 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER, INTENT(IN) :: NPOIN
       INTEGER, INTENT(INOUT) :: IPRECO, IPREC2
       DOUBLE PRECISION, INTENT(IN) :: DAM(NPOIN)
 !
-!-----------------------------------------------------------------------
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
 !

@@ -30,12 +30,14 @@
      &                            ,ZRL
      &                            ,ZR, NSICLA, NOMBLAY
      &                            ,MOFAC, ES
-     &                            ,EVCL_MB      !     evolution of mass of each sand class for laver-1 [ kg/m**2 ] 
+     &                            ,EVCL_MB      !     evolution of mass of each sand class for laver-1 [ kg/m**2 ]
      &                            ,MASS_SAND    !     mass of each sand class for each laver           [ kg/m**2 ]
      &                            ,NSAND        !     number of sand classes
      &                            ,M2T          !     conversion factor Mass to Thickness
      &                            ,MPA2T        !     conversion factor MassPerArea to Thickness
 !
+      USE M_INTERFACES_NESTOR, ONLY: INTERFACEINITNESTOR,
+     &                               INTERFACERUNNESTOR
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -109,7 +111,7 @@
 !     CALL FROM WITHIN BEDLOAD_MAIN_GAIA
 !
         IF (NESTOR.EQV..TRUE.) THEN
-!        
+!
         IF(NSAND.NE.NSICLA)THEN
           WRITE(*,*)'A L A R M   there seems to be mud !'
           WRITE(*,*)'Coupling of Nestor with mud is not realized'
@@ -117,18 +119,22 @@
           STOP
         ENDIF
 !
-!       !==== conversion of mass to thickness and fraction =============! 
+!       !==== conversion of mass to thickness and fraction =============!
 !       EVCL_MB  and  MASS_SAND   given in [ kg/m**2 ]
         DO ICLA = 1,NSICLA  ! convert for layer-1 for each sand class,
           DO I = 1,NPOIN
             ZFCL_C%ADR(ICLA)%P%R(I)                              !>  mass evolution to thickness evolution
      &         = EVCL_MB%ADR(ICLA)%P%R(I) * MPA2T(ICLA)        !   thickness evolution
 
-            AVAIL(I,1,ICLA)                                      !>  for layer-1 
+            IF(ES(I,1).GT.0.D0) THEN
+               AVAIL(I,1,ICLA)                                      !>  for layer-1
      &         = MASS_SAND(ICLA,1,I) * MPA2T(ICLA) / ES(I,1)   !   mass to fraction
+            ELSE
+               AVAIL(I,1,ICLA) = 0.D0
+            ENDIF
           ENDDO
         ENDDO
-!        
+!
 !        DO ICLA = 1,NSICLA                                                  !debug
 !          DO i = 1,NPOIN                                                    !debug
 !            IF( (i.GE.1    .AND. i.LE.5)  .OR.                              !debug
@@ -141,7 +147,7 @@
 !            ENDIF                                                           !debug
 !          ENDDO                                                             !debug
 !        ENDDO                                                               !debug
-!       
+!
 !
           CALL INTERFACERUNNESTOR(  NPOIN      !  Number of POINts (nodes)
      &                            , NOMBLAY    !  Number of LAYers
@@ -160,7 +166,7 @@
      &                           )
         ENDIF
 !
-!       !==== conversion of thickness to mass  ========================! 
+!       !==== conversion of thickness to mass  ========================!
         DO ICLA = 1,NSICLA  ! convert for each class thickness evolution to mass evolution
           DO I = 1,NPOIN
             EVCL_MB%ADR(ICLA)%P%R(I)

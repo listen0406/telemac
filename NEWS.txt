@@ -1,6 +1,11 @@
 Trunk
 ===========================
 
+
+
+Release V8P2R0 (XX/XX/XX)
+===========================
+
 WAQTEL: light extinction coefficient can be directly given as constant
 (THERMIC, BIOMASS + EUTRO models)
 
@@ -202,8 +207,10 @@ TELEMAC-2D: Deleted keywords
   - TIME STEP REDUCTION FOR K-EPSILON MODEL
   - COUPLING DIRECTORY
 
-TOMAWAC: Changing name of variables in spectrum file now FXXXXXPT2DXXXXXX (for
-exmaple F00001PT2D000303)
+TOMAWAC: 
+  - Changing name of variables in spectrum file now FXXXXXPT2DXXXXXX (for
+example F00001PT2D000303)
+  - BAJ modeling does not include non linear quadruplet anymore.
 
 Doc: Adding html version of notebooks in documentation/notebooks. In trunk run
 doc_telemac.py -M notebooks to generate it. In release it will be there.

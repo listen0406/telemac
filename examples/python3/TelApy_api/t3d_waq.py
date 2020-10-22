@@ -28,7 +28,7 @@ def vnv_copy_files(module, cas_file, par, cpl_mod=None, cpl_cas=None):
     if 'USETELCFG' in environ and 'HOMETEL' in environ:
         vnv_working_dir = path.join(getcwd(),
                                     'vnv_api',
-                                    path.basename(__file__[:-3]),
+                                    path.basename(__file__[:-3])+par,
                                     environ['USETELCFG'])
 
         # Creating folders if they do not exists
@@ -61,7 +61,6 @@ def vnv_copy_files(module, cas_file, par, cpl_mod=None, cpl_cas=None):
     return vnv_working_dir
 
 
-# Creation of the instance Telemac3d
 def main(recompile=True):
     """
     Main function of script
@@ -101,7 +100,6 @@ def main(recompile=True):
     _ = study.variables
     study.set_case()
     # Initalization
-
     study.init_state_default()
     # Run all time steps
     ntimesteps = study.get("MODEL.NTIMESTEPS")

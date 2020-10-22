@@ -87,6 +87,7 @@ class VnvStudy(AbstractVnvStudy):
         for i in liste:
             t_form1 = re.compile(r'\s*FLUX BOUNDARY\s+1', re.I)
             t_form2 = re.compile(r'\s*FLUX BOUNDARY\s+2', re.I)
+            t_form3 = re.compile(r'\s*FLUX BOUNDARY\s+[0-9]+\s*:\s+(?P<val>[0-9.-]+)', re.I)
             cas_file = self.studies['vnv_'+i].steering_file
             file_name = get_latest_output_files(cas_file)
             file_name = file_name[0]
@@ -100,9 +101,11 @@ class VnvStudy(AbstractVnvStudy):
             mass_flux1.append(0.)
             mass_flux2.append(0.)
             for j in my_grep_t1:
-                mass_flux1.append(float(j.split()[3]))
+                res = t_form3.match(j)
+                mass_flux1.append(float(res.group("val")))
             for j in my_grep_t2:
-                mass_flux2.append(-float(j.split()[3]))
+                res = t_form3.match(j)
+                mass_flux2.append(-float(res.group("val")))
             mass1.append(mass_flux1)
             mass2.append(mass_flux2)
             times.append(my_grep[1][1])

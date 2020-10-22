@@ -1,6 +1,6 @@
-!                   *****************
+!                   ******************
                     SUBROUTINE RELAXMU
-!                   *****************
+!                   ******************
      &(ECRHMU,MODHMU,ITERMU)
 !
 !
@@ -36,8 +36,14 @@
       USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
-      INTEGER I,ITERMU
-      DOUBLE PRECISION ECRHMU,MODHMU
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
+      INTEGER, INTENT(INOUT) :: ITERMU
+      DOUBLE PRECISION, INTENT(INOUT) :: ECRHMU,MODHMU
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
+      INTEGER I
 !-----------------------------------------------------------------------
 !
       INTRINSIC ABS,MIN,MAX,LOG

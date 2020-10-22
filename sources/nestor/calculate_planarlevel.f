@@ -35,7 +35,7 @@
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
 !      dbug WRITE(6,*)'?>-------  SR Calculate_PlanarLevel --------'
-      
+
       SRname%s = "Calculate_PlanarLevel"  ! subroutine name
 !
 670   FORMAT( 1(' ?> info:'),61('='), '+' )
@@ -45,6 +45,7 @@
       ALLOCATE( testZ( F%nNodes ) )
       iteration = 0
       iBigger   = 1
+      iSmaller  = 1
       iOld      = 1
       offset    = 1.0D0   !   0.5D0
       step      = 0.5D0
@@ -109,7 +110,7 @@
             WRITE(6,672)
             WRITE(6,*)'?> info    max RefLevel = ',MAXVAL( F%refZ(:))
             WRITE(6,*)'?> info    min RefLevel = ',MINVAL( F%refZ(:))
-            WRITE(6,*)'?> info   target volume = ', TargetVolume     
+            WRITE(6,*)'?> info   target volume = ', TargetVolume
             WRITE(6,672)
             Call ErrMsgAndStop(
      &        "while calculate planar dump level           "

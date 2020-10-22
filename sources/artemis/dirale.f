@@ -54,10 +54,17 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER NDALE,NPAS,I,K
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION DALE(NDALE)
-      DOUBLE PRECISION EXPOS,TETMIN,TETMAX,TETAH,DTETA,SUMB,VAR,SUMICI
+      INTEGER, INTENT(IN) :: NDALE
+      DOUBLE PRECISION, INTENT(INOUT) :: DALE(NDALE)
+      DOUBLE PRECISION, INTENT(IN) :: EXPOS,TETMIN,TETMAX,TETAH
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER NPAS,I,K
+!
+      DOUBLE PRECISION DTETA,SUMB,VAR,SUMICI
 !
 !-----------------------------------------------------------------------
 !

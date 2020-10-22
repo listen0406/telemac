@@ -36,8 +36,14 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
       IMPLICIT NONE
-
-      INTEGER I , ITERMU
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: ITERMU
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I
       DOUBLE PRECISION HEFF,Q1,Q2,Q3,HM,FFW,HMUE
 !
 !-----------------------------------------------------------------------
