@@ -150,11 +150,14 @@ def main():
                     study.Hx[v][t]['Misfit'][:,:] += Obsp_Stoch[v][t]['Pert']  
         print('Total obs vector size is {}'.format(study.Hx.full_size))
         print('flattened val',study.Hx.flatten('val'))
-        print('flattened Misfit',study.Hx.flatten('Misfit'))
-        study.Hx.store_anomaly('Misfit',inplace=True)
-        print('flattened Misfit mean',study.Hx.flatten('Misfit mean'))        
-        print('flattened Misfit anomaly',study.Hx.flatten('Misfit'))
-        
+        print('flattened Hx',study.Hx.flatten('Hx'))
+        study.Hx.store_anomaly('Hx')
+        print('flattened Hx mean',study.Hx.flatten('Hx mean'))        
+        print('flattened Hx anomaly',study.Hx.flatten('Hx anomaly'))
+       
+
+        R = np.diag(np.power(study.Hx.flatten('std'),2))
+        print (study.Hx.flatten('std'), R)
         study.Hx.save(os.path.join('res_study_ens',
                                    'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
         study.Hx.save(os.path.join('res_study_ens',
