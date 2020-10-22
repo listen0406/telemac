@@ -158,6 +158,7 @@ def main():
         Hxb_cov = np.zeros((study.Hx.full_size,study.Hx.full_size), dtype=np.float64)
         for _, s in enumerate(study.Hx.members):
             Hxb_cov += np.outer(Hxb[s,:],Hxb[s,:])
+        Hxb_cov /= (len(study.Hx.members) - 1)
         print('Hxb covariance\n',Hxb_cov)
         R = np.diag(np.power(study.Hx.flatten('std'),2))
         print ('flattened Obs std',study.Hx.flatten('std'))
