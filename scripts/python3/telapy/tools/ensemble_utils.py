@@ -325,7 +325,10 @@ class EnsDict(dict):
         """
         print(kind + ":", label)
         prop = self['Properties']
-        print(' Run is {}'.format(prop['Run']))
+        if 'Run' in prop:
+            print(' Run is {}'.format(prop['Run']))
+        else:
+            print(' Data dictionnary not from a Run')
         if 'Mapper' in prop:
             print(' Perturbation mapper is', prop['Mapper'])
             if 'Pert' in prop and shapes and minmax:
@@ -600,3 +603,72 @@ class EnsObs(EnsDict):
         @param minmax (bool) whether to print statistics on field values
         """
         EnsDict.summary(self, label, 'Ensemble observations', shapes, minmax)
+
+    @property
+    def full_size(self):
+        return self.get_full_size()
+    
+    def get_full_size(self):
+        """
+        Returns the global size of the observations stored in the dictionary
+        """
+        il_sz = 0
+        for v in self.vars:
+            for t in self[v]:
+                il_sz += len(self[v][t]['pos'])
+        return il_sz
+
+    def store_anomaly(self, field, inplace=False):
+        """
+        Store the mean and the anomaly of an ensemble.
+        For memory economy, the anomaly can be store in place of the field
+        @param field   (str)  label of the quantity
+        @param inplace (bool) trigger in place storage of the anomaly
+        """
+        for v in self.vars:
+            for t in self[v]:
+                if str(field) in self[v][t]:
+                    if self[v][t][str(field)].ndim > 1:
+                        self[v][t][str(field)+' mean'] = \
+                                self[v][t][str(field)].mean(axis=0)
+                        if inplace:
+                            self[v][t][str(field)] -= \
+                                    self[v][t][str(field)+' mean']
+                        else:
+                            self[v][t][str(field)+' anomaly'] = \
+                                    self[v][t][str(field)] - \
+                                    self[v][t][str(field)+' mean']
+                            
+
+    def flatten(self, field):
+        """
+        Returns the values of the required field as a linearized numpy array
+        @param field (str) label of the quantity to flatten
+        """
+        fullField = True
+        for v in self.vars:
+            for t in self[v]:
+                fullField = fullField and str(field) in self[v][t]
+        if not fullField:
+            print("The field {} is not present for every variable and time".\
+                  format(str(field)))
+            return None
+        
+        firstVar = self[self.vars[0]]
+        for t in firstVar:
+            isEns = firstVar[t][str(field)].ndim > 1
+            fieldType = firstVar[t][str(field)].dtype
+            #if isEns:
+            #    ensSz = firstVar[t][field].shape[0]
+            break
+        if isEns:
+            flat = np.concatenate([np.array(self[v][t][str(field)],\
+                                            dtype=fieldType) \
+                                   for v in self.vars\
+                                   for t in self[v]], axis = 1)
+        else:
+            flat = np.concatenate([np.array(self[v][t][str(field)],\
+                                            dtype=fieldType) \
+                                   for v in self.vars\
+                                   for t in self[v]])
+        return flat
