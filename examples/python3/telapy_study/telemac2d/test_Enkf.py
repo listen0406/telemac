@@ -74,13 +74,19 @@ def main():
                            'val': [14.5, 11.4, 10.6],
                            'std': [1.45, 1.14, 1.06]},
                      1202: {'pos': [(425697., 246914.),
-                                    (412138., 255880.)]}
+                                    (412138., 255880.)],
+                            'val': [14.2, 10.6],
+                            'std': [1.42, 1.06]},
                      },
                'Z': {600: {'pos': [(425697., 246914.),
-                                   (417461., 249370.)]},
+                                   (417461., 249370.)],
+                           'val': [16.0, 13.4],
+                           'std': [1.60, 1.34]},
                      1199: {'pos': [(425697., 246914.),
                                     (417461., 249370.),
-                                    (412138., 255882.)]}
+                                    (412138., 255882.)],
+                            'val': [15.9, 13.3, 10.0],
+                            'std': [1.59, 1.33, 1.00]}
                      },
                'Properties': {'time origin': 'model'}  # Time relative to model restart
                }
@@ -137,16 +143,23 @@ def main():
                                        'ens_fields_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
         print("Ensemble plain pickle save took {:.3f} sec.".format(time.time() - startti))
         study.Hx.summary('Ensemble obs', shapes=True)
+        if stochastic_EnKF: 
+            Obsp_Stoch.summary('Obs Perturbation', shapes=True)
+            for v in study.Hx.var_list():
+                for t in study.Hx[v]:
+                    study.Hx[v][t]['Misfit'][:,:] += Obsp_Stoch[v][t]['Pert']  
+        print('Total obs vector size is {}'.format(study.Hx.full_size))
+        print('flattened val',study.Hx.flatten('val'))
+        print('flattened Misfit',study.Hx.flatten('Misfit'))
+        study.Hx.store_anomaly('Misfit',inplace=True)
+        print('flattened Misfit mean',study.Hx.flatten('Misfit mean'))        
+        print('flattened Misfit anomaly',study.Hx.flatten('Misfit'))
+        
         study.Hx.save(os.path.join('res_study_ens',
                                    'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
         study.Hx.save(os.path.join('res_study_ens',
                                    'ens_obs_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
         
-        if stochastic_EnKF: 
-            Obsp_Stoch.summary('My Obs Perturbation', shapes=True, minmax = True)
-            for v in study.Hx.var_list():
-                for t in study.Hx[v]:
-                    study.Hx[v][t]['Misfit'][:,:] += Obsp_Stoch[v][t]['Pert']  
     exit()
 
     # Single run with a single perturbation (first of the list if ens_pert is a list)
