@@ -670,6 +670,14 @@ in which:
  \item $k$ is the von Karman constant (-).
 \end{itemize}
 
+It is also possible to increase linearly the roughness with the thickness of the ice cover with the keyword \telkey{LAW FOR FRICTION COEFFICIENT} = 1 (default = 0). The effective roughness coefficient becomes:
+
+\begin{equation}
+ n_{eff}=\frac{tn}{t_c},
+\end{equation}
+
+with $t$ the ice cover thickness (m), $t_c$ the critical ice thickness (m) which can be set with the keyword \telkey{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The the range $n_{eff}$ is kept between the prescribed value of $n$ and a value of $n_{max}$ set with the keyword \telkey{MAXIMAL FRICTION COEFFICIENT}. This formula is only usable with a Manning friction law.
+
 % The conventional hydrodynamic equations for free surface flow have been extended to include
 % the surface ice effects (\cite{shen2000sph}).
 % The continuity equation for the total water discharge can be written as:
