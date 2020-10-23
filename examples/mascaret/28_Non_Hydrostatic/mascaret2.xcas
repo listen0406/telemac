@@ -5,7 +5,7 @@
     <parametresGeneraux>
       <versionCode>3</versionCode>
       <code>3</code>
-      <fichMotsCles>mascaret.xcas</fichMotsCles>
+      <fichMotsCles>mascaret2.xcas</fichMotsCles>
       <dictionaire>dico.txt</dictionaire>
       <progPrincipal>princi.f</progPrincipal>
       <sauveModele>false</sauveModele>

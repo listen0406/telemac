@@ -5,7 +5,7 @@
     <parametresGeneraux>
       <versionCode>3</versionCode>
       <code>1</code>
-      <fichMotsCles>mascaret0.xcas</fichMotsCles>
+      <fichMotsCles>Cas_5_THERMIC.xcas</fichMotsCles>
       <dictionaire>dico.txt</dictionaire>
       <progPrincipal>princi.f</progPrincipal>
       <sauveModele>false</sauveModele>
