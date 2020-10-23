@@ -4,6 +4,7 @@ This script is used to run N simulations of Telemac2d code.
 """
 import os
 import sys
+import copy
 import time
 from mpi4py import MPI
 import numpy as np
@@ -45,8 +46,9 @@ def main():
     # Set Obs std
     # Generate sample perturbations only on master
     ens_first = 0
-    ens_size = 10
+    ens_size = 50
     ens_pert = []  # Prepared empty on other processors (could be set to None)
+    true_param = []  # Prepared empty on other processors (could be set to None)
     if study.master:
         # Read in perturbations from precomputed base
         db_file = os.path.join('input_data', 'x_train.npy')
@@ -56,6 +58,11 @@ def main():
                             "is too small for the required sample ({} to {})".
                             format(ens_first, ens_first + ens_size - 1),
                             " STOP")
+
+        # Choose "True parameters" as the large data base mean
+        true_param = pert_db.mean(axis=0)
+
+        # Create the perturbation set for the ensemble run
         ens_pert = pert_db[ens_first:ens_first + ens_size, :]
 
         # Validate the pertubation
@@ -65,6 +72,9 @@ def main():
                             pert_mapper(None, None, descr=True),
                             " STOP")
 
+        
+
+        
     # Observation locations dictionary
     # 'val' is optional could be of use for assimilation
     obs = {}
@@ -72,48 +82,44 @@ def main():
     if study.master:
         obs = {'H': {898: {'pos': [(425697., 246914.),
                                    (417461., 249370.),
-                                   (412138., 255882.)],
-                           'val': [14.5, 11.4, 10.6],
-                           'std': [1.45, 1.14, 1.06]},
+                                   (412138., 255882.)]},
                      1202: {'pos': [(425697., 246914.),
-                                    (412138., 255880.)],
-                            'val': [14.2, 10.6],
-                            'std': [1.42, 1.06]},
+                                    (412138., 255880.)]},
                      },
-               'Z': {600: {'pos': [(425697., 246914.),
-                                   (417461., 249370.)],
-                           'val': [16.0, 13.4],
-                           'std': [1.60, 1.34]},
+               'U': {600: {'pos': [(425697., 246914.),
+                                   (417461., 249370.)]},
                      1199: {'pos': [(425697., 246914.),
                                     (417461., 249370.),
-                                    (412138., 255882.)],
-                            'val': [15.9, 13.3, 10.0],
-                            'std': [1.59, 1.33, 1.00]}
+                                    (412138., 255882.)]}
+                     },
+               'V': {600: {'pos': [(425697., 246914.),
+                                   (417461., 249370.)]},
+                     1199: {'pos': [(425697., 246914.),
+                                    (417461., 249370.),
+                                    (412138., 255882.)]}
                      },
                'Properties': {'time origin': 'model'}  # Time relative to model restart
                }
-        fields = {'H': {'timelist': [898, 1800, 2700, 3600],
-                        'timefreq': 10800.,
-                        'final': True,
-                        'pdf plots': {'vmin': 0.0,
-                                      'vmax': 20.0},
-                        'png plots': {'plot mesh': True,
-                                      'plot mean': True,
-                                      'plot std': True,
-                                      'vmin': 0.0,
-                                      'vmax': 20.0,
-                                      'vmin std': 0.0,
-                                      'vmax std': 2.0}
-                        },
-                  'Z': {'timefreq': 21600.,
-                        'initial': True,
-                        'final': True,
-                        'pdf plots': {'vmin': 0.0,
-                                      'vmax': 100.0}
-                        },
-                  'Properties': {'time origin': 'model'}  # Time relative to model restart
-                  }
+        fields = None
 
+    # Generate the reference for observations (perfect case)
+    study.single_run({'results dir': 'res_study_true',
+                      'slf as fields': True},
+                     true_param,
+                     pert_mapper,
+                     fields,
+                     obs)
+
+    # Assign 2% rms
+    if study.master:
+        study.Hx.summary('Single run', shapes=True, minmax=True)
+        true_obs = copy.deepcopy(study.Hx)
+        for v in study.Hx.vars:
+            for t in study.Hx[v]:
+                obs[v][t]['val'] = true_obs[v][t]['Hx']
+                obs[v][t]['std'] = 0.02*np.array(obs[v][t]['val'])
+        
+        
     # Ensemble run with a list of perturbations
     if study.master:
         startti = time.time()
@@ -121,7 +127,7 @@ def main():
                         'results prefix': 'member',
                         'first member': ens_first,
                         'slf freq': 0,  # Output only final state
-                        'png plots': True},
+                        'png plots': False},
                        ens_pert,
                        pert_mapper,
                        fields,
@@ -129,17 +135,11 @@ def main():
     if study.master:
         print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
 
-        #AP study.fields.summary('Ensemble run', shapes=True, minmax=True)
-        #AP startti = time.time()
-        #AP study.fields.save(os.path.join('res_study_ens',
-        #AP                                'ens_fields_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
-        #AP print("Ensemble compressed save took {:.3f} sec.".format(time.time() - startti))
-        #AP startti = time.time()
-        #AP study.fields.save(os.path.join('res_study_ens',
-        #AP                                'ens_fields_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
-        #AP print("Ensemble plain pickle save took {:.3f} sec.".format(time.time() - startti))
         study.Hx.summary('Ensemble obs', shapes=False)
 
+        #AP study.Hx.save(os.path.join('res_study_ens',
+        #AP                            'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
+        
         #AP ens_obs are the observation related fields issued from an ensemble
         #AP In this test they are taken from a single ensemble run
         #AP but they could be loaded from one or more files if offline
@@ -147,21 +147,6 @@ def main():
         Ne = len(ens_obs.members)
         Nobs = ens_obs.full_size
         
-        #AP We do not need to store a modified misfit and therefore we do not
-        #AP need a "per var per time" perturbation.
-        #AP The perturbation can be drawn on the flattened vectors and used
-        #AP only when 
-        # if stochastic_EnKF: 
-        #     Obsp_Stoch.summary('Obs Perturbation', shapes=True)
-        #     for v in ens_obs.var_list():
-        #         for t in ens_obs[v]:
-        #             ens_obs[v][t]['Misfit'][:,:] += Obsp_Stoch[v][t]['Pert']  
-
-        #AP ens_obs.store_anomaly('Hx')
-        #AP This function is not needed since the mean was already computed
-        #AP and the anomaly needs not to be stored but is computed
-        #AP per member in the HBHT assembling loop
-
         if verbose_EnKF:
             print('Total obs vector size is {}'.format(Nobs))
             print('flattened yo\n',ens_obs.flatten('val'))
@@ -171,6 +156,7 @@ def main():
         Hxb_mean = ens_obs.flatten('Hx mean')
         if verbose_EnKF:
             print('flattened Hx mean\n',Hxb_mean)
+            print('True obs\n',true_obs.flatten('Hx'))
 
         HBHT = 0
         for s in range(Ne):
@@ -214,37 +200,11 @@ def main():
             xa[s,:] += np.dot(K, d[s,:])
         print('x_b\n',xb)
         print('x_a\n',xa)
-            
+
+        print('x_b mean\n',xb.mean(axis=0))
+        print('x_a mean\n',xa.mean(axis=0))
+        print('True parameters\n', true_param)
         
-        #AP study.Hx.save(os.path.join('res_study_ens',
-        #AP                            'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
-        #AP study.Hx.save(os.path.join('res_study_ens',
-        #AP                            'ens_obs_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
-        
-    exit()
-
-    # Single run with a single perturbation (first of the list if ens_pert is a list)
-    study.single_run({'results dir': 'res_study_sgl',
-                      'slf as fields': True},
-                     ens_pert,
-                     pert_mapper,
-                     fields,
-                     obs)
-
-    if study.master:
-        study.fields.summary('Single run', shapes=True, minmax=True)
-        study.Hx.summary('Single run', shapes=True, minmax=True)
-
-    # Single unperturbed run
-    study.unperturbed_run({'results dir': 'res_study_unp',
-                           'pdf plots': True,
-                           'slf freq': 3600},
-                          fields,
-                          obs)
-
-    if study.master:
-        study.fields.summary('Unperturbed run', shapes=True, minmax=True)
-        study.Hx.summary('Unperturbed run', shapes=True, minmax=True)
 
 
 ##############################################

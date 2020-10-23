@@ -758,6 +758,7 @@ class Telemac2DStudy(object):
                     self.t2d.set('MODEL.GRAPH_PERIOD', int(float(self.slf_freq) / self.dt))
 
         # Pretreat the fields of interest if needed
+        self.slf_times=[]
         if self.has_fields:
             if self.t2d_size > 1:
                 self.npoin = self.t2d.mpi_get_npoin()
@@ -1103,6 +1104,10 @@ class Telemac2DStudy(object):
             if self.t2d_mast:
                 self.Hx_inst[curr_time] = {}
             for var in slot:
+                if var.upper() == 'U':
+                    field = self.t2d.mpi_get_array('MODEL.VELOCITYU', root=0)
+                if var.upper() == 'V':
+                    field = self.t2d.mpi_get_array('MODEL.VELOCITYV', root=0)
                 if var.upper() == 'H':
                     field = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
                 if var.upper() == 'Z':
