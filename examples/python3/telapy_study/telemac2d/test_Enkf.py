@@ -40,6 +40,8 @@ def main():
 
     # Set stochastic EnKF
     stochastic_EnKF = True
+    # Set verbose EnKF
+    verbose_EnKF = False
     # Set Obs std
     # Generate sample perturbations only on master
     ens_first = 0
@@ -111,13 +113,7 @@ def main():
                         },
                   'Properties': {'time origin': 'model'}  # Time relative to model restart
                   }
-    if stochastic_EnKF and study.master:
-    # Set stochastic obs perturbations
-        Obsp_Stoch = EnsObs(obs)
-        for v in Obsp_Stoch.var_list():
-            for t in Obsp_Stoch[v]:
-                Obsp_Stoch[v][t]['Pert'] = np.zeros((ens_size, len(Obsp_Stoch[v][t]['pos'])), dtype = np.float64)
-#obs[v][t][pos]['std']
+
     # Ensemble run with a list of perturbations
     if study.master:
         startti = time.time()
@@ -133,40 +129,97 @@ def main():
     if study.master:
         print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
 
-        study.fields.summary('Ensemble run', shapes=True, minmax=True)
-        startti = time.time()
-        study.fields.save(os.path.join('res_study_ens',
-                                       'ens_fields_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
-        print("Ensemble compressed save took {:.3f} sec.".format(time.time() - startti))
-        startti = time.time()
-        study.fields.save(os.path.join('res_study_ens',
-                                       'ens_fields_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
-        print("Ensemble plain pickle save took {:.3f} sec.".format(time.time() - startti))
-        study.Hx.summary('Ensemble obs', shapes=True)
-        if stochastic_EnKF: 
-            Obsp_Stoch.summary('Obs Perturbation', shapes=True)
-            for v in study.Hx.var_list():
-                for t in study.Hx[v]:
-                    study.Hx[v][t]['Misfit'][:,:] += Obsp_Stoch[v][t]['Pert']  
-        print('Total obs vector size is {}'.format(study.Hx.full_size))
-        print('flattened val',study.Hx.flatten('val'))
-        print('flattened Hx',study.Hx.flatten('Hx'))
-        study.Hx.store_anomaly('Hx')
-        Hxb = study.Hx.flatten('Hx anomaly')
-        print('flattened Hx mean',study.Hx.flatten('Hx mean'))        
-        print('flattened Hx anomaly\n',Hxb)
-        Hxb_cov = np.zeros((study.Hx.full_size,study.Hx.full_size), dtype=np.float64)
-        for _, s in enumerate(study.Hx.members):
-            Hxb_cov += np.outer(Hxb[s,:],Hxb[s,:])
-        Hxb_cov /= (len(study.Hx.members) - 1)
-        print('Hxb covariance\n',Hxb_cov)
-        R = np.diag(np.power(study.Hx.flatten('std'),2))
-        print ('flattened Obs std',study.Hx.flatten('std'))
-        print ('R matrix\n', R)
-        study.Hx.save(os.path.join('res_study_ens',
-                                   'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
-        study.Hx.save(os.path.join('res_study_ens',
-                                   'ens_obs_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
+        #AP study.fields.summary('Ensemble run', shapes=True, minmax=True)
+        #AP startti = time.time()
+        #AP study.fields.save(os.path.join('res_study_ens',
+        #AP                                'ens_fields_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
+        #AP print("Ensemble compressed save took {:.3f} sec.".format(time.time() - startti))
+        #AP startti = time.time()
+        #AP study.fields.save(os.path.join('res_study_ens',
+        #AP                                'ens_fields_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
+        #AP print("Ensemble plain pickle save took {:.3f} sec.".format(time.time() - startti))
+        study.Hx.summary('Ensemble obs', shapes=False)
+
+        #AP ens_obs are the observation related fields issued from an ensemble
+        #AP In this test they are taken from a single ensemble run
+        #AP but they could be loaded from one or more files if offline
+        ens_obs = study.Hx
+        Ne = len(ens_obs.members)
+        Nobs = ens_obs.full_size
+        
+        #AP We do not need to store a modified misfit and therefore we do not
+        #AP need a "per var per time" perturbation.
+        #AP The perturbation can be drawn on the flattened vectors and used
+        #AP only when 
+        # if stochastic_EnKF: 
+        #     Obsp_Stoch.summary('Obs Perturbation', shapes=True)
+        #     for v in ens_obs.var_list():
+        #         for t in ens_obs[v]:
+        #             ens_obs[v][t]['Misfit'][:,:] += Obsp_Stoch[v][t]['Pert']  
+
+        #AP ens_obs.store_anomaly('Hx')
+        #AP This function is not needed since the mean was already computed
+        #AP and the anomaly needs not to be stored but is computed
+        #AP per member in the HBHT assembling loop
+
+        if verbose_EnKF:
+            print('Total obs vector size is {}'.format(Nobs))
+            print('flattened yo\n',ens_obs.flatten('val'))
+            print('flattened Hxb\n',ens_obs.flatten('Hx'))
+
+        Hxb = ens_obs.flatten('Hx')
+        Hxb_mean = ens_obs.flatten('Hx mean')
+        if verbose_EnKF:
+            print('flattened Hx mean\n',Hxb_mean)
+
+        HBHT = 0
+        for s in range(Ne):
+            Hxb_an = Hxb[s,:] - Hxb_mean
+            HBHT += np.outer(Hxb_an,Hxb_an)
+        HBHT /= (Ne - 1)
+        if verbose_EnKF:
+            print('HBHT\n',HBHT)
+        
+        R = np.diag(np.power(ens_obs.flatten('std'),2))
+        if verbose_EnKF:
+            print ('flattened Obs std',ens_obs.flatten('std'))
+            print ('R matrix\n', R)
+
+        Sinv = np.linalg.inv(HBHT+R)
+        if verbose_EnKF:
+            print ('S inverse matrix\n', Sinv)
+
+        xb = ens_pert
+        xb_mean = ens_pert.mean(axis=0)
+
+        BHT = 0
+        for s in range(Ne):
+            BHT += np.outer(xb[s,:] - xb_mean, Hxb[s,:] - Hxb_mean)
+        BHT /= (Ne - 1)
+        
+        # Kalman gain
+        K = np.dot(BHT, Sinv)
+        if verbose_EnKF:
+            print ('K matrix\n',K)
+
+        # Increments
+        d = ens_obs.flatten('Misfit')
+        if stochastic_EnKF:
+            print('Stochastic EnKF')
+            eps_o = np.random.multivariate_normal([0]*Nobs, R, Ne)
+            d += eps_o
+
+        xa = np.copy(xb)
+        for s in range(Ne):
+            xa[s,:] += np.dot(K, d[s,:])
+        print('x_b\n',xb)
+        print('x_a\n',xa)
+            
+        
+        #AP study.Hx.save(os.path.join('res_study_ens',
+        #AP                            'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
+        #AP study.Hx.save(os.path.join('res_study_ens',
+        #AP                            'ens_obs_{:05d}_{:05d}.bz2'.format(ens_first, ens_first + ens_size - 1)))
         
     exit()
 
