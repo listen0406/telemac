@@ -34,11 +34,7 @@
 #if defined (HAVE_MED)
       INCLUDE 'med.hf'
 #endif
-#if defined (HAVE_MED4)
       INTEGER, PARAMETER :: KID=K8
-#else
-      INTEGER, PARAMETER :: KID=K4
-#endif
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     NEW OBJECT RELATED TO MESHES IN A MED FILE
