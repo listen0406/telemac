@@ -161,11 +161,14 @@ def get_first_point(tel, bnd_points):
 
     southwest_bnd_pts_index = \
         bnd_points[np.where(x_plus_y == x_plus_y.min())[0]]
+
     if southwest_bnd_pts_index.shape[0] == 1:
         first_bnd_pt_index = southwest_bnd_pts_index[0]
     else:
         first_bnd_pt_index = \
-          np.where(tel.meshx == tel.meshx[southwest_bnd_pts_index].min())[0][0]
+          southwest_bnd_pts_index[
+                  np.where(tel.meshx[southwest_bnd_pts_index]
+                      == tel.meshx[southwest_bnd_pts_index].min())[0][0]]
 
     return first_bnd_pt_index
 
@@ -374,6 +377,12 @@ def extract_contour(tel_file_path, \
         connectivity_bnd_elt = detecting_boundaries_with_bnd_file(tel.ikle2,
                                                                   bnd_points)
 
+        if len(bnd_points) == 0:
+            print("Boundary file seems to not correspond to the mesh \n")
+            print("Process like if there was no boundary file")
+            connectivity_bnd_elt, bnd_points =\
+                    detecting_boundaries(tel.ikle2, tel.npoin2)
+
     print("Number of boundary nodes: ", len(bnd_points))
 
 
@@ -408,18 +417,32 @@ def main():
     import os
 
     modules = ["telemac2d", "telemac3d", "sisyphe", "gaia", "tomawac"]
-    #modules = ["telemac2d"]
 
     for module in modules:
-        geo_files = recursive_glob(
+        med_files = recursive_glob(
             os.path.join(os.environ['HOMETEL'], 'examples', module),
-            'geo_*.slf')
+            '*.med')
+        slf_files = recursive_glob(
+            os.path.join(os.environ['HOMETEL'], 'examples', module),
+            '*.slf')
+
+        geo_files = med_files + slf_files
 
         folder = os.path.join(".", module)
 
+        if not os.path.isdir(folder):
+            os.mkdir(folder)
+
+        exception_prefix = ["f2d", "r2d", "t2d", "ini", "pre", "fsp",
+                            "spe", "f3d", "r3d", "t3d"]
+
         for geo in geo_files:
             prefix = geo.split(os.sep)[-1].split('.')[-2]
-            geo_name = prefix + '.shp'
+            mesh_format = geo.split(os.sep)[-1].split('.')[-1]
+            geo_name = prefix + '_' + mesh_format + '.shp'
+            if prefix == "fom_spe_friction" or \
+                prefix[0:3] in exception_prefix:
+                continue
 
             geo_folder = os.sep.join(geo.split(os.sep)[:-1])
             geo_name = os.path.join(folder, geo_name)
