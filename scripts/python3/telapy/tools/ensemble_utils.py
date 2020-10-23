@@ -618,12 +618,9 @@ class EnsObs(EnsDict):
                 il_sz += len(self[v][t]['pos'])
         return il_sz
 
-    def store_anomaly(self, field, inplace=False):
+    def store_mean(self, field):
         """
-        Store the mean and the anomaly of an ensemble.
-        For memory economy, the anomaly can be store in place of the field
-        @param field   (str)  label of the quantity
-        @param inplace (bool) trigger in place storage of the anomaly
+        Store the mean of an ensemble.
         """
         for v in self.vars:
             for t in self[v]:
@@ -631,14 +628,22 @@ class EnsObs(EnsDict):
                     if self[v][t][str(field)].ndim > 1:
                         self[v][t][str(field)+' mean'] = \
                                 self[v][t][str(field)].mean(axis=0)
-                        if inplace:
-                            self[v][t][str(field)] -= \
-                                    self[v][t][str(field)+' mean']
-                        else:
-                            self[v][t][str(field)+' anomaly'] = \
-                                    self[v][t][str(field)] - \
-                                    self[v][t][str(field)+' mean']
                             
+
+    def store_anomaly(self, field):
+        """
+        Store the anomaly of an ensemble.
+        """
+        for v in self.vars:
+            for t in self[v]:
+                if str(field) in self[v][t]:
+                    if self[v][t][str(field)].ndim > 1:
+                        if str(field)+' mean' not in self[v][t]:
+                            self[v][t][str(field)+' mean'] = \
+                                    self[v][t][str(field)].mean(axis=0)
+                        self[v][t][str(field)+' anomaly'] = \
+                                self[v][t][str(field)] - \
+                                self[v][t][str(field)+' mean']
 
     def flatten(self, field):
         """

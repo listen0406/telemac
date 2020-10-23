@@ -95,30 +95,40 @@ def check_api(my_vnv_study):
 
     for name, study in my_vnv_study.studies.items():
 
-
         api_name = name + "_api"
 
         api_vnv_working_dir = my_vnv_study.build_vnv_working_dir(api_name)
         vnv_working_dir = my_vnv_study.build_vnv_working_dir(name)
 
         # Building list of cas for which to check output files
-        cases = [study.cas]
+        out_files = []
+        if study.code_name == 'mascaret':
+            for ffile, ftype in study.cas.out_files.items():
+                if ftype == 'listing':
+                    continue
+                out_files.append(ffile)
 
-        for cas in study.cpl_cases.values():
-            cases.append(cas)
+        else:
+            cases = [study.cas]
 
-        for cas in cases:
-            for key in cas.out_files:
-                out_file = cas.get(key)
-                print(" "*8+"+> checking files for {} vs {}"\
-                        .format(name, api_name))
-                ffile = path.join(vnv_working_dir, out_file)
-                api_ffile = path.join(api_vnv_working_dir, out_file)
-                compare = cmp(ffile, api_ffile)
+            for cas in study.cpl_cases.values():
+                cases.append(cas)
 
-                if not compare:
-                    raise TelemacException("Difference in {} ({} vs {})"\
-                            .format(out_file, name, api_name))
+            for cas in cases:
+                for key in cas.out_files:
+                    out_files.append(cas.get(key))
+
+        for out_file in out_files:
+
+            print(" "*8+"+> checking files for {} vs {}"\
+                    .format(name, api_name))
+            ffile = path.join(vnv_working_dir, out_file)
+            api_ffile = path.join(api_vnv_working_dir, out_file)
+            compare = cmp(ffile, api_ffile)
+
+            if not compare:
+                raise TelemacException("Difference in {} ({} vs {})"\
+                        .format(out_file, name, api_name))
 
 
     end_time = time.time()
