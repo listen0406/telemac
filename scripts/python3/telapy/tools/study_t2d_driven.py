@@ -1164,9 +1164,9 @@ class Telemac2DStudy(object):
                             self.obs[v][t]['Misfit'] = np.zeros(self.obs[v][t]['Hx'].shape,
                                                                 dtype=np.float64)
                             for s in range(self.obs[v][t]['Hx'].shape[0]):
-                                self.obs[v][t]['Misfit'][s, :] = self.obs[v][t]['Hx'][s, :] - \
-                                                                 np.array(self.obs[v][t]['val'],
-                                                                          dtype=np.float64)
+                                self.obs[v][t]['Misfit'][s, :] = np.array(self.obs[v][t]['val'],
+                                                                          dtype=np.float64) -\
+                                                                 self.obs[v][t]['Hx'][s, :]
         else:
             if self.wmast:
                 for t in self.Hx_inst:
@@ -1178,9 +1178,9 @@ class Telemac2DStudy(object):
                 for v in self.obs.var_list():
                     for t in self.obs[v]:
                         if 'val' in self.obs[v][t]:
-                            self.obs[v][t]['Misfit'] = self.obs[v][t]['Hx'] - \
-                                                       np.array(self.obs[v][t]['val'],
-                                                                dtype=np.float64)
+                            self.obs[v][t]['Misfit'] = np.array(self.obs[v][t]['val'],
+                                                                dtype=np.float64) - \
+                                                       self.obs[v][t]['Hx']
 
         if self.wmast and self.log_lvl == 'DEBUG':
             print('DEBUG:Telemac2DStudy: Output observations')
