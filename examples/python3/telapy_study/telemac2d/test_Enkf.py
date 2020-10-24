@@ -18,6 +18,31 @@ def main():
     # Better  handling of MPI exceptions
     sys.excepthook = global_except_hook
 
+    # ================================================
+    # USER SETTINGS
+    # ------------------------------------------------
+    # EnKF
+    # ----
+
+    # Ensemble size
+    ens_size = 10
+    
+    # First position in the perturbation data base
+    ens_first = 0
+    
+    # Stochastic EnKF
+    stochastic_EnKF = False
+    
+    # Verbosity
+    verbose_EnKF = False
+    
+    # Debug mode
+    debug_EnKF = False
+    
+    # ------------------------------------------------
+    # Model
+    # -----
+
     # User defined procedure for model tuning
     model_tuning = Garonne(qramp_ini=1500., qramp_len=86400.).q_ramp
 
@@ -28,31 +53,58 @@ def main():
                 'user procedure': model_tuning,
                 'workdir prefix': os.path.join('workspace', 'test_study_ens')}
 
-    # Study instance
-    study = Telemac2DStudy(settings,
-                           comm=MPI.COMM_WORLD,
-                           log_lvl='INFO')
+    # ------------------------------------------------
+    # Perturbations
+    # -------------
 
     # User defined procedure for mapping perturbations (or increment)
     ks_area_file = os.path.realpath(os.path.join('input_data', 'ks_area.txt'))
-    pert_mapper = Garonne(ks_area_file=ks_area_file,
-                          map_switch={'Ks': [True, True, True, True],
-                                      'Q': True}).static_ks_q
+    pert_config = Garonne(ks_area_file=ks_area_file,
+                          map_switch={'Ks': [False, False, False, True],
+                                      'Q': False})
+    pert_mapper = pert_config.static_ks_q
 
-    # Set stochastic EnKF
-    stochastic_EnKF = True
-    # Set verbose EnKF
-    verbose_EnKF = False
-    # Set Obs std
+    # ------------------------------------------------
+    # Observations
+    # ------------
+
+    # Obs Err std (fraction)
+    R_rms = 0.02
+
+    # Observation network
+    pos = [{'pos':[(425697., 246914.),
+                   (417461., 249370.),
+                   (412138., 255882.)]} ,
+           {'pos':[(425697., 246914.),
+                   (412138., 255882.)]}]
+    obs = {'H': {898: pos[0], 1202: pos[1]},
+           'U': {600: pos[0], 1199: pos[1]},
+           'V': {600: pos[0], 1199: pos[1]},
+           'Properties': {'time origin': 'model'}
+           # Time relative to model restart
+       }
+
+    # ================================================
+
+    # Study instance
+    log_lvl = 'INFO'
+    if debug_EnKF:
+        verbose_EnKF = True
+        log_lvl = 'DEBUG'
+    study = Telemac2DStudy(settings,
+                           comm=MPI.COMM_WORLD,
+                           log_lvl=log_lvl)
+
     # Generate sample perturbations only on master
-    ens_first = 0
-    ens_size = 50
     ens_pert = []  # Prepared empty on other processors (could be set to None)
     true_param = []  # Prepared empty on other processors (could be set to None)
     if study.master:
         # Read in perturbations from precomputed base
         db_file = os.path.join('input_data', 'x_train.npy')
-        pert_db = np.load(os.path.realpath(db_file))
+        pert_db_full = np.load(os.path.realpath(db_file))
+        pert_select = np.hstack([pert_config.map_switch[v]
+                                 for v in pert_config.map_switch])
+        pert_db = pert_db_full[:,pert_select]
         if pert_db.shape[0] < ens_first + ens_size - 1:
             raise Exception("Perturbation data base {}\n".format(db_file),
                             "is too small for the required sample ({} to {})".
@@ -71,35 +123,10 @@ def main():
                             "does not comply with mapper config",
                             pert_mapper(None, None, descr=True),
                             " STOP")
-
         
-
-        
-    # Observation locations dictionary
-    # 'val' is optional could be of use for assimilation
-    obs = {}
+    # EnsFields not used for EnKF
     fields = {}
     if study.master:
-        obs = {'H': {898: {'pos': [(425697., 246914.),
-                                   (417461., 249370.),
-                                   (412138., 255882.)]},
-                     1202: {'pos': [(425697., 246914.),
-                                    (412138., 255880.)]},
-                     },
-               'U': {600: {'pos': [(425697., 246914.),
-                                   (417461., 249370.)]},
-                     1199: {'pos': [(425697., 246914.),
-                                    (417461., 249370.),
-                                    (412138., 255882.)]}
-                     },
-               'V': {600: {'pos': [(425697., 246914.),
-                                   (417461., 249370.)]},
-                     1199: {'pos': [(425697., 246914.),
-                                    (417461., 249370.),
-                                    (412138., 255882.)]}
-                     },
-               'Properties': {'time origin': 'model'}  # Time relative to model restart
-               }
         fields = None
 
     # Generate the reference for observations (perfect case)
@@ -110,14 +137,17 @@ def main():
                      fields,
                      obs)
 
-    # Assign 2% rms
+    # Assign Obs val and rms
     if study.master:
         study.Hx.summary('Single run', shapes=True, minmax=True)
         true_obs = copy.deepcopy(study.Hx)
         for v in study.Hx.vars:
             for t in study.Hx[v]:
+                if verbose_EnKF:
+                    print('True obs values for {} at {}\n'.format(v,t),\
+                          true_obs[v][t]['Hx'])
                 obs[v][t]['val'] = true_obs[v][t]['Hx']
-                obs[v][t]['std'] = 0.02*np.array(obs[v][t]['val'])
+                obs[v][t]['std'] = R_rms*np.abs(np.array(obs[v][t]['val']))
         
         
     # Ensemble run with a list of perturbations
@@ -201,9 +231,11 @@ def main():
         print('x_b\n',xb)
         print('x_a\n',xa)
 
-        print('x_b mean\n',xb.mean(axis=0))
+        print('\nx_b mean\n',xb.mean(axis=0))
         print('x_a mean\n',xa.mean(axis=0))
         print('True parameters\n', true_param)
+        print('\nx_b std\n',xb.std(axis=0))
+        print('x_a std\n',xa.std(axis=0))
         
 
 
