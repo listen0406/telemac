@@ -33,12 +33,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      CHARACTER(LEN=16),INTENT(IN)            :: NOM
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER                      :: IERR, I
       INTEGER                      :: NFIC, TYP
       INTEGER                      :: WACNVAR,WACNPOIN
       INTEGER                      :: RECORD
 !
-      CHARACTER(LEN=16)            :: NOM
       CHARACTER(LEN=8)             :: FFORMAT
       CHARACTER(LEN=16),ALLOCATABLE :: VARNAME(:),VARUNIT(:)
 !

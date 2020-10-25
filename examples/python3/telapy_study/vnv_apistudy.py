@@ -26,38 +26,45 @@ class VnvStudy(AbstractVnvStudy):
         # Q in .loi varies from 1837 to 7000
         # Ks in .xcas = 40, 32, 33
         self.add_command('vnv_mascaret',
-                         'cd mascaret; python3 test_run.py')
+                         'cd mascaret; python3 test_run.py',
+                         hpc=True)
 
         # Mascaret api run of Test2: run with Ks settings  modified by user
         # Ks in settings = 35, 35, 30
         self.add_command('vnv_mascaret_json',
-                         'cd mascaret; python3 test_runchange_ks.py')
+                         'cd mascaret; python3 test_runchange_ks.py',
+                         hpc=True)
 
         # Mascaret api run of Test3: run with modified settings in python dico
         # Ks in dico is set to 30 in zone  = 2 (3rd zone)
         # Q in dico is set to modified values
         self.add_command('vnv_mascaret_x',
-                         'cd mascaret; python3 test_runchange_ks_q.py')
+                         'cd mascaret; python3 test_runchange_ks_q.py',
+                         hpc=True)
 
         # Mascaret api run of Test4: run with modified settings in python dico
         # Q perturbed with Gaussian process
         self.add_command('vnv_mascaret_Gp',
-                         'cd mascaret; python3 test_run_gp_sampler.py')
+                         'cd mascaret; python3 test_run_gp_sampler.py',
+                         hpc=True)
 
         # Mascaret api run of Test5: Ensemble run with  modified settings in python dico
         # Ks and Q perturbed with sampling in U and BetaMuSigma pdfs in dico
         self.add_command('vnv_mascaret_ens',
-                         'cd mascaret; python3 test_ens.py')
+                         'cd mascaret; python3 test_ens.py',
+                         hpc=True)
 
         # Telemac2d api run of Test1: Two runs, the second with  modified settings in python dico
         # Ks and Q perturbed with values in dico
         self.add_command('vnv_t2d_run',
-                         'cd telemac2d; python3 test_run.py 4')
+                         'cd telemac2d; python3 test_run.py 4',
+                         hpc=True)
 
         # Telemac2d api run of Test2: Ensemble run with modified settings in python dico
         # Ks and Q perturbed with sampling in U and BetaMuSigma pdfs in dico
         self.add_command('vnv_t2d_ens',
-                         'cd telemac2d; python3 test_ens.py 4')
+                         'cd telemac2d; python3 test_ens.py 4',
+                         hpc=True)
 
     def _check_results(self):
         """

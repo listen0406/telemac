@@ -28,13 +28,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          :: NI,NO
-      DOUBLE PRECISION :: XI(NI),YI(NI)
-      DOUBLE PRECISION :: XOSTEP,XO,YO(NO)
+      INTEGER, INTENT(IN) :: NI,NO
+      DOUBLE PRECISION, INTENT(IN) :: XI(NI),YI(NI)
+      DOUBLE PRECISION, INTENT(INOUT) :: XOSTEP,YO(NO)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: I,IV,IVP
       DOUBLE PRECISION :: A1,A2,A3,A4,A5,A6
-      DOUBLE PRECISION :: RMIN,R,R2,U
+      DOUBLE PRECISION :: RMIN,R,R2,U,XO
 !
       INTRINSIC FLOAT, DABS
 !

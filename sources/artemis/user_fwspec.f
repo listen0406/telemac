@@ -29,12 +29,16 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER NPOIN
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION FW(NPOIN),X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION ZF(NPOIN),FWCOEF
+      INTEGER, INTENT(IN) :: NPOIN
+      DOUBLE PRECISION, INTENT(INOUT) :: FW(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: ZF(NPOIN),FWCOEF
+      TYPE(BIEF_OBJ), INTENT(IN) :: PRIVE
 !
-      TYPE(BIEF_OBJ) :: PRIVE
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
 !
 !-----------------------------------------------------------------------
 !

@@ -43,8 +43,13 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      CHARACTER(LEN=32) :: TEXTE(MAXVAR),TEXTPR(MAXVAR)
-      CHARACTER(LEN=8) :: MNEMO(MAXVAR)
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(MAXVAR),TEXTPR(MAXVAR)
+      CHARACTER(LEN=8), INTENT(INOUT) :: MNEMO(MAXVAR)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
 !
 !-----------------------------------------------------------------------
 !
