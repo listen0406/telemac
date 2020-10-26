@@ -132,7 +132,6 @@
 !| WINDX          |-->| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY          |-->| SECOND COMPONENT OF WIND VELOCITY
 !| YASMH          |<->| IF TRUE SMH IS TAKEN INTO ACCOUNT
-!| YASMO          |<->| IF TRUE FU AND FV ARE TAKEN INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -374,7 +373,7 @@
      &                         NPOIN,MASKEL,MSK,IELM1,MESH)
           ELSE
             WRITE(LU,222)
-222         FORMAT(1X,'PROSOU_FV : RUNOFF MODEL NOT IMPLEMENTED YET',/,
+222         FORMAT(1X,'PROSOU : RUNOFF MODEL NOT IMPLEMENTED YET',/,
      &             1X,'         AVAILABLE OPTIONS ARE:',/,
      &             1X,'         0 : NO INFILTRATION',/,
      &             1X,'         1 : SCS CN MODEL')

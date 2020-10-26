@@ -4,7 +4,7 @@
 !
      &(FU,FV,SMH,    UN,VN,HN,GRAV,
      & FAIR,WINDX,WINDY,VENT,HWIND,CORIOL,FCOR,
-     & SPHERI,YASMH,COSLAT,SINLAT,AT,LT,DT,
+     & SPHERI,YASMH,YASMO,COSLAT,SINLAT,AT,LT,DT,
      & NREJET,NREJEU,DSCE,ISCE,T1,MESH,MSK,MASKEL,
      & MAREE,MARDAT,MARTIM,PHI0,OPTSOU,
      & COUROU,NPTH,VARCL,NVARCL,VARCLA,UNSV2D,
@@ -12,7 +12,7 @@
      & T2D_FILES,T2DBI1,BANDEC,
      & NBUSE,ENTBUS,SORBUS,DBUS,UBUS,VBUS,
      & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
-     & MAXSCE,NREG,PT_IN_POLY,TNP,AREA_P)
+     & MAXSCE,NREG,PT_IN_POLY,TNP,AREA_P,EQUA)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -230,9 +230,10 @@
       DOUBLE PRECISION , INTENT(IN)    :: DSCE(NREJET)
       DOUBLE PRECISION , INTENT(IN)    :: GRAV,PHI0,RAIN_MMPD,DT
       CHARACTER(LEN=32), INTENT(IN)    :: VARCLA(NVARCL)
+      CHARACTER(LEN=20), INTENT(IN)    :: EQUA
       LOGICAL          , INTENT(IN)    :: VENT,MAREE,CORIOL,SPHERI,MSK
       LOGICAL          , INTENT(IN)    :: COUROU,RAIN,BANDEC
-      LOGICAL          , INTENT(INOUT) :: YASMH
+      LOGICAL          , INTENT(INOUT) :: YASMH,YASMO
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: VARCL,PLUIE
       TYPE(BIEF_FILE)  , INTENT(IN)    :: T2D_FILES(*)
 !
@@ -331,12 +332,10 @@
 !
 !
       IF(VENT) THEN
-!
-!  TEMPORARY TREATMENT OF TIDAL FLATS
-!  THE WIND EFFECT IS ONLY CONSIDERED IF THE WATER DEPTH IS
-!  GREATER THAN 1 M.
-!
-!  ASSUMES HERE THAT THE WIND IS GIVEN IN P1
+        YASMO=.TRUE.
+!       TEMPORARY TREATMENT OF TIDAL FLATS
+!       THE WIND EFFECT IS ONLY CONSIDERED IF THE WATER DEPTH IS
+!       GREATER THAN 1 M.
 !
         ROAIR = 1.3D0
         DO N=1,NPOIN
@@ -376,14 +375,19 @@
 !
         IF(SPHERI) THEN
 !
-          WROT = 2 * PI / 86164.D0
-          DO I=1,NPOIN
-!           FORMULATION INDEPENDENT OF THE DIRECTION OF NORTH
-            FU%R(I) = FU%R(I) + VN%R(I) * 2 * WROT * SINLAT%R(I)
-            FV%R(I) = FV%R(I) - UN%R(I) * 2 * WROT * SINLAT%R(I)
-          ENDDO
+          IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+!         IN FINITE VOLUME THIS IS DONE IN SOURCE_MOMENT
 !
-!         TAKES THE TIDAL FORCE INTO ACCOUNT
+            WROT = 2 * PI / 86164.D0
+            DO I=1,NPOIN
+!             FORMULATION INDEPENDENT OF THE DIRECTION OF NORTH
+              FU%R(I) = FU%R(I) + VN%R(I) * 2 * WROT * SINLAT%R(I)
+              FV%R(I) = FV%R(I) - UN%R(I) * 2 * WROT * SINLAT%R(I)
+            ENDDO
+!
+          ENDIF
+!
+!           TAKES THE TIDAL FORCE INTO ACCOUNT
 !
           IF(MAREE) THEN
             CALL MARAST(MARDAT,MARTIM,PHI0,NPOIN,AT,
@@ -399,9 +403,13 @@
      &           1X,'         IS CONSEQUENTLY IGNORED.')
 !
         ELSE
+          IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+!         IN FINITE VOLUME THIS IS DONE IN SOURCE_MOMENT
 !
-          CALL OS( 'X=X+CY  ' , X=FU , Y=VN , C=FCOR )
-          CALL OS( 'X=X+CY  ' , X=FV , Y=UN , C=-FCOR )
+            CALL OS( 'X=X+CY  ' , X=FU , Y=VN , C=FCOR )
+            CALL OS( 'X=X+CY  ' , X=FV , Y=UN , C=-FCOR )
+!
+          ENDIF
 !
           IF(LT.EQ.1) THEN
             WRITE(LU,22)
@@ -436,6 +444,7 @@
 !
       IF(RAIN) THEN
 !
+        IF(EQUA(1:15).EQ.'SAINT-VENANT VF') YASMH = .TRUE.
 !       RAIN OR EVAPORATION = 0 FOR AT > RAIN_HDUR
 !
         IF(AT.LE.RAIN_HDUR*3600.D0) THEN
@@ -482,6 +491,7 @@
       IF(NREJET.GT.0) THEN
 !
         YASMH = .TRUE.
+        YASMO = .TRUE.
 !
 !       SOURCE TERMS IN THE CONTINUITY EQUATION
 !       BEWARE, SMH IS ALSO USED FOR TRACER
@@ -497,6 +507,11 @@
               IF(OPTSOU.EQ.1) THEN
 !               "NORMAL" VERSION
                 SMH%R(IR)=SMH%R(IR)+DSCE(I)*UNSV2D%R(IR)
+                IF(EQUA.EQ.'SAINT-VENANT VF') THEN
+                  WRITE(LU,323)
+                  CALL PLANTE(1)
+                  STOP
+                ENDIF
               ELSE
 !               "DIRAC" VERSION
                 SMH%R(IR)=SMH%R(IR)+DSCE(I)
@@ -515,10 +530,15 @@
               IF(IR.GT.0) THEN
 !               MOMENTUM ADDED BY THE SOURCE
 !      -        MOMENTUM TAKEN BY THE SOURCE
-                FU%R(IR)=FU%R(IR) + (VUSCE(AT,I)-UN%R(IR))*
-     &          DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-                FV%R(IR)=FV%R(IR) + (VVSCE(AT,I)-VN%R(IR))*
-     &          DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+                IF(EQUA.NE.'SAINT-VENANT VF') THEN
+                  FU%R(IR)=FU%R(IR) + (VUSCE(AT,I)-UN%R(IR))*
+     &            DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+                  FV%R(IR)=FV%R(IR) + (VVSCE(AT,I)-VN%R(IR))*
+     &            DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+                ELSE
+                  FU%R(IR)=FU%R(IR) + VUSCE(AT,I)*DSCE(I)
+                  FV%R(IR)=FV%R(IR) + VVSCE(AT,I)*DSCE(I)
+                ENDIF
               ENDIF
             ENDDO
           ENDIF
@@ -534,6 +554,11 @@
                 IF(OPTSOU.EQ.1) THEN
 !                 "NORMAL" VERSION
                   SMH%R(II)=SMH%R(II)+DSCE(IREG)/AREA_P(IREG)
+                  IF(EQUA.EQ.'SAINT-VENANT VF') THEN
+                    WRITE(LU,323)
+                    CALL PLANTE(1)
+                    STOP
+                  ENDIF
                 ELSE
 !                 "DIRAC" VERSION
                   SMH%R(II)=SMH%R(II)+DSCE(IREG)
@@ -551,10 +576,15 @@
               IF(TTL.NE.0) THEN
                 DO I=1,TTL
                   II=PT_IN_POLY(IREG,I)
-                  FU%R(II)=FU%R(II) + (VUSCE(AT,IREG)-UN%R(II))*
-     &            DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
-                  FV%R(II)=FV%R(II) + (VVSCE(AT,IREG)-VN%R(II))*
-     &            DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
+                  IF(EQUA.NE.'SAINT-VENANT VF') THEN
+                    FU%R(II)=FU%R(II) + (VUSCE(AT,IREG)-UN%R(II))*
+     &              DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
+                    FV%R(II)=FV%R(II) + (VVSCE(AT,IREG)-VN%R(II))*
+     &              DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
+                  ELSE
+                    FU%R(II)=FU%R(II) + VUSCE(AT,IREG)*DSCE(IREG)
+                    FV%R(II)=FV%R(II) + VVSCE(AT,IREG)*DSCE(IREG)
+                  ENDIF
                 ENDDO
               ENDIF
             ENDDO
@@ -568,6 +598,7 @@
       IF(NBUSE.GT.0) THEN
 !
         YASMH = .TRUE.
+        YASMO = .TRUE.
 !
         DO I = 1 , NBUSE
           IR = ENTBUS(I)
@@ -575,28 +606,48 @@
             IF(OPTSOU.EQ.1) THEN
 !             "NORMAL" VERSION
               SMH%R(IR)=SMH%R(IR)-DBUS(I)*UNSV2D%R(IR)
+              IF(EQUA.EQ.'SAINT-VENANT VF') THEN
+                WRITE(LU,323)
+                CALL PLANTE(1)
+                STOP
+              ENDIF
             ELSE
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)-DBUS(I)
             ENDIF
-            FU%R(IR) = FU%R(IR) - (UBUS(1,I)-UN%R(IR))*
-     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            FV%R(IR) = FV%R(IR) - (VBUS(1,I)-VN%R(IR))*
-     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            IF(EQUA.NE.'SAINT-VENANT VF') THEN
+              FU%R(IR) = FU%R(IR) - (UBUS(1,I)-UN%R(IR))*
+     &        DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+              FV%R(IR) = FV%R(IR) - (VBUS(1,I)-VN%R(IR))*
+     &        DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            ELSE
+              FU%R(IR) = FU%R(IR) - UBUS(1,I)*DBUS(I)
+              FV%R(IR) = FV%R(IR) - VBUS(1,I)*DBUS(I)
+            ENDIF
           ENDIF
           IR = SORBUS(I)
           IF(IR.GT.0) THEN
             IF(OPTSOU.EQ.1) THEN
 !             "NORMAL" VERSION
               SMH%R(IR)=SMH%R(IR)+DBUS(I)*UNSV2D%R(IR)
+              IF(EQUA.EQ.'SAINT-VENANT VF') THEN
+                WRITE(LU,323)
+                CALL PLANTE(1)
+                STOP
+              ENDIF
             ELSE
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)+DBUS(I)
             ENDIF
-            FU%R(IR) = FU%R(IR) + (UBUS(2,I)-UN%R(IR))*
-     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            FV%R(IR) = FV%R(IR) + (VBUS(2,I)-VN%R(IR))*
-     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            IF(EQUA.NE.'SAINT-VENANT VF') THEN
+              FU%R(IR) = FU%R(IR) + (UBUS(2,I)-UN%R(IR))*
+     &        DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+              FV%R(IR) = FV%R(IR) + (VBUS(2,I)-VN%R(IR))*
+     &        DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            ELSE
+              FU%R(IR) = FU%R(IR) + UBUS(2,I)*DBUS(I)
+              FV%R(IR) = FV%R(IR) + VBUS(2,I)*DBUS(I)
+            ENDIF
           ENDIF
         ENDDO
       ENDIF
@@ -606,6 +657,7 @@
       IF(NWEIRS.GT.0.AND.TYPSEUIL.EQ.2) THEN
 !
         YASMH = .TRUE.
+        YASMO = .TRUE.
 !
         DO N=1,N_NGHB_W_NODES
           IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
@@ -625,6 +677,11 @@
 !     &      WNODES(K)%QN*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
         ENDDO
       ENDIF
+!
+323   FORMAT(1X,'PROSOU: ONLY SOURCES WITH DIRAC OPTION ',/,
+     &       1X,'           ARE IMPLEMENTED WITH FINITE VOLUMES  '  ,/,
+     &       1X,'           PLEASE SET ',/,
+     &       1X,'           "TYPE OF SOURCES = 2"           ')
 !
 !=======================================================================
 !
