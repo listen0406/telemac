@@ -484,6 +484,9 @@
           ENDIF
           CALL OS('X=C     ',X=PLUIE,C=RAIN_MPS)
         ENDIF
+!
+        CALL USER_RAIN
+!
       ENDIF
 !
 !     SOURCES

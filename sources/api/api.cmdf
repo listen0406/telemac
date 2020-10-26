@@ -1213,6 +1213,7 @@ files: friction_def.f
   marast.f
   zslope.f
   runoff_scs_cn.f
+  user_rain.f
   user_vusce.f
   vusce.f
   user_vvsce.f
