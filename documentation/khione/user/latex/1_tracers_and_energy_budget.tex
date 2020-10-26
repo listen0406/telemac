@@ -338,136 +338,606 @@ in which,
 %===============================================================================
 \chapter{Supercooling and suspended frazil concentration}
 %===============================================================================
-When the water is supercooled over the flow depth, suspended frazil ice particles start to form. The continuous heat loss from the water body promotes the increase in size and concentration of the frazil ice. Depending on the turbulent intensity, the entrained frazil ice may either float to the water surface contributing to the surface ice sheet or remain entrained in the flow in rapid zones.
 
-%The keyword IND\_F represents the suspended frazil transport in the tracer transport equation. The keyword ICE2D THERMALSWITCH and IND\_F determine if the supercooling process and suspended frazil transport is applied.
+%---------------------------------------------------------------------------
+\section{Suspended Frazil Ice}
 
-~\newline
-\section{Thermal energy}
+There are two models available in KHIONE to describe frazil ice evolution, the mono-class
+and the multi-class models. The number of classes is selected with the keyword
+\telkey{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE}. When only one class is selected, the mono-class
+model is selected otherwise the multi-class is used.
 
-The conservation of thermal energy of the ice-water mixture can be expressed as:
+\paragraph{Mono-class model}
+The mono-class model relies on one tracer to model frazil ice volume fraction.
+The radius of frazil ice crystals is assumed to be constant and representative of the whole 
+distribution of particles in the suspension. The balance balance equation of frazil ice reads:
 
-\begin{equation} \label{eq:det}
-\dfrac{D e_T}{D t} = \dfrac{\partial e_T}{\partial t} + \vv{u} . \vv{\nabla} e_T = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_iE
+\begin{equation}
+\frac{\partial C}{\partial t} + \vec{u} . \nabla C = \nabla . \left( \nu_{t,C}  \nabla C \right) +  S_{GM} + S_{SR}
+\label{eq:model:frazil}
 \end{equation}
-
 in which,
 \begin{itemize}
-    \item $e_T$ is a thermal energy,
-    \item $\phi_{ss}$ and $\phi_{sk}$ are the rates of heat gain and loss respectively.
-    \item $\rho_i$ is the mass density of ice,
-    \item $L_i$ is the latent heat of fusion, and
-    \item $E$ is the net volumetric rate of loss of frazil due to exchange with the surface layer.
+	\item $C$ is the frazil volume fraction,
+	\item $\nu_{t,C}$ is diffusivity of frazil,
+	\item $S_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth}.
+	\item $S_{SR}$ is the seeding rate source term described in section \ref{section:seeding}.
 \end{itemize}
 
-The thermal energy $e_T$ can be expressed as a function of the water temperature $T_w$ and the frazil ice concentration $C_v$ with the following relationship:
-
-\begin{equation} \label{eq:et}
-e_T = \rho_wC_p\Big(1-C_v\Big)T_w-\rho_iC_vL_i
+\paragraph{Multi-class model}
+As opposed to the mono-class model, the multi-class model relies on 
+a discrete radius distribution to describe suspended frazil ice in which
+a number of $N_c$ classes (tracers) are used to model the suspension.
+The balance equation of the frazil volume fraction for the $k$th class is given by
+\begin{equation}
+\frac{\partial C_{k}}{\partial t} + \vec{u} . \nabla C_{k} = \nabla . \left( \nu_{t,k}  \nabla C_k \right) +  S_{GM}^{k} + S_{SN}^{k} + S_{FB}^{k} + S_{SR}^{k},
+\label{eq:model:frazil}
 \end{equation}
 
-in which,
 \begin{itemize}
-    \item $C_v$ is the suspended frazil ice concentration,
-    \item $T_w$ is the water temperature, and
-    \item $\rho_w$ is the mass density of water.
+	\item $C_k$ is the frazil volume fraction of the $k$th class,
+	\item $\nu_{t,k}$ is diffusivity of frazil of the $k$th class,
+	\item $S^k_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth}.
+	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation}.
+	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation}.
+	\item $S^k_{SR}$ is the seeding rate source term described in section \ref{section:seeding}.
 \end{itemize}
-
-Additionally, the difference between the rate of heat gain and loss can be written:
-
-\begin{equation} \label{eq:phigl}
-\phi_{ss}-\phi_{sk} = ( 1-N )\phi_{wa} +N h_{iw}( T_w-T_m )
+In this model, the total frazil volume fraction $C$ is computed as
+\begin{equation}
+C = \sum_{k=1}^{N_c} C_k.
 \end{equation}
+The number of particles per unit volume for each class is given by $n_k=C_k/V_k$ with $V_k$ the frazil crystal volume of class $k$.
 
-in which,
+%---------------------------------------------------------------------------
+\subsection{Shape of frazil crystals}
+Frazil crystals are supposed to have the same disk shaped geometry characterized by a radius $r_k$ and a thickness $e_k$, related with a constant ratio $R$ such that $e_k = 2r_k/R$.
+The radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS}. 
+The thickness of each crytal is defined via the ratio $R$ 
+which can be set with the keyword \telkey{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO}.
+
+\begin{WarningBlock}{Note:}
+ The number of radius provided must match the number of class selected. For 3 classes, one could set:
+ FRAZIL CRYSTALS RADIUS = 1.E-4 ; 2.E-4 ; 3.E-4 
+\end{WarningBlock}
+
+%---------------------------------------------------------------------------
+\subsection{Thermal growth and melting}
+\label{section:thermal_growth}
+
+Let us first introduce the heat flux between frazil crystals of class $k$ and water in Equation \eqref{eq:model:sgm:heat_flux}:
+\begin{equation}
+q_k = \dfrac{K_w Nu_k}{l_k} (T_i - T),
+\label{eq:model:sgm:heat_flux}
+\end{equation}
+where
 \begin{itemize}
-    \item $N$ is the area concentration of surface ice,
-    \item $T_m$ is the freezing point of water, 0$[^{\circ}C]$,
-    \item $\phi_{wa}$ is the net rate of heat loss from the water surface, and
-    \item $h_{iw}$ is the heat transfer coefficient from water to ice.
+	\item $K_w$ is the thermal conductivity of water,
+	\item $T_i$ the crystal temperature assumed to be equal to the freezing temperature $T_f(S)$ which depends on the salinity $S$ such that $T_f(S) = -0.0575S + 0.00171S^{3/2} - 0.00021S^2$,
+    \item $l_k$ is the characteristic length scale of the $k$th class, supposed to be equal to $r_k$ as suggested in \cite{holland_JFM_2005, holland_2006},
+    \item $Nu_k$ is the Nusselt number associated with the $k$th class. Different methods can be selected to estimate the nusselt number via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
 \end{itemize}
 
-Finally, the net volumetric rate of loss of frazil due to exchange with the surface layer $E$ can also be written as a function of the frazil ice concentration $C_v$:
+\begin{WarningBlock}{Note:}
+    In order to take salinity into account, one must set \telkey{SALINITY = YES} otherwise $T_f$ is supposed to be equal to zero.
+    See section \ref{salinity_balance} for more details on salinity.
+\end{WarningBlock}
 
-\begin{equation} \label{eq:E}
-E = \frac{1}{d_w}\Big( \alpha V_b C_v - \beta t_i N + a_f U \Big)
+The thermal growth (or decay) source term $S_{GM}^{k}$ represents the net rate of volume change of class $k$
+resulting from interactions with classes $k-1$ and $k+1$ due to freezing or melting.
+Following \cite{shen_JHR_2010} for thermal growth and \cite{holland_JFM_2005} for the introduction of melting, the net rate of volume fraction change for the frazil class $k$ can be defined as
+\begin{equation}
+S_{GM}^{k}=\frac{V_{k}}{\Delta V_{k-1}}\left [ (1-H)M_{k}+HG_{k-1} \right ]-\frac{V_{k}}{\Delta V_{k}}\left [ (1-H)M_{k+1}+HG_{k} \right ],
+\label{eq:model:sgm:source}
 \end{equation}
-
-in which,
+with 
 \begin{itemize}
-    \item $d_w$ is the ...,
-    \item $\alpha$ is the probability of deposition of frazil particles reaching the surface layer,
-    \item $\beta$ quantifies the rate of re-entrainment of surface ice per unit area, $[s^{-1}]$
-    \item $a_f$ is the deposition coefficient on trash rack, if present,
-    \item $t_i$ is the equivalent solid ice thickness of surface ice, and
-    \item $V_b$ is the average rising velocity of frazil ice in the turbulent river flow.
+	\item $H=He(T_{f}-T)$, where $He$ is the Heaviside function,
+    \item $V_{k}$ the volume of ice crystals,
+    \item $\Delta V_{k}$ the volume ratio defined by $\Delta V_{k}=V_{k+1}-V_{k}$ which account for the scaling of the computed volume change to the number of particles that jump from a class to another.
 \end{itemize}
-
-~\newline
-\section{Tracers: temperature and frazil concentration}
-
-The change of suspended frazil ice concentration can be caused by both creation of particles (thermal growth) and by settling (mass exchange with surface ice). Separating the two terms, the source/sink term of the frazil equation is:
-
-\begin{equation} \label{eq:Cv}
-\dfrac{D C_v}{D t} = \dfrac{D C_v^g}{D t} - E
+As explained in \cite{daly_1994}, frazil crystals are supposed to
+grow only from their edges because of their disk shape, which
+leads to the production rate for thermal growth defined by:
+\begin{equation}
+G_{k}=\frac{K_{w}Nu_{k}}{L_{i}\rho_{i}}(T_{f}-T)\frac{2}{r_{k}^{2}}C_{k},
+\label{eq:model:sgm:source_growth}
 \end{equation}
-
-in which,
+whereas the melting is supposed to occur on all surfaces of the
+disk which leads to:
+\begin{equation}
+M_{k}=\frac{K_{w}Nu_{k}}{L_{i}\rho_{i}}(T_{f}-T)\frac{2}{r_{k}}\left(\frac{1}{r_{k}}+\frac{1}{e_{k}}\right)C_{k},
+\label{eq:model:sgm:source_melting}
+\end{equation} 
+where
 \begin{itemize}
-    \item $\dfrac{D C_v^g}{D t}$ is the rate of increase of suspended frazil ice concentration due to thermal considerations alone, and
-    \item $E$ represents the mass exchanges (settling) with the surface ice.
+	\item $\rho_{i}=916.8$ kg.m$^{-3}$ is the ice density,
+	\item $L_{i}=3.35 \times 10^5$ J.kg$^{-1}$ the latent heat of ice fusion.
+    \item For the first and last classes, the boundary conditions $V_{0}=V_{N_c+1}=G_{0}=G_{N_c}=M_{N_c+1}=0$ 
+are used \cite{holland_JFM_2005}.
 \end{itemize}
 
-Replacing $e_T$, Eq.\eqref{eq:et}, and $E$, Eq.\eqref{eq:Cv} in the conservation of thermal energy Eq.\eqref{eq:det}, one can write:
-
-\begin{equation} \label{eq:dCv}
-\dfrac{D\big(~C_v\rho_w(1-C_v)T_w~\big)}{D t} = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_i\dfrac{D C_v^g}{D t} = \Big( \phi_{ss}-\phi_{sk} \Big) + q a_o N_f
+When only one class of frazil is selected, the source term for frazil ice is defined by:
+\begin{equation}
+S_{GM} = (1-H)M_{1} + HG_{1}.
+\label{eq:model:sgm:monoclass}
 \end{equation}
 
-in which,
+\paragraph{Nusslet number}
+The Nusselt number $Nu_k$ model can be chosen via the Keyword \telkey{MODEL FOR THE NUSSELT NUMBER}. 
+The available models are:
+\begin{lstlisting}[frame=trBL]
+1 : WADIA (1974) AND BATCHELOR (1980)
+2 : CONSTANT NUSSELT NUMBER
+\end{lstlisting}
+
+When \telkey{MODEL FOR THE NUSSELT NUMBER=1}
+the Nusselt number $Nu_k$ is defined with the parametrization initially proposed in \cite{Batchelor_1980} and
+\cite{wadia_1974} and summerized in \cite{daly_1984} and \cite{holland_2006}. 
+Let us define the Kolmogorov length scale
+noted $\eta$ and defined by:
+\begin{equation}
+\eta = \left( \dfrac{\nu^3}{\epsilon} \right)^{1/4},
+\label{eq:model:sgm:turbulent_dissipation_rate}
+\end{equation}
+where 
 \begin{itemize}
-    \item $a_o = \pi d_fd_e$ is the surface area of a frazil particle normal to the a-axis of frazil crystal,
-    \item $d_f$ is the length of a-axis of a frazil crystal, $[m]$
-    \item $d_e$ is the frazil crystal thickness, $[m]$
-    \item $N_f = C_v / \Lambda_o$ is the number of crystals per unit volume,
-    \item $\Lambda_o$ is the mean volume of a frazil crystal, $[m^3]$,
-    \item $q = h_q(~T_i-T_w~)$ is the heat transfer rate per unit surface area of the crystal,
-    \item $h_q$ is the average heat transfer coefficient, $[W/m^{2\circ}C]$,
-    \item $T_i$ is the ice surface temperature, $[^{\circ}C]$, assumed $0^{\circ}C$, and
-    \item $T_w$ is the water temperature, $[^{\circ}C]$.
+	\item $\epsilon$ is the turbulent kinetic energy dissipation rate
+	\item $\nu$ the molecular viscosity of the fluid.
+\end{itemize}
+For small particles, heat transfer is governed by diffusion and convection, and the Nusselt number can therefore 
+be written as in Equation \ref{eq:model:sgm:nu1}.
+\begin{equation}
+Nu_{k} =
+\left\lbrace
+	\begin{matrix}
+	& 1 + 0.17 m_k^{*} P_{r}^{1/2} \quad if \quad m_k^{*} \leq P_{r}^{-1/2} \\
+	& 1 + 0.55 {m_k^{*}}^{2/3} P_{r}^{1/3} \quad if \quad P_{r}^{-1/2}<m_k^{*} \leq 10. \\ 
+\end{matrix}
+\right.
+\label{eq:model:sgm:nu1}
+\end{equation}
+For larger particles ($m_k^{*}>1$), heat transfer is governed by turbulent mixing of the boundary layer around the crystal and the Nusselt number is defined by
+\begin{equation}
+Nu_{k} = 
+\left\lbrace
+	\begin{matrix}
+	& 1.1 + 0.77 \alpha_{T}^{0.035} {m_k^{*}}^{2/3} P_{r}^{1/3}\quad if \quad \alpha _{T}m_k^{*^{4/3}} \leq 1000 \\
+	& 1.1 + 0.77 \alpha_{T}^{0.25} m_k^{*} P_{r}^{1/3} \quad if \quad \alpha _{T}m_k^{*^{4/3}} > 1000, \\ 
+\end{matrix}
+\right.
+\label{eq:model:sgm:nu2}
+\end{equation}
+in which
+\begin{itemize}
+	\item $Pr$ denotes the Prandlt number, defined as the ratio between molecular and thermal diffusivity,
+    \item $\alpha_{T}$ is the turbulent intensity defined by $\alpha_{T} = \frac{\sqrt{2k}}{|\vec{u}|}$,
+	\item $m^{*}$ is the ratio between the radius and the Kolmogorov length scale defined by $m^{*}=\frac{r_{k}}{\eta}$.
 \end{itemize}
 
-The average heat transfer coefficient between a frazil particle and water can be expressed in terms Nusselt number, $N_u^f = (h_q l)/K_w$, where $l$ is a characteristic length of frazil $[m]$, taken as the frazil ice particle thickness, $d_e$, and $K_w$ is the thermal conductivity of water, $[W/m ^{\circ}C]$. With this, the rate of heat transfer, $q=-(N_u^fK_w / d_e)T_w$.\newline
+\begin{figure}[H]
+  \centering
+  \includegraphics[trim={0cm 0cm 0cm 0.4cm},clip,scale=0.65]{graphics/figure_nusselt.pdf}
+  \caption{Nusselt number}
+  \label{fig:nusselt}
+\end{figure}
 
-Ice production due thermal growth of frazil can then bu computed as:
+\begin{WarningBlock}{Note:}
+    When using \telkey{MODEL FOR THE NUSSELT NUMBER=1}, turbulent parameters need to be estimated using 
+    \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=1 or 2}. See section \ref{turbulence} for additional details.
+\end{WarningBlock}
 
-\begin{equation} \label{eq:dCvg}
-\dfrac{DC_v^g}{D t} = - \dfrac{1}{\rho_i L_i} \dfrac{N_u^f K_w}{d_e}  a_o T_w N_f
+When \telkey{MODEL FOR THE NUSSELT NUMBER=2}, the nusselt number is set to a constant value for each class which can be adjusted 
+with the keyword \telkey{NUSSELT NUMBER} (set to $1$ by default).
+
+%TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO
+%\begin{lstlisting}[frame=trBL]
+%1 : MEYER-PETER and MUELLER
+%2 : EINSTEIN-BROWN 
+%\end{lstlisting}
+%\begin{WarningBlock}{Note:}
+%    blabla
+%\end{WarningBlock}
+
+%---------------------------------------------------------------------------
+\subsection{Secondary nucleation}
+\label{section:secondary_nucleation}
+
+When frazil crystals collide, new nuclei are detached
+which increases the volume fraction of the smallest particles.
+This is known as the secondary nucleation process. 
+Secondary nucleation can be modelled using an approximation of the
+collision frequency between particles \cite{Omstedt_1994}. 
+A particle with a velocity $w^r_k$ relative to the fluid sweeps a volume $\delta V = w^r_k \pi r_k^2 \delta t$
+during $\delta t$. 
+The collision frequency can be estimated as $f^k_{coll} \sim \widetilde{n} \delta V n_k / \delta t$,
+in which $\widetilde{n}$ is an estimation of the average number of particles per unit volume, defined in Equation \eqref{eq:model:ssn:average_number_of_particle}
+and $n_k$ the number of particles of class $k$ per unit volume.
+\begin{equation}
+\widetilde{n}=\max \left( \sum_{j=1}^{N_c} n_j, n_{max}\right).
+\label{eq:model:ssn:average_number_of_particle}
+\end{equation}
+$n_{max}$ is a parameter used to limit collisions impact which 
+can be tuned using the \telkey{SECONDARY NUCLEATION NMAX PARAMETER}. 
+%A value of $n_{max}=10^3$ is suggested in \cite{Omstedt_1994}.
+The relative velocity is estimated from the rising and turbulent velocities such that
+\begin{equation}
+w^r_k= \sqrt{ {U^t_k}^2+ w_k^2 },
+\label{eq:model:ssn:relative_velocity}
+\end{equation}
+with
+\begin{itemize}
+	\item $U^t_k$ the turbulent velocity of crystals estimated by $U^t_k= 2 r_k \sqrt{ \frac{\epsilon}{15 \nu} }$,
+	\item $w_k$ the buoyant rise velocity of frail crystals. Different models can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY}.
+\end{itemize}
+Finally, volume fraction change rate due to secondary nucleation can be written as:
+\begin{equation}
+S_{SN}^{k}=
+\left\lbrace \begin{matrix}
+\sum_{j=2}^{N} \pi \widetilde{n} w^r_j r_j^2 C_{j} & if & k=1 \\
+-\pi \widetilde{n} w^r_k r_k^2 C_{k} & if & k \neq 1
+\end{matrix} \right. .
+\label{eq:model:ssn:source}
 \end{equation}
 
-Developing Eq.\eqref{eq:dCv} further and re-arranging comes to:
+There is two variants of this model implemented in KHIONE which can be selected with the 
+\telkey{MODEL FOR THE SECONDARY NUCLEATION}:
+\begin{lstlisting}[frame=trBL]
+0 : NO SECONDARY NUCLEATION
+1 : SVENSSON AND OMSTEDT (1994)
+2 : WANG AND DOERING (2005)
+\end{lstlisting}
 
-\hspace{1cm}$\rho_wC_p(1-C_v)\dfrac{D T_w}{D t} - \rho_wC_pT_w\dfrac{D C_v^g}{D t} + \rho_wC_pT_wE = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_i\dfrac{D C_v^g}{D t}$,
+\begin{WarningBlock}{Note:}
+    The secondary nucleation source term is only computed if $N_c > 1$. If $N_c = 1$
+    the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} is set to $0$.
+\end{WarningBlock}
 
-\hspace{1cm}which leads to:
-\begin{equation} \label{eq:dTw}
-   \dfrac{D T_w}{D t} = \dfrac{(~ \phi_{ss}-\phi_{sk} ~)}{\rho_wC_p(1-C_v)} - \dfrac{T_wE}{(1-C_v)} + \dfrac{\rho_iL_i}{\rho_wC_p(1-C_v)}\dfrac{D C_v^g}{D t} + \dfrac{T_w}{(1-C_v)}\dfrac{D C_v^g}{D t}
+\paragraph{Rise velocity of frazil crystals}
+Different empirical approaches are proposed in the literature to estimate the rise velocity $w_k$.
+The model can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY}:
+\begin{lstlisting}[frame=trBL]
+1 : DALY (1984)
+2 : MATOUSEK (1992) 
+3 : GOSIK & OSTERKAMP (1983)
+\end{lstlisting}
+
+If \telkey{MODEL FOR THE BUOYANCY VELOCITY=1} the forumlation proposed by Daly 
+\cite{daly_1984} for Stokes range, 
+intermediate range and fully turbulent range is used,
+for which the rise velocity is given by:
+\begin{equation}
+w_k = 
+\left\lbrace
+	\begin{matrix}
+	& 0.08 ( g' r_k^2 / \nu ) \quad & if & \quad r_k \leq 3\cdot10^{-4} \\
+  & 0.16 ( g'^{0.715} \nu^{-0.428} r_{k}^{1.14} ) \quad & if & \quad 3\cdot10^{-4} < r_k \leq 1.4\cdot10^{-3} \\
+	& \sqrt{g' r_k/2} \quad & if & \quad r_k > 1.4 \cdot10^{-3},
+\end{matrix}
+\right.
+\label{eq:model:rise_velocity_daly}
 \end{equation}
-\hspace{3cm}(a) \hspace{2cm} (b)\hspace{2cm} (c)\hspace{2cm} (d)\hfill
+in which 
+\begin{itemize}
+	\item $K_v = 2 \pi /R$ is the volumetric shape factor,
+    \item $g'= \dfrac{2 K_v g (\rho-\rho_i)}{\pi \rho}$ is the reduced gravitational acceleration.
+\end{itemize}
+This formulation was later simplified into $w_k=30r_k^{1.2}$ which only 
+takes into account the intermediate range (units for radius and rise velocity in this formulation 
+are cm and cm/s).
 
-On the right side of the above equation term (a) denotes the water temperature change due to the
-heat loss and gain through the water surface and channel bottom; term (b) denotes the water
-temperature change due to mass exchange of suspended frazil between the suspended layer and
-the surface ice layer; and terms (c) and (d) denotes the water temperature changes due to the heat
-transfer from suspended frazil to water or due to frazil thermal growth. Term (a) is included in
-the water temperature module. Term (b) is an order of magnitude smaller than the other terms
-and can be neglected.
-
-Substituting Eq.\eqref{eq:dCvg} into Eq.\eqref{eq:dTw} gives the source term for the tracer transport equation for water temperature:
-
-\begin{equation} \label{eq:srcw}
-Srce = - \dfrac{N_u^f K_w a_o  N_f}{d_e \rho_i L_i (1-C_v)}T_w^2 - \dfrac{N_u^f K_w a_o  N_f}{d_e \rho_w C_p(1-C_v)}T_w
+If \telkey{MODEL FOR THE BUOYANCY VELOCITY=2} an empirical formulation proposed by
+Matousek \cite{matouvsek1992frazil} is used leading to:
+\begin{equation}
+w_k=1.31\cdot10^{-5}( 2 r_k^{0.29} e_k^{0.61} / \nu )
 \end{equation}
+
+If \telkey{MODEL FOR THE BUOYANCY VELOCITY=3} the formulation proposed by 
+Gosik and Osterkamp in \cite{gosink1983measurements} for fully turbulent range
+is used and the rise velocity is estimated with:
+\begin{equation}
+w_k=\sqrt{\frac{4gr_k(\rho-\rho_i)}{R C_d \rho}}.
+\label{eq:rise_velocity}
+\end{equation}
+in which $C_d$ is the drag coefficient.
+All formulations are plotted on Figure \ref{fig:rise_velocity} with $R=8$ and $C_d=2$.
+\begin{figure}[H]
+  \centering
+  \includegraphics[trim={0cm 0cm 0cm 0.4cm},clip,scale=0.65]{graphics/figure_rise_velocity.pdf}
+  \caption{Rise velocity formulations with $R=8.$ (in Daly 1984), $C_D=2$ (in Gosink \& Osterkamp 1983)}
+  \label{fig:rise_velocity}
+\end{figure}
+
+
+%---------------------------------------------------------------------------
+\subsection{Flocculation}
+\label{section:flocculation}
+
+Floculation and breakup are supposed to result only in a net increase in scales \cite{Omstedt_1994}.
+The effectiveness of class jumps is
+supposed to be linearly dependent on radius:
+\begin{equation}
+\beta_k = a_{floc} \dfrac{r_k}{r_1},
+\label{eq:model:sfb:beta_k}
+\end{equation}
+where $a_{floc}$ represents the proportion of frazil crystals that move from class $k$ to $k+1$ per second. 
+A value of $a_{floc}=10^{-4} s^{-1}$ is suggested in \cite{Omstedt_1994} based on a size distribution spectrum.
+The flocculation source term is defined in Equation \eqref{eq:model:sfb:source}.
+\begin{equation}
+S_{FB}^{k}=\beta_{k-1}C_{k-1} -\beta _{k}C_{k}.
+\label{eq:model:sfb:source}
+\end{equation}
+
+\begin{WarningBlock}{Note:}
+    The flocculation source term is only computed if $N_c > 1$.
+\end{WarningBlock}
+
+%---------------------------------------------------------------------------
+\subsection{Seeding}
+\label{section:seeding}
+%TODO
+% MODEL FOR FRAZIL SEEDING = 1
+% FRAZIL SEEDING RATE = 200.
+% MINIMUM NUMBER OF FRAZIL CRYSTALS = 2000
+
+%%---------------------------------------------------------------------------
+%\subsection{Gravitational removal}
+%\label{section:gravitational_removal}
+
+%Frazil ice particles rise to the surface due to buoyancy effects.
+%Once enough particles have reach the surface, a thin layer of surface frazil ice starts to form, which can later transform into an ice cover. 
+%In the present model, the thin surface layer is supposed to be distinct from suspended frazil ice and a sink term $S_p^k$ is introduced in Equation \ref{eq:model:frazil} to model mass transfer between suspended and surface frazil ice.
+%Frazil ice particles rise to the surface at a rate which depends on concentration and on the rise velocity defined in Equation \ref{eq:rise_velocity}. The thin surface layer is supposed to be convected with the same velocity as the suspended frazil ice.
+%The sink term for each class of frazil is therefore defined as
+%\begin{equation}
+%S_p^k=w_k C_k.
+%\end{equation}
+
+%Additionally, a mass balance equation for the surface frazil ice layer needs to be introduced to ensure total frazil mass conservation. This can be achieved by either introducing a simple model for the convection of surface frazil ice or by coupling KHIONE with more advanced surface ice models.
+%% In this study the advection, diffusion and thermal balance of the surface frazil sublayer is neglected.
+
+%---------------------------------------------------------------------------
+\section{Thermal balance}
+\label{thermal_balance}
+
+he water fraction of the water-ice mixture is characterized
+by a temperature, subject to a heat balance defined as:
+\begin{equation}
+\frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \nabla .(\nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}} 
+\label{eq:model:temperature_water_phase}
+\end{equation}
+with $c_{p}= 4.1855 \times 10^3 J.kg^{-1}.K^{-1}$ the specific heat of water and $\phi$ the net heat flux at the free surface in $W.m^{-2}$. The heat source $S_{L}$ due to melting or freezing,
+can be written as $S_{L}= \rho L_i \delta_w - \rho c_p T_i \delta_w$,
+expressed in $W.m^{-3}$, where $T_i$ the crystal temperature, assumed to be equal to the freezing temperature and
+$\delta_w$ is the water volume change rate ($s^{-1}$) due to frazil ice evolution expressed as: 
+\begin{equation}
+\delta_w = - \frac{\rho_i}{\rho} \sum_{k=1}^{N_c} S^k_{GM}.
+\label{eq:dw}
+\end{equation}
+
+Equation \eqref{eq:model:temperature_water_phase} can be developed as:
+\begin{equation}
+(1-C)\frac{\partial T}{\partial t}+(1-C) \vec{u}. \nabla T =
+(1-C) \nabla .(\nu_{t,T} \nabla T)-2 \nu_{t,T} \nabla T. \nabla C+\frac{\phi }{h \rho c_{p}}
+- \delta_w \left( T - T_f + \frac{L_i}{ c_{p}} \right).
+\label{eq:model:temperature_water_phase_developped}
+\end{equation}
+Additionally, the term $2 \nu_{t} \nabla T. \nabla C$ in Equation \eqref{eq:model:temperature_water_phase_developped} can be neglected after \cite{holland_JFM_2005}, considering the hypothesis that $C\ll1$. 
+Hence, the heat balance Equation \eqref{eq:model:temperature_v1} is obtained.
+\begin{equation}
+\frac{\partial T}{\partial t} + \vec{u}. \nabla T=
+\nabla .(\nu_{t,T} \nabla T) 
++\frac{\phi }{h \rho c_{p} (1-C)}
++ \frac{ \rho_i}{ \rho (1-C)}
+\left(T - T_f + \frac{L_i}{ c_{p}} \right) \sum_{k=1}^{N_c} S^k_{GM}.
+\label{eq:model:temperature_v1}
+\end{equation}
+Equation \eqref{eq:model:temperature_v1} can be further simplified by considering $C\ll1$ and $T-Tf \ll \frac{L_i}{c_p}$, which leads to:
+\begin{equation}
+\frac{\partial T}{\partial t}+ \vec{u}. \nabla T= \nabla .(\nu_{t,T} \nabla T) + \frac{\phi }{h \rho c_{p}}
++\frac{\rho_i L_i}{\rho c_{p}} \sum_{k=1}^{N_c} S^k_{GM}.
+\label{eq:model:temperature_v2}
+\end{equation}
+Both Equations \ref{eq:model:temperature_v1} and \eqref{eq:model:temperature_v2} were implemented
+in KHIONE in this study.
+
+%---------------------------------------------------------------------------
+\section{Salinity balance}
+\label{salinity_balance}
+
+The salinity balance is given by:
+\begin{equation}
+\frac{\partial S}{\partial t} + \vec{u}. \nabla S = \nabla . \left( \nu_{t,S} \nabla S \right)
++ S_{R} ,
+\label{eq:model:salinity}
+\end{equation}
+in which $\nu_{t,S}$ is the turbulent diffusivity and $S_{R}$ is the salt rejection source term.
+Salt rejection was taken into account in the single class model developed in \cite{omstedt_1985}.
+In the case of multiple classes, salt rejection can be expressed as a function of the water phase rate of volume change $\delta_w$. 
+Finally the salinity rejection source can be calculated as in Equation \eqref{eq:model:salinity_rejection}
+\begin{equation}
+S_{R} = \frac{\rho_i}{\rho} (S-S_i) \sum_{k=1}^{N_c} S^k_{GM}, 
+\label{eq:model:salinity_rejection}
+\end{equation}
+with $S_i$ the salinity of frazil crystals assumed to be equal to zero.
+
+%---------------------------------------------------------------------------
+\section{Turbulence}
+\label{turbulence}
+
+Turbulence parameters required to compute the different sources defined above are 
+estimated using the $k$-$\epsilon$ solver from TELEMAC-2D. 
+A second option, suggested in \cite{shen_JHR_2010}, has been implemented to reduce computational cost for simple applications
+and relies on a depth averaged integration of $k$ and $\epsilon$ profiles defined as in Equations \eqref{eq:model:k_profile} and \eqref{eq:model:eps_profile}.
+\begin{equation}
+k(z)=\frac{u_{*}^{2}}{\sqrt{C_{\mu}}}(1-\frac{z}{h}),
+\label{eq:model:k_profile}
+\end{equation}
+\begin{equation}
+\epsilon (z)=\frac{u_{*}^{3}}{\kappa z }(1-\frac{z}{h}),
+\label{eq:model:eps_profile}
+\end{equation}
+in which $u_{*}$ is the friction velocity.
+The profiles are integrated between the upper bound of the 
+viscous boundary layer and the free surface \cite{shen_JHR_2010}.
+Turbulent viscosities are then computed as $\nu_{t} = C_{\mu} \frac{k^2}{\epsilon}$. 
+
+
+%---------------------------------------------------------------------------
+%\section{Frazil precipitation}
+
+%A frazil precipitation model has also been implemented in KHIONE. It consists in creating a sublayer in order to distinguish frazil present in the water column from frazil rising to the surface during the simulation. This model is inspired by \cite{holland_JFM_2005}'s work and is described as follow:
+%\begin{equation}
+%\frac{\partial C_{s}}{\partial t} + \vec{u}. \nabla C_{s} = \nabla . \left( \nu_{t,k} \nabla C_{s} \right)
+%+ \dfrac{\sum^n_{k=1} S_p^k}{t_{min}},
+%\end{equation}
+%where $t_{min}$ is the minimal thickness from which one consider an ice cover is formed, $C_{s}$ is the volumic concentration in the sublayer of the flow limited by $t_{min}$. 
+%If the concentration of the sublayer $C_p$ reaches 1, the model consider that a ice cover is formed and its thickness $t_p$ is represented with the equation:
+%\begin{equation}
+%\frac{\partial t_p}{\partial t} + \vec{u}. \nabla t_{p} = \nabla . \left( \nu_{t,k} \nabla t_{p} \right)
+%+ \sum^n_{k=1} S_p^k.
+%\end{equation}
+%As the bouyancy velocity and the frazil concentration is always positive, this model only considers the growth of the sublayer concentration and the ice cover thickness. One can also note that it does not interact with the thermal balance equations, which is one main improving perspective of this representation.
+
+
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+% OLD_VERSION ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%When the water is supercooled over the flow depth, suspended frazil ice particles start to form. The continuous heat loss from the water body promotes the increase in size and concentration of the frazil ice. Depending on the turbulent intensity, the entrained frazil ice may either float to the water surface contributing to the surface ice sheet or remain entrained in the flow in rapid zones.
+
+%%The keyword IND\_F represents the suspended frazil transport in the tracer transport equation. The keyword ICE2D THERMALSWITCH and IND\_F determine if the supercooling process and suspended frazil transport is applied.
+
+%~\newline
+%\section{Thermal energy}
+
+%The conservation of thermal energy of the ice-water mixture can be expressed as:
+
+%\begin{equation} \label{eq:det}
+%\dfrac{D e_T}{D t} = \dfrac{\partial e_T}{\partial t} + \vv{u} . \vv{\nabla} e_T = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_iE
+%\end{equation}
+
+%in which,
+%\begin{itemize}
+%    \item $e_T$ is a thermal energy,
+%    \item $\phi_{ss}$ and $\phi_{sk}$ are the rates of heat gain and loss respectively.
+%    \item $\rho_i$ is the mass density of ice,
+%    \item $L_i$ is the latent heat of fusion, and
+%    \item $E$ is the net volumetric rate of loss of frazil due to exchange with the surface layer.
+%\end{itemize}
+
+%The thermal energy $e_T$ can be expressed as a function of the water temperature $T_w$ and the frazil ice concentration $C_v$ with the following relationship:
+
+%\begin{equation} \label{eq:et}
+%e_T = \rho_wC_p\Big(1-C_v\Big)T_w-\rho_iC_vL_i
+%\end{equation}
+
+%in which,
+%\begin{itemize}
+%    \item $C_v$ is the suspended frazil ice concentration,
+%    \item $T_w$ is the water temperature, and
+%    \item $\rho_w$ is the mass density of water.
+%\end{itemize}
+
+%Additionally, the difference between the rate of heat gain and loss can be written:
+
+%\begin{equation} \label{eq:phigl}
+%\phi_{ss}-\phi_{sk} = ( 1-N )\phi_{wa} +N h_{iw}( T_w-T_m )
+%\end{equation}
+
+%in which,
+%\begin{itemize}
+%    \item $N$ is the area concentration of surface ice,
+%    \item $T_m$ is the freezing point of water, 0$[^{\circ}C]$,
+%    \item $\phi_{wa}$ is the net rate of heat loss from the water surface, and
+%    \item $h_{iw}$ is the heat transfer coefficient from water to ice.
+%\end{itemize}
+
+%Finally, the net volumetric rate of loss of frazil due to exchange with the surface layer $E$ can also be written as a function of the frazil ice concentration $C_v$:
+
+%\begin{equation} \label{eq:E}
+%E = \frac{1}{d_w}\Big( \alpha V_b C_v - \beta t_i N + a_f U \Big)
+%\end{equation}
+
+%in which,
+%\begin{itemize}
+%    \item $d_w$ is the ...,
+%    \item $\alpha$ is the probability of deposition of frazil particles reaching the surface layer,
+%    \item $\beta$ quantifies the rate of re-entrainment of surface ice per unit area, $[s^{-1}]$
+%    \item $a_f$ is the deposition coefficient on trash rack, if present,
+%    \item $t_i$ is the equivalent solid ice thickness of surface ice, and
+%    \item $V_b$ is the average rising velocity of frazil ice in the turbulent river flow.
+%\end{itemize}
+
+%~\newline
+%\section{Tracers: temperature and frazil concentration}
+
+%The change of suspended frazil ice concentration can be caused by both creation of particles (thermal growth) and by settling (mass exchange with surface ice). Separating the two terms, the source/sink term of the frazil equation is:
+
+%\begin{equation} \label{eq:Cv}
+%\dfrac{D C_v}{D t} = \dfrac{D C_v^g}{D t} - E
+%\end{equation}
+
+%in which,
+%\begin{itemize}
+%    \item $\dfrac{D C_v^g}{D t}$ is the rate of increase of suspended frazil ice concentration due to thermal considerations alone, and
+%    \item $E$ represents the mass exchanges (settling) with the surface ice.
+%\end{itemize}
+
+%Replacing $e_T$, Eq.\eqref{eq:et}, and $E$, Eq.\eqref{eq:Cv} in the conservation of thermal energy Eq.\eqref{eq:det}, one can write:
+
+%\begin{equation} \label{eq:dCv}
+%\dfrac{D\big(~C_v\rho_w(1-C_v)T_w~\big)}{D t} = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_i\dfrac{D C_v^g}{D t} = \Big( \phi_{ss}-\phi_{sk} \Big) + q a_o N_f
+%\end{equation}
+
+%in which,
+%\begin{itemize}
+%    \item $a_o = \pi d_fd_e$ is the surface area of a frazil particle normal to the a-axis of frazil crystal,
+%    \item $d_f$ is the length of a-axis of a frazil crystal, $[m]$
+%    \item $d_e$ is the frazil crystal thickness, $[m]$
+%    \item $N_f = C_v / \Lambda_o$ is the number of crystals per unit volume,
+%    \item $\Lambda_o$ is the mean volume of a frazil crystal, $[m^3]$,
+%    \item $q = h_q(~T_i-T_w~)$ is the heat transfer rate per unit surface area of the crystal,
+%    \item $h_q$ is the average heat transfer coefficient, $[W/m^{2\circ}C]$,
+%    \item $T_i$ is the ice surface temperature, $[^{\circ}C]$, assumed $0^{\circ}C$, and
+%    \item $T_w$ is the water temperature, $[^{\circ}C]$.
+%\end{itemize}
+
+%The average heat transfer coefficient between a frazil particle and water can be expressed in terms Nusselt number, $N_u^f = (h_q l)/K_w$, where $l$ is a characteristic length of frazil $[m]$, taken as the frazil ice particle thickness, $d_e$, and $K_w$ is the thermal conductivity of water, $[W/m ^{\circ}C]$. With this, the rate of heat transfer, $q=-(N_u^fK_w / d_e)T_w$.\newline
+
+%Ice production due thermal growth of frazil can then bu computed as:
+
+%\begin{equation} \label{eq:dCvg}
+%\dfrac{DC_v^g}{D t} = - \dfrac{1}{\rho_i L_i} \dfrac{N_u^f K_w}{d_e}  a_o T_w N_f
+%\end{equation}
+
+%Developing Eq.\eqref{eq:dCv} further and re-arranging comes to:
+
+%\hspace{1cm}$\rho_wC_p(1-C_v)\dfrac{D T_w}{D t} - \rho_wC_pT_w\dfrac{D C_v^g}{D t} + \rho_wC_pT_wE = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_i\dfrac{D C_v^g}{D t}$,
+
+%\hspace{1cm}which leads to:
+%\begin{equation} \label{eq:dTw}
+%   \dfrac{D T_w}{D t} = \dfrac{(~ \phi_{ss}-\phi_{sk} ~)}{\rho_wC_p(1-C_v)} - \dfrac{T_wE}{(1-C_v)} + \dfrac{\rho_iL_i}{\rho_wC_p(1-C_v)}\dfrac{D C_v^g}{D t} + \dfrac{T_w}{(1-C_v)}\dfrac{D C_v^g}{D t}
+%\end{equation}
+%\hspace{3cm}(a) \hspace{2cm} (b)\hspace{2cm} (c)\hspace{2cm} (d)\hfill
+
+%On the right side of the above equation term (a) denotes the water temperature change due to the
+%heat loss and gain through the water surface and channel bottom; term (b) denotes the water
+%temperature change due to mass exchange of suspended frazil between the suspended layer and
+%the surface ice layer; and terms (c) and (d) denotes the water temperature changes due to the heat
+%transfer from suspended frazil to water or due to frazil thermal growth. Term (a) is included in
+%the water temperature module. Term (b) is an order of magnitude smaller than the other terms
+%and can be neglected.
+
+%Substituting Eq.\eqref{eq:dCvg} into Eq.\eqref{eq:dTw} gives the source term for the tracer transport equation for water temperature:
+
+%\begin{equation} \label{eq:srcw}
+%Srce = - \dfrac{N_u^f K_w a_o  N_f}{d_e \rho_i L_i (1-C_v)}T_w^2 - \dfrac{N_u^f K_w a_o  N_f}{d_e \rho_w C_p(1-C_v)}T_w
+%\end{equation}
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
 \renewcommand{\labelitemi}{\textbullet}
