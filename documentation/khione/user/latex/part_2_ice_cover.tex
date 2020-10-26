@@ -3,343 +3,17 @@
 % \renewcommand{\labelitemi}{$\rhd$}
 % \renewcommand{\labelitemi}{$\centerdot$}
 
-%This chapter presents the theoretical aspects of the developments made so far, with regard to \khione, the ice modelling component of the open TELEMAC system. These include modules relating to the heat budget, water temperature and frazil concentration, the ice dynamics, the freeze up processes, in addition to the effects ice has on hydrodynamics. An additional module relating to the mechanical breakup will be added shortly to complement and complete the existing ice processes.
+%This section presents the theoretical aspects of the developments made so far, with regard to \khione, the ice modelling component of the open TELEMAC system. These include modules relating to the heat budget, water temperature and frazil concentration, the ice dynamics, the freeze up processes, in addition to the effects ice has on hydrodynamics. An additional module relating to the mechanical breakup will be added shortly to complement and complete the existing ice processes.
 
 ~\newline
-%===============================================================================
-\chapter{Energy Budget (contact with the atmosphere)}
-%===============================================================================
-The thermal regime of the surface in contact with the atmosphere (water or ice) affects the surface ice evolution from freeze-up to breakup. This section describes heat fluxes or exchanges at the interface atmosphere - ice/water, as programmed within \khione.\newline
-
-There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearised formulation, the parameters of which should be calibrated.\newline
-
-% The keyword ICE2D THERMALSWITCH determines if this energy budget is applied. The type of the surface heat flux calculation is specified by the keyword WEATHER TYPE determined by one integer.
-% 0: linearized approximations of surface heat flux,
-% 1: linearized approximations of surface heat flux with solar radiation,
-% 2: detailed calculation with complete weather data for surface heat flux (default).
-% The meteorological data is consistent with the METO FILE of TELEMAC2D. Two parameters, dew point and visibility, are added in METO FILE. In addition, the simplified linearized formulas are built in when the required meteorological data for surface heat exchange components is not available.
-
-\section{Comprehensive thermal budget formulation}
-
-A dominating part of the heat exchanges occurs at the surface in contact with the atmosphere (air-water or air-ice interfaces) and includes short and long wave radiation, evaporation~/ condensation, sensible heat exchange, and precipitation (\cite{ashton1986river}, \cite{paily1974winter}). The total surface heat loss rate, $\phi^*$, may be written as:
-
-\begin{equation} \label{eq:phi}
-\phi^* = -\phi_R + \phi_B + \phi_E + \phi_H + \phi_P
-\end{equation}
-
-% \eqref{eq:phi}
-
-in which,
-\begin{itemize}
-	\item  $\phi^*$ is the total surface heat flux with the air, also noted $\phi^*_{wa}$ between air and water or $\phi^*_{wi}$ between air and ice
-	\item  $\phi_R$ is the net short wave radiation, which is the difference between the incoming solar radiation $\phi_{ri}$ and the solar radiation reflected back to the atmosphere  $\phi_{rr}$
-	\item  $\phi_B$ is the effective back radiation or terrestrial radiation, which is the net balance of the atmospheric long-wave radiation reaching the surface water $\phi_{ba}$, the fraction of the atmospheric radiation reflected back by the surface water $\phi_{br}$, and the long wave radiation emitted by the surface water $\phi_{bs}$;
-	\item  $\phi_E$ is the evaporation heat transfer
-	\item  $\phi_H$ is the conductive or sensible heat transfer; and
-	\item  $\phi_P$ is the heat transfer due to precipitation.
-\end{itemize}
-
-% In TELEMAC-2D the short wave radiation is a user input. The conductive and evaporation heat transfer formulas in TELEMAC-2D are different from the ones used here, since \Khione uses formulas more suitable for cold winter applications.
-
-%Computation of the surface heat exchange terms requires meteorological inputs that may not be readily available. Some of these terms, especially the long wave radiation $\phi_B$ are non-linear functions of the air and water temperatures. The absence of a complete set of meteorological inputs would necessitate the use of simplified formulation.
-%Linearised surface heat exchange formulas 3 have been commonly used in river ice modelling, especially when applied to long-term simulations. The net surface heat flux between air and water is treated as an explicit source term of advection-diffusion equation of water temperature in TELEMAC-2D, $\phi^*/(\rho_wc_pH)$
-
-~\newline
-\subsection{Solar radiation}
-
-The incoming short wave radiation is a function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$. Under clear skies $\phi_{cl}$ can be computed as follows (cite{iqbal2012introduction}):
-
-\begin{equation} \label{eq:phiri}
-   \begin{aligned}
-   \phi_{ri} &= \phi_{cl}\Big(\ 1-0.0065C^2\ \Big)
-   \end{aligned}
-\end{equation}
-
-in which,
-\begin{itemize}
-   \item $C$ is the cloud cover in tenths, with $C = 0$ for clear skies and $C = 10$ for overcast skies, and
-\end{itemize}
-
-\begin{equation} \label{eq:phicl}
-   \begin{aligned}
-   \phi_{cl} &= \Big(\ 0.99-0.17m\ \Big) \phi_{so} \\
-   m &= m_0\frac{P_a}{P_0};\qquad m_0 = \Big[\ \sin\alpha_z+0.15(\alpha_z+3.885)^{-1.253}\ \Big]^{-1}
-   \end{aligned}
-\end{equation}
-
-in which,
-\begin{itemize}
-   \item $m$ is the optical air mass, and
-   \item $d_a$ is the day number of the year from 1 to 365
-   \item $P_0$ is the pressure at sea level,
-   \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$, and
-   \item $\delta$ is the solar declination, in radians,
-   \item $\psi$ is the latitude in degrees, north positive, south negative,
-\end{itemize}
-
-\begin{equation} \label{eq:phiso}
-  \begin{aligned}
-  \phi_{so} &= \dfrac{12}{\pi}\ I_{so}\ E_0\Big[\ (\omega_1-\omega_2)\sin\delta\cos\psi\ +\ (\sin\omega_1-\sin\omega_2)\cos\delta\cos\psi \Big] \\
-  \frac{P_a}{P_0} &= \exp\Big(\ -0.0001184\ z\ \Big) \\
-  \delta &= \frac{23.45\pi}{180}\sin\Big[\ \frac{360}{365}(d_a+284)\ \Big] \\
-  E_0 &= 1+0.033\cos\Big(\frac{2\pi d_a}{365}\Big)
-  \end{aligned}
-\end{equation}
-
-in which,
-\begin{itemize}
-   \item $\phi_{so}$ is the total extraterrestrial solar radiation per unit area incident on a horizontal surface, in $[J/m^2]$,
-   \item $I_{so}$ is a solar constant, $1,380\ [W/m^2]$ for the winter season,
-   \item $E_0$ is the eccentricity correction factor of the earth’s orbit,
-\end{itemize}
-
-If the cloud cover data is not available, an estimated value might be used. A part of the solar radiation is reflected back to the atmosphere when reaching water or ice surface.
-Letting $\phi_{rr}=R_t\phi_{ri}$, the net solar radiation $\phi_R$ is
-
-\begin{equation} \label{eq:phir}
-   \phi_R = \Big(\ 1-R_t\ \Big)\phi_{ri}
-\end{equation}
-
-in which,
-\begin{itemize}
-   \item $R_t$ is the albedo or reflectivity, which varies from 6\% to 10\% for a water surface.
-\end{itemize}
-
-The water albedo can be estimated as follows (Anderson 1954, \cite{anderson1954energy})
-
-\begin{equation} \label{eq:albedo}
-   R_t = A\alpha^B
-\end{equation}
-
-in which,
-\begin{itemize}
-   \item $\alpha$ is the solar altitude in degrees,
-   \item A and B are constants, depending on the amount of cloud cover.
-\end{itemize}
-
-Values of A and B can be computed by the following relationships (\cite{brady1969surface})
-
-\begin{equation} \label{eq:ab}
-   \begin{aligned}
-   A &= 2.20+\frac{C^{0.7}_r}{4.0}-\Big(\ C^{0.7}_r-0.4\ \Big)^2/{0.16} \\
-   B &= -1.02+\frac{C^{0.7}_r}{16.0}+\Big(\ C^{0.7}_r-0.4\ \Big)^2/{0.64}
-   \end{aligned}
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $C_r=1-\phi_{ri}/\phi_{cl}$ is the cloudiness ratio, or the ratio of the difference between theoretical maximum solar radiation and the observed solar radiation, both for the same altitude of the sun, to the theoretical maximum solar radiation.
-\end{itemize}
-
-%For ice surfaces, the albedo given keyword ALBEDO depends on the ice type.
-\cite{bolsenga1969total}, reported values for various ice conditions on the Great Lakes, North America, as summarized in the table below.
-
-\begin{table}[h!]
-   \centering
-   \caption{Albedo of Great Lakes Ice (\cite{bolsenga1969total})}
-   \label{table:albedo}
-   \begin{tabular}{ c | c}
-      Ice type &  Albedo (\%) \\
-      \hline
-      Clear lake ice (snow free) & 10 \\
-      Bubbly lake ice (snow free) & 22 \\
-      Ball ice (snow free) & 24 \\
-      Refrozen Pancake (snow free) & 31 \\
-      Slush Curd (snow free) & 32 \\
-      Slush ice (snow free) & 41 \\
-      Brash ice (snow between blocks) & 41 \\
-      Snow ice (snow free) & 46 \\
-   \end{tabular}
-\end{table}
-
-~\newline
-\subsection{Effective back radiation}
-
-The effective back radiation can be expressed as
-
-\begin{equation} \label{eq:phib}
-   \phi_B=\phi_{bs}-\phi_{ba}+\phi_{br}
-\end{equation}
-
-in which,
-\begin{itemize}
-   \item $\phi_{bs}$ is the long wave radiation from the water or ice surface
-   \item $\phi_{ba}$ is the atmospheric radiation
-   \item $\phi_{br}$ is the reflected long wave radiation
-\end{itemize}
-
-Among all the heat exchange components, the long wave radiation from the surface has the largest magnitude. The Stefan-Boltzman law gives
-
-\begin{equation} \label{eq:phibs}
-   \phi_{bs}=\epsilon_s\sigma T_{sk}^4
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $\epsilon_s$ is the emissivity of the surface, usually taken as 0.97
-	\item $\sigma$ is the Stefan-Boltzman constant, $5.67\times10^{-8}$ $[Wm^{-2}K^{-4}]$, and
-	\item $T_{sk}$ is the surface temperature in the absolute scale $[K]$.
-\end{itemize}
-
-The magnitude of the atmospheric radiation is generally larger than the net solar radiation reaching the ground, and is usually the second largest component among the various heat exchange processes. Under cloudy skies, the atmospheric radiation and the reflected long wave radiation can be computed by
-
-\begin{equation} \label{eq:phiba}
-\begin{aligned}
-\phi_{ba} &= \epsilon_a\sigma \Big(\ 1+kC^2\ \Big)T_{ak}^4 \\
-\phi_{br} &= r_s\phi_{ba}
-\end{aligned}
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $\epsilon_a$ is the emissivity of the atmosphere,
-	\item $k$ is an empirical constant which depends on the cloud condition, typically about 0.0017,
-	\item $C$ is the cloud cover in tenth, already defined above
-	\item $r_s=(1-\epsilon_s)$ is the reflectivity of the surface, and
-	\item $T_{ak}$ is the air temperature at 2 m above the surface, in the absolute scale $[K]$.
-\end{itemize}
-
-The emissivity of atmosphere can be estimated by \cite{satterlund1979improved}:
-
-\begin{equation} \label{eq:ea}
-\begin{aligned}
-\epsilon_a &= 1.08\ \Big[\ 1-\exp\Big(-e_a^{(\frac{T_{ak}}{106})}\Big)\ \Big] \\
-e_a &= \frac{R_H}{100}\ e_s
-\end{aligned}
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $e_a$ is the vapour pressure, in [mb],
-	\item $R_H$ is the relative humidity in percentage, and
-	\item $e_s$ is the saturated vapour pressure
-\end{itemize}
-
-Vapour pressure can be determined by computing the saturated pressure at dew point. The Goff-Grath-Murray formula, \cite{goff1946low}, is used to compute saturated vapour pressure
-
-\begin{itemize}
-	\renewcommand{\labelitemi}{\textbullet}
-	\item over water surface
-\end{itemize}
-\begin{equation} \label{eq:esw}
-  \begin{split}
-e_s = 7.95357242\times 10^{10}
-     \ \exp \bigg[\ -18.1972839\frac{373.16}{T_{sk}} \qquad \qquad  \qquad \qquad \\
- + 5.02808 \ln\Big(\ \frac{373.16}{T_{sk}}\ \Big) -20242.1852 \exp\Big(\ \frac{-26.1205253}{373.16/T_{sk}}\ \Big)  \qquad \\
- + 58.0691913 \exp\Big(\ -8.039282\frac{373.16}{T_{sk}}\ \Big) \ \bigg]
-  \end{split}
-\end{equation}
-
-\begin{itemize}
-	\renewcommand{\labelitemi}{\textbullet}
-	\item over ice surface
-\end{itemize}
-\begin{equation} \label{eq:esi}
-   \begin{split}
-e_s = 5.75185606\times 10^{10}
-     \ \exp \bigg[\ -20.947031\frac{273.16}{T_{sk}}\qquad \qquad  \qquad \qquad \\
-      -3.56654 \ln\Big(\ \frac{273.16}{T_{sk}}\ \Big) - \frac{2.01889049}{273.16/T_{sk}}\ \bigg]
-   \end{split}
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $T_{sk}$ is the temperature in $[K]$
-\end{itemize}
-
-In summary, the effective back radiation, $\phi_B$, is as follows:
-
-\begin{equation} \label{eq:phiball}
-\phi_B=0.97\sigma\Big[\ T_{sk}^4-\epsilon_a\Big(\ 1+kC^2\ \Big) T_{sk}^4\ \Big]
-\end{equation}
-
-~\newline
-\subsection{Evaporative heat transfer}
-
-The heat transfer associated with evaporation or condensation, $\phi_E$, when the vapour pressure in the air is greater than that at the surface, is given by the Rimsha-Donchenko 1957 formula, \cite{rimsha1957investigation}, as
-
-\begin{equation} \label{eq:phie}
-\begin{aligned}
-\phi_E &= \frac{4.1855}{8.64}\ \Big(\ 1.56K_n+6.08\nu_{a2}\ \Big)\Big(e_{so}-e_a \Big) \\
-\nu_{a2} &= \nu_{az}\Big(\frac{2}{z}\Big)^{0.15}
-K_n &= 8.0+0.35(\ T_s-Ta\ )
-\end{aligned}
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $T_a$ is the air temperature in $[degC]$,
-	\item $T_s$ is the surface temperature (water or ice) in $[degC]$,
-	\item $e_{so}$ is the saturated vapour pressure corresponding to the surface temperature, in $[mb]$,
-	\item $e_a$ is the vapour pressure corresponding to air temperature at 2 m above the surface, in $[mb]$, and
-	\item $\nu_{a2}$ is the wind velocity at 2 m above the surface.
-\end{itemize}
-
-~\newline
-\paragraph{Conductive heat transfer}
-
-The sensible heat transfer, $\phi_H$, is proportional to the difference between the surface temperature and the air temperature, and is related to $\phi_E$ by the Bowen ratio. Based on the Rimsha-Donchenko formula above, $\phi_H$ is
-
-\begin{equation} \label{eq:phih}
-\phi_H = \frac{4.1855}{8.64}\ \Big(\ K_n+3.9\nu_{a2}\ \Big)\Big(T_{sk}-T_{ak} \Big)
-\end{equation}
-
-~\newline
-\subsection{Heat exchanges due to precipitation}
-
-The heat loss due to snow falling on the water surface, $\phi_P$, can be estimated by
-
-\begin{equation} \label{eq:phip}
-\phi_P = A_s\ \Big[\ L_i+C_i\Big(\ T_w-T_a\ \Big)\ \Big]
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $A_s$ is the rate of snowfall over a unit area of surface, $[kg/m^2/s]$, $=(78.5/86400)\hat{V}^{-2.375}$
-	\item $L_i$ is the latent heat of fusion of ice, $3.3484\times10^5$ $[J/kg]$,
-	\item $C_i$ is the specific heat of ice, $4.1855\times10^3$ $[J^{\circ}C/kg]$, and
-	\item $\hat{V}$ is the visibility in [km].
-\end{itemize}
-
-When the precipitation is in the form of rainfall, the rate of heat loss, i.e.\ negative heat gain, can be calculated as $\phi_P=A_pC_p(T_w-T_a)$, with $A_p$ the rainfall rate and $C_p=4.215\times10^3$ $[J^{\circ}C/kg]$ the specific heat of water. The rainfall effect is generally small because the only contribution is the due to the specific heat effect associated with the difference in temperature between the water and the rain.
-
-~\newline
-\section{Linear Approximations}
-
-The required meteorological data necessary to compute surface heat exchange components described above may not be readily available at a project site. Therefore, the use of a simplified linearised formula has been popular in ice engineering. However, the heat exchange coefficients in linear models need to be calibrated. Since the diurnal variation of solar radiation and air temperature could be important to some of the ice processes such as frazil ice evolution, the linearised expression may include a component proportional to the difference between the surface temperature $T_s$ and the air temperature $T_a$, and a temperature independent short wave radiation component (Dingman and Assur 1969):
-
-\begin{equation} \label{eq:philin}
-\phi^* = \phi_R + \alpha'+\beta'\Big(\ T_s-T_a\ \Big)
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $\phi_R$ is the net short wave radiation, and
-	\item $\alpha'$ and $\beta'$ are empirical constants.
-\end{itemize}
-
-% For air-water heat exchange, $\alpha'$ and $\beta'$ are given by keywords CONSTANT ALPHA FOR TOTAL HEAT EXCHANGE OVER WATER and CONSTAT BETA FOR TOTAL HEAT EXCHANGE OVER WATER (default 50.0 $[W/m^2]$ and 20.0 $[W/m^2/^{\circ}C]$).
-% For air-ice heat exchange, $\alpha'$ and $\beta'$ are given by keywords CONSTANT ALPHA FOR TOTAL HEAT EXCHANGE OVER ICE and CONSTAT BETA FOR TOTAL HEAT EXCHANGE OVER ICE (default 50.0 $[W/m^2]$ and 20.0 $[W/m^2/^{\circ}C]$).
-
-For long term simulations, if the diurnal variations are not of significant interest, the linear equation can be further simplified to
-
-\begin{equation} \label{eq:phili2}
-\phi^* = \alpha^*\Big(\ T_s-T_a\ \Big)
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $\alpha^*$ is an empirical constant.
-\end{itemize}
-
-% $\alpha^*$ is supplied by the keyword CONSTANT ALPHAS FOR LINEARIZED SURFACE HEAT EXCHANGE (default 20.0 $[W/m^2/^{\circ}C]$).
+\chapter{Ice cover}
 
 %~\newline
 %%===============================================================================
-%\chapter{Energy Budget (interface ice - water)}
+%\section{Energy Budget (interface ice - water)}
 %% TODO: NOT YET IMPLEMENTED PROPERLY
 %%===============================================================================
-%Similar to the thermal regime of the surface in contact with the atmosphere, the surface ice evolution from freeze-up to breakup depends also on the heat transfer under the cover, between the water and the ice. This section describes heat fluxes or exchanges at the interface ice - water, as programmed within \khione.\newline
+%Similar to the thermal regime of the surface in contact with the atmosphere, the surface ice evolution from freeze-up to breakup depends also on the heat transfer under the cover, between the water and the ice. This subsection describes heat fluxes or exchanges at the interface ice - water, as programmed within \khione.\newline
 
 %The heat transfer from water to ice under the surface ice, $\phi_{wi}$, depends on the water temperature and flow condition, which may be expressed as
 
@@ -373,285 +47,9 @@ in which,
 %% $C_{iw}$ is given using the keywords CONSTANT FOR WATER-ICE HEAT TRANSFER COEFFICIENT FOR SUPERCOOLED TURBULENT FLOW (default 1,118.0 $[W/m^2/^{\circ}C]$).
 %% $C_{wi}$ is given by the keyword CONSTANT FOR WATER-ICE HEAT TRANSFER COEFFICIENT FOR TURBULENT FLOW (default 1,448.0 $[W/m^2/^{\circ}C]$).
 
-
 ~\newline
 %===============================================================================
-\chapter{Supercooling and suspended frazil concentration}
-%===============================================================================
-When the water is supercooled over the flow depth, suspended frazil ice particles start to form. The continuous heat loss from the water body promotes the increase in size and concentration of the frazil ice. Depending on the turbulent intensity, the entrained frazil ice may either float to the water surface contributing to the surface ice sheet or remain entrained in the flow in rapid zones.
-
-%The keyword IND\_F represents the suspended frazil transport in the tracer transport equation. The keyword ICE2D THERMALSWITCH and IND\_F determine if the supercooling process and suspended frazil transport is applied.
-
-~\newline
-\section{Thermal energy}
-
-The conservation of thermal energy of the ice-water mixture can be expressed as:
-
-\begin{equation} \label{eq:det}
-\dfrac{D e_T}{D t} = \dfrac{\partial e_T}{\partial t} + \vv{u} . \vv{\nabla} e_T = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_iE
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item $e_T$ is a thermal energy,
-    \item $\phi_{ss}$ and $\phi_{sk}$ are the rates of heat gain and loss respectively.
-    \item $\rho_i$ is the mass density of ice,
-    \item $L_i$ is the latent heat of fusion, and
-    \item $E$ is the net volumetric rate of loss of frazil due to exchange with the surface layer.
-\end{itemize}
-
-The thermal energy $e_T$ can be expressed as a function of the water temperature $T_w$ and the frazil ice concentration $C_v$ with the following relationship:
-
-\begin{equation} \label{eq:et}
-e_T = \rho_wC_p\Big(1-C_v\Big)T_w-\rho_iC_vL_i
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item $C_v$ is the suspended frazil ice concentration,
-    \item $T_w$ is the water temperature, and
-    \item $\rho_w$ is the mass density of water.
-\end{itemize}
-
-Additionally, the difference between the rate of heat gain and loss can be written:
-
-\begin{equation} \label{eq:phigl}
-\phi_{ss}-\phi_{sk} = ( 1-N )\phi_{wa} +N h_{iw}( T_w-T_m )
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item $N$ is the area concentration of surface ice,
-    \item $T_m$ is the freezing point of water, 0$[^{\circ}C]$,
-    \item $\phi_{wa}$ is the net rate of heat loss from the water surface, and
-    \item $h_{iw}$ is the heat transfer coefficient from water to ice.
-\end{itemize}
-
-Finally, the net volumetric rate of loss of frazil due to exchange with the surface layer $E$ can also be written as a function of the frazil ice concentration $C_v$:
-
-\begin{equation} \label{eq:E}
-E = \frac{1}{d_w}\Big( \alpha V_b C_v - \beta t_i N + a_f U \Big)
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item $d_w$ is the ...,
-    \item $\alpha$ is the probability of deposition of frazil particles reaching the surface layer,
-    \item $\beta$ quantifies the rate of re-entrainment of surface ice per unit area, $[s^{-1}]$
-    \item $a_f$ is the deposition coefficient on trash rack, if present,
-    \item $t_i$ is the equivalent solid ice thickness of surface ice, and
-    \item $V_b$ is the average rising velocity of frazil ice in the turbulent river flow.
-\end{itemize}
-
-~\newline
-\section{Tracers: temperature and frazil concentration}
-
-The change of suspended frazil ice concentration can be caused by both creation of particles (thermal growth) and by settling (mass exchange with surface ice). Separating the two terms, the source/sink term of the frazil equation is:
-
-\begin{equation} \label{eq:Cv}
-\dfrac{D C_v}{D t} = \dfrac{D C_v^g}{D t} - E
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item $\dfrac{D C_v^g}{D t}$ is the rate of increase of suspended frazil ice concentration due to thermal considerations alone, and
-    \item $E$ represents the mass exchanges (settling) with the surface ice.
-\end{itemize}
-
-Replacing $e_T$, Eq.\eqref{eq:et}, and $E$, Eq.\eqref{eq:Cv} in the conservation of thermal energy Eq.\eqref{eq:det}, one can write:
-
-\begin{equation} \label{eq:dCv}
-\dfrac{D\big(~C_v\rho_w(1-C_v)T_w~\big)}{D t} = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_i\dfrac{D C_v^g}{D t} = \Big( \phi_{ss}-\phi_{sk} \Big) + q a_o N_f
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item $a_o = \pi d_fd_e$ is the surface area of a frazil particle normal to the a-axis of frazil crystal,
-    \item $d_f$ is the length of a-axis of a frazil crystal, $[m]$
-    \item $d_e$ is the frazil crystal thickness, $[m]$
-    \item $N_f = C_v / \Lambda_o$ is the number of crystals per unit volume,
-    \item $\Lambda_o$ is the mean volume of a frazil crystal, $[m^3]$,
-    \item $q = h_q(~T_i-T_w~)$ is the heat transfer rate per unit surface area of the crystal,
-    \item $h_q$ is the average heat transfer coefficient, $[W/m^{2\circ}C]$,
-    \item $T_i$ is the ice surface temperature, $[^{\circ}C]$, assumed $0^{\circ}C$, and
-    \item $T_w$ is the water temperature, $[^{\circ}C]$.
-\end{itemize}
-
-The average heat transfer coefficient between a frazil particle and water can be expressed in terms Nusselt number, $N_u^f = (h_q l)/K_w$, where $l$ is a characteristic length of frazil $[m]$, taken as the frazil ice particle thickness, $d_e$, and $K_w$ is the thermal conductivity of water, $[W/m ^{\circ}C]$. With this, the rate of heat transfer, $q=-(N_u^fK_w / d_e)T_w$.\newline
-
-Ice production due thermal growth of frazil can then bu computed as:
-
-\begin{equation} \label{eq:dCvg}
-\dfrac{DC_v^g}{D t} = - \dfrac{1}{\rho_i L_i} \dfrac{N_u^f K_w}{d_e}  a_o T_w N_f
-\end{equation}
-
-Developing Eq.\eqref{eq:dCv} further and re-arranging comes to:
-
-\hspace{1cm}$\rho_wC_p(1-C_v)\dfrac{D T_w}{D t} - \rho_wC_pT_w\dfrac{D C_v^g}{D t} + \rho_wC_pT_wE = \Big( \phi_{ss}-\phi_{sk} \Big) + \rho_iL_i\dfrac{D C_v^g}{D t}$,
-
-\hspace{1cm}which leads to:
-\begin{equation} \label{eq:dTw}
-   \dfrac{D T_w}{D t} = \dfrac{(~ \phi_{ss}-\phi_{sk} ~)}{\rho_wC_p(1-C_v)} - \dfrac{T_wE}{(1-C_v)} + \dfrac{\rho_iL_i}{\rho_wC_p(1-C_v)}\dfrac{D C_v^g}{D t} + \dfrac{T_w}{(1-C_v)}\dfrac{D C_v^g}{D t}
-\end{equation}
-\hspace{3cm}(a) \hspace{2cm} (b)\hspace{2cm} (c)\hspace{2cm} (d)\hfill
-
-On the right side of the above equation term (a) denotes the water temperature change due to the
-heat loss and gain through the water surface and channel bottom; term (b) denotes the water
-temperature change due to mass exchange of suspended frazil between the suspended layer and
-the surface ice layer; and terms (c) and (d) denotes the water temperature changes due to the heat
-transfer from suspended frazil to water or due to frazil thermal growth. Term (a) is included in
-the water temperature module. Term (b) is an order of magnitude smaller than the other terms
-and can be neglected.
-
-Substituting Eq.\eqref{eq:dCvg} into Eq.\eqref{eq:dTw} gives the source term for the tracer transport equation for water temperature:
-
-\begin{equation} \label{eq:srcw}
-Srce = - \dfrac{N_u^f K_w a_o  N_f}{d_e \rho_i L_i (1-C_v)}T_w^2 - \dfrac{N_u^f K_w a_o  N_f}{d_e \rho_w C_p(1-C_v)}T_w
-\end{equation}
-
-
-~\newline
-%===============================================================================
-\chapter{Clogging or frazil accretion on racks}
-%===============================================================================
-
-Frazil accretion on racks can occur when the water temperature is supercooled. While there is no analytical formulation available, a few laboratory and field studies ave been published on the subject (\cite{daly1991frazil}; \cite{andersson1992frazil}; \cite{andersson1992laboratory}; and \cite{richard2008multiple}).\newline
-
-The growth of ice on the rack is predominately due to the deposition of suspended frazil on the rack bars (\cite{daly1987modeling}). The following figure (Figure \ref{fig:vertical_clogging}) shows the typical processes of frazil accretion on the trash rack bars (\cite{daly1991frazil}).
-
-\khione allows the accretion of ice on either one set of bars (vertical or horizontal) or a combined mesh (vertical and horizontal), the difference being based on the geometry of frazil accretion and blockage. 
-
-This physical process can be activated with the keyword \telkey{CLOGGING ON BARS} = YES (default is NO). 
-
-It is possible to activate this process on a liquid boundary, by specify its number with the keyword \telkey{CLOGGED BOUNDARY NUMBERS}. If several boundary numbers are given, the clogging process appends on all of them. 
-
-It is also possible to simulate the clogging on sections in the middle of the computational domain. The keyword \telkey{CLOGGED SECTIONS} must then be given, with the nodes corresponding to the section extremity. For example, if one wants to compute the clogging on two sections, the first between nodes 125 and 256 and the second between nodes 267 and 52, the steering file should contain the keyword \telkey{CLOGGED SECTIONS} = 125;256 ; 267;52.
-
-The results of the clogging are saved in the file with the name specified with the keyword \telkey{CLOGGING RESULTS FILE}. It contains the accumulated mass and volume of ice on the rack and the available area for the water in an ASCII file for all the clogged sections and boundaries.
-
-It is important to note that the retro-action of the accumulated ice on the flow is not taken into account.
-
-~\newline
-\subsection{Clogging on a set of vertical or horizontal bars}
-
-The physical properties of the bars are set through the keyword \telkey{PHYSICAL CHARACTERISTICS OF THE INTAKE RACK}. The dimension of this keyword is 4. The default value is 0.06; 0.01; 0.06; 0.01. The values represent:
-
-\begin{enumerate}
- \item distance between the centre of the transverse bars;
- \item diameter of the transverse bars;
- \item distance between the centre of the vertical bars;
- \item diameter of the vertical bars.
-\end{enumerate}
-
-To consider only vertical bars, the diameter of horizontal bars must be set to zero and vice versa. In the following, the diameter of the bars set with this keyword corresponds to the variable $l_B$, and the distance between the bars is used to compute $n_B$ the number of bars in the section.
-
-\begin{figure}[H]
-    \begin{center}
-        \includegraphicsmaybe{[scale=0.4]}{./graphics/figure-2.png}
-    \end{center}
-    \caption{Stages of frazil accretion on a rack of vertical bars}
-    \label{fig:vertical_clogging}
-\end{figure}
-
-It is estimated from Figure \ref{fig:vertical_clogging} that the angle $\alpha$ between the edge of frazil accumulation and the transverse direction is $55^{\circ}$. The width of the gap between two bars with ice accumulation is $d_w$. Since the flow passes through the submerged rack, it is assumed that the frazil ice is uniformly distributed over its cross-section. This assumption could be removed at a later stage.\newline
-
-\begin{figure}[H]
-    \begin{center}
-        \includegraphicsmaybe{[scale=0.4]}{./graphics/figure-3.png}
-    \end{center}
-    \caption{Geometry of frazil accretion on a bar}
-    \label{fig:bar_clogging}
-\end{figure}
-
-The frazil deposition is assumed to start from the front face of the bars, as shown in the blue colored arch within the angle $2\theta$ in Figure \ref{fig:bar_clogging} above, where $\theta$ is about $35^{\circ}= 90^{\circ}-55^{\circ}$ by default. The keyword \telkey{ANGLE OF ACCUMULATED ICE} allows to modify the value of $\theta$. The deposition efficiency of the frazil is assumed to be 1.0 to be conservative. \newline
-
-The volume of frazil ice accumulation on a bar can be expressed as
-
-\begin{equation} \label{eq:vol_frice_acc}
-\nabla = \big[\theta r^2 - ({r_0}^2\sin\theta \cos\theta + 2\theta r_B^2 - r_B^2 \sin 2\theta \cos 2\theta)\big]l_B
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item $\nabla$ is the volume of frazil ice accumulation;
-    \item $r$ is the radius of the frazil ice accumulation;
-    \item $r_0$ is the initial radius before the frazil ice accumulation; and
-    \item $l_B$ is the length of the bar.
-\end{itemize}
-
-The volumetric rate of frazil ice accumulation can be written as
-
-\begin{equation} \label{eq:vol_frice_rate1}
-\dfrac{d\nabla}{dt} = 2\theta rl_B \frac{dr}{dt}
-\end{equation}
-
-or
-
-\begin{equation} \label{eq:vol_frice_rate2}
-\dfrac{d\nabla}{dt} = q_{cv}w_f \alpha_f(1-e_f)
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item $q_{cv} = V_fHC_v$ is the unit width discharge of frazil ice volume;
-    \item $V_f$ is the frazil velocity, assumed to be equal to water velocity normal to the grid;
-    \item $C_v$ is volumetric frazil ice concentration;
-    \item $w_f=2r\sin\theta$ is the frontal width for the frazil ice accumulation;
-    \item $\alpha_f$ is the deposition coefficient, 1.0; and
-    \item $e_f$ is the porosity, set to 0.67 by default after \cite{andersson1992laboratory}. This value can be modified through the keyword \telkey{POROSITY OF ACCUMULATED ICE}.
-\end{itemize}
-
-Equations \eqref{eq:vol_frice_rate1} and \eqref{eq:vol_frice_rate2} give
-
-\begin{equation} \label{eq:front_frice_rate1}\dfrac{dr}{dt} = \dfrac{q_{cv}}{\theta l_B}\sin\theta \alpha_f (1-e_f)
-\end{equation}
-
-and
-
-\begin{equation} \label{eq:front_frice_rate2}
-\dfrac{dw_f}{dt} = \dfrac{q_{cv}}{\theta l_B}2{\sin}^2\theta \alpha_f (1-e_f)
-\end{equation}
-
-Equation \eqref{eq:front_frice_rate2} determines the growth rate of the frontal width of the frazil ice accumulation. Its finite difference form is
-
-\begin{equation} \label{eq:front_frice_rate3}
-{w_f}^{i+1} = {w_f}^i +\Delta t \dfrac{q_{cv}}{\theta l_B}2{\sin}^2\theta \alpha_f (1-e_f)
-\end{equation}
-
-The flow passage through the openings between two bars can be calculated:
-
-\begin{equation} \label{eq:flow_passage}
-d_w = d-w_f
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item $d$ is centre to centre distance between two bars; and
-    \item $d_w$ is the width of the available flow passage.
-\end{itemize}
-
-
-~\newline
-\subsection{Clogging on a grid of vertical and horizontal bars}
-
-The calculations of the frazil clogging on the vertical and transverse bars follow the same procedures. Therefore, the available flow area for one grid can be calculated as
-
-\begin{equation} \label{eq:avail_flow_area}
-A_w = D_{w,V}l_{B,V}(n_V-1)-w_{f,T}\big[l_{B,T}-n_Vmax(d_{B,V},w_{f,T})\big]n_T
-\end{equation}
-
-in which,
-\begin{itemize}
-    \item subscripts $V$ and $T$ represent the vertical and transverse bars;
-    \item $n_B$ is number of bars; and
-    \item $l_B$ is the length of the bar
-\end{itemize}
-
-
-
-~\newline
-%===============================================================================
-\chapter{Ice cover impact on the hydrodynamics}
+\section{Ice cover impact on the hydrodynamics}
 %===============================================================================
 
 A friction term of the ice on the flow can be activated with the keyword \telkey{ICE COVER IMPACT ON HYDRODYNAMIC} = YES (default = NO). 
@@ -765,7 +163,7 @@ with $t$ the ice cover thickness (m), $t_c$ the critical ice thickness (m) which
 % 
 % ~\newline
 %===============================================================================
-\chapter{Border ice formation}
+\section{Border ice formation}
 %===============================================================================
 
 Border ice can be divided into two types: static border ice and dynamic border ice.\newline
@@ -775,7 +173,7 @@ subjected to a mechanical condition where the adherence of the surface ice floes
 % The keyword ITHERMOICESWITCH determine if the freeze up simulation is included. Border ice formation is in the part of freeze up simulation.
 
 ~\newline
-\section{Static border ice}
+\subsection{Static border ice}
 
 Ice cover usually first appears as static border ice along banks. Static border ice growth is computed by proximity to border edges of the finite element mesh (either mesh boundaries or by accumulation of border ice where border ice has formed already).\newline
 
@@ -843,7 +241,7 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 \renewcommand{\labelitemi}{$\triangleright$}
 
 ~\newline
-%\section{Dynamic border ice}
+%\subsection{Dynamic border ice}
 %%TODO: NOT YET IMPLEMENTED
 
 %Dynamic border ice growth is due to the accretion of surface ice on the edge of static border ice. The formulation of \cite{michel1982formation} is used in the present model, with modifications on the value of the critical velocity. Michel et al. developed a dimensionless relationship for the lateral growth rate of dynamic border ice:
@@ -875,7 +273,7 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 
 %~\newline
 %%===============================================================================
-%\chapter{Skim ice run}
+%\section{Skim ice run}
 %%%TODO: NOT YET IMPLEMENTED
 %%===============================================================================
 
@@ -888,7 +286,7 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 %\end{enumerate}
 
 %~\newline
-%\subsection{Numerical Simulation}
+%\subsubsection{Numerical Simulation}
 
 %The calculation of skim ice will be performed on finite element grids. All variables in the conditions above will be the average of the nodal values for each element, i.e.
 
@@ -1014,14 +412,14 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 
 %~\newline
 %%===============================================================================
-%\chapter{Ice dynamics}
+%\section{Ice dynamics}
 %%%TODO: NOT YET IMPLEMENTED
 %%===============================================================================
 
 %A Lagrangian discrete-parcel method (DPM) (\cite{shen1993lagrangian}) is used to simulate the dynamics of surface ice transport. The theoretical background underlying this method is smoothed particle hydrodynamics (SPH) (\cite{Lucy1977}, and \cite{Gingold1977}). The basic concept of the method is that the ice, considered as a continuum, can be represented by a sufficiently large number of individual parcels. The algorithm simulates the surface ice with moving parcels, which have mass, momentum, and energy. The non-advective terms in the equation are calculated from the properties of parcels within the vicinity of the parcel of interest through kernel interpolation. The interpolations are made directly on the Lagrangian parcels.
 
 %~\newline
-%\section{Ice Dynamic Equations}
+%\subsection{Ice Dynamic Equations}
 
 %The surface ice run is considered as a two-dimensional continuum. The size of individual ice pieces may vary over a large range, from large broken ice pieces to slush or skim ice. As long as the size of ice pieces is much smaller than the width of the river, the continuum assumption is considered to be valid, which is the case for most of the ice runs and ice jams.\newline
 
@@ -1061,7 +459,7 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 %    \item $\sigma_{xx}$, $\sigma_{yy}$ are the normal stress components; and
 %    \item $\sigma_{xy}$, $\sigma_{yx}$ are the shear stress components.
 %\end{itemize}
-%These stresses can be determined by a proper constitutive relationship, which will be discussed in the next section.\newline
+%These stresses can be determined by a proper constitutive relationship, which will be discussed in the next subsection.\newline
 
 %The wind drag at the air-ice interface $\vv*{F}{a}$ is the sum $(\tau_{ax}N)\vv{i} + (\tau_{ay}N)\vv{j}$, where:
 
@@ -1125,7 +523,7 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 %\end{itemize}
 
 %~\newline
-%\section{Constitutive Law}
+%\subsection{Constitutive Law}
 
 %The viscoelastic-plastic (VEP) model (\cite{Ji2004}) is used to calculate the internal ice stresses.  The equation for the viscoelastic stress-strain relationship in two dimensions can be written as:
 
@@ -1360,7 +758,7 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 
 
 %~\newline
-%\section{SPH Formulation}
+%\subsection{SPH Formulation}
 
 %The ice dynamic equations are solved using the Smoothed Parcel Hydrodynamics (SPH) method. The movement of ice is simulated with a sufficiently large number of parcels, which carry mass, momentum, and energy. The term \textit{parcel} represents a material element, which is an ice parcel containing a collection of ice pieces and may have open water areas. We define $m_j$ and $M_j$ as the mass and mass density of parcel $j$ located at $\vv{r}_j$, and $n_j$ is the number density, i.e.\ the number of parcels per unit area. By considering that $M_j=n_jm_j$, the kernel estimation of a function $f(\vv{r})$ can be expressed as
 
@@ -1859,14 +1257,14 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 
 %~\newline
 %%===============================================================================
-%\chapter{Mass exchange between suspended and surface ice layers}
+%\section{Mass exchange between suspended and surface ice layers}
 %% TODO: NOT YET IMPLEMENTED PROPERLY
 %%===============================================================================
 
 %In super-cooled turbulent water, frazil ice crystals are produced over the entire flow depth until water temperature rises above $0^\circ$C. Suspended frazil particles will grow in size, may cluster together, and move up to the water surface to either form surface ice runs, deposit on the bottom of the ice cover, or attach on the bottom of ice pans. This upward movement is controlled by the buoyancy velocity of the frazil ice particles and the strength of turbulence mixing. The ice flocs on the water surface can also be entrained into the river flow when the turbulence intensity is strong enough to overcome their buoyancy.
 
 %~\newline
-%\section{Two-layer mass exchange process}
+%\subsection{Two-layer mass exchange process}
 
 %%The keyword ITHERMOICESWITCH determines if the freeze up simulation is included. Ice mass exchange between suspended and surface layers is in the part of freeze up simulation.
 
@@ -2065,7 +1463,7 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 
 ~\newline
 %===============================================================================
-\chapter{Thermal growth and decay of ice floes and ice cover}
+\section{Thermal growth and decay of ice floes and ice cover}
 %===============================================================================
 
 The thickness of an ice floe or an ice cover changes due to thermal growth and decay as a result of heat exchange with the atmosphere and the river water. The rate of ice thickness growth or decay is governed by heat exchanges at the top and bottom surfaces, and heat conduction in the ice cover \cite{Shen&Chiang1984}. The effect of water accumulation over melting ice on the
@@ -2118,14 +1516,14 @@ in which,
 
 ~\newline
 %%===============================================================================
-%\chapter{Undercover transport of frazil granules}
+%\section{Undercover transport of frazil granules}
 %% TODO: NOT YET IMPLEMENTED PROPERLY
 %%===============================================================================
 
 %The progression of ice cover will stop when the leading edge of ice cover reaches a rapid reach of the river where the flow velocity is too high for further progression. The suspended frazil ice from the rapid reach, typically in the form of frazil granules, will rise to and transported on the underside of the ice cover after entering the ice-covered reach.
 
 %~\newline
-%\section{Undercover Ice Transport}
+%\subsection{Undercover Ice Transport}
 
 %The undercover transport of frazil granules is similar to bed sediment transport \cite{shen1995numerical}. Two dimensional unsteady non-equilibrium undercover frazil transport equation can be written as
 
@@ -2174,14 +1572,14 @@ in which,
 %\end{itemize}
 
 %~\newline
-%\subsection{Adaptation length $L_i$}
+%\subsubsection{Adaptation length $L_i$}
 
 %Adaptation length represents the lag between ice movement and flow. The adaptation length for undercover ice transport, $L_i$, is considered to be similar to that in the non-equilibrium transport model of bed sediment. In the sediment transport, it is a characteristic distance for sediment to adjust from non-equilibrium to equilibrium transport \cite{Wu2008}. This will vary with the prevailing condition of the sediment transport relative to the equilibrium condition.
 
 %Many different methods have been suggested for the adaptation length $L_b$ for bed load transport.  \cite{Wu2008} varied $L_b$ as a function of time or flow depth and showed little effect on the results in a channel degradation case. $L_b = 7.3h$ gives the better results than that as a function of time, where $h$ = flow depth. The sensitivity to $L_b$ with different values in channel aggradation is insignificant. The major impact of $L_b$ on bed profile is the frontal slope. Longer $L_b$ leads to milder front slope. It is suggested that $L_b \geq 7.3 d_i$ is reasonable for undercover ice transport, where $d_i$ is the ice influencing depth.
 
 %~\newline
-%\subsection{Ice transport capacity}
+%\subsubsection{Ice transport capacity}
 
 %The ice transport capacity can be estimated by \cite{shen1995numerical}
 
@@ -2270,7 +1668,7 @@ in which,
 
 %~\newline
 %%===============================================================================
-%\chapter{Breakup}
+%\section{Breakup}
 %% TODO: NOT YET IMPLEMENTED PROPERLY
 %%===============================================================================
 %Ice breakup can generally be classified as a thermal breakup or a mechanical breakup.
