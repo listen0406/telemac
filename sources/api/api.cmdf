@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief nestor ad sisyphe waqtel tomawac khione gaia telemac2d gretel partel telemac3d artemis api
+liborder: special damocles parallel hermes bief nestor ad sisyphe tomawac khione waqtel gaia telemac2d gretel partel telemac3d artemis api
 name: api
 
 [ad]
@@ -470,7 +470,6 @@ files: bief_def.f
   read_dataset.f
   bief_valida.f
   clip.f
-  date_mjd2sec.f
   find_variable.f
   crosfr.f
   fasp.f
@@ -610,7 +609,6 @@ files: bief_def.f
   cflpsi.f
   time_in_seconds.f
   config_code.f
-  meteo_telemac.f
   gregtim.f
   jultim.f
   check_sortgai.f
@@ -1121,7 +1119,6 @@ files: declarations_special.F
   blanc2uscore.f
   extens.f
   print_header.f
-  read_ref_date.f
   skip_comment_line.f
 
 [telemac2d]
@@ -1264,8 +1261,6 @@ files: friction_def.f
   user_vvsce.f
   vvsce.f
   prosou.f
-  user_rain.f
-  prosou_fv.f
   smagor.f
   spalallcl.f
   spalallin.f
@@ -1344,6 +1339,7 @@ files: friction_def.f
   gradnod.f
   gradz.f
   second_order.f
+  nonnewt_fv.f
   source_moment.f
   volfin.f
   wall_friction.f

@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE INIT_TRAC
-!                    ********************
+!                   ********************
+                    SUBROUTINE INIT_TRAC
+!                   ********************
 !
      &(T,HTN,SMTR,FLUXT,FLUHTEMP,FLUHBTEMP,MASSOU,FLUTENT,FLUTSOR,
      & FLBOR,MESH)
@@ -29,12 +29,13 @@
       USE DECLARATIONS_TELEMAC2D, ONLY: IND_SED,LITBOR,HN,U,V,TEXP,T1,S,
      &                                  MARTIM,MARDAT,LAMBD0,TIMP,CF,T1,
      &                                  T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
-     &                                  T12,PATMOS,PHI0,NPOIN,NSEG,
+     &                                  T12,PHI0,NPOIN,NSEG,
      &                                  NPTFR,NTRAC,NREJET,ISCE,NREG,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
      &                                  AT,V2DPAR,TN,TBOR
       USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
-      USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_F
+      USE METEO_TELEMAC, ONLY: PATMOS
+      USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA
       USE INTERFACE_TELEMAC2D, EX_INIT_TRAC => INIT_TRAC
 !
       IMPLICIT NONE
@@ -95,8 +96,10 @@
           CALL PREP_ADVECTION_GAIA(U,V,0,1,
      &         ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
      &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN)
+
           DO IS=1,NPOIN
-            SMTR%ADR(ITRAC)%P%R(IS)=(FLUER_ADV%R(IS)-FLUDPT_ADV%R(IS))*
+            SMTR%ADR(ITRAC)%P%R(IS)=
+     &      (FLUER_ADV%R(IS)+FLUDPT_ADV%R(IS)*TN%ADR(ITRAC)%P%R(IS))*
      &                              H%R(IS)
           ENDDO
         ENDIF
@@ -116,7 +119,7 @@
      &      DT,AT,MARDAT,MARTIM,LAMBD0 )
 !
         IF(ITRAC.EQ.IND_T.OR.
-     &     ITRAC.EQ.IND_F) THEN
+     &     ITRAC.EQ.IND_FRA) THEN
 !          (ITRAC.GE.IND_FRA.AND.ITRAC.LE.IND_FRA-NC_FRA)) THEN
           DO IS=1,NPOIN
             SMTR%ADR(ITRAC)%P%R(IS)=SMTR%ADR(ITRAC)%P%R(IS)+
