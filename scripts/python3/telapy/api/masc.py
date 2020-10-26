@@ -10,8 +10,39 @@ import logging
 import ctypes
 import os
 import sys
+
 import numpy as np
+
+from execution.mascaret_cas import MascaretCas
 from utils.exceptions import TelemacException
+
+
+def build_api_input(steering_file):
+    """
+    Build the file_name and files_type from steering file
+    """
+
+    cas = MascaretCas(steering_file)
+
+    files_name = []
+    files_type = []
+
+    for ffile, ftype in cas.in_files.items():
+        if ftype not in ['', 'loi']:
+            files_name.append(ffile)
+            files_type.append(ftype)
+    # handling loi files as one file can be used multiple times
+    lois = cas.get('parametresLoisHydrauliques/lois/structureParametresLoi/donnees/fichier')
+    for loi in lois:
+        files_name.append(loi)
+        files_type.append('loi')
+
+    for ffile, ftype in cas.out_files.items():
+        if ftype != '':
+            files_name.append(ffile)
+            files_type.append(ftype)
+
+    return files_name, files_type
 
 
 class Mascaret():
@@ -40,7 +71,7 @@ class Mascaret():
         """
         if value != 0:
             self.logger.error("API error:\n{}".format(self.error_message()))
-            raise SystemExit
+            raise SystemExit(1)
         self._error = 0
 
     def error_message(self):
@@ -66,13 +97,15 @@ class Mascaret():
         self.logger.debug('LD_LIBRARY_PATH: {}'.format(ld_library))
         self.logger.info('Loading {}...'.format(libmascaret))
         if sys.platform.startswith('linux') \
-           or sys.platform.startswith('darwin'):
+           or sys.platform.startswith('darwin') \
+           or sys.platform.startswith('cygwin'):
             try:
                 self.libmascaret = ctypes.CDLL(libmascaret)
             except Exception as tbe:
-                self.logger.exception("Unable to load: mascaret.so. Check the "
+
+                self.logger.exception("Unable to load: {}. Check the "
                                       "environment variable LIBMASCARET: {}"
-                                      .format(tbe))
+                                      .format(libmascaret, tbe))
                 raise SystemExit
             else:
                 self.logger.info('Library loaded.')
@@ -94,9 +127,13 @@ class Mascaret():
             i_log = logging.CRITICAL
         logging.basicConfig(level=i_log)
         self.logger.info('Using MascaretApi')
-        # Load the library libmascaret.so
-        libmascaret = 'libmascaret.so'
-        self.load_mascaret(libmascaret)
+        # Load the library libmascaret.(so|dll)
+        try:
+            libmascaret = 'libmascaret.so'
+            self.load_mascaret(libmascaret)
+        except SystemExit:
+            libmascaret = 'libmascaret.dll'
+            self.load_mascaret(libmascaret)
         self.iprint = 0
         self.id_masc = None
 
@@ -388,7 +425,7 @@ class Mascaret():
             ctypes.byref(k_c), ctypes.byref(val_c))
         self.logger.debug('Value: val={}.'.format(val_c.value))
 
-        return val_c.value == true_c.value
+        return val_c.value == val_c.value
 
     def get_string(self, var_name, i=0, j=0, k=0):
         """Get the string value of a Mascaret variable

@@ -1,6 +1,6 @@
-!                    ***************************
-                     MODULE DECLARATIONS_TOMAWAC
-!                    ***************************
+!                   ***************************
+                    MODULE DECLARATIONS_TOMAWAC
+!                   ***************************
 !
 !***********************************************************************
 ! TOMAWAC   V7P0                                  25/06/2012
@@ -102,17 +102,17 @@
      & STRA32, STRA34, STRA35, STRA36, STRA37, STRA38, STRA39
 !
 !     Variance
-      TYPE(BIEF_OBJ), TARGET :: SVARIA      
+      TYPE(BIEF_OBJ), TARGET :: SVARIA
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: VARIAN
 !
 !     Mean Wave number
-      TYPE(BIEF_OBJ), TARGET :: SXKMOY     
+      TYPE(BIEF_OBJ), TARGET :: SXKMOY
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: XKMOY
 !
 !     Mean frequency
-      TYPE(BIEF_OBJ), TARGET :: SFMOY      
+      TYPE(BIEF_OBJ), TARGET :: SFMOY
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: FMOY
-!     
+!
 !     Wave stress
       TYPE(BIEF_OBJ), TARGET :: STAUWA
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: TAUWAV
@@ -121,11 +121,11 @@
       TYPE(BIEF_OBJ), TARGET :: SUSOLD, SUSNEW
       DOUBLE PRECISION, DIMENSION(:), POINTER ::  USOLD, USNEW
 !
-!     SURFACE ROUGHNESS      
+!     SURFACE ROUGHNESS
       TYPE(BIEF_OBJ), TARGET :: SZ0OLD
       DOUBLE PRECISION, DIMENSION(:), POINTER :: Z0OLD
 !
-!     WIND DIRECTION      
+!     WIND DIRECTION
       TYPE(BIEF_OBJ), TARGET :: STWOLD
       DOUBLE PRECISION, DIMENSION(:), POINTER :: TWOLD
 !
@@ -133,15 +133,15 @@
       TYPE(BIEF_OBJ), TARGET :: FORCEX, FORCEY
       DOUBLE PRECISION, DIMENSION(:), POINTER :: FX, FY
 !
-!     RADIATION STRESS 
+!     RADIATION STRESS
       TYPE(BIEF_OBJ), TARGET :: CONTXX, CONTXY, CONTYY
       DOUBLE PRECISION, DIMENSION(:), POINTER :: SXX, SXY, SYY
 !
-!     Peak Frequency by read method of order 5 
+!     Peak Frequency by read method of order 5
       TYPE(BIEF_OBJ), TARGET :: PFREA5
       DOUBLE PRECISION, DIMENSION(:), POINTER :: FREA5
 !
-!     Peak Frequency by read method of order 5 
+!     Peak Frequency by read method of order 8
       TYPE(BIEF_OBJ), TARGET :: PFREA8
       DOUBLE PRECISION, DIMENSION(:), POINTER :: FREA8
 !
@@ -181,13 +181,13 @@
       TYPE(BIEF_OBJ), TARGET :: PPREA8
       DOUBLE PRECISION, DIMENSION(:), POINTER :: PREA8
 
-      TYPE(BIEF_OBJ), TARGET :: SPRIVE, SIBOR , SLIFBR, 
-     & SLIQ,   SELT,   SETA,   SFRE,   SIAGNL, SITR11, SITR12, SITR13,  
+      TYPE(BIEF_OBJ), TARGET :: SPRIVE, SIBOR , SLIFBR,
+     & SLIQ,   SELT,   SETA,   SFRE,   SIAGNL, SITR11, SITR12, SITR13,
      & SITR01, SITR31, SITR32, SITR33, SBETBR, SISUB,
      & SAMORP
 
 !     DU vieux
-      TYPE (BIEF_OBJ), TARGET :: SXRELC, SYRELC, SXRELV, SYRELV 
+      TYPE (BIEF_OBJ), TARGET :: SXRELC, SYRELC, SXRELV, SYRELV
       DOUBLE PRECISION, DIMENSION(:) , POINTER :: XRELC, XRELV, YRELC,
      & YRELV
 !     FIN DU vieux
@@ -214,14 +214,14 @@
       TYPE(BIEF_OBJ), TARGET :: SA, SA_RMSE, SCCG, SDELTA, SDDX, SDDY
       TYPE(BIEF_OBJ), TARGET :: SDIV, SNB_CLOSE, SNEIGB
       TYPE(BIEF_OBJ), TARGET :: SRK, SRX, SRXX, SRY, SRYY, SXKONPT
-      
+
 !-----------------------------------------------------------------------
 !     KEYWORDS AND PARAMETERS
 !-----------------------------------------------------------------------
 !
 !     NUMBER OF DISCRETISED DIRECTIONS
 !
-      INTEGER NPLAN
+      INTEGER NDIRE
 !
 !     NUMBER OF DISCRETISED FREQUENCIES
 !
@@ -872,7 +872,7 @@
 !
       INTEGER IELM2,IELM3
 !
-!     NPOIN2*NPLAN
+!     NPOIN2*NDIRE
 !
       INTEGER NPOIN3
 !
@@ -1141,7 +1141,7 @@
 !> @brief
 !
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: TRA31, TRA32,
-     & TRA34, TRA35, TRA36 , TRA37 , TRA38 , TRA39 
+     & TRA34, TRA35, TRA36 , TRA37 , TRA38 , TRA39
 !> @brief
 ! tableau de travail
       DOUBLE PRECISION, DIMENSION(:) , POINTER :: TRA01
@@ -1187,7 +1187,7 @@
 !     Diffraction
 !
       INTEGER, DIMENSION(:), POINTER ::   NB_CLOSE, NEIGB
-      DOUBLE PRECISION, DIMENSION(:), POINTER :: AMPLI, A_RMSE, CCG, 
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: AMPLI, A_RMSE, CCG,
      &               DELTA, DIV, DDX, DDY, RK, RX, RXX, RY, RYY, XKONPT
 !
 !     GEOMETRY FILE
@@ -1281,15 +1281,15 @@
 !     BIEF_FILES STRUCTURES
 !
       TYPE(BIEF_FILE), TARGET :: WAC_FILES(MAXLU_WAC)
-!     THOSE POINTER WILL DIRECTLY ADDRESS LOGICAL UNIT, NAME, AND FORMAT 
+!     THOSE POINTER WILL DIRECTLY ADDRESS LOGICAL UNIT, NAME, AND FORMAT
       INTEGER, POINTER :: LUGEO, LURES, LUPRE, LUBI1, LUFO1,
      &    LUFON, LULEO, LUSPE, LUWXY, LUIXY, LUVEB, LUVEF, LUREF, LURBI,
-     &    LUCOB, LUCOF, LUMAB, LUMAF  
-      CHARACTER(LEN=PATH_LEN), POINTER :: NAMFON, NAMRES, NAMLEO, 
+     &    LUCOB, LUCOF, LUMAB, LUMAF
+      CHARACTER(LEN=PATH_LEN), POINTER :: NAMFON, NAMRES, NAMLEO,
      &NAMSPE, NAMWXY, NAMIXY, NAMVEB, NAMVEF, NAMCOB, NAMCOF, NAMMAF,
      &NAMMAB
       CHARACTER(LEN=8), POINTER :: FMTGEO, FMTRES, FMTPRE, FMTBI1,
-     & FMTLEO, FMTVEB, FMTVEF, FMTREF, FMTRBI, FMTCOB, FMTCOF, 
+     & FMTLEO, FMTVEB, FMTVEF, FMTREF, FMTRBI, FMTCOB, FMTCOF,
      & FMTMAF, FMTMAB
 !
 !     TOMAWAC CONSTANTS (INITIALISED INTO TOMAWAC_CONSTANTS)
@@ -1369,7 +1369,7 @@
       TYPE CPL_WAC_DATA_OBJ
         ! Number of telemac time steps
         INTEGER :: NIT_TEL
-        ! Variable currently not used
+        ! Coupling period with telemac
         INTEGER :: PERCOU_WAC
         ! Current velocity along x in telemac model
         TYPE(BIEF_OBJ), POINTER :: U_TEL
@@ -1378,9 +1378,11 @@
         ! Telemac model water depth
         TYPE(BIEF_OBJ), POINTER :: H_TEL
 
-        ! TODO: Get info
+        ! Mean direction of wave
         TYPE(BIEF_OBJ), POINTER :: DIRMOY_TEL
+        ! Significant wave height
         TYPE(BIEF_OBJ), POINTER :: HM0_TEL
+        ! Peak Period order 5th
         TYPE(BIEF_OBJ), POINTER :: TPR5_TEL
 
         ! Orbital velocity
@@ -1414,7 +1416,7 @@
 !       MODIFIED TURBULENT WAVES VISCOSITY DUE TO BREAKING
         TYPE(BIEF_OBJ),POINTER :: FDKW
 !       FORCES DUE TO WIND
-        TYPE(BIEF_OBJ),POINTER :: FWX, FWY     
+        TYPE(BIEF_OBJ),POINTER :: FWX, FWY
       END TYPE
 
       TYPE(CPL_WAC_DATA_OBJ) :: CPL_WAC_DATA
@@ -1429,6 +1431,7 @@
 !     COUPLING VARIABLES
       TYPE(BIEF_OBJ), TARGET :: U_TEL,V_TEL,H_TEL
       TYPE(BIEF_OBJ), TARGET :: DIRMOY_TEL,HM0_TEL,TPR5_TEL
+      TYPE(BIEF_OBJ), TARGET :: COSDIR_TEL,SINDIR_TEL
       TYPE(BIEF_OBJ), TARGET :: ORBVEL_TEL
       TYPE(BIEF_OBJ), TARGET :: FX_WAC,FY_WAC
       TYPE(BIEF_OBJ), TARGET :: UV_WAC,VV_WAC
@@ -1439,7 +1442,7 @@
 
       ! BLOCK FOR COMMUNICATION
       TYPE(BIEF_OBJ)   :: TEL2TOM, TOM2TEL
-      
+
       ! COPIES OF TELEMAC VARIABLES
       LOGICAL :: COUROU_TEL, VENT_TEL, COPSIS_TEL
 

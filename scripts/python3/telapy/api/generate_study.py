@@ -9,8 +9,7 @@
 """
 from os import linesep, path, getcwd, sep, remove, rename
 import glob
-import types
-from telapy.tools.polygon import import_poly_from_file
+from utils.polygon import import_poly_from_file
 from utils.exceptions import TelemacException
 
 # Template for the Python script of a study
@@ -155,10 +154,10 @@ def get_jdc_dict_var_as_tuple(jdc_dict, varname):
     """
     if varname not in jdc_dict:
         return tuple()
-    elif not isinstance(jdc_dict[varname], tuple):
+    if not isinstance(jdc_dict[varname], tuple):
         return (jdc_dict[varname],)
-    else:
-        return jdc_dict[varname]
+
+    return jdc_dict[varname]
 
 
 def generate_set(input_variable):
@@ -306,8 +305,8 @@ def get_result_keyword(module):
         key_name = 'MODEL.RESULTFILE'
     else:
         raise TelemacException(
-                "module "+module+" is not handled "
-                "by generate_study yet!")
+            "module "+module+" is not handled "
+            "by generate_study yet!")
 
     return key_name
 
@@ -373,25 +372,25 @@ def generate_study_script(jdc):
 
     if 'RESULTS_FILE_NAME' in jdc:
         getset[RUN_READ_CASE_POS] += set_result_file(
-                                       module,
-                                       jdc['RESULTS_FILE_NAME'])\
+            module,
+            jdc['RESULTS_FILE_NAME'])\
                                      + linesep + ' '*4
     getset[RUN_READ_CASE_POS] += get_result_file(module) + linesep + ' '*4
 
     my_study = STUDY_TEMPLATE.format(
-            inputs=", ".join(inputs),
-            input_names=", ".join(input_names),
-            outputs=", ".join(output_names),
-            module=module,
-            steering_file=steering_file,
-            user_fortran=user_fortran,
-            run_config_getset=getset[RUN_SET_CONFIG_POS],
-            run_read_case_getset=getset[RUN_READ_CASE_POS],
-            run_init_getset=getset[RUN_INIT_POS] + getset[RUN_ALLOCATION_POS],
-            run_timestep_getset=getset[RUN_TIMESTEP_POS],
-            run_finalize_getset=getset[RUN_FINALIZE_POS],
-            working_dir=jdc['WORKING_DIRECTORY'],
-            res_path=res_folder)
+        inputs=", ".join(inputs),
+        input_names=", ".join(input_names),
+        outputs=", ".join(output_names),
+        module=module,
+        steering_file=steering_file,
+        user_fortran=user_fortran,
+        run_config_getset=getset[RUN_SET_CONFIG_POS],
+        run_read_case_getset=getset[RUN_READ_CASE_POS],
+        run_init_getset=getset[RUN_INIT_POS] + getset[RUN_ALLOCATION_POS],
+        run_timestep_getset=getset[RUN_TIMESTEP_POS],
+        run_finalize_getset=getset[RUN_FINALIZE_POS],
+        working_dir=jdc['WORKING_DIRECTORY'],
+        res_path=res_folder)
 
     return my_study
 
@@ -408,8 +407,8 @@ def generate_study_yacs(jdc):
         import SALOMERuntime
     except BaseException:
         raise TelemacException(
-                "Missing Salome this function "
-                "is only available within Salome")
+            "Missing Salome this function "
+            "is only available within Salome")
 
     # Generating python script for the study
     python_script = generate_study_script(jdc)
@@ -503,7 +502,7 @@ def parametric_study_post(file_to_consider):
 
     @param file_to_consider (list) List of type of files to handle
     """
-    for indice, filetype in enumerate(file_to_consider):
+    for _, filetype in enumerate(file_to_consider):
         # Treatment for data files (ascii file containing parameters value)
         if filetype in ['input', 'output']:
             if path.exists(getcwd()+sep+filetype+'.txt'):
@@ -518,8 +517,8 @@ def parametric_study_post(file_to_consider):
             root, ext = path.splitext(filetype)
             files = glob.glob(root+'_*'+ext)
             files.sort()
-            for indice, filename in enumerate(files):
-                rename(filename, root+'_'+str(indice)+ext)
+            for iindice, filename in enumerate(files):
+                rename(filename, root+'_'+str(iindice)+ext)
 
 
 if __name__ == "__main__":

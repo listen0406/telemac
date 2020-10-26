@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE USER_FLOT3D
-!                    **********************
+!                   **********************
+                    SUBROUTINE USER_FLOT3D
+!                   **********************
 !
      &(XFLOT,YFLOT,ZFLOT,NFLOT,NFLOT_MAX,X,Y,Z,IKLE,NELEM,NELMAX,NPOIN,
      & NPLAN,TAGFLO,CLSFLO,SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH3D,LT,NIT,AT)
@@ -24,10 +24,14 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
+!| CLSFLO         |<->| CLASS FOR EACH FLOAT
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
 !| ETAFLO         |<->| LEVELS WHERE ARE THE FLOATS
+!| IKLE           |-->| CONNECTIVITY TABLE
 !| LT             |-->| CURRENT TIME STEP
 !| MESH3D         |<->| 3D MESH STRUCTURE
+!| NELEM          |-->| NUMBER OF ELEMENT
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NFLOT          |-->| NUMBER OF FLOATS
 !| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
 !| NIT            |-->| NUMBER OF TIME STEPS
@@ -36,11 +40,12 @@
 !| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
 !|                |   | ELEMENTS.
 !| SHZFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR LEVEL
+!| TAGFLO         |<->| TAG FOR EACH FLOAT
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
 !| XFLOT          |<->| ABSCISSAE OF FLOATING BODIES
+!| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !| YFLOT          |<->| ORDINATES OF FLOATING BODIES
+!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
 !| ZFLOT          |<->| ELEVATIONS OF FLOATING BODIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

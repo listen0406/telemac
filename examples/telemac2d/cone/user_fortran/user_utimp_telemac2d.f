@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE USER_UTIMP_TELEMAC2D
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE USER_UTIMP_TELEMAC2D
+!                   *******************************
 !
      &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
@@ -47,12 +47,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER K,ITRAC,I1(20),I2(20),IPOIN,I
-      LOGICAL DEJAUTIMP
-      DOUBLE PRECISION MINIMORUM(20),MAXIMORUM(20),MAXIM(20),MINIM(20)
-      DOUBLE PRECISION EIKON,C,AREA
-      DATA DEJAUTIMP/.FALSE./
-      SAVE MINIMORUM,MAXIMORUM,I1,I2
+      INTEGER I
 !
 !     CUSTOM PRINTOUT PERIOD
       LOGICAL USE_CUSTOM_LEOPRD
@@ -88,80 +83,6 @@
       ELSE
         CUSTOM_LEOPRD=LEOPRD
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!     OBSOLETE:
-!      CALL CPSTVC(T%ADR(1)%P,T1)
-!      IF(.NOT.DEJAUTIMP) THEN
-!        DO K=1,20
-!          MINIMORUM(K)=1.D99
-!          MAXIMORUM(K)=-MINIMORUM(K)
-!          I1(K)=0
-!          I2(K)=0
-!        ENDDO
-!        DEJAUTIMP=.TRUE.
-!      ENDIF
-!      DO K=1,20
-!        MINIM(K)=1.D99
-!        MAXIM(K)=-MINIM(K)
-!      ENDDO
-!      DO ITRAC=1,T%N
-!        DO K=1,T%ADR(ITRAC)%P%DIM1
-!          IF(T%ADR(ITRAC)%P%R(K).LT.MINIMORUM(ITRAC)) THEN
-!            I1(ITRAC)=K
-!            MINIMORUM(ITRAC)=T%ADR(ITRAC)%P%R(K)
-!          ENDIF
-!          MINIM(ITRAC)=MIN(MINIM(ITRAC),T%ADR(ITRAC)%P%R(K))
-!        ENDDO
-!        DO K=1,T%ADR(ITRAC)%P%DIM1
-!          IF(T%ADR(ITRAC)%P%R(K).GT.MAXIMORUM(ITRAC)) THEN
-!            I2(ITRAC)=K
-!            MAXIMORUM(ITRAC)=T%ADR(ITRAC)%P%R(K)
-!          ENDIF
-!          MAXIM(ITRAC)=MAX(MAXIM(ITRAC),T%ADR(ITRAC)%P%R(K))
-!        ENDDO
-!        DO IPOIN=1,T%ADR(ITRAC)%P%DIM1
-!          EIKON=( (X(IPOIN)-15.D0)**2 + (Y(IPOIN)-10.D0)**2 ) / 5.D0
-!          T1%R(IPOIN)=T%ADR(ITRAC)%P%R(IPOIN)-EXP(-EIKON)
-!        ENDDO
-!      ENDDO
-!      DO ITRAC=1,NTRAC
-!        MINIMORUM(ITRAC)=P_DMIN(MINIMORUM(ITRAC))
-!        MINIM(ITRAC)=P_DMIN(MINIM(ITRAC))
-!        WRITE(LU,*)
-!     &  NAMETRAC(ITRAC),' MINIMORUM=',MINIMORUM(ITRAC),' EN ',I1(ITRAC)
-!        WRITE(LU,*)
-!     &  NAMETRAC(ITRAC),' MINIM=',MINIM(ITRAC),' EN ',I1(ITRAC)
-!      ENDDO
-!      DO ITRAC=1,NTRAC
-!        MAXIMORUM(ITRAC)=P_DMAX(MAXIMORUM(ITRAC))
-!        MAXIM(ITRAC)=P_DMAX(MAXIM(ITRAC))
-!        WRITE(LU,*)
-!     &  NAMETRAC(ITRAC),' MAXIMORUM=',MAXIMORUM(ITRAC),' EN ',I2(ITRAC)
-!        WRITE(LU,*)
-!     &  NAMETRAC(ITRAC),' MAXIM=',MAXIM(ITRAC),' EN ',I2(ITRAC)
-!      ENDDO
-!!     COMPUTING THE MEAN DEVIATION
-!      AREA=0.D0
-!      DO IPOIN=1,T%ADR(1)%P%DIM1
-!        AREA=AREA+VOLU2D%R(IPOIN)
-!      ENDDO
-!      IF(NCSIZE.GT.1) AREA=P_DSUM(AREA)
-!      DO ITRAC=1,T%N
-!        C=0.D0
-!        DO IPOIN=1,T%ADR(ITRAC)%P%DIM1
-!          EIKON=( (X(IPOIN)-15.D0)**2 + (Y(IPOIN)-10.D0)**2 ) / 5.D0
-!          C=C+VOLU2D%R(IPOIN)*(T%ADR(ITRAC)%P%R(IPOIN)-EXP(-EIKON))**2
-!        ENDDO
-!        IF(NCSIZE.GT.1) THEN
-!          C=P_DSUM(C)
-!        ENDIF
-!        C=C/AREA
-!        WRITE(LU,*)
-!     &  NAMETRAC(ITRAC),' 10**3 STANDARD DEVIATION=',1.D3*SQRT(C)
-!      ENDDO
-!
 !
 !-----------------------------------------------------------------------
 ! MASS MATRIX AT FINAL TIME

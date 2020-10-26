@@ -40,6 +40,8 @@ class ScanSelafin(ChopSelafin):
                         self.slf.datetime[3],
                         self.slf.datetime[4],
                         self.slf.datetime[5]))
+        else:
+            print("No date in file")
         if len(self.slf.varnames) > 0:
             print("Variables    :\n   - " + \
                     "\n   - ".join(v+u for v, u in zip(self.slf.varnames,
@@ -56,6 +58,8 @@ class ScanSelafin(ChopSelafin):
         print("   - npoin3 = {}".format(self.slf.npoin3))
         print("   - ndp3   = {}".format(self.slf.ndp3))
         print("   - nplan  = {}".format(self.slf.nplan))
+        print("   - x_orig/y_orig = {}, {}".format(self.slf.iparam[2],
+                                              self.slf.iparam[3]))
         if self.slf.nplan > 1:
             print("   - nelem2 = {}".format(self.slf.nelem2))
             print("   - npoin2 = {}".format(self.slf.npoin2))

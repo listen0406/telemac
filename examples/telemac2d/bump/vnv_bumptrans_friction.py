@@ -89,6 +89,8 @@ class VnvStudy(AbstractVnvStudy):
         # ERIA run
         cas = TelemacCas('t2d_bumptrans_friction_FE.cas', get_dico('telemac2d'))
         cas.set('TYPE OF ADVECTION', [15, 5])
+        # default value until V8P1 kept for non regression 
+        cas.set('MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES', 10)
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
         cas.set('TREATMENT OF NEGATIVE DEPTHS', 3)
         cas.set('TIDAL FLATS', True)

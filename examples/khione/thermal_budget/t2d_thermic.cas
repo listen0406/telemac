@@ -1,15 +1,12 @@
 /----------------------------------------------------------------------
 /
-/ This case validates the thermal budget processes
-/   of the KHIONE module
-/
 / Steering file for the hydrodynamics: TELEMAC-2D
 /
  TITLE = 'THERMAL BUDGET PROCESSES IN A BOX'
 /
 /----------------------------------------------------------------------
 /  FILES
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  GEOMETRY FILE                = 'geo_thermic.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_thermic.cli'
@@ -17,7 +14,7 @@
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,Q,T1'
 /
@@ -30,16 +27,15 @@
 /
 /----------------------------------------------------------------------
 /  TRACER(S)
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
- NUMBER OF TRACERS = 1
- NAMES OF TRACERS = 'TEMPERATURE      oC             '
+/
  DIFFUSION OF TRACERS                 = NO
  COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
 /
 /----------------------------------------------------------------------
 /  INITIAL CONDITIONS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  ORIGINAL DATE OF TIME      = 2016;12;2
  ORIGINAL HOUR OF TIME      = 0;0;0
@@ -52,16 +48,14 @@
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
-/----------------------------------------------------
-/
- ASCII ATMOSPHERIC DATA FILE  = 't2d_meteo_stlaurent.lqd'
+/----------------------------------------------------------------------
 /
  LAW OF BOTTOM FRICTION           = 0
  LATITUDE OF ORIGIN POINT         = 44.73
 /
 /----------------------------------------------------------------------
 /  NUMERICAL PARAMETERS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
 / SOLVER FOR DIFFUSION OF TRACERS    =  1
 / MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS = 1200
@@ -76,19 +70,11 @@
 /
 /----------------------------------------------------------------------
 /  THERMIC PROCESS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
-/ NOTE:
-/   YOU NEED WAQTEL TO INITIATE SOME OF THE WATER PROPERTIES
-/   BUT YOU DO NOT NEED ANY OF ITS WAQTEL PROCESSES
-/
- COUPLING WITH          = 'WAQTEL;KHIONE'
-/
- WAQTEL STEERING FILE   = 'waq_thermic.cas'
- WATER QUALITY PROCESS  = 1
-/
- KHIONE STEERING FILE   = 'ice_thermic.cas'
- ICE PROCESSES  = 2
+ COUPLING WITH                = 'KHIONE'
+ KHIONE STEERING FILE         = 'ice_thermic.cas'
+ ASCII ATMOSPHERIC DATA FILE  = 't2d_meteo_stlaurent.lqd'
 /
 /----------------------------------------------------------------------
 /

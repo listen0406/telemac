@@ -23,7 +23,7 @@
                         SUBROUTINE ENR_FLU
 !                       *************************
 !
-     *(IKLE,N_NODE)
+     &(IKLE,N_NODE)
 !
 !***********************************************************************
 !  ANTOINE JOLY
@@ -51,7 +51,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D,ONLY:X,Y,LT,NELEM,MESH,UCONV,VCONV,AK,
-     *                                EP,H
+     &                                EP,H
       USE PNTS_MESURE
 !
       IMPLICIT NONE
@@ -89,20 +89,20 @@
       IF(LT.EQ.0)THEN
         DO IX=1,NX_PR
           DO IY=1,NY_PR
-           IF(IX.EQ.1)X_PROF(IX,IY)=-2.D0
-           IF(IX.EQ.2)X_PROF(IX,IY)=0.D0
-           IF(IX.EQ.3)X_PROF(IX,IY)=1.D0
-           IF(IX.EQ.4)X_PROF(IX,IY)=2.D0
-           IF(IX.EQ.5)X_PROF(IX,IY)=3.D0
-           IF(IX.EQ.6)X_PROF(IX,IY)=4.D0
-           IF(IX.EQ.7)X_PROF(IX,IY)=5.D0
+            IF(IX.EQ.1)X_PROF(IX,IY)=-2.D0
+            IF(IX.EQ.2)X_PROF(IX,IY)=0.D0
+            IF(IX.EQ.3)X_PROF(IX,IY)=1.D0
+            IF(IX.EQ.4)X_PROF(IX,IY)=2.D0
+            IF(IX.EQ.5)X_PROF(IX,IY)=3.D0
+            IF(IX.EQ.6)X_PROF(IX,IY)=4.D0
+            IF(IX.EQ.7)X_PROF(IX,IY)=5.D0
 !
-           Y_PROF(IX,IY)=REAL(IY-1)*2.D0/REAL(NY_PR-1)
-           IF(IY.EQ.1)Y_PROF(IX,IY)=0.01D0
-           IF(IY.EQ.NY_PR)Y_PROF(IX,IY)=1.99D0
+            Y_PROF(IX,IY)=REAL(IY-1)*2.D0/REAL(NY_PR-1)
+            IF(IY.EQ.1)Y_PROF(IX,IY)=0.01D0
+            IF(IY.EQ.NY_PR)Y_PROF(IX,IY)=1.99D0
 
-           PROC_PROF(IX,IY)=-1
-           ELEM_PROF(IX,IY)=-1
+            PROC_PROF(IX,IY)=-1
+            ELEM_PROF(IX,IY)=-1
 !
             DO IELEM=1,NELEM
               N1=IKLE(IELEM,1)
@@ -152,7 +152,7 @@
               V_MES(IX,IY)=V(N1)*LAMBDA1+V(N2)*LAMBDA2+V(N3)*LAMBDA3
               K_MES(IX,IY)=K(N1)*LAMBDA1+K(N2)*LAMBDA2+K(N3)*LAMBDA3
               EPS_MES(IX,IY)=EPS(N1)*LAMBDA1+EPS(N2)*LAMBDA2
-     *                    +EPS(N3)*LAMBDA3
+     &                    +EPS(N3)*LAMBDA3
               H_MES(IX,IY)=H2(N1)*LAMBDA1+H2(N2)*LAMBDA2+H2(N3)*LAMBDA3
             END IF
           END DO

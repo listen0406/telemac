@@ -1,29 +1,31 @@
 """
 File containing the VnvStudy class that is used to run validation
 """
-from config import CFGS
 from os import path, chdir, makedirs, remove, environ
 from collections import OrderedDict
+from abc import ABC, abstractmethod
+import subprocess
+import time
+from config import CFGS
 from execution.run_cas import run_local_cas, run_hpc_cas
 from execution.study import Study
+from execution.get import get_hpc_cmd
 from utils.exceptions import TelemacException
-from utils.files import is_newer
+from utils.files import is_newer, put_file_content
 from vvytel.vnv_tools import compute_norm, compute_diff, check_compatibility
 from data_manip.extraction.telemac_file import TelemacFile
 from data_manip.formats.mascaret_file import MascaretFile
-from abc import ABC, abstractmethod
-import time
 
 class AbstractVnvStudy(ABC):
     """
     Defines all the actions for validation
     """
-    def __init__(self, name, case_dir, options):
+    def __init__(self, name, file_name, options):
         """
         Init function
 
         @param name (str) Name of the study
-        @param case_dir (str) Path to the validation folder
+        @param file_name (str) Path to the validation file
         @param options (ArgumentParser) script options (from
         validate_telemac.py)
         """
@@ -37,13 +39,15 @@ class AbstractVnvStudy(ABC):
         # Name of the vnvStudy object
         self.name = name
 
-        self.case_dir = case_dir
+        self.case_dir = path.dirname(file_name)
+        self.file_name = file_name
 
         self.studies = OrderedDict()
         self.commands = OrderedDict()
         self.options = options
         self.action_time = OrderedDict()
         # Walltime for cluster run (default the one from options)
+        self._default_walltime = options.walltime
         self.walltime = options.walltime
         self.listing = False
 
@@ -130,11 +134,14 @@ class AbstractVnvStudy(ABC):
 
         del local_study
 
-        self.studies[name] = Study(vnv_steering_file, module, '')
+        working_dir = ''
+        if module != 'mascaret':
+            working_dir = path.join(vnv_working_dir, 'tmp_'+name)
+        self.studies[name] = Study(vnv_steering_file, module, working_dir)
         if cas is not None:
             remove(tmp_steering_file)
 
-    def add_command(self, name, command):
+    def add_command(self, name, command, hpc=False):
         """
         Adding a bash command to run
         """
@@ -143,7 +150,7 @@ class AbstractVnvStudy(ABC):
                     "Command name ({}) already used pick another one\n"
                     "Names used: {}".format(name, self.commands.keys()))
 
-        self.commands[name] = command
+        self.commands[name] = {'cmd':command, 'hpc':hpc}
 
     def _run_case(self, name, study):
         """
@@ -155,9 +162,6 @@ class AbstractVnvStudy(ABC):
         #TODO: Add a silent option to the run of a case (at least for the
         # listing of telemac)
         vnv_working_dir = self.build_vnv_working_dir(name)
-
-        if study.code_name != 'mascaret':
-            study.working_dir = path.join(vnv_working_dir, 'tmp_'+name)
 
         chdir(vnv_working_dir)
         # Checking if the case is up to date then doing nothing
@@ -210,7 +214,14 @@ class AbstractVnvStudy(ABC):
                 self.options.sortie_file = True
             # Forcing ncsize
             self.options.ncsize = study.ncsize
-            self.options.walltime = self.walltime
+            # study specifiv walltime
+            if isinstance(self.walltime, dict):
+                if name in self.walltime:
+                    self.options.walltime = self.walltime[name]
+                else:
+                    self.options.walltime = self._default_walltime
+            else:
+                self.options.walltime = self.walltime
             self.options.jobname = "{}__{}".format(path.basename(self.name), name)
             if study.cfg['HPC'] == {} or self.options.mpi:
                 run_local_cas(study, self.options)
@@ -259,8 +270,7 @@ class AbstractVnvStudy(ABC):
             vnv_wkg_dir = self.get_vnv_working_dir(name)
             return [path.join(vnv_wkg_dir, ffile) for ffile in file_name]
 
-        else:
-            return path.join(self.get_vnv_working_dir(name), file_name)
+        return path.join(self.get_vnv_working_dir(name), file_name)
 
     def get_study_res(self, name=None, module="T2D",
                       whitelist=None, load_bnd=False):
@@ -281,7 +291,7 @@ class AbstractVnvStudy(ABC):
         @returns (str) Path to the file
         """
         # Specific treatment of Mascaret file
-        if module=='mascaret':
+        if module == 'mascaret':
             name1, submit = name.split(':')
             masc_file = path.join(self.get_vnv_working_dir(name1), submit)
             res = MascaretFile(masc_file)
@@ -311,39 +321,38 @@ class AbstractVnvStudy(ABC):
             return res, name.upper()
 
         # Extract multiple result files and return a list
-        else:
-            res_list = []
-            res_labels = []
-            for name in self.studies:
-                # Apply white list
-                if whitelist is not None:
-                    for white_str in whitelist:
-                        if white_str in name:
-                            tel_file = self.get_study_file(name + ':' + \
-                                                           module + 'RES')
-                            if load_bnd:
-                                bnd_file = self.get_study_file(name + ':' + \
-                                                               module + 'CLI')
-                                res_list.append(TelemacFile(tel_file,
-                                                            bnd_file=bnd_file))
-                            else:
-                                res_list.append(TelemacFile(tel_file))
+        res_list = []
+        res_labels = []
+        for nname in self.studies:
+            # Apply white list
+            if whitelist is not None:
+                for white_str in whitelist:
+                    if white_str in nname:
+                        tel_file = self.get_study_file(nname + ':' + \
+                                                       module + 'RES')
+                        if load_bnd:
+                            bnd_file = self.get_study_file(nname + ':' + \
+                                                           module + 'CLI')
+                            res_list.append(TelemacFile(tel_file,
+                                                        bnd_file=bnd_file))
+                        else:
+                            res_list.append(TelemacFile(tel_file))
 
-                            res_labels.append(name.split('_')[0].upper())
+                        res_labels.append(nname.split('_')[0].upper())
+            else:
+                tel_file = self.get_study_file(nname + ':' + \
+                                               module + 'RES')
+                if load_bnd:
+                    bnd_file = self.get_study_file(nname + ':' + \
+                                                   module + 'CLI')
+                    res_list.append(TelemacFile(tel_file,
+                                                bnd_file=bnd_file))
                 else:
-                    tel_file = self.get_study_file(name + ':' + \
-                                                   module + 'RES')
-                    if load_bnd:
-                        bnd_file = self.get_study_file(name + ':' + \
-                                                       module + 'CLI')
-                        res_list.append(TelemacFile(tel_file,
-                                                    bnd_file=bnd_file))
-                    else:
-                        res_list.append(TelemacFile(tel_file))
+                    res_list.append(TelemacFile(tel_file))
 
-                    res_labels.append(name.upper())
+                res_labels.append(nname.upper())
 
-            return res_list, res_labels
+        return res_list, res_labels
 
     def compute_errors(self,
                        res1=None, res2=None,
@@ -413,16 +422,14 @@ class AbstractVnvStudy(ABC):
             if var3 is not None:
                 if var3 not in res1.varnames:
                     raise TelemacException("Variable 1 is not in result file")
-                else:
-                    data3 = res1.get_data_value(var3, record)
-                    data1 *= data3
+                data3 = res1.get_data_value(var3, record)
+                data1 *= data3
 
             if var4 is not None:
                 if var4 not in res1.varnames:
                     raise TelemacException("Variable 1 is not in result file")
-                else:
-                    data4 = res2.get_data_value(var4, record)
-                    data2 *= data4
+                data4 = res2.get_data_value(var4, record)
+                data2 *= data4
 
             diff = compute_diff(data1, data2, relative=relative)
             err = compute_norm(diff, norm=norm, mass=mass)
@@ -570,7 +577,6 @@ class AbstractVnvStudy(ABC):
         """
         Run all the studies in the class
         """
-        import subprocess
         for name, study in self.studies.items():
             # Setting default values for action
             self.action_time[name] = [False, 0.0]
@@ -583,15 +589,56 @@ class AbstractVnvStudy(ABC):
         for name, command in self.commands.items():
             # Running bash command
             self.action_time[name] = [False, 0.0]
+            cfg = CFGS.configs[CFGS.cfgname]
+            # If HPC config and not forced loca and command is hpc
+            # Running command through slurm
             start_time = time.time()
-            print("\n   ~> Running {}: \n{}\n".format(name, command))
+            if cfg['HPC'] != {} and not self.options.mpi and command['hpc']:
+                print("\n   ~> Submitting {}: \n{}\n".format(name, command['cmd']))
+                hpc_cmd = get_hpc_cmd(cfg['HPC']).replace('<root>', cfg['root'])
+                custom_path = 'cmd:{}:{}'.format(self.file_name, name)
 
-            ret = subprocess.check_call(command, shell=True,
-                                        executable=environ.get('SHELL', None))
+                if 'id_log' in self.options:
+                    hpc_cmd = hpc_cmd.replace('<id_log>', self.options.id_log
+                                                          + ' ' + custom_path)
+                else:
+                    hpc_cmd = hpc_cmd.replace('<id_log>', 'id.log '+custom_path)
+                stdin_file = cfg['HPC']['STDIN'][0]    # only one key for now
+                stdin = cfg['HPC']['STDIN'][1]
+                stdin = stdin.replace('<root>', cfg['root'])
+                stdin = stdin.replace('<configName>', CFGS.cfgname)
+                stdin = stdin.replace('<ncsize>', "1")
+                stdin = stdin.replace('<nctile>', str(self.options.nctile))
+                stdin = stdin.replace('<ncnode>', "1")
+                stdin = stdin.replace('<email>', self.options.email)
+                stdin = stdin.replace('<jobname>', name)
+                ttime = time.strftime("%Y-%m-%d-%Hh%Mmin%Ss", time.localtime())
+                stdin = stdin.replace('<time>', ttime)
+                stdin = stdin.replace('<queue>', self.options.hpc_queue)
+                stdin = stdin.replace('<walltime>', self.options.walltime)
+                stdin = stdin.replace('\n ', '\n')
+                # Setting command
+                stdin = stdin.replace('<mpi_cmdexec>', command['cmd'])
+                stdin = stdin.replace('<py_runcode>', command['cmd'])
 
-            if ret != 0:
-                raise TelemacException(\
-                    "The command below crashed: \n{}".format(command))
+                # ~~> Write to HPC_STDIN
+                put_file_content(stdin_file, stdin.split('\n'))
+
+
+                ret = subprocess.check_call(hpc_cmd, shell=True,
+                                            executable=environ.get('SHELL', None))
+                if ret != 0:
+                    raise TelemacException(\
+                        "The command below crashed: \n{}".format(hpc_cmd))
+            else:
+                print("\n   ~> Running {}: \n{}\n".format(name, command['cmd']))
+
+                ret = subprocess.check_call(command['cmd'], shell=True,
+                                            executable=environ.get('SHELL', None))
+
+                if ret != 0:
+                    raise TelemacException(\
+                        "The command below crashed: \n{}".format(command['cmd']))
             end_time = time.time()
             # Updating action_time information
             self.action_time[name] = [True, end_time - start_time]

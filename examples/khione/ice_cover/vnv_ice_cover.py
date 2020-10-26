@@ -20,8 +20,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 1
-        self.tags = ['telemac2d', 'waqtel', 'khione']
+        self.rank = 2
+        self.tags = ['telemac2d', 'khione']
 
     def _pre(self):
         """
@@ -41,61 +41,60 @@ class VnvStudy(AbstractVnvStudy):
         #self.add_study('vnv1_par', 'telemac2d', 't2d_cover.cas', cas=cas)
         del cas
 
-#        #----------------------------------------------------------------------
-#        # cas 2: partially covered channel (downstream)
-#        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
-#        cas.set('RESULTS FILE', 'r2d_hydro_v02.slf')
-#        cas.set('KHIONE STEERING FILE', 'ice_cover_v02.cas')
-#        self.add_study('vnv2_seq', 'telemac2d', 't2d_cover.cas', cas)
-#        # cas 1 parallel
-#        #cas.set('PARALLEL PROCESSORS', 4)
-#        #self.add_study('vnv_2_par', 'telemac2d', 't2d_cover.cas', cas=cas)
-#        del cas
+        #----------------------------------------------------------------------
+        # cas 2: partially covered channel (downstream)
+        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
+        cas.set('RESULTS FILE', 'r2d_hydro_v02.slf')
+        cas.set('KHIONE STEERING FILE', 'ice_cover_v02.cas')
+        self.add_study('vnv2_seq', 'telemac2d', 't2d_cover.cas', cas)
+        # cas 1 parallel
+        #cas.set('PARALLEL PROCESSORS', 4)
+        #self.add_study('vnv_2_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        del cas
 
-#        #----------------------------------------------------------------------
-#        # cas 3: partially covered channel (upstream)
-#        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
-#        cas.set('RESULTS FILE', 'r2d_hydro_v03.slf')
-#        cas.set('KHIONE STEERING FILE', 'ice_cover_v03.cas')
-#        cas.set('PRESCRIBED ELEVATIONS', [6.6265, 0.0])
-#        self.add_study('vnv3_seq', 'telemac2d', 't2d_cover.cas', cas)
-#        # cas 1 parallel
-#        #cas.set('PARALLEL PROCESSORS', 4)
-#        #self.add_study('vnv_3_par', 'telemac2d', 't2d_cover.cas', cas=cas)
-#        del cas
+        #----------------------------------------------------------------------
+        # cas 3: partially covered channel (upstream)
+        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
+        cas.set('RESULTS FILE', 'r2d_hydro_v03.slf')
+        cas.set('KHIONE STEERING FILE', 'ice_cover_v03.cas')
+        cas.set('PRESCRIBED ELEVATIONS', [6.6265, 0.0])
+        self.add_study('vnv3_seq', 'telemac2d', 't2d_cover.cas', cas)
+        # cas 1 parallel
+        #cas.set('PARALLEL PROCESSORS', 4)
+        #self.add_study('vnv_3_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        del cas
 
-#        #----------------------------------------------------------------------
-#        # cas 4: partially covered channel with icejam (upstream)
-#        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
-#        cas.set('RESULTS FILE', 'r2d_hydro_v04.slf')
-#        cas.set('KHIONE STEERING FILE', 'ice_cover_v04.cas')
-#        cas.set('INITIAL DEPTH', 2.6265)
-#        cas.set('PRESCRIBED ELEVATIONS', [6.6265, 0.0])
-#        self.add_study('vnv4_seq', 'telemac2d', 't2d_cover.cas', cas)
-#        # cas 1 parallel
-#        #cas.set('PARALLEL PROCESSORS', 4)
-#        #self.add_study('vnv_4_par', 'telemac2d', 't2d_cover.cas', cas=cas)
-#        del cas
+        #----------------------------------------------------------------------
+        # cas 4: partially covered channel with icejam (upstream)
+        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
+        cas.set('RESULTS FILE', 'r2d_hydro_v04.slf')
+        cas.set('KHIONE STEERING FILE', 'ice_cover_v04.cas')
+        cas.set('INITIAL DEPTH', 2.6265)
+        cas.set('PRESCRIBED ELEVATIONS', [6.6265, 0.0])
+        self.add_study('vnv4_seq', 'telemac2d', 't2d_cover.cas', cas)
+        # cas 1 parallel
+        #cas.set('PARALLEL PROCESSORS', 4)
+        #self.add_study('vnv_4_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        del cas
 
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv1_seq:T2DRES',
-#                            'f2d_hydro_v01.slf',
-#                            eps=[1.E-3])
-#        self.check_epsilons('vnv1_seq:ICERES',
-#                            'fce_cover_v01.slf',
-#                            eps=[1.E-3])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv1_seq:T2DRES',
+                            'f2d_hydro_v01.slf',
+                            eps=[1.E-3])
+        self.check_epsilons('vnv1_seq:ICERES',
+                            'fce_cover_v01.slf',
+                            eps=[1.E-3])
 
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot1d, plot2d_scalar_filled_contour
         from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
             vnv_plot1d_history, vnv_plot1d_polylines
 

@@ -8,6 +8,8 @@
 #
 # ~~> dependencies towards standard python
 import sys
+from argparse import ArgumentParser
+import numpy as np
 from postel.plot_actions import \
         add_options_var, plot_var,\
         add_options_mesh2d, plot_mesh2d,\
@@ -18,11 +20,12 @@ from postel.plot_actions import \
         add_options_history, plot_history, \
         add_options_spe_ang, plot_spe_ang, \
         add_options_spe_freq, plot_spe_freq, \
-        add_options_spe, plot_spe
+        add_options_spe, plot_spe, \
+        add_options_poly, plot_poly
 from postel.plot_vnv import vnv_plot3d
+from data_manip.extraction.shapefile_reader import read_shape_data
 from data_manip.extraction.telemac_file import TelemacFile
 from vvytel.report_class import Report
-from argparse import ArgumentParser
 
 
 def add_options_report(subparser):
@@ -63,6 +66,7 @@ def main():
     subparser = add_options_spe_freq(subparser)
     subparser = add_options_spe_ang(subparser)
     subparser = add_options_report(subparser)
+    subparser = add_options_poly(subparser)
 
 
     options = parser.parse_args()
@@ -117,6 +121,7 @@ def main():
         plot_spe(res, options.point, options.record, options.time,
                  options.fig_name)
         res.close()
+
     elif command == 'spec-freq':
         res = TelemacFile(options.input_file)
         plot_spe_freq(res, options.points, options.record, options.time,
@@ -137,6 +142,10 @@ def main():
 
         del rep
 
+    elif command == 'poly':
+        # TODO: Handle names ?
+        polys = read_shape_data(options.shp_file)
+        plot_poly(polys[0])
     else:
         parser.print_help()
 

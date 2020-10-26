@@ -15,7 +15,7 @@ from execution.telemac_cas import TelemacCas
 from mpi4py import MPI
 import numpy as np
 
-def vnv_copy_files(module, cas_file, cpl_mod=None, cpl_cas=None):
+def vnv_copy_files(module, cas_file, par, cpl_mod=None, cpl_cas=None):
     """
     Copying input files into validation folder if HOMETEL and USETEL other wise
     running in cas folder
@@ -28,7 +28,7 @@ def vnv_copy_files(module, cas_file, cpl_mod=None, cpl_cas=None):
     if 'USETELCFG' in environ and 'HOMETEL' in environ:
         vnv_working_dir = path.join(getcwd(),
                                     'vnv_api',
-                                    path.basename(__file__[:-3]),
+                                    path.basename(__file__[:-3])+par,
                                     environ['USETELCFG'])
 
         # Creating folders if they do not exists
@@ -61,7 +61,6 @@ def vnv_copy_files(module, cas_file, cpl_mod=None, cpl_cas=None):
     return vnv_working_dir
 
 
-# Creation of the instance Telemac3d
 def main(recompile=True):
     """
     Main function of script
@@ -81,7 +80,11 @@ def main(recompile=True):
     cpl_cas_file = path.join(root, 'examples', 'waqtel', 'heat_exchange',
                              'waq_steer.cas')
 
-    vnv_working_dir = vnv_copy_files('telemac3d', cas_file,
+    ncsize = comm.Get_size()
+
+    par = '-par' if ncsize > 1 else "-seq"
+
+    vnv_working_dir = vnv_copy_files('telemac3d', cas_file, par,
                                      cpl_mod='waqtel',
                                      cpl_cas=cpl_cas_file)
 
@@ -97,11 +100,10 @@ def main(recompile=True):
     _ = study.variables
     study.set_case()
     # Initalization
-
     study.init_state_default()
     # Run all time steps
     ntimesteps = study.get("MODEL.NTIMESTEPS")
-    for _ in range(ntimesteps):
+    for _ in range(10):
         study.run_one_time_step()
 
         tmp = study.get_array("MODEL.IKLE")

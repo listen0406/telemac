@@ -15,7 +15,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 2
+        self.rank = 3
         self.tags = ['tomawac']
 
     def _pre(self):
@@ -137,7 +137,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:WACRES',
                             'fom_fetch_lim_fd.slf',
-                            eps=[5e-7, 1e-10, 2e-6, 1e-10, 1e-10, 1e-10, 2e-8, 1e-10, 2e-8, 1e-10, 5e-7, 5e-7])
+                            eps=[5e-7, 8e-6, 2e-6, 1e-10, 1e-10, 1e-10, 2e-8, 1e-10, 2e-8, 1e-10, 5e-7, 5e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:WACRES',
@@ -152,7 +152,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:WACRES',
                             'fom_fetch_lim_test4.slf',
-                            eps=[0.05, 0.31, 0.7, 1e-10, 1e-10, 0.006, 0.012, 0.002, 1e-10, 0.053, 0.07])
+                            eps=[0.05, 0.61, 0.7, 1e-10, 1e-10, 0.006, 0.012, 0.002, 1e-10, 0.053, 0.07])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:WACRES',

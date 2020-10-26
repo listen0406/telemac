@@ -7,12 +7,11 @@
     Copyright EDF 2016
 """
 
-from __future__ import print_function
-from telapy.tools.polygon import is_in_polygon
-from telapy.api.api_module import ApiModule
-from utils.exceptions import TelemacException
 import os
 import numpy as np
+from telapy.api.api_module import ApiModule
+from utils.exceptions import TelemacException
+from utils.polygon import is_in_polygon
 
 
 class Telemac2d(ApiModule):

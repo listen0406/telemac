@@ -6,7 +6,7 @@
 !
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P2
 !***********************************************************************
 !
 !brief    Gives names to tracers added by the water quality
@@ -99,6 +99,7 @@
 !     INDICES OF UNIQUE TRACERS
 !
         IND_T = 0     ! TEMPERATURE
+        IND_S = 0     ! SALINITY
         IND_O2 = 0    ! DISSOLVED O2
         IND_OL = 0    ! ORGANIC LOAD
         IND_NH4 = 0   ! NH4 LOAD
@@ -150,6 +151,14 @@
         FOUND = .TRUE.
 !
 !       1. ~~> TEMPERATURE
+        IF( IND_T.EQ.0 ) THEN
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      IND_T,.TRUE.,
+     &      'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_T
+        ENDIF
+!
 !       2. ~~> SALINITY
         IF( IND_S.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
@@ -163,9 +172,15 @@
 !       I. ~~> AED2 VARIABLES
         NWAQ_AED2 = NWQVARS
         DO I = 1,NWQVARS
-          CALL ADDTRACER(NAMETRAC,NTRAC,
-     &      RANK_AED2(I),.TRUE.,
-     &      NAMESAED2(I),NAMESAED2(I),'   mmol/m3      ')
+          IF( NAMESAED2(I) == 'CAR_pH          ' ) THEN
+            CALL ADDTRACER(NAMETRAC,NTRAC,
+     &        RANK_AED2(I),.TRUE.,
+     &        NAMESAED2(I),NAMESAED2(I),'   -/m3         ')
+          ELSE
+            CALL ADDTRACER(NAMETRAC,NTRAC,
+     &        RANK_AED2(I),.TRUE.,
+     &        NAMESAED2(I),NAMESAED2(I),'   mmol/m3      ')
+          ENDIF
           IF( RANK_AED2(I).EQ.NTRAC ) THEN
             WAQTR = WAQTR + 1
             RANKTR(WAQTR) = RANK_AED2(I)
@@ -173,9 +188,9 @@
         ENDDO
 !
 #else
-          WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
-          CALL PLANTE(1)
-          STOP
+        WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+        CALL PLANTE(1)
+        STOP
 #endif
       ENDIF
 !

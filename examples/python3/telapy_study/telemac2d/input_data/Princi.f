@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE BORD
-!                    ***************
+!                   ***************
+                    SUBROUTINE BORD
+!                   ***************
 !
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,
      & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
@@ -111,7 +111,7 @@
      &                                  TIDALTYPE,BOUNDARY_COLOUR,LT
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -166,7 +166,7 @@
         ENDDO
         IF(NCSIZE.GT.1) THEN
           DO IFR=1,NFRLIQ
-            ZMIN(IFR)=P_DMIN(ZMIN(IFR))
+            ZMIN(IFR)=P_MIN(ZMIN(IFR))
           ENDDO
         ENDIF
       ENDIF
@@ -377,21 +377,21 @@
 !           BOUNDARY, IN SPITE OF THE FACT THAT THE MASKS ARE MADE IN
 !           PROPIN BEFORE THE CALL TO BORD
 !
-            IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
+            IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
             IF(YADEB(IFRLIQ).EQ.1) THEN
               IF(STA_DIS_CURVES(IFRLIQ).EQ.2) THEN
                 QIMP=DIS_STA_CUR(IFRLIQ,PTS_CURVES(IFRLIQ),QZ,NFRLIQ,
      &                           ZMIN(IFRLIQ))
-             ELSE
+              ELSE
 ! rampe jusqu au temps de 86400s,
 ! pas de temps  = 5 s, donc rampe jusqu'a
 ! iteration 17280
                 IF(LT.LE.17280)THEN
-                   QIMP=((Q(IFRLIQ)-1500.D0)/17280.D0)*DBLE(LT)+1500.D0
+                  QIMP=((Q(IFRLIQ)-1500.D0)/17280.D0)*DBLE(LT)+1500.D0
                 ELSE
-                   QIMP=Q(IFRLIQ)
+                  QIMP=Q(IFRLIQ)
                 END IF
-             ENDIF
+              ENDIF
               CALL DEBIMP(QIMP,UBOR,VBOR,U,V,H,NUMLIQ,
      &                    IFRLIQ,TRA05,TRA06,
      &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH)

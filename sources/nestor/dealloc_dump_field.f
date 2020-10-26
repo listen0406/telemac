@@ -24,12 +24,10 @@
         n = A%FieldDumpID
         IF( ALLOCATED( F(n)%Z )          ) DEALLOCATE(F(n)%Z)
         IF( ALLOCATED( F(n)%dZ )         ) DEALLOCATE(F(n)%dZ)
+        IF( ALLOCATED( F(n)%dZ_Tot )     ) DEALLOCATE(F(n)%dZ_Tot)
         IF( ALLOCATED( F(n)%km )         ) DEALLOCATE(F(n)%km)
+        IF( ALLOCATED( F(n)%refZ )       ) DEALLOCATE(F(n)%refZ)
         IF( ALLOCATED( F(n)%NodeToDump ) ) DEALLOCATE(F(n)%NodeToDump)
-        IF( ASSOCIATED(F(n)%refZ) ) THEN
-          DEALLOCATE(F(n)%refZ)
-          F(n)%refZ => null()
-        ENDIF
       ENDIF
 !
 !      dbug WRITE(6,*)'?>-------  SR Dealloc_Dump_Field END -------'

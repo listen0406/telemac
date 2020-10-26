@@ -77,6 +77,7 @@ files: bief_def.f
   segbor.f
   almesh.f
   bief_allvec_in_block.f
+  date_mjd2sec.f
   find_variable.f
   couple_mod.F
   impvec.f
@@ -486,11 +487,13 @@ files: interface_hermes.f
   get_mesh_npoin.f
   get_mesh_npoin_per_element.f
   get_mesh_nptir.f
+  get_mesh_orig.f
   get_mesh_title.f
   get_data_ntimestep.f
   get_data_time.f
   get_data_value.f
   get_data_var_list.f
+  get_mesh_date.f
   add_data.f
   update_data_mesh.f
   ecri2.f
@@ -507,32 +510,38 @@ files: interface_hermes.f
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
   p_exit.F
-  p_dmax.F
-  p_dmin.F
   p_init.F
-  p_sync.F
-  interface_parallel.f
+  p_dmax.F
+  p_dmax_array.F
+  p_dmin.F
+  p_dread.F
+  p_dsum.F
+  p_dwrit.F
   p_imax.F
+  p_imax_array.F
+  p_imin.F
+  p_iread.F
+  p_ireadi.F
+  p_ireadi8.F
   p_isum.F
+  p_iwrit.F
+  p_iwriti.F
+  p_iwriti8.F
+  p_mpi_alltoallv_alg.F
+  p_mpi_alltoallv_charac.F
+  p_mpi_alltoallv_i.F
+  p_mpi_alltoallv_oil.F
+  interface_parallel.f
   p_mpi_type_commit.F
   p_mpi_type_create_struct.F
   p_mpi_type_get_extent.F
-  oil_org_charac_type.F
   org_charac_type1.F
   org_charac_type_alg.F
+  org_charac_type_oil.F
   p_mpi_alltoall.F
-  p_mpi_alltoallv.F
-  p_mpi_alltoallv_alg.F
-  p_mpi_alltoallv_oil.F
   p_mpi_type_free.F
-  p_iread.F
-  p_ireadi.F
-  p_iwrit.F
-  p_iwriti.F
+  p_sync.F
   p_wait_paraco.F
-  p_ireadi8.F
-  p_iwriti8.F
-  p_dsum.F
   p_dsumerr.F
 
 [special]

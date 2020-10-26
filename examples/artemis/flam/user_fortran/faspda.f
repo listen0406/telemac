@@ -48,7 +48,8 @@
       DOUBLE PRECISION X(NPOIN),Y(NPOIN),XRELV(NP),YRELV(NP),VRELV(NP)
       DOUBLE PRECISION DIST1,DIST2,DIST3,DIST4
       DOUBLE PRECISION ZCADR1,ZCADR2,ZCADR3,ZCADR4
-      DOUBLE PRECISION DIFX,DIFY,DIST,X1,Y1,X2,Y2,X3,Y3,X4,Y4
+      DOUBLE PRECISION DIFX,DIFY,DIST
+!     DOUBLE PRECISION X1,Y1,X2,Y2,X3,Y3,X4,Y4
       DOUBLE PRECISION ZNUM,ZDEN,VARINT(NPOIN)
 !
       LOGICAL OK1,OK2,OK3,OK4
@@ -90,8 +91,8 @@
 !         ->QUADRANT 1 :
           IF( DIFX.LE.0.D0.AND.DIFY.LE.0.D0) THEN
             IF(DIST.LE.DIST1)THEN
-              X1=XRELV(N)
-              Y1=YRELV(N)
+!             X1=XRELV(N)
+!             Y1=YRELV(N)
               DIST1=DIST
               ZCADR1=VRELV(N)
               OK1 = .TRUE.
@@ -99,8 +100,8 @@
 !         ->QUADRANT 2 :
           ELSE IF( DIFX.GE.0.D0.AND.DIFY.LE.0.D0) THEN
             IF(DIST.LE.DIST2)THEN
-              X2=XRELV(N)
-              Y2=YRELV(N)
+!             X2=XRELV(N)
+!             Y2=YRELV(N)
               DIST2=DIST
               ZCADR2=VRELV(N)
               OK2 = .TRUE.
@@ -108,8 +109,8 @@
 !         ->QUADRANT 3 :
           ELSE IF( DIFX.GE.0.D0.AND.DIFY.GE.0.D0) THEN
             IF(DIST.LE.DIST3)THEN
-              X3=XRELV(N)
-              Y3=YRELV(N)
+!             X3=XRELV(N)
+!             Y3=YRELV(N)
               DIST3=DIST
               ZCADR3=VRELV(N)
               OK3 = .TRUE.
@@ -117,8 +118,8 @@
 !         ->QUADRANT 4 :
           ELSE IF( DIFX.LE.0.D0.AND.DIFY.GE.0.D0) THEN
             IF(DIST.LE.DIST4)THEN
-              X4=XRELV(N)
-              Y4=YRELV(N)
+!             X4=XRELV(N)
+!             Y4=YRELV(N)
               DIST4=DIST
               ZCADR4=VRELV(N)
               OK4 = .TRUE.

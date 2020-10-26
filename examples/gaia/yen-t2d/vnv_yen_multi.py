@@ -17,6 +17,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 2
         self.tags = ['telemac2d', 'gaia']
+        # Forcing listing
+        self.listing = True
 
     def _pre(self):
         """
@@ -44,6 +46,8 @@ class VnvStudy(AbstractVnvStudy):
                             [0.37500, 0.375, 0.375, 0.375])
                 gai_cas.set('ACTIVE LAYER THICKNESS', 0.01)
                 gai_cas.set('NUMBER OF LAYERS FOR INITIAL STRATIFICATION', 4)
+            if bed_form == 3:
+                gai_cas.set('MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS', 50)
             gai_cas.write(gai_steering_file)
 
             self.add_study('vnv_multi{}'.format(bed_form),
@@ -211,6 +215,9 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.parser_output import get_latest_output_files
+        from postel.parser_output import OutputFileData
+        from postel.plot_vnv import vnv_plot1d
         import matplotlib.pyplot as plt
         import numpy as np
 
@@ -224,6 +231,7 @@ class VnvStudy(AbstractVnvStudy):
             # factor is used for scaling (evolution/h0_factor = evolutionCut)
             # See the paper of Yen et al. 1995
             import matplotlib.tri as tri
+            from postel.plot1d import plot1d
 
             slf = TelemacFile(file_name)
             mesh = np.array(slf.ikle3)
@@ -267,38 +275,46 @@ class VnvStudy(AbstractVnvStudy):
             ###################################################################
 
             #plot 90
-            plt.plot(distance_profile_90, profile_ref_90z, "o-",
-                     color="darkorange", label="Reference")
-            plt.plot(distance_profile_90, evolution_cut_90, "<--",
-                     color="green", label="Simulation")
-            plt.xlabel("Distance [m]")
-            plt.ylabel("Evolution [m]")
-            plt.grid()
-            plt.xlim([0.0, 1.0])
-            plt.legend()
+            fig, ax = plt.subplots(figsize=(6, 4))
+            plot1d(ax, distance_profile_90, profile_ref_90z,
+               plot_label="Reference",
+               marker="o",
+               ls='-')
+            plot1d(ax, distance_profile_90, evolution_cut_90,
+               x_label='Distance [m]',
+               y_label='Normalised evolution [m]',
+               plot_label="Simulation",
+               marker=">",
+               ls='--')
+
+            ax.legend()
+            plt.xlim([0.0,1.0])
             title = in_title +"_90"
-            plt.title(title)
+            ax.set_title(title)
             print(" "*8+"~> Plotting "+title)
-            plt.savefig('img/' + title + ".pdf")
             plt.savefig('img/' + title + ".png")
-            plt.clf()
+            plt.close()
 
             #plot 180
-            plt.plot(distance_profile_180, profile_ref_180z, "o-",
-                     color="darkorange", label="Reference")
-            plt.plot(distance_profile_180, evolution_cut_180, "<--",
-                     color="green", label="Simulation")
-            plt.xlabel("Distance [m]")
-            plt.ylabel("Evolution [m]")
-            plt.grid()
-            plt.xlim([0.0, 1.0])
-            plt.legend()
-            title = in_title + "_180"
-            plt.title(title)
+            fig, ax = plt.subplots(figsize=(6, 4))
+            plot1d(ax, distance_profile_180, profile_ref_180z,
+               plot_label="Reference",
+               marker="o",
+               ls='-')
+            plot1d(ax, distance_profile_180, evolution_cut_180,
+               x_label='Distance [m]',
+               y_label='Normalised evolution [m]',
+               plot_label="Simulation",
+               marker=">",
+               ls='--')
+
+            ax.legend()
+            plt.xlim([0.0,1.0])
+            title = in_title +"_180"
+            ax.set_title(title)
             print(" "*8+"~> Plotting "+title)
-            plt.savefig('img/'+title + ".pdf")
-            plt.savefig('img/'+title + ".png")
-            plt.clf()
+            plt.savefig('img/' + title + ".png")
+            plt.close()
 
             slf.close()
 
@@ -311,9 +327,9 @@ class VnvStudy(AbstractVnvStudy):
             """
 
             import matplotlib.image as image
+            from postel.plot2d import plot2d_scalar_filled_contour,plot2d_image
 
             slf = TelemacFile(file_name)
-            mesh = np.array(slf.ikle3)
 
             evolution = slf.get_data_value('CUMUL BED EVOL', -1)
 
@@ -321,27 +337,12 @@ class VnvStudy(AbstractVnvStudy):
             h0_factor = 0.0544
             evolution = evolution/h0_factor
 
-            fig = plt.figure()
-            ax = fig.add_subplot(111)
-            ax.axis('off')
+            data_xmin = 96.6819 -0.08
+            data_xmax = 105.6819 + 0.37
+            data_ymin = 42.6371 + 0.95
+            data_ymax = 42.6371 + 0.95
 
-            levels = np.asarray([-0.5, -0.25, 0, 0.25, 0.5])
-            plt.tricontourf(slf.meshx, slf.meshy, mesh, evolution,
-                            levels, extend='both', alpha=0.6)
-
-            cbar = plt.colorbar()
-            cbar.set_label('EVOLUTION')
-            #plt.legend()
-
-            data_xmin = 96.6819 -0.12
-            data_xmax = 105.6819 + 0.4
-            data_ymin = 42.6371 -1
-            data_ymax = 42.6371 + 1.0
-            plt.xlim([data_xmin, data_xmax])
-            plt.ylim([data_ymin, data_ymax])
-
-            title = in_title + "_EvolutionR05"
-            img = image.imread('data/PaperDataRun5.png')
+            title = in_title + "_EvolutionR04"
 
             xmin = data_xmin -0.2
             xmax = data_xmax -0.055
@@ -349,13 +350,19 @@ class VnvStudy(AbstractVnvStudy):
             ymin = data_ymin -3.3
             ymax = data_ymax + 3.83
 
-            plt.axes().set_aspect('equal', 'datalim')
-            ax.imshow(img, aspect=1, extent=[xmin, xmax, ymin, ymax],
-                      zorder=+1)
-            plt.tight_layout()
-            print(" "*8+"~> Plotting img/"+title)
-            plt.savefig('img/' + title + ".pdf", dpi=300)
-            plt.savefig('img/' + title + ".png", dpi=300)
+            fig, ax = plt.subplots(1, 1, figsize=(12, 12))
+            plot2d_scalar_filled_contour(fig, ax,
+                    slf.tri, evolution,
+                    nv=7,
+                    vmin=-0.75,
+                    vmax=0.75,
+                    data_name='Normalised evolution (m)')
+            plot2d_image(ax, image_file='data/PaperDataRun4.png',
+                         extent=[xmin, xmax, ymin, ymax],
+                         zorder=+1)
+            plt.ylim([40,48])
+            print(" "*8+"~> Plotting "+title)
+            plt.savefig('img/' + title + ".png")
             plt.clf()
 
             slf.close()
@@ -372,4 +379,31 @@ class VnvStudy(AbstractVnvStudy):
             yen(res_file, title)
             yen_contour(res_file, title)
 
+        for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
+            cas_file = self.studies['vnv_multi{}'.format(bed_form)].steering_file
+
+            file_name = get_latest_output_files(cas_file)
+
+            file_name = file_name[0]
+            out_file = OutputFileData(file_name)
+
+            mass = out_file.get_sediment_mass_profile()
+
+            tmp_iterations, tmp_times = out_file.get_time_profile()
+            _, iterations = tmp_iterations
+            _, times = tmp_times
+            sed_class = 0
+            ttype = 'Lost'
+
+            data = np.zeros(len(mass[sed_class][ttype.lower()]))
+
+            for i in range(0, len(data)):
+                data[i] += data[-1] + mass[sed_class][ttype.lower()][i]
+
+            title = "{}_{:02d}".format(ttype.lower(), sed_class)
+
+            vnv_plot1d(times[2::2], data,
+                       [title],
+                       x_label="time (s)", y_label="Cumulated lost mass",
+                       fig_name="img/multi{}_{}.png".format(bed_form, title))
 

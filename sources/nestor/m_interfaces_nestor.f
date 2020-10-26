@@ -100,13 +100,21 @@
       INTERFACE Intersection
 #include "intersection.f"
       END INTERFACE
+!      !
+!            INTERFACE Intpol_Z_angular_Profils
+!      #include "intpol_z_angular_profils.f"
+!            END INTERFACE
+!      !
+!            INTERFACE Intpol_Z_parallel_Profils
+!      #include "intpol_z_parallel_profils.f"
+!            END INTERFACE
 !
-      INTERFACE Intpol_Z_angular_Profils
-#include "intpol_z_angular_profils.f"
+      INTERFACE Intpol_by_angular_Profils
+#include "intpol_by_angular_profils.f"
       END INTERFACE
 !
-      INTERFACE Intpol_Z_parallel_Profils
-#include "intpol_z_parallel_profils.f"
+      INTERFACE Intpol_by_parallel_Profils
+#include "intpol_by_parallel_profils.f"
       END INTERFACE
 !
       INTERFACE IsActionCompletelyDefined
@@ -157,8 +165,8 @@
 #include "set_action_defaults.f"
       END INTERFACE
 !
-      INTERFACE Set_ReflevelByProfiles
-#include "set_reflevel_by_profiles.f"
+      INTERFACE Set_by_Profiles_Values_for
+#include "set_by_profiles_values_for.f"
       END INTERFACE
 !
       INTERFACE Set_Reflevel_by_Waterlevel
@@ -171,6 +179,10 @@
 !
       INTERFACE Write_Action_Visualisation
 #include "write_action_visualisation.f"
+      END INTERFACE
+!
+      INTERFACE Write_Node_Info
+#include "write_node_info.f"
       END INTERFACE
 !
       INTERFACE WriteActionToRestart

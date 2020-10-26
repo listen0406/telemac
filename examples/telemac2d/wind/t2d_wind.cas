@@ -36,6 +36,8 @@ GEOMETRY FILE                   = geo_wind.slf
 RESULTS FILE                    = r2d_wind.slf
 PREVIOUS COMPUTATION FILE       = ini_wind.slf
 ASCII ATMOSPHERIC DATA FILE     = fo1_wind
+ORIGINAL DATE OF TIME = 1900;1;1
+ORIGINAL HOUR OF TIME = 0;0;0
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -86,3 +88,7 @@ OPTION FOR WIND                              = 2
 COEFFICIENT OF WIND INFLUENCE                = 1.2615E-3
 /WIND VELOCITY ALONG X                        = 5.
 /WIND VELOCITY ALONG Y                        = 0.
+/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED = NO
+TREATMENT OF THE LINEAR SYSTEM               = 1

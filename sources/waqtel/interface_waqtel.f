@@ -1,6 +1,6 @@
-!                    ***********************
-                     MODULE INTERFACE_WAQTEL
-!                    ***********************
+!                   ***********************
+                    MODULE INTERFACE_WAQTEL
+!                   ***********************
 !
 !
 !***********************************************************************
@@ -209,12 +209,12 @@
       INTERFACE
         SUBROUTINE CALCS3D_THERMICS
      & (NPOIN2,NPOIN3,TA,ATABOS,BTABOS,PATMOS,ATMOSEXCH,
-     &  WIND,RHO)
+     &  WINDX,WINDY,RHO)
         USE BIEF_DEF
         IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3
       INTEGER, INTENT(IN)             :: ATMOSEXCH
-      TYPE(BIEF_OBJ), INTENT(IN)      :: TA,WIND
+      TYPE(BIEF_OBJ), INTENT(IN)      :: TA,WINDX,WINDY
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: ATABOS,BTABOS
       TYPE(BIEF_OBJ), INTENT(IN)      :: PATMOS,RHO
         END SUBROUTINE
@@ -276,7 +276,7 @@
         INTEGER, INTENT(IN)               :: NCAR
         CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
         CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
-        CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE          
+        CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
         END SUBROUTINE
       END INTERFACE
 !
@@ -310,14 +310,11 @@
 !
       INTERFACE
         SUBROUTINE POINT_WAQTEL
-     &  (MESH,IELM1,VENT,WINDX,WINDY,ATMOS,PATMOS,MESH3D,IELM3)
+     &  (MESH,IELM1,MESH3D,IELM3)
         USE BIEF_DEF
         IMPLICIT NONE
 !
-        LOGICAL,         INTENT(IN   ) :: VENT,ATMOS
         INTEGER,         INTENT(IN   ) :: IELM1
-        TYPE(BIEF_OBJ ), INTENT(INOUT) :: WINDX,WINDY
-        TYPE(BIEF_OBJ ), INTENT(INOUT) :: PATMOS
         TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
         TYPE(BIEF_MESH), INTENT(INOUT),OPTIONAL :: MESH3D
         INTEGER,         INTENT(IN   ),OPTIONAL :: IELM3

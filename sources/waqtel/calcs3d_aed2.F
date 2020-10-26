@@ -4,9 +4,8 @@
      &(NPOIN3,NPOIN2,NPLAN,Z,RHO,TA,TEXP,LONGIT,
      & LATIT,AT,MARDAT,MARTIM,EXTCAED2,RAYAED2)
 !
-!
 !***********************************************************************
-! WAQTEL      V8P1
+! WAQTEL      V8P2
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS WHEN COUPLING WITH AED2 FOR 3D CASE
@@ -66,7 +65,8 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL,ONLY:NEBU,CP_EAU,IND_T
+      USE DECLARATIONS_WAQTEL,ONLY: CP_EAU,IND_T,SOLRADMETEO
+      USE METEO_TELEMAC, ONLY: RAY3,CLDC
       USE EXCHANGE_WITH_ATMOSPHERE
 #if defined HAVE_AED2
       USE T3D_AED2
@@ -88,7 +88,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,J,K,IPLAN,ITRAC,IERR
-      DOUBLE PRECISION LAMB,RAY_SOL
+      DOUBLE PRECISION LAMB
+!     DOUBLE PRECISION RAY_SOL
 !
       INTRINSIC EXP
 !
@@ -137,9 +138,17 @@
 !
 !     INCIDENT SOLAR RADIATION
 !
-      CALL SOLRAD(RAY_SOL,NEBU,MARDAT,MARTIM,AT,LATIT,LONGIT)
+!     IF(.NOT.SOLRADMETEO) THEN
+!       CALL SOLRAD(RAY_SOL,NEBU,MARDAT,MARTIM,AT,LATIT,LONGIT)
+!       CALL OS('X=C     ', X=RAY3, C=RAY_SOL)
+!     ELSE
+!!       RAY3 READ IN METEO SUBROUTINE
+!       RAY_SOL = RAY3
+!     ENDIF
 !
-      CALL OS('X=C     ', X=RAYAED2, C=RAY_SOL)
+!     CALL OS('X=C     ', X=RAYAED2, C=RAY_SOL)
+!
+      IF(SOLRADMETEO) CALL OS('X=Y     ', X=RAYAED2, Y=RAY3)
 !
 !     EXTINCTION COEFFICIENT CALCULATED BY AED2
 !     TAKES INTO ACCOUNT BIOEXTINCTION & CO
@@ -147,6 +156,11 @@
 !      SAL = 0.D0
       DO I=1,NPOIN2
         DO IPLAN=1,NPLAN
+          IF(.NOT.SOLRADMETEO) THEN
+            CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT,
+     &                  LONGIT)
+            RAYAED2%R(I) = RAY3%R(I)
+          ENDIF
           J = I + (IPLAN-1)*NPOIN2
 !          TREEL=TA%ADR(IND_T)%P%R(NPOIN3-NPOIN2+I)
 !          IF (IND_S.NE.0) THEN
@@ -154,10 +168,10 @@
 !          ENDIF
 !          RO=RO0*(1.D0-(7.D0*(TREEL-4.D0)**2-750.D0*SAL)*1.D-6)
           LAMB=RHO(NPOIN3-NPOIN2+I)*CP_EAU
-          TEXP%ADR(IND_T)%P%R(J) =
+          TEXP%ADR(IND_T)%P%R(J) = TEXP%ADR(IND_T)%P%R(J) +
      &             EXTCAED2(I,IPLAN)
      &            *EXP(EXTCAED2(I,IPLAN)*(Z(J)-Z(I+(NPLAN-1)*NPOIN2)))
-     &            *RAY_SOL/LAMB
+     &            *RAY3%R(I)/LAMB
         ENDDO
       ENDDO
 #endif

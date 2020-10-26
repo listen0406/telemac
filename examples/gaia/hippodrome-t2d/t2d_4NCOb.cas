@@ -34,13 +34,13 @@ FRICTION COEFFICIENT   = 45.
 /----------------------------------------------------------------------
 /                     TURBULENCE
 /----------------------------------------------------------------------
-DIFFUSION OF VELOCITY = OUI
+DIFFUSION OF VELOCITY = YES
 TURBULENCE MODEL = 4
 VELOCITY DIFFUSIVITY = 1.D-6
 /----------------------------------------------------------------------
 /                       WIND
 /----------------------------------------------------------------------
-WIND                                 : OUI
+WIND                                    = YES
 OPTION FOR WIND = 2
 /********WIND VARIABLE IN SPACE: SEE FORTRAN
 COEFFICIENT OF WIND INFLUENCE = 6.0D-6
@@ -65,5 +65,9 @@ FREE SURFACE GRADIENT COMPATIBILITY     = 0.9
 TIDAL FLATS                             = TRUE
 CONTINUITY CORRECTION                   = YES
 TREATMENT OF NEGATIVE DEPTHS            = 2
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 20
 /
-SUPG OPTION                             =2;0
+SUPG OPTION                             = 2;0
+/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED = NO

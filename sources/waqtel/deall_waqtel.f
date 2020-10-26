@@ -25,7 +25,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: I
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -37,7 +36,6 @@
 !
       CALL BIEF_DEALLOBJ(K2)
       CALL BIEF_DEALLOBJ(RAYEFF)
-      CALL BIEF_DEALLOBJ(TAIR)
       CALL BIEF_DEALLOBJ(RAYAED2)
 
       IF(ALLOCATED(LOITRAC)) THEN

@@ -60,7 +60,8 @@ yet every option of computations with \telemac{2d} is not available).
 The second one is recommended when observing free surface wiggles
 (in particular in case of strong bathymetry gradients).
 But in that situation, the recommended configuration is to use the wave equation
-associated with the keyword \telkey{FREE SURFACE GRADIENT COMPATIBILITY} = 0.9.\\
+associated with the keyword \telkey{FREE SURFACE GRADIENT COMPATIBILITY} = 0.9.
+The user can also decrease that value down to 0. if needed.\\
 
 Wave equation (\telkey{TREATMENT OF THE LINEAR SYSTEM} = 2) has not been
 implemented for quadratic elements (13).
@@ -117,11 +118,15 @@ Finite elements resolution is based on the primitive equations.
 It is possible to replace the original equations by a generalized wave equation
 obtained by eliminating the velocity from the continuity equation using a value
 obtained from the momentum equation.
-This technique decreases calculation speed but has the disadvantage
+This technique decreases calculation time but has the disadvantage
 of smoothing the results.
 The choice between these two options is done using the keyword
-\telkey{TREATMENT OF THE LINEAR SYSTEM}
-(default value is 1: original equations. 2: wave equation).
+\telkey{TREATMENT OF THE LINEAR SYSTEM}:
+\begin{itemize}
+\item 1: original equations (= system of coupled equations,
+which was the old default value until release 8.1),
+\item 2: wave equation (new default value since release 8.2).
+\end{itemize}
 It is important to stress that choosing option 2 automatically selects
 a number of other options:
 use of mass lumping on depth and velocities, and use of explicit velocity
@@ -141,17 +146,20 @@ Since release 6.0, the value concerning depth is ignored by \telemac{2D}.
 The optimum numerical scheme is automatically selected by the code
 (conservative scheme).
 
-Each integer may have a value between 1 and 14, corresponding to the following
+Alternatively to \telkey{TYPE OF ADVECTION}, the keyword
+\telkey{SCHEME FOR ADVECTION OF VELOCITIES} can be used.
+
+Each integer may have a value between 1 and 15, corresponding to the following
 possibilities:
 
 \begin{itemize}
-\item 1: Method of characteristics,
+\item 1: Method of characteristics, not mass-conservative,
 
 \item 2: Centred semi implicit scheme + SUPG
 (Streamline Upwind Petrov Galerkin),
 
 \item 3: Upwind explicit finite volume
-(referenced as 8 before release 6.0),
+(referenced as 8 before release 6.0), mass-conservative,
 
 \item 4: N distributive scheme, mass-conservative,
 
@@ -162,12 +170,12 @@ possibilities:
 %\item 7: Implicit N scheme on non-conservative equation (obsolete),
 
 \item 13: Edge by edge implementation of scheme 3
-(will work on tidal flats),
+(will work on tidal flats), mass-conservative,
 
 \item 14: Edge by edge implementation of scheme 4
-(will work on tidal flats),
+(will work on tidal flats), mass-conservative,
 
-\item 15: ERIA scheme (will work on tidal flats).
+\item 15: ERIA scheme (will work on tidal flats), mass-conservative.
 \end{itemize}
 
 Schemes 3 and 4 on the one hand, and 13 and 14 on the other hand, are equal
@@ -200,19 +208,21 @@ The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}
 plays this role and it is useful for unsteady cases.
 For quasi-steady flows, the
 \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}
-does not have a large impact on the solution, so it can be set to 0.
+does not have a large impact on the solution, so it can be left to its default value.
 On the other hand, for unsteady flows, it is suggested to set the keyword
 \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} to 2 (at least),
 which is a good compromise between accuracy and computational time.
 Indeed, increasing the number of corrections the scheme is more accurate
 but the CPU time rapidly increases.
-The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} can be used
-with advection schemes of type (3, 4, 5, LIPS or not, and ERIA).
+The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}
+can be used with
+\telkey{SCHEME FOR ADVECTION OF...} = 3, 4, 5 or 15 AND
+\telkey{SCHEME OPTION FOR ADVECTION OF...} = 2, 3 or 4.
 
 The keyword \telkey{MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES}
 enables to limit the number of solver iterations for the advection schemes
 of type NERD or ERIA (\telkey{SCHEME FOR ADVECTION OF}... = 13, 14 or 15).
-The default value is 10.
+The default value is 50 (old default value = 10 until release 8.1).
 
 The keyword \telkey{NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES} can only be
 activated for locally semi-implicit predictor-corrector schemes aka LIPS
@@ -441,10 +451,10 @@ The available possibilities are:
 \item 3: Zokagoa scheme (implementation not compatible with tidal flats).
 See \cite{zokagoa2010modeling}.
 
-\item 4: Tchamen scheme, 
+\item 4: Tchamen scheme,
 
 \item 5: HLLC (Harten Lax Leer-Contact) scheme,
-which is one the most frequently used scheme in the literature 
+which is one the most frequently used scheme in the literature
 \cite{toro2009hll}.
 
 \item 6: WAF (Weighted Average Flux) scheme (parallel not implemented).
@@ -460,28 +470,28 @@ set to YES (default: NO).
 this Courant number criterion.
 The graphic printout is handled with the time step given in the steering file.
 However, it should be noted that this leads to irregular sampling
-from the control listing. 
+from the control listing.
 
 The keyword \telkey{FINITE VOLUME SCHEME SPACE ORDER} (default = 1) allows the
-use of second order reconstructions which gives second order accuracy for 
+use of second order reconstructions which gives second order accuracy for
 spatial schemes.
 The 2 possible choices are:
 \begin{itemize}
 \item 1: First order (default value),
-\item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with 
+\item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with
 Kinetic and HLLC schemes).
 \end{itemize}
 
-Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1) 
-gives the possiblity to use second order accurate temporal scheme. 
+Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1)
+gives the possiblity to use second order accurate temporal scheme.
  The 2 possible choices are:
 \begin{itemize}
 \item 1: Euler explicit scheme (default value),
 \item 2: Newmark scheme.
 \end{itemize}
-The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5) 
+The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5)
 gives the possibility to change the Newmark scheme integration parameter.
-When set to 1 the Newmark scheme is equivalent to the Euler 
+When set to 1 the Newmark scheme is equivalent to the Euler
 explicit time scheme.
 
 The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
@@ -490,12 +500,12 @@ Kinetic, HLLC and WAF schemes.
 The 2 possible choices are:
 \begin{itemize}
 \item 1: Audusse \textit{et al.} \cite{audusse2004fast} (default),
-\item 2: Chen and Noelle improvement \cite{Chen2017}, 
-which is useful for rain induced runoff (work only with first 
+\item 2: Chen and Noelle improvement \cite{Chen2017},
+which is useful for rain induced runoff (work only with first
 order in space schemes).
 \end{itemize}
 
-When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H+Z},
+When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H PLUS Z},
 \telkey{FLUX LIMITOR FOR U AND V} and \telkey{FLUX LIMITOR FOR TRACERS}
 allow user to switch between several second order TVD flux limitors for
 the reconstructions of free surface, velocities and tracers.
@@ -504,7 +514,7 @@ The available choices are:
 \item 1:  Minmod (default value for H+Z),
 \item 2:  Van Albala (default value for U, V and tracers),
 \item 3:  MC (Monotonized Central)
-\item 4:  Generalized minmod 
+\item 4:  Generalized minmod
 \end{itemize}
 
 \section{Solving the linear system}
@@ -666,8 +676,8 @@ it is mandatory to activate \telkey{CONTINUITY CORRECTION} = YES.
 
 \subsection{Preconditioning}
 
-When solving a system of equations by a conjugate gradient method,
-convergence can often be hastened by means of preconditioning.
+When solving a system of equations by an iterative linear solver,
+convergence can often be accelerated by means of preconditioning.
 
 \telemac{2D} offers several possibilities for preconditioning.
 These are selected with the keywords \telkey{PRECONDITIONING},
@@ -988,4 +998,4 @@ The user has to give the number of refinement levels with the keyword
 Each level multiplies the number of triangular elements by 4 with \stbtel.
 
 This option is only available in sequential mode
-(\telkey{PARALLEL PROCESSORS} = 0 or 1, or Python option --ncsize = 0 or 1).
+(\telkey{PARALLEL PROCESSORS} = 0 or 1, or Python option -{}-ncsize = 0 or 1).

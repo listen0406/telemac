@@ -63,8 +63,8 @@
              NAMES_VAR_AED2, &
              INIT_VAR_AED2_MODELS, &
              SET_ENV_AED2_MODELS, &
-             DO_AED2_MODELS
-!             CLEAN_AED2_MODELS
+             DO_AED2_MODELS, &
+             CLEAN_AED2_MODELS
 
 !#--------------------------------------------------------------------------#
 !# MODULE DATA
@@ -127,7 +127,6 @@
 
       CONTAINS
 
-!      SUBROUTINE INIT_AED2_MODELS(NAMLST,DNAME,NWQ_VAR,NBEN_VAR,NDIAG_VAR,NAMES,BENNAMES,DIAGNAMES)
 !                       ***************************
                         SUBROUTINE INIT_AED2_MODELS &
 !                       ***************************
@@ -828,47 +827,47 @@
 
       CONTAINS
 
-!                          ************************
-                           SUBROUTINE RE_INITIALIZE
-!                          ************************
+!!                          ************************
+!                           SUBROUTINE RE_INITIALIZE
+!!                          ************************
+!!
+!!***********************************************************************
+!! WAQTEL      V8P0
+!!***********************************************************************
+!!
+!!brief    Re initialize variables
+!!
+!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!!
+!!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!!     AED_REAL :: FLUX_BEN(N_VARS+N_VARS_BEN)
+!!     AED_REAL :: FLUX_ATM(N_VARS+N_VARS_BEN)
+!!     TYPE (AED2_COLUMN_T) :: COLUMN(N_AED2_VARS)
 !
-!***********************************************************************
-! WAQTEL      V8P0
-!***********************************************************************
-!
-!brief    Re initialize variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-      AED_REAL :: FLUX_BEN(N_VARS+N_VARS_BEN)
-      AED_REAL :: FLUX_ATM(N_VARS+N_VARS_BEN)
-      TYPE (AED2_COLUMN_T) :: COLUMN(N_AED2_VARS)
-
-      INTEGER COL, LEV, TOP, BOT, COUNT, NCOLS
-!
-!-----------------------------------------------------------------------
-!
-!BEGIN
-      NCOLS = UBOUND(ACTIVE, 1)
-      DO COL=1, NCOLS
-        TOP = SURF_MAP(COL)
-        BOT = BENTH_MAP(COL)
-        COUNT = TOP-BOT+1
-!!$        CALL DEFINE_COLUMN(COLUMN,COL,CC,CC_DIAG,FLUX,FLUX_ATM,FLUX_BEN)
-!! CTP TEMPORARY COMMENTED BECAUSE RE_INITIALIZE NOT CALLED
-        DO LEV=1, COUNT
-!         CALL AED2_INITIALIZE(COLUMN, LEV) !!MJ
-        ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE RE_INITIALIZE
+!      INTEGER COL, LEV, TOP, BOT, COUNT, NCOLS
+!!
+!!-----------------------------------------------------------------------
+!!
+!!BEGIN
+!      NCOLS = UBOUND(ACTIVE, 1)
+!      DO COL=1, NCOLS
+!        TOP = SURF_MAP(COL)
+!        BOT = BENTH_MAP(COL)
+!        COUNT = TOP-BOT+1
+!!!$        CALL DEFINE_COLUMN(COLUMN,COL,CC,CC_DIAG,FLUX,FLUX_ATM,FLUX_BEN)
+!!! CTP TEMPORARY COMMENTED BECAUSE RE_INITIALIZE NOT CALLED
+!        DO LEV=1, COUNT
+!!         CALL AED2_INITIALIZE(COLUMN, LEV) !!MJ
+!        ENDDO
+!      ENDDO
+!!
+!!-----------------------------------------------------------------------
+!!
+!      RETURN
+!      END SUBROUTINE RE_INITIALIZE
 !
 !-----------------------------------------------------------------------
 !
@@ -1174,7 +1173,7 @@
 ! DONE ABOVE
 !      DO I=2,COUNT
 !        IF (H_AED2(I).GT.0.D0) THEN
-!          FLUX_PEL(:,I) = MAX ( -1.0*CC(:,I) , FLUX_PEL(:,I)/H_AED2(I) ) ! JVH --> 
+!          FLUX_PEL(:,I) = MAX ( -1.0*CC(:,I) , FLUX_PEL(:,I)/H_AED2(I) ) ! JVH -->
 !          FLUX_PEL(:,I) = MAX ( -1.0*CC(:,I) , FLUX_PEL(:,I) )
 !        ENDIF
 !      ENDDO
@@ -1466,7 +1465,7 @@
           DO I = 1, N_VARS
             FLUXAED2(COL,I,NPLAN-LEV+1)= FLUX(I,LEV)
           ENDDO !N_VARS
-          EXTCAED2(COL,NPLAN-LEV+1) = EXTCOEFF(LEV)
+          EXTCAED2(COL,NPLAN-LEV+1) = KW + EXTCOEFF(LEV)
         ENDDO !LEV
       ENDDO ! COLS
 !OMP END DO
@@ -1504,6 +1503,10 @@
       IF (ALLOCATED(PAR))   DEALLOCATE(PAR)
       IF (ALLOCATED(UVA))   DEALLOCATE(UVA)
       IF (ALLOCATED(UVB))   DEALLOCATE(UVB)
+      IF (ALLOCATED(MIN_))   DEALLOCATE(MIN_)
+      IF (ALLOCATED(MAX_))   DEALLOCATE(MAX_)
+      IF (ALLOCATED(FLUX))   DEALLOCATE(FLUX)
+      IF (ALLOCATED(ZONE))   DEALLOCATE(ZONE)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

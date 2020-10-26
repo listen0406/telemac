@@ -18,6 +18,8 @@ from data_manip.conversion.dat2vtu import convert_drogues_file_to_vtu, \
 from data_manip.conversion.stbtel_converter import run_converter, \
                                                    stbtel_converter_parser
 from data_manip.conversion.sis2gaia import sis2gaia_parser, sis2gaia
+from data_manip.extraction.shapefile_reader import write_poly_txt, \
+                 write_poly_i2s, read_shape_data, write_shape, read_poly_txt
 from data_manip.extraction.extract_ptravers_res_to_geoc import \
         extract_ptravers_res_to_geoc, extrac_ptraver_parser
 from pretel.convert_listing_courlis import\
@@ -26,6 +28,7 @@ from pretel.generate_atm import generate_atm, generate_atm_parser
 from pretel.convert_to_bnd import generate_bnd, generate_bnd_parser
 from pretel.stbtel_refine import run_refine, stbtel_refine_parser
 from vvytel.xml2py import xml2py, xml2py_parser
+from vvytel.report_class import Report
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -34,14 +37,120 @@ from vvytel.xml2py import xml2py, xml2py_parser
 __author__ = "Yoann Audouin"
 __date__ = "$21-Sep-2012 16:51:09$"
 
-def print_actions_help():
-    """ Print help for the list of actions """
-    print(\
-'''\n
-Tools for handling SELAFIN files and TELEMAC binary related in python\n
-Possible actions:\n
-    refine     Refinement of the mesh using stbtel
-    ''')
+def report2xls_parser(subparser):
+    """
+    Add arguments for a conversion of report2xls
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser('report2xls',
+                                  help='Converting validation report csv'\
+                                       'into Xls file')
+    parser.add_argument(
+        "report_file",
+        help="path of the report file.")
+    parser.add_argument(
+        "xls_file",
+        help="path of the xls file.")
+    parser.add_argument(
+        "--mode",
+        dest="mode", default='create',
+        choices=['create', 'append', 'insert'],
+        help="mode of xrite (create for a new file, "
+             "append to add a new column at the end, "
+             "insert to add a new column at the beginning")
+    parser.add_argument(
+        "--title",
+        dest="title", default=None,
+        help='Title give to the worksheet')
+    parser.add_argument(
+        "--job-id",
+        dest="job_id", default=None,
+        help='Name of the column of data')
+    parser.add_argument(
+        "--date",
+        dest="date", default=None,
+        help='Date of the column of data')
+    parser.add_argument(
+        "--guess",
+        dest="guess", action='store_true', default=False,
+        help='Will guess job_id, title and date from report_file name')
+    parser.add_argument(
+        "-v", "--verbose",
+        dest="verbose", action='store_true', default=False,
+        help='Will print more information')
+    parser.add_argument(
+        "--max-report",
+        dest="max_report", default=0, type=int,
+        help='Fix max of report within the file (delete oldest one)')
+
+    return subparser
+
+def shp2i2s_parser(subparser):
+    """
+    Add arguments for a conversion of shp2i2s
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser(\
+        'shp2i2s',
+        help='Converting Shape file into i2s (BlueKenue polygon format)')
+    parser.add_argument(
+        "shape_file",
+        help="path of the shape file.")
+    parser.add_argument(
+        "i2s_file",
+        help="path of the i2s file.")
+    parser.add_argument(
+        "--poly-val", default=None, type=int, nargs="+",
+        help="value for each polygon If only one is given it will be apllied "
+             " to all the polygon.")
+
+    return subparser
+
+def shp2txt_parser(subparser):
+    """
+    Add arguments for a conversion of shp2txt
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser(\
+        'shp2txt',
+        help='Converting Shape file into txt (Telemac in_poly format)')
+    parser.add_argument(
+        "shape_file",
+        help="path of the shape file.")
+    parser.add_argument(
+        "txt_file",
+        help="path of the txt file.")
+
+    return subparser
+
+def txt2shp_parser(subparser):
+    """
+    Add arguments for a conversion of txt2shp
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser(\
+        'txt2shp',
+        help='Converting txt (Telemac in_poly format) into shape file')
+    parser.add_argument(
+        "txt_file",
+        help="path of the txt file.")
+    parser.add_argument(
+        "shape_file",
+        help="path of the shape file.")
+
+    return subparser
 
 def main():
     """
@@ -74,6 +183,10 @@ def main():
     subparser = xml2py_parser(subparser)
     subparser = extrac_ptraver_parser(subparser)
     subparser = convert_courlis_parser(subparser)
+    subparser = report2xls_parser(subparser)
+    subparser = shp2i2s_parser(subparser)
+    subparser = shp2txt_parser(subparser)
+    subparser = txt2shp_parser(subparser)
 
     options = parser.parse_args()
 
@@ -139,6 +252,40 @@ def main():
                                 options.write_opt, options.budget,
                                 options.txt_format, options.csv_format,
                                 options.xlsx_format, options.time_check)
+    elif options.command == "report2xls":
+        rep = Report('', 'examples')
+
+        if options.guess:
+            import re
+            test = re.compile(r"(?P<name>[-a-zA-Z]+)_(?P<job_id>[0-9]+)_(?P<config>[-.a-zA-Z0-9]+)_[-.a-zA-Z]+_[-.a-zA-Z]+_(?P<date>[-0-9]+)-[0-9hmins]+.csv")
+            proc = test.search(options.report_file)
+
+            options.job_id = proc.group('job_id')
+            options.date = proc.group('date')
+            options.title = proc.group('config')
+
+        rep.read(file_name=options.report_file)
+        rep.write2xls(options.xls_file, options.mode, options.title,
+                      options.job_id, options.date, verbose=options.verbose,
+                      max_report=options.max_report)
+    elif options.command == "shp2txt":
+        poly = read_shape_data(options.shape_file)
+        write_poly_txt(poly, options.txt_file)
+        print(" ~> Created {}".format(options.txt_file))
+    elif options.command == "shp2i2s":
+        poly = read_shape_data(options.shape_file)
+        poly_val = None
+        if options.poly_val is not None:
+            print(options.poly_val)
+            if len(options.poly_val) == 1:
+                poly_val = [options.poly_val[0]]*len(poly)
+            else:
+                poly_val = options.poly_val
+        write_poly_i2s(poly, options.i2s_file, poly_val=poly_val)
+        print(" ~> Created {}".format(options.i2s_file))
+    elif options.command == 'txt2shp':
+        polys = read_poly_txt(options.txt_file)
+        write_shape(options.shape_file, polys)
     else:
         parser.print_help()
 

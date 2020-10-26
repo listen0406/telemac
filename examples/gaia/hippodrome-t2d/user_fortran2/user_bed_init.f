@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE USER_BED_INIT
-!                    ************************
+!                   ************************
+                    SUBROUTINE USER_BED_INIT
+!                   ************************
 !
      &(NUMSTRAT,NPOIN,NSICLA,ESTRATUM,RATIO_INIT)
 !
@@ -58,17 +58,17 @@
 !
         IF(MESH%X%R(IPOIN).LT.1000.D0) THEN
           IF(MESH%Y%R(IPOIN).GT.0.D0) THEN
-!          2 LAYERS, FIRST LAYER IS SMALLER THAN ACTIVE LAYER
-           ESTRATUM(1,IPOIN)=0.01D0
-           RATIO_INIT(1,1,IPOIN) = 0.25D0
-           RATIO_INIT(2,1,IPOIN) = 0.25D0
-           RATIO_INIT(3,1,IPOIN) = 0.25D0
-           RATIO_INIT(4,1,IPOIN) = 0.25D0
-           ESTRATUM(2,IPOIN)=0.2D0
-           RATIO_INIT(1,2,IPOIN) = 0.1D0
-           RATIO_INIT(2,2,IPOIN) = 0.2D0
-           RATIO_INIT(3,2,IPOIN) = 0.3D0
-           RATIO_INIT(4,2,IPOIN) = 0.4D0
+!           2 LAYERS, FIRST LAYER IS SMALLER THAN ACTIVE LAYER
+            ESTRATUM(1,IPOIN)=0.01D0
+            RATIO_INIT(1,1,IPOIN) = 0.25D0
+            RATIO_INIT(2,1,IPOIN) = 0.25D0
+            RATIO_INIT(3,1,IPOIN) = 0.25D0
+            RATIO_INIT(4,1,IPOIN) = 0.25D0
+            ESTRATUM(2,IPOIN)=0.2D0
+            RATIO_INIT(1,2,IPOIN) = 0.1D0
+            RATIO_INIT(2,2,IPOIN) = 0.2D0
+            RATIO_INIT(3,2,IPOIN) = 0.3D0
+            RATIO_INIT(4,2,IPOIN) = 0.4D0
           ELSE
 !           3 LAYERS
             ESTRATUM(1,IPOIN)=0.1D0

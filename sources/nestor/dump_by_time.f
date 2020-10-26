@@ -5,7 +5,7 @@
       SUBROUTINE  Dump_by_Time                   !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-     &(   A, dt_ts, dzCL_sis, time, m )
+     &(   A, dt_ts, dzCL_sis, time, KNOLG, m )
 !
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor
@@ -16,10 +16,8 @@
 #ifndef  NESTOR_INTERFACES
       USE m_Interfaces_Nestor, ONLY :  InfoMessage
      &                               , ErrMsgAndStop
+     &                               , Write_Node_Info
      &                               , Dealloc_Dump_Field
-     &                               , Calculate_PlanarLevel
-     &                               , Set_RefLevel_by_Profiles
-     &                               , Set_RefLevel_by_Waterlevel
 #endif
 !
       IMPLICIT NONE
@@ -28,6 +26,7 @@
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT) :: dzCL_sis(:)  !> bedload evolution per Class  [ m ]
       REAL (KIND=R8),INTENT(IN)    :: time         !> time [ s ]
+      INTEGER       ,INTENT(IN)    :: KNOLG(*)     ! index list: Local to Global node index
       INTEGER       ,INTENT(IN)    :: m            !> number of Action
 !
 #ifndef  NESTOR_INTERFACES
@@ -45,9 +44,10 @@
 !
       n = A%FieldDumpID
 !
-      !_________________________________________________________
-      !                                                        /
-      IF( A%FirstTimeActive )  THEN  !________________________/
+      !___________________________________________________________
+      !                                                          _|
+      !                                                        _|
+      IF( A%FirstTimeActive )  THEN  !________________________|
 !
         A%Solo = .FALSE.
         IF( A%ActionTypeStr(1:12) == 'Dump_by_time') THEN !> If Dump_by_Time is not part
@@ -97,8 +97,9 @@
           CALL InfoMessage( A, m, time )
         ENDIF
 !                                  ___________________________
-      ENDIF  !( A%FirstTimeActive )                           \
-      !________________________________________________________\
+      ENDIF  !( A%FirstTimeActive )                           |_
+      !                                                         |_
+      !___________________________________________________________|
 !
       IF( .NOT. A%FirstTimeActive ) THEN
 !
@@ -157,9 +158,10 @@
           A%tsCount = A%tsCount + 1
           IF( A%tsCount  >=  A%nts ) THEN !> The action is over
             A%State = 9                   !> 9 = Action for ever inactive
-            CALL Dealloc_Dump_Field( A )
+            CALL Write_Node_Info( 'dump', A, m, time, KNOLG )
             CALL InfoMessage( A, m, time )
-           !IF(ParallelComputing) A%sumInput = P_DSUM(A%sumInput)
+            CALL Dealloc_Dump_Field( A )
+          !IF(ParallelComputing) A%sumInput = P_DSUM(A%sumInput)
           ENDIF
         ENDIF !( A%Solo )
 !

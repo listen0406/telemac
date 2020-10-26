@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE USER_TRSCE
-!                    *********************
+!                   *********************
+                    SUBROUTINE USER_TRSCE
+!                   *********************
 !
      &(TIME, I, ITRAC, TRSCE)
 !
@@ -25,8 +25,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC2D, ONLY: AT,ENTET,NTRAC,TSCE,NREJET,
-     &                                  T2D_FILES,T2DVEF,OKTRSCE
+      USE DECLARATIONS_TELEMAC2D, ONLY: TSCE
 !
       IMPLICIT NONE
 !

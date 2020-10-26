@@ -35,7 +35,6 @@
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
 !      dbug WRITE(6,*)'?>-------  SR Calculate_PlanarLevel --------'
-      iSmaller = 0
 
       SRname%s = "Calculate_PlanarLevel"  ! subroutine name
 !
@@ -46,6 +45,7 @@
       ALLOCATE( testZ( F%nNodes ) )
       iteration = 0
       iBigger   = 1
+      iSmaller  = 1
       iOld      = 1
       offset    = 1.0D0   !   0.5D0
       step      = 0.5D0
@@ -190,7 +190,7 @@
           ENDIF
           !---------------------------------------------------------------
         ENDDO  ! iteration loop to find dz
-      ENDIF ! doWhat == 1
+      ENDIF ! doWhat == 2
 !
       DEALLOCATE( testZ )
 !

@@ -88,6 +88,18 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_tide-jmj_type_gen.cas')
 
 
+        # tide on translated mesh scalar mode real gen
+        self.add_study('vnv_9',
+                       'telemac2d',
+                       't2d_tide_local-jmj_real_gen.cas')
+
+
+        # tide on translated mesh scalar mode type gen
+        self.add_study('vnv_10',
+                       'telemac2d',
+                       't2d_tide_local-jmj_type_gen.cas')
+
+
 
     def _check_results(self):
         """
@@ -97,17 +109,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_tide-jmj_type.slf',
-                            eps=[4.E-3, 3.E-3, 3.E-4, 3.E-4, 3.E-3])
+                            eps=[4.E-3, 5.E-3, 4.E-4, 4.E-4, 3.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_tide-jmj_type.slf',
-                            eps=[5.E-3, 3.E-3, 4.E-4, 4.E-4, 3.E-3])
+                            eps=[5.E-3, 4.E-3, 5.E-4, 5.E-4, 3.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[5.E-3, 4.E-3, 5.E-4, 5.E-4, 2.E-3])
+                            eps=[5.E-3, 4.E-3, 5.E-4, 5.E-4, 4.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
@@ -142,12 +154,22 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_7:T2DRES',
                             'f2d_tide-jmj_real_gen.slf',
-                            eps=[7.E-4, 7.E-4, 2.E-4, 2.E-4, 9.E-4])
+                            eps=[1.3E-3, 1.2E-3, 2.E-4, 2.E-4, 1.7E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:T2DRES',
                             'f2d_tide-jmj_type_gen.slf',
-                            eps=[4.E-3, 3.E-3, 3.E-4, 3.E-4, 3.E-3])
+                            eps=[4.E-3, 3.E-3, 4.E-4, 4.E-4, 3.E-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'f2d_tide_local-jmj_real_gen.slf',
+                            eps=[7.E-4, 8.E-4, 6.E-4, 6.E-4, 1.E-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:T2DRES',
+                            'f2d_tide_local-jmj_type_gen.slf',
+                            eps=[4.E-3, 4.E-3, 4.E-4, 4.E-4, 3.E-3])
 
 
     def _post(self):

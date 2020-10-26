@@ -27,7 +27,7 @@
       !--------------------- local variables ---------------
       INTEGER         :: U, LenT
       INTEGER         :: LenA, LenB, LenC, LenD  ! length of string A, of string B, of ...
-      CHARACTER (256) :: StrT
+      CHARACTER (512) :: StrT
       CHARACTER   (8) :: char_ipid   ! to store the value of ipid as string
 !
 669   FORMAT(' ?>',9(/,' ?> error:'))       ! write 9 pseudo empty lines like " ?> error:         "                                                                  !

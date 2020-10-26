@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE KEPINI
-!                    *****************
+!                   *****************
+                    SUBROUTINE KEPINI
+!                   *****************
 !
      &(AK,EP,U,V,Z,ZF,NPOIN2,NPLAN,DNUVIH,DNUVIV,KARMAN,CMU,KMIN,EMIN)
 !
@@ -68,7 +68,7 @@
 !
       INTEGER IPOIN2,IPLAN
 !
-      INTRINSIC LOG, SQRT, MAX
+      INTRINSIC SQRT, MAX
 !
       DOUBLE PRECISION, PARAMETER :: FICTIFEPS = 2.D0
 !

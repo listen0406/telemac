@@ -5,7 +5,10 @@
 BOUNDARY CONDITIONS FILE : geo_init_cin.cli
 GEOMETRY FILE            : geo_init.slf
 RESULTS FILE             : r2d_init_cin.slf
-LIQUID BOUNDARIES FILE   : lqd_init.qsl
+LIQUID BOUNDARIES FILE   : lqd_init_date.qsl
+
+ORIGINAL DATE OF TIME    : 1900;1;1
+ORIGINAL HOUR OF TIME    : 0;0;0
 /
 /----------------------------------------------------------------------
 /                        OPTIONS GENERALES

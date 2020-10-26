@@ -328,7 +328,7 @@ arrays \telfile{X} and \telfile{Y} containing the coordinates of all the nodes
 and array \telfile{IKLE} containing the connectivity table.
 
 This file can also contain bottom topography information and/or
-friction coefficient at each mesh point.
+friction coefficient or friction ID at each mesh point.
 
 \telemac{2D} stores information on the geometry at the start of the results file.
 Because of this, the computation results file can be used as a geometry file
@@ -749,3 +749,21 @@ If necessary, the user can refer to the subroutine \telfile{RECEDING}.
 Note that release 7.0 of \telemac{2D} allows taking into account the phenomena
 of dyke failure.
 This function is described in detail in Section \ref{sec:dykes}.
+
+\subsection{Files dedicated to \nestor}
+
+When using the module \nestor to carry out dredge or dump activities, these
+files are used to specify the action, location, geometry and the last status.
+The keywords identifying these files are:
+
+\begin{itemize}
+\item \telkey{NESTOR ACTION FILE},
+
+\item \telkey{NESTOR POLYGON FILE},
+
+\item \telkey{NESTOR SURFACE REFERENCE FILE},
+
+\item \telkey{NESTOR RESTART FILE}.
+\end{itemize}
+
+These files are described in detail in the \nestor User Manual. 

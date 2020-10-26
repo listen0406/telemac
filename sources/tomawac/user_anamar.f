@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE USER_ANAMAR
-!                    **********************
+!                   **********************
+                    SUBROUTINE USER_ANAMAR
+!                   **********************
 !***********************************************************************
 ! TOMAWAC
 !***********************************************************************
@@ -25,8 +25,8 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_USER_ANAMAR => USER_ANAMAR
-      USE DECLARATIONS_TOMAWAC, ONLY : UC  , VC  , DEPTH  , ZM1 , ZM2 ,
-     &  DZHDT , X  , Y  , NPOIN2 ,  AT  , DDC , LT
+!     USE DECLARATIONS_TOMAWAC, ONLY : UC  , VC  , DEPTH  , ZM1 , ZM2 ,
+!    &  DZHDT , X  , Y  , NPOIN2 ,  AT  , DDC , LT
       IMPLICIT NONE
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

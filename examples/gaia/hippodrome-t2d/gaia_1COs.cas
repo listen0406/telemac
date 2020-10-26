@@ -20,8 +20,8 @@ OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
 /---------------------------------------------------------------------
 ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY = 1
 SOLVER FOR DIFFUSION OF SUSPENSION   = 1
-ACCURACY FOR DIFFUSION OF SUSPENSION = 1.D-12
-MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR SUSPENSION = 200
+ACCURACY FOR DIFFUSION OF SUSPENSION = 1.D-6
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR SUSPENSION = 60
 /-----------------------------------------------------------------------
 / TYPE OF SEDIMENT
 /-----------------------------------------------------------------------
@@ -37,7 +37,11 @@ BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 5
 /
 SUSPENSION FOR ALL SANDS                 = YES
 SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 1
+/---------------------------------------------------------------------/
+/ NUMERICAL PARAMETERS
 /---------------------------------------------------------------------
+SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS = 1
+/---------------------------------------------------------------------/
 / SURFACE BED PARAMETERS
 /---------------------------------------------------------------------
 SKIN FRICTION CORRECTION = 0

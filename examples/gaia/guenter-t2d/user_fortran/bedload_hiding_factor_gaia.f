@@ -1,6 +1,6 @@
-!                *************************************
-                 SUBROUTINE BEDLOAD_HIDING_FACTOR_GAIA
-!                *************************************
+!               *************************************
+                SUBROUTINE BEDLOAD_HIDING_FACTOR_GAIA
+!               *************************************
 !
      &(ACLADM, HIDFAC, NPOIN, HIDI, DCLA, K_H_Y, HIDING)
 !
@@ -90,7 +90,7 @@
 !
       ELSEIF(HIDFAC == 5)THEN
         DO J=1,NPOIN
-           HIDING%R(J)=(DCLA/ACLADM%R(J))**(-0.8D0)
+          HIDING%R(J)=(DCLA/ACLADM%R(J))**(-0.8D0)
         ENDDO
 
       ELSE

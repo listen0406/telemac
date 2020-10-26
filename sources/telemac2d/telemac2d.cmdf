@@ -1153,6 +1153,8 @@ files: friction_def.f
   user_vvsce.f
   vvsce.f
   prosou.f
+  user_rain.f
+  prosou_fv.f
   smagor.f
   spalallcl.f
   spalallin.f
@@ -1227,7 +1229,6 @@ files: friction_def.f
   gradnod.f
   gradz.f
   second_order.f
-  nonnewt_fv.f
   source_moment.f
   volfin.f
   wall_friction.f

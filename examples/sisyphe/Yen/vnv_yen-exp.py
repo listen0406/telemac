@@ -76,6 +76,9 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.e-4])
 
 
+
+
+
     def _post(self):
         """
         Post-treatment processes
@@ -84,8 +87,24 @@ class VnvStudy(AbstractVnvStudy):
         import matplotlib.image as image
         import matplotlib.pyplot as plt
         import numpy as np
+        from postel.plot_vnv import vnv_plot2d
         #TODO: Replace by postel ?
         #TODO: Remove yen*.py files
+
+        vnv1_t2dres = self.get_study_file('vnv_1:T2DRES')
+        res_vnv_1_t2dres = TelemacFile(vnv1_t2dres)
+
+        # Plotting bottom at record 0 with mesh
+        vnv_plot2d('BOTTOM',
+                   res_vnv_1_t2dres,
+                   record=0,
+                   filled_contours=True,
+                   plot_mesh=True,
+                   fig_size=(7.5, 9),
+                   aspect_ratio='equal',
+                   fig_name='img/bottom')
+
+
         slf = TelemacFile(self.get_study_file('vnv_1:SISRES'))
         mesh = np.array(slf.ikle3)
         meshx = slf.meshx
@@ -139,14 +158,13 @@ class VnvStudy(AbstractVnvStudy):
         plt.plot(distance_profile_90, evolution_cut_90, "<--",
                  color="green", label="Simulation")
         plt.xlabel("Distance [m]")
-        plt.ylabel("Evolution [m]")
+        plt.ylabel("Normalised evolution")
         plt.grid()
         plt.xlim([0.0, 1.0])
         plt.legend()
         title = "Cross_sections_90"
         plt.title(title)
         print(" "*8+"~> Plotting img/"+title)
-        plt.savefig("img/"+title + ".pdf")
         plt.savefig("img/"+title + ".png")
         plt.clf()
 
@@ -156,14 +174,13 @@ class VnvStudy(AbstractVnvStudy):
         plt.plot(distance_profile_180, evolution_cut_180, "<--",
                  color="green", label="Simulation")
         plt.xlabel("Distance [m]")
-        plt.ylabel("Evolution [m]")
+        plt.ylabel("Normalised evolution")
         plt.grid()
         plt.xlim([0.0, 1.0])
         plt.legend()
         title = "Cross_sections_180"
         plt.title(title)
         print(" "*8+"~> Plotting img/"+title)
-        plt.savefig("img/"+title + ".pdf")
         plt.savefig("img/"+title + ".png")
         plt.clf()
 
@@ -186,18 +203,18 @@ class VnvStudy(AbstractVnvStudy):
                         levels, extend='both', alpha=0.6)
 
         cbar = plt.colorbar()
-        cbar.set_label('EVOLUTION')
+        cbar.set_label('NORMALISED EVOLUTION')
         #plt.legend()
 
-        data_xmin = 96.6819 -0.12
-        data_xmax = 105.6819 + 0.4
-        data_ymin = 42.6371 + 1
-        data_ymax = 42.6371 + 1.01
+        data_xmin = 96.6819 -0.08
+        data_xmax = 105.6819 + 0.37
+        data_ymin = 42.6371 + 0.95
+        data_ymax = 42.6371 + 0.95
         plt.xlim([data_xmin, data_xmax])
         plt.ylim([data_ymin, data_ymax])
 
-        fig_name = "img/EvolutionR05"
-        img = image.imread('data/PaperDataRun5.png')
+        fig_name = "img/EvolutionR04"
+        img = image.imread('data/PaperDataRun4.png')
 
         xmin = data_xmin -0.2
         xmax = data_xmax -0.055
@@ -209,6 +226,5 @@ class VnvStudy(AbstractVnvStudy):
         ax.imshow(img, aspect=1, extent=[xmin, xmax, ymin, ymax], zorder=+1)
         plt.tight_layout()
         print(" "*8+"~> Plotting "+fig_name)
-        plt.savefig(fig_name + ".pdf", dpi=300)
         plt.savefig(fig_name + ".png", dpi=300)
         plt.clf()

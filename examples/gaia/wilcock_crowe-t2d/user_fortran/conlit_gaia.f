@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE CONLIT_GAIA
-!                    **********************
+!                   **********************
+                    SUBROUTINE CONLIT_GAIA
+!                   **********************
 !
 !***********************************************************************
 ! GAIA
@@ -18,15 +18,12 @@
       USE DECLARATIONS_TELEMAC
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX, P_ISUM, P_DSUM
+      USE INTERFACE_PARALLEL, ONLY : P_MAX, P_SUM, P_SUM
       IMPLICIT NONE
 !
-      INTEGER I,K,IFRLIQ,IRANK,ISAND
+      INTEGER I,K,IFRLIQ,ISAND
       INTEGER YADEB(MAXFRO)
       INTEGER :: NODES_INFLOW
-!
-      DOUBLE PRECISION, EXTERNAL :: CGL_GAIA
-      DOUBLE PRECISION, EXTERNAL :: QGL_GAIA
 !
 
       DOUBLE PRECISION QOUT(NSICLA)
@@ -50,11 +47,11 @@
 !     WE COMPUTE QSOUT FOR EACH CLASS OF SEDIMENT
       IF(NSICLA.GT.1) THEN
 !     TO BE MODIFIED IF MORE OR LESS THAN 5 CLASSES
-          CALL OS('X=Y     ',X=T2,Y=FLBCLA%ADR(1)%P)
-          CALL OS('X=Y     ',X=T3,Y=FLBCLA%ADR(2)%P)
-          CALL OS('X=Y     ',X=T4,Y=FLBCLA%ADR(3)%P)
-          CALL OS('X=Y     ',X=T5,Y=FLBCLA%ADR(4)%P)
-          CALL OS('X=Y     ',X=T6,Y=FLBCLA%ADR(5)%P)
+        CALL OS('X=Y     ',X=T2,Y=FLBCLA%ADR(1)%P)
+        CALL OS('X=Y     ',X=T3,Y=FLBCLA%ADR(2)%P)
+        CALL OS('X=Y     ',X=T4,Y=FLBCLA%ADR(3)%P)
+        CALL OS('X=Y     ',X=T5,Y=FLBCLA%ADR(4)%P)
+        CALL OS('X=Y     ',X=T6,Y=FLBCLA%ADR(5)%P)
       ENDIF
 !
       DO I=1, NSICLA
@@ -89,18 +86,18 @@
         ENDIF
 ! COMPUTE THE SUM OF THE EXITING VOLUMES OF SEDIMENT AT EACH NODE FOR EACH SIZE FRACTION
         IF(LIQBOR%I(K).EQ.KSORT) THEN
-           IF(AT0.LE.2.0E-2) THEN ! ONLY FOR INITIALIZATION PURPOSES
-             DO I=1, NSICLA
-               QOUT(I)=0.D0
-             ENDDO
+          IF(AT0.LE.2.0E-2) THEN ! ONLY FOR INITIALIZATION PURPOSES
+            DO I=1, NSICLA
+              QOUT(I)=0.D0
+            ENDDO
           ELSE
 ! TO BE MODIFIED IF MORE OR LESS THAN 5 CLASSES
-              QOUT(1)=QOUT(1)+T2%R(K)
-              QOUT(2)=QOUT(2)+T3%R(K)
-              QOUT(3)=QOUT(3)+T4%R(K)
-              QOUT(4)=QOUT(4)+T5%R(K)
-              QOUT(5)=QOUT(5)+T6%R(K)
-           ENDIF
+            QOUT(1)=QOUT(1)+T2%R(K)
+            QOUT(2)=QOUT(2)+T3%R(K)
+            QOUT(3)=QOUT(3)+T4%R(K)
+            QOUT(4)=QOUT(4)+T5%R(K)
+            QOUT(5)=QOUT(5)+T6%R(K)
+          ENDIF
         ENDIF
 !       CASES WHERE WE HAVE A PRESCRIBED DISCHARGE
 !
@@ -136,14 +133,14 @@
 !
       DO I=1, NSICLA
         IF(NCSIZE.GT.1) THEN
-          QOUT(I)=P_DSUM(QOUT(I))
+          QOUT(I)=P_SUM(QOUT(I))
         ENDIF
       ENDDO
-      IF(NCSIZE.GT.1) J=P_ISUM(J)
+      IF(NCSIZE.GT.1) J=P_SUM(J)
 !
       IF(NFRLIQ.GT.0) THEN
         DO IFRLIQ=1,NFRLIQ
-          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
+          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
           IF(YADEB(IFRLIQ).EQ.1) THEN
 !
             IF(NSICLA.GT.1) THEN
@@ -158,7 +155,7 @@
                         QBOR%ADR(I)%P%R(K)=0.0D0
                     ENDIF
                     IF (QBOR%ADR(I)%P%R(K).LT.1.0D-12) THEN
-                       QBOR%ADR(I)%P%R(K)=0.0D0
+                      QBOR%ADR(I)%P%R(K)=0.0D0
                     ENDIF
                   ENDIF
                 ENDDO

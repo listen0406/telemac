@@ -4,7 +4,7 @@ Strucuture for a Telemac study
 import numpy as np
 from telapy.api.t2d import Telemac2d
 from mpi4py import MPI
-import telapy.tools.polygon as polygon
+import utils.polygon as polygon
 
 
 class StudyTelemac2D(object):

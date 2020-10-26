@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE USER_UTIMP_TELEMAC2D
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE USER_UTIMP_TELEMAC2D
+!                   *******************************
 !
      &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
@@ -35,6 +35,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -46,27 +47,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVAR,J,NRFO,INUM(14),IH,I,ITRAC
+      INTEGER NRFO,I
 !
-      DOUBLE PRECISION ERREUR,FLUX1,PERDUE,DENOM,RELATI
-      DOUBLE PRECISION XMES(14),YMES(14),HAUT(14),ARR_TIME(3)
-      DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
-      EXTERNAL P_DMAX,P_DMIN,P_DSUM
-      LOGICAL FIND_ARR_TIME(3)
-      LOGICAL DEJA_UTIMP
-!
-      DATA    DEJA_UTIMP /.FALSE./
-!
-      SAVE INUM,IH,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP
-      DOUBLE PRECISION ERRL1,ERRL2,ERRLINF,A
-!
-      INTEGER IREF
-      DOUBLE PRECISION TIMEREF
-      INTEGER FINDREF(500)
-!
-      INTEGER IELEM,I1,I2,I3
-      DOUBLE PRECISION X1,Y1,X2,Y2,X3,Y3
-      DOUBLE PRECISION DETM
+      DOUBLE PRECISION PERDUE
 !
 !     CUSTOM PRINTOUT PERIOD
       LOGICAL USE_CUSTOM_LEOPRD
@@ -84,7 +67,7 @@
       DOUBLE PRECISION ECTOT,ETOT
       DOUBLE PRECISION MASSBALANCE
 
-      integer id
+      INTEGER ID
 !
 !-----------------------------------------------------------------------
 !
@@ -185,8 +168,8 @@
 ! TOTAL ENERGY BALANCE
 !
         IF(NCSIZE.GT.1) THEN
-          EPTOT = P_DSUM(EPTOT)
-          ECTOT = P_DSUM(ECTOT)
+          EPTOT = P_SUM(EPTOT)
+          ECTOT = P_SUM(ECTOT)
         ENDIF
 !
         ETOT = EPTOT+ECTOT

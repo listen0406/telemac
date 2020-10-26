@@ -17,6 +17,8 @@ RESULTS FILE             : 'gai_tidal_flats.slf'
 /----------------------------------------------------------------------/
 /   SEDIMENT TRANSPORT
 /----------------------------------------------------------------------/
+INITIAL SUSPENDED SEDIMENTS CONCENTRATION VALUES = 0.0
+PRESCRIBED SUSPENDED SEDIMENTS CONCENTRATION VALUES  = 0.D0
 CLASSES TYPE OF SEDIMENT : CO
 /
 ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY = 1 / SET_DIF scheme
@@ -51,17 +53,23 @@ BETA                                       = 1.3
 /----------------------------------------------------------------------/
 / OUTPUTS
 /----------------------------------------------------------------------/
-VARIABLES FOR GRAPHIC PRINTOUTS ='U,V,H,B,CS1,N,P,E,1A1,1ES'
+VARIABLES FOR GRAPHIC PRINTOUTS ='U,V,H,B,CS1,SVZ1,N,P,E,1A1,1ES,C2DS1'
 MASS-BALANCE         = YES
 /----------------------------------------------------------------------/
 / NUMERICAL STUFF
 /----------------------------------------------------------------------/
 FINITE VOLUMES       = NO
 THETA IMPLICITATION FOR SUSPENSION      = 0.5
+SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS = 13
+SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS = 1
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR SUSPENSION = 50
+SOLVER FOR DIFFUSION OF SUSPENSION = 3
 /
 /----------------------------------------------------------------------/
 /  PHYSICAL PARAMETERS
 /----------------------------------------------------------------------/
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF SUSPENDED SEDIMENTS    = 0.01
+COEFFICIENT FOR VERTICAL DIFFUSION OF SUSPENDED SEDIMENTS      = 1.E-6
 TIDAL FLATS                                   = YES
 OPTION FOR THE TREATMENT OF TIDAL FLATS       = 1
 MINIMAL VALUE OF THE WATER HEIGHT             = 0.1

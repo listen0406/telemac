@@ -1,6 +1,6 @@
-!                **************************
-                 SUBROUTINE USER_BEDLOAD_QB
-!                **************************
+!               **************************
+                SUBROUTINE USER_BEDLOAD_QB
+!               **************************
      & (HN, U2D, V2D, THETAC, HOULE, HW, TW, THETAW,
      &  TOB,TOBW,TOBCW_MEAN,TOBCW_MAX, DCLA, DENS, GRAV, DSTAR, AC,
      &  XMVE, XMVS, TETAP, MU, NPOIN, QSC, QSS, CSTAEQ)
@@ -64,7 +64,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: I
-      DOUBLE PRECISION :: C1, C2, T, UNORM
+      DOUBLE PRECISION :: UNORM
       DOUBLE PRECISION, PARAMETER :: ACOEFF = 0.00167D0 ! Sediment transport param (m^2s^-1)
 !
 !======================================================================!
@@ -81,7 +81,7 @@
 !
       DO I = 1, NPOIN
         UNORM = SQRT(U2D%R(I)**2+V2D%R(I)**2)
-        QSC%R(I) = ACOEFF * (U2D%R(I)**2+V2D%R(I)**2) * UNORM   ! Grass (1981) type bedload (total load)
+        QSC%R(I) = ACOEFF * (U2D%R(I)**2+V2D%R(I)**2) * UNORM *XMVS  ! Grass (1981) type bedload (total load)
 !   QSC%R(I) += ACOEFF * V2D%R(I) * (U2D%R(I)**2+V2D%R(I)**2)
         QSS%R(I) = 0.D0                                            ! Zero suspended load
       ENDDO

@@ -6,17 +6,17 @@
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
-# ~~> dependencies towards standard python
-from data_manip.computation.triangulation import triangulation_from_data
-from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines, \
-        vnv_plot1d_history
-from postel.plot2d import plot2d_triangle_mesh, plot2d_scalar_filled_contour, \
-        plot2d_spectrum
-from postel.plot1d import plot1d
-from utils.exceptions import TelemacException
 import argparse
 import matplotlib.pyplot as plt
+# Unsued but must be kept
 from mpl_toolkits.mplot3d import Axes3D
+import numpy as np
+# ~~> dependencies towards standard python
+from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines, \
+        vnv_plot1d_history
+from postel.plot2d import plot2d_spectrum
+from postel.plot1d import plot1d
+from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -86,13 +86,13 @@ def arg_points(string):
         try:
             x, y = map(float, string.split(','))
             return x, y
-        except Exception as e:
+        except Exception:
             raise argparse.ArgumentTypeError("Points must be x,y")
     elif n_coords == 3:
         try:
             x, y, z = map(float, string.split(','))
             return x, y, z
-        except Exception as e:
+        except Exception:
             raise argparse.ArgumentTypeError("Points must be x,y,z")
     else:
         raise argparse.ArgumentTypeError("Points must be either x,y or x,y,z")
@@ -424,6 +424,25 @@ def add_options_spe_ang(subparser):
     return subparser
 
 
+def add_options_poly(subparser):
+    """
+    Defines options for poly action
+
+    @param subparser (ArgumentParser) The subparser
+
+    @returns the update subparser
+    """
+    parser = subparser.add_parser('poly',
+                                  help='Plot history for a list of points')
+
+    parser.add_argument(
+        "shp_file",
+        help="Name of the shape file")
+
+    return subparser
+
+
+
 def plot_var(res, var, record=-1, time=None, add_mesh=False,
              fig_name=''):
     """
@@ -470,9 +489,13 @@ def plot_mesh2d(res, display_bnd=False,
     """
     if (display_bnd or display_liq_bnd) and res.boundary_file == '':
         raise TelemacException(
-                "bnd_file is mandatory if using --bnd or --liq-bnd")
+            "bnd_file is mandatory if using --bnd or --liq-bnd")
 
-    vnv_plot2d(res.varnames[0], res,
+    try:
+        varname = res.varnames[0]
+    except IndexError:
+        varname = ''
+    vnv_plot2d(varname, res,
                plot_mesh=True,
                annotate_bnd=display_bnd,
                annotate_liq_bnd=display_liq_bnd,
@@ -530,20 +553,18 @@ def plot_vertical_slice(res, varname, poly,
     # If time is positive searched for record
     if time is not None:
         rrecord = res.get_closest_record(time)
-        ttime = time
     else:
         rrecord = record
-        ttime = res.times[record]
 
     vnv_plot2d(
-            varname,
-            res,
-            poly=poly,
-            plot_mesh=add_mesh,
-            record=rrecord,
-            filled_contours=True,
-            aspect_ratio="equal",
-            fig_name=fig_name)
+        varname,
+        res,
+        poly=poly,
+        plot_mesh=add_mesh,
+        record=rrecord,
+        filled_contours=True,
+        aspect_ratio="equal",
+        fig_name=fig_name)
 
 
 def plot_horizontal_slice(res, varname, plane, record=-1, time=None,
@@ -683,3 +704,24 @@ def plot_spe_ang(res, points=None, record=-1, time=None, fig_name=''):
         plt.show()
 
     plt.close(fig)
+
+def plot_poly(polys):
+    """
+    Plotting polygons
+    """
+    # my_poly is a list of list containing the (x,y) coordinate
+    if np.array(polys).ndim == 2:
+        ppolys = [polys]
+    else:
+        ppolys = polys
+    print('Number of shapes: %d' % len(polys))
+
+    # First polyline
+    _, ax = plt.subplots()
+    for poly in ppolys:
+        ppoly = np.array(poly)
+        ax.plot(ppoly[:, 0], ppoly[:, 1], 'o-')
+
+    ax.grid()
+
+    plt.show()

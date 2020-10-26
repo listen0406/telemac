@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE USER_BORD3D
-!                    **********************
+!                   **********************
+                    SUBROUTINE USER_BORD3D
+!                   **********************
 !
 !
 !***********************************************************************
@@ -57,8 +57,6 @@
 !     &                 U_MF2
 !      DOUBLE PRECISION FROUD,TEMP0,TEMP1
 !!
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX
       INTEGER IPOIN2,NP,IBORD,IFRLIQ,K,I3D,MSK1,IJK,NFO1
       INTEGER YADEB(MAXFRO)
       DOUBLE PRECISION DZ,Z_MF,UET1,UET2,H_MF,S_MF1,S_MF2,XI_S,U_MF1,
@@ -247,7 +245,7 @@
 !      IF(NDEBIT.NE.0) THEN
 !        MSK1=1
 !        IF(NDEBIT.GE.IFRLIQ) THEN
-!          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
+!          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
 !          IF(YADEB(IFRLIQ).EQ.1) THEN
 !            CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
 !     &                     UBORL%R,VBORL%R,
@@ -422,7 +420,7 @@
       IF(NDEBIT.NE.0) THEN
         MSK1=1
         IF(NDEBIT.GE.IFRLIQ) THEN
-          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
+          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
           IF(YADEB(IFRLIQ).EQ.1) THEN
             CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
      &                     UBORL%R,VBORL%R,

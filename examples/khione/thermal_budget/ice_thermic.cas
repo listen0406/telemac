@@ -2,13 +2,11 @@
 /
 / Steering file for the thermal and ice processes: KHIONE
 /
-/ This case validates the thermic process of the KHIONE component
-/
  TITLE = 'Thermic process in a box'
 /
 /----------------------------------------------------------------------
 /  FILES
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  GEOMETRY FILE             = 'geo_thermic.slf'
  BOUNDARY CONDITIONS FILE  = 'geo_thermic.cli'
@@ -16,7 +14,7 @@
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'PHPS, PHIB, PHIE, PHIH, PHIP'
 /
@@ -25,30 +23,28 @@
 /
 /----------------------------------------------------------------------
 /  INITIAL CONDITIONS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
-/ COMPUTATION CONTINUED           = NO
-/ INITIAL CONDITIONS              = PARTICULAR
+WATER DENSITY = 1000.
 /
 /----------------------------------------------------------------------
 /  CST METEOROLOGY PARAMETERS
 /  (USE IF NO METEO.lqd IN T2D STEERING FILE)
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
 / AIR TEMPERATURE      = -10.0
 / DEWPOINT TEMPERATURE =   0.0
 / CLOUD COVER          =   0.0
 / VISIBILITY           =   1.E9
-/
 / RAIN                 =   0.0
-/
 / WIND XY-COMPONENTS   =   0.;0.
 / RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
 /
 /----------------------------------------------------------------------
 /  CALIBRATION COEFFICIENT FOR HEAT EXCHANGES
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
+ ATMOSPHERE-WATER EXCHANGE MODEL = 1
  SOLAR CONSTANT = 1380.
  COEFFICIENT FOR CALIBRATION OF BACK RADIATION = 1.
  COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT = 1.

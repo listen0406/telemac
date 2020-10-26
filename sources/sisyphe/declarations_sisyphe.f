@@ -1,6 +1,6 @@
-!                    ***************************
-                     MODULE DECLARATIONS_SISYPHE
-!                    ***************************
+!                   ***************************
+                    MODULE DECLARATIONS_SISYPHE
+!                   ***************************
 !
 !
 !***********************************************************************
@@ -672,6 +672,7 @@
 !      MAXIMUM NUMBER OF OUTPUT VARIABLES
 !
       INTEGER, PARAMETER :: MAXVAR = 500
+      INTEGER :: NVAR_SIS
 !
 !     MAXIMUM NUMBER OF (LIQUID BOUNDARIES, SOLID BOUNDARIES)
 !

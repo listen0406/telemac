@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE USER_UTIMP_TELEMAC2D
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE USER_UTIMP_TELEMAC2D
+!                   *******************************
 !
      &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
@@ -35,6 +35,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -46,27 +47,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVAR,J,NRFO,INUM(14),IH,I,ITRAC
-!
-      DOUBLE PRECISION ERREUR,FLUX1,PERDUE,DENOM,RELATI
-      DOUBLE PRECISION XMES(14),YMES(14),HAUT(14),ARR_TIME(3)
-      DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
-      EXTERNAL P_DMAX,P_DMIN,P_DSUM
-      LOGICAL FIND_ARR_TIME(3)
-      LOGICAL DEJA_UTIMP
-!
-      DATA    DEJA_UTIMP /.FALSE./
-!
-      SAVE INUM,IH,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP
-      DOUBLE PRECISION ERRL1,ERRL2,ERRLINF,A
-!
-      INTEGER IREF
-      DOUBLE PRECISION TIMEREF
-      INTEGER FINDREF(500)
-!
-      INTEGER IELEM,I1,I2,I3
-      DOUBLE PRECISION X1,Y1,X2,Y2,X3,Y3
-      DOUBLE PRECISION DETM
+      INTEGER I
 !
 !     CUSTOM PRINTOUT PERIOD
       LOGICAL USE_CUSTOM_LEOPRD
@@ -191,8 +172,8 @@
 ! TOTAL ENERGY BALANCE
 !
         IF(NCSIZE.GT.1) THEN
-          EPTOT = P_DSUM(EPTOT)
-          ECTOT = P_DSUM(ECTOT)
+          EPTOT = P_SUM(EPTOT)
+          ECTOT = P_SUM(ECTOT)
         ENDIF
 !
         ETOT = EPTOT+ECTOT
@@ -329,25 +310,25 @@
 !
 !       IF PARALLEL, SUM ON ALL PARTITIONS
         IF(NCSIZE.GT.1) THEN
-          ERRLINF_H = P_DMAX(ERRLINF_H)
-          ERRLINF_U = P_DMAX(ERRLINF_U)
-          ERRLINF_V = P_DMAX(ERRLINF_V)
-          ERRLINF_HU = P_DMAX(ERRLINF_HU)
-          ERRLINF_HV = P_DMAX(ERRLINF_HV)
+          ERRLINF_H = P_MAX(ERRLINF_H)
+          ERRLINF_U = P_MAX(ERRLINF_U)
+          ERRLINF_V = P_MAX(ERRLINF_V)
+          ERRLINF_HU = P_MAX(ERRLINF_HU)
+          ERRLINF_HV = P_MAX(ERRLINF_HV)
 !
-          ERRL1_H = P_DSUM(ERRL1_H)
-          ERRL1_U = P_DSUM(ERRL1_U)
-          ERRL1_V = P_DSUM(ERRL1_V)
-          ERRL1_HU = P_DSUM(ERRL1_HU)
-          ERRL1_HV = P_DSUM(ERRL1_HV)
+          ERRL1_H = P_SUM(ERRL1_H)
+          ERRL1_U = P_SUM(ERRL1_U)
+          ERRL1_V = P_SUM(ERRL1_V)
+          ERRL1_HU = P_SUM(ERRL1_HU)
+          ERRL1_HV = P_SUM(ERRL1_HV)
 !
-          ERRL2_H = P_DSUM(ERRL2_H)
-          ERRL2_U = P_DSUM(ERRL2_U)
-          ERRL2_V = P_DSUM(ERRL2_V)
-          ERRL2_HU = P_DSUM(ERRL2_HU)
-          ERRL2_HV = P_DSUM(ERRL2_HV)
+          ERRL2_H = P_SUM(ERRL2_H)
+          ERRL2_U = P_SUM(ERRL2_U)
+          ERRL2_V = P_SUM(ERRL2_V)
+          ERRL2_HU = P_SUM(ERRL2_HU)
+          ERRL2_HV = P_SUM(ERRL2_HV)
 !
-          MASSTOT = P_DSUM(MASSTOT)
+          MASSTOT = P_SUM(MASSTOT)
         ENDIF
 !
         ERRL1_H = ERRL1_H/MASSTOT

@@ -1,13 +1,10 @@
 /----------------------------------------------------------------------
 /
-/ This case validates the interaction of the KHIONE component
-/   with wetting and drying processes, specifically the thermal budget
-/
 / Steering file for the hydrodynamics: KHIONE
 /
 /----------------------------------------------------------------------
 /  FILES
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  GEOMETRY FILE                = 'geo_sineflume.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_sineflume.cli'
@@ -15,55 +12,60 @@
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
- VARIABLES FOR GRAPHIC PRINTOUTS  = 'ICETYPE,COV_THT,COV_DYN'
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'ICETYPE,COV_THT'
 /
- GRAPHIC PRINTOUT PERIOD          = 600
- LISTING PRINTOUT PERIOD          = 600
+ GRAPHIC PRINTOUT PERIOD          = 60
+ LISTING PRINTOUT PERIOD          = 60
 /
 /----------------------------------------------------------------------
-/  METEOROLOGY PARAMETERS ( ICE PROCESS = 2 )
-/----------------------------------------------------
+/  METEOROLOGY PARAMETERS
+/----------------------------------------------------------------------
 /
- AIR TEMPERATURE      = -10.0
  DEWPOINT TEMPERATURE =   0.0
- CLOUD COVER          =   0.0
  VISIBILITY           =   1.E9
 /
- RAIN                 =   0.0
+/ EQUIVALENT KEYWORD OR KEYWORD NOW IN TELEMAC-2D STEERING FILE
+/ AIR TEMPERATURE      = -15.0
+/ CLOUD COVER          =   0.0
+/ RAIN                 =   0.0
+/ WIND XY-COMPONENTS   =   0.;0.
 /
- WIND XY-COMPONENTS   =   0.;0.
  RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
 /
 /----------------------------------------------------------------------
-/  CALIBRATION COEFFICIENT FOR HEAT EXCHANGES
-/----------------------------------------------------
+/  HEAT EXCHANGES
+/----------------------------------------------------------------------
 /
+ ATMOSPHERE-WATER EXCHANGE MODEL = 0
  SOLAR CONSTANT = 0.
  WATER-AIR HEAT EXCHANGE CONSTANT = -50.
  WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.
 /
 /----------------------------------------------------------------------
-/  PHYSICAL PROPERTIES FOR FRAZIL THERMAL GROWTH
-/----------------------------------------------------
+/  FRAZIL THERMAL GROWTH
+/----------------------------------------------------------------------
 /
  NUSSELT NUMBER = 1.
- REPRESENTATIVE FRAZIL CRYSTAL LENGTH = 2.0E-3
- REPRESENATTIVE FRAZIL CRYSTAL THICKNESS = 3.0E-4
- THRESHOLD OF FRAZIL CONCENTRATION FOR THERMAL GROWTH = 1.0E-8
+ FRAZIL CRYSTALS RADIUS = 1.E-4
+ FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.
+ MODEL FOR FRAZIL SEEDING = 1
+ MINIMUM NUMBER OF FRAZIL CRYSTALS = 1000
 /
 /----------------------------------------------------------------------
-/  PHYSICAL PROPERTIES FOR STATIC BORDER ICE 
-/----------------------------------------------------
+/  STATIC BORDER ICE
+/----------------------------------------------------------------------
 /
+ BORDER ICE COVER = YES
+ ICE COVER IMPACT ON HYDRODYNAMIC = YES
  CRITICAL VELOCITY FOR STATIC BORDER ICE = 0.07
  CRITICAL WATER TEMPERATURE FOR STATIC BORDER ICE = -1.1
  CHANNEL WIDTH FOR THE COMPUTATION OF SURFACE TEMPERATURE = 25.
 /
 /----------------------------------------------------------------------
-/  PHYSICAL PROPERTIES FOR INTERACTIONS BETWEEN WATER AND SURFACE ICE
-/----------------------------------------------------
+/  INTERACTIONS BETWEEN WATER AND SURFACE ICE
+/----------------------------------------------------------------------
 /
 / FRICTION LAW FOR WATER-ICE INTERACTION:
  LAW OF ICE COVER FRICTION = 4 /(Manning)

@@ -65,7 +65,7 @@ $RAY$ is calculated by the Smith formula averaged over the vertical:
 
 where $k_e$ is the extinction coefficient of solar rays in water.
 The formula to compute $k_e$ can be chosen with the keyword
-\telkey{METHOD OF COMPUTATION OF RAY EXTINCTION COEFFICIENT} (default = 1~m$^{-1}$):
+\telkey{METHOD OF COMPUTATION OF RAY EXTINCTION COEFFICIENT} (default = 1):
 \begin{itemize}
   \item 1: Atkins formula, it is calculated either by the Secchi depth $Z_s$
 (keyword \telkey{SECCHI DEPTH}, default = 0.9~m, if it is a constant value),
@@ -74,7 +74,9 @@ The formula to compute $k_e$ can be chosen with the keyword
     where $k_{pe}$ is the coefficient of vegetal turbidity without phytoplankton
     provided with the keyword \telkey{VEGETAL TURBIDITY COEFFICIENT WITHOUT PHYTO}
     (default = 0~m$^{-1}$)
-    and $\beta$ the Moss coefficient ($\beta \approx$ 0.015).
+    and $\beta$ the Moss coefficient ($\beta \approx$ 0.015),
+  \item 3: constant given by the user with the keyword
+    \telkey{LIGHT EXTINCTION COEFFICIENT} (default = 0.2~m$^{-1}$).
 \end{itemize}
 
 $IK$ is a calibrating parameter

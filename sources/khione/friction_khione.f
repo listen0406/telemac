@@ -20,11 +20,6 @@
 !+     KFROT = 4 :  LAW OF MANNING
 !+     KFROT = 5 :  LAW OF NIKURADSE
 !
-!history  S.E. BOURBAN (HRW)
-!+        26/07/2018
-!+     Copied and adapted from FRICTION_CALC
-!+
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
 !| CHESTR         |-->| FRICTION PARAMETER
@@ -32,6 +27,9 @@
 !| H              |-->| WATER DEPTH
 !| KARMAN         |-->| VON KARMAN'S CONSTANT
 !| KFROT          |-->| LAW USED FOR THE CALCULATION
+!| NPOIN          |-->| NUMBER OF NODES
+!| U              |-->| X COMPONENT OF THE VELOCITY
+!| V              |-->| Y COMPONENT OF THE VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -80,7 +78,7 @@
           UNORM = MAX(SQRT( U%R(I)**2 + V%R(I)**2 ),1.D-6)
 !                       1.D-6: LAMINAR VISCOSITY OF WATER
           INLOG = (6.9D0*1.D-6/4.D0  /MAX(H%R(I),EPS)/UNORM)**3
-     &          + (CHESTR%R(I)/14.8D0/MAX(H%R(I),EPS))**3.33
+     &          + (CHESTR%R(I)/14.8D0/MAX(H%R(I),EPS))**3.33D0
           INLOG = MIN(1.D0-1.D-6,INLOG)
           AUX   = -0.6D0*LOG(INLOG)/LOG(10.D0)
           CF%R(I) = 0.25D0 / AUX**2

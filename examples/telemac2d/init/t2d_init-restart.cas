@@ -26,6 +26,7 @@ GRAPHIC PRINTOUT PERIOD : 1080
 LISTING PRINTOUT PERIOD : 1080
 COMPUTATION CONTINUED : YES
 INITIAL TIME SET TO ZERO : YES
+RECORD NUMBER FOR RESTART : 6
 /
 /----------------------------------------------------------------------
 /                    CONDITIONS AUX LIMITES

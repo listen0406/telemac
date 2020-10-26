@@ -53,7 +53,7 @@
       INTEGER  I
       DOUBLE PRECISION RHO, RHO_S, G, D50, D90, DMAX, FMAX, TAUC, TAUB
       DOUBLE PRECISION PON, SUMME
-      DOUBLE PRECISION DSTAR
+      DOUBLE PRECISION DSTAR, DENS
 !
 !-----------------------------------------------------------------------
 !
@@ -179,6 +179,8 @@
         CVSP_ALT = 0.D0
         IF(TAUC.GT.0.D0) THEN
           IF(TAUB.GT.TAUC) THEN
+            DENS = (RHO_S - RHO) / RHO
+            DSTAR = D50*(G*DENS/VCE**2)**(1.D0/3.D0)
             CVSP_ALT = 0.3D0*(DSTAR**0.7D0)*
      &         ((TAUB-TAUC)/TAUC)**0.5*D50
           ENDIF
@@ -199,7 +201,7 @@
       CASE (5)
         CVSP_ALT = 0.D0
         IF (TAUC.GT.0) THEN
-           CVSP_ALT = D90 / (1.D0-PON) * TAUB/TAUC
+          CVSP_ALT = D90 / (1.D0-PON) * TAUB/TAUC
         ENDIF
 !-----------------------------------------------------------------------
 ! SISYPHE

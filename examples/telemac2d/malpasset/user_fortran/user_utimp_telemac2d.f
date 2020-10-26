@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE USER_UTIMP_TELEMAC2D
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE USER_UTIMP_TELEMAC2D
+!                   *******************************
 !
      &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
@@ -47,7 +47,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVAR,J,NRFO,INUM(14),IH,I
+      INTEGER J,NRFO,INUM(14),I
       INTEGER IELEM,I1,I2,I3
 !
       DOUBLE PRECISION XMES(14),YMES(14),HAUT(14),ARR_TIME(3),FON(14)
@@ -61,7 +61,7 @@
 !
       DATA    DEJA_UTIMP /.FALSE./
 !
-      SAVE INUM,IH,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP, FON
+      SAVE INUM,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP, FON
       INTEGER ID
 !
 !-----------------------------------------------------------------------
@@ -106,10 +106,6 @@
 !
         CALL PROXIM(INUM,XMES,YMES,X,Y,14,NPOIN,IKLE%I,NELEM,NELEM)
 !
-        DO IVAR=1,MAXVAR
-          IF (TEXTE(IVAR) == 'WATER DEPTH') IH = IVAR
-        ENDDO
-!
         DO J=1,3
           FIND_ARR_TIME(J) = .FALSE.
           ARR_TIME(J)      = 0.D0
@@ -145,11 +141,11 @@
 !
       IF(NCSIZE.GT.1) THEN
         DO J=1,14
-          HAUT(J) = P_DMAX(HAUT(J))+P_DMIN(HAUT(J))
-          FON(J) = P_DMAX(FON(J))+P_DMIN(FON(J))
+          HAUT(J) = P_MAX(HAUT(J))+P_MIN(HAUT(J))
+          FON(J) = P_MAX(FON(J))+P_MIN(FON(J))
         ENDDO
         DO J=1,3
-          ARR_TIME(J) = P_DMAX(ARR_TIME(J))+P_DMIN(ARR_TIME(J))
+          ARR_TIME(J) = P_MAX(ARR_TIME(J))+P_MIN(ARR_TIME(J))
         ENDDO
       ENDIF
 !

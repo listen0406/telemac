@@ -1,10 +1,5 @@
 /----------------------------------------------------------------------
 /
-/ This case validates the effect of ice cover on the hydrodynamics
-/    in a long flume.
-/
-/ Setting up a steady state hydrodynamics for use as continuation file
-/
 / Steering file for the hydrodynamics: KHIONE
 /
 /----------------------------------------------------------------------
@@ -18,7 +13,7 @@
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
-/----------------------------------------------------
+/----------------------------------------------------------------------
 /
  VARIABLES FOR GRAPHIC PRINTOUTS = 'COV_EQ,COV_ET,COV_EB,COV_THT'
 /
@@ -26,13 +21,16 @@
  LISTING PRINTOUT PERIOD          = 360
 /
 /----------------------------------------------------------------------
-/  ICE COVER PARAMETERS ( ICE PROCESS = 3 )
-/----------------------------------------------------
+/  ICE COVER PARAMETERS
+/----------------------------------------------------------------------
 /
+WATER DENSITY = 1000.
 / FRICTION LAW FOR WATER-ICE INTERACTION:
+ HEAT BUDGET = NO
+ ICE COVER IMPACT ON HYDRODYNAMIC = YES
  LAW OF ICE COVER FRICTION = 4 /(Manning)
 /
-/ ROUGNESS AS LINEAR FUNCTION OF ICE COVER THCIKNESS 
+/ ROUGNESS AS LINEAR FUNCTION OF ICE COVER THCIKNESS
 / LAW FOR FRICTION COEFFICIENT     = 1
 /
 / ICE COVER ROUGHNESS MIN AND MAX USED IN LINEAR ROUGHNESS LAW

@@ -1,6 +1,6 @@
-!                    ********************************
-                     SUBROUTINE USER_PRERES_TELEMAC2D
-!                    ********************************
+!                   ********************************
+                    SUBROUTINE USER_PRERES_TELEMAC2D
+!                   ********************************
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -20,7 +20,6 @@
 
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -28,6 +27,7 @@
       DOUBLE PRECISION H00, R, A, L
       DOUBLE PRECISION ETA, OMEGA
       INTEGER I
+!     DOUBLE PRECISION R
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -39,7 +39,7 @@
         ETA = 0.5D0
 !
         DO I = 1,NPOIN
-          R = SQRT((X(I)-L/2.D0)**2 + (Y(I)-L/2.D0)**2)
+!         R = SQRT((X(I)-L/2.D0)**2 + (Y(I)-L/2.D0)**2)
 !
           ! Water depth
           PRIVE1(I) = MAX((ETA*H00/A**2)

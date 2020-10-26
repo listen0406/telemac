@@ -15,7 +15,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 2
+        self.rank = 3
         self.tags = ['telemac3d', 'sisyphe']
 
     def _pre(self):
@@ -55,7 +55,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_depot.slf',
-                            eps=[1.E-7, 1.E-6, 1.E-9, 1.E-9, 7.E-5])
+                            eps=[1.E-7, 1.E-6, 1.E-9, 1.E-9, 2.E-4])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
@@ -65,12 +65,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:SISRES',
                             'fis_depot.slf',
-                            eps=[1.E-7])
+                            eps=[1.E-6, 1.E-7, 1.E-7, 1.E-7, 1.E-7, 1.E-7, 1.E-6, 1.E-7, 1.E-7, 9.E-5, 1.E-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:SISRES',
                             'fis_depot.slf',
-                            eps=[1.E-7])
+                            eps=[1.E-6, 1.E-7, 1.E-7, 1.E-7, 1.E-7, 1.E-7, 1.E-6, 1.E-7, 1.E-7, 9.E-5, 1.E-7])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:SISRES',

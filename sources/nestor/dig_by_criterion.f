@@ -5,7 +5,7 @@
       SUBROUTINE  Dig_by_Criterion               !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-     &(   A, F, dt_ts, z_sis, dzCL_sis
+     &(   A, F, dt_ts, z_sis, zr_sis, zrl_sis, dzCL_sis
      &  , AVAIL, ES1_sis, time, KNOLG, m  )
 !
       USE m_TypeDefs_InterFace
@@ -18,10 +18,11 @@
       USE m_Interfaces_Nestor, ONLY :  InfoMessage
      &                               , Dump_by_Rate
      &                               , ErrMsgAndStop
+     &                               , Write_Node_Info              !node-info
      &                               , Dealloc_Dump_Field
      &                               , Dump_by_Rate_Planar
      &                               , CalcDigVolumeInRadius
-     &                               , Set_RefLevel_by_Profiles
+     &                               , Set_by_Profiles_Values_for
      &                               , Set_RefLevel_by_Waterlevel
 #endif
 !
@@ -32,6 +33,8 @@
       TYPE(t_Field) ,INTENT(INOUT)   :: F
       REAL (KIND=R8),INTENT(IN)      :: dt_ts
       REAL (KIND=R8),INTENT(IN)      :: z_sis(:)     ! bottom [m+NN] at time (assumed-shape array)
+      REAL (KIND=R8),INTENT(IN)      :: zr_sis(:)    ! ridged bed [m+NN] 
+      REAL (KIND=R8),INTENT(IN)      :: zrl_sis(:)   ! reference level [m+NN] 
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT)   :: dzCL_sis(:)
       REAL (KIND=R8),INTENT(IN)      :: AVAIL(:,:,:) ! debug test!  assumed-shape array
@@ -57,8 +60,9 @@
       REAL (KIND=R8),ALLOCATABLE                     !  FieldNodes during the current timestep
      &              ,SAVE ,DIMENSION   (:) :: layCL
 !
-      CHARACTER  (16) :: S1,S2,S3                    ! to convert num. values to string
-      CHARACTER (128) :: S4,S5,S6,S7,S8              ! to create the error message
+      CHARACTER  (21) :: NL                         ! to store the NEW-LINE character
+      CHARACTER  (16) :: S1,S2,S3                   ! to convert num. values to string
+      CHARACTER (256) :: S4,S5,S6                   ! to create the error message
 !
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
@@ -78,29 +82,32 @@
 !
 !
         ALLOCATE( F%km( F%nNodes )  , stat=status)
-        F%km(:) = 1234.5D0
+        F%km(:) = -1234.5D0
+
         ALLOCATE( F%NodeToDig( F%nNodes ), stat=status)
         F%NodeToDig(:) = .FALSE. ! initialisation
-
-        IF( .NOT. ASSOCIATED( F%refZ ) ) THEN
+!
+        IF( .NOT. ALLOCATED( F%refZ ) ) THEN
           ALLOCATE( F%refZ( F%nNodes ), stat=status)
-          F%refZ(:) = 1234.5D0
+          F%refZ(:) = -1234.5D0   ! value must be -1234.5
         ENDIF
 !
+        ALLOCATE( F%targZ( F%nNodes ), stat=status)
+        F%targZ(:) = 1234.5D0
 !
+        CALL Set_by_Profiles_Values_for( "refZ", "km", F, A )  !> the result is F%refZ(:) and F%km(:)
 !
-        IF(      A%ReferenceLevel(1:8) == 'WATERLVL')  THEN
-          CALL Set_RefLevel_by_Waterlevel( F, A, m)            ! the result is F%refZ(:)
-        ELSE IF( A%ReferenceLevel(1:8) == 'SECTIONS')  THEN
-          CALL Set_RefLevel_by_Profiles( F )                   ! the result is F%refZ(:)
+        IF(      A%ReferenceLevel(1:8) == 'WATERLVL')  THEN    !> overwrite F%refZ(:)
+          CALL Set_RefLevel_by_Waterlevel( F, A, m)
+        ELSE IF( A%ReferenceLevel(1:8) == 'GRID')      THEN    !> overwrite F%refZ(:)
+          F%refZ(:) = zrl_sis( F%Node(:) )
         ENDIF
-        !> In case ReferenceLeve = GRID, F%refZ was set already in the SR InitialiseNestor
 !
 !
         A%tsCount = 0            ! counter of time steps while digger is working
 !
 !
-        F%nNodeToDig   = 0       ! initialisation
+        F%nNodeToDig   = 0
         DO i=1, F%nNodes         ! mark nodes to dig
           iM = F%Node(i)      ! mesh index of field node
           IF( z_sis(iM) > (F%refZ(i) - A%CritDepth) ) THEN
@@ -109,15 +116,8 @@
           ENDIF
         ENDDO
 !
-        !DO i=1, F%nNodes                                          ! debug test
-        ! !IF( F%NodeToDig(i)) THEN                                ! debug test
-        !    WRITE(*,*)' ?> F%refZ = ',F%X(i),F%Y(i),F%refZ(i)     ! debug test
-        !  !ENDIF                                                  ! debug test
-        !ENDDO                                                     ! debug test
 !
-        F%refZ(:) =  F%refZ(:) - A%DigDepth !> Set refZ to target digging level
-        F%targZ   => F%refZ(:)              !> Because of what we did the line above
-                                            !  we use a more meaningful name !
+        F%targZ(:) =  F%refZ(:) - A%DigDepth !> Set refZ to target digging level
 !
 !
         IF( A%MinVolume > 0.0D0 ) THEN
@@ -136,7 +136,8 @@
           CASE( 20 )                                 !  by the InfoMessage-routine. It will be
             CALL Dump_by_Rate ( A, dt_ts, dzCL_sis ) !  calculated in one of the Dump-routines.
           CASE( 21 )
-            CALL Dump_by_Rate_Planar( A, dt_ts, z_sis, dzCL_sis, m )
+            CALL Dump_by_Rate_Planar(   A, dt_ts, z_sis, zrl_sis
+     &                                , dzCL_sis, time, KNOLG, m )
           CASE DEFAULT
         END SELECT
 !
@@ -145,11 +146,11 @@
         CALL InfoMessage( A, m, time )
 !
 !       WRITE(6,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
-        WRITE(U,'(A8,A16,A15,A19,A8,A8,A16,A14,A9)')
-     &    "Xdig_T  ","TimeStart       ","time           "
+        WRITE(U,'(A8,A16,A15,A19,A8,A8,A16,A14,A12,A13)')
+     &    "Lable   ","TimeStart       ","time           "
      &   ,"dig volume         ","node    ","km      "
-     &   ,"x-coordinate    ","y-coordinate  ","area name"
-
+     &   ,"x-coordinate    ","y-coordinate  ","field name  "
+     &   ,"action number"
 !
         A%GrainClass(:) = 0.0D0
         A%DumpVolume    = 0.0D0
@@ -163,7 +164,7 @@
       !_____________________________________________________________|
 !
 !
-!       !> Before digging we calc. the amount of sediment that was
+        !> Before digging we calc. the amount of sediment that was
         !  transported by morphodynamic during the last time step (ts)
         !  into (or out of) the dig nodes WHILE THEY WERE ACTIVE.
         !  I case there is a further action operating at the same time
@@ -203,8 +204,8 @@
 !
           IF( .NOT. F%NodeToDig(i) ) CYCLE
 !
-          dzDig = dzDig_ts
-          iM = F%Node(i)    ! mesh index of field node
+          dzDig = dzDig_ts  !> positive value although dig means going down
+          iM = F%Node(i)    !> mesh index of field node
 !
           dzEvo_sis = 0.0D0
           DO iCL=1, nGrainClass
@@ -223,44 +224,54 @@
             nLessNodesToDig = nLessNodesToDig + 1  !> count nodes that are no longer supposed to be dug.
             !---- write output -------------
             IF( ParallelComputing ) THEN
-               nodeIndex = KNOLG(iM)
+              nodeIndex = KNOLG(iM)
             ELSE
-               nodeIndex = iM
+              nodeIndex = iM
             ENDIF
-           !FORMAT (A4,X,2(G15.8,X),F8.3,X,I6,X,3(G15.8,X),A16)
-9119        FORMAT (A5,1X,3(G15.8,1X),I8,1X,F8.3,1X,2(G15.8,1X),A16)
-           !WRITE(U,9119)    !> Write the action concerning data of this node to the log-file
+9119        FORMAT(A5,1X,4(G18.11,1X),I8,1X,F8.3,1X,2(G15.8,1X),A16,I4)
             WRITE(6,9119)    !> Write the action concerning data of this node to the log-file
-     &           'XdigX '    !  (6 => if parallel: all to log-file of parallel prozess zero)
+     &           'XdigX'     !  (6 => if parallel: all to log-file of parallel prozess zero)
      &          , A%TimeStart
      &          , time
-     &          , F%NodeArea(i) * ( dzDig_ts * (A%tsCount-1) + dzDig ) !> For this period calc. dug volume of this node
+     &          , -( dzDig_ts * (A%tsCount-1) + dzDig )                 !> For this period calc. dz of this node
+     &          , -( dzDig_ts * (A%tsCount-1) + dzDig ) * F%NodeArea(i) !> For this period calc. dug volume of this node
      &          , nodeIndex
      &          , F%km(i)
      &          , F%X(i)
      &          , F%Y(i)
      &          , F%Name
+     &          , m             ! action number
 !
           ENDIF ! ( remainingDepthToDig < dzDig )
 !
 !
-          IF( dzDig + dzEvo_sis <= -ES1_sis(iM) ) THEN  !Digger exceeds active layer thickness
+          IF( dzEvo_sis - dzDig <= -ES1_sis(iM) ) THEN  !Digger exceeds active layer thickness
+            ! ----- prepare the error message
+            NL = NEW_LINE(NL)//" ?> error:          "
+            WRITE(S1,'(I9)') iM                    !> convert integer value to string
+            IF( ParallelComputing )
+     &        WRITE(S1,'(I9)') KNOLG(iM)           !> convert the global mesh index to string
             WRITE(S2,'(E12.4)') ES1_sis(iM)        !> convert real value to string
             WRITE(S3,'(E12.4)') dzDig + dzEvo_sis  !> convert real value to string
-            IF( ParallelComputing ) iM = KNOLG(iM) !> get the global mesh index
-            WRITE(S1,'(I9)') iM                    !> convert integer value to string
             S1 = adjustl(S1)
             S2 = adjustl(S2)
             S3 = adjustl(S3)
-            WRITE(S4,*)"At node "//TRIM(S1)//" dzDig+dzEvol exceeds the"
-            WRITE(S5,*)"active layer thickness (="//TRIM(S2)//"[m])."
-            WRITE(S6,*)"dzDig+dzEvol = "//TRIM(S3)//"[m] is too much."
-            WRITE(S7,*)"==> reduce the DigRate or time step "
-            WRITE(S8,*)"or increase the active layer thickness or ..."
+            S4 = " At node "//TRIM(S1)//" dzDig+dzEvol exceeds the"//NL
+     &          //"active layer thickness (="//TRIM(S2)//"[m])."
+            S5 = " dzDig+dzEvol = "//TRIM(S3)//"[m] is too much."
+            IF( z_sis(iM) + dzEVO_sis - dzDig <= zr_sis(iM) ) THEN ! If digging into ridgid bed
+              S6 = ' You try to dig into the ridged bed,'//
+     &             ' which is not allowed !'
+            ELSE
+              S6 = " ==> reduce the DigRate "//NL//
+     &              "    or increase the active layer thickness"//NL//
+     &              "    or ..."
+            ENDIF
+!
             Call ErrMsgAndStop(
-     &                  "reason:"//TRIM(S4)//S5
+     &                  "reason:"//TRIM(S4)
+     &                 ,"       "//TRIM(S5)
      &                 ,"       "//TRIM(S6)
-     &                 ,"       "//TRIM(S7)//S8
      &                 ,"occured in Action: ", m, SRname, ipid)
           ENDIF
 !
@@ -316,41 +327,26 @@
 !
 !
 !
-!             IF(     F%nNodeToDig  >  0                !> Digging not accomplished
-!            &   .OR. (       A%FieldDumpID > 0         !> Dumping is assigned (a dump field is linked to the action)
-!            &          .AND. A%DumpVolume  > 0.0D0 )   !  and Dumping is not accomplished
-!            &   ) THEN
-!       !
-!               IF(      A%FieldDumpID > 0            !> Only if a dump field is linked to the action
-!            &     .AND. A%DumpVolume  > 0.0D0 ) THEN
-!                 IF( A%DumpPlanar ) THEN
-!                   CALL Dump_by_Rate_Planar(   A, dt_ts, z_sis
-!            &                                , dzCL_sis, ELAY0, time, m )
-!                 ELSE
-!                   CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
-!                 ENDIF
-!               ENDIF
-!       !
-!             ELSE     !> finalise action temporarily
-!       !
       IF(     F%nNodeToDig  >  0                     !> Digging not accomplished
      &   .OR. (       A%FieldDumpID > 0              !> Dumping is assigned (a dump field is linked to the action)
      &          .AND. A%DumpVolume  > 0.0D0 ) ) THEN !  and Dumping is not accomplished
 !
         IF( A%DumpMode == 21 ) CALL Dump_by_Rate_Planar(  A, dt_ts
-     &                                         ,z_sis, dzCL_sis, m )
-!
+     &                  , z_sis, zrl_sis, dzCL_sis, time, KNOLG, m )
+
         IF( A%DumpMode == 20 ) CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
 !
-      ELSE     !> finalise action temporarily
+      ELSE     !> finalise action temporarily or for ever
 !
         IF( time <= A%TimeEnd ) THEN
 !
           IF( A%TimeStart + A%TimeRepeat  >  A%TimeEnd )THEN
             A%State           = 9     ! 9 = for ever inactive
+            CALL Write_Node_Info( 'dump', A, m, time, KNOLG )
             CALL InfoMessage( A, m, time )
           ELSE
             A%State           = 2     ! 2 = temporary inactive
+            CALL Write_Node_Info( 'dump', A, m, time, KNOLG )
             CALL InfoMessage( A, m, time )
             A%TimeStart       = A%TimeStart + A%TimeRepeat
             A%FirstTimeActive = .TRUE.
@@ -360,10 +356,11 @@
         ELSE
           A%State           = 9     ! 9 = for ever inactive
           CALL InfoMessage( A, m, time )
-
+!
         ENDIF
 !
         DEALLOCATE( F%refZ )
+        DEALLOCATE( F%targZ )
         DEALLOCATE( F%km )
         DEALLOCATE( F%NodeToDig )
         CALL Dealloc_Dump_Field( A )
