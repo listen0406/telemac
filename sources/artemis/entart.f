@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ENTART
-!                    *****************
+!                   *****************
+                    SUBROUTINE ENTART
+!                   *****************
 !
      &(ITITRE,X,NBR,NBRTOT,ALEMON,ALEMUL,BALAYE)
 !
@@ -48,11 +48,14 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER ITITRE,NBR,NBRTOT
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION X
+      INTEGER, INTENT(IN) :: ITITRE,NBR
+      INTEGER, INTENT(INOUT) :: NBRTOT
+      DOUBLE PRECISION, INTENT(IN) :: X
+      LOGICAL, INTENT(IN) :: ALEMON,ALEMUL,BALAYE
 !
-      LOGICAL ALEMON,ALEMUL,BALAYE
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=32) :: TEXTFR(5),TEXTGB(5)
 !

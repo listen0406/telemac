@@ -28,13 +28,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          :: NI,NO
-      DOUBLE PRECISION :: XI(NI),YI(NI)
-      DOUBLE PRECISION :: XOSTEP,XO,YO(NO)
+      INTEGER, INTENT(IN) :: NI,NO
+      DOUBLE PRECISION, INTENT(IN) :: XI(NI),YI(NI)
+      DOUBLE PRECISION, INTENT(INOUT) :: XOSTEP,YO(NO)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: I,IV,IVP
       DOUBLE PRECISION :: A1,A2,A3,A4,A5,A6
-      DOUBLE PRECISION :: RMIN,R,R2,U
+      DOUBLE PRECISION :: RMIN,R,R2,U,XO
 !
       INTRINSIC FLOAT, DABS
 !
@@ -86,7 +88,7 @@
 !       XO CLOSEST TO XI(2) :
 !       YO COMPUTED FROM PARABOLA USING 1ST 3 POINTS
         IF( IVP.EQ.2 ) THEN
-           YO(I) = A1 + A2*XO + A3*XO**2
+          YO(I) = A1 + A2*XO + A3*XO**2
 !
 !-----------------------------------------------------------------------
 !       XO CLOSEST TO XI(3) OR XI(NI-2) :

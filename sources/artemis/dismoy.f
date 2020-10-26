@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DISMOY
-!                    *****************
+!                   *****************
+                    SUBROUTINE DISMOY
+!                   *****************
 !
      &(NPOIN,NELEM,X,Y,IKLE,K,LISHHO)
 !
@@ -57,17 +57,19 @@
       USE DECLARATIONS_ARTEMIS, ONLY : PI
       IMPLICIT NONE
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: NPOIN,NELEM
+      INTEGER, INTENT(INOUT) :: LISHHO
+      INTEGER, INTENT(IN) :: IKLE(NELEM,*)
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),K(NPOIN)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 ! VARIABLES FOR THE COMPUTATION OF AVERAGE DISTANCES
 !
       INTEGER NG, ISOM, IELEM
       DOUBLE PRECISION SOM, D1, D2, DMOY, SOMD
-!
-!
-      INTEGER NPOIN,NELEM,LISHHO
-      INTEGER IKLE(NELEM,*)
-!
-      DOUBLE PRECISION X(NPOIN),Y(NPOIN),K(NPOIN)
 !
 !-----------------------------------------------------------------------
 !

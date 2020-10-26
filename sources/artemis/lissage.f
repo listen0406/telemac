@@ -2,7 +2,7 @@
                         SUBROUTINE LISSAGE
 !                       ******************
 !
-     &(DIM,ENTREE,SORTIE)
+     &(NVAL,ENTREE,SORTIE)
 !
 !***********************************************************************
 ! ARTEMIS   V7P0                                   July 2014
@@ -17,7 +17,7 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM            |   | DIMENSION OF THE FUNCTION
+!| NVAL            |   | DIMENSION OF THE FUNCTION
 !| ENTREE         |   | INPUT VALUES
 !| SORTIE         |   | OUTPUT VALUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,21 +27,26 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER DIM,I
-      DOUBLE PRECISION ENTREE(DIM),SORTIE(DIM)
+      INTEGER, INTENT(IN) :: NVAL
+      DOUBLE PRECISION, INTENT(INOUT) :: ENTREE(NVAL)
+      DOUBLE PRECISION, INTENT(INOUT) :: SORTIE(NVAL)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I
 !
       INTRINSIC DABS
 !
 !-----------------------------------------------------------------------
 !     INITIALISES ENTREE
-      DO I = 1, DIM
+      DO I = 1, NVAL
         ENTREE(I) = DABS(ENTREE(I))
       ENDDO
       WRITE(LU,*)
 !
 !-----------------------------------------------------------------------
 !
-      DO I = 1, DIM
+      DO I = 1, NVAL
 !
 !-----------------------------------------------------------------------
         IF(I.EQ.1) THEN
@@ -56,15 +61,15 @@
           SORTIE(I)=SORTIE(I)/35.D0
 !
 !-----------------------------------------------------------------------
-        ELSEIF(I.EQ.DIM-1) THEN
-          SORTIE(I)=-5.D0*ENTREE(DIM-4)+6.D0*ENTREE(DIM-3)
-     &+12.D0*ENTREE(DIM-2)+13.D0*ENTREE(DIM-1)+9.D0*ENTREE(DIM)
+        ELSEIF(I.EQ.NVAL-1) THEN
+          SORTIE(I)=-5.D0*ENTREE(NVAL-4)+6.D0*ENTREE(NVAL-3)
+     &+12.D0*ENTREE(NVAL-2)+13.D0*ENTREE(NVAL-1)+9.D0*ENTREE(NVAL)
           SORTIE(I)=SORTIE(I)/35.D0
 !
 !-----------------------------------------------------------------------
-        ELSEIF(I.EQ.DIM) THEN
-          SORTIE(I)=3.D0*ENTREE(DIM-4)-5.D0*ENTREE(DIM-3)
-     &-3.D0*ENTREE(DIM-2)+9.D0*ENTREE(DIM-1)+31.D0*ENTREE(DIM)
+        ELSEIF(I.EQ.NVAL) THEN
+          SORTIE(I)=3.D0*ENTREE(NVAL-4)-5.D0*ENTREE(NVAL-3)
+     &-3.D0*ENTREE(NVAL-2)+9.D0*ENTREE(NVAL-1)+31.D0*ENTREE(NVAL)
           SORTIE(I)=SORTIE(I)/35.D0
 !
 !-----------------------------------------------------------------------

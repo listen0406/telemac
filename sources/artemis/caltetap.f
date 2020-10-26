@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE CALTETAP
-!                    *******************
+!                   *******************
+                    SUBROUTINE CALTETAP
+!                   *******************
      &(TETA,XSGBOR,YSGBOR,ADIR,NPTFR)
 !
 !
@@ -37,11 +37,18 @@
       USE DECLARATIONS_ARTEMIS, ONLY : RADDEG
       IMPLICIT NONE
 !
-      INTEGER I,NPTFR
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: NPTFR
+      DOUBLE PRECISION, INTENT(INOUT) :: TETA(NPTFR)
+      DOUBLE PRECISION, INTENT(IN) :: ADIR(NPTFR)
+      DOUBLE PRECISION, INTENT(IN)  :: XSGBOR(NPTFR,4),YSGBOR(NPTFR,4)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I
 !
       DOUBLE PRECISION PSCALA,XNA,YNA,XI,YI,PSCALB,XNB,YNB
-      DOUBLE PRECISION, INTENT(IN)  :: XSGBOR(NPTFR,4),YSGBOR(NPTFR,4)
-      DOUBLE PRECISION              :: TETA(NPTFR),ADIR(NPTFR)
 !
       INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
 !

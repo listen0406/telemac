@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PERALE
-!                    *****************
+!                   *****************
+                    SUBROUTINE PERALE
+!                   *****************
 !
      &(PALE,GAMMA,PERPIC,NPALE,PMIN,PMAX)
 !
@@ -50,11 +50,19 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER NPALE,NPAS,I,K
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
-      DOUBLE PRECISION PALE(NPALE)
-      DOUBLE PRECISION PERPIC,GAMMA ,SUMB  ,SUMICI   ,DF    ,VAR
-      DOUBLE PRECISION PMIN  ,PMAX  ,FMIN  ,FMAX
+      INTEGER, INTENT(IN) :: NPALE
+      DOUBLE PRECISION, INTENT(INOUT) :: PALE(NPALE)
+      DOUBLE PRECISION, INTENT(IN) :: PERPIC,GAMMA
+      DOUBLE PRECISION, INTENT(IN) :: PMIN  ,PMAX
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
+      INTEGER NPAS,I,K
+!
+      DOUBLE PRECISION SUMB  ,SUMICI   ,DF    ,VAR
+      DOUBLE PRECISION FMIN  ,FMAX
       DOUBLE PRECISION B     ,B1    ,B2
 !
       INTRINSIC LOG,FLOAT

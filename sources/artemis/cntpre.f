@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CNTPRE
-!                    *****************
+!                   *****************
+                    SUBROUTINE CNTPRE
+!                   *****************
 !
      &(DAM,NPOIN,IPRECO,IPREC2)
 !
@@ -67,11 +67,13 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER, INTENT(IN) :: NPOIN
       INTEGER, INTENT(INOUT) :: IPRECO, IPREC2
       DOUBLE PRECISION, INTENT(IN) :: DAM(NPOIN)
 !
-!-----------------------------------------------------------------------
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
 !
@@ -118,7 +120,7 @@
 !     IPREC2 MAY HAVE BEEN CHANGED IN ANOTHER PROCESSOR, BUT ALWAYS
 !     IN THE SENSE OF A REDUCTION
 !
-      IF(NCSIZE.GT.1) IPREC2=P_IMIN(IPREC2)
+      IF(NCSIZE.GT.1) IPREC2=P_MIN(IPREC2)
 !
 !-----------------------------------------------------------------------
 !

@@ -1,6 +1,6 @@
-!                    ********************************
-                     DOUBLE PRECISION FUNCTION STWC1
-!                    ********************************
+!                   ********************************
+                    DOUBLE PRECISION FUNCTION STWC1
+!                   ********************************
 !
      &(F,DIR,SPEC,I)
 !
@@ -43,11 +43,13 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!-----------------------------------------------------------------------
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(SPECTRUM)   , INTENT(IN) :: SPEC
-      DOUBLE PRECISION              :: F,DIR
-      INTEGER                       :: I
+      DOUBLE PRECISION, INTENT(IN)  :: F,DIR
+      INTEGER, INTENT(IN)           :: I
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION              :: F1,F2,D1,D2,EPS,TET
       DOUBLE PRECISION              :: SPF1D1,SPF2D1,SPF1D2,SPF2D2
@@ -58,7 +60,7 @@
       INTRINSIC                     :: EXP
 !
 !-----------------------------------------------------------------------
-!     TOMAWAC SPECTRUM IS GIVEN AT DISCRETE FREQUENCIES AND DIRECTIONS 
+!     TOMAWAC SPECTRUM IS GIVEN AT DISCRETE FREQUENCIES AND DIRECTIONS
 !     THAT ARE COARSER THAN REQUIRED TO GIVE A SMOOTH ESTIMATE OF ENERGY
 !     IN SPECTRUM
 !     => REQUIRES INTERPOLATION (WITHIN RANGE) AS FOLLOWS

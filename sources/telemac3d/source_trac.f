@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE SOURCE_TRAC
-!                    **********************
+!                   **********************
+                    SUBROUTINE SOURCE_TRAC
+!                   **********************
 !
 !***********************************************************************
 ! TELEMAC3D   V8P1
@@ -50,6 +50,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY : COUPLING
       USE DECLARATIONS_TELEMAC3D
+      USE METEO_TELEMAC !, ONLY: PATMOS
       USE INTERFACE_WAQTEL
       USE INTERFACE_TELEMAC3D,EX_SOURCE_TRAC =>SOURCE_TRAC
 !

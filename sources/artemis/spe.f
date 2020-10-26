@@ -1,6 +1,6 @@
-!                    *****************************
-                     DOUBLE PRECISION FUNCTION SPE
-!                    *****************************
+!                   *****************************
+                    DOUBLE PRECISION FUNCTION SPE
+!                   *****************************
 !
      &(F)
 !
@@ -51,7 +51,13 @@
       USE DECLARATIONS_ARTEMIS, ONLY: FP,GAM,DELTA
       IMPLICIT NONE
 !
-      DOUBLE PRECISION F,SIGMA
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION, INTENT(IN) :: F
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION SIGMA
 !
       INTRINSIC EXP
 !

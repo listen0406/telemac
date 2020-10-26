@@ -1,10 +1,10 @@
-!                    ***************************
-                     MODULE DECLARATIONS_ARTEMIS
-!                    ***************************
+!                   ***************************
+                    MODULE DECLARATIONS_ARTEMIS
+!                   ***************************
 !
 !
 !***********************************************************************
-! ARTEMIS   V8P0                                     Dec 2018
+! ARTEMIS   V8P2
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL ARTEMIS VARIABLES
@@ -65,7 +65,7 @@
 !+        V7P3
 !+   1. Consolidation with CHAINTWC, meaning that it is now a choice of integers
 !+   and no longer a logical
-!+   2. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the 
+!+   2. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the
 !+   steering file but directly extracted from the spectrum file
 !+   3. Declaration of new structure type: SPECTRUM
 !+   4. PI (and related variables) now defined here and in ARTEMIS_CONSTANTS
@@ -465,6 +465,8 @@
 !brief BLOCK OF VARIABLES FOR OUTPUT
 !
       TYPE(BIEF_OBJ), TARGET :: VARSOR
+!brief Number of variables in varsor
+      INTEGER :: NVAR_ART
 !brief BLOCK OF VARIABLES FOR ANIMATION OUTPUT
 !
       TYPE(BIEF_OBJ), TARGET :: VARNIM
@@ -504,10 +506,10 @@
       INTEGER NITMAX
 !brief GEOMETRY FILE STANDARD
 ! standard du fichier de geometrie
-      INTEGER STDGEO
+!     INTEGER STDGEO
 !brief RESULTS FILE STANDARD
 ! standard du fichier des resultats
-      INTEGER STDRES
+!     INTEGER STDRES
 !brief SOLVER OPTION
 ! option du solveur
       INTEGER ISOLVE(2)
@@ -516,7 +518,7 @@
       INTEGER LISFON
 !brief DISCRETISATION IN SPACE
 ! discretisation en espace
-      INTEGER DISESP
+!     INTEGER DISESP
 !brief NUMBER OF DISCRETISED PERIODS
 ! nombre de periodes de discretisation du spectre de houle
       INTEGER NPALE
@@ -537,7 +539,7 @@
       INTEGER LVMAC
 !brief LAW OF BOTTOM FRICTION
 ! loi de frottement sur le fond
-      INTEGER KFROT
+!     INTEGER KFROT
 !brief BOTTOM FRICTION LAW
 ! formulation du frottement de fond
       INTEGER FORMFR
@@ -688,7 +690,7 @@
       DOUBLE PRECISION GRAV
 !brief MINIMUM VALUE FOR H
 ! valeur minimum de h
-      DOUBLE PRECISION HMIN
+!     DOUBLE PRECISION HMIN
 !brief WAVE PERIOD
 ! periode de la houle en cours de calcul
       DOUBLE PRECISION PER
@@ -730,7 +732,7 @@
       DOUBLE PRECISION EXPOS
 !brief
 !
-      DOUBLE PRECISION RELAX
+!     DOUBLE PRECISION RELAX
 !brief FRICTION COEFFICIENT
 ! coefficient de frottement
       DOUBLE PRECISION FFON
@@ -840,10 +842,10 @@
       CHARACTER(LEN=72) CDTINI
 !brief GEOMETRY FILE BINARY
 ! binaire du fichier de geometrie
-      CHARACTER(LEN=3) BINGEO
+!     CHARACTER(LEN=3) BINGEO
 !brief RESULTS FILE BINARY
 ! binaire du fichier des resultats
-      CHARACTER(LEN=3) BINRES
+!     CHARACTER(LEN=3) BINRES
 !brief
 !
       CHARACTER(LEN=20) EQUA
