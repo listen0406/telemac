@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE USER_DEBSCE
-!                    **********************
+!                   **********************
+                    SUBROUTINE USER_DEBSCE
+!                   **********************
 !
      &(TIME, I, DISCE, DEBSCE)
 !
@@ -30,8 +30,8 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC2D, ONLY: MAXSCE,AT,ENTET,NREJET,DT,
-     &                                  T2D_FILES,T2DVEF,OKDEBSCE
+!     USE DECLARATIONS_TELEMAC2D, ONLY: MAXSCE,AT,ENTET,NREJET,DT,
+!    &                                  T2D_FILES,T2DVEF,OKDEBSCE
 !
       IMPLICIT NONE
 !

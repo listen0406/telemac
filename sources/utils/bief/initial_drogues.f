@@ -1,6 +1,6 @@
-!                          **********************
-                           MODULE INITIAL_DROGUES
-!                          **********************
+!                         **********************
+                          MODULE INITIAL_DROGUES
+!                         **********************
 !
 !***********************************************************************
 ! TELEMAC V8P0
@@ -21,7 +21,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY : BIEF_OBJ, BIEF_MESH, IPID,NCSIZE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM,P_DMAX
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM,P_MAX
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -71,11 +71,11 @@
 !       1) RANDOM SAMPLING
 !
 !
-!                    ***********************
-                     SUBROUTINE SAMPLE_WPOIN
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE SAMPLE_WPOIN
+!                   ***********************
 !
-     &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
+     &( NP,NP_MAX,NCLS,NTAG,XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
      &  NPOIN,NELEM,NELMAX,IKLE,CLSN,X,Y )
 !
 !***********************************************************************
@@ -100,12 +100,24 @@
 !+   Corrections
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP      |-->| NUMBER OF PARCELS TO BE CREATED
-!| NP_MAX  |-->| MAXIMUM NUMBER OF PARCELS TO BE CREATED
-!| NPOIN   |-->| NUMBER OF NODE IN THE MESH
-!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
-!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
+!| CLSN    |-->| CLASS AT NODES
+!| CLSP    |<->| CLASS OF EACH DROGUE
+!| DSTY    |-->| DROGUE DENSITY FOR EACH CLASS
+!| ELTP    |<->| ELEMENT FOR EACH DROGUE
 !| IKLE    |-->| CONNECTIVITY MATRIX
+!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
+!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
+!| NCLS    |-->| NUMBER OF CLASSES
+!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
+!| NPOIN   |-->| NUMBER OF NODES IN THE MESH
+!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!| NTAG    |<->| NUMBER OF TAGS
+!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
+!| TAGP    |<->| TAG OF EACH DROGUE
+!| X       |-->| ABSCISSAE OF POINTS IN THE MESH
+!| XP      |<->| ABSCISSAE OF DROGUES
+!| Y       |-->| ORDINATES OF POINTS IN THE MESH
+!| YP      |-->| ORDINATES OF DROGUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !***********************************************************************
@@ -140,7 +152,7 @@
       DO I = 1,NPOIN
         MT = MAX( MT,CLSN(I) )
       ENDDO
-      IF( NCSIZE.GT.1 ) MT = P_IMAX( MT )
+      IF( NCSIZE.GT.1 ) MT = P_MAX( MT )
       IF( MT.NE.NCLS ) THEN
         WRITE(LU,22) MT,NCLS
  22     FORMAT(1X,'CONDIN_DROGUES:',/,
@@ -207,7 +219,7 @@
 !     TOTAL NUMBER OF PARCELS FOR CURRENT PROCESSOR
       NPI = INT(A)
       NPP = NPI + NP
-      IF( NCSIZE.GT.1 ) NPP = P_ISUM( NPP )
+      IF( NCSIZE.GT.1 ) NPP = P_SUM( NPP )
 !     CHECK AGAINST NUMBER OF PARCELS POSSIBLE
       IF( NPP.GT.NP_MAX ) THEN
         WRITE(LU,32) NPP,NP_MAX
@@ -230,7 +242,7 @@
             NPP = NPP + NPI
             ITAG = NPP
           ENDIF
-          NPP = P_IMAX( NPP )
+          NPP = P_MAX( NPP )
         ENDDO
         ITAG = ITAG - NPI
       ELSE
@@ -239,7 +251,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     WEIGTHED SAMPLING BY POINTS (SUB-ELEMENT TRIANGLES)
+!     WEIGHTED SAMPLING BY POINTS (SUB-ELEMENT TRIANGLES)
 !
       DO IP = 1,NPI
 !       RANDOM SAMPLE
@@ -268,7 +280,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     SAMPLING AROUND WEIGTHED POINTS, ONE TRIANGLE AT A TIME
+!     SAMPLING AROUND WEIGHTED POINTS, ONE TRIANGLE AT A TIME
       IP = NP
       DO IEL = 1,NEL
 !
@@ -302,7 +314,7 @@
         IP = IP + NJ
 !
       ENDDO
-      IF( NCSIZE.GT.1 ) ITAG = P_IMAX( ITAG )
+      IF( NCSIZE.GT.1 ) ITAG = P_MAX( ITAG )
       NTAG = NTAG + ITAG
       NP = NP + NPI
 !
@@ -320,11 +332,11 @@
       RETURN
       END SUBROUTINE SAMPLE_WPOIN
 !
-!                  **************************
-                   SUBROUTINE SAMPLE_TRIANGLE
-!                  **************************
+!                 **************************
+                  SUBROUTINE SAMPLE_TRIANGLE
+!                 **************************
 !
-     &( IP,NP,NP_MAX,IELM,ITAG,ICLS, TAGP,CLSP,ELTP,SHPP,
+     &( IP,NP,NP_MAX,IELM,ITAG,ICLS,TAGP,CLSP,ELTP,SHPP,
      &  XP,YP,X1,Y1,X2,Y2,X3,Y3 )
 !
 !***********************************************************************
@@ -345,11 +357,19 @@
 !+   Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) PARCELS
-!| NP      |-->| NUMBER OF PARCELS TO BE CREATED
-!| ITAG    |-->| TAGGING RANGE FOR PARCELS PER PROCESSOR
+!| CLSP    |<->| CLASS OF EACH DROGUE
+!| ELTP    |<->| ELEMENT FOR EACH DROGUE
+!| ICLS    |<->| CLASS TO BE ASSIGNED
+!| IELM    |-->| ELEMENT TO BE ASSIGNED
+!| IP      |-->| INDEX NUMBER OF FIRST DROGUE
+!| ITAG    |-->| TAGGING RANGE FOR DROGUES PER PROCESSOR
+!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
+!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
+!| TAGP    |<->| TAG OF EACH DROGUE
 !| XN,YN   |-->| WHERE N = 1,2,3, COORDINATES OF THE TRIANGLE WITHIN
-!|         |---|   WHICH THE NEW NP PARCELS WILL BE RANDOMLY SELECTED
+!|         |---|   WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !***********************************************************************
@@ -404,9 +424,9 @@
       RETURN
       END SUBROUTINE SAMPLE_TRIANGLE
 !
-!                  **************************
-                   SUBROUTINE SAMPLE_POLYLINE
-!                  **************************
+!                 **************************
+                  SUBROUTINE SAMPLE_POLYLINE
+!                 **************************
 !
      &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
      &  NY,IY,VY,NG,XG,YG, NPOIN,NELEM,NELMAX,IKLE,X,Y )
@@ -433,17 +453,28 @@
 !+   Corrections
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP      |-->| NUMBER OF PARCELS TO BE CREATED
-!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) PARCELS
-!| NG      |-->| NUMBER OF POLYGON VERTICES
-!| XG,YG   |-->| COORDINATES OF THE VERTICES OF THE POLYGON WITHIN
-!|         |---|   WHICH THE NEW NP PARCELS WILL BE RANDOMLY SELECTED
-!| NY      |-->| NUMBER OF PLOYGONS
+!| CLSP    |<->| CLASS OF EACH DROGUE
+!| DSTY    |-->| DROGUE DENSITY FOR EACH CLASS
+!| ELTP    |<->| ELEMENT FOR EACH DROGUE
+!| IKLE    |-->| CONNECTIVITY MATRIX
 !| IY      |-->| ARRAYS OF NUMBER OF POINT PER POLYGONS
-!| VY      |-->| ARRYAS OF VALUES PER POLYGONS
-!| NG      |-->| TOTAL NUMBER OF POINTS GROUPING ALL POLYGONS
-!| XG      |-->| X-COORDINATE FOR ALL POINTS IN ALL POLYGONS
-!| YG      |-->| Y-COORDINATE FOR ALL POINTS IN ALL POLYGONS
+!| NCLS    |-->| NUMBER OF CLASSES
+!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
+!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
+!| NG      |-->| NUMBER OF POLYGON VERTICES
+!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
+!| NPOIN   |-->| NUMBER OF NODES IN THE MESH
+!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!| NTAG    |<->| NUMBER OF TAGS
+!| NY      |-->| NUMBER OF POLYGONS
+!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
+!| TAGP    |<->| TAG OF EACH DROGUE
+!| X       |-->| ABSCISSAE OF POINTS IN THE MESH
+!| XG,YG   |-->| COORDINATES OF THE VERTICES OF THE POLYGON WITHIN
+!|         |---|   WHICH THE NEW NP DROGUESS WILL BE RANDOMLY SELECTED
+!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
+!| VY      |-->| ARRAYS OF VALUES PER POLYGONS
+!| Y       |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !***********************************************************************
@@ -465,7 +496,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          I,J,K,IEL,NEL, N1,N2,N3, NPP, ITAG,JPID, MT
+      INTEGER          I,J,K,IEL,NEL, N1,N2,N3, NPP, JPID, MT
       INTEGER          NG1,NG2, JY
       LOGICAL          FOUND
       DOUBLE PRECISION A, R1,R2, XA,YA,XI,YI, X0,Y0,X1,Y1,X2,Y2,X3,Y3
@@ -486,7 +517,7 @@
       DO I = 1,NY
         MT = MAX( MT,INT(VY(I)) )
       ENDDO
-      IF( NCSIZE.GT.1 ) MT = P_IMAX( MT )
+      IF( NCSIZE.GT.1 ) MT = P_MAX( MT )
       IF( MT.NE.NCLS ) THEN
         WRITE(LU,22) MT,NCLS
  22     FORMAT(1X,'CONDIN_DROGUES:',/,
@@ -592,8 +623,8 @@
                 X0 = XI + R1*( XA-XI )
                 Y0 = YI + R2*( YA-YI )
               ENDIF
-              X0 = P_DMAX(X0)
-              Y0 = P_DMAX(Y0)
+              X0 = P_MAX(X0)
+              Y0 = P_MAX(Y0)
             ELSE
               CALL RANDOM_NUMBER(R1)
               CALL RANDOM_NUMBER(R2)
@@ -633,8 +664,8 @@
           ENDDO
 !
           IF( NCSIZE.GT.1 ) THEN
-            JPID = P_IMAX(JPID)
-            NTAG = P_IMAX(NTAG)
+            JPID = P_MAX(JPID)
+            NTAG = P_MAX(NTAG)
           ENDIF
           IF( JPID.EQ.IPID ) THEN
             NP = NP + 1
@@ -664,9 +695,9 @@
       RETURN
       END SUBROUTINE SAMPLE_POLYLINE
 !
-!                  ************************
-                   SUBROUTINE SAMPLE_POINTS
-!                  ************************
+!                 ************************
+                  SUBROUTINE SAMPLE_POINTS
+!                 ************************
 !
      &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP, NG,XG,YG,VG,
      &  NPOIN,NELEM,NELMAX,IKLE,X,Y )
@@ -683,12 +714,25 @@
 !+   Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP      |-->| NUMBER OF PARCELS TO BE CREATED
-!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) PARCELS
-!| NG      |-->| TOTAL NUMBER OF POINTS GROUPING ALL POLYGONS
-!| XG      |-->| X-COORDINATE FOR ALL POINTS IN ALL POLYGONS
-!| YG      |-->| Y-COORDINATE FOR ALL POINTS IN ALL POLYGONS
-!| VG      |-->| ARRYAS OF VALUES PER POINT
+!| CLSP    |<->| CLASS OF EACH DROGUE
+!| ELTP    |<->| ELEMENT FOR EACH DROGUE
+!| IKLE    |-->| CONNECTIVITY MATRIX
+!| NCLS    |-->| NUMBER OF CLASSES
+!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
+!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
+!| NG      |-->| TOTAL NUMBER OF POINTS
+!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
+!| NPOIN   |-->| NUMBER OF NODES IN THE MESH
+!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!| NTAG    |<->| NUMBER OF TAGS
+!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
+!| TAGP    |<->| TAG OF EACH DROGUE
+!| X       |-->| ABSCISSAE OF POINTS IN THE MESH
+!| XG      |-->| X-COORDINATE FOR ALL POINTS
+!| YG      |-->| Y-COORDINATE FOR ALL POINTS
+!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
+!| VG      |-->| ARRAYS OF VALUES PER POINT
+!| Y       |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !***********************************************************************
@@ -723,7 +767,7 @@
       DO I = 1,NG
         MT = MAX( MT,INT(VG(I)) )
       ENDDO
-      IF( NCSIZE.GT.1 ) MT = P_IMAX( MT )
+      IF( NCSIZE.GT.1 ) MT = P_MAX( MT )
       IF( MT.NE.NCLS ) THEN
         WRITE(LU,22) MT,NCLS
  22     FORMAT(1X,'CONDIN_DROGUES:',/,
@@ -790,8 +834,8 @@
         ENDDO
 !
         IF( NCSIZE.GT.1 ) THEN
-          JPID = P_IMAX(JPID)
-          NTAG = P_IMAX(NTAG)
+          JPID = P_MAX(JPID)
+          NTAG = P_MAX(NTAG)
         ENDIF
         IF( JPID.EQ.IPID ) THEN
           NP = NP + 1

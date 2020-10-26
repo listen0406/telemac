@@ -25,13 +25,13 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       2-2,7-7,11-12,14-16,22-35,39-48,51-52,54-63,251-251 OUT OF  44
+/       2-3,7-9,11-12,14-16,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  43
 /  - REAL (REEL):
-/       3-7,9-11,16-16,18-18,21-22,24-29,32-37,40-42,51-53,258-263 OUT OF 36
+/       3-13,16-16,18-18,21-22,24-29,32-38,40-45,51-53,258-263 OUT OF  43
 /  - LOGICAL (LOGIQUE):
-/       1-4,6-11,14-16,18-18,20-20,22-23,25-27,29-32,34-34,59-59,61-61 OUT OF  27
+/       1-4,7-11,14-16,18-18,20-20,22-22,25-27,29-32,34-34,59-59,61 OUT OF  25
 /  - CHARACTER (CARACTERE):
-/       1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-59,64-64,69-70,100 OUT OF  32
+/       1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  33
 /
 /-----------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -1414,7 +1414,12 @@ CHOIX =
 '2Ai="fraction de sediment non cohesif de la classe i, 2eme couche"';
 'kAi="fraction de sediment non cohesif de la classe i, couche k"';
 'QSi="debit solide pour la classe i"';
-'CSi="concentration volumique ou g/l pour la classe i"';
+'CSi="concentration massique pour la classe i"';
+'C2DSi="concentration massique pour la classe i pour les sortie 2D
+(que pour simulation 3D)"';
+'SVX="viscosites pour les sediments suivant l axe des x (m2/s) - 3D"';
+'SVY="viscosites pour les sediments suivant l axe des y (m2/s) - 3D"';
+'SVZ="viscosites pour les sediments suivant l axe des z (m2/s) - 3D"';
 'QSBL="taux de transport par charriage"';
 'QSBLX="taux de transport par charriage selon l axe des x"';
 'QSBLY="taux de transport par charriage selon l axe des y"';
@@ -1462,7 +1467,12 @@ CHOIX1 =
 '2Ai="fraction of non cohesive sediment of class i, in 2nd layer"';
 'kAi="fraction of non cohesive sediment of class i, in k layer"';
 'QSi="solid transport load of class i"';
-'CSi="volume concentration or g/l of class i"';
+'CSi="mass concentration of class i"';
+'C2DSi="mass concentration of class i for 2D graphic printouts
+(only for 3D simulations)"';
+'SVX="sediment viscosity along x axis (m2/s) - only 3D"';
+'SVY="sediment viscosity along y axis (m2/s) - only 3D"';
+'SVZ="sediment viscosity along z axis (m2/s) - only 3D"';
 'QSBL="bed load transport rate (kg/(m*s))"';
 'QSBLX="bed load transport rate x axis"';
 'QSBLY="bed load transport rate y axis"';
@@ -1470,7 +1480,6 @@ CHOIX1 =
 'kES="thickness of the k layer"';
 'kCONC="concentration of bed layer k"';
 'QSi="bed load transport rate of sediment of class i"';
-'CSi="concentration volumic or mass concentration for class i"';
 'A="supplementary variable A"';
 'G="supplementary variable G"';
 'L="supplementary variable L"';
@@ -1598,17 +1607,273 @@ AIDE1 =
 at the inflow boundaries (kg/s).
 One value per liquid boundary'
 /
+NOM = 'DISTRIBUTION DES DEBITS IMPOSES PAR CLASSE'
+NOM1 = 'CLASSES IMPOSED SOLID DISCHARGES DISTRIBUTION'
+TYPE = REAL
+INDEX = 8
+TAILLE = 2
+MNEMO = 'RATIO\_DEBIMP'
+RUBRIQUE =
+'NON COHESIF';'BEDLOAD';'CONDITIONS AUX LIMITES'
+RUBRIQUE1 =
+'NON COHESIVE';'CHARRIAGE';'BOUNDARY CONDITIONS'
+NIVEAU = 1
+AIDE =
+'Donne la proportion du debit solide total impose par classe.
+Donner un nombre par classe de non-cohesifs'
+AIDE1 =
+'Gives the proportion of the imposed solid discharge for each class.
+Give one numbre for each non-cohesive class'
+/
 /////////////////////////////////////////////////////////////////////////
-//// 12-SOLVER SUSPENSION
+//// 12- SUSPENDED SEDIMENTS
 /////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+//// 12.1-INITIAL AND BOUNDARY CONDITIONS FOR SUSPENDED SEDIMENTS
+/////////////////////////////////////////////////////////////////////////
+NOM =
+'VALEURS INITIALES DE CONCENTRATION DES SEDIMENTS EN SUSPENSION'
+NOM1 = 'INITIAL SUSPENDED SEDIMENTS CONCENTRATION VALUES'
+TYPE = REAL
+INDEX = 12
+TAILLE = 2
+DEFAUT = 0.;0.
+DEFAUT1 = 0.;0.
+MNEMO = 'SED0'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'CONDITION INITIAL';'PARAMETRAGE';'SUSPENSION'
+RUBRIQUE1 =
+'INITIAL CONDITION';'SETTING';'SUSPENSION'
+NIVEAU = 0
+AIDE =
+'Fixe les valeurs initiales de concentration des sediments en
+suspension.'
+AIDE1 =
+'Sets the initial values of suspended sediment concentration.'
+/
+NOM =
+'VALEURS IMPOSEES DES CONCENTRATIONS DES SEDIMENTS EN SUSPENSION'
+NOM1 = 'PRESCRIBED SUSPENDED SEDIMENTS CONCENTRATION VALUES'
+TYPE = REAL
+INDEX = 13
+TAILLE = 2
+MNEMO = 'PRESED'
+APPARENCE =
+'LIST'
+RUBRIQUE =
+'CONDITIONS AUX LIMITES';'PARAMETRAGE';'SUSPENSION'
+RUBRIQUE1 =
+'BOUNDARY CONDITIONS';'SETTING';'SUSPENSION'
+NIVEAU = 0
+AIDE =
+'Valeurs de concentration des sediment en suspension imposees aux
+frontieres liquides entrantes. Les valeurs sont imposees a la premiere
+frontiere, puis la deuxieme etc. suivant la meme logique que pour les
+traceurs.'
+AIDE1 =
+'Suspended sediment concentration values prescribed at the inflow
+boundaries. Determines the imposed value of sediments at the first
+boundary, then at the second and so on, with the same logic as tracers.'
+/
+NOM = 'PROFILS DES SEDIMENTS EN SUSPENSION SUR LA VERTICALE'
+NOM1 = 'VERTICAL PROFILES OF SUSPENDED SEDIMENTS'
+TYPE = INTEGER
+INDEX = 3
+TAILLE = 2
+MNEMO = 'VERPROSED'
+CHOIX =
+'0="Programmation utilisateur"';
+'1="Constant"';
+'2="Constant ou Rouse si sediment"';
+'3= "Profil de Rouse normalise et concentration imposee"';
+'4= "Profil de Rouse modifie avec viscosite moleculaire"'
+CHOIX1 =
+'0="User defined"';
+'1="Constant"';
+'2="Constant or Rouse if sediment"';
+'3= "Normalized Rouse profile and imposed conc"';
+'4= "Modified Rouse profile accounting for molecular viscosity"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'CONDITIONS AUX LIMITES';'PARAMETRAGE';'SUSPENSION'
+RUBRIQUE1 =
+'BOUNDARY CONDITIONS';'SETTING';'SUSPENSION'
+NIVEAU = 1
+AIDE =
+'Permet de specifier le type de profil de concentration des
+sediments sur la verticale (uniquement pour des simulations 3D).
+Les choix possibles sont :
+\begin{itemize}
+\item 0 : Programmation utilisateur ;
+\item 1 : Constant ;
+\item 2 : Rouse equilibrium concentration ;
+\item 3 : Rouse (normalise) et concentration imposee.
+\item 4 : Rouse modifie avec viscosite moleculaire.
+\end{itemize}'
+AIDE1 =
+'Specifies the type of profiles of sediment concentration on the
+vertical (only for 3D simulations). Possible choices are:
+\begin{itemize}
+\item 0: user defined,
+\item 1: constant,
+\item 2: Rouse equilibrium, constant (diluted sediment)
+or Rouse (sediment),
+\item 3: Rouse (normalized) and imposed concentration.
+\item 4: Rouse modified with molecular viscosity.
+\end{itemize}'
+/
+NOM = 'VALEURS DES SEDIMENTS EN SUSPENSION DES SOURCES'
+NOM1 = 'SUSPENDED SEDIMENTS CONCENTRATION VALUES AT THE SOURCES'
+TYPE = REAL
+INDEX = 38
+TAILLE = 2
+MNEMO = 'SEDSCE'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'CONDITIONS AUX LIMITES';'PARAMETRAGE';'SUSPENSION'
+RUBRIQUE1 =
+'BOUNDARY CONDITIONS';'SETTING';'SUSPENSION'
+NIVEAU = 0
+AIDE =
+'Valeurs des sediments en suspension a chacune des sources.
+toutes les sources pour le premier sediment
+puis toutes les sources du deuxieme sediment, etc.
+Par exemple, s''il y a 3 sediments en suspension (SED1, SED2 et SED3)
+et 2 sources (S1 et S2), la syntaxe suivante est utilisee :\\
+S1\_SED1;S1\_SED2;S1\_SED3;S2\_SED1;S2\_SED2;S2\_SED3\\
+10.0; 10.0; 0.0;  0.0; 10.0; 10.0'
+AIDE1 =
+'Values of the suspended sediments at the sources.
+All sources for the first suspended sediment, then
+all sources for the second suspended sediment, etc.
+For example, if there are 3 suspended sediments (SED1, SED2 and SED3)
+and 2 sources (S1 and S2), the following syntax is used:\\
+S1\_SED1;S1\_SED2;S1\_SED3;S2\_SED1;S2\_SED2;S2\_SED3\\
+10.0; 10.0; 0.0;  0.0; 10.0; 10.0'
+/////////////////////////////////////////////////////////////////////////
+//// 12.2-NUMERICAL PARAMETERS: ADVECTION FOR SUSPENDED SEDIMENTS
+/////////////////////////////////////////////////////////////////////////
+NOM = 'SCHEMA POUR LA CONVECTION DES SEDIMENTS EN SUSPENSION'
+NOM1 = 'SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS'
+TYPE = INTEGER
+INDEX = 8
+TAILLE = 1
+DEFAUT = 5
+DEFAUT1 = 5
+MNEMO = 'SCHADVSED'
+CHOIX =
+'0="PAS DE CONVECTION"';
+'1="CARACTERISTIQUES"';
+'2="EXPLICITE + SUPG"';
+'3="EXPLICITE LEO POSTMA"';
+'4="EXPLICITE + MURD SCHEMA N"';
+'5="EXPLICITE + MURD SCHEMA PSI"';
+'13="SCHEMA N POUR BANCS DECOUVRANTS"';
+'14="SCHEMA N POUR BANCS DECOUVRANTS"';
+'15="SCHEMA ERIA - UNIQUEMENT 2D"'
+CHOIX1 =
+'0="NO ADVECTION"';
+'1="CHARACTERISTICS"';
+'2="EXPLICIT + SUPG"';
+'3="EXPLICIT LEO POSTMA"';
+'4="EXPLICIT + MURD SCHEME N"';
+'5="EXPLICIT + MURD SCHEME PSI"';
+'13="N-SCHEME FOR TIDAL FLATS"';
+'14="N-SCHEME FOR TIDAL FLATS"';
+'15="ERIA SCHEME - ONLY IN 2D"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'INFO CONVECTION';'SUSPENSION'
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVECTION INFO';'SUSPENSION'
+NIVEAU = 0
+AIDE =
+'Choix du schema de convection pour les sediments en suspension,
+ERIA fonctionne uniquement en 2D. A donner en suivant l''ordre
+des sediments en suspension'
+AIDE1 =
+'Choice of the advection scheme for the suspended sediments,
+ERIA works only in 3D. The order of the chosen scheme must follow
+the order of the suspended sediments.'
+/
+NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES SEDIMENTS EN SUSPENSION'
+NOM1 = 'SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS'
+TYPE = INTEGER
+INDEX = 9
+TAILLE = 1
+DEFAUT = 4
+DEFAUT1 = 4
+MNEMO = 'OPTADV\_SED'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'INFO CONVECTION';'SUSPENSION'
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVECTION INFO';'SUSPENSION'
+NIVEAU = 1
+AIDE =
+'Si schema PSI ou N : 1=explicite 2=predicteur-correcteur
+3=predicteur-correcteur deuxieme ordre en temps
+4=implicite'
+AIDE1 =
+'If N or PSI SCHEME: 1=explicit 2=predictor-corrector
+3= predictor-corrector second-order in time 4= implicit'
+/
+/////////////////////////////////////////////////////////////////////////
+//// 12.3-NUMERICAL PARAMETERS: DIFFUSION FOR SUSPENDED SEDIMENTS
+/////////////////////////////////////////////////////////////////////////
+NOM = 'SCHEMA POUR LA DIFFUSION DES SEDIMENTS EN SUSPENSION EN 3D'
+NOM1 = 'SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D'
+TYPE = INTEGER
+INDEX = 25
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'SCHDSED'
+CHOIX =
+'0="PAS DE DIFFUSION"';
+'1="IMPLICITE"';
+'2 ="VERTICAL DIFFUSION ONLY"'
+CHOIX1 =
+'0="NO DIFFUSION"';
+'1="IMPLICIT"';
+'2 ="VERTICAL DIFFUSION ONLY"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'SOLVER';'SUSPENSION'
+COMPORT =
+'Foreground ("EQUATIONS, DIFFUSION*GENERAL")
+IS BRUT (blue)'
+NIVEAU = 1
+AIDE =
+'Permet de specifier si l''on utilise ou non la diffusion
+des sediments pour des simulations 3d.
+Les choix possibles sont :
+\begin{itemize}
+\item 0 : pas de diffusion,
+\item 1 : implicite;
+\item 2 : diffusion verticale seulement.
+\end{itemize}'
+AIDE1 =
+'Monitors the choice of the diffusion scheme
+for sediments in 3D simulations.
+Possible choices are:
+\begin{itemize}
+\item 0: no diffusion,
+\item 1: implicit,
+\item 2: vertical diffusion only.
+\end{itemize}'
+/
 NOM = 'SOLVEUR POUR LA DIFFUSION DE LA SUSPENSION'
 NOM1 = 'SOLVER FOR DIFFUSION OF SUSPENSION'
 TYPE = INTEGER
 INDEX = 26
-TAILLE = 0
-DEFAUT = 3
-DEFAUT1 = 3
-MNEMO = ''
+TAILLE = 2
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'SLVSED(I)\%SLV'
 CHOIX =
 '1="GRADIENT CONJUGUE"';
 '2="RESIDU CONJUGUE"';
@@ -1664,19 +1929,137 @@ NOM = 'OPTION DU SOLVEUR POUR LA DIFFUSION DE LA SUSPENSION'
 NOM1 = 'SOLVER OPTION FOR DIFFUSION OF SUSPENSION'
 TYPE = INTEGER
 INDEX = 27
-TAILLE = 0
-DEFAUT = 2
-DEFAUT1 = 2
-MNEMO = ''
+TAILLE = 1
+DEFAUT = 5
+DEFAUT1 = 5
+MNEMO = 'SLVSED(I)\%KRYLOV'
 RUBRIQUE =
-'SOLVEUR';'';''
+'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
 RUBRIQUE1 =
-'SOLVER';'';''
+'NUMERICAL PARAMETERS';'SOLVER';'SUSPENSION'
 NIVEAU = 2
 AIDE =
 'Dimension de l''espace de Krylov pour la methode GMRES (7).'
 AIDE1 =
 'Dimension of Krylov space for the GMRES method (7).'
+/
+NOM = 'MAXIMUM D''ITERATIONS POUR LE SOLVEUR POUR LA SUSPENSION'
+NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR SUSPENSION'
+TYPE = INTEGER
+INDEX = 29
+TAILLE = 1
+DEFAUT = 60
+DEFAUT1 = 60
+MNEMO = 'SLVSED(I)\%NITMAX'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'SOLVER';'SUSPENSION'
+COMPORT =
+'DISPLAY %SUSPENSION% = OUI'
+NIVEAU = 2
+AIDE =
+'Limite le nombre d''iterations du solveur a chaque pas
+de temps pour le calcul de la diffusion de la suspension.'
+AIDE1 =
+'Limits the number of solver iterations for the diffusion of
+sediments.'
+/
+NOM = 'PRECISION POUR LA DIFFUSION DE LA SUSPENSION'
+NOM1 = 'ACCURACY FOR DIFFUSION OF SUSPENSION'
+TYPE = REAL
+INDEX = 21
+TAILLE = 0
+DEFAUT = 1.E-8
+DEFAUT1 = 1.E-8
+MNEMO = 'SLVSED\%EPS'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'SOLVER';'SUSPENSION'
+COMPORT =
+'DISPLAY %SUSPENSION% = OUI'
+NIVEAU = 1
+AIDE =
+'Fixe la precision demandee pour le calcul de la diffusion
+de la suspension. Une seule valeur est acceptee pour tous les
+solveurs.'
+AIDE1 =
+'Sets the accuracy needed for the computation of
+the diffusion of suspension. It is not possible to set different
+values for different solvers, only one is accepted.'
+/
+NOM = 'PRECONDITIONNEMENT POUR LA DIFFUSION DE LA SUSPENSION'
+NOM1 = 'PRECONDITIONING FOR DIFFUSION OF SUSPENSION'
+TYPE = INTEGER
+INDEX = 28
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'SLVSED(I)\%PRECON'
+CHOIX =
+'0="AUCUN"';
+'2="DIAGONAL"';
+'3="DIAGONAL CONDENSEE"';
+'5="DIAGONAL A VALEURS ABSOLUES"';
+'7="CROUT"';
+'11="GAUSS-SEIDEL EBE"';
+'13="MATRICE DEFINIE PAR L UTILISATEUR"';
+'14="DIAGONAL ET CROUT"';
+'17="SOLVEUR DIRECT SUR LA VERTICALE"';
+'21="DIAGONAL CONDENSE ET CROUT"';
+'34="DIAGONAL ET SOLVEUR DIRECT SUR LA VERTICALE"'
+CHOIX1 =
+'0="no preconditioning"';
+'2="diagonal"';
+'3="diagonal condensed"';
+'5="diagonal with absolute values"';
+'7="Crout"';
+'11="Gauss-Seidel EBE"';
+'13="Matrix defined by the user"';
+'14="diagonal and Crout"';
+'17="direct solver on the vertical"';
+'21="diagonal condensed and Crout"';
+'34="diagonal and direct solver on the vertical"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'SOLVER';'SUSPENSION'
+COMPORT =
+'DISPLAY %SUSPENSION% = OUI'
+NIVEAU = 2
+AIDE =
+'Permet de preconditionner le systeme relatif
+a la diffusion de la suspension. Les choix possibles sont :
+\begin{itemize}
+\item 0 : aucun ;
+\item 2 : diagonal ;
+\item 3 : diagonal avec matrice condensee en 3D;
+\item 5 : diagonal avec valeurs absolues en 3D ;
+\item 7 : Crout ;
+\item 11 : Gauss-Seidel EBE en 3D;
+\item 13 : matrice fournie par l''utilisateur en 3D ;
+\item 14 : diagonal et Crout ;
+\item 17 : solveur direct sur la verticale en 3D;
+\item 21 : diagonal condensee et Crout en 3D;
+\item 34 : diagonal et solveur direct sur la verticale en 3D.
+\end{itemize}'
+AIDE1 =
+'Choice of preconditioning for the diffusion of sediments.
+Possible choices are:
+\begin{itemize}
+\item 0: no preconditioning,
+\item 2: diagonal,
+\item 3: diagonal with the condensed matrix in 3D,
+\item 5: diagonal with absolute values in 3D,
+\item 7: Crout,
+\item 11: Gauss-Seidel EBE in 3D,
+\item 13: matrix defined by the user in 3D,
+\item 14: diagonal and Crout,
+\item 17: direct solver on the vertical in 3D,
+\item 21: diagonal condensed and Crout in 3D,
+\item 34: diagonal and direct solver on the vertical in 3D.
+\end{itemize}'
 /
 NOM = 'SCHEMA DE CONVECTION DIFFUSION AVEC VITESSE DE CHUTE'
 NOM1 = 'ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY'
@@ -1693,7 +2076,7 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Choix de schema vertical pour la diffusion et le depot du
-sediment :
+sediment (uniquement pour le 3D):
 \begin{itemize}
 \item 0 : Diffusion implicite ;
 \item 1 : Schema implicite de convection-diffusion
@@ -1702,7 +2085,7 @@ sediment :
 \end{itemize}'
 AIDE1 =
 'Choice of the vertical scheme for diffusion and settling of
-sediment:
+sediment (only in 3D):
 \begin{itemize}
 \item 0: Implicit-diffusion scheme,
 \item 1: Implicit-convection scheme (Tridiagonal matrix solver),
@@ -1905,122 +2288,6 @@ turbulence (coefficient $b$ of Van Leussen formula).
 Value to be imposed if
 \telkey{INFLUENCE OF TURBULENCE ON SETTLING VELOCITY} = YES.'
 /
-NOM = 'MAXIMUM D''ITERATIONS POUR LE SOLVEUR POUR LA SUSPENSION'
-NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR SUSPENSION'
-TYPE = INTEGER
-INDEX = 29
-TAILLE = 0
-DEFAUT = 50
-DEFAUT1 = 50
-MNEMO = ''
-RUBRIQUE =
-'SOLVEUR';'';''
-RUBRIQUE1 =
-'SOLVER';'';''
-COMPORT =
-'DISPLAY %SUSPENSION% = OUI'
-NIVEAU = 2
-AIDE =
-'Limite le nombre d''iterations du solveur a chaque pas
-de temps pour le calcul de la diffusion de la suspension.'
-AIDE1 =
-'Limits the number of solver iterations for the diffusion of
-tracers.'
-/
-NOM = 'PRECISION POUR LA DIFFUSION DE LA SUSPENSION'
-NOM1 = 'ACCURACY FOR DIFFUSION OF SUSPENSION'
-TYPE = REAL
-INDEX = 21
-TAILLE = 0
-DEFAUT = 1.E-8
-DEFAUT1 = 1.E-8
-MNEMO = ''
-RUBRIQUE =
-'SOLVEUR';'';''
-RUBRIQUE1 =
-'SOLVER';'';''
-COMPORT =
-'DISPLAY %SUSPENSION% = OUI'
-NIVEAU = 1
-AIDE =
-'Fixe la precision demandee pour le calcul de la diffusion
-de la suspension.'
-AIDE1 =
-'Sets the accuracy needed for the computation of
-the diffusion of suspension.'
-/
-NOM = 'PRECONDITIONNEMENT POUR LA DIFFUSION DE LA SUSPENSION'
-NOM1 = 'PRECONDITIONING FOR DIFFUSION OF SUSPENSION'
-TYPE = INTEGER
-INDEX = 28
-TAILLE = 0
-DEFAUT = 2
-DEFAUT1 = 2
-MNEMO = ''
-CHOIX =
-'0="AUCUN"';
-'2="DIAGONAL"';
-'3="DIAGONAL CONDENSEE"';
-'5="DIAGONAL A VALEURS ABSOLUES"';
-'7="CROUT"';
-'11="GAUSS-SEIDEL EBE"';
-'13="MATRICE DEFINIE PAR L UTILISATEUR"';
-'14="DIAGONAL ET CROUT"';
-'17="SOLVEUR DIRECT SUR LA VERTICALE" (3D)';
-'21="DIAGONAL CONDENSE ET CROUT"';
-'34="DIAGONAL ET SOLVEUR DIRECT SUR LA VERTICALE" (3D)'
-CHOIX1 =
-'0="no preconditioning"';
-'2="diagonal"';
-'3="diagonal condensed"';
-'5="diagonal with absolute values"';
-'7="Crout"';
-'11="Gauss-Seidel EBE"';
-'13="Matrix defined by the user"';
-'14="diagonal and Crout"';
-'17="direct solver on the vertical" (3D)';
-'21="diagonal condensed and Crout"';
-'34="diagonal and direct solver on the vertical" (3D)'
-RUBRIQUE =
-'SOLVEUR';'';''
-RUBRIQUE1 =
-'SOLVER';'';''
-COMPORT =
-'DISPLAY %SUSPENSION% = OUI'
-NIVEAU = 2
-AIDE =
-'Permet de preconditionner le systeme relatif
-a la diffusion de la suspension. Les choix possibles sont :
-\begin{itemize}
-\item 0 : aucun ;
-\item 2 : diagonal ;
-\item 3 : diagonal avec matrice condensee ;
-\item 5 : diagonal avec valeurs absolues ;
-\item 7 : Crout ;
-\item 11 : Gauss-Seidel EBE ;
-\item 13 : matrice fournie par l''utilisateur ;
-\item 14 : diagonal et Crout ;
-\item 17 : solveur direct sur la verticale ;
-\item 21 : diagonal condensee et Crout ;
-\item 34 : diagonal et solveur direct sur la verticale.
-\end{itemize}'
-AIDE1 =
-'Choice of preconditioning for the diffusion of tracers.
-Possible choices are:
-\begin{itemize}
-\item 0: no preconditioning,
-\item 2: diagonal,
-\item 3: diagonal with the condensed matrix,
-\item 5: diagonal with absolute values,
-\item 7: Crout,
-\item 11: Gauss-Seidel EBE,
-\item 13: matrix defined by the user,
-\item 14: diagonal and Crout,
-\item 17: direct solver on the vertical,
-\item 21: diagonal condensed and Crout,
-\item 34: diagonal and direct solver on the vertical.
-\end{itemize}'
-/
 ////////////////////////////////////////////////////////////////////////
 /// 13-NUMERICAL
 ////////////////////////////////////////////////////////////////////////
@@ -2119,8 +2386,8 @@ NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS'
 TYPE = INTEGER
 INDEX = 54
 TAILLE = 0
-DEFAUT = 10
-DEFAUT1 = 10
+DEFAUT = 50
+DEFAUT1 = 50
 MNEMO = 'MAXADV'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'';''
@@ -2129,10 +2396,12 @@ RUBRIQUE1 =
 NIVEAU = 2
 AIDE =
 'Seulement pour le charriage elements finis.
-Parametres de positive\_depths'
+Parametres de positive\_depths.
+Ancienne valeur par defaut = 10 jusqu en version 8.1.'
 AIDE1 =
 'Only for bedload in finite elements.
-Parameter for positive\_depths'
+Parameter for positive\_depths.
+Old default value = 10 until release 8.1.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 14.1-GENERAL
@@ -2417,13 +2686,15 @@ COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 2
 AIDE =
-'impose la concentration en entree du domaine et les
-concentrations initiales en utilisant la formule de Fredsoe pour les
-sediments non-cohesifs'
+'Impose la concentration en entree du domaine dans les cas 2D.
+Pour les sediments non-cohesifs, la concentration d''equilibre est
+calculee en accord avec la formule de transport pour tous les sable.'
 AIDE1 =
-'impose the equilibrium concentration for the inflow and at t=0
-in the whole domain thanks to the formula of Fredsoe for non cohesive
-sediments'
+'Imposes the equilibrium concentration at the inlet boundaries in 2D
+cases.
+For non cohesive sediments, the equilibrium near bed concentration is
+computed with respect to the suspension transport formula for all
+sands.'
 /
 NOM = 'FORMULE DE TRANSPORT POUR TOUS LES SABLES'
 NOM1 = 'SUSPENSION TRANSPORT FORMULA FOR ALL SANDS'
@@ -2439,18 +2710,21 @@ RUBRIQUE1 =
 'NON COHESIVE';'SUSPENSION';''
 NIVEAU = 2
 AIDE =
-'1 : formule de Zyserman et Fredsoe
-        2 : methode de Bijker. La concentration au fond
-        est reliee au taux de transport par charriage
-        3 : formule de Van Rijn (1987)
-        4 : formule de Soulsy\_van Rijn'
+'Different formules sont proposees pour le calcul de la concentration
+d''equilibre:
+1 : formule de Zyserman et Fredsoe
+2 : methode de Bijker. La concentration au fond
+   est reliee au taux de transport par charriage
+3 : formule de Van Rijn (1987)
+4 : formule de Soulsy\_van Rijn'
 AIDE1 =
-'1 : Zysderman and Fredsoe, equilibrium formula
-         2: Bijker method. The near bed concentration
-         is related to the bedload . This option cannot be used
-         without bedload transport
-         3: Van Rijn formula
-         4: Soulsby\_van Rijn formula'
+'Different choice to compute the equilibrium near-bed concentration
+1 : Zysderman and Fredsoe, equilibrium formula
+2: Bijker method. The near bed concentration
+is related to the bedload . This option cannot be used
+without bedload transport
+3: Van Rijn formula
+4: Soulsby\_van Rijn formula'
 /
 NOM = 'CORRECTION DU CHAMP CONVECTEUR'
 NOM1 = 'CORRECTION ON CONVECTION VELOCITY'
@@ -2537,6 +2811,90 @@ AIDE =
 'constante de la loi d''erosion de la vase (Kg/m2/s)'
 AIDE1 =
 'constant of the Krone and Partheniades erosion law (Kg/m2/s)'
+/
+NOM = 'COEFFICIENT DE DIFFUSION DES SEDIMENTS EN SUSPENSION'
+NOM1 = 'COEFFICIENT FOR DIFFUSION OF SUSPENDED SEDIMENTS'
+TYPE = REAL
+INDEX = 43
+TAILLE = 1
+DEFAUT = 1.E-6
+DEFAUT1 = 1.E-6
+MNEMO = 'DIFSEDNU'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'SUSPENSION';'TURBULENCE';''
+RUBRIQUE1 =
+'SUSPENSION';'TURBULENCE';''
+NIVEAU = 0
+AIDE =
+'Fixe la valeur du coefficient de diffusion des sediments en
+suspension en 2D.
+L''influence de ce parametre sur l''evolution des sediments dans
+le temps est importante. C'' est un scalaire (une seule valeur pour
+tous les sediments.'
+AIDE1 =
+'Sets the value of the suspended sediments diffusivity in 2D.
+This value may have a significant effect on the evolution of
+sediments in time. It is a scalar (one value for all sediments).'
+/
+NOM = 'COEFFICIENT DE DIFFUSION HORIZONTAL DES SEDIMENTS EN SUSPENSION'
+NOM1 = 'COEFFICIENT FOR HORIZONTAL DIFFUSION OF SUSPENDED SEDIMENTS'
+TYPE = REAL
+INDEX = 44
+TAILLE = 2
+MNEMO = 'DNUSEDH'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'SUSPENSION';'TURBULENCE';''
+RUBRIQUE1 =
+'SUSPENSION';'TURBULENCE';''
+COMPORT =
+'Foreground ("EQUATIONS*MODELE DE TURBULENCE*VISCOSITE CONSTANTE")
+IS BRUT (brown)'
+NIVEAU = 1
+AIDE =
+'Fixe les valeurs de coefficients de diffusion horizontal des
+sediments, en 3D.  L''influence de ce parametre sur l''evolution des
+sediments dans le temps est importante.
+C'' est un tableau avec une valeur par sediment en suspension,
+ separation par un point virgule.'
+AIDE1 =
+'Sets the values of the horizontal diffusion of sediments in 3D.
+These values may have a significant effect on the evolution of
+sediments in time.
+It is an array, with one value per suspended sediment, separated by
+ semicolons.'
+/
+NOM = 'COEFFICIENT DE DIFFUSION VERTICAL DES SEDIMENTS EN SUSPENSION'
+NOM1 = 'COEFFICIENT FOR VERTICAL DIFFUSION OF SUSPENDED SEDIMENTS'
+TYPE = REAL
+INDEX = 45
+TAILLE = 2
+MNEMO = 'DNUSEDV'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'SUSPENSIONS';'TURBULENCE';''
+RUBRIQUE1 =
+'SUSPENSIONS';'TURBULENCE';''
+COMPORT =
+'Foreground ("EQUATIONS*MODELE DE TURBULENCE*VISCOSITE CONSTANTE")
+IS BRUT (brown)'
+NIVEAU = 1
+AIDE =
+'Fixe les valeurs de coefficients de diffusion vertical des
+sediments, en 3D.  L''influence de ce parametre sur l''evolution des
+ sediments dans le temps est importante.
+C'' est un tableau avec une valeur par sediemnts en suspension,
+separation par un point virgule.'
+AIDE1 =
+'Sets the values of the vertical diffusion of sediments in 3D.
+These values may have a significant effect on the evolution of
+sediments in time.
+It is an array, with one value per suspended sediment, separated by
+ semicolons.'
 /
 /////////////////////////////////////////////////////////////////////////
 //// 17-BED MATERIAL
@@ -3295,3 +3653,120 @@ AIDE =
 AIDE1 =
 'Critical erosion shear stress of the mud per layer (N per m2)'
 
+////////////////////////////////////////////////////////////////////////
+///// 27-C-VSM
+////////////////////////////////////////////////////////////////////////
+NOM = 'VERTICAL GRAIN SORTING MODEL'
+NOM1 = 'VERTICAL GRAIN SORTING MODEL'
+TYPE = INTEGER
+INDEX = 64
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'VSMTYPE'
+RUBRIQUE =
+'GRANULOMETRIE';'C-VSM';''
+RUBRIQUE1 =
+'BED MATERIAL';'C-VSM';''
+NIVEAU = 2
+AIDE =
+'(-)'
+AIDE1 =
+'Defines the model of the vertical grain sorting:
+        0 = HR-VSM = Layer Model (Classic Hirano / Ribberink approach)
+        1 = C-VSM (Continous Vertical Grain Sorting Model)'
+/
+NOM = 'C-VSM MAXIMUM SECTIONS'
+NOM1 = 'C-VSM MAXIMUM SECTIONS'
+TYPE = INTEGER
+INDEX = 65
+TAILLE = 0
+DEFAUT = 200
+DEFAUT1 = 200
+MNEMO = 'PRO\_MAX\_MAX'
+RUBRIQUE =
+'GRANULOMETRIE';'C-VSM';''
+RUBRIQUE1 =
+'BED MATERIAL';'C-VSM';''
+NIVEAU = 2
+AIDE =
+'(-)'
+AIDE1 =
+'Defines the maximum discretisation of the
+         Continous Vertical Sorting Model:
+         Should be bigger than 8xNumber of Fractions.
+         The bigger the higher the RAM requirements,
+         but the faster and accurater the
+         bookkeeping of the sediments.'
+/
+NOM = 'C-VSM FULL PRINTOUT PERIOD'
+NOM1 = 'C-VSM FULL PRINTOUT PERIOD'
+TYPE = INTEGER
+INDEX = 66
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'CVSMPPERIOD'
+RUBRIQUE =
+'GRANULOMETRIE';'C-VSM';''
+RUBRIQUE1 =
+'BED MATERIAL';'C-VSM';''
+NIVEAU = 2
+AIDE =
+'(-)'
+AIDE1 =
+'Number of Timesteps to next printout
+         of the full C-VSM. These printouts are highly
+         time and disc consuming.
+         0 = Coupled to GRAPHIC PRINTOUT PERIOD
+         >0 = Own printout period for the C-VSM'
+/
+NOM = 'C-VSM PRINTOUT SELECTION'
+NOM1 = 'C-VSM PRINTOUT SELECTION'
+TYPE = STRING
+INDEX = 60
+TAILLE = 13
+DEFAUT = '0;0;0;0;0;0;0;0;0;0;0;0;0'
+DEFAUT1 = '0;0;0;0;0;0;0;0;0;0;0;0;0'
+MNEMO = 'CVSMOUTPUT'
+RUBRIQUE =
+'GRANULOMETRIE';'C-VSM';''
+RUBRIQUE1 =
+'BED MATERIAL';'C-VSM';''
+NIVEAU = 2
+AIDE =
+'(-)'
+AIDE1 =
+'Printout the C-VSM for the whole model as 3D
+         \telkey{C-VSM RESULTS FILE}
+         or / and for some nodes as
+         \telkey{C-VSM NODE FILE}
+         Give Up to 100 INTEGER numbers separated by ";"
+         0 = Full model .-> VSPRES
+         N = 1,2...NPOINT; 2D-ID of a SELFIN MESH POINT ->*\_VSP.CSV'
+/
+NOM = 'ACTIVE LAYER THICKNESS FORMULA'
+NOM1 = 'ACTIVE LAYER THICKNESS FORMULA'
+TYPE = INTEGER
+INDEX = 67
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'ALT\_MODEL'
+RUBRIQUE =
+'GRANULOMETRIE';'C-VSM';''
+RUBRIQUE1 =
+'BED MATERIAL';'C-VSM';''
+NIVEAU = 2
+AIDE =
+'(-)'
+AIDE1 =
+'MODEL FOR ACTIVE LAYER THICKNESS
+         0 = ELAY0 (Keyword: ACTIVE LAYER THICKNESS)
+         1 = Hunziker \& G$\ddot{u}$nther
+         2 = Fredsoe \& Deigaard (1992)
+         3 = van RIJN (1993)
+         4 = Wong (2006)
+         5 = Malcherek (2003)
+         6 = $3*d50$ within last time steps ALT'
+/

@@ -21,6 +21,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -58,7 +59,7 @@
           IP = WNODES_PROC(IL)%NUM_NEIGH
           IK = WNODES_PROC(IL)%NB_NODES
 !         AD: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
-          CALL P_IREAD(WT_BUF_RECV(1,IL),NTRAC*IK,8,
+          CALL P_READ(WT_BUF_RECV(1:LEN_WT_BUF,IL),NTRAC*IK,8,
      &                 IP,MSG_TAG_TRA,RECV_REQ(IL))
         ENDDO
 !
@@ -74,12 +75,12 @@
           DO I=1,IK
             II = WN_SEND_PROC(IL)%NUM_LOC(I)
             DO J=1, NTRAC
-              W_BUF_SEND(K+J-1,IL) = T%ADR(J)%P%R(II)
+              WT_BUF_SEND(K+J-1,IL) = T%ADR(J)%P%R(II)
             ENDDO
             K = K+NTRAC
           ENDDO
 !         AD: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
-          CALL P_IWRIT(WT_BUF_SEND(1,IL),NTRAC*IK,8,
+          CALL P_WRITE(WT_BUF_SEND(1:LEN_WT_BUF,IL),NTRAC*IK,8,
      &                 IP,MSG_TAG_TRA,SEND_REQ(IL))
 !
         ENDDO
@@ -96,8 +97,7 @@
           DO I=1,IK
             II = WNODES_PROC(IL)%LIST_NODES(I)
             DO J=1, NTRAC
-              IF (ABS(WT_BUF_RECV(K+J-1,IL)).GT.ABS(WNODES(II)%TRAC(J)))
-     &           WNODES(II)%TRAC(J)=WT_BUF_RECV(K+J-1,IL)
+              WNODES(II)%TRAC0(J)=WT_BUF_RECV(K+J-1,IL)
             ENDDO
             K = K + NTRAC
           ENDDO
@@ -115,7 +115,7 @@
           DO I=1,IK
             II = WN_SEND_PROC(IL)%NUM_LOC(I)
             DO J=1, NTRAC
-              WNODES(I)%TRAC(J) = T%ADR(J)%P%R(II)
+              WNODES(I)%TRAC0(J) = T%ADR(J)%P%R(II)
             ENDDO
           ENDDO
         ENDDO

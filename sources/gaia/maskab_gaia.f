@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE MASKAB_GAIA
-!                    **********************
+!                   **********************
+                    SUBROUTINE MASKAB_GAIA
+!                   **********************
 !
      &(HN , Q , QU , QV , NPOIN)
 !
@@ -13,9 +13,11 @@
 !>@warning  USER SUBROUTINE
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] HN     Water depth
+!>@param[in] HN     Water depth
+!>@param[in,out]     Q      Liquid discharge
+!>@param[in,out]     QU     TODO
+!>@param[in,out]     QV     TODO
 !>@param[in]     NPOIN  Number of points
-!>@param[in]     Q      Liquid discharge
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE

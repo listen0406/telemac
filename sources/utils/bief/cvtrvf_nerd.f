@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE CVTRVF_NERD
-!                    **********************
+!                   **********************
+                    SUBROUTINE CVTRVF_NERD
+!                   **********************
 !
      &(F,FN,FSCEXP,H,HN,HPROP,UDEL,VDEL,DM1,ZCONV,SOLSYS,
      & SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
@@ -191,8 +191,8 @@
           CINIT=MIN(CINIT,HN%R(I))
         ENDDO
         IF(NCSIZE.GT.1) THEN
-          C=P_DMIN(C)
-          CINIT=P_DMIN(CINIT)
+          C=P_MIN(C)
+          CINIT=P_MIN(CINIT)
         ENDIF
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, H MIN=',C
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, HN MIN=',CINIT
@@ -349,7 +349,7 @@
       DO I=1,MESH%NSEG
         CPREV=CPREV+ABS(FXMAT(I))
       ENDDO
-      IF(NCSIZE.GT.1) CPREV=P_DSUM(CPREV)
+      IF(NCSIZE.GT.1) CPREV=P_SUM(CPREV)
       IF(TESTING) WRITE(LU,*) 'INITIAL SUM OF FLUXES=',CPREV
       CINIT=CPREV
 !
@@ -546,7 +546,7 @@
         ENDDO
       ENDIF
 !
-      IF(NCSIZE.GT.1) C=P_DSUM(C)
+      IF(NCSIZE.GT.1) C=P_SUM(C)
       IF(TESTING) WRITE(LU,*) 'FLUX NON PRIS EN COMPTE=',C
 !
       REMAIN=NEWREMAIN
@@ -620,20 +620,20 @@
           C=C+(HT%R(I)-H%R(I))**2
         ENDDO
 !                       FAUX MAIS PAS GRAVE SI 0.
-        IF(NCSIZE.GT.1) C=P_DSUM(C)
+        IF(NCSIZE.GT.1) C=P_SUM(C)
         WRITE(LU,*) 'DIFFERENCE ENTRE H ET HT =',C
 !
         C=1.D99
         DO I=1,NPOIN
           C=MIN(C,F%R(I))
         ENDDO
-        IF(NCSIZE.GT.1) C=P_DMIN(C)
+        IF(NCSIZE.GT.1) C=P_MIN(C)
         WRITE(LU,*) 'APRES TRAITEMENT TRACEUR MIN=',C
         C=-1.D99
         DO I=1,NPOIN
           C=MAX(C,F%R(I))
         ENDDO
-        IF(NCSIZE.GT.1) C=P_DMAX(C)
+        IF(NCSIZE.GT.1) C=P_MAX(C)
         WRITE(LU,*) 'APRES TRAITEMENT TRACEUR MAX=',C
       ENDIF
 !
@@ -678,7 +678,14 @@
         WRITE(LU,202) NITER
       ENDIF
 !
+      IF(NITER.EQ.NITMAX) THEN
+        WRITE(LU,203) NITER
+      ENDIF
+!
 202   FORMAT('CVTRVF_NERD (SCHEME NERD, 13 OR 14): ',1I3,' ITERATIONS')
+203   FORMAT(' CVTRVF_NERD (SCHEME NERD, 13 OR 14): ',1I3,' ITERATIONS',
+     &  ' = MAXIMUM',
+     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
 !
 !-----------------------------------------------------------------------
 !

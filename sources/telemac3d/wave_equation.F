@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE WAVE_EQUATION
-!                    ************************
+!                   ************************
+                    SUBROUTINE WAVE_EQUATION
+!                   ************************
 !
      &(ISOUSI)
 !
@@ -97,6 +97,7 @@
       USE INTERFACE_TELEMAC3D, EX_WAVE_EQUATION => WAVE_EQUATION
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE METEO_TELEMAC, ONLY: PATMOS
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

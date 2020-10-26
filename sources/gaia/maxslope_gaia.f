@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE MAXSLOPE_GAIA
-!                    ************************
+!                   ************************
+                    SUBROUTINE MAXSLOPE_GAIA
+!                   ************************
 !
 !***********************************************************************
 ! GAIA
@@ -16,7 +16,7 @@
       USE INTERFACE_GAIA, EX_MAXSLOPE => MAXSLOPE_GAIA
       USE BIEF
       USE DECLARATIONS_GAIA
-      USE INTERFACE_PARALLEL, ONLY: P_DMAX
+      USE INTERFACE_PARALLEL, ONLY: P_MAX
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -27,7 +27,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELEM,I1,I2,I3,I,IG1,IG2,IR1,IR2
-      INTEGER IPOIN,ILAYER,ISAND,IMUD
+      INTEGER IPOIN,ILAYER,ISAND,IMUD,ICLA
       DOUBLE PRECISION X2,X3,Y2,Y3,Z2,Z3,A,B,L,ZC,DEUXSURF,TANSL
       DOUBLE PRECISION QGLI(3),QG1,QG2,QR1,QR2
       DOUBLE PRECISION FAC1,FAC2,FAC3
@@ -187,7 +187,7 @@
         ENDDO
 !
 !       GET PARALLEL MAX TO MAKE SURE EACH PARTITION DOES THE SAME (BECAUSE THER ARE MORE PARCOM CALLS BELOW)
-        TEST_GLISS = P_DMAX(TEST_GLISS)
+        TEST_GLISS = P_MAX(TEST_GLISS)
 !
 !       IF NO SLIDING NEEDED, END OF SUBROUTINE
         IF(TEST_GLISS.LE.1.D-8) GOTO 100
@@ -206,15 +206,27 @@
           I3=MESH%IKLE%I(IELEM+2*NELEM)
 !
 !         LIMITATION FACTOR LESS THAN 1 WHEN LIMITATION OVER RIGID BED
-          FAC1=MAX(0.D0,
-     &    MIN(1.D0,
-     &    ES(I1,ILAYER)/MAX(-EVOL%R(I1)*UNSV2D%R(I1),1.D-15)))
-          FAC2=MAX(0.D0,
-     &    MIN(1.D0,
-     &    ES(I2,ILAYER)/MAX(-EVOL%R(I2)*UNSV2D%R(I2),1.D-15)))
-          FAC3=MAX(0.D0,
-     &    MIN(1.D0,
-     &    ES(I3,ILAYER)/MAX(-EVOL%R(I3)*UNSV2D%R(I3),1.D-15)))
+
+          FAC1=1.D0
+          IF(QELEM(IELEM,1).LE.0.D0) THEN
+            FAC1=MAX(0.D0,
+     &      MIN(1.D0,
+     &      ES(I1,ILAYER)/MAX(-EVOL%R(I1)*UNSV2D%R(I1),1.D-15)))
+          ENDIF
+!
+          FAC2=1.D0
+          IF(QELEM(IELEM,2).LE.0.D0) THEN
+            FAC2=MAX(0.D0,
+     &      MIN(1.D0,
+     &      ES(I2,ILAYER)/MAX(-EVOL%R(I2)*UNSV2D%R(I2),1.D-15)))
+          ENDIF
+!
+          FAC3=1.D0
+          IF(QELEM(IELEM,3).LE.0.D0) THEN
+            FAC3=MAX(0.D0,
+     &      MIN(1.D0,
+     &      ES(I3,ILAYER)/MAX(-EVOL%R(I3)*UNSV2D%R(I3),1.D-15)))
+          ENDIF
 !
           QGLI(1)=QELEM(IELEM,1)*FAC1*FAC2*FAC3
           QGLI(2)=QELEM(IELEM,2)*FAC1*FAC2*FAC3
@@ -230,8 +242,8 @@
 !
 !! Q ARE VOLUMES
 ! FLUX LEAVING IS NEGATIVE.
-          IF(QGLI(1).GE.0.D0) THEN
-            IF(QGLI(2).GE.0.D0) THEN
+          IF(QGLI(1).GT.0.D0) THEN
+            IF(QGLI(2).GT.0.D0) THEN
 !             3 GIVES TO 1 AND 2
               IG1=I3
               QG1=QGLI(3)
@@ -240,7 +252,7 @@
               IR2=I2
               QR2=QGLI(2)
             ELSE
-              IF(QGLI(3).GE.0.D0) THEN
+              IF(QGLI(3).GT.0.D0) THEN
 !               2 GIVES TO 1 AND 3
                 IG1=I2
                 QG1=QGLI(2)
@@ -303,7 +315,7 @@
             EPAI_GLISS = -QG1*UNSV2D%R(IG1)
             IF(EPAI_GLISS.GT.0.D0) THEN
 !           IF EPAI_GLISS > ES THE WHOLE LAYER WILL SLIDE. OTHERWISE ONLY A PERCENTAGE OF THE LAYER
-             POURCENTAGE_EPAI_TRANSFERT=
+              POURCENTAGE_EPAI_TRANSFERT=
      &        MAX(0.D0,MIN(1.D0,EPAI_GLISS/ES(IG1,ILAYER)))
 !
               IF(NMUD.GE.1) THEN
@@ -467,9 +479,42 @@
           ENDIF
         ENDDO
 !
-        IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE'
-        CALL BED1_UPDATE(ZR,ZF,VOLU2D)
-        IF(DEBUG.GT.0) WRITE(LU,*)'END BED1_UPDATE'
+        IF(VSMTYPE==0) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE'
+          CALL BED1_UPDATE(ZR,ZF,VOLU2D)
+          IF(DEBUG.GT.0) WRITE(LU,*)'END BED1_UPDATE'
+        ELSEIF(VSMTYPE==1) THEN
+! CVSM
+!       !==== conversion of mass to thickness and fraction =============!
+!       EVCL_MB  and  MASS_SAND   given in [ kg/m**2 ]
+          DO ICLA = 1,NSICLA  ! convert for layer-1 for each sand class,
+            DO I = 1,NPOIN
+              ZFCL_C%ADR(ICLA)%P%R(I)                              !>  mass evolution to thickness evolution
+     &           = EVCL_MB%ADR(ICLA)%P%R(I) * MPA2T(ICLA)        !   thickness evolution
+              IF(ES(I,1).GT.0.D0) THEN
+                AVAIL(I,1,ICLA)                                      !>  for layer-1
+     &           = MASS_SAND(ICLA,1,I) * MPA2T(ICLA) / ES(I,1)   !   mass to fraction
+              ELSE
+                AVAIL(I,1,ICLA) = 0.D0
+              ENDIF
+              ZF%R(I) = ZF%R(I)+ZFCL_C%ADR(ICLA)%P%R(I)  ! new ZF
+            ENDDO
+          ENDDO
+          IF(DEBUG.GT.0) WRITE(LU,*)'CVSP_MAIN_GAIA'
+          CALL CVSP_MAIN_GAIA(ZFCL_C,ZF,NSICLA,NPOIN)
+          IF(DEBUG.GT.0) WRITE(LU,*)'CVSP_MAIN_GAIA'
+!
+
+!       !==== conversion of thickness to mass  ========================!
+        DO ICLA = 1,NSICLA  ! convert for each class thickness evolution to mass evolution
+          DO I = 1,NPOIN
+            EVCL_MB%ADR(ICLA)%P%R(I)
+     &         =  ZFCL_C%ADR(ICLA)%P%R(I) / MPA2T(ICLA)
+            MASS_SAND(ICLA,1,I) = AVAIL(I,1,ICLA) / MPA2T(ICLA)*ES(I,1)
+          ENDDO
+        ENDDO
+
+        ENDIF !VSMTYPE
 
       ENDDO ! ENDLOOP ON NOMBLAY
 !-----------------------------------------------------------------------

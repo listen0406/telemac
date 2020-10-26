@@ -1,6 +1,6 @@
-!                    **********************************
-                     SUBROUTINE BED1_INIT_SEDIMENT_GAIA
-!                    **********************************
+!                   **********************************
+                    SUBROUTINE BED1_INIT_SEDIMENT_GAIA
+!                   **********************************
 !
      &(NSICLA,ELAY,ZF,ZR,NPOIN,XMVS0,ES,NOMBLAY,
      & DEBU,VOLU2D,NUMSTRAT,MAXVAR)
@@ -12,19 +12,19 @@
 !>@brief Initialise bed sediment layout
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] ELAY      Thickness of surface layer
-!>@param[in,out] ES        Thicknesses as double precision
-!>@param[in]     NOMBLAY   Number of bed layers
-!>@param[in]     NPOIN     Number of points
 !>@param[in]     NSICLA    Number of sediment classes
-!>@param[in]     NUMSTRAT  Number of initial physical layers
-!>@param[in]     MAXVAR    Maximum number of output variables
-!>@param[in]     VOLU2D    Integral of test functions (not assembled in
-!!                         parallel)
-!>@param[in]     XMVS0     Sediment density
+!>@param[in,out] ELAY      Thickness of surface layer
 !>@param[in]     ZF        Elevation of bottom
 !>@param[out]    ZR        Non erodable bed
+!>@param[in]     NPOIN     Number of points
+!>@param[in]     XMVS0     Sediment density
+!>@param[in,out] ES        Thicknesses as double precision
+!>@param[in]     NOMBLAY   Number of bed layers
 !>@param[in]     DEBU      Flag, restart on sedimentological file
+!>@param[in]     VOLU2D    Integral of test functions (not assembled in
+!!                         parallel)
+!>@param[in]     NUMSTRAT  Number of initial physical layers
+!>@param[in]     MAXVAR    Maximum number of output variables
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -42,7 +42,7 @@
      & CONC_MUD_FOUND,TOCE_MUD_FOUND,PARTHENIADES_FOUND,MTRANS_FOUND
 
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY: P_DSUM
+      USE INTERFACE_PARALLEL, ONLY: P_SUM
       IMPLICIT NONE
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -123,7 +123,7 @@
           DO IMUD = 1,NMUD
             FLUX_NEG_MUD_ACTIV_LAYER(IMUD,IPOIN)= 0.D0
             DO ILAYER=1,NOMBLAY
-             FLUX_POS_MUD_ACTIV_LAYER(IMUD,ILAYER,IPOIN)=0.D0
+              FLUX_POS_MUD_ACTIV_LAYER(IMUD,ILAYER,IPOIN)=0.D0
             ENDDO
           ENDDO
         ENDDO
@@ -165,8 +165,8 @@
           HIRANO=.TRUE.
 !
           DO IPOIN=1,NPOIN
-!           OPTION FOR ACTIVE LAYER = 3 * DM IS MISSING (MAYBE IN HIRANO?)
-            ELAY%R(IPOIN)= ELAY0
+            ELAY%R(IPOIN) = ELAY0 
+!           ELAY WILL BE CALCULATED IN BED1_UPDATE_ACTIVELAYER_HIRANO (AGAIN)
 !
 !           THE ACTIVE LAYER CORRESPONDS TO THE FIRST LAYER
 !           ITS THICKNESS IS AUTOMATICALLY COMPUTED IN THE FIRST CALL TO
@@ -389,8 +389,8 @@
 !
           DO IPOIN=1,NPOIN
 !           THE ACTIVE LAYER THICKNESS IS ALWAYS READ FROM THE
-!           STEERING FILE, AND NOT THE PREVIOUS COMPUTATION RESULTS,
-!           BECAUSE AT THE MOMENT IT IS ACTUALLY CONSTANT IN SPACE
+!           STEERING FILE, AND NOT THE PREVIOUS COMPUTATION RESULTS
+!           IT WILL BE CALCULATED IN BED1_UPDATE_ACTIVELAYER_HIRANO
             ELAY%R(IPOIN)= ELAY0
             IF (.NOT.CONC_MUD_FOUND) THEN
               CONC_MUD(1,IPOIN) = CONC_MUD0(1)
@@ -451,9 +451,9 @@
                 TOTSAND= TOTSAND + RATIO_SAND(ISAND,ILAYER,IPOIN)
               ENDDO
               IF(TOTMUD+TOTSAND.GT.0.D0)THEN
-                 RATIO_MUD_SAND(ILAYER,IPOIN)=TOTMUD/(TOTMUD+TOTSAND)
+                RATIO_MUD_SAND(ILAYER,IPOIN)=TOTMUD/(TOTMUD+TOTSAND)
               ELSE
-                 RATIO_MUD_SAND(ILAYER,IPOIN)=1.D0
+                RATIO_MUD_SAND(ILAYER,IPOIN)=1.D0
               ENDIF
             ENDDO
           ENDDO
@@ -474,10 +474,10 @@
                 CHECK_RS=CHECK_RS+RATIO_SAND(ISAND,ILAYER,IPOIN)
               ENDDO
               IF(ABS(CHECK_RS-1.D0).GE.1.D-7) THEN
-                 WRITE(LU,*)'SUM OF SAND RATE COEFF MUST BE EQUAL TO 1!'
-                 WRITE(LU,*)'VERIFY YOUR MASS RATE OF SAND'
-                 CALL PLANTE(1)
-                 STOP
+                WRITE(LU,*)'SUM OF SAND RATE COEFF MUST BE EQUAL TO 1!'
+                WRITE(LU,*)'VERIFY YOUR MASS RATE OF SAND'
+                CALL PLANTE(1)
+                STOP
               ENDIF
             ENDIF
             IF(NMUD.GT.0) THEN
@@ -485,10 +485,10 @@
                 CHECK_RM=CHECK_RM+RATIO_MUD(IMUD,ILAYER,IPOIN)
               ENDDO
               IF(ABS(CHECK_RM-1.D0).GE.1.D-7) THEN
-                 WRITE(LU,*)'SUM OF MUD RATE COEFF MUST BE EQUAL TO 1!'
-                 WRITE(LU,*)'VERIFY YOUR MASS RATE OF MUD'
-                 CALL PLANTE(1)
-                 STOP
+                WRITE(LU,*)'SUM OF MUD RATE COEFF MUST BE EQUAL TO 1!'
+                WRITE(LU,*)'VERIFY YOUR MASS RATE OF MUD'
+                CALL PLANTE(1)
+                STOP
               ENDIF
             ENDIF
           ENDDO
@@ -511,7 +511,7 @@
      &          *RATIO_MUD(IMUD,ILAYER,IPOIN)
               ENDDO
             ENDDO
-           ENDDO
+          ENDDO
         ELSE
           DO IPOIN = 1,NPOIN
             DO ILAYER = 1,NOMBLAY
@@ -591,7 +591,7 @@
 !
       IF(NCSIZE.GT.1) THEN
         DO ICLA=1,NSICLA
-          MASSTOT(ICLA) = P_DSUM(MASSTOT(ICLA))
+          MASSTOT(ICLA) = P_SUM(MASSTOT(ICLA))
         ENDDO
       ENDIF
 !

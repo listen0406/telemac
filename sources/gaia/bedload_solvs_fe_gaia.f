@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE BEDLOAD_SOLVS_FE_GAIA
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE BEDLOAD_SOLVS_FE_GAIA
+!                   ***************************
 !
      &(MESH,S,EBOR,MASKEL,MASK,QSX,QSY,IELMT,NPOIN,NPTFR,KENT,KDIR,KDDL,
      & LIMTEC,DT,MSK,ENTET,T1,T2,T3,T4,T8,HZ,HZN,GLOSEG,DIMGLO,
@@ -26,43 +26,45 @@
 !!     LIMTEC, see BEDLOAD_DIFFIN_GAIA.f
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DIMGLO  First dimension of gloseg
-!>@param[in]     DT      Time step
+!>@param[in,out] MESH    Mesh structure
+!>@param[in]     S       Void structure
 !>@param[in,out] EBOR    Boundary condition for bed evolution (dirichlet)
-!>@param[in]     ENTET   Logical, if yes information is given on mass conservation
-!>@param[in,out] EVCL_MB Evcl_mb=rho_s*(hz-hzn)
-!>@param[in,out] FLBCLA  Fluxes at boundary for the class
-!>@param[in,out] FLODEL  Fluxes between points (per segment)
-!>@param[in,out] FLULIM  Limitation of fluxes
-!>@param[in]     GLOSEG  Connectivity table for segments
-!>@param[in,out] HZ      New available mass of sediment
-!>@param[in]     HZN     Old available mass of sediment
-!>@param[in]     ICLA    Class number
-!>@param[in]     IELMT   Number of elements
-!>@param[in]     KDDL    Convention for degree of freedom
-!>@param[in]     KDIR    Convention for dirichlet point
-!>@param[in]     KENT    Convention for liquid input with prescribed value
-!>@param[in]     LIMTEC  Type of boundary condition
-!>@param[in]     LIQBOR  Type of boundary condition on bedload discharge
+!>@param[in]     MASKEL  Masking of elements
 !>@param[in]     MASK    Block of masks, every one for a type of boundary
 !!                       See diffin.f in library bief.
-!>@param[in]     MASKEL  Masking of elements
-!>@param[in]     MAXADV  Maximum number of iterations (in positive_depth)
-!>@param[in,out] MESH    Mesh structure
-!>@param[in]     MSK     If yes, there is masked elements
-!>@param[in]     NPOIN   Number of points
-!>@param[in]     NPTFR   Number of boundary points
-!>@param[in]     NSEG    Number of segments per control section
-!>@param[in]     QBOR    Prescribed bedload discharges
 !>@param[in]     QSX     Solid discharge x
 !>@param[in]     QSY     Solid discharge y
-!>@param[in]     S       Void structure
+!>@param[in]     IELMT   Type of element
+!>@param[in]     NPOIN   Number of points
+!>@param[in]     NPTFR   Number of boundary points
+!>@param[in]     KENT    Convention for liquid input with prescribed value
+!>@param[in]     KDIR    Convention for dirichlet point
+!>@param[in]     KDDL    Convention for degree of freedom
+!>@param[in]     LIMTEC  Type of boundary condition
+!>@param[in]     DT      Time step
+!>@param[in]     MSK     If yes, there is masked elements
+!>@param[in]     ENTET   Logical, if yes information is given on mass conservation
 !>@param[in,out] T1      Work bief_obj structure
 !>@param[in,out] T2      Work bief_obj structure
 !>@param[in,out] T3      Work bief_obj structure
 !>@param[in,out] T4      Work bief_obj structure
 !>@param[in,out] T8      Work bief_obj structure
+!>@param[in,out] HZ      New available mass of sediment
+!>@param[in]     HZN     Old available mass of sediment
+!>@param[in]     GLOSEG  Connectivity table for segments
+!>@param[in]     DIMGLO  First dimension of gloseg
+!>@param[in,out] FLODEL  Fluxes between points (per segment)
+!>@param[in,out] FLULIM  Limitation of fluxes
+!>@param[in]     NSEG    Number of segments per control section
 !>@param[in]     UNSV2D  Inverse of integrals of test functions
+!>@param[in]     ICLA    Class number
+!>@param[in,out] FLBCLA  Fluxes at boundary for the class
+!>@param[in]     RATIO_SAND TODO
+!>@param[in]     LIQBOR  Type of boundary condition on bedload discharge
+!>@param[in]     QBOR    Prescribed bedload discharges
+!>@param[in]     MAXADV  Maximum number of iterations (in positive_depth)
+!>@param[in,out] EVCL_MB Evcl_mb=rho_s*(hz-hzn)
+!>@param[in]     XMVS    TODO
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DIFSOU
-!                    *****************
+!                   *****************
+                    SUBROUTINE DIFSOU
+!                   *****************
 !
      &(TEXP,TIMP,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
      & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NBUSE,ENTBUS,SORBUS,
@@ -54,7 +54,7 @@
 !history  J-M HERVOUET (LNHE)
 !+        26/07/2012
 !+        V6P2
-!+   In parallel, P_DSUM on MASSOU must be done once at the end
+!+   In parallel, P_SUM on MASSOU must be done once at the end
 !
 !history  C.COULET (ARTELIA)
 !+        14/06/2013
@@ -140,9 +140,10 @@
      &  U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
      &  T11,T12,MESH,MSK,
      &  IELMU,S,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,
-     &  ICONVFT,PATMOS,DEBUG,MASKEL,
+     &  ICONVFT,DEBUG,MASKEL,
      &  MARDAT,MARTIM,LAMBD0,PHI0,
-     &  WNODES_PROC,WNODES
+     &  WNODES_PROC,WNODES,AK,EP,ITURB,GRAV
+      USE METEO_TELEMAC, ONLY: PATMOS
       USE INTERFACE_WAQTEL
 !
       USE DECLARATIONS_SPECIAL
@@ -233,7 +234,7 @@
 !               SOURCE TERM ADDED TO THE MASS OF TRACER
                 IF(NCSIZE.GT.1) THEN
 !                 FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!                 (SEE CALL TO P_DSUM BELOW)
+!                 (SEE CALL TO P_SUM BELOW)
                   MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE*FAC(IR)
                 ELSE
                   MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE
@@ -279,7 +280,7 @@
 !                 SOURCE TERM ADDED TO THE MASS OF TRACER
                   IF(NCSIZE.GT.1) THEN
 !                   FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!                   (SEE CALL TO P_DSUM BELOW)
+!                   (SEE CALL TO P_SUM BELOW)
                     MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE*FAC(II)
                   ELSE
                     MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE
@@ -305,7 +306,7 @@
             IF(IR.GT.0) THEN
               IF(NCSIZE.GT.1) THEN
 !               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!               (SEE CALL TO P_DSUM BELOW)
+!               (SEE CALL TO P_SUM BELOW)
                 MASSOU(ITRAC)=MASSOU(ITRAC)-DT*DBUS(I)*
      &                        TBUS%ADR(ITRAC)%P%R(I)*FAC(IR)
               ELSE
@@ -320,7 +321,7 @@
             IF(IR.GT.0) THEN
               IF(NCSIZE.GT.1) THEN
 !               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!               (SEE CALL TO P_DSUM BELOW)
+!               (SEE CALL TO P_SUM BELOW)
                 MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DBUS(I)*
      &                        TBUS%ADR(ITRAC)%P%R(NBUSE+I)*FAC(IR)
               ELSE
@@ -334,40 +335,39 @@
           ENDDO
         ENDIF
 !
-        IF(NWEIRS.GT.0.AND.TYPSEUIL.EQ.2) THEN
-          DO N=1,N_NGHB_W_NODES
-            IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
-          ENDDO
-50        CONTINUE
-          DO I=1, WNODES_PROC(N)%NB_NODES
-            IR = WNODES_PROC(N)%NUM_LOC(I)
-            K  = WNODES_PROC(N)%LIST_NODES(I)
-            IF(NCSIZE.GT.1) THEN
-!             FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!             (SEE CALL TO P_DSUM BELOW)
-              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
-     &                      WNODES(K)%TRAC(ITRAC)*FAC(IR)
-            ELSE
-              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
-     &                      WNODES(K)%TRAC(ITRAC)
-            ENDIF
-            IF(WNODES(K)%QN.GT.0.D0) THEN
-            TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &         WNODES(K)%TRAC(ITRAC) -
-     &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ELSE
-            TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &         WNODES(K)%TRAC(ITRAC) -
-     &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ENDIF
-!
-          ENDDO
+        IF(TYPSEUIL.EQ.2) THEN
+          IF(N_NGHB_W_NODES.GT.0) THEN
+            DO N=1,N_NGHB_W_NODES
+              IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
+            ENDDO
+50          CONTINUE
+            DO I=1, WNODES_PROC(N)%NB_NODES
+              IR = WNODES_PROC(N)%NUM_LOC(I)
+              K  = WNODES_PROC(N)%LIST_NODES(I)
+              IF(NCSIZE.GT.1) THEN
+!               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
+!               (SEE CALL TO P_SUM BELOW)
+                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                        WNODES(K)%TRAC(ITRAC)*FAC(IR)
+              ELSE
+                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                        WNODES(K)%TRAC(ITRAC)
+              ENDIF
+              IF((WNODES(K)%QN.GT.0.D0).OR.(WNODES(K)%QN.LT.0.D0)) THEN
+                TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
+     &              WNODES(K)%TRAC(ITRAC) - 
+!             The computation of discharge and by consequence the tracer is done explicitly
+!             thus TETAT should be equal to 0 in the following term (forced in lecdon)
+     &              (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
+              ENDIF
+!           
+            ENDDO
+          ENDIF
         ENDIF
 !
         IF(NCSIZE.GT.1.AND.
-     &     (NREJET.GT.0.OR.NBUSE.GT.0.OR.
-     &     (NWEIRS.GT.0.AND.TYPSEUIL.EQ.2))) THEN
-           MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
+     &     (NREJET.GT.0.OR.NBUSE.GT.0.OR.TYPSEUIL.EQ.2)) THEN
+          MASSOU(ITRAC)=P_SUM(MASSOU(ITRAC))
         ENDIF
 !
       ENDDO
@@ -389,8 +389,8 @@
       IF(INCLUS(COUPLING,'KHIONE')) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_FRAZIL'
         CALL SOURCE_FRAZIL
-     &    ( NPOIN,TEXP,TN,HPROP,U,V, T1,S,MESH,
-     &      DT,AT,MARDAT,MARTIM, LAMBD0 )
+     &    ( NPOIN,TEXP,TIMP,TN,HPROP,U,V, T1,S,MESH,
+     &      DT,AT,MARDAT,MARTIM, LAMBD0, CF, AK, EP, ITURB, GRAV)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_FRAZIL'
       ENDIF
 !
@@ -403,7 +403,7 @@
             MASSOU(ITRAC) = MASSOU(ITRAC)
      &                  + DT*H%R(I)*TEXP%ADR(ITRAC)%P%R(I)*VOLU2D%R(I)
           ENDDO
-          IF(NCSIZE.GT.0) MASSOU(ITRAC) = P_DSUM(MASSOU(ITRAC))
+          IF(NCSIZE.GT.0) MASSOU(ITRAC) = P_SUM(MASSOU(ITRAC))
         ENDDO
       ENDIF
 !
@@ -466,7 +466,7 @@
      &                 +H%R(K)*TEXP%ADR(NTRAC)%P%R(K)*VOLU2D%R(K)
         ENDDO
         MASSOU(NTRAC)=MASSOU(NTRAC)*DT
-        IF(NCSIZE.GT.1) MASSOU(NTRAC)=P_DSUM(MASSOU(NTRAC))
+        IF(NCSIZE.GT.1) MASSOU(NTRAC)=P_SUM(MASSOU(NTRAC))
 !
       ENDIF
 !

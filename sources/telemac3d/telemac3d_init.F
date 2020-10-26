@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE TELEMAC3D_INIT
-!                    *************************
+!                   *************************
+                    SUBROUTINE TELEMAC3D_INIT
+!                   *************************
 !
 !***********************************************************************
 ! TELEMAC3D
@@ -20,6 +20,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
       USE DECLARATIONS_GAIA, ONLY:XMVS0,NSUSP_TEL,NSICLA,NUM_ISUSP_ICLA
+      USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR
       USE OILSPILL
       USE INTERFACE_TELEMAC3D, EX_TELEMAC3D_INIT => TELEMAC3D_INIT
       USE INTERFACE_TELEMAC2D
@@ -27,12 +28,12 @@
       USE INTERFACE_GAIA, ONLY: GAIA_INIT
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE TEL4DEL, ONLY: TEL4DELWAQ
-      USE DECLARATIONS_WAQTEL,ONLY: TAIR,WAQPROCESS,NEBU,RAYAED2
+      USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,RAYAED2
       USE EXCHANGE_WITH_ATMOSPHERE, ONLY: SOLRAD
       USE GOTM_COUPLING
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -43,9 +44,9 @@
       INTEGER TROUVE(MAXVAR+10)
       INTEGER IBID,I,II,K,NFRLIQ0
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC3D               '
-      INTEGER ITRAC
+      INTEGER ITRAC,IERR
       LOGICAL LBID, LBID2
-      DOUBLE PRECISION RAY_SOL
+      DOUBLE PRECISION RAY_SOL,NEBU
 #if defined COMPAD
       CALL AD_TELEMAC3D_INITIALISATION_BEGIN
 #endif
@@ -81,6 +82,20 @@
      &  T3D_FILES(T3DGEO)%FMT,T3D_FILES(T3DGEO)%LU,
      &  KENT,KENTU,KSORT,KADH,KLOG,KINC,NUMLIQ%I,MESH2D)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LECLIM'
+!
+!-----------------------------------------------------------------------
+!
+! STORE HBOR, UBOR2D, VBOR2D IN CASE OF COUPLING WITH TOMAWACT3D
+!
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        DO K=1,NPTFR2
+          HBORCLI%R(K) = HBOR%R(K)
+          UBORCLI%R(K) = UBOR2D%R(K)
+          VBORCLI%R(K) = VBOR2D%R(K)
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
 !
 ! MESH ORGANISATION - 2D LEVEL
 !
@@ -175,8 +190,8 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING T3D_CORFON'
       CALL T3D_CORFON(ZF,T2_01,T2_02,ZF%R,T2_01%R,T2_02%R,
-     &                X,Y,PRIVE,NPOIN2,LISFON,.FALSE.,MASKEL,
-     &                MATR2H,MESH2D,SVIDE)
+     &                X,Y,PRIVE,NPOIN2,LISFON,LISFON_AFTER,.FALSE.,
+     &                MASKEL,MATR2H,MESH2D,SVIDE)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETURN FROM T3D_CORFON'
 !
 ! FINELY ANALYSES THE BATHYMETRY
@@ -198,7 +213,7 @@
         DO I=1,NPTFR2
           NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
         ENDDO
-        NFRLIQ=P_IMAX(NFRLIQ)
+        NFRLIQ=P_MAX(NFRLIQ)
         WRITE(LU,*) ' '
         WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
         IF(NFRLIQ.GT.MAXFRO) THEN
@@ -298,6 +313,35 @@
 !     TO AVOID A CRASH IN CONDIM)
 !
       CALL OV('X=Y     ', X=Z(1:NPOIN2), Y=ZF%R, DIM1=NPOIN2)
+!
+!     GET OFFSET I_ORIG AND J_ORIG IN THE MESH
+!
+      CALL GET_MESH_ORIG(T3D_FILES(T3DGEO)%FMT,T3D_FILES(T3DGEO)%LU,
+     &                   I_ORIG,J_ORIG,IERR)
+!
+      IF(I_ORIG.NE.0.OR.J_ORIG.NE.0) THEN
+!       IF MODELLING TIDE WITH GEOGRAPHIC SYSTEM DIFFERENT FROM UTM OR
+!       LAMBERT PROJECTIONS
+        IF(TIDALTYPE.NE.0.AND.
+     &     GEOSYST.NE.2.AND.GEOSYST.NE.3.AND.GEOSYST.NE.4) THEN
+!         WARNING MESSAGE FOR EVERY TIDAL SOLUTION (I.E. WITH JMJ, 
+!         POSSIBLE IF HARMONIC CONSTANTS FILE ALREADY GENERATED)
+          IF(GEOSYST.EQ.1.OR.(SPHERI.AND..NOT.(PROTYP.EQ.2))) THEN
+            WRITE(LU,*) 'WHEN MODELLING TIDE, THE OFFSET _ORIG IS'
+            WRITE(LU,*) 'NOT IMPLEMENTED FOR GEOGRAPHIC SYSTEM OTHER'
+            WRITE(LU,*) 'THAN UTM OR LAMBERT PROJECTIONS'
+!           BUT ERROR MESSAGE IF USING OSU SOLUTIONS LIKE TPXO
+            IF(TIDALDB.EQ.2) THEN
+              WRITE(LU,*) 'IF USING OSU TIDAL SOLUTIONS LIKE TPXO'
+              WRITE(LU,*) 'YOU HAVE TO IMPLEMENT YOUR TRANSFORMATION'
+              WRITE(LU,*) 'WITH GEOGRAPHIC SYSTEM = 0 (USER DEFINED)'
+              WRITE(LU,*) 'GOOD LUCK!'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+          ENDIF
+        ENDIF
+      ENDIF
 !
 !     NOW CALLS CONDIM EVEN IF A COMPUTATION IS CONTINUED
 !    (DONE TO RETRIEVE ZSTAR)
@@ -544,10 +588,10 @@
 !
       IF(VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE METEO'
-        CALL METEO(PATMOS%R,WIND%ADR(1)%P%R,WIND%ADR(2)%P%R,
-     &             FUAIR,FVAIR,AT,LT,NPOIN2,VENT,ATMOS,
+        CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
+     &             CST_WINDX,CST_WINDY,AT,LT,NPOIN2,VENT,ATMOS,
      &             T3ATMA,T3ATMB,
-     &             T3D_FILES,LISTIN,PATMOS_VALUE,
+     &             T3D_FILES,LISTIN,CST_PATMOS,
      &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE METEO'
 !       RAIN TEMPERATURE EQUAL TO THE AIR TEMPERATURE OR 1.D0
@@ -558,8 +602,7 @@
         IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
      &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
           DO I=1,NPOIN2
-            WINDSPD%R(I) = SQRT(WIND%ADR(1)%P%R(I)**2
-     &                         +WIND%ADR(2)%P%R(I)**2)
+            WINDSPD%R(I) = SQRT(WINDX%R(I)**2+WINDY%R(I)**2)
           ENDDO
         ENDIF
       ENDIF
@@ -820,7 +863,7 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
-     &                  T2_01,T2_02,       ! WORKING ARRAYS
+     &                  T3_01,T3_02,     ! WORKING ARRAYS
      &                  NCSIZE.GT.1,NPTIR,
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
@@ -846,7 +889,7 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
-     &                  T2_01,T2_02,     ! WORKING ARRAYS
+     &                  T3_01,T3_02,     ! WORKING ARRAYS
      &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
@@ -885,6 +928,18 @@
 !     INITIAL CONDITIONS OF 3D OUTPUT FOR RESTART (NOT USED BY NOW MANDATORY)
 !
       IF(RESTART_MODE.AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
+        CALL OS('X=0     ',X=UCONV)
+        CALL OS('X=0     ',X=VCONV)
+        CALL OS('X=0     ',X=DM1)
+        CALL OS('X=0     ',X=DHHN)
+        CALL OS('X=0     ',X=UCONVC)
+        CALL OS('X=0     ',X=VCONVC)
+        CALL OS('X=0     ',X=UD)
+        CALL OS('X=0     ',X=VD)
+        IF(NONHYD) THEN
+          CALL OS('X=0     ',X=WCONV)
+          CALL OS('X=0     ',X=WD)
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP RESTART MODE'
         CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
      &                   T3D_FILES(T3DRST)%LU,AT,LT,
@@ -916,13 +971,13 @@
      &                    SORG2D)     ! SORTIE OU PAS DES VARIABLES
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_HEADER'
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH'
-        CALL WRITE_MESH(T3D_FILES(T3DHYD)%FMT, ! FORMAT FICHIER RESULTAT
-     &                  T3D_FILES(T3DHYD)%LU,  ! LU FICHIER RESULTAT
+        CALL WRITE_MESH(T3D_FILES(T3DHYD)%FMT, ! RESULT FILE FORMAT
+     &                  T3D_FILES(T3DHYD)%LU,  ! RESULT FILE LU
      &                  MESH2D,
-     &                  1,               ! NOMBRE DE PLAN /NA/
-     &                  DATE,            ! DATE DEBUT
-     &                  TIME,            ! HEURE DEBUT
-     &                  T2_01,T2_02,       ! WORKING ARRAYS
+     &                  1,               ! NUMBER OF PLANE /NA/
+     &                  DATE,            ! START DATE
+     &                  TIME,            ! START HOUR
+     &                  T2_01,T2_02,     ! WORKING ARRAYS
      &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,

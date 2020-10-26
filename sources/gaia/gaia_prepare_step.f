@@ -1,6 +1,6 @@
-!                    ****************************
-                     SUBROUTINE GAIA_PREPARE_STEP
-!                    ****************************
+!                   ****************************
+                    SUBROUTINE GAIA_PREPARE_STEP
+!                   ****************************
      &(H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
      & HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, SUSP_TEL,
      & T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL)
@@ -220,13 +220,14 @@
 !
       CALL OS('X=N(Y,Z)',X=UNORM,Y=U2D,Z=V2D)
 !
-!     DIRECTION OF CURRENT (° and trigo)
+!     DIRECTION OF CURRENT THETAC (° and trigo )
+!                                 (same convention as THETAW)
 !
 !     ATAN2(Y,Z)
       CALL OS('X=A(Y,Z)',X=THETAC,Y=V2D,Z=U2D)
 !     radians to  degres
       DO I=1,NPOIN
-        THETAC%R(I)=THETAC%R(I)/180.D0*PI
+        THETAC%R(I)=THETAC%R(I)*180/PI
         THETAC%R(I)=MODULO(THETAC%R(I),360.D0)
       ENDDO
 !

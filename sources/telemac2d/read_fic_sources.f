@@ -1,8 +1,8 @@
-!                    ***************************
-                     SUBROUTINE READ_FIC_SOURCES
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE READ_FIC_SOURCES
+!                   ***************************
 !
-     &( Q , WHAT , AT , NFIC , LISTIN , FOUND )
+     &( Q , WHAT , AT , NFIC , LISTIN , FOUND)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P3                                   07/10/2011
@@ -73,13 +73,15 @@
      &                                   CHOIX_RFS,IL1_RFS,IL2_RFS,
      &                                   TL1_RFS,TL2_RFS,NVALUE_RFS,
      &                                   LASTWHAT_RFS,LASTAT_RFS,
-     &                                   NLIG_RFS, MAXVALUE_RFS
+     &                                   NLIG_RFS, MAXVALUE_RFS,
+     &                                   SRC_REF_DATE, SRC_TEL_OFFSET
+      USE BIEF, ONLY : DATE_MJD2SEC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9)     , INTENT(IN)       :: WHAT
+      CHARACTER(LEN=9), INTENT(IN)       :: WHAT
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: Q
       INTEGER         , INTENT(IN)       :: NFIC
@@ -100,7 +102,8 @@
 !
       DOUBLE PRECISION, PARAMETER :: TOL = 1.D-3
 !
-
+      DOUBLE PRECISION OFFSET
+      DOUBLE PRECISION AT_DATE
 !
       INTRINSIC ABS,CHAR
 !
@@ -114,6 +117,15 @@
         REWIND(NFIC)
 !       SKIPS COMMENTS
 1       READ(NFIC,FMT='(A)') LIGNE
+        IF(LIGNE(1:8).EQ.'#REFDATE') THEN
+          CALL READ_REF_DATE(LIGNE, SRC_REF_DATE)
+          IF (TEL_OFFSET.LE.1.D-16) THEN
+            WRITE(LU,*) 'REFERENCE DATE IN SOURCE FILE'
+            WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN STEERING FILE'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
         IF(LIGNE(1:1).EQ.'#') GO TO 1
 !
 !       FINDS OUT WHAT AND HOW MANY VALUES ARE GIVEN IN THE FILE
@@ -204,6 +216,19 @@
 !
         CLOSE(NFIC)
         DEJA_RFS = .TRUE.
+        ! If reference date is available adding offset (from date in
+        ! file)
+        IF (ANY(SRC_REF_DATE.NE.0)) THEN
+          OFFSET = DATE_MJD2SEC(SRC_REF_DATE(1:3), SRC_REF_DATE(4:6))
+          TIME_RFS = TIME_RFS + OFFSET
+          SRC_TEL_OFFSET = TEL_OFFSET
+          WRITE(LU,*) 'USING REFERENCE DATE FOR SOURCES:'
+          WRITE(LU,666) SRC_REF_DATE
+666       FORMAT(5X,1I4,'-',1I0.2,'-',1I0.2,' ',
+     &           1I0.2,':',1I0.2,':',1I0.2)
+        ELSE
+          SRC_TEL_OFFSET = 0.D0
+        ENDIF
 !
         IL1_RFS = 1
         IL2_RFS = 2
@@ -226,6 +251,7 @@
 !-----------------------------------------------------------------------
 !
 !
+      AT_DATE = AT + SRC_TEL_OFFSET
 !     WHICH VARIABLE ?
       IWHAT = 0
       DO J=1,NVALUE_RFS
@@ -236,11 +262,12 @@
         RETURN
       ENDIF
 !
-70    IF(AT.GE.TL1_RFS-TOL.AND.AT.LE.TL2_RFS+TOL) THEN
-        TETA = (AT-TL1_RFS)/(TL2_RFS-TL1_RFS)
+70    IF(AT_DATE.GE.TL1_RFS-TOL.AND.AT_DATE.LE.TL2_RFS+TOL) THEN
+        TETA = (AT_DATE-TL1_RFS)/(TL2_RFS-TL1_RFS)
       ELSE
         DO J=1,NLIG_RFS-1
-          IF(AT.GE.TIME_RFS(J)-TOL.AND.AT.LE.TIME_RFS(J+1)+TOL) THEN
+          IF(AT_DATE.GE.TIME_RFS(J)-TOL.AND.
+     &       AT_DATE.LE.TIME_RFS(J+1)+TOL) THEN
             TL1_RFS=TIME_RFS(J)
             TL2_RFS=TIME_RFS(J+1)
             IL1_RFS=J
@@ -251,7 +278,7 @@
         IL1_RFS=IL2_RFS
         IL2_RFS=IL2_RFS+1
         IF(IL2_RFS.GT.NLIG_RFS) THEN
-          WRITE(LU,*) 'T=',AT,' OUT OF RANGE'
+          WRITE(LU,*) 'T=',AT_DATE,' OUT OF RANGE'
           WRITE(LU,*) 'OF THE SOURCES FILE'
           CALL PLANTE(1)
           STOP
@@ -269,11 +296,11 @@
 !     PRINTS ONLY IF NEW TIME_RFS OR NEW VALUE IS ASKED
 !
       IF(LISTIN) THEN
-        IF(ABS(AT-LASTAT_RFS).GT.TOL.OR.LASTWHAT_RFS.NE.WHAT) THEN
+        IF(ABS(AT_DATE-LASTAT_RFS).GT.TOL.OR.LASTWHAT_RFS.NE.WHAT) THEN
           WRITE(LU,*) 'SOURCES : ',WHAT,'=',Q
         ENDIF
       ENDIF
-      LASTAT_RFS=AT
+      LASTAT_RFS=AT_DATE
       LASTWHAT_RFS=WHAT
 !
 !-----------------------------------------------------------------------

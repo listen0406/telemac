@@ -1,6 +1,6 @@
-!                    ***************
-                     MODULE BIEF_DEF
-!                    ***************
+!                   ***************
+                    MODULE BIEF_DEF
+!                   ***************
 !
 !
 !***********************************************************************
@@ -272,6 +272,9 @@
 !         NDS: NUMBERS OF NODES, ELEMENTS, SEGMENTS, OF DIFFERENT
 !              TYPES OF DISCRETISATION
           INTEGER, POINTER :: NDS(:,:) => NULL()
+
+!         X,Y ORIGIN
+          INTEGER, POINTER :: X_ORIG, Y_ORIG
 !
 !
 !         3) A SERIES OF BIEF_OBJ TO STORE INTEGER ARRAYS
@@ -626,10 +629,15 @@
         INTEGER :: N_2A_1, N_2A_2
         INTEGER :: N_2B_1, N_2B_2
         INTEGER :: NB_NEIGH
+        INTEGER :: DEB, FIN
+        INTEGER :: IP1, IP2 ! 2 integer parameters
+        INTEGER :: RUPT ! To mark the breaches
         INTEGER, DIMENSION(NBMAXNSHARE) :: LIST_NEIGH
         DOUBLE PRECISION :: Z1, Z2
         DOUBLE PRECISION :: WIDTH
         DOUBLE PRECISION :: Q, Q0
+        DOUBLE PRECISION :: QW, QW0
+        DOUBLE PRECISION :: RP1, RP2 ! 2 reals parameters
       END TYPE WEIR_ELEMENT
 !
       TYPE WEIR_ELEMENT_PROC
@@ -644,7 +652,8 @@
         INTEGER, DIMENSION(NBMAXNSHARE) :: LIST_NEIGH
         INTEGER, DIMENSION(NBMAXNSHARE) :: NUM_LOC
         DOUBLE PRECISION :: QN, ZFN, HN
-        DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: TRAC
+        DOUBLE PRECISION :: QW, HW, TW, DW
+        DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: TRAC, TRAC0
       END TYPE WEIR_NODES
 !
       TYPE WEIR_NODES_PROC

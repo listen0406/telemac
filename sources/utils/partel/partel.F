@@ -1,6 +1,6 @@
-!                        *****************
-                         SUBROUTINE PARTEL
-!                        *****************
+!                       *****************
+                        SUBROUTINE PARTEL
+!                       *****************
      &     (NAMEINP, NAMECLI, NPARTS, PMETHOD, FFORMAT,
      &      NAMESEC, NAMEZFI, NAMESEU)
 !
@@ -262,7 +262,8 @@
 ! START READING THE GEOMETRY OR RESULT FILE
 !
       CALL READ_MESH_INFO(FFORMAT,NINP,TITLE,NVAR,NPOIN,TYP_ELEM,NELEM,
-     &                    NPTFR,NPTIR,NDP,NPLAN,TYP_BND_ELEM,NELEBD)
+     &                    NPTFR,NPTIR,NDP,NPLAN,X_ORIG,Y_ORIG,
+     &                    TYP_BND_ELEM,NELEBD)
 !
       ALLOCATE(NBRE_EF_I(NPARTS), STAT=IERR)
       CALL CHECK_ALLOCATE(IERR, 'NBRE_EF_I')
@@ -449,7 +450,7 @@
 !
       CALL NUMBERING_OPEN_BOUNDARIES(NAMEINP, IKLE, IKLES, KP1BOR,
      &                   NUMLIQ, DIM_MESH, NPOIN2, NPTFR, NPOIN, NELEM2,
-     &                   NELBOR, LIUBOR, LIHBOR, NBOR, IFABOR, F)
+     &                   NELBOR, LIUBOR, LIHBOR, NBOR, IFABOR, F,.TRUE.)
 !
 !======================================================================
 ! PARTITIONING
@@ -690,7 +691,7 @@
           HALO=.FALSE.
           IFALOC(:)=IFABOR(EF,:)
           WHERE (IFALOC .GT. 0)
-             IFALOC=EPART(IFALOC)
+            IFALOC=EPART(IFALOC)
           END WHERE
           HALO=ANY(IFALOC .GT. 0 .AND. IFALOC .NE. I)
           IF(HALO) THEN

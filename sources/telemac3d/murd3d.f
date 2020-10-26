@@ -1,10 +1,10 @@
-!                    *****************
-                     SUBROUTINE MURD3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE MURD3D
+!                   *****************
 !
      &(SFC,FC,FN,VOLU,VOLUN,VOLU2,SVOLU2,B,DB,XB,DIM1XB,
      & TRA01,TRA02,TRA03,STRA01,STRA02,STRA03,IKLE3,MESH2D,MESH3D,
-     & NELEM3,NELMAX,NPOIN3,DT,SCHCF,INFOR,CALFLU,FLUX,
+     & NELEM3,NELMAX,NPOIN3,DT,SCHCF,INFOR,CALFLU,FLUXB,FLUX,
      & FLUEXT,S0F,NSCE,ISCE,KSCE,SOURCES,
      & FSCE,RAIN,PLUIE,PARAPLUIE,TRAIN,NPOIN2,MINFC,MAXFC,MASKPT,
      & OPTBAN,FLODEL,FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,IELM3,OPTSOU,
@@ -156,6 +156,7 @@
 !| FLOPAR         |-->| FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
 !| FLUEXT         |-->| OUTPUT FLUX BY NODE
 !| FLUX           |<->| FLUXES TO BE CHANGED
+!| FLUXB          |<->| FLUX FOR F FOR BALANCE
 !| FN             |-->| VARIABLE AT TIME N
 !| FSCE           |-->| SOURCE
 !| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
@@ -208,6 +209,7 @@
       USE BIEF
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC3D, ONLY : MAXFRO,NUMLIQ
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -235,6 +237,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: VOLU2(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN3),TRA03(NPOIN3)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUXB(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX
       DOUBLE PRECISION, INTENT(INOUT) :: FINSUB(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: ZSTART(NPOIN3),ZEND(NPOIN3)
@@ -260,7 +263,7 @@
       DOUBLE PRECISION F1MF2,F1MF3,F1MF4,F2MF3,F2MF4,F3MF4,ALFALOC
       DOUBLE PRECISION TETA
 !
-      INTEGER IELEM,IPOIN,NITER,IS,IGUILT,IIS,IPTFR3,ICOR
+      INTEGER IELEM,IPOIN,NITER,IS,IGUILT,IIS,IPTFR3,ICOR,ILIQ
       INTEGER I1,I2,I3,I4,I5,I6,OPT,ISEG3D,NSEGH,NSEGV
 !
       LOGICAL PRECOR
@@ -1207,7 +1210,7 @@
 !     SAVING THE LOCAL ALFA (IN CASE OF MAXIMUM ITERATION REACHED
 !                            TO KNOW THE MOST GUILTY PROCESSOR)
       ALFALOC=ALFA
-      IF(NCSIZE.GT.1) ALFA = P_DMIN(ALFA)
+      IF(NCSIZE.GT.1) ALFA = P_MIN(ALFA)
       DTJALFA=DTJ*ALFA
 !
 !     COMPUTES VOLU AFTER AN EXTRA ALFA*DTJ
@@ -1243,6 +1246,19 @@
           ENDIF
         ENDDO
 !
+        DO IPTFR3 = 1,NPTFR3
+          IPOIN=NBOR3(IPTFR3)
+          ILIQ=NUMLIQ%I(IPTFR3)
+          IF(ILIQ.GT.0) THEN
+            IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
+              FLUXB(ILIQ)=FLUXB(ILIQ)
+     &                   +DTJALFA*FLUEXT(IPOIN)*FBORL(IPTFR3)
+            ELSE
+              FLUXB(ILIQ)=FLUXB(ILIQ)+DTJALFA*FLUEXT(IPOIN)*FC(IPOIN)
+            ENDIF
+          ENDIF
+        ENDDO
+!
 !       SOURCES
 !
         IF(NSCE.GT.0) THEN
@@ -1259,8 +1275,14 @@
                   FLUX=FLUX
      &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
 !                                                   WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                   WITHOUT PARCOM
                 ELSE
                   FLUX=FLUX
+     &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                    WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
 !                                                    WITHOUT PARCOM
                 ENDIF
@@ -1278,8 +1300,14 @@
                   FLUX=FLUX
      &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
 !                                                   WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                   WITHOUT PARCOM
                 ELSE
                   FLUX=FLUX
+     &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                    WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
 !                                                    WITHOUT PARCOM
                 ENDIF
@@ -1294,6 +1322,8 @@
           DO IPOIN=1,NPOIN2
             IF(T2_01%R(IPOIN).LE.0.D0) THEN
               FLUX=FLUX-DTJALFA*FC(IPOIN)*T2_01%R(IPOIN)
+              FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)
+     &                            -DTJALFA*FC(IPOIN)*T2_01%R(IPOIN)
             ENDIF
           ENDDO
         ENDIF
@@ -1617,11 +1647,20 @@
 !
             DO IPTFR3=1,NPTFR3
               IPOIN=NBOR3(IPTFR3)
+              ILIQ=NUMLIQ%I(IPTFR3)
               IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
                 FLUX=FLUX+DTJALFA*FLUEXT(IPOIN)*FBORL(IPTFR3)
+                IF(ILIQ.GT.0) THEN
+                  FLUXB(ILIQ)=FLUXB(ILIQ)+DTJALFA*FLUEXT(IPOIN)*
+     &                        FBORL(IPTFR3)
+                ENDIF
               ELSE
                 FLUX=FLUX+DTJALFA*FLUEXT(IPOIN)*
      &          ((1.D0-TETA)*FINSUB(IPOIN)+TETA*FC(IPOIN))
+                IF(ILIQ.GT.0) THEN
+                  FLUXB(ILIQ)=FLUXB(ILIQ)+DTJALFA*FLUEXT(IPOIN)*
+     &            ((1.D0-TETA)*FINSUB(IPOIN)+TETA*FC(IPOIN))
+                ENDIF
               ENDIF
             ENDDO
 !
@@ -1635,8 +1674,13 @@
                   IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
                     FLUX=FLUX
      &             -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                    FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &             -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
                   ELSE
                     FLUX=FLUX
+     &             -DTJALFA*SOURCES%ADR(IIS)%P%R(IPOIN)*
+     &             ((1.D0-TETA)*FINSUB(IPOIN)+TETA*FC(IPOIN))
+                    FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &             -DTJALFA*SOURCES%ADR(IIS)%P%R(IPOIN)*
      &             ((1.D0-TETA)*FINSUB(IPOIN)+TETA*FC(IPOIN))
                   ENDIF
@@ -1706,9 +1750,9 @@
 !         GLOBAL NUMBERING IF THERE IS A GUILTY POINT
           IF(IGUILT.GT.0) IGUILT=MESH3D%KNOLG%I(IGUILT)
 !         ONLY THE MORE GUILTY PROCESSOR IS KEPT
-          IF(ALFALOC.NE.P_DMIN(ALFALOC)) IGUILT=0
+          IF(ALFALOC.NE.P_MIN(ALFALOC)) IGUILT=0
 !         RETRIEVING THE CORRESPONDING POINT
-          IGUILT=P_IMAX(IGUILT)
+          IGUILT=P_MAX(IGUILT)
         ENDIF
         WRITE(LU,*) 'ALFA = ',ALFA,' GUILTY POINT = ',IGUILT
         CALL PLANTE(1)

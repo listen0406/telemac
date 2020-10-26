@@ -1,5 +1,5 @@
-!                    *********************
-                     SUBROUTINE DEALL_BIEF
+!                   *********************
+                    SUBROUTINE DEALL_BIEF
 !
 !***********************************************************************
 ! BIEF   V7P0
@@ -135,7 +135,7 @@
       ! PRE4_MUMPS
       IF(SIZE_GLOSEG4_P4M.NE.0) THEN
         DEALLOCATE(GLOSEG4_P4M)
-        SIZE_GLOSEG4 = 0
+        SIZE_GLOSEG4_P4M = 0
       ENDIF
       IF(SIZE_DA_P4M.NE.0) THEN
         DEALLOCATE(DA_P4M)

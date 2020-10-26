@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE DISIMP_GAIA
-!                    **********************
+!                   **********************
+                    SUBROUTINE DISIMP_GAIA
+!                   **********************
 !
      &(Q,Q2BOR,NUMLIQ,IFRLIQ,NSOLDIS,WORK1,QBOR,NPTFR,MASK,MESH)
 !
@@ -29,7 +29,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -43,7 +43,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER K,IELM
+      INTEGER K,IELM,IELEB
 !
       DOUBLE PRECISION Q1
 !
@@ -59,12 +59,11 @@
 !     THE LAST NODE ON THE BOUNDARY. IN FACT THIS SEGMENT WILL BE SOLID
 !     AND WILL HAVE A MASK ALREADY SET TO ZERO.
 !
-      DO K=1,NPTFR
-        IF(NUMLIQ(K).EQ.IFRLIQ) THEN
-          WORK1%R(K)=MASK(K)
-        ELSE
-          WORK1%R(K)=0.D0
-        ENDIF
+      CALL OS( 'X=0     ' , X=WORK1 )
+!
+      DO IELEB=1,MESH%NELEB
+        K=MESH%IKLBOR%I(IELEB)
+        IF(NUMLIQ(K).EQ.IFRLIQ) WORK1%R(IELEB)=MASK(IELEB)
       ENDDO
 !
 !     Q2BOR IS INTEGRATED ALONG THE BOUNDARY
@@ -86,7 +85,7 @@
 !
 !       FOR THE USER: POSITIVE DISCHARGE = ENTERING
         Q1 = BIEF_SUM(QBOR)
-        IF(NCSIZE.GT.1) Q1 = P_DSUM(Q1)
+        IF(NCSIZE.GT.1) Q1 = P_SUM(Q1)
 !
         IF(ABS(Q1).LT.1.D-10) THEN
 !         ZERO FLUX: WARNING MESSAGE

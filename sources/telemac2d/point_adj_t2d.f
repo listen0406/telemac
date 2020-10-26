@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE POINT_ADJ_T2D
-!                    ************************
+!                   ************************
+                    SUBROUTINE POINT_ADJ_T2D
+!                   ************************
 !
 !
 !***********************************************************************
@@ -37,6 +37,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE METEO_TELEMAC !, ONLY : WINDX,WINDY,PATMOS
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

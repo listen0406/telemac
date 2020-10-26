@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE TELEMAC2D_INIT
-!                    **************************
+!                   **************************
+                    SUBROUTINE TELEMAC2D_INIT
+!                   **************************
 !
      &(CODE)
 !
@@ -18,6 +18,7 @@
       USE COUPLE_MOD
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE INTERFACE_TELEMAC2D, EX_TELEMAC2D => TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA,    ONLY: GAIA_INIT
@@ -30,7 +31,7 @@
       USE ALGAE_TRANSP
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -50,6 +51,8 @@
       CHARACTER(LEN=3), PARAMETER :: CCODE = 'T2D'
 !
       INTRINSIC MAX
+!
+      DOUBLE PRECISION, PARAMETER :: RAD2DEG = 90.0D0/ACOS(0.0D0)
 !
 !=======================================================================
 !
@@ -106,9 +109,9 @@
         DO ITRAC=2,NTRAC
           DO I=1,NPTFR
             LITBOR%ADR(ITRAC)%P%I(I)=LITBOR%ADR(1)%P%I(I)
-              TBOR%ADR(ITRAC)%P%R(I)=  TBOR%ADR(1)%P%R(I)
-             ATBOR%ADR(ITRAC)%P%R(I)= ATBOR%ADR(1)%P%R(I)
-             BTBOR%ADR(ITRAC)%P%R(I)= BTBOR%ADR(1)%P%R(I)
+            TBOR%ADR(ITRAC)%P%R(I)=  TBOR%ADR(1)%P%R(I)
+            ATBOR%ADR(ITRAC)%P%R(I)= ATBOR%ADR(1)%P%R(I)
+            BTBOR%ADR(ITRAC)%P%R(I)= BTBOR%ADR(1)%P%R(I)
           ENDDO
         ENDDO
       ENDIF
@@ -294,7 +297,8 @@
      &    MARTIM,        ! START TIME
      &    .TRUE.,        ! WHETHER TO WRITE THE FILE HEADER
      &    .TRUE.,        ! WHETHER TO WRITE THE FILE MESH
-     &    .FALSE.)       ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    .FALSE.,       ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    T)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
 !
       ENDIF
@@ -320,7 +324,7 @@
         DO I=1,NPTFR
           NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
         ENDDO
-        NFRLIQ=P_IMAX(NFRLIQ)
+        NFRLIQ=P_MAX(NFRLIQ)
         WRITE(LU,*) ' '
         WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
         IF(NFRLIQ.GT.MAXFRO) THEN
@@ -445,6 +449,37 @@
 !
 !=======================================================================
 !
+! GET OFFSET I_ORIG AND J_ORIG IN THE MESH
+!
+      CALL GET_MESH_ORIG(T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
+     &                   I_ORIG,J_ORIG,IERR)
+!
+      IF(I_ORIG.NE.0.OR.J_ORIG.NE.0) THEN
+!       IF MODELLING TIDE WITH GEOGRAPHIC SYSTEM DIFFERENT FROM UTM OR
+!       LAMBERT PROJECTIONS
+        IF(TIDALTYPE.NE.0.AND.
+     &     GEOSYST.NE.2.AND.GEOSYST.NE.3.AND.GEOSYST.NE.4) THEN
+!         WARNING MESSAGE FOR EVERY TIDAL SOLUTION (I.E. WITH JMJ, 
+!         POSSIBLE IF HARMONIC CONSTANTS FILE ALREADY GENERATED)
+          IF(GEOSYST.EQ.1.OR.(SPHERI.AND..NOT.(PROTYP.EQ.2))) THEN
+            WRITE(LU,*) 'WHEN MODELLING TIDE, THE OFFSET _ORIG IS'
+            WRITE(LU,*) 'NOT IMPLEMENTED FOR GEOGRAPHIC SYSTEM OTHER'
+            WRITE(LU,*) 'THAN UTM OR LAMBERT PROJECTIONS'
+!           BUT ERROR MESSAGE IF USING OSU SOLUTIONS LIKE TPXO
+            IF(TIDALDB.EQ.2) THEN
+              WRITE(LU,*) 'IF USING OSU TIDAL SOLUTIONS LIKE TPXO'
+              WRITE(LU,*) 'YOU HAVE TO IMPLEMENT YOUR TRANSFORMATION'
+              WRITE(LU,*) 'WITH GEOGRAPHIC SYSTEM = 0 (USER DEFINED)'
+              WRITE(LU,*) 'GOOD LUCK!'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+          ENDIF
+        ENDIF
+      ENDIF
+!
+!=======================================================================
+!
 ! : 2                  INITIALISES
 !
 !=======================================================================
@@ -530,7 +565,7 @@
 !       RESCUE MISSING VARIABLES
 !
         CALL RESCUE(U%R,V%R,H%R,FV%R,ZF%R,T,TRAC0,NTRAC,
-     &              ITURB,NPOIN,AKEP,TROUVE)
+     &              ITURB,NPOIN,AKEP,TROUVE,ADR_TRAC)
 !
 !       DIFFERENTIATED VARIABLES
 !
@@ -619,9 +654,9 @@
       IF(VENT.OR.ATMOS) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING METEO'
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
-     &             FUAIR,FVAIR,AT,LT,NPOIN,VENT,ATMOS,
+     &             CST_WINDX,CST_WINDY,AT,LT,NPOIN,VENT,ATMOS,
      &             T2ATMA,T2ATMB,
-     &             T2D_FILES,LISTIN,PATMOS_VALUE,
+     &             T2D_FILES,LISTIN,CST_PATMOS,
      &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM METEO'
       ENDIF
@@ -651,7 +686,7 @@
           CALL LECSNG2(IOPTAN_T2D,T2D_FILES(T2DSEU)%LU)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM LECSNG2'
         ELSE
-          WRITE(LU,*)'LECSNG : TYPE OF WEIRS NOT IMPLEMENTED'
+          WRITE(LU,*)'TELEMAC-2D_INIT : TYPE OF WEIRS NOT IMPLEMENTED'
         ENDIF
       ENDIF
       IF(NBUSE.GT.0) THEN
@@ -720,7 +755,7 @@
           CALL CALCUL_Q_WEIR
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCUL_Q_WEIR'
         ELSE
-          WRITE(LU,*)'LECSNG : TYPE OF WEIRS NOT IMPLEMENTED'
+          WRITE(LU,*)'TELEMAC-2D_INIT : TYPE OF WEIRS NOT IMPLEMENTED'
         ENDIF
 !
       ENDIF
@@ -827,8 +862,8 @@
             IF(II.NE.0)THEN
               XSCE(I)=X(II)
               YSCE(I)=Y(II)
-             ENDIF
-           ENDDO
+            ENDIF
+          ENDDO
         ELSEIF(T2D_FILES(T2DSDN)%NAME(1:1).NE.' ') THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING READ_SOURCE_DATA'
           CALL READ_SOURCE_DATA(T2D_FILES(T2DSDN)%LU,NREG)
@@ -862,7 +897,7 @@
                 STOP
               ENDIF
             ELSE
-              SUM_TNP=P_ISUM(TNP(IREG))
+              SUM_TNP=P_SUM(TNP(IREG))
               IF(SUM_TNP.EQ.0) THEN
                 WRITE(LU,28)IREG
                 CALL PLANTE(1)
@@ -1010,7 +1045,8 @@
      &      MARTIM,        ! START TIME
      &      .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
      &      .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
-     &      .TRUE.)        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &      .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &      T)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
         ENDIF
 !
@@ -1196,6 +1232,11 @@
      &       T2D_FILES(T2DGEO)%LU,NPTIR,IERR)
 
           CALL RECEIVE_COUPLE(2,NPOIN,NVARTOM2TEL,TOM2TEL)
+          ! CONVERT DIRECTIONS BACK
+          DO I=1,NPOIN
+              DIRMOY%R(I) = RAD2DEG * ATAN2(SINDIR%R(I),COSDIR%R(I))
+          ENDDO
+
         ENDIF
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DERIVE
-!                    *****************
+!                   *****************
+                    SUBROUTINE DERIVE
+!                   *****************
 !
      &(U,V,W,DT,AT,X,Y,Z,IKLE,IFABOR,LT,IELM,IELMU,NDP,NDP2,
      & NPOIN,NPOIN2,
@@ -87,6 +87,8 @@
 !+   Algae Dislodgement
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| A_ALGAE        |-->| RATE OF DEGRADATION FOR ALGAE
+!| CLSFLO         |-->| CLASS OF FLOATS
 !| DT             |-->| TIME STEP (I.E. TIME INTERVAL).
 !| DX             |<->| WORK ARRAY (DISPLACEMENTS ALONG X)
 !| DY             |<->| WORK ARRAY (DISPLACEMENTS ALONG Y)
@@ -113,6 +115,9 @@
 !| NPLAN          |-->| NUMBER OF PLANES FOR 3D (1 FOR 2D)
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
+!| NSTAR          |-->| VERTICAL DISTRIBUTION OF PLANES
+!| ORBVEL         |-->| WAVE ORBITAL VELOCITY
+!| REL_ALGAE      |-->| ALGAE RELEASE TYPE
 !| SHPBUF         |<->| WORK ARRAY
 !| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
 !|                |   | ELEMENTS.
@@ -122,18 +127,20 @@
 !| SURDET         |-->| 1/DETERMINANT, USED IN ISOPARAMETRIC
 !|                |   | TRANSFORMATION.
 !| TAGFLO         |-->| TAGS OF FLOATS
+!| TALGAE         |-->| DURATION BEFORE ALGAE RELEASE
 !| TRANSF         |-->| 3D MESH TRANSFORMATION
+!| TW1_ALGAE      |-->| WAVE ORBITAL VELOCITY THRESHOLD FOR ALGAE 1
+!| TW2_ALGAE      |-->| WAVE ORBITAL VELOCITY THRESHOLD FOR ALGAE 2
 !| U              |-->| X-COMPONENT OF VELOCITY
 !| V              |-->| Y-COMPONENT OF VELOCITY
 !| W              |-->| Z-COMPONENT OF VELOCITY
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
-!| ORBVEL         |-->| WAVE ORBITAL VELOCITY
 !| XFLOT          |<->| ABSCISSAE OF FLOATS
+!| Y              |-->| ORDINATES OF POINTS IN THE MESH
+!| YALGAE         |-->| ALGAE TYPE
 !| YFLOT          |<->| ORDINATES OF FLOATS
+!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
 !| ZFLOT          |<->| ELEVATIONS OF FLOATS
-!| NSTAR          |-->| VERTICAL DISTRIBUTION OF PLANES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DERIVE => DERIVE
@@ -195,9 +202,9 @@
       INTEGER IFLOT,FRE(1),FREBUF(1),ELT,ETF
       INTEGER N1,N2,N3,N4,N5,N6,NOMB,SENS,NRK
 !
-      INTEGER ICLS, REL_ALG
+      INTEGER REL_ALG
       DOUBLE PRECISION TW0, TW1, TW2, A_ALG
-      DOUBLE PRECISION, ALLOCATABLE :: TW(:) 
+      DOUBLE PRECISION, ALLOCATABLE :: TW(:)
 !
       LOGICAL SSIGMA
 !
@@ -304,6 +311,7 @@
       ENDIF
 !
       IF(ALGAE) THEN
+        IF(LT.EQ.1) THEN
           IF(IELMU.EQ.11) THEN
             CALL INTERP_ALGAE(NFLOT,NFLOT_MAX,SHPFLO,SHZFLO,ELTFLO,
      &          U_X_AV_0%R,U_Y_AV_0%R,U_Z_AV_0%R,K_AV_0%R,EPS_AV_0%R,
@@ -324,6 +332,7 @@
      &          IELMU,NPOIN+NELMAX,U,V,W,AK,EP,H)
           ENDIF
         ENDIF
+      ENDIF
 !RA
 !     BACK CONVERSION WHEN SIGMA TRANSFORM
       IF(SSIGMA)THEN

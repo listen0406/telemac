@@ -1,7 +1,6 @@
-
-!                    *************************************
-                     SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
-!                    *************************************
+!                   *************************************
+                    SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
+!                   *************************************
 !
      &(TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA, QSC,
      & AC, ACP, SLOPEFF,COEFPN)
@@ -18,22 +17,20 @@
 !+  Implementation of the Wilcock and Crowe formula
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param[in] TOB TODO
+!>@param[in] MU  TODO
+!>@param[in] ACLADM TODO
+!>@param[in]     DCLA    Sediment grain diameter
+!>@param[in] RATIO_SAND TODO
+!>@param[in]     GRAV    Acceleration of gravity
+!>@param[in] XMVE TODO
+!>@param[in] XMVS TODO
+!>@param[in] SANFRA TODO
+!>@param[in,out] QSC     Bed load transport
 !>@param[in,out] AC      Critical Shields parameter
 !>@param[in,out] ACP     Modified Shields parameter
-!>@param[in]     COEB    Power coeff of the hiding-exposure function
-!>@param[in,out] COEFPN  Correction of transort for sloping bed effect
-!>@param[in]     DENS    Relative density
-!>@param[in]     DCLA    Sediment grain diameter
-!>@param[in]     GRAV    Acceleration of gravity
-!>@param[in,out] QSC     Bed load transport
-!>@param[in]     SANFRA  Sand fraction
 !>@param[in]     SLOPEFF Logical, sloping bed effect or not
-!>@param[in]     TETAP   Adimensional skin friction
-!>@param[in]     TORATIO Ratio between bed shear stress and tori
-!>@param[in]     TORI    Reference shear stress of the i-th size sediment
-!>@param[in]     TORM    Reference shear stress of the median sediment
-!>@param[in]     WI      Dimensionless transport rate of WC-2003
-!>@param[in]     WCC     Coefficient of calibration
+!>@param[in,out] COEFPN  Correction of transort for sloping bed effect
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

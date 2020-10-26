@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PROSOU
-!                    *****************
+!                   *****************
+                    SUBROUTINE PROSOU
+!                   *****************
 !
      &(FU,FV,SMH,    UN,VN,HN,GRAV,
      & FAIR,WINDX,WINDY,VENT,HWIND,CORIOL,FCOR,
@@ -190,8 +190,8 @@
      &                                   SECCURRENTS,NTRAC,SEC_R,CN,
      &                                   SEC_TAU,T2,T3,T7,ROEAU,CF,S,
      &                                   IELMU,T,ACCROF,RUNOFFOPT,AMC,
-     &                                   T2DFO2,ZF,ZFSLOP,PATMOS,
-     &                                   FAIRACCU, PROSOU_DEJALU
+     &                                   T2DFO2,ZF,ZFSLOP,FAIRACCU,
+     &                                   PROSOU_DEJALU
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
       USE M_COUPLING_ESTEL3D
       USE INTERFACE_HERMES
@@ -802,9 +802,8 @@
 !     ICE PROCESSES
 !
       IF(INCLUS(COUPLING,'KHIONE')) THEN
-        CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,ZF,T1,T2,T3,S,MESH,MSK,
-     &                     UNSV2D,GRAV,KARMAN,CHESTR,
-     &                     PATMOS,DT,AT )
+        CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,T1,T2,T3,
+     &                     GRAV,KARMAN,CHESTR,DT,AT )
       ENDIF
 !
 !=======================================================================

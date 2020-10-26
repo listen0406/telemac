@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE USER_FLOT
-!                    ********************
+!                   ********************
+                    SUBROUTINE USER_FLOT
+!                   ********************
 !
      &(XFLOT,YFLOT,NFLOT,NFLOT_MAX,X,Y,IKLE,NELEM,NELMAX,NPOIN,
      & TAGFLO,CLSFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
@@ -18,17 +18,22 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
+!| CLSFLO         |<->| CLASS FOR EACH FLOAT
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
+!| IKLE           |-->| CONNECTIVITY TABLE
 !| LT             |-->| CURRENT TIME STEP
 !| MESH           |<->| MESH STRUCTURE
+!| NELEM          |-->| NUMBER OF ELEMENT
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
+!| NIT            |-->| NUMBER OF TIME STEPS
 !| NFLOT          |-->| NUMBER OF FLOATS
 !| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
-!| NIT            |-->| NUMBER OF TIME STEPS
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
 !| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
 !|                |   | ELEMENTS.
+!| TAGFLO         |<->| TAG FOR EACH FLOAT
 !| X,Y            |-->| COORDINATES OF POINTS IN THE MESH
-!| XFLOT,YFLOT    |<--| POSITIONS OF FLOATING BODIES
+!| XFLOT,YFLOT    |<->| POSITIONS OF FLOATING BODIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

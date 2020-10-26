@@ -1,9 +1,9 @@
-!                    ***********************
-                     SUBROUTINE READ_DROGUES
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE READ_DROGUES
+!                   ***********************
 !
-     &( NP,NP_MAX, XP,YP,ZP,TAGP,CLSP,ELTP,SHPP,
-     &  NPOIN2,NPOIN3,NELEM,NELMAX,IKLE,X,Y, T2DPLO )
+     &( NP,NP_MAX,XP,YP,ZP,TAGP,CLSP,ELTP,SHPP,
+     &  NPOIN2,NPOIN3,NELEM,NELMAX,IKLE,X,Y,T2DPLO )
 !
 !***********************************************************************
 ! BIEF   V8P0
@@ -19,26 +19,29 @@
 !+        New subroutine created to allow for continuous simulation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CLSP           |<--| CLASS OF DROGUES
+!| ELTP           |<--| ELEMENT FOR EACH DROGUE
+!| IKLE           |-->| CONNECTIVITY TABLE
+!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN THE MESH
+!| NP             |<--| NUMBER OF DROGUES
+!| NPOIN2         |-->| NUMBER OF POINTS OF 2D MESH
+!| NPOIN3         |-->| NUMBER OF POINTS OF 3D MESH
+!| NP_MAX         |-->| MAXIMUM NUMBER OF DROGUES
+!| SHPP           |<--| BARYCENTRIC COORDINATES OF DROGUES IN THEIR
+!|                |   | ELEMENTS.
+!| TAGP           |<--| TAG OF DROGUES
 !| T2DPLO         |-->| PREVIOUS DROGUES COMPUTATION FILE
-!| VARSOR         |<->| LIST OF ARRAY THAT WILL CONTAINS THE VARIABLE
-!|                |   | VALUE ON EACH POINT
-!| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
-!| RECORD         |-->| TIME STEP OF THE DATASET
-!| AT             |<->| TIME OF THE DATASET
-!| VAR_LIST       |-->| NAMES AND UNITS OF VARIABLES.
-!| TROUVE         |<--| GIVES (TROUVE(K)=1) IF VARIABLES PRESENT IN THE FILE
-!|                |   | 0 OTHERWISE
-!| ALIRE          |-->| VARIABLES TO BE READ (FOR OTHERS RECORD SKIPPED)
-!|                |   | CLANDESTINE VARIABLES ARE SYSTEMATICALLY READ
-!| LISTIN         |-->| IF YES, INFORMATIONS PRINTED ON LISTING
-!| LASTRECORD     |<->| LASTRECORD = .TRUE. LAST RECORD WILL BE READ
-!|                |   | LASTRECORD = .FALSE. : RECORD "RECORD" WILL BE READ
-!| MAXVAR         |-->| DIMENSION OF ARRAY RELATED TO VARIABLES: ALIRE,..
+!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
+!| XP             |<--| ABSCISSAE OF DROGUES
+!| Y              |-->| ORDINATES OF POINTS IN THE MESH
+!| YP             |<--| ORDINATES OF DROGUES
+!| ZP             |<--| ELEVATIONS OF DROGUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INITIAL_DROGUES, ONLY : NDRG_TAGS
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -229,7 +232,7 @@
 !        /!\ IT IS IMPORTANT TO NOTE THAT NP .LE. IFLOT
 !
             IF( NCSIZE.GT.1 ) THEN
-              JPID = P_IMAX(JPID)
+              JPID = P_MAX(JPID)
             ENDIF
             IF( JPID.EQ.IPID ) THEN
               NP = NP + 1
@@ -248,7 +251,7 @@
         ENDIF
 !
         NDRG_TAGS = NP
-        IF( NCSIZE.GT.1 ) NDRG_TAGS = P_IMAX(NDRG_TAGS)
+        IF( NCSIZE.GT.1 ) NDRG_TAGS = P_MAX(NDRG_TAGS)
         WRITE(LU,34) NP
  34     FORMAT(1X,'READ_DROGUES:',/,I8,
      &    1X,'     DROGUES HAVE BEEN READ FROM THE',/,
@@ -262,17 +265,10 @@
 !-----------------------------------------------------------------------
 !
  1001 CONTINUE
-      WRITE(*,*) LIGNE
+      WRITE(LU,*) LIGNE
       WRITE(LU,*) 'REACHED THE END OF THE DROGUES FILE'
       WRITE(LU,*) 'BEFORE FINDING THE END OF THE HEADER.'
       WRITE(LU,*) 'MAYBE THIS IS NOT A DROGUES FILE.'
-      CALL PLANTE(1)
-      STOP
- 1002 CONTINUE
-      WRITE(*,*) LIGNE
-      WRITE(LU,*) 'REACHED THE END OF THE DROGUES FILE'
-      WRITE(LU,*) 'BEFORE FINDING THE END OF THE FILE.'
-      WRITE(LU,*) 'MAYBE THIS FILE IS INCOMPLETE.'
       CALL PLANTE(1)
       STOP
  1901 CONTINUE

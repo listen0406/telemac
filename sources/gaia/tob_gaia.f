@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE TOB_GAIA
-!                    *******************
+!                   *******************
+                    SUBROUTINE TOB_GAIA
+!                   *******************
 !
      & (TOB, TOBW, TOBCW_MEAN, TOBCW_MAX, THETAC, THETAW, MU,
      &  KS,KSP, KSR,CF,FW,UETCAR,CF_TEL,KS_TEL,CODE,
@@ -121,7 +121,7 @@
 !
           CALL KS_GAIA(IKS,KS,KSP,KSR,KSPRATIO,HOULE,
      &                    GRAV,XMVE,XMVS,VCE,
-     &                    HMIN,HN,ACLADM,UNORM,UW,TW,NPOIN)
+     &                    HN,ACLADM,UNORM,UW,TW,NPOIN)
           CALL COEFRO_GAIA(CF,HN,KS,NPOIN,KARMAN)
           CALL OV('X=Y     ', X=KS_TEL%R, Y=KS%R, DIM1=NPOIN)
 !

@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE CVDF3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE CVDF3D
+!                   *****************
 !
      &(FD,FC,FN,VISCF,SIGMAF,S0F,YAS0F,S1F,YAS1F,
      & FBORL,FBORF,FBORS,AFBORL,AFBORF,AFBORS,
      & BFBORL,BFBORF,BFBORS,LIFBOL,LIFBOF,LIFBOS,
-     & FLUXF,FLUEXT,FLUEXTPAR,FMIN,CLIMIN,FMAX,CLIMAX,
+     & FLUXB,FLUXF,FLUEXT,FLUEXTPAR,FMIN,CLIMIN,FMAX,CLIMAX,
      & SCHCF,SCHDF,SLVDIF,TRBAF,INFOR,NEWDIF,CALFLU,
      & T2_01,T2_03,
      & T3_01,T3_02,T3_03,T3_04,MESH3D,IKLE3,MASKEL,MTRA1,
@@ -134,6 +134,7 @@
 !| FLUER          |-->| EROSION FLUX (SEDIMENT)
 !| FLUEXT         |-->| OUTPUT FLUX BY NODE
 !| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE IN PARALLEL
+!| FLUXB          |<->| FLUX FOR F FOR BALANCE
 !| FLUXF          |<->| FLUX FOR F
 !| FMAX           |-->| MAX CLIPPING VALUE
 !| FMIN           |-->| MIN CLIPPING VALUE
@@ -240,10 +241,10 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_TELEMAC3D, EX_CVDF3D => CVDF3D
-      USE DECLARATIONS_TELEMAC3D, ONLY : KSCE,ISCE,BEDBOU,BEDFLU
+      USE DECLARATIONS_TELEMAC3D, ONLY : KSCE,ISCE,BEDBOU,BEDFLU,MAXFRO
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -259,6 +260,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLUEXTPAR
       DOUBLE PRECISION, INTENT(IN)    :: SIGMAF,FMIN,FMAX,DT,TRAIN
       DOUBLE PRECISION, INTENT(IN)    :: AGGLOD
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUXB(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUXF,TETADI
       INTEGER, INTENT(IN)             :: SCHCF,SCHDF,TRBAF,NPTFR3,NFRLIQ
       INTEGER, INTENT(IN)             :: NUMLIQ(*),DIRFLU(0:NFRLIQ)
@@ -297,7 +299,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IP,K,IPTFR,IS,I,IIS,PARA,DIM1X,NELMAX
+      INTEGER IP,K,IPTFR,IS,I,IIS,PARA,DIM1X,NELMAX,ILIQ
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
       DOUBLE PRECISION STOFD,TETASUPG
       CHARACTER(LEN=1) :: S0FTYPR,NUZTYPR
@@ -332,6 +334,9 @@
 !     EVEN IF.NOT.CALFLU
 !
       FLUXF = 0.D0
+      DO I=1,MAXFRO+NSCE+1
+        FLUXB(I) = 0.D0
+      ENDDO
 !
 !     WITH DISTRIBUTIVE SCHEMES : COMPUTES PRESCRIBED VALUES THAT
 !     WILL ENSURE THE CORRECT FLUX (REAL PRESCRIBED VALUES DISCARDED)
@@ -396,21 +401,26 @@
       IF(SCHCF.EQ.ADV_SUP.AND.YADIRFLU.AND.NPTFR3.GT.0) THEN
 !
         DO IP=1,NPTFR3
-          IF(DIRFLU(NUMLIQ(IP)).EQ.2.AND.LIFBOL%I(IP).EQ.KENT) THEN
-            I=NBOR3%I(IP)
-            LAMBDA=-FLUEXTPAR%R(I)*DT/
-     &      (MAX(VOLUNPAR%R(I),1.D-10)-FLUEXTPAR%R(I)*DT)
-             FN%R(I)=FN%R(I)+LAMBDA*(FBORL%R(IP)-FN%R(I))
-!           CORRECTION OF FLUX
-!           IN THE PROOF OF MASS-CONSERVATION, FLUEXT IS MULTIPLIED
-!           BY FN INSTEAD OF FBOR, TO INTERPRET THE ADDED MASS AS
-!           A FLUX THIS CORRECTION IS NECESSARY
-!           HERE IT IS THE FN MODIFIED ABOVE
-!           EVEN IF NOT CALFLU (CHEAPER)
-            FLUXF=FLUXF+(FBORL%R(IP)-FN%R(I))*FLUEXT%R(I)*DT
-!           AVOIDS A DIRICHLET TREATMENT HEREAFTER AND BY DIFF3D -
-!           WILL BE RESTORED AFTER DIFF3D
-            LIFBOL%I(IP)=KSORT
+          ILIQ = NUMLIQ(IP)
+          IF(ILIQ.GT.0) THEN
+            IF(DIRFLU(ILIQ).EQ.2.AND.LIFBOL%I(IP).EQ.KENT) THEN
+              I=NBOR3%I(IP)
+              LAMBDA=-FLUEXTPAR%R(I)*DT/
+     &        (MAX(VOLUNPAR%R(I),1.D-10)-FLUEXTPAR%R(I)*DT)
+              FN%R(I)=FN%R(I)+LAMBDA*(FBORL%R(IP)-FN%R(I))
+!             CORRECTION OF FLUX
+!             IN THE PROOF OF MASS-CONSERVATION, FLUEXT IS MULTIPLIED
+!             BY FN INSTEAD OF FBOR, TO INTERPRET THE ADDED MASS AS
+!             A FLUX THIS CORRECTION IS NECESSARY
+!             HERE IT IS THE FN MODIFIED ABOVE
+!             EVEN IF NOT CALFLU (CHEAPER)
+              FLUXF=FLUXF+(FBORL%R(IP)-FN%R(I))*FLUEXT%R(I)*DT
+              FLUXB(ILIQ)=FLUXB(ILIQ)
+     &                   +(FBORL%R(IP)-FN%R(I))*FLUEXT%R(I)*DT
+!             AVOIDS A DIRICHLET TREATMENT HEREAFTER AND BY DIFF3D -
+!             WILL BE RESTORED AFTER DIFF3D
+              LIFBOL%I(IP)=KSORT
+            ENDIF
           ENDIF
         ENDDO
 !
@@ -427,7 +437,7 @@
           IF(LIFBOL%I(IPTFR).EQ.KENT .OR.
      &       LIFBOL%I(IPTFR).EQ.KENTU.OR.
      &       LIFBOL%I(IPTFR).EQ.KADH) THEN
-             FN%R(NBOR3%I(IPTFR)) = FBORL%R(IPTFR)
+            FN%R(NBOR3%I(IPTFR)) = FBORL%R(IPTFR)
           ENDIF
         ENDDO
       ENDIF
@@ -481,7 +491,7 @@
      &              T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
      &              IKLE3%I,MESH2D,MESH3D,
      &              NELEM3,NELMAX,NPOIN3,DT,SCHCF,INFOR,
-     &              CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,ISCE,KSCE,
+     &              CALFLU,FLUXB,FLUXF,FLUEXT%R,S0F2,NSCE,ISCE,KSCE,
      &              SOURCES,FSCE,RAIN,PLUIE,PARAPLUIE,TRAIN,NPOIN2,
      &              TRAV3%ADR(5)%P,TRAV3%ADR(6)%P,MASKPT%R,OPTBAN,
      &              FLODEL%R,FLOPAR%R,MESH3D%GLOSEG%I,
@@ -507,7 +517,7 @@
      &              T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
      &              IKLE3%I,MESH2D,MESH3D,
      &              NELEM3,NELMAX,NPOIN3,DT,SCHCF,INFOR,
-     &              CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,ISCE,KSCE,
+     &              CALFLU,FLUXB,FLUXF,FLUEXT%R,S0F2,NSCE,ISCE,KSCE,
      &              SOURCES,FSCE,
      &              RAIN,PLUIE,PARAPLUIE,TRAIN,NPOIN2,
      &              TRAV3%ADR(5)%P,TRAV3%ADR(6)%P,MASKPT%R,OPTBAN,
@@ -536,8 +546,8 @@
      &                   T3_02%R,T3_03%R,T3_02,T3_03,T3_04,
      &                   IKLE3%I,MESH2D,MESH3D,NELEM3,NELMAX,
      &                   NPOIN3,DT,INFOR,
-     &                   CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,ISCE,KSCE,
-     &                   SOURCES,FSCE,RAIN,PLUIE%R,TRAIN,
+     &                   CALFLU,FLUXB,FLUXF,FLUEXT%R,S0F2,NSCE,ISCE,
+     &                   KSCE,SOURCES,FSCE,RAIN,PLUIE%R,TRAIN,
      &                   NPOIN2,TRAV3%ADR(5)%P,TRAV3%ADR(6)%P,
      &                   MESH3D%GLOSEG%I,MESH3D%GLOSEG%DIM1,
      &                   MESH2D%NSEG,NPLAN,IELM3,OPTSOU,
@@ -566,7 +576,7 @@
      &                  T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
      &                  MESH2D,MESH3D,
      &                  NPOIN3,DT,SCHCF,INFOR,
-     &                  CALFLU,FLUXF,FLUEXT%R,FLUEXTPAR%R,FBORL%R,
+     &                  CALFLU,FLUXB,FLUXF,FLUEXT%R,FLUEXTPAR%R,FBORL%R,
      &                  NPTFR3,NBOR3%I,S0F2,NSCE,SOURCES,FSCE,
      &                  RAIN,PARAPLUIE%R,TRAIN,NPOIN2,
      &                  FLOPAR%R,MESH3D%GLOSEG%I,
@@ -592,7 +602,7 @@
      &                  T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
      &                  MESH2D,MESH3D,
      &                  NPOIN3,DT,SCHCF,INFOR,
-     &                  CALFLU,FLUXF,FLUEXT%R,FLUEXTPAR%R,FBORL%R,
+     &                  CALFLU,FLUXB,FLUXF,FLUEXT%R,FLUEXTPAR%R,FBORL%R,
      &                  NPTFR3,NBOR3%I,S0F2,NSCE,SOURCES,FSCE,
      &                  RAIN,PARAPLUIE%R,TRAIN,NPOIN2,
      &                  MURD_TF%X%R(1+PARA:MESH3D%NSEG+PARA),
@@ -658,8 +668,8 @@
           IF(LIFBOL%I(IP).EQ.KENT .OR.
      &       LIFBOL%I(IP).EQ.KENTU.OR.
      &       LIFBOL%I(IP).EQ.KADH) THEN
-             I=NBOR3%I(IP)
-             FC%R(I) = FBORL%R(IP)
+            I=NBOR3%I(IP)
+            FC%R(I) = FBORL%R(IP)
           ENDIF
         ENDDO
       ENDIF
@@ -759,6 +769,29 @@
           ENDDO
         ENDIF
 !
+        IF(NPTFR3.GT.0) THEN
+          IF(SCHCF.EQ.ADV_CAR) THEN
+            DO IP = 1,NPTFR3
+              ILIQ=NUMLIQ(IP)
+              IF(ILIQ.GT.0) THEN
+                FLUXB(ILIQ) = FLUXB(ILIQ)
+     &                      + FN%R(NBOR3%I(IP))*FLUEXT%R(NBOR3%I(IP))*DT
+              ENDIF
+            ENDDO
+          ELSEIF(SCHCF.EQ.ADV_SUP) THEN
+            DO IP = 1,NPTFR3
+              ILIQ=NUMLIQ(IP)
+              IF(ILIQ.GT.0) THEN
+                FLUXB(ILIQ) = FLUXB(ILIQ)
+     &                      + FLUEXT%R(NBOR3%I(IP))*DT*
+     &                       (        TETASUPG*FD%R(NBOR3%I(IP))
+     &                        +(1.D0-TETASUPG)*FN%R(NBOR3%I(IP)))
+              ENDIF
+            ENDDO
+          ENDIF
+        ENDIF
+!
+!
 !       CHARACTERISTICS OR SUPG : FLUX DUE TO SOURCES
 !       (FOR DISTRIBUTIVE SCHEMES IT IS DONE LOCALLY)
 !
@@ -775,9 +808,15 @@
                 IF(SOURCES%ADR(IS)%P%R(IP).GT.0.D0) THEN
                   FLUXF=FLUXF-FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)*DT
 !                                                  WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                            -FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)*DT
+!                                                  WITHOUT PARCOM
                 ELSE
 !                             FN FOR CHARACTERISTICS ?
                   FLUXF=FLUXF-FD%R(IP)*SOURCES%ADR(IIS)%P%R(IP)*DT
+!                                                  WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                            -FD%R(IP)*SOURCES%ADR(IIS)%P%R(IP)*DT
 !                                                  WITHOUT PARCOM
                 ENDIF
               ENDDO
@@ -795,9 +834,15 @@
                 IF(SOURCES%ADR(1)%P%R(IP).GT.0.D0) THEN
                   FLUXF=FLUXF-FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)*DT
 !                                                  WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                            -FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)*DT
+!                                                  WITHOUT PARCOM
                 ELSE
 !                             FN FOR CHARACTERISTICS ?
                   FLUXF=FLUXF-FD%R(IP)*SOURCES%ADR(IIS)%P%R(IP)*DT
+!                                                  WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                            -FD%R(IP)*SOURCES%ADR(IIS)%P%R(IP)*DT
 !                                                  WITHOUT PARCOM
                 ENDIF
               ENDIF
@@ -813,6 +858,8 @@
             IF(BEDFLU%R(IP).LE.0.D0) THEN
 !                         FN FOR CHARACTERISTICS ?
               FLUXF=FLUXF-FD%R(IP)*BEDFLU%R(IP)*DT
+              FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)
+     &                            -FD%R(IP)*BEDFLU%R(IP)*DT
             ENDIF
           ENDDO
         ENDIF
@@ -828,25 +875,29 @@
 !       CORRECTED VALUE AND CORRESPONDING FLUX CORRECTION
 !
         IF(NPTFR3.GT.0) THEN
-        DO IP=1,NPTFR3
-          IF(DIRFLU(NUMLIQ(IP)).EQ.2) THEN
-            IF(LIFBOL%I(IP+NPTFR3).EQ.KENT .OR.
-     &        LIFBOL%I(IP+NPTFR3).EQ.KENTU.OR.
-     &        LIFBOL%I(IP+NPTFR3).EQ.KADH     ) THEN
-!             ONLY ENTRANCES
-              I=NBOR3%I(IP)
-              IF(FLUEXTPAR%R(I).LT.0.D0) THEN
-                STOFD=FD%R(I)
-                LAMBDA=-FLUEXTPAR%R(I)*TETASUPG*DT/
-     &                  MAX(VOLUPAR%R(I),1.D-10)
-                FD%R(I)=STOFD+LAMBDA*(FN%R(I)-STOFD)
-!               CORRECTION OF FLUX
-!               A POSTERIORI ADDED MASS DUE TO CORRECTION
-                FLUXF=FLUXF-VOLU%R(I)*(FD%R(I)-STOFD)
+          DO IP=1,NPTFR3
+            ILIQ=NUMLIQ(IP)
+            IF(ILIQ.GT.0) THEN
+              IF(DIRFLU(ILIQ).EQ.2) THEN
+                IF(LIFBOL%I(IP+NPTFR3).EQ.KENT .OR.
+     &             LIFBOL%I(IP+NPTFR3).EQ.KENTU.OR.
+     &             LIFBOL%I(IP+NPTFR3).EQ.KADH     ) THEN
+!                 ONLY ENTRANCES
+                  I=NBOR3%I(IP)
+                  IF(FLUEXTPAR%R(I).LT.0.D0) THEN
+                    STOFD=FD%R(I)
+                    LAMBDA=-FLUEXTPAR%R(I)*TETASUPG*DT/
+     &                   MAX(VOLUPAR%R(I),1.D-10)
+                    FD%R(I)=STOFD+LAMBDA*(FN%R(I)-STOFD)
+!                   CORRECTION OF FLUX
+!                   A POSTERIORI ADDED MASS DUE TO CORRECTION
+                    FLUXF=FLUXF-VOLU%R(I)*(FD%R(I)-STOFD)
+                    FLUXB(ILIQ)=FLUXB(ILIQ)-VOLU%R(I)*(FD%R(I)-STOFD)
+                  ENDIF
+                ENDIF
               ENDIF
             ENDIF
-          ENDIF
-        ENDDO
+          ENDDO
         ENDIF
 !
       ENDIF
@@ -857,7 +908,11 @@
 !       NOW RETURNS TO REAL FLUXES, NOT FLUXES*DT
         FLUXF = FLUXF / DT
 !       PARALLEL MODE
-        IF(NCSIZE.GT.1) FLUXF = P_DSUM(FLUXF)
+        IF(NCSIZE.GT.1) FLUXF = P_SUM(FLUXF)
+        DO I=1,MAXFRO+NSCE+1
+          FLUXB(I) = FLUXB(I) / DT
+          IF(NCSIZE.GT.1) FLUXB(I) = P_SUM(FLUXB(I))
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------

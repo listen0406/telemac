@@ -1,10 +1,10 @@
-!                    *********************
-                     SUBROUTINE MURD3D_POS
-!                    *********************
+!                   *********************
+                    SUBROUTINE MURD3D_POS
+!                   *********************
 !
      &(FC,FN,VOLU,VOLUN,SVOLUN,VOLU2,SVOLU2,RMASS,
      & TRA01,TRA02,TRA03,STRA01,STRA02,STRA03,MESH2,MESH3,
-     & NPOIN3,DT,SCHCF,INFOR,CALFLU,FLUX,FLUEXT,
+     & NPOIN3,DT,SCHCF,INFOR,CALFLU,FLUXB,FLUX,FLUEXT,
      & FLUEXTPAR,FBORL,NPTFR3,NBOR3,
      & S0F,NSCE,SOURCES,FSCE,RAIN,PLUIE,TRAIN,NPOIN2,
      & FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,
@@ -103,6 +103,7 @@
 !| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE ASSEMBLED IN //
 !| FLUX_REMOVED   |<->| TOTAL FLUX REMOVED OF EACH POINT
 !| FLUX           |<->| GLOBAL FLUXES TO BE CHANGED
+!| FLUXB          |<->| FLUX FOR F FOR BALANCE
 !| FN             |-->| VARIABLE AT TIME N
 !| FSCE           |-->| DIRICHLET BOUNDARY CONDITIONS OF F
 !| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
@@ -147,10 +148,11 @@
       USE DECLARATIONS_TELEMAC3D, ONLY : DEJA_MURD3D_POS,
      &                                   INDIC_MURD3D_POS,
      &                                   SIZEINDIC_MURD3D_POS,
-     &                                   BEDBOU,BEDFLU,T2_18,KSCE,ISCE
+     &                                   BEDBOU,BEDFLU,T2_18,KSCE,ISCE,
+     &                                   MAXFRO,NUMLIQ
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_ISUM
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -171,6 +173,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: VOLU(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: VOLU2(NPOIN3),FBORL(NPTFR3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3),FLUX
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUXB(*)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA03(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: DT,TRAIN,FSCE(NSCE)
@@ -192,7 +195,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPOIN,NITER,IS,IIS,I,NSEGH,NSEGV,OPT,IR
+      INTEGER IPOIN,NITER,IS,IIS,I,NSEGH,NSEGV,OPT,IR,ILIQ
       INTEGER I1,I2,IPLAN,ISEG3D,I2D,I3D,IPTFR
       INTEGER REMAIN_SEG,NEWREMAIN,REMAIN_TOT
 !
@@ -299,7 +302,7 @@
       DO I=1,REMAIN_SEG
         RFLUX_OLD=RFLUX_OLD+ABS(RMASS(I))
       ENDDO
-      IF(NCSIZE.GT.1) RFLUX_OLD=P_DSUM(RFLUX_OLD)
+      IF(NCSIZE.GT.1) RFLUX_OLD=P_SUM(RFLUX_OLD)
       RINIT=RFLUX_OLD
       IF(TESTING) WRITE(LU,*) 'INITIAL SUM OF ABS(FLUX)=',RINIT/DT
 !
@@ -357,6 +360,8 @@
               DO IPOIN=1,NPOIN3
                 IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
                   FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                  FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)-DT*FSCE(IS)
+     &                                      *SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDDO
             ELSE IF(OPTSOU.EQ.2) THEN
@@ -369,6 +374,8 @@
                 IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
                   FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                  FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)-DT*FSCE(IS)
+     &                                      *SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDIF
             ENDIF
@@ -448,6 +455,27 @@
           DO I = 1,NPTFR3
             IPOIN=NBOR3(I)
             FLUX = FLUX + DT*FBORL(I)*MIN(FLUEXT(IPOIN),0.D0)
+          ENDDO
+        ENDIF
+!
+        IF(NCSIZE.GT.1) THEN
+          DO I = 1,NPTFR3
+            IPOIN=NBOR3(I)
+            ILIQ=NUMLIQ%I(I)
+            IF(ILIQ.GT.0) THEN
+              IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
+                FLUXB(ILIQ)=FLUXB(ILIQ)+DT*FBORL(I)*FLUEXT(IPOIN)
+              ENDIF
+            ENDIF
+          ENDDO
+        ELSE
+          DO I = 1,NPTFR3
+            IPOIN=NBOR3(I)
+            ILIQ=NUMLIQ%I(I)
+            IF(ILIQ.GT.0) THEN
+              FLUXB(ILIQ)=FLUXB(ILIQ)
+     &                   +DT*FBORL(I)*MIN(FLUEXT(IPOIN),0.D0)
+            ENDIF
           ENDDO
         ENDIF
       ENDIF
@@ -670,9 +698,9 @@
 !
       REMAIN_TOT=REMAIN_SEG
       IF(NCSIZE.GT.1) THEN
-        RFLUX=P_DSUM(RFLUX)
+        RFLUX=P_SUM(RFLUX)
 !       WILL NOT SUM CORRECTLY IN PARALLEL, BUT ONLY TEST IF .EQ.0
-        REMAIN_TOT=P_ISUM(REMAIN_TOT)
+        REMAIN_TOT=P_SUM(REMAIN_TOT)
         IF(TESTING) THEN
           WRITE(LU,*) 'NITER=',NITER,' SUM OF ABS(FLUX)=',RFLUX/DT,
      &                ' REMAINING SEGMENTS: ',REMAIN_TOT
@@ -710,6 +738,8 @@
               DO IPOIN=1,NPOIN3
                 IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
                   FLUX=FLUX-DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)-DT*FC(IPOIN)
+     &                                      *SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDDO
             ENDDO
@@ -723,6 +753,8 @@
                 IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
                   FLUX=FLUX-DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)-DT*FC(IPOIN)
+     &                                      *SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDIF
             ENDDO
@@ -734,6 +766,8 @@
           DO IPOIN=1,NPOIN2
             IF(BEDFLU%R(IPOIN).LT.0.D0) THEN
               FLUX=FLUX-DT*FC(IPOIN)*BEDFLU%R(IPOIN)
+              FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)
+     &                            -DT*FC(IPOIN)*BEDFLU%R(IPOIN)
             ENDIF
           ENDDO
         ENDIF
@@ -812,6 +846,27 @@
           DO I = 1,NPTFR3
             IPOIN=NBOR3(I)
             FLUX = FLUX + DT*FC(IPOIN)*MAX(FLUEXT(IPOIN),0.D0)
+          ENDDO
+        ENDIF
+!
+        IF(NCSIZE.GT.1) THEN
+          DO I=1,NPTFR3
+            IPOIN=NBOR3(I)
+            ILIQ=NUMLIQ%I(I)
+            IF(ILIQ.GT.0) THEN
+              IF(FLUEXTPAR(IPOIN).GT.0.D0) THEN
+                FLUXB(ILIQ)=FLUXB(ILIQ)+DT*FC(IPOIN)*FLUEXT(IPOIN)
+              ENDIF
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NPTFR3
+            IPOIN=NBOR3(I)
+            ILIQ=NUMLIQ%I(I)
+            IF(ILIQ.GT.0) THEN
+              FLUXB(ILIQ)=FLUXB(ILIQ)
+     &                   +DT*FC(IPOIN)*MAX(FLUEXT(IPOIN),0.D0)
+            ENDIF
           ENDDO
         ENDIF
       ENDIF
@@ -898,7 +953,14 @@
         WRITE(LU,102) SCHCF,NITER
       ENDIF
 !
+      IF(NITER.EQ.NITMAX) THEN
+        WRITE(LU,103) SCHCF,NITER
+      ENDIF
+!
 102   FORMAT(1X,'MURD3D_POS SCHEME: ',1I4,'  ',1I4,' ITERATIONS')
+103   FORMAT(1X,'MURD3D_POS SCHEME: ',1I4,'  ',1I4,' ITERATIONS',
+     &  ' = MAXIMUM',
+     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
 !
 !-----------------------------------------------------------------------
 !

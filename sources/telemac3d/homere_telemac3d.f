@@ -1,6 +1,6 @@
-!                    ************************
-                     PROGRAM HOMERE_TELEMAC3D
-!                    ************************
+!                   ************************
+                    PROGRAM HOMERE_TELEMAC3D
+!                   ************************
 !
 !
 !***********************************************************************
@@ -53,7 +53,6 @@
       USE DECLARATIONS_WAQTEL , ONLY : WAQ_FILES,MAXLU_WAQ
       USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
       USE DECLARATIONS_TELEMAC3D
-      USE DECLARATIONS_TELEMAC2D, ONLY:WINDX,WINDY
       USE INTERFACE_TELEMAC3D
       USE INTERFACE_WAQTEL
 !
@@ -197,8 +196,7 @@
 !
 !     MEMORY ORGANISATION
 !
-      CALL POINT_WAQTEL(MESH2D,IELM2H,VENT,WINDX,WINDY,
-     &                  ATMOS,PATMOS,MESH3D,IELM3)
+      CALL POINT_WAQTEL(MESH2D,IELM2H,MESH3D,IELM3)
 !
       ENDIF
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FSGRAD
-!                    *****************
+!                   *****************
+                    SUBROUTINE FSGRAD
+!                   *****************
 !
      &(GRADZS,ZFLATS,Z,ZF,IELM2H,MESH2D,MSK,MASKEL,UNSV2D,T2_01,
      & NPOIN2,OPTBAN,S)
@@ -55,7 +55,8 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY : ATMOS,RHO0,GRAV,HN,TE3,T2_02,
-     &                                   PATMOS,NELEM2,SVIDE
+     &                                   NELEM2,SVIDE
+      USE METEO_TELEMAC, ONLY: PATMOS
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

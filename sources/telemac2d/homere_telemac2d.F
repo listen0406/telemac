@@ -1,6 +1,6 @@
-!                    ************************
-                     PROGRAM HOMERE_TELEMAC2D
-!                    ************************
+!                   ************************
+                    PROGRAM HOMERE_TELEMAC2D
+!                   ************************
 !
 !
 !***********************************************************************
@@ -41,12 +41,11 @@
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
 !                                                       WAC2
-      USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC, 
+      USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC,
      &    WACGEO, MESH_TOM=>MESH, COUROU_TEL, VENT_TEL, COPSIS_TEL
       USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ
       USE DECLARATIONS_KHIONE,  ONLY : ICE_FILES,MAXLU_ICE
       USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
-      USE METEO_KHIONE,         ONLY : POINT_METEO
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_WAQTEL
       USE INTERFACE_STBTEL
@@ -56,7 +55,7 @@
       IMPLICIT NONE
 !
       INTEGER TDEB(8),TFIN(8),NCAR
-!     
+!
       CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
       CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
       CHARACTER(LEN=24), PARAMETER :: CODE4='WAQTEL                  '
@@ -195,6 +194,7 @@
         IF(INCLUS(COUPLING,'TOMAWAC2')) CALL INIT_COUPLE
         CALL PRINT_HEADER(CODE3,CODE1)
 !
+        CALL T2D_WAC_CPL_UPDATE()
         CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
 !
 !-----------------------------------------------------------------------
@@ -212,9 +212,10 @@
 !
         CALL CONFIG_CODE(1)
 !     SET TELEMAC PARAMETERS IN TOMAWAC
-        COUROU_TEL = COUROU 
+        COUROU_TEL = COUROU
         VENT_TEL   = VENT
-        COPSIS_TEL = INCLUS(COUPLING,'SISYPHE')
+        COPSIS_TEL = INCLUS(COUPLING,'SISYPHE').OR.
+     &               INCLUS(COUPLING,'GAIA')
 
 !
 !     MEMORY ORGANISATION
@@ -256,8 +257,7 @@
 !
 !       MEMORY ORGANISATION
 !
-        CALL POINT_WAQTEL(MESH,IELMT,VENT,WINDX,WINDY,ATMOS,
-     &                    PATMOS)
+        CALL POINT_WAQTEL(MESH,IELMT)
 !
       ENDIF
 !
@@ -280,8 +280,6 @@
 !       MEMORY ORGANISATION
 !
         CALL POINT_KHIONE(MESH,IELMT)
-!  /!\  TODO: USE THIS METEO MODULE FOR THE REST OF THE SYSTEM
-        CALL POINT_METEO(T2D_FILES,T2ATMA,T2ATMB, MESH,IELMT)
 !
       ENDIF
 !

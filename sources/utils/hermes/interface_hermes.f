@@ -1,6 +1,6 @@
-!                    ***********************
-                     MODULE INTERFACE_HERMES
-!                    ***********************
+!                   ***********************
+                    MODULE INTERFACE_HERMES
+!                   ***********************
 !
 !
 !***********************************************************************
@@ -119,6 +119,12 @@
       CHARACTER(LEN=8), INTENT(IN) :: FFORMAT
       INTEGER, INTENT(IN) :: FID
       INTEGER, INTENT(OUT) :: NDIM
+      INTEGER, INTENT(OUT) :: IERR
+      END SUBROUTINE
+      SUBROUTINE GET_MESH_ORIG(FFORMAT,FID,X_ORIG,Y_ORIG,IERR)
+      CHARACTER(LEN=8), INTENT(IN) :: FFORMAT
+      INTEGER, INTENT(IN) :: FID
+      INTEGER, INTENT(INOUT) :: X_ORIG, Y_ORIG
       INTEGER, INTENT(OUT) :: IERR
       END SUBROUTINE
       SUBROUTINE GET_MESH_COORD(FFORMAT,FID,JDIM,NDIM,NPOIN,COORD,IERR)
@@ -279,7 +285,7 @@
 !
       SUBROUTINE SET_MESH(FFORMAT,FILE_ID,MESH_DIM,TYPELM,NDP,NPTFR,
      &                    NPTIR,NELEM,NPOIN,IKLES,IPOBO,
-     &                    KNOLG,X,Y,NPLAN,DATE,TIME,
+     &                    KNOLG,X,Y,NPLAN,DATE,TIME,X_ORIG,Y_ORIG,
      &                    IERR,Z,IN_PLACE)
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
       INTEGER,          INTENT(IN)  :: FILE_ID,NPLAN
@@ -292,6 +298,8 @@
       INTEGER,          INTENT(IN)  :: NPTIR
       INTEGER,          INTENT(IN)  :: NELEM
       INTEGER,          INTENT(IN)  :: NPOIN
+      INTEGER,          INTENT(IN)  :: X_ORIG
+      INTEGER,          INTENT(IN)  :: Y_ORIG
       INTEGER,          INTENT(IN)  :: IKLES(NELEM*NDP)
       INTEGER,          INTENT(IN)  :: IPOBO(*)
       INTEGER,          INTENT(IN)  :: KNOLG(*)

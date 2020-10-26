@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CVDFTR
-!                    *****************
+!                   *****************
+                    SUBROUTINE CVDFTR
+!                   *****************
 !
      &(F,FTILD,FN,FSCEXP,DIFT,ICONVF,CONV,
      & H,HN,HPROP,UCONV,VCONV,DM1,ZCONV,SOLSYS,
@@ -271,7 +271,7 @@
       USE BIEF, EX_CVDFTR => CVDFTR
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC, ONLY : ADV_CAR,ADV_SUP,ADV_NSC,ADV_PSI,
-     &                         ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF
+     &    ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,ADV_VOID
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -609,10 +609,22 @@
 !       CAN THEN CHECK THE MASS CONSERVATION EXACTLY
         IF(.NOT.DIFT) RETURN
         CALL MATVEC( 'X=AY    ',SM,AM1,F,C,MESH)
-      ELSE
 !
 !-----------------------------------------------------------------------
 !
+      ELSEIF( ICONVF.EQ.ADV_VOID.AND.CONV ) THEN
+!
+        CALL OS( 'X=Y     ' , X=F, Y=FN)
+        IF(DIFT) THEN
+          CALL MATVEC( 'X=AY    ',SM,AM1,F,C,MESH)
+        ELSE
+          CALL OS( 'X=X+Y   ' , X=T2 , Y=FN )
+          CALL MATVEC( 'X=AY    ',SM,AM1,T2,C,MESH)
+        ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      ELSE
         WRITE(LU,*) 'CVDFTR: UNKNOWN ADVECTION OPTION : ',ICONVF
         CALL PLANTE(1)
         STOP
@@ -632,17 +644,17 @@
       IF(DIFT) THEN
 !
         IF(OPDTRA.EQ.2) THEN
-!             SAVES THE DIFFUSION
-              CALL OS('X=Y     ',X=VISC_S,Y=VISC)
-!             MULTIPLIES THE DIFFUSION BY HPROP
-           CALL OV_2('X=XY    ',VISC%R,1,HPR%R,1,HPR%R,1,C,
-     &                          VISC%MAXDIM1,VISC%DIM1)
-           IF(VISC%DIM2.EQ.3) THEN
-           CALL OV_2('X=XY    ',VISC%R,2,HPR%R,1,HPR%R,1,C,
-     &                          VISC%MAXDIM1,VISC%DIM1)
-           CALL OV_2('X=XY    ',VISC%R,3,HPR%R,1,HPR%R,1,C,
-     &                          VISC%MAXDIM1,VISC%DIM1)
-           ENDIF
+!         SAVES THE DIFFUSION
+          CALL OS('X=Y     ',X=VISC_S,Y=VISC)
+!         MULTIPLIES THE DIFFUSION BY HPROP
+          CALL OV_2('X=XY    ',VISC%R,1,HPR%R,1,HPR%R,1,C,
+     &                         VISC%MAXDIM1,VISC%DIM1)
+          IF(VISC%DIM2.EQ.3) THEN
+          CALL OV_2('X=XY    ',VISC%R,2,HPR%R,1,HPR%R,1,C,
+     &                         VISC%MAXDIM1,VISC%DIM1)
+          CALL OV_2('X=XY    ',VISC%R,3,HPR%R,1,HPR%R,1,C,
+     &                         VISC%MAXDIM1,VISC%DIM1)
+          ENDIF
         ENDIF
 !
 !       COMPUTES THE DIFFUSION MATRIX (OPTION WITH MONOTONICITY)
@@ -853,7 +865,7 @@
           DO I=1,SMI%DIM1
             C = C + DT*SMI%R(I)*F%R(I)*VOLU2D%R(I)
           ENDDO
-          IF(NCSIZE.GT.1) C=P_DSUM(C)
+          IF(NCSIZE.GT.1) C=P_SUM(C)
           MASSOU=MASSOU+C
         ENDIF
       ENDIF

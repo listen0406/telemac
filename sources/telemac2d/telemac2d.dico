@@ -182,12 +182,12 @@ DEFAUT1 = 'BIN'
 MNEMO = 'T2D\_FILES(T2DBI1)\%FMT'
 CHOIX =
 'BIN';
-'SERAFIN';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
 'BIN';
-'SERAFIN';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -244,12 +244,12 @@ DEFAUT1 = 'BIN'
 MNEMO = 'T2D\_FILES(T2DBI2)\%FMT'
 CHOIX =
 'BIN';
-'SERAFIN';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
 'BIN';
-'SERAFIN';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -449,7 +449,7 @@ INDEX = 31
 TAILLE = 1
 DEFAUT = 0
 DEFAUT1 = 0
-MNEMO = 'LISFOND'
+MNEMO = 'LISFON'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'INITIALISATION';'FICHIERS D ENTREE'
 RUBRIQUE1 =
@@ -466,6 +466,28 @@ AIDE1 =
 Each smoothing is mass conservative.
 to be used when interpolation of bathymetry on the mesh gives
 very rough results.'
+/
+NOM = 'LISSAGES DU FOND APRES MODIFICATIONS UTILISATEUR'
+NOM1 = 'BOTTOM SMOOTHINGS AFTER USER MODIFICATIONS'
+TYPE = LOGICAL
+INDEX = 60
+TAILLE = 1
+DEFAUT = YES
+DEFAUT1 = YES
+MNEMO = 'LISFON\_AFTER'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'INITIALISATION';'FICHIERS D ENTREE'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INITIALIZATION';'INPUT FILES'
+NIVEAU = 0
+AIDE =
+'Indique si le nombre d eventuels lissages sur la topographie est
+effectue apres (ou sinon avant) les modifications de topographie
+apportees par l utilisateur.'
+AIDE1 =
+'Indicates if the number of potential smoothings on bottom topography
+is done after (or before otherwise) the topography modifications
+implemented by the user.'
 /
 NOM = 'FICHIER DES CONDITIONS AUX LIMITES'
 NOM1 = 'BOUNDARY CONDITIONS FILE'
@@ -709,7 +731,7 @@ INDEX = 79
 TAILLE = 1
 DEFAUT = 1.
 DEFAUT1 = 1.
-MNEMO = 'SECU'
+MNEMO = 'SECU\_DROGUES'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'INITIALISATION';'GLOBAL'
 RUBRIQUE1 =
@@ -1275,12 +1297,12 @@ DEFAUT1 = 'BIN'
 MNEMO = 'T2D\_FILES(T2DRBI)\%NAME'
 CHOIX =
 'BIN';
-'SERAFIN';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 CHOIX1 =
 'BIN';
-'SERAFIN';
+'SERAFIN ';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -2271,14 +2293,14 @@ AIDE1 =
 \item 2: average.
 \end{itemize}'
 /
-NOM = 'FROTTEMENT POUR LA VEGETATION NON SUBMERGEE'
-NOM1 = 'NON-SUBMERGED VEGETATION FRICTION'
+NOM = 'FROTTEMENT POUR LA VEGETATION'
+NOM1 = 'VEGETATION FRICTION'
 TYPE = LOGICAL
 INDEX = 38
 TAILLE = 1
 DEFAUT = NON
 DEFAUT1 = NO
-MNEMO = 'LINDNER'
+MNEMO = 'VEGETATION'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'FROTTEMENT'
 RUBRIQUE1 =
@@ -2289,41 +2311,6 @@ AIDE =
 AIDE1 =
 'Friction calculation of the non-submerged vegetation.'
 /
-NOM = 'DIAMETRE DES ELEMENTS DE FROTTEMENT'
-NOM1 = 'DIAMETER OF ROUGHNESS ELEMENTS'
-TYPE = REAL
-INDEX = 54
-TAILLE = 1
-DEFAUT = 0.006
-DEFAUT1 = 0.006
-MNEMO = 'DP'
-RUBRIQUE =
-'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'FROTTEMENT'
-RUBRIQUE1 =
-'HYDRO';'PHYSICAL PARAMETERS HYDRO';'FRICTION'
-NIVEAU = 0
-AIDE =
-'Diametre des elements de frottement (en metres).'
-AIDE1 =
-'Diameter of roughness elements (in meters).'
-/
-NOM = 'ESPACEMENT DES ELEMENTS DE FROTTEMENT'
-NOM1 = 'SPACING OF ROUGHNESS ELEMENTS'
-TYPE = REAL
-INDEX = 55
-TAILLE = 1
-DEFAUT = 0.14
-DEFAUT1 = 0.14
-MNEMO = 'SP'
-RUBRIQUE =
-'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'FROTTEMENT'
-RUBRIQUE1 =
-'HYDRO';'PHYSICAL PARAMETERS HYDRO';'FRICTION'
-NIVEAU = 0
-AIDE =
-'Espacement des elements de frottement (en metres).'
-AIDE1 =
-'Spacing of roughness elements (in meters).'
 /
 NOM = 'LOI DE FROTTEMENT SUR LES PAROIS LATERALES'
 NOM1 = 'LAW OF FRICTION ON LATERAL BOUNDARIES'
@@ -2697,8 +2684,8 @@ NOM1 = 'COEFFICIENT OF WIND INFLUENCE'
 TYPE = REAL
 INDEX = 6
 TAILLE = 1
-DEFAUT = 0.
-DEFAUT1 = 0.
+DEFAUT = 1.55E-6
+DEFAUT1 = 1.55E-6
 MNEMO = 'FAIR'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
@@ -2719,8 +2706,8 @@ NOM1 = 'COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED'
 TYPE = LOGICAL
 INDEX = 59
 TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
+DEFAUT = OUI
+DEFAUT1 = YES
 MNEMO = 'FAIRACCU'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
@@ -2730,11 +2717,13 @@ NIVEAU = 0
 AIDE =
 'Si OUI, la valeur du coefficient d''entrainement du vent est
 calculee en fonction de la vitesse du vent.
-La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.'
+La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.
+Ancienne valeur par defaut = NON jusqu a la version V8P1.'
 AIDE1 =
 'If YES, the value of the wind driving coefficient is computed
 with respect to the wind velocity.
-The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.'
+The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.
+Old default value = NO until V8P1.'
 /
 NOM = 'VITESSE DU VENT SUIVANT X'
 NOM1 = 'WIND VELOCITY ALONG X'
@@ -2743,7 +2732,7 @@ INDEX = 7
 TAILLE = 1
 DEFAUT = 0.
 DEFAUT1 = 0.
-MNEMO = 'FUAIR'
+MNEMO = 'CST\_WINDX'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2762,7 +2751,7 @@ INDEX = 8
 TAILLE = 1
 DEFAUT = 0.
 DEFAUT1 = 0.
-MNEMO = 'FVAIR'
+MNEMO = 'CST\_WINDY'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2781,7 +2770,7 @@ INDEX = 72
 TAILLE = 2
 DEFAUT = 0.;0.
 DEFAUT1 = 0.;0.
-MNEMO = 'WIND\_SPD'
+MNEMO = 'CST\_WINDS;CST\_WINDD'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2843,7 +2832,7 @@ INDEX = 73
 TAILLE = 1
 DEFAUT = 100000.
 DEFAUT1 = 100000.
-MNEMO = 'PATMOS\_VALUE'
+MNEMO = 'CST\_PATMOS'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -2851,10 +2840,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Donne la valeur de la pression atmospherique lorsqu''elle est
-constante en temps et en espace.'
+constante en temps et en espace. En Pa.'
 AIDE1 =
 'Gives the value of atmospheric pressure when it is constant
-in time and space.'
+in time and space. In Pa.'
 /
 NOM = 'PLUIE OU EVAPORATION'
 NOM1 = 'RAIN OR EVAPORATION'
@@ -2883,7 +2872,7 @@ INDEX = 61
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
-MNEMO = 'RAIN\_MMPD'
+MNEMO = 'CST\_RAINFALL'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -3092,6 +3081,86 @@ Retention S for the SCS CN runoff model. Available options are:
 With this option the CN values given in input are automatically
 converted see user manual).
 This keyword is only useful for runoff model 1 (SCS CN model).'
+/
+NOM = 'TEMPERATURE DE L''AIR'
+NOM1 = 'AIR TEMPERATURE'
+TYPE = REAL
+INDEX = 83
+TAILLE = 1
+DEFAUT = 20.
+DEFAUT1 = 20.
+MNEMO = 'CST\_TAIR'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur de la temperature de l air lorsqu elle est
+constante en temps et en espace. En $^{\circ}$C.'
+AIDE1 =
+'Gives the value of air temperature when it is constant
+in time and space. In $^{\circ}$C.'
+/
+NOM = 'NEBULOSITE'
+NOM1 = 'CLOUD COVER'
+TYPE = REAL
+INDEX = 84
+TAILLE = 1
+DEFAUT = 5.
+DEFAUT1 = 5.
+MNEMO = 'CST\_CLDC'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur de la nebulosite lorsqu elle est
+constante en temps et en espace. En Octas ou dizieme.'
+AIDE1 =
+'Gives the value of cloud cover when it is constant
+in time and space. In Octas or tenth.'
+/
+NOM = 'RAYONNEMENT SOLAIRE'
+NOM1 = 'SOLAR RADIATION'
+TYPE = REAL
+INDEX = 85
+TAILLE = 1
+DEFAUT = 160.
+DEFAUT1 = 160.
+MNEMO = 'CST\_RAY3'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur du rayonnement solaire lorsqu il est
+constant en temps et en espace. En W/m$^2$.'
+AIDE1 =
+'Gives the value of solar radiation when it is constant
+in time and space. In W/m$^2$.'
+/
+NOM = 'PRESSION DE VAPEUR SATURANTE'
+NOM1 = 'VAPOROUS PRESSURE'
+TYPE = REAL
+INDEX = 86
+TAILLE = 1
+DEFAUT = 1000.
+DEFAUT1 = 1000.
+MNEMO = 'CST\_PVAP'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 0
+AIDE =
+'Donne la valeur de la pression de vapeur saturante lorsqu elle est
+constante en temps et en espace. En Pa.'
+AIDE1 =
+'Gives the value of vaporous pressure when it is constant
+in time and space. In Pa.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.3-WAVE
@@ -3680,14 +3749,14 @@ NOM1 = 'TREATMENT OF THE LINEAR SYSTEM'
 TYPE = INTEGER
 INDEX = 48
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 2
+DEFAUT1 = 2
 MNEMO = 'SOLSYS'
 CHOIX =
-'1="traitement couple"';
+'1="Traitement couple"';
 '2="Equation d onde"'
 CHOIX1 =
-'1="coupled"';
+'1="Coupled"';
 '2="Wave equation"'
 RUBRIQUE =
 'HYDRO';'PARAMETRES NUMERIQUES HYDRO';''
@@ -3698,14 +3767,17 @@ AIDE =
 'Choix possibles :
 \begin{itemize}
 \item 1 : Traitement couple ;
-\item 2 : equation d onde.
-\end{itemize}'
+\item 2 : Equation d onde.
+\end{itemize}
+Ancienne valeur par defaut = 1 (couple) jusqu a la version
+V8P1.'
 AIDE1 =
 'Possible choices:
 \begin{itemize}
 \item 1: Coupled,
-\item 2: wave equation.
-\end{itemize}'
+\item 2: Wave equation.
+\end{itemize}
+Old default value = 1 (coupled) until release V8P1.'
 /
 NOM = 'SCHEMA EN VOLUMES FINIS'
 NOM1 = 'FINITE VOLUME SCHEME'
@@ -4404,27 +4476,6 @@ AIDE1 =
 ////////////////////////////////////////////////////////////////////////
 ///// 3.2-LOCATION
 ////////////////////////////////////////////////////////////////////////
-NOM = 'COORDONNEES DE L''ORIGINE'
-NOM1 = 'ORIGIN COORDINATES'
-TYPE = INTEGER
-INDEX = 65
-TAILLE = 2
-DEFAUT = 0;0
-DEFAUT1 = 0;0
-MNEMO = 'I\_ORIG,J\_ORIG'
-RUBRIQUE =
-'PARAMETRES GENERAUX';'LOCALISATION';''
-RUBRIQUE1 =
-'GENERAL PARAMETERS';'LOCATION';''
-NIVEAU = 0
-AIDE =
-'Valeur en metres, utilise pour eviter les trops grands nombres,
-transmis dans le format SERAFIN mais pas d''autre traitement pour
-l''instant.'
-AIDE1 =
-'Value in metres, used to avoid large real numbers,
-added in SERAFIN format, but so far no other treatment.'
-/
 NOM = 'COORDONNEES SPHERIQUES'
 NOM1 = 'SPHERICAL COORDINATES'
 TYPE = LOGICAL
@@ -5429,8 +5480,8 @@ NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES'
 TYPE = INTEGER
 INDEX = 84
 TAILLE = 1
-DEFAUT = 10
-DEFAUT1 = 10
+DEFAUT = 50
+DEFAUT1 = 50
 MNEMO = 'MAXADV'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'INFO CONVECTION';''
@@ -5439,10 +5490,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Limite le nombre d''iterations pour les schemas de convection,
-seulement pour schemes 13, 14 et 15.'
+seulement pour schemes 13, 14 et 15.
+Ancienne valeur par defaut = 10 jusqu en version 8.1.'
 AIDE1 =
 'Limits the number of solver iterations for the advection
-schemes, only for schemes 13, 14 and 15.'
+schemes, only for schemes 13, 14 and 15.
+Old default value = 10 until release 8.1.'
 /
 NOM = 'MASS-LUMPING SUR H'
 NOM1 = 'MASS-LUMPING ON H'
@@ -7330,12 +7383,16 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fixe la valeur du coefficient de diffusion du traceur.
-Une seule valeur pour tous les traceurs.
-L''influence de ce parametre sur l''evolution du traceur dans
-le temps est importante.'
+L''influence de ce parametre sur l''evolution des traceurs dans
+le temps est importante.
+C est un tableau depuis la version 8.2, avec une valeur par traceur,
+separation par un point virgule.'
 AIDE1 =
 'Sets the value of the tracer diffusivity.
-One single value for every tracer.'
+These values may have a significant effect on the evolution of
+tracers in time.
+Since release 8.2, it has been an array, with one value per tracer,
+separated by semicolons.'
 /
 NOM = 'OPTION POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'OPTION FOR THE DIFFUSION OF TRACERS'
@@ -8181,6 +8238,25 @@ AIDE1 =
 \item general (new solution with sources points).
 \end{itemize}'
 /
+NOM = 'FICHIER DE SORTIE DES DEBITS DES SEUILS'
+NOM1 = 'WEIRS DISCHARGE OUTPUT FILE'
+TYPE = STRING
+INDEX = 39
+TAILLE = 1
+SUBMIT = 'T2DWOP-WRITE;T2DWOP;FACUL;ASC;ECR;WEIRS'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DWOP)\%NAME'
+RUBRIQUE =
+'OUVRAGES HYDRAULIQUES';'SEUILS';''
+RUBRIQUE1 =
+'HYDRAULIC STRUCTURES';'WEIRS';''
+NIVEAU = 0
+AIDE =
+'Fichier de sortie des debits sur les seuils presents dans le modele.'
+AIDE1 =
+'Output file of discharge of weirs existing in the model.'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 9.2-CULVERTS
 ////////////////////////////////////////////////////////////////////////
@@ -8540,6 +8616,55 @@ Inference of minor constituents from the one read in input files
 linked to keywords \telkey{BINARY DATABASE 1 FOR TIDE}
 and \telkey{BINARY DATABASE 2 FOR TIDE}.'
 /
+NOM = 'VITESSES INITIALES CALCULEES PAR TPXO'
+NOM1 = 'INITIAL VELOCITIES COMPUTED BY TPXO'
+TYPE = LOGICAL
+INDEX = 61
+TAILLE = 1
+DEFAUT = YES
+DEFAUT1 = OUI
+MNEMO = 'VITINI\_TPXO'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Composantes de vitesses initiales calculees a partir des
+solutions de maree de l OSU (ex TPXO).
+Prendre NON pour eviter une initialisation avec des vitesses de maree
+trop grandes.
+Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).'
+AIDE1 =
+'Initial velocity components computed from a tidal solution from
+OSU (e.g. TPXO).
+NO to prevent from an initialisation with too big tidal velocities.
+For tidal solutions coming from OSU only (e.g. TPXO).'
+/
+NOM = 'HAUTEUR MINIMALE POUR LES CONDITIONS INITIALES DE COURANTS'
+NOM1 = 'MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES INITIAL CONDITIONS'
+TYPE = REAL
+INDEX = 54
+TAILLE = 1
+DEFAUT = 0.1
+DEFAUT1 = 0.1
+MNEMO = 'HMIN\_VIT\_IC'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Valeur minimale de hauteur d eau au dessus de laquelle les conditions
+initiales de courants de maree sont calculees.
+Autrement, les vitesses sont annulees.
+Pour les solutions de maree provenant de l OSU uniquement (ex TPXO).'
+AIDE1 =
+'Minimum value of water depth above which initial conditions for tidal
+velocities are computed.
+Otherwise, the velocity components are equal to 0.
+For tidal solutions coming from OSU only (e.g. TPXO).'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 10.1-BOUNDARY CONDITIONS
 ////////////////////////////////////////////////////////////////////////
@@ -8592,11 +8717,11 @@ Calage possible par les mots-cles
 AIDE1 =
 'Option for tidal boundary conditions. For real tides, option 1 is
 recommended. This keyword has been an array with a value given per
-liquid boundary, separated by semicolons, since version 7.1. This
+liquid boundary, separated by semicolons, since release 7.1. This
 enables to have tidal conditions (or not) computed on liquid boundaries
 with prescribed velocities or depths, avoiding a clash when using weirs
 in the domain. 0 codes for conditions other than tidal. BEWARE since
-version 7.1! Old models must be changed if their tidal boundary is not
+release 7.1! Old models must be changed if their tidal boundary is not
 number 1. In that case this keyword must be changed and more values
 given. Possible calibration with the keywords
 \telkey{COEFFICIENT TO CALIBRATE TIDAL RANGE},
@@ -8740,7 +8865,7 @@ Ancien nom en version 6.1 : \telkey{BASE DE DONNEES DE MAREE}.'
 AIDE1 =
 'Tide data base of harmonic constituents
 extracted from the \telkey{TIDAL MODEL FILE}.
-Old name in 6.1 version: \telkey{TIDE DATA BASE}.'
+Old name in release 6.1: \telkey{TIDE DATA BASE}.'
 /
 NOM = 'COEFFICIENT DE CALAGE DU MARNAGE'
 NOM1 = 'COEFFICIENT TO CALIBRATE TIDAL RANGE'
@@ -8814,6 +8939,28 @@ are computed with JMJ, NEA, FES, PREVIMER databases (except TPXO-type
 databases). The tidal constituents have their phase shifted with respect
 to this point to start the simulation with a high water (for schematic
 tides only).'
+/
+NOM = 'HAUTEUR MINIMALE POUR LES CONDITIONS AUX LIMITES DE COURANTS'
+NOM1 = 'MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES BOUNDARY CONDITIONS'
+TYPE = REAL
+INDEX = 55
+TAILLE = 1
+DEFAUT = 0.1
+DEFAUT1 = 0.1
+MNEMO = 'HMIN\_VIT\_BC'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Valeur minimale de hauteur d eau utilisee pour le calcul des conditions
+aux limites de courants de maree si les profondeurs sont trop petites.
+Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).'
+AIDE1 =
+'Minimum value of water depth used to compute tidal boundary conditions
+for velocities if the water depths are too small.
+For tidal solutions coming from OSU only (e.g. TPXO).'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 10.2-PHYSICAL PARAMETERS
@@ -9271,7 +9418,7 @@ of time steps. By default, it is coupled at every time step.'
 NOM = 'FICHIER DES PARAMETRES DE GAIA'
 NOM1 = 'GAIA STEERING FILE'
 TYPE = STRING
-INDEX = 162
+INDEX = 58
 TAILLE = 1
 DEFAUT = ''
 DEFAUT1 = ''
@@ -9435,7 +9582,7 @@ AIDE =
 AIDE1 =
 'Activates the use of the \nestor module to change the bottom.'
 /
-NOM = 'FICHIER DE NESTOR ACTION'
+NOM = 'FICHIER DES PARAMETRES DE NESTOR'
 NOM1 = 'NESTOR ACTION FILE'
 TYPE = STRING
 INDEX = 50
@@ -9456,7 +9603,7 @@ AIDE =
 AIDE1 =
 'Name of the \nestor steering file.'
 /
-NOM = 'FICHIER DE NESTOR POLYGON'
+NOM = 'FICHIER DE POLYGONES DE NESTOR'
 NOM1 = 'NESTOR POLYGON FILE'
 TYPE = STRING
 INDEX = 51
@@ -9471,11 +9618,11 @@ RUBRIQUE1 =
 'COUPLING';'NESTOR';''
 NIVEAU = 0
 AIDE =
-'Nom du fichier de polygones de \nestor.'
+'Nom du fichier de polygones de \nestor indiquant la localisation.'
 AIDE1 =
-'Name of the \nestor polygon file.'
+'Name of the \nestor polygon file which indicates the location.'
 /
-NOM = 'FICHIER DE NESTOR DE SURFACE REFERENCE'
+NOM = 'FICHIER DE SURFACE REFERENCE DE NESTOR'
 NOM1 = 'NESTOR SURFACE REFERENCE FILE'
 TYPE = STRING
 INDEX = 52
@@ -9498,7 +9645,7 @@ AIDE =
 AIDE1 =
 'Name of the \nestor file which contains the reference water surface.'
 /
-NOM = 'FICHIER DE NESTOR RESTART'
+NOM = 'FICHIER DE REPRISE DE NESTOR'
 NOM1 = 'NESTOR RESTART FILE'
 TYPE = STRING
 INDEX = 53

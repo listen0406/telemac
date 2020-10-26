@@ -1,6 +1,6 @@
-!                    ************************
-                     PROGRAM IDENTIFY_LIQ_BND
-!                    ************************
+!                   ************************
+                    PROGRAM IDENTIFY_LIQ_BND
+!                   ************************
 !
 !
 !***********************************************************************
@@ -139,7 +139,8 @@
 ! START READING THE GEOMETRY OR RESULT FILE
 !
       CALL READ_MESH_INFO(FFORMAT,NINP,TITLE,NVAR,NPOIN,TYP_ELEM,NELEM,
-     &                    NPTFR,NPTIR,NDP,NPLAN,TYP_BND_ELEM,NELEBD)
+     &                    NPTFR,NPTIR,NDP,NPLAN,X_ORIG,Y_ORIG,
+     &                    TYP_BND_ELEM,NELEBD)
 !
 ! READ THE REST OF THE SELAFIN FILE
 ! 10 INTEGERS, THE FIRST IS THE NUMBER OF RECORDS (TIMESTEPS)
@@ -267,7 +268,7 @@
       CALL NUMBERING_OPEN_BOUNDARIES
      & (NAMEGEO, IKLE, IKLES,
      &  KP1BOR, NUMLIQ, DIM_MESH, NPOIN2, NPTFR, NPOIN, NELEM2,
-     &  NELBOR, LIUBOR, LIHBOR, NBOR, IFABOR, F)
+     &  NELBOR, LIUBOR, LIHBOR, NBOR, IFABOR, F, .TRUE.)
 
       ! Closing the files
       CALL CLOSE_BND(FFORMAT,NINP,IERR)

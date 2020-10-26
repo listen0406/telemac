@@ -1,6 +1,6 @@
-!                    ***********
-                     MODULE BIEF
-!                    ***********
+!                   ***********
+                    MODULE BIEF
+!                   ***********
 !
 !
 !***********************************************************************
@@ -1021,10 +1021,10 @@
 !
         SUBROUTINE DCPLDU(B,A,MESH,COPY,LV)
           USE BIEF_DEF
-           IMPLICIT NONE
+          IMPLICIT NONE
           TYPE(BIEF_OBJ) , INTENT(INOUT) :: B
-           TYPE(BIEF_OBJ) , INTENT(IN)    :: A
-           TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+          TYPE(BIEF_OBJ) , INTENT(IN)    :: A
+          TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
           LOGICAL        , INTENT(IN)    :: COPY
           INTEGER        , INTENT(IN)    :: LV
         END SUBROUTINE
@@ -4651,7 +4651,8 @@
         END SUBROUTINE
 !
         SUBROUTINE READ_MESH_INFO(FFORMAT,NFIC,TITLE,NVAR,NPOIN,
-     &    TYP_ELEM,NELEM,NPTFR,NPTIR,NDP,NPLAN,TYP_BND_ELEM,NELEBD)
+     &    TYP_ELEM,NELEM,NPTFR,NPTIR,NDP,NPLAN,X_ORIG,Y_ORIG,
+     &    TYP_BND_ELEM,NELEBD)
           CHARACTER(LEN=8), INTENT(IN) :: FFORMAT
           CHARACTER(LEN=80), INTENT(OUT) :: TITLE
           INTEGER, INTENT(OUT)         :: NVAR
@@ -4662,6 +4663,8 @@
           INTEGER, INTENT(OUT)         :: NPLAN
           INTEGER, INTENT(OUT)         :: NPTFR
           INTEGER, INTENT(OUT)         :: NPTIR
+          INTEGER, INTENT(OUT)         :: X_ORIG
+          INTEGER, INTENT(OUT)         :: Y_ORIG
           INTEGER, INTENT(IN)          :: NFIC
           INTEGER,OPTIONAL,INTENT(OUT) :: TYP_BND_ELEM
           INTEGER,OPTIONAL,INTENT(OUT) :: NELEBD
@@ -4680,7 +4683,7 @@
         END SUBROUTINE
 !
         SUBROUTINE FIND_VARIABLE(FFORMAT,FID,VAR_NAME,RES,N,IERR,TIME,
-     &                       EPS_TIME,RECORD,TIME_RECORD)
+     &                       EPS_TIME,RECORD,TIME_RECORD,OFFSET)
           CHARACTER(LEN=8),  INTENT(IN)    :: FFORMAT
           INTEGER,           INTENT(IN)    :: FID
           CHARACTER(LEN=16), INTENT(IN)    :: VAR_NAME
@@ -4690,6 +4693,7 @@
           DOUBLE PRECISION,  INTENT(IN)   , OPTIONAL :: EPS_TIME,TIME
           INTEGER,           INTENT(IN)   , OPTIONAL :: RECORD
           DOUBLE PRECISION,  INTENT(INOUT), OPTIONAL :: TIME_RECORD
+          DOUBLE PRECISION,  INTENT(IN), OPTIONAL :: OFFSET
         END SUBROUTINE
 !
         SUBROUTINE WRITE_HEADER
@@ -6434,7 +6438,7 @@
 !-----------------------------------------------------------------------
 !
         SUBROUTINE READ_BIN_2D(Q,VARNAME,AT,NFIC,FFORMAT,NPOIN,
-     &                            FOUND )
+     &                            FOUND, OFFSET )
       IMPLICIT NONE
       CHARACTER(LEN=16), INTENT(IN)      :: VARNAME
       INTEGER         , INTENT(IN)       :: NFIC,NPOIN
@@ -6442,6 +6446,7 @@
       DOUBLE PRECISION, INTENT(INOUT)    :: Q(NPOIN)
       CHARACTER(LEN=8), INTENT(IN)       :: FFORMAT
       LOGICAL         , INTENT(OUT)      :: FOUND
+      DOUBLE PRECISION         , INTENT(IN)      :: OFFSET
         END SUBROUTINE
       END INTERFACE
 !
@@ -6459,6 +6464,31 @@
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: T11,T12,T13,T14,T15,T16,TB
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: AM1,AM2,S
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION DATE_MJD2SEC( DATE, TIME )
+        IMPLICIT NONE
+        INTEGER, INTENT(IN) :: DATE(3), TIME(3)
+        END FUNCTION DATE_MJD2SEC
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE CHECK_SORTGAI
+     &  ( CHAINE , NBRE , CHAINEHYD, IND_SED, YES2D, GRAP_PRINT2D)
+        IMPLICIT NONE
+        INTEGER, INTENT(IN) :: NBRE
+        INTEGER, INTENT(IN) :: IND_SED
+        LOGICAL, INTENT(IN) :: YES2D
+        LOGICAL, INTENT(IN), OPTIONAL :: GRAP_PRINT2D
+!
+        CHARACTER(LEN=72), INTENT(INOUT) :: CHAINE
+        CHARACTER(LEN=72), INTENT(INOUT) :: CHAINEHYD
         END SUBROUTINE
       END INTERFACE
 !

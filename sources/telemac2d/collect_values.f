@@ -21,6 +21,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -58,7 +59,7 @@
           IP = WNODES_PROC(IL)%NUM_NEIGH
           IK = WNODES_PROC(IL)%NB_NODES
 !         AD: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
-          CALL P_IREAD(W_BUF_RECV(1,IL),2*IK,8,
+          CALL P_READ(W_BUF_RECV(1:LEN_W_BUF,IL),2*IK,8,
      &                 IP,MSG_TAG,RECV_REQ(IL))
         ENDDO
 !
@@ -79,7 +80,7 @@
           ENDDO
 !
 !         AD: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
-          CALL P_IWRIT(W_BUF_SEND(1,IL),2*IK,8,
+          CALL P_WRITE(W_BUF_SEND(1:LEN_W_BUF,IL),2*IK,8,
      &                 IP,MSG_TAG,SEND_REQ(IL))
 !
         ENDDO
@@ -95,12 +96,8 @@
           K = 1
           DO I=1,IK
             II = WNODES_PROC(IL)%LIST_NODES(I)
-            IF (ABS(W_BUF_RECV(K  ,IL)).GT.ABS(WNODES(II)%ZFN)) THEN
-              WNODES(II)%ZFN=W_BUF_RECV(K  ,IL)
-            ENDIF
-            IF (ABS(W_BUF_RECV(K+1,IL)).GT.ABS(WNODES(II)%HN)) THEN
-              WNODES(II)%HN=W_BUF_RECV(K+1,IL)
-            ENDIF
+            WNODES(II)%ZFN = W_BUF_RECV(K  ,IL)
+            WNODES(II)%HN  = W_BUF_RECV(K+1,IL)
             K = K + 2
           ENDDO
 !
@@ -114,8 +111,6 @@
       ELSE
         DO I = 1, N_NGHB_W_NODES
           WNODES(I)%ZFN = 0.D0
-        ENDDO
-        DO I = 1, N_NGHB_W_NODES
           WNODES(I)%HN = 0.D0
         ENDDO
         DO IL=1,N_NGHB_WN_SEND

@@ -19,7 +19,7 @@
      &        (NAMESEU, NPARTS, KNOGL, NPOIN2)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMEZFI        |<--| Name of friction zones file
+!| NAMESEU        |<--| Name of weirs file
 !| NPARTS         |<--| Number of partitions
 !| KNOGL          |<->| Global to local numbering
 !| NPOIN2         |<--| Number of 2d points
@@ -43,23 +43,41 @@
       INTEGER :: NOUT
       INTEGER I,J,K,L,M,N,IERR,POSI
       INTEGER :: NSEU, NBSEU, OPSEU, JJ, PROC
+      INTEGER :: DEB, FIN
       INTEGER, ALLOCATABLE :: NUM_SEU1(:,:), NUM_SEU2(:,:)
       INTEGER, ALLOCATABLE :: NUM_SEU1_P(:,:,:), NUM_SEU2_P(:,:,:)
       INTEGER, ALLOCATABLE :: SEU_P(:,:), CSEU_P(:,:), P_CSEU(:,:)
       INTEGER, ALLOCATABLE :: LRECV_P(:,:), NRECV_P(:)
       INTEGER, ALLOCATABLE :: LSEND_PP(:,:,:), LSEND_P(:,:), NSEND_P(:)
       INTEGER, ALLOCATABLE :: LIST_TMP(:,:)
+      INTEGER, ALLOCATABLE :: IP1(:), IP2(:)
+      INTEGER, ALLOCATABLE :: DEBSEU(:), FINSEU(:)
+      DOUBLE PRECISION :: RELAX
       DOUBLE PRECISION, ALLOCATABLE :: XSEU1(:), YSEU1(:), ZSEU1(:)
       DOUBLE PRECISION, ALLOCATABLE :: XSEU2(:), YSEU2(:), ZSEU2(:)
+      DOUBLE PRECISION, ALLOCATABLE :: RP1(:), RP2(:)
       INTEGER, ALLOCATABLE :: PART_P(:,:)
       CHARACTER(LEN=11) :: EXTENS
       EXTERNAL EXTENS
+      CHARACTER(LEN=10) FMT1
 
 !     READING THE WEIRS INFORMATIONS
       CALL GET_FREE_ID(NSEU)
       OPEN(NSEU,FILE=TRIM(NAMESEU),FORM='FORMATTED',STATUS='OLD')
+!     first read to count the total number of elements
+      NBSEU = 0
       READ(NSEU,*,END=304,ERR=305)
-      READ(NSEU,*,END=304,ERR=305) NBSEU, OPSEU
+      READ(NSEU,*,END=304,ERR=305) N, K, RELAX
+      DO I=1, N
+        READ(NSEU,*,END=304,ERR=305)
+        READ(NSEU,*,END=304,ERR=305) K
+        NBSEU = NBSEU + K
+        DO J=1, K+3
+          READ(NSEU,*,END=304,ERR=305)
+        ENDDO
+      ENDDO
+      REWIND(NSEU)
+!     ALLOCATION
       ALLOCATE (XSEU1(NBSEU), STAT=IERR)
       CALL CHECK_ALLOCATE(IERR, 'XSEU1')
       XSEU1(:) = 0
@@ -78,19 +96,53 @@
       ALLOCATE (ZSEU2(NBSEU), STAT=IERR)
       CALL CHECK_ALLOCATE(IERR, 'ZSEU2')
       ZSEU2(:) = 0
+      ALLOCATE (RP1(NBSEU), STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR, 'RP1')
+      RP1(:) = 0.D0
+      ALLOCATE (RP2(NBSEU), STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR, 'RP2')
+      RP2(:) = 0.D0
+      ALLOCATE (IP1(NBSEU), STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR, 'IP1')
+      IP1(:) = 0
+      ALLOCATE (IP2(NBSEU), STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR, 'IP2')
+      IP2(:) = 0
+      ALLOCATE (DEBSEU(NBSEU), STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR, 'DEBSEU')
+      DEBSEU(:) = 0
+      ALLOCATE (FINSEU(NBSEU), STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR, 'FINSEU')
+      FINSEU(:) = 0
       ALLOCATE (NUM_SEU1(4,NBSEU), STAT=IERR)
       CALL CHECK_ALLOCATE(IERR, 'NUM_SEU1')
       NUM_SEU1(:,:) = 0
       ALLOCATE (NUM_SEU2(4,NBSEU), STAT=IERR)
       CALL CHECK_ALLOCATE(IERR, 'NUM_SEU2')
       NUM_SEU2(:,:) = 0
-!
-      DO J=1,NBSEU
-        READ(NSEU,*,END=304,ERR=305) I,
-     &       XSEU1(J), YSEU1(J), ZSEU1(J),
-     &       (NUM_SEU1(K,J), K = 1,4),
-     &       XSEU2(J), YSEU2(J), ZSEU2(J),
-     &       (NUM_SEU2(K,J), K = 1,4)
+!     Full read of the file
+      READ(NSEU,*,END=304,ERR=305)
+      READ(NSEU,*,END=304,ERR=305) N, OPSEU, RELAX
+      J = 0
+      DO M=1, N
+        READ(NSEU,*,END=304,ERR=305)
+        READ(NSEU,*,END=304,ERR=305) JJ
+        READ(NSEU,*,END=304,ERR=305)
+        READ(NSEU,*,END=304,ERR=305)
+        READ(NSEU,*,END=304,ERR=305)
+        DEB = J+1
+        FIN = J+JJ
+        DO L=1, JJ
+          J = J + 1
+          READ(NSEU,*,END=304,ERR=305) I,
+     &         XSEU1(J), YSEU1(J), ZSEU1(J),
+     &         (NUM_SEU1(K,J), K = 1,4),
+     &         XSEU2(J), YSEU2(J), ZSEU2(J),
+     &         (NUM_SEU2(K,J), K = 1,4),
+     &         IP1(J), IP2(J), RP1(J), RP2(J)
+          DEBSEU(J) = DEB
+          FINSEU(J) = FIN
+        END DO
       END DO
       CLOSE(NSEU)
 !
@@ -303,25 +355,38 @@
       END DO
 !
 ! WRITE THE WEIR FILE FOR EACH SUBDOMAIN
+      CALL GET_FREE_ID(NOUT)
       DO N=1,NPARTS
         NAMEOUT=TRIM(NAMESEU)//EXTENS(NPARTS-1,N-1)
         WRITE(LU,*) 'WRITING: ', TRIM(NAMEOUT)
         OPEN (NOUT,FILE=TRIM(NAMEOUT),FORM='FORMATTED',STATUS='NEW')
         WRITE(NOUT,*) ' NB DE SINGULARITES OPTION UTAN'
-        WRITE(NOUT,*) SUM(SEU_P(:,N)), OPSEU
+        WRITE(NOUT,*) '1  ', OPSEU, RELAX
+        WRITE(NOUT,*) '#Comment line'
+        WRITE(NOUT,*) SUM(SEU_P(:,N))
+        WRITE(NOUT,*) '#Comment line'
+        WRITE(NOUT,*) '#Comment line'
+        WRITE(NOUT,*) '#Comment line'
 ! WRITE THE DESCRIPTION OF ELEMENTS OF WEIRS
         DO J=1,NBSEU
           IF (SEU_P(J,N)>0) THEN
-            WRITE(NOUT,*) J,
+1000        FORMAT(I0,1X,3(F27.15, 1X), 4(I0, 1X),
+     &             3(F27.15, 1X), 4(I0, 1X),
+     &             2(I0, 1X), 2(F27.15, 1X),
+     &             2(I0, 1X) )
+            WRITE(NOUT,1000) J,
      &         XSEU1(J), YSEU1(J), ZSEU1(J),
      &         (NUM_SEU1_P(K,J,N), K = 1,4),
      &         XSEU2(J), YSEU2(J), ZSEU2(J),
-     &         (NUM_SEU2_P(K,J,N), K = 1,4)
+     &         (NUM_SEU2_P(K,J,N), K = 1,4),
+     &         IP1(J), IP2(J), RP1(J), RP2(J),
+     &         DEBSEU(J), FINSEU(J)
           END IF
         END DO
 ! WRITE THE PARALLEL INFORMATION WHICH DESCRIBE WHICH SUBDOMAIN NEED TO COMPUTE EACH ELEMENT
-        WRITE(NOUT,*) ' // : FOR EACH ELEMENT, NUMBER AND LIST OF SD',
-     &                ' WHICH WILL ALSO COMPUTE DISCHARGE ON IT'
+        WRITE(NOUT,'(A)')
+     &    ' /1/ : FOR EACH ELEMENT, NUMBER AND LIST OF SD'//
+     &    ' WHICH WILL ALSO COMPUTE DISCHARGE ON IT'
 !
         ALLOCATE (LIST_TMP(1,NBMAXNSHARE),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR, 'LIST_TMP')
@@ -343,8 +408,9 @@
         END DO
         DEALLOCATE (LIST_TMP)
 !
-        WRITE(NOUT,*) ' // : FOR EACH SD, NUMBER AND LIST OF ELEMENT',
-     &                ' WHICH WILL BE COMPUTED'
+        WRITE(NOUT,'(A)')
+     &    ' /2/ : FOR EACH SD, NUMBER AND LIST OF ELEMENT'//
+     &    ' WHICH WILL BE COMPUTED'
 !       FIRST PASSAGE TO COUNT THE NUMBER OF SD AND WRITE IT IN THE FILE
         PROC = 0
         DO L=1, NPARTS
@@ -373,17 +439,21 @@
               END IF
             END DO
             IF (I>0) THEN
-              WRITE(NOUT,*) L-1, I
-              WRITE(NOUT,*) (LIST_TMP(1,K), K=1,I)
+              WRITE(NOUT,'(I0,1X,I0)') L-1, I
+              FMT1 = ' '
+              WRITE(FMT1, '(I0)') I
+              WRITE(NOUT,'('//ADJUSTL(fmt1)//'(I0,1X))')
+     &          (LIST_TMP(1,K), K=1,I)
             END IF
           END IF
         END DO
         DEALLOCATE (LIST_TMP)
 ! WRITE THE PARALLEL INFORMATION ABOUT THE NODES INVOLVED IN WEIR DESCRIPTION
 ! THE VALUES OF THESE NODES SHOULD BE RECEIVE FROM OTHER SD
-        WRITE(NOUT,*) ' // : FOR EACH NODE REQUIRED BY THE SD TO',
-     &                ' COMPUTE THE DISCHARGE, NUMBER, LIST AND LOCAL',
-     &                ' NUMBERING OF NODES FROM ALL INVOLVED SD'
+        WRITE(NOUT,'(A)')
+     &    ' /3/ : FOR EACH NODE REQUIRED BY THE SD TO'//
+     &    ' COMPUTE THE DISCHARGE, NUMBER, LIST AND LOCAL'//
+     &    ' NUMBERING OF NODES FROM ALL INVOLVED SD'
         ALLOCATE (LIST_TMP(2,NBMAXNSHARE),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR, 'LIST_TMP')
         WRITE(NOUT,*) NRECV_P(N)
@@ -397,22 +467,23 @@
               LIST_TMP(2,K) = HASH_TABLE_GET(KNOGL,
      &          LRECV_P(I,N),PART_P(LRECV_P(I,N),K))
             END DO
-            WRITE(NOUT,*) LRECV_P(I,N), J
-            WRITE(NOUT,*) (LIST_TMP(1,K)-1,LIST_TMP(2,K),
-     &                    K=1,J)
+            WRITE(NOUT,'(I0,1X,I0)') LRECV_P(I,N), J
+            FMT1 = ' '
+            WRITE(FMT1, '(I0)') J
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X,I0,1X))')
+     &        (LIST_TMP(1,K)-1,LIST_TMP(2,K), K=1,J)
           END DO
         END IF
         DEALLOCATE (LIST_TMP)
 !
-        WRITE(NOUT,*) ' // : FOR EACH OTHER SD WHICH SEND VALUES,',
-     &                ' NUMBER AND LIST OF NODE (WITH LOCAL NUMBER)'
+        WRITE(NOUT,'(A)')
+     &    ' /4/ : FOR EACH OTHER SD WHICH SEND VALUES,'//
+     &    ' NUMBER AND LIST OF NODE (WITH LOCAL NUMBER)'
+        PROC = 0
         IF (NRECV_P(N)>0) THEN
           ALLOCATE (LIST_TMP(NPARTS,3*NRECV_P(N)),STAT=IERR)
           CALL CHECK_ALLOCATE(IERR, 'LIST_TMP')
           LIST_TMP(:,:)=0
-        END IF
-        PROC = 0
-        IF (NRECV_P(N)>0) THEN
           DO I=1, NRECV_P(N)
             DO K=1, PART_P(LRECV_P(I,N),0)
               DO J=1, PROC
@@ -429,7 +500,7 @@
             END DO
           END DO
         END IF
-        WRITE(NOUT,*) PROC
+        WRITE(NOUT,'(I0)') PROC
 !
         DO M=1, PROC
           POSI = 2
@@ -445,22 +516,28 @@
               END IF
             END DO
           END DO
-          WRITE(NOUT,*) LIST_TMP(M,1)-1, (POSI-1)/3
+          WRITE(NOUT,'(I0,1X,I0)') LIST_TMP(M,1)-1, (POSI-1)/3
+          FMT1 = ' '
+          WRITE(FMT1, '(I0)') (POSI-1)/3
           IF (POSI > 2) THEN
-            WRITE(NOUT,*) (LIST_TMP(M,3*K-1), K=1,(POSI-1)/3)
-            WRITE(NOUT,*) (LIST_TMP(M,3*K  ), K=1,(POSI-1)/3)
-            WRITE(NOUT,*) (LIST_TMP(M,3*K+1), K=1,(POSI-1)/3)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K-1), K=1,(POSI-1)/3)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K  ), K=1,(POSI-1)/3)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K+1), K=1,(POSI-1)/3)
           END IF
         END DO
         IF (ALLOCATED(LIST_TMP)) DEALLOCATE(LIST_TMP)
 !
 ! WRITE THE PARALLEL INFORMATION ABOUT THE NODES INVOLVED IN WEIR DESCRIPTION OF OTHER SD
 ! THE VALUES OF THESE NODES SHOULD BE SEND TO OTHER SD
-        WRITE(NOUT,*) ' // : FOR EACH NODE INSIDE THE SD, NUMBER AND',
-     &                ' LIST OF OTHERS SD WHICH ALSO NEED THE VALUE'
+        WRITE(NOUT,'(A)')
+     &    ' /5/ : FOR EACH NODE INSIDE THE SD, NUMBER AND'//
+     &    ' LIST OF OTHERS SD WHICH ALSO NEED THE VALUE'
         ALLOCATE (LIST_TMP(2,NBMAXNSHARE),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR, 'LIST_TMP')
-        WRITE(NOUT,*) NSEND_P(N)
+        WRITE(NOUT,'(I0)') NSEND_P(N)
         IF (NSEND_P(N)>0) THEN
           DO I=1, NSEND_P(N)
             LIST_TMP(:,:)=0
@@ -471,21 +548,23 @@
                 LIST_TMP(1,J) = LSEND_PP(K,I,N)
               END IF
             END DO
-            WRITE(NOUT,*) LSEND_P(I,N), J
-            WRITE(NOUT,*) (LIST_TMP(1,K)-1, K=1,J)
+            WRITE(NOUT,'(I0,1X,I0)') LSEND_P(I,N), J
+            FMT1 = ' '
+            WRITE(FMT1, '(I0)') J
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(1,K)-1, K=1,J)
           END DO
         END IF
         DEALLOCATE (LIST_TMP)
 !
-        WRITE(NOUT,*) ' // : FOR EACH OTHER SD WHICH NEEDS NODE ',
-     &                'VALUES, NUMBER AND LIST OF NODES'
-        IF (NSEND_P(N)>0) THEN
-          ALLOCATE (LIST_TMP(NPARTS,3*NSEND_P(N)),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR, 'LIST_TMP')
-          LIST_TMP(:,:)=0
-        END IF
+        WRITE(NOUT,'(A)')
+     &    ' /6/ : FOR EACH OTHER SD WHICH NEEDS NODE '//
+     &    'VALUES, NUMBER AND LIST OF NODES'
         PROC = 0
         IF (NSEND_P(N)>0) THEN
+          ALLOCATE (LIST_TMP(NPARTS,3*NSEND_P(N)+1),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR, 'LIST_TMP')
+          LIST_TMP(:,:)=0
           DO I=1, NSEND_P(N)
             DO K=1, NBMAXNSHARE
               IF (LSEND_PP(K,I,N)>0) THEN
@@ -529,13 +608,19 @@
                 END IF
               END DO
             END DO
-            WRITE(NOUT,*) LIST_TMP(M,1)-1, (POSI-1)/3
-            WRITE(NOUT,*) (LIST_TMP(M,3*K-1), K=1,(POSI-1)/3)
-            WRITE(NOUT,*) (LIST_TMP(M,3*K  ), K=1,(POSI-1)/3)
-            WRITE(NOUT,*) (LIST_TMP(M,3*K+1), K=1,(POSI-1)/3)
+            J = (POSI-1)/3
+            FMT1 = ' '
+            WRITE(FMT1, '(I0)') J
+            WRITE(NOUT,'(I0,1X,I0)') LIST_TMP(M,1)-1, J
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K-1), K=1,J)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K  ), K=1,J)
+            WRITE(NOUT,'('//ADJUSTL(FMT1)//'(I0,1X))')
+     &        (LIST_TMP(M,3*K+1), K=1,J)
           END DO
+          IF (ALLOCATED(LIST_TMP)) DEALLOCATE (LIST_TMP)
         END IF
-        IF (ALLOCATED(LIST_TMP)) DEALLOCATE (LIST_TMP)
 !
         CLOSE(NOUT)
       END DO
@@ -546,6 +631,12 @@
       DEALLOCATE(XSEU2)
       DEALLOCATE(YSEU2)
       DEALLOCATE(ZSEU2)
+      DEALLOCATE(RP1)
+      DEALLOCATE(RP2)
+      DEALLOCATE(IP1)
+      DEALLOCATE(IP2)
+      DEALLOCATE(DEBSEU)
+      DEALLOCATE(FINSEU)
       DEALLOCATE(NUM_SEU1)
       DEALLOCATE(NUM_SEU2)
       DEALLOCATE(NUM_SEU1_P)

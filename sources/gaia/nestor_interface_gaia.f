@@ -22,18 +22,22 @@
       USE DECLARATIONS_GAIA, ONLY: NESTOR,NPOIN,IELMH_GAI
      &                            ,GAI_FILES,SINACT,SINPOL
      &                            ,SINREF,SINRST
-     &                            ,ZF, HN, T13, T14
-     &                            ,MESH, MSK, MASKEL
+     &                            ,ZF, HN
+     &                            ,MESH
      &                            ,LT, DT, AT0
      &                            ,MARDAT, MARTIM
      &                            ,ZFCL_C, AVAIL
      &                            ,ZRL
-     &                            ,ZR, NSICLA
+     &                            ,ZR, NSICLA, NOMBLAY
      &                            ,MOFAC, ES
      &                            ,EVCL_MB      !     evolution of mass of each sand class for laver-1 [ kg/m**2 ]
      &                            ,MASS_SAND    !     mass of each sand class for each laver           [ kg/m**2 ]
      &                            ,NSAND        !     number of sand classes
+     &                            ,M2T          !     conversion factor Mass to Thickness
+     &                            ,MPA2T        !     conversion factor MassPerArea to Thickness
 !
+      USE M_INTERFACES_NESTOR, ONLY: INTERFACEINITNESTOR,
+     &                               INTERFACERUNNESTOR
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -46,12 +50,7 @@
 !
 !--------------------- local variables ---------------
       LOGICAL             :: CALLEDBY_T2D
-      DOUBLE PRECISION, ALLOCATABLE :: TMP_AVAIL(:,:,:)
       INTEGER             :: I, ICLA
-!
-      DOUBLE PRECISION,ALLOCATABLE,SAVE,DIMENSION(:,:) ::   M2T  ! conversion faktor Mass to Thickness
-      DOUBLE PRECISION,ALLOCATABLE,SAVE,DIMENSION(:,:) :: MPA2T  ! conversion faktor MassPerArea to Thickness
-!
 !
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -65,29 +64,7 @@
 !
       CALLEDBY_T2D = .FALSE.
 
-      ALLOCATE(  M2T(NSICLA,NPOIN))
-      ALLOCATE(MPA2T(NSICLA,NPOIN))
 !
-!     +----  conversion faktor Mass to Thickness  ---------------------+
-!     |   faktor = 1 / (  density * area * ( 1 - porosity )  )         |
-!     |   =>  mass * faktor = thickness                                |
-!     | but VARIOUS MASSES ARE STILL IN [kg/m**2]  ==>
-!
-      DO ICLA = 1,NSICLA  ! calc. conversion factor "MassPerArea" to Thickness
-        DO I = 1,NPOIN
-            M2T(ICLA,I) = 1.D0/( XMVS0(ICLA)*VOLU2D%R(I)*(1.D0-XKV01) )
-          MPA2T(ICLA,I) = 1.D0/(  XMVS0(ICLA) * (1.D0-XKV01)  )
-        ENDDO
-      ENDDO
-!
-!
-!       !      _____________________________________________________________________
-!       !     /________ calculation of Node-areas for all nodes of grid ___________/
-!             ! calculation of Node-areas in T13      !  for parallel: here the interface-nodes
-!             !                                          node-area is allready reduced
-!             CALL VECTOR(T13,'=','MASBAS          '
-!            &      ,IELMH_GAI,1.D0,T14,T14,T14,T14,T14,T14,MESH,MSK,MASKEL)
-
 !
 !
       CALL INTERFACEINITNESTOR(  NCSIZE, IPID              ! Number of parallel threads, ID of thread
@@ -147,30 +124,33 @@
         DO ICLA = 1,NSICLA  ! convert for layer-1 for each sand class,
           DO I = 1,NPOIN
             ZFCL_C%ADR(ICLA)%P%R(I)                              !>  mass evolution to thickness evolution
-     &         = EVCL_MB%ADR(ICLA)%P%R(I) * MPA2T(ICLA,I)        !   thickness evolution
+     &         = EVCL_MB%ADR(ICLA)%P%R(I) * MPA2T(ICLA)        !   thickness evolution
 
-            AVAIL(I,1,ICLA)                                      !>  for layer-1
-     &         = MASS_SAND(ICLA,1,I) * MPA2T(ICLA,I) / ES(I,1)   !   mass to fraction
+            IF(ES(I,1).GT.0.D0) THEN
+               AVAIL(I,1,ICLA)                                      !>  for layer-1
+     &         = MASS_SAND(ICLA,1,I) * MPA2T(ICLA) / ES(I,1)   !   mass to fraction
+            ELSE
+               AVAIL(I,1,ICLA) = 0.D0
+            ENDIF
           ENDDO
         ENDDO
 !
 !        DO ICLA = 1,NSICLA                                                  !debug
-!          DO I = 1,NPOIN                                                    !debug
-!            IF( (I.GE.1    .AND. I.LE.5)  .OR.                              !debug
-!     &         (I.GE.3001 .AND. I.LE.3005)    ) THEN                        !debug
-!              WRITE(*,*)'AVAIL I=',I,'1  icla=', ICLA                       !debug
-!     &                                         ,'Z=',AVAIL(I,1,ICLA)        !debug
-!     &                                         ,'F=',M2T(ICLA,I)            !debug
-!     &                                         ,'V=',VOLU2D%R(I)            !debug
-!     &                                         ,'M=',MASS_SAND(ICLA,1,I)    !debug
+!          DO i = 1,NPOIN                                                    !debug
+!            IF( (i.GE.1    .AND. i.LE.5)  .OR.                              !debug
+!     &         (i.GE.3001 .AND. i.LE.3005)    ) THEN                        !debug
+!              WRITE(*,*)'AVAIL i=',i,'1  icla=', ICLA                       !debug
+!     &                                         ,'Z=',AVAIL(i,1,ICLA)        !debug
+!     &                                         ,'F=',M2T(ICLA,i)            !debug
+!     &                                         ,'V=',VOLU2D%R(i)            !debug
+!     &                                         ,'M=',MASS_SAND(ICLA,1,i)    !debug
 !            ENDIF                                                           !debug
 !          ENDDO                                                             !debug
 !        ENDDO                                                               !debug
 !
 !
-          ALLOCATE(TMP_AVAIL(NPOIN,1,NSICLA))
-          TMP_AVAIL = AVAIL(1:NPOIN,1:1,1:NSICLA)
           CALL INTERFACERUNNESTOR(  NPOIN      !  Number of POINts (nodes)
+     &                            , NOMBLAY    !  Number of LAYers
      &                            , NSICLA     !  Number of SIze CLAsses
      &                            , LT         !  Telemac time step
      &                            , DT         !  duration of Sisyphe time step
@@ -178,18 +158,19 @@
      &                            , ES(1:NPOIN,1)   !(non const.) thickness of active laver [m]
      &                            , ZF%R       !  bottom [m+NN]
      &                            , ZFCL_C     !  evolution per class per time step [m]
-     &                            , TMP_AVAIL  !fraction of each class for layer 1
+     &                            , AVAIL      !  grain composition (part of grainClass per node per layer)
      &                            , MESH%KNOLG%I    ! index list: Local to Global node index
-     &                            , HN%R       !  water depth [m]                               ! Itera
+     &                            , HN%R       !  water depth [m]
+     &                            , ZR%R       !  ridged bed  [m+NN]
+     &                            , ZRL%R      ! reference level [m+NN]
      &                           )
-          DEALLOCATE(TMP_AVAIL)
         ENDIF
 !
 !       !==== conversion of thickness to mass  ========================!
         DO ICLA = 1,NSICLA  ! convert for each class thickness evolution to mass evolution
           DO I = 1,NPOIN
             EVCL_MB%ADR(ICLA)%P%R(I)
-     &         =  ZFCL_C%ADR(ICLA)%P%R(I) / MPA2T(ICLA,I)
+     &         =  ZFCL_C%ADR(ICLA)%P%R(I) / MPA2T(ICLA)
           ENDDO
         ENDDO
 !

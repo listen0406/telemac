@@ -1,6 +1,6 @@
-!                    **********************************
-                     SUBROUTINE METEO_FROM_BINARY_FILE
-!                    **********************************
+!                   **********************************
+                    SUBROUTINE METEO_FROM_BINARY_FILE
+!                   **********************************
      &(PATMOS,WINDX,WINDY,AT,NPOIN,ATMOS,
      & ATMFILE,FILES,LISTIN,OPTWIND,WIND_SPD)
 !
@@ -35,7 +35,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_WAQTEL,ONLY: TAIR, ATMOSEXCH
+      USE DECLARATIONS_WAQTEL,ONLY: ATMOSEXCH
+      USE METEO_TELEMAC, ONLY: TAIR
+      USE DECLARATIONS_KHIONE, ONLY: ATMOEXCH
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -86,10 +88,10 @@
 !       SET THE WIND VELOCITY FROM THE ATMOSPHERIC BINARY FILE
         CALL READ_BIN_2D
      &     (WINDX,U_NAME,AT,FILES(ATMFILE)%LU,
-     &      FILES(ATMFILE)%FMT,NPOIN,READ_BIN_WU)
+     &      FILES(ATMFILE)%FMT,NPOIN,READ_BIN_WU,TEL_OFFSET)
         CALL READ_BIN_2D
      &     (WINDY,V_NAME,AT,FILES(ATMFILE)%LU,
-     &      FILES(ATMFILE)%FMT,NPOIN,READ_BIN_WV)
+     &      FILES(ATMFILE)%FMT,NPOIN,READ_BIN_WV,TEL_OFFSET)
         IF(.NOT.READ_BIN_WU.OR..NOT.READ_BIN_WV) THEN
           IF(LISTIN) THEN
             WRITE(LU,*) "METEO: OPTION 3 FOR THE WIND,"
@@ -101,12 +103,12 @@
           ENDIF
         ENDIF
       ENDIF
-      IF(ATMOS.OR.ATMOSEXCH.GT.0) THEN
+      IF(ATMOS.OR.ATMOSEXCH.GT.0.OR.ATMOEXCH.GT.0) THEN
         ! GET THE ATMOSPHERIC PRESSURE FROM THE
         ! BINARY ATMOSPHERIC FILE
         CALL READ_BIN_2D
      &  (PATMOS,P_NAME,AT,FILES(ATMFILE)%LU,
-     &   FILES(ATMFILE)%FMT,NPOIN,READ_BIN_AIRP)
+     &   FILES(ATMFILE)%FMT,NPOIN,READ_BIN_AIRP,TEL_OFFSET)
         IF(.NOT.READ_BIN_AIRP) THEN
           IF(LISTIN) THEN
             WRITE(LU,*) "METEO: "
@@ -118,12 +120,12 @@
           ENDIF
         ENDIF
       ENDIF
-      IF(ATMOSEXCH.GT.0) THEN
+      IF(ATMOSEXCH.GT.0.OR.ATMOEXCH.GT.0) THEN
         ! GET THE AIR TEMPERATURE FROM THE
         ! BINARY ATMOSPHERIC FILE
         CALL READ_BIN_2D
      &  (TAIR%R,T_NAME,AT,FILES(ATMFILE)%LU,
-     &   FILES(ATMFILE)%FMT,NPOIN,READ_BIN_AIRT)
+     &   FILES(ATMFILE)%FMT,NPOIN,READ_BIN_AIRT,TEL_OFFSET)
         IF(.NOT.READ_BIN_AIRT) THEN
           IF(LISTIN) THEN
             WRITE(LU,*) "METEO: "
