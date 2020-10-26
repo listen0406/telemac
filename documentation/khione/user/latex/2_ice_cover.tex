@@ -52,7 +52,7 @@
 \section{Ice cover impact on the hydrodynamics}
 %===============================================================================
 
-A friction term of the ice on the flow can be activated with the keyword \telkey{ICE COVER IMPACT ON HYDRODYNAMIC} = YES (default = NO). 
+A friction term of the ice on the flow can be activated with the keyword \telkey{ICE COVER IMPACT ON HYDRODYNAMIC} = YES (default = NO).
 
 The friction coefficient $n$ can be set with the keyword \telkey{FRICTION COEFFICIENT} (default = 0.04) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
 
@@ -85,11 +85,11 @@ with $t$ the ice cover thickness (m), $t_c$ the critical ice thickness (m) which
 % The conventional hydrodynamic equations for free surface flow have been extended to include
 % the surface ice effects (\cite{shen2000sph}).
 % The continuity equation for the total water discharge can be written as:
-% 
+%
 % \begin{equation} \label{eq:continuity}
 % \dfrac{\delta \eta}{\delta t} + \dfrac{\delta q_{tx}}{\delta x} + \dfrac{\delta q_{ty}}{\delta y} = \dfrac{\delta}{\delta t} (C_a t'_i)
 % \end{equation}
-% 
+%
 % in which,
 % \begin{itemize}
 %     \item $q_{tx}=q_{lx}+q_{ux}$ and $q_{ty}=q_{ly}+q_{uy}$ are the components of total unit width water discharge;
@@ -101,66 +101,66 @@ with $t$ the ice cover thickness (m), $t_c$ the critical ice thickness (m) which
 %     \item $C_a$ is the surface ice concentration; and
 %     \item $u_i$ and $v_i$ are the ice velocity components.
 % \end{itemize}
-% 
+%
 % The momentum equations are written as:
-% 
+%
 % \begin{equation} \label{eq:shallowater}
 % \begin{aligned}
 % \dfrac{\delta q_{tx}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q^2_{tx}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sx}-\tau_{bx}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xx}}{\delta x}+\dfrac{\delta T_{yx}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta x}  \\
 % \dfrac{\delta q_{ty}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q^2_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sy}-\tau_{by}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xy}}{\delta x}+\dfrac{\delta T_{yy}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta y}
 % \end{aligned}
 % \end{equation}
-% 
+%
 % in which,
 % \begin{itemize}
 %     \item one can generalise $T_{xy}=\varepsilon_{xy}(~ \delta q_{tx}/\delta y + \delta q_{ty}/\delta x ~)$ and $\varepsilon_{xy}$ are the eddy viscosity coefficients;
 %     \item $\tau_s$ and $\tau_{b}$ are the shear stresses at the ice-water interface and the bed respectively; and
 %     \item $H_t$ is the water depth underneath an equivalent ice-water interface computed from $H_t/H'=(q_t/q_l)^{3/5}$, with $H'$ the water depth beneath the ice layer.
 % \end{itemize}
-% 
+%
 % The seepage flow is estimated by
-% 
+%
 % \begin{equation} \label{eq:qs}
 % q_s = \lambda_s \dfrac{H_s}{(1-C_d)}S^{1/2}
 % \end{equation}
-% 
+%
 % in which,
 % \begin{itemize}
 %     \item $H_s$ is the water depth in the ice layer, $=(\eta-\eta')(1-C_a)$; and
 %     \item $\lambda_s$ is a seepage coefficient ranging between 1.0 and 2.5~[m/s], and averaging around 1.6~[m/s] (\cite{beltaos1993numerical}, \cite{beltaos1999flow})
 % \end{itemize}
-% 
+%
 % The shear stress components at the bed can be expressed as:
-% 
+%
 % \begin{equation} \label{eq:shear_bed}
 % \begin{aligned}
 % \tau_bx &= C_f \rho \dfrac{q_x\sqrt{(q^2_x+q^2_y)}}{H'^2}  \\
 % \tau_by &= C_f \rho \dfrac{q_y\sqrt{(q^2_x+q^2_y)}}{H'^2}
 % \end{aligned}
 % \end{equation}
-% 
+%
 % in which,
 % \begin{itemize}
 %     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
 %     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
 % \end{itemize}
-% 
+%
 % The shear stress components at the interface between the ice cover an the water can be expressed as:
-% 
+%
 % \begin{equation} \label{eq:shear_ice}
 % \begin{aligned}
 % \tau_x &= \rho c_{iw}   \\
 % \tau_y &= \rho c_{iw}
 % \end{aligned}
 % \end{equation}
-% 
+%
 % in which,
 % \begin{itemize}
 %     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
 %     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
 % \end{itemize}
-% 
-% 
+%
+%
 % ~\newline
 %===============================================================================
 \section{Border ice formation}
@@ -175,15 +175,17 @@ subjected to a mechanical condition where the adherence of the surface ice floes
 ~\newline
 \subsection{Static border ice}
 
+This process can be activated with the keyword \telkey{BORDER ICE COVER} = YES (default = NO).
+
 Ice cover usually first appears as static border ice along banks. Static border ice growth is computed by proximity to border edges of the finite element mesh (either mesh boundaries or by accumulation of border ice where border ice has formed already).\newline
 
 If the thermal and mechanical conditions for static border ice growth are met on a node adjacent to the border ice boundary, ice growth will proceed from the boundary toward that node. The growth continues from node to node until the conditions exceed the thresholds for static border ice growth.\newline
 
 \cite{matousek1984types} proposed the following thresholds for static border ice formation:
 \begin{enumerate}
-	\item The water surface temperature, $T_{ws}$ , is less than a critical value, $T_{cr}$ , for static border ice formation. The critical temperature is $-1.1^{\circ}$C based on data from River Ohre;
-	\item The buoyant velocity of frazil, $v_b$ , is greater than the vertical turbulence velocity, $v'_z$ ; and
-	\item The local depth-averaged velocity, $|\bar{V}|$, is less than the critical velocity for static border ice formation, $V_{cr}$ .
+  \item the water surface temperature, $T_{ws}$ ($^{\circ}$C), is less than a critical value, $T_{cr}$ ($^{\circ}$C), for static border ice formation. The critical temperature is $-1.1^{\circ}$C by default based on data from River Ohre but can be modified through the keyword \telkey{CRITICAL WATER TEMPERATURE FOR STATIC BORDER ICE};
+  \item the buoyant velocity of frazil, $v_b$ (m/s), is greater than the vertical turbulence velocity, $v'_z$ (m/s);
+  \item the local depth-averaged velocity, $u$ (m/s), is less than the critical velocity for static border ice formation, $V_{cr}$ (m/s). $V_{cr}$ can be set with the keyword \telkey{CRITICAL VELOCITY FOR STATIC BORDER ICE} (default = 0.07).
 \end{enumerate}
 
 The first condition is a thermal consideration and the second and third are hydrodynamic consideration. It is noted that the presence of frazil ice is not used as a threshold.\newline
@@ -196,19 +198,20 @@ T_{ws} = T_w - \dfrac{\phi_{wa}}{1130u+bW}
 
 in which,
 \begin{itemize}
-    \item $T_w$ is the depth-averaged water temperature $(^{\circ}C)$;
-    \item $\phi_{wa}$ is the rate of net heat loss from the water to the atmosphere $(W/m^{2})$;
-    \item $u$ is the local depth-averaged flow velocity $(m/s)$;
-    \item $W$ is the wind velocity $(m/s)$; and
+    \item $T_w$ is the depth-averaged water temperature ($^{\circ}$C);
+    \item $\phi_{wa}$ is the rate of net heat loss from the water to the atmosphere (W/m$^{2}$) calculated in \eqref{eq:phi};
+    \item $W$ is the wind velocity (m/s); and
     \item $b$ is the wind coefficient related to channel surface width $B$ in the wind direction:
 \end{itemize}
 \begin{equation} \label{eq:wind_util_coeff}
-\begin{aligned}
-b &= \quad 15.0\quad & if \quad B \leq 15.0m \\
-b &= -0.9+5.87 \ln B & if \quad B > 15.0m
-\end{aligned}
+  \left\{
+  \begin{aligned}
+  b &= \quad B\quad & if \quad b \leq B \\
+  b &= -0.9+5.87 \ln B & if \quad b > B
+  \end{aligned}
+\right.
 \end{equation}
-The value of $b$ is to be calibrated and provided as an input by users.\newline
+The value of $B$ (m) is given with the keyword \telkey{CHANNEL WIDTH FOR THE COMPUTATION OF SURFACE TEMPERATURE} (default = 15).\newline
 
 The buoyancy velocity of the frazil particles was given by \cite{matousek1984types}:
 
@@ -219,14 +222,14 @@ v_b = -0.025 T_{ws} + 0.005
 The expression for the vertical turbulence velocity, including the effect of wind-generated turbulence was developed by \cite{lal1989mathematical}:
 
 \begin{equation} \label{eq:vert_turb_vel}
-v'_z = \Bigg[ \bigg( C_T^{0.5} g^{0.5} \frac{un_b}{R^\frac{1}{6}} \bigg) ^{3}+C_{w^*} \bigg(  C_D\frac{\rho_a}{\rho} \bigg) ^\frac{3}{2}W^3 \Bigg]^{^1/_3}
+v'_z = \Bigg[ \bigg( C_T^{0.5} g^{0.5} \frac{un_b}{h^\frac{1}{6}} \bigg) ^{3}+C_{w^*} \bigg(  C_D\frac{\rho_a}{\rho} \bigg) ^\frac{3}{2}W^3 \Bigg]^{^1/_3}
 \end{equation}
 
 in which,
 \begin{itemize}
-    \item $C_T$ is a coefficient which relates bed shear stress to turbulent fluctuation velocity, which was found to lie between 0.2 and 0.3 \cite{rodi1980turbulence};
-    \item $n_b$ is the bed Manning’s coefficient;
-    \item $R$ is the hydraulic radius ($m$);
+    \item $C_T$ is a coefficient which relates bed shear stress to turbulent fluctuation velocity, which was found to lie between 0.2 and 0.3 \cite{rodi1980turbulence} and fixed to 0.25;
+    \item $n_b$ is the bed Manning's coefficient;
+    \item $h$ is the water depth (m);
     \item $C_{w^*}$ is a constant explaining the efficiency of wind energy utilization, which was selected based on experimental observations, assumed to be 1.0; and
     \item $C_D$ is the wind drag coefficient equal to $1.3 \times 10^{-3}$.
 \end{itemize}
@@ -234,9 +237,9 @@ in which,
 \renewcommand{\labelitemi}{\textbullet}
 Based on past ice modelling studies (for instance the freeze up of the upper St. Lawrence River, Canada), the critical water surface temperature and depth-averaged water velocity were calibrated:
 \begin{itemize}
-    \item The critical water surface temperature given by \cite{matousek1984types} $T_{cr} = -1.1^{\circ}C$ was found to work well.
+    \item The critical water surface temperature given by \cite{matousek1984types} $T_{cr} = -1.1$ $^{\circ}$C was found to work well.
     \item \cite{michel1982formation} found that when $V/V_c < 0.167$, static border ice or skim ice will grow. $V_c$ is the maximum depth-averaged velocity for border ice formation, i.e.\ when $V>V_c$ no border ice will grow.\newline
-    Later, \cite{shen1984field} found $V_c$ = 1.2 ft/s. Based on this, the critical velocity for static border ice formation is set by default at $V_{cr} = 0.07m/s$.
+    Later, \cite{shen1984field} found $V_c$ = 1.2 ft/s. Based on this, the critical velocity for static border ice formation is set by default at $V_{cr} = 0.07$ m/s.
 \end{itemize}
 \renewcommand{\labelitemi}{$\triangleright$}
 
