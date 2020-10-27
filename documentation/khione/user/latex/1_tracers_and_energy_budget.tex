@@ -13,6 +13,8 @@ The thermal regime of the surface in contact with the atmosphere (water or ice) 
 
 There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearised formulation, the parameters of which should be calibrated.\newline
 
+This process is activated by default and can be disabled with the keyword \telkey{HEAT BUDGET} = NO.
+
 % The keyword ICE2D THERMALSWITCH determines if this energy budget is applied. The type of the surface heat flux calculation is specified by the keyword WEATHER TYPE determined by one integer.
 % 0: linearized approximations of surface heat flux,
 % 1: linearized approximations of surface heat flux with solar radiation,
@@ -21,21 +23,35 @@ There are two options provided to the user depending on the availability of atmo
 
 \section{Comprehensive thermal budget formulation}
 
-A dominating part of the heat exchanges occurs at the surface in contact with the atmosphere (air-water or air-ice interfaces) and includes short and long wave radiation, evaporation~/ condensation, sensible heat exchange, and precipitation (\cite{ashton1986river}, \cite{paily1974winter}). The total surface heat loss rate, $\phi^*$, may be written as:
+Two models are avaliable for the for the water-atmosphere exchange model. It can be choose with the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MODEL} (default = 0). The choices are:
+
+\begin{lstlisting}[frame=trBL]
+0 : NO MODEL
+1 : LINEARISED FORMULA
+2 : MODEL WITH COMPLETE BALANCE
+\end{lstlisting}
+
+A dominating part of the heat exchanges occurs at the surface in contact with the atmosphere (air-water or air-ice interfaces) and includes short and long wave radiation, evaporation~/ condensation, sensible heat exchange, and precipitation (\cite{ashton1986river}, \cite{paily1974winter}). The total surface heat loss rate, $\phi^*$, is written:
+
+\begin{equation} \label{eq:phi1}
+\phi^* = -\phi_R + \phi_H,
+\end{equation}
+
+for the linearised model, and:
 
 \begin{equation} \label{eq:phi}
-\phi^* = -\phi_R + \phi_B + \phi_E + \phi_H + \phi_P
+\phi^* = -\phi_R + \phi_B + \phi_E + \phi_H + \phi_P,
 \end{equation}
 
 % \eqref{eq:phi}
 
-in which,
+for the model with complete balance, in which,
 \begin{itemize}
 	\item  $\phi^*$ is the total surface heat flux with the air, also noted $\phi^*_{wa}$ between air and water or $\phi^*_{wi}$ between air and ice
 	\item  $\phi_R$ is the net short wave radiation, which is the difference between the incoming solar radiation $\phi_{ri}$ and the solar radiation reflected back to the atmosphere  $\phi_{rr}$
 	\item  $\phi_B$ is the effective back radiation or terrestrial radiation, which is the net balance of the atmospheric long-wave radiation reaching the surface water $\phi_{ba}$, the fraction of the atmospheric radiation reflected back by the surface water $\phi_{br}$, and the long wave radiation emitted by the surface water $\phi_{bs}$;
 	\item  $\phi_E$ is the evaporation heat transfer
-	\item  $\phi_H$ is the conductive or sensible heat transfer; and
+	\item  $\phi_H$ is the conductive or sensible heat transfer;
 	\item  $\phi_P$ is the heat transfer due to precipitation.
 \end{itemize}
 
@@ -47,7 +63,7 @@ in which,
 ~\newline
 \subsection{Solar radiation}
 
-The incoming short wave radiation is a function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$. Under clear skies $\phi_{cl}$ can be computed as follows (cite{iqbal2012introduction}):
+The incoming short wave radiation is a function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$. Under clear skies $\phi_{cl}$ can be computed as follows (\cite{iqbal2012introduction}):
 
 \begin{equation} \label{eq:phiri}
    \begin{aligned}
@@ -57,7 +73,7 @@ The incoming short wave radiation is a function of the radiation under clear ski
 
 in which,
 \begin{itemize}
-   \item $C$ is the cloud cover in tenths, with $C = 0$ for clear skies and $C = 10$ for overcast skies, and
+  \item $C$ is the cloud cover in tenths, with $C = 0$ for clear skies and $C = 10$ for overcast skies, which can be given in the keyword \telkey{CLOUD COVER} if not given in the meteo file, and
 \end{itemize}
 
 \begin{equation} \label{eq:phicl}
@@ -72,9 +88,10 @@ in which,
    \item $m$ is the optical air mass, and
    \item $d_a$ is the day number of the year from 1 to 365
    \item $P_0$ is the pressure at sea level,
-   \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$, and
+   \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$,
+   \item $\omega$ is the hour angle in radians,
    \item $\delta$ is the solar declination, in radians,
-   \item $\psi$ is the latitude in degrees, north positive, south negative,
+   \item $\psi$ is the latitude in degrees given by TELEMAC-2D, north positive, south negative,
 \end{itemize}
 
 \begin{equation} \label{eq:phiso}
@@ -82,15 +99,26 @@ in which,
   \phi_{so} &= \dfrac{12}{\pi}\ I_{so}\ E_0\Big[\ (\omega_1-\omega_2)\sin\delta\cos\psi\ +\ (\sin\omega_1-\sin\omega_2)\cos\delta\cos\psi \Big] \\
   \frac{P_a}{P_0} &= \exp\Big(\ -0.0001184\ z\ \Big) \\
   \delta &= \frac{23.45\pi}{180}\sin\Big[\ \frac{360}{365}(d_a+284)\ \Big] \\
-  E_0 &= 1+0.033\cos\Big(\frac{2\pi d_a}{365}\Big)
+  E_0 &= 1+0.033\cos\Big(\frac{2\pi d_a}{365}\Big)\\
+    \omega &= \frac{(12-h)\pi}{12}\\
+    h &= t - \frac{\eta(L_{SM}-L_{LM})}{15}+E_t\\
+    E_t &= 3.8197(0.000075 + 0.001868 \cos{r} - 0.032077 \sin{r} -0.014615 \cos{2r} - 0.04089 \sin{2r})\\
+    r &= \frac{2\pi(d_a-1)}{365}
   \end{aligned}
 \end{equation}
 
 in which,
 \begin{itemize}
-   \item $\phi_{so}$ is the total extraterrestrial solar radiation per unit area incident on a horizontal surface, in $[J/m^2]$,
-   \item $I_{so}$ is a solar constant, $1,380\ [W/m^2]$ for the winter season,
+   \item $\phi_{so}$ is the total extraterrestrial solar radiation per unit area incident on a horizontal surface, in [J/m$^2$],
+   \item $I_{so}$ is a solar constant, which is by default 380 [W/m$^2$] for the winter season and can be modified with the keyword \telkey{SOLAR CONSTANT},
    \item $E_0$ is the eccentricity correction factor of the earth’s orbit,
+   \item $h$ is the calculated hour,
+   \item $t$ is the current time in hour,
+   \item $\eta$ is the longitudinal orientation, -1 for for west and +1 for east, which should be set with the keyword \telkey{EAST OR WEST LONGITUDE} (default = -1),
+   \item $L_{SM}$ is the global longitude from the standard meridean, set in the keyword \telkey{GLOBAL LONGITUDE, IN DEGREES} (default = 75.43),
+   \item $L_{LM}$ is the longitude in the local meridean, set in the keyword \telkey{LOCAL LONGITUDE, IN  DEGREES} (default = 75.43),
+   \item $E_t$ is the equation of time,
+   \item $r$ is the difference between true and mean solar time.
 \end{itemize}
 
 If the cloud cover data is not available, an estimated value might be used. A part of the solar radiation is reflected back to the atmosphere when reaching water or ice surface.
@@ -121,8 +149,8 @@ Values of A and B can be computed by the following relationships (\cite{brady196
 
 \begin{equation} \label{eq:ab}
    \begin{aligned}
-   A &= 2.20+\frac{C^{0.7}_r}{4.0}-\Big(\ C^{0.7}_r-0.4\ \Big)^2/{0.16} \\
-   B &= -1.02+\frac{C^{0.7}_r}{16.0}+\Big(\ C^{0.7}_r-0.4\ \Big)^2/{0.64}
+     A &= 2.20+\frac{C^{0.7}_r}{4.0}-\frac{(C^{0.7}_r-0.4)^2}{0.16} \\
+     B &= -1.02+\frac{C^{0.7}_r}{16.0}+\frac{(C^{0.7}_r-0.4)^2}{0.64}
    \end{aligned}
 \end{equation}
 
@@ -132,7 +160,9 @@ in which,
 \end{itemize}
 
 %For ice surfaces, the albedo given keyword ALBEDO depends on the ice type.
-\cite{bolsenga1969total}, reported values for various ice conditions on the Great Lakes, North America, as summarized in the table below.
+The ice albedo is directly set by the user with the keyword \telkey{ALBEDO OF ICE} (default = 0.2).\\
+
+\cite{bolsenga1969total} reported values for various ice conditions on the Great Lakes, North America, as summarized in the table below.
 
 \begin{table}[h!]
    \centering
@@ -349,7 +379,7 @@ model is selected otherwise the multi-class is used.
 
 \paragraph{Mono-class model}
 The mono-class model relies on one tracer to model frazil ice volume fraction.
-The radius of frazil ice crystals is assumed to be constant and representative of the whole 
+The radius of frazil ice crystals is assumed to be constant and representative of the whole
 distribution of particles in the suspension. The balance balance equation of frazil ice reads:
 
 \begin{equation}
@@ -365,7 +395,7 @@ in which,
 \end{itemize}
 
 \paragraph{Multi-class model}
-As opposed to the mono-class model, the multi-class model relies on 
+As opposed to the mono-class model, the multi-class model relies on
 a discrete radius distribution to describe suspended frazil ice in which
 a number of $N_c$ classes (tracers) are used to model the suspension.
 The balance equation of the frazil volume fraction for the $k$th class is given by
@@ -391,13 +421,13 @@ The number of particles per unit volume for each class is given by $n_k=C_k/V_k$
 %---------------------------------------------------------------------------
 \subsection{Shape of frazil crystals}
 Frazil crystals are supposed to have the same disk shaped geometry characterized by a radius $r_k$ and a thickness $e_k$, related with a constant ratio $R$ such that $e_k = 2r_k/R$.
-The radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS}. 
-The thickness of each crytal is defined via the ratio $R$ 
+The radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS}.
+The thickness of each crytal is defined via the ratio $R$
 which can be set with the keyword \telkey{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO}.
 
 \begin{WarningBlock}{Note:}
  The number of radius provided must match the number of class selected. For 3 classes, one could set:
- FRAZIL CRYSTALS RADIUS = 1.E-4 ; 2.E-4 ; 3.E-4 
+ FRAZIL CRYSTALS RADIUS = 1.E-4 ; 2.E-4 ; 3.E-4
 \end{WarningBlock}
 
 %---------------------------------------------------------------------------
@@ -429,7 +459,7 @@ Following \cite{shen_JHR_2010} for thermal growth and \cite{holland_JFM_2005} fo
 S_{GM}^{k}=\frac{V_{k}}{\Delta V_{k-1}}\left [ (1-H)M_{k}+HG_{k-1} \right ]-\frac{V_{k}}{\Delta V_{k}}\left [ (1-H)M_{k+1}+HG_{k} \right ],
 \label{eq:model:sgm:source}
 \end{equation}
-with 
+with
 \begin{itemize}
 	\item $H=He(T_{f}-T)$, where $He$ is the Heaviside function,
     \item $V_{k}$ the volume of ice crystals,
@@ -447,12 +477,12 @@ disk which leads to:
 \begin{equation}
 M_{k}=\frac{K_{w}Nu_{k}}{L_{i}\rho_{i}}(T_{f}-T)\frac{2}{r_{k}}\left(\frac{1}{r_{k}}+\frac{1}{e_{k}}\right)C_{k},
 \label{eq:model:sgm:source_melting}
-\end{equation} 
+\end{equation}
 where
 \begin{itemize}
 	\item $\rho_{i}=916.8$ kg.m$^{-3}$ is the ice density,
 	\item $L_{i}=3.35 \times 10^5$ J.kg$^{-1}$ the latent heat of ice fusion.
-    \item For the first and last classes, the boundary conditions $V_{0}=V_{N_c+1}=G_{0}=G_{N_c}=M_{N_c+1}=0$ 
+    \item For the first and last classes, the boundary conditions $V_{0}=V_{N_c+1}=G_{0}=G_{N_c}=M_{N_c+1}=0$
 are used \cite{holland_JFM_2005}.
 \end{itemize}
 
@@ -463,7 +493,7 @@ S_{GM} = (1-H)M_{1} + HG_{1}.
 \end{equation}
 
 \paragraph{Nusslet number}
-The Nusselt number $Nu_k$ model can be chosen via the Keyword \telkey{MODEL FOR THE NUSSELT NUMBER}. 
+The Nusselt number $Nu_k$ model can be chosen via the Keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
 The available models are:
 \begin{lstlisting}[frame=trBL]
 1 : WADIA (1974) AND BATCHELOR (1980)
@@ -472,37 +502,37 @@ The available models are:
 
 When \telkey{MODEL FOR THE NUSSELT NUMBER=1}
 the Nusselt number $Nu_k$ is defined with the parametrization initially proposed in \cite{Batchelor_1980} and
-\cite{wadia_1974} and summerized in \cite{daly_1984} and \cite{holland_2006}. 
+\cite{wadia_1974} and summerized in \cite{daly_1984} and \cite{holland_2006}.
 Let us define the Kolmogorov length scale
 noted $\eta$ and defined by:
 \begin{equation}
 \eta = \left( \dfrac{\nu^3}{\epsilon} \right)^{1/4},
 \label{eq:model:sgm:turbulent_dissipation_rate}
 \end{equation}
-where 
+where
 \begin{itemize}
 	\item $\epsilon$ is the turbulent kinetic energy dissipation rate
 	\item $\nu$ the molecular viscosity of the fluid.
 \end{itemize}
-For small particles, heat transfer is governed by diffusion and convection, and the Nusselt number can therefore 
+For small particles, heat transfer is governed by diffusion and convection, and the Nusselt number can therefore
 be written as in Equation \ref{eq:model:sgm:nu1}.
 \begin{equation}
 Nu_{k} =
 \left\lbrace
 	\begin{matrix}
 	& 1 + 0.17 m_k^{*} P_{r}^{1/2} \quad if \quad m_k^{*} \leq P_{r}^{-1/2} \\
-	& 1 + 0.55 {m_k^{*}}^{2/3} P_{r}^{1/3} \quad if \quad P_{r}^{-1/2}<m_k^{*} \leq 10. \\ 
+	& 1 + 0.55 {m_k^{*}}^{2/3} P_{r}^{1/3} \quad if \quad P_{r}^{-1/2}<m_k^{*} \leq 10. \\
 \end{matrix}
 \right.
 \label{eq:model:sgm:nu1}
 \end{equation}
 For larger particles ($m_k^{*}>1$), heat transfer is governed by turbulent mixing of the boundary layer around the crystal and the Nusselt number is defined by
 \begin{equation}
-Nu_{k} = 
+Nu_{k} =
 \left\lbrace
 	\begin{matrix}
 	& 1.1 + 0.77 \alpha_{T}^{0.035} {m_k^{*}}^{2/3} P_{r}^{1/3}\quad if \quad \alpha _{T}m_k^{*^{4/3}} \leq 1000 \\
-	& 1.1 + 0.77 \alpha_{T}^{0.25} m_k^{*} P_{r}^{1/3} \quad if \quad \alpha _{T}m_k^{*^{4/3}} > 1000, \\ 
+	& 1.1 + 0.77 \alpha_{T}^{0.25} m_k^{*} P_{r}^{1/3} \quad if \quad \alpha _{T}m_k^{*^{4/3}} > 1000, \\
 \end{matrix}
 \right.
 \label{eq:model:sgm:nu2}
@@ -522,17 +552,17 @@ in which
 \end{figure}
 
 \begin{WarningBlock}{Note:}
-    When using \telkey{MODEL FOR THE NUSSELT NUMBER=1}, turbulent parameters need to be estimated using 
+    When using \telkey{MODEL FOR THE NUSSELT NUMBER=1}, turbulent parameters need to be estimated using
     \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=1 or 2}. See section \ref{turbulence} for additional details.
 \end{WarningBlock}
 
-When \telkey{MODEL FOR THE NUSSELT NUMBER=2}, the nusselt number is set to a constant value for each class which can be adjusted 
+When \telkey{MODEL FOR THE NUSSELT NUMBER=2}, the nusselt number is set to a constant value for each class which can be adjusted
 with the keyword \telkey{NUSSELT NUMBER} (set to $1$ by default).
 
 %TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO
 %\begin{lstlisting}[frame=trBL]
 %1 : MEYER-PETER and MUELLER
-%2 : EINSTEIN-BROWN 
+%2 : EINSTEIN-BROWN
 %\end{lstlisting}
 %\begin{WarningBlock}{Note:}
 %    blabla
@@ -544,11 +574,11 @@ with the keyword \telkey{NUSSELT NUMBER} (set to $1$ by default).
 
 When frazil crystals collide, new nuclei are detached
 which increases the volume fraction of the smallest particles.
-This is known as the secondary nucleation process. 
+This is known as the secondary nucleation process.
 Secondary nucleation can be modelled using an approximation of the
-collision frequency between particles \cite{Omstedt_1994}. 
+collision frequency between particles \cite{Omstedt_1994}.
 A particle with a velocity $w^r_k$ relative to the fluid sweeps a volume $\delta V = w^r_k \pi r_k^2 \delta t$
-during $\delta t$. 
+during $\delta t$.
 The collision frequency can be estimated as $f^k_{coll} \sim \widetilde{n} \delta V n_k / \delta t$,
 in which $\widetilde{n}$ is an estimation of the average number of particles per unit volume, defined in Equation \eqref{eq:model:ssn:average_number_of_particle}
 and $n_k$ the number of particles of class $k$ per unit volume.
@@ -556,8 +586,8 @@ and $n_k$ the number of particles of class $k$ per unit volume.
 \widetilde{n}=\max \left( \sum_{j=1}^{N_c} n_j, n_{max}\right).
 \label{eq:model:ssn:average_number_of_particle}
 \end{equation}
-$n_{max}$ is a parameter used to limit collisions impact which 
-can be tuned using the \telkey{SECONDARY NUCLEATION NMAX PARAMETER}. 
+$n_{max}$ is a parameter used to limit collisions impact which
+can be tuned using the \telkey{SECONDARY NUCLEATION NMAX PARAMETER}.
 %A value of $n_{max}=10^3$ is suggested in \cite{Omstedt_1994}.
 The relative velocity is estimated from the rising and turbulent velocities such that
 \begin{equation}
@@ -579,7 +609,7 @@ S_{SN}^{k}=
 \label{eq:model:ssn:source}
 \end{equation}
 
-There is two variants of this model implemented in KHIONE which can be selected with the 
+There is two variants of this model implemented in KHIONE which can be selected with the
 \telkey{MODEL FOR THE SECONDARY NUCLEATION}:
 \begin{lstlisting}[frame=trBL]
 0 : NO SECONDARY NUCLEATION
@@ -597,16 +627,16 @@ Different empirical approaches are proposed in the literature to estimate the ri
 The model can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY}:
 \begin{lstlisting}[frame=trBL]
 1 : DALY (1984)
-2 : MATOUSEK (1992) 
+2 : MATOUSEK (1992)
 3 : GOSIK & OSTERKAMP (1983)
 \end{lstlisting}
 
-If \telkey{MODEL FOR THE BUOYANCY VELOCITY=1} the forumlation proposed by Daly 
-\cite{daly_1984} for Stokes range, 
+If \telkey{MODEL FOR THE BUOYANCY VELOCITY=1} the forumlation proposed by Daly
+\cite{daly_1984} for Stokes range,
 intermediate range and fully turbulent range is used,
 for which the rise velocity is given by:
 \begin{equation}
-w_k = 
+w_k =
 \left\lbrace
 	\begin{matrix}
 	& 0.08 ( g' r_k^2 / \nu ) \quad & if & \quad r_k \leq 3\cdot10^{-4} \\
@@ -616,13 +646,13 @@ w_k =
 \right.
 \label{eq:model:rise_velocity_daly}
 \end{equation}
-in which 
+in which
 \begin{itemize}
 	\item $K_v = 2 \pi /R$ is the volumetric shape factor,
     \item $g'= \dfrac{2 K_v g (\rho-\rho_i)}{\pi \rho}$ is the reduced gravitational acceleration.
 \end{itemize}
-This formulation was later simplified into $w_k=30r_k^{1.2}$ which only 
-takes into account the intermediate range (units for radius and rise velocity in this formulation 
+This formulation was later simplified into $w_k=30r_k^{1.2}$ which only
+takes into account the intermediate range (units for radius and rise velocity in this formulation
 are cm and cm/s).
 
 If \telkey{MODEL FOR THE BUOYANCY VELOCITY=2} an empirical formulation proposed by
@@ -631,7 +661,7 @@ Matousek \cite{matouvsek1992frazil} is used leading to:
 w_k=1.31\cdot10^{-5}( 2 r_k^{0.29} e_k^{0.61} / \nu )
 \end{equation}
 
-If \telkey{MODEL FOR THE BUOYANCY VELOCITY=3} the formulation proposed by 
+If \telkey{MODEL FOR THE BUOYANCY VELOCITY=3} the formulation proposed by
 Gosik and Osterkamp in \cite{gosink1983measurements} for fully turbulent range
 is used and the rise velocity is estimated with:
 \begin{equation}
@@ -659,7 +689,7 @@ supposed to be linearly dependent on radius:
 \beta_k = a_{floc} \dfrac{r_k}{r_1},
 \label{eq:model:sfb:beta_k}
 \end{equation}
-where $a_{floc}$ represents the proportion of frazil crystals that move from class $k$ to $k+1$ per second. 
+where $a_{floc}$ represents the proportion of frazil crystals that move from class $k$ to $k+1$ per second.
 A value of $a_{floc}=10^{-4} s^{-1}$ is suggested in \cite{Omstedt_1994} based on a size distribution spectrum.
 The flocculation source term is defined in Equation \eqref{eq:model:sfb:source}.
 \begin{equation}
@@ -684,7 +714,7 @@ S_{FB}^{k}=\beta_{k-1}C_{k-1} -\beta _{k}C_{k}.
 %\label{section:gravitational_removal}
 
 %Frazil ice particles rise to the surface due to buoyancy effects.
-%Once enough particles have reach the surface, a thin layer of surface frazil ice starts to form, which can later transform into an ice cover. 
+%Once enough particles have reach the surface, a thin layer of surface frazil ice starts to form, which can later transform into an ice cover.
 %In the present model, the thin surface layer is supposed to be distinct from suspended frazil ice and a sink term $S_p^k$ is introduced in Equation \ref{eq:model:frazil} to model mass transfer between suspended and surface frazil ice.
 %Frazil ice particles rise to the surface at a rate which depends on concentration and on the rise velocity defined in Equation \ref{eq:rise_velocity}. The thin surface layer is supposed to be convected with the same velocity as the suspended frazil ice.
 %The sink term for each class of frazil is therefore defined as
@@ -702,13 +732,13 @@ S_{FB}^{k}=\beta_{k-1}C_{k-1} -\beta _{k}C_{k}.
 he water fraction of the water-ice mixture is characterized
 by a temperature, subject to a heat balance defined as:
 \begin{equation}
-\frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \nabla .(\nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}} 
+\frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \nabla .(\nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}}
 \label{eq:model:temperature_water_phase}
 \end{equation}
 with $c_{p}= 4.1855 \times 10^3 J.kg^{-1}.K^{-1}$ the specific heat of water and $\phi$ the net heat flux at the free surface in $W.m^{-2}$. The heat source $S_{L}$ due to melting or freezing,
 can be written as $S_{L}= \rho L_i \delta_w - \rho c_p T_i \delta_w$,
 expressed in $W.m^{-3}$, where $T_i$ the crystal temperature, assumed to be equal to the freezing temperature and
-$\delta_w$ is the water volume change rate ($s^{-1}$) due to frazil ice evolution expressed as: 
+$\delta_w$ is the water volume change rate ($s^{-1}$) due to frazil ice evolution expressed as:
 \begin{equation}
 \delta_w = - \frac{\rho_i}{\rho} \sum_{k=1}^{N_c} S^k_{GM}.
 \label{eq:dw}
@@ -721,11 +751,11 @@ Equation \eqref{eq:model:temperature_water_phase} can be developed as:
 - \delta_w \left( T - T_f + \frac{L_i}{ c_{p}} \right).
 \label{eq:model:temperature_water_phase_developped}
 \end{equation}
-Additionally, the term $2 \nu_{t} \nabla T. \nabla C$ in Equation \eqref{eq:model:temperature_water_phase_developped} can be neglected after \cite{holland_JFM_2005}, considering the hypothesis that $C\ll1$. 
+Additionally, the term $2 \nu_{t} \nabla T. \nabla C$ in Equation \eqref{eq:model:temperature_water_phase_developped} can be neglected after \cite{holland_JFM_2005}, considering the hypothesis that $C\ll1$.
 Hence, the heat balance Equation \eqref{eq:model:temperature_v1} is obtained.
 \begin{equation}
 \frac{\partial T}{\partial t} + \vec{u}. \nabla T=
-\nabla .(\nu_{t,T} \nabla T) 
+\nabla .(\nu_{t,T} \nabla T)
 +\frac{\phi }{h \rho c_{p} (1-C)}
 + \frac{ \rho_i}{ \rho (1-C)}
 \left(T - T_f + \frac{L_i}{ c_{p}} \right) \sum_{k=1}^{N_c} S^k_{GM}.
@@ -752,10 +782,10 @@ The salinity balance is given by:
 \end{equation}
 in which $\nu_{t,S}$ is the turbulent diffusivity and $S_{R}$ is the salt rejection source term.
 Salt rejection was taken into account in the single class model developed in \cite{omstedt_1985}.
-In the case of multiple classes, salt rejection can be expressed as a function of the water phase rate of volume change $\delta_w$. 
+In the case of multiple classes, salt rejection can be expressed as a function of the water phase rate of volume change $\delta_w$.
 Finally the salinity rejection source can be calculated as in Equation \eqref{eq:model:salinity_rejection}
 \begin{equation}
-S_{R} = \frac{\rho_i}{\rho} (S-S_i) \sum_{k=1}^{N_c} S^k_{GM}, 
+S_{R} = \frac{\rho_i}{\rho} (S-S_i) \sum_{k=1}^{N_c} S^k_{GM},
 \label{eq:model:salinity_rejection}
 \end{equation}
 with $S_i$ the salinity of frazil crystals assumed to be equal to zero.
@@ -764,8 +794,8 @@ with $S_i$ the salinity of frazil crystals assumed to be equal to zero.
 \section{Turbulence}
 \label{turbulence}
 
-Turbulence parameters required to compute the different sources defined above are 
-estimated using the $k$-$\epsilon$ solver from TELEMAC-2D. 
+Turbulence parameters required to compute the different sources defined above are
+estimated using the $k$-$\epsilon$ solver from TELEMAC-2D.
 A second option, suggested in \cite{shen_JHR_2010}, has been implemented to reduce computational cost for simple applications
 and relies on a depth averaged integration of $k$ and $\epsilon$ profiles defined as in Equations \eqref{eq:model:k_profile} and \eqref{eq:model:eps_profile}.
 \begin{equation}
@@ -777,9 +807,9 @@ k(z)=\frac{u_{*}^{2}}{\sqrt{C_{\mu}}}(1-\frac{z}{h}),
 \label{eq:model:eps_profile}
 \end{equation}
 in which $u_{*}$ is the friction velocity.
-The profiles are integrated between the upper bound of the 
+The profiles are integrated between the upper bound of the
 viscous boundary layer and the free surface \cite{shen_JHR_2010}.
-Turbulent viscosities are then computed as $\nu_{t} = C_{\mu} \frac{k^2}{\epsilon}$. 
+Turbulent viscosities are then computed as $\nu_{t} = C_{\mu} \frac{k^2}{\epsilon}$.
 
 
 %---------------------------------------------------------------------------
@@ -790,7 +820,7 @@ Turbulent viscosities are then computed as $\nu_{t} = C_{\mu} \frac{k^2}{\epsilo
 %\frac{\partial C_{s}}{\partial t} + \vec{u}. \nabla C_{s} = \nabla . \left( \nu_{t,k} \nabla C_{s} \right)
 %+ \dfrac{\sum^n_{k=1} S_p^k}{t_{min}},
 %\end{equation}
-%where $t_{min}$ is the minimal thickness from which one consider an ice cover is formed, $C_{s}$ is the volumic concentration in the sublayer of the flow limited by $t_{min}$. 
+%where $t_{min}$ is the minimal thickness from which one consider an ice cover is formed, $C_{s}$ is the volumic concentration in the sublayer of the flow limited by $t_{min}$.
 %If the concentration of the sublayer $C_p$ reaches 1, the model consider that a ice cover is formed and its thickness $t_p$ is represented with the equation:
 %\begin{equation}
 %\frac{\partial t_p}{\partial t} + \vec{u}. \nabla t_{p} = \nabla . \left( \nu_{t,k} \nabla t_{p} \right)

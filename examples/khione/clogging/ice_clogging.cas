@@ -34,7 +34,7 @@
 /  PHYSICAL PROPERTIES ( THERMAL BUDGET )
 /----------------------------------------------------
 /
-ATMOSPHERE-WATER EXCHANGE MODEL = 3
+ATMOSPHERE-WATER EXCHANGE MODEL = 1
 /
 /----------------------------------------------------------------------
 /  CLOGGING ICE PARAMETERS
