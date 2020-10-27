@@ -6,6 +6,9 @@ Trunk
 Release V8P2R0 (XX/XX/XX)
 ===========================
 
+WAQTEL: erosion flux computation with MAX not ANTI_DIRAC function when
+wetting/drying for MICROPOL module
+
 WAQTEL: 2 bottom tracers are to be not advected nor diffused with MICROPOL
 module
 
