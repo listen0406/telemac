@@ -2,7 +2,7 @@
 /// 1-computation environment
 /// 1.1-initialization
 TITLE = 'HUNGR 1995'
-INITIAL CONDITIONS = 'PARTICULAR'
+INITIAL CONDITIONS = 'ZERO DEPTH'
 /// 1.1.1-input files
 GEOMETRY FILE = 'geo_nn_newt.slf'
 FORTRAN FILE = 'user_fortran'
