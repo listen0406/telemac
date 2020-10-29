@@ -9,11 +9,9 @@
 
 ~\newline
 
-\khione takes its name from the Greek goddess of snow and ice, daughter of Borea (the god of the cold northern wind), and who had a son with Poseidon (the god of the sea). \khione is a component of the open TELEMAC system, which focuses on modelling ice processes.\newline
+\khione takes its name from the Greek goddess of snow and ice, daughter of Borea (the god of the cold northern wind), and who had a son with Poseidon (the god of the sea). \khione is a component of the open TELEMAC system, which focuses on modeling ice processes.
 
-Various ice processes can occur in cold regions during winter periods. These include complex interactions between thermal exchanges and ice dynamics coupled with hydrodynamics. The presence of ice in waters affects the design and operation of coastal and riverine infrastructure and projects in addition to impacts on ecological and environmental conditions of the river.
-
-\section{Positioning \khione within the ice modelling history}
+\section{Positioning \khione within the ice modeling history}
 
 Numerical modelling studies have played an important role in river and coastal engineering, particularly so with ice modelling. The complexity of the formation and evolution of an ice sheet, as a result of heat exchanges at the  air-ice-water interfaces, and its interaction with the underlying hydrodynamics, have restricted physical modelling studies to idealised experiments in flumes. Additionally, it is very difficult to scale ice structural dynamic processes such as accumulation of surface ice fragments in channels \cite{Kennedy1981}, \cite{ashton1986river}.\newline
 
@@ -22,8 +20,79 @@ Mathematical models can be a useful tool to investigate the numerous processes t
 \khione was developed to allow the users to study ice related problems coupled with hydrodynamics.
 It was initially developed through a collaboration project between EDF-R\&D, HR Wallingford and Clarkson University and
 incorporated many components of the DynaRICE modeling software (like super-cooling and frazil ice) but  
-surface ice transport was not fully integrated in KHIONE by then.
-Since this collaboration EDF-R\&D maintained the module, developped and incorporated new models like the multi-class frazil ice model.
+surface ice transport was not fully integrated in \khione by then.
+Since this collaboration EDF-R\&D maintained the module, developed and incorporated new models like the multi-class frazil ice model.
+
+%===============================================================================
+~\newline
+\section{Overview of ice processes}
+
+Various ice processes can occur in cold regions during winter periods. These include complex interactions between thermal exchanges and ice dynamics coupled with hydrodynamics. The presence of ice in waters affects the design and operation of coastal and riverine infrastructure and projects in addition to impacts on ecological and environmental conditions of the river.
+An overview of the several processes that occur during a freeze-up period are 
+presented in figure \ref{fig:river_ice_processes_schematic} from the supercooling phase
+to the formation of an ice cover. The purpose of \khione is to allow the modeling 
+of most of these processes taking advantage of the quality and reliability of the TELEMAC system. 
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.2]}{./graphics/processes.png}
+    \end{center}
+    \caption{Overview of river ice processes}
+    \label{fig:river_ice_processes_schematic}
+\end{figure}
+
+It is commonly accepted that suspended frazil ice is the primary form of ice in water bodies 
+Modeling suspended frazil ice formation requires a good understanding of
+the physical processes that leads to the apparition of nuclei and thermal growth of the crystals
+(See \cite{daly_1984} and \cite{daly_1994} to have comprehensive description of frazil ice processes).
+That includes heat exchanges between water and the atmosphere which is a key aspect to properly 
+predict the cooling rate of water and therefore the supercooling phase that lead to the thermal growth
+of frazil disks. But also turbulence which increases the growth rate of frazil.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.6]}{./graphics/figure_supercooling.png}
+    \end{center}
+    \caption{Typical supercooling curve with and without the formation of frazil ice}
+    \label{fig:supercooling}
+\end{figure}
+ 
+Once frazil nuclei start to grow, the evolution of suspended ice in water bodies 
+can lead to various ice forms and types like ice floes and slush which can evolve into a thick ice cover if winter conditions
+are harsh enough.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.2]}{./graphics/khione_modules_1.png}
+    \end{center}
+    \caption{\khione modules}
+    \label{fig:khione_modules}
+\end{figure}
+
+To ease the comprehension of the models included in
+\khione, it can be divided into several modules as shown in figure \ref{fig:khione_modules}:
+
+\begin{itemize}
+    \item A key component of \khione that both serve the frazil ice module and ice cover module is the heat exchanges with the atmosphere module. The models available in \khione are presented in chapter \ref{chapter:heat_exchanges}.
+    \item The most advanced module of \khione deals with suspended frazil ice related processes.
+It consists in a set of advection-diffusion equations with source terms which allows
+the modeling water temperature (supercooling), salinity and suspended frazil ice evolution.  
+In practice \khione uses the tracer transport components of \telemac2D and 
+advection and diffusion operators are solved within the latter. Therefore only processes 
+used to define each tracer source are modeled within \khione.
+Balance equations and source terms for tracers are all presented in chapter \ref{chapter:tracers}.
+Besides suspended frazil ice can lead to clogging of
+submerged racks which can be modeled with \khione, see chapter \ref{chapter:clogging} for more details.
+    \item The last and more complex module deals with ice cover related models. It includes the formation and transport of
+ice cover as well as thermal expansion (or decay) of the ice cover. Additionally the interactions with the tracers
+and with hydrodynamics is also taken into consideration. Ice cover related models are presented in the chapter \ref{chapter:ice_cover}.
+\end{itemize}
+
+
+\begin{WarningBlock}{Note:}
+    The modeling of ice cover processes is still very much work in progress in \khione.
+    Ice cover dynamics as well as mass/heat exchanges between tracers and ice cover are not yet included in \khione (V8P2). The coupling with external ice cover models is advised for ice cover related applications.
+\end{WarningBlock}
 
 %===============================================================================
 ~\newline
@@ -54,7 +123,7 @@ This file contains the necessary information for running a simulation with \khio
  BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
 /
 /----------------------------------------------------------------------
-/  PROCESSES
+/  ICE PROCESSES
 /----------------------------------------------------------------------
 /
  HEAT BUDGET = YES
@@ -77,17 +146,54 @@ This file contains the necessary information for running a simulation with \khio
 ...
 \end{lstlisting}
 
+
+\subsection{Activation of ice processes}
+
+\subsubsection{Suspended Frazil ice module}
+
+\begin{itemize}
+    \item When setting \telkey{HEAT BUDGET=YES} (default) the heat exchanges with the atmosphere
+models are activated (See chapter \ref{chapter:heat_exchanges}). Additionally two tracers are defined, the first one being
+the water temperature, noted $T$ and the second one being the suspended frazil ice volume fraction, noted $C$
+ (See chapter \ref{chapter:tracers}). 
+Multiple classes of frazil can be selected, noted $C_k$, as described later on, in which case the number of tracer will
+be the number of frazil classes $+1$. 
+    \item If \telkey{SALINITY=YES} in the \khione steering file, one additional tracer
+is added to model salinity. This also affects the computation of the freezing temperature and include
+salt rejection effect due to frazil ice formation ()See chapter \ref{chapter:tracers}).
+The tracers are then water temperature ($T$), salinity ($S$) and frazil ice volume fractions ($C_k$)
+respectively. 
+    \item If \telkey{CLOGGING ON BARS=YES} the frazil ice accumulation on trash racks is activated.
+See chapter \ref{chapter:clogging} for additional details.
+\end{itemize}
+
+
+\subsubsection{Ice cover module}
+
+\begin{itemize}
+    \item 
+\khione only incorporates one type of surface ice at the moment i.e. static border ice,
+which model can be activated with \telkey{BORDER ICE COVER=YES}
+(See chapter \ref{chapter:ice_cover}).
+    \item If \telkey{HEAT BUDGET=YES} (default) the thermal expansion and decay of the ice cover
+is modeled depending on heat exchanges with the atmosphere (See chapter \ref{chapter:ice_cover}).
+    \item  The effect of ice cover on hydrodynamics
+is modeled and can be set with \telkey{ICE COVER IMPACT ON HYDRODYNAMIC=YES}
+(See chapter \ref{chapter:ice_cover}).
+\end{itemize}
+
+
 \subsection{Coupling with \telemac2D}
 
 \khione, unlike other components of the open TELEMAC system, cannot be run in a stand-alone mode because ice processes are intertwined with hydrodynamic processes. Instead, a simulation using \khione, is carried out through \telemac{2D} coupled
-with \khione:
+with \khione and the \telemac2D steering file should include the following information:
 
 \lstset{language=TelemacCas,
         basicstyle=\scriptsize\ttfamily}
 \begin{lstlisting}
 ...
 /----------------------------------------------------------------------
-/  THERMIC PROCESS
+/  COUPLING WITH KHIONE
 /----------------------------------------------------------------------
 /
  COUPLING WITH                = 'KHIONE'
@@ -96,6 +202,30 @@ with \khione:
 /
 ...
 \end{lstlisting}
+
+\subsection{Managing tracers}
+
+Depending on ice processes selected in the \khione steering file multiple tracers 
+are included in the simulation. Tracer initial and boundary conditions must be defined within the \telemac2D steering file.
+Tracers are always store in the same order, starting from water temperature followed by salinity and then by 
+frazil volume fractions (frazil classes being stored from the lowest to the widest radius).
+By default, only water temperature and frazil volume fraction are defined, in the \telemac2D steering file,
+one must provide the following information:
+\lstset{language=TelemacCas,
+        basicstyle=\scriptsize\ttfamily}
+\begin{lstlisting}
+...
+/
+/ INITIAL CONDITIONS ( TEMPERATURE; FRAZIL )
+ INITIAL VALUES OF TRACERS = 2.E-2; 0.
+/
+/ BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ( TEMPERATURE; FRAZIL )
+ PRESCRIBED TRACERS VALUES = 0.0;0.0 ; 2.E-2;0.
+/
+...
+\end{lstlisting}
+
+
 
 \subsection{Meteorological data}
 
@@ -148,61 +278,7 @@ s         degC     octa      degree               mm        mm        m/s
 10800.     15.       0.        0.       1000.      0         0         0.
 \end{lstlisting}
 
-%===============================================================================
-~\newline
-\section{Ice processes}
 
-Modeling river ice processes is a daunting task as it requires to 
-properly take into account multiple physical processes and the interactions between them.
-An overall vue of the main processes that occur during a freeze-up period are 
-presented in figure \ref{fig:river_ice_processes_schematic} from the supercooling phase
-to the formation of an ice cover. The purpose of \khione is to allow the modeling 
-of most of these processes.
-
-\begin{figure}[H]
-    \begin{center}
-        \includegraphicsmaybe{[scale=0.2]}{./graphics/processes.png}
-    \end{center}
-    \caption{Overview of river ice processes}
-    \label{fig:river_ice_processes_schematic}
-\end{figure}
-
-\khione can be divided into two main modules as shown in figure \ref{fig:khione_modules}:
-\begin{figure}[H]
-    \begin{center}
-        \includegraphicsmaybe{[scale=0.2]}{./graphics/modules.png}
-    \end{center}
-    \caption{\khione modules}
-    \label{fig:khione_modules}
-\end{figure}
-
-\subsection{Frazil ice related processes}
-
-The first and most advanced module of \khione deals with suspended frazil ice related processes.
-It allows the modeling of water temperature evolution (heat exchanges with atmosphere, supercooling)
-and suspended frazil ice as well as salinity.
-This module consists in a set of tracer advection-diffusion equations with source terms. 
-When setting \telkey{HEAT BUDGET=YES} (YES by default) two tracers are defined, the first one being
-the water temperature, noted $T$ and the second one being the suspended frazil ice volume fraction, noted $C$.
-Multiple classes of frazil can be selected as described later on, in which case the number of tracer will
-be the number of classes $+1$. If \telkey{SALINITY=YES} in the \khione steering file, one additional tracer
-is added to model salinity. Then the tracers are water temperature, salinity and frazil ice volume fractions
-respectively.
-
-
-\subsection{Ice cover related processes}
-
-The modeling of ice cover processes is still very much work in progress in \khione.
-It only incorporates one type of surface ice at the moment i.e. static border ice,
-which can be toggled
-with \telkey{BORDER ICE COVER=YES}. The effect of ice cover on hydrodyamics
-is modeled and can be set with \telkey{ICE COVER IMPACT ON HYDRODYNAMIC=YES}.
-
-
-
-\begin{WarningBlock}{Note:}
-    Ice cover dynamics as well as mass excahnges between suspended frazil ice and ice cover are not yet implemented in \khione V8P2. The coupling with external ice cover models is advised for ice cover related applications.
-\end{WarningBlock}
 
 
 \clearpage

@@ -3,10 +3,12 @@
  \renewcommand{\labelitemi}{$\rhd$}
 % \renewcommand{\labelitemi}{$\centerdot$}
 
-%This section presents the theoretical aspects of the developments made so far, with regard to \khione, the ice modelling component of the open TELEMAC system. These include modules relating to the heat budget, water temperature and frazil concentration, the ice dynamics, the freeze up processes, in addition to the effects ice has on hydrodynamics. An additional module relating to the mechanical breakup will be added shortly to complement and complete the existing ice processes.
 
 ~\newline
+%===============================================================================
 \chapter{Ice cover}
+\label{chapter:ice_cover}
+%===============================================================================
 
 %~\newline
 %%===============================================================================
@@ -47,133 +49,19 @@
 %% $C_{iw}$ is given using the keywords CONSTANT FOR WATER-ICE HEAT TRANSFER COEFFICIENT FOR SUPERCOOLED TURBULENT FLOW (default 1,118.0 $[W/m^2/^{\circ}C]$).
 %% $C_{wi}$ is given by the keyword CONSTANT FOR WATER-ICE HEAT TRANSFER COEFFICIENT FOR TURBULENT FLOW (default 1,448.0 $[W/m^2/^{\circ}C]$).
 
-~\newline
-%===============================================================================
-\section{Ice cover impact on the hydrodynamics}
-%===============================================================================
-
-A friction term of the ice on the flow can be activated with the keyword \telkey{ICE COVER IMPACT ON HYDRODYNAMIC} = YES (default = NO).
-
-The friction coefficient $n$ can be set with the keyword \telkey{FRICTION COEFFICIENT} (default = 0.04) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
-
-\begin{itemize}
- \item 0: no friction;
- \item 1: Haaland friction law writes $S_f=\dfrac{u|u|}{8h\left(-0.6\log_{10}\left(\left(\frac{6.9\cdot10^{-6}}{4hu}\right)^3+\left(\frac{n}{14.8h}\right)^{3.33}\right)\right)^2}$;
- \item 2: Chézy friction law writes $S_f=\dfrac{gu|u|}{n^2h}$;
- \item 3: Strickler friction law writes $S_f=\dfrac{gu|u|}{n^2h^{4/3}}$;
- \item 4: Manning friction law writes $S_f=\dfrac{n^2gu|u|}{h^{4/3}}$;
- \item 5: Nikuradse friction law writes $S_f=\dfrac{k^2u|u|}{h\log^2\left(\frac{11.036h}{n}\right)}$.
-\end{itemize}
-
-in which:
-
-\begin{itemize}
- \item $u$ is the water velocity (m/s);
- \item $h$ is the water depth (m);
- \item $g$ is the gravity constant (m/s$^2$);
- \item $k$ is the von Karman constant (-).
-\end{itemize}
-
-It is also possible to increase linearly the roughness with the thickness of the ice cover with the keyword \telkey{LAW FOR FRICTION COEFFICIENT} = 1 (default = 0). The effective roughness coefficient becomes:
-
-\begin{equation}
- n_{eff}=\frac{tn}{t_c},
-\end{equation}
-
-with $t$ the ice cover thickness (m), $t_c$ the critical ice thickness (m) which can be set with the keyword \telkey{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The the range $n_{eff}$ is kept between the prescribed value of $n$ and a value of $n_{max}$ set with the keyword \telkey{MAXIMAL FRICTION COEFFICIENT}. This formula is only usable with a Manning friction law.
-
-% The conventional hydrodynamic equations for free surface flow have been extended to include
-% the surface ice effects (\cite{shen2000sph}).
-% The continuity equation for the total water discharge can be written as:
-%
-% \begin{equation} \label{eq:continuity}
-% \dfrac{\delta \eta}{\delta t} + \dfrac{\delta q_{tx}}{\delta x} + \dfrac{\delta q_{ty}}{\delta y} = \dfrac{\delta}{\delta t} (C_a t'_i)
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item $q_{tx}=q_{lx}+q_{ux}$ and $q_{ty}=q_{ly}+q_{uy}$ are the components of total unit width water discharge;
-%     \item $q_{lx}$ and $q_{ly}$ are the components of unit width water discharge beneath the ice layer (lower);
-%     \item $q_{ux}=q_{ix}+q_{sx}$ and $q_{uy}=q_{iy}+q_{sy}$ are the components of unit width water discharge in the upper layer;
-%     \item $q_{ix}=u_i(\eta-\eta')(1-C_a)$ and $q_{iy}=u_i(\eta-\eta')(1-C_a)$ are the components of unit width water discharge carried by the ice;
-%     \item $q_{sx}$ and $q_{sy}$ are the components of unit width water discharge in the ice layer relative to the moving surface ice, or seepage discharge through the ice cover;
-%     \item $\eta$ is the water surface elevation and $\eta'$ is the elevation of the bottom of the ice cover;
-%     \item $C_a$ is the surface ice concentration; and
-%     \item $u_i$ and $v_i$ are the ice velocity components.
-% \end{itemize}
-%
-% The momentum equations are written as:
-%
-% \begin{equation} \label{eq:shallowater}
-% \begin{aligned}
-% \dfrac{\delta q_{tx}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q^2_{tx}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sx}-\tau_{bx}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xx}}{\delta x}+\dfrac{\delta T_{yx}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta x}  \\
-% \dfrac{\delta q_{ty}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q^2_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sy}-\tau_{by}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xy}}{\delta x}+\dfrac{\delta T_{yy}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta y}
-% \end{aligned}
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item one can generalise $T_{xy}=\varepsilon_{xy}(~ \delta q_{tx}/\delta y + \delta q_{ty}/\delta x ~)$ and $\varepsilon_{xy}$ are the eddy viscosity coefficients;
-%     \item $\tau_s$ and $\tau_{b}$ are the shear stresses at the ice-water interface and the bed respectively; and
-%     \item $H_t$ is the water depth underneath an equivalent ice-water interface computed from $H_t/H'=(q_t/q_l)^{3/5}$, with $H'$ the water depth beneath the ice layer.
-% \end{itemize}
-%
-% The seepage flow is estimated by
-%
-% \begin{equation} \label{eq:qs}
-% q_s = \lambda_s \dfrac{H_s}{(1-C_d)}S^{1/2}
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item $H_s$ is the water depth in the ice layer, $=(\eta-\eta')(1-C_a)$; and
-%     \item $\lambda_s$ is a seepage coefficient ranging between 1.0 and 2.5~[m/s], and averaging around 1.6~[m/s] (\cite{beltaos1993numerical}, \cite{beltaos1999flow})
-% \end{itemize}
-%
-% The shear stress components at the bed can be expressed as:
-%
-% \begin{equation} \label{eq:shear_bed}
-% \begin{aligned}
-% \tau_bx &= C_f \rho \dfrac{q_x\sqrt{(q^2_x+q^2_y)}}{H'^2}  \\
-% \tau_by &= C_f \rho \dfrac{q_y\sqrt{(q^2_x+q^2_y)}}{H'^2}
-% \end{aligned}
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
-%     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
-% \end{itemize}
-%
-% The shear stress components at the interface between the ice cover an the water can be expressed as:
-%
-% \begin{equation} \label{eq:shear_ice}
-% \begin{aligned}
-% \tau_x &= \rho c_{iw}   \\
-% \tau_y &= \rho c_{iw}
-% \end{aligned}
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
-%     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
-% \end{itemize}
-%
 %
 % ~\newline
 %===============================================================================
-%\section{Border ice formation}
+\section{Ice cover formation}
 %===============================================================================
 
-%Border ice can be divided into two types: static border ice and dynamic border ice.\newline
+~\newline
+\subsection{Border ice}
 
-%Static border ice is usually the first ice to appear on the surface. It is essentially the skim ice formation along the banks. Dynamic border ice is due to the accumulation of surface ice floes along the edge of static border ice. The growth of dynamic border ice is
-%subjected to a mechanical condition where the adherence of the surface ice floes balances the drag and gravity component on the ice floes. The formulation for the static and dynamic border ice growth in the model is detailed below (\cite{huang2012modeling}).
-% The keyword ITHERMOICESWITCH determine if the freeze up simulation is included. Border ice formation is in the part of freeze up simulation.
+Border ice can be divided into two types: static border ice and dynamic border ice.\newline
 
 ~\newline
-\section{Static border ice}
+\subsubsection{Static border ice}
 
 This process can be activated with the keyword \telkey{BORDER ICE COVER} = YES (default = NO).
 
@@ -244,7 +132,7 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 \renewcommand{\labelitemi}{$\triangleright$}
 
 ~\newline
-%\subsection{Dynamic border ice}
+%\subsubsection{Dynamic border ice}
 %%TODO: NOT YET IMPLEMENTED
 
 %Dynamic border ice growth is due to the accretion of surface ice on the edge of static border ice. The formulation of \cite{michel1982formation} is used in the present model, with modifications on the value of the critical velocity. Michel et al. developed a dimensionless relationship for the lateral growth rate of dynamic border ice:
@@ -1680,6 +1568,119 @@ in which,
 
 %Mechanical breakup is due to the fragmentation of a floating cover by hydraulic and mechanical forces associated with changes in river discharge and water level, and is affected by the boundary constraints of the river plane geometry in allowing the movement of the large ice plates. The increase in river discharge or currents could occur as the result of a runoff increase, the release of channel storage from an ice cover or jam failure, or the operation of a reservoir upstream. The driving forces that contribute to the mechanical breakup of an ice cover include friction forces due to water current and wind; streamwise component of the weight of the cover; longitudinal and vertical forces acting on the cover by the brash ice accumulation at the leading edge; and pressure variation on the underside of the cover produced by the river wave. The threshold of the mechanical breakup will include the compressive force of the incoming ice acting on the ice cover leading edge exceeding the cover strength, time and areas for breakup defined by user, critical water surface elevation for specified area, and specified critical water surface elevation change.
 
+
+~\newline
+%===============================================================================
+\section{Ice cover impact on the hydrodynamics}
+%===============================================================================
+
+A friction term of the ice on the flow can be activated with the keyword \telkey{ICE COVER IMPACT ON HYDRODYNAMIC} = YES (default = NO).
+
+The friction coefficient $n$ can be set with the keyword \telkey{FRICTION COEFFICIENT} (default = 0.04) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
+
+\begin{itemize}
+ \item 0: no friction;
+ \item 1: Haaland friction law writes $S_f=\dfrac{u|u|}{8h\left(-0.6\log_{10}\left(\left(\frac{6.9\cdot10^{-6}}{4hu}\right)^3+\left(\frac{n}{14.8h}\right)^{3.33}\right)\right)^2}$;
+ \item 2: Chézy friction law writes $S_f=\dfrac{gu|u|}{n^2h}$;
+ \item 3: Strickler friction law writes $S_f=\dfrac{gu|u|}{n^2h^{4/3}}$;
+ \item 4: Manning friction law writes $S_f=\dfrac{n^2gu|u|}{h^{4/3}}$;
+ \item 5: Nikuradse friction law writes $S_f=\dfrac{k^2u|u|}{h\log^2\left(\frac{11.036h}{n}\right)}$.
+\end{itemize}
+
+in which:
+
+\begin{itemize}
+ \item $u$ is the water velocity (m/s);
+ \item $h$ is the water depth (m);
+ \item $g$ is the gravity constant (m/s$^2$);
+ \item $k$ is the von Karman constant (-).
+\end{itemize}
+
+It is also possible to increase linearly the roughness with the thickness of the ice cover with the keyword \telkey{LAW FOR FRICTION COEFFICIENT} = 1 (default = 0). The effective roughness coefficient becomes:
+
+\begin{equation}
+ n_{eff}=\frac{tn}{t_c},
+\end{equation}
+
+with $t$ the ice cover thickness (m), $t_c$ the critical ice thickness (m) which can be set with the keyword \telkey{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The the range $n_{eff}$ is kept between the prescribed value of $n$ and a value of $n_{max}$ set with the keyword \telkey{MAXIMAL FRICTION COEFFICIENT}. This formula is only usable with a Manning friction law.
+
+% The conventional hydrodynamic equations for free surface flow have been extended to include
+% the surface ice effects (\cite{shen2000sph}).
+% The continuity equation for the total water discharge can be written as:
+%
+% \begin{equation} \label{eq:continuity}
+% \dfrac{\delta \eta}{\delta t} + \dfrac{\delta q_{tx}}{\delta x} + \dfrac{\delta q_{ty}}{\delta y} = \dfrac{\delta}{\delta t} (C_a t'_i)
+% \end{equation}
+%
+% in which,
+% \begin{itemize}
+%     \item $q_{tx}=q_{lx}+q_{ux}$ and $q_{ty}=q_{ly}+q_{uy}$ are the components of total unit width water discharge;
+%     \item $q_{lx}$ and $q_{ly}$ are the components of unit width water discharge beneath the ice layer (lower);
+%     \item $q_{ux}=q_{ix}+q_{sx}$ and $q_{uy}=q_{iy}+q_{sy}$ are the components of unit width water discharge in the upper layer;
+%     \item $q_{ix}=u_i(\eta-\eta')(1-C_a)$ and $q_{iy}=u_i(\eta-\eta')(1-C_a)$ are the components of unit width water discharge carried by the ice;
+%     \item $q_{sx}$ and $q_{sy}$ are the components of unit width water discharge in the ice layer relative to the moving surface ice, or seepage discharge through the ice cover;
+%     \item $\eta$ is the water surface elevation and $\eta'$ is the elevation of the bottom of the ice cover;
+%     \item $C_a$ is the surface ice concentration; and
+%     \item $u_i$ and $v_i$ are the ice velocity components.
+% \end{itemize}
+%
+% The momentum equations are written as:
+%
+% \begin{equation} \label{eq:shallowater}
+% \begin{aligned}
+% \dfrac{\delta q_{tx}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q^2_{tx}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sx}-\tau_{bx}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xx}}{\delta x}+\dfrac{\delta T_{yx}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta x}  \\
+% \dfrac{\delta q_{ty}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q^2_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sy}-\tau_{by}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xy}}{\delta x}+\dfrac{\delta T_{yy}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta y}
+% \end{aligned}
+% \end{equation}
+%
+% in which,
+% \begin{itemize}
+%     \item one can generalise $T_{xy}=\varepsilon_{xy}(~ \delta q_{tx}/\delta y + \delta q_{ty}/\delta x ~)$ and $\varepsilon_{xy}$ are the eddy viscosity coefficients;
+%     \item $\tau_s$ and $\tau_{b}$ are the shear stresses at the ice-water interface and the bed respectively; and
+%     \item $H_t$ is the water depth underneath an equivalent ice-water interface computed from $H_t/H'=(q_t/q_l)^{3/5}$, with $H'$ the water depth beneath the ice layer.
+% \end{itemize}
+%
+% The seepage flow is estimated by
+%
+% \begin{equation} \label{eq:qs}
+% q_s = \lambda_s \dfrac{H_s}{(1-C_d)}S^{1/2}
+% \end{equation}
+%
+% in which,
+% \begin{itemize}
+%     \item $H_s$ is the water depth in the ice layer, $=(\eta-\eta')(1-C_a)$; and
+%     \item $\lambda_s$ is a seepage coefficient ranging between 1.0 and 2.5~[m/s], and averaging around 1.6~[m/s] (\cite{beltaos1993numerical}, \cite{beltaos1999flow})
+% \end{itemize}
+%
+% The shear stress components at the bed can be expressed as:
+%
+% \begin{equation} \label{eq:shear_bed}
+% \begin{aligned}
+% \tau_bx &= C_f \rho \dfrac{q_x\sqrt{(q^2_x+q^2_y)}}{H'^2}  \\
+% \tau_by &= C_f \rho \dfrac{q_y\sqrt{(q^2_x+q^2_y)}}{H'^2}
+% \end{aligned}
+% \end{equation}
+%
+% in which,
+% \begin{itemize}
+%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
+%     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
+% \end{itemize}
+%
+% The shear stress components at the interface between the ice cover an the water can be expressed as:
+%
+% \begin{equation} \label{eq:shear_ice}
+% \begin{aligned}
+% \tau_x &= \rho c_{iw}   \\
+% \tau_y &= \rho c_{iw}
+% \end{aligned}
+% \end{equation}
+%
+% in which,
+% \begin{itemize}
+%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
+%     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
+% \end{itemize}
 
 \renewcommand{\labelitemi}{\textbullet}
 
