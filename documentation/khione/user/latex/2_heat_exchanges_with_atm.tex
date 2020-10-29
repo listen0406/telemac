@@ -12,6 +12,8 @@
 %===============================================================================
 The thermal regime of the surface in contact with the atmosphere (water or ice) affects the surface ice evolution from freeze-up to breakup. This section describes heat fluxes or exchanges at the interface atmosphere - ice/water, as programmed within \khione.\newline
 
+\section{Atmosphere-water exchange models}
+
 There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearized formulation, the parameters of which should be calibrated.
 The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MODEL}:
 \begin{lstlisting}
@@ -23,9 +25,7 @@ The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MOD
 %~\newline
 %\section{Meteorological data}
 
-
-~\newline
-\section{Linear Approximation}
+\subsection{Linear Approximation}
 
 The required meteorological data necessary to compute full surface heat exchange may not be readily available at a project site. 
 Therefore, the use of a simplified linearized formula has been popular in ice engineering. 
@@ -39,14 +39,13 @@ and a temperature independent short wave radiation component (Dingman and Assur 
 
 in which,
 \begin{itemize}
-	\item $\phi_R$ is the net short wave radiation, which is a function of the nubulosity and the solar constant, which can be adjusted with the keyword \telkey{SOLAR CONSTANT}
-	\item $\alpha$ an empirical constant that can be tuned via the keyword \telkey{WATER-AIR HEAT EXCHANGE CONSTANT}.
+	\item $\phi_R$ is the net short wave radiation,
+	\item $\alpha$ an empirical constant that can be tuned via the keyword \telkey{WATER-AIR HEAT EXCHANGE CONSTANT},
 	\item $\beta$ an empirical constant that can be tuned via the keyword \telkey{WATER-AIR HEAT EXCHANGE COEFFICIENT}.
 \end{itemize}
 
 
-~\newline
-\section{Comprehensive thermal budget formulation}
+\subsection{Comprehensive thermal budget formulation}
 
 A dominating part of the heat exchanges occurs at the surface in contact with the atmosphere (air-water or air-ice interfaces) and includes short and long wave radiation, evaporation~/ condensation, sensible heat exchange, and precipitation \cite{ashton1986river}, \cite{paily1974winter}. The total surface heat gain rate may be written as:
 
@@ -79,7 +78,8 @@ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
 %Computation of the surface heat exchange terms requires meteorological inputs that may not be readily available. Some of these terms, especially the long wave radiation $\phi_B$ are non-linear functions of the air and water temperatures. The absence of a complete set of meteorological inputs would necessitate the use of simplified formulation.
 %Linearised surface heat exchange formulas 3 have been commonly used in river ice modelling, especially when applied to long-term simulations. The net surface heat flux between air and water is treated as an explicit source term of advection-diffusion equation of water temperature in TELEMAC-2D, $\phi^*/(\rho_wc_pH)$
 
-~\newline
+\section{Computation of heat fluxes}
+
 \subsection{Solar radiation}
 
 The incoming short wave radiation is a function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$. Under clear skies $\phi_{cl}$ can be computed as follows (\cite{iqbal2012introduction}):
