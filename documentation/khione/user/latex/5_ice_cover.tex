@@ -20,13 +20,13 @@
 %The heat transfer from water to ice under the surface ice, $\phi_{wi}$, depends on the water temperature and flow condition, which may be expressed as
 
 %\begin{equation} \label{eq:phiwi}
-%\phi_{wi} = h_{wi}\Big(\ T_w-T_m\ \Big)
+%\phi_{wi} = h_{wi}\Big(\ T_w-T_f\ \Big)
 %\end{equation}
 
 %in which,
 %\begin{itemize}
 %	\item $h_{wi}$ is a heat transfer coefficient, and
-%	\item $T_m$ is the freezing point of water, 0$[^{\circ}C]$.
+%	\item $T_f$ is the freezing point of water, 0$[^{\circ}C]$.
 %\end{itemize}
 
 %The heat transfer coefficient $h_{wi}$ can be determined by formula for turbulent heat transfer in channels. For fully developed laminar flow, i.e.\ when the Reynolds number, $R_e$, is less than 2,200, then the heat transfer coefficient can be calculated by:
@@ -55,16 +55,13 @@
 \section{Ice cover formation}
 %===============================================================================
 
-~\newline
 \subsection{Border ice}
 
 Border ice can be divided into two types: static border ice and dynamic border ice.\newline
 
-~\newline
 \subsubsection{Static border ice}
 
 This process can be activated with the keyword \telkey{BORDER ICE COVER} = YES (default = NO).
-
 Ice cover usually first appears as static border ice along banks. Static border ice growth is computed by proximity to border edges of the finite element mesh (either mesh boundaries or by accumulation of border ice where border ice has formed already).\newline
 
 If the thermal and mechanical conditions for static border ice growth are met on a node adjacent to the border ice boundary, ice growth will proceed from the boundary toward that node. The growth continues from node to node until the conditions exceed the thresholds for static border ice growth.\newline
@@ -158,7 +155,7 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 %The thermal growth of border ice thickness is determined using the following equation, neglecting snow and white ice thickness and assuming the initial border ice thickness is very small:
 
 %\begin{equation} \label{eq:therm_bord_ice}
-%\frac{dh_i}{dt} = \frac{-\phi_R+\alpha+\beta(T_m-T_a)}{\rho_iL}
+%\frac{dh_i}{dt} = \frac{-\phi_R+\alpha+\beta(T_f-T_a)}{\rho_iL}
 %\end{equation}
 
 
@@ -1365,24 +1362,24 @@ dissipation rate is insignificant \cite{Wake1979}. Ice cover thickness can affec
 The equation governing the temperature distribution over the thickness of an ice cover is
 
 \begin{equation} \label{eq:temp_distibrution}
-\rho_i C_i \dfrac{\partial T}{\partial t} = -\dfrac{\partial}{\partial z} \Big(k_i \dfrac{\partial T}{\partial z}\Big) + \phi_v(z,t)
+\rho_i c_i \dfrac{\partial T}{\partial t} = -\dfrac{\partial}{\partial z} \Big(k_i \dfrac{\partial T}{\partial z}\Big) + \phi_v(z,t)
 \end{equation}
 
-in which,
+in which
 \begin{itemize}
-    \item $t$ = time; $z$ = vertical distance measured downward from the top surface;
-    \item $T$ = temperature in the cover;
-    \item $k_i$ = thermal conductivity of ice; and
-    \item $\phi_v$ = rate of internal heating of the cover due to absorption of penetrated short wave radiation.
+    \item $z$ is the vertical distance measured downward from the top surface,
+    \item $T$ is the temperature in the cover,
+    \item $k_i$ is the thermal conductivity of ice, 
+    \item $\phi_v$ is the rate of internal heating of the cover due to absorption of penetrated short wave radiation.
 \end{itemize}
 
 ~\newline
-For a solid cover of thickness $h$, boundary conditions at the top and bottom surfaces of the cover are
+For a solid ice cover of thickness $t_i$, boundary conditions at the top and bottom surfaces of the cover are
 
 \begin{equation} \label{eq:bdy_top}
 \begin{aligned}
-\rho_i L_i \dfrac{dh}{dt} &= \phi^* - k_i \dfrac{\partial T}{\partial z} \qquad & at  z=0
-\rho_i L_i \dfrac{dh}{dt} &= -\phi_{wi} + k_i \dfrac{\partial T}{\partial z} \quad & at  z=h
+\rho_i L_i \dfrac{dt_i}{dt} &= -\phi - k_i \dfrac{\partial T}{\partial z} \quad & \text{at} \quad z=0 \\
+\rho_i L_i \dfrac{dt_i}{dt} &= -\phi_{wi} + k_i \dfrac{\partial T}{\partial z} \quad & \text{at} \quad z=t_i
 \end{aligned}
 \end{equation}
 
@@ -1393,19 +1390,20 @@ Time dependent ice thickness growth and decay can be determined by assuming one-
 At steady state, \eqref{eq:temp_distibrution} gives a linear temperature distribution if the internal heating $\phi_v(z,t)$ is neglected. This quasi-steady state assumption has been shown to be acceptable for river ice covers because of the relatively small thickness \cite{Greene1981}. For an ice cover with a snow cover above, the rate of change of ice cover thickness can be calculated by
 
 \begin{equation} \label{eq:ice_snow}
-\rho_i L_i \dfrac{dh}{dt} = \bigg[ (T_m-T_a) \bigg/ \Big(\dfrac{h}{k_i} + \dfrac{h_s}{k_s} + \dfrac{1}{h_{sa}}\Big) \bigg] - h_{wi}\big(T_w-T_m\big)
+\rho_i L_i \dfrac{dh}{dt} = - \bigg[ (T_a-T_f) \bigg/ \Big(\dfrac{t_i}{k_i} + \dfrac{t_s}{k_s} + \dfrac{1}{h_{sa}}\Big) \bigg] - h_{wi}\big(T_w-T_f\big)
 \end{equation}
 
 in which,
 \begin{itemize}
-    \item $h_s$ = snow cover thickness;
-    \item $k_s$ = thermal conductivity of snow;
-    \item $h_{sa}$ = heat transfer coefficient at the snow-air interface defined by $\phi_s^* = h_{ia}(T_{sn}-T_a)$;
-    \item $\phi_s^*$ = rate of heat loss at the snow surface; and
-    \item $T_{sn}$ = snow surface temperature.
+    \item $t_s$ is the snow cover thickness,
+    \item $k_s$ is the thermal conductivity of snow,
+    \item $h_{sa}$ is the heat transfer coefficient at the snow-air interface defined by $\phi_s = h_{sa}(T_a-T_{sn})$,
+    \item $\phi_s$ is the heat flux from atmosphere to the snow surface,
+    \item $T_{sn}$ is the snow surface temperature.
 \end{itemize}
 
-~\newline
+
+%~\newline
 %%===============================================================================
 %\section{Undercover transport of frazil granules}
 %% TODO: NOT YET IMPLEMENTED PROPERLY
