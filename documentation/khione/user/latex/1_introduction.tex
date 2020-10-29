@@ -9,7 +9,8 @@
 
 ~\newline
 
-\khione takes its name from the Greek goddess of snow and ice, daughter of Borea (the god of the cold northern wind), and who had a son with Poseidon (the god of the sea). \khione is a component of the open TELEMAC system, which focuses on modeling ice processes.
+\khione is a component of the open TELEMAC system, which focuses on modeling ice processes.
+It takes its name from the Greek goddess of snow and ice, daughter of Borea (the god of the cold northern wind), and who had a son with Poseidon (the god of the sea).
 
 \section{Positioning \khione within the ice modeling history}
 
@@ -19,16 +20,16 @@ Mathematical models can be a useful tool to investigate the numerous processes t
 
 \khione was developed to allow the users to study ice related problems coupled with hydrodynamics.
 It was initially developed through a collaboration project between EDF-R\&D, HR Wallingford and Clarkson University and
-incorporated many components of the DynaRICE modeling software (like super-cooling and frazil ice) but  
-surface ice transport was not fully integrated in \khione by then.
-Since this collaboration EDF-R\&D maintained the module, developed and incorporated new models like the multi-class frazil ice model.
+incorporated many components of the DynaRICE modeling software (like super-cooling and frazil ice) except for  
+surface ice transport that was not fully integrated in \khione by then.
+Since this collaboration EDF-R\&D maintained the module, developed and integrated new models like the multi-class frazil ice model.
 
 %===============================================================================
 ~\newline
 \section{Overview of ice processes}
 
-Various ice processes can occur in cold regions during winter periods. These include complex interactions between thermal exchanges and ice dynamics coupled with hydrodynamics. The presence of ice in waters affects the design and operation of coastal and riverine infrastructure and projects in addition to impacts on ecological and environmental conditions of the river.
-An overview of the several processes that occur during a freeze-up period are 
+Various ice processes can occur in cold regions during winter periods. These include complex interactions between thermal exchanges and ice dynamics coupled with hydrodynamics. The presence of ice in water affects the design and operation of coastal and riverine infrastructures and have an impact on ecological and environmental conditions of the river.
+An overview of the several ice processes that occur during a freeze-up period are 
 presented in figure \ref{fig:river_ice_processes_schematic} from the supercooling phase
 to the formation of an ice cover. The purpose of \khione is to allow the modeling 
 of most of these processes taking advantage of the quality and reliability of the TELEMAC system. 
@@ -41,25 +42,31 @@ of most of these processes taking advantage of the quality and reliability of th
     \label{fig:river_ice_processes_schematic}
 \end{figure}
 
-It is commonly accepted that suspended frazil ice is the primary form of ice in water bodies 
+Suspended frazil ice is the primary form of ice in water bodies.
 Modeling suspended frazil ice formation requires a good understanding of
 the physical processes that leads to the apparition of nuclei and thermal growth of the crystals
-(See \cite{daly_1984} and \cite{daly_1994} to have comprehensive description of frazil ice processes).
+(See \cite{daly_1984} and \cite{daly_1994}).
 That includes heat exchanges between water and the atmosphere which is a key aspect to properly 
-predict the cooling rate of water and therefore the supercooling phase that lead to the thermal growth
-of frazil disks. But also turbulence which increases the growth rate of frazil.
+predict the cooling rate of water and the supercooling phase that lead to the thermal growth
+of frazil disks (A typical supercooling curve is presented in Figure \ref{fig:supercooling}).
 
 \begin{figure}[H]
     \begin{center}
         \includegraphicsmaybe{[scale=0.6]}{./graphics/figure_supercooling.png}
     \end{center}
-    \caption{Typical supercooling curve with and without the formation of frazil ice}
+    \caption{Typical supercooling curve with and without the formation of frazil ice. }
     \label{fig:supercooling}
 \end{figure}
  
+Turbulence is another physical process that may have a significant impact on the frazil formation
+and thus needs to be modeled as well. 
 Once frazil nuclei start to grow, the evolution of suspended ice in water bodies 
-can lead to various ice forms and types like ice floes and slush which can evolve into a thick ice cover if winter conditions
-are harsh enough.
+can lead to various ice types and forms depending on where and how it accumulates i.e.
+at the bottom of the water column (anchor ice) to the water surface (ice floes, slush and border ice) but also
+on submerged structures (clogging of trash racks).
+Subsequently surface ice can evolve into a thick ice cover if winter conditions are harsh enough.
+To ease the comprehension of the models included in
+\khione, it can be divided into several modules as shown in figure \ref{fig:khione_modules} and presented hereafter.
 
 \begin{figure}[H]
     \begin{center}
@@ -69,13 +76,9 @@ are harsh enough.
     \label{fig:khione_modules}
 \end{figure}
 
-To ease the comprehension of the models included in
-\khione, it can be divided into several modules as shown in figure \ref{fig:khione_modules}:
-
 \begin{itemize}
-    \item A key component of \khione that both serve the frazil ice module and ice cover module is the heat exchanges with the atmosphere module. The models available in \khione are presented in chapter \ref{chapter:heat_exchanges}.
     \item The most advanced module of \khione deals with suspended frazil ice related processes.
-It consists in a set of advection-diffusion equations with source terms which allows
+It consists in a set of advection-diffusion equations with source terms which allow
 the modeling water temperature (supercooling), salinity and suspended frazil ice evolution.  
 In practice \khione uses the tracer transport components of \telemac2D and 
 advection and diffusion operators are solved within the latter. Therefore only processes 
@@ -86,12 +89,13 @@ submerged racks which can be modeled with \khione, see chapter \ref{chapter:clog
     \item The last and more complex module deals with ice cover related models. It includes the formation and transport of
 ice cover as well as thermal expansion (or decay) of the ice cover. Additionally the interactions with the tracers
 and with hydrodynamics is also taken into consideration. Ice cover related models are presented in the chapter \ref{chapter:ice_cover}.
+    \item A key component of \khione that both serve the frazil ice module and ice cover module is the heat exchanges with the atmosphere model. The models available in \khione are presented in chapter \ref{chapter:heat_exchanges}.
 \end{itemize}
 
 
 \begin{WarningBlock}{Note:}
-    The modeling of ice cover processes is still very much work in progress in \khione.
-    Ice cover dynamics as well as mass/heat exchanges between tracers and ice cover are not yet included in \khione (V8P2). The coupling with external ice cover models is advised for ice cover related applications.
+    The modeling of ice cover processes is still a work in progress in \khione.
+    Ice cover dynamics as well as mass/heat exchanges between tracers and ice cover are not yet fully included in \khione (V8P2). The coupling with external ice cover models is advised for ice cover related applications.
 \end{WarningBlock}
 
 %===============================================================================
@@ -102,8 +106,8 @@ and with hydrodynamics is also taken into consideration. Ice cover related model
 This file contains the necessary information for running a simulation with \khione, it also must include the values of parameters that are different from the default values (as specified in the dictionary file \texttt{khione.dico}):
 \begin{itemize}
 \item Input and output files 
-\item Physical parameters
-\item Numerical options 
+\item Ice processes
+\item Physical and numerical parameters 
 \end{itemize}
 
 \paragraph{Sketch of the \khione's steering file (\texttt{*.cas})}
@@ -146,7 +150,7 @@ This file contains the necessary information for running a simulation with \khio
 ...
 \end{lstlisting}
 
-
+~\newline
 \subsection{Activation of ice processes}
 
 \subsubsection{Suspended Frazil ice module}
@@ -160,8 +164,8 @@ Multiple classes of frazil can be selected, noted $C_k$, as described later on, 
 be the number of frazil classes $+1$. 
     \item If \telkey{SALINITY=YES} in the \khione steering file, one additional tracer
 is added to model salinity. This also affects the computation of the freezing temperature and include
-salt rejection effect due to frazil ice formation ()See chapter \ref{chapter:tracers}).
-The tracers are then water temperature ($T$), salinity ($S$) and frazil ice volume fractions ($C_k$)
+salt rejection effect due to frazil ice formation (See chapter \ref{chapter:tracers}).
+Consequently the tracers are water temperature ($T$), salinity ($S$) and frazil ice volume fractions ($C_k$)
 respectively. 
     \item If \telkey{CLOGGING ON BARS=YES} the frazil ice accumulation on trash racks is activated.
 See chapter \ref{chapter:clogging} for additional details.
@@ -207,10 +211,10 @@ with \khione and the \telemac2D steering file should include the following infor
 
 Depending on ice processes selected in the \khione steering file multiple tracers 
 are included in the simulation. Tracer initial and boundary conditions must be defined within the \telemac2D steering file.
-Tracers are always store in the same order, starting from water temperature followed by salinity and then by 
+Tracers are always stored in the same order, starting from water temperature followed by salinity and then by 
 frazil volume fractions (frazil classes being stored from the lowest to the widest radius).
-By default, only water temperature and frazil volume fraction are defined, in the \telemac2D steering file,
-one must provide the following information:
+By default, only water temperature and frazil volume fraction are defined, in that case, 
+the user must provide the following information in the \telemac2D steering file:
 \lstset{language=TelemacCas,
         basicstyle=\scriptsize\ttfamily}
 \begin{lstlisting}
@@ -233,7 +237,7 @@ Atmospheric drivers are a key part of any ice modeling study.
 There are two ways provide atmospheric data to your simulations.
 If not provided via a atmospheric data file, 
 meteorological variables are considered constant during the simulation and can be defined in the 
-\khione steering file:
+\khione steering file like so:
 
 \lstset{language=TelemacCas,
         basicstyle=\scriptsize\ttfamily}
@@ -243,19 +247,19 @@ meteorological variables are considered constant during the simulation and can b
 /  (USE IF NO METEO.lqd IN T2D STEERING FILE)
 /----------------------------------------------------------------------
 /
- AIR TEMPERATURE      = -15.0
- DEWPOINT TEMPERATURE =   0.0
- CLOUD COVER          =   0.0
- VISIBILITY           =   1.E9
- RAIN                 =   0.0
- WIND XY-COMPONENTS   =   0.;0.
+ AIR TEMPERATURE      =  -10.0
+ DEWPOINT TEMPERATURE =    0.0
+ CLOUD COVER          =    0.0
+ VISIBILITY           = 1000.0
+ RAIN                 =    0.0
+ WIND XY-COMPONENTS   =    0.;0.
  RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
 ...
 \end{lstlisting}
 
 If provided in the \telemac2D steering file
 the atmospheric data file should contain all the meteorological data required by the chosen
-atmosphere-water heat exchange model. An example of atmospheric data file is given below:
+atmosphere-water heat exchange model. An example of atmospheric data file is given below.
 
 \lstset{language=TelemacCas,
         basicstyle=\scriptsize\ttfamily}
@@ -266,16 +270,16 @@ atmosphere-water heat exchange model. An example of atmospheric data file is giv
 # TIME : Time (in seconds)
 # TAIR : Air Temperature (in oC)
 # WINDS: Wind Speed (m/s)
-# CLDC : Cloud Cover (in octas)
+# CLDC : Cloud Cover (in tenths)
 # PATM : Atmospheric Pressure (in Pa)
 # RAIN : Rain (in m)
 #
 T         TAIR     CLDC      TDEW      VISBI     SNOW      PLUIE     WINDS
-s         degC     octa      degree               mm        mm        m/s
-0.        -15.       0.        0.       1000.      0         0         0.
-3600.     -15.       0.        0.       1000.      0         0         0.
-7200.      15.       0.        0.       1000.      0         0         0.
-10800.     15.       0.        0.       1000.      0         0         0.
+s         degC     tenths    degree               mm        mm        m/s
+0.        -10.       0.        0.       1000.      0         0         0.
+3600.     -11.       1.        0.       1000.      0         0         0.
+7200.      -9.       2.        0.       1000.      0         0         0.
+10800.     -8.       0.        0.       1000.      0         0         0.
 \end{lstlisting}
 
 
