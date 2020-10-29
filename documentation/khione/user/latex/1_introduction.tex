@@ -1,0 +1,208 @@
+% \renewcommand{\labelitemi}{$\blacktriangleright$}
+% \renewcommand{\labelitemi}{$\triangleright$}
+ \renewcommand{\labelitemi}{$\rhd$}
+% \renewcommand{\labelitemi}{$\centerdot$}
+
+%===============================================================================
+\chapter{Introduction}
+%===============================================================================
+
+~\newline
+
+\khione takes its name from the Greek goddess of snow and ice, daughter of Borea (the god of the cold northern wind), and who had a son with Poseidon (the god of the sea). \khione is a component of the open TELEMAC system, which focuses on modelling ice processes.\newline
+
+Various ice processes can occur in cold regions during winter periods. These include complex interactions between thermal exchanges and ice dynamics coupled with hydrodynamics. The presence of ice in waters affects the design and operation of coastal and riverine infrastructure and projects in addition to impacts on ecological and environmental conditions of the river.
+
+\section{Positioning \khione within the ice modelling history}
+
+Numerical modelling studies have played an important role in river and coastal engineering, particularly so with ice modelling. The complexity of the formation and evolution of an ice sheet, as a result of heat exchanges at the  air-ice-water interfaces, and its interaction with the underlying hydrodynamics, have restricted physical modelling studies to idealised experiments in flumes. Additionally, it is very difficult to scale ice structural dynamic processes such as accumulation of surface ice fragments in channels \cite{Kennedy1981}, \cite{ashton1986river}.\newline
+
+Mathematical models can be a useful tool to investigate the numerous processes that interact in river systems under different flow, weather, and operational conditions. Thermal-ice processes have been considered in mathematical models with increasing complexity in the past couple of decades \cite{shen2010mathematical}. \cite{lal1991mathematical} developed a one-dimensional river ice model, RICE, which has been improved by \cite{shen1995numerical}, and \cite{kandamby2010numerical}. The model is capable of simulating unsteady flow and ice processes in channel networks over a long winter period. Many river ice processes require two-dimensional analysis. A two-dimensional river ice dynamics model, DynaRICE, was developed by \cite{shen2000sph} and \cite{liu2003two}. The hydrodynamic model includes the treatment of transcritical flows and wet-dry bed transitions. The DynaRICE models were extended to incorporate thermal-ice processes (\cite{liu2006two}, \cite{shen2010mathematical}, \cite{huang2012modeling}). Simulation of water temperature with super-cooling, frazil ice concentration, surface ice transport, ice cover progression, undercover ice transport, thermal growth and decay of ice covers, and ice-cover stability were included.\newline
+
+\khione was developed to allow the users to study ice related problems coupled with hydrodynamics.
+It was initially developed through a collaboration project between EDF-R\&D, HR Wallingford and Clarkson University and
+incorporated many components of the DynaRICE modeling software (like super-cooling and frazil ice) but  
+surface ice transport was not fully integrated in KHIONE by then.
+Since this collaboration EDF-R\&D maintained the module, developped and incorporated new models like the multi-class frazil ice model.
+
+%===============================================================================
+~\newline
+\section{Running a simulation with \khione}
+
+\subsection{\khione's steering file}
+This file contains the necessary information for running a simulation with \khione, it also must include the values of parameters that are different from the default values (as specified in the dictionary file \texttt{khione.dico}):
+\begin{itemize}
+\item Input and output files 
+\item Physical parameters
+\item Numerical options 
+\end{itemize}
+
+\paragraph{Sketch of the \khione's steering file (\texttt{*.cas})}
+
+\lstset{language=TelemacCas,
+        basicstyle=\scriptsize\ttfamily}
+\begin{lstlisting}
+/----------------------------------------------------------------------
+/
+/ Steering file for: KHIONE
+/
+/----------------------------------------------------------------------
+/  FILES
+/----------------------------------------------------------------------
+/
+ GEOMETRY FILE                = 'geo_longflume.slf'
+ BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
+/
+/----------------------------------------------------------------------
+/  PROCESSES
+/----------------------------------------------------------------------
+/
+ HEAT BUDGET = YES
+ SALINITY = YES
+ BORDER ICE COVER = YES
+ CLOGGING ON BARS = YES
+...
+/----------------------------------------------------------------------
+/  METEOROLOGY
+/----------------------------------------------------------------------
+/
+ ATMOSPHERE-WATER EXCHANGE MODEL = 3
+...
+/----------------------------------------------------------------------
+/  FRAZIL ICE
+/----------------------------------------------------------------------
+/
+ NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 1
+ FRAZIL CRYSTALS RADIUS = 1.E-4
+...
+\end{lstlisting}
+
+\subsection{Coupling with \telemac2D}
+
+\khione, unlike other components of the open TELEMAC system, cannot be run in a stand-alone mode because ice processes are intertwined with hydrodynamic processes. Instead, a simulation using \khione, is carried out through \telemac{2D} coupled
+with \khione:
+
+\lstset{language=TelemacCas,
+        basicstyle=\scriptsize\ttfamily}
+\begin{lstlisting}
+...
+/----------------------------------------------------------------------
+/  THERMIC PROCESS
+/----------------------------------------------------------------------
+/
+ COUPLING WITH                = 'KHIONE'
+ KHIONE STEERING FILE         = 'ice_frazil_growth.cas'
+ ASCII ATMOSPHERIC DATA FILE  = 't2d_frazil_growth_meteo.lqd'
+/
+...
+\end{lstlisting}
+
+\subsection{Meteorological data}
+
+Atmospheric drivers are a key part of any ice modeling study.
+There are two ways provide atmospheric data to your simulations.
+If not provided via a atmospheric data file, 
+meteorological variables are considered constant during the simulation and can be defined in the 
+\khione steering file:
+
+\lstset{language=TelemacCas,
+        basicstyle=\scriptsize\ttfamily}
+\begin{lstlisting}
+/----------------------------------------------------------------------
+/  METEOROLOGY PARAMETERS
+/  (USE IF NO METEO.lqd IN T2D STEERING FILE)
+/----------------------------------------------------------------------
+/
+ AIR TEMPERATURE      = -15.0
+ DEWPOINT TEMPERATURE =   0.0
+ CLOUD COVER          =   0.0
+ VISIBILITY           =   1.E9
+ RAIN                 =   0.0
+ WIND XY-COMPONENTS   =   0.;0.
+ RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
+...
+\end{lstlisting}
+
+If provided in the \telemac2D steering file
+the atmospheric data file should contain all the meteorological data required by the chosen
+atmosphere-water heat exchange model. An example of atmospheric data file is given below:
+
+\lstset{language=TelemacCas,
+        basicstyle=\scriptsize\ttfamily}
+\begin{lstlisting}
+# Meteo File
+#
+# Columns order:
+# TIME : Time (in seconds)
+# TAIR : Air Temperature (in oC)
+# WINDS: Wind Speed (m/s)
+# CLDC : Cloud Cover (in octas)
+# PATM : Atmospheric Pressure (in Pa)
+# RAIN : Rain (in m)
+#
+T         TAIR     CLDC      TDEW      VISBI     SNOW      PLUIE     WINDS
+s         degC     octa      degree               mm        mm        m/s
+0.        -15.       0.        0.       1000.      0         0         0.
+3600.     -15.       0.        0.       1000.      0         0         0.
+7200.      15.       0.        0.       1000.      0         0         0.
+10800.     15.       0.        0.       1000.      0         0         0.
+\end{lstlisting}
+
+%===============================================================================
+~\newline
+\section{Ice processes}
+
+Modeling river ice processes is a daunting task as it requires to 
+properly take into account multiple physical processes and the interactions between them.
+An overall vue of the main processes that occur during a freeze-up period are 
+presented in figure \ref{fig:river_ice_processes_schematic} from the supercooling phase
+to the formation of an ice cover. The purpose of \khione is to allow the modeling 
+of most of these processes.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.2]}{./graphics/processes.png}
+    \end{center}
+    \caption{Overview of river ice processes}
+    \label{fig:river_ice_processes_schematic}
+\end{figure}
+
+\khione can be divided into two main modules as shown in figure \ref{fig:khione_modules}:
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.2]}{./graphics/modules.png}
+    \end{center}
+    \caption{\khione modules}
+    \label{fig:khione_modules}
+\end{figure}
+
+\subsection{Frazil ice related processes}
+
+The first and most advanced module of \khione deals with suspended frazil ice related processes.
+It allows the modeling of water temperature evolution (heat exchanges with atmosphere, supercooling)
+and suspended frazil ice as well as salinity.
+This module consists in a set of tracer advection-diffusion equations with source terms. 
+When setting \telkey{HEAT BUDGET=YES} (YES by default) two tracers are defined, the first one being
+the water temperature, noted $T$ and the second one being the suspended frazil ice volume fraction, noted $C$.
+Multiple classes of frazil can be selected as described later on, in which case the number of tracer will
+be the number of classes $+1$. If \telkey{SALINITY=YES} in the \khione steering file, one additional tracer
+is added to model salinity. Then the tracers are water temperature, salinity and frazil ice volume fractions
+respectively.
+
+
+\subsection{Ice cover related processes}
+
+The modeling of ice cover processes is still very much work in progress in \khione.
+It only incorporates one type of surface ice at the moment i.e. static border ice,
+which can be toggled
+with \telkey{BORDER ICE COVER=YES}. The effect of ice cover on hydrodyamics
+is modeled and can be set with \telkey{ICE COVER IMPACT ON HYDRODYNAMIC=YES}.
+
+
+
+\begin{WarningBlock}{Note:}
+    Ice cover dynamics as well as mass excahnges between suspended frazil ice and ice cover are not yet implemented in \khione V8P2. The coupling with external ice cover models is advised for ice cover related applications.
+\end{WarningBlock}
+
+
+\clearpage
