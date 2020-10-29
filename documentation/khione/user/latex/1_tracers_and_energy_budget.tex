@@ -1,26 +1,61 @@
 % \renewcommand{\labelitemi}{$\blacktriangleright$}
-\renewcommand{\labelitemi}{$\triangleright$}
-% \renewcommand{\labelitemi}{$\rhd$}
+% \renewcommand{\labelitemi}{$\triangleright$}
+ \renewcommand{\labelitemi}{$\rhd$}
 % \renewcommand{\labelitemi}{$\centerdot$}
 
 %This chapter presents the theoretical aspects of the developments made so far, with regard to \khione, the ice modelling component of the open TELEMAC system. These include modules relating to the heat budget, water temperature and frazil concentration, the ice dynamics, the freeze up processes, in addition to the effects ice has on hydrodynamics. An additional module relating to the mechanical breakup will be added shortly to complement and complete the existing ice processes.
 
+
+
+%TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO
+%\begin{lstlisting}
+%1 : MEYER-PETER and MUELLER
+%2 : EINSTEIN-BROWN 
+%\end{lstlisting}
+%\begin{WarningBlock}{Note:}
+%    blabla
+%\end{WarningBlock}
+%\renewcommand{\labelitemi}{\textbullet}
+%\renewcommand{\labelitemi}{$\triangleright$}
+
 ~\newline
 %===============================================================================
-\chapter{Energy Budget (heat exchanges with the atmosphere)}
+\chapter{Heat exchanges with the atmosphere}
 %===============================================================================
 The thermal regime of the surface in contact with the atmosphere (water or ice) affects the surface ice evolution from freeze-up to breakup. This section describes heat fluxes or exchanges at the interface atmosphere - ice/water, as programmed within \khione.\newline
 
-There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearised formulation, the parameters of which should be calibrated.\newline
+There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearized formulation, the parameters of which should be calibrated.
+The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MODEL}:
+\begin{lstlisting}
+1 : LINEARISED FORMULA
+2 : MODEL WITH COMPLETE BALANCE
+\end{lstlisting}
 
-This process is activated by default and can be disabled with the keyword \telkey{HEAT BUDGET} = NO.
+%~\newline
+%\section{Meteorological data}
 
-% The keyword ICE2D THERMALSWITCH determines if this energy budget is applied. The type of the surface heat flux calculation is specified by the keyword WEATHER TYPE determined by one integer.
-% 0: linearized approximations of surface heat flux,
-% 1: linearized approximations of surface heat flux with solar radiation,
-% 2: detailed calculation with complete weather data for surface heat flux (default).
-% The meteorological data is consistent with the METO FILE of TELEMAC2D. Two parameters, dew point and visibility, are added in METO FILE. In addition, the simplified linearized formulas are built in when the required meteorological data for surface heat exchange components is not available.
+~\newline
+\section{Linear Approximation}
 
+The required meteorological data necessary to compute full surface heat exchange may not be readily available at a project site. 
+Therefore, the use of a simplified linearized formula has been popular in ice engineering. 
+However, the heat exchange coefficients in linear models need to be calibrated. 
+Since the diurnal variation of solar radiation and air temperature could be important to some of the ice processes such as frazil ice evolution, the linearized expression may include a component proportional to the difference between the water surface temperature $T_{water}$ and the air temperature $T_{air}$, 
+and a temperature independent short wave radiation component (Dingman and Assur 1969):
+
+\begin{equation} \label{eq:philin}
+\phi = \phi_R + \alpha + \beta ( T_{air} - T_{water} )
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $\phi_R$ is the net short wave radiation, which is a function of the nubulosity and the solar constant, which can be adjusted with the keyword \telkey{SOLAR CONSTANT}
+	\item $\alpha$ an empirical constant that can be tuned via the keyword \telkey{WATER-AIR HEAT EXCHANGE CONSTANT}.
+	\item $\beta$ an empirical constant that can be tuned via the keyword \telkey{WATER-AIR HEAT EXCHANGE COEFFICIENT}.
+\end{itemize}
+
+
+~\newline
 \section{Comprehensive thermal budget formulation}
 
 Two models are avaliable for the for the water-atmosphere exchange model. It can be choose with the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MODEL} (default = 0). The choices are:
@@ -47,12 +82,20 @@ for the linearised model, and:
 
 for the model with complete balance, in which,
 \begin{itemize}
-	\item  $\phi^*$ is the total surface heat flux with the air, also noted $\phi^*_{wa}$ between air and water or $\phi^*_{wi}$ between air and ice
+	\item  $\phi$ is the total surface heat flux with the air, %also noted $\phi^*_{wa}$ between air and water %or $\phi^*_{wi}$ between air and ice
 	\item  $\phi_R$ is the net short wave radiation, which is the difference between the incoming solar radiation $\phi_{ri}$ and the solar radiation reflected back to the atmosphere  $\phi_{rr}$
 	\item  $\phi_B$ is the effective back radiation or terrestrial radiation, which is the net balance of the atmospheric long-wave radiation reaching the surface water $\phi_{ba}$, the fraction of the atmospheric radiation reflected back by the surface water $\phi_{br}$, and the long wave radiation emitted by the surface water $\phi_{bs}$;
 	\item  $\phi_E$ is the evaporation heat transfer
 	\item  $\phi_H$ is the conductive or sensible heat transfer;
 	\item  $\phi_P$ is the heat transfer due to precipitation.
+    \item  $C_B$, $C_E$, $C_H$ and $C_P$ are calibration coefficient, with default values of $1$, that can be adjusted
+    via the folling keywords:
+\begin{lstlisting}
+COEFFICIENT FOR CALIBRATION OF BACK RADIATION
+COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT
+COEFFICIENT FOR CALIBRATION OF CONDUCTIVE HEAT TRANSFERT
+COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
+\end{lstlisting}
 \end{itemize}
 
 % In TELEMAC-2D the short wave radiation is a user input. The conductive and evaporation heat transfer formulas in TELEMAC-2D are different from the ones used here, since \Khione uses formulas more suitable for cold winter applications.
@@ -198,7 +241,7 @@ in which,
    \item $\phi_{br}$ is the reflected long wave radiation.
 \end{itemize}
 
-Among all the heat exchange components, the long wave radiation from the surface has the largest magnitude. The Stefan-Boltzman law gives
+Among all the heat exchange components, the long wave radiation from the surface has the largest magnitude. The Stefan-Boltzmann law gives
 
 \begin{equation} \label{eq:phibs}
    \phi_{bs}=\epsilon_s\sigma T_{sk}^4
@@ -207,7 +250,7 @@ Among all the heat exchange components, the long wave radiation from the surface
 in which,
 \begin{itemize}
 	\item $\epsilon_s$ is the emissivity of the surface;
-  \item $\sigma$ is the Stefan-Boltzman constant, $5.67\times10^{-8}$ [Wm$^{-2}$K$^{-4}$], and
+    \item $\sigma$ is the Stefan-Boltzman constant, $5.67\times10^{-8}$ [Wm$^{-2}$K$^{-4}$], and
 	\item $T_{sk}$ is the surface temperature in the absolute scale [K].
 \end{itemize}
 
@@ -240,12 +283,12 @@ e_a &= \frac{R_H}{100}\ e_s
 
 in which,
 \begin{itemize}
-	\item $e_a$ is the vapour pressure, in [mb],
+	\item $e_a$ is the vapor pressure, in [mb],
 	\item $R_H$ is the relative humidity in percentage, and
-	\item $e_s$ is the saturated vapour pressure
+	\item $e_s$ is the saturated vapor pressure
 \end{itemize}
 
-Vapour pressure can be determined by computing the saturated pressure at dew point. The Goff-Grath-Murray formula, \cite{goff1946low}, is used to compute saturated vapour pressure
+Vapour pressure can be determined by computing the saturated pressure at dew point. The Goff-Grath-Murray formula, \cite{goff1946low}, is used to compute saturated vapor pressure
 
 \begin{itemize}
 	\renewcommand{\labelitemi}{\textbullet}
@@ -298,7 +341,7 @@ K_n &= 8.0+0.35(\ T_s-Ta\ )
 
 in which,
 \begin{itemize}
-  \item $T_a$ is the air temperature in $^{\circ}$C,
+    \item $T_a$ is the air temperature in $^{\circ}$C,
 	\item $T_s$ is the surface temperature (water or ice) in $^{\circ}$C,
 	\item $e_{so}$ is the saturated vapour pressure corresponding to the surface temperature, in mb,
 	\item $e_a$ is the vapour pressure corresponding to air temperature at 2 m above the surface, in mb, and
@@ -333,36 +376,6 @@ in which,
 
 When the precipitation is in the form of rainfall, the rate of heat loss, i.e.\ negative heat gain, can be calculated as $\phi_P=A_pC_p(T_w-T_a)$, with $A_p$ the rainfall rate and $C_p=4.215\times10^3$ $[J^{\circ}C/kg]$ the specific heat of water. The rainfall effect is generally small because the only contribution is the due to the specific heat effect associated with the difference in temperature between the water and the rain.
 
-~\newline
-\section{Linear Approximations}
-
-The required meteorological data necessary to compute surface heat exchange components described above may not be readily available at a project site. Therefore, the use of a simplified linearised formula has been popular in ice engineering. However, the heat exchange coefficients in linear models need to be calibrated. Since the diurnal variation of solar radiation and air temperature could be important to some of the ice processes such as frazil ice evolution, the linearised expression may include a component proportional to the difference between the surface temperature $T_s$ and the air temperature $T_a$, and a temperature independent short wave radiation component (Dingman and Assur 1969):
-
-\begin{equation} \label{eq:philin}
-\phi^* = \phi_R + \alpha'+\beta'\Big(\ T_s-T_a\ \Big)
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $\phi_R$ is the net short wave radiation, and
-	\item $\alpha'$ and $\beta'$ are empirical constants.
-\end{itemize}
-
-% For air-water heat exchange, $\alpha'$ and $\beta'$ are given by keywords CONSTANT ALPHA FOR TOTAL HEAT EXCHANGE OVER WATER and CONSTAT BETA FOR TOTAL HEAT EXCHANGE OVER WATER (default 50.0 $[W/m^2]$ and 20.0 $[W/m^2/^{\circ}C]$).
-% For air-ice heat exchange, $\alpha'$ and $\beta'$ are given by keywords CONSTANT ALPHA FOR TOTAL HEAT EXCHANGE OVER ICE and CONSTAT BETA FOR TOTAL HEAT EXCHANGE OVER ICE (default 50.0 $[W/m^2]$ and 20.0 $[W/m^2/^{\circ}C]$).
-
-For long term simulations, if the diurnal variations are not of significant interest, the linear equation can be further simplified to
-
-\begin{equation} \label{eq:phili2}
-\phi^* = \alpha^*\Big(\ T_s-T_a\ \Big)
-\end{equation}
-
-in which,
-\begin{itemize}
-	\item $\alpha^*$ is an empirical constant.
-\end{itemize}
-
-% $\alpha^*$ is supplied by the keyword CONSTANT ALPHAS FOR LINEARIZED SURFACE HEAT EXCHANGE (default 20.0 $[W/m^2/^{\circ}C]$).
 
 ~\newline
 %===============================================================================
@@ -372,7 +385,7 @@ in which,
 %---------------------------------------------------------------------------
 \section{Suspended Frazil Ice}
 
-There are two models available in KHIONE to describe frazil ice evolution, the mono-class
+There are two models available in \khione to describe frazil ice evolution, the mono-class
 and the multi-class models. The number of classes is selected with the keyword
 \telkey{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE}. When only one class is selected, the mono-class
 model is selected otherwise the multi-class is used.
@@ -444,7 +457,7 @@ where
 	\item $K_w$ is the thermal conductivity of water,
 	\item $T_i$ the crystal temperature assumed to be equal to the freezing temperature $T_f(S)$ which depends on the salinity $S$ such that $T_f(S) = -0.0575S + 0.00171S^{3/2} - 0.00021S^2$,
     \item $l_k$ is the characteristic length scale of the $k$th class, supposed to be equal to $r_k$ as suggested in \cite{holland_JFM_2005, holland_2006},
-    \item $Nu_k$ is the Nusselt number associated with the $k$th class. Different methods can be selected to estimate the nusselt number via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
+    \item $Nu_k$ is the Nusselt number associated with the $k$th class. Different methods can be selected to estimate the Nusselt number via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
 \end{itemize}
 
 \begin{WarningBlock}{Note:}
@@ -486,7 +499,8 @@ where
 are used \cite{holland_JFM_2005}.
 \end{itemize}
 
-When only one class of frazil is selected, the source term for frazil ice is defined by:
+For the mono-class frazil ice model (when only one class of frazil is selected),
+ the source term for frazil ice is defined by:
 \begin{equation}
 S_{GM} = (1-H)M_{1} + HG_{1}.
 \label{eq:model:sgm:monoclass}
@@ -495,12 +509,13 @@ S_{GM} = (1-H)M_{1} + HG_{1}.
 \paragraph{Nusslet number}
 The Nusselt number $Nu_k$ model can be chosen via the Keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
 The available models are:
-\begin{lstlisting}[frame=trBL]
-1 : WADIA (1974) AND BATCHELOR (1980)
+\begin{lstlisting}
+1 : WADIA (1974) & BATCHELOR (1980)
 2 : CONSTANT NUSSELT NUMBER
 \end{lstlisting}
 
-When \telkey{MODEL FOR THE NUSSELT NUMBER=1}
+\begin{enumerate}
+\item When \telkey{MODEL FOR THE NUSSELT NUMBER=1}
 the Nusselt number $Nu_k$ is defined with the parametrization initially proposed in \cite{Batchelor_1980} and
 \cite{wadia_1974} and summerized in \cite{daly_1984} and \cite{holland_2006}.
 Let us define the Kolmogorov length scale
@@ -551,22 +566,14 @@ in which
   \label{fig:nusselt}
 \end{figure}
 
+\item When \telkey{MODEL FOR THE NUSSELT NUMBER=2}, the Nusselt number is set to a constant value for each class which can be adjusted 
+with the keyword \telkey{NUSSELT NUMBER} (set to $1$ by default).
+\end{enumerate}
+
 \begin{WarningBlock}{Note:}
     When using \telkey{MODEL FOR THE NUSSELT NUMBER=1}, turbulent parameters need to be estimated using
     \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=1 or 2}. See section \ref{turbulence} for additional details.
 \end{WarningBlock}
-
-When \telkey{MODEL FOR THE NUSSELT NUMBER=2}, the nusselt number is set to a constant value for each class which can be adjusted
-with the keyword \telkey{NUSSELT NUMBER} (set to $1$ by default).
-
-%TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO:TODO
-%\begin{lstlisting}[frame=trBL]
-%1 : MEYER-PETER and MUELLER
-%2 : EINSTEIN-BROWN
-%\end{lstlisting}
-%\begin{WarningBlock}{Note:}
-%    blabla
-%\end{WarningBlock}
 
 %---------------------------------------------------------------------------
 \subsection{Secondary nucleation}
@@ -574,9 +581,16 @@ with the keyword \telkey{NUSSELT NUMBER} (set to $1$ by default).
 
 When frazil crystals collide, new nuclei are detached
 which increases the volume fraction of the smallest particles.
-This is known as the secondary nucleation process.
-Secondary nucleation can be modelled using an approximation of the
-collision frequency between particles \cite{Omstedt_1994}.
+This is known as the secondary nucleation process. 
+There is two variants of secondary nucleation model implemented in \khione 
+which can be selected with the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION}:
+\begin{lstlisting}
+0 : NO SECONDARY NUCLEATION
+1 : SVENSSON & OMSTEDT (1994)
+2 : WANG & DOERING (2005)
+\end{lstlisting}
+Secondary nucleation is modeled  (in model 1 or 2) using an approximation of the
+collision frequency between particles \cite{Omstedt_1994}. 
 A particle with a velocity $w^r_k$ relative to the fluid sweeps a volume $\delta V = w^r_k \pi r_k^2 \delta t$
 during $\delta t$.
 The collision frequency can be estimated as $f^k_{coll} \sim \widetilde{n} \delta V n_k / \delta t$,
@@ -609,14 +623,6 @@ S_{SN}^{k}=
 \label{eq:model:ssn:source}
 \end{equation}
 
-There is two variants of this model implemented in KHIONE which can be selected with the
-\telkey{MODEL FOR THE SECONDARY NUCLEATION}:
-\begin{lstlisting}[frame=trBL]
-0 : NO SECONDARY NUCLEATION
-1 : SVENSSON AND OMSTEDT (1994)
-2 : WANG AND DOERING (2005)
-\end{lstlisting}
-
 \begin{WarningBlock}{Note:}
     The secondary nucleation source term is only computed if $N_c > 1$. If $N_c = 1$
     the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} is set to $0$.
@@ -625,14 +631,15 @@ There is two variants of this model implemented in KHIONE which can be selected 
 \paragraph{Rise velocity of frazil crystals}
 Different empirical approaches are proposed in the literature to estimate the rise velocity $w_k$.
 The model can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY}:
-\begin{lstlisting}[frame=trBL]
+\begin{lstlisting}
 1 : DALY (1984)
 2 : MATOUSEK (1992)
 3 : GOSIK & OSTERKAMP (1983)
 \end{lstlisting}
 
-If \telkey{MODEL FOR THE BUOYANCY VELOCITY=1} the forumlation proposed by Daly
-\cite{daly_1984} for Stokes range,
+\begin{enumerate}
+\item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=1} the formulation proposed by Daly 
+\cite{daly_1984} for Stokes range, 
 intermediate range and fully turbulent range is used,
 for which the rise velocity is given by:
 \begin{equation}
@@ -655,13 +662,14 @@ This formulation was later simplified into $w_k=30r_k^{1.2}$ which only
 takes into account the intermediate range (units for radius and rise velocity in this formulation
 are cm and cm/s).
 
-If \telkey{MODEL FOR THE BUOYANCY VELOCITY=2} an empirical formulation proposed by
+\item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=2} an empirical formulation proposed by
 Matousek \cite{matouvsek1992frazil} is used leading to:
 \begin{equation}
 w_k=1.31\cdot10^{-5}( 2 r_k^{0.29} e_k^{0.61} / \nu )
 \end{equation}
 
-If \telkey{MODEL FOR THE BUOYANCY VELOCITY=3} the formulation proposed by
+
+\item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=3} the formulation proposed by 
 Gosik and Osterkamp in \cite{gosink1983measurements} for fully turbulent range
 is used and the rise velocity is estimated with:
 \begin{equation}
@@ -669,6 +677,8 @@ w_k=\sqrt{\frac{4gr_k(\rho-\rho_i)}{R C_d \rho}}.
 \label{eq:rise_velocity}
 \end{equation}
 in which $C_d$ is the drag coefficient.
+\end{enumerate}
+
 All formulations are plotted on Figure \ref{fig:rise_velocity} with $R=8$ and $C_d=2$.
 \begin{figure}[H]
   \centering
@@ -677,11 +687,23 @@ All formulations are plotted on Figure \ref{fig:rise_velocity} with $R=8$ and $C
   \label{fig:rise_velocity}
 \end{figure}
 
-
 %---------------------------------------------------------------------------
 \subsection{Flocculation}
 \label{section:flocculation}
 
+The flocculation model can be selected with the keyword 
+\telkey{MODEL FOR THE FLOCCULATION AND BREAKUP}:
+\begin{lstlisting}
+0 : NO FLOCCULATION
+1 : SVENSSON AND OMSTEDT (1994)
+\end{lstlisting}
+
+If \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP=1}, 
+the flocculation source term is defined in Equation \eqref{eq:model:sfb:source}.
+\begin{equation}
+S_{FB}^{k}=\beta_{k-1}C_{k-1} -\beta _{k}C_{k}.
+\label{eq:model:sfb:source}
+\end{equation}
 Floculation and breakup are supposed to result only in a net increase in scales \cite{Omstedt_1994}.
 The effectiveness of class jumps is
 supposed to be linearly dependent on radius:
@@ -689,25 +711,57 @@ supposed to be linearly dependent on radius:
 \beta_k = a_{floc} \dfrac{r_k}{r_1},
 \label{eq:model:sfb:beta_k}
 \end{equation}
-where $a_{floc}$ represents the proportion of frazil crystals that move from class $k$ to $k+1$ per second.
-A value of $a_{floc}=10^{-4} s^{-1}$ is suggested in \cite{Omstedt_1994} based on a size distribution spectrum.
-The flocculation source term is defined in Equation \eqref{eq:model:sfb:source}.
-\begin{equation}
-S_{FB}^{k}=\beta_{k-1}C_{k-1} -\beta _{k}C_{k}.
-\label{eq:model:sfb:source}
-\end{equation}
+where
+\begin{itemize}
+	\item $a_{floc}$ represents the proportion of frazil crystals that move from class $k$ to $k+1$ per second,
+    which can be tuned with the keyword \telkey{FLOCCULATION AFLOC PARAMETER}.
+    \item $r_k$ is the radius of the $k$th class
+    \item $r_1$ is the radius of the first class
+\end{itemize}
 
 \begin{WarningBlock}{Note:}
-    The flocculation source term is only computed if $N_c > 1$.
+    The flocculation source term is only computed if $N_c > 1$. If $N_c = 1$
+    the keyword \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP} is set to $0$.
 \end{WarningBlock}
 
 %---------------------------------------------------------------------------
 \subsection{Seeding}
 \label{section:seeding}
-%TODO
-% MODEL FOR FRAZIL SEEDING = 1
-% FRAZIL SEEDING RATE = 200.
-% MINIMUM NUMBER OF FRAZIL CRYSTALS = 2000
+
+Modeling primary nucleation is still a major difficulty in frazil studies as the seeding process is
+not fully understood yet. It depends on atmospheric conditions (snow, mist) and water impurities.
+In \khione there is two ways to introduce primary nuclei in the media, which can be selected via the keyword 
+\telkey{MODEL FOR FRAZIL SEEDING}:
+\begin{lstlisting}
+0 : NO SEEDING
+1 : MINIMUM CONC. THRESHOLD
+2 : CONSTANT SEEDING RATE
+3 : BOTH OPTIONS 1 AND 2
+\end{lstlisting}
+
+\begin{enumerate}
+\item If \telkey{MODEL FOR FRAZIL SEEDING=1} a minimum threshold of frazil volume fraction 
+is set to prevent frazil to decrease below this threshold. It is defined with a
+minimum number of nuclei per unit volume, which can be tuned via the keyword 
+\telkey{MINIMUM NUMBER OF FRAZIL CRYSTALS}. If multiple classes are selected, 
+the number of primary nuclei is equally shared between all classes.
+
+\item If \telkey{MODEL FOR FRAZIL SEEDING=2} a seeding rate is used, which corresponds 
+to a number of crystals per unit volume added per second, noted $\tau_{seeding}$.
+The seeding rate, noted $S_{SR}$ is then defined by $S^k_{SR} = V_k*\tau_{seeding}$.
+The seeding rate $\tau_{seeding}$ can be adjusted with the keyword \telkey{FRAZIL SEEDING RATE}.
+
+\item Both methods of seeding can be selected by setting \telkey{MODEL FOR FRAZIL SEEDING=3}.
+\end{enumerate}
+
+\begin{WarningBlock}{Note:}
+    If no seeding is selected i.e. \telkey{MODEL FOR FRAZIL SEEDING=0},
+    the first melting event will cause a decrease of frazil volume fraction 
+    until it reaches $0$ making any further thermal growth of frazil impossible
+    due to the nature of the model.
+    Therefore the introduction of new nuclei with seeding methods 1, 2 or 3 are mandatory
+    to allow multiple freezz-up and melting sequences.
+\end{WarningBlock}
 
 %%---------------------------------------------------------------------------
 %\subsection{Gravitational removal}
@@ -722,7 +776,7 @@ S_{FB}^{k}=\beta_{k-1}C_{k-1} -\beta _{k}C_{k}.
 %S_p^k=w_k C_k.
 %\end{equation}
 
-%Additionally, a mass balance equation for the surface frazil ice layer needs to be introduced to ensure total frazil mass conservation. This can be achieved by either introducing a simple model for the convection of surface frazil ice or by coupling KHIONE with more advanced surface ice models.
+%Additionally, a mass balance equation for the surface frazil ice layer needs to be introduced to ensure total frazil mass conservation. This can be achieved by either introducing a simple model for the convection of surface frazil ice or by coupling \khione with more advanced surface ice models.
 %% In this study the advection, diffusion and thermal balance of the surface frazil sublayer is neglected.
 
 %---------------------------------------------------------------------------
@@ -735,10 +789,18 @@ by a temperature, subject to a heat balance defined as:
 \frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \nabla .(\nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}}
 \label{eq:model:temperature_water_phase}
 \end{equation}
-with $c_{p}= 4.1855 \times 10^3 J.kg^{-1}.K^{-1}$ the specific heat of water and $\phi$ the net heat flux at the free surface in $W.m^{-2}$. The heat source $S_{L}$ due to melting or freezing,
-can be written as $S_{L}= \rho L_i \delta_w - \rho c_p T_i \delta_w$,
-expressed in $W.m^{-3}$, where $T_i$ the crystal temperature, assumed to be equal to the freezing temperature and
-$\delta_w$ is the water volume change rate ($s^{-1}$) due to frazil ice evolution expressed as:
+where
+\begin{itemize}
+	\item $c_{p}= 4.1855 \times 10^3 J.kg^{-1}.K^{-1}$ is the specific heat of water,
+	\item $\phi$ is the net heat flux at the free surface in $W.m^{-2}$,
+	\item $S_{L}$ is the heat source due to melting or freezing of frazil ice expressed in $W.m^{-3}$.
+\end{itemize}
+The heat source due to melting or freezing can be written as $S_{L}= \rho L_i \delta_w - \rho c_p T_i \delta_w$,
+where
+\begin{itemize}
+	\item $T_i$ the crystal temperature, assumed to be equal to the freezing temperature,
+	\item $\delta_w$ is the water volume change rate ($s^{-1}$) due to frazil ice evolution,  expressed as
+\end{itemize}
 \begin{equation}
 \delta_w = - \frac{\rho_i}{\rho} \sum_{k=1}^{N_c} S^k_{GM}.
 \label{eq:dw}
@@ -767,37 +829,66 @@ Equation \eqref{eq:model:temperature_v1} can be further simplified by considerin
 +\frac{\rho_i L_i}{\rho c_{p}} \sum_{k=1}^{N_c} S^k_{GM}.
 \label{eq:model:temperature_v2}
 \end{equation}
-Both Equations \ref{eq:model:temperature_v1} and \eqref{eq:model:temperature_v2} were implemented
-in KHIONE in this study.
+Both Equations \eqref{eq:model:temperature_v1} and \eqref{eq:model:temperature_v2} are implemented
+in \khione and can be selected via the keyword \telkey{ENERGY BALANCE VERSION}:
+\begin{lstlisting}
+1 : SIMPLIFIED ENERGY BALANCE
+2 : FULL ENERGY BALANCE
+\end{lstlisting}
+
+For the mono-class frazil ice model (when only one class of frazil is selected),
+Equations \eqref{eq:model:temperature_v1} and \eqref{eq:model:temperature_v2} still 
+hold by replacing $\sum_{k=1}^{N_c} S^k_{GM}$ by $S_{GM}$.
 
 %---------------------------------------------------------------------------
 \section{Salinity balance}
 \label{salinity_balance}
 
-The salinity balance is given by:
+The salinity can be activated in the model with the keyword \telkey{SALINITY}.
+If  \telkey{SALINITY=YES}, the salinity balance is given by:
 \begin{equation}
 \frac{\partial S}{\partial t} + \vec{u}. \nabla S = \nabla . \left( \nu_{t,S} \nabla S \right)
 + S_{R} ,
 \label{eq:model:salinity}
 \end{equation}
-in which $\nu_{t,S}$ is the turbulent diffusivity and $S_{R}$ is the salt rejection source term.
-Salt rejection was taken into account in the single class model developed in \cite{omstedt_1985}.
-In the case of multiple classes, salt rejection can be expressed as a function of the water phase rate of volume change $\delta_w$.
-Finally the salinity rejection source can be calculated as in Equation \eqref{eq:model:salinity_rejection}
+in which
+\begin{itemize}
+	\item $\nu_{t,S}$ is haline the turbulent diffusivity,
+	\item $S_{R}$ is the salt rejection source term caused be the freezing or melting of frazil ice.
+\end{itemize}
+Salt rejection can be expressed as a function of the water phase rate of volume change $\delta_w$. 
+The salinity rejection source can be calculated as in Equation \eqref{eq:model:salinity_rejection}
 \begin{equation}
 S_{R} = \frac{\rho_i}{\rho} (S-S_i) \sum_{k=1}^{N_c} S^k_{GM},
 \label{eq:model:salinity_rejection}
 \end{equation}
-with $S_i$ the salinity of frazil crystals assumed to be equal to zero.
+with
+\begin{itemize}
+	\item $S_i$ the salinity of frazil crystals assumed to be equal to zero.
+\end{itemize}
+
+For the mono-class frazil ice model (when only one class of frazil is selected),
+Equations \eqref{eq:model:salinity_rejection} still 
+holds by replacing $\sum_{k=1}^{N_c} S^k_{GM}$ by $S_{GM}$.
 
 %---------------------------------------------------------------------------
 \section{Turbulence}
 \label{turbulence}
 
-Turbulence parameters required to compute the different sources defined above are
-estimated using the $k$-$\epsilon$ solver from TELEMAC-2D.
-A second option, suggested in \cite{shen_JHR_2010}, has been implemented to reduce computational cost for simple applications
-and relies on a depth averaged integration of $k$ and $\epsilon$ profiles defined as in Equations \eqref{eq:model:k_profile} and \eqref{eq:model:eps_profile}.
+Turbulence parameters required to compute the different sources defined above 
+can be estimated via different approaches selected via the keyword 
+\telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS}:
+\begin{lstlisting}
+0 : CONSTANT VALUES
+1 : MIXING LENGTH MODEL, SHEN (2010)
+2 : K-EPS MODEL OF TELEMAC-2D
+\end{lstlisting}
+
+\begin{enumerate}
+\item If \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=1}, the model 
+suggested in \cite{shen_JHR_2010} is used which 
+relies on a depth averaged integration of $k$ and $\epsilon$
+profiles defined as in Equations \eqref{eq:model:k_profile} and \eqref{eq:model:eps_profile}.
 \begin{equation}
 k(z)=\frac{u_{*}^{2}}{\sqrt{C_{\mu}}}(1-\frac{z}{h}),
 \label{eq:model:k_profile}
@@ -809,13 +900,15 @@ k(z)=\frac{u_{*}^{2}}{\sqrt{C_{\mu}}}(1-\frac{z}{h}),
 in which $u_{*}$ is the friction velocity.
 The profiles are integrated between the upper bound of the
 viscous boundary layer and the free surface \cite{shen_JHR_2010}.
-Turbulent viscosities are then computed as $\nu_{t} = C_{\mu} \frac{k^2}{\epsilon}$.
-
+\item If \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=2} turbulence parameters
+are estimated using the $k$-$\epsilon$ solver from TELEMAC-2D. 
+Turbulent viscosities are then computed as $\nu_{t} = C_{\mu} \frac{k^2}{\epsilon}$. 
+\end{enumerate}
 
 %---------------------------------------------------------------------------
 %\section{Frazil precipitation}
 
-%A frazil precipitation model has also been implemented in KHIONE. It consists in creating a sublayer in order to distinguish frazil present in the water column from frazil rising to the surface during the simulation. This model is inspired by \cite{holland_JFM_2005}'s work and is described as follow:
+%A frazil precipitation model has also been implemented in \khione. It consists in creating a sublayer in order to distinguish frazil present in the water column from frazil rising to the surface during the simulation. This model is inspired by \cite{holland_JFM_2005}'s work and is described as follow:
 %\begin{equation}
 %\frac{\partial C_{s}}{\partial t} + \vec{u}. \nabla C_{s} = \nabla . \left( \nu_{t,k} \nabla C_{s} \right)
 %+ \dfrac{\sum^n_{k=1} S_p^k}{t_{min}},
