@@ -6,7 +6,7 @@
 %     the physical phenomena involved and specify how the numerical solution will be validated
 
 \section{Purpose}
-This test shows the performance of the finite element advection schemes of \telemac{2d} for passive scalar transport in a time dependent case.
+This test shows the performance of the finite element advection schemes of \telemac{2D} for passive scalar transport in a time dependent case.
 It shows the advection of a tracer (or any other passive scalar) in a square basin with flat frictionless bottom and with closed boundaries.
 
 %--------------------------------------------------------------------------------------------------
@@ -71,7 +71,7 @@ Angular velocity of the rotating cone is equal to $1 rad.s^{-1}$ which gives a r
 The simulation time is set to one period of rotation.
 The time step is chosen in order to do the whole period in 64 steps, so it is equal to $0.098174771s$.
 
-For tracers advection, all the numerical schemes available in \telemac{2d} are tested.
+For tracers advection, all the numerical schemes available in \telemac{2D} are tested.
 For weak characteristics the number of gauss points is set to 12. For distributive schemes, like predictor-corrector (PC) schemes (scheme 4 and 5 with options 2,3) and locally implicit schemes (LIPS: scheme 4 and 5 with options 4), the number of corrections is set to 5, which is usually sufficient to converge to accurate results. For the locally implicit schemes (scheme 4 and 5 with option 4), the number of sub-steps is equal to 20.
 
 %--------------------------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ slice plane $(x,y=10,z)$ at $t=T/2$ and $t=T$ on figure \ref{t2d:cone:1dslice}.
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_NPC1.png}
 \end{minipage}
-  \caption{Cone test: contour maps of tracer after one period of rotation, for the advection schemes of \telemac{2d}.}
+  \caption{Cone test: contour maps of tracer after one period of rotation, for the advection schemes of \telemac{2D}.}
  \label{t2d:cone:profiles1}
 \end{figure}
 
@@ -138,7 +138,7 @@ slice plane $(x,y=10,z)$ at $t=T/2$ and $t=T$ on figure \ref{t2d:cone:1dslice}.
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_N.png}
 \end{minipage}
- \caption{Cone test: contour maps of tracer after one period of rotation, for the advection schemes of \telemac{2d}.}
+ \caption{Cone test: contour maps of tracer after one period of rotation, for the advection schemes of \telemac{2D}.}
  \label{t2d:cone:profiles2}
 \end{figure}
 
@@ -292,7 +292,7 @@ Errors on the finest mesh are presented in figure \ref{t2d:cone:error_timeintegr
 %--------------------------------------------------------------------------------------------------
 
 \section{Conclusion}
-\telemac{2d} is able to model passive scalar transport problems in shallow water flows.
+\telemac{2D} is able to model passive scalar transport problems in shallow water flows.
 
 
 

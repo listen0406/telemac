@@ -56,7 +56,7 @@ In practice, the user can select the 3 following combinations
 The first one is the most efficient in terms of memory and CPU time
 and the third one is recommended for more accurate results
 (but increases significantly the memory and CPU time,
-yet every option of computations with \telemac{2d} is not available).
+yet every option of computations with \telemac{2D} is not available).
 The second one is recommended when observing free surface wiggles
 (in particular in case of strong bathymetry gradients).
 But in that situation, the recommended configuration is to use the wave equation
@@ -425,7 +425,7 @@ mass-lumping), monotonicity of the scheme appears. This weak form should be
 more conservative than the strong form. The \telkey{NUMBER OF GAUSS POINTS FOR
 WEAK CHARACTERISTICS} defines the number of Gauss points used to compute the
 weak characteristics.
-Possible choices for \telemac{2d} are:
+Possible choices for \telemac{2D} are:
 \begin{itemize}
 \item 1 point,
 \item 3 points (default value),
@@ -964,7 +964,7 @@ Moreover, option 2 is not implemented for quasi-bubble elements.
 
 \subsection{Finite Element assembly mode in parallel}
 
-When assembling Finite Elements in parallel, \telemac{2d} has several options
+When assembling Finite Elements in parallel, \telemac{2D} has several options
 to do it since some works on reproducibility for \tel
 (see Rafife Nheili's PhD thesis).
 It can be done directly with double precision values
@@ -978,7 +978,7 @@ which can get the following values:
 \item 2: with I8 integers,
 \item 3: compensation (for reproducibility).
 \end{itemize}
-Caution: only some parts of \telemac{2d} have been implemented
+Caution: only some parts of \telemac{2D} have been implemented
 with \telkey{FINITE ELEMENT ASSEMBLY} different from 1
 (e.g. propagation step) and the whole code is not fully available
 in compensated mode.
@@ -988,7 +988,7 @@ in compensated mode.
 
 To assess the accuracy of numerical schemes, the computation of errors
 on several meshes is needed.
-\telemac{2d} offers the possibility to carry out a mesh convergence
+\telemac{2D} offers the possibility to carry out a mesh convergence
 by activating the keyword \telkey{CONVERGENCE STUDY} (default = NO).
 The resulting solutions are then compared to an analytical solution
 on a fine mesh.\\
