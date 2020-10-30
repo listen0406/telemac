@@ -33,10 +33,10 @@
      &                                  NPTFR,NTRAC,NREJET,ISCE,NREG,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
      &                                  AT,V2DPAR,TN,TBOR,NBUSE,ENTBUS,
-     &                                  SORBUS
+     &                                  SORBUS,GRAV,AK,EP,ITURB
       USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
       USE METEO_TELEMAC, ONLY: PATMOS
-      USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA
+      USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA,IND_PRE,NC_FRA,IND_S
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
       USE INTERFACE_TELEMAC2D, EX_INIT_TRAC => INIT_TRAC
 !
@@ -56,14 +56,24 @@
       INTEGER IS,I,II,TTL,IREG,NSG,ITRAC,ISUSP,IR
       DOUBLE PRECISION SMTRAC
 !
-      DO ITRAC=1,NTRAC
 !
+      DO ITRAC=1,NTRAC
 !       INIT GLOBAL BALANCE
         MASSOU(ITRAC) = 0.D0
         FLUTENT(ITRAC)= 0.D0
         FLUTSOR(ITRAC)= 0.D0
         CALL OS('X=0     ',X=TEXP%ADR(ITRAC)%P)
         CALL OS('X=0     ',X=TIMP%ADR(ITRAC)%P)
+      ENDDO
+!
+        IF(INCLUS(COUPLING,'KHIONE')) THEN
+!
+          CALL SOURCE_FRAZIL
+     &      ( NPOIN,TEXP,S,TN,HN,U,V,T1,S,MESH,
+     &        DT,AT+DT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB,GRAV )
+        ENDIF
+!
+      DO ITRAC=1,NTRAC
 !
         DO IS=1,NPOIN
 !         INIT CONSERVATIVE VAR FOR TRACER
@@ -124,30 +134,26 @@
           ENDDO
         ENDIF
 !
-      IF(INCLUS(COUPLING,'WAQTEL')) THEN
-        CALL SOURCE_WAQ
-     & (NPOIN,NPOIN,TEXP,TIMP,TN,HN,U,V,CF,
-     &  T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T1,T2,T3,
-     &  PATMOS,2,1,
-     &  LAMBD0,PHI0,AT,MARDAT,MARTIM,MESH%X)
-      ENDIF
-!
-      IF(INCLUS(COUPLING,'KHIONE')) THEN
-!
-        CALL SOURCE_FRAZIL
-     &    ( NPOIN,TEXP,TN,HN,U,V,T1,S,MESH,
-     &      DT,AT,MARDAT,MARTIM,LAMBD0 )
-!
-        IF(ITRAC.EQ.IND_T.OR.
-     &     ITRAC.EQ.IND_FRA) THEN
-!          (ITRAC.GE.IND_FRA.AND.ITRAC.LE.IND_FRA-NC_FRA)) THEN
-          DO IS=1,NPOIN
-            SMTR%ADR(ITRAC)%P%R(IS)=SMTR%ADR(ITRAC)%P%R(IS)+
-     &                     TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
-          ENDDO
+        IF(INCLUS(COUPLING,'WAQTEL')) THEN
+          CALL SOURCE_WAQ
+     &   (NPOIN,NPOIN,TEXP,TIMP,TN,HN,U,V,CF,
+     &    T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T1,T2,T3,
+     &    PATMOS,2,1,
+     &    LAMBD0,PHI0,AT,MARDAT,MARTIM,MESH%X)
         ENDIF
-      ENDIF
-
+!
+        IF(INCLUS(COUPLING,'KHIONE')) THEN
+!
+          IF(ITRAC.EQ.IND_T.OR.
+!       &     ITRAC.EQ.IND_FRA) THEN
+     &      (ITRAC.GE.IND_FRA.AND.ITRAC.LE.IND_FRA+NC_FRA).OR.
+     &      ITRAC.EQ.IND_PRE.OR.ITRAC.EQ.IND_S) THEN
+            DO IS=1,NPOIN
+              SMTR%ADR(ITRAC)%P%R(IS)=SMTR%ADR(ITRAC)%P%R(IS)+
+     &                    TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
+            ENDDO
+          ENDIF
+        ENDIF
 !
 !       INIT FLUXES
         DO NSG=1,NSEG

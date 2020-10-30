@@ -782,8 +782,13 @@
 !     ICE PROCESSES
 !
       IF(INCLUS(COUPLING,'KHIONE')) THEN
-        CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,T1,T2,T3,
-     &                     GRAV,KARMAN,CHESTR,DT,AT )
+        IF(EQUA.NE.'SAINT-VENANT VF') THEN
+          CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,T1,T2,T3,
+     &                       GRAV,KARMAN,CHESTR,DT,AT )
+        ELSE
+          CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,T1,T2,T3,
+     &                       GRAV,KARMAN,CHESTR,DT,AT+DT )
+        ENDIF
       ENDIF
 !
 !=======================================================================
