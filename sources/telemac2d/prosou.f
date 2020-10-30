@@ -504,7 +504,7 @@
 !
           DO I = 1 , NREJET
             IR = ISCE(I)
-!           THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURCE
+!           THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURC
 !           IS NOT IN THE SUB-DOMAIN
             IF(IR.GT.0) THEN
               IF(OPTSOU.EQ.1) THEN
@@ -533,15 +533,10 @@
               IF(IR.GT.0) THEN
 !               MOMENTUM ADDED BY THE SOURCE
 !      -        MOMENTUM TAKEN BY THE SOURCE
-                IF(EQUA.NE.'SAINT-VENANT VF') THEN
-                  FU%R(IR)=FU%R(IR) + (VUSCE(AT,I)-UN%R(IR))*
-     &            DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-                  FV%R(IR)=FV%R(IR) + (VVSCE(AT,I)-VN%R(IR))*
-     &            DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-                ELSE
-                  FU%R(IR)=FU%R(IR) + VUSCE(AT,I)*DSCE(I)
-                  FV%R(IR)=FV%R(IR) + VVSCE(AT,I)*DSCE(I)
-                ENDIF
+                FU%R(IR)=FU%R(IR) + (VUSCE(AT,I)-UN%R(IR))*
+     &          DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+                FV%R(IR)=FV%R(IR) + (VVSCE(AT,I)-VN%R(IR))*
+     &          DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
               ENDIF
             ENDDO
           ENDIF
@@ -579,15 +574,10 @@
               IF(TTL.NE.0) THEN
                 DO I=1,TTL
                   II=PT_IN_POLY(IREG,I)
-                  IF(EQUA.NE.'SAINT-VENANT VF') THEN
-                    FU%R(II)=FU%R(II) + (VUSCE(AT,IREG)-UN%R(II))*
-     &              DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
-                    FV%R(II)=FV%R(II) + (VVSCE(AT,IREG)-VN%R(II))*
-     &              DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
-                  ELSE
-                    FU%R(II)=FU%R(II) + VUSCE(AT,IREG)*DSCE(IREG)
-                    FV%R(II)=FV%R(II) + VVSCE(AT,IREG)*DSCE(IREG)
-                  ENDIF
+                  FU%R(II)=FU%R(II) + (VUSCE(AT,IREG)-UN%R(II))*
+     &            DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
+                  FV%R(II)=FV%R(II) + (VVSCE(AT,IREG)-VN%R(II))*
+     &            DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
                 ENDDO
               ENDIF
             ENDDO
@@ -618,15 +608,10 @@
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)-DBUS(I)
             ENDIF
-            IF(EQUA.NE.'SAINT-VENANT VF') THEN
-              FU%R(IR) = FU%R(IR) - (UBUS(1,I)-UN%R(IR))*
-     &        DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-              FV%R(IR) = FV%R(IR) - (VBUS(1,I)-VN%R(IR))*
-     &        DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            ELSE
-              FU%R(IR) = FU%R(IR) - UBUS(1,I)*DBUS(I)
-              FV%R(IR) = FV%R(IR) - VBUS(1,I)*DBUS(I)
-            ENDIF
+            FU%R(IR) = FU%R(IR) - (UBUS(1,I)-UN%R(IR))*
+     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            FV%R(IR) = FV%R(IR) - (VBUS(1,I)-VN%R(IR))*
+     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
           ENDIF
           IR = SORBUS(I)
           IF(IR.GT.0) THEN
@@ -642,15 +627,10 @@
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)+DBUS(I)
             ENDIF
-            IF(EQUA.NE.'SAINT-VENANT VF') THEN
-              FU%R(IR) = FU%R(IR) + (UBUS(2,I)-UN%R(IR))*
-     &        DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-              FV%R(IR) = FV%R(IR) + (VBUS(2,I)-VN%R(IR))*
-     &        DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            ELSE
-              FU%R(IR) = FU%R(IR) + UBUS(2,I)*DBUS(I)
-              FV%R(IR) = FV%R(IR) + VBUS(2,I)*DBUS(I)
-            ENDIF
+            FU%R(IR) = FU%R(IR) + (UBUS(2,I)-UN%R(IR))*
+     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            FV%R(IR) = FV%R(IR) + (VBUS(2,I)-VN%R(IR))*
+     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
           ENDIF
         ENDDO
       ENDIF

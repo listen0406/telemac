@@ -32,10 +32,12 @@
      &                                  T12,PHI0,NPOIN,NSEG,
      &                                  NPTFR,NTRAC,NREJET,ISCE,NREG,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
-     &                                  AT,V2DPAR,TN,TBOR
+     &                                  AT,V2DPAR,TN,TBOR,NBUSE,ENTBUS,
+     &                                  SORBUS
       USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
       USE METEO_TELEMAC, ONLY: PATMOS
       USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
       USE INTERFACE_TELEMAC2D, EX_INIT_TRAC => INIT_TRAC
 !
       IMPLICIT NONE
@@ -51,7 +53,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,I,II,TTL,IREG,NSG,ITRAC,ISUSP
+      INTEGER IS,I,II,TTL,IREG,NSG,ITRAC,ISUSP,IR
+      DOUBLE PRECISION SMTRAC
 !
       DO ITRAC=1,NTRAC
 !
@@ -86,6 +89,23 @@
                 II=PT_IN_POLY(IREG,I)
                 SMTR%ADR(ITRAC)%P%R(II)=SMH%R(II)*TSCE2(IREG,ITRAC)
               ENDDO
+            ENDIF
+          ENDDO
+        ENDIF
+!
+!       INIT SOURCE TERM FOR CULVERTS
+        IF(NBUSE.GT.0) THEN
+          DO I=1,NBUSE
+            SMTRAC = 0.D0
+            IR = ENTBUS%I(I)
+            IF(IR.GT.0) THEN
+              SMTRAC = SMH%R(IR)*TN%ADR(ITRAC)%P%R(IR)
+              SMTR%ADR(ITRAC)%P%R(IR)=SMTRAC
+            ENDIF
+            SMTRAC = P_DSUM(SMTRAC)
+            IR = SORBUS%I(I)
+            IF(IR.GT.0) THEN
+              SMTR%ADR(ITRAC)%P%R(IR)=-SMTRAC
             ENDIF
           ENDDO
         ENDIF
