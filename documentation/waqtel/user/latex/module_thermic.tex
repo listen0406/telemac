@@ -10,7 +10,7 @@ The subroutine \telfile{meteo.f} can be edited by the user to customize it to hi
 
 Before version 7.0, heat exchange between water and atmosphere could have been
 done with a linearised formula of the balance of heat exchange fluxes at the
-free surface in \telemac{3d}. An example of an exchange with a constant atmosphere temperature
+free surface in \telemac{3D}. An example of an exchange with a constant atmosphere temperature
 and a constant sea salinity was given as standard (as comments) through a
 direct programming in the \telfile{BORD3D} subroutine.\\
 
@@ -30,7 +30,7 @@ These fluxes (in W/m$^2$) are of 5 natures:
 The final balance of (surface) source terms is given by:
 \[S_{surf}=RS+RA-RE-CV-CE\]
 We will give a brief description for each of these terms, for more details see \cite{El-Kadi2012}.
-This surface source term is treated explicitly in \telemac{2d},
+This surface source term is treated explicitly in \telemac{2D},
 the following term is added in the explicit source term of advection-diffusion equation
 of tracer$\frac{S_{surf}}{\rho C_pH}$.\\
 
@@ -76,7 +76,7 @@ i.e. it is computed by \waqtel in 3D).
 
 For more real cases, the user is invited to use the ``heat exchange'' module
 (in folder sources/telemac3d).
-A sun ray flux varying in space, common between \telemac{2d} and \telemac{3d} will be implemented in next releases.
+A sun ray flux varying in space, common between \telemac{2D} and \telemac{3D} will be implemented in next releases.
 
 In 3D, examples of solar radiation penetration in the water $RS$ are given in the
 \telfile{CALCS3D\_THERMICV} subroutine. Two laws are suggested: the first one
@@ -168,7 +168,7 @@ Other choices are possible
 %\telfile{EXCHANGE\_WITH\_ATMOSPHERE}.
 \end{itemize}
 
-When coupling \waqtel with \telemac{3d}, the \telkey{FORMULA OF ATMOSPHERIC RADIATION}
+When coupling \waqtel with \telemac{3D}, the \telkey{FORMULA OF ATMOSPHERIC RADIATION}
 can be changed:
 \begin{itemize}
 \item 1: Idso and Jackson (1969),
@@ -213,7 +213,7 @@ ${\rho }_{air}=\ \frac{100\ P_{atm}}{\left(T_{air}+273.15\right)287}$
 where $P_{atm}$ is the atmospheric pressure,
 introduced in the \telkey{ASCII ATMOSPHERIC DATA FILE} or using the keyword
 \telkey{VALUE OF ATMOSPHERIC PRESSURE} (default 100,000~Pa),
-this is a keyword of \telemac{2d} and \telemac{3d},
+this is a keyword of \telemac{2D} and \telemac{3D},
 \item $C_{p_{air}}$ is the air specific heat (J/kg${}^\circ$C)
   given by \telkey{AIR SPECIFIC HEAT} (default 1,005),
 \item $f(V)$ is a function of the wind velocity $V$:

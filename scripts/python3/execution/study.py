@@ -1,7 +1,7 @@
 """
 File containing the Study class that is used to run a steering file
 """
-from os import path, mkdir, sep, chdir
+from os import path, mkdir, sep, chdir, getcwd
 from time import localtime, strftime
 
 from config import CFGS
@@ -82,7 +82,10 @@ class Study():
             self.run_cmd = self.exe_name
             # mascaret only runs in seuqential
             self.ncsize = 1
+            pwd = getcwd()
+            chdir(self.case_dir)
             self.cas = MascaretCas(self.steering_file)
+            chdir(pwd)
             return
 
         # Searching for the dictionary associated with the steering case

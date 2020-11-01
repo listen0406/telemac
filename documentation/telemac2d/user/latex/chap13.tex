@@ -106,14 +106,14 @@ As for weirs, the keyword \telkey{NUMBER OF CULVERTS} (default value = 0)
 specifies the number of culverts to be treated.
 Culverts are described as couples of points between which flow may occur,
 as a function of the respective water level at these points.
-Since release 6.2 of \telemac{2d}, it is no longer necessary to describe
+Since release 6.2 of \telemac{2D}, it is no longer necessary to describe
 each culvert inflow and outflow as a source point.
 
-There are two options to treat culverts in \telemac{2d}.
+There are two options to treat culverts in \telemac{2D}.
 The choice can be done with \telkey{OPTION FOR CULVERTS}
 (default value = 1).
 For more information about this choice, the reader is invited to refer to the
-\telemac{3d} theory guide.\\
+\telemac{3D} theory guide.\\
 
 Information about culvert characteristics is stored in the
 \telkey{CULVERTS DATA FILE}.
@@ -137,7 +137,7 @@ I1 and I2 are the numbers of each end of the culvert in the global point
 numbering system.
 
 The culvert discharge is calculated based on the formulae given
-in the \telemac{3d} theory guide and in the release notes of \telemac{2d}:
+in the \telemac{3D} theory guide and in the release notes of \telemac{2D}:
 CE1 and CE2 are the head loss coefficients of 1 and 2 when they are operating as
 inlets.
 CS1 and CS2 are the head loss coefficients of 1 and 2 when they are operating as
@@ -171,14 +171,14 @@ in degrees.
 For a vertical intake, the angle with the bottom will therefore be 90$^\circ$.
 They are used to account for the current direction at source or sink point.
 AA is a parameter which allows the user to choose whether A1 and A2 are
-automatically computed by \telemac{2d}
+automatically computed by \telemac{2D}
 or whether the data file values are used to set these angles:
 AA=1 -- automatic angle; AA=0 -- user-set angle.
 
 
 \section{Dykes breaches}
 \label{sec:dykes}
-\telemac{2d} allows simulating dykes breaching by suddenly or gradually
+\telemac{2D} allows simulating dykes breaching by suddenly or gradually
 lowering the altitude of some points.
 This feature is enabled using the logical keyword \telkey{BREACH} (default = NO).
 The description of the breaching process is provided in the file specified
