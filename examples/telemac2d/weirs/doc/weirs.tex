@@ -3,9 +3,9 @@
 \section{Purpose}
 This test case presents a flow over three successive sills in
 a rectangular channel treated as singularities. It allows to show
-that \telemac{2d} is able to treat a number of flow singularities
+that \telemac{2D} is able to treat a number of flow singularities
 as internal boundary conditions. Moreover, it allows also to check
-the tracers function for this type of problem in \telemac{2d}.
+the tracers function for this type of problem in \telemac{2D}.
 
 \section{Description}
 
@@ -15,7 +15,7 @@ open boundaries, short culverts may be treated as a couple of nodes
  with respective source and sink terms.\\
 
 This sills description, which are represented in a channel as internal
-singularities, was introduced in \telemac{2d} in order to avoid the
+singularities, was introduced in \telemac{2D} in order to avoid the
 multiplication of computational nodes and associated reduction in time
 step when a sill is represented thanks to variations in the bathymetry.\\
 The weir law as traditionally used in channel hydraulics is prescribed
@@ -148,7 +148,7 @@ sill crest elevation (m).  $q$ is discharge per unit width
  \label{t2d:weirs:fig:z}
 \end{figure}
 
-The \telemac{2d} results respect well these relation \eqref{t2d:weirs:eq:1}
+The \telemac{2D} results respect well these relation \eqref{t2d:weirs:eq:1}
 (Figure  \ref{t2d:weirs:fig:z}). Furthermore the tracer propagation is well
  carry out through internal singularities (Figure \ref{t2d:weirs:fig:tracer}).
 
@@ -160,7 +160,7 @@ The \telemac{2d} results respect well these relation \eqref{t2d:weirs:eq:1}
 \end{figure}
 
 \section{Conclusion}
-To conclude, \telemac{2d} computes adequately weir
+To conclude, \telemac{2D} computes adequately weir
 flows as given by analytical hydraulic laws.
 This type of flow is represented as an internal
  singularity in the model.
