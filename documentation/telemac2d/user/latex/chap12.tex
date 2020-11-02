@@ -132,10 +132,11 @@ Each particle should be defined with a unique tag number.
 \label{subs:drog:output:file}
 Besides the classic result file, \telemac{2D} produces a specific output file
 for drogues.
-This file is a formatted file created by \telemac{2D} during the computation and can be of two different formats:
+This file is a formatted file created by \telemac{2D} during the computation and
+can be of two different formats:
 
 \begin{itemize}
-\item  a file in the TECPLOT format, it is given by the keyword
+\item  a file in the Tecplot format, it is given by the keyword
 \telkey{ASCII DROGUES FILE}.
 To visualize the drogues positions with Tecplot software, the user must:
 
@@ -171,8 +172,10 @@ A FORTRAN file including the subroutine \telfile{UTIMP\_DROGUES} with the new
 format definition needs to be added with the input files.
 The user can choose whether to write to the \telkey{ASCII DROGUES FILE}
 or the \telkey{BINARY DROGUES FILE}.
-\item It is also possible to convert the \telkey{ASCII DROGUES FILE} in Tecplot format to a compatible paraview format.
-  This process can be found in notebook documentation (``\$HOMETEL/notebooks/pretel/converter.ipynb'')
+\item It is also possible to convert the \telkey{ASCII DROGUES FILE} in Tecplot
+  format to a compatible paraview format.
+  This process can be found in notebook documentation
+  (``\$HOMETEL/notebooks/pretel/converter.ipynb'')
 \end{itemize}
 \end{WarningBlock}
 
