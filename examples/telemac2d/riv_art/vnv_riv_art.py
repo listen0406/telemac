@@ -98,7 +98,7 @@ class VnvStudy(AbstractVnvStudy):
         for i, point in enumerate(points):
             plot1d(ax, datetimes, data[i,:], 
                    x_label='time (s)',
-                   y_label='concentration (Kg/$m^3$)', 
+                   y_label='concentration (kg/m$^3$)', 
                    plot_label='simulation')
         ax.plot(data_exp1[:,0],data_exp1[:,1]*10**(-9),label='experiment 1')
         ax.plot(data_exp2[:,0],data_exp2[:,1]*10**(-9),label='experiment 2')
