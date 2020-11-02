@@ -3,8 +3,6 @@
  \renewcommand{\labelitemi}{$\rhd$}
 % \renewcommand{\labelitemi}{$\centerdot$}
 
-%This chapter presents the theoretical aspects of the developments made so far, with regard to \khione, the ice modelling component of the open TELEMAC system. These include modules relating to the heat budget, water temperature and frazil concentration, the ice dynamics, the freeze up processes, in addition to the effects ice has on hydrodynamics. An additional module relating to the mechanical breakup will be added shortly to complement and complete the existing ice processes.
-
 ~\newline
 %===============================================================================
 \chapter{Heat exchanges with the atmosphere}
@@ -41,7 +39,7 @@ and a temperature independent short wave radiation component (Dingman and Assur 
 
 in which,
 \begin{itemize}
-	\item  $\phi$ is the total surface heat flux with the air,
+	\item  $\phi$ is the total surface heat flux (from atmosphere to water),
 %also noted $\phi^*_{wa}$ between air and water %or $\phi^*_{wi}$ between air and ice
 	\item $\phi_R$ is the net short wave radiation,
 	\item $\alpha$ a constant that can be set via the \telkey{WATER-AIR HEAT EXCHANGE CONSTANT},
@@ -54,14 +52,14 @@ in which,
 A dominating part of the heat exchanges occurs at the surface in contact with the atmosphere (air-water or air-ice interfaces) and includes short and long wave radiation, evaporation~/ condensation, sensible heat exchange, and precipitation \cite{ashton1986river}, \cite{paily1974winter}. The total surface heat gain rate may be written as:
 
 \begin{equation} \label{eq:phi}
-\phi = \phi_R + C_B \phi_B - C_E \phi_E - C_H \phi_H - C_P \phi_P
+\phi = \phi_R + C_B \phi_B + C_E \phi_E + C_H \phi_H + C_P \phi_P
 \end{equation}
 
 % \eqref{eq:phi}
 
 in which,
 \begin{itemize}
-	\item  $\phi$ is the total surface heat flux with the air, %also noted $\phi^*_{wa}$ between air and water %or $\phi^*_{wi}$ between air and ice
+	\item  $\phi$ is the total surface heat flux (from atmosphere to water), %also noted $\phi^*_{wa}$ between air and water %or $\phi^*_{wi}$ between air and ice
 	\item  $\phi_R$ is the net short wave radiation, which is the difference between the incoming solar radiation $\phi_{ri}$ and the solar radiation reflected back to the atmosphere  $\phi_{rr}$,
 	\item  $\phi_B$ is the effective back radiation or terrestrial radiation, which is the net balance of the atmospheric long-wave radiation reaching the surface water $\phi_{ba}$, the fraction of the atmospheric radiation reflected back by the surface water $\phi_{br}$, and the long wave radiation emitted by the surface water $\phi_{bs}$,
 	\item  $\phi_E$ is the evaporation heat transfer,
@@ -77,9 +75,17 @@ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
 \end{lstlisting}
 \end{itemize}
 
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.27]}{./graphics/heat_exchanges.png}
+    \end{center}
+    \caption{Comprehensive thermal budget formulation}
+    \label{fig:full_bedget}
+\end{figure}
+
 \begin{WarningBlock}{Notes:}
 \begin{itemize}
-\item $\phi$ represents the total heat flux received by water from the atmosphere i.e. in absence of any other heat source a positive $\phi$ leads to an increase in water temperature.
+\item The same convention is chosen for the sign of the fluxes $\phi_R$ to $\phi_P$ relative to the water body, meaning a positive value result in heat gain (heat transfert from the atmosphere to water) and a negative sign results in a heat loss (heat release from water to the atmosphere).
 \item In \telemac2D the short wave radiation is a user input. The conductive and evaporation heat transfer formulas in TELEMAC-2D are different from the ones used in \khione, which uses formulas that are more suitable for cold winter applications.
 \end{itemize}
 
@@ -95,78 +101,27 @@ to $\phi_B$, $\phi_E$, $\phi_H$ and $\phi_P$ (used only in the complete balance 
 %===============================================================================
 \subsection{Solar radiation}
 
-The incoming short wave radiation $\phi_{ri}$ is a function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$. It can be computed as follows \cite{iqbal2012introduction}:
+%TODO%TODO
 
-\begin{equation} \label{eq:phiri}
-   \begin{aligned}
-   \phi_{ri} &= \phi_{cl} ( 1-0.0065C^2 ),
-   \end{aligned}
-\end{equation}
+The net solar radiation $\phi_R$ is the difference between 
+the incoming short wave radiation $\phi_{ri}$ (function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$ \cite{iqbal2012introduction}) 
+and the short wave radiation reflected back to the atmosphere $\phi_{rr}$ when reaching water or ice surface.
+It can be expressed as follows:
 
-in which
-\begin{itemize}
-  \item $C$ is the cloud cover in tenths, with $C = 0$ for clear skies and $C = 10$ for overcast skies, which can be given in the keyword \telkey{CLOUD COVER} if not given in the meteo file, and
-\end{itemize}
-
-\begin{equation} \label{eq:phicl}
-   \phi_{cl} = ( 0.99-0.17m ) \phi_{so},
-\end{equation}
-with
-\begin{equation} \label{eq:phicl}
-   m = m_0\frac{P_a}{P_0} \quad \text{and} \quad m_0 = \Big[\ \sin\alpha_z+0.15(\alpha_z+3.885)^{-1.253}\ \Big]^{-1}
-\end{equation}
-
-in which
-\begin{itemize}
-   \item $\phi_{so}$ is the total extraterrestrial solar radiation per unit area incident on a horizontal surface, in $J.m^{-2}$,
-   \item $m$ is the optical air mass,
-   \item $P_0$ is the pressure at sea level,
-   \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$,
-   \item $\omega$ is the hour angle in radians,
-   \item $\delta$ is the solar declination, in radians,
-   \item $\psi$ is the latitude in degrees given by \telemac2D, north positive, south negative.
-\end{itemize}
-
-\begin{equation} \label{eq:phiso}
+\begin{equation} \label{eq:phir}
   \begin{aligned}
-  \phi_{so} &= \dfrac{12}{\pi}\ I_{so}\ E_0\Big[\ (\omega_1-\omega_2)\sin\delta\cos\psi\ +\ (\sin\omega_1-\sin\omega_2)\cos\delta\cos\psi \Big] \\
-  \frac{P_a}{P_0} &= \exp ( -0.0001184\ z ) \\
-  \delta &= \frac{23.45\pi}{180}\sin\Big[\ \frac{360}{365}(d_a+284)\ \Big] \\
-  E_0 &= 1+0.033\cos\Big(\frac{2\pi d_a}{365}\Big)\\
-    \omega &= \frac{(12-h)\pi}{12}\\
-    h &= t - \frac{\eta(L_{SM}-L_{LM})}{15}+E_t\\
-    E_t &= 3.8197(0.000075 + 0.001868 \cos{r} - 0.032077 \sin{r} -0.014615 \cos{2r} - 0.04089 \sin{2r})\\
-    r &= \frac{2\pi(d_a-1)}{365}
+   \phi_R &= \phi_{ri} - \phi_{rr}, \\
+   \phi_{ri} &= \phi_{cl} ( 1-0.0065C^2 ), \\
+   \phi_{rr} &= R_t \phi_{ri}, 
   \end{aligned}
 \end{equation}
 
-in which,
+in which
 \begin{itemize}
-   \item $I_{so}$ is a solar constant, which is by default 380 $W/m^2$ for the winter season and can be modified with the keyword \telkey{SOLAR CONSTANT},
-   \item $d_a$ is the day number of the year from $1$ to $365$,
-   \item $E_0$ is the eccentricity correction factor of the earth’s orbit,
-   \item $h$ is the calculated hour,
-   \item $t$ is the current time in hour,
-   \item $\eta$ is the longitudinal orientation, $-1$ for for west and $+1$ for east, which should be set with the keyword \telkey{EAST OR WEST LONGITUDE} (default = $-1$),
-   \item $L_{SM}$ is the global longitude from the standard meridean, set in the keyword \telkey{GLOBAL LONGITUDE, IN DEGREES} (default = $75.43$),
-   \item $L_{LM}$ is the longitude in the local meridean, set in the keyword \telkey{LOCAL LONGITUDE, IN  DEGREES} (default = $75.43$),
-   \item $E_t$ is the equation of time,
-   \item $r$ is the difference between true and mean solar time.
+    \item $C$ is the cloud cover in tenths, with $C = 0$ for clear skies and $C = 10$ for overcast skies, which can be given in the keyword \telkey{CLOUD COVER} if not given in the meteo file. If the cloud cover data is not available, an estimated value might be used.
+    \item $R_t$ is the albedo or reflectivity, which varies from $6$\% to $10$\% for a water surface.
+    The water albedo can be estimated as follows (Anderson 1954, \cite{anderson1954energy}):
 \end{itemize}
-
-If the cloud cover data is not available, an estimated value might be used. A part of the solar radiation is reflected back to the atmosphere when reaching water or ice surface.
-Letting $\phi_{rr}=R_t\phi_{ri}$, the net solar radiation $\phi_R$ is
-
-\begin{equation} \label{eq:phir}
-   \phi_R = ( 1-R_t )\phi_{ri}
-\end{equation}
-
-in which,
-\begin{itemize}
-   \item $R_t$ is the albedo or reflectivity, which varies from $6$\% to $10$\% for a water surface.
-\end{itemize}
-
-The water albedo can be estimated as follows (Anderson 1954, \cite{anderson1954energy})
 
 \begin{equation} \label{eq:albedo}
    R_t = A\alpha^B
@@ -175,10 +130,9 @@ The water albedo can be estimated as follows (Anderson 1954, \cite{anderson1954e
 in which,
 \begin{itemize}
    \item $\alpha$ is the solar altitude in degrees,
-   \item A and B are constants, depending on the amount of cloud cover.
+   \item A and B are constants, depending on the amount of cloud cover, 
+   which can be computed by the following relationships (\cite{brady1969surface}):
 \end{itemize}
-
-Values of A and B can be computed by the following relationships (\cite{brady1969surface})
 
 \begin{equation} \label{eq:ab}
    \begin{aligned}
@@ -192,9 +146,7 @@ in which,
 	\item $C_r=1-\phi_{ri}/\phi_{cl}$ is the cloudiness ratio, or the ratio of the difference between theoretical maximum solar radiation and the observed solar radiation, both for the same altitude of the sun, to the theoretical maximum solar radiation.
 \end{itemize}
 
-%For ice surfaces, the albedo given keyword ALBEDO depends on the ice type.
-The ice albedo is directly set by the user with the keyword \telkey{ALBEDO OF ICE} (default = $0.2$).\\
-
+The ice albedo is directly set by the user with the keyword \telkey{ALBEDO OF ICE} (default = $0.2$).
 \cite{bolsenga1969total} reported values for various ice conditions on the Great Lakes, North America, as summarized in the table below.
 
 \begin{table}[h!]
@@ -214,6 +166,44 @@ The ice albedo is directly set by the user with the keyword \telkey{ALBEDO OF IC
       Snow ice (snow free) & $46$ \\
    \end{tabular}
 \end{table}
+
+The incoming short wave radiation under clear skies, $\phi_{cl}$, can be calculated as proposed by Iqbal (1983).
+$\phi_{cl}$ is computed as a function of the total extraterrestrial solar radiation per unit area incident on a horizontal surface $\phi_{so}$,
+and the the optical air mass $m$, as follows:
+
+\begin{equation} \label{eq:phicl}
+  \begin{aligned}
+  \phi_{cl} &= ( 0.99-0.17m ) \phi_{so}, \\
+  \phi_{so} &= \dfrac{12}{\pi}\ I_{so}\ E_0\Big[\ (\omega_1-\omega_2)\sin\delta\cos\psi\ +\ (\sin\omega_1-\sin\omega_2)\cos\delta\cos\psi \Big] \\
+   m &= m_0\frac{P_a}{P_0}, \\
+   m_0 &= \Big[\ \sin\alpha_z+0.15(\alpha_z+3.885)^{-1.253}\ \Big]^{-1}, \\
+  \frac{P_a}{P_0} &= \exp ( -0.0001184\ z ) \\
+  \delta &= \frac{23.45\pi}{180}\sin\Big[\ \frac{360}{365}(d_a+284)\ \Big] \\
+  E_0 &= 1+0.033\cos\Big(\frac{2\pi d_a}{365}\Big)\\
+    \omega &= \frac{(12-h)\pi}{12}\\
+    h &= t - \frac{\eta(L_{SM}-L_{LM})}{15}+E_t\\
+    E_t &= 3.8197(0.000075 + 0.001868 \cos{r} - 0.032077 \sin{r} -0.014615 \cos{2r} - 0.04089 \sin{2r})\\
+    r &= \frac{2\pi(d_a-1)}{365}
+  \end{aligned}
+\end{equation}
+
+in which,
+\begin{itemize}
+   \item $I_{so}$ is a solar constant, which is by default 380 $W/m^2$ for the winter season and can be modified with the keyword \telkey{SOLAR CONSTANT},
+   \item $d_a$ is the day number of the year from $1$ to $365$,
+   \item $E_0$ is the eccentricity correction factor of the earth’s orbit,
+   \item $h$ is the calculated hour and $t$ is the current time in hour,
+   \item $\eta$ is the longitudinal orientation, $-1$ for for west and $+1$ for east, which should be set with the keyword \telkey{EAST OR WEST LONGITUDE} (default = $-1$),
+   \item $L_{SM}$ is the global longitude from the standard meridean, set in the keyword \telkey{GLOBAL LONGITUDE, IN DEGREES} (default = $75.43$),
+   \item $L_{LM}$ is the longitude in the local meridean, set in the keyword \telkey{LOCAL LONGITUDE, IN  DEGREES} (default = $75.43$),
+   \item $E_t$ is the equation of time,
+   \item $r$ is the difference between true and mean solar time.
+   \item $P_0$ is the pressure at sea level,
+   \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$,
+   \item $\omega$ is the hour angle in radians,
+   \item $\delta$ is the solar declination, in radians,
+   \item $\psi$ is the latitude in degrees given by \telemac2D, north positive, south negative.
+\end{itemize}
 
 %===============================================================================
 ~\newline
@@ -324,7 +314,7 @@ In summary, the effective back radiation, $\phi_B$, is as follows:
 The heat transfer associated with evaporation or condensation, $\phi_E$, when the vapour pressure in the air is greater than that at the surface, is given by the Rimsha-Donchenko 1957 formula, \cite{rimsha1957investigation}, as
 
 \begin{equation} \label{eq:phie}
-\phi_E = \frac{4.1855}{8.64}\ ( 1.56K_n+6.08\nu_{a2} ) ( e_{so}-e_a )
+\phi_E = -\frac{4.1855}{8.64}\ ( 1.56K_n+6.08\nu_{a2} ) ( e_{so}-e_a )
 \end{equation}
 with
 \begin{equation} 
@@ -350,17 +340,17 @@ in which,
 The sensible heat transfer, $\phi_H$, is proportional to the difference between the surface temperature and the air temperature, and is related to $\phi_E$ by the Bowen ratio. Based on the Rimsha-Donchenko formula above, $\phi_H$ is
 
 \begin{equation} \label{eq:phih}
-\phi_H = \frac{4.1855}{8.64}\ ( K_n+3.9\nu_{a2} ) (T_{sk}-T_{ak} )
+\phi_H = \frac{4.1855}{8.64}\ ( K_n+3.9\nu_{a2} ) (T_{ak}-T_{sk} )
 \end{equation}
 
 %===============================================================================
 ~\newline
 \subsection{Heat exchanges due to precipitation}
 
-The heat loss due to snow falling on the water surface, $\phi_P$, can be estimated by
+The heat transfert due to snow falling on the water surface, $\phi_P$, can be estimated by
 
 \begin{equation} \label{eq:phip}
-\phi_P = A_s\ \Big[\ L_i+c_i( T_w-T_a )\ \Big]
+\phi_P = A_s\ \Big[\ c_i( T_a-T_w ) -L_i \ \Big]
 \end{equation}
 
 in which,
@@ -371,6 +361,6 @@ in which,
 	\item $\hat{V}$ is the visibility in km.
 \end{itemize}
 
-When the precipitation is in the form of rainfall, the rate of heat loss, i.e.\ negative heat gain, can be calculated as $\phi_P=A_p c_p(T_w-T_a)$, with $A_p$ the rainfall rate and $c_p=4.215\times10^3$ $J.kg^{-1}.K^{-1}$ the specific heat of water. The rainfall effect is generally small because the only contribution is the due to the specific heat effect associated with the difference in temperature between the water and the rain.
+When the precipitation is in the form of rainfall, the rate of heat gain can be calculated as $\phi_P=A_p c_p(T_a-T_w)$, with $A_p$ the rainfall rate and $c_p=4.215\times10^3$ $J.kg^{-1}.K^{-1}$ the specific heat of water. The rainfall effect is generally small because the only contribution is the due to the specific heat effect associated with the difference in temperature between the water and the rain.
 
 \clearpage
