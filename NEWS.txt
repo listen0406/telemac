@@ -1,6 +1,140 @@
 Trunk
 ===========================
 
+
+
+Release V8P2R0 (XX/XX/XX)
+===========================
+
+WAQTEL: erosion flux computation with MAX not ANTI_DIRAC function when
+wetting/drying for MICROPOL module
+
+WAQTEL: 2 bottom tracers are to be not advected nor diffused with MICROPOL
+module
+
+WAQTEL: swap of indices between keywords SEDIMENTATION CRITICAL STRESS and
+CRITICAL STRESS OF RESUSPENSION for MICROPOL module
+
+WAQTEL: light extinction coefficient can be directly given as constant
+(THERMIC, BIOMASS + EUTRO models)
+
+TELEMAC-2D: New version of WEIRS TYPE = 2 weirs, fully parallelized with Tracer.
+
+GAIA: new keywords for sediments, CVSM model added to Gaia, new listing output
+for sediments mass balance (and tracers), new test cases, new postel function
+to extract sediment mass information, new structure for the user doc but still
+work in progress.
+
+DOCUMENTATION: Updated doxygen for sources and Python. Notebooks will also be
+avaialble in html format (documentation/notebooks/index.html)
+
+PARAVIEW: New version of Paraview plugin now handling double precision and
+fixes the issue with VELOCITY vectors and handling more vectors.
+
+TELEMAC-2D/TELEMAC-3D: Time reference in all Telemac2d/3d time related files:
+You can add #REFDATE in the ascii files and the date will be added to the times
+in the files when used in Telemac2d/3d. For SERAFIN/MED it will use the date in
+the file.
+
+PYTHON: New functionalities for pre-treatment (mainly in folder pretel):
+  - New set of functions to write/modify a file (See notebook
+    data_manip/extraction/telemac_file.ipynb)
+  - Python version of the MATLAB script that computes weight to interpolate
+    between two mesh (for Tel2Tom coupling)
+  - Adding support for fiona in the shapefile_reader function:
+  - Extraction of contour (Shapefile) from a mesh file (with and without
+    boundary file) works when you have islands, separated domains... (see notebook pretel/extract_contour.ipynb)
+  - Converter shapefile to ascii/i2s(See notebook data/manip/extraction/shape_file_reader.ipynb):
+  - New structure/scripts for interpolation (list of points on mesh) (see notebook pretel/interpolation*).
+  - Difference between steering files (See notebook execution/steering_file.ipynb)
+  - Corine Land Cover extraction (See notebook pretel/corine_land_cover.ipynb)
+  - Check time coherance in inputs files (See notebook execution/steering_file.ipynb)
+  - Mesh Quality in run_selafin.py check:
+        Check for isolated point.
+        Compute Circle ratios.
+        Number of elements around a node.
+        Elements angles.
+        Over-constrained nodes.
+
+TELEMAC-2D: keyword COEFFICIENT FOR DIFFUSION OF TRACERS is now an array not a
+single value (i.e. one value per tracer) like in 3D
+
+TELEMAC-2D/TELEMAC-3D/SISYPHE/GAIA: new default values for:
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50 (old default value = 10)
+MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS = 50 (old default value = 10)
+
+WAQTEL: keyword COEFFICIENT OF CLOUDING RATE now available for heat exchange
+with atmospheric (THERMIC) module in 3D + new default value = 0.17, old = 0.2
+
+TELEMAC-2D/TELEMAC-3D/WAQTEL/KHIONE: flexible format for ASCII ATMOSPHERIC
+DATA FILE + new module for meteo variables METEO_TELEMAC
+
+TOMAWAC/TELEMAC2D : push into the trunk the coupling between tomawac and
+telemac2d called tel2tom, it allows coupling on different meshes. To use it
+just change the value of coupling with 'tomawac2' in the telemac2d keyword
+
+ARTEMIS: Deleted keywords
+  - DISCRETIZATION IN SPACE
+  - LAW OF BOTTOM FRICTION
+  - MINIMUM VALUE FOR H
+  - RELAXATION COEFFICIENT
+  - GEOMETRY FILE BINARY
+  - RESULTS FILE BINARY
+  - GEOMETRY FILE STANDARD
+  - RESULTS FILE STANDARD
+  - USER CRAY
+  - PRIORITY
+  - ACCOUNT NUMBER
+  - BIDON STRING
+  - LIBRARIES
+
+WAQTEL/TELEMAC-3D: fix missing light extinction coefficient in the coupling with
+AED2, to be added to other extinction coefficients computed by AED2
+
+WAQTEL/TELEMAC-3D: fix one single call of penetration of solar radiation
+when coupling TELEMAC-3D with AED2
+
+WAQTEL/TELEMAC-3D: fix wrong indices of WAQPROCESS for check or error messages
+
+WAQTEL: fix a bug with linearised formula for heat exchange model:
+no penetration of solar radiation with this linearised formula (only located
+at the surface)
+
+TELEMAC-3D: fix a bug with BINARY BOUNDARY DATA FILE, local indices have to be
+used, not global indices with working arrays T3_01
+
+TELEMAC-3D: new keyword to change the number of tracer used for AMR
+(MESH TRANSFORMATION = 5)
+
+WAQTEL: new keyword to read the solar radiation in the meteo file instead of
+computing it in the heat exchange with atmosphere module in 3D
+
+TELEMAC-2D/TELEMAC-3D: possibility to use x and y origin coordinates stored
+in the geometry file to decrease the number of digits of coordinates
+when modelling tide.
+The tidal computations automatically take into account this offset for
+UTM + Lambert projections for JMJ+OSU (e.g. TPXO) databases
+Deleted keyword: ORIGIN COORDINATES
+
+TELEMAC-2D/TELEMAC-3D new keywords to define the minimum water depth by which
+divisions of transports are done for boundary and initial conditions if using
+OSU tidal solutions (e.g. TPXO) + possibility to start with 0 velocity
+or velocity computed by OSU tidal solutions
+
+TELEMAC-3D: UBOR2D and VBORD2D arrays not filled in correctly
+for Thompson Boundary Conditions in 3D
+
+TELEMAC-3D: COEFFICIENT TO CALIBRATE TIDAL VELOCITIES really taken into account
+when modelling tide in 3D (all tidal databases)
+
+WAQTEL: possibility to use a wind function with 2 calibrating coefficients
+with ATMOSPHERE-WATER EXCHANGE MODEL = 2 in 3D
+
+WAQTEL: new degradation laws for 2D and 3D (classical 1st order degradation law,
+not only bacterial T90 laws) + possibility of user defined degradation law
+
+TELEMAC-3D: fix the reading of STAGE-DISCHARGE CURVES FILE in 3D
+
 KHIONE: fix static border ice criteria, fix clogging model,
 new logic for ice processes, remove ice cover dynamics obsolete developments,
 remove coupling with waqtel, add new keywords for frazil ice thermal growth
@@ -82,8 +216,10 @@ TELEMAC-2D: Deleted keywords
   - TIME STEP REDUCTION FOR K-EPSILON MODEL
   - COUPLING DIRECTORY
 
-TOMAWAC: Changing name of variables in spectrum file now FXXXXXPT2DXXXXXX (for
-exmaple F00001PT2D000303)
+TOMAWAC: 
+  - Changing name of variables in spectrum file now FXXXXXPT2DXXXXXX (for
+example F00001PT2D000303)
+  - BAJ modeling does not include non linear quadruplet anymore.
 
 Doc: Adding html version of notebooks in documentation/notebooks. In trunk run
 doc_telemac.py -M notebooks to generate it. In release it will be there.

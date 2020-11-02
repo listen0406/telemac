@@ -1,6 +1,6 @@
-!                  **************************
-                   MODULE DECLARATIONS_KHIONE
-!                  **************************
+!                 **************************
+                  MODULE DECLARATIONS_KHIONE
+!                 **************************
 !
 !***********************************************************************
 ! KHIONE   V8P0                                              02/11/2016
@@ -400,7 +400,7 @@
 !
 !     SECONDARY NUCLEATION NMAX PARAMETER
 !     FOR SVENSSON AND OMSTEDT COLLISION MODEL
-      INTEGER SNNMAX
+      DOUBLE PRECISION SNNMAX
 !
 !     FLOCULATION - BREAKUP MODEL
       INTEGER IFLOC

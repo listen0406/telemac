@@ -104,6 +104,10 @@
  COUPLING WITH          = 'KHIONE'
  KHIONE STEERING FILE   = 'ice_border-ice.cas'
  AIR PRESSURE           = YES
+ AIR TEMPERATURE = -15.
+ CLOUD COVER = 0.
+ RAIN OR EVAPORATION IN MM PER DAY = 0.
+ SPEED AND DIRECTION OF WIND = 0.;0.
 /
 /----------------------------------------------------------------------
 /

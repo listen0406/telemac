@@ -22,10 +22,10 @@
 / AIDE : Help in French (LaTeX syntax)
 / AIDE1 : Help in English (LaTeX syntax)
 /
-/ INTEGER INDEX USED: 1-1,3-6,9-13,111 OUT OF  11
-/ REAL INDEX USED: 2-2,8-8,11-12,21-22,25-26,29-29,31-34,36-36,39-39,42-42,45-45,51-51,54-54,57-57,60-60,63-63,66-66,69-69,71-71,73-73,75-75,77-79,81-81,85-85,90-90,93-93,95-95,97-97,99-99,104-104,106-106,109-109,111-111,113-113,115-115,117-117,119-119,121-121,125-125, OUT OF  53
-/ LOGICAL INDEX USED: 1-1,3 OUT OF   2
-/ STRING INDEX USED: 1-4,6-8,10-12,14-19,60-63 OUT OF  20
+/ INTEGER INDEX USED: 1-1,3-6,8-13 OUT OF  11
+/ REAL INDEX USED: 2-2,8-8,11-12,21-22,25-26,29-29,31-34,36-36,39-39,42-42,45-46,51-51,54-54,57-57,60-60,63-63,66-66,69-69,71-71,73-73,75-75,77-79,81-81,85-85,90-90,93-93,95-95,97-97,99-99,104-104,106-106,109-109,111-111,113-113,115-115,117-117,119-119,121-121,125-125, OUT OF  54
+/ LOGICAL INDEX USED: 1-3 OUT OF   3
+/ STRING INDEX USED: 1-4,6-8,10-12,14-23 OUT OF  20
 /
 ////////////////////////////////////////////////////////////////////////
 /// 1-COMPUTATION ENVIRONMENT
@@ -113,7 +113,7 @@ AIDE1 =
 NOM = 'FORMAT DU FICHIER DE GEOMETRIE'
 NOM1 = 'GEOMETRY FILE FORMAT'
 TYPE = STRING
-INDEX = 61
+INDEX = 21
 TAILLE = 1
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
@@ -218,7 +218,7 @@ Read but not used at the moment.'
 NOM = 'FORMAT DU FICHIER HYDRODYNAMIQUE'
 NOM1 = 'HYDRODYNAMIC FILE FORMAT'
 TYPE = STRING
-INDEX = 62
+INDEX = 22
 TAILLE = 1
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
@@ -309,7 +309,7 @@ made by the subroutine BIEF\_VALIDA. (not implemented yet).'
 NOM = 'FORMAT DU FICHIER DE REFERENCE'
 NOM1 = 'REFERENCE FILE FORMAT'
 TYPE = STRING
-INDEX = 63
+INDEX = 23
 TAILLE = 1
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
@@ -484,7 +484,7 @@ written, the periodicity being given by the keyword
 NOM = 'FORMAT DU FICHIER DES RESULTATS'
 NOM1 = 'RESULTS FILE FORMAT'
 TYPE = STRING
-INDEX = 60
+INDEX = 20
 TAILLE = 1
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
@@ -750,6 +750,47 @@ AIDE1 =
 ////////////////////////////////////////////////////////////////////////
 /// 5-WAQ PARAMETERS
 ////////////////////////////////////////////////////////////////////////
+NOM = 'METHODE DE CALCUL DU COEFFICIENT D''EXTINCTION DU RAY'
+NOM1 = 'METHOD OF COMPUTATION OF RAY EXTINCTION COEFFICIENT'
+TYPE = INTEGER
+INDEX = 12
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'MEXTINC'
+CHOIX =
+'1="FORMULE D ATKINS (1.7/SECCHI)"';
+'2="PAS DE MODELE D ECHANGES EAU-ATMOSPHERE"';
+'3="CONSTANTE DONNEE"'
+CHOIX1 =
+'1="ATKINS FORMULA"';
+'2="MOSS FORMULA"';
+'3="GIVEN CONSTANT"'
+RUBRIQUE =
+'PARAMETRES QE';'';''
+RUBRIQUE1 =
+'WAQ PARAMETERS';'';''
+NIVEAU = 0
+AIDE =
+'Choix de la methode de calcul du coefficient d extinction
+du rayonnement solaire dans l eau $k_e$ en m$^{-1}$. Les choix sont:
+\begin{itemize}
+\item 1 : formule d Atkins (1.7/Secchi) ;
+\item 2 : formule de Moss si la profondeur de Secchi est inconnue ;
+\item 3 : constante fournie par l utilisateur.
+\end{itemize}
+Pour EUTRO+BIOMASS et THERMIC en 3D.'
+AIDE1 =
+'Choice of the method of calculation of the extinction of
+sun ray in water $k_e$ in m$^{-1}$. The choices are :
+\begin{itemize}
+\item 1: Atkins formula (1.7/Secchi),
+\item 2: Moss formula if Secchi depth is unknown,
+\item 3: constant provided by the user with the keyword
+\telkey{LIGHT EXTINCTION COEFFICIENT}.
+\end{itemize}
+For EUTRO+BIOMASS and THERMIC in 3D.'
+/
 NOM = 'PROFONDEUR DE SECCHI'
 NOM1 = 'SECCHI DEPTH'
 TYPE = REAL
@@ -767,6 +808,24 @@ AIDE =
 'En m. Utilise pour EUTRO+BIOMAS et THERMIC en 3D.'
 AIDE1 =
 'In m. Used for EUTRO+BIOMAS, and THERMIC in 3D.'
+/
+NOM = 'COEFFICIENT D EXTINCTION DE LA LUMIERE'
+NOM1 = 'LIGHT EXTINCTION COEFFICIENT'
+TYPE = REAL
+INDEX = 46
+TAILLE = 1
+DEFAUT = 0.2
+DEFAUT1 = 0.2
+MNEMO = 'EXTINC'
+RUBRIQUE =
+'PARAMETRES QE';'';''
+RUBRIQUE1 =
+'WAQ PARAMETERS';'';''
+NIVEAU = 1
+AIDE =
+'En m$^{-1}$. Utilise pour EUTRO+BIOMAS et THERMIC en 3D.'
+AIDE1 =
+'In m$^{-1}$. Used for EUTRO+BIOMAS, and THERMIC in 3D.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 5.1-EUTROPHICATION
@@ -1047,36 +1106,6 @@ $\alpha_i = 1$ signifie absence de toxicite. Pour EUTRO+BIOMASS.'
 AIDE1 =
 '$\alpha_1$ and $\alpha_2$ in the documentation.
 $\alpha_i = 1$ means no toxicity. For EUTRO+BIOMASS.'
-/
-NOM = 'METHODE DE CALCUL DU COEFFICIENT D''EXTINCTION DU RAY'
-NOM1 = 'METHOD OF COMPUTATION OF RAY EXTINCTION COEFFICIENT'
-TYPE = INTEGER
-INDEX = 12
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'MEXTINC'
-RUBRIQUE =
-'PARAMETRES QE';'EUTROPHISATION';'EUTRO ET BIOMASS'
-RUBRIQUE1 =
-'WAQ PARAMETERS';'EUTROPHICATION';'EUTRO AND BIOMASS'
-NIVEAU = 0
-AIDE =
-'Choix de la methode de calcul du coefficient d extinction
-du rayonnement solaire dans l eau $k_e$ en m$^{-1}$. Les choix sont:
-\begin{itemize}
-\item 1 : formule d Atkins (1.7/Secchi) ;
-\item 2 : formule de Moss si la profondeur de Secchi est inconnue.
-\end{itemize}
-Pour EUTRO+BIOMASS.'
-AIDE1 =
-'Choice of the method of calculation of the extinction of
-sun ray in water $k_e$ in m$^{-1}$. The choices are :
-\begin{itemize}
-\item 1: Atkins formula (1.7/Secchi),
-\item 2: Moss formula if Secchi depth is unknown.
-\end{itemize}
-For EUTRO+BIOMASS.'
 /
 NOM = 'COEFFICIENT DE TURBIDITE VEGETALE SANS PHYTO'
 NOM1 = 'VEGETAL TURBIDITY COEFFICIENT WITHOUT PHYTO'
@@ -1572,7 +1601,7 @@ Read but not used at the moment.'
 NOM = 'CONTRAINTE CRITIQUE DE SEDIMENTATION'
 NOM1 = 'SEDIMENTATION CRITICAL STRESS'
 TYPE = REAL
-INDEX = 106
+INDEX = 109
 TAILLE = 0
 DEFAUT = 5.
 DEFAUT1 = 5.
@@ -1612,7 +1641,7 @@ For MICROPOL only.'
 NOM = 'CONTRAINTE CRITIQUE DE REMISE EN SUSPENSION'
 NOM1 = 'CRITICAL STRESS OF RESUSPENSION'
 TYPE = REAL
-INDEX = 109
+INDEX = 106
 TAILLE = 0
 DEFAUT = 1000.
 DEFAUT1 = 1000.
@@ -1761,8 +1790,8 @@ NOM1 = 'COEFFICIENT OF CLOUDING RATE'
 TYPE = REAL
 INDEX = 127
 TAILLE = 1
-DEFAUT = 0.2
-DEFAUT1 = 0.2
+DEFAUT = 0.17
+DEFAUT1 = 0.17
 MNEMO = 'COEF\_K'
 RUBRIQUE =
 'PARAMETRES QE';'THERMIQUE';''
@@ -1780,7 +1809,10 @@ AIDE =
 \end{itemize}
 Alto Cumulus (valeur moyenne) est utilise habituellement
 (T.V.A. 1972), valeur par defaut en 3D.
-Variable $k$ dans la documentation. Pour THERMIC seulement.'
+En 3D, uniquement utilise avec la formule de Swinbank (1963)
+pour le calcul du rayonnement atmospherique.
+Variable $k$ dans la documentation. Pour THERMIC seulement.
+Ancienne valeur par defaut = 0.2 jusqu a la version V8P1.'
 AIDE1 =
 'Coefficient depending on the type of clouds:
 \begin{itemize}
@@ -1791,8 +1823,12 @@ AIDE1 =
 \item Stratus = 0.24.
 \end{itemize}
 Alto Cumulus (mean value) is usually used (T.V.A. 1972),
-default value in 3D. Variable $k$ in the documentation.
-For THERMIC only.'
+default value in 3D.
+In 3D, only used with Swinbank formula (1963)
+for the computation of the atmospheric radiation.
+Variable $k$ in the documentation.
+For THERMIC only.
+Old default value = 0.2 until release V8P1.'
 /
 NOM = 'COEFFICIENTS DE CALAGE DU RAYONNEMENT DU PLAN D''EAU'
 NOM1 = 'COEFFICIENTS FOR CALIBRATING SURFACE WATER RADIATION'
@@ -2011,23 +2047,56 @@ Possible choices are:
 \end{itemize}
 For THERMIC in 3D only.'
 /
+NOM = 'RAYONNEMENT SOLAIRE LU DANS LE FICHIER METEO'
+NOM1 = 'SOLAR RADIATION READ IN METEO FILE'
+TYPE = LOGICAL
+INDEX = 2
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'SOLRADMETEO'
+RUBRIQUE =
+'PARAMETRES QE';'THERMIQUE';''
+RUBRIQUE1 =
+'WAQ PARAMETERS';'THERMIC';''
+NIVEAU = 2
+AIDE =
+'Si la donnee meteo de rayonnement solaire est disponible,
+elle peut etre lue dans le
+\telkey{FICHIER ASCII DE DONNEES ATMOSPHERIQUES} de \telemac{2d} ou
+\telemac{3d} au lieu d etre calculee par le module d echanges
+eau-atmosphere en activant ce mot cle a OUI.
+Pour THERMIC en 3D seulement. This is mandatory in 2D.'
+AIDE1 =
+'If solar radiation data is available, it can be read in the
+\telkey{ASCII ATMOSPHERIC DATA FILE} of \telemac{2d} or \telemac{3d}
+instead of been computed by the heat exchange with atmosphere module
+by activating this keyword to YES.
+For THERMIC in 3D only. This is mandatory in 2D.'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 5.4-DEGRADATION
 ////////////////////////////////////////////////////////////////////////
 NOM = 'LOI DE DEGRADATION DES TRACEURS'
 NOM1 = 'LAW OF TRACERS DEGRADATION'
 TYPE = INTEGER
-INDEX = 111
+INDEX = 8
 TAILLE = 2
 DEFAUT = 0;0
 DEFAUT1 = 0;0
 MNEMO = 'LOITRAC'
 CHOIX =
 '0="PAS DE DEGRADATION"';
-'1="LOI EN F(T90)"'
+'1="LOI EN F(T90)"';
+'2="CINETIQUE D ORDRE 1, CONSTANTE DE DEGRADATION EN HEURES"';
+'3="CINETIQUE D ORDRE 1, CONSTANTE DE DEGRADATION EN JOURS"';
+'4="LOI PROGRAMMEE PAR L UTILISATEUR"'
 CHOIX1 =
 '0="NO DEGRADATION"';
-'1="F(T90) LAW"'
+'1="F(T90) LAW"';
+'2="FIRST ORDER KINETIC LAW, CONSTANT OF DEGRADATION IN HOURS"';
+'3="FIRST ORDER KINETIC LAW, CONSTANT OF DEGRADATION IN DAYS"';
+'4="LAW IMPLEMENTED BY USER"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -2039,12 +2108,32 @@ AIDE =
 'Prise en compte d''une loi de decroissance des traceurs. Valeur 0 si
 pas de prise en compte, 1 si loi 1... Pour chaque valeur entree, un
 nom de traceur correspondant doit etre present dans
-\telkey{NOMS DES TRACEURS}, auquel sera appliquee la loi.'
+\telkey{NOMS DES TRACEURS}, auquel sera appliquee la loi.
+Les choix possibles sont :
+\begin{itemize}
+\item 0 : pas de degradation ;
+\item 1 : loi de degradation bacteriologique avec coefficient $T_{90}$ ;
+\item 2 : loi de degradation d ordre 1, constante de degradation
+en h$^{-1}$ ;
+\item 3 : loi de degradation d ordre 1, constante de degradation
+en jours$^{-1}$ ;
+\item 4 : loi programmee par l utilisateur.
+\end{itemize}'
 AIDE1 =
 'Take in account a law for tracers decrease. Value 0 if not taken into
 account, 1 if law 1... For each value entered, a corresponding name
 should be present in the keyword \telkey{NAMES OF TRACERS}, so that the
-decrease law is applied to the correct tracer(s).'
+decrease law is applied to the correct tracer(s).
+Possible choices are:
+\begin{itemize}
+\item 0: no degradation,
+\item 1: law for bacterial degradation with $T_{90}$ coefficient,
+\item 2: degradation law of first order, constant of tracer kinetic
+degradation in h$^{-1}$,
+\item 3: degradation law of first order, constant of tracer kinetic
+degradation in d$^{-1}$,
+\item 4: law implemented by user.
+\end{itemize}'
 /
 NOM = 'COEFFICIENT 1 DE LA LOI DE DEGRADATION DES TRACEURS'
 NOM1 = 'COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION'

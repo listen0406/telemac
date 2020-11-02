@@ -3,7 +3,7 @@
 !                     *******************************
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   03/07/2014
+! WAQTEL   V8P2
 !***********************************************************************
 !
 !brief    Module containing some subroutines to deal with heat exchange
@@ -371,7 +371,7 @@
 !| TREEL          |-->| REAL WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_WAQTEL, ONLY: EMI_EAU,BOLTZ,EMA,IRAY_ATM
+      USE DECLARATIONS_WAQTEL, ONLY: EMI_EAU,BOLTZ,EMA,IRAY_ATM,COEF_K
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -383,34 +383,14 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !  NUA: COEFFICIENT DEPENDING ON THE TYPE OF CLOUDS
-      DOUBLE PRECISION NUA
-!  TYPE OF CLOUD
-      INTEGER ICLOUDTYPE
+!  REPLACED BY COEF_K (KEYWORD COEFFICIENT OF CLOUDING RATE)
+!  ICLOUDTYPE FOR THE TYPE OF CLOUD IS THEN USELESS
+!
 !  TMP TO USE THE SAME FORMULAE AS IN GLM
       DOUBLE PRECISION EPS_STAR
       DOUBLE PRECISION QSAT_AIR
 !
 !-----------------------------------------------------------------------
-!
-!  DEFAULT VALUE, MAY BE CHANGED
-      ICLOUDTYPE = 3
-!
-      IF(ICLOUDTYPE.EQ.1) THEN
-!  CIRRUS
-        NUA = 0.04D0
-      ELSEIF(ICLOUDTYPE.EQ.2) THEN
-!  CIRRO STRATUS
-        NUA = 0.08D0
-      ELSEIF(ICLOUDTYPE.EQ.3) THEN
-!  ALTO CUMULUS (MEAN VALUE, USUALLY USED: T.V.A. 1972)
-        NUA = 0.17D0
-      ELSEIF(ICLOUDTYPE.EQ.4) THEN
-!  ALTO STRATUS
-        NUA = 0.20D0
-      ELSEIF(ICLOUDTYPE.EQ.5) THEN
-!  STRATUS
-        NUA = 0.24D0
-      ENDIF
 !
 !  ATMOSPHERIC RADIATION
       IF(IRAY_ATM.EQ.1) THEN
@@ -420,7 +400,8 @@
       ELSEIF(IRAY_ATM.EQ.2) THEN
 !       CASE 2: SWINBANK (1963)
 !       DEFAULT, LIKE VERSIONS V7P1 AND BEFORE
-        EPS_STAR = (1.D0+NUA*(NEBU/8.D0)**2)*0.937D-5*(TAIR+273.15D0)**2
+        EPS_STAR = (1.D0+COEF_K*(NEBU/8.D0)**2)*0.937D-5
+     &            *(TAIR+273.15D0)**2
       ELSEIF(IRAY_ATM.EQ.3) THEN
 !       CASE 3: BRUTSAERT (1975)
         QSAT_AIR = 10.D0**(9.28603523D0-(2322.37885D0/(TAIR+273.15D0)))
@@ -451,10 +432,11 @@
                     SUBROUTINE EVAPO
 !                   ****************
 !
-     &(TREEL,TAIR,W2,PATM,HREL,RO,FLUX_EVAP,FLUX_SENS,DEBEVAP,B)
+     &(TREEL,TAIR,W2,PATM,HREL,RO,FLUX_EVAP,FLUX_SENS,DEBEVAP,C_ATMOS,
+     & C1_ATMOS,C2_ATMOS)
 !
 !***********************************************************************
-! TELEMAC-3D V7P0                             25/06/2012
+! WAQTEL   V8P2
 !***********************************************************************
 !
 !brief    CALCULATES FLUX OF LATENT HEAT (W/M^2)
@@ -491,7 +473,9 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| B              |-->| PARAMETER TO CALIBRATE
+!| C_ATMOS        |-->| PARAMETER TO CALIBRATE (FWW = C_ATMOS*(1.D0+W2))
+!| C1_ATMOS       |-->| PARAMETER TO CALIBRATE (FWW = C1_ATMOS+C2_ATMOS*W)
+!| C2_ATMOS       |-->| PARAMETER TO CALIBRATE (FWW = C1_ATMOS+C2_ATMOS*W)
 !| DEB_EVAP       |<--| EVAPORATION FLOWRATE AT THE SURFACE
 !| FLUX_EVAP      |<--| ENERGY FLUX DUE TO EVAPORATED WATER
 !| FLUX_SENS      |<--| HEAT FLUX BY CONVECTION
@@ -503,12 +487,13 @@
 !| W2             |-->| RELATIVE MAGNITUDE OF WIND AT 2 M
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_WAQTEL, ONLY: CP_AIR
+      USE DECLARATIONS_WAQTEL, ONLY: CP_AIR,N_C_ATMOS
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)  :: TREEL,TAIR,W2,PATM,HREL,RO,B
+      DOUBLE PRECISION, INTENT(IN)  :: TREEL,TAIR,W2,PATM,HREL,RO
+      DOUBLE PRECISION, INTENT(IN)  :: C_ATMOS,C1_ATMOS,C2_ATMOS
       DOUBLE PRECISION, INTENT(OUT) :: FLUX_EVAP,FLUX_SENS,DEBEVAP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -531,7 +516,13 @@
       HUMI_AIR  =        0.622D0*(HREL/100.D0)*Q_SAT_AIR
      &          / (PATM-(0.378D0*(HREL/100.D0)*Q_SAT_AIR))
 !  HEAT FLUX BY EVAPORATION (SALENCON)
-      FWW       = B*(1.D0+W2)
+!
+      IF(N_C_ATMOS.EQ.2) THEN
+        FWW     = C1_ATMOS+C2_ATMOS*W2
+      ELSE
+!     N_C_ATMOS.EQ.1 IS THE DEFAULT OPTION, NO OTHER OPTION THAN 1 OR 2
+        FWW     = C_ATMOS*(1.D0+W2)
+      ENDIF
 !
       FLUX_EVAP = ROAIR*(2500.9D3-TREEL*2.365D3)*FWW
      &                 *(HUMI_EAU-HUMI_AIR)

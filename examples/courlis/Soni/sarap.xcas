@@ -5,7 +5,7 @@
     <parametresGeneraux>
       <versionCode>3</versionCode>
       <code>1</code>
-      <fichMotsCles>hydro_Torr.xcas</fichMotsCles>
+      <fichMotsCles>sarap.xcas</fichMotsCles>
       <dictionaireCourlis>dico_Courlis.txt</dictionaireCourlis>
       <progPrincipal>princi.f</progPrincipal>
       <sauveModele>false</sauveModele>

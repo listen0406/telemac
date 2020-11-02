@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE LECDON_KHIONE
-!                    ************************
+!                   ************************
+                    SUBROUTINE LECDON_KHIONE
+!                   ************************
 !
      & (FILE_DESC,PATH,NCAR)
 !
@@ -24,7 +24,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE
-      USE METEO_KHIONE
+      USE METEO_TELEMAC
       USE FREEZEUP_KHIONE, ONLY : BUOYANCY_VELOCITY
 !
       IMPLICIT NONE
@@ -39,7 +39,7 @@
 !
       CHARACTER(LEN=8) ::   MNEMO(MAXVAR)
       INTEGER          ::   K,I
-      DOUBLE PRECISION ::   DTRS4,ANG
+      DOUBLE PRECISION ::   ANG
       CHARACTER(LEN=2) CHAR2
 !
       CHARACTER(LEN=PATH_LEN) :: NOM_CAS
@@ -248,7 +248,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     ATMOSPHERIC PROPERTY RELATED KEYWORDS (IN METEO_KHIONE)
+!     ATMOSPHERIC PROPERTY RELATED KEYWORDS (IN METEO_TELEMAC)
 !
       ATMOEXCH  = MOTINT( ADRESS(1,17) )
 !     __________________________________________________________________
@@ -277,23 +277,23 @@
       COEF_PHIP = MOTREA( ADRESS(2, 59) )
 !     __________________________________________________________________
 !     METEOROLOGY, IN CASE ABSENT FROM METEO FILES
-      CST_TAIR  = MOTREA( ADRESS(2, 41) )
+!     CST_TAIR  = MOTREA( ADRESS(2, 41) )
       CST_TDEW  = MOTREA( ADRESS(2, 42) )
-      CST_CLDC  = MOTREA( ADRESS(2, 43) )
+!     CST_CLDC  = MOTREA( ADRESS(2, 43) )
       CST_VISBI = MOTREA( ADRESS(2, 45) )
-      CST_PLUIE = MOTREA( ADRESS(2, 46) )
-      IF( DIMENS(2,47).EQ.2 ) THEN
-        CST_WINDS = MOTREA( ADRESS(2,47) + 0 )
-        CST_WINDD = MOTREA( ADRESS(2,47) + 1 )
-        DTRS4 = ATAN(1.D0) / 45.D0
-        CST_WINDX = - CST_WINDS * SIN( CST_WINDD*DTRS4 )
-        CST_WINDY = - CST_WINDS * COS( CST_WINDD*DTRS4 )
-      ENDIF
-      IF( DIMENS(2,48).EQ.2 ) THEN
-        CST_WINDX = MOTREA( ADRESS(2,48) + 0 )
-        CST_WINDY = MOTREA( ADRESS(2,48) + 1 )
-      ENDIF
-      CST_PATM  = MOTREA( ADRESS(2, 49) )
+!     CST_RAINFALL = MOTREA( ADRESS(2, 46) )
+!     IF( DIMENS(2,47).EQ.2 ) THEN
+!       CST_WINDS = MOTREA( ADRESS(2,47) + 0 )
+!       CST_WINDD = MOTREA( ADRESS(2,47) + 1 )
+!       DTRS4 = ATAN(1.D0) / 45.D0
+!       CST_WINDX = - CST_WINDS * SIN( CST_WINDD*DTRS4 )
+!       CST_WINDY = - CST_WINDS * COS( CST_WINDD*DTRS4 )
+!     ENDIF
+!     IF( DIMENS(2,48).EQ.2 ) THEN
+!       CST_WINDX = MOTREA( ADRESS(2,48) + 0 )
+!       CST_WINDY = MOTREA( ADRESS(2,48) + 1 )
+!     ENDIF
+!     CST_PATMOS  = MOTREA( ADRESS(2, 49) )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

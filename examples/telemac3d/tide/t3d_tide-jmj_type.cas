@@ -9,7 +9,7 @@ HARMONIC CONSTANTS FILE            : har_tide-jmj.txt
 3D RESULT FILE                     : r3d_tide-jmj_type.slf
 2D RESULT FILE                     : r2d_tide-jmj_type.slf
 /--------------------------------------------------
-VARIABLES FOR 2D GRAPHIC PRINTOUTS              : U,V,S,H,M
+VARIABLES FOR 2D GRAPHIC PRINTOUTS : U,V,S,H,M,USURF,VSURF,WSURF,MSURF
 VARIABLES FOR 3D GRAPHIC PRINTOUTS              : Z,U,V,W
 TIME STEP                                       : 20.
 NUMBER OF TIME STEPS                            : 4500
@@ -26,6 +26,7 @@ TIDAL FLATS                                     : YES
 OPTION FOR THE TREATMENT OF TIDAL FLATS         : 1
 / TO HAVE POSITIVE DEPTHS EVERYWHERE
 TREATMENT OF NEGATIVE DEPTHS                    : 2
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES : 20
 OPTION FOR LIQUID BOUNDARIES                    : 2
 /--------------------------------------------------
 /                       TIDE CONDITIONS

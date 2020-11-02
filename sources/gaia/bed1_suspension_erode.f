@@ -52,9 +52,9 @@
               PARTHENIADES(1,IPOIN)=PARTHENIADES(2,IPOIN)
             ELSEIF(CONC_MUD(1,IPOIN).GE.
      &                CONC_MUD(NOMBLAY,IPOIN))THEN
-              CONC_MUD(1,IPOIN)=CONC_MUD(NOMBLAY,IPOIN)
-              TOCE_MUD(1,IPOIN)=TOCE_MUD(NOMBLAY,IPOIN)
-              PARTHENIADES(1,IPOIN)=PARTHENIADES(NOMBLAY,IPOIN)
+                    CONC_MUD(1,IPOIN)=CONC_MUD(NOMBLAY,IPOIN)
+                    TOCE_MUD(1,IPOIN)=TOCE_MUD(NOMBLAY,IPOIN)
+                    PARTHENIADES(1,IPOIN)=PARTHENIADES(NOMBLAY,IPOIN)
             ELSE
               DO ILAYER=2,NOMBLAY
                 IF(CONC_MUD_ACTIV_LAYER(IPOIN).LE.
@@ -64,27 +64,27 @@
      &                     (CONC_MUD(ILAYER,IPOIN)-
      &                      CONC_MUD(ILAYER-1,IPOIN))
 !
-                  TOCE_MUD(1,IPOIN)=INTERPOL*
-     &                     (TOCE_MUD(ILAYER,IPOIN)
-     &                     -TOCE_MUD(ILAYER-1,IPOIN))
-     &                     +TOCE_MUD(ILAYER-1,IPOIN)
+                TOCE_MUD(1,IPOIN)=INTERPOL*
+     &                   (TOCE_MUD(ILAYER,IPOIN)
+     &                   -TOCE_MUD(ILAYER-1,IPOIN))
+     &                   +TOCE_MUD(ILAYER-1,IPOIN)
 !
-                  PARTHENIADES(1,IPOIN)=INTERPOL*
-     &                     (PARTHENIADES(ILAYER,IPOIN)
-     &                     -PARTHENIADES(ILAYER-1,IPOIN))
-     &                     +PARTHENIADES(ILAYER-1,IPOIN)
-                  GOTO 200
-                ENDIF
-              ENDDO !END LOOP NOMBLAY
-200           CONTINUE
-            ENDIF
+                PARTHENIADES(1,IPOIN)=INTERPOL*
+     &                   (PARTHENIADES(ILAYER,IPOIN)
+     &                   -PARTHENIADES(ILAYER-1,IPOIN))
+     &                   +PARTHENIADES(ILAYER-1,IPOIN)
+                GOTO 200
+              ENDIF
+            ENDDO !END LOOP NOMBLAY
+200         CONTINUE
+          ENDIF
 
-          ENDDO !END LOOP NPOIN
-        ENDIF
+        ENDDO !END LOOP NPOIN
+      ENDIF !ENDIF HIRANO.AND.NMUD.GE.1
 !
 ! INITIALIZATION OF SHEAR STRESS OF MIXTURE AND EQUILIBRIUM CONCENTRATION FOR EACH LAYER
 !
-        DO ILAYER = 1,NOMBLAY
+      DO ILAYER = 1,NOMBLAY
 !
           DO ISAND = 1,NSAND_VIRTUAL
 !           TOCE_SAND(ISAND,IPOIN) IS COMPUTED IN INIT_SEDIMENT_GAIA
@@ -163,12 +163,11 @@
           DO ISAND = 1,NSAND
             IF(NSAND.NE.0)THEN
 !        COMPUTE CAE MUST BE CALL HERE IF NO LOOP ON NPOIN
-                FLUER_PUR_SAND(ISAND,IPOIN) =
-     &             CAE_ILAY(ISAND,ILAYER,IPOIN)
-     &             *XWC(NUM_ISAND_ICLA(ISAND))
+              FLUER_PUR_SAND(ISAND,IPOIN) =
+     &        CAE_ILAY(ISAND,ILAYER,IPOIN)*XWC(NUM_ISAND_ICLA(ISAND))
             ELSE
-                CAE_ILAY(ISAND,ILAYER,IPOIN) = 0.D0
-                FLUER_PUR_SAND(ISAND,IPOIN) = 0.D0
+              CAE_ILAY(ISAND,ILAYER,IPOIN) = 0.D0
+              FLUER_PUR_SAND(ISAND,IPOIN) = 0.D0
             ENDIF
           ENDDO
 !        COMPUTE PUR MUD FLUX

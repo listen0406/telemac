@@ -121,7 +121,7 @@
 !
           CALL KS_GAIA(IKS,KS,KSP,KSR,KSPRATIO,HOULE,
      &                    GRAV,XMVE,XMVS,VCE,
-     &                    HMIN,HN,ACLADM,UNORM,UW,TW,NPOIN)
+     &                    HN,ACLADM,UNORM,UW,TW,NPOIN)
           CALL COEFRO_GAIA(CF,HN,KS,NPOIN,KARMAN)
           CALL OV('X=Y     ', X=KS_TEL%R, Y=KS%R, DIM1=NPOIN)
 !

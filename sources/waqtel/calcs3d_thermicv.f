@@ -6,7 +6,7 @@
      &  LATIT,AT,MARDAT,MARTIM)
 !
 !***********************************************************************
-! WAQTEL   V8P1
+! WAQTEL   V8P2
 !***********************************************************************
 !
 !brief   COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS COUPLED WITH T3D
@@ -60,7 +60,9 @@
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL,ONLY:NEBU,ZSD,CP_EAU,IND_T
+      USE DECLARATIONS_WAQTEL, ONLY: ZSD,CP_EAU,IND_T,SOLRADMETEO,
+     &    MEXTINC,EXTINC
+      USE METEO_TELEMAC, ONLY: RAY3,CLDC
       USE EXCHANGE_WITH_ATMOSPHERE
       USE INTERFACE_WAQTEL, EX_CALCS3D_THERMICV => CALCS3D_THERMICV
       IMPLICIT NONE
@@ -79,33 +81,46 @@
 !  LOCAL VARIABLES
 !
       INTEGER          I,J,IPLAN
-      DOUBLE PRECISION LAMB,RAY_SOL,KD
+      DOUBLE PRECISION LAMB,KD
 !
       INTRINSIC EXP
 !
 !----------------------------------------------------------------------
 !
-!       EXAMPLE OF PENETRATION OF THE SOLAR RADIATION
+!     EXAMPLE OF PENETRATION OF THE SOLAR RADIATION
 !
-!       INCIDENT SOLAR RADIATION
+!     INCIDENT SOLAR RADIATION
 !
-        CALL SOLRAD(RAY_SOL,NEBU,MARDAT,MARTIM,AT,LATIT,LONGIT)
+!     IF(.NOT.SOLRADMETEO) THEN
+!       CALL SOLRAD(RAY_SOL,NEBU,MARDAT,MARTIM,AT,LATIT,LONGIT)
+!     ELSE
+!!      RAY3 READ IN METEO SUBROUTINE
+!       RAY_SOL = RAY3
+!     ENDIF
 !
+      IF(MEXTINC.EQ.3) THEN
+!       LIGHT EXTINCTION COEFFICIENT GIVEN BY THE USER
+        KD = EXTINC
+      ELSE
 !       FORMULA FOR TURBID WATER WITH SECCHI LENGTH
-!
-        KD  = 1.7D0/ZSD ! 83% OF THE INCIDENT ENERGY IS ABSORBED
+        KD  = 1.7D0/ZSD        ! 83% OF THE INCIDENT ENERGY IS ABSORBED
+      ENDIF
 !        SAL = 0.D0
-        DO I=1,NPOIN2
-          DO IPLAN=1,NPLAN
-            J = I + (IPLAN-1)*NPOIN2
+      DO I=1,NPOIN2
+        DO IPLAN=1,NPLAN
+          IF(.NOT.SOLRADMETEO) THEN
+            CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT,
+     &                  LONGIT)
+          ENDIF
+          J = I + (IPLAN-1)*NPOIN2
 !            TREEL=TA%ADR(IND_T)%P%R(NPOIN3-NPOIN2+I)
 !            IF (IND_S.NE.0) THEN
 !              SAL = TA%ADR(IND_S)%P%R(NPOIN3-NPOIN2+I)
 !            ENDIF
 !            RO=RO0*(1.D0-(7.D0*(TREEL-4.D0)**2-750.D0*SAL)*1.D-6)
-            LAMB=RHO(NPOIN3-NPOIN2+I)*CP_EAU
-            TEXP%ADR(IND_T)%P%R(J) = TEXP%ADR(IND_T)%P%R(J) +
-     &        KD*EXP(KD*(Z(J)-Z(I+(NPLAN-1)*NPOIN2)))*RAY_SOL/LAMB
+          LAMB=RHO(NPOIN3-NPOIN2+I)*CP_EAU
+          TEXP%ADR(IND_T)%P%R(J) = TEXP%ADR(IND_T)%P%R(J) +
+     &      KD*EXP(KD*(Z(J)-Z(I+(NPLAN-1)*NPOIN2)))*RAY3%R(I)/LAMB
 !
 !           EXAMPLE OF FORMULA FOR TURBID WATER
 !           ALL CONSTANTS MAY BE TUNED
@@ -113,7 +128,7 @@
 !           TEXP%ADR(IND_T)%P%R(J) = TEXP%ADR(IND_T)%P%R(J) +
 !           ( 0.78D0*0.66D0 *EXP(0.66D0* (Z(J)-Z(I+(NPLAN-1)*NPOIN2)))
 !     &      +0.22D0*0.125D0*EXP(0.125D0*(Z(J)-Z(I+(NPLAN-1)*NPOIN2))))
-!     &     *RAY_SOL/LAMB
+!     &     *RAY3%R(I)/LAMB
 !
 !           EXAMPLE OF FORMULA FOR CLEAR WATER
 !           ALL CONSTANTS MAY BE TUNED
@@ -121,9 +136,9 @@
 !           TEXP%ADR(IND_T)%P%R(J) = TEXP%ADR(IND_T)%P%R(J) +
 !           ( 0.58D0/0.35D0*EXP((Z(J)-Z(I+(NPLAN-1)*NPOIN2))/0.35D0)
 !     &      +0.42D0/23.D0 *EXP((Z(J)-Z(I+(NPLAN-1)*NPOIN2))/23.D0 ))
-!     &     *RAY_SOL/LAMB
-          ENDDO
+!     &     *RAY3%R(I)/LAMB
         ENDDO
+      ENDDO
 !
 !-----------------------------------------------------------------------
 !

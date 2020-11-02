@@ -7,7 +7,7 @@
 %
 \section{Purpose}
 %
-This case is an example of the use of the BIOMASS module of \waqtel coupled with \telemac{3d}.
+This case is an example of the use of the BIOMASS module of \waqtel coupled with \telemac{3D}.
 %
 \section{Description}
 %
@@ -44,7 +44,12 @@ Basin width = 5~m
 %
 2,850 triangular elements\\
 1,716 nodes\\
-5 planes regularly spaced on the vertical
+3 planes regularly spaced on the vertical.
+This number of planes has been changed to decrease the CPU time to run this
+example in the global validation process,
+as nothing seems to happen over the vertical
+(checked for 11 planes with differences over the vertical lower than
+10$^{-15}$).
 %
 % - Physical parameters:
 %     This part specifies the physical parameters
@@ -53,7 +58,7 @@ Basin width = 5~m
 \subsection{Physical parameters}
 %
 The BIOMASS module is activated by setting \telkey{WATER QUALITY PROCESS} = 3
-in the \telemac{3d} \telkey{STEERING FILE}.
+in the \telemac{3D} \telkey{STEERING FILE}.
 %
 Only the following water quality parameters have been changed
 in the \waqtel \telkey{STEERING FILE} compared to the default values:
@@ -106,12 +111,13 @@ Simulation duration: 8,760~h =~365~days
 %
 Basin at rest (no advection nor diffusion for hydrodynamics).\\
 %
-2 old default values for the advection and diffusion of the tracers are kept for non regression
-in the \telemac{3d} \telkey{STEERING FILE} :
-\begin{itemize}
-\item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} = 10$^{-6}$ (current default = 10$^{-8}$),
-\item \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 1 (i.e. explicit).
-\end{itemize}
+The advection scheme for the tracers is LIPS (new default value since release 8.1) activated
+with the combo \telkey{SCHEME FOR ADVECTION OF TRACERS} = 5
+and \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 4.
+
+Moreover, the \telkey{ACCURACY FOR DIFFUSION OF TRACERS} is to be set to 10$^{-15}$ to
+get mass balance with a good accuracy.
+For this example, the current default value = 10$^{-8}$ is not enough.
 %
 \subsection{Comments}
 %

@@ -94,6 +94,8 @@
  COUPLING WITH          = 'KHIONE'
 /
  KHIONE STEERING FILE   = 'ice_clogging.cas'
+ AIR TEMPERATURE = -5.
+ CLOUD COVER = 0.
 /
 /----------------------------------------------------------------------
 /

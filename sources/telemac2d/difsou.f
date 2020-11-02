@@ -140,9 +140,10 @@
      &  U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
      &  T11,T12,MESH,MSK,
      &  IELMU,S,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,
-     &  ICONVFT,PATMOS,DEBUG,MASKEL,
+     &  ICONVFT,DEBUG,MASKEL,
      &  MARDAT,MARTIM,LAMBD0,PHI0,
      &  WNODES_PROC,WNODES,AK,EP,ITURB,GRAV
+      USE METEO_TELEMAC, ONLY: PATMOS
       USE INTERFACE_WAQTEL
 !
       USE DECLARATIONS_SPECIAL
@@ -334,39 +335,38 @@
           ENDDO
         ENDIF
 !
-        IF(NWEIRS.GT.0.AND.TYPSEUIL.EQ.2) THEN
-          DO N=1,N_NGHB_W_NODES
-            IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
-          ENDDO
-50        CONTINUE
-          DO I=1, WNODES_PROC(N)%NB_NODES
-            IR = WNODES_PROC(N)%NUM_LOC(I)
-            K  = WNODES_PROC(N)%LIST_NODES(I)
-            IF(NCSIZE.GT.1) THEN
-!             FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!             (SEE CALL TO P_SUM BELOW)
-              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
-     &                      WNODES(K)%TRAC(ITRAC)*FAC(IR)
-            ELSE
-              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
-     &                      WNODES(K)%TRAC(ITRAC)
-            ENDIF
-            IF(WNODES(K)%QN.GT.0.D0) THEN
-            TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &         WNODES(K)%TRAC(ITRAC) -
-     &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ELSE
-            TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &         WNODES(K)%TRAC(ITRAC) -
-     &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ENDIF
-!
-          ENDDO
+        IF(TYPSEUIL.EQ.2) THEN
+          IF(N_NGHB_W_NODES.GT.0) THEN
+            DO N=1,N_NGHB_W_NODES
+              IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
+            ENDDO
+50          CONTINUE
+            DO I=1, WNODES_PROC(N)%NB_NODES
+              IR = WNODES_PROC(N)%NUM_LOC(I)
+              K  = WNODES_PROC(N)%LIST_NODES(I)
+              IF(NCSIZE.GT.1) THEN
+!               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
+!               (SEE CALL TO P_SUM BELOW)
+                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                        WNODES(K)%TRAC(ITRAC)*FAC(IR)
+              ELSE
+                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                        WNODES(K)%TRAC(ITRAC)
+              ENDIF
+              IF((WNODES(K)%QN.GT.0.D0).OR.(WNODES(K)%QN.LT.0.D0)) THEN
+                TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
+     &              WNODES(K)%TRAC(ITRAC) - 
+!             The computation of discharge and by consequence the tracer is done explicitly
+!             thus TETAT should be equal to 0 in the following term (forced in lecdon)
+     &              (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
+              ENDIF
+!           
+            ENDDO
+          ENDIF
         ENDIF
 !
         IF(NCSIZE.GT.1.AND.
-     &     (NREJET.GT.0.OR.NBUSE.GT.0.OR.
-     &     (NWEIRS.GT.0.AND.TYPSEUIL.EQ.2))) THEN
+     &     (NREJET.GT.0.OR.NBUSE.GT.0.OR.TYPSEUIL.EQ.2)) THEN
           MASSOU(ITRAC)=P_SUM(MASSOU(ITRAC))
         ENDIF
 !

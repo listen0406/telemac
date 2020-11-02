@@ -92,7 +92,12 @@
       INTEGER IPTFR,IETAGE,ITRAC
       DOUBLE PRECISION FLUDI(MAXTRA+5),FLUS1(MAXTRA+5),FLUS0(MAXTRA+5)
       DOUBLE PRECISION FLUXTOTAL
+      DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: FLUXBIL
       INTRINSIC SQRT
+!
+!
+!
+      FLUXBIL(1:MAXFRO+NSCE+1,1:5+NTRAC) => FLUXB%R
 !
 !=======================================================================
 !
@@ -352,6 +357,7 @@
           WRITE(LU,604) DT*FLURAIN
         ENDIF
         IF(NFRLIQ.GT.0) THEN
+          WRITE(LU,4018)
           DO I=1,NFRLIQ
             WRITE(LU,4020) I,-FLUX_BOUNDARIES(I)
           ENDDO
@@ -382,6 +388,16 @@
           ENDIF
 !
         ENDDO
+        IF(INFOGR) THEN
+          IF(NFRLIQ.GT.0) THEN
+            DO ITRAC=1,NTRAC
+              WRITE(LU,4019) ITRAC, NAMETRAC(ITRAC)(17:32)
+              DO I=1,NFRLIQ
+                WRITE(LU,4020) I,-FLUXBIL(I,5+ITRAC)
+              ENDDO
+            ENDDO
+          ENDIF
+        ENDIF
 !
       ENDIF
 !
@@ -412,8 +428,10 @@
      &       /,'MASS AT THE PRESENT TIME STEP                 : ',G16.7,
      &       /,'MASS EXITING (BOUNDARIES OR SOURCE)           : ',G16.7,
      &       /,'ERROR ON THE MASS DURING THIS TIME STEP       : ',G16.7)
-4020  FORMAT('FLUX BOUNDARY ',I4,': ', G16.7 ,' M3/S',
-     &          '  ( >0 : ENTERING  <0 : EXITING )')
+4018  FORMAT('  BOUNDARY FLUXES FOR WATER IN M3/S ( >0 : ENTERING )')
+4019  FORMAT('  BOUNDARY FLUXES FOR TRACER ',I2,' IN ',A16,'* M3/S)',
+     &       ' ( >0 : ENTERING )')
+4020  FORMAT('FLUX BOUNDARY ',I6,'                          : ',G16.7)
 !
 !=======================================================================
 !

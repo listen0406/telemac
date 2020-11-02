@@ -57,7 +57,12 @@
       USE DECLARATIONS_ARTEMIS, ONLY: EXPO, DEGRAD
       IMPLICIT NONE
 !
-      DOUBLE PRECISION TETA
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
+      DOUBLE PRECISION, INTENT(IN) :: TETA
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
 !
       INTRINSIC COS
 !

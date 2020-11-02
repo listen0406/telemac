@@ -66,6 +66,10 @@
 /
  COUPLING WITH                = 'KHIONE'
  KHIONE STEERING FILE         = 'ice_reservoir_multiclass.cas'
+ AIR TEMPERATURE = -10.
+ CLOUD COVER = 0.
+ RAIN OR EVAPORATION IN MM PER DAY = 0.
+ SPEED AND DIRECTION OF WIND = 0.;0.
 /
 /----------------------------------------------------------------------
 /

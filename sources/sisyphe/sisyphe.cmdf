@@ -174,6 +174,7 @@ files: bief_def.f
   somme.f
   bief_sum.f
   global_to_local_point.f
+  date_mjd2sec.f
   find_variable.f
   crosfr.f
   fasp.f
@@ -533,6 +534,7 @@ files: interface_hermes.f
   get_mesh_npoin.f
   get_mesh_npoin_per_element.f
   get_mesh_nptir.f
+  get_mesh_orig.f
   get_mesh_title.f
   add_data.f
   update_data_mesh.f
@@ -540,6 +542,7 @@ files: interface_hermes.f
   get_data_time.f
   get_data_value.f
   get_data_var_list.f
+  get_mesh_date.f
   set_header.f
   get_bnd_connectivity.f
   set_mesh.f
@@ -571,10 +574,11 @@ files: m_typedefs_nestor.f
   dealloc_dump_field.f
   infomessage.f
   intersection.f
-  intpol_z_angular_profils.f
-  intpol_z_parallel_profils.f
-  set_reflevel_by_profiles.f
+  intpol_by_angular_profils.f
+  intpol_by_parallel_profils.f
+  set_by_profiles_values_for.f
   set_reflevel_by_waterlevel.f
+  write_node_info.f
   backfill_to_level.f
   calcdigvolumeinradius.f
   dump_by_rate.f

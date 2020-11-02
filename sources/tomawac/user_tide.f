@@ -34,8 +34,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TOMAWAC, ONLY :   NPOIN2, X, Y, DDC, AT,
-     &                ZM1, ZM2, TM1, TM2, NBOR, NPTFR
+!     USE DECLARATIONS_TOMAWAC, ONLY :   NPOIN2, X, Y, DDC, AT,
+!    &                ZM1, ZM2, TM1, TM2, NBOR, NPTFR
       USE INTERFACE_TOMAWAC, EX_USER_TIDE=> USER_TIDE
       IMPLICIT NONE
 !

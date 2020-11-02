@@ -17,39 +17,40 @@
 !>@brief Computes the bed-load transport.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] AC         Shields parameter
-!>@param[in]     ACLADM     Mean diameter of active layer
-!>@param[in]     BIJK       Empirical coefficient
-!>@param[in,out] CALFA      Cosinus of the angle between transport rate and x-axis
-!>@param[in]     CF         Quadratic friction coefficient
-!>@param[in,out] COEFPN     Correction of transort for sloping bed effect
-!>@param[in]     DCLA       Diameter of the class
-!>@param[in]     FW         Quadratic friction coefficient (wave)
-!>@param[in]     GRAV       Gravity
-!>@param[in]     HIDFAC     Hiding factor formula
-!>@param[in,out] HIDING     Hiding factor correction
-!>@param[in]     HMIN       Mininmum water depth
+!>@param[in]     U2D        Longitudinal velocity (m/s)
+!>@param[in]     V2D        Transversal velocity (m/s)
+!>@param[in]     UNORM      Norm of the mean flow velocity (m/s)
 !>@param[in]     HN         Water depth
-!>@param[in]     HOULE      Effect of wave
-!>@param[in]     ICF        Choice of formula
-!>@param[in]     IELMT      Number of elements
-!>@param[in]     KARMAN     Von karman coefficient
+!>@param[in]     CF         Quadratic friction coefficient
+!>@param[in]     MU         Correction for skin friction
+!>@param[in]     TOB        Total bed shear stress (n/m2)
+!>@param[in]     TOBW       Wave induced bed shear stress (n/m2)
+!>@param[in]     UW         Wave orbital velocity (m/s)
+!>@param[in]     TW         Wave period (s)
+!>@param[in]     THETAW     Wave direction (deg wrt ox axis)
+!>@param[in]     FW         Quadratic friction coefficient (wave)
+!>@param[in]     ACLADM     Mean diameter of active layer
+!>@param[in]     UNLADM     Diameter of layer 2 (m)
 !>@param[in]     KSP        Bed skin roughness (m)
 !>@param[in]     KSR        Ripple bed roughness (m)
-!>@param[in]     MU         Correction for skin friction
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     PI         Pi
-!>@param[in,out] QSC        Bed load transport rate (kg*(m-1*s-1))
-!>@param[in,out] QSS        Suspended load transport rate (m2/s)
 !>@param[in]     RATIO_SAND Mass fraction of sand
-!>@param[in,out] SALFA      Sinus of the angle between transport rate and current
-!>@param[in]     SANFRA     Sand fraction (Wilcock & Crowe, 2003)
-!>@param[in]     SECCURRENT Effect of secundary currents
-!>@param[in]     SLOPEFF    Formula for slope effect
+!>@param[in]     NPOIN      Number of points
+!>@param[in]     ICF        Choice of formula
+!>@param[in]     HIDFAC     Hiding factor formula
+!>@param[in]     XMVS       Sediment density (kg/m3)
+!>@param[in]     XMVE       Fluid density (kg/m3)
+!>@param[in]     DCLA       Diameter of the class
+!>@param[in]     GRAV       Gravity
+!>@param[in]     VCE        Fluid kinematic viscosity (m2/s)
+!>@param[in]     HMIN       Mininmum water depth
+!>@param[in]     XWC        Settling velocity (m/s)
+!>@param[in]     KARMAN     Von karman coefficient
+!>@param[in]     ZERO       Zero
+!>@param[in]     PI         Pi
 !>@param[in]     SUSP       Suspension treatment
+!>@param[in,out] AC         Shields parameter
+!>@param[in,out] HIDING     Hiding factor correction
 !>@param[in,out] T1         Working arrays
-!>@param[in,out] T10        --
-!>@param[in,out] T11        --
 !>@param[in,out] T2         --
 !>@param[in,out] T3         --
 !>@param[in,out] T4         --
@@ -58,21 +59,26 @@
 !>@param[in,out] T7         --
 !>@param[in,out] T8         --
 !>@param[in,out] T9         --
+!>@param[in,out] T10        --
+!>@param[in,out] T11        --
 !>@param[in,out] TETAP      Wave direction (deg wrt ox axis)
-!>@param[in]     THETAW     Wave direction (deg wrt ox axis)
-!>@param[in]     TOB        Total bed shear stress (n/m2)
-!>@param[in]     TOBW       Wave induced bed shear stress (n/m2)
-!>@param[in]     TW         Wave period (s)
-!>@param[in]     U2D        Longitudinal velocity (m/s)
-!>@param[in]     UNORM      Norm of the mean flow velocity (m/s)
-!>@param[in]     UNLADM     Diameter of layer 2 (m)
-!>@param[in]     UW         Wave orbital velocity (m/s)
-!>@param[in]     V2D        Transversal velocity (m/s)
-!>@param[in]     VCE        Fluid kinematic viscosity (m2/s)
-!>@param[in]     XMVE       Fluid density (kg/m3)
-!>@param[in]     XMVS       Sediment density (kg/m3)
-!>@param[in]     XWC        Settling velocity (m/s)
-!>@param[in]     ZERO       Zero
+!>@param[in,out] QSC        Bed load transport rate (kg*(m-1*s-1))
+!>@param[in,out] QSS        Suspended load transport rate (m2/s)
+!>@param[in]     IELMT      Type of element
+!>@param[in]     SECCURRENT Effect of secundary currents
+!>@param[in]     SLOPEFF    Formula for slope effect
+!>@param[in,out] COEFPN     Correction of transort for sloping bed effect
+!>@param[in,out] CALFA      Cosinus of the angle between transport rate and x-axis
+!>@param[in,out] SALFA      Sinus of the angle between transport rate and current
+!>@param[in]     BIJK       Empirical coefficient
+!>@param[in]     HOULE      Effect of wave
+!>@param[in]     H_TEL      TODO
+!>@param[in]     HW         TODO
+!>@param[in]     THETAC     TODO
+!>@param[in]     TOBCW_MEAN TODO
+!>@param[in]     TOBCW_MAX  TODO
+!>@param[in]     CSTAEQ     TODO
+!>@param[in]     SANFRA     Sand fraction (Wilcock & Crowe, 2003)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_FORMULA => BEDLOAD_FORMULA_GAIA

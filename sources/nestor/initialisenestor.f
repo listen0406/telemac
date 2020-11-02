@@ -46,7 +46,7 @@
       INTEGER, INTENT(IN) :: npoin_SisGlobal, SisGraphicOutputPeriod
 !
       REAL (KIND=R8), INTENT(IN)
-     &              , DIMENSION (npoin_Sis) ::   ZF! Itera
+     &              , DIMENSION (npoin_Sis) ::   ZF     ! Bottom
 !
       INTEGER, INTENT(IN)        ::  Lu_outp            ! Logical Unit for standard output
       INTEGER, INTENT(IN)        ::  LuAct_F, LuPol_F   ! Logical Unit of nestor input files:  ACTion, POLygon
@@ -64,6 +64,7 @@
 !
       INTEGER  :: status
       INTEGER  :: i, n, m, sL
+      INTEGER  :: iMesh         ! Mesh index of Field node
       INTEGER  :: nNodesInside
       INTEGER,ALLOCATABLE,DIMENSION (:) :: iTmp
       LOGICAL, PARAMETER :: lrinc = .TRUE.  ! Gehoert der Rand zum Polygongebiet dazu? Hier Ja
@@ -73,19 +74,10 @@
       CHARACTER      (128)  :: str     ! to store a value as string
       TYPE(t_String_Length) :: SRname  ! subroutine where the error occured
 !
-!661   FORMAT('|',9(/,'|'))             ! 9 lines like "|          "
-!663   FORMAT(' ?> error:',4(/,' ?> error:'))            ! 3 lines like "?>         "
 !      dbug WRITE(6,*)'?>-------  SR InitialiseNestor ------------'
       SRname%s = "InitialiseNestor"   ! subroutine name
 !
 !
-!      WRITE(6,*)'?> NCSIZE  = ', NCSIZE
-!      WRITE(6,*)'?> IPID    = ', IPID
-!      WRITE(6,*)'?> NPOIN   = ', NPOIN_Sis
-!      WRITE(6,*)'?> nSiCla  = ', nSiCla_Sis
-!      WRITE(6,*)'?> MorFac  = ', SisMorpholFactor
-!      WRITE(6,*)'?> GraphOut= ', SisGraphicOutputPeriod
-
 !
 !     ====== copy value to the global Nestor-modul variable ============
       ipid          = ipid_Sis
@@ -102,25 +94,38 @@
       LuRefF = LuRef_F
       LuRstF = LuRst_F
 !
-      WRITE(Lu,*)'?>  -------- initialisation of Nestor ----------'
-      WRITE(Lu,*)'?> '
-      WRITE(Lu,*)'?>  info:  max value of ZRL = ',MAXVAL(ZRL)
-      WRITE(Lu,*)'?>  info:  min value of ZRL = ',MINVAL(ZRL)
+      WRITE(Lu,*)'?>  -------- initialisation of Nestor --------------+'
+      WRITE(Lu,*)'?>                                                  |'
+      WRITE(Lu,*)'?> info:  max value of ZRL = ',MAXVAL(ZRL)
+      WRITE(Lu,*)'?> info:  min value of ZRL = ',MINVAL(ZRL)
       WRITE(Lu,*)'?>'
-
+      WRITE(Lu,*)'?> info: about nodes which were changed by Nestor.'
+      WRITE(Lu,*)'?>       Each info line is marked with the Lable'
+      WRITE(Lu,*)'?>       XdigX  or  XdumX  and followed by:'
+      WRITE(Lu,*)"?>       TimeStart   ","Time   "
+     & ,"delta-z  ","deltaVolume  ","Node  ","km   "
+     & ,"X-coordinate  ","Y-coordinate  ","FieldNname  "
+     & ,"ActionNumber"
+      WRITE(Lu,*)'?>                                                  |'
+      WRITE(Lu,*)'?>  ------------------------------------------------+'
+!
+!
+!
       called_by_t2d = calledby_t2d
       IF(.NOT. called_by_t2d) morphodynamic = .TRUE.
 !
-      SisStart%year    = SisStartDate(1)   !  copy date values to
-      SisStart%month   = SisStartDate(2)   !> the Nestor-modul
-      SisStart%day     = SisStartDate(3)   !> DateTime structure
+      SisStart%year    = SisStartDate(1)   !> copy date values to
+      SisStart%month   = SisStartDate(2)   !  the Nestor-modul
+      SisStart%day     = SisStartDate(3)   !  DateTime structure
+!                                            
+      SisStart%hour    = SisStartTime(1)   !> copy time values to
+      SisStart%minutes = SisStartTime(2)   !  the Nestor-modul
+      SisStart%seconds = SisStartTime(3)   !  DateTime structure
+
+      IF(ipid .EQ. 0) WRITE(Lu,'(A11,I5,5(I3))')"XstartDateX"
+     &  ,SisStart%year, SisStart%month,   SisStart%day
+     &  ,SisStart%hour, SisStart%minutes, SisStart%seconds
 !
-      SisStart%hour    = SisStartTime(1)   !  copy time values to
-      SisStart%minutes = SisStartTime(2)   !> the Nestor-modul
-      SisStart%seconds = SisStartTime(3)   !> DateTime structure
-!
-      ALLOCATE( NodeArea( npoin ), stat=status)    !  used only for testing
-      NodeArea(:) = NodeArea_sis(:)                !  used only for testing
 !
 !     ==================================================================
 !
@@ -129,18 +134,7 @@
       !WRITE(6,*)'?> Restart = ', Restart
       GraphicOutputPeriod = SisGraphicOutputPeriod
 !
-      IF( ncsize_Sis  >   1 ) ParallelComputing = .TRUE.
-!
-!
-!
-!
-      !DO i=1, 10                                               ! debug
-      ! WRITE(6,*)' NodeArea_sis  = ',NodeArea_sis(i)           ! debug
-      ! WRITE(6,*)' x_sis = ',x_sis(i),' y_sis = ',y_sis(i)     ! debug
-      !ENDDO                                                    ! debug
-      !WRITE(6,*)' NodeArea_sis npoin  = ',NodeArea_sis(npoin)  ! debug
-      !                                                         ! debug
-      !WRITE(6,*)' npoin =', npoin                              ! debug
+      IF( ncsize  >   1 ) ParallelComputing = .TRUE.
 !
 !
 !
@@ -159,6 +153,7 @@
 !
       ALLOCATE( F(nFields), stat=status )
       ALLOCATE( iTmp(npoin), stat=status )
+      iTmp(:) = -1   ! initialisation with dummy value
 !
 !
 !========================================================================
@@ -172,7 +167,7 @@
 !
 !
 !      __________________________________________________________________
-!     /________  find the Field-nodes    _______________________________/
+!     |________  find the Field-nodes    ________________________________|
       nNodesInside = 0                                             !> number of nodes inside
       DO i=1, npoin
         Call inside_point_2d_d ( y_sis(i)        , x_sis(i)        !> test if grid
@@ -192,12 +187,13 @@
       ALLOCATE( F(n)%NodeArea( nNodesInside ), stat=status)
       ALLOCATE( F(n)%X( nNodesInside )       , stat=status)
       ALLOCATE( F(n)%Y( nNodesInside )       , stat=status)
-      ALLOCATE( F(n)%Z0( nNodesInside )      , stat=status)   !  Itera
+      ALLOCATE( F(n)%Z0( nNodesInside )      , stat=status)
       DO i=1, nNodesInside
-        F(n)%NodeArea(i) = NodeArea_sis( F(n)%Node(i) )
-        F(n)%X(i)        = x_sis(        F(n)%Node(i) )
-        F(n)%Y(i)        = y_sis(        F(n)%Node(i) )
-        F(n)%Z0(i)       = ZF(           F(n)%Node(i) )   !  Itera
+        iMesh = F(n)%Node(i)
+        F(n)%NodeArea(i) = NodeArea_sis( iMesh )
+        F(n)%X(i)        = x_sis(        iMesh )
+        F(n)%Y(i)        = y_sis(        iMesh )
+        F(n)%Z0(i)       = ZF(           iMesh )
       ENDDO
 !
       F(n)%Area = 0.0D0    !> set value of field area in the Field-Structur
@@ -230,11 +226,10 @@
       DO m=1, nActions
         IF( A(m)%DigVolume > 0.0D0 ) THEN           !> If DigVolume is not the default value (-0.1)
           A(m)%DigVolume  = -ABS( A(m)%DigVolume )  !  we change DigVolume to a negativ value
-        ENDIF                                       !  because we remove the volume
+        ENDIF                                       !  because we remove the volume from the bottom
       ENDDO
 !
 !
-
       !--- link the Fields to the Action ---
       DO m=1, nActions  ! loop over Actions
         NoDigFieldLinked  = .TRUE.
@@ -243,12 +238,10 @@
           IF( A(m)%FieldDigID  == F(n)%FieldID ) THEN
             A(m)%FieldDigID  = n   ! A(m)%FieldDigID  is now the index to element of F(:)
             NoDigFieldLinked = .FALSE.
-            !CALL WriteField ( F(n) ) ! debug
           ENDIF
           IF( A(m)%FieldDumpID == F(n)%FieldID ) THEN
             A(m)%FieldDumpID = n   ! A(m)%FieldDumpID is now the index to element of F(:)
             NoDumpFieldLinked = .FALSE.
-            !CALL WriteField ( F(n) ) ! debug
           ENDIF
         ENDDO ! end loop over Fields
 !
@@ -262,25 +255,6 @@
      &    ,"occured in Action: ", m, SRname, ipid      )
         ENDIF
 !
-!        IF(    (        NoDumpFieldLinked
-!     &            .AND. A(m)%ActionType  ==  2 )          ! 2=Dump_by_time
-!     &     .OR.(        NoDumpFieldLinked
-!     &            .AND. A(m)%ActionType  ==  4 )          ! 4=Reset_bottom
-!     &     .OR.(        NoDumpFieldLinked
-!     &            .AND. A(m)%ActionType  ==  6 )          ! 6=Backfill_to_level
-!     &     .OR.(        NoDumpFieldLinked
-!     &            .AND. A(m)%ActionType  ==  1            ! 1=Dig_by_time
-!     &            .AND. A(m)%FieldDumpID /= -1 )
-!     &     .OR.(        NoDumpFieldLinked
-!     &            .AND. A(m)%ActionType  ==  3            ! 3=Dig_by_criterion
-!     &            .AND. A(m)%FieldDumpID /= -1 )  ) THEN  ! write error message and stop
-!          str = TRIM(A(m)%FieldDump)
-!          sL  = LEN_TRIM(str)
-!          Call ErrMsgAndStop( "while linking Action with Polygon  ",  35
-!     &    ,"reason: The Action defines the FieldDump: "//str(1:sL),42+sL
-!     &    ,"        But the Polygon file contains no such Polygon ",  54
-!     &    ,"occured in Action: ", 19, m, SRname, ipid      )
-!        ENDIF
 !
         IF( NoDumpFieldLinked ) THEN
          IF(   (        A(m)%ActionType  ==  1            ! 1=Dig_by_time
@@ -310,59 +284,21 @@
       ENDDO
 !
 !
-      !>  Allocate memory for the reference level in case its given
-      !   form sisyhe or telemac (keyword GRID in NestorActionFile for ReferenceLevel).
-      !   It's done here because Nestor won't "see" the values later on
-      !   unlike the reference levels which are given as watel level
-      !   (keyword eg. WATERLVL1 for ReferenceLevel) or as sections
-      !   (keyword eg. SECTIONS1 for ReferenceLevel).
-      DO m=1, nActions                     !> loop over Actions to allocate the
-        n = A(m)%FieldDumpID               !  refernece level or the initial bottom
-                                           !  for the dump fields
-        IF( n <= 0 )  CYCLE    !  no dump field linked to the action
+      DO m=1, nActions         !> loop over Actions 
+        n = A(m)%FieldDumpID
+        IF( n <= 0 )  CYCLE    !> no dump field linked to the action
+!
+        IF(A(m)%ActionTypeStr(1:17) == 'Backfill_to_level') THEN
+          A(m)%DumpPlanar = .TRUE.  !> default for Backfill_to_level
+        ENDIF
 !
         nNodesInside = F(n)%nNodes
-!
-        IF(      A(m)%ActionTypeStr(1:11) == 'Dig_by_time'
-     &     .AND. A(m)%ReferenceLevel(1:4) == 'GRID'
-     &     .AND. A(m)%DumpPlanar                     ) THEN
-          ALLOCATE( F(n)%refZ( nNodesInside ), stat=status)
-          DO i=1, nNodesInside
-            F(n)%refZ(i) = ZRL( F(n)%Node(i) )
-          ENDDO
-        ENDIF
-!
-        IF(      A(m)%ActionTypeStr(1:12) == 'Dump_by_time'
-     &     .AND. A(m)%ReferenceLevel(1:4) == 'GRID'
-     &     .AND. A(m)%DumpPlanar                     ) THEN
-          ALLOCATE( F(n)%refZ( nNodesInside ), stat=status)
-          DO i=1, nNodesInside
-            F(n)%refZ(i) = ZRL( F(n)%Node(i) )
-          ENDDO
-        ENDIF
-!
-        IF(      A(m)%ActionTypeStr(1:16) == 'Dig_by_criterion'
-     &     .AND. A(m)%ReferenceLevel(1:4) == 'GRID'
-     &     .AND. A(m)%DumpPlanar                     ) THEN
-          ALLOCATE( F(n)%refZ( nNodesInside ), stat=status)
-          DO i=1, nNodesInside
-            F(n)%refZ(i) = ZRL( F(n)%Node(i) )
-          ENDDO
-        ENDIF
-!
-        !> here we allocate the initial bottom
         IF(A(m)%ActionTypeStr(1:12) == 'Reset_bottom') THEN
+          !> allocate and set the initial bottom
           ALLOCATE( F(n)%Z0( nNodesInside ), stat=status)
           DO i=1, nNodesInside
-            F(n)%Z0(i) = ZF( F(n)%Node(i) )
-          ENDDO
-        ENDIF
-!
-        IF(      A(m)%ActionTypeStr(1:17) == 'Backfill_to_level'
-     &     .AND. A(m)%ReferenceLevel(1:4) == 'GRID'  ) THEN
-          ALLOCATE( F(n)%refZ( nNodesInside ), stat=status)
-          DO i=1, nNodesInside
-            F(n)%refZ(i) = ZRL( F(n)%Node(i) )
+            iMesh = F(n)%Node(i)
+            F(n)%Z0(i) = ZF( iMesh )
           ENDDO
         ENDIF
 !
@@ -381,29 +317,14 @@
          ELSE    ! called by sisyphe
           IF( A(m)%ReferenceLevel(1:4) == 'GRID') Call ErrMsgAndStop
      &     ( "reason: You set 'ReferenceLevel = GRID' therefore Nestor"
-     &      ,"        needs in the sisyphe geometry or restart file"
-     &      ,"        values for the variable ZRL ('RFERENCE LEVEL')."
+     &      ,"      needs in the sisyphe/gaia geometry or restart file"
+     &      ,"      values for the variable ZRL ('RFERENCE LEVEL')."
      &      ,"occured in Action: ", m, SRname, ipid      )
          ENDIF
         ENDDO
       ENDIF
 !
 !
-      DO m=1, nActions         !> loop over Actions to allocate the
-                               !  refernece level for the dig fields
-        n = A(m)%FieldDigID
-!
-        IF( n <= 0 )  CYCLE    !  no dig field is linked to the action
-!
-        nNodesInside = F(n)%nNodes
-        IF(      A(m)%ActionTypeStr(1:16) == 'Dig_by_criterion'
-     &     .AND. A(m)%ReferenceLevel(1:4) == 'GRID'  ) THEN
-          ALLOCATE( F(n)%refZ( nNodesInside ), stat=status)
-          DO i=1, nNodesInside
-            F(n)%refZ(i) = ZRL( F(n)%Node(i) )
-          ENDDO
-        ENDIF
-      ENDDO  ! loop over Actions
 !
       DO m=1, nActions      !> loop over Actions to set the methode of dumping
         IF(       A(m)%FieldDumpID > 0 ) THEN

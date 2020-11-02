@@ -23,20 +23,19 @@
 !***********************************************************************
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC ,ONLY : MESH, NCSIZE
+      USE DECLARATIONS_TOMAWAC ,ONLY : MESH
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL
 !
       IMPLICIT NONE
 !
-      INTEGER NDIRE,NF,NPOIN2,NPTFR,LT,NPRIV
+      INTEGER NDIRE,NF,NPOIN2
 !
       DOUBLE PRECISION F(NPOIN2,NDIRE,NF)
 !
       INTEGER IFF,IPLAN
       INTEGER IP, IMIL, IDRO, IGAU
       DOUBLE PRECISION DUMMY(100,100)
-      DOUBLE PRECISION P_DMAX, P_DMIN
-      EXTERNAL P_DMAX, P_DMIN
 !
 !***********************************************************************
 !
@@ -64,8 +63,8 @@
 !
       DO IFF=1,NF
         DO IPLAN=1,NDIRE
-          DUMMY(IPLAN,IFF) = P_DMAX(DUMMY(IPLAN,IFF))+
-     &                       P_DMIN(DUMMY(IPLAN,IFF))
+          DUMMY(IPLAN,IFF) = P_MAX(DUMMY(IPLAN,IFF))+
+     &                       P_MIN(DUMMY(IPLAN,IFF))
         ENDDO
       ENDDO
 !

@@ -3,7 +3,7 @@
 
 \section{Drogues displacements}
 \label{sec:drog:displ}
-During a hydrodynamic simulation, \telemac{2d} offers the possibility
+During a hydrodynamic simulation, \telemac{2D} offers the possibility
 of monitoring the tracks followed by some particles (drogues) introduced
 into the fluid from outflow points.
 The result is produced in the form of a Tecplot format file or a binary PCL
@@ -12,16 +12,16 @@ see paragraph \ref{subs:drog:output:file} for more details.
 
 Note that using this feature provides more accurate results than using
 the particle tracking features of the post-processing tools.
-Contrary to \telemac{2d} for which monitoring floats is determined at each time
+Contrary to \telemac{2D} for which monitoring floats is determined at each time
 step, the post-processing tools are based on the \telkey{RESULTS FILE}
 that is usually sampled much coarser.
 Since release 7.0, the management of drogues is modified to be coherent with
-other particle transport features of \telemac{2d} (oil spill and algae).
+other particle transport features of \telemac{2D} (oil spill and algae).
 Hereafter, we give the implementation details.
 
 \subsection{Input Files}
 \label{subs:drog:inp:fil}
-In addition to the mandatory files for a classical \telemac{2d} model
+In addition to the mandatory files for a classical \telemac{2D} model
 (steering, geometry, boundary conditions),
 there is the option to use an input file containing a number of polygons
 that specify an initial particle distribution.
@@ -62,7 +62,7 @@ Currently, the only option is BKASCI2S (BlueKenue i2s),
 \item The number of drogues per unit area for each drogue class
 (one number for each class): \telkey{INITIAL DROGUES SAMPLING DENSITY},
 
-\item \telemac{2d} offers the possibility to introduce a stochastic diffusion
+\item \telemac{2D} offers the possibility to introduce a stochastic diffusion
 coefficient.
 When setting the keyword \telkey{STOCHASTIC DIFFUSION MODEL} = 1 (default = 0),
 a stochastic model will generate stochastically a diffusion coefficient
@@ -130,9 +130,9 @@ Each particle should be defined with a unique tag number.
 
 \subsection{Output file}
 \label{subs:drog:output:file}
-Besides the classic result file, \telemac{2d} produces a specific output file
+Besides the classic result file, \telemac{2D} produces a specific output file
 for drogues.
-This file is a formatted file created by \telemac{2d} during the computation.
+This file is a formatted file created by \telemac{2D} during the computation.
 For the case of a file in the TECPLOT format, it is given by the keyword
 \telkey{ASCII DROGUES FILE}.
 To visualize the drogues positions with Tecplot software, the user must:
@@ -172,7 +172,7 @@ or the \telkey{BINARY DROGUES FILE}.
 
 \section{Algae modelling}
 \label{sec:algae:bloom}
-Since release 6.3, \telemac{2d} offers the possibility to simulate algae
+Since release 6.3, \telemac{2D} offers the possibility to simulate algae
 transport.
 Theoretical aspects about algae physics and modelling can be found
 in Joly \cite{Joly2011}.
@@ -252,8 +252,8 @@ The initial algae particles are specified in the same way as for drogues
 
 If \telkey{ALGAE RELEASE TYPE} = 2, then an algae particle does not
 start to move until the wave orbital velocity at the bed exceeds a threshold value.
-This option only works if the \telemac{2d} run is coupled with \tomawac.
-The \tomawac run supplies the wave orbital velocity to the \telemac{2d} run.
+This option only works if the \telemac{2D} run is coupled with \tomawac.
+The \tomawac run supplies the wave orbital velocity to the \telemac{2D} run.
 \tomawac calculates the wave orbital velocity by integrating the following
 equation, frequency by frequency, through the spectrum of waves set by the user
 in the \tomawac calculation
@@ -297,14 +297,14 @@ The algae output file is specified in the same way as for drogues
 
 \section{Oil spill modelling}
 \label{sec:oil:spill:modell}
-A feature has been added to \telemac{2d} (and 3D) that allows the simulation
+A feature has been added to \telemac{2D} (and 3D) that allows the simulation
 of oil spill problems.
 These developments are based on the work of Goeury \cite{goeury2012}.
 
 
 \subsection{Input files}
 
-In addition to the minimum set of input files necessary to run a \telemac{2d}
+In addition to the minimum set of input files necessary to run a \telemac{2D}
 case, an oil spill computation needs also an \telkey{OIL SPILL STEERING FILE}.
 Furthermore, to run oil spill model, a FORTRAN file including the routine
 \telfile{OIL\_FLOT} needs to be added.
@@ -312,7 +312,7 @@ Furthermore, to run oil spill model, a FORTRAN file including the routine
 
 \subsection{Steering file}
 
-The following essential information should be specified in the \telemac{2d}
+The following essential information should be specified in the \telemac{2D}
 \telkey{STEERING FILE} to run an oil spill propagation model:
 
 \begin{itemize}
@@ -343,7 +343,7 @@ hydrodynamics).
 These may or may not be diffused within the flow but their characteristics have
 to be defined in the \telkey{OIL SPILL STEERING FILE}.
 If these components are allowed to diffuse in the flow, they are then treated
-with the tracer transport computations of \telemac{2d}.
+with the tracer transport computations of \telemac{2D}.
 This implies that
 %the logical keyword \telkey{TRACER} is set to YES and
 the \telkey{NUMBER OF TRACERS} must be set to the number of the oil soluble
@@ -366,7 +366,7 @@ user).
 \subsection{Oil spill steering file}
 
 As seen previously, the \telkey{OIL SPILL STEERING FILE} name is given
-by the user in the \telemac{2d} \telkey{STEERING FILE}.
+by the user in the \telemac{2D} \telkey{STEERING FILE}.
 This file contains all information on oil calculation based on the composition
 considered by the user:
 
@@ -526,7 +526,7 @@ As far as the FORTRAN file is concerned, the user must insert the
 \telfile{LAGRAN} subroutine, in which it is necessary to define the instants at
 which each computation is to start and end, in the form of time step numbers.
 
-The drift computation results are stored directly in the \telemac{2d} results
+The drift computation results are stored directly in the \telemac{2D} results
 file in the form of two scalar variables entitled \telfile{DRIFT ALONG X} and
 \telfile{DRIFT ALONG Y}.
 Given the possible discretization that may occur in printing out graphical

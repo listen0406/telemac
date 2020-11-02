@@ -8,7 +8,7 @@ RESULTS FILE             = gai_1NCObs_4CO_consolidation.slf
 / PARAMETRES DE SORTIE
 /-----------------------------------------------------------------------
 VARIABLES FOR GRAPHIC PRINTOUTS =
-'U,V,S,E,H,B,M,TOB,1A*,*ES,1M1'
+'U,V,S,E,H,B,M,TOB,1A*,*ES,1M1,C2DS*'
 MASS-BALANCE                    = YES
 /---------------------------------------------------------------------
 / SUSPENSION T3D
@@ -24,6 +24,8 @@ CLASSES TYPE OF SEDIMENT    = NCO;NCO;NCO;NCO;CO;CO;CO;CO
 CLASSES SEDIMENT DIAMETERS  = 0.0002;0.0002;0.0002;0.0002;0.00001;
 0.00001;0.00001;0.00001
 CLASSES SETTLING VELOCITIES = -9;-9;-9;-9;0.001;0.001;0.001;0.001
+INITIAL SUSPENDED SEDIMENTS CONCENTRATION VALUES :0.D0;0.D0;0.D0;0.D0;
+0.D0;0.D0;0.D0;0.D0;0.D0
 /---------------------------------------------------------------------
 / TRANSPORT
 /---------------------------------------------------------------------
@@ -32,6 +34,14 @@ BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 5
 /
 SUSPENSION FOR ALL SANDS                 = YES
 SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 1
+/
+SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS = 13
+SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS = 1
+/----------------------------------------------------------------------
+/                     TURBULENCE
+/----------------------------------------------------------------------
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF SUSPENDED SEDIMENTS = 0.01D0
+COEFFICIENT FOR VERTICAL DIFFUSION OF SUSPENDED SEDIMENTS = 1.E-6
 /---------------------------------------------------------------------
 / SURFACE BED PARAMETERS
 /---------------------------------------------------------------------
@@ -55,3 +65,5 @@ LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD = 0.1;0.2;0.3;0.4
 LAYERS PARTHENIADES CONSTANT = 1.E-4; 1.E-4; 1.E-4; 1.E-4
 LAYERS NON COHESIVE BED POROSITY=0.4D0;0.4D0;0.4D0;0.4D0
 LAYERS MASS TRANSFER = 0.01D0;0.005D0;0.001D0;0.0D0
+/
+MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS = 40

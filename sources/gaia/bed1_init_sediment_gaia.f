@@ -12,19 +12,19 @@
 !>@brief Initialise bed sediment layout
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] ELAY      Thickness of surface layer
-!>@param[in,out] ES        Thicknesses as double precision
-!>@param[in]     NOMBLAY   Number of bed layers
-!>@param[in]     NPOIN     Number of points
 !>@param[in]     NSICLA    Number of sediment classes
-!>@param[in]     NUMSTRAT  Number of initial physical layers
-!>@param[in]     MAXVAR    Maximum number of output variables
-!>@param[in]     VOLU2D    Integral of test functions (not assembled in
-!!                         parallel)
-!>@param[in]     XMVS0     Sediment density
+!>@param[in,out] ELAY      Thickness of surface layer
 !>@param[in]     ZF        Elevation of bottom
 !>@param[out]    ZR        Non erodable bed
+!>@param[in]     NPOIN     Number of points
+!>@param[in]     XMVS0     Sediment density
+!>@param[in,out] ES        Thicknesses as double precision
+!>@param[in]     NOMBLAY   Number of bed layers
 !>@param[in]     DEBU      Flag, restart on sedimentological file
+!>@param[in]     VOLU2D    Integral of test functions (not assembled in
+!!                         parallel)
+!>@param[in]     NUMSTRAT  Number of initial physical layers
+!>@param[in]     MAXVAR    Maximum number of output variables
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -165,8 +165,8 @@
           HIRANO=.TRUE.
 !
           DO IPOIN=1,NPOIN
-!           OPTION FOR ACTIVE LAYER = 3 * DM IS MISSING (MAYBE IN HIRANO?)
-            ELAY%R(IPOIN)= ELAY0
+            ELAY%R(IPOIN) = ELAY0 
+!           ELAY WILL BE CALCULATED IN BED1_UPDATE_ACTIVELAYER_HIRANO (AGAIN)
 !
 !           THE ACTIVE LAYER CORRESPONDS TO THE FIRST LAYER
 !           ITS THICKNESS IS AUTOMATICALLY COMPUTED IN THE FIRST CALL TO
@@ -389,8 +389,8 @@
 !
           DO IPOIN=1,NPOIN
 !           THE ACTIVE LAYER THICKNESS IS ALWAYS READ FROM THE
-!           STEERING FILE, AND NOT THE PREVIOUS COMPUTATION RESULTS,
-!           BECAUSE AT THE MOMENT IT IS ACTUALLY CONSTANT IN SPACE
+!           STEERING FILE, AND NOT THE PREVIOUS COMPUTATION RESULTS
+!           IT WILL BE CALCULATED IN BED1_UPDATE_ACTIVELAYER_HIRANO
             ELAY%R(IPOIN)= ELAY0
             IF (.NOT.CONC_MUD_FOUND) THEN
               CONC_MUD(1,IPOIN) = CONC_MUD0(1)

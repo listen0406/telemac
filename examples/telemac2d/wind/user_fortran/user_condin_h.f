@@ -30,7 +30,6 @@
 !
       DOUBLE PRECISION FAIR1, WIND, FVENT, HINI, LCANAL
       COMMON/FORFUN/FVENT,LCANAL,HINI
-      INTEGER I,ITRAC
 !
 !-----------------------------------------------------------------------
 !

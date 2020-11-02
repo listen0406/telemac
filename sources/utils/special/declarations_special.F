@@ -128,6 +128,8 @@
       CHARACTER(LEN=13) :: ENDIAN = 'BIG_ENDIAN   '
 #endif
 !
+      DOUBLE PRECISION TEL_OFFSET
+!
 !-----------------------------------------------------------------------
 !
 !    SPECIAL FLAGS THAT ALTER BEHAVIOUT OF DIFFERENTIATED MODELS

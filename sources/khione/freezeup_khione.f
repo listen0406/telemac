@@ -1,6 +1,6 @@
-!                      **********************
-                       MODULE FREEZEUP_KHIONE
-!                      **********************
+!                     **********************
+                      MODULE FREEZEUP_KHIONE
+!                     **********************
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -28,9 +28,9 @@
 !
 !=======================================================================
 !
-!                    *************************
-                     SUBROUTINE THERMAL_GROWTH
-!                    *************************
+!                   *************************
+                    SUBROUTINE THERMAL_GROWTH
+!                   *************************
 !
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
      &    EPS,ALPHA,NUT,CONSTSS,LIMFLAG)
@@ -73,7 +73,7 @@
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
-      DOUBLE PRECISION, PARAMETER      :: EPS0 = 1.E-8
+      DOUBLE PRECISION, PARAMETER      :: EPS0 = 1.D-8
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -115,7 +115,7 @@
 ! ~~>   MELTING
         ELSE IF(TW.GT.TFRZ)THEN
           QK = NUSST(K)*TC_WT/RK_FRZL(K)
-          FACT = (1./EK_FRZL(K)) + (1./RK_FRZL(K))
+          FACT = (1.D0/EK_FRZL(K)) + (1.D0/RK_FRZL(K))
           SRCGM(K) = 2.D0*QK*FACT/(RHO_ICE*LH_ICE)
           IF ((ISEED.EQ.1).AND.
      &        (TN%ADR(J)%P%R(I).LE.MINNK*VK_FRZL(K)/NC_FRA)) THEN
@@ -318,7 +318,7 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IND_T,VK_FRZL,
-     &  SEED,ISEED,SEEDR,MINNK
+     &  ISEED,SEEDR,MINNK
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -397,9 +397,9 @@
 !
 !=======================================================================
 !
-!              *******************************
-               SUBROUTINE SECONDARY_NUCLEATION
-!              *******************************
+!             *******************************
+              SUBROUTINE SECONDARY_NUCLEATION
+!             *******************************
 !
      &  ( I, TN, DT, SRCSN, EPS, LIMFLAG, MINFLAG )
 !
@@ -460,7 +460,7 @@
           CF = TN%ADR(J)%P%R(I)
           NTILDE = NTILDE + CF/VK_FRZL(K)
         ENDDO
-        NTILDE = MIN(FLOAT(SNNMAX), NTILDE)
+        NTILDE = MIN(SNNMAX, NTILDE)
 !
         IF(NTILDE.GT.1.D0) THEN
 !         LOOP ON ALL CLASSES EXCEPT 1
@@ -500,7 +500,7 @@
           CF = TN%ADR(J)%P%R(I)
           NTILDE = NTILDE + CF/VK_FRZL(K)
         ENDDO
-        NTILDE = MIN(FLOAT(SNNMAX), NTILDE)
+        NTILDE = MIN(SNNMAX, NTILDE)
 !
         IF(NTILDE.GT.1.D0) THEN
 !         LOOP ON ALL CLASSES EXCEPT 1
@@ -540,9 +540,9 @@
 !
 !=======================================================================
 !
-!              *******************************
-               SUBROUTINE FLOCCULATION_BREAKUP
-!              *******************************
+!             *******************************
+              SUBROUTINE FLOCCULATION_BREAKUP
+!             *******************************
 !
      &  ( I, TN, DT, SRCFB, LIMFLAG, MINFLAG )
 !
@@ -630,9 +630,9 @@
 !
 !=======================================================================
 !
-!              *******************************
-               SUBROUTINE TURBULENT_PARAMETERS
-!              *******************************
+!             *******************************
+              SUBROUTINE TURBULENT_PARAMETERS
+!             *******************************
 !
      &  ( I, VMAG, H, KT, EPS, ALPHA, NUT, CF, AK, EP, ITURB_TEL)
 !
@@ -668,7 +668,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, PARAMETER      :: KARMAN_CONST = 0.4
+      DOUBLE PRECISION, PARAMETER      :: KARMAN_CONST = 0.4D0
       DOUBLE PRECISION, PARAMETER      :: HEPS = 1.D-3
       DOUBLE PRECISION, PARAMETER      :: UEPS = 1.D-6
       DOUBLE PRECISION                 :: USTAR,FACT0,FACT1,HTEMP
@@ -701,15 +701,15 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE IF(ITURB.EQ.2) THEN
         IF(ITURB_TEL.NE.3) THEN
-           WRITE(LU,*) ''
-           WRITE(LU,*) 'TURBULENCE ESTIMATION MODEL', ITURB
-           WRITE(LU,*) 'MUST BE USED WITH K-EPS MODEL'
-           WRITE(LU,*) ''
-           WRITE(LU,*) 'PLEASE SET TURBULENCE MODEL = 3'
-           WRITE(LU,*) 'IN T2D STEERING FILE'
-           WRITE(LU,*) ''
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,*) ''
+          WRITE(LU,*) 'TURBULENCE ESTIMATION MODEL', ITURB
+          WRITE(LU,*) 'MUST BE USED WITH K-EPS MODEL'
+          WRITE(LU,*) ''
+          WRITE(LU,*) 'PLEASE SET TURBULENCE MODEL = 3'
+          WRITE(LU,*) 'IN T2D STEERING FILE'
+          WRITE(LU,*) ''
+          CALL PLANTE(1)
+          STOP
         ENDIF
         KT = AK%R(I)
         EPS = EP%R(I)
@@ -724,8 +724,8 @@
         STOP
       ENDIF
 !
-      NUT = 0.09*KT**2/EPS
-      ALPHA = SQRT(2*KT)/MAX(UEPS, VMAG)
+      NUT = 0.09D0*KT**2/EPS
+      ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !-----------------------------------------------------------------------
 !
@@ -737,9 +737,9 @@
 !
 !=======================================================================
 !
-!              *********************************
-               DOUBLE PRECISION FUNCTION NUSSELT
-!              *********************************
+!             *********************************
+              DOUBLE PRECISION FUNCTION NUSSELT
+!             *********************************
 !
      &  ( RADIUS, EPS, ALPHA, NUT )
 !
@@ -766,10 +766,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      KOLML = (XNU**3/EPS)**(1.D0/4.D0)
+      KOLML = (XNU**3/EPS)**(0.25D0)
       MSTAR = RADIUS/KOLML
       PR = RO0*CP_EAU*NUT/TC_WT
-      PR12 = PR**0.5D0
+      PR12 = SQRT(PR)
       PR13 = PR**(1.D0/3.D0)
 !
       IF (MSTAR .LE. 1.D0/PR12) THEN
@@ -777,7 +777,7 @@
       ELSE IF ((1.D0/PR12 .LT. MSTAR) .AND. (MSTAR .LE. 1.D0)) THEN
         NUSSELT = 1.D0 + 0.55D0*(MSTAR**(2.D0/3.D0))*PR13
       ELSE IF (MSTAR .GT. 1.D0) THEN
-        IF (ALPHA*MSTAR**(4.D0/3.D0) .LE. 1.E3) THEN
+        IF (ALPHA*MSTAR**(4.D0/3.D0) .LE. 1.D3) THEN
           NUSSELT = 1.1D0 + 0.77D0*(ALPHA**0.035D0)
      &              *(MSTAR**(2.D0/3.D0))*PR13
         ELSE
@@ -819,7 +819,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
-      DOUBLE PRECISION, PARAMETER      :: CKD = 0.47D0
+      DOUBLE PRECISION, PARAMETER      :: CKD = 2.D0
       DOUBLE PRECISION, PARAMETER      :: GRAV = 9.81D0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -851,9 +851,9 @@
 !
 !=======================================================================
 !
-!              ***************************************
-               DOUBLE PRECISION FUNCTION MELTING_POINT
-!              ***************************************
+!             ***************************************
+              DOUBLE PRECISION FUNCTION MELTING_POINT
+!             ***************************************
 !
      &  ( SAL )
 !
@@ -882,8 +882,8 @@
 !
 !
       MELTING_POINT =
-     &  -0.0575*SAL + 0.001710523*( SAL**1.5D0 )
-     &  -0.0002154996*( SAL**2 )
+     &  -0.0575D0*SAL + 0.001710523D0*( SAL**1.5D0 )
+     &  -0.0002154996D0*( SAL**2 )
 !    &  -0.00753 * PRESSURE BELOW SURFACE
 !
       RETURN
@@ -945,7 +945,7 @@
         PV = ( AF*VMAG )/DEPTH * FRZL
 !     NO BAR: DEPOSITION ON WATER SURFACE
       ELSE
-        PV = ( (THETA0*VBB*(1-ANFEM) ) +
+        PV = ( (THETA0*VBB*(1.D0-ANFEM) ) +
      &    ( THETA1*VBB*ANFEM) )/DEPTH * FRZL
       ENDIF
 !
@@ -961,9 +961,9 @@
 !
 !=======================================================================
 !
-!                    *************************
-                     SUBROUTINE CLOGGED_ON_BAR
-!                    *************************
+!                   *************************
+                    SUBROUTINE CLOGGED_ON_BAR
+!                   *************************
 !
      &  ( RFR0,RFR1,DB,BAR,NBAR,ANG1,FM1,FMT )
 !
@@ -1002,13 +1002,13 @@
 !
 !      RB = RFR0/2.0/COS(ANG1)
       RB = DB/2.D0
-      DR = 2*RB - RFR0
+      DR = 2.D0*RB - RFR0
 !
-      AMNU = RFR0**2*COS(ANG1)*SIN(ANG1) + 2*ANG1*RB**2 -
-     &       RB**2*COS(2*ANG1)*SIN(2*ANG1)
-      ASH = 2*ANG1*RB**2 - (ANG1*RFR0**2 - RB*RFR0*SIN(ANG1)) ! SHADE AREA
+      AMNU = RFR0**2*COS(ANG1)*SIN(ANG1) + 2.D0*ANG1*RB**2 -
+     &       RB**2*COS(2.D0*ANG1)*SIN(2.D0*ANG1)
+      ASH = 2.D0*ANG1*RB**2 - (ANG1*RFR0**2 - RB*RFR0*SIN(ANG1)) ! SHADE AREA
 !
-      IF (RFR1.GT.2*RB) THEN
+      IF (RFR1.GT.2.D0*RB) THEN
         AICE = ANG1*RFR1**2 - AMNU
       ELSE
         ADONT = ( RFR1**2 - RFR0**2 )*ANG1

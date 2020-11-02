@@ -1,5 +1,5 @@
 %-------------------------------------------------------------------------------
-\chapter[General How-To?]{General How-To?}
+\chapter[How-To?]{How-To?}
 %-------------------------------------------------------------------------------
 \pagebreak
 %...............................................................................
@@ -23,7 +23,6 @@ simulation\run_bifurcation_sis.cas
 simulation\run_bifurcation_tel.cas
 \end{verbatim}
 \end{footnotesize}
-
 Running a simulation from a Linux terminal:
 \begin{footnotesize}
 \begin{verbatim}
@@ -554,10 +553,31 @@ If there are several nodes to be modified, use a loop.
 {\footnotesize Thanks to JMH (post \#9747)}
 
 %-------------------------------------------------------------------------------
+\section{Dredge and dump activities}
+%-------------------------------------------------------------------------------
+When using the module \nestor (keyword: \telkey{NESTOR = YES}) to carry out dredge or dump activities, these files are used to 
+specify the action, location, geometry and the last status. The keywords identifying these files are:
+
+\begin{enumerate}
+\item  \telkey{NESTOR ACTION FILE}
+
+\item  \telkey{NESTOR POLYGON FILE}
+
+\item  \telkey{NESTOR SURFACE REFERENCE FILE}
+
+\item  \telkey{NESTOR RESTART FILE}
+\end{enumerate}
+
+These files are described in detail in the \nestor User Manual. 
+
+
+%-------------------------------------------------------------------------------
 \section{Set-up a graded sediment problem with only one layer}
 %-----------------------------------------------------------------------------
 It is not possible to have only 1 layer for the graded sediments (see \texttt{init\_sediment.f}: the second layer is hard coded e.g. \texttt{AVAIL(J,2,K)}). So you need to initialise at least 2 layers. For the conservation example only 1 layer is needed, so the active layer thickness must be larger than the first layer $+$ the expected sedimentation. You can get this with no definition of active layer, because the default value is \texttt{1000}. And the last layer must be initialise by zero (which was missing), while the first layer must be initialised by \texttt{ZF-ZR}. As long as the active layer thickness is bigger than the first layer, no exchange with the 2nd layer will occur.
 
 {\footnotesize Thanks to Rebekka Kopmann}
+
+
 
 

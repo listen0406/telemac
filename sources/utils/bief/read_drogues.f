@@ -2,8 +2,8 @@
                     SUBROUTINE READ_DROGUES
 !                   ***********************
 !
-     &( NP,NP_MAX, XP,YP,ZP,TAGP,CLSP,ELTP,SHPP,
-     &  NPOIN2,NPOIN3,NELEM,NELMAX,IKLE,X,Y, T2DPLO )
+     &( NP,NP_MAX,XP,YP,ZP,TAGP,CLSP,ELTP,SHPP,
+     &  NPOIN2,NPOIN3,NELEM,NELMAX,IKLE,X,Y,T2DPLO )
 !
 !***********************************************************************
 ! BIEF   V8P0
@@ -19,21 +19,24 @@
 !+        New subroutine created to allow for continuous simulation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CLSP           |<--| CLASS OF DROGUES
+!| ELTP           |<--| ELEMENT FOR EACH DROGUE
+!| IKLE           |-->| CONNECTIVITY TABLE
+!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN THE MESH
+!| NP             |<--| NUMBER OF DROGUES
+!| NPOIN2         |-->| NUMBER OF POINTS OF 2D MESH
+!| NPOIN3         |-->| NUMBER OF POINTS OF 3D MESH
+!| NP_MAX         |-->| MAXIMUM NUMBER OF DROGUES
+!| SHPP           |<--| BARYCENTRIC COORDINATES OF DROGUES IN THEIR
+!|                |   | ELEMENTS.
+!| TAGP           |<--| TAG OF DROGUES
 !| T2DPLO         |-->| PREVIOUS DROGUES COMPUTATION FILE
-!| VARSOR         |<->| LIST OF ARRAY THAT WILL CONTAINS THE VARIABLE
-!|                |   | VALUE ON EACH POINT
-!| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
-!| RECORD         |-->| TIME STEP OF THE DATASET
-!| AT             |<->| TIME OF THE DATASET
-!| VAR_LIST       |-->| NAMES AND UNITS OF VARIABLES.
-!| TROUVE         |<--| GIVES (TROUVE(K)=1) IF VARIABLES PRESENT IN THE FILE
-!|                |   | 0 OTHERWISE
-!| ALIRE          |-->| VARIABLES TO BE READ (FOR OTHERS RECORD SKIPPED)
-!|                |   | CLANDESTINE VARIABLES ARE SYSTEMATICALLY READ
-!| LISTIN         |-->| IF YES, INFORMATIONS PRINTED ON LISTING
-!| LASTRECORD     |<->| LASTRECORD = .TRUE. LAST RECORD WILL BE READ
-!|                |   | LASTRECORD = .FALSE. : RECORD "RECORD" WILL BE READ
-!| MAXVAR         |-->| DIMENSION OF ARRAY RELATED TO VARIABLES: ALIRE,..
+!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
+!| XP             |<--| ABSCISSAE OF DROGUES
+!| Y              |-->| ORDINATES OF POINTS IN THE MESH
+!| YP             |<--| ORDINATES OF DROGUES
+!| ZP             |<--| ELEVATIONS OF DROGUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -262,7 +265,7 @@
 !-----------------------------------------------------------------------
 !
  1001 CONTINUE
-      WRITE(*,*) LIGNE
+      WRITE(LU,*) LIGNE
       WRITE(LU,*) 'REACHED THE END OF THE DROGUES FILE'
       WRITE(LU,*) 'BEFORE FINDING THE END OF THE HEADER.'
       WRITE(LU,*) 'MAYBE THIS IS NOT A DROGUES FILE.'

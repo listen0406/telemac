@@ -245,7 +245,7 @@ The only possible value for the 2$^{\rm{nd}}$ coefficient is 0,
 so no need to change it.
 
 At the end, the user only needs to give one value to the keyword
-\telkey{SUPG OPTION} with \telemac{3d}.
+\telkey{SUPG OPTION} with \telemac{3D}.
 
 \subsection{Configuration of the MURD schemes}
 \label{sec:MURD}
@@ -288,7 +288,7 @@ with advection schemes of type (3, 4, 5, LIPS or not).
 The keyword \telkey{MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES}
 enables to limit the number of solver iterations for the advection schemes
 of type NERD (\telkey{SCHEME FOR ADVECTION OF}... = 13 or 14).
-The default value is 10.
+The default value is 50 (old default value = 10 until release 8.1).
 
 The keyword \telkey{NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES} can only be
 activated for locally semi-implicit predictor-corrector schemes aka LIPS
@@ -345,7 +345,7 @@ mass conservative. The weak form will decrease the diffusion. If the keyword
 mass-lumping), monotonicity of the scheme appears. This weak form should be
 more conservative than the strong form. The \telkey{NUMBER OF GAUSS POINTS FOR
 WEAK CHARACTERISTICS} defines the number of Gauss points used to compute the
-weak characteristics. One single choice is possible for \telemac{3d}: 6 points
+weak characteristics. One single choice is possible for \telemac{3D}: 6 points
 (default value).
 %The bigger the number is, the more conservative the scheme is, but the higher the
 %computational costs are.
@@ -563,7 +563,8 @@ value: 60, one value common to all tracers),
 value: 200) for both $k-\epsilon$ model and Spalart-Allmaras model,
 
 \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES} (default
-value: 10) only for schemes 13 and 14.
+value: 50 since release 8.2, old default value = 10 until release 8.1)
+only for schemes 13 and 14.
 \end{itemize}
 
 The user automatically gets information about the solvers upon each listing

@@ -2,7 +2,7 @@
 
 To activate the water quality module \waqtel, the integer keyword
 \telkey{WATER QUALITY PROCESS} must be set to a value different from 1 (default = 1)
-in the \telemac{2d} or \telemac{3d} \telkey{STEERING FILE}.
+in the \telemac{2D} or \telemac{3D} \telkey{STEERING FILE}.
 The possible choices are:
 \begin{itemize}
 \item 0: all available processes,
@@ -24,18 +24,18 @@ without possible combination with other processes.\\
 In \waqtel, a new dictionary is created and fully dedicated to water quality applications.
 The description of this new dictionary will be the subject of a separate manual
 (see the \waqtel reference manual).
-%\telemac{2d} or \telemac{3d} will not read automatically this dictionary,
+%\telemac{2D} or \telemac{3D} will not read automatically this dictionary,
 %unless the keyword \telkey{WAQ DICTIONARY} is used.
 %This keyword is the path to dictionary.
 To introduce WAQ parameters, a separate steering file is necessary.
 It is read with the use of the keyword \telkey{STEERING FILE}
-and its name has to be declared in the \telemac{2d} or \telemac{3d}
+and its name has to be declared in the \telemac{2D} or \telemac{3D}
 \telkey{STEERING FILE}.
 In the next sections which are dedicated to water quality,
 all the keywords to be introduced to the water quality steering file
 will be written in \telkey{THIS FONT}.
 
-Depending on the \waqtel module, \telemac{2d} or \telemac{3d}
+Depending on the \waqtel module, \telemac{2D} or \telemac{3D}
 automatically increase the number of tracers of the model.
 In fact, the total number of tracers (variable \telfile{NTRAC})
 is increased by 3 (for O$_2$ process), by 5 (for BIOMASS and MICROPOL processes)
@@ -54,12 +54,12 @@ He/she can introduce water density (\telkey{WATER DENSITY}).
 Most of the water quality processes are tightly linked to
 meteorological data on the domain.
 Besides the specific treatment for wind, atmospheric pressure
-and rain described in the section 6.3 of the \telemac{2d} User Manual
-or in the section 5.5 of the \telemac{3d} User Manual,
+and rain described in the section 6.3 of the \telemac{2D} User Manual
+or in the section 5.5 of the \telemac{3D} User Manual,
 water quality needs different meteorological data such as
 nebulosity, air temperature, evaporation pressure etc.
 Hereafter we give an example of \telkey{ASCII ATMOSPHERIC DATA FILE}
-(see Table \ref{tab:meteo}) when coupling with \telemac{2d}.
+(see Table \ref{tab:meteo}) when coupling with \telemac{2D}.
 The user can edit this file and add new parameters.
 However, in this case, he must edit subroutine \telfile{meteo.f} consequently.
 

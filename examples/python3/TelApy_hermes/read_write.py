@@ -3,6 +3,7 @@
 Example of a read and write of a file
 """
 import sys
+from os import path, remove
 try:
     import _hermes
 except ImportError:
@@ -31,6 +32,10 @@ def read_write(fformat, mesh_file, bnd_file=None, compare=True):
     else:
         bnd_file2 = None
 
+    if path.exists(mesh_file2):
+        remove(mesh_file2)
+    if path.exists(bnd_file2):
+        remove(bnd_file2)
     myfile2 = HermesFile(mesh_file2, fformat, 'w', bnd_file2)
 
     myfile2.import_from(myfile)

@@ -5,7 +5,7 @@
      &(SEDERO,TAUB,SF,TAUR,ERO,ZZERO,NPOIN)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! WAQTEL   V8P2
 !***********************************************************************
 !
 !brief    COMPUTES EROSION FLUX
@@ -59,7 +59,13 @@
       DO I=1,NPOIN
         IF(TAUB%R(I).GT.TAUR)THEN
           CC=ERO*(TAUB%R(I)/TAUR -1.D0)
-          SEDERO%R(I)=CC*ANTI_DIRAC(SF%R(I),ZZERO)
+!     TONY C (AKA HYDROENVIRONMENTAL) SUGGESTION
+!     IN WETTING AND DRYING MUD FLATS, THE USE OF ANTI DIRAC
+!     SEEMS TO GROW ERROR WITH NEGATIVE SEDIMENT FRACTION TOLERATED AND
+!     RETURNING AS A SOURCE TO THE SUSPENDED SOILIDS 
+!     BETTER TO HAVE NO EROSION OF A NEGATIVE SEDIMENT MASS WITH MAX
+!          SEDERO%R(I)=CC*ANTI_DIRAC(SF%R(I),ZZERO)
+          SEDERO%R(I)=CC*MAX(SF%R(I),ZZERO)
         ELSE
           SEDERO%R(I)=0.D0
         ENDIF

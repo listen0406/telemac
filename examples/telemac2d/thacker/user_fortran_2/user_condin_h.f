@@ -29,7 +29,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION H00, R, A, L, R0, B_A
-      DOUBLE PRECISION ETA, OMEGA
+      DOUBLE PRECISION OMEGA
       INTEGER I
 !
 !-----------------------------------------------------------------------
@@ -42,7 +42,6 @@
       R0 = 0.8D0
       L  = 4.0D0
       OMEGA = SQRT(8.D0*GRAV*H00)/A
-      ETA = 0.5D0
 
       B_A = (A**2 - R0**2)/(A**2 + R0**2)
 

@@ -12,13 +12,18 @@
 !>@todo Add brief
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] AC     Critical shields parameter
-!>@param[in]     ACLADM Mean diameter of active layer
-!>@param[in]     GRAV   Acceleration of gravity
+!>@param[in] DCLA TODO
+!>@param[in] TAUP TODO
 !>@param[in]     NPOIN  Number of points
-!>@param[in]     VCE    Water viscosity
+!>@param[in]     GRAV   Acceleration of gravity
 !>@param[in]     XMVE   Fluid density
 !>@param[in]     XMVS   Sediment density
+!>@param[in]     VCE    Water viscosity
+!>@param[in] ZERO TODO
+!>@param[in,out] AC     Critical shields parameter
+!>@param[in] CSTAEQ TODO
+!>@param[in] ZREF TODO
+!>@param[in] RATIO_TOCE TODO
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

@@ -105,9 +105,10 @@
 ! .________________.____.______________________________________________.
 ! |  NAME          |MODE|                  ROLE                        |
 ! |________________|____|______________________________________________|
-! | NP_TOT         | -->| TOTAL NUMBER OF ALGAE PARTICLES              |
+! | DT             | -->| NUMERICAL TIME STEP OF THE SIMULATIONS       |
 ! | MESH           | -->| MESH STRUCTURE WITH ALL THE INFORMATIONS     |
 ! |                |    | OF THE MESH TREATED                          |
+! | NP_TOT         | -->| TOTAL NUMBER OF ALGAE PARTICLES              |
 ! |________________|____|______________________________________________|
 ! MODE : -->(NON MODIFIED DATA), <--(RESULT), <-->(MODIFIED DATA)
 !
@@ -135,6 +136,9 @@
 !
       INTEGER I
 !
+!=======================================================================
+! ALLOCATE THE VARIABLES
+!=======================================================================
 ! MEAN FLUID VARIABLES
       CALL BIEF_ALLVEC(1,U_X_AV_0,'UX_AV0',NP_TOT,1,0,MESH)
       CALL BIEF_ALLVEC(1,U_Y_AV_0,'UY_AV0',NP_TOT,1,0,MESH)
@@ -196,7 +200,6 @@
 !=======================================================================
 ! ALLOCATE VARIABLES USED IN PARALLEL TRANSPORT
 !=======================================================================
-      NWIN=100
       IF(NCSIZE.GT.1) CALL ORGANISE_ALGS(NP_TOT,NWIN*MESH%DIM1)
 !
       RETURN
@@ -469,6 +472,7 @@
 ! .________________.____.______________________________________________.
 ! |  NAME          |MODE|                  ROLE                        |
 ! |________________|____|______________________________________________|
+! | AT             | -->| TIME IN SECONDS                              |
 ! | NA_TOT         | -->| TOTAL NUMBER OF ALGAE PARTICLES              |
 ! | NA             | -->| NUMBER OF ALGAE PARTICLES IN THE CURRENT     |
 ! |                |    | PROCESSOR                                    |

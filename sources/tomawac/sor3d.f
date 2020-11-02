@@ -109,6 +109,9 @@
         ENDIF
       ENDDO
 !
+      DO I=1,NPOIN2*NDIRE
+        MESH3D%Z%R(I)=0.D0
+      ENDDO
       SORLEO(NF+1)=.TRUE.
       TEXTE(NF+1)='DEPTH                           '
       TEXTE(NF+2)='CURRENT-WIND                    '

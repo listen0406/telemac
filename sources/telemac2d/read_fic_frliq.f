@@ -2,7 +2,7 @@
                     SUBROUTINE READ_FIC_FRLIQ
 !                   *************************
 !
-     &( Q , WHAT , AT , NFIC , LISTIN , FOUND )
+     &( Q , WHAT , AT , NFIC , LISTIN , FOUND)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -60,13 +60,17 @@
 !| Q              |<--| VARIABLE READ AND INTERPOLATED
 !| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
 !| WHAT           |-->| VARIABLE TO LOOK FOR IN 9 CHARACTERS
+!| MARDAT         |-->| REFERENCE DATE OF THE SIMUMATION
+!| MARTIM         |-->| REFERENCE TIME OF THE SIMULATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : INFIC_RFF,TIME_RFF,CHOIX_RFF,
      &                                   IL1_RFF,IL2_RFF,TL1_RFF,
      &                                   TL2_RFF,NVALUE_RFF,
      &                                   LASTWHAT_RFF,LASTAT_RFF,
-     &                                   NLIG_RFF,MAXVALUE_RFF,DEJA_RFF
+     &                                   NLIG_RFF,MAXVALUE_RFF,DEJA_RFF,
+     &                                   LIQ_REF_DATE, LIQ_TEL_OFFSET
+      USE BIEF, ONLY : DATE_MJD2SEC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -91,6 +95,9 @@
       DOUBLE PRECISION, PARAMETER :: TOL = 1.D-3
 !
       CHARACTER(LEN=SIZELIGN) :: LIGNE
+
+      DOUBLE PRECISION OFFSET
+      DOUBLE PRECISION AT_DATE
 !
       INTRINSIC ABS,CHAR
 !
@@ -102,6 +109,7 @@
 !
       IF(.NOT.DEJA_RFF) THEN
         REWIND(NFIC)
+        LIQ_REF_DATE = 0
 !       SKIPS COMMENTS
 1       READ(NFIC,FMT='(A)',ERR=10) LIGNE
         GO TO 20
@@ -115,6 +123,15 @@
         CALL PLANTE(1)
         STOP
 20      CONTINUE
+        IF(LIGNE(1:8).EQ.'#REFDATE') THEN
+          CALL READ_REF_DATE(LIGNE, LIQ_REF_DATE)
+          IF (TEL_OFFSET.LE.1.D-16) THEN
+            WRITE(LU,*) 'REFERENCE DATE IN LIQ BND FILE'
+            WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN STEERING FILE'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
         IF(LIGNE(1:1).EQ.'#') GO TO 1
 !
 !       FINDS OUT WHAT AND HOW MANY VALUES ARE GIVEN IN THE FILE
@@ -209,6 +226,19 @@
         CLOSE(NFIC)
         DEJA_RFF = .TRUE.
 !
+        ! If reference date is available adding offset (from date in
+        ! file)
+        IF (ANY(LIQ_REF_DATE.NE.0)) THEN
+          OFFSET = DATE_MJD2SEC(LIQ_REF_DATE(1:3), LIQ_REF_DATE(4:6))
+          TIME_RFF = TIME_RFF + OFFSET
+          LIQ_TEL_OFFSET = TEL_OFFSET
+          WRITE(LU,*) 'USING REFERENCE DATE FOR LIQUID BOUNDARIES:'
+          WRITE(LU,666) LIQ_REF_DATE
+666       FORMAT(5X,1I4,'-',1I0.2,'-',1I0.2,' ',
+     &           1I0.2,':',1I0.2,':',1I0.2)
+        ELSE
+          LIQ_TEL_OFFSET = 0.D0
+        ENDIF
         IL1_RFF = 1
         IL2_RFF = 2
         TL1_RFF = TIME_RFF(1)
@@ -234,6 +264,9 @@
 !-----------------------------------------------------------------------
 !
 !
+      ! using at_date in case we have an offset from the liq reference
+      ! date
+      AT_DATE = AT + LIQ_TEL_OFFSET
 !     WHICH VARIABLE ?
       IWHAT = 0
       DO J=1,NVALUE_RFF
@@ -244,9 +277,9 @@
         RETURN
       ENDIF
 !
-70    IF(AT.GE.TL1_RFF-TOL.AND.AT.LE.TL2_RFF+TOL) THEN
+70    IF(AT_DATE.GE.TL1_RFF-TOL.AND.AT_DATE.LE.TL2_RFF+TOL) THEN
         IF(TL2_RFF.GT.TL1_RFF) THEN
-          TETA = (AT-TL1_RFF)/(TL2_RFF-TL1_RFF)
+          TETA = (AT_DATE-TL1_RFF)/(TL2_RFF-TL1_RFF)
         ELSE
           WRITE(LU,*) 'ERROR, TIME ',TL2_RFF
           WRITE(LU,*) 'IS LESS OR EQUAL TO THE TIME'
@@ -257,7 +290,8 @@
         ENDIF
       ELSE
         DO J=1,NLIG_RFF-1
-          IF(AT.GE.TIME_RFF(J)-TOL.AND.AT.LE.TIME_RFF(J+1)+TOL) THEN
+          IF(AT_DATE.GE.TIME_RFF(J)-TOL.AND.
+     &       AT_DATE.LE.TIME_RFF(J+1)+TOL) THEN
             TL1_RFF=TIME_RFF(J)
             TL2_RFF=TIME_RFF(J+1)
             IL1_RFF=J
@@ -268,7 +302,7 @@
         IL1_RFF=IL2_RFF
         IL2_RFF=IL2_RFF+1
         IF(IL2_RFF.GT.NLIG_RFF) THEN
-          WRITE(LU,*) 'T=',AT,' OUT OF RANGE'
+          WRITE(LU,*) 'T=',AT_DATE,' OUT OF RANGE'
           WRITE(LU,*) 'OF THE FILE OF LIQUID BOUNDARIES'
           WRITE(LU,*) 'NUMBER OF LINES : ',NLIG_RFF
           WRITE(LU,*) 'SOME COMPILERS REQUIRE AN'
@@ -289,11 +323,11 @@
 !     PRINTS ONLY IF NEW TIME_RFF OR NEW VALUE IS ASKED
 !
       IF(LISTIN) THEN
-        IF(ABS(AT-LASTAT_RFF).GT.TOL.OR.LASTWHAT_RFF.NE.WHAT) THEN
+        IF(ABS(AT_DATE-LASTAT_RFF).GT.TOL.OR.LASTWHAT_RFF.NE.WHAT) THEN
           WRITE(LU,*) 'LIQUID BOUNDARY: ',WHAT,'=',Q
         ENDIF
       ENDIF
-      LASTAT_RFF=AT
+      LASTAT_RFF=AT_DATE
       LASTWHAT_RFF=WHAT
 !
 !-----------------------------------------------------------------------

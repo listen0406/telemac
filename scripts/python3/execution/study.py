@@ -1,9 +1,8 @@
 """
 File containing the Study class that is used to run a steering file
 """
-from os import path, mkdir, sep, chdir
+from os import path, mkdir, sep, chdir, getcwd
 from time import localtime, strftime
-import shutil
 
 from config import CFGS
 
@@ -15,7 +14,7 @@ from execution.get import get_mpi_cmd, get_glogeo, get_partel_cmd, \
                           get_hpc_cmd, get_hpc_depend, get_gretel_cmd, \
                           get_partitionner
 from execution.run import run_partition, run_code, run_recollection
-from execution.parser_mascaret import scan_xcas
+from execution.mascaret_cas import MascaretCas
 from execution.run_mascaret import create_mascaret_files
 from utils.files import put_file_content, get_file_content, zipsortie, \
                         remove_directories
@@ -66,12 +65,13 @@ class Study():
         self.run_cmd = ''
         self.mpi_cmd = ''
         self.par_cmd = ''
+        self.cpl_cases = {}
 
         # Getting configuration information
         self.cfgname = CFGS.cfgname
         self.cfg = CFGS.configs[CFGS.cfgname]
 
-        # Special beahviour for mascaret not need for the treatment below
+        # Special behaviour for mascaret that does not need the treatment below
         if self.code_name == 'mascaret':
             # Mascaret
             self.working_dir = self.case_dir
@@ -82,6 +82,10 @@ class Study():
             self.run_cmd = self.exe_name
             # mascaret only runs in seuqential
             self.ncsize = 1
+            pwd = getcwd()
+            chdir(self.case_dir)
+            self.cas = MascaretCas(self.steering_file)
+            chdir(pwd)
             return
 
         # Searching for the dictionary associated with the steering case
@@ -104,7 +108,6 @@ class Study():
 
         self.lang = self.cas.lang
 
-        self.cpl_cases = {}
 
         # /!\ having done the loop this way it will not check for DELWAQ
         cpl_codes = []
@@ -183,20 +186,12 @@ class Study():
         if not path.exists(dir_path):
             raise StudyException(self, "Copy dir does not exists:\n"+dir_path)
 
-        if self.code_name == 'mascaret':
-            mascfiles = scan_xcas(self.steering_file)
-            for mascfile in mascfiles:
-                shutil.copy2(mascfile, path.join(dir_path, mascfile))
-            if copy_cas_file:
-                shutil.copy2(self.steering_file,
-                             path.join(dir_path, self.steering_file))
-        else:
-            self.cas.copy_cas_files(dir_path, verbose=verbose,
-                                    copy_cas_file=copy_cas_file)
+        self.cas.copy_cas_files(dir_path, verbose=verbose,
+                                copy_cas_file=copy_cas_file)
 
-            for cpl_cas in self.cpl_cases.values():
-                cpl_cas.copy_cas_files(dir_path, verbose=verbose,
-                                       copy_cas_file=True)
+        for cpl_cas in self.cpl_cases.values():
+            cpl_cas.copy_cas_files(dir_path, verbose=verbose,
+                                   copy_cas_file=True)
 
     def set_ncsize(self, ncsize, ncnode, nctile):
         """
@@ -384,9 +379,9 @@ class Study():
             else:
                 zone_name = ''
             # Weirs are only passed to partel if type of weirs == 2
-            if 'WEIRS FILE' in self.cas.values and \
+            if 'WEIRS DATA FILE' in self.cas.in_files and \
                self.cas.values.get('TYPE OF WEIRS', 0) == 2:
-                submit = self.cas.in_files['WEIRS FILE']
+                submit = self.cas.in_files['WEIRS DATA FILE']
                 weir_name = submit.split(';')[1]
             else:
                 weir_name = ''

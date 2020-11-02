@@ -143,8 +143,8 @@
      &                                   SECCURRENTS,NTRAC,SEC_R,CN,
      &                                   SEC_TAU,T2,T3,T7,ROEAU,CF,S,
      &                                   IELMU,T,ACCROF,RUNOFFOPT,AMC,
-     &                                   T2DFO2,ZF,ZFSLOP,PATMOS,
-     &                                   FAIRACCU, PROSOU_FV_DEJALU
+     &                                   T2DFO2,ZF,ZFSLOP,FAIRACCU,
+     &                                   PROSOU_FV_DEJALU
       USE INTERFACE_TELEMAC2D, EX_PROSOU_FV => PROSOU_FV
       USE M_COUPLING_ESTEL3D
       USE INTERFACE_HERMES

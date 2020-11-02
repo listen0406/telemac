@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE SOURCE_ICOVER
-!                    ************************
+!                   ************************
+                    SUBROUTINE SOURCE_ICOVER
+!                   ************************
      &(NPOIN,FU,FV,H,U,V,T1,T2,T3,GRAV,KARMAN,CHESTR,DT,AT)
 !
 !***********************************************************************
@@ -40,7 +40,7 @@
      &                               FICE_MAX,VZ,IFROT,IFICE,ICESTR,
      &                               THIE,THIFEMS,THIFEMF,HUN,RO0
 !
-      USE METEO_KHIONE,        ONLY: SYNC_METEO,WINDX,WINDY
+      USE METEO_TELEMAC,       ONLY: SYNC_METEO,WINDX,WINDY
 !
       IMPLICIT NONE
 !
@@ -98,8 +98,8 @@
 !
 ! ~~>     VERTICAL TURBULENT INTENSITY /!\ REPLACE BY CF%R
           VZ31 = ( SQRT( CSTAR*GRAV ) * VMAG*CHESTR%R(I)
-     &             / MAX( H%R(I), 0.05D0 )**UNSIX)**3.D0
-          VZ32 = CWSTAR * (CD*RHO_AIR/RO0)**(1.5D0)*WMAG**3.D0
+     &             / MAX( H%R(I), 0.05D0 )**UNSIX)**3
+          VZ32 = CWSTAR * (CD*RHO_AIR/RO0)**(1.5D0)*WMAG**3
           VZ%R(I) = (VZ31 + VZ32)**UNTIER
 !
         ENDDO

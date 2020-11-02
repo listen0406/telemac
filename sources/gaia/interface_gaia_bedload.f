@@ -676,6 +676,196 @@
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
       !================================================================!
+!
+!> CVSM
+!
+      !================================================================!
+      SUBROUTINE CVSP_MAIN_GAIA
+     &(ZFCL_W,ZF,NSICLA,NPOIN)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      TYPE (BIEF_OBJ),  INTENT(IN)    :: ZFCL_W,ZF
+      INTEGER,          INTENT(IN)    :: NSICLA,NPOIN
+      END SUBROUTINE CVSP_MAIN_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_INIT_GAIA
+      IMPLICIT NONE
+      END SUBROUTINE CVSP_INIT_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_ADD_FRACTION_GAIA
+     &(J, I, DZFCL)
+      IMPLICIT NONE
+      INTEGER,          INTENT(IN) :: J
+      INTEGER,          INTENT(IN) :: I
+      DOUBLE PRECISION, INTENT(IN) :: DZFCL
+      END SUBROUTINE CVSP_ADD_FRACTION_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_ADD_SECTION_GAIA
+     &(J)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: J
+      END SUBROUTINE CVSP_ADD_SECTION_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_CHECK_ANYTHING_GAIA
+      END SUBROUTINE CVSP_CHECK_ANYTHING_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_CHECK_MASS_BILAN_GAIA
+      END SUBROUTINE CVSP_CHECK_MASS_BILAN_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_CHECK_STEADY_GAIA
+     &(J)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: J
+      END SUBROUTINE CVSP_CHECK_STEADY_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_COMPRESS_BRUT_GAIA(J)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: J
+      END SUBROUTINE CVSP_COMPRESS_BRUT_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_COMPRESS_CLEAN_GAIA
+     &(J)
+      IMPLICIT NONE
+      INTEGER,           INTENT(IN) :: J
+      END SUBROUTINE CVSP_COMPRESS_CLEAN_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_COMPRESS_DP_GAIA
+     &(J, THRESHOLD)
+      IMPLICIT NONE
+      INTEGER,           INTENT(IN)    :: J
+      DOUBLE PRECISION,  INTENT(IN)    :: THRESHOLD
+      END SUBROUTINE CVSP_COMPRESS_DP_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_INIT_FROM_LAYERS_GAIA
+      END SUBROUTINE CVSP_INIT_FROM_LAYERS_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_MAKE_ACTLAY_GAIA
+      END SUBROUTINE CVSP_MAKE_ACTLAY_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_OUTPUT_INIT_GAIA
+      END SUBROUTINE CVSP_OUTPUT_INIT_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_P_GAIA
+     &(PATH_PRE,FILE_PRE,JG)
+      IMPLICIT NONE
+      INTEGER     , INTENT(IN)  :: JG
+      CHARACTER(*), INTENT(IN) :: PATH_PRE
+      CHARACTER(*), INTENT(IN) :: FILE_PRE
+      END SUBROUTINE CVSP_P_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_RM_FRACTION_GAIA
+     &(J,I,DZFCL)
+      IMPLICIT NONE
+      INTEGER,          INTENT(IN)    :: J
+      INTEGER,          INTENT(IN)    :: I
+      DOUBLE PRECISION, INTENT(IN)    :: DZFCL
+      END SUBROUTINE CVSP_RM_FRACTION_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      SUBROUTINE CVSP_WRITE_PROFILE_GAIA
+      END SUBROUTINE CVSP_WRITE_PROFILE_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      LOGICAL FUNCTION CVSP_DB_GAIA
+     &(J_GLOBAL, TIMESTAMP)
+      INTEGER, INTENT(IN)    :: J_GLOBAL
+      INTEGER, INTENT(IN)    :: TIMESTAMP
+      END FUNCTION CVSP_DB_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      LOGICAL RECURSIVE FUNCTION CVSP_CHECK_F_GAIA
+     &(J,K, SOMETEXT) 
+      INTEGER,          INTENT(IN) :: J
+      INTEGER,          INTENT(IN) :: K
+      CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT
+      END FUNCTION CVSP_CHECK_F_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      LOGICAL RECURSIVE FUNCTION CVSP_CHECK_L_GAIA
+     &(J,K, SOMETEXT) 
+      INTEGER,          INTENT(IN) :: J
+      INTEGER,          INTENT(IN) :: K
+      CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT
+      END FUNCTION CVSP_CHECK_L_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      DOUBLE PRECISION FUNCTION CVSP_ALT_GAIA
+     &(J, FORMULA)
+      USE BIEF
+      USE DECLARATIONS_GAIA
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: J
+      INTEGER, INTENT(IN) :: FORMULA
+      END FUNCTION CVSP_ALT_GAIA
+      !================================================================!
+!
+!
+      !================================================================!
+      DOUBLE PRECISION FUNCTION CVSP_INTEGRATE_VOLUME_GAIA
+     &(J,I,Z_HIGH,Z_LOW,A)
+      USE DECLARATIONS_GAIA
+      IMPLICIT NONE
+      INTEGER,          INTENT(IN)  :: J
+      INTEGER,          INTENT(IN)  :: I
+      DOUBLE PRECISION, INTENT(IN)  :: Z_HIGH
+      DOUBLE PRECISION, INTENT(IN)  :: Z_LOW
+      DOUBLE PRECISION, INTENT(OUT) :: A(NSICLA)
+      END FUNCTION CVSP_INTEGRATE_VOLUME_GAIA
+      !================================================================!
+
 ! ENDFC
 !======================================================================!
 !======================================================================!

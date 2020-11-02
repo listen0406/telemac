@@ -396,6 +396,7 @@ files: bief_def.f
   read_dataset.f
   bief_valida.f
   clip.f
+  date_mjd2sec.f
   find_variable.f
   crosfr.f
   fasp.f
@@ -531,6 +532,7 @@ files: hash_table.f
   update_data_mesh.f
   get_mesh_nplan.f
   get_mesh_title.f
+  get_mesh_date.f
   get_mesh_coord.f
   get_bnd_color.f
   get_bnd_nelem.f
@@ -552,6 +554,7 @@ files: hash_table.f
   get_mesh_nelem.f
   get_mesh_npoin_per_element.f
   get_mesh_nptir.f
+  get_mesh_orig.f
 
 [parallel]
 path: <root>|sources|utils|parallel

@@ -17,28 +17,6 @@ from utils.exceptions import TelemacException
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
 #
-def print_actions_help():
-    """ Print help for the list of actions """
-    print(\
-'''\n
-Tools for handling SELAFIN files and TELEMAC binary related in python\n
-P   ossible actions:\n
-    scan        will print information about the SELAFIN, such as variables,
-                their vales etc.
-    spec        will print information about a spectral file (also SELAFIN),
-                such as frequencies, periodes, etc.
-    chop        will chop a SELAFIN given a new set of time range and step (but
-                 alter is better)
-    alter       will alter a SELAFIN file, choping or modifying time,
-                converting its coordinates, extracting variables, etc.
-    merge       will merge two files together, whether they are continuous
-                simulations (same variables) or putting variables together
-                (same time definition)
-    subdivide   will subdivide a mesh by one iteration (splitting all triangles
-                in four others)
-            ''')
-
-
 def add_arg(parser, name):
     """
     Add the argument name to parser

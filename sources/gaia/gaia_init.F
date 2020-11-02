@@ -14,25 +14,31 @@
 !>@brief Initialization of gaia (LT=0)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] CF_TEL    Quadratic friction coefficient from telemac
-!>@param[in,out] CHARR_TEL Logical, bed load or not: sent to telemac-2d
-!>@param[in]     CODE      Name of calling programme (telemac2d or 3d)
-!>@param[in]     DT_TEL    Time step from telemac
 !>@param[in]     GRAFCOUNT Period of graphical outputs
-!>@param[in]     H_TEL     Water depth from tel h (n+1)
 !>@param[in]     LISTCOUNT Period of listing outputs
-!>@param[in,out] KS_TEL    Bed roughness sent to telemac
-!>@param[in,out] SUSP_TEL  Logical, suspended load or not: sent to telemac-2d
 !>@param[in]     TELNIT    Number of telemac iterations
-!>@param[in]     T_TEL     Current time in calling programme
+!>@param[in]     U_TEL     U velocity from telemac
+!>@param[in]     V_TEL     V velocity from telemac
+!>@param[in]     H_TEL     Water depth from tel h (n+1)
+!>@param[in,out] ZF_TEL    Bottom elevation of the calling telemac
+!>@param[in,out] UETCAR    Square of the friction velocity (coupling with tel 3d)
+!>@param[in] DELTAR TODO
+!>@param[in,out] CF_TEL    Quadratic friction coefficient from telemac
+!>@param[in,out] KS_TEL    Bed roughness sent to telemac
+!>@param[in]     CODE      Name of calling programme (telemac2d or 3d)
 !>@param[in]     U3D       3D velocity sent by telemac 3d (u)
 !>@param[in]     V3D       3D velocity sent by telemac 3d (v)
-!>@param[in,out] UETCAR    Square of the friction velocity (coupling with tel 3d)
-!>@param[in]     U_TEL     U velocity from telemac
+!>@param[in]     T_TEL     Current time in calling programme
+!>@param[in]     DT_TEL    Time step from telemac
+!>@param[in,out] CHARR_TEL Logical, bed load or not: sent to telemac-2d
+!>@param[in,out] SUSP_TEL  Logical, suspended load or not: sent to telemac-2d
+!>@param[in] THETAW_TEL TODO
+!>@param[in] HW_TEL TODO
+!>@param[in] TW_TEL TODO
 !>@param[in]     UW_TEL    Orbital velocity
-!>@param[in]     V_TEL     V velocity from telemac
 !>@param[in]     YAGOUT    Logical: if yes graphic output (steered by t2d)
-!>@param[in,out] ZF_TEL    Bottom elevation of the calling telemac
+!>@param[in] XMVE_TEL TODO
+!>@param[in] GRAV_TEL TODO
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -116,12 +122,6 @@
         DO I=1,NMUD*NOMBLAY
           ALIRE(NVAR_RATIOM+I)=1
         ENDDO
-!       READS CS (CONCENTRATION) FROM THE PREVIOUS COMPUTATION FILE
-        IF(SUSP) THEN
-          DO I=1,NSICLA
-            ALIRE(NVAR_CS+I)=1
-          ENDDO
-        ENDIF
 !       READS THE LAYER THICKNESSES
         DO I=1,NOMBLAY
           ALIRE(NVAR_LAYTHI+I)=1
@@ -356,6 +356,8 @@
 !     MODIFICATION JMH + CV: TO AVOID 2 SUCCESSIVE CALLS TO VALIDA
 !     WHEN BEDLOAD AND SUSPENSION
       IF(GRAFCOUNT.GT.TELNIT) VALNIT=NIT+1
+      LEOPR = GRAFCOUNT
+      LISPR = LISTCOUNT
 !     CHARR, SUSP AND TIME STEP MONITORED BY CALLING PROGRAM
 !     AT0=T_TEL
       DT=MOFAC*DT_TEL
@@ -515,6 +517,23 @@
      &                   XMVS0,ES,NOMBLAY,DEBU,VOLU2D,NUMSTRAT,
      &                   MAXVAR)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END BED1_INIT_SEDIMENT_GAIA'
+
+
+!    CONVERSION MASS TO THICKNESS
+
+      IF(NESTOR.OR.VSMTYPE==1) THEN
+
+!     |   faktor = 1 / (  density * area * ( 1 - porosity )  )         |
+!     |   =>  mass * faktor = thickness                                |
+!     | but VARIOUS MASSES ARE STILL IN [kg/m**2]  ==>
+!
+        DO ICLA = 1,NSICLA
+          DO I = 1,NPOIN
+            M2T(ICLA,I) = 1.D0/(XMVS0(ICLA)*VOLU2D%R(I)*(1.D0-XKV0(1)))
+          ENDDO
+            MPA2T(ICLA) = 1.D0/(  XMVS0(ICLA) * (1.D0-XKV0(1))  )
+        ENDDO
+      ENDIF
 !
         IF(HIRANO) THEN
           IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE 1'
@@ -524,20 +543,61 @@
             CALL BED1_UPDATE_ACTIVELAYER_HIRANO
           IF(DEBUG.GT.0) THEN
             WRITE(LU,*)'END BED1_UPDATE_ACTIVELAYER_HIRANO'
-          ENDIF
         ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE 2'
           CALL BED1_UPDATE(ZR,ZF,VOLU2D)
         IF(DEBUG.GT.0) WRITE(LU,*)'END BED1_UPDATE 2'
 !
-      ELSE
+!     INITIALIZATION OF CVSM MODEL
+        IF(VSMTYPE.EQ.1) THEN
+          IF(.NOT.HIRANO) THEN
+            WRITE(LU,*)'WITH CVSM MODEL HIRANO MUST BE CHOSEN!'
+            CALL PLANTE(1)
+          ENDIF
+          IF(NMUD.GT.0) THEN
+            WRITE(LU,*)'CVSM MODEL ONLY WITH SAND/GRAVEL CLASSES'
+            CALL PLANTE(1)
+          ENDIF
+
+!  ----     PRINTOUTS TO C-VSP
+!
+          IF(CVSMPPERIOD.EQ.0) CVSMPPERIOD = LEOPR
+          CVSM_OUT  = .FALSE.
+          IF(CVSMPPERIOD*(LT/CVSMPPERIOD).EQ.LT) CVSM_OUT = .TRUE.
+          WRITE(LU,*) ' '
+          WRITE(LU,*) '------------------------------------------------'
+          WRITE(LU,*) 'C-VSM MODEL'
+          WRITE(LU,*) 'CONTINUOUS VERTICAL GRAIN SORTING STRATIGRAPHY'
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'ACTIVE LAYER THICKNESS MODEL:', ALT_MODEL
+!
+          IF (PRO_MAX_MAX .GT. 250) THEN
+            WRITE(LU,*) 'HIGH NUMBER OF SECTIONS IS EXPENSIVE',
+     &PRO_MAX_MAX
+            WRITE(LU,*) 'BETTER < 250 and > 4 + 4 x NUMBER OF FRACTIONS'
+          ENDIF
+!
+          IF ((CVSMPPERIOD / NIT) .GT. 5) THEN
+            WRITE(LU,*) 'HIGH NUMBER OF FULL CVSM PRINTOUTS'
+            WRITE(LU,*) 'ATTENTION: DISK SPACE AND SIMULATION TIME'
+            WRITE(LU,*) 'ADAPT C-VSM FULL PRINTOUT PERIOD'
+          ENDIF
+!
+          WRITE(LU,*) ' '
+          CALL CVSP_INIT_GAIA()
+          WRITE(LU,*)'CVSM INITIALISED!'
+          WRITE(LU,*) '------------------------------------------------'
+          ENDIF
+        ENDIF ! HIRANO.AND.VSMTYPE=1
+      ELSE ! BED_MODEL NE 1 OR 2
         WRITE(LU,*)'ONLY BED_MODEL 1 OR 2 FOR TIS TIME'
         STOP
       ENDIF
+
 !     INITIALIZATION OF ACLADM AND UNLADM
       IF(NSAND.GT.0) THEN
         CALL MEAN_GRAIN_SIZE_GAIA
-      ENDIF
+      ENDIF!
 !
 !     CALUCLATION INITIAL MASS IN ACTIVE LAYER
 !     AT THE MOMENT MASS0ACT IS ONLY COMPUTED FOR MASS
@@ -579,7 +639,7 @@
       CALL OS('X=A(Y,Z)',X=THETAC,Y=V2D,Z=U2D)
 !     radians to  degres
       DO I=1,NPOIN
-        THETAC%R(I)=THETAC%R(I)/180*PI
+        THETAC%R(I)=THETAC%R(I)*180/PI
         THETAC%R(I)=MODULO(THETAC%R(I),360.D0)
       ENDDO
 !
@@ -650,6 +710,7 @@
      &                 ILEO=YAGOUT)
       IF(DEBUG.GT.0) WRITE(LU,*) 'END BIEF_DESIMP'
 !
+
 !     COUPLING
 !
 !     INITIALISING NESTOR

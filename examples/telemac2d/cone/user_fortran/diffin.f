@@ -105,7 +105,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER K,K1,K2,IELEM,DIR,DDL,NEU,OND,NONEU,IFRLIQ,IELEB
-      DOUBLE PRECISION USCALN
+!     DOUBLE PRECISION USCALN
 !
 !-----------------------------------------------------------------------
 !

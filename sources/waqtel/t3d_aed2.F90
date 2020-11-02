@@ -63,8 +63,8 @@
              NAMES_VAR_AED2, &
              INIT_VAR_AED2_MODELS, &
              SET_ENV_AED2_MODELS, &
-             DO_AED2_MODELS
-!             CLEAN_AED2_MODELS
+             DO_AED2_MODELS, &
+             CLEAN_AED2_MODELS
 
 !#--------------------------------------------------------------------------#
 !# MODULE DATA
@@ -127,7 +127,6 @@
 
       CONTAINS
 
-!      SUBROUTINE INIT_AED2_MODELS(NAMLST,DNAME,NWQ_VAR,NBEN_VAR,NDIAG_VAR,NAMES,BENNAMES,DIAGNAMES)
 !                       ***************************
                         SUBROUTINE INIT_AED2_MODELS &
 !                       ***************************
@@ -1466,7 +1465,7 @@
           DO I = 1, N_VARS
             FLUXAED2(COL,I,NPLAN-LEV+1)= FLUX(I,LEV)
           ENDDO !N_VARS
-          EXTCAED2(COL,NPLAN-LEV+1) = EXTCOEFF(LEV)
+          EXTCAED2(COL,NPLAN-LEV+1) = KW + EXTCOEFF(LEV)
         ENDDO !LEV
       ENDDO ! COLS
 !OMP END DO
@@ -1504,6 +1503,10 @@
       IF (ALLOCATED(PAR))   DEALLOCATE(PAR)
       IF (ALLOCATED(UVA))   DEALLOCATE(UVA)
       IF (ALLOCATED(UVB))   DEALLOCATE(UVB)
+      IF (ALLOCATED(MIN_))   DEALLOCATE(MIN_)
+      IF (ALLOCATED(MAX_))   DEALLOCATE(MAX_)
+      IF (ALLOCATED(FLUX))   DEALLOCATE(FLUX)
+      IF (ALLOCATED(ZONE))   DEALLOCATE(ZONE)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

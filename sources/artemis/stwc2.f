@@ -34,10 +34,14 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!=======================================================================
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                       :: IDD,IMIN,IMAX,N
-      DOUBLE PRECISION              :: SDIR(N),DIR2(N)
+      INTEGER, INTENT(IN)           :: IMIN,IMAX,N
+      DOUBLE PRECISION, INTENT(INOUT) :: SDIR(N),DIR2(N)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER                       :: IDD
       DOUBLE PRECISION,ALLOCATABLE  :: SDIR2(:)
       DOUBLE PRECISION              :: DTETA2
 !

@@ -92,9 +92,50 @@
      & C01SQ , C02SQ , C03SQ , C04SQ , C05SQ , C06SQ , C07SQ , C08SQ ,
      & C09SQ , C10SQ , C11SQ , C12SQ , C13SQ , C14SQ , C15SQ , C16SQ ,
      & CF1_0 , CF1_1 , CF2_0 , CF2_1 , CF3_0 , CF3_1 , CF4_0 , CF4_1 ,
+     & QNL_A , QNL_B , QNL_C , QNL_D
+
+      DOUBLE PRECISION :: TMP
+      DOUBLE PRECISION, DIMENSION(:), POINTER ::
      & F1PLUS, F1MOIN, F2PLUS, F2MOIN, F3PLUS, F3MOIN, F4PLUS, F4MOIN,
-     & S_1P2M, S_1M2P, S_3P4M, S_3M4P, P_1P2M, P_1M2P, P_3P4M, P_3M4P,
-     & QNL_A , QNL_B , QNL_C , QNL_D , Q_APB , Q_APC , Q_BPD , Q_CPD
+     & S_1P2M, S_1M2P, S_3P4M, S_3M4P, P_1P2M, P_1M2P, P_3P4M, P_3M4P
+      DOUBLE PRECISION, DIMENSION(:), POINTER ::
+     & Q_APB , Q_APC , Q_BPD , Q_CPD
+
+      INTEGER :: IERR
+
+!TODO PUT IN POINT_TOMAWAC AND DECLARATIONS_TOMAWAC
+      LOGICAL, SAVE :: DEJA = .FALSE.
+      DOUBLE PRECISION, ALLOCATABLE, TARGET, DIMENSION(:,:),SAVE ::
+     &  TRAV_MDIA
+
+      IF (.NOT.DEJA) THEN
+        DEJA = .TRUE.
+        ALLOCATE(TRAV_MDIA(NPOIN2,22),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'TRAV_MDIA')
+      ENDIF
+
+      F1PLUS => TRAV_MDIA(:,1)
+      F1MOIN => TRAV_MDIA(:,2)
+      F2PLUS => TRAV_MDIA(:,3)
+      F2MOIN => TRAV_MDIA(:,4)
+      F3PLUS => TRAV_MDIA(:,5)
+      F3MOIN => TRAV_MDIA(:,6)
+      F4PLUS => TRAV_MDIA(:,7)
+      F4MOIN => TRAV_MDIA(:,8)
+      S_1P2M => TRAV_MDIA(:,9)
+      S_1M2P => TRAV_MDIA(:,10)
+      S_3P4M => TRAV_MDIA(:,11)
+      S_3M4P => TRAV_MDIA(:,12)
+      P_1P2M => TRAV_MDIA(:,13)
+      P_1M2P => TRAV_MDIA(:,14)
+      P_3P4M => TRAV_MDIA(:,15)
+      P_3M4P => TRAV_MDIA(:,16)
+      Q_APB  => TRAV_MDIA(:,17)
+      Q_APC  => TRAV_MDIA(:,18)
+      Q_BPD  => TRAV_MDIA(:,19)
+      Q_CPD  => TRAV_MDIA(:,20)
+
+
 !
 !
 !.....RECOVERS THE COEFFICIENTS COMPUTED IN 'PRENL2'
@@ -264,181 +305,304 @@
 !........./---------------------------------------------------------------/
 !
           DO IP=1,NPOIN2
-            F1PLUS = F(IP,JP1P_0,JB1_0)*D01 + F(IP,JP1P_1,JB1_0)*D02
+            F1PLUS(IP) = F(IP,JP1P_0,JB1_0)*D01 + F(IP,JP1P_1,JB1_0)*D02
      &             + F(IP,JP1P_0,JB1_1)*D03 + F(IP,JP1P_1,JB1_1)*D04
-            F1MOIN = F(IP,JP1M_0,JB1_0)*D01 + F(IP,JP1M_1,JB1_0)*D02
+          ENDDO
+          DO IP=1,NPOIN2
+            F1MOIN(IP) = F(IP,JP1M_0,JB1_0)*D01 + F(IP,JP1M_1,JB1_0)*D02
      &             + F(IP,JP1M_0,JB1_1)*D03 + F(IP,JP1M_1,JB1_1)*D04
-            F2PLUS = F(IP,JP2P_0,JB2_0)*D05 + F(IP,JP2P_1,JB2_0)*D06
+          ENDDO
+          DO IP=1,NPOIN2
+            F2PLUS(IP) = F(IP,JP2P_0,JB2_0)*D05 + F(IP,JP2P_1,JB2_0)*D06
      &             + F(IP,JP2P_0,JB2_1)*D07 + F(IP,JP2P_1,JB2_1)*D08
-            F2MOIN = F(IP,JP2M_0,JB2_0)*D05 + F(IP,JP2M_1,JB2_0)*D06
+          ENDDO
+          DO IP=1,NPOIN2
+            F2MOIN(IP) = F(IP,JP2M_0,JB2_0)*D05 + F(IP,JP2M_1,JB2_0)*D06
      &             + F(IP,JP2M_0,JB2_1)*D07 + F(IP,JP2M_1,JB2_1)*D08
-            F3PLUS = F(IP,JP3P_0,JB3_0)*D09 + F(IP,JP3P_1,JB3_0)*D10
+          ENDDO
+          DO IP=1,NPOIN2
+            F3PLUS(IP) = F(IP,JP3P_0,JB3_0)*D09 + F(IP,JP3P_1,JB3_0)*D10
      &             + F(IP,JP3P_0,JB3_1)*D11 + F(IP,JP3P_1,JB3_1)*D12
-            F3MOIN = F(IP,JP3M_0,JB3_0)*D09 + F(IP,JP3M_1,JB3_0)*D10
+          ENDDO
+          DO IP=1,NPOIN2
+            F3MOIN(IP) = F(IP,JP3M_0,JB3_0)*D09 + F(IP,JP3M_1,JB3_0)*D10
      &             + F(IP,JP3M_0,JB3_1)*D11 + F(IP,JP3M_1,JB3_1)*D12
-            F4PLUS = F(IP,JP4P_0,JB4_0)*D13 + F(IP,JP4P_1,JB4_0)*D14
+          ENDDO
+          DO IP=1,NPOIN2
+            F4PLUS(IP) = F(IP,JP4P_0,JB4_0)*D13 + F(IP,JP4P_1,JB4_0)*D14
      &             + F(IP,JP4P_0,JB4_1)*D15 + F(IP,JP4P_1,JB4_1)*D16
-            F4MOIN = F(IP,JP4M_0,JB4_0)*D13 + F(IP,JP4M_1,JB4_0)*D14
+          ENDDO
+          DO IP=1,NPOIN2
+            F4MOIN(IP) = F(IP,JP4M_0,JB4_0)*D13 + F(IP,JP4M_1,JB4_0)*D14
      &             + F(IP,JP4M_0,JB4_1)*D15 + F(IP,JP4M_1,JB4_1)*D16
-!
-            S_1P2M = F1PLUS + F2MOIN
-            S_1M2P = F1MOIN + F2PLUS
-            S_3P4M = F3PLUS + F4MOIN
-            S_3M4P = F3MOIN + F4PLUS
-            P_1P2M = F1PLUS * F2MOIN
-            P_1M2P = F1MOIN * F2PLUS
-            P_3P4M = F3PLUS * F4MOIN
-            P_3M4P = F3MOIN * F4PLUS
-!
+          ENDDO
+
+          DO IP=1,NPOIN2
+            S_1P2M(IP) = F1PLUS(IP) + F2MOIN(IP)
+            S_1M2P(IP) = F1MOIN(IP) + F2PLUS(IP)
+            S_3P4M(IP) = F3PLUS(IP) + F4MOIN(IP)
+            S_3M4P(IP) = F3MOIN(IP) + F4PLUS(IP)
+            P_1P2M(IP) = F1PLUS(IP) * F2MOIN(IP)
+            P_1M2P(IP) = F1MOIN(IP) * F2PLUS(IP)
+            P_3P4M(IP) = F3PLUS(IP) * F4MOIN(IP)
+            P_3M4P(IP) = F3MOIN(IP) * F4PLUS(IP)
+          ENDDO
+
+          DO IP=1,NPOIN2
             W=TAUX1(IP)
-            QNL_A=W*( P_1P2M*S_3P4M - P_3P4M*S_1P2M )
-            QNL_B=W*( P_1P2M*S_3M4P - P_3M4P*S_1P2M )
-            QNL_C=W*( P_1M2P*S_3P4M - P_3P4M*S_1M2P )
-            QNL_D=W*( P_1M2P*S_3M4P - P_3M4P*S_1M2P )
+            QNL_A=W*( P_1P2M(IP)*S_3P4M(IP) - P_3P4M(IP)*S_1P2M(IP) )
+            QNL_B=W*( P_1P2M(IP)*S_3M4P(IP) - P_3M4P(IP)*S_1P2M(IP) )
+            QNL_C=W*( P_1M2P(IP)*S_3P4M(IP) - P_3P4M(IP)*S_1M2P(IP) )
+            QNL_D=W*( P_1M2P(IP)*S_3M4P(IP) - P_3M4P(IP)*S_1M2P(IP) )
 !
-            Q_APB = QNL_A + QNL_B
-            Q_APC = QNL_A + QNL_C
-            Q_BPD = QNL_B + QNL_D
-            Q_CPD = QNL_C + QNL_D
+            Q_APB(IP) = QNL_A + QNL_B
+            Q_APC(IP) = QNL_A + QNL_C
+            Q_BPD(IP) = QNL_B + QNL_D
+            Q_CPD(IP) = QNL_C + QNL_D
+          ENDDO
+
+          !overwrite the pervious terms, in order to diminish the number of summations
+          DO IP=1,NPOIN2
+            S_1P2M(IP) = S_1P2M(IP) + S_1M2P(IP)
+            S_3P4M(IP) = S_3P4M(IP) + S_3M4P(IP)
+            P_1P2M(IP) = P_1P2M(IP) + P_1M2P(IP)
+            P_3P4M(IP) = P_3P4M(IP) + P_3M4P(IP)
+          ENDDO
+
 !
-!
-            IF (JB4_0.EQ.JF4_0) THEN
+
+          IF (JB4_0.EQ.JF4_0) THEN
+              DO IP=1,NPOIN2
 !...........For the frequency index before F4(-) : configurations A and C
-              TSTOT(IP,JP4M_0,JF4_0)=TSTOT(IP,JP4M_0,JF4_0) + Q_APC*C13
-              TSTOT(IP,JP4M_1,JF4_0)=TSTOT(IP,JP4M_1,JF4_0) + Q_APC*C14
+              TSTOT(IP,JP4M_0,JF4_0)=TSTOT(IP,JP4M_0,JF4_0)
+     &                + Q_APC(IP)*C13
+              TSTOT(IP,JP4M_1,JF4_0)=TSTOT(IP,JP4M_1,JF4_0)
+     &                + Q_APC(IP)*C14
+              W=TAUX1(IP)
+              TMP = (-F3PLUS(IP)*S_1P2M(IP) + P_1P2M (IP))*US1ML4*W
               TSDER(IP,JP4M_0,JF4_0)=TSDER(IP,JP4M_0,JF4_0)
-     &       +(-F3PLUS*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C13SQ*US1ML4*W
+     &                                  + TMP* C13SQ
               TSDER(IP,JP4M_1,JF4_0)=TSDER(IP,JP4M_1,JF4_0)
-     &       +(-F3PLUS*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C14SQ*US1ML4*W
+     &                                  + TMP* C14SQ
+              ENDDO
+              DO IP=1,NPOIN2
 !...........For the frequency index before  F4(+) : configurations B and D
-              TSTOT(IP,JP4P_0,JF4_0)=TSTOT(IP,JP4P_0,JF4_0) + Q_BPD*C13
-              TSTOT(IP,JP4P_1,JF4_0)=TSTOT(IP,JP4P_1,JF4_0) + Q_BPD*C14
+              TSTOT(IP,JP4P_0,JF4_0)=TSTOT(IP,JP4P_0,JF4_0)
+     &                 + Q_BPD(IP)*C13
+              TSTOT(IP,JP4P_1,JF4_0)=TSTOT(IP,JP4P_1,JF4_0)
+     &                 + Q_BPD(IP)*C14
+              W=TAUX1(IP)
+              TMP = (-F3MOIN(IP)*S_1P2M(IP)+ P_1P2M (IP))*US1ML4*W
+
               TSDER(IP,JP4P_0,JF4_0)=TSDER(IP,JP4P_0,JF4_0)
-     &       +(-F3MOIN*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C13SQ*US1ML4*W
+     &                                  + TMP* C13SQ
               TSDER(IP,JP4P_1,JF4_0)=TSDER(IP,JP4P_1,JF4_0)
-     &       +(-F3MOIN*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C14SQ*US1ML4*W
+     &                                  + TMP* C14SQ
+              ENDDO
             ENDIF
 !
             IF (JB4_1.EQ.JF4_1) THEN
 !...........For the frequency index after F4(-) : configurations A and C
-              TSTOT(IP,JP4M_0,JF4_1)=TSTOT(IP,JP4M_0,JF4_1) + Q_APC*C15
-              TSTOT(IP,JP4M_1,JF4_1)=TSTOT(IP,JP4M_1,JF4_1) + Q_APC*C16
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP4M_0,JF4_1)=TSTOT(IP,JP4M_0,JF4_1)
+     &               + Q_APC(IP)*C15
+              TSTOT(IP,JP4M_1,JF4_1)=TSTOT(IP,JP4M_1,JF4_1)
+     &              + Q_APC(IP)*C16
+              W=TAUX1(IP)
+              TMP = (-F3PLUS(IP)*S_1P2M(IP) + P_1P2M(IP))*US1ML4*W
               TSDER(IP,JP4M_0,JF4_1)=TSDER(IP,JP4M_0,JF4_1)
-     &       +(-F3PLUS*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C15SQ*US1ML4*W
+     &                +  TMP*C15SQ
               TSDER(IP,JP4M_1,JF4_1)=TSDER(IP,JP4M_1,JF4_1)
-     &       +(-F3PLUS*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C16SQ*US1ML4*W
+     &                +  TMP*C16SQ
+              ENDDO
 !...........For the frequency index after F4(+) : configurations B and D
-              TSTOT(IP,JP4P_0,JF4_1)=TSTOT(IP,JP4P_0,JF4_1) + Q_BPD*C15
-              TSTOT(IP,JP4P_1,JF4_1)=TSTOT(IP,JP4P_1,JF4_1) + Q_BPD*C16
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP4P_0,JF4_1)=TSTOT(IP,JP4P_0,JF4_1)
+     &              + Q_BPD(IP)*C15
+              TSTOT(IP,JP4P_1,JF4_1)=TSTOT(IP,JP4P_1,JF4_1)
+     &              + Q_BPD(IP)*C16
+              W=TAUX1(IP)
+              TMP = (-F3MOIN(IP)*S_1P2M(IP) + P_1P2M(IP))*US1ML4*W
               TSDER(IP,JP4P_0,JF4_1)=TSDER(IP,JP4P_0,JF4_1)
-     &       +(-F3MOIN*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C15SQ*US1ML4*W
+     &              + TMP*C15SQ
               TSDER(IP,JP4P_1,JF4_1)=TSDER(IP,JP4P_1,JF4_1)
-     &       +(-F3MOIN*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C16SQ*US1ML4*W
+     &              + TMP*C16SQ
+              ENDDO
             ENDIF
 !
             IF (JB2_0.EQ.JF2_0) THEN
 !...........For the frequency index before F2(-) : configurations A and B
-              TSTOT(IP,JP2M_0,JF2_0)=TSTOT(IP,JP2M_0,JF2_0) - Q_APB*C05
-              TSTOT(IP,JP2M_1,JF2_0)=TSTOT(IP,JP2M_1,JF2_0) - Q_APB*C06
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP2M_0,JF2_0)=TSTOT(IP,JP2M_0,JF2_0)
+     &              - Q_APB(IP)*C05
+              TSTOT(IP,JP2M_1,JF2_0)=TSTOT(IP,JP2M_1,JF2_0)
+     &              - Q_APB(IP)*C06
+              W=TAUX1(IP)
+              TMP = ( F1PLUS(IP)*S_3P4M(IP) - P_3P4M(IP))*US1MM4*W
               TSDER(IP,JP2M_0,JF2_0)=TSDER(IP,JP2M_0,JF2_0)
-     &       -( F1PLUS*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C05SQ*US1MM4*W
+     &              -  TMP*C05SQ
               TSDER(IP,JP2M_1,JF2_0)=TSDER(IP,JP2M_1,JF2_0)
-     &       -( F1PLUS*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C06SQ*US1MM4*W
+     &              -  TMP*C06SQ
+              ENDDO
 !...........For the frequency index before F2(+) : configurations C and D
-              TSTOT(IP,JP2P_0,JF2_0)=TSTOT(IP,JP2P_0,JF2_0) - Q_CPD*C05
-              TSTOT(IP,JP2P_1,JF2_0)=TSTOT(IP,JP2P_1,JF2_0) - Q_CPD*C06
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP2P_0,JF2_0)=TSTOT(IP,JP2P_0,JF2_0)
+     &              - Q_CPD(IP)*C05
+              TSTOT(IP,JP2P_1,JF2_0)=TSTOT(IP,JP2P_1,JF2_0)
+     &              - Q_CPD(IP)*C06
+              W=TAUX1(IP)
+              TMP = ( F1MOIN(IP)*S_3P4M(IP) - P_3P4M(IP))*US1MM4*W
               TSDER(IP,JP2P_0,JF2_0)=TSDER(IP,JP2P_0,JF2_0)
-     &       -( F1MOIN*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C05SQ*US1MM4*W
+     &              -  TMP*C05SQ
               TSDER(IP,JP2P_1,JF2_0)=TSDER(IP,JP2P_1,JF2_0)
-     &       -( F1MOIN*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C06SQ*US1MM4*W
+     &              -  TMP*C06SQ
+              ENDDO
             ENDIF
 !
             IF (JB2_1.EQ.JF2_1) THEN
 !...........For the frequency index after F2(-) : configurations A and B
-              TSTOT(IP,JP2M_0,JF2_1)=TSTOT(IP,JP2M_0,JF2_1) - Q_APB*C07
-              TSTOT(IP,JP2M_1,JF2_1)=TSTOT(IP,JP2M_1,JF2_1) - Q_APB*C08
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP2M_0,JF2_1)=TSTOT(IP,JP2M_0,JF2_1)
+     &              - Q_APB(IP)*C07
+              TSTOT(IP,JP2M_1,JF2_1)=TSTOT(IP,JP2M_1,JF2_1)
+     &              - Q_APB(IP)*C08
+              W=TAUX1(IP)
+              TMP = ( F1PLUS(IP)*S_3P4M(IP) - P_3P4M(IP))*US1MM4*W
               TSDER(IP,JP2M_0,JF2_1)=TSDER(IP,JP2M_0,JF2_1)
-     &       -( F1PLUS*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C07SQ*US1MM4*W
+     &              - TMP*C07SQ
               TSDER(IP,JP2M_1,JF2_1)=TSDER(IP,JP2M_1,JF2_1)
-     &       -( F1PLUS*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C08SQ*US1MM4*W
+     &              - TMP*C08SQ
+              ENDDO
 !...........For the frequency index after F2(+) : configurations C and D
-              TSTOT(IP,JP2P_0,JF2_1)=TSTOT(IP,JP2P_0,JF2_1) - Q_CPD*C07
-              TSTOT(IP,JP2P_1,JF2_1)=TSTOT(IP,JP2P_1,JF2_1) - Q_CPD*C08
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP2P_0,JF2_1)=TSTOT(IP,JP2P_0,JF2_1)
+     &              - Q_CPD(IP)*C07
+              TSTOT(IP,JP2P_1,JF2_1)=TSTOT(IP,JP2P_1,JF2_1)
+     &              - Q_CPD(IP)*C08
+              W=TAUX1(IP)
+              TMP = ( F1MOIN(IP)*S_3P4M(IP) - P_3P4M(IP))*US1MM4*W
               TSDER(IP,JP2P_0,JF2_1)=TSDER(IP,JP2P_0,JF2_1)
-     &       -( F1MOIN*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C07SQ*US1MM4*W
+     &              - TMP*C07SQ
               TSDER(IP,JP2P_1,JF2_1)=TSDER(IP,JP2P_1,JF2_1)
-     &       -( F1MOIN*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C08SQ*US1MM4*W
+     &              - TMP*C08SQ
+              ENDDO
             ENDIF
 !
             IF (JB1_0.EQ.JF1_0) THEN
 !...........For the frequency index before F1(+) : configurations A and B
-              TSTOT(IP,JP1P_0,JF1_0)=TSTOT(IP,JP1P_0,JF1_0) - Q_APB*C01
-              TSTOT(IP,JP1P_1,JF1_0)=TSTOT(IP,JP1P_1,JF1_0) - Q_APB*C02
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP1P_0,JF1_0)=TSTOT(IP,JP1P_0,JF1_0)
+     &              - Q_APB(IP)*C01
+              TSTOT(IP,JP1P_1,JF1_0)=TSTOT(IP,JP1P_1,JF1_0)
+     &              - Q_APB(IP)*C02
+              W=TAUX1(IP)
+              TMP = ( F2MOIN(IP)*S_3P4M(IP)  - P_3P4M(IP))*US1PM4*W
               TSDER(IP,JP1P_0,JF1_0)=TSDER(IP,JP1P_0,JF1_0)
-     &       -( F2MOIN*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C01SQ*US1PM4*W
+     &             -TMP*C01SQ
               TSDER(IP,JP1P_1,JF1_0)=TSDER(IP,JP1P_1,JF1_0)
-     &       -( F2MOIN*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C02SQ*US1PM4*W
+     &             -TMP*C02SQ
+              ENDDO
 !...........For the frequency index before F1(-) : configurations C and D
-              TSTOT(IP,JP1M_0,JF1_0)=TSTOT(IP,JP1M_0,JF1_0) - Q_CPD*C01
-              TSTOT(IP,JP1M_1,JF1_0)=TSTOT(IP,JP1M_1,JF1_0) - Q_CPD*C02
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP1M_0,JF1_0)=TSTOT(IP,JP1M_0,JF1_0)
+     &              - Q_CPD(IP)*C01
+              TSTOT(IP,JP1M_1,JF1_0)=TSTOT(IP,JP1M_1,JF1_0)
+     &              - Q_CPD(IP)*C02
+              W=TAUX1(IP)
+              TMP = ( F2PLUS(IP)*S_3P4M(IP) - P_3P4M(IP))*US1PM4*W
               TSDER(IP,JP1M_0,JF1_0)=TSDER(IP,JP1M_0,JF1_0)
-     &       -( F2PLUS*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C01SQ*US1PM4*W
+     &             -TMP*C01SQ
               TSDER(IP,JP1M_1,JF1_0)=TSDER(IP,JP1M_1,JF1_0)
-     &       -( F2PLUS*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C02SQ*US1PM4*W
+     &             -TMP*C02SQ
+              ENDDO
             ENDIF
 !
             IF (JB1_1.EQ.JF1_1) THEN
 !...........For the frequency index after F1(+) : configurations A and B
-              TSTOT(IP,JP1P_0,JF1_1)=TSTOT(IP,JP1P_0,JF1_1) - Q_APB*C03
-              TSTOT(IP,JP1P_1,JF1_1)=TSTOT(IP,JP1P_1,JF1_1) - Q_APB*C04
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP1P_0,JF1_1)=TSTOT(IP,JP1P_0,JF1_1)
+     &              - Q_APB(IP)*C03
+              TSTOT(IP,JP1P_1,JF1_1)=TSTOT(IP,JP1P_1,JF1_1)
+     &              - Q_APB(IP)*C04
+              W=TAUX1(IP)
+              TMP =  ( F2MOIN(IP)*S_3P4M(IP) - P_3P4M(IP))*US1PM4*W
               TSDER(IP,JP1P_0,JF1_1)=TSDER(IP,JP1P_0,JF1_1)
-     &       -( F2MOIN*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C03SQ*US1PM4*W
+     &             -TMP*C03SQ
               TSDER(IP,JP1P_1,JF1_1)=TSDER(IP,JP1P_1,JF1_1)
-     &       -( F2MOIN*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C04SQ*US1PM4*W
+     &             -TMP*C04SQ
+              ENDDO
 !...........For the frequency index after F1(-) : configurations C and D
-              TSTOT(IP,JP1M_0,JF1_1)=TSTOT(IP,JP1M_0,JF1_1) - Q_CPD*C03
-              TSTOT(IP,JP1M_1,JF1_1)=TSTOT(IP,JP1M_1,JF1_1) - Q_CPD*C04
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP1M_0,JF1_1)=TSTOT(IP,JP1M_0,JF1_1)
+     &              - Q_CPD(IP)*C03
+              TSTOT(IP,JP1M_1,JF1_1)=TSTOT(IP,JP1M_1,JF1_1)
+     &              - Q_CPD(IP)*C04
+              W=TAUX1(IP)
+              TMP =  ( F2PLUS(IP)*S_3P4M(IP) - P_3P4M(IP))*US1PM4*W
               TSDER(IP,JP1M_0,JF1_1)=TSDER(IP,JP1M_0,JF1_1)
-     &       -( F2PLUS*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C03SQ*US1PM4*W
+     &             -TMP*C03SQ
               TSDER(IP,JP1M_1,JF1_1)=TSDER(IP,JP1M_1,JF1_1)
-     &       -( F2PLUS*(S_3P4M+S_3M4P) - P_3P4M - P_3M4P)*C04SQ*US1PM4*W
+     &             -TMP*C04SQ
+              ENDDO
             ENDIF
 !
             IF (JB3_0.EQ.JF3_0) THEN
 !...........For the frequency index before F3(+) : configurations A and C
-              TSTOT(IP,JP3P_0,JF3_0)=TSTOT(IP,JP3P_0,JF3_0) + Q_APC*C09
-              TSTOT(IP,JP3P_1,JF3_0)=TSTOT(IP,JP3P_1,JF3_0) + Q_APC*C10
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP3P_0,JF3_0)=TSTOT(IP,JP3P_0,JF3_0)
+     &              + Q_APC(IP)*C09
+              TSTOT(IP,JP3P_1,JF3_0)=TSTOT(IP,JP3P_1,JF3_0)
+     &              + Q_APC(IP)*C10
+              W=TAUX1(IP)
+              TMP = (-F4MOIN(IP)*S_1P2M(IP)  + P_1P2M(IP))*US1PL4*W
               TSDER(IP,JP3P_0,JF3_0)=TSDER(IP,JP3P_0,JF3_0)
-     &       +(-F4MOIN*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C09SQ*US1PL4*W
+     &           + TMP * C09SQ
               TSDER(IP,JP3P_1,JF3_0)=TSDER(IP,JP3P_1,JF3_0)
-     &       +(-F4MOIN*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C10SQ*US1PL4*W
+     &           + TMP * C10SQ
+              ENDDO
 !...........For the frequency index before F3(-) : configurations B and D
-              TSTOT(IP,JP3M_0,JF3_0)=TSTOT(IP,JP3M_0,JF3_0) + Q_BPD*C09
-              TSTOT(IP,JP3M_1,JF3_0)=TSTOT(IP,JP3M_1,JF3_0) + Q_BPD*C10
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP3M_0,JF3_0)=TSTOT(IP,JP3M_0,JF3_0)
+     &              + Q_BPD(IP)*C09
+              TSTOT(IP,JP3M_1,JF3_0)=TSTOT(IP,JP3M_1,JF3_0)
+     &              + Q_BPD(IP)*C10
+              W=TAUX1(IP)
+              TMP = (-F4PLUS(IP)*S_1P2M(IP) + P_1P2M(IP) )*US1PL4*W
               TSDER(IP,JP3M_0,JF3_0)=TSDER(IP,JP3M_0,JF3_0)
-     &       +(-F4PLUS*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C09SQ*US1PL4*W
+     &           + TMP * C09SQ
               TSDER(IP,JP3M_1,JF3_0)=TSDER(IP,JP3M_1,JF3_0)
-     &       +(-F4PLUS*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C10SQ*US1PL4*W
+     &           + TMP * C10SQ
+              ENDDO
             ENDIF
 !
             IF (JB3_1.EQ.JF3_1) THEN
 !...........For the frequency index after F3(+) : configurations A and C
-              TSTOT(IP,JP3P_0,JF3_1)=TSTOT(IP,JP3P_0,JF3_1) + Q_APC*C11
-              TSTOT(IP,JP3P_1,JF3_1)=TSTOT(IP,JP3P_1,JF3_1) + Q_APC*C12
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP3P_0,JF3_1)=TSTOT(IP,JP3P_0,JF3_1)
+     &              + Q_APC(IP)*C11
+              TSTOT(IP,JP3P_1,JF3_1)=TSTOT(IP,JP3P_1,JF3_1)
+     &              + Q_APC(IP)*C12
+              W=TAUX1(IP)
+              TMP = (-F4MOIN(IP)*S_1P2M(IP) + P_1P2M(IP))*US1PL4*W
               TSDER(IP,JP3P_0,JF3_1)=TSDER(IP,JP3P_0,JF3_1)
-     &       +(-F4MOIN*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C11SQ*US1PL4*W
+     &           + TMP*C11SQ
               TSDER(IP,JP3P_1,JF3_1)=TSDER(IP,JP3P_1,JF3_1)
-     &       +(-F4MOIN*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C12SQ*US1PL4*W
+     &           + TMP*C12SQ
+              ENDDO
 !...........For the frequency index after F3(-) : configurations B and D
-              TSTOT(IP,JP3M_0,JF3_1)=TSTOT(IP,JP3M_0,JF3_1) + Q_BPD*C11
-              TSTOT(IP,JP3M_1,JF3_1)=TSTOT(IP,JP3M_1,JF3_1) + Q_BPD*C12
+              DO IP=1,NPOIN2
+              TSTOT(IP,JP3M_0,JF3_1)=TSTOT(IP,JP3M_0,JF3_1)
+     &              + Q_BPD(IP)*C11
+              TSTOT(IP,JP3M_1,JF3_1)=TSTOT(IP,JP3M_1,JF3_1)
+     &              + Q_BPD(IP)*C12
+              W=TAUX1(IP)
+              TMP = (-F4PLUS(IP)*S_1P2M(IP) + P_1P2M(IP))*US1PL4*W
               TSDER(IP,JP3M_0,JF3_1)=TSDER(IP,JP3M_0,JF3_1)
-     &       +(-F4PLUS*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C11SQ*US1PL4*W
+     &           + TMP*C11SQ
               TSDER(IP,JP3M_1,JF3_1)=TSDER(IP,JP3M_1,JF3_1)
-     &       +(-F4PLUS*(S_1P2M+S_1M2P) + P_1P2M + P_1M2P)*C12SQ*US1PL4*W
+     &           + TMP*C12SQ
+              ENDDO
             ENDIF
-!
-          ENDDO
 !
         ENDDO
 !

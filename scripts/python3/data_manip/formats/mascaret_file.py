@@ -415,7 +415,7 @@ class MascaretFileParent:
         @return (numpy.array)
         """
 
-        if self.fformat is not 'ptravers':
+        if self.fformat != 'ptravers':
             self.error("The method get_values_at_section is not possible\
                         with the kind of file loaded"
                        " (only for ptravers which stores section variables)")
@@ -546,18 +546,18 @@ class MascaretFileParent:
             i1i2.append(str(i1[b]))
             i1i2.append(str(i2[b]))
 
-        zref_pos = self.get_position_var_abbr('ZREF')
+        z_pos = self.get_position_var_abbr('Z')
         q_pos = self.get_position_var_abbr('Q')
-        res = self.get_values(record, [zref_pos, q_pos])
-        zref = np.array([])
+        res = self.get_values(record, [z_pos, q_pos])
+        z = np.array([])
         q = np.array([])
         for k in res.keys():
-            zref = np.concatenate((zref, res[k][:, 0]))
+            z = np.concatenate((z, res[k][:, 0]))
             q = np.concatenate((q, res[k][:, 1]))
 
         result = {}
         result['X'] = pk
-        result['Z'] = zref
+        result['Z'] = z
         result['Q'] = q
 
         with open(file_name, 'w') as fich:
@@ -582,7 +582,7 @@ class MascaretFileParent:
                 fich.write(' ' + k + '\n')
                 long = 0
                 for x in result[k]:
-                    fich.write('{:13.2f}'.format(x))
+                    fich.write('{:13.6f}'.format(x))
                     long += 1
                     if long == 5:
                         fich.write('\n')

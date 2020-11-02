@@ -46,10 +46,9 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
-        # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_bump2d-t2d.slf',
-                            eps=[4e-4])
+                            eps=[5e-4])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:GAIRES',
@@ -82,13 +81,14 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot2d
+        from postel.plot2d import plot2d_scalar_filled_contour,plot2d_scalar_contour
         import matplotlib.pyplot as plt
         import numpy as np
         vnv1_t2dres = self.get_study_file('vnv_1:GAIRES')
         res_vnv_1_t2dres = TelemacFile(vnv1_t2dres)
 
-        vnv1_sisres = self.get_study_file('vnv_1:GAIRES')
-        res_vnv_1_sisres = TelemacFile(vnv1_sisres)
+        vnv1_gaires = self.get_study_file('vnv_1:GAIRES')
+        res_vnv_1_gaires = TelemacFile(vnv1_gaires)
 
         # Plotting bottom at record 0 with mesh
         vnv_plot2d('BOTTOM',
@@ -99,14 +99,13 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(9, 7),
                    fig_name='img/bottom')
 
-        #TODO: Redo using postel
         #########################################################################
         #
         # factor is used for scaling (evolution/h0_factor = evolutionCut)
         # See the paper of Yen et al. 1995
         #########################################################################
 
-        slf = res_vnv_1_sisres
+        slf = res_vnv_1_gaires
         mesh = np.array(slf.ikle3)
         meshx = slf.meshx
         meshy = slf.meshy
@@ -124,56 +123,43 @@ class VnvStudy(AbstractVnvStudy):
         t_near_end = slf.times[timePos]
         t_near_end = "t = %1.2f h" %(t_near_end/3600)
 
-        slf.close()
+        #Plot the bottom elevation at the end
+        fig,ax = plt.subplots()
+        fig2,ax2 = plt.subplots()
+        plot2d_scalar_filled_contour(fig2, ax2,
+                slf.tri, bottomEnd,
+                data_name='Bottom (m)')
 
-
-        fig = plt.figure()
-        ax=fig.add_subplot(111)
-        #ax.axis('off')
+        #Get and plot the isolines for bottom = 0.1
         levels = np.asarray([-0.3,-0.2,-0.1,0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9])
-
-
-        #first we extract contour at the end
-        triplotcontour = plt.tricontour(meshx,meshy,mesh,bottomEnd,levels,extend='both',alpha=0.0)
-        triplotcontourf = plt.tricontourf(meshx,meshy,mesh,bottomEnd,levels,extend='both')
-        plt.triplot(meshx,meshy,mesh, 'k-',alpha= 0.1)
-
-        cbar = plt.colorbar()
-        cbar.set_label('BOTTOM')
-
-        level = 4
-
+        triplotcontour = ax.tricontour(meshx,meshy,mesh,bottomEnd,levels,extend='both',alpha=0.0)
+        triplotcontourf = ax.tricontourf(meshx,meshy,mesh,bottomEnd,levels,extend='both')
         p = triplotcontour.collections[4].get_paths()[0]
         v = p.vertices
-        plt.plot(v[:,0],v[:,1],"k-.",label=t_end)
+        ax2.plot(v[:,0],v[:,1],"k-.",label=t_end)
 
+        #Get the point of the isoline with the minimal y-coordinate value and plot it
         minXYEnd = [10.0E+20,10.0E+20]
         for xy in v:
           if (xy[1]<minXYEnd[1]):
              minXYEnd[0] = xy[0]
              minXYEnd[1] = xy[1]
-
-        #second we extract contour near the end
-        triplotcontour = plt.tricontour(meshx,meshy,mesh,bottom,levels,extend='both',alpha=0.0)
-        level = 4
-
+        triplotcontour = ax.tricontour(meshx,meshy,mesh,bottom,levels,extend='both',alpha=0.0)
         p = triplotcontour.collections[4].get_paths()[0]
         v = p.vertices
-        plt.plot(v[:,0],v[:,1],"k--",label=t_near_end)
+        ax2.plot(v[:,0],v[:,1],"k--",label=t_near_end)
 
+        #Same thing for the time frame near the end
         minXY = [10.0E+20,10.0E+20]
         for xy in v:
           if minXY[1] > xy[1]:
              minXY[0] = xy[0]
              minXY[1] = xy[1]
+        ax2.plot(minXY[0],minXY[1],"ko")
+        ax2.plot(minXYEnd[0],minXYEnd[1],"ko")
+        ax2.plot([0.0,1000.0],[0.0,0.0],"k-")
 
-        plt.plot(minXY[0],minXY[1],"ko")
-        plt.plot(minXYEnd[0],minXYEnd[1],"ko")
-        plt.plot([0.0,1000.0],[0.0,0.0],"k-")
-        plt.plot([minXY[0],minXYEnd[0]],[minXY[1],minXYEnd[1]],"g-")
-
-
-        #line through bottom (a) and bottom end (b)
+        #Get the line equation given by the two points
         a0 = minXY[0]
         a1 = minXY[1]
         b0 = minXYEnd[0]
@@ -182,25 +168,19 @@ class VnvStudy(AbstractVnvStudy):
         m = (a1-b1)/(a0 - b0)
         b = a1-m*a0
 
-        #spreading angle
+        #Compute spread angle
         alpha = degrees(atan(abs(a1-b1)/abs(a0-b0)))
 
-
-
+        #Plot the line
         xLine = [400,500,900]
         yLine = [value *m + b for value in xLine]
-        plt.plot(xLine,yLine,"k-")
-        plt.legend(loc='upper right')
-        plt.axes().set_aspect('equal')
-        fig_name = 'img/post_bump2d'
-        #plt.tight_layout()
-        plt.xlabel("x (m)")
-        plt.ylabel("y (m)")
-        plt.xlim([0,1000])
-        plt.ylim([-500,500])
-        plt.title(r"spread angle $\alpha$ = %1.2f"%(alpha))
-        print(" "*8+"~> Plotting "+fig_name)
-        plt.savefig(fig_name + ".pdf",dpi=300)
-        plt.savefig(fig_name + ".png",dpi=300)
-        plt.clf()
+        ax2.plot(xLine,yLine,"k-")
+        ax2.plot([minXY[0],minXYEnd[0]],[minXY[1],minXYEnd[1]],"g-")
+        ax2.set_title(r"spread angle $\alpha$ = %1.2f"%(alpha))
 
+        #Save figure
+        ax2.legend()
+        fig_name = 'img/post_bump2d'
+        print(" "*8+"~> Plotting "+fig_name)
+        plt.savefig(fig_name + ".png")
+        plt.close()

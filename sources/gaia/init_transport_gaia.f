@@ -17,54 +17,10 @@
 !>@brief Initialise transport for all sediment classes
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] AC            Critical shields parameter
-!>@param[in]     ACLADM        Mean diameter of active layer
-!>@param[in]     BIJK          Coefficient of the bijker formula
-!>@param[in,out] CALFA_CL      Cosinus of the angle between mean flow and transport
-!>@param[in]     CF            Quadratic friction coefficient
-!>@param[in]     CHARR         Bedload
-!>@param[in]     CODE          Name of calling programme (telemac2d or 3d)
-!>@param[in,out] COEFPN        Correction of transport for sloping bed effect
-!>@param[in,out] CSTAEQ        Sediment equilibrium concentration
-!>@param[in]     DCLA          Diameter dm for each class
-!>@param[in]     FW            Quadratic friction coefficient (wave)
-!>@param[in]     GRAV          Acceleration of gravity
-!>@param[in]     HIDFAC        Hiding factor formulas
 !>@param[in]     HIDING        Hiding factor correction
-!>@param[in]     HMIN          Minimum value of water depth
-!>@param[in]     HN            Water depth
-!>@param[in]     HOULE         Logical, for wave effects
-!>@param[in]     HW            Wave height
-!>@param[in]     H_TEL         Water depth from tel h (n+1)
-!>@param[in]     ICF           Bed-load or total load transport formulas
-!>@param[in]     IELMT         Number of elements
-!>@param[in]     KARMAN        Von karman constant
-!>@param[in]     KSP           Bed skin roughness
-!>@param[in]     KSR           Ripple bed roughness
-!>@param[in,out] MESH          Mesh structure
-!>@param[in,out] MU            Correction factor for bed roughness
-!>@param[in]     NPOIN         Number of points
 !>@param[in]     NSICLA        Number of sediment classes
-!>@param[in]     PARTHENIADES  Constant of the krone and partheniades erosion law (kg/m2/s)
-!>@param[in]     PI            Pi
-!>@param[in,out] QS            Bedload transport rate
-!>@param[in,out] QSCL          Suspended load transport rate
-!>@param[in,out] QSCL_C        Bedload transport rate
-!>@param[in,out] QSCL_S        Suspended load transport rate
-!>@param[in,out] QSXC          Bedload transport rate along x
-!>@param[in,out] QSYC          Bedload transport rate along y
-!>@param[in]     QS_C          Bedload transport rate
-!>@param[in]     RATIO_SAND    Mass fraction of sand
-!>@param[in,out] SALFA_CL      Sinus of the angle between transport rate and current
-!>@param[in]     SECCURRENT    Logical, parametrisation for secondary currents
-!>@param[in]     SEDCO         Logical, sediment cohesive or not
-!>@param[in]     SLOPEFF       Formula for slope effect
-!>@param[in]     SUSP          Logical, suspension
+!>@param[in]     NPOIN         Number of points
 !>@param[in,out] T1            Work bief_obj structure
-!>@param[in,out] T10           Work bief_obj structure
-!>@param[in,out] T11           Work bief_obj structure
-!>@param[in,out] T12           Work bief_obj structure
-!>@param[in,out] T14           Work bief_obj structure
 !>@param[in,out] T2            Work bief_obj structure
 !>@param[in,out] T3            Work bief_obj structure
 !>@param[in,out] T4            Work bief_obj structure
@@ -73,26 +29,67 @@
 !>@param[in,out] T7            Work bief_obj structure
 !>@param[in,out] T8            Work bief_obj structure
 !>@param[in,out] T9            Work bief_obj structure
-!>@param[in]     THETAC        Curent direction
-!>@param[in]     THETAW        Wave direction (deg wrt ox axis)
+!>@param[in,out] T10           Work bief_obj structure
+!>@param[in,out] T11           Work bief_obj structure
+!>@param[in,out] T12           Work bief_obj structure
+!>@param[in,out] T14           Work bief_obj structure
+!>@param[in]     CHARR         Bedload
+!>@param[in]     QS_C          Bedload transport rate
+!>@param[in,out] QSXC          Bedload transport rate along x
+!>@param[in,out] QSYC          Bedload transport rate along y
+!>@param[in,out] CALFA_CL      Cosinus of the angle between mean flow and transport
+!>@param[in,out] SALFA_CL      Sinus of the angle between transport rate and current
+!>@param[in,out] COEFPN        Correction of transport for sloping bed effect
+!>@param[in]     SLOPEFF       Formula for slope effect
+!>@param[in]     SUSP          Logical, suspension
+!>@param[in,out] QS            Bedload transport rate
+!>@param[in,out] QSCL          Suspended load transport rate
+!>@param[in,out] QSCL_C        Bedload transport rate
+!>@param[in,out] QSCL_S        Suspended load transport rate
+!>@param[in,out] UNORM         Norm of the mean flow velocity
+!>@param[in,out] U2D           Mean flow velocity x-direction
+!>@param[in,out] V2D           Mean flow velocity y-direction
+!>@param[in]     HN            Water depth
+!>@param[in]     CF            Quadratic friction coefficient
+!>@param[in,out] MU            Correction factor for bed roughness
 !>@param[in,out] TOB           Bed shear stress (total friction)
+!>@param[in]     TOBW          Wave induced shear stress
+!>@param[in]     UW            Orbital wave velocity
+!>@param[in]     TW            Wave period
+!>@param[in]     THETAW        Wave direction (deg wrt ox axis)
+!>@param[in]     FW            Quadratic friction coefficient (wave)
+!>@param[in]     HOULE         Logical, for wave effects
+!>@param[in]     ACLADM        Mean diameter of active layer
+!>@param[in]     UNLADM        Mean diameter of active stratum layer
+!>@param[in]     KSP           Bed skin roughness
+!>@param[in]     KSR           Ripple bed roughness
+!>@param[in]     ICF           Bed-load or total load transport formulas
+!>@param[in]     HIDFAC        Hiding factor formulas
+!>@param[in]     XMVS0         Water density
+!>@param[in]     XMVE          Fluid density
+!>@param[in]     GRAV          Acceleration of gravity
+!>@param[in]     VCE           Water viscosity
+!>@param[in]     HMIN          Minimum value of water depth
+!>@param[in]     KARMAN        Von karman constant
+!>@param[in]     ZERO          Zero
+!>@param[in]     PI            Pi
+!>@param[in,out] AC            Critical shields parameter
+!>@param[in,out] CSTAEQ        Sediment equilibrium concentration
+!>@param[in]     SECCURRENT    Logical, parametrisation for secondary currents
+!>@param[in]     BIJK          Coefficient of the bijker formula
+!>@param[in]     IELMT         Type of element
+!>@param[in,out] MESH          Mesh structure
+!>@param[in]     DCLA          Diameter dm for each class
+!>@param[in]     XWC           Settling velocity
+!>@param[in]     SEDCO         Logical, sediment cohesive or not
+!>@param[in]     U3D           3D velocity sent by telemac 3d (u)
+!>@param[in]     V3D           3D velocity sent by telemac 3d (v)
+!>@param[in]     CODE          Name of calling programme (telemac2d or 3d)
+!>@param[in]     H_TEL         Water depth from tel h (n+1)
+!>@param[in]     HW            Wave height
+!>@param[in]     THETAC        Curent direction
 !>@param[in,out] TOBCW_MEAN    Current + wave bed shear stress (total friction)
 !>@param[in,out] TOBC_MAX      Max bed shear stress (total friction)
-!>@param[in]     TOBW          Wave induced shear stress
-!>@param[in]     TW            Wave period
-!>@param[in,out] U2D           Mean flow velocity x-direction
-!>@param[in]     UNLADM        Mean diameter of active stratum layer
-!>@param[in]     U3D           3D velocity sent by telemac 3d (u)
-!>@param[in,out] UNORM         Norm of the mean flow velocity
-!>@param[in]     UW            Orbital wave velocity
-!>@param[in,out] V2D           Mean flow velocity y-direction
-!>@param[in]     V3D           3D velocity sent by telemac 3d (v)
-!>@param[in]     VCE           Water viscosity
-!>@param[in]     TOCD          Critical shear stress
-!>@param[in]     XMVE          Fluid density
-!>@param[in]     XMVS0         Water density
-!>@param[in]     XWC           Settling velocity
-!>@param[in]     ZERO          Zero
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

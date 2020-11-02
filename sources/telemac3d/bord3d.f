@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P1
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -86,6 +86,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D, EX_NFRLIQ=>NFRLIQ
+      USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL, ONLY: ATMOSEXCH,WAQPROCESS
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
 !
@@ -101,8 +102,7 @@
 !
       INTEGER IPOIN2,NP,IBORD,IVIT,ICOT,IFRLIQ,IPROF,K,N
       INTEGER IPTFR,ITRAC,IPLAN,I3D
-      INTEGER NPOINBND,NPOIN2BND,NPLANBND
-      LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR,IERR
+      LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
       LOGICAL YAZMIN,DEJA
       DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
 !
@@ -259,11 +259,6 @@
      &   (T3_01%R,'ELEVATION Z     ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &    READ_BIN_Z)
-        CALL GET_MESH_NPOIN(T3D_FILES(T3DBND)%FMT,T3D_FILES(T3DBND)%LU,
-     &                      QUADRANGLE_ELT_TYPE,NPOINBND,IERR)
-        CALL GET_MESH_NPLAN(T3D_FILES(T3DBND)%FMT,T3D_FILES(T3DBND)%LU,
-     &                      NPLANBND,IERR)
-        NPOIN2BND = NPOINBND/NPLANBND
       ELSE
         READ_BIN_Z = .FALSE.
       ENDIF
@@ -297,7 +292,8 @@
      &                    'IN THE BINARY FILE'
               DEJA = .TRUE.
             ENDIF
-            HBOR%R(K) = T3_01%R(N+(NPLANBND-1)*NPOIN2BND)-ZF%R(IPOIN2)
+!           SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
+            HBOR%R(K) = T3_01%R(IPOIN2+(NPLAN-1)*NPOIN2)-ZF%R(IPOIN2)
           ELSE
             ! GET THE ELEVATION Z FROM THE ASCII FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
@@ -428,17 +424,18 @@
         IF(NVIT.GE.IVIT) THEN
           DO NP=1,NPLAN
             IBORD = (NP-1)*NPTFR2+K
-            IF(NCSIZE.GT.1) THEN
-              N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
-            ELSE
-              N=NBOR3%I(IBORD)
-            ENDIF
             IF(READ_BIN_U.AND.READ_BIN_V) THEN
               ! GET U AND V FROM THE BINARY BOUNDARY DATA FILE
               IF(INFOGR.AND..NOT.DEJA) THEN
                 WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
      &                      ' IN THE BINARY FILE'
                 DEJA = .TRUE.
+              ENDIF
+!             SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
+              IF(NCSIZE.GT.1) THEN
+                N=NBOR2%I(K)+(NP-1)*NPOIN2
+              ELSE
+                N=NBOR3%I(IBORD)
               ENDIF
               UBORL%R(IBORD)=T3_01%R(N)
               VBORL%R(IBORD)=T3_02%R(N)
@@ -450,6 +447,11 @@
                 WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
      &                      ' IN THE ASCII FILE'
                 DEJA = .TRUE.
+              ENDIF
+              IF(NCSIZE.GT.1) THEN
+                N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+              ELSE
+                N=NBOR3%I(IBORD)
               ENDIF
               UBORL%R(IBORD)=-MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
@@ -516,18 +518,19 @@
               STOP
             ENDIF
             IF(NTRACER.GE.IFRLIQ*NTRAC) THEN
-              IF(NCSIZE.GT.1) THEN
-                N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
-              ELSE
-                N=NBOR3%I(IBORD)
-              ENDIF
-              IF (READ_BIN_TR) THEN
+              IF(READ_BIN_TR) THEN
                 ! GET ITRAC VALUES FROM THE BINARY BOUNDARY DATA FILE
                 IF(INFOGR.AND..NOT.DEJA) THEN
                   WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
      &                         'AT THE BOUNDARIES READ IN THE'//
      &                         ' BINARY FILE'
                   DEJA = .TRUE.
+                ENDIF
+!               SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
+                IF(NCSIZE.GT.1) THEN
+                  N=NBOR2%I(K)+(NP-1)*NPOIN2
+                ELSE
+                  N=NBOR3%I(IBORD)
                 ENDIF
                 TABORL%ADR(ITRAC)%P%R(IBORD)= T3_01%R(N)
               ELSE
@@ -538,6 +541,11 @@
      &                         ' ASCII FILE'
                   WRITE(LU,*) INFOGR
                   DEJA = .TRUE.
+                ENDIF
+                IF(NCSIZE.GT.1) THEN
+                  N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+                ELSE
+                  N=NBOR3%I(IBORD)
                 ENDIF
                 TABORL%ADR(ITRAC)%P%R(IBORD)= TR3(IFRLIQ,ITRAC,
      &                                            N,AT,INFOGR)
@@ -550,6 +558,9 @@
               CALL PLANTE(1)
               STOP
             ENDIF
+!
+!           TRACER IS TAKEN FROM THE STEERING FILE, BUT MAY BE CHANGED
+!           (FIRST THE NTRAC VALUES OF LIQUID BOUNDARY 1, ETC.)
 !           CASE OF A PROFILE ON THE VERTICAL
             IPROF=VERPROTRA(ITRAC+(IFRLIQ-1)*NTRAC)
             IF(IPROF.NE.1) THEN
@@ -777,8 +788,8 @@
         ROAIR = 1.3D0
         DO IPOIN2 = 1,NPOIN2
 !         RELATIVE WIND
-          WINDRELX=WIND%ADR(1)%P%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
-          WINDRELY=WIND%ADR(2)%P%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
+          WINDRELX=WINDX%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
+          WINDRELY=WINDY%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
           VITV=SQRT(WINDRELX**2+WINDRELY**2)
           IF(FAIRACCU) THEN
 !           A MORE ACCURATE TREATMENT
@@ -793,8 +804,8 @@
 !         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
           IF(H%R(IPOIN2).GT.HWIND) THEN
 !           EXPLICIT PART
-            BUBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(1)%P%R(IPOIN2)
-            BVBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(2)%P%R(IPOIN2)
+            BUBORS%R(IPOIN2) =  FAIR*VITV*WINDX%R(IPOIN2)
+            BVBORS%R(IPOIN2) =  FAIR*VITV*WINDY%R(IPOIN2)
 !           IMPLICIT PART
             AUBORS%R(IPOIN2) = -FAIR*VITV
             AVBORS%R(IPOIN2) = -FAIR*VITV
@@ -832,7 +843,7 @@
           BTABOS%ADR(IND_T)%P%TYPR='Q'
 !
           CALL CALCS3D_THERMICS(NPOIN2,NPOIN3,TA,ATABOS,
-     &                          BTABOS,PATMOS,ATMOSEXCH,WIND,RHO)
+     &                          BTABOS,PATMOS,ATMOSEXCH,WINDX,WINDY,RHO)
 !
         ENDIF
 !      ENDIF

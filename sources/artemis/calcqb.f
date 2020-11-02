@@ -37,7 +37,13 @@
 !
       IMPLICIT NONE
 !
-      DOUBLE PRECISION Q1,Q2,Q3,FQ1,FQ2,FQ3,EPSIQB,RAP
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION, INTENT(INOUT) :: Q1,Q2,Q3
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION FQ1,FQ2,FQ3,EPSIQB,RAP
 !
       EPSIQB = 1.D-4
       RAP = Q2

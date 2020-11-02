@@ -88,6 +88,18 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_tide-jmj_type_gen.cas')
 
 
+        # tide on translated mesh scalar mode real gen
+        self.add_study('vnv_9',
+                       'telemac2d',
+                       't2d_tide_local-jmj_real_gen.cas')
+
+
+        # tide on translated mesh scalar mode type gen
+        self.add_study('vnv_10',
+                       'telemac2d',
+                       't2d_tide_local-jmj_type_gen.cas')
+
+
 
     def _check_results(self):
         """
@@ -102,7 +114,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_tide-jmj_type.slf',
-                            eps=[5.E-3, 3.E-3, 5.E-4, 5.E-4, 3.E-3])
+                            eps=[5.E-3, 4.E-3, 5.E-4, 5.E-4, 3.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
@@ -142,12 +154,22 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_7:T2DRES',
                             'f2d_tide-jmj_real_gen.slf',
-                            eps=[7.E-4, 7.E-4, 2.E-4, 2.E-4, 9.E-4])
+                            eps=[1.3E-3, 1.2E-3, 2.E-4, 2.E-4, 1.7E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:T2DRES',
                             'f2d_tide-jmj_type_gen.slf',
                             eps=[4.E-3, 3.E-3, 4.E-4, 4.E-4, 3.E-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'f2d_tide_local-jmj_real_gen.slf',
+                            eps=[7.E-4, 8.E-4, 6.E-4, 6.E-4, 1.E-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:T2DRES',
+                            'f2d_tide_local-jmj_type_gen.slf',
+                            eps=[4.E-3, 4.E-3, 4.E-4, 4.E-4, 3.E-3])
 
 
     def _post(self):
@@ -164,7 +186,7 @@ class VnvStudy(AbstractVnvStudy):
         # Plot mesh
         vnv_plot2d('',
             geom,
-            fig_size=(7, 7),
+            fig_size=(7.5, 7),
             fig_name='img/tide_mesh',
             annotate_bnd=True,
             plot_mesh=True)
@@ -174,17 +196,17 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_water_depth',
-            cbar_name='H (m)',
+            cbar_label='H (m)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True)
 
-        # Plot Water depth:
+        # Plot free surface elevation:
         vnv_plot2d('FREE SURFACE', res,
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_elevation',
-            cbar_name='H (m)',
+            cbar_label='Z (m CD)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True)
@@ -194,7 +216,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_velocity',
-            cbar_name='Velocity (m/s)',
+            cbar_label='Velocity (m/s)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True)
@@ -204,7 +226,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_velocity_vectors',
-            cbar_name='Velocity (m/s)',
+            cbar_label='Velocity (m/s)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True,
@@ -216,7 +238,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_velocity_streamlines',
-            cbar_name='Velocity (m/s)',
+            cbar_label='Velocity (m/s)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True,

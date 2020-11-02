@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE SOURCE_FRAZIL
-!                    ************************
+!                   ************************
+                    SUBROUTINE SOURCE_FRAZIL
+!                   ************************
 !
      &( NPOIN,TEXP,TIMP,TN,HPROP,U,V,T1,S,MESH,
      &  DT,AT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB_TEL,GRAV )
@@ -43,11 +43,10 @@
      &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
      &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
      &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,VK_FRZL,
-     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC,NTOT,
-     &                CTOT,PRE_MIN,IND_THI
-      USE METEO_KHIONE, ONLY : SYNC_METEO,
-     &                         WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
+     &                LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
+     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC
+      USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
+     &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           FRAZIL_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
@@ -142,7 +141,7 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~
             CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
      &        TMELT%R(I),SRCT,TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
-     &        PLUIE%R(I),SUMPH%R(I),PHCL%R(I),PHRI%R(I),PHPS%R(I),
+     &        RAINFALL%R(I),SUMPH%R(I),PHCL%R(I),PHRI%R(I),PHPS%R(I),
      &        PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),CONSTSS,
      &        ANFEM%R(I),DT,AT,HPROP%R(I),MARDAT,MARTIM,LAMBD0)
 !
@@ -153,7 +152,7 @@
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SUPER COOLING AND FRAZIL ICE EVOLUTION
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~           
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 ! ~~>       TURBULENT PARAMETERS
             CALL TURBULENT_PARAMETERS(I,VMAG,HPROP%R(I),
@@ -210,9 +209,9 @@
             IF (INRJB.EQ.1) THEN
               SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS
             ELSE IF(INRJB.EQ.2) THEN
-              SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS/(1-SUM_FRZL)
+              SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS/(1.D0-SUM_FRZL)
      &             + SUM_SRCGM*RHO_ICE*(TN%ADR(IND_T)%P%R(I)-TMELT%R(I))
-     &               /(RO0*(1-SUM_FRZL))
+     &               /(RO0*(1.D0-SUM_FRZL))
             ENDIF
 !
             IF(ITGM.EQ.1) THEN
@@ -283,7 +282,7 @@
               FHC = 0.D0
               IF( TN%ADR(IND_T)%P%R(I).GT.0.D0 ) THEN
                 FHC = FRAZIL_HEAT_COEF(
-     &            2*HPROP%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
+     &            2.D0*HPROP%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
               ENDIF
 !
 !             COMPUTING ICE COVER THERMAL GROWTH

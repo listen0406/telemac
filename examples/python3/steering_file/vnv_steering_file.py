@@ -107,9 +107,9 @@ class VnvStudy(AbstractVnvStudy):
 
         chdir(pwd)
 
-        # Convertion from Serafin to Med geometry + boundary
+        # Translate test case
         self.add_command('vnv_manip_cas',
-                         'manip_cas.py telemac2d t2d_gouttedo.cas --translate --sort')
+                         'manip_cas.py translate telemac2d t2d_gouttedo.cas')
 
     def _check_results(self):
         """

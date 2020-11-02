@@ -102,7 +102,7 @@ class VnvStudy(AbstractVnvStudy):
         # thermal budget under icy conditions (model for floculation)
         cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
         ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
-        ice_cas.set('MODEL FOR THE FLOCULATION AND BREAKUP', 0)
+        ice_cas.set('MODEL FOR THE FLOCCULATION AND BREAKUP', 0)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_nofloc', 'telemac2d', 't2d_reservoir_multiclass_nofloc.cas', cas=cas)
@@ -111,19 +111,19 @@ class VnvStudy(AbstractVnvStudy):
         # thermal budget under icy conditions (afloc parameter)
         cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
         ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
-        ice_cas.set('FLOCULATION AFLOC PARAMETER', 1e-6)
+        ice_cas.set('FLOCCULATION AFLOC PARAMETER', 1e-6)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_af6', 'telemac2d', 't2d_reservoir_multiclass_af6.cas', cas=cas)
-        ice_cas.set('FLOCULATION AFLOC PARAMETER', 1e-5)
+        ice_cas.set('FLOCCULATION AFLOC PARAMETER', 1e-5)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_af5', 'telemac2d', 't2d_reservoir_multiclass_af5.cas', cas=cas)
-        ice_cas.set('FLOCULATION AFLOC PARAMETER', 1e-3)
+        ice_cas.set('FLOCCULATION AFLOC PARAMETER', 1e-3)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_af3', 'telemac2d', 't2d_reservoir_multiclass_af3.cas', cas=cas)
-        ice_cas.set('FLOCULATION AFLOC PARAMETER', 1e-2)
+        ice_cas.set('FLOCCULATION AFLOC PARAMETER', 1e-2)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_af2', 'telemac2d', 't2d_reservoir_multiclass_af2.cas', cas=cas)
@@ -190,7 +190,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot2d_scalar_filled_contour
         from postel.plot_vnv import vnv_plot2d,\
             vnv_plot1d_polylines,vnv_plot1d_history
         import datetime

@@ -14,7 +14,7 @@
 /
 TITLE                           = 'Guenter experiment'
 BOUNDARY CONDITIONS FILE        = geo_guenter.cli
-GEOMETRY FILE                   = geo_guenter.slf
+GEOMETRY FILE                   = geo_guenter_3.slf
 RESULTS FILE                    = guenter_t2d.slf
 PREVIOUS COMPUTATION FILE       = guenter_t2d_init.slf
 COUPLING WITH = GAIA

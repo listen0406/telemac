@@ -56,7 +56,7 @@ In practice, the user can select the 3 following combinations
 The first one is the most efficient in terms of memory and CPU time
 and the third one is recommended for more accurate results
 (but increases significantly the memory and CPU time,
-yet every option of computations with \telemac{2d} is not available).
+yet every option of computations with \telemac{2D} is not available).
 The second one is recommended when observing free surface wiggles
 (in particular in case of strong bathymetry gradients).
 But in that situation, the recommended configuration is to use the wave equation
@@ -146,17 +146,20 @@ Since release 6.0, the value concerning depth is ignored by \telemac{2D}.
 The optimum numerical scheme is automatically selected by the code
 (conservative scheme).
 
+Alternatively to \telkey{TYPE OF ADVECTION}, the keyword
+\telkey{SCHEME FOR ADVECTION OF VELOCITIES} can be used.
+
 Each integer may have a value between 1 and 15, corresponding to the following
 possibilities:
 
 \begin{itemize}
-\item 1: Method of characteristics,
+\item 1: Method of characteristics, not mass-conservative,
 
 \item 2: Centred semi implicit scheme + SUPG
 (Streamline Upwind Petrov Galerkin),
 
 \item 3: Upwind explicit finite volume
-(referenced as 8 before release 6.0),
+(referenced as 8 before release 6.0), mass-conservative,
 
 \item 4: N distributive scheme, mass-conservative,
 
@@ -167,12 +170,12 @@ possibilities:
 %\item 7: Implicit N scheme on non-conservative equation (obsolete),
 
 \item 13: Edge by edge implementation of scheme 3
-(will work on tidal flats),
+(will work on tidal flats), mass-conservative,
 
 \item 14: Edge by edge implementation of scheme 4
-(will work on tidal flats),
+(will work on tidal flats), mass-conservative,
 
-\item 15: ERIA scheme (will work on tidal flats).
+\item 15: ERIA scheme (will work on tidal flats), mass-conservative.
 \end{itemize}
 
 Schemes 3 and 4 on the one hand, and 13 and 14 on the other hand, are equal
@@ -205,22 +208,21 @@ The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}
 plays this role and it is useful for unsteady cases.
 For quasi-steady flows, the
 \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}
-does not have a large impact on the solution, so it can be set to 0.
+does not have a large impact on the solution, so it can be left to its default value.
 On the other hand, for unsteady flows, it is suggested to set the keyword
 \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} to 2 (at least),
 which is a good compromise between accuracy and computational time.
 Indeed, increasing the number of corrections the scheme is more accurate
 but the CPU time rapidly increases.
-The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} can be used
-with predictor-corrector options and advection schemes of type
-3, 4, 5, LIPS or predictor-corrector, and ERIA i.e.
+The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}
+can be used with
 \telkey{SCHEME FOR ADVECTION OF...} = 3, 4, 5 or 15 AND
 \telkey{SCHEME OPTION FOR ADVECTION OF...} = 2, 3 or 4.
 
 The keyword \telkey{MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES}
 enables to limit the number of solver iterations for the advection schemes
 of type NERD or ERIA (\telkey{SCHEME FOR ADVECTION OF}... = 13, 14 or 15).
-The default value is 10.
+The default value is 50 (old default value = 10 until release 8.1).
 
 The keyword \telkey{NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES} can only be
 activated for locally semi-implicit predictor-corrector schemes aka LIPS
@@ -423,7 +425,7 @@ mass-lumping), monotonicity of the scheme appears. This weak form should be
 more conservative than the strong form. The \telkey{NUMBER OF GAUSS POINTS FOR
 WEAK CHARACTERISTICS} defines the number of Gauss points used to compute the
 weak characteristics.
-Possible choices for \telemac{2d} are:
+Possible choices for \telemac{2D} are:
 \begin{itemize}
 \item 1 point,
 \item 3 points (default value),
@@ -449,10 +451,10 @@ The available possibilities are:
 \item 3: Zokagoa scheme (implementation not compatible with tidal flats).
 See \cite{zokagoa2010modeling}.
 
-\item 4: Tchamen scheme, 
+\item 4: Tchamen scheme,
 
 \item 5: HLLC (Harten Lax Leer-Contact) scheme,
-which is one the most frequently used scheme in the literature 
+which is one the most frequently used scheme in the literature
 \cite{toro2009hll}.
 
 \item 6: WAF (Weighted Average Flux) scheme (parallel not implemented).
@@ -468,28 +470,28 @@ set to YES (default: NO).
 this Courant number criterion.
 The graphic printout is handled with the time step given in the steering file.
 However, it should be noted that this leads to irregular sampling
-from the control listing. 
+from the control listing.
 
 The keyword \telkey{FINITE VOLUME SCHEME SPACE ORDER} (default = 1) allows the
-use of second order reconstructions which gives second order accuracy for 
+use of second order reconstructions which gives second order accuracy for
 spatial schemes.
 The 2 possible choices are:
 \begin{itemize}
 \item 1: First order (default value),
-\item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with 
+\item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with
 Kinetic and HLLC schemes).
 \end{itemize}
 
-Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1) 
-gives the possiblity to use second order accurate temporal scheme. 
+Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1)
+gives the possiblity to use second order accurate temporal scheme.
  The 2 possible choices are:
 \begin{itemize}
 \item 1: Euler explicit scheme (default value),
 \item 2: Newmark scheme.
 \end{itemize}
-The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5) 
+The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5)
 gives the possibility to change the Newmark scheme integration parameter.
-When set to 1 the Newmark scheme is equivalent to the Euler 
+When set to 1 the Newmark scheme is equivalent to the Euler
 explicit time scheme.
 
 The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
@@ -498,12 +500,12 @@ Kinetic, HLLC and WAF schemes.
 The 2 possible choices are:
 \begin{itemize}
 \item 1: Audusse \textit{et al.} \cite{audusse2004fast} (default),
-\item 2: Chen and Noelle improvement \cite{Chen2017}, 
-which is useful for rain induced runoff (work only with first 
+\item 2: Chen and Noelle improvement \cite{Chen2017},
+which is useful for rain induced runoff (work only with first
 order in space schemes).
 \end{itemize}
 
-When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H+Z},
+When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H PLUS Z},
 \telkey{FLUX LIMITOR FOR U AND V} and \telkey{FLUX LIMITOR FOR TRACERS}
 allow user to switch between several second order TVD flux limitors for
 the reconstructions of free surface, velocities and tracers.
@@ -512,7 +514,7 @@ The available choices are:
 \item 1:  Minmod (default value for H+Z),
 \item 2:  Van Albala (default value for U, V and tracers),
 \item 3:  MC (Monotonized Central)
-\item 4:  Generalized minmod 
+\item 4:  Generalized minmod
 \end{itemize}
 
 \section{Solving the linear system}
@@ -962,7 +964,7 @@ Moreover, option 2 is not implemented for quasi-bubble elements.
 
 \subsection{Finite Element assembly mode in parallel}
 
-When assembling Finite Elements in parallel, \telemac{2d} has several options
+When assembling Finite Elements in parallel, \telemac{2D} has several options
 to do it since some works on reproducibility for \tel
 (see Rafife Nheili's PhD thesis).
 It can be done directly with double precision values
@@ -976,7 +978,7 @@ which can get the following values:
 \item 2: with I8 integers,
 \item 3: compensation (for reproducibility).
 \end{itemize}
-Caution: only some parts of \telemac{2d} have been implemented
+Caution: only some parts of \telemac{2D} have been implemented
 with \telkey{FINITE ELEMENT ASSEMBLY} different from 1
 (e.g. propagation step) and the whole code is not fully available
 in compensated mode.
@@ -986,7 +988,7 @@ in compensated mode.
 
 To assess the accuracy of numerical schemes, the computation of errors
 on several meshes is needed.
-\telemac{2d} offers the possibility to carry out a mesh convergence
+\telemac{2D} offers the possibility to carry out a mesh convergence
 by activating the keyword \telkey{CONVERGENCE STUDY} (default = NO).
 The resulting solutions are then compared to an analytical solution
 on a fine mesh.\\

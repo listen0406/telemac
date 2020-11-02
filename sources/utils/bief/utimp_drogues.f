@@ -24,11 +24,13 @@
 !    Corrections
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LTL            |-->| CURRENT TIME STEP
 !| ATL            |-->| TIME OF TIME STEP, IN SECONDS
+!| CLSFLO         |<->| CLASS OF FLOATS
+!| DEJA           |<->| INDICATES FIRST CALL OF SUBROUTINE
 !| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
 !| MARTIM         |-->| TIME (HOUR, MINUTE,SECOND)
 !| FLOPRD         |-->| PERIOD OF LISTING OUTPUTS
+!| LTL            |-->| CURRENT TIME STEP
 !| LUFLO          |-->| LOGICAL UNIT FOR THE ASCII OUTPUT FILE
 !| LUBLO          |-->| LOGICAL UNIT FOR THE BINARY OUTPUT FILE
 !| FMTBLO         |-->| FORMAT FOR THE OUTPUT FILE
@@ -36,10 +38,10 @@
 !| NPOIN3         |-->| NUMBER OF POINTS
 !| NFLOT          |-->| NUMBER OF FLOATS.
 !| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS.
-!| TAGFLO         |-->| TAGS OF FLOATS
-!| XFLOT          |-->| ABSCISSAE OF FLOATS
-!| YFLOT          |-->| ORDINATES OF FLOATS
-!| ZFLOT          |-->| ELEVATIONS OF FLOATS
+!| TAGFLO         |<->| TAGS OF FLOATS
+!| XFLOT          |<->| ABSCISSAE OF FLOATS
+!| YFLOT          |<->| ORDINATES OF FLOATS
+!| ZFLOT          |<->| ELEVATIONS OF FLOATS
 !| T2DFLO         |-->| ASCII DROGUES FILE
 !| T2DBLO         |-->| BINARY DROGUES FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -47,6 +49,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC, ONLY: IFRAME
       USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
@@ -68,7 +71,7 @@
 !
       INTEGER           ID, LUFLO,LUBLO, IPROC,IFLOT, NFLOTG
       INTEGER           I1,I2
-      INTEGER           IFRAME, NFLOT_START, NFLOTG_START
+      INTEGER           NFLOT_START, NFLOTG_START
       DOUBLE PRECISION  V1
       LOGICAL           YESITDOES
       CHARACTER(LEN=32) TEXTE(3)
@@ -78,8 +81,6 @@
 !
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
-!
-      SAVE IFRAME, NFLOT_START, NFLOTG_START
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -147,13 +148,13 @@
 !
         ENDIF
 !
-        NFLOT_START = NFLOT_MAX
-        NFLOTG_START = NFLOT_START
-!
         DEJA = .TRUE.
       ENDIF
 !
 !-----------------------------------------------------------------------
+!
+      NFLOT_START = NFLOT_MAX
+      NFLOTG_START = NFLOT_START
 !
       IF( (LTL/FLOPRD)*FLOPRD.NE.LTL ) RETURN
 !
@@ -301,8 +302,8 @@
 !
               DO IFLOT = NFLOTG+1,NFLOTG_START
                 V1 = -1.D0
-                XFLOT(IFLOT) = SQRT(V1)
-                YFLOT(IFLOT) = SQRT(V1)
+                XFLOT(IFLOT) = V1
+                YFLOT(IFLOT) = V1
                 TAGFLO(IFLOT) = IFLOT
                 CLSFLO(IFLOT) = 1
               END DO
@@ -365,8 +366,8 @@
 !
             DO IFLOT = NFLOT+1,NFLOT_START
               V1 = -1.D0
-              XFLOT(IFLOT) = SQRT(V1)
-              YFLOT(IFLOT) = SQRT(V1)
+              XFLOT(IFLOT) = V1
+              YFLOT(IFLOT) = V1
             END DO
 !
             WRITE(LUBLO)

@@ -113,7 +113,7 @@ additional mass transport~\cite{OConnorYoo1988}.
 A proper consideration of the wave--current interaction effects on the friction
 coefficient can be accounted by activating with the keyword
 \telkey{WAVE ENHANCED FRICTION FACTOR} (default = NO).
-This feature is only possible by coupling \telemac{2d} with \tomawac.
+This feature is only possible by coupling \telemac{2D} with \tomawac.
 
 
 \subsection{Sidewall friction}
@@ -129,8 +129,8 @@ by the keyword \telkey{FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES}
 (default value = 60!) if it is constant on all solid boundaries.
 If this value varies spatially, the user can fill the column \telfile{AUBOR}
 in the \telkey{BOUNDARY CONDITIONS FILE} (see Section \ref{sub:bc:file}).
-\telfile{AUBOR} is then considered as a quadratic coefficient whose
-interpretation depends on the chosen friction law.
+\telfile{AUBOR} is then considered as the friction coefficient 
+whose interpretation depends on the chosen friction law.
 
 The friction is activated using the keyword
 \telkey{TURBULENCE REGIME FOR SOLID BOUNDARIES}.
@@ -310,7 +310,7 @@ The calibration coefficients $C_l$ and $\alpha_t$ used in the
 in the same order: $C_l$ ; $\alpha_t$.
 Default values are $C_l = 0.1066667$ ($C_l = \frac{4 \kappa}{15}$) and
 $\alpha_t$ = 0.0666667 ($\alpha_t = \frac{\kappa}{6}$)
-with $\kappa$ the Von Karman constant set by default at 0.4 in \telemac{2d}.
+with $\kappa$ the Von Karman constant set by default at 0.4 in \telemac{2D}.
 
 Warning: until release 8.1, the $C_l$ default value was hard-coded in the
 \telfile{MIXLENGTH} subroutine at $\frac{4}{15}$ without the $\kappa$ factor.
@@ -594,8 +594,8 @@ If the user wishes to take into account several results from the wave
 propagation module again (e.g. in order to take into account changes in sea
 level), FORTRAN programming is required.\\
 
-The user can also have variables stored, not used by \telemac{2d} but used
-when coupling \telemac{2d} with another code.
+The user can also have variables stored, not used by \telemac{2D} but used
+when coupling \telemac{2D} with another code.
 Thus the stored variables belong to the other code and are given back
 in the \telkey{RESULTS FILE}.
 To do this, the user can set the \telkey{NAMES OF CLANDESTINE VARIABLES}
@@ -653,7 +653,7 @@ whose default value is set at 9.81 m/s$^2$.
 
 \section{Tsunami generation}
 
-\telemac{2d} can model tsunami generation by computing the free surface
+\telemac{2D} can model tsunami generation by computing the free surface
 displacement according to Okada model (1992), assuming it is similar to that
 of the seabed.
 It is treated as an initial condition on water depth, depending on the

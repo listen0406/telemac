@@ -885,6 +885,7 @@ def generate_api():
     src_list.append("get_mesh_npoin_per_element.f")
     src_list.append("get_mesh_nptir.f")
     src_list.append("get_mesh_title.f")
+    src_list.append("get_mesh_orig.f")
     src_list.append("open_bnd.f")
     src_list.append("open_mesh.f")
     src_list.append("set_bnd.f")
@@ -952,9 +953,12 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     else:
         compile_cmd = ''
 
+    f2py_build_dir = 'tmp_f2py'
+
     # Second step of call to f2py
     cmd = '{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
           '{compile_cmd} --opt="{f2py_opt}" -I{include} {ld_flags} ' \
+          '--build-dir {build_dir}' \
         .format(f2py_name=f2py_name,
                 pyf_file=pyf_file,
                 quiet=quiet,
@@ -962,7 +966,8 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
                 compile_cmd=compile_cmd,
                 include=path.join(api_dir, 'include'),
                 ld_flags=ld_flags,
-                f2py_opt=f2py_opt)
+                f2py_opt=f2py_opt,
+                build_dir=f2py_build_dir)
     if not silent:
         print(cmd)
     try:
@@ -974,6 +979,9 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
                             execpt.output.decode('utf-8')))
     if not silent:
         print(output.decode('utf-8'))
+    # Removing build directory
+    if path.exists(f2py_build_dir):
+        shutil.rmtree(f2py_build_dir)
     print("    ~> Second part of f2py of %s passed"%name)
     chdir(pwd)
 

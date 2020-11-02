@@ -2,13 +2,13 @@
                     SUBROUTINE READ_FIC_POLYGON
 !                   ***************************
 !
-     &( FFORMAT,FID, NPOLY,NPOIN_PLY,VALUE_PLY,X_PLY,Y_PLY, IERR )
+     &( FFORMAT,FID,NPOLY,NPOIN_PLY,VALUE_PLY,X_PLY,Y_PLY,IERR )
 !
 !***********************************************************************
 ! TELEMAC2D   V8P0
 !***********************************************************************
 !
-!brief    Reads data from a polygon ASCCI file, allowing for multiple
+!brief    Reads data from a polygon ASCII file, allowing for multiple
 !+        polygons defined within the same file.
 !
 !note     So far, only the I2S format (native of Blue Kenue) is
@@ -21,9 +21,14 @@
 !+        the sampling of drogues.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
 !| FFORMAT        |-->| FORMAT OF THE FILE
 !| FID            |-->| FILE LOGICAL UNIT
+!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!| NPOIN_PLY      |<->| NUMBER OF POINTS FOR EACH POLYGON
+!| NPOLY          |<->| NUMBER OF POLYGONS
+!| VALUE_PLY      |<->| VALUE OF POLYGONS
+!| X_PLY          |<->| X COORDINATES OF POLYGONS
+!| Y_PLY          |<->| Y COORDINATES OF POLYGONS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL

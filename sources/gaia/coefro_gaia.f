@@ -12,10 +12,10 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param[in,out] CF     Quadratic friction coefficient
-!>@param[in]     KS     Total bed roughness
 !>@param[in]     H      Water depth
-!>@param[in]     KARMAN Von karman constant
+!>@param[in]     KS     Total bed roughness
 !>@param[in]     NPOIN  Number of points
+!>@param[in]     KARMAN Von karman constant
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

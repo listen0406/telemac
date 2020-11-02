@@ -28,13 +28,14 @@
 /  METEOROLOGY PARAMETERS ( THERMAL BUDGET )
 /----------------------------------------------------
 /
- AIR TEMPERATURE      =  -5.0
+/ KEYWORD NOW IN TELEMAC-2D STEERING FILE
+/ AIR TEMPERATURE      =  -5.0
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PROPERTIES ( THERMAL BUDGET )
 /----------------------------------------------------
 /
-ATMOSPHERE-WATER EXCHANGE MODEL = 1
+ATMOSPHERE-WATER EXCHANGE MODEL = 0
 /
 /----------------------------------------------------------------------
 /  CLOGGING ICE PARAMETERS

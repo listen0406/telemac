@@ -1,6 +1,6 @@
-!                      ************************
-                       SUBROUTINE BORDER_ICOVER
-!                      ************************
+!                     ************************
+                      SUBROUTINE BORDER_ICOVER
+!                     ************************
 !
      &( U,V, MESH )
 !
@@ -80,7 +80,7 @@
 !
 !         CURRENT VELOCITY
           VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
-!         BOYANT VELOCITY
+!         BUOYANT VELOCITY
           VB = MAX( 0.D0, -0.025D0*TCR%R(I) + 0.005D0 )
 !         BORDER ICE THICKNESS /!\ TODO: DOUBLE CHECK VALIDITY
           THICK = THIFEMS%R(I)+THIFEMF%R(I)
@@ -98,7 +98,7 @@
 !
 !     > THRESHOLDS FOR STATIC BORDER ICE FORMATION
           IF( TCR%R(I).LE.(TC-TMELT%R(I)) .AND. ! THERMAL PROPERTY
-     &        VB.GT.1.1*VZ%R(I) .AND.           ! BOYANT VS. TURBULANCE
+     &        VB.GT.1.1D0*VZ%R(I) .AND.         ! BUOYANT VS. TURBULENCE
      &        VMAG.LT.VCRBOR ) THEN             ! CRITICAL VELOCITY
             IF( IT .NE. 2 ) THEN
 !           NODE OUTSIDE STATIC BORDER ICE COVER (NOT MULTIPLIER OF 3)

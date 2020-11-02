@@ -96,7 +96,7 @@
 !***********************************************************************
 !
 !
-
+      USE INTERFACE_PARALLEL, ONLY : P_SUM, P_MAX
       IMPLICIT NONE
 ! INPUT VARIABLES
       INTEGER         ,INTENT(IN)     :: NP_TOT,N_A,NCSIZE,IPID
@@ -110,9 +110,6 @@
       INTEGER                         :: I_A
       INTEGER                         :: I_Q
 ! VARIABLES USED TO WRITE RESULT FILES
-      DOUBLE PRECISION:: T_START_W
-      DOUBLE PRECISION:: T_END_W
-      INTEGER:: N_TOT_W
       INTEGER:: N_HD_W
       INTEGER:: N_BD_W
       INTEGER:: N_HG_W
@@ -131,10 +128,6 @@
       DOUBLE PRECISION:: SUM_RSD
       DOUBLE PRECISION:: MAX_N
       DOUBLE PRECISION:: MAX_RSD
-! VARIABLES USED IN PARALLEL
-      INTEGER  P_ISUM,P_IMAX
-      DOUBLE PRECISION P_DSUM,P_DMIN,P_DMAX
-      EXTERNAL P_ISUM,P_IMAX,P_DSUM,P_DMIN,P_DMAX
 
 !
 !-----------------------------------------------------------------------
@@ -330,10 +323,10 @@
 !
       IF(NCSIZE.GT.0)THEN
         DO I_A=1,NP_TOT
-          PRESENCE(I_A,1)=P_IMAX(PRESENCE(I_A,1))
-          PRESENCE(I_A,2)=P_IMAX(PRESENCE(I_A,2))
-          PRESENCE(I_A,3)=P_IMAX(PRESENCE(I_A,3))
-          PRESENCE(I_A,4)=P_IMAX(PRESENCE(I_A,4))
+          PRESENCE(I_A,1)=P_MAX(PRESENCE(I_A,1))
+          PRESENCE(I_A,2)=P_MAX(PRESENCE(I_A,2))
+          PRESENCE(I_A,3)=P_MAX(PRESENCE(I_A,3))
+          PRESENCE(I_A,4)=P_MAX(PRESENCE(I_A,4))
 !
           IF(PRESENCE(I_A,1).GT.0.OR.PRESENCE(I_A,2).GT.0.OR.
      &       PRESENCE(I_A,3).GT.0.OR.PRESENCE(I_A,4).GT.0)THEN
@@ -354,17 +347,14 @@
 !-----------------------------------------------------------------------
 ! IN PARRALLEL
       IF(NCSIZE.GT.0)THEN
-        T_START_W=P_DMIN(T_START)
-        T_END_W=P_DMAX(T_END)
-        N_TOT_W=N_TOT
-        N_HD_W=P_ISUM(N_HD)
-        N_BD_W=P_ISUM(N_BD)
-        N_HG_W=P_ISUM(N_HG)
-        N_BG_W=P_ISUM(N_BG)
-        RESID_W(1)=P_DSUM(RESID(1))
-        RESID_W(2)=P_DSUM(RESID(2))
-        RESID_W(3)=P_DSUM(RESID(3))
-        RESID_W(4)=P_DSUM(RESID(4))
+        N_HD_W=P_SUM(N_HD)
+        N_BD_W=P_SUM(N_BD)
+        N_HG_W=P_SUM(N_HG)
+        N_BG_W=P_SUM(N_BG)
+        RESID_W(1)=P_SUM(RESID(1))
+        RESID_W(2)=P_SUM(RESID(2))
+        RESID_W(3)=P_SUM(RESID(3))
+        RESID_W(4)=P_SUM(RESID(4))
 
         IF(IPID.EQ.0)THEN
 ! DEFINE THE COORDINATES OF THE QUARTERS
@@ -590,7 +580,7 @@
 !***********************************************************************
 !
 !
-
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 ! INPUT VARIABLES
       INTEGER         ,INTENT(IN)        ::NCSIZE,IPID
@@ -617,10 +607,6 @@
 ! VARIABLES USED TO RECORD THE PROFILES
       DOUBLE PRECISION                   ::X_MULT
       INTEGER:: SUM_N
-! VARIABLES USED IN PARALLEL
-      INTEGER  P_ISUM
-      DOUBLE PRECISION P_DSUM
-      EXTERNAL P_ISUM,P_DSUM
 !-----------------------------------------------------------------------
 ! DEFINE THE VARIABLES FOR THE VELOCITY PROFILES
 !-----------------------------------------------------------------------
@@ -694,11 +680,11 @@
       IF(NCSIZE.GT.1) THEN
         SUM_N=0
         DO I_Y=1,NY
-          N_WRI(I_Y)=P_ISUM(N_PROF(I_Y))
-          UX_WRI(I_Y)=P_DSUM(UX_PROF(I_Y))
-          UY_WRI(I_Y)=P_DSUM(UY_PROF(I_Y))
-          VX_WRI(I_Y)=P_DSUM(VX_PROF(I_Y))
-          VY_WRI(I_Y)=P_DSUM(VY_PROF(I_Y))
+          N_WRI(I_Y)=P_SUM(N_PROF(I_Y))
+          UX_WRI(I_Y)=P_SUM(UX_PROF(I_Y))
+          UY_WRI(I_Y)=P_SUM(UY_PROF(I_Y))
+          VX_WRI(I_Y)=P_SUM(VX_PROF(I_Y))
+          VY_WRI(I_Y)=P_SUM(VY_PROF(I_Y))
           !
           SUM_N=SUM_N+N_WRI(I_Y)
         END DO

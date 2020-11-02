@@ -1,4 +1,3 @@
-PARALLEL PROCESSORS = 2
 /----------------------------------------------------------------------
 /
 /           STEERING FILE
@@ -8,7 +7,7 @@ PARALLEL PROCESSORS = 2
 /                    SETTINGS
 /----------------------------------------------------------------------
 /
-COUPLING WITH : 'TOMAWAC;SISYPHE'
+COUPLING WITH : 'TOMAWAC2;SISYPHE'
 /
 WAVE DRIVEN CURRENTS      = YES
 TOMAWAC STEERING FILE     = 'tom_tom2tel_same.cas'

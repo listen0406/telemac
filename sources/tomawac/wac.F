@@ -92,7 +92,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
       DOUBLE PRECISION DT_MIN,DT_MAX
-      INTEGER          DUMMY,LT_WAC, IREC, IERR
+      DOUBLE PRECISION, PARAMETER :: DEG2RAD = ACOS(0.0D0)/90.0D0
+      INTEGER          DUMMY,LT_WAC, IREC, IERR, I
 !
       INTEGER LT1
       INTEGER DATE(3),TIME(3),IP
@@ -671,6 +672,11 @@
 !
 !                                                       WAC2
       IF (INCLUS(COUPLING,'TOMAWAC2')) THEN
+        !CONVERT DIRECTIONS
+        DO I=1,NPOIN2
+          COSDIR_TEL%R(I) = COS(DEG2RAD*DIRMOY_TEL%R(I))
+          SINDIR_TEL%R(I) = SIN(DEG2RAD*DIRMOY_TEL%R(I))
+        ENDDO
         CALL SEND_COUPLE(2,NPOIN2,NVARTOM2TEL,TOM2TEL)
       ENDIF
 !

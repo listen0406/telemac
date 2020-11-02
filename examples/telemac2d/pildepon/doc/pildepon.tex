@@ -6,7 +6,7 @@
 %
 \section{Purpose}
 
-This test case shows that \telemac{2d} is able to represent the impact of an obstacle on a channel flow.
+This test case shows that \telemac{2D} is able to represent the impact of an obstacle on a channel flow.
 It simulates a laminar and very viscous flow in a channel with two cylindrical piers. The effect of the flow
 on the piers is assessed with the computation of the Strouhal number.
 
@@ -72,7 +72,7 @@ In order to compute the lift frequency, a FFT (Fast Fourier Transform) has been 
 F=\int_0^l\int_0^h \rho~gz \vec{n}~dz~ds
 \end{equation*}
 where $\rho$ is the water density, $g$ is the acceleration of gravity and $\vec{n}$ is the normal vector. The integral is performed on the cylinder with boundary $l$ and along the vertical direction $z$. \\
-Finally, in order to check the mass coservation of the advection schemes of \telemac{2d}, a tracer is released at the inlet with the following boundary condition:
+Finally, in order to check the mass coservation of the advection schemes of \telemac{2D}, a tracer is released at the inlet with the following boundary condition:
 \begin{equation*}
  c(x=-13.5,y)=\left\{
 \begin{array}{rl}

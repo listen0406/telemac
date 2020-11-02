@@ -103,16 +103,14 @@
      &                ,DIMENSION   (:)    ::   Z0
         REAL (KIND=R8),ALLOCATABLE
      &                ,DIMENSION   (:)    ::   dZ
-!        REAL (KIND=R8),ALLOCATABLE
-!     &                ,DIMENSION   (:)    ::   refZ
-        REAL (KIND=R8),POINTER
-     &                ,DIMENSION   (:)    ::   refZ => null()
+        REAL (KIND=R8),ALLOCATABLE
+     &                ,DIMENSION   (:)    ::   dZ_Tot
+        REAL (KIND=R8),ALLOCATABLE
+     &                ,DIMENSION   (:)    ::   refZ
         REAL (KIND=R8),ALLOCATABLE
      &                ,DIMENSION   (:)    ::   km
-!
-       !REAL (KIND=R8),POINTER            ::   critZ
-        REAL (KIND=R8),POINTER
-     &                ,DIMENSION   (:)    ::   targZ => null()
+        REAL (KIND=R8),ALLOCATABLE
+     &                ,DIMENSION   (:)    ::   targZ
         LOGICAL       ,ALLOCATABLE
      &                ,DIMENSION   (:)    ::   NodeToDig
         INTEGER                           ::  nNodeToDig = -999
