@@ -9,7 +9,7 @@
 
 ~\newline
 
-\khione is a component of the open TELEMAC system, which focuses on modeling ice processes.
+\khione is a component of the \telemacsystem{}, which focuses on modeling ice processes.
 It takes its name from the Greek goddess of snow and ice, daughter of Borea (the god of the cold northern wind), and who had a son with Poseidon (the god of the sea).
 
 \section{Positioning \khione within the ice modeling history}
@@ -32,11 +32,11 @@ Various ice processes can occur in cold regions during winter periods. These inc
 An overview of the several ice processes that occur during a freeze-up period are 
 presented in figure \ref{fig:river_ice_processes_schematic} from the supercooling phase
 to the formation of an ice cover. The purpose of \khione is to allow the modeling 
-of most of these processes taking advantage of the quality and reliability of the TELEMAC system. 
+of most of these processes taking advantage of the quality and reliability of the \telemacsystem{}. 
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[scale=0.2]}{./graphics/processes.png}
+        \includegraphicsmaybe{[width=\textwidth]}{./graphics/processes.png}
     \end{center}
     \caption{Overview of river ice processes}
     \label{fig:river_ice_processes_schematic}
@@ -70,7 +70,7 @@ To ease the comprehension of the models included in
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[scale=0.2]}{./graphics/khione_modules_1.png}
+        \includegraphicsmaybe{[width=\textwidth]}{./graphics/khione_modules.png}
     \end{center}
     \caption{\khione modules}
     \label{fig:khione_modules}
@@ -80,12 +80,12 @@ To ease the comprehension of the models included in
     \item The most advanced module of \khione deals with suspended frazil ice related processes.
 It consists in a set of advection-diffusion equations with source terms which allow
 the modeling water temperature (supercooling), salinity and suspended frazil ice evolution.  
-In practice \khione uses the tracer transport components of \telemac2D and 
+In practice \khione uses the tracer transport components of \telemac{2D} and 
 advection and diffusion operators are solved within the latter. Therefore only processes 
 used to define each tracer source are modeled within \khione.
 Balance equations and source terms for tracers are all presented in chapter \ref{chapter:tracers}.
 Besides suspended frazil ice can lead to clogging of
-submerged racks which can be modeled with \khione, see chapter \ref{chapter:clogging} for more details.
+submerged racks which can be modeled with \khione, see section \ref{chapter:clogging} for more details.
     \item The last and more complex module deals with ice cover related models. It includes the formation and transport of
 ice cover as well as thermal expansion (or decay) of the ice cover. Additionally the interactions with the tracers
 and with hydrodynamics is also taken into consideration. Ice cover related models are presented in the chapter \ref{chapter:ice_cover}.
@@ -99,7 +99,6 @@ and with hydrodynamics is also taken into consideration. Ice cover related model
 \end{WarningBlock}
 
 %===============================================================================
-~\newline
 \section{Running a simulation with \khione}
 
 \subsection{\khione's steering file}
@@ -168,7 +167,7 @@ salt rejection effect due to frazil ice formation (See chapter \ref{chapter:trac
 Consequently the tracers are water temperature ($T$), salinity ($S$) and frazil ice volume fractions ($C_k$)
 respectively. 
     \item If \telkey{CLOGGING ON BARS=YES} the frazil ice accumulation on trash racks is activated.
-See chapter \ref{chapter:clogging} for additional details.
+See chapter \ref{chapter:tracers} for additional details.
 \end{itemize}
 
 
@@ -187,10 +186,11 @@ is modeled and can be set with \telkey{ICE COVER IMPACT ON HYDRODYNAMIC=YES}
 \end{itemize}
 
 
-\subsection{Coupling with \telemac2D}
+\subsection{Coupling with \telemac{2D}}
 
-\khione, unlike other components of the open TELEMAC system, cannot be run in a stand-alone mode because ice processes are intertwined with hydrodynamic processes. Instead, a simulation using \khione, is carried out through \telemac{2D} coupled
-with \khione and the \telemac2D steering file should include the following information:
+\khione, unlike other components of the \telemacsystem{}, cannot be run in a stand-alone mode because ice processes are intertwined with hydrodynamic processes. Instead, a simulation using \khione, is carried out through \telemac{2D} coupled
+with \khione and the \telemac{2D} steering file should include \telkey{COUPLING WITH='KHIONE'} and the keyword 
+\telkey{KHIONE STEERING FILE} to indicate the name of the \khione steering file:
 
 \lstset{language=TelemacCas,
         basicstyle=\scriptsize\ttfamily}
@@ -202,6 +202,8 @@ with \khione and the \telemac2D steering file should include the following infor
 /
  COUPLING WITH                = 'KHIONE'
  KHIONE STEERING FILE         = 'ice_frazil_growth.cas'
+/
+/ METEO DATA FILE (OPTIONAL)
  ASCII ATMOSPHERIC DATA FILE  = 't2d_frazil_growth_meteo.lqd'
 /
 ...
@@ -210,11 +212,12 @@ with \khione and the \telemac2D steering file should include the following infor
 \subsection{Managing tracers}
 
 Depending on ice processes selected in the \khione steering file multiple tracers 
-are included in the simulation. Tracer initial and boundary conditions must be defined within the \telemac2D steering file.
+are included in the simulation. Tracer initial and boundary conditions must be defined within the \telemac{2D} steering file
+with the keywords \telkey{INITIAL VALUES OF TRACERS} and \telkey{PRESCRIBED TRACERS VALUES}.
 Tracers are always stored in the same order, starting from water temperature followed by salinity and then by 
 frazil volume fractions (frazil classes being stored from the lowest to the widest radius).
 By default, only water temperature and frazil volume fraction are defined, in that case, 
-the user must provide the following information in the \telemac2D steering file:
+the user must provide the following information in the \telemac{2D} steering file:
 \lstset{language=TelemacCas,
         basicstyle=\scriptsize\ttfamily}
 \begin{lstlisting}
@@ -229,6 +232,9 @@ the user must provide the following information in the \telemac2D steering file:
 ...
 \end{lstlisting}
 
+The default names for tracers are
+\telkey{TEMPERATURE}, \telkey{SALINITY} and \telkey{FRAZIL k} where $k$ is the class.
+If the number of class in $1$, then the name of the frazil tracer is \telkey{FRAZIL}.
 
 
 \subsection{Meteorological data}
@@ -257,7 +263,7 @@ meteorological variables are considered constant during the simulation and can b
 ...
 \end{lstlisting}
 
-If provided in the \telemac2D steering file
+If provided in the \telemac{2D} steering file with the keyword \telkey{ASCII ATMOSPHERIC DATA FILE},
 the atmospheric data file should contain all the meteorological data required by the chosen
 atmosphere-water heat exchange model. An example of atmospheric data file is given below.
 
@@ -282,7 +288,9 @@ s         degC     tenths    degree               mm        mm        m/s
 10800.     -8.       0.        0.       1000.      0         0         0.
 \end{lstlisting}
 
-
-
+%TODO
+%\subsection{Output files}
+%\subsubsection{\telemac{2D} output file}
+%\subsubsection{\khione output file}
 
 \clearpage

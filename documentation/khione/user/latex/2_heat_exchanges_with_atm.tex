@@ -77,7 +77,7 @@ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[scale=0.27]}{./graphics/heat_exchanges.png}
+        \includegraphicsmaybe{[width=\textwidth]}{./graphics/heat_exchanges.png}
     \end{center}
     \caption{Comprehensive thermal budget formulation}
     \label{fig:full_bedget}
@@ -86,7 +86,7 @@ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
 \begin{WarningBlock}{Notes:}
 \begin{itemize}
 \item The same convention is chosen for the sign of the fluxes $\phi_R$ to $\phi_P$ relative to the water body, meaning a positive value result in heat gain (heat transfert from the atmosphere to water) and a negative sign results in a heat loss (heat release from water to the atmosphere).
-\item In \telemac2D the short wave radiation is a user input. The conductive and evaporation heat transfer formulas in TELEMAC-2D are different from the ones used in \khione, which uses formulas that are more suitable for cold winter applications.
+\item In \telemac{2D} the short wave radiation is a user input. The conductive and evaporation heat transfer formulas in TELEMAC-2D are different from the ones used in \khione, which uses formulas that are more suitable for cold winter applications.
 \end{itemize}
 
 \end{WarningBlock}
@@ -202,7 +202,7 @@ in which,
    \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$,
    \item $\omega$ is the hour angle in radians,
    \item $\delta$ is the solar declination, in radians,
-   \item $\psi$ is the latitude in degrees given by \telemac2D, north positive, south negative.
+   \item $\psi$ is the latitude in degrees given by \telemac{2D}, north positive, south negative.
 \end{itemize}
 
 %===============================================================================
