@@ -2494,14 +2494,14 @@ AIDE =
 'Option pour le modele de bingham :
 \begin{itemize}
 \item 1 : Papanastasiou''s (1987) exponential regularitzation;
-\item 2 : Effective viscosity with cross forumlation (Shao & Lo 2003);
+\item 2 : Effective viscosity with cross forumlation (Shao \& Lo 2003);
 \item 3 : Rickenmann''s (1990) Cubic equation;
 \end{itemize}'
 AIDE1 =
 'Bingham model option:
 \begin{itemize}
 \item 1 : Papanastasiou''s (1987) exponential regularitzation;
-\item 2 : Effective viscosity with cross forumlation (Shao & Lo 2003);
+\item 2 : Effective viscosity with cross forumlation (Shao \& Lo 2003);
 \item 3 : Rickenmann''s (1990) Cubic equation;
 \end{itemize}'
 /

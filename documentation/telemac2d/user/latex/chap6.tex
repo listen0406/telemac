@@ -86,24 +86,24 @@ on dam break studies.
 
 \subsection{Vegetation friction}
 
-The effect of additional roughness by vegetation can be added 
+The effect of additional roughness by vegetation can be added
 with the keyword \telkey{VEGETATION FRICTION} (default = NO).
 
 This option can only be used with a definition of friction by domains,
 see Appendix \ref{tel2d:app5}. The vegetation laws and their parameters
-must be given in an extra file. Currently 8 vegetation laws are implemented. 
-Please find the details of the vegetation laws there description and application range in 
-\cite{folke2019vegetation} and the cited original literature. 
+must be given in an extra file. Currently 8 vegetation laws are implemented.
+Please find the details of the vegetation laws there description and application range in
+\cite{folke2019vegetation} and the cited original literature.
 
-In case of unsteady flow conditions which lead to 
-submerged and non-submerged vegetation 
-the vegetation law of Baptist is recommended. 
-In order to take the flexibility of vegetation 
+In case of unsteady flow conditions which lead to
+submerged and non-submerged vegetation
+the vegetation law of Baptist is recommended.
+In order to take the flexibility of vegetation
 into account the approach of Jaervelae is recommended.
 The Lindner approach is not recommended as it can increase the overall computing
-time by approx. 20~\% because of the iteration of the drag coefficient. 
-This is only useful if the shape of the vegetation is cylindrical, 
-regularly arranged, non-submerged and 
+time by approx. 20~\% because of the iteration of the drag coefficient.
+This is only useful if the shape of the vegetation is cylindrical,
+regularly arranged, non-submerged and
 diameter and spacing are well known.
 
 \subsection{Wave friction enhancement}
@@ -129,7 +129,7 @@ by the keyword \telkey{FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES}
 (default value = 60!) if it is constant on all solid boundaries.
 If this value varies spatially, the user can fill the column \telfile{AUBOR}
 in the \telkey{BOUNDARY CONDITIONS FILE} (see Section \ref{sub:bc:file}).
-\telfile{AUBOR} is then considered as the friction coefficient 
+\telfile{AUBOR} is then considered as the friction coefficient
 whose interpretation depends on the chosen friction law.
 
 The friction is activated using the keyword
@@ -145,6 +145,48 @@ The available options are:
 That option changes the formulation of the velocity profile and consequently,
 the friction velocity. See previous section for more information.
 
+\subsection{Non-Newtonian fluid}
+
+The non Newtonian behaviour of the fluid can be modeled with a friction
+source term in the finite volume framework. This can be activated using the
+keyword \telkey{EQUATIONS} = 'SAINT-VENANT VF' coupled with
+\telkey{NON-NEWTONIAN MODEL}:
+\begin{itemize}
+  \item 0: Newtonian model (default),
+  \item 1: Bingham,
+  \item 2: Herschley-Bulkley.
+\end{itemize}
+
+If the Bingham model is chosen, three options are avaliable to estimate
+the exact solution of the model, through the keyword \telkey{BINGHAM OPTION}:
+\begin{itemize}
+  \item 1: Papanastasiou's (1987) \cite{papanastasiou1987flows} exponential
+    regularitzation (default),
+  \item 2: Effective viscosity with cross forumlation,
+  \item 3: Rickenmann's (1990) \cite{rickenmann1990bedload} Cubic equation.
+\end{itemize}
+
+If the Herschley-Bulkley model is chosen, it is possible to choose the power
+law index of the model with the keyword
+\telkey{HERSCHEL-BULKLEY POWER-LAW INDEX}.
+
+Several physical parameters of the fluid can be set, like its viscosity,
+with the keyword \telkey{NON-NEWTONIAN VISCOSITY} (default = 0.32), its
+yield stess with the keyword \telkey{NON-NEWTONIAN YIELD STRESS} (default =
+18.6), and its density with the keyword \telkey{NON-NEWTONIAN FLUID DENSITY}
+(default = 1600). The non-Newtonian laminar resistance can also be moduled
+with the $K$ parameter set by
+\telkey{NON-NEWTONIAN LAMINAR RESISTANCE PARAMETER K}.
+
+It is also possible to simulate the variation of the fluid density in the
+domain, which is spatialized with a tracer with value between 0 (water density)
+and 1 (non-newtonian fluid density). To activate this model, the user needs to
+specify \telkey{NON-NEWTONIAN PSEUDO-BIPHASIC MODEL} = YES (default = NO).
+The tracer values should then be specified as explained in part
+\ref{ch:tra:trans}.
+
+More information about this model can be found in the folder
+examples/telemac2d/nn\_newt.
 
 \section{Modelling of turbulence}
 \label{sec:mod:turbul}
@@ -494,13 +536,13 @@ temperature.
 \subsection{Rainfall-runoff Modelling}
 
 Rainfall-runoff can be modelled with the Curve Number runoff model developed
-by USA Soil Conservation Service \cite{soil1972national}. It takes into 
+by USA Soil Conservation Service \cite{soil1972national}. It takes into
 account infiltration processes to compute the effective rain induced runoff.
 Runoff potential is defined by a unique parameter called the Curve Number (CN)
 which is function of hydrological soil groups, land use, hydrologic surface
 condition of native pasture and antecedent moisture conditions.
-See Applied Hydrology \citep{chow1988mays} 
-for more details and typical CN values. 
+See Applied Hydrology \citep{chow1988mays}
+for more details and typical CN values.
 
 The Curve Number runoff model is activated when the keyword
 \telkey{RAINFALL-RUNOFF MODEL} is set to 1 (default is 0, no runoff model).
