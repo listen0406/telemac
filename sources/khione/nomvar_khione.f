@@ -30,6 +30,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY: NC_FRA, SALINITY, THERMAL_BUDGET
+      USE INTERFACE_KHIONE, EX_NOMVAR_KHIONE => NOMVAR_KHIONE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

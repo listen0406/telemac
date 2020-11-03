@@ -42,6 +42,7 @@
       USE FREEZEUP_KHIONE, ONLY: CLOGGED_ON_BAR
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
+      USE INTERFACE_KHIONE, EX_BORICE => BORICE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

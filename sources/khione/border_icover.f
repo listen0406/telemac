@@ -32,6 +32,7 @@
      &                              ANFEM0,IT1,IT2,T1,
      &                              ICETYPE,VCRBOR,VCRBOM,TCR,VZ,
      &                              TC,TMELT,ICELOC,ICETYPEP
+      USE INTERFACE_KHIONE, EX_BORDER_ICOVER => BORDER_ICOVER
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
