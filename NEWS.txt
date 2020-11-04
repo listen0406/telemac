@@ -1,6 +1,15 @@
 Release V8P2R0 (XX/XX/XX)
 ===========================
 
+WAQTEL: erosion flux computation with MAX not ANTI_DIRAC function when
+wetting/drying for MICROPOL module
+
+WAQTEL: 2 bottom tracers are to be not advected nor diffused with MICROPOL
+module
+
+WAQTEL: swap of indices between keywords SEDIMENTATION CRITICAL STRESS and
+CRITICAL STRESS OF RESUSPENSION for MICROPOL module
+
 WAQTEL: light extinction coefficient can be directly given as constant
 (THERMIC, BIOMASS + EUTRO models)
 

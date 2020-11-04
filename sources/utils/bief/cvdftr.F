@@ -271,7 +271,7 @@
       USE BIEF, EX_CVDFTR => CVDFTR
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC, ONLY : ADV_CAR,ADV_SUP,ADV_NSC,ADV_PSI,
-     &                         ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF
+     &    ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,ADV_VOID
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -609,10 +609,18 @@
 !       CAN THEN CHECK THE MASS CONSERVATION EXACTLY
         IF(.NOT.DIFT) RETURN
         CALL MATVEC( 'X=AY    ',SM,AM1,F,C,MESH)
-      ELSE
 !
 !-----------------------------------------------------------------------
 !
+      ELSEIF( ICONVF.EQ.ADV_VOID.AND.CONV ) THEN
+!
+        CALL OS( 'X=Y     ' , X=F, Y=FN)
+        CALL OS( 'X=X+Y   ' , X=T2 , Y=FN )
+        CALL MATVEC( 'X=AY    ',SM,AM1,T2,C,MESH)
+!
+!-----------------------------------------------------------------------
+!
+      ELSE
         WRITE(LU,*) 'CVDFTR: UNKNOWN ADVECTION OPTION : ',ICONVF
         CALL PLANTE(1)
         STOP
