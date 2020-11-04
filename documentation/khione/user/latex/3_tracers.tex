@@ -648,7 +648,7 @@ Turbulent viscosities are then computed as $\nu_{t} = C_{\mu} \frac{k^2}{\epsilo
 \section{Clogging or frazil accretion on racks}
 \label{chapter:clogging}
 
-Frazil accretion on racks can occur when the water temperature is supercooled. While there is no analytical formulation available, a few laboratory and field studies ave been published on the subject (\cite{daly1991frazil}; \cite{andersson1992frazil}; \cite{andersson1992laboratory}; and \cite{richard2008multiple}).\newline
+Frazil accretion on racks can occur when the water temperature is supercooled. While there is no analytical formulation available, a few laboratory and field studies ave been published on the subject (\cite{daly1991frazil}, \cite{andersson1992frazil}, \cite{andersson1992laboratory} and \cite{richard2008multiple}).\newline
 
 The growth of ice on the rack is predominately due to the deposition of suspended frazil on the rack bars (\cite{daly1987modeling}). The following figure (Figure \ref{fig:vertical_clogging}) shows the typical processes of frazil accretion on the trash rack bars (\cite{daly1991frazil}).\newline
 
@@ -670,9 +670,9 @@ The results of the clogging are saved in the file with the name specified with t
 The physical properties of the bars are set through the keyword \telkey{PHYSICAL CHARACTERISTICS OF THE INTAKE RACK}. The dimension of this keyword is 4. The default value is 0.06; 0.01; 0.06; 0.01. The values represent:
 
 \begin{enumerate}
- \item distance between the centre of the transverse bars;
- \item diameter of the transverse bars;
- \item distance between the centre of the vertical bars;
+ \item distance between the centre of the transverse bars,
+ \item diameter of the transverse bars,
+ \item distance between the centre of the vertical bars,
  \item diameter of the vertical bars.
 \end{enumerate}
 
@@ -706,9 +706,9 @@ The volume of frazil ice accumulation on a bar can be expressed as
 
 in which,
 \begin{itemize}
-    \item $\nabla$ is the volume of frazil ice accumulation;
-    \item $r$ is the radius of the frazil ice accumulation;
-    \item $r_0$ is the initial radius before the frazil ice accumulation; and
+    \item $\nabla$ is the volume of frazil ice accumulation,
+    \item $r$ is the radius of the frazil ice accumulation,
+    \item $r_0$ is the initial radius before the frazil ice accumulation, and
     \item $l_B$ is the length of the bar.
 \end{itemize}
 
@@ -726,11 +726,11 @@ or
 
 in which,
 \begin{itemize}
-    \item $q_{cv} = V_fHC_v$ is the unit width discharge of frazil ice volume;
-    \item $V_f$ is the frazil velocity, assumed to be equal to water velocity normal to the grid;
-    \item $C_v$ is volumetric frazil ice concentration;
-    \item $w_f=2r\sin\theta$ is the frontal width for the frazil ice accumulation;
-    \item $\alpha_f$ is the deposition coefficient, 1.0; and
+    \item $q_{cv} = V_fHC_v$ is the unit width discharge of frazil ice volume,
+    \item $V_f$ is the frazil velocity, assumed to be equal to water velocity normal to the grid,
+    \item $C_v$ is volumetric frazil ice concentration,
+    \item $w_f=2r\sin\theta$ is the frontal width for the frazil ice accumulation,
+    \item $\alpha_f$ is the deposition coefficient, 1.0, and
     \item $e_f$ is the porosity, set to 0.67 by default after \cite{andersson1992laboratory}. This value can be modified through the keyword \telkey{POROSITY OF ACCUMULATED ICE}.
 \end{itemize}
 
@@ -759,7 +759,7 @@ d_w = d-w_f
 
 in which,
 \begin{itemize}
-    \item $d$ is centre to centre distance between two bars; and
+    \item $d$ is centre to centre distance between two bars, and
     \item $d_w$ is the width of the available flow passage.
 \end{itemize}
 
@@ -774,8 +774,8 @@ A_w = D_{w,V}l_{B,V}(n_V-1)-w_{f,T}\big[l_{B,T}-n_Vmax(d_{B,V},w_{f,T})\big]n_T
 
 in which,
 \begin{itemize}
-    \item subscripts $V$ and $T$ represent the vertical and transverse bars;
-    \item $n_B$ is number of bars; and
+    \item subscripts $V$ and $T$ represent the vertical and transverse bars,
+    \item $n_B$ is number of bars, and
     \item $l_B$ is the length of the bar
 \end{itemize}
 

@@ -34,8 +34,8 @@ If the thermal and mechanical conditions for static border ice growth are met on
 
 \cite{matousek1984types} proposed the following thresholds for static border ice formation:
 \begin{enumerate}
-  \item the water surface temperature, $T_{ws}$ ($^{\circ}$C), is less than a critical value, $T_{cr}$ ($^{\circ}$C), for static border ice formation. The critical temperature is $-1.1^{\circ}$C by default based on data from River Ohre but can be modified through the keyword \telkey{CRITICAL WATER TEMPERATURE FOR STATIC BORDER ICE};
-  \item the buoyant velocity of frazil, $v_b$ (m/s), is greater than the vertical turbulence velocity, $v'_z$ (m/s);
+  \item the water surface temperature, $T_{ws}$ ($^{\circ}$C), is less than a critical value, $T_{cr}$ ($^{\circ}$C), for static border ice formation. The critical temperature is $-1.1^{\circ}$C by default based on data from River Ohre but can be modified through the keyword \telkey{CRITICAL WATER TEMPERATURE FOR STATIC BORDER ICE},
+  \item the buoyant velocity of frazil, $v_b$ (m/s), is greater than the vertical turbulence velocity, $v'_z$ (m/s),
   \item the local depth-averaged velocity, $u$ (m/s), is less than the critical velocity for static border ice formation, $V_{cr}$ (m/s). $V_{cr}$ can be set with the keyword \telkey{CRITICAL VELOCITY FOR STATIC BORDER ICE} (default = 0.07).
 \end{enumerate}
 
@@ -49,9 +49,9 @@ T_{ws} = T_w - \dfrac{\phi_{wa}}{1130u+bW}
 
 in which,
 \begin{itemize}
-    \item $T_w$ is the depth-averaged water temperature ($^{\circ}$C);
-    \item $\phi_{wa}$ is the rate of net heat loss from the water to the atmosphere (W/m$^{2}$) calculated in \eqref{eq:phi};
-    \item $W$ is the wind velocity (m/s); and
+    \item $T_w$ is the depth-averaged water temperature ($^{\circ}$C),
+    \item $\phi_{wa}$ is the rate of net heat loss from the water to the atmosphere (W/m$^{2}$) calculated in \eqref{eq:phi},
+    \item $W$ is the wind velocity (m/s), and
     \item $b$ is the wind coefficient related to channel surface width $B$ in the wind direction:
 \end{itemize}
 \begin{equation} \label{eq:wind_util_coeff}
@@ -78,10 +78,10 @@ v'_z = \Bigg[ \bigg( C_T^{0.5} g^{0.5} \frac{un_b}{h^\frac{1}{6}} \bigg) ^{3}+C_
 
 in which,
 \begin{itemize}
-    \item $C_T$ is a coefficient which relates bed shear stress to turbulent fluctuation velocity, which was found to lie between 0.2 and 0.3 \cite{rodi1980turbulence} and fixed to 0.25;
-    \item $n_b$ is the bed Manning's coefficient;
-    \item $h$ is the water depth (m);
-    \item $C_{w^*}$ is a constant explaining the efficiency of wind energy utilization, which was selected based on experimental observations, assumed to be 1.0; and
+    \item $C_T$ is a coefficient which relates bed shear stress to turbulent fluctuation velocity, which was found to lie between 0.2 and 0.3 \cite{rodi1980turbulence} and fixed to 0.25,
+    \item $n_b$ is the bed Manning's coefficient,
+    \item $h$ is the water depth (m),
+    \item $C_{w^*}$ is a constant explaining the efficiency of wind energy utilization, which was selected based on experimental observations, assumed to be 1.0, and
     \item $C_D$ is the wind drag coefficient equal to $1.3 \times 10^{-3}$.
 \end{itemize}
 
@@ -106,11 +106,11 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 
 %in which,
 %\begin{itemize}
-%    \item $L_i$ is the latent heat of fusion of ice $(J/kg)$;
-%    \item $\Delta W$ is the growth rate of dynamic border ice $(m/s)$;
-%    \item $\Delta\phi = h_{wa}(t_w-t_a)$ is the linear heat loss through the water-air interface $(W/m^2)$;
-%    \item $V_* = \dfrac{u}{V_c}$ is the velocity criteria for dynamic border ice growth;
-%    \item $V_c$ is the maximum water velocity where a surface ice parcel can adhere to border ice; and $N$ is the areal concentration of surface ice.
+%    \item $L_i$ is the latent heat of fusion of ice $(J/kg)$,
+%    \item $\Delta W$ is the growth rate of dynamic border ice $(m/s)$,
+%    \item $\Delta\phi = h_{wa}(t_w-t_a)$ is the linear heat loss through the water-air interface $(W/m^2)$,
+%    \item $V_* = \dfrac{u}{V_c}$ is the velocity criteria for dynamic border ice growth,
+%    \item $V_c$ is the maximum water velocity where a surface ice parcel can adhere to border ice, and $N$ is the areal concentration of surface ice.
 %\end{itemize}
 
 %\cite{michel1982formation} found that the critical velocity for dynamic border ice formation was $V_c = 1.2~[m/s]$. \cite{matousek1984types} found the critical velocity to be $V_c = 0.4~[m/s]$. \cite{shen1984field} also found the critical velocity for dynamic border ice formation to be $V_c = 0.4~[m/s]$ for the upper St. Lawrence River.\newline
@@ -234,20 +234,20 @@ A friction term of the ice on the flow can be activated with the keyword \telkey
 The friction coefficient $n$ can be set with the keyword \telkey{FRICTION COEFFICIENT} (default = 0.04) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
 
 \begin{itemize}
- \item 0: no friction;
- \item 1: Haaland friction law writes $S_f=\dfrac{u|u|}{8h\left(-0.6\log_{10}\left(\left(\frac{6.9\cdot10^{-6}}{4hu}\right)^3+\left(\frac{n}{14.8h}\right)^{3.33}\right)\right)^2}$;
- \item 2: Chézy friction law writes $S_f=\dfrac{gu|u|}{n^2h}$;
- \item 3: Strickler friction law writes $S_f=\dfrac{gu|u|}{n^2h^{4/3}}$;
- \item 4: Manning friction law writes $S_f=\dfrac{n^2gu|u|}{h^{4/3}}$;
+ \item 0: no friction,
+ \item 1: Haaland friction law writes $S_f=\dfrac{u|u|}{8h\left(-0.6\log_{10}\left(\left(\frac{6.9\cdot10^{-6}}{4hu}\right)^3+\left(\frac{n}{14.8h}\right)^{3.33}\right)\right)^2}$,
+ \item 2: Chézy friction law writes $S_f=\dfrac{gu|u|}{n^2h}$,
+ \item 3: Strickler friction law writes $S_f=\dfrac{gu|u|}{n^2h^{4/3}}$,
+ \item 4: Manning friction law writes $S_f=\dfrac{n^2gu|u|}{h^{4/3}}$,
  \item 5: Nikuradse friction law writes $S_f=\dfrac{k^2u|u|}{h\log^2\left(\frac{11.036h}{n}\right)}$.
 \end{itemize}
 
 in which:
 
 \begin{itemize}
- \item $u$ is the water velocity (m/s);
- \item $h$ is the water depth (m);
- \item $g$ is the gravity constant (m/s$^2$);
+ \item $u$ is the water velocity (m/s),
+ \item $h$ is the water depth (m),
+ \item $g$ is the gravity constant (m/s$^2$),
  \item $k$ is the von Karman constant (-).
 \end{itemize}
 
@@ -269,13 +269,13 @@ with $t_i$ the ice cover thickness (in $m$), $t_{ic}$ the critical ice thickness
 %
 % in which,
 % \begin{itemize}
-%     \item $q_{tx}=q_{lx}+q_{ux}$ and $q_{ty}=q_{ly}+q_{uy}$ are the components of total unit width water discharge;
-%     \item $q_{lx}$ and $q_{ly}$ are the components of unit width water discharge beneath the ice layer (lower);
-%     \item $q_{ux}=q_{ix}+q_{sx}$ and $q_{uy}=q_{iy}+q_{sy}$ are the components of unit width water discharge in the upper layer;
-%     \item $q_{ix}=u_i(\eta-\eta')(1-C_a)$ and $q_{iy}=u_i(\eta-\eta')(1-C_a)$ are the components of unit width water discharge carried by the ice;
-%     \item $q_{sx}$ and $q_{sy}$ are the components of unit width water discharge in the ice layer relative to the moving surface ice, or seepage discharge through the ice cover;
-%     \item $\eta$ is the water surface elevation and $\eta'$ is the elevation of the bottom of the ice cover;
-%     \item $C_a$ is the surface ice concentration; and
+%     \item $q_{tx}=q_{lx}+q_{ux}$ and $q_{ty}=q_{ly}+q_{uy}$ are the components of total unit width water discharge,
+%     \item $q_{lx}$ and $q_{ly}$ are the components of unit width water discharge beneath the ice layer (lower),
+%     \item $q_{ux}=q_{ix}+q_{sx}$ and $q_{uy}=q_{iy}+q_{sy}$ are the components of unit width water discharge in the upper layer,
+%     \item $q_{ix}=u_i(\eta-\eta')(1-C_a)$ and $q_{iy}=u_i(\eta-\eta')(1-C_a)$ are the components of unit width water discharge carried by the ice,
+%     \item $q_{sx}$ and $q_{sy}$ are the components of unit width water discharge in the ice layer relative to the moving surface ice, or seepage discharge through the ice cover,
+%     \item $\eta$ is the water surface elevation and $\eta'$ is the elevation of the bottom of the ice cover,
+%     \item $C_a$ is the surface ice concentration, and
 %     \item $u_i$ and $v_i$ are the ice velocity components.
 % \end{itemize}
 %
@@ -290,8 +290,8 @@ with $t_i$ the ice cover thickness (in $m$), $t_{ic}$ the critical ice thickness
 %
 % in which,
 % \begin{itemize}
-%     \item one can generalise $T_{xy}=\varepsilon_{xy}(~ \delta q_{tx}/\delta y + \delta q_{ty}/\delta x ~)$ and $\varepsilon_{xy}$ are the eddy viscosity coefficients;
-%     \item $\tau_s$ and $\tau_{b}$ are the shear stresses at the ice-water interface and the bed respectively; and
+%     \item one can generalise $T_{xy}=\varepsilon_{xy}(~ \delta q_{tx}/\delta y + \delta q_{ty}/\delta x ~)$ and $\varepsilon_{xy}$ are the eddy viscosity coefficients,
+%     \item $\tau_s$ and $\tau_{b}$ are the shear stresses at the ice-water interface and the bed respectively, and
 %     \item $H_t$ is the water depth underneath an equivalent ice-water interface computed from $H_t/H'=(q_t/q_l)^{3/5}$, with $H'$ the water depth beneath the ice layer.
 % \end{itemize}
 %
@@ -303,7 +303,7 @@ with $t_i$ the ice cover thickness (in $m$), $t_{ic}$ the critical ice thickness
 %
 % in which,
 % \begin{itemize}
-%     \item $H_s$ is the water depth in the ice layer, $=(\eta-\eta')(1-C_a)$; and
+%     \item $H_s$ is the water depth in the ice layer, $=(\eta-\eta')(1-C_a)$, and
 %     \item $\lambda_s$ is a seepage coefficient ranging between 1.0 and 2.5~[m/s], and averaging around 1.6~[m/s] (\cite{beltaos1993numerical}, \cite{beltaos1999flow})
 % \end{itemize}
 %
@@ -318,7 +318,7 @@ with $t_i$ the ice cover thickness (in $m$), $t_{ic}$ the critical ice thickness
 %
 % in which,
 % \begin{itemize}
-%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
+%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$, and
 %     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
 % \end{itemize}
 %
@@ -333,7 +333,7 @@ with $t_i$ the ice cover thickness (in $m$), $t_{ic}$ the critical ice thickness
 %
 % in which,
 % \begin{itemize}
-%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$; and
+%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$, and
 %     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
 % \end{itemize}
 
