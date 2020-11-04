@@ -330,9 +330,10 @@ In that case, it is necessary to specify \telkey{COUPLING WITH} = 'DELWAQ'.
 Please refer to Appendix \ref{tel2d:app4} for all informations concerning
 communications with DELWAQ.\\
 
-In the case of coupling \telemac{2d} and \sisyphe, the bed roughness can be
-determined directly by \sisyphe if the keyword
-\telkey{BED ROUGHNESS PREDICTION} is enabled in the settings file
+In the case of coupling \telemac{2d} with \gaia or \sisyphe, the bed roughness
+can be determined directly by \gaia if the kyeword
+\telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} is enabled or by \sisyphe
+if the keyword \telkey{BED ROUGHNESS PREDICTION} is enabled in the settings file
 sediment transport model. This option can be useful for applications
 accounting for rippled or mega-rippled bed or dunes.
 If this option is used, the friction law on the bottom used
