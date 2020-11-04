@@ -106,20 +106,13 @@ It is taken into account via the following keywords in the \khione steering file
 Note that the friction law selected for the ice under cover is independant of the one used for the bottom.
 In this case, we have chosen a Manning friction law, with a under-cover roughness of $0.02$.
 When no additionnal keywords are provided, the friction coefficient is considered constant.
-In some cases, the roughness of ice can be linked to the ice thickness.
-In that case, a linear law for the friction coefficient can be used via the LAW FOR FRICTION COEFFICIENT keywords, then the following formula is used:
+It is also possible to increase linearly the roughness with the thickness of the ice cover with the keyword \textit{LAW FOR FRICTION COEFFICIENT} = 1 (default = 0). The effective roughness coefficient becomes:
+
 \begin{equation}
-C_i = \min \left( \max \left( C_{i0} \dfrac{h_i}{h_{e}}, C_{i0} \right), C_{im} \right)
+ n_{eff}=\frac{t_i n}{t_{ic}},
 \end{equation}
-with $C_i$ is the friction coefficient, $C_{i0}$ the minimal friction coefficient,
-$C_{im}$ the maximal friction coefficient and $h_{e}$ an equivalent ice thickness parameter set to $1mm$ by default. With this linear friction coefficient law, the following keywords are used:
-\begin{itemize}
-    \item\textit{LAW OF ICE COVER FRICTION = 4}
-    \item\textit{LAW FOR FRICTION COEFFICIENT = 1}
-    \item\textit{FRICTION COEFFICIENT = 0.02 ($C_{i0}$)}
-    \item\textit{MAXIMAL FRICTION COEFFICIENT = 0.06 ($C_{im}$)}
-    \item\textit{EQUIVALENT SURFACE ICE THICKNESS = 0.001 ($h_{e}$)}
-\end{itemize}
+
+with $t_i$ the ice cover thickness (in $m$), $t_{ic}$ the critical ice thickness (in $m$) which can be set with the keyword \textit{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The the range $n_{eff}$ is kept between the prescribed value of $n$ and a value of $n_{max}$ set with the keyword \textit{MAXIMAL FRICTION COEFFICIENT}. This formula is only usable with a Manning friction law.
 
 \subsection{Numerical parameters}
 Only two numerical parameters are essential to the simulation. These are defined in the \telemac2D steering file:
