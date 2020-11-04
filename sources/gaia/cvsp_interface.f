@@ -25,8 +25,12 @@
             DO I = 1,NPOIN
               ZFCL_C%ADR(ICLA)%P%R(I)  
      &           = EVCL_MB%ADR(ICLA)%P%R(I) * MPA2T(ICLA) 
-              AVAIL(I,1,ICLA)                             
+              IF(ES(I,1).GT.0.D0) THEN
+                AVAIL(I,1,ICLA)                             
      &           = MASS_SAND(ICLA,1,I) * MPA2T(ICLA) / ES(I,1) 
+              ELSE
+                AVAIL(I,1,ICLA) = 0.D0
+              ENDIF
               ZF%R(I) = ZF%R(I)+ZFCL_C%ADR(ICLA)%P%R(I)  ! new ZF
             ENDDO
           ENDDO
