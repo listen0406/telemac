@@ -56,7 +56,7 @@
 !     WHEN COUPLING WITH TELEMAC-2D, THIS WILL ALLOW A COPY OF WIND
 !     IN TELEMAC-2D
 !
-!     USE DECLARATIONS_TELEMAC2D, ONLY : WINDX,WINDY
+!     USE METEO_TELEMAC, ONLY : WINDX,WINDY
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
